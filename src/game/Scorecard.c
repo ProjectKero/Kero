@@ -165,470 +165,6 @@ ScorecardContext *g_scorecardContext;
 
 extern const s32 g_zeroWord; /* real zero constant, used only to seed a stack-local "already ranked" marker array */
 
-
-
-
-/**
- * @note Address: 0x80074C78
- * @note Size: 0x590
- * @note Match: 91.89% (fuzzy)
- *
- * Draws the ranking scorecard (view mode 0): a row for each player with the
- * place, the score's digits and the portrait, and the pointer and markers
- * the head to head card also has.
- *
- * NonMatching: retail keeps the address of the quad past the pointers in a
- * saved register for the loop and hoists the float constants differently, so
- * the saved registers are numbered differently.
- */
-void DrawScorecardRanking(ScorecardContext *ctx) {
-    TexturedRect *rects = g_scorecardRects;
-    TexturedRect *marks;
-    ShapeRecord *shape;
-    s32 i;
-    ScorecardSprite *sprite;
-    s32 j;
-
-    shape = g_scene->shapeTable->entries[g_actorTable[5]->param2].shape;
-    EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
-    if (ctx->playerCount != 0) {
-        for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
-            DrawQuadAtCorners(&rects[0x1E], 1, (s32) sprite->x.current,
-                              (s32) ((-40.0f * sprite->size.current) + sprite->y.current),
-                              (s32) (448.0f + sprite->x.current),
-                              (s32) ((56.0f * sprite->size.current) + sprite->y.current));
-        }
-    }
-
-    shape = g_scene->shapeTable->entries[g_actorTable[6]->param2].shape;
-    EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
-    marks = &g_scorecardRects[0x1F];
-    DrawQuadAtCorners(&marks[1], 1, (s32) (ctx->sprites[4].x.current - (124.0f * ctx->sprites[4].size.current)),
-                      (s32) (ctx->sprites[4].y.current - (32.0f * ctx->sprites[4].size.current)),
-                      (s32) (ctx->sprites[4].x.current + (124.0f * ctx->sprites[4].size.current)),
-                      (s32) (ctx->sprites[4].y.current + (32.0f * ctx->sprites[4].size.current)));
-    DrawQuadAtCorners(&marks[2], 1, (s32) (ctx->sprites[5].x.current - (40.0f * ctx->sprites[5].size.current)),
-                      (s32) (ctx->sprites[5].y.current - (40.0f * ctx->sprites[5].size.current)),
-                      (s32) (ctx->sprites[5].x.current + (40.0f * ctx->sprites[5].size.current)),
-                      (s32) (ctx->sprites[5].y.current + (40.0f * ctx->sprites[5].size.current)));
-    DrawQuadAtCorners(&marks[2], 1, (s32) (ctx->sprites[6].x.current - (40.0f * ctx->sprites[6].size.current)),
-                      (s32) (ctx->sprites[6].y.current - (40.0f * ctx->sprites[6].size.current)),
-                      (s32) (ctx->sprites[6].x.current + (40.0f * ctx->sprites[6].size.current)),
-                      (s32) (ctx->sprites[6].y.current + (40.0f * ctx->sprites[6].size.current)));
-    for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
-        DrawQuadAtCorners(&marks[3], 1, (s32) sprite->x.current,
-                          (s32) ((-40.0f * sprite->size.current) + sprite->y.current),
-                          (s32) (440.0f + sprite->x.current),
-                          (s32) ((40.0f * sprite->size.current) + sprite->y.current));
-        DrawQuadAtCorners(&marks[4 + ctx->rank[i]], 1, (s32) (26.0f + sprite->x.current),
-                          (s32) ((-19.0f * sprite->size.current) + sprite->y.current),
-                          (s32) (40.0f + (26.0f + sprite->x.current)),
-                          (s32) ((29.0f * sprite->size.current) + sprite->y.current));
-        for (j = 0; j < ctx->digitCount[i]; j++) {
-            DrawQuadAtCorners(&marks[8 + ctx->digits[i][j]], 1,
-                              (s32) ((269.0f + sprite->x.current) - (f32) (j * 0x26)),
-                              (s32) ((-22.0f * sprite->size.current) + sprite->y.current),
-                              (s32) (40.0f + ((269.0f + sprite->x.current) - (f32) (j * 0x26))),
-                              (s32) ((26.0f * sprite->size.current) + sprite->y.current));
-        }
-    }
-
-    shape = g_scene->shapeTable->entries[g_actorTable[4]->param2].shape;
-    EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
-    if ((s32) ctx->playerCount != 0) {
-        SetTevPresetB(1);
-        for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
-            DrawQuadAtCorners(&rects[2 + ctx->playerId[i]], 1, (s32) (342.0f + sprite->x.current),
-                              (s32) ((-37.0f * sprite->size.current) + sprite->y.current),
-                              (s32) (422.0f + sprite->x.current),
-                              (s32) ((35.0f * sprite->size.current) + sprite->y.current));
-        }
-    }
-}
-
-/**
- * @note Address: 0x80075208
- * @note Size: 0x630
- * @note Match: 92.97% (fuzzy)
- *
- * Draws the head to head scorecard (the view modes other than 0): the
- * panel, the pointer for the card being shown (a different one in mode 2),
- * the two player markers, the row of per-hole results for each player
- * and the two portraits.
- *
- * NonMatching: retail keeps the address of the quad table in a saved register
- * for every quad; this compile rebuilds it for the first.
- */
-void DrawScorecardHeadToHead(ScorecardContext *ctx) {
-    TexturedRect *rects = g_scorecardRects;
-    ShapeRecord *shape;
-    f32 offset;
-    s32 i;
-    u8 holes;
-
-    shape = g_scene->shapeTable->entries[g_actorTable[5]->param2].shape;
-    EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
-    DrawQuadAtCorners(&rects[0x16], 1, (s32) ctx->sprites[7].x.current,
-                      (s32) (((-120.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f),
-                      (s32) (416.0f + ctx->sprites[7].x.current),
-                      (s32) (((128.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f));
-
-    shape = g_scene->shapeTable->entries[g_actorTable[6]->param2].shape;
-    EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
-    holes = ctx->holeCount;
-    if (ctx->viewMode == 2) {
-        DrawQuadAtCorners(&rects[0x18], 1, (s32) (ctx->sprites[4].x.current - (164.0f * ctx->sprites[4].size.current)),
-                          (s32) ((ctx->sprites[4].y.current - (28.0f * ctx->sprites[4].size.current)) - 16.0f),
-                          (s32) (ctx->sprites[4].x.current + (164.0f * ctx->sprites[4].size.current)),
-                          (s32) ((ctx->sprites[4].y.current + (28.0f * ctx->sprites[4].size.current)) - 16.0f));
-    } else {
-        DrawQuadAtCorners(&rects[0x17], 1, (s32) (ctx->sprites[4].x.current - (124.0f * ctx->sprites[4].size.current)),
-                          (s32) ((ctx->sprites[4].y.current - (32.0f * ctx->sprites[4].size.current)) - 16.0f),
-                          (s32) (ctx->sprites[4].x.current + (124.0f * ctx->sprites[4].size.current)),
-                          (s32) ((ctx->sprites[4].y.current + (32.0f * ctx->sprites[4].size.current)) - 16.0f));
-    }
-    DrawQuadAtCorners(&rects[0x19], 1, (s32) (ctx->sprites[5].x.current - (40.0f * ctx->sprites[5].size.current)),
-                      (s32) ((ctx->sprites[5].y.current - (40.0f * ctx->sprites[5].size.current)) - 16.0f),
-                      (s32) (ctx->sprites[5].x.current + (40.0f * ctx->sprites[5].size.current)),
-                      (s32) ((ctx->sprites[5].y.current + (40.0f * ctx->sprites[5].size.current)) - 16.0f));
-    DrawQuadAtCorners(&rects[0x19], 1, (s32) (ctx->sprites[6].x.current - (40.0f * ctx->sprites[6].size.current)),
-                      (s32) ((ctx->sprites[6].y.current - (40.0f * ctx->sprites[6].size.current)) - 16.0f),
-                      (s32) (ctx->sprites[6].x.current + (40.0f * ctx->sprites[6].size.current)),
-                      (s32) ((ctx->sprites[6].y.current + (40.0f * ctx->sprites[6].size.current)) - 16.0f));
-    DrawQuadAtCorners(&rects[0x1A], 1, (s32) ctx->sprites[7].x.current,
-                      (s32) ((ctx->sprites[7].y.current - (120.0f * ctx->sprites[7].size.current)) - 16.0f),
-                      (s32) (408.0f + ctx->sprites[7].x.current),
-                      (s32) ((ctx->sprites[7].y.current + (120.0f * ctx->sprites[7].size.current)) - 16.0f));
-
-    offset = 120.0f;
-    for (i = 0; i < holes; i++) {
-        DrawQuadAtCorners(&rects[0x1B + ctx->holeIcons[0][i]], 1, (s32) (ctx->sprites[7].x.current + offset),
-                          (s32) (((-35.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f),
-                          (s32) (48.0f + (ctx->sprites[7].x.current + offset)),
-                          (s32) (((13.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f));
-        DrawQuadAtCorners(&rects[0x1B + ctx->holeIcons[1][i]], 1, (s32) (ctx->sprites[7].x.current + offset),
-                          (s32) (((45.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f),
-                          (s32) (48.0f + (ctx->sprites[7].x.current + offset)),
-                          (s32) (((93.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f));
-        offset += 70.0f;
-    }
-
-    shape = g_scene->shapeTable->entries[g_actorTable[4]->param2].shape;
-    EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
-    DrawQuadAtCorners(&rects[2 + ctx->playerId[0]], 1, (s32) (19.0f + ctx->sprites[7].x.current),
-                      (s32) (((-49.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f),
-                      (s32) (99.0f + ctx->sprites[7].x.current),
-                      (s32) (((23.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f));
-    DrawQuadAtCorners(&rects[2 + ctx->playerId[1]], 1, (s32) (19.0f + ctx->sprites[7].x.current),
-                      (s32) (((31.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f),
-                      (s32) (99.0f + ctx->sprites[7].x.current),
-                      (s32) (((103.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f));
-}
-
-/**
- * @note Address: 0x80075838
- * @note Size: 0x738
- * @note Match: 99.68% (fuzzy)
- *
- * Runs `elapsedFrames` ticks of the scorecard screen (game state 9). Each tick
- * reads the four pads (any button pressed counts, and the screen moves on by
- * itself once `timer` has run out), then steps the intro by `state`. 1 sets
- * the first three sprites' targets by the view (the Match Play card, a head to
- * head, or the ranking by player count) and 2 sets how they ease. 3 pops each
- * player's row in with a sound, 4 and 5 the totals' sprites, and 6 waits for
- * the button: the save slot's hole count goes up and, from the exit reason
- * and the scores, the screen leaves for the next hole of the course, for the
- * end of the round (pending stage 0x20 + the course's world) or for the front
- * end. Every sprite's tweens and the screen fades are then ticked by 1/30 s.
- * `rects` is passed by the caller but never read.
- *
- * NonMatching: register numbering only.
- */
-void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames, TexturedRect *rects) {
-    s32 frame;
-
-    for (frame = 0; frame < elapsedFrames; frame++) {
-        u32 pressed = 0;
-        s32 i;
-
-        if (frame > 0) {
-            ctx->pads[0] = UpdatePadSystem(0);
-        } else {
-            ctx->pads[0] = g_padStatus;
-        }
-        ctx->pads[1] = UpdatePadSystem(1);
-        ctx->pads[2] = UpdatePadSystem(2);
-        ctx->pads[3] = UpdatePadSystem(3);
-        if (ctx->pads[0] != NULL) {
-            pressed = ctx->pads[0]->trg;
-        }
-        if (ctx->pads[1] != NULL) {
-            pressed |= ctx->pads[1]->trg;
-        }
-        if (ctx->pads[2] != NULL) {
-            pressed |= ctx->pads[2]->trg;
-        }
-        if (ctx->pads[3] != NULL) {
-            pressed |= ctx->pads[3]->trg;
-        }
-        if (ctx->timer > 0.0f) {
-            ctx->timer = ctx->timer - 0.033333335f;
-        } else {
-            pressed |= 0x100;
-        }
-        ctx->scroll++;
-        switch (ctx->state) {
-        case 0:
-            break;
-        case 1:
-            if (ctx->delay != 0) {
-                ctx->delay--;
-            } else {
-                if (ctx->viewMode != 0) {
-                    s32 headY;
-
-                    ctx->sprites[6].y.target = 79.0f;
-                    ctx->sprites[5].y.target = 79.0f;
-                    headY = 0x52;
-                    if (ctx->viewMode == 2) {
-                        headY = 0x54;
-                    }
-                    ctx->sprites[4].y.target = (f32) headY;
-                } else {
-                    switch (ctx->playerCount) {
-                    case 4:
-                        ctx->sprites[6].y.target = 54.0f;
-                        ctx->sprites[5].y.target = 54.0f;
-                        ctx->sprites[4].y.target = 58.0f;
-                        break;
-                    case 3:
-                        ctx->sprites[6].y.target = 68.0f;
-                        ctx->sprites[5].y.target = 68.0f;
-                        ctx->sprites[4].y.target = 72.0f;
-                        break;
-                    default:
-                        ctx->sprites[6].y.target = 93.0f;
-                        ctx->sprites[5].y.target = 93.0f;
-                        ctx->sprites[4].y.target = 97.0f;
-                        break;
-                    }
-                }
-                ctx->sprites[4].size.target = 2.5f;
-                ctx->sprites[4].y.rate = 0.1f;
-                ctx->sprites[4].size.rate = 0.4f;
-                if (ctx->viewMode == 2) {
-                    ctx->sprites[5].x.target = 120.0f;
-                    ctx->sprites[6].x.target = 521.0f;
-                } else {
-                    ctx->sprites[5].x.target = 158.0f;
-                    ctx->sprites[6].x.target = 483.0f;
-                }
-                ctx->state = 2;
-                ctx->delay = 3;
-            }
-            break;
-        case 2:
-            if (ctx->delay != 0) {
-                ctx->delay--;
-            } else {
-                ctx->sprites[4].size.target = 1.0f;
-                ctx->sprites[4].y.rate = 0.4f;
-                ctx->sprites[4].size.rate = 0.2f;
-                ctx->sprites[5].y.rate = 0.3f;
-                ctx->sprites[5].x.rate = 0.3f;
-                ctx->sprites[5].size.rate = 0.2f;
-                ctx->sprites[6].y.rate = 0.25f;
-                ctx->sprites[6].x.rate = 0.25f;
-                ctx->sprites[6].size.rate = 0.25f;
-                ctx->sprites[6].size.target = 1.0f;
-                ctx->sprites[5].size.target = 1.0f;
-                if (ctx->viewMode != 0) {
-                    ctx->state = 4;
-                    ctx->delay = 0xF;
-                } else {
-                    ctx->state = 3;
-                    ctx->delay = 0xC;
-                    ctx->rowsShown = 0;
-                }
-            }
-            break;
-        case 3:
-            if (ctx->delay != 0) {
-                ctx->delay--;
-            } else {
-                ScorecardSprite *row = &ctx->sprites[ctx->rowsShown];
-
-                row->x.current = 700.0f;
-                row->x.target = 100.0f;
-                row->x.rate = 0.3f;
-                row->size.current = 0.0f;
-                row->size.target = 1.0f;
-                row->size.rate = 0.2f;
-                switch (ctx->playerCount) {
-                case 4:
-                    row->y.current = row->y.target = (f32) (ctx->rowsShown * 0x54 + 0x85);
-                    break;
-                case 3:
-                    row->y.current = row->y.target = (f32) (ctx->rowsShown * 0x58 + 0xAD);
-                    break;
-                default:
-                    row->y.current = row->y.target = (f32) (ctx->rowsShown * 0x58 + 0xD4);
-                    break;
-                }
-                PlayUISound(0x183);
-                ctx->rowsShown++;
-                if (ctx->rowsShown >= ctx->playerCount) {
-                    ctx->state = 6;
-                } else {
-                    ctx->delay = 4;
-                }
-            }
-            break;
-        case 4:
-            if (ctx->delay != 0) {
-                ctx->delay--;
-            } else {
-                f32 rowY;
-
-                ctx->sprites[7].x.current = 700.0f;
-                ctx->sprites[7].x.target = 116.0f;
-                ctx->sprites[7].x.rate = 0.3f;
-                ctx->sprites[7].size.current = 0.0f;
-                ctx->sprites[7].size.target = 1.0f;
-                ctx->sprites[7].size.rate = 0.2f;
-                if (ctx->viewMode == 2) {
-                    rowY = 240.0f;
-                } else {
-                    rowY = 256.0f;
-                }
-                ctx->sprites[7].y.current = ctx->sprites[7].y.target = rowY;
-                ctx->state = 5;
-                ctx->delay = 0xA;
-            }
-            break;
-        case 5:
-            if (ctx->delay != 0) {
-                ctx->delay--;
-            } else {
-                ctx->sprites[8].size.current = 0.0f;
-                ctx->sprites[8].size.target = 1.0f;
-                ctx->sprites[8].size.rate = 0.4f;
-                ctx->state = 6;
-            }
-            break;
-        case 6:
-            if (pressed & 0x100) {
-                s32 outcome = 0;
-                u8 hole;
-
-                ctx->state = 0;
-                hole = g_currentSaveSlot->courseHole + 1;
-                g_currentSaveSlot->courseHole = hole;
-                if (hole >= 4) {
-                    if (g_levelTransitionParams.exitReason == 4) {
-                        if ((u32) g_levelTransitionParams.players[0].score != (u32) g_levelTransitionParams.players[1].score) {
-                            outcome = 1;
-                        } else {
-                            g_levelTransitionParams.exitReason = 5;
-                            g_currentSaveSlot->courseHole = 0;
-                        }
-                    } else {
-                        outcome = 1;
-                    }
-                } else {
-                    u32 reason = g_levelTransitionParams.exitReason;
-
-                    if (reason == 6) {
-                        outcome = 2;
-                    } else if (reason == 7) {
-                        outcome = 3;
-                    } else if (reason == 5) {
-                        if ((u32) g_levelTransitionParams.players[0].score != (u32) g_levelTransitionParams.players[1].score) {
-                            outcome = 1;
-                        }
-                    } else if (reason == 4) {
-                        s32 lead = g_levelTransitionParams.players[0].score - g_levelTransitionParams.players[1].score;
-
-                        if (abs(lead) > 4 - g_currentSaveSlot->courseHole) {
-                            outcome = 1;
-                        }
-                    }
-                }
-                switch (outcome) {
-                case 0:
-                    SortLevelTransitionPlayers();
-                    g_levelTransitionParams.courseIndex = g_activeCourse->holes[g_currentSaveSlot->courseHole].stage;
-                    g_pendingStageIndex = g_levelTransitionParams.courseIndex;
-                    break;
-                case 1:
-                    g_pendingStageIndex = g_activeCourse->world + 0x20;
-                    if (g_levelTransitionParams.exitReason == 1) {
-                        g_levelTransitionParams.field3 = g_activeCourse->number;
-                    } else {
-                        g_levelTransitionParams.field3 = 0;
-                    }
-                    break;
-                case 2:
-                    g_pendingStageIndex = 0;
-                    break;
-                case 3:
-                    g_pendingStageIndex = 0x20;
-                    g_levelTransitionParams.field3 = 0;
-                    break;
-                default:
-                    g_pendingStageIndex = 0;
-                    break;
-                }
-                g_gameStateFlags |= 0x1000;
-                g_nextGameStateIndex = GAME_STATE_NOW_LOADING;
-            }
-            break;
-        }
-        for (i = 0; i < 9; i++) {
-            TickApproachIntegratorWidget(&ctx->sprites[i].x);
-            TickApproachIntegratorWidget(&ctx->sprites[i].y);
-            TickApproachIntegratorWidget(&ctx->sprites[i].size);
-        }
-        if (g_screenFadeOverlay.kind != 0) {
-            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
-        }
-        if (g_fadeState.phase != 0) {
-            UpdateFadeState(&g_fadeState, 0.033333335f);
-        }
-    }
-}
-
-/**
- * @note Address: 0x80075F70
- * @note Size: 0x40
- * @note Match: 100% (fuzzy)
- *
- * Exit handler for game state 9 (scorecard). See
- * game/ScorecardStateInit.c (InitScorecardState) and
- * game/ScorecardStateUpdate.c (UpdateScorecardState) for this same
- * state's `init`/`update`.
- */
-void ExitScorecardState(void) {
-    SetAmbientSoundChannel(0, 0);
-
-    ResetScene(g_scene);
-
-    Z_Free(g_scorecardContext);
-
-    g_scorecardContext = NULL;
-}
-
 /**
  * @note Address: 0x80075FB0
  * @note Size: 0x808
@@ -983,4 +519,465 @@ void InitScorecardState(void) {
     SetAmbientSoundChannel(0, 0xE);
 
     g_frameTimeNeedsReset = 1;
+}
+
+/**
+ * @note Address: 0x80075F70
+ * @note Size: 0x40
+ * @note Match: 100% (fuzzy)
+ *
+ * Exit handler for game state 9 (scorecard). See
+ * game/ScorecardStateInit.c (InitScorecardState) and
+ * game/ScorecardStateUpdate.c (UpdateScorecardState) for this same
+ * state's `init`/`update`.
+ */
+void ExitScorecardState(void) {
+    SetAmbientSoundChannel(0, 0);
+
+    ResetScene(g_scene);
+
+    Z_Free(g_scorecardContext);
+
+    g_scorecardContext = NULL;
+}
+
+/**
+ * @note Address: 0x80075838
+ * @note Size: 0x738
+ * @note Match: 99.68% (fuzzy)
+ *
+ * Runs `elapsedFrames` ticks of the scorecard screen (game state 9). Each tick
+ * reads the four pads (any button pressed counts, and the screen moves on by
+ * itself once `timer` has run out), then steps the intro by `state`. 1 sets
+ * the first three sprites' targets by the view (the Match Play card, a head to
+ * head, or the ranking by player count) and 2 sets how they ease. 3 pops each
+ * player's row in with a sound, 4 and 5 the totals' sprites, and 6 waits for
+ * the button: the save slot's hole count goes up and, from the exit reason
+ * and the scores, the screen leaves for the next hole of the course, for the
+ * end of the round (pending stage 0x20 + the course's world) or for the front
+ * end. Every sprite's tweens and the screen fades are then ticked by 1/30 s.
+ * `rects` is passed by the caller but never read.
+ *
+ * NonMatching: register numbering only.
+ */
+void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames, TexturedRect *rects) {
+    s32 frame;
+
+    for (frame = 0; frame < elapsedFrames; frame++) {
+        u32 pressed = 0;
+        s32 i;
+
+        if (frame > 0) {
+            ctx->pads[0] = UpdatePadSystem(0);
+        } else {
+            ctx->pads[0] = g_padStatus;
+        }
+        ctx->pads[1] = UpdatePadSystem(1);
+        ctx->pads[2] = UpdatePadSystem(2);
+        ctx->pads[3] = UpdatePadSystem(3);
+        if (ctx->pads[0] != NULL) {
+            pressed = ctx->pads[0]->trg;
+        }
+        if (ctx->pads[1] != NULL) {
+            pressed |= ctx->pads[1]->trg;
+        }
+        if (ctx->pads[2] != NULL) {
+            pressed |= ctx->pads[2]->trg;
+        }
+        if (ctx->pads[3] != NULL) {
+            pressed |= ctx->pads[3]->trg;
+        }
+        if (ctx->timer > 0.0f) {
+            ctx->timer = ctx->timer - 0.033333335f;
+        } else {
+            pressed |= 0x100;
+        }
+        ctx->scroll++;
+        switch (ctx->state) {
+        case 0:
+            break;
+        case 1:
+            if (ctx->delay != 0) {
+                ctx->delay--;
+            } else {
+                if (ctx->viewMode != 0) {
+                    s32 headY;
+
+                    ctx->sprites[6].y.target = 79.0f;
+                    ctx->sprites[5].y.target = 79.0f;
+                    headY = 0x52;
+                    if (ctx->viewMode == 2) {
+                        headY = 0x54;
+                    }
+                    ctx->sprites[4].y.target = (f32) headY;
+                } else {
+                    switch (ctx->playerCount) {
+                    case 4:
+                        ctx->sprites[6].y.target = 54.0f;
+                        ctx->sprites[5].y.target = 54.0f;
+                        ctx->sprites[4].y.target = 58.0f;
+                        break;
+                    case 3:
+                        ctx->sprites[6].y.target = 68.0f;
+                        ctx->sprites[5].y.target = 68.0f;
+                        ctx->sprites[4].y.target = 72.0f;
+                        break;
+                    default:
+                        ctx->sprites[6].y.target = 93.0f;
+                        ctx->sprites[5].y.target = 93.0f;
+                        ctx->sprites[4].y.target = 97.0f;
+                        break;
+                    }
+                }
+                ctx->sprites[4].size.target = 2.5f;
+                ctx->sprites[4].y.rate = 0.1f;
+                ctx->sprites[4].size.rate = 0.4f;
+                if (ctx->viewMode == 2) {
+                    ctx->sprites[5].x.target = 120.0f;
+                    ctx->sprites[6].x.target = 521.0f;
+                } else {
+                    ctx->sprites[5].x.target = 158.0f;
+                    ctx->sprites[6].x.target = 483.0f;
+                }
+                ctx->state = 2;
+                ctx->delay = 3;
+            }
+            break;
+        case 2:
+            if (ctx->delay != 0) {
+                ctx->delay--;
+            } else {
+                ctx->sprites[4].size.target = 1.0f;
+                ctx->sprites[4].y.rate = 0.4f;
+                ctx->sprites[4].size.rate = 0.2f;
+                ctx->sprites[5].y.rate = 0.3f;
+                ctx->sprites[5].x.rate = 0.3f;
+                ctx->sprites[5].size.rate = 0.2f;
+                ctx->sprites[6].y.rate = 0.25f;
+                ctx->sprites[6].x.rate = 0.25f;
+                ctx->sprites[6].size.rate = 0.25f;
+                ctx->sprites[6].size.target = 1.0f;
+                ctx->sprites[5].size.target = 1.0f;
+                if (ctx->viewMode != 0) {
+                    ctx->state = 4;
+                    ctx->delay = 0xF;
+                } else {
+                    ctx->state = 3;
+                    ctx->delay = 0xC;
+                    ctx->rowsShown = 0;
+                }
+            }
+            break;
+        case 3:
+            if (ctx->delay != 0) {
+                ctx->delay--;
+            } else {
+                ScorecardSprite *row = &ctx->sprites[ctx->rowsShown];
+
+                row->x.current = 700.0f;
+                row->x.target = 100.0f;
+                row->x.rate = 0.3f;
+                row->size.current = 0.0f;
+                row->size.target = 1.0f;
+                row->size.rate = 0.2f;
+                switch (ctx->playerCount) {
+                case 4:
+                    row->y.current = row->y.target = (f32) (ctx->rowsShown * 0x54 + 0x85);
+                    break;
+                case 3:
+                    row->y.current = row->y.target = (f32) (ctx->rowsShown * 0x58 + 0xAD);
+                    break;
+                default:
+                    row->y.current = row->y.target = (f32) (ctx->rowsShown * 0x58 + 0xD4);
+                    break;
+                }
+                PlayUISound(0x183);
+                ctx->rowsShown++;
+                if (ctx->rowsShown >= ctx->playerCount) {
+                    ctx->state = 6;
+                } else {
+                    ctx->delay = 4;
+                }
+            }
+            break;
+        case 4:
+            if (ctx->delay != 0) {
+                ctx->delay--;
+            } else {
+                f32 rowY;
+
+                ctx->sprites[7].x.current = 700.0f;
+                ctx->sprites[7].x.target = 116.0f;
+                ctx->sprites[7].x.rate = 0.3f;
+                ctx->sprites[7].size.current = 0.0f;
+                ctx->sprites[7].size.target = 1.0f;
+                ctx->sprites[7].size.rate = 0.2f;
+                if (ctx->viewMode == 2) {
+                    rowY = 240.0f;
+                } else {
+                    rowY = 256.0f;
+                }
+                ctx->sprites[7].y.current = ctx->sprites[7].y.target = rowY;
+                ctx->state = 5;
+                ctx->delay = 0xA;
+            }
+            break;
+        case 5:
+            if (ctx->delay != 0) {
+                ctx->delay--;
+            } else {
+                ctx->sprites[8].size.current = 0.0f;
+                ctx->sprites[8].size.target = 1.0f;
+                ctx->sprites[8].size.rate = 0.4f;
+                ctx->state = 6;
+            }
+            break;
+        case 6:
+            if (pressed & 0x100) {
+                s32 outcome = 0;
+                u8 hole;
+
+                ctx->state = 0;
+                hole = g_currentSaveSlot->courseHole + 1;
+                g_currentSaveSlot->courseHole = hole;
+                if (hole >= 4) {
+                    if (g_levelTransitionParams.exitReason == 4) {
+                        if ((u32) g_levelTransitionParams.players[0].score != (u32) g_levelTransitionParams.players[1].score) {
+                            outcome = 1;
+                        } else {
+                            g_levelTransitionParams.exitReason = 5;
+                            g_currentSaveSlot->courseHole = 0;
+                        }
+                    } else {
+                        outcome = 1;
+                    }
+                } else {
+                    u32 reason = g_levelTransitionParams.exitReason;
+
+                    if (reason == 6) {
+                        outcome = 2;
+                    } else if (reason == 7) {
+                        outcome = 3;
+                    } else if (reason == 5) {
+                        if ((u32) g_levelTransitionParams.players[0].score != (u32) g_levelTransitionParams.players[1].score) {
+                            outcome = 1;
+                        }
+                    } else if (reason == 4) {
+                        s32 lead = g_levelTransitionParams.players[0].score - g_levelTransitionParams.players[1].score;
+
+                        if (abs(lead) > 4 - g_currentSaveSlot->courseHole) {
+                            outcome = 1;
+                        }
+                    }
+                }
+                switch (outcome) {
+                case 0:
+                    SortLevelTransitionPlayers();
+                    g_levelTransitionParams.courseIndex = g_activeCourse->holes[g_currentSaveSlot->courseHole].stage;
+                    g_pendingStageIndex = g_levelTransitionParams.courseIndex;
+                    break;
+                case 1:
+                    g_pendingStageIndex = g_activeCourse->world + 0x20;
+                    if (g_levelTransitionParams.exitReason == 1) {
+                        g_levelTransitionParams.field3 = g_activeCourse->number;
+                    } else {
+                        g_levelTransitionParams.field3 = 0;
+                    }
+                    break;
+                case 2:
+                    g_pendingStageIndex = 0;
+                    break;
+                case 3:
+                    g_pendingStageIndex = 0x20;
+                    g_levelTransitionParams.field3 = 0;
+                    break;
+                default:
+                    g_pendingStageIndex = 0;
+                    break;
+                }
+                g_gameStateFlags |= 0x1000;
+                g_nextGameStateIndex = GAME_STATE_NOW_LOADING;
+            }
+            break;
+        }
+        for (i = 0; i < 9; i++) {
+            TickApproachIntegratorWidget(&ctx->sprites[i].x);
+            TickApproachIntegratorWidget(&ctx->sprites[i].y);
+            TickApproachIntegratorWidget(&ctx->sprites[i].size);
+        }
+        if (g_screenFadeOverlay.kind != 0) {
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
+        }
+        if (g_fadeState.phase != 0) {
+            UpdateFadeState(&g_fadeState, 0.033333335f);
+        }
+    }
+}
+
+/**
+ * @note Address: 0x80075208
+ * @note Size: 0x630
+ * @note Match: 92.97% (fuzzy)
+ *
+ * Draws the head to head scorecard (the view modes other than 0): the
+ * panel, the pointer for the card being shown (a different one in mode 2),
+ * the two player markers, the row of per-hole results for each player
+ * and the two portraits.
+ *
+ * NonMatching: retail keeps the address of the quad table in a saved register
+ * for every quad; this compile rebuilds it for the first.
+ */
+void DrawScorecardHeadToHead(ScorecardContext *ctx) {
+    TexturedRect *rects = g_scorecardRects;
+    ShapeRecord *shape;
+    f32 offset;
+    s32 i;
+    u8 holes;
+
+    shape = g_scene->shapeTable->entries[g_actorTable[5]->param2].shape;
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    SetTevPresetB(1);
+    DrawQuadAtCorners(&rects[0x16], 1, (s32) ctx->sprites[7].x.current,
+                      (s32) (((-120.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f),
+                      (s32) (416.0f + ctx->sprites[7].x.current),
+                      (s32) (((128.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f));
+
+    shape = g_scene->shapeTable->entries[g_actorTable[6]->param2].shape;
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    SetTevPresetB(1);
+    holes = ctx->holeCount;
+    if (ctx->viewMode == 2) {
+        DrawQuadAtCorners(&rects[0x18], 1, (s32) (ctx->sprites[4].x.current - (164.0f * ctx->sprites[4].size.current)),
+                          (s32) ((ctx->sprites[4].y.current - (28.0f * ctx->sprites[4].size.current)) - 16.0f),
+                          (s32) (ctx->sprites[4].x.current + (164.0f * ctx->sprites[4].size.current)),
+                          (s32) ((ctx->sprites[4].y.current + (28.0f * ctx->sprites[4].size.current)) - 16.0f));
+    } else {
+        DrawQuadAtCorners(&rects[0x17], 1, (s32) (ctx->sprites[4].x.current - (124.0f * ctx->sprites[4].size.current)),
+                          (s32) ((ctx->sprites[4].y.current - (32.0f * ctx->sprites[4].size.current)) - 16.0f),
+                          (s32) (ctx->sprites[4].x.current + (124.0f * ctx->sprites[4].size.current)),
+                          (s32) ((ctx->sprites[4].y.current + (32.0f * ctx->sprites[4].size.current)) - 16.0f));
+    }
+    DrawQuadAtCorners(&rects[0x19], 1, (s32) (ctx->sprites[5].x.current - (40.0f * ctx->sprites[5].size.current)),
+                      (s32) ((ctx->sprites[5].y.current - (40.0f * ctx->sprites[5].size.current)) - 16.0f),
+                      (s32) (ctx->sprites[5].x.current + (40.0f * ctx->sprites[5].size.current)),
+                      (s32) ((ctx->sprites[5].y.current + (40.0f * ctx->sprites[5].size.current)) - 16.0f));
+    DrawQuadAtCorners(&rects[0x19], 1, (s32) (ctx->sprites[6].x.current - (40.0f * ctx->sprites[6].size.current)),
+                      (s32) ((ctx->sprites[6].y.current - (40.0f * ctx->sprites[6].size.current)) - 16.0f),
+                      (s32) (ctx->sprites[6].x.current + (40.0f * ctx->sprites[6].size.current)),
+                      (s32) ((ctx->sprites[6].y.current + (40.0f * ctx->sprites[6].size.current)) - 16.0f));
+    DrawQuadAtCorners(&rects[0x1A], 1, (s32) ctx->sprites[7].x.current,
+                      (s32) ((ctx->sprites[7].y.current - (120.0f * ctx->sprites[7].size.current)) - 16.0f),
+                      (s32) (408.0f + ctx->sprites[7].x.current),
+                      (s32) ((ctx->sprites[7].y.current + (120.0f * ctx->sprites[7].size.current)) - 16.0f));
+
+    offset = 120.0f;
+    for (i = 0; i < holes; i++) {
+        DrawQuadAtCorners(&rects[0x1B + ctx->holeIcons[0][i]], 1, (s32) (ctx->sprites[7].x.current + offset),
+                          (s32) (((-35.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f),
+                          (s32) (48.0f + (ctx->sprites[7].x.current + offset)),
+                          (s32) (((13.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f));
+        DrawQuadAtCorners(&rects[0x1B + ctx->holeIcons[1][i]], 1, (s32) (ctx->sprites[7].x.current + offset),
+                          (s32) (((45.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f),
+                          (s32) (48.0f + (ctx->sprites[7].x.current + offset)),
+                          (s32) (((93.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f));
+        offset += 70.0f;
+    }
+
+    shape = g_scene->shapeTable->entries[g_actorTable[4]->param2].shape;
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    SetTevPresetB(1);
+    DrawQuadAtCorners(&rects[2 + ctx->playerId[0]], 1, (s32) (19.0f + ctx->sprites[7].x.current),
+                      (s32) (((-49.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f),
+                      (s32) (99.0f + ctx->sprites[7].x.current),
+                      (s32) (((23.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f));
+    DrawQuadAtCorners(&rects[2 + ctx->playerId[1]], 1, (s32) (19.0f + ctx->sprites[7].x.current),
+                      (s32) (((31.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f),
+                      (s32) (99.0f + ctx->sprites[7].x.current),
+                      (s32) (((103.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f));
+}
+
+/**
+ * @note Address: 0x80074C78
+ * @note Size: 0x590
+ * @note Match: 91.89% (fuzzy)
+ *
+ * Draws the ranking scorecard (view mode 0): a row for each player with the
+ * place, the score's digits and the portrait, and the pointer and markers
+ * the head to head card also has.
+ *
+ * NonMatching: retail keeps the address of the quad past the pointers in a
+ * saved register for the loop and hoists the float constants differently, so
+ * the saved registers are numbered differently.
+ */
+void DrawScorecardRanking(ScorecardContext *ctx) {
+    TexturedRect *rects = g_scorecardRects;
+    TexturedRect *marks;
+    ShapeRecord *shape;
+    s32 i;
+    ScorecardSprite *sprite;
+    s32 j;
+
+    shape = g_scene->shapeTable->entries[g_actorTable[5]->param2].shape;
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    SetTevPresetB(1);
+    if (ctx->playerCount != 0) {
+        for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
+            DrawQuadAtCorners(&rects[0x1E], 1, (s32) sprite->x.current,
+                              (s32) ((-40.0f * sprite->size.current) + sprite->y.current),
+                              (s32) (448.0f + sprite->x.current),
+                              (s32) ((56.0f * sprite->size.current) + sprite->y.current));
+        }
+    }
+
+    shape = g_scene->shapeTable->entries[g_actorTable[6]->param2].shape;
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    SetTevPresetB(1);
+    marks = &g_scorecardRects[0x1F];
+    DrawQuadAtCorners(&marks[1], 1, (s32) (ctx->sprites[4].x.current - (124.0f * ctx->sprites[4].size.current)),
+                      (s32) (ctx->sprites[4].y.current - (32.0f * ctx->sprites[4].size.current)),
+                      (s32) (ctx->sprites[4].x.current + (124.0f * ctx->sprites[4].size.current)),
+                      (s32) (ctx->sprites[4].y.current + (32.0f * ctx->sprites[4].size.current)));
+    DrawQuadAtCorners(&marks[2], 1, (s32) (ctx->sprites[5].x.current - (40.0f * ctx->sprites[5].size.current)),
+                      (s32) (ctx->sprites[5].y.current - (40.0f * ctx->sprites[5].size.current)),
+                      (s32) (ctx->sprites[5].x.current + (40.0f * ctx->sprites[5].size.current)),
+                      (s32) (ctx->sprites[5].y.current + (40.0f * ctx->sprites[5].size.current)));
+    DrawQuadAtCorners(&marks[2], 1, (s32) (ctx->sprites[6].x.current - (40.0f * ctx->sprites[6].size.current)),
+                      (s32) (ctx->sprites[6].y.current - (40.0f * ctx->sprites[6].size.current)),
+                      (s32) (ctx->sprites[6].x.current + (40.0f * ctx->sprites[6].size.current)),
+                      (s32) (ctx->sprites[6].y.current + (40.0f * ctx->sprites[6].size.current)));
+    for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
+        DrawQuadAtCorners(&marks[3], 1, (s32) sprite->x.current,
+                          (s32) ((-40.0f * sprite->size.current) + sprite->y.current),
+                          (s32) (440.0f + sprite->x.current),
+                          (s32) ((40.0f * sprite->size.current) + sprite->y.current));
+        DrawQuadAtCorners(&marks[4 + ctx->rank[i]], 1, (s32) (26.0f + sprite->x.current),
+                          (s32) ((-19.0f * sprite->size.current) + sprite->y.current),
+                          (s32) (40.0f + (26.0f + sprite->x.current)),
+                          (s32) ((29.0f * sprite->size.current) + sprite->y.current));
+        for (j = 0; j < ctx->digitCount[i]; j++) {
+            DrawQuadAtCorners(&marks[8 + ctx->digits[i][j]], 1,
+                              (s32) ((269.0f + sprite->x.current) - (f32) (j * 0x26)),
+                              (s32) ((-22.0f * sprite->size.current) + sprite->y.current),
+                              (s32) (40.0f + ((269.0f + sprite->x.current) - (f32) (j * 0x26))),
+                              (s32) ((26.0f * sprite->size.current) + sprite->y.current));
+        }
+    }
+
+    shape = g_scene->shapeTable->entries[g_actorTable[4]->param2].shape;
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    if ((s32) ctx->playerCount != 0) {
+        SetTevPresetB(1);
+        for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
+            DrawQuadAtCorners(&rects[2 + ctx->playerId[i]], 1, (s32) (342.0f + sprite->x.current),
+                              (s32) ((-37.0f * sprite->size.current) + sprite->y.current),
+                              (s32) (422.0f + sprite->x.current),
+                              (s32) ((35.0f * sprite->size.current) + sprite->y.current));
+        }
+    }
 }

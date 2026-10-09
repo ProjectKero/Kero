@@ -9,51 +9,6 @@
 #include "game/CatmullRomSpline.h"
 
 /**
- * @note Address: 0x801396C0
- * @note Size: 0x110
- * @note Match: 100.00% (fuzzy)
- *
- * Replaces `channel`'s keys with a heap copy of `resource`'s, or empties
- * the channel for a NULL resource (or a failed allocation).
- */
-void LoadCurveChannel(CurveChannel *channel, CurveResource *resource) {
-    CurveKey *src;
-    s32 i;
-    CurveKey *dst;
-
-    if (channel->keys != NULL) {
-        Z_Free(channel->keys);
-    }
-    if (resource == NULL) {
-    empty:
-        channel->lastFrame = 0;
-        channel->keyCount = 0;
-        channel->keys = NULL;
-        return;
-    }
-    channel->keyCount = resource->keyCount;
-    channel->lastFrame = 0;
-    dst = Z_Malloc(channel->keyCount * sizeof(CurveKey));
-    channel->keys = dst;
-    if (dst == NULL) {
-        goto empty;
-    }
-    src = resource->keys;
-    for (i = 0; i < channel->keyCount; i++, dst++) {
-        memcpy(dst->values, src->values, sizeof(dst->values));
-        dst->frame = (s16) src->frame;
-        dst->flags = (s16) src->flags;
-        dst->tension = src->tension;
-        dst->continuity = src->continuity;
-        dst->bias = src->bias;
-        if (channel->lastFrame < dst->frame) {
-            channel->lastFrame = dst->frame;
-        }
-        src++;
-    }
-}
-
-/**
  * @note Address: 0x801397D0
  * @note Size: 0x454
  * @note Match: 100.00% (fuzzy)
@@ -129,5 +84,50 @@ void EvaluateCurveChannel(CurveChannel *channel, s32 valueCount, f32 *out, f32 f
             }
             out[i] = inTangent * basis[3] + (outTangent * basis[2] + (basis[0] * key->values[i] + basis[1] * next->values[i]));
         }
+    }
+}
+
+/**
+ * @note Address: 0x801396C0
+ * @note Size: 0x110
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Replaces `channel`'s keys with a heap copy of `resource`'s, or empties
+ * the channel for a NULL resource (or a failed allocation).
+ */
+void LoadCurveChannel(CurveChannel *channel, CurveResource *resource) {
+    CurveKey *src;
+    s32 i;
+    CurveKey *dst;
+
+    if (channel->keys != NULL) {
+        Z_Free(channel->keys);
+    }
+    if (resource == NULL) {
+    empty:
+        channel->lastFrame = 0;
+        channel->keyCount = 0;
+        channel->keys = NULL;
+        return;
+    }
+    channel->keyCount = resource->keyCount;
+    channel->lastFrame = 0;
+    dst = Z_Malloc(channel->keyCount * sizeof(CurveKey));
+    channel->keys = dst;
+    if (dst == NULL) {
+        goto empty;
+    }
+    src = resource->keys;
+    for (i = 0; i < channel->keyCount; i++, dst++) {
+        memcpy(dst->values, src->values, sizeof(dst->values));
+        dst->frame = (s16) src->frame;
+        dst->flags = (s16) src->flags;
+        dst->tension = src->tension;
+        dst->continuity = src->continuity;
+        dst->bias = src->bias;
+        if (channel->lastFrame < dst->frame) {
+            channel->lastFrame = dst->frame;
+        }
+        src++;
     }
 }

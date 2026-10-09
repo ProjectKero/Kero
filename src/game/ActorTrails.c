@@ -56,6 +56,233 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
     (ActorTypeCallback) TickPositionedSoundEmitter,
 };
 
+/* The word between UpdateModelActor's jump table and the next
+ * object; split out so that jump table can own its .data range. */
+__declspec(section ".data") u32 gap_05_80166654_data[1] = {
+    0x00000000,
+};
+
+/**
+ * @note Address: 0x80022B8C
+ * @note Size: 0x130
+ * @note Match: 86.64% (fuzzy)
+ *
+ * The per-frame callback of render-slot nodes (treeState 4, entry 3 of the
+ * table TickCollisionTreeSiblings dispatches through): the node's pose byte (subtype)
+ * picks which updater steps it by the frame time. Poses 1/14 and 13/15
+ * share updaters (UpdateActorWalker, UpdateFollowerActor), 2 is the movement state
+ * machine, 3/5 switch to animation 0 if one is set, 6/7 only advance the
+ * animation timer, and 8-12 are the posed slot's own steps. Poses 0 and 4
+ * and any outside 0-15 do nothing. Returns 0 (retail's li r3, 0 before the
+ * epilogue), like the other treeState callbacks.
+ *
+ * NonMatching: retail also saves f31 (unused in the body) and stores the
+ * callee-saved GPRs in another order; no source form found that
+ * reserves it. Its jump table is this unit's own .data.
+ */
+s32 UpdateModelActor(Scene *scene, Actor *actor) {
+    RenderSlotExtraData *extra = (RenderSlotExtraData *) actor->extraData;
+    BOOL advanceTimer = FALSE;
+
+    switch (actor->subtype) {
+    case 1:
+    case 14:
+        UpdateActorWalker(actor, extra, scene->frameDt);
+        break;
+    case 13:
+    case 15:
+        UpdateFollowerActor(actor, extra, scene->frameDt);
+        break;
+    case 2:
+        DispatchActorMovementState(actor, extra, scene->frameDt);
+        break;
+    case 3:
+    case 5:
+        if (extra->animIndex != 0) {
+            SwitchAnimChannel(actor, 0);
+        }
+        break;
+    case 6:
+    case 7:
+        advanceTimer = TRUE;
+        break;
+    case 8:
+        UpdateHubPosedCharacter(actor, extra, scene->frameDt);
+        break;
+    case 9:
+        UpdateHubFollower(actor, extra, scene->frameDt);
+        break;
+    case 10:
+        UpdatePosedActor(actor, extra, scene->frameDt);
+        break;
+    case 11:
+        UpdateIdleModelActor(actor, extra, scene->frameDt);
+        break;
+    case 12:
+        UpdateWalkerPose(actor, extra, scene->frameDt);
+        break;
+    }
+    if (advanceTimer) {
+        AdvanceAnimTimerAndEvaluate(actor, scene->frameDt);
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x8002299C
+ * @note Size: 0x1F0
+ * @note Match: 100% (fuzzy)
+ *
+ * Steps the four trail pools an actor keeps (the table at actor+0x68, see
+ * StepTrailPool) by the scene's frame time. The actor's extents (vecA/vecB)
+ * start out empty; a pool that has flag 0x20 in its +0x18 is stepped with the
+ * extents emptied again, so it can grow them from its particles, and its result
+ * is moved by the actor's position and merged with what was there before.
+ * Then flags the first type 2 actor in the actor's sibling list, unless it is
+ * the scene's own root, with 0x01000000. Returns 0.
+ */
+s32 TickActorTrailPools(Scene *scene, Actor *actor) {
+    s32 i;
+    Actor *sibling;
+    Vec oldMin;
+    Vec oldMax;
+
+    actor->vecA.x = FLT_MAX;
+    actor->vecA.y = FLT_MAX;
+    actor->vecA.z = FLT_MAX;
+    actor->vecB.x = -FLT_MAX;
+    actor->vecB.y = -FLT_MAX;
+    actor->vecB.z = -FLT_MAX;
+    for (i = 0; i < 4; i++) {
+        ParticleTask *pool = actor->particleTasks[i];
+
+        if (pool != NULL) {
+            if (pool->flags & 0x20) {
+                oldMin = actor->vecA;
+                oldMax = actor->vecB;
+                actor->vecA.x = FLT_MAX;
+                actor->vecA.y = FLT_MAX;
+                actor->vecA.z = FLT_MAX;
+                actor->vecB.x = -FLT_MAX;
+                actor->vecB.y = -FLT_MAX;
+                actor->vecB.z = -FLT_MAX;
+                UpdateParticleEmitter(pool, scene->frameDt);
+                AddVecInPlace(&actor->vecA, &actor->pos);
+                AddVecInPlace(&actor->vecB, &actor->pos);
+                if (actor->vecA.x > oldMin.x) {
+                    actor->vecA.x = oldMin.x;
+                }
+                if (actor->vecA.y > oldMin.y) {
+                    actor->vecA.y = oldMin.y;
+                }
+                if (actor->vecA.z > oldMin.z) {
+                    actor->vecA.z = oldMin.z;
+                }
+                if (actor->vecB.x < oldMax.x) {
+                    actor->vecB.x = oldMax.x;
+                }
+                if (actor->vecB.y < oldMax.y) {
+                    actor->vecB.y = oldMax.y;
+                }
+                if (actor->vecB.z < oldMax.z) {
+                    actor->vecB.z = oldMax.z;
+                }
+            } else {
+                UpdateParticleEmitter(pool, scene->frameDt);
+            }
+        }
+    }
+    for (sibling = actor->parent; sibling != NULL; sibling = sibling->parent) {
+        if (sibling->type == 2) {
+            if ((void *) sibling != scene->poolNodeListHead) {
+                sibling->flags |= ACTOR_FLAG_BOUNDS_DIRTY;
+            }
+            break;
+        }
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x80022934
+ * @note Size: 0x68
+ *
+ * Advances each of `b`'s four tasks (the words at +0x68) by the scene's
+ * dt (`a` + 4). A g_actorTypeCallbacks table entry, so the signature is fixed by
+ * that table.
+ */
+s32 StepActorTrailTasks(Scene *scene, Actor *actor) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (actor->particleTasks[i] != NULL) {
+            UpdateParticleEmitter(actor->particleTasks[i], scene->frameDt);
+        }
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x80022858
+ * @note Size: 0xDC
+ * @note Match: 100% (fuzzy)
+ *
+ * Checks whether `trigger` (arg1, a s16 id field at +0x18 must be >= 0 to
+ * even run) overlaps a target object - the current level's boss/actor at
+ * g_levelData+0x294, or a special one from GetGlobalStateField when
+ * g_gameStateIndex is GAME_STATE_WORLD_HUB (3) - via
+ * TestPointInsideConvexFaceRegion(trigger, target). If it overlaps, and
+ * the trigger isn't ACTOR_FLAG_TRIGGER_STANDING or the frog stands (pose 6),
+ * starts the trigger's event once (ACTOR_FLAG_TRIGGER_FIRED); otherwise
+ * clears ACTOR_FLAG_TRIGGER_FIRED so it fires again on the next entry.
+ */
+s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
+    void *target;
+    s32 flags;
+
+    if (trigger->eventIndex >= 0) {
+        if (g_gameStateIndex == GAME_STATE_WORLD_HUB) {
+            target = GetGlobalStateField();
+        } else {
+            target = g_levelData->player;
+        }
+        if (target != NULL) {
+            if ((TestPointInsideConvexFaceRegion(trigger, target) != 0) &&
+                ((((flags = trigger->flags) & ACTOR_FLAG_TRIGGER_STANDING) == 0) ||
+                 (((RenderSlotExtraData *) ((Actor *) target)->extraData)->pose == 6))) {
+                if (!(flags & ACTOR_FLAG_TRIGGER_FIRED)) {
+                    StartKeroEvent(scene->vm, trigger->eventIndex, trigger, 0);
+                    trigger->flags |= ACTOR_FLAG_TRIGGER_FIRED;
+                }
+            } else {
+                trigger->flags &= ~ACTOR_FLAG_TRIGGER_FIRED;
+            }
+        }
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x80022850
+ * @note Size: 0x8
+ * @note Match: 100% (fuzzy)
+ */
+s32 TreeStateCallbackNoop1(Scene *scene, Actor *actor) {
+    return 0;
+}
+
+/**
+ * Slots 2 and 1 of the treeState callback table above (note the
+ * reversed order versus the functions' own address order): those two
+ * tree states have nothing to do, so both callbacks just return 0.
+ *
+ * @note Address: 0x80022848
+ * @note Size: 0x8
+ */
+s32 TreeStateCallbackNoop2(Scene *scene, Actor *actor) {
+    return 0;
+}
+
 /**
  * @note Address: 0x80022718
  * @note Size: 0x130
@@ -161,230 +388,3 @@ void TickCollisionTreeSiblings(Scene *scene, Actor *node) {
         node = node->next;
     } while (node != NULL);
 }
-
-/**
- * Slots 2 and 1 of the treeState callback table above (note the
- * reversed order versus the functions' own address order): those two
- * tree states have nothing to do, so both callbacks just return 0.
- *
- * @note Address: 0x80022848
- * @note Size: 0x8
- */
-s32 TreeStateCallbackNoop2(Scene *scene, Actor *actor) {
-    return 0;
-}
-
-/**
- * @note Address: 0x80022850
- * @note Size: 0x8
- * @note Match: 100% (fuzzy)
- */
-s32 TreeStateCallbackNoop1(Scene *scene, Actor *actor) {
-    return 0;
-}
-
-/**
- * @note Address: 0x80022858
- * @note Size: 0xDC
- * @note Match: 100% (fuzzy)
- *
- * Checks whether `trigger` (arg1, a s16 id field at +0x18 must be >= 0 to
- * even run) overlaps a target object - the current level's boss/actor at
- * g_levelData+0x294, or a special one from GetGlobalStateField when
- * g_gameStateIndex is GAME_STATE_WORLD_HUB (3) - via
- * TestPointInsideConvexFaceRegion(trigger, target). If it overlaps, and
- * the trigger isn't ACTOR_FLAG_TRIGGER_STANDING or the frog stands (pose 6),
- * starts the trigger's event once (ACTOR_FLAG_TRIGGER_FIRED); otherwise
- * clears ACTOR_FLAG_TRIGGER_FIRED so it fires again on the next entry.
- */
-s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
-    void *target;
-    s32 flags;
-
-    if (trigger->eventIndex >= 0) {
-        if (g_gameStateIndex == GAME_STATE_WORLD_HUB) {
-            target = GetGlobalStateField();
-        } else {
-            target = g_levelData->player;
-        }
-        if (target != NULL) {
-            if ((TestPointInsideConvexFaceRegion(trigger, target) != 0) &&
-                ((((flags = trigger->flags) & ACTOR_FLAG_TRIGGER_STANDING) == 0) ||
-                 (((RenderSlotExtraData *) ((Actor *) target)->extraData)->pose == 6))) {
-                if (!(flags & ACTOR_FLAG_TRIGGER_FIRED)) {
-                    StartKeroEvent(scene->vm, trigger->eventIndex, trigger, 0);
-                    trigger->flags |= ACTOR_FLAG_TRIGGER_FIRED;
-                }
-            } else {
-                trigger->flags &= ~ACTOR_FLAG_TRIGGER_FIRED;
-            }
-        }
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x80022934
- * @note Size: 0x68
- *
- * Advances each of `b`'s four tasks (the words at +0x68) by the scene's
- * dt (`a` + 4). A g_actorTypeCallbacks table entry, so the signature is fixed by
- * that table.
- */
-s32 StepActorTrailTasks(Scene *scene, Actor *actor) {
-    s32 i;
-
-    for (i = 0; i < 4; i++) {
-        if (actor->particleTasks[i] != NULL) {
-            UpdateParticleEmitter(actor->particleTasks[i], scene->frameDt);
-        }
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x8002299C
- * @note Size: 0x1F0
- * @note Match: 100% (fuzzy)
- *
- * Steps the four trail pools an actor keeps (the table at actor+0x68, see
- * StepTrailPool) by the scene's frame time. The actor's extents (vecA/vecB)
- * start out empty; a pool that has flag 0x20 in its +0x18 is stepped with the
- * extents emptied again, so it can grow them from its particles, and its result
- * is moved by the actor's position and merged with what was there before.
- * Then flags the first type 2 actor in the actor's sibling list, unless it is
- * the scene's own root, with 0x01000000. Returns 0.
- */
-s32 TickActorTrailPools(Scene *scene, Actor *actor) {
-    s32 i;
-    Actor *sibling;
-    Vec oldMin;
-    Vec oldMax;
-
-    actor->vecA.x = FLT_MAX;
-    actor->vecA.y = FLT_MAX;
-    actor->vecA.z = FLT_MAX;
-    actor->vecB.x = -FLT_MAX;
-    actor->vecB.y = -FLT_MAX;
-    actor->vecB.z = -FLT_MAX;
-    for (i = 0; i < 4; i++) {
-        ParticleTask *pool = actor->particleTasks[i];
-
-        if (pool != NULL) {
-            if (pool->flags & 0x20) {
-                oldMin = actor->vecA;
-                oldMax = actor->vecB;
-                actor->vecA.x = FLT_MAX;
-                actor->vecA.y = FLT_MAX;
-                actor->vecA.z = FLT_MAX;
-                actor->vecB.x = -FLT_MAX;
-                actor->vecB.y = -FLT_MAX;
-                actor->vecB.z = -FLT_MAX;
-                UpdateParticleEmitter(pool, scene->frameDt);
-                AddVecInPlace(&actor->vecA, &actor->pos);
-                AddVecInPlace(&actor->vecB, &actor->pos);
-                if (actor->vecA.x > oldMin.x) {
-                    actor->vecA.x = oldMin.x;
-                }
-                if (actor->vecA.y > oldMin.y) {
-                    actor->vecA.y = oldMin.y;
-                }
-                if (actor->vecA.z > oldMin.z) {
-                    actor->vecA.z = oldMin.z;
-                }
-                if (actor->vecB.x < oldMax.x) {
-                    actor->vecB.x = oldMax.x;
-                }
-                if (actor->vecB.y < oldMax.y) {
-                    actor->vecB.y = oldMax.y;
-                }
-                if (actor->vecB.z < oldMax.z) {
-                    actor->vecB.z = oldMax.z;
-                }
-            } else {
-                UpdateParticleEmitter(pool, scene->frameDt);
-            }
-        }
-    }
-    for (sibling = actor->parent; sibling != NULL; sibling = sibling->parent) {
-        if (sibling->type == 2) {
-            if ((void *) sibling != scene->poolNodeListHead) {
-                sibling->flags |= ACTOR_FLAG_BOUNDS_DIRTY;
-            }
-            break;
-        }
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x80022B8C
- * @note Size: 0x130
- * @note Match: 86.64% (fuzzy)
- *
- * The per-frame callback of render-slot nodes (treeState 4, entry 3 of the
- * table TickCollisionTreeSiblings dispatches through): the node's pose byte (subtype)
- * picks which updater steps it by the frame time. Poses 1/14 and 13/15
- * share updaters (UpdateActorWalker, UpdateFollowerActor), 2 is the movement state
- * machine, 3/5 switch to animation 0 if one is set, 6/7 only advance the
- * animation timer, and 8-12 are the posed slot's own steps. Poses 0 and 4
- * and any outside 0-15 do nothing. Returns 0 (retail's li r3, 0 before the
- * epilogue), like the other treeState callbacks.
- *
- * NonMatching: retail also saves f31 (unused in the body) and stores the
- * callee-saved GPRs in another order; no source form found that
- * reserves it. Its jump table is this unit's own .data.
- */
-s32 UpdateModelActor(Scene *scene, Actor *actor) {
-    RenderSlotExtraData *extra = (RenderSlotExtraData *) actor->extraData;
-    BOOL advanceTimer = FALSE;
-
-    switch (actor->subtype) {
-    case 1:
-    case 14:
-        UpdateActorWalker(actor, extra, scene->frameDt);
-        break;
-    case 13:
-    case 15:
-        UpdateFollowerActor(actor, extra, scene->frameDt);
-        break;
-    case 2:
-        DispatchActorMovementState(actor, extra, scene->frameDt);
-        break;
-    case 3:
-    case 5:
-        if (extra->animIndex != 0) {
-            SwitchAnimChannel(actor, 0);
-        }
-        break;
-    case 6:
-    case 7:
-        advanceTimer = TRUE;
-        break;
-    case 8:
-        UpdateHubPosedCharacter(actor, extra, scene->frameDt);
-        break;
-    case 9:
-        UpdateHubFollower(actor, extra, scene->frameDt);
-        break;
-    case 10:
-        UpdatePosedActor(actor, extra, scene->frameDt);
-        break;
-    case 11:
-        UpdateIdleModelActor(actor, extra, scene->frameDt);
-        break;
-    case 12:
-        UpdateWalkerPose(actor, extra, scene->frameDt);
-        break;
-    }
-    if (advanceTimer) {
-        AdvanceAnimTimerAndEvaluate(actor, scene->frameDt);
-    }
-    return 0;
-}
-
-/* The word between UpdateModelActor's jump table and the next
- * object; split out so that jump table can own its .data range. */
-__declspec(section ".data") u32 gap_05_80166654_data[1] = {
-    0x00000000,
-};

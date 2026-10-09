@@ -15,38 +15,208 @@
 #include "game/MathConstants.h"
 
 /**
- * @note Address: 0x8008A840
- * @note Size: 0x74
- * @note Match: 100.00% (fuzzy)
- *
- * A ParticleTask hook (installed by OpInstallEasedValueInterpolator):
- * t = SinPoly(pi/2 * particle lifetime / age) - retail divides in that
- * order - then sets the particle's size to the task's size + (sizeEnd -
- * size) * t. Always returns 1.
+ * Appends one glyph per elapsed `charInterval`, stopping at the text's
+ * terminator (which sets TYPEWRITER_FINISHED), then seeds the pending
+ * glyph past the last one with the box color at alpha 0.
  */
-s32 InterpolateEasedValue(void *ctx, f32 *out) {
-    f32 start = ((ParticleTask *) ctx)->size;
-    f32 eased = SinPoly((PI_F / 2.0f) * (((TaskParticle *) out)->lifetime / ((TaskParticle *) out)->age));
-    f32 end = ((ParticleTask *) ctx)->sizeEnd;
+static inline void RevealDueTypewriterGlyphs(TypewriterText *tw, f32 dt) {
+    TypewriterGlyph *glyph;
+    u32 startAlpha;
+    FontAtlasContext *font;
 
-    f32 delta = end - start;
-    ((TaskParticle *) out)->size = delta * eased + start;
-    return 1;
+    font = tw->font;
+    startAlpha = tw->color.a << 8;
+
+    tw->timer += dt;
+    if (tw->timer >= tw->charInterval) {
+        do {
+            s32 c;
+            GlyphTableEntry *entry;
+
+            tw->timer -= tw->charInterval;
+            c = (u8) tw->text[tw->textIndex++];
+            if (c == 0) {
+                tw->flags |= TYPEWRITER_FINISHED;
+                return;
+            }
+
+            entry = GetGlyphTableEntry(font, c);
+            if (entry != NULL) {
+                s16 v;
+                s16 u;
+
+                glyph = &tw->glyphs[tw->glyphCount++];
+                u = entry->u * font->atlasCellWidth;
+                v = entry->v * font->atlasCellHeight;
+                glyph->u0 = u;
+                glyph->v0 = v;
+                glyph->u1 = u + entry->advance * font->atlasCellWidth;
+                glyph->v1 = v + font->unk2A;
+                glyph->advance = entry->advance;
+                glyph->color = tw->color;
+                glyph->alpha = startAlpha;
+            }
+        } while (tw->timer >= tw->charInterval);
+
+        glyph[1].color = tw->color;
+        glyph[1].alpha = 0;
+    }
 }
 
 /**
- * @note Address: 0x8008A8B4
+ * @note Address: 0x8008AEE4
  * @note Size: 0x6C
+ * @note Match: 100% (fuzzy)
+ *
+ * Allocates a zeroed box with room for `maxGlyphs` glyphs: white text
+ * fading in from alpha 0, one character per 1/30 s, fading at 1.0/s.
+ */
+TypewriterText *CreateTypewriterText(s32 maxGlyphs) {
+    s32 size;
+    TypewriterText *tw;
+
+    size = maxGlyphs * 0x14 + 0x30;
+    tw = Z_Malloc(size);
+    if (tw != NULL) {
+        memset(tw, 0, size);
+        *(u32 *) &tw->color = 0xFFFFFF00;
+        tw->charInterval = (1.0f / 30.0f);
+        tw->fadeSpeed = 1.0f;
+    }
+    return tw;
+}
+
+/**
+ * @note Address: 0x8008AEBC
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ */
+void DestroyTypewriterText(TypewriterText *tw) {
+    if (tw != NULL) {
+        Z_Free(tw);
+    }
+}
+
+/**
+ * @note Address: 0x8008AE90
+ * @note Size: 0x2C
+ * @note Match: 100% (fuzzy)
+ *
+ * Starts revealing `text` from its first character; NULL clears the box.
+ */
+void SetTypewriterTextString(TypewriterText *tw, const char *text) {
+    tw->text = text;
+    tw->glyphCount = 0;
+    tw->textIndex = 0;
+    tw->timer = 0.0f;
+    tw->flags = (tw->flags & ~TYPEWRITER_FINISHED) | TYPEWRITER_ACTIVE;
+}
+
+/**
+ * @note Address: 0x8008AE7C
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ */
+void SetTypewriterTextPosition(TypewriterText *tw, f32 x, f32 y) {
+    tw->x = x;
+    tw->y = y - 2.0f;
+}
+
+/**
+ * @note Address: 0x8008AE28
+ * @note Size: 0x54
+ * @note Match: 100% (fuzzy)
+ *
+ * Selects font `fontId` and caches its cell size.
+ */
+void SetTypewriterTextFont(TypewriterText *tw, s32 fontId) {
+    tw->font = GetFontAtlas(fontId);
+    tw->cellWidth = tw->font->measureCellWidth;
+    tw->cellHeight = tw->font->measureCellHeight;
+    tw->unk26 = tw->cellWidth;
+}
+
+/**
+ * @note Address: 0x8008AE20
+ * @note Size: 0x8
+ * @note Match: 100% (fuzzy)
+ */
+void SetTypewriterTextUnk26(TypewriterText *tw, u8 value) {
+    tw->unk26 = value;
+}
+
+/**
+ * @note Address: 0x8008AE18
+ * @note Size: 0x8
+ * @note Match: 100% (fuzzy)
+ */
+void SetTypewriterTextColor(TypewriterText *tw, u32 rgba) {
+    *(u32 *) &tw->color = rgba;
+}
+
+/**
+ * @note Address: 0x8008AE10
+ * @note Size: 0x8
+ * @note Match: 100% (fuzzy)
+ */
+void SetTypewriterTextCharInterval(TypewriterText *tw, f32 charInterval) {
+    tw->charInterval = charInterval;
+}
+
+/**
+ * @note Address: 0x8008AE08
+ * @note Size: 0x8
+ * @note Match: 100% (fuzzy)
+ */
+void SetTypewriterTextFadeSpeed(TypewriterText *tw, f32 fadeSpeed) {
+    tw->fadeSpeed = fadeSpeed;
+}
+
+/**
+ * @note Address: 0x8008ADFC
+ * @note Size: 0xC
+ * @note Match: 100% (fuzzy)
+ */
+BOOL IsTypewriterTextFinished(TypewriterText *tw) {
+    return (tw->flags >> 1) & 1;
+}
+
+/**
+ * @note Address: 0x8008ABF4
+ * @note Size: 0x208
  * @note Match: 100.00% (fuzzy)
  *
- * Accumulates `dt` times the cosine-eased rate pi/3 * cos(pi/2 * t) into
- * `channel[26]`, where t = channel[0] / channel[1]: the derivative of
- * InterpolateEasedValue's sine ease. Always returns 1. Installed
- * into a task's callback slot by OpSetTaskParticleSpin.
+ * Advances the reveal by `dt` seconds: every `charInterval` it appends
+ * the next character's glyph (its atlas UVs and advance from the font's
+ * glyph table) until the text's terminator sets TYPEWRITER_FINISHED.
+ * After a batch it seeds the pending glyph past the last one with the
+ * box color at alpha 0, the right edge the draw fades toward. Then it
+ * raises every glyph's alpha by `fadeSpeed * dt`, capped at full.
+ *
+ * If a batch adds no glyph (every character missing from the atlas),
+ * retail still writes the pending glyph through the uninitialized
+ * `glyph` pointer.
  */
-s32 SpinParticleEaseOut(void *owner, f32 *channel, f32 dt) {
-    channel[26] += dt * (DEG_TO_RAD(60.0f) * CosPoly((PI_F / 2.0f) * (channel[0] / channel[1])));
-    return 1;
+void UpdateTypewriterText(TypewriterText *tw, f32 dt) {
+    s32 i;
+
+    if (tw->text != NULL && (tw->flags & (TYPEWRITER_ACTIVE | TYPEWRITER_FINISHED)) == TYPEWRITER_ACTIVE) {
+        RevealDueTypewriterGlyphs(tw, dt);
+    }
+
+    if (tw->glyphCount != 0) {
+        TypewriterGlyph *fading = tw->glyphs;
+
+        for (i = 0; i < tw->glyphCount + 1; i++, fading++) {
+            if (fading->alpha < 0xFF00) {
+                fading->alpha += (u32) (65536.0f * (tw->fadeSpeed * dt));
+                if (fading->alpha > 0xFFFF) {
+                    fading->alpha = 0xFFFF;
+                }
+                fading->color.a = fading->alpha >> 8;
+            }
+        }
+    }
 }
 
 /**
@@ -109,206 +279,36 @@ void DrawTypewriterText(TypewriterText *tw) {
 }
 
 /**
- * Appends one glyph per elapsed `charInterval`, stopping at the text's
- * terminator (which sets TYPEWRITER_FINISHED), then seeds the pending
- * glyph past the last one with the box color at alpha 0.
- */
-static inline void RevealDueTypewriterGlyphs(TypewriterText *tw, f32 dt) {
-    TypewriterGlyph *glyph;
-    u32 startAlpha;
-    FontAtlasContext *font;
-
-    font = tw->font;
-    startAlpha = tw->color.a << 8;
-
-    tw->timer += dt;
-    if (tw->timer >= tw->charInterval) {
-        do {
-            s32 c;
-            GlyphTableEntry *entry;
-
-            tw->timer -= tw->charInterval;
-            c = (u8) tw->text[tw->textIndex++];
-            if (c == 0) {
-                tw->flags |= TYPEWRITER_FINISHED;
-                return;
-            }
-
-            entry = GetGlyphTableEntry(font, c);
-            if (entry != NULL) {
-                s16 v;
-                s16 u;
-
-                glyph = &tw->glyphs[tw->glyphCount++];
-                u = entry->u * font->atlasCellWidth;
-                v = entry->v * font->atlasCellHeight;
-                glyph->u0 = u;
-                glyph->v0 = v;
-                glyph->u1 = u + entry->advance * font->atlasCellWidth;
-                glyph->v1 = v + font->unk2A;
-                glyph->advance = entry->advance;
-                glyph->color = tw->color;
-                glyph->alpha = startAlpha;
-            }
-        } while (tw->timer >= tw->charInterval);
-
-        glyph[1].color = tw->color;
-        glyph[1].alpha = 0;
-    }
-}
-
-/**
- * @note Address: 0x8008ABF4
- * @note Size: 0x208
+ * @note Address: 0x8008A8B4
+ * @note Size: 0x6C
  * @note Match: 100.00% (fuzzy)
  *
- * Advances the reveal by `dt` seconds: every `charInterval` it appends
- * the next character's glyph (its atlas UVs and advance from the font's
- * glyph table) until the text's terminator sets TYPEWRITER_FINISHED.
- * After a batch it seeds the pending glyph past the last one with the
- * box color at alpha 0, the right edge the draw fades toward. Then it
- * raises every glyph's alpha by `fadeSpeed * dt`, capped at full.
+ * Accumulates `dt` times the cosine-eased rate pi/3 * cos(pi/2 * t) into
+ * `channel[26]`, where t = channel[0] / channel[1]: the derivative of
+ * InterpolateEasedValue's sine ease. Always returns 1. Installed
+ * into a task's callback slot by OpSetTaskParticleSpin.
+ */
+s32 SpinParticleEaseOut(void *owner, f32 *channel, f32 dt) {
+    channel[26] += dt * (DEG_TO_RAD(60.0f) * CosPoly((PI_F / 2.0f) * (channel[0] / channel[1])));
+    return 1;
+}
+
+/**
+ * @note Address: 0x8008A840
+ * @note Size: 0x74
+ * @note Match: 100.00% (fuzzy)
  *
- * If a batch adds no glyph (every character missing from the atlas),
- * retail still writes the pending glyph through the uninitialized
- * `glyph` pointer.
+ * A ParticleTask hook (installed by OpInstallEasedValueInterpolator):
+ * t = SinPoly(pi/2 * particle lifetime / age) - retail divides in that
+ * order - then sets the particle's size to the task's size + (sizeEnd -
+ * size) * t. Always returns 1.
  */
-void UpdateTypewriterText(TypewriterText *tw, f32 dt) {
-    s32 i;
+s32 InterpolateEasedValue(void *ctx, f32 *out) {
+    f32 start = ((ParticleTask *) ctx)->size;
+    f32 eased = SinPoly((PI_F / 2.0f) * (((TaskParticle *) out)->lifetime / ((TaskParticle *) out)->age));
+    f32 end = ((ParticleTask *) ctx)->sizeEnd;
 
-    if (tw->text != NULL && (tw->flags & (TYPEWRITER_ACTIVE | TYPEWRITER_FINISHED)) == TYPEWRITER_ACTIVE) {
-        RevealDueTypewriterGlyphs(tw, dt);
-    }
-
-    if (tw->glyphCount != 0) {
-        TypewriterGlyph *fading = tw->glyphs;
-
-        for (i = 0; i < tw->glyphCount + 1; i++, fading++) {
-            if (fading->alpha < 0xFF00) {
-                fading->alpha += (u32) (65536.0f * (tw->fadeSpeed * dt));
-                if (fading->alpha > 0xFFFF) {
-                    fading->alpha = 0xFFFF;
-                }
-                fading->color.a = fading->alpha >> 8;
-            }
-        }
-    }
-}
-
-/**
- * @note Address: 0x8008ADFC
- * @note Size: 0xC
- * @note Match: 100% (fuzzy)
- */
-BOOL IsTypewriterTextFinished(TypewriterText *tw) {
-    return (tw->flags >> 1) & 1;
-}
-
-/**
- * @note Address: 0x8008AE08
- * @note Size: 0x8
- * @note Match: 100% (fuzzy)
- */
-void SetTypewriterTextFadeSpeed(TypewriterText *tw, f32 fadeSpeed) {
-    tw->fadeSpeed = fadeSpeed;
-}
-
-/**
- * @note Address: 0x8008AE10
- * @note Size: 0x8
- * @note Match: 100% (fuzzy)
- */
-void SetTypewriterTextCharInterval(TypewriterText *tw, f32 charInterval) {
-    tw->charInterval = charInterval;
-}
-
-/**
- * @note Address: 0x8008AE18
- * @note Size: 0x8
- * @note Match: 100% (fuzzy)
- */
-void SetTypewriterTextColor(TypewriterText *tw, u32 rgba) {
-    *(u32 *) &tw->color = rgba;
-}
-
-/**
- * @note Address: 0x8008AE20
- * @note Size: 0x8
- * @note Match: 100% (fuzzy)
- */
-void SetTypewriterTextUnk26(TypewriterText *tw, u8 value) {
-    tw->unk26 = value;
-}
-
-/**
- * @note Address: 0x8008AE28
- * @note Size: 0x54
- * @note Match: 100% (fuzzy)
- *
- * Selects font `fontId` and caches its cell size.
- */
-void SetTypewriterTextFont(TypewriterText *tw, s32 fontId) {
-    tw->font = GetFontAtlas(fontId);
-    tw->cellWidth = tw->font->measureCellWidth;
-    tw->cellHeight = tw->font->measureCellHeight;
-    tw->unk26 = tw->cellWidth;
-}
-
-/**
- * @note Address: 0x8008AE7C
- * @note Size: 0x14
- * @note Match: 100% (fuzzy)
- */
-void SetTypewriterTextPosition(TypewriterText *tw, f32 x, f32 y) {
-    tw->x = x;
-    tw->y = y - 2.0f;
-}
-
-/**
- * @note Address: 0x8008AE90
- * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
- *
- * Starts revealing `text` from its first character; NULL clears the box.
- */
-void SetTypewriterTextString(TypewriterText *tw, const char *text) {
-    tw->text = text;
-    tw->glyphCount = 0;
-    tw->textIndex = 0;
-    tw->timer = 0.0f;
-    tw->flags = (tw->flags & ~TYPEWRITER_FINISHED) | TYPEWRITER_ACTIVE;
-}
-
-/**
- * @note Address: 0x8008AEBC
- * @note Size: 0x28
- * @note Match: 100% (fuzzy)
- */
-void DestroyTypewriterText(TypewriterText *tw) {
-    if (tw != NULL) {
-        Z_Free(tw);
-    }
-}
-
-/**
- * @note Address: 0x8008AEE4
- * @note Size: 0x6C
- * @note Match: 100% (fuzzy)
- *
- * Allocates a zeroed box with room for `maxGlyphs` glyphs: white text
- * fading in from alpha 0, one character per 1/30 s, fading at 1.0/s.
- */
-TypewriterText *CreateTypewriterText(s32 maxGlyphs) {
-    s32 size;
-    TypewriterText *tw;
-
-    size = maxGlyphs * 0x14 + 0x30;
-    tw = Z_Malloc(size);
-    if (tw != NULL) {
-        memset(tw, 0, size);
-        *(u32 *) &tw->color = 0xFFFFFF00;
-        tw->charInterval = (1.0f / 30.0f);
-        tw->fadeSpeed = 1.0f;
-    }
-    return tw;
+    f32 delta = end - start;
+    ((TaskParticle *) out)->size = delta * eased + start;
+    return 1;
 }

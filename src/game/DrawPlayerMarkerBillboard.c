@@ -64,6 +64,28 @@ ParticleTaskKind g_particleTaskKinds[10] = {
 };
 
 /**
+ * @note Address: 0x80088300
+ * @note Size: 0x88
+ * @note Match: 100% (fuzzy)
+ *
+ * Allocates a task of particle preset `kind` (g_particleTaskKinds) with `count`
+ * particles starting at `initPos`, attaches it to `bounds`, and runs the
+ * preset's configure hook on it. No caller has been found (a table or
+ * indirect call not yet identified, or dead code).
+ */
+ParticleTask *AllocParticleTask(Actor *unused, s32 kind, s32 count, Vec *initPos, Actor *bounds) {
+    ParticleTask *task = AllocTask(count, initPos, g_particleTaskKinds[kind].tick, g_particleTaskKinds[kind].userData, 0x70);
+
+    task->bounds = bounds;
+
+    if (g_particleTaskKinds[kind].configure != NULL) {
+        g_particleTaskKinds[kind].configure(task);
+    }
+
+    return task;
+}
+
+/**
  * @note Address: 0x80088198
  * @note Size: 0x168
  * @note Match: 100.00% (fuzzy)
@@ -116,26 +138,4 @@ void DrawPlayerMarkerBillboard(LevelData *level, Actor *actor, s32 playerIndex) 
 
     DrawFloatUvRectQuad(&g_playerMarkerUvRects[0], 0.0f);
     DrawFloatUvRectQuad(&g_playerMarkerUvRects[playerIndex + 1], 0.0f);
-}
-
-/**
- * @note Address: 0x80088300
- * @note Size: 0x88
- * @note Match: 100% (fuzzy)
- *
- * Allocates a task of particle preset `kind` (g_particleTaskKinds) with `count`
- * particles starting at `initPos`, attaches it to `bounds`, and runs the
- * preset's configure hook on it. No caller has been found (a table or
- * indirect call not yet identified, or dead code).
- */
-ParticleTask *AllocParticleTask(Actor *unused, s32 kind, s32 count, Vec *initPos, Actor *bounds) {
-    ParticleTask *task = AllocTask(count, initPos, g_particleTaskKinds[kind].tick, g_particleTaskKinds[kind].userData, 0x70);
-
-    task->bounds = bounds;
-
-    if (g_particleTaskKinds[kind].configure != NULL) {
-        g_particleTaskKinds[kind].configure(task);
-    }
-
-    return task;
 }

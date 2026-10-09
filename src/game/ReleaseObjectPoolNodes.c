@@ -6,6 +6,21 @@
 #include "game/ReleasePoolNodeTree.h"
 #include "doom/z_zone.h"
 
+/**
+ * @note Address: 0x800A14D4
+ * @note Size: 0x38
+ * @note Match: 100% (fuzzy)
+ *
+ * Clears the catalog's two buffers and lays it out for `mode`; always
+ * returns 1. `scene` is never read.
+ */
+s32 InitCatalogDisplay(Scene *scene, CatalogDisplay *catalog, s32 mode) {
+
+    catalog->buffer3C4 = NULL;
+    catalog->buffer3C8 = NULL;
+    LayoutCatalogDisplay(catalog, mode);
+    return 1;
+}
 
 /**
  * @note Address: 0x800A145C
@@ -28,20 +43,4 @@ void ReleaseCatalogDisplay(Scene *scene, CatalogDisplay *catalog) {
         Z_Free(catalog->buffer3C8);
         catalog->buffer3C8 = NULL;
     }
-}
-
-/**
- * @note Address: 0x800A14D4
- * @note Size: 0x38
- * @note Match: 100% (fuzzy)
- *
- * Clears the catalog's two buffers and lays it out for `mode`; always
- * returns 1. `scene` is never read.
- */
-s32 InitCatalogDisplay(Scene *scene, CatalogDisplay *catalog, s32 mode) {
-
-    catalog->buffer3C4 = NULL;
-    catalog->buffer3C8 = NULL;
-    LayoutCatalogDisplay(catalog, mode);
-    return 1;
 }

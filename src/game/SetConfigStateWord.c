@@ -3,19 +3,19 @@
 #include "game/SetConfigStateWord.h"
 #include "game/DolphinRuntimeState.h"
 
-
 /**
- * @note Address: 0x80066E34
+ * @note Address: 0x80066E54
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Real first arg (r3) is dead - trivial setter for g_configState.word10. Part
- * of a small cluster of getters/setters into this same struct (see siblings
- * GetConfigStateWord.c/ResetConfigStateByte.c/ GetConfigStateWord0x4.c). 4
- * direct bl callers found, none yet identified.
+ * Confirmed real signature has an s32 argument (see game/
+ * SetConfigStateWord.h) even though this body never reads it - both real
+ * callers set up a genuine r3 argument before the `bl`. Resets
+ * g_configState.active to 0. 2 direct bl callers found, neither yet
+ * identified.
  */
-void SetConfigStateWord(s32 unused, s32 value) {
-    g_configState.word10 = value;
+void ResetConfigStateByte(s32 value) {
+    g_configState.active = 0;
 }
 
 /**
@@ -34,16 +34,15 @@ s32 GetConfigStateWord(s32 arg) {
 }
 
 /**
- * @note Address: 0x80066E54
+ * @note Address: 0x80066E34
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Confirmed real signature has an s32 argument (see game/
- * SetConfigStateWord.h) even though this body never reads it - both real
- * callers set up a genuine r3 argument before the `bl`. Resets
- * g_configState.active to 0. 2 direct bl callers found, neither yet
- * identified.
+ * Real first arg (r3) is dead - trivial setter for g_configState.word10. Part
+ * of a small cluster of getters/setters into this same struct (see siblings
+ * GetConfigStateWord.c/ResetConfigStateByte.c/ GetConfigStateWord0x4.c). 4
+ * direct bl callers found, none yet identified.
  */
-void ResetConfigStateByte(s32 value) {
-    g_configState.active = 0;
+void SetConfigStateWord(s32 unused, s32 value) {
+    g_configState.word10 = value;
 }

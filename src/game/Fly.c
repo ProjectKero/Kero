@@ -78,110 +78,6 @@ SpriteFrameOffset g_flyKindUvOffsets[4] = {
 
 typedef struct { u32 a; u32 b; } U32Pair;
 
-/**
- * @note Address: 0x8004D2A0
- * @note Size: 0x218
- * @note Match: 98.32% (fuzzy)
- *
- * Draw callback of a fly: a camera-facing sprite at the fly's position. Binds
- * the texture of `item` and draws one textured quad through indexed vertices
- * (the face record just past `item`'s vertex array). The texture rectangle is
- * the wing-beat frame (FlyExtraData.frame, +0x24) of g_flyFrameUvs, its columns
- * swapped when the fly is mirrored (+0x22), moved down to the fly kind's row
- * (+0x20) by g_flyKindUvOffsets.
- *
- * NonMatching: scheduling only - retail looks up the frame offset before the
- * sprite row.
- */
-void DrawFlySprite(Actor *node, void *item) {
-    FlyExtraData *extra = node->extraData;
-    ShapePrimitive *prim = (ShapePrimitive *) item;
-    AlignedMtx44 mtx;
-    ShapeVertex *vertices;
-    u16 *face;
-    SpriteUvRow *row;
-    s16 left;
-    s16 right;
-    s32 frame;
-    s32 top;
-    s32 bottom;
-
-    GetChannelMtx(1, mtx.m);
-    mtx.m[3][0] = 0.0f;
-    mtx.m[3][1] = 0.0f;
-    mtx.m[3][2] = 0.0f;
-    TransposeMtx44InPlace(mtx.m);
-    mtx.m[3][0] = node->pos.x;
-    mtx.m[3][1] = node->pos.y;
-    mtx.m[3][2] = node->pos.z;
-    SetChannelMtx(0, mtx.m);
-    BindTextTexture(prim->textureId);
-    vertices = prim->vertices;
-    face = (u16 *) ((u8 *) vertices + prim->vertexCount * 0x18);
-    if (extra->mirrored == 0) {
-        left = g_flyFrameUvs[extra->frame].uv[0][0];
-        right = g_flyFrameUvs[extra->frame].uv[2][0];
-    } else {
-        right = g_flyFrameUvs[extra->frame].uv[0][0];
-        left = g_flyFrameUvs[extra->frame].uv[2][0];
-    }
-    frame = g_flyKindUvOffsets[extra->kind].dv;
-    row = &g_flyFrameUvs[extra->frame];
-    top = frame + row->uv[0][1];
-    bottom = frame + row->uv[1][1];
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 10);
-    FlushChannelState();
-    GXSetArray(GX_VA_POS, vertices, 0x18);
-    GXSetArray(GX_VA_NRM, (u8 *) vertices + 0xC, 0x18);
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition1x16(face[2]);
-    GXNormal1x16(face[2]);
-    GXTexCoord1x16(left);
-    GXTexCoord1x16(top);
-    GXPosition1x16(face[3]);
-    GXNormal1x16(face[3]);
-    GXTexCoord1x16(right);
-    GXTexCoord1x16(top);
-    GXPosition1x16(face[4]);
-    GXNormal1x16(face[4]);
-    GXTexCoord1x16(right);
-    GXTexCoord1x16(bottom);
-    GXPosition1x16(face[5]);
-    GXNormal1x16(face[5]);
-    GXTexCoord1x16(left);
-    GXTexCoord1x16(bottom);
-    GXEnd();
-}
-
-/**
- * @note Address: 0x8004D4B8
- * @note Size: 0x78
- * @note Match: 100.00% (fuzzy)
- *
- * The frog lost the fly it was jumping for (its movement event 8/0x1E, or
- * UpdateJumpToFlyMovementState leaving pose 0x1F without eating it): stops
- * the fly's buzz, puts it back where it was placed (FlyExtraData.home) and
- * sets it hovering again (settled and state cleared), so it can catch a frog
- * again.
- */
-void ReleaseFly(void *ctx) {
-    FlyExtraData *sub = ((Actor *) ctx)->extraData;
-    Actor *node = sub->emitter;
-
-    if (node != NULL) {
-        ReleasePoolNode(g_scene->actorPool, node);
-        sub->emitter = NULL;
-    }
-    /* pos = home, copied as two words and one */
-    *(U32Pair *) &((Actor *) ctx)->pos.x = *(U32Pair *) &sub->home.x;
-    *(u32 *) &((Actor *) ctx)->pos.z = *(u32 *) &sub->home.z;
-    sub->settled = 0;
-    sub->state = 0;
-}
-
 /* Whether the level's frog comes within the fly's reach: in pose 6, without
  * flag 0x80, no round ending (level flags 0x820), less than 5.0f below the
  * fly, and within 3.0f of it on the ground. The active item (activeItem, see
@@ -234,6 +130,105 @@ static inline s32 FrogInFlyReach(Actor *actor) {
         }
     }
     return 0;
+}
+
+/**
+ * @note Address: 0x8004D9A8
+ * @note Size: 0x1A0
+ * @note Match: 98.85% (fuzzy)
+ *
+ * Sets up `actor` as a fly (actor code 3): flags 0x20020 set, the low six
+ * bits of byte 0x1B set to 3. `kind` 3 asks for a random kind: 0 gives 2
+ * (1 in 10), 1-2 give 1 (and count one more in g_flyKind1Count), 3-9 give 0,
+ * and either counter above 8 forces 3-9. Nothing ever increments
+ * g_flyKind2Count. Stores the kind, `mirrored` and a random clock of 0-3,
+ * sets a 0.25f bounding box, snaps it to the ground (lifting it a little if
+ * that found any) and keeps its position as its home.
+ *
+ * NonMatching: byte-identical code; the only difference is the relocation
+ * of the int-to-float bias constant (retail's shared @374 vs this
+ * compile's own local copy).
+ */
+void InitFly(Actor *actor, s32 kind, s32 mirrored) {
+    FlyExtraData *extra;
+    s32 pick;
+
+    actor->unk1B_lo = 3;
+    actor->flags |= ACTOR_FLAG_MARKER | 0x20;
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_FLY);
+    extra = (FlyExtraData *) actor->extraData;
+    if (kind == 3) {
+        pick = MTRandomSmall() % 10;
+        if (g_flyKind1Count > 8) {
+            pick = 3;
+        }
+        if (g_flyKind2Count > 8) {
+            pick = 3;
+        }
+        if (pick == 0) {
+            kind = 2;
+        } else if (pick >= 1 && pick < 3) {
+            kind = 1;
+            g_flyKind1Count += 1;
+        } else if (pick >= 3 && pick < 10) {
+            kind = 0;
+        }
+    }
+    extra->clock = (f32) (MTRandomSmall() & 3);
+    extra->kind = kind;
+    extra->mirrored = mirrored;
+    extra->state = 0;
+    actor->vecB.x = 0.125f;
+    actor->vecB.y = 0.125f;
+    actor->vecB.z = 0.125f;
+    actor->vecA.x = -0.125f;
+    actor->vecA.y = -0.125f;
+    actor->vecA.z = -0.125f;
+    FlagParentGroup(actor);
+    if (SnapActorToGroundHeight(actor)) {
+        actor->pos.y = actor->pos.y + 2.5f;
+    }
+    extra->home.x = actor->pos.x;
+    extra->home.y = actor->pos.y;
+    extra->home.z = actor->pos.z;
+}
+
+/**
+ * @note Address: 0x8004D99C
+ * @note Size: 0xC
+ * @note Match: 100.00% (fuzzy)
+ *
+ * The fly's kind (0-2), for the event scripts (OpGetFlyKind).
+ */
+s32 GetFlyKind(Actor *actor) {
+    FlyExtraData *extraData = actor->extraData;
+    return extraData->kind;
+}
+
+/**
+ * @note Address: 0x8004D908
+ * @note Size: 0x94
+ * @note Match: 100.00% (fuzzy)
+ *
+ * The frog has reached the fly and eats it (UpdateJumpToFlyMovementState,
+ * after sound 0x159; that caller also counts flies eaten toward Bottle Cap
+ * #19, "Fly"): stops the fly's buzz, hides it, runs its event 2, and restarts
+ * its clock in state 2 so TickFly fades it out.
+ */
+void EatFly(Actor *ctx) {
+    FlyExtraData *sub = ctx->extraData;
+    Actor *node = sub->emitter;
+
+    if (node != NULL) {
+        ReleasePoolNode(g_scene->actorPool, node);
+        sub->emitter = NULL;
+    }
+    ctx->flags |= ACTOR_FLAG_HIDDEN;
+    if (ctx->flags & ACTOR_FLAG_HAS_EVENT) {
+        StartKeroEvent(g_scene->vm, ctx->unk18, ctx, 2);
+    }
+    sub->clock = 0.0f;
+    sub->state = 2;
 }
 
 /**
@@ -319,100 +314,105 @@ void TickFly(Scene *scene, Actor *actor) {
 }
 
 /**
- * @note Address: 0x8004D908
- * @note Size: 0x94
+ * @note Address: 0x8004D4B8
+ * @note Size: 0x78
  * @note Match: 100.00% (fuzzy)
  *
- * The frog has reached the fly and eats it (UpdateJumpToFlyMovementState,
- * after sound 0x159; that caller also counts flies eaten toward Bottle Cap
- * #19, "Fly"): stops the fly's buzz, hides it, runs its event 2, and restarts
- * its clock in state 2 so TickFly fades it out.
+ * The frog lost the fly it was jumping for (its movement event 8/0x1E, or
+ * UpdateJumpToFlyMovementState leaving pose 0x1F without eating it): stops
+ * the fly's buzz, puts it back where it was placed (FlyExtraData.home) and
+ * sets it hovering again (settled and state cleared), so it can catch a frog
+ * again.
  */
-void EatFly(Actor *ctx) {
-    FlyExtraData *sub = ctx->extraData;
+void ReleaseFly(void *ctx) {
+    FlyExtraData *sub = ((Actor *) ctx)->extraData;
     Actor *node = sub->emitter;
 
     if (node != NULL) {
         ReleasePoolNode(g_scene->actorPool, node);
         sub->emitter = NULL;
     }
-    ctx->flags |= ACTOR_FLAG_HIDDEN;
-    if (ctx->flags & ACTOR_FLAG_HAS_EVENT) {
-        StartKeroEvent(g_scene->vm, ctx->unk18, ctx, 2);
-    }
-    sub->clock = 0.0f;
-    sub->state = 2;
+    /* pos = home, copied as two words and one */
+    *(U32Pair *) &((Actor *) ctx)->pos.x = *(U32Pair *) &sub->home.x;
+    *(u32 *) &((Actor *) ctx)->pos.z = *(u32 *) &sub->home.z;
+    sub->settled = 0;
+    sub->state = 0;
 }
 
 /**
- * @note Address: 0x8004D99C
- * @note Size: 0xC
- * @note Match: 100.00% (fuzzy)
+ * @note Address: 0x8004D2A0
+ * @note Size: 0x218
+ * @note Match: 98.32% (fuzzy)
  *
- * The fly's kind (0-2), for the event scripts (OpGetFlyKind).
+ * Draw callback of a fly: a camera-facing sprite at the fly's position. Binds
+ * the texture of `item` and draws one textured quad through indexed vertices
+ * (the face record just past `item`'s vertex array). The texture rectangle is
+ * the wing-beat frame (FlyExtraData.frame, +0x24) of g_flyFrameUvs, its columns
+ * swapped when the fly is mirrored (+0x22), moved down to the fly kind's row
+ * (+0x20) by g_flyKindUvOffsets.
+ *
+ * NonMatching: scheduling only - retail looks up the frame offset before the
+ * sprite row.
  */
-s32 GetFlyKind(Actor *actor) {
-    FlyExtraData *extraData = actor->extraData;
-    return extraData->kind;
-}
+void DrawFlySprite(Actor *node, void *item) {
+    FlyExtraData *extra = node->extraData;
+    ShapePrimitive *prim = (ShapePrimitive *) item;
+    AlignedMtx44 mtx;
+    ShapeVertex *vertices;
+    u16 *face;
+    SpriteUvRow *row;
+    s16 left;
+    s16 right;
+    s32 frame;
+    s32 top;
+    s32 bottom;
 
-/**
- * @note Address: 0x8004D9A8
- * @note Size: 0x1A0
- * @note Match: 98.85% (fuzzy)
- *
- * Sets up `actor` as a fly (actor code 3): flags 0x20020 set, the low six
- * bits of byte 0x1B set to 3. `kind` 3 asks for a random kind: 0 gives 2
- * (1 in 10), 1-2 give 1 (and count one more in g_flyKind1Count), 3-9 give 0,
- * and either counter above 8 forces 3-9. Nothing ever increments
- * g_flyKind2Count. Stores the kind, `mirrored` and a random clock of 0-3,
- * sets a 0.25f bounding box, snaps it to the ground (lifting it a little if
- * that found any) and keeps its position as its home.
- *
- * NonMatching: byte-identical code; the only difference is the relocation
- * of the int-to-float bias constant (retail's shared @374 vs this
- * compile's own local copy).
- */
-void InitFly(Actor *actor, s32 kind, s32 mirrored) {
-    FlyExtraData *extra;
-    s32 pick;
-
-    actor->unk1B_lo = 3;
-    actor->flags |= ACTOR_FLAG_MARKER | 0x20;
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_FLY);
-    extra = (FlyExtraData *) actor->extraData;
-    if (kind == 3) {
-        pick = MTRandomSmall() % 10;
-        if (g_flyKind1Count > 8) {
-            pick = 3;
-        }
-        if (g_flyKind2Count > 8) {
-            pick = 3;
-        }
-        if (pick == 0) {
-            kind = 2;
-        } else if (pick >= 1 && pick < 3) {
-            kind = 1;
-            g_flyKind1Count += 1;
-        } else if (pick >= 3 && pick < 10) {
-            kind = 0;
-        }
+    GetChannelMtx(1, mtx.m);
+    mtx.m[3][0] = 0.0f;
+    mtx.m[3][1] = 0.0f;
+    mtx.m[3][2] = 0.0f;
+    TransposeMtx44InPlace(mtx.m);
+    mtx.m[3][0] = node->pos.x;
+    mtx.m[3][1] = node->pos.y;
+    mtx.m[3][2] = node->pos.z;
+    SetChannelMtx(0, mtx.m);
+    BindTextTexture(prim->textureId);
+    vertices = prim->vertices;
+    face = (u16 *) ((u8 *) vertices + prim->vertexCount * 0x18);
+    if (extra->mirrored == 0) {
+        left = g_flyFrameUvs[extra->frame].uv[0][0];
+        right = g_flyFrameUvs[extra->frame].uv[2][0];
+    } else {
+        right = g_flyFrameUvs[extra->frame].uv[0][0];
+        left = g_flyFrameUvs[extra->frame].uv[2][0];
     }
-    extra->clock = (f32) (MTRandomSmall() & 3);
-    extra->kind = kind;
-    extra->mirrored = mirrored;
-    extra->state = 0;
-    actor->vecB.x = 0.125f;
-    actor->vecB.y = 0.125f;
-    actor->vecB.z = 0.125f;
-    actor->vecA.x = -0.125f;
-    actor->vecA.y = -0.125f;
-    actor->vecA.z = -0.125f;
-    FlagParentGroup(actor);
-    if (SnapActorToGroundHeight(actor)) {
-        actor->pos.y = actor->pos.y + 2.5f;
-    }
-    extra->home.x = actor->pos.x;
-    extra->home.y = actor->pos.y;
-    extra->home.z = actor->pos.z;
+    frame = g_flyKindUvOffsets[extra->kind].dv;
+    row = &g_flyFrameUvs[extra->frame];
+    top = frame + row->uv[0][1];
+    bottom = frame + row->uv[1][1];
+    ClearVtxDesc(0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 10);
+    FlushChannelState();
+    GXSetArray(GX_VA_POS, vertices, 0x18);
+    GXSetArray(GX_VA_NRM, (u8 *) vertices + 0xC, 0x18);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition1x16(face[2]);
+    GXNormal1x16(face[2]);
+    GXTexCoord1x16(left);
+    GXTexCoord1x16(top);
+    GXPosition1x16(face[3]);
+    GXNormal1x16(face[3]);
+    GXTexCoord1x16(right);
+    GXTexCoord1x16(top);
+    GXPosition1x16(face[4]);
+    GXNormal1x16(face[4]);
+    GXTexCoord1x16(right);
+    GXTexCoord1x16(bottom);
+    GXPosition1x16(face[5]);
+    GXNormal1x16(face[5]);
+    GXTexCoord1x16(left);
+    GXTexCoord1x16(bottom);
+    GXEnd();
 }

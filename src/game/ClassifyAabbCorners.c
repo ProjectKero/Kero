@@ -10,11 +10,7 @@
 #include "game/SceneCamera.h"
 #include "game/AccumulateCornerExtents.h"
 
-/* Deferred code generation emits this file's functions in reverse
- * definition order, so they are defined here in reverse address order. */
-#pragma defer_codegen on
 #pragma inline_depth(5)
-
 /**
  * @note Address: 0x8012C874
  * @note Size: 0x80
@@ -41,7 +37,9 @@ s32 ClassifyAabbCorners(Vec *corners, s32 planeCount, Plane *planes) {
     }
     return 0;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x8012C780
  * @note Size: 0xF4
@@ -90,7 +88,9 @@ void BuildAabbCorners(void *dest, f32 *minVec, f32 *maxVec, void *mtx) {
 
     TransformPoints(mtx, dest, dest, 8);
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x8012C5C4
  * @note Size: 0x1BC
@@ -140,7 +140,9 @@ void ResolveNodeAabb(Actor *node, Vec *outMin, Vec *outMax) {
 
     AccumulateCornerExtents(corners, (f32 *) outMin, (f32 *) outMax);
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x8012C52C
  * @note Size: 0x98
@@ -154,3 +156,4 @@ s32 ClassifyNodeWorldAabbCorners(void *arg0, void *node, s32 planeCount, Plane *
     BuildNodeWorldAabbCorners(corners, node, (u8 *) arg0 + 0xD0);
     return ClassifyAabbCorners(corners, planeCount, planes);
 }
+#pragma inline_depth reset

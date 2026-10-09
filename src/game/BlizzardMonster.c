@@ -32,625 +32,6 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/**
- * @note Address: 0x80058300
- * @note Size: 0x20
- * @note Match: 100% (fuzzy)
- *
- * Byte-identical shape to game/SetFrogTeleporterLaunchSpread.c,
- * offset group +0x80/+0x84/+0x88 instead. Called from
- * game/KeroNatives_8002BCB4.c's OpSetActorSubStateAnglesAt0x80.
- */
-void SetActorSubStateAnglesAt0x80(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
-    BlizzardMonsterExtraData *sub = ctx->extraData;
-
-    sub->body.aimSpread = DEG_TO_RAD(1.0f) * pitchDeg;
-    sub->body.speedSpread = value;
-    sub->body.angleSpread = DEG_TO_RAD(1.0f) * yawDeg;
-}
-
-/**
- * @note Address: 0x80058320
- * @note Size: 0xA0
- * @note Match: 98.25% (fuzzy)
- *
- * Adds a launch row to the Blizzard Monster (event op OpAddActorCode1CLaunch):
- * the unit direction from the monster to (x, z) turned a quarter (as
- * {-dz, dx}), the speed, and the angle in radians. TickActorCode1CIdle later
- * picks one of these rows at random for the swirl state's launch.
- */
-void AddActorCode1CLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angleDeg) {
-    ActorCode1CBody *body = &((BlizzardMonsterExtraData *) monster->extraData)->body;
-    f32 dx = x - monster->pos.x;
-    f32 dz = z - monster->pos.z;
-    f32 inv = FastInvSqrt(dx * dx + dz * dz);
-    s32 row = body->launchCount;
-
-    body->launch[row].a = -(dz * inv);
-    body->launch[row].b = dx * inv;
-    body->launch[row].c = speed;
-    body->launch[row].d = DEG_TO_RAD(1.0f) * -angleDeg;
-    body->launchCount++;
-}
-
-/**
- * @note Address: 0x800583C0
- * @note Size: 0x1C
- * @note Match: 100% (fuzzy)
- *
- * First-time decompile of a previously fully-unclaimed gap. Looks up an
- * entry in a table of pointers at `a + 0x68` (real table/field shape
- * unconfirmed) and stores `&RotateParticleAboutEmitter`'s own
- * address into that entry's own +0x14 field - a callback-pointer
- * initializer. `RotateParticleAboutEmitter` itself returns s32,
- * hence the explicit function-pointer cast below - the slot's own
- * declared type is still unconfirmed.
- *
- * The table is written as `((u8 **) (a + 0x68))[b]`: indexing from a base
- * that already has the constant added is what gives retail's `add` then
- * immediate-offset `lwz`; `((u8 **) a)[b + 0x1A]` folds the constant into
- * the index instead.
- */
-void SetParticleRotateHook(Actor *node, s32 index) {
-    ParticleTask *task = node->particleTasks[index];
-
-    task->hook = RotateParticleAboutEmitter;
-}
-
-/**
- * @note Address: 0x800583DC
- * @note Size: 0x64
- * @note Match: 94.72% (fuzzy)
- *
- * First-time decompile of a previously fully-unclaimed gap. Registered
- * as a callback-pointer via game/SetParticleRotateHook.c (that file's own +0x14
- * table-entry field) - real caller/args not confirmed beyond this
- * function's own leaf-function register usage (`a`=r3, `b`=r4, no
- * prologue). Struct shapes of both `a` and `b` otherwise unconfirmed.
- * Always returns 1 (a real `li r3,0x1`/live-to-`blr` return, not a
- * void function - confirmed via disasm; m2c-style reading of the raw
- * disasm alone had first mistaken this for a dead/unused register).
- *
- * Rotates `b`'s own position (+0x1c/+0x24) around `a`'s own pivot point
- * (+0x88/+0x90) by a shared, fixed angle (cos `0.956305f`, sin
- * `0.292372f` - real owner/updater of these 2 globals not found
- * yet), then separately rotates `b`'s own +0x28/+0x30 vector pair
- * (e.g. a velocity) by the same angle with no translation:
- *   dx = b.x - a.pivotX;  dy = b.y - a.pivotY;
- *   b.x = dx*cos + dy*sin + a.pivotX;
- *   b.y = dy*cos - dx*sin + a.pivotY;  (a.pivotY re-read fresh here,
- *                                       not reused from the dy calc -
- *                                       matches retail's own 2nd real
- *                                       `lfs` of the same field)
- *   b.vx = b.vx*cos + b.vy*sin;
- *   b.vy = b.vy*cos - b.vx*sin;   (using the ORIGINAL b.vx, per retail's
- *                                  own real evaluation order - both new
- *                                  values are computed before either is
- *                                  stored)
- *
- * Residual (16/25 instructions): a pure whole-function
- * register-preference tie - every instruction/operand/constant
- * matches, only which register holds which live value differs.
- */
-s32 RotateParticleAboutEmitter(ParticleTask *task, TaskParticle *particle, f32 dt) {
-    f32 pivotX = task->pos.x;
-    f32 pivotZ = task->pos.z;
-    f32 dx = particle->pos.x - pivotX;
-    f32 dz = particle->pos.z - pivotZ;
-    f32 c = 0.956305f;
-    f32 s = 0.292372f;
-    f32 tmp = dx * c + pivotX;
-
-    tmp = dz * s + tmp;
-    particle->pos.x = tmp;
-
-    tmp = dz * c + task->pos.z;
-    tmp = tmp - dx * s;
-    particle->pos.z = tmp;
-
-    {
-        f32 vz = particle->velocity.z;
-        f32 newVx = vz * s;
-        f32 vx = particle->velocity.x;
-        f32 newVz = vx * s;
-
-        newVx = vx * c + newVx;
-        newVz = vz * c - newVz;
-        particle->velocity.x = newVx;
-        particle->velocity.z = newVz;
-    }
-    return 1;
-}
-
-/**
- * @note Address: 0x80058440
- * @note Size: 0x14
- * @note Match: 100% (fuzzy)
- *
- * Touch handler of the Blizzard Monster (DispatchActorHit, code 0x1C): marks
- * it touched (extra data +0x1E = 1) and returns 1.
- */
-s32 HitBlizzardMonster(Actor *target, Actor *mover, Vec *moverPos) {
-    u8 *extraData = target->extraData;
-    extraData[0x1E] = 1;
-    return extraData[0x1E];
-}
-
-/**
- * @note Address: 0x80058454
- * @note Size: 0x45C
- * @note Match: 97.38% (fuzzy)
- *
- * Per-frame update of the Blizzard Monster (actor code 0x1C). Its state
- * byte picks what it is doing: 0 waits for the player (TickActorCode1CIdle),
- * 1 wobbles it (UpdateWobbleSpring), 2 swirls it around (the function
- * below), 3 keeps the sound going and blows until the player leaves its
- * range and 4 rests. Every frame the funnel layers then spin by turning
- * their basis, and the monster is turned to face the camera.
- */
-s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
-    f32 sinA;
-    f32 cosA;
-    BlizzardMonsterExtraData *extra = actor->extraData;
-    ActorCode1CBody *body = &extra->body;
-    Actor *player;
-    Actor *layer;
-    f32 dt;
-
-    if (body->paused == 0) {
-        switch (body->state) {
-        case 0:
-            TickActorCode1CIdle(scene, actor, body);
-            break;
-        case 1:
-            UpdateWobbleSpring(scene, actor, body);
-            break;
-        case 2:
-            TickActorCode1CSwirl(scene, actor, body);
-            break;
-        case 3:
-            player = g_levelData->player;
-            if (body->sfx != NULL) {
-                ReleasePoolNode(g_scene->actorPool, body->sfx);
-            }
-            body->sfx = SpawnSfxEmitterActor(0xE6, actor, 20.0f);
-            if (body->unkC4 > 0.0f) {
-                body->unkC4 -= scene->frameDt;
-            } else if (player == NULL) {
-                body->state = 4;
-                body->face.step = 0;
-                body->funnelB.step = 0;
-                body->funnelA.step = 0;
-                body->unkCC = 5.0f;
-                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 4);
-            } else {
-                s32 near;
-                f32 groundY = actor->pos.y;
-                f32 dx = player->pos.x - actor->pos.x;
-                f32 playerY = player->pos.y;
-                f32 dz = player->pos.z - actor->pos.z;
-
-                if (playerY < groundY - 0.5f) {
-                    near = 0;
-                } else if (playerY > 14.0f + groundY) {
-                    near = 0;
-                } else {
-                    f32 distSq = dx * dx + dz * dz;
-                    f32 dist = FastSqrt(distSq);
-
-                    if (dist < 4.5f * ((1.0f / 14.0f) * (playerY - groundY)) + 4.0f) {
-                        near = 1;
-                    } else {
-                        near = 0;
-                    }
-                }
-                if (near == 0) {
-                    body->state = 4;
-                    body->face.step = 0;
-                    body->funnelB.step = 0;
-                    body->funnelA.step = 0;
-                    body->unkCC = 5.0f;
-                    StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 4);
-                }
-            }
-            break;
-        case 4:
-            if (g_levelData->player != NULL) {
-                body->unkCC -= scene->frameDt;
-                if (body->unkCC > 0.0f) {
-                    break;
-                }
-            }
-            body->state = 0;
-            break;
-        }
-    }
-    {
-        SceneCamera *camera = &scene->activeView->camera;
-        f32 fwdX = camera->forward.x;
-        f32 fwdZ = camera->forward.z;
-        Actor *face = body->face.copy;
-        f32 distSq = fwdZ * fwdZ + fwdX * fwdX;
-        f32 inv;
-        f32 nz;
-        f32 nx;
-
-        if (!(distSq < 0.0001f)) {
-            inv = FastInvSqrt(distSq);
-            nz = fwdZ * inv;
-            nx = fwdX * inv;
-            face->rot[0].x = nz;
-            face->rot[0].y = 0.0f;
-            face->rot[0].z = -nx;
-            face->rot[1].x = 0.0f;
-            face->rot[1].y = 1.0f;
-            face->rot[1].z = 0.0f;
-            face->rot[2].x = nx;
-            face->rot[2].y = 0.0f;
-            face->rot[2].z = nz;
-        }
-    }
-    dt = scene->frameDt;
-    layer = body->funnelB.copy;
-    SinCosPoly(&sinA, &cosA, 17.0f * dt);
-    {
-        f32 z = layer->rot[0].z;
-        f32 x = layer->rot[0].x;
-
-        layer->rot[0].x = x * cosA + z * sinA;
-        layer->rot[0].z = z * cosA - x * sinA;
-        z = layer->rot[2].z;
-        x = layer->rot[2].x;
-        layer->rot[2].x = x * cosA + z * sinA;
-        layer->rot[2].z = z * cosA - x * sinA;
-    }
-    layer = body->funnelA.copy;
-    SinCosPoly(&sinA, &cosA, 11.0f * dt);
-    {
-        f32 x = layer->rot[0].x;
-        f32 z = layer->rot[0].z;
-
-        layer->rot[0].x = x * cosA + z * sinA;
-        layer->rot[0].z = z * cosA - x * sinA;
-        z = layer->rot[2].z;
-        x = layer->rot[2].x;
-        layer->rot[2].x = x * cosA + z * sinA;
-        layer->rot[2].z = z * cosA - x * sinA;
-    }
-    body->unk02 = 0;
-    if (body->unk08 != 0) {
-        ((u8 *) g_levelData->player->extraData)[0x7A] = 8;
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x800588B0
- * @note Size: 0x34C
- * @note Match: 98.84% (fuzzy)
- *
- * State 2 of the Blizzard Monster: swirls the player around itself while
- * lifting it, pulling its distance towards 1 and turning its direction by
- * the swirl. Once it has gone round long enough, or the config word's
- * fraction is nearly whole, it flings the player off along a direction
- * turned a little at random (a walker launch with randomly spread speeds)
- * and goes to state 3.
- */
-void TickActorCode1CSwirl(Scene *scene, Actor *actor, ActorCode1CBody *body) {
-    Vec launchDir;
-    f32 cosV;
-    f32 sinV;
-    f32 cosR;
-    f32 sinR;
-    Actor *player = g_levelData->player;
-    f32 dt = scene->frameDt;
-    f32 ring;
-    f32 step;
-    f32 frac;
-    f32 oldDirX;
-    f32 oldDirZ;
-
-    if (body->unk04 == 0) {
-        body->unk04 = CompareConfigStateWords((s8) g_configStateIndex);
-        SetConfigStateWord((s8) g_configStateIndex, (s32) body->unkC8);
-    }
-    step = 2.0f * dt;
-    body->dist = 0.05f * (1.0f - body->dist) + body->dist;
-    ring = body->dist;
-    body->unkC8 += step;
-    oldDirX = body->dirX;
-    oldDirZ = body->dirZ;
-    SinCosPoly(&sinV, &cosV, 6.2831855f * step);
-    body->dirX = oldDirX * cosV + oldDirZ * sinV;
-    body->dirZ = oldDirZ * cosV - oldDirX * sinV;
-    body->unkB8 += step;
-    player->pos.y = 1.6f * dt + player->pos.y;
-    {
-        f32 scale = 3.0f * ((player->pos.y - actor->pos.y) * 0.0625f) * ring + 2.0f;
-
-        player->pos.x = body->dirX * scale + actor->pos.x;
-        player->pos.z = body->dirZ * scale + actor->pos.z;
-    }
-    if (body->unk04 != 0) {
-        frac = body->unkC8 - (f32) (s32) body->unkC8;
-        if (frac < 0.0f) {
-            frac = -frac;
-        }
-    } else {
-        frac = 1.0f;
-    }
-    if (body->unkB8 > 20.0f || frac < 0.08f) {
-        f32 az;
-        f32 nx;
-        f32 spreadA;
-        f32 spreadB;
-
-        SinCosPoly(&sinR, &cosR, RANDOM_SPREAD(body->aimSpread));
-        az = body->dirZ;
-        nx = -body->dirX;
-        body->state = 3;
-        body->unkC4 = 3.0f;
-        launchDir.y = 0.0f;
-        launchDir.x = az * cosR - nx * sinR;
-        launchDir.z = nx * cosR + az * sinR;
-        body->mode = 3;
-        spreadA = RANDOM_SPREAD(body->speedSpread);
-        spreadB = RANDOM_SPREAD(body->angleSpread);
-        StartWalkerLaunch(player, &launchDir, body->unk5C + spreadA, body->unk60 + spreadB);
-        StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 3);
-        body->unk08 = 0;
-    }
-}
-
-/**
- * @note Address: 0x80058BFC
- * @note Size: 0x194
- * @note Match: 100% (fuzzy)
- *
- * The pooled float constants (11.0f, 15.5f, 0.0f, 14.0f) are plain literals
- * now that this file owns the pool.
- * The 4th (14.0f) needed a 2nd fix stacked on top of naming it:
- * naming alone flipped a commutative fmuls's operand order (retail: `fmuls
- * f1, f1, f31`; naming-only: `fmuls f1, f31, f1`) - computing `angleScale =
- * 14.0f * arg2->0xB0` as its own named local BEFORE the final
- * multiply (rather than inlining the whole product expression) fixed the
- * operand order too, Needed a wobbleA/wobbleB variable-name swap around the
- * SinCosPoly call to fix a register-allocation tie-break (m2c's own naming
- * didn't match which physical register MWCC picked for which loaded value -
- * swapping the two local variables' names, with no change in program meaning,
- * fixed it byte-for-byte).
- *
- * Advances a decaying spring/wobble oscillator: arg2->0xBC/0xC0 are a pair of
- * linearly-growing phase accumulators (+11*speed and +15.5*speed per call,
- * where speed = arg0->4), arg2->0xAC is a countdown that's decremented by
- * speed*old-0xBC each call. While the countdown is still positive, rotates
- * the (0xA4,0xA8) wobble-offset vector by SinCosPoly(speed * speed*old-0xC0)
- * and adds the rotated, countdown- scaled result onto arg1's own
- * +0x38/+0x3C/+0x40 (a position/transform, likely the disc's visual offset)
- * via a level-global sub-struct (g_levelData->0x294) - +0x3C additionally
- * involves an arg2->0xB0/0xB4 coefficient pair. Once the countdown expires,
- * resets the wobble state (0xB8/0xAC/0xC8 to 0, mode bytes 0/3 to 2, 3 u16
- * counters to 0, re-seeds 0xA4/0xA8 from 0x54/0x58) and dispatches
- * StartKeroFiberAt(g_scene->0x44, arg2->0xF8, arg1, 2) - the same
- * g_scene->0x44 first-argument shape as StartKeroEvent's dispatch calls
- * (see game/StartHitReaction.c), and exactly adjacent to it in.text
- * (0x80134C74..0x80134D70), suggesting a sibling dispatch function - not
- * independently identified. Real struct/field names and arg0/arg1/arg2's true
- * roles unconfirmed; game context (a disc-flinging game) makes a disc
- * "wobble" effect plausible but unverified. 1 caller found (0x800584DC),
- * still unclaimed.
- */
-void UpdateWobbleSpring(Scene *arg0, Actor *arg1, ActorCode1CBody *arg2) {
-    f32 cosAngle;
-    f32 sinAngle;
-    f32 speed;
-    f32 oldPhase1;
-    f32 wobbleA;
-    f32 oldPhase2;
-    f32 wobbleB;
-    f32 countdown;
-    f32 decay;
-    f32 angleMul;
-    Actor *player;
-
-    speed = arg0->frameDt;
-    oldPhase1 = arg2->unkBC;
-    decay = speed * oldPhase1;
-    player = g_levelData->player;
-    angleMul = speed * arg2->unkC0;
-    arg2->unkBC = (f32) ((11.0f * speed) + oldPhase1);
-    arg2->unkC0 = (f32) ((15.5f * speed) + arg2->unkC0);
-    oldPhase2 = arg2->dist;
-    if (oldPhase2 > decay) {
-        arg2->dist = (f32) (oldPhase2 - decay);
-        countdown = arg2->dist;
-        wobbleA = arg2->dirX;
-        wobbleB = arg2->dirZ;
-        SinCosPoly(&sinAngle, &cosAngle, speed * angleMul);
-        arg2->dirX = (f32) ((wobbleA * cosAngle) + (wobbleB * sinAngle));
-        arg2->dirZ = (f32) ((wobbleB * cosAngle) - (wobbleA * sinAngle));
-        player->pos.x = (f32) ((arg2->dirX * countdown) + arg1->pos.x);
-        player->pos.z = (f32) ((arg2->dirZ * countdown) + arg1->pos.z);
-        {
-            f32 angleScale = 14.0f * arg2->riseRate;
-            player->pos.y = (f32) ((arg2->invDist * (angleScale * countdown)) + arg1->pos.y);
-        }
-        return;
-    }
-    arg2->unkB8 = 0.0f;
-    arg2->dist = 0.0f;
-    arg2->unkC8 = 0.0f;
-    arg2->state = 2;
-    arg2->mode = 2;
-    arg2->face.step = 0;
-    arg2->funnelB.step = 0;
-    arg2->funnelA.step = 0;
-    arg2->dirX = (f32) arg2->unk54;
-    arg2->dirZ = (f32) arg2->unk58;
-    StartKeroFiberAt(g_scene->vm, arg2->param, arg1, (void *) 2);
-}
-
-/**
- * @note Address: 0x80058D90
- * @note Size: 0x2D8
- * @note Match: 97.01% (fuzzy)
- *
- * State 0 of the Blizzard Monster: waits for the player (in one of its
- * states 9-29) to come within a cone that widens with the player's height
- * above the monster. When it does, the monster notices it: state 1 with the
- * player locked into its state 8, a sound emitter, the direction and distance
- * to the player saved, and one of its launch parameter rows (or a sideways
- * default) picked for later.
- */
-void TickActorCode1CIdle(Scene *scene, Actor *actor, ActorCode1CBody *body) {
-    Actor *player;
-
-    player = g_levelData->player;
-    if (player != NULL && !(g_levelData->flags & 0x820)) {
-        s32 playerReady;
-        s32 near;
-
-        if (player != NULL) {
-            s32 playerState;
-
-            playerReady = 0;
-            playerState = ((u8 *) player->extraData)[0x7A];
-            if (playerState >= 9 && playerState <= 0x1D) {
-                playerReady = 1;
-            }
-        } else {
-            playerReady = 0;
-        }
-        if (playerReady) {
-            f32 groundY = actor->pos.y;
-            f32 dx = player->pos.x - actor->pos.x;
-            f32 playerY = player->pos.y;
-            f32 dz = player->pos.z - actor->pos.z;
-
-            if (playerY < groundY - 0.5f) {
-                near = 0;
-            } else if (playerY > 14.0f + groundY) {
-                near = 0;
-            } else {
-                f32 distSq = dx * dx + dz * dz;
-                f32 dist = FastSqrt(distSq);
-
-                if (dist < 4.5f * ((1.0f / 14.0f) * (playerY - groundY)) + 4.0f) {
-                    near = 1;
-                } else {
-                    near = 0;
-                }
-            }
-            if (near) {
-                f32 ox;
-                f32 oz;
-                f32 inv;
-
-                ((u8 *) player->extraData)[0x7A] = 8;
-                body->state = 1;
-                body->mode = 1;
-                body->unk08 = 1;
-                if (body->sfx != NULL) {
-                    ReleasePoolNode(g_scene->actorPool, body->sfx);
-                }
-                body->sfx = SpawnSfxEmitterActor(0xE7, actor, 50.0f);
-                ox = player->pos.x - actor->pos.x;
-                oz = player->pos.z - actor->pos.z;
-                inv = FastInvSqrt(ox * ox + oz * oz);
-                body->dirX = ox * inv;
-                body->dirZ = oz * inv;
-                body->invDist = inv;
-                body->dist = 1.0f / inv;
-                body->riseRate = (player->pos.y - actor->pos.y) / 14.0f;
-                body->unkBC = 1.0f;
-                body->unkC0 = 1.0f;
-                body->unk04 = 0;
-                if (body->launchCount != 0) {
-                    s32 row = MTRandom() % body->launchCount;
-
-                    body->unk54 = body->launch[row].a;
-                    body->unk58 = body->launch[row].b;
-                    body->unk5C = body->launch[row].c;
-                    body->unk60 = body->launch[row].d;
-                } else {
-                    body->unk54 = -(oz * inv);
-                    body->unk58 = ox * inv;
-                    body->unk5C = 5.0f;
-                    body->unk60 = -1.3f;
-                }
-                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 1);
-            }
-        }
-    }
-}
-
-/**
- * @note Address: 0x80059068
- * @note Size: 0x14
- * @note Match: 100% (fuzzy)
- *
- * Byte-for-byte identical shape to
- * game/ActorCounterByte0x1D_1.c's DecrementActorCounterByte0x1D_1
- * at a different address: decrements the actor's own extra-data +0x1D
- * byte counter by 1. Reached only through g_keroNatives via
- * game/KeroNatives_8002BD84.c.
- */
-void DecrementActorCounterByte0x1D_5(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1D] -= 1;
-}
-
-/**
- * @note Address: 0x8005907C
- * @note Size: 0x14
- * @note Match: 100% (fuzzy)
- *
- * Sibling of DecrementActorCounterByte0x1D_5 above
- * (retail-contiguous, immediately following it): increments the same
- * byte counter instead. Reached only through g_keroNatives
- * via game/KeroNatives_8002BD84.c.
- */
-void IncrementActorCounterByte0x1D_5(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1D] += 1;
-}
-
 /* Gives `part` a copy of `owner` and a child to show `shape` with, driven
  * by `tick`. */
 static inline void StartActorCode1CPart(Actor *owner, ActorCode1CBody *body, ActorCode1CPart *part, u16 shape,
@@ -682,56 +63,6 @@ static inline void StartActorCode1CPart(Actor *owner, ActorCode1CBody *body, Act
     tick((MotionFrames *) ((u8 *) childExtra + 0x10), part);
 }
 
-/**
- * @note Address: 0x80059090
- * @note Size: 0x614
- * @note Match: 100.00% (fuzzy)
- *
- * Makes `owner` a code 0x1C actor: the Blizzard Monster of the ice stage
- * (the only stage using it is ice2): a tornado with one big eye and a
- * jagged mouth. Three animated pieces, each a copy of the owner with a
- * child that shows one shape index at a time: the face (slots 50-59, ten
- * poses, each the head, the eye with its black pupil and the mouth) and two
- * layers of swirling funnel (slots 60-63 and 64-67, four sizes each, in
- * rest, squashed and stretched forms; 68 is a small glint). The 19
- * g_actorTable slots in `slots` become the shape indices the pieces choose
- * from, `param` is kept and a sound emitter is started.
- */
-Actor *InitBlizzardMonster(Actor *owner, ActorCode1CSlots *slots, s32 param) {
-    BlizzardMonsterExtraData *extra;
-    ActorCode1CBody *body;
-    Actor *shapeActor;
-    u32 i;
-
-    InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_BLIZZARD_MONSTER);
-    extra = owner->extraData;
-    body = &extra->body;
-    body->paused = 0;
-    body->unk02 = 0;
-    body->mode = 0;
-    body->pose = 0;
-    body->prevPose = 0;
-    body->launchCount = 0;
-    for (i = 0; (s32) i < 19; i++) {
-        shapeActor = g_actorTable[slots->shapes[i] - 1];
-        body->shapes[i] = shapeActor->param2;
-    }
-    StartActorCode1CPart(owner, body, &body->funnelA, body->shapes[14], TickActorCode1CFunnelA);
-    body->funnelA.copy->vecA = shapeActor->vecA;
-    body->funnelA.copy->vecB = shapeActor->vecB;
-    StartActorCode1CPart(owner, body, &body->funnelB, body->shapes[10], TickActorCode1CFunnelB);
-    body->funnelB.copy->vecA = shapeActor->vecA;
-    body->funnelB.copy->vecB = shapeActor->vecB;
-    StartActorCode1CPart(owner, body, &body->face, body->shapes[0], TickActorCode1CFace);
-    body->face.copy->vecA = shapeActor->vecA;
-    body->face.copy->vecB = shapeActor->vecB;
-    body->state = 0;
-    body->param = param;
-    body->sfx = SpawnSfxEmitterActor(0xE6, owner, 20.0f);
-    owner->flags |= ACTOR_FLAG_DYNAMIC;
-    return owner;
-}
-
 /* The end of every piece's tick: the child's two history entries, the
  * outgoing shape held for `hold` seconds and the new one, then the shape
  * becomes the current one. */
@@ -743,260 +74,6 @@ static inline void ShowActorCode1CShape(ActorCode1CPart *part, u16 oldShape, u16
     AppendMotionFrame(child, shape, 0.0f, 0);
     SetActorExtraDataShortField0x28(child, 1);
     part->shape = shape;
-}
-
-/**
- * @note Address: 0x800596A4
- * @note Size: 0x348
- *
- * The tick of the first funnel layer, which cycles through its four sizes
- * (shapes[10..13]). Which it shows next depends on the body's mode and the
- * step it has reached, and it records which size that is (body->pose, with
- * the one before in body->prevPose).
- */
-void TickActorCode1CFunnelA(MotionFrames *seq, void *arg) {
-    ActorCode1CPart *part = arg;
-    f32 hold = 0.033333335f;
-    ActorCode1CBody *body = part->body;
-    u16 oldShape = part->shape;
-    u16 shape = oldShape;
-    u16 next;
-
-    switch (body->mode) {
-    case 0:
-        switch (part->step) {
-        case 0:
-            shape = body->shapes[13];
-            hold = 0.40000004f;
-            body->prevPose = body->pose;
-            body->pose = 3;
-            break;
-        case 1:
-            shape = body->shapes[10];
-            hold = 0.40000004f;
-            body->prevPose = body->pose;
-            body->pose = 0;
-            break;
-        }
-        next = part->step + 1;
-        part->step = next;
-        if (next == 2) {
-            part->step = 0;
-        }
-        break;
-    case 1:
-        switch (part->step) {
-        case 0:
-            shape = body->shapes[13];
-            hold = 0.40000004f;
-            body->prevPose = body->pose;
-            body->pose = 3;
-            break;
-        case 1:
-            shape = body->shapes[10];
-            hold = 0.40000004f;
-            body->prevPose = body->pose;
-            body->pose = 0;
-            break;
-        case 2:
-            shape = body->shapes[10];
-            hold = 0.36666667f;
-            body->prevPose = body->pose;
-            body->pose = 0;
-            break;
-        case 3:
-            shape = body->shapes[11];
-            hold = 0.20000002f;
-            body->prevPose = body->pose;
-            body->pose = 1;
-            break;
-        case 4:
-            shape = body->shapes[11];
-            hold = 0.20000002f;
-            body->prevPose = body->pose;
-            body->pose = 1;
-            break;
-        case 5:
-            shape = body->shapes[12];
-            hold = 0.13333334f;
-            body->prevPose = body->pose;
-            body->pose = 2;
-            break;
-        case 6:
-            shape = body->shapes[12];
-            hold = 0.33333334f;
-            body->prevPose = body->pose;
-            body->pose = 2;
-            break;
-        }
-        if (part->step < 7) {
-            part->step++;
-        }
-        break;
-    case 2:
-        switch (part->step) {
-        case 0:
-            shape = body->shapes[12];
-            hold = 0.40000004f;
-            body->prevPose = body->pose;
-            body->pose = 2;
-            break;
-        }
-        break;
-    case 3:
-        switch (part->step) {
-        case 0:
-            shape = body->shapes[12];
-            hold = 0.40000004f;
-            body->prevPose = body->pose;
-            body->pose = 2;
-            break;
-        case 1:
-            shape = body->shapes[10];
-            hold = 0.20000002f;
-            body->prevPose = body->pose;
-            body->pose = 0;
-            break;
-        case 2:
-            shape = body->shapes[11];
-            hold = 0.16666667f;
-            body->prevPose = body->pose;
-            body->pose = 1;
-            break;
-        case 3:
-            shape = body->shapes[10];
-            hold = 0.16666667f;
-            body->prevPose = body->pose;
-            body->pose = 0;
-            break;
-        case 4:
-            shape = body->shapes[10];
-            hold = 0.3f;
-            body->prevPose = body->pose;
-            body->pose = 0;
-            break;
-        default:
-            body->mode = 0;
-            part->step = 0;
-            break;
-        }
-        if (part->step < 5) {
-            part->step++;
-        }
-        break;
-    }
-    ShowActorCode1CShape(part, oldShape, shape, hold);
-}
-
-/**
- * @note Address: 0x800599EC
- * @note Size: 0x258
- *
- * The tick of the second funnel layer: the first one's sizes and timing,
- * without the size bookkeeping.
- */
-void TickActorCode1CFunnelB(MotionFrames *seq, void *arg) {
-    ActorCode1CPart *part = arg;
-    f32 hold = 0.033333335f;
-    ActorCode1CBody *body = part->body;
-    u16 oldShape = part->shape;
-    u16 shape = oldShape;
-    u16 next;
-
-    switch (body->mode) {
-    case 0:
-        switch (part->step) {
-        case 0:
-            hold = 0.40000004f;
-            shape = body->shapes[13];
-            break;
-        case 1:
-            hold = 0.40000004f;
-            shape = body->shapes[10];
-            break;
-        }
-        next = part->step + 1;
-        part->step = next;
-        if (next == 2) {
-            part->step = 0;
-        }
-        break;
-    case 1:
-        switch (part->step) {
-        case 0:
-            hold = 0.40000004f;
-            shape = body->shapes[13];
-            break;
-        case 1:
-            hold = 0.40000004f;
-            shape = body->shapes[10];
-            break;
-        case 2:
-            hold = 0.36666667f;
-            shape = body->shapes[10];
-            break;
-        case 3:
-            hold = 0.20000002f;
-            shape = body->shapes[11];
-            break;
-        case 4:
-            hold = 0.20000002f;
-            shape = body->shapes[11];
-            break;
-        case 5:
-            hold = 0.13333334f;
-            shape = body->shapes[12];
-            break;
-        case 6:
-            hold = 0.33333334f;
-            shape = body->shapes[12];
-            break;
-        }
-        if (part->step < 7) {
-            part->step++;
-        }
-        break;
-    case 2:
-        switch (part->step) {
-        case 0:
-            hold = 0.40000004f;
-            shape = body->shapes[12];
-            break;
-        }
-        break;
-    case 3:
-        switch (part->step) {
-        case 0:
-            hold = 0.40000004f;
-            shape = body->shapes[12];
-            break;
-        case 1:
-            hold = 0.20000002f;
-            shape = body->shapes[10];
-            break;
-        case 2:
-            hold = 0.16666667f;
-            shape = body->shapes[11];
-            break;
-        case 3:
-            hold = 0.16666667f;
-            shape = body->shapes[10];
-            break;
-        case 4:
-            hold = 0.3f;
-            shape = body->shapes[10];
-            break;
-        default:
-            body->mode = 0;
-            part->step = 0;
-            break;
-        }
-        if (part->step < 5) {
-            part->step++;
-        }
-        break;
-    }
-    ShowActorCode1CShape(part, oldShape, shape, hold);
 }
 
 /**
@@ -1153,4 +230,891 @@ void TickActorCode1CFace(MotionFrames *seq, void *arg) {
         break;
     }
     ShowActorCode1CShape(part, oldShape, shape, hold);
+}
+
+/**
+ * @note Address: 0x800599EC
+ * @note Size: 0x258
+ *
+ * The tick of the second funnel layer: the first one's sizes and timing,
+ * without the size bookkeeping.
+ */
+void TickActorCode1CFunnelB(MotionFrames *seq, void *arg) {
+    ActorCode1CPart *part = arg;
+    f32 hold = 0.033333335f;
+    ActorCode1CBody *body = part->body;
+    u16 oldShape = part->shape;
+    u16 shape = oldShape;
+    u16 next;
+
+    switch (body->mode) {
+    case 0:
+        switch (part->step) {
+        case 0:
+            hold = 0.40000004f;
+            shape = body->shapes[13];
+            break;
+        case 1:
+            hold = 0.40000004f;
+            shape = body->shapes[10];
+            break;
+        }
+        next = part->step + 1;
+        part->step = next;
+        if (next == 2) {
+            part->step = 0;
+        }
+        break;
+    case 1:
+        switch (part->step) {
+        case 0:
+            hold = 0.40000004f;
+            shape = body->shapes[13];
+            break;
+        case 1:
+            hold = 0.40000004f;
+            shape = body->shapes[10];
+            break;
+        case 2:
+            hold = 0.36666667f;
+            shape = body->shapes[10];
+            break;
+        case 3:
+            hold = 0.20000002f;
+            shape = body->shapes[11];
+            break;
+        case 4:
+            hold = 0.20000002f;
+            shape = body->shapes[11];
+            break;
+        case 5:
+            hold = 0.13333334f;
+            shape = body->shapes[12];
+            break;
+        case 6:
+            hold = 0.33333334f;
+            shape = body->shapes[12];
+            break;
+        }
+        if (part->step < 7) {
+            part->step++;
+        }
+        break;
+    case 2:
+        switch (part->step) {
+        case 0:
+            hold = 0.40000004f;
+            shape = body->shapes[12];
+            break;
+        }
+        break;
+    case 3:
+        switch (part->step) {
+        case 0:
+            hold = 0.40000004f;
+            shape = body->shapes[12];
+            break;
+        case 1:
+            hold = 0.20000002f;
+            shape = body->shapes[10];
+            break;
+        case 2:
+            hold = 0.16666667f;
+            shape = body->shapes[11];
+            break;
+        case 3:
+            hold = 0.16666667f;
+            shape = body->shapes[10];
+            break;
+        case 4:
+            hold = 0.3f;
+            shape = body->shapes[10];
+            break;
+        default:
+            body->mode = 0;
+            part->step = 0;
+            break;
+        }
+        if (part->step < 5) {
+            part->step++;
+        }
+        break;
+    }
+    ShowActorCode1CShape(part, oldShape, shape, hold);
+}
+
+/**
+ * @note Address: 0x800596A4
+ * @note Size: 0x348
+ *
+ * The tick of the first funnel layer, which cycles through its four sizes
+ * (shapes[10..13]). Which it shows next depends on the body's mode and the
+ * step it has reached, and it records which size that is (body->pose, with
+ * the one before in body->prevPose).
+ */
+void TickActorCode1CFunnelA(MotionFrames *seq, void *arg) {
+    ActorCode1CPart *part = arg;
+    f32 hold = 0.033333335f;
+    ActorCode1CBody *body = part->body;
+    u16 oldShape = part->shape;
+    u16 shape = oldShape;
+    u16 next;
+
+    switch (body->mode) {
+    case 0:
+        switch (part->step) {
+        case 0:
+            shape = body->shapes[13];
+            hold = 0.40000004f;
+            body->prevPose = body->pose;
+            body->pose = 3;
+            break;
+        case 1:
+            shape = body->shapes[10];
+            hold = 0.40000004f;
+            body->prevPose = body->pose;
+            body->pose = 0;
+            break;
+        }
+        next = part->step + 1;
+        part->step = next;
+        if (next == 2) {
+            part->step = 0;
+        }
+        break;
+    case 1:
+        switch (part->step) {
+        case 0:
+            shape = body->shapes[13];
+            hold = 0.40000004f;
+            body->prevPose = body->pose;
+            body->pose = 3;
+            break;
+        case 1:
+            shape = body->shapes[10];
+            hold = 0.40000004f;
+            body->prevPose = body->pose;
+            body->pose = 0;
+            break;
+        case 2:
+            shape = body->shapes[10];
+            hold = 0.36666667f;
+            body->prevPose = body->pose;
+            body->pose = 0;
+            break;
+        case 3:
+            shape = body->shapes[11];
+            hold = 0.20000002f;
+            body->prevPose = body->pose;
+            body->pose = 1;
+            break;
+        case 4:
+            shape = body->shapes[11];
+            hold = 0.20000002f;
+            body->prevPose = body->pose;
+            body->pose = 1;
+            break;
+        case 5:
+            shape = body->shapes[12];
+            hold = 0.13333334f;
+            body->prevPose = body->pose;
+            body->pose = 2;
+            break;
+        case 6:
+            shape = body->shapes[12];
+            hold = 0.33333334f;
+            body->prevPose = body->pose;
+            body->pose = 2;
+            break;
+        }
+        if (part->step < 7) {
+            part->step++;
+        }
+        break;
+    case 2:
+        switch (part->step) {
+        case 0:
+            shape = body->shapes[12];
+            hold = 0.40000004f;
+            body->prevPose = body->pose;
+            body->pose = 2;
+            break;
+        }
+        break;
+    case 3:
+        switch (part->step) {
+        case 0:
+            shape = body->shapes[12];
+            hold = 0.40000004f;
+            body->prevPose = body->pose;
+            body->pose = 2;
+            break;
+        case 1:
+            shape = body->shapes[10];
+            hold = 0.20000002f;
+            body->prevPose = body->pose;
+            body->pose = 0;
+            break;
+        case 2:
+            shape = body->shapes[11];
+            hold = 0.16666667f;
+            body->prevPose = body->pose;
+            body->pose = 1;
+            break;
+        case 3:
+            shape = body->shapes[10];
+            hold = 0.16666667f;
+            body->prevPose = body->pose;
+            body->pose = 0;
+            break;
+        case 4:
+            shape = body->shapes[10];
+            hold = 0.3f;
+            body->prevPose = body->pose;
+            body->pose = 0;
+            break;
+        default:
+            body->mode = 0;
+            part->step = 0;
+            break;
+        }
+        if (part->step < 5) {
+            part->step++;
+        }
+        break;
+    }
+    ShowActorCode1CShape(part, oldShape, shape, hold);
+}
+
+/**
+ * @note Address: 0x80059090
+ * @note Size: 0x614
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Makes `owner` a code 0x1C actor: the Blizzard Monster of the ice stage
+ * (the only stage using it is ice2): a tornado with one big eye and a
+ * jagged mouth. Three animated pieces, each a copy of the owner with a
+ * child that shows one shape index at a time: the face (slots 50-59, ten
+ * poses, each the head, the eye with its black pupil and the mouth) and two
+ * layers of swirling funnel (slots 60-63 and 64-67, four sizes each, in
+ * rest, squashed and stretched forms; 68 is a small glint). The 19
+ * g_actorTable slots in `slots` become the shape indices the pieces choose
+ * from, `param` is kept and a sound emitter is started.
+ */
+Actor *InitBlizzardMonster(Actor *owner, ActorCode1CSlots *slots, s32 param) {
+    BlizzardMonsterExtraData *extra;
+    ActorCode1CBody *body;
+    Actor *shapeActor;
+    u32 i;
+
+    InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_BLIZZARD_MONSTER);
+    extra = owner->extraData;
+    body = &extra->body;
+    body->paused = 0;
+    body->unk02 = 0;
+    body->mode = 0;
+    body->pose = 0;
+    body->prevPose = 0;
+    body->launchCount = 0;
+    for (i = 0; (s32) i < 19; i++) {
+        shapeActor = g_actorTable[slots->shapes[i] - 1];
+        body->shapes[i] = shapeActor->param2;
+    }
+    StartActorCode1CPart(owner, body, &body->funnelA, body->shapes[14], TickActorCode1CFunnelA);
+    body->funnelA.copy->vecA = shapeActor->vecA;
+    body->funnelA.copy->vecB = shapeActor->vecB;
+    StartActorCode1CPart(owner, body, &body->funnelB, body->shapes[10], TickActorCode1CFunnelB);
+    body->funnelB.copy->vecA = shapeActor->vecA;
+    body->funnelB.copy->vecB = shapeActor->vecB;
+    StartActorCode1CPart(owner, body, &body->face, body->shapes[0], TickActorCode1CFace);
+    body->face.copy->vecA = shapeActor->vecA;
+    body->face.copy->vecB = shapeActor->vecB;
+    body->state = 0;
+    body->param = param;
+    body->sfx = SpawnSfxEmitterActor(0xE6, owner, 20.0f);
+    owner->flags |= ACTOR_FLAG_DYNAMIC;
+    return owner;
+}
+
+/**
+ * @note Address: 0x8005907C
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ *
+ * Sibling of DecrementActorCounterByte0x1D_5 above
+ * (retail-contiguous, immediately following it): increments the same
+ * byte counter instead. Reached only through g_keroNatives
+ * via game/KeroNatives_8002BD84.c.
+ */
+void IncrementActorCounterByte0x1D_5(Actor *actor) {
+    u8 *extraData = actor->extraData;
+    extraData[0x1D] += 1;
+}
+
+/**
+ * @note Address: 0x80059068
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ *
+ * Byte-for-byte identical shape to
+ * game/ActorCounterByte0x1D_1.c's DecrementActorCounterByte0x1D_1
+ * at a different address: decrements the actor's own extra-data +0x1D
+ * byte counter by 1. Reached only through g_keroNatives via
+ * game/KeroNatives_8002BD84.c.
+ */
+void DecrementActorCounterByte0x1D_5(Actor *actor) {
+    u8 *extraData = actor->extraData;
+    extraData[0x1D] -= 1;
+}
+
+/**
+ * @note Address: 0x80058D90
+ * @note Size: 0x2D8
+ * @note Match: 97.01% (fuzzy)
+ *
+ * State 0 of the Blizzard Monster: waits for the player (in one of its
+ * states 9-29) to come within a cone that widens with the player's height
+ * above the monster. When it does, the monster notices it: state 1 with the
+ * player locked into its state 8, a sound emitter, the direction and distance
+ * to the player saved, and one of its launch parameter rows (or a sideways
+ * default) picked for later.
+ */
+void TickActorCode1CIdle(Scene *scene, Actor *actor, ActorCode1CBody *body) {
+    Actor *player;
+
+    player = g_levelData->player;
+    if (player != NULL && !(g_levelData->flags & 0x820)) {
+        s32 playerReady;
+        s32 near;
+
+        if (player != NULL) {
+            s32 playerState;
+
+            playerReady = 0;
+            playerState = ((u8 *) player->extraData)[0x7A];
+            if (playerState >= 9 && playerState <= 0x1D) {
+                playerReady = 1;
+            }
+        } else {
+            playerReady = 0;
+        }
+        if (playerReady) {
+            f32 groundY = actor->pos.y;
+            f32 dx = player->pos.x - actor->pos.x;
+            f32 playerY = player->pos.y;
+            f32 dz = player->pos.z - actor->pos.z;
+
+            if (playerY < groundY - 0.5f) {
+                near = 0;
+            } else if (playerY > 14.0f + groundY) {
+                near = 0;
+            } else {
+                f32 distSq = dx * dx + dz * dz;
+                f32 dist = FastSqrt(distSq);
+
+                if (dist < 4.5f * ((1.0f / 14.0f) * (playerY - groundY)) + 4.0f) {
+                    near = 1;
+                } else {
+                    near = 0;
+                }
+            }
+            if (near) {
+                f32 ox;
+                f32 oz;
+                f32 inv;
+
+                ((u8 *) player->extraData)[0x7A] = 8;
+                body->state = 1;
+                body->mode = 1;
+                body->unk08 = 1;
+                if (body->sfx != NULL) {
+                    ReleasePoolNode(g_scene->actorPool, body->sfx);
+                }
+                body->sfx = SpawnSfxEmitterActor(0xE7, actor, 50.0f);
+                ox = player->pos.x - actor->pos.x;
+                oz = player->pos.z - actor->pos.z;
+                inv = FastInvSqrt(ox * ox + oz * oz);
+                body->dirX = ox * inv;
+                body->dirZ = oz * inv;
+                body->invDist = inv;
+                body->dist = 1.0f / inv;
+                body->riseRate = (player->pos.y - actor->pos.y) / 14.0f;
+                body->unkBC = 1.0f;
+                body->unkC0 = 1.0f;
+                body->unk04 = 0;
+                if (body->launchCount != 0) {
+                    s32 row = MTRandom() % body->launchCount;
+
+                    body->unk54 = body->launch[row].a;
+                    body->unk58 = body->launch[row].b;
+                    body->unk5C = body->launch[row].c;
+                    body->unk60 = body->launch[row].d;
+                } else {
+                    body->unk54 = -(oz * inv);
+                    body->unk58 = ox * inv;
+                    body->unk5C = 5.0f;
+                    body->unk60 = -1.3f;
+                }
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 1);
+            }
+        }
+    }
+}
+
+/**
+ * @note Address: 0x80058BFC
+ * @note Size: 0x194
+ * @note Match: 100% (fuzzy)
+ *
+ * The pooled float constants (11.0f, 15.5f, 0.0f, 14.0f) are plain literals
+ * now that this file owns the pool.
+ * The 4th (14.0f) needed a 2nd fix stacked on top of naming it:
+ * naming alone flipped a commutative fmuls's operand order (retail: `fmuls
+ * f1, f1, f31`; naming-only: `fmuls f1, f31, f1`) - computing `angleScale =
+ * 14.0f * arg2->0xB0` as its own named local BEFORE the final
+ * multiply (rather than inlining the whole product expression) fixed the
+ * operand order too, Needed a wobbleA/wobbleB variable-name swap around the
+ * SinCosPoly call to fix a register-allocation tie-break (m2c's own naming
+ * didn't match which physical register MWCC picked for which loaded value -
+ * swapping the two local variables' names, with no change in program meaning,
+ * fixed it byte-for-byte).
+ *
+ * Advances a decaying spring/wobble oscillator: arg2->0xBC/0xC0 are a pair of
+ * linearly-growing phase accumulators (+11*speed and +15.5*speed per call,
+ * where speed = arg0->4), arg2->0xAC is a countdown that's decremented by
+ * speed*old-0xBC each call. While the countdown is still positive, rotates
+ * the (0xA4,0xA8) wobble-offset vector by SinCosPoly(speed * speed*old-0xC0)
+ * and adds the rotated, countdown- scaled result onto arg1's own
+ * +0x38/+0x3C/+0x40 (a position/transform, likely the disc's visual offset)
+ * via a level-global sub-struct (g_levelData->0x294) - +0x3C additionally
+ * involves an arg2->0xB0/0xB4 coefficient pair. Once the countdown expires,
+ * resets the wobble state (0xB8/0xAC/0xC8 to 0, mode bytes 0/3 to 2, 3 u16
+ * counters to 0, re-seeds 0xA4/0xA8 from 0x54/0x58) and dispatches
+ * StartKeroFiberAt(g_scene->0x44, arg2->0xF8, arg1, 2) - the same
+ * g_scene->0x44 first-argument shape as StartKeroEvent's dispatch calls
+ * (see game/StartHitReaction.c), and exactly adjacent to it in.text
+ * (0x80134C74..0x80134D70), suggesting a sibling dispatch function - not
+ * independently identified. Real struct/field names and arg0/arg1/arg2's true
+ * roles unconfirmed; game context (a disc-flinging game) makes a disc
+ * "wobble" effect plausible but unverified. 1 caller found (0x800584DC),
+ * still unclaimed.
+ */
+void UpdateWobbleSpring(Scene *arg0, Actor *arg1, ActorCode1CBody *arg2) {
+    f32 cosAngle;
+    f32 sinAngle;
+    f32 speed;
+    f32 oldPhase1;
+    f32 wobbleA;
+    f32 oldPhase2;
+    f32 wobbleB;
+    f32 countdown;
+    f32 decay;
+    f32 angleMul;
+    Actor *player;
+
+    speed = arg0->frameDt;
+    oldPhase1 = arg2->unkBC;
+    decay = speed * oldPhase1;
+    player = g_levelData->player;
+    angleMul = speed * arg2->unkC0;
+    arg2->unkBC = (f32) ((11.0f * speed) + oldPhase1);
+    arg2->unkC0 = (f32) ((15.5f * speed) + arg2->unkC0);
+    oldPhase2 = arg2->dist;
+    if (oldPhase2 > decay) {
+        arg2->dist = (f32) (oldPhase2 - decay);
+        countdown = arg2->dist;
+        wobbleA = arg2->dirX;
+        wobbleB = arg2->dirZ;
+        SinCosPoly(&sinAngle, &cosAngle, speed * angleMul);
+        arg2->dirX = (f32) ((wobbleA * cosAngle) + (wobbleB * sinAngle));
+        arg2->dirZ = (f32) ((wobbleB * cosAngle) - (wobbleA * sinAngle));
+        player->pos.x = (f32) ((arg2->dirX * countdown) + arg1->pos.x);
+        player->pos.z = (f32) ((arg2->dirZ * countdown) + arg1->pos.z);
+        {
+            f32 angleScale = 14.0f * arg2->riseRate;
+            player->pos.y = (f32) ((arg2->invDist * (angleScale * countdown)) + arg1->pos.y);
+        }
+        return;
+    }
+    arg2->unkB8 = 0.0f;
+    arg2->dist = 0.0f;
+    arg2->unkC8 = 0.0f;
+    arg2->state = 2;
+    arg2->mode = 2;
+    arg2->face.step = 0;
+    arg2->funnelB.step = 0;
+    arg2->funnelA.step = 0;
+    arg2->dirX = (f32) arg2->unk54;
+    arg2->dirZ = (f32) arg2->unk58;
+    StartKeroFiberAt(g_scene->vm, arg2->param, arg1, (void *) 2);
+}
+
+/**
+ * @note Address: 0x800588B0
+ * @note Size: 0x34C
+ * @note Match: 98.84% (fuzzy)
+ *
+ * State 2 of the Blizzard Monster: swirls the player around itself while
+ * lifting it, pulling its distance towards 1 and turning its direction by
+ * the swirl. Once it has gone round long enough, or the config word's
+ * fraction is nearly whole, it flings the player off along a direction
+ * turned a little at random (a walker launch with randomly spread speeds)
+ * and goes to state 3.
+ */
+void TickActorCode1CSwirl(Scene *scene, Actor *actor, ActorCode1CBody *body) {
+    Vec launchDir;
+    f32 cosV;
+    f32 sinV;
+    f32 cosR;
+    f32 sinR;
+    Actor *player = g_levelData->player;
+    f32 dt = scene->frameDt;
+    f32 ring;
+    f32 step;
+    f32 frac;
+    f32 oldDirX;
+    f32 oldDirZ;
+
+    if (body->unk04 == 0) {
+        body->unk04 = CompareConfigStateWords((s8) g_configStateIndex);
+        SetConfigStateWord((s8) g_configStateIndex, (s32) body->unkC8);
+    }
+    step = 2.0f * dt;
+    body->dist = 0.05f * (1.0f - body->dist) + body->dist;
+    ring = body->dist;
+    body->unkC8 += step;
+    oldDirX = body->dirX;
+    oldDirZ = body->dirZ;
+    SinCosPoly(&sinV, &cosV, 6.2831855f * step);
+    body->dirX = oldDirX * cosV + oldDirZ * sinV;
+    body->dirZ = oldDirZ * cosV - oldDirX * sinV;
+    body->unkB8 += step;
+    player->pos.y = 1.6f * dt + player->pos.y;
+    {
+        f32 scale = 3.0f * ((player->pos.y - actor->pos.y) * 0.0625f) * ring + 2.0f;
+
+        player->pos.x = body->dirX * scale + actor->pos.x;
+        player->pos.z = body->dirZ * scale + actor->pos.z;
+    }
+    if (body->unk04 != 0) {
+        frac = body->unkC8 - (f32) (s32) body->unkC8;
+        if (frac < 0.0f) {
+            frac = -frac;
+        }
+    } else {
+        frac = 1.0f;
+    }
+    if (body->unkB8 > 20.0f || frac < 0.08f) {
+        f32 az;
+        f32 nx;
+        f32 spreadA;
+        f32 spreadB;
+
+        SinCosPoly(&sinR, &cosR, RANDOM_SPREAD(body->aimSpread));
+        az = body->dirZ;
+        nx = -body->dirX;
+        body->state = 3;
+        body->unkC4 = 3.0f;
+        launchDir.y = 0.0f;
+        launchDir.x = az * cosR - nx * sinR;
+        launchDir.z = nx * cosR + az * sinR;
+        body->mode = 3;
+        spreadA = RANDOM_SPREAD(body->speedSpread);
+        spreadB = RANDOM_SPREAD(body->angleSpread);
+        StartWalkerLaunch(player, &launchDir, body->unk5C + spreadA, body->unk60 + spreadB);
+        StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 3);
+        body->unk08 = 0;
+    }
+}
+
+/**
+ * @note Address: 0x80058454
+ * @note Size: 0x45C
+ * @note Match: 97.38% (fuzzy)
+ *
+ * Per-frame update of the Blizzard Monster (actor code 0x1C). Its state
+ * byte picks what it is doing: 0 waits for the player (TickActorCode1CIdle),
+ * 1 wobbles it (UpdateWobbleSpring), 2 swirls it around (the function
+ * below), 3 keeps the sound going and blows until the player leaves its
+ * range and 4 rests. Every frame the funnel layers then spin by turning
+ * their basis, and the monster is turned to face the camera.
+ */
+s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
+    f32 sinA;
+    f32 cosA;
+    BlizzardMonsterExtraData *extra = actor->extraData;
+    ActorCode1CBody *body = &extra->body;
+    Actor *player;
+    Actor *layer;
+    f32 dt;
+
+    if (body->paused == 0) {
+        switch (body->state) {
+        case 0:
+            TickActorCode1CIdle(scene, actor, body);
+            break;
+        case 1:
+            UpdateWobbleSpring(scene, actor, body);
+            break;
+        case 2:
+            TickActorCode1CSwirl(scene, actor, body);
+            break;
+        case 3:
+            player = g_levelData->player;
+            if (body->sfx != NULL) {
+                ReleasePoolNode(g_scene->actorPool, body->sfx);
+            }
+            body->sfx = SpawnSfxEmitterActor(0xE6, actor, 20.0f);
+            if (body->unkC4 > 0.0f) {
+                body->unkC4 -= scene->frameDt;
+            } else if (player == NULL) {
+                body->state = 4;
+                body->face.step = 0;
+                body->funnelB.step = 0;
+                body->funnelA.step = 0;
+                body->unkCC = 5.0f;
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 4);
+            } else {
+                s32 near;
+                f32 groundY = actor->pos.y;
+                f32 dx = player->pos.x - actor->pos.x;
+                f32 playerY = player->pos.y;
+                f32 dz = player->pos.z - actor->pos.z;
+
+                if (playerY < groundY - 0.5f) {
+                    near = 0;
+                } else if (playerY > 14.0f + groundY) {
+                    near = 0;
+                } else {
+                    f32 distSq = dx * dx + dz * dz;
+                    f32 dist = FastSqrt(distSq);
+
+                    if (dist < 4.5f * ((1.0f / 14.0f) * (playerY - groundY)) + 4.0f) {
+                        near = 1;
+                    } else {
+                        near = 0;
+                    }
+                }
+                if (near == 0) {
+                    body->state = 4;
+                    body->face.step = 0;
+                    body->funnelB.step = 0;
+                    body->funnelA.step = 0;
+                    body->unkCC = 5.0f;
+                    StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 4);
+                }
+            }
+            break;
+        case 4:
+            if (g_levelData->player != NULL) {
+                body->unkCC -= scene->frameDt;
+                if (body->unkCC > 0.0f) {
+                    break;
+                }
+            }
+            body->state = 0;
+            break;
+        }
+    }
+    {
+        SceneCamera *camera = &scene->activeView->camera;
+        f32 fwdX = camera->forward.x;
+        f32 fwdZ = camera->forward.z;
+        Actor *face = body->face.copy;
+        f32 distSq = fwdZ * fwdZ + fwdX * fwdX;
+        f32 inv;
+        f32 nz;
+        f32 nx;
+
+        if (!(distSq < 0.0001f)) {
+            inv = FastInvSqrt(distSq);
+            nz = fwdZ * inv;
+            nx = fwdX * inv;
+            face->rot[0].x = nz;
+            face->rot[0].y = 0.0f;
+            face->rot[0].z = -nx;
+            face->rot[1].x = 0.0f;
+            face->rot[1].y = 1.0f;
+            face->rot[1].z = 0.0f;
+            face->rot[2].x = nx;
+            face->rot[2].y = 0.0f;
+            face->rot[2].z = nz;
+        }
+    }
+    dt = scene->frameDt;
+    layer = body->funnelB.copy;
+    SinCosPoly(&sinA, &cosA, 17.0f * dt);
+    {
+        f32 z = layer->rot[0].z;
+        f32 x = layer->rot[0].x;
+
+        layer->rot[0].x = x * cosA + z * sinA;
+        layer->rot[0].z = z * cosA - x * sinA;
+        z = layer->rot[2].z;
+        x = layer->rot[2].x;
+        layer->rot[2].x = x * cosA + z * sinA;
+        layer->rot[2].z = z * cosA - x * sinA;
+    }
+    layer = body->funnelA.copy;
+    SinCosPoly(&sinA, &cosA, 11.0f * dt);
+    {
+        f32 x = layer->rot[0].x;
+        f32 z = layer->rot[0].z;
+
+        layer->rot[0].x = x * cosA + z * sinA;
+        layer->rot[0].z = z * cosA - x * sinA;
+        z = layer->rot[2].z;
+        x = layer->rot[2].x;
+        layer->rot[2].x = x * cosA + z * sinA;
+        layer->rot[2].z = z * cosA - x * sinA;
+    }
+    body->unk02 = 0;
+    if (body->unk08 != 0) {
+        ((u8 *) g_levelData->player->extraData)[0x7A] = 8;
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x80058440
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ *
+ * Touch handler of the Blizzard Monster (DispatchActorHit, code 0x1C): marks
+ * it touched (extra data +0x1E = 1) and returns 1.
+ */
+s32 HitBlizzardMonster(Actor *target, Actor *mover, Vec *moverPos) {
+    u8 *extraData = target->extraData;
+    extraData[0x1E] = 1;
+    return extraData[0x1E];
+}
+
+/**
+ * @note Address: 0x800583DC
+ * @note Size: 0x64
+ * @note Match: 94.72% (fuzzy)
+ *
+ * First-time decompile of a previously fully-unclaimed gap. Registered
+ * as a callback-pointer via game/SetParticleRotateHook.c (that file's own +0x14
+ * table-entry field) - real caller/args not confirmed beyond this
+ * function's own leaf-function register usage (`a`=r3, `b`=r4, no
+ * prologue). Struct shapes of both `a` and `b` otherwise unconfirmed.
+ * Always returns 1 (a real `li r3,0x1`/live-to-`blr` return, not a
+ * void function - confirmed via disasm; m2c-style reading of the raw
+ * disasm alone had first mistaken this for a dead/unused register).
+ *
+ * Rotates `b`'s own position (+0x1c/+0x24) around `a`'s own pivot point
+ * (+0x88/+0x90) by a shared, fixed angle (cos `0.956305f`, sin
+ * `0.292372f` - real owner/updater of these 2 globals not found
+ * yet), then separately rotates `b`'s own +0x28/+0x30 vector pair
+ * (e.g. a velocity) by the same angle with no translation:
+ *   dx = b.x - a.pivotX;  dy = b.y - a.pivotY;
+ *   b.x = dx*cos + dy*sin + a.pivotX;
+ *   b.y = dy*cos - dx*sin + a.pivotY;  (a.pivotY re-read fresh here,
+ *                                       not reused from the dy calc -
+ *                                       matches retail's own 2nd real
+ *                                       `lfs` of the same field)
+ *   b.vx = b.vx*cos + b.vy*sin;
+ *   b.vy = b.vy*cos - b.vx*sin;   (using the ORIGINAL b.vx, per retail's
+ *                                  own real evaluation order - both new
+ *                                  values are computed before either is
+ *                                  stored)
+ *
+ * Residual (16/25 instructions): a pure whole-function
+ * register-preference tie - every instruction/operand/constant
+ * matches, only which register holds which live value differs.
+ */
+s32 RotateParticleAboutEmitter(ParticleTask *task, TaskParticle *particle, f32 dt) {
+    f32 pivotX = task->pos.x;
+    f32 pivotZ = task->pos.z;
+    f32 dx = particle->pos.x - pivotX;
+    f32 dz = particle->pos.z - pivotZ;
+    f32 c = 0.956305f;
+    f32 s = 0.292372f;
+    f32 tmp = dx * c + pivotX;
+
+    tmp = dz * s + tmp;
+    particle->pos.x = tmp;
+
+    tmp = dz * c + task->pos.z;
+    tmp = tmp - dx * s;
+    particle->pos.z = tmp;
+
+    {
+        f32 vz = particle->velocity.z;
+        f32 newVx = vz * s;
+        f32 vx = particle->velocity.x;
+        f32 newVz = vx * s;
+
+        newVx = vx * c + newVx;
+        newVz = vz * c - newVz;
+        particle->velocity.x = newVx;
+        particle->velocity.z = newVz;
+    }
+    return 1;
+}
+
+/**
+ * @note Address: 0x800583C0
+ * @note Size: 0x1C
+ * @note Match: 100% (fuzzy)
+ *
+ * First-time decompile of a previously fully-unclaimed gap. Looks up an
+ * entry in a table of pointers at `a + 0x68` (real table/field shape
+ * unconfirmed) and stores `&RotateParticleAboutEmitter`'s own
+ * address into that entry's own +0x14 field - a callback-pointer
+ * initializer. `RotateParticleAboutEmitter` itself returns s32,
+ * hence the explicit function-pointer cast below - the slot's own
+ * declared type is still unconfirmed.
+ *
+ * The table is written as `((u8 **) (a + 0x68))[b]`: indexing from a base
+ * that already has the constant added is what gives retail's `add` then
+ * immediate-offset `lwz`; `((u8 **) a)[b + 0x1A]` folds the constant into
+ * the index instead.
+ */
+void SetParticleRotateHook(Actor *node, s32 index) {
+    ParticleTask *task = node->particleTasks[index];
+
+    task->hook = RotateParticleAboutEmitter;
+}
+
+/**
+ * @note Address: 0x80058320
+ * @note Size: 0xA0
+ * @note Match: 98.25% (fuzzy)
+ *
+ * Adds a launch row to the Blizzard Monster (event op OpAddActorCode1CLaunch):
+ * the unit direction from the monster to (x, z) turned a quarter (as
+ * {-dz, dx}), the speed, and the angle in radians. TickActorCode1CIdle later
+ * picks one of these rows at random for the swirl state's launch.
+ */
+void AddActorCode1CLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angleDeg) {
+    ActorCode1CBody *body = &((BlizzardMonsterExtraData *) monster->extraData)->body;
+    f32 dx = x - monster->pos.x;
+    f32 dz = z - monster->pos.z;
+    f32 inv = FastInvSqrt(dx * dx + dz * dz);
+    s32 row = body->launchCount;
+
+    body->launch[row].a = -(dz * inv);
+    body->launch[row].b = dx * inv;
+    body->launch[row].c = speed;
+    body->launch[row].d = DEG_TO_RAD(1.0f) * -angleDeg;
+    body->launchCount++;
+}
+
+/**
+ * @note Address: 0x80058300
+ * @note Size: 0x20
+ * @note Match: 100% (fuzzy)
+ *
+ * Byte-identical shape to game/SetFrogTeleporterLaunchSpread.c,
+ * offset group +0x80/+0x84/+0x88 instead. Called from
+ * game/KeroNatives_8002BCB4.c's OpSetActorSubStateAnglesAt0x80.
+ */
+void SetActorSubStateAnglesAt0x80(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
+    BlizzardMonsterExtraData *sub = ctx->extraData;
+
+    sub->body.aimSpread = DEG_TO_RAD(1.0f) * pitchDeg;
+    sub->body.speedSpread = value;
+    sub->body.angleSpread = DEG_TO_RAD(1.0f) * yawDeg;
 }

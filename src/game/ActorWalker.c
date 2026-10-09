@@ -32,118 +32,239 @@
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/MathConstants.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* 0.0f, 1.0f and 0.5f, pooled by the rest of this TU (its .sdata2
- * starts at 0x8029CA80 with the unlanded code around 0x80010238 and
- * 0x8001071C); they become literals once that lands.
- *
- * NonMatching: the code matches, but on its own this unit's .sdata2
- * starts 8-aligned, so the int-to-float conversion constant can't sit at
- * retail's 0x8029CAC0 until the whole TU owns 0x8029CA80 onward. */
-
 /**
- * @note Address: 0x800104E8
- * @note Size: 0x1A8
+ * @note Address: 0x80010F90
+ * @note Size: 0x264
  *
- * Steps an actor that mirrors another one (`actor->next`, its leader):
- * with no leader the actor is hidden (flags |= 0x20000040). Otherwise it
- * takes the leader's position and rotation basis, switches to the
- * leader's animation and pose when they differ, copies the leader's
- * animation flags (0x3D000000), advances its own animation timer by `dt`
- * and, if that moved its root vertically, applies the root motion.
+ * Steers `node` with a stick (each axis up to 74): the stick turns into
+ * a direction on the ground in `view`'s camera space, and the node turns
+ * toward it, all the way at half deflection or more and proportionally
+ * less below that, once the turn is at least a degree. The deflection
+ * becomes its walkRequest (0 with the stick centred), which is
+ * what walks the world hub's player (UpdateHubCharacterWalkPose).
  */
-void UpdateFollowerActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
-    Actor *leader = actor->parent;
-    RenderSlotExtraData *leaderExtra;
-    Vec target;
+void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
+    Vec stick;
+    AlignedMtx44 mtx;
+    f32 deflection;
+    f32 heading;
+    f32 turn;
+    RenderSlotExtraData *extra;
 
-    if (leader == NULL) {
-        actor->flags |= ACTOR_FLAG_DISABLED | 0x40;
-        return;
+    stick.x = stickX / 74.0f;
+    stick.y = 0.0f;
+    stick.z = stickY / 74.0f;
+    deflection = ComputeDistance3D(&stick.x);
+    if (deflection > kFloatEpsilon) {
+        mtx.m[0][0] = view->camera.right.x;
+        mtx.m[0][1] = view->camera.right.y;
+        mtx.m[0][2] = view->camera.right.z;
+        mtx.m[0][3] = 0.0f;
+        mtx.m[1][0] = view->camera.up.x;
+        mtx.m[1][1] = view->camera.up.y;
+        mtx.m[1][2] = view->camera.up.z;
+        mtx.m[1][3] = 0.0f;
+        mtx.m[2][0] = view->camera.forward.x;
+        mtx.m[2][1] = view->camera.forward.y;
+        mtx.m[2][2] = view->camera.forward.z;
+        mtx.m[2][3] = 0.0f;
+        mtx.m[3][0] = 0.0f;
+        mtx.m[3][1] = 0.0f;
+        mtx.m[3][2] = 0.0f;
+        mtx.m[3][3] = 1.0f;
+        RotatePoint(&stick, &stick, &mtx);
+        stick.y = 0.0f;
+        if (0.0f == stick.x) {
+            if (stick.z > 0.0f) {
+                heading = 0.0f;
+            } else if (stick.z < 0.0f) {
+                heading = PI_F;
+            }
+        } else if (0.0f == stick.z) {
+            if (stick.x > 0.0f) {
+                heading = (PI_F / 2.0f);
+            } else if (stick.x < 0.0f) {
+                heading = -(PI_F / 2.0f);
+            }
+        } else {
+            heading = Atan2Poly(stick.x, stick.z);
+        }
+        turn = heading - Atan2Poly(node->basisRow2.x, node->basisRow2.z);
+        if (turn > PI_F) {
+            turn -= (2.0f * PI_F);
+        } else if (turn < -PI_F) {
+            turn += (2.0f * PI_F);
+        }
+        if (fabsf(turn) >= DEG_TO_RAD(1.0f)) {
+            if (deflection >= 0.5f) {
+                RotYToMtx44(mtx.m, turn);
+            } else {
+                RotYToMtx44(mtx.m, turn * deflection);
+            }
+            TransformAndNormalizeVectors(&mtx, &node->basisRow0, &node->basisRow0, 3);
+            node->flags |= ACTOR_FLAG_ROTATED;
+        }
+    } else {
+        deflection = 0.0f;
     }
-    leaderExtra = (RenderSlotExtraData *) leader->extraData;
-
-    actor->pos = leader->pos;
-    actor->rot[0] = leader->rot[0];
-    actor->rot[1] = leader->rot[1];
-    actor->rot[2] = leader->rot[2];
-
-    if (extra->pose != leaderExtra->pose || extra->animIndex != leaderExtra->animIndex) {
-        extra->pose = leaderExtra->pose;
-        SwitchAnimChannel(actor, leaderExtra->animIndex);
-        extra->pendingAnim = leaderExtra->pendingAnim;
-    }
-    extra->flags &= ~0x3D000000;
-    extra->flags |= leaderExtra->flags & 0x3D000000;
-    AdvanceAnimTimerAndEvaluate(actor, dt);
-
-    if (fabsf(extra->rootDelta.y) > 1e-07f) {
-        AddVec(&target, &actor->pos, &extra->rootDelta);
-        SettleYOnGround(actor, &target);
-        actor->pos = target;
-    }
+    extra = node->extraData;
+    extra->walkRequest = deflection;
 }
 
 /**
- * @note Address: 0x80010690
- * @note Size: 0x54
+ * @note Address: 0x80010F80
+ * @note Size: 0x10
+ * @note Match: 100% (fuzzy)
+ *
+ * Takes the actor pointer directly (not an KeroFiber/list[-N]
+ * indirection like the g_keroNatives-siblings in this same family -
+ * see
+ * game/InitActorExtraDataPositionFields.c/game/SetActorExtraDataFloatField0xC.c)
+ * and writes 2 fields of its RenderSlotExtraData: markerSfx (+0x114)
+ * and markerTime (+0x7E).
+ */
+void SetActorExtraDataFields0x114And0x7E(void *actor, s16 field0x114, s16 field0x7E) {
+    void *extraData = ((Actor *) actor)->extraData;
+
+    ((RenderSlotExtraData *) extraData)->markerSfx = field0x114;
+    ((RenderSlotExtraData *) extraData)->markerTime = field0x7E;
+}
+
+/**
+ * @note Address: 0x80010C58
+ * @note Size: 0x328
  * @note Match: 100.00% (fuzzy)
  *
- * `b`'s +0x7A byte is a state selector. The case-1 path calls
- * AdvanceAnimTimerAndEvaluate's own real 2-arg canonical signature
- * (f32(void *ctx, f32 delta)) - ground-truth disasm confirms no f1
- * setup happens anywhere in THIS function before that call, meaning
- * `delta` is whatever UpdateWalkerPose's OWN caller already left in f1 at
- * entry. UpdateWalkerPose itself has no known caller anywhere in the
- * project yet, so its own 3rd (float) parameter added here to make
- * that forwarding explicit is a best-effort placeholder name/position,
- * not independently confirmed against a real caller - revisit once one
- * turns up. `b` is genuinely unread in the case-1 path.
+ * Settles `pos->y` (the actor's own position, or where it wants to go) onto
+ * the ground under it. It looks for the ground height under `pos` in the
+ * scene's octree and for a steppable node under the actor; a candidate
+ * counts when it is within 1.0 of the current height, and the steppable
+ * one wins unless the octree ground is clearly closer (and the step is not
+ * above the current height by about a unit). Then a GroundProbe of the two
+ * collision-node lists gives a floor and a ceiling; a floor above the
+ * octree height, or a ceiling below it, replaces it and drops out of the
+ * probe result. With any candidate found, pos->y takes the probe's octree
+ * height when it is within 1.0 and closer than the candidate, otherwise the
+ * candidate; with none, it takes the octree height when within 1.0.
+ *
+ * NonMatching: register numbering only (the steppable height and the 1.0
+ * constant swap f2/f3).
  */
-void UpdateWalkerPose(Actor *actor, RenderSlotExtraData *extra, f32 delta) {
-    switch (extra->pose) {
+void SettleYOnGround(Actor *actor, Vec *pos) {
+    GroundProbe probe;
+    f32 groundY;
+    f32 stepY;
+    void *stepNode;
+    f32 best;
+    f32 posY;
+    RenderSlotExtraData *extra;
+    s32 hasGround;
+    s32 hasStep;
+    s32 bits;
+
+    groundY = -3.4028235e+38f;
+    hasStep = 0;
+    hasGround = 0;
+    extra = (RenderSlotExtraData *) actor->extraData;
+    probe.pos = *pos;
+    probe.node = (Actor *) actor;
+    posY = pos->y;
+    if (g_scene->octree != NULL && FindNearestNodeAndStoreResult(g_scene->octree, &probe.pos, &groundY) != 0 &&
+        fabsf(posY - groundY) < 1.0f) {
+        best = groundY;
+        hasGround = 1;
+    }
+    if (FindNearestSteppableNodeY(actor, &probe.pos, &stepY, &stepNode, extra->modelScale) != 0) {
+        if (fabsf(posY - stepY) < 1.0f) {
+            hasStep = 1;
+            if (fabsf(posY - groundY) - fabsf(posY - stepY) < 0.0f) {
+                if (posY <= stepY && posY < 1.0f + stepY) {
+                    best = stepY;
+                } else {
+                    best = groundY;
+                }
+            } else {
+                best = stepY;
+            }
+        }
+    } else {
+        best = groundY;
+    }
+    bits = FindSurfacesAboveAndBelow(&probe) & 3;
+    switch (bits) {
     case 0:
-        extra->animTime = 0;
-        RefineActorGroundY(actor, extra, &actor->pos, extra->rootPos.z);
+        probe.floorY = -3.4028235e+38f;
+        probe.ceilY = 3.4028235e+38f;
         break;
     case 1:
-        AdvanceAnimTimerAndEvaluate(actor, delta);
+        if (probe.floorY > groundY) {
+            bits &= ~1;
+            groundY = probe.floorY;
+            probe.floorY = -3.4028235e+38f;
+        }
         break;
+    case 2:
+        if (probe.ceilY < groundY) {
+            bits &= ~2;
+            groundY = probe.ceilY;
+            probe.ceilY = 3.4028235e+38f;
+        }
+        break;
+    case 3:
+        if (probe.floorY > groundY) {
+            bits &= ~1;
+            groundY = probe.floorY;
+            probe.floorY = -3.4028235e+38f;
+        }
+        if (probe.ceilY < groundY) {
+            bits &= ~2;
+            groundY = probe.ceilY;
+            probe.ceilY = 3.4028235e+38f;
+        }
+        break;
+    }
+    if (hasGround != 0 || hasStep != 0) {
+        if (bits != 0) {
+            if (fabsf(posY - groundY) < 1.0f) {
+                if (fabsf(posY - groundY) - fabsf(posY - best) < 0.0f) {
+                    pos->y = groundY;
+                } else {
+                    pos->y = best;
+                }
+            }
+        } else {
+            pos->y = best;
+        }
+    } else if (bits != 0 && fabsf(posY - groundY) < 1.0f) {
+        pos->y = groundY;
     }
 }
 
 /**
- * @note Address: 0x800106E4
- * @note Size: 0x38
- * @note Match: 100.00% (fuzzy)
+ * @note Address: 0x80010B8C
+ * @note Size: 0xC8
+ * @note Match: 100% (fuzzy)
+ *
+ * For animations 3 to 6 of the actor's render slot, whether its animation
+ * time has reached the marker time (marker[0] to marker[3]) that its model
+ * kind's row of g_modelAnimMarkerTimes gives; -1 for any other animation.
  */
-void SetTargetIdAndFlag(void *ctx, s8 id) {
-    RenderSlotExtraData *sub = ((Actor *) ctx)->extraData;
+s32 IsModelAnimPastMarker(Actor *actor) {
+    RenderSlotExtraData *extra = (RenderSlotExtraData *) actor->extraData;
+    ModelAnimMarkerTimes *times = &g_modelAnimMarkerTimes[extra->modelKind];
 
-    sub->pose = id;
-    sub->flags |= 0x50000000;
-    SwitchAnimChannel(ctx, 0);
+    switch (extra->animIndex) {
+    case 3:
+        return extra->animTime >= times->marker[0];
+    case 4:
+        return extra->animTime >= times->marker[1];
+    case 5:
+        return extra->animTime >= times->marker[2];
+    case 6:
+        return extra->animTime >= times->marker[3];
+    default:
+        return -1;
+    }
 }
 
 /**
@@ -270,236 +391,93 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 }
 
 /**
- * @note Address: 0x80010B8C
- * @note Size: 0xC8
- * @note Match: 100% (fuzzy)
- *
- * For animations 3 to 6 of the actor's render slot, whether its animation
- * time has reached the marker time (marker[0] to marker[3]) that its model
- * kind's row of g_modelAnimMarkerTimes gives; -1 for any other animation.
+ * @note Address: 0x800106E4
+ * @note Size: 0x38
+ * @note Match: 100.00% (fuzzy)
  */
-s32 IsModelAnimPastMarker(Actor *actor) {
-    RenderSlotExtraData *extra = (RenderSlotExtraData *) actor->extraData;
-    ModelAnimMarkerTimes *times = &g_modelAnimMarkerTimes[extra->modelKind];
+void SetTargetIdAndFlag(void *ctx, s8 id) {
+    RenderSlotExtraData *sub = ((Actor *) ctx)->extraData;
 
-    switch (extra->animIndex) {
-    case 3:
-        return extra->animTime >= times->marker[0];
-    case 4:
-        return extra->animTime >= times->marker[1];
-    case 5:
-        return extra->animTime >= times->marker[2];
-    case 6:
-        return extra->animTime >= times->marker[3];
-    default:
-        return -1;
-    }
+    sub->pose = id;
+    sub->flags |= 0x50000000;
+    SwitchAnimChannel(ctx, 0);
 }
 
 /**
- * @note Address: 0x80010C58
- * @note Size: 0x328
+ * @note Address: 0x80010690
+ * @note Size: 0x54
  * @note Match: 100.00% (fuzzy)
  *
- * Settles `pos->y` (the actor's own position, or where it wants to go) onto
- * the ground under it. It looks for the ground height under `pos` in the
- * scene's octree and for a steppable node under the actor; a candidate
- * counts when it is within 1.0 of the current height, and the steppable
- * one wins unless the octree ground is clearly closer (and the step is not
- * above the current height by about a unit). Then a GroundProbe of the two
- * collision-node lists gives a floor and a ceiling; a floor above the
- * octree height, or a ceiling below it, replaces it and drops out of the
- * probe result. With any candidate found, pos->y takes the probe's octree
- * height when it is within 1.0 and closer than the candidate, otherwise the
- * candidate; with none, it takes the octree height when within 1.0.
- *
- * NonMatching: register numbering only (the steppable height and the 1.0
- * constant swap f2/f3).
+ * `b`'s +0x7A byte is a state selector. The case-1 path calls
+ * AdvanceAnimTimerAndEvaluate's own real 2-arg canonical signature
+ * (f32(void *ctx, f32 delta)) - ground-truth disasm confirms no f1
+ * setup happens anywhere in THIS function before that call, meaning
+ * `delta` is whatever UpdateWalkerPose's OWN caller already left in f1 at
+ * entry. UpdateWalkerPose itself has no known caller anywhere in the
+ * project yet, so its own 3rd (float) parameter added here to make
+ * that forwarding explicit is a best-effort placeholder name/position,
+ * not independently confirmed against a real caller - revisit once one
+ * turns up. `b` is genuinely unread in the case-1 path.
  */
-void SettleYOnGround(Actor *actor, Vec *pos) {
-    GroundProbe probe;
-    f32 groundY;
-    f32 stepY;
-    void *stepNode;
-    f32 best;
-    f32 posY;
-    RenderSlotExtraData *extra;
-    s32 hasGround;
-    s32 hasStep;
-    s32 bits;
-
-    groundY = -3.4028235e+38f;
-    hasStep = 0;
-    hasGround = 0;
-    extra = (RenderSlotExtraData *) actor->extraData;
-    probe.pos = *pos;
-    probe.node = (Actor *) actor;
-    posY = pos->y;
-    if (g_scene->octree != NULL && FindNearestNodeAndStoreResult(g_scene->octree, &probe.pos, &groundY) != 0 &&
-        fabsf(posY - groundY) < 1.0f) {
-        best = groundY;
-        hasGround = 1;
-    }
-    if (FindNearestSteppableNodeY(actor, &probe.pos, &stepY, &stepNode, extra->modelScale) != 0) {
-        if (fabsf(posY - stepY) < 1.0f) {
-            hasStep = 1;
-            if (fabsf(posY - groundY) - fabsf(posY - stepY) < 0.0f) {
-                if (posY <= stepY && posY < 1.0f + stepY) {
-                    best = stepY;
-                } else {
-                    best = groundY;
-                }
-            } else {
-                best = stepY;
-            }
-        }
-    } else {
-        best = groundY;
-    }
-    bits = FindSurfacesAboveAndBelow(&probe) & 3;
-    switch (bits) {
+void UpdateWalkerPose(Actor *actor, RenderSlotExtraData *extra, f32 delta) {
+    switch (extra->pose) {
     case 0:
-        probe.floorY = -3.4028235e+38f;
-        probe.ceilY = 3.4028235e+38f;
+        extra->animTime = 0;
+        RefineActorGroundY(actor, extra, &actor->pos, extra->rootPos.z);
         break;
     case 1:
-        if (probe.floorY > groundY) {
-            bits &= ~1;
-            groundY = probe.floorY;
-            probe.floorY = -3.4028235e+38f;
-        }
+        AdvanceAnimTimerAndEvaluate(actor, delta);
         break;
-    case 2:
-        if (probe.ceilY < groundY) {
-            bits &= ~2;
-            groundY = probe.ceilY;
-            probe.ceilY = 3.4028235e+38f;
-        }
-        break;
-    case 3:
-        if (probe.floorY > groundY) {
-            bits &= ~1;
-            groundY = probe.floorY;
-            probe.floorY = -3.4028235e+38f;
-        }
-        if (probe.ceilY < groundY) {
-            bits &= ~2;
-            groundY = probe.ceilY;
-            probe.ceilY = 3.4028235e+38f;
-        }
-        break;
-    }
-    if (hasGround != 0 || hasStep != 0) {
-        if (bits != 0) {
-            if (fabsf(posY - groundY) < 1.0f) {
-                if (fabsf(posY - groundY) - fabsf(posY - best) < 0.0f) {
-                    pos->y = groundY;
-                } else {
-                    pos->y = best;
-                }
-            }
-        } else {
-            pos->y = best;
-        }
-    } else if (bits != 0 && fabsf(posY - groundY) < 1.0f) {
-        pos->y = groundY;
     }
 }
 
-/**
- * @note Address: 0x80010F80
- * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+/* 0.0f, 1.0f and 0.5f, pooled by the rest of this TU (its .sdata2
+ * starts at 0x8029CA80 with the unlanded code around 0x80010238 and
+ * 0x8001071C); they become literals once that lands.
  *
- * Takes the actor pointer directly (not an KeroFiber/list[-N]
- * indirection like the g_keroNatives-siblings in this same family -
- * see
- * game/InitActorExtraDataPositionFields.c/game/SetActorExtraDataFloatField0xC.c)
- * and writes 2 fields of its RenderSlotExtraData: markerSfx (+0x114)
- * and markerTime (+0x7E).
- */
-void SetActorExtraDataFields0x114And0x7E(void *actor, s16 field0x114, s16 field0x7E) {
-    void *extraData = ((Actor *) actor)->extraData;
-
-    ((RenderSlotExtraData *) extraData)->markerSfx = field0x114;
-    ((RenderSlotExtraData *) extraData)->markerTime = field0x7E;
-}
+ * NonMatching: the code matches, but on its own this unit's .sdata2
+ * starts 8-aligned, so the int-to-float conversion constant can't sit at
+ * retail's 0x8029CAC0 until the whole TU owns 0x8029CA80 onward. */
 
 /**
- * @note Address: 0x80010F90
- * @note Size: 0x264
+ * @note Address: 0x800104E8
+ * @note Size: 0x1A8
  *
- * Steers `node` with a stick (each axis up to 74): the stick turns into
- * a direction on the ground in `view`'s camera space, and the node turns
- * toward it, all the way at half deflection or more and proportionally
- * less below that, once the turn is at least a degree. The deflection
- * becomes its walkRequest (0 with the stick centred), which is
- * what walks the world hub's player (UpdateHubCharacterWalkPose).
+ * Steps an actor that mirrors another one (`actor->next`, its leader):
+ * with no leader the actor is hidden (flags |= 0x20000040). Otherwise it
+ * takes the leader's position and rotation basis, switches to the
+ * leader's animation and pose when they differ, copies the leader's
+ * animation flags (0x3D000000), advances its own animation timer by `dt`
+ * and, if that moved its root vertically, applies the root motion.
  */
-void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
-    Vec stick;
-    AlignedMtx44 mtx;
-    f32 deflection;
-    f32 heading;
-    f32 turn;
-    RenderSlotExtraData *extra;
+void UpdateFollowerActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+    Actor *leader = actor->parent;
+    RenderSlotExtraData *leaderExtra;
+    Vec target;
 
-    stick.x = stickX / 74.0f;
-    stick.y = 0.0f;
-    stick.z = stickY / 74.0f;
-    deflection = ComputeDistance3D(&stick.x);
-    if (deflection > kFloatEpsilon) {
-        mtx.m[0][0] = view->camera.right.x;
-        mtx.m[0][1] = view->camera.right.y;
-        mtx.m[0][2] = view->camera.right.z;
-        mtx.m[0][3] = 0.0f;
-        mtx.m[1][0] = view->camera.up.x;
-        mtx.m[1][1] = view->camera.up.y;
-        mtx.m[1][2] = view->camera.up.z;
-        mtx.m[1][3] = 0.0f;
-        mtx.m[2][0] = view->camera.forward.x;
-        mtx.m[2][1] = view->camera.forward.y;
-        mtx.m[2][2] = view->camera.forward.z;
-        mtx.m[2][3] = 0.0f;
-        mtx.m[3][0] = 0.0f;
-        mtx.m[3][1] = 0.0f;
-        mtx.m[3][2] = 0.0f;
-        mtx.m[3][3] = 1.0f;
-        RotatePoint(&stick, &stick, &mtx);
-        stick.y = 0.0f;
-        if (0.0f == stick.x) {
-            if (stick.z > 0.0f) {
-                heading = 0.0f;
-            } else if (stick.z < 0.0f) {
-                heading = PI_F;
-            }
-        } else if (0.0f == stick.z) {
-            if (stick.x > 0.0f) {
-                heading = (PI_F / 2.0f);
-            } else if (stick.x < 0.0f) {
-                heading = -(PI_F / 2.0f);
-            }
-        } else {
-            heading = Atan2Poly(stick.x, stick.z);
-        }
-        turn = heading - Atan2Poly(node->basisRow2.x, node->basisRow2.z);
-        if (turn > PI_F) {
-            turn -= (2.0f * PI_F);
-        } else if (turn < -PI_F) {
-            turn += (2.0f * PI_F);
-        }
-        if (fabsf(turn) >= DEG_TO_RAD(1.0f)) {
-            if (deflection >= 0.5f) {
-                RotYToMtx44(mtx.m, turn);
-            } else {
-                RotYToMtx44(mtx.m, turn * deflection);
-            }
-            TransformAndNormalizeVectors(&mtx, &node->basisRow0, &node->basisRow0, 3);
-            node->flags |= ACTOR_FLAG_ROTATED;
-        }
-    } else {
-        deflection = 0.0f;
+    if (leader == NULL) {
+        actor->flags |= ACTOR_FLAG_DISABLED | 0x40;
+        return;
     }
-    extra = node->extraData;
-    extra->walkRequest = deflection;
+    leaderExtra = (RenderSlotExtraData *) leader->extraData;
+
+    actor->pos = leader->pos;
+    actor->rot[0] = leader->rot[0];
+    actor->rot[1] = leader->rot[1];
+    actor->rot[2] = leader->rot[2];
+
+    if (extra->pose != leaderExtra->pose || extra->animIndex != leaderExtra->animIndex) {
+        extra->pose = leaderExtra->pose;
+        SwitchAnimChannel(actor, leaderExtra->animIndex);
+        extra->pendingAnim = leaderExtra->pendingAnim;
+    }
+    extra->flags &= ~0x3D000000;
+    extra->flags |= leaderExtra->flags & 0x3D000000;
+    AdvanceAnimTimerAndEvaluate(actor, dt);
+
+    if (fabsf(extra->rootDelta.y) > 1e-07f) {
+        AddVec(&target, &actor->pos, &extra->rootDelta);
+        SettleYOnGround(actor, &target);
+        actor->pos = target;
+    }
 }

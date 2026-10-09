@@ -2,18 +2,17 @@
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/SoundSystem.h"
 
-
 /**
- * @note Address: 0x800CC500
- * @note Size: 0x20
+ * @note Address: 0x800CC540
+ * @note Size: 0x2C
  * @note Match: 100% (fuzzy)
  *
- * Transparent void(void) forwarder to CancelMusicStream.
- * Callers are ExitLevelState (game/LevelStateExit.c) and
- * game/SoundTestState.c.
+ * Retail-contiguous sibling of AlsoForwardToSndFXKeyOff above: forwards to
+ * ForwardToSndFXStartEx (game/LevelExitSoundCategoryThunks.c) with its last
+ * two arguments swapped.
  */
-void ForwardToSetDebugFlagByte0x4(void) {
-    CancelMusicStream();
+s32 ForwardSwappedToInvokeSoundFnWithCriticalSection(s32 arg0, s32 argA, s32 argB) {
+    return ForwardToSndFXStartEx(arg0, argB, argA);
 }
 
 /**
@@ -30,14 +29,14 @@ BOOL AlsoForwardToSndFXKeyOff(SND_VOICEID vid) {
 }
 
 /**
- * @note Address: 0x800CC540
- * @note Size: 0x2C
+ * @note Address: 0x800CC500
+ * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Retail-contiguous sibling of AlsoForwardToSndFXKeyOff above: forwards to
- * ForwardToSndFXStartEx (game/LevelExitSoundCategoryThunks.c) with its last
- * two arguments swapped.
+ * Transparent void(void) forwarder to CancelMusicStream.
+ * Callers are ExitLevelState (game/LevelStateExit.c) and
+ * game/SoundTestState.c.
  */
-s32 ForwardSwappedToInvokeSoundFnWithCriticalSection(s32 arg0, s32 argA, s32 argB) {
-    return ForwardToSndFXStartEx(arg0, argB, argA);
+void ForwardToSetDebugFlagByte0x4(void) {
+    CancelMusicStream();
 }

@@ -6,6 +6,30 @@
 u8 g_pendingPlayMode;
 
 /**
+ * @note Address: 0x80022DAC
+ * @note Size: 0x4
+ *
+ * Init for game state 1, a no-op. The state draws nothing and waits for
+ * nothing: UpdateNowLoadingState routes to the queued destination on its first
+ * tick.
+ */
+void InitNowLoadingState(void) {
+}
+
+/**
+ * @note Address: 0x80022DA0
+ * @note Size: 0xC
+ * @note Match: 100% (fuzzy)
+ *
+ * Resets g_pendingPlayMode (the logo-state routing byte UpdateNowLoadingState
+ * reads, see its own comment above) to 0.
+ */
+void ExitNowLoadingState(void) {
+
+    g_pendingPlayMode = 0;
+}
+
+/**
  * @note Address: 0x80022CBC
  * @note Size: 0xE4
  *
@@ -50,28 +74,4 @@ void UpdateNowLoadingState(s32 elapsedFrames) {
             break;
         }
     }
-}
-
-/**
- * @note Address: 0x80022DA0
- * @note Size: 0xC
- * @note Match: 100% (fuzzy)
- *
- * Resets g_pendingPlayMode (the logo-state routing byte UpdateNowLoadingState
- * reads, see its own comment above) to 0.
- */
-void ExitNowLoadingState(void) {
-
-    g_pendingPlayMode = 0;
-}
-
-/**
- * @note Address: 0x80022DAC
- * @note Size: 0x4
- *
- * Init for game state 1, a no-op. The state draws nothing and waits for
- * nothing: UpdateNowLoadingState routes to the queued destination on its first
- * tick.
- */
-void InitNowLoadingState(void) {
 }

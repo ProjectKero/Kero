@@ -12,15 +12,15 @@ static inline TexBindingCache *HeapAllocTexBindingCache(s32 size) {
 }
 
 /**
- * @note Address: 0x8012D744
+ * @note Address: 0x8012D7D0
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Empties `cache`: no entries and no records handed out.
+ * Marks `slot` as not loaded and not bound, so the next use reloads it.
  */
-void ClearTexBindingCache(TexBindingCache *cache) {
-    cache->count = 0;
-    cache->recordCount = 0;
+void ResetResourceSlotToUnloaded(TextureCacheEntry *slot) {
+    slot->handle = -1;
+    slot->boundIndex = -1;
 }
 
 /**
@@ -45,13 +45,13 @@ TexBindingCache *AllocTexBindingCache(s32 capacity) {
 }
 
 /**
- * @note Address: 0x8012D7D0
+ * @note Address: 0x8012D744
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Marks `slot` as not loaded and not bound, so the next use reloads it.
+ * Empties `cache`: no entries and no records handed out.
  */
-void ResetResourceSlotToUnloaded(TextureCacheEntry *slot) {
-    slot->handle = -1;
-    slot->boundIndex = -1;
+void ClearTexBindingCache(TexBindingCache *cache) {
+    cache->count = 0;
+    cache->recordCount = 0;
 }

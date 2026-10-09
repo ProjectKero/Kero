@@ -23,96 +23,98 @@
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *extra);
 
 /**
- * @note Address: 0x8005AE28
- * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Address: 0x8005B3BC
+ * @note Size: 0xA0
+ * @note Match: 100.00% (fuzzy)
  *
- * Sets RenderOptionCode RENDER_OPTION_TEV_COLOR0_ALIAS (0x3C, "direct
- * shorthand for RENDER_OPTION_TEV_COLOR0 - writes tevColorCache[0]",
- * see include/game/RenderPipelineState.h) from the actor's own
- * extra-data +0x21 byte. Always returns 1.
+ * Subtype-0x1D init. Allocates the extra-data substruct also used by
+ * this file's own siblings (game/ClearActorExtraDataFlag0x2At0x22.c's
+ * ClearActorExtraDataFlag0x2At0x22/RestoreActorScaleAndFlags - same +0x20/+0x22/
+ * +0x24/+0x28/+0x30-0x38 fields, confirmed by that file's own reset
+ * logic being this function's exact inverse): sets +0x40 to `b`, clears
+ * the +0x28 linked-actor pointer, clears +0x20, resets the +0x24 timer
+ * to 0.0f, ORs bit 0x2 into the +0x22 flags halfword,
+ * caches ctx's own current scale into +0x30/+0x34/+0x38, clears +0x3E,
+ * installs SetActorExtraDataByteAsTevColor0 as ctx's own callback
+ * (+0x78), and ORs flag bit 0x20 into ctx's own flags word.
+ *
+ * Only confirmed caller: game/KeroNatives_8002C040.c (forwards
+ * an actor-event's stack[-2]/stack[-1]-as-float pair).
  */
-BOOL SetActorExtraDataByteAsTevColor0(Actor *actor, void *item) {
-    BombExtraData *extra = ((Actor *) actor)->extraData;
-    SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, extra->tevColor);
-    return 1;
-}
+void InitBomb(s32 a, f32 b) {
+    Actor *ctx = (Actor *) a;
+    BombExtraData *extra;
 
-/* Whether the level's player is close enough for the actor to take hold of
- * it: allowed by the level flags, a kind-6 carriable, within 9.0f
- * squared of the actor, and the actor ready (flag 2). */
-static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *extra) {
-    CarriedExtraData *playerExtra;
+    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_BOMB);
+    extra = ctx->extraData;
 
-    if (player != NULL) {
-        if (g_levelData->flags & 0x820) {
-            return FALSE;
-        }
-        playerExtra = (CarriedExtraData *) player->extraData;
-        if (playerExtra->flags & 0x80) {
-            return FALSE;
-        }
-        if (playerExtra->kind == 6 && SquareDistVec(&actor->pos, &player->pos) < 9.0f && (extra->flags & 2)) {
-            return TRUE;
-        }
-    }
-    return FALSE;
+    extra->launchSpeed = b;
+    extra->linked = NULL;
+    extra->state = 0;
+    extra->timer = 0.0f;
+    extra->flags |= 0x2;
+
+    extra->baseScale = ctx->scale;
+    extra->unk3E = 0;
+
+    ctx->callback = SetActorExtraDataByteAsTevColor0;
+    ctx->flags |= 0x20;
 }
 
 /**
- * @note Address: 0x8005AE5C
- * @note Size: 0x8C
+ * @note Address: 0x8005B354
+ * @note Size: 0x68
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Resets `a`'s own extraData substruct: clears its own +0x20 byte,
+ * copies its own +0x30/+0x34/+0x38 cached-scale words into `a`'s own
+ * scaleX/scaleY/scaleZ (+0x68/+0x6C/+0x70), resets its own +0x24 timer
+ * float to `0.0f`, clears its own +0x22 halfword.
+ * Clears bits 0x20000000|0x40 on `a`'s own flags, and if the
+ * substruct's own +0x28 pointer (another Actor-like object) is
+ * non-NULL, clears the same 2 bits on ITS flags too. Finally clears
+ * the substruct's own +0x21 byte. Was previously unclaimed, address-
+ * contiguous right after this file's own
+ * ClearActorExtraDataFlag0x2At0x22; sole real caller at
+ * 0x80067d24, itself still fully unclaimed.
+ */
+void RestoreActorScaleAndFlags(Actor *actor) {
+    BombExtraData *extra = actor->extraData;
+    Actor *other;
+    f32 timerZero = 0.0f;
+
+    extra->state = 0;
+
+    actor->scale = extra->baseScale;
+
+    extra->timer = timerZero;
+    extra->flags = 0;
+
+    actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+
+    other = extra->linked;
+    if (other != NULL) {
+        other->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    }
+
+    extra->tevColor = 0;
+}
+
+/**
+ * @note Address: 0x8005B340
+ * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * `ctx` is a real `Actor *` (game/Actor.h). Plausible counterpart to
- * EatFly (game/EatFly.c): same extra-data
- * sub-struct, same g_scene->{0x44,0x48} access shape, and the same
- * StartKeroEvent(g_scene->0x44, ctx->unk18, ctx, N) dispatch (N=1 here vs
- * Finish's N=2), suggesting a Start/Finish event pair. Field offsets touched
- * here (0x1C/0x20/0x22/0x24/0x2C) do not overlap with the ones Finish touches
- * (0x26/0x28/0x40), consistent with a constructor initializing state a
- * destructor doesn't need to clear - but this pairing is a plausible
- * hypothesis, not confirmed. Real extra-data struct/field names and
- * GrabFrog/StartKeroEvent's own semantics are still unconfirmed.
- *
- * Sets sub->0x20 = 1, sub->0x24 = 0.0f. If `ctx->flags` bit 0x800000 is set,
- * dispatches via StartKeroEvent and stores its result into sub->0x2C. Always
- * sets sub->0x1C = source (arg1), calls GrabFrog(source, -1, 1),
- * then ORs bit 0x1 into sub->0x22.
+ * Clears bit 0x2 of a u16 field at the actor's own extra-data buffer
+ * +0x22. No decompiled `bl` caller found yet - real field meaning
+ * unconfirmed beyond the offset/width.
  */
-void StartHitReaction(Actor *ctx, Actor *source) {
-    BombExtraData *sub = ctx->extraData;
-
-    sub->state = 1;
-    sub->timer = 0.0f;
-    if (ctx->flags & ACTOR_FLAG_HAS_EVENT) {
-        sub->event = StartKeroEvent(g_scene->vm, ctx->unk18, ctx, 1);
-    }
-    sub->target = source;
-    GrabFrog(source, -1, 1);
-    sub->flags |= 1;
+void ClearActorExtraDataFlag0x2At0x22(Actor *actor) {
+    BombExtraData *extra = actor->extraData;
+    extra->flags &= 0xFFFFFFFD;
 }
 
 /**
@@ -231,93 +233,72 @@ void TickBomb(Scene *scene, Actor *actor) {
 }
 
 /**
- * @note Address: 0x8005B340
- * @note Size: 0x14
+ * @note Address: 0x8005AE5C
+ * @note Size: 0x8C
  * @note Match: 100% (fuzzy)
  *
- * Clears bit 0x2 of a u16 field at the actor's own extra-data buffer
- * +0x22. No decompiled `bl` caller found yet - real field meaning
- * unconfirmed beyond the offset/width.
- */
-void ClearActorExtraDataFlag0x2At0x22(Actor *actor) {
-    BombExtraData *extra = actor->extraData;
-    extra->flags &= 0xFFFFFFFD;
-}
-
-/**
- * @note Address: 0x8005B354
- * @note Size: 0x68
- * @note Match: 100.00% (fuzzy)
+ * `ctx` is a real `Actor *` (game/Actor.h). Plausible counterpart to
+ * EatFly (game/EatFly.c): same extra-data
+ * sub-struct, same g_scene->{0x44,0x48} access shape, and the same
+ * StartKeroEvent(g_scene->0x44, ctx->unk18, ctx, N) dispatch (N=1 here vs
+ * Finish's N=2), suggesting a Start/Finish event pair. Field offsets touched
+ * here (0x1C/0x20/0x22/0x24/0x2C) do not overlap with the ones Finish touches
+ * (0x26/0x28/0x40), consistent with a constructor initializing state a
+ * destructor doesn't need to clear - but this pairing is a plausible
+ * hypothesis, not confirmed. Real extra-data struct/field names and
+ * GrabFrog/StartKeroEvent's own semantics are still unconfirmed.
  *
- * Resets `a`'s own extraData substruct: clears its own +0x20 byte,
- * copies its own +0x30/+0x34/+0x38 cached-scale words into `a`'s own
- * scaleX/scaleY/scaleZ (+0x68/+0x6C/+0x70), resets its own +0x24 timer
- * float to `0.0f`, clears its own +0x22 halfword.
- * Clears bits 0x20000000|0x40 on `a`'s own flags, and if the
- * substruct's own +0x28 pointer (another Actor-like object) is
- * non-NULL, clears the same 2 bits on ITS flags too. Finally clears
- * the substruct's own +0x21 byte. Was previously unclaimed, address-
- * contiguous right after this file's own
- * ClearActorExtraDataFlag0x2At0x22; sole real caller at
- * 0x80067d24, itself still fully unclaimed.
+ * Sets sub->0x20 = 1, sub->0x24 = 0.0f. If `ctx->flags` bit 0x800000 is set,
+ * dispatches via StartKeroEvent and stores its result into sub->0x2C. Always
+ * sets sub->0x1C = source (arg1), calls GrabFrog(source, -1, 1),
+ * then ORs bit 0x1 into sub->0x22.
  */
-void RestoreActorScaleAndFlags(Actor *actor) {
-    BombExtraData *extra = actor->extraData;
-    Actor *other;
-    f32 timerZero = 0.0f;
+void StartHitReaction(Actor *ctx, Actor *source) {
+    BombExtraData *sub = ctx->extraData;
 
-    extra->state = 0;
-
-    actor->scale = extra->baseScale;
-
-    extra->timer = timerZero;
-    extra->flags = 0;
-
-    actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-
-    other = extra->linked;
-    if (other != NULL) {
-        other->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    sub->state = 1;
+    sub->timer = 0.0f;
+    if (ctx->flags & ACTOR_FLAG_HAS_EVENT) {
+        sub->event = StartKeroEvent(g_scene->vm, ctx->unk18, ctx, 1);
     }
+    sub->target = source;
+    GrabFrog(source, -1, 1);
+    sub->flags |= 1;
+}
 
-    extra->tevColor = 0;
+/* Whether the level's player is close enough for the actor to take hold of
+ * it: allowed by the level flags, a kind-6 carriable, within 9.0f
+ * squared of the actor, and the actor ready (flag 2). */
+static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *extra) {
+    CarriedExtraData *playerExtra;
+
+    if (player != NULL) {
+        if (g_levelData->flags & 0x820) {
+            return FALSE;
+        }
+        playerExtra = (CarriedExtraData *) player->extraData;
+        if (playerExtra->flags & 0x80) {
+            return FALSE;
+        }
+        if (playerExtra->kind == 6 && SquareDistVec(&actor->pos, &player->pos) < 9.0f && (extra->flags & 2)) {
+            return TRUE;
+        }
+    }
+    return FALSE;
 }
 
 /**
- * @note Address: 0x8005B3BC
- * @note Size: 0xA0
- * @note Match: 100.00% (fuzzy)
+ * @note Address: 0x8005AE28
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
  *
- * Subtype-0x1D init. Allocates the extra-data substruct also used by
- * this file's own siblings (game/ClearActorExtraDataFlag0x2At0x22.c's
- * ClearActorExtraDataFlag0x2At0x22/RestoreActorScaleAndFlags - same +0x20/+0x22/
- * +0x24/+0x28/+0x30-0x38 fields, confirmed by that file's own reset
- * logic being this function's exact inverse): sets +0x40 to `b`, clears
- * the +0x28 linked-actor pointer, clears +0x20, resets the +0x24 timer
- * to 0.0f, ORs bit 0x2 into the +0x22 flags halfword,
- * caches ctx's own current scale into +0x30/+0x34/+0x38, clears +0x3E,
- * installs SetActorExtraDataByteAsTevColor0 as ctx's own callback
- * (+0x78), and ORs flag bit 0x20 into ctx's own flags word.
- *
- * Only confirmed caller: game/KeroNatives_8002C040.c (forwards
- * an actor-event's stack[-2]/stack[-1]-as-float pair).
+ * Sets RenderOptionCode RENDER_OPTION_TEV_COLOR0_ALIAS (0x3C, "direct
+ * shorthand for RENDER_OPTION_TEV_COLOR0 - writes tevColorCache[0]",
+ * see include/game/RenderPipelineState.h) from the actor's own
+ * extra-data +0x21 byte. Always returns 1.
  */
-void InitBomb(s32 a, f32 b) {
-    Actor *ctx = (Actor *) a;
-    BombExtraData *extra;
-
-    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_BOMB);
-    extra = ctx->extraData;
-
-    extra->launchSpeed = b;
-    extra->linked = NULL;
-    extra->state = 0;
-    extra->timer = 0.0f;
-    extra->flags |= 0x2;
-
-    extra->baseScale = ctx->scale;
-    extra->unk3E = 0;
-
-    ctx->callback = SetActorExtraDataByteAsTevColor0;
-    ctx->flags |= 0x20;
+BOOL SetActorExtraDataByteAsTevColor0(Actor *actor, void *item) {
+    BombExtraData *extra = ((Actor *) actor)->extraData;
+    SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, extra->tevColor);
+    return 1;
 }

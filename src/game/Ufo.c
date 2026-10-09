@@ -48,268 +48,9 @@
 #include "game/ShapeRecord.h"
 #include "game/ActorTreeOps.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-/**
- * @note Address: 0x800786C8
- * @note Size: 0x16C
- * @note Match: 97.66% (fuzzy)
- *
- * Draw callback of a node whose extra data holds two spin angles (+0x1C,
- * +0x20) and a draw counter (+0x25, cleared here). Sets the node's scale
- * and then draws its shape twice per pass, over two passes: first turned by
- * the first angle, then turned by the second and shrunk in X and Y. The first
- * pass culls back faces and writes depth; the second culls the other side and
- * leaves depth alone. Real struct names are unconfirmed - kept as raw
- * offsets.
- *
- * NonMatching: scheduling only - retail loads the cull-mode option id (0x16)
- * before choosing the mode value.
- */
-void DrawDoubleSpinShape(Actor *node, void *item) {
-    s32 pass;
-    UfoBeamExtraData *extra = node->extraData;
-    AlignedMtx44 mtx;
-    f32 shrink;
-    u32 cull;
-
-    extra->unk25 = 0;
-    node->scale.x = 1.5f;
-    shrink = 1.05f;
-    node->scale.y = 1.0f;
-    node->scale.z = 1.5f;
-    for (pass = 0; pass < 2; pass++) {
-        cull = 2;
-        if (pass == 0) {
-            cull = 1;
-        }
-        SetRenderOption(RENDER_OPTION_CULL_MODE, cull);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, pass != 0);
-        RotYToMtx44(mtx.m, extra->spinA);
-        RotateVectors(mtx.m, &node->basisRow0, g_unitAxes, 3);
-        BuildNodeLocalToWorldMtx(mtx.m, node);
-        SetChannelMtx(0, mtx.m);
-        DrawShapePrimitive(node, item);
-        extra->unk25++;
-        RotYToMtx44(mtx.m, extra->spinB);
-        node->scale.x = node->scale.x * shrink;
-        node->scale.y = node->scale.y * shrink;
-        RotateVectors(mtx.m, &node->basisRow0, g_unitAxes, 3);
-        BuildNodeLocalToWorldMtx(mtx.m, node);
-        SetChannelMtx(0, mtx.m);
-        DrawShapePrimitive(node, item);
-        extra->unk25++;
-    }
-}
-
-/**
- * @note Address: 0x80078834
- * @note Size: 0x80
- * @note Match: 100% (fuzzy)
- *
- * Picks one of `a`'s own +0x74 sub-object's +0x30/+0x34 fields (+0x30
- * if its own +0x25 byte is 0 or 1, else +0x34) and writes it into the
- * current drawItemList's own +0x18 field, then calls SetDrawItemList(NULL)
- * followed by SetDrawItemList(drawItemList). Always returns 1.
- */
-BOOL RefreshDrawItemListField0x18(Actor *a, void *item) {
-    UfoBeamExtraData *sub = a->extraData;
-    DrawItemList *list = g_renderState.drawItemList;
-    u8 kind = sub->unk25;
-
-    if (kind == 0 || kind == 1) {
-        list->unk18 = *(u32 *) &sub->colorA;
-        SetDrawItemList(NULL);
-        SetDrawItemList(list);
-    } else {
-        list->unk18 = *(u32 *) &sub->colorB;
-        SetDrawItemList(NULL);
-        SetDrawItemList(list);
-    }
-    return 1;
-}
-
 /* Sets the alpha of a colour, writing the whole packed colour back. */
 static inline void SetGlowAlpha(GXColor *color, u8 alpha) {
     *(u32 *) color = (color->r << 24) | (color->g << 16) | (color->b << 8) | alpha;
-}
-
-/**
- * @note Address: 0x800788B4
- * @note Size: 0x38C
- * @note Match: 90.72% (fuzzy)
- *
- * Tick callback of a code 0x3D actor, a coloured glow round the child (+0x30)
- * of the actor it follows. It is drawn at a fixed scale (1.5 by 1.0 by 1.5, the
- * middle one the fade-in or out fraction while it fades). Over half a second
- * it fades in (state 0, the alpha of both colours rising to `maxAlpha`), then
- * holds (1) until something sets state 2, which fades it out the same way and
- * hides the actor (flag 0x40, state 3). Its two spin angles turn all the
- * while, it is put on the child's position, and that child's own extra data, if
- * it has any, has its position moved to 2.7 units from the child away from the
- * camera.
- *
- * NonMatching: retail builds each packed colour with a chain of rlwimi (the colour is written as bit fields); this builds it with shifts and ors.
- */
-void TickUfoBeam(Scene *scene, Actor *actor) {
-    UfoBeamExtraData *extra = actor->extraData;
-    Actor *child;
-    UfoExtraData *anchor;
-
-    actor->scale.x = 1.5f;
-    actor->scale.y = 1.0f;
-    actor->scale.z = 1.5f;
-    extra->unk25 = 0;
-    switch ((s32) extra->state) {
-    case 0:
-        extra->timer = extra->timer + scene->frameDt;
-        if (extra->timer > 0.5f) {
-            SetGlowAlpha(&extra->colorA, extra->maxAlpha);
-            SetGlowAlpha(&extra->colorB, extra->maxAlpha);
-            actor->scale.y = 1.0f;
-            extra->timer = 0.0f;
-            extra->state = 1;
-        } else {
-            f32 fraction = extra->timer / 0.5f;
-
-            SetGlowAlpha(&extra->colorA, (s32) ((f32) extra->maxAlpha * fraction));
-            SetGlowAlpha(&extra->colorB, (s32) ((f32) extra->maxAlpha * fraction));
-            actor->scale.y = fraction;
-        }
-        break;
-    case 1:
-        extra->timer = extra->timer + scene->frameDt;
-        break;
-    case 2:
-        extra->timer = extra->timer + scene->frameDt;
-        if (extra->timer > 0.5f) {
-            SetGlowAlpha(&extra->colorA, 0);
-            SetGlowAlpha(&extra->colorB, 0);
-            actor->flags |= ACTOR_FLAG_HIDDEN;
-            extra->state = 3;
-        } else {
-            f32 fraction = 1.0f - extra->timer / 0.5f;
-
-            SetGlowAlpha(&extra->colorA, (s32) ((f32) extra->maxAlpha * fraction));
-            SetGlowAlpha(&extra->colorB, (s32) ((f32) extra->maxAlpha * fraction));
-        }
-        break;
-    }
-    extra->spinA = 0.5235988f * scene->frameDt + extra->spinA;
-    if (extra->spinA > 6.2831855f) {
-        extra->spinA = 0.0f;
-    }
-    extra->spinB = 0.7853982f * scene->frameDt + extra->spinB;
-    if (extra->spinB > 6.2831855f) {
-        extra->spinB = 0.0f;
-    }
-    actor->pos.x = extra->owner->dome->pos.x;
-    actor->pos.y = extra->owner->dome->pos.y;
-    actor->pos.z = extra->owner->dome->pos.z;
-    anchor = extra->owner;
-    if (anchor->frontEffect != NULL) {
-        Vec toCamera;
-
-        child = anchor->dome;
-        ComputeNormalizedDelta(&toCamera, &g_scene->activeView->camera.eye, &child->pos);
-        ScaleAddVec(&anchor->frontEffect->pos, &toCamera, -2.7f, &child->pos);
-    }
-}
-
-/**
- * @note Address: 0x80078C40
- * @note Size: 0xC
- * @note Match: 100% (fuzzy)
- *
- * Sets the UFO's frontEffect, the actor its beam keeps in front of it
- * (script: SetUfoFrontEffect).
- */
-void SetUfoFrontEffect(Actor *actor, s32 value) {
-    UfoExtraData *extraData = actor->extraData;
-    extraData->frontEffect = (Actor *) value;
-}
-
-/**
- * @note Address: 0x80078C4C
- * @note Size: 0x1C4
- * @note Match: 98.72% (fuzzy)
- *
- * A frog touches the UFO (the dome, code 0x28, or the saucer, code 0x2C,
- * which points at the dome). The first touch rewinds the frog (snapshot 10)
- * and runs the UFO's event 5. After that, a frog that may land on it, while
- * the UFO is idle, blows it up: the UFO's model plays anim 4, both parts are
- * hidden, the frog takes pose 8, the UFO's event 6 runs, its sound emitter
- * and front effect are released and a sound plays. Returns whether it blew
- * up. For any other subtype the UFO is read from an unset local, as in
- * retail.
- *
- * NonMatching: scheduling only - retail loads the model and computes the
- * flags before storing the state.
- */
-BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
-    Actor *owner;
-    UfoExtraData *extra;
-    s32 flags;
-
-    if (target->subtype == ACTOR_CODE_UFO) {
-        owner = target;
-    } else if (target->subtype == ACTOR_CODE_UFO_SAUCER) {
-        owner = ((UfoSaucerExtraData *) target->extraData)->dome;
-    }
-    extra = (UfoExtraData *) owner->extraData;
-    flags = extra->flags;
-    if (flags & 4) {
-        if (((CarriedExtraData *) mover->extraData)->flags & 0x80) {
-            return FALSE;
-        }
-    } else {
-        RewindActorSnapshot(mover, 10);
-        extra->flags |= 4;
-        if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, owner->unk18, owner, 5);
-        }
-        return FALSE;
-    }
-    if (extra->state == 0 && !(flags & 1)) {
-        Actor *button = extra->model;
-        Actor *part;
-
-        extra->flags = flags | 1;
-        ((RenderSlotExtraData *) button->extraData)->pendingAnim = 4;
-        extra->state = 7;
-        extra->dome->flags &= ~4;
-        extra->saucer->flags &= ~4;
-        extra->dome->flags |= 0x40;
-        extra->saucer->flags |= 0x40;
-        SetMovementPose(mover, 8);
-        extra->held = mover;
-        part = extra->dome;
-        if (part->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, part->unk18, part, 6);
-        }
-        if (extra->idleSfx != NULL) {
-            ReleasePoolNode(g_scene->actorPool, extra->idleSfx);
-            extra->idleSfx = NULL;
-        }
-        PlayUISound(0x15E);
-        if (extra->frontEffect != NULL) {
-            ReleasePoolNode(g_scene->actorPool, extra->frontEffect);
-            extra->frontEffect = NULL;
-        }
-        return TRUE;
-    }
-    return FALSE;
 }
 
 /* Starts event `index` of the actor's script, if it has one. */
@@ -317,6 +58,179 @@ static inline void FireUfoEvent(Actor *actor, s32 index) {
     if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
         StartKeroEvent(g_scene->vm, actor->eventIndex, actor, index);
     }
+}
+
+/**
+ * @note Address: 0x800798E0
+ * @note Size: 0x1C4
+ * @note Match: 100% (fuzzy)
+ *
+ * Builds a UFO: `dome` gets code 0x28, `saucer` code 0x2C pointing back at
+ * the dome, and `model` is its animated creature. The
+ * model is snapped to the ground, the UFO's home is worked out from it, a
+ * sound emitter starts on the saucer and the UFO waits in state 0xB.
+ * `beamActor`, if any, becomes its tractor beam (code 0x3D), coloured from its own
+ * texture slot. Returns `dome`.
+ */
+Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
+    UfoExtraData *extra;
+    UfoBeamExtraData *partExtra;
+    Actor *third;
+
+    InitCtxSubtypeAndAllocExtraData(dome, ACTOR_CODE_UFO);
+    extra = (UfoExtraData *) dome->extraData;
+    InitCtxSubtypeAndAllocExtraData(saucer, ACTOR_CODE_UFO_SAUCER);
+    ((UfoSaucerExtraData *) saucer->extraData)->dome = dome;
+    extra->model = model;
+    extra->dome = dome;
+    extra->saucer = saucer;
+    extra->beam = beamActor;
+    extra->dome->flags |= 0x20;
+    extra->saucer->flags |= 0x20;
+    SnapActorToGroundHeight(extra->model);
+    ScaleAddVec(&extra->home, (Vec *) ((u8 *) model + 0x5C), 2.0f, &model->pos);
+    extra->pos.x = extra->home.x;
+    extra->pos.y = extra->dome->pos.y;
+    extra->pos.z = extra->home.z;
+    extra->state = 0xB;
+    extra->idleSfx = SpawnSfxEmitterActor(0xD6, saucer, 13.0f);
+    extra->launchYaw = -1;
+    extra->launchSpeed = 2.5f;
+    third = extra->beam;
+    if (third != NULL) {
+        third->flags |= ACTOR_FLAG_SCALED | 0x40;
+        third->flags &= ~ACTOR_FLAG_DISABLED;
+        third->pos.x = extra->pos.x;
+        third->pos.y = extra->pos.y;
+        third->pos.z = extra->pos.z;
+        third->callback = RefreshDrawItemListField0x18;
+        third->unk1B_lo = 0xE;
+        InitCtxSubtypeAndAllocExtraData(third, ACTOR_CODE_UFO_BEAM);
+        partExtra = (UfoBeamExtraData *) third->extraData;
+        partExtra->owner = extra;
+        partExtra->colorWords[0] = partExtra->colorWords[1] = partExtra->colorWords[2] =
+            GetTextureCacheSlot(g_renderState.texBindingCache, g_scene->shapeTable->entries[third->param2].shape->firstPrimitive.textureId)->unk18;
+        partExtra->state = 3;
+    }
+    return dome;
+}
+
+/**
+ * @note Address: 0x800798D0
+ * @note Size: 0x10
+ * @note Match: 100% (fuzzy)
+ *
+ * Sibling of ReleaseUfoPlayer above
+ * (retail-contiguous, immediately following it): stores 2 values into
+ * the actor's own extra-data buffer at once - a s16 at +0x22 and a
+ * f32 at +0x60. Confirmed caller is OpSetUfoLaunch
+ * (game/KeroNatives_8002D9D4.c).
+ */
+void SetUfoLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
+    UfoExtraData *extraData = actor->extraData;
+    extraData->launchYaw = shortValue;
+    extraData->launchSpeed = floatValue;
+}
+
+/**
+ * @note Address: 0x800798BC
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets bit 0x2 of a u8 field at the actor's own extra-data buffer +0x21.
+ * Confirmed caller is OpReleaseUfoPlayer
+ * (game/KeroNatives_8002D9D4.c).
+ */
+void ReleaseUfoPlayer(Actor *actor) {
+    UfoExtraData *extraData = actor->extraData;
+    extraData->flags |= 2;
+}
+
+/**
+ * @note Address: 0x800794F0
+ * @note Size: 0x3CC
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Poses code 0x28's two swing nodes about `pos`. Most states shake the first
+ * node by noise and tilt it from the same noise; state 5 swings it by a
+ * jittered triangle wave and keeps the tilt it ends on in `tiltX` and
+ * `tiltZ`; states 3, 4, 6 and 10 reuse that tilt. The second node follows
+ * the first, with the tilt turned about the vertical by `spin`, which
+ * advances 1.05 radians a second and wraps at a full turn. `actor` is not
+ * read; the caller passes it so `extra` lands in r4.
+ *
+ * NonMatching: the int-to-float bias constant (see TickUfo).
+ */
+void PoseUfoSwing(Actor *actor, UfoExtraData *extra, Vec *pos, Scene *scene) {
+    AlignedMtx44 turn;
+    AlignedMtx44 tiltX;
+    AlignedMtx44 tiltZ;
+
+    switch (extra->state) {
+    case 0:
+    default: {
+        f32 nx = noise2(extra->pos.x, scene->elapsedTime);
+        f32 ny = noise2(extra->pos.y, scene->elapsedTime);
+        f32 nz = noise2(extra->pos.z, scene->elapsedTime);
+
+        extra->dome->pos.x = 1.5f * nx + pos->x;
+        extra->dome->pos.y = pos->y + ny;
+        extra->dome->pos.z = 1.5f * nz + pos->z;
+        extra->saucer->pos.x = extra->dome->pos.x;
+        extra->saucer->pos.y = extra->dome->pos.y;
+        extra->saucer->pos.z = extra->dome->pos.z;
+        RotXToMtx44(tiltX.m, 0.15f * nx);
+        RotZToMtx44(tiltZ.m, 0.15f * nz);
+        ConcatMtx44(turn.m, tiltX.m, tiltZ.m);
+        RotateVectors(turn.m, &extra->dome->rot[0], g_unitAxes, 3);
+        break;
+    }
+    case 5: {
+        f32 wx = SampleJitteredTriangleWave(3.0f * scene->elapsedTime + extra->pos.x, 0.0f, 1.0f, 0.0f);
+        f32 wy = SampleJitteredTriangleWave(3.0f * scene->elapsedTime + extra->pos.y, 0.0f, 1.0f, 0.0f);
+        f32 wz = SampleJitteredTriangleWave(3.0f * scene->elapsedTime + extra->pos.z, 0.0f, 1.0f, 0.0f);
+        f32 ax;
+        f32 az;
+
+        extra->dome->pos.x = 0.5f * wx + pos->x;
+        extra->dome->pos.y = 0.5f * wy + pos->y;
+        extra->dome->pos.z = 0.5f * wz + pos->z;
+        extra->saucer->pos.x = extra->dome->pos.x;
+        extra->saucer->pos.y = extra->dome->pos.y;
+        extra->saucer->pos.z = extra->dome->pos.z;
+        ax = SampleJitteredTriangleWave(10.0f * scene->elapsedTime + extra->pos.x, 0.0f, 1.0f, 0.0f);
+        az = SampleJitteredTriangleWave(10.0f * scene->elapsedTime + extra->pos.z, 0.0f, 1.0f, 0.0f);
+        ax = 0.3f * ax;
+        extra->tiltX = ax;
+        RotXToMtx44(tiltX.m, ax);
+        az = 0.3f * az;
+        extra->tiltZ = az;
+        RotZToMtx44(tiltZ.m, az);
+        ConcatMtx44(turn.m, tiltX.m, tiltZ.m);
+        RotateVectors(turn.m, &extra->dome->rot[0], g_unitAxes, 3);
+        break;
+    }
+    case 3:
+    case 4:
+    case 6:
+    case 10:
+        RotXToMtx44(tiltX.m, extra->tiltX);
+        RotZToMtx44(tiltZ.m, extra->tiltZ);
+        ConcatMtx44(turn.m, tiltX.m, tiltZ.m);
+        RotateVectors(turn.m, &extra->dome->rot[0], g_unitAxes, 3);
+        break;
+    }
+
+    extra->spin = 1.0471976f * scene->frameDt + extra->spin;
+    if (extra->spin > 6.2831855f) {
+        extra->spin = 0.0f;
+    }
+    RotYToMtx44(turn.m, extra->spin);
+    ConcatMtx44(turn.m, turn.m, tiltX.m);
+    ConcatMtx44(turn.m, turn.m, tiltZ.m);
+    RotateVectors(turn.m, &extra->saucer->rot[0], g_unitAxes, 3);
+    extra->dome->flags |= ACTOR_FLAG_ROTATED;
+    extra->saucer->flags |= ACTOR_FLAG_ROTATED;
 }
 
 /**
@@ -540,174 +454,247 @@ void TickUfo(Scene *scene, Actor *actor) {
 }
 
 /**
- * @note Address: 0x800794F0
- * @note Size: 0x3CC
- * @note Match: 100.00% (fuzzy)
- *
- * Poses code 0x28's two swing nodes about `pos`. Most states shake the first
- * node by noise and tilt it from the same noise; state 5 swings it by a
- * jittered triangle wave and keeps the tilt it ends on in `tiltX` and
- * `tiltZ`; states 3, 4, 6 and 10 reuse that tilt. The second node follows
- * the first, with the tilt turned about the vertical by `spin`, which
- * advances 1.05 radians a second and wraps at a full turn. `actor` is not
- * read; the caller passes it so `extra` lands in r4.
- *
- * NonMatching: the int-to-float bias constant (see TickUfo).
- */
-void PoseUfoSwing(Actor *actor, UfoExtraData *extra, Vec *pos, Scene *scene) {
-    AlignedMtx44 turn;
-    AlignedMtx44 tiltX;
-    AlignedMtx44 tiltZ;
-
-    switch (extra->state) {
-    case 0:
-    default: {
-        f32 nx = noise2(extra->pos.x, scene->elapsedTime);
-        f32 ny = noise2(extra->pos.y, scene->elapsedTime);
-        f32 nz = noise2(extra->pos.z, scene->elapsedTime);
-
-        extra->dome->pos.x = 1.5f * nx + pos->x;
-        extra->dome->pos.y = pos->y + ny;
-        extra->dome->pos.z = 1.5f * nz + pos->z;
-        extra->saucer->pos.x = extra->dome->pos.x;
-        extra->saucer->pos.y = extra->dome->pos.y;
-        extra->saucer->pos.z = extra->dome->pos.z;
-        RotXToMtx44(tiltX.m, 0.15f * nx);
-        RotZToMtx44(tiltZ.m, 0.15f * nz);
-        ConcatMtx44(turn.m, tiltX.m, tiltZ.m);
-        RotateVectors(turn.m, &extra->dome->rot[0], g_unitAxes, 3);
-        break;
-    }
-    case 5: {
-        f32 wx = SampleJitteredTriangleWave(3.0f * scene->elapsedTime + extra->pos.x, 0.0f, 1.0f, 0.0f);
-        f32 wy = SampleJitteredTriangleWave(3.0f * scene->elapsedTime + extra->pos.y, 0.0f, 1.0f, 0.0f);
-        f32 wz = SampleJitteredTriangleWave(3.0f * scene->elapsedTime + extra->pos.z, 0.0f, 1.0f, 0.0f);
-        f32 ax;
-        f32 az;
-
-        extra->dome->pos.x = 0.5f * wx + pos->x;
-        extra->dome->pos.y = 0.5f * wy + pos->y;
-        extra->dome->pos.z = 0.5f * wz + pos->z;
-        extra->saucer->pos.x = extra->dome->pos.x;
-        extra->saucer->pos.y = extra->dome->pos.y;
-        extra->saucer->pos.z = extra->dome->pos.z;
-        ax = SampleJitteredTriangleWave(10.0f * scene->elapsedTime + extra->pos.x, 0.0f, 1.0f, 0.0f);
-        az = SampleJitteredTriangleWave(10.0f * scene->elapsedTime + extra->pos.z, 0.0f, 1.0f, 0.0f);
-        ax = 0.3f * ax;
-        extra->tiltX = ax;
-        RotXToMtx44(tiltX.m, ax);
-        az = 0.3f * az;
-        extra->tiltZ = az;
-        RotZToMtx44(tiltZ.m, az);
-        ConcatMtx44(turn.m, tiltX.m, tiltZ.m);
-        RotateVectors(turn.m, &extra->dome->rot[0], g_unitAxes, 3);
-        break;
-    }
-    case 3:
-    case 4:
-    case 6:
-    case 10:
-        RotXToMtx44(tiltX.m, extra->tiltX);
-        RotZToMtx44(tiltZ.m, extra->tiltZ);
-        ConcatMtx44(turn.m, tiltX.m, tiltZ.m);
-        RotateVectors(turn.m, &extra->dome->rot[0], g_unitAxes, 3);
-        break;
-    }
-
-    extra->spin = 1.0471976f * scene->frameDt + extra->spin;
-    if (extra->spin > 6.2831855f) {
-        extra->spin = 0.0f;
-    }
-    RotYToMtx44(turn.m, extra->spin);
-    ConcatMtx44(turn.m, turn.m, tiltX.m);
-    ConcatMtx44(turn.m, turn.m, tiltZ.m);
-    RotateVectors(turn.m, &extra->saucer->rot[0], g_unitAxes, 3);
-    extra->dome->flags |= ACTOR_FLAG_ROTATED;
-    extra->saucer->flags |= ACTOR_FLAG_ROTATED;
-}
-
-/**
- * @note Address: 0x800798BC
- * @note Size: 0x14
- * @note Match: 100% (fuzzy)
- *
- * Sets bit 0x2 of a u8 field at the actor's own extra-data buffer +0x21.
- * Confirmed caller is OpReleaseUfoPlayer
- * (game/KeroNatives_8002D9D4.c).
- */
-void ReleaseUfoPlayer(Actor *actor) {
-    UfoExtraData *extraData = actor->extraData;
-    extraData->flags |= 2;
-}
-
-/**
- * @note Address: 0x800798D0
- * @note Size: 0x10
- * @note Match: 100% (fuzzy)
- *
- * Sibling of ReleaseUfoPlayer above
- * (retail-contiguous, immediately following it): stores 2 values into
- * the actor's own extra-data buffer at once - a s16 at +0x22 and a
- * f32 at +0x60. Confirmed caller is OpSetUfoLaunch
- * (game/KeroNatives_8002D9D4.c).
- */
-void SetUfoLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
-    UfoExtraData *extraData = actor->extraData;
-    extraData->launchYaw = shortValue;
-    extraData->launchSpeed = floatValue;
-}
-
-/**
- * @note Address: 0x800798E0
+ * @note Address: 0x80078C4C
  * @note Size: 0x1C4
+ * @note Match: 98.72% (fuzzy)
+ *
+ * A frog touches the UFO (the dome, code 0x28, or the saucer, code 0x2C,
+ * which points at the dome). The first touch rewinds the frog (snapshot 10)
+ * and runs the UFO's event 5. After that, a frog that may land on it, while
+ * the UFO is idle, blows it up: the UFO's model plays anim 4, both parts are
+ * hidden, the frog takes pose 8, the UFO's event 6 runs, its sound emitter
+ * and front effect are released and a sound plays. Returns whether it blew
+ * up. For any other subtype the UFO is read from an unset local, as in
+ * retail.
+ *
+ * NonMatching: scheduling only - retail loads the model and computes the
+ * flags before storing the state.
+ */
+BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
+    Actor *owner;
+    UfoExtraData *extra;
+    s32 flags;
+
+    if (target->subtype == ACTOR_CODE_UFO) {
+        owner = target;
+    } else if (target->subtype == ACTOR_CODE_UFO_SAUCER) {
+        owner = ((UfoSaucerExtraData *) target->extraData)->dome;
+    }
+    extra = (UfoExtraData *) owner->extraData;
+    flags = extra->flags;
+    if (flags & 4) {
+        if (((CarriedExtraData *) mover->extraData)->flags & 0x80) {
+            return FALSE;
+        }
+    } else {
+        RewindActorSnapshot(mover, 10);
+        extra->flags |= 4;
+        if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
+            StartKeroEvent(g_scene->vm, owner->unk18, owner, 5);
+        }
+        return FALSE;
+    }
+    if (extra->state == 0 && !(flags & 1)) {
+        Actor *button = extra->model;
+        Actor *part;
+
+        extra->flags = flags | 1;
+        ((RenderSlotExtraData *) button->extraData)->pendingAnim = 4;
+        extra->state = 7;
+        extra->dome->flags &= ~4;
+        extra->saucer->flags &= ~4;
+        extra->dome->flags |= 0x40;
+        extra->saucer->flags |= 0x40;
+        SetMovementPose(mover, 8);
+        extra->held = mover;
+        part = extra->dome;
+        if (part->flags & ACTOR_FLAG_HAS_EVENT) {
+            StartKeroEvent(g_scene->vm, part->unk18, part, 6);
+        }
+        if (extra->idleSfx != NULL) {
+            ReleasePoolNode(g_scene->actorPool, extra->idleSfx);
+            extra->idleSfx = NULL;
+        }
+        PlayUISound(0x15E);
+        if (extra->frontEffect != NULL) {
+            ReleasePoolNode(g_scene->actorPool, extra->frontEffect);
+            extra->frontEffect = NULL;
+        }
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/**
+ * @note Address: 0x80078C40
+ * @note Size: 0xC
  * @note Match: 100% (fuzzy)
  *
- * Builds a UFO: `dome` gets code 0x28, `saucer` code 0x2C pointing back at
- * the dome, and `model` is its animated creature. The
- * model is snapped to the ground, the UFO's home is worked out from it, a
- * sound emitter starts on the saucer and the UFO waits in state 0xB.
- * `beamActor`, if any, becomes its tractor beam (code 0x3D), coloured from its own
- * texture slot. Returns `dome`.
+ * Sets the UFO's frontEffect, the actor its beam keeps in front of it
+ * (script: SetUfoFrontEffect).
  */
-Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
-    UfoExtraData *extra;
-    UfoBeamExtraData *partExtra;
-    Actor *third;
+void SetUfoFrontEffect(Actor *actor, s32 value) {
+    UfoExtraData *extraData = actor->extraData;
+    extraData->frontEffect = (Actor *) value;
+}
 
-    InitCtxSubtypeAndAllocExtraData(dome, ACTOR_CODE_UFO);
-    extra = (UfoExtraData *) dome->extraData;
-    InitCtxSubtypeAndAllocExtraData(saucer, ACTOR_CODE_UFO_SAUCER);
-    ((UfoSaucerExtraData *) saucer->extraData)->dome = dome;
-    extra->model = model;
-    extra->dome = dome;
-    extra->saucer = saucer;
-    extra->beam = beamActor;
-    extra->dome->flags |= 0x20;
-    extra->saucer->flags |= 0x20;
-    SnapActorToGroundHeight(extra->model);
-    ScaleAddVec(&extra->home, (Vec *) ((u8 *) model + 0x5C), 2.0f, &model->pos);
-    extra->pos.x = extra->home.x;
-    extra->pos.y = extra->dome->pos.y;
-    extra->pos.z = extra->home.z;
-    extra->state = 0xB;
-    extra->idleSfx = SpawnSfxEmitterActor(0xD6, saucer, 13.0f);
-    extra->launchYaw = -1;
-    extra->launchSpeed = 2.5f;
-    third = extra->beam;
-    if (third != NULL) {
-        third->flags |= ACTOR_FLAG_SCALED | 0x40;
-        third->flags &= ~ACTOR_FLAG_DISABLED;
-        third->pos.x = extra->pos.x;
-        third->pos.y = extra->pos.y;
-        third->pos.z = extra->pos.z;
-        third->callback = RefreshDrawItemListField0x18;
-        third->unk1B_lo = 0xE;
-        InitCtxSubtypeAndAllocExtraData(third, ACTOR_CODE_UFO_BEAM);
-        partExtra = (UfoBeamExtraData *) third->extraData;
-        partExtra->owner = extra;
-        partExtra->colorWords[0] = partExtra->colorWords[1] = partExtra->colorWords[2] =
-            GetTextureCacheSlot(g_renderState.texBindingCache, g_scene->shapeTable->entries[third->param2].shape->firstPrimitive.textureId)->unk18;
-        partExtra->state = 3;
+/**
+ * @note Address: 0x800788B4
+ * @note Size: 0x38C
+ * @note Match: 90.72% (fuzzy)
+ *
+ * Tick callback of a code 0x3D actor, a coloured glow round the child (+0x30)
+ * of the actor it follows. It is drawn at a fixed scale (1.5 by 1.0 by 1.5, the
+ * middle one the fade-in or out fraction while it fades). Over half a second
+ * it fades in (state 0, the alpha of both colours rising to `maxAlpha`), then
+ * holds (1) until something sets state 2, which fades it out the same way and
+ * hides the actor (flag 0x40, state 3). Its two spin angles turn all the
+ * while, it is put on the child's position, and that child's own extra data, if
+ * it has any, has its position moved to 2.7 units from the child away from the
+ * camera.
+ *
+ * NonMatching: retail builds each packed colour with a chain of rlwimi (the colour is written as bit fields); this builds it with shifts and ors.
+ */
+void TickUfoBeam(Scene *scene, Actor *actor) {
+    UfoBeamExtraData *extra = actor->extraData;
+    Actor *child;
+    UfoExtraData *anchor;
+
+    actor->scale.x = 1.5f;
+    actor->scale.y = 1.0f;
+    actor->scale.z = 1.5f;
+    extra->unk25 = 0;
+    switch ((s32) extra->state) {
+    case 0:
+        extra->timer = extra->timer + scene->frameDt;
+        if (extra->timer > 0.5f) {
+            SetGlowAlpha(&extra->colorA, extra->maxAlpha);
+            SetGlowAlpha(&extra->colorB, extra->maxAlpha);
+            actor->scale.y = 1.0f;
+            extra->timer = 0.0f;
+            extra->state = 1;
+        } else {
+            f32 fraction = extra->timer / 0.5f;
+
+            SetGlowAlpha(&extra->colorA, (s32) ((f32) extra->maxAlpha * fraction));
+            SetGlowAlpha(&extra->colorB, (s32) ((f32) extra->maxAlpha * fraction));
+            actor->scale.y = fraction;
+        }
+        break;
+    case 1:
+        extra->timer = extra->timer + scene->frameDt;
+        break;
+    case 2:
+        extra->timer = extra->timer + scene->frameDt;
+        if (extra->timer > 0.5f) {
+            SetGlowAlpha(&extra->colorA, 0);
+            SetGlowAlpha(&extra->colorB, 0);
+            actor->flags |= ACTOR_FLAG_HIDDEN;
+            extra->state = 3;
+        } else {
+            f32 fraction = 1.0f - extra->timer / 0.5f;
+
+            SetGlowAlpha(&extra->colorA, (s32) ((f32) extra->maxAlpha * fraction));
+            SetGlowAlpha(&extra->colorB, (s32) ((f32) extra->maxAlpha * fraction));
+        }
+        break;
     }
-    return dome;
+    extra->spinA = 0.5235988f * scene->frameDt + extra->spinA;
+    if (extra->spinA > 6.2831855f) {
+        extra->spinA = 0.0f;
+    }
+    extra->spinB = 0.7853982f * scene->frameDt + extra->spinB;
+    if (extra->spinB > 6.2831855f) {
+        extra->spinB = 0.0f;
+    }
+    actor->pos.x = extra->owner->dome->pos.x;
+    actor->pos.y = extra->owner->dome->pos.y;
+    actor->pos.z = extra->owner->dome->pos.z;
+    anchor = extra->owner;
+    if (anchor->frontEffect != NULL) {
+        Vec toCamera;
+
+        child = anchor->dome;
+        ComputeNormalizedDelta(&toCamera, &g_scene->activeView->camera.eye, &child->pos);
+        ScaleAddVec(&anchor->frontEffect->pos, &toCamera, -2.7f, &child->pos);
+    }
+}
+
+/**
+ * @note Address: 0x80078834
+ * @note Size: 0x80
+ * @note Match: 100% (fuzzy)
+ *
+ * Picks one of `a`'s own +0x74 sub-object's +0x30/+0x34 fields (+0x30
+ * if its own +0x25 byte is 0 or 1, else +0x34) and writes it into the
+ * current drawItemList's own +0x18 field, then calls SetDrawItemList(NULL)
+ * followed by SetDrawItemList(drawItemList). Always returns 1.
+ */
+BOOL RefreshDrawItemListField0x18(Actor *a, void *item) {
+    UfoBeamExtraData *sub = a->extraData;
+    DrawItemList *list = g_renderState.drawItemList;
+    u8 kind = sub->unk25;
+
+    if (kind == 0 || kind == 1) {
+        list->unk18 = *(u32 *) &sub->colorA;
+        SetDrawItemList(NULL);
+        SetDrawItemList(list);
+    } else {
+        list->unk18 = *(u32 *) &sub->colorB;
+        SetDrawItemList(NULL);
+        SetDrawItemList(list);
+    }
+    return 1;
+}
+
+/**
+ * @note Address: 0x800786C8
+ * @note Size: 0x16C
+ * @note Match: 97.66% (fuzzy)
+ *
+ * Draw callback of a node whose extra data holds two spin angles (+0x1C,
+ * +0x20) and a draw counter (+0x25, cleared here). Sets the node's scale
+ * and then draws its shape twice per pass, over two passes: first turned by
+ * the first angle, then turned by the second and shrunk in X and Y. The first
+ * pass culls back faces and writes depth; the second culls the other side and
+ * leaves depth alone. Real struct names are unconfirmed - kept as raw
+ * offsets.
+ *
+ * NonMatching: scheduling only - retail loads the cull-mode option id (0x16)
+ * before choosing the mode value.
+ */
+void DrawDoubleSpinShape(Actor *node, void *item) {
+    s32 pass;
+    UfoBeamExtraData *extra = node->extraData;
+    AlignedMtx44 mtx;
+    f32 shrink;
+    u32 cull;
+
+    extra->unk25 = 0;
+    node->scale.x = 1.5f;
+    shrink = 1.05f;
+    node->scale.y = 1.0f;
+    node->scale.z = 1.5f;
+    for (pass = 0; pass < 2; pass++) {
+        cull = 2;
+        if (pass == 0) {
+            cull = 1;
+        }
+        SetRenderOption(RENDER_OPTION_CULL_MODE, cull);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, pass != 0);
+        RotYToMtx44(mtx.m, extra->spinA);
+        RotateVectors(mtx.m, &node->basisRow0, g_unitAxes, 3);
+        BuildNodeLocalToWorldMtx(mtx.m, node);
+        SetChannelMtx(0, mtx.m);
+        DrawShapePrimitive(node, item);
+        extra->unk25++;
+        RotYToMtx44(mtx.m, extra->spinB);
+        node->scale.x = node->scale.x * shrink;
+        node->scale.y = node->scale.y * shrink;
+        RotateVectors(mtx.m, &node->basisRow0, g_unitAxes, 3);
+        BuildNodeLocalToWorldMtx(mtx.m, node);
+        SetChannelMtx(0, mtx.m);
+        DrawShapePrimitive(node, item);
+        extra->unk25++;
+    }
 }

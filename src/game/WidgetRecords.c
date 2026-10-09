@@ -58,176 +58,6 @@ BoxMeshTileUV g_widgetBoxMeshTiles[9] = {
     { 0x0000, 0x2000 }, { 0x0800, 0x2000 }, { 0x1000, 0x2000 },
 };
 
-/**
- * @note Address: 0x800B9C2C
- * @note Size: 0x37C
- * @note Match: 99.60% (fuzzy)
- *
- * Draws `record`'s glyph grid with font `atlas` (slot 0 of
- * g_widgetGlyphDrawFns).
- * The text color is `color`, multiplied by `tint` when flags bit 0x80 is
- * set, and is fed to TEV_COLOR2. Glyphs start at (textOffsetX,
- * textOffsetY) and step by the previous glyph's advance (an empty cell
- * reuses the last one seen, measureCellWidth before the first) and by
- * measureCellHeight per row. With flags bit 0x1 each glyph first gets a
- * `shadowColor` copy one pixel down and right.
- *
- * NonMatching: the scratch registers of the glyph's advance/u/v
- * computation differ (r0/r3/r4 assignment).
- */
-void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
-    GlyphQuadCursor cursor;
-    GlyphTableEntry **glyphs = record->glyphs;
-    s32 col;
-    s32 row;
-    u32 color;
-
-    if (record->flags & 0x80) {
-        f32 rgba[4];
-        u32 packedColor = record->color;
-        u32 blendedColor;
-
-        {
-            register f32 scale, ba, rg;
-            register void *pIn = &packedColor;
-            register f32 *pOut = rgba;
-            register f32 *pConst;
-#ifdef __MWERKS__ // clang-format off
-            ASM {
-                psq_l  rg, 0(pIn), 0, 2
-                psq_l  ba, 2(pIn), 0, 2
-                la     pConst, g_colorByteScale(r0)
-                psq_l  scale, 0(pConst), 0, 0
-                ps_mul rg, rg, scale
-                ps_mul ba, ba, scale
-                psq_st rg, 0(pOut), 0, 0
-                psq_st ba, 8(pOut), 0, 0
-            }
-#endif // clang-format on
-        }
-
-        MulVec4InPlace(rgba, record->tint);
-
-        QuantizeColor4f((u8 *) &blendedColor, rgba);
-        color = blendedColor;
-    } else {
-        color = record->color;
-    }
-
-    cursor.color = color;
-    BindTextTexture(atlas->textureId);
-    SetChannelParams(0, 8, 1);
-    SetChannelParams(2, 8, 1);
-    SetTevOrderChannel(0, 4);
-    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 4);
-    SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 3);
-    SetSlotOption(1, SLOT_OPTION_REMAP_ALPHA_APREV, 1);
-    SetSlotOption(2, SLOT_OPTION_COLOR_PRESET, 1);
-    SetSlotOption(2, SLOT_OPTION_ALPHA_PRESET, 1);
-    SetRenderOption(RENDER_OPTION_TEV_COLOR2, cursor.color);
-    SetTevColorIn(1, 0xF, 0, 6, 0xF);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-    FlushChannelState();
-
-    cursor.y = record->textOffsetY;
-    cursor.z = record->z;
-    cursor.advance = record->measureCellWidth;
-    cursor.rowStep = record->measureCellHeight;
-    for (row = 0; row < record->rows; row++) {
-        cursor.x = record->textOffsetX;
-        for (col = 0; col < record->cols; col++) {
-            GlyphTableEntry *glyph = *glyphs++;
-
-            if (glyph != NULL) {
-                f32 advance = glyph->advance;
-                s16 u;
-                s16 v;
-
-                v = glyph->v * atlas->atlasCellHeight;
-                u = glyph->u * atlas->atlasCellWidth;
-                cursor.color = color;
-                cursor.advance = advance;
-                if (record->flags & 1) {
-                    cursor.color = record->shadowColor;
-                    cursor.x += 1.0f;
-                    cursor.y += 1.0f;
-                    DrawWidgetGlyphQuad(atlas, &cursor, u, v);
-                    cursor.color = color;
-                    cursor.x -= 1.0f;
-                    cursor.y -= 1.0f;
-                }
-                DrawWidgetGlyphQuad(atlas, &cursor, u, v);
-            }
-            cursor.x += cursor.advance;
-        }
-        cursor.y += cursor.rowStep;
-    }
-
-    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
-}
-
-/**
- * @note Address: 0x800B9FA8
- * @note Size: 0x1BC
- * @note Match: 100% (fuzzy)
- *
- * Emits one glyph quad of DrawWidgetGlyphGrid's grid (twice per cell
- * with the shadow). `duU`, the glyph's texture-space
- * width, is `(s16) (cursor->advance * atlasCellWidth)`; one GX_QUADS quad
- * is then streamed TL/TR/BR/BL with POS3f32 + COLOR4u8 + TEXCOORD2s16 per
- * vertex, re-reading `cursor->color`'s bytes at every GXColor4u8:
- *   - TL: pos=(x,         y,         z), uv=(u,       v)
- *   - TR: pos=(x+advance, y,         z), uv=(u+duU,   v)
- *   - BR: pos=(x+advance, y+rowStep, z), uv=(u+duU,   v+atlas->unk2A)
- *   - BL: pos=(x,         y+rowStep, z), uv=(u,       v+atlas->unk2A)
- * Same shape as game/PadTriggerPopup.c's DrawGlyphQuadsForAtlas, which
- * reads the same atlas values from a precomputed DrawGlyphParams.
- */
-void DrawWidgetGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u, s16 v) {
-    u8 *colorBytes = (u8 *) &cursor->color;
-    s16 duU = (s16) (cursor->advance * (f32) atlas->atlasCellWidth);
-
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-
-    GXPosition3f32(cursor->x, cursor->y, cursor->z);
-    GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
-    GXTexCoord2s16(u, v);
-
-    GXPosition3f32(cursor->x + cursor->advance, cursor->y, cursor->z);
-    GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
-    GXTexCoord2s16((s16) (u + duU), v);
-
-    GXPosition3f32(cursor->x + cursor->advance, cursor->y + cursor->rowStep, cursor->z);
-    GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
-    GXTexCoord2s16((s16) (u + duU), (s16) (v + atlas->unk2A));
-
-    GXPosition3f32(cursor->x, cursor->y + cursor->rowStep, cursor->z);
-    GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
-    GXTexCoord2s16(u, (s16) (v + atlas->unk2A));
-    GXEnd();
-}
-
-/* One `width` x (y1 - y0) quad of the box mesh at `x`, textured from
- * `tile` (`du` x `dv` texels). */
-static inline void DrawBoxMeshQuad(f32 x, f32 y0, f32 y1, f32 z, f32 width, const BoxMeshTileUV *tile, s16 du,
-                                   s16 dv) {
-    s16 v = tile->v;
-    s16 u = tile->u;
-    f32 x1 = width + x;
-
-    GXPosition3f32(x, y0, z);
-    GXTexCoord2s16(u, v);
-    GXPosition3f32(x1, y0, z);
-    GXTexCoord2s16(u + du, v);
-    GXPosition3f32(x1, y1, z);
-    GXTexCoord2s16(u + du, v + dv);
-    GXPosition3f32(x, y1, z);
-    GXTexCoord2s16(u, v + dv);
-}
-
 /* One row band of the box mesh: 32-pixel columns, the last one 16 wide
  * when `cols` is odd, using `tile`'s left cell for the first column, its
  * right cell for the last and its middle cell in between. Leaves `tile`
@@ -251,114 +81,22 @@ static inline void DrawBoxMeshQuad(f32 x, f32 y0, f32 y1, f32 z, f32 width, cons
         }                                                                        \
     } while (0)
 
-/**
- * @note Address: 0x800BA164
- * @note Size: 0x604
- * @note Match: 97.55% (fuzzy)
- *
- * Draws `record`'s box background as a 9-slice mesh of 32x32 quads
- * covering boxWidth x boxHeight (rounded up to 16-pixel cells, so an odd
- * last column or row is a 16-pixel half quad), at depth `z + 0.1`: a top
- * row band, middle bands, an optional half-height middle band and a
- * bottom band. Called by DrawActiveWidgetRecords with the box texture
- * bound.
- *
- * NonMatching: float register assignment differs (retail keeps y in f0,
- * x in f5 and z in f6).
- */
-void DrawWidgetBoxMesh(WidgetRecord *record) {
-    s32 cols = (record->boxWidth + 15) / 16;
-    s32 rows = (record->boxHeight + 15) / 16;
-    const BoxMeshTileUV *tile;
-    const BoxMeshTileUV *rowTile;
-    f32 z;
-    f32 y;
-    s32 row;
+/* One `width` x (y1 - y0) quad of the box mesh at `x`, textured from
+ * `tile` (`du` x `dv` texels). */
+static inline void DrawBoxMeshQuad(f32 x, f32 y0, f32 y1, f32 z, f32 width, const BoxMeshTileUV *tile, s16 du,
+                                   s16 dv) {
+    s16 v = tile->v;
+    s16 u = tile->u;
+    f32 x1 = width + x;
 
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    FlushChannelState();
-
-    GXBegin(GX_QUADS, GX_VTXFMT0, ((rows + 1) / 2) * ((cols + 1) / 2) * 4);
-
-    y = 0.0f;
-    tile = g_widgetBoxMeshTiles;
-    z = 0.1f + record->z;
-    DRAW_BOX_MESH_ROW(tile, cols, y, y + 32.0f, z, 0x1000);
-    y += 32.0f;
-
-    for (row = 2; row < rows - 3; row += 2) {
-        rowTile = tile + 1;
-        DRAW_BOX_MESH_ROW(rowTile, cols, y, 32.0f + y, z, 0x1000);
-        y += 32.0f;
-    }
-
-    if (row == rows - 3) {
-        rowTile = tile + 1;
-        DRAW_BOX_MESH_ROW(rowTile, cols, y, 16.0f + y, z, 0x800);
-        y += 16.0f;
-    }
-
-    tile += 4;
-    DRAW_BOX_MESH_ROW(tile, cols, y, 32.0f + y, z, 0x1000);
-    GXEnd();
-}
-
-/**
- * @note Address: 0x800BA768
- * @note Size: 0x80
- * @note Match: 100% (fuzzy)
- *
- * Empties `record`'s text: clears the glyph grid, puts the cursor at the
- * start of the first line and drops the current and queued text.
- */
-void ClearWidgetRecordText(WidgetRecord *record) {
-    memset(record->glyphs, 0, record->cols * record->rows * 4);
-    record->col = record->indentCol;
-    record->lineWidth = record->indentCol * record->measureCellWidth;
-    record->row = 0;
-    record->flags &= ~0x200;
-    record->savedText = NULL;
-    record->text = NULL;
-    record->savedTextPos = 0;
-    record->textPos = 0;
-}
-
-/**
- * @note Address: 0x800BA7E8
- * @note Size: 0x30
- * @note Match: 100% (fuzzy)
- *
- * SetWidgetRecordText with the arguments for the text's format codes.
- */
-void SetWidgetRecordFormattedText(WidgetRecord *record, char *text, WidgetFormatArg *args) {
-    record->formatArgs = args;
-    if (record->text != NULL) {
-        record->savedText = text;
-        record->savedTextPos = 0;
-    } else {
-        record->text = text;
-        record->textPos = 0;
-    }
-}
-
-/**
- * @note Address: 0x800BA818
- * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
- *
- * Gives `record` new text to reveal. If it is still revealing text, the new
- * text is queued in `savedText` and follows once the current text ends.
- */
-void SetWidgetRecordText(WidgetRecord *record, char *text) {
-    if (record->text != NULL) {
-        record->savedText = text;
-        record->savedTextPos = 0;
-        return;
-    }
-    record->text = text;
-    record->textPos = 0;
+    GXPosition3f32(x, y0, z);
+    GXTexCoord2s16(u, v);
+    GXPosition3f32(x1, y0, z);
+    GXTexCoord2s16(u + du, v);
+    GXPosition3f32(x1, y1, z);
+    GXTexCoord2s16(u + du, v + dv);
+    GXPosition3f32(x, y1, z);
+    GXTexCoord2s16(u, v + dv);
 }
 
 /* Starts a new line of `record`'s glyph grid at its indent column,
@@ -458,6 +196,507 @@ static inline BOOL InsertFormatArg(WidgetRecord *record) {
         return TRUE;
     }
     return FALSE;
+}
+
+/* Frees `record`'s buffers and returns its slot to the manager. */
+static inline void ReleaseWidgetRecord(WidgetRecord *record) {
+    g_widgetRecordManager->activeMask &= ~(1 << record->slotIndex);
+    if (record->glyphs != NULL) {
+        Z_Free(record->glyphs);
+        record->glyphs = NULL;
+    }
+    if (record->buffer2 != NULL) {
+        if (record->flags2 & 1) {
+            Z_Free(record->buffer2);
+        }
+        record->buffer2 = NULL;
+    }
+}
+
+/* Scales `m` by `scale` in x and y about the point (x, y). */
+static inline void ScaleMtxAboutPoint(Mtx44 m, f32 scale, f32 x, f32 y) {
+    m[0][0] = m[1][1] = scale;
+    m[3][0] = -x * m[0][0] + x;
+    m[3][1] = -y * m[0][0] + y;
+}
+
+/* Draws one widget record (see DrawActiveWidgetRecords). */
+static inline void DrawWidgetRecord(WidgetRecord *record, s32 texId) {
+    AlignedMtx44 mtx;
+    AlignedMtx44 translation;
+    u16 recordFlags;
+
+    if (record->glyphs == NULL) {
+        return;
+    }
+    if (record->flags & 4) {
+        return;
+    }
+
+    Mtx44Identity(mtx.m);
+    recordFlags = record->flags;
+
+    if (recordFlags & 0x3000) {
+        f32 scale = record->phase;
+        f32 pivotX = record->boxWidth * record->pivotX;
+        f32 pivotY = record->boxHeight * record->pivotY;
+
+        if (recordFlags & 0x1000) {
+            scale = 1.0f - scale;
+        }
+        if (scale == 0.0f) {
+            return;
+        }
+        ScaleMtxAboutPoint(mtx.m, scale, pivotX, pivotY);
+    }
+
+    Mtx44Identity(translation.m);
+    translation.m[3][0] = record->x;
+    translation.m[3][1] = record->y;
+    translation.m[3][2] = record->z;
+    ConcatMtx44(mtx.m, mtx.m, translation.m);
+    SetChannelMtx(0, mtx.m);
+
+    if (record->flags2 & 0x10) {
+        if (record->tickFn(record, 3, 0) != 0) {
+            return;
+        }
+    }
+
+    if (!(record->flags & 0x800)) {
+        BindTextTexture(texId);
+        DrawWidgetBoxMesh(record);
+    }
+    g_widgetGlyphDrawFns[(record->flags >> 3) & 3](record, SetFontAtlas(record->fontId));
+}
+
+/* Ticks one widget record (see UpdateActiveWidgetRecords). */
+static inline void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 revealAll) {
+    u16 recordFlags;
+
+    if (record->flags2 & 0x8) {
+        if (record->tickFn(record, 2, *(u32 *) &dt) != 0) {
+            return;
+        }
+    }
+
+    if (record->glyphs == NULL) {
+        return;
+    }
+
+    recordFlags = record->flags;
+
+    if (recordFlags & 0x3000) {
+        record->phase = 2.0f * (record->rate * dt) + record->phase;
+
+        if (g_gameStateIndex == GAME_STATE_STROKE_PLAY) {
+            record->phase = 1.0f;
+        }
+
+        if (record->phase >= 1.0f) {
+            if (record->flags & 0x1000) {
+                ReleaseWidgetRecord(record);
+                return;
+            }
+            record->flags &= ~0x3000;
+        }
+        record->typewriterDelay = 0;
+    } else if (record->typewriterDelay != 0) {
+        if (--record->typewriterDelay < 0) {
+            record->typewriterDelay = 0;
+        }
+    } else if (record->text != NULL || record->savedText != NULL) {
+        if (!(recordFlags & 0x4000) && revealAll != 0) {
+            record->flags |= 0x2;
+        }
+        AdvanceMessageTypewriter(record, flags, dt);
+    }
+}
+
+/* Releases every record, then frees the manager itself. */
+static inline void FreeWidgetRecordManager(void) {
+    WidgetRecordManager *mgr = g_widgetRecordManager;
+
+    if (mgr != NULL) {
+        FreeAllWidgetRecords();
+        Z_Free(mgr);
+        g_widgetRecordManager = NULL;
+    }
+}
+
+/**
+ * @note Address: 0x800BB788
+ * @note Size: 0x12C
+ * @note Match: 100% (fuzzy)
+ *
+ * Frees the current widget record manager, if any (FreeWidgetRecordManager),
+ * then allocates a zeroed manager with room for `count` records, gives it
+ * resource slot 0 and installs it as g_widgetRecordManager. Called with 4
+ * from GameBoot and FrontEnd.
+ */
+WidgetRecordManager *ResetResourceRecordManager(s32 count) {
+    WidgetRecordManager *result;
+    s32 size;
+
+    if (g_widgetRecordManager != NULL) {
+        FreeWidgetRecordManager();
+    }
+
+    result = Z_Malloc(size = count * sizeof(WidgetRecord) + offsetof(WidgetRecordManager, records));
+    if (result != NULL) {
+        memset(result, 0, size);
+        result->count = count;
+        result->resourceSlot = GetResourceSlot(0);
+        g_widgetRecordManager = result;
+    }
+
+    return result;
+}
+
+/**
+ * @note Address: 0x800BB594
+ * @note Size: 0x1F4
+ * @note Match: 100% (fuzzy)
+ *
+ * Ticks every active widget record by `dt`:
+ *   - with flags2 bit 0x8, `tickFn(record, 2, dt bits)` may take over
+ *     (nonzero return skips the rest);
+ *   - records without a glyph buffer are skipped;
+ *   - while opening/closing (flags 0x2000/0x1000), advances `phase` by
+ *     2 * rate * dt (straight to 1.0 in Stroke Play); at 1.0 a closing
+ *     record is released, an opening one clears both bits;
+ *   - otherwise counts `typewriterDelay` down, and once it's 0 and the
+ *     record has text, advances the typewriter (AdvanceMessageTypewriter),
+ *     first setting flags bit 0x2 when `flags & 0x240` is set and flags
+ *     bit 0x4000 is clear.
+ */
+void UpdateActiveWidgetRecords(s32 flags, f32 dt) {
+    WidgetRecordManager *mgr;
+
+    if ((mgr = g_widgetRecordManager) != NULL) {
+        u32 revealAll = flags & 0x240;
+        s32 i;
+        s32 mask = mgr->activeMask;
+
+        for (i = 0; mask != 0; i++) {
+            s32 bit = 1 << i;
+
+            if (mask & bit) {
+                mask &= ~bit;
+                UpdateWidgetRecord(&mgr->records[i], flags, dt, revealAll);
+            }
+        }
+    }
+}
+
+/**
+ * @note Address: 0x800BB32C
+ * @note Size: 0x268
+ * @note Match: 100% (fuzzy)
+ *
+ * Draws every active widget record (DrawWidgetRecord); called once per frame after
+ * UpdateActiveWidgetRecords by most state update functions. In Stroke
+ * Play it calls DrawStrokePlayWidgetRecords instead. Kicks the manager's
+ * resource slot load if it isn't loaded yet, then for each active record with a
+ * glyph buffer and without flags bit 0x4:
+ *   - while opening/closing (flags 0x2000/0x1000), scales it about
+ *     (boxWidth * pivotX, boxHeight * pivotY) by `phase` (1 - phase when
+ *     closing), skipping it at scale 0;
+ *   - translates it to (x, y, z) and loads that as channel matrix 0;
+ *   - with flags2 bit 0x10, lets `tickFn(record, 3, 0)` draw it instead
+ *     (a nonzero return skips the default draw);
+ *   - unless flags bit 0x800 is set, draws the 9-slice box
+ *     (DrawWidgetBoxMesh) with the manager's texture;
+ *   - draws the glyphs through g_widgetGlyphDrawFns[(flags >> 3) & 3] with font
+ *     `fontId`.
+ * Resets channel matrix 0 afterwards if any record was active.
+ */
+void DrawActiveWidgetRecords(void) {
+    if (g_gameStateIndex == GAME_STATE_STROKE_PLAY) {
+        DrawStrokePlayWidgetRecords();
+        return;
+    }
+
+    if (g_widgetRecordManager != NULL) {
+        WidgetRecordManager *mgr = g_widgetRecordManager;
+        AlignedMtx44 identity;
+        s32 i;
+        s32 activeCount;
+        s32 mask = mgr->activeMask;
+
+        if (mgr->resourceSlot->handle == -1) {
+            LoadTextureCacheEntry(mgr->resourceSlot, 1, 0x430);
+        }
+
+        for (i = 0, activeCount = 0; mask != 0; i++) {
+            s32 bit = 1 << i;
+
+            if (mask & bit) {
+                mask &= ~bit;
+                DrawWidgetRecord(&mgr->records[i], mgr->resourceSlot->boundIndex);
+                activeCount++;
+            }
+        }
+
+        if (activeCount > 0) {
+            Mtx44Identity(identity.m);
+            SetChannelMtx(0, identity.m);
+        }
+    }
+}
+
+/**
+ * @note Address: 0x800BB260
+ * @note Size: 0xCC
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Releases every active widget record (as FreeRecordHeapBuffers does
+ * for one) and unloads the manager's resource slot, keeping the manager
+ * itself for the next state's AllocWidgetRecord calls. Called when
+ * entering and leaving most game states.
+ */
+void FreeAllWidgetRecords(void) {
+    WidgetRecordManager *mgr = g_widgetRecordManager;
+
+    if (mgr != NULL) {
+        s32 i = 0;
+
+        while (mgr->activeMask != 0) {
+            if (mgr->activeMask & (1 << i)) {
+                ReleaseWidgetRecord(&mgr->records[i]);
+            }
+            i++;
+        }
+
+        ResetResourceSlotToUnloaded(mgr->resourceSlot);
+    }
+}
+
+/**
+ * @note Address: 0x800BB0F4
+ * @note Size: 0x16C
+ *
+ * Allocates and initializes one "widget"/"record" from the shared
+ * widget record manager `g_widgetRecordManager` - the real callee behind every
+ * "AllocWidgetRecord-allocated UI widget" reference already documented
+ * project-wide (game/PlanetSelectState.c, game/SaveSlotSelectState.c,
+ * game/InitSaveScreenState.c, game/UpdateCourseSelectSelection.c,
+ * game/UpdateAttractModeDialogPhase.c, game/CreateResultsWidget.c, and the 2
+ * table-driven actor-event callers in game/KeroVM.c).
+ *
+ * Claims the first free record in the manager (NULL if all `count` are
+ * in use), zeroes it and sets it up as a `cols` x `rows` glyph grid at
+ * (`x`, `y`): box size rounded up to 16 pixels from font 0's cell size
+ * plus a 0x20 border, a zeroed `cols*rows*8`-byte glyph-pointer buffer
+ * (`glyphs`, filled by AdvanceMessageTypewriter), draw depth 1.0, reveal
+ * rate 2.0 and default flags 0x2000. Callers overwrite several defaults
+ * (e.g. game/PlanetSelectState.c sets textOffsetX/textOffsetY/flags/color).
+ *
+ * The `if (!maskedCols && !maskedCols) {}` below is a confirmed-necessary but
+ * semantically-empty register-allocation perturbation - removing it regresses
+ * the match; no real basis for it in retail's own source is claimed.
+ *
+ * NonMatching: register numbering only.
+ */
+WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
+    WidgetRecordManager *mgr = g_widgetRecordManager;
+    s32 count = mgr->count;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        if (!(mgr->activeMask & (1 << i))) {
+            WidgetRecord *record = &mgr->records[i];
+            FontAtlasContext *atlas;
+            s32 cols2;
+            s32 maskedCols;
+            s32 cellCount;
+            s32 bufSize;
+            s32 tmp;
+
+            mgr->activeMask |= (1 << i);
+            memset(record, 0, sizeof(WidgetRecord));
+
+            cols2 = cols << 1;
+            record->x = x;
+            maskedCols = (cols & 0x7f) << 1;
+            record->y = y;
+            record->cols = maskedCols;
+            record->rows = rows;
+            if (!maskedCols && !maskedCols) {
+                /* empty - see file's own top comment */
+            }
+            record->fontId = 0;
+
+            atlas = GetFontAtlas(0);
+            cellCount = cols * rows;
+            record->measureCellWidth = atlas->measureCellWidth;
+            record->measureCellHeight = atlas->measureCellHeight;
+
+            bufSize = cellCount << 3;
+
+            tmp = (record->measureCellWidth * cols2 + 0xf) & ~0xf;
+            tmp += 0x20;
+            record->boxWidth = tmp;
+
+            tmp = (rows * record->measureCellHeight + 0xf) & ~0xf;
+            tmp += 0x20;
+            record->boxHeight = tmp;
+
+            record->pivotX = 0.0f;
+            record->pivotY = 0.0f;
+            record->textOffsetY = 0x10;
+            record->textOffsetX = 0x10;
+            record->slotIndex = i;
+            record->z = 1.0f;
+
+            record->glyphs = Z_Malloc(bufSize);
+            memset(record->glyphs, 0, bufSize);
+
+            record->cellCount = cellCount;
+            record->flags = 0x2000;
+            record->color = 0xFFFFFFFF;
+            record->rate = 2.0f;
+            record->charsPerTick = 2;
+
+            return record;
+        }
+    }
+
+    return NULL;
+}
+
+/**
+ * @note Address: 0x800BB074
+ * @note Size: 0x80
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Releases one record (ReleaseWidgetRecord).
+ */
+void FreeRecordHeapBuffers(WidgetRecord *record) {
+    ReleaseWidgetRecord(record);
+}
+
+/**
+ * @note Address: 0x800BAFC4
+ * @note Size: 0xB0
+ * @note Match: 100.00% (fuzzy)
+ *
+ * With flags bit 0x20 set, releases the record like
+ * FreeRecordHeapBuffers. Otherwise starts its closing animation: sets
+ * flags bit 0x1000, resets `phase` to 0 and `rate` to 2.0, and plays UI
+ * sound 0x183.
+ */
+void ToggleRecordFlagAndTeardown(WidgetRecord *record) {
+    u16 flags = record->flags;
+
+    if (flags & 0x20) {
+        ReleaseWidgetRecord(record);
+    } else {
+        record->flags = flags | 0x1000;
+        record->phase = 0.0f;
+        record->rate = 2.0f;
+        PlayUISound(0x183);
+    }
+}
+
+void SetWidgetRecordTick(WidgetRecord *record, s32 (*tickFn)(void *self, s32 mode, u32 dtBits), u32 flags,
+                         s32 buffer) {
+    record->tickFn = tickFn;
+    record->flags2 = flags;
+    if (flags & 2) {
+        record->buffer2 = Z_Malloc(buffer);  /* `buffer` is the size to allocate */
+    } else {
+        record->buffer2 = (void *) buffer;
+    }
+}
+
+void SetWidgetRecordCellSize(WidgetRecord *record, s16 cellWidth, s16 cellHeight) {
+    record->measureCellWidth = cellWidth;
+    record->measureCellHeight = cellHeight;
+    record->boxWidth = ((record->cols * record->measureCellWidth + 0xF) & ~0xF) + 0x20;
+    record->boxHeight = ((record->rows * record->measureCellHeight + 0xF) & ~0xF) + 0x20;
+}
+
+void SetWidgetRecordPosition(WidgetRecord *record, s16 x, s16 y) {
+    record->x = x;
+    record->y = y;
+}
+
+/**
+ * @note Address: 0x800BAF1C (4 functions, through 0x800BAFC4)
+ * @note Match: 100% (fuzzy)
+ *
+ * Graduated out of game/sweep/sweep_800BAF1C.c and game/sweep/
+ * sweep_800BAF78.c: these 4 setters build up a small callback-driven
+ * drawable object ("newObj" below - real struct/type name unconfirmed).
+ * Confirmed via full disasm of this cluster's sole traced caller,
+ * still-undecompiled CreateResultsWidget (0x8006F690, size 0xDC):
+ *
+ *   CreateResultsWidget(a,b,c,d):
+ *     conditionally releases (fn_800bb074), then always reallocates
+ *     (fn_800bb0f4(a,b,c,d)) a "newObj" pointer cached at a persistent
+ *     manager singleton's own +0xC field (the manager itself lives at
+ *     -0x7b68(r13), a fixed global slot);
+ *     newObj->flags(+0x20) |= 0x400;
+ *     SetWidgetRecordPivot(newObj, K, K)     // K = one shared f32 sdata2 constant
+ *                                   // for BOTH farg0/farg1 - looks like a
+ *                                   // default uniform scale of 1.0
+ *     SetWidgetRecordTick(newObj, TickResultsQuadWidget, 0x10, 0)
+ *     newObj->0x38 = 0x80FF; newObj->4/6 = 192/80 (both literal, already
+ *     16-aligned pixel dimensions); newObj->0x1C/0x1D = 0/0xA (literal,
+ *     matches SetWidgetRecordPosition's own [0]/[1] shape but inlined here instead of
+ *     called through it).
+ *
+ * SetWidgetRecordTick's arg1 here is TickResultsQuadWidget itself - a REAL, still-
+ * undecompiled function (0x8006F5A4/0xAC bytes) - stored verbatim into
+ * newObj+0x74 and later invoked as a draw callback. Disasm of TickResultsQuadWidget
+ * traces a complete, real draw sequence that pins down what this object
+ * actually is: it loads the persistent manager's own +0x88 field as a
+ * texture id and calls `BindTextTexture(texId)` (game/
+ * MessageTextureCache.c - the project's own real, already-landed message/
+ * glyph-texture binder), sets `SetRenderOption(RENDER_OPTION_..=0x18,
+ * 1)`, resets tev stage 0 (`ClearVtxDesc(0)`), configures 2 tev
+ * stages (`SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0)` /
+ * `SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14)`), calls
+ * `FlushChannelState()`, then `DrawQuad(&literalTexturedRect, 1)`
+ * (game/DrawQuad.h's real 2-arg (TexturedRect*, s16 depth) signature,
+ * matched exactly by the call's own register setup) against a hardcoded
+ * literal rect at 0x8017C4D8. In short: this specific caller configures
+ * newObj as a small on-screen textured quad that draws whatever texture
+ * id the manager singleton currently has cached - i.e. a generic
+ * "drawable panel/quad with a callback" object being set up here to draw
+ * a message/text-cache texture (192x80 px), not a render-target/pixel-
+ * buffer allocator as an earlier pass's weaker hypothesis suggested.
+ *
+ * newObj+0x74 is confirmed to be a CALLBACK function pointer here (a real
+ * function's address stored and later called through), not a sub-object
+ * pointer - a genuine case of this project's generic "+0x74" offset
+ * meaning something different on this struct than the task/channel
+ * pointer role it plays on many other structs in this codebase.
+ *
+ * SetWidgetRecordCellSize's own +0x10/+0x11 ("cell width/height" multiplier bytes)
+ * and the aligned stride it computes into +4/+6 are shared with game/
+ * sweep/sweep_800BA768.c's ClearWidgetRecordText (same 2 offsets, same roles) -
+ * see that file's own comment; ClearWidgetRecordText's callers are a disjoint set
+ * from CreateResultsWidget's, so it's not confirmed to be literally the same
+ * struct, just very likely a sibling/cousin type using the same layout
+ * convention.
+ */
+void SetWidgetRecordPivot(WidgetRecord *record, f32 pivotX, f32 pivotY) {
+    record->pivotX = pivotX;
+    record->pivotY = pivotY;
+}
+
+/**
+ * @note Address: 0x800BAE60
+ * @note Size: 0xBC
+ * @note Match: 100% (fuzzy)
+ *
+ * Moves `record`'s typewriter cursor to the start of a new line (see
+ * StartNewTextLine).
+ */
+void NewWidgetTextLine(WidgetRecord *record) {
+    StartNewTextLine(record);
 }
 
 /**
@@ -593,504 +832,263 @@ done:
 }
 
 /**
- * @note Address: 0x800BAE60
- * @note Size: 0xBC
+ * @note Address: 0x800BA818
+ * @note Size: 0x2C
  * @note Match: 100% (fuzzy)
  *
- * Moves `record`'s typewriter cursor to the start of a new line (see
- * StartNewTextLine).
+ * Gives `record` new text to reveal. If it is still revealing text, the new
+ * text is queued in `savedText` and follows once the current text ends.
  */
-void NewWidgetTextLine(WidgetRecord *record) {
-    StartNewTextLine(record);
+void SetWidgetRecordText(WidgetRecord *record, char *text) {
+    if (record->text != NULL) {
+        record->savedText = text;
+        record->savedTextPos = 0;
+        return;
+    }
+    record->text = text;
+    record->textPos = 0;
 }
 
 /**
- * @note Address: 0x800BAF1C (4 functions, through 0x800BAFC4)
+ * @note Address: 0x800BA7E8
+ * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Graduated out of game/sweep/sweep_800BAF1C.c and game/sweep/
- * sweep_800BAF78.c: these 4 setters build up a small callback-driven
- * drawable object ("newObj" below - real struct/type name unconfirmed).
- * Confirmed via full disasm of this cluster's sole traced caller,
- * still-undecompiled CreateResultsWidget (0x8006F690, size 0xDC):
- *
- *   CreateResultsWidget(a,b,c,d):
- *     conditionally releases (fn_800bb074), then always reallocates
- *     (fn_800bb0f4(a,b,c,d)) a "newObj" pointer cached at a persistent
- *     manager singleton's own +0xC field (the manager itself lives at
- *     -0x7b68(r13), a fixed global slot);
- *     newObj->flags(+0x20) |= 0x400;
- *     SetWidgetRecordPivot(newObj, K, K)     // K = one shared f32 sdata2 constant
- *                                   // for BOTH farg0/farg1 - looks like a
- *                                   // default uniform scale of 1.0
- *     SetWidgetRecordTick(newObj, TickResultsQuadWidget, 0x10, 0)
- *     newObj->0x38 = 0x80FF; newObj->4/6 = 192/80 (both literal, already
- *     16-aligned pixel dimensions); newObj->0x1C/0x1D = 0/0xA (literal,
- *     matches SetWidgetRecordPosition's own [0]/[1] shape but inlined here instead of
- *     called through it).
- *
- * SetWidgetRecordTick's arg1 here is TickResultsQuadWidget itself - a REAL, still-
- * undecompiled function (0x8006F5A4/0xAC bytes) - stored verbatim into
- * newObj+0x74 and later invoked as a draw callback. Disasm of TickResultsQuadWidget
- * traces a complete, real draw sequence that pins down what this object
- * actually is: it loads the persistent manager's own +0x88 field as a
- * texture id and calls `BindTextTexture(texId)` (game/
- * MessageTextureCache.c - the project's own real, already-landed message/
- * glyph-texture binder), sets `SetRenderOption(RENDER_OPTION_..=0x18,
- * 1)`, resets tev stage 0 (`ClearVtxDesc(0)`), configures 2 tev
- * stages (`SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0)` /
- * `SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14)`), calls
- * `FlushChannelState()`, then `DrawQuad(&literalTexturedRect, 1)`
- * (game/DrawQuad.h's real 2-arg (TexturedRect*, s16 depth) signature,
- * matched exactly by the call's own register setup) against a hardcoded
- * literal rect at 0x8017C4D8. In short: this specific caller configures
- * newObj as a small on-screen textured quad that draws whatever texture
- * id the manager singleton currently has cached - i.e. a generic
- * "drawable panel/quad with a callback" object being set up here to draw
- * a message/text-cache texture (192x80 px), not a render-target/pixel-
- * buffer allocator as an earlier pass's weaker hypothesis suggested.
- *
- * newObj+0x74 is confirmed to be a CALLBACK function pointer here (a real
- * function's address stored and later called through), not a sub-object
- * pointer - a genuine case of this project's generic "+0x74" offset
- * meaning something different on this struct than the task/channel
- * pointer role it plays on many other structs in this codebase.
- *
- * SetWidgetRecordCellSize's own +0x10/+0x11 ("cell width/height" multiplier bytes)
- * and the aligned stride it computes into +4/+6 are shared with game/
- * sweep/sweep_800BA768.c's ClearWidgetRecordText (same 2 offsets, same roles) -
- * see that file's own comment; ClearWidgetRecordText's callers are a disjoint set
- * from CreateResultsWidget's, so it's not confirmed to be literally the same
- * struct, just very likely a sibling/cousin type using the same layout
- * convention.
+ * SetWidgetRecordText with the arguments for the text's format codes.
  */
-void SetWidgetRecordPivot(WidgetRecord *record, f32 pivotX, f32 pivotY) {
-    record->pivotX = pivotX;
-    record->pivotY = pivotY;
-}
-
-void SetWidgetRecordPosition(WidgetRecord *record, s16 x, s16 y) {
-    record->x = x;
-    record->y = y;
-}
-
-void SetWidgetRecordCellSize(WidgetRecord *record, s16 cellWidth, s16 cellHeight) {
-    record->measureCellWidth = cellWidth;
-    record->measureCellHeight = cellHeight;
-    record->boxWidth = ((record->cols * record->measureCellWidth + 0xF) & ~0xF) + 0x20;
-    record->boxHeight = ((record->rows * record->measureCellHeight + 0xF) & ~0xF) + 0x20;
-}
-
-void SetWidgetRecordTick(WidgetRecord *record, s32 (*tickFn)(void *self, s32 mode, u32 dtBits), u32 flags,
-                         s32 buffer) {
-    record->tickFn = tickFn;
-    record->flags2 = flags;
-    if (flags & 2) {
-        record->buffer2 = Z_Malloc(buffer);  /* `buffer` is the size to allocate */
+void SetWidgetRecordFormattedText(WidgetRecord *record, char *text, WidgetFormatArg *args) {
+    record->formatArgs = args;
+    if (record->text != NULL) {
+        record->savedText = text;
+        record->savedTextPos = 0;
     } else {
-        record->buffer2 = (void *) buffer;
-    }
-}
-
-
-/* Frees `record`'s buffers and returns its slot to the manager. */
-static inline void ReleaseWidgetRecord(WidgetRecord *record) {
-    g_widgetRecordManager->activeMask &= ~(1 << record->slotIndex);
-    if (record->glyphs != NULL) {
-        Z_Free(record->glyphs);
-        record->glyphs = NULL;
-    }
-    if (record->buffer2 != NULL) {
-        if (record->flags2 & 1) {
-            Z_Free(record->buffer2);
-        }
-        record->buffer2 = NULL;
+        record->text = text;
+        record->textPos = 0;
     }
 }
 
 /**
- * @note Address: 0x800BAFC4
- * @note Size: 0xB0
- * @note Match: 100.00% (fuzzy)
- *
- * With flags bit 0x20 set, releases the record like
- * FreeRecordHeapBuffers. Otherwise starts its closing animation: sets
- * flags bit 0x1000, resets `phase` to 0 and `rate` to 2.0, and plays UI
- * sound 0x183.
- */
-void ToggleRecordFlagAndTeardown(WidgetRecord *record) {
-    u16 flags = record->flags;
-
-    if (flags & 0x20) {
-        ReleaseWidgetRecord(record);
-    } else {
-        record->flags = flags | 0x1000;
-        record->phase = 0.0f;
-        record->rate = 2.0f;
-        PlayUISound(0x183);
-    }
-}
-
-/**
- * @note Address: 0x800BB074
+ * @note Address: 0x800BA768
  * @note Size: 0x80
- * @note Match: 100.00% (fuzzy)
- *
- * Releases one record (ReleaseWidgetRecord).
- */
-void FreeRecordHeapBuffers(WidgetRecord *record) {
-    ReleaseWidgetRecord(record);
-}
-
-/**
- * @note Address: 0x800BB0F4
- * @note Size: 0x16C
- *
- * Allocates and initializes one "widget"/"record" from the shared
- * widget record manager `g_widgetRecordManager` - the real callee behind every
- * "AllocWidgetRecord-allocated UI widget" reference already documented
- * project-wide (game/PlanetSelectState.c, game/SaveSlotSelectState.c,
- * game/InitSaveScreenState.c, game/UpdateCourseSelectSelection.c,
- * game/UpdateAttractModeDialogPhase.c, game/CreateResultsWidget.c, and the 2
- * table-driven actor-event callers in game/KeroVM.c).
- *
- * Claims the first free record in the manager (NULL if all `count` are
- * in use), zeroes it and sets it up as a `cols` x `rows` glyph grid at
- * (`x`, `y`): box size rounded up to 16 pixels from font 0's cell size
- * plus a 0x20 border, a zeroed `cols*rows*8`-byte glyph-pointer buffer
- * (`glyphs`, filled by AdvanceMessageTypewriter), draw depth 1.0, reveal
- * rate 2.0 and default flags 0x2000. Callers overwrite several defaults
- * (e.g. game/PlanetSelectState.c sets textOffsetX/textOffsetY/flags/color).
- *
- * The `if (!maskedCols && !maskedCols) {}` below is a confirmed-necessary but
- * semantically-empty register-allocation perturbation - removing it regresses
- * the match; no real basis for it in retail's own source is claimed.
- *
- * NonMatching: register numbering only.
- */
-WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
-    WidgetRecordManager *mgr = g_widgetRecordManager;
-    s32 count = mgr->count;
-    s32 i;
-
-    for (i = 0; i < count; i++) {
-        if (!(mgr->activeMask & (1 << i))) {
-            WidgetRecord *record = &mgr->records[i];
-            FontAtlasContext *atlas;
-            s32 cols2;
-            s32 maskedCols;
-            s32 cellCount;
-            s32 bufSize;
-            s32 tmp;
-
-            mgr->activeMask |= (1 << i);
-            memset(record, 0, sizeof(WidgetRecord));
-
-            cols2 = cols << 1;
-            record->x = x;
-            maskedCols = (cols & 0x7f) << 1;
-            record->y = y;
-            record->cols = maskedCols;
-            record->rows = rows;
-            if (!maskedCols && !maskedCols) {
-                /* empty - see file's own top comment */
-            }
-            record->fontId = 0;
-
-            atlas = GetFontAtlas(0);
-            cellCount = cols * rows;
-            record->measureCellWidth = atlas->measureCellWidth;
-            record->measureCellHeight = atlas->measureCellHeight;
-
-            bufSize = cellCount << 3;
-
-            tmp = (record->measureCellWidth * cols2 + 0xf) & ~0xf;
-            tmp += 0x20;
-            record->boxWidth = tmp;
-
-            tmp = (rows * record->measureCellHeight + 0xf) & ~0xf;
-            tmp += 0x20;
-            record->boxHeight = tmp;
-
-            record->pivotX = 0.0f;
-            record->pivotY = 0.0f;
-            record->textOffsetY = 0x10;
-            record->textOffsetX = 0x10;
-            record->slotIndex = i;
-            record->z = 1.0f;
-
-            record->glyphs = Z_Malloc(bufSize);
-            memset(record->glyphs, 0, bufSize);
-
-            record->cellCount = cellCount;
-            record->flags = 0x2000;
-            record->color = 0xFFFFFFFF;
-            record->rate = 2.0f;
-            record->charsPerTick = 2;
-
-            return record;
-        }
-    }
-
-    return NULL;
-}
-
-/**
- * @note Address: 0x800BB260
- * @note Size: 0xCC
- * @note Match: 100.00% (fuzzy)
- *
- * Releases every active widget record (as FreeRecordHeapBuffers does
- * for one) and unloads the manager's resource slot, keeping the manager
- * itself for the next state's AllocWidgetRecord calls. Called when
- * entering and leaving most game states.
- */
-void FreeAllWidgetRecords(void) {
-    WidgetRecordManager *mgr = g_widgetRecordManager;
-
-    if (mgr != NULL) {
-        s32 i = 0;
-
-        while (mgr->activeMask != 0) {
-            if (mgr->activeMask & (1 << i)) {
-                ReleaseWidgetRecord(&mgr->records[i]);
-            }
-            i++;
-        }
-
-        ResetResourceSlotToUnloaded(mgr->resourceSlot);
-    }
-}
-
-
-/* Scales `m` by `scale` in x and y about the point (x, y). */
-static inline void ScaleMtxAboutPoint(Mtx44 m, f32 scale, f32 x, f32 y) {
-    m[0][0] = m[1][1] = scale;
-    m[3][0] = -x * m[0][0] + x;
-    m[3][1] = -y * m[0][0] + y;
-}
-
-/* Draws one widget record (see DrawActiveWidgetRecords). */
-static inline void DrawWidgetRecord(WidgetRecord *record, s32 texId) {
-    AlignedMtx44 mtx;
-    AlignedMtx44 translation;
-    u16 recordFlags;
-
-    if (record->glyphs == NULL) {
-        return;
-    }
-    if (record->flags & 4) {
-        return;
-    }
-
-    Mtx44Identity(mtx.m);
-    recordFlags = record->flags;
-
-    if (recordFlags & 0x3000) {
-        f32 scale = record->phase;
-        f32 pivotX = record->boxWidth * record->pivotX;
-        f32 pivotY = record->boxHeight * record->pivotY;
-
-        if (recordFlags & 0x1000) {
-            scale = 1.0f - scale;
-        }
-        if (scale == 0.0f) {
-            return;
-        }
-        ScaleMtxAboutPoint(mtx.m, scale, pivotX, pivotY);
-    }
-
-    Mtx44Identity(translation.m);
-    translation.m[3][0] = record->x;
-    translation.m[3][1] = record->y;
-    translation.m[3][2] = record->z;
-    ConcatMtx44(mtx.m, mtx.m, translation.m);
-    SetChannelMtx(0, mtx.m);
-
-    if (record->flags2 & 0x10) {
-        if (record->tickFn(record, 3, 0) != 0) {
-            return;
-        }
-    }
-
-    if (!(record->flags & 0x800)) {
-        BindTextTexture(texId);
-        DrawWidgetBoxMesh(record);
-    }
-    g_widgetGlyphDrawFns[(record->flags >> 3) & 3](record, SetFontAtlas(record->fontId));
-}
-
-/**
- * @note Address: 0x800BB32C
- * @note Size: 0x268
  * @note Match: 100% (fuzzy)
  *
- * Draws every active widget record (DrawWidgetRecord); called once per frame after
- * UpdateActiveWidgetRecords by most state update functions. In Stroke
- * Play it calls DrawStrokePlayWidgetRecords instead. Kicks the manager's
- * resource slot load if it isn't loaded yet, then for each active record with a
- * glyph buffer and without flags bit 0x4:
- *   - while opening/closing (flags 0x2000/0x1000), scales it about
- *     (boxWidth * pivotX, boxHeight * pivotY) by `phase` (1 - phase when
- *     closing), skipping it at scale 0;
- *   - translates it to (x, y, z) and loads that as channel matrix 0;
- *   - with flags2 bit 0x10, lets `tickFn(record, 3, 0)` draw it instead
- *     (a nonzero return skips the default draw);
- *   - unless flags bit 0x800 is set, draws the 9-slice box
- *     (DrawWidgetBoxMesh) with the manager's texture;
- *   - draws the glyphs through g_widgetGlyphDrawFns[(flags >> 3) & 3] with font
- *     `fontId`.
- * Resets channel matrix 0 afterwards if any record was active.
+ * Empties `record`'s text: clears the glyph grid, puts the cursor at the
+ * start of the first line and drops the current and queued text.
  */
-void DrawActiveWidgetRecords(void) {
-    if (g_gameStateIndex == GAME_STATE_STROKE_PLAY) {
-        DrawStrokePlayWidgetRecords();
-        return;
-    }
-
-    if (g_widgetRecordManager != NULL) {
-        WidgetRecordManager *mgr = g_widgetRecordManager;
-        AlignedMtx44 identity;
-        s32 i;
-        s32 activeCount;
-        s32 mask = mgr->activeMask;
-
-        if (mgr->resourceSlot->handle == -1) {
-            LoadTextureCacheEntry(mgr->resourceSlot, 1, 0x430);
-        }
-
-        for (i = 0, activeCount = 0; mask != 0; i++) {
-            s32 bit = 1 << i;
-
-            if (mask & bit) {
-                mask &= ~bit;
-                DrawWidgetRecord(&mgr->records[i], mgr->resourceSlot->boundIndex);
-                activeCount++;
-            }
-        }
-
-        if (activeCount > 0) {
-            Mtx44Identity(identity.m);
-            SetChannelMtx(0, identity.m);
-        }
-    }
-}
-
-/* Ticks one widget record (see UpdateActiveWidgetRecords). */
-static inline void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 revealAll) {
-    u16 recordFlags;
-
-    if (record->flags2 & 0x8) {
-        if (record->tickFn(record, 2, *(u32 *) &dt) != 0) {
-            return;
-        }
-    }
-
-    if (record->glyphs == NULL) {
-        return;
-    }
-
-    recordFlags = record->flags;
-
-    if (recordFlags & 0x3000) {
-        record->phase = 2.0f * (record->rate * dt) + record->phase;
-
-        if (g_gameStateIndex == GAME_STATE_STROKE_PLAY) {
-            record->phase = 1.0f;
-        }
-
-        if (record->phase >= 1.0f) {
-            if (record->flags & 0x1000) {
-                ReleaseWidgetRecord(record);
-                return;
-            }
-            record->flags &= ~0x3000;
-        }
-        record->typewriterDelay = 0;
-    } else if (record->typewriterDelay != 0) {
-        if (--record->typewriterDelay < 0) {
-            record->typewriterDelay = 0;
-        }
-    } else if (record->text != NULL || record->savedText != NULL) {
-        if (!(recordFlags & 0x4000) && revealAll != 0) {
-            record->flags |= 0x2;
-        }
-        AdvanceMessageTypewriter(record, flags, dt);
-    }
+void ClearWidgetRecordText(WidgetRecord *record) {
+    memset(record->glyphs, 0, record->cols * record->rows * 4);
+    record->col = record->indentCol;
+    record->lineWidth = record->indentCol * record->measureCellWidth;
+    record->row = 0;
+    record->flags &= ~0x200;
+    record->savedText = NULL;
+    record->text = NULL;
+    record->savedTextPos = 0;
+    record->textPos = 0;
 }
 
 /**
- * @note Address: 0x800BB594
- * @note Size: 0x1F4
- * @note Match: 100% (fuzzy)
+ * @note Address: 0x800BA164
+ * @note Size: 0x604
+ * @note Match: 97.55% (fuzzy)
  *
- * Ticks every active widget record by `dt`:
- *   - with flags2 bit 0x8, `tickFn(record, 2, dt bits)` may take over
- *     (nonzero return skips the rest);
- *   - records without a glyph buffer are skipped;
- *   - while opening/closing (flags 0x2000/0x1000), advances `phase` by
- *     2 * rate * dt (straight to 1.0 in Stroke Play); at 1.0 a closing
- *     record is released, an opening one clears both bits;
- *   - otherwise counts `typewriterDelay` down, and once it's 0 and the
- *     record has text, advances the typewriter (AdvanceMessageTypewriter),
- *     first setting flags bit 0x2 when `flags & 0x240` is set and flags
- *     bit 0x4000 is clear.
+ * Draws `record`'s box background as a 9-slice mesh of 32x32 quads
+ * covering boxWidth x boxHeight (rounded up to 16-pixel cells, so an odd
+ * last column or row is a 16-pixel half quad), at depth `z + 0.1`: a top
+ * row band, middle bands, an optional half-height middle band and a
+ * bottom band. Called by DrawActiveWidgetRecords with the box texture
+ * bound.
+ *
+ * NonMatching: float register assignment differs (retail keeps y in f0,
+ * x in f5 and z in f6).
  */
-void UpdateActiveWidgetRecords(s32 flags, f32 dt) {
-    WidgetRecordManager *mgr;
+void DrawWidgetBoxMesh(WidgetRecord *record) {
+    s32 cols = (record->boxWidth + 15) / 16;
+    s32 rows = (record->boxHeight + 15) / 16;
+    const BoxMeshTileUV *tile;
+    const BoxMeshTileUV *rowTile;
+    f32 z;
+    f32 y;
+    s32 row;
 
-    if ((mgr = g_widgetRecordManager) != NULL) {
-        u32 revealAll = flags & 0x240;
-        s32 i;
-        s32 mask = mgr->activeMask;
+    ClearVtxDesc(0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    FlushChannelState();
 
-        for (i = 0; mask != 0; i++) {
-            s32 bit = 1 << i;
+    GXBegin(GX_QUADS, GX_VTXFMT0, ((rows + 1) / 2) * ((cols + 1) / 2) * 4);
 
-            if (mask & bit) {
-                mask &= ~bit;
-                UpdateWidgetRecord(&mgr->records[i], flags, dt, revealAll);
-            }
-        }
+    y = 0.0f;
+    tile = g_widgetBoxMeshTiles;
+    z = 0.1f + record->z;
+    DRAW_BOX_MESH_ROW(tile, cols, y, y + 32.0f, z, 0x1000);
+    y += 32.0f;
+
+    for (row = 2; row < rows - 3; row += 2) {
+        rowTile = tile + 1;
+        DRAW_BOX_MESH_ROW(rowTile, cols, y, 32.0f + y, z, 0x1000);
+        y += 32.0f;
     }
-}
 
-/* Releases every record, then frees the manager itself. */
-static inline void FreeWidgetRecordManager(void) {
-    WidgetRecordManager *mgr = g_widgetRecordManager;
-
-    if (mgr != NULL) {
-        FreeAllWidgetRecords();
-        Z_Free(mgr);
-        g_widgetRecordManager = NULL;
+    if (row == rows - 3) {
+        rowTile = tile + 1;
+        DRAW_BOX_MESH_ROW(rowTile, cols, y, 16.0f + y, z, 0x800);
+        y += 16.0f;
     }
+
+    tile += 4;
+    DRAW_BOX_MESH_ROW(tile, cols, y, 32.0f + y, z, 0x1000);
+    GXEnd();
 }
 
 /**
- * @note Address: 0x800BB788
- * @note Size: 0x12C
+ * @note Address: 0x800B9FA8
+ * @note Size: 0x1BC
  * @note Match: 100% (fuzzy)
  *
- * Frees the current widget record manager, if any (FreeWidgetRecordManager),
- * then allocates a zeroed manager with room for `count` records, gives it
- * resource slot 0 and installs it as g_widgetRecordManager. Called with 4
- * from GameBoot and FrontEnd.
+ * Emits one glyph quad of DrawWidgetGlyphGrid's grid (twice per cell
+ * with the shadow). `duU`, the glyph's texture-space
+ * width, is `(s16) (cursor->advance * atlasCellWidth)`; one GX_QUADS quad
+ * is then streamed TL/TR/BR/BL with POS3f32 + COLOR4u8 + TEXCOORD2s16 per
+ * vertex, re-reading `cursor->color`'s bytes at every GXColor4u8:
+ *   - TL: pos=(x,         y,         z), uv=(u,       v)
+ *   - TR: pos=(x+advance, y,         z), uv=(u+duU,   v)
+ *   - BR: pos=(x+advance, y+rowStep, z), uv=(u+duU,   v+atlas->unk2A)
+ *   - BL: pos=(x,         y+rowStep, z), uv=(u,       v+atlas->unk2A)
+ * Same shape as game/PadTriggerPopup.c's DrawGlyphQuadsForAtlas, which
+ * reads the same atlas values from a precomputed DrawGlyphParams.
  */
-WidgetRecordManager *ResetResourceRecordManager(s32 count) {
-    WidgetRecordManager *result;
-    s32 size;
+void DrawWidgetGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u, s16 v) {
+    u8 *colorBytes = (u8 *) &cursor->color;
+    s16 duU = (s16) (cursor->advance * (f32) atlas->atlasCellWidth);
 
-    if (g_widgetRecordManager != NULL) {
-        FreeWidgetRecordManager();
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+
+    GXPosition3f32(cursor->x, cursor->y, cursor->z);
+    GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
+    GXTexCoord2s16(u, v);
+
+    GXPosition3f32(cursor->x + cursor->advance, cursor->y, cursor->z);
+    GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
+    GXTexCoord2s16((s16) (u + duU), v);
+
+    GXPosition3f32(cursor->x + cursor->advance, cursor->y + cursor->rowStep, cursor->z);
+    GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
+    GXTexCoord2s16((s16) (u + duU), (s16) (v + atlas->unk2A));
+
+    GXPosition3f32(cursor->x, cursor->y + cursor->rowStep, cursor->z);
+    GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
+    GXTexCoord2s16(u, (s16) (v + atlas->unk2A));
+    GXEnd();
+}
+
+/**
+ * @note Address: 0x800B9C2C
+ * @note Size: 0x37C
+ * @note Match: 99.60% (fuzzy)
+ *
+ * Draws `record`'s glyph grid with font `atlas` (slot 0 of
+ * g_widgetGlyphDrawFns).
+ * The text color is `color`, multiplied by `tint` when flags bit 0x80 is
+ * set, and is fed to TEV_COLOR2. Glyphs start at (textOffsetX,
+ * textOffsetY) and step by the previous glyph's advance (an empty cell
+ * reuses the last one seen, measureCellWidth before the first) and by
+ * measureCellHeight per row. With flags bit 0x1 each glyph first gets a
+ * `shadowColor` copy one pixel down and right.
+ *
+ * NonMatching: the scratch registers of the glyph's advance/u/v
+ * computation differ (r0/r3/r4 assignment).
+ */
+void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
+    GlyphQuadCursor cursor;
+    GlyphTableEntry **glyphs = record->glyphs;
+    s32 col;
+    s32 row;
+    u32 color;
+
+    if (record->flags & 0x80) {
+        f32 rgba[4];
+        u32 packedColor = record->color;
+        u32 blendedColor;
+
+        {
+            register f32 scale, ba, rg;
+            register void *pIn = &packedColor;
+            register f32 *pOut = rgba;
+            register f32 *pConst;
+#ifdef __MWERKS__ // clang-format off
+            ASM {
+                psq_l  rg, 0(pIn), 0, 2
+                psq_l  ba, 2(pIn), 0, 2
+                la     pConst, g_colorByteScale(r0)
+                psq_l  scale, 0(pConst), 0, 0
+                ps_mul rg, rg, scale
+                ps_mul ba, ba, scale
+                psq_st rg, 0(pOut), 0, 0
+                psq_st ba, 8(pOut), 0, 0
+            }
+#endif // clang-format on
+        }
+
+        MulVec4InPlace(rgba, record->tint);
+
+        QuantizeColor4f((u8 *) &blendedColor, rgba);
+        color = blendedColor;
+    } else {
+        color = record->color;
     }
 
-    result = Z_Malloc(size = count * sizeof(WidgetRecord) + offsetof(WidgetRecordManager, records));
-    if (result != NULL) {
-        memset(result, 0, size);
-        result->count = count;
-        result->resourceSlot = GetResourceSlot(0);
-        g_widgetRecordManager = result;
+    cursor.color = color;
+    BindTextTexture(atlas->textureId);
+    SetChannelParams(0, 8, 1);
+    SetChannelParams(2, 8, 1);
+    SetTevOrderChannel(0, 4);
+    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 4);
+    SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 3);
+    SetSlotOption(1, SLOT_OPTION_REMAP_ALPHA_APREV, 1);
+    SetSlotOption(2, SLOT_OPTION_COLOR_PRESET, 1);
+    SetSlotOption(2, SLOT_OPTION_ALPHA_PRESET, 1);
+    SetRenderOption(RENDER_OPTION_TEV_COLOR2, cursor.color);
+    SetTevColorIn(1, 0xF, 0, 6, 0xF);
+    ClearVtxDesc(0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+    FlushChannelState();
+
+    cursor.y = record->textOffsetY;
+    cursor.z = record->z;
+    cursor.advance = record->measureCellWidth;
+    cursor.rowStep = record->measureCellHeight;
+    for (row = 0; row < record->rows; row++) {
+        cursor.x = record->textOffsetX;
+        for (col = 0; col < record->cols; col++) {
+            GlyphTableEntry *glyph = *glyphs++;
+
+            if (glyph != NULL) {
+                f32 advance = glyph->advance;
+                s16 u;
+                s16 v;
+
+                v = glyph->v * atlas->atlasCellHeight;
+                u = glyph->u * atlas->atlasCellWidth;
+                cursor.color = color;
+                cursor.advance = advance;
+                if (record->flags & 1) {
+                    cursor.color = record->shadowColor;
+                    cursor.x += 1.0f;
+                    cursor.y += 1.0f;
+                    DrawWidgetGlyphQuad(atlas, &cursor, u, v);
+                    cursor.color = color;
+                    cursor.x -= 1.0f;
+                    cursor.y -= 1.0f;
+                }
+                DrawWidgetGlyphQuad(atlas, &cursor, u, v);
+            }
+            cursor.x += cursor.advance;
+        }
+        cursor.y += cursor.rowStep;
     }
 
-    return result;
+    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
 }

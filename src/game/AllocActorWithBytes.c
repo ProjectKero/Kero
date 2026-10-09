@@ -6,6 +6,17 @@
 #include "game/Actor.h"
 
 /**
+ * @note Address: 0x80042AE8
+ * @note Size: 0x30
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns -1 or 1 based on MTRandomSmall's low bit - a random sign.
+ */
+s32 RandomSign(void) {
+    return (MTRandomSmall() & 1) ? 1 : -1;
+}
+
+/**
  * @note Address: 0x80042A88
  * @note Size: 0x60
  * @note Match: 100% (fuzzy)
@@ -23,15 +34,4 @@ Actor *AllocActorWithBytes(Actor *parent, s8 a, s8 b) {
     }
 
     return actor;
-}
-
-/**
- * @note Address: 0x80042AE8
- * @note Size: 0x30
- * @note Match: 100% (fuzzy)
- *
- * Returns -1 or 1 based on MTRandomSmall's low bit - a random sign.
- */
-s32 RandomSign(void) {
-    return (MTRandomSmall() & 1) ? 1 : -1;
 }

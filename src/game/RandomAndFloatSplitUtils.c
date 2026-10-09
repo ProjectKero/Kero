@@ -10,32 +10,6 @@
 #define ASM
 #endif
 
-/**
- * @note Address: 0x80141024
- * @note Size: 0x20
- * @note Match: 100.00% (fuzzy)
- *
- * Scales a 4-float vector `src` by scalar `scale`, storing the result
- * into `dest` (`dest[i] = src[i] * scale` for i in 0..3) - a real
- * Gekko paired-single `ps_muls0` scale, hand-transcribed as an asm
- * island to guarantee exact codegen. Was previously unclaimed, address-
- * contiguous right before this file's own MTRandomFloat; sole real
- * caller (fn_80052168, itself still fully unclaimed) not yet
- * independently landed.
- */
-void ScaleVec4(register f32 *dest, register f32 *src, register f32 scale) {
-#ifdef __MWERKS__ // clang-format off
-    ASM {
-        psq_l  f0, 0(src), 0, 0
-        psq_l  f1, 8(src), 0, 0
-        ps_muls0 f0, f0, scale
-        ps_muls0 f1, f1, scale
-        psq_st f0, 0(dest), 0, 0
-        psq_st f1, 8(dest), 0, 0
-    }
-#endif // clang-format on
-}
-
 #define MT_N 624
 #define MT_M 397
 #define MT_K 0x9908B0DFU
@@ -100,103 +74,19 @@ static inline u32 ReloadMT(void) {
 }
 
 /**
- * @note Address: 0x80141044
- * @note Size: 0x228
- *
- * A random float in [0, 1).
- */
-f32 MTRandomFloat(void) {
-    u32 y;
-
-    if (--g_mtState.left < 0) {
-        return (f32) ReloadMT() * 2.3283064e-10f;
-    }
-
-    y = *g_mtState.next++;
-    y ^= (y >> 11);
-    y ^= (y << 7) & 0x9D2C5680U;
-    y ^= (y << 15) & 0xEFC60000U;
-    return (f32) (y ^ (y >> 18)) * 2.3283064e-10f;
-}
-
-/**
- * @note Address: 0x8014126C
- * @note Size: 0x1F0
- *
- * A random number in [0, 0x7FFF].
- */
-s32 MTRandomSmall(void) {
-    u32 y;
-
-    if (--g_mtState.left < 0) {
-        return ReloadMT() & 0x7FFF;
-    }
-
-    y = *g_mtState.next++;
-    y ^= (y >> 11);
-    y ^= (y << 7) & 0x9D2C5680U;
-    y ^= (y << 15) & 0xEFC60000U;
-    return (y ^ (y >> 18)) & 0x7FFF;
-}
-
-/**
- * @note Address: 0x80141454
- * @note Size: 0x1E0
- *
- * A random 32-bit word.
- */
-u32 MTRandom(void) {
-    u32 y;
-
-    if (--g_mtState.left < 0) {
-        return ReloadMT();
-    }
-
-    y = *g_mtState.next++;
-    y ^= (y >> 11);
-    y ^= (y << 7) & 0x9D2C5680U;
-    y ^= (y << 15) & 0xEFC60000U;
-    return y ^ (y >> 18);
-}
-
-/**
- * @note Address: 0x80141634
- * @note Size: 0x44
- * @note Match: 100% (fuzzy)
- *
- * Cokus's MTSeed: seeds the generator from `seed` (MainLoop passes
- * 0x12B9B0A1 at boot). Retail compiles it as its own copy rather than a
- * call to SeedMT, which reload inlines.
- */
-void MTSeed(u32 seed) {
-    u32 value = seed | 1;
-    u32 *p = &g_mtState.mt[1];
-    s32 count;
-
-    g_mtState.left = 0;
-    g_mtState.mt[0] = value;
-    for (count = MT_N; --count;) {
-        value *= 0x10DCD;
-        *p = value;
-        p++;
-    }
-}
-
-/**
- * @note Address: 0x80141678
- * @note Size: 0x3C
+ * @note Address: 0x80141700
+ * @note Size: 0x40
  * @note Match: 100.00% (fuzzy)
  *
- * Splits `x` into its truncated-toward-zero integer part (stored through
- * `intPart`) and returns the signed fractional remainder - modf's split, not
- * GLSL-style fract() (which uses floor and only returns a non-negative
- * fraction, with no integer-part output at all); the 2 differ for negative
- * `x`.
+ * This is fmodf: `q - trunc(q)` is frac(x/y), so `y * (q - trunc(q))` is
+ * exactly `x - y*trunc(x/y)`, the standard fmod identity - not a guess, the
+ * algebra pins the behavior down exactly regardless of retail's own symbol
+ * name for it. Same shared pooled-constant residual as SplitFloatToInt
+ * above - see that function's own comment.
  */
-f32 SplitFloatToInt(s32 *intPart, f32 x) {
-    s32 whole = (s32) x;
-    *intPart = whole;
-    return x - (f32) whole;
+f32 Fmodf(f32 x, f32 y) {
+    f32 q = x / y;
+    return y * (q - (f32) (s32) q);
 }
 
 /* 99.67% - the only diff is the `4330...` int-to-float conversion-helper
@@ -241,17 +131,127 @@ f32 SplitFloatToFloat(f32 *intPart, f32 x) {
 }
 
 /**
- * @note Address: 0x80141700
- * @note Size: 0x40
+ * @note Address: 0x80141678
+ * @note Size: 0x3C
  * @note Match: 100.00% (fuzzy)
  *
- * This is fmodf: `q - trunc(q)` is frac(x/y), so `y * (q - trunc(q))` is
- * exactly `x - y*trunc(x/y)`, the standard fmod identity - not a guess, the
- * algebra pins the behavior down exactly regardless of retail's own symbol
- * name for it. Same shared pooled-constant residual as SplitFloatToInt
- * above - see that function's own comment.
+ * Splits `x` into its truncated-toward-zero integer part (stored through
+ * `intPart`) and returns the signed fractional remainder - modf's split, not
+ * GLSL-style fract() (which uses floor and only returns a non-negative
+ * fraction, with no integer-part output at all); the 2 differ for negative
+ * `x`.
  */
-f32 Fmodf(f32 x, f32 y) {
-    f32 q = x / y;
-    return y * (q - (f32) (s32) q);
+f32 SplitFloatToInt(s32 *intPart, f32 x) {
+    s32 whole = (s32) x;
+    *intPart = whole;
+    return x - (f32) whole;
+}
+
+/**
+ * @note Address: 0x80141634
+ * @note Size: 0x44
+ * @note Match: 100% (fuzzy)
+ *
+ * Cokus's MTSeed: seeds the generator from `seed` (MainLoop passes
+ * 0x12B9B0A1 at boot). Retail compiles it as its own copy rather than a
+ * call to SeedMT, which reload inlines.
+ */
+void MTSeed(u32 seed) {
+    u32 value = seed | 1;
+    u32 *p = &g_mtState.mt[1];
+    s32 count;
+
+    g_mtState.left = 0;
+    g_mtState.mt[0] = value;
+    for (count = MT_N; --count;) {
+        value *= 0x10DCD;
+        *p = value;
+        p++;
+    }
+}
+
+/**
+ * @note Address: 0x80141454
+ * @note Size: 0x1E0
+ *
+ * A random 32-bit word.
+ */
+u32 MTRandom(void) {
+    u32 y;
+
+    if (--g_mtState.left < 0) {
+        return ReloadMT();
+    }
+
+    y = *g_mtState.next++;
+    y ^= (y >> 11);
+    y ^= (y << 7) & 0x9D2C5680U;
+    y ^= (y << 15) & 0xEFC60000U;
+    return y ^ (y >> 18);
+}
+
+/**
+ * @note Address: 0x8014126C
+ * @note Size: 0x1F0
+ *
+ * A random number in [0, 0x7FFF].
+ */
+s32 MTRandomSmall(void) {
+    u32 y;
+
+    if (--g_mtState.left < 0) {
+        return ReloadMT() & 0x7FFF;
+    }
+
+    y = *g_mtState.next++;
+    y ^= (y >> 11);
+    y ^= (y << 7) & 0x9D2C5680U;
+    y ^= (y << 15) & 0xEFC60000U;
+    return (y ^ (y >> 18)) & 0x7FFF;
+}
+
+/**
+ * @note Address: 0x80141044
+ * @note Size: 0x228
+ *
+ * A random float in [0, 1).
+ */
+f32 MTRandomFloat(void) {
+    u32 y;
+
+    if (--g_mtState.left < 0) {
+        return (f32) ReloadMT() * 2.3283064e-10f;
+    }
+
+    y = *g_mtState.next++;
+    y ^= (y >> 11);
+    y ^= (y << 7) & 0x9D2C5680U;
+    y ^= (y << 15) & 0xEFC60000U;
+    return (f32) (y ^ (y >> 18)) * 2.3283064e-10f;
+}
+
+/**
+ * @note Address: 0x80141024
+ * @note Size: 0x20
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Scales a 4-float vector `src` by scalar `scale`, storing the result
+ * into `dest` (`dest[i] = src[i] * scale` for i in 0..3) - a real
+ * Gekko paired-single `ps_muls0` scale, hand-transcribed as an asm
+ * island to guarantee exact codegen. Was previously unclaimed, address-
+ * contiguous right before this file's own MTRandomFloat; sole real
+ * caller (fn_80052168, itself still fully unclaimed) not yet
+ * independently landed.
+ */
+void ScaleVec4(register f32 *dest, register f32 *src, register f32 scale) {
+#ifdef __MWERKS__ // clang-format off
+    ASM {
+        psq_l  f0, 0(src), 0, 0
+        psq_l  f1, 8(src), 0, 0
+        ps_muls0 f0, f0, scale
+        ps_muls0 f1, f1, scale
+        psq_st f0, 0(dest), 0, 0
+        psq_st f1, 8(dest), 0, 0
+    }
+#endif // clang-format on
 }

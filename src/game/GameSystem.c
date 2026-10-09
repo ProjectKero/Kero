@@ -9,22 +9,26 @@
 #include "game/OpenDvdAudioStream.h"
 #include "game/SeekStreamBufferSlot.h"
 
+extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 
 /**
- * @note Address: 0x8012ECC4
- * @note Size: 0x10
+ * @note Address: 0x8012ECE4
+ * @note Size: 0x80
  * @note Match: 100% (fuzzy)
  *
- * Clears g_streamBufferMask to 0 (real meaning unconfirmed - a startup/boot
- * flag byte). Always returns 0; the unnamed int parameter is unused.
+ * Clears the repeatEnabled/repeatFlags fields on every PadSlotTable entry
+ * whose bit is set in `mask`.
  */
-int ClearStartupFlag(int)
+void ClearPadSlotFlags(u32 mask)
 {
-    g_streamBufferMask = 0;
-    return 0;
+    int i;
+    for (i = 0; i < 4; i++) {
+        if (mask & (1 << i)) {
+            PadSlotTable[i].repeatEnabled = 0;
+            PadSlotTable[i].repeatFlags = 0;
+        }
+    }
 }
-
-extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 
 /**
  * @note Address: 0x8012ECD4
@@ -44,20 +48,15 @@ DvdStreamStatusCallback SetDvdStreamStatusCallback(DvdStreamStatusCallback newCa
 }
 
 /**
- * @note Address: 0x8012ECE4
- * @note Size: 0x80
+ * @note Address: 0x8012ECC4
+ * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Clears the repeatEnabled/repeatFlags fields on every PadSlotTable entry
- * whose bit is set in `mask`.
+ * Clears g_streamBufferMask to 0 (real meaning unconfirmed - a startup/boot
+ * flag byte). Always returns 0; the unnamed int parameter is unused.
  */
-void ClearPadSlotFlags(u32 mask)
+int ClearStartupFlag(int)
 {
-    int i;
-    for (i = 0; i < 4; i++) {
-        if (mask & (1 << i)) {
-            PadSlotTable[i].repeatEnabled = 0;
-            PadSlotTable[i].repeatFlags = 0;
-        }
-    }
+    g_streamBufferMask = 0;
+    return 0;
 }

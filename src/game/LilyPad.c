@@ -31,114 +31,195 @@
 #include "game/AlignedMtx44.h"
 #include "game/RotatePoint.h"
 
+/**
+ * @note Address: 0x80053FE0
+ * @note Size: 0x28C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * The Lily Pad's swing out (see HitLilyPad): the pad turns its
+ * `rider` about `extra->axis` and Y by the eased fraction of the swing's
+ * total angles, the rider's own basis and position following. Once the
+ * timer reaches the duration it runs the actor's event 2, turns the
+ * actor's saved basis and axis a final time by the whole Y turn, copies
+ * the rider's basis and moves the rider's offset about the actor by the same
+ * turn, and sets state 4. Always returns 1.
+ */
+s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
+    Actor *rider = extra->rider;
+    AlignedMtx44 both;
+    AlignedMtx44 turn;
+    AlignedMtx44 shift;
+    AlignedMtx44 axisMtx;
+    AlignedMtx44 yMtx;
+    Vec moved;
+    Vec delta;
+    f32 t;
+
+    extra->timer = extra->timer + scene->frameDt;
+    if (extra->timer >= extra->duration) {
+        extra->timer = 0.0f;
+        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
+            StartKeroEvent(g_scene->vm, actor->unk18, actor, 2);
+        }
+        RotYToMtx44(turn.m, extra->turn);
+        RotateVectors(turn.m, extra->riderStartRot, extra->baseRot, 3);
+        extra->riderRot[0].x = rider->rot[0].x;
+        extra->riderRot[0].y = rider->rot[0].y;
+        extra->riderRot[0].z = rider->rot[0].z;
+        extra->riderRot[1].x = rider->rot[1].x;
+        extra->riderRot[1].y = rider->rot[1].y;
+        extra->riderRot[1].z = rider->rot[1].z;
+        extra->riderRot[2].x = rider->rot[2].x;
+        extra->riderRot[2].y = rider->rot[2].y;
+        extra->riderRot[2].z = rider->rot[2].z;
+        RotYToMtx44(turn.m, extra->turn);
+        RotatePoint(&extra->axis, &extra->axis, turn.m);
+        Mtx44Identity(shift.m);
+        shift.m[3][0] = -actor->pos.x;
+        shift.m[3][1] = -actor->pos.y;
+        shift.m[3][2] = -actor->pos.z;
+        ConcatMtx44(turn.m, shift.m, turn.m);
+        shift.m[3][0] = actor->pos.x;
+        shift.m[3][1] = actor->pos.y;
+        shift.m[3][2] = actor->pos.z;
+        ConcatMtx44(turn.m, turn.m, shift.m);
+        TransformPoint(&extra->riderOffset, &extra->riderOffset, turn.m);
+        extra->state = 4;
+        return 1;
+    }
+    t = EvaluateEasingCurve(1, extra->timer, extra->duration);
+    AxisAngleToMtx44(axisMtx.m, &extra->axis, extra->swingAngle * t);
+    RotYToMtx44(yMtx.m, extra->turn * t);
+    ConcatMtx44(both.m, axisMtx.m, yMtx.m);
+    RotateVectors(both.m, actor->rot, extra->riderStartRot, 3);
+    actor->flags |= ACTOR_FLAG_ROTATED;
+    SubVec(&delta, &extra->riderOffset, &actor->pos);
+    TransformPoint(&moved, &delta, both.m);
+    AddVec(&rider->pos, &actor->pos, &moved);
+    RotateVectors(both.m, rider->rot, extra->riderRot, 3);
+    rider->flags |= ACTOR_FLAG_ROTATED;
+    return 1;
+}
 
 /**
- * @note Address: 0x80053664
- * @note Size: 0x30C
- * @note Match: 96.59% (fuzzy)
+ * @note Address: 0x80053D78
+ * @note Size: 0x268
+ * @note Match: 93.00% (fuzzy)
  *
- * A frog lands on a Lily Pad (code 0x04); `moverPos` is unused.
+ * One of game/DispatchActorHit.c's own subtype hit-handler family's per-frame
+ * state delegates - only caller is this cluster's own state machine
+ * (game/TickLilyPad.c, not yet landed), tail-called as
+ * `TickLilyPadWobble(a, self, extra)` (same `(a, self, extra)` shape as game/
+ * TickFrozoSwing.c's own sibling). `a`'s own `+0x4` is the per-frame delta
+ * time.
  *
- * Fails (returns 0) if `mover`'s own `extraData->0x0` bit `0x80` is
- * set, or `g_levelData->0x4` has bits `0x820` set, or `target`'s own
- * `extraData->0x34` (u16) is already non-zero, or `mover`'s own
- * `extraData->0x7a` state isn't 6, 14, or 15. Otherwise:
- * `SetMovementPose(mover, 8)`, computes a normalized rotation axis (a real
- * Gekko paired-single cross-product shuffle between `mover`'s and
- * `target`'s own position deltas and `g_unitAxes[1]`, same idiom as
- * game/ActorMovement.c's own documented cross-product
- * block) into `target`'s own `+0x28/+0x2c/+0x30`, then picks a base
- * angle (+-pi/2, via a dot-product-style sign test against `target`'s
- * own `+0x44/+0x48/+0x4c` and the cross-product's own pre-normalize
- * value) and adds a random jitter (`(MTRandomSmall() % 5) *
- * RandomSign()` degrees, converted to radians) to it, storing the
- * result into `target->0x24`. Forwards event 1 to `target` (flags bit
- * `0x800000` gate), then overwrites a large block of `target`'s own
- * `extraData` fields (`+0x6c/+0x70/+0x74/+0x78/+0x7c/+0x80/+0x84/+0x88/
- * +0x8c` from `target`'s own pre-overwrite `+0x48/+0x4c/+0x50/+0x54/
- * +0x58/+0x5c/+0x60/+0x64/+0x68`, and `+0x90/+0x94/+0x98/+0x9c/+0xa0/
- * +0xa4/+0xa8/+0xac/+0xb0/+0xb4/+0xb8/+0xbc` from `mover`'s own
- * `+0x38..+0x64`), sets `target->0x20` to 0.0f, sets flag bit `0x1` on
- * `target->0x36`, caches `mover` into `target->0x1c`, sets
- * `target->0x34` to 1, plays SFX `0x11c` at `target`'s own
- * position (`+0x38`) with the fixed extra float `20.0f`, and returns 1.
+ * Returns 1 ("finished") once `extra->0x20` (a timer) exceeds
+ * `7.0f * extra->0x40` (a duration field), after resetting it to 0 and
+ * advancing state to 5; returns 0 ("still running") on every other
+ * path, after the rest of this function's own work below. Otherwise
+ * computes a progress ratio and an oscillating angle; once that angle
+ * exceeds pi and `extra->0x36` bit 0 is still set, forwards event 3 (if
+ * `self`'s own flags bit `0x800000` is set) and, on `extra->0x1c`'s own
+ * cached actor: writes a derived offset into its own `extraData->0x110`
+ * sub-object's `+0x24/+0x28/+0x2c`, calls `ResetWalkerForLaunch(linked, 0,
+ * extra->0x38, -pi/4)`, clears `extra->0x36` bit 0, and clears
+ * `extra->0x1c`.
  *
- * The axis is `g_unitAxes[1] x (mover - target)` (SubVec/CrossVec); the
- * base angle's sign comes from that vector's dot with `target`'s own
- * +0x44 axis.
+ * Always (whether or not the above hit-apply ran): computes a
+ * shrinking-oscillation rotation angle from 2 nested `SinPoly` calls and
+ * builds a rotation matrix (`AxisAngleToMtx44`) around the axis cached
+ * at `extra->0x28`, applying it to `self->0x44` (a basis) into
+ * `extra->0x6c`, then marks `self` ACTOR_FLAG_ROTATED. If
+ * `extra->0x36` bit 0 is (still) set, additionally builds a
+ * rotate-about-`self`'s-own-position matrix (translate by `-self->pos`,
+ * apply the axis-angle matrix, translate back by `+self->pos`) and
+ * applies it to the linked actor's own position (`TransformPoint`) and
+ * basis (`RotateVectors` into its own `+0x90`), setting its own flags
+ * ACTOR_FLAG_ROTATED too.
  *
- * NonMatching: float constants (retail's shared pool names) and the
- * dot-product compare schedule differ.
+ * Finishes by advancing `extra->0x20` by `a->0x4` (delta time) unless
+ * the early-exit (timer threshold) path already returned.
+ *
+ * NonMatching first pass: control flow/field offsets/call arguments
+ * cross-checked against ground-truth disasm
+ * (build/GKREB2/asm/auto_01_80053970_text.s). Written as plain scalar C
+ * (retail's own real body here is ordinary scalar float math, no
+ * paired-single SIMD, confirmed via disasm).
  */
-s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
-    RenderSlotExtraData *moverExtra = mover->extraData;
-    LilyPadExtraData *targetExtra;
+s32 TickLilyPadWobble(void *a, Actor *self, void *extra) {
+    LilyPadExtraData *rec = extra;
+    f32 threshold = 7.0f * rec->settleDuration;
 
-    if (moverExtra->flags & 0x80) {
-        return 0;
+    if (rec->timer > threshold) {
+        rec->timer = 0.0f;
+        rec->state = 5;
+        return 1;
     }
-    targetExtra = target->extraData;
-    if (g_levelData->flags & 0x820) {
-        return 0;
-    }
-    if (targetExtra->state != 0) {
-        return 0;
-    }
-    if (moverExtra->pose != 6 && moverExtra->pose != 14 && moverExtra->pose != 15) {
-        return 0;
-    }
-
-    SetMovementPose(mover, 8);
 
     {
-        Vec diff;
-        Vec axis;
-        Vec heading;
-        f32 baseAngle;
-        s32 mod5;
-        s32 speed;
-        f32 jitterDeg;
+        f32 t = rec->timer / rec->settleDuration;
+        f32 angle = 3.1415927f * t * 0.5f + 1.5707964f;
 
-        SubVec(&diff, &mover->pos, &target->pos);
-        CrossVec(&g_unitAxes[1], &diff, &axis);
-        NormalizeVec3(&axis);
-        targetExtra->axis.x = axis.x;
-        targetExtra->axis.y = axis.y;
-        targetExtra->axis.z = axis.z;
+        if (angle > 3.1415927f && (rec->flags & 1) != 0) {
+            Actor *linked = rec->rider;
+            RenderSlotExtraData *linkedExtra;
+            MotionSweep *sub;
 
-        heading.x = target->rot[0].x;
-        heading.y = target->rot[0].y;
-        heading.z = target->rot[0].z;
-        if (0.0f + DotVec(&diff, &heading) > 0.0f) {
-            baseAngle = -(PI_F / 2.0f);
-        } else {
-            baseAngle = (PI_F / 2.0f);
+            if (self->flags & ACTOR_FLAG_HAS_EVENT) {
+                StartKeroEvent(g_scene->vm, self->unk18, self, 3);
+            }
+
+            linkedExtra = linked->extraData;
+            sub = linkedExtra->sweep;
+            sub->anchor.x = linked->rot[2].x;
+            sub->anchor.y = 0.0f;
+            sub->anchor.z = linked->rot[2].z;
+            ResetWalkerForLaunch(linked, 0, rec->unk38, -0.7853982f);
+            rec->flags &= ~1;
+            rec->rider = NULL;
         }
-
-        speed = RandomSign();
-        mod5 = MTRandomSmall() % 5;
-        jitterDeg = (f32) (mod5 * speed);
-        targetExtra->turn = baseAngle + jitterDeg * 3.1415927410125732f / 180.0f;
     }
 
-    if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-        StartKeroEvent(g_scene->vm, target->unk18, target, 1);
+    {
+        AlignedMtx44 axisMtx;
+        f32 t2 = rec->timer / rec->settleDuration;
+        f32 s1 = SinPoly(t2);
+        f32 s2 = SinPoly(3.1415927f * s1 * 0.5f + 1.5707964f);
+        f32 progress = rec->timer / threshold;
+        f32 rotAngle = rec->swingAngle
+                       * (2.0f * (s2 - 2.0f))
+                       * (1.0f - progress);
+
+        AxisAngleToMtx44(axisMtx.m, &rec->axis, rotAngle);
+        RotateVectors(axisMtx.m, self->rot, rec->riderStartRot, 3);
+        self->flags |= ACTOR_FLAG_ROTATED;
+
+        if (rec->flags & 1) {
+            AlignedMtx44 negTranslate;
+            AlignedMtx44 posTranslate;
+            AlignedMtx44 combined;
+            Actor *linked = rec->rider;
+
+            Mtx44Identity(negTranslate.m);
+            Mtx44Identity(posTranslate.m);
+            negTranslate.m[3][0] = -self->pos.x;
+            negTranslate.m[3][1] = -self->pos.y;
+            negTranslate.m[3][2] = -self->pos.z;
+            posTranslate.m[3][0] = self->pos.x;
+            posTranslate.m[3][1] = self->pos.y;
+            posTranslate.m[3][2] = self->pos.z;
+
+            ConcatMtx44(combined.m, negTranslate.m, axisMtx.m);
+            ConcatMtx44(negTranslate.m, combined.m, posTranslate.m);
+
+            TransformPoint(&linked->pos.x, &rec->riderOffset, negTranslate.m);
+            RotateVectors(negTranslate.m, linked->rot, rec->riderRot, 3);
+            linked->flags |= ACTOR_FLAG_ROTATED;
+        }
     }
 
-    targetExtra->riderStartRot[0] = targetExtra->baseRot[0];
-    targetExtra->riderStartRot[1] = targetExtra->baseRot[1];
-    targetExtra->riderStartRot[2] = targetExtra->baseRot[2];
-    targetExtra->riderOffset = mover->pos;
-    targetExtra->riderRot[0] = mover->rot[0];
-    targetExtra->riderRot[1] = mover->rot[1];
-    targetExtra->riderRot[2] = mover->rot[2];
-
-    targetExtra->timer = 0.0f;
-    targetExtra->flags |= 1;
-    targetExtra->rider = mover;
-    targetExtra->state = 1;
-    PlaySfxAtPositionB(0x11c, &target->pos, 20.0f);
-    return 1;
+    rec->timer += ((Scene *) a)->frameDt;
+    return 0;
 }
 
 /**
@@ -275,192 +356,110 @@ void TickLilyPad(Scene *scene, Actor *actor) {
 }
 
 /**
- * @note Address: 0x80053D78
- * @note Size: 0x268
- * @note Match: 93.00% (fuzzy)
+ * @note Address: 0x80053664
+ * @note Size: 0x30C
+ * @note Match: 96.59% (fuzzy)
  *
- * One of game/DispatchActorHit.c's own subtype hit-handler family's per-frame
- * state delegates - only caller is this cluster's own state machine
- * (game/TickLilyPad.c, not yet landed), tail-called as
- * `TickLilyPadWobble(a, self, extra)` (same `(a, self, extra)` shape as game/
- * TickFrozoSwing.c's own sibling). `a`'s own `+0x4` is the per-frame delta
- * time.
+ * A frog lands on a Lily Pad (code 0x04); `moverPos` is unused.
  *
- * Returns 1 ("finished") once `extra->0x20` (a timer) exceeds
- * `7.0f * extra->0x40` (a duration field), after resetting it to 0 and
- * advancing state to 5; returns 0 ("still running") on every other
- * path, after the rest of this function's own work below. Otherwise
- * computes a progress ratio and an oscillating angle; once that angle
- * exceeds pi and `extra->0x36` bit 0 is still set, forwards event 3 (if
- * `self`'s own flags bit `0x800000` is set) and, on `extra->0x1c`'s own
- * cached actor: writes a derived offset into its own `extraData->0x110`
- * sub-object's `+0x24/+0x28/+0x2c`, calls `ResetWalkerForLaunch(linked, 0,
- * extra->0x38, -pi/4)`, clears `extra->0x36` bit 0, and clears
- * `extra->0x1c`.
+ * Fails (returns 0) if `mover`'s own `extraData->0x0` bit `0x80` is
+ * set, or `g_levelData->0x4` has bits `0x820` set, or `target`'s own
+ * `extraData->0x34` (u16) is already non-zero, or `mover`'s own
+ * `extraData->0x7a` state isn't 6, 14, or 15. Otherwise:
+ * `SetMovementPose(mover, 8)`, computes a normalized rotation axis (a real
+ * Gekko paired-single cross-product shuffle between `mover`'s and
+ * `target`'s own position deltas and `g_unitAxes[1]`, same idiom as
+ * game/ActorMovement.c's own documented cross-product
+ * block) into `target`'s own `+0x28/+0x2c/+0x30`, then picks a base
+ * angle (+-pi/2, via a dot-product-style sign test against `target`'s
+ * own `+0x44/+0x48/+0x4c` and the cross-product's own pre-normalize
+ * value) and adds a random jitter (`(MTRandomSmall() % 5) *
+ * RandomSign()` degrees, converted to radians) to it, storing the
+ * result into `target->0x24`. Forwards event 1 to `target` (flags bit
+ * `0x800000` gate), then overwrites a large block of `target`'s own
+ * `extraData` fields (`+0x6c/+0x70/+0x74/+0x78/+0x7c/+0x80/+0x84/+0x88/
+ * +0x8c` from `target`'s own pre-overwrite `+0x48/+0x4c/+0x50/+0x54/
+ * +0x58/+0x5c/+0x60/+0x64/+0x68`, and `+0x90/+0x94/+0x98/+0x9c/+0xa0/
+ * +0xa4/+0xa8/+0xac/+0xb0/+0xb4/+0xb8/+0xbc` from `mover`'s own
+ * `+0x38..+0x64`), sets `target->0x20` to 0.0f, sets flag bit `0x1` on
+ * `target->0x36`, caches `mover` into `target->0x1c`, sets
+ * `target->0x34` to 1, plays SFX `0x11c` at `target`'s own
+ * position (`+0x38`) with the fixed extra float `20.0f`, and returns 1.
  *
- * Always (whether or not the above hit-apply ran): computes a
- * shrinking-oscillation rotation angle from 2 nested `SinPoly` calls and
- * builds a rotation matrix (`AxisAngleToMtx44`) around the axis cached
- * at `extra->0x28`, applying it to `self->0x44` (a basis) into
- * `extra->0x6c`, then marks `self` ACTOR_FLAG_ROTATED. If
- * `extra->0x36` bit 0 is (still) set, additionally builds a
- * rotate-about-`self`'s-own-position matrix (translate by `-self->pos`,
- * apply the axis-angle matrix, translate back by `+self->pos`) and
- * applies it to the linked actor's own position (`TransformPoint`) and
- * basis (`RotateVectors` into its own `+0x90`), setting its own flags
- * ACTOR_FLAG_ROTATED too.
+ * The axis is `g_unitAxes[1] x (mover - target)` (SubVec/CrossVec); the
+ * base angle's sign comes from that vector's dot with `target`'s own
+ * +0x44 axis.
  *
- * Finishes by advancing `extra->0x20` by `a->0x4` (delta time) unless
- * the early-exit (timer threshold) path already returned.
- *
- * NonMatching first pass: control flow/field offsets/call arguments
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_80053970_text.s). Written as plain scalar C
- * (retail's own real body here is ordinary scalar float math, no
- * paired-single SIMD, confirmed via disasm).
+ * NonMatching: float constants (retail's shared pool names) and the
+ * dot-product compare schedule differ.
  */
-s32 TickLilyPadWobble(void *a, Actor *self, void *extra) {
-    LilyPadExtraData *rec = extra;
-    f32 threshold = 7.0f * rec->settleDuration;
+s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
+    RenderSlotExtraData *moverExtra = mover->extraData;
+    LilyPadExtraData *targetExtra;
 
-    if (rec->timer > threshold) {
-        rec->timer = 0.0f;
-        rec->state = 5;
-        return 1;
+    if (moverExtra->flags & 0x80) {
+        return 0;
     }
+    targetExtra = target->extraData;
+    if (g_levelData->flags & 0x820) {
+        return 0;
+    }
+    if (targetExtra->state != 0) {
+        return 0;
+    }
+    if (moverExtra->pose != 6 && moverExtra->pose != 14 && moverExtra->pose != 15) {
+        return 0;
+    }
+
+    SetMovementPose(mover, 8);
 
     {
-        f32 t = rec->timer / rec->settleDuration;
-        f32 angle = 3.1415927f * t * 0.5f + 1.5707964f;
+        Vec diff;
+        Vec axis;
+        Vec heading;
+        f32 baseAngle;
+        s32 mod5;
+        s32 speed;
+        f32 jitterDeg;
 
-        if (angle > 3.1415927f && (rec->flags & 1) != 0) {
-            Actor *linked = rec->rider;
-            RenderSlotExtraData *linkedExtra;
-            MotionSweep *sub;
+        SubVec(&diff, &mover->pos, &target->pos);
+        CrossVec(&g_unitAxes[1], &diff, &axis);
+        NormalizeVec3(&axis);
+        targetExtra->axis.x = axis.x;
+        targetExtra->axis.y = axis.y;
+        targetExtra->axis.z = axis.z;
 
-            if (self->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, self->unk18, self, 3);
-            }
-
-            linkedExtra = linked->extraData;
-            sub = linkedExtra->sweep;
-            sub->anchor.x = linked->rot[2].x;
-            sub->anchor.y = 0.0f;
-            sub->anchor.z = linked->rot[2].z;
-            ResetWalkerForLaunch(linked, 0, rec->unk38, -0.7853982f);
-            rec->flags &= ~1;
-            rec->rider = NULL;
+        heading.x = target->rot[0].x;
+        heading.y = target->rot[0].y;
+        heading.z = target->rot[0].z;
+        if (0.0f + DotVec(&diff, &heading) > 0.0f) {
+            baseAngle = -(PI_F / 2.0f);
+        } else {
+            baseAngle = (PI_F / 2.0f);
         }
+
+        speed = RandomSign();
+        mod5 = MTRandomSmall() % 5;
+        jitterDeg = (f32) (mod5 * speed);
+        targetExtra->turn = baseAngle + jitterDeg * 3.1415927410125732f / 180.0f;
     }
 
-    {
-        AlignedMtx44 axisMtx;
-        f32 t2 = rec->timer / rec->settleDuration;
-        f32 s1 = SinPoly(t2);
-        f32 s2 = SinPoly(3.1415927f * s1 * 0.5f + 1.5707964f);
-        f32 progress = rec->timer / threshold;
-        f32 rotAngle = rec->swingAngle
-                       * (2.0f * (s2 - 2.0f))
-                       * (1.0f - progress);
-
-        AxisAngleToMtx44(axisMtx.m, &rec->axis, rotAngle);
-        RotateVectors(axisMtx.m, self->rot, rec->riderStartRot, 3);
-        self->flags |= ACTOR_FLAG_ROTATED;
-
-        if (rec->flags & 1) {
-            AlignedMtx44 negTranslate;
-            AlignedMtx44 posTranslate;
-            AlignedMtx44 combined;
-            Actor *linked = rec->rider;
-
-            Mtx44Identity(negTranslate.m);
-            Mtx44Identity(posTranslate.m);
-            negTranslate.m[3][0] = -self->pos.x;
-            negTranslate.m[3][1] = -self->pos.y;
-            negTranslate.m[3][2] = -self->pos.z;
-            posTranslate.m[3][0] = self->pos.x;
-            posTranslate.m[3][1] = self->pos.y;
-            posTranslate.m[3][2] = self->pos.z;
-
-            ConcatMtx44(combined.m, negTranslate.m, axisMtx.m);
-            ConcatMtx44(negTranslate.m, combined.m, posTranslate.m);
-
-            TransformPoint(&linked->pos.x, &rec->riderOffset, negTranslate.m);
-            RotateVectors(negTranslate.m, linked->rot, rec->riderRot, 3);
-            linked->flags |= ACTOR_FLAG_ROTATED;
-        }
+    if (target->flags & ACTOR_FLAG_HAS_EVENT) {
+        StartKeroEvent(g_scene->vm, target->unk18, target, 1);
     }
 
-    rec->timer += ((Scene *) a)->frameDt;
-    return 0;
-}
+    targetExtra->riderStartRot[0] = targetExtra->baseRot[0];
+    targetExtra->riderStartRot[1] = targetExtra->baseRot[1];
+    targetExtra->riderStartRot[2] = targetExtra->baseRot[2];
+    targetExtra->riderOffset = mover->pos;
+    targetExtra->riderRot[0] = mover->rot[0];
+    targetExtra->riderRot[1] = mover->rot[1];
+    targetExtra->riderRot[2] = mover->rot[2];
 
-/**
- * @note Address: 0x80053FE0
- * @note Size: 0x28C
- * @note Match: 100.00% (fuzzy)
- *
- * The Lily Pad's swing out (see HitLilyPad): the pad turns its
- * `rider` about `extra->axis` and Y by the eased fraction of the swing's
- * total angles, the rider's own basis and position following. Once the
- * timer reaches the duration it runs the actor's event 2, turns the
- * actor's saved basis and axis a final time by the whole Y turn, copies
- * the rider's basis and moves the rider's offset about the actor by the same
- * turn, and sets state 4. Always returns 1.
- */
-s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
-    Actor *rider = extra->rider;
-    AlignedMtx44 both;
-    AlignedMtx44 turn;
-    AlignedMtx44 shift;
-    AlignedMtx44 axisMtx;
-    AlignedMtx44 yMtx;
-    Vec moved;
-    Vec delta;
-    f32 t;
-
-    extra->timer = extra->timer + scene->frameDt;
-    if (extra->timer >= extra->duration) {
-        extra->timer = 0.0f;
-        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->unk18, actor, 2);
-        }
-        RotYToMtx44(turn.m, extra->turn);
-        RotateVectors(turn.m, extra->riderStartRot, extra->baseRot, 3);
-        extra->riderRot[0].x = rider->rot[0].x;
-        extra->riderRot[0].y = rider->rot[0].y;
-        extra->riderRot[0].z = rider->rot[0].z;
-        extra->riderRot[1].x = rider->rot[1].x;
-        extra->riderRot[1].y = rider->rot[1].y;
-        extra->riderRot[1].z = rider->rot[1].z;
-        extra->riderRot[2].x = rider->rot[2].x;
-        extra->riderRot[2].y = rider->rot[2].y;
-        extra->riderRot[2].z = rider->rot[2].z;
-        RotYToMtx44(turn.m, extra->turn);
-        RotatePoint(&extra->axis, &extra->axis, turn.m);
-        Mtx44Identity(shift.m);
-        shift.m[3][0] = -actor->pos.x;
-        shift.m[3][1] = -actor->pos.y;
-        shift.m[3][2] = -actor->pos.z;
-        ConcatMtx44(turn.m, shift.m, turn.m);
-        shift.m[3][0] = actor->pos.x;
-        shift.m[3][1] = actor->pos.y;
-        shift.m[3][2] = actor->pos.z;
-        ConcatMtx44(turn.m, turn.m, shift.m);
-        TransformPoint(&extra->riderOffset, &extra->riderOffset, turn.m);
-        extra->state = 4;
-        return 1;
-    }
-    t = EvaluateEasingCurve(1, extra->timer, extra->duration);
-    AxisAngleToMtx44(axisMtx.m, &extra->axis, extra->swingAngle * t);
-    RotYToMtx44(yMtx.m, extra->turn * t);
-    ConcatMtx44(both.m, axisMtx.m, yMtx.m);
-    RotateVectors(both.m, actor->rot, extra->riderStartRot, 3);
-    actor->flags |= ACTOR_FLAG_ROTATED;
-    SubVec(&delta, &extra->riderOffset, &actor->pos);
-    TransformPoint(&moved, &delta, both.m);
-    AddVec(&rider->pos, &actor->pos, &moved);
-    RotateVectors(both.m, rider->rot, extra->riderRot, 3);
-    rider->flags |= ACTOR_FLAG_ROTATED;
+    targetExtra->timer = 0.0f;
+    targetExtra->flags |= 1;
+    targetExtra->rider = mover;
+    targetExtra->state = 1;
+    PlaySfxAtPositionB(0x11c, &target->pos, 20.0f);
     return 1;
 }

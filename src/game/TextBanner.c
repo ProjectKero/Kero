@@ -34316,6 +34316,10 @@ static CurveChannel sPlanet4TitleItGlyph07[5] = {
     {4, 47, sPlanet4TitleItKeys38},
 };
 
+typedef struct {
+    f32 x, y;
+} BannerScale;
+
 /* Writes each glyph's four corners at the current frame to `out`, 8 floats
  * a glyph: its position channel scaled by posScale and offset by the anchor
  * (y flipped), plus its corner channels scaled by quadScale. */
@@ -34345,184 +34349,6 @@ static inline void EvaluateCorners(TextBanner *banner, f32 *out) {
     }
 }
 
-/**
- * @note Address: 0x800A1BE0
- * @note Size: 0x28C
- * @note Match: 100% (fuzzy)
- *
- * Evaluates every glyph at the current frame - its position channel scaled
- * by posScale and offset by the anchor (y flipped), its four corner channels
- * scaled by quadScale - then draws `quadCount` of them as quads textured
- * from `texture` with `uvRects`.
- */
-void DrawTextBanner(TextBanner *banner, void *texture, FloatUvUvCorners *uvRects, s32 quadCount, f32 depth) {
-    f32 corners[50][8];
-    f32 *quad;
-    s32 i;
-
-    EvaluateCorners(banner, corners[0]);
-
-    BindTextTexture(((s32 *) texture)[2]);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5U);
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0U);
-    FlushChannelState();
-
-    GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-    quad = corners[0];
-    for (i = 0; i < quadCount; i++) {
-        GXPosition3f32(quad[0], quad[1], depth);
-        GXTexCoord2s16(uvRects->u0, uvRects->v0);
-        GXPosition3f32(quad[2], quad[3], depth);
-        GXTexCoord2s16(uvRects->u1, uvRects->v0);
-        GXPosition3f32(quad[4], quad[5], depth);
-        GXTexCoord2s16(uvRects->u1, uvRects->v1);
-        GXPosition3f32(quad[6], quad[7], depth);
-        GXTexCoord2s16(uvRects->u0, uvRects->v1);
-        quad += 8;
-        uvRects++;
-    }
-    GXEnd();
-}
-
-/**
- * @note Address: 0x800A1E6C
- * @note Size: 0x30
- * @note Match: 100% (fuzzy)
- *
- * TRUE when the banner has an animation with glyphs.
- */
-s32 IsTextBannerActive(TextBanner *banner) {
-    if ((banner != NULL) && (banner->anim != 0) && (banner->count != 0)) {
-        return 1;
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x800A1E9C
- * @note Size: 0xB0
- * @note Match: 100% (fuzzy)
- *
- * TRUE once every channel of every glyph is past its last key (a NULL
- * banner counts as finished).
- */
-s32 IsTextBannerFinished(TextBanner *banner) {
-    if (banner != NULL) {
-        s32 count = banner->count;
-        s32 threshold = (s32) (30.0f * banner->elapsed);
-        s32 i;
-
-        for (i = 0; i < count; i++) {
-            if (banner->glyphs[i][0].lastFrame > threshold) {
-                return FALSE;
-            }
-            if (banner->glyphs[i][1].lastFrame > threshold) {
-                return FALSE;
-            }
-            if (banner->glyphs[i][2].lastFrame > threshold) {
-                return FALSE;
-            }
-            if (banner->glyphs[i][3].lastFrame > threshold) {
-                return FALSE;
-            }
-            if (banner->glyphs[i][4].lastFrame > threshold) {
-                return FALSE;
-            }
-        }
-    }
-    return TRUE;
-}
-
-/**
- * @note Address: 0x800A1F4C
- * @note Size: 0x168
- * @note Match: 100% (fuzzy)
- *
- * Writes each glyph's four corners at the current frame to `out`, 8 floats
- * a glyph, laid out as DrawTextBanner draws them.
- */
-void EvaluateTextBannerCorners(TextBanner *banner, f32 *out) {
-    f32 frame = 30.0f * banner->elapsed;
-    s32 i;
-
-    for (i = 0; i < banner->count; i++) {
-        f32 values[5][6];
-        s32 c;
-
-        for (c = 0; c < 5; c++) {
-            EvaluateCurveChannel(&banner->glyphs[i][c], 6, values[c], frame);
-        }
-        values[0][0] = values[0][0] * banner->posScale + banner->x;
-        values[0][1] = -values[0][1] * banner->posScale + banner->y;
-
-        out[0] = banner->quadScale * values[1][0] + values[0][0];
-        out[1] = -(banner->quadScale * values[1][1] - values[0][1]);
-        out[2] = banner->quadScale * values[2][0] + values[0][0];
-        out[3] = -(banner->quadScale * values[2][1] - values[0][1]);
-        out[4] = banner->quadScale * values[3][0] + values[0][0];
-        out[5] = -(banner->quadScale * values[3][1] - values[0][1]);
-        out[6] = banner->quadScale * values[4][0] + values[0][0];
-        out[7] = -(banner->quadScale * values[4][1] - values[0][1]);
-        out += 8;
-    }
-}
-
-/**
- * @note Address: 0x800A20B4
- * @note Size: 0x18
- * @note Match: 100% (fuzzy)
- *
- * Advances the banner's clock by `dt` seconds.
- */
-void AdvanceTextBanner(TextBanner *banner, f32 dt) {
-    if (banner != NULL) {
-        banner->elapsed += dt;
-    }
-}
-
-/**
- * @note Address: 0x800A20CC
- * @note Size: 0xC
- * @note Match: 100% (fuzzy)
- */
-void SetTextBannerAnchor(TextBanner *banner, f32 x, f32 y) {
-    banner->x = x;
-    banner->y = y;
-}
-
-/**
- * @note Address: 0x800A20D8
- * @note Size: 0x34
- * @note Match: 100% (fuzzy)
- *
- * Appends a glyph (5 curve channels) while there is room.
- */
-BOOL AddTextBannerGlyph(TextBanner *banner, CurveChannel *glyph) {
-    u16 count = banner->count;
-    u16 capacity = banner->capacity;
-
-    if (count < capacity) {
-        banner->count = count + 1;
-        banner->glyphs[count] = glyph;
-        return TRUE;
-    }
-    return FALSE;
-}
-
-/**
- * @note Address: 0x800A210C
- * @note Size: 0x8
- * @note Match: 100% (fuzzy)
- */
-s32 GetTextBannerAnim(TextBanner *banner) {
-    return banner->anim;
-}
-
 static inline void ResetTextBanner(TextBanner *banner) {
     memset(banner, 0, sizeof(TextBanner));
     banner->capacity = 25;
@@ -34530,13 +34356,34 @@ static inline void ResetTextBanner(TextBanner *banner) {
     banner->posScale = 1.0f;
 }
 
-typedef struct {
-    f32 x, y;
-} BannerScale;
-
 static inline void SetTextBannerScales(TextBanner *banner, f32 posScale, f32 quadScale) {
     banner->posScale = posScale;
     banner->quadScale = quadScale;
+}
+
+/**
+ * @note Address: 0x800A4AD8
+ * @note Size: 0x58
+ * @note Match: 100% (fuzzy)
+ */
+TextBanner *AllocTextBanner(void) {
+    TextBanner *banner = (TextBanner *) Z_Malloc(sizeof(TextBanner));
+
+    if (banner != NULL) {
+        ResetTextBanner(banner);
+    }
+    return banner;
+}
+
+/**
+ * @note Address: 0x800A4AB0
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ */
+void FreeTextBanner(TextBanner *banner) {
+    if (banner != NULL) {
+        Z_Free(banner);
+    }
 }
 
 /**
@@ -35579,26 +35426,179 @@ void SetTextBannerAnim(TextBanner *banner, s32 anim, s32 vs) {
 }
 
 /**
- * @note Address: 0x800A4AB0
- * @note Size: 0x28
+ * @note Address: 0x800A210C
+ * @note Size: 0x8
  * @note Match: 100% (fuzzy)
  */
-void FreeTextBanner(TextBanner *banner) {
+s32 GetTextBannerAnim(TextBanner *banner) {
+    return banner->anim;
+}
+
+/**
+ * @note Address: 0x800A20D8
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
+ *
+ * Appends a glyph (5 curve channels) while there is room.
+ */
+BOOL AddTextBannerGlyph(TextBanner *banner, CurveChannel *glyph) {
+    u16 count = banner->count;
+    u16 capacity = banner->capacity;
+
+    if (count < capacity) {
+        banner->count = count + 1;
+        banner->glyphs[count] = glyph;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/**
+ * @note Address: 0x800A20CC
+ * @note Size: 0xC
+ * @note Match: 100% (fuzzy)
+ */
+void SetTextBannerAnchor(TextBanner *banner, f32 x, f32 y) {
+    banner->x = x;
+    banner->y = y;
+}
+
+/**
+ * @note Address: 0x800A20B4
+ * @note Size: 0x18
+ * @note Match: 100% (fuzzy)
+ *
+ * Advances the banner's clock by `dt` seconds.
+ */
+void AdvanceTextBanner(TextBanner *banner, f32 dt) {
     if (banner != NULL) {
-        Z_Free(banner);
+        banner->elapsed += dt;
     }
 }
 
 /**
- * @note Address: 0x800A4AD8
- * @note Size: 0x58
+ * @note Address: 0x800A1F4C
+ * @note Size: 0x168
  * @note Match: 100% (fuzzy)
+ *
+ * Writes each glyph's four corners at the current frame to `out`, 8 floats
+ * a glyph, laid out as DrawTextBanner draws them.
  */
-TextBanner *AllocTextBanner(void) {
-    TextBanner *banner = (TextBanner *) Z_Malloc(sizeof(TextBanner));
+void EvaluateTextBannerCorners(TextBanner *banner, f32 *out) {
+    f32 frame = 30.0f * banner->elapsed;
+    s32 i;
 
-    if (banner != NULL) {
-        ResetTextBanner(banner);
+    for (i = 0; i < banner->count; i++) {
+        f32 values[5][6];
+        s32 c;
+
+        for (c = 0; c < 5; c++) {
+            EvaluateCurveChannel(&banner->glyphs[i][c], 6, values[c], frame);
+        }
+        values[0][0] = values[0][0] * banner->posScale + banner->x;
+        values[0][1] = -values[0][1] * banner->posScale + banner->y;
+
+        out[0] = banner->quadScale * values[1][0] + values[0][0];
+        out[1] = -(banner->quadScale * values[1][1] - values[0][1]);
+        out[2] = banner->quadScale * values[2][0] + values[0][0];
+        out[3] = -(banner->quadScale * values[2][1] - values[0][1]);
+        out[4] = banner->quadScale * values[3][0] + values[0][0];
+        out[5] = -(banner->quadScale * values[3][1] - values[0][1]);
+        out[6] = banner->quadScale * values[4][0] + values[0][0];
+        out[7] = -(banner->quadScale * values[4][1] - values[0][1]);
+        out += 8;
     }
-    return banner;
+}
+
+/**
+ * @note Address: 0x800A1E9C
+ * @note Size: 0xB0
+ * @note Match: 100% (fuzzy)
+ *
+ * TRUE once every channel of every glyph is past its last key (a NULL
+ * banner counts as finished).
+ */
+s32 IsTextBannerFinished(TextBanner *banner) {
+    if (banner != NULL) {
+        s32 count = banner->count;
+        s32 threshold = (s32) (30.0f * banner->elapsed);
+        s32 i;
+
+        for (i = 0; i < count; i++) {
+            if (banner->glyphs[i][0].lastFrame > threshold) {
+                return FALSE;
+            }
+            if (banner->glyphs[i][1].lastFrame > threshold) {
+                return FALSE;
+            }
+            if (banner->glyphs[i][2].lastFrame > threshold) {
+                return FALSE;
+            }
+            if (banner->glyphs[i][3].lastFrame > threshold) {
+                return FALSE;
+            }
+            if (banner->glyphs[i][4].lastFrame > threshold) {
+                return FALSE;
+            }
+        }
+    }
+    return TRUE;
+}
+
+/**
+ * @note Address: 0x800A1E6C
+ * @note Size: 0x30
+ * @note Match: 100% (fuzzy)
+ *
+ * TRUE when the banner has an animation with glyphs.
+ */
+s32 IsTextBannerActive(TextBanner *banner) {
+    if ((banner != NULL) && (banner->anim != 0) && (banner->count != 0)) {
+        return 1;
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x800A1BE0
+ * @note Size: 0x28C
+ * @note Match: 100% (fuzzy)
+ *
+ * Evaluates every glyph at the current frame - its position channel scaled
+ * by posScale and offset by the anchor (y flipped), its four corner channels
+ * scaled by quadScale - then draws `quadCount` of them as quads textured
+ * from `texture` with `uvRects`.
+ */
+void DrawTextBanner(TextBanner *banner, void *texture, FloatUvUvCorners *uvRects, s32 quadCount, f32 depth) {
+    f32 corners[50][8];
+    f32 *quad;
+    s32 i;
+
+    EvaluateCorners(banner, corners[0]);
+
+    BindTextTexture(((s32 *) texture)[2]);
+    ClearVtxDesc(0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5U);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0U);
+    FlushChannelState();
+
+    GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
+    quad = corners[0];
+    for (i = 0; i < quadCount; i++) {
+        GXPosition3f32(quad[0], quad[1], depth);
+        GXTexCoord2s16(uvRects->u0, uvRects->v0);
+        GXPosition3f32(quad[2], quad[3], depth);
+        GXTexCoord2s16(uvRects->u1, uvRects->v0);
+        GXPosition3f32(quad[4], quad[5], depth);
+        GXTexCoord2s16(uvRects->u1, uvRects->v1);
+        GXPosition3f32(quad[6], quad[7], depth);
+        GXTexCoord2s16(uvRects->u0, uvRects->v1);
+        quad += 8;
+        uvRects++;
+    }
+    GXEnd();
 }

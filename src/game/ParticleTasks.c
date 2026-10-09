@@ -33,127 +33,176 @@ TaskManager *g_taskManager;
 Vec g_particleGravity[2] = { { 0.0f, -9.8f, 0.0f }, { 0.0f, 0.0f, 0.0f } };
 
 /**
- * @note Address: 0x80136270
- * @note Size: 0x198
- * @note Match: 97.70% (fuzzy)
+ * @note Address: 0x80137018
+ * @note Size: 0xA0
+ * @note Match: 100% (fuzzy)
  *
- * Allocates a task with room for `count` elements of `stride` bytes after
- * its 0x110-byte header and registers it in the first free entry of
- * g_taskManager's pool. Returns NULL if there is no manager or no free
- * entry (without allocating), or if the allocation fails (leaving the entry
- * free).
- *
- * The zeroed task gets `tick` at +0x10, `userData` at +0x14 and -1 at +0x4;
- * `initVec`, if given, is copied to both +0x88 and +0x7C. `count` and
- * `stride` are stored at +0xE/+0x1A, 0x70-byte elements have their first
- * float set to -1.0f, and +0xA0 is set to the identity matrix.
- *
- * NonMatching: count, the allocation size and the task pointer get a
- * rotation of r27-r29.
+ * Draws a value around `value`: unless `rate` is exactly zero, adds `rate *
+ * MTRandomFloat()`, then clamps the result to [min, max]. Everything that
+ * gives a spawned object a random size, lifetime or color uses it.
  */
-void *AllocTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData, u32 stride) {
+f32 IntegrateClampedValue(f32 value, f32 rate, f32 min, f32 max) {
+    f32 result = value;
+
+    if (0.0f != rate) {
+        result += rate * MTRandomFloat();
+    }
+    if (result < min) {
+        result = min;
+    } else if (result > max) {
+        result = max;
+    }
+    return result;
+}
+
+/**
+ * @note Address: 0x80136918
+ * @note Size: 0x700
+ * @note Match: 99.98% (fuzzy)
+ *
+ * Runs a ParticleTask as an emitter. Its own tick, if it has one, goes first
+ * (a negative result ends the task and returns 0, zero skips the rest);
+ * then the particles are stepped (StepParticleTask) and the emission owed
+ * this frame is worked out from emitRate and the unspent fraction in
+ * emitAccum. Unless PARTICLE_TASK_PAUSED, that many free slots are started:
+ * each takes a lifetime, a color, a size, a gravity scale and a roll
+ * drawn from the task's ranges (IntegrateClampedValue), the rates that
+ * carry them to their end values over the lifetime, a position at a random
+ * point of the way the emitter moved since last time (jittered by `radius`),
+ * and a velocity picked inside the spawn cone and scaled by a drawn speed.
+ * Returns 0 if the task's tick ended it, 1 otherwise.
+ *
+ * NonMatching: one fused multiply-add, in rollRate, has its operands the other
+ * way round (retail multiplies the spread by 0.5f with the spread first).
+ */
+s32 UpdateParticleEmitter(ParticleTask *task, f32 dt) {
+    s32 spawn;
+    s32 i;
+    f32 owed;
+    TaskParticle *p;
+    Vec emitVel;
+
+    if (task->tick != NULL) {
+        s32 result = task->tick(task, dt);
+
+        if (result < 0) {
+            return 0;
+        }
+        if (result == 0) {
+            goto done;
+        }
+    }
+
+    task->liveCount = StepParticleTask(task, dt);
+    owed = (f32) task->emitRate * dt + task->emitAccum;
+    spawn = (s32) owed;
+    if (task->bounds != NULL && !(task->flags & PARTICLE_TASK_FIXED_POS)) {
+        task->pos = task->bounds->pos;
+    }
+    if (!(task->flags & PARTICLE_TASK_PAUSED)) {
+        task->emitAccum = owed - (f32) spawn;
+        SubVec(&emitVel, &task->pos, &task->prevPos);
+        ScaleVec(&emitVel, &emitVel, 1.0f / dt);
+    } else {
+        task->emitAccum = owed;
+        spawn = 0;
+    }
+
+    p = task->particles;
+    for (i = 0; spawn > 0 && i < task->count; i++, p++) {
+        f32 invLife;
+        f32 azimuth;
+        f32 elevation;
+        f32 elevationSin;
+        f32 elevationCos;
+        f32 azimuthSin;
+        f32 azimuthCos;
+
+        if (p->age >= 0.0f) {
+            continue;
+        }
+        p->age = 0.0f;
+        p->lifetime = IntegrateClampedValue(task->life, task->lifeSpread, 0.01f, 10.0f);
+        invLife = 1.0f / p->lifetime;
+        p->color[0] = IntegrateClampedValue(task->colorStart[0], task->colorSpread[0], 0.0f, 1.0f);
+        p->color[1] = IntegrateClampedValue(task->colorStart[1], task->colorSpread[1], 0.0f, 1.0f);
+        p->color[2] = IntegrateClampedValue(task->colorStart[2], task->colorSpread[2], 0.0f, 1.0f);
+        p->color[3] = IntegrateClampedValue(task->colorStart[3], task->colorSpread[3], 0.0f, 1.0f);
+        SubScaleFloat4(p->colorStep, task->colorEnd, p->color, invLife);
+        p->size = IntegrateClampedValue(task->size, task->sizeSpread, 0.001f, 10.0f);
+        p->sizeRate = invLife * (task->sizeEnd - p->size);
+        p->gravityScale = 9.8f * IntegrateClampedValue(task->gravity, task->gravitySpread, -5.0f, 5.0f);
+        p->gravityRate = invLife * (9.8f * task->gravityEnd - p->gravityScale);
+        p->roll = IntegrateClampedValue(task->roll, task->rollSpread, -PI_F, PI_F);
+        p->rollRate = task->rollSpread * 0.5f + task->rollSpread * MTRandomFloat();
+
+        ScaleAddVec(&p->pos, &emitVel, dt * MTRandomFloat(), &task->prevPos);
+        p->prevPos = task->pos;
+
+        azimuth = 2.0f * (PI_F * MTRandomFloat());
+        elevation = (PI_F * fabsf(task->cone)) / 180.0f;
+        if (!(task->flags & PARTICLE_TASK_CONE_EDGE)) {
+            elevation *= MTRandomFloat();
+        }
+        SinCosPoly(&elevationSin, &elevationCos, elevation);
+        SinCosPoly(&azimuthSin, &azimuthCos, azimuth);
+        p->velocity.x = elevationSin * azimuthSin;
+        p->velocity.y = elevationCos;
+        p->velocity.z = elevationSin * azimuthCos;
+        if (task->cone < 0.0f) {
+            p->velocity.x = -p->velocity.x;
+            p->velocity.y = -p->velocity.y;
+            p->velocity.z = -p->velocity.z;
+        }
+
+        if (fabsf(task->radius) > 0.0f) {
+            if (!(task->flags & PARTICLE_TASK_JITTER_ALONG_VELOCITY)) {
+                p->pos.x = task->radius * (0.5f - MTRandomFloat()) + p->pos.x;
+                p->pos.y = task->radius * (0.5f - MTRandomFloat()) + p->pos.y;
+                p->pos.z = task->radius * (0.5f - MTRandomFloat()) + p->pos.z;
+            } else {
+                ScaleAddVec(&p->pos, &p->velocity, task->radius, &p->pos);
+            }
+        }
+        if (task->flags & PARTICLE_TASK_ROTATE_VELOCITY) {
+            RotatePoint(&p->velocity, &p->velocity, task->transform);
+        }
+
+        ScaleVec(&p->velocity, &p->velocity, IntegrateClampedValue(task->speed, task->speedSpread, 0.0f, 250.0f));
+        spawn--;
+        task->liveCount++;
+    }
+
+    task->prevPos = task->pos;
+done:
+    return 1;
+}
+
+/**
+ * @note Address: 0x8013689C
+ * @note Size: 0x7C
+ * @note Match: 100% (fuzzy)
+ *
+ * Writes the texture-cache handle of the task manager's texture slot
+ * `slot` into `ctx`+4, loading the texture (unbound) first if needed; -1
+ * if the manager isn't allocated or the slot is empty. Called by
+ * SetActorTexturedBlendState and SetMessageBlendState before binding.
+ */
+void ResolveTaskManagerTexture(void *ctx, s32 slot) {
     TaskManager *manager = g_taskManager;
-    s32 maxSlots;
-    s32 index;
+    TextureCacheEntry *texture;
+    s32 result;
 
-    if (manager != NULL) {
-        maxSlots = manager->taskCount;
-
-        for (index = 0; index < maxSlots; index++) {
-            if (manager->tasks[index] == NULL) {
-                u32 size = count * stride + 0x110;
-                ParticleTask *task = Z_Malloc(size);
-
-                if (task != NULL) {
-                    memset(task, 0, size);
-                    task->tick = tick;
-                    task->hook = (void *) userData;
-                    task->texture = -1;
-
-                    if (initVec != NULL) {
-                        task->pos = *(Vec *) initVec;
-                        task->prevPos = task->pos;
-                    }
-
-                    task->count = count;
-                    task->stride = stride;
-
-                    if (stride == 0x70) {
-                        s32 i;
-                        for (i = 0; i < count; i++) {
-                            task->particles[i].age = -1.0f;
-                        }
-                    }
-
-                    Mtx44Identity(task->transform);
-                }
-                manager->tasks[index] = task;
-
-                return manager->tasks[index];
-            }
+    if (manager != NULL && (texture = manager->textures[slot]) != NULL) {
+        if (texture->handle == -1) {
+            LoadTextureCacheEntry(texture, 0, 0);
         }
+        result = manager->textures[slot]->handle;
+    } else {
+        result = -1;
     }
 
-    return NULL;
-}
-
-/**
- * @note Address: 0x80136408
- * @note Size: 0xB0
- * @note Match: 100% (fuzzy)
- *
- * Empties g_taskManager for the next scene: frees every pooled task and
- * unloads and clears every texture slot. Called from ResetScene.
- */
-void ResetTaskManager(void) {
-    TaskManager *manager;
-
-    if ((manager = g_taskManager) != NULL) {
-        s32 i;
-
-        for (i = 0; i < manager->taskCount; i++) {
-            if (manager->tasks[i] != NULL) {
-                Z_Free(manager->tasks[i]);
-                manager->tasks[i] = NULL;
-            }
-        }
-
-        for (i = 0; i < 8; i++) {
-            if (manager->textures[i] != NULL) {
-                ResetResourceSlotToUnloaded(manager->textures[i]);
-                manager->textures[i] = NULL;
-            }
-        }
-    }
-}
-
-/**
- * @note Address: 0x801364B8
- * @note Size: 0x8C
- * @note Match: 100% (fuzzy)
- *
- * Allocates a zeroed task manager with room for `count` tasks, clears its
- * texture slots and installs it as g_taskManager (NULL on allocation
- * failure). Called once from InitScene.
- */
-TaskManager *AllocTaskManager(s32 count) {
-    s32 size = count * sizeof(void *) + sizeof(TaskManager);
-    TaskManager *mgr = Z_Malloc(size);
-
-    if (mgr != NULL) {
-        memset(mgr, 0, size);
-        mgr->taskCount = count;
-        mgr->textures[0] = NULL;
-        mgr->textures[1] = NULL;
-        mgr->textures[2] = NULL;
-        mgr->textures[3] = NULL;
-        mgr->textures[4] = NULL;
-        mgr->textures[5] = NULL;
-        mgr->textures[6] = NULL;
-        mgr->textures[7] = NULL;
-    }
-    g_taskManager = mgr;
-    return mgr;
+    ((ParticleTask *) ctx)->texture = result;
 }
 
 /**
@@ -303,179 +352,125 @@ s32 StepParticleTask(ParticleTask *task, f32 dt) {
 }
 
 /**
- * @note Address: 0x8013689C
- * @note Size: 0x7C
+ * @note Address: 0x801364B8
+ * @note Size: 0x8C
  * @note Match: 100% (fuzzy)
  *
- * Writes the texture-cache handle of the task manager's texture slot
- * `slot` into `ctx`+4, loading the texture (unbound) first if needed; -1
- * if the manager isn't allocated or the slot is empty. Called by
- * SetActorTexturedBlendState and SetMessageBlendState before binding.
+ * Allocates a zeroed task manager with room for `count` tasks, clears its
+ * texture slots and installs it as g_taskManager (NULL on allocation
+ * failure). Called once from InitScene.
  */
-void ResolveTaskManagerTexture(void *ctx, s32 slot) {
-    TaskManager *manager = g_taskManager;
-    TextureCacheEntry *texture;
-    s32 result;
+TaskManager *AllocTaskManager(s32 count) {
+    s32 size = count * sizeof(void *) + sizeof(TaskManager);
+    TaskManager *mgr = Z_Malloc(size);
 
-    if (manager != NULL && (texture = manager->textures[slot]) != NULL) {
-        if (texture->handle == -1) {
-            LoadTextureCacheEntry(texture, 0, 0);
-        }
-        result = manager->textures[slot]->handle;
-    } else {
-        result = -1;
+    if (mgr != NULL) {
+        memset(mgr, 0, size);
+        mgr->taskCount = count;
+        mgr->textures[0] = NULL;
+        mgr->textures[1] = NULL;
+        mgr->textures[2] = NULL;
+        mgr->textures[3] = NULL;
+        mgr->textures[4] = NULL;
+        mgr->textures[5] = NULL;
+        mgr->textures[6] = NULL;
+        mgr->textures[7] = NULL;
     }
-
-    ((ParticleTask *) ctx)->texture = result;
-}
-
-/* Deferred code generation emits this file's functions in reverse
- * definition order (IntegrateClampedValue is inlined into the emitter and
- * emitted after it), so IntegrateClampedValue is defined first. */
-#pragma defer_codegen on
-
-/**
- * @note Address: 0x80137018
- * @note Size: 0xA0
- * @note Match: 100% (fuzzy)
- *
- * Draws a value around `value`: unless `rate` is exactly zero, adds `rate *
- * MTRandomFloat()`, then clamps the result to [min, max]. Everything that
- * gives a spawned object a random size, lifetime or color uses it.
- */
-f32 IntegrateClampedValue(f32 value, f32 rate, f32 min, f32 max) {
-    f32 result = value;
-
-    if (0.0f != rate) {
-        result += rate * MTRandomFloat();
-    }
-    if (result < min) {
-        result = min;
-    } else if (result > max) {
-        result = max;
-    }
-    return result;
+    g_taskManager = mgr;
+    return mgr;
 }
 
 /**
- * @note Address: 0x80136918
- * @note Size: 0x700
- * @note Match: 99.98% (fuzzy)
+ * @note Address: 0x80136408
+ * @note Size: 0xB0
+ * @note Match: 100% (fuzzy)
  *
- * Runs a ParticleTask as an emitter. Its own tick, if it has one, goes first
- * (a negative result ends the task and returns 0, zero skips the rest);
- * then the particles are stepped (StepParticleTask) and the emission owed
- * this frame is worked out from emitRate and the unspent fraction in
- * emitAccum. Unless PARTICLE_TASK_PAUSED, that many free slots are started:
- * each takes a lifetime, a color, a size, a gravity scale and a roll
- * drawn from the task's ranges (IntegrateClampedValue), the rates that
- * carry them to their end values over the lifetime, a position at a random
- * point of the way the emitter moved since last time (jittered by `radius`),
- * and a velocity picked inside the spawn cone and scaled by a drawn speed.
- * Returns 0 if the task's tick ended it, 1 otherwise.
- *
- * NonMatching: one fused multiply-add, in rollRate, has its operands the other
- * way round (retail multiplies the spread by 0.5f with the spread first).
+ * Empties g_taskManager for the next scene: frees every pooled task and
+ * unloads and clears every texture slot. Called from ResetScene.
  */
-s32 UpdateParticleEmitter(ParticleTask *task, f32 dt) {
-    s32 spawn;
-    s32 i;
-    f32 owed;
-    TaskParticle *p;
-    Vec emitVel;
+void ResetTaskManager(void) {
+    TaskManager *manager;
 
-    if (task->tick != NULL) {
-        s32 result = task->tick(task, dt);
+    if ((manager = g_taskManager) != NULL) {
+        s32 i;
 
-        if (result < 0) {
-            return 0;
-        }
-        if (result == 0) {
-            goto done;
-        }
-    }
-
-    task->liveCount = StepParticleTask(task, dt);
-    owed = (f32) task->emitRate * dt + task->emitAccum;
-    spawn = (s32) owed;
-    if (task->bounds != NULL && !(task->flags & PARTICLE_TASK_FIXED_POS)) {
-        task->pos = task->bounds->pos;
-    }
-    if (!(task->flags & PARTICLE_TASK_PAUSED)) {
-        task->emitAccum = owed - (f32) spawn;
-        SubVec(&emitVel, &task->pos, &task->prevPos);
-        ScaleVec(&emitVel, &emitVel, 1.0f / dt);
-    } else {
-        task->emitAccum = owed;
-        spawn = 0;
-    }
-
-    p = task->particles;
-    for (i = 0; spawn > 0 && i < task->count; i++, p++) {
-        f32 invLife;
-        f32 azimuth;
-        f32 elevation;
-        f32 elevationSin;
-        f32 elevationCos;
-        f32 azimuthSin;
-        f32 azimuthCos;
-
-        if (p->age >= 0.0f) {
-            continue;
-        }
-        p->age = 0.0f;
-        p->lifetime = IntegrateClampedValue(task->life, task->lifeSpread, 0.01f, 10.0f);
-        invLife = 1.0f / p->lifetime;
-        p->color[0] = IntegrateClampedValue(task->colorStart[0], task->colorSpread[0], 0.0f, 1.0f);
-        p->color[1] = IntegrateClampedValue(task->colorStart[1], task->colorSpread[1], 0.0f, 1.0f);
-        p->color[2] = IntegrateClampedValue(task->colorStart[2], task->colorSpread[2], 0.0f, 1.0f);
-        p->color[3] = IntegrateClampedValue(task->colorStart[3], task->colorSpread[3], 0.0f, 1.0f);
-        SubScaleFloat4(p->colorStep, task->colorEnd, p->color, invLife);
-        p->size = IntegrateClampedValue(task->size, task->sizeSpread, 0.001f, 10.0f);
-        p->sizeRate = invLife * (task->sizeEnd - p->size);
-        p->gravityScale = 9.8f * IntegrateClampedValue(task->gravity, task->gravitySpread, -5.0f, 5.0f);
-        p->gravityRate = invLife * (9.8f * task->gravityEnd - p->gravityScale);
-        p->roll = IntegrateClampedValue(task->roll, task->rollSpread, -PI_F, PI_F);
-        p->rollRate = task->rollSpread * 0.5f + task->rollSpread * MTRandomFloat();
-
-        ScaleAddVec(&p->pos, &emitVel, dt * MTRandomFloat(), &task->prevPos);
-        p->prevPos = task->pos;
-
-        azimuth = 2.0f * (PI_F * MTRandomFloat());
-        elevation = (PI_F * fabsf(task->cone)) / 180.0f;
-        if (!(task->flags & PARTICLE_TASK_CONE_EDGE)) {
-            elevation *= MTRandomFloat();
-        }
-        SinCosPoly(&elevationSin, &elevationCos, elevation);
-        SinCosPoly(&azimuthSin, &azimuthCos, azimuth);
-        p->velocity.x = elevationSin * azimuthSin;
-        p->velocity.y = elevationCos;
-        p->velocity.z = elevationSin * azimuthCos;
-        if (task->cone < 0.0f) {
-            p->velocity.x = -p->velocity.x;
-            p->velocity.y = -p->velocity.y;
-            p->velocity.z = -p->velocity.z;
-        }
-
-        if (fabsf(task->radius) > 0.0f) {
-            if (!(task->flags & PARTICLE_TASK_JITTER_ALONG_VELOCITY)) {
-                p->pos.x = task->radius * (0.5f - MTRandomFloat()) + p->pos.x;
-                p->pos.y = task->radius * (0.5f - MTRandomFloat()) + p->pos.y;
-                p->pos.z = task->radius * (0.5f - MTRandomFloat()) + p->pos.z;
-            } else {
-                ScaleAddVec(&p->pos, &p->velocity, task->radius, &p->pos);
+        for (i = 0; i < manager->taskCount; i++) {
+            if (manager->tasks[i] != NULL) {
+                Z_Free(manager->tasks[i]);
+                manager->tasks[i] = NULL;
             }
         }
-        if (task->flags & PARTICLE_TASK_ROTATE_VELOCITY) {
-            RotatePoint(&p->velocity, &p->velocity, task->transform);
-        }
 
-        ScaleVec(&p->velocity, &p->velocity, IntegrateClampedValue(task->speed, task->speedSpread, 0.0f, 250.0f));
-        spawn--;
-        task->liveCount++;
+        for (i = 0; i < 8; i++) {
+            if (manager->textures[i] != NULL) {
+                ResetResourceSlotToUnloaded(manager->textures[i]);
+                manager->textures[i] = NULL;
+            }
+        }
+    }
+}
+
+/**
+ * @note Address: 0x80136270
+ * @note Size: 0x198
+ * @note Match: 97.70% (fuzzy)
+ *
+ * Allocates a task with room for `count` elements of `stride` bytes after
+ * its 0x110-byte header and registers it in the first free entry of
+ * g_taskManager's pool. Returns NULL if there is no manager or no free
+ * entry (without allocating), or if the allocation fails (leaving the entry
+ * free).
+ *
+ * The zeroed task gets `tick` at +0x10, `userData` at +0x14 and -1 at +0x4;
+ * `initVec`, if given, is copied to both +0x88 and +0x7C. `count` and
+ * `stride` are stored at +0xE/+0x1A, 0x70-byte elements have their first
+ * float set to -1.0f, and +0xA0 is set to the identity matrix.
+ *
+ * NonMatching: count, the allocation size and the task pointer get a
+ * rotation of r27-r29.
+ */
+void *AllocTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData, u32 stride) {
+    TaskManager *manager = g_taskManager;
+    s32 maxSlots;
+    s32 index;
+
+    if (manager != NULL) {
+        maxSlots = manager->taskCount;
+
+        for (index = 0; index < maxSlots; index++) {
+            if (manager->tasks[index] == NULL) {
+                u32 size = count * stride + 0x110;
+                ParticleTask *task = Z_Malloc(size);
+
+                if (task != NULL) {
+                    memset(task, 0, size);
+                    task->tick = tick;
+                    task->hook = (void *) userData;
+                    task->texture = -1;
+
+                    if (initVec != NULL) {
+                        task->pos = *(Vec *) initVec;
+                        task->prevPos = task->pos;
+                    }
+
+                    task->count = count;
+                    task->stride = stride;
+
+                    if (stride == 0x70) {
+                        s32 i;
+                        for (i = 0; i < count; i++) {
+                            task->particles[i].age = -1.0f;
+                        }
+                    }
+
+                    Mtx44Identity(task->transform);
+                }
+                manager->tasks[index] = task;
+
+                return manager->tasks[index];
+            }
+        }
     }
 
-    task->prevPos = task->pos;
-done:
-    return 1;
+    return NULL;
 }

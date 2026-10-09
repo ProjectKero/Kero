@@ -22,11 +22,57 @@
 #include "game/DrawPrimitiveStreams.h"
 #include "game/SinCosPoly.h"
 
+/**
+ * @note Address: 0x80063760
+ * @note Size: 0x174
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Draws the primitives of `node`'s shape through DrawTimedShapePrimitive, skipping
+ * SHAPE_PRIMITIVE_HIDDEN ones. A node box wholly inside the view draws
+ * every primitive; one straddling it culls each primitive by its own box
+ * (unless it is the only one); one outside draws nothing. Returns the
+ * number of primitives drawn.
+ */
+s32 DrawTimedShapeNode(SceneView *view, Actor *node, ShapeTable *table, f32 time) {
+    Vec corners[8];
+    ShapeRecord *shape = table->entries[node->shapeIndex].shape;
+    ShapePrimitive *prim = &shape->firstPrimitive;
+    s32 i;
+    s32 drawn = 0;
+
+    BuildNodeLocalToWorldMtx(view->modelMtx.m, node);
+    ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
+    BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
+    SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
+    switch (ClassifyAabbCorners(corners, 6, view->planes)) {
+    case 1:
+        for (i = 0; i < shape->primitiveCount; i++) {
+            if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN)) {
+                DrawTimedShapePrimitive(node, prim, time);
+                drawn++;
+            }
+            prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
+        }
+        break;
+    case 0:
+        for (i = 0; i < shape->primitiveCount; i++) {
+            if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN)
+                && (shape->primitiveCount == 1
+                    || (BuildAabbCorners(corners, &prim->min.x, &prim->max.x, view->modelMtx.m),
+                        ClassifyAabbCorners(corners, 6, view->planes) != -1))) {
+                DrawTimedShapePrimitive(node, prim, time);
+                drawn++;
+            }
+            prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
+        }
+        break;
+    }
+    return drawn;
+}
 
 /* Built without CSE, like DrawShapePrimitive: retail recomputes each
  * repeated subexpression. */
 #pragma opt_common_subs off
-
 /**
  * @note Address: 0x80063330
  * @note Size: 0x430
@@ -151,53 +197,4 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
         g_quadDrawFns[hasColor * 9 + 18 + uvSetCount](GX_VTXFMT0, quadCount, stream);
     }
 }
-
 #pragma opt_common_subs reset
-
-/**
- * @note Address: 0x80063760
- * @note Size: 0x174
- * @note Match: 100.00% (fuzzy)
- *
- * Draws the primitives of `node`'s shape through DrawTimedShapePrimitive, skipping
- * SHAPE_PRIMITIVE_HIDDEN ones. A node box wholly inside the view draws
- * every primitive; one straddling it culls each primitive by its own box
- * (unless it is the only one); one outside draws nothing. Returns the
- * number of primitives drawn.
- */
-s32 DrawTimedShapeNode(SceneView *view, Actor *node, ShapeTable *table, f32 time) {
-    Vec corners[8];
-    ShapeRecord *shape = table->entries[node->shapeIndex].shape;
-    ShapePrimitive *prim = &shape->firstPrimitive;
-    s32 i;
-    s32 drawn = 0;
-
-    BuildNodeLocalToWorldMtx(view->modelMtx.m, node);
-    ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
-    BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
-    SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
-    switch (ClassifyAabbCorners(corners, 6, view->planes)) {
-    case 1:
-        for (i = 0; i < shape->primitiveCount; i++) {
-            if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN)) {
-                DrawTimedShapePrimitive(node, prim, time);
-                drawn++;
-            }
-            prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
-        }
-        break;
-    case 0:
-        for (i = 0; i < shape->primitiveCount; i++) {
-            if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN)
-                && (shape->primitiveCount == 1
-                    || (BuildAabbCorners(corners, &prim->min.x, &prim->max.x, view->modelMtx.m),
-                        ClassifyAabbCorners(corners, 6, view->planes) != -1))) {
-                DrawTimedShapePrimitive(node, prim, time);
-                drawn++;
-            }
-            prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
-        }
-        break;
-    }
-    return drawn;
-}

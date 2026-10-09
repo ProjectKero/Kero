@@ -39,164 +39,273 @@
 
 extern u16 kRiderAttachPoints[2];
 
+static void HoldRider(Scene *scene, Actor *actor, SalamanderExtraData *state, Actor *rider);
+static BOOL HasRootMotion(RenderSlotExtraData *extra);
+static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state);
+static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state);
+
+
 static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state);
 
 static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state);
 
 /**
- * @note Address: 0x8008C6C8
- * @note Size: 0x1C8
- * @note Match: 97.93% (fuzzy)
+ * @note Address: 0x8008DDB4
+ * @note Size: 0xC8
+ * @note Match: 100% (fuzzy)
  *
- * Tick of a water splash: steps to the next frame each time the timer passes
- * its end and hides the splash after the last; otherwise blends the frame's
- * colour toward the next one's and keeps the splash on its parent.
- *
- * NonMatching: register numbering and where the index is re-read, plus the
- * int-to-float bias constants (retail's shared @228/@230 vs
- * this compile's own copies).
+ * `parent` is a real `Actor *` (game/Actor.h) - confirmed by this
+ * function's own field reads, which land exactly on Actor's already-
+ * independently-confirmed fields: `+0x38/0x3C/0x40` (posX/Y/Z),
+ * `+0x5C/0x60/0x64` (the rotation matrix's own 3rd row), `+0x74`
+ * (extraData), `+0x10` (flags). Declared directly as the PARAMETER's own
+ * type (not an internal `Actor *parent = (Actor *) parentArg;` local) -
+ * that distinction matters: introducing an extra local regressed this
+ * previously-TRUE-100%-confirmed function to 47 real diffs by forcing
+ * an extra register shuffle (retail keeps `parent` in r30/`child` in
+ * r31; the extra-local version swapped them). Retyping the parameter
+ * itself instead reproduces retail's exact r30/r31 assignment - TRUE
+ * 100% confirmed. Sets bits
+ * 0x08000000/0x104 in parent's own flags, allocates a type-3 actor,
+ * dispatches InitCtxSubtypeAndAllocExtraData(child, ACTOR_CODE_SALAMANDER), then copies parent's position and
+ * rotation 3rd row into the child's own extra-data sub-struct at
+ * {0x5C,0x60,0x64} and {0x68,0x6C,0x70} respectively, along with a
+ * back-pointer to parent at +0x58. Links the child into
+ * parent->extraData->0x4, ORs bit 0x04000000 into parent->extraData->0,
+ * clears bit 4 from parent's own flags, and initializes the child
+ * sub-struct's +0x4C timer to 0.0f and +0x20 state byte to 9. Real
+ * extra-data field names unconfirmed. Called from game/
+ * KeroNatives_8002E934.c (0x8002EB40, part of the
+ * g_keroNatives dispatch table) as a 1-arg getter whose return
+ * value becomes dest->result.
  */
-void TickWaterSplash(Scene *scene, Actor *actor) {
-    WaterSplashExtraData *extra = (WaterSplashExtraData *) actor->extraData;
-    AlignedMtx44 mtx;
-    int i;
+Actor *SpawnSalamanderController(Actor *parent) {
+    Actor *child;
+    SalamanderExtraData *sub;
+    RenderSlotExtraData *parentSub;
 
-    extra->timer = extra->timer + scene->frameDt;
-    while (extra->timer >= 0.033333335f * (f32) extra->times[extra->index + 1]) {
-        extra->index++;
-        if (extra->index >= extra->count) {
-            actor->flags |= ACTOR_FLAG_DISABLED | 0x40;
-            return;
-        }
-    }
-    i = extra->index;
-    LerpColor(&extra->color, &extra->colors[i], &extra->colors[i + 1],
-              (extra->timer - 0.033333335f * (f32) extra->times[i]) / (0.033333335f * (f32) (extra->times[i + 1] - extra->times[i])));
-    if (extra->parent != NULL) {
-        BuildNodeLocalToWorldMtx(mtx.m, extra->parent);
-        TransformPoint(&actor->pos, &extra->offset, mtx.m);
-        actor->rot[0] = ((Actor *) extra->parent)->rot[0];
-        actor->rot[1] = ((Actor *) extra->parent)->rot[1];
-        actor->rot[2] = ((Actor *) extra->parent)->rot[2];
+    parent->flags |= ACTOR_FLAG_ROTATED | 0x104;
+    child = AllocActor(3, (s32) parent, -1);
+    InitCtxSubtypeAndAllocExtraData(child, ACTOR_CODE_SALAMANDER);
+    sub = child->extraData;
+    sub->owner = parent;
+    sub->home.x = parent->pos.x;
+    sub->home.y = parent->pos.y;
+    sub->home.z = parent->pos.z;
+    sub->homeForward.x = parent->rot[2].x;
+    sub->homeForward.y = parent->rot[2].y;
+    sub->homeForward.z = parent->rot[2].z;
+    parentSub = parent->extraData;
+    parentSub->supportNode = child;
+    parentSub->flags |= 0x04000000;
+    parent->flags &= ~ACTOR_FLAG_SOLID;
+    sub->timer = 0.0f;
+    sub->state = 9;
+    return child;
+}
+
+/**
+ * @note Address: 0x8008DD60
+ * @note Size: 0x54
+ * @note Match: 100% (fuzzy)
+ *
+ * `ctx` is a real `Actor *` (game/ Actor.h) - reaches into its own extra-data
+ * buffer and copies 3 floats (a Vec3) from `values` into one of 2 possible
+ * field slots depending on `mode`: mode==2 writes +0x74/+0x78/+0x7C, mode==1
+ * writes +0x80/+0x84/+0x88, any other mode is a no-op. A plain `switch` here
+ * (case 2 before case 1, matching m2c's own guess) reproduces retail's exact
+ * branch chain and case-body layout order - an if/else chain compiles to a
+ * different (non-matching) layout for this one, unlike some other 2-way
+ * dispatchers in this project. Only one direct `bl` caller found:
+ * `OpSlotGroundPosition` (game/KeroNatives_8002E934.c,
+ * 0x8002EAF8), which calls this at 0x8002EB2C. Real extra-data field names
+ * and which slot means "position" vs "scale"/"rotation" unconfirmed.
+ */
+void SetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
+    SalamanderExtraData *dst = ctx->extraData;
+    f32 *src = (f32 *) values;
+
+    switch (mode) {
+    case 2:
+        dst->unk74.x = src[0];
+        dst->unk74.y = src[1];
+        dst->unk74.z = src[2];
+        break;
+    case 1:
+        dst->target.x = src[0];
+        dst->target.y = src[1];
+        dst->target.z = src[2];
+        break;
     }
 }
 
 /**
- * @note Address: 0x8008C890
- * @note Size: 0x1B8
+ * @note Address: 0x8008DD40
+ * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Plays the water splash `actor` at `offset` from `parent`: shows it, puts
- * it there with the parent's orientation, and queues each frame's model on
- * its player child for that frame's time.
+ * First-time decompile of a previously fully-unclaimed gap. Appends `b`
+ * to a small array hanging off `a`: reads `a->0x74`'s own object, uses
+ * its +0x21 byte as a running count/cursor (post-incrementing it in
+ * place), and stores `b` into that object's own `+0x24 + count*4` slot.
+ * Real object/array shape otherwise unconfirmed - part of a large
+ * batch-mined "forward 2 values to a 2-arg target" opcode cluster (see
+ * this file's sole real caller, game/KeroNatives_8002E934.c)
+ * whose targets are mostly not independently landed/verified.
  *
- * NonMatching: byte-identical code; the only difference is the relocation
- * of the int-to-float bias constant (retail's shared @228 vs this
- * compile's own local copy).
+ * The table is indexed from a base with its offset added, `((s32 *) (obj + 0x24))[count]`.
  */
-void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset) {
-    WaterSplashExtraData *extra;
-    AlignedMtx44 mtx;
-    f32 scale;
-    int i;
+void AddSalamanderBonusBubble(s32 a, s32 b) {
+    u8 count;
+    SalamanderExtraData *obj = ((Actor *) a)->extraData;
 
-    actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    extra = (WaterSplashExtraData *) actor->extraData;
-    extra->parent = parent;
-    extra->index = 0;
-    extra->timer = 0.0f;
-    extra->parent = parent;
-    extra->offset = *offset;
-    if (parent != NULL) {
-        BuildNodeLocalToWorldMtx(mtx.m, extra->parent);
-        TransformPoint(&actor->pos, &extra->offset, mtx.m);
-        actor->rot[0] = ((Actor *) extra->parent)->rot[0];
-        actor->rot[1] = ((Actor *) extra->parent)->rot[1];
-        actor->rot[2] = ((Actor *) extra->parent)->rot[2];
-    }
-    ResetMotionPlayback(extra->sequence);
-    scale = 0.033333335f;
-    for (i = 0; i < extra->count; i++) {
-        AppendMotionFrame(extra->sequence, extra->frames[i]->param2, scale * (f32) extra->times[i + 1] - scale * (f32) extra->times[i],
-                                0);
-    }
-    SetActorExtraDataShortField0x28(extra->sequence, 1);
+    count = obj->holderCount;
+
+    obj->holderCount = count + 1;
+    obj->holders[count] = (Actor *) b;
 }
 
 /**
- * @note Address: 0x8008CA48
- * @note Size: 0x68
- * @note Match: 100% (fuzzy)
+ * @note Address: 0x8008D8B4
+ * @note Size: 0x48C
+ * @note Match: 98.81% (fuzzy)
  *
- * Adds model `frame` to `splash` with the colour `color` (0xRRGGBB), shown
- * for `duration` 1/30 s frames after the previous one.
+ * State 3 of ACTOR_CODE_SALAMANDER, the carry: the creature faces the rider until
+ * its animation reaches tick 0x2C0 and then picks it up (carrying flag; both
+ * players are frozen with flag 0x40, the rider's animation reset, events 3 and
+ * 0xB run and a sound plays). Once carrying it turns toward `target`, before
+ * that toward the rider. Walks on by its root motion and, when its animation
+ * has come to 2, ends the carry: state 4 and the sound of its steps. Returns 1
+ * when it ended.
+ *
+ * NonMatching: register numbering and the scheduling of the paired-single
+ * loads.
  */
-void AppendWaterSplashFrame(s32 splash, s32 frame, s32 duration, s32 color) {
-    WaterSplashExtraData *extraData = ((Actor *) splash)->extraData;
-
-    extraData->frames[extraData->count] = (Actor *) frame;
-    extraData->times[extraData->count] = (u8) duration;
-    ((s32 *) extraData->colors)[extraData->count] = color;
-
-    if (extraData->count != 0) {
-        extraData->times[extraData->count] = (u8) (duration + extraData->times[extraData->count - 1]);
-        extraData->times[extraData->count + 1] = (u8) duration;
-    }
-
-    extraData->count = extraData->count + 1;
-}
-
-/**
- * @note Address: 0x8008CAB0
- * @note Size: 0x6C
- * @note Match: 100% (fuzzy)
- *
- * Makes `node` a water splash (code 0x40), hidden until StartWaterSplash,
- * drawn as kind 2, with a child actor to play its frames. Returns `node`.
- *
- * Retail's call to AllocChildActorWithShapeRecordBuffer leaves r4 = 2 from
- * the draw kind store; the callee takes one argument and never reads it.
- */
-Actor *InitWaterSplash(Actor *node) {
-    WaterSplashExtraData *sub;
-
-    InitCtxSubtypeAndAllocExtraData(node, ACTOR_CODE_WATER_SPLASH);
-    sub = node->extraData;
-    node->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    node->drawKind = 2;
-    sub->sequence = AllocChildActorWithShapeRecordBuffer(node);
-    return node;
-}
-
-/* Holds the carried player at the creature's attach point: point 0 in
- * states 3, 4 and 6; point 1, a little higher, in 5 and 7, turning the
- * player toward where the creature faces. */
-static void HoldRider(Scene *scene, Actor *actor, SalamanderExtraData *state, Actor *rider) {
-    Vec attach;
+static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state) {
+    Actor *owner = state->owner;
+    Actor *rider = state->rider;
+    RenderSlotExtraData *ownerExtra = owner->extraData;
+    Vec dir;
     Vec heading;
 
-    switch (state->state) {
-    case 3:
-    case 4:
-    case 6:
-        GetAttachPointPositions(state->owner, 1, &kRiderAttachPoints[0], &attach, FALSE);
-        rider->pos = attach;
-        break;
-    case 5:
-    case 7:
-        GetAttachPointPositions(((SalamanderExtraData *) actor->extraData)->owner, 1,
-                                &kRiderAttachPoints[1], &attach, FALSE);
-        attach.y += 0.1f;
-        rider->pos = attach;
-        SteerHeadingToward(&heading, rider, &state->owner->rot[2], scene->frameDt);
-        FaceBasisAlong(rider->rot, &heading);
-        break;
+    state->timer = state->timer + scene->frameDt;
+    state->stride = 1.0f;
+    if (ownerExtra->animTime >= 0x2C0 && !(state->flags & 2)) {
+        Actor *player;
+        Actor *partner;
+
+        ownerExtra->pendingAnim = 2;
+        state->flags |= 2;
+        SwitchAnimChannel(rider, 0);
+        SetMovementPose(rider, 8);
+        player = g_levelData->player;
+        partner = g_levelData->itemIcon;
+        if (player != NULL) {
+            player->flags |= ACTOR_FLAG_HIDDEN;
+        }
+        if (g_levelData->activeItem != -1) {
+            partner->flags |= ACTOR_FLAG_HIDDEN;
+        }
+        if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
+            StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 3);
+        }
+        if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
+            StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 0xB);
+        }
+        PlaySfxAtPositionB(0x120, &state->owner->pos, 40.0f);
     }
+    if (state->flags & 2) {
+        SubVecXZ(&dir, &state->target, &owner->pos);
+        NormalizeVec3(&dir);
+        SteerHeadingToward(&heading, owner, &dir, scene->frameDt);
+    } else {
+        SubVecXZ(&dir, &rider->pos, &owner->pos);
+        NormalizeVec3(&dir);
+        SteerHeadingToward(&heading, owner, &dir, scene->frameDt);
+    }
+    FaceBasisAlong(owner->rot, &heading);
+    if (fabsf(ownerExtra->rootDelta.y) > 1e-07f) {
+        ScaleAddVec(&owner->pos, &owner->rot[2], ownerExtra->rootDelta.y * state->stride, &owner->pos);
+    }
+    if (ownerExtra->animIndex == 2) {
+        if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
+            StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 4);
+        }
+        ownerExtra->flags &= 0xBFFFFFFF;
+        state->timer = 0.0f;
+        state->state = 4;
+        state->sfxEmitter = SpawnSfxEmitterActor(0x121, state->owner, 20.0f);
+        return 1;
+    }
+    return 0;
 }
 
-/* Whether the creature's animation moved it this frame. */
-static BOOL HasRootMotion(RenderSlotExtraData *extra) {
-    return fabsf(extra->rootDelta.y) > 1e-07f;
+/**
+ * @note Address: 0x8008D69C
+ * @note Size: 0x218
+ * @note Match: 98.58% (fuzzy)
+ *
+ * State 6 of ACTOR_CODE_SALAMANDER, the creature putting the player down: keeps the
+ * creature's state flag 0x40000000 set; once the creature sets 0x80000000,
+ * ends the state (state 8, cleared value at +0x4C). At tick 0x1D7 of the
+ * creature's timer it runs the creature's event 0xB and plays a sound
+ * (once). At tick 0x2FC, if it is carrying an actor (flag 2), it gives that
+ * actor the creature's basis, keeps the creature's drop point, hands the
+ * level's two actors their flag (0x40 cleared), lets go of it, runs the
+ * creature's event 9 and plays another sound. Returns 0.
+ *
+ * NonMatching: register numbering only (the level data pointer and the two
+ * level actors).
+ */
+static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state) {
+    Actor *child = state->rider;
+    RenderSlotExtraData *ownerExtra = state->owner->extraData;
+    Actor *owner;
+    Actor *player;
+    Actor *partner;
+    MotionSweep *part;
+
+    ownerExtra->flags |= 0x40000000;
+    if (ownerExtra->flags & 0x80000000) {
+        state->timer = 0.0f;
+        state->state = 8;
+        return 1;
+    }
+    if (ownerExtra->animTime >= 0x1D7 && !(state->flags & 4)) {
+        owner = state->owner;
+        if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
+            StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 0xB);
+        }
+        state->flags |= 4;
+        PlaySfxAtPositionB(0x128, &state->owner->pos, 40.0f);
+    }
+    if (ownerExtra->animTime >= 0x2FC && (state->flags & 2)) {
+        owner = state->owner;
+        part = ((RenderSlotExtraData *) child->extraData)->sweep;
+        part->anchor = owner->rot[2];
+        child->rot[0] = state->owner->rot[0];
+        child->rot[1] = state->owner->rot[1];
+        child->rot[2] = state->owner->rot[2];
+        player = g_levelData->player;
+        partner = g_levelData->itemIcon;
+        if (player != NULL) {
+            player->flags &= ~ACTOR_FLAG_HIDDEN;
+        }
+        if (g_levelData->activeItem != -1) {
+            partner->flags &= ~ACTOR_FLAG_HIDDEN;
+        }
+        ResetWalkerForLaunch(child, 0, 3.0f, -0.43633232f);
+        state->rider = NULL;
+        ((RenderSlotExtraData *) child->extraData)->sweep->angle = -1.0471976f;
+        state->flags &= ~2;
+        ownerExtra->flags |= 0x40000000;
+        owner = state->owner;
+        if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
+            StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 9);
+        }
+        PlaySfxAtPositionB(0x122, &state->owner->pos, 30.0f);
+    }
+    return 0;
 }
 
 /**
@@ -411,261 +520,158 @@ void TickSalamander(Scene *scene, Actor *actor) {
     ownerExtra->prevPos = owner->pos;
 }
 
-/**
- * @note Address: 0x8008D69C
- * @note Size: 0x218
- * @note Match: 98.58% (fuzzy)
- *
- * State 6 of ACTOR_CODE_SALAMANDER, the creature putting the player down: keeps the
- * creature's state flag 0x40000000 set; once the creature sets 0x80000000,
- * ends the state (state 8, cleared value at +0x4C). At tick 0x1D7 of the
- * creature's timer it runs the creature's event 0xB and plays a sound
- * (once). At tick 0x2FC, if it is carrying an actor (flag 2), it gives that
- * actor the creature's basis, keeps the creature's drop point, hands the
- * level's two actors their flag (0x40 cleared), lets go of it, runs the
- * creature's event 9 and plays another sound. Returns 0.
- *
- * NonMatching: register numbering only (the level data pointer and the two
- * level actors).
- */
-static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state) {
-    Actor *child = state->rider;
-    RenderSlotExtraData *ownerExtra = state->owner->extraData;
-    Actor *owner;
-    Actor *player;
-    Actor *partner;
-    MotionSweep *part;
-
-    ownerExtra->flags |= 0x40000000;
-    if (ownerExtra->flags & 0x80000000) {
-        state->timer = 0.0f;
-        state->state = 8;
-        return 1;
-    }
-    if (ownerExtra->animTime >= 0x1D7 && !(state->flags & 4)) {
-        owner = state->owner;
-        if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 0xB);
-        }
-        state->flags |= 4;
-        PlaySfxAtPositionB(0x128, &state->owner->pos, 40.0f);
-    }
-    if (ownerExtra->animTime >= 0x2FC && (state->flags & 2)) {
-        owner = state->owner;
-        part = ((RenderSlotExtraData *) child->extraData)->sweep;
-        part->anchor = owner->rot[2];
-        child->rot[0] = state->owner->rot[0];
-        child->rot[1] = state->owner->rot[1];
-        child->rot[2] = state->owner->rot[2];
-        player = g_levelData->player;
-        partner = g_levelData->itemIcon;
-        if (player != NULL) {
-            player->flags &= ~ACTOR_FLAG_HIDDEN;
-        }
-        if (g_levelData->activeItem != -1) {
-            partner->flags &= ~ACTOR_FLAG_HIDDEN;
-        }
-        ResetWalkerForLaunch(child, 0, 3.0f, -0.43633232f);
-        state->rider = NULL;
-        ((RenderSlotExtraData *) child->extraData)->sweep->angle = -1.0471976f;
-        state->flags &= ~2;
-        ownerExtra->flags |= 0x40000000;
-        owner = state->owner;
-        if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 9);
-        }
-        PlaySfxAtPositionB(0x122, &state->owner->pos, 30.0f);
-    }
-    return 0;
+/* Whether the creature's animation moved it this frame. */
+static BOOL HasRootMotion(RenderSlotExtraData *extra) {
+    return fabsf(extra->rootDelta.y) > 1e-07f;
 }
 
-/**
- * @note Address: 0x8008D8B4
- * @note Size: 0x48C
- * @note Match: 98.81% (fuzzy)
- *
- * State 3 of ACTOR_CODE_SALAMANDER, the carry: the creature faces the rider until
- * its animation reaches tick 0x2C0 and then picks it up (carrying flag; both
- * players are frozen with flag 0x40, the rider's animation reset, events 3 and
- * 0xB run and a sound plays). Once carrying it turns toward `target`, before
- * that toward the rider. Walks on by its root motion and, when its animation
- * has come to 2, ends the carry: state 4 and the sound of its steps. Returns 1
- * when it ended.
- *
- * NonMatching: register numbering and the scheduling of the paired-single
- * loads.
- */
-static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state) {
-    Actor *owner = state->owner;
-    Actor *rider = state->rider;
-    RenderSlotExtraData *ownerExtra = owner->extraData;
-    Vec dir;
+/* Holds the carried player at the creature's attach point: point 0 in
+ * states 3, 4 and 6; point 1, a little higher, in 5 and 7, turning the
+ * player toward where the creature faces. */
+static void HoldRider(Scene *scene, Actor *actor, SalamanderExtraData *state, Actor *rider) {
+    Vec attach;
     Vec heading;
 
-    state->timer = state->timer + scene->frameDt;
-    state->stride = 1.0f;
-    if (ownerExtra->animTime >= 0x2C0 && !(state->flags & 2)) {
-        Actor *player;
-        Actor *partner;
-
-        ownerExtra->pendingAnim = 2;
-        state->flags |= 2;
-        SwitchAnimChannel(rider, 0);
-        SetMovementPose(rider, 8);
-        player = g_levelData->player;
-        partner = g_levelData->itemIcon;
-        if (player != NULL) {
-            player->flags |= ACTOR_FLAG_HIDDEN;
-        }
-        if (g_levelData->activeItem != -1) {
-            partner->flags |= ACTOR_FLAG_HIDDEN;
-        }
-        if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 3);
-        }
-        if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 0xB);
-        }
-        PlaySfxAtPositionB(0x120, &state->owner->pos, 40.0f);
-    }
-    if (state->flags & 2) {
-        SubVecXZ(&dir, &state->target, &owner->pos);
-        NormalizeVec3(&dir);
-        SteerHeadingToward(&heading, owner, &dir, scene->frameDt);
-    } else {
-        SubVecXZ(&dir, &rider->pos, &owner->pos);
-        NormalizeVec3(&dir);
-        SteerHeadingToward(&heading, owner, &dir, scene->frameDt);
-    }
-    FaceBasisAlong(owner->rot, &heading);
-    if (fabsf(ownerExtra->rootDelta.y) > 1e-07f) {
-        ScaleAddVec(&owner->pos, &owner->rot[2], ownerExtra->rootDelta.y * state->stride, &owner->pos);
-    }
-    if (ownerExtra->animIndex == 2) {
-        if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, state->owner->eventIndex, state->owner, 4);
-        }
-        ownerExtra->flags &= 0xBFFFFFFF;
-        state->timer = 0.0f;
-        state->state = 4;
-        state->sfxEmitter = SpawnSfxEmitterActor(0x121, state->owner, 20.0f);
-        return 1;
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x8008DD40
- * @note Size: 0x20
- * @note Match: 100% (fuzzy)
- *
- * First-time decompile of a previously fully-unclaimed gap. Appends `b`
- * to a small array hanging off `a`: reads `a->0x74`'s own object, uses
- * its +0x21 byte as a running count/cursor (post-incrementing it in
- * place), and stores `b` into that object's own `+0x24 + count*4` slot.
- * Real object/array shape otherwise unconfirmed - part of a large
- * batch-mined "forward 2 values to a 2-arg target" opcode cluster (see
- * this file's sole real caller, game/KeroNatives_8002E934.c)
- * whose targets are mostly not independently landed/verified.
- *
- * The table is indexed from a base with its offset added, `((s32 *) (obj + 0x24))[count]`.
- */
-void AddSalamanderBonusBubble(s32 a, s32 b) {
-    u8 count;
-    SalamanderExtraData *obj = ((Actor *) a)->extraData;
-
-    count = obj->holderCount;
-
-    obj->holderCount = count + 1;
-    obj->holders[count] = (Actor *) b;
-}
-
-/**
- * @note Address: 0x8008DD60
- * @note Size: 0x54
- * @note Match: 100% (fuzzy)
- *
- * `ctx` is a real `Actor *` (game/ Actor.h) - reaches into its own extra-data
- * buffer and copies 3 floats (a Vec3) from `values` into one of 2 possible
- * field slots depending on `mode`: mode==2 writes +0x74/+0x78/+0x7C, mode==1
- * writes +0x80/+0x84/+0x88, any other mode is a no-op. A plain `switch` here
- * (case 2 before case 1, matching m2c's own guess) reproduces retail's exact
- * branch chain and case-body layout order - an if/else chain compiles to a
- * different (non-matching) layout for this one, unlike some other 2-way
- * dispatchers in this project. Only one direct `bl` caller found:
- * `OpSlotGroundPosition` (game/KeroNatives_8002E934.c,
- * 0x8002EAF8), which calls this at 0x8002EB2C. Real extra-data field names
- * and which slot means "position" vs "scale"/"rotation" unconfirmed.
- */
-void SetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
-    SalamanderExtraData *dst = ctx->extraData;
-    f32 *src = (f32 *) values;
-
-    switch (mode) {
-    case 2:
-        dst->unk74.x = src[0];
-        dst->unk74.y = src[1];
-        dst->unk74.z = src[2];
+    switch (state->state) {
+    case 3:
+    case 4:
+    case 6:
+        GetAttachPointPositions(state->owner, 1, &kRiderAttachPoints[0], &attach, FALSE);
+        rider->pos = attach;
         break;
-    case 1:
-        dst->target.x = src[0];
-        dst->target.y = src[1];
-        dst->target.z = src[2];
+    case 5:
+    case 7:
+        GetAttachPointPositions(((SalamanderExtraData *) actor->extraData)->owner, 1,
+                                &kRiderAttachPoints[1], &attach, FALSE);
+        attach.y += 0.1f;
+        rider->pos = attach;
+        SteerHeadingToward(&heading, rider, &state->owner->rot[2], scene->frameDt);
+        FaceBasisAlong(rider->rot, &heading);
         break;
     }
 }
 
 /**
- * @note Address: 0x8008DDB4
- * @note Size: 0xC8
+ * @note Address: 0x8008CAB0
+ * @note Size: 0x6C
  * @note Match: 100% (fuzzy)
  *
- * `parent` is a real `Actor *` (game/Actor.h) - confirmed by this
- * function's own field reads, which land exactly on Actor's already-
- * independently-confirmed fields: `+0x38/0x3C/0x40` (posX/Y/Z),
- * `+0x5C/0x60/0x64` (the rotation matrix's own 3rd row), `+0x74`
- * (extraData), `+0x10` (flags). Declared directly as the PARAMETER's own
- * type (not an internal `Actor *parent = (Actor *) parentArg;` local) -
- * that distinction matters: introducing an extra local regressed this
- * previously-TRUE-100%-confirmed function to 47 real diffs by forcing
- * an extra register shuffle (retail keeps `parent` in r30/`child` in
- * r31; the extra-local version swapped them). Retyping the parameter
- * itself instead reproduces retail's exact r30/r31 assignment - TRUE
- * 100% confirmed. Sets bits
- * 0x08000000/0x104 in parent's own flags, allocates a type-3 actor,
- * dispatches InitCtxSubtypeAndAllocExtraData(child, ACTOR_CODE_SALAMANDER), then copies parent's position and
- * rotation 3rd row into the child's own extra-data sub-struct at
- * {0x5C,0x60,0x64} and {0x68,0x6C,0x70} respectively, along with a
- * back-pointer to parent at +0x58. Links the child into
- * parent->extraData->0x4, ORs bit 0x04000000 into parent->extraData->0,
- * clears bit 4 from parent's own flags, and initializes the child
- * sub-struct's +0x4C timer to 0.0f and +0x20 state byte to 9. Real
- * extra-data field names unconfirmed. Called from game/
- * KeroNatives_8002E934.c (0x8002EB40, part of the
- * g_keroNatives dispatch table) as a 1-arg getter whose return
- * value becomes dest->result.
+ * Makes `node` a water splash (code 0x40), hidden until StartWaterSplash,
+ * drawn as kind 2, with a child actor to play its frames. Returns `node`.
+ *
+ * Retail's call to AllocChildActorWithShapeRecordBuffer leaves r4 = 2 from
+ * the draw kind store; the callee takes one argument and never reads it.
  */
-Actor *SpawnSalamanderController(Actor *parent) {
-    Actor *child;
-    SalamanderExtraData *sub;
-    RenderSlotExtraData *parentSub;
+Actor *InitWaterSplash(Actor *node) {
+    WaterSplashExtraData *sub;
 
-    parent->flags |= ACTOR_FLAG_ROTATED | 0x104;
-    child = AllocActor(3, (s32) parent, -1);
-    InitCtxSubtypeAndAllocExtraData(child, ACTOR_CODE_SALAMANDER);
-    sub = child->extraData;
-    sub->owner = parent;
-    sub->home.x = parent->pos.x;
-    sub->home.y = parent->pos.y;
-    sub->home.z = parent->pos.z;
-    sub->homeForward.x = parent->rot[2].x;
-    sub->homeForward.y = parent->rot[2].y;
-    sub->homeForward.z = parent->rot[2].z;
-    parentSub = parent->extraData;
-    parentSub->supportNode = child;
-    parentSub->flags |= 0x04000000;
-    parent->flags &= ~ACTOR_FLAG_SOLID;
-    sub->timer = 0.0f;
-    sub->state = 9;
-    return child;
+    InitCtxSubtypeAndAllocExtraData(node, ACTOR_CODE_WATER_SPLASH);
+    sub = node->extraData;
+    node->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    node->drawKind = 2;
+    sub->sequence = AllocChildActorWithShapeRecordBuffer(node);
+    return node;
+}
+
+/**
+ * @note Address: 0x8008CA48
+ * @note Size: 0x68
+ * @note Match: 100% (fuzzy)
+ *
+ * Adds model `frame` to `splash` with the colour `color` (0xRRGGBB), shown
+ * for `duration` 1/30 s frames after the previous one.
+ */
+void AppendWaterSplashFrame(s32 splash, s32 frame, s32 duration, s32 color) {
+    WaterSplashExtraData *extraData = ((Actor *) splash)->extraData;
+
+    extraData->frames[extraData->count] = (Actor *) frame;
+    extraData->times[extraData->count] = (u8) duration;
+    ((s32 *) extraData->colors)[extraData->count] = color;
+
+    if (extraData->count != 0) {
+        extraData->times[extraData->count] = (u8) (duration + extraData->times[extraData->count - 1]);
+        extraData->times[extraData->count + 1] = (u8) duration;
+    }
+
+    extraData->count = extraData->count + 1;
+}
+
+/**
+ * @note Address: 0x8008C890
+ * @note Size: 0x1B8
+ * @note Match: 100% (fuzzy)
+ *
+ * Plays the water splash `actor` at `offset` from `parent`: shows it, puts
+ * it there with the parent's orientation, and queues each frame's model on
+ * its player child for that frame's time.
+ *
+ * NonMatching: byte-identical code; the only difference is the relocation
+ * of the int-to-float bias constant (retail's shared @228 vs this
+ * compile's own local copy).
+ */
+void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset) {
+    WaterSplashExtraData *extra;
+    AlignedMtx44 mtx;
+    f32 scale;
+    int i;
+
+    actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    extra = (WaterSplashExtraData *) actor->extraData;
+    extra->parent = parent;
+    extra->index = 0;
+    extra->timer = 0.0f;
+    extra->parent = parent;
+    extra->offset = *offset;
+    if (parent != NULL) {
+        BuildNodeLocalToWorldMtx(mtx.m, extra->parent);
+        TransformPoint(&actor->pos, &extra->offset, mtx.m);
+        actor->rot[0] = ((Actor *) extra->parent)->rot[0];
+        actor->rot[1] = ((Actor *) extra->parent)->rot[1];
+        actor->rot[2] = ((Actor *) extra->parent)->rot[2];
+    }
+    ResetMotionPlayback(extra->sequence);
+    scale = 0.033333335f;
+    for (i = 0; i < extra->count; i++) {
+        AppendMotionFrame(extra->sequence, extra->frames[i]->param2, scale * (f32) extra->times[i + 1] - scale * (f32) extra->times[i],
+                                0);
+    }
+    SetActorExtraDataShortField0x28(extra->sequence, 1);
+}
+
+/**
+ * @note Address: 0x8008C6C8
+ * @note Size: 0x1C8
+ * @note Match: 97.93% (fuzzy)
+ *
+ * Tick of a water splash: steps to the next frame each time the timer passes
+ * its end and hides the splash after the last; otherwise blends the frame's
+ * colour toward the next one's and keeps the splash on its parent.
+ *
+ * NonMatching: register numbering and where the index is re-read, plus the
+ * int-to-float bias constants (retail's shared @228/@230 vs
+ * this compile's own copies).
+ */
+void TickWaterSplash(Scene *scene, Actor *actor) {
+    WaterSplashExtraData *extra = (WaterSplashExtraData *) actor->extraData;
+    AlignedMtx44 mtx;
+    int i;
+
+    extra->timer = extra->timer + scene->frameDt;
+    while (extra->timer >= 0.033333335f * (f32) extra->times[extra->index + 1]) {
+        extra->index++;
+        if (extra->index >= extra->count) {
+            actor->flags |= ACTOR_FLAG_DISABLED | 0x40;
+            return;
+        }
+    }
+    i = extra->index;
+    LerpColor(&extra->color, &extra->colors[i], &extra->colors[i + 1],
+              (extra->timer - 0.033333335f * (f32) extra->times[i]) / (0.033333335f * (f32) (extra->times[i + 1] - extra->times[i])));
+    if (extra->parent != NULL) {
+        BuildNodeLocalToWorldMtx(mtx.m, extra->parent);
+        TransformPoint(&actor->pos, &extra->offset, mtx.m);
+        actor->rot[0] = ((Actor *) extra->parent)->rot[0];
+        actor->rot[1] = ((Actor *) extra->parent)->rot[1];
+        actor->rot[2] = ((Actor *) extra->parent)->rot[2];
+    }
 }

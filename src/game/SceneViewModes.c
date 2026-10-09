@@ -19,123 +19,108 @@
 #include "game/SceneViewCameras.h"
 #include "game/JitteredWaves.h"
 
-
 /**
- * @note Address: 0x800831D0
- * @note Size: 0x370
- * @note Match: 99.89% (fuzzy)
+ * @note Address: 0x80083E58
+ * @note Size: 0x3C
+ * @note Match: 100.00% (fuzzy)
  *
- * Camera mode 18 (entry 18 of the status table): a camera for two actors
- * facing each other. The follow distance eases toward unk33C, and the eye
- * is pulled along its line to eyeGoal by the spring on that distance (as
- * in UpdateSceneViewSpringFollow, with no approach speed). When `duelOrbit`
- * is set the eye and eyeGoal are also put at `duelRadius` around the
- * partner, on the horizontal line from the partner to the followed actor
- * turned by `duelAngle` degrees, `duelHeight` above the partner. The look
- * target eases toward the point `duelBlend` of the way from the followed
- * actor to the partner (raised by `duelLift`) at half the usual catch-up
- * rate, jumping straight to the followed actor while `duelOrbit` is set.
+ * Sets up the camera shake of mode 12 (UpdateSceneViewShake) on `view`:
+ * the shake is centred on the active view's current eye, swings `rightAmp`
+ * and `upAmp` along the camera's axes and fades over `duration` seconds
+ * from now.
  */
-void UpdateSceneViewDuel(SceneView *view, f32 dt) {
-    AlignedMtx44 rot;
-    Vec goal;
-    Vec w;
-    Vec vel;
-    Vec side;
-    Vec axis;
-    Vec p;
-    Actor *target = view->followTarget;
-    Actor *partner = (Actor *) view->partner;
-    f32 catchUp;
-    f32 dist;
-    f32 spring;
-    f32 speed;
-
-    dist = view->goalDistance - view->distance;
-    if (fabsf(dist) > 1e-07f) {
-        view->distance = dt * (view->springStiffness * dist) + view->distance;
-    }
-    goal = view->eyeGoal;
-    SubVec(&w, &view->camera.eye, &goal);
-    vel.x = 0.0f;
-    vel.y = 0.0f;
-    vel.z = 0.0f;
-    dist = NormalizeVec3(&w);
-    if (dist > 1e-07f) {
-        spring = view->springStiffness * (view->distance - dist) + view->springDamping * DotVec(&w, &vel) / dist;
-        ScaleAddVec(&view->camera.eye, &w, spring * dt, &view->camera.eye);
-    }
-    if (view->duelOrbit) {
-        SubVecXZ(&side, &target->pos, &partner->pos);
-        NormalizeVec3(&side);
-        CrossVec(&g_unitAxes[1], &side, &axis);
-        NormalizeVec3(&axis);
-        RotYToMtx44(rot.m, 3.1415927f * view->duelAngle / 180.0f);
-        RotatePoint(&side, &axis, rot.m);
-        ScaleAddVec(&p, &side, view->duelRadius, &partner->pos);
-        p.y = ((Actor *) view->partner)->pos.y + view->duelHeight;
-        view->eyeGoal = p;
-        view->camera.eye = p;
-    }
-    LerpVec3(&goal, &target->pos, &partner->pos, view->duelBlend);
-    goal.y = goal.y + view->duelLift;
-    SubVec(&w, &goal, &view->lookTarget);
-    speed = kSceneViewCatchUpRate * 0.5f * NormalizeVec3(&w);
-    catchUp = speed * dt;
-    ScaleAddVec(&view->lookTarget, &w, catchUp, &view->lookTarget);
-    if (view->duelOrbit) {
-        view->lookTarget = target->pos;
-    }
-    SetSceneCameraLookAt(&view->camera, &view->camera.eye, &view->lookTarget, &g_unitAxes[1]);
+void StartSceneViewShake(SceneView *view, s32 tag, f32 rightAmp, f32 upAmp, f32 duration) {
+    view->shakeTag = tag;
+    view->unk350 = g_scene->activeView->camera.eye;
+    view->shakeRightAmp = rightAmp;
+    view->shakeUpAmp = upAmp;
+    view->shakeDuration = duration;
+    view->shakeElapsed = 0.0f;
 }
 
 /**
- * @note Address: 0x80083540
- * @note Size: 0x254
- * @note Match: 100.00% (fuzzy)
+ * @note Address: 0x80083CC0
+ * @note Size: 0x198
+ * @note Match: 99.08% (fuzzy)
  *
- * Starts a view's two-actor framing camera (status 18, see
- * UpdateSceneViewDuel) on `target` and `partner`: stores the orbit
- * `radius`, `angle`, `height`, `lift` and `blend`, places the eye on the
- * orbit `radius` from the partner (on the line from it to the target turned
- * by `angle` degrees, `height` above it) as the eye goal, and resets the
- * easing (rate, wanted distance and the distance from the eye to that
- * goal). Unless `keepView` is nonzero the eye also jumps to the goal and the
- * look target to the point `blend` of the way from the target to the
- * partner.
+ * Camera mode 12 (entry 12 of the status table): looks at the look target
+ * from the fixed eye in unk350, moved along the camera's right and up axes
+ * by triangle waves of the scene time (ten cycles per five seconds, phased
+ * by the eye's own x and y) scaled by the two amplitudes and a fade. The
+ * fade runs over `shakeDuration` seconds (up for a negative one, down for a
+ * positive one; zero holds it at full) and the shake stops once
+ * `shakeElapsed` has passed it.
+ *
+ * NonMatching: register numbering only (retail holds the duration and the
+ * elapsed time in f3 and f2, here it is the other way round) and the order
+ * of two paired loads inside the inlined ScaleAddVec.
  */
-void StartSceneViewDuel(SceneView *view, Actor *target, Actor *partner, f32 radius, f32 angle, f32 height, f32 lift, f32 blend, s32 keepView) {
-    AlignedMtx44 rot;
-    Vec side;
-    Vec axis;
-    Vec p;
-    Vec delta;
+void UpdateSceneViewShake(SceneView *view, f32 dt) {
+    Scene *scene = g_scene;
+    Vec eye;
+    f32 shakeRight;
+    f32 shakeUp;
+    f32 fade;
 
-    view->followTarget = target;
-    view->partner = partner;
-    SubVecXZ(&side, &target->pos, &partner->pos);
-    NormalizeVec3(&side);
-    CrossVec(&g_unitAxes[1], &side, &axis);
-    NormalizeVec3(&axis);
-    RotYToMtx44(rot.m, 3.1415927f * angle / 180.0f);
-    RotatePoint(&side, &axis, rot.m);
-    ScaleAddVec(&p, &side, radius, &partner->pos);
-    p.y = partner->pos.y + height;
-    view->eyeGoal = p;
-    if (keepView == 0) {
-        view->camera.eye = p;
-        LerpVec3(&view->lookTarget, &target->pos, &partner->pos, blend);
+    eye = view->unk350;
+    if (view->shakeElapsed < fabsf(view->shakeDuration)) {
+        if (0.0f == view->shakeDuration) {
+            fade = 1.0f;
+        } else {
+            view->shakeElapsed = view->shakeElapsed + dt;
+            if (view->shakeDuration < 0.0) {
+                fade = view->shakeElapsed / fabsf(view->shakeDuration);
+            } else {
+                fade = 1.0f - view->shakeElapsed / fabsf(view->shakeDuration);
+            }
+        }
+        shakeRight = fade * (view->shakeRightAmp * SampleJitteredTriangleWave(10.0f * scene->elapsedTime + view->unk350.x, 0.0f, 0.0f, 0.0f));
+        ScaleAddVec(&eye, &view->camera.right, shakeRight, &eye);
+        shakeUp = fade * (view->shakeUpAmp * SampleJitteredTriangleWave(10.0f * scene->elapsedTime + view->unk350.y, 0.0f, 0.0f, 0.0f));
+        ScaleAddVec(&eye, &view->camera.up, shakeUp, &eye);
     }
-    view->springStiffness = kSceneViewCatchUpRate;
-    view->goalDistance = 0.1f;
-    SubVec(&delta, &view->camera.eye, &p);
-    view->distance = ComputeDistance3D(&delta.x);
-    view->lookTargetStart = view->camera.eye;
-    view->duelRadius = radius;
-    view->duelAngle = angle;
-    view->duelHeight = height;
-    view->duelLift = lift;
-    view->duelBlend = blend;
+    SetSceneCameraLookAt(&view->camera, &eye, &view->lookTarget, &g_unitAxes[1]);
+}
+
+/**
+ * @note Address: 0x80083CBC
+ * @note Size: 0x4
+ * @note Match: 100% (fuzzy)
+ *
+ * Real no-op stub, not an unclaimed function.
+ */
+void UpdateSceneViewIdle13(SceneView *view, f32 dt) {
+}
+
+/**
+ * @note Address: 0x80083B50
+ * @note Size: 0x16C
+ * @note Match: 100% (fuzzy)
+ *
+ * Starts camera mode 15 (a timed blend between two eyes) on `view`, which
+ * follows `target`: takes the direction from `from` to `target`, turns it
+ * by a fixed angle about Y and puts the two eyes on it, `nearDistance` and
+ * `farDistance` from `from`. Runs the blend for `duration` seconds,
+ * puts the eye at the first one, points the look target at `target` and aims
+ * the camera, Y axis up.
+ */
+void StartCameraBlendBetweenEyes(SceneView *view, Actor *from, Actor *target, f32 nearDistance, f32 farDistance, f32 duration) {
+    Vec dir;
+    AlignedMtx44 rot;
+
+    ComputeNormalizedDelta(&dir, &from->pos, &target->pos);
+    RotYToMtx44(rot.m, 0.2617994f);
+    RotatePoint(&dir, &dir, rot.m);
+    ScaleAddVec(&view->blendFrom, &dir, nearDistance, &from->pos);
+    ScaleAddVec(&view->blendTo, &dir, farDistance, &from->pos);
+    view->followTarget = target;
+    view->partner = from;
+    view->blendTime = 0.0f;
+    view->blendDuration = duration;
+    SetVec3(&view->camera.eye, view->blendFrom.x, view->blendFrom.y, view->blendFrom.z);
+    SetSceneViewFollowTarget(view, target, 0.0f, 0.0f, 0.0f);
+    view->lookTargetStart = view->lookTarget;
+    SetSceneCameraLookAt(&view->camera, &view->camera.eye, &view->lookTarget, &g_unitAxes[1]);
 }
 
 /**
@@ -210,105 +195,119 @@ void UpdateSceneViewBlendOrbit(SceneView *view, f32 dt) {
 }
 
 /**
- * @note Address: 0x80083B50
- * @note Size: 0x16C
- * @note Match: 100% (fuzzy)
- *
- * Starts camera mode 15 (a timed blend between two eyes) on `view`, which
- * follows `target`: takes the direction from `from` to `target`, turns it
- * by a fixed angle about Y and puts the two eyes on it, `nearDistance` and
- * `farDistance` from `from`. Runs the blend for `duration` seconds,
- * puts the eye at the first one, points the look target at `target` and aims
- * the camera, Y axis up.
- */
-void StartCameraBlendBetweenEyes(SceneView *view, Actor *from, Actor *target, f32 nearDistance, f32 farDistance, f32 duration) {
-    Vec dir;
-    AlignedMtx44 rot;
-
-    ComputeNormalizedDelta(&dir, &from->pos, &target->pos);
-    RotYToMtx44(rot.m, 0.2617994f);
-    RotatePoint(&dir, &dir, rot.m);
-    ScaleAddVec(&view->blendFrom, &dir, nearDistance, &from->pos);
-    ScaleAddVec(&view->blendTo, &dir, farDistance, &from->pos);
-    view->followTarget = target;
-    view->partner = from;
-    view->blendTime = 0.0f;
-    view->blendDuration = duration;
-    SetVec3(&view->camera.eye, view->blendFrom.x, view->blendFrom.y, view->blendFrom.z);
-    SetSceneViewFollowTarget(view, target, 0.0f, 0.0f, 0.0f);
-    view->lookTargetStart = view->lookTarget;
-    SetSceneCameraLookAt(&view->camera, &view->camera.eye, &view->lookTarget, &g_unitAxes[1]);
-}
-
-/**
- * @note Address: 0x80083CBC
- * @note Size: 0x4
- * @note Match: 100% (fuzzy)
- *
- * Real no-op stub, not an unclaimed function.
- */
-void UpdateSceneViewIdle13(SceneView *view, f32 dt) {
-}
-
-/**
- * @note Address: 0x80083CC0
- * @note Size: 0x198
- * @note Match: 99.08% (fuzzy)
- *
- * Camera mode 12 (entry 12 of the status table): looks at the look target
- * from the fixed eye in unk350, moved along the camera's right and up axes
- * by triangle waves of the scene time (ten cycles per five seconds, phased
- * by the eye's own x and y) scaled by the two amplitudes and a fade. The
- * fade runs over `shakeDuration` seconds (up for a negative one, down for a
- * positive one; zero holds it at full) and the shake stops once
- * `shakeElapsed` has passed it.
- *
- * NonMatching: register numbering only (retail holds the duration and the
- * elapsed time in f3 and f2, here it is the other way round) and the order
- * of two paired loads inside the inlined ScaleAddVec.
- */
-void UpdateSceneViewShake(SceneView *view, f32 dt) {
-    Scene *scene = g_scene;
-    Vec eye;
-    f32 shakeRight;
-    f32 shakeUp;
-    f32 fade;
-
-    eye = view->unk350;
-    if (view->shakeElapsed < fabsf(view->shakeDuration)) {
-        if (0.0f == view->shakeDuration) {
-            fade = 1.0f;
-        } else {
-            view->shakeElapsed = view->shakeElapsed + dt;
-            if (view->shakeDuration < 0.0) {
-                fade = view->shakeElapsed / fabsf(view->shakeDuration);
-            } else {
-                fade = 1.0f - view->shakeElapsed / fabsf(view->shakeDuration);
-            }
-        }
-        shakeRight = fade * (view->shakeRightAmp * SampleJitteredTriangleWave(10.0f * scene->elapsedTime + view->unk350.x, 0.0f, 0.0f, 0.0f));
-        ScaleAddVec(&eye, &view->camera.right, shakeRight, &eye);
-        shakeUp = fade * (view->shakeUpAmp * SampleJitteredTriangleWave(10.0f * scene->elapsedTime + view->unk350.y, 0.0f, 0.0f, 0.0f));
-        ScaleAddVec(&eye, &view->camera.up, shakeUp, &eye);
-    }
-    SetSceneCameraLookAt(&view->camera, &eye, &view->lookTarget, &g_unitAxes[1]);
-}
-
-/**
- * @note Address: 0x80083E58
- * @note Size: 0x3C
+ * @note Address: 0x80083540
+ * @note Size: 0x254
  * @note Match: 100.00% (fuzzy)
  *
- * Sets up the camera shake of mode 12 (UpdateSceneViewShake) on `view`:
- * the shake is centred on the active view's current eye, swings `rightAmp`
- * and `upAmp` along the camera's axes and fades over `duration` seconds
- * from now.
+ * Starts a view's two-actor framing camera (status 18, see
+ * UpdateSceneViewDuel) on `target` and `partner`: stores the orbit
+ * `radius`, `angle`, `height`, `lift` and `blend`, places the eye on the
+ * orbit `radius` from the partner (on the line from it to the target turned
+ * by `angle` degrees, `height` above it) as the eye goal, and resets the
+ * easing (rate, wanted distance and the distance from the eye to that
+ * goal). Unless `keepView` is nonzero the eye also jumps to the goal and the
+ * look target to the point `blend` of the way from the target to the
+ * partner.
  */
-void StartSceneViewShake(SceneView *view, s32 tag, f32 rightAmp, f32 upAmp, f32 duration) {
-    view->shakeTag = tag;
-    view->unk350 = g_scene->activeView->camera.eye;
-    view->shakeRightAmp = rightAmp;
-    view->shakeUpAmp = upAmp;
-    view->shakeDuration = duration;
-    view->shakeElapsed = 0.0f;
+void StartSceneViewDuel(SceneView *view, Actor *target, Actor *partner, f32 radius, f32 angle, f32 height, f32 lift, f32 blend, s32 keepView) {
+    AlignedMtx44 rot;
+    Vec side;
+    Vec axis;
+    Vec p;
+    Vec delta;
+
+    view->followTarget = target;
+    view->partner = partner;
+    SubVecXZ(&side, &target->pos, &partner->pos);
+    NormalizeVec3(&side);
+    CrossVec(&g_unitAxes[1], &side, &axis);
+    NormalizeVec3(&axis);
+    RotYToMtx44(rot.m, 3.1415927f * angle / 180.0f);
+    RotatePoint(&side, &axis, rot.m);
+    ScaleAddVec(&p, &side, radius, &partner->pos);
+    p.y = partner->pos.y + height;
+    view->eyeGoal = p;
+    if (keepView == 0) {
+        view->camera.eye = p;
+        LerpVec3(&view->lookTarget, &target->pos, &partner->pos, blend);
+    }
+    view->springStiffness = kSceneViewCatchUpRate;
+    view->goalDistance = 0.1f;
+    SubVec(&delta, &view->camera.eye, &p);
+    view->distance = ComputeDistance3D(&delta.x);
+    view->lookTargetStart = view->camera.eye;
+    view->duelRadius = radius;
+    view->duelAngle = angle;
+    view->duelHeight = height;
+    view->duelLift = lift;
+    view->duelBlend = blend;
+}
+
+/**
+ * @note Address: 0x800831D0
+ * @note Size: 0x370
+ * @note Match: 99.89% (fuzzy)
+ *
+ * Camera mode 18 (entry 18 of the status table): a camera for two actors
+ * facing each other. The follow distance eases toward unk33C, and the eye
+ * is pulled along its line to eyeGoal by the spring on that distance (as
+ * in UpdateSceneViewSpringFollow, with no approach speed). When `duelOrbit`
+ * is set the eye and eyeGoal are also put at `duelRadius` around the
+ * partner, on the horizontal line from the partner to the followed actor
+ * turned by `duelAngle` degrees, `duelHeight` above the partner. The look
+ * target eases toward the point `duelBlend` of the way from the followed
+ * actor to the partner (raised by `duelLift`) at half the usual catch-up
+ * rate, jumping straight to the followed actor while `duelOrbit` is set.
+ */
+void UpdateSceneViewDuel(SceneView *view, f32 dt) {
+    AlignedMtx44 rot;
+    Vec goal;
+    Vec w;
+    Vec vel;
+    Vec side;
+    Vec axis;
+    Vec p;
+    Actor *target = view->followTarget;
+    Actor *partner = (Actor *) view->partner;
+    f32 catchUp;
+    f32 dist;
+    f32 spring;
+    f32 speed;
+
+    dist = view->goalDistance - view->distance;
+    if (fabsf(dist) > 1e-07f) {
+        view->distance = dt * (view->springStiffness * dist) + view->distance;
+    }
+    goal = view->eyeGoal;
+    SubVec(&w, &view->camera.eye, &goal);
+    vel.x = 0.0f;
+    vel.y = 0.0f;
+    vel.z = 0.0f;
+    dist = NormalizeVec3(&w);
+    if (dist > 1e-07f) {
+        spring = view->springStiffness * (view->distance - dist) + view->springDamping * DotVec(&w, &vel) / dist;
+        ScaleAddVec(&view->camera.eye, &w, spring * dt, &view->camera.eye);
+    }
+    if (view->duelOrbit) {
+        SubVecXZ(&side, &target->pos, &partner->pos);
+        NormalizeVec3(&side);
+        CrossVec(&g_unitAxes[1], &side, &axis);
+        NormalizeVec3(&axis);
+        RotYToMtx44(rot.m, 3.1415927f * view->duelAngle / 180.0f);
+        RotatePoint(&side, &axis, rot.m);
+        ScaleAddVec(&p, &side, view->duelRadius, &partner->pos);
+        p.y = ((Actor *) view->partner)->pos.y + view->duelHeight;
+        view->eyeGoal = p;
+        view->camera.eye = p;
+    }
+    LerpVec3(&goal, &target->pos, &partner->pos, view->duelBlend);
+    goal.y = goal.y + view->duelLift;
+    SubVec(&w, &goal, &view->lookTarget);
+    speed = kSceneViewCatchUpRate * 0.5f * NormalizeVec3(&w);
+    catchUp = speed * dt;
+    ScaleAddVec(&view->lookTarget, &w, catchUp, &view->lookTarget);
+    if (view->duelOrbit) {
+        view->lookTarget = target->pos;
+    }
+    SetSceneCameraLookAt(&view->camera, &view->camera.eye, &view->lookTarget, &g_unitAxes[1]);
 }

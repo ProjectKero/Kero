@@ -4,18 +4,6 @@
 #include "game/ForwardToSetMusicStreamVolumeRamp.h"
 #include "game/KeroNatives_8002ABA8.h"
 
-
-/**
- * @note Address: 0x8002ABA8
- * @note Size: 0x24
- * @note Match: 100% (fuzzy)
- *
- * Preloads music track stack[-1]'s file (PreloadMusicTrack).
- */
-void OpPreloadMusicTrack(KeroFiber *unused, void *ctx) {
-    PreloadMusicTrack(*(s32 *) ((u8 *) ctx - 4));
-}
-
 /**
  * @note Address: 0x8002ABCC
  * @note Size: 0x28
@@ -27,4 +15,15 @@ void OpPreloadMusicTrack(KeroFiber *unused, void *ctx) {
 void OpSetMusicStreamVolumeRamp(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ForwardToSetMusicStreamVolumeRamp(stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002ABA8
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Preloads music track stack[-1]'s file (PreloadMusicTrack).
+ */
+void OpPreloadMusicTrack(KeroFiber *unused, void *ctx) {
+    PreloadMusicTrack(*(s32 *) ((u8 *) ctx - 4));
 }

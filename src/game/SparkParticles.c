@@ -77,797 +77,6 @@ u8 g_fadingParticleCurves[0x130] = {
     0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/**
- * @note Address: 0x8004F678
- * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
- *
- * If the level's sparkNode (a "maybe absent" pointer, same idiom as
- * game/IsSparkleGlowActive.c) is non-NULL, sets bit 0x4 of that pointer's own
- * +0x74's +0x18 field, unless it is already set. Real struct/field
- * names unconfirmed. Address-contiguous with StartSparkleBurst below, fused
- * into this file.
- */
-void StopSparkleBurst(void) {
-    Actor *temp = g_levelData->sparkNode;
-
-    if (temp != NULL) {
-        ParticleTask *inner = temp->particleTasks[3];
-        u16 flags = inner->flags;
-
-        if (!(flags & 4)) {
-            inner->flags = flags | 4;
-        }
-    }
-}
-
-/**
- * @note Address: 0x8004F6A4
- * @note Size: 0x60
- * @note Match: 100% (fuzzy)
- *
- * Address-contiguous with the already-landed StopSparkleBurst.c/
- * StopSparkleGlow.c/IsSparkleGlowActive.c cluster (same the level's sparkNode
- * "maybe absent" pointer, same +0x74 sub-object StopSparkleBurst.c already
- * operates on). If that sub-object exists, copies `arg0`'s own 3
- * leading words into its own +0x88/+0x8C/+0x90 fields, stores
- * `farg0`/0.0f/180.0f into its own +0x44/+0x48/+0x50
- * float fields, clears bit 0x4 of its own +0x18 flags field, stores
- * `arg1` into its own +0xA0 field, and returns 1; returns 0 if the
- * sub-object is absent. Real struct/field names and function name
- * unconfirmed.
- */
-
-s32 StartSparkleBurst(void *arg0, s32 arg1, f32 farg0) {
-    Actor *outer;
-    ParticleTask *inner;
-    u16 *flagsPtr;
-    f32 b;
-    f32 a;
-
-    outer = g_levelData->sparkNode;
-    if (outer != NULL) {
-        inner = outer->particleTasks[3];
-        inner->pos = *(Vec *) arg0;
-        a = 0.0f;
-        b = 180.0f;
-        flagsPtr = &inner->flags;
-
-        inner->timer = farg0;
-        inner->emitAccum = a;
-
-        *flagsPtr = *flagsPtr & ~4;
-
-        inner->cone = b;
-        inner->follow = (Actor *) arg1;
-        return 1;
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x8004F704
- * @note Size: 0x38
- * @note Match: 100% (fuzzy)
- *
- * If `field0 >= 0.8f * field4`, recomputes `field_0x4c`
- * as `(field4 - field0) / (0.2f * field4)`. Always
- * returns 1. Real struct/field names are unconfirmed.
- */
-
-s32 FadeSparkleBurstTail(void *self, void *data) {
-    TaskParticle *f = data;
-
-    if (f->age >= 0.8f * f->lifetime) {
-        f->color[3] = (f->lifetime - f->age) / (0.2f * f->lifetime);
-    }
-    return 1;
-}
-
-/**
- * @note Address: 0x8004F73C
- * @note Size: 0xA8
- * @note Match: 100.00% (fuzzy)
- *
- * Tick of the sparkle node's fourth glow task: like TickSparkleGlow, and while
- * the countdown runs it also picks a random angle (0 to 2 pi) at +0x74.
- */
-s32 TickSparkleBurst(void *a, f32 b) {
-    ParticleTask *aB = a;
-    f32 current = aB->timer;
-    f32 threshold = 0.0f;
-    Actor *other;
-
-    if (current > threshold) {
-        aB->timer -= b;
-
-        if (aB->timer <= threshold) {
-            aB->flags |= 4;
-        }
-
-        other = aB->follow;
-        if (other != NULL) {
-            aB->pos = other->pos;
-        }
-
-        aB->roll = 2.0f * (3.1415927f * MTRandomFloat());
-        aB->rollSpread = -aB->rollSpread;
-    }
-
-    return 1;
-}
-
-/**
- * @note Address: 0x8004F7E4
- * @note Size: 0x74
- * @note Match: 100.00% (fuzzy)
- *
- * Same the level's sparkNode "maybe absent" pointer idiom as the
- * StopSparkleBurst/StartSparkleBurst/StopSparkleGlow/IsSparkleGlowActive cluster
- * (game/StartSparkleBurst.c, game/StopSparkleGlow.c), reading its sub-object from
- * +0x70 (same sub-object StopSparkleGlow.c operates on). If present, copies
- * `actor`'s own 3 leading words (its own +0x38/+0x3C/+0x40 fields) into
- * the sub-object's +0x88/+0x8C/+0x90 fields, stores `farg0` and 3 pooled
- * float constants into its own +0x44/+0x48/+0x4C/+0x50/+0x68/+0x70
- * fields, clears bit 0x4 of its own +0x18 flags field, stores `actor`
- * itself into its own +0xA0 field, and returns 1; returns 0 if the
- * sub-object is absent. The position copy is a Vec struct copy (retail's
- * two-loads-two-stores shape). Real struct/field names and function name
- * unconfirmed.
- */
-s32 StartSparkleGlow(void *actor, f32 farg0) {
-    Actor *outer = g_levelData->sparkNode;
-    ParticleTask *inner;
-    u16 flags;
-    f32 d, c, b, a;
-
-    if (outer != NULL) {
-        inner = outer->particleTasks[2];
-
-        inner->pos = ((Actor *) actor)->pos;
-        a = 0.0f;
-        b = 0.25f;
-        c = 1.0f;
-        d = 180.0f;
-
-        inner->emitAccum = a;
-        inner->timer = farg0;
-
-        flags = inner->flags;
-        inner->flags = flags & ~4;
-
-        inner->radius = a;
-        inner->size = b;
-        inner->sizeEnd = c;
-        inner->cone = d;
-        inner->follow = actor;
-
-        return 1;
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x8004F858
- * @note Size: 0x2C
- * @note Match: 100.00% (fuzzy)
- *
- * Stops the level spark node's glow (its third particle item), unless it is
- * already stopped.
- */
-void StopSparkleGlow(void) {
-    Actor *temp = g_levelData->sparkNode;
-
-    if (temp != NULL) {
-        ParticleTask *glow = temp->particleTasks[2];
-        u16 flags = glow->flags;
-
-        if (!(flags & PARTICLE_TASK_PAUSED)) {
-            glow->flags = flags | PARTICLE_TASK_PAUSED;
-        }
-    }
-}
-
-/**
- * @note Address: 0x8004F884
- * @note Size: 0x30
- * @note Match: 100.00% (fuzzy)
- *
- * Whether the level spark node's glow (its third particle item) is still
- * running.
- */
-s32 IsSparkleGlowActive(void) {
-    Actor *node;
-
-    node = g_levelData->sparkNode;
-    if ((node != NULL) && !(node->particleTasks[2]->flags & PARTICLE_TASK_PAUSED)) {
-        return 1;
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x8004F8B4
- * @note Size: 0x9C
- * @note Match: 100.00% (fuzzy)
- *
- * Same the level's sparkNode "maybe absent" pointer idiom and same +0x70
- * sub-object as game/StartSparkleGlow.c. If present, copies `pos`'s own 3
- * leading words into the sub-object's +0x88/+0x8C/+0x90 fields, stores
- * `farg0` and 2 pooled float constants into its own
- * +0x44/+0x48/+0x4C/+0x68/+0x70 fields, and clears bit 0x4 of its own
- * +0x18 flags field - same as StartSparkleGlow so far. Then branches on
- * `actor`: if non-NULL, stores a 3rd pooled float constant into +0x50
- * and `actor` itself into +0xA0 (same tail as StartSparkleGlow, but `actor`
- * is optional here); if NULL, instead stores a different pooled float
- * constant into +0x50, stores a 4th pooled float constant (as a raw
- * float, not a pointer) into +0xA0, and subtracts a 5th pooled float
- * constant from the sub-object's own +0x8C field in place. Always
- * returns 1 once the sub-object is found, 0 otherwise. Real struct/
- * field names and function name unconfirmed.
- */
-s32 StartSparkleGlowAt(void *pos, void *actor, f32 farg0) {
-    Actor *outer = g_levelData->sparkNode;
-    ParticleTask *inner;
-    u16 flags;
-    f32 c, b, a;
-
-    if (outer != NULL) {
-        inner = outer->particleTasks[2];
-
-        inner->pos = *(Vec *) pos;
-        a = 0.0f;
-        b = 0.5f;
-        c = 2.0f;
-
-        inner->emitAccum = a;
-        inner->timer = farg0;
-
-        flags = inner->flags;
-        inner->flags = flags & ~4;
-
-        inner->radius = b;
-        inner->size = b;
-        inner->sizeEnd = c;
-
-        if (actor != NULL) {
-            f32 d = 180.0f;
-            inner->cone = d;
-            inner->follow = actor;
-        } else {
-            f32 e = 90.0f;
-            f32 f = 0.25f;
-            inner->cone = e;
-            inner->transform[0][0] = a; /* clears `follow` */
-            inner->pos.y = inner->pos.y - f;
-        }
-
-        return 1;
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x8004F950
- * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
- *
- * Scales `a`'s own +0x28 Vec3 by the pooled constant 0.25f into
- * a local buffer, then calls LerpVec3 to lerp `a`'s own +0x28 Vec3
- * TOWARD that scaled buffer by `t`, in place. Always returns 1.
- * `unused` (the real first param) is dead - retail's own body
- * overwrites r3 before ever reading it. Was previously unclaimed; no
- * real caller (direct `bl` or function-pointer table) found via static
- * analysis - may be reached via a still-unidentified indirect call.
- */
-s32 PullSparkleGlowParticles(void *unused, void *a, f32 t) {
-    Vec *pos = &((TaskParticle *) a)->velocity;
-    Vec scaled;
-
-    ScaleVec(&scaled, pos, 0.25f);
-    LerpVec3(pos, pos, &scaled, t);
-
-    return 1;
-}
-
-/**
- * @note Address: 0x8004F99C
- * @note Size: 0x6C
- * @note Match: 100.00% (fuzzy)
- *
- * Tick of the sparkle node's third glow task (`a`, `b` the frame time).
- * While its countdown at +0x44 runs (an effect start such as
- * StartSparkleGlow/StartSparkleGlowAt set it): counts it down, flags the task (0x4 at
- * +0x18) once it runs out, keeps the emitter on the followed actor at +0xA0
- * when there is one, and flips the spin sign at +0x78. Returns 1.
- *
- * The whole body is inside the countdown test: idle tasks hold
- * AllocTask's identity matrix at +0xA0, so reading it as an actor outside
- * the test (as an earlier version here did) read through 1.0f.
- */
-s32 TickSparkleGlow(void *a, f32 b) {
-    ParticleTask *aB = a;
-    f32 current = aB->timer;
-    f32 threshold = 0.0f;
-    Actor *other;
-
-    if (current > threshold) {
-        aB->timer -= b;
-
-        if (aB->timer <= threshold) {
-            aB->flags |= 4;
-        }
-
-        other = aB->follow;
-        if (other != NULL) {
-            aB->pos = other->pos;
-        }
-
-        aB->rollSpread = -aB->rollSpread;
-    }
-
-    return 1;
-}
-
-/**
- * @note Address: 0x8004FA08
- * @note Size: 0x58
- * @note Match: 100.00% (fuzzy)
- *
- * If the level's sparkNode (the "maybe absent" pointer StopSparkleBurst
- * documents) is set, copies `actor`'s position to +0x88 of its +0x6C
- * sub-object, sets that object's +0x44 to 0.75f and +0x48 to 0.0f, clears
- * bit 0x4 of its +0x18 flags and returns 1; otherwise returns 0. Called by
- * SwingAndYAxisMovementStates.
- */
-s32 StartSparkleFlash(Actor *actor) {
-    Actor *outer = g_levelData->sparkNode;
-
-    if (outer != NULL) {
-        ParticleTask *inner = outer->particleTasks[1];
-
-        inner->pos = actor->pos;
-        inner->timer = 0.75f;
-        inner->flags &= ~0x4;
-        inner->emitAccum = 0.0f;
-        return 1;
-    }
-
-    return 0;
-}
-
-/**
- * @note Address: 0x8004FA60
- * @note Size: 0x200
- * @note Match: 93.01% (fuzzy)
- *
- * The draw handler of a particle item that fades out over its last
- * moments: while the item's timer (+0x44) is positive, it takes the elapsed
- * share of the fade, puts an identity matrix at the item's position,
- * switches to the textured blend state and draws two glow layers
- * (DrawRingStrip) whose sizes and tints follow the packed curves in
- * g_fadingParticleCurves. Items with a count in +0x38 go on to DrawParticleChannelQuads. When it
- * changed the render state it puts fog, depth writes, blending and lighting
- * back. Real item struct names are unconfirmed - kept as raw offsets.
- *
- * NonMatching: register numbering and scheduling of the curve results (retail
- * keeps them in f30/f31 in a different order and reloads the shared
- * constants).
- */
-void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
-    ParticleTask *itemBytes = item;
-    AlignedMtx44 mtx;
-    u8 *curves = g_fadingParticleCurves;
-    f32 fade;
-    f32 curve;
-    f32 sizeA;
-    f32 sizeB;
-    f32 widthLo;
-    s32 drawn = 0;
-    s32 blend = 0;
-
-    if (itemBytes->timer > 0.0f) {
-        fade = 2.0f * (0.75f - itemBytes->timer);
-        Mtx44Identity(mtx.m);
-        mtx.m[3][0] = itemBytes->pos.x;
-        mtx.m[3][1] = itemBytes->pos.y;
-        mtx.m[3][2] = itemBytes->pos.z;
-        SetChannelMtx(0, mtx.m);
-        blend = SetActorTexturedBlendState(item);
-        drawn = 1;
-        curve = EvaluatePackedCurve((PackedCurveKey *) curves, 3, fade);
-        DrawRingStrip(0x21, -0x100, 0.25f, 0.25f, 0.5f * curve,
-                    EvaluatePackedCurve((PackedCurveKey *) (curves + 0x3C), 4, fade));
-        sizeB = EvaluatePackedCurve((PackedCurveKey *) (curves + 0x8C), 2, fade);
-        widthLo = EvaluatePackedCurve((PackedCurveKey *) (curves + 0x104), 2, fade);
-        if (fade < 0.5f) {
-            sizeA = 0.4f;
-        } else {
-            curve = EvaluatePackedCurve((PackedCurveKey *) (curves + 0xB4), 4, fade);
-            sizeB = -1.01f * curve + 1.5f;
-            sizeA = 1.2f * curve + 0.4f;
-        }
-        DrawRingStrip(0x20, -0x100, 0.5f * sizeA, 0.2f, 0.5f * sizeB, widthLo);
-    }
-    if (itemBytes->liveCount > 0) {
-        DrawParticleChannelQuads(view, node, item);
-        return;
-    }
-    if (drawn) {
-        if (blend) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
-        }
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
-    }
-}
-
-/**
- * @note Address: 0x8004FC60
- * @note Size: 0x218
- * @note Match: 96.60% (fuzzy)
- *
- * Draws a ring as a two-pass (both faces) triangle strip of 17 segments:
- * `a` picks the texture rectangle row of g_ringUvRows, `color` is the RGB
- * packed in its bytes 0-2, `outer` and `inner` are the radii of the two edges
- * (at heights `height` and 0) and `fade` (0 to 1) sets the alpha byte to fade
- * out. Each vertex is a position, a color and a texture coordinate pair;
- * the texture coordinate steps along the row's width.
- *
- * NonMatching: register allocation - retail keeps the four floats it is
- * given in f27-f29 and reloads 0.0f for the inner ring where this
- * compile hoists it into a callee-saved register (one register more).
- */
-void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade) {
-    s16 *row = (s16 *) (g_ringUvRows + a * 8);
-    u8 *rgba = (u8 *) &color;
-    f32 angle;
-    f32 sine;
-    f32 cosine;
-    u32 cull;
-    s32 segment;
-    s32 pass;
-    s16 u;
-    s16 step;
-
-    rgba[3] = (s32) (255.0f * (1.0f - fade));
-    for (pass = 0; pass < 2; pass++) {
-        cull = 2;
-        if (pass == 0) {
-            cull = 1;
-        }
-        SetRenderOption(RENDER_OPTION_CULL_MODE, cull);
-        ClearVtxDesc(0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-        FlushChannelState();
-        u = row[0];
-        angle = 0.0f;
-        step = (row[4] - row[0]) / 16;
-        GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 0x22);
-        for (segment = 0; segment <= 0x10; segment++) {
-            SinCosPoly(&sine, &cosine, angle);
-            angle += 0.3926991f;
-            GXPosition3f32(outer * sine, height, outer * cosine);
-            GXColor4u8(rgba[0], rgba[1], rgba[2], rgba[3]);
-            GXTexCoord2s16(u, row[1]);
-            GXPosition3f32(inner * sine, 0.0f, inner * cosine);
-            GXColor4u8(rgba[0], rgba[1], rgba[2], rgba[3]);
-            GXTexCoord2s16(u, row[3]);
-            u += step;
-        }
-        GXEnd();
-    }
-}
-
-/**
- * @note Address: 0x8004FE78
- * @note Size: 0x40
- * @note Match: 100.00% (fuzzy)
- *
- * NonMatching: MWCC's own -O4 scheduler picks the opposite order for
- * the first pair of independent scalar loads (a->0x44 vs the pooled
- * constant) regardless of C source statement order (tried both
- * orderings, both compiled identically) - 2/16-instruction residual,
- * accepted as an honest scheduling tiebreak.
- *
- * If `a`'s own +0x44 float field is `> 0.0f` (the same pooled
- * constant game/StartSparkleFlash.c's own sub-object family uses), subtracts
- * `b` from it; if the result is then `<= 0.0f`, sets bit 0x4
- * of `a`'s own +0x18 flags word and clamps +0x44 back to
- * `0.0f`. Always returns 1. Was previously unclaimed; no real
- * caller (direct `bl` or function-pointer table) found via static
- * analysis - may be reached via a still-unidentified indirect call.
- * Real struct/field names unconfirmed - kept as raw offsets.
- */
-s32 TickSparkleFlash(void *a, f32 b) {
-    ParticleTask *aB = a;
-    f32 current = aB->timer;
-    f32 threshold = 0.0f;
-
-    if (current > threshold) {
-        aB->timer -= b;
-
-        if (aB->timer <= threshold) {
-            aB->flags |= 4;
-            aB->timer = threshold;
-        }
-    }
-
-    return 1;
-}
-
-/**
- * @note Address: 0x8004FEB8
- * @note Size: 0x5B8
- * @note Match: 99.73% (fuzzy)
- *
- * Draw callback of a GlintTask: each live particle is a quad in its own color,
- * `size` either side of its position, lying flat in the world (turned by
- * `angle` about the vertical), drawn with two textures at once (rows `rowA` and
- * `rowB` of the texture-coordinate table) and the task's texture, found first
- * if it has not been. Fog and lighting are off, Z is not written and the blend
- * adds to what is there while it draws. The four color bytes are read into
- * registers in the opposite order to retail.
- */
-void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
-    AlignedMtx44 channelMtx;
-    s32 fogWasOn;
-    u32 packed;
-    f32 sinA;
-    f32 cosA;
-    u8 color[4];
-    u8 *c;
-    s32 i;
-    GlintParticle *p;
-
-    if (((GlintTask *) item)->liveCount > 0) {
-        Mtx44Identity(channelMtx.m);
-        SetChannelMtx(0, channelMtx.m);
-        GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
-        if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-        }
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-        BindTextTexture(-1);
-        if (((GlintTask *) item)->texture == -1U) {
-            ResolveTaskManagerTexture(item, ((GlintTask *) item)->textureName);
-        }
-        SetSlotOption(0, 1, 2);
-        SetSlotOption(0, 2, 2);
-        SetSlotOption(0, 4, 2);
-        SetSlotOption(0, 5, 2);
-        SetSlotOption(1, 1, 4);
-        SetSlotOption(1, 2, 2);
-        SetSlotOption(1, 3, 1);
-        SetSlotOption(1, 4, 4);
-        SetSlotOption(1, 5, 2);
-        SetSlotOption(1, 6, 1);
-        SetSlotOption(2, 1, 4);
-        SetSlotOption(2, 2, 1);
-        SetSlotOption(2, 3, 0);
-        SetSlotOption(2, 4, 4);
-        SetSlotOption(2, 5, 1);
-        SetSlotOption(2, 6, 0);
-        SetSlotOption(3, 1, 1);
-        SetSlotOption(3, 4, 1);
-        SetTexObjByIndex(0, ((GlintTask *) item)->texture);
-        SetTexObjByIndex(1, ((GlintTask *) item)->texture);
-        SetChannelParams(0, 0xF, 0, 0, 0, 1);
-        SetChannelParams(2, 0xF, 0, 0, 0, 1);
-        DisableTexCoordGen(0, 0, 4, 0x3C);
-        DisableTexCoordGen(1, 0, 5, 0x3C);
-        SetTevOrder(0, 0, 0, 0xFF);
-        SetTevOrder(1, 1, 1, 0xFF);
-        SetTevOrder(2, 0xFF, 0xFF, 4);
-        SetTexCoordGenCount(2);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-        ClearVtxDesc(GX_VTXFMT0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX1, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
-        FlushChannelState();
-        p = ((GlintTask *) item)->particles;
-        for (i = 0; i < ((GlintTask *) item)->count; i++, p++) {
-            if (p->age >= 0.0f) {
-                f32 b;
-                f32 a;
-
-                SinCosPoly(&sinA, &cosA, p->angle);
-                b = p->size * (sinA - cosA);
-                a = p->size * (sinA + cosA);
-                QuantizeColor4f(color, p->color);
-                packed = *(u32 *) color;
-                c = (u8 *) &packed;
-                GXSetArray(GX_VA_TEX0, g_ringUvRows + p->rowA * 8, 4);
-                GXSetArray(GX_VA_TEX1, g_ringUvRows + p->rowB * 8, 4);
-                GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                GXPosition3f32(p->pos.x + b, p->pos.y, p->pos.z + a);
-                GXColor4u8(c[0], c[1], c[2], c[3]);
-                GXWGFifo.u8 = 0;
-                GXWGFifo.u8 = 0;
-                GXPosition3f32(p->pos.x + a, p->pos.y, p->pos.z - b);
-                GXColor4u8(c[0], c[1], c[2], c[3]);
-                GXWGFifo.u8 = 2;
-                GXWGFifo.u8 = 2;
-                GXPosition3f32(p->pos.x - b, p->pos.y, p->pos.z - a);
-                GXColor4u8(c[0], c[1], c[2], c[3]);
-                GXWGFifo.u8 = 3;
-                GXWGFifo.u8 = 3;
-                GXPosition3f32(p->pos.x - a, p->pos.y, p->pos.z + b);
-                GXColor4u8(c[0], c[1], c[2], c[3]);
-                GXWGFifo.u8 = 1;
-                GXWGFifo.u8 = 1;
-            }
-        }
-        if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
-        }
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
-    }
-}
-
-/**
- * @note Address: 0x80050470
- * @note Size: 0x184
- * @note Match: 100.00% (fuzzy)
- *
- * Spawns a spark at the position `v` points to: finds the first free slot of
- * the level's particle pool (age below the starting age), starts it there,
- * gives it a random value, two values integrated from the pool's ranges and
- * a velocity that carries its start values to the pool's end values, and two
- * random small fields (+0x40, +0x42). Returns whether a slot was free.
- *
- * NonMatching: a swapped register pair in the age test.
- */
-BOOL SpawnSpark(f32 *v) {
-    Actor *node = g_levelData->sparkNode;
-    SparkPool *pool;
-    SparkParticle *p;
-    f32 rate;
-    s32 i;
-
-    if (node != NULL) {
-        pool = (SparkPool *) node->particleTasks[0];
-        p = pool->particles;
-        for (i = pool->count; i > 0; i--, p++) {
-            if (p->age >= 0.0f) {
-                continue;
-            }
-            p->age = 0.0f;
-            p->pos = *(Vec *) v;
-            p->unk10 = 2.0f * (3.1415927f * MTRandomFloat());
-            p->lifetime = IntegrateClampedValue(pool->range0Start, pool->range0End, 0.01f, 30.0f);
-            rate = 1.0f / p->lifetime;
-            p->size = IntegrateClampedValue(pool->range1Start, pool->range1End, 0.001f, 10.0f);
-            p->growth = rate * (pool->unk48 - p->size);
-            p->start = pool->start;
-            SubScaleFloat4(p->velocity.v, pool->end.v, p->start.v, rate);
-            p->unk42 = (MTRandomSmall() & 1) ? 1 : 5;
-            p->unk40 = -(MTRandomSmall() & 1) + 0xE;
-            return TRUE;
-        }
-    }
-    return FALSE;
-}
-
-/**
- * @note Address: 0x800505F4
- * @note Size: 0x194
- * @note Match: 100.00% (fuzzy)
- *
- * Steps every live particle of `pool` (age not negative) by `dt` seconds:
- * ages it (retiring it with age -1 once it reaches its lifetime), grows its
- * size, advances its color toward its end values (AddScaledVec4) and grows the
- * pool's bounds to hold the particle's box (x and z by the size, y by the
- * point alone). `liveCount` becomes how many were stepped. Returns 0.
- */
-s32 StepSparkPoolParticles(void *task, f32 dt) {
-    SparkPool *pool = (SparkPool *) task;
-    f32 zero;
-    SparkParticle *p;
-    s32 i;
-    Actor *bounds = pool->bounds;
-
-    zero = 0.0f;
-    p = pool->particles;
-    pool->liveCount = 0;
-    for (i = 0; i < pool->count; i++, p++) {
-        f32 age;
-
-        if (p->age < zero) {
-            continue;
-        }
-        age = p->age + dt;
-        p->age = age;
-        if (age >= p->lifetime) {
-            p->age = -1.0f;
-            continue;
-        }
-        p->size = p->growth * dt + p->size;
-        AddScaledVec4(p->start.v, p->velocity.v, dt);
-        if (bounds != NULL) {
-            if (bounds->extentMin.x > p->pos.x - p->size) {
-                bounds->extentMin.x = p->pos.x - p->size;
-            }
-            if (bounds->extentMin.y > p->pos.y) {
-                bounds->extentMin.y = p->pos.y;
-            }
-            if (bounds->extentMin.z > p->pos.z - p->size) {
-                bounds->extentMin.z = p->pos.z - p->size;
-            }
-            if (bounds->extentMax.x < p->pos.x + p->size) {
-                bounds->extentMax.x = p->pos.x + p->size;
-            }
-            if (bounds->extentMax.y < p->pos.y) {
-                bounds->extentMax.y = p->pos.y;
-            }
-            if (bounds->extentMax.z < p->pos.z + p->size) {
-                bounds->extentMax.z = p->pos.z + p->size;
-            }
-        }
-        pool->liveCount = pool->liveCount + 1;
-    }
-    return 0;
-}
-
 /**
  * @note Address: 0x80050788
  * @note Size: 0x378
@@ -1011,4 +220,749 @@ Actor *SpawnSparkleNode(void) {
         node->flags |= ACTOR_FLAG_DEFER_DRAW;
     }
     return node;
+}
+
+/**
+ * @note Address: 0x800505F4
+ * @note Size: 0x194
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Steps every live particle of `pool` (age not negative) by `dt` seconds:
+ * ages it (retiring it with age -1 once it reaches its lifetime), grows its
+ * size, advances its color toward its end values (AddScaledVec4) and grows the
+ * pool's bounds to hold the particle's box (x and z by the size, y by the
+ * point alone). `liveCount` becomes how many were stepped. Returns 0.
+ */
+s32 StepSparkPoolParticles(void *task, f32 dt) {
+    SparkPool *pool = (SparkPool *) task;
+    f32 zero;
+    SparkParticle *p;
+    s32 i;
+    Actor *bounds = pool->bounds;
+
+    zero = 0.0f;
+    p = pool->particles;
+    pool->liveCount = 0;
+    for (i = 0; i < pool->count; i++, p++) {
+        f32 age;
+
+        if (p->age < zero) {
+            continue;
+        }
+        age = p->age + dt;
+        p->age = age;
+        if (age >= p->lifetime) {
+            p->age = -1.0f;
+            continue;
+        }
+        p->size = p->growth * dt + p->size;
+        AddScaledVec4(p->start.v, p->velocity.v, dt);
+        if (bounds != NULL) {
+            if (bounds->extentMin.x > p->pos.x - p->size) {
+                bounds->extentMin.x = p->pos.x - p->size;
+            }
+            if (bounds->extentMin.y > p->pos.y) {
+                bounds->extentMin.y = p->pos.y;
+            }
+            if (bounds->extentMin.z > p->pos.z - p->size) {
+                bounds->extentMin.z = p->pos.z - p->size;
+            }
+            if (bounds->extentMax.x < p->pos.x + p->size) {
+                bounds->extentMax.x = p->pos.x + p->size;
+            }
+            if (bounds->extentMax.y < p->pos.y) {
+                bounds->extentMax.y = p->pos.y;
+            }
+            if (bounds->extentMax.z < p->pos.z + p->size) {
+                bounds->extentMax.z = p->pos.z + p->size;
+            }
+        }
+        pool->liveCount = pool->liveCount + 1;
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x80050470
+ * @note Size: 0x184
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Spawns a spark at the position `v` points to: finds the first free slot of
+ * the level's particle pool (age below the starting age), starts it there,
+ * gives it a random value, two values integrated from the pool's ranges and
+ * a velocity that carries its start values to the pool's end values, and two
+ * random small fields (+0x40, +0x42). Returns whether a slot was free.
+ *
+ * NonMatching: a swapped register pair in the age test.
+ */
+BOOL SpawnSpark(f32 *v) {
+    Actor *node = g_levelData->sparkNode;
+    SparkPool *pool;
+    SparkParticle *p;
+    f32 rate;
+    s32 i;
+
+    if (node != NULL) {
+        pool = (SparkPool *) node->particleTasks[0];
+        p = pool->particles;
+        for (i = pool->count; i > 0; i--, p++) {
+            if (p->age >= 0.0f) {
+                continue;
+            }
+            p->age = 0.0f;
+            p->pos = *(Vec *) v;
+            p->unk10 = 2.0f * (3.1415927f * MTRandomFloat());
+            p->lifetime = IntegrateClampedValue(pool->range0Start, pool->range0End, 0.01f, 30.0f);
+            rate = 1.0f / p->lifetime;
+            p->size = IntegrateClampedValue(pool->range1Start, pool->range1End, 0.001f, 10.0f);
+            p->growth = rate * (pool->unk48 - p->size);
+            p->start = pool->start;
+            SubScaleFloat4(p->velocity.v, pool->end.v, p->start.v, rate);
+            p->unk42 = (MTRandomSmall() & 1) ? 1 : 5;
+            p->unk40 = -(MTRandomSmall() & 1) + 0xE;
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+/**
+ * @note Address: 0x8004FEB8
+ * @note Size: 0x5B8
+ * @note Match: 99.73% (fuzzy)
+ *
+ * Draw callback of a GlintTask: each live particle is a quad in its own color,
+ * `size` either side of its position, lying flat in the world (turned by
+ * `angle` about the vertical), drawn with two textures at once (rows `rowA` and
+ * `rowB` of the texture-coordinate table) and the task's texture, found first
+ * if it has not been. Fog and lighting are off, Z is not written and the blend
+ * adds to what is there while it draws. The four color bytes are read into
+ * registers in the opposite order to retail.
+ */
+void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
+    AlignedMtx44 channelMtx;
+    s32 fogWasOn;
+    u32 packed;
+    f32 sinA;
+    f32 cosA;
+    u8 color[4];
+    u8 *c;
+    s32 i;
+    GlintParticle *p;
+
+    if (((GlintTask *) item)->liveCount > 0) {
+        Mtx44Identity(channelMtx.m);
+        SetChannelMtx(0, channelMtx.m);
+        GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
+        if (fogWasOn != 0) {
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+        }
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+        BindTextTexture(-1);
+        if (((GlintTask *) item)->texture == -1U) {
+            ResolveTaskManagerTexture(item, ((GlintTask *) item)->textureName);
+        }
+        SetSlotOption(0, 1, 2);
+        SetSlotOption(0, 2, 2);
+        SetSlotOption(0, 4, 2);
+        SetSlotOption(0, 5, 2);
+        SetSlotOption(1, 1, 4);
+        SetSlotOption(1, 2, 2);
+        SetSlotOption(1, 3, 1);
+        SetSlotOption(1, 4, 4);
+        SetSlotOption(1, 5, 2);
+        SetSlotOption(1, 6, 1);
+        SetSlotOption(2, 1, 4);
+        SetSlotOption(2, 2, 1);
+        SetSlotOption(2, 3, 0);
+        SetSlotOption(2, 4, 4);
+        SetSlotOption(2, 5, 1);
+        SetSlotOption(2, 6, 0);
+        SetSlotOption(3, 1, 1);
+        SetSlotOption(3, 4, 1);
+        SetTexObjByIndex(0, ((GlintTask *) item)->texture);
+        SetTexObjByIndex(1, ((GlintTask *) item)->texture);
+        SetChannelParams(0, 0xF, 0, 0, 0, 1);
+        SetChannelParams(2, 0xF, 0, 0, 0, 1);
+        DisableTexCoordGen(0, 0, 4, 0x3C);
+        DisableTexCoordGen(1, 0, 5, 0x3C);
+        SetTevOrder(0, 0, 0, 0xFF);
+        SetTevOrder(1, 1, 1, 0xFF);
+        SetTevOrder(2, 0xFF, 0xFF, 4);
+        SetTexCoordGenCount(2);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+        ClearVtxDesc(GX_VTXFMT0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX1, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
+        FlushChannelState();
+        p = ((GlintTask *) item)->particles;
+        for (i = 0; i < ((GlintTask *) item)->count; i++, p++) {
+            if (p->age >= 0.0f) {
+                f32 b;
+                f32 a;
+
+                SinCosPoly(&sinA, &cosA, p->angle);
+                b = p->size * (sinA - cosA);
+                a = p->size * (sinA + cosA);
+                QuantizeColor4f(color, p->color);
+                packed = *(u32 *) color;
+                c = (u8 *) &packed;
+                GXSetArray(GX_VA_TEX0, g_ringUvRows + p->rowA * 8, 4);
+                GXSetArray(GX_VA_TEX1, g_ringUvRows + p->rowB * 8, 4);
+                GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+                GXPosition3f32(p->pos.x + b, p->pos.y, p->pos.z + a);
+                GXColor4u8(c[0], c[1], c[2], c[3]);
+                GXWGFifo.u8 = 0;
+                GXWGFifo.u8 = 0;
+                GXPosition3f32(p->pos.x + a, p->pos.y, p->pos.z - b);
+                GXColor4u8(c[0], c[1], c[2], c[3]);
+                GXWGFifo.u8 = 2;
+                GXWGFifo.u8 = 2;
+                GXPosition3f32(p->pos.x - b, p->pos.y, p->pos.z - a);
+                GXColor4u8(c[0], c[1], c[2], c[3]);
+                GXWGFifo.u8 = 3;
+                GXWGFifo.u8 = 3;
+                GXPosition3f32(p->pos.x - a, p->pos.y, p->pos.z + b);
+                GXColor4u8(c[0], c[1], c[2], c[3]);
+                GXWGFifo.u8 = 1;
+                GXWGFifo.u8 = 1;
+            }
+        }
+        if (fogWasOn != 0) {
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
+        }
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+    }
+}
+
+/**
+ * @note Address: 0x8004FE78
+ * @note Size: 0x40
+ * @note Match: 100.00% (fuzzy)
+ *
+ * NonMatching: MWCC's own -O4 scheduler picks the opposite order for
+ * the first pair of independent scalar loads (a->0x44 vs the pooled
+ * constant) regardless of C source statement order (tried both
+ * orderings, both compiled identically) - 2/16-instruction residual,
+ * accepted as an honest scheduling tiebreak.
+ *
+ * If `a`'s own +0x44 float field is `> 0.0f` (the same pooled
+ * constant game/StartSparkleFlash.c's own sub-object family uses), subtracts
+ * `b` from it; if the result is then `<= 0.0f`, sets bit 0x4
+ * of `a`'s own +0x18 flags word and clamps +0x44 back to
+ * `0.0f`. Always returns 1. Was previously unclaimed; no real
+ * caller (direct `bl` or function-pointer table) found via static
+ * analysis - may be reached via a still-unidentified indirect call.
+ * Real struct/field names unconfirmed - kept as raw offsets.
+ */
+s32 TickSparkleFlash(void *a, f32 b) {
+    ParticleTask *aB = a;
+    f32 current = aB->timer;
+    f32 threshold = 0.0f;
+
+    if (current > threshold) {
+        aB->timer -= b;
+
+        if (aB->timer <= threshold) {
+            aB->flags |= 4;
+            aB->timer = threshold;
+        }
+    }
+
+    return 1;
+}
+
+/**
+ * @note Address: 0x8004FC60
+ * @note Size: 0x218
+ * @note Match: 96.60% (fuzzy)
+ *
+ * Draws a ring as a two-pass (both faces) triangle strip of 17 segments:
+ * `a` picks the texture rectangle row of g_ringUvRows, `color` is the RGB
+ * packed in its bytes 0-2, `outer` and `inner` are the radii of the two edges
+ * (at heights `height` and 0) and `fade` (0 to 1) sets the alpha byte to fade
+ * out. Each vertex is a position, a color and a texture coordinate pair;
+ * the texture coordinate steps along the row's width.
+ *
+ * NonMatching: register allocation - retail keeps the four floats it is
+ * given in f27-f29 and reloads 0.0f for the inner ring where this
+ * compile hoists it into a callee-saved register (one register more).
+ */
+void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade) {
+    s16 *row = (s16 *) (g_ringUvRows + a * 8);
+    u8 *rgba = (u8 *) &color;
+    f32 angle;
+    f32 sine;
+    f32 cosine;
+    u32 cull;
+    s32 segment;
+    s32 pass;
+    s16 u;
+    s16 step;
+
+    rgba[3] = (s32) (255.0f * (1.0f - fade));
+    for (pass = 0; pass < 2; pass++) {
+        cull = 2;
+        if (pass == 0) {
+            cull = 1;
+        }
+        SetRenderOption(RENDER_OPTION_CULL_MODE, cull);
+        ClearVtxDesc(0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+        FlushChannelState();
+        u = row[0];
+        angle = 0.0f;
+        step = (row[4] - row[0]) / 16;
+        GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 0x22);
+        for (segment = 0; segment <= 0x10; segment++) {
+            SinCosPoly(&sine, &cosine, angle);
+            angle += 0.3926991f;
+            GXPosition3f32(outer * sine, height, outer * cosine);
+            GXColor4u8(rgba[0], rgba[1], rgba[2], rgba[3]);
+            GXTexCoord2s16(u, row[1]);
+            GXPosition3f32(inner * sine, 0.0f, inner * cosine);
+            GXColor4u8(rgba[0], rgba[1], rgba[2], rgba[3]);
+            GXTexCoord2s16(u, row[3]);
+            u += step;
+        }
+        GXEnd();
+    }
+}
+
+/**
+ * @note Address: 0x8004FA60
+ * @note Size: 0x200
+ * @note Match: 93.01% (fuzzy)
+ *
+ * The draw handler of a particle item that fades out over its last
+ * moments: while the item's timer (+0x44) is positive, it takes the elapsed
+ * share of the fade, puts an identity matrix at the item's position,
+ * switches to the textured blend state and draws two glow layers
+ * (DrawRingStrip) whose sizes and tints follow the packed curves in
+ * g_fadingParticleCurves. Items with a count in +0x38 go on to DrawParticleChannelQuads. When it
+ * changed the render state it puts fog, depth writes, blending and lighting
+ * back. Real item struct names are unconfirmed - kept as raw offsets.
+ *
+ * NonMatching: register numbering and scheduling of the curve results (retail
+ * keeps them in f30/f31 in a different order and reloads the shared
+ * constants).
+ */
+void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
+    ParticleTask *itemBytes = item;
+    AlignedMtx44 mtx;
+    u8 *curves = g_fadingParticleCurves;
+    f32 fade;
+    f32 curve;
+    f32 sizeA;
+    f32 sizeB;
+    f32 widthLo;
+    s32 drawn = 0;
+    s32 blend = 0;
+
+    if (itemBytes->timer > 0.0f) {
+        fade = 2.0f * (0.75f - itemBytes->timer);
+        Mtx44Identity(mtx.m);
+        mtx.m[3][0] = itemBytes->pos.x;
+        mtx.m[3][1] = itemBytes->pos.y;
+        mtx.m[3][2] = itemBytes->pos.z;
+        SetChannelMtx(0, mtx.m);
+        blend = SetActorTexturedBlendState(item);
+        drawn = 1;
+        curve = EvaluatePackedCurve((PackedCurveKey *) curves, 3, fade);
+        DrawRingStrip(0x21, -0x100, 0.25f, 0.25f, 0.5f * curve,
+                    EvaluatePackedCurve((PackedCurveKey *) (curves + 0x3C), 4, fade));
+        sizeB = EvaluatePackedCurve((PackedCurveKey *) (curves + 0x8C), 2, fade);
+        widthLo = EvaluatePackedCurve((PackedCurveKey *) (curves + 0x104), 2, fade);
+        if (fade < 0.5f) {
+            sizeA = 0.4f;
+        } else {
+            curve = EvaluatePackedCurve((PackedCurveKey *) (curves + 0xB4), 4, fade);
+            sizeB = -1.01f * curve + 1.5f;
+            sizeA = 1.2f * curve + 0.4f;
+        }
+        DrawRingStrip(0x20, -0x100, 0.5f * sizeA, 0.2f, 0.5f * sizeB, widthLo);
+    }
+    if (itemBytes->liveCount > 0) {
+        DrawParticleChannelQuads(view, node, item);
+        return;
+    }
+    if (drawn) {
+        if (blend) {
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
+        }
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+    }
+}
+
+/**
+ * @note Address: 0x8004FA08
+ * @note Size: 0x58
+ * @note Match: 100.00% (fuzzy)
+ *
+ * If the level's sparkNode (the "maybe absent" pointer StopSparkleBurst
+ * documents) is set, copies `actor`'s position to +0x88 of its +0x6C
+ * sub-object, sets that object's +0x44 to 0.75f and +0x48 to 0.0f, clears
+ * bit 0x4 of its +0x18 flags and returns 1; otherwise returns 0. Called by
+ * SwingAndYAxisMovementStates.
+ */
+s32 StartSparkleFlash(Actor *actor) {
+    Actor *outer = g_levelData->sparkNode;
+
+    if (outer != NULL) {
+        ParticleTask *inner = outer->particleTasks[1];
+
+        inner->pos = actor->pos;
+        inner->timer = 0.75f;
+        inner->flags &= ~0x4;
+        inner->emitAccum = 0.0f;
+        return 1;
+    }
+
+    return 0;
+}
+
+/**
+ * @note Address: 0x8004F99C
+ * @note Size: 0x6C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Tick of the sparkle node's third glow task (`a`, `b` the frame time).
+ * While its countdown at +0x44 runs (an effect start such as
+ * StartSparkleGlow/StartSparkleGlowAt set it): counts it down, flags the task (0x4 at
+ * +0x18) once it runs out, keeps the emitter on the followed actor at +0xA0
+ * when there is one, and flips the spin sign at +0x78. Returns 1.
+ *
+ * The whole body is inside the countdown test: idle tasks hold
+ * AllocTask's identity matrix at +0xA0, so reading it as an actor outside
+ * the test (as an earlier version here did) read through 1.0f.
+ */
+s32 TickSparkleGlow(void *a, f32 b) {
+    ParticleTask *aB = a;
+    f32 current = aB->timer;
+    f32 threshold = 0.0f;
+    Actor *other;
+
+    if (current > threshold) {
+        aB->timer -= b;
+
+        if (aB->timer <= threshold) {
+            aB->flags |= 4;
+        }
+
+        other = aB->follow;
+        if (other != NULL) {
+            aB->pos = other->pos;
+        }
+
+        aB->rollSpread = -aB->rollSpread;
+    }
+
+    return 1;
+}
+
+/**
+ * @note Address: 0x8004F950
+ * @note Size: 0x4C
+ * @note Match: 100% (fuzzy)
+ *
+ * Scales `a`'s own +0x28 Vec3 by the pooled constant 0.25f into
+ * a local buffer, then calls LerpVec3 to lerp `a`'s own +0x28 Vec3
+ * TOWARD that scaled buffer by `t`, in place. Always returns 1.
+ * `unused` (the real first param) is dead - retail's own body
+ * overwrites r3 before ever reading it. Was previously unclaimed; no
+ * real caller (direct `bl` or function-pointer table) found via static
+ * analysis - may be reached via a still-unidentified indirect call.
+ */
+s32 PullSparkleGlowParticles(void *unused, void *a, f32 t) {
+    Vec *pos = &((TaskParticle *) a)->velocity;
+    Vec scaled;
+
+    ScaleVec(&scaled, pos, 0.25f);
+    LerpVec3(pos, pos, &scaled, t);
+
+    return 1;
+}
+
+/**
+ * @note Address: 0x8004F8B4
+ * @note Size: 0x9C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Same the level's sparkNode "maybe absent" pointer idiom and same +0x70
+ * sub-object as game/StartSparkleGlow.c. If present, copies `pos`'s own 3
+ * leading words into the sub-object's +0x88/+0x8C/+0x90 fields, stores
+ * `farg0` and 2 pooled float constants into its own
+ * +0x44/+0x48/+0x4C/+0x68/+0x70 fields, and clears bit 0x4 of its own
+ * +0x18 flags field - same as StartSparkleGlow so far. Then branches on
+ * `actor`: if non-NULL, stores a 3rd pooled float constant into +0x50
+ * and `actor` itself into +0xA0 (same tail as StartSparkleGlow, but `actor`
+ * is optional here); if NULL, instead stores a different pooled float
+ * constant into +0x50, stores a 4th pooled float constant (as a raw
+ * float, not a pointer) into +0xA0, and subtracts a 5th pooled float
+ * constant from the sub-object's own +0x8C field in place. Always
+ * returns 1 once the sub-object is found, 0 otherwise. Real struct/
+ * field names and function name unconfirmed.
+ */
+s32 StartSparkleGlowAt(void *pos, void *actor, f32 farg0) {
+    Actor *outer = g_levelData->sparkNode;
+    ParticleTask *inner;
+    u16 flags;
+    f32 c, b, a;
+
+    if (outer != NULL) {
+        inner = outer->particleTasks[2];
+
+        inner->pos = *(Vec *) pos;
+        a = 0.0f;
+        b = 0.5f;
+        c = 2.0f;
+
+        inner->emitAccum = a;
+        inner->timer = farg0;
+
+        flags = inner->flags;
+        inner->flags = flags & ~4;
+
+        inner->radius = b;
+        inner->size = b;
+        inner->sizeEnd = c;
+
+        if (actor != NULL) {
+            f32 d = 180.0f;
+            inner->cone = d;
+            inner->follow = actor;
+        } else {
+            f32 e = 90.0f;
+            f32 f = 0.25f;
+            inner->cone = e;
+            inner->transform[0][0] = a; /* clears `follow` */
+            inner->pos.y = inner->pos.y - f;
+        }
+
+        return 1;
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x8004F884
+ * @note Size: 0x30
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Whether the level spark node's glow (its third particle item) is still
+ * running.
+ */
+s32 IsSparkleGlowActive(void) {
+    Actor *node;
+
+    node = g_levelData->sparkNode;
+    if ((node != NULL) && !(node->particleTasks[2]->flags & PARTICLE_TASK_PAUSED)) {
+        return 1;
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x8004F858
+ * @note Size: 0x2C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Stops the level spark node's glow (its third particle item), unless it is
+ * already stopped.
+ */
+void StopSparkleGlow(void) {
+    Actor *temp = g_levelData->sparkNode;
+
+    if (temp != NULL) {
+        ParticleTask *glow = temp->particleTasks[2];
+        u16 flags = glow->flags;
+
+        if (!(flags & PARTICLE_TASK_PAUSED)) {
+            glow->flags = flags | PARTICLE_TASK_PAUSED;
+        }
+    }
+}
+
+/**
+ * @note Address: 0x8004F7E4
+ * @note Size: 0x74
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Same the level's sparkNode "maybe absent" pointer idiom as the
+ * StopSparkleBurst/StartSparkleBurst/StopSparkleGlow/IsSparkleGlowActive cluster
+ * (game/StartSparkleBurst.c, game/StopSparkleGlow.c), reading its sub-object from
+ * +0x70 (same sub-object StopSparkleGlow.c operates on). If present, copies
+ * `actor`'s own 3 leading words (its own +0x38/+0x3C/+0x40 fields) into
+ * the sub-object's +0x88/+0x8C/+0x90 fields, stores `farg0` and 3 pooled
+ * float constants into its own +0x44/+0x48/+0x4C/+0x50/+0x68/+0x70
+ * fields, clears bit 0x4 of its own +0x18 flags field, stores `actor`
+ * itself into its own +0xA0 field, and returns 1; returns 0 if the
+ * sub-object is absent. The position copy is a Vec struct copy (retail's
+ * two-loads-two-stores shape). Real struct/field names and function name
+ * unconfirmed.
+ */
+s32 StartSparkleGlow(void *actor, f32 farg0) {
+    Actor *outer = g_levelData->sparkNode;
+    ParticleTask *inner;
+    u16 flags;
+    f32 d, c, b, a;
+
+    if (outer != NULL) {
+        inner = outer->particleTasks[2];
+
+        inner->pos = ((Actor *) actor)->pos;
+        a = 0.0f;
+        b = 0.25f;
+        c = 1.0f;
+        d = 180.0f;
+
+        inner->emitAccum = a;
+        inner->timer = farg0;
+
+        flags = inner->flags;
+        inner->flags = flags & ~4;
+
+        inner->radius = a;
+        inner->size = b;
+        inner->sizeEnd = c;
+        inner->cone = d;
+        inner->follow = actor;
+
+        return 1;
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x8004F73C
+ * @note Size: 0xA8
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Tick of the sparkle node's fourth glow task: like TickSparkleGlow, and while
+ * the countdown runs it also picks a random angle (0 to 2 pi) at +0x74.
+ */
+s32 TickSparkleBurst(void *a, f32 b) {
+    ParticleTask *aB = a;
+    f32 current = aB->timer;
+    f32 threshold = 0.0f;
+    Actor *other;
+
+    if (current > threshold) {
+        aB->timer -= b;
+
+        if (aB->timer <= threshold) {
+            aB->flags |= 4;
+        }
+
+        other = aB->follow;
+        if (other != NULL) {
+            aB->pos = other->pos;
+        }
+
+        aB->roll = 2.0f * (3.1415927f * MTRandomFloat());
+        aB->rollSpread = -aB->rollSpread;
+    }
+
+    return 1;
+}
+
+/**
+ * @note Address: 0x8004F704
+ * @note Size: 0x38
+ * @note Match: 100% (fuzzy)
+ *
+ * If `field0 >= 0.8f * field4`, recomputes `field_0x4c`
+ * as `(field4 - field0) / (0.2f * field4)`. Always
+ * returns 1. Real struct/field names are unconfirmed.
+ */
+
+s32 FadeSparkleBurstTail(void *self, void *data) {
+    TaskParticle *f = data;
+
+    if (f->age >= 0.8f * f->lifetime) {
+        f->color[3] = (f->lifetime - f->age) / (0.2f * f->lifetime);
+    }
+    return 1;
+}
+
+/**
+ * @note Address: 0x8004F6A4
+ * @note Size: 0x60
+ * @note Match: 100% (fuzzy)
+ *
+ * Address-contiguous with the already-landed StopSparkleBurst.c/
+ * StopSparkleGlow.c/IsSparkleGlowActive.c cluster (same the level's sparkNode
+ * "maybe absent" pointer, same +0x74 sub-object StopSparkleBurst.c already
+ * operates on). If that sub-object exists, copies `arg0`'s own 3
+ * leading words into its own +0x88/+0x8C/+0x90 fields, stores
+ * `farg0`/0.0f/180.0f into its own +0x44/+0x48/+0x50
+ * float fields, clears bit 0x4 of its own +0x18 flags field, stores
+ * `arg1` into its own +0xA0 field, and returns 1; returns 0 if the
+ * sub-object is absent. Real struct/field names and function name
+ * unconfirmed.
+ */
+
+s32 StartSparkleBurst(void *arg0, s32 arg1, f32 farg0) {
+    Actor *outer;
+    ParticleTask *inner;
+    u16 *flagsPtr;
+    f32 b;
+    f32 a;
+
+    outer = g_levelData->sparkNode;
+    if (outer != NULL) {
+        inner = outer->particleTasks[3];
+        inner->pos = *(Vec *) arg0;
+        a = 0.0f;
+        b = 180.0f;
+        flagsPtr = &inner->flags;
+
+        inner->timer = farg0;
+        inner->emitAccum = a;
+
+        *flagsPtr = *flagsPtr & ~4;
+
+        inner->cone = b;
+        inner->follow = (Actor *) arg1;
+        return 1;
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x8004F678
+ * @note Size: 0x2C
+ * @note Match: 100% (fuzzy)
+ *
+ * If the level's sparkNode (a "maybe absent" pointer, same idiom as
+ * game/IsSparkleGlowActive.c) is non-NULL, sets bit 0x4 of that pointer's own
+ * +0x74's +0x18 field, unless it is already set. Real struct/field
+ * names unconfirmed. Address-contiguous with StartSparkleBurst below, fused
+ * into this file.
+ */
+void StopSparkleBurst(void) {
+    Actor *temp = g_levelData->sparkNode;
+
+    if (temp != NULL) {
+        ParticleTask *inner = temp->particleTasks[3];
+        u16 flags = inner->flags;
+
+        if (!(flags & 4)) {
+            inner->flags = flags | 4;
+        }
+    }
 }

@@ -7,20 +7,30 @@
 #include "game/ParticleTasks.h"
 
 /**
- * @note Address: 0x80136160
- * @note Size: 0x1C
+ * @note Address: 0x801361E8
+ * @note Size: 0x88
  * @note Match: 100% (fuzzy)
  *
- * Stores `texture` in the task manager's texture slot `slot`. A no-op if
- * the manager hasn't been allocated yet. Every game state's init passes
- * slot 0 and resource slot 1.
+ * The release counterpart to AllocTask: finds `task` in the task
+ * manager's pool, frees it and clears its entry, returning TRUE. Returns
+ * FALSE if the manager isn't allocated yet or `task` isn't in the pool.
  */
-void SetTaskManagerSlot(s32 slot, TextureCacheEntry *texture) {
+BOOL FreeTaskFromPool(void *task) {
     TaskManager *manager = g_taskManager;
+    s32 count;
+    s32 i;
 
     if (manager != NULL) {
-        manager->textures[slot] = texture;
+        count = manager->taskCount;
+        for (i = 0; i < count; i++) {
+            if (task == manager->tasks[i]) {
+                Z_Free(task);
+                manager->tasks[i] = NULL;
+                return TRUE;
+            }
+        }
     }
+    return FALSE;
 }
 
 /**
@@ -50,28 +60,18 @@ s32 GetTaskManagerSlotId(s32 slot) {
 }
 
 /**
- * @note Address: 0x801361E8
- * @note Size: 0x88
+ * @note Address: 0x80136160
+ * @note Size: 0x1C
  * @note Match: 100% (fuzzy)
  *
- * The release counterpart to AllocTask: finds `task` in the task
- * manager's pool, frees it and clears its entry, returning TRUE. Returns
- * FALSE if the manager isn't allocated yet or `task` isn't in the pool.
+ * Stores `texture` in the task manager's texture slot `slot`. A no-op if
+ * the manager hasn't been allocated yet. Every game state's init passes
+ * slot 0 and resource slot 1.
  */
-BOOL FreeTaskFromPool(void *task) {
+void SetTaskManagerSlot(s32 slot, TextureCacheEntry *texture) {
     TaskManager *manager = g_taskManager;
-    s32 count;
-    s32 i;
 
     if (manager != NULL) {
-        count = manager->taskCount;
-        for (i = 0; i < count; i++) {
-            if (task == manager->tasks[i]) {
-                Z_Free(task);
-                manager->tasks[i] = NULL;
-                return TRUE;
-            }
-        }
+        manager->textures[slot] = texture;
     }
-    return FALSE;
 }

@@ -7,6 +7,43 @@
 #include "game/SpinMotion.h"
 #include "game/UpdateFollowMotion.h"
 
+/**
+ * @note Address: 0x8008786C
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets a byte at the actor's own extra-data buffer
+ * (*(void**)((u8*)actor+0x74)) +0x10 to 1 - retail-contiguous with
+ * ApplyActorInitValue35 above but otherwise unrelated to it. Confirmed sole
+ * caller is OpSetActorExtraDataByteFlag0x10
+ * (game/KeroNatives_8002A730.c), one of the
+ * per-actor-type dispatch table's forwarding wrappers.
+ */
+void SetActorExtraDataByteFlag0x10(void *actor) {
+    MotionNodeState *extraData = ((Actor *) actor)->extraData;
+    extraData->u.follow.status = 1;
+}
+
+/**
+ * @note Address: 0x80087868
+ * @note Size: 0x4
+ * @note Match: 100% (fuzzy)
+ *
+ * Real no-op stub - but NOT confirmed void(void). An empty function body
+ * compiles to identical bytes regardless of declared parameter count (nothing
+ * ever reads a parameter register), so the callee's own disassembly gives
+ * ZERO evidence either way - a prior pass wrongly treated "empty body" as
+ * proof of "no parameters." The only real evidence is the sole caller,
+ * OpApplyActorInitValue35 (game/KeroNatives_8002A730.c), whose
+ * OWN disasm genuinely sets up an argument in r3 before this call - real,
+ * confirmed retail behavior. That's evidence FOR a real 1-arg signature, not
+ * against one: same "dead-but-real parameter" pattern already established
+ * elsewhere in this project (ReleasePoolNode, ProjectActorDecal)
+ * where a real function genuinely takes an argument it never reads. Modeled
+ * as such here - no more caller-side signature override needed.
+ */
+void ApplyActorInitValue35(s32 arg) {
+}
 
 /**
  * @note Address: 0x80087844
@@ -32,42 +69,4 @@ void InitActorSubStateType3(Actor *ctx, f32 value, SubStateHook onStart, SubStat
     sub->u.follow.limit = value;
     *(SubStateHook *) &sub->u.follow.onLimit = onStart;
     *(SubStateHook *) &sub->u.follow.canFinish = isClear;
-}
-
-/**
- * @note Address: 0x80087868
- * @note Size: 0x4
- * @note Match: 100% (fuzzy)
- *
- * Real no-op stub - but NOT confirmed void(void). An empty function body
- * compiles to identical bytes regardless of declared parameter count (nothing
- * ever reads a parameter register), so the callee's own disassembly gives
- * ZERO evidence either way - a prior pass wrongly treated "empty body" as
- * proof of "no parameters." The only real evidence is the sole caller,
- * OpApplyActorInitValue35 (game/KeroNatives_8002A730.c), whose
- * OWN disasm genuinely sets up an argument in r3 before this call - real,
- * confirmed retail behavior. That's evidence FOR a real 1-arg signature, not
- * against one: same "dead-but-real parameter" pattern already established
- * elsewhere in this project (ReleasePoolNode, ProjectActorDecal)
- * where a real function genuinely takes an argument it never reads. Modeled
- * as such here - no more caller-side signature override needed.
- */
-void ApplyActorInitValue35(s32 arg) {
-}
-
-/**
- * @note Address: 0x8008786C
- * @note Size: 0x14
- * @note Match: 100% (fuzzy)
- *
- * Sets a byte at the actor's own extra-data buffer
- * (*(void**)((u8*)actor+0x74)) +0x10 to 1 - retail-contiguous with
- * ApplyActorInitValue35 above but otherwise unrelated to it. Confirmed sole
- * caller is OpSetActorExtraDataByteFlag0x10
- * (game/KeroNatives_8002A730.c), one of the
- * per-actor-type dispatch table's forwarding wrappers.
- */
-void SetActorExtraDataByteFlag0x10(void *actor) {
-    MotionNodeState *extraData = ((Actor *) actor)->extraData;
-    extraData->u.follow.status = 1;
 }

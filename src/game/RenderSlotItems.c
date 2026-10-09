@@ -13,6 +13,54 @@
 #include "game/PsVec.h"
 
 /**
+ * @note Address: 0x80058118
+ * @note Size: 0x1E8
+ *
+ * FlushActorItems for a child whose box is wholly inside the view:
+ * the same blended draw of every primitive, without per-primitive culling.
+ */
+void FlushActorItemsStatic(SceneView *view, Actor *node, Actor *child, ShapeRecord *from,
+                                ShapeRecord *to, MorphShapeData *morph, f32 depth) {
+    f32 weight;
+    ShapePrimitive *prim;
+    ShapePrimitive *target;
+    s32 i;
+    u8 *vertexBuffer;
+    s32 vertexStride;
+
+    SetGQR6(PSVEC_GQR6_FIXED14);
+    SetChannelMtxMirrored(0, view->modelMtx.m, child->flags & ACTOR_FLAG_SCALED);
+
+    weight = morph->weight;
+    prim = &from->firstPrimitive;
+    vertexBuffer = morph->vertexBuffer;
+    target = &to->firstPrimitive;
+    vertexStride = morph->vertexStride;
+
+    for (i = 0; i < from->primitiveCount; i++) {
+        void *vertices = BlendShapePrimitiveVertices(vertexBuffer, prim, target, weight);
+
+        if (prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT) {
+            Vec centre;
+
+            MidpointVec(&centre, &prim->min, &prim->max);
+            TransformPoint(&centre, &centre, view->modelViewMtx.m);
+            AddDepthSortedDraw(view->drawStream, child, prim, vertices, depth);
+        } else if (prim->flags & SHAPE_PRIMITIVE_ALT_HANDLER) {
+            DrawAltShapePrimitive(child, prim, vertices);
+        } else {
+            DrawShapePrimitiveWithVertices(child, prim, vertices);
+        }
+
+        GrowBounds(&node->extentMin, &node->extentMax, &prim->min, &prim->max);
+
+        vertexBuffer += vertexStride * prim->vertexCount;
+        prim = NextShapePrimitive(prim);
+        target = NextShapePrimitive(target);
+    }
+}
+
+/**
  * @note Address: 0x80057EF0
  * @note Size: 0x228
  *
@@ -69,54 +117,6 @@ void FlushActorItems(SceneView *view, Actor *node, Actor *child, ShapeRecord *fr
 
             GrowBounds(&node->extentMin, &node->extentMax, &prim->min, &prim->max);
         }
-
-        vertexBuffer += vertexStride * prim->vertexCount;
-        prim = NextShapePrimitive(prim);
-        target = NextShapePrimitive(target);
-    }
-}
-
-/**
- * @note Address: 0x80058118
- * @note Size: 0x1E8
- *
- * FlushActorItems for a child whose box is wholly inside the view:
- * the same blended draw of every primitive, without per-primitive culling.
- */
-void FlushActorItemsStatic(SceneView *view, Actor *node, Actor *child, ShapeRecord *from,
-                                ShapeRecord *to, MorphShapeData *morph, f32 depth) {
-    f32 weight;
-    ShapePrimitive *prim;
-    ShapePrimitive *target;
-    s32 i;
-    u8 *vertexBuffer;
-    s32 vertexStride;
-
-    SetGQR6(PSVEC_GQR6_FIXED14);
-    SetChannelMtxMirrored(0, view->modelMtx.m, child->flags & ACTOR_FLAG_SCALED);
-
-    weight = morph->weight;
-    prim = &from->firstPrimitive;
-    vertexBuffer = morph->vertexBuffer;
-    target = &to->firstPrimitive;
-    vertexStride = morph->vertexStride;
-
-    for (i = 0; i < from->primitiveCount; i++) {
-        void *vertices = BlendShapePrimitiveVertices(vertexBuffer, prim, target, weight);
-
-        if (prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT) {
-            Vec centre;
-
-            MidpointVec(&centre, &prim->min, &prim->max);
-            TransformPoint(&centre, &centre, view->modelViewMtx.m);
-            AddDepthSortedDraw(view->drawStream, child, prim, vertices, depth);
-        } else if (prim->flags & SHAPE_PRIMITIVE_ALT_HANDLER) {
-            DrawAltShapePrimitive(child, prim, vertices);
-        } else {
-            DrawShapePrimitiveWithVertices(child, prim, vertices);
-        }
-
-        GrowBounds(&node->extentMin, &node->extentMax, &prim->min, &prim->max);
 
         vertexBuffer += vertexStride * prim->vertexCount;
         prim = NextShapePrimitive(prim);

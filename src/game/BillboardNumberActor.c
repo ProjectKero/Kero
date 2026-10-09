@@ -156,21 +156,6 @@ typedef struct BillboardMtx {
     Mtx44 m;
 } BillboardMtx;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 static inline void BeginBillboardNumber(s32 texture) {
     BindTextTexture(texture);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
@@ -197,106 +182,528 @@ static inline void DrawGlyphQuad(u8 *quad, GlyphUVRect *rect) {
     GXTexCoord2s16(rect->u0, rect->v1);
 }
 
+#pragma opt_common_subs off
 /**
- * @note Address: 0x80060F38
- * @note Size: 0x400
+ * @note Address: 0x80062804
+ * @note Size: 0xA8
+ * @note Match: 100% (fuzzy)
  *
- * Draws `value` (a sign and two digits below 100, else a sign and three) as
- * glyph quads from the level's positive number texture, faded by `alpha`
- * (clamped to 0 to 1 and fed to the texture stage's constant colour). With
- * `small` it uses the rows at 0.7 scale. A negative value under 100 takes its
- * sign from glyph 21, which is past the 12 glyphs of the table (retail reads
- * the small position rows there), so only non-negative values are ever drawn
- * that way.
+ * Fills a new bonus bubble's extra data: random points (0 to 70 in tens),
+ * the position and scale it wobbles around, waiting state; then gives the
+ * node draw kind 9, flags 0x10200020 and the callback ApplySharedTexMtxTexGen.
  */
-void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha) {
-    GlyphUVRect *rects[4];
-    s32 i;
+void InitBonusBubble(Actor *node) {
+    BonusBubbleExtraData *extra = (BonusBubbleExtraData *) node->extraData;
 
-    BindTextTexture(LEVEL_NUMBER_TEXTURE(0).boundIndex);
-    SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
-    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_INVSRCALPHA);
-    SetTevOrder(0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
-    ClearVtxDesc(GX_VTXFMT0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX8, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    if (alpha > 1.0f) {
-        alpha = 1.0f;
-    } else if (alpha < 0.0f) {
-        alpha = 0.0f;
+    extra->points = (MTRandomSmall() & 7) * 10;
+    extra->base = node->pos;
+    extra->scaleBase = node->scale;
+    extra->state = 0;
+    node->drawKind = 9;
+    node->flags |= 0x10200020;
+    ((Actor *) node)->callback = ApplySharedTexMtxTexGen;
+}
+#pragma opt_common_subs reset
+
+#pragma opt_common_subs off
+/**
+ * @note Address: 0x800627BC
+ * @note Size: 0x48
+ * @note Match: 100% (fuzzy)
+ *
+ * Brings a popped bonus bubble back (waiting, visible and solid again),
+ * unless it is a one-shot bubble that has been popped (mode 0x30).
+ */
+void ResetBonusBubble(Actor *actor) {
+    void *extraData = actor->extraData;
+
+    if ((((BonusBubbleExtraData *) extraData)->mode & 0x30) != 0x30) {
+        ((BonusBubbleExtraData *) extraData)->state = 0;
+        ((BonusBubbleExtraData *) extraData)->timer = 0.0f;
+        actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+        actor->flags |= ACTOR_FLAG_SOLID;
     }
-    SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, (u8) (s32) (255.0f * alpha));
-    SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
-    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 3);
-    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 2);
-    FlushChannelState();
+}
+#pragma opt_common_subs reset
 
-    if (value < 100) {
-        if (value >= 0) {
-            rects[0] = &g_billboardGlyphs[BILLBOARD_GLYPH_PLUS];
+#pragma opt_common_subs off
+/**
+ * @note Address: 0x800627B0
+ * @note Size: 0xC
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets what the bonus bubble awards (OpSetBonusBubblePoints).
+ */
+void SetBonusBubblePoints(Actor *actor, s32 value) {
+    void *extraData = actor->extraData;
+    ((BonusBubbleExtraData *) extraData)->points = value;
+}
+#pragma opt_common_subs reset
+
+#pragma opt_common_subs off
+/**
+ * @note Address: 0x8006279C
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ *
+ * Whether the bonus bubble is still waiting to be popped.
+ */
+BOOL IsBonusBubbleUnpopped(Actor *actor) {
+    void *extraData = actor->extraData;
+    return ((BonusBubbleExtraData *) extraData)->state == 0;
+}
+#pragma opt_common_subs reset
+
+#pragma opt_common_subs off
+/**
+ * @note Address: 0x800624E0
+ * @note Size: 0x2BC
+ * @note Match: 99.43% (fuzzy)
+ *
+ * The tick of a bonus bubble. While it waits (state 0) it wobbles: unless
+ * mode bit 8 is set the position, and always the scale, follow noise2 of the
+ * start values and the running time. While the actor has flag 0x80000 a
+ * flicker runs, and in each even half of it a new random angle is picked. An
+ * event bubble (code 0x42)
+ * also fires its event (-1) once the level player, in state 0x13, comes
+ * within its radius, but only if the player is hurt (bit 1 of its record) or
+ * the level asks for sub-state 0xD. State 1 counts `timer` to 1 and then
+ * hides it (state 2): the pop takes a second.
+ *
+ * NonMatching: float register numbering in the radius test.
+ */
+void TickBonusBubble(Scene *scene, Actor *actor) {
+    Actor *player;
+    BonusBubbleExtraData *extra = (BonusBubbleExtraData *) actor->extraData;
+
+    player = g_levelData->player;
+    switch (extra->state) {
+    case 0:
+        if (!(extra->mode & 8)) {
+            actor->pos.x = 0.1f * noise2(extra->base.x, scene->elapsedTime) + extra->base.x;
+            actor->pos.y = 0.1f * noise2(extra->base.y, scene->elapsedTime) + extra->base.y;
+            actor->pos.z = 0.1f * noise2(extra->base.z, scene->elapsedTime) + extra->base.z;
+        }
+        actor->scale.x = 0.1f * noise2(extra->base.x, 2.0f * scene->elapsedTime) + extra->scaleBase.x;
+        actor->scale.y = 0.1f * noise2(extra->base.y, 2.0f * scene->elapsedTime) + extra->scaleBase.y;
+        actor->scale.z = 0.1f * noise2(extra->base.z, 2.0f * scene->elapsedTime) + extra->scaleBase.z;
+        if (actor->flags & 0x80000) {
+            s32 half;
+
+            extra->flickerTime += scene->frameDt;
+            SplitFloatToInt(&half, 2.5f * extra->flickerTime);
+            if (!(half & 1)) {
+                if (!(extra->bits & 1)) {
+                    extra->flickerAngle = 3.1415927f * MTRandomFloat();
+                }
+                extra->bits |= 1;
+            } else {
+                extra->bits &= ~1;
+            }
         } else {
-            rects[0] = &g_billboardGlyphs[21];
+            extra->bits &= ~1;
+            extra->flickerTime = 0.0f;
         }
-        rects[1] = &g_billboardGlyphs[value / 10];
-        rects[2] = &g_billboardGlyphs[value % 10];
-        if (small) {
-            GXSetArray(GX_VA_POS, g_billboardTwoDigitPositionsSmall, sizeof(Vec));
+        if (actor->subtype == 0x42 && player != NULL && ((RenderSlotExtraData *) player->extraData)->pose == 0x13) {
+            LevelData *level = g_levelData;
+            s32 event;
+
+            if (!(level->playerStates[level->activePlayer].preset.unk26 & 1)) {
+                if (level->flags & 0x08000000) {
+                    event = -1;
+                } else {
+                    event = level->activeItem;
+                }
+                if (event != 0xD) {
+                    break;
+                }
+            }
+            {
+                f32 dx = actor->pos.x - player->pos.x;
+                f32 radius = actor->vecB.z * actor->scale.z;
+                f32 dz = actor->pos.z - player->pos.z;
+
+                if (dz * dz + dx * dx < radius * radius && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, -1);
+                }
+            }
+        }
+        break;
+    case 1:
+        extra->timer += scene->frameDt;
+        if (extra->timer > 1.0f) {
+            extra->state = 2;
+            actor->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+        }
+        break;
+    }
+}
+#pragma opt_common_subs reset
+
+#pragma opt_common_subs off
+/**
+ * @note Address: 0x80062460
+ * @note Size: 0x80
+ * @note Match: 100% (fuzzy)
+ *
+ * Called once per frame from UpdateLevelState: rebuilds g_rotatingTexMtx as a
+ * Z rotation by 0.2 * g_scene->elapsedTime.
+ */
+void UpdateRotatingTexMatrix(void) {
+    f32 sinV;
+    f32 cosV;
+
+    Mtx44Identity(g_rotatingTexMtx);
+    SinCosPoly(&sinV, &cosV, 0.2f * g_scene->elapsedTime);
+
+    g_rotatingTexMtx[0][0] = cosV;
+    g_rotatingTexMtx[0][1] = sinV;
+    g_rotatingTexMtx[1][0] = -sinV;
+    g_rotatingTexMtx[1][1] = cosV;
+    g_rotatingTexMtx[2][1] = (g_rotatingTexMtx[2][0] = 0.5f);
+
+    g_texMtxRotateTime = g_scene->elapsedTime;
+}
+#pragma opt_common_subs reset
+
+#pragma opt_common_subs off
+/**
+ * @note Address: 0x80062350
+ * @note Size: 0x110
+ * @note Match: 100% (fuzzy)
+ *
+ * Pops a bonus bubble that is still waiting. A multiplier bubble raises the
+ * level's combo to (combo + 1) * points - 1 (at most 3) and scores nothing;
+ * any other bubble scores points * (combo + 1). The score goes to the
+ * bubble's event, then the bubble stops being solid, is marked hit (mode
+ * 0x20), plays pop sound 0x168 and starts popping (state 1).
+ */
+s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
+    BonusBubbleExtraData *sub = (BonusBubbleExtraData *) target->extraData;
+    Actor *actor = target;
+
+    if (sub->state == 0) {
+        s32 leftover;
+
+        if (sub->multiplier) {
+            s16 stride = sub->points;
+            u8 counter = g_levelData->combo;
+
+            counter = (u8) ((counter + 1) * stride - 1);
+            g_levelData->combo = counter;
+
+            if (g_levelData->combo >= 4) {
+                g_levelData->combo = 3;
+            }
+
+            leftover = 0;
         } else {
-            GXSetArray(GX_VA_POS, g_billboardTwoDigitPositions, sizeof(Vec));
+            u8 counter = g_levelData->combo;
+
+            if (counter != 0) {
+                s16 stride = sub->points;
+                sub->points = (s16) (stride * (counter + 1));
+            }
+
+            leftover = sub->points;
         }
-        GXBegin(GX_QUADS, GX_VTXFMT0, 12);
-        for (i = 0; i < 3; i++) {
-            GlyphUVRect *rect = rects[i];
-            u8 *quad = g_billboardQuadVertices[i];
-        
-            GXPosition1x8(quad[0]);
-            GXTexCoord2s16(rect->u0, rect->v0);
-            GXPosition1x8(quad[1]);
-            GXTexCoord2s16(rect->u1, rect->v0);
-            GXPosition1x8(quad[2]);
-            GXTexCoord2s16(rect->u1, rect->v1);
-            GXPosition1x8(quad[3]);
-            GXTexCoord2s16(rect->u0, rect->v1);
+
+        actor->flags &= ~ACTOR_FLAG_SOLID;
+
+        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
+            StartKeroEvent(g_scene->vm, actor->unk18, actor, leftover);
         }
-        GXEnd();
+
+        sub->mode |= 0x20;
+
+        PlaySfxAtPositionB(0x168, &actor->pos, 50.0f);
+
+        sub->state = 1;
+        sub->timer = 0.0f;
+    }
+
+    return 0;
+}
+#pragma opt_common_subs reset
+
+#pragma opt_common_subs off
+/**
+ * @note Address: 0x80062300
+ * @note Size: 0x50
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Calls SetChannelMtx(6, g_rotatingTexMtx) (whatever that shared matrix
+ * currently holds), marks bit 0 of the shared render-state global's
+ * own `unk6EB` per-slot pending-copy bitmask (include/game/
+ * RenderPipelineState.h's own documented field), and calls
+ * SetTexCoordGenValue(0, 0x1e). Always returns 1. Was previously
+ * unclaimed; no real caller found via static analysis. New dedicated
+ * file - NOT address-contiguous with game/UpdateRotatingTexMatrix.c despite being
+ * nearby: a real, still-unclaimed function (HitBonusBubble, size 0x110)
+ * occupies the gap between them.
+ */
+BOOL ApplySharedTexMtxTexGen(Actor *node, void *item) {
+    SetChannelMtx(6, g_rotatingTexMtx);
+
+    g_renderState.unk6EB |= 1;
+
+    SetTexCoordGenValue(0, 0x1e);
+
+    return 1;
+}
+#pragma opt_common_subs reset
+
+#pragma opt_common_subs off
+/**
+ * @note Address: 0x80062174
+ * @note Size: 0x18C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Unless level flag 0x800 is set, and only when `node`'s box is at least
+ * partly in view: queues the first primitive of `node`'s shape for depth
+ * sorting by the view depth of its box centre, then loads a model matrix
+ * that keeps the view's rotation undone (so the node faces the camera),
+ * scaled by the node's scale and placed at its position, and draws the
+ * node's extra data through DrawBillboardNumber.
+ */
+void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
+    ShapePrimitive *prim = &table->entries[node->shapeIndex].shape->firstPrimitive;
+    Vec center;
+    AlignedMtx44 mtx;
+    Vec corners[8];
+
+    if (g_levelData->flags & 0x800) {
         return;
     }
+    BuildNodeLocalToWorldMtx(view->modelMtx.m, node);
+    ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
+    BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
+    switch (ClassifyAabbCorners(corners, 6, view->planes)) {
+    case 0:
+    case 1:
+        MidpointVec(&center, &prim->min, &prim->max);
+        TransformPoint(&center, &center, view->modelViewMtx.m);
+        AddDepthSortedDrawNoVertices(view->drawStream, center.z, node, prim);
+        GetChannelMtx(1, mtx.m);
+        mtx.m[3][0] = 0.0f;
+        mtx.m[3][1] = 0.0f;
+        mtx.m[3][2] = 0.0f;
+        TransposeMtx44InPlace(mtx.m);
+        if (node->flags & ACTOR_FLAG_SCALED) {
+            ScaleMtx44Rows3(mtx.m, &node->scale);
+        }
+        mtx.m[3][0] = node->pos.x;
+        mtx.m[3][1] = node->pos.y;
+        mtx.m[3][2] = node->pos.z;
+        SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
+        DrawBillboardNumber(((Actor *) node)->extraData);
+        SetRenderOption(RENDER_OPTION_0x8F, 0);
+        break;
+    }
+}
+#pragma opt_common_subs reset
 
-    if (value >= 0) {
-        rects[0] = &g_billboardGlyphs[BILLBOARD_GLYPH_PLUS];
-    } else {
-        rects[0] = &g_billboardGlyphs[BILLBOARD_GLYPH_MINUS];
-    }
-    rects[1] = &g_billboardGlyphs[value / 100];
-    {
-        s32 rem = value % 100;
+#pragma opt_common_subs off
+/**
+ * @note Address: 0x80062008
+ * @note Size: 0x16C
+ * @note Match: 100% (fuzzy)
+ *
+ * Draw callback of a bonus bubble: loads the node's model matrix (position, plus its scale when it has one) and, unless
+ * its `state` is 1, draws it through DrawShapePrimitiveSeparateUvs. When
+ * node flag 0x80000 is set, render slot 47 exists and bit 0 of `bits` is
+ * set, also draws that slot's shape once more turned by `flickerAngle`
+ * about Z.
+ */
+void DrawBonusBubble(Actor *node, void *item) {
+    BonusBubbleExtraData *extra = (BonusBubbleExtraData *) ((Actor *) node)->extraData;
+    AlignedMtx44 mtx;
+    AlignedMtx44 roll;
+    ShapeRecord *shape;
+    Actor *slot;
 
-        rects[2] = &g_billboardGlyphs[rem / 10];
-        rects[3] = &g_billboardGlyphs[rem % 10];
+    GetChannelMtx(1, mtx.m);
+    mtx.m[3][0] = 0.0f;
+    mtx.m[3][1] = 0.0f;
+    mtx.m[3][2] = 0.0f;
+    TransposeMtx44InPlace(mtx.m);
+    if (node->flags & ACTOR_FLAG_SCALED) {
+        ScaleMtx44Rows3(mtx.m, &node->scale);
     }
-    if (small) {
-        GXSetArray(GX_VA_POS, g_billboardThreeDigitPositionsSmall, sizeof(Vec));
+    mtx.m[3][0] = node->pos.x;
+    mtx.m[3][1] = node->pos.y;
+    mtx.m[3][2] = node->pos.z;
+    SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
+    if (extra->state != 1) {
+        DrawShapePrimitiveSeparateUvs(node, item);
+        if (node->flags & 0x80000) {
+            slot = g_actorTable[47];
+            if (slot != NULL && (extra->bits & 1)) {
+                shape = g_scene->shapeTable->entries[slot->shapeIndex].shape;
+                GetTextureCacheSlot(g_renderState.texBindingCache, shape->firstPrimitive.textureId);
+                RotZToMtx44(roll.m, extra->flickerAngle);
+                ConcatMtx44(roll.m, roll.m, mtx.m);
+                SetChannelMtxMirrored(0, roll.m, node->flags & ACTOR_FLAG_SCALED);
+                DrawShapePrimitive(slot, &shape->firstPrimitive);
+            }
+        }
+    }
+}
+#pragma opt_common_subs reset
+
+/* Retail recomputes the stream-table index at each use: this code was built
+ * without CSE (as in DrawShapePrimitive). */
+#pragma opt_common_subs off
+/**
+ * @note Address: 0x80061DAC
+ * @note Size: 0x25C
+ * @note Match: 99.04% (fuzzy)
+ *
+ * Draws the shape primitive `item` of `node` with separate texture
+ * coordinate arrays and no vertex colors (the layout of DrawShapePrimitive's
+ * SHAPE_PRIMITIVE_SEPARATE_UVS branch), textured through the rotating
+ * texture matrix (channel 6). When the camera is within 100.0f of the
+ * node, first draws the back faces (front-face culling), then draws the
+ * front faces.
+ *
+ * NonMatching: register numbering only.
+ */
+void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
+    ShapePrimitive *prim = item;
+    u8 *vertices;
+    u8 *uv;
+    u16 *stream;
+    s32 uvSetCount;
+    s32 i;
+    s32 triangleCount;
+    s32 quadCount;
+    void *next;
+
+    BindTextTexture(prim->textureId);
+    SetChannelMtx(6, g_rotatingTexMtx);
+    g_renderState.unk6EB |= 1;
+    SetTexCoordGenValue(0, 0x1E);
+    vertices = (u8 *) prim->vertices;
+    uvSetCount = prim->uvSetCount;
+    uv = vertices + prim->vertexCount * 0x14;
+    ClearVtxDesc(GX_VTXFMT0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
+    GXSetArray(GX_VA_POS, vertices, 0x14);
+    GXSetArray(GX_VA_NRM, vertices + 0xC, 0x14);
+    stream = (u16 *) (uv + prim->uvCount * uvSetCount * 4);
+    for (i = 0; i < uvSetCount; i++) {
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
+        GXSetArray(i + GX_VA_TEX0, uv, uvSetCount * 4);
+        uv += 4;
+    }
+    triangleCount = stream[0];
+    quadCount = stream[1];
+    stream += 2;
+    if (100.0f > SquareDistVec(&g_scene->activeView->camera.eye, &((Actor *) node)->pos)) {
+        SetRenderOption(RENDER_OPTION_CULL_MODE, 1);
+        FlushChannelState();
+        next = stream;
+        if (triangleCount > 0) {
+            next = g_triangleDrawFns[18 + uvSetCount](GX_VTXFMT0, triangleCount, stream);
+        }
+        if (quadCount > 0) {
+            g_quadDrawFns[18 + uvSetCount](GX_VTXFMT0, quadCount, next);
+        }
+        SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
+    }
+    FlushChannelState();
+    if (triangleCount > 0) {
+        stream = g_triangleDrawFns[18 + uvSetCount](GX_VTXFMT0, triangleCount, stream);
+    }
+    if (quadCount > 0) {
+        g_quadDrawFns[18 + uvSetCount](GX_VTXFMT0, quadCount, stream);
+    }
+}
+#pragma opt_common_subs reset
+
+/**
+ * @note Address: 0x800619FC
+ * @note Size: 0x3B0
+ *
+ * Draw callback of a billboard number node's queued primitive (queued by
+ * DrawBillboardNode): sets the channel matrix to face the camera (or, with
+ * BILLBOARD_NUMBER_WORLD_ORIENTED, to the node's own transform), then draws
+ * the number by its mode. With no mode bit it is DrawBillboardNumber. With
+ * BILLBOARD_NUMBER_FADED it is the value faded by `*number->alpha`, drawn at
+ * the node (after a second camera-facing matrix when WORLD_ORIENTED is also
+ * set). With BILLBOARD_NUMBER_SMALL_ABOVE it is the value in the small rows,
+ * fully opaque, a quarter of the node's height above it. Afterwards the
+ * node's own matrix is put back if it was WORLD_ORIENTED, and unless
+ * `number->hidden` is set the node's shape primitive is drawn with culling
+ * set to the back faces.
+ */
+void DrawBillboardNodePrimitive(Actor *node, void *item) {
+    AlignedMtx44 mtx3;
+    AlignedMtx44 worldMtx;
+    AlignedMtx44 camMtx;
+    AlignedMtx44 mtx;
+    BillboardMtx mtx2;
+    BillboardNumber *number = (BillboardNumber *) node->extraData;
+    s32 mode;
+
+    GetChannelMtx(1, camMtx.m);
+    if (number->flags >> 1 & 4) {
+        BuildNodeLocalToWorldMtx(worldMtx.m, node);
+        mtx = worldMtx;
     } else {
-        GXSetArray(GX_VA_POS, g_billboardThreeDigitPositions, sizeof(Vec));
+        mtx = camMtx;
+        mtx.m[3][2] = mtx.m[3][1] = mtx.m[3][0] = 0.0f;
+        TransposeMtx44InPlace(mtx.m);
+        if (node->flags & ACTOR_FLAG_SCALED) {
+            ScaleMtx44Rows3(mtx.m, &node->scale);
+        }
+        mtx.m[3][0] = node->pos.x;
+        mtx.m[3][1] = node->pos.y;
+        mtx.m[3][2] = node->pos.z;
     }
-    GXBegin(GX_QUADS, GX_VTXFMT0, 16);
-    for (i = 0; i < 4; i++) {
-        GlyphUVRect *rect = rects[i];
-        u8 *quad = g_billboardQuadVertices[i];
-    
-        GXPosition1x8(quad[0]);
-        GXTexCoord2s16(rect->u0, rect->v0);
-        GXPosition1x8(quad[1]);
-        GXTexCoord2s16(rect->u1, rect->v0);
-        GXPosition1x8(quad[2]);
-        GXTexCoord2s16(rect->u1, rect->v1);
-        GXPosition1x8(quad[3]);
-        GXTexCoord2s16(rect->u0, rect->v1);
+    SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
+
+    mode = number->flags >> 1 & 0x7F;
+    if (mode == 0) {
+        DrawBillboardNumber(number);
+    } else if (mode & 2) {
+        if (mode & 4) {
+            mtx2 = *(BillboardMtx *) &camMtx;
+            mtx2.m[3][2] = mtx2.m[3][1] = mtx2.m[3][0] = 0.0f;
+            TransposeMtx44InPlace(mtx2.m);
+            if (node->flags & ACTOR_FLAG_SCALED) {
+                ScaleMtx44Rows3(mtx2.m, &node->scale);
+            }
+            mtx2.m[3][0] = node->pos.x;
+            mtx2.m[3][1] = node->pos.y;
+            mtx2.m[3][2] = node->pos.z;
+            SetChannelMtxMirrored(0, mtx2.m, node->flags & ACTOR_FLAG_SCALED);
+        }
+        DrawBillboardNumberFaded(number->value, FALSE, *number->alpha);
+    } else if (mode & 1) {
+        mtx3 = camMtx;
+        mtx3.m[3][2] = mtx3.m[3][1] = mtx3.m[3][0] = 0.0f;
+        TransposeMtx44InPlace(mtx3.m);
+        if (node->flags & ACTOR_FLAG_SCALED) {
+            ScaleMtx44Rows3(mtx3.m, &node->scale);
+        }
+        mtx3.m[3][0] = node->pos.x;
+        mtx3.m[3][1] = 0.25f * node->scale.y + node->pos.y;
+        mtx3.m[3][2] = node->pos.z;
+        SetChannelMtxMirrored(0, mtx3.m, node->flags & ACTOR_FLAG_SCALED);
+        DrawBillboardNumberFaded(number->value, TRUE, 1.0f);
     }
-    GXEnd();
+
+    if (number->flags >> 1 & 4) {
+        BuildNodeLocalToWorldMtx(worldMtx.m, node);
+        mtx = worldMtx;
+    }
+    SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
+    if (number->hidden == 0) {
+        SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
+        DrawShapePrimitiveSeparateUvs(node, item);
+    }
 }
 
 /**
@@ -401,505 +808,103 @@ void DrawBillboardNumber(BillboardNumber *number) {
 }
 
 /**
- * @note Address: 0x800619FC
- * @note Size: 0x3B0
+ * @note Address: 0x80060F38
+ * @note Size: 0x400
  *
- * Draw callback of a billboard number node's queued primitive (queued by
- * DrawBillboardNode): sets the channel matrix to face the camera (or, with
- * BILLBOARD_NUMBER_WORLD_ORIENTED, to the node's own transform), then draws
- * the number by its mode. With no mode bit it is DrawBillboardNumber. With
- * BILLBOARD_NUMBER_FADED it is the value faded by `*number->alpha`, drawn at
- * the node (after a second camera-facing matrix when WORLD_ORIENTED is also
- * set). With BILLBOARD_NUMBER_SMALL_ABOVE it is the value in the small rows,
- * fully opaque, a quarter of the node's height above it. Afterwards the
- * node's own matrix is put back if it was WORLD_ORIENTED, and unless
- * `number->hidden` is set the node's shape primitive is drawn with culling
- * set to the back faces.
+ * Draws `value` (a sign and two digits below 100, else a sign and three) as
+ * glyph quads from the level's positive number texture, faded by `alpha`
+ * (clamped to 0 to 1 and fed to the texture stage's constant colour). With
+ * `small` it uses the rows at 0.7 scale. A negative value under 100 takes its
+ * sign from glyph 21, which is past the 12 glyphs of the table (retail reads
+ * the small position rows there), so only non-negative values are ever drawn
+ * that way.
  */
-void DrawBillboardNodePrimitive(Actor *node, void *item) {
-    AlignedMtx44 mtx3;
-    AlignedMtx44 worldMtx;
-    AlignedMtx44 camMtx;
-    AlignedMtx44 mtx;
-    BillboardMtx mtx2;
-    BillboardNumber *number = (BillboardNumber *) node->extraData;
-    s32 mode;
-
-    GetChannelMtx(1, camMtx.m);
-    if (number->flags >> 1 & 4) {
-        BuildNodeLocalToWorldMtx(worldMtx.m, node);
-        mtx = worldMtx;
-    } else {
-        mtx = camMtx;
-        mtx.m[3][2] = mtx.m[3][1] = mtx.m[3][0] = 0.0f;
-        TransposeMtx44InPlace(mtx.m);
-        if (node->flags & ACTOR_FLAG_SCALED) {
-            ScaleMtx44Rows3(mtx.m, &node->scale);
-        }
-        mtx.m[3][0] = node->pos.x;
-        mtx.m[3][1] = node->pos.y;
-        mtx.m[3][2] = node->pos.z;
-    }
-    SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
-
-    mode = number->flags >> 1 & 0x7F;
-    if (mode == 0) {
-        DrawBillboardNumber(number);
-    } else if (mode & 2) {
-        if (mode & 4) {
-            mtx2 = *(BillboardMtx *) &camMtx;
-            mtx2.m[3][2] = mtx2.m[3][1] = mtx2.m[3][0] = 0.0f;
-            TransposeMtx44InPlace(mtx2.m);
-            if (node->flags & ACTOR_FLAG_SCALED) {
-                ScaleMtx44Rows3(mtx2.m, &node->scale);
-            }
-            mtx2.m[3][0] = node->pos.x;
-            mtx2.m[3][1] = node->pos.y;
-            mtx2.m[3][2] = node->pos.z;
-            SetChannelMtxMirrored(0, mtx2.m, node->flags & ACTOR_FLAG_SCALED);
-        }
-        DrawBillboardNumberFaded(number->value, FALSE, *number->alpha);
-    } else if (mode & 1) {
-        mtx3 = camMtx;
-        mtx3.m[3][2] = mtx3.m[3][1] = mtx3.m[3][0] = 0.0f;
-        TransposeMtx44InPlace(mtx3.m);
-        if (node->flags & ACTOR_FLAG_SCALED) {
-            ScaleMtx44Rows3(mtx3.m, &node->scale);
-        }
-        mtx3.m[3][0] = node->pos.x;
-        mtx3.m[3][1] = 0.25f * node->scale.y + node->pos.y;
-        mtx3.m[3][2] = node->pos.z;
-        SetChannelMtxMirrored(0, mtx3.m, node->flags & ACTOR_FLAG_SCALED);
-        DrawBillboardNumberFaded(number->value, TRUE, 1.0f);
-    }
-
-    if (number->flags >> 1 & 4) {
-        BuildNodeLocalToWorldMtx(worldMtx.m, node);
-        mtx = worldMtx;
-    }
-    SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
-    if (number->hidden == 0) {
-        SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
-        DrawShapePrimitiveSeparateUvs(node, item);
-    }
-}
-
-/* Retail recomputes the stream-table index at each use: this code was built
- * without CSE (as in DrawShapePrimitive). */
-#pragma opt_common_subs off
-
-/**
- * @note Address: 0x80061DAC
- * @note Size: 0x25C
- * @note Match: 99.04% (fuzzy)
- *
- * Draws the shape primitive `item` of `node` with separate texture
- * coordinate arrays and no vertex colors (the layout of DrawShapePrimitive's
- * SHAPE_PRIMITIVE_SEPARATE_UVS branch), textured through the rotating
- * texture matrix (channel 6). When the camera is within 100.0f of the
- * node, first draws the back faces (front-face culling), then draws the
- * front faces.
- *
- * NonMatching: register numbering only.
- */
-void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
-    ShapePrimitive *prim = item;
-    u8 *vertices;
-    u8 *uv;
-    u16 *stream;
-    s32 uvSetCount;
+void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha) {
+    GlyphUVRect *rects[4];
     s32 i;
-    s32 triangleCount;
-    s32 quadCount;
-    void *next;
 
-    BindTextTexture(prim->textureId);
-    SetChannelMtx(6, g_rotatingTexMtx);
-    g_renderState.unk6EB |= 1;
-    SetTexCoordGenValue(0, 0x1E);
-    vertices = (u8 *) prim->vertices;
-    uvSetCount = prim->uvSetCount;
-    uv = vertices + prim->vertexCount * 0x14;
+    BindTextTexture(LEVEL_NUMBER_TEXTURE(0).boundIndex);
+    SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, GX_BL_SRCALPHA);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, GX_BL_INVSRCALPHA);
+    SetTevOrder(0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
     ClearVtxDesc(GX_VTXFMT0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
-    GXSetArray(GX_VA_POS, vertices, 0x14);
-    GXSetArray(GX_VA_NRM, vertices + 0xC, 0x14);
-    stream = (u16 *) (uv + prim->uvCount * uvSetCount * 4);
-    for (i = 0; i < uvSetCount; i++) {
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-        GXSetArray(i + GX_VA_TEX0, uv, uvSetCount * 4);
-        uv += 4;
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX8, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    if (alpha > 1.0f) {
+        alpha = 1.0f;
+    } else if (alpha < 0.0f) {
+        alpha = 0.0f;
     }
-    triangleCount = stream[0];
-    quadCount = stream[1];
-    stream += 2;
-    if (100.0f > SquareDistVec(&g_scene->activeView->camera.eye, &((Actor *) node)->pos)) {
-        SetRenderOption(RENDER_OPTION_CULL_MODE, 1);
-        FlushChannelState();
-        next = stream;
-        if (triangleCount > 0) {
-            next = g_triangleDrawFns[18 + uvSetCount](GX_VTXFMT0, triangleCount, stream);
-        }
-        if (quadCount > 0) {
-            g_quadDrawFns[18 + uvSetCount](GX_VTXFMT0, quadCount, next);
-        }
-        SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
-    }
+    SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, (u8) (s32) (255.0f * alpha));
+    SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 3);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 2);
     FlushChannelState();
-    if (triangleCount > 0) {
-        stream = g_triangleDrawFns[18 + uvSetCount](GX_VTXFMT0, triangleCount, stream);
-    }
-    if (quadCount > 0) {
-        g_quadDrawFns[18 + uvSetCount](GX_VTXFMT0, quadCount, stream);
-    }
-}
 
-/**
- * @note Address: 0x80062008
- * @note Size: 0x16C
- * @note Match: 100% (fuzzy)
- *
- * Draw callback of a bonus bubble: loads the node's model matrix (position, plus its scale when it has one) and, unless
- * its `state` is 1, draws it through DrawShapePrimitiveSeparateUvs. When
- * node flag 0x80000 is set, render slot 47 exists and bit 0 of `bits` is
- * set, also draws that slot's shape once more turned by `flickerAngle`
- * about Z.
- */
-void DrawBonusBubble(Actor *node, void *item) {
-    BonusBubbleExtraData *extra = (BonusBubbleExtraData *) ((Actor *) node)->extraData;
-    AlignedMtx44 mtx;
-    AlignedMtx44 roll;
-    ShapeRecord *shape;
-    Actor *slot;
-
-    GetChannelMtx(1, mtx.m);
-    mtx.m[3][0] = 0.0f;
-    mtx.m[3][1] = 0.0f;
-    mtx.m[3][2] = 0.0f;
-    TransposeMtx44InPlace(mtx.m);
-    if (node->flags & ACTOR_FLAG_SCALED) {
-        ScaleMtx44Rows3(mtx.m, &node->scale);
-    }
-    mtx.m[3][0] = node->pos.x;
-    mtx.m[3][1] = node->pos.y;
-    mtx.m[3][2] = node->pos.z;
-    SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
-    if (extra->state != 1) {
-        DrawShapePrimitiveSeparateUvs(node, item);
-        if (node->flags & 0x80000) {
-            slot = g_actorTable[47];
-            if (slot != NULL && (extra->bits & 1)) {
-                shape = g_scene->shapeTable->entries[slot->shapeIndex].shape;
-                GetTextureCacheSlot(g_renderState.texBindingCache, shape->firstPrimitive.textureId);
-                RotZToMtx44(roll.m, extra->flickerAngle);
-                ConcatMtx44(roll.m, roll.m, mtx.m);
-                SetChannelMtxMirrored(0, roll.m, node->flags & ACTOR_FLAG_SCALED);
-                DrawShapePrimitive(slot, &shape->firstPrimitive);
-            }
+    if (value < 100) {
+        if (value >= 0) {
+            rects[0] = &g_billboardGlyphs[BILLBOARD_GLYPH_PLUS];
+        } else {
+            rects[0] = &g_billboardGlyphs[21];
         }
-    }
-}
-
-/**
- * @note Address: 0x80062174
- * @note Size: 0x18C
- * @note Match: 100.00% (fuzzy)
- *
- * Unless level flag 0x800 is set, and only when `node`'s box is at least
- * partly in view: queues the first primitive of `node`'s shape for depth
- * sorting by the view depth of its box centre, then loads a model matrix
- * that keeps the view's rotation undone (so the node faces the camera),
- * scaled by the node's scale and placed at its position, and draws the
- * node's extra data through DrawBillboardNumber.
- */
-void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
-    ShapePrimitive *prim = &table->entries[node->shapeIndex].shape->firstPrimitive;
-    Vec center;
-    AlignedMtx44 mtx;
-    Vec corners[8];
-
-    if (g_levelData->flags & 0x800) {
+        rects[1] = &g_billboardGlyphs[value / 10];
+        rects[2] = &g_billboardGlyphs[value % 10];
+        if (small) {
+            GXSetArray(GX_VA_POS, g_billboardTwoDigitPositionsSmall, sizeof(Vec));
+        } else {
+            GXSetArray(GX_VA_POS, g_billboardTwoDigitPositions, sizeof(Vec));
+        }
+        GXBegin(GX_QUADS, GX_VTXFMT0, 12);
+        for (i = 0; i < 3; i++) {
+            GlyphUVRect *rect = rects[i];
+            u8 *quad = g_billboardQuadVertices[i];
+        
+            GXPosition1x8(quad[0]);
+            GXTexCoord2s16(rect->u0, rect->v0);
+            GXPosition1x8(quad[1]);
+            GXTexCoord2s16(rect->u1, rect->v0);
+            GXPosition1x8(quad[2]);
+            GXTexCoord2s16(rect->u1, rect->v1);
+            GXPosition1x8(quad[3]);
+            GXTexCoord2s16(rect->u0, rect->v1);
+        }
+        GXEnd();
         return;
     }
-    BuildNodeLocalToWorldMtx(view->modelMtx.m, node);
-    ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
-    BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
-    switch (ClassifyAabbCorners(corners, 6, view->planes)) {
-    case 0:
-    case 1:
-        MidpointVec(&center, &prim->min, &prim->max);
-        TransformPoint(&center, &center, view->modelViewMtx.m);
-        AddDepthSortedDrawNoVertices(view->drawStream, center.z, node, prim);
-        GetChannelMtx(1, mtx.m);
-        mtx.m[3][0] = 0.0f;
-        mtx.m[3][1] = 0.0f;
-        mtx.m[3][2] = 0.0f;
-        TransposeMtx44InPlace(mtx.m);
-        if (node->flags & ACTOR_FLAG_SCALED) {
-            ScaleMtx44Rows3(mtx.m, &node->scale);
-        }
-        mtx.m[3][0] = node->pos.x;
-        mtx.m[3][1] = node->pos.y;
-        mtx.m[3][2] = node->pos.z;
-        SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
-        DrawBillboardNumber(((Actor *) node)->extraData);
-        SetRenderOption(RENDER_OPTION_0x8F, 0);
-        break;
+
+    if (value >= 0) {
+        rects[0] = &g_billboardGlyphs[BILLBOARD_GLYPH_PLUS];
+    } else {
+        rects[0] = &g_billboardGlyphs[BILLBOARD_GLYPH_MINUS];
     }
-}
+    rects[1] = &g_billboardGlyphs[value / 100];
+    {
+        s32 rem = value % 100;
 
-/**
- * @note Address: 0x80062300
- * @note Size: 0x50
- * @note Match: 100.00% (fuzzy)
- *
- * Calls SetChannelMtx(6, g_rotatingTexMtx) (whatever that shared matrix
- * currently holds), marks bit 0 of the shared render-state global's
- * own `unk6EB` per-slot pending-copy bitmask (include/game/
- * RenderPipelineState.h's own documented field), and calls
- * SetTexCoordGenValue(0, 0x1e). Always returns 1. Was previously
- * unclaimed; no real caller found via static analysis. New dedicated
- * file - NOT address-contiguous with game/UpdateRotatingTexMatrix.c despite being
- * nearby: a real, still-unclaimed function (HitBonusBubble, size 0x110)
- * occupies the gap between them.
- */
-BOOL ApplySharedTexMtxTexGen(Actor *node, void *item) {
-    SetChannelMtx(6, g_rotatingTexMtx);
-
-    g_renderState.unk6EB |= 1;
-
-    SetTexCoordGenValue(0, 0x1e);
-
-    return 1;
-}
-
-/**
- * @note Address: 0x80062350
- * @note Size: 0x110
- * @note Match: 100% (fuzzy)
- *
- * Pops a bonus bubble that is still waiting. A multiplier bubble raises the
- * level's combo to (combo + 1) * points - 1 (at most 3) and scores nothing;
- * any other bubble scores points * (combo + 1). The score goes to the
- * bubble's event, then the bubble stops being solid, is marked hit (mode
- * 0x20), plays pop sound 0x168 and starts popping (state 1).
- */
-s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
-    BonusBubbleExtraData *sub = (BonusBubbleExtraData *) target->extraData;
-    Actor *actor = target;
-
-    if (sub->state == 0) {
-        s32 leftover;
-
-        if (sub->multiplier) {
-            s16 stride = sub->points;
-            u8 counter = g_levelData->combo;
-
-            counter = (u8) ((counter + 1) * stride - 1);
-            g_levelData->combo = counter;
-
-            if (g_levelData->combo >= 4) {
-                g_levelData->combo = 3;
-            }
-
-            leftover = 0;
-        } else {
-            u8 counter = g_levelData->combo;
-
-            if (counter != 0) {
-                s16 stride = sub->points;
-                sub->points = (s16) (stride * (counter + 1));
-            }
-
-            leftover = sub->points;
-        }
-
-        actor->flags &= ~ACTOR_FLAG_SOLID;
-
-        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->unk18, actor, leftover);
-        }
-
-        sub->mode |= 0x20;
-
-        PlaySfxAtPositionB(0x168, &actor->pos, 50.0f);
-
-        sub->state = 1;
-        sub->timer = 0.0f;
+        rects[2] = &g_billboardGlyphs[rem / 10];
+        rects[3] = &g_billboardGlyphs[rem % 10];
     }
-
-    return 0;
-}
-
-/**
- * @note Address: 0x80062460
- * @note Size: 0x80
- * @note Match: 100% (fuzzy)
- *
- * Called once per frame from UpdateLevelState: rebuilds g_rotatingTexMtx as a
- * Z rotation by 0.2 * g_scene->elapsedTime.
- */
-void UpdateRotatingTexMatrix(void) {
-    f32 sinV;
-    f32 cosV;
-
-    Mtx44Identity(g_rotatingTexMtx);
-    SinCosPoly(&sinV, &cosV, 0.2f * g_scene->elapsedTime);
-
-    g_rotatingTexMtx[0][0] = cosV;
-    g_rotatingTexMtx[0][1] = sinV;
-    g_rotatingTexMtx[1][0] = -sinV;
-    g_rotatingTexMtx[1][1] = cosV;
-    g_rotatingTexMtx[2][1] = (g_rotatingTexMtx[2][0] = 0.5f);
-
-    g_texMtxRotateTime = g_scene->elapsedTime;
-}
-
-/**
- * @note Address: 0x800624E0
- * @note Size: 0x2BC
- * @note Match: 99.43% (fuzzy)
- *
- * The tick of a bonus bubble. While it waits (state 0) it wobbles: unless
- * mode bit 8 is set the position, and always the scale, follow noise2 of the
- * start values and the running time. While the actor has flag 0x80000 a
- * flicker runs, and in each even half of it a new random angle is picked. An
- * event bubble (code 0x42)
- * also fires its event (-1) once the level player, in state 0x13, comes
- * within its radius, but only if the player is hurt (bit 1 of its record) or
- * the level asks for sub-state 0xD. State 1 counts `timer` to 1 and then
- * hides it (state 2): the pop takes a second.
- *
- * NonMatching: float register numbering in the radius test.
- */
-void TickBonusBubble(Scene *scene, Actor *actor) {
-    Actor *player;
-    BonusBubbleExtraData *extra = (BonusBubbleExtraData *) actor->extraData;
-
-    player = g_levelData->player;
-    switch (extra->state) {
-    case 0:
-        if (!(extra->mode & 8)) {
-            actor->pos.x = 0.1f * noise2(extra->base.x, scene->elapsedTime) + extra->base.x;
-            actor->pos.y = 0.1f * noise2(extra->base.y, scene->elapsedTime) + extra->base.y;
-            actor->pos.z = 0.1f * noise2(extra->base.z, scene->elapsedTime) + extra->base.z;
-        }
-        actor->scale.x = 0.1f * noise2(extra->base.x, 2.0f * scene->elapsedTime) + extra->scaleBase.x;
-        actor->scale.y = 0.1f * noise2(extra->base.y, 2.0f * scene->elapsedTime) + extra->scaleBase.y;
-        actor->scale.z = 0.1f * noise2(extra->base.z, 2.0f * scene->elapsedTime) + extra->scaleBase.z;
-        if (actor->flags & 0x80000) {
-            s32 half;
-
-            extra->flickerTime += scene->frameDt;
-            SplitFloatToInt(&half, 2.5f * extra->flickerTime);
-            if (!(half & 1)) {
-                if (!(extra->bits & 1)) {
-                    extra->flickerAngle = 3.1415927f * MTRandomFloat();
-                }
-                extra->bits |= 1;
-            } else {
-                extra->bits &= ~1;
-            }
-        } else {
-            extra->bits &= ~1;
-            extra->flickerTime = 0.0f;
-        }
-        if (actor->subtype == 0x42 && player != NULL && ((RenderSlotExtraData *) player->extraData)->pose == 0x13) {
-            LevelData *level = g_levelData;
-            s32 event;
-
-            if (!(level->playerStates[level->activePlayer].preset.unk26 & 1)) {
-                if (level->flags & 0x08000000) {
-                    event = -1;
-                } else {
-                    event = level->activeItem;
-                }
-                if (event != 0xD) {
-                    break;
-                }
-            }
-            {
-                f32 dx = actor->pos.x - player->pos.x;
-                f32 radius = actor->vecB.z * actor->scale.z;
-                f32 dz = actor->pos.z - player->pos.z;
-
-                if (dz * dz + dx * dx < radius * radius && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
-                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, -1);
-                }
-            }
-        }
-        break;
-    case 1:
-        extra->timer += scene->frameDt;
-        if (extra->timer > 1.0f) {
-            extra->state = 2;
-            actor->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-        }
-        break;
+    if (small) {
+        GXSetArray(GX_VA_POS, g_billboardThreeDigitPositionsSmall, sizeof(Vec));
+    } else {
+        GXSetArray(GX_VA_POS, g_billboardThreeDigitPositions, sizeof(Vec));
     }
-}
-
-/**
- * @note Address: 0x8006279C
- * @note Size: 0x14
- * @note Match: 100% (fuzzy)
- *
- * Whether the bonus bubble is still waiting to be popped.
- */
-BOOL IsBonusBubbleUnpopped(Actor *actor) {
-    void *extraData = actor->extraData;
-    return ((BonusBubbleExtraData *) extraData)->state == 0;
-}
-
-/**
- * @note Address: 0x800627B0
- * @note Size: 0xC
- * @note Match: 100% (fuzzy)
- *
- * Sets what the bonus bubble awards (OpSetBonusBubblePoints).
- */
-void SetBonusBubblePoints(Actor *actor, s32 value) {
-    void *extraData = actor->extraData;
-    ((BonusBubbleExtraData *) extraData)->points = value;
-}
-
-/**
- * @note Address: 0x800627BC
- * @note Size: 0x48
- * @note Match: 100% (fuzzy)
- *
- * Brings a popped bonus bubble back (waiting, visible and solid again),
- * unless it is a one-shot bubble that has been popped (mode 0x30).
- */
-void ResetBonusBubble(Actor *actor) {
-    void *extraData = actor->extraData;
-
-    if ((((BonusBubbleExtraData *) extraData)->mode & 0x30) != 0x30) {
-        ((BonusBubbleExtraData *) extraData)->state = 0;
-        ((BonusBubbleExtraData *) extraData)->timer = 0.0f;
-        actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-        actor->flags |= ACTOR_FLAG_SOLID;
+    GXBegin(GX_QUADS, GX_VTXFMT0, 16);
+    for (i = 0; i < 4; i++) {
+        GlyphUVRect *rect = rects[i];
+        u8 *quad = g_billboardQuadVertices[i];
+    
+        GXPosition1x8(quad[0]);
+        GXTexCoord2s16(rect->u0, rect->v0);
+        GXPosition1x8(quad[1]);
+        GXTexCoord2s16(rect->u1, rect->v0);
+        GXPosition1x8(quad[2]);
+        GXTexCoord2s16(rect->u1, rect->v1);
+        GXPosition1x8(quad[3]);
+        GXTexCoord2s16(rect->u0, rect->v1);
     }
-}
-
-/**
- * @note Address: 0x80062804
- * @note Size: 0xA8
- * @note Match: 100% (fuzzy)
- *
- * Fills a new bonus bubble's extra data: random points (0 to 70 in tens),
- * the position and scale it wobbles around, waiting state; then gives the
- * node draw kind 9, flags 0x10200020 and the callback ApplySharedTexMtxTexGen.
- */
-void InitBonusBubble(Actor *node) {
-    BonusBubbleExtraData *extra = (BonusBubbleExtraData *) node->extraData;
-
-    extra->points = (MTRandomSmall() & 7) * 10;
-    extra->base = node->pos;
-    extra->scaleBase = node->scale;
-    extra->state = 0;
-    node->drawKind = 9;
-    node->flags |= 0x10200020;
-    ((Actor *) node)->callback = ApplySharedTexMtxTexGen;
+    GXEnd();
 }

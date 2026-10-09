@@ -71,229 +71,6 @@
 #include "game/MathConstants.h"
 #include <float.h>
 
-
-/**
- * @note Address: 0x800ABE0C
- * @note Size: 0x4C
- * @note Match: 100.00% (fuzzy)
- *
- * The lowest bottom (pos.y + extentMin.y) of the actors on the
- * `g_scene->field0x18` list and of the collision tree root
- * (poolNodeListHead's extentMin.y, which has no position), starting from
- * FLT_MAX. ProjectileSweep lowers the world's floor to it.
- */
-f32 FindLowestNodeBottom(void) {
-    Actor *node = g_scene->field0x18;
-    f32 lowest = FLT_MAX;
-    Actor *root;
-
-    while (node != NULL) {
-        f32 bottom = node->pos.y + node->extentMin.y;
-
-        if (lowest > bottom) {
-            lowest = bottom;
-        }
-        node = node->next;
-    }
-
-    root = g_scene->poolNodeListHead;
-    if (lowest > root->extentMin.y) {
-        lowest = root->extentMin.y;
-    }
-    return lowest;
-}
-
-/**
- * @note Address: 0x800ABE58
- * @note Size: 0x40
- * @note Match: 100% (fuzzy)
- *
- * Copies scene view `srcSlot` over scene view `destSlot`.
- */
-void CopySceneSlotView(Scene *scene, s32 destSlot, s32 srcSlot) {
-    memcpy(&scene->views[destSlot], &scene->views[srcSlot], sizeof(SceneView));
-}
-
-/**
- * @note Address: 0x800ABE98
- * @note Size: 0x84
- * @note Match: 100.00% (fuzzy)
- *
- * If the active view belongs to `actor` (its remembered render slot is the
- * actor's), hands it over to view `index`, copying the camera across first
- * when `copyCamera` is set. Returns the active view either way.
- */
-SceneView *HandOverSceneView(Scene *scene, Actor *actor, s32 index, s32 copyCamera) {
-    SceneView *cur = scene->activeView;
-
-    if (cur->field0x2F2 != 0xFFFF && cur->field0x2F2 == actor->renderSlot) {
-        if (copyCamera != 0) {
-            CopySceneViewCamera(&scene->views[index], cur);
-        }
-
-        scene->activeView = &scene->views[index];
-    }
-
-    return scene->activeView;
-}
-
-/**
- * @note Address: 0x800ABF1C
- * @note Size: 0x70
- * @note Match: 100.00% (fuzzy)
- *
- * Starts scene view `index` for the actor `owner`: the view remembers the
- * actor's render slot, takes a copy of the active view's camera (or, when
- * `copyCamera` is 0, drops the active song-bank sound listener) and becomes
- * the active view, which it returns.
- */
-SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera) {
-    scene->views[index].field0x2F2 = owner->renderSlot;
-    if (copyCamera != 0) {
-        CopySceneViewCamera(&scene->views[index], scene->activeView);
-    } else {
-        RemoveSoundListenerThunk();
-    }
-    return scene->activeView = &scene->views[index];
-}
-
-/**
- * @note Address: 0x800ABF8C
- * @note Size: 0x54
- * @note Match: 100.00% (fuzzy)
- *
- * Resets Scene widget slot `index` (the 0x3A0-byte widgets[] array
- * at +0x70): sets the widget's +0x2F2 u16 to 0xFFFF, calls
- * RemoveSoundListenerThunk (removes the active song-bank sound listener), then
- * points `activeView` (+0xC) at that widget and returns it.
- */
-SceneView *ActivateSceneView(Scene *scene, s32 index) {
-    scene->views[index].field0x2F2 = 0xFFFF;
-    RemoveSoundListenerThunk();
-    return scene->activeView = &scene->views[index];
-}
-
-/**
- * @note Address: 0x800ABFE0
- * @note Size: 0x44
- * @note Match: 100% (fuzzy)
- *
- * Forwards its own 2nd/3rd arguments (`b`, `c`) to AllocActorFromKey(b,
- * c) (game/AllocActorFromKey.c, part of the separate
- * 0x800B1E40-0x800B7B3C cluster), and on a non-NULL result calls
- * SwitchAnimChannel(result, 0) - the same finishing call used by
- * game/InitActorFromTemplate.c/SetTargetIdAndFlag.c. Own 1st argument is
- * dead (never read). Real struct/field names unconfirmed.
- */
-void *SpawnSceneModel(void *unused, char **msfPath, char *name) {
-    void *result = AllocActorFromKey(msfPath, name);
-
-    if (result != NULL) {
-        SwitchAnimChannel(result, 0);
-    }
-    return result;
-}
-
-
-/**
- * @note Address: 0x800AC024
- * @note Size: 0x184
- *
- * Draws the nodes DrawRenderTree deferred (the list starting at `node`,
- * linked through resultNext).
- */
-void DrawDeferredNodes(Scene *mgr, Actor *node) {
-    s32 state;
-
-    do {
-        u32 flags = node->flags;
-
-        if (!(flags & 0x40000000)) {
-            switch (state = node->treeState) {
-            case 3:
-            case 12:
-                if (state == 12) {
-                    u8 kind = node->subtype;
-
-                    if (kind == 0x1C) {
-                        BuildAndFlushActorChildren(mgr->activeView, node, mgr->shapeTable, NULL);
-                        break;
-                    }
-                    if (kind == 0x1F && node->drawKind == 9) {
-                        DrawBillboardNode(mgr->activeView, node, mgr->shapeTable);
-                        break;
-                    }
-                }
-                {
-                    s32 drawn;
-
-                    if (flags & 0x04000000) {
-                        drawn = DrawMorphShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
-                    } else {
-                        drawn = DrawShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
-                    }
-                    if (drawn > 0 && (node->flags & ACTOR_FLAG_MARKER)) {
-                        QueueActorMarkerNode(mgr->markerQueue, node);
-                    }
-                }
-                break;
-            case 4:
-                if (DrawActorModel(mgr->activeView, node, node->subtype == 6) > 0 && (node->flags & ACTOR_FLAG_MARKER)) {
-                    QueueActorMarkerNode(mgr->markerQueue, node);
-                }
-                break;
-            case 5:
-                DrawParticleNode(mgr->activeView, node, 0);
-                break;
-            case 10:
-                QueueCallbackNodeDraw(mgr->activeView, node);
-                break;
-            }
-        }
-        node = node->resultNext;
-    } while (node != NULL);
-}
-
-/**
- * @note Address: 0x800AC1A8
- * @note Size: 0x598
- *
- * Draws `parent`'s child chain with `parentMtx`, descending into visible
- * branch nodes with their matrices concatenated onto it. MWCC inlines the
- * recursion three levels deep.
- */
-void DrawTransformedSubtree(Scene *mgr, Actor *parent, AlignedMtx44 *parentMtx) {
-    AlignedMtx44 mtx = *parentMtx;
-    Actor *node;
-
-    for (node = parent->child; node != NULL; node = node->next) {
-        if (node->flags & (ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_HIDDEN)) {
-            continue;
-        }
-        switch (node->treeState) {
-        case 3:
-        case 12:
-            if (!(node->flags & 0xC0)) {
-                if (!(node->flags & ACTOR_FLAG_MORPH)) {
-                    DrawShapeNode(mgr->activeView, node, mgr->shapeTable, mtx.m);
-                } else {
-                    DrawMorphShapeNode(mgr->activeView, node, mgr->shapeTable, mtx.m);
-                }
-            }
-            break;
-        case 2:
-            if (!(node->flags & 0xC0) && node->child != NULL &&
-                ClassifyNodeWorldAabbCorners(mgr->activeView, node, 6, mgr->activeView->planes) != -1) {
-                AlignedMtx44 childMtx;
-
-                ConcatMtx44(&childMtx, &mgr->activeView->modelMtx, &mtx);
-                DrawTransformedSubtree(mgr, node, &childMtx);
-            }
-            break;
-        }
-    }
-}
-
 /* Queues a type-5 node on the manager's deferred list. */
 static inline void DeferNode(Scene *mgr, Actor *node) {
     if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
@@ -331,447 +108,6 @@ static inline void DrawShapeTreeNode(Scene *mgr, Actor *node, s32 state) {
     }
 }
 
-/**
- * @note Address: 0x800AC740
- * @note Size: 0x330
- *
- * Draws the node tree starting at the sibling chain `node`, dispatching on
- * each node's tree state: branches are culled against the view planes
- * (the root never is), type-9 branches draw through
- * DrawTransformedSubtree, and type-5 nodes flagged 0x40000 are deferred.
- */
-void DrawRenderTree(Scene *mgr, Actor *node) {
-    s32 state;
-
-    do {
-        if (!(node->flags & ACTOR_FLAG_HIDDEN_TREE)) {
-            switch (state = node->treeState) {
-            case 1:
-            case 8:
-                if (node->child != NULL) {
-                    DrawRenderTree(mgr, node->child);
-                }
-                break;
-            case 2:
-                if (!(node->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) && node->child != NULL &&
-                    (mgr->poolNodeListHead == node ||
-                     ClassifyNodeWorldAabbCorners(mgr->activeView, node, 6, mgr->activeView->planes) != -1)) {
-                    DrawRenderTree(mgr, node->child);
-                }
-                break;
-            case 9:
-                if (!(node->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) && node->child != NULL &&
-                    (mgr->poolNodeListHead == node ||
-                     ClassifyNodeWorldAabbCorners(mgr->activeView, node, 6, mgr->activeView->planes) != -1)) {
-                    DrawTransformedSubtree(mgr, node, &mgr->activeView->modelMtx);
-                }
-                break;
-            case 3:
-            case 12:
-                if (!(node->flags & 0xC0)) {
-                    DrawShapeTreeNode(mgr, node, state);
-                }
-                if (node->child != NULL) {
-                    DrawRenderTree(mgr, node->child);
-                }
-                break;
-            case 7:
-                if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
-                    SceneView *view = mgr->activeView;
-
-                    BuildNodeLocalToWorldMtx(view->modelMtx.m, node);
-                    SetChannelMtx(0, view->modelMtx.m);
-                    DrawOctreeMesh(((Actor *) node)->extraData, view);
-                }
-                break;
-            case 4:
-                if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
-                    if (DrawActorModel(mgr->activeView, node,
-                                    node->subtype == 6 || node->subtype == 0xE || node->subtype == 0xF) > 0 &&
-                        (node->flags & ACTOR_FLAG_MARKER)) {
-                        QueueActorMarkerNode(mgr->markerQueue, node);
-                    }
-                }
-                if (node->child != NULL) {
-                    DrawRenderTree(mgr, node->child);
-                }
-                break;
-            case 5:
-                if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
-                    if (node->flags & ACTOR_FLAG_DEFER_DRAW) {
-                        DeferNode(mgr, node);
-                    } else {
-                        QueueParticleNodeDraws(mgr->activeView, node, 0);
-                    }
-                }
-                if (node->child != NULL) {
-                    DrawRenderTree(mgr, node->child);
-                }
-                break;
-            case 10:
-                if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
-                    QueueCallbackNodeDraw(mgr->activeView, node);
-                }
-                if (node->child != NULL) {
-                    DrawRenderTree(mgr, node->child);
-                }
-                break;
-            }
-        }
-        node = node->next;
-    } while (node != NULL);
-}
-
-/**
- * @note Address: 0x800ACA70
- * @note Size: 0x308
- *
- * Draws the scene as reflected in `plane`: loads the projection, rebuilds
- * the view matrix with the reflection applied and flips the winding, draws
- * the node tree, both sprite lists, the marker queue, the draw stream and
- * the deferred nodes, then restores the view's camera.
- */
-void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
-    SceneView *view = scene->activeView;
-    AlignedMtx44 reflect;
-    SceneCamera savedCamera;
-    Actor *node;
-
-    SetChannelMtx(2, view->projMtx);
-    BuildReflectionMtx(&reflect, plane);
-    savedCamera = view->camera;
-    BuildCameraViewMtx(&view->camera, view->viewMtx);
-    ConcatMtx44(view->viewMtx, &reflect, view->viewMtx);
-    SetChannelMtx(1, view->viewMtx);
-    SetWindingFlipped(1);
-    scene->activeView->drawStream = scene->drawStream;
-    ClearDepthSortedDrawList(scene->drawStream);
-    ClearActorMarkerQueue(scene->markerQueue);
-    scene->deferredNodes = NULL;
-    SetRenderOption(RENDER_OPTION_0x8B, scene->field0x08);
-    if (scene->skyDome != NULL) {
-        DrawSkyDome(scene->activeView, scene->skyDome);
-    }
-    if (g_resolvedCourseHandle.fogEndZ > 0.0f) {
-        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1U);
-        SetRenderOption(RENDER_OPTION_FOG_START_Z, *(u32 *) &g_resolvedCourseHandle.fogStartZ);
-        SetRenderOption(RENDER_OPTION_FOG_END_Z, *(u32 *) &g_resolvedCourseHandle.fogEndZ);
-        SetRenderOption(RENDER_OPTION_FOG_COLOR, g_resolvedCourseHandle.fogColor);
-        SetRenderOption(RENDER_OPTION_FOG_TYPE, 2U);
-    } else {
-        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
-    }
-    if (scene->poolNodeListHead != NULL) {
-        DrawRenderTree(scene, scene->poolNodeListHead);
-    }
-    node = scene->spawnQueueAHead;
-    if (node != NULL) {
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
-        do {
-            if (node->treeState == 3 && !(node->flags & 0xC0)) {
-                DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
-            }
-            node = node->next;
-        } while (node != NULL);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
-    }
-    FlushActorMarkerQueue(scene->markerQueue);
-    DrawDepthSortedDrawList(scene->activeView, scene->drawStream);
-    node = scene->spawnQueueBHead;
-    if (node != NULL) {
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
-        do {
-            if (node->treeState == 3 && !(node->flags & 0xC0)) {
-                DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
-            }
-            node = node->next;
-        } while (node != NULL);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
-    }
-    if (scene->deferredNodes != NULL) {
-        DrawDeferredNodes(scene, scene->deferredNodes);
-    }
-    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
-    SetWindingFlipped(0);
-    view->camera = savedCamera;
-}
-
-
-/**
- * @note Address: 0x800ACD78
- * @note Size: 0x3CC
- *
- * Draws the scene through its active view. If the scene has a focus node
- * whose box is not fully outside the view, first points the view's focus
- * data at the box centre: direction from the eye, the eye itself, the
- * reverse direction, and the offset of a plane facing the eye just past the
- * centre.
- */
-void DrawChampionSceneFrame(Scene *scene) {
-    SceneView *view = scene->activeView;
-    Actor *node;
-
-    SetChannelMtx(2, view->projMtx);
-    BuildCameraViewMtx(&view->camera, view->viewMtx);
-    SetChannelMtx(1, view->viewMtx);
-    UpdateSceneViewPlanes(view);
-    if (scene->focusNode != NULL) {
-        Vec corners[8];
-        Mtx44 scratch;
-
-        BuildNodeWorldAabbCorners(corners, scene->focusNode, scratch);
-        if (ClassifyAabbCorners(corners, 6, view->planes) != -1) {
-            Vec centre;
-            Vec dir;
-            f32 planeOffset;
-            s32 i;
-
-            centre.x = 0.0f;
-            centre.y = 0.0f;
-            centre.z = 0.0f;
-            for (i = 0; i < 8; i++) {
-                AddVecInPlace(&centre, &corners[i]);
-            }
-            ScaleVec(&centre, &centre, 0.125f);
-            SubVec(&dir, &centre, &view->camera.eye);
-            view->focus.dir.x = dir.x;
-            view->focus.dir.y = dir.y;
-            view->focus.dir.z = dir.z;
-            view->focus.eye.x = view->camera.eye.x;
-            view->focus.eye.y = view->camera.eye.y;
-            view->focus.eye.z = view->camera.eye.z;
-            view->focusActive = 1;
-            NormalizeVec3(&dir);
-            planeOffset = 0.1f;
-            view->focus.plane.normal.x = -dir.x;
-            view->focus.plane.normal.y = -dir.y;
-            view->focus.plane.normal.z = -dir.z;
-            ScaleAddVec(&centre, &dir, planeOffset, &centre);
-            view->focus.plane.d = DotVec(&dir, &centre);
-        }
-    }
-    SubmitSceneLights(scene->lights, scene->activeView);
-    scene->activeView->drawStream = scene->drawStream;
-    ClearDepthSortedDrawList(scene->drawStream);
-    ClearActorMarkerQueue(scene->markerQueue);
-    scene->deferredNodes = NULL;
-    SetRenderOption(RENDER_OPTION_0x8B, scene->field0x08);
-    if (scene->skyDome != NULL) {
-        DrawSkyDome(scene->activeView, scene->skyDome);
-    }
-    if (g_resolvedCourseHandle.fogEndZ > 0.0f) {
-        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1U);
-        SetRenderOption(RENDER_OPTION_FOG_START_Z, *(u32 *) &g_resolvedCourseHandle.fogStartZ);
-        SetRenderOption(RENDER_OPTION_FOG_END_Z, *(u32 *) &g_resolvedCourseHandle.fogEndZ);
-        SetRenderOption(RENDER_OPTION_FOG_COLOR, g_resolvedCourseHandle.fogColor);
-        SetRenderOption(RENDER_OPTION_FOG_TYPE, 2U);
-    } else {
-        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
-    }
-    if (scene->poolNodeListHead != NULL) {
-        DrawRenderTree(scene, scene->poolNodeListHead);
-    }
-    node = scene->spawnQueueAHead;
-    if (node != NULL) {
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
-        do {
-            if (node->treeState == 3 && !(node->flags & 0xC0)) {
-                DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
-            }
-            node = node->next;
-        } while (node != NULL);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
-    }
-    FlushActorMarkerQueue(scene->markerQueue);
-    DrawDepthSortedDrawList(scene->activeView, scene->drawStream);
-    node = scene->spawnQueueBHead;
-    if (node != NULL) {
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
-        do {
-            if (node->treeState == 3 && !(node->flags & 0xC0)) {
-                DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
-            }
-            node = node->next;
-        } while (node != NULL);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
-    }
-    if (scene->deferredNodes != NULL) {
-        DrawDeferredNodes(scene, scene->deferredNodes);
-    }
-    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
-}
-
-/**
- * @note Address: 0x800AD144
- * @note Size: 0x80
- *
- * Advances the scene by one frame of `dt`: event records, the sound
- * listener, the node tree's tick handlers, the views and the spawn records.
- */
-void TickChampionSceneFrame(Scene *scene, f32 dt) {
-    scene->frameDt = dt;
-    scene->elapsedTime += dt;
-    scene->focusNode = NULL;
-    if (scene->vm != NULL) {
-        RunKeroVM(scene->vm);
-    }
-    UpdateSceneSoundListener(scene);
-    if (scene->poolNodeListHead != NULL) {
-        TickCollisionTreeSiblings(scene, scene->poolNodeListHead);
-    }
-    UpdateSceneViews(scene);
-    UpdateSceneLightFades(scene->lights, scene->frameDt);
-}
-
-/**
- * @note Address: 0x800AD1C4
- * @note Size: 0x294
- *
- * Walks the sibling chain `node` and the enabled branches below it, moving
- * each type-3 node flagged 0x800 onto the scene's field0x14 list and each
- * flagged 0x8 onto its field0x18 list. MWCC inlines the recursion three
- * levels deep.
- */
-void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
-    do {
-        switch (node->treeState) {
-        case 2:
-            if (!(node->flags & ACTOR_FLAG_DISABLED) && node->child != NULL) {
-                DetachFlaggedSceneNodes(scene, node->child);
-            }
-            break;
-        case 3:
-            if (node->flags & 0x800) {
-                Actor *next = node->next;
-
-                UnlinkPoolNode(node);
-                node->next = scene->field0x14;
-                scene->field0x14 = node;
-                node = next;
-                continue;
-            }
-            if (node->flags & 8) {
-                Actor *next = node->next;
-
-                UnlinkPoolNode(node);
-                node->next = scene->field0x18;
-                scene->field0x18 = node;
-                node = next;
-                continue;
-            }
-            break;
-        }
-        node = node->next;
-    } while (node != NULL);
-}
-
-
-/**
- * @note Address: 0x800AD458
- * @note Size: 0x284
- * @note Match: 99.84% (fuzzy)
- *
- * Loads a state's scene from `path` (a g_stateAssetTable entry):
- * 1) Clears the scene's spawn queues and resolves the course data into
- *    g_resolvedCourseHandle (ResolveCourseHandle).
- * 2) Adds the course's lights to the scene, enabled.
- * 3) Resets the sky dome, assigns the course's sky textures and shows it
- *    only if there are any.
- * 4) Fires the course's start event (field50) if it has one, then
- *    `onLoaded`.
- * 5) With `mergeStaticNodes`, folds every static (tree state 3) root
- *    node into one shared AABB collision object stored in `octree`,
- *    releasing all but the first node; otherwise clears `octree`.
- * 6) Detaches flagged nodes, then resets the active view's fog-style
- *    parameters from the course data and invalidates the GX caches.
- *
- * NonMatching: the SetSceneViewDepthRange call builds 0xFFFFFF in r4 instead of r5
- * (a register tiebreak, 5 instructions).
- */
-void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoaded)(void)) {
-    s32 i;
-    Actor *nextNode;
-    Actor *node;
-    OctreeRoot *owner;
-
-    scene->spawnQueueAHead = NULL;
-    scene->spawnQueueBHead = NULL;
-    scene->field0x18 = NULL;
-    scene->field0x14 = 0;
-    ResolveCourseHandle(scene, path);
-
-    for (i = 0; i < 3; i++) {
-        if (g_resolvedCourseHandle.lights[i].type != 0) {
-            SceneLight *light = AddSceneLight(scene->lights);
-
-            if (light != NULL) {
-                light->desc = g_resolvedCourseHandle.lights[i];
-                light->desc.flags |= SCENE_LIGHT_ENABLED;
-            }
-        }
-    }
-    scene->field0x08 = g_resolvedCourseHandle.field6C;
-
-    if (scene->skyDome != NULL) {
-        ResetSkyDome(scene->skyDome, 6, 8, 128.0f, 128.0f, -8.0f,
-                    -32.0f, (PI_F / 4.0f));
-
-        for (i = 0; i < 5 && i < g_resolvedCourseHandle.slotCount; i++) {
-            SetSkyDomeTexture(scene->skyDome, scene->texBindingCache, i,
-                        g_resolvedCourseHandle.slotIds[i]);
-        }
-        SetSkyDomeVisible(scene->skyDome, g_resolvedCourseHandle.slotCount != 0);
-    }
-
-    if (g_resolvedCourseHandle.field50 >= 0) {
-        StartKeroEvent(scene->vm, g_resolvedCourseHandle.field50, NULL, 0);
-    }
-
-    if (onLoaded != NULL) {
-        onLoaded();
-    }
-
-    if (mergeStaticNodes) {
-        owner = NULL;
-        node = scene->poolNodeListHead->child;
-
-        while (node != NULL) {
-            nextNode = node->next;
-
-            if (node->treeState == 3 && !(node->flags & ACTOR_FLAG_DISABLED)) {
-                if (owner == NULL) {
-                    owner = AllocOctreeRoot();
-                    node->extraData = owner;
-                    owner->shapeTable = scene->shapeTable;
-                    node->flags |= 0x80000000;
-                    node->treeState = 7;
-                    AddShapeToOctreeMesh(owner, node);
-                } else {
-                    AddShapeToOctreeMesh(owner, node);
-                    ReleasePoolNode(scene->actorPool, node);
-                }
-            }
-            node = nextNode;
-        }
-        if (owner != NULL) {
-            BuildOctree(owner);
-        }
-        scene->octree = owner;
-    } else {
-        scene->octree = NULL;
-    }
-
-    if (scene->poolNodeListHead != NULL) {
-        DetachFlaggedSceneNodes(scene, scene->poolNodeListHead);
-    }
-    RecomputePoolBounds(scene->actorPool);
-    SetSceneViewDepthRange(scene->activeView, 0, 0xFFFFFF, g_resolvedCourseHandle.field148,
-                g_resolvedCourseHandle.field14C);
-    UpdateSceneViewProjection(scene->activeView);
-    GXInvalidateVtxCache();
-    GXInvalidateTexAll();
-}
-
 /* A reset view looks at the origin with +Y up. */
 
 /* Resets `view` to the default full-screen camera. */
@@ -792,77 +128,6 @@ static inline void InitSceneView(SceneView *view) {
     SetSceneCameraLookAt(&view->camera, &view->camera.eye, &target, &up);
     BuildCameraViewMtx(&view->camera, view->viewMtx);
     ResetSceneViewOrbit(view);
-}
-
-
-/* Real signatures unconfirmed for most of these - each one's arg count/types
- * are derived directly from this function's own call sites (freshly-loaded
- * registers right before each `bl`, not leftover values from a prior call's
- * return), same convention as every other first-time-decompile file in this
- * project. */
-
-
-/**
- * @note Address: 0x800AD6DC
- * @note Size: 0x21C
- * @note Match: 100% (fuzzy)
- *
- * Returns `scene` to a clean baseline; every top-level game state's exit
- * routine calls it on g_scene. Frees the queued spawn lists' resources,
- * empties every owned table (actor pool, texture bindings, shapes,
- * textures, spawn records, event records, render-slot lookup, marker
- * queue), frees the level's shape and texture blobs, and resets view 0
- * to the default camera (InitSceneView) as the active view.
- */
-void ResetScene(void *scene) {
-    if (scene != NULL) {
-        Scene *base = (Scene *) scene;
-
-        RemoveSoundListenerThunk();
-
-        if (base->spawnQueueAHead != NULL) {
-            FreeType3ActorExtraDataResources(base->spawnQueueAHead);
-        }
-        if (base->spawnQueueBHead != NULL) {
-            FreeType3ActorExtraDataResources(base->spawnQueueBHead);
-        }
-        base->spawnQueueBHead = NULL;
-        base->spawnQueueAHead = NULL;
-
-        ReleaseAllPoolNodesInArray(base->actorPool);
-        ClearTexBindingCache(base->texBindingCache);
-        ResetShapeTable(base->shapeTable);
-        ClearTexObjCache(base->texObjCache);
-        RemoveAllSceneLights(base->lights);
-        ResetKeroVM(base->vm);
-        ResetRenderSlotLookupTable(base->renderSlotLookupTable);
-        ResetActorMarkerQueue(base->markerQueue);
-        ResetTaskManager();
-
-        if (base->skyDome != NULL) {
-            ReleaseSkyDome(base->skyDome);
-        }
-        ResetResourceSlots();
-
-        if (base->field0x68 != NULL) {
-            Z_Free(base->field0x68);
-            base->field0x68 = NULL;
-        }
-        if (base->field0x6C != NULL) {
-            Z_Free(base->field0x6C);
-            base->field0x6C = NULL;
-        }
-
-        *(s8 *) ((u8 *) &base->views[0] + 0x2F0) = 0;
-        *(s8 *) ((u8 *) &base->views[1] + 0x2F0) = 0;
-        *(s8 *) ((u8 *) &base->views[2] + 0x2F0) = 0;
-        *(s8 *) ((u8 *) &base->views[3] + 0x2F0) = 0;
-        base->activeView = &base->views[0];
-        base->field0x08 = 0;
-        base->focusNode = NULL;
-
-        InitSceneView(base->activeView);
-    }
 }
 
 /* This function's own struct/field names are unconfirmed throughout, same
@@ -980,4 +245,734 @@ Scene *InitScene(void) {
     }
 
     return am;
+}
+
+/* Real signatures unconfirmed for most of these - each one's arg count/types
+ * are derived directly from this function's own call sites (freshly-loaded
+ * registers right before each `bl`, not leftover values from a prior call's
+ * return), same convention as every other first-time-decompile file in this
+ * project. */
+
+
+/**
+ * @note Address: 0x800AD6DC
+ * @note Size: 0x21C
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns `scene` to a clean baseline; every top-level game state's exit
+ * routine calls it on g_scene. Frees the queued spawn lists' resources,
+ * empties every owned table (actor pool, texture bindings, shapes,
+ * textures, spawn records, event records, render-slot lookup, marker
+ * queue), frees the level's shape and texture blobs, and resets view 0
+ * to the default camera (InitSceneView) as the active view.
+ */
+void ResetScene(void *scene) {
+    if (scene != NULL) {
+        Scene *base = (Scene *) scene;
+
+        RemoveSoundListenerThunk();
+
+        if (base->spawnQueueAHead != NULL) {
+            FreeType3ActorExtraDataResources(base->spawnQueueAHead);
+        }
+        if (base->spawnQueueBHead != NULL) {
+            FreeType3ActorExtraDataResources(base->spawnQueueBHead);
+        }
+        base->spawnQueueBHead = NULL;
+        base->spawnQueueAHead = NULL;
+
+        ReleaseAllPoolNodesInArray(base->actorPool);
+        ClearTexBindingCache(base->texBindingCache);
+        ResetShapeTable(base->shapeTable);
+        ClearTexObjCache(base->texObjCache);
+        RemoveAllSceneLights(base->lights);
+        ResetKeroVM(base->vm);
+        ResetRenderSlotLookupTable(base->renderSlotLookupTable);
+        ResetActorMarkerQueue(base->markerQueue);
+        ResetTaskManager();
+
+        if (base->skyDome != NULL) {
+            ReleaseSkyDome(base->skyDome);
+        }
+        ResetResourceSlots();
+
+        if (base->field0x68 != NULL) {
+            Z_Free(base->field0x68);
+            base->field0x68 = NULL;
+        }
+        if (base->field0x6C != NULL) {
+            Z_Free(base->field0x6C);
+            base->field0x6C = NULL;
+        }
+
+        *(s8 *) ((u8 *) &base->views[0] + 0x2F0) = 0;
+        *(s8 *) ((u8 *) &base->views[1] + 0x2F0) = 0;
+        *(s8 *) ((u8 *) &base->views[2] + 0x2F0) = 0;
+        *(s8 *) ((u8 *) &base->views[3] + 0x2F0) = 0;
+        base->activeView = &base->views[0];
+        base->field0x08 = 0;
+        base->focusNode = NULL;
+
+        InitSceneView(base->activeView);
+    }
+}
+
+/**
+ * @note Address: 0x800AD458
+ * @note Size: 0x284
+ * @note Match: 99.84% (fuzzy)
+ *
+ * Loads a state's scene from `path` (a g_stateAssetTable entry):
+ * 1) Clears the scene's spawn queues and resolves the course data into
+ *    g_resolvedCourseHandle (ResolveCourseHandle).
+ * 2) Adds the course's lights to the scene, enabled.
+ * 3) Resets the sky dome, assigns the course's sky textures and shows it
+ *    only if there are any.
+ * 4) Fires the course's start event (field50) if it has one, then
+ *    `onLoaded`.
+ * 5) With `mergeStaticNodes`, folds every static (tree state 3) root
+ *    node into one shared AABB collision object stored in `octree`,
+ *    releasing all but the first node; otherwise clears `octree`.
+ * 6) Detaches flagged nodes, then resets the active view's fog-style
+ *    parameters from the course data and invalidates the GX caches.
+ *
+ * NonMatching: the SetSceneViewDepthRange call builds 0xFFFFFF in r4 instead of r5
+ * (a register tiebreak, 5 instructions).
+ */
+void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoaded)(void)) {
+    s32 i;
+    Actor *nextNode;
+    Actor *node;
+    OctreeRoot *owner;
+
+    scene->spawnQueueAHead = NULL;
+    scene->spawnQueueBHead = NULL;
+    scene->field0x18 = NULL;
+    scene->field0x14 = 0;
+    ResolveCourseHandle(scene, path);
+
+    for (i = 0; i < 3; i++) {
+        if (g_resolvedCourseHandle.lights[i].type != 0) {
+            SceneLight *light = AddSceneLight(scene->lights);
+
+            if (light != NULL) {
+                light->desc = g_resolvedCourseHandle.lights[i];
+                light->desc.flags |= SCENE_LIGHT_ENABLED;
+            }
+        }
+    }
+    scene->field0x08 = g_resolvedCourseHandle.field6C;
+
+    if (scene->skyDome != NULL) {
+        ResetSkyDome(scene->skyDome, 6, 8, 128.0f, 128.0f, -8.0f,
+                    -32.0f, (PI_F / 4.0f));
+
+        for (i = 0; i < 5 && i < g_resolvedCourseHandle.slotCount; i++) {
+            SetSkyDomeTexture(scene->skyDome, scene->texBindingCache, i,
+                        g_resolvedCourseHandle.slotIds[i]);
+        }
+        SetSkyDomeVisible(scene->skyDome, g_resolvedCourseHandle.slotCount != 0);
+    }
+
+    if (g_resolvedCourseHandle.field50 >= 0) {
+        StartKeroEvent(scene->vm, g_resolvedCourseHandle.field50, NULL, 0);
+    }
+
+    if (onLoaded != NULL) {
+        onLoaded();
+    }
+
+    if (mergeStaticNodes) {
+        owner = NULL;
+        node = scene->poolNodeListHead->child;
+
+        while (node != NULL) {
+            nextNode = node->next;
+
+            if (node->treeState == 3 && !(node->flags & ACTOR_FLAG_DISABLED)) {
+                if (owner == NULL) {
+                    owner = AllocOctreeRoot();
+                    node->extraData = owner;
+                    owner->shapeTable = scene->shapeTable;
+                    node->flags |= 0x80000000;
+                    node->treeState = 7;
+                    AddShapeToOctreeMesh(owner, node);
+                } else {
+                    AddShapeToOctreeMesh(owner, node);
+                    ReleasePoolNode(scene->actorPool, node);
+                }
+            }
+            node = nextNode;
+        }
+        if (owner != NULL) {
+            BuildOctree(owner);
+        }
+        scene->octree = owner;
+    } else {
+        scene->octree = NULL;
+    }
+
+    if (scene->poolNodeListHead != NULL) {
+        DetachFlaggedSceneNodes(scene, scene->poolNodeListHead);
+    }
+    RecomputePoolBounds(scene->actorPool);
+    SetSceneViewDepthRange(scene->activeView, 0, 0xFFFFFF, g_resolvedCourseHandle.field148,
+                g_resolvedCourseHandle.field14C);
+    UpdateSceneViewProjection(scene->activeView);
+    GXInvalidateVtxCache();
+    GXInvalidateTexAll();
+}
+
+/**
+ * @note Address: 0x800AD1C4
+ * @note Size: 0x294
+ *
+ * Walks the sibling chain `node` and the enabled branches below it, moving
+ * each type-3 node flagged 0x800 onto the scene's field0x14 list and each
+ * flagged 0x8 onto its field0x18 list. MWCC inlines the recursion three
+ * levels deep.
+ */
+void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
+    do {
+        switch (node->treeState) {
+        case 2:
+            if (!(node->flags & ACTOR_FLAG_DISABLED) && node->child != NULL) {
+                DetachFlaggedSceneNodes(scene, node->child);
+            }
+            break;
+        case 3:
+            if (node->flags & 0x800) {
+                Actor *next = node->next;
+
+                UnlinkPoolNode(node);
+                node->next = scene->field0x14;
+                scene->field0x14 = node;
+                node = next;
+                continue;
+            }
+            if (node->flags & 8) {
+                Actor *next = node->next;
+
+                UnlinkPoolNode(node);
+                node->next = scene->field0x18;
+                scene->field0x18 = node;
+                node = next;
+                continue;
+            }
+            break;
+        }
+        node = node->next;
+    } while (node != NULL);
+}
+
+/**
+ * @note Address: 0x800AD144
+ * @note Size: 0x80
+ *
+ * Advances the scene by one frame of `dt`: event records, the sound
+ * listener, the node tree's tick handlers, the views and the spawn records.
+ */
+void TickChampionSceneFrame(Scene *scene, f32 dt) {
+    scene->frameDt = dt;
+    scene->elapsedTime += dt;
+    scene->focusNode = NULL;
+    if (scene->vm != NULL) {
+        RunKeroVM(scene->vm);
+    }
+    UpdateSceneSoundListener(scene);
+    if (scene->poolNodeListHead != NULL) {
+        TickCollisionTreeSiblings(scene, scene->poolNodeListHead);
+    }
+    UpdateSceneViews(scene);
+    UpdateSceneLightFades(scene->lights, scene->frameDt);
+}
+
+/**
+ * @note Address: 0x800ACD78
+ * @note Size: 0x3CC
+ *
+ * Draws the scene through its active view. If the scene has a focus node
+ * whose box is not fully outside the view, first points the view's focus
+ * data at the box centre: direction from the eye, the eye itself, the
+ * reverse direction, and the offset of a plane facing the eye just past the
+ * centre.
+ */
+void DrawChampionSceneFrame(Scene *scene) {
+    SceneView *view = scene->activeView;
+    Actor *node;
+
+    SetChannelMtx(2, view->projMtx);
+    BuildCameraViewMtx(&view->camera, view->viewMtx);
+    SetChannelMtx(1, view->viewMtx);
+    UpdateSceneViewPlanes(view);
+    if (scene->focusNode != NULL) {
+        Vec corners[8];
+        Mtx44 scratch;
+
+        BuildNodeWorldAabbCorners(corners, scene->focusNode, scratch);
+        if (ClassifyAabbCorners(corners, 6, view->planes) != -1) {
+            Vec centre;
+            Vec dir;
+            f32 planeOffset;
+            s32 i;
+
+            centre.x = 0.0f;
+            centre.y = 0.0f;
+            centre.z = 0.0f;
+            for (i = 0; i < 8; i++) {
+                AddVecInPlace(&centre, &corners[i]);
+            }
+            ScaleVec(&centre, &centre, 0.125f);
+            SubVec(&dir, &centre, &view->camera.eye);
+            view->focus.dir.x = dir.x;
+            view->focus.dir.y = dir.y;
+            view->focus.dir.z = dir.z;
+            view->focus.eye.x = view->camera.eye.x;
+            view->focus.eye.y = view->camera.eye.y;
+            view->focus.eye.z = view->camera.eye.z;
+            view->focusActive = 1;
+            NormalizeVec3(&dir);
+            planeOffset = 0.1f;
+            view->focus.plane.normal.x = -dir.x;
+            view->focus.plane.normal.y = -dir.y;
+            view->focus.plane.normal.z = -dir.z;
+            ScaleAddVec(&centre, &dir, planeOffset, &centre);
+            view->focus.plane.d = DotVec(&dir, &centre);
+        }
+    }
+    SubmitSceneLights(scene->lights, scene->activeView);
+    scene->activeView->drawStream = scene->drawStream;
+    ClearDepthSortedDrawList(scene->drawStream);
+    ClearActorMarkerQueue(scene->markerQueue);
+    scene->deferredNodes = NULL;
+    SetRenderOption(RENDER_OPTION_0x8B, scene->field0x08);
+    if (scene->skyDome != NULL) {
+        DrawSkyDome(scene->activeView, scene->skyDome);
+    }
+    if (g_resolvedCourseHandle.fogEndZ > 0.0f) {
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1U);
+        SetRenderOption(RENDER_OPTION_FOG_START_Z, *(u32 *) &g_resolvedCourseHandle.fogStartZ);
+        SetRenderOption(RENDER_OPTION_FOG_END_Z, *(u32 *) &g_resolvedCourseHandle.fogEndZ);
+        SetRenderOption(RENDER_OPTION_FOG_COLOR, g_resolvedCourseHandle.fogColor);
+        SetRenderOption(RENDER_OPTION_FOG_TYPE, 2U);
+    } else {
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
+    }
+    if (scene->poolNodeListHead != NULL) {
+        DrawRenderTree(scene, scene->poolNodeListHead);
+    }
+    node = scene->spawnQueueAHead;
+    if (node != NULL) {
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
+        do {
+            if (node->treeState == 3 && !(node->flags & 0xC0)) {
+                DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
+            }
+            node = node->next;
+        } while (node != NULL);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
+    }
+    FlushActorMarkerQueue(scene->markerQueue);
+    DrawDepthSortedDrawList(scene->activeView, scene->drawStream);
+    node = scene->spawnQueueBHead;
+    if (node != NULL) {
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
+        do {
+            if (node->treeState == 3 && !(node->flags & 0xC0)) {
+                DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
+            }
+            node = node->next;
+        } while (node != NULL);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
+    }
+    if (scene->deferredNodes != NULL) {
+        DrawDeferredNodes(scene, scene->deferredNodes);
+    }
+    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
+}
+
+/**
+ * @note Address: 0x800ACA70
+ * @note Size: 0x308
+ *
+ * Draws the scene as reflected in `plane`: loads the projection, rebuilds
+ * the view matrix with the reflection applied and flips the winding, draws
+ * the node tree, both sprite lists, the marker queue, the draw stream and
+ * the deferred nodes, then restores the view's camera.
+ */
+void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
+    SceneView *view = scene->activeView;
+    AlignedMtx44 reflect;
+    SceneCamera savedCamera;
+    Actor *node;
+
+    SetChannelMtx(2, view->projMtx);
+    BuildReflectionMtx(&reflect, plane);
+    savedCamera = view->camera;
+    BuildCameraViewMtx(&view->camera, view->viewMtx);
+    ConcatMtx44(view->viewMtx, &reflect, view->viewMtx);
+    SetChannelMtx(1, view->viewMtx);
+    SetWindingFlipped(1);
+    scene->activeView->drawStream = scene->drawStream;
+    ClearDepthSortedDrawList(scene->drawStream);
+    ClearActorMarkerQueue(scene->markerQueue);
+    scene->deferredNodes = NULL;
+    SetRenderOption(RENDER_OPTION_0x8B, scene->field0x08);
+    if (scene->skyDome != NULL) {
+        DrawSkyDome(scene->activeView, scene->skyDome);
+    }
+    if (g_resolvedCourseHandle.fogEndZ > 0.0f) {
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1U);
+        SetRenderOption(RENDER_OPTION_FOG_START_Z, *(u32 *) &g_resolvedCourseHandle.fogStartZ);
+        SetRenderOption(RENDER_OPTION_FOG_END_Z, *(u32 *) &g_resolvedCourseHandle.fogEndZ);
+        SetRenderOption(RENDER_OPTION_FOG_COLOR, g_resolvedCourseHandle.fogColor);
+        SetRenderOption(RENDER_OPTION_FOG_TYPE, 2U);
+    } else {
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
+    }
+    if (scene->poolNodeListHead != NULL) {
+        DrawRenderTree(scene, scene->poolNodeListHead);
+    }
+    node = scene->spawnQueueAHead;
+    if (node != NULL) {
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
+        do {
+            if (node->treeState == 3 && !(node->flags & 0xC0)) {
+                DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
+            }
+            node = node->next;
+        } while (node != NULL);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
+    }
+    FlushActorMarkerQueue(scene->markerQueue);
+    DrawDepthSortedDrawList(scene->activeView, scene->drawStream);
+    node = scene->spawnQueueBHead;
+    if (node != NULL) {
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
+        do {
+            if (node->treeState == 3 && !(node->flags & 0xC0)) {
+                DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
+            }
+            node = node->next;
+        } while (node != NULL);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
+    }
+    if (scene->deferredNodes != NULL) {
+        DrawDeferredNodes(scene, scene->deferredNodes);
+    }
+    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
+    SetWindingFlipped(0);
+    view->camera = savedCamera;
+}
+
+/**
+ * @note Address: 0x800AC740
+ * @note Size: 0x330
+ *
+ * Draws the node tree starting at the sibling chain `node`, dispatching on
+ * each node's tree state: branches are culled against the view planes
+ * (the root never is), type-9 branches draw through
+ * DrawTransformedSubtree, and type-5 nodes flagged 0x40000 are deferred.
+ */
+void DrawRenderTree(Scene *mgr, Actor *node) {
+    s32 state;
+
+    do {
+        if (!(node->flags & ACTOR_FLAG_HIDDEN_TREE)) {
+            switch (state = node->treeState) {
+            case 1:
+            case 8:
+                if (node->child != NULL) {
+                    DrawRenderTree(mgr, node->child);
+                }
+                break;
+            case 2:
+                if (!(node->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) && node->child != NULL &&
+                    (mgr->poolNodeListHead == node ||
+                     ClassifyNodeWorldAabbCorners(mgr->activeView, node, 6, mgr->activeView->planes) != -1)) {
+                    DrawRenderTree(mgr, node->child);
+                }
+                break;
+            case 9:
+                if (!(node->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) && node->child != NULL &&
+                    (mgr->poolNodeListHead == node ||
+                     ClassifyNodeWorldAabbCorners(mgr->activeView, node, 6, mgr->activeView->planes) != -1)) {
+                    DrawTransformedSubtree(mgr, node, &mgr->activeView->modelMtx);
+                }
+                break;
+            case 3:
+            case 12:
+                if (!(node->flags & 0xC0)) {
+                    DrawShapeTreeNode(mgr, node, state);
+                }
+                if (node->child != NULL) {
+                    DrawRenderTree(mgr, node->child);
+                }
+                break;
+            case 7:
+                if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
+                    SceneView *view = mgr->activeView;
+
+                    BuildNodeLocalToWorldMtx(view->modelMtx.m, node);
+                    SetChannelMtx(0, view->modelMtx.m);
+                    DrawOctreeMesh(((Actor *) node)->extraData, view);
+                }
+                break;
+            case 4:
+                if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
+                    if (DrawActorModel(mgr->activeView, node,
+                                    node->subtype == 6 || node->subtype == 0xE || node->subtype == 0xF) > 0 &&
+                        (node->flags & ACTOR_FLAG_MARKER)) {
+                        QueueActorMarkerNode(mgr->markerQueue, node);
+                    }
+                }
+                if (node->child != NULL) {
+                    DrawRenderTree(mgr, node->child);
+                }
+                break;
+            case 5:
+                if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
+                    if (node->flags & ACTOR_FLAG_DEFER_DRAW) {
+                        DeferNode(mgr, node);
+                    } else {
+                        QueueParticleNodeDraws(mgr->activeView, node, 0);
+                    }
+                }
+                if (node->child != NULL) {
+                    DrawRenderTree(mgr, node->child);
+                }
+                break;
+            case 10:
+                if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
+                    QueueCallbackNodeDraw(mgr->activeView, node);
+                }
+                if (node->child != NULL) {
+                    DrawRenderTree(mgr, node->child);
+                }
+                break;
+            }
+        }
+        node = node->next;
+    } while (node != NULL);
+}
+
+/**
+ * @note Address: 0x800AC1A8
+ * @note Size: 0x598
+ *
+ * Draws `parent`'s child chain with `parentMtx`, descending into visible
+ * branch nodes with their matrices concatenated onto it. MWCC inlines the
+ * recursion three levels deep.
+ */
+void DrawTransformedSubtree(Scene *mgr, Actor *parent, AlignedMtx44 *parentMtx) {
+    AlignedMtx44 mtx = *parentMtx;
+    Actor *node;
+
+    for (node = parent->child; node != NULL; node = node->next) {
+        if (node->flags & (ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_HIDDEN)) {
+            continue;
+        }
+        switch (node->treeState) {
+        case 3:
+        case 12:
+            if (!(node->flags & 0xC0)) {
+                if (!(node->flags & ACTOR_FLAG_MORPH)) {
+                    DrawShapeNode(mgr->activeView, node, mgr->shapeTable, mtx.m);
+                } else {
+                    DrawMorphShapeNode(mgr->activeView, node, mgr->shapeTable, mtx.m);
+                }
+            }
+            break;
+        case 2:
+            if (!(node->flags & 0xC0) && node->child != NULL &&
+                ClassifyNodeWorldAabbCorners(mgr->activeView, node, 6, mgr->activeView->planes) != -1) {
+                AlignedMtx44 childMtx;
+
+                ConcatMtx44(&childMtx, &mgr->activeView->modelMtx, &mtx);
+                DrawTransformedSubtree(mgr, node, &childMtx);
+            }
+            break;
+        }
+    }
+}
+
+/**
+ * @note Address: 0x800AC024
+ * @note Size: 0x184
+ *
+ * Draws the nodes DrawRenderTree deferred (the list starting at `node`,
+ * linked through resultNext).
+ */
+void DrawDeferredNodes(Scene *mgr, Actor *node) {
+    s32 state;
+
+    do {
+        u32 flags = node->flags;
+
+        if (!(flags & 0x40000000)) {
+            switch (state = node->treeState) {
+            case 3:
+            case 12:
+                if (state == 12) {
+                    u8 kind = node->subtype;
+
+                    if (kind == 0x1C) {
+                        BuildAndFlushActorChildren(mgr->activeView, node, mgr->shapeTable, NULL);
+                        break;
+                    }
+                    if (kind == 0x1F && node->drawKind == 9) {
+                        DrawBillboardNode(mgr->activeView, node, mgr->shapeTable);
+                        break;
+                    }
+                }
+                {
+                    s32 drawn;
+
+                    if (flags & 0x04000000) {
+                        drawn = DrawMorphShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
+                    } else {
+                        drawn = DrawShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
+                    }
+                    if (drawn > 0 && (node->flags & ACTOR_FLAG_MARKER)) {
+                        QueueActorMarkerNode(mgr->markerQueue, node);
+                    }
+                }
+                break;
+            case 4:
+                if (DrawActorModel(mgr->activeView, node, node->subtype == 6) > 0 && (node->flags & ACTOR_FLAG_MARKER)) {
+                    QueueActorMarkerNode(mgr->markerQueue, node);
+                }
+                break;
+            case 5:
+                DrawParticleNode(mgr->activeView, node, 0);
+                break;
+            case 10:
+                QueueCallbackNodeDraw(mgr->activeView, node);
+                break;
+            }
+        }
+        node = node->resultNext;
+    } while (node != NULL);
+}
+
+/**
+ * @note Address: 0x800ABFE0
+ * @note Size: 0x44
+ * @note Match: 100% (fuzzy)
+ *
+ * Forwards its own 2nd/3rd arguments (`b`, `c`) to AllocActorFromKey(b,
+ * c) (game/AllocActorFromKey.c, part of the separate
+ * 0x800B1E40-0x800B7B3C cluster), and on a non-NULL result calls
+ * SwitchAnimChannel(result, 0) - the same finishing call used by
+ * game/InitActorFromTemplate.c/SetTargetIdAndFlag.c. Own 1st argument is
+ * dead (never read). Real struct/field names unconfirmed.
+ */
+void *SpawnSceneModel(void *unused, char **msfPath, char *name) {
+    void *result = AllocActorFromKey(msfPath, name);
+
+    if (result != NULL) {
+        SwitchAnimChannel(result, 0);
+    }
+    return result;
+}
+
+/**
+ * @note Address: 0x800ABF8C
+ * @note Size: 0x54
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Resets Scene widget slot `index` (the 0x3A0-byte widgets[] array
+ * at +0x70): sets the widget's +0x2F2 u16 to 0xFFFF, calls
+ * RemoveSoundListenerThunk (removes the active song-bank sound listener), then
+ * points `activeView` (+0xC) at that widget and returns it.
+ */
+SceneView *ActivateSceneView(Scene *scene, s32 index) {
+    scene->views[index].field0x2F2 = 0xFFFF;
+    RemoveSoundListenerThunk();
+    return scene->activeView = &scene->views[index];
+}
+
+/**
+ * @note Address: 0x800ABF1C
+ * @note Size: 0x70
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Starts scene view `index` for the actor `owner`: the view remembers the
+ * actor's render slot, takes a copy of the active view's camera (or, when
+ * `copyCamera` is 0, drops the active song-bank sound listener) and becomes
+ * the active view, which it returns.
+ */
+SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera) {
+    scene->views[index].field0x2F2 = owner->renderSlot;
+    if (copyCamera != 0) {
+        CopySceneViewCamera(&scene->views[index], scene->activeView);
+    } else {
+        RemoveSoundListenerThunk();
+    }
+    return scene->activeView = &scene->views[index];
+}
+
+/**
+ * @note Address: 0x800ABE98
+ * @note Size: 0x84
+ * @note Match: 100.00% (fuzzy)
+ *
+ * If the active view belongs to `actor` (its remembered render slot is the
+ * actor's), hands it over to view `index`, copying the camera across first
+ * when `copyCamera` is set. Returns the active view either way.
+ */
+SceneView *HandOverSceneView(Scene *scene, Actor *actor, s32 index, s32 copyCamera) {
+    SceneView *cur = scene->activeView;
+
+    if (cur->field0x2F2 != 0xFFFF && cur->field0x2F2 == actor->renderSlot) {
+        if (copyCamera != 0) {
+            CopySceneViewCamera(&scene->views[index], cur);
+        }
+
+        scene->activeView = &scene->views[index];
+    }
+
+    return scene->activeView;
+}
+
+/**
+ * @note Address: 0x800ABE58
+ * @note Size: 0x40
+ * @note Match: 100% (fuzzy)
+ *
+ * Copies scene view `srcSlot` over scene view `destSlot`.
+ */
+void CopySceneSlotView(Scene *scene, s32 destSlot, s32 srcSlot) {
+    memcpy(&scene->views[destSlot], &scene->views[srcSlot], sizeof(SceneView));
+}
+
+/**
+ * @note Address: 0x800ABE0C
+ * @note Size: 0x4C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * The lowest bottom (pos.y + extentMin.y) of the actors on the
+ * `g_scene->field0x18` list and of the collision tree root
+ * (poolNodeListHead's extentMin.y, which has no position), starting from
+ * FLT_MAX. ProjectileSweep lowers the world's floor to it.
+ */
+f32 FindLowestNodeBottom(void) {
+    Actor *node = g_scene->field0x18;
+    f32 lowest = FLT_MAX;
+    Actor *root;
+
+    while (node != NULL) {
+        f32 bottom = node->pos.y + node->extentMin.y;
+
+        if (lowest > bottom) {
+            lowest = bottom;
+        }
+        node = node->next;
+    }
+
+    root = g_scene->poolNodeListHead;
+    if (lowest > root->extentMin.y) {
+        lowest = root->extentMin.y;
+    }
+    return lowest;
 }

@@ -44,6 +44,17 @@ static inline DrawItemList *AppendBinding(TexBindingCache *cache, DrawItemListDe
 }
 
 /**
+ * @note Address: 0x8012D658
+ * @note Size: 0xEC
+ * @note Match: 100.00% (fuzzy)
+ *
+ * AppendTextureCacheEntryIndex returning the new DrawItemList itself.
+ */
+DrawItemList *AppendTextureCacheEntry(TexBindingCache *cache, DrawItemListDesc *desc) {
+    return AppendBinding(cache, desc);
+}
+
+/**
  * @note Address: 0x8012D560
  * @note Size: 0xF8
  * @note Match: 100.00% (fuzzy)
@@ -84,15 +95,4 @@ s32 AppendTextureCacheEntryIndex(TexBindingCache *cache, DrawItemListDesc *desc)
     }
 
     return result;
-}
-
-/**
- * @note Address: 0x8012D658
- * @note Size: 0xEC
- * @note Match: 100.00% (fuzzy)
- *
- * AppendTextureCacheEntryIndex returning the new DrawItemList itself.
- */
-DrawItemList *AppendTextureCacheEntry(TexBindingCache *cache, DrawItemListDesc *desc) {
-    return AppendBinding(cache, desc);
 }

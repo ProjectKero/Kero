@@ -56,10 +56,13 @@ cosmetic - see "Why fuse".
 1. **Before editing**, capture every function's current `src/`-compiled
    bytes via `raw_symbol_bytes` (the existing `.o` files are valid until
    the next rebuild). Baseline rules: `kero-verification-discipline`.
-2. Merge the C source in real ADDRESS order - MWCC emits in source order,
-   and it must match the collapsed `splits.txt` range. (Exception: a TU
-   compiled with `-inline deferred` emits in reverse definition order;
-   follow the file's existing convention.)
+2. Merge the C source in REVERSE address order. Game code (every `game`
+   and `game/sweep` lib) is compiled with `-inline auto,deferred`: MWCC
+   emits functions in reverse definition order, while literal and
+   constant pools stay in definition order. The highest-address function
+   is defined first, and a function can inline a helper defined after it.
+   `elfutil.py fuse` does this for `game` paths; other libs stay in
+   address order.
 3. Consolidate each fragment's partial/offset-based view of shared
    globals into ONE canonical struct. Agreement of independently derived
    offsets with the canonical struct is itself evidence of one TU.

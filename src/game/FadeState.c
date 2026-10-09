@@ -19,6 +19,100 @@
 #include "game/MathConstants.h"
 
 /**
+ * @note Address: 0x8013F718
+ * @note Size: 0x4C
+ * @note Match: 100% (fuzzy)
+ *
+ * `level` <= 0 falls back to 0.001.
+ */
+void InitFadeState(FadeState *fadeState, s32 phase, f32 duration, f32 level, f32 scaleStart, f32 scaleEnd) {
+    f32 z;
+
+    fadeState->phase = phase;
+    fadeState->easing = 0;
+    fadeState->wipePath = 0;
+    fadeState->duration = duration;
+    fadeState->elapsed = 0.0f;
+    fadeState->scaleStart = scaleStart;
+    fadeState->scaleEnd = scaleEnd;
+    z = level;
+    if (z <= 0.0f) {
+        z = 0.001f;
+    }
+    fadeState->level = z;
+    fadeState->flags = 0;
+    fadeState->posAccum = 0.0f;
+}
+
+/**
+ * @note Address: 0x8013F710
+ * @note Size: 0x8
+ * @note Match: 100% (fuzzy)
+ */
+void SetFadeStateEasing(FadeState *fadeState, s8 easing) {
+    fadeState->easing = easing;
+}
+
+/**
+ * @note Address: 0x8013F684
+ * @note Size: 0x8C
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets the wipe texture and marks its message-texture-cache slot in use.
+ */
+void AttachMessageTextureCacheEntry(FadeState *fadeState, TextureCacheEntry *entry) {
+    RenderState *rs;
+    DrawItemList *slot;
+
+    fadeState->texEntry = entry;
+    if (entry != NULL) {
+        if (entry->handle == -1) {
+            LoadTextureCacheEntry(entry, 1, 0x410);
+        }
+        rs = &g_renderState;
+        slot = GetTextureCacheSlot(rs->texBindingCache, entry->boundIndex);
+        slot->items->unk4 = 2;
+        slot->items->type = 2;
+        slot->items->unk5 = 2;
+        slot->items->unk1 = 2;
+        slot->blendFactors = 0x84;
+    }
+}
+
+/**
+ * @note Address: 0x8013F618
+ * @note Size: 0x6C
+ * @note Match: 100% (fuzzy)
+ *
+ * Runs while phase is 1 or 2: advances posAccum by rate * dt and elapsed
+ * toward duration; on reaching it, clears phase if flags bit 0 is set.
+ */
+void UpdateFadeState(FadeState *fadeState, f32 dt) {
+    s32 phase = fadeState->phase;
+
+    if (phase >= 3) {
+        return;
+    }
+    if (phase < 1) {
+        return;
+    }
+
+    fadeState->posAccum = fadeState->rate * dt + fadeState->posAccum;
+
+    if (fadeState->elapsed < fadeState->duration) {
+        fadeState->elapsed = fadeState->elapsed + dt;
+        if (fadeState->elapsed > fadeState->duration) {
+            fadeState->elapsed = fadeState->duration;
+        }
+        return;
+    }
+
+    if (fadeState->flags & 1) {
+        fadeState->phase = 0;
+    }
+}
+
+/**
  * @note Address: 0x8013F0F0
  * @note Size: 0x528
  * @note Match: 100% (fuzzy)
@@ -140,98 +234,4 @@ void DrawFadeState(FadeState *fadeState) {
     GXPosition3f32(0.0f, viewportRect.height, z);
     GXTexCoord2f32(uv[3][0], uv[3][1]);
     GXEnd();
-}
-
-/**
- * @note Address: 0x8013F618
- * @note Size: 0x6C
- * @note Match: 100% (fuzzy)
- *
- * Runs while phase is 1 or 2: advances posAccum by rate * dt and elapsed
- * toward duration; on reaching it, clears phase if flags bit 0 is set.
- */
-void UpdateFadeState(FadeState *fadeState, f32 dt) {
-    s32 phase = fadeState->phase;
-
-    if (phase >= 3) {
-        return;
-    }
-    if (phase < 1) {
-        return;
-    }
-
-    fadeState->posAccum = fadeState->rate * dt + fadeState->posAccum;
-
-    if (fadeState->elapsed < fadeState->duration) {
-        fadeState->elapsed = fadeState->elapsed + dt;
-        if (fadeState->elapsed > fadeState->duration) {
-            fadeState->elapsed = fadeState->duration;
-        }
-        return;
-    }
-
-    if (fadeState->flags & 1) {
-        fadeState->phase = 0;
-    }
-}
-
-/**
- * @note Address: 0x8013F684
- * @note Size: 0x8C
- * @note Match: 100% (fuzzy)
- *
- * Sets the wipe texture and marks its message-texture-cache slot in use.
- */
-void AttachMessageTextureCacheEntry(FadeState *fadeState, TextureCacheEntry *entry) {
-    RenderState *rs;
-    DrawItemList *slot;
-
-    fadeState->texEntry = entry;
-    if (entry != NULL) {
-        if (entry->handle == -1) {
-            LoadTextureCacheEntry(entry, 1, 0x410);
-        }
-        rs = &g_renderState;
-        slot = GetTextureCacheSlot(rs->texBindingCache, entry->boundIndex);
-        slot->items->unk4 = 2;
-        slot->items->type = 2;
-        slot->items->unk5 = 2;
-        slot->items->unk1 = 2;
-        slot->blendFactors = 0x84;
-    }
-}
-
-/**
- * @note Address: 0x8013F710
- * @note Size: 0x8
- * @note Match: 100% (fuzzy)
- */
-void SetFadeStateEasing(FadeState *fadeState, s8 easing) {
-    fadeState->easing = easing;
-}
-
-/**
- * @note Address: 0x8013F718
- * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
- *
- * `level` <= 0 falls back to 0.001.
- */
-void InitFadeState(FadeState *fadeState, s32 phase, f32 duration, f32 level, f32 scaleStart, f32 scaleEnd) {
-    f32 z;
-
-    fadeState->phase = phase;
-    fadeState->easing = 0;
-    fadeState->wipePath = 0;
-    fadeState->duration = duration;
-    fadeState->elapsed = 0.0f;
-    fadeState->scaleStart = scaleStart;
-    fadeState->scaleEnd = scaleEnd;
-    z = level;
-    if (z <= 0.0f) {
-        z = 0.001f;
-    }
-    fadeState->level = z;
-    fadeState->flags = 0;
-    fadeState->posAccum = 0.0f;
 }

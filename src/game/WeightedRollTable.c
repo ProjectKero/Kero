@@ -5,36 +5,14 @@
 #include "game/RandomAndFloatSplitUtils.h"
 
 /**
- * @note Address: 0x8007D5A8
- * @note Size: 0x98
- * @note Match: 100.00% (fuzzy)
- *
- * Rolls 0-99 and returns the outcome (1-17) of `g_weightedRollTables.tables[table]` whose range
- * holds the roll, or -1 if none does.
- */
-s32 RollWeightedTable(s32 table) {
-    s32 rand = MTRandomSmall();
-    s32 roll = rand % 100;
-    WeightedRollTable *t = &g_weightedRollTables.tables[table];
-    s32 i;
-
-    for (i = 0; i < 17; i++) {
-        if (t->ranges[i].start <= roll && t->ranges[i].end > roll) {
-            return i + 1;
-        }
-    }
-
-    return -1;
-}
-
-/**
- * @note Address: 0x8007D640
- * @note Size: 0x4
+ * @note Address: 0x8007D69C
+ * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Empty; the body of script op 348 (OpEmpty348).
+ * Clears every weighted roll table.
  */
-void EmptyOp348Body(void) {
+void ClearWeightedRollTables(void) {
+    memset(g_weightedRollTables.tables, 0, sizeof(g_weightedRollTables.tables) + 2);
 }
 
 /**
@@ -59,12 +37,34 @@ void AddWeightedRollOutcome(s32 table, s32 outcome, s32 weight) {
 }
 
 /**
- * @note Address: 0x8007D69C
- * @note Size: 0x30
+ * @note Address: 0x8007D640
+ * @note Size: 0x4
  * @note Match: 100% (fuzzy)
  *
- * Clears every weighted roll table.
+ * Empty; the body of script op 348 (OpEmpty348).
  */
-void ClearWeightedRollTables(void) {
-    memset(g_weightedRollTables.tables, 0, sizeof(g_weightedRollTables.tables) + 2);
+void EmptyOp348Body(void) {
+}
+
+/**
+ * @note Address: 0x8007D5A8
+ * @note Size: 0x98
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Rolls 0-99 and returns the outcome (1-17) of `g_weightedRollTables.tables[table]` whose range
+ * holds the roll, or -1 if none does.
+ */
+s32 RollWeightedTable(s32 table) {
+    s32 rand = MTRandomSmall();
+    s32 roll = rand % 100;
+    WeightedRollTable *t = &g_weightedRollTables.tables[table];
+    s32 i;
+
+    for (i = 0; i < 17; i++) {
+        if (t->ranges[i].start <= roll && t->ranges[i].end > roll) {
+            return i + 1;
+        }
+    }
+
+    return -1;
 }

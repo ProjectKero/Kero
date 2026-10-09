@@ -142,71 +142,94 @@ SoundTestSfx g_soundTestSfx[1] = {
 };
 
 /**
- * @note Address: 0x800C6888
- * @note Size: 0x14C
- * @note Match: 99.94% (fuzzy)
+ * @note Address: 0x800C6E0C
+ * @note Size: 0x15C
+ * @note Match: 97.99% (fuzzy)
  *
- * Update handler for game state 6 (sound test debug menu). Real 1-arg
- * signature (s32 elapsedFrames) - was void(void), a stale placeholder
- * (dropped a real argument, see this function's own header comment).
+ * Init handler for game state 6 (sound test debug menu) - allocates and
+ * zeroes this state's own 0x24-byte context (Z_Malloc, stored to
+ * g_soundTestState, freed by ExitSoundTestState above), resets the actor
+ * manager/font atlases (same shared per-state-entry cleanup every other
+ * landed Init*State function in this project does), then sets up a
+ * substructure fetched from `g_scene+0xc` (real 0xC-0x2C field
+ * layout confirmed via disasm as a hand-inlined 3x3 identity-matrix-shaped
+ * float fill, real struct/field names unconfirmed) via SetVec3 (now a
+ * real, landed Vec3 setter - see game/SetVec3.c) and
+ * still-undecompiled ConfigurePadRepeatState, and finally sets up the shared
+ * g_screenFadeOverlay fade-in via the newly-landed
+ * SetScreenFadeOverlayThresholds (kind=1, thresholds {0,0,0,1}->
+ * {0,0,0,0} - opaque-black-to-transparent, same real pooled constants
+ * confirmed via direct DOL float read) and
+ * SetScreenFadeOverlayEasingType(overlay, 1).
  *
- * Forwards straight into UpdateSoundTestSelection(soundTestState,
- * elapsedFrames) (the menu's own input/selection-scrolling logic, see
- * game/UpdateSoundTestSelection.c) unconditionally, then - unless
- * frame updates are globally suspended (g_frameUpdateSuspended) - draws
- * the menu chrome
- * (ResetRenderState/SetTextRenderState/
- * DrawFullscreenGradientQuad with 2 packed ARGB constants) and, based
- * on soundTestState's own category byte (+0x18: 0=SFX tab, 1=VOX tab),
- * looks up a name string from one of 2 parallel tables (real
- * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings, confirmed via direct
- * DOL string reads) and draws it via DrawMultilineText. Finally
- * draws the shared g_screenFadeOverlay/g_fadeState fade overlays
- * (same dirty-byte-gated pattern this project's own already-landed
- * DrawScreenFadeOverlay establishes) and calls
- * RestoreRenderState/FinishFrameCopy.
- *
- * NonMatching: only the two format strings' pool symbols.
+ * NonMatching: every confirmed-named callee/global matches disasm exactly;
+ * ConfigurePadRepeatState's own real role is unconfirmed (kept opaque, same class of
+ * gap this project already accepts elsewhere for adjacent texture/
+ * render-setup clusters) - not chased further.
  */
-void UpdateSoundTestState(s32 elapsedFrames) {
-    SoundTestState *soundTestState = g_soundTestState;
+void InitSoundTestState(void) {
+    Scene *scene = g_scene;
+    SoundTestState *ctx = Z_Malloc(sizeof(SoundTestState));
+    SceneView *view;
 
-    UpdateSoundTestSelection(soundTestState, elapsedFrames);
+    memset(ctx, 0, sizeof(SoundTestState));
+    g_soundTestState = ctx;
 
-    if (!g_frameUpdateSuspended) {
-        ResetRenderState();
-        SetTextRenderState();
-        DrawFullscreenGradientQuad(0x32645AFF, 0x1E5046FF);
+    ResetScene(scene);
+    ResetFontAtlases();
 
-        switch (soundTestState->tab) {
-        case 0: {
-            char buf[256];
+    view = scene->activeView;
+    view->status = 0;
+    SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
 
-            SetFontAtlas(0);
-            sprintf(buf, "SFX %3d:%s", soundTestState->sfxIndex, g_soundTestSfx[soundTestState->sfxIndex].name);
-            DrawMultilineText(0x1e, 0x32, 0x12, 0x14, 0, buf, 0xFFFFFFFF);
-            break;
-        }
-        case 1: {
-            char buf[256];
+    view->camera.right.x = 1.0f;
+    view->camera.right.y = 0.0f;
+    view->camera.right.z = 0.0f;
+    view->camera.up.x = 0.0f;
+    view->camera.up.y = 1.0f;
+    view->camera.up.z = 0.0f;
+    view->camera.forward.x = 0.0f;
+    view->camera.forward.y = 0.0f;
+    view->camera.forward.z = 1.0f;
+    ConfigurePadRepeatState(1, 0xf, 8, 4);
 
-            SetFontAtlas(0);
-            sprintf(buf, "VOX %3d:%s", soundTestState->voxIndex, g_soundTestTrackNames[soundTestState->voxIndex]);
-            DrawMultilineText(0x1e, 0x32, 0x12, 0x14, 0, buf, 0xFFFFFFFF);
-            break;
-        }
-        }
+    {
+        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
+        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, -1.4f);
     }
 
-    if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-        DrawScreenFadeOverlay(&g_screenFadeOverlay);
-    }
-    if (g_fadeState.phase != 0) {
-        DrawFadeState(&g_fadeState);
-    }
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
 
-    RestoreRenderState();
-    FinishFrameCopy();
+    g_fadeState.phase = 0;
+}
+
+/**
+ * @note Address: 0x800C6DC0
+ * @note Size: 0x4C
+ * @note Match: 100% (fuzzy)
+ *
+ * Exit handler for game state 6 (sound test debug menu, confirmed via
+ * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings): silences ambient
+ * sound channel 0, calls ForwardToSetDebugFlagByte0x4 (already landed, game/
+ * LevelExitDebugFlagAndSoundThunks.c), clears pad-slot 1's flags, resets
+ * the scene, then frees and clears this state's own context
+ * (g_soundTestState, allocated by InitSoundTestState below).
+ */
+void ExitSoundTestState(void) {
+    SetAmbientSoundChannel(0, 0);
+
+    ForwardToSetDebugFlagByte0x4();
+
+    ClearPadSlotFlags(1U);
+
+    ResetScene(g_scene);
+
+    Z_Free(g_soundTestState);
+
+    g_soundTestState = NULL;
+
 }
 
 /**
@@ -421,92 +444,69 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
 }
 
 /**
- * @note Address: 0x800C6DC0
- * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Address: 0x800C6888
+ * @note Size: 0x14C
+ * @note Match: 99.94% (fuzzy)
  *
- * Exit handler for game state 6 (sound test debug menu, confirmed via
- * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings): silences ambient
- * sound channel 0, calls ForwardToSetDebugFlagByte0x4 (already landed, game/
- * LevelExitDebugFlagAndSoundThunks.c), clears pad-slot 1's flags, resets
- * the scene, then frees and clears this state's own context
- * (g_soundTestState, allocated by InitSoundTestState below).
+ * Update handler for game state 6 (sound test debug menu). Real 1-arg
+ * signature (s32 elapsedFrames) - was void(void), a stale placeholder
+ * (dropped a real argument, see this function's own header comment).
+ *
+ * Forwards straight into UpdateSoundTestSelection(soundTestState,
+ * elapsedFrames) (the menu's own input/selection-scrolling logic, see
+ * game/UpdateSoundTestSelection.c) unconditionally, then - unless
+ * frame updates are globally suspended (g_frameUpdateSuspended) - draws
+ * the menu chrome
+ * (ResetRenderState/SetTextRenderState/
+ * DrawFullscreenGradientQuad with 2 packed ARGB constants) and, based
+ * on soundTestState's own category byte (+0x18: 0=SFX tab, 1=VOX tab),
+ * looks up a name string from one of 2 parallel tables (real
+ * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings, confirmed via direct
+ * DOL string reads) and draws it via DrawMultilineText. Finally
+ * draws the shared g_screenFadeOverlay/g_fadeState fade overlays
+ * (same dirty-byte-gated pattern this project's own already-landed
+ * DrawScreenFadeOverlay establishes) and calls
+ * RestoreRenderState/FinishFrameCopy.
+ *
+ * NonMatching: only the two format strings' pool symbols.
  */
-void ExitSoundTestState(void) {
-    SetAmbientSoundChannel(0, 0);
+void UpdateSoundTestState(s32 elapsedFrames) {
+    SoundTestState *soundTestState = g_soundTestState;
 
-    ForwardToSetDebugFlagByte0x4();
+    UpdateSoundTestSelection(soundTestState, elapsedFrames);
 
-    ClearPadSlotFlags(1U);
+    if (!g_frameUpdateSuspended) {
+        ResetRenderState();
+        SetTextRenderState();
+        DrawFullscreenGradientQuad(0x32645AFF, 0x1E5046FF);
 
-    ResetScene(g_scene);
+        switch (soundTestState->tab) {
+        case 0: {
+            char buf[256];
 
-    Z_Free(g_soundTestState);
+            SetFontAtlas(0);
+            sprintf(buf, "SFX %3d:%s", soundTestState->sfxIndex, g_soundTestSfx[soundTestState->sfxIndex].name);
+            DrawMultilineText(0x1e, 0x32, 0x12, 0x14, 0, buf, 0xFFFFFFFF);
+            break;
+        }
+        case 1: {
+            char buf[256];
 
-    g_soundTestState = NULL;
-
-}
-
-/**
- * @note Address: 0x800C6E0C
- * @note Size: 0x15C
- * @note Match: 97.99% (fuzzy)
- *
- * Init handler for game state 6 (sound test debug menu) - allocates and
- * zeroes this state's own 0x24-byte context (Z_Malloc, stored to
- * g_soundTestState, freed by ExitSoundTestState above), resets the actor
- * manager/font atlases (same shared per-state-entry cleanup every other
- * landed Init*State function in this project does), then sets up a
- * substructure fetched from `g_scene+0xc` (real 0xC-0x2C field
- * layout confirmed via disasm as a hand-inlined 3x3 identity-matrix-shaped
- * float fill, real struct/field names unconfirmed) via SetVec3 (now a
- * real, landed Vec3 setter - see game/SetVec3.c) and
- * still-undecompiled ConfigurePadRepeatState, and finally sets up the shared
- * g_screenFadeOverlay fade-in via the newly-landed
- * SetScreenFadeOverlayThresholds (kind=1, thresholds {0,0,0,1}->
- * {0,0,0,0} - opaque-black-to-transparent, same real pooled constants
- * confirmed via direct DOL float read) and
- * SetScreenFadeOverlayEasingType(overlay, 1).
- *
- * NonMatching: every confirmed-named callee/global matches disasm exactly;
- * ConfigurePadRepeatState's own real role is unconfirmed (kept opaque, same class of
- * gap this project already accepts elsewhere for adjacent texture/
- * render-setup clusters) - not chased further.
- */
-void InitSoundTestState(void) {
-    Scene *scene = g_scene;
-    SoundTestState *ctx = Z_Malloc(sizeof(SoundTestState));
-    SceneView *view;
-
-    memset(ctx, 0, sizeof(SoundTestState));
-    g_soundTestState = ctx;
-
-    ResetScene(scene);
-    ResetFontAtlases();
-
-    view = scene->activeView;
-    view->status = 0;
-    SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
-
-    view->camera.right.x = 1.0f;
-    view->camera.right.y = 0.0f;
-    view->camera.right.z = 0.0f;
-    view->camera.up.x = 0.0f;
-    view->camera.up.y = 1.0f;
-    view->camera.up.z = 0.0f;
-    view->camera.forward.x = 0.0f;
-    view->camera.forward.y = 0.0f;
-    view->camera.forward.z = 1.0f;
-    ConfigurePadRepeatState(1, 0xf, 8, 4);
-
-    {
-        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
-        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, -1.4f);
+            SetFontAtlas(0);
+            sprintf(buf, "VOX %3d:%s", soundTestState->voxIndex, g_soundTestTrackNames[soundTestState->voxIndex]);
+            DrawMultilineText(0x1e, 0x32, 0x12, 0x14, 0, buf, 0xFFFFFFFF);
+            break;
+        }
+        }
     }
 
-    g_screenFadeOverlay.flags |= 1;
-    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
+    if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
+        DrawScreenFadeOverlay(&g_screenFadeOverlay);
+    }
+    if (g_fadeState.phase != 0) {
+        DrawFadeState(&g_fadeState);
+    }
 
-    g_fadeState.phase = 0;
+    RestoreRenderState();
+    FinishFrameCopy();
 }

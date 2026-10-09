@@ -4,6 +4,17 @@
 #include "game/NowLoadingState.h"
 #include "game/GetTimingPressError.h"
 
+/**
+ * @note Address: 0x8006E2E4
+ * @note Size: 0x10
+ * @note Match: 100% (fuzzy)
+ *
+ * Clears g_timingCountdown.enabled. Real signature has an s32 argument (see
+ * game/StopTimingCountdown.h) even though this body never reads it.
+ */
+void StopTimingCountdown(s32 value) {
+    g_timingCountdown.enabled = 0;
+}
 
 /**
  * @note Address: 0x8006E288
@@ -38,16 +49,4 @@ s32 GetTimingPressError(s32 arg) {
         result = diff;
     }
     return result;
-}
-
-/**
- * @note Address: 0x8006E2E4
- * @note Size: 0x10
- * @note Match: 100% (fuzzy)
- *
- * Clears g_timingCountdown.enabled. Real signature has an s32 argument (see
- * game/StopTimingCountdown.h) even though this body never reads it.
- */
-void StopTimingCountdown(s32 value) {
-    g_timingCountdown.enabled = 0;
 }

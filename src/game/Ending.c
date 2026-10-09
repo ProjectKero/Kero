@@ -134,201 +134,6 @@ u16 g_endingSizes1[18][2] = {
     };
 
 /**
- * @note Address: 0x8009F950
- * @note Size: 0x2BC
- * @note Match: 93.83% (fuzzy)
- *
- * Update handler for game state 18 (ending). Forwards the elapsed frames to
- * AdvanceEnding, then, unless frame updates are suspended, resets the render
- * state and draws: the scrolling name banners (14 or 17 quads depending on
- * the variant, each centred at X 320 with its width and height from a
- * per-variant size table and its Y from `itemY`), then two translucent
- * overlays whose alpha comes from the state (a centred strip and a full
- * screen quad), then the shared screen fade overlay and fade state, and
- * restores the render state.
- */
-void UpdateEndingState(s32 elapsedFrames) {
-    EndingState *blob = (EndingState *) g_endingState;
-    s32 i;
-
-    AdvanceEnding(blob, elapsedFrames);
-
-    if (!g_frameUpdateSuspended) {
-        ResetRenderState();
-        SetTextRenderState();
-
-        {
-            Actor *entry = g_actorTable[4];
-            ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
-            TexturedRect *rect;
-            u16 (*size)[2];
-            s32 count;
-
-            EnableBlendingB();
-            BindTextTexture(shape->firstPrimitive.textureId);
-            SetTevPresetB(1);
-
-            rect = (blob->variant != 0) ? g_endingRects1 : g_endingRects0;
-            size = (blob->variant != 0) ? g_endingSizes1 : g_endingSizes0;
-            count = (blob->variant != 0) ? 0x11 : 0xe;
-
-            for (i = 0; i < count; i++) {
-                s32 half = size[i][0] >> 1;
-                f32 y = blob->itemY[i];
-
-                DrawQuadAtCorners(&rect[i], 1, 0x140 - half, (s32) y, half + 0x140, (s32) (y + (f32) size[i][1]));
-            }
-        }
-
-        if (!(blob->bannerAlpha < 0.003921569f)) {
-            Actor *entry = g_actorTable[4];
-            ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
-            u16 *size;
-            s32 half;
-
-            EnableBlendingB();
-            BindTextTexture(shape->firstPrimitive.textureId);
-            SetTevPresetA(1);
-            size = (blob->variant != 0) ? g_endingSizes1[17] : g_endingSizes0[14];
-            half = size[1] >> 1;
-            DrawColoredQuadAtCorners((blob->variant != 0) ? &g_endingRects1[17] : &g_endingRects0[14], 1,
-                                     (u8) (s32) (255.0f * blob->bannerAlpha) | 0xFFFFFF00, 0x40, 0xf0 - half, 0x240, half + 0xf0);
-        }
-
-        if (!(blob->overlayAlpha < 0.003921569f)) {
-            Actor *entry = g_actorTable[5];
-            ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
-
-            EnableBlendingB();
-            BindTextTexture(shape->firstPrimitive.textureId);
-            SetTevPresetA(1);
-            DrawColoredQuadAtCorners(&g_endingOverlayRect, 1,
-                                     (u8) (s32) (255.0f * blob->overlayAlpha) | 0xFFFFFF00, 0, 0, 0x280, 0x1e0);
-        }
-
-        if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-            DrawScreenFadeOverlay(&g_screenFadeOverlay);
-        }
-        if (g_fadeState.phase != 0) {
-            DrawFadeState(&g_fadeState);
-        }
-
-        RestoreRenderState();
-        FinishFrameCopy();
-    }
-}
-
-/**
- * @note Address: 0x8009FC0C
- * @note Size: 0x3F8
- * @note Match: 100.00% (fuzzy)
- *
- * Steps the ending (credits) sequence by `frames` frames of 1/30 s: the time
- * advances; every banner whose start time has passed scrolls up by one
- * frame's distance; the banner overlay and the full-screen overlay fade in and
- * out on fixed ramps of the time; the sequence is finished once the last
- * ramp is over. The scene and the screen fade overlay are stepped with it.
- */
-void AdvanceEnding(EndingState *state, s32 frames) {
-    f32 frameTime = 0.033333335f;
-    f32 *startTimes;
-    s32 frame;
-    s32 i;
-
-    for (frame = 0; frame < frames; frame++) {
-        state->time = state->time + frameTime;
-        if (state->variant != 0) {
-            startTimes = g_endingStartTimes1;
-            for (i = 0; i < 17; i++) {
-                if (state->time > startTimes[i]) {
-                    state->itemY[i] = state->itemY[i] - 1.7335243f;
-                }
-            }
-            if (state->time < 127.333336f) {
-                state->bannerAlpha = 0.0f;
-            } else if (state->time < 128.16667f) {
-                state->bannerAlpha = (state->time - 127.333336f) / 0.8333359f;
-            } else if (state->time < 133.41667f) {
-                state->bannerAlpha = 1.0f;
-            } else if (state->time < 134.16667f) {
-                state->bannerAlpha = (state->time - 134.16667f) / -0.75f;
-            } else {
-                state->bannerAlpha = 0.0f;
-            }
-            if (state->time < 116.166664f) {
-                state->overlayAlpha = 0.0f;
-            } else if (state->time < 117.0f) {
-                state->overlayAlpha = (state->time - 116.166664f) / 0.8333359f;
-            } else if (state->time < 126.75f) {
-                state->overlayAlpha = 1.0f;
-            } else if (state->time < 127.0f) {
-                state->overlayAlpha = (state->time - 127.0f) / -0.25f;
-            } else {
-                state->overlayAlpha = 0.0f;
-            }
-            if (state->time > 135.0f) {
-                state->finished = 1;
-            }
-        } else {
-            startTimes = g_endingStartTimes0;
-            for (i = 0; i < 14; i++) {
-                if (state->time > startTimes[i]) {
-                    state->itemY[i] = state->itemY[i] - 2.6618497f;
-                }
-            }
-            if (state->time < 68.333336f) {
-                state->bannerAlpha = 0.0f;
-            } else if (state->time < 68.416664f) {
-                state->bannerAlpha = (state->time - 68.333336f) / 0.08332825f;
-            } else if (state->time < 73.333336f) {
-                state->bannerAlpha = 1.0f;
-            } else if (state->time < 73.416664f) {
-                state->bannerAlpha = (state->time - 73.416664f) / -0.08332825f;
-            } else {
-                state->bannerAlpha = 0.0f;
-            }
-            if (state->time < 57.416668f) {
-                state->overlayAlpha = 0.0f;
-            } else if (state->time < 58.0f) {
-                state->overlayAlpha = (state->time - 57.416668f) / 0.58333206f;
-            } else if (state->time < 67.833336f) {
-                state->overlayAlpha = 1.0f;
-            } else if (state->time < 68.0f) {
-                state->overlayAlpha = (state->time - 68.0f) / -0.16666412f;
-            } else {
-                state->overlayAlpha = 0.0f;
-            }
-            if (state->time > 74.0f) {
-                state->finished = 1;
-            }
-        }
-        TickChampionSceneFrame(g_scene, frameTime);
-        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, frameTime);
-    }
-}
-
-/**
- * @note Address: 0x800A0004
- * @note Size: 0x40
- * @note Match: 100% (fuzzy)
- *
- * Exit handler for game state 18 (ending): resets the ambient sound
- * channel and scene, then frees and clears the state blob
- * InitEndingState below allocated (g_endingState).
- */
-void ExitEndingState(void) {
-
-    SetAmbientSoundChannel(0, 0);
-
-    ResetScene(g_scene);
-
-    Z_Free(g_endingState);
-
-    g_endingState = 0;
-
-}
-
-/**
  * @note Address: 0x800A0044
  * @note Size: 0x23C
  * @note Match: 96.25% (fuzzy)
@@ -425,4 +230,199 @@ void InitEndingState(void) {
     g_fadeState.phase = 0;
 
     SetAmbientSoundChannel(0, *(u8 *) blob != 0 ? 2 : 0xd);
+}
+
+/**
+ * @note Address: 0x800A0004
+ * @note Size: 0x40
+ * @note Match: 100% (fuzzy)
+ *
+ * Exit handler for game state 18 (ending): resets the ambient sound
+ * channel and scene, then frees and clears the state blob
+ * InitEndingState below allocated (g_endingState).
+ */
+void ExitEndingState(void) {
+
+    SetAmbientSoundChannel(0, 0);
+
+    ResetScene(g_scene);
+
+    Z_Free(g_endingState);
+
+    g_endingState = 0;
+
+}
+
+/**
+ * @note Address: 0x8009FC0C
+ * @note Size: 0x3F8
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Steps the ending (credits) sequence by `frames` frames of 1/30 s: the time
+ * advances; every banner whose start time has passed scrolls up by one
+ * frame's distance; the banner overlay and the full-screen overlay fade in and
+ * out on fixed ramps of the time; the sequence is finished once the last
+ * ramp is over. The scene and the screen fade overlay are stepped with it.
+ */
+void AdvanceEnding(EndingState *state, s32 frames) {
+    f32 frameTime = 0.033333335f;
+    f32 *startTimes;
+    s32 frame;
+    s32 i;
+
+    for (frame = 0; frame < frames; frame++) {
+        state->time = state->time + frameTime;
+        if (state->variant != 0) {
+            startTimes = g_endingStartTimes1;
+            for (i = 0; i < 17; i++) {
+                if (state->time > startTimes[i]) {
+                    state->itemY[i] = state->itemY[i] - 1.7335243f;
+                }
+            }
+            if (state->time < 127.333336f) {
+                state->bannerAlpha = 0.0f;
+            } else if (state->time < 128.16667f) {
+                state->bannerAlpha = (state->time - 127.333336f) / 0.8333359f;
+            } else if (state->time < 133.41667f) {
+                state->bannerAlpha = 1.0f;
+            } else if (state->time < 134.16667f) {
+                state->bannerAlpha = (state->time - 134.16667f) / -0.75f;
+            } else {
+                state->bannerAlpha = 0.0f;
+            }
+            if (state->time < 116.166664f) {
+                state->overlayAlpha = 0.0f;
+            } else if (state->time < 117.0f) {
+                state->overlayAlpha = (state->time - 116.166664f) / 0.8333359f;
+            } else if (state->time < 126.75f) {
+                state->overlayAlpha = 1.0f;
+            } else if (state->time < 127.0f) {
+                state->overlayAlpha = (state->time - 127.0f) / -0.25f;
+            } else {
+                state->overlayAlpha = 0.0f;
+            }
+            if (state->time > 135.0f) {
+                state->finished = 1;
+            }
+        } else {
+            startTimes = g_endingStartTimes0;
+            for (i = 0; i < 14; i++) {
+                if (state->time > startTimes[i]) {
+                    state->itemY[i] = state->itemY[i] - 2.6618497f;
+                }
+            }
+            if (state->time < 68.333336f) {
+                state->bannerAlpha = 0.0f;
+            } else if (state->time < 68.416664f) {
+                state->bannerAlpha = (state->time - 68.333336f) / 0.08332825f;
+            } else if (state->time < 73.333336f) {
+                state->bannerAlpha = 1.0f;
+            } else if (state->time < 73.416664f) {
+                state->bannerAlpha = (state->time - 73.416664f) / -0.08332825f;
+            } else {
+                state->bannerAlpha = 0.0f;
+            }
+            if (state->time < 57.416668f) {
+                state->overlayAlpha = 0.0f;
+            } else if (state->time < 58.0f) {
+                state->overlayAlpha = (state->time - 57.416668f) / 0.58333206f;
+            } else if (state->time < 67.833336f) {
+                state->overlayAlpha = 1.0f;
+            } else if (state->time < 68.0f) {
+                state->overlayAlpha = (state->time - 68.0f) / -0.16666412f;
+            } else {
+                state->overlayAlpha = 0.0f;
+            }
+            if (state->time > 74.0f) {
+                state->finished = 1;
+            }
+        }
+        TickChampionSceneFrame(g_scene, frameTime);
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, frameTime);
+    }
+}
+
+/**
+ * @note Address: 0x8009F950
+ * @note Size: 0x2BC
+ * @note Match: 93.83% (fuzzy)
+ *
+ * Update handler for game state 18 (ending). Forwards the elapsed frames to
+ * AdvanceEnding, then, unless frame updates are suspended, resets the render
+ * state and draws: the scrolling name banners (14 or 17 quads depending on
+ * the variant, each centred at X 320 with its width and height from a
+ * per-variant size table and its Y from `itemY`), then two translucent
+ * overlays whose alpha comes from the state (a centred strip and a full
+ * screen quad), then the shared screen fade overlay and fade state, and
+ * restores the render state.
+ */
+void UpdateEndingState(s32 elapsedFrames) {
+    EndingState *blob = (EndingState *) g_endingState;
+    s32 i;
+
+    AdvanceEnding(blob, elapsedFrames);
+
+    if (!g_frameUpdateSuspended) {
+        ResetRenderState();
+        SetTextRenderState();
+
+        {
+            Actor *entry = g_actorTable[4];
+            ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
+            TexturedRect *rect;
+            u16 (*size)[2];
+            s32 count;
+
+            EnableBlendingB();
+            BindTextTexture(shape->firstPrimitive.textureId);
+            SetTevPresetB(1);
+
+            rect = (blob->variant != 0) ? g_endingRects1 : g_endingRects0;
+            size = (blob->variant != 0) ? g_endingSizes1 : g_endingSizes0;
+            count = (blob->variant != 0) ? 0x11 : 0xe;
+
+            for (i = 0; i < count; i++) {
+                s32 half = size[i][0] >> 1;
+                f32 y = blob->itemY[i];
+
+                DrawQuadAtCorners(&rect[i], 1, 0x140 - half, (s32) y, half + 0x140, (s32) (y + (f32) size[i][1]));
+            }
+        }
+
+        if (!(blob->bannerAlpha < 0.003921569f)) {
+            Actor *entry = g_actorTable[4];
+            ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
+            u16 *size;
+            s32 half;
+
+            EnableBlendingB();
+            BindTextTexture(shape->firstPrimitive.textureId);
+            SetTevPresetA(1);
+            size = (blob->variant != 0) ? g_endingSizes1[17] : g_endingSizes0[14];
+            half = size[1] >> 1;
+            DrawColoredQuadAtCorners((blob->variant != 0) ? &g_endingRects1[17] : &g_endingRects0[14], 1,
+                                     (u8) (s32) (255.0f * blob->bannerAlpha) | 0xFFFFFF00, 0x40, 0xf0 - half, 0x240, half + 0xf0);
+        }
+
+        if (!(blob->overlayAlpha < 0.003921569f)) {
+            Actor *entry = g_actorTable[5];
+            ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
+
+            EnableBlendingB();
+            BindTextTexture(shape->firstPrimitive.textureId);
+            SetTevPresetA(1);
+            DrawColoredQuadAtCorners(&g_endingOverlayRect, 1,
+                                     (u8) (s32) (255.0f * blob->overlayAlpha) | 0xFFFFFF00, 0, 0, 0x280, 0x1e0);
+        }
+
+        if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
+            DrawScreenFadeOverlay(&g_screenFadeOverlay);
+        }
+        if (g_fadeState.phase != 0) {
+            DrawFadeState(&g_fadeState);
+        }
+
+        RestoreRenderState();
+        FinishFrameCopy();
+    }
 }

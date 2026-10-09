@@ -35,25 +35,6 @@
 
 f32 g_uvJitterScratch[2];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* Sends the texture coordinate pair at `uvTable + index * 4`, each half moved
  * by a square wave of its own value and `time`. */
 static inline void SendJitteredUv(u8 *uvTable, s32 index, f32 time) {
@@ -67,82 +48,6 @@ static inline void SendJitteredUv(u8 *uvTable, s32 index, f32 time) {
     PsStoreS16PairGQR6(pair, PsLoadPair(g_uvJitterScratch), 14);
     GXWGFifo.u16 = pair[0];
     GXWGFifo.u16 = pair[1];
-}
-
-/**
- * @note Address: 0x800561B0
- * @note Size: 0x51C
- * @note Match: 90.71% (fuzzy)
- *
- * Draws a shape primitive that has no vertex colors and one set of separate
- * texture coordinates (DrawShapePrimitive's SHAPE_PRIMITIVE_SEPARATE_UVS path),
- * with every texture coordinate wobbling: each corner's pair is moved by a
- * jittered square wave of its own value and the node's wave clock, so the
- * texture shimmers.
- *
- * NonMatching: retail loads the two wave constants again at every use; as
- * `const` externs (the declaration InitElectricBall needs to match) they are held
- * in float registers across the loops here, which makes this far larger.
- */
-void DrawJitteredShapePrimitive(Actor *node, void *item) {
-    ShapePrimitive *prim = item;
-    f32 time;
-    u8 *vertices;
-    s32 triangleCount;
-    s32 quadCount;
-    u16 *stream;
-    u8 *uvTable;
-    s32 i;
-
-    SetGQR6(PSVEC_GQR6_FIXED14);
-    time = ((ShapeJitterState *) node->extraData)->time;
-    BindTextTexture(prim->textureId);
-    ClearVtxDesc(GX_VTXFMT0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
-    vertices = (u8 *) prim->vertices;
-    uvTable = vertices + prim->vertexCount * 0x14;
-    GXSetArray(GX_VA_POS, vertices, 0x14);
-    GXSetArray(GX_VA_NRM, vertices + 0xC, 0x14);
-    stream = (u16 *) (uvTable + prim->uvCount * prim->uvSetCount * 4);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 10);
-    FlushChannelState();
-    triangleCount = stream[0];
-    quadCount = stream[1];
-    stream += 2;
-    if (triangleCount > 0) {
-        GXBegin(GX_TRIANGLES, GX_VTXFMT0, (u16) (triangleCount * 3));
-        for (i = 0; i < triangleCount; i++) {
-            GXWGFifo.u16 = stream[0];
-            GXWGFifo.u16 = stream[0];
-            SendJitteredUv(uvTable, stream[1], time);
-            GXWGFifo.u16 = stream[2];
-            GXWGFifo.u16 = stream[2];
-            SendJitteredUv(uvTable, stream[3], time);
-            GXWGFifo.u16 = stream[4];
-            GXWGFifo.u16 = stream[4];
-            SendJitteredUv(uvTable, stream[5], time);
-            stream += 6;
-        }
-    }
-    if (quadCount > 0) {
-        GXBegin(GX_QUADS, GX_VTXFMT0, (quadCount * 4) & 0xFFFC);
-        for (i = 0; i < quadCount; i++) {
-            GXWGFifo.u16 = stream[0];
-            GXWGFifo.u16 = stream[0];
-            SendJitteredUv(uvTable, stream[1], time);
-            GXWGFifo.u16 = stream[2];
-            GXWGFifo.u16 = stream[2];
-            SendJitteredUv(uvTable, stream[3], time);
-            GXWGFifo.u16 = stream[4];
-            GXWGFifo.u16 = stream[4];
-            SendJitteredUv(uvTable, stream[5], time);
-            GXWGFifo.u16 = stream[6];
-            GXWGFifo.u16 = stream[6];
-            SendJitteredUv(uvTable, stream[7], time);
-            stream += 8;
-        }
-    }
 }
 
 /* Sends the corner whose vertex index is `*entry`: its position and normal indices, then
@@ -223,6 +128,143 @@ static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *e
 }
 
 /**
+ * @note Address: 0x80057210
+ * @note Size: 0x110
+ * @note Match: 100% (fuzzy)
+ *
+ * Makes an electric ball of `owner` (code 0x18, draw kind 5) and its shell
+ * `other`, both hidden until it runs. Its
+ * extra data keeps both nodes (+0x20 owner, +0x24 other), `other`'s scale
+ * (+0x30) and zeroes for its counters and float fields (+0x28, +0x2C,
+ * +0x2E, +0x3C..+0x44); `other` gets 0x10000000 and 0x80000000 and points
+ * its extraData back at `owner`'s.
+ */
+void InitElectricBall(Actor *owner, Actor *other) {
+    ElectricBallExtraData *extra;
+
+    InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_ELECTRIC_BALL);
+    extra = owner->extraData;
+    owner->drawKind = 5;
+    owner->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    other->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    extra->first = owner;
+    extra->second = other;
+    extra->timer = 0.0f;
+    extra->state = 0;
+    extra->unk2C = 0;
+    (extra->second)->flags |= 0x10000000;
+    extra->direction = (extra->second)->scale;
+    (extra->second)->flags |= 0x80000000;
+    (extra->second)->extraData = extra;
+    (extra->first)->flags |= 0x20000040;
+    (extra->second)->flags |= 0x20000040;
+    extra->pulse = 0.0f;
+    extra->unk40 = 0.0f;
+    extra->unk3C = 0.0f;
+    extra->timer = 0.0f;
+    extra->state = 0;
+}
+
+/**
+ * @note Address: 0x80057150
+ * @note Size: 0xC0
+ * @note Match: 100% (fuzzy)
+ *
+ * Same ctx+0x74 render-slot pattern as InitFrogTeleporter (see
+ * include/game/RenderSlot.h). Links the slot to `link` (arg1, may be NULL):
+ * stores it at +0x1C, clears 2 flag bits (0x20000040) on a sub-object at
+ * +0x20, sets the slot's own scale (motionSync[0], +0x48) and a "linked" byte
+ * (+0x2E). If `link` is non-NULL, copies 3 floats (its own +0x38/+0x3C/+0x40)
+ * into BOTH of 2 sibling sub-objects (+0x20 and +0x24). Separately, if the
+ * current level has a target object (g_levelData+0x294), copies that object's
+ * own +0x38/+0x3C/+0x40 into the slot's motionSync[1..3] (+0x4C/+0x50/+0x54).
+ * Every pointer field here is re-read fresh before each individual use rather
+ * than cached in a local - retail really does reload
+ * +0x20/+0x24/g_levelData/+0x294 before every single store.
+ */
+void LinkRenderSlot(void *ctx, void *link, f32 scale) {
+    RenderSlot *slot = ((Actor *) ctx)->extraData;
+    Actor *sub;
+
+    slot->link = link;
+    sub = slot->sub1;
+    sub->flags &= 0xDFFFFFBF;
+    slot->motionSync[0] = scale;
+    slot->linked = 1;
+
+    if (link != NULL) {
+        slot->sub1->pos.x = ((Actor *) link)->pos.x;
+        slot->sub1->pos.y = ((Actor *) link)->pos.y;
+        slot->sub1->pos.z = ((Actor *) link)->pos.z;
+        slot->sub2->pos.x = ((Actor *) link)->pos.x;
+        slot->sub2->pos.y = ((Actor *) link)->pos.y;
+        slot->sub2->pos.z = ((Actor *) link)->pos.z;
+    }
+
+    if (g_levelData != NULL) {
+        if (g_levelData->player != NULL) {
+            slot->motionSync[1] = g_levelData->player->pos.x;
+            slot->motionSync[2] = g_levelData->player->pos.y;
+            slot->motionSync[3] = g_levelData->player->pos.z;
+        }
+    }
+}
+
+/**
+ * @note Address: 0x80056FC4
+ * @note Size: 0x18C
+ * @note Match: 100% (fuzzy)
+ *
+ * Per-frame update of an electric ball (code 0x18), the crackling ball
+ * around the frog; it runs in state 1. Counts its timer up by the frame time;
+ * once it reaches the duration it ends: state 0, the two actors flagged 0x20000040
+ * and its values cleared. Otherwise it derives a wobble from the running
+ * time, a pulse from the timer (a cosine, scaled and offset) and stretches
+ * the shell's scale along `direction` by the pulse, then puts both actors
+ * on the frog if there is one. Retail
+ * loads the shared constant afresh at each use, hence no common
+ * subexpression elimination.
+ */
+#pragma opt_common_subs off
+void TickElectricBall(Scene *scene, Actor *actor) {
+    ElectricBallExtraData *extra = (ElectricBallExtraData *) actor->extraData;
+    Actor *player;
+    Actor *second;
+
+    switch (extra->state) {
+    case 0:
+        break;
+    case 1:
+        extra->timer = extra->timer + scene->frameDt;
+        if (extra->timer >= extra->duration) {
+            extra->unk1C = 0;
+            extra->first->flags |= 0x20000000 | 0x40;
+            extra->second->flags |= 0x20000000 | 0x40;
+            extra->pulse = 0.0f;
+            extra->unk40 = 0.0f;
+            extra->unk3C = 0.0f;
+            extra->timer = 0.0f;
+            extra->state = 0;
+            break;
+        }
+        extra->unk3C = Fmodf(scene->elapsedTime, 4.0f);
+        extra->unk3C = extra->unk3C * 32.0f;
+        extra->pulse = 0.1f * (0.5f * (1.0f + CosPoly(15.0f * extra->timer))) + 1.0f;
+        ScaleVec(&extra->second->scale, &extra->direction, extra->pulse);
+        extra->unk40 = extra->timer;
+        FlagParentGroup(actor);
+        player = g_levelData->player;
+        if (player != NULL) {
+            second = extra->second;
+            second->pos = player->pos;
+            extra->first->pos = second->pos;
+        }
+        break;
+    }
+}
+#pragma opt_common_subs reset
+
+/**
  * @note Address: 0x800566CC
  * @note Size: 0x8F8
  * @note Match: 95.72% (fuzzy)
@@ -299,140 +341,77 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
 }
 
 /**
- * @note Address: 0x80056FC4
- * @note Size: 0x18C
- * @note Match: 100% (fuzzy)
+ * @note Address: 0x800561B0
+ * @note Size: 0x51C
+ * @note Match: 90.71% (fuzzy)
  *
- * Per-frame update of an electric ball (code 0x18), the crackling ball
- * around the frog; it runs in state 1. Counts its timer up by the frame time;
- * once it reaches the duration it ends: state 0, the two actors flagged 0x20000040
- * and its values cleared. Otherwise it derives a wobble from the running
- * time, a pulse from the timer (a cosine, scaled and offset) and stretches
- * the shell's scale along `direction` by the pulse, then puts both actors
- * on the frog if there is one. Retail
- * loads the shared constant afresh at each use, hence no common
- * subexpression elimination.
- */
-#pragma opt_common_subs off
-
-void TickElectricBall(Scene *scene, Actor *actor) {
-    ElectricBallExtraData *extra = (ElectricBallExtraData *) actor->extraData;
-    Actor *player;
-    Actor *second;
-
-    switch (extra->state) {
-    case 0:
-        break;
-    case 1:
-        extra->timer = extra->timer + scene->frameDt;
-        if (extra->timer >= extra->duration) {
-            extra->unk1C = 0;
-            extra->first->flags |= 0x20000000 | 0x40;
-            extra->second->flags |= 0x20000000 | 0x40;
-            extra->pulse = 0.0f;
-            extra->unk40 = 0.0f;
-            extra->unk3C = 0.0f;
-            extra->timer = 0.0f;
-            extra->state = 0;
-            break;
-        }
-        extra->unk3C = Fmodf(scene->elapsedTime, 4.0f);
-        extra->unk3C = extra->unk3C * 32.0f;
-        extra->pulse = 0.1f * (0.5f * (1.0f + CosPoly(15.0f * extra->timer))) + 1.0f;
-        ScaleVec(&extra->second->scale, &extra->direction, extra->pulse);
-        extra->unk40 = extra->timer;
-        FlagParentGroup(actor);
-        player = g_levelData->player;
-        if (player != NULL) {
-            second = extra->second;
-            second->pos = player->pos;
-            extra->first->pos = second->pos;
-        }
-        break;
-    }
-}
-
-#pragma opt_common_subs reset
-
-/**
- * @note Address: 0x80057150
- * @note Size: 0xC0
- * @note Match: 100% (fuzzy)
+ * Draws a shape primitive that has no vertex colors and one set of separate
+ * texture coordinates (DrawShapePrimitive's SHAPE_PRIMITIVE_SEPARATE_UVS path),
+ * with every texture coordinate wobbling: each corner's pair is moved by a
+ * jittered square wave of its own value and the node's wave clock, so the
+ * texture shimmers.
  *
- * Same ctx+0x74 render-slot pattern as InitFrogTeleporter (see
- * include/game/RenderSlot.h). Links the slot to `link` (arg1, may be NULL):
- * stores it at +0x1C, clears 2 flag bits (0x20000040) on a sub-object at
- * +0x20, sets the slot's own scale (motionSync[0], +0x48) and a "linked" byte
- * (+0x2E). If `link` is non-NULL, copies 3 floats (its own +0x38/+0x3C/+0x40)
- * into BOTH of 2 sibling sub-objects (+0x20 and +0x24). Separately, if the
- * current level has a target object (g_levelData+0x294), copies that object's
- * own +0x38/+0x3C/+0x40 into the slot's motionSync[1..3] (+0x4C/+0x50/+0x54).
- * Every pointer field here is re-read fresh before each individual use rather
- * than cached in a local - retail really does reload
- * +0x20/+0x24/g_levelData/+0x294 before every single store.
+ * NonMatching: retail loads the two wave constants again at every use; as
+ * `const` externs (the declaration InitElectricBall needs to match) they are held
+ * in float registers across the loops here, which makes this far larger.
  */
-void LinkRenderSlot(void *ctx, void *link, f32 scale) {
-    RenderSlot *slot = ((Actor *) ctx)->extraData;
-    Actor *sub;
+void DrawJitteredShapePrimitive(Actor *node, void *item) {
+    ShapePrimitive *prim = item;
+    f32 time;
+    u8 *vertices;
+    s32 triangleCount;
+    s32 quadCount;
+    u16 *stream;
+    u8 *uvTable;
+    s32 i;
 
-    slot->link = link;
-    sub = slot->sub1;
-    sub->flags &= 0xDFFFFFBF;
-    slot->motionSync[0] = scale;
-    slot->linked = 1;
-
-    if (link != NULL) {
-        slot->sub1->pos.x = ((Actor *) link)->pos.x;
-        slot->sub1->pos.y = ((Actor *) link)->pos.y;
-        slot->sub1->pos.z = ((Actor *) link)->pos.z;
-        slot->sub2->pos.x = ((Actor *) link)->pos.x;
-        slot->sub2->pos.y = ((Actor *) link)->pos.y;
-        slot->sub2->pos.z = ((Actor *) link)->pos.z;
-    }
-
-    if (g_levelData != NULL) {
-        if (g_levelData->player != NULL) {
-            slot->motionSync[1] = g_levelData->player->pos.x;
-            slot->motionSync[2] = g_levelData->player->pos.y;
-            slot->motionSync[3] = g_levelData->player->pos.z;
+    SetGQR6(PSVEC_GQR6_FIXED14);
+    time = ((ShapeJitterState *) node->extraData)->time;
+    BindTextTexture(prim->textureId);
+    ClearVtxDesc(GX_VTXFMT0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
+    vertices = (u8 *) prim->vertices;
+    uvTable = vertices + prim->vertexCount * 0x14;
+    GXSetArray(GX_VA_POS, vertices, 0x14);
+    GXSetArray(GX_VA_NRM, vertices + 0xC, 0x14);
+    stream = (u16 *) (uvTable + prim->uvCount * prim->uvSetCount * 4);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 10);
+    FlushChannelState();
+    triangleCount = stream[0];
+    quadCount = stream[1];
+    stream += 2;
+    if (triangleCount > 0) {
+        GXBegin(GX_TRIANGLES, GX_VTXFMT0, (u16) (triangleCount * 3));
+        for (i = 0; i < triangleCount; i++) {
+            GXWGFifo.u16 = stream[0];
+            GXWGFifo.u16 = stream[0];
+            SendJitteredUv(uvTable, stream[1], time);
+            GXWGFifo.u16 = stream[2];
+            GXWGFifo.u16 = stream[2];
+            SendJitteredUv(uvTable, stream[3], time);
+            GXWGFifo.u16 = stream[4];
+            GXWGFifo.u16 = stream[4];
+            SendJitteredUv(uvTable, stream[5], time);
+            stream += 6;
         }
     }
-}
-
-/**
- * @note Address: 0x80057210
- * @note Size: 0x110
- * @note Match: 100% (fuzzy)
- *
- * Makes an electric ball of `owner` (code 0x18, draw kind 5) and its shell
- * `other`, both hidden until it runs. Its
- * extra data keeps both nodes (+0x20 owner, +0x24 other), `other`'s scale
- * (+0x30) and zeroes for its counters and float fields (+0x28, +0x2C,
- * +0x2E, +0x3C..+0x44); `other` gets 0x10000000 and 0x80000000 and points
- * its extraData back at `owner`'s.
- */
-void InitElectricBall(Actor *owner, Actor *other) {
-    ElectricBallExtraData *extra;
-
-    InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_ELECTRIC_BALL);
-    extra = owner->extraData;
-    owner->drawKind = 5;
-    owner->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    other->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    extra->first = owner;
-    extra->second = other;
-    extra->timer = 0.0f;
-    extra->state = 0;
-    extra->unk2C = 0;
-    (extra->second)->flags |= 0x10000000;
-    extra->direction = (extra->second)->scale;
-    (extra->second)->flags |= 0x80000000;
-    (extra->second)->extraData = extra;
-    (extra->first)->flags |= 0x20000040;
-    (extra->second)->flags |= 0x20000040;
-    extra->pulse = 0.0f;
-    extra->unk40 = 0.0f;
-    extra->unk3C = 0.0f;
-    extra->timer = 0.0f;
-    extra->state = 0;
+    if (quadCount > 0) {
+        GXBegin(GX_QUADS, GX_VTXFMT0, (quadCount * 4) & 0xFFFC);
+        for (i = 0; i < quadCount; i++) {
+            GXWGFifo.u16 = stream[0];
+            GXWGFifo.u16 = stream[0];
+            SendJitteredUv(uvTable, stream[1], time);
+            GXWGFifo.u16 = stream[2];
+            GXWGFifo.u16 = stream[2];
+            SendJitteredUv(uvTable, stream[3], time);
+            GXWGFifo.u16 = stream[4];
+            GXWGFifo.u16 = stream[4];
+            SendJitteredUv(uvTable, stream[5], time);
+            GXWGFifo.u16 = stream[6];
+            GXWGFifo.u16 = stream[6];
+            SendJitteredUv(uvTable, stream[7], time);
+            stream += 8;
+        }
+    }
 }

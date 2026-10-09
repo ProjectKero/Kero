@@ -37,126 +37,7 @@ u8 g_boxFaceCorners[6][4] = {
     { 0, 1, 2, 3 }, { 7, 6, 5, 4 }, { 0, 4, 5, 1 }, { 1, 5, 6, 2 }, { 2, 6, 7, 3 }, { 3, 7, 4, 0 },
 };
 
-
-/* Retail inlines BuildNodeViewCorners into both particle draws, past the
- * default inline size limit. */
 #pragma inline_max_size(1000)
-
-
-
-
-/**
- * @note Address: 0x801282E4
- * @note Size: 0x284
- * @note Match: 100.00% (fuzzy)
- *
- * Tests whether the box with the 8 corners `corners` hides the view's
- * focus node: returns 0 when part of the eye-to-focus segment lies inside
- * the box, -1 otherwise. The box is out when none of its first 6 corners
- * is on the eye side of the focus plane; otherwise the segment is clipped
- * against each face's plane in turn and the box is out as soon as the
- * segment lies wholly outside one. `focusActive` is not read.
- *
- * The second clip, meant to move the segment's start, tests the start's
- * side twice and never runs.
- *
- * NonMatching: register numbering only (retail keeps the corner test's
- * 0.0f in f0 and the corner dot products in f1/f5; this build shifts those
- * floats up a register or two).
- */
-s32 ClipFocusSegmentToBox(Vec *corners, s32 focusActive, SceneViewFocus *focus) {
-    Vec start;
-    Vec end;
-    Vec normal;
-    s32 i;
-
-    AddVec(&end, &focus->dir, &focus->eye);
-    start.x = focus->eye.x;
-    start.y = focus->eye.y;
-    start.z = focus->eye.z;
-    for (i = 0; i < 6; i++) {
-        if (focus->plane.d + DotVec(&corners[i], &focus->plane.normal) >= 0.0f) {
-            break;
-        }
-    }
-    if (i >= 6) {
-        return -1;
-    }
-
-    for (i = 0; i < 6; i++) {
-        Vec *p0 = &corners[g_boxFaceCorners[i][0]];
-        f32 d;
-        f32 startDot;
-        f32 endDot;
-        BOOL startIn;
-        BOOL endIn;
-        f32 t;
-
-        ComputeTriangleNormal(&normal, &corners[g_boxFaceCorners[i][2]], &corners[g_boxFaceCorners[i][1]], p0);
-        d = -DotVec(&normal, p0);
-        startDot = DotVec(&start, &normal);
-        startIn = d + startDot >= 0.0f;
-        endDot = DotVec(&end, &normal);
-        endIn = d + endDot >= 0.0f;
-        if (!startIn && !endIn) {
-            break;
-        }
-        t = (d + startDot) / (startDot - endDot);
-        if (startIn && !endIn) {
-            LerpVec3(&end, &start, &end, t);
-        }
-        if (!startIn && startIn) {
-            LerpVec3(&start, &start, &end, 1.0f - t);
-        }
-    }
-    if (i >= 6) {
-        return 0;
-    }
-    return -1;
-}
-
-/**
- * @note Address: 0x80128568
- * @note Size: 0x1E8
- *
- * DrawShapeNode without the view culling or the focus-node fading: draws
- * every primitive of the shape node `node` not hidden, with `parentMtx`
- * (NULL at the top level) applied after the node's own matrix, a
- * translucent one queued depth-sorted at its centre. Returns the number of
- * primitives drawn.
- */
-s32 DrawShapeNodeUnculled(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx) {
-    ShapeRecord *shape = shapeTable->entries[node->shapeIndex].shape;
-    ShapePrimitive *prim = &shape->firstPrimitive;
-    s32 i;
-    s32 drawn = 0;
-    BOOL mtxLoaded = FALSE;
-    Vec centre;
-
-    NodeLocalToWorldMtx(view->modelMtx.m, node);
-    if (parentMtx != NULL) {
-        ConcatMtx44(view->modelMtx.m, view->modelMtx.m, parentMtx);
-    }
-    ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
-    for (i = 0; i < shape->primitiveCount; i++, prim = NextShapePrimitive(prim)) {
-        if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN)) {
-            if (prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT) {
-                MidpointVec(&centre, &prim->min, &prim->max);
-                TransformPoint(&centre, &centre, view->modelViewMtx.m);
-                AddDepthSortedDrawNoVertices(view->drawStream, centre.z, node, prim);
-            } else {
-                if (!mtxLoaded) {
-                    SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
-                    mtxLoaded = TRUE;
-                }
-                g_nodeItemDrawFns[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](node, prim);
-            }
-            drawn++;
-        }
-    }
-    return drawn;
-}
-
 /* The 8 world-space corners of `node`'s box: a particle node's extents are
  * already in world space; any other node's go through its matrix, which is
  * left in the view's modelMtx. */
@@ -191,42 +72,9 @@ static inline void BuildNodeViewCorners(SceneView *view, Actor *node, Vec *corne
         BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
     }
 }
+#pragma inline_max_size reset
 
-/**
- * @note Address: 0x80128750
- * @note Size: 0x240
- * @note Match: 100.00% (fuzzy)
- *
- * Draws the items of the particle node `node` straight away, when its box
- * is not wholly outside the view: each live item through its kind's
- * g_particleItemDrawFns handler, twice when it is flagged for both depths.
- */
-void DrawParticleNode(SceneView *view, Actor *node, s32 unused) {
-    Vec corners[8];
-    ParticleTask *item;
-    s32 i;
-
-    BuildNodeViewCorners(view, node, corners);
-    if (ClassifyAabbCorners(corners, 6, view->planes) != -1) {
-        for (i = 0; i < 4; i++) {
-            item = node->particleTasks[i];
-
-            if (item != NULL && (item->kind != 0 || item->liveCount != 0)) {
-                if (item->flags & (PARTICLE_TASK_AT_MIN_Z | PARTICLE_TASK_AT_MAX_Z)) {
-                    if (item->flags & PARTICLE_TASK_AT_MIN_Z) {
-                        g_particleItemDrawFns[item->kind](view, node, item);
-                    }
-                    if (item->flags & PARTICLE_TASK_AT_MAX_Z) {
-                        g_particleItemDrawFns[item->kind](view, node, item);
-                    }
-                } else {
-                    g_particleItemDrawFns[item->kind](view, node, item);
-                }
-            }
-        }
-    }
-}
-
+#pragma inline_max_size(1000)
 /* Queues `item` on the view's depth-sorted draws: at the depth its flags
  * pick from the node's world bounds (computed once, on first use), or at
  * the node's centre. */
@@ -251,40 +99,18 @@ static inline void QueueParticleItem(SceneView *view, Actor *node, ParticleTask 
         }
     }
 }
+#pragma inline_max_size reset
 
-/**
- * @note Address: 0x80128990
- * @note Size: 0x4B0
- * @note Match: 100.00% (fuzzy)
- *
- * DrawParticleNode's deferred form: queues the node's items on the view's
- * depth-sorted draws instead of drawing them.
- */
-void QueueParticleNodeDraws(SceneView *view, Actor *node, s32 unused) {
-    Vec centre;
-    Vec boundsMin;
-    Vec boundsMax;
-    Vec corners[8];
-
-    BuildNodeViewCorners(view, node, corners);
-    if (ClassifyAabbCorners(corners, 6, view->planes) != -1) {
-        boundsMin.z = 3.4028235e+38f;
-        boundsMax.z = -3.4028235e+38f;
-        TransformPoint(&centre, &node->pos, view->viewMtx);
-        QueueParticleItem(view, node, node->particleTasks[0], &boundsMin, &boundsMax, &centre);
-        QueueParticleItem(view, node, node->particleTasks[1], &boundsMin, &boundsMax, &centre);
-        QueueParticleItem(view, node, node->particleTasks[2], &boundsMin, &boundsMax, &centre);
-        QueueParticleItem(view, node, node->particleTasks[3], &boundsMin, &boundsMax, &centre);
-    }
-}
-
+#pragma inline_max_size(1000)
 /* Whether the box `min`/`max`, through the view's modelMtx, is not wholly
  * outside the view; `corners` is scratch. */
 static inline BOOL BoxInView(SceneView *view, Vec *min, Vec *max, Vec *corners) {
     BuildAabbCorners(corners, &min->x, &max->x, view->modelMtx.m);
     return ClassifyAabbCorners(corners, 6, view->planes) != -1;
 }
+#pragma inline_max_size reset
 
+#pragma inline_max_size(1000)
 /* Draws one primitive of a morphing shape node, blended into `vertexBuffer`:
  * a translucent or faded one is queued depth-sorted at its centre, any
  * other drawn straight away (loading the node's matrix first if
@@ -310,74 +136,246 @@ static inline void DrawMorphPrimitive(SceneView *view, Actor *node, ShapePrimiti
         }
     }
 }
+#pragma inline_max_size reset
 
+#pragma inline_max_size(1000)
+/* Whether the face mesh `mesh` of `node` hides the view's focus node. */
+static inline BOOL FaceMeshHidesFocus(Actor *node, ShapeRecord *mesh, s32 focusActive,
+                                      SceneViewFocus *focus) {
+    Mtx44 mtx;
+    Vec corners[8];
+
+    NodeLocalToWorldMtx(mtx, node);
+    BuildAabbCorners(corners, &mesh->min.x, &mesh->max.x, mtx);
+    return ClipFocusSegmentToBox(corners, focusActive, focus) != -1 ? TRUE : FALSE;
+}
+#pragma inline_max_size reset
+
+#pragma inline_max_size(1000)
+/* Draws one primitive of a shape node: a translucent or faded one is
+ * queued depth-sorted at its centre, any other drawn straight away through
+ * the node's g_nodeItemDrawFns handler (loading the node's matrix first if
+ * `*mtxLoaded` is not yet set). */
+static inline void SubmitShapePrimitive(SceneView *view, Actor *node, ShapePrimitive *prim,
+                                        BOOL *mtxLoaded, Vec *centre) {
+    if (prim->flags & (SHAPE_PRIMITIVE_TRANSLUCENT | SHAPE_PRIMITIVE_FADED)) {
+        MidpointVec(centre, &prim->min, &prim->max);
+        TransformPoint(centre, centre, view->modelViewMtx.m);
+        AddDepthSortedDrawNoVertices(view->drawStream, centre->z, node, prim);
+    } else {
+        if (!*mtxLoaded) {
+            SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
+            *mtxLoaded = TRUE;
+        }
+        g_nodeItemDrawFns[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](node, prim);
+    }
+}
+#pragma inline_max_size reset
+
+#pragma inline_max_size(1000)
 /**
- * @note Address: 0x80128E40
- * @note Size: 0x524
+ * @note Address: 0x8012A244
+ * @note Size: 0xA8
  * @note Match: 100.00% (fuzzy)
  *
- * Draws a morphing shape node (see MorphShapeData) with `parentMtx`
- * (NULL at the top level) applied after its own matrix: every primitive
- * not hidden, culled one by one when the node's box straddles the view,
- * then shrinks the node's extents to the drawn primitives' bounds.
- * Returns the number drawn.
+ * Builds the forward (local-to-world) Mtx44 of a Actor: the
+ * orientation basis rows copied straight across, the translation row the
+ * node's `pos`, then scaled by ScaleMtx44Rows3 when ACTOR_FLAG_SCALED
+ * is set (the inverse direction divides by it instead - see
+ * BuildNodeWorldToLocalMtx).
  */
-s32 DrawMorphShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx) {
-    MorphShapeData *morph = node->extraData;
-    f32 weight = morph->weight;
-    ShapeRecord *shape = shapeTable->entries[morph->fromShape].shape;
-    ShapePrimitive *prim = &shape->firstPrimitive;
-    ShapePrimitive *target = &shapeTable->entries[morph->toShape].shape->firstPrimitive;
-    s32 drawn;
-    u8 *vertexBuffer = morph->vertexBuffer;
-    s32 vertexStride = morph->vertexStride;
-    BOOL mtxLoaded = FALSE;
-    Vec centre;
-    Vec boundsMin;
-    Vec boundsMax;
-    Vec corners[8];
-    s32 i;
+void BuildNodeLocalToWorldMtx(void *outMtx, void *node) {
+    NodeLocalToWorldMtx(outMtx, node);
+}
+#pragma inline_max_size reset
 
+#pragma inline_max_size(1000)
+/**
+ * @note Address: 0x8012A190
+ * @note Size: 0xB4
+ * @note Match: 100.00% (fuzzy)
+ *
+ * BuildNodeLocalToWorldMtx with the node's first basis row negated: the
+ * node drawn mirrored (DrawDepthSortedDraws uses it for render slots
+ * flagged mirrored, with the cull mode flipped).
+ */
+void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
+    NodeMirroredLocalToWorldMtx(outMtx, node);
+}
+#pragma inline_max_size reset
+
+#pragma inline_max_size(1000)
+/* still-undecompiled orientation helper - ground-truth disasm confirms a
+ * real 2-arg call (r3=outMtx untouched throughout this function, r4=&invScale),
+ * NOT the 1-arg K&R-truncated signature m2c infers from this call site alone.
+ * Sibling of ScaleMtx44Rows3 (game/BuildNodeLocalToWorldMtx.c), which applies
+ * `scale` directly instead of its reciprocal. */
+
+/**
+ * @note Address: 0x8012A03C
+ * @note Size: 0x154
+ * @note Match: 100% (fuzzy)
+ *
+ * Builds a `Actor`'s own world-to-local INVERSE-transform Mtx44:
+ * the upper-left 3x3 is the TRANSPOSE of the node's own orientation basis
+ * (`basisRow0`/`basisRow1`/`basisRow2` become columns instead of rows -
+ * the inverse of an orthonormal rotation matrix is its transpose), with
+ * the 4th column zeroed.
+ *
+ * The translation row (row 3) is built two different ways depending on
+ * `ACTOR_FLAG_ROTATED`:
+ *   - if clear (identity orientation): row 3 = -pos directly (the trivial
+ *     case - a plain axis-aligned node's own inverse translation is just
+ *     its negated position).
+ *   - if set: row 3[i] = -(pos . basisRow_i), the real "rotate pos into
+ *     the node's own local frame first" translation term (DotVec).
+ *
+ * When `ACTOR_FLAG_SCALED` is also set, tail-calls
+ * ScaleMtx44ByAxisVec(out, invScale) with a 3-float per-axis
+ * RECIPROCAL scale vector (1/scale.x, 1/scale.y, 1/scale.z) - consistent
+ * with this being the INVERSE-transform direction (the forward transform,
+ * game/BuildNodeLocalToWorldMtx.c, applies `scale` directly instead).
+ *
+ * 8 real callers project-wide (game/ResolveActorSweepCollision.c,
+ * game/TestPointVsActor.c, game/TestSphereVsOrientedBoxNode.c,
+ * game/TestPointInsideConvexFaceRegion.c, game/TestSegmentVsCapsuleNode.c,
+ * game/TestSegmentVsFaceNode.c, and 2 more), each of which previously
+ * carried its own separate untyped `extern void BuildNodeWorldToLocalMtx(void*, void*);`
+ * - now consolidated onto this one real header.
+ *
+ * NonMatching first pass: control flow and every field offset confirmed
+ * via full instruction cross-check against ground-truth disasm (both
+ * branches, the scale tail-call's real 2-arg shape); not yet chased to
+ * byte parity.
+ */
+void BuildNodeWorldToLocalMtx(Mtx44 out, Actor *n) {
+
+    out[0][0] = n->basisRow0.x;
+    out[0][1] = n->basisRow1.x;
+    out[0][2] = n->basisRow2.x;
+    out[0][3] = 0.0f;
+    out[1][0] = n->basisRow0.y;
+    out[1][1] = n->basisRow1.y;
+    out[1][2] = n->basisRow2.y;
+    out[1][3] = 0.0f;
+    out[2][0] = n->basisRow0.z;
+    out[2][1] = n->basisRow1.z;
+    out[2][2] = n->basisRow2.z;
+    out[2][3] = 0.0f;
+
+    if (n->flags & ACTOR_FLAG_ROTATED) {
+        out[3][0] = -DotVec(&n->pos, &n->basisRow0);
+        out[3][1] = -DotVec(&n->pos, &n->basisRow1);
+        out[3][2] = -DotVec(&n->pos, &n->basisRow2);
+    } else {
+        out[3][0] = -n->pos.x;
+        out[3][1] = -n->pos.y;
+        out[3][2] = -n->pos.z;
+    }
+    out[3][3] = 1.0f;
+
+    if (n->flags & ACTOR_FLAG_SCALED) {
+        f32 invScale[3];
+
+        invScale[0] = 1.0f / n->scale.x;
+        invScale[1] = 1.0f / n->scale.y;
+        invScale[2] = 1.0f / n->scale.z;
+        ScaleMtx44ByAxisVec(out, invScale);
+    }
+}
+#pragma inline_max_size reset
+
+#pragma inline_max_size(1000)
+/**
+ * @note Address: 0x80129A10
+ * @note Size: 0x62C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Draws a shape node with `parentMtx` (NULL at the top level) applied
+ * after its own matrix: every primitive not hidden, culled one by one when
+ * the node's box straddles the view. While the view has a focus node, an
+ * opaque primitive of a node without flag 0x20 that stands in front of it
+ * (by the node's collision face mesh, or failing that its box) is flagged
+ * SHAPE_PRIMITIVE_FADED, and so drawn see-through. Returns the number of
+ * primitives drawn.
+ */
+s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx) {
+    ShapeRecord *mesh;
+    ShapeRecord *shape = shapeTable->entries[node->shapeIndex].shape;
+    ShapePrimitive *prim = &shape->firstPrimitive;
+    s32 drawn = 0;
+    BOOL mtxLoaded = FALSE;
+    BOOL hidesFocus = FALSE;
+    s32 i;
+    Vec centre;
+    Vec corners[8];
+
+    mesh = NULL;
     NodeLocalToWorldMtx(view->modelMtx.m, node);
     if (parentMtx != NULL) {
         ConcatMtx44(view->modelMtx.m, view->modelMtx.m, parentMtx);
     }
     ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
     BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
-    SetShapeNormalGQR();
-    drawn = 0;
-    boundsMin.z = boundsMin.y = boundsMin.x = 3.4028235e+38f;
-    boundsMax.z = boundsMax.y = boundsMax.x = -3.4028235e+38f;
     switch (ClassifyAabbCorners(corners, 6, view->planes)) {
     case 1:
-        for (i = 0; i < shape->primitiveCount; i++, vertexBuffer += vertexStride * prim->vertexCount,
-            prim = NextShapePrimitive(prim), target = NextShapePrimitive(target)) {
+        if (!(node->flags & 0x20) && view->focusActive > 0) {
+            ShapeRecord *faceMesh = GetShapeTableFaceMeshes(shapeTable, node->shapeIndex);
+
+            if (faceMesh != NULL) {
+                do {
+                    if (FaceMeshHidesFocus(node, faceMesh, view->focusActive, &view->focus)) {
+                        hidesFocus = TRUE;
+                        break;
+                    }
+                    faceMesh = faceMesh->faceMesh.next;
+                } while (faceMesh != NULL);
+            }
+        }
+        for (i = 0; i < shape->primitiveCount; i++, prim = NextShapePrimitive(prim)) {
             if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN)) {
-                DrawMorphPrimitive(view, node, prim, target, vertexBuffer, weight, &mtxLoaded, &centre);
-                GrowBounds(&boundsMin, &boundsMax, &prim->min, &prim->max);
+                if (!(prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT) && !(node->flags & 0x20)) {
+                    if (hidesFocus) {
+                        prim->flags |= SHAPE_PRIMITIVE_FADED;
+                    } else if (view->focusActive > 0 &&
+                               ClipFocusSegmentToBox(corners, view->focusActive, &view->focus) != -1) {
+                        prim->flags |= SHAPE_PRIMITIVE_FADED;
+                    }
+                }
+                SubmitShapePrimitive(view, node, prim, &mtxLoaded, &centre);
                 drawn++;
             }
         }
         break;
     case 0:
-        for (i = 0; i < shape->primitiveCount; i++, vertexBuffer += vertexStride * prim->vertexCount,
-            prim = NextShapePrimitive(prim), target = NextShapePrimitive(target)) {
+        if (!(node->flags & 0x20) && view->focusActive > 0 &&
+            (mesh = GetShapeTableFaceMeshes(shapeTable, node->shapeIndex)) != NULL) {
+            if (FaceMeshHidesFocus(node, mesh, view->focusActive, &view->focus)) {
+                hidesFocus = TRUE;
+            }
+        }
+        for (i = 0; i < shape->primitiveCount; i++, prim = NextShapePrimitive(prim)) {
             if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN) &&
                 (shape->primitiveCount == 1 || BoxInView(view, &prim->min, &prim->max, corners))) {
-                DrawMorphPrimitive(view, node, prim, target, vertexBuffer, weight, &mtxLoaded, &centre);
-                GrowBounds(&boundsMin, &boundsMax, &prim->min, &prim->max);
+                if (!(prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT) && !(node->flags & 0x20)) {
+                    if (hidesFocus) {
+                        prim->flags |= SHAPE_PRIMITIVE_FADED;
+                    } else if (view->focusActive > 0 && mesh == NULL &&
+                               ClipFocusSegmentToBox(corners, view->focusActive, &view->focus) != -1) {
+                        prim->flags |= SHAPE_PRIMITIVE_FADED;
+                    }
+                }
+                SubmitShapePrimitive(view, node, prim, &mtxLoaded, &centre);
                 drawn++;
             }
         }
         break;
     }
-    if (drawn > 0) {
-        node->extentMin = boundsMin;
-        node->extentMax = boundsMax;
-    }
     return drawn;
 }
+#pragma inline_max_size reset
 
+#pragma inline_max_size(1000)
 /**
  * @note Address: 0x80129364
  * @note Size: 0x6AC
@@ -501,228 +499,256 @@ s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull) {
     SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
     return drawn;
 }
+#pragma inline_max_size reset
 
-/* Whether the face mesh `mesh` of `node` hides the view's focus node. */
-static inline BOOL FaceMeshHidesFocus(Actor *node, ShapeRecord *mesh, s32 focusActive,
-                                      SceneViewFocus *focus) {
-    Mtx44 mtx;
-    Vec corners[8];
-
-    NodeLocalToWorldMtx(mtx, node);
-    BuildAabbCorners(corners, &mesh->min.x, &mesh->max.x, mtx);
-    return ClipFocusSegmentToBox(corners, focusActive, focus) != -1 ? TRUE : FALSE;
-}
-
-/* Draws one primitive of a shape node: a translucent or faded one is
- * queued depth-sorted at its centre, any other drawn straight away through
- * the node's g_nodeItemDrawFns handler (loading the node's matrix first if
- * `*mtxLoaded` is not yet set). */
-static inline void SubmitShapePrimitive(SceneView *view, Actor *node, ShapePrimitive *prim,
-                                        BOOL *mtxLoaded, Vec *centre) {
-    if (prim->flags & (SHAPE_PRIMITIVE_TRANSLUCENT | SHAPE_PRIMITIVE_FADED)) {
-        MidpointVec(centre, &prim->min, &prim->max);
-        TransformPoint(centre, centre, view->modelViewMtx.m);
-        AddDepthSortedDrawNoVertices(view->drawStream, centre->z, node, prim);
-    } else {
-        if (!*mtxLoaded) {
-            SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
-            *mtxLoaded = TRUE;
-        }
-        g_nodeItemDrawFns[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](node, prim);
-    }
-}
-
+#pragma inline_max_size(1000)
 /**
- * @note Address: 0x80129A10
- * @note Size: 0x62C
+ * @note Address: 0x80128E40
+ * @note Size: 0x524
  * @note Match: 100.00% (fuzzy)
  *
- * Draws a shape node with `parentMtx` (NULL at the top level) applied
- * after its own matrix: every primitive not hidden, culled one by one when
- * the node's box straddles the view. While the view has a focus node, an
- * opaque primitive of a node without flag 0x20 that stands in front of it
- * (by the node's collision face mesh, or failing that its box) is flagged
- * SHAPE_PRIMITIVE_FADED, and so drawn see-through. Returns the number of
- * primitives drawn.
+ * Draws a morphing shape node (see MorphShapeData) with `parentMtx`
+ * (NULL at the top level) applied after its own matrix: every primitive
+ * not hidden, culled one by one when the node's box straddles the view,
+ * then shrinks the node's extents to the drawn primitives' bounds.
+ * Returns the number drawn.
  */
-s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx) {
-    ShapeRecord *mesh;
-    ShapeRecord *shape = shapeTable->entries[node->shapeIndex].shape;
+s32 DrawMorphShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx) {
+    MorphShapeData *morph = node->extraData;
+    f32 weight = morph->weight;
+    ShapeRecord *shape = shapeTable->entries[morph->fromShape].shape;
     ShapePrimitive *prim = &shape->firstPrimitive;
-    s32 drawn = 0;
+    ShapePrimitive *target = &shapeTable->entries[morph->toShape].shape->firstPrimitive;
+    s32 drawn;
+    u8 *vertexBuffer = morph->vertexBuffer;
+    s32 vertexStride = morph->vertexStride;
     BOOL mtxLoaded = FALSE;
-    BOOL hidesFocus = FALSE;
-    s32 i;
     Vec centre;
+    Vec boundsMin;
+    Vec boundsMax;
     Vec corners[8];
+    s32 i;
 
-    mesh = NULL;
     NodeLocalToWorldMtx(view->modelMtx.m, node);
     if (parentMtx != NULL) {
         ConcatMtx44(view->modelMtx.m, view->modelMtx.m, parentMtx);
     }
     ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
     BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
+    SetShapeNormalGQR();
+    drawn = 0;
+    boundsMin.z = boundsMin.y = boundsMin.x = 3.4028235e+38f;
+    boundsMax.z = boundsMax.y = boundsMax.x = -3.4028235e+38f;
     switch (ClassifyAabbCorners(corners, 6, view->planes)) {
     case 1:
-        if (!(node->flags & 0x20) && view->focusActive > 0) {
-            ShapeRecord *faceMesh = GetShapeTableFaceMeshes(shapeTable, node->shapeIndex);
-
-            if (faceMesh != NULL) {
-                do {
-                    if (FaceMeshHidesFocus(node, faceMesh, view->focusActive, &view->focus)) {
-                        hidesFocus = TRUE;
-                        break;
-                    }
-                    faceMesh = faceMesh->faceMesh.next;
-                } while (faceMesh != NULL);
-            }
-        }
-        for (i = 0; i < shape->primitiveCount; i++, prim = NextShapePrimitive(prim)) {
+        for (i = 0; i < shape->primitiveCount; i++, vertexBuffer += vertexStride * prim->vertexCount,
+            prim = NextShapePrimitive(prim), target = NextShapePrimitive(target)) {
             if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN)) {
-                if (!(prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT) && !(node->flags & 0x20)) {
-                    if (hidesFocus) {
-                        prim->flags |= SHAPE_PRIMITIVE_FADED;
-                    } else if (view->focusActive > 0 &&
-                               ClipFocusSegmentToBox(corners, view->focusActive, &view->focus) != -1) {
-                        prim->flags |= SHAPE_PRIMITIVE_FADED;
-                    }
-                }
-                SubmitShapePrimitive(view, node, prim, &mtxLoaded, &centre);
+                DrawMorphPrimitive(view, node, prim, target, vertexBuffer, weight, &mtxLoaded, &centre);
+                GrowBounds(&boundsMin, &boundsMax, &prim->min, &prim->max);
                 drawn++;
             }
         }
         break;
     case 0:
-        if (!(node->flags & 0x20) && view->focusActive > 0 &&
-            (mesh = GetShapeTableFaceMeshes(shapeTable, node->shapeIndex)) != NULL) {
-            if (FaceMeshHidesFocus(node, mesh, view->focusActive, &view->focus)) {
-                hidesFocus = TRUE;
-            }
-        }
-        for (i = 0; i < shape->primitiveCount; i++, prim = NextShapePrimitive(prim)) {
+        for (i = 0; i < shape->primitiveCount; i++, vertexBuffer += vertexStride * prim->vertexCount,
+            prim = NextShapePrimitive(prim), target = NextShapePrimitive(target)) {
             if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN) &&
                 (shape->primitiveCount == 1 || BoxInView(view, &prim->min, &prim->max, corners))) {
-                if (!(prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT) && !(node->flags & 0x20)) {
-                    if (hidesFocus) {
-                        prim->flags |= SHAPE_PRIMITIVE_FADED;
-                    } else if (view->focusActive > 0 && mesh == NULL &&
-                               ClipFocusSegmentToBox(corners, view->focusActive, &view->focus) != -1) {
-                        prim->flags |= SHAPE_PRIMITIVE_FADED;
-                    }
-                }
-                SubmitShapePrimitive(view, node, prim, &mtxLoaded, &centre);
+                DrawMorphPrimitive(view, node, prim, target, vertexBuffer, weight, &mtxLoaded, &centre);
+                GrowBounds(&boundsMin, &boundsMax, &prim->min, &prim->max);
                 drawn++;
             }
         }
         break;
     }
+    if (drawn > 0) {
+        node->extentMin = boundsMin;
+        node->extentMax = boundsMax;
+    }
     return drawn;
 }
+#pragma inline_max_size reset
 
-/* still-undecompiled orientation helper - ground-truth disasm confirms a
- * real 2-arg call (r3=outMtx untouched throughout this function, r4=&invScale),
- * NOT the 1-arg K&R-truncated signature m2c infers from this call site alone.
- * Sibling of ScaleMtx44Rows3 (game/BuildNodeLocalToWorldMtx.c), which applies
- * `scale` directly instead of its reciprocal. */
-
+#pragma inline_max_size(1000)
 /**
- * @note Address: 0x8012A03C
- * @note Size: 0x154
- * @note Match: 100% (fuzzy)
- *
- * Builds a `Actor`'s own world-to-local INVERSE-transform Mtx44:
- * the upper-left 3x3 is the TRANSPOSE of the node's own orientation basis
- * (`basisRow0`/`basisRow1`/`basisRow2` become columns instead of rows -
- * the inverse of an orthonormal rotation matrix is its transpose), with
- * the 4th column zeroed.
- *
- * The translation row (row 3) is built two different ways depending on
- * `ACTOR_FLAG_ROTATED`:
- *   - if clear (identity orientation): row 3 = -pos directly (the trivial
- *     case - a plain axis-aligned node's own inverse translation is just
- *     its negated position).
- *   - if set: row 3[i] = -(pos . basisRow_i), the real "rotate pos into
- *     the node's own local frame first" translation term (DotVec).
- *
- * When `ACTOR_FLAG_SCALED` is also set, tail-calls
- * ScaleMtx44ByAxisVec(out, invScale) with a 3-float per-axis
- * RECIPROCAL scale vector (1/scale.x, 1/scale.y, 1/scale.z) - consistent
- * with this being the INVERSE-transform direction (the forward transform,
- * game/BuildNodeLocalToWorldMtx.c, applies `scale` directly instead).
- *
- * 8 real callers project-wide (game/ResolveActorSweepCollision.c,
- * game/TestPointVsActor.c, game/TestSphereVsOrientedBoxNode.c,
- * game/TestPointInsideConvexFaceRegion.c, game/TestSegmentVsCapsuleNode.c,
- * game/TestSegmentVsFaceNode.c, and 2 more), each of which previously
- * carried its own separate untyped `extern void BuildNodeWorldToLocalMtx(void*, void*);`
- * - now consolidated onto this one real header.
- *
- * NonMatching first pass: control flow and every field offset confirmed
- * via full instruction cross-check against ground-truth disasm (both
- * branches, the scale tail-call's real 2-arg shape); not yet chased to
- * byte parity.
- */
-void BuildNodeWorldToLocalMtx(Mtx44 out, Actor *n) {
-
-    out[0][0] = n->basisRow0.x;
-    out[0][1] = n->basisRow1.x;
-    out[0][2] = n->basisRow2.x;
-    out[0][3] = 0.0f;
-    out[1][0] = n->basisRow0.y;
-    out[1][1] = n->basisRow1.y;
-    out[1][2] = n->basisRow2.y;
-    out[1][3] = 0.0f;
-    out[2][0] = n->basisRow0.z;
-    out[2][1] = n->basisRow1.z;
-    out[2][2] = n->basisRow2.z;
-    out[2][3] = 0.0f;
-
-    if (n->flags & ACTOR_FLAG_ROTATED) {
-        out[3][0] = -DotVec(&n->pos, &n->basisRow0);
-        out[3][1] = -DotVec(&n->pos, &n->basisRow1);
-        out[3][2] = -DotVec(&n->pos, &n->basisRow2);
-    } else {
-        out[3][0] = -n->pos.x;
-        out[3][1] = -n->pos.y;
-        out[3][2] = -n->pos.z;
-    }
-    out[3][3] = 1.0f;
-
-    if (n->flags & ACTOR_FLAG_SCALED) {
-        f32 invScale[3];
-
-        invScale[0] = 1.0f / n->scale.x;
-        invScale[1] = 1.0f / n->scale.y;
-        invScale[2] = 1.0f / n->scale.z;
-        ScaleMtx44ByAxisVec(out, invScale);
-    }
-}
-
-/**
- * @note Address: 0x8012A190
- * @note Size: 0xB4
+ * @note Address: 0x80128990
+ * @note Size: 0x4B0
  * @note Match: 100.00% (fuzzy)
  *
- * BuildNodeLocalToWorldMtx with the node's first basis row negated: the
- * node drawn mirrored (DrawDepthSortedDraws uses it for render slots
- * flagged mirrored, with the cull mode flipped).
+ * DrawParticleNode's deferred form: queues the node's items on the view's
+ * depth-sorted draws instead of drawing them.
  */
-void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
-    NodeMirroredLocalToWorldMtx(outMtx, node);
-}
+void QueueParticleNodeDraws(SceneView *view, Actor *node, s32 unused) {
+    Vec centre;
+    Vec boundsMin;
+    Vec boundsMax;
+    Vec corners[8];
 
+    BuildNodeViewCorners(view, node, corners);
+    if (ClassifyAabbCorners(corners, 6, view->planes) != -1) {
+        boundsMin.z = 3.4028235e+38f;
+        boundsMax.z = -3.4028235e+38f;
+        TransformPoint(&centre, &node->pos, view->viewMtx);
+        QueueParticleItem(view, node, node->particleTasks[0], &boundsMin, &boundsMax, &centre);
+        QueueParticleItem(view, node, node->particleTasks[1], &boundsMin, &boundsMax, &centre);
+        QueueParticleItem(view, node, node->particleTasks[2], &boundsMin, &boundsMax, &centre);
+        QueueParticleItem(view, node, node->particleTasks[3], &boundsMin, &boundsMax, &centre);
+    }
+}
+#pragma inline_max_size reset
+
+#pragma inline_max_size(1000)
 /**
- * @note Address: 0x8012A244
- * @note Size: 0xA8
+ * @note Address: 0x80128750
+ * @note Size: 0x240
  * @note Match: 100.00% (fuzzy)
  *
- * Builds the forward (local-to-world) Mtx44 of a Actor: the
- * orientation basis rows copied straight across, the translation row the
- * node's `pos`, then scaled by ScaleMtx44Rows3 when ACTOR_FLAG_SCALED
- * is set (the inverse direction divides by it instead - see
- * BuildNodeWorldToLocalMtx).
+ * Draws the items of the particle node `node` straight away, when its box
+ * is not wholly outside the view: each live item through its kind's
+ * g_particleItemDrawFns handler, twice when it is flagged for both depths.
  */
-void BuildNodeLocalToWorldMtx(void *outMtx, void *node) {
-    NodeLocalToWorldMtx(outMtx, node);
+void DrawParticleNode(SceneView *view, Actor *node, s32 unused) {
+    Vec corners[8];
+    ParticleTask *item;
+    s32 i;
+
+    BuildNodeViewCorners(view, node, corners);
+    if (ClassifyAabbCorners(corners, 6, view->planes) != -1) {
+        for (i = 0; i < 4; i++) {
+            item = node->particleTasks[i];
+
+            if (item != NULL && (item->kind != 0 || item->liveCount != 0)) {
+                if (item->flags & (PARTICLE_TASK_AT_MIN_Z | PARTICLE_TASK_AT_MAX_Z)) {
+                    if (item->flags & PARTICLE_TASK_AT_MIN_Z) {
+                        g_particleItemDrawFns[item->kind](view, node, item);
+                    }
+                    if (item->flags & PARTICLE_TASK_AT_MAX_Z) {
+                        g_particleItemDrawFns[item->kind](view, node, item);
+                    }
+                } else {
+                    g_particleItemDrawFns[item->kind](view, node, item);
+                }
+            }
+        }
+    }
 }
+#pragma inline_max_size reset
+
+#pragma inline_max_size(1000)
+/**
+ * @note Address: 0x80128568
+ * @note Size: 0x1E8
+ *
+ * DrawShapeNode without the view culling or the focus-node fading: draws
+ * every primitive of the shape node `node` not hidden, with `parentMtx`
+ * (NULL at the top level) applied after the node's own matrix, a
+ * translucent one queued depth-sorted at its centre. Returns the number of
+ * primitives drawn.
+ */
+s32 DrawShapeNodeUnculled(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx) {
+    ShapeRecord *shape = shapeTable->entries[node->shapeIndex].shape;
+    ShapePrimitive *prim = &shape->firstPrimitive;
+    s32 i;
+    s32 drawn = 0;
+    BOOL mtxLoaded = FALSE;
+    Vec centre;
+
+    NodeLocalToWorldMtx(view->modelMtx.m, node);
+    if (parentMtx != NULL) {
+        ConcatMtx44(view->modelMtx.m, view->modelMtx.m, parentMtx);
+    }
+    ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
+    for (i = 0; i < shape->primitiveCount; i++, prim = NextShapePrimitive(prim)) {
+        if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN)) {
+            if (prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT) {
+                MidpointVec(&centre, &prim->min, &prim->max);
+                TransformPoint(&centre, &centre, view->modelViewMtx.m);
+                AddDepthSortedDrawNoVertices(view->drawStream, centre.z, node, prim);
+            } else {
+                if (!mtxLoaded) {
+                    SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
+                    mtxLoaded = TRUE;
+                }
+                g_nodeItemDrawFns[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](node, prim);
+            }
+            drawn++;
+        }
+    }
+    return drawn;
+}
+#pragma inline_max_size reset
+
+/* Retail inlines BuildNodeViewCorners into both particle draws, past the
+ * default inline size limit. */
+#pragma inline_max_size(1000)
+/**
+ * @note Address: 0x801282E4
+ * @note Size: 0x284
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Tests whether the box with the 8 corners `corners` hides the view's
+ * focus node: returns 0 when part of the eye-to-focus segment lies inside
+ * the box, -1 otherwise. The box is out when none of its first 6 corners
+ * is on the eye side of the focus plane; otherwise the segment is clipped
+ * against each face's plane in turn and the box is out as soon as the
+ * segment lies wholly outside one. `focusActive` is not read.
+ *
+ * The second clip, meant to move the segment's start, tests the start's
+ * side twice and never runs.
+ *
+ * NonMatching: register numbering only (retail keeps the corner test's
+ * 0.0f in f0 and the corner dot products in f1/f5; this build shifts those
+ * floats up a register or two).
+ */
+s32 ClipFocusSegmentToBox(Vec *corners, s32 focusActive, SceneViewFocus *focus) {
+    Vec start;
+    Vec end;
+    Vec normal;
+    s32 i;
+
+    AddVec(&end, &focus->dir, &focus->eye);
+    start.x = focus->eye.x;
+    start.y = focus->eye.y;
+    start.z = focus->eye.z;
+    for (i = 0; i < 6; i++) {
+        if (focus->plane.d + DotVec(&corners[i], &focus->plane.normal) >= 0.0f) {
+            break;
+        }
+    }
+    if (i >= 6) {
+        return -1;
+    }
+
+    for (i = 0; i < 6; i++) {
+        Vec *p0 = &corners[g_boxFaceCorners[i][0]];
+        f32 d;
+        f32 startDot;
+        f32 endDot;
+        BOOL startIn;
+        BOOL endIn;
+        f32 t;
+
+        ComputeTriangleNormal(&normal, &corners[g_boxFaceCorners[i][2]], &corners[g_boxFaceCorners[i][1]], p0);
+        d = -DotVec(&normal, p0);
+        startDot = DotVec(&start, &normal);
+        startIn = d + startDot >= 0.0f;
+        endDot = DotVec(&end, &normal);
+        endIn = d + endDot >= 0.0f;
+        if (!startIn && !endIn) {
+            break;
+        }
+        t = (d + startDot) / (startDot - endDot);
+        if (startIn && !endIn) {
+            LerpVec3(&end, &start, &end, t);
+        }
+        if (!startIn && startIn) {
+            LerpVec3(&start, &start, &end, 1.0f - t);
+        }
+    }
+    if (i >= 6) {
+        return 0;
+    }
+    return -1;
+}
+#pragma inline_max_size reset

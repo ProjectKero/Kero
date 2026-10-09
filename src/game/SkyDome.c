@@ -20,142 +20,6 @@
 #include "game/MathConstants.h"
 #include <float.h>
 
-/**
- * @note Address: 0x8013A4D4
- * @note Size: 0xE4
- * @note Match: 100% (fuzzy)
- *
- * Assigns a texture to one of the dome's six texture slots: index 5 is
- * `unk68`, 0-4 are `texCacheSlots`. An assigned slot just has its
- * binding's texture id replaced; an empty one gets a new clamped, linear
- * binding. Marks the slot in `textureMask` and makes the dome visible.
- * Always returns TRUE; no caller reads it.
- */
-BOOL SetSkyDomeTexture(SkyDome *dome, TexBindingCache *cache, s32 slot, u16 texId) {
-    s32 *slotEntry;
-    s32 val;
-
-    if (slot == 5) {
-        slotEntry = &dome->unk68;
-    } else {
-        slotEntry = &dome->texCacheSlots[slot];
-    }
-
-    val = *slotEntry;
-    if (val < 0) {
-        DrawItemListDesc desc;
-
-        memset(&desc, 0, sizeof(DrawItemListDesc));
-        desc.defaultChanColor.packed = 0xFFFFFFFF;
-        desc.flags |= 0x14A;
-        desc.itemCount = 1;
-        desc.item.unk8 = texId;
-        desc.item.wrapT = GX_CLAMP;
-        desc.item.wrapS = GX_CLAMP;
-        desc.item.minFilt = GX_LINEAR;
-        desc.item.magFilt = GX_LINEAR;
-        desc.item.unk11 = 0;
-
-        *slotEntry = AppendTextureCacheEntryIndex(cache, &desc);
-    } else {
-        DrawItemList *list = GetTextureCacheSlot(cache, val);
-
-        list->items->unk8 = texId;
-    }
-    dome->textureMask |= 1 << slot;
-    dome->visible = TRUE;
-    return TRUE;
-}
-
-/**
- * @note Address: 0x8013A5B8
- * @note Size: 0x304
- * @note Match: 100% (fuzzy)
- *
- * Draws the dome unlit with depth writes off, building its mesh on first
- * use. Each textured quarter is drawn as quads, rotated a further 90
- * degrees about Y, then the top cap as one triangle strip; both are
- * translated to `pos`.
- */
-void DrawSkyDome(struct SceneView *view, SkyDome *dome) {
-    AlignedMtx44 mtx;
-    s32 i;
-    s32 j;
-
-    if (!dome->visible || dome->textureMask == 0) {
-        return;
-    }
-    if (!dome->meshBuilt) {
-        if (!GenerateDomeConeMesh(dome)) {
-            return;
-        }
-        dome->meshBuilt = TRUE;
-    }
-
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, dome->depthTest != 0);
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, GX_LEQUAL);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
-
-    ClearVtxDesc(GX_VTXFMT0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-    GXSetArray(GX_VA_POS, &dome->vertices[dome->capVertexCount].pos, sizeof(SkyDomeVertex));
-    GXSetArray(GX_VA_TEX0, dome->vertices[dome->capVertexCount].texCoord, sizeof(SkyDomeVertex));
-
-    for (i = 0; i < 4; i++) {
-        if (dome->texCacheSlots[i] >= 0) {
-            u16 *quad;
-
-            RotYToMtx44(mtx.m, PI_F * (f32) i / 2.0f);
-            mtx.m[3][0] = dome->pos.x;
-            mtx.m[3][1] = dome->pos.y;
-            mtx.m[3][2] = dome->pos.z;
-            SetChannelMtx(0, mtx.m);
-            BindTextTexture(dome->texCacheSlots[i]);
-            FlushChannelState();
-
-            GXBegin(GX_QUADS, GX_VTXFMT0, dome->quadCount * 4);
-            quad = dome->indices;
-            for (j = 0; j < dome->quadCount; j++) {
-                GXPosition1x16(quad[0]);
-                GXTexCoord1x16(quad[0]);
-                GXPosition1x16(quad[1]);
-                GXTexCoord1x16(quad[1]);
-                GXPosition1x16(quad[2]);
-                GXTexCoord1x16(quad[2]);
-                GXPosition1x16(quad[3]);
-                GXTexCoord1x16(quad[3]);
-                quad += 4;
-            }
-            GXEnd();
-        }
-    }
-
-    if (dome->texCacheSlots[4] >= 0) {
-        Mtx44Identity(mtx.m);
-        mtx.m[3][0] = dome->pos.x;
-        mtx.m[3][1] = dome->pos.y;
-        mtx.m[3][2] = dome->pos.z;
-        SetChannelMtx(0, mtx.m);
-        BindTextTexture(dome->texCacheSlots[4]);
-        FlushChannelState();
-
-        GXSetArray(GX_VA_POS, &dome->vertices[0].pos, sizeof(SkyDomeVertex));
-        GXSetArray(GX_VA_TEX0, dome->vertices[0].texCoord, sizeof(SkyDomeVertex));
-        GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, dome->capVertexCount);
-        for (j = 0; j < dome->capVertexCount; j++) {
-            GXPosition1x16(j);
-            GXTexCoord1x16(j);
-        }
-        GXEnd();
-    }
-
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, TRUE);
-}
-
 /* Stores `value` into `*out` as an s16 with 10 fraction bits, through the
  * GQR6 format GenerateDomeConeMesh programs (OSFastCast.h's technique). */
 static inline void StoreTexCoord(register f32 value, register s16 *out) {
@@ -166,6 +30,210 @@ static inline void SetSkyDomeVertex(SkyDomeVertex *vtx, Vec *pos, f32 s, f32 t) 
     vtx->pos = *pos;
     StoreTexCoord(s, &vtx->texCoord[0]);
     StoreTexCoord(t, &vtx->texCoord[1]);
+}
+
+/**
+ * @note Address: 0x8013B24C
+ * @note Size: 0x1C4
+ * @note Match: 100% (fuzzy)
+ *
+ * Allocates and initializes a dome; InitScene stores it into
+ * Scene.skyDome. The buffer frees and the slot scan are dead on a zeroed
+ * object, but retail has them. Returns NULL if the allocation fails.
+ */
+SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unk10, f32 centerY, f32 skirtY, f32 topAngle) {
+    s32 i;
+    void *base;
+    u8 *p;
+    SkyDome *dome = Z_Malloc(sizeof(SkyDome));
+
+    if (dome != NULL) {
+        memset(dome, 0, sizeof(SkyDome));
+
+        if (dome->vertices != NULL) {
+            Z_Free(dome->vertices);
+            dome->vertices = NULL;
+        }
+        if (dome->indices != NULL) {
+            Z_Free(dome->indices);
+            dome->indices = NULL;
+        }
+
+        memset(dome, 0, sizeof(SkyDome));
+
+        dome->unk00 = 0.1f;
+        dome->unk04 = 0.25f;
+
+        if (dome->vertices != NULL) {
+            Z_Free(dome->vertices);
+            dome->vertices = NULL;
+        }
+        if (dome->indices != NULL) {
+            Z_Free(dome->indices);
+            dome->indices = NULL;
+        }
+
+        dome->texCacheSlots[0] = -1;
+        dome->texCacheSlots[1] = -1;
+        dome->texCacheSlots[2] = -1;
+        dome->texCacheSlots[3] = -1;
+        dome->texCacheSlots[4] = -1;
+
+        base = g_renderState.texBindingCache;
+        p = (u8 *) dome;
+        for (i = 0; i < 5; i++, p += 4) {
+            s32 slot = *(s32 *) (p + offsetof(SkyDome, texCacheSlots));
+            if (slot >= 0) {
+                s32 *entry = (s32 *) GetTextureCacheSlot(base, slot);
+                *entry = -1;
+            }
+        }
+
+        dome->pos.x = 0.0f;
+        dome->pos.y = 0.0f;
+        dome->pos.z = 0.0f;
+        dome->unk68 = -1;
+        dome->textureMask = 0;
+        dome->meshBuilt = FALSE;
+
+        dome->radius = radius;
+        dome->topAngle = topAngle;
+        dome->unk10 = unk10;
+        dome->centerY = centerY;
+        dome->skirtY = skirtY;
+        dome->rings = rings;
+        dome->segments = segments;
+    }
+
+    return dome;
+}
+
+/**
+ * @note Address: 0x8013B0A4
+ * @note Size: 0x1A8
+ * @note Match: 100% (fuzzy)
+ *
+ * Re-initializes an existing dome with a new shape: CreateSkyDome's body,
+ * including its dead buffer frees and slot scan, without the allocation.
+ * Declaring `i` before `base` and `p`, as in ReleaseSkyDome, gives
+ * retail's register assignment.
+ */
+void ResetSkyDome(SkyDome *dome, s32 rings, s32 segments, f32 radius, f32 unk10, f32 centerY, f32 skirtY, f32 topAngle) {
+    s32 i;
+    void *base;
+    u8 *p;
+
+    if (dome->vertices != NULL) {
+        Z_Free(dome->vertices);
+        dome->vertices = NULL;
+    }
+    if (dome->indices != NULL) {
+        Z_Free(dome->indices);
+        dome->indices = NULL;
+    }
+
+    memset(dome, 0, sizeof(SkyDome));
+
+    dome->unk00 = 0.1f;
+    dome->unk04 = 0.25f;
+
+    if (dome->vertices != NULL) {
+        Z_Free(dome->vertices);
+        dome->vertices = NULL;
+    }
+    if (dome->indices != NULL) {
+        Z_Free(dome->indices);
+        dome->indices = NULL;
+    }
+
+    dome->texCacheSlots[0] = -1;
+    dome->texCacheSlots[1] = -1;
+    dome->texCacheSlots[2] = -1;
+    dome->texCacheSlots[3] = -1;
+    dome->texCacheSlots[4] = -1;
+
+    base = g_renderState.texBindingCache;
+    p = (u8 *) dome;
+    for (i = 0; i < 5; i++, p += 4) {
+        s32 slot = *(s32 *) (p + offsetof(SkyDome, texCacheSlots));
+        if (slot >= 0) {
+            s32 *entry = (s32 *) GetTextureCacheSlot(base, slot);
+            *entry = -1;
+        }
+    }
+
+    dome->pos.x = 0.0f;
+    dome->pos.y = 0.0f;
+    dome->pos.z = 0.0f;
+    dome->unk68 = -1;
+    dome->textureMask = 0;
+    dome->meshBuilt = FALSE;
+
+    dome->radius = radius;
+    dome->topAngle = topAngle;
+    dome->unk10 = unk10;
+    dome->centerY = centerY;
+    dome->skirtY = skirtY;
+    dome->rings = rings;
+    dome->segments = segments;
+}
+
+/**
+ * @note Address: 0x8013AFD4
+ * @note Size: 0xD0
+ * @note Match: 100% (fuzzy)
+ *
+ * Frees the mesh and empties every texture slot. The slot scan that
+ * would release each slot's binding runs after the slots were already
+ * reset to -1, so it never does anything; retail keeps it. Its pointer
+ * walks the dome itself with `texCacheSlots`' offset applied per load,
+ * which is retail's shape.
+ */
+void ReleaseSkyDome(SkyDome *dome) {
+    s32 i;
+    void *base;
+    u8 *p;
+
+    if (dome->vertices != NULL) {
+        Z_Free(dome->vertices);
+        dome->vertices = NULL;
+    }
+    if (dome->indices != NULL) {
+        Z_Free(dome->indices);
+        dome->indices = NULL;
+    }
+
+    dome->texCacheSlots[0] = -1;
+    dome->texCacheSlots[1] = -1;
+    dome->texCacheSlots[2] = -1;
+    dome->texCacheSlots[3] = -1;
+    dome->texCacheSlots[4] = -1;
+
+    base = g_renderState.texBindingCache;
+    p = (u8 *) dome;
+    for (i = 0; i < 5; i++, p += 4) {
+        s32 slot = *(s32 *) (p + offsetof(SkyDome, texCacheSlots));
+        if (slot >= 0) {
+            s32 *entry = (s32 *) GetTextureCacheSlot(base, slot);
+            *entry = -1;
+        }
+    }
+
+    dome->pos.x = 0.0f;
+    dome->pos.y = 0.0f;
+    dome->pos.z = 0.0f;
+    dome->unk68 = -1;
+    dome->textureMask = 0;
+    dome->meshBuilt = FALSE;
+}
+
+/**
+ * @note Address: 0x8013AFCC
+ * @note Size: 0x8
+ * @note Match: 100% (fuzzy)
+ */
+void SetSkyDomeVisible(SkyDome *dome, BOOL visible) {
+    dome->visible = visible;
 }
 
 /**
@@ -397,205 +465,137 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
 }
 
 /**
- * @note Address: 0x8013AFCC
- * @note Size: 0x8
- * @note Match: 100% (fuzzy)
- */
-void SetSkyDomeVisible(SkyDome *dome, BOOL visible) {
-    dome->visible = visible;
-}
-
-/**
- * @note Address: 0x8013AFD4
- * @note Size: 0xD0
+ * @note Address: 0x8013A5B8
+ * @note Size: 0x304
  * @note Match: 100% (fuzzy)
  *
- * Frees the mesh and empties every texture slot. The slot scan that
- * would release each slot's binding runs after the slots were already
- * reset to -1, so it never does anything; retail keeps it. Its pointer
- * walks the dome itself with `texCacheSlots`' offset applied per load,
- * which is retail's shape.
+ * Draws the dome unlit with depth writes off, building its mesh on first
+ * use. Each textured quarter is drawn as quads, rotated a further 90
+ * degrees about Y, then the top cap as one triangle strip; both are
+ * translated to `pos`.
  */
-void ReleaseSkyDome(SkyDome *dome) {
+void DrawSkyDome(struct SceneView *view, SkyDome *dome) {
+    AlignedMtx44 mtx;
     s32 i;
-    void *base;
-    u8 *p;
+    s32 j;
 
-    if (dome->vertices != NULL) {
-        Z_Free(dome->vertices);
-        dome->vertices = NULL;
+    if (!dome->visible || dome->textureMask == 0) {
+        return;
     }
-    if (dome->indices != NULL) {
-        Z_Free(dome->indices);
-        dome->indices = NULL;
-    }
-
-    dome->texCacheSlots[0] = -1;
-    dome->texCacheSlots[1] = -1;
-    dome->texCacheSlots[2] = -1;
-    dome->texCacheSlots[3] = -1;
-    dome->texCacheSlots[4] = -1;
-
-    base = g_renderState.texBindingCache;
-    p = (u8 *) dome;
-    for (i = 0; i < 5; i++, p += 4) {
-        s32 slot = *(s32 *) (p + offsetof(SkyDome, texCacheSlots));
-        if (slot >= 0) {
-            s32 *entry = (s32 *) GetTextureCacheSlot(base, slot);
-            *entry = -1;
+    if (!dome->meshBuilt) {
+        if (!GenerateDomeConeMesh(dome)) {
+            return;
         }
+        dome->meshBuilt = TRUE;
     }
 
-    dome->pos.x = 0.0f;
-    dome->pos.y = 0.0f;
-    dome->pos.z = 0.0f;
-    dome->unk68 = -1;
-    dome->textureMask = 0;
-    dome->meshBuilt = FALSE;
-}
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, FALSE);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, dome->depthTest != 0);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, GX_LEQUAL);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, FALSE);
 
-/**
- * @note Address: 0x8013B0A4
- * @note Size: 0x1A8
- * @note Match: 100% (fuzzy)
- *
- * Re-initializes an existing dome with a new shape: CreateSkyDome's body,
- * including its dead buffer frees and slot scan, without the allocation.
- * Declaring `i` before `base` and `p`, as in ReleaseSkyDome, gives
- * retail's register assignment.
- */
-void ResetSkyDome(SkyDome *dome, s32 rings, s32 segments, f32 radius, f32 unk10, f32 centerY, f32 skirtY, f32 topAngle) {
-    s32 i;
-    void *base;
-    u8 *p;
+    ClearVtxDesc(GX_VTXFMT0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
+    GXSetArray(GX_VA_POS, &dome->vertices[dome->capVertexCount].pos, sizeof(SkyDomeVertex));
+    GXSetArray(GX_VA_TEX0, dome->vertices[dome->capVertexCount].texCoord, sizeof(SkyDomeVertex));
 
-    if (dome->vertices != NULL) {
-        Z_Free(dome->vertices);
-        dome->vertices = NULL;
-    }
-    if (dome->indices != NULL) {
-        Z_Free(dome->indices);
-        dome->indices = NULL;
-    }
+    for (i = 0; i < 4; i++) {
+        if (dome->texCacheSlots[i] >= 0) {
+            u16 *quad;
 
-    memset(dome, 0, sizeof(SkyDome));
+            RotYToMtx44(mtx.m, PI_F * (f32) i / 2.0f);
+            mtx.m[3][0] = dome->pos.x;
+            mtx.m[3][1] = dome->pos.y;
+            mtx.m[3][2] = dome->pos.z;
+            SetChannelMtx(0, mtx.m);
+            BindTextTexture(dome->texCacheSlots[i]);
+            FlushChannelState();
 
-    dome->unk00 = 0.1f;
-    dome->unk04 = 0.25f;
-
-    if (dome->vertices != NULL) {
-        Z_Free(dome->vertices);
-        dome->vertices = NULL;
-    }
-    if (dome->indices != NULL) {
-        Z_Free(dome->indices);
-        dome->indices = NULL;
-    }
-
-    dome->texCacheSlots[0] = -1;
-    dome->texCacheSlots[1] = -1;
-    dome->texCacheSlots[2] = -1;
-    dome->texCacheSlots[3] = -1;
-    dome->texCacheSlots[4] = -1;
-
-    base = g_renderState.texBindingCache;
-    p = (u8 *) dome;
-    for (i = 0; i < 5; i++, p += 4) {
-        s32 slot = *(s32 *) (p + offsetof(SkyDome, texCacheSlots));
-        if (slot >= 0) {
-            s32 *entry = (s32 *) GetTextureCacheSlot(base, slot);
-            *entry = -1;
-        }
-    }
-
-    dome->pos.x = 0.0f;
-    dome->pos.y = 0.0f;
-    dome->pos.z = 0.0f;
-    dome->unk68 = -1;
-    dome->textureMask = 0;
-    dome->meshBuilt = FALSE;
-
-    dome->radius = radius;
-    dome->topAngle = topAngle;
-    dome->unk10 = unk10;
-    dome->centerY = centerY;
-    dome->skirtY = skirtY;
-    dome->rings = rings;
-    dome->segments = segments;
-}
-
-/**
- * @note Address: 0x8013B24C
- * @note Size: 0x1C4
- * @note Match: 100% (fuzzy)
- *
- * Allocates and initializes a dome; InitScene stores it into
- * Scene.skyDome. The buffer frees and the slot scan are dead on a zeroed
- * object, but retail has them. Returns NULL if the allocation fails.
- */
-SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unk10, f32 centerY, f32 skirtY, f32 topAngle) {
-    s32 i;
-    void *base;
-    u8 *p;
-    SkyDome *dome = Z_Malloc(sizeof(SkyDome));
-
-    if (dome != NULL) {
-        memset(dome, 0, sizeof(SkyDome));
-
-        if (dome->vertices != NULL) {
-            Z_Free(dome->vertices);
-            dome->vertices = NULL;
-        }
-        if (dome->indices != NULL) {
-            Z_Free(dome->indices);
-            dome->indices = NULL;
-        }
-
-        memset(dome, 0, sizeof(SkyDome));
-
-        dome->unk00 = 0.1f;
-        dome->unk04 = 0.25f;
-
-        if (dome->vertices != NULL) {
-            Z_Free(dome->vertices);
-            dome->vertices = NULL;
-        }
-        if (dome->indices != NULL) {
-            Z_Free(dome->indices);
-            dome->indices = NULL;
-        }
-
-        dome->texCacheSlots[0] = -1;
-        dome->texCacheSlots[1] = -1;
-        dome->texCacheSlots[2] = -1;
-        dome->texCacheSlots[3] = -1;
-        dome->texCacheSlots[4] = -1;
-
-        base = g_renderState.texBindingCache;
-        p = (u8 *) dome;
-        for (i = 0; i < 5; i++, p += 4) {
-            s32 slot = *(s32 *) (p + offsetof(SkyDome, texCacheSlots));
-            if (slot >= 0) {
-                s32 *entry = (s32 *) GetTextureCacheSlot(base, slot);
-                *entry = -1;
+            GXBegin(GX_QUADS, GX_VTXFMT0, dome->quadCount * 4);
+            quad = dome->indices;
+            for (j = 0; j < dome->quadCount; j++) {
+                GXPosition1x16(quad[0]);
+                GXTexCoord1x16(quad[0]);
+                GXPosition1x16(quad[1]);
+                GXTexCoord1x16(quad[1]);
+                GXPosition1x16(quad[2]);
+                GXTexCoord1x16(quad[2]);
+                GXPosition1x16(quad[3]);
+                GXTexCoord1x16(quad[3]);
+                quad += 4;
             }
+            GXEnd();
         }
-
-        dome->pos.x = 0.0f;
-        dome->pos.y = 0.0f;
-        dome->pos.z = 0.0f;
-        dome->unk68 = -1;
-        dome->textureMask = 0;
-        dome->meshBuilt = FALSE;
-
-        dome->radius = radius;
-        dome->topAngle = topAngle;
-        dome->unk10 = unk10;
-        dome->centerY = centerY;
-        dome->skirtY = skirtY;
-        dome->rings = rings;
-        dome->segments = segments;
     }
 
-    return dome;
+    if (dome->texCacheSlots[4] >= 0) {
+        Mtx44Identity(mtx.m);
+        mtx.m[3][0] = dome->pos.x;
+        mtx.m[3][1] = dome->pos.y;
+        mtx.m[3][2] = dome->pos.z;
+        SetChannelMtx(0, mtx.m);
+        BindTextTexture(dome->texCacheSlots[4]);
+        FlushChannelState();
+
+        GXSetArray(GX_VA_POS, &dome->vertices[0].pos, sizeof(SkyDomeVertex));
+        GXSetArray(GX_VA_TEX0, dome->vertices[0].texCoord, sizeof(SkyDomeVertex));
+        GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, dome->capVertexCount);
+        for (j = 0; j < dome->capVertexCount; j++) {
+            GXPosition1x16(j);
+            GXTexCoord1x16(j);
+        }
+        GXEnd();
+    }
+
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, TRUE);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, TRUE);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, TRUE);
+}
+
+/**
+ * @note Address: 0x8013A4D4
+ * @note Size: 0xE4
+ * @note Match: 100% (fuzzy)
+ *
+ * Assigns a texture to one of the dome's six texture slots: index 5 is
+ * `unk68`, 0-4 are `texCacheSlots`. An assigned slot just has its
+ * binding's texture id replaced; an empty one gets a new clamped, linear
+ * binding. Marks the slot in `textureMask` and makes the dome visible.
+ * Always returns TRUE; no caller reads it.
+ */
+BOOL SetSkyDomeTexture(SkyDome *dome, TexBindingCache *cache, s32 slot, u16 texId) {
+    s32 *slotEntry;
+    s32 val;
+
+    if (slot == 5) {
+        slotEntry = &dome->unk68;
+    } else {
+        slotEntry = &dome->texCacheSlots[slot];
+    }
+
+    val = *slotEntry;
+    if (val < 0) {
+        DrawItemListDesc desc;
+
+        memset(&desc, 0, sizeof(DrawItemListDesc));
+        desc.defaultChanColor.packed = 0xFFFFFFFF;
+        desc.flags |= 0x14A;
+        desc.itemCount = 1;
+        desc.item.unk8 = texId;
+        desc.item.wrapT = GX_CLAMP;
+        desc.item.wrapS = GX_CLAMP;
+        desc.item.minFilt = GX_LINEAR;
+        desc.item.magFilt = GX_LINEAR;
+        desc.item.unk11 = 0;
+
+        *slotEntry = AppendTextureCacheEntryIndex(cache, &desc);
+    } else {
+        DrawItemList *list = GetTextureCacheSlot(cache, val);
+
+        list->items->unk8 = texId;
+    }
+    dome->textureMask |= 1 << slot;
+    dome->visible = TRUE;
+    return TRUE;
 }

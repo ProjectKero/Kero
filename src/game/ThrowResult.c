@@ -156,6 +156,1408 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
 };
 
 /**
+ * @note Address: 0x8006D70C
+ * @note Size: 0x4F4
+ * @note Match: 94.15% (fuzzy)
+ *
+ * Sets the throw-result board `sub` (ctx+0x808) to its resting layout: the
+ * screen positions, scales and fades of its widgets in pairs of a current
+ * value and its target, followed by the eight tween slots from +0x558 (0x50
+ * bytes each, the first five laid out 0x96 apart from x = 20, the rest
+ * 0x118 apart from x = 40). Board layout kind (+0xA) is 1 when the active
+ * player's record is in use or the level was left for reason 2, 4 or 5, and
+ * 0 otherwise; the two kinds differ in the position and size of the top
+ * widgets.
+ *
+ * NonMatching: scheduling - retail loads a batch of the layout constants
+ * ahead of the stores where this compile interleaves them - and the int to
+ * float bias constant is this compile's own copy (the pool is shared with
+ * ResetThrowResultLayoutPhases).
+ */
+void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
+    u8 *s = (u8 *) sub;
+    ApproachValue *slot;
+    s32 i;
+    f32 x;
+
+    if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 || (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
+        sub->layoutKind = 1;
+        x = 211.0f + (f32) (sub->field00C * 0x43);
+        sub->slots[8][0].target = x;
+        sub->slots[8][0].current = x;
+        sub->slots[8][1].target = 281.0f;
+        sub->slots[8][1].current = 281.0f;
+        sub->pairs[0][0].target = -250.0f;
+        sub->pairs[0][0].current = -250.0f;
+        sub->pairs[0][1].target = 106.0f;
+        sub->pairs[0][1].current = 106.0f;
+        sub->pairs[0][1].threshold = 1.0f;
+        sub->pairs[0][0].threshold = 1.0f;
+        sub->pairs[1][0].target = 650.0f;
+        sub->pairs[1][0].current = 650.0f;
+        sub->pairs[1][1].target = 126.0f;
+        sub->pairs[1][1].current = 126.0f;
+        sub->pairs[1][1].threshold = 1.0f;
+        sub->pairs[1][0].threshold = 1.0f;
+        sub->pairs[2][0].current = 650.0f;
+        sub->pairs[2][0].current = 650.0f;
+        sub->pairs[2][1].current = 500.0f;
+        sub->pairs[2][1].current = 500.0f;
+        sub->pairs[2][1].threshold = 1.0f;
+        sub->pairs[2][0].threshold = 1.0f;
+    } else {
+        sub->layoutKind = 0;
+        x = 271.0f + (f32) (sub->field00B * 0x35);
+        sub->slots[8][0].target = 371.0f;
+        sub->slots[8][0].current = 371.0f;
+        sub->slots[8][1].target = x;
+        sub->slots[8][1].current = x;
+        sub->pairs[0][0].target = 206.0f;
+        sub->pairs[0][0].current = 206.0f;
+        sub->pairs[0][1].target = -150.0f;
+        sub->pairs[0][1].current = -150.0f;
+        sub->pairs[0][1].threshold = 1.0f;
+        sub->pairs[0][0].threshold = 1.0f;
+        sub->pairs[1][0].target = 244.0f;
+        sub->pairs[1][0].current = 244.0f;
+        sub->pairs[1][1].target = 500.0f;
+        sub->pairs[1][1].current = 500.0f;
+        sub->pairs[1][1].threshold = 1.0f;
+        sub->pairs[1][0].threshold = 1.0f;
+        sub->pairs[2][0].target = 244.0f;
+        sub->pairs[2][0].current = 244.0f;
+        sub->pairs[2][1].target = 500.0f;
+        sub->pairs[2][1].current = 500.0f;
+        sub->pairs[2][1].threshold = 1.0f;
+        sub->pairs[2][0].threshold = 1.0f;
+    }
+    sub->pairs[3][0].target = 650.0f;
+    sub->pairs[3][0].current = 650.0f;
+    sub->pairs[3][1].target = 207.0f;
+    sub->pairs[3][1].current = 207.0f;
+    sub->pairs[3][1].threshold = 1.0f;
+    sub->pairs[3][0].threshold = 1.0f;
+    sub->pairs[6][0].target = -450.0f;
+    sub->pairs[6][0].current = -450.0f;
+    sub->pairs[6][1].target = 298.0f;
+    sub->pairs[6][1].current = 298.0f;
+    sub->pairs[6][1].threshold = 1.0f;
+    sub->pairs[6][0].threshold = 1.0f;
+    sub->pairs[7][0].target = 9.0f;
+    sub->pairs[7][0].current = 9.0f;
+    sub->pairs[7][1].target = -20.0f;
+    sub->pairs[7][1].current = -20.0f;
+    sub->pairs[7][1].threshold = 1.0f;
+    sub->pairs[7][0].threshold = 1.0f;
+    sub->pairs[5][0].target = 9.0f;
+    sub->pairs[5][0].current = 9.0f;
+    sub->pairs[5][1].target = -20.0f;
+    sub->pairs[5][1].current = -20.0f;
+    sub->pairs[5][1].threshold = 1.0f;
+    sub->pairs[5][0].threshold = 1.0f;
+    sub->pairs[4][0].target = 650.0f;
+    sub->pairs[4][0].current = 650.0f;
+    sub->pairs[4][1].target = 207.0f;
+    sub->pairs[4][1].current = 207.0f;
+    sub->pairs[4][1].threshold = 1.0f;
+    sub->pairs[4][0].threshold = 1.0f;
+    sub->fades[0].rate = 0.0f;
+    sub->fades[0].target = 0.0f;
+    sub->fades[0].current = 0.0f;
+    sub->fades[0].threshold = 0.003921569f;
+    sub->fadeAlpha[0] = 0;
+    sub->fades[1].rate = 0.0f;
+    sub->fades[1].target = 0.0f;
+    sub->fades[1].current = 0.0f;
+    sub->fades[1].threshold = 0.003921569f;
+    sub->fadeAlpha[1] = 0;
+    sub->fades[2].rate = 0.0f;
+    sub->fades[2].target = 0.0f;
+    sub->fades[2].current = 0.0f;
+    sub->fades[2].threshold = 0.003921569f;
+    sub->fadeAlpha[2] = 0;
+    sub->fades[0].target = 0.5f;
+    sub->fades[0].rate = 0.3f;
+    slot = sub->slots[0];
+    for (i = 0; i < 5; i++, slot += 5) {
+        x = (f32) (0x14 + i * 0x96);
+        slot[0].target = x;
+        slot[0].current = x;
+        slot[1].target = 460.0f;
+        slot[1].current = 460.0f;
+        slot[2].target = 0.0f;
+        slot[2].current = 0.0f;
+        slot[3].target = 0.0f;
+        slot[3].current = 0.0f;
+        slot[3].rate = 0.0f;
+        slot[2].rate = 0.0f;
+        slot[1].rate = 0.0f;
+        slot[0].rate = 0.0f;
+        slot[1].threshold = 1.0f;
+        slot[0].threshold = 1.0f;
+        slot[2].threshold = 0.015625f;
+        slot[3].threshold = 0.001f;
+    }
+    for (; i < 8; i++, slot += 5) {
+        x = (f32) ((i - 5) * 0x118 + 0x28);
+        slot[0].target = x;
+        slot[0].current = x;
+        slot[1].target = 400.0f;
+        slot[1].current = 400.0f;
+        slot[2].target = 0.0f;
+        slot[2].current = 0.0f;
+        slot[4].target = 0.0f;
+        slot[4].current = 0.0f;
+        slot[3].rate = 0.0f;
+        slot[2].rate = 0.0f;
+        slot[1].rate = 0.0f;
+        slot[0].rate = 0.0f;
+        slot[4].threshold = 1.0f;
+        slot[1].threshold = 1.0f;
+        slot[0].threshold = 1.0f;
+        slot[2].threshold = 0.015625f;
+        slot[3].threshold = 0.001f;
+        slot[4].rate = 0.3f;
+    }
+    slot[4].target = 0.0f;
+    slot[4].current = 0.0f;
+    slot[4].threshold = 1.0f;
+    slot[1].threshold = 1.0f;
+    slot[0].threshold = 1.0f;
+    slot[2].threshold = 0.015625f;
+    slot[3].threshold = 0.001f;
+    slot[2].current = 0.0f;
+    slot[2].target = 1.0f;
+    slot[1].rate = 0.3f;
+    slot[0].rate = 0.3f;
+    slot[3].rate = 0.0f;
+    slot[2].rate = 0.1f;
+    slot[4].rate = 0.3f;
+}
+
+/**
+ * @note Address: 0x8006D57C
+ * @note Size: 0x190
+ * @note Match: 98.0% (fuzzy)
+ *
+ * Sets up the throw-result screen's record `sub` (the one at ctx+0x808):
+ * lays out the seven action prompts of the language's VS-setup string table
+ * (the five item actions, then the two frog actions; strings 13 to 19) into
+ * its seven glyph blocks of 0xC0 bytes from +0x18, keeping each block's cell
+ * count at +0xE. Every player record (four, 0xA0 bytes apart from
+ * g_levelData+0x14) then has its thrownCount (+0x77) and frogInPlay (+0x7C)
+ * cleared, and the first free one (its +3 byte zero) gets the current save
+ * slot's look bytes and its three preset bytes when the level was left for
+ * reason 0, 1 or 3. Finally runs ResetThrowResultBoardLayout on `sub` and clears its first
+ * two words.
+ *
+ * NonMatching: two independent register moves (the label cursor and the free
+ * record's zero) come in the opposite order; nothing else differs.
+ */
+void InitThrowResultScreen(ThrowResultScreen *sub) {
+    PlayerState *record;
+    PlayerState *freeRecord = NULL;
+    SaveSlotData *slot = g_currentSaveSlot;
+    u8 *board = (u8 *) sub;
+    u8 *label = board;
+    s32 i;
+
+    /* the five item prompts are followed directly by the two frog prompts */
+    for (i = 0; i < 7; i++, label += 0xC0) {
+        board[0xE + i] = LayoutGlyphCells((GlyphCell *) (label + 0x18), (char *) g_activeVsSetupStringTable->itemActionPrompt[i], 0x42, 0x14);
+    }
+    record = g_levelData->playerStates;
+    for (i = 0; i < 4; i++, record++) {
+        if (freeRecord == NULL && record->character == 0) {
+            freeRecord = record;
+        }
+        record->thrownCount = 0;
+        record->frogInPlay = 0;
+    }
+    switch (g_levelTransitionParams.exitReason) {
+    case 2:
+        break;
+    case 0:
+    case 1:
+    case 3:
+        if (freeRecord != NULL) {
+            freeRecord->stockedItems[0] = slot->stockedItems[0];
+            freeRecord->stockedItems[1] = slot->stockedItems[1];
+            freeRecord->stockedItems[2] = slot->stockedItems[2];
+            freeRecord->stockedItems[3] = slot->stockedItems[3];
+            freeRecord->stockedItems[4] = slot->stockedItems[4];
+            freeRecord->frogIds[0] = slot->partyFrogs[0];
+            freeRecord->frogIds[1] = slot->partyFrogs[1];
+            freeRecord->frogIds[2] = slot->partyFrogs[2];
+        }
+        break;
+    }
+    ResetThrowResultBoardLayout(sub);
+    sub->field004 = 0;
+    sub->field000 = 0;
+}
+
+/**
+ * @note Address: 0x8006D49C
+ * @note Size: 0xE0
+ * @note Match: 100.00% (fuzzy)
+ *
+ * When a level is left for reason 0, 1, 3 or 7, copies the customization
+ * bytes (+0x71..+0x75) of the first of the four player records (0xA0 bytes
+ * each, from g_levelData+0x14) whose byte +3 is clear into the current save
+ * slot's `look`. `screen` is not read; callers pass their level's throw
+ * result screen.
+ */
+void CopyPlayerCustomization(ThrowResultScreen *screen) {
+    PlayerState *found = NULL;
+    PlayerState *rec = g_levelData->playerStates;
+    SaveSlotData *slot = g_currentSaveSlot;
+    s32 i;
+
+    for (i = 0; i < 4; i++, rec++) {
+        if (found == NULL && rec->character == 0) {
+            found = rec;
+        }
+    }
+    switch (g_levelTransitionParams.exitReason) {
+    case 0:
+    case 1:
+    case 3:
+    case 7:
+        if (found != NULL) {
+            slot->stockedItems[0] = found->stockedItems[0];
+            slot->stockedItems[1] = found->stockedItems[1];
+            slot->stockedItems[2] = found->stockedItems[2];
+            slot->stockedItems[3] = found->stockedItems[3];
+            slot->stockedItems[4] = found->stockedItems[4];
+        }
+        break;
+    }
+}
+
+/**
+ * @note Address: 0x8006D15C
+ * @note Size: 0x340
+ * @note Match: 99.12% (fuzzy)
+ *
+ * NonMatching: same reordered-loads-vs-stores shape as the sibling
+ * ResetThrowResultLayoutPhase2 above (confirmed via a truly standalone
+ * isolated compile that this predates the file's own fusion) - not
+ * chased further.
+ *
+ * Attract Mode throw-result sub-state 1's own "reset visual layout"
+ * helper - the sibling of ResetThrowResultLayoutPhase2 (sub-state 2's own version, see
+ * that file's own comment) chosen instead whenever the working record's
+ * `unkB` byte is 0 (see fn_80069BE0's own dispatch). Sets `sub->unk9 = 1`
+ * / `sub->unkA = 1`, resets the same caption/board tween fields to their
+ * resting layout, then fills a 5-entry, 0x50-byte-stride record array at
+ * `sub+0x558` (the same array shape fn_80069BE0's own sub-state-0
+ * initializer fills) with a `0xB4 + i*0x43` ramp position and 2
+ * `MTRandom()`-jittered offsets per entry - a 5-item "recent throws"
+ * board reset. Confirmed via m2c
+ * (build/GKREB2/asm/auto_01_8006CCF0_text.s).
+ *
+ * INVESTIGATED 2026-09-06 (full ground-truth disasm pass, not just
+ * register tuning): the m2c first cut had 4 real structural gaps, all
+ * fixed here (63.2% -> 78.5% fuzzy match):
+ *   1) Retail caches ~13 repeated `.sdata2` float constants into 8
+ *      callee-saved FP registers (f24-f31) across the whole function -
+ *      the first cut re-read each global fresh at every use, so MWCC
+ *      never needed the extra saved registers and the whole frame size
+ *      (0x60 vs retail's real 0xC0) diverged from byte 0. Fixed by
+ *      caching each 2+-use constant into a local matching retail's own
+ *      reuse pattern.
+ *   2) The first cut cached `g_levelData` once at function scope; retail
+ *      re-reads it fresh independently in the 2 later blocks that use
+ *      it (`ctx` is now scoped to each block).
+ *   3) `*(u8 *) (rec + slot + 0x85)` compiled to an indexed `lbzx` load
+ *      instead of retail's direct-immediate-offset `lbz` - fixed by
+ *      materializing `rec + slot` as its own pointer (`recSlot`) first.
+ *      The `rec`/`remaining`/`thisOne` naming (and the kind-0..4 logic
+ *      itself) is independently cross-confirmed against the identical
+ *      block in game/UpdateSuddenDeathThrowResult.c (the
+ *      `PAD_BUTTON_A` case), which spells out the exact same computation
+ *      with those exact variable roles.
+ *   4) The first cut computed `(f32) pos` twice per loop iteration
+ *      (once for `entry+0`, once for `entry+4`); retail computes it once
+ *      and stores the same converted value to both offsets.
+ * Remaining ~104 raw word diffs are pure register/scheduling residuals
+ * (permuter-attempted; every found candidate at the best score replaced
+ * the loop-carried `entry` pointer with a fixed pre-loop address for one
+ * of the loop's stores - a genuine runtime bug, not a real fix, so
+ * rejected). NonMatching.
+ */
+void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
+    u8 *s = (u8 *) sub;
+    s32 pos;
+    ApproachValue *entry;
+    s32 i;
+    f32 kBoardEnd;
+    f32 kBoardRestY;
+    f32 kZero;
+    f32 kCaptionOff;
+    f32 kBoardOffX;
+    f32 kBoardOffY;
+    f32 kJitterAdd;
+    f32 kA10;
+    f32 kA14;
+    f32 kA24;
+    f32 kMul;
+    f32 kA44;
+
+    sub->phase = 1;
+    sub->layoutKind = 1;
+    kBoardEnd = 126.0f;
+    sub->pairs[0][0].target = kBoardEnd;
+    sub->pairs[0][1].target = 106.0f;
+    kBoardRestY = 0.4f;
+    sub->pairs[0][1].rate = kBoardRestY;
+    sub->pairs[0][0].rate = kBoardRestY;
+    sub->pairs[1][0].target = 345.0f;
+    sub->pairs[1][1].target = kBoardEnd;
+    kZero = 0.3f;
+    sub->pairs[1][1].rate = kZero;
+    sub->pairs[1][0].rate = kZero;
+    sub->pairs[2][0].target = 244.0f;
+    sub->pairs[2][1].target = 500.0f;
+    kCaptionOff = 0.5f;
+    sub->pairs[2][1].rate = kCaptionOff;
+    sub->pairs[2][0].rate = kCaptionOff;
+    sub->pairs[3][0].current = 650.0f;
+    kBoardOffX = 207.0f;
+    sub->pairs[3][1].current = kBoardOffX;
+    sub->pairs[3][0].target = 136.0f;
+    sub->pairs[3][1].target = kBoardOffX;
+    sub->pairs[3][1].rate = kZero;
+    sub->pairs[3][0].rate = kZero;
+    sub->pairs[6][0].current = -450.0f;
+    kBoardOffY = 298.0f;
+    sub->pairs[6][1].current = kBoardOffY;
+    sub->pairs[6][0].target = 96.0f;
+    sub->pairs[6][1].target = kBoardOffY;
+    kJitterAdd = 0.2f;
+    sub->pairs[6][1].rate = kJitterAdd;
+    sub->pairs[6][0].rate = kJitterAdd;
+
+    entry = sub->slots[0];
+    pos = 0xB4;
+    kA10 = 20.0f;
+    kA14 = 247.0f;
+    kA24 = 1.0f;
+    kMul = 9.155553e-06f;
+    kA44 = 255.0f;
+    for (i = 0; i < 5; i++) {
+        f32 posF = (f32) pos;
+        entry[0].target = posF;
+        entry[0].current = posF;
+        entry[1].current = kA10;
+        entry[1].target = kA14;
+        entry[2].target = kA24;
+        entry[1].rate = (kMul * (f32) (MTRandom() & 0x7FFF)) + kJitterAdd;
+        entry[2].rate = (kMul * (f32) (MTRandom() & 0x7FFF)) + kJitterAdd;
+        entry[4].target = kA44;
+        pos += 0x43;
+        entry += 5;
+    }
+
+    sub->slots[8][0].target = 211.0f + (f32) (sub->field00C * 0x43);
+    sub->slots[8][1].target = 281.0f;
+    sub->slots[8][4].target = 255.0f;
+
+    {
+        LevelData *level = g_levelData;
+        u8 slot = sub->field00C;
+        PlayerState *player = &level->playerStates[level->activePlayer];
+        s32 remaining = player->thrownCount - 1;
+        s32 thisOne = player->stockedItems[slot] - 1;
+        s32 kind;
+
+        if (thisOne < 0) {
+            kind = 4;
+        } else if (thisOne < 3) {
+            kind = 0;
+        } else if (remaining < 0) {
+            kind = 1;
+        } else if (remaining == (s32) slot) {
+            kind = 2;
+        } else {
+            kind = 3;
+        }
+
+        if (kind == 4) {
+            sub->fades[2].target = 1.0f;
+            sub->fades[2].rate = 0.4f;
+        } else {
+            sub->fades[2].target = 0.0f;
+            sub->fades[2].rate = 0.3f;
+        }
+    }
+
+    {
+        LevelData *level = g_levelData;
+        s32 thrownCount = level->playerStates[level->activePlayer].thrownCount;
+
+        if (thrownCount != 0) {
+            f32 v = (f32) (((thrownCount - 1) * 0x43) + 9);
+            sub->fades[1].target = 1.0f;
+            sub->fades[1].rate = 0.4f;
+            sub->pairs[7][0].current = sub->pairs[7][0].target = v;
+        } else {
+            sub->fades[1].target = 0.0f;
+            sub->fades[1].rate = 0.3f;
+        }
+    }
+}
+
+/**
+ * @note Address: 0x8006CE34
+ * @note Size: 0x328
+ * @note Match: 98.91% (fuzzy)
+ *
+ * NonMatching: retail batches several `.sdata2` float loads together
+ * near the top of the function; this compile interleaves the same loads
+ * with their stores instead - same values/logic, genuinely reordered
+ * (confirmed via a truly standalone isolated compile, outside this
+ * file's own fusion entirely, reproducing the identical instruction
+ * shape - this predates the fusion and isn't a TU-sharing side effect).
+ * Not chased further given the scale of the reorder.
+ *
+ * Attract Mode throw-result sub-state 2's own "reset visual layout"
+ * helper - initializes the caption/board animation-tween fields of the
+ * `sub` block (the same `ctx+0x808` working record fn_80069BE0's own
+ * dispatch operates on) to their resting positions/colors, and rolls 3
+ * pairs of `MTRandom()`-based random offsets (masked to 0x7FFF, scaled by
+ * `9.155553e-06f`) for what looks like 3 independently-jittered visual
+ * elements (score/streak/combo readouts, exact real-world label
+ * unconfirmed). Sets `phase` and `layoutKind` to 2 (the pair
+ * UpdateSuddenDeathThrowResult and DrawAttractModeThrowMarkerBoard switch
+ * on). Confirmed via m2c (build/GKREB2/asm/auto_01_8006CCF0_text.s).
+ *
+ * INVESTIGATED 2026-09-06 (full ground-truth disasm pass, same session as
+ * the sibling ResetThrowResultLayoutPhase1): 2 real structural gaps found and fixed here
+ * (69.2% -> 74.7% fuzzy match):
+ *   1) The first cut cached `g_levelData` once at function scope; retail
+ *      re-reads it fresh independently in the 2 later blocks that use it
+ *      (`ctx` is now scoped to each block, matching ResetThrowResultLayoutPhase1's own
+ *      identical fix).
+ *   2) 8 of this function's own repeated `.sdata2` float constants are
+ *      genuinely reused WITHIN the same pre-`MTRandom()`-call batch (no
+ *      intervening call), so retail caches them into locals too - fixed
+ *      to match. The constants reused ACROSS separate `MTRandom()` calls
+ *      (`20.0f`/`247.0f`/`1.0f`/`255.0f`/etc)
+ *      are genuinely NOT cached by retail either - `MTRandom()` clobbers
+ *      volatile FP registers, so retail reloads those fresh every time
+ *      too; this file's plain repeated-literal reads for those were
+ *      already correct and needed no change.
+ * A small statement-reorder (permuter-found, real - re-verified against
+ * report.json's fuzzy_match_percent, not just the permuter's own score)
+ * closed one more gap. Remaining raw word diffs are pure register/
+ * scheduling residuals. NonMatching.
+ */
+void ResetThrowResultLayoutPhase2(ThrowResultScreen *sub) {
+    u8 *s = (u8 *) sub;
+    u32 r0, r1;
+    f32 kA;
+    f32 kC;
+    f32 kE;
+    f32 kH;
+    f32 kJ;
+    f32 kK;
+    f32 kM;
+    f32 kN;
+
+    sub->phase = 2;
+    sub->layoutKind = 2;
+    kA = 126.0f;
+    sub->pairs[0][0].target = kA;
+    sub->pairs[0][1].target = 106.0f;
+    kC = 0.4f;
+    sub->pairs[0][1].rate = kC;
+    sub->pairs[0][0].rate = kC;
+    sub->pairs[2][0].target = 345.0f;
+    sub->pairs[2][1].target = kA;
+    kE = 0.3f;
+    sub->pairs[2][1].rate = kE;
+    sub->pairs[2][0].rate = kE;
+    sub->pairs[1][0].target = 244.0f;
+    sub->pairs[1][1].target = 500.0f;
+    kH = 0.5f;
+    sub->pairs[1][1].rate = kH;
+    sub->pairs[1][0].rate = kH;
+    sub->pairs[4][0].current = 650.0f;
+    kJ = 207.0f;
+    sub->pairs[4][1].current = kJ;
+    sub->pairs[4][0].target = kJ;
+    sub->pairs[4][1].target = kJ;
+    kK = 298.0f;
+    sub->pairs[4][1].rate = kE;
+    sub->pairs[4][0].rate = kE;
+    sub->pairs[6][0].current = -450.0f;
+    sub->pairs[6][1].current = kK;
+    sub->pairs[6][0].target = 136.0f;
+    sub->pairs[6][1].target = kK;
+    kM = 0.2f;
+    sub->pairs[6][1].rate = kM;
+    sub->pairs[6][0].rate = kM;
+    kN = 251.0f;
+    sub->slots[5][0].target = kN;
+    sub->slots[5][0].current = kN;
+    sub->slots[5][1].current = 20.0f;
+    sub->slots[5][1].target = 247.0f;
+    sub->slots[5][2].target = 1.0f;
+
+    r0 = MTRandom() & 0x7FFF;
+    sub->slots[5][1].rate = (9.155553e-06f * (f32) r0) + 0.2f;
+    r1 = MTRandom() & 0x7FFF;
+    sub->slots[5][2].rate = (9.155553e-06f * (f32) r1) + 0.2f;
+
+    sub->slots[5][4].target = 255.0f;
+    sub->slots[6][0].target = 318.0f;
+    sub->slots[6][0].current = 318.0f;
+    sub->slots[6][1].current = 20.0f;
+    sub->slots[6][1].target = 247.0f;
+    sub->slots[6][2].target = 1.0f;
+
+    r0 = MTRandom() & 0x7FFF;
+    sub->slots[6][1].rate = (9.155553e-06f * (f32) r0) + 0.2f;
+    r1 = MTRandom() & 0x7FFF;
+    sub->slots[6][2].rate = (9.155553e-06f * (f32) r1) + 0.2f;
+
+    sub->slots[6][4].target = 255.0f;
+    sub->slots[7][0].target = 385.0f;
+    sub->slots[7][0].current = 385.0f;
+    sub->slots[7][1].current = 20.0f;
+    sub->slots[7][1].target = 247.0f;
+    sub->slots[7][2].target = 1.0f;
+
+    r0 = MTRandom() & 0x7FFF;
+    sub->slots[7][1].rate = (9.155553e-06f * (f32) r0) + 0.2f;
+    r1 = MTRandom() & 0x7FFF;
+    sub->slots[7][2].rate = (9.155553e-06f * (f32) r1) + 0.2f;
+
+    sub->slots[7][4].target = 255.0f;
+    sub->slots[8][0].target = 282.0f + (f32) (sub->field00D * 0x43);
+    sub->slots[8][1].target = 281.0f;
+
+    {
+        u8 *ctx = (u8 *) g_levelData;
+
+        if (sub->field00D == ((LevelData *) ctx)->playerStates[((LevelData *) ctx)->activePlayer].frogInPlay) {
+            sub->fades[2].target = 1.0f;
+            sub->fades[2].rate = 0.4f;
+        } else {
+            sub->fades[2].target = 0.0f;
+            sub->fades[2].rate = 0.3f;
+        }
+    }
+
+    {
+        LevelData *level = g_levelData;
+        f32 v = (f32) ((level->playerStates[level->activePlayer].frogInPlay * 0x43) + 9);
+        sub->pairs[5][0].target = v;
+        sub->pairs[5][0].current = v;
+    }
+}
+
+/**
+ * @note Address: 0x8006CCF0
+ * @note Size: 0x144
+ * @note Match: 100% (fuzzy)
+ *
+ * Starts the throw-result screen on the record `sub` (ctx+0x808 of the
+ * attract/level state): clears its +0xB..+0xD bytes, has ResetThrowResultBoardLayout set up
+ * its later phase, then either resets the layout through
+ * ResetThrowResultLayoutPhase1 (when the active player's record has byte
+ * +0x14 set, or the level was left for reason 2, 4 or 5) or lays out the
+ * caption board at its resting positions. Finally sets up the pad's repeat
+ * state, marks the screen started and plays UI sound 0x187.
+ *
+ * The active player's sub-record (the 0xA0-byte records start at
+ * g_levelData+0x14 in this view) is indexed as an array of 0xA0-byte rows:
+ * that spelling keeps the +0x14 as a displacement like retail. NonMatching
+ * only for the int-to-float bias double, which lives in the pool shared
+ * with the neighbouring throw-result functions.
+ */
+void StartThrowResultScreen(ThrowResultScreen *sub) {
+    u8 *s = (u8 *) sub;
+
+    sub->field00D = 0;
+    sub->field00C = 0;
+    sub->field00B = 0;
+    ResetThrowResultBoardLayout(sub);
+    if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 ||
+        (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
+        ResetThrowResultLayoutPhase1(sub);
+    } else {
+        sub->phase = 0;
+        sub->pairs[0][0].target = 206.0f;
+        sub->pairs[0][1].target = 125.0f;
+        sub->pairs[0][1].rate = 0.1f;
+        sub->pairs[0][0].rate = 0.1f;
+        sub->pairs[1][0].target = 244.0f;
+        sub->pairs[1][1].target = 223.0f;
+        sub->pairs[1][1].rate = 0.3f;
+        sub->pairs[1][0].rate = 0.3f;
+        sub->pairs[2][0].target = 244.0f;
+        sub->pairs[2][1].target = 276.0f;
+        sub->pairs[2][1].rate = 0.2f;
+        sub->pairs[2][0].rate = 0.2f;
+        sub->slots[8][0].target = 371.0f;
+        sub->slots[8][1].target = 271.0f + (f32) (sub->field00B * 0x35);
+        sub->slots[8][4].target = 255.0f;
+    }
+    ConfigurePadRepeatState(1, 0xF, 8, 4);
+    sub->started = 1;
+    PlayUISound(0x187);
+}
+
+/**
+ * @note Address: 0x8006CB7C
+ * @note Size: 0x174
+ * @note Match: 100% (fuzzy)
+ *
+ * Steps 3 independent accumulators forward by `dt` in fixed
+ * `0.033333335f` (~1/30s) increments, each running until its own
+ * accumulator drops to 0.0f:
+ * 1. Every tick, calls `TickApproachIntegratorWidget` on 5 approach-integrators (0x10
+ *    bytes apart) in each of 9 groups (0x50 bytes apart) starting at
+ *    `ctx+0x558` - a 9x5 grid of value-approach integrators.
+ * 2. Every tick, calls `TickApproachIntegratorWidget` on 2 approach-integrators (0x10
+ *    bytes apart) in each of 8 groups (0x20 bytes apart) starting at
+ *    `ctx+0x828`.
+ * 3. Every tick, calls `TickApproachIntegratorWidget` on 3 approach-integrators (0x10
+ *    bytes apart) starting at `ctx+0x92C`, and after each call reads
+ *    that integrator's own current value back out, scales it by
+ *    `255.0f` (255.0f, the UNORM8 color-channel scale), and
+ *    stores the truncated result as a byte into `ctx[0x928 + i]` -
+ *    3 quantized RGB color-channel bytes derived from 3 smoothly-
+ *    animated float channels.
+ *
+ * The outer `threshold`/`step`/`acc` locals must stay declared in
+ * that order, and the 3rd block needs its own separate
+ * `blockStep`/`blockThreshold` locals rather than reusing the outer
+ * pair - both are load-bearing register-allocation constraints, not
+ * style choices.
+ */
+void TickChannelApproachValues(ThrowResultScreen *ctx, f32 dt) {
+    u8 *base = (u8 *) ctx;
+    f32 threshold;
+    f32 step;
+    f32 acc;
+
+    acc = dt;
+    step = 0.033333335f;
+    threshold = 0.0f;
+    while (acc > threshold) {
+        s32 i = 0;
+        ApproachValue *group = ctx->slots[0];
+
+        for (; i < 9; i++) {
+            TickApproachIntegratorWidget(&group[0]);
+            TickApproachIntegratorWidget(&group[1]);
+            TickApproachIntegratorWidget(&group[2]);
+            TickApproachIntegratorWidget(&group[3]);
+            TickApproachIntegratorWidget(&group[4]);
+            group += 5;
+        }
+        acc -= step;
+    }
+
+    acc = dt;
+    step = 0.033333335f;
+    threshold = 0.0f;
+    while (acc > threshold) {
+        s32 i = 0;
+        ApproachValue *group = ctx->pairs[0];
+
+        for (; i < 8; i++) {
+            TickApproachIntegratorWidget(&group[0]);
+            TickApproachIntegratorWidget(&group[1]);
+            group += 2;
+        }
+        acc -= step;
+    }
+
+    {
+        f32 scale = 255.0f;
+        f32 blockStep = 0.033333335f;
+        f32 blockThreshold = 0.0f;
+        while (dt > blockThreshold) {
+            s32 i = 0;
+            ApproachValue *entry = ctx->fades;
+
+            for (; i < 3; i++) {
+                TickApproachIntegratorWidget(entry);
+                ctx->fadeAlpha[i] = (s8) (scale * entry->current);
+                entry++;
+            }
+            dt -= blockStep;
+        }
+    }
+}
+
+/**
+ * @note Address: 0x8006CAF4
+ * @note Size: 0x88
+ * @note Match: 100.00% (fuzzy)
+ *
+ * `a` is dead (retail's own body overwrites r3 before ever reading it).
+ * Calls SetTevPresetB(1), then draws both rects of
+ * `g_stackedPanelRects` (a 2-element array) via DrawQuadOffsetXY, each with
+ * the same truncated (round-toward-zero) offsets read from `b[0]`/
+ * `b[4]` (except the 2nd call's dy offset has 0x30 added). One of g_throwMarkerDraws' entries.
+ */
+void DrawStackedPanel(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
+    s32 dx = (s32) b[0];
+    s32 dy = (s32) b[4];
+
+    SetTevPresetB(1);
+    DrawQuadOffsetXY(&g_stackedPanelRects[0], 1, dx, dy);
+    DrawQuadOffsetXY(&g_stackedPanelRects[1], 1, dx, dy + 0x30);
+}
+
+/**
+ * @note Address: 0x8006CA88
+ * @note Size: 0x6C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * `a` is dead (retail's own body overwrites r3 before ever reading it).
+ * Calls SetTevPresetB(1), then draws `g_stackedPanelTextRect` via
+ * DrawQuadOffsetXY(&g_stackedPanelTextRect, 1, (s32)b[0], (s32)b[4]) - the 2
+ * float-to-int truncated (round-toward-zero) offsets read from `b`.
+ * One of g_throwMarkerDraws' entries.
+ */
+void DrawStackedPanelText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
+    s32 dx = (s32) b[0];
+    s32 dy = (s32) b[4];
+
+    SetTevPresetB(1);
+    DrawQuadOffsetXY(&g_stackedPanelTextRect, 1, dx, dy);
+}
+
+/**
+ * @note Address: 0x8006C9C8
+ * @note Size: 0xC0
+ * @note Match: 100.00% (fuzzy)
+ *
+ * A three-piece frame (left cap, 0x68-wide strip, right cap) placed one pixel
+ * up and left of the truncated x/y in `b[0]`/`b[4]`. `a` is dead.
+ */
+void DrawSmallFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
+    s32 y;
+    s32 x;
+    s32 right;
+
+    x = (s32) b[0] - 1;
+    y = (s32) b[4] - 1;
+
+    SetTevPresetB(1);
+    DrawQuadOffsetXY(&g_smallFrameRects[0], 1, x, y);
+    right = x + 0x80;
+    DrawQuadAtCorners(&g_smallFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x37);
+    DrawQuadOffsetXY(&g_smallFrameRects[2], 1, right, y);
+}
+
+/**
+ * @note Address: 0x8006C8D0
+ * @note Size: 0xF8
+ * @note Match: 100.00% (fuzzy)
+ *
+ * The same three-piece frame as DrawFrameWithIconUnlessOne, with an icon that is the first
+ * picture when the byte at a[0xB] is 0 and the second otherwise.
+ */
+void DrawFrameWithIconWhenSet(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
+    s32 x = (s32) b[0];
+    s32 y = (s32) b[4];
+    s32 right;
+
+    SetTevPresetB(1);
+    DrawQuadOffsetXY(&g_iconFrameRects[0], 1, x, y);
+    right = x + 0x78;
+    DrawQuadAtCorners(&g_iconFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x2F);
+    DrawQuadOffsetXY(&g_iconFrameRects[2], 1, right, y);
+    SetTevPresetB(1);
+    DrawQuadOffsetXY(&g_frameIconsWhenSet[((u8 *) a)[0xB] != 0], 1, x + 0x1C, y + 0xC);
+}
+
+/**
+ * @note Address: 0x8006C7D4
+ * @note Size: 0xFC
+ * @note Match: 100.00% (fuzzy)
+ *
+ * A three-piece frame (left cap, strip, right cap) with an icon on it: the
+ * icon is the second picture unless the byte at a[0xB] is 1.
+ */
+void DrawFrameWithIconUnlessOne(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
+    s32 x = (s32) b[0];
+    s32 y = (s32) b[4];
+    s32 right;
+
+    SetTevPresetB(1);
+    DrawQuadOffsetXY(&g_iconFrameRects[0], 1, x, y);
+    right = x + 0x78;
+    DrawQuadAtCorners(&g_iconFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x2F);
+    DrawQuadOffsetXY(&g_iconFrameRects[2], 1, right, y);
+    SetTevPresetB(1);
+    DrawQuadOffsetXY(&g_frameIconsUnlessOne[((u8 *) a)[0xB] != 1], 1, x + 0x1C, y + 0xC);
+}
+
+/**
+ * @note Address: 0x8006C71C
+ * @note Size: 0xB8
+ * @note Match: 100.00% (fuzzy)
+ *
+ * A three-piece wide frame (top cap, a 0x170-wide strip, bottom cap) placed
+ * from the truncated x/y in `b[0]`/`b[4]`. `a` is dead.
+ */
+void DrawWideFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
+    s32 bottom;
+    s32 x = (s32) b[0];
+    s32 y = (s32) b[4];
+
+    SetTevPresetB(1);
+    DrawQuadOffsetXY(&g_wideFrameRects[0], 1, x, y);
+    bottom = y + 0x38;
+    DrawQuadAtCorners(&g_wideFrameRects[1], 1, x, y + 0x20, x + 0x170, bottom);
+    DrawQuadOffsetXY(&g_wideFrameRects[2], 1, x, bottom);
+}
+
+/**
+ * @note Address: 0x8006C68C
+ * @note Size: 0x90
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Byte-shape twin of DrawSplitFrameText:
+ * `a` is dead. Calls SetTevPresetB(1), then draws
+ * `g_wideFrameTextRects[0]` via DrawQuadAtCorners with corners offset from the
+ * truncated (round-toward-zero) x/y read from `b[0]`/`b[4]`
+ * (x+0x12,y+0xc,x+0x157,y+0x44), then draws `g_wideFrameTextRects[1]` via
+ * DrawQuadOffsetXY using the same x/y unmodified. One of g_throwMarkerDraws' entries.
+ */
+void DrawWideFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
+    s32 x = (s32) b[0];
+    s32 y = (s32) b[4];
+
+    SetTevPresetB(1);
+    DrawQuadAtCorners(&g_wideFrameTextRects[0], 1, x + 0x12, y + 0xc, x + 0x157, y + 0x44);
+    DrawQuadOffsetXY(&g_wideFrameTextRects[1], 1, x, y);
+}
+
+/**
+ * @note Address: 0x8006C580
+ * @note Size: 0x10C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * A six-piece frame (a 200-wide left half, a 32-wide right cap): left cap,
+ * body strip, bottom-left corner, top of the right half, its strip and its
+ * bottom corner, all placed from the truncated x/y in `b[0]`/`b[4]`. `a` is dead.
+ */
+void DrawSplitFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
+    s32 bottom;
+    s32 mid;
+    s32 shelf;
+    s32 x;
+    s32 y;
+
+    x = (s32) b[0];
+    y = (s32) b[4];
+
+    SetTevPresetB(1);
+    DrawQuadOffsetXY(&g_splitFrameRects[0], 1, x, y);
+    shelf = y + 0x20;
+    /* mid and bottom are first assigned inside the call, which is where retail
+     * computes them (after the next quad address is formed). */
+    DrawQuadAtCorners(&g_splitFrameRects[1], 1, x, shelf, mid = x + 0xC8, bottom = y + 0x38);
+    DrawQuadOffsetXY(&g_splitFrameRects[2], 1, x, bottom);
+    DrawQuadOffsetXY(&g_splitFrameRects[3], 1, mid, y);
+    DrawQuadAtCorners(&g_splitFrameRects[4], 1, mid, shelf, x + 0xE8, bottom);
+    DrawQuadOffsetXY(&g_splitFrameRects[5], 1, mid, bottom);
+}
+
+/**
+ * @note Address: 0x8006C4F0
+ * @note Size: 0x90
+ * @note Match: 100.00% (fuzzy)
+ *
+ * `a` is dead (retail's own body overwrites r3 before ever reading
+ * it). Calls SetTevPresetB(1), then draws `g_splitFrameTextRects[0]` via
+ * DrawQuadAtCorners with corners offset from the truncated
+ * (round-toward-zero) x/y read from `b[0]`/`b[4]` (x+0x12,y+0xc,
+ * x+0xd0,y+0x44), then draws `g_splitFrameTextRects[1]` via DrawQuadOffsetXY
+ * using the same x/y unmodified. One of g_throwMarkerDraws' entries.
+ */
+void DrawSplitFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
+    s32 x = (s32) b[0];
+    s32 y = (s32) b[4];
+
+    SetTevPresetB(1);
+    DrawQuadAtCorners(&g_splitFrameTextRects[0], 1, x + 0x12, y + 0xc, x + 0xd0, y + 0x44);
+    DrawQuadOffsetXY(&g_splitFrameTextRects[1], 1, x, y);
+}
+
+/**
+ * @note Address: 0x8006C144
+ * @note Size: 0x3AC
+ * @note Match: 94.42% (fuzzy)
+ *
+ * A byte-identical copy of DrawWindowFrame; the other table entry.
+ */
+void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
+    s32 y;
+    s32 x;
+    s32 x2;
+    s32 y2;
+    s32 x3;
+    s32 left;
+    u32 right;
+    s32 bottom;
+    s32 top;
+    s32 lower;
+    f32 edge;
+
+    x = (s32) pos[0];
+    y = (s32) pos[4];
+    SetTevPresetB(1);
+    DrawQuadAtCorners(&g_windowFrameRects[0], 1, x + 0xA, y + 0x31, (s32) (((f32) (x + 0xA) + 440.0f) - 21.0f),
+                      (s32) (((f32) (y + 0x31) + 128.0f) - 58.0f));
+    x2 = x + 0x40;
+    y2 = y + 0x40;
+    DrawQuadAtCorners(&g_windowFrameRects[1], 1, x2, y, (s32) ((((f32) x2 + 440.0f) - 64.0f) - 32.0f), y2);
+    edge = ((f32) x + 440.0f) - 32.0f;
+    left = (s32) edge;
+    right = (s32) (32.0f + edge);
+    DrawQuadAtCorners(&g_windowFrameRects[2], 1, left, y, right, y2);
+    lower = (s32) ((((f32) y2 + 128.0f) - 64.0f) - 32.0f);
+    DrawQuadAtCorners(&g_windowFrameRects[3], 1, left, y2, right, lower);
+    edge = ((f32) y + 128.0f) - 32.0f;
+    top = (s32) edge;
+    bottom = (s32) (32.0f + edge);
+    DrawQuadAtCorners(&g_windowFrameRects[4], 1, left, top, right, bottom);
+    x3 = x + 0x20;
+    DrawQuadAtCorners(&g_windowFrameRects[5], 1, x3, top, (s32) ((((f32) x3 + 440.0f) - 32.0f) - 32.0f), bottom);
+    DrawQuadAtCorners(&g_windowFrameRects[6], 1, x, top, x3, bottom);
+    DrawQuadAtCorners(&g_windowFrameRects[7], 1, x, y2, x3, lower);
+    DrawQuadAtCorners(&g_windowFrameRects[8], 1, x, y, x2, y2);
+    if ((s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) != 0) {
+        SetTevPresetA(1);
+        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
+    }
+}
+
+/**
+ * @note Address: 0x8006BD98
+ * @note Size: 0x3AC
+ * @note Match: 94.42% (fuzzy)
+ *
+ * Draws a window's frame at `pos` ((pos[0], pos[4]) is its top left): the nine
+ * pieces of g_windowFrameRects (corners, edges and the fill) and, when the window's
+ * fade value (+0x94C, 0 to 1) is not zero, the tinted overlay on top of them.
+ * A table entry; the window object's other fields are not known yet.
+ *
+ * NonMatching: register numbering of the locals (the pieces' edge values), and
+ * the int to float bias constant, which retail shares from the pool.
+ */
+void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
+    s32 y;
+    s32 x;
+    s32 x2;
+    s32 y2;
+    s32 x3;
+    s32 left;
+    u32 right;
+    s32 bottom;
+    s32 top;
+    s32 lower;
+    f32 edge;
+
+    x = (s32) pos[0];
+    y = (s32) pos[4];
+    SetTevPresetB(1);
+    DrawQuadAtCorners(&g_windowFrameRects[0], 1, x + 0xA, y + 0x31, (s32) (((f32) (x + 0xA) + 440.0f) - 21.0f),
+                      (s32) (((f32) (y + 0x31) + 128.0f) - 58.0f));
+    x2 = x + 0x40;
+    y2 = y + 0x40;
+    DrawQuadAtCorners(&g_windowFrameRects[1], 1, x2, y, (s32) ((((f32) x2 + 440.0f) - 64.0f) - 32.0f), y2);
+    edge = ((f32) x + 440.0f) - 32.0f;
+    left = (s32) edge;
+    right = (s32) (32.0f + edge);
+    DrawQuadAtCorners(&g_windowFrameRects[2], 1, left, y, right, y2);
+    lower = (s32) ((((f32) y2 + 128.0f) - 64.0f) - 32.0f);
+    DrawQuadAtCorners(&g_windowFrameRects[3], 1, left, y2, right, lower);
+    edge = ((f32) y + 128.0f) - 32.0f;
+    top = (s32) edge;
+    bottom = (s32) (32.0f + edge);
+    DrawQuadAtCorners(&g_windowFrameRects[4], 1, left, top, right, bottom);
+    x3 = x + 0x20;
+    DrawQuadAtCorners(&g_windowFrameRects[5], 1, x3, top, (s32) ((((f32) x3 + 440.0f) - 32.0f) - 32.0f), bottom);
+    DrawQuadAtCorners(&g_windowFrameRects[6], 1, x, top, x3, bottom);
+    DrawQuadAtCorners(&g_windowFrameRects[7], 1, x, y2, x3, lower);
+    DrawQuadAtCorners(&g_windowFrameRects[8], 1, x, y, x2, y2);
+    if ((s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) != 0) {
+        SetTevPresetA(1);
+        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
+    }
+}
+
+/**
+ * @note Address: 0x8006BD1C
+ * @note Size: 0x7C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Calls SetTevPresetB(1), then draws `g_offsetQuadRect` via
+ * DrawQuadOffsetXY(&g_offsetQuadRect, 1, (s32)(b[0]+a->0x8a8),
+ * (s32)(b[4]+a->0x8b8)) - a version of DrawStackedPanelText that also adds a scroll/camera-style offset (`a`'s own
+ * +0x8a8/+0x8b8 floats) to the base position (`b`) before truncating -
+ * similar offset family to this file's own DrawAlphaBlendedOffsetQuad
+ * (+0x888/+0x898). One of g_throwMarkerDraws' entries.
+ */
+void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
+    ThrowResultScreen *aB = a;
+    s32 dx = (s32) (b[0] + aB->pairs[4][0].current);
+    s32 dy = (s32) (b[4] + aB->pairs[4][1].current);
+
+    SetTevPresetB(1);
+    DrawQuadOffsetXY(&g_offsetQuadRect, 1, dx, dy);
+}
+
+/**
+ * @note Address: 0x8006BC50
+ * @note Size: 0xCC
+ * @note Match: 100% (fuzzy)
+ *
+ * If `arg0`'s +0x93C alpha field (as a 0-255 byte) is nonzero, sets the
+ * TEV preset then draws a fixed white quad with that alpha, offset by
+ * `arg1`'s position (+0/+0x10) plus `arg0`'s +0x888/+0x898 offsets.
+ * Real struct/field names unconfirmed; no caller found yet.
+ */
+void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f32 depth) {
+    s32 dx, dy;
+
+    dx = (s32) (arg1[0] + ((ThrowResultScreen *) arg0)->pairs[3][0].current);
+    dy = (s32) (arg1[4] + ((ThrowResultScreen *) arg0)->pairs[3][1].current);
+    if ((s32) (255.0f * ((ThrowResultScreen *) arg0)->fades[1].current) != 0) {
+        SetTevPresetA(1);
+        DrawColoredQuadOffset(&g_offsetQuadRect, 1,
+            (u8) (s32) (255.0f * ((ThrowResultScreen *) arg0)->fades[1].current) | 0xFFFFFF00,
+            dx, dy);
+    }
+}
+
+/**
+ * @note Address: 0x8006B074
+ * @note Size: 0xBDC
+ * @note Match: 94.00% (fuzzy)
+ *
+ * Attract Mode's throw marker board, drawn by UpdateLevelStateAttractMode
+ * while the active player's sub-state is 7 (the throw-result caption that
+ * fn_80069BE0 drives is on screen). Draws:
+ *  1. A translucent backdrop (g_throwMarkerBoardRect) tinted by `ctx->unk92C`.
+ *  2. The 8 markers of g_throwMarkerDraws, each called with
+ *     `(ctx, ctx+0x828+i*0x20, boardW, boardH, 9999.0f)`: every
+ *     background first, then the foregrounds over GetResourceSlot(3)'s
+ *     texture.
+ *  3. One icon per nonzero code in the active player's outcome array at
+ *     +0x71, from g_throwMarkerIcons[code - 1].
+ *  4. A second icon pass for the 3-entry array at +0x73, whose texture comes
+ *     from the per-index handle table at `g_levelData + (idx+0xC)*0xC +
+ *     0x488`.
+ *  5. The selected item's (`ctx->unkA` 1: g_activeStockedItemTable) or
+ *     frog's (2: g_activeFrogRosterTable) name and description as two
+ *     stacked captions via DrawMultilineText.
+ *  6. A final shaking quad with the same corner offsets as
+ *     UpdateLevelStateAttractMode's caption quad.
+ *
+ * NonMatching: register numbering, several small per-slot reads (+0x71/
+ * +0x73/+0x85/+0x8C/+0x90) compile to an indexed `lbzx` where retail uses
+ * `lbz` off a separately materialized pointer, and an f0/f1 swap in the
+ * first loop's x/y conversion.
+ */
+void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
+    SceneView *actor = g_scene->activeView;
+    f32 boardW = (f32) actor->viewportWidth;
+    f32 boardH = (f32) actor->viewportHeight;
+    ThrowMarkerEntry *table;
+    PlayerState *player;
+    TextureCacheEntry *entry;
+    s32 i;
+
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
+    SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 0);
+    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+    SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
+    SetChannelParams(0, 0xF, 0, 0, 0, 1);
+    SetChannelParams(2, 0xF, 0, 0, 0, 1);
+    SetTevOrder(0, 0xFF, 0xFF, 4);
+    SetTexCoordGenCount(0);
+    DisableTexCoordGen(0, 1, 4, 0x3C);
+    SetTevOrder(0, 0, 0, 4);
+    SetTexCoordGenCount(1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    FlushChannelState();
+    SetTexturedBlendState();
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    SetTevPresetA(1);
+    DrawColoredQuad(&g_throwMarkerBoardRect, 1, ((u32) (s32) (255.0f * (0.5f * ctx->fades[0].current)) & 0xFF) | 0x6400);
+    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
+    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 0);
+    SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 0);
+    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+    SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
+
+    /* Retail calls GetResourceSlot(4) ONCE and caches the result across all
+     * 3 uses here (confirmed via ground-truth disasm: cached in r28,
+     * reused for the LoadTextureCacheEntry arg and the BindTextTexture arg) - not
+     * 3 independent calls. */
+    {
+        TextureCacheEntry *slot4 = GetResourceSlot(4);
+        if (slot4->handle == -1) {
+            LoadTextureCacheEntry(slot4, 1, 0x430);
+        }
+        EnableBlendingA();
+        BindTextTexture(slot4->boundIndex);
+    }
+    SetChannelParams(0, 0xF, 0, 0, 0, 1);
+    SetChannelParams(2, 0xF, 0, 0, 0, 1);
+    SetTevOrder(0, 0xFF, 0xFF, 4);
+    SetTexCoordGenCount(0);
+    DisableTexCoordGen(0, 1, 4, 0x3C);
+    SetTevOrder(0, 0, 0, 4);
+    SetTexCoordGenCount(1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    FlushChannelState();
+    ClearVtxDesc(0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
+
+    table = g_throwMarkerDraws;
+    for (i = 0; i < 8; i++) {
+        ThrowMarkerDrawFn f = table[i].drawBackground;
+        if (f != NULL) {
+            f(ctx, &ctx->pairs[i][0].current, boardW, boardH, 9999.0f);
+        }
+    }
+
+    {
+        TextureCacheEntry *slot3 = GetResourceSlot(3);
+        if (slot3->handle == -1) {
+            LoadTextureCacheEntry(slot3, 1, 0x430);
+        }
+        EnableBlendingA();
+        BindTextTexture(slot3->boundIndex);
+    }
+    SetChannelParams(0, 0xF, 0, 0, 0, 1);
+    SetChannelParams(2, 0xF, 0, 0, 0, 1);
+    SetTevOrder(0, 0xFF, 0xFF, 4);
+    SetTexCoordGenCount(0);
+    DisableTexCoordGen(0, 1, 4, 0x3C);
+    SetTevOrder(0, 0, 0, 4);
+    SetTexCoordGenCount(1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    FlushChannelState();
+
+    for (i = 0; i < 8; i++) {
+        ThrowMarkerDrawFn f = table[i].drawForeground;
+        if (f != NULL) {
+            f(ctx, &ctx->pairs[i][0].current, boardW, boardH, 9999.0f);
+        }
+    }
+
+    /* Retail calls GetResourceSlot(6) ONCE (cached across the setup check
+     * AND every loop-body BindTextTexture below), not once per loop
+     * iteration - same single-cache pattern as the GetResourceSlot(4)/(3)
+     * fix above, confirmed via ground-truth disasm. */
+    {
+        TextureCacheEntry *slot6 = GetResourceSlot(6);
+        if (slot6->handle == -1) {
+            LoadTextureCacheEntry(slot6, 1, 0x430);
+        }
+
+        /* The active player's stocked items. */
+        player = &g_levelData->playerStates[g_levelData->activePlayer];
+        for (i = 0; i < 5; i++) {
+            s32 code = player->stockedItems[i];
+            if (code != 0) {
+                s32 x, y;
+
+                EnableBlendingA();
+                BindTextTexture(slot6->boundIndex);
+                x = (s32) ctx->pairs[3][1].current + i * 0x43;
+                y = (s32) ctx->pairs[3][0].current;
+                SetTevPresetB(1);
+                DrawQuadAtCorners(&g_throwMarkerIcons[code - 1], 1,
+                    x + 0x17, y + 0x10, x + 0x47, y + 0x40);
+            }
+        }
+    }
+
+    /* Retail caches this global pointer HERE (right as the first loop
+     * ends), in its own persistent register surviving every call in the
+     * setup block below, reused later for the loop's `+0x4A8` access -
+     * a real "cache the plain scalar global" case (see
+     * kero_register_tiebreak_playbook's "don't-cache-fields" lever's
+     * own documented exception for globals), confirmed via disasm. */
+    {
+        LevelData *level = g_levelData;
+
+        SetChannelParams(0, 0xF, 0, 0, 0, 1);
+        SetChannelParams(2, 0xF, 0, 0, 0, 1);
+        SetTevOrder(0, 0xFF, 0xFF, 4);
+        SetTexCoordGenCount(0);
+        DisableTexCoordGen(0, 1, 4, 0x3C);
+        SetTevOrder(0, 0, 0, 4);
+        SetTexCoordGenCount(1);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+        FlushChannelState();
+
+        /* A second, differently-indexed throw-outcome-style array
+         * (+0x73..). Retail re-derives `&g_levelData->playerStates[activePlayer]`
+         * FRESH here instead of reusing the `player` local from
+         * the first loop above (confirmed via ground-truth disasm: a
+         * fresh sequence of lwz/lbz/mulli/add, not a cached register
+         * carried across the intervening SetChannelParams/
+         * SetTevOrder/etc. calls). */
+        {
+            PlayerState *player2 = &g_levelData->playerStates[g_levelData->activePlayer];
+            for (i = 5; i < 8; i++) {
+                s32 code2 = player2->frogIds[i - 5];
+                if (code2 != 0) {
+                    s32 dx = (i - 4) * 0x43;
+                    TextureCacheEntry *texSlot = &g_levelData->textures[code2 + 0xC];
+                    s32 x = (s32) ctx->pairs[4][0].current + dx;
+                    s32 y = (s32) ctx->pairs[4][1].current;
+
+                    EnableBlendingA();
+                    BindTextTexture(level->textures[2].boundIndex);
+                    EnableBlendingA();
+                    BindTextTexture(texSlot->boundIndex);
+                    SetTevPresetB(1);
+                    DrawQuadAtCorners(&g_throwResultCornerRectA, 1, x - 0x31, y + 9, x + 7, y + 0x41);
+                }
+            }
+        }
+    }
+
+    switch (ctx->layoutKind) {
+    case 1: {
+        u8 slot;
+        PlayerState *player;
+        s32 a;
+        s32 b;
+        s32 kind;
+        s32 itemId;
+
+        /* Retail calls SetFontAtlas(0) FIRST, before deriving player/a/b -
+         * confirmed via ground-truth disasm. */
+        SetFontAtlas(0);
+        slot = ctx->field00C;
+        player = &g_levelData->playerStates[g_levelData->activePlayer];
+        b = player->stockedItems[slot] - 1;
+        a = player->thrownCount - 1;
+        if (b < 0) {
+            kind = 4;
+        } else if (b < 3) {
+            kind = 0;
+        } else if (a < 0) {
+            kind = 1;
+        } else if (a == (s32) slot) {
+            kind = 2;
+        } else {
+            kind = 3;
+        }
+        DrawMultilineText((s32) ctx->pairs[6][0].current + 0x42, (s32) ctx->pairs[6][1].current + 0x14,
+            0x12, 0x14, 0, g_activeVsSetupStringTable->itemActionPrompt[kind], 0xFFFF);
+        /* item ID (0-16) into the language-selected STOCKED item table. */
+        itemId = player->stockedItems[slot] - 1;
+        if ((itemId >= 0) && (itemId <= 0x10)) {
+            StockedItemEntry *e = &g_activeStockedItemTable[itemId];
+            DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x36,
+                0x12, 0x15, 0, e->name, 0xF8588FFF);
+            DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x4B,
+                0x12, 0x15, 1, e->desc, 0xBEA0FF);
+        }
+        break;
+    }
+    case 2: {
+        u8 slot;
+        u8 par1;
+        s32 dir;
+        s32 frogId;
+
+        /* Same SetFontAtlas(0)-called-first fix as case 1 above. */
+        SetFontAtlas(0);
+        slot = ctx->field00D;
+        par1 = g_levelData->playerStates[g_levelData->activePlayer].frogInPlay;
+        /* dir is -1 when this frog slot is the one currently in use and 0
+         * otherwise: frogActionPrompt[dir + 1] is [0] "In use" or [1] "Swap
+         * frogs". Retail builds the -1 from an `or` and a self-`nor`. */
+        dir = -(slot == par1);
+        DrawMultilineText((s32) ctx->pairs[6][0].current + 0x42, (s32) ctx->pairs[6][1].current + 0x14,
+            0x12, 0x14, 0, g_activeVsSetupStringTable->frogActionPrompt[dir + 1], 0xFFFF);
+        /* frog ID (0-14) into the language-selected 15-frog roster table. */
+        frogId = g_levelData->playerStates[g_levelData->activePlayer].frogIds[slot] - 1;
+        if ((frogId >= 0) && (frogId <= 0xE)) {
+            FrogRosterEntry *e = &g_activeFrogRosterTable[frogId];
+            DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x36,
+                0x12, 0x15, 0, e->name, 0xF8588FFF);
+            DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x4B,
+                0x12, 0x15, 2, e->bio, 0xBEA0FF);
+        }
+        break;
+    }
+    }
+
+    entry = GetResourceSlot(3);
+    EnableBlendingA();
+    BindTextTexture(entry->boundIndex);
+    SetChannelParams(0, 0xF, 0, 0, 0, 1);
+    SetChannelParams(2, 0xF, 0, 0, 0, 1);
+    SetTevOrder(0, 0xFF, 0xFF, 4);
+    SetTexCoordGenCount(0);
+    DisableTexCoordGen(0, 1, 4, 0x3C);
+    SetTevOrder(0, 0, 0, 4);
+    SetTexCoordGenCount(1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    FlushChannelState();
+    SetTevPresetB(1);
+
+    {
+        f32 fc;
+        f32 fx = ctx->slots[8][1].current - 25.0f;
+        f32 fy;
+        fc = ctx->slots[8][2].current;
+        fy = ctx->slots[8][0].current - 15.0f;
+
+        DrawQuadAtCorners(&g_throwResultCornerRectB, 1,
+            (s32) -((7.0f * fc) - fy), (s32) -((6.0f * fc) - fx),
+            (s32) ((41.0f * fc) + fy), (s32) ((50.0f * fc) + fx));
+    }
+}
+
+/**
  * @note Address: 0x80069BE0
  * @note Size: 0x1494
  * @note Match: 90.83% (fuzzy)
@@ -1050,1406 +2452,4 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
         return -1;
     }
     return -1;
-}
-
-/**
- * @note Address: 0x8006B074
- * @note Size: 0xBDC
- * @note Match: 94.00% (fuzzy)
- *
- * Attract Mode's throw marker board, drawn by UpdateLevelStateAttractMode
- * while the active player's sub-state is 7 (the throw-result caption that
- * fn_80069BE0 drives is on screen). Draws:
- *  1. A translucent backdrop (g_throwMarkerBoardRect) tinted by `ctx->unk92C`.
- *  2. The 8 markers of g_throwMarkerDraws, each called with
- *     `(ctx, ctx+0x828+i*0x20, boardW, boardH, 9999.0f)`: every
- *     background first, then the foregrounds over GetResourceSlot(3)'s
- *     texture.
- *  3. One icon per nonzero code in the active player's outcome array at
- *     +0x71, from g_throwMarkerIcons[code - 1].
- *  4. A second icon pass for the 3-entry array at +0x73, whose texture comes
- *     from the per-index handle table at `g_levelData + (idx+0xC)*0xC +
- *     0x488`.
- *  5. The selected item's (`ctx->unkA` 1: g_activeStockedItemTable) or
- *     frog's (2: g_activeFrogRosterTable) name and description as two
- *     stacked captions via DrawMultilineText.
- *  6. A final shaking quad with the same corner offsets as
- *     UpdateLevelStateAttractMode's caption quad.
- *
- * NonMatching: register numbering, several small per-slot reads (+0x71/
- * +0x73/+0x85/+0x8C/+0x90) compile to an indexed `lbzx` where retail uses
- * `lbz` off a separately materialized pointer, and an f0/f1 swap in the
- * first loop's x/y conversion.
- */
-void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
-    SceneView *actor = g_scene->activeView;
-    f32 boardW = (f32) actor->viewportWidth;
-    f32 boardH = (f32) actor->viewportHeight;
-    ThrowMarkerEntry *table;
-    PlayerState *player;
-    TextureCacheEntry *entry;
-    s32 i;
-
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
-    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
-    SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
-    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 0);
-    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
-    SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
-    SetChannelParams(0, 0xF, 0, 0, 0, 1);
-    SetChannelParams(2, 0xF, 0, 0, 0, 1);
-    SetTevOrder(0, 0xFF, 0xFF, 4);
-    SetTexCoordGenCount(0);
-    DisableTexCoordGen(0, 1, 4, 0x3C);
-    SetTevOrder(0, 0, 0, 4);
-    SetTexCoordGenCount(1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    FlushChannelState();
-    SetTexturedBlendState();
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    SetTevPresetA(1);
-    DrawColoredQuad(&g_throwMarkerBoardRect, 1, ((u32) (s32) (255.0f * (0.5f * ctx->fades[0].current)) & 0xFF) | 0x6400);
-    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
-    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
-    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 0);
-    SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
-    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
-    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 0);
-    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
-    SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
-
-    /* Retail calls GetResourceSlot(4) ONCE and caches the result across all
-     * 3 uses here (confirmed via ground-truth disasm: cached in r28,
-     * reused for the LoadTextureCacheEntry arg and the BindTextTexture arg) - not
-     * 3 independent calls. */
-    {
-        TextureCacheEntry *slot4 = GetResourceSlot(4);
-        if (slot4->handle == -1) {
-            LoadTextureCacheEntry(slot4, 1, 0x430);
-        }
-        EnableBlendingA();
-        BindTextTexture(slot4->boundIndex);
-    }
-    SetChannelParams(0, 0xF, 0, 0, 0, 1);
-    SetChannelParams(2, 0xF, 0, 0, 0, 1);
-    SetTevOrder(0, 0xFF, 0xFF, 4);
-    SetTexCoordGenCount(0);
-    DisableTexCoordGen(0, 1, 4, 0x3C);
-    SetTevOrder(0, 0, 0, 4);
-    SetTexCoordGenCount(1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    FlushChannelState();
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
-
-    table = g_throwMarkerDraws;
-    for (i = 0; i < 8; i++) {
-        ThrowMarkerDrawFn f = table[i].drawBackground;
-        if (f != NULL) {
-            f(ctx, &ctx->pairs[i][0].current, boardW, boardH, 9999.0f);
-        }
-    }
-
-    {
-        TextureCacheEntry *slot3 = GetResourceSlot(3);
-        if (slot3->handle == -1) {
-            LoadTextureCacheEntry(slot3, 1, 0x430);
-        }
-        EnableBlendingA();
-        BindTextTexture(slot3->boundIndex);
-    }
-    SetChannelParams(0, 0xF, 0, 0, 0, 1);
-    SetChannelParams(2, 0xF, 0, 0, 0, 1);
-    SetTevOrder(0, 0xFF, 0xFF, 4);
-    SetTexCoordGenCount(0);
-    DisableTexCoordGen(0, 1, 4, 0x3C);
-    SetTevOrder(0, 0, 0, 4);
-    SetTexCoordGenCount(1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    FlushChannelState();
-
-    for (i = 0; i < 8; i++) {
-        ThrowMarkerDrawFn f = table[i].drawForeground;
-        if (f != NULL) {
-            f(ctx, &ctx->pairs[i][0].current, boardW, boardH, 9999.0f);
-        }
-    }
-
-    /* Retail calls GetResourceSlot(6) ONCE (cached across the setup check
-     * AND every loop-body BindTextTexture below), not once per loop
-     * iteration - same single-cache pattern as the GetResourceSlot(4)/(3)
-     * fix above, confirmed via ground-truth disasm. */
-    {
-        TextureCacheEntry *slot6 = GetResourceSlot(6);
-        if (slot6->handle == -1) {
-            LoadTextureCacheEntry(slot6, 1, 0x430);
-        }
-
-        /* The active player's stocked items. */
-        player = &g_levelData->playerStates[g_levelData->activePlayer];
-        for (i = 0; i < 5; i++) {
-            s32 code = player->stockedItems[i];
-            if (code != 0) {
-                s32 x, y;
-
-                EnableBlendingA();
-                BindTextTexture(slot6->boundIndex);
-                x = (s32) ctx->pairs[3][1].current + i * 0x43;
-                y = (s32) ctx->pairs[3][0].current;
-                SetTevPresetB(1);
-                DrawQuadAtCorners(&g_throwMarkerIcons[code - 1], 1,
-                    x + 0x17, y + 0x10, x + 0x47, y + 0x40);
-            }
-        }
-    }
-
-    /* Retail caches this global pointer HERE (right as the first loop
-     * ends), in its own persistent register surviving every call in the
-     * setup block below, reused later for the loop's `+0x4A8` access -
-     * a real "cache the plain scalar global" case (see
-     * kero_register_tiebreak_playbook's "don't-cache-fields" lever's
-     * own documented exception for globals), confirmed via disasm. */
-    {
-        LevelData *level = g_levelData;
-
-        SetChannelParams(0, 0xF, 0, 0, 0, 1);
-        SetChannelParams(2, 0xF, 0, 0, 0, 1);
-        SetTevOrder(0, 0xFF, 0xFF, 4);
-        SetTexCoordGenCount(0);
-        DisableTexCoordGen(0, 1, 4, 0x3C);
-        SetTevOrder(0, 0, 0, 4);
-        SetTexCoordGenCount(1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-        FlushChannelState();
-
-        /* A second, differently-indexed throw-outcome-style array
-         * (+0x73..). Retail re-derives `&g_levelData->playerStates[activePlayer]`
-         * FRESH here instead of reusing the `player` local from
-         * the first loop above (confirmed via ground-truth disasm: a
-         * fresh sequence of lwz/lbz/mulli/add, not a cached register
-         * carried across the intervening SetChannelParams/
-         * SetTevOrder/etc. calls). */
-        {
-            PlayerState *player2 = &g_levelData->playerStates[g_levelData->activePlayer];
-            for (i = 5; i < 8; i++) {
-                s32 code2 = player2->frogIds[i - 5];
-                if (code2 != 0) {
-                    s32 dx = (i - 4) * 0x43;
-                    TextureCacheEntry *texSlot = &g_levelData->textures[code2 + 0xC];
-                    s32 x = (s32) ctx->pairs[4][0].current + dx;
-                    s32 y = (s32) ctx->pairs[4][1].current;
-
-                    EnableBlendingA();
-                    BindTextTexture(level->textures[2].boundIndex);
-                    EnableBlendingA();
-                    BindTextTexture(texSlot->boundIndex);
-                    SetTevPresetB(1);
-                    DrawQuadAtCorners(&g_throwResultCornerRectA, 1, x - 0x31, y + 9, x + 7, y + 0x41);
-                }
-            }
-        }
-    }
-
-    switch (ctx->layoutKind) {
-    case 1: {
-        u8 slot;
-        PlayerState *player;
-        s32 a;
-        s32 b;
-        s32 kind;
-        s32 itemId;
-
-        /* Retail calls SetFontAtlas(0) FIRST, before deriving player/a/b -
-         * confirmed via ground-truth disasm. */
-        SetFontAtlas(0);
-        slot = ctx->field00C;
-        player = &g_levelData->playerStates[g_levelData->activePlayer];
-        b = player->stockedItems[slot] - 1;
-        a = player->thrownCount - 1;
-        if (b < 0) {
-            kind = 4;
-        } else if (b < 3) {
-            kind = 0;
-        } else if (a < 0) {
-            kind = 1;
-        } else if (a == (s32) slot) {
-            kind = 2;
-        } else {
-            kind = 3;
-        }
-        DrawMultilineText((s32) ctx->pairs[6][0].current + 0x42, (s32) ctx->pairs[6][1].current + 0x14,
-            0x12, 0x14, 0, g_activeVsSetupStringTable->itemActionPrompt[kind], 0xFFFF);
-        /* item ID (0-16) into the language-selected STOCKED item table. */
-        itemId = player->stockedItems[slot] - 1;
-        if ((itemId >= 0) && (itemId <= 0x10)) {
-            StockedItemEntry *e = &g_activeStockedItemTable[itemId];
-            DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x36,
-                0x12, 0x15, 0, e->name, 0xF8588FFF);
-            DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x4B,
-                0x12, 0x15, 1, e->desc, 0xBEA0FF);
-        }
-        break;
-    }
-    case 2: {
-        u8 slot;
-        u8 par1;
-        s32 dir;
-        s32 frogId;
-
-        /* Same SetFontAtlas(0)-called-first fix as case 1 above. */
-        SetFontAtlas(0);
-        slot = ctx->field00D;
-        par1 = g_levelData->playerStates[g_levelData->activePlayer].frogInPlay;
-        /* dir is -1 when this frog slot is the one currently in use and 0
-         * otherwise: frogActionPrompt[dir + 1] is [0] "In use" or [1] "Swap
-         * frogs". Retail builds the -1 from an `or` and a self-`nor`. */
-        dir = -(slot == par1);
-        DrawMultilineText((s32) ctx->pairs[6][0].current + 0x42, (s32) ctx->pairs[6][1].current + 0x14,
-            0x12, 0x14, 0, g_activeVsSetupStringTable->frogActionPrompt[dir + 1], 0xFFFF);
-        /* frog ID (0-14) into the language-selected 15-frog roster table. */
-        frogId = g_levelData->playerStates[g_levelData->activePlayer].frogIds[slot] - 1;
-        if ((frogId >= 0) && (frogId <= 0xE)) {
-            FrogRosterEntry *e = &g_activeFrogRosterTable[frogId];
-            DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x36,
-                0x12, 0x15, 0, e->name, 0xF8588FFF);
-            DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x4B,
-                0x12, 0x15, 2, e->bio, 0xBEA0FF);
-        }
-        break;
-    }
-    }
-
-    entry = GetResourceSlot(3);
-    EnableBlendingA();
-    BindTextTexture(entry->boundIndex);
-    SetChannelParams(0, 0xF, 0, 0, 0, 1);
-    SetChannelParams(2, 0xF, 0, 0, 0, 1);
-    SetTevOrder(0, 0xFF, 0xFF, 4);
-    SetTexCoordGenCount(0);
-    DisableTexCoordGen(0, 1, 4, 0x3C);
-    SetTevOrder(0, 0, 0, 4);
-    SetTexCoordGenCount(1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    FlushChannelState();
-    SetTevPresetB(1);
-
-    {
-        f32 fc;
-        f32 fx = ctx->slots[8][1].current - 25.0f;
-        f32 fy;
-        fc = ctx->slots[8][2].current;
-        fy = ctx->slots[8][0].current - 15.0f;
-
-        DrawQuadAtCorners(&g_throwResultCornerRectB, 1,
-            (s32) -((7.0f * fc) - fy), (s32) -((6.0f * fc) - fx),
-            (s32) ((41.0f * fc) + fy), (s32) ((50.0f * fc) + fx));
-    }
-}
-
-/**
- * @note Address: 0x8006BC50
- * @note Size: 0xCC
- * @note Match: 100% (fuzzy)
- *
- * If `arg0`'s +0x93C alpha field (as a 0-255 byte) is nonzero, sets the
- * TEV preset then draws a fixed white quad with that alpha, offset by
- * `arg1`'s position (+0/+0x10) plus `arg0`'s +0x888/+0x898 offsets.
- * Real struct/field names unconfirmed; no caller found yet.
- */
-void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f32 depth) {
-    s32 dx, dy;
-
-    dx = (s32) (arg1[0] + ((ThrowResultScreen *) arg0)->pairs[3][0].current);
-    dy = (s32) (arg1[4] + ((ThrowResultScreen *) arg0)->pairs[3][1].current);
-    if ((s32) (255.0f * ((ThrowResultScreen *) arg0)->fades[1].current) != 0) {
-        SetTevPresetA(1);
-        DrawColoredQuadOffset(&g_offsetQuadRect, 1,
-            (u8) (s32) (255.0f * ((ThrowResultScreen *) arg0)->fades[1].current) | 0xFFFFFF00,
-            dx, dy);
-    }
-}
-
-/**
- * @note Address: 0x8006BD1C
- * @note Size: 0x7C
- * @note Match: 100.00% (fuzzy)
- *
- * Calls SetTevPresetB(1), then draws `g_offsetQuadRect` via
- * DrawQuadOffsetXY(&g_offsetQuadRect, 1, (s32)(b[0]+a->0x8a8),
- * (s32)(b[4]+a->0x8b8)) - a version of DrawStackedPanelText that also adds a scroll/camera-style offset (`a`'s own
- * +0x8a8/+0x8b8 floats) to the base position (`b`) before truncating -
- * similar offset family to this file's own DrawAlphaBlendedOffsetQuad
- * (+0x888/+0x898). One of g_throwMarkerDraws' entries.
- */
-void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    ThrowResultScreen *aB = a;
-    s32 dx = (s32) (b[0] + aB->pairs[4][0].current);
-    s32 dy = (s32) (b[4] + aB->pairs[4][1].current);
-
-    SetTevPresetB(1);
-    DrawQuadOffsetXY(&g_offsetQuadRect, 1, dx, dy);
-}
-
-/**
- * @note Address: 0x8006BD98
- * @note Size: 0x3AC
- * @note Match: 94.42% (fuzzy)
- *
- * Draws a window's frame at `pos` ((pos[0], pos[4]) is its top left): the nine
- * pieces of g_windowFrameRects (corners, edges and the fill) and, when the window's
- * fade value (+0x94C, 0 to 1) is not zero, the tinted overlay on top of them.
- * A table entry; the window object's other fields are not known yet.
- *
- * NonMatching: register numbering of the locals (the pieces' edge values), and
- * the int to float bias constant, which retail shares from the pool.
- */
-void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
-    s32 y;
-    s32 x;
-    s32 x2;
-    s32 y2;
-    s32 x3;
-    s32 left;
-    u32 right;
-    s32 bottom;
-    s32 top;
-    s32 lower;
-    f32 edge;
-
-    x = (s32) pos[0];
-    y = (s32) pos[4];
-    SetTevPresetB(1);
-    DrawQuadAtCorners(&g_windowFrameRects[0], 1, x + 0xA, y + 0x31, (s32) (((f32) (x + 0xA) + 440.0f) - 21.0f),
-                      (s32) (((f32) (y + 0x31) + 128.0f) - 58.0f));
-    x2 = x + 0x40;
-    y2 = y + 0x40;
-    DrawQuadAtCorners(&g_windowFrameRects[1], 1, x2, y, (s32) ((((f32) x2 + 440.0f) - 64.0f) - 32.0f), y2);
-    edge = ((f32) x + 440.0f) - 32.0f;
-    left = (s32) edge;
-    right = (s32) (32.0f + edge);
-    DrawQuadAtCorners(&g_windowFrameRects[2], 1, left, y, right, y2);
-    lower = (s32) ((((f32) y2 + 128.0f) - 64.0f) - 32.0f);
-    DrawQuadAtCorners(&g_windowFrameRects[3], 1, left, y2, right, lower);
-    edge = ((f32) y + 128.0f) - 32.0f;
-    top = (s32) edge;
-    bottom = (s32) (32.0f + edge);
-    DrawQuadAtCorners(&g_windowFrameRects[4], 1, left, top, right, bottom);
-    x3 = x + 0x20;
-    DrawQuadAtCorners(&g_windowFrameRects[5], 1, x3, top, (s32) ((((f32) x3 + 440.0f) - 32.0f) - 32.0f), bottom);
-    DrawQuadAtCorners(&g_windowFrameRects[6], 1, x, top, x3, bottom);
-    DrawQuadAtCorners(&g_windowFrameRects[7], 1, x, y2, x3, lower);
-    DrawQuadAtCorners(&g_windowFrameRects[8], 1, x, y, x2, y2);
-    if ((s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) != 0) {
-        SetTevPresetA(1);
-        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
-    }
-}
-
-/**
- * @note Address: 0x8006C144
- * @note Size: 0x3AC
- * @note Match: 94.42% (fuzzy)
- *
- * A byte-identical copy of DrawWindowFrame; the other table entry.
- */
-void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
-    s32 y;
-    s32 x;
-    s32 x2;
-    s32 y2;
-    s32 x3;
-    s32 left;
-    u32 right;
-    s32 bottom;
-    s32 top;
-    s32 lower;
-    f32 edge;
-
-    x = (s32) pos[0];
-    y = (s32) pos[4];
-    SetTevPresetB(1);
-    DrawQuadAtCorners(&g_windowFrameRects[0], 1, x + 0xA, y + 0x31, (s32) (((f32) (x + 0xA) + 440.0f) - 21.0f),
-                      (s32) (((f32) (y + 0x31) + 128.0f) - 58.0f));
-    x2 = x + 0x40;
-    y2 = y + 0x40;
-    DrawQuadAtCorners(&g_windowFrameRects[1], 1, x2, y, (s32) ((((f32) x2 + 440.0f) - 64.0f) - 32.0f), y2);
-    edge = ((f32) x + 440.0f) - 32.0f;
-    left = (s32) edge;
-    right = (s32) (32.0f + edge);
-    DrawQuadAtCorners(&g_windowFrameRects[2], 1, left, y, right, y2);
-    lower = (s32) ((((f32) y2 + 128.0f) - 64.0f) - 32.0f);
-    DrawQuadAtCorners(&g_windowFrameRects[3], 1, left, y2, right, lower);
-    edge = ((f32) y + 128.0f) - 32.0f;
-    top = (s32) edge;
-    bottom = (s32) (32.0f + edge);
-    DrawQuadAtCorners(&g_windowFrameRects[4], 1, left, top, right, bottom);
-    x3 = x + 0x20;
-    DrawQuadAtCorners(&g_windowFrameRects[5], 1, x3, top, (s32) ((((f32) x3 + 440.0f) - 32.0f) - 32.0f), bottom);
-    DrawQuadAtCorners(&g_windowFrameRects[6], 1, x, top, x3, bottom);
-    DrawQuadAtCorners(&g_windowFrameRects[7], 1, x, y2, x3, lower);
-    DrawQuadAtCorners(&g_windowFrameRects[8], 1, x, y, x2, y2);
-    if ((s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) != 0) {
-        SetTevPresetA(1);
-        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
-    }
-}
-
-/**
- * @note Address: 0x8006C4F0
- * @note Size: 0x90
- * @note Match: 100.00% (fuzzy)
- *
- * `a` is dead (retail's own body overwrites r3 before ever reading
- * it). Calls SetTevPresetB(1), then draws `g_splitFrameTextRects[0]` via
- * DrawQuadAtCorners with corners offset from the truncated
- * (round-toward-zero) x/y read from `b[0]`/`b[4]` (x+0x12,y+0xc,
- * x+0xd0,y+0x44), then draws `g_splitFrameTextRects[1]` via DrawQuadOffsetXY
- * using the same x/y unmodified. One of g_throwMarkerDraws' entries.
- */
-void DrawSplitFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 x = (s32) b[0];
-    s32 y = (s32) b[4];
-
-    SetTevPresetB(1);
-    DrawQuadAtCorners(&g_splitFrameTextRects[0], 1, x + 0x12, y + 0xc, x + 0xd0, y + 0x44);
-    DrawQuadOffsetXY(&g_splitFrameTextRects[1], 1, x, y);
-}
-
-/**
- * @note Address: 0x8006C580
- * @note Size: 0x10C
- * @note Match: 100.00% (fuzzy)
- *
- * A six-piece frame (a 200-wide left half, a 32-wide right cap): left cap,
- * body strip, bottom-left corner, top of the right half, its strip and its
- * bottom corner, all placed from the truncated x/y in `b[0]`/`b[4]`. `a` is dead.
- */
-void DrawSplitFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 bottom;
-    s32 mid;
-    s32 shelf;
-    s32 x;
-    s32 y;
-
-    x = (s32) b[0];
-    y = (s32) b[4];
-
-    SetTevPresetB(1);
-    DrawQuadOffsetXY(&g_splitFrameRects[0], 1, x, y);
-    shelf = y + 0x20;
-    /* mid and bottom are first assigned inside the call, which is where retail
-     * computes them (after the next quad address is formed). */
-    DrawQuadAtCorners(&g_splitFrameRects[1], 1, x, shelf, mid = x + 0xC8, bottom = y + 0x38);
-    DrawQuadOffsetXY(&g_splitFrameRects[2], 1, x, bottom);
-    DrawQuadOffsetXY(&g_splitFrameRects[3], 1, mid, y);
-    DrawQuadAtCorners(&g_splitFrameRects[4], 1, mid, shelf, x + 0xE8, bottom);
-    DrawQuadOffsetXY(&g_splitFrameRects[5], 1, mid, bottom);
-}
-
-/**
- * @note Address: 0x8006C68C
- * @note Size: 0x90
- * @note Match: 100.00% (fuzzy)
- *
- * Byte-shape twin of DrawSplitFrameText:
- * `a` is dead. Calls SetTevPresetB(1), then draws
- * `g_wideFrameTextRects[0]` via DrawQuadAtCorners with corners offset from the
- * truncated (round-toward-zero) x/y read from `b[0]`/`b[4]`
- * (x+0x12,y+0xc,x+0x157,y+0x44), then draws `g_wideFrameTextRects[1]` via
- * DrawQuadOffsetXY using the same x/y unmodified. One of g_throwMarkerDraws' entries.
- */
-void DrawWideFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 x = (s32) b[0];
-    s32 y = (s32) b[4];
-
-    SetTevPresetB(1);
-    DrawQuadAtCorners(&g_wideFrameTextRects[0], 1, x + 0x12, y + 0xc, x + 0x157, y + 0x44);
-    DrawQuadOffsetXY(&g_wideFrameTextRects[1], 1, x, y);
-}
-
-/**
- * @note Address: 0x8006C71C
- * @note Size: 0xB8
- * @note Match: 100.00% (fuzzy)
- *
- * A three-piece wide frame (top cap, a 0x170-wide strip, bottom cap) placed
- * from the truncated x/y in `b[0]`/`b[4]`. `a` is dead.
- */
-void DrawWideFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 bottom;
-    s32 x = (s32) b[0];
-    s32 y = (s32) b[4];
-
-    SetTevPresetB(1);
-    DrawQuadOffsetXY(&g_wideFrameRects[0], 1, x, y);
-    bottom = y + 0x38;
-    DrawQuadAtCorners(&g_wideFrameRects[1], 1, x, y + 0x20, x + 0x170, bottom);
-    DrawQuadOffsetXY(&g_wideFrameRects[2], 1, x, bottom);
-}
-
-/**
- * @note Address: 0x8006C7D4
- * @note Size: 0xFC
- * @note Match: 100.00% (fuzzy)
- *
- * A three-piece frame (left cap, strip, right cap) with an icon on it: the
- * icon is the second picture unless the byte at a[0xB] is 1.
- */
-void DrawFrameWithIconUnlessOne(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 x = (s32) b[0];
-    s32 y = (s32) b[4];
-    s32 right;
-
-    SetTevPresetB(1);
-    DrawQuadOffsetXY(&g_iconFrameRects[0], 1, x, y);
-    right = x + 0x78;
-    DrawQuadAtCorners(&g_iconFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x2F);
-    DrawQuadOffsetXY(&g_iconFrameRects[2], 1, right, y);
-    SetTevPresetB(1);
-    DrawQuadOffsetXY(&g_frameIconsUnlessOne[((u8 *) a)[0xB] != 1], 1, x + 0x1C, y + 0xC);
-}
-
-/**
- * @note Address: 0x8006C8D0
- * @note Size: 0xF8
- * @note Match: 100.00% (fuzzy)
- *
- * The same three-piece frame as DrawFrameWithIconUnlessOne, with an icon that is the first
- * picture when the byte at a[0xB] is 0 and the second otherwise.
- */
-void DrawFrameWithIconWhenSet(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 x = (s32) b[0];
-    s32 y = (s32) b[4];
-    s32 right;
-
-    SetTevPresetB(1);
-    DrawQuadOffsetXY(&g_iconFrameRects[0], 1, x, y);
-    right = x + 0x78;
-    DrawQuadAtCorners(&g_iconFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x2F);
-    DrawQuadOffsetXY(&g_iconFrameRects[2], 1, right, y);
-    SetTevPresetB(1);
-    DrawQuadOffsetXY(&g_frameIconsWhenSet[((u8 *) a)[0xB] != 0], 1, x + 0x1C, y + 0xC);
-}
-
-/**
- * @note Address: 0x8006C9C8
- * @note Size: 0xC0
- * @note Match: 100.00% (fuzzy)
- *
- * A three-piece frame (left cap, 0x68-wide strip, right cap) placed one pixel
- * up and left of the truncated x/y in `b[0]`/`b[4]`. `a` is dead.
- */
-void DrawSmallFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 y;
-    s32 x;
-    s32 right;
-
-    x = (s32) b[0] - 1;
-    y = (s32) b[4] - 1;
-
-    SetTevPresetB(1);
-    DrawQuadOffsetXY(&g_smallFrameRects[0], 1, x, y);
-    right = x + 0x80;
-    DrawQuadAtCorners(&g_smallFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x37);
-    DrawQuadOffsetXY(&g_smallFrameRects[2], 1, right, y);
-}
-
-/**
- * @note Address: 0x8006CA88
- * @note Size: 0x6C
- * @note Match: 100.00% (fuzzy)
- *
- * `a` is dead (retail's own body overwrites r3 before ever reading it).
- * Calls SetTevPresetB(1), then draws `g_stackedPanelTextRect` via
- * DrawQuadOffsetXY(&g_stackedPanelTextRect, 1, (s32)b[0], (s32)b[4]) - the 2
- * float-to-int truncated (round-toward-zero) offsets read from `b`.
- * One of g_throwMarkerDraws' entries.
- */
-void DrawStackedPanelText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 dx = (s32) b[0];
-    s32 dy = (s32) b[4];
-
-    SetTevPresetB(1);
-    DrawQuadOffsetXY(&g_stackedPanelTextRect, 1, dx, dy);
-}
-
-/**
- * @note Address: 0x8006CAF4
- * @note Size: 0x88
- * @note Match: 100.00% (fuzzy)
- *
- * `a` is dead (retail's own body overwrites r3 before ever reading it).
- * Calls SetTevPresetB(1), then draws both rects of
- * `g_stackedPanelRects` (a 2-element array) via DrawQuadOffsetXY, each with
- * the same truncated (round-toward-zero) offsets read from `b[0]`/
- * `b[4]` (except the 2nd call's dy offset has 0x30 added). One of g_throwMarkerDraws' entries.
- */
-void DrawStackedPanel(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 dx = (s32) b[0];
-    s32 dy = (s32) b[4];
-
-    SetTevPresetB(1);
-    DrawQuadOffsetXY(&g_stackedPanelRects[0], 1, dx, dy);
-    DrawQuadOffsetXY(&g_stackedPanelRects[1], 1, dx, dy + 0x30);
-}
-
-/**
- * @note Address: 0x8006CB7C
- * @note Size: 0x174
- * @note Match: 100% (fuzzy)
- *
- * Steps 3 independent accumulators forward by `dt` in fixed
- * `0.033333335f` (~1/30s) increments, each running until its own
- * accumulator drops to 0.0f:
- * 1. Every tick, calls `TickApproachIntegratorWidget` on 5 approach-integrators (0x10
- *    bytes apart) in each of 9 groups (0x50 bytes apart) starting at
- *    `ctx+0x558` - a 9x5 grid of value-approach integrators.
- * 2. Every tick, calls `TickApproachIntegratorWidget` on 2 approach-integrators (0x10
- *    bytes apart) in each of 8 groups (0x20 bytes apart) starting at
- *    `ctx+0x828`.
- * 3. Every tick, calls `TickApproachIntegratorWidget` on 3 approach-integrators (0x10
- *    bytes apart) starting at `ctx+0x92C`, and after each call reads
- *    that integrator's own current value back out, scales it by
- *    `255.0f` (255.0f, the UNORM8 color-channel scale), and
- *    stores the truncated result as a byte into `ctx[0x928 + i]` -
- *    3 quantized RGB color-channel bytes derived from 3 smoothly-
- *    animated float channels.
- *
- * The outer `threshold`/`step`/`acc` locals must stay declared in
- * that order, and the 3rd block needs its own separate
- * `blockStep`/`blockThreshold` locals rather than reusing the outer
- * pair - both are load-bearing register-allocation constraints, not
- * style choices.
- */
-void TickChannelApproachValues(ThrowResultScreen *ctx, f32 dt) {
-    u8 *base = (u8 *) ctx;
-    f32 threshold;
-    f32 step;
-    f32 acc;
-
-    acc = dt;
-    step = 0.033333335f;
-    threshold = 0.0f;
-    while (acc > threshold) {
-        s32 i = 0;
-        ApproachValue *group = ctx->slots[0];
-
-        for (; i < 9; i++) {
-            TickApproachIntegratorWidget(&group[0]);
-            TickApproachIntegratorWidget(&group[1]);
-            TickApproachIntegratorWidget(&group[2]);
-            TickApproachIntegratorWidget(&group[3]);
-            TickApproachIntegratorWidget(&group[4]);
-            group += 5;
-        }
-        acc -= step;
-    }
-
-    acc = dt;
-    step = 0.033333335f;
-    threshold = 0.0f;
-    while (acc > threshold) {
-        s32 i = 0;
-        ApproachValue *group = ctx->pairs[0];
-
-        for (; i < 8; i++) {
-            TickApproachIntegratorWidget(&group[0]);
-            TickApproachIntegratorWidget(&group[1]);
-            group += 2;
-        }
-        acc -= step;
-    }
-
-    {
-        f32 scale = 255.0f;
-        f32 blockStep = 0.033333335f;
-        f32 blockThreshold = 0.0f;
-        while (dt > blockThreshold) {
-            s32 i = 0;
-            ApproachValue *entry = ctx->fades;
-
-            for (; i < 3; i++) {
-                TickApproachIntegratorWidget(entry);
-                ctx->fadeAlpha[i] = (s8) (scale * entry->current);
-                entry++;
-            }
-            dt -= blockStep;
-        }
-    }
-}
-
-/**
- * @note Address: 0x8006CCF0
- * @note Size: 0x144
- * @note Match: 100% (fuzzy)
- *
- * Starts the throw-result screen on the record `sub` (ctx+0x808 of the
- * attract/level state): clears its +0xB..+0xD bytes, has ResetThrowResultBoardLayout set up
- * its later phase, then either resets the layout through
- * ResetThrowResultLayoutPhase1 (when the active player's record has byte
- * +0x14 set, or the level was left for reason 2, 4 or 5) or lays out the
- * caption board at its resting positions. Finally sets up the pad's repeat
- * state, marks the screen started and plays UI sound 0x187.
- *
- * The active player's sub-record (the 0xA0-byte records start at
- * g_levelData+0x14 in this view) is indexed as an array of 0xA0-byte rows:
- * that spelling keeps the +0x14 as a displacement like retail. NonMatching
- * only for the int-to-float bias double, which lives in the pool shared
- * with the neighbouring throw-result functions.
- */
-void StartThrowResultScreen(ThrowResultScreen *sub) {
-    u8 *s = (u8 *) sub;
-
-    sub->field00D = 0;
-    sub->field00C = 0;
-    sub->field00B = 0;
-    ResetThrowResultBoardLayout(sub);
-    if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 ||
-        (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
-        ResetThrowResultLayoutPhase1(sub);
-    } else {
-        sub->phase = 0;
-        sub->pairs[0][0].target = 206.0f;
-        sub->pairs[0][1].target = 125.0f;
-        sub->pairs[0][1].rate = 0.1f;
-        sub->pairs[0][0].rate = 0.1f;
-        sub->pairs[1][0].target = 244.0f;
-        sub->pairs[1][1].target = 223.0f;
-        sub->pairs[1][1].rate = 0.3f;
-        sub->pairs[1][0].rate = 0.3f;
-        sub->pairs[2][0].target = 244.0f;
-        sub->pairs[2][1].target = 276.0f;
-        sub->pairs[2][1].rate = 0.2f;
-        sub->pairs[2][0].rate = 0.2f;
-        sub->slots[8][0].target = 371.0f;
-        sub->slots[8][1].target = 271.0f + (f32) (sub->field00B * 0x35);
-        sub->slots[8][4].target = 255.0f;
-    }
-    ConfigurePadRepeatState(1, 0xF, 8, 4);
-    sub->started = 1;
-    PlayUISound(0x187);
-}
-
-/**
- * @note Address: 0x8006CE34
- * @note Size: 0x328
- * @note Match: 98.91% (fuzzy)
- *
- * NonMatching: retail batches several `.sdata2` float loads together
- * near the top of the function; this compile interleaves the same loads
- * with their stores instead - same values/logic, genuinely reordered
- * (confirmed via a truly standalone isolated compile, outside this
- * file's own fusion entirely, reproducing the identical instruction
- * shape - this predates the fusion and isn't a TU-sharing side effect).
- * Not chased further given the scale of the reorder.
- *
- * Attract Mode throw-result sub-state 2's own "reset visual layout"
- * helper - initializes the caption/board animation-tween fields of the
- * `sub` block (the same `ctx+0x808` working record fn_80069BE0's own
- * dispatch operates on) to their resting positions/colors, and rolls 3
- * pairs of `MTRandom()`-based random offsets (masked to 0x7FFF, scaled by
- * `9.155553e-06f`) for what looks like 3 independently-jittered visual
- * elements (score/streak/combo readouts, exact real-world label
- * unconfirmed). Sets `phase` and `layoutKind` to 2 (the pair
- * UpdateSuddenDeathThrowResult and DrawAttractModeThrowMarkerBoard switch
- * on). Confirmed via m2c (build/GKREB2/asm/auto_01_8006CCF0_text.s).
- *
- * INVESTIGATED 2026-09-06 (full ground-truth disasm pass, same session as
- * the sibling ResetThrowResultLayoutPhase1): 2 real structural gaps found and fixed here
- * (69.2% -> 74.7% fuzzy match):
- *   1) The first cut cached `g_levelData` once at function scope; retail
- *      re-reads it fresh independently in the 2 later blocks that use it
- *      (`ctx` is now scoped to each block, matching ResetThrowResultLayoutPhase1's own
- *      identical fix).
- *   2) 8 of this function's own repeated `.sdata2` float constants are
- *      genuinely reused WITHIN the same pre-`MTRandom()`-call batch (no
- *      intervening call), so retail caches them into locals too - fixed
- *      to match. The constants reused ACROSS separate `MTRandom()` calls
- *      (`20.0f`/`247.0f`/`1.0f`/`255.0f`/etc)
- *      are genuinely NOT cached by retail either - `MTRandom()` clobbers
- *      volatile FP registers, so retail reloads those fresh every time
- *      too; this file's plain repeated-literal reads for those were
- *      already correct and needed no change.
- * A small statement-reorder (permuter-found, real - re-verified against
- * report.json's fuzzy_match_percent, not just the permuter's own score)
- * closed one more gap. Remaining raw word diffs are pure register/
- * scheduling residuals. NonMatching.
- */
-void ResetThrowResultLayoutPhase2(ThrowResultScreen *sub) {
-    u8 *s = (u8 *) sub;
-    u32 r0, r1;
-    f32 kA;
-    f32 kC;
-    f32 kE;
-    f32 kH;
-    f32 kJ;
-    f32 kK;
-    f32 kM;
-    f32 kN;
-
-    sub->phase = 2;
-    sub->layoutKind = 2;
-    kA = 126.0f;
-    sub->pairs[0][0].target = kA;
-    sub->pairs[0][1].target = 106.0f;
-    kC = 0.4f;
-    sub->pairs[0][1].rate = kC;
-    sub->pairs[0][0].rate = kC;
-    sub->pairs[2][0].target = 345.0f;
-    sub->pairs[2][1].target = kA;
-    kE = 0.3f;
-    sub->pairs[2][1].rate = kE;
-    sub->pairs[2][0].rate = kE;
-    sub->pairs[1][0].target = 244.0f;
-    sub->pairs[1][1].target = 500.0f;
-    kH = 0.5f;
-    sub->pairs[1][1].rate = kH;
-    sub->pairs[1][0].rate = kH;
-    sub->pairs[4][0].current = 650.0f;
-    kJ = 207.0f;
-    sub->pairs[4][1].current = kJ;
-    sub->pairs[4][0].target = kJ;
-    sub->pairs[4][1].target = kJ;
-    kK = 298.0f;
-    sub->pairs[4][1].rate = kE;
-    sub->pairs[4][0].rate = kE;
-    sub->pairs[6][0].current = -450.0f;
-    sub->pairs[6][1].current = kK;
-    sub->pairs[6][0].target = 136.0f;
-    sub->pairs[6][1].target = kK;
-    kM = 0.2f;
-    sub->pairs[6][1].rate = kM;
-    sub->pairs[6][0].rate = kM;
-    kN = 251.0f;
-    sub->slots[5][0].target = kN;
-    sub->slots[5][0].current = kN;
-    sub->slots[5][1].current = 20.0f;
-    sub->slots[5][1].target = 247.0f;
-    sub->slots[5][2].target = 1.0f;
-
-    r0 = MTRandom() & 0x7FFF;
-    sub->slots[5][1].rate = (9.155553e-06f * (f32) r0) + 0.2f;
-    r1 = MTRandom() & 0x7FFF;
-    sub->slots[5][2].rate = (9.155553e-06f * (f32) r1) + 0.2f;
-
-    sub->slots[5][4].target = 255.0f;
-    sub->slots[6][0].target = 318.0f;
-    sub->slots[6][0].current = 318.0f;
-    sub->slots[6][1].current = 20.0f;
-    sub->slots[6][1].target = 247.0f;
-    sub->slots[6][2].target = 1.0f;
-
-    r0 = MTRandom() & 0x7FFF;
-    sub->slots[6][1].rate = (9.155553e-06f * (f32) r0) + 0.2f;
-    r1 = MTRandom() & 0x7FFF;
-    sub->slots[6][2].rate = (9.155553e-06f * (f32) r1) + 0.2f;
-
-    sub->slots[6][4].target = 255.0f;
-    sub->slots[7][0].target = 385.0f;
-    sub->slots[7][0].current = 385.0f;
-    sub->slots[7][1].current = 20.0f;
-    sub->slots[7][1].target = 247.0f;
-    sub->slots[7][2].target = 1.0f;
-
-    r0 = MTRandom() & 0x7FFF;
-    sub->slots[7][1].rate = (9.155553e-06f * (f32) r0) + 0.2f;
-    r1 = MTRandom() & 0x7FFF;
-    sub->slots[7][2].rate = (9.155553e-06f * (f32) r1) + 0.2f;
-
-    sub->slots[7][4].target = 255.0f;
-    sub->slots[8][0].target = 282.0f + (f32) (sub->field00D * 0x43);
-    sub->slots[8][1].target = 281.0f;
-
-    {
-        u8 *ctx = (u8 *) g_levelData;
-
-        if (sub->field00D == ((LevelData *) ctx)->playerStates[((LevelData *) ctx)->activePlayer].frogInPlay) {
-            sub->fades[2].target = 1.0f;
-            sub->fades[2].rate = 0.4f;
-        } else {
-            sub->fades[2].target = 0.0f;
-            sub->fades[2].rate = 0.3f;
-        }
-    }
-
-    {
-        LevelData *level = g_levelData;
-        f32 v = (f32) ((level->playerStates[level->activePlayer].frogInPlay * 0x43) + 9);
-        sub->pairs[5][0].target = v;
-        sub->pairs[5][0].current = v;
-    }
-}
-
-/**
- * @note Address: 0x8006D15C
- * @note Size: 0x340
- * @note Match: 99.12% (fuzzy)
- *
- * NonMatching: same reordered-loads-vs-stores shape as the sibling
- * ResetThrowResultLayoutPhase2 above (confirmed via a truly standalone
- * isolated compile that this predates the file's own fusion) - not
- * chased further.
- *
- * Attract Mode throw-result sub-state 1's own "reset visual layout"
- * helper - the sibling of ResetThrowResultLayoutPhase2 (sub-state 2's own version, see
- * that file's own comment) chosen instead whenever the working record's
- * `unkB` byte is 0 (see fn_80069BE0's own dispatch). Sets `sub->unk9 = 1`
- * / `sub->unkA = 1`, resets the same caption/board tween fields to their
- * resting layout, then fills a 5-entry, 0x50-byte-stride record array at
- * `sub+0x558` (the same array shape fn_80069BE0's own sub-state-0
- * initializer fills) with a `0xB4 + i*0x43` ramp position and 2
- * `MTRandom()`-jittered offsets per entry - a 5-item "recent throws"
- * board reset. Confirmed via m2c
- * (build/GKREB2/asm/auto_01_8006CCF0_text.s).
- *
- * INVESTIGATED 2026-09-06 (full ground-truth disasm pass, not just
- * register tuning): the m2c first cut had 4 real structural gaps, all
- * fixed here (63.2% -> 78.5% fuzzy match):
- *   1) Retail caches ~13 repeated `.sdata2` float constants into 8
- *      callee-saved FP registers (f24-f31) across the whole function -
- *      the first cut re-read each global fresh at every use, so MWCC
- *      never needed the extra saved registers and the whole frame size
- *      (0x60 vs retail's real 0xC0) diverged from byte 0. Fixed by
- *      caching each 2+-use constant into a local matching retail's own
- *      reuse pattern.
- *   2) The first cut cached `g_levelData` once at function scope; retail
- *      re-reads it fresh independently in the 2 later blocks that use
- *      it (`ctx` is now scoped to each block).
- *   3) `*(u8 *) (rec + slot + 0x85)` compiled to an indexed `lbzx` load
- *      instead of retail's direct-immediate-offset `lbz` - fixed by
- *      materializing `rec + slot` as its own pointer (`recSlot`) first.
- *      The `rec`/`remaining`/`thisOne` naming (and the kind-0..4 logic
- *      itself) is independently cross-confirmed against the identical
- *      block in game/UpdateSuddenDeathThrowResult.c (the
- *      `PAD_BUTTON_A` case), which spells out the exact same computation
- *      with those exact variable roles.
- *   4) The first cut computed `(f32) pos` twice per loop iteration
- *      (once for `entry+0`, once for `entry+4`); retail computes it once
- *      and stores the same converted value to both offsets.
- * Remaining ~104 raw word diffs are pure register/scheduling residuals
- * (permuter-attempted; every found candidate at the best score replaced
- * the loop-carried `entry` pointer with a fixed pre-loop address for one
- * of the loop's stores - a genuine runtime bug, not a real fix, so
- * rejected). NonMatching.
- */
-void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
-    u8 *s = (u8 *) sub;
-    s32 pos;
-    ApproachValue *entry;
-    s32 i;
-    f32 kBoardEnd;
-    f32 kBoardRestY;
-    f32 kZero;
-    f32 kCaptionOff;
-    f32 kBoardOffX;
-    f32 kBoardOffY;
-    f32 kJitterAdd;
-    f32 kA10;
-    f32 kA14;
-    f32 kA24;
-    f32 kMul;
-    f32 kA44;
-
-    sub->phase = 1;
-    sub->layoutKind = 1;
-    kBoardEnd = 126.0f;
-    sub->pairs[0][0].target = kBoardEnd;
-    sub->pairs[0][1].target = 106.0f;
-    kBoardRestY = 0.4f;
-    sub->pairs[0][1].rate = kBoardRestY;
-    sub->pairs[0][0].rate = kBoardRestY;
-    sub->pairs[1][0].target = 345.0f;
-    sub->pairs[1][1].target = kBoardEnd;
-    kZero = 0.3f;
-    sub->pairs[1][1].rate = kZero;
-    sub->pairs[1][0].rate = kZero;
-    sub->pairs[2][0].target = 244.0f;
-    sub->pairs[2][1].target = 500.0f;
-    kCaptionOff = 0.5f;
-    sub->pairs[2][1].rate = kCaptionOff;
-    sub->pairs[2][0].rate = kCaptionOff;
-    sub->pairs[3][0].current = 650.0f;
-    kBoardOffX = 207.0f;
-    sub->pairs[3][1].current = kBoardOffX;
-    sub->pairs[3][0].target = 136.0f;
-    sub->pairs[3][1].target = kBoardOffX;
-    sub->pairs[3][1].rate = kZero;
-    sub->pairs[3][0].rate = kZero;
-    sub->pairs[6][0].current = -450.0f;
-    kBoardOffY = 298.0f;
-    sub->pairs[6][1].current = kBoardOffY;
-    sub->pairs[6][0].target = 96.0f;
-    sub->pairs[6][1].target = kBoardOffY;
-    kJitterAdd = 0.2f;
-    sub->pairs[6][1].rate = kJitterAdd;
-    sub->pairs[6][0].rate = kJitterAdd;
-
-    entry = sub->slots[0];
-    pos = 0xB4;
-    kA10 = 20.0f;
-    kA14 = 247.0f;
-    kA24 = 1.0f;
-    kMul = 9.155553e-06f;
-    kA44 = 255.0f;
-    for (i = 0; i < 5; i++) {
-        f32 posF = (f32) pos;
-        entry[0].target = posF;
-        entry[0].current = posF;
-        entry[1].current = kA10;
-        entry[1].target = kA14;
-        entry[2].target = kA24;
-        entry[1].rate = (kMul * (f32) (MTRandom() & 0x7FFF)) + kJitterAdd;
-        entry[2].rate = (kMul * (f32) (MTRandom() & 0x7FFF)) + kJitterAdd;
-        entry[4].target = kA44;
-        pos += 0x43;
-        entry += 5;
-    }
-
-    sub->slots[8][0].target = 211.0f + (f32) (sub->field00C * 0x43);
-    sub->slots[8][1].target = 281.0f;
-    sub->slots[8][4].target = 255.0f;
-
-    {
-        LevelData *level = g_levelData;
-        u8 slot = sub->field00C;
-        PlayerState *player = &level->playerStates[level->activePlayer];
-        s32 remaining = player->thrownCount - 1;
-        s32 thisOne = player->stockedItems[slot] - 1;
-        s32 kind;
-
-        if (thisOne < 0) {
-            kind = 4;
-        } else if (thisOne < 3) {
-            kind = 0;
-        } else if (remaining < 0) {
-            kind = 1;
-        } else if (remaining == (s32) slot) {
-            kind = 2;
-        } else {
-            kind = 3;
-        }
-
-        if (kind == 4) {
-            sub->fades[2].target = 1.0f;
-            sub->fades[2].rate = 0.4f;
-        } else {
-            sub->fades[2].target = 0.0f;
-            sub->fades[2].rate = 0.3f;
-        }
-    }
-
-    {
-        LevelData *level = g_levelData;
-        s32 thrownCount = level->playerStates[level->activePlayer].thrownCount;
-
-        if (thrownCount != 0) {
-            f32 v = (f32) (((thrownCount - 1) * 0x43) + 9);
-            sub->fades[1].target = 1.0f;
-            sub->fades[1].rate = 0.4f;
-            sub->pairs[7][0].current = sub->pairs[7][0].target = v;
-        } else {
-            sub->fades[1].target = 0.0f;
-            sub->fades[1].rate = 0.3f;
-        }
-    }
-}
-
-/**
- * @note Address: 0x8006D49C
- * @note Size: 0xE0
- * @note Match: 100.00% (fuzzy)
- *
- * When a level is left for reason 0, 1, 3 or 7, copies the customization
- * bytes (+0x71..+0x75) of the first of the four player records (0xA0 bytes
- * each, from g_levelData+0x14) whose byte +3 is clear into the current save
- * slot's `look`. `screen` is not read; callers pass their level's throw
- * result screen.
- */
-void CopyPlayerCustomization(ThrowResultScreen *screen) {
-    PlayerState *found = NULL;
-    PlayerState *rec = g_levelData->playerStates;
-    SaveSlotData *slot = g_currentSaveSlot;
-    s32 i;
-
-    for (i = 0; i < 4; i++, rec++) {
-        if (found == NULL && rec->character == 0) {
-            found = rec;
-        }
-    }
-    switch (g_levelTransitionParams.exitReason) {
-    case 0:
-    case 1:
-    case 3:
-    case 7:
-        if (found != NULL) {
-            slot->stockedItems[0] = found->stockedItems[0];
-            slot->stockedItems[1] = found->stockedItems[1];
-            slot->stockedItems[2] = found->stockedItems[2];
-            slot->stockedItems[3] = found->stockedItems[3];
-            slot->stockedItems[4] = found->stockedItems[4];
-        }
-        break;
-    }
-}
-
-/**
- * @note Address: 0x8006D57C
- * @note Size: 0x190
- * @note Match: 98.0% (fuzzy)
- *
- * Sets up the throw-result screen's record `sub` (the one at ctx+0x808):
- * lays out the seven action prompts of the language's VS-setup string table
- * (the five item actions, then the two frog actions; strings 13 to 19) into
- * its seven glyph blocks of 0xC0 bytes from +0x18, keeping each block's cell
- * count at +0xE. Every player record (four, 0xA0 bytes apart from
- * g_levelData+0x14) then has its thrownCount (+0x77) and frogInPlay (+0x7C)
- * cleared, and the first free one (its +3 byte zero) gets the current save
- * slot's look bytes and its three preset bytes when the level was left for
- * reason 0, 1 or 3. Finally runs ResetThrowResultBoardLayout on `sub` and clears its first
- * two words.
- *
- * NonMatching: two independent register moves (the label cursor and the free
- * record's zero) come in the opposite order; nothing else differs.
- */
-void InitThrowResultScreen(ThrowResultScreen *sub) {
-    PlayerState *record;
-    PlayerState *freeRecord = NULL;
-    SaveSlotData *slot = g_currentSaveSlot;
-    u8 *board = (u8 *) sub;
-    u8 *label = board;
-    s32 i;
-
-    /* the five item prompts are followed directly by the two frog prompts */
-    for (i = 0; i < 7; i++, label += 0xC0) {
-        board[0xE + i] = LayoutGlyphCells((GlyphCell *) (label + 0x18), (char *) g_activeVsSetupStringTable->itemActionPrompt[i], 0x42, 0x14);
-    }
-    record = g_levelData->playerStates;
-    for (i = 0; i < 4; i++, record++) {
-        if (freeRecord == NULL && record->character == 0) {
-            freeRecord = record;
-        }
-        record->thrownCount = 0;
-        record->frogInPlay = 0;
-    }
-    switch (g_levelTransitionParams.exitReason) {
-    case 2:
-        break;
-    case 0:
-    case 1:
-    case 3:
-        if (freeRecord != NULL) {
-            freeRecord->stockedItems[0] = slot->stockedItems[0];
-            freeRecord->stockedItems[1] = slot->stockedItems[1];
-            freeRecord->stockedItems[2] = slot->stockedItems[2];
-            freeRecord->stockedItems[3] = slot->stockedItems[3];
-            freeRecord->stockedItems[4] = slot->stockedItems[4];
-            freeRecord->frogIds[0] = slot->partyFrogs[0];
-            freeRecord->frogIds[1] = slot->partyFrogs[1];
-            freeRecord->frogIds[2] = slot->partyFrogs[2];
-        }
-        break;
-    }
-    ResetThrowResultBoardLayout(sub);
-    sub->field004 = 0;
-    sub->field000 = 0;
-}
-
-/**
- * @note Address: 0x8006D70C
- * @note Size: 0x4F4
- * @note Match: 94.15% (fuzzy)
- *
- * Sets the throw-result board `sub` (ctx+0x808) to its resting layout: the
- * screen positions, scales and fades of its widgets in pairs of a current
- * value and its target, followed by the eight tween slots from +0x558 (0x50
- * bytes each, the first five laid out 0x96 apart from x = 20, the rest
- * 0x118 apart from x = 40). Board layout kind (+0xA) is 1 when the active
- * player's record is in use or the level was left for reason 2, 4 or 5, and
- * 0 otherwise; the two kinds differ in the position and size of the top
- * widgets.
- *
- * NonMatching: scheduling - retail loads a batch of the layout constants
- * ahead of the stores where this compile interleaves them - and the int to
- * float bias constant is this compile's own copy (the pool is shared with
- * ResetThrowResultLayoutPhases).
- */
-void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
-    u8 *s = (u8 *) sub;
-    ApproachValue *slot;
-    s32 i;
-    f32 x;
-
-    if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 || (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
-        sub->layoutKind = 1;
-        x = 211.0f + (f32) (sub->field00C * 0x43);
-        sub->slots[8][0].target = x;
-        sub->slots[8][0].current = x;
-        sub->slots[8][1].target = 281.0f;
-        sub->slots[8][1].current = 281.0f;
-        sub->pairs[0][0].target = -250.0f;
-        sub->pairs[0][0].current = -250.0f;
-        sub->pairs[0][1].target = 106.0f;
-        sub->pairs[0][1].current = 106.0f;
-        sub->pairs[0][1].threshold = 1.0f;
-        sub->pairs[0][0].threshold = 1.0f;
-        sub->pairs[1][0].target = 650.0f;
-        sub->pairs[1][0].current = 650.0f;
-        sub->pairs[1][1].target = 126.0f;
-        sub->pairs[1][1].current = 126.0f;
-        sub->pairs[1][1].threshold = 1.0f;
-        sub->pairs[1][0].threshold = 1.0f;
-        sub->pairs[2][0].current = 650.0f;
-        sub->pairs[2][0].current = 650.0f;
-        sub->pairs[2][1].current = 500.0f;
-        sub->pairs[2][1].current = 500.0f;
-        sub->pairs[2][1].threshold = 1.0f;
-        sub->pairs[2][0].threshold = 1.0f;
-    } else {
-        sub->layoutKind = 0;
-        x = 271.0f + (f32) (sub->field00B * 0x35);
-        sub->slots[8][0].target = 371.0f;
-        sub->slots[8][0].current = 371.0f;
-        sub->slots[8][1].target = x;
-        sub->slots[8][1].current = x;
-        sub->pairs[0][0].target = 206.0f;
-        sub->pairs[0][0].current = 206.0f;
-        sub->pairs[0][1].target = -150.0f;
-        sub->pairs[0][1].current = -150.0f;
-        sub->pairs[0][1].threshold = 1.0f;
-        sub->pairs[0][0].threshold = 1.0f;
-        sub->pairs[1][0].target = 244.0f;
-        sub->pairs[1][0].current = 244.0f;
-        sub->pairs[1][1].target = 500.0f;
-        sub->pairs[1][1].current = 500.0f;
-        sub->pairs[1][1].threshold = 1.0f;
-        sub->pairs[1][0].threshold = 1.0f;
-        sub->pairs[2][0].target = 244.0f;
-        sub->pairs[2][0].current = 244.0f;
-        sub->pairs[2][1].target = 500.0f;
-        sub->pairs[2][1].current = 500.0f;
-        sub->pairs[2][1].threshold = 1.0f;
-        sub->pairs[2][0].threshold = 1.0f;
-    }
-    sub->pairs[3][0].target = 650.0f;
-    sub->pairs[3][0].current = 650.0f;
-    sub->pairs[3][1].target = 207.0f;
-    sub->pairs[3][1].current = 207.0f;
-    sub->pairs[3][1].threshold = 1.0f;
-    sub->pairs[3][0].threshold = 1.0f;
-    sub->pairs[6][0].target = -450.0f;
-    sub->pairs[6][0].current = -450.0f;
-    sub->pairs[6][1].target = 298.0f;
-    sub->pairs[6][1].current = 298.0f;
-    sub->pairs[6][1].threshold = 1.0f;
-    sub->pairs[6][0].threshold = 1.0f;
-    sub->pairs[7][0].target = 9.0f;
-    sub->pairs[7][0].current = 9.0f;
-    sub->pairs[7][1].target = -20.0f;
-    sub->pairs[7][1].current = -20.0f;
-    sub->pairs[7][1].threshold = 1.0f;
-    sub->pairs[7][0].threshold = 1.0f;
-    sub->pairs[5][0].target = 9.0f;
-    sub->pairs[5][0].current = 9.0f;
-    sub->pairs[5][1].target = -20.0f;
-    sub->pairs[5][1].current = -20.0f;
-    sub->pairs[5][1].threshold = 1.0f;
-    sub->pairs[5][0].threshold = 1.0f;
-    sub->pairs[4][0].target = 650.0f;
-    sub->pairs[4][0].current = 650.0f;
-    sub->pairs[4][1].target = 207.0f;
-    sub->pairs[4][1].current = 207.0f;
-    sub->pairs[4][1].threshold = 1.0f;
-    sub->pairs[4][0].threshold = 1.0f;
-    sub->fades[0].rate = 0.0f;
-    sub->fades[0].target = 0.0f;
-    sub->fades[0].current = 0.0f;
-    sub->fades[0].threshold = 0.003921569f;
-    sub->fadeAlpha[0] = 0;
-    sub->fades[1].rate = 0.0f;
-    sub->fades[1].target = 0.0f;
-    sub->fades[1].current = 0.0f;
-    sub->fades[1].threshold = 0.003921569f;
-    sub->fadeAlpha[1] = 0;
-    sub->fades[2].rate = 0.0f;
-    sub->fades[2].target = 0.0f;
-    sub->fades[2].current = 0.0f;
-    sub->fades[2].threshold = 0.003921569f;
-    sub->fadeAlpha[2] = 0;
-    sub->fades[0].target = 0.5f;
-    sub->fades[0].rate = 0.3f;
-    slot = sub->slots[0];
-    for (i = 0; i < 5; i++, slot += 5) {
-        x = (f32) (0x14 + i * 0x96);
-        slot[0].target = x;
-        slot[0].current = x;
-        slot[1].target = 460.0f;
-        slot[1].current = 460.0f;
-        slot[2].target = 0.0f;
-        slot[2].current = 0.0f;
-        slot[3].target = 0.0f;
-        slot[3].current = 0.0f;
-        slot[3].rate = 0.0f;
-        slot[2].rate = 0.0f;
-        slot[1].rate = 0.0f;
-        slot[0].rate = 0.0f;
-        slot[1].threshold = 1.0f;
-        slot[0].threshold = 1.0f;
-        slot[2].threshold = 0.015625f;
-        slot[3].threshold = 0.001f;
-    }
-    for (; i < 8; i++, slot += 5) {
-        x = (f32) ((i - 5) * 0x118 + 0x28);
-        slot[0].target = x;
-        slot[0].current = x;
-        slot[1].target = 400.0f;
-        slot[1].current = 400.0f;
-        slot[2].target = 0.0f;
-        slot[2].current = 0.0f;
-        slot[4].target = 0.0f;
-        slot[4].current = 0.0f;
-        slot[3].rate = 0.0f;
-        slot[2].rate = 0.0f;
-        slot[1].rate = 0.0f;
-        slot[0].rate = 0.0f;
-        slot[4].threshold = 1.0f;
-        slot[1].threshold = 1.0f;
-        slot[0].threshold = 1.0f;
-        slot[2].threshold = 0.015625f;
-        slot[3].threshold = 0.001f;
-        slot[4].rate = 0.3f;
-    }
-    slot[4].target = 0.0f;
-    slot[4].current = 0.0f;
-    slot[4].threshold = 1.0f;
-    slot[1].threshold = 1.0f;
-    slot[0].threshold = 1.0f;
-    slot[2].threshold = 0.015625f;
-    slot[3].threshold = 0.001f;
-    slot[2].current = 0.0f;
-    slot[2].target = 1.0f;
-    slot[1].rate = 0.3f;
-    slot[0].rate = 0.3f;
-    slot[3].rate = 0.0f;
-    slot[2].rate = 0.1f;
-    slot[4].rate = 0.3f;
 }

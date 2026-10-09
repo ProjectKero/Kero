@@ -40,18 +40,158 @@
  * held, the up reference and the far end. */
 extern u16 g_actorCode29AttachPoints[3];
 
+/**
+ * @note Address: 0x80073D8C
+ * @note Size: 0x3B8
+ *
+ * A state handler (returns 1 when the state is over) of a gadget that waits
+ * for the level player. When the player is standing (pose 6), not in state
+ * 0x80, no round is ending (level flags 0x820) and within
+ * g_mountaintopTierRadii[0] of the gadget on the ground, it is caught: held by
+ * GrabFrog, its position noted, the owner actor turned to face
+ * `lookAt` and put just past the player (by -6.927f along the way it faces,
+ * raised by 7.327f), the tier worked out (the last of the three radii the player is
+ * still inside, 0 if it is only inside the first) and its value taken from `tierValues`, the
+ * visual's animation 1 and flag 0x40000000, event 1 and a sound. Otherwise a
+ * sound timer counts to 10.0f seconds and plays a sound on a coin
+ * flip. Returns 0 until a catch.
+ *
+ * NonMatching: the float registers of the distance tests are numbered differently (retail keeps the first difference in f3 and the radius in f4).
+ */
+s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *ctx) {
+    Actor *player = g_levelData->player;
+    Vec dir;
+    f32 timer;
 
+    if (player != NULL && !(g_levelData->flags & 0x820)) {
+        RenderSlotExtraData *playerExtra = player->extraData;
 
+        if (!(playerExtra->flags & 0x80) && playerExtra->pose == 6) {
+            f32 dx = ctx->home.x - player->pos.x;
+            f32 dz = ctx->home.z - player->pos.z;
 
+            if (dz * dz + dx * dx <= g_mountaintopTierRadii[0] * g_mountaintopTierRadii[0]) {
+                Actor *visual;
+                s32 i;
 
+                GrabFrog(player, -1, 1);
+                ctx->player = player;
+                ctx->caughtPos = player->pos;
+                ctx->caughtPos2 = ctx->caughtPos;
+                SubVecXZ(&dir, &ctx->lookAt, &player->pos);
+                NormalizeVec3(&dir);
+                ctx->owner->rot[2] = dir;
+                ctx->owner->rot[1] = g_unitAxes[1];
+                CrossVec(&ctx->owner->rot[1], &ctx->owner->rot[2], &ctx->owner->rot[0]);
+                NormalizeVec3(&ctx->owner->rot[0]);
+                dir.x = -dir.x;
+                dir.y = -dir.y;
+                dir.z = -dir.z;
+                ScaleAddVec(&ctx->owner->pos, &dir, -6.927f, &player->pos);
+                ctx->owner->pos.y = ctx->owner->pos.y + 7.327f;
+                ctx->tier = 0;
+                for (i = 0; i < 3; i++) {
+                    dx = ctx->home.x - player->pos.x;
+                    dz = ctx->home.z - player->pos.z;
+                    if (!(dz * dz + dx * dx < g_mountaintopTierRadii[i] * g_mountaintopTierRadii[i])) {
+                        break;
+                    }
+                    ctx->tier = i;
+                }
+                ctx->tierValue = ctx->tierValues[ctx->tier];
+                SwitchAnimChannel(ctx->owner, 1);
+                ((RenderSlotExtraData *) ctx->owner->extraData)->flags |= 0x40000000;
+                ctx->flags &= ~2;
+                ctx->state = 1;
+                visual = ctx->owner;
+                if (visual->flags & ACTOR_FLAG_HAS_EVENT) {
+                    StartKeroEvent(g_scene->vm, visual->unk18, visual, 1);
+                }
+                PlaySfxAtPositionB(0xEC, &ctx->owner->pos, 50.0f);
+                return 1;
+            }
+        }
+    }
+    timer = ctx->soundTimer + scene->frameDt;
+    ctx->soundTimer = timer;
+    if (timer != 0.0f) {
+        if (ctx->soundTimer >= 10.0f) {
+            if (MTRandomSmall() & 1) {
+                PlaySfxAtPositionB(0xED, &ctx->owner->pos, 40.0f);
+            }
+            ctx->soundTimer = 0.0f;
+        }
+    }
+    return 0;
+}
 
+/**
+ * @note Address: 0x80073AFC
+ * @note Size: 0x290
+ * @note Match: 99.32% (fuzzy)
+ *
+ * Moves the owner of a type 0x29 actor along its path for `dt` seconds:
+ * copies the owner's position into its data (+0xEC), then, by the flags,
+ * walks pathB once (flag 4, returning 0 and resetting when it runs out) or
+ * pathA in a loop (flag 2), advancing through the segments whose time has
+ * passed, placing the owner at the spline point and turning it toward its
+ * direction (TurnBasisToward). With neither flag it just drifts the owner
+ * along its velocity (+0x94/+0x98/+0x9C, turned to its direction) while
+ * the speed (+0xA4) is above 1e-07f. Returns 1 while still going.
+ *
+ * NonMatching: the int-to-float bias constant is this compile's own copy
+ * (retail's shared @425), and retail walks pathB's segment times
+ * with a pointer into the data itself (`p = extra + segment * 4`, offset
+ * 0x1D8 in each load) where this compile adds 0x1D8 once.
+ */
+s32 MoveMountaintopOwner(Scene *scene, Actor *actor, MountaintopExtraData *extra, f32 dt) {
+    s32 segment;
+    RenderSlotExtraData *ownerData = extra->owner->extraData;
+    f32 *segmentTime;
+    AlignedMtx44 basis;
+    Vec drift;
+    Vec pathBDir;
+    Vec pathADir;
 
-
-
-
-
-
-
+    ownerData->prevPos = extra->owner->pos;
+    extra->time = extra->time + dt;
+    segment = extra->index;
+    if (extra->flags & 4) {
+        segmentTime = &extra->timesB[segment];
+        while (*segmentTime < extra->time) {
+            extra->time -= *segmentTime;
+            segment++;
+            segmentTime++;
+            if (segment >= extra->countBSegments + 2) {
+                extra->index = 0;
+                return 0;
+            }
+        }
+        EvaluateLoopingCatmullRomSpline(extra->countB, extra->pathB, &extra->owner->pos, segment + extra->time / extra->timesB[segment]);
+        pathBDir = extra->owner->rot[2];
+        TurnBasisToward((DirectionBasis *) extra->owner->rot, &pathBDir, &extra->owner->pos, &ownerData->prevPos, scene->frameDt);
+    } else if (extra->flags & 2) {
+        while (extra->timesA[segment] < extra->time) {
+            extra->time -= extra->timesA[segment];
+            segment++;
+            if (segment >= extra->countA) {
+                segment = 0;
+            }
+        }
+        EvaluateLoopingCatmullRomSpline(extra->countA, extra->pathA, &extra->owner->pos, segment + extra->time / extra->timesA[segment]);
+        pathADir = extra->owner->rot[2];
+        TurnBasisToward((DirectionBasis *) extra->owner->rot, &pathADir, &extra->owner->pos, &ownerData->prevPos, scene->frameDt);
+    } else if (fabsf(ownerData->rootDelta.y) > 1e-07f) {
+        drift.x = ownerData->rootPos.x;
+        drift.y = ownerData->rootPos.z;
+        drift.z = ownerData->rootPos.y;
+        BuildBasisFromDirection(&extra->owner->rot[2], basis.m);
+        RotatePoint(&drift, &drift, basis.m);
+        AddVec(&extra->owner->pos, &extra->origin, &drift);
+    }
+    extra->index = segment;
+    return 1;
+}
 
 /**
  * @note Address: 0x80073530
@@ -212,157 +352,4 @@ void TickMountaintop(Scene *scene, Actor *actor) {
             NormalizeVec3(&player->rot[0]);
         }
     }
-}
-
-/**
- * @note Address: 0x80073AFC
- * @note Size: 0x290
- * @note Match: 99.32% (fuzzy)
- *
- * Moves the owner of a type 0x29 actor along its path for `dt` seconds:
- * copies the owner's position into its data (+0xEC), then, by the flags,
- * walks pathB once (flag 4, returning 0 and resetting when it runs out) or
- * pathA in a loop (flag 2), advancing through the segments whose time has
- * passed, placing the owner at the spline point and turning it toward its
- * direction (TurnBasisToward). With neither flag it just drifts the owner
- * along its velocity (+0x94/+0x98/+0x9C, turned to its direction) while
- * the speed (+0xA4) is above 1e-07f. Returns 1 while still going.
- *
- * NonMatching: the int-to-float bias constant is this compile's own copy
- * (retail's shared @425), and retail walks pathB's segment times
- * with a pointer into the data itself (`p = extra + segment * 4`, offset
- * 0x1D8 in each load) where this compile adds 0x1D8 once.
- */
-s32 MoveMountaintopOwner(Scene *scene, Actor *actor, MountaintopExtraData *extra, f32 dt) {
-    s32 segment;
-    RenderSlotExtraData *ownerData = extra->owner->extraData;
-    f32 *segmentTime;
-    AlignedMtx44 basis;
-    Vec drift;
-    Vec pathBDir;
-    Vec pathADir;
-
-    ownerData->prevPos = extra->owner->pos;
-    extra->time = extra->time + dt;
-    segment = extra->index;
-    if (extra->flags & 4) {
-        segmentTime = &extra->timesB[segment];
-        while (*segmentTime < extra->time) {
-            extra->time -= *segmentTime;
-            segment++;
-            segmentTime++;
-            if (segment >= extra->countBSegments + 2) {
-                extra->index = 0;
-                return 0;
-            }
-        }
-        EvaluateLoopingCatmullRomSpline(extra->countB, extra->pathB, &extra->owner->pos, segment + extra->time / extra->timesB[segment]);
-        pathBDir = extra->owner->rot[2];
-        TurnBasisToward((DirectionBasis *) extra->owner->rot, &pathBDir, &extra->owner->pos, &ownerData->prevPos, scene->frameDt);
-    } else if (extra->flags & 2) {
-        while (extra->timesA[segment] < extra->time) {
-            extra->time -= extra->timesA[segment];
-            segment++;
-            if (segment >= extra->countA) {
-                segment = 0;
-            }
-        }
-        EvaluateLoopingCatmullRomSpline(extra->countA, extra->pathA, &extra->owner->pos, segment + extra->time / extra->timesA[segment]);
-        pathADir = extra->owner->rot[2];
-        TurnBasisToward((DirectionBasis *) extra->owner->rot, &pathADir, &extra->owner->pos, &ownerData->prevPos, scene->frameDt);
-    } else if (fabsf(ownerData->rootDelta.y) > 1e-07f) {
-        drift.x = ownerData->rootPos.x;
-        drift.y = ownerData->rootPos.z;
-        drift.z = ownerData->rootPos.y;
-        BuildBasisFromDirection(&extra->owner->rot[2], basis.m);
-        RotatePoint(&drift, &drift, basis.m);
-        AddVec(&extra->owner->pos, &extra->origin, &drift);
-    }
-    extra->index = segment;
-    return 1;
-}
-
-/**
- * @note Address: 0x80073D8C
- * @note Size: 0x3B8
- *
- * A state handler (returns 1 when the state is over) of a gadget that waits
- * for the level player. When the player is standing (pose 6), not in state
- * 0x80, no round is ending (level flags 0x820) and within
- * g_mountaintopTierRadii[0] of the gadget on the ground, it is caught: held by
- * GrabFrog, its position noted, the owner actor turned to face
- * `lookAt` and put just past the player (by -6.927f along the way it faces,
- * raised by 7.327f), the tier worked out (the last of the three radii the player is
- * still inside, 0 if it is only inside the first) and its value taken from `tierValues`, the
- * visual's animation 1 and flag 0x40000000, event 1 and a sound. Otherwise a
- * sound timer counts to 10.0f seconds and plays a sound on a coin
- * flip. Returns 0 until a catch.
- *
- * NonMatching: the float registers of the distance tests are numbered differently (retail keeps the first difference in f3 and the radius in f4).
- */
-s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *ctx) {
-    Actor *player = g_levelData->player;
-    Vec dir;
-    f32 timer;
-
-    if (player != NULL && !(g_levelData->flags & 0x820)) {
-        RenderSlotExtraData *playerExtra = player->extraData;
-
-        if (!(playerExtra->flags & 0x80) && playerExtra->pose == 6) {
-            f32 dx = ctx->home.x - player->pos.x;
-            f32 dz = ctx->home.z - player->pos.z;
-
-            if (dz * dz + dx * dx <= g_mountaintopTierRadii[0] * g_mountaintopTierRadii[0]) {
-                Actor *visual;
-                s32 i;
-
-                GrabFrog(player, -1, 1);
-                ctx->player = player;
-                ctx->caughtPos = player->pos;
-                ctx->caughtPos2 = ctx->caughtPos;
-                SubVecXZ(&dir, &ctx->lookAt, &player->pos);
-                NormalizeVec3(&dir);
-                ctx->owner->rot[2] = dir;
-                ctx->owner->rot[1] = g_unitAxes[1];
-                CrossVec(&ctx->owner->rot[1], &ctx->owner->rot[2], &ctx->owner->rot[0]);
-                NormalizeVec3(&ctx->owner->rot[0]);
-                dir.x = -dir.x;
-                dir.y = -dir.y;
-                dir.z = -dir.z;
-                ScaleAddVec(&ctx->owner->pos, &dir, -6.927f, &player->pos);
-                ctx->owner->pos.y = ctx->owner->pos.y + 7.327f;
-                ctx->tier = 0;
-                for (i = 0; i < 3; i++) {
-                    dx = ctx->home.x - player->pos.x;
-                    dz = ctx->home.z - player->pos.z;
-                    if (!(dz * dz + dx * dx < g_mountaintopTierRadii[i] * g_mountaintopTierRadii[i])) {
-                        break;
-                    }
-                    ctx->tier = i;
-                }
-                ctx->tierValue = ctx->tierValues[ctx->tier];
-                SwitchAnimChannel(ctx->owner, 1);
-                ((RenderSlotExtraData *) ctx->owner->extraData)->flags |= 0x40000000;
-                ctx->flags &= ~2;
-                ctx->state = 1;
-                visual = ctx->owner;
-                if (visual->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, visual->unk18, visual, 1);
-                }
-                PlaySfxAtPositionB(0xEC, &ctx->owner->pos, 50.0f);
-                return 1;
-            }
-        }
-    }
-    timer = ctx->soundTimer + scene->frameDt;
-    ctx->soundTimer = timer;
-    if (timer != 0.0f) {
-        if (ctx->soundTimer >= 10.0f) {
-            if (MTRandomSmall() & 1) {
-                PlaySfxAtPositionB(0xED, &ctx->owner->pos, 40.0f);
-            }
-            ctx->soundTimer = 0.0f;
-        }
-    }
-    return 0;
 }

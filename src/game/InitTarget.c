@@ -9,20 +9,6 @@
 #include "game/ProjectActorDecal.h"
 
 /**
- * @note Address: 0x8007494C
- * @note Size: 0xC
- * @note Match: 100.00% (fuzzy)
- *
- * Stores a byte into the actor's own extra-data buffer at +0x27.
- * Confirmed caller is OpSetTargetTable (game/ForwardTwoValues33.c),
- * reached only through g_keroNatives.
- */
-void SetTargetTable(Actor *actor, s32 value) {
-        TargetExtraData *extraData = actor->extraData;
-    extraData->table = value;
-}
-
-/**
  * @note Address: 0x80074958
  * @note Size: 0x58
  * @note Match: 100.00% (fuzzy)
@@ -41,4 +27,18 @@ void InitTarget(Actor *ctx) {
     extraData->state = 4;
     extraData->table = 0;
     ProjectActorDecal((void *) g_scene->octree, ctx, ctx->scale.x);
+}
+
+/**
+ * @note Address: 0x8007494C
+ * @note Size: 0xC
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Stores a byte into the actor's own extra-data buffer at +0x27.
+ * Confirmed caller is OpSetTargetTable (game/ForwardTwoValues33.c),
+ * reached only through g_keroNatives.
+ */
+void SetTargetTable(Actor *actor, s32 value) {
+        TargetExtraData *extraData = actor->extraData;
+    extraData->table = value;
 }

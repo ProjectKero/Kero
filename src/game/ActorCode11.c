@@ -34,224 +34,92 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AllocActorWithBytes.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /**
- * @note Address: 0x8004EA90
- * @note Size: 0x58
+ * @note Address: 0x8004F478
+ * @note Size: 0x200
  * @note Match: 100.00% (fuzzy)
  *
- * Initializes g_actorCode11Config: unk00[0..2] = pi/2, then 1.2/1.0/0.2/1.5 in
- * unk00[3]/unk10/unk14/unk18, the five actor handles, and `f`/`g` as
- * scale/unk30. Called by OpInitActorCode11Config with five
- * g_actorTable entries.
+ * `a` is a dead parameter, never read. `b`/`c` are raw `g_actorTable[]`-
+ * table actor handles; `d` is a float. Wires up a linked pair of actors
+ * `b`/`c` and spawns 2 child "marker" actors off them, all via the same
+ * `actor+0x74` extra-data idiom used throughout this cluster:
+ *  - Dispatches InitCtxSubtypeAndAllocExtraData(b, ACTOR_CODE_11) and InitCtxSubtypeAndAllocExtraData(c, ACTOR_CODE_16).
+ *  - `extraData = b`'s own +0x74 extra-data pointer. Clears its +0x20
+ *    byte and +0x22 halfword, copies a 3x3-matrix-shaped block of 9
+ *    floats from `b`+0x44..+0x64 into `extraData`+0x30..+0x50, plus one
+ *    more float from `b`+0x3c into `extraData`+0x2c, and stores `c` and
+ *    `d` into `extraData`+0x84/+0x88.
+ *  - Links `c`'s own field 0 to `b` (`*(s32*)c = b`), and installs the
+ *    per-actor "bind texture from nested extra-data field 0x32" pointer
+ *    (game/BindTextureFromNestedActorExtraDataField0x32.c) into each
+ *    actor's own +0x78 callback slot - the `_2` (double-indirection)
+ *    variant on `b`, the plain `_1` variant on `c` - then ORs 0x20 into
+ *    each actor's own +0x10 flag word.
+ *  - Allocates 2 new type-8 actors via AllocActorWithBytes (one parented
+ *    to `b`, one to `c`), runs each through AddTextureKeyframe, and configures
+ *    each via 2 (for the `b`-child) or 3 (for the `c`-child)
+ *    AppendTextureKeyframe(actor, kind, scale, 0) calls whose `kind`/`scale` args
+ *    come from g_actorCode11Config (each actor's param2, with the shared
+ *    scale - unscaled for the first of each pair, times 2.0/3.0 for
+ *    the rest). The 2 new actor
+ *    pointers are stored into `extraData`+0x90/+0x94, then each is
+ *    re-read straight back out of those same fields and passed to
+ *    SetTextureKeyframeFlags(actor, 1).
+ *  - Returns `b` (unused by both real callers).
  */
-void InitActorCode11Config(Actor *a, Actor *b, f32 f, Actor *c, Actor *d, Actor *e, f32 g) {
-    g_actorCode11Config.unk00[3] = 1.2f;
-    g_actorCode11Config.unk10 = 1.0f;
-    g_actorCode11Config.unk14 = 0.2f;
-    g_actorCode11Config.unk18 = 1.5f;
-    g_actorCode11Config.unk00[2] = g_actorCode11Config.unk00[1] = g_actorCode11Config.unk00[0] = 1.5707964f;
-    g_actorCode11Config.actors[0] = a;
-    g_actorCode11Config.actors[1] = b;
-    g_actorCode11Config.actors[2] = c;
-    g_actorCode11Config.actors[3] = d;
-    g_actorCode11Config.actors[4] = e;
-    g_actorCode11Config.scale = f;
-    g_actorCode11Config.unk30 = g;
-}
+Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
+    ActorCode11ExtraData *extraData;
+    Actor *newActor1;
 
-/**
- * @note Address: 0x8004EAE8
- * @note Size: 0x26C
- *
- * Hit handler of code 0x16, the partner LinkActorPair makes for a code 0x11
- * actor (its parent). A mover in state 14 within 2.2 units of the pair
- * sets it off: the mover gets movement event 8, the pair remembers the
- * level's player and the mover's position and basis, notes on which side
- * (flag 1 or 2, by the sign of the mover's offset along the pair's own
- * first basis row) it was hit, picks a random swing size from
- * g_actorCode11Config.unk00 (negated for the second side), starts the pair's event
- * and switches the two markers' flag 1 off. Returns 1 when it triggered.
- */
-s32 HitActorCode16(Actor *target, Actor *mover, Vec *moverPos) {
-    u8 moverState = ((u8 *) mover->extraData)[0x7A];
-    ActorCode11ExtraData *extra;
-    Actor *owner;
+    InitCtxSubtypeAndAllocExtraData(b, ACTOR_CODE_11);
+    extraData = b->extraData;
+    InitCtxSubtypeAndAllocExtraData(c, ACTOR_CODE_16);
 
-    if (moverState == 0xE) {
-        owner = target->parent;
-        extra = (ActorCode11ExtraData *) owner->extraData;
-        if (g_levelData->flags & 0x820) {
-            return 0;
-        }
-        if (moverState == 0xE) {
-            f32 dx = owner->pos.x - mover->pos.x;
-            f32 dz = owner->pos.z - mover->pos.z;
-            f32 distSq = dz * dz + dx * dx;
+    c->parent = b;
 
-            if (distSq < 4.84f) {
-                Vec heading;
+    extraData->state = 0;
+    extraData->flags = 0;
 
-                SetMovementPose(mover, 8);
-                extra->hitter = g_levelData->player;
-                extra->timer = 0.0f;
-                heading.x = owner->rot[0].x;
-                heading.y = owner->rot[0].y;
-                heading.z = owner->rot[0].z;
-                if (-DotVec(&heading, &owner->pos) + DotVec(&heading, &extra->hitter->pos) < 0.0f) {
-                    extra->flags |= 1;
-                    extra->unk28 = g_actorCode11Config.unk00[MTRandomSmall() & 3];
-                } else {
-                    extra->flags |= 2;
-                    extra->unk28 = -g_actorCode11Config.unk00[MTRandomSmall() & 3];
-                }
-                if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 1);
-                }
-                extra->state = 1;
-                ((MotionNodeState *) extra->markerB->extraData)->u.keys.flags &= 0xFFFE;
-                ((MotionNodeState *) extra->markerC->extraData)->u.keys.flags &= 0xFFFE;
-                extra->hitPos.x = mover->pos.x;
-                extra->hitPos.y = mover->pos.y;
-                extra->hitPos.z = mover->pos.z;
-                if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 1);
-                }
-                PlaySfxAtPositionB(0x109, &owner->pos, 40.0f);
-                extra->hitBasis[0] = mover->rot[0];
-                extra->hitBasis[1] = mover->rot[1];
-                extra->hitBasis[2] = mover->rot[2];
-                return 1;
-            }
-        }
-        return 0;
-    }
-    return 0;
-}
+    extraData->basis[0].x = b->rot[0].x;
+    extraData->basis[0].y = b->rot[0].y;
+    extraData->basis[0].z = b->rot[0].z;
+    extraData->basis[1].x = b->rot[1].x;
+    extraData->basis[1].y = b->rot[1].y;
+    extraData->basis[1].z = b->rot[1].z;
+    extraData->basis[2].x = b->rot[2].x;
+    extraData->basis[2].y = b->rot[2].y;
+    extraData->basis[2].z = b->rot[2].z;
+    extraData->unk2C = b->pos.y;
 
-/**
- * @note Address: 0x8004ED54
- * @note Size: 0x25C
- * @note Match: 99.8% (fuzzy)
- *
- * Hit handler of a subtype 0x11 `target`. Takes the mover in (a kind-14
- * carriable within range on the ground plane, level flags 0x820 clear):
- * puts it in animation 8, makes the level's player its rider, notes which
- * side of the target's first basis row the player stands on (flag 1 or 2
- * and a random swing amount from g_actorCode11Config, negated for the second side),
- * runs the target's trigger event, marks it taken (state 1), enables both
- * parts, remembers where the mover was and its basis, and plays a sound.
- * Returns whether it took the mover. `moverPos` is dead.
- *
- * NonMatching: register numbering only (f1/f3 in the range test, as in
- * HitSwitch).
- */
-s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
-    ActorType17ExtraData *extra = (ActorType17ExtraData *) target->extraData;
-    Vec axis;
-    f32 dx;
-    f32 dz;
-    f32 side;
+    extraData->partner = c;
+    extraData->unk88 = d;
 
-    if (g_levelData->flags & 0x820) {
-        return 0;
-    }
-    if (((CarriedExtraData *) mover->extraData)->kind == 0xE) {
-        dx = target->pos.x - mover->pos.x;
-        dz = target->pos.z - mover->pos.z;
-        if (dz * dz + dx * dx < 4.84f) {
-            SetMovementPose(mover, 8);
-            extra->rider = g_levelData->player;
-            extra->unk24 = 0.0f;
-            axis.x = target->rot[0].x;
-            axis.y = target->rot[0].y;
-            axis.z = target->rot[0].z;
-            side = -DotVec(&axis, &target->pos) + DotVec(&axis, &extra->rider->pos);
-            if (side < 0.0f) {
-                extra->sideFlags |= 1;
-                extra->swing = g_actorCode11Config.unk00[MTRandomSmall() & 3];
-            } else {
-                extra->sideFlags |= 2;
-                extra->swing = -g_actorCode11Config.unk00[MTRandomSmall() & 3];
-            }
-            if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, target->unk18, target, 1);
-            }
-            extra->state = 1;
-            ((MotionNodeState *) extra->partA->extraData)->u.keys.flags &= ~1;
-            ((MotionNodeState *) extra->partB->extraData)->u.keys.flags &= ~1;
-            extra->riderStart.x = mover->pos.x;
-            extra->riderStart.y = mover->pos.y;
-            extra->riderStart.z = mover->pos.z;
-            if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, target->unk18, target, 1);
-            }
-            PlaySfxAtPositionB(0x109, &target->pos, 40.0f);
-            extra->riderRot[0] = mover->rot[0];
-            extra->riderRot[1] = mover->rot[1];
-            extra->riderRot[2] = mover->rot[2];
-            return 1;
-        }
-    }
-    return 0;
-}
+    b->callback = BindTextureFromNestedActorExtraDataField0x32_2;
+    c->callback = BindTextureFromNestedActorExtraDataField0x32_1;
 
-/**
- * @note Address: 0x8004EFB0
- * @note Size: 0x38
- * @note Match: 100% (fuzzy)
- *
- * The draw hook LinkActorPair gives the code 0x16 actor: binds texture
- * slot 0 to the current item texture (u.keys.out0) of the texture keyframe
- * child LinkActorPair hung on it (Actor.child, the AllocActorWithBytes
- * kind 0x11 actor). Always returns 1.
- */
-BOOL BindTextureFromNestedActorExtraDataField0x32_1(Actor *actor, void *item) {
-    Actor *sub = actor->child;
-    MotionNodeState *extraData = sub->extraData;
-    SetTexObjByIndex(0, extraData->u.keys.out0);
-    return 1;
-}
+    b->flags |= 0x20;
+    c->flags |= 0x20;
 
-/**
- * @note Address: 0x8004EFE8
- * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
- *
- * Sibling of BindTextureFromNestedActorExtraDataField0x32_1 above
- * (retail-contiguous, immediately following it): same
- * bind-slot-0-from-a-nested-extraData-+0x32-field shape, but reaching
- * the nested sub-object through one extra level of indirection -
- * `actor`'s own extra-data, then that buffer's own +0x90 pointer, then
- * that object's own extra-data supplies the +0x32 texture cache index.
- * Always returns 1. No decompiled `bl` caller found yet.
- */
-BOOL BindTextureFromNestedActorExtraDataField0x32_2(Actor *actor, void *item) {
-    ActorCode11ExtraData *extraData = actor->extraData;
-    Actor *sub = extraData->markerB;
-    MotionNodeState *subExtraData = sub->extraData;
-    SetTexObjByIndex(0, subExtraData->u.keys.out0);
-    return 1;
+    newActor1 = AllocActorWithBytes(b, 0x11, 0);
+    AddTextureKeyframe(newActor1);
+    AppendTextureKeyframe(newActor1, g_actorCode11Config.actors[0]->param2, g_actorCode11Config.scale, 0);
+    AppendTextureKeyframe(newActor1, g_actorCode11Config.actors[1]->param2,
+                2.0f * g_actorCode11Config.scale, 0);
+    extraData->markerB = newActor1;
+
+    c = AllocActorWithBytes(c, 0x11, 0);
+    AddTextureKeyframe(c);
+    AppendTextureKeyframe(c, g_actorCode11Config.actors[2]->param2, g_actorCode11Config.scale, 0);
+    AppendTextureKeyframe(c, g_actorCode11Config.actors[3]->param2,
+                2.0f * g_actorCode11Config.scale, 0);
+    AppendTextureKeyframe(c, g_actorCode11Config.actors[4]->param2,
+                3.0f * g_actorCode11Config.scale, 0);
+    extraData->markerC = c;
+
+    SetTextureKeyframeFlags(extraData->markerB, 1);
+    SetTextureKeyframeFlags(extraData->markerC, 1);
+
+    return b;
 }
 
 /**
@@ -374,89 +242,200 @@ void TickActorCode11(Scene *scene, Actor *actor) {
 }
 
 /**
- * @note Address: 0x8004F478
- * @note Size: 0x200
+ * @note Address: 0x8004EFE8
+ * @note Size: 0x3C
+ * @note Match: 100% (fuzzy)
+ *
+ * Sibling of BindTextureFromNestedActorExtraDataField0x32_1 above
+ * (retail-contiguous, immediately following it): same
+ * bind-slot-0-from-a-nested-extraData-+0x32-field shape, but reaching
+ * the nested sub-object through one extra level of indirection -
+ * `actor`'s own extra-data, then that buffer's own +0x90 pointer, then
+ * that object's own extra-data supplies the +0x32 texture cache index.
+ * Always returns 1. No decompiled `bl` caller found yet.
+ */
+BOOL BindTextureFromNestedActorExtraDataField0x32_2(Actor *actor, void *item) {
+    ActorCode11ExtraData *extraData = actor->extraData;
+    Actor *sub = extraData->markerB;
+    MotionNodeState *subExtraData = sub->extraData;
+    SetTexObjByIndex(0, subExtraData->u.keys.out0);
+    return 1;
+}
+
+/**
+ * @note Address: 0x8004EFB0
+ * @note Size: 0x38
+ * @note Match: 100% (fuzzy)
+ *
+ * The draw hook LinkActorPair gives the code 0x16 actor: binds texture
+ * slot 0 to the current item texture (u.keys.out0) of the texture keyframe
+ * child LinkActorPair hung on it (Actor.child, the AllocActorWithBytes
+ * kind 0x11 actor). Always returns 1.
+ */
+BOOL BindTextureFromNestedActorExtraDataField0x32_1(Actor *actor, void *item) {
+    Actor *sub = actor->child;
+    MotionNodeState *extraData = sub->extraData;
+    SetTexObjByIndex(0, extraData->u.keys.out0);
+    return 1;
+}
+
+/**
+ * @note Address: 0x8004ED54
+ * @note Size: 0x25C
+ * @note Match: 99.8% (fuzzy)
+ *
+ * Hit handler of a subtype 0x11 `target`. Takes the mover in (a kind-14
+ * carriable within range on the ground plane, level flags 0x820 clear):
+ * puts it in animation 8, makes the level's player its rider, notes which
+ * side of the target's first basis row the player stands on (flag 1 or 2
+ * and a random swing amount from g_actorCode11Config, negated for the second side),
+ * runs the target's trigger event, marks it taken (state 1), enables both
+ * parts, remembers where the mover was and its basis, and plays a sound.
+ * Returns whether it took the mover. `moverPos` is dead.
+ *
+ * NonMatching: register numbering only (f1/f3 in the range test, as in
+ * HitSwitch).
+ */
+s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
+    ActorType17ExtraData *extra = (ActorType17ExtraData *) target->extraData;
+    Vec axis;
+    f32 dx;
+    f32 dz;
+    f32 side;
+
+    if (g_levelData->flags & 0x820) {
+        return 0;
+    }
+    if (((CarriedExtraData *) mover->extraData)->kind == 0xE) {
+        dx = target->pos.x - mover->pos.x;
+        dz = target->pos.z - mover->pos.z;
+        if (dz * dz + dx * dx < 4.84f) {
+            SetMovementPose(mover, 8);
+            extra->rider = g_levelData->player;
+            extra->unk24 = 0.0f;
+            axis.x = target->rot[0].x;
+            axis.y = target->rot[0].y;
+            axis.z = target->rot[0].z;
+            side = -DotVec(&axis, &target->pos) + DotVec(&axis, &extra->rider->pos);
+            if (side < 0.0f) {
+                extra->sideFlags |= 1;
+                extra->swing = g_actorCode11Config.unk00[MTRandomSmall() & 3];
+            } else {
+                extra->sideFlags |= 2;
+                extra->swing = -g_actorCode11Config.unk00[MTRandomSmall() & 3];
+            }
+            if (target->flags & ACTOR_FLAG_HAS_EVENT) {
+                StartKeroEvent(g_scene->vm, target->unk18, target, 1);
+            }
+            extra->state = 1;
+            ((MotionNodeState *) extra->partA->extraData)->u.keys.flags &= ~1;
+            ((MotionNodeState *) extra->partB->extraData)->u.keys.flags &= ~1;
+            extra->riderStart.x = mover->pos.x;
+            extra->riderStart.y = mover->pos.y;
+            extra->riderStart.z = mover->pos.z;
+            if (target->flags & ACTOR_FLAG_HAS_EVENT) {
+                StartKeroEvent(g_scene->vm, target->unk18, target, 1);
+            }
+            PlaySfxAtPositionB(0x109, &target->pos, 40.0f);
+            extra->riderRot[0] = mover->rot[0];
+            extra->riderRot[1] = mover->rot[1];
+            extra->riderRot[2] = mover->rot[2];
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x8004EAE8
+ * @note Size: 0x26C
+ *
+ * Hit handler of code 0x16, the partner LinkActorPair makes for a code 0x11
+ * actor (its parent). A mover in state 14 within 2.2 units of the pair
+ * sets it off: the mover gets movement event 8, the pair remembers the
+ * level's player and the mover's position and basis, notes on which side
+ * (flag 1 or 2, by the sign of the mover's offset along the pair's own
+ * first basis row) it was hit, picks a random swing size from
+ * g_actorCode11Config.unk00 (negated for the second side), starts the pair's event
+ * and switches the two markers' flag 1 off. Returns 1 when it triggered.
+ */
+s32 HitActorCode16(Actor *target, Actor *mover, Vec *moverPos) {
+    u8 moverState = ((u8 *) mover->extraData)[0x7A];
+    ActorCode11ExtraData *extra;
+    Actor *owner;
+
+    if (moverState == 0xE) {
+        owner = target->parent;
+        extra = (ActorCode11ExtraData *) owner->extraData;
+        if (g_levelData->flags & 0x820) {
+            return 0;
+        }
+        if (moverState == 0xE) {
+            f32 dx = owner->pos.x - mover->pos.x;
+            f32 dz = owner->pos.z - mover->pos.z;
+            f32 distSq = dz * dz + dx * dx;
+
+            if (distSq < 4.84f) {
+                Vec heading;
+
+                SetMovementPose(mover, 8);
+                extra->hitter = g_levelData->player;
+                extra->timer = 0.0f;
+                heading.x = owner->rot[0].x;
+                heading.y = owner->rot[0].y;
+                heading.z = owner->rot[0].z;
+                if (-DotVec(&heading, &owner->pos) + DotVec(&heading, &extra->hitter->pos) < 0.0f) {
+                    extra->flags |= 1;
+                    extra->unk28 = g_actorCode11Config.unk00[MTRandomSmall() & 3];
+                } else {
+                    extra->flags |= 2;
+                    extra->unk28 = -g_actorCode11Config.unk00[MTRandomSmall() & 3];
+                }
+                if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
+                    StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 1);
+                }
+                extra->state = 1;
+                ((MotionNodeState *) extra->markerB->extraData)->u.keys.flags &= 0xFFFE;
+                ((MotionNodeState *) extra->markerC->extraData)->u.keys.flags &= 0xFFFE;
+                extra->hitPos.x = mover->pos.x;
+                extra->hitPos.y = mover->pos.y;
+                extra->hitPos.z = mover->pos.z;
+                if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
+                    StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 1);
+                }
+                PlaySfxAtPositionB(0x109, &owner->pos, 40.0f);
+                extra->hitBasis[0] = mover->rot[0];
+                extra->hitBasis[1] = mover->rot[1];
+                extra->hitBasis[2] = mover->rot[2];
+                return 1;
+            }
+        }
+        return 0;
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x8004EA90
+ * @note Size: 0x58
  * @note Match: 100.00% (fuzzy)
  *
- * `a` is a dead parameter, never read. `b`/`c` are raw `g_actorTable[]`-
- * table actor handles; `d` is a float. Wires up a linked pair of actors
- * `b`/`c` and spawns 2 child "marker" actors off them, all via the same
- * `actor+0x74` extra-data idiom used throughout this cluster:
- *  - Dispatches InitCtxSubtypeAndAllocExtraData(b, ACTOR_CODE_11) and InitCtxSubtypeAndAllocExtraData(c, ACTOR_CODE_16).
- *  - `extraData = b`'s own +0x74 extra-data pointer. Clears its +0x20
- *    byte and +0x22 halfword, copies a 3x3-matrix-shaped block of 9
- *    floats from `b`+0x44..+0x64 into `extraData`+0x30..+0x50, plus one
- *    more float from `b`+0x3c into `extraData`+0x2c, and stores `c` and
- *    `d` into `extraData`+0x84/+0x88.
- *  - Links `c`'s own field 0 to `b` (`*(s32*)c = b`), and installs the
- *    per-actor "bind texture from nested extra-data field 0x32" pointer
- *    (game/BindTextureFromNestedActorExtraDataField0x32.c) into each
- *    actor's own +0x78 callback slot - the `_2` (double-indirection)
- *    variant on `b`, the plain `_1` variant on `c` - then ORs 0x20 into
- *    each actor's own +0x10 flag word.
- *  - Allocates 2 new type-8 actors via AllocActorWithBytes (one parented
- *    to `b`, one to `c`), runs each through AddTextureKeyframe, and configures
- *    each via 2 (for the `b`-child) or 3 (for the `c`-child)
- *    AppendTextureKeyframe(actor, kind, scale, 0) calls whose `kind`/`scale` args
- *    come from g_actorCode11Config (each actor's param2, with the shared
- *    scale - unscaled for the first of each pair, times 2.0/3.0 for
- *    the rest). The 2 new actor
- *    pointers are stored into `extraData`+0x90/+0x94, then each is
- *    re-read straight back out of those same fields and passed to
- *    SetTextureKeyframeFlags(actor, 1).
- *  - Returns `b` (unused by both real callers).
+ * Initializes g_actorCode11Config: unk00[0..2] = pi/2, then 1.2/1.0/0.2/1.5 in
+ * unk00[3]/unk10/unk14/unk18, the five actor handles, and `f`/`g` as
+ * scale/unk30. Called by OpInitActorCode11Config with five
+ * g_actorTable entries.
  */
-Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
-    ActorCode11ExtraData *extraData;
-    Actor *newActor1;
-
-    InitCtxSubtypeAndAllocExtraData(b, ACTOR_CODE_11);
-    extraData = b->extraData;
-    InitCtxSubtypeAndAllocExtraData(c, ACTOR_CODE_16);
-
-    c->parent = b;
-
-    extraData->state = 0;
-    extraData->flags = 0;
-
-    extraData->basis[0].x = b->rot[0].x;
-    extraData->basis[0].y = b->rot[0].y;
-    extraData->basis[0].z = b->rot[0].z;
-    extraData->basis[1].x = b->rot[1].x;
-    extraData->basis[1].y = b->rot[1].y;
-    extraData->basis[1].z = b->rot[1].z;
-    extraData->basis[2].x = b->rot[2].x;
-    extraData->basis[2].y = b->rot[2].y;
-    extraData->basis[2].z = b->rot[2].z;
-    extraData->unk2C = b->pos.y;
-
-    extraData->partner = c;
-    extraData->unk88 = d;
-
-    b->callback = BindTextureFromNestedActorExtraDataField0x32_2;
-    c->callback = BindTextureFromNestedActorExtraDataField0x32_1;
-
-    b->flags |= 0x20;
-    c->flags |= 0x20;
-
-    newActor1 = AllocActorWithBytes(b, 0x11, 0);
-    AddTextureKeyframe(newActor1);
-    AppendTextureKeyframe(newActor1, g_actorCode11Config.actors[0]->param2, g_actorCode11Config.scale, 0);
-    AppendTextureKeyframe(newActor1, g_actorCode11Config.actors[1]->param2,
-                2.0f * g_actorCode11Config.scale, 0);
-    extraData->markerB = newActor1;
-
-    c = AllocActorWithBytes(c, 0x11, 0);
-    AddTextureKeyframe(c);
-    AppendTextureKeyframe(c, g_actorCode11Config.actors[2]->param2, g_actorCode11Config.scale, 0);
-    AppendTextureKeyframe(c, g_actorCode11Config.actors[3]->param2,
-                2.0f * g_actorCode11Config.scale, 0);
-    AppendTextureKeyframe(c, g_actorCode11Config.actors[4]->param2,
-                3.0f * g_actorCode11Config.scale, 0);
-    extraData->markerC = c;
-
-    SetTextureKeyframeFlags(extraData->markerB, 1);
-    SetTextureKeyframeFlags(extraData->markerC, 1);
-
-    return b;
+void InitActorCode11Config(Actor *a, Actor *b, f32 f, Actor *c, Actor *d, Actor *e, f32 g) {
+    g_actorCode11Config.unk00[3] = 1.2f;
+    g_actorCode11Config.unk10 = 1.0f;
+    g_actorCode11Config.unk14 = 0.2f;
+    g_actorCode11Config.unk18 = 1.5f;
+    g_actorCode11Config.unk00[2] = g_actorCode11Config.unk00[1] = g_actorCode11Config.unk00[0] = 1.5707964f;
+    g_actorCode11Config.actors[0] = a;
+    g_actorCode11Config.actors[1] = b;
+    g_actorCode11Config.actors[2] = c;
+    g_actorCode11Config.actors[3] = d;
+    g_actorCode11Config.actors[4] = e;
+    g_actorCode11Config.scale = f;
+    g_actorCode11Config.unk30 = g;
 }

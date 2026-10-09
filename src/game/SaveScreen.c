@@ -1035,487 +1035,7 @@ TexturedRect g_saveCrawlRects[13] = {
     { 46, 340, 418, 438, 14720, 11008, 14976, 11178 },
 };
 
-/**
- * @note Address: 0x8009DBB0
- * @note Size: 0x2C4
- * @note Match: 90.51% (fuzzy)
- *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own per-frame UI/text-crawl draw helper -
- * called directly (NOT through the `g_saveScreenStateHandlers` dispatch table)
- * from UpdateSaveScreenState (game/UpdateSaveScreenState.c) once per elapsed
- * tick as `DrawSaveScreenTextCrawl(state)` - see that file's own extern comment.
- *
- * Sets up the text render state (SetFontAtlas/BindTextTexture/
- * SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0,1)/ClearVtxDesc/
- * 2x SetVtxAttr/FlushChannelState - the same Tev-stage prep
- * shape game/BindTextRenderState.c's own BindTextRenderState uses, just
- * different literal Tev values), then draws a fixed sequence of quads from
- * the `g_saveCrawlRects` rect table. `BindTextTexture` here is bound from
- * `g_saveSlotSelectState->textures[0].boundIndex` (re-fetched directly from
- * the global rather than through this function's own `state` argument -
- * confirmed via disasm, not a mistake).
- *
- * `state->phase == 0` gates 6 extra quads, 2 of which are built from a local
- * copy of a `g_saveCrawlRects` record with its own `x1` field shifted by
- * +0x1D0/+0x1E0 respectively (confirmed via disasm - NOT `x0` as first
- * guessed; a real horizontal-offset "second copy of the same template
- * quad" pattern - exact visual purpose unconfirmed).
- * `state->flags` bit 1 (0x2) gates 1 more quad; bit 0 (0x1) gates 2 more
- * quads, and (bit 0 again) gates the whole trailing text block: calls
- * `BindTextRenderState()` (confirmed via disasm to be the real 0-arg
- * function game/BindTextRenderState.c documents, NOT `g_gameSettings`-
- * argument as m2c's own raw guess mis-attributed), then draws 2 lines of
- * text from `g_saveCrawlLines[g_gameSettings.language]`'s own 2-pointer record,
- * with the draw scale (1.0f vs 1.5f) for each line SWAPPED depending on
- * `state->cursor` - a real "the currently-selected line draws larger" effect
- * for what is very likely a 2-option confirm/cancel prompt.
- *
- * NonMatching: real logic 100% confirmed instruction-for-instruction
- * (every quad offset, field write, and call argument cross-checked against
- * ground-truth disasm - the whole function matches byte-for-byte except
- * one small residual, see below). m2c's raw guess mis-attributed
- * `BindTextRenderState`'s call as taking a `&g_gameSettings` argument
- * (its real signature is 0-arg, confirmed via game/BindTextRenderState.c's
- * own header) and modeled 2 of the `DrawQuad` calls as taking 6 scalar
- * args instead of 1 `TexturedRect *` (DrawQuad's real 2-arg signature,
- * include/game/DrawQuad.h) built from a local struct copy - both re-derived
- * from ground-truth disasm. Remaining 44/183 real word diffs are ALL one
- * single confirmed register/instruction-selection tie repeated twice (once
- * per `state->cursor` branch): the FIRST of each branch's 2 `DrawText` calls
- * fetches `g_saveCrawlLines[language*8]` via a plain indexed `lwzx` in retail,
- * but ours materializes `g_saveCrawlLines+language*8` into its own register
- * first, then does an immediate-offset `lwz` - same class of tie already
- * documented in game/ValidateSaveRecordMagicChecksum.c/game/SaveScreenPhase9.c, resistant to the
- * same rephrasing techniques tried there; not chased further.
- */
-void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {
-    TexturedRect rect;
-
-    SetFontAtlas(0);
-    BindTextTexture(g_saveSlotSelectState->textures[0].boundIndex);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    FlushChannelState();
-
-    DrawQuad(&g_saveCrawlRects[0], 1);
-    DrawQuad(&g_saveCrawlRects[1], 1);
-    DrawQuad(&g_saveCrawlRects[2], 1);
-
-    if (state->phase == 0) {
-        DrawQuad(&g_saveCrawlRects[6], 1);
-
-        rect = g_saveCrawlRects[7];
-        rect.x1 += 0x1D0;
-        DrawQuad(&rect, 1);
-
-        DrawQuad(&g_saveCrawlRects[8], 1);
-        DrawQuad(&g_saveCrawlRects[3], 1);
-
-        rect = g_saveCrawlRects[4];
-        rect.x1 += 0x1E0;
-        DrawQuad(&rect, 1);
-
-        DrawQuad(&g_saveCrawlRects[5], 1);
-    }
-
-    if (state->flags & 2) {
-        DrawQuad(&g_saveCrawlRects[9], 1);
-    }
-
-    if (state->flags & 1) {
-        DrawQuad(&g_saveCrawlRects[11], 1);
-        DrawQuad(&g_saveCrawlRects[10], 1);
-    }
-
-    if (state->flags & 1) {
-        s32 language = g_gameSettings.language;
-
-        BindTextRenderState();
-
-        if (state->cursor != 0) {
-            DrawText(g_saveCrawlLines[language].line0, 0xFFFF,
-                     1.0f, 564.0f, 349.0f);
-            DrawText(g_saveCrawlLines[language].line1, 0xFFFF,
-                     1.5f, 564.0f, 384.0f);
-        } else {
-            DrawText(g_saveCrawlLines[language].line0, 0xFFFF,
-                     1.5f, 564.0f, 349.0f);
-            DrawText(g_saveCrawlLines[language].line1, 0xFFFF,
-                     1.0f, 564.0f, 384.0f);
-        }
-    }
-}
-
-/**
- * @note Address: 0x8009DE74
- * @note Size: 0x104
- * @note Match: 100% (fuzzy)
- *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
- * real caller: UpdateSaveScreenState (game/UpdateSaveScreenState.c),
- * entry 14 of its own 15-entry `g_saveScreenStateHandlers`
- * function-pointer dispatch table (indexed by `state->phase`, called
- * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init calling
- * `ShowSaveScreenMessage(state, 0xF)` / `OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 0)`,
- * then polls `ProbeCardStatus(state, 0)` (case 3 additionally sets `messageKind`),
- * then `GetPadTriggerPopupResult` (translating its poll result to 0xB/0/-1), and on
- * completion hides `state->widget` (flags bit 4) and closes `state->popup`
- * via `ReleasePadTriggerPopupRecord`.
- */
-s32 SaveScreenPhase14(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
-    s32 result;
-    s32 pollResult;
-
-    result = -1;
-
-    if (state->subStep == 0) {
-        ShowSaveScreenMessage(state, 0xF);
-        state->popup = OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 0);
-        state->subStep = 1;
-    }
-
-    switch (ProbeCardStatus(state, 0)) {
-    case 0:
-    case 1:
-        break;
-
-    case 3:
-        state->messageKind = 1;
-        /* fallthrough */
-    default:
-        result = 1;
-        break;
-    }
-
-    if (result == -1 && GetPadTriggerPopupResult(state->popup, &pollResult) != 0) {
-        if (pollResult == 0) {
-            result = 0xB;
-        } else {
-            result = 0;
-            state->saveResult = 0;
-        }
-    }
-
-    if (result != -1) {
-        state->widget->flags |= 4;
-        ReleasePadTriggerPopupRecord(state->popup);
-        state->popup = NULL;
-    }
-
-    return result;
-}
-
-/**
- * @note Address: 0x8009DF78
- * @note Size: 0xC4
- * @note Match: 100% (fuzzy)
- *
- * First-time-init of state's own `subStep` guard byte (calls
- * SubmitCardUnmountJob(0) if `cardMounted` is set), then a `cardMounted` flag
- * clear/re-arm gated by GetCardWorkerResult, then polls ProbeCardStatus(state,
- * 0) and updates the cached `cardStatus` byte, returning 1 only when the new
- * status is 1 or 2. Function name unconfirmed. The
- * 1/2 range check needs the explicit `case 3: default:` switch arm
- * (not just `case 1: case 2: return 1;` alone) to reproduce retail's real
- * 2-instruction upper-bound check.
- */
-s32 ReprobeCardAfterUnmount(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
-    s32 newState;
-
-    if (state->subStep == 0) {
-        if (state->cardMounted != 0) {
-            SubmitCardUnmountJob(0);
-        }
-        state->subStep = 1;
-    }
-    if (state->cardMounted != 0) {
-        if (GetCardWorkerResult() == 0) {
-            state->cardMounted = 0;
-        } else {
-            return -1;
-        }
-    }
-    newState = ProbeCardStatus(state, 0);
-    if (newState != 0 && state->cardStatus != newState) {
-        state->cardStatus = (u8) newState;
-        switch (newState) {
-        case 3:
-        default:
-            break;
-        case 1:
-        case 2:
-            return 1;
-        }
-    }
-    return -1;
-}
-
-/**
- * @note Address: 0x8009E03C
- * @note Size: 0x88
- * @note Match: 100% (fuzzy)
- *
- * If `pad->trg` has either of bits 0x200/0x100 set,
- * clears `messageKind`, sets `saveResult` to 2, and
- * returns 0 early. Otherwise calls ProbeCardStatus(state, 0); if the result
- * differs from the cached `cardStatus` and is one of 1/2/3, sets
- * `messageKind` to 1 and returns 1 (does NOT update `cardStatus`). Returns
- * -1 otherwise. The 1/2/3 range check needs to be written as a `switch`
- * (matching retail's real 3-compare-then-explicit-branch shape) rather
- * than a logically equivalent if-chain, which MWCC instead collapses
- * into a shorter 2-compare form.
- */
-s32 PollCardStatusChange(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
-    s32 newState;
-
-    if (pad->trg & (PAD_BUTTON_A | PAD_BUTTON_B)) {
-        state->messageKind = 0;
-        state->saveResult = 2;
-        return 0;
-    }
-    newState = ProbeCardStatus(state, 0);
-    if (state->cardStatus != newState) {
-        switch (newState) {
-        case 1:
-        case 2:
-        case 3:
-            state->messageKind = 1;
-            return 1;
-        }
-    }
-    return -1;
-}
-
-/**
- * @note Address: 0x8009E0C4
- * @note Size: 0x224
- * @note Match: 100% (fuzzy)
- *
- * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
- * UpdateSaveScreenState (game/UpdateSaveScreenState.c), entry 9 of its own
- * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
- * `state->phase`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
- * signature consistency with sibling entries per
- * kero_dispatch_table_signature_consistency). Unlike its siblings,
- * `state->subStep` here is a genuine 4-value sub-phase index (0-3), not just a
- * one-time-init boolean flag:
- *  - phase 0: scans the first `state->recordCount` `state->records` for one
- *    whose file name equals "RibbitKing"
- *    ("RibbitKing\0", see game/ValidateSaveRecordMagicChecksum.c's own top comment) - if none
- *    found, returns 1 immediately; on a match, opens/starts something via
- *    `ShowSaveScreenMessage(state, 3)`/`OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1)` (the SAME
- *    "open" pair game/RunSaveConfirmPopup.c/game/SaveScreenPhase8.c already use, just
- *    different trailing constants), caches the handle into `state->popup`,
- *    and advances to phase 1.
- *  - phase 1: polls `ProbeCardStatus(state, 0)` (same family as
- *    game/PollCardStatusOrCancel.c/game/PollCardStatusChange.c/game/RunSaveConfirmPopup.c/
- *    game/SaveScreenPhase8.c); a result outside `[0,2)` sets the return value to
- *    1. If still unset, also polls `GetPadTriggerPopupResult(state->popup, &result)`: a
- *    nonzero poll result with a zero `result` advances `state->subStep` to the
- *    next phase, a nonzero `result` sets the return value to 0 and clears
- *    `state->saveResult`. Closes the handle (same widget-hide +
- *    `ReleasePadTriggerPopupRecord` + clear `popup` sequence as game/SaveScreenPhase8.c) unless
- *    the return value is still unset AND the phase just advanced to 1
- *    (i.e. keeps the handle open only while transitioning phase 0->1 with
- *    nothing else to report yet).
- *  - phase 2: the SAME magic-string scan loop as phase 0 (a real retail
- *    code duplication, not a shared helper - see
- *    kero_branch_duplication_pattern memory) - not found sets the return
- *    value to 1; found calls `SubmitCardDeleteJob(0, record->fileNo)` and
- *    advances `state->subStep` to the next phase.
- *  - phase 3: dispatches on `GetCardWorkerResult()`'s result - -1
- *    leaves the return value unset, -5 sets it to 0xC (`state->messageKind`=0xD),
- *    0 sets `state->messageKind` to 0 and the return value to 1, anything else
- *    just sets the return value to 1.
- *  - any other `state->subStep` value (4+): no-op, returns -1 (unset).
- */
-s32 SaveScreenPhase9(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
-    s32 result;
-    s32 pollResult;
-    s32 pollResult2;
-    s32 index;
-
-    result = -1;
-
-    switch (state->subStep) {
-    case 0: {
-        index = 0;
-        while (index < state->recordCount) {
-            if (strcmp(state->records[index].stat.fileName, "RibbitKing") == 0) {
-                break;
-            }
-            index += 1;
-        }
-
-        if (index >= state->recordCount) {
-            return 1;
-        }
-
-        ShowSaveScreenMessage(state, 3);
-        state->popup = OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1);
-        state->subStep = 1;
-        break;
-    }
-
-    case 1:
-        pollResult = ProbeCardStatus(state, 0);
-        if (pollResult >= 2 || pollResult < 0) {
-            result = 1;
-        }
-
-        if (result == -1 && GetPadTriggerPopupResult(state->popup, &pollResult2) != 0) {
-            if (pollResult2 == 0) {
-                state->subStep += 1;
-            } else {
-                result = 0;
-                state->saveResult = 0;
-            }
-        }
-
-        if (result != -1 || state->subStep != 1) {
-            state->widget->flags |= 4;
-            ReleasePadTriggerPopupRecord(state->popup);
-            state->popup = NULL;
-        }
-        break;
-
-    case 2: {
-        index = 0;
-        while (index < state->recordCount) {
-            if (strcmp(state->records[index].stat.fileName, "RibbitKing") == 0) {
-                break;
-            }
-            index += 1;
-        }
-
-        if (index >= state->recordCount) {
-            result = 1;
-        } else {
-            SubmitCardDeleteJob(0, state->records[index].fileNo);
-            state->subStep += 1;
-        }
-        break;
-    }
-
-    case 3:
-        switch (GetCardWorkerResult()) {
-        case -1:
-            break;
-
-        case 0:
-            state->messageKind = 0;
-            /* fallthrough */
-        default:
-            result = 1;
-            break;
-
-        case -5:
-            result = 0xC;
-            state->messageKind = 0xD;
-            break;
-        }
-        break;
-
-    default:
-        break;
-    }
-
-    return result;
-}
-
-/**
- * @note Address: 0x8009E2E8
- * @note Size: 0x184
- * @note Match: 100% (fuzzy)
- *
- * A 4-state (`subStep`) start/poll/finish state machine, run once
- * per tick:
- *  - state 0: calls ShowSaveScreenMessage(state, 2), opens the confirmation
- *    popup via OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1) into `popup`, advances to state 1.
- *  - state 1: polls ProbeCardStatus(state, 0) (same family as the already-
- *    landed game/PollCardStatusOrCancel.c/game/PollCardStatusChange.c) - a result outside
- *    [0,2) requests an early return of 1. Also polls GetPadTriggerPopupResult(handle,
- *    &result): a 0 result advances the state byte, a nonzero result sets
- *    the return value to 0 and clears `saveResult`. Once either
- *    poll signals done (return value no longer -1) or the state byte has
- *    already advanced past 1, hides `widget` (flags bit 0x4), closes
- *    `popup` via ReleasePadTriggerPopupRecord, and clears it.
- *  - state 2: calls SubmitCardFormatJob(0), sets `messageKind` to
- *    8, advances the state byte.
- *  - state 3: reads GetCardWorkerResult() and returns 1 (clearing
- *    `messageKind`) for a result of 0 or -3, 0xC (setting it to 0xE) for any
- *    other result, or nothing (falls through, returns -1) for -1.
- * Returns -1 unless a terminal condition above set a different value.
- * Entry 10 of g_saveScreenStateHandlers; function name unconfirmed.
- */
-s32 RunSaveConfirmPopup(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
-    s32 result;
-    s32 configResult;
-
-    result = -1;
-    switch (state->subStep) {
-    case 0:
-        ShowSaveScreenMessage(state, 2);
-        state->popup = OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1);
-        state->subStep = 1;
-        break;
-    case 1: {
-        s32 outResult;
-        s32 cardStatus = ProbeCardStatus(state, 0);
-
-        if (cardStatus >= 2 || cardStatus < 0) {
-            result = 1;
-        }
-        if (result == -1 && GetPadTriggerPopupResult(state->popup, &outResult) != 0) {
-            if (outResult == 0) {
-                state->subStep += 1;
-            } else {
-                result = 0;
-                state->saveResult = 0;
-            }
-        }
-        if (result != -1 || state->subStep != 1) {
-            state->widget->flags |= 4;
-            ReleasePadTriggerPopupRecord(state->popup);
-            state->popup = NULL;
-        }
-        break;
-    }
-    case 2:
-        SubmitCardFormatJob(0);
-        state->messageKind = 8;
-        state->subStep += 1;
-        break;
-    case 3:
-        configResult = GetCardWorkerResult();
-        switch (configResult) {
-        case -1:
-            break;
-        case 0:
-        case -3:
-            result = 1;
-            state->messageKind = 0;
-            break;
-        default:
-            result = 0xC;
-            state->messageKind = 0xE;
-            break;
-        }
-        break;
-    }
-    return result;
-}
-
-/* Deferred code generation emits the functions below in reverse definition
- * order, so they are defined from the highest address down (and their
- * literals pool in that emitted order). PrepareSaveCardFile is the one
- * exception: it is inlined into BuildOrRepairSaveRecord, so it is defined
- * first, and its out-of-line copy follows it. */
-#pragma defer_codegen on
 #pragma inline_depth(5)
-
 /**
  * @note Address: 0x8009F668
  * @note Size: 0x2E8
@@ -1658,7 +1178,9 @@ void InitSaveScreenState(void) {
     SetAmbientSoundChannel(0, 6);
     g_frameTimeNeedsReset = 1;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x8009F5CC
  * @note Size: 0x9C
@@ -1692,7 +1214,9 @@ void ExitSaveScreenState(void) {
     Z_Free(g_saveSlotSelectState);
     g_saveSlotSelectState = NULL;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /* Real .data object, size 0x80 (32 pointers) - see game/GetGlobalStateField.c's
  * own extern comment for the real definition (game/sweep_data/sweep_data_80167448.c's
  * `void *g_moviePaths[32] = {...}`), the movie file names. Index 22 is
@@ -1854,7 +1378,9 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
         }
     }
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /* Real 2-arg signature confirmed via this call site (called with (0,
  * 0)); not yet independently landed. */
 /* Real 1-arg signature confirmed via this call site (called with the
@@ -1986,7 +1512,9 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
 
     return -1;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /* Real 1-arg signature confirmed via this call site (called once per
  * elapsed-frame loop iteration with just `state`, return value unused) -
  * not yet independently landed; size 0x2C4 suggests real per-frame movie
@@ -2045,7 +1573,9 @@ s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f3
 
     return -1;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x8009EE6C
  * @note Size: 0xDC
@@ -2098,7 +1628,9 @@ s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     }
     return nextState;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /* SubmitCardUnmountJob(0)/StopCardWorkerThread(0) (was
  * fn_800AF078/fn_800AE764 - see include/game/CardWorkerState.h for the
  * full card-worker-thread cluster): unmount channel 0's memory card and
@@ -2156,7 +1688,9 @@ s32 PollCardStatusOrCancel(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     }
     return result;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x8009EC90
  * @note Size: 0xF8
@@ -2211,7 +1745,9 @@ s32 UpdateSaveCardMountPhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         return -1;
     }
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x8009EBB4
  * @note Size: 0xDC
@@ -2263,7 +1799,9 @@ s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         return -1;
     }
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x8009E96C
  * @note Size: 0x248
@@ -2379,7 +1917,9 @@ s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f3
         return -1;
     }
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x8009E868
  * @note Size: 0x104
@@ -2447,7 +1987,9 @@ s32 SaveScreenPhase8(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 
     return result;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x8009E6C8
  * @note Size: 0x1A0
@@ -2486,7 +2028,9 @@ void PrepareSaveCardFile(SaveSlotSelectState *state) {
     memcpy((u8 *) &state->cardFile + offsetof(SaveCardFile, bannerIcons), g_saveBannerIcons, sizeof(state->cardFile.bannerIcons));
     memcpy(state->cardFile.saveData, &g_saveDataBuffer, sizeof(SaveDataBuffer));
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x8009E46C
  * @note Size: 0x25C
@@ -2545,5 +2089,479 @@ s32 BuildOrRepairSaveRecord(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 
     case -1:
         return -1;
+    }
+}
+#pragma inline_depth reset
+
+/**
+ * @note Address: 0x8009E2E8
+ * @note Size: 0x184
+ * @note Match: 100% (fuzzy)
+ *
+ * A 4-state (`subStep`) start/poll/finish state machine, run once
+ * per tick:
+ *  - state 0: calls ShowSaveScreenMessage(state, 2), opens the confirmation
+ *    popup via OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1) into `popup`, advances to state 1.
+ *  - state 1: polls ProbeCardStatus(state, 0) (same family as the already-
+ *    landed game/PollCardStatusOrCancel.c/game/PollCardStatusChange.c) - a result outside
+ *    [0,2) requests an early return of 1. Also polls GetPadTriggerPopupResult(handle,
+ *    &result): a 0 result advances the state byte, a nonzero result sets
+ *    the return value to 0 and clears `saveResult`. Once either
+ *    poll signals done (return value no longer -1) or the state byte has
+ *    already advanced past 1, hides `widget` (flags bit 0x4), closes
+ *    `popup` via ReleasePadTriggerPopupRecord, and clears it.
+ *  - state 2: calls SubmitCardFormatJob(0), sets `messageKind` to
+ *    8, advances the state byte.
+ *  - state 3: reads GetCardWorkerResult() and returns 1 (clearing
+ *    `messageKind`) for a result of 0 or -3, 0xC (setting it to 0xE) for any
+ *    other result, or nothing (falls through, returns -1) for -1.
+ * Returns -1 unless a terminal condition above set a different value.
+ * Entry 10 of g_saveScreenStateHandlers; function name unconfirmed.
+ */
+s32 RunSaveConfirmPopup(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+    s32 result;
+    s32 configResult;
+
+    result = -1;
+    switch (state->subStep) {
+    case 0:
+        ShowSaveScreenMessage(state, 2);
+        state->popup = OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1);
+        state->subStep = 1;
+        break;
+    case 1: {
+        s32 outResult;
+        s32 cardStatus = ProbeCardStatus(state, 0);
+
+        if (cardStatus >= 2 || cardStatus < 0) {
+            result = 1;
+        }
+        if (result == -1 && GetPadTriggerPopupResult(state->popup, &outResult) != 0) {
+            if (outResult == 0) {
+                state->subStep += 1;
+            } else {
+                result = 0;
+                state->saveResult = 0;
+            }
+        }
+        if (result != -1 || state->subStep != 1) {
+            state->widget->flags |= 4;
+            ReleasePadTriggerPopupRecord(state->popup);
+            state->popup = NULL;
+        }
+        break;
+    }
+    case 2:
+        SubmitCardFormatJob(0);
+        state->messageKind = 8;
+        state->subStep += 1;
+        break;
+    case 3:
+        configResult = GetCardWorkerResult();
+        switch (configResult) {
+        case -1:
+            break;
+        case 0:
+        case -3:
+            result = 1;
+            state->messageKind = 0;
+            break;
+        default:
+            result = 0xC;
+            state->messageKind = 0xE;
+            break;
+        }
+        break;
+    }
+    return result;
+}
+
+/**
+ * @note Address: 0x8009E0C4
+ * @note Size: 0x224
+ * @note Match: 100% (fuzzy)
+ *
+ * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
+ * UpdateSaveScreenState (game/UpdateSaveScreenState.c), entry 9 of its own
+ * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
+ * `state->phase`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
+ * signature consistency with sibling entries per
+ * kero_dispatch_table_signature_consistency). Unlike its siblings,
+ * `state->subStep` here is a genuine 4-value sub-phase index (0-3), not just a
+ * one-time-init boolean flag:
+ *  - phase 0: scans the first `state->recordCount` `state->records` for one
+ *    whose file name equals "RibbitKing"
+ *    ("RibbitKing\0", see game/ValidateSaveRecordMagicChecksum.c's own top comment) - if none
+ *    found, returns 1 immediately; on a match, opens/starts something via
+ *    `ShowSaveScreenMessage(state, 3)`/`OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1)` (the SAME
+ *    "open" pair game/RunSaveConfirmPopup.c/game/SaveScreenPhase8.c already use, just
+ *    different trailing constants), caches the handle into `state->popup`,
+ *    and advances to phase 1.
+ *  - phase 1: polls `ProbeCardStatus(state, 0)` (same family as
+ *    game/PollCardStatusOrCancel.c/game/PollCardStatusChange.c/game/RunSaveConfirmPopup.c/
+ *    game/SaveScreenPhase8.c); a result outside `[0,2)` sets the return value to
+ *    1. If still unset, also polls `GetPadTriggerPopupResult(state->popup, &result)`: a
+ *    nonzero poll result with a zero `result` advances `state->subStep` to the
+ *    next phase, a nonzero `result` sets the return value to 0 and clears
+ *    `state->saveResult`. Closes the handle (same widget-hide +
+ *    `ReleasePadTriggerPopupRecord` + clear `popup` sequence as game/SaveScreenPhase8.c) unless
+ *    the return value is still unset AND the phase just advanced to 1
+ *    (i.e. keeps the handle open only while transitioning phase 0->1 with
+ *    nothing else to report yet).
+ *  - phase 2: the SAME magic-string scan loop as phase 0 (a real retail
+ *    code duplication, not a shared helper - see
+ *    kero_branch_duplication_pattern memory) - not found sets the return
+ *    value to 1; found calls `SubmitCardDeleteJob(0, record->fileNo)` and
+ *    advances `state->subStep` to the next phase.
+ *  - phase 3: dispatches on `GetCardWorkerResult()`'s result - -1
+ *    leaves the return value unset, -5 sets it to 0xC (`state->messageKind`=0xD),
+ *    0 sets `state->messageKind` to 0 and the return value to 1, anything else
+ *    just sets the return value to 1.
+ *  - any other `state->subStep` value (4+): no-op, returns -1 (unset).
+ */
+s32 SaveScreenPhase9(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+    s32 result;
+    s32 pollResult;
+    s32 pollResult2;
+    s32 index;
+
+    result = -1;
+
+    switch (state->subStep) {
+    case 0: {
+        index = 0;
+        while (index < state->recordCount) {
+            if (strcmp(state->records[index].stat.fileName, "RibbitKing") == 0) {
+                break;
+            }
+            index += 1;
+        }
+
+        if (index >= state->recordCount) {
+            return 1;
+        }
+
+        ShowSaveScreenMessage(state, 3);
+        state->popup = OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1);
+        state->subStep = 1;
+        break;
+    }
+
+    case 1:
+        pollResult = ProbeCardStatus(state, 0);
+        if (pollResult >= 2 || pollResult < 0) {
+            result = 1;
+        }
+
+        if (result == -1 && GetPadTriggerPopupResult(state->popup, &pollResult2) != 0) {
+            if (pollResult2 == 0) {
+                state->subStep += 1;
+            } else {
+                result = 0;
+                state->saveResult = 0;
+            }
+        }
+
+        if (result != -1 || state->subStep != 1) {
+            state->widget->flags |= 4;
+            ReleasePadTriggerPopupRecord(state->popup);
+            state->popup = NULL;
+        }
+        break;
+
+    case 2: {
+        index = 0;
+        while (index < state->recordCount) {
+            if (strcmp(state->records[index].stat.fileName, "RibbitKing") == 0) {
+                break;
+            }
+            index += 1;
+        }
+
+        if (index >= state->recordCount) {
+            result = 1;
+        } else {
+            SubmitCardDeleteJob(0, state->records[index].fileNo);
+            state->subStep += 1;
+        }
+        break;
+    }
+
+    case 3:
+        switch (GetCardWorkerResult()) {
+        case -1:
+            break;
+
+        case 0:
+            state->messageKind = 0;
+            /* fallthrough */
+        default:
+            result = 1;
+            break;
+
+        case -5:
+            result = 0xC;
+            state->messageKind = 0xD;
+            break;
+        }
+        break;
+
+    default:
+        break;
+    }
+
+    return result;
+}
+
+/**
+ * @note Address: 0x8009E03C
+ * @note Size: 0x88
+ * @note Match: 100% (fuzzy)
+ *
+ * If `pad->trg` has either of bits 0x200/0x100 set,
+ * clears `messageKind`, sets `saveResult` to 2, and
+ * returns 0 early. Otherwise calls ProbeCardStatus(state, 0); if the result
+ * differs from the cached `cardStatus` and is one of 1/2/3, sets
+ * `messageKind` to 1 and returns 1 (does NOT update `cardStatus`). Returns
+ * -1 otherwise. The 1/2/3 range check needs to be written as a `switch`
+ * (matching retail's real 3-compare-then-explicit-branch shape) rather
+ * than a logically equivalent if-chain, which MWCC instead collapses
+ * into a shorter 2-compare form.
+ */
+s32 PollCardStatusChange(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+    s32 newState;
+
+    if (pad->trg & (PAD_BUTTON_A | PAD_BUTTON_B)) {
+        state->messageKind = 0;
+        state->saveResult = 2;
+        return 0;
+    }
+    newState = ProbeCardStatus(state, 0);
+    if (state->cardStatus != newState) {
+        switch (newState) {
+        case 1:
+        case 2:
+        case 3:
+            state->messageKind = 1;
+            return 1;
+        }
+    }
+    return -1;
+}
+
+/**
+ * @note Address: 0x8009DF78
+ * @note Size: 0xC4
+ * @note Match: 100% (fuzzy)
+ *
+ * First-time-init of state's own `subStep` guard byte (calls
+ * SubmitCardUnmountJob(0) if `cardMounted` is set), then a `cardMounted` flag
+ * clear/re-arm gated by GetCardWorkerResult, then polls ProbeCardStatus(state,
+ * 0) and updates the cached `cardStatus` byte, returning 1 only when the new
+ * status is 1 or 2. Function name unconfirmed. The
+ * 1/2 range check needs the explicit `case 3: default:` switch arm
+ * (not just `case 1: case 2: return 1;` alone) to reproduce retail's real
+ * 2-instruction upper-bound check.
+ */
+s32 ReprobeCardAfterUnmount(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+    s32 newState;
+
+    if (state->subStep == 0) {
+        if (state->cardMounted != 0) {
+            SubmitCardUnmountJob(0);
+        }
+        state->subStep = 1;
+    }
+    if (state->cardMounted != 0) {
+        if (GetCardWorkerResult() == 0) {
+            state->cardMounted = 0;
+        } else {
+            return -1;
+        }
+    }
+    newState = ProbeCardStatus(state, 0);
+    if (newState != 0 && state->cardStatus != newState) {
+        state->cardStatus = (u8) newState;
+        switch (newState) {
+        case 3:
+        default:
+            break;
+        case 1:
+        case 2:
+            return 1;
+        }
+    }
+    return -1;
+}
+
+/**
+ * @note Address: 0x8009DE74
+ * @note Size: 0x104
+ * @note Match: 100% (fuzzy)
+ *
+ * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
+ * real caller: UpdateSaveScreenState (game/UpdateSaveScreenState.c),
+ * entry 14 of its own 15-entry `g_saveScreenStateHandlers`
+ * function-pointer dispatch table (indexed by `state->phase`, called
+ * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init calling
+ * `ShowSaveScreenMessage(state, 0xF)` / `OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 0)`,
+ * then polls `ProbeCardStatus(state, 0)` (case 3 additionally sets `messageKind`),
+ * then `GetPadTriggerPopupResult` (translating its poll result to 0xB/0/-1), and on
+ * completion hides `state->widget` (flags bit 4) and closes `state->popup`
+ * via `ReleasePadTriggerPopupRecord`.
+ */
+s32 SaveScreenPhase14(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+    s32 result;
+    s32 pollResult;
+
+    result = -1;
+
+    if (state->subStep == 0) {
+        ShowSaveScreenMessage(state, 0xF);
+        state->popup = OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 0);
+        state->subStep = 1;
+    }
+
+    switch (ProbeCardStatus(state, 0)) {
+    case 0:
+    case 1:
+        break;
+
+    case 3:
+        state->messageKind = 1;
+        /* fallthrough */
+    default:
+        result = 1;
+        break;
+    }
+
+    if (result == -1 && GetPadTriggerPopupResult(state->popup, &pollResult) != 0) {
+        if (pollResult == 0) {
+            result = 0xB;
+        } else {
+            result = 0;
+            state->saveResult = 0;
+        }
+    }
+
+    if (result != -1) {
+        state->widget->flags |= 4;
+        ReleasePadTriggerPopupRecord(state->popup);
+        state->popup = NULL;
+    }
+
+    return result;
+}
+
+/**
+ * @note Address: 0x8009DBB0
+ * @note Size: 0x2C4
+ * @note Match: 90.51% (fuzzy)
+ *
+ * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own per-frame UI/text-crawl draw helper -
+ * called directly (NOT through the `g_saveScreenStateHandlers` dispatch table)
+ * from UpdateSaveScreenState (game/UpdateSaveScreenState.c) once per elapsed
+ * tick as `DrawSaveScreenTextCrawl(state)` - see that file's own extern comment.
+ *
+ * Sets up the text render state (SetFontAtlas/BindTextTexture/
+ * SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0,1)/ClearVtxDesc/
+ * 2x SetVtxAttr/FlushChannelState - the same Tev-stage prep
+ * shape game/BindTextRenderState.c's own BindTextRenderState uses, just
+ * different literal Tev values), then draws a fixed sequence of quads from
+ * the `g_saveCrawlRects` rect table. `BindTextTexture` here is bound from
+ * `g_saveSlotSelectState->textures[0].boundIndex` (re-fetched directly from
+ * the global rather than through this function's own `state` argument -
+ * confirmed via disasm, not a mistake).
+ *
+ * `state->phase == 0` gates 6 extra quads, 2 of which are built from a local
+ * copy of a `g_saveCrawlRects` record with its own `x1` field shifted by
+ * +0x1D0/+0x1E0 respectively (confirmed via disasm - NOT `x0` as first
+ * guessed; a real horizontal-offset "second copy of the same template
+ * quad" pattern - exact visual purpose unconfirmed).
+ * `state->flags` bit 1 (0x2) gates 1 more quad; bit 0 (0x1) gates 2 more
+ * quads, and (bit 0 again) gates the whole trailing text block: calls
+ * `BindTextRenderState()` (confirmed via disasm to be the real 0-arg
+ * function game/BindTextRenderState.c documents, NOT `g_gameSettings`-
+ * argument as m2c's own raw guess mis-attributed), then draws 2 lines of
+ * text from `g_saveCrawlLines[g_gameSettings.language]`'s own 2-pointer record,
+ * with the draw scale (1.0f vs 1.5f) for each line SWAPPED depending on
+ * `state->cursor` - a real "the currently-selected line draws larger" effect
+ * for what is very likely a 2-option confirm/cancel prompt.
+ *
+ * NonMatching: real logic 100% confirmed instruction-for-instruction
+ * (every quad offset, field write, and call argument cross-checked against
+ * ground-truth disasm - the whole function matches byte-for-byte except
+ * one small residual, see below). m2c's raw guess mis-attributed
+ * `BindTextRenderState`'s call as taking a `&g_gameSettings` argument
+ * (its real signature is 0-arg, confirmed via game/BindTextRenderState.c's
+ * own header) and modeled 2 of the `DrawQuad` calls as taking 6 scalar
+ * args instead of 1 `TexturedRect *` (DrawQuad's real 2-arg signature,
+ * include/game/DrawQuad.h) built from a local struct copy - both re-derived
+ * from ground-truth disasm. Remaining 44/183 real word diffs are ALL one
+ * single confirmed register/instruction-selection tie repeated twice (once
+ * per `state->cursor` branch): the FIRST of each branch's 2 `DrawText` calls
+ * fetches `g_saveCrawlLines[language*8]` via a plain indexed `lwzx` in retail,
+ * but ours materializes `g_saveCrawlLines+language*8` into its own register
+ * first, then does an immediate-offset `lwz` - same class of tie already
+ * documented in game/ValidateSaveRecordMagicChecksum.c/game/SaveScreenPhase9.c, resistant to the
+ * same rephrasing techniques tried there; not chased further.
+ */
+void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {
+    TexturedRect rect;
+
+    SetFontAtlas(0);
+    BindTextTexture(g_saveSlotSelectState->textures[0].boundIndex);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+    ClearVtxDesc(0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    FlushChannelState();
+
+    DrawQuad(&g_saveCrawlRects[0], 1);
+    DrawQuad(&g_saveCrawlRects[1], 1);
+    DrawQuad(&g_saveCrawlRects[2], 1);
+
+    if (state->phase == 0) {
+        DrawQuad(&g_saveCrawlRects[6], 1);
+
+        rect = g_saveCrawlRects[7];
+        rect.x1 += 0x1D0;
+        DrawQuad(&rect, 1);
+
+        DrawQuad(&g_saveCrawlRects[8], 1);
+        DrawQuad(&g_saveCrawlRects[3], 1);
+
+        rect = g_saveCrawlRects[4];
+        rect.x1 += 0x1E0;
+        DrawQuad(&rect, 1);
+
+        DrawQuad(&g_saveCrawlRects[5], 1);
+    }
+
+    if (state->flags & 2) {
+        DrawQuad(&g_saveCrawlRects[9], 1);
+    }
+
+    if (state->flags & 1) {
+        DrawQuad(&g_saveCrawlRects[11], 1);
+        DrawQuad(&g_saveCrawlRects[10], 1);
+    }
+
+    if (state->flags & 1) {
+        s32 language = g_gameSettings.language;
+
+        BindTextRenderState();
+
+        if (state->cursor != 0) {
+            DrawText(g_saveCrawlLines[language].line0, 0xFFFF,
+                     1.0f, 564.0f, 349.0f);
+            DrawText(g_saveCrawlLines[language].line1, 0xFFFF,
+                     1.5f, 564.0f, 384.0f);
+        } else {
+            DrawText(g_saveCrawlLines[language].line0, 0xFFFF,
+                     1.5f, 564.0f, 349.0f);
+            DrawText(g_saveCrawlLines[language].line1, 0xFFFF,
+                     1.0f, 564.0f, 384.0f);
+        }
     }
 }

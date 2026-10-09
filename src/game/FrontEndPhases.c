@@ -8,6 +8,26 @@
 #include "game/LocalizedText.h"
 #include "game/FrontEndPhases.h"
 
+/**
+ * @note Address: 0x80022DB8
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
+ *
+ * Phase 6 of g_frontEndPhaseHandlers: runs exactly once on a genuine first
+ * boot (`g_prevGameStateIndex == -1`, via `FrontEndEntry`'s
+ * phase-0 path - the chain isn't fully traced from 0 to 6 yet). Sets a
+ * byte flag and the default language, then returns to phase 7 (the same
+ * "waiting" entry state) - a one-time default-language bootstrap, not a
+ * menu selection itself.
+ */
+s32 FrontEndFirstBoot(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
+    g_gameSettings.language = GAME_LANGUAGE_ENGLISH;
+
+    SetLanguageStringTables(GAME_LANGUAGE_ENGLISH);
+
+    return FRONT_END_PHASE_ENTRY;
+}
+
 /* `g_frontEndPhaseHandlers` (.data:0x80166658, a 10-entry function-pointer
  * table found via a raw pointer scan of .data - NOT the language menu
  * despite `FrontEndFirstBoot` calling `SetLanguageStringTables`
@@ -196,24 +216,4 @@
  */
 s32 FrontEndIdle(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     return -1;
-}
-
-/**
- * @note Address: 0x80022DB8
- * @note Size: 0x34
- * @note Match: 100% (fuzzy)
- *
- * Phase 6 of g_frontEndPhaseHandlers: runs exactly once on a genuine first
- * boot (`g_prevGameStateIndex == -1`, via `FrontEndEntry`'s
- * phase-0 path - the chain isn't fully traced from 0 to 6 yet). Sets a
- * byte flag and the default language, then returns to phase 7 (the same
- * "waiting" entry state) - a one-time default-language bootstrap, not a
- * menu selection itself.
- */
-s32 FrontEndFirstBoot(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
-    g_gameSettings.language = GAME_LANGUAGE_ENGLISH;
-
-    SetLanguageStringTables(GAME_LANGUAGE_ENGLISH);
-
-    return FRONT_END_PHASE_ENTRY;
 }

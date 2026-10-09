@@ -4,32 +4,16 @@
 #include "game/AssetTables.h"
 
 /**
- * @note Address: 0x800CC418
- * @note Size: 0x34
+ * @note Address: 0x800CC4C8
+ * @note Size: 0x38
  * @note Match: 100% (fuzzy)
  *
- * Looks up `g_musicTracks[value]`'s own `filename` field (the 76-track
- * music table, see game/AssetTables.c) and forwards it to
- * the real no-op PreloadMusicFile. Was previously unclaimed, address-
- * contiguous right before this file's own function below; confirmed 1
- * real caller (game/KeroNatives_8002ABA8.c), passing a
- * dead load from `ctx-4`.
+ * Starts music track `track` with its table flags unchanged.
  */
-void PreloadMusicTrack(s32 value) {
-    PreloadMusicFile((s32) g_musicTracks[value].filename);
-}
-
-/**
- * @note Address: 0x800CC44C
- * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
- *
- * Starts music track `track` with only its table flags' bit 0.
- */
-void PlayStreamTrackAsSe(s32 track) {
+void PlayStreamTrack(s32 track) {
     MusicTrackEntry *entry = &g_musicTracks[track];
 
-    RequestMusicStreamStart(entry->filename, entry->flags & 1);
+    RequestMusicStreamStart(entry->filename, entry->flags);
 }
 
 /**
@@ -46,14 +30,30 @@ void PlayStreamTrackAsBgm(s32 track) {
 }
 
 /**
- * @note Address: 0x800CC4C8
- * @note Size: 0x38
+ * @note Address: 0x800CC44C
+ * @note Size: 0x3C
  * @note Match: 100% (fuzzy)
  *
- * Starts music track `track` with its table flags unchanged.
+ * Starts music track `track` with only its table flags' bit 0.
  */
-void PlayStreamTrack(s32 track) {
+void PlayStreamTrackAsSe(s32 track) {
     MusicTrackEntry *entry = &g_musicTracks[track];
 
-    RequestMusicStreamStart(entry->filename, entry->flags);
+    RequestMusicStreamStart(entry->filename, entry->flags & 1);
+}
+
+/**
+ * @note Address: 0x800CC418
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
+ *
+ * Looks up `g_musicTracks[value]`'s own `filename` field (the 76-track
+ * music table, see game/AssetTables.c) and forwards it to
+ * the real no-op PreloadMusicFile. Was previously unclaimed, address-
+ * contiguous right before this file's own function below; confirmed 1
+ * real caller (game/KeroNatives_8002ABA8.c), passing a
+ * dead load from `ctx-4`.
+ */
+void PreloadMusicTrack(s32 value) {
+    PreloadMusicFile((s32) g_musicTracks[value].filename);
 }

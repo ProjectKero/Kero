@@ -121,42 +121,6 @@ CurveChannel g_championBannerCurve = { 6, 33, g_championBannerCurve_01 };
 /* Where DrawChampionLoadingScreen draws the bound texture (the whole texture). */
 TexturedRect g_loadingScreenRect = { 64, 176, 576, 304, 0, 0, 16384, 16384 };
 
-/**
- * @note Address: 0x800A0280
- * @note Size: 0x1C
- * @note Match: 100% (fuzzy)
- *
- * Returns g_endingState's own +1 byte field if non-NULL, else 0.
- */
-s32 GetEndingStateByte(void) {
-    if (g_endingState != NULL) {
-        return *((u8 *) g_endingState + 1);
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x800A029C
- * @note Size: 0x7C
- * @note Match: 100.00% (fuzzy)
- *
- * Champion state 9's draw (UpdateChampionLoadingScreen): binds the loading
- * screen's texture (image 0 of n_intro.cat, `level->introBanner`'s
- * textures[0]), sets up 2 Tev stages (attrs 9 and 0xD, both comp-type 3),
- * flushes the channel state, and draws a fixed quad (g_loadingScreenRect)
- * at depth 1.
- */
-void DrawChampionLoadingScreen(LevelData *level) {
-    ChampionIntroBanner *banner = level->introBanner;
-
-    BindTextTexture(banner->textures[0].boundIndex);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    FlushChannelState();
-    DrawQuad(&g_loadingScreenRect, 1);
-}
-
 /* Draws the intro banner's box, scaled about its centre by the bounce
  * curve until frame 33; nothing while the curve has it at zero size. */
 static inline void DrawBouncedBannerBox(ChampionIntroBanner *widget, f32 progress) {
@@ -181,6 +145,191 @@ static inline void DrawBouncedBannerBox(ChampionIntroBanner *widget, f32 progres
     BindTextTexture(widget->textures[2].boundIndex);
     FlushChannelState();
     DrawFloatUvRectQuad(&box, 1.0f);
+}
+
+/**
+ * @note Address: 0x800A0870
+ * @note Size: 0x2D4
+ * @note Match: 95.58% (fuzzy)
+ *
+ * State 8 of g_championStateHandlers, the course intro, entered when a
+ * course starts on its first hole (InitLevelState): plays while the
+ * level's loader thread runs, then finishes the level load. Dispatched on
+ * phaseStep; `level->introBanner` is read once at entry, as retail does.
+ * DrawChampionCourseIntro draws it.
+ *
+ * - Phase 0: resets activePlayer, allocates and zeroes the banner
+ *   (freeing introCatalog and bailing with 0xA on OOM), then loads images
+ *   0-3 of `level->introCatalog` into textures 0, 2, 1 and 3, starts
+ *   ambient sound channel 0x10 and advances to phase 1.
+ * - Phase 1/2/5: each runs one of the banner's timers (slideTime,
+ *   bounceTime, field60) as `value = (value + dt) * 30.0f` until it passes
+ *   its threshold, advancing to phase 2/3/6. Phase 1 first waits 0.5s.
+ * - Phase 3: starts the scale record on type `GetCoursePlanetIndex() +
+ *   0x15`; phase 4 waits for it to finish.
+ * - Phase 6: waits 1.5s.
+ * - Phase 7: the same loader-thread wait and teardown as
+ *   UpdateChampionLoadingScreen's phase 1, plus resetting the scale record
+ *   to type 0, then returns 0xA.
+ *
+ * NonMatching: register pressure from this function's size and local
+ * count.
+ */
+s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
+    ChampionIntroBanner *banner = level->introBanner;
+
+    switch (level->phaseStep) {
+    case 0: {
+        ChampionIntroBanner *created;
+        TextureCatalog *catalog = level->introCatalog;
+        u8 *rec = (u8 *) catalog;
+
+        level->activePlayer = 0;
+        GetCoursePlanetIndex();
+
+        level->introBanner = Z_Malloc(sizeof(*level->introBanner));
+        created = level->introBanner;
+        if (created == NULL) {
+            Z_Free(level->introCatalog);
+            level->introCatalog = NULL;
+            return 0xA;
+        }
+
+        memset(created, 0, sizeof(*created));
+        FlushTextureCacheEntry(&created->textures[0], rec + catalog->offsets[0], catalog->offsets[1] - catalog->offsets[0], 0);
+        FlushTextureCacheEntry(&created->textures[2], rec + catalog->offsets[1], catalog->offsets[2] - catalog->offsets[1], 0x430);
+        FlushTextureCacheEntry(&created->textures[1], rec + catalog->offsets[2], catalog->offsets[3] - catalog->offsets[2], 0x430);
+        FlushTextureCacheEntry(&created->textures[3], rec + catalog->offsets[3], catalog->offsets[4] - catalog->offsets[3], 0x430);
+
+        level->phaseStep = 1;
+        SetAmbientSoundChannel(0, 0x10);
+        break;
+    }
+
+    case 1:
+        if (level->phaseTime < 0.5f) {
+            level->phaseTime = level->phaseTime + dt;
+        } else {
+            banner->slideTime = (banner->slideTime + dt) * 30.0f;
+            if (banner->slideTime >= 5.0f) {
+                level->phaseStep = 2;
+            }
+        }
+        break;
+
+    case 2: {
+        banner->bounceTime = (banner->bounceTime + dt) * 30.0f;
+        if (banner->bounceTime >= 33.0f) {
+            level->phaseStep = 3;
+        }
+        break;
+    }
+
+    case 3:
+        SetTextBannerAnim(level->banner, GetCoursePlanetIndex() + TEXT_BANNER_PLANET_TITLE, 0);
+        level->phaseStep = (u8) (level->phaseStep + 1);
+        break;
+
+    case 4:
+        if (IsTextBannerFinished(level->banner) != 0) {
+            level->phaseStep = (u8) (level->phaseStep + 1);
+        }
+        break;
+
+    case 5: {
+        banner->field60 = (banner->field60 + dt) * 30.0f;
+        if (banner->field60 >= 33.0f) {
+            level->phaseStep = 6;
+            level->phaseTime = 0.0f;
+        }
+        break;
+    }
+
+    case 6:
+        level->phaseTime = level->phaseTime + dt;
+        if (level->phaseTime >= 1.5f) {
+            level->phaseStep = 7;
+        }
+        break;
+
+    case 7:
+        if (IsWorkerThreadRunning(level->workerThread) == 0) {
+            DestroyWorkerThread(level);
+            FinishChampionLevelLoad(level);
+            SetTextBannerAnim(level->banner, 0, 0);
+            Z_Free(level->introBanner);
+            Z_Free(level->introCatalog);
+            level->introCatalog = NULL;
+            g_frameTimeNeedsReset = 1;
+            return 0xA;
+        }
+        break;
+    }
+
+    return -1;
+}
+
+/* Real 4-arg call shape confirmed via this call site's own disasm - same
+ * shadowed-header situation game/FrontEndEntry.c's own top comment
+ * already documents for this exact function (the canonical 3-arg header
+ * only reflects the callee's own body, which never reads r5; every real
+ * caller still passes it). */
+
+/* real 1-arg signature confirmed via this call site - not yet independently decompiled */
+
+
+/**
+ * @note Address: 0x800A075C
+ * @note Size: 0x114
+ * @note Match: 100.00% (fuzzy)
+ *
+ * State 9 of g_championStateHandlers, the loading screen, entered when the
+ * course doesn't start with its intro (InitLevelState). Phase 0 allocates
+ * a zeroed ChampionIntroBanner at `level->introBanner` and loads image 0 of
+ * `level->introCatalog` (n_intro.cat) into its textures[0] (on a failed allocation it
+ * frees the catalogue and returns 0xA). Phase 1 waits for the level's
+ * loader thread, then destroys it, finishes the level load, frees both,
+ * asks for a frame-time reset and returns 0xA. Otherwise it returns -1
+ * (stay). DrawChampionLoadingScreen draws it.
+ */
+s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
+    ChampionIntroBanner *banner;
+    TextureCatalog *catalog;
+
+    switch (level->phaseStep) {
+    case 0:
+        level->activePlayer = 0;
+        catalog = level->introCatalog;
+        level->introBanner = Z_Malloc(sizeof(*level->introBanner));
+        banner = level->introBanner;
+
+        if (banner == NULL) {
+            Z_Free(level->introCatalog);
+            level->introCatalog = NULL;
+            return 0xA;
+        }
+
+        memset(banner, 0, sizeof(*banner));
+        {
+            s32 offset = catalog->offsets[0];
+            FlushTextureCacheEntry(&banner->textures[0], (u8 *) catalog + offset, catalog->offsets[1] - offset, 0);
+        }
+        level->phaseStep = 1;
+        break;
+
+    case 1:
+        if (IsWorkerThreadRunning(level->workerThread) == 0) {
+            DestroyWorkerThread(level);
+            FinishChampionLevelLoad(level);
+            Z_Free(level->introBanner);
+            Z_Free(level->introCatalog);
+            level->introCatalog = NULL;
+            g_frameTimeNeedsReset = 1;
+            return 0xA;
+        }
+        break;
+    }
+    return -1;
 }
 
 /**
@@ -356,187 +505,38 @@ void DrawChampionCourseIntro(LevelData *level) {
     }
 }
 
-/* Real 4-arg call shape confirmed via this call site's own disasm - same
- * shadowed-header situation game/FrontEndEntry.c's own top comment
- * already documents for this exact function (the canonical 3-arg header
- * only reflects the callee's own body, which never reads r5; every real
- * caller still passes it). */
-
-/* real 1-arg signature confirmed via this call site - not yet independently decompiled */
-
-
 /**
- * @note Address: 0x800A075C
- * @note Size: 0x114
+ * @note Address: 0x800A029C
+ * @note Size: 0x7C
  * @note Match: 100.00% (fuzzy)
  *
- * State 9 of g_championStateHandlers, the loading screen, entered when the
- * course doesn't start with its intro (InitLevelState). Phase 0 allocates
- * a zeroed ChampionIntroBanner at `level->introBanner` and loads image 0 of
- * `level->introCatalog` (n_intro.cat) into its textures[0] (on a failed allocation it
- * frees the catalogue and returns 0xA). Phase 1 waits for the level's
- * loader thread, then destroys it, finishes the level load, frees both,
- * asks for a frame-time reset and returns 0xA. Otherwise it returns -1
- * (stay). DrawChampionLoadingScreen draws it.
+ * Champion state 9's draw (UpdateChampionLoadingScreen): binds the loading
+ * screen's texture (image 0 of n_intro.cat, `level->introBanner`'s
+ * textures[0]), sets up 2 Tev stages (attrs 9 and 0xD, both comp-type 3),
+ * flushes the channel state, and draws a fixed quad (g_loadingScreenRect)
+ * at depth 1.
  */
-s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
-    ChampionIntroBanner *banner;
-    TextureCatalog *catalog;
+void DrawChampionLoadingScreen(LevelData *level) {
+    ChampionIntroBanner *banner = level->introBanner;
 
-    switch (level->phaseStep) {
-    case 0:
-        level->activePlayer = 0;
-        catalog = level->introCatalog;
-        level->introBanner = Z_Malloc(sizeof(*level->introBanner));
-        banner = level->introBanner;
-
-        if (banner == NULL) {
-            Z_Free(level->introCatalog);
-            level->introCatalog = NULL;
-            return 0xA;
-        }
-
-        memset(banner, 0, sizeof(*banner));
-        {
-            s32 offset = catalog->offsets[0];
-            FlushTextureCacheEntry(&banner->textures[0], (u8 *) catalog + offset, catalog->offsets[1] - offset, 0);
-        }
-        level->phaseStep = 1;
-        break;
-
-    case 1:
-        if (IsWorkerThreadRunning(level->workerThread) == 0) {
-            DestroyWorkerThread(level);
-            FinishChampionLevelLoad(level);
-            Z_Free(level->introBanner);
-            Z_Free(level->introCatalog);
-            level->introCatalog = NULL;
-            g_frameTimeNeedsReset = 1;
-            return 0xA;
-        }
-        break;
-    }
-    return -1;
+    BindTextTexture(banner->textures[0].boundIndex);
+    ClearVtxDesc(0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    FlushChannelState();
+    DrawQuad(&g_loadingScreenRect, 1);
 }
 
 /**
- * @note Address: 0x800A0870
- * @note Size: 0x2D4
- * @note Match: 95.58% (fuzzy)
+ * @note Address: 0x800A0280
+ * @note Size: 0x1C
+ * @note Match: 100% (fuzzy)
  *
- * State 8 of g_championStateHandlers, the course intro, entered when a
- * course starts on its first hole (InitLevelState): plays while the
- * level's loader thread runs, then finishes the level load. Dispatched on
- * phaseStep; `level->introBanner` is read once at entry, as retail does.
- * DrawChampionCourseIntro draws it.
- *
- * - Phase 0: resets activePlayer, allocates and zeroes the banner
- *   (freeing introCatalog and bailing with 0xA on OOM), then loads images
- *   0-3 of `level->introCatalog` into textures 0, 2, 1 and 3, starts
- *   ambient sound channel 0x10 and advances to phase 1.
- * - Phase 1/2/5: each runs one of the banner's timers (slideTime,
- *   bounceTime, field60) as `value = (value + dt) * 30.0f` until it passes
- *   its threshold, advancing to phase 2/3/6. Phase 1 first waits 0.5s.
- * - Phase 3: starts the scale record on type `GetCoursePlanetIndex() +
- *   0x15`; phase 4 waits for it to finish.
- * - Phase 6: waits 1.5s.
- * - Phase 7: the same loader-thread wait and teardown as
- *   UpdateChampionLoadingScreen's phase 1, plus resetting the scale record
- *   to type 0, then returns 0xA.
- *
- * NonMatching: register pressure from this function's size and local
- * count.
+ * Returns g_endingState's own +1 byte field if non-NULL, else 0.
  */
-s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
-    ChampionIntroBanner *banner = level->introBanner;
-
-    switch (level->phaseStep) {
-    case 0: {
-        ChampionIntroBanner *created;
-        TextureCatalog *catalog = level->introCatalog;
-        u8 *rec = (u8 *) catalog;
-
-        level->activePlayer = 0;
-        GetCoursePlanetIndex();
-
-        level->introBanner = Z_Malloc(sizeof(*level->introBanner));
-        created = level->introBanner;
-        if (created == NULL) {
-            Z_Free(level->introCatalog);
-            level->introCatalog = NULL;
-            return 0xA;
-        }
-
-        memset(created, 0, sizeof(*created));
-        FlushTextureCacheEntry(&created->textures[0], rec + catalog->offsets[0], catalog->offsets[1] - catalog->offsets[0], 0);
-        FlushTextureCacheEntry(&created->textures[2], rec + catalog->offsets[1], catalog->offsets[2] - catalog->offsets[1], 0x430);
-        FlushTextureCacheEntry(&created->textures[1], rec + catalog->offsets[2], catalog->offsets[3] - catalog->offsets[2], 0x430);
-        FlushTextureCacheEntry(&created->textures[3], rec + catalog->offsets[3], catalog->offsets[4] - catalog->offsets[3], 0x430);
-
-        level->phaseStep = 1;
-        SetAmbientSoundChannel(0, 0x10);
-        break;
+s32 GetEndingStateByte(void) {
+    if (g_endingState != NULL) {
+        return *((u8 *) g_endingState + 1);
     }
-
-    case 1:
-        if (level->phaseTime < 0.5f) {
-            level->phaseTime = level->phaseTime + dt;
-        } else {
-            banner->slideTime = (banner->slideTime + dt) * 30.0f;
-            if (banner->slideTime >= 5.0f) {
-                level->phaseStep = 2;
-            }
-        }
-        break;
-
-    case 2: {
-        banner->bounceTime = (banner->bounceTime + dt) * 30.0f;
-        if (banner->bounceTime >= 33.0f) {
-            level->phaseStep = 3;
-        }
-        break;
-    }
-
-    case 3:
-        SetTextBannerAnim(level->banner, GetCoursePlanetIndex() + TEXT_BANNER_PLANET_TITLE, 0);
-        level->phaseStep = (u8) (level->phaseStep + 1);
-        break;
-
-    case 4:
-        if (IsTextBannerFinished(level->banner) != 0) {
-            level->phaseStep = (u8) (level->phaseStep + 1);
-        }
-        break;
-
-    case 5: {
-        banner->field60 = (banner->field60 + dt) * 30.0f;
-        if (banner->field60 >= 33.0f) {
-            level->phaseStep = 6;
-            level->phaseTime = 0.0f;
-        }
-        break;
-    }
-
-    case 6:
-        level->phaseTime = level->phaseTime + dt;
-        if (level->phaseTime >= 1.5f) {
-            level->phaseStep = 7;
-        }
-        break;
-
-    case 7:
-        if (IsWorkerThreadRunning(level->workerThread) == 0) {
-            DestroyWorkerThread(level);
-            FinishChampionLevelLoad(level);
-            SetTextBannerAnim(level->banner, 0, 0);
-            Z_Free(level->introBanner);
-            Z_Free(level->introCatalog);
-            level->introCatalog = NULL;
-            g_frameTimeNeedsReset = 1;
-            return 0xA;
-        }
-        break;
-    }
-
-    return -1;
+    return 0;
 }

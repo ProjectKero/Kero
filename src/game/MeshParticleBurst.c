@@ -13,17 +13,6 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Scene.h"
 
-/**
- * @note Address: 0x80039CD0
- * @note Size: 0x8
- * @note Match: 100% (fuzzy)
- *
- * A burst actor's draw callback: returns FALSE so the shape is not drawn.
- */
-BOOL SuppressShapeDraw(Actor *node, void *item) {
-    return FALSE;
-}
-
 /* `speed` moved toward 0 by `amount`, keeping its sign, and stopping at 0. */
 static inline f32 ApproachZero(f32 speed, f32 amount) {
     f32 result;
@@ -49,73 +38,6 @@ static inline f32 ApproachZero(f32 speed, f32 amount) {
         result = -result;
     }
     return result;
-}
-
-/**
- * @note Address: 0x80039CD8
- * @note Size: 0x234
- * @note Match: 94.08% (fuzzy)
- *
- * Tick of a mesh particle burst: counts its timer up and releases the actor
- * once it reaches the duration. Otherwise, for every particle of every group,
- * slows its velocity by the drag (and Y by gravity as well), and moves the
- * particle's three points by the new velocity times the frame time. Returns 0.
- *
- * NonMatching: retail keeps the zero constant in a register across the three
- * slowdowns, where the inlined ApproachZero here reloads it.
- */
-s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
-    MeshBurstExtraData *extra = (MeshBurstExtraData *) actor->extraData;
-    f32 dt = scene->frameDt;
-    f32 dragStep;
-    f32 gravityStep;
-    MeshBurstGroup *group;
-    MeshBurstParticle *particle;
-    int n;
-    int i;
-    u16 groups;
-    f32 vx;
-    f32 vy;
-    f32 vz;
-
-    extra->timer = extra->timer + dt;
-    if (extra->timer >= extra->duration) {
-        ReleasePoolNode(actor->poolBackLink, actor);
-        return 0;
-    }
-    group = extra->groups;
-    dragStep = extra->drag * dt;
-    gravityStep = extra->gravity * dt;
-    groups = extra->groupCount;
-    while (groups != 0) {
-        particle = group->particles;
-        n = group->count;
-        for (i = 0; i < n; i++) {
-            f32 x = particle->velocity.x;
-            f32 y = particle->velocity.y;
-            f32 z = particle->velocity.z;
-
-            vx = ApproachZero(x, dragStep);
-            vy = ApproachZero(y, dragStep) - gravityStep;
-            vz = ApproachZero(z, dragStep);
-            particle->velocity.x = vx;
-            particle->velocity.y = vy;
-            particle->velocity.z = vz;
-            particle->corners[0].pos.x += dt * vx;
-            particle->corners[0].pos.y += vy * dt;
-            particle->corners[0].pos.z += vz * dt;
-            particle->corners[1].pos.x += vx * dt;
-            particle->corners[1].pos.y += vy * dt;
-            particle->corners[1].pos.z += vz * dt;
-            particle->corners[2].pos.x += vx * dt;
-            particle->corners[2].pos.y += vy * dt;
-            particle->corners[2].pos.z += vz * dt;
-            particle++;
-        }
-        groups--;
-        group++;
-    }
-    return 0;
 }
 
 /* A factor within 10% of 1. */
@@ -354,4 +276,82 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
         prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
     } while ((s32) groupsLeft != 0);
     return burst;
+}
+
+/**
+ * @note Address: 0x80039CD8
+ * @note Size: 0x234
+ * @note Match: 94.08% (fuzzy)
+ *
+ * Tick of a mesh particle burst: counts its timer up and releases the actor
+ * once it reaches the duration. Otherwise, for every particle of every group,
+ * slows its velocity by the drag (and Y by gravity as well), and moves the
+ * particle's three points by the new velocity times the frame time. Returns 0.
+ *
+ * NonMatching: retail keeps the zero constant in a register across the three
+ * slowdowns, where the inlined ApproachZero here reloads it.
+ */
+s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
+    MeshBurstExtraData *extra = (MeshBurstExtraData *) actor->extraData;
+    f32 dt = scene->frameDt;
+    f32 dragStep;
+    f32 gravityStep;
+    MeshBurstGroup *group;
+    MeshBurstParticle *particle;
+    int n;
+    int i;
+    u16 groups;
+    f32 vx;
+    f32 vy;
+    f32 vz;
+
+    extra->timer = extra->timer + dt;
+    if (extra->timer >= extra->duration) {
+        ReleasePoolNode(actor->poolBackLink, actor);
+        return 0;
+    }
+    group = extra->groups;
+    dragStep = extra->drag * dt;
+    gravityStep = extra->gravity * dt;
+    groups = extra->groupCount;
+    while (groups != 0) {
+        particle = group->particles;
+        n = group->count;
+        for (i = 0; i < n; i++) {
+            f32 x = particle->velocity.x;
+            f32 y = particle->velocity.y;
+            f32 z = particle->velocity.z;
+
+            vx = ApproachZero(x, dragStep);
+            vy = ApproachZero(y, dragStep) - gravityStep;
+            vz = ApproachZero(z, dragStep);
+            particle->velocity.x = vx;
+            particle->velocity.y = vy;
+            particle->velocity.z = vz;
+            particle->corners[0].pos.x += dt * vx;
+            particle->corners[0].pos.y += vy * dt;
+            particle->corners[0].pos.z += vz * dt;
+            particle->corners[1].pos.x += vx * dt;
+            particle->corners[1].pos.y += vy * dt;
+            particle->corners[1].pos.z += vz * dt;
+            particle->corners[2].pos.x += vx * dt;
+            particle->corners[2].pos.y += vy * dt;
+            particle->corners[2].pos.z += vz * dt;
+            particle++;
+        }
+        groups--;
+        group++;
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x80039CD0
+ * @note Size: 0x8
+ * @note Match: 100% (fuzzy)
+ *
+ * A burst actor's draw callback: returns FALSE so the shape is not drawn.
+ */
+BOOL SuppressShapeDraw(Actor *node, void *item) {
+    return FALSE;
 }

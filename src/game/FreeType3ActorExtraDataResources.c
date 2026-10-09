@@ -32,33 +32,6 @@ typedef struct SpawnRangeTemplate {
 } SpawnRangeTemplate;
 
 /**
- * @note Address: 0x800638D4
- * @note Size: 0x78
- * @note Match: 100% (fuzzy)
- *
- * Walks an actor pool-node list starting at `actor` (+0x4 next
- * sibling, +0x10 flags, +0x16 type byte). For each node whose type is
- * 3 and whose flags word has neither of bits 0x40/0x80 set, frees its
- * extra-data buffer's (+0x74) own +0x34 resource pointer via
- * Z_Free if non-NULL, then zeroes it.
- */
-void FreeType3ActorExtraDataResources(void *actor) {
-    Actor *node = actor;
-
-    do {
-        if (node->type == 3 && !(node->flags & 0xC0)) {
-            /* the +0x34 heap pointer of whichever extra data the node has */
-            void *extraData = node->extraData;
-            if (*(u32 *) ((u8 *) extraData + 0x34) != 0) {
-                Z_Free(*(void **) ((u8 *) extraData + 0x34));
-                *(u32 *) ((u8 *) extraData + 0x34) = 0;
-            }
-        }
-        node = node->next;
-    } while (node != NULL);
-}
-
-/**
  * @note Address: 0x8006394C
  * @note Size: 0xBC
  * @note Match: 100% (fuzzy)
@@ -92,4 +65,31 @@ void AllocSpawnRangesFromTemplate(void *node, void *tmpl) {
         dst->unk34 = 0;
         ((Actor *) node)->extraData = dst;
     }
+}
+
+/**
+ * @note Address: 0x800638D4
+ * @note Size: 0x78
+ * @note Match: 100% (fuzzy)
+ *
+ * Walks an actor pool-node list starting at `actor` (+0x4 next
+ * sibling, +0x10 flags, +0x16 type byte). For each node whose type is
+ * 3 and whose flags word has neither of bits 0x40/0x80 set, frees its
+ * extra-data buffer's (+0x74) own +0x34 resource pointer via
+ * Z_Free if non-NULL, then zeroes it.
+ */
+void FreeType3ActorExtraDataResources(void *actor) {
+    Actor *node = actor;
+
+    do {
+        if (node->type == 3 && !(node->flags & 0xC0)) {
+            /* the +0x34 heap pointer of whichever extra data the node has */
+            void *extraData = node->extraData;
+            if (*(u32 *) ((u8 *) extraData + 0x34) != 0) {
+                Z_Free(*(void **) ((u8 *) extraData + 0x34));
+                *(u32 *) ((u8 *) extraData + 0x34) = 0;
+            }
+        }
+        node = node->next;
+    } while (node != NULL);
 }

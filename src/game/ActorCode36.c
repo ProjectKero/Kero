@@ -29,18 +29,6 @@
 #include "game/AllocExtraBuffer.h"
 #include "game/Scene.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
 /* Whether the player is in one of the walking poses (9 to 0x1D) a path can be grabbed from. */
 static inline BOOL IsPlayerInGrabPose(Actor *player) {
     BOOL grabbable;
@@ -59,90 +47,80 @@ static inline BOOL IsPlayerInGrabPose(Actor *player) {
 }
 
 /**
- * @note Address: 0x80086A24
- * @note Size: 0x36C
- * @note Match: 99.50% (fuzzy)
+ * @note Address: 0x800874A8
+ * @note Size: 0x21C
+ * @note Match: 100% (fuzzy)
  *
- * The tick of ACTOR_CODE_36, a path (the stretches BuildShapePathExtraData
- * made from its shape) the player can ride. While nobody is on it
- * (flags bit 0 clear) it counts the cooldown down; once the player is in a
- * walking pose (9 to 0x1D), is within the path's bounds and is within
- * `radius` of the line through one of the stretches (no more than the length
- * of the path away, and ahead of its start), it takes hold: the stretch is
- * remembered, the player's walker is reset by firing event 0x1E, the rider
- * starts at the player and a sound plays at its position and the sliding
- * sound starts. While riding it steps the ride (StepRailRide), or lets go if
- * the player is gone.
+ * Builds the path extra data of `actor` from its shape (the shape table
+ * entry its param2 picks): one stretch per point list of the shape, each
+ * stretch's centre being the mean of the points its list indexes. Then, for
+ * each stretch but the last, works out the distance to the next centre and
+ * the point halfway between them. The shape is read as a ShapeFaceMesh: its
+ * faces' index lists (after the vertices and normals) give the stretches.
  *
- * NonMatching: register numbering only (the loop's stretch pointer and index
- * swap, and the pose test keeps its flag in r3).
+ * NonMatching: byte-identical code; the only difference is the relocation of
+ * the int-to-float bias constant (retail's shared @590 vs this
+ * compile's own local copy).
  */
-void TickActorCode36(Scene *scene, Actor *actor) {
-    Actor *player = g_levelData->player;
-    PathExtraData *path = actor->extraData;
+void BuildShapePathExtraData(Actor *actor) {
+    s32 size;
+    ShapeRecord *shape;
+    PathExtraData *extra;
+    Vec *points;
+    u16 *list;
+    PathStretch *stretch;
+    Vec delta;
     s32 i;
+    s32 j;
 
-    if (path->flags & 1) {
-        if (player == NULL || path->index < 0) {
-            path->flags &= ~1;
-        } else if (!(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
-            StepRailRide(player, path, scene);
+    shape = g_scene->shapeTable->entries[actor->param2].shape;
+    size = shape->faceMesh.faceCount * sizeof(PathStretch) + 0x5C;
+    extra = (PathExtraData *) AllocExtraBuffer(actor, size, 0);
+    if (extra == NULL) {
+        return;
+    }
+    actor->extraData = extra;
+    memset(extra, 0, size);
+    points = shape->faceMesh.vertices;
+    extra->count = shape->faceMesh.faceCount;
+    stretch = extra->stretches;
+    extra->index = -1;
+    extra->radius = 1.0f;
+    list = (u16 *) ((u8 *) points + shape->faceMesh.vertexCount * 0xC + shape->faceMesh.normalCount * 0xC);
+    for (i = 0; i < extra->count; i++) {
+        stretch->center = points[list[1]];
+        for (j = 1; j < list[0]; j++) {
+            AddVecInPlace(&stretch->center, &points[list[1 + j]]);
         }
-        return;
+        ScaleVec(&stretch->center, &stretch->center, 1.0f / (f32) list[0]);
+        stretch++;
+        list += list[0] + 1;
     }
-    if (player == NULL) {
-        return;
+    stretch = extra->stretches;
+    for (i = 0; i < extra->count - 1; i++) {
+        SubVec(&delta, &stretch[0].center, &stretch[1].center);
+        stretch->length = ComputeDistance3D(&delta.x);
+        MidpointVec(&stretch->midpoint, &stretch[0].center, &stretch[1].center);
+        stretch++;
     }
-    if (((RenderSlotExtraData *) player->extraData)->flags & 0x80) {
-        return;
-    }
-    if (path->cooldown > 0.0f) {
-        path->cooldown = path->cooldown - scene->frameDt;
-        return;
-    }
-    if (IsPlayerInGrabPose(player)) {
-        f32 radiusSq;
+}
 
-        if (actor->pos.x + actor->extentMin.x <= player->pos.x + player->extentMax.x
-            && actor->pos.x + actor->extentMax.x >= player->pos.x + player->extentMin.x
-            && actor->pos.y + actor->extentMin.y <= player->pos.y + player->extentMax.y
-            && actor->pos.y + actor->extentMax.y >= player->pos.y + player->extentMin.y
-            && actor->pos.z + actor->extentMin.z <= player->pos.z + player->extentMax.z
-            && actor->pos.z + actor->extentMax.z >= player->pos.z + player->extentMin.z) {
-            radiusSq = path->radius * path->radius;
-            if (!(g_levelData->flags & 0x820)) {
-                for (i = 0; i < path->count - 1; i++) {
-                    Vec toStart;
-                    Vec direction;
-                    f32 length;
-                    f32 along;
-
-                    if (!(SquareDistVec(&player->pos, &path->stretches[i].midpoint) <= path->stretches[i].length)) {
-                        continue;
-                    }
-                    length = ComputeNormalizedDelta(&direction, &path->stretches[i].center, &path->stretches[i + 1].center);
-                    SubVec(&toStart, &player->pos, &path->stretches[i].center);
-                    along = DotVec(&toStart, &direction);
-                    if (!(along >= 0.0f) || !(along <= length)) {
-                        continue;
-                    }
-                    ScaleVec(&direction, &direction, along);
-                    if (SquareDistVec(&toStart, &direction) <= radiusSq) {
-                        path->index = i;
-                        path->flags |= 1;
-                        ((RenderSlotExtraData *) player->extraData)->stateTime = 0.0f;
-                        SetMovementPose(player, 0x1E);
-                        path->position = player->pos;
-                        path->current = player->pos;
-                        path->previous = path->current;
-                        PlaySfxAtPositionB(0xD0, &player->pos, 30.0f);
-                        path->sfx = PlaySfx(0xD1);
-                        return;
-                    }
-                }
-            }
-        }
-    }
+/**
+ * @note Address: 0x8008748C
+ * @note Size: 0x1C
+ * @note Match: 100% (fuzzy)
+ *
+ * Stores the path's radius, speed and pull (PathExtraData, built just before
+ * by BuildShapePathExtraData). Confirmed caller is
+ * OpConfigureActorFromCtx (game/ConfigureRenderSlotFromCtx.c),
+ * forwarding 3 floats read from immediately before its own `ctx`
+ * argument. `extraData` is re-read fresh for each store (not cached into a local)
+ * - matches retail's own re-fetch shape, load-bearing for the match.
+ */
+void SetActorExtraDataFloats0x1C0x200x24(Actor *actor, f32 x, f32 y, f32 z) {
+    ((PathExtraData *) actor->extraData)->radius = x;
+    ((PathExtraData *) actor->extraData)->speed = y;
+    ((PathExtraData *) actor->extraData)->pull = z;
 }
 
 /**
@@ -282,78 +260,88 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
 }
 
 /**
- * @note Address: 0x8008748C
- * @note Size: 0x1C
- * @note Match: 100% (fuzzy)
+ * @note Address: 0x80086A24
+ * @note Size: 0x36C
+ * @note Match: 99.50% (fuzzy)
  *
- * Stores the path's radius, speed and pull (PathExtraData, built just before
- * by BuildShapePathExtraData). Confirmed caller is
- * OpConfigureActorFromCtx (game/ConfigureRenderSlotFromCtx.c),
- * forwarding 3 floats read from immediately before its own `ctx`
- * argument. `extraData` is re-read fresh for each store (not cached into a local)
- * - matches retail's own re-fetch shape, load-bearing for the match.
+ * The tick of ACTOR_CODE_36, a path (the stretches BuildShapePathExtraData
+ * made from its shape) the player can ride. While nobody is on it
+ * (flags bit 0 clear) it counts the cooldown down; once the player is in a
+ * walking pose (9 to 0x1D), is within the path's bounds and is within
+ * `radius` of the line through one of the stretches (no more than the length
+ * of the path away, and ahead of its start), it takes hold: the stretch is
+ * remembered, the player's walker is reset by firing event 0x1E, the rider
+ * starts at the player and a sound plays at its position and the sliding
+ * sound starts. While riding it steps the ride (StepRailRide), or lets go if
+ * the player is gone.
+ *
+ * NonMatching: register numbering only (the loop's stretch pointer and index
+ * swap, and the pose test keeps its flag in r3).
  */
-void SetActorExtraDataFloats0x1C0x200x24(Actor *actor, f32 x, f32 y, f32 z) {
-    ((PathExtraData *) actor->extraData)->radius = x;
-    ((PathExtraData *) actor->extraData)->speed = y;
-    ((PathExtraData *) actor->extraData)->pull = z;
-}
-
-/**
- * @note Address: 0x800874A8
- * @note Size: 0x21C
- * @note Match: 100% (fuzzy)
- *
- * Builds the path extra data of `actor` from its shape (the shape table
- * entry its param2 picks): one stretch per point list of the shape, each
- * stretch's centre being the mean of the points its list indexes. Then, for
- * each stretch but the last, works out the distance to the next centre and
- * the point halfway between them. The shape is read as a ShapeFaceMesh: its
- * faces' index lists (after the vertices and normals) give the stretches.
- *
- * NonMatching: byte-identical code; the only difference is the relocation of
- * the int-to-float bias constant (retail's shared @590 vs this
- * compile's own local copy).
- */
-void BuildShapePathExtraData(Actor *actor) {
-    s32 size;
-    ShapeRecord *shape;
-    PathExtraData *extra;
-    Vec *points;
-    u16 *list;
-    PathStretch *stretch;
-    Vec delta;
+void TickActorCode36(Scene *scene, Actor *actor) {
+    Actor *player = g_levelData->player;
+    PathExtraData *path = actor->extraData;
     s32 i;
-    s32 j;
 
-    shape = g_scene->shapeTable->entries[actor->param2].shape;
-    size = shape->faceMesh.faceCount * sizeof(PathStretch) + 0x5C;
-    extra = (PathExtraData *) AllocExtraBuffer(actor, size, 0);
-    if (extra == NULL) {
+    if (path->flags & 1) {
+        if (player == NULL || path->index < 0) {
+            path->flags &= ~1;
+        } else if (!(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
+            StepRailRide(player, path, scene);
+        }
         return;
     }
-    actor->extraData = extra;
-    memset(extra, 0, size);
-    points = shape->faceMesh.vertices;
-    extra->count = shape->faceMesh.faceCount;
-    stretch = extra->stretches;
-    extra->index = -1;
-    extra->radius = 1.0f;
-    list = (u16 *) ((u8 *) points + shape->faceMesh.vertexCount * 0xC + shape->faceMesh.normalCount * 0xC);
-    for (i = 0; i < extra->count; i++) {
-        stretch->center = points[list[1]];
-        for (j = 1; j < list[0]; j++) {
-            AddVecInPlace(&stretch->center, &points[list[1 + j]]);
-        }
-        ScaleVec(&stretch->center, &stretch->center, 1.0f / (f32) list[0]);
-        stretch++;
-        list += list[0] + 1;
+    if (player == NULL) {
+        return;
     }
-    stretch = extra->stretches;
-    for (i = 0; i < extra->count - 1; i++) {
-        SubVec(&delta, &stretch[0].center, &stretch[1].center);
-        stretch->length = ComputeDistance3D(&delta.x);
-        MidpointVec(&stretch->midpoint, &stretch[0].center, &stretch[1].center);
-        stretch++;
+    if (((RenderSlotExtraData *) player->extraData)->flags & 0x80) {
+        return;
+    }
+    if (path->cooldown > 0.0f) {
+        path->cooldown = path->cooldown - scene->frameDt;
+        return;
+    }
+    if (IsPlayerInGrabPose(player)) {
+        f32 radiusSq;
+
+        if (actor->pos.x + actor->extentMin.x <= player->pos.x + player->extentMax.x
+            && actor->pos.x + actor->extentMax.x >= player->pos.x + player->extentMin.x
+            && actor->pos.y + actor->extentMin.y <= player->pos.y + player->extentMax.y
+            && actor->pos.y + actor->extentMax.y >= player->pos.y + player->extentMin.y
+            && actor->pos.z + actor->extentMin.z <= player->pos.z + player->extentMax.z
+            && actor->pos.z + actor->extentMax.z >= player->pos.z + player->extentMin.z) {
+            radiusSq = path->radius * path->radius;
+            if (!(g_levelData->flags & 0x820)) {
+                for (i = 0; i < path->count - 1; i++) {
+                    Vec toStart;
+                    Vec direction;
+                    f32 length;
+                    f32 along;
+
+                    if (!(SquareDistVec(&player->pos, &path->stretches[i].midpoint) <= path->stretches[i].length)) {
+                        continue;
+                    }
+                    length = ComputeNormalizedDelta(&direction, &path->stretches[i].center, &path->stretches[i + 1].center);
+                    SubVec(&toStart, &player->pos, &path->stretches[i].center);
+                    along = DotVec(&toStart, &direction);
+                    if (!(along >= 0.0f) || !(along <= length)) {
+                        continue;
+                    }
+                    ScaleVec(&direction, &direction, along);
+                    if (SquareDistVec(&toStart, &direction) <= radiusSq) {
+                        path->index = i;
+                        path->flags |= 1;
+                        ((RenderSlotExtraData *) player->extraData)->stateTime = 0.0f;
+                        SetMovementPose(player, 0x1E);
+                        path->position = player->pos;
+                        path->current = player->pos;
+                        path->previous = path->current;
+                        PlaySfxAtPositionB(0xD0, &player->pos, 30.0f);
+                        path->sfx = PlaySfx(0xD1);
+                        return;
+                    }
+                }
+            }
+        }
     }
 }

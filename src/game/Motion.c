@@ -74,7 +74,11 @@ typedef struct ScrollQuad {
     u16 uv3;
 } ScrollQuad;
 
-
+/* The word between UpdateMotionNode's jump table and the next object;
+ * split out so that jump table can own its .data range. */
+__declspec(section ".data") u32 gap_05_80167DC4_data[1] = {
+    0x00000000,
+};
 
 /* The rows of a matrix that maps to a node's frame, the way TransformPoint
  * reads them: its basis rows, then its position. */
@@ -95,6 +99,622 @@ static inline void BuildNodeFrame(f32 m[16], Actor *node) {
     m[13] = node->pos.y;
     m[14] = node->pos.z;
     m[15] = 1.0f;
+}
+
+#pragma always_inline on
+#pragma inline_max_size(2000)
+#pragma inline_max_total_size(20000)
+/* The row of texture coordinates `uv` as a float (1024 = 1.0). */
+static inline f32 UvU(s16 *uv) {
+    return PsLoadS16GQR6(&uv[0], 10);
+}
+#pragma always_inline reset
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma always_inline on
+#pragma inline_max_size(2000)
+#pragma inline_max_total_size(20000)
+static inline f32 UvV(s16 *uv) {
+    return PsLoadS16GQR6(&uv[1], 10);
+}
+#pragma always_inline reset
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma always_inline on
+#pragma inline_max_size(2000)
+#pragma inline_max_total_size(20000)
+/* How position changes with the texture coordinate along the edge from
+ * (from, tFrom) to (to, tTo): the position difference over the coordinate
+ * difference, or nothing for an edge whose coordinate does not change.
+ * SetEdgeRate stores it in `rate`; AddEdgeRate adds it, working in `tmp`. */
+static inline void SetEdgeRate(Vec *rate, Vec *from, f32 tFrom, Vec *to, f32 tTo) {
+    f32 dt = tTo - tFrom;
+
+    if (fabsf(dt) > 1e-05f) {
+        SubScaleVec(rate, to, from, 1.0f / dt);
+    } else {
+        rate->x = 0.0f;
+        rate->y = 0.0f;
+        rate->z = 0.0f;
+    }
+}
+#pragma always_inline reset
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma always_inline on
+#pragma inline_max_size(2000)
+#pragma inline_max_total_size(20000)
+static inline void AddEdgeRate(Vec *rate, Vec *tmp, Vec *from, f32 tFrom, Vec *to, f32 tTo) {
+    f32 dt = tTo - tFrom;
+
+    if (fabsf(dt) > 1e-05f) {
+        SubScaleVec(tmp, to, from, 1.0f / dt);
+        AddVecInPlace(rate, tmp);
+    }
+}
+#pragma always_inline reset
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma always_inline on
+#pragma inline_max_size(2000)
+#pragma inline_max_total_size(20000)
+/* The u and v tangents of the surface at the quad corner (p, uv), from its
+ * edges to its two neighbours on the quad, (pa, uva) and (pb, uvb). */
+static inline void CornerTangents(Vec *uTan, Vec *vTan, Vec *tmp, Vec *p, s16 *uv, Vec *pa, s16 *uva, Vec *pb,
+                                  s16 *uvb) {
+    SetEdgeRate(uTan, p, UvU(uv), pa, UvU(uva));
+    AddEdgeRate(uTan, tmp, p, UvU(uv), pb, UvU(uvb));
+    SetEdgeRate(vTan, p, UvV(uv), pb, UvV(uvb));
+    AddEdgeRate(vTan, tmp, p, UvV(uv), pa, UvV(uva));
+}
+#pragma always_inline reset
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+/**
+ * @note Address: 0x8003254C
+ * @note Size: 0x140
+ *
+ * The out-of-line copy of StepMotionProgress the motion updaters after it
+ * call (UpdateMotionNode inlines its own): steps the state's timer by `dt`
+ * and returns how far along the motion is, eased by its curve.
+ *
+ * NonMatching: its constants sit in the shared .sdata2 pool (@N here), and
+ * pi and 0.5 load in the other order.
+ */
+f32 AdvanceMotionProgress(MotionNodeState *state, f32 dt) {
+    return StepMotionProgress(state, dt);
+}
+
+/**
+ * @note Address: 0x800321B0
+ * @note Size: 0x39C
+ *
+ * Kind 1 of UpdateMotionNode: a transition that moves the target (a node,
+ * the scene's active camera, or a local target) by any combination of a
+ * slide (like kind 5), a turn (like kind 6) and a change of field of view,
+ * all by the same eased progress of the shared timer. Which of them run is
+ * set by the low three flag bits.
+ *
+ * NonMatching: retail conjugates the last turn's quaternion with paired-single
+ * ops; this writes it per component. The unit's constants also come from the
+ * shared .sdata2 pool of the whole motion system.
+ */
+void UpdateTransitionMotion(Actor *node, MotionNodeState *state, f32 dt) {
+    Actor *target = (Actor *) state->target;
+
+    if (target != NULL && MOTION_IS_RUNNING(state)) {
+        f32 progress = StepMotionProgress(state, dt);
+
+        if (state->flags & MOTION_FLAG_SLIDE) {
+            Vec delta;
+            Vec next;
+
+            LerpVec3(&next, &state->u.slide.from, &state->u.slide.to, progress);
+            SubVec(&delta, &next, &state->u.slide.current);
+            state->u.slide.current = next;
+            if (target == MOTION_TARGET_VIEW) {
+                AddVecInPlace(&g_scene->activeView->camera.eye, &delta);
+            } else if (state->flags & MOTION_FLAG_LOCAL) {
+                AddVecInPlace(&((LocalMotionTarget *) target)->position, &delta);
+            } else {
+                TranslateCollisionTree(target, &delta, FALSE);
+            }
+        }
+
+        if (state->flags & MOTION_FLAG_TURN) {
+            Quaternion step;
+            Quaternion turned;
+            AlignedMtx44 mtx;
+
+            QuatSlerp(&step, &state->u.turn.from, &state->u.turn.to, progress);
+            NormalizeQuat(&step, &step);
+            state->u.turn.last.x = -state->u.turn.last.x;
+            state->u.turn.last.y = -state->u.turn.last.y;
+            state->u.turn.last.z = -state->u.turn.last.z;
+            QuatMultiply(&turned, &step, &state->u.turn.last);
+            state->u.turn.last = step;
+            QuatToMtx44(mtx.m, &turned);
+            if (target == MOTION_TARGET_VIEW) {
+                Vec *right = &g_scene->activeView->camera.right;
+
+                RotateVectors(mtx.m, right, right, 3);
+            } else if (state->flags & MOTION_FLAG_LOCAL) {
+                Vec *direction = &((LocalMotionTarget *) target)->direction;
+
+                RotatePoint(direction, direction, mtx.m);
+            } else {
+                RotateCollisionTree(target, mtx.m, FALSE);
+            }
+        }
+
+        if (state->flags & MOTION_FLAG_FOV) {
+            f32 fov = progress * (state->u.slide.fovTo - state->u.slide.fovFrom) + state->u.slide.fovFrom;
+
+            if (target == MOTION_TARGET_VIEW) {
+                SceneView *view = g_scene->activeView;
+
+                view->fovY = fov;
+                UpdateSceneViewProjection(view);
+            } else if (state->flags & MOTION_FLAG_LOCAL) {
+                ((LocalMotionTarget *) target)->scalar = fov;
+            }
+        }
+    }
+}
+
+/**
+ * @note Address: 0x80032148
+ * @note Size: 0x68
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Starts the motion node `node` scrolling its parent's texture coordinates
+ * at `speedU`/`speedV`. Only a parent shape whose unkD is 0 or 1 is
+ * scrolled; for any other the target is left NULL.
+ */
+void InitScrollMotion(Actor *node, f32 speedU, f32 speedV) {
+    Actor *parent = node->parent;
+
+    if (parent != NULL) {
+        MotionNodeState *state = node->extraData;
+        ShapeRecord *shape;
+
+        state->u.scroll.speedU = speedU;
+        state->u.scroll.speedV = speedV;
+        state->u.scroll.unk1C = 0;
+        state->u.scroll.minV = 0;
+        state->u.scroll.unk18 = 0;
+        state->u.scroll.minU = 0;
+
+        shape = g_scene->shapeTable->entries[parent->shapeIndex].shape;
+
+        if (shape->unkD == 0 || shape->unkD == 1) {
+            state->u.scroll.target = shape;
+        } else {
+            state->u.scroll.target = NULL;
+        }
+    }
+}
+
+/**
+ * @note Address: 0x80031FD0
+ * @note Size: 0x178
+ *
+ * Kind 15 of UpdateMotionNode: scrolls the texture coordinates of a shape.
+ * Each step shifts every (u, v) pair of the shape's first primitive by the
+ * speed times the frame time (in 1024ths), less the multiples of 1024
+ * already at the smallest u and v of the last step, keeps those new
+ * smallest values in the state and flushes the pairs from the data cache.
+ * It repeats that once per primitive the shape has, always on the first
+ * one (retail never steps on to the next).
+ *
+ * NonMatching: retail converts the shifts to s16 after the two stores that
+ * reset the smallest coordinates; this converts them before.
+ */
+void UpdateScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
+    ShapeRecord *shape = state->u.scroll.target;
+
+    if (shape != NULL) {
+        u16 primitiveCount = shape->primitiveCount;
+        ShapePrimitive *primitive = &shape->firstPrimitive;
+        f32 scale = 1024.0f;
+        s32 i;
+
+        for (i = 0; i < primitiveCount; i++) {
+            f32 stepU = scale * (state->u.scroll.speedU * dt);
+            f32 stepV = scale * (state->u.scroll.speedV * dt);
+            s16 baseU = (s16) (state->u.scroll.minU & 0xFFFFFC00);
+            s16 baseV = (s16) (state->u.scroll.minV & 0xFFFFFC00);
+            s16 *pair = (s16 *) ((u8 *) primitive->vertices + primitive->vertexCount * 0x14);
+            u16 count = primitive->uvCount;
+            s16 shiftU;
+            s16 shiftV;
+            s32 k;
+
+            state->u.scroll.minV = 0x7FFF;
+            state->u.scroll.minU = 0x7FFF;
+            shiftU = (s16) ((s32) stepU - baseU);
+            shiftV = (s16) ((s32) stepV - baseV);
+            for (k = 0; k < count; k++) {
+                s16 u = (s16) (pair[0] + shiftU);
+                s16 v = (s16) (pair[1] + shiftV);
+
+                if (state->u.scroll.minU > u) {
+                    state->u.scroll.minU = u;
+                }
+                if (state->u.scroll.minV > v) {
+                    state->u.scroll.minV = v;
+                }
+                pair[0] = u;
+                pair[1] = v;
+                pair += 2;
+            }
+            DCFlushRange((u8 *) primitive->vertices + primitive->vertexCount * 0x14, primitive->uvCount * 4);
+        }
+    }
+}
+
+/**
+ * @note Address: 0x80031CB4
+ * @note Size: 0x31C
+ *
+ * Kind 18 of UpdateMotionNode: plays a sequence of frames, each held for
+ * its own time, and reports the current frame to the node's parent when
+ * that is a treeState 12 node (frame, next frame and the blend between
+ * them are copied into its extraData).
+ *
+ * Once any pause is over, a finished entry starts the next one: the
+ * timer restarts with that entry's duration and its frame is shown; the
+ * sequence loops after its last entry, entry 0 counting down `repeatsLeft`.
+ * An entry with no duration instead ends the sequence, calling `onFrame`
+ * once. While the timer runs, the blend is the eased progress (or `hold`).
+ *
+ * NonMatching only in its constants, which share the motion system's .sdata2
+ * pool.
+ */
+void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt) {
+    MotionFrames *seq = &state->u.frames;
+
+    if (seq->count != 0) {
+        if (seq->pause > 0.0f) {
+            seq->pause -= dt;
+        }
+        if (!(seq->pause > 0.0f)) {
+            if ((state->flags & MOTION_FLAG_DONE) && (seq->index != 0 || seq->repeatsLeft != 0)) {
+                if (seq->durations[seq->index] > 0.0f) {
+                    if (seq->index == 0 && seq->repeatsLeft > 0) {
+                        seq->repeatsLeft--;
+                    }
+                    state->flags &= ~MOTION_FLAG_DONE;
+                    state->time = 0.0f;
+                    state->duration = seq->durations[seq->index];
+                    seq->frame = seq->frames[seq->index];
+                    seq->index = (seq->index + 1) % seq->count;
+                    seq->nextFrame = seq->frames[seq->index];
+                    seq->armed = 1;
+                } else if (seq->armed != 0) {
+                    if (seq->onFrame != NULL) {
+                        seq->onFrame(seq, seq->onFrameArg);
+                    }
+                    seq->armed = 0;
+                }
+            }
+
+            if (seq->hold == 0.0f) {
+                if (!(state->flags & MOTION_FLAG_DONE)) {
+                    seq->blend = StepMotionProgress(state, dt);
+                }
+            } else if (!(state->flags & MOTION_FLAG_DONE)) {
+                seq->blend = seq->hold;
+            }
+
+            if ((s32) node->parent->treeState == 12) {
+                /* a coded actor's extra data starts with these MotionFrames fields */
+                MotionFrames *shown = node->parent->extraData;
+
+                shown->frame = seq->frame;
+                shown->nextFrame = seq->nextFrame;
+                shown->blend = seq->blend;
+            }
+        }
+    }
+}
+
+/**
+ * @note Address: 0x80031B24
+ * @note Size: 0x190
+ *
+ * Kind 23 of UpdateMotionNode: scrolls the texture coordinates of every
+ * shape under the state's target, like UpdateScrollMotion does for one
+ * shape. The shift is worked out once, from the speeds, the frame time and
+ * the smallest coordinates of the last step (kept in the state); then each
+ * child that is enabled, is not a face mesh and has treeState 3 has every
+ * primitive of its shape shifted and flushed from the data cache.
+ *
+ * NonMatching: register numbering only (and the shared .sdata2 pool).
+ */
+void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
+    Actor *target = (Actor *) state->target;
+
+    if (target != NULL) {
+        f32 scale = 1024.0f;
+        f32 stepU = scale * (state->u.scroll.speedU * dt);
+        f32 stepV = scale * (state->u.scroll.speedV * dt);
+        ShapeTable *shapes = g_scene->shapeTable;
+        s16 baseU = (s16) (state->u.scroll.minU & 0xFFFFFC00);
+        s16 baseV = (s16) (state->u.scroll.minV & 0xFFFFFC00);
+        s16 shiftU;
+        s16 shiftV;
+        Actor *child;
+
+        state->u.scroll.minV = 0x7FFF;
+        state->u.scroll.minU = 0x7FFF;
+        shiftU = (s16) ((s32) stepU - baseU);
+        shiftV = (s16) ((s32) stepV - baseV);
+
+        for (child = target->child; child != NULL; child = child->next) {
+            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->treeState == 3) {
+                ShapeRecord *shape = shapes->entries[child->shapeIndex].shape;
+                ShapePrimitive *primitive = &shape->firstPrimitive;
+                s32 i;
+
+                for (i = 0; i < shape->primitiveCount; i++) {
+                    s16 *pair = (s16 *) ((u8 *) primitive->vertices + primitive->vertexCount * 0x14);
+                    u16 count = primitive->uvCount;
+                    s32 k;
+
+                    for (k = 0; k < count; k++) {
+                        s16 u = (s16) (pair[0] + shiftU);
+                        s16 v = (s16) (pair[1] + shiftV);
+
+                        if (state->u.scroll.minU > u) {
+                            state->u.scroll.minU = u;
+                        }
+                        if (state->u.scroll.minV > v) {
+                            state->u.scroll.minV = v;
+                        }
+                        pair[0] = u;
+                        pair[1] = v;
+                        pair += 2;
+                    }
+                    DCFlushRange((u8 *) primitive->vertices + primitive->vertexCount * 0x14, primitive->uvCount * 4);
+                    primitive = (ShapePrimitive *) ((u8 *) primitive + primitive->size);
+                }
+            }
+        }
+    }
+}
+
+/**
+ * @note Address: 0x80031980
+ * @note Size: 0x1A4
+ * @note Match: 98.90% (fuzzy)
+ *
+ * Shifts the texture coordinates of every shape under the target of the
+ * scroll motion held by `motionNode` (the same children UpdateTreeScrollMotion
+ * scrolls) by a random amount: up to `rangeU` of a texture along u and up to
+ * `rangeV` along v, drawn afresh for each primitive. The smallest new
+ * coordinates are kept in the state, and the changed pairs flushed.
+ *
+ * NonMatching: register numbering only (and the shared .sdata2 pool).
+ */
+void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
+    MotionNodeState *state = (MotionNodeState *) motionNode->extraData;
+    Actor *target = (Actor *) state->target;
+
+    if (target != NULL) {
+        ShapeTable *shapes = g_scene->shapeTable;
+        Actor *child = target->child;
+
+        for (; child != NULL; child = child->next) {
+            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->treeState == 3) {
+                ShapeRecord *shape = shapes->entries[child->shapeIndex].shape;
+                ShapePrimitive *primitive = &shape->firstPrimitive;
+                f32 scale = 1024.0f;
+                s32 i;
+
+                for (i = 0; i < shape->primitiveCount; i++) {
+                    u16 count = primitive->uvCount;
+                    s16 *pair = (s16 *) ((u8 *) primitive->vertices + primitive->vertexCount * 0x14);
+                    s16 shiftU = (s16) (scale * (rangeU * MTRandomFloat()));
+                    f32 shiftVValue = rangeV * MTRandomFloat();
+                    s32 k;
+
+                    state->u.scroll.minV = 0x7FFF;
+                    state->u.scroll.minU = 0x7FFF;
+                    for (k = 0; k < count; k++) {
+                        s16 u = (s16) (pair[0] + shiftU);
+                        s16 v = (s16) (pair[1] + (s16) (scale * shiftVValue));
+
+                        if (state->u.scroll.minU > u) {
+                            state->u.scroll.minU = u;
+                        }
+                        if (state->u.scroll.minV > v) {
+                            state->u.scroll.minV = v;
+                        }
+                        pair[0] = u;
+                        pair[1] = v;
+                        pair += 2;
+                    }
+                    DCFlushRange((u8 *) primitive->vertices + primitive->vertexCount * 0x14, count * 4);
+                    primitive = (ShapePrimitive *) ((u8 *) primitive + primitive->size);
+                }
+            }
+        }
+    }
+}
+
+/**
+ * @note Address: 0x80030A40
+ * @note Size: 0xF40
+ * @note Match: 79.81% (fuzzy)
+ *
+ * How fast a texture-scrolling surface carries a point: `link` is the scroll
+ * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
+ * the quad of the model's face stream under the point. The model is the
+ * render slot `node`'s own plus `link->u.scrollSurface.slotOffset`; its first quad is
+ * split into the triangles (0, 1, 3) and (2, 3, 1) and the one `pos` is over
+ * (its x and z) picked. At each of that triangle's corners the way position
+ * changes with the texture coordinate u and with v is worked out from the
+ * corner's edges to its two neighbours on the quad (not the triangle's other
+ * corners), and weighted by the barycentric coordinates of `pos` these give
+ * the surface's tangent for u and for v at `pos`; `out` is the u one times
+ * `link->u.scrollSurface.scrollU` plus the v one times `link->u.scrollSurface.scrollV`. In the first
+ * triangle, when corners 1 and 2 share a texture coordinate, corner 1 takes
+ * the edge from 2 to 3 in place of its edge to 2.
+ *
+ * NonMatching: this compile runs out of floating-point registers and keeps
+ * many values on the stack (frame 0x240 against retail's 0x1A0). Retail
+ * reuses the same registers for each edge's 1/dt in both triangles, so its
+ * edge helpers are shaped differently from these. Also open: our fabsf
+ * (ps_abs in place) copies dt through the stack and a frsp where retail's
+ * ps_abs writes a second register. A register-local ps_abs (not in place) does
+ * write a second register but still stores dt and re-rounds it (frsp); the
+ * __fabsf/__fabs intrinsics emit fabs, not ps_abs. The goto structure (no `inside` flag)
+ * gained 1.3 points; a TriangleWeights helper with out-pointers lost 7.
+ */
+s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 quadIndex, Vec *out) {
+    Actor *model = g_actorTable[node->renderSlot + link->u.scrollSurface.slotOffset - 1];
+    ShapeRecord *shape;
+    ShapePrimitive *prim;
+    u8 *vertices;
+    s16 (*uvs)[2];
+    u16 *stream;
+    ScrollQuad *quad;
+    Vec *p0;
+    Vec *p1;
+    Vec *p2;
+    Vec *p3;
+    s16 *uv0;
+    s16 *uv1;
+    s16 *uv2;
+    s16 *uv3;
+    f32 w0;
+    f32 w1;
+    f32 w2;
+    Vec uTan0;
+    Vec vTan0;
+    Vec uTan1;
+    Vec vTan1;
+    Vec uTan2;
+    Vec vTan2;
+    Vec tmp;
+    f32 ax, az, bx, bz, det, inv, px, pz;
+
+    if (model == NULL) {
+        return 0;
+    }
+    shape = g_scene->shapeTable->entries[model->shapeIndex].shape;
+    prim = &shape->firstPrimitive;
+    SetGQR6(PSVEC_GQR_S16(10));
+    vertices = (u8 *) prim->vertices;
+    uvs = (s16(*)[2]) (vertices + prim->vertexCount * 0x14);
+    stream = (u16 *) ((u8 *) uvs + prim->uvCount * 4);
+    if (quadIndex >= stream[1]) {
+        return 0;
+    }
+    quad = (ScrollQuad *) ((u8 *) stream + 4 + stream[0] * 0x18 + quadIndex * 0x10);
+    p0 = (Vec *) (vertices + quad->vertex0 * 0x14);
+    p1 = (Vec *) (vertices + quad->vertex1 * 0x14);
+    p2 = (Vec *) (vertices + quad->vertex2 * 0x14);
+    p3 = (Vec *) (vertices + quad->vertex3 * 0x14);
+    uv1 = uvs[quad->uv1];
+    uv0 = uvs[quad->uv0];
+    uv3 = uvs[quad->uv3];
+    uv2 = uvs[quad->uv2];
+
+    ax = p1->x - p0->x;
+    az = p1->z - p0->z;
+    bx = p3->x - p0->x;
+    bz = p3->z - p0->z;
+    det = az * bx - ax * bz;
+    if (!(det < 1e-05f)) {
+        inv = 1.0f / det;
+        pz = pos->z - p0->z;
+        px = pos->x - p0->x;
+        w2 = inv * (az * px - ax * pz);
+        w1 = inv * (pz * bx - px * bz);
+        w0 = 1.0f - (w1 + w2);
+        if (!(w1 < 0.0f || w1 > 1.0f || w2 < 0.0f || w2 > 1.0f || w0 < 0.0f || w0 > 1.0f)) {
+            goto firstTriangle;
+        }
+    }
+    /* else it must be inside (p2, p1, p3), the quad's other half */
+    ax = p3->x - p2->x;
+    az = p3->z - p2->z;
+    bx = p1->x - p2->x;
+    bz = p1->z - p2->z;
+    det = az * bx - ax * bz;
+    if (det < 1e-05f) {
+        return 0;
+    }
+    inv = 1.0f / det;
+    px = pos->x - p2->x;
+    pz = pos->z - p2->z;
+    w2 = inv * (az * px - ax * pz);
+    w1 = inv * (pz * bx - px * bz);
+    w0 = 1.0f - (w1 + w2);
+    if (w1 < 0.0f || w1 > 1.0f || w2 < 0.0f || w2 > 1.0f || w0 < 0.0f || w0 > 1.0f) {
+        return 0;
+    }
+    CornerTangents(&uTan0, &vTan0, &tmp, p2, uv2, p1, uv1, p3, uv3);
+    CornerTangents(&uTan1, &vTan1, &tmp, p3, uv3, p0, uv0, p2, uv2);
+    CornerTangents(&uTan2, &vTan2, &tmp, p1, uv1, p2, uv2, p0, uv0);
+    goto combine;
+
+firstTriangle:
+    /* pos is inside (p0, p3, p1) */
+    CornerTangents(&uTan0, &vTan0, &tmp, p0, uv0, p3, uv3, p1, uv1);
+    if (uv1[0] == uv2[0] && uv1[1] == uv2[1]) {
+        /* p1 and p2 share a texture coordinate: take p1's edge along
+         * the seam from p2 to p3 instead. */
+        SetEdgeRate(&uTan1, p2, UvU(uv2), p3, UvU(uv3));
+        AddEdgeRate(&uTan1, &tmp, p1, UvU(uv1), p0, UvU(uv0));
+        SetEdgeRate(&vTan1, p1, UvV(uv1), p0, UvV(uv0));
+        AddEdgeRate(&vTan1, &tmp, p2, UvV(uv2), p3, UvV(uv3));
+    } else {
+        CornerTangents(&uTan1, &vTan1, &tmp, p1, uv1, p2, uv2, p0, uv0);
+    }
+    CornerTangents(&uTan2, &vTan2, &tmp, p3, uv3, p0, uv0, p2, uv2);
+
+combine:
+    ScaleVec(out, &uTan0, w0);
+    ScaleVec(&tmp, &vTan0, w0);
+    ScaleAddVec(&tmp, &vTan1, w1, &tmp);
+    ScaleAddVec(out, &uTan1, w1, out);
+    ScaleAddVec(out, &uTan2, w2, out);
+    ScaleAddVec(&tmp, &vTan2, w2, &tmp);
+    ScaleVec(out, out, link->u.scrollSurface.scrollU);
+    ScaleAddVec(out, &tmp, link->u.scrollSurface.scrollV, out);
+    return 1;
+}
+
+/**
+ * @note Address: 0x80030964
+ * @note Size: 0xDC
+ * @note Match: 100% (fuzzy)
+ * NonMatching only in its constants: they share the motion system's .sdata2 pool.
+ *
+ * Sets up kind 30 of UpdateMotionNode (a texture-matrix rotation) on
+ * `state`: the texture is the one `node`'s shape uses, the item is
+ * `entry` of it, the matrix to turn is that item's current one, the angle
+ * starts at zero and the rate is `degreesPerSecond` in radians.
+ */
+void InitUvRotateMotion(MotionNodeState *state, Actor *node, s32 entry, f32 degreesPerSecond) {
+    DrawItemList *texture = GetTextureCacheSlot(g_renderState.texBindingCache, g_scene->shapeTable->entries[node->shapeIndex].shape->firstPrimitive.textureId);
+
+    state->u.uv.texture = texture;
+    state->u.uv.entry = entry;
+    state->u.uv.m[0] = texture->items[entry].unk18;
+    state->u.uv.m[1] = texture->items[entry].unk1C;
+    state->u.uv.m[2] = texture->items[entry].unk20;
+    state->u.uv.m[3] = texture->items[entry].unk24;
+    state->u.uv.angle = 0.0f;
+    state->u.uv.rate = PI_F * degreesPerSecond / 180.0f;
 }
 
 /**
@@ -505,607 +1125,3 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
     }
     return 0;
 }
-
-/**
- * @note Address: 0x80030964
- * @note Size: 0xDC
- * @note Match: 100% (fuzzy)
- * NonMatching only in its constants: they share the motion system's .sdata2 pool.
- *
- * Sets up kind 30 of UpdateMotionNode (a texture-matrix rotation) on
- * `state`: the texture is the one `node`'s shape uses, the item is
- * `entry` of it, the matrix to turn is that item's current one, the angle
- * starts at zero and the rate is `degreesPerSecond` in radians.
- */
-void InitUvRotateMotion(MotionNodeState *state, Actor *node, s32 entry, f32 degreesPerSecond) {
-    DrawItemList *texture = GetTextureCacheSlot(g_renderState.texBindingCache, g_scene->shapeTable->entries[node->shapeIndex].shape->firstPrimitive.textureId);
-
-    state->u.uv.texture = texture;
-    state->u.uv.entry = entry;
-    state->u.uv.m[0] = texture->items[entry].unk18;
-    state->u.uv.m[1] = texture->items[entry].unk1C;
-    state->u.uv.m[2] = texture->items[entry].unk20;
-    state->u.uv.m[3] = texture->items[entry].unk24;
-    state->u.uv.angle = 0.0f;
-    state->u.uv.rate = PI_F * degreesPerSecond / 180.0f;
-}
-
-#pragma always_inline on
-
-#pragma inline_max_size(2000)
-
-#pragma inline_max_total_size(20000)
-
-/* The row of texture coordinates `uv` as a float (1024 = 1.0). */
-static inline f32 UvU(s16 *uv) {
-    return PsLoadS16GQR6(&uv[0], 10);
-}
-
-static inline f32 UvV(s16 *uv) {
-    return PsLoadS16GQR6(&uv[1], 10);
-}
-
-/* How position changes with the texture coordinate along the edge from
- * (from, tFrom) to (to, tTo): the position difference over the coordinate
- * difference, or nothing for an edge whose coordinate does not change.
- * SetEdgeRate stores it in `rate`; AddEdgeRate adds it, working in `tmp`. */
-static inline void SetEdgeRate(Vec *rate, Vec *from, f32 tFrom, Vec *to, f32 tTo) {
-    f32 dt = tTo - tFrom;
-
-    if (fabsf(dt) > 1e-05f) {
-        SubScaleVec(rate, to, from, 1.0f / dt);
-    } else {
-        rate->x = 0.0f;
-        rate->y = 0.0f;
-        rate->z = 0.0f;
-    }
-}
-
-static inline void AddEdgeRate(Vec *rate, Vec *tmp, Vec *from, f32 tFrom, Vec *to, f32 tTo) {
-    f32 dt = tTo - tFrom;
-
-    if (fabsf(dt) > 1e-05f) {
-        SubScaleVec(tmp, to, from, 1.0f / dt);
-        AddVecInPlace(rate, tmp);
-    }
-}
-
-/* The u and v tangents of the surface at the quad corner (p, uv), from its
- * edges to its two neighbours on the quad, (pa, uva) and (pb, uvb). */
-static inline void CornerTangents(Vec *uTan, Vec *vTan, Vec *tmp, Vec *p, s16 *uv, Vec *pa, s16 *uva, Vec *pb,
-                                  s16 *uvb) {
-    SetEdgeRate(uTan, p, UvU(uv), pa, UvU(uva));
-    AddEdgeRate(uTan, tmp, p, UvU(uv), pb, UvU(uvb));
-    SetEdgeRate(vTan, p, UvV(uv), pb, UvV(uvb));
-    AddEdgeRate(vTan, tmp, p, UvV(uv), pa, UvV(uva));
-}
-
-#pragma always_inline reset
-
-#pragma inline_max_size reset
-
-#pragma inline_max_total_size reset
-
-/**
- * @note Address: 0x80030A40
- * @note Size: 0xF40
- * @note Match: 79.81% (fuzzy)
- *
- * How fast a texture-scrolling surface carries a point: `link` is the scroll
- * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
- * the quad of the model's face stream under the point. The model is the
- * render slot `node`'s own plus `link->u.scrollSurface.slotOffset`; its first quad is
- * split into the triangles (0, 1, 3) and (2, 3, 1) and the one `pos` is over
- * (its x and z) picked. At each of that triangle's corners the way position
- * changes with the texture coordinate u and with v is worked out from the
- * corner's edges to its two neighbours on the quad (not the triangle's other
- * corners), and weighted by the barycentric coordinates of `pos` these give
- * the surface's tangent for u and for v at `pos`; `out` is the u one times
- * `link->u.scrollSurface.scrollU` plus the v one times `link->u.scrollSurface.scrollV`. In the first
- * triangle, when corners 1 and 2 share a texture coordinate, corner 1 takes
- * the edge from 2 to 3 in place of its edge to 2.
- *
- * NonMatching: this compile runs out of floating-point registers and keeps
- * many values on the stack (frame 0x240 against retail's 0x1A0). Retail
- * reuses the same registers for each edge's 1/dt in both triangles, so its
- * edge helpers are shaped differently from these. Also open: our fabsf
- * (ps_abs in place) copies dt through the stack and a frsp where retail's
- * ps_abs writes a second register. A register-local ps_abs (not in place) does
- * write a second register but still stores dt and re-rounds it (frsp); the
- * __fabsf/__fabs intrinsics emit fabs, not ps_abs. The goto structure (no `inside` flag)
- * gained 1.3 points; a TriangleWeights helper with out-pointers lost 7.
- */
-s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 quadIndex, Vec *out) {
-    Actor *model = g_actorTable[node->renderSlot + link->u.scrollSurface.slotOffset - 1];
-    ShapeRecord *shape;
-    ShapePrimitive *prim;
-    u8 *vertices;
-    s16 (*uvs)[2];
-    u16 *stream;
-    ScrollQuad *quad;
-    Vec *p0;
-    Vec *p1;
-    Vec *p2;
-    Vec *p3;
-    s16 *uv0;
-    s16 *uv1;
-    s16 *uv2;
-    s16 *uv3;
-    f32 w0;
-    f32 w1;
-    f32 w2;
-    Vec uTan0;
-    Vec vTan0;
-    Vec uTan1;
-    Vec vTan1;
-    Vec uTan2;
-    Vec vTan2;
-    Vec tmp;
-    f32 ax, az, bx, bz, det, inv, px, pz;
-
-    if (model == NULL) {
-        return 0;
-    }
-    shape = g_scene->shapeTable->entries[model->shapeIndex].shape;
-    prim = &shape->firstPrimitive;
-    SetGQR6(PSVEC_GQR_S16(10));
-    vertices = (u8 *) prim->vertices;
-    uvs = (s16(*)[2]) (vertices + prim->vertexCount * 0x14);
-    stream = (u16 *) ((u8 *) uvs + prim->uvCount * 4);
-    if (quadIndex >= stream[1]) {
-        return 0;
-    }
-    quad = (ScrollQuad *) ((u8 *) stream + 4 + stream[0] * 0x18 + quadIndex * 0x10);
-    p0 = (Vec *) (vertices + quad->vertex0 * 0x14);
-    p1 = (Vec *) (vertices + quad->vertex1 * 0x14);
-    p2 = (Vec *) (vertices + quad->vertex2 * 0x14);
-    p3 = (Vec *) (vertices + quad->vertex3 * 0x14);
-    uv1 = uvs[quad->uv1];
-    uv0 = uvs[quad->uv0];
-    uv3 = uvs[quad->uv3];
-    uv2 = uvs[quad->uv2];
-
-    ax = p1->x - p0->x;
-    az = p1->z - p0->z;
-    bx = p3->x - p0->x;
-    bz = p3->z - p0->z;
-    det = az * bx - ax * bz;
-    if (!(det < 1e-05f)) {
-        inv = 1.0f / det;
-        pz = pos->z - p0->z;
-        px = pos->x - p0->x;
-        w2 = inv * (az * px - ax * pz);
-        w1 = inv * (pz * bx - px * bz);
-        w0 = 1.0f - (w1 + w2);
-        if (!(w1 < 0.0f || w1 > 1.0f || w2 < 0.0f || w2 > 1.0f || w0 < 0.0f || w0 > 1.0f)) {
-            goto firstTriangle;
-        }
-    }
-    /* else it must be inside (p2, p1, p3), the quad's other half */
-    ax = p3->x - p2->x;
-    az = p3->z - p2->z;
-    bx = p1->x - p2->x;
-    bz = p1->z - p2->z;
-    det = az * bx - ax * bz;
-    if (det < 1e-05f) {
-        return 0;
-    }
-    inv = 1.0f / det;
-    px = pos->x - p2->x;
-    pz = pos->z - p2->z;
-    w2 = inv * (az * px - ax * pz);
-    w1 = inv * (pz * bx - px * bz);
-    w0 = 1.0f - (w1 + w2);
-    if (w1 < 0.0f || w1 > 1.0f || w2 < 0.0f || w2 > 1.0f || w0 < 0.0f || w0 > 1.0f) {
-        return 0;
-    }
-    CornerTangents(&uTan0, &vTan0, &tmp, p2, uv2, p1, uv1, p3, uv3);
-    CornerTangents(&uTan1, &vTan1, &tmp, p3, uv3, p0, uv0, p2, uv2);
-    CornerTangents(&uTan2, &vTan2, &tmp, p1, uv1, p2, uv2, p0, uv0);
-    goto combine;
-
-firstTriangle:
-    /* pos is inside (p0, p3, p1) */
-    CornerTangents(&uTan0, &vTan0, &tmp, p0, uv0, p3, uv3, p1, uv1);
-    if (uv1[0] == uv2[0] && uv1[1] == uv2[1]) {
-        /* p1 and p2 share a texture coordinate: take p1's edge along
-         * the seam from p2 to p3 instead. */
-        SetEdgeRate(&uTan1, p2, UvU(uv2), p3, UvU(uv3));
-        AddEdgeRate(&uTan1, &tmp, p1, UvU(uv1), p0, UvU(uv0));
-        SetEdgeRate(&vTan1, p1, UvV(uv1), p0, UvV(uv0));
-        AddEdgeRate(&vTan1, &tmp, p2, UvV(uv2), p3, UvV(uv3));
-    } else {
-        CornerTangents(&uTan1, &vTan1, &tmp, p1, uv1, p2, uv2, p0, uv0);
-    }
-    CornerTangents(&uTan2, &vTan2, &tmp, p3, uv3, p0, uv0, p2, uv2);
-
-combine:
-    ScaleVec(out, &uTan0, w0);
-    ScaleVec(&tmp, &vTan0, w0);
-    ScaleAddVec(&tmp, &vTan1, w1, &tmp);
-    ScaleAddVec(out, &uTan1, w1, out);
-    ScaleAddVec(out, &uTan2, w2, out);
-    ScaleAddVec(&tmp, &vTan2, w2, &tmp);
-    ScaleVec(out, out, link->u.scrollSurface.scrollU);
-    ScaleAddVec(out, &tmp, link->u.scrollSurface.scrollV, out);
-    return 1;
-}
-
-/**
- * @note Address: 0x80031980
- * @note Size: 0x1A4
- * @note Match: 98.90% (fuzzy)
- *
- * Shifts the texture coordinates of every shape under the target of the
- * scroll motion held by `motionNode` (the same children UpdateTreeScrollMotion
- * scrolls) by a random amount: up to `rangeU` of a texture along u and up to
- * `rangeV` along v, drawn afresh for each primitive. The smallest new
- * coordinates are kept in the state, and the changed pairs flushed.
- *
- * NonMatching: register numbering only (and the shared .sdata2 pool).
- */
-void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
-    MotionNodeState *state = (MotionNodeState *) motionNode->extraData;
-    Actor *target = (Actor *) state->target;
-
-    if (target != NULL) {
-        ShapeTable *shapes = g_scene->shapeTable;
-        Actor *child = target->child;
-
-        for (; child != NULL; child = child->next) {
-            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->treeState == 3) {
-                ShapeRecord *shape = shapes->entries[child->shapeIndex].shape;
-                ShapePrimitive *primitive = &shape->firstPrimitive;
-                f32 scale = 1024.0f;
-                s32 i;
-
-                for (i = 0; i < shape->primitiveCount; i++) {
-                    u16 count = primitive->uvCount;
-                    s16 *pair = (s16 *) ((u8 *) primitive->vertices + primitive->vertexCount * 0x14);
-                    s16 shiftU = (s16) (scale * (rangeU * MTRandomFloat()));
-                    f32 shiftVValue = rangeV * MTRandomFloat();
-                    s32 k;
-
-                    state->u.scroll.minV = 0x7FFF;
-                    state->u.scroll.minU = 0x7FFF;
-                    for (k = 0; k < count; k++) {
-                        s16 u = (s16) (pair[0] + shiftU);
-                        s16 v = (s16) (pair[1] + (s16) (scale * shiftVValue));
-
-                        if (state->u.scroll.minU > u) {
-                            state->u.scroll.minU = u;
-                        }
-                        if (state->u.scroll.minV > v) {
-                            state->u.scroll.minV = v;
-                        }
-                        pair[0] = u;
-                        pair[1] = v;
-                        pair += 2;
-                    }
-                    DCFlushRange((u8 *) primitive->vertices + primitive->vertexCount * 0x14, count * 4);
-                    primitive = (ShapePrimitive *) ((u8 *) primitive + primitive->size);
-                }
-            }
-        }
-    }
-}
-
-/**
- * @note Address: 0x80031B24
- * @note Size: 0x190
- *
- * Kind 23 of UpdateMotionNode: scrolls the texture coordinates of every
- * shape under the state's target, like UpdateScrollMotion does for one
- * shape. The shift is worked out once, from the speeds, the frame time and
- * the smallest coordinates of the last step (kept in the state); then each
- * child that is enabled, is not a face mesh and has treeState 3 has every
- * primitive of its shape shifted and flushed from the data cache.
- *
- * NonMatching: register numbering only (and the shared .sdata2 pool).
- */
-void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
-    Actor *target = (Actor *) state->target;
-
-    if (target != NULL) {
-        f32 scale = 1024.0f;
-        f32 stepU = scale * (state->u.scroll.speedU * dt);
-        f32 stepV = scale * (state->u.scroll.speedV * dt);
-        ShapeTable *shapes = g_scene->shapeTable;
-        s16 baseU = (s16) (state->u.scroll.minU & 0xFFFFFC00);
-        s16 baseV = (s16) (state->u.scroll.minV & 0xFFFFFC00);
-        s16 shiftU;
-        s16 shiftV;
-        Actor *child;
-
-        state->u.scroll.minV = 0x7FFF;
-        state->u.scroll.minU = 0x7FFF;
-        shiftU = (s16) ((s32) stepU - baseU);
-        shiftV = (s16) ((s32) stepV - baseV);
-
-        for (child = target->child; child != NULL; child = child->next) {
-            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->treeState == 3) {
-                ShapeRecord *shape = shapes->entries[child->shapeIndex].shape;
-                ShapePrimitive *primitive = &shape->firstPrimitive;
-                s32 i;
-
-                for (i = 0; i < shape->primitiveCount; i++) {
-                    s16 *pair = (s16 *) ((u8 *) primitive->vertices + primitive->vertexCount * 0x14);
-                    u16 count = primitive->uvCount;
-                    s32 k;
-
-                    for (k = 0; k < count; k++) {
-                        s16 u = (s16) (pair[0] + shiftU);
-                        s16 v = (s16) (pair[1] + shiftV);
-
-                        if (state->u.scroll.minU > u) {
-                            state->u.scroll.minU = u;
-                        }
-                        if (state->u.scroll.minV > v) {
-                            state->u.scroll.minV = v;
-                        }
-                        pair[0] = u;
-                        pair[1] = v;
-                        pair += 2;
-                    }
-                    DCFlushRange((u8 *) primitive->vertices + primitive->vertexCount * 0x14, primitive->uvCount * 4);
-                    primitive = (ShapePrimitive *) ((u8 *) primitive + primitive->size);
-                }
-            }
-        }
-    }
-}
-
-/**
- * @note Address: 0x80031CB4
- * @note Size: 0x31C
- *
- * Kind 18 of UpdateMotionNode: plays a sequence of frames, each held for
- * its own time, and reports the current frame to the node's parent when
- * that is a treeState 12 node (frame, next frame and the blend between
- * them are copied into its extraData).
- *
- * Once any pause is over, a finished entry starts the next one: the
- * timer restarts with that entry's duration and its frame is shown; the
- * sequence loops after its last entry, entry 0 counting down `repeatsLeft`.
- * An entry with no duration instead ends the sequence, calling `onFrame`
- * once. While the timer runs, the blend is the eased progress (or `hold`).
- *
- * NonMatching only in its constants, which share the motion system's .sdata2
- * pool.
- */
-void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt) {
-    MotionFrames *seq = &state->u.frames;
-
-    if (seq->count != 0) {
-        if (seq->pause > 0.0f) {
-            seq->pause -= dt;
-        }
-        if (!(seq->pause > 0.0f)) {
-            if ((state->flags & MOTION_FLAG_DONE) && (seq->index != 0 || seq->repeatsLeft != 0)) {
-                if (seq->durations[seq->index] > 0.0f) {
-                    if (seq->index == 0 && seq->repeatsLeft > 0) {
-                        seq->repeatsLeft--;
-                    }
-                    state->flags &= ~MOTION_FLAG_DONE;
-                    state->time = 0.0f;
-                    state->duration = seq->durations[seq->index];
-                    seq->frame = seq->frames[seq->index];
-                    seq->index = (seq->index + 1) % seq->count;
-                    seq->nextFrame = seq->frames[seq->index];
-                    seq->armed = 1;
-                } else if (seq->armed != 0) {
-                    if (seq->onFrame != NULL) {
-                        seq->onFrame(seq, seq->onFrameArg);
-                    }
-                    seq->armed = 0;
-                }
-            }
-
-            if (seq->hold == 0.0f) {
-                if (!(state->flags & MOTION_FLAG_DONE)) {
-                    seq->blend = StepMotionProgress(state, dt);
-                }
-            } else if (!(state->flags & MOTION_FLAG_DONE)) {
-                seq->blend = seq->hold;
-            }
-
-            if ((s32) node->parent->treeState == 12) {
-                /* a coded actor's extra data starts with these MotionFrames fields */
-                MotionFrames *shown = node->parent->extraData;
-
-                shown->frame = seq->frame;
-                shown->nextFrame = seq->nextFrame;
-                shown->blend = seq->blend;
-            }
-        }
-    }
-}
-
-/**
- * @note Address: 0x80031FD0
- * @note Size: 0x178
- *
- * Kind 15 of UpdateMotionNode: scrolls the texture coordinates of a shape.
- * Each step shifts every (u, v) pair of the shape's first primitive by the
- * speed times the frame time (in 1024ths), less the multiples of 1024
- * already at the smallest u and v of the last step, keeps those new
- * smallest values in the state and flushes the pairs from the data cache.
- * It repeats that once per primitive the shape has, always on the first
- * one (retail never steps on to the next).
- *
- * NonMatching: retail converts the shifts to s16 after the two stores that
- * reset the smallest coordinates; this converts them before.
- */
-void UpdateScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
-    ShapeRecord *shape = state->u.scroll.target;
-
-    if (shape != NULL) {
-        u16 primitiveCount = shape->primitiveCount;
-        ShapePrimitive *primitive = &shape->firstPrimitive;
-        f32 scale = 1024.0f;
-        s32 i;
-
-        for (i = 0; i < primitiveCount; i++) {
-            f32 stepU = scale * (state->u.scroll.speedU * dt);
-            f32 stepV = scale * (state->u.scroll.speedV * dt);
-            s16 baseU = (s16) (state->u.scroll.minU & 0xFFFFFC00);
-            s16 baseV = (s16) (state->u.scroll.minV & 0xFFFFFC00);
-            s16 *pair = (s16 *) ((u8 *) primitive->vertices + primitive->vertexCount * 0x14);
-            u16 count = primitive->uvCount;
-            s16 shiftU;
-            s16 shiftV;
-            s32 k;
-
-            state->u.scroll.minV = 0x7FFF;
-            state->u.scroll.minU = 0x7FFF;
-            shiftU = (s16) ((s32) stepU - baseU);
-            shiftV = (s16) ((s32) stepV - baseV);
-            for (k = 0; k < count; k++) {
-                s16 u = (s16) (pair[0] + shiftU);
-                s16 v = (s16) (pair[1] + shiftV);
-
-                if (state->u.scroll.minU > u) {
-                    state->u.scroll.minU = u;
-                }
-                if (state->u.scroll.minV > v) {
-                    state->u.scroll.minV = v;
-                }
-                pair[0] = u;
-                pair[1] = v;
-                pair += 2;
-            }
-            DCFlushRange((u8 *) primitive->vertices + primitive->vertexCount * 0x14, primitive->uvCount * 4);
-        }
-    }
-}
-
-/**
- * @note Address: 0x80032148
- * @note Size: 0x68
- * @note Match: 100.00% (fuzzy)
- *
- * Starts the motion node `node` scrolling its parent's texture coordinates
- * at `speedU`/`speedV`. Only a parent shape whose unkD is 0 or 1 is
- * scrolled; for any other the target is left NULL.
- */
-void InitScrollMotion(Actor *node, f32 speedU, f32 speedV) {
-    Actor *parent = node->parent;
-
-    if (parent != NULL) {
-        MotionNodeState *state = node->extraData;
-        ShapeRecord *shape;
-
-        state->u.scroll.speedU = speedU;
-        state->u.scroll.speedV = speedV;
-        state->u.scroll.unk1C = 0;
-        state->u.scroll.minV = 0;
-        state->u.scroll.unk18 = 0;
-        state->u.scroll.minU = 0;
-
-        shape = g_scene->shapeTable->entries[parent->shapeIndex].shape;
-
-        if (shape->unkD == 0 || shape->unkD == 1) {
-            state->u.scroll.target = shape;
-        } else {
-            state->u.scroll.target = NULL;
-        }
-    }
-}
-
-/**
- * @note Address: 0x800321B0
- * @note Size: 0x39C
- *
- * Kind 1 of UpdateMotionNode: a transition that moves the target (a node,
- * the scene's active camera, or a local target) by any combination of a
- * slide (like kind 5), a turn (like kind 6) and a change of field of view,
- * all by the same eased progress of the shared timer. Which of them run is
- * set by the low three flag bits.
- *
- * NonMatching: retail conjugates the last turn's quaternion with paired-single
- * ops; this writes it per component. The unit's constants also come from the
- * shared .sdata2 pool of the whole motion system.
- */
-void UpdateTransitionMotion(Actor *node, MotionNodeState *state, f32 dt) {
-    Actor *target = (Actor *) state->target;
-
-    if (target != NULL && MOTION_IS_RUNNING(state)) {
-        f32 progress = StepMotionProgress(state, dt);
-
-        if (state->flags & MOTION_FLAG_SLIDE) {
-            Vec delta;
-            Vec next;
-
-            LerpVec3(&next, &state->u.slide.from, &state->u.slide.to, progress);
-            SubVec(&delta, &next, &state->u.slide.current);
-            state->u.slide.current = next;
-            if (target == MOTION_TARGET_VIEW) {
-                AddVecInPlace(&g_scene->activeView->camera.eye, &delta);
-            } else if (state->flags & MOTION_FLAG_LOCAL) {
-                AddVecInPlace(&((LocalMotionTarget *) target)->position, &delta);
-            } else {
-                TranslateCollisionTree(target, &delta, FALSE);
-            }
-        }
-
-        if (state->flags & MOTION_FLAG_TURN) {
-            Quaternion step;
-            Quaternion turned;
-            AlignedMtx44 mtx;
-
-            QuatSlerp(&step, &state->u.turn.from, &state->u.turn.to, progress);
-            NormalizeQuat(&step, &step);
-            state->u.turn.last.x = -state->u.turn.last.x;
-            state->u.turn.last.y = -state->u.turn.last.y;
-            state->u.turn.last.z = -state->u.turn.last.z;
-            QuatMultiply(&turned, &step, &state->u.turn.last);
-            state->u.turn.last = step;
-            QuatToMtx44(mtx.m, &turned);
-            if (target == MOTION_TARGET_VIEW) {
-                Vec *right = &g_scene->activeView->camera.right;
-
-                RotateVectors(mtx.m, right, right, 3);
-            } else if (state->flags & MOTION_FLAG_LOCAL) {
-                Vec *direction = &((LocalMotionTarget *) target)->direction;
-
-                RotatePoint(direction, direction, mtx.m);
-            } else {
-                RotateCollisionTree(target, mtx.m, FALSE);
-            }
-        }
-
-        if (state->flags & MOTION_FLAG_FOV) {
-            f32 fov = progress * (state->u.slide.fovTo - state->u.slide.fovFrom) + state->u.slide.fovFrom;
-
-            if (target == MOTION_TARGET_VIEW) {
-                SceneView *view = g_scene->activeView;
-
-                view->fovY = fov;
-                UpdateSceneViewProjection(view);
-            } else if (state->flags & MOTION_FLAG_LOCAL) {
-                ((LocalMotionTarget *) target)->scalar = fov;
-            }
-        }
-    }
-}
-
-/**
- * @note Address: 0x8003254C
- * @note Size: 0x140
- *
- * The out-of-line copy of StepMotionProgress the motion updaters after it
- * call (UpdateMotionNode inlines its own): steps the state's timer by `dt`
- * and returns how far along the motion is, eased by its curve.
- *
- * NonMatching: its constants sit in the shared .sdata2 pool (@N here), and
- * pi and 0.5 load in the other order.
- */
-f32 AdvanceMotionProgress(MotionNodeState *state, f32 dt) {
-    return StepMotionProgress(state, dt);
-}
-
-/* The word between UpdateMotionNode's jump table and the next object;
- * split out so that jump table can own its .data range. */
-__declspec(section ".data") u32 gap_05_80167DC4_data[1] = {
-    0x00000000,
-};

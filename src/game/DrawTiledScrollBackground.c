@@ -10,44 +10,6 @@
 #include "game/DrawTiledScrollBackground.h"
 
 /**
- * @note Address: 0x80099CA0
- * @note Size: 0xB4
- * @note Match: 100% (fuzzy)
- *
- * Draws a scrolling tiled grid of quads covering the full 640x480
- * screen: `uv`'s texture coords are shared by every tile (only
- * x0/y0/x1/y1 vary per tile), each tile is `tileW`x`tileH` screen
- * pixels, and `span` is a scroll-phase value - the grid's starting
- * X/Y are `span % tileW`/`-(span % tileH)`, so incrementing `span`
- * over time scrolls the whole pattern smoothly without repositioning
- * individual tiles. The inner loop starts an extra fixed 0x80 (128px)
- * further left than the phase alone requires, guaranteeing the
- * leftmost column starts off-screen so no gap shows at the left edge.
- * The `& 0xFFFFFFFFu` mask on `y1` is semantically inert but required
- * to reproduce retail's exact register allocation - do not remove it as
- * dead code.
- */
-void DrawTiledScrollBackground(TexturedRect *uv, s32 depth, s32 span, s32 tileW, s32 tileH) {
-    TexturedRect rect = *uv;
-    s32 y0 = -(span % tileH);
-    s32 x;
-    s32 y;
-    s32 x0 = span % tileW;
-
-    for (y = y0; y < 0x1E0; y += tileH) {
-        s32 y1 = y + tileH;
-
-        for (x = x0 - 0x80; x < 0x280; x += tileW) {
-            rect.x0 = (s16) x;
-            rect.y0 = (s16) y;
-            rect.x1 = (s16) (x + tileW);
-            rect.y1 = (s16) (y1 & 0xFFFFFFFFu);
-            DrawQuad(&rect, depth);
-        }
-    }
-}
-
-/**
  * @note Address: 0x80099D54
  * @note Size: 0x1D8
  * @note Match: 100% (fuzzy)
@@ -90,4 +52,42 @@ void DrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
     GXPosition3s16(0, 0x1E0, 1);
     GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3]);
     GXEnd();
+}
+
+/**
+ * @note Address: 0x80099CA0
+ * @note Size: 0xB4
+ * @note Match: 100% (fuzzy)
+ *
+ * Draws a scrolling tiled grid of quads covering the full 640x480
+ * screen: `uv`'s texture coords are shared by every tile (only
+ * x0/y0/x1/y1 vary per tile), each tile is `tileW`x`tileH` screen
+ * pixels, and `span` is a scroll-phase value - the grid's starting
+ * X/Y are `span % tileW`/`-(span % tileH)`, so incrementing `span`
+ * over time scrolls the whole pattern smoothly without repositioning
+ * individual tiles. The inner loop starts an extra fixed 0x80 (128px)
+ * further left than the phase alone requires, guaranteeing the
+ * leftmost column starts off-screen so no gap shows at the left edge.
+ * The `& 0xFFFFFFFFu` mask on `y1` is semantically inert but required
+ * to reproduce retail's exact register allocation - do not remove it as
+ * dead code.
+ */
+void DrawTiledScrollBackground(TexturedRect *uv, s32 depth, s32 span, s32 tileW, s32 tileH) {
+    TexturedRect rect = *uv;
+    s32 y0 = -(span % tileH);
+    s32 x;
+    s32 y;
+    s32 x0 = span % tileW;
+
+    for (y = y0; y < 0x1E0; y += tileH) {
+        s32 y1 = y + tileH;
+
+        for (x = x0 - 0x80; x < 0x280; x += tileW) {
+            rect.x0 = (s16) x;
+            rect.y0 = (s16) y;
+            rect.x1 = (s16) (x + tileW);
+            rect.y1 = (s16) (y1 & 0xFFFFFFFFu);
+            DrawQuad(&rect, depth);
+        }
+    }
 }

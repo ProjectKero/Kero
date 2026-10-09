@@ -4,27 +4,18 @@
 #include "game/Slimy.h"
 #include "game/KeroNatives_8002BD84.h"
 
-
 /**
- * @note Address: 0x8002BD84
- * @note Size: 0x24
+ * @note Address: 0x8002BE24
+ * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
+ * Sets the Slimy actor stack[-2]'s body.unk5C to stack[-1]
+ * (SetSlimyBounceSpeed).
  */
-void OpDecrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx) {
-    DecrementActorCounterByte0x1D_5(*(Actor **) ((u8 *) ctx - 4));
-}
+void OpSetSlimyBounceSpeed(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
 
-/**
- * @note Address: 0x8002BDA8
- * @note Size: 0x24
- * @note Match: 100% (fuzzy)
- *
- * Increments the byte at actor stack[-1]'s extraData + 0x1D.
- */
-void OpIncrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx) {
-    IncrementActorCounterByte0x1D_5(*(Actor **) ((u8 *) ctx - 4));
+    SetSlimyBounceSpeed((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -42,15 +33,23 @@ void OpInitBlizzardMonster(KeroFiber *dest, void *stackRaw) {
 }
 
 /**
- * @note Address: 0x8002BE24
- * @note Size: 0x28
+ * @note Address: 0x8002BDA8
+ * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Sets the Slimy actor stack[-2]'s body.unk5C to stack[-1]
- * (SetSlimyBounceSpeed).
+ * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
-void OpSetSlimyBounceSpeed(KeroFiber *record, void *stack) {
-    s32 *argStack = (s32 *) stack;
+void OpIncrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx) {
+    IncrementActorCounterByte0x1D_5(*(Actor **) ((u8 *) ctx - 4));
+}
 
-    SetSlimyBounceSpeed((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
+/**
+ * @note Address: 0x8002BD84
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
+ */
+void OpDecrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx) {
+    DecrementActorCounterByte0x1D_5(*(Actor **) ((u8 *) ctx - 4));
 }

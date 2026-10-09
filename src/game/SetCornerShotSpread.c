@@ -3,40 +3,6 @@
 #include "game/Scene.h"
 #include "game/SetCornerShotSpread.h"
 
-/**
- * @note Address: 0x80083178
- * @note Size: 0x10
- * @note Match: 100% (fuzzy)
- *
- * Setter for g_cornerShot.spread. Sole bl caller at 0x8002DD3C,
- * not yet identified.
- */
-void SetCornerShotSpread(f32 value) {
-    g_cornerShot.spread = value;
-}
-
-/**
- * @note Address: 0x80083188
- * @note Size: 0x10
- * @note Match: 100% (fuzzy)
- *
- * Byte-identical shape to SetCornerShotSpread above, offset +4
- * instead.
- */
-void SetCornerShotField4(f32 value) {
-    g_cornerShot.field4 = value;
-}
-
-/**
- * @note Address: 0x80083198
- * @note Size: 0x4
- * @note Match: 100% (fuzzy)
- *
- * Real no-op stub, not an unclaimed function.
- */
-void UpdateSceneViewIdle16(SceneView *view, f32 dt) {
-}
-
 #include <dolphin/mtx.h>
 #include "game/SceneCamera.h"
 #include "game/UnitAxes.h"
@@ -59,4 +25,38 @@ void SetSceneViewLookAt(SceneView *view, s32 b, s32 c, Vec *v1, Vec *v2) {
     Vec target;
 
     SetSceneCameraLookAt(&view->camera, &view->camera.eye, &target, &g_unitAxes[1]);
+}
+
+/**
+ * @note Address: 0x80083198
+ * @note Size: 0x4
+ * @note Match: 100% (fuzzy)
+ *
+ * Real no-op stub, not an unclaimed function.
+ */
+void UpdateSceneViewIdle16(SceneView *view, f32 dt) {
+}
+
+/**
+ * @note Address: 0x80083188
+ * @note Size: 0x10
+ * @note Match: 100% (fuzzy)
+ *
+ * Byte-identical shape to SetCornerShotSpread above, offset +4
+ * instead.
+ */
+void SetCornerShotField4(f32 value) {
+    g_cornerShot.field4 = value;
+}
+
+/**
+ * @note Address: 0x80083178
+ * @note Size: 0x10
+ * @note Match: 100% (fuzzy)
+ *
+ * Setter for g_cornerShot.spread. Sole bl caller at 0x8002DD3C,
+ * not yet identified.
+ */
+void SetCornerShotSpread(f32 value) {
+    g_cornerShot.spread = value;
 }

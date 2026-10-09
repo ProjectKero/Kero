@@ -15,68 +15,103 @@
 #include "game/Scene.h"
 
 /**
- * @note Address: 0x800CBDD4
- * @note Size: 0x160
- * @note Match: 100% (fuzzy)
+ * @note Address: 0x800CC2D4
+ * @note Size: 0x144
+ * @note Match: 99.63% (fuzzy)
  *
- * SpawnSfxActor with a position: spawns a type 0xD actor for `parent`, puts it
- * at (x, y, z) and plays sound effect `fxid` from it at volume `maxVol`,
- * with `range` as the maximum distance and `tag` recorded in the extra data.
- * The emitter sits at the actor's position, offset by its linked node's
- * position when it has one. Returns the actor, or NULL when none could be
- * allocated.
+ * Tick callback of a positioned sound effect actor (the kind
+ * SpawnPositionedSfxEmitterActor makes). Works out the emitter's world position (the actor's
+ * position plus those of the linked nodes it hangs off), derives its
+ * velocity from the last tick's position, and updates the playing
+ * emitter with both while it is still alive. Counts the timer down and
+ * releases the actor when it runs out; a timer of exactly 0 never expires.
  */
-Actor *SpawnPositionedSfxActor(s32 fxid, Actor *parent, f32 x, f32 y, f32 z, f32 range, s32 maxVol, s32 tag) {
-    Actor *temp = AllocActor(0xD, (u32) parent, -1);
-    Actor *actor;
-    Actor *node;
-    ActorType13ExtraData *marker;
+void TickPositionedSoundEmitter(Scene *scene, Actor *actor) {
+    ActorType13ExtraData *extra = (ActorType13ExtraData *) actor->extraData;
     Vec pos;
+    Actor *node;
+    f32 zero;
 
-    if (temp != NULL) {
-        actor = temp;
-    } else {
-        actor = NULL;
+    pos.x = actor->pos.x;
+    pos.y = actor->pos.y;
+    pos.z = actor->pos.z;
+    for (node = actor->parent; node != NULL; node = node->parent) {
+        AddVecInPlace(&pos, &node->pos);
     }
-    if (actor == NULL) {
-        return NULL;
+    SubVec(&extra->velocity, &pos, &extra->lastPos);
+    extra->lastPos.x = pos.x;
+    extra->lastPos.y = pos.y;
+    extra->lastPos.z = pos.z;
+    ScaleVec(&extra->velocity, &extra->velocity, 1.0f / scene->frameDt);
+    if (ForwardToGetMarkerStateBit(&extra->emitter)) {
+        UpdateSoundEmitter(&extra->emitter, &pos.x, &extra->velocity.x, extra->volume);
     }
-
-    node = actor->parent;
-    marker = (ActorType13ExtraData *) actor->extraData;
-    marker->unk0 = (s32) (100.0f * range);
-    actor->pos.x = x;
-    actor->pos.y = y;
-    actor->pos.z = z;
-    if (node != NULL) {
-        AddVec(&pos, &actor->pos, &node->pos);
-    } else {
-        pos.x = actor->pos.x;
-        pos.y = actor->pos.y;
-        pos.z = actor->pos.z;
+    zero = 0.0f;
+    if (zero != extra->timer) {
+        extra->timer = extra->timer - scene->frameDt;
+        if (extra->timer < zero) {
+            ReleasePoolNode(g_scene->actorPool, actor);
+        }
     }
-    marker->volume = (u8) maxVol;
-    marker->tag = (s16) tag;
-    AddEmitterWithParams(fxid, &marker->emitter, &pos, maxVol, (SND_PARAMETER_INFO *) marker->params, range);
-    return actor;
 }
 
 /**
- * @note Address: 0x800CBF34
- * @note Size: 0xF0
+ * @note Address: 0x800CC2B0
+ * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Spawns a type 0xD actor for `parent` that plays sound effect `fxid` from a
- * position: the parent's plus the new actor's own, or just the new actor's
- * when it has no parent. Its extra data keeps 100 times `range` as an
- * integer (+0x0), the volume (+0x60) and `tag` (+0x5E), and holds the
- * emitter and its parameter block (+0x4, +0x54) that AddEmitterWithParams
- * fills. Returns the actor, or NULL when none could be allocated. Real
- * struct names past the offsets used here are unconfirmed - kept as raw
- * offset casts.
+ * Byte-for-byte identical to PlaySfxAtPositionA - a real
+ * duplicate, not a mistake. Extremely widely used (130+ direct `bl`
+ * callers scattered across nearly the entire binary). Forwards to
+ * PlaySfxAtPosition, a debug/marker-visualization call gated behind a
+ * runtime flag, disabled by default in this shipped build. See
+ * PlaySfxAtPositionA's own doc comment (this file) for why
+ * `extraFloat` is a real, threaded argument rather than dead code.
  */
-Actor *SpawnSfxActor(s32 fxid, Actor *parent, f32 range, s32 maxVol, s32 tag) {
-    Actor *temp = AllocActor(0xD, (u32) parent, -1);
+void PlaySfxAtPositionB(s32 fxId, Vec *pos, f32 maxDistance) {
+    PlaySfxAtPosition(fxId, pos, 0x7F, maxDistance);
+}
+
+/**
+ * @note Address: 0x800CC28C
+ * @note Size: 0x24
+ * @note Match: 100.00% (fuzzy)
+ *
+ * A transparent forwarding wrapper: `flags16`/`pos` pass straight
+ * through untouched, with a fixed flags8 value of 0x7F added as the
+ * 3rd argument to PlaySfxAtPosition (game/InvokeMarker.c) - a
+ * debug/marker-visualization call gated behind a runtime flag,
+ * disabled by default in this shipped build. `flags16` is a plain s32
+ * parameter here (not u16) - retail never re-masks it before
+ * forwarding to PlaySfxAtPosition's own s32 parameter.
+ *
+ * `extraFloat` is a real, deliberately-loaded argument at every real
+ * `bl` call site to this function (ground-truth disasm: `lfs f1,
+ * <sda2-offset>(r2)` immediately before the `bl`, never garbage) - this
+ * function's own compiled body has zero floating-point instructions
+ * because f1 simply survives untouched across the tail call, not
+ * because the value is discarded. It threads unchanged through
+ * PlaySfxAtPosition/sndAddEmitter down to AddEmitter's own
+ * first float parameter (confirmed via that function's own prologue:
+ * `fmr f30,f1`, stored to +0x2C of the record it builds). Its exact
+ * semantic purpose is unconfirmed.
+ */
+void PlaySfxAtPositionA(s32 fxId, Vec *pos, s32 unused, f32 maxDistance) {
+    PlaySfxAtPosition(fxId, pos, 0x7F, maxDistance);
+}
+
+/**
+ * @note Address: 0x800CC190
+ * @note Size: 0xFC
+ * @note Match: 100% (fuzzy)
+ *
+ * Allocates a type-0xD actor (`arg1` is its init data) and starts sound
+ * effect `arg0` on its emitter at full volume, with `farg0` as the maximum
+ * distance. The emitter sits at the actor's position, offset by its
+ * linked node's position when it has one.
+ */
+Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0) {
+    Actor *temp = AllocActor(0xD, (s32) arg1, -1);
     Actor *actor;
     Actor *node;
     ActorType13ExtraData *marker;
@@ -93,7 +128,8 @@ Actor *SpawnSfxActor(s32 fxid, Actor *parent, f32 range, s32 maxVol, s32 tag) {
 
     node = actor->parent;
     marker = (ActorType13ExtraData *) actor->extraData;
-    marker->unk0 = (s32) (100.0f * range);
+    marker->unk0 = (s32) (100.0f * farg0);
+
     if (node != NULL) {
         AddVec(&pos, &actor->pos, &node->pos);
     } else {
@@ -101,9 +137,10 @@ Actor *SpawnSfxActor(s32 fxid, Actor *parent, f32 range, s32 maxVol, s32 tag) {
         pos.y = actor->pos.y;
         pos.z = actor->pos.z;
     }
-    marker->volume = (u8) maxVol;
-    marker->tag = (s16) tag;
-    AddEmitterWithParams(fxid, &marker->emitter, &pos, maxVol, (SND_PARAMETER_INFO *) marker->params, range);
+
+    marker->volume = 0x7F;
+    StartSfxEmitter(arg0, &marker->emitter, &pos, 0x7F, farg0);
+
     return actor;
 }
 
@@ -154,17 +191,21 @@ Actor *SpawnPositionedSfxEmitterActor(s32 fxid, s32 parent, f32 x, f32 y, f32 z,
 }
 
 /**
- * @note Address: 0x800CC190
- * @note Size: 0xFC
+ * @note Address: 0x800CBF34
+ * @note Size: 0xF0
  * @note Match: 100% (fuzzy)
  *
- * Allocates a type-0xD actor (`arg1` is its init data) and starts sound
- * effect `arg0` on its emitter at full volume, with `farg0` as the maximum
- * distance. The emitter sits at the actor's position, offset by its
- * linked node's position when it has one.
+ * Spawns a type 0xD actor for `parent` that plays sound effect `fxid` from a
+ * position: the parent's plus the new actor's own, or just the new actor's
+ * when it has no parent. Its extra data keeps 100 times `range` as an
+ * integer (+0x0), the volume (+0x60) and `tag` (+0x5E), and holds the
+ * emitter and its parameter block (+0x4, +0x54) that AddEmitterWithParams
+ * fills. Returns the actor, or NULL when none could be allocated. Real
+ * struct names past the offsets used here are unconfirmed - kept as raw
+ * offset casts.
  */
-Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0) {
-    Actor *temp = AllocActor(0xD, (s32) arg1, -1);
+Actor *SpawnSfxActor(s32 fxid, Actor *parent, f32 range, s32 maxVol, s32 tag) {
+    Actor *temp = AllocActor(0xD, (u32) parent, -1);
     Actor *actor;
     Actor *node;
     ActorType13ExtraData *marker;
@@ -181,8 +222,7 @@ Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0) {
 
     node = actor->parent;
     marker = (ActorType13ExtraData *) actor->extraData;
-    marker->unk0 = (s32) (100.0f * farg0);
-
+    marker->unk0 = (s32) (100.0f * range);
     if (node != NULL) {
         AddVec(&pos, &actor->pos, &node->pos);
     } else {
@@ -190,95 +230,55 @@ Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0) {
         pos.y = actor->pos.y;
         pos.z = actor->pos.z;
     }
-
-    marker->volume = 0x7F;
-    StartSfxEmitter(arg0, &marker->emitter, &pos, 0x7F, farg0);
-
+    marker->volume = (u8) maxVol;
+    marker->tag = (s16) tag;
+    AddEmitterWithParams(fxid, &marker->emitter, &pos, maxVol, (SND_PARAMETER_INFO *) marker->params, range);
     return actor;
 }
 
 /**
- * @note Address: 0x800CC28C
- * @note Size: 0x24
- * @note Match: 100.00% (fuzzy)
- *
- * A transparent forwarding wrapper: `flags16`/`pos` pass straight
- * through untouched, with a fixed flags8 value of 0x7F added as the
- * 3rd argument to PlaySfxAtPosition (game/InvokeMarker.c) - a
- * debug/marker-visualization call gated behind a runtime flag,
- * disabled by default in this shipped build. `flags16` is a plain s32
- * parameter here (not u16) - retail never re-masks it before
- * forwarding to PlaySfxAtPosition's own s32 parameter.
- *
- * `extraFloat` is a real, deliberately-loaded argument at every real
- * `bl` call site to this function (ground-truth disasm: `lfs f1,
- * <sda2-offset>(r2)` immediately before the `bl`, never garbage) - this
- * function's own compiled body has zero floating-point instructions
- * because f1 simply survives untouched across the tail call, not
- * because the value is discarded. It threads unchanged through
- * PlaySfxAtPosition/sndAddEmitter down to AddEmitter's own
- * first float parameter (confirmed via that function's own prologue:
- * `fmr f30,f1`, stored to +0x2C of the record it builds). Its exact
- * semantic purpose is unconfirmed.
- */
-void PlaySfxAtPositionA(s32 fxId, Vec *pos, s32 unused, f32 maxDistance) {
-    PlaySfxAtPosition(fxId, pos, 0x7F, maxDistance);
-}
-
-/**
- * @note Address: 0x800CC2B0
- * @note Size: 0x24
+ * @note Address: 0x800CBDD4
+ * @note Size: 0x160
  * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical to PlaySfxAtPositionA - a real
- * duplicate, not a mistake. Extremely widely used (130+ direct `bl`
- * callers scattered across nearly the entire binary). Forwards to
- * PlaySfxAtPosition, a debug/marker-visualization call gated behind a
- * runtime flag, disabled by default in this shipped build. See
- * PlaySfxAtPositionA's own doc comment (this file) for why
- * `extraFloat` is a real, threaded argument rather than dead code.
+ * SpawnSfxActor with a position: spawns a type 0xD actor for `parent`, puts it
+ * at (x, y, z) and plays sound effect `fxid` from it at volume `maxVol`,
+ * with `range` as the maximum distance and `tag` recorded in the extra data.
+ * The emitter sits at the actor's position, offset by its linked node's
+ * position when it has one. Returns the actor, or NULL when none could be
+ * allocated.
  */
-void PlaySfxAtPositionB(s32 fxId, Vec *pos, f32 maxDistance) {
-    PlaySfxAtPosition(fxId, pos, 0x7F, maxDistance);
-}
-
-/**
- * @note Address: 0x800CC2D4
- * @note Size: 0x144
- * @note Match: 99.63% (fuzzy)
- *
- * Tick callback of a positioned sound effect actor (the kind
- * SpawnPositionedSfxEmitterActor makes). Works out the emitter's world position (the actor's
- * position plus those of the linked nodes it hangs off), derives its
- * velocity from the last tick's position, and updates the playing
- * emitter with both while it is still alive. Counts the timer down and
- * releases the actor when it runs out; a timer of exactly 0 never expires.
- */
-void TickPositionedSoundEmitter(Scene *scene, Actor *actor) {
-    ActorType13ExtraData *extra = (ActorType13ExtraData *) actor->extraData;
-    Vec pos;
+Actor *SpawnPositionedSfxActor(s32 fxid, Actor *parent, f32 x, f32 y, f32 z, f32 range, s32 maxVol, s32 tag) {
+    Actor *temp = AllocActor(0xD, (u32) parent, -1);
+    Actor *actor;
     Actor *node;
-    f32 zero;
+    ActorType13ExtraData *marker;
+    Vec pos;
 
-    pos.x = actor->pos.x;
-    pos.y = actor->pos.y;
-    pos.z = actor->pos.z;
-    for (node = actor->parent; node != NULL; node = node->parent) {
-        AddVecInPlace(&pos, &node->pos);
+    if (temp != NULL) {
+        actor = temp;
+    } else {
+        actor = NULL;
     }
-    SubVec(&extra->velocity, &pos, &extra->lastPos);
-    extra->lastPos.x = pos.x;
-    extra->lastPos.y = pos.y;
-    extra->lastPos.z = pos.z;
-    ScaleVec(&extra->velocity, &extra->velocity, 1.0f / scene->frameDt);
-    if (ForwardToGetMarkerStateBit(&extra->emitter)) {
-        UpdateSoundEmitter(&extra->emitter, &pos.x, &extra->velocity.x, extra->volume);
+    if (actor == NULL) {
+        return NULL;
     }
-    zero = 0.0f;
-    if (zero != extra->timer) {
-        extra->timer = extra->timer - scene->frameDt;
-        if (extra->timer < zero) {
-            ReleasePoolNode(g_scene->actorPool, actor);
-        }
+
+    node = actor->parent;
+    marker = (ActorType13ExtraData *) actor->extraData;
+    marker->unk0 = (s32) (100.0f * range);
+    actor->pos.x = x;
+    actor->pos.y = y;
+    actor->pos.z = z;
+    if (node != NULL) {
+        AddVec(&pos, &actor->pos, &node->pos);
+    } else {
+        pos.x = actor->pos.x;
+        pos.y = actor->pos.y;
+        pos.z = actor->pos.z;
     }
+    marker->volume = (u8) maxVol;
+    marker->tag = (s16) tag;
+    AddEmitterWithParams(fxid, &marker->emitter, &pos, maxVol, (SND_PARAMETER_INFO *) marker->params, range);
+    return actor;
 }

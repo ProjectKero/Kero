@@ -8,6 +8,28 @@
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 
+/**
+ * @note Address: 0x80142860
+ * @note Size: 0xF0
+ * @note Match: 100% (fuzzy)
+ *
+ * log of a unit quaternion: the vector part scaled by atan2(len, w) / len,
+ * where `len` is its length (left unscaled by 0 when `len` is not
+ * positive), with w set to 0.
+ */
+Quaternion *QuatLog(Quaternion *dst, Quaternion *q) {
+    f32 len = FastSqrt(q->x * q->x + q->y * q->y + q->z * q->z);
+    f32 angle = Atan2Poly(len, q->w);
+
+    if (len > g_zeroFloat) {
+        len = angle / len;
+    }
+    dst->x = q->x * len;
+    dst->y = q->y * len;
+    dst->z = q->z * len;
+    dst->w = g_zeroFloat;
+    return dst;
+}
 
 /**
  * @note Address: 0x80142768
@@ -32,28 +54,5 @@ Quaternion *QuatExp(Quaternion *dst, Quaternion *q) {
     dst->y = q->y * scale;
     dst->z = q->z * scale;
     dst->w = CosPoly(len);
-    return dst;
-}
-
-/**
- * @note Address: 0x80142860
- * @note Size: 0xF0
- * @note Match: 100% (fuzzy)
- *
- * log of a unit quaternion: the vector part scaled by atan2(len, w) / len,
- * where `len` is its length (left unscaled by 0 when `len` is not
- * positive), with w set to 0.
- */
-Quaternion *QuatLog(Quaternion *dst, Quaternion *q) {
-    f32 len = FastSqrt(q->x * q->x + q->y * q->y + q->z * q->z);
-    f32 angle = Atan2Poly(len, q->w);
-
-    if (len > g_zeroFloat) {
-        len = angle / len;
-    }
-    dst->x = q->x * len;
-    dst->y = q->y * len;
-    dst->z = q->z * len;
-    dst->w = g_zeroFloat;
     return dst;
 }

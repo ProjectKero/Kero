@@ -52,6 +52,79 @@
 #include "game/MathConstants.h"
 
 /**
+ * @note Address: 0x801400A0
+ * @note Size: 0x80
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Arms the screen-fade overlay: stores `kind`, the start/end RGBA colors,
+ * the fade `duration`, and the quad depth `z` (clamped up to a small
+ * epsilon when <= 0), and resets elapsed/easingType/flags.
+ *
+ * Remaining 2-word gap: `lfs f0,minVal` and `li r0,0` (the easingType
+ * store's value) are scheduled in the opposite order from retail - an
+ * independent-instruction scheduling tie; every store-order variant tried
+ * kept or worsened it.
+ */
+void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 kind, Color4f *colorStart, Color4f *colorEnd, f32 duration, f32 z) {
+    overlay->kind = kind;
+    overlay->unk2 = 2;
+    overlay->easingType = 0;
+    overlay->duration = duration;
+    overlay->elapsed = 0.0f;
+
+    overlay->colorStart = *colorStart;
+    overlay->colorEnd = *colorEnd;
+
+    if (z <= 0.0f) {
+        z = 0.001f;
+    }
+    overlay->z = z;
+    overlay->flags = 0;
+}
+
+/**
+ * @note Address: 0x80140098
+ * @note Size: 0x8
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Sets the overlay's `easingType` byte, selecting which of the 4 easing
+ * curves DrawScreenFadeOverlay applies to the fade's `elapsed/duration`
+ * ratio before lerping between the overlay's start/end colors.
+ */
+void SetScreenFadeOverlayEasingType(ScreenFadeOverlay *overlay, s32 easingType) {
+    overlay->easingType = easingType;
+}
+
+/**
+ * @note Address: 0x8014003C
+ * @note Size: 0x5C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Grows `overlay->elapsed` toward `overlay->duration` by `delta` while
+ * `overlay->kind` is 1 or 2, clamping at the target; once it reaches the
+ * target, if `overlay->flags` bit 0 is set, resets `kind` back to 0.
+ * Every real call site project-wide (18 of them) passes
+ * `&g_screenFadeOverlay` - see include/game/ScreenFadeOverlay.h for the
+ * full struct.
+ */
+void AdvanceScreenFadeOverlay(ScreenFadeOverlay *overlay, f32 delta) {
+    /* < 3 && >= 1 is retail's own real shape for "kind is SCREEN_FADE_OVERLAY_KIND_VISUAL
+     * or _TIMER" - kept as a literal range check, not `== VISUAL || == TIMER`,
+     * since this function is TRUE 100% and the range-check C shape is what
+     * reproduces that exactly. */
+    if ((s32) overlay->kind < 3 && (s32) overlay->kind >= 1) {
+        if (overlay->elapsed < overlay->duration) {
+            overlay->elapsed += delta;
+            if (overlay->elapsed > overlay->duration) {
+                overlay->elapsed = overlay->duration;
+            }
+        } else if (overlay->flags & 1) {
+            overlay->kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
+        }
+    }
+}
+
+/**
  * @note Address: 0x8013FD1C
  * @note Size: 0x320
  * @note Match: 100% (fuzzy)
@@ -138,77 +211,4 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     GXPosition3f32(0.0f, viewportRect.height, overlay->z);
     GXColor4u8(color.r, color.g, color.b, color.a);
     GXEnd();
-}
-
-/**
- * @note Address: 0x8014003C
- * @note Size: 0x5C
- * @note Match: 100.00% (fuzzy)
- *
- * Grows `overlay->elapsed` toward `overlay->duration` by `delta` while
- * `overlay->kind` is 1 or 2, clamping at the target; once it reaches the
- * target, if `overlay->flags` bit 0 is set, resets `kind` back to 0.
- * Every real call site project-wide (18 of them) passes
- * `&g_screenFadeOverlay` - see include/game/ScreenFadeOverlay.h for the
- * full struct.
- */
-void AdvanceScreenFadeOverlay(ScreenFadeOverlay *overlay, f32 delta) {
-    /* < 3 && >= 1 is retail's own real shape for "kind is SCREEN_FADE_OVERLAY_KIND_VISUAL
-     * or _TIMER" - kept as a literal range check, not `== VISUAL || == TIMER`,
-     * since this function is TRUE 100% and the range-check C shape is what
-     * reproduces that exactly. */
-    if ((s32) overlay->kind < 3 && (s32) overlay->kind >= 1) {
-        if (overlay->elapsed < overlay->duration) {
-            overlay->elapsed += delta;
-            if (overlay->elapsed > overlay->duration) {
-                overlay->elapsed = overlay->duration;
-            }
-        } else if (overlay->flags & 1) {
-            overlay->kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
-        }
-    }
-}
-
-/**
- * @note Address: 0x80140098
- * @note Size: 0x8
- * @note Match: 100.00% (fuzzy)
- *
- * Sets the overlay's `easingType` byte, selecting which of the 4 easing
- * curves DrawScreenFadeOverlay applies to the fade's `elapsed/duration`
- * ratio before lerping between the overlay's start/end colors.
- */
-void SetScreenFadeOverlayEasingType(ScreenFadeOverlay *overlay, s32 easingType) {
-    overlay->easingType = easingType;
-}
-
-/**
- * @note Address: 0x801400A0
- * @note Size: 0x80
- * @note Match: 100.00% (fuzzy)
- *
- * Arms the screen-fade overlay: stores `kind`, the start/end RGBA colors,
- * the fade `duration`, and the quad depth `z` (clamped up to a small
- * epsilon when <= 0), and resets elapsed/easingType/flags.
- *
- * Remaining 2-word gap: `lfs f0,minVal` and `li r0,0` (the easingType
- * store's value) are scheduled in the opposite order from retail - an
- * independent-instruction scheduling tie; every store-order variant tried
- * kept or worsened it.
- */
-void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 kind, Color4f *colorStart, Color4f *colorEnd, f32 duration, f32 z) {
-    overlay->kind = kind;
-    overlay->unk2 = 2;
-    overlay->easingType = 0;
-    overlay->duration = duration;
-    overlay->elapsed = 0.0f;
-
-    overlay->colorStart = *colorStart;
-    overlay->colorEnd = *colorEnd;
-
-    if (z <= 0.0f) {
-        z = 0.001f;
-    }
-    overlay->z = z;
-    overlay->flags = 0;
 }

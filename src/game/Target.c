@@ -15,91 +15,6 @@
 #include "game/KeroVM.h"
 #include "game/Target.h"
 
-
-
-/**
- * @note Address: 0x800742EC
- * @note Size: 0x25C
- *
- * Per-frame update of a Target (code 0x2A). State 0 waits for a frog to
- * land in it (TickTargetIdle), 1 pulls the carried actor in while a timer runs, 2 lets the player go and starts the
- * actor's event, 3 waits for that event and for the player to be gone and 4
- * puts the carried actor back.
- */
-void TickTarget(Scene *scene, Actor *actor) {
-    TargetExtraData *extra = (TargetExtraData *) actor->extraData;
-
-    switch (extra->state) {
-    case 0:
-        TickTargetIdle(scene, actor, extra);
-        break;
-    case 1: {
-        f32 ease;
-        f32 height;
-        f32 lift;
-        Vec point;
-
-        if (!(extra->flags & 2)) {
-            extra->state = 2;
-            break;
-        }
-        extra->timer = extra->timer + scene->frameDt;
-        if (extra->timer >= 2.5f) {
-            extra->timer = 0.0f;
-            extra->state = 2;
-            break;
-        }
-        g_currentActor->flags &= ~0x40;
-        ease = EvaluateEasingCurve(2, extra->timer, 2.5f);
-        height = g_currentActor->vecB.y;
-        lift = height * g_currentActor->scale.y;
-        point = actor->pos;
-        point.y = point.y - lift;
-        point.y = (2.0f * height + 0.3f) * ease + point.y;
-        ((BonusBubbleExtraData *) g_currentActorExtra)->base = point;
-        break;
-    }
-    case 2: {
-        Actor *caught = extra->caught;
-        RenderSlotExtraData *caughtExtra = caught->extraData;
-
-        caughtExtra->velocity.z = 0.0f;
-        caughtExtra->velocity.y = 0.0f;
-        caughtExtra->velocity.x = 0.0f;
-        if (extra->flags & 2) {
-            HitBonusBubble(g_currentActor, extra->caught, &extra->caught->pos);
-        }
-        AbandonGroundMovement(caught, caughtExtra);
-        extra->caught = NULL;
-        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
-        }
-        extra->timer = 0.0f;
-        extra->state = 3;
-        break;
-    }
-    case 3:
-        if (extra->event != NULL) {
-            if (extra->event->waitFlags & 0x80) {
-                extra->flags |= 1;
-            }
-        } else {
-            extra->flags |= 1;
-        }
-        if ((extra->flags & 1) && g_levelData->player == NULL) {
-            extra->flags &= 0xFC;
-            extra->state = 0;
-        }
-        break;
-    case 4:
-        extra->timer = 0.0f;
-        ResetBonusBubble(g_currentActor);
-        g_currentActor->flags |= 0x40;
-        extra->state = 0;
-        break;
-    }
-}
-
 /**
  * @note Address: 0x80074548
  * @note Size: 0x2B4
@@ -188,4 +103,87 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
         }
     }
     return 0;
+}
+
+/**
+ * @note Address: 0x800742EC
+ * @note Size: 0x25C
+ *
+ * Per-frame update of a Target (code 0x2A). State 0 waits for a frog to
+ * land in it (TickTargetIdle), 1 pulls the carried actor in while a timer runs, 2 lets the player go and starts the
+ * actor's event, 3 waits for that event and for the player to be gone and 4
+ * puts the carried actor back.
+ */
+void TickTarget(Scene *scene, Actor *actor) {
+    TargetExtraData *extra = (TargetExtraData *) actor->extraData;
+
+    switch (extra->state) {
+    case 0:
+        TickTargetIdle(scene, actor, extra);
+        break;
+    case 1: {
+        f32 ease;
+        f32 height;
+        f32 lift;
+        Vec point;
+
+        if (!(extra->flags & 2)) {
+            extra->state = 2;
+            break;
+        }
+        extra->timer = extra->timer + scene->frameDt;
+        if (extra->timer >= 2.5f) {
+            extra->timer = 0.0f;
+            extra->state = 2;
+            break;
+        }
+        g_currentActor->flags &= ~0x40;
+        ease = EvaluateEasingCurve(2, extra->timer, 2.5f);
+        height = g_currentActor->vecB.y;
+        lift = height * g_currentActor->scale.y;
+        point = actor->pos;
+        point.y = point.y - lift;
+        point.y = (2.0f * height + 0.3f) * ease + point.y;
+        ((BonusBubbleExtraData *) g_currentActorExtra)->base = point;
+        break;
+    }
+    case 2: {
+        Actor *caught = extra->caught;
+        RenderSlotExtraData *caughtExtra = caught->extraData;
+
+        caughtExtra->velocity.z = 0.0f;
+        caughtExtra->velocity.y = 0.0f;
+        caughtExtra->velocity.x = 0.0f;
+        if (extra->flags & 2) {
+            HitBonusBubble(g_currentActor, extra->caught, &extra->caught->pos);
+        }
+        AbandonGroundMovement(caught, caughtExtra);
+        extra->caught = NULL;
+        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
+            extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
+        }
+        extra->timer = 0.0f;
+        extra->state = 3;
+        break;
+    }
+    case 3:
+        if (extra->event != NULL) {
+            if (extra->event->waitFlags & 0x80) {
+                extra->flags |= 1;
+            }
+        } else {
+            extra->flags |= 1;
+        }
+        if ((extra->flags & 1) && g_levelData->player == NULL) {
+            extra->flags &= 0xFC;
+            extra->state = 0;
+        }
+        break;
+    case 4:
+        extra->timer = 0.0f;
+        ResetBonusBubble(g_currentActor);
+        g_currentActor->flags |= 0x40;
+        extra->state = 0;
+        break;
+    }
 }

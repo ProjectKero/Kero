@@ -3,23 +3,6 @@
 #include "game/ForwardToGetSoundModeByte.h"
 
 /**
- * @note Address: 0x800CD004
- * @note Size: 0x20
- * @note Match: 100% (fuzzy)
- *
- * Real u8 passthrough forwarder to the confirmed GetSoundModeByte
- * (game/SoundModeByte.c) - this function's own disasm can't distinguish
- * "returns the real value" from "genuinely void, MWCC just didn't bother
- * clobbering r3" (both compile identically), but real retail code wouldn't
- * spend a `bl` plus its own stack frame calling a pure getter only to discard
- * the result - a caller that actually reads it just hasn't been decompiled
- * yet.
- */
-s32 ForwardToGetSoundModeByte(void) {
-    return GetSoundModeByte();
-}
-
-/**
  * @note Address: 0x800CD024
  * @note Size: 0x4
  * @note Match: 100% (fuzzy)
@@ -34,4 +17,21 @@ s32 ForwardToGetSoundModeByte(void) {
  * that caller's own local `s32`-arg extern.
  */
 void OnLevelMessageClosed(s32 arg0) {
+}
+
+/**
+ * @note Address: 0x800CD004
+ * @note Size: 0x20
+ * @note Match: 100% (fuzzy)
+ *
+ * Real u8 passthrough forwarder to the confirmed GetSoundModeByte
+ * (game/SoundModeByte.c) - this function's own disasm can't distinguish
+ * "returns the real value" from "genuinely void, MWCC just didn't bother
+ * clobbering r3" (both compile identically), but real retail code wouldn't
+ * spend a `bl` plus its own stack frame calling a pure getter only to discard
+ * the result - a caller that actually reads it just hasn't been decompiled
+ * yet.
+ */
+s32 ForwardToGetSoundModeByte(void) {
+    return GetSoundModeByte();
 }

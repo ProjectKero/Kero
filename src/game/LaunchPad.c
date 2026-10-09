@@ -35,6 +35,13 @@
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
+static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *ctx);
+static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *ctx);
+
+
+static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *ctx);
+static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *ctx);
+
 /* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
 static inline s32 IsInAirbornePose(Actor *actor) {
     s32 result;
@@ -52,8 +59,252 @@ static inline s32 IsInAirbornePose(Actor *actor) {
     return result;
 }
 
-static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *ctx);
-static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *ctx);
+/**
+ * @note Address: 0x8008EA6C
+ * @note Size: 0x108
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Makes `actor` a Launch Pad (code 0x3B) with the 0x20 flag, and fills its
+ * extra data: `value` (+0x6C), zeroes (+0x68, +0x7C, +0x64), 7 at +0x65 and
+ * the two angles in degrees (+0x84 `yaw`, +0x86 `pitch`, both s16). The
+ * direction at +0x70 is the third world axis turned by the pitch about X
+ * (negated) and then the yaw about Y. Returns `actor`.
+ */
+Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch) {
+    Mtx44 yawMtx;
+    Mtx44 pitchMtx;
+    Mtx44 combined;
+    s16 storedPitch;
+    s16 storedYaw;
+    LaunchPadExtraData *extra;
+
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_LAUNCH_PAD);
+    extra = actor->extraData;
+    actor->flags |= 0x20;
+    extra->radius = value;
+    extra->timer = 0.0f;
+    extra->timer = 0.0f;
+    extra->state = 7;
+    extra->partCount = 0;
+    extra->range = 0.0f;
+    extra->yaw = yaw;
+    extra->pitch = pitch;
+    storedPitch = extra->pitch;
+    storedYaw = extra->yaw;
+    RotXToMtx44(pitchMtx, 3.1415927f * (f32) -storedPitch / 180.0f);
+    RotYToMtx44(yawMtx, 3.1415927f * (f32) storedYaw / 180.0f);
+    ConcatMtx44(combined, pitchMtx, yawMtx);
+    RotatePoint(&extra->aim, &g_unitAxes[2], combined);
+    return actor;
+}
+
+/**
+ * @note Address: 0x8008EA04
+ * @note Size: 0x68
+ * @note Match: 99.15% (fuzzy)
+ *
+ * Blends `a`'s own extraData substruct's own +0x70/+0x78 paired-float
+ * fields with `a`'s own +0x38/+0x40 fields, scaled by `c` and added
+ * (`entry->0x70 * c + a->0x38`, `entry->0x78 * c + a->0x40`, paired-
+ * single throughout), storing the results into `b`'s own extraData
+ * substruct's own +0x20/+0x28 fields. Also stores `b` (the raw int
+ * value) at `a`'s own extraData `+ idx*4 + 0x20`, and copies a halfword
+ * from `b`'s own extraData+0x1c into `a`'s own extraData
+ * `+ idx*2 + 0x4c` (idx is a running signed-byte counter at `a`'s own
+ * extraData+0x64, incremented at the end). Confirmed via ground-truth
+ * disasm. Was previously unclaimed, address-contiguous right after
+ * this file's own function; confirmed 1 real caller (game/
+ * KeroNatives_8002C040.c's OpAddLaunchPadPart). Real
+ * struct/field names unconfirmed - kept as raw offsets.
+ *
+ * NonMatching: the scheduler swaps two of the paired-single loads (f2 and f0)
+ * of ScaleAddVec (the same swap occurred with the loads written out in an
+ * ASM block, in every order of the four loads).
+ */
+void AddLaunchPadPart(register s32 a, register s32 b, register f32 c) {
+    Actor *aBytes = (Actor *) a;
+    LaunchPadExtraData *extraData = aBytes->extraData;
+    s8 idx = extraData->partCount;
+    BonusBubbleExtraData *bExtraData;
+
+    extraData->parts[idx] = (Actor *) b;
+
+    bExtraData = ((Actor *) b)->extraData;
+
+    ScaleAddVec(&bExtraData->base, &extraData->aim, c, &aBytes->pos);
+
+    idx = extraData->partCount;
+    extraData->partValues[idx] = bExtraData->points;
+
+    extraData->partCount = extraData->partCount + 1;
+}
+
+/**
+ * @note Address: 0x8008E9C0
+ * @note Size: 0x44
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Gives the launch pad a new aim turn distance (`range`) and clears its
+ * aim-done flag, with a sound (0x160).
+ */
+void SetLaunchPadRange(Actor *pad, f32 range) {
+    LaunchPadExtraData *ctx = pad->extraData;
+
+    ctx->flags &= ~0x8;
+    ctx->range = range;
+
+    PlaySfxAtPositionB(0x160, &pad->pos, 40.0f);
+}
+
+/**
+ * @note Address: 0x8008E708
+ * @note Size: 0x2B8
+ *
+ * The launch pad waiting step (state 0). When the level player is below the
+ * launch pad, not in state 0x80, in an airborne pose (9 to 0x15) and within
+ * `radius` of it on the ground, the launch pad takes it: event 0 runs (kept in
+ * `event`), each part extra data is given its value, the player is held
+ * (SetMovementPose 8, anim 4 at time 0x2D4), the aim is built from the
+ * yaw and pitch, the player is put just under the launch pad along it, and the
+ * state becomes 1. Returns 1.
+ *
+ * NonMatching: first cut.
+ */
+static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
+    Actor *player = g_levelData->player;
+
+    if (player != NULL) {
+        if (g_levelData->flags & 0x820) {
+            return 1;
+        }
+        if (player->pos.y < actor->pos.y && !(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
+            if (IsInAirbornePose(player)) {
+                f32 dx = actor->pos.x - player->pos.x;
+                f32 dz = actor->pos.z - player->pos.z;
+
+                if (dz * dz + dx * dx < ctx->radius * ctx->radius) {
+                    PlainMtx44 yaw;
+                    PlainMtx44 pitch;
+                    PlainMtx44 turn;
+                    Vec aim;
+                    s32 i;
+                    s16 yawDeg;
+                    s16 pitchDeg;
+
+                    if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
+                        ctx->event = StartKeroEvent(g_scene->vm, actor->unk18, actor, 0);
+                    }
+                    for (i = 0; i < ctx->partCount; i++) {
+                        ((BonusBubbleExtraData *) ctx->parts[i]->extraData)->points = ctx->partValues[i];
+                    }
+                    SetMovementPose(player, 8);
+                    ctx->held = player;
+                    SeekAnimChannel(player, 4, 0x2D4);
+                    pitchDeg = ctx->pitch;
+                    yawDeg = ctx->yaw;
+                    RotXToMtx44(pitch.m, 3.1415927f * (f32) -pitchDeg / 180.0f);
+                    RotYToMtx44(yaw.m, 3.1415927f * (f32) yawDeg / 180.0f);
+                    ConcatMtx44(turn.m, pitch.m, yaw.m);
+                    RotatePoint(&ctx->aim, &g_unitAxes[2], turn.m);
+                    BuildSideBasisFromDirection((DirectionBasis *) &player->rot[0], &ctx->aim);
+                    aim = ctx->aim;
+                    aim.y = 0.0f;
+                    NormalizeVec3(&aim);
+                    player->pos = actor->pos;
+                    player->pos.y = actor->pos.y - 0.5f;
+                    ScaleAddVec(&player->pos, &aim, -1.0f, &player->pos);
+                    ctx->timer = 0.0f;
+                    ctx->state = 1;
+                    return 1;
+                }
+            }
+        }
+    }
+    return 1;
+}
+
+/**
+ * @note Address: 0x8008E380
+ * @note Size: 0x388
+ *
+ * The launch pad firing step (state 4). The time counts on. Once the aim is
+ * done (flag 8) it waits 0.3f seconds and runs event 6. Until then
+ * the distance travelled grows from `dist` toward `range` as the held actor
+ * is moved along `aim`; while it still has range to go the aim is turned (an
+ * eased fraction of the yaw and the pitch, as a rotation about X then Y)
+ * and the held actor basis follows it. When the range is covered the
+ * held actor is launched along `aim` by StartWalkerLaunch with a speed and
+ * angle worked out from the aim, its part launch angle is set from the
+ * pitch, event 7 runs and the launch pad goes to state 5. Each part that is level
+ * with the held actor and has a zero counter byte hits it (HitBonusBubble).
+ * Returns 0.
+ *
+ * NonMatching: first cut.
+ */
+static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
+    PlainMtx44 yaw;
+    PlainMtx44 pitch;
+    PlainMtx44 turn;
+    Vec fire;
+    Vec step;
+    Actor *held = ctx->held;
+    f32 scale = g_launchPadPitchScale;
+    s32 i;
+
+    ctx->timer = ctx->timer + scene->frameDt;
+    if (ctx->flags & 8) {
+        if (ctx->timer >= 0.3f && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
+            StartKeroEvent(g_scene->vm, actor->unk18, actor, 6);
+        }
+    } else {
+        f32 left = ctx->range - ctx->dist;
+
+        if (left <= g_launchPadAimEaseRange) {
+            f32 frac = left / g_launchPadAimEaseRange;
+
+            if (frac < 0.0f) {
+                frac = 0.0f;
+            }
+            scale = scale * (frac * 0.5f) + 0.5f * scale;
+            RotXToMtx44(pitch.m, 3.1415927f * (f32) (s32) ((f32) -ctx->pitch * frac) / 180.0f);
+            RotYToMtx44(yaw.m, 3.1415927f * (f32) ctx->yaw / 180.0f);
+            ConcatMtx44(turn.m, pitch.m, yaw.m);
+            RotatePoint(&ctx->aim, &g_unitAxes[2], turn.m);
+            BuildSideBasisFromDirection((DirectionBasis *) &held->rot[0], &ctx->aim);
+        }
+        if (ctx->dist >= ctx->range) {
+            f32 factor = scale * 0.5f;
+            f32 dot = DotVec(&ctx->aim, &g_unitAxes[1]);
+            f32 length;
+
+            fire.x = ctx->aim.x;
+            fire.y = 0.0f;
+            fire.z = ctx->aim.z;
+            length = factor * ComputeDistance3D(&fire.x);
+            NormalizeVec3(&fire);
+            StartWalkerLaunch(held, &fire, 1.5f * length, -(dot * factor));
+            ((RenderSlotExtraData *) held->extraData)->sweep->angle = 3.1415927f * (f32) -ctx->pitch / 180.0f;
+            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
+                StartKeroEvent(g_scene->vm, actor->unk18, actor, 7);
+            }
+            ctx->timer = 0.0f;
+            ctx->state = 5;
+            return 0;
+        }
+    }
+    scale = scale * scene->frameDt;
+    ScaleAddVec(&held->pos, &ctx->aim, scale, &held->pos);
+    SubVec(&step, &held->pos, &actor->pos);
+    ctx->dist = ComputeDistance3D(&step.x);
+    for (i = 0; i < ctx->partCount; i++) {
+        Actor *part = ctx->parts[i];
+
+        if (part->pos.y + part->vecA.y <= held->pos.y && IsBonusBubbleUnpopped(part)) {
+            HitBonusBubble(part, held, &held->pos);
+        }
+    }
+    return 0;
+}
 
 /**
  * @note Address: 0x8008DF74
@@ -175,251 +426,4 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
         break;
     }
     }
-}
-
-/**
- * @note Address: 0x8008E380
- * @note Size: 0x388
- *
- * The launch pad firing step (state 4). The time counts on. Once the aim is
- * done (flag 8) it waits 0.3f seconds and runs event 6. Until then
- * the distance travelled grows from `dist` toward `range` as the held actor
- * is moved along `aim`; while it still has range to go the aim is turned (an
- * eased fraction of the yaw and the pitch, as a rotation about X then Y)
- * and the held actor basis follows it. When the range is covered the
- * held actor is launched along `aim` by StartWalkerLaunch with a speed and
- * angle worked out from the aim, its part launch angle is set from the
- * pitch, event 7 runs and the launch pad goes to state 5. Each part that is level
- * with the held actor and has a zero counter byte hits it (HitBonusBubble).
- * Returns 0.
- *
- * NonMatching: first cut.
- */
-static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
-    PlainMtx44 yaw;
-    PlainMtx44 pitch;
-    PlainMtx44 turn;
-    Vec fire;
-    Vec step;
-    Actor *held = ctx->held;
-    f32 scale = g_launchPadPitchScale;
-    s32 i;
-
-    ctx->timer = ctx->timer + scene->frameDt;
-    if (ctx->flags & 8) {
-        if (ctx->timer >= 0.3f && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
-            StartKeroEvent(g_scene->vm, actor->unk18, actor, 6);
-        }
-    } else {
-        f32 left = ctx->range - ctx->dist;
-
-        if (left <= g_launchPadAimEaseRange) {
-            f32 frac = left / g_launchPadAimEaseRange;
-
-            if (frac < 0.0f) {
-                frac = 0.0f;
-            }
-            scale = scale * (frac * 0.5f) + 0.5f * scale;
-            RotXToMtx44(pitch.m, 3.1415927f * (f32) (s32) ((f32) -ctx->pitch * frac) / 180.0f);
-            RotYToMtx44(yaw.m, 3.1415927f * (f32) ctx->yaw / 180.0f);
-            ConcatMtx44(turn.m, pitch.m, yaw.m);
-            RotatePoint(&ctx->aim, &g_unitAxes[2], turn.m);
-            BuildSideBasisFromDirection((DirectionBasis *) &held->rot[0], &ctx->aim);
-        }
-        if (ctx->dist >= ctx->range) {
-            f32 factor = scale * 0.5f;
-            f32 dot = DotVec(&ctx->aim, &g_unitAxes[1]);
-            f32 length;
-
-            fire.x = ctx->aim.x;
-            fire.y = 0.0f;
-            fire.z = ctx->aim.z;
-            length = factor * ComputeDistance3D(&fire.x);
-            NormalizeVec3(&fire);
-            StartWalkerLaunch(held, &fire, 1.5f * length, -(dot * factor));
-            ((RenderSlotExtraData *) held->extraData)->sweep->angle = 3.1415927f * (f32) -ctx->pitch / 180.0f;
-            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->unk18, actor, 7);
-            }
-            ctx->timer = 0.0f;
-            ctx->state = 5;
-            return 0;
-        }
-    }
-    scale = scale * scene->frameDt;
-    ScaleAddVec(&held->pos, &ctx->aim, scale, &held->pos);
-    SubVec(&step, &held->pos, &actor->pos);
-    ctx->dist = ComputeDistance3D(&step.x);
-    for (i = 0; i < ctx->partCount; i++) {
-        Actor *part = ctx->parts[i];
-
-        if (part->pos.y + part->vecA.y <= held->pos.y && IsBonusBubbleUnpopped(part)) {
-            HitBonusBubble(part, held, &held->pos);
-        }
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x8008E708
- * @note Size: 0x2B8
- *
- * The launch pad waiting step (state 0). When the level player is below the
- * launch pad, not in state 0x80, in an airborne pose (9 to 0x15) and within
- * `radius` of it on the ground, the launch pad takes it: event 0 runs (kept in
- * `event`), each part extra data is given its value, the player is held
- * (SetMovementPose 8, anim 4 at time 0x2D4), the aim is built from the
- * yaw and pitch, the player is put just under the launch pad along it, and the
- * state becomes 1. Returns 1.
- *
- * NonMatching: first cut.
- */
-static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
-    Actor *player = g_levelData->player;
-
-    if (player != NULL) {
-        if (g_levelData->flags & 0x820) {
-            return 1;
-        }
-        if (player->pos.y < actor->pos.y && !(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
-            if (IsInAirbornePose(player)) {
-                f32 dx = actor->pos.x - player->pos.x;
-                f32 dz = actor->pos.z - player->pos.z;
-
-                if (dz * dz + dx * dx < ctx->radius * ctx->radius) {
-                    PlainMtx44 yaw;
-                    PlainMtx44 pitch;
-                    PlainMtx44 turn;
-                    Vec aim;
-                    s32 i;
-                    s16 yawDeg;
-                    s16 pitchDeg;
-
-                    if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                        ctx->event = StartKeroEvent(g_scene->vm, actor->unk18, actor, 0);
-                    }
-                    for (i = 0; i < ctx->partCount; i++) {
-                        ((BonusBubbleExtraData *) ctx->parts[i]->extraData)->points = ctx->partValues[i];
-                    }
-                    SetMovementPose(player, 8);
-                    ctx->held = player;
-                    SeekAnimChannel(player, 4, 0x2D4);
-                    pitchDeg = ctx->pitch;
-                    yawDeg = ctx->yaw;
-                    RotXToMtx44(pitch.m, 3.1415927f * (f32) -pitchDeg / 180.0f);
-                    RotYToMtx44(yaw.m, 3.1415927f * (f32) yawDeg / 180.0f);
-                    ConcatMtx44(turn.m, pitch.m, yaw.m);
-                    RotatePoint(&ctx->aim, &g_unitAxes[2], turn.m);
-                    BuildSideBasisFromDirection((DirectionBasis *) &player->rot[0], &ctx->aim);
-                    aim = ctx->aim;
-                    aim.y = 0.0f;
-                    NormalizeVec3(&aim);
-                    player->pos = actor->pos;
-                    player->pos.y = actor->pos.y - 0.5f;
-                    ScaleAddVec(&player->pos, &aim, -1.0f, &player->pos);
-                    ctx->timer = 0.0f;
-                    ctx->state = 1;
-                    return 1;
-                }
-            }
-        }
-    }
-    return 1;
-}
-
-/**
- * @note Address: 0x8008E9C0
- * @note Size: 0x44
- * @note Match: 100.00% (fuzzy)
- *
- * Gives the launch pad a new aim turn distance (`range`) and clears its
- * aim-done flag, with a sound (0x160).
- */
-void SetLaunchPadRange(Actor *pad, f32 range) {
-    LaunchPadExtraData *ctx = pad->extraData;
-
-    ctx->flags &= ~0x8;
-    ctx->range = range;
-
-    PlaySfxAtPositionB(0x160, &pad->pos, 40.0f);
-}
-
-/**
- * @note Address: 0x8008EA04
- * @note Size: 0x68
- * @note Match: 99.15% (fuzzy)
- *
- * Blends `a`'s own extraData substruct's own +0x70/+0x78 paired-float
- * fields with `a`'s own +0x38/+0x40 fields, scaled by `c` and added
- * (`entry->0x70 * c + a->0x38`, `entry->0x78 * c + a->0x40`, paired-
- * single throughout), storing the results into `b`'s own extraData
- * substruct's own +0x20/+0x28 fields. Also stores `b` (the raw int
- * value) at `a`'s own extraData `+ idx*4 + 0x20`, and copies a halfword
- * from `b`'s own extraData+0x1c into `a`'s own extraData
- * `+ idx*2 + 0x4c` (idx is a running signed-byte counter at `a`'s own
- * extraData+0x64, incremented at the end). Confirmed via ground-truth
- * disasm. Was previously unclaimed, address-contiguous right after
- * this file's own function; confirmed 1 real caller (game/
- * KeroNatives_8002C040.c's OpAddLaunchPadPart). Real
- * struct/field names unconfirmed - kept as raw offsets.
- *
- * NonMatching: the scheduler swaps two of the paired-single loads (f2 and f0)
- * of ScaleAddVec (the same swap occurred with the loads written out in an
- * ASM block, in every order of the four loads).
- */
-void AddLaunchPadPart(register s32 a, register s32 b, register f32 c) {
-    Actor *aBytes = (Actor *) a;
-    LaunchPadExtraData *extraData = aBytes->extraData;
-    s8 idx = extraData->partCount;
-    BonusBubbleExtraData *bExtraData;
-
-    extraData->parts[idx] = (Actor *) b;
-
-    bExtraData = ((Actor *) b)->extraData;
-
-    ScaleAddVec(&bExtraData->base, &extraData->aim, c, &aBytes->pos);
-
-    idx = extraData->partCount;
-    extraData->partValues[idx] = bExtraData->points;
-
-    extraData->partCount = extraData->partCount + 1;
-}
-
-/**
- * @note Address: 0x8008EA6C
- * @note Size: 0x108
- * @note Match: 100.00% (fuzzy)
- *
- * Makes `actor` a Launch Pad (code 0x3B) with the 0x20 flag, and fills its
- * extra data: `value` (+0x6C), zeroes (+0x68, +0x7C, +0x64), 7 at +0x65 and
- * the two angles in degrees (+0x84 `yaw`, +0x86 `pitch`, both s16). The
- * direction at +0x70 is the third world axis turned by the pitch about X
- * (negated) and then the yaw about Y. Returns `actor`.
- */
-Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch) {
-    Mtx44 yawMtx;
-    Mtx44 pitchMtx;
-    Mtx44 combined;
-    s16 storedPitch;
-    s16 storedYaw;
-    LaunchPadExtraData *extra;
-
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_LAUNCH_PAD);
-    extra = actor->extraData;
-    actor->flags |= 0x20;
-    extra->radius = value;
-    extra->timer = 0.0f;
-    extra->timer = 0.0f;
-    extra->state = 7;
-    extra->partCount = 0;
-    extra->range = 0.0f;
-    extra->yaw = yaw;
-    extra->pitch = pitch;
-    storedPitch = extra->pitch;
-    storedYaw = extra->yaw;
-    RotXToMtx44(pitchMtx, 3.1415927f * (f32) -storedPitch / 180.0f);
-    RotYToMtx44(yawMtx, 3.1415927f * (f32) storedYaw / 180.0f);
-    ConcatMtx44(combined, pitchMtx, yawMtx);
-    RotatePoint(&extra->aim, &g_unitAxes[2], combined);
-    return actor;
 }

@@ -24,6 +24,105 @@
 #include "game/macros.h"
 #include "game/MarkerVertex.h"
 
+/**
+ * @note Address: 0x800ADFC4
+ * @note Size: 0x1C0
+ *
+ * Takes `queue` = g_scene->0x64 (the AllocActorMarkerQueue-allocated
+ * descriptor block). Both `bl` callers load `r3 = *(mgr + 0x64)` right
+ * before the call, and `record.unk8`'s -1 sentinel and `count` are the
+ * fields ResetActorMarkerQueue resets.
+ *
+ * If the queue holds nodes:
+ * 1. Lazily allocates the IndexedElementArray at `vertexArray`
+ *    (`CreateIndexedElementArray(4, 0x200, 0x100)`; freed by
+ *    ResetActorMarkerQueue).
+ * 2. Ensures message-texture resource slot 7 is loaded
+ *    (`IsResourceSlotLoaded(7)` / `LoadResourceSlot(7)`).
+ * 3. While `record.unk8` still holds the -1 sentinel, caches the
+ *    texture-cache slot's item index into it via
+ *    `GetTextureCacheSlot(texBindingCache, GetResourceSlotBinding(7))`.
+ * 4. Resets the embedded render list via `SetDrawItemList`.
+ * 5. Walks the queued node pointers at +0x58, picking a per-node
+ *    `scale`:
+ *    - kind 3 or 12 with `node->unk10 & 3` of 2 or 3: the node's
+ *      sphere or capsule shape's radius.
+ *    - kind 3 or 12 otherwise: the largest component of the node's
+ *      +0x2C minus +0x20 extent, times 0.5f.
+ *    - kind 4: `node->unk74->unk80`.
+ *    - any other kind: `scale` keeps its previous value (retail reads it
+ *      uninitialized for a leading entry of that kind too).
+ *    then draws the node via DrawActorMarkerGeometry(vertexArray, node,
+ *    scale).
+ */
+void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
+    f32 scale;
+
+    if (queue->count != 0) {
+        void *base;
+        u8 *walk;
+        s32 i;
+
+        if (queue->vertexArray == NULL) {
+            queue->vertexArray = CreateIndexedElementArray(4, 0x200, 0x100);
+        }
+
+        if (IsResourceSlotLoaded(7) == 0) {
+            LoadResourceSlot(7);
+        }
+
+        if (queue->record.unk8 < 0) {
+            DrawItemList *list;
+
+            base = g_renderState.texBindingCache;
+            list = GetTextureCacheSlot(base, GetResourceSlotBinding(7));
+
+            queue->record.unk8 = list->items->unk8;
+        }
+
+        SetDrawItemList(&queue->list);
+
+        walk = (u8 *) queue;
+        for (i = 0; i < queue->count; i++) {
+            Actor *node = ((ActorMarkerQueue *) walk)->nodes[0]; /* walk moves 4 bytes a node */
+            u8 kind = node->type;
+
+            switch (kind) {
+            case 3:
+            case 0xC: {
+                switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
+                case 2:
+                case 3: {
+                    u16 shapeIndex = node->shapeIndex;
+                    ShapeRecord *shape = g_scene->shapeTable->entries[shapeIndex].shape;
+
+                    scale = shape->radius;
+                    break;
+                }
+                default: {
+                    Vec size;
+
+                    SubVec(&size, &node->extentMax, &node->extentMin);
+                    scale = MAX(size.x, size.y);
+                    if (scale < size.z) {
+                        scale = size.z;
+                    }
+                    scale *= 0.5f;
+                    break;
+                }
+                }
+                break;
+            }
+            case 4:
+                scale = ((RenderSlotExtraData *) node->extraData)->modelScale;
+                break;
+            }
+
+            DrawActorMarkerGeometry(queue->vertexArray, node, scale);
+            walk += 4;
+        }
+    }
+}
 
 /**
  * @note Address: 0x800ADB64
@@ -139,106 +238,6 @@ void DrawActorMarkerGeometry(IndexedElementArray *faces, Actor *node, f32 scale)
             }
             GXEnd();
             break;
-        }
-    }
-}
-
-/**
- * @note Address: 0x800ADFC4
- * @note Size: 0x1C0
- *
- * Takes `queue` = g_scene->0x64 (the AllocActorMarkerQueue-allocated
- * descriptor block). Both `bl` callers load `r3 = *(mgr + 0x64)` right
- * before the call, and `record.unk8`'s -1 sentinel and `count` are the
- * fields ResetActorMarkerQueue resets.
- *
- * If the queue holds nodes:
- * 1. Lazily allocates the IndexedElementArray at `vertexArray`
- *    (`CreateIndexedElementArray(4, 0x200, 0x100)`; freed by
- *    ResetActorMarkerQueue).
- * 2. Ensures message-texture resource slot 7 is loaded
- *    (`IsResourceSlotLoaded(7)` / `LoadResourceSlot(7)`).
- * 3. While `record.unk8` still holds the -1 sentinel, caches the
- *    texture-cache slot's item index into it via
- *    `GetTextureCacheSlot(texBindingCache, GetResourceSlotBinding(7))`.
- * 4. Resets the embedded render list via `SetDrawItemList`.
- * 5. Walks the queued node pointers at +0x58, picking a per-node
- *    `scale`:
- *    - kind 3 or 12 with `node->unk10 & 3` of 2 or 3: the node's
- *      sphere or capsule shape's radius.
- *    - kind 3 or 12 otherwise: the largest component of the node's
- *      +0x2C minus +0x20 extent, times 0.5f.
- *    - kind 4: `node->unk74->unk80`.
- *    - any other kind: `scale` keeps its previous value (retail reads it
- *      uninitialized for a leading entry of that kind too).
- *    then draws the node via DrawActorMarkerGeometry(vertexArray, node,
- *    scale).
- */
-void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
-    f32 scale;
-
-    if (queue->count != 0) {
-        void *base;
-        u8 *walk;
-        s32 i;
-
-        if (queue->vertexArray == NULL) {
-            queue->vertexArray = CreateIndexedElementArray(4, 0x200, 0x100);
-        }
-
-        if (IsResourceSlotLoaded(7) == 0) {
-            LoadResourceSlot(7);
-        }
-
-        if (queue->record.unk8 < 0) {
-            DrawItemList *list;
-
-            base = g_renderState.texBindingCache;
-            list = GetTextureCacheSlot(base, GetResourceSlotBinding(7));
-
-            queue->record.unk8 = list->items->unk8;
-        }
-
-        SetDrawItemList(&queue->list);
-
-        walk = (u8 *) queue;
-        for (i = 0; i < queue->count; i++) {
-            Actor *node = ((ActorMarkerQueue *) walk)->nodes[0]; /* walk moves 4 bytes a node */
-            u8 kind = node->type;
-
-            switch (kind) {
-            case 3:
-            case 0xC: {
-                switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
-                case 2:
-                case 3: {
-                    u16 shapeIndex = node->shapeIndex;
-                    ShapeRecord *shape = g_scene->shapeTable->entries[shapeIndex].shape;
-
-                    scale = shape->radius;
-                    break;
-                }
-                default: {
-                    Vec size;
-
-                    SubVec(&size, &node->extentMax, &node->extentMin);
-                    scale = MAX(size.x, size.y);
-                    if (scale < size.z) {
-                        scale = size.z;
-                    }
-                    scale *= 0.5f;
-                    break;
-                }
-                }
-                break;
-            }
-            case 4:
-                scale = ((RenderSlotExtraData *) node->extraData)->modelScale;
-                break;
-            }
-
-            DrawActorMarkerGeometry(queue->vertexArray, node, scale);
-            walk += 4;
         }
     }
 }

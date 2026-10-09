@@ -75,6 +75,67 @@ static inline s32 AddRenderTexImage(void *data, TexImageDesc *desc) {
     return AddTexImage(g_renderState.texObjCache, data, desc);
 }
 
+static inline TexObjCache *HeapAllocTexObjCache(s32 size) {
+    return Z_Malloc(size);
+}
+
+/**
+ * @note Address: 0x8012DCA8
+ * @note Size: 0x64
+ * @note Match: 100% (fuzzy)
+ *
+ * Allocates an empty, zeroed cache with room for `capacity` entries.
+ */
+TexObjCache *AllocTexObjCache(s32 capacity) {
+    s32 size = (capacity << 6) + 8;
+    TexObjCache *cache = HeapAllocTexObjCache(size);
+
+    if (cache != NULL) {
+        memset(cache, 0, size);
+        cache->capacity = capacity;
+    }
+    return cache;
+}
+
+/**
+ * @note Address: 0x8012DC34
+ * @note Size: 0x74
+ * @note Match: 100% (fuzzy)
+ *
+ * Empties `cache`, freeing the image data of every entry that owns it
+ * (flags bit 0x80).
+ */
+void ClearTexObjCache(TexObjCache *cache) {
+    s32 i;
+
+    for (i = 0; i < cache->count; i++) {
+        if (cache->entries[i].flags & 0x80) {
+            Z_Free(cache->entries[i].data);
+        }
+    }
+    cache->count = 0;
+}
+
+/**
+ * @note Address: 0x8012DA44
+ * @note Size: 0x1F0
+ * @note Match: 100.00% (fuzzy)
+ *
+ * See AddTexImage.
+ */
+s32 AddTexObjCacheEntry(TexObjCache *cache, void *data, TexImageDesc *desc) {
+    return AddTexImage(cache, data, desc);
+}
+
+/**
+ * @note Address: 0x8012DA30
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ */
+TexObjCacheEntry *GetTexCacheEntryPtr(TexObjCache *cache, s32 index) {
+    return &cache->entries[index];
+}
+
 /**
  * @note Address: 0x8012D7E0
  * @note Size: 0x250
@@ -100,65 +161,4 @@ void LoadTextureCacheEntry(TextureCacheEntry *tex, s32 bind, s32 bindFlags) {
 
         tex->boundIndex = (s32) AppendTextureCacheEntryIndex(g_renderState.texBindingCache, &desc);
     }
-}
-
-/**
- * @note Address: 0x8012DA30
- * @note Size: 0x14
- * @note Match: 100% (fuzzy)
- */
-TexObjCacheEntry *GetTexCacheEntryPtr(TexObjCache *cache, s32 index) {
-    return &cache->entries[index];
-}
-
-/**
- * @note Address: 0x8012DA44
- * @note Size: 0x1F0
- * @note Match: 100.00% (fuzzy)
- *
- * See AddTexImage.
- */
-s32 AddTexObjCacheEntry(TexObjCache *cache, void *data, TexImageDesc *desc) {
-    return AddTexImage(cache, data, desc);
-}
-
-/**
- * @note Address: 0x8012DC34
- * @note Size: 0x74
- * @note Match: 100% (fuzzy)
- *
- * Empties `cache`, freeing the image data of every entry that owns it
- * (flags bit 0x80).
- */
-void ClearTexObjCache(TexObjCache *cache) {
-    s32 i;
-
-    for (i = 0; i < cache->count; i++) {
-        if (cache->entries[i].flags & 0x80) {
-            Z_Free(cache->entries[i].data);
-        }
-    }
-    cache->count = 0;
-}
-
-static inline TexObjCache *HeapAllocTexObjCache(s32 size) {
-    return Z_Malloc(size);
-}
-
-/**
- * @note Address: 0x8012DCA8
- * @note Size: 0x64
- * @note Match: 100% (fuzzy)
- *
- * Allocates an empty, zeroed cache with room for `capacity` entries.
- */
-TexObjCache *AllocTexObjCache(s32 capacity) {
-    s32 size = (capacity << 6) + 8;
-    TexObjCache *cache = HeapAllocTexObjCache(size);
-
-    if (cache != NULL) {
-        memset(cache, 0, size);
-        cache->capacity = capacity;
-    }
-    return cache;
 }

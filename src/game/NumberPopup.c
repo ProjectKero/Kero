@@ -98,6 +98,247 @@ static inline f32 PlaceNumberPopupGlyph(Actor *actor, FadeSequenceExtraData *pop
 }
 
 /**
+ * @note Address: 0x80052ED0
+ * @note Size: 0x44
+ * @note Match: 100% (fuzzy)
+ *
+ * Writes the actor's FadeSequenceExtraData kind (`b`), state (0), timer
+ * (`c`) and unk08 (`d`). When kind == 1, additionally zeroes the actor's
+ * scale and the extra data's phase and sets bit 0x10000000 in its flags. Part of the SpawnParamsN family (see
+ * game/ForwardSpawnParams1-6.c) - sole caller:
+ * game/KeroNatives_8002B608.c's OpSetNumberPopupMode.
+ */
+void SetNumberPopupMode(s32 a, s32 b, f32 c, f32 d) {
+    Actor *ctx = (Actor *) a;
+    FadeSequenceExtraData *extraData = ctx->extraData;
+
+    extraData->kind = (u8) b;
+    extraData->timer = c;
+    extraData->unk08 = d;
+    extraData->state = 0;
+
+    if (b == 1) {
+        ctx->scale.z = 0.0f;
+        ctx->scale.y = 0.0f;
+        ctx->scale.x = 0.0f;
+        extraData->phase = 0.0f;
+        ctx->flags |= 0x10000000;
+    }
+}
+
+/**
+ * @note Address: 0x800529E4
+ * @note Size: 0x4EC
+ * @note Match: 87.60% (fuzzy)
+ *
+ * Spawns a number popup (an actor of type 10 whose extra data holds one
+ * quad per glyph): `value` as decimal digits, at least `minDigits` of them
+ * (0 for as many as it needs, 1 at least), led by a minus when `signFlags`
+ * has bit 0 (a negative value flips that bit) or a plus when it has bit 1.
+ * The glyphs run right to left from the number's centre, the first drawn
+ * being the lowest digit; `sizeKind` picks the glyph size (0 or 1).
+ *
+ * NonMatching: register numbering and the order of the local arrays (see the diff against retail).
+ */
+Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s32 value, u32 initData) {
+    f32 glyphWidth = g_numberPopupGlyphWidth[sizeKind];
+    Actor *actor;
+    FadeSequenceExtraData *popup;
+    FadeSequenceEntry *entry;
+    s32 digits;
+    s32 remaining;
+    s32 total;
+    f32 cursor;
+    s32 glyphBase = 0 & ~-(signFlags & 1);
+
+    actor = AllocActor(0xA, initData, -1);
+    actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED);
+    actor->vecB.x = actor->vecA.x = 0.0f;
+    actor->vecB.y = actor->vecA.y = 0.0f;
+    actor->vecB.z = actor->vecA.z = 0.0f;
+    actor->pos.x = 0.0f;
+    actor->pos.y = 0.0f;
+    actor->pos.z = 0.0f;
+    actor->rot[2].z = 1.0f;
+    actor->rot[1].y = 1.0f;
+    actor->rot[0].x = 1.0f;
+    actor->rot[0].z = 0.0f;
+    actor->rot[0].y = 0.0f;
+    actor->rot[1].x = 0.0f;
+    actor->rot[1].z = 0.0f;
+    actor->rot[2].y = 0.0f;
+    actor->rot[2].x = 0.0f;
+    actor->scale.z = 1.0f;
+    actor->scale.y = 1.0f;
+    actor->scale.x = 1.0f;
+    actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_DYNAMIC);
+
+    popup = AllocExtraBuffer(actor, 0x284, 0);
+    popup->kind = mode;
+    popup->sizeKind = sizeKind;
+    entry = popup->entries;
+    popup->count = 0;
+    popup->timer = 0.0f;
+    popup->unk08 = 0.0f;
+    popup->state = 0;
+
+    if (value < 0) {
+        signFlags ^= 1;
+        value = -value;
+    }
+    digits = minDigits;
+    if (minDigits == 0) {
+        s32 rest = value;
+
+        digits = 0;
+        while (rest != 0) {
+            digits++;
+            rest /= 10;
+        }
+        if (digits == 0) {
+            digits++;
+        }
+    }
+    total = digits;
+    if (signFlags & 3) {
+        total++;
+    }
+    remaining = digits;
+    cursor = 0.5f * (f32) (total - 2) * glyphWidth;
+    {
+        s32 rest = value;
+
+        while (rest != 0) {
+            total--;
+            cursor = PlaceNumberPopupGlyph(actor, popup, entry, sizeKind, total, glyphBase + rest % 10, cursor);
+            entry++;
+            remaining--;
+            rest /= 10;
+        }
+    }
+    if (value == 0) {
+        total--;
+        cursor = PlaceNumberPopupGlyph(actor, popup, entry, sizeKind, total, glyphBase, cursor);
+        entry++;
+        remaining--;
+    }
+    cursor = cursor - (f32) remaining;
+    total = total - remaining;
+    if (signFlags & 1) {
+        PlaceNumberPopupGlyph(actor, popup, entry, sizeKind, total - 1, 11, cursor);
+    } else if (signFlags & 2) {
+        PlaceNumberPopupGlyph(actor, popup, entry, sizeKind, total - 1, 10, cursor);
+    }
+    popup->signFlags = signFlags;
+    return actor;
+}
+
+/**
+ * @note Address: 0x800527D4
+ * @note Size: 0x210
+ * @note Match: 100% (fuzzy)
+ *
+ * Steps the sequence in `sub` (actor's extraData, kind 1) by `dt`. States 0
+ * and 1 ease the actor's scale toward 1.2f (state 0) or
+ * 0.8f (state 1) and swap to each other when the phase reaches
+ * 0.3f; when the timer runs out they go to state 2 instead. State 2
+ * counts the phase down, writing it into every entry's fade, and releases
+ * the actor when it reaches 0.
+ */
+void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *sub, f32 dt) {
+    s32 i;
+    f32 scale;
+    f32 current;
+    f32 step;
+    FadeSequenceEntry *entry;
+    s32 n;
+
+    sub->timer = sub->timer - dt;
+    switch (sub->state) {
+    case 0:
+        sub->timer = sub->timer - dt;
+        if (sub->timer <= 0.0f) {
+            sub->state = 2;
+            sub->phase = 1.0f;
+            return;
+        }
+        current = actor->scale.x;
+        step = 5.0f * (1.2f - current);
+        scale = step * dt + current;
+        actor->scale.z = scale;
+        actor->scale.y = scale;
+        actor->scale.x = scale;
+        sub->phase = sub->phase + dt;
+        if (sub->phase >= 0.3f) {
+            sub->state = 1;
+            sub->phase = 0.0f;
+        }
+        break;
+    case 1:
+        sub->timer = sub->timer - dt;
+        if (sub->timer <= 0.0f) {
+            sub->state = 2;
+            sub->phase = 1.0f;
+            return;
+        }
+        current = actor->scale.x;
+        step = 5.0f * (0.8f - current);
+        scale = step * dt + current;
+        actor->scale.z = scale;
+        actor->scale.y = scale;
+        actor->scale.x = scale;
+        sub->phase = sub->phase + dt;
+        if (sub->phase >= 0.3f) {
+            sub->state = 0;
+            sub->phase = 0.0f;
+        }
+        break;
+    case 2:
+        sub->phase = sub->phase - dt;
+        if (sub->phase > 0.0f) {
+            entry = sub->entries;
+            n = sub->count;
+            for (i = 0; i < n; i++, entry++) {
+                entry->fade = sub->phase;
+            }
+        } else {
+            ReleasePoolNode(g_scene->actorPool, actor);
+        }
+        break;
+    }
+}
+
+/**
+ * @note Address: 0x80052798
+ * @note Size: 0x3C
+ * @note Match: 100% (fuzzy)
+ *
+ * The one-case switch on the kind byte (a signed char) is what makes retail
+ * branch to the call and then jump over it.
+ *
+ * If `b`'s own +0x74 substruct's own +0 byte equals 1, forwards to
+ * TickNumberPopupPulse with `a`, `b`, that same
+ * substruct, and `a`'s own +4 float field. Always returns 0. Not directly called anywhere - only stored as
+ * a function-pointer table entry (game/GameStates_2.c's own
+ * g_actorTypeCallbacks), so its real 2-arg signature (widest evidence: the
+ * body itself, since no direct caller exists to disagree) is safe to
+ * declare even though the table casts it to `void*`.
+ */
+s32 TickNumberPopup(Scene *scene, Actor *actor) {
+    FadeSequenceExtraData *sub = actor->extraData;
+    f32 delta = scene->frameDt;
+
+    switch ((s8) sub->kind) {
+    case 1:
+        TickNumberPopupPulse(scene, actor, sub, delta);
+        break;
+    }
+
+    return 0;
+}
+
+/**
  * @note Address: 0x80052168
  * @note Size: 0x630
  * @note Match: 95.72% (fuzzy)
@@ -214,245 +455,4 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     }
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
-}
-
-/**
- * @note Address: 0x80052798
- * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
- *
- * The one-case switch on the kind byte (a signed char) is what makes retail
- * branch to the call and then jump over it.
- *
- * If `b`'s own +0x74 substruct's own +0 byte equals 1, forwards to
- * TickNumberPopupPulse with `a`, `b`, that same
- * substruct, and `a`'s own +4 float field. Always returns 0. Not directly called anywhere - only stored as
- * a function-pointer table entry (game/GameStates_2.c's own
- * g_actorTypeCallbacks), so its real 2-arg signature (widest evidence: the
- * body itself, since no direct caller exists to disagree) is safe to
- * declare even though the table casts it to `void*`.
- */
-s32 TickNumberPopup(Scene *scene, Actor *actor) {
-    FadeSequenceExtraData *sub = actor->extraData;
-    f32 delta = scene->frameDt;
-
-    switch ((s8) sub->kind) {
-    case 1:
-        TickNumberPopupPulse(scene, actor, sub, delta);
-        break;
-    }
-
-    return 0;
-}
-
-/**
- * @note Address: 0x800527D4
- * @note Size: 0x210
- * @note Match: 100% (fuzzy)
- *
- * Steps the sequence in `sub` (actor's extraData, kind 1) by `dt`. States 0
- * and 1 ease the actor's scale toward 1.2f (state 0) or
- * 0.8f (state 1) and swap to each other when the phase reaches
- * 0.3f; when the timer runs out they go to state 2 instead. State 2
- * counts the phase down, writing it into every entry's fade, and releases
- * the actor when it reaches 0.
- */
-void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *sub, f32 dt) {
-    s32 i;
-    f32 scale;
-    f32 current;
-    f32 step;
-    FadeSequenceEntry *entry;
-    s32 n;
-
-    sub->timer = sub->timer - dt;
-    switch (sub->state) {
-    case 0:
-        sub->timer = sub->timer - dt;
-        if (sub->timer <= 0.0f) {
-            sub->state = 2;
-            sub->phase = 1.0f;
-            return;
-        }
-        current = actor->scale.x;
-        step = 5.0f * (1.2f - current);
-        scale = step * dt + current;
-        actor->scale.z = scale;
-        actor->scale.y = scale;
-        actor->scale.x = scale;
-        sub->phase = sub->phase + dt;
-        if (sub->phase >= 0.3f) {
-            sub->state = 1;
-            sub->phase = 0.0f;
-        }
-        break;
-    case 1:
-        sub->timer = sub->timer - dt;
-        if (sub->timer <= 0.0f) {
-            sub->state = 2;
-            sub->phase = 1.0f;
-            return;
-        }
-        current = actor->scale.x;
-        step = 5.0f * (0.8f - current);
-        scale = step * dt + current;
-        actor->scale.z = scale;
-        actor->scale.y = scale;
-        actor->scale.x = scale;
-        sub->phase = sub->phase + dt;
-        if (sub->phase >= 0.3f) {
-            sub->state = 0;
-            sub->phase = 0.0f;
-        }
-        break;
-    case 2:
-        sub->phase = sub->phase - dt;
-        if (sub->phase > 0.0f) {
-            entry = sub->entries;
-            n = sub->count;
-            for (i = 0; i < n; i++, entry++) {
-                entry->fade = sub->phase;
-            }
-        } else {
-            ReleasePoolNode(g_scene->actorPool, actor);
-        }
-        break;
-    }
-}
-
-/**
- * @note Address: 0x800529E4
- * @note Size: 0x4EC
- * @note Match: 87.60% (fuzzy)
- *
- * Spawns a number popup (an actor of type 10 whose extra data holds one
- * quad per glyph): `value` as decimal digits, at least `minDigits` of them
- * (0 for as many as it needs, 1 at least), led by a minus when `signFlags`
- * has bit 0 (a negative value flips that bit) or a plus when it has bit 1.
- * The glyphs run right to left from the number's centre, the first drawn
- * being the lowest digit; `sizeKind` picks the glyph size (0 or 1).
- *
- * NonMatching: register numbering and the order of the local arrays (see the diff against retail).
- */
-Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s32 value, u32 initData) {
-    f32 glyphWidth = g_numberPopupGlyphWidth[sizeKind];
-    Actor *actor;
-    FadeSequenceExtraData *popup;
-    FadeSequenceEntry *entry;
-    s32 digits;
-    s32 remaining;
-    s32 total;
-    f32 cursor;
-    s32 glyphBase = 0 & ~-(signFlags & 1);
-
-    actor = AllocActor(0xA, initData, -1);
-    actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED);
-    actor->vecB.x = actor->vecA.x = 0.0f;
-    actor->vecB.y = actor->vecA.y = 0.0f;
-    actor->vecB.z = actor->vecA.z = 0.0f;
-    actor->pos.x = 0.0f;
-    actor->pos.y = 0.0f;
-    actor->pos.z = 0.0f;
-    actor->rot[2].z = 1.0f;
-    actor->rot[1].y = 1.0f;
-    actor->rot[0].x = 1.0f;
-    actor->rot[0].z = 0.0f;
-    actor->rot[0].y = 0.0f;
-    actor->rot[1].x = 0.0f;
-    actor->rot[1].z = 0.0f;
-    actor->rot[2].y = 0.0f;
-    actor->rot[2].x = 0.0f;
-    actor->scale.z = 1.0f;
-    actor->scale.y = 1.0f;
-    actor->scale.x = 1.0f;
-    actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_DYNAMIC);
-
-    popup = AllocExtraBuffer(actor, 0x284, 0);
-    popup->kind = mode;
-    popup->sizeKind = sizeKind;
-    entry = popup->entries;
-    popup->count = 0;
-    popup->timer = 0.0f;
-    popup->unk08 = 0.0f;
-    popup->state = 0;
-
-    if (value < 0) {
-        signFlags ^= 1;
-        value = -value;
-    }
-    digits = minDigits;
-    if (minDigits == 0) {
-        s32 rest = value;
-
-        digits = 0;
-        while (rest != 0) {
-            digits++;
-            rest /= 10;
-        }
-        if (digits == 0) {
-            digits++;
-        }
-    }
-    total = digits;
-    if (signFlags & 3) {
-        total++;
-    }
-    remaining = digits;
-    cursor = 0.5f * (f32) (total - 2) * glyphWidth;
-    {
-        s32 rest = value;
-
-        while (rest != 0) {
-            total--;
-            cursor = PlaceNumberPopupGlyph(actor, popup, entry, sizeKind, total, glyphBase + rest % 10, cursor);
-            entry++;
-            remaining--;
-            rest /= 10;
-        }
-    }
-    if (value == 0) {
-        total--;
-        cursor = PlaceNumberPopupGlyph(actor, popup, entry, sizeKind, total, glyphBase, cursor);
-        entry++;
-        remaining--;
-    }
-    cursor = cursor - (f32) remaining;
-    total = total - remaining;
-    if (signFlags & 1) {
-        PlaceNumberPopupGlyph(actor, popup, entry, sizeKind, total - 1, 11, cursor);
-    } else if (signFlags & 2) {
-        PlaceNumberPopupGlyph(actor, popup, entry, sizeKind, total - 1, 10, cursor);
-    }
-    popup->signFlags = signFlags;
-    return actor;
-}
-
-/**
- * @note Address: 0x80052ED0
- * @note Size: 0x44
- * @note Match: 100% (fuzzy)
- *
- * Writes the actor's FadeSequenceExtraData kind (`b`), state (0), timer
- * (`c`) and unk08 (`d`). When kind == 1, additionally zeroes the actor's
- * scale and the extra data's phase and sets bit 0x10000000 in its flags. Part of the SpawnParamsN family (see
- * game/ForwardSpawnParams1-6.c) - sole caller:
- * game/KeroNatives_8002B608.c's OpSetNumberPopupMode.
- */
-void SetNumberPopupMode(s32 a, s32 b, f32 c, f32 d) {
-    Actor *ctx = (Actor *) a;
-    FadeSequenceExtraData *extraData = ctx->extraData;
-
-    extraData->kind = (u8) b;
-    extraData->timer = c;
-    extraData->unk08 = d;
-    extraData->state = 0;
-
-    if (b == 1) {
-        ctx->scale.z = 0.0f;
-        ctx->scale.y = 0.0f;
-        ctx->scale.x = 0.0f;
-        extraData->phase = 0.0f;
-        ctx->flags |= 0x10000000;
-    }
 }

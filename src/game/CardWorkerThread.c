@@ -7,27 +7,6 @@
 #include "game/CardWorkerThread.h"
 #include "game/CardFileRecordScan.h"
 
-/**
- * @note Address: 0x800AE804
- * @note Size: 0xA0
- * @note Match: 100% (fuzzy)
- *
- * Initializes g_cardWorkerState's 2 mutexes and its cond, then creates
- * and resumes the background card-job worker thread (g_cardWorkerThread,
- * running CardWorkerThreadMain below). Real callers:
- * game/InitSaveScreenState.c and game/SaveSlotSelectState.c both
- * start it on the top of SaveSlotSelectState.workerStack (0x1000 bytes,
- * priority 0x12) right after the save-screen state's own post-memset
- * block init.
- */
-s32 StartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority) {
-    OSInitMutex(&g_cardWorkerState.mutex);
-    OSInitMutex(&g_cardWorkerState.recordMutex);
-    OSInitCond(&g_cardWorkerState.cond);
-    OSCreateThread(&g_cardWorkerThread, CardWorkerThreadMain, NULL, stackBase, stackSize, priority, 1);
-    return OSResumeThread(&g_cardWorkerThread);
-}
-
 static inline s32 MountCard(s32 channel, void *workArea) {
     s32 result;
 
@@ -215,4 +194,25 @@ void *CardWorkerThreadMain(void *arg) {
         OSUnlockMutex(&g_cardWorkerState.mutex);
     }
     return NULL;
+}
+
+/**
+ * @note Address: 0x800AE804
+ * @note Size: 0xA0
+ * @note Match: 100% (fuzzy)
+ *
+ * Initializes g_cardWorkerState's 2 mutexes and its cond, then creates
+ * and resumes the background card-job worker thread (g_cardWorkerThread,
+ * running CardWorkerThreadMain below). Real callers:
+ * game/InitSaveScreenState.c and game/SaveSlotSelectState.c both
+ * start it on the top of SaveSlotSelectState.workerStack (0x1000 bytes,
+ * priority 0x12) right after the save-screen state's own post-memset
+ * block init.
+ */
+s32 StartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority) {
+    OSInitMutex(&g_cardWorkerState.mutex);
+    OSInitMutex(&g_cardWorkerState.recordMutex);
+    OSInitCond(&g_cardWorkerState.cond);
+    OSCreateThread(&g_cardWorkerThread, CardWorkerThreadMain, NULL, stackBase, stackSize, priority, 1);
+    return OSResumeThread(&g_cardWorkerThread);
 }

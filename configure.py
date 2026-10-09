@@ -289,9 +289,13 @@ if args.trace:
 # longer ones in .rodata), e.g. main.c's "main.c" and SoundTest's formats.
 cflags_game = [
     *cflags_base,
+    "-inline auto,deferred",
     "-str reuse,readonly",
     "-requireprotos",
 ]
+
+# The AMC debugger stubs are not game code: no deferred inlining.
+cflags_amcstubs = [f for f in cflags_game if f != "-inline auto,deferred"]
 
 cflags_runtime = [
     *cflags_base,
@@ -927,6 +931,14 @@ config.libs = [
             Object(NonMatching, "game/QuatMath.c"),
             Object(NonMatching, "game/QuatToMtx44.c"),  # register numbering only
             Object(NonMatching, "game/CatmullRomSpline.c"),
+        ],
+    },
+    {
+        "lib": "amcstubs",
+        "mw_version": config.linker_version,
+        "cflags": cflags_amcstubs,
+        "progress_category": "game",
+        "objects": [
             Object(Matching, "amcstubs/AmcExi2Stubs.c"),
         ],
     },

@@ -25,6 +25,105 @@ extern u8 g_actorCode26Picks[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
                                   * lookup table indexed by MTRandomSmall()%3. */
 
 /**
+ * @note Address: 0x800672D8
+ * @note Size: 0x23C
+ * @note Match: 95.90% (fuzzy)
+ *
+ * Only caller is this file's own `TickFrozo`'s state-3 case (tail
+ * call, `TickFrozoSwing(a, self, extra)`); `a`/`self` (the first 2 params)
+ * are both genuinely dead here (never read - same class of gap as this
+ * project's other documented dead-argument cases), only `extra` is
+ * used. `target` is `extra->0x1c` (cached by state 0/2's own handlers).
+ *
+ * `owner` is `extra->0x50` (same field as `TickFrozo`'s own); reads
+ * `ownerExtra = owner->extraData` and sets bit `0x4000` on its own
+ * `+0x0` word unconditionally. If that word's own MSB (`0x80000000`) is
+ * SET: computes the XZ delta from `owner` to `target` (as a real Vec3
+ * via 2 paired-single subtracts, only x/z lanes meaningful) into
+ * `ownerExtra->0x110`'s own `+0x24` sub-object, normalizes it
+ * (`NormalizeVec3`), computes a launch speed
+ * (`CalcProjectileSpeed(15.0f, -0.96f, ownerExtra->0x110->0x10)`), fires
+ * `ResetWalkerForLaunch(target, 0, speed, -0.96f)`, clears `extra->0x1c`,
+ * forwards event 7 to the owner (flags bit `0x800000` gate), clears owner
+ * flags bit `0x4`, advances to state 4, clears 2 bits
+ * (`0x8`/`0x4`) of `g_levelData->0x4`, and returns.
+ *
+ * Otherwise (MSB clear): runs 3 independent, order-dependent cooldown
+ * checks against `ownerExtra->0xb8` (a frame counter) and `extra->0x26`
+ * (a small "already fired" bitmask), each firing once: at `>=3000`
+ * (bit `0x4`) - sweeps `extra->0x28`'s own 10-entry actor-pointer array,
+ * calling `HitBonusBubble` on each non-null entry whose own flags bit
+ * `0x20000000` is clear, then forwards event 5 (flags-bit-`0x100`
+ * gated), plays SFX `0x160`, sets `extra->0x26` bit `0x4`, plays SFX
+ * `0xeb`; at `>=1000` (bit `0x1`) - forwards event 3, sets the bit; at
+ * `>=2000` (bit `0x2`) - forwards event 4, sets the bit. Returns 1 when
+ * it launched the target and 0 otherwise (the only caller ignores it).
+ *
+ * NonMatching: register numbering and the combo-target loop setup.
+ */
+s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
+    FrozoExtraData *rec = extra;
+    Actor *target = rec->target;
+    RenderSlotExtraData *ownerExtra = rec->model->extraData;
+
+    ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
+
+    if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
+        MotionSweep *sweep = ownerExtra->sweep;
+        f32 speed;
+
+        SubVecXZ(&sweep->anchor, &target->pos, &rec->model->pos);
+        NormalizeVec3(&sweep->anchor);
+        speed = CalcProjectileSpeed(15.0f, -DEG_TO_RAD(55.0f), sweep->gravityScale);
+        ResetWalkerForLaunch(target, 0, speed, -DEG_TO_RAD(55.0f));
+
+        rec->target = NULL;
+        if (rec->model->flags & 0x800000) {
+            StartKeroEvent(g_scene->vm, rec->model->unk18, rec->model, 7);
+        }
+        rec->model->flags &= ~ACTOR_FLAG_SOLID;
+        rec->state = 4;
+        g_levelData->flags &= ~0xCU;
+        return 1;
+    }
+
+    if (ownerExtra->animTime >= 3000 && !(rec->swingEvents & 0x4)) {
+        s32 i;
+        Actor **p = rec->bonusBubbles;
+
+        for (i = 0; i < 10; i++, p++) {
+            Actor *child = *p;
+
+            if (child != NULL && !(child->flags & ACTOR_FLAG_DISABLED)) {
+                HitBonusBubble(child, rec->target, &child->pos);
+            }
+        }
+
+        if (rec->model->flags & 0x800000) {
+            StartKeroEvent(g_scene->vm, rec->model->unk18, rec->model, 5);
+        }
+        PlayUISound(0x160);
+        rec->swingEvents |= 0x4;
+        PlayUISound(0xeb);
+    }
+
+    if (ownerExtra->animTime >= 1000 && !(rec->swingEvents & 0x1)) {
+        if (rec->model->flags & 0x800000) {
+            StartKeroEvent(g_scene->vm, rec->model->unk18, rec->model, 3);
+        }
+        rec->swingEvents |= 0x1;
+    }
+
+    if (ownerExtra->animTime >= 2000 && !(rec->swingEvents & 0x2)) {
+        if (rec->model->flags & 0x800000) {
+            StartKeroEvent(g_scene->vm, rec->model->unk18, rec->model, 4);
+        }
+        rec->swingEvents |= 0x2;
+    }
+    return 0;
+}
+
+/**
  * @note Address: 0x80066F40
  * @note Size: 0x398
  * @note Match: 88.17% (fuzzy)
@@ -222,103 +321,4 @@ void TickFrozo(void *a, Actor *self) {
     }
 
     AdvanceAnimTimerAndEvaluate(extra->model, ((Scene *) a)->frameDt);
-}
-
-/**
- * @note Address: 0x800672D8
- * @note Size: 0x23C
- * @note Match: 95.90% (fuzzy)
- *
- * Only caller is this file's own `TickFrozo`'s state-3 case (tail
- * call, `TickFrozoSwing(a, self, extra)`); `a`/`self` (the first 2 params)
- * are both genuinely dead here (never read - same class of gap as this
- * project's other documented dead-argument cases), only `extra` is
- * used. `target` is `extra->0x1c` (cached by state 0/2's own handlers).
- *
- * `owner` is `extra->0x50` (same field as `TickFrozo`'s own); reads
- * `ownerExtra = owner->extraData` and sets bit `0x4000` on its own
- * `+0x0` word unconditionally. If that word's own MSB (`0x80000000`) is
- * SET: computes the XZ delta from `owner` to `target` (as a real Vec3
- * via 2 paired-single subtracts, only x/z lanes meaningful) into
- * `ownerExtra->0x110`'s own `+0x24` sub-object, normalizes it
- * (`NormalizeVec3`), computes a launch speed
- * (`CalcProjectileSpeed(15.0f, -0.96f, ownerExtra->0x110->0x10)`), fires
- * `ResetWalkerForLaunch(target, 0, speed, -0.96f)`, clears `extra->0x1c`,
- * forwards event 7 to the owner (flags bit `0x800000` gate), clears owner
- * flags bit `0x4`, advances to state 4, clears 2 bits
- * (`0x8`/`0x4`) of `g_levelData->0x4`, and returns.
- *
- * Otherwise (MSB clear): runs 3 independent, order-dependent cooldown
- * checks against `ownerExtra->0xb8` (a frame counter) and `extra->0x26`
- * (a small "already fired" bitmask), each firing once: at `>=3000`
- * (bit `0x4`) - sweeps `extra->0x28`'s own 10-entry actor-pointer array,
- * calling `HitBonusBubble` on each non-null entry whose own flags bit
- * `0x20000000` is clear, then forwards event 5 (flags-bit-`0x100`
- * gated), plays SFX `0x160`, sets `extra->0x26` bit `0x4`, plays SFX
- * `0xeb`; at `>=1000` (bit `0x1`) - forwards event 3, sets the bit; at
- * `>=2000` (bit `0x2`) - forwards event 4, sets the bit. Returns 1 when
- * it launched the target and 0 otherwise (the only caller ignores it).
- *
- * NonMatching: register numbering and the combo-target loop setup.
- */
-s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
-    FrozoExtraData *rec = extra;
-    Actor *target = rec->target;
-    RenderSlotExtraData *ownerExtra = rec->model->extraData;
-
-    ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
-
-    if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
-        MotionSweep *sweep = ownerExtra->sweep;
-        f32 speed;
-
-        SubVecXZ(&sweep->anchor, &target->pos, &rec->model->pos);
-        NormalizeVec3(&sweep->anchor);
-        speed = CalcProjectileSpeed(15.0f, -DEG_TO_RAD(55.0f), sweep->gravityScale);
-        ResetWalkerForLaunch(target, 0, speed, -DEG_TO_RAD(55.0f));
-
-        rec->target = NULL;
-        if (rec->model->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, rec->model->unk18, rec->model, 7);
-        }
-        rec->model->flags &= ~ACTOR_FLAG_SOLID;
-        rec->state = 4;
-        g_levelData->flags &= ~0xCU;
-        return 1;
-    }
-
-    if (ownerExtra->animTime >= 3000 && !(rec->swingEvents & 0x4)) {
-        s32 i;
-        Actor **p = rec->bonusBubbles;
-
-        for (i = 0; i < 10; i++, p++) {
-            Actor *child = *p;
-
-            if (child != NULL && !(child->flags & ACTOR_FLAG_DISABLED)) {
-                HitBonusBubble(child, rec->target, &child->pos);
-            }
-        }
-
-        if (rec->model->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, rec->model->unk18, rec->model, 5);
-        }
-        PlayUISound(0x160);
-        rec->swingEvents |= 0x4;
-        PlayUISound(0xeb);
-    }
-
-    if (ownerExtra->animTime >= 1000 && !(rec->swingEvents & 0x1)) {
-        if (rec->model->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, rec->model->unk18, rec->model, 3);
-        }
-        rec->swingEvents |= 0x1;
-    }
-
-    if (ownerExtra->animTime >= 2000 && !(rec->swingEvents & 0x2)) {
-        if (rec->model->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, rec->model->unk18, rec->model, 4);
-        }
-        rec->swingEvents |= 0x2;
-    }
-    return 0;
 }

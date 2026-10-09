@@ -62,143 +62,7 @@
 #include "game/GetSceneTextureId.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
-
-/**
- * @note Address: 0x80032EF8
- * @note Size: 0x480
- * @note Match: 95.92% (fuzzy)
- *
- * g_particleItemDrawFns[14]: draws a filled BurstPool as textured quads,
- * one per live particle (age >= 0), in the particle's own color (quantized
- * through GQR2) and `size` either side of its position, turned by its
- * angle when that is nonzero. The quads are laid out by
- * GetInverseViewRotation's matrix, in the node's space when the pool's
- * `flags` has bit 0x20. The texture is the one at +0xA4 of the extra data
- * of the node's grandparent. Fog is switched off while drawing and back on
- * afterwards if it was on.
- */
-void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
-    BurstPool *pool = item;
-    AlignedMtx44 viewMtx;
-    AlignedMtx44 worldMtx;
-    f32 quad[4][3];
-    f32 corners[4][3];
-    GXColor color;
-    f32 cosA;
-    f32 sinA;
-    s32 fogWasOn;
-    u8 quantized[4];
-    void *owner;
-    BurstParticle *p;
-    s32 i;
-
-    if (pool->filled > 0) {
-        GetInverseViewRotation(item, node, viewMtx.m);
-        owner = node->parent->parent->extraData;
-        GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
-        if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-        }
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-        BindTextTexture(((SlimyExtraData *) owner)->body.texture);
-        SetChannelParams(0, 0xF, 0, 0, 0, 1);
-        SetChannelParams(2, 0xF, 0, 0, 0, 1);
-        DisableTexCoordGen(0, 0, 4, 0x3C);
-        SetTevOrder(0, 0, 0, 4);
-        SetTexCoordGenCount(1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (pool->flags >> 0xD) & 1);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-        if (pool->flags & 0x20) {
-            BuildNodeLocalToWorldMtx(worldMtx.m, node);
-        }
-        ClearVtxDesc(GX_VTXFMT0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
-        FlushChannelState();
-        p = pool->particles;
-        for (i = 0; i < pool->count; i++, p++) {
-            if (p->age >= 0.0f) {
-                QuantizeColor4f(quantized, p->values);
-                color = *(GXColor *) quantized;
-                if (p->random != 0.0f) {
-                    f32 a;
-                    f32 b;
-
-                    SinCosPoly(&sinA, &cosA, p->random);
-                    a = p->unk8 * (cosA + sinA);
-                    b = p->unk8 * (cosA - sinA);
-                    quad[0][0] = -a;
-                    quad[0][1] = b;
-                    quad[0][2] = 0.0f;
-                    quad[1][0] = b;
-                    quad[1][1] = a;
-                    quad[1][2] = 0.0f;
-                    quad[2][0] = a;
-                    quad[2][1] = -b;
-                    quad[2][2] = 0.0f;
-                    quad[3][0] = -b;
-                    quad[3][1] = -a;
-                    quad[3][2] = 0.0f;
-                } else {
-                    f32 size = p->unk8;
-
-                    quad[0][0] = -size;
-                    quad[0][1] = size;
-                    quad[0][2] = 0.0f;
-                    quad[1][0] = size;
-                    quad[1][1] = size;
-                    quad[1][2] = 0.0f;
-                    quad[2][0] = size;
-                    quad[2][1] = -size;
-                    quad[2][2] = 0.0f;
-                    quad[3][0] = -size;
-                    quad[3][1] = -size;
-                    quad[3][2] = 0.0f;
-                }
-                if (pool->flags & 0x20) {
-                    TransformPoint(&viewMtx.m[3][0], &p->pos, worldMtx.m);
-                } else {
-                    viewMtx.m[3][0] = p->pos.x;
-                    viewMtx.m[3][1] = p->pos.y;
-                    viewMtx.m[3][2] = p->pos.z;
-                }
-                TransformPoints(viewMtx.m, corners, quad, 4);
-                GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                GXPosition3f32(corners[0][0], corners[0][1], corners[0][2]);
-                GXColor4u8(color.r, color.g, color.b, color.a);
-                GXTexCoord2f32(0.0f, 0.0f);
-                GXPosition3f32(corners[1][0], corners[1][1], corners[1][2]);
-                GXColor4u8(color.r, color.g, color.b, color.a);
-                GXTexCoord2f32(1.0f, 0.0f);
-                GXPosition3f32(corners[2][0], corners[2][1], corners[2][2]);
-                GXColor4u8(color.r, color.g, color.b, color.a);
-                GXTexCoord2f32(1.0f, 1.0f);
-                GXPosition3f32(corners[3][0], corners[3][1], corners[3][2]);
-                GXColor4u8(color.r, color.g, color.b, color.a);
-                GXTexCoord2f32(0.0f, 1.0f);
-                GXEnd();
-            }
-        }
-        if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
-        }
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
-    }
-}
-
-s32 DrawPulledShapePrimitiveFlagged(Actor *node, void *item) {
-
-    return 0;
-
-}
+static f32 DecayRelease(f32 t, f32 dt);
 
 /* How far a vertex at `height` bends: rising from 0 at the ground to
  * `amount` at `peak`, then back to 0 at 15 (`fall` is 15 - peak). */
@@ -231,189 +95,6 @@ static inline void WritePulledPosition(Vec *pos, f32 peak, f32 fall, f32 amount,
     f32 bend = PullBend(height, peak, fall, amount);
 
     GXPosition3f32(pullX * bend + pos->x, height, pullZ * bend + pos->z);
-}
-
-/**
- * @note Address: 0x80033380
- * @note Size: 0x1070
- * @note Match: 94.71% (fuzzy)
- *
- * DrawDepthSortedDraws' handler for render kind 1: draws `item`, a
- * primitive of a Slimy's (code 6) model, bent toward the player who is
- * pulling it. Each vertex moves along the actor-local pull direction by
- * PullBend of its height: nothing at the ground, `pull` at the height the
- * player holds it (pullHeight), and nothing again at 15. Normals and
- * texture coordinates are drawn indexed from the primitive's arrays, with
- * the same three vertex layouts as DrawShapePrimitive.
- */
-void DrawPulledShapePrimitive(Actor *node, void *item) {
-    ShapePrimitive *prim = item;
-    SlimyBody *body = &((SlimyExtraData *) node->extraData)->body;
-    f32 amount = body->pull;
-    f32 pullX = body->pullX;
-    f32 pullZ = body->pullZ;
-    f32 peak = body->pullHeight;
-    f32 fall;
-    s32 i;
-
-    BindTextTexture(prim->textureId);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
-    if (!(prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) || (prim->flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
-        ShapeSkinVertex *verts = (ShapeSkinVertex *) prim->vertices;
-        u8 *afterVerts = (u8 *) (verts + prim->vertexCount);
-
-        FlushChannelState();
-        GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
-        if (prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) {
-            s16 (*uvs)[2] = (s16 (*)[2]) afterVerts;
-            u16 *stream = (u16 *) (uvs + prim->uvCount);
-            u16 triangleCount;
-            u16 quadCount;
-            u16 *idx;
-
-            GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 10);
-            GXSetArray(GX_VA_TEX0, uvs, sizeof(*uvs));
-            triangleCount = stream[0];
-            quadCount = stream[1];
-            idx = stream + 2;
-            if ((s32) triangleCount > 0) {
-                GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
-                fall = 15.0f - peak;
-                for (i = 0; i < (s32) triangleCount; i++) {
-                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[0]);
-                    GXTexCoord1x16(idx[1]);
-                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[2]);
-                    GXTexCoord1x16(idx[3]);
-                    WritePulledPosition(&verts[idx[4]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[4]);
-                    GXTexCoord1x16(idx[5]);
-                    idx += 6;
-                }
-                GXEnd();
-            }
-            if ((s32) quadCount > 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-                fall = 15.0f - peak;
-                for (i = 0; i < (s32) quadCount; i++) {
-                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[0]);
-                    GXTexCoord1x16(idx[1]);
-                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[2]);
-                    GXTexCoord1x16(idx[3]);
-                    WritePulledPosition(&verts[idx[4]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[4]);
-                    GXTexCoord1x16(idx[5]);
-                    WritePulledPosition(&verts[idx[6]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[6]);
-                    GXTexCoord1x16(idx[7]);
-                    idx += 8;
-                }
-                GXEnd();
-            }
-        } else {
-            u16 *stream = (u16 *) afterVerts;
-            u16 triangleCount = stream[0];
-            u16 quadCount = stream[1];
-            u16 *idx = stream + 2;
-
-            if ((s32) triangleCount > 0) {
-                GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
-                fall = 15.0f - peak;
-                for (i = 0; i < (s32) triangleCount; i++) {
-                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[0]);
-                    WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[1]);
-                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[2]);
-                    idx += 3;
-                }
-                GXEnd();
-            }
-            if ((s32) quadCount > 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-                fall = 15.0f - peak;
-                for (i = 0; i < (s32) quadCount; i++) {
-                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[0]);
-                    WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[1]);
-                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[2]);
-                    WritePulledPosition(&verts[idx[3]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[3]);
-                    idx += 4;
-                }
-                GXEnd();
-            }
-        }
-    } else {
-        /* Texture coordinates in the vertices. Retail sets these arrays
-         * with a 0x14 stride although the vertices are 0x18 bytes. */
-        ShapeVertex *verts = prim->vertices;
-        u16 *stream = (u16 *) (verts + prim->vertexCount);
-        u16 triangleCount;
-        u16 quadCount;
-        u16 *idx;
-
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-        FlushChannelState();
-        GXSetArray(GX_VA_POS, verts, sizeof(ShapeSkinVertex));
-        GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
-        GXSetArray(GX_VA_TEX0, &verts->u, sizeof(ShapeSkinVertex));
-        triangleCount = stream[0];
-        quadCount = stream[1];
-        idx = stream + 2;
-        if ((s32) triangleCount > 0) {
-            GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
-            fall = 15.0f - peak;
-            for (i = 0; i < (s32) triangleCount; i++) {
-                WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
-                GXNormal1x16(idx[0]);
-                GXTexCoord1x16(idx[0]);
-                WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
-                GXNormal1x16(idx[1]);
-                GXTexCoord1x16(idx[1]);
-                WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
-                GXNormal1x16(idx[2]);
-                GXTexCoord1x16(idx[2]);
-                idx += 3;
-            }
-            GXEnd();
-        }
-        if ((s32) quadCount > 0) {
-            GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-            fall = 15.0f - peak;
-            for (i = 0; i < (s32) quadCount; i++) {
-                WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
-                GXNormal1x16(idx[0]);
-                GXTexCoord1x16(idx[0]);
-                WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
-                GXNormal1x16(idx[1]);
-                GXTexCoord1x16(idx[1]);
-                WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
-                GXNormal1x16(idx[2]);
-                GXTexCoord1x16(idx[2]);
-                WritePulledPosition(&verts[idx[3]].pos, peak, fall, amount, pullX, pullZ);
-                GXNormal1x16(idx[3]);
-                GXTexCoord1x16(idx[3]);
-                idx += 4;
-            }
-            GXEnd();
-        }
-    }
-}
-
-s32 DrawDentedShapePrimitiveFlagged(Actor *node, void *item) {
-
-    return 0;
-
 }
 
 /* Writes `pos` sunk into the dent around (centerX, centerZ): `depth` at its
@@ -451,190 +132,6 @@ static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 d
     GXPosition3f32(x, pos->y - dent, z);
 }
 
-/**
- * @note Address: 0x800343F8
- * @note Size: 0xFD4
- * @note Match: 88.50% (fuzzy)
- *
- * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
- * primitive of a Slimy's (code 6) model, dented where the player stands on
- * it: each vertex sinks into a dent around the player's actor-local
- * position (pullX, pullZ), `pull` deep at the middle. Drawn like
- * DrawPulledShapePrimitive otherwise.
- */
-void DrawDentedShapePrimitive(Actor *node, void *item) {
-    ShapePrimitive *prim = item;
-    SlimyBody *body = &((SlimyExtraData *) node->extraData)->body;
-    f32 centerZ = body->pullZ;
-    f32 centerX = body->pullX;
-    f32 depth = body->pull;
-    s32 i;
-
-    BindTextTexture(prim->textureId);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
-    if (!(prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) || (prim->flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
-        ShapeSkinVertex *verts = (ShapeSkinVertex *) prim->vertices;
-        u8 *afterVerts = (u8 *) (verts + prim->vertexCount);
-
-        FlushChannelState();
-        GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
-        if (prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) {
-            s16 (*uvs)[2] = (s16 (*)[2]) afterVerts;
-            u16 *stream = (u16 *) (uvs + prim->uvCount);
-            u16 triangleCount;
-            u16 quadCount;
-            u16 *idx;
-
-            GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 10);
-            GXSetArray(GX_VA_TEX0, uvs, sizeof(*uvs));
-            triangleCount = stream[0];
-            quadCount = stream[1];
-            idx = stream + 2;
-            if ((s32) triangleCount > 0) {
-                GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
-                for (i = 0; i < (s32) triangleCount; i++) {
-                    WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[0]);
-                    GXTexCoord1x16(idx[1]);
-                    WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[2]);
-                    GXTexCoord1x16(idx[3]);
-                    WriteDentedPosition(&verts[idx[4]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[4]);
-                    GXTexCoord1x16(idx[5]);
-                    idx += 6;
-                }
-                GXEnd();
-            }
-            if ((s32) quadCount > 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-                for (i = 0; i < (s32) quadCount; i++) {
-                    WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[0]);
-                    GXTexCoord1x16(idx[1]);
-                    WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[2]);
-                    GXTexCoord1x16(idx[3]);
-                    WriteDentedPosition(&verts[idx[4]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[4]);
-                    GXTexCoord1x16(idx[5]);
-                    WriteDentedPosition(&verts[idx[6]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[6]);
-                    GXTexCoord1x16(idx[7]);
-                    idx += 8;
-                }
-                GXEnd();
-            }
-        } else {
-            u16 *stream = (u16 *) afterVerts;
-            u16 triangleCount = stream[0];
-            u16 quadCount = stream[1];
-            u16 *idx = stream + 2;
-
-            if ((s32) triangleCount > 0) {
-                GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
-                for (i = 0; i < (s32) triangleCount; i++) {
-                    WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[0]);
-                    WriteDentedPosition(&verts[idx[1]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[1]);
-                    WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[2]);
-                    idx += 3;
-                }
-                GXEnd();
-            }
-            if ((s32) quadCount > 0) {
-                GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-                for (i = 0; i < (s32) quadCount; i++) {
-                    WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[0]);
-                    WriteDentedPosition(&verts[idx[1]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[1]);
-                    WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[2]);
-                    WriteDentedPosition(&verts[idx[3]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[3]);
-                    idx += 4;
-                }
-                GXEnd();
-            }
-        }
-    } else {
-        /* Texture coordinates in the vertices. Retail sets these arrays
-         * with a 0x14 stride although the vertices are 0x18 bytes. */
-        ShapeVertex *verts = prim->vertices;
-        u16 *stream = (u16 *) (verts + prim->vertexCount);
-        u16 triangleCount;
-        u16 quadCount;
-        u16 *idx;
-
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-        FlushChannelState();
-        GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
-        GXSetArray(GX_VA_TEX0, &verts->u, sizeof(ShapeSkinVertex));
-        triangleCount = stream[0];
-        quadCount = stream[1];
-        idx = stream + 2;
-        if ((s32) triangleCount > 0) {
-            GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
-            for (i = 0; i < (s32) triangleCount; i++) {
-                WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
-                GXNormal1x16(idx[0]);
-                GXTexCoord1x16(idx[0]);
-                WriteDentedPosition(&verts[idx[1]].pos, centerX, centerZ, depth);
-                GXNormal1x16(idx[1]);
-                GXTexCoord1x16(idx[1]);
-                WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
-                GXNormal1x16(idx[2]);
-                GXTexCoord1x16(idx[2]);
-                idx += 3;
-            }
-            GXEnd();
-        }
-        if ((s32) quadCount > 0) {
-            GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-            for (i = 0; i < (s32) quadCount; i++) {
-                WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
-                GXNormal1x16(idx[0]);
-                GXTexCoord1x16(idx[0]);
-                WriteDentedPosition(&verts[idx[1]].pos, centerX, centerZ, depth);
-                GXNormal1x16(idx[1]);
-                GXTexCoord1x16(idx[1]);
-                WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
-                GXNormal1x16(idx[2]);
-                GXTexCoord1x16(idx[2]);
-                WriteDentedPosition(&verts[idx[3]].pos, centerX, centerZ, depth);
-                GXNormal1x16(idx[3]);
-                GXTexCoord1x16(idx[3]);
-                idx += 4;
-            }
-            GXEnd();
-        }
-    }
-}
-
-/**
- * @note Address: 0x800353CC
- * @note Size: 0xC
- * @note Match: 100% (fuzzy)
- *
- * Stores a f32 into the actor's own extra-data buffer at +0x78. Same
- * single-field-setter shape as the many confirmed
- * game/SetActorExtraData*Field*.c siblings.
- */
-void SetSlimyBounceSpeed(Actor *actor, f32 value) {
-    SlimyExtraData *extraData = actor->extraData;
-    extraData->body.unk5C = value;
-}
-
-static f32 DecayRelease(f32 t, f32 dt) {
-    return t - 0.4f * dt;
-}
-
 /* Confirmed empirically (not just by convention): compiling an
  * equivalent plain-C Newton-Raphson refinement, and separately 2
  * independent scalar fmuls, with this project's real cflags
@@ -666,140 +163,6 @@ static inline f32 RsqrtNR3(register f32 x) {
     }
 #endif // clang-format on
     return result;
-}
-
-/**
- * @note Address: 0x800353D8
- * @note Size: 0x9C
- * @note Match: 95.13% (fuzzy)
- *
- * First-time decompile of a previously fully-unclaimed gap. A sibling
- * of the already-landed game/AimTinyTeeLaunch.c: computes a 2D delta
- * `(dx,dy) = (farg0-outer->0x38, farg1-outer->0x40)`, normalizes it
- * via the same `kRsqrtNRCoeffs` 3x Newton-Raphson rsqrt refinement,
- * and stores the normalized `(dx,dy)` into `outer->0x74`'s own sub-
- * object's own +0x20/+0x24 fields. Also stores `farg2` unchanged into
- * +0x28, `0.017453292f * -farg3` into +0x2C, `0.017453292f * farg4`
- * into +0x30, `farg5` unchanged into +0x34, `0.017453292f * farg6`
- * into +0x38, and sets a byte flag at +0x1F. `outer`'s real type is a
- * pointer despite `s32`-typed callers (see game/OpSetSlimyLaunchParams.c's
- * own real caller/header) - matches this project's common
- * raw-offset-cast convention. No struct/field/function names
- * confirmed beyond this shape.
- *
- * Only `RsqrtNR3`'s own body needs real Gekko paired-single SIMD
- * (m2c can't decode it, and plain C has no way to express
- * ps_rsqrte/ps_muls1/a paired-single psq_l load) - the rest of this
- * function (the delta computation, the 3 scale-multiply outputs, and
- * every store) is ordinary scalar C, not asm, since none of it
- * actually needs SIMD.
- *
- * NonMatching, 25/39 raw_bytes_match word-diffs, same length as
- * retail (0x9C/0x9C) - every diff is a same-opcode register-number
- * swap (confirmed instruction-by-instruction, not just by size): the
- * final 8 stores (0x78-0x98) are already byte-IDENTICAL, and the
- * diffs are confined to the delta/setup computation and RsqrtNR3's
- * own inlined body. Tried reordering RsqrtNR3's `nr`/`est`/`scratch`/
- * `result` locals and adding explicit `register` to SetSlimyLaunchParams's own
- * locals - no effect on either. Not chased further.
- */
-void SetSlimyLaunchParams(s32 outer, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5, f32 farg6) {
-    f32 dy = farg1 - ((Actor *) outer)->pos.z;
-    f32 dx = farg0 - ((Actor *) outer)->pos.x;
-    SlimyExtraData *sub = ((Actor *) outer)->extraData;
-    f32 scale = DEG_TO_RAD(1.0f);
-    f32 rsqrt = RsqrtNR3(dx * dx + dy * dy);
-
-    sub->body.launchDirX = dx * rsqrt;
-    sub->body.launchDirZ = dy * rsqrt;
-    sub->body.unk0C = farg2;
-    sub->body.unk10 = scale * -farg3;
-    sub->body.unk18 = farg5;
-    sub->body.unk14 = scale * farg4;
-    sub->body.unk1C = scale * farg6;
-    sub->body.unk03 = 1;
-}
-
-/**
- * @note Address: 0x80035474
- * @note Size: 0x24
- * @note Match: 100% (fuzzy)
- *
- * Reads the actor's own extra-data +0x1C byte and returns 1 if it is
- * >= 7, else 0. Real field meaning unconfirmed.
- */
-s32 IsSlimyInSecondPose(void *actor) {
-    SlimyExtraData *extraData = ((Actor *) actor)->extraData;
-    u8 state = extraData->body.state;
-    return state >= 7;
-}
-
-/**
- * @note Address: 0x80035498
- * @note Size: 0xDC
- * @note Match: 100% (fuzzy)
- *
- * When the actor's state byte (extraData+0x1C) is not 0: sets it to 0x15,
- * drops the 0x40 flag of the actor at +0x80 and sets it on this one,
- * releases the actor at +0x84, gives that actor three history entries (ids
- * from +0x8C, +0x8A and +0x88 with kind 3 and times 1/6, 1/3 and 0),
- * installs OnSlimyFirstPoseReached as its callback with this actor as its owner
- * (extraData+0xC8/+0xCC) and sets its short field 0x28 to 1.
- */
-void AnimateSlimyToFirstPose(Actor *actor) {
-    SlimyExtraData *extra = actor->extraData;
-
-    if (extra->body.state != 0) {
-        ActorType8Kind12Data *otherExtra;
-        Actor *other = extra->body.child;
-        Actor *first = extra->body.copy;
-
-        otherExtra = other->extraData;
-
-        extra->body.state = 0x15;
-        first->flags &= ~ACTOR_FLAG_HIDDEN;
-        actor->flags |= ACTOR_FLAG_HIDDEN;
-        ResetMotionPlayback(other);
-        AppendMotionFrame(other, extra->body.frames[0][2], 0.16666667f, 3);
-        AppendMotionFrame(other, extra->body.frames[0][1], 0.33333334f, 3);
-        AppendMotionFrame(other, extra->body.frames[0][0], 0.0f, 3);
-        otherExtra->callback = OnSlimyFirstPoseReached;
-        otherExtra->callbackArg = actor;
-        SetActorExtraDataShortField0x28(other, 1);
-    }
-}
-
-/**
- * @note Address: 0x80035574
- * @note Size: 0xDC
- * @note Match: 100% (fuzzy)
- *
- * AnimateSlimyToFirstPose's twin for the other state (byte extraData+0x1C not 7): the
- * same hand-over with the history entries in the opposite order (ids from
- * +0x88, +0x8A and +0x8C with times 1/3, 1/6 and 0) and OnSlimySecondPoseReached as the
- * callback.
- */
-void AnimateSlimyToSecondPose(Actor *actor) {
-    SlimyExtraData *extra = actor->extraData;
-
-    if (extra->body.state != 7) {
-        ActorType8Kind12Data *otherExtra;
-        Actor *other = extra->body.child;
-        Actor *first = extra->body.copy;
-
-        otherExtra = other->extraData;
-
-        extra->body.state = 0x15;
-        first->flags &= ~ACTOR_FLAG_HIDDEN;
-        actor->flags |= ACTOR_FLAG_HIDDEN;
-        ResetMotionPlayback(other);
-        AppendMotionFrame(other, extra->body.frames[0][0], 0.33333334f, 3);
-        AppendMotionFrame(other, extra->body.frames[0][1], 0.16666667f, 3);
-        AppendMotionFrame(other, extra->body.frames[0][2], 0.0f, 3);
-        otherExtra->callback = OnSlimySecondPoseReached;
-        otherExtra->callbackArg = actor;
-        SetActorExtraDataShortField0x28(other, 1);
-    }
 }
 
 /**
@@ -835,6 +198,476 @@ static inline f32 RefineSqrt3(f32 xArg) {
     }
 #endif // clang-format on
     return tmp;
+}
+
+/**
+ * @note Address: 0x80036EC0
+ * @note Size: 0x278
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Makes `owner` a Slimy (actor code 6, Bottle Cap #30). It gets a copy of itself (flagged 0x40, the
+ * 0x60000000 flags cleared) and a child with a shape record buffer, and `slots` (two
+ * rows of seven g_actorTable indices, then the texture's) is turned into the
+ * shape indices and texture id the actor cycles through. `param` is kept.
+ */
+Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 param) {
+    Actor *copy = AllocActor(3, (u32) owner, -1);
+    Actor *child;
+    SlimyExtraData *extra;
+    SlimyBody *body;
+    s32 i;
+    s32 j;
+
+    copy->vecA = owner->vecA;
+    copy->vecB = owner->vecB;
+    copy->pos = owner->pos;
+    copy->rot[0] = owner->rot[0];
+    copy->rot[1] = owner->rot[1];
+    copy->rot[2] = owner->rot[2];
+    copy->scale = owner->scale;
+    copy->flags |= ACTOR_FLAG_HIDDEN;
+    copy->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED);
+    copy->param2 = owner->param2;
+    child = AllocChildActorWithShapeRecordBuffer(copy);
+    InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_SLIMY);
+    extra = (SlimyExtraData *) owner->extraData;
+    body = &extra->body;
+    body->copy = copy;
+    body->child = child;
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 7; j++) {
+            body->frames[i][j] = g_actorTable[slots->frames[i][j] - 1]->param2;
+        }
+    }
+    body->texture = GetSceneTextureId(g_actorTable[slots->texture - 1]->param2);
+    body->state = 0;
+    body->param = param;
+    owner->unk1B_lo = 2;
+    owner->param2 = body->frames[0][0];
+    body->pull = 0.0f;
+    body->unk03 = 0;
+    body->unk0C = 1.5f;
+    body->unk10 = -1.0f;
+    body->unk18 = 0.0f;
+    body->unk14 = 0.0f;
+    body->unk1C = 0.0f;
+    body->unk5C = 5.0f;
+    return owner;
+}
+
+/**
+ * @note Address: 0x80036EAC
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ *
+ * Sibling of DecrementActorCounterByte0x1D_1 above
+ * (retail-contiguous, immediately following it): increments the same
+ * actor extra-data +0x1D byte counter by 1 instead. Reached only through
+ * g_keroNatives via game/KeroNatives_8002BE8C.c.
+ */
+void IncrementActorCounterByte0x1D_1(Actor *actor) {
+    SlimyExtraData *extraData = actor->extraData;
+    extraData->body.field01 += 1;
+}
+
+/**
+ * @note Address: 0x80036E98
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ *
+ * Decrements the byte counter at actor's own extra-data buffer
+ * (`actor->extraData`, same buffer game/AllocExtraBuffer.c manages)
+ * +0x1D by 1. Reached only through g_keroNatives via
+ * game/KeroNatives_8002BE8C.c (0x80166C58, 508 entries) - that
+ * caller's own `s32 value` extern is ABI-equivalent to this function's
+ * real `Actor *actor` parameter (both single-register). Real meaning of
+ * the counter is unconfirmed; sibling of
+ * IncrementActorCounterByte0x1D_1 below (same file, immediately
+ * following it in retail).
+ */
+void DecrementActorCounterByte0x1D_1(Actor *actor) {
+    SlimyExtraData *extraData = actor->extraData;
+    extraData->body.field01 -= 1;
+}
+
+/**
+ * @note Address: 0x80036E50
+ * @note Size: 0x48
+ * @note Match: 100.00% (fuzzy)
+ *
+ * The MotionFrames callback AnimateSlimyToSecondPose installs on the child
+ * (onFrameArg is the Slimy actor): clears the child's callback, clears
+ * flag 0x40 on the actor and sets it on the copy, sets body.state to 7 and the
+ * actor's shape to frames[0][2]. The leading parameter is unused (only r4
+ * is read).
+ */
+void OnSlimySecondPoseReached(MotionFrames *seq, void *a) {
+    Actor *aB = a;
+    SlimyExtraData *sub = aB->extraData;
+    Actor *child = sub->body.child;
+    Actor *other = sub->body.copy;
+    ActorType8Kind12Data *inner;
+
+    inner = child->extraData;
+    inner->callback = NULL;
+    inner->callbackArg = NULL;
+
+    aB->flags &= ~0x40;
+    other->flags |= 0x40;
+
+    sub->body.state = 7;
+    aB->param2 = sub->body.frames[0][2];
+}
+
+/**
+ * @note Address: 0x80036DFC
+ * @note Size: 0x54
+ * @note Match: 100% (fuzzy)
+ *
+ * The MotionFrames callback AnimateSlimyToFirstPose installs on the child
+ * (onFrameArg is the Slimy actor): clears the child's callback, clears flag
+ * 0x40 on the actor and sets it on the copy, resets body.state to 0, sets the actor's
+ * low 0x1B bits to 2 and its shape to the first pose's first frame. The
+ * leading parameter is unused (only r4 is read).
+ */
+void OnSlimyFirstPoseReached(MotionFrames *seq, void *a) {
+    Actor *actor = (Actor *) a;
+    SlimyBody *body = &((SlimyExtraData *) actor->extraData)->body;
+    ActorType8Kind12Data *childExtra = (ActorType8Kind12Data *) body->child->extraData;
+    Actor *copy = body->copy;
+
+    childExtra->callback = NULL;
+    childExtra->callbackArg = NULL;
+
+    actor->flags &= ~0x40;
+    copy->flags |= 0x40;
+
+    body->state = 0;
+    actor->unk1B_lo = 2;
+    actor->shapeIndex = body->frames[0][0];
+}
+
+/**
+ * @note Address: 0x80036C98
+ * @note Size: 0x164
+ * @note Match: 100% (fuzzy)
+ *
+ * A MotionFrames callback (onFrameArg is the Slimy actor): raises the
+ * level's player by a fixed amount above `actor`, starts the actor's event
+ * 0xD from body.param, shows the copy and hides `actor` (ACTOR_FLAG_HIDDEN), restarts the
+ * child's frame sequence with eight entries from the pose shapes, clears
+ * the child's callback and sets its short field 0x28 to 1. The leading
+ * parameter is unused (as in OnSlimySecondPoseReached).
+ */
+void LiftFrogOntoSlimy(MotionFrames *seq, void *arg) {
+    SlimyExtraData *extra;
+    Actor *player;
+    Actor *first;
+    ActorType8Kind12Data *secondExtra;
+    Actor *second;
+    Actor *actor = arg;
+
+    extra = actor->extraData;
+
+    player = g_levelData->player;
+    player->pos.y = 4.0f + actor->pos.y;
+    extra->body.state = 0x10;
+    extra->body.unk20 = 3.0f;
+    StartKeroFiberAt(g_scene->vm, extra->body.param, actor, (void *) 0xD);
+    first = extra->body.copy;
+    second = extra->body.child;
+    secondExtra = second->extraData;
+    first->flags &= ~ACTOR_FLAG_HIDDEN;
+    actor->flags |= ACTOR_FLAG_HIDDEN;
+    ResetMotionPlayback(second);
+    AppendMotionFrame(second, extra->body.frames[0][2], 2.8333333f, 3);
+    AppendMotionFrame(second, extra->body.frames[1][4], 0.16666667f, 3);
+    AppendMotionFrame(second, extra->body.frames[1][4], 0.06666667f, 3);
+    AppendMotionFrame(second, extra->body.frames[1][5], 0.16666667f, 3);
+    AppendMotionFrame(second, extra->body.frames[1][6], 0.13333334f, 3);
+    AppendMotionFrame(second, extra->body.frames[1][5], 0.23333333f, 3);
+    AppendMotionFrame(second, extra->body.frames[1][5], 0.4f, 3);
+    AppendMotionFrame(second, extra->body.frames[0][2], 0.0f, 3);
+    secondExtra->callback = NULL;
+    SetActorExtraDataShortField0x28(second, 1);
+}
+
+/**
+ * @note Address: 0x80036A24
+ * @note Size: 0x274
+ * @note Match: 98.44% (fuzzy)
+ *
+ * State handler of TickSlimy for its state 0: the same reach test as
+ * TickSlimyTryGrabInPose6, but a player in reach is grabbed at once (state 4 when the
+ * byte at +0x44 of its extra data is clear, else state 1).
+ */
+void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
+    Actor *player = g_levelData->player;
+    s32 near;
+
+    if (player != NULL && !(g_levelData->flags & 0x820)) {
+        if (player == NULL) {
+            near = 0;
+        } else if (actor == NULL) {
+            near = 0;
+        } else {
+            f32 dx = player->pos.x - actor->pos.x;
+            f32 dz = player->pos.z - actor->pos.z;
+            f32 dy = player->pos.y - actor->pos.y;
+            f32 distSq = dx * dx + dz * dz;
+            SlimyExtraData *actorExtra = actor->extraData;
+            f32 dist;
+            s32 reached;
+
+            actorExtra->body.unk60 = 0.2f;
+            dist = FastSqrt(distSq);
+            if (actorExtra->body.unk60 < 0.0f) {
+                actorExtra->body.unk60 = 0.0f;
+            }
+            reached = 0;
+            if (dy < 0.2f && dist < 2.3f) {
+                reached = 1;
+            }
+            near = reached != 0;
+        }
+        if (near) {
+            RenderSlotExtraData *playerExtra = player->extraData;
+
+            body->unk24 = player->pos.x - actor->pos.x;
+            body->unk28 = player->pos.z - actor->pos.z;
+            body->pull = (actor->pos.y + body->unk60) - player->pos.y;
+            if (body->pull < 0.0f) {
+                body->pull = 0.0f;
+            }
+            {
+                f32 az = body->unk28;
+                f32 ax = body->unk24;
+                f32 hx = actor->rot[2].x;
+                f32 hz = actor->rot[2].z;
+
+                body->pullZ = az * hz + ax * hx;
+                body->pullX = ax * hz - az * hx;
+            }
+            if (playerExtra->poseRepeats == 0) {
+                playerExtra->pose = 8;
+                body->state = 4;
+                body->unk02 = 1;
+                PlaySfxAtPositionB(0xCE, &actor->pos, 20.0f);
+                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 4);
+                return;
+            }
+            if (body->pull < 0.0f) {
+                body->pull = 0.0f;
+            } else if (body->pull > body->unk60) {
+                body->pull = body->unk60;
+            }
+            playerExtra->pose = 8;
+            body->unk02 = 1;
+            playerExtra->flags |= 0x10000000;
+            SwitchAnimChannel(player, 0);
+            body->unk4C = 1.5f;
+            body->state = 1;
+            body->unk20 = 0.5f;
+            StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 1);
+        }
+    }
+}
+
+/**
+ * @note Address: 0x800367B4
+ * @note Size: 0x270
+ * @note Match: 96.97% (fuzzy)
+ *
+ * State handler of TickSlimy for its state 3: with no player the actor
+ * goes back to state 0 and the callbacks of its child are dropped; otherwise
+ * it tests whether the player is within reach (a flat radius of 2.3 and a
+ * height of at most 0.2 above it) and starts the grab.
+ */
+void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
+    Actor *player = g_levelData->player;
+    s32 near;
+
+    if (player == NULL) {
+        ActorType8Kind12Data *childExtra;
+
+        body->state = 0;
+        childExtra = (ActorType8Kind12Data *) body->child->extraData;
+        childExtra->callback = NULL;
+        childExtra->callbackArg = NULL;
+        actor->flags &= ~ACTOR_FLAG_HIDDEN;
+        body->copy->flags |= 0x40;
+        StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x12);
+        return;
+    }
+    if (player == NULL) {
+        near = 0;
+    } else if (actor == NULL) {
+        near = 0;
+    } else {
+        f32 dx = player->pos.x - actor->pos.x;
+        f32 dz = player->pos.z - actor->pos.z;
+        f32 dy = player->pos.y - actor->pos.y;
+        f32 distSq = dx * dx + dz * dz;
+        SlimyExtraData *actorExtra = actor->extraData;
+        f32 dist;
+        s32 reached;
+
+        actorExtra->body.unk60 = 0.2f;
+        dist = FastSqrt(distSq);
+        if (actorExtra->body.unk60 < 0.0f) {
+            actorExtra->body.unk60 = 0.0f;
+        }
+        reached = 0;
+        if (dy < 0.2f && dist < 2.3f) {
+            reached = 1;
+        }
+        near = reached != 0;
+    }
+    if (near) {
+        RenderSlotExtraData *playerExtra = player->extraData;
+
+        body->unk24 = player->pos.x - actor->pos.x;
+        body->unk28 = player->pos.z - actor->pos.z;
+        body->pull = (actor->pos.y + body->unk60) - player->pos.y;
+        if (body->pull < 0.0f) {
+            body->pull = 0.0f;
+        }
+        {
+            f32 az = body->unk28;
+            f32 ax = body->unk24;
+            f32 hx = actor->rot[2].x;
+            f32 hz = actor->rot[2].z;
+
+            body->pullZ = az * hz + ax * hx;
+            body->pullX = ax * hz - az * hx;
+        }
+        if (playerExtra->pose == 6) {
+            if (body->pull < 0.0f) {
+                body->pull = 0.0f;
+            } else if (body->pull > body->unk60) {
+                body->pull = body->unk60;
+            }
+            playerExtra->pose = 8;
+            body->unk02 = 1;
+            playerExtra->flags |= 0x10000000;
+            SwitchAnimChannel(player, 0);
+            body->unk4C = 1.5f;
+            body->state = 1;
+            body->unk20 = 0.5f;
+            StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 1);
+        }
+    }
+}
+
+/**
+ * @note Address: 0x800363A8
+ * @note Size: 0x40C
+ * @note Match: 90.37% (fuzzy)
+ *
+ * State handler of TickSlimy: while the level has a player and no
+ * input lock, tests whether the player is within a flat radius that depends
+ * on how far above `actor` it is, first for the grab (state 8) and then
+ * for the second test that turns `actor` towards the player (state 12).
+ */
+void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
+    Actor *player = g_levelData->player;
+
+    if (player != NULL && !(g_levelData->flags & 0x820)) {
+        s32 near;
+
+        if (player == NULL) {
+            near = 0;
+        } else if (actor == NULL) {
+            near = 0;
+        } else {
+            f32 dz = player->pos.z - actor->pos.z;
+            f32 dx = player->pos.x - actor->pos.x;
+            f32 dy = player->pos.y - actor->pos.y;
+            f32 dist = FastSqrt(dx * dx + dz * dz);
+            f32 radius;
+
+            if (dy > 0.6f) {
+                radius = -0.0f;
+            } else if (dy < 0.0f) {
+                radius = -0.0f;
+            } else {
+                radius = 2.1f - ((1.5f * dy) / 0.6f);
+            }
+            if (dist < radius) {
+                near = 1;
+            } else {
+                near = 0;
+            }
+        }
+        if (near) {
+            ((u8 *) player->extraData)[0x7A] = 8;
+            body->state = 8;
+            body->unk20 = 0.5f;
+            body->unk02 = 1;
+            PlaySfxAtPositionB(0xCE, &actor->pos, 20.0f);
+            StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0xA);
+            return;
+        }
+        if (player == NULL) {
+            near = 0;
+        } else if (actor == NULL) {
+            near = 0;
+        } else {
+            f32 dz = player->pos.z - actor->pos.z;
+            f32 dx = player->pos.x - actor->pos.x;
+            f32 dy = player->pos.y - actor->pos.y;
+            f32 dist = FastSqrt(dx * dx + dz * dz);
+            f32 radius;
+
+            if (dy > 5.8f) {
+                radius = -0.0f;
+            } else if (dy < 0.0f) {
+                radius = -0.0f;
+            } else if (dy < 0.9f) {
+                radius = 0.45f;
+            } else if (dy > 5.2f) {
+                radius = 0.95f - ((0.36f * (dy - 5.2f)) / 0.6f);
+            } else if (dy > 3.7f) {
+                radius = 0.95f;
+            } else {
+                radius = 0.45f + ((0.5f * (dy - 0.9f)) / 2.8f);
+            }
+            if (dist < radius) {
+                near = 1;
+            } else {
+                near = 0;
+            }
+        }
+        if (near) {
+            f32 dx = actor->pos.x - player->pos.x;
+            f32 dz = actor->pos.z - player->pos.z;
+            f32 inv = FastInvSqrt(dx * dx + dz * dz);
+            ActorType8Kind12Data *childExtra;
+
+            body->unk54 = dx * inv;
+            body->unk58 = dz * inv;
+            actor->param2 = body->frames[0][2];
+            ((u8 *) player->extraData)[0x7A] = 8;
+            body->unk02 = 1;
+            body->state = 0xC;
+            body->pull = 0.0f;
+            body->unk40 = 0.0f;
+            body->unk34 = player->pos.x;
+            body->unk38 = player->pos.z;
+            body->unk24 = player->rot[2].x;
+            body->unk28 = player->rot[2].z;
+            body->pullZ = body->unk28 * actor->rot[2].z + body->unk24 * actor->rot[2].x;
+            body->pullX = body->unk24 * actor->rot[2].z - body->unk28 * actor->rot[2].x;
+            body->pullHeight = player->pos.y - actor->pos.y;
+            childExtra = (ActorType8Kind12Data *) body->child->extraData;
+            childExtra->callback = NULL;
+            childExtra->callbackArg = NULL;
+            actor->flags &= ~ACTOR_FLAG_HIDDEN;
+            body->copy->flags |= 0x40;
+            PlaySfxAtPositionB(0xDA, &actor->pos, 20.0f);
+            StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 7);
+        }
+    }
 }
 
 /**
@@ -1296,471 +1129,639 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
 }
 
 /**
- * @note Address: 0x800363A8
- * @note Size: 0x40C
- * @note Match: 90.37% (fuzzy)
- *
- * State handler of TickSlimy: while the level has a player and no
- * input lock, tests whether the player is within a flat radius that depends
- * on how far above `actor` it is, first for the grab (state 8) and then
- * for the second test that turns `actor` towards the player (state 12).
- */
-void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
-    Actor *player = g_levelData->player;
-
-    if (player != NULL && !(g_levelData->flags & 0x820)) {
-        s32 near;
-
-        if (player == NULL) {
-            near = 0;
-        } else if (actor == NULL) {
-            near = 0;
-        } else {
-            f32 dz = player->pos.z - actor->pos.z;
-            f32 dx = player->pos.x - actor->pos.x;
-            f32 dy = player->pos.y - actor->pos.y;
-            f32 dist = FastSqrt(dx * dx + dz * dz);
-            f32 radius;
-
-            if (dy > 0.6f) {
-                radius = -0.0f;
-            } else if (dy < 0.0f) {
-                radius = -0.0f;
-            } else {
-                radius = 2.1f - ((1.5f * dy) / 0.6f);
-            }
-            if (dist < radius) {
-                near = 1;
-            } else {
-                near = 0;
-            }
-        }
-        if (near) {
-            ((u8 *) player->extraData)[0x7A] = 8;
-            body->state = 8;
-            body->unk20 = 0.5f;
-            body->unk02 = 1;
-            PlaySfxAtPositionB(0xCE, &actor->pos, 20.0f);
-            StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0xA);
-            return;
-        }
-        if (player == NULL) {
-            near = 0;
-        } else if (actor == NULL) {
-            near = 0;
-        } else {
-            f32 dz = player->pos.z - actor->pos.z;
-            f32 dx = player->pos.x - actor->pos.x;
-            f32 dy = player->pos.y - actor->pos.y;
-            f32 dist = FastSqrt(dx * dx + dz * dz);
-            f32 radius;
-
-            if (dy > 5.8f) {
-                radius = -0.0f;
-            } else if (dy < 0.0f) {
-                radius = -0.0f;
-            } else if (dy < 0.9f) {
-                radius = 0.45f;
-            } else if (dy > 5.2f) {
-                radius = 0.95f - ((0.36f * (dy - 5.2f)) / 0.6f);
-            } else if (dy > 3.7f) {
-                radius = 0.95f;
-            } else {
-                radius = 0.45f + ((0.5f * (dy - 0.9f)) / 2.8f);
-            }
-            if (dist < radius) {
-                near = 1;
-            } else {
-                near = 0;
-            }
-        }
-        if (near) {
-            f32 dx = actor->pos.x - player->pos.x;
-            f32 dz = actor->pos.z - player->pos.z;
-            f32 inv = FastInvSqrt(dx * dx + dz * dz);
-            ActorType8Kind12Data *childExtra;
-
-            body->unk54 = dx * inv;
-            body->unk58 = dz * inv;
-            actor->param2 = body->frames[0][2];
-            ((u8 *) player->extraData)[0x7A] = 8;
-            body->unk02 = 1;
-            body->state = 0xC;
-            body->pull = 0.0f;
-            body->unk40 = 0.0f;
-            body->unk34 = player->pos.x;
-            body->unk38 = player->pos.z;
-            body->unk24 = player->rot[2].x;
-            body->unk28 = player->rot[2].z;
-            body->pullZ = body->unk28 * actor->rot[2].z + body->unk24 * actor->rot[2].x;
-            body->pullX = body->unk24 * actor->rot[2].z - body->unk28 * actor->rot[2].x;
-            body->pullHeight = player->pos.y - actor->pos.y;
-            childExtra = (ActorType8Kind12Data *) body->child->extraData;
-            childExtra->callback = NULL;
-            childExtra->callbackArg = NULL;
-            actor->flags &= ~ACTOR_FLAG_HIDDEN;
-            body->copy->flags |= 0x40;
-            PlaySfxAtPositionB(0xDA, &actor->pos, 20.0f);
-            StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 7);
-        }
-    }
-}
-
-/**
- * @note Address: 0x800367B4
- * @note Size: 0x270
- * @note Match: 96.97% (fuzzy)
- *
- * State handler of TickSlimy for its state 3: with no player the actor
- * goes back to state 0 and the callbacks of its child are dropped; otherwise
- * it tests whether the player is within reach (a flat radius of 2.3 and a
- * height of at most 0.2 above it) and starts the grab.
- */
-void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
-    Actor *player = g_levelData->player;
-    s32 near;
-
-    if (player == NULL) {
-        ActorType8Kind12Data *childExtra;
-
-        body->state = 0;
-        childExtra = (ActorType8Kind12Data *) body->child->extraData;
-        childExtra->callback = NULL;
-        childExtra->callbackArg = NULL;
-        actor->flags &= ~ACTOR_FLAG_HIDDEN;
-        body->copy->flags |= 0x40;
-        StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x12);
-        return;
-    }
-    if (player == NULL) {
-        near = 0;
-    } else if (actor == NULL) {
-        near = 0;
-    } else {
-        f32 dx = player->pos.x - actor->pos.x;
-        f32 dz = player->pos.z - actor->pos.z;
-        f32 dy = player->pos.y - actor->pos.y;
-        f32 distSq = dx * dx + dz * dz;
-        SlimyExtraData *actorExtra = actor->extraData;
-        f32 dist;
-        s32 reached;
-
-        actorExtra->body.unk60 = 0.2f;
-        dist = FastSqrt(distSq);
-        if (actorExtra->body.unk60 < 0.0f) {
-            actorExtra->body.unk60 = 0.0f;
-        }
-        reached = 0;
-        if (dy < 0.2f && dist < 2.3f) {
-            reached = 1;
-        }
-        near = reached != 0;
-    }
-    if (near) {
-        RenderSlotExtraData *playerExtra = player->extraData;
-
-        body->unk24 = player->pos.x - actor->pos.x;
-        body->unk28 = player->pos.z - actor->pos.z;
-        body->pull = (actor->pos.y + body->unk60) - player->pos.y;
-        if (body->pull < 0.0f) {
-            body->pull = 0.0f;
-        }
-        {
-            f32 az = body->unk28;
-            f32 ax = body->unk24;
-            f32 hx = actor->rot[2].x;
-            f32 hz = actor->rot[2].z;
-
-            body->pullZ = az * hz + ax * hx;
-            body->pullX = ax * hz - az * hx;
-        }
-        if (playerExtra->pose == 6) {
-            if (body->pull < 0.0f) {
-                body->pull = 0.0f;
-            } else if (body->pull > body->unk60) {
-                body->pull = body->unk60;
-            }
-            playerExtra->pose = 8;
-            body->unk02 = 1;
-            playerExtra->flags |= 0x10000000;
-            SwitchAnimChannel(player, 0);
-            body->unk4C = 1.5f;
-            body->state = 1;
-            body->unk20 = 0.5f;
-            StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 1);
-        }
-    }
-}
-
-/**
- * @note Address: 0x80036A24
- * @note Size: 0x274
- * @note Match: 98.44% (fuzzy)
- *
- * State handler of TickSlimy for its state 0: the same reach test as
- * TickSlimyTryGrabInPose6, but a player in reach is grabbed at once (state 4 when the
- * byte at +0x44 of its extra data is clear, else state 1).
- */
-void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
-    Actor *player = g_levelData->player;
-    s32 near;
-
-    if (player != NULL && !(g_levelData->flags & 0x820)) {
-        if (player == NULL) {
-            near = 0;
-        } else if (actor == NULL) {
-            near = 0;
-        } else {
-            f32 dx = player->pos.x - actor->pos.x;
-            f32 dz = player->pos.z - actor->pos.z;
-            f32 dy = player->pos.y - actor->pos.y;
-            f32 distSq = dx * dx + dz * dz;
-            SlimyExtraData *actorExtra = actor->extraData;
-            f32 dist;
-            s32 reached;
-
-            actorExtra->body.unk60 = 0.2f;
-            dist = FastSqrt(distSq);
-            if (actorExtra->body.unk60 < 0.0f) {
-                actorExtra->body.unk60 = 0.0f;
-            }
-            reached = 0;
-            if (dy < 0.2f && dist < 2.3f) {
-                reached = 1;
-            }
-            near = reached != 0;
-        }
-        if (near) {
-            RenderSlotExtraData *playerExtra = player->extraData;
-
-            body->unk24 = player->pos.x - actor->pos.x;
-            body->unk28 = player->pos.z - actor->pos.z;
-            body->pull = (actor->pos.y + body->unk60) - player->pos.y;
-            if (body->pull < 0.0f) {
-                body->pull = 0.0f;
-            }
-            {
-                f32 az = body->unk28;
-                f32 ax = body->unk24;
-                f32 hx = actor->rot[2].x;
-                f32 hz = actor->rot[2].z;
-
-                body->pullZ = az * hz + ax * hx;
-                body->pullX = ax * hz - az * hx;
-            }
-            if (playerExtra->poseRepeats == 0) {
-                playerExtra->pose = 8;
-                body->state = 4;
-                body->unk02 = 1;
-                PlaySfxAtPositionB(0xCE, &actor->pos, 20.0f);
-                StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 4);
-                return;
-            }
-            if (body->pull < 0.0f) {
-                body->pull = 0.0f;
-            } else if (body->pull > body->unk60) {
-                body->pull = body->unk60;
-            }
-            playerExtra->pose = 8;
-            body->unk02 = 1;
-            playerExtra->flags |= 0x10000000;
-            SwitchAnimChannel(player, 0);
-            body->unk4C = 1.5f;
-            body->state = 1;
-            body->unk20 = 0.5f;
-            StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 1);
-        }
-    }
-}
-
-/**
- * @note Address: 0x80036C98
- * @note Size: 0x164
+ * @note Address: 0x80035574
+ * @note Size: 0xDC
  * @note Match: 100% (fuzzy)
  *
- * A MotionFrames callback (onFrameArg is the Slimy actor): raises the
- * level's player by a fixed amount above `actor`, starts the actor's event
- * 0xD from body.param, shows the copy and hides `actor` (ACTOR_FLAG_HIDDEN), restarts the
- * child's frame sequence with eight entries from the pose shapes, clears
- * the child's callback and sets its short field 0x28 to 1. The leading
- * parameter is unused (as in OnSlimySecondPoseReached).
+ * AnimateSlimyToFirstPose's twin for the other state (byte extraData+0x1C not 7): the
+ * same hand-over with the history entries in the opposite order (ids from
+ * +0x88, +0x8A and +0x8C with times 1/3, 1/6 and 0) and OnSlimySecondPoseReached as the
+ * callback.
  */
-void LiftFrogOntoSlimy(MotionFrames *seq, void *arg) {
-    SlimyExtraData *extra;
-    Actor *player;
-    Actor *first;
-    ActorType8Kind12Data *secondExtra;
-    Actor *second;
-    Actor *actor = arg;
+void AnimateSlimyToSecondPose(Actor *actor) {
+    SlimyExtraData *extra = actor->extraData;
 
-    extra = actor->extraData;
+    if (extra->body.state != 7) {
+        ActorType8Kind12Data *otherExtra;
+        Actor *other = extra->body.child;
+        Actor *first = extra->body.copy;
 
-    player = g_levelData->player;
-    player->pos.y = 4.0f + actor->pos.y;
-    extra->body.state = 0x10;
-    extra->body.unk20 = 3.0f;
-    StartKeroFiberAt(g_scene->vm, extra->body.param, actor, (void *) 0xD);
-    first = extra->body.copy;
-    second = extra->body.child;
-    secondExtra = second->extraData;
-    first->flags &= ~ACTOR_FLAG_HIDDEN;
-    actor->flags |= ACTOR_FLAG_HIDDEN;
-    ResetMotionPlayback(second);
-    AppendMotionFrame(second, extra->body.frames[0][2], 2.8333333f, 3);
-    AppendMotionFrame(second, extra->body.frames[1][4], 0.16666667f, 3);
-    AppendMotionFrame(second, extra->body.frames[1][4], 0.06666667f, 3);
-    AppendMotionFrame(second, extra->body.frames[1][5], 0.16666667f, 3);
-    AppendMotionFrame(second, extra->body.frames[1][6], 0.13333334f, 3);
-    AppendMotionFrame(second, extra->body.frames[1][5], 0.23333333f, 3);
-    AppendMotionFrame(second, extra->body.frames[1][5], 0.4f, 3);
-    AppendMotionFrame(second, extra->body.frames[0][2], 0.0f, 3);
-    secondExtra->callback = NULL;
-    SetActorExtraDataShortField0x28(second, 1);
+        otherExtra = other->extraData;
+
+        extra->body.state = 0x15;
+        first->flags &= ~ACTOR_FLAG_HIDDEN;
+        actor->flags |= ACTOR_FLAG_HIDDEN;
+        ResetMotionPlayback(other);
+        AppendMotionFrame(other, extra->body.frames[0][0], 0.33333334f, 3);
+        AppendMotionFrame(other, extra->body.frames[0][1], 0.16666667f, 3);
+        AppendMotionFrame(other, extra->body.frames[0][2], 0.0f, 3);
+        otherExtra->callback = OnSlimySecondPoseReached;
+        otherExtra->callbackArg = actor;
+        SetActorExtraDataShortField0x28(other, 1);
+    }
 }
 
 /**
- * @note Address: 0x80036DFC
- * @note Size: 0x54
+ * @note Address: 0x80035498
+ * @note Size: 0xDC
  * @note Match: 100% (fuzzy)
  *
- * The MotionFrames callback AnimateSlimyToFirstPose installs on the child
- * (onFrameArg is the Slimy actor): clears the child's callback, clears flag
- * 0x40 on the actor and sets it on the copy, resets body.state to 0, sets the actor's
- * low 0x1B bits to 2 and its shape to the first pose's first frame. The
- * leading parameter is unused (only r4 is read).
+ * When the actor's state byte (extraData+0x1C) is not 0: sets it to 0x15,
+ * drops the 0x40 flag of the actor at +0x80 and sets it on this one,
+ * releases the actor at +0x84, gives that actor three history entries (ids
+ * from +0x8C, +0x8A and +0x88 with kind 3 and times 1/6, 1/3 and 0),
+ * installs OnSlimyFirstPoseReached as its callback with this actor as its owner
+ * (extraData+0xC8/+0xCC) and sets its short field 0x28 to 1.
  */
-void OnSlimyFirstPoseReached(MotionFrames *seq, void *a) {
-    Actor *actor = (Actor *) a;
-    SlimyBody *body = &((SlimyExtraData *) actor->extraData)->body;
-    ActorType8Kind12Data *childExtra = (ActorType8Kind12Data *) body->child->extraData;
-    Actor *copy = body->copy;
+void AnimateSlimyToFirstPose(Actor *actor) {
+    SlimyExtraData *extra = actor->extraData;
 
-    childExtra->callback = NULL;
-    childExtra->callbackArg = NULL;
+    if (extra->body.state != 0) {
+        ActorType8Kind12Data *otherExtra;
+        Actor *other = extra->body.child;
+        Actor *first = extra->body.copy;
 
-    actor->flags &= ~0x40;
-    copy->flags |= 0x40;
+        otherExtra = other->extraData;
 
-    body->state = 0;
-    actor->unk1B_lo = 2;
-    actor->shapeIndex = body->frames[0][0];
+        extra->body.state = 0x15;
+        first->flags &= ~ACTOR_FLAG_HIDDEN;
+        actor->flags |= ACTOR_FLAG_HIDDEN;
+        ResetMotionPlayback(other);
+        AppendMotionFrame(other, extra->body.frames[0][2], 0.16666667f, 3);
+        AppendMotionFrame(other, extra->body.frames[0][1], 0.33333334f, 3);
+        AppendMotionFrame(other, extra->body.frames[0][0], 0.0f, 3);
+        otherExtra->callback = OnSlimyFirstPoseReached;
+        otherExtra->callbackArg = actor;
+        SetActorExtraDataShortField0x28(other, 1);
+    }
 }
 
 /**
- * @note Address: 0x80036E50
- * @note Size: 0x48
- * @note Match: 100.00% (fuzzy)
- *
- * The MotionFrames callback AnimateSlimyToSecondPose installs on the child
- * (onFrameArg is the Slimy actor): clears the child's callback, clears
- * flag 0x40 on the actor and sets it on the copy, sets body.state to 7 and the
- * actor's shape to frames[0][2]. The leading parameter is unused (only r4
- * is read).
- */
-void OnSlimySecondPoseReached(MotionFrames *seq, void *a) {
-    Actor *aB = a;
-    SlimyExtraData *sub = aB->extraData;
-    Actor *child = sub->body.child;
-    Actor *other = sub->body.copy;
-    ActorType8Kind12Data *inner;
-
-    inner = child->extraData;
-    inner->callback = NULL;
-    inner->callbackArg = NULL;
-
-    aB->flags &= ~0x40;
-    other->flags |= 0x40;
-
-    sub->body.state = 7;
-    aB->param2 = sub->body.frames[0][2];
-}
-
-/**
- * @note Address: 0x80036E98
- * @note Size: 0x14
+ * @note Address: 0x80035474
+ * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Decrements the byte counter at actor's own extra-data buffer
- * (`actor->extraData`, same buffer game/AllocExtraBuffer.c manages)
- * +0x1D by 1. Reached only through g_keroNatives via
- * game/KeroNatives_8002BE8C.c (0x80166C58, 508 entries) - that
- * caller's own `s32 value` extern is ABI-equivalent to this function's
- * real `Actor *actor` parameter (both single-register). Real meaning of
- * the counter is unconfirmed; sibling of
- * IncrementActorCounterByte0x1D_1 below (same file, immediately
- * following it in retail).
+ * Reads the actor's own extra-data +0x1C byte and returns 1 if it is
+ * >= 7, else 0. Real field meaning unconfirmed.
  */
-void DecrementActorCounterByte0x1D_1(Actor *actor) {
+s32 IsSlimyInSecondPose(void *actor) {
+    SlimyExtraData *extraData = ((Actor *) actor)->extraData;
+    u8 state = extraData->body.state;
+    return state >= 7;
+}
+
+/**
+ * @note Address: 0x800353D8
+ * @note Size: 0x9C
+ * @note Match: 95.13% (fuzzy)
+ *
+ * First-time decompile of a previously fully-unclaimed gap. A sibling
+ * of the already-landed game/AimTinyTeeLaunch.c: computes a 2D delta
+ * `(dx,dy) = (farg0-outer->0x38, farg1-outer->0x40)`, normalizes it
+ * via the same `kRsqrtNRCoeffs` 3x Newton-Raphson rsqrt refinement,
+ * and stores the normalized `(dx,dy)` into `outer->0x74`'s own sub-
+ * object's own +0x20/+0x24 fields. Also stores `farg2` unchanged into
+ * +0x28, `0.017453292f * -farg3` into +0x2C, `0.017453292f * farg4`
+ * into +0x30, `farg5` unchanged into +0x34, `0.017453292f * farg6`
+ * into +0x38, and sets a byte flag at +0x1F. `outer`'s real type is a
+ * pointer despite `s32`-typed callers (see game/OpSetSlimyLaunchParams.c's
+ * own real caller/header) - matches this project's common
+ * raw-offset-cast convention. No struct/field/function names
+ * confirmed beyond this shape.
+ *
+ * Only `RsqrtNR3`'s own body needs real Gekko paired-single SIMD
+ * (m2c can't decode it, and plain C has no way to express
+ * ps_rsqrte/ps_muls1/a paired-single psq_l load) - the rest of this
+ * function (the delta computation, the 3 scale-multiply outputs, and
+ * every store) is ordinary scalar C, not asm, since none of it
+ * actually needs SIMD.
+ *
+ * NonMatching, 25/39 raw_bytes_match word-diffs, same length as
+ * retail (0x9C/0x9C) - every diff is a same-opcode register-number
+ * swap (confirmed instruction-by-instruction, not just by size): the
+ * final 8 stores (0x78-0x98) are already byte-IDENTICAL, and the
+ * diffs are confined to the delta/setup computation and RsqrtNR3's
+ * own inlined body. Tried reordering RsqrtNR3's `nr`/`est`/`scratch`/
+ * `result` locals and adding explicit `register` to SetSlimyLaunchParams's own
+ * locals - no effect on either. Not chased further.
+ */
+void SetSlimyLaunchParams(s32 outer, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5, f32 farg6) {
+    f32 dy = farg1 - ((Actor *) outer)->pos.z;
+    f32 dx = farg0 - ((Actor *) outer)->pos.x;
+    SlimyExtraData *sub = ((Actor *) outer)->extraData;
+    f32 scale = DEG_TO_RAD(1.0f);
+    f32 rsqrt = RsqrtNR3(dx * dx + dy * dy);
+
+    sub->body.launchDirX = dx * rsqrt;
+    sub->body.launchDirZ = dy * rsqrt;
+    sub->body.unk0C = farg2;
+    sub->body.unk10 = scale * -farg3;
+    sub->body.unk18 = farg5;
+    sub->body.unk14 = scale * farg4;
+    sub->body.unk1C = scale * farg6;
+    sub->body.unk03 = 1;
+}
+
+static f32 DecayRelease(f32 t, f32 dt) {
+    return t - 0.4f * dt;
+}
+
+/**
+ * @note Address: 0x800353CC
+ * @note Size: 0xC
+ * @note Match: 100% (fuzzy)
+ *
+ * Stores a f32 into the actor's own extra-data buffer at +0x78. Same
+ * single-field-setter shape as the many confirmed
+ * game/SetActorExtraData*Field*.c siblings.
+ */
+void SetSlimyBounceSpeed(Actor *actor, f32 value) {
     SlimyExtraData *extraData = actor->extraData;
-    extraData->body.field01 -= 1;
+    extraData->body.unk5C = value;
 }
 
 /**
- * @note Address: 0x80036EAC
- * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Address: 0x800343F8
+ * @note Size: 0xFD4
+ * @note Match: 88.50% (fuzzy)
  *
- * Sibling of DecrementActorCounterByte0x1D_1 above
- * (retail-contiguous, immediately following it): increments the same
- * actor extra-data +0x1D byte counter by 1 instead. Reached only through
- * g_keroNatives via game/KeroNatives_8002BE8C.c.
+ * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
+ * primitive of a Slimy's (code 6) model, dented where the player stands on
+ * it: each vertex sinks into a dent around the player's actor-local
+ * position (pullX, pullZ), `pull` deep at the middle. Drawn like
+ * DrawPulledShapePrimitive otherwise.
  */
-void IncrementActorCounterByte0x1D_1(Actor *actor) {
-    SlimyExtraData *extraData = actor->extraData;
-    extraData->body.field01 += 1;
-}
-
-/**
- * @note Address: 0x80036EC0
- * @note Size: 0x278
- * @note Match: 100.00% (fuzzy)
- *
- * Makes `owner` a Slimy (actor code 6, Bottle Cap #30). It gets a copy of itself (flagged 0x40, the
- * 0x60000000 flags cleared) and a child with a shape record buffer, and `slots` (two
- * rows of seven g_actorTable indices, then the texture's) is turned into the
- * shape indices and texture id the actor cycles through. `param` is kept.
- */
-Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 param) {
-    Actor *copy = AllocActor(3, (u32) owner, -1);
-    Actor *child;
-    SlimyExtraData *extra;
-    SlimyBody *body;
+void DrawDentedShapePrimitive(Actor *node, void *item) {
+    ShapePrimitive *prim = item;
+    SlimyBody *body = &((SlimyExtraData *) node->extraData)->body;
+    f32 centerZ = body->pullZ;
+    f32 centerX = body->pullX;
+    f32 depth = body->pull;
     s32 i;
-    s32 j;
 
-    copy->vecA = owner->vecA;
-    copy->vecB = owner->vecB;
-    copy->pos = owner->pos;
-    copy->rot[0] = owner->rot[0];
-    copy->rot[1] = owner->rot[1];
-    copy->rot[2] = owner->rot[2];
-    copy->scale = owner->scale;
-    copy->flags |= ACTOR_FLAG_HIDDEN;
-    copy->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED);
-    copy->param2 = owner->param2;
-    child = AllocChildActorWithShapeRecordBuffer(copy);
-    InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_SLIMY);
-    extra = (SlimyExtraData *) owner->extraData;
-    body = &extra->body;
-    body->copy = copy;
-    body->child = child;
-    for (i = 0; i < 2; i++) {
-        for (j = 0; j < 7; j++) {
-            body->frames[i][j] = g_actorTable[slots->frames[i][j] - 1]->param2;
+    BindTextTexture(prim->textureId);
+    ClearVtxDesc(0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
+    if (!(prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) || (prim->flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
+        ShapeSkinVertex *verts = (ShapeSkinVertex *) prim->vertices;
+        u8 *afterVerts = (u8 *) (verts + prim->vertexCount);
+
+        FlushChannelState();
+        GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
+        if (prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) {
+            s16 (*uvs)[2] = (s16 (*)[2]) afterVerts;
+            u16 *stream = (u16 *) (uvs + prim->uvCount);
+            u16 triangleCount;
+            u16 quadCount;
+            u16 *idx;
+
+            GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
+            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 10);
+            GXSetArray(GX_VA_TEX0, uvs, sizeof(*uvs));
+            triangleCount = stream[0];
+            quadCount = stream[1];
+            idx = stream + 2;
+            if ((s32) triangleCount > 0) {
+                GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
+                for (i = 0; i < (s32) triangleCount; i++) {
+                    WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[0]);
+                    GXTexCoord1x16(idx[1]);
+                    WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[2]);
+                    GXTexCoord1x16(idx[3]);
+                    WriteDentedPosition(&verts[idx[4]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[4]);
+                    GXTexCoord1x16(idx[5]);
+                    idx += 6;
+                }
+                GXEnd();
+            }
+            if ((s32) quadCount > 0) {
+                GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
+                for (i = 0; i < (s32) quadCount; i++) {
+                    WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[0]);
+                    GXTexCoord1x16(idx[1]);
+                    WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[2]);
+                    GXTexCoord1x16(idx[3]);
+                    WriteDentedPosition(&verts[idx[4]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[4]);
+                    GXTexCoord1x16(idx[5]);
+                    WriteDentedPosition(&verts[idx[6]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[6]);
+                    GXTexCoord1x16(idx[7]);
+                    idx += 8;
+                }
+                GXEnd();
+            }
+        } else {
+            u16 *stream = (u16 *) afterVerts;
+            u16 triangleCount = stream[0];
+            u16 quadCount = stream[1];
+            u16 *idx = stream + 2;
+
+            if ((s32) triangleCount > 0) {
+                GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
+                for (i = 0; i < (s32) triangleCount; i++) {
+                    WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[0]);
+                    WriteDentedPosition(&verts[idx[1]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[1]);
+                    WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[2]);
+                    idx += 3;
+                }
+                GXEnd();
+            }
+            if ((s32) quadCount > 0) {
+                GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
+                for (i = 0; i < (s32) quadCount; i++) {
+                    WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[0]);
+                    WriteDentedPosition(&verts[idx[1]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[1]);
+                    WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[2]);
+                    WriteDentedPosition(&verts[idx[3]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(idx[3]);
+                    idx += 4;
+                }
+                GXEnd();
+            }
+        }
+    } else {
+        /* Texture coordinates in the vertices. Retail sets these arrays
+         * with a 0x14 stride although the vertices are 0x18 bytes. */
+        ShapeVertex *verts = prim->vertices;
+        u16 *stream = (u16 *) (verts + prim->vertexCount);
+        u16 triangleCount;
+        u16 quadCount;
+        u16 *idx;
+
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
+        FlushChannelState();
+        GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
+        GXSetArray(GX_VA_TEX0, &verts->u, sizeof(ShapeSkinVertex));
+        triangleCount = stream[0];
+        quadCount = stream[1];
+        idx = stream + 2;
+        if ((s32) triangleCount > 0) {
+            GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
+            for (i = 0; i < (s32) triangleCount; i++) {
+                WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
+                GXNormal1x16(idx[0]);
+                GXTexCoord1x16(idx[0]);
+                WriteDentedPosition(&verts[idx[1]].pos, centerX, centerZ, depth);
+                GXNormal1x16(idx[1]);
+                GXTexCoord1x16(idx[1]);
+                WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
+                GXNormal1x16(idx[2]);
+                GXTexCoord1x16(idx[2]);
+                idx += 3;
+            }
+            GXEnd();
+        }
+        if ((s32) quadCount > 0) {
+            GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
+            for (i = 0; i < (s32) quadCount; i++) {
+                WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
+                GXNormal1x16(idx[0]);
+                GXTexCoord1x16(idx[0]);
+                WriteDentedPosition(&verts[idx[1]].pos, centerX, centerZ, depth);
+                GXNormal1x16(idx[1]);
+                GXTexCoord1x16(idx[1]);
+                WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
+                GXNormal1x16(idx[2]);
+                GXTexCoord1x16(idx[2]);
+                WriteDentedPosition(&verts[idx[3]].pos, centerX, centerZ, depth);
+                GXNormal1x16(idx[3]);
+                GXTexCoord1x16(idx[3]);
+                idx += 4;
+            }
+            GXEnd();
         }
     }
-    body->texture = GetSceneTextureId(g_actorTable[slots->texture - 1]->param2);
-    body->state = 0;
-    body->param = param;
-    owner->unk1B_lo = 2;
-    owner->param2 = body->frames[0][0];
-    body->pull = 0.0f;
-    body->unk03 = 0;
-    body->unk0C = 1.5f;
-    body->unk10 = -1.0f;
-    body->unk18 = 0.0f;
-    body->unk14 = 0.0f;
-    body->unk1C = 0.0f;
-    body->unk5C = 5.0f;
-    return owner;
+}
+
+s32 DrawDentedShapePrimitiveFlagged(Actor *node, void *item) {
+
+    return 0;
+
+}
+
+/**
+ * @note Address: 0x80033380
+ * @note Size: 0x1070
+ * @note Match: 94.71% (fuzzy)
+ *
+ * DrawDepthSortedDraws' handler for render kind 1: draws `item`, a
+ * primitive of a Slimy's (code 6) model, bent toward the player who is
+ * pulling it. Each vertex moves along the actor-local pull direction by
+ * PullBend of its height: nothing at the ground, `pull` at the height the
+ * player holds it (pullHeight), and nothing again at 15. Normals and
+ * texture coordinates are drawn indexed from the primitive's arrays, with
+ * the same three vertex layouts as DrawShapePrimitive.
+ */
+void DrawPulledShapePrimitive(Actor *node, void *item) {
+    ShapePrimitive *prim = item;
+    SlimyBody *body = &((SlimyExtraData *) node->extraData)->body;
+    f32 amount = body->pull;
+    f32 pullX = body->pullX;
+    f32 pullZ = body->pullZ;
+    f32 peak = body->pullHeight;
+    f32 fall;
+    s32 i;
+
+    BindTextTexture(prim->textureId);
+    ClearVtxDesc(0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
+    if (!(prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) || (prim->flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
+        ShapeSkinVertex *verts = (ShapeSkinVertex *) prim->vertices;
+        u8 *afterVerts = (u8 *) (verts + prim->vertexCount);
+
+        FlushChannelState();
+        GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
+        if (prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) {
+            s16 (*uvs)[2] = (s16 (*)[2]) afterVerts;
+            u16 *stream = (u16 *) (uvs + prim->uvCount);
+            u16 triangleCount;
+            u16 quadCount;
+            u16 *idx;
+
+            GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
+            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 10);
+            GXSetArray(GX_VA_TEX0, uvs, sizeof(*uvs));
+            triangleCount = stream[0];
+            quadCount = stream[1];
+            idx = stream + 2;
+            if ((s32) triangleCount > 0) {
+                GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
+                fall = 15.0f - peak;
+                for (i = 0; i < (s32) triangleCount; i++) {
+                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[0]);
+                    GXTexCoord1x16(idx[1]);
+                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[2]);
+                    GXTexCoord1x16(idx[3]);
+                    WritePulledPosition(&verts[idx[4]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[4]);
+                    GXTexCoord1x16(idx[5]);
+                    idx += 6;
+                }
+                GXEnd();
+            }
+            if ((s32) quadCount > 0) {
+                GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
+                fall = 15.0f - peak;
+                for (i = 0; i < (s32) quadCount; i++) {
+                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[0]);
+                    GXTexCoord1x16(idx[1]);
+                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[2]);
+                    GXTexCoord1x16(idx[3]);
+                    WritePulledPosition(&verts[idx[4]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[4]);
+                    GXTexCoord1x16(idx[5]);
+                    WritePulledPosition(&verts[idx[6]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[6]);
+                    GXTexCoord1x16(idx[7]);
+                    idx += 8;
+                }
+                GXEnd();
+            }
+        } else {
+            u16 *stream = (u16 *) afterVerts;
+            u16 triangleCount = stream[0];
+            u16 quadCount = stream[1];
+            u16 *idx = stream + 2;
+
+            if ((s32) triangleCount > 0) {
+                GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
+                fall = 15.0f - peak;
+                for (i = 0; i < (s32) triangleCount; i++) {
+                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[0]);
+                    WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[1]);
+                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[2]);
+                    idx += 3;
+                }
+                GXEnd();
+            }
+            if ((s32) quadCount > 0) {
+                GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
+                fall = 15.0f - peak;
+                for (i = 0; i < (s32) quadCount; i++) {
+                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[0]);
+                    WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[1]);
+                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[2]);
+                    WritePulledPosition(&verts[idx[3]].pos, peak, fall, amount, pullX, pullZ);
+                    GXNormal1x16(idx[3]);
+                    idx += 4;
+                }
+                GXEnd();
+            }
+        }
+    } else {
+        /* Texture coordinates in the vertices. Retail sets these arrays
+         * with a 0x14 stride although the vertices are 0x18 bytes. */
+        ShapeVertex *verts = prim->vertices;
+        u16 *stream = (u16 *) (verts + prim->vertexCount);
+        u16 triangleCount;
+        u16 quadCount;
+        u16 *idx;
+
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
+        FlushChannelState();
+        GXSetArray(GX_VA_POS, verts, sizeof(ShapeSkinVertex));
+        GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
+        GXSetArray(GX_VA_TEX0, &verts->u, sizeof(ShapeSkinVertex));
+        triangleCount = stream[0];
+        quadCount = stream[1];
+        idx = stream + 2;
+        if ((s32) triangleCount > 0) {
+            GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
+            fall = 15.0f - peak;
+            for (i = 0; i < (s32) triangleCount; i++) {
+                WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                GXNormal1x16(idx[0]);
+                GXTexCoord1x16(idx[0]);
+                WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
+                GXNormal1x16(idx[1]);
+                GXTexCoord1x16(idx[1]);
+                WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                GXNormal1x16(idx[2]);
+                GXTexCoord1x16(idx[2]);
+                idx += 3;
+            }
+            GXEnd();
+        }
+        if ((s32) quadCount > 0) {
+            GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
+            fall = 15.0f - peak;
+            for (i = 0; i < (s32) quadCount; i++) {
+                WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                GXNormal1x16(idx[0]);
+                GXTexCoord1x16(idx[0]);
+                WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
+                GXNormal1x16(idx[1]);
+                GXTexCoord1x16(idx[1]);
+                WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                GXNormal1x16(idx[2]);
+                GXTexCoord1x16(idx[2]);
+                WritePulledPosition(&verts[idx[3]].pos, peak, fall, amount, pullX, pullZ);
+                GXNormal1x16(idx[3]);
+                GXTexCoord1x16(idx[3]);
+                idx += 4;
+            }
+            GXEnd();
+        }
+    }
+}
+
+s32 DrawPulledShapePrimitiveFlagged(Actor *node, void *item) {
+
+    return 0;
+
+}
+
+/**
+ * @note Address: 0x80032EF8
+ * @note Size: 0x480
+ * @note Match: 95.92% (fuzzy)
+ *
+ * g_particleItemDrawFns[14]: draws a filled BurstPool as textured quads,
+ * one per live particle (age >= 0), in the particle's own color (quantized
+ * through GQR2) and `size` either side of its position, turned by its
+ * angle when that is nonzero. The quads are laid out by
+ * GetInverseViewRotation's matrix, in the node's space when the pool's
+ * `flags` has bit 0x20. The texture is the one at +0xA4 of the extra data
+ * of the node's grandparent. Fog is switched off while drawing and back on
+ * afterwards if it was on.
+ */
+void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
+    BurstPool *pool = item;
+    AlignedMtx44 viewMtx;
+    AlignedMtx44 worldMtx;
+    f32 quad[4][3];
+    f32 corners[4][3];
+    GXColor color;
+    f32 cosA;
+    f32 sinA;
+    s32 fogWasOn;
+    u8 quantized[4];
+    void *owner;
+    BurstParticle *p;
+    s32 i;
+
+    if (pool->filled > 0) {
+        GetInverseViewRotation(item, node, viewMtx.m);
+        owner = node->parent->parent->extraData;
+        GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
+        if (fogWasOn != 0) {
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+        }
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+        BindTextTexture(((SlimyExtraData *) owner)->body.texture);
+        SetChannelParams(0, 0xF, 0, 0, 0, 1);
+        SetChannelParams(2, 0xF, 0, 0, 0, 1);
+        DisableTexCoordGen(0, 0, 4, 0x3C);
+        SetTevOrder(0, 0, 0, 4);
+        SetTexCoordGenCount(1);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (pool->flags >> 0xD) & 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+        if (pool->flags & 0x20) {
+            BuildNodeLocalToWorldMtx(worldMtx.m, node);
+        }
+        ClearVtxDesc(GX_VTXFMT0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
+        FlushChannelState();
+        p = pool->particles;
+        for (i = 0; i < pool->count; i++, p++) {
+            if (p->age >= 0.0f) {
+                QuantizeColor4f(quantized, p->values);
+                color = *(GXColor *) quantized;
+                if (p->random != 0.0f) {
+                    f32 a;
+                    f32 b;
+
+                    SinCosPoly(&sinA, &cosA, p->random);
+                    a = p->unk8 * (cosA + sinA);
+                    b = p->unk8 * (cosA - sinA);
+                    quad[0][0] = -a;
+                    quad[0][1] = b;
+                    quad[0][2] = 0.0f;
+                    quad[1][0] = b;
+                    quad[1][1] = a;
+                    quad[1][2] = 0.0f;
+                    quad[2][0] = a;
+                    quad[2][1] = -b;
+                    quad[2][2] = 0.0f;
+                    quad[3][0] = -b;
+                    quad[3][1] = -a;
+                    quad[3][2] = 0.0f;
+                } else {
+                    f32 size = p->unk8;
+
+                    quad[0][0] = -size;
+                    quad[0][1] = size;
+                    quad[0][2] = 0.0f;
+                    quad[1][0] = size;
+                    quad[1][1] = size;
+                    quad[1][2] = 0.0f;
+                    quad[2][0] = size;
+                    quad[2][1] = -size;
+                    quad[2][2] = 0.0f;
+                    quad[3][0] = -size;
+                    quad[3][1] = -size;
+                    quad[3][2] = 0.0f;
+                }
+                if (pool->flags & 0x20) {
+                    TransformPoint(&viewMtx.m[3][0], &p->pos, worldMtx.m);
+                } else {
+                    viewMtx.m[3][0] = p->pos.x;
+                    viewMtx.m[3][1] = p->pos.y;
+                    viewMtx.m[3][2] = p->pos.z;
+                }
+                TransformPoints(viewMtx.m, corners, quad, 4);
+                GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+                GXPosition3f32(corners[0][0], corners[0][1], corners[0][2]);
+                GXColor4u8(color.r, color.g, color.b, color.a);
+                GXTexCoord2f32(0.0f, 0.0f);
+                GXPosition3f32(corners[1][0], corners[1][1], corners[1][2]);
+                GXColor4u8(color.r, color.g, color.b, color.a);
+                GXTexCoord2f32(1.0f, 0.0f);
+                GXPosition3f32(corners[2][0], corners[2][1], corners[2][2]);
+                GXColor4u8(color.r, color.g, color.b, color.a);
+                GXTexCoord2f32(1.0f, 1.0f);
+                GXPosition3f32(corners[3][0], corners[3][1], corners[3][2]);
+                GXColor4u8(color.r, color.g, color.b, color.a);
+                GXTexCoord2f32(0.0f, 1.0f);
+                GXEnd();
+            }
+        }
+        if (fogWasOn != 0) {
+            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
+        }
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
+    }
 }

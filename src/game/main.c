@@ -15,16 +15,6 @@
 #include "game/RenderPipelineState.h"
 #include "game/DvdDriveStatusThread.h"
 
-void main(void)
-{
-    ClearStartupFlag(0);
-    GameInit();
-    DVDSetAutoFatalMessaging(1);
-    SetDvdStreamStatusCallback(PollForResetOrDiscError);
-    MainLoop();
-    OSPanic("main.c", 46, "End of KeroKeroKingDX");
-}
-
 /* Defined in reverse address order: MWCC lays out .sbss backwards. */
 
 /* actual object is a 0x4328-byte DVD driver state block; only index[1] is
@@ -78,43 +68,83 @@ static inline void DrawDiscErrorScreen(s32 code) {
     SwapFrameBuffer();
 }
 
+/* actual object is a 0x4328-byte DVD driver state block; only index[1] is
+ * touched here (the active DVD_STATE_* code, dolphin/dvd.h) - not a
+ * confirmed real SDK global (no match in pikmin2/tww/ac-decomp), so left
+ * local rather than moved to dvd.h. */
+
+
 /**
- * @note Address: 0x800AE32C
- * @note Size: 0x1A0
+ * @note Address: 0x800AE5B4
+ * @note Size: 0x12C
  * @note Match: 100.00% (fuzzy)
  *
- * Per-frame reset and disc check: on a released reset button (after it was
- * seen pressed) blanks the screen and resets the console unless a reset is
- * already being handled. Unless `dvdState` is 1, shows the disc-error
- * message for the current DVD state (the driver's own when `dvdState` is
- * -1): cover open, no disc, wrong disc or retry.
+ * Draws the disc-error screen for DVD state `code` (the driver's own when
+ * -1), for MainLoop and the boot sequence while the drive needs attention.
+ * The same logic as DrawDiscErrorScreen, which PollForResetOrDiscError
+ * inlines; retail has the two as separate copies (routing this through the
+ * helper changes its branch layout).
  */
-void PollForResetOrDiscError(s32 dvdState)
-{
-    if (g_resetButtonPressed) {
-        if (!OSGetResetButtonState()) {
-            g_resetInProgress = 1;
-            if (!g_resetHandled) {
-                VISetBlack(TRUE);
-                VIFlush();
-                VIWaitForRetrace();
-                OSResetSystem(0, 0, 0);
-            }
-        }
-    } else {
-        if (OSGetResetButtonState()) {
-            g_resetButtonPressed = TRUE;
-        }
-    }
+void ShowDiscErrorMessage(s32 code) {
+    int i;
+    int msgType;
 
-    if (dvdState == 1) {
+    switch (code == -1 ? g_maybeDvdDriverState[1] : code) {
+    case DVD_STATE_COVER_OPEN:
+        msgType = 0;
+        break;
+    case DVD_STATE_NO_DISK:
+        msgType = 1;
+        break;
+    case DVD_STATE_WRONG_DISK:
+        msgType = 2;
+        break;
+    case DVD_STATE_RETRY:
+        msgType = 3;
+        break;
+    default:
         return;
     }
 
-    DrawDiscErrorScreen(dvdState);
-    g_retraceCount = VIGetRetraceCount();
+    g_frameStartRetraceCount = g_retraceCount;
+
+    SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, 0, 1.0f);
+    ResetRenderState();
+    SetTextRenderState();
+    SetFontAtlas(0);
+
+    for (i = 0; i < 5; i++) {
+        char *line = g_sysMessageStringTable.rows[GetLanguage()][msgType][i];
+        if (line) {
+            DrawTextLine(0xb0, 0xd2 + i * 0x18, 0x12, line, -1);
+        }
+    }
+
+    RestoreRenderState();
+    FinishFrameCopy();
+    SwapFrameBuffer();
 }
 
+/**
+ * @note Address: 0x800AE5B0
+ * @note Size: 0x4
+ * @note Match: 100% (fuzzy)
+ *
+ * Sibling of OnMovieDestroyed above (retail-contiguous, immediately
+ * following it): another real no-op stub.
+ */
+void OnMoviePrepared(void) {
+}
+
+/**
+ * @note Address: 0x800AE5AC
+ * @note Size: 0x4
+ * @note Match: 100% (fuzzy)
+ *
+ * Real no-op stub, not an unclaimed function.
+ */
+void OnMovieDestroyed(void) {
+}
 
 /**
  * @note Address: 0x800AE4CC
@@ -179,79 +209,48 @@ void *DvdDriveStatusThreadMain(DvdDriveStatusThreadState *state) {
 }
 
 /**
- * @note Address: 0x800AE5AC
- * @note Size: 0x4
- * @note Match: 100% (fuzzy)
- *
- * Real no-op stub, not an unclaimed function.
- */
-void OnMovieDestroyed(void) {
-}
-
-/**
- * @note Address: 0x800AE5B0
- * @note Size: 0x4
- * @note Match: 100% (fuzzy)
- *
- * Sibling of OnMovieDestroyed above (retail-contiguous, immediately
- * following it): another real no-op stub.
- */
-void OnMoviePrepared(void) {
-}
-
-/* actual object is a 0x4328-byte DVD driver state block; only index[1] is
- * touched here (the active DVD_STATE_* code, dolphin/dvd.h) - not a
- * confirmed real SDK global (no match in pikmin2/tww/ac-decomp), so left
- * local rather than moved to dvd.h. */
-
-
-/**
- * @note Address: 0x800AE5B4
- * @note Size: 0x12C
+ * @note Address: 0x800AE32C
+ * @note Size: 0x1A0
  * @note Match: 100.00% (fuzzy)
  *
- * Draws the disc-error screen for DVD state `code` (the driver's own when
- * -1), for MainLoop and the boot sequence while the drive needs attention.
- * The same logic as DrawDiscErrorScreen, which PollForResetOrDiscError
- * inlines; retail has the two as separate copies (routing this through the
- * helper changes its branch layout).
+ * Per-frame reset and disc check: on a released reset button (after it was
+ * seen pressed) blanks the screen and resets the console unless a reset is
+ * already being handled. Unless `dvdState` is 1, shows the disc-error
+ * message for the current DVD state (the driver's own when `dvdState` is
+ * -1): cover open, no disc, wrong disc or retry.
  */
-void ShowDiscErrorMessage(s32 code) {
-    int i;
-    int msgType;
-
-    switch (code == -1 ? g_maybeDvdDriverState[1] : code) {
-    case DVD_STATE_COVER_OPEN:
-        msgType = 0;
-        break;
-    case DVD_STATE_NO_DISK:
-        msgType = 1;
-        break;
-    case DVD_STATE_WRONG_DISK:
-        msgType = 2;
-        break;
-    case DVD_STATE_RETRY:
-        msgType = 3;
-        break;
-    default:
-        return;
-    }
-
-    g_frameStartRetraceCount = g_retraceCount;
-
-    SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, 0, 1.0f);
-    ResetRenderState();
-    SetTextRenderState();
-    SetFontAtlas(0);
-
-    for (i = 0; i < 5; i++) {
-        char *line = g_sysMessageStringTable.rows[GetLanguage()][msgType][i];
-        if (line) {
-            DrawTextLine(0xb0, 0xd2 + i * 0x18, 0x12, line, -1);
+void PollForResetOrDiscError(s32 dvdState)
+{
+    if (g_resetButtonPressed) {
+        if (!OSGetResetButtonState()) {
+            g_resetInProgress = 1;
+            if (!g_resetHandled) {
+                VISetBlack(TRUE);
+                VIFlush();
+                VIWaitForRetrace();
+                OSResetSystem(0, 0, 0);
+            }
+        }
+    } else {
+        if (OSGetResetButtonState()) {
+            g_resetButtonPressed = TRUE;
         }
     }
 
-    RestoreRenderState();
-    FinishFrameCopy();
-    SwapFrameBuffer();
+    if (dvdState == 1) {
+        return;
+    }
+
+    DrawDiscErrorScreen(dvdState);
+    g_retraceCount = VIGetRetraceCount();
+}
+
+void main(void)
+{
+    ClearStartupFlag(0);
+    GameInit();
+    DVDSetAutoFatalMessaging(1);
+    SetDvdStreamStatusCallback(PollForResetOrDiscError);
+    MainLoop();
+    OSPanic("main.c", 46, "End of KeroKeroKingDX");
 }

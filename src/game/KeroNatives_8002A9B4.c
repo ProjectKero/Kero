@@ -7,6 +7,45 @@
 #include "game/KeroNatives_8002A9B4.h"
 #include "game/SaveSlotState.h"
 
+/**
+ * @note Address: 0x8002AB54
+ * @note Size: 0x38
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns the stocked item player stack[-1] threw last
+ * (stockedItems[thrownCount - 1]), or 0 before any throw.
+ */
+void OpGetLastThrownItem(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    LevelData *level = g_levelData;
+    u8 thrownCount = level->playerStates[stack[-1]].thrownCount;
+
+    if ((s32) thrownCount == 0) {
+        dest->result = 0;
+    } else {
+        dest->result = level->playerStates[stack[-1]].stockedItems[thrownCount - 1];
+    }
+}
+
+/**
+ * @note Address: 0x8002AAF4
+ * @note Size: 0x60
+ * @note Match: 100% (fuzzy)
+ *
+ * Adds one of item stack[-1] (item + 1; 0 does nothing) to the save slot's
+ * itemCounts, unless GetItemPurchaseCount already gives 99.
+ */
+void OpAddItemToInventory(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    SaveSlotData *state = g_currentSaveSlot;
+    s32 index = argStack[-1];
+
+    if (index != 0) {
+        if (GetItemPurchaseCount(state, index - 1) < 0x63) {
+            state->itemCounts[index - 1]++;
+        }
+    }
+}
 
 /**
  * @note Address: 0x8002A9B4
@@ -73,45 +112,5 @@ void OpGivePlayerItem(KeroFiber *record, void *stack) {
                 state->itemCounts[itemId - 1]++;
             }
         }
-    }
-}
-
-/**
- * @note Address: 0x8002AAF4
- * @note Size: 0x60
- * @note Match: 100% (fuzzy)
- *
- * Adds one of item stack[-1] (item + 1; 0 does nothing) to the save slot's
- * itemCounts, unless GetItemPurchaseCount already gives 99.
- */
-void OpAddItemToInventory(KeroFiber *record, void *stack) {
-    s32 *argStack = (s32 *) stack;
-    SaveSlotData *state = g_currentSaveSlot;
-    s32 index = argStack[-1];
-
-    if (index != 0) {
-        if (GetItemPurchaseCount(state, index - 1) < 0x63) {
-            state->itemCounts[index - 1]++;
-        }
-    }
-}
-
-/**
- * @note Address: 0x8002AB54
- * @note Size: 0x38
- * @note Match: 100% (fuzzy)
- *
- * Returns the stocked item player stack[-1] threw last
- * (stockedItems[thrownCount - 1]), or 0 before any throw.
- */
-void OpGetLastThrownItem(KeroFiber *dest, void *stackRaw) {
-    s32 *stack = (s32 *) stackRaw;
-    LevelData *level = g_levelData;
-    u8 thrownCount = level->playerStates[stack[-1]].thrownCount;
-
-    if ((s32) thrownCount == 0) {
-        dest->result = 0;
-    } else {
-        dest->result = level->playerStates[stack[-1]].stockedItems[thrownCount - 1];
     }
 }

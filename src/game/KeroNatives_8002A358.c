@@ -10,55 +10,61 @@
 #include "game/InitDirtClod.h"
 #include "game/KeroNatives_8002A358.h"
 
+/* Padding after the switch table; kept here so the next split starts 8-byte aligned. */
+u32 gap_05_80167D44_data[1] = {
+    0x00000000,
+};
 
 /**
- * @note Address: 0x8002A358
+ * @note Address: 0x8002A6FC
+ * @note Size: 0x1C
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns 1 if the save slot's bgmVolume is nonzero, else 0.
+ */
+void OpCheckMusicEnabled(KeroFiber *dest, void *stack) {
+    dest->result = (g_currentSaveSlot->bgmVolume != 0);
+}
+
+/**
+ * @note Address: 0x8002A6D4
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ *
+ * Makes actor stack[-2] a Dirt Clod whose dust takes its look from actor stack[-1]
+ * (InitDirtClod).
+ */
+void OpInitDirtClod(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    InitDirtClod((void *) stack[-2], (void *) stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002A6A0
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Returns the stroke-play result code (0-3) for case stack[-1]
- * (GetStrokePlayGrade).
+ * Picks a random world and course order for the attract-mode demo
+ * (SeedNewGameRandomOrder), then runs StartNewGameSetup; the result is its
+ * return.
  */
-void OpGetStrokePlayGrade(KeroFiber *dest, void *stackRaw) {
-    s32 *stack = (s32 *) stackRaw;
+void OpStartNewGameSetupWithSeed(KeroFiber *dest, void *stack) {
 
-    dest->result = GetStrokePlayGrade(stack[-1]);
+    SeedNewGameRandomOrder();
+    dest->result = StartNewGameSetup();
 }
 
 /**
- * @note Address: 0x8002A38C
+ * @note Address: 0x8002A670
  * @note Size: 0x30
- *
- * Returns the pending stroke-play throw kind (GetStrokePlayThrowKind).
- */
-void OpGetStrokePlayThrowKind(KeroFiber *dest, void *stack) {
-    dest->result = GetStrokePlayThrowKind();
-}
-
-/**
- * @note Address: 0x8002A3BC
- * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Sets the pending stroke-play throw kind to stack[-1]
- * (SetStrokePlayThrowKind).
+ * Runs the next attract-mode setup step (StartNewGameSetup); the result is
+ * 0 once all steps are done.
  */
-void OpSetStrokePlayThrowKind(KeroFiber *unused, void *ctx) {
-    SetStrokePlayThrowKind(*(s32 *) ((u8 *) ctx - 4));
-}
+void OpStartNewGameSetup(KeroFiber *dest, void *stack) {
 
-/**
- * @note Address: 0x8002A3E0
- * @note Size: 0xC
- * @note Match: 100% (fuzzy)
- *
- * Returns g_strokePlaySelected, the preset
- * OpStartChampionOrStrokePlayPreset last started.
- */
-void OpUnlockByte0x156(KeroFiber *dest, void *stack) {
-    extern u8 g_strokePlaySelected;
-
-    dest->result = g_strokePlaySelected;
+    dest->result = StartNewGameSetup();
 }
 
 /**
@@ -186,58 +192,51 @@ void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
 }
 
 /**
- * @note Address: 0x8002A670
- * @note Size: 0x30
+ * @note Address: 0x8002A3E0
+ * @note Size: 0xC
  * @note Match: 100% (fuzzy)
  *
- * Runs the next attract-mode setup step (StartNewGameSetup); the result is
- * 0 once all steps are done.
+ * Returns g_strokePlaySelected, the preset
+ * OpStartChampionOrStrokePlayPreset last started.
  */
-void OpStartNewGameSetup(KeroFiber *dest, void *stack) {
+void OpUnlockByte0x156(KeroFiber *dest, void *stack) {
+    extern u8 g_strokePlaySelected;
 
-    dest->result = StartNewGameSetup();
+    dest->result = g_strokePlaySelected;
 }
 
 /**
- * @note Address: 0x8002A6A0
+ * @note Address: 0x8002A3BC
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets the pending stroke-play throw kind to stack[-1]
+ * (SetStrokePlayThrowKind).
+ */
+void OpSetStrokePlayThrowKind(KeroFiber *unused, void *ctx) {
+    SetStrokePlayThrowKind(*(s32 *) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002A38C
+ * @note Size: 0x30
+ *
+ * Returns the pending stroke-play throw kind (GetStrokePlayThrowKind).
+ */
+void OpGetStrokePlayThrowKind(KeroFiber *dest, void *stack) {
+    dest->result = GetStrokePlayThrowKind();
+}
+
+/**
+ * @note Address: 0x8002A358
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Picks a random world and course order for the attract-mode demo
- * (SeedNewGameRandomOrder), then runs StartNewGameSetup; the result is its
- * return.
+ * Returns the stroke-play result code (0-3) for case stack[-1]
+ * (GetStrokePlayGrade).
  */
-void OpStartNewGameSetupWithSeed(KeroFiber *dest, void *stack) {
-
-    SeedNewGameRandomOrder();
-    dest->result = StartNewGameSetup();
-}
-
-/**
- * @note Address: 0x8002A6D4
- * @note Size: 0x28
- * @note Match: 100% (fuzzy)
- *
- * Makes actor stack[-2] a Dirt Clod whose dust takes its look from actor stack[-1]
- * (InitDirtClod).
- */
-void OpInitDirtClod(KeroFiber *dest, void *stackRaw) {
+void OpGetStrokePlayGrade(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    InitDirtClod((void *) stack[-2], (void *) stack[-1]);
-}
 
-/**
- * @note Address: 0x8002A6FC
- * @note Size: 0x1C
- * @note Match: 100% (fuzzy)
- *
- * Returns 1 if the save slot's bgmVolume is nonzero, else 0.
- */
-void OpCheckMusicEnabled(KeroFiber *dest, void *stack) {
-    dest->result = (g_currentSaveSlot->bgmVolume != 0);
+    dest->result = GetStrokePlayGrade(stack[-1]);
 }
-
-/* Padding after the switch table; kept here so the next split starts 8-byte aligned. */
-u32 gap_05_80167D44_data[1] = {
-    0x00000000,
-};

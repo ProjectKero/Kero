@@ -11,33 +11,32 @@
 #include "game/Scene.h"
 #include "game/SpawnGimmickModels.h"
 
-/* Scale applied to every gimmick-model actor spawned by SpawnGimmickModels below. */
-
 /**
- * @note Address: 0x8007D358
- * @note Size: 0xB4
+ * @note Address: 0x8007D4F0
+ * @note Size: 0xB8
  *
- * Spawns 17 type-3 actors, one per slot at g_actorTable[0x12B + i]
- * (0x4AC / 4 == 0x12B), reading each slot's own sub-object's +0x14 u16 as
- * AllocActor's param2. Stores the new actor pointers into the shared
- * g_gimmickModelActors table (see game/SetMysterySpacePrize.c), gives each a
- * (9,9,9) scale, and OR's in flags 0x30000040.
+ * Same subtype-0x31 extra-data init as InitMysterySpace above, minus the
+ * g_gimmickModelActors[0] template link and the trailing decal spawn - just sets
+ * ctx->vecAY (0x24) to the negated y-vs-nearest-node facing delta.
  *
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100% (fuzzy)
  */
-void SpawnGimmickModels(void) {
-    s32 i;
+void InitMysterySpaceNoDecal(Actor *ctx, f32 b) {
+    MysterySpaceExtraData *extra;
 
-    for (i = 0; i < 17; i++) {
-        Actor *model = g_actorTable[0x12B + i];
-        Actor *actor = AllocActor(3, 0, model->param2);
+    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_MYSTERY_SPACE);
+    extra = ctx->extraData;
 
-        g_gimmickModelActors[i] = actor;
-        g_gimmickModelActors[i]->scale.x = 9.0f;
-        g_gimmickModelActors[i]->scale.y = 9.0f;
-        g_gimmickModelActors[i]->scale.z = 9.0f;
-        g_gimmickModelActors[i]->flags |= 0x30000040;
-    }
+    extra->radius = b;
+    extra->flags |= 1;
+    extra->mode = 0;
+    extra->kind = 0;
+    extra->model = g_gimmickModelActors[0];
+    extra->home = ctx->pos;
+
+    FindNearestNodeAndStoreResult(g_scene->octree, &ctx->pos.x, &extra->groundY);
+
+    ctx->vecA.y = -(ctx->pos.y - extra->groundY);
 }
 
 /**
@@ -78,30 +77,31 @@ void InitMysterySpace(Actor *ctx, Actor *link, f32 c) {
     ProjectActorDecal(g_scene->octree, link, 1.05f * c);
 }
 
+/* Scale applied to every gimmick-model actor spawned by SpawnGimmickModels below. */
+
 /**
- * @note Address: 0x8007D4F0
- * @note Size: 0xB8
+ * @note Address: 0x8007D358
+ * @note Size: 0xB4
  *
- * Same subtype-0x31 extra-data init as InitMysterySpace above, minus the
- * g_gimmickModelActors[0] template link and the trailing decal spawn - just sets
- * ctx->vecAY (0x24) to the negated y-vs-nearest-node facing delta.
+ * Spawns 17 type-3 actors, one per slot at g_actorTable[0x12B + i]
+ * (0x4AC / 4 == 0x12B), reading each slot's own sub-object's +0x14 u16 as
+ * AllocActor's param2. Stores the new actor pointers into the shared
+ * g_gimmickModelActors table (see game/SetMysterySpacePrize.c), gives each a
+ * (9,9,9) scale, and OR's in flags 0x30000040.
  *
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  */
-void InitMysterySpaceNoDecal(Actor *ctx, f32 b) {
-    MysterySpaceExtraData *extra;
+void SpawnGimmickModels(void) {
+    s32 i;
 
-    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_MYSTERY_SPACE);
-    extra = ctx->extraData;
+    for (i = 0; i < 17; i++) {
+        Actor *model = g_actorTable[0x12B + i];
+        Actor *actor = AllocActor(3, 0, model->param2);
 
-    extra->radius = b;
-    extra->flags |= 1;
-    extra->mode = 0;
-    extra->kind = 0;
-    extra->model = g_gimmickModelActors[0];
-    extra->home = ctx->pos;
-
-    FindNearestNodeAndStoreResult(g_scene->octree, &ctx->pos.x, &extra->groundY);
-
-    ctx->vecA.y = -(ctx->pos.y - extra->groundY);
+        g_gimmickModelActors[i] = actor;
+        g_gimmickModelActors[i]->scale.x = 9.0f;
+        g_gimmickModelActors[i]->scale.y = 9.0f;
+        g_gimmickModelActors[i]->scale.z = 9.0f;
+        g_gimmickModelActors[i]->flags |= 0x30000040;
+    }
 }

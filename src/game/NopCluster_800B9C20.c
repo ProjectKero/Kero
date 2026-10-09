@@ -1,13 +1,14 @@
 #include "game/NopCluster_800B9C20.h"
 
 /**
- * @note Address: 0x800B9C20
+ * @note Address: 0x800B9C28
  * @note Size: 0x4
  * @note Match: 100% (fuzzy)
  *
- * Real no-op stub, not an unclaimed function.
+ * Sibling of DrawWidgetGlyphsMode2 above (retail-contiguous, immediately
+ * following it): another real no-op stub.
  */
-void DrawWidgetGlyphsMode3(WidgetRecord *record, FontAtlasContext *atlas) {
+void DrawWidgetGlyphsMode1(WidgetRecord *record, FontAtlasContext *atlas) {
 }
 
 /**
@@ -22,12 +23,11 @@ void DrawWidgetGlyphsMode2(WidgetRecord *record, FontAtlasContext *atlas) {
 }
 
 /**
- * @note Address: 0x800B9C28
+ * @note Address: 0x800B9C20
  * @note Size: 0x4
  * @note Match: 100% (fuzzy)
  *
- * Sibling of DrawWidgetGlyphsMode2 above (retail-contiguous, immediately
- * following it): another real no-op stub.
+ * Real no-op stub, not an unclaimed function.
  */
-void DrawWidgetGlyphsMode1(WidgetRecord *record, FontAtlasContext *atlas) {
+void DrawWidgetGlyphsMode3(WidgetRecord *record, FontAtlasContext *atlas) {
 }

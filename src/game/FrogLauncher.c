@@ -69,11 +69,154 @@ u8 g_flyFrameCycle[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0 };
 
 extern MotionTrailBuffer g_motionTrailBuffer;
 
+/**
+ * @note Address: 0x8004CF58
+ * @note Size: 0x2FC
+ * @note Match: 97.41% (fuzzy)
+ *
+ * Sets up the aiming curve on `curve`: makes it an ACTOR_CODE_FROG_LAUNCHER
+ * actor, gives it and `landing` their history carriers, puts `landing` a
+ * fixed offset (rotated by the curve's basis) from the curve, then builds its
+ * two decals: the rainbow one plays the color track queued in
+ * g_motionTrailBuffer's ring, the target one the texture track queued in its
+ * second list (the texture ids it will bind are noted in trackedKinds). Both
+ * decals are started and the curve is returned.
+ */
+Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
+    FrogLauncherExtraData *aim;
+    Actor *carrierA;
+    Actor *carrierB;
+    Actor *rainbow;
+    Actor *targetDecal;
+    ShapeRecord *shape;
+    ShapePrimitive *prim;
+    ActorType8Kind12Data *trailExtra;
+    Vec offset;
+    AlignedMtx44 basis;
+    s32 i;
+    u16 texture;
 
+    InitCtxSubtypeAndAllocExtraData(curve, ACTOR_CODE_FROG_LAUNCHER);
+    aim = curve->extraData;
+    carrierA = AllocChildActorWithShapeRecordBuffer(curve);
+    carrierB = AllocChildActorWithShapeRecordBuffer(landing);
+    aim->trailA = carrierA;
+    aim->trailB = carrierB;
+    aim->curve = curve;
+    aim->landing = landing;
+    aim->flags = 0;
+    aim->phase = 7;
+    aim->timer = 0.0f;
+    curve->callback = TrailDecalPrimitiveHook;
+    landing->pos.x = curve->pos.x;
+    landing->pos.y = curve->pos.y;
+    landing->pos.z = curve->pos.z;
+    offset.x = 0.0f;
+    offset.y = 0.4575f;
+    offset.z = 0.47f;
+    Mtx33ToMtx44(basis.m, curve->rot);
+    RotatePoint(&offset, &offset, basis.m);
+    AddVec(&landing->pos, &landing->pos, &offset);
+    landing->rot[0] = curve->rot[0];
+    landing->rot[1] = curve->rot[1];
+    landing->rot[2] = curve->rot[2];
 
+    trailExtra = aim->trail->extraData;
+    rainbow = AllocActorWithBytes(curve, 0x10, 0);
+    trailExtra->decal = rainbow;
+    aim->rainbow = rainbow;
+    ResetActorSubStateAt0x10(rainbow);
+    for (i = 0; i < g_motionTrailBuffer.ringCounter; i++) {
+        AppendColorKeyframe(rainbow, g_motionTrailBuffer.ring[i].color, g_motionTrailBuffer.ring[i].time);
+    }
+    shape = g_scene->shapeTable->entries[curve->param2].shape;
+    prim = &shape->firstPrimitive;
+    for (i = 0; i < shape->primitiveCount; i++) {
+        GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
+        if (i == 1) {
+            ((ActorType8DecalData *) rainbow->extraData)->textureId = prim->textureId;
+            break;
+        }
+        prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
+    }
 
+    targetDecal = AllocActorWithBytes(curve, 0x11, 0);
+    ((ActorType8DecalData *) rainbow->extraData)->next = targetDecal;
+    aim->targetDecal = targetDecal;
+    AddTextureKeyframe(targetDecal);
+    for (i = 0; i < g_motionTrailBuffer.entryCount2; i++) {
+        g_motionTrailBuffer.trackedKinds[i] = AppendTextureKeyframe(targetDecal, g_motionTrailBuffer.entryKinds2[i], g_motionTrailBuffer.entryTimes2[i], 4);
+    }
+    shape = g_scene->shapeTable->entries[curve->param2].shape;
+    prim = &shape->firstPrimitive;
+    for (i = 0; i < shape->primitiveCount; i++) {
+        GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
+        if (i == 4) {
+            texture = prim->textureId;
+            break;
+        }
+        prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
+    }
+    g_motionTrailBuffer.trackedKinds[g_motionTrailBuffer.entryCount2 - 1] = texture;
+    SetActorModelFlags(aim->rainbow, 1);
+    SetTextureKeyframeFlags(aim->targetDecal, 1);
+    return curve;
+}
 
+/**
+ * @note Address: 0x8004CC7C
+ * @note Size: 0x2DC
+ * @note Match: 87.02% (fuzzy)
+ *
+ * A pre-draw hook of a trail decal node's primitives. The decal's fade state
+ * is reached through three links of extra data. For the primitive whose
+ * texture id is the fade's `kind`, the material color becomes the blend of
+ * the two keyframe colors at `keyIndex` and the next, `blend` of the way,
+ * and is set as channel 0's. A primitive whose texture id is one of the
+ * tracked kinds gets the texture of the fade's target bound to slot 0.
+ * Counts the draw and always returns TRUE.
+ *
+ * NonMatching: retail recomputes all eight channel blends (this compile
+ * shares one conversion between the two colors), so its frame is 0x10 larger
+ * and it uses one more saved register.
+ */
+BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
+    ShapePrimitive *prim = item;
+    TrailDecalFade *fade = &((TrailDecalExtraData *) ((TrailDecalOwnerExtraData *) ((TrailDecalHolderExtraData *) node->extraData)->holder->extraData)->decal->extraData)->fade;
+    s32 i;
 
+    if (prim->textureId == fade->kind) {
+        DrawItemList list;
+        PackedColor mixed;
+        GXColor to;
+        GXColor from;
+        DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, fade->kind);
+
+        memcpy(&list, slot, DRAW_ITEM_LIST_HEADER_SIZE);
+        list.items = slot->items;
+        i = fade->keyIndex;
+        from = fade->keys[i];
+        to = fade->keys[i + 1];
+        mixed.rgba.a = from.a + (u8) (s32) (fade->blend * (f32) (to.a - from.a));
+        mixed.rgba.r = from.r + (u8) (s32) (fade->blend * (f32) (to.r - from.r));
+        mixed.rgba.g = from.g + (u8) (s32) (fade->blend * (f32) (to.g - from.g));
+        mixed.rgba.b = from.b + (u8) (s32) (fade->blend * (f32) (to.b - from.b));
+        list.defaultChanColor.rgba.r = from.r + (u8) (s32) (fade->blend * (f32) (to.r - from.r));
+        list.defaultChanColor.rgba.a = from.a + (u8) (s32) (fade->blend * (f32) (to.a - from.a));
+        list.defaultChanColor.rgba.g = from.g + (u8) (s32) (fade->blend * (f32) (to.g - from.g));
+        list.defaultChanColor.rgba.b = from.b + (u8) (s32) (fade->blend * (f32) (to.b - from.b));
+        GXSetChanMatColor(GX_COLOR0, mixed.rgba);
+        SetChannelParams(0, 0x18, 0, mixed.packed);
+    }
+    for (i = 0; i < 5; i++) {
+        if (prim->textureId == g_motionTrailBuffer.trackedKinds[i]) {
+            SetTexObjByIndex(0, ((TrailDecalTargetExtraData *) fade->target->extraData)->texture);
+            break;
+        }
+    }
+    fade->frames++;
+    return TRUE;
+}
 
 /**
  * @note Address: 0x8004C3F4
@@ -393,153 +536,4 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
         return;
     }
     }
-}
-
-/**
- * @note Address: 0x8004CC7C
- * @note Size: 0x2DC
- * @note Match: 87.02% (fuzzy)
- *
- * A pre-draw hook of a trail decal node's primitives. The decal's fade state
- * is reached through three links of extra data. For the primitive whose
- * texture id is the fade's `kind`, the material color becomes the blend of
- * the two keyframe colors at `keyIndex` and the next, `blend` of the way,
- * and is set as channel 0's. A primitive whose texture id is one of the
- * tracked kinds gets the texture of the fade's target bound to slot 0.
- * Counts the draw and always returns TRUE.
- *
- * NonMatching: retail recomputes all eight channel blends (this compile
- * shares one conversion between the two colors), so its frame is 0x10 larger
- * and it uses one more saved register.
- */
-BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
-    ShapePrimitive *prim = item;
-    TrailDecalFade *fade = &((TrailDecalExtraData *) ((TrailDecalOwnerExtraData *) ((TrailDecalHolderExtraData *) node->extraData)->holder->extraData)->decal->extraData)->fade;
-    s32 i;
-
-    if (prim->textureId == fade->kind) {
-        DrawItemList list;
-        PackedColor mixed;
-        GXColor to;
-        GXColor from;
-        DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, fade->kind);
-
-        memcpy(&list, slot, DRAW_ITEM_LIST_HEADER_SIZE);
-        list.items = slot->items;
-        i = fade->keyIndex;
-        from = fade->keys[i];
-        to = fade->keys[i + 1];
-        mixed.rgba.a = from.a + (u8) (s32) (fade->blend * (f32) (to.a - from.a));
-        mixed.rgba.r = from.r + (u8) (s32) (fade->blend * (f32) (to.r - from.r));
-        mixed.rgba.g = from.g + (u8) (s32) (fade->blend * (f32) (to.g - from.g));
-        mixed.rgba.b = from.b + (u8) (s32) (fade->blend * (f32) (to.b - from.b));
-        list.defaultChanColor.rgba.r = from.r + (u8) (s32) (fade->blend * (f32) (to.r - from.r));
-        list.defaultChanColor.rgba.a = from.a + (u8) (s32) (fade->blend * (f32) (to.a - from.a));
-        list.defaultChanColor.rgba.g = from.g + (u8) (s32) (fade->blend * (f32) (to.g - from.g));
-        list.defaultChanColor.rgba.b = from.b + (u8) (s32) (fade->blend * (f32) (to.b - from.b));
-        GXSetChanMatColor(GX_COLOR0, mixed.rgba);
-        SetChannelParams(0, 0x18, 0, mixed.packed);
-    }
-    for (i = 0; i < 5; i++) {
-        if (prim->textureId == g_motionTrailBuffer.trackedKinds[i]) {
-            SetTexObjByIndex(0, ((TrailDecalTargetExtraData *) fade->target->extraData)->texture);
-            break;
-        }
-    }
-    fade->frames++;
-    return TRUE;
-}
-
-/**
- * @note Address: 0x8004CF58
- * @note Size: 0x2FC
- * @note Match: 97.41% (fuzzy)
- *
- * Sets up the aiming curve on `curve`: makes it an ACTOR_CODE_FROG_LAUNCHER
- * actor, gives it and `landing` their history carriers, puts `landing` a
- * fixed offset (rotated by the curve's basis) from the curve, then builds its
- * two decals: the rainbow one plays the color track queued in
- * g_motionTrailBuffer's ring, the target one the texture track queued in its
- * second list (the texture ids it will bind are noted in trackedKinds). Both
- * decals are started and the curve is returned.
- */
-Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
-    FrogLauncherExtraData *aim;
-    Actor *carrierA;
-    Actor *carrierB;
-    Actor *rainbow;
-    Actor *targetDecal;
-    ShapeRecord *shape;
-    ShapePrimitive *prim;
-    ActorType8Kind12Data *trailExtra;
-    Vec offset;
-    AlignedMtx44 basis;
-    s32 i;
-    u16 texture;
-
-    InitCtxSubtypeAndAllocExtraData(curve, ACTOR_CODE_FROG_LAUNCHER);
-    aim = curve->extraData;
-    carrierA = AllocChildActorWithShapeRecordBuffer(curve);
-    carrierB = AllocChildActorWithShapeRecordBuffer(landing);
-    aim->trailA = carrierA;
-    aim->trailB = carrierB;
-    aim->curve = curve;
-    aim->landing = landing;
-    aim->flags = 0;
-    aim->phase = 7;
-    aim->timer = 0.0f;
-    curve->callback = TrailDecalPrimitiveHook;
-    landing->pos.x = curve->pos.x;
-    landing->pos.y = curve->pos.y;
-    landing->pos.z = curve->pos.z;
-    offset.x = 0.0f;
-    offset.y = 0.4575f;
-    offset.z = 0.47f;
-    Mtx33ToMtx44(basis.m, curve->rot);
-    RotatePoint(&offset, &offset, basis.m);
-    AddVec(&landing->pos, &landing->pos, &offset);
-    landing->rot[0] = curve->rot[0];
-    landing->rot[1] = curve->rot[1];
-    landing->rot[2] = curve->rot[2];
-
-    trailExtra = aim->trail->extraData;
-    rainbow = AllocActorWithBytes(curve, 0x10, 0);
-    trailExtra->decal = rainbow;
-    aim->rainbow = rainbow;
-    ResetActorSubStateAt0x10(rainbow);
-    for (i = 0; i < g_motionTrailBuffer.ringCounter; i++) {
-        AppendColorKeyframe(rainbow, g_motionTrailBuffer.ring[i].color, g_motionTrailBuffer.ring[i].time);
-    }
-    shape = g_scene->shapeTable->entries[curve->param2].shape;
-    prim = &shape->firstPrimitive;
-    for (i = 0; i < shape->primitiveCount; i++) {
-        GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
-        if (i == 1) {
-            ((ActorType8DecalData *) rainbow->extraData)->textureId = prim->textureId;
-            break;
-        }
-        prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
-    }
-
-    targetDecal = AllocActorWithBytes(curve, 0x11, 0);
-    ((ActorType8DecalData *) rainbow->extraData)->next = targetDecal;
-    aim->targetDecal = targetDecal;
-    AddTextureKeyframe(targetDecal);
-    for (i = 0; i < g_motionTrailBuffer.entryCount2; i++) {
-        g_motionTrailBuffer.trackedKinds[i] = AppendTextureKeyframe(targetDecal, g_motionTrailBuffer.entryKinds2[i], g_motionTrailBuffer.entryTimes2[i], 4);
-    }
-    shape = g_scene->shapeTable->entries[curve->param2].shape;
-    prim = &shape->firstPrimitive;
-    for (i = 0; i < shape->primitiveCount; i++) {
-        GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
-        if (i == 4) {
-            texture = prim->textureId;
-            break;
-        }
-        prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
-    }
-    g_motionTrailBuffer.trackedKinds[g_motionTrailBuffer.entryCount2 - 1] = texture;
-    SetActorModelFlags(aim->rainbow, 1);
-    SetTextureKeyframeFlags(aim->targetDecal, 1);
-    return curve;
 }

@@ -22,39 +22,12 @@ typedef struct Point2 {
     f32 x, y;
 } Point2;
 
-/**
- * @note Address: 0x800C711C
- * @note Size: 0x3AC
- * @note Match: 100.00% (fuzzy)
- *
- * Returns the OR of PushSphereOutOfLeafFaces over every leaf below `node`
- * whose box overlaps the sphere at the query's end point. MWCC inlines the
- * recursion three levels deep.
- */
-s32 PushSphereOutOfOctreeNode(OctreeNode *node, SphereSweep *query) {
-    s32 result;
-    s32 i;
-    f32 radius;
-
-    if (node->isLeaf != 0) {
-        return PushSphereOutOfLeafFaces(node, query);
-    }
-    radius = query->radius;
-    result = 0;
-    for (i = 0; i < 8; i++) {
-        OctreeNode *child = node->children[i];
-
-        if (child != NULL && query->end.x + radius >= child->min.x &&
-            query->end.x - radius <= child->max.x &&
-            query->end.y + radius >= child->min.y &&
-            query->end.y - radius <= child->max.y &&
-            query->end.z + radius >= child->min.z &&
-            query->end.z - radius <= child->max.z) {
-            result |= PushSphereOutOfOctreeNode(child, query);
-        }
-    }
-    return result;
-}
+/* A visible face as AppendVisibleMeshFaces appends it to its output
+ * array: the vertex count (3 or 4), then the vertices. */
+typedef struct MeshFaceRecord {
+    s32 vertexCount;
+    ClipVertex verts[4];
+} MeshFaceRecord;
 
 /* Barycentric coordinates of `p` along the triangle edges `e1` and `e2`,
  * all three relative to the triangle's first vertex. */
@@ -68,152 +41,6 @@ static inline void GetBarycentric(Vec *p, Vec *e1, Vec *e2, f32 *u, f32 *v) {
 
     *u = inv * (d12 * dp2 - d22 * dp1);
     *v = inv * (d12 * dp1 - d11 * dp2);
-}
-
-/**
- * @note Address: 0x800C74C8
- * @note Size: 0x574
- * @note Match: 92.38% (fuzzy)
- *
- * For every face of leaf `node` the query's sphere moves toward and ends
- * up penetrating (its end point within `radius` of the face's plane, and
- * projecting inside the face), adds the push back out along the face
- * normal to `query->push`. A quad is tested as triangles (v0,v1,v3) and
- * (v2,v1,v3). Returns the number of faces hit.
- *
- * NonMatching: register numbering, and the second quad triangle's rebase
- * goes through a stored Vec where retail keeps it in registers.
- */
-s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
-    OctreeFace *face;
-    s32 hits = 0;
-    s32 count;
-    s32 i;
-
-    count = node->triCount;
-    if (count > 0) {
-        face = node->tris;
-        for (i = 0; i < count; i++, face++) {
-            f32 approach = DotVec(&face->plane.normal, &query->move);
-            f32 dist;
-            f32 depth;
-            f32 u, v, w;
-            OctreeVertex *vertices;
-            Vec *v0, *v1, *v2;
-            Vec p, e1, e2;
-
-            if (approach > 0.0f) {
-                continue;
-            }
-            dist = face->plane.d + DotVec(&face->plane.normal, &query->start);
-            if (dist < 0.0f) {
-                continue;
-            }
-            if (!(dist + approach < query->radius)) {
-                continue;
-            }
-            depth = dist + approach;
-            vertices = node->vertices;
-            v0 = &vertices[face->vtxIndex[0]].pos;
-            v1 = &vertices[face->vtxIndex[1]].pos;
-            v2 = &vertices[face->vtxIndex[2]].pos;
-            SubVec(&p, &query->end, v0);
-            SubVec(&e1, v1, v0);
-            SubVec(&e2, v2, v0);
-            ScaleAddVec(&p, &face->plane.normal, -depth, &p);
-            GetBarycentric(&p, &e1, &e2, &u, &v);
-            if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f) {
-                continue;
-            }
-            w = 1.0f - (u + v);
-            if (w < 0.0f || w > 1.0f) {
-                continue;
-            }
-            hits++;
-            ScaleAddVec(&query->push, &face->plane.normal, query->radius - depth, &query->push);
-        }
-    }
-
-    count = node->quadCount;
-    if (count > 0) {
-        face = node->quads;
-        for (i = 0; i < count; i++, face++) {
-            f32 approach = DotVec(&face->plane.normal, &query->move);
-            f32 dist;
-            f32 depth;
-            f32 u, v, w;
-            OctreeVertex *vertices;
-            Vec *v0, *v1, *v2, *v3;
-            Vec p, e1, e2, rebase;
-
-            if (approach > 0.0f) {
-                continue;
-            }
-            dist = face->plane.d + DotVec(&face->plane.normal, &query->start);
-            if (dist < 0.0f) {
-                continue;
-            }
-            if (!(dist + approach < query->radius)) {
-                continue;
-            }
-            depth = dist + approach;
-            vertices = node->vertices;
-            v0 = &vertices[face->vtxIndex[0]].pos;
-            v1 = &vertices[face->vtxIndex[1]].pos;
-            v2 = &vertices[face->vtxIndex[2]].pos;
-            v3 = &vertices[face->vtxIndex[3]].pos;
-            SubVec(&p, &query->end, v0);
-            SubVec(&e1, v1, v0);
-            SubVec(&e2, v3, v0);
-            ScaleAddVec(&p, &face->plane.normal, -depth, &p);
-            GetBarycentric(&p, &e1, &e2, &u, &v);
-            w = 1.0f - (u + v);
-            if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f || w < 0.0f || w > 1.0f) {
-                SubVec(&e1, v1, v2);
-                SubVec(&e2, v3, v2);
-                SubVec(&rebase, v0, v2);
-                AddVec(&p, &rebase, &p);
-                GetBarycentric(&p, &e1, &e2, &u, &v);
-                if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f) {
-                    continue;
-                }
-                w = 1.0f - (u + v);
-                if (w < 0.0f || w > 1.0f) {
-                    continue;
-                }
-            }
-            hits++;
-            ScaleAddVec(&query->push, &face->plane.normal, query->radius - depth, &query->push);
-        }
-    }
-    return hits;
-}
-
-/**
- * @note Address: 0x800C7A3C
- * @note Size: 0xC0
- * @note Match: 95.50% (fuzzy)
- *
- * Moves a sphere of `radius` from `pos` by `move` through the octree below
- * `root`. If it ends up penetrating any faces, stores the summed push out
- * of them in `push` and returns TRUE.
- *
- * NonMatching: retail schedules both of `pos`'s AddVec loads before
- * `move`'s.
- */
-BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32 radius) {
-    SphereSweep query;
-
-    query.start = *pos;
-    query.move = *move;
-    AddVec(&query.end, pos, move);
-    query.push.x = query.push.y = query.push.z = 0.0f;
-    query.radius = radius;
-    if (PushSphereOutOfOctreeNode(&root->node, &query)) {
-        *push = query.push;
-        return TRUE;
-    }
-    return FALSE;
 }
 
 /**
@@ -277,59 +104,672 @@ inline s32 ClassifyBoxVsPlanes(OctreeNode *node, s32 planeCount, Plane *planes) 
     return 0;
 }
 
-/**
- * @note Address: 0x800C7AFC
- * @note Size: 0x16F0
- * @note Match: 100.00% (fuzzy)
- *
- * Appends the visible faces of every leaf below `node` whose box is not
- * fully outside the planes. MWCC inlines the recursion one level deep.
- */
-void CullOctreeMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, IndexedElementArray *out) {
-    OctreeNode *child;
-
-    if (OCTREE_IS_LEAF(node)) {
-        AppendVisibleMeshFaces(node, planeCount, planes, out);
-        return;
-    }
-    if ((child = node->children[0]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
-        CullOctreeMeshFaces(child, planeCount, planes, out);
-    }
-    if ((child = node->children[1]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
-        CullOctreeMeshFaces(child, planeCount, planes, out);
-    }
-    if ((child = node->children[2]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
-        CullOctreeMeshFaces(child, planeCount, planes, out);
-    }
-    if ((child = node->children[3]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
-        CullOctreeMeshFaces(child, planeCount, planes, out);
-    }
-    if ((child = node->children[4]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
-        CullOctreeMeshFaces(child, planeCount, planes, out);
-    }
-    if ((child = node->children[5]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
-        CullOctreeMeshFaces(child, planeCount, planes, out);
-    }
-    if ((child = node->children[6]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
-        CullOctreeMeshFaces(child, planeCount, planes, out);
-    }
-    if ((child = node->children[7]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
-        CullOctreeMeshFaces(child, planeCount, planes, out);
-    }
-}
-
-/* A visible face as AppendVisibleMeshFaces appends it to its output
- * array: the vertex count (3 or 4), then the vertices. */
-typedef struct MeshFaceRecord {
-    s32 vertexCount;
-    ClipVertex verts[4];
-} MeshFaceRecord;
-
 /* Copies `src`'s position and normal into the clip vertex `dst`. */
 static inline void SetClipVertex(ClipVertex *dst, OctreeVertex *src) {
     dst->pos = src->pos;
     dst->normal = src->normal;
 }
+
+/* Whether `p` lies inside the convex polygon `verts` (`count` vertices),
+ * both projected onto the two axes along which the polygon's `normal` is
+ * smallest (the 2D cross product of every edge with `p` must not exceed
+ * 1e-7). MWCC fully unrolls the edge loop for a triangle and unrolls it
+ * twice for a quad. */
+static inline BOOL IsInsidePolygon(Vec *normal, Vec *p, Vec **verts, s32 count) {
+    f32 ax = fabsf(normal->x);
+    f32 ay = fabsf(normal->y);
+    f32 az = fabsf(normal->z);
+    s32 axis, a, b;
+    s32 k;
+    Point2 pt, prev, cur;
+
+    if (ax > ay) {
+        axis = (ax > az) ? 0 : 2;
+    } else {
+        axis = (ay > az) ? 1 : 2;
+    }
+    if (((f32 *) normal)[axis] > 0.0f) {
+        a = sAxisPairs[axis][0];
+        b = sAxisPairs[axis][1];
+    } else {
+        a = sAxisPairs[axis][1];
+        b = sAxisPairs[axis][0];
+    }
+
+    cur.x = (&verts[count - 1]->x)[a];
+    cur.y = (&verts[count - 1]->x)[b];
+    pt.x = (&p->x)[a];
+    pt.y = (&p->x)[b];
+    for (k = 0; k < count; k++) {
+        prev = cur;
+        cur.x = (&verts[k]->x)[a];
+        cur.y = (&verts[k]->x)[b];
+        if ((cur.x - prev.x) * (pt.y - prev.y) - (cur.y - prev.y) * (pt.x - prev.x) > 1e-7f) {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+/**
+ * @note Address: 0x800CA1DC
+ * @note Size: 0x70
+ * @note Match: 100.00% (fuzzy)
+ *
+ * AABB overlap test: `box` is a {min, max} pair. Inline, so
+ * CollectGroundProbeLeavesInBox inlines it and MWCC emits the out-of-line
+ * copy, which the walker's deepest inlined level calls, right after it.
+ */
+inline BOOL CheckAabbOverlap(Vec *box, Vec *otherMin, Vec *otherMax) {
+    if (box[0].x > otherMax->x || box[0].y > otherMax->y || box[0].z > otherMax->z || box[1].x < otherMin->x ||
+        box[1].y < otherMin->y || box[1].z < otherMin->z) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+/* Cross product of `b - a` and `pt - a` in the XZ plane: positive when
+ * `pt` lies outside the edge `a`->`b`. */
+static inline f32 EdgeCrossXZ(Vec *pt, Vec *a, Vec *b) {
+    return (pt->z - a->z) * (b->x - a->x) - (pt->x - a->x) * (b->z - a->z);
+}
+
+/**
+ * @note Address: 0x800CB8D8
+ * @note Size: 0x98
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Finds the ground plane under `point` (FindNearestOctreeNode). On
+ * success, stores its height at `point` in `*outDist`, caches the plane
+ * and kind in `root` and returns 1; returns 0 on failure.
+ */
+s32 FindNearestNodeAndStoreResult(OctreeRoot *root, void *point, f32 *outDist) {
+    FoundNodeResult out;
+
+    out.dist = -FLT_MAX;
+
+    if (FindNearestOctreeNode(&root->node, point, &out) != 0) {
+        *outDist = out.dist;
+        root->cachedPlane.normal.x = out.found->normal.x;
+        root->cachedPlane.normal.y = out.found->normal.y;
+        root->cachedPlane.normal.z = out.found->normal.z;
+        root->cachedPlane.d = out.found->d;
+        root->cachedKind = out.kind;
+        return 1;
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x800CB860
+ * @note Size: 0x78
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Finds the ground plane under `point` (FindNearestOctreeNode). On
+ * success, copies it into the shared `g_octreeHitPlane` plane, caches its kind
+ * in `root` and returns that plane; returns NULL on failure.
+ */
+Plane *FindNearestNodeAndCacheResult(OctreeRoot *root, void *point) {
+    FoundNodeResult out;
+
+    out.dist = -FLT_MAX;
+
+    if (FindNearestOctreeNode(&root->node, point, &out) != 0) {
+        Plane *found = out.found;
+
+        g_octreeHitPlane.normal.x = found->normal.x;
+        g_octreeHitPlane.normal.y = found->normal.y;
+        g_octreeHitPlane.normal.z = found->normal.z;
+        g_octreeHitPlane.d = found->d;
+        root->cachedKind = out.kind;
+        return &g_octreeHitPlane;
+    }
+    return NULL;
+}
+
+/**
+ * @note Address: 0x800CB750
+ * @note Size: 0x110
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Finds, among the leaves listed from `leaves`, the ground plane whose
+ * height at `ptA` (FindLeafGroundHeight) is closest to `ptA->y`. On
+ * success, stores that height in `*outVal`, caches the plane and kind in
+ * `root` and returns 1; otherwise returns 0.
+ */
+s32 FindClosestGroundPlane(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, f32 *outVal) {
+    OctreeNode *node = leaves;
+    FoundNodeResult winner;
+    s32 found = 0;
+
+    winner.dist = -FLT_MAX;
+
+    while (node != NULL) {
+        FoundNodeResult scratch;
+
+        if (FindLeafGroundHeight(node, ptA, &scratch) != 0) {
+            if (fabsf(scratch.dist - ptA->y) < fabsf(winner.dist - ptA->y)) {
+                found = 1;
+                winner = scratch;
+            }
+        }
+
+        node = node->next;
+    }
+
+    if (found) {
+        *outVal = winner.dist;
+        root->cachedPlane.normal.x = winner.found->normal.x;
+        root->cachedPlane.normal.y = winner.found->normal.y;
+        root->cachedPlane.normal.z = winner.found->normal.z;
+        root->cachedPlane.d = winner.found->d;
+        root->cachedKind = winner.kind;
+        return 1;
+    }
+
+    return 0;
+}
+
+/**
+ * @note Address: 0x800CB3FC
+ * @note Size: 0x354
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Ground height under `point` within octree leaf `leaf`: finds the first
+ * upward-facing triangle (then quad) of the leaf whose XZ projection
+ * contains the point, and stores its kind, its plane and the height of
+ * that plane at the point in `out`. Returns 1 if one was found. A quad's
+ * height uses the flat sub-triangle on the point's side of its v1-v3
+ * diagonal (ComputeTriangleNormal), not the quad's averaged normal.
+ */
+s32 FindLeafGroundHeight(OctreeNode *leaf, Vec *point, FoundNodeResult *out) {
+    OctreeVertex *vertices;
+    OctreeFace *rec;
+    s32 i, count;
+
+    count = leaf->triCount;
+    rec = leaf->tris;
+    for (i = 0; i < count; i++, rec++) {
+        Vec *v0, *v1, *v2;
+
+        if (rec->plane.normal.y <= 0.0f) {
+            continue;
+        }
+
+        vertices = leaf->vertices;
+        v0 = &vertices[rec->vtxIndex[0]].pos;
+        v1 = &vertices[rec->vtxIndex[1]].pos;
+        v2 = &vertices[rec->vtxIndex[2]].pos;
+
+        if (EdgeCrossXZ(point, v0, v1) > 1e-7f) {
+            continue;
+        }
+        if (EdgeCrossXZ(point, v1, v2) > 1e-7f) {
+            continue;
+        }
+        if (EdgeCrossXZ(point, v2, v0) > 1e-7f) {
+            continue;
+        }
+
+        out->kind = rec->kind;
+        out->dist = point->y - (rec->plane.d + DotVec(&rec->plane.normal, point)) / rec->plane.normal.y;
+        out->found = &rec->plane;
+        return 1;
+    }
+
+    count = leaf->quadCount;
+    rec = leaf->quads;
+    for (i = 0; i < count; i++, rec++) {
+        Vec *v0, *v1, *v2, *v3;
+
+        if (rec->plane.normal.y <= 0.0f) {
+            continue;
+        }
+
+        vertices = leaf->vertices;
+        v0 = &vertices[rec->vtxIndex[0]].pos;
+        v1 = &vertices[rec->vtxIndex[1]].pos;
+        v2 = &vertices[rec->vtxIndex[2]].pos;
+        v3 = &vertices[rec->vtxIndex[3]].pos;
+
+        if (EdgeCrossXZ(point, v0, v1) > 1e-7f) {
+            continue;
+        }
+        if (EdgeCrossXZ(point, v1, v2) > 1e-7f) {
+            continue;
+        }
+        if (EdgeCrossXZ(point, v2, v3) > 1e-7f) {
+            continue;
+        }
+        if (EdgeCrossXZ(point, v3, v0) > 1e-7f) {
+            continue;
+        }
+
+        {
+            Vec normal;
+
+            if (EdgeCrossXZ(point, v1, v3) < 0.0f) {
+                ComputeTriangleNormal(&normal, v0, v1, v3);
+            } else {
+                ComputeTriangleNormal(&normal, v1, v2, v3);
+            }
+
+            out->dist = point->y - (-DotVec(&normal, v1) + DotVec(&normal, point)) / normal.y;
+            out->kind = rec->kind;
+            out->found = &rec->plane;
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @note Address: 0x800CAFAC
+ * @note Size: 0x448
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Finds the leaf node below `node` (via FindLeafGroundHeight) whose result is
+ * closest in height to `point`, testing only children whose XZ extent
+ * contains `point`. Returns whether one was found; `out` holds it. MWCC
+ * inlines the recursion three levels deep.
+ */
+s32 FindNearestOctreeNode(OctreeNode *node, Vec *point, FoundNodeResult *out) {
+    FoundNodeResult tmp;
+    s32 found;
+    s32 i;
+
+    if (OCTREE_IS_LEAF(node)) {
+        return FindLeafGroundHeight(node, point, out);
+    }
+    found = 0;
+    tmp.dist = out->dist;
+    for (i = 0; i < 8; i++) {
+        OctreeNode *child = node->children[i];
+
+        if (child != NULL && point->x >= child->min.x && point->x <= child->max.x &&
+            point->z >= child->min.z && point->z <= child->max.z &&
+            FindNearestOctreeNode(child, point, &tmp) && fabsf(tmp.dist - point->y) < fabsf(out->dist - point->y)) {
+            found = 1;
+            *out = tmp;
+        }
+    }
+    return found;
+}
+
+/**
+ * @note Address: 0x800CAEE0
+ * @note Size: 0xCC
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Returns 1 if the segment `ptA`->`ptB` hits a face in one of the leaves
+ * listed from `leaves` (FindSegmentFaceHitInLeaf, first hit wins), caching that face's
+ * plane and kind in `root` and storing the hit point in `*outHit`;
+ * otherwise 0.
+ */
+s32 SegmentHitsLeafFaces(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *ptB, Vec *outHit) {
+    OctreeNode *node = leaves;
+    Vec delta;
+
+    SubVec(&delta, ptB, ptA);
+
+    while (node != NULL) {
+        OctreeFace *found = FindSegmentFaceHitInLeaf(node, ptA, &delta, outHit);
+
+        if (found != NULL) {
+            root->cachedPlane.normal.x = found->plane.normal.x;
+            root->cachedPlane.normal.y = found->plane.normal.y;
+            root->cachedPlane.normal.z = found->plane.normal.z;
+            root->cachedPlane.d = found->plane.d;
+            root->cachedKind = found->kind;
+            return 1;
+        }
+
+        node = node->next;
+    }
+
+    return 0;
+}
+
+/**
+ * @note Address: 0x800CA310
+ * @note Size: 0xBD0
+ * @note Match: 97.86% (fuzzy)
+ *
+ * Returns the first face of `leaf` (triangles, then quads) that the
+ * segment from `ptA` along `delta` crosses from the front, storing the
+ * crossing point in `*outHit`; NULL if none. Near-parallel faces
+ * (|dot(normal, delta)| < 1e-7) and crossings outside t in [0, 1] (with
+ * 1e-7 slack) are skipped. A quad with `quadFallbackFlags` bit 0 that
+ * fails the quad test retries as its sub-triangles (v1,v2,v3) and
+ * (v3,v0,v1), each against its own ComputeTriangleNormal plane.
+ *
+ * NonMatching: register numbering around the inlined IsInsidePolygon.
+ */
+OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec *outHit) {
+    OctreeFace *face;
+    OctreeVertex *vertices;
+    Vec *verts[4];
+    Vec hit;
+    s32 i;
+
+    face = leaf->tris;
+    for (i = 0; i < leaf->triCount; i++, face++) {
+        f32 dnd = DotVec(delta, &face->plane.normal);
+        f32 t;
+
+        if (fabsf(dnd) < 1e-7f) {
+            continue;
+        }
+        if (dnd > 0.0f) {
+            continue;
+        }
+        t = -(face->plane.d + DotVec(ptA, &face->plane.normal)) / dnd;
+        if (t < -1e-7f) {
+            continue;
+        }
+        if (t > 1.0000001f) {
+            continue;
+        }
+        vertices = leaf->vertices;
+        verts[0] = &vertices[face->vtxIndex[0]].pos;
+        verts[1] = &vertices[face->vtxIndex[1]].pos;
+        verts[2] = &vertices[face->vtxIndex[2]].pos;
+        ScaleAddVec(&hit, delta, t, ptA);
+        if (IsInsidePolygon(&face->plane.normal, &hit, verts, 3)) {
+            *outHit = hit;
+            return face;
+        }
+    }
+
+    face = leaf->quads;
+    for (i = 0; i < leaf->quadCount; i++, face++) {
+        f32 dnd = DotVec(delta, &face->plane.normal);
+        f32 t;
+
+        if (fabsf(dnd) < 1e-7f) {
+            continue;
+        }
+        if (dnd > 0.0f) {
+            continue;
+        }
+        t = -(face->plane.d + DotVec(ptA, &face->plane.normal)) / dnd;
+        if (t < -1e-7f) {
+            continue;
+        }
+        if (t > 1.0000001f) {
+            continue;
+        }
+        vertices = leaf->vertices;
+        verts[0] = &vertices[face->vtxIndex[0]].pos;
+        verts[1] = &vertices[face->vtxIndex[1]].pos;
+        verts[2] = &vertices[face->vtxIndex[2]].pos;
+        verts[3] = &vertices[face->vtxIndex[3]].pos;
+        ScaleAddVec(&hit, delta, t, ptA);
+        if (IsInsidePolygon(&face->plane.normal, &hit, verts, 4)) {
+            *outHit = hit;
+            return face;
+        }
+
+        if (face->quadFallbackFlags & 1) {
+            Vec normal;
+
+            ComputeTriangleNormal(&normal, verts[1], verts[2], verts[3]);
+            dnd = DotVec(delta, &normal);
+            if (fabsf(dnd) >= 1e-7f && dnd <= 0.0f) {
+                t = -(-DotVec(&normal, verts[1]) + DotVec(ptA, &normal)) / dnd;
+                if (t >= -1e-7f && t <= 1.0000001f) {
+                    ScaleAddVec(&hit, delta, t, ptA);
+                    if (IsInsidePolygon(&normal, &hit, &verts[1], 3)) {
+                        *outHit = hit;
+                        return face;
+                    }
+                }
+            }
+
+            ComputeTriangleNormal(&normal, verts[3], verts[0], verts[1]);
+            dnd = DotVec(delta, &normal);
+            if (fabsf(dnd) >= 1e-7f && dnd <= 0.0f) {
+                t = -(-DotVec(&normal, verts[0]) + DotVec(ptA, &normal)) / dnd;
+                if (t >= -1e-7f && t <= 1.0000001f) {
+                    ScaleAddVec(&hit, delta, t, ptA);
+                    verts[2] = verts[3];
+                    if (IsInsidePolygon(&normal, &hit, verts, 3)) {
+                        *outHit = hit;
+                        return face;
+                    }
+                }
+            }
+        }
+    }
+
+    return NULL;
+}
+
+/**
+ * @note Address: 0x800CA24C
+ * @note Size: 0xC4
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Returns the list of leaves below `root` overlapping the box spanned by
+ * the two points `ptA` and `ptB`, in either order.
+ */
+OctreeNode *CollectLeavesInBox(OctreeRoot *root, Vec *ptA, Vec *ptB) {
+    Vec box[2];
+    Vec *min = &box[0];
+    Vec *max = &box[1];
+    OctreeNode *list = NULL;
+
+    *min = *ptA;
+    *max = *ptB;
+    if (min->x > max->x) {
+        min->x = ptB->x;
+        max->x = ptA->x;
+    }
+    if (min->y > max->y) {
+        min->y = ptB->y;
+        max->y = ptA->y;
+    }
+    if (min->z > max->z) {
+        min->z = ptB->z;
+        max->z = ptA->z;
+    }
+    CollectGroundProbeLeavesInBox(&root->node, box, &list);
+    return list;
+}
+
+/**
+ * @note Address: 0x800C9F34
+ * @note Size: 0x2A8
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Pushes every leaf below `node` whose box overlaps `box` onto `*listHead`
+ * (linked through `next`). MWCC inlines the recursion three levels deep.
+ */
+void CollectGroundProbeLeavesInBox(OctreeNode *node, Vec *box, OctreeNode **listHead) {
+    OctreeNode *child;
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        child = node->children[i];
+        if (child != NULL && CheckAabbOverlap(box, &child->min, &child->max)) {
+            if (child->isLeaf != 0) {
+                child->next = *listHead;
+                *listHead = child;
+            } else {
+                CollectGroundProbeLeavesInBox(child, box, listHead);
+            }
+        }
+    }
+}
+
+/**
+ * @note Address: 0x800C99F0
+ * @note Size: 0x544
+ * @note Match: 99.04% (fuzzy)
+ *
+ * Returns the face of `leaf` (triangles, then quads) nearest to `point`
+ * whose plane distance beats |*outDist| and whose projection of `point`
+ * onto its plane lies inside it, storing that signed distance in
+ * `*outDist`. Returns NULL if none does.
+ *
+ * NonMatching: register numbering around the inlined IsInsidePolygon.
+ */
+OctreeFace *FindNearestFaceInLeaf(OctreeNode *leaf, Vec *point, f32 *outDist) {
+    f32 best = fabsf(*outDist);
+    OctreeFace *found = NULL;
+    Vec *verts[4];
+    Vec proj;
+    s32 i;
+    OctreeFace *face;
+
+    face = leaf->tris;
+    for (i = 0; i < leaf->triCount; i++, face++) {
+        f32 dist = face->plane.d + DotVec(&face->plane.normal, point);
+
+        if (fabsf(dist) < best) {
+            OctreeVertex *vertices = leaf->vertices;
+
+            ScaleAddVec(&proj, &face->plane.normal, -dist, point);
+            verts[0] = &vertices[face->vtxIndex[0]].pos;
+            verts[1] = &vertices[face->vtxIndex[1]].pos;
+            verts[2] = &vertices[face->vtxIndex[2]].pos;
+            if (IsInsidePolygon(&face->plane.normal, &proj, verts, 3)) {
+                best = fabsf(dist);
+                *outDist = dist;
+                found = face;
+            }
+        }
+    }
+
+    face = leaf->quads;
+    for (i = 0; i < leaf->quadCount; i++, face++) {
+        f32 dist = face->plane.d + DotVec(&face->plane.normal, point);
+
+        if (fabsf(dist) < best) {
+            OctreeVertex *vertices = leaf->vertices;
+
+            ScaleAddVec(&proj, &face->plane.normal, -dist, point);
+            verts[0] = &vertices[face->vtxIndex[0]].pos;
+            verts[1] = &vertices[face->vtxIndex[1]].pos;
+            verts[2] = &vertices[face->vtxIndex[2]].pos;
+            verts[3] = &vertices[face->vtxIndex[3]].pos;
+            if (IsInsidePolygon(&face->plane.normal, &proj, verts, 4)) {
+                best = fabsf(dist);
+                *outDist = dist;
+                found = face;
+            }
+        }
+    }
+
+    return found;
+}
+
+/**
+ * @note Address: 0x800C98EC
+ * @note Size: 0x104
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Finds the face nearest to `point` among the leaves listed from `leaves`
+ * (FindNearestFaceInLeaf per leaf, smallest |distance| wins). Caches the winner's
+ * plane and kind in `root` and returns the cached plane, or NULL if no
+ * face qualified; `*outDist`, if given, receives the signed distance.
+ */
+Plane *FindNearestFaceInLeaves(OctreeRoot *root, OctreeNode *leaves, void *point, f32 *outDist) {
+    OctreeNode *node = leaves;
+    f32 best = FLT_MAX;
+
+    while (node != NULL) {
+        f32 dist = best;
+        OctreeFace *found = FindNearestFaceInLeaf(node, point, &dist);
+
+        if (found != NULL && fabsf(best) > fabsf(dist)) {
+            best = dist;
+            root->cachedPlane.normal.x = found->plane.normal.x;
+            root->cachedPlane.normal.y = found->plane.normal.y;
+            root->cachedPlane.normal.z = found->plane.normal.z;
+            root->cachedPlane.d = found->plane.d;
+            root->cachedKind = found->kind;
+        }
+
+        node = node->next;
+    }
+
+    if (best < FLT_MAX) {
+        if (outDist != NULL) {
+            *outDist = best;
+        }
+        return &root->cachedPlane;
+    }
+    return NULL;
+}
+
+/**
+ * @note Address: 0x800C98C0
+ * @note Size: 0x2C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Sets GQR6, then culls the octree. The asm block names r7 for the scratch
+ * value, as retail does.
+ */
+void SetGqr6AndCullOctree(OctreeRoot *root, s32 planeCount, Plane *planes, IndexedElementArray *out) {
+    asm {
+        lis r7, 0x0e07
+        addi r0, r7, 0x0e07
+        mtspr GQR6, r0
+    }
+    CullOctreeMeshFaces(&root->node, planeCount, planes, out);
+}
+
+/**
+ * @note Address: 0x800C9674
+ * @note Size: 0x154
+ *
+ * Sutherland-Hodgman clip of the `count`-vertex polygon `in` against one
+ * plane, keeping the side where dot(pos, normal) + d >= 0. Crossing edges
+ * emit a vertex lerped in position and in its s16 normal (quantized
+ * through GQR6, which SetGqr6AndCullOctree sets up). Returns the vertex count
+ * written to `out`.
+ *
+ * NonMatching: register numbering, and retail loads the 0.0 before
+ * plane->d at entry (2 instructions).
+ */
+/* Retail calls this out of line. */
+#pragma dont_inline on
+s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex *out) {
+    ClipVertex *cur = &in[count - 1];
+    f32 dist = DotVec(&cur->pos, &plane->normal);
+    f32 distPrev = dist;
+    BOOL insidePrev = plane->d + dist >= 0.0f;
+    s32 outCount = 0;
+    s32 i;
+
+    for (i = 0; i < count; i++, in++) {
+        ClipVertex *prev = cur;
+        BOOL inside;
+
+        cur = in;
+        dist = DotVec(&cur->pos, &plane->normal);
+        inside = plane->d + dist >= 0.0f;
+
+        if (insidePrev) {
+            *out++ = *prev;
+            outCount++;
+        }
+        if (insidePrev != inside) {
+            f32 t = (plane->d + distPrev) / (distPrev - dist);
+
+            LerpVec(&out->pos, &prev->pos, &in->pos, t);
+            LerpS16VecGQR6(&out->normal.x, &prev->normal.x, &in->normal.x, t);
+            out++;
+            outCount++;
+        }
+        distPrev = dist;
+        insidePrev = inside;
+    }
+    return outCount;
+}
+#pragma dont_inline reset
 
 /**
  * @note Address: 0x800C91EC
@@ -464,659 +904,222 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
 }
 
 /**
- * @note Address: 0x800C9674
- * @note Size: 0x154
- *
- * Sutherland-Hodgman clip of the `count`-vertex polygon `in` against one
- * plane, keeping the side where dot(pos, normal) + d >= 0. Crossing edges
- * emit a vertex lerped in position and in its s16 normal (quantized
- * through GQR6, which SetGqr6AndCullOctree sets up). Returns the vertex count
- * written to `out`.
- *
- * NonMatching: register numbering, and retail loads the 0.0 before
- * plane->d at entry (2 instructions).
- */
-s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex *out) {
-    ClipVertex *cur = &in[count - 1];
-    f32 dist = DotVec(&cur->pos, &plane->normal);
-    f32 distPrev = dist;
-    BOOL insidePrev = plane->d + dist >= 0.0f;
-    s32 outCount = 0;
-    s32 i;
-
-    for (i = 0; i < count; i++, in++) {
-        ClipVertex *prev = cur;
-        BOOL inside;
-
-        cur = in;
-        dist = DotVec(&cur->pos, &plane->normal);
-        inside = plane->d + dist >= 0.0f;
-
-        if (insidePrev) {
-            *out++ = *prev;
-            outCount++;
-        }
-        if (insidePrev != inside) {
-            f32 t = (plane->d + distPrev) / (distPrev - dist);
-
-            LerpVec(&out->pos, &prev->pos, &in->pos, t);
-            LerpS16VecGQR6(&out->normal.x, &prev->normal.x, &in->normal.x, t);
-            out++;
-            outCount++;
-        }
-        distPrev = dist;
-        insidePrev = inside;
-    }
-    return outCount;
-}
-
-/**
- * @note Address: 0x800C98C0
- * @note Size: 0x2C
+ * @note Address: 0x800C7AFC
+ * @note Size: 0x16F0
  * @note Match: 100.00% (fuzzy)
  *
- * Sets GQR6, then culls the octree. The asm block names r7 for the scratch
- * value, as retail does.
+ * Appends the visible faces of every leaf below `node` whose box is not
+ * fully outside the planes. MWCC inlines the recursion one level deep.
  */
-void SetGqr6AndCullOctree(OctreeRoot *root, s32 planeCount, Plane *planes, IndexedElementArray *out) {
-    asm {
-        lis r7, 0x0e07
-        addi r0, r7, 0x0e07
-        mtspr GQR6, r0
-    }
-    CullOctreeMeshFaces(&root->node, planeCount, planes, out);
-}
-
-/**
- * @note Address: 0x800C98EC
- * @note Size: 0x104
- * @note Match: 100.00% (fuzzy)
- *
- * Finds the face nearest to `point` among the leaves listed from `leaves`
- * (FindNearestFaceInLeaf per leaf, smallest |distance| wins). Caches the winner's
- * plane and kind in `root` and returns the cached plane, or NULL if no
- * face qualified; `*outDist`, if given, receives the signed distance.
- */
-Plane *FindNearestFaceInLeaves(OctreeRoot *root, OctreeNode *leaves, void *point, f32 *outDist) {
-    OctreeNode *node = leaves;
-    f32 best = FLT_MAX;
-
-    while (node != NULL) {
-        f32 dist = best;
-        OctreeFace *found = FindNearestFaceInLeaf(node, point, &dist);
-
-        if (found != NULL && fabsf(best) > fabsf(dist)) {
-            best = dist;
-            root->cachedPlane.normal.x = found->plane.normal.x;
-            root->cachedPlane.normal.y = found->plane.normal.y;
-            root->cachedPlane.normal.z = found->plane.normal.z;
-            root->cachedPlane.d = found->plane.d;
-            root->cachedKind = found->kind;
-        }
-
-        node = node->next;
-    }
-
-    if (best < FLT_MAX) {
-        if (outDist != NULL) {
-            *outDist = best;
-        }
-        return &root->cachedPlane;
-    }
-    return NULL;
-}
-
-/* Whether `p` lies inside the convex polygon `verts` (`count` vertices),
- * both projected onto the two axes along which the polygon's `normal` is
- * smallest (the 2D cross product of every edge with `p` must not exceed
- * 1e-7). MWCC fully unrolls the edge loop for a triangle and unrolls it
- * twice for a quad. */
-static inline BOOL IsInsidePolygon(Vec *normal, Vec *p, Vec **verts, s32 count) {
-    f32 ax = fabsf(normal->x);
-    f32 ay = fabsf(normal->y);
-    f32 az = fabsf(normal->z);
-    s32 axis, a, b;
-    s32 k;
-    Point2 pt, prev, cur;
-
-    if (ax > ay) {
-        axis = (ax > az) ? 0 : 2;
-    } else {
-        axis = (ay > az) ? 1 : 2;
-    }
-    if (((f32 *) normal)[axis] > 0.0f) {
-        a = sAxisPairs[axis][0];
-        b = sAxisPairs[axis][1];
-    } else {
-        a = sAxisPairs[axis][1];
-        b = sAxisPairs[axis][0];
-    }
-
-    cur.x = (&verts[count - 1]->x)[a];
-    cur.y = (&verts[count - 1]->x)[b];
-    pt.x = (&p->x)[a];
-    pt.y = (&p->x)[b];
-    for (k = 0; k < count; k++) {
-        prev = cur;
-        cur.x = (&verts[k]->x)[a];
-        cur.y = (&verts[k]->x)[b];
-        if ((cur.x - prev.x) * (pt.y - prev.y) - (cur.y - prev.y) * (pt.x - prev.x) > 1e-7f) {
-            return FALSE;
-        }
-    }
-    return TRUE;
-}
-
-/**
- * @note Address: 0x800C99F0
- * @note Size: 0x544
- * @note Match: 99.04% (fuzzy)
- *
- * Returns the face of `leaf` (triangles, then quads) nearest to `point`
- * whose plane distance beats |*outDist| and whose projection of `point`
- * onto its plane lies inside it, storing that signed distance in
- * `*outDist`. Returns NULL if none does.
- *
- * NonMatching: register numbering around the inlined IsInsidePolygon.
- */
-OctreeFace *FindNearestFaceInLeaf(OctreeNode *leaf, Vec *point, f32 *outDist) {
-    f32 best = fabsf(*outDist);
-    OctreeFace *found = NULL;
-    Vec *verts[4];
-    Vec proj;
-    s32 i;
-    OctreeFace *face;
-
-    face = leaf->tris;
-    for (i = 0; i < leaf->triCount; i++, face++) {
-        f32 dist = face->plane.d + DotVec(&face->plane.normal, point);
-
-        if (fabsf(dist) < best) {
-            OctreeVertex *vertices = leaf->vertices;
-
-            ScaleAddVec(&proj, &face->plane.normal, -dist, point);
-            verts[0] = &vertices[face->vtxIndex[0]].pos;
-            verts[1] = &vertices[face->vtxIndex[1]].pos;
-            verts[2] = &vertices[face->vtxIndex[2]].pos;
-            if (IsInsidePolygon(&face->plane.normal, &proj, verts, 3)) {
-                best = fabsf(dist);
-                *outDist = dist;
-                found = face;
-            }
-        }
-    }
-
-    face = leaf->quads;
-    for (i = 0; i < leaf->quadCount; i++, face++) {
-        f32 dist = face->plane.d + DotVec(&face->plane.normal, point);
-
-        if (fabsf(dist) < best) {
-            OctreeVertex *vertices = leaf->vertices;
-
-            ScaleAddVec(&proj, &face->plane.normal, -dist, point);
-            verts[0] = &vertices[face->vtxIndex[0]].pos;
-            verts[1] = &vertices[face->vtxIndex[1]].pos;
-            verts[2] = &vertices[face->vtxIndex[2]].pos;
-            verts[3] = &vertices[face->vtxIndex[3]].pos;
-            if (IsInsidePolygon(&face->plane.normal, &proj, verts, 4)) {
-                best = fabsf(dist);
-                *outDist = dist;
-                found = face;
-            }
-        }
-    }
-
-    return found;
-}
-
-/**
- * @note Address: 0x800CA1DC
- * @note Size: 0x70
- * @note Match: 100.00% (fuzzy)
- *
- * AABB overlap test: `box` is a {min, max} pair. Inline, so
- * CollectGroundProbeLeavesInBox inlines it and MWCC emits the out-of-line
- * copy, which the walker's deepest inlined level calls, right after it.
- */
-inline BOOL CheckAabbOverlap(Vec *box, Vec *otherMin, Vec *otherMax) {
-    if (box[0].x > otherMax->x || box[0].y > otherMax->y || box[0].z > otherMax->z || box[1].x < otherMin->x ||
-        box[1].y < otherMin->y || box[1].z < otherMin->z) {
-        return FALSE;
-    }
-    return TRUE;
-}
-
-/**
- * @note Address: 0x800C9F34
- * @note Size: 0x2A8
- * @note Match: 100.00% (fuzzy)
- *
- * Pushes every leaf below `node` whose box overlaps `box` onto `*listHead`
- * (linked through `next`). MWCC inlines the recursion three levels deep.
- */
-void CollectGroundProbeLeavesInBox(OctreeNode *node, Vec *box, OctreeNode **listHead) {
+void CullOctreeMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, IndexedElementArray *out) {
     OctreeNode *child;
-    s32 i;
-
-    for (i = 0; i < 8; i++) {
-        child = node->children[i];
-        if (child != NULL && CheckAabbOverlap(box, &child->min, &child->max)) {
-            if (child->isLeaf != 0) {
-                child->next = *listHead;
-                *listHead = child;
-            } else {
-                CollectGroundProbeLeavesInBox(child, box, listHead);
-            }
-        }
-    }
-}
-
-/**
- * @note Address: 0x800CA24C
- * @note Size: 0xC4
- * @note Match: 100.00% (fuzzy)
- *
- * Returns the list of leaves below `root` overlapping the box spanned by
- * the two points `ptA` and `ptB`, in either order.
- */
-OctreeNode *CollectLeavesInBox(OctreeRoot *root, Vec *ptA, Vec *ptB) {
-    Vec box[2];
-    Vec *min = &box[0];
-    Vec *max = &box[1];
-    OctreeNode *list = NULL;
-
-    *min = *ptA;
-    *max = *ptB;
-    if (min->x > max->x) {
-        min->x = ptB->x;
-        max->x = ptA->x;
-    }
-    if (min->y > max->y) {
-        min->y = ptB->y;
-        max->y = ptA->y;
-    }
-    if (min->z > max->z) {
-        min->z = ptB->z;
-        max->z = ptA->z;
-    }
-    CollectGroundProbeLeavesInBox(&root->node, box, &list);
-    return list;
-}
-
-/**
- * @note Address: 0x800CA310
- * @note Size: 0xBD0
- * @note Match: 97.86% (fuzzy)
- *
- * Returns the first face of `leaf` (triangles, then quads) that the
- * segment from `ptA` along `delta` crosses from the front, storing the
- * crossing point in `*outHit`; NULL if none. Near-parallel faces
- * (|dot(normal, delta)| < 1e-7) and crossings outside t in [0, 1] (with
- * 1e-7 slack) are skipped. A quad with `quadFallbackFlags` bit 0 that
- * fails the quad test retries as its sub-triangles (v1,v2,v3) and
- * (v3,v0,v1), each against its own ComputeTriangleNormal plane.
- *
- * NonMatching: register numbering around the inlined IsInsidePolygon.
- */
-OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec *outHit) {
-    OctreeFace *face;
-    OctreeVertex *vertices;
-    Vec *verts[4];
-    Vec hit;
-    s32 i;
-
-    face = leaf->tris;
-    for (i = 0; i < leaf->triCount; i++, face++) {
-        f32 dnd = DotVec(delta, &face->plane.normal);
-        f32 t;
-
-        if (fabsf(dnd) < 1e-7f) {
-            continue;
-        }
-        if (dnd > 0.0f) {
-            continue;
-        }
-        t = -(face->plane.d + DotVec(ptA, &face->plane.normal)) / dnd;
-        if (t < -1e-7f) {
-            continue;
-        }
-        if (t > 1.0000001f) {
-            continue;
-        }
-        vertices = leaf->vertices;
-        verts[0] = &vertices[face->vtxIndex[0]].pos;
-        verts[1] = &vertices[face->vtxIndex[1]].pos;
-        verts[2] = &vertices[face->vtxIndex[2]].pos;
-        ScaleAddVec(&hit, delta, t, ptA);
-        if (IsInsidePolygon(&face->plane.normal, &hit, verts, 3)) {
-            *outHit = hit;
-            return face;
-        }
-    }
-
-    face = leaf->quads;
-    for (i = 0; i < leaf->quadCount; i++, face++) {
-        f32 dnd = DotVec(delta, &face->plane.normal);
-        f32 t;
-
-        if (fabsf(dnd) < 1e-7f) {
-            continue;
-        }
-        if (dnd > 0.0f) {
-            continue;
-        }
-        t = -(face->plane.d + DotVec(ptA, &face->plane.normal)) / dnd;
-        if (t < -1e-7f) {
-            continue;
-        }
-        if (t > 1.0000001f) {
-            continue;
-        }
-        vertices = leaf->vertices;
-        verts[0] = &vertices[face->vtxIndex[0]].pos;
-        verts[1] = &vertices[face->vtxIndex[1]].pos;
-        verts[2] = &vertices[face->vtxIndex[2]].pos;
-        verts[3] = &vertices[face->vtxIndex[3]].pos;
-        ScaleAddVec(&hit, delta, t, ptA);
-        if (IsInsidePolygon(&face->plane.normal, &hit, verts, 4)) {
-            *outHit = hit;
-            return face;
-        }
-
-        if (face->quadFallbackFlags & 1) {
-            Vec normal;
-
-            ComputeTriangleNormal(&normal, verts[1], verts[2], verts[3]);
-            dnd = DotVec(delta, &normal);
-            if (fabsf(dnd) >= 1e-7f && dnd <= 0.0f) {
-                t = -(-DotVec(&normal, verts[1]) + DotVec(ptA, &normal)) / dnd;
-                if (t >= -1e-7f && t <= 1.0000001f) {
-                    ScaleAddVec(&hit, delta, t, ptA);
-                    if (IsInsidePolygon(&normal, &hit, &verts[1], 3)) {
-                        *outHit = hit;
-                        return face;
-                    }
-                }
-            }
-
-            ComputeTriangleNormal(&normal, verts[3], verts[0], verts[1]);
-            dnd = DotVec(delta, &normal);
-            if (fabsf(dnd) >= 1e-7f && dnd <= 0.0f) {
-                t = -(-DotVec(&normal, verts[0]) + DotVec(ptA, &normal)) / dnd;
-                if (t >= -1e-7f && t <= 1.0000001f) {
-                    ScaleAddVec(&hit, delta, t, ptA);
-                    verts[2] = verts[3];
-                    if (IsInsidePolygon(&normal, &hit, verts, 3)) {
-                        *outHit = hit;
-                        return face;
-                    }
-                }
-            }
-        }
-    }
-
-    return NULL;
-}
-
-/**
- * @note Address: 0x800CAEE0
- * @note Size: 0xCC
- * @note Match: 100.00% (fuzzy)
- *
- * Returns 1 if the segment `ptA`->`ptB` hits a face in one of the leaves
- * listed from `leaves` (FindSegmentFaceHitInLeaf, first hit wins), caching that face's
- * plane and kind in `root` and storing the hit point in `*outHit`;
- * otherwise 0.
- */
-s32 SegmentHitsLeafFaces(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *ptB, Vec *outHit) {
-    OctreeNode *node = leaves;
-    Vec delta;
-
-    SubVec(&delta, ptB, ptA);
-
-    while (node != NULL) {
-        OctreeFace *found = FindSegmentFaceHitInLeaf(node, ptA, &delta, outHit);
-
-        if (found != NULL) {
-            root->cachedPlane.normal.x = found->plane.normal.x;
-            root->cachedPlane.normal.y = found->plane.normal.y;
-            root->cachedPlane.normal.z = found->plane.normal.z;
-            root->cachedPlane.d = found->plane.d;
-            root->cachedKind = found->kind;
-            return 1;
-        }
-
-        node = node->next;
-    }
-
-    return 0;
-}
-
-/**
- * @note Address: 0x800CAFAC
- * @note Size: 0x448
- * @note Match: 100.00% (fuzzy)
- *
- * Finds the leaf node below `node` (via FindLeafGroundHeight) whose result is
- * closest in height to `point`, testing only children whose XZ extent
- * contains `point`. Returns whether one was found; `out` holds it. MWCC
- * inlines the recursion three levels deep.
- */
-s32 FindNearestOctreeNode(OctreeNode *node, Vec *point, FoundNodeResult *out) {
-    FoundNodeResult tmp;
-    s32 found;
-    s32 i;
 
     if (OCTREE_IS_LEAF(node)) {
-        return FindLeafGroundHeight(node, point, out);
+        AppendVisibleMeshFaces(node, planeCount, planes, out);
+        return;
     }
-    found = 0;
-    tmp.dist = out->dist;
+    if ((child = node->children[0]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+        CullOctreeMeshFaces(child, planeCount, planes, out);
+    }
+    if ((child = node->children[1]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+        CullOctreeMeshFaces(child, planeCount, planes, out);
+    }
+    if ((child = node->children[2]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+        CullOctreeMeshFaces(child, planeCount, planes, out);
+    }
+    if ((child = node->children[3]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+        CullOctreeMeshFaces(child, planeCount, planes, out);
+    }
+    if ((child = node->children[4]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+        CullOctreeMeshFaces(child, planeCount, planes, out);
+    }
+    if ((child = node->children[5]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+        CullOctreeMeshFaces(child, planeCount, planes, out);
+    }
+    if ((child = node->children[6]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+        CullOctreeMeshFaces(child, planeCount, planes, out);
+    }
+    if ((child = node->children[7]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
+        CullOctreeMeshFaces(child, planeCount, planes, out);
+    }
+}
+
+/**
+ * @note Address: 0x800C7A3C
+ * @note Size: 0xC0
+ * @note Match: 95.50% (fuzzy)
+ *
+ * Moves a sphere of `radius` from `pos` by `move` through the octree below
+ * `root`. If it ends up penetrating any faces, stores the summed push out
+ * of them in `push` and returns TRUE.
+ *
+ * NonMatching: retail schedules both of `pos`'s AddVec loads before
+ * `move`'s.
+ */
+BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32 radius) {
+    SphereSweep query;
+
+    query.start = *pos;
+    query.move = *move;
+    AddVec(&query.end, pos, move);
+    query.push.x = query.push.y = query.push.z = 0.0f;
+    query.radius = radius;
+    if (PushSphereOutOfOctreeNode(&root->node, &query)) {
+        *push = query.push;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/**
+ * @note Address: 0x800C74C8
+ * @note Size: 0x574
+ * @note Match: 92.38% (fuzzy)
+ *
+ * For every face of leaf `node` the query's sphere moves toward and ends
+ * up penetrating (its end point within `radius` of the face's plane, and
+ * projecting inside the face), adds the push back out along the face
+ * normal to `query->push`. A quad is tested as triangles (v0,v1,v3) and
+ * (v2,v1,v3). Returns the number of faces hit.
+ *
+ * NonMatching: register numbering, and the second quad triangle's rebase
+ * goes through a stored Vec where retail keeps it in registers.
+ */
+s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
+    OctreeFace *face;
+    s32 hits = 0;
+    s32 count;
+    s32 i;
+
+    count = node->triCount;
+    if (count > 0) {
+        face = node->tris;
+        for (i = 0; i < count; i++, face++) {
+            f32 approach = DotVec(&face->plane.normal, &query->move);
+            f32 dist;
+            f32 depth;
+            f32 u, v, w;
+            OctreeVertex *vertices;
+            Vec *v0, *v1, *v2;
+            Vec p, e1, e2;
+
+            if (approach > 0.0f) {
+                continue;
+            }
+            dist = face->plane.d + DotVec(&face->plane.normal, &query->start);
+            if (dist < 0.0f) {
+                continue;
+            }
+            if (!(dist + approach < query->radius)) {
+                continue;
+            }
+            depth = dist + approach;
+            vertices = node->vertices;
+            v0 = &vertices[face->vtxIndex[0]].pos;
+            v1 = &vertices[face->vtxIndex[1]].pos;
+            v2 = &vertices[face->vtxIndex[2]].pos;
+            SubVec(&p, &query->end, v0);
+            SubVec(&e1, v1, v0);
+            SubVec(&e2, v2, v0);
+            ScaleAddVec(&p, &face->plane.normal, -depth, &p);
+            GetBarycentric(&p, &e1, &e2, &u, &v);
+            if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f) {
+                continue;
+            }
+            w = 1.0f - (u + v);
+            if (w < 0.0f || w > 1.0f) {
+                continue;
+            }
+            hits++;
+            ScaleAddVec(&query->push, &face->plane.normal, query->radius - depth, &query->push);
+        }
+    }
+
+    count = node->quadCount;
+    if (count > 0) {
+        face = node->quads;
+        for (i = 0; i < count; i++, face++) {
+            f32 approach = DotVec(&face->plane.normal, &query->move);
+            f32 dist;
+            f32 depth;
+            f32 u, v, w;
+            OctreeVertex *vertices;
+            Vec *v0, *v1, *v2, *v3;
+            Vec p, e1, e2, rebase;
+
+            if (approach > 0.0f) {
+                continue;
+            }
+            dist = face->plane.d + DotVec(&face->plane.normal, &query->start);
+            if (dist < 0.0f) {
+                continue;
+            }
+            if (!(dist + approach < query->radius)) {
+                continue;
+            }
+            depth = dist + approach;
+            vertices = node->vertices;
+            v0 = &vertices[face->vtxIndex[0]].pos;
+            v1 = &vertices[face->vtxIndex[1]].pos;
+            v2 = &vertices[face->vtxIndex[2]].pos;
+            v3 = &vertices[face->vtxIndex[3]].pos;
+            SubVec(&p, &query->end, v0);
+            SubVec(&e1, v1, v0);
+            SubVec(&e2, v3, v0);
+            ScaleAddVec(&p, &face->plane.normal, -depth, &p);
+            GetBarycentric(&p, &e1, &e2, &u, &v);
+            w = 1.0f - (u + v);
+            if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f || w < 0.0f || w > 1.0f) {
+                SubVec(&e1, v1, v2);
+                SubVec(&e2, v3, v2);
+                SubVec(&rebase, v0, v2);
+                AddVec(&p, &rebase, &p);
+                GetBarycentric(&p, &e1, &e2, &u, &v);
+                if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f) {
+                    continue;
+                }
+                w = 1.0f - (u + v);
+                if (w < 0.0f || w > 1.0f) {
+                    continue;
+                }
+            }
+            hits++;
+            ScaleAddVec(&query->push, &face->plane.normal, query->radius - depth, &query->push);
+        }
+    }
+    return hits;
+}
+
+/**
+ * @note Address: 0x800C711C
+ * @note Size: 0x3AC
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Returns the OR of PushSphereOutOfLeafFaces over every leaf below `node`
+ * whose box overlaps the sphere at the query's end point. MWCC inlines the
+ * recursion three levels deep.
+ */
+s32 PushSphereOutOfOctreeNode(OctreeNode *node, SphereSweep *query) {
+    s32 result;
+    s32 i;
+    f32 radius;
+
+    if (node->isLeaf != 0) {
+        return PushSphereOutOfLeafFaces(node, query);
+    }
+    radius = query->radius;
+    result = 0;
     for (i = 0; i < 8; i++) {
         OctreeNode *child = node->children[i];
 
-        if (child != NULL && point->x >= child->min.x && point->x <= child->max.x &&
-            point->z >= child->min.z && point->z <= child->max.z &&
-            FindNearestOctreeNode(child, point, &tmp) && fabsf(tmp.dist - point->y) < fabsf(out->dist - point->y)) {
-            found = 1;
-            *out = tmp;
+        if (child != NULL && query->end.x + radius >= child->min.x &&
+            query->end.x - radius <= child->max.x &&
+            query->end.y + radius >= child->min.y &&
+            query->end.y - radius <= child->max.y &&
+            query->end.z + radius >= child->min.z &&
+            query->end.z - radius <= child->max.z) {
+            result |= PushSphereOutOfOctreeNode(child, query);
         }
     }
-    return found;
-}
-
-/* Cross product of `b - a` and `pt - a` in the XZ plane: positive when
- * `pt` lies outside the edge `a`->`b`. */
-static inline f32 EdgeCrossXZ(Vec *pt, Vec *a, Vec *b) {
-    return (pt->z - a->z) * (b->x - a->x) - (pt->x - a->x) * (b->z - a->z);
-}
-
-/**
- * @note Address: 0x800CB3FC
- * @note Size: 0x354
- * @note Match: 100.00% (fuzzy)
- *
- * Ground height under `point` within octree leaf `leaf`: finds the first
- * upward-facing triangle (then quad) of the leaf whose XZ projection
- * contains the point, and stores its kind, its plane and the height of
- * that plane at the point in `out`. Returns 1 if one was found. A quad's
- * height uses the flat sub-triangle on the point's side of its v1-v3
- * diagonal (ComputeTriangleNormal), not the quad's averaged normal.
- */
-s32 FindLeafGroundHeight(OctreeNode *leaf, Vec *point, FoundNodeResult *out) {
-    OctreeVertex *vertices;
-    OctreeFace *rec;
-    s32 i, count;
-
-    count = leaf->triCount;
-    rec = leaf->tris;
-    for (i = 0; i < count; i++, rec++) {
-        Vec *v0, *v1, *v2;
-
-        if (rec->plane.normal.y <= 0.0f) {
-            continue;
-        }
-
-        vertices = leaf->vertices;
-        v0 = &vertices[rec->vtxIndex[0]].pos;
-        v1 = &vertices[rec->vtxIndex[1]].pos;
-        v2 = &vertices[rec->vtxIndex[2]].pos;
-
-        if (EdgeCrossXZ(point, v0, v1) > 1e-7f) {
-            continue;
-        }
-        if (EdgeCrossXZ(point, v1, v2) > 1e-7f) {
-            continue;
-        }
-        if (EdgeCrossXZ(point, v2, v0) > 1e-7f) {
-            continue;
-        }
-
-        out->kind = rec->kind;
-        out->dist = point->y - (rec->plane.d + DotVec(&rec->plane.normal, point)) / rec->plane.normal.y;
-        out->found = &rec->plane;
-        return 1;
-    }
-
-    count = leaf->quadCount;
-    rec = leaf->quads;
-    for (i = 0; i < count; i++, rec++) {
-        Vec *v0, *v1, *v2, *v3;
-
-        if (rec->plane.normal.y <= 0.0f) {
-            continue;
-        }
-
-        vertices = leaf->vertices;
-        v0 = &vertices[rec->vtxIndex[0]].pos;
-        v1 = &vertices[rec->vtxIndex[1]].pos;
-        v2 = &vertices[rec->vtxIndex[2]].pos;
-        v3 = &vertices[rec->vtxIndex[3]].pos;
-
-        if (EdgeCrossXZ(point, v0, v1) > 1e-7f) {
-            continue;
-        }
-        if (EdgeCrossXZ(point, v1, v2) > 1e-7f) {
-            continue;
-        }
-        if (EdgeCrossXZ(point, v2, v3) > 1e-7f) {
-            continue;
-        }
-        if (EdgeCrossXZ(point, v3, v0) > 1e-7f) {
-            continue;
-        }
-
-        {
-            Vec normal;
-
-            if (EdgeCrossXZ(point, v1, v3) < 0.0f) {
-                ComputeTriangleNormal(&normal, v0, v1, v3);
-            } else {
-                ComputeTriangleNormal(&normal, v1, v2, v3);
-            }
-
-            out->dist = point->y - (-DotVec(&normal, v1) + DotVec(&normal, point)) / normal.y;
-            out->kind = rec->kind;
-            out->found = &rec->plane;
-            return 1;
-        }
-    }
-
-    return 0;
-}
-
-/**
- * @note Address: 0x800CB750
- * @note Size: 0x110
- * @note Match: 100.00% (fuzzy)
- *
- * Finds, among the leaves listed from `leaves`, the ground plane whose
- * height at `ptA` (FindLeafGroundHeight) is closest to `ptA->y`. On
- * success, stores that height in `*outVal`, caches the plane and kind in
- * `root` and returns 1; otherwise returns 0.
- */
-s32 FindClosestGroundPlane(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, f32 *outVal) {
-    OctreeNode *node = leaves;
-    FoundNodeResult winner;
-    s32 found = 0;
-
-    winner.dist = -FLT_MAX;
-
-    while (node != NULL) {
-        FoundNodeResult scratch;
-
-        if (FindLeafGroundHeight(node, ptA, &scratch) != 0) {
-            if (fabsf(scratch.dist - ptA->y) < fabsf(winner.dist - ptA->y)) {
-                found = 1;
-                winner = scratch;
-            }
-        }
-
-        node = node->next;
-    }
-
-    if (found) {
-        *outVal = winner.dist;
-        root->cachedPlane.normal.x = winner.found->normal.x;
-        root->cachedPlane.normal.y = winner.found->normal.y;
-        root->cachedPlane.normal.z = winner.found->normal.z;
-        root->cachedPlane.d = winner.found->d;
-        root->cachedKind = winner.kind;
-        return 1;
-    }
-
-    return 0;
-}
-
-/**
- * @note Address: 0x800CB860
- * @note Size: 0x78
- * @note Match: 100.00% (fuzzy)
- *
- * Finds the ground plane under `point` (FindNearestOctreeNode). On
- * success, copies it into the shared `g_octreeHitPlane` plane, caches its kind
- * in `root` and returns that plane; returns NULL on failure.
- */
-Plane *FindNearestNodeAndCacheResult(OctreeRoot *root, void *point) {
-    FoundNodeResult out;
-
-    out.dist = -FLT_MAX;
-
-    if (FindNearestOctreeNode(&root->node, point, &out) != 0) {
-        Plane *found = out.found;
-
-        g_octreeHitPlane.normal.x = found->normal.x;
-        g_octreeHitPlane.normal.y = found->normal.y;
-        g_octreeHitPlane.normal.z = found->normal.z;
-        g_octreeHitPlane.d = found->d;
-        root->cachedKind = out.kind;
-        return &g_octreeHitPlane;
-    }
-    return NULL;
-}
-
-/**
- * @note Address: 0x800CB8D8
- * @note Size: 0x98
- * @note Match: 100.00% (fuzzy)
- *
- * Finds the ground plane under `point` (FindNearestOctreeNode). On
- * success, stores its height at `point` in `*outDist`, caches the plane
- * and kind in `root` and returns 1; returns 0 on failure.
- */
-s32 FindNearestNodeAndStoreResult(OctreeRoot *root, void *point, f32 *outDist) {
-    FoundNodeResult out;
-
-    out.dist = -FLT_MAX;
-
-    if (FindNearestOctreeNode(&root->node, point, &out) != 0) {
-        *outDist = out.dist;
-        root->cachedPlane.normal.x = out.found->normal.x;
-        root->cachedPlane.normal.y = out.found->normal.y;
-        root->cachedPlane.normal.z = out.found->normal.z;
-        root->cachedPlane.d = out.found->d;
-        root->cachedKind = out.kind;
-        return 1;
-    }
-    return 0;
+    return result;
 }

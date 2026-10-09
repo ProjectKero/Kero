@@ -25,9 +25,6 @@
 #include "game/SpinMotion.h"
 #include "game/MathConstants.h"
 
-
-#pragma defer_codegen on
-
 /**
  * @note Address: 0x8002B944
  * @note Size: 0x48

@@ -190,7 +190,44 @@ s16 g_controllerIconPositions[6][2] = {
     {70, 358}, {250, 358}, {430, 358}, {70, 380}, {250, 380}, {430, 380},
 };
 
-#pragma defer_codegen on
+/* Fundamental UI quad primitive, see game/DrawQuad.c. */
+/* g_languagePreviewStrings: real EFIGS preview-sentence table, .data:0x8016A340
+ * (see game/LanguageSelectMenu.c/game/DrawText.c's own comments - only
+ * slots 0/1 are ever reachable from this shipped build's selector). */
+
+
+/* Shared message/UI GX-state blob (.bss/.data:0x8029A810, 0x1420 bytes,
+ * already used this way by SetChannelParams/RenderEngine.c - see
+ * those files' own comments). This function reaches into 2 sub-regions
+ * whose exact field layout isn't independently confirmed yet: a small
+ * struct at +0x1D0 (dereferenced twice more, ending in a single byte
+ * write) and a 10-entry array of unidentified purpose passed to
+ * SetDrawItemList. */
+/* real 1-arg signature CONFIRMED via ground-truth disasm of both this
+ * function's own 2 call sites (0x80023574/0x8002357C) and the callee's own
+ * body (game/RenderPipeline.c's landed SetDrawItemList, real address
+ * 0x8013069C): the callee only ever reads r3 (`list`) - internally doing
+ * `mr r4,r3` itself for its own use - and neither real call site here
+ * loads r4 with anything meaningful before the `bl`; the first call's r4
+ * is just `sub` left over from the immediately-preceding unrelated
+ * `stb r0,5(r4)` write, and the second call doesn't touch r4 at all. What
+ * was previously guessed as a real 2nd argument is dead-register noise,
+ * the same K&R-dead-register shape this project has hit before (see
+ * kero_no_kr_functions memory) - not a real parameter. */
+
+/* Real render-state-reset-and-draw primitive, landed in
+ * game/DrawGradientQuad.c - see that file's own comment. Declared in
+ * game/DrawGradientQuad.h. */
+
+/* Real text-specific render-state prep, landed in
+ * game/BindTextRenderState.c - see that file's own comment. */
+
+/* The g_languageSelect*Rects arrays (game/FrontEndLayout.h) decode as
+ * TexturedRects: sane {x0,y0,x1,y1} screen coordinates followed by
+ * {u0,v0,u1,v1} in 0-16384 fixed point. The 2 background panels share the
+ * position {202,46,442,94} and differ only in their U half (0-7680 vs
+ * 7680-15360 of a shared atlas strip), consistent with an overlaid
+ * highlight crossfade rather than 2 side-by-side boxes. */
 
 /* Moves an options row's highlight `*scale` up toward 1 by `step`. */
 static inline void GrowHighlight(f32 *scale, f32 step) {
@@ -914,11 +951,6 @@ void StartBootSplashExitFade(void) {
     g_fadeState.phase = 0;
 }
 
-
-
-
-
-
  /* not yet independently landed */
 
 /* Real name/signature confirmed via game/DrawOffsetQuad.c's own landed
@@ -1232,7 +1264,6 @@ s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSecon
     return -1;
 }
 
-
 /* Real 30-second real-time idle threshold (.sdata2:0x8029CC0C, confirmed
  * float 30.0f) - see this function's own comment. */
 
@@ -1311,7 +1342,6 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
     }
     return 0;
 }
-
 
 /* PlayUISound's real 1-arg signature (a sound-id-keyed UI SFX trigger) is
  * already confirmed elsewhere in the project (game/OpPlayUISound.c,
@@ -1634,7 +1664,6 @@ s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elaps
     return -1;
 }
 
-
 /* PlayUISound's real 1-arg signature (a sound-id-keyed UI SFX trigger) is
  * already confirmed elsewhere in the project (game/OpPlayUISound.c).
  * SetSeVolume/SetBgmVolume (per-value SE/BGM volume setters, matching this
@@ -1925,42 +1954,3 @@ void DrawSoundOptionsMenu(FrontEndState *menuState) {
         DrawTextGlyphs(0x1E6173FF, helpLine1, 0x12, 90.0f, 382.0f, 1.0f);
     }
 }
-
-/* Fundamental UI quad primitive, see game/DrawQuad.c. */
-/* g_languagePreviewStrings: real EFIGS preview-sentence table, .data:0x8016A340
- * (see game/LanguageSelectMenu.c/game/DrawText.c's own comments - only
- * slots 0/1 are ever reachable from this shipped build's selector). */
-
-
-/* Shared message/UI GX-state blob (.bss/.data:0x8029A810, 0x1420 bytes,
- * already used this way by SetChannelParams/RenderEngine.c - see
- * those files' own comments). This function reaches into 2 sub-regions
- * whose exact field layout isn't independently confirmed yet: a small
- * struct at +0x1D0 (dereferenced twice more, ending in a single byte
- * write) and a 10-entry array of unidentified purpose passed to
- * SetDrawItemList. */
-/* real 1-arg signature CONFIRMED via ground-truth disasm of both this
- * function's own 2 call sites (0x80023574/0x8002357C) and the callee's own
- * body (game/RenderPipeline.c's landed SetDrawItemList, real address
- * 0x8013069C): the callee only ever reads r3 (`list`) - internally doing
- * `mr r4,r3` itself for its own use - and neither real call site here
- * loads r4 with anything meaningful before the `bl`; the first call's r4
- * is just `sub` left over from the immediately-preceding unrelated
- * `stb r0,5(r4)` write, and the second call doesn't touch r4 at all. What
- * was previously guessed as a real 2nd argument is dead-register noise,
- * the same K&R-dead-register shape this project has hit before (see
- * kero_no_kr_functions memory) - not a real parameter. */
-
-/* Real render-state-reset-and-draw primitive, landed in
- * game/DrawGradientQuad.c - see that file's own comment. Declared in
- * game/DrawGradientQuad.h. */
-
-/* Real text-specific render-state prep, landed in
- * game/BindTextRenderState.c - see that file's own comment. */
-
-/* The g_languageSelect*Rects arrays (game/FrontEndLayout.h) decode as
- * TexturedRects: sane {x0,y0,x1,y1} screen coordinates followed by
- * {u0,v0,u1,v1} in 0-16384 fixed point. The 2 background panels share the
- * position {202,46,442,94} and differ only in their U half (0-7680 vs
- * 7680-15360 of a shared atlas strip), consistent with an overlaid
- * highlight crossfade rather than 2 side-by-side boxes. */

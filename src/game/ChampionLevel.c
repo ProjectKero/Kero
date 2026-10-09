@@ -380,715 +380,6 @@ Color4f g_messageDimColor = {0.0f, 0.0f, 0.0f, 0.3f};
 Color4f g_messageDimClearColor = {0.0f, 0.0f, 0.0f, 0.0f};
 
 /**
- * @note Address: 0x80006238
- * @note Size: 0x4
- *
- * The init/update/exit target of g_gameStates' sentinel entry
- * (GAME_STATE_COUNT, see include/game/GameState.h) - all three slots.
- */
-void NoStateHandler(void) {
-}
-
-/**
- * @note Address: 0x8000623C
- * @note Size: 0xA0
- *
- * If the level message hasn't been shown yet (`ctx[0x8619]` clear) and
- * START was just pressed, clears the message-pending flag `ctx[0x8618]` and
- * fades g_screenFadeOverlay out from the message dim (30% black)
- * to clear (g_messageDimColor -> g_messageDimClearColor, kind 2, easing type 2).
- *
- * NonMatching: retail leaves the early return through a separate `b`.
- */
-void DismissLevelMessageOnStart(LevelData *level, PadSlot *activePad) {
-    GetLanguage();
-
-    if ((s32) level->messageKind != 0) {
-        return;
-    }
-    if (activePad->trg & PAD_BUTTON_START) {
-        level->messageShown = 0;
-        OnLevelMessageClosed(0);
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &g_messageDimColor, &g_messageDimClearColor, 0.2f, 0.1f);
-        SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
-    }
-}
-
-/**
- * @note Address: 0x800062DC
- * @note Size: 0x84
- *
- * Whether this frame's per-substate dispatch should wait on the level
- * message: returns 0 (run the dispatch) if the active player (`ctx[0xE]`)
- * has no pad slot, if that pad holds the reset combo START+X+B (which also
- * sets g_resetButtonPressed), or if the substate `ctx[0]` is one of the
- * terminal states 5, 7, 8, 9 or 0xA; otherwise returns the message-pending
- * byte `ctx[0x8618]`. game/LevelStateUpdate.c has the same checks inlined
- * rather than calling this.
- *
- * NonMatching: retail forms the player record's address before loading
- * padSlotIndex (ours indexes with lbzx), and tests the terminal states one
- * at a time where MWCC merges 9 and 0xA into a range check.
- */
-s32 IsLevelMessageHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {
-    PlayerState *player = &level->playerStates[level->activePlayer];
-    s8 activeSlot = player->padSlotIndex;
-
-    if (activeSlot == -1) {
-        return 0;
-    }
-    if ((pad->held & (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B))
-            == (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) {
-        g_resetButtonPressed = TRUE;
-        return 0;
-    }
-    if (level->subState == 9 || level->subState == 0xA || level->subState == 5 || level->subState == 7 || level->subState == 8) {
-        return 0;
-    }
-    return level->messageShown;
-}
-
-/**
- * @note Address: 0x80006360
- * @note Size: 0x54
- * @note Match: 100.00% (fuzzy)
- *
- * Fades `g_screenFadeOverlay` from `g_messageDimColor` to `g_messageDimClearColor`
- * (Champion mode's fade colors, same pair game/StrokePlayLevelState.c's
- * own DismissLevelMessageOnStart uses), kind 2, over a duration/
- * depth pair of pooled constants, then sets its easing type to 2. Was
- * previously unclaimed, address-contiguous right before this file's
- * own GetCoursePlanetIndex; no real caller found via static analysis.
- */
-void StartChampionFade(void) {
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &g_messageDimColor, &g_messageDimClearColor, 0.2f, 0.1f);
-    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
-}
-
-/**
- * @note Address: 0x800063B4
- * @note Size: 0x44
- * @note Match: 100% (fuzzy)
- *
- * Reads `g_levelData`'s own byte at +0x85f0. Returns 0 if it's exactly 0x1d,
- * 4 if it's exactly 0x1c, otherwise `(byte - 8) / 4` (signed division). Real
- * field name/purpose unconfirmed.
- */
-s32 GetCoursePlanetIndex(void) {
-    s32 byte = g_levelData->courseIndex;
-
-    switch (byte) {
-    case 0x1c:
-        return 4;
-    case 0x1d:
-        return 0;
-    }
-    return (byte - 8) / 4;
-}
-
-/**
- * @note Address: 0x800063F8
- * @note Size: 0x1C
- * @note Match: 100.00% (fuzzy)
- *
- * Sets the active player's field7E (LevelData +0x92) to 1.
- */
-void SetCurrentSlotFlag0x92(void) {
-    PlayerState *rec = &g_levelData->playerStates[g_levelData->activePlayer];
-    rec->field7E = 1;
-}
-
-/**
- * @note Address: 0x80006414
- * @note Size: 0x1B8
- * @note Match: 100% (fuzzy)
- *
- * Swaps `newFrog` in as the active player's frog and returns the old one.
- * The new frog takes the old one's position and orientation, and the
- * player's preset is reloaded from `g_playerKindPresets[kind]` (keeping strokeIndex as
- * the throw kind for kind 0xB, otherwise resetting it to 3). The old frog is
- * hidden and the new one shown; the new frog's extra data takes the preset's
- * scale (halved on courses 0x18-0x1C) and the old frog's flags, pose and
- * animation.
- */
-Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
-    /* Retail evaluates this comparison FIRST, before `kind` gets
-     * multiplied into a table offset below - the condition-code result
-     * stays live in cr0 across the whole function body, letting the
-     * register holding `kind` be freed for reuse by the multiply. */
-    s32 isKindB = (kind == 0xB);
-    LevelData *level = g_levelData;
-    PlayerKindPreset *preset = &g_playerKindPresets[kind];
-    PlayerState *rec = &level->playerStates[level->activePlayer];
-    Actor *oldFrog = rec->frog;
-
-    newFrog->pos = oldFrog->pos;
-    newFrog->rot[0] = oldFrog->rot[0];
-    newFrog->rot[1] = oldFrog->rot[1];
-    newFrog->rot[2] = oldFrog->rot[2];
-
-    rec->frog = newFrog;
-    rec->preset = *preset;
-
-    /* Retail physically duplicates the store to +0x67 in both arms
-     * instead of sharing one store after a ternary/merge point (see
-     * kero_branch_duplication_pattern) - real disasm shows lbz+stb in
-     * one arm and li+stb in the other, not lbz/li converging on one
-     * shared stb. */
-    if (isKindB) {
-        rec->preset.color = rec->strokeIndex;
-    } else {
-        rec->preset.color = 3;
-    }
-
-    newFrog->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
-    oldFrog->flags |= ACTOR_FLAG_DISABLED | 0x40;
-
-    {
-        RenderSlotExtraData *newExtra = newFrog->extraData;
-        RenderSlotExtraData *oldExtra = oldFrog->extraData;
-
-        newExtra->scale = rec->preset.params[0];
-        if ((level->courseIndex >= 0x18) && (level->courseIndex < 0x1D)) {
-            newExtra->scale *= 0.5f;
-        }
-
-        newExtra->flags = oldExtra->flags;
-        newExtra->pose = oldExtra->pose;
-        newExtra->unk7B = oldExtra->unk7B;
-        SwitchAnimChannel(newFrog, oldExtra->animIndex);
-        newExtra->animSpeed = oldExtra->animSpeed;
-    }
-
-    return oldFrog;
-}
-
-/**
- * @note Address: 0x800065CC
- * @note Size: 0x284
- * @note Match: 97.81% (fuzzy)
- *
- * Points the active player's aim at `target`: the point is kept as
- * `aimPoint` and the flat unit direction to it from `aimFrom` as `aimDir`,
- * which becomes the facing of the active player's frog; the rest of its basis
- * is rebuilt from that (side = up x facing, up = facing x side). Its aim marker
- * parts are put back in place (the marker too unless the aim target is locked,
- * flag 1). The view then follows: in view status 1 the eye goal is put on the
- * line behind the frog at the eye's current distance and the view is flagged
- * 2; in status 3 the arc-chase eye point is kept on that line likewise, with
- * its height left alone. Other statuses are left as they are.
- *
- * NonMatching: register numbering only. Every saved GPR/FPR comes out in the
- * reverse order of retail's (levelData r28, view r29, rec r30, frog r31).
- */
-void PointAimAt(Vec *target) {
-    LevelData *lv = g_levelData;
-    PlayerState *rec;
-    SceneView *view;
-    Actor *frog;
-
-    lv->aimPoint = *target;
-    ComputeNormalizedXZDelta(&lv->aimDir, &lv->aimFrom, &lv->aimPoint);
-    view = g_scene->activeView;
-    rec = &lv->playerStates[lv->activePlayer];
-    frog = rec->frog;
-    frog->rot[2] = lv->aimDir;
-    CrossVec(&frog->rot[1], &frog->rot[2], &frog->rot[0]);
-    NormalizeVec3(&frog->rot[0]);
-    CrossVec(&frog->rot[2], &frog->rot[0], &frog->rot[1]);
-    NormalizeVec3(&frog->rot[1]);
-    if (!(lv->flags & 1)) {
-        PlaceAimTurnChildActors(rec, frog, rec->catapult);
-    } else {
-        PlaceAimTurnChildActors(rec, frog, NULL);
-    }
-    switch (view->status) {
-    case 3: {
-        f32 keep = view->unk350.y;
-        Vec delta;
-
-        view->unk350.y = frog->pos.y;
-        SubVec(&delta, &view->unk350, &frog->pos);
-        ScaleAddVec(&view->unk350, &frog->rot[2], -ComputeDistance3D(&delta.x), &frog->pos);
-        view->unk350.y = keep;
-        break;
-    }
-    case 1: {
-        Vec delta;
-
-        SubVec(&delta, &view->camera.eye, &frog->pos);
-        ScaleAddVec(&view->eyeGoal, &frog->rot[2], -ComputeDistance3D(&delta.x), &frog->pos);
-        view->eyeGoal.y = view->camera.eye.y;
-        view->unk2F1 = view->unk2F1 | 2;
-        break;
-    }
-    }
-}
-
-/**
- * @note Address: 0x8000684C
- * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
- *
- * If g_levelData's own `+4` flags word already has bit 0x800 OR bit
- * 0x20 set, returns immediately (already flagged, nothing to do).
- * Otherwise increments a sticky byte counter at g_levelData+0x85F2,
- * and once it reaches 3, sets flags bit 0x20. Reads as an error/retry
- * counter that becomes "sticky" after 3 occurrences.
- */
-void IncrementStickyErrorCounter(void) {
-    /* LevelData.flags (+4) and field85F2; typed access renumbers this unit's
-     * constant labels, which objdiff scores against the callers' relocations */
-    u8 *level = (u8 *) g_levelData;
-    u32 flags = *(u32 *) (level + 4);
-    s32 count;
-
-    if ((flags & 0x820) != 0) {
-        return;
-    }
-
-    count = *(u8 *) (level + 0x85F2) + 1;
-    *(u8 *) (level + 0x85F2) = count;
-
-    if ((u8) count < 3) {
-        return;
-    }
-
-    *(u32 *) (level + 4) = *(u32 *) (level + 4) | 0x20;
-}
-
-/**
- * @note Address: 0x80006888
- * @note Size: 0x16C
- * @note Match: 100% (fuzzy)
- *
- * A getter over the level data for the event scripts: `kind` picks the
- * value (0-19) and `player` is the player index some of them read.
- * Returns 0 for a kind out of range.
- */
-s32 GetLevelDataValue(s32 kind, s32 player) {
-    LevelData *level = g_levelData;
-    s32 result = 0;
-
-    switch (kind) {
-    case 0:
-        result = level->finishBonus;
-        break;
-    case 1:
-        result = level->subState;
-        break;
-    case 2:
-        result = level->phaseStep;
-        break;
-    case 3:
-        result = level->turnsTaken + 1;
-        break;
-    case 4:
-        result = (s32) level->playerStates[level->activePlayer].parts[0];
-        break;
-    case 17:
-        result = (s32) level->playerStates[level->activePlayer].parts[1];
-        break;
-    case 18:
-        result = (s32) level->playerStates[level->activePlayer].parts[2];
-        break;
-    case 5:
-        result = (s32) level->playerStates[level->activePlayer].frog;
-        break;
-    case 6:
-        result = ((RenderSlotExtraData *) level->playerStates[player].parts[0]->extraData)->modelKind;
-        break;
-    case 7:
-        result = ((RenderSlotExtraData *) level->playerStates[level->activePlayer].frog->extraData)->modelKind;
-        break;
-    case 8:
-        result = level->playMode;
-        break;
-    case 9:
-        result = level->startZone + 1;
-        break;
-    case 10:
-        result = level->aimZone + 1;
-        break;
-    case 11:
-        result = level->playerStates[level->activePlayer].strokeIndex;
-        break;
-    case 12:
-        result = level->playerStates[player].finished;
-        break;
-    case 13:
-        result = level->playerStates[player].score;
-        break;
-    case 14:
-        result = level->playerCount;
-        break;
-    case 15:
-        result = level->activePlayer;
-        break;
-    case 16:
-        result = level->playerStates[player].padSlotIndex == -1;
-        break;
-    case 19:
-        result = level->playerStates[player].controlScheme;
-        break;
-    }
-    return result;
-}
-
-/**
- * @note Address: 0x800069F4
- * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
- *
- * Adds `delta` to the active player's distances[index]; an index outside
- * [0, 2) does nothing.
- */
-void AddPlayerSlotFloatDelta(s32 index, f32 delta) {
-    PlayerState *player = &g_levelData->playerStates[g_levelData->activePlayer];
-
-    if (index >= 2) {
-        return;
-    }
-    if (index < 0) {
-        return;
-    }
-
-    player->distances[index] = player->distances[index] + delta;
-}
-
-/**
- * @note Address: 0x80006A30
- * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
- *
- * Adds `delta` to the active player's counts[index], unless the sum
- * would pass 0xFFFF; an index outside [0, 3) does nothing.
- */
-void AddPlayerSlotCounterDelta(s32 index, s32 delta) {
-    PlayerState *player = &g_levelData->playerStates[g_levelData->activePlayer];
-    s32 sum;
-
-    if (index >= 3) {
-        return;
-    }
-    if (index < 0) {
-        return;
-    }
-
-    sum = player->counts[index] + delta;
-    if (sum > 0xFFFF) {
-        return;
-    }
-    player->counts[index] = (s16) sum;
-}
-
-/**
- * @note Address: 0x80006A7C
- * @note Size: 0x28
- * @note Match: 100% (fuzzy)
- *
- * Ends stocked item `id` if it is the active one (g_levelData->activeItem,
- * set by UseStockedItem): sets it to -1 and returns 1; otherwise returns 0.
- * ResetWalkerForLaunch ends Super-Spring (9) this way.
- */
-s32 CancelActiveItem(s32 id) {
-    if (g_levelData->activeItem == id) {
-        g_levelData->activeItem = -1;
-        return 1;
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x80006AA4
- * @note Size: 0x498
- * @note Match: 100.00% (fuzzy)
- *
- * Uses stocked item `kind` (1-18, the g_stockedItemTable* order: 1 Frog-Fuel
- * ... 6 FlyDar, 11 Fly-Bye ...) on the active player's frog; returns 1 when it
- * takes effect. Called from the throw-result item menu (ThrowResult.c) with
- * PlayerState.stockedItems[slot], which already holds item + 1.
- *
- * An item already in effect (level->activeItem >= 0) is finished first:
- * 5 restores a saved value, 4/12 recompute the sweep speed, and the item
- * icon actor (level->itemIcon) is unlinked. Items 1-3 (the Fuel items) lower
- * the frog's preset.color by 2, 4 or down to 3 and recompute the sweep speed;
- * they do nothing on a model-kind-0xB frog. Every other item attaches the item
- * icon actor to the frog, showing the shape of g_actorTable[kind + 0x12A],
- * and stays in effect as level->activeItem = kind, which the gameplay code
- * tests (e.g. FrogInFlyReach in Fly.c: FlyDar widens a fly's reach, Fly-Bye
- * turns it off). 4/12 (Jump-Pump, Frocket) also speed the sweep up 1.3 times.
- *
- * Real struct shapes past the fields used are unconfirmed - kept as raw offset
- * casts.
- */
-s32 UseStockedItem(s32 kind) {
-    LevelData *level = g_levelData;
-    PlayerState *rec = &level->playerStates[level->activePlayer];
-
-    if ((kind != 1) && (kind != 2) && (kind != 3)) {
-        s32 pending = level->activeItem;
-        if (pending >= 0) {
-            switch (pending) {
-            case 5:
-                level->sweep.sideAccel = level->savedSideAccel;
-                break;
-            case 12:
-            case 4:
-                level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
-                level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
-                /* Re-read `level->activeItem` fresh here rather than reusing
-                 * `pending` - r0 (which holds `pending` across the
-                 * switch dispatch above) is caller-saved and doesn't
-                 * survive the `CalcProjectileSpeed` call, so keeping this as
-                 * the SAME named local forces the compiler to spill it
-                 * into an extra callee-saved register (confirmed via
-                 * ground-truth disasm: retail reloads via a fresh `lwz`
-                 * here instead). */
-                if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
-                    level->sweep.speed *= 1.3f;
-                }
-                level->sweep.maxSpeed = level->sweep.speed;
-                break;
-            }
-            level->activeItem = -1;
-            /* Retail re-reads `level->itemIcon` fresh at every single use
-             * below (confirmed via ground-truth disasm: 3 separate lwz
-             * of the same address, not one cached register) rather than
-             * caching it in a local - this holds throughout the WHOLE
-             * function, which is what lets `kind` stay resident in one
-             * register (r29 in retail) the entire time instead of
-             * needing a second callee-saved register. */
-            *(u32 *) ((u8 *) (level->itemIcon) + 0x10) |= 0x20000040;
-            UnlinkPoolNode(level->itemIcon);
-            LinkPoolNode(NULL, level->itemIcon);
-        }
-    }
-
-    {
-        Actor *channel = rec->frog;
-        RenderSlotExtraData *target = channel->extraData;
-        if ((target->modelKind == 0xB) && (((u32) (kind - 1) <= 1U) || (kind == 3))) {
-            return 1;
-        }
-    }
-
-    /* No separate range pre-check here - retail's switch generates its
-     * own bounds test for the jumptable, and adding a redundant outer
-     * `if (kind <= 17)` guard compiles to a genuine DUPLICATE `bgt`
-     * (confirmed via ground-truth disasm) that retail doesn't have. */
-    switch (kind) {
-    case 1:
-        /* Retail re-reads `rec->preset.color` fresh via `lbz` before every
-         * check/decrement instead of caching it in a local (same
-         * "don't cache a scalar field" pattern as the `node` fix
-         * above) - a cached local here computes the 2nd decrement as
-         * `c-2` directly from the pre-decrement value instead of
-         * re-reading the just-stored result. */
-        if (rec->preset.color != 0) {
-            rec->preset.color -= 1;
-            if (rec->preset.color != 0) {
-                rec->preset.color -= 1;
-            }
-            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
-            level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
-            if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
-                level->sweep.speed *= 1.3f;
-            }
-            level->sweep.maxSpeed = level->sweep.speed;
-            {
-                Actor *channel = rec->frog;
-                SetThrowKindTexture(channel, channel->extraData);
-            }
-            return 1;
-        }
-        break;
-    case 2:
-        if (rec->preset.color != 0) {
-            rec->preset.color -= 1;
-            if (rec->preset.color != 0) {
-                rec->preset.color -= 1;
-                if (rec->preset.color != 0) {
-                    rec->preset.color -= 1;
-                    if (rec->preset.color != 0) {
-                        rec->preset.color -= 1;
-                    }
-                }
-            }
-            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
-            level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
-            if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
-                level->sweep.speed *= 1.3f;
-            }
-            level->sweep.maxSpeed = level->sweep.speed;
-            {
-                Actor *channel = rec->frog;
-                SetThrowKindTexture(channel, channel->extraData);
-            }
-            return 1;
-        }
-        break;
-    case 3:
-        if (rec->preset.color >= 4U) {
-            rec->preset.color = 3;
-            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
-            level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
-            if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
-                level->sweep.speed *= 1.3f;
-            }
-            level->sweep.maxSpeed = level->sweep.speed;
-            {
-                Actor *channel = rec->frog;
-                SetThrowKindTexture(channel, channel->extraData);
-            }
-            return 1;
-        }
-        break;
-    case 5:
-        /* Retail physically places this store OUT OF LINE (right after
-         * case 3's own body) and jumps into the shared dispatch body
-         * below with an explicit branch, while the case 4/12 scaling
-         * code (below) sits immediately adjacent to that shared body
-         * and falls into it with no branch at all - so the two must
-         * swap physical/source position from a naive top-to-bottom
-         * case-value order to reproduce that layout (confirmed via
-         * ground-truth disasm: case 5's store is placed after case 3,
-         * ending in an unconditional `b`, and case 4/12's scale code
-         * falls straight through with no branch). Also a raw `u32`
-         * word copy here (not `f32`) - retail compiles this specific
-         * direction as `lwz`/`stw`, not `lfs`/`stfs` (the OTHER
-         * direction, in the pending-restore switch above, IS a real
-         * float load/store as-is). */
-        *(u32 *) &level->savedSideAccel = *(u32 *) &level->sweep.sideAccel;
-        goto case4_12;
-    case 4:
-    case 12:
-        level->sweep.speed *= 1.3f;
-        level->sweep.maxSpeed = level->sweep.speed;
-        /* fallthrough */
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 11:
-    case 13:
-    case 14:
-    case 15:
-    case 16:
-    case 17:
-    case4_12:
-        if (SnapActorToAttachPoints(rec->frog, level->itemIcon) != 0) {
-            /* Same "always re-read fresh" pattern as above - retail
-             * reloads `level->itemIcon` independently for each of these
-             * uses (confirmed: separate `lwz` at every site, even
-             * across statements with no intervening call), except the
-             * final block below where one load feeds several
-             * immediately-following field stores with nothing else in
-             * between. */
-            UnlinkPoolNode(level->itemIcon);
-            LinkPoolNode(rec->frog, level->itemIcon);
-            level->activeItem = kind;
-            {
-                Actor *slot = g_actorTable[kind + 0x12A];
-                *(u16 *) ((u8 *) (level->itemIcon) + 0x14) = slot->param2;
-            }
-            level->itemIcon->flags &= 0xDFFFFFBF;
-            {
-                Actor *node = level->itemIcon;
-                u16 idx = node->shapeIndex;
-                ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
-
-                node->extentMin.x = shape->min.x;
-                node->extentMin.y = shape->min.y;
-                node->extentMin.z = shape->min.z;
-                node->extentMax.x = shape->max.x;
-                node->extentMax.y = shape->max.y;
-                node->extentMax.z = shape->max.z;
-            }
-            return 1;
-        }
-        break;
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x80006F3C
- * @note Size: 0x204
- * @note Match: 100% (fuzzy)
- *
- * The direction the active player's stick points in the world, flat on the
- * ground: takes the player's pad slot (the one that player record's
- * padSlotIndex names, or returns 0 when it has none) and looks at the main
- * stick, then the sub stick. For the first that is tilted it turns the
- * stick vector (x, y, 0), each axis over 74, by the active view's camera
- * axes, zeroes the result's y and normalises it into `out`, returning 1
- * when that has a length. Returns 0 when neither stick is tilted.
- *
- * NonMatching only for the int-to-float bias double (@597), which
- * lives in a pool shared with the neighbouring functions.
- */
-s32 GetStickWorldDirection(Vec *out) {
-    SceneView *view = g_scene->activeView;
-    LevelData *level = g_levelData;
-    s8 padSlot = level->playerStates[level->activePlayer].padSlotIndex;
-    s32 i;
-    PadSlot *pad;
-    Vec stick;
-    AlignedMtx44 basis;
-    f32 zero;
-
-    if (padSlot == -1) {
-        return 0;
-    }
-    zero = 0.0f;
-    i = 0;
-    pad = g_levelData->pads[padSlot];
-    do {
-        if (i == 0) {
-            stick.x = (f32) pad->prevStickX / 74.0f;
-            stick.y = 0.0f;
-            stick.z = (f32) pad->prevStickY / 74.0f;
-        } else {
-            stick.x = (f32) pad->prevSubstickX / 74.0f;
-            stick.y = 0.0f;
-            stick.z = (f32) pad->prevSubstickY / 74.0f;
-        }
-        if (ComputeDistance3D(&stick.x) > zero) {
-            f32 flat;
-
-            basis.m[0][0] = view->camera.right.x;
-            basis.m[0][1] = view->camera.right.y;
-            basis.m[0][2] = view->camera.right.z;
-            basis.m[0][3] = zero;
-            basis.m[1][0] = view->camera.up.x;
-            basis.m[1][1] = view->camera.up.y;
-            basis.m[1][2] = view->camera.up.z;
-            basis.m[1][3] = zero;
-            basis.m[2][0] = view->camera.forward.x;
-            basis.m[2][1] = view->camera.forward.y;
-            basis.m[2][2] = view->camera.forward.z;
-            basis.m[2][3] = zero;
-            basis.m[3][0] = zero;
-            basis.m[3][1] = zero;
-            basis.m[3][2] = zero;
-            basis.m[3][3] = 1.0f;
-            flat = stick.z;
-            stick.y = flat;
-            stick.z = zero;
-            RotatePoint(out, &stick, basis.m);
-            out->y = 0.0f;
-            if (NormalizeVec3(out) > 1e-07f) {
-                return 1;
-            }
-        }
-        i++;
-    } while (i < 2);
-    return 0;
-}
-
-/**
  * @note Address: 0x8000716C
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
@@ -1106,513 +397,6 @@ s32 GetStickWorldDirection(Vec *out) {
  */
 static inline ActorSnapshot *LoadRingBufferArray(void) {
     return g_levelData->snapshots;
-}
-
-ActorSnapshot *AllocSnapshotRingSlot(void) {
-    LevelData *level;
-    ActorSnapshot *ring = LoadRingBufferArray();
-    level = g_levelData;
-
-    if (ring != NULL) {
-        u8 head = level->snapshotHead;
-        u8 tail = g_levelData->snapshotTail;
-
-        if (tail != head) {
-            ring += tail;
-            g_levelData->snapshotTail = (tail + 1) & 0x3F;
-            return ring;
-        }
-    }
-    return NULL;
-}
-
-/**
- * @note Address: 0x800071AC
- * @note Size: 0x50
- * @note Match: 100.00% (fuzzy)
- *
- * Moves the snapshot ring's tail to `a` entries (at most snapshotCount)
- * behind its head, so AllocSnapshotRingSlot gives back the pose from `a`
- * pushes ago. Returns 0 if there is no ring, else 1. Called by
- * RewindActorSnapshot.
- */
-s32 RewindSnapshotRing(s32 a) {
-    if (LoadRingBufferArray() != NULL) {
-        u8 held = g_levelData->snapshotCount;
-        s32 dist = a;
-
-        if (dist > held) {
-            dist = held;
-        }
-
-        dist = g_levelData->snapshotHead - dist;
-        if (dist < 0) {
-            dist += 0x40;
-        }
-        if (dist >= 0x40) {
-            dist -= 0x40;
-        }
-
-        g_levelData->snapshotTail = (u8) dist;
-
-        return 1;
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x800071FC
- * @note Size: 0x114
- * @note Match: 100% (fuzzy)
- *
- * Puts the actor back as `snapshot` recorded it: the render slot's pose,
- * animation, flags and root motion (posing the skeleton at the restored
- * animation time), the actor's position and its basis rows, which are the
- * columns of the matrix of the recorded quaternion.
- */
-void RestoreActorSnapshot(ActorSnapshot *snapshot, Actor *actor, RenderSlotExtraData *extra) {
-    AlignedMtx44 m;
-
-    extra->pose = snapshot->pose;
-    extra->animIndex = snapshot->animIndex;
-    extra->animTime = snapshot->animTime;
-    extra->flags = snapshot->flags;
-    extra->rootPos = snapshot->rootPos;
-    extra->rootDelta = snapshot->rootDelta;
-    PoseAnimSkeleton(extra->skeleton, extra->animIndex & 0x7FFF, extra->animTime);
-    actor->pos = snapshot->pos;
-    QuatToMtx44(m.m, &snapshot->rot);
-    actor->rot[0].x = m.m[0][0];
-    actor->rot[0].y = m.m[1][0];
-    actor->rot[0].z = m.m[2][0];
-    actor->rot[1].x = m.m[0][1];
-    actor->rot[1].y = m.m[1][1];
-    actor->rot[1].z = m.m[2][1];
-    actor->rot[2].x = m.m[0][2];
-    actor->rot[2].y = m.m[1][2];
-    actor->rot[2].z = m.m[2][2];
-}
-
-/**
- * @note Address: 0x80007310
- * @note Size: 0x110
- * @note Match: 100% (fuzzy)
- *
- * Records the actor's pose in `snapshot`; RestoreActorSnapshot's inverse. The
- * basis goes through a matrix whose columns are the actor's basis rows.
- */
-void SaveActorSnapshot(ActorSnapshot *snapshot, Actor *actor, RenderSlotExtraData *extra) {
-    AlignedMtx44 m;
-
-    snapshot->pose = extra->pose;
-    snapshot->animIndex = extra->animIndex;
-    snapshot->animTime = extra->animTime;
-    snapshot->flags = extra->flags;
-    snapshot->rootPos = extra->rootPos;
-    snapshot->rootDelta = extra->rootDelta;
-    snapshot->pos = actor->pos;
-    m.m[0][0] = actor->rot[0].x;
-    m.m[0][1] = actor->rot[1].x;
-    m.m[0][2] = actor->rot[2].x;
-    m.m[0][3] = 0.0f;
-    m.m[1][0] = actor->rot[0].y;
-    m.m[1][1] = actor->rot[1].y;
-    m.m[1][2] = actor->rot[2].y;
-    m.m[1][3] = 0.0f;
-    m.m[2][0] = actor->rot[0].z;
-    m.m[2][1] = actor->rot[1].z;
-    m.m[2][2] = actor->rot[2].z;
-    m.m[2][3] = 0.0f;
-    m.m[3][0] = 0.0f;
-    m.m[3][1] = 0.0f;
-    m.m[3][2] = 0.0f;
-    m.m[3][3] = 1.0f;
-    Mtx44ToQuat(&snapshot->rot, m.m);
-}
-
-/**
- * @note Address: 0x80007420
- * @note Size: 0x144
- * @note Match: 98.46% (fuzzy)
- *
- * Adds the pose of `actor` to the level's snapshot ring (64 entries) when it
- * is the level's player: SaveActorSnapshot's body written into the entry at
- * snapshotHead.
- *
- * NonMatching: register numbering only (the level pointer and the ring swap
- * r6/r7).
- */
-void PushActorSnapshot(Actor *actor, RenderSlotExtraData *extra) {
-    LevelData *level = g_levelData;
-    ActorSnapshot *ring = level->snapshots;
-
-    if (ring != NULL && level->player == actor) {
-        u8 writeIndex = level->snapshotHead;
-        Mtx44 m;
-
-        ring += writeIndex;
-        level->snapshotHead = (writeIndex + 1) & 0x3F;
-        if (level->snapshotCount < 0x40) {
-            level->snapshotCount++;
-        }
-        ring->pose = extra->pose;
-        ring->animIndex = extra->animIndex;
-        ring->animTime = extra->animTime;
-        ring->flags = extra->flags;
-        ring->rootPos = extra->rootPos;
-        ring->rootDelta = extra->rootDelta;
-        ring->pos = actor->pos;
-        m[0][0] = actor->rot[0].x;
-        m[0][1] = actor->rot[1].x;
-        m[0][2] = actor->rot[2].x;
-        m[0][3] = 0.0f;
-        m[1][0] = actor->rot[0].y;
-        m[1][1] = actor->rot[1].y;
-        m[1][2] = actor->rot[2].y;
-        m[1][3] = 0.0f;
-        m[2][0] = actor->rot[0].z;
-        m[2][1] = actor->rot[1].z;
-        m[2][2] = actor->rot[2].z;
-        m[2][3] = 0.0f;
-        m[3][0] = 0.0f;
-        m[3][1] = 0.0f;
-        m[3][2] = 0.0f;
-        m[3][3] = 1.0f;
-        Mtx44ToQuat(&ring->rot, m);
-    }
-}
-
-/**
- * @note Address: 0x80007564
- * @note Size: 0x38
- * @note Match: 100% (fuzzy)
- *
- * Marks the active player finished and appends them to the finish order.
- */
-void RecordPlayerTurn(void) {
-    LevelData *level = g_levelData;
-
-    level->finishOrder[level->finishedCount] = level->activePlayer;
-    level->playerStates[level->activePlayer].finished = TRUE;
-    level->finishedCount = level->finishedCount + 1;
-}
-
-/**
- * @note Address: 0x8000759C
- * @note Size: 0x164
- * @note Match: 100.00% (fuzzy)
- *
- * Draws the camera-target actor (render slot 8) as a small billboard in the
- * corner of the screen once `ctx->0x2F4` has reached 0.1. It places the actor
- * in camera space, highlights its rect in the full viewport, then draws the
- * actor through a 96x96 corner viewport and restores the full one. The
- * champion mode's level draw (UpdateLevelState) calls it, inlined.
- */
-void DrawCameraTargetBillboard(LevelData *level, Scene *scene) {
-    Actor *target = g_actorTable[7];
-
-    if (target != NULL && level->windSpeed >= 0.1f) {
-        ViewportRect savedViewport;
-        AlignedMtx44 cameraMtx;
-        AlignedMtx44 invCameraMtx;
-        Vec offset;
-        ViewportRect billboardViewport;
-
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-        GetViewportRect(&savedViewport);
-        GetChannelMtx(1, cameraMtx.m);
-        InverseAffineMtx44(invCameraMtx.m, cameraMtx.m);
-
-        offset.x = 0.0f;
-        offset.y = -0.5f;
-        offset.z = 8.0f;
-        TransformPoint(&offset, &offset, invCameraMtx.m);
-        target->pos = offset;
-
-        billboardViewport = savedViewport;
-        billboardViewport.x = 524.0f;
-        billboardViewport.y = 0.0f;
-        billboardViewport.width = 96.0f;
-        billboardViewport.height = 96.0f;
-
-        DrawDebugHighlightRect(&savedViewport, scene->activeView, billboardViewport.x, billboardViewport.y,
-                               billboardViewport.x + billboardViewport.width, billboardViewport.y + billboardViewport.height,
-                               scene->activeView->farZ);
-        SetViewportRect(&billboardViewport, 0);
-        DrawShapeNodeUnculled(scene->activeView, target, scene->shapeTable, NULL);
-        SetViewportRect(&savedViewport, 0);
-    }
-}
-
-/* shared message/UI GX-render-state-cache blob - see MessageChannelParams.c
- * (SetChannelParams) and kero_message_channel_params memory. */
-
-/**
- * @note Address: 0x80007700
- * @note Size: 0x74
- * @note Match: 100% (fuzzy)
- *
- * Builds an identity matrix, overwrites its [2][0] element with a float read
- * from g_levelData+0x860C, and installs it as channel 6's matrix via
- * SetChannelMtx. Sets bit 0x1 of g_renderState's own +0x6EB byte (part of the
- * shared message/UI GX-state blob, field not otherwise documented). Sets
- * texcoord-gen slot 0 to value 0x1E via SetTexCoordGenValue. Always returns
- * 1. Real field names beyond the confirmed offsets are unconfirmed.
- */
-BOOL InstallChannel6ScrollMtx(Actor *node, void *item) {
-    AlignedMtx44 mtx;
-
-    Mtx44Identity(mtx.m);
-    mtx.m[2][0] = g_levelData->windPhase;
-    SetChannelMtx(6, mtx.m);
-
-    g_renderState.unk6EB = g_renderState.unk6EB | 1;
-    SetTexCoordGenValue(0, 0x1E);
-
-    return 1;
-}
-
-/**
- * @note Address: 0x80007774
- * @note Size: 0x414
- * @note Match: 99.15% (fuzzy)
- *
- * Called from `UpdateLevelState`'s draw path as part of the camera-
- * relative UI billboard rect group (`GetViewportRect`/
- * `GetChannelMtx`/`InverseAffineMtx44`/`TransformPoint`/`DrawDebugHighlightRect`/
- * `DrawShapeNodeUnculled`/`SetViewportRect`). `actorObj` is
- * dead - never read in real retail.
- *
- * Builds a camera-relative transform: `GetChannelMtx(2, camMtx)` /
- * `GetChannelMtx(1, viewMtx)` write 2 camera matrices, a fresh identity
- * channel matrix is bound via `SetChannelMtx`, `TransposeMtx44InPlace` post-
- * processes `camMtx`, then both `camMtx` and `viewMtx` are affine-
- * inverted (`InverseAffineMtx44`) - `invCam`'s own 3rd column (row-wise +0x8/
- * +0x18/+0x28/+0x38) is negated first (a Z-axis flip). `ConcatMtx44`
- * concatenates `invCam`/`invView` into the channel matrix.
- *
- * Computes a scale from `rect` (a real `{x, y, w, h}` rect, `e` scaled
- * by `2.0f`) and the rounded texture-space center pixel
- * (`(w|h)*0.5f + x|y`), converts the 4 screen-space rect corners
- * (`a`=left, `b`=top, `c`=right, `d`=bottom) into 4 3D points (constant
- * `z` = `-1e-05f`), transforms them by the channel matrix
- * (`TransformPoints` - its real signature only takes `(mtx, dst, src,
- * count)`; m2c's own guess wrongly kept 6 trailing floats that are just
- * leftover live FPU registers from the preceding computation, the same
- * "extra call argument" m2c bug class already documented elsewhere in
- * this project), sets a fixed alpha-blended/Z-tested/untextured render
- * state, then draws the 4 transformed points as a triangle strip (a
- * quad) with a fixed per-corner color gradient (red/yellow/green/cyan) -
- * a debug or selection-highlight rect, not a normal textured UI element.
- */
-void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f32 c, f32 d, f32 e) {
-    AlignedMtx44 channelMtx;
-    AlignedMtx44 camMtx;
-    AlignedMtx44 viewMtx;
-    AlignedMtx44 invView;
-    AlignedMtx44 invCam;
-    f32 points[4][3];
-    f32 scaleX, scaleY;
-    s32 centerX, centerY;
-    f32 left, right, top, bottom;
-
-    GetChannelMtx(2, camMtx.m);
-    GetChannelMtx(1, viewMtx.m);
-    Mtx44Identity(channelMtx.m);
-    SetChannelMtx(0, channelMtx.m);
-    TransposeMtx44InPlace(camMtx.m);
-    InverseAffineMtx44(invCam.m, camMtx.m);
-
-    invCam.m[0][2] = -invCam.m[0][2];
-    invCam.m[1][2] = -invCam.m[1][2];
-    invCam.m[2][2] = -invCam.m[2][2];
-    invCam.m[3][2] = -invCam.m[3][2];
-
-    InverseAffineMtx44(invView.m, viewMtx.m);
-    ConcatMtx44(channelMtx.m, invCam.m, invView.m);
-
-    scaleX = (2.0f * e) / rect->width;
-    centerX = (s32) ((rect->width * 0.5f) + rect->x);
-    centerY = (s32) ((rect->height * 0.5f) + rect->y);
-    scaleY = (2.0f * e) / rect->height;
-
-    left = scaleX * (a - (f32) centerX);
-    top = scaleY * ((f32) centerY - b);
-    right = scaleX * (c - (f32) centerX);
-    bottom = scaleY * ((f32) centerY - d);
-
-    points[0][0] = left;
-    points[0][1] = top;
-    points[0][2] = -1e-05f;
-    points[1][0] = right;
-    points[1][1] = top;
-    points[1][2] = -1e-05f;
-    points[2][0] = left;
-    points[2][1] = bottom;
-    points[2][2] = -1e-05f;
-    points[3][1] = bottom;
-    points[3][0] = right;
-    points[3][2] = -1e-05f;
-
-    TransformPoints(channelMtx.m, points, points, 4);
-
-    SetRenderOption(RENDER_OPTION_COLOR_ALPHA_UPDATE, 8);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
-    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    SetRenderOption(RENDER_OPTION_CULL_MODE, 0);
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, 7);
-    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-    BindTextTexture(-1);
-    SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
-    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
-    SetChannelParams(0, 8, 1);
-    SetChannelParams(2, 8, 1);
-    SetTevOrder(0, 0xFF, 0xFF, 4);
-    SetTexCoordGenCount(0);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-    FlushChannelState();
-
-    GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 4);
-    GXPosition3f32(points[0][0], points[0][1], points[0][2]);
-    GXColor4u8(0xFF, 0, 0, 0xFF);
-    GXPosition3f32(points[1][0], points[1][1], points[1][2]);
-    GXColor4u8(0xFF, 0xFF, 0, 0xFF);
-    GXPosition3f32(points[2][0], points[2][1], points[2][2]);
-    GXColor4u8(0, 0xFF, 0, 0xFF);
-    GXPosition3f32(points[3][0], points[3][1], points[3][2]);
-    GXColor4u8(0, 0xFF, 0xFF, 0xFF);
-    GXEnd();
-
-    SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, 3);
-    SetRenderOption(RENDER_OPTION_COLOR_ALPHA_UPDATE, 0xF);
-}
-
-/**
- * @note Address: 0x80007B88
- * @note Size: 0x98
- * @note Match: 100.00% (fuzzy)
- *
- * Draws a marker billboard over every other player still in play (active,
- * not finished, frog flag 0x40 set). `scene` is not read.
- */
-void DrawLevelSlotHighlights(LevelData *level, Scene *scene) {
-    s32 i;
-
-    for (i = 0; i < level->playerCount; i++) {
-        PlayerState *player = &level->playerStates[i];
-
-        if (level->activePlayer == i) {
-            continue;
-        }
-        if (player->strokeCount == 0) {
-            continue;
-        }
-        if (player->finished != 0) {
-            continue;
-        }
-        if ((player->frog->flags & 0x40) == 0) {
-            continue;
-        }
-
-        DrawPlayerMarkerBillboard(level, player->frog, i);
-    }
-}
-
-/**
- * @note Address: 0x80007C20
- * @note Size: 0x130
- * @note Match: 100.00% (fuzzy)
- *
- * Turns the level's slot-7 render slot to a random heading: a turn about Y
- * of up to half a circle either way (pi * (2 * random - 1)). The third row
- * of that turn is kept in `level->windDir` and the slot gets all three rows as
- * its basis, is flagged (0x20000040), re-checked and given InstallChannel6ScrollMtx as its
- * callback. `level->windSpeed` becomes 0 when the level flags say so (bit 0 of
- * the transition flags, or `playMode` being 1), otherwise a random 0 to 2.5.
- * `a`, `flags` and `actorObj` are dead.
- */
-void TurnSlot7ToRandomHeading(void *ctx, s32 a, s32 flags, void *actorObj) {
-    LevelData *level = ctx;
-    AlignedMtx44 turn;
-    Actor *slot;
-
-    RotYToMtx44(turn.m, 3.1415927f * (2.0f * MTRandomFloat() - 1.0f));
-    level->windDir.x = turn.m[2][0];
-    level->windDir.y = turn.m[2][1];
-    level->windDir.z = turn.m[2][2];
-    if ((g_levelTransitionParams.flags & 1) || level->playMode == 1) {
-        level->windSpeed = 0.0f;
-    } else {
-        level->windSpeed = 2.5f * MTRandomFloat();
-    }
-    slot = g_actorTable[7];
-    if (slot != NULL) {
-        slot->flags |= ACTOR_FLAG_DISABLED | 0x40;
-        slot->rot[0].x = turn.m[0][0];
-        slot->rot[0].y = turn.m[0][1];
-        slot->rot[0].z = turn.m[0][2];
-        slot->rot[1].x = turn.m[1][0];
-        slot->rot[1].y = turn.m[1][1];
-        slot->rot[1].z = turn.m[1][2];
-        slot->rot[2].x = turn.m[2][0];
-        slot->rot[2].y = turn.m[2][1];
-        slot->rot[2].z = turn.m[2][2];
-        FlagParentGroup(slot);
-        slot->callback = InstallChannel6ScrollMtx;
-    }
-}
-
-/**
- * @note Address: 0x80007D50
- * @note Size: 0x308
- *
- * Spawns the gimmick model attached to an owner of `kind` (10: g_tanb,
- * 13/14: g_poch, 20: g_tanr in the second slot) at the owner actor's
- * position, then spawns whatever attaches to that one in turn. Returns the
- * first model spawned, or NULL. MWCC inlines the recursion two levels deep.
- */
-Actor *SpawnAttachedGimmickModels(GimmickPartOwner *owner, s32 kind) {
-    s32 part;
-    s32 slot;
-    Actor *actor;
-    u8 *extra;
-
-    switch (kind) {
-    case 13:
-    case 14:
-        part = 0x16;
-        slot = 0;
-        break;
-    case 10:
-        part = 0x14;
-        slot = 0;
-        break;
-    case 20:
-        part = 0x15;
-        slot = 1;
-        break;
-    default:
-        return NULL;
-    }
-    actor = owner->parts[slot] = (Actor *) SpawnSceneModel(g_scene, &g_gimmickModels[part].msfPath, g_gimmickModels[part].name);
-    if (actor != NULL) {
-        actor->pos = owner->actor->pos;
-        actor->flags |= owner->actor->flags;
-        actor->flags &= ~ACTOR_FLAG_MARKER;
-        actor->subtype = 0xE;
-        extra = actor->extraData;
-        ((RenderSlotExtraData *) extra)->scale = ((RenderSlotExtraData *) owner->actor->extraData)->scale;
-        ((RenderSlotExtraData *) extra)->modelKind = part;
-        ((RenderSlotExtraData *) extra)->modelScale = ((RenderSlotExtraData *) owner->actor->extraData)->modelScale;
-        SpawnAttachedGimmickModels(owner, part);
-        return actor;
-    }
-    return NULL;
 }
 
 /* Spawns the save slot's companion frog `preset` (one more than its preset
@@ -1633,1142 +417,1730 @@ static inline void SpawnCompanionFrog(Actor **slot, s32 preset) {
     }
 }
 
-/**
- * @note Address: 0x80008058
- * @note Size: 0x554
- * @note Match: 100.00% (fuzzy)
- *
- * Sets up player `playerIndex` of a golf level from its transition-params
- * entry: copies the character's stats and the frog preset into the
- * player's record along with the entry's throw codes, pad slot, control
- * scheme and score, and resets the per-hole state. Then spawns the
- * character model (with its attached gimmick parts; kinds 9 and 10 hide
- * some animation channels), the frog, and for character 0 in modes 0, 1
- * and 3 the save slot's two companion frogs, and finally the catapult, all
- * at the level's start position and snapped to the ground.
- *
- * NonMatching: register numbering only.
- */
-void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRecord *entry) {
-    PlayerState *rec = &level->playerStates[playerIndex];
-    Actor *actor;
-
-    rec->character = entry->id;
-    rec->stats = g_characterStats[entry->id];
-    rec->preset = g_playerKindPresets[entry->field2];
-    rec->preset.color = 3;
-    rec->padSlotIndex = entry->padSlot;
-    rec->score = entry->score;
-    rec->controlScheme = entry->fieldA;
-    if (rec->padSlotIndex == -1) {
-        g_levelTransitionParams.flags |= 1;
-    }
-    rec->stockedItems[0] = entry->stockedItems[0];
-    rec->stockedItems[1] = entry->stockedItems[1];
-    rec->stockedItems[2] = entry->stockedItems[2];
-    rec->stockedItems[3] = entry->stockedItems[3];
-    rec->stockedItems[4] = entry->stockedItems[4];
-    rec->field76 = 0;
-    rec->thrownCount = 0;
-    rec->distances[1] = 0.0f;
-    rec->distances[0] = 0.0f;
-    rec->counts[2] = 0;
-    rec->counts[1] = 0;
-    rec->counts[0] = 0;
-    rec->cpuAiScript = -1;
-    rec->cpuAimPoint = -1;
-    rec->cpuAccuracy = 100;
-
-    if ((rec->parts[0] = SpawnSceneModel(g_scene, &g_gimmickModels[entry->id].msfPath, g_gimmickModels[entry->id].name)) != NULL) {
-        actor = rec->parts[0];
-        actor->pos = level->startPos;
-        actor->flags |= SPAWNED_MODEL_FLAGS;
-        actor->subtype = 1;
-        ((RenderSlotExtraData *) actor->extraData)->scale = 20.0f;
-        ((RenderSlotExtraData *) actor->extraData)->modelKind = entry->id;
-        ((RenderSlotExtraData *) actor->extraData)->modelScale = 0.35f;
-        ((RenderSlotExtraData *) actor->extraData)->playerIndex = playerIndex;
-        SnapActorToGroundHeight(actor);
-        rec->parts[2] = NULL;
-        rec->parts[1] = NULL;
-        SpawnAttachedGimmickModels((GimmickPartOwner *) rec, entry->id);
-        switch (entry->id) {
-        case 9:
-            SetAnimChannelNodeFlag(rec->parts[0], 6, FALSE);
-            break;
-        case 10:
-            SetAnimChannelNodeFlag(rec->parts[0], 6, FALSE);
-            SetAnimChannelNodeFlag(rec->parts[1], 6, FALSE);
-            SetAnimChannelNodeFlag(rec->parts[2], 6, FALSE);
-            SetAnimChannelNodeFlag(rec->parts[1], 5, FALSE);
-            SetAnimChannelNodeFlag(rec->parts[2], 5, FALSE);
-            break;
-        }
-    }
-
-    if ((rec->frog = SpawnSceneModel(g_scene, &g_playerModelPresets[entry->field2].msfPath, g_playerModelPresets[entry->field2].name)) != NULL) {
-        actor = rec->frog;
-        actor->pos = level->startPos;
-        actor->flags |= SPAWNED_MODEL_FLAGS;
-        actor->subtype = 2;
-        ((RenderSlotExtraData *) actor->extraData)->scale = rec->preset.params[0];
-        if (level->courseIndex >= 0x18 && level->courseIndex < 0x1D) {
-            ((RenderSlotExtraData *) actor->extraData)->scale *= 0.5f;
-        }
-        ((RenderSlotExtraData *) actor->extraData)->modelKind = entry->field2;
-        ((RenderSlotExtraData *) actor->extraData)->modelScale = 0.1f;
-        SnapActorToGroundHeight(actor);
-    }
-
-    rec->frogs[0] = NULL;
-    rec->frogs[1] = NULL;
-    rec->frogs[2] = NULL;
-    if ((level->playMode == 0 || level->playMode == 1 || level->playMode == 3) && entry->id == 0) {
-        rec->frogs[0] = rec->frog;
-        SpawnCompanionFrog(&rec->frogs[1], g_currentSaveSlot->partyFrogs[1]);
-        SpawnCompanionFrog(&rec->frogs[2], g_currentSaveSlot->partyFrogs[2]);
-    }
-
-    if ((rec->catapult = SpawnSceneModel(g_scene, &g_catapultMsfPath, "capapult")) != NULL) {
-        actor = rec->catapult;
-        actor->pos = level->startPos;
-        actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_MARKER) | 0x40;
-        actor->subtype = 0xC;
-        ((RenderSlotExtraData *) actor->extraData)->scale = 0.2f;
-        ((RenderSlotExtraData *) actor->extraData)->modelKind = entry->unk9;
-        ((RenderSlotExtraData *) actor->extraData)->modelScale = 0.2f;
-        SnapActorToGroundHeight(actor);
-    }
-
-    AimPlayerAtTarget(level, playerIndex);
-}
+/* CONFIRMED via direct DOL byte read (.data:0x80167518, 7 consecutive
+ * big-endian u32 words): {0x8014395c, 0x8014396c, 0x8014397c, 0x8014398c,
+ * 0x8014399c, 0x0, 0x801439ac} - 6 real pointers into the same
+ * 0x80143xxx code/data region as its fade colors, plus
+ * one NULL slot (index 5). g_stateAssetTable (g_stateAssetTable, read the same
+ * way) is ALSO an array of pointers into that same address range - so
+ * this is structurally the SAME kind of pointer table as its immediate
+ * predecessor, just a smaller 7-entry extension covering the special-case
+ * courses (0x1C/0x1D) plus one fallback slot (index 6), not a plain s32
+ * value table. Real per-entry MEANING (what each pointer's target struct
+ * represents) still isn't independently confirmed - LoadDvdAssetEntry
+ * (was fn_800A1044) itself never dereferences the pointer it's given
+ * directly; it just forwards it unread to OpenAndReadDvdAudioStream as that function's
+ * own `desc` argument (which DOES dereference it, one level down, to
+ * build a filename - see game/LoadDvdAssetEntry.c and game/OpenAndReadDvdAudioStream.c),
+ * so this table's own per-entry layout still isn't pinned down by this
+ * call alone. */
 
 /**
- * @note Address: 0x800085AC
- * @note Size: 0x34
+ * @note Address: 0x8000D284
+ * @note Size: 0x240
  * @note Match: 100% (fuzzy)
  *
- * Transitions g_levelData's own leading state byte (+0x0) to `newState`:
- * no-op if `newState` is negative, and no-op if it already equals the
- * current value. On a real change, saves the old value to +0x1 (a
- * "previous sub-state" byte), zeroes +0x2, and resets a per-sub-state
- * float timer at +0x70C to 0.0f, before storing `newState` itself at
- * +0x0. This is a DIFFERENT field than the main game state machine's own
- * g_gameStateIndex/g_nextGameStateIndex/g_prevGameStateIndex (see
- * game/GameState.h) - it lives inside the level-session blob
- * (g_levelData) that game/LevelState.c's InitLevelState allocates and
- * directly seeds with the literal values 8/9 (bypassing this setter for
- * that initial entry, consistent with there being no "previous
- * sub-state"/timer to reset yet). Called (at least) with the literal
- * states 4 and 6 - see game/EnterLevelSubStateThunks.c's
- * OpSetLevelSubState4/OpSetLevelSubState6.
+ * Game state 2 (Champion mode)'s `init`: resets per-level state, allocates
+ * and zeroes the 0x86B0-byte `g_levelData` blob, copies the course index
+ * and exit reason out of `g_levelTransitionParams`, and allocates the
+ * course's scale record. `level->subState` (the Champion state) becomes 8, the
+ * course intro, when the course starts on its first hole, else 9, the
+ * loading screen; each loads its texture catalogue into
+ * `level->introCatalog`. Case 8 maps the course index to the planet's
+ * `g_courseIntroCatPaths` entry (0x1C -> 4, 0x1D -> 0, else (course-8)/4)
+ * and falls back to case 9 if that load fails; case 9 loads n_intro.cat
+ * (`g_courseIntroCatPaths[6]`). Course
+ * 0x1D is the tutorial ("tutorial%s.db", only entered via
+ * OpStartChampionOrStrokePlayPreset); 0x1C's `g_stateAssetTable` slot is
+ * NULL. Finishes by starting the worker thread and a fade-in from opaque
+ * black on g_screenFadeOverlay.
  */
-void SetLevelSubState(s32 newState) {
-    LevelData *level = g_levelData;
+void InitLevelState(void) {
+    LevelData *level;
+    s32 courseIndex;
+    s32 tableIndex;
+    s32 assetSize;
+    AlignedColor4f colorStart;
+    AlignedColor4f colorEnd;
 
-    if (newState < 0) {
-        return;
-    }
-    if (newState == level->subState) {
-        return;
-    }
+    ResetScene(g_scene);
+    SetTaskManagerSlot(0, GetResourceSlot(1));
+    ResetFontAtlases();
+    FreeAllWidgetRecords();
+    ReleaseAllPadTriggerPopupRecords();
 
-    level->prevSubState = level->subState;
-    level->subState = (u8) newState;
-    level->phaseStep = 0;
-    level->phaseTime = 0.0f;
-}
+    level = Z_Malloc(0x86B0);
+    g_levelData = level;
+    memset(level, 0, 0x86B0);
 
-/**
- * @note Address: 0x800085E0
- * @note Size: 0x104
- * @note Match: 100% (fuzzy)
- *
- g_championStateHandlers[6], reached only through UpdateLevelState's
- * dispatch, so it has the LevelPhaseHandler signature; it reads only the
- * level and `dt`.
- *
- * Two-phase per-frame body, gated by `ctx+2` (the "phase" scratch byte
- * `SetLevelSubState` zeroes on every sub-state transition):
- *
- * Phase 0 (first frame in this sub-state): appends the active player to
- * the finish order and marks them finished, so the per-frame draw loop
- * stops drawing them. Also writes the literal 4 to `ctx+0x778` (a scratch field
- * game/LevelStateUpdate.c separately reads back against the literal 6
- * while sub-state 6 is active). Rebuilds record-type 4's ~0x88-byte
- * curve/range descriptor into this level's already-allocated "resolved
- * course handle" (`*(TextBanner**)(ctx+0x85F4)`, see game/TextBanner.h)
- * via `SetTextBannerAnim`, resets the sub-state's own `+0x70C` float timer to
- * 0.0f, then advances the phase to 1.
- *
- * Phase 1 (every subsequent frame): accumulates the per-frame delta time
- * (`dt`) into `+0x70C` until it reaches >= 0.5s, then plays UI sound
- * 0x174 and advances the phase again (past 1, so this branch never
- * re-fires).
- *
- * Every frame regardless of phase: calls `IsTextBannerFinished` on that
- * same resolved-course handle, and once it reports true, ORs
- * `0x10000000` into `ctx+4` and returns 0; otherwise returns -1. The
- * completion signal lives in the `ctx+4` flag bit rather than the return
- * value, which never itself drives a sub-state transition (per
- * `UpdateLevelState`'s own dispatch rules).
- */
-s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
+    level->subState = 0;
+    level->courseIndex = g_levelTransitionParams.courseIndex;
+    level->playMode = g_levelTransitionParams.exitReason;
+    level->banner = AllocTextBanner();
 
-    if (arg0->phaseStep == 0) {
-        LevelData *level = g_levelData;
-
-        level->finishOrder[level->finishedCount] = level->activePlayer;
-        level->playerStates[level->activePlayer].finished = TRUE;
-        level->finishedCount = level->finishedCount + 1;
-        arg0->field778 = 4;
-        SetTextBannerAnim(arg0->banner, 4, 0);
-        arg0->phaseTime = 0.0f;
-        arg0->phaseStep = arg0->phaseStep + 1;
-    } else if (arg0->phaseStep == 1) {
-        arg0->phaseTime = arg0->phaseTime + dt;
-        if (arg0->phaseTime >= 0.5f) {
-            PlayUISound(0x174);
-            arg0->phaseStep = arg0->phaseStep + 1;
-        }
+    if (level->playMode == 1 && g_currentSaveSlot->courseHole == 0) {
+        level->subState = 8;
+    } else {
+        level->subState = 9;
     }
 
-    if (IsTextBannerFinished(arg0->banner) != 0) {
-        arg0->flags |= 0x10000000;
-        return 0;
-    }
-    return -1;
-}
+    SetDvdReadMode(1);
 
-/**
- * @note Address: 0x800086E4
- * @note Size: 0x3A8
- * @note Match: 99.83% (fuzzy)
- *
- * `g_championStateHandlers` state 10, the course intro fly-over. Every
- * phase ends early when any player's pad holds a 0xF00 button.
- *  - 0: sets the clear colour for the course's planet, points the view
- *    straight down from 25 units above the tee (screen up toward the aim
- *    target) and sets field778 to 0xA.
- *  - 1: after 2 seconds, resolves the course zone's camera curve from
- *    introCurveTable into field85FC (phase 2), or skips to phase 3 without one.
- *  - 2: plays that curve (a word count, 11 words per key, then the keys)
- *    into the camera's eye and basis at 30 frames a second, then phase 3.
- *  - 3: holds for 10 seconds.
- *  - 4: sets field778 to 6, clears field8604 and returns 0.
- * Every other pass returns -1.
- *
- * NonMatching: float register numbering in phase 2's timer update.
- */
-s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
-    SceneView *view = g_scene->activeView;
-    u32 mask = 0;
-    s32 count = level->playerCount;
-    s32 i;
-
-    for (i = 0; i < count; i++) {
-        s8 slot = level->playerStates[i].padSlotIndex;
-        if (slot != -1) {
-            /* BUG FIX: unlike the structurally-identical loop in
-             * game/AdvanceChampionTurn.c (which ORs `->trg`, confirmed via that
-             * file's own disasm at offset 0x8), retail's disasm HERE reads
-             * offset 0x4 (`held`), not 0x8 (`trg`) - confirmed via
-             * tools/elfutil.py diff (`lwz r0, 0x4(r3)` vs the sibling's
-             * `lwz r0, 0x8(r3)`). A real, function-specific field choice,
-             * not a transcription slip. */
-            mask |= level->pads[slot]->held;
-        }
-    }
-
-    switch (level->phaseStep) {
-    case 0: {
-        u8 kind = g_levelData->courseIndex;
-        s32 idx;
-
-        switch (kind) {
+    switch (level->subState) {
+    case 8:
+        /* Real disasm re-reads g_levelData fresh here rather than reusing
+         * the local `level` - the "don't cache a nested pointer field" tell
+         * recurring elsewhere in this project. */
+        courseIndex = g_levelData->courseIndex;
+        switch (courseIndex) {
         case 0x1C:
-            idx = 4;
+            tableIndex = 4;
             break;
         case 0x1D:
-            idx = 0;
+            tableIndex = 0;
             break;
         default:
-            idx = (s32) (kind - 8) / 4;
+            tableIndex = (courseIndex - 8) / 4;
             break;
         }
 
-        switch (idx) {
-        case 0:
-            g_textClearColor = 0x1D8832FF;
-            break;
-        case 2:
-            g_textClearColor = 0x9F9799FF;
-            break;
-        case 3:
-            g_textClearColor = 0x2F4CB9FF;
+        level->introCatalog = LoadDvdAssetEntry(&g_courseIntroCatPaths[tableIndex], &assetSize);
+        if (level->introCatalog != NULL) {
             break;
         }
-
-        view->status = 0;
-
-        /* look along the line from the tee to the aim target */
-        {
-            Vec dir;
-
-            SubVec(&dir, &level->aimTarget, &level->startPos);
-            StartSceneViewOverhead(view, &level->startPos, &dir, 25.0f);
-        }
-
-        level->field778 = 0xA;
-        level->phaseStep = 1;
+        level->subState = 9;
+        /* fallthrough */
+    case 9:
+        level->introCatalog = LoadDvdAssetEntry(&g_courseIntroCatPaths[6], &assetSize);
         break;
     }
 
-    case 1: {
-        level->phaseTime += dt;
+    SetSyncDvdRead();
+    level->workerThread = CreateWorkerThread(level);
+    ResumeWorkerThread(level);
 
-        if (level->phaseTime > 2.0f) {
-            void **table = level->introCurveTable;
+    colorStart.c = kFadeInStart;
+    colorEnd.c = kFadeInEnd;
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
 
-            if (table != NULL) {
-                u8 idx = g_championZoneEntries[level->startZone][level->aimZone];
-
-                level->field85FC = GetKeroResource(g_scene->vm, (s32) table[idx]);
-                level->phaseStep = 2;
-            } else {
-                level->phaseStep = 3;
-            }
-            level->phaseTime = 0.0f;
-        }
-
-        if (mask & 0xF00) {
-            level->phaseStep = 4;
-        }
-        break;
-    }
-
-    case 2: {
-        s32 *table;
-        CurveChannel channel;
-        f32 out[6];
-        Mtx44 mtx;
-        f32 scaledTimer;
-        s32 truncated;
-
-        level->phaseTime += dt;
-        table = level->field85FC;
-        scaledTimer = 30.0f * level->phaseTime;
-
-        /* table: a word count (11 words per key), then the keys */
-        channel.keyCount = (u32) (s16) *table / 11;
-        channel.keys = (CurveKey *) (table + 1);
-        channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
-
-        EvaluateCurveChannel(&channel, 6, out, scaledTimer);
-
-        view->camera.eye.x = out[0];
-        view->camera.eye.y = out[1];
-        view->camera.eye.z = out[2];
-
-        RotZXYToMtx44(mtx, out[3], out[4], out[5]);
-
-        /* BUG FIX: retail copies these 9 rotation-submatrix words as raw
-         * u32 (lwz/stw), not f32 (lfs/stfs) - confirmed via disasm (no
-         * float-pipe instructions at all for this whole block). A pure
-         * bit-pattern copy, not floating-point motion. */
-        view->camera.right = *(Vec *) mtx[0];
-        view->camera.up = *(Vec *) mtx[1];
-        view->camera.forward = *(Vec *) mtx[2];
-
-        truncated = (s32) scaledTimer;
-        if (truncated > channel.lastFrame) {
-            level->phaseTime = 0.0f;
-            level->phaseStep = 3;
-        }
-
-        if (mask & 0xF00) {
-            level->phaseStep = 4;
-        }
-        break;
-    }
-
-    case 3:
-        level->phaseTime += dt;
-        if (level->phaseTime >= 10.0f || (mask & 0xF00)) {
-            level->phaseStep = 4;
-        }
-        break;
-
-    case 4:
-        level->field778 = 6;
-        level->field8604 = 0.0f;
-        return 0;
-    }
-
-    return -1;
+    g_screenFadeOverlay.flags |= 1;
+    g_textClearColor = 0;
+    g_frameTimeNeedsReset = 1;
 }
 
 /**
- * @note Address: 0x80008A8C
- * @note Size: 0x1D0
+ * @note Address: 0x8000D050
+ * @note Size: 0x234
  * @note Match: 100% (fuzzy)
  *
- * `g_championStateHandlers`'s own state 6 - Champion mode's OWN version of
- * game/UpdateAttractModeCameraPhase.c's own Attract Mode sibling (same overall shape: state 0
- * releases the active player's own held-child render flags then seeds
- * `ctx->778`/`77C`; state 1 waits for the active actor's own link- chain to
- * reach a specific value; states 2/3 accumulate elapsed time; state 4+
- * no-op). Called `(ctx, dt)` - no `pad`.
- *
- * The real Champion-mode-only addition: when the hole-count comparison picks
- * the "not yet at the last hole" path (`ctx->778 = 2`) AND the current save
- * slot's own mode byte (`g_levelTransitionParams[0] == 1`) matches, bumps a
- * per-save-slot counter (SaveSlotData.unlock3Progress, capped at 10) and, once
- * it reaches 10, fires a real unlock (`SetUnlockFlag(3)`) - a genuine
- * "do this N times" achievement gate.
+ * The champion level state's setup once its scene has loaded (called by the
+ * results banner sequencer when the load thread finishes): builds the
+ * sparkle node and the fade task, takes an actor for the level's own use
+ * (flags 0x20000060), and turns a random heading into the rotation it
+ * stores as the wind direction (ctx+0x2E8) and, when the course has a render
+ * slot 7, as that slot's orientation (the slot then runs InstallChannel6ScrollMtx). Wind
+ * strength is zero for a fixed course (transition flag 1, or course kind 1)
+ * and up to 2.5 otherwise. Then the thrown-result screen is set up,
+ * the camera view is made to follow the level's anchor, the hazard sound is
+ * bound when the course has one and the rumble channels take the save slot's
+ * rumble bit.
  */
-s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
-    void *scene = g_scene;
+void FinishChampionLevelLoad(LevelData *level) {
+    Scene *scene = g_scene;
+    Mtx44 rotation;
+    Actor *slot;
 
-    switch (level->phaseStep) {
-    case 0:
-        level->flags |= 0x10000000 | 0x800;
-        CopySceneSlotView(scene, 1, 0);
-        ActivateSceneView(scene, 1);
+    level->sparkNode = SpawnSparkleNode();
+    level->glowRingNode = SpawnGlowRingNode();
+    level->itemIcon = AllocActor(3, 0, -1);
+    (level->itemIcon)->flags |= 0x20000000 | 0x60;
+    level->activeItem = -1;
+    level->finishedCount = 0;
+    level->activePlayer = 0;
+    RotYToMtx44(rotation, 3.1415927f * (2.0f * MTRandomFloat() - 1.0f));
+    level->windDir.x = rotation[2][0];
+    level->windDir.y = rotation[2][1];
+    level->windDir.z = rotation[2][2];
+    if ((g_levelTransitionParams.flags & 1) || level->playMode == 1) {
+        level->windSpeed = 0.0f;
+    } else {
+        level->windSpeed = 2.5f * MTRandomFloat();
+    }
 
-        if (*(void **) &g_actorTable[6] != NULL) {
-            PlayerState *rec = &level->playerStates[level->activePlayer];
-            Actor *childA = rec->parts[0];
-            Actor *childB = rec->catapult;
+    slot = g_actorTable[7];
+    if (slot != NULL) {
+        slot->flags |= ACTOR_FLAG_DISABLED | 0x40;
+        slot->basisRow0.x = rotation[0][0];
+        slot->basisRow0.y = rotation[0][1];
+        slot->basisRow0.z = rotation[0][2];
+        slot->basisRow1.x = rotation[1][0];
+        slot->basisRow1.y = rotation[1][1];
+        slot->basisRow1.z = rotation[1][2];
+        slot->basisRow2.x = rotation[2][0];
+        slot->basisRow2.y = rotation[2][1];
+        slot->basisRow2.z = rotation[2][2];
+        FlagParentGroup(slot);
+        slot->callback = (ActorDrawHook) InstallChannel6ScrollMtx;
+    }
 
-            childA->flags |= ACTOR_FLAG_DISABLED | 0x40;
-            childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
-            if (rec->parts[1] != NULL) {
-                rec->parts[1]->flags |= 0x20000000 | 0x40;
+    level->finishBonus = 0x5DC;
+    InitThrowResultScreen(&level->throwResult);
+    ClearConfigStateHead();
+    ClearTimingCountdown();
+    scene->activeView->status = 1;
+    SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f, 1.0f, 0.0f);
+    level->landingViewHeight = 25.0f;
+    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
+    }
+    if (level->playMode == 4 || level->playMode == 5) {
+        level->playerStates[1].score = 0;
+        level->playerStates[0].score = 0;
+    }
+    level->flags |= 0x400000;
+    SetIndirectWord(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
+}
+
+/**
+ * @note Address: 0x8000CDA8
+ * @note Size: 0x2A8
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Game state 2 (Champion mode)'s `exit`. Copies each player's score,
+ * distances, counts and stocked items into g_levelTransitionParams.players,
+ * then their characters and scores into rank[]/time[]: in slot order when
+ * the exit reason is 7, otherwise in finishing order followed by a fallback
+ * for the players who did not finish. Then frees the level's allocations,
+ * resets the scene, stops ambient channels 7 down to 2 and frees
+ * g_levelData.
+ */
+void ExitLevelState(void) {
+    LevelData *level = g_levelData;
+    s32 count;
+    s32 j;
+
+    ResetLevelExitState();
+    ReleaseLevelEffectActors(g_levelData, g_scene);
+
+    g_levelTransitionParams.rank[3] = -1;
+    g_levelTransitionParams.rank[2] = -1;
+    g_levelTransitionParams.rank[1] = -1;
+    g_levelTransitionParams.rank[0] = -1;
+    g_levelTransitionParams.time[3] = 0;
+    g_levelTransitionParams.time[2] = 0;
+    g_levelTransitionParams.time[1] = 0;
+    g_levelTransitionParams.time[0] = 0;
+
+    for (j = 0; j < (s32) level->playerCount; j++) {
+        PlayerState *player = &level->playerStates[j];
+        LevelTransitionPlayerRecord *out = &g_levelTransitionParams.players[j];
+
+        out->score = player->score;
+        out->floatA = player->distances[0];
+        out->floatB = player->distances[1];
+        out->shortA = player->counts[0];
+        out->shortB = player->counts[1];
+        out->shortC = player->counts[2];
+        out->stockedItems[0] = player->stockedItems[0];
+        out->stockedItems[1] = player->stockedItems[1];
+        out->stockedItems[2] = player->stockedItems[2];
+        out->stockedItems[3] = player->stockedItems[3];
+        out->stockedItems[4] = player->stockedItems[4];
+    }
+
+    if (g_levelTransitionParams.exitReason == 7) {
+        for (j = 0; j < (s32) level->playerCount; j++) {
+            PlayerState *player = &level->playerStates[j];
+
+            g_levelTransitionParams.rank[j] = player->character;
+            g_levelTransitionParams.time[j] = player->score;
+        }
+    } else {
+        for (count = 0; count < (s32) level->finishedCount; count++) {
+            PlayerState *player = &level->playerStates[level->finishOrder[count]];
+
+            g_levelTransitionParams.rank[count] = player->character;
+            g_levelTransitionParams.time[count] = player->score;
+        }
+
+        for (; count < (s32) level->playerCount; count++) {
+            /* Retail checks player 0 on every pass instead of advancing
+             * through the players. */
+            PlayerState *player0 = &level->playerStates[0];
+            s32 k;
+
+            for (k = 0; k < (s32) level->playerCount; k++) {
+                if (player0->finished == 0) {
+                    g_levelTransitionParams.rank[count] = player0->character;
+                    g_levelTransitionParams.time[count] = player0->score;
+                    break;
+                }
             }
-            if (rec->parts[2] != NULL) {
-                rec->parts[2]->flags |= 0x20000000 | 0x40;
+        }
+    }
+
+    ForwardToSetDebugFlagByte0x4();
+    FreeTextBanner(level->banner);
+    CopyPlayerCustomization(&level->throwResult);
+
+    if (level->snapshots != NULL) {
+        Z_Free(level->snapshots);
+    }
+    if (level->aimTrail != NULL) {
+        FreeIndexedElementArray(level->aimTrail);
+    }
+    if (level->sweep.path != NULL) {
+        FreeIndexedElementArray(level->sweep.path);
+    }
+
+    FreeLevelTextureSets(level);
+
+    if (level->introCatalog != NULL) {
+        Z_Free(level->introCatalog);
+    }
+
+    StepPadRumbleChannels(g_padRumbleChannels);
+    FreeAllWidgetRecords();
+    ReleaseAllPadTriggerPopupRecords();
+    ReleaseCatalogDisplay(g_scene, &level->catalog);
+    ResetScene(g_scene);
+
+    for (j = 7; j >= 4; j--) {
+        StopAmbientTrack(j);
+    }
+    StopAmbientTrack(3);
+    StopAmbientTrack(2);
+
+    Z_Free(level);
+    g_levelData = NULL;
+    g_textClearColor = 0;
+}
+
+/**
+ * @note Address: 0x8000C508
+ * @note Size: 0x8A0
+ * @note Match: 94.39% (fuzzy)
+ *
+ * Game state 2 (Champion mode)'s `update` - the update slot's real
+ * signature is (s32 elapsedFrames) (see the resolved note in
+ * game/GameStates.c). MainLoop's 60Hz dispatch additionally leaves &entry
+ * in r4 as an indirect-call pointer-load artifact, which this function
+ * never reads (the 30Hz path leaves a different, non-pointer value there,
+ * which is why no update function can read r4).
+ *
+ * For each elapsed frame: refreshes all 4 pad slots into
+ * `g_levelData+0x2BC..0x2C8` (slot 0 reuses the frame's already-polled
+ * `g_padStatus` on the FIRST iteration only, matching MainLoop's own
+ * poll - every subsequent catch-up iteration re-polls via
+ * `UpdatePadSystem(0)`); if a "message pending" flag
+ * (`g_levelData+0x8618`) is clear, also ticks 2 still-unnamed subsystems
+ * (`AccumulateLevelTickAndCStickDelta`/`LatchTimingPress`, both called with `(0, 1, g_levelData)`).
+ *
+ * Reads the active player's padSlotIndex and, when no
+ * message is pending, checks that player's pad for the reset combo
+ * (`held & 0x1600 == 0x1600`, i.e. PAD_BUTTON_START | PAD_BUTTON_X |
+ * PAD_BUTTON_B - same mask MainLoop's own reset-button check uses) or an
+ * already-terminal state (5/7/8/9/0xA) to decide whether to
+ * skip the per-state dispatch this frame. Otherwise dispatches through
+ * g_championStateHandlers by the current state byte, applies
+ * any returned state transition (`ctx[1]=oldState`, `ctx[0]=newState`,
+ * `ctx[2]=0`, `ctx[0x70C]=0.0f`), and - for every state except 8/9 - runs
+ * the "live gameplay tick": a still-unnamed per-level timer
+ * (`ctx+0x384`, decremented by `0.02f` with a `>= 0` floor-then-
+ * "add back a tick" idiom when a 0x40000000 flag is set), a "state 6"
+ * countdown at `ctx+0x778`/`ctx+0x8604` capped by `2.5f`,
+ * `TickChampionSceneFrame`/`TickChannelApproachValues`/`TickLevelEffectActorTrails` (scene per-frame
+ * ticks), a shadow-length-style computation via
+ * `SplitFloatToInt` (real confirmed 2-arg signature - m2c's guessed
+ * 3rd argument was a live-but-unused register from the preceding float
+ * multiply, not a real parameter, the same "wrong call argument" class
+ * this project has hit before) storing `-frac(scene[0]*ctx+0x2F4)`
+ * into `ctx+0x860C`, and finally an OR of every active player's pad `trg`
+ * bits (falling back to slot 0's own `trg` if every player's slot came up
+ * empty) masked down to just bits 8/9 before being passed to the
+ * still-unnamed `UpdateActivePadTriggerPopupRecords(flags, dt)`.
+ *
+ * When a message IS pending (`ctx+0x8618 != 0`), runs a lighter variant
+ * of that same flag-OR + `UpdateActivePadTriggerPopupRecords` call, then calls `GetLanguage`
+ * (return value unused - matches the identical "dead return, side effect
+ * only" pattern documented on `src/game/DiscErrorMessage.c`) and, if the
+ * active player's record has bit 0x1000 set in its own `+8` word and the
+ * "message shown" flag (`ctx+0x8619`) is clear, clears the pending flag
+ * and reconfigures the shared screen-fade overlay (`g_screenFadeOverlay`) via
+ * `SetScreenFadeOverlayThresholds`/`SetScreenFadeOverlayEasingType` - the SAME overlay `InitLevelState` sets
+ * up and `game/GameBoot.c` also drives.
+ *
+ * After the elapsed-frame loop: ticks `DriveRumbleMotor` with the sound
+ * engine's own "sfx enabled" bit (`g_currentSaveSlot+0x3E` bit 2), sets
+ * the scene's `+0x28` field to the active player's own `+0x24`
+ * field once the state has advanced past 0 (else 0), and - unless the
+ * project-wide frame-update-suspend flag (`g_frameUpdateSuspended`, see
+ * game/MainLoop.c's own comment) is set - runs the draw
+ * path: `ResetRenderState`, then a 3-way dispatch on the state byte
+ * (8 -> `DrawChampionCourseIntro`; 9 -> `DrawChampionLoadingScreen`; else -> the full
+ * per-player draw loop plus an on-screen "trail" quantization block).
+ *
+ * `DrawChampionCourseIntro` itself (investigated 2026-09-05, still raw asm) is a
+ * Champion-mode name-banner drawer: it calls GetLanguage() and indexes
+ * the real NPC/rival roster table `g_characterNameTable[lang][idx]` (see
+ * game/sweep_data/sweep_data_801696EC.c's own comment there for the full
+ * roster-content writeup) TWICE per call at 2 different struct-relative
+ * indices, feeding each localized name string into a scrolling-text draw
+ * call (0x8009a59c) with its own independent float scroll-offset animation
+ * - i.e. it draws 2 simultaneous animated name banners (a tournament-bracket
+ * "vs" style display). Not ported to C in this pass (~1092 bytes/273
+ * instructions of scroll-animation float math plus 2 draw-call sites - a
+ * real future decompile target).
+ *
+ * That "else" draw path's trail block hand-transcribes retail's own
+ * undecoded Gekko paired-single math (m2c cannot decode `ps_mul`, see
+ * `kero_ps_math_asm_blocks` memory): `LerpScreenFadeOverlay` fills a 4-float output
+ * from a constant input (`1.0f` x4) and `ctx+0x440`, then 2
+ * `psq_l`/`ps_mul`/`psq_st` pairs multiply that output elementwise by
+ * `g_colorQuantizeScale255` (CONFIRMED = {255.0, 255.0}, the standard
+ * UNORM8 color-channel scale - see this file's own extern comment) and
+ * quantize-store it (GQR2, confirmed via the raw
+ * `qr2` operand - the register's own real contents aren't set anywhere
+ * in this function, presumably preconfigured elsewhere) into 4 packed
+ * bytes read back as one `s32` and passed to `DrawChampionTrailMarkerDecal` (else -1 is
+ * passed when `ctx+0x450` isn't past 0). The viewport/camera-billboard
+ * glue (`GetViewportRect`/`GetChannelMtx`/`InverseAffineMtx44`/`TransformPoint`/
+ * `DrawDebugHighlightRect`/`DrawShapeNodeUnculled`/`SetViewportRect`) is real-call-order
+ * confirmed but its exact geometric purpose (a camera-relative UI
+ * billboard rect, going by the scene `+0xC`/`+0x4C` fields it
+ * reads) is not. Of that group, `InverseAffineMtx44` is now confirmed (via real
+ * retail disasm at this exact call site, not just the name) to be the
+ * SAME already-landed Mtx44 affine-invert from `game/AxisAngleToMtx44.c`
+ * - `GetChannelMtx` writes a camera Mtx44 (not a 6-float rect, see the
+ * call site's own comment below), which this inverts before the result
+ * feeds `TransformPoint`. `g_actorTable[7]` is read here and reinterpreted
+ * as a cached pointer (RECONCILED 2026-09-04: same `s32[]` render-slot-handle
+ * array every other real caller treats it as, confirmed via direct disasm
+ * at this call site - see the extern's own comment above).
+ *
+ * Finishes by flushing the shared screen-fade overlay if dirty
+ * (`DrawScreenFadeOverlay`), and - if a "result pending" flag (`ctx+0x8618`) is
+ * set - formatting the pending message via `DrawFormattedLevelMessage`/`DrawIndexedLevelBox`
+ * (both still-unnamed, real argument shapes confirmed via disasm) before
+ * `RestoreRenderState`/`FinishFrameCopy` close the frame.
+ *
+ * NonMatching, verified via `tools/elfutil.py rawdiff` (obj/ retail vs
+ * src/ ours): 549 real word-level differences (re-measured 2026-09-05 -
+ * the "2248 bytes"/"0xd0 frame" numbers this comment used to cite are
+ * stale; current real numbers are below) - essentially the entire body,
+ * not a handful of register tie-breaks. Root cause confirmed via direct
+ * disasm of both prologues, still real and still unfixed: retail
+ * allocates a LARGER stack frame (`stwu r1,-0x110(r1)`, saving only
+ * r25-r31) while this compile allocates an even BIGGER one
+ * (`stwu r1,-0x120(r1)`, saving MORE registers still, r23-r31) - i.e.
+ * this compile pushes MORE live state through callee-saved registers
+ * than retail does, needing more stack space for their own save slots
+ * despite retail keeping more state resident on the stack across this
+ * function's many nested blocks. Tried and confirmed NOT the fix this
+ * comment used to suggest: hoisting the viewport-rect block's locals
+ * (`savedViewport`/`cameraMtx`/`invCameraMtx`/`cameraOffset`/
+ * `billboardViewport`/`actorObj`) from their current block scope to
+ * function scope has ZERO effect on the compiled prologue or diff count
+ * (549 before and after, byte-identical rebuild) - their live range
+ * inside that one already-tight block was already the deciding factor,
+ * not their declaration scope. Every real call/global reference is still
+ * confirmed present in the correct order (per the relocation-aware diff,
+ * re-verified via a target/base relocation-set comparison - every
+ * symbol retail references also appears somewhere in this compile's own
+ * relocations, and vice versa), so this remains a structural register/
+ * stack-allocation gap, not a logic error - a genuine future permuter/
+ * structural-rewrite candidate, not a quick win. Several still-unnamed
+ * callees remain as `fn_` extern placeholders (see the list above).
+ */
+void UpdateLevelState(s32 elapsedFrames) {
+    s32 activeSlot;
+    s32 i;
+    LevelData *level = g_levelData;
+
+    for (i = 0; i < elapsedFrames; i++) {
+        s32 flags;
+
+        if (i > 0) {
+            level->pads[0] = UpdatePadSystem(0);
+        } else {
+            level->pads[0] = g_padStatus;
+        }
+        level->pads[1] = UpdatePadSystem(1);
+
+        if (level->messageShown == 0) {
+            AccumulateLevelTickAndCStickDelta(0, 1, level);
+            LatchTimingPress(0, 1, level);
+        }
+
+        level->pads[2] = UpdatePadSystem(2);
+        level->pads[3] = UpdatePadSystem(3);
+
+        activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
+
+        if (level->messageShown == 0) {
+            BOOL skipDispatch = level->messageShown;
+
+            if (activeSlot == -1) {
+                skipDispatch = FALSE;
+            } else if ((((level->pads[activeSlot])->held)
+                        & (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B))
+                       == (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) {
+                skipDispatch = FALSE;
+                g_resetButtonPressed = TRUE;
+            } else if (level->subState == 9 || level->subState == 0xA || level->subState == 5 || level->subState == 7
+                       || level->subState == 8) {
+                skipDispatch = FALSE;
+            }
+
+            if (!skipDispatch) {
+                s32 newState;
+
+                if (activeSlot == -1) {
+                    newState = g_championStateHandlers[level->subState](level, NULL, (1.0f / 30.0f));
+                } else {
+                    newState = g_championStateHandlers[level->subState](level, level->pads[activeSlot], (1.0f / 30.0f));
+                }
+
+                if (newState >= 0 && newState != level->subState) {
+                    level->prevSubState = level->subState;
+                    level->subState = (u8) newState;
+                    level->phaseStep = 0;
+                    level->phaseTime = 0.0f;
+                }
+
+                if (level->subState != 8 && level->subState != 9) {
+                    s32 j;
+
+                    UpdateShotMeter(&level->shot, (1.0f / 30.0f));
+
+                    if (level->flags & 0x40000000) {
+                        f32 t = level->field384 - 0.02f;
+                        level->field384 = t;
+                        if (t < 0.0f) {
+                            level->field384 = level->field384 + 1.0f;
+                        }
+                    }
+
+                    if (level->field778 == 6) {
+                        level->field8604 = level->field8604 + 0.033333335f;
+                        if (level->field8604 >= 2.5f) {
+                            level->field778 = 0;
+                        }
+                    }
+
+                    TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
+                    TickChannelApproachValues(&level->throwResult, (1.0f / 30.0f));
+                    TickLevelEffectActorTrails(level, g_scene);
+
+                    {
+                        s32 intPart;
+                        f32 shadow = g_scene->elapsedTime * level->windSpeed;
+                        g_levelData->windPhase = -SplitFloatToInt(&intPart, shadow);
+                    }
+
+                    flags = 0;
+                    for (j = 0; j < (s32) level->playerCount; j++) {
+                        int slot = level->playerStates[j].padSlotIndex;
+                        if (slot >= 0) {
+                            flags |= level->pads[slot]->trg;
+                        }
+                    }
+                    if (flags == 0) {
+                        flags = level->pads[0]->trg;
+                    }
+
+                    {
+                        s32 masked = flags & 0xFFFFF9FF;
+                        if (flags & 0x100) {
+                            masked |= 0x100;
+                        }
+                        if (flags & 0x200) {
+                            masked |= 0x200;
+                        }
+                        UpdateActivePadTriggerPopupRecords(masked, (1.0f / 30.0f));
+                    }
+                }
+            }
+        } else {
+            s32 j;
+            PadSlot *activeRecord;
+
+            flags = 0;
+            for (j = 0; j < (s32) level->playerCount; j++) {
+                int slot = level->playerStates[j].padSlotIndex;
+                if (slot >= 0) {
+                    flags |= level->pads[slot]->trg;
+                }
+            }
+            if (flags == 0) {
+                flags = level->pads[0]->trg;
+            }
+
+            {
+                s32 masked = flags & 0xFFFFF9FF;
+                if (flags & 0x100) {
+                    masked |= 0x100;
+                }
+                if (flags & 0x200) {
+                    masked |= 0x200;
+                }
+                UpdateActivePadTriggerPopupRecords(masked, (1.0f / 30.0f));
+            }
+
+            activeRecord = level->pads[activeSlot];
+            GetLanguage();
+
+            if ((s32) level->messageKind == 0 && (activeRecord->trg & 0x1000)) {
+                level->messageShown = 0;
+                OnLevelMessageClosed(0);
+                SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &g_messageDimColor, &g_messageDimClearColor,
+                    0.2f, 0.1f);
+                SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
             }
         }
 
-        level->phaseStep = 2;
-        if (level->turnsTaken >= level->playerCount) {
-            level->field778 = 1;
-        } else {
-            level->field778 = 2;
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
+        AdvanceTextBanner(level->banner, (1.0f / 30.0f));
+        AdvanceRumbleWaveforms(g_padRumbleChannels, (1.0f / 30.0f));
+    }
 
-            if (g_levelTransitionParams.exitReason == 1) {
-                SaveSlotData *save = g_currentSaveSlot;
-                if (save->unlock3Progress < 10) {
-                    save->unlock3Progress++;
-                    if (g_currentSaveSlot->unlock3Progress >= 10) {
-                        SetUnlockFlag(3);
+    DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
+
+    if ((s32) level->subState < 5 && (s32) level->subState >= 1) {
+        g_scene->focusNode = level->playerStates[level->activePlayer].frog;
+    } else {
+        g_scene->focusNode = NULL;
+    }
+
+    UpdateRotatingTexMatrix();
+
+    if (g_frameUpdateSuspended == 0) {
+        ResetRenderState();
+
+        if (level->subState == 8) {
+            SetTextRenderState();
+            DrawChampionCourseIntro(level);
+        } else if (level->subState == 9) {
+            SetTextRenderState();
+            DrawChampionLoadingScreen(level);
+        } else {
+            s32 j;
+
+            DrawChampionSceneFrame(g_scene);
+            DrawLevelEffectActors(level, g_scene);
+
+            for (j = 0; j < (s32) level->playerCount; j++) {
+                if ((s32) level->activePlayer != j && level->playerStates[j].strokeCount != 0
+                        && level->playerStates[j].finished == 0 && (level->playerStates[j].frog->flags & 0x40)) {
+                    DrawPlayerMarkerBillboard(level, level->playerStates[j].frog, j);
+                }
+            }
+
+            if (level->flags & 0x40000000) {
+                void *trail = level->aimTrail;
+                f32 t;
+
+                if (trail == NULL) {
+                    trail = CreateIndexedElementArray(4, 0x200, 0x100);
+                    level->aimTrail = trail;
+                } else {
+                    ((IndexedElementArray *) trail)->count = 0;
+                }
+
+                if (level->flags & 3) {
+                    t = level->fadeTime;
+                    if (t < 1.0f) {
+                        t = t + (1.0f / 30.0f);
+                        if (t > 1.0f) {
+                            t = 1.0f;
+                        }
+                        level->fadeTime = t;
+                    }
+
+                    if (level->flags & 2) {
+                        level->fadeColor[0] = 1.0f;
+                        level->fadeColor[1] = 0.0f;
+                        level->fadeColor[2] = 0.0f;
+                        level->fadeColor[3] = 1.0f;
+                    } else {
+                        level->fadeColor[0] = 0.0f;
+                        level->fadeColor[1] = 1.0f;
+                        level->fadeColor[2] = 0.0f;
+                        level->fadeColor[3] = 1.0f;
+                    }
+                } else {
+                    t = level->fadeTime;
+                    if (t > 0.0f) {
+                        t = t - (1.0f / 30.0f);
+                        if (t < 0.0f) {
+                            t = 0.0f;
+                        }
+                        level->fadeTime = t;
+                    }
+                }
+
+                {
+                    s32 packed;
+
+                    if (level->fadeTime > 0.0f) {
+                        f32 in4[4];
+                        f32 out4[4];
+
+                        in4[0] = 1.0f;
+                        in4[1] = 1.0f;
+                        in4[2] = 1.0f;
+                        in4[3] = 1.0f;
+                        LerpScreenFadeOverlay(out4, in4, level->fadeColor, t);
+
+                        QuantizeColor4f((u8 *) &packed, out4);
+                    } else {
+                        packed = -1;
+                    }
+
+                    DrawChampionTrailMarkerDecal(trail, &level->aimFrom, &level->sweep.landing, &level->sweep.landingNormal, packed, 1.0f);
+                }
+                DrawChampionAimRibbon(&level->sweep, (level->flags >> 1) & 1);
+            }
+
+            DrawCameraTargetBillboard(level, g_scene);
+
+            SetTextRenderState();
+            DrawChampionOverlay(level);
+            DrawLevelTickQuad();
+            DrawTimingCountdown();
+
+            if (level->subState == 7) {
+                DrawAttractModeThrowMarkerBoard(&level->throwResult);
+            }
+
+            SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
+            DrawActiveWidgetRecords();
+
+            if (level->subState == 5) {
+                DrawActivePadTriggerPopupRecords();
+            }
+        }
+
+        if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
+            DrawScreenFadeOverlay(&g_screenFadeOverlay);
+        }
+
+        if (level->messageShown != 0) {
+            DrawFormattedLevelMessage(level->messageParam, level->messageArg);
+
+            DrawIndexedLevelBox(level->messageKind >= 3, level->messageArg);
+
+            if (level->subState != 9 && level->subState != 8) {
+                DrawActivePadTriggerPopupRecords();
+            }
+        }
+
+        RestoreRenderState();
+        FinishFrameCopy();
+    }
+}
+
+/**
+ * @note Address: 0x8000BAFC
+ * @note Size: 0xA0C
+ * @note Match: 92.53% (fuzzy)
+ *
+ * Real level-state-machine helper - only runs its large body while
+ * `arg0->2 == 0` (a "state just changed" gate); the trailing check
+ * (`arg1 == NULL || arg0->1 != 1 || arg1->8 & 0x100`) always returns 1.
+ * On entry: frees `arg0->0x7B0` if allocated, and if `arg0->0xD ==
+ * arg0->0xC` (all "slots"/players finished?) transitions to game state 9
+ * and returns early. Otherwise: if `arg0->4` has any of the
+ * 0x10400000 bits set (a "round/hole just finished" condition), advances
+ * to the next active slot (searching forward from `arg0->0xE + 1`,
+ * wrapping via `arg0->0xC`, skipping slots whose own +0x16 byte is 0),
+ * updates several per-slot timing/caption fields, and (if the new active
+ * slot's own animation state was 6) starts a caption-hide-then-show
+ * sequence via `UseStockedItem`. Then re-flags every OTHER slot's own
+ * render-state bits (`0xDFFFFFBF` clear on the active slot's 4 child
+ * pointers, `0x20000040` set on every other slot's own 4 child pointers)
+ * and, for the newly active slot, sets up a targeting reticle/marker
+ * texture (`PlaceAimTurnChildActors`, `SetTargetIdAndFlag`, `SetMovementPose`,
+ * `SetAnimChannelNodeFlag`/`SwitchAnimChannel`) and its own aim-preview trail render state
+ * (`NormalizeVec3`/`ActivateSceneView`/`ResetSceneViewOrbit`/`SetSceneViewFollowTarget`/
+ * `OrbitSceneViewCamera` - same aim-preview subsystem as game/DrawChampionAimRibbon.c).
+ * Finally computes a ballistic "power" value (`arg0->0x300`): base range
+ * via `CalcProjectileRange`, refined against the real target distance
+ * (`ComputeXZDistance`) using `SinCosPoly` and a 3-iteration
+ * high-precision paired-single rsqrt refine (same `kRsqrtNRCoeffs`
+ * idiom as game/TickSnake.c) when the unadjusted range overshoots,
+ * clamped against a stored max (`arg0->0x304`) unless a "free aim" flag
+ * (`arg0->4 & 1`) is set, in which case an alternate power-search loop
+ * (`FindProjectileGroundHits`, capped by `arg0->0x37C`) nudges the aim angle down by
+ * `0.17453294f` per iteration instead.
+ *
+ * Confirmed via m2c (build/GKREB2/asm/auto_01_8000B680_text.s) plus
+ * ground-truth disasm of the 3 paired-single blocks m2c can't decode
+ * (`ActivateSceneView`'s dead 2-vector paired-single scale/store, the
+ * `ComputeXZDistance` delta-vector subtraction, and the final rsqrt
+ * refine). Several already-established headers project-wide had a
+ * mismatched arity for this function's own real call sites
+ * (`ActivateSceneView`/`CalcProjectileSpeed`/`StartKeroEvent`/`SetActorReactionKindAndSwitchAnim`/
+ * `SetAnimChannelNodeFlag`) - this file follows the REAL confirmed-shorter/longer
+ * signature at each of those, not m2c's own per-call-site guess.
+ * `PlaceAimTurnChildActors` (the function physically preceding this one in the same
+ * dtk auto blob) is a separate, still-undecompiled function - not
+ * touched by this pass. `arg1` is only used for the final always-1
+ * return path. See game/UpdateCourseSelectHintSubmenu.c for
+ * the `g_resolvedCourseHandle` extern-type bug this file shares with several
+ * siblings (a stray `void *` instead of the real `u8[0x3C0]` array).
+ */
+s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
+    u16 hitSteps;
+    Vec aimDelta;
+    f32 sinTmp;
+    f32 cosTmp;
+    s32 playerIndex;
+    s32 landingBlocked;
+    u8 field803Value;
+    PlayerState *playerCursor;
+    s32 primitiveIndex;
+    ShapePrimitive *prim;
+
+    Scene *scene = g_scene;
+    LevelData *lv = (LevelData *) arg0;
+
+    if ((u8) arg0->phaseStep == 0) {
+        void *tmp = arg0->snapshots;
+        if (tmp != NULL) {
+            Z_Free(tmp);
+            arg0->snapshots = NULL;
+        }
+        if ((u8) arg0->finishedCount == (u8) arg0->playerCount) {
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+            g_nextGameStateIndex = GAME_STATE_SCORECARD;
+            return -1;
+        }
+        arg0->aimKeysHeld = 0;
+        if (arg0->flags & 0x10400000) {
+            PlayerState *slotRec;
+
+            SetTextBannerAnim(arg0->banner, 0, 0);
+            arg0->field778 = 6;
+            arg0->field8604 = (f32) 0.0f;
+            if (arg0->flags & 0x20) {
+                Actor *dst = lv->playerStates[lv->activePlayer].frog;
+
+                dst->pos = arg0->swingStartPos;
+                dst->rot[0] = arg0->swingStartRot[0];
+                dst->rot[1] = arg0->swingStartRot[1];
+                dst->rot[2] = arg0->swingStartRot[2];
+            }
+            AimPlayerAtTarget(arg0, arg0->activePlayer);
+            if (!(arg0->flags & 0x400000)) {
+                arg0->turnsTaken = (u8) (arg0->turnsTaken + 1);
+                lv->activePlayer = PickNextUnfinishedPlayer(arg0);
+            }
+            arg0->flags &= 0xED9FC11F;
+            if ((u8) arg0->field77A != 0) {
+                if ((u8) arg0->finishedCount == 0) {
+                    arg0->finishBonus = 0x3E8U;
+                } else {
+                    u16 t = arg0->finishBonus;
+                    if (t > 0x3E8U) {
+                        arg0->finishBonus = 0x384U;
+                    } else {
+                        arg0->finishBonus = (u16) (t - 0x64);
+                    }
+                    arg0->field803 = (u8) (arg0->field803 + 1);
+                }
+            }
+            slotRec = &arg0->playerStates[arg0->activePlayer];
+            arg0->combo = 0;
+            {
+                s8 anim = slotRec->pendingItem;
+                if (anim > 0) {
+                    slotRec->pendingItem = 0U;
+                    slotRec->field76 = anim;
+                    slotRec->thrownCount = 6;
+                    UseStockedItem(anim);
+                }
+            }
+            if ((u8) slotRec->field7E != 0) {
+                arg0->flags |= 0x200000;
+                slotRec->field7E = 0U;
+            }
+            if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+                StartKeroEvent(scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, arg0->turnsTaken);
+            }
+            if (((s8) (u8) slotRec->padSlotIndex == -1) && ((s32) slotRec->cpuAiScript != -1)) {
+                StartKeroFiberAt(scene->vm, slotRec->cpuAiScript, (void *) (s32) arg0->activePlayer, (void *) (s32) slotRec->character);
+            }
+            if (((RenderSlotExtraData *) slotRec->frog->extraData)->modelKind == 0xC) {
+                slotRec->preset.color = 3;
+            }
+        } else {
+            AimPlayerAtTarget(arg0, arg0->activePlayer);
+        }
+
+        playerCursor = arg0->playerStates;
+        playerIndex = 0;
+        arg0->cpuPowerTarget = (f32) ((0.05f * MTRandomFloat()) + 0.93f);
+        for (; playerIndex < lv->playerCount; playerIndex++) {
+            PlayerState *cur = playerCursor;
+
+            if (playerIndex == lv->activePlayer) {
+                cur->parts[0]->flags &= ~(0x20000000 | 0x40);
+                if (cur->parts[1] != NULL) {
+                    cur->parts[1]->flags &= ~(0x20000000 | 0x40);
+                }
+                if (cur->parts[2] != NULL) {
+                    cur->parts[2]->flags &= ~(0x20000000 | 0x40);
+                }
+                cur->frog->flags &= ~(0x20000000 | 0x40);
+            } else {
+                cur->parts[0]->flags |= 0x20000000 | 0x40;
+                if (cur->parts[1] != NULL) {
+                    cur->parts[1]->flags |= 0x20000000 | 0x40;
+                }
+                if (cur->parts[2] != NULL) {
+                    cur->parts[2]->flags |= 0x20000000 | 0x40;
+                }
+                cur->frog->flags |= 0x20000000 | 0x40;
+            }
+            /* The fifth child is flagged for every slot, the current one too. */
+            cur->catapult->flags |= 0x20000000 | 0x40;
+            playerCursor = cur + 1;
+        }
+
+        {
+            /* Real cross-TU type mismatch (see this file's own top comment
+             * on g_actorTable): this function's own retail TU
+             * views the global as a raw void* base with a byte offset
+             * read, not the s32[] array UpdateLevelState/ExitLevelState
+             * use - kept function-local rather than mismatching them. */
+            PlayerState *rec = &((LevelData *) arg0)->playerStates[((LevelData *) arg0)->activePlayer];
+            Actor *anim;
+
+            rec->strokeIndex = rec->strokeCount;
+            anim = rec->frog;
+            if (((RenderSlotExtraData *) anim->extraData)->modelKind == 0xB) {
+                rec->preset.color = rec->strokeIndex;
+                rec->nextColor = rec->preset.color;
+            } else {
+                rec->nextColor = 3U;
+            }
+            ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
+
+            field803Value = arg0->field803;
+            if (g_actorTable[6] != NULL) {
+                Actor *entry = g_actorTable[6];
+                ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
+                s32 slot5 = field803Value;
+
+                prim = &shape->firstPrimitive;
+                if (slot5 > 7) {
+                    slot5 = 7;
+                }
+                primitiveIndex = 0;
+                {
+                    u8 *src = (u8 *) g_championSlotColors + (slot5 * 4);
+                    while (primitiveIndex < (s32) shape->primitiveCount) {
+                        DrawItemList *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
+                        primitiveIndex += 1;
+                        slotTex->defaultChanColor.rgba.r = src[0];
+                        slotTex->defaultChanColor.rgba.g = src[1];
+                        slotTex->defaultChanColor.rgba.b = src[2];
+                        prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
+                    }
+                }
+            }
+
+            {
+                s32 flags = (s32) arg0->flags;
+                arg0->flags = (s32) (flags & 0xBFFFFFFC);
+                SetCharacterReaction(rec, 1);
+            }
+
+            {
+                PlayerState *rec2 = &((LevelData *) arg0)->playerStates[((LevelData *) arg0)->activePlayer];
+                Actor *childA = rec2->frog;
+                Actor *childB = rec2->catapult;
+
+                if (!(arg0->flags & 1)) {
+                    PlaceAimTurnChildActors(rec2, childA, childB);
+                    childB->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
+                    SetTargetIdAndFlag(childB, 0);
+                    SetMovementPose(childA, 1);
+                    if ((u8) rec2->character == 0xA) {
+                        SetAnimChannelNodeFlag(rec2->parts[0], 5, TRUE);
+                        SetAnimChannelNodeFlag(rec2->parts[1], 5, FALSE);
+                    }
+                } else {
+                    PlaceAimTurnChildActors(rec2, childA, NULL);
+                    childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
+                    SetMovementPose(childA, 1);
+                    SwitchAnimChannel(childA, 0);
+                    if ((u8) rec2->character == 0xA) {
+                        SetAnimChannelNodeFlag(rec2->parts[0], 5, FALSE);
+                        SetAnimChannelNodeFlag(rec2->parts[1], 5, TRUE);
+                    }
+                }
+
+                arg0->aimFrom = anim->pos;
+                arg0->aimDir.x = anim->rot[2].x;
+                arg0->aimDir.y = 0.0f;
+                arg0->aimDir.z = anim->rot[2].z;
+                NormalizeVec3(&arg0->aimDir);
+
+                /* Real Gekko paired-single scale of 2 Vec2-shaped fields
+                 * (0x2E8/0x2EC, 0x2F0/0x2F4) by a scalar derived from
+                 * `0.5f * arg0->0x2F4`, storing to 0x330/0x338 -
+                 * hand-transcribed from disasm (m2c cannot decode
+                 * ps_muls0). Confirmed via ActivateSceneView's own real 2-arg
+                 * signature (game/ActivateSceneView.h) that neither scaled
+                 * value is actually passed as a call argument - this
+                 * store is a genuine side effect the caller relies on
+                 * elsewhere, not dead code. */
+                ScaleVec(&arg0->sweep.extraAccel, &arg0->windDir, 0.5f * arg0->windSpeed);
+                {
+                    SceneView *newActor = ActivateSceneView(scene, 0);
+                    newActor->status = 1;
+                    ResetSceneViewOrbit(newActor);
+                    SetSceneViewFollowTarget(newActor, rec2->frog, 0.0f, 1.0f, 0.0f);
+                    OrbitSceneViewCamera(newActor, &arg0->aimDir, TRUE);
+
+                    {
+                        RenderSlotExtraData *animLink = anim->extraData;
+                        register f32 dist;
+
+                        arg0->sweep.gravityScale = animLink->scale;
+                        arg0->sweep.angle = (f32) -0.7853982f;
+                        arg0->sweep.speed = CalcProjectileSpeed(20.0f * rec2->field24, arg0->sweep.angle, arg0->sweep.gravityScale);
+                        arg0->sweep.speed = (f32) (arg0->sweep.speed * g_throwSpeedScales[rec2->preset.color]);
+                        {
+                            s32 mode = arg0->activeItem;
+                            if ((mode == 0xC) || (mode == 4) || (arg0->flags & 0x200000)) {
+                                arg0->sweep.speed = (f32) (arg0->sweep.speed * 1.3f);
+                            }
+                        }
+                        arg0->sweep.maxSpeed = (f32) arg0->sweep.speed;
+                        arg0->aimCharge = (f32) 0.0f;
+                        arg0->sweep.sideAccel = (f32) 0.0f;
+                        arg0->sweep.unk14 = (f32) rec2->preset.params[3];
+
+                        SubVecXZ(&aimDelta, &arg0->aimFrom, &arg0->aimTarget);
+                        dist = ComputeXZDistance(&aimDelta.x);
+
+                        if (dist < 2.0f) {
+                            arg0->flags |= 1;
+                        } else {
+                            arg0->flags &= 0xFFFFFFFE;
+                        }
+
+                        for (;;) {
+                            landingBlocked = 1;
+                            if (CalcProjectileRange(arg0->sweep.speed, arg0->sweep.angle, arg0->sweep.gravityScale) > dist) {
+                                f32 dz, cosVal, sinVal, gate;
+
+                                SinCosPoly(&sinTmp, &cosTmp, -arg0->sweep.angle);
+                                dz = arg0->aimTarget.y - arg0->aimFrom.y;
+                                cosVal = cosTmp;
+                                sinVal = sinTmp;
+                                gate = 2.0f * ((cosVal * (dist * sinVal)) - (cosVal * (cosVal * dz)));
+
+                                if (gate > 0.0f) {
+                                    f32 num = (9.81f * arg0->sweep.gravityScale);
+                                    f32 dz2 = dist * FastSqrt(num / gate);
+
+                                    arg0->sweep.speed = dz2;
+
+                                    if (!(arg0->flags & 1)) {
+                                        if (arg0->sweep.speed > arg0->sweep.maxSpeed) {
+                                            arg0->sweep.speed = arg0->sweep.maxSpeed;
+                                        } else {
+                                            if (arg0->sweep.angle < -1.4835298f) {
+                                                if (arg0->sweep.path == NULL) {
+                                                    arg0->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
+                                                }
+                                                if ((FindProjectileGroundHits(&arg0->sweep, &arg0->sweep.landing, &hitSteps) > 0) && ((s32) hitSteps < (s16) arg0->sweep.apexStep)) {
+                                                    landingBlocked = 0;
+                                                    arg0->sweep.angle = (f32) (arg0->sweep.angle - 0.17453294f);
+                                                }
+                                            }
+                                            if (landingBlocked == 0) {
+                                                continue;
+                                            }
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            if (landingBlocked == 0) {
+                                continue;
+                            }
+                            break;
+                        }
+
+                        if (arg0->sweep.path != NULL) {
+                            /* real 1-arg call - was called as FreeIndexedElementArray()
+                             * with zero args, silently working only because the
+                             * field just tested above was still register-resident
+                             * (see kero_header_consolidation extern-cleanup sweep). */
+                            FreeIndexedElementArray(arg0->sweep.path);
+                            arg0->sweep.path = NULL;
+                        }
+                        arg0->aimPoint.x = (f32) arg0->aimTarget.x;
+                        arg0->aimPoint.y = (f32) (arg0->aimTarget.y - 1.0f);
+                        arg0->aimPoint.z = (f32) arg0->aimTarget.z;
+                        arg0->player = NULL;
+                        arg0->field85F2 = 0;
+                        StepSceneViewFrames(newActor, 0x3C);
+                        arg0->phaseStep = (u8) (arg0->phaseStep + 1);
                     }
                 }
             }
         }
-        level->field77C = 0.5f;
-        break;
-
-    case 1:
-        {
-            RenderSlotExtraData *frogExtra = level->playerStates[level->activePlayer].frog->extraData;
-
-            if (frogExtra->pose == 8) {
-                f32 tmp;
-                level->phaseStep = (u8) (level->phaseStep + 1);
-                tmp = 0.0f;
-                level->field778 = 1;
-                level->field77C = tmp;
-            }
-        }
-        break;
-
-    case 2:
-    case 3:
-        level->field77C = level->field77C + dt;
-        break;
-
-    case 4:
-        break;
     }
 
-    return -1;
-}
-
-/**
- * @note Address: 0x80008C5C
- * @note Size: 0x1AC
- * @note Match: 100.00% (fuzzy)
- *
- * `g_championStateHandlers`'s own state 5 - Champion mode's per-turn UI-dialog
- * setup/poll/teardown state (called `(ctx)`, no `pad`/`dt`). Same overall
- * shape as game/UpdateAttractModeDialogPhase.c's own Attract Mode sibling (`g_attractModePhaseHandlers[
- * 5]`), reusing several of the same callees.
- *
- * On the first call for this state (`ctx->2 == 0`): allocates a widget
- * (`AllocPadTriggerPopupRecord`, stored at `ctx->708`) and, if it succeeded, feeds it 2
- * fields from a per-language table (`g_pauseMenuPrompts`, indexed by
- * `GetLanguage() * 8`) via 2 `AddPadTriggerPopupItem` calls (flags `0`/`8` -
- * NOTE the opposite flags order from game/UpdateAttractModeDialogPhase.c's own identical-
- * looking pair, confirmed via disasm, not a transcription slip).
- * Positions it via `SetPadTriggerPopupPos`/`SetPadTriggerPopupSlidePos`, clears 3 bits of its
- * flags (`~0x4005`), registers a callback
- * (`InitPadTriggerPopupRecord(widget, PopupItemListCallback, 0x10, 0)`), configures pad-repeat
- * (`ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA)`), then sets bits 0x5 of
- * its flags (`|= 5`) and advances to state 1.
- *
- * Every call thereafter: polls `GetPadTriggerPopupResult(ctx->708, &result)`. While
- * pending, stays (-1). Once resolved, tears the widget down
- * (`ReleasePadTriggerPopupRecord`, clears `ctx->708`), clears pad-repeat state
- * (`ClearPadSlotFlags(1)`), and - only if the result was exactly 0 -
- * routes the transition based on `ctx->85F1` (the same "mode" byte
- * `InitLevelStateAttractMode`'s own init copies from
- * `g_levelTransitionParams[0]`): modes 0/1/3 go to
- * `GAME_STATE_WORLD_HUB`, any other mode bails to
- * `GAME_STATE_FRONT_END`. Either way returns 0 (done).
- *
- * Confirmed via m2c (clean output, no M2C_ERROR spots) + full ground-
- * truth disasm cross-check - the only real correction needed was
- * `InitPadTriggerPopupRecord`'s true 4-arg call shape (m2c's own raw
- * output guessed a spurious 5th trailing void* argument from a
- * leftover-live register, r7, reloaded fresh from ctx->708 right before
- * the real call but not actually read by it).
- *
- * The flags-clear stays a wide `s32` computation truncated back to
- * `u16` (a plain `&=` on the `u16` lvalue emits a 16-bit `andi.` where
- * retail has `li`+`and`), and each `mode` branch requests its own
- * transition rather than sharing it after the `if`/`else`, as retail does.
- */
-s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
-
-    if (level->phaseStep == 0) {
-        s32 language = GetLanguage();
-
-        level->popup = AllocPadTriggerPopupRecord();
-
-        if (level->popup != NULL) {
-            AddPadTriggerPopupItem(level->popup, 0, g_pauseMenuPrompts[language].line1, 0);
-            AddPadTriggerPopupItem(level->popup, 1, g_pauseMenuPrompts[language].line0, 8);
-        }
-
-        SetPadTriggerPopupPos(level->popup, 0xE0, 0xC4, 1);
-        SetPadTriggerPopupSlidePos(level->popup, 0xDE, 0xC4, 1);
-
-        {
-            u16 *flags = &(level->popup)->flags;
-            *flags = (u16) (*flags & ~0x4005);
-        }
-        InitPadTriggerPopupRecord(level->popup, PopupItemListCallback, 0x10, 0);
-        ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
-
-        (level->popup)->flags |= 5;
-        level->phaseStep = (u8) (level->phaseStep + 1);
-    }
-
-    {
-        s32 result;
-
-        if (GetPadTriggerPopupResult(level->popup, &result) != 0) {
-            ReleasePadTriggerPopupRecord(level->popup);
-            level->popup = NULL;
-            ClearPadSlotFlags(1);
-
-            if (result == 0) {
-                u8 mode = level->playMode;
-                if (mode != 1 && mode != 0 && mode != 3) {
-                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-                    g_nextGameStateIndex = GAME_STATE_FRONT_END;
-                } else {
-                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
-                }
-            }
-            return 0;
-        }
-    }
-
-    return -1;
-}
-
-/**
- * @note Address: 0x80008E08
- * @note Size: 0x1A4
- * @note Match: 98.49% (fuzzy)
- *
- * The callback of the popup kind used by the Champion dialog and the world
- * hub pause menu (InitPadTriggerPopupRecord with kind 0x10). Op 2 (update)
- * does nothing and returns 0. Op 3 (draw) loads resource slot 8's texture if
- * it is not there yet and draws each item as a row: three backdrop pieces
- * (the highlighted set for the cursor's item, the plain one for the rest),
- * 40 units apart, and the item's text in a different color for the
- * highlighted one. Returns 1 for any op but 2.
- *
- * NonMatching: register numbering only (retail keeps the popup in r30 and
- * the loop counter in r31).
- */
-s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
-    s32 i;
-    s32 dy;
-    s32 textY;
-
-    if (op == 2) {
-        return 0;
-    }
-    if (op == 3) {
-        if (!IsResourceSlotLoaded(8)) {
-            LoadTextureCacheEntry(GetResourceSlot(8), 1, 0x430);
-        }
-        SetFontAtlas(0);
-        dy = 0;
-        textY = 0xD0;
-        for (i = 0; i < record->itemCount; i++) {
-            BindTextTexture(GetResourceSlotBinding(8));
-            ClearVtxDesc(0);
-            SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-            SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-            FlushChannelState();
-            if (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
-                DrawQuadOffsetY(&g_itemListPopupRects[0], 1, dy);
-                DrawQuadOffsetY(&g_itemListPopupRects[1], 1, dy);
-                DrawQuadOffsetY(&g_itemListPopupRects[2], 1, dy);
-            } else {
-                DrawQuadOffsetY(&g_itemListPopupRects[3], 1, dy);
-                DrawQuadOffsetY(&g_itemListPopupRects[4], 1, dy);
-                DrawQuadOffsetY(&g_itemListPopupRects[5], 1, dy);
-            }
-            DrawTextLineById(0xFE, textY, record->items[i].text, (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
-            dy += 0x28;
-            textY += 0x28;
-        }
+    if ((arg1 == NULL) || ((u8) arg0->prevSubState != 1) || ((s32) arg1->trg & 0x100)) {
+        return 1;
     }
     return 1;
 }
 
 /**
- * @note Address: 0x80008FAC
- * @note Size: 0x280
- *
- * Turns player `playerIndex` to face the level's target (ctx+0x2DC, at the
- * frog's own height): the frog gets the look-at rotation and
- * the player's targetDistance is updated; the character (parts[0])
- * and its two attached parts, when present, get the same rotation and step
- * half a unit along their own x axis.
- */
-void AimPlayerAtTarget(LevelData *level, s32 playerIndex) {
-    Actor *frog = level->playerStates[playerIndex].frog;
-    Vec target;
-    AlignedMtx44 look;
-    Vec toTarget;
-    Actor *model;
-
-    target.x = level->aimTarget.x;
-    target.y = frog->pos.y;
-    target.z = level->aimTarget.z;
-    BuildLookAtMtx44(look.m, &frog->pos, &target, &g_unitAxes[1]);
-    SetActorRotFromMtxColumns(frog, look.m);
-    SubVec(&toTarget, &level->aimTarget, &frog->pos);
-    level->playerStates[playerIndex].targetDistance = ComputeDistance3D(&toTarget.x);
-
-    model = level->playerStates[playerIndex].parts[0];
-    SetActorRotFromMtxColumns(model, look.m);
-    ScaleAddVec(&model->pos, &model->rot[0], -0.5f, &model->pos);
-    if ((model = level->playerStates[playerIndex].parts[1]) != NULL) {
-        SetActorRotFromMtxColumns(model, look.m);
-        ScaleAddVec(&model->pos, &model->rot[0], -0.5f, &model->pos);
-    }
-    if ((model = level->playerStates[playerIndex].parts[2]) != NULL) {
-        SetActorRotFromMtxColumns(model, look.m);
-        ScaleAddVec(&model->pos, &model->rot[0], -0.5f, &model->pos);
-    }
-}
-
-/**
- * @note Address: 0x8000922C
- * @note Size: 0x200
- * @note Match: 100% (fuzzy)
- *
- * The scene-load callback of the course level state: the same pick as
- * PickAttractModeKinds (game/AttractMode.c) - the kind and sub-kind at
- * `g_levelData+0x2CE`/`+0x2CF`, from the transition params' mode0/mode1 when
- * either is set (filling in the other so the two differ), otherwise two
- * distinct random values 0-2 - and the same flags (0x20000040) on render slot
- * 3 + sub-kind and on every slot 0-2 other than the sub-kind's.
- */
-void PickCourseKinds(void) {
-    LevelData *level = g_levelData;
-    s32 i;
-
-    if (g_levelTransitionParams.mode1 >= 0 || g_levelTransitionParams.mode0 >= 0) {
-        if (g_levelTransitionParams.mode1 >= 0) {
-            level->aimZone = g_levelTransitionParams.mode1;
-        } else {
-            level->aimZone = (g_levelTransitionParams.mode0 + 1) % 3;
-        }
-        if (g_levelTransitionParams.mode0 >= 0) {
-            level->startZone = g_levelTransitionParams.mode0;
-        } else {
-            level->startZone = (g_levelTransitionParams.mode1 + 1) % 3;
-        }
-        if (level->aimZone == level->startZone) {
-            level->startZone = (level->aimZone + 1) % 3;
-        }
-    } else {
-        level->startZone = MTRandomSmall() % 3;
-        do {
-            level->aimZone = MTRandomSmall() % 3;
-        } while (level->startZone == level->aimZone);
-    }
-
-    (g_actorTable[3 + level->aimZone])->flags |= 0x20000000 | 0x40;
-    for (i = 0; i < 3; i++) {
-        if (level->aimZone != i) {
-            (g_actorTable[i])->flags |= 0x20000000 | 0x40;
-        }
-    }
-}
-
-/**
- * @note Address: 0x8000942C
- * @note Size: 0x238
- * @note Match: 98.77% (fuzzy)
- *
- * Aims the actor of the level's current player along the sweep's heading: it becomes its
- * third basis row, the first is that crossed with the second and the second
- * the third crossed with the first (both normalized). Places the aim's child
- * actors (with the player's own value unless flag 1 of the level's flags is
- * set), then, by the scene view's camera mode: 1 puts the eye goal on the
- * aim line as far back from the actor as the eye is now, and marks the view
- * (+0x2F1 bit 2); 2 and 3 do the same to the view's second goal, restoring
- * its Y. Real struct names are unconfirmed.
- *
- * NonMatching: register numbering only (retail uses f29-f31 for the cross
- * product temporaries and the eye distance in a different order).
- */
-void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
-    SceneView *view = g_scene->activeView;
-    PlayerState *player = &level->playerStates[level->activePlayer];
-    Actor *actor = player->frog;
-    Vec deltaGoal;
-    Vec deltaEye;
-    f32 savedY;
-    f32 distance;
-
-    actor->rot[2] = sweep->anchor;
-    CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
-    NormalizeVec3(&actor->rot[0]);
-    CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
-    NormalizeVec3(&actor->rot[1]);
-    if (!(level->flags & 1)) {
-        PlaceAimTurnChildActors(player, actor, player->catapult);
-    } else {
-        PlaceAimTurnChildActors(player, actor, NULL);
-    }
-    switch (view->status) {
-    case 3:
-        savedY = view->unk350.y;
-        view->unk350.y = actor->pos.y;
-        SubVec(&deltaGoal, &view->unk350, &actor->pos);
-        distance = -ComputeDistance3D(&deltaGoal.x);
-        ScaleAddVec(&view->unk350, &actor->rot[2], distance, &actor->pos);
-        view->unk350.y = savedY;
-        break;
-    case 2:
-        break;
-    case 1:
-        SubVec(&deltaEye, &view->camera.eye, &actor->pos);
-        distance = -ComputeDistance3D(&deltaEye.x);
-        ScaleAddVec(&view->eyeGoal, &actor->rot[2], distance, &actor->pos);
-        view->eyeGoal.y = view->camera.eye.y;
-        view->unk2F1 |= 2;
-        break;
-    }
-}
-
-/**
- * @note Address: 0x80009664
- * @note Size: 0x8C0
- * @note Match: 98.25% (fuzzy)
- *
- * Champion mode's per-frame aim input, called by UpdateChampionAimPhase
- * with the player's pad and the scene view. The active
- * player's control scheme picks the input: the stick (scheme 0: main stick,
- * or the D-pad bits when bit 0x40 is held; scheme 1: C-stick, or its bits
- * with 0x20; scheme 2: main stick) turns the aim and changes the power,
- * ramping up the longer it's held (ctx+0x388); bits 8/4 lower/raise the
- * pitch within -85 to -10 degrees and bits 1/2 change the curve (ctx+0x38C,
- * capped by the player's limit), each with a click sound when first
- * pressed. If anything changed, the new shot is traced on a copy of the
- * shot setup and kept only if the trace succeeds; a turn also re-aims the
- * player's actor, its aim markers and the camera.
- *
- * The same code as Champion mode's ApplyChampionAimInput with stroke play's own
- * constants.
- *
- * NonMatching: a first cut; the control flow and every call follow
- * retail, the scheduling around the stick reads does not yet.
- */
-void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
-    f32 pitchDelta = 0.0f;
-    f32 turnDelta = pitchDelta;
-    f32 powerDelta = turnDelta;
-    BOOL changed = FALSE;
-    LevelData *level = ctx_;
-    u32 held = pad->held;
-    s32 buttons = held & 0xFF0FFFFF;
-    Vec stick;
-    f32 tilt;
-
-    view->unk2F1 &= ~2;
-
-    switch (level->playerStates[ctx_->activePlayer].controlScheme) {
-    case 0:
-        if (buttons & 0x40) {
-            if (held & 0x100000) {
-                buttons |= 8;
-            }
-            if (held & 0x200000) {
-                buttons |= 4;
-            }
-            if (held & 0x400000) {
-                buttons |= 1;
-            }
-            if (held & 0x800000) {
-                buttons |= 2;
-            }
-            stick.x = 0.0f;
-            stick.y = 0.0f;
-            stick.z = 0.0f;
-        } else {
-            stick.x = (f32) pad->prevStickX / 74.0f;
-            stick.y = pitchDelta;
-            stick.z = (f32) pad->prevStickY / 74.0f;
-        }
-        break;
-    case 1:
-        if (buttons & 0x20) {
-            if (held & 0x10000) {
-                buttons |= 8;
-            }
-            if (held & 0x20000) {
-                buttons |= 4;
-            }
-            if (held & 0x40000) {
-                buttons |= 1;
-            }
-            if (held & 0x80000) {
-                buttons |= 2;
-            }
-            stick.x = 0.0f;
-            stick.y = 0.0f;
-            stick.z = 0.0f;
-        } else {
-            stick.x = (f32) pad->prevSubstickX / 74.0f;
-            stick.y = pitchDelta;
-            stick.z = (f32) pad->prevSubstickY / 74.0f;
-        }
-        break;
-    case 2:
-        stick.x = (f32) pad->prevStickX / 74.0f;
-        stick.y = pitchDelta;
-        stick.z = (f32) pad->prevStickY / 74.0f;
-        break;
-    }
-
-    tilt = ComputeDistance3D(&stick.x);
-    if (tilt > 0.0f) {
-        MotionSweep *shot = &ctx_->sweep;
-        f32 rate;
-        f32 power;
-        f32 maxPower;
-
-        if (ctx_->aimCharge < 1.0f) {
-            ctx_->aimCharge = 2.0f * (0.25f * tilt * dt) + ctx_->aimCharge;
-            if (ctx_->aimCharge > 1.0f) {
-                ctx_->aimCharge = 1.0f;
-            }
-        }
-        rate = ctx_->aimCharge * dt;
-        power = shot->speed;
-        maxPower = shot->maxSpeed;
-        powerDelta = 2.0f * (0.5f * (rate * stick.z)) + power;
-        if (powerDelta >= maxPower) {
-            if (power <= maxPower) {
-                shot->speed = maxPower;
-                powerDelta = 0.0f;
-            } else if (powerDelta >= power) {
-                powerDelta = 0.0f;
-            } else {
-                powerDelta = powerDelta - power;
-            }
-        } else if (powerDelta < 1.0f) {
-            powerDelta = 1.0f - power;
-        } else {
-            powerDelta = powerDelta - power;
-        }
-        turnDelta = 2.0f * (3.1415927f * (rate * stick.x) * 0.125f);
-        if (fabsf(powerDelta) > kFloatEpsilon || fabsf(turnDelta) > kFloatEpsilon) {
-            changed = TRUE;
-        }
-    } else {
-        ctx_->aimCharge = 0.0f;
-    }
-
-    if (buttons & 0xC) {
-        f32 delta = 0.0f;
-
-        if (buttons & 8) {
-            delta = -((2.0f * (0.06981317f * dt)) - delta);
-        }
-        if (buttons & 4) {
-            delta += 2.0f * (0.06981317f * dt);
-        }
-        if (0.0f != delta) {
-            f32 pitch;
-
-            pitchDelta = delta;
-            pitch = delta + ctx_->sweep.angle;
-            if (pitch < -1.4835298f || pitch > -0.17453294f) {
-                pitchDelta = 0.0f;
-            }
-            if (fabsf(pitchDelta) > kFloatEpsilon) {
-                changed = TRUE;
-            }
-        }
-        if (buttons & 8) {
-            if (!(ctx_->aimKeysHeld & 1)) {
-                ctx_->aimKeysHeld |= 1;
-                PlayUISound(0x12B);
-            }
-        } else {
-            ctx_->aimKeysHeld &= ~1;
-        }
-        if (buttons & 4) {
-            if (!(ctx_->aimKeysHeld & 2)) {
-                ctx_->aimKeysHeld |= 2;
-                PlayUISound(0x12B);
-            }
-        } else {
-            ctx_->aimKeysHeld &= ~2;
-        }
-    } else {
-        ctx_->aimKeysHeld &= ~3;
-    }
-
-    if (buttons & 3) {
-        f32 delta = 0.0f;
-
-        if (buttons & 1) {
-            delta = -((0.2f * dt) - delta);
-        }
-        if (buttons & 2) {
-            delta += 0.2f * dt;
-        }
-        if (0.0f != delta) {
-            f32 limit = level->playerStates[ctx_->activePlayer].aimCap;
-            s32 activeItem;
-            f32 curve;
-            f32 newCurve;
-
-            if (g_levelData->flags & 0x08000000) {
-                activeItem = -1;
-            } else {
-                activeItem = g_levelData->activeItem;
-            }
-            if (activeItem == 5) {
-                limit = 1.5f;
-            }
-            curve = ctx_->sweep.sideAccel;
-            newCurve = curve + delta;
-            if (newCurve > limit) {
-                newCurve = limit;
-            } else if (newCurve < -limit) {
-                newCurve = -limit;
-            }
-            if (newCurve != curve) {
-                ctx_->sweep.sideAccel = newCurve;
-                changed = TRUE;
-            }
-        }
-        if (buttons & 1) {
-            if (!(ctx_->aimKeysHeld & 4)) {
-                ctx_->aimKeysHeld |= 4;
-                PlayUISound(0x12C);
-            }
-        } else {
-            ctx_->aimKeysHeld &= ~4;
-        }
-        if (buttons & 2) {
-            if (!(ctx_->aimKeysHeld & 8)) {
-                ctx_->aimKeysHeld |= 8;
-                PlayUISound(0x12C);
-            }
-        } else {
-            ctx_->aimKeysHeld &= ~8;
-        }
-    } else {
-        ctx_->aimKeysHeld &= ~0xC;
-    }
-
-    if (changed) {
-        MotionSweep trial = ctx_->sweep;
-        AlignedMtx44 turn;
-
-        trial.angle += pitchDelta;
-        trial.speed += powerDelta;
-        if (0.0f != turnDelta) {
-            AxisAngleToMtx44(turn.m, &g_unitAxes[1], turnDelta);
-            RotatePoint(&trial.anchor, &trial.anchor, turn.m);
-            NormalizeVec3(&trial.anchor);
-        }
-        if (SimulateProjectileLanding(&trial, &trial.landing, 1) != 0) {
-            ctx_->sweep = trial;
-            CollectSweepHits(&ctx_->sweep);
-            if (fabsf(turnDelta) > kFloatEpsilon) {
-                PlayerState *rec = &level->playerStates[ctx_->activePlayer];
-                Actor *actor = rec->frog;
-
-                actor->rot[2] = trial.anchor;
-                CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
-                NormalizeVec3(&actor->rot[0]);
-                CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
-                NormalizeVec3(&actor->rot[1]);
-                if (!(ctx_->flags & 1)) {
-                    PlaceAimTurnChildActors(rec, actor, rec->catapult);
-                } else {
-                    PlaceAimTurnChildActors(rec, actor, NULL);
-                }
-
-                /* Keep the camera's point on the aim line: same distance
-                 * from the actor, same height. */
-                switch (view->status) {
-                case 2:
-                    break;
-                case 3: {
-                    f32 height = view->unk350.y;
-                    Vec away;
-                    f32 dist;
-
-                    view->unk350.y = actor->pos.y;
-                    SubVec(&away, &view->unk350, &actor->pos);
-                    dist = -ComputeDistance3D(&away.x);
-                    ScaleAddVec(&view->unk350, &actor->rot[2], dist, &actor->pos);
-                    view->unk350.y = height;
-                    break;
-                }
-                case 1: {
-                    Vec away;
-                    f32 dist;
-
-                    SubVec(&away, &view->camera.eye, &actor->pos);
-                    dist = -ComputeDistance3D(&away.x);
-                    ScaleAddVec(&view->eyeGoal, &actor->rot[2], dist, &actor->pos);
-                    view->eyeGoal.y = view->camera.eye.y;
-                    view->unk2F1 |= 2;
-                    break;
-                }
-                }
-            }
-            if (view->status == 3) {
-                StartArcChaseCamera(view, &ctx_->sweep, 1);
-                SetArcChaseGoals(view, &ctx_->sweep);
-            }
-        }
-    }
-}
-
-/**
- * @note Address: 0x80009F24
- * @note Size: 0x1E8
+ * @note Address: 0x8000B680
+ * @note Size: 0x47C
  * @note Match: 100.00% (fuzzy)
  *
- * `g_championStateHandlers`'s own state 4 - Champion mode's per-turn "advance
- * to next turn" gate (called `(ctx, pad)`, no `dt`).
+ * Champion aim/turn-state child-actor placement helper - ~29 real call
+ * sites project-wide, always as `PlaceAimTurnChildActors(rec, childA, childB)` where
+ * `rec` is a small per-turn record whose own +0x4/+0x8/+0xC hold up to 3
+ * `Actor*` slots (all already confirmed elsewhere in this cluster via
+ * `SetActorReactionKindAndSwitchAnim(rec[N], 1)` calls) and +3 a real
+ * "kind" byte; `childA` (this function's own `child` param) and
+ * `childB` (`arg2`, sometimes NULL) come from `rec`'s own +0x10/+0x14.
  *
- * Computes a combined pad-event mask: with a real active pad, just its
- * own `trg` field; with no active pad (`pad == NULL`), OR's together the
- * `trg` of EVERY connected player's own assigned pad slot (`player->0x91`
- * as a signed index into `ctx+0x2BC..0x2C8`, skipped when negative/
- * unassigned) - the SAME "OR across all active players' pads" pattern
- * already documented for Champion mode's own main update loop (see
- * game/LevelStateUpdate.c's own top comment).
+ * Mirrors `child`'s own 3x3 rotation matrix into `rec[4]` (the "primary"
+ * actor) and, if `childB` is non-NULL, into `childB` too. If `childB` is
+ * given, computes 2 candidate world points by offsetting `child`'s own
+ * position along `child`'s own rotation row 2 (its local "up"/"forward"
+ * axis) by 2 fixed distances (0.334/0.636): the nearer one is written
+ * directly into `childB`'s own position, the farther becomes the
+ * function's own working "candidate" point. If `childB` is NULL, the
+ * candidate is simply `child`'s own position unchanged.
  *
- * Advances only when that mask is non-zero, OR a flag bit is set on
- * `ctx->4` (`0x800`), OR a per-turn idle counter (`rec->2`) exceeds 0x5A
- * (90) - i.e. real input, a forced-advance flag, or a real timeout, any
- * of which end the current player's own "waiting" period. If none of
- * those hold, stays (-1).
+ * From that candidate, offsets AGAIN along `child`'s rotation ROW 0 by
+ * -0.6 to get a "near" point (and, only for character 7/8, nudges it
+ * further along row 2 by +0.2), then calls
+ * `SettleYOnGround(primary, &near)` (a ground-height/steppable-node snap
+ * utility - see game/FindNearestSteppableNodeY.c's own top comment,
+ * which documents that function's real internal helper) to snap `near`
+ * in place. If the snapped `near.y` ends up within 0.25 of `child`'s own
+ * Y, `near` is used as `primary`'s final position outright. Otherwise, a
+ * SECOND candidate ("far") is built the same way using +0.6 instead of
+ * -0.6, also snapped via `SettleYOnGround`; whichever of `near`/`far` ends up
+ * with a Y closer to `child`'s own Y wins - if `far` wins, an extra
+ * "adjusted position" flag (bit 0x01000000) is OR'd into the +0x74
+ * extra-data flags word of `parts[0]`, `parts[1]` (if set), and `parts[2]`
+ * (if set); if `near` wins (either on the first try or after losing the
+ * comparison to `near` again), that flag is left untouched - a real,
+ * confirmed asymmetry in retail's own control flow, not a guess.
  *
- * On advance: resolves the active player's own throw-outcome "kind" byte
- * (`rec->77`) - kind 6 just clears `rec->76`; any other non-zero kind
- * shift-compacts `rec`'s own `+0x71` byte array by copying `+0x72`'s
- * value down into `+0x71` for every slot from `kind-1` through 3 (retail
- * compiles this small loop as an 8-way-unrolled Duff's device - not hand-
- * reproduced here, kept as a plain loop; real byte-exact match not
- * expected because of this), then clears `rec->75`; either way clears
- * `rec->77`. Always re-flags the active player's own actor
- * (`ctx->298->0x10 |= 0x20000000|0x40`), clears the active item
- * (`ctx->29C = -1`), and bumps a per-round turn counter (`rec->1`) -
- * once that counter reaches 8 with `rec->2 == 0` (idle), returns 0xB
- * (round complete); otherwise sets a flag bit on `ctx->4` (`0x10000000`)
- * and returns 0 (advance to the next state).
+ * Finally, re-fetches `parts[0]` and snaps its own (now-final) position
+ * in place via one more `SettleYOnGround(primary, &primary->pos)` call
+ * (the same generic "snap my own position" idiom used standalone
+ * elsewhere in this project, e.g. game/SetupAimTurnState.c's own
+ * `SettleYOnGround(slotBuf, (u8*)slotBuf + 0x38)`), then propagates
+ * `primary`'s complete position+rotation (12 words, +0x38..+0x68) to
+ * `parts[1]` and `parts[2]` if they're set.
  *
- * Confirmed via m2c (clean output, no M2C_ERROR spots) + full ground-
- * truth disasm cross-check - every field offset/branch condition/call
- * shape above matches exactly; `rec`'s own sub-struct shape kept as raw
- * offset casts (real field layout not independently confirmed), matching
- * this cluster's convention.
- *
- * NonMatching, 90.1% fuzzy match, byte-exact size (488 bytes) - almost
- * all of the real gap is the unrolled shift-compact loop noted above
- * (retail's 8-way Duff's device vs. our plain loop); not chased further
- * given it's a genuine compiler-unrolling artifact, not a logic gap.
+ * Retail quirk: in the far candidate's kind 7/8 adjustment, the +0.2 nudge
+ * along row 2 is applied to the near position, not the far one.
  */
-s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
-    s32 mask = 0;
-    PlayerState *rec = &level->playerStates[level->activePlayer];
+void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
+    Actor *primary = player->parts[0];
+    Vec cand;
+    Vec nearPos;
+    Vec farPos;
 
-    if (pad == NULL) {
-        s32 i;
+    primary->rot[0] = child->rot[0];
+    primary->rot[1] = child->rot[1];
+    primary->rot[2] = child->rot[2];
 
-        for (i = 0; i < level->playerCount; i++) {
-            s8 slot = level->playerStates[i].padSlotIndex;
-            if (slot >= 0) {
-                mask |= level->pads[slot]->trg;
-            }
-        }
+    if (childB != NULL) {
+        childB->rot[0] = child->rot[0];
+        childB->rot[1] = child->rot[1];
+        childB->rot[2] = child->rot[2];
+
+        ScaleAddVec(&childB->pos, &child->rot[2], 0.334f, &child->pos);
+        ScaleAddVec(&cand, &child->rot[2], 0.636f, &child->pos);
     } else {
-        mask = pad->trg;
+        cand = child->pos;
     }
 
-    if (mask != 0 || (level->flags & 0x800) || (u8) (level->phaseStep = (u8) (level->phaseStep + 1)) > 0x5A) {
-        s32 kind = rec->thrownCount;
+    /* Clear the "adjusted position pending" flag on all three actor slots
+     * before the near/far height comparison decides whether to set it
+     * again. */
+    *(u32 *) ((u8 *) primary->extraData) &= ~0x01000000;
+    {
+        Actor *part1 = player->parts[1];
+        Actor *part2;
 
-        if (kind != 0) {
-            if (kind == 6) {
-                rec->field76 = 0;
-            } else {
-                s32 i;
-                for (i = kind - 1; i < 4; i++) {
-                    rec->stockedItems[i] = rec->stockedItems[i + 1];
-                }
-                rec->stockedItems[4] = 0;
-            }
-            rec->thrownCount = 0;
+        if (part1 != NULL) {
+            *(u32 *) ((u8 *) part1->extraData) &= ~0x01000000;
         }
+        part2 = player->parts[2];
+        if (part2 != NULL) {
+            *(u32 *) ((u8 *) part2->extraData) &= ~0x01000000;
+        }
+    }
+
+    ScaleAddVec(&nearPos, &child->rot[0], -0.6f, &cand);
+    if (player->character == 7 || player->character == 8) {
+        ScaleAddVec(&nearPos, &child->rot[2], 0.2f, &nearPos);
+    }
+    SettleYOnGround(primary, &nearPos);
+
+    if (fabsf(nearPos.y - child->pos.y) > 0.25) {
+        ScaleAddVec(&farPos, &child->rot[0], 0.6f, &cand);
+        if (player->character == 7 || player->character == 8) {
+            /* Retail applies this offset to the near position, not the far
+             * one (a copy-paste slip in the original). */
+            ScaleAddVec(&nearPos, &child->rot[2], 0.2f, &nearPos);
+        }
+        SettleYOnGround(primary, &farPos);
+
+        if (fabsf(nearPos.y - child->pos.y) > fabsf(farPos.y - child->pos.y)) {
+            Actor *part1;
+            Actor *part2;
+
+            primary->pos = farPos;
+
+            *(u32 *) ((u8 *) primary->extraData) |= 0x01000000;
+            part1 = player->parts[1];
+            if (part1 != NULL) {
+                *(u32 *) ((u8 *) part1->extraData) |= 0x01000000;
+            }
+            part2 = player->parts[2];
+            if (part2 != NULL) {
+                *(u32 *) ((u8 *) part2->extraData) |= 0x01000000;
+            }
+        } else {
+            primary->pos = nearPos;
+        }
+    } else {
+        primary->pos = nearPos;
+    }
+
+    primary = player->parts[0];
+    SettleYOnGround(primary, &primary->pos);
+
+    if (player->parts[1] != NULL) {
+        player->parts[1]->pos = primary->pos;
+        player->parts[1]->rot[0] = primary->rot[0];
+        player->parts[1]->rot[1] = primary->rot[1];
+        player->parts[1]->rot[2] = primary->rot[2];
+    }
+
+    if (player->parts[2] != NULL) {
+        player->parts[2]->pos = primary->pos;
+        player->parts[2]->rot[0] = primary->rot[0];
+        player->parts[2]->rot[1] = primary->rot[1];
+        player->parts[2]->rot[2] = primary->rot[2];
+    }
+}
+
+/**
+ * @note Address: 0x8000B67C
+ * @note Size: 0x4
+ * @note Match: 100% (fuzzy)
+ *
+ * Empty hook UpdateLevelStateStrokePlay calls for each pad right after
+ * reading it.
+ */
+void OnLevelPadRead(PadSlot *pad) {
+}
+
+/**
+ * @note Address: 0x8000B678
+ * @note Size: 0x4
+ * @note Match: 100% (fuzzy)
+ *
+ * Empty hook UpdateLevelStateStrokePlay calls for each player's pad every
+ * level tick.
+ */
+void OnLevelPadTick(PadSlot *pad) {
+}
+
+/**
+ * @note Address: 0x8000AC44
+ * @note Size: 0xA34
+ * @note Match: 96.59% (fuzzy)
+ *
+ * `g_championStateHandlers`'s own state 1 - Champion mode's real "AIM" phase:
+ * the state that resets the throw-power meter and lets the active
+ * player steer the aim reticle before arming the meter (state 2,
+ * `UpdateChampionPowerPhase`, game/UpdateChampionPowerPhase.c) and finally freezing it (state 3,
+ * `UpdateChampionSwingPhase`) - see include/game/GameState.h's own
+ * `GAME_STATE_ATTRACT_MODE` enum comment for the full cross-state
+ * writeup.
+ *
+ * On the first call for this state (`ctx->2 == 0`): same first-frame
+ * targeting-reticle/aim-trail setup this whole aim/turn subsystem
+ * shares (`PlaceAimTurnChildActors`/`SetTargetIdAndFlag`/`SetMovementPose`/
+ * `SetAnimChannelNodeFlag` - matching game/SetupLevelStateTurn.c's own identical claim/
+ * dismiss block, including its `rec->3 == 0xA` extra reticle-kind
+ * toggle - and `ActivateSceneView`/`SetSceneViewFollowTarget`/`OrbitSceneViewCamera` for the aim
+ * trail, matching game/SetupAimTurnState.c's own shape), THE REAL "RESET THE
+ * METER" WRITE - `ctx->468 = 0.0f` (the same live 0.0-1.0 power-bar
+ * position `UpdateShotMeter`'s own `case 3` oscillates every frame,
+ * independent of this state's own logic) - and fades the meter widget
+ * IN via `SlideShotHud(&level->shot, 1)` (the same already-landed
+ * helper `UpdateChampionPowerPhase`'s own first-frame block also calls, with the
+ * same `1` "show" argument).
+ *
+ * Every frame: a "pause requested" early-out (any pad's `trg` bit
+ * 0x1000 while `g_levelTransitionParams[0] != 7` immediately plays UI
+ * sound 0x180 and advances to state 5 - not present in any of this
+ * cluster's other sibling states, genuinely new to this one), then
+ * dispatches on the pad's remapped confirm/cancel/aim-shift mask
+ * (0x100/0x200/0x800, with the same control-scheme-2 raw-trigger-bit
+ * remap this subsystem's siblings share): 0x200 either releases the
+ * reticle back to the "hover" marker (the shot HUD sliding out) and returns
+ * to state 0, or (if already hovering) falls into the same "release"
+ * block 0x100 uses; 0x800 shifts the aim marker forward one waypoint
+ * (`StartSceneViewOverhead`, UI sound 0x185); 0x100 either releases the reticle
+ * back to hover (same block as above) or, if already hovering, THE
+ * REAL "CONFIRM AIM" PRESS - advances to state 2; 0x400 is the
+ * "message pending" check this cluster's siblings all share
+ * (`PlayUISound(0x17C)` vs `StartThrowResultScreen`, returning 7).
+ *
+ * After the mask dispatch: reads the active player's own raw D-pad
+ * tilt bytes (control-scheme 1 uses `pad->prevStickX/Y`, else
+ * `pad->prevSubstickX/Y` - same convention as game/SetupStrokePlayAimTurnState.c's own
+ * `dx`/`dy` selection), releases the reticle back to the "drag" marker
+ * if the hover marker was tilted, then either updates a rotation angle
+ * (`marker->2F0 == 3`, same `marker->374` clamp idiom as every sibling
+ * in this cluster) or blends a candidate aim-position (real Gekko
+ * paired-single `ps_madds0` tilt-blend, hand-transcribed from disasm -
+ * m2c cannot decode `ps_madds0`/`ps_add`/`ps_sub`) toward the marker's
+ * own 0x18/0x20 and 0xC/0x14 waypoint fields, then adds the marker's
+ * CURRENT position and - if a real hole/target reference point exists
+ * (`GetSkyDomePosition`) - only commits the new position when its distance
+ * from that reference point stays under a threshold (`100.0f`);
+ * with no reference point, the new position always commits. This
+ * distance gate (clamping the steered position against the real
+ * target) is genuinely different from game/SetupStrokePlayAimTurnState.c's own
+ * analogous tail block (which adds the reference point INTO the
+ * accumulator rather than gating a separately-computed current-
+ * position candidate against it) - not reconciled with that file,
+ * kept as this function's own real confirmed shape.
+ *
+ * Finishes by delegating to `ApplyChampionAimInput` (this cluster's own "hold to
+ * steer" resolve-tail delegate, structural sibling of the already-
+ * landed `ApplyAttractAimInput`/`ApplyStrokePlayAimInput`), recomputing the marker's own
+ * distance from its resolved-course target (`ComputeDistance3D`,
+ * stored to `ctx->484`), and the same claim/dismiss target-lock toggle
+ * block (with the `rec->3 == 0xA` extra reticle-kind step) run once
+ * more whenever that distance crosses `4.0f`/`2.0f`.
+ *
+ * Confirmed via m2c (build/GKREB2/asm/auto_01_8000AC44_text.s) plus
+ * full ground-truth disasm cross-check: fixed 4 call-argument chains
+ * m2c's own raw output dropped or undercounted (`SetActorReactionKindAndSwitchAnim`'s real
+ * first `s32` argument at all 3 call sites, `SetSceneViewFollowTarget`'s real
+ * leading actor-pointer argument, `SetThrowKindTexture`'s real 2nd argument,
+ * and `StartSceneViewOverhead`'s real leading marker-pointer argument - the last
+ * cross-checked directly against this call site's own register
+ * liveness, not copied from a sibling file's own possibly-incomplete
+ * guess), and hand-transcribed all 4 real paired-single blocks
+ * (2 `ps_madds0` tilt-blend islands, a `ps_add` position-accumulate,
+ * a `ps_sub` distance-delta - all sharing the established project
+ * idiom of `register f32` locals + a real `asm{}` island, each
+ * constant's pointer scoped tightly around its own island per this
+ * project's established branch+multi-constant transcription rule).
+ * Real struct shapes for the marker
+ * actor kept as raw offset casts, matching every other sibling in this
+ * cluster - not independently confirmed. NonMatching first pass - not
+ * chased to byte parity given this function's size.
+ */
+s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
+    void *scene = g_scene;
+    SceneView *marker;
+    PlayerState *rec = &level->playerStates[level->activePlayer];
+    f32 tiltX, tiltY;
+
+    if ((u8) level->phaseStep == 0) {
+        Actor *channel = rec->frog;
+        PlayerState *rec2;
+        Actor *childA;
+        Actor *childB;
+
+        SetCharacterReaction(rec, 1);
+
+        rec2 = &level->playerStates[level->activePlayer];
+        childA = rec2->frog;
+        childB = rec2->catapult;
+
+        if (!(level->flags & 1)) {
+            PlaceAimTurnChildActors(rec2, childA, childB);
+            childB->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
+            SetTargetIdAndFlag(childB, 0);
+            SetMovementPose(childA, 1);
+            if ((u8) rec2->character == 0xA) {
+                SetAnimChannelNodeFlag(rec2->parts[0], 5, TRUE);
+                SetAnimChannelNodeFlag(rec2->parts[1], 5, FALSE);
+            }
+        } else {
+            PlaceAimTurnChildActors(rec2, childA, NULL);
+            childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
+            SetMovementPose(childA, 1);
+            SwitchAnimChannel(childA, 0);
+            if ((u8) rec2->character == 0xA) {
+                SetAnimChannelNodeFlag(rec2->parts[0], 5, FALSE);
+                SetAnimChannelNodeFlag(rec2->parts[1], 5, TRUE);
+            }
+        }
+
+        level->flags |= 0xC0000000;
+        level->shot.power = (f32) 0.0f;
+        SlideShotHud(&level->shot, 1);
 
         {
-            Actor *obj = level->itemIcon;
-            obj->flags |= 0x20000000 | 0x40;
+            void *aimSlot = ActivateSceneView(scene, 0);
+            Actor *frog = level->playerStates[level->activePlayer].frog;
+            SetSceneViewFollowTarget(aimSlot, frog, 0.0f, 1.0f, 0.0f);
+            OrbitSceneViewCamera(aimSlot, &level->aimDir, FALSE);
         }
-        level->activeItem = -1;
+        CopySceneSlotView(scene, 2, 0);
 
-        if ((u8) (rec->strokeCount = rec->strokeCount + 1) >= 8 && rec->finished == 0) {
-            return 0xB;
+        if (level->sweep.path == NULL) {
+            level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
+        }
+        if (SimulateProjectileLanding(&level->sweep, &level->sweep.landing, 1) != 0) {
+            CollectSweepHits(&level->sweep);
         }
 
-        level->flags |= 0x10000000;
-        return 0;
+        SetThrowKindTexture(channel, channel->extraData);
+        CopySceneSlotView(scene, 1, 0);
+
+        level->aimCharge = (f32) 0.0f;
+        level->phaseTime = (f32) 0.0f;
+        level->phaseStep = (u8) (level->phaseStep + 1);
+    }
+
+    if (pad == NULL) {
+        u32 flags;
+        level->phaseTime = (f32) (level->phaseTime + dt);
+        flags = level->flags;
+        if (!(flags & LEVEL_FLAG_CPU_AIMING) && (level->phaseTime > 3.0f)) {
+            return 2;
+        }
+        if ((flags & LEVEL_FLAG_CPU_AIMING) && (flags & LEVEL_FLAG_CPU_RESIMULATE)) {
+            if (SimulateProjectileLanding(&level->sweep, &level->sweep.landing, 1) != 0) {
+                CollectSweepHits(&level->sweep);
+            }
+            level->flags &= ~LEVEL_FLAG_CPU_RESIMULATE;
+        }
+        return -1;
+    }
+
+    marker = ((Scene *) scene)->activeView;
+
+    if ((g_levelTransitionParams.exitReason != 7) && (pad->trg & 0x1000)) {
+        PlayUISound(0x180);
+        return 5;
+    }
+
+    {
+        u32 mask = pad->trg;
+        if (level->playerStates[level->activePlayer].controlScheme == 2) {
+            if (mask & 0x40) {
+                mask |= 0x100;
+            }
+            if (mask & 0x20) {
+                mask |= 0x200;
+            }
+        }
+
+        if (mask & 0x200) {
+            if (marker != &((Scene *) scene)->views[1]) {
+                SlideShotHud(&level->shot, 0);
+                return 0;
+            }
+            goto reset_marker;
+        } else if (mask & 0x800) {
+            if (marker != &((Scene *) scene)->views[1]) {
+                if (marker == &((Scene *) scene)->views[0]) {
+                    CopySceneSlotView(scene, 2, 0);
+                    StartArcChaseCamera(ActivateSceneView(scene, 2), &level->sweep, 0);
+                }
+                marker = ActivateSceneView(scene, 1);
+                StartSceneViewOverhead(marker, &level->sweep.landing, &level->aimDir, level->landingViewHeight);
+                PlayUISound(0x185);
+                level->flags &= 0x7FFFFFFF;
+            } else {
+                goto reset_marker;
+            }
+        } else if (mask & 0x100) {
+            if (marker != &((Scene *) scene)->views[0]) {
+            reset_marker : {
+                void *newMarker = ActivateSceneView(scene, 0);
+                marker = newMarker;
+                OrbitSceneViewCamera(newMarker, &level->aimDir, FALSE);
+                memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
+                SlideShotHud(&level->shot, 1);
+                level->flags |= 0x80000000;
+            }
+            } else {
+                return 2;
+            }
+        } else if (mask & 0x400) {
+            if (level->playerStates[level->activePlayer].thrownCount > 5) {
+                PlayUISound(0x17C);
+            } else {
+                StartThrowResultScreen(&level->throwResult);
+                return 7;
+            }
+        }
+    }
+
+    if (level->playerStates[level->activePlayer].controlScheme == 1) {
+        tiltX = pad->prevStickX;
+        tiltY = pad->prevStickY;
+    } else {
+        tiltX = pad->prevSubstickX;
+        tiltY = pad->prevSubstickY;
+    }
+
+    if ((marker == &((Scene *) scene)->views[0]) && ((tiltX != 0.0f) || (tiltY != 0.0f))) {
+        memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
+        marker = ActivateSceneView(scene, 2);
+        StartArcChaseCamera(marker, &level->sweep, 0);
+        SetArcChaseGoals(marker, &level->sweep);
+        SlideShotHud(&level->shot, 0);
+    }
+
+    if ((u8) marker->status == 3) {
+        if (tiltY != 0.0f) {
+            marker->arcProgress = (f32) (marker->arcProgress + ((2.0f * (tiltY * dt)) / 74.0f));
+            if (marker->arcProgress > 1.0f) {
+                marker->arcProgress = (f32) 1.0f;
+            }
+            if (marker->arcProgress < 0.0f) {
+                marker->arcProgress = (f32) 0.0f;
+            }
+            SetArcChaseGoals(marker, &level->sweep);
+        }
+    } else {
+        Vec candidate;
+        BOOL anyTilt = FALSE;
+
+        candidate.x = 0.0f;
+        candidate.y = 0.0f;
+        candidate.z = 0.0f;
+
+        /* Pan the camera along its up and right axes by the tilt. */
+        if (tiltY != 0.0f) {
+            ScaleAddVec(&candidate, &marker->camera.up, (2.0f * (10.0f * (tiltY * dt))) / 74.0f, &candidate);
+            anyTilt = TRUE;
+        }
+        if (tiltX != 0.0f) {
+            ScaleAddVec(&candidate, &marker->camera.right, (2.0f * (10.0f * (tiltX * dt))) / 74.0f, &candidate);
+            anyTilt = TRUE;
+        }
+
+        if (anyTilt) {
+            Vec refPoint;
+
+            AddVecInPlace(&candidate, &marker->camera.eye);
+
+            if (GetSkyDomePosition(&refPoint) != 0) {
+                Vec delta;
+
+                SubVec(&delta, &candidate, &refPoint);
+                if (ComputeDistance3D(&delta.x) < 100.0f) {
+                    marker->camera.eye = candidate;
+                }
+            } else {
+                marker->camera.eye = candidate;
+            }
+        }
+    }
+
+    ApplyChampionAimInput(level, marker, pad, dt);
+
+    {
+        Vec delta;
+        Actor *field = level->playerStates[level->activePlayer].frog;
+
+        SubVec(&delta, &level->sweep.landing, &field->pos);
+        level->aimDistance = ComputeDistance3D(&delta.x);
+    }
+
+    if (level->sweep.speed > level->sweep.maxSpeed) {
+        level->flags |= 2;
+    } else {
+        level->flags &= 0xFFFFFFFD;
+    }
+
+    {
+        s32 flags = (s32) level->flags;
+        if (flags & 1) {
+            if (level->aimDistance > 4.0f) {
+                PlayerState *rec3 = &level->playerStates[level->activePlayer];
+                Actor *childA2;
+                Actor *childB2;
+                level->flags = (s32) (flags & 0xFFFFFFFE);
+                childA2 = rec3->frog;
+                childB2 = rec3->catapult;
+                if (!(level->flags & 1)) {
+                    PlaceAimTurnChildActors(rec3, childA2, childB2);
+                    childB2->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
+                    SetTargetIdAndFlag(childB2, 0);
+                    SetMovementPose(childA2, 1);
+                    if ((u8) rec3->character == 0xA) {
+                        SetAnimChannelNodeFlag(rec3->parts[0], 5, TRUE);
+                        SetAnimChannelNodeFlag(rec3->parts[1], 5, FALSE);
+                    }
+                } else {
+                    PlaceAimTurnChildActors(rec3, childA2, NULL);
+                    childB2->flags |= ACTOR_FLAG_DISABLED | 0x40;
+                    SetMovementPose(childA2, 1);
+                    SwitchAnimChannel(childA2, 0);
+                    if ((u8) rec3->character == 0xA) {
+                        SetAnimChannelNodeFlag(rec3->parts[0], 5, FALSE);
+                        SetAnimChannelNodeFlag(rec3->parts[1], 5, TRUE);
+                    }
+                }
+            }
+        } else if (level->aimDistance < 2.0f) {
+            PlayerState *rec4 = &level->playerStates[level->activePlayer];
+            Actor *childA3;
+            Actor *childB3;
+            level->flags = (s32) (flags | 1);
+            childA3 = rec4->frog;
+            childB3 = rec4->catapult;
+            if (!(level->flags & 1)) {
+                PlaceAimTurnChildActors(rec4, childA3, childB3);
+                childB3->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
+                SetTargetIdAndFlag(childB3, 0);
+                SetMovementPose(childA3, 1);
+                if ((u8) rec4->character == 0xA) {
+                    SetAnimChannelNodeFlag(rec4->parts[0], 5, TRUE);
+                    SetAnimChannelNodeFlag(rec4->parts[1], 5, FALSE);
+                }
+            } else {
+                PlaceAimTurnChildActors(rec4, childA3, NULL);
+                childB3->flags |= ACTOR_FLAG_DISABLED | 0x40;
+                SetMovementPose(childA3, 1);
+                SwitchAnimChannel(childA3, 0);
+                if ((u8) rec4->character == 0xA) {
+                    SetAnimChannelNodeFlag(rec4->parts[0], 5, FALSE);
+                    SetAnimChannelNodeFlag(rec4->parts[1], 5, TRUE);
+                }
+            }
+        }
+    }
+
+    return -1;
+}
+
+/**
+ * @note Address: 0x8000AB0C
+ * @note Size: 0x138
+ * @note Match: 100.00% (fuzzy)
+ *
+ * `g_championStateHandlers`'s own state 2 - Champion mode's real "POWER" phase:
+ * this is the state that arms the throw-power meter the user described
+ * (a bar that auto-moves and is stopped by a button press). Called as
+ * `(ctx, pad)` - no `dt` arg, unlike the Attract Mode `g_attractModePhaseHandlers`
+ * table's own 3-arg `(ctx, pad, dt)` shape.
+ *
+ * On the first call for this state (`ctx->2 == 0`): same first-frame
+ * aim-preview render-state setup this whole aim/turn subsystem shares
+ * (`ActivateSceneView`/`OrbitSceneViewCamera`, matching game/UpdateAttractModePowerPhase.c's own
+ * identical call shape - `ActivateSceneView`'s own return value is passed
+ * straight through as `OrbitSceneViewCamera`'s 1st arg, never stored), sets a flag
+ * bit on `ctx->4`, frees/clears `ctx->378` if allocated, copies the
+ * active player's own `+0x58` field into `ctx->470`, and - the real "arm
+ * the meter" call - `StartShotMeterCharge(ctx->460, ctx->300)` (the same already-
+ * landed helper game/UpdateAttractModePowerPhase.c's own first-frame block also calls;
+ * see include/game/GameState.h's own `GAME_STATE_ATTRACT_MODE` enum
+ * comment for the full writeup on how this arms the real oscillating
+ * meter (LevelData.shot), driven every frame by the already-landed
+ * `UpdateShotMeter`'s own `case 3`, independent of this state's own logic).
+ *
+ * With no active pad (`pad == NULL` - the AI/no-controller auto-stop
+ * path): once the live meter value (`ctx->468`) reaches a per-round
+ * threshold (`ctx->710`), stops it via `LockShotMeterPower` and advances to
+ * state 3. Otherwise stays (-1).
+ *
+ * With a real pad: remaps 2 raw trigger bits into the same synthesized
+ * 0x100/0x200 "confirm"/"cancel" bits this aim/turn subsystem's sibling
+ * states already use (only when the active player's own `+0x98` control-
+ * scheme byte is 2), then: cancel bit -> back to state 1 (aim); confirm
+ * bit -> THE REAL STOP-BUTTON PRESS - freezes the meter via
+ * `LockShotMeterPower` (whatever `ctx->468` currently holds becomes the final
+ * captured power) and advances to state 3. Otherwise stays (-1).
+ *
+ * Confirmed via m2c + full ground-truth disasm cross-check: fixed the 1
+ * `cror`-combined float comparison m2c rendered as `==` (real disasm
+ * confirms `cror eq,gt,eq` synthesizes a `>=` test, the same idiom this
+ * project has hit many times before), the 2 call-argument chains m2c's
+ * own raw output dropped (both already cross-checked against this
+ * project's own established real headers for these callees), and a real
+ * "2 early returns share one epilogue instance" structural gap (an early
+ * `return -1` inside the `pad == NULL` branch cost 2 extra instructions
+ * vs. falling through to the function's own single trailing `return -1`
+ * - closed 37 diffs -> 6 this way).
+ *
+ * NonMatching, 3 real word diffs remaining (byte-exact size, 312 bytes) -
+ * retail computes the active player's own `+0x58` field address via a
+ * plain constant-offset `lfs f0, 0x58(r5)`, our compile via an indexed
+ * `lfsx` off a separately-computed `+0x58` pointer. Tried inlining the
+ * pointer arithmetic, a local-variable split, an explicit `u8 *player =
+ * ctx + ctx[0xE]*0xA0;` pointer local, and an array-subscript form
+ * (`&ctx[ctx[0xE]*0xA0]`) - all compile byte-identical to the current
+ * form. A pure instruction-selection tie-break, not chased further.
+ */
+s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
+
+    if (level->phaseStep == 0) {
+        OrbitSceneViewCamera(ActivateSceneView((void *) g_scene, 0), &level->aimDir, 0);
+        level->flags = (level->flags & 0xBFFFFFFF) | 0x80000000;
+
+        if (level->sweep.path != NULL) {
+            FreeIndexedElementArray(level->sweep.path);
+            level->sweep.path = NULL;
+        }
+
+        level->shot.field10 = level->playerStates[level->activePlayer].preset.params[1];
+
+        StartShotMeterCharge(&level->shot, &level->sweep);
+        level->phaseStep = (u8) (level->phaseStep + 1);
+    }
+
+    if (pad == NULL) {
+        if (level->shot.power >= level->cpuPowerTarget) {
+            LockShotMeterPower(&level->shot);
+            return 3;
+        }
+    } else {
+        u32 mask = pad->trg;
+
+        if (level->playerStates[level->activePlayer].controlScheme == 2) {
+            if (mask & 0x40) {
+                mask |= 0x100;
+            }
+            if (mask & 0x20) {
+                mask |= 0x200;
+            }
+        }
+
+        if (mask & 0x200) {
+            return 1;
+        }
+        if (mask & 0x100) {
+            LockShotMeterPower(&level->shot);
+            return 3;
+        }
     }
 
     return -1;
@@ -3201,1730 +2573,2358 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
 }
 
 /**
- * @note Address: 0x8000AB0C
- * @note Size: 0x138
+ * @note Address: 0x80009F24
+ * @note Size: 0x1E8
  * @note Match: 100.00% (fuzzy)
  *
- * `g_championStateHandlers`'s own state 2 - Champion mode's real "POWER" phase:
- * this is the state that arms the throw-power meter the user described
- * (a bar that auto-moves and is stopped by a button press). Called as
- * `(ctx, pad)` - no `dt` arg, unlike the Attract Mode `g_attractModePhaseHandlers`
- * table's own 3-arg `(ctx, pad, dt)` shape.
+ * `g_championStateHandlers`'s own state 4 - Champion mode's per-turn "advance
+ * to next turn" gate (called `(ctx, pad)`, no `dt`).
  *
- * On the first call for this state (`ctx->2 == 0`): same first-frame
- * aim-preview render-state setup this whole aim/turn subsystem shares
- * (`ActivateSceneView`/`OrbitSceneViewCamera`, matching game/UpdateAttractModePowerPhase.c's own
- * identical call shape - `ActivateSceneView`'s own return value is passed
- * straight through as `OrbitSceneViewCamera`'s 1st arg, never stored), sets a flag
- * bit on `ctx->4`, frees/clears `ctx->378` if allocated, copies the
- * active player's own `+0x58` field into `ctx->470`, and - the real "arm
- * the meter" call - `StartShotMeterCharge(ctx->460, ctx->300)` (the same already-
- * landed helper game/UpdateAttractModePowerPhase.c's own first-frame block also calls;
- * see include/game/GameState.h's own `GAME_STATE_ATTRACT_MODE` enum
- * comment for the full writeup on how this arms the real oscillating
- * meter (LevelData.shot), driven every frame by the already-landed
- * `UpdateShotMeter`'s own `case 3`, independent of this state's own logic).
+ * Computes a combined pad-event mask: with a real active pad, just its
+ * own `trg` field; with no active pad (`pad == NULL`), OR's together the
+ * `trg` of EVERY connected player's own assigned pad slot (`player->0x91`
+ * as a signed index into `ctx+0x2BC..0x2C8`, skipped when negative/
+ * unassigned) - the SAME "OR across all active players' pads" pattern
+ * already documented for Champion mode's own main update loop (see
+ * game/LevelStateUpdate.c's own top comment).
  *
- * With no active pad (`pad == NULL` - the AI/no-controller auto-stop
- * path): once the live meter value (`ctx->468`) reaches a per-round
- * threshold (`ctx->710`), stops it via `LockShotMeterPower` and advances to
- * state 3. Otherwise stays (-1).
+ * Advances only when that mask is non-zero, OR a flag bit is set on
+ * `ctx->4` (`0x800`), OR a per-turn idle counter (`rec->2`) exceeds 0x5A
+ * (90) - i.e. real input, a forced-advance flag, or a real timeout, any
+ * of which end the current player's own "waiting" period. If none of
+ * those hold, stays (-1).
  *
- * With a real pad: remaps 2 raw trigger bits into the same synthesized
- * 0x100/0x200 "confirm"/"cancel" bits this aim/turn subsystem's sibling
- * states already use (only when the active player's own `+0x98` control-
- * scheme byte is 2), then: cancel bit -> back to state 1 (aim); confirm
- * bit -> THE REAL STOP-BUTTON PRESS - freezes the meter via
- * `LockShotMeterPower` (whatever `ctx->468` currently holds becomes the final
- * captured power) and advances to state 3. Otherwise stays (-1).
+ * On advance: resolves the active player's own throw-outcome "kind" byte
+ * (`rec->77`) - kind 6 just clears `rec->76`; any other non-zero kind
+ * shift-compacts `rec`'s own `+0x71` byte array by copying `+0x72`'s
+ * value down into `+0x71` for every slot from `kind-1` through 3 (retail
+ * compiles this small loop as an 8-way-unrolled Duff's device - not hand-
+ * reproduced here, kept as a plain loop; real byte-exact match not
+ * expected because of this), then clears `rec->75`; either way clears
+ * `rec->77`. Always re-flags the active player's own actor
+ * (`ctx->298->0x10 |= 0x20000000|0x40`), clears the active item
+ * (`ctx->29C = -1`), and bumps a per-round turn counter (`rec->1`) -
+ * once that counter reaches 8 with `rec->2 == 0` (idle), returns 0xB
+ * (round complete); otherwise sets a flag bit on `ctx->4` (`0x10000000`)
+ * and returns 0 (advance to the next state).
  *
- * Confirmed via m2c + full ground-truth disasm cross-check: fixed the 1
- * `cror`-combined float comparison m2c rendered as `==` (real disasm
- * confirms `cror eq,gt,eq` synthesizes a `>=` test, the same idiom this
- * project has hit many times before), the 2 call-argument chains m2c's
- * own raw output dropped (both already cross-checked against this
- * project's own established real headers for these callees), and a real
- * "2 early returns share one epilogue instance" structural gap (an early
- * `return -1` inside the `pad == NULL` branch cost 2 extra instructions
- * vs. falling through to the function's own single trailing `return -1`
- * - closed 37 diffs -> 6 this way).
+ * Confirmed via m2c (clean output, no M2C_ERROR spots) + full ground-
+ * truth disasm cross-check - every field offset/branch condition/call
+ * shape above matches exactly; `rec`'s own sub-struct shape kept as raw
+ * offset casts (real field layout not independently confirmed), matching
+ * this cluster's convention.
  *
- * NonMatching, 3 real word diffs remaining (byte-exact size, 312 bytes) -
- * retail computes the active player's own `+0x58` field address via a
- * plain constant-offset `lfs f0, 0x58(r5)`, our compile via an indexed
- * `lfsx` off a separately-computed `+0x58` pointer. Tried inlining the
- * pointer arithmetic, a local-variable split, an explicit `u8 *player =
- * ctx + ctx[0xE]*0xA0;` pointer local, and an array-subscript form
- * (`&ctx[ctx[0xE]*0xA0]`) - all compile byte-identical to the current
- * form. A pure instruction-selection tie-break, not chased further.
+ * NonMatching, 90.1% fuzzy match, byte-exact size (488 bytes) - almost
+ * all of the real gap is the unrolled shift-compact loop noted above
+ * (retail's 8-way Duff's device vs. our plain loop); not chased further
+ * given it's a genuine compiler-unrolling artifact, not a logic gap.
  */
-s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
-
-    if (level->phaseStep == 0) {
-        OrbitSceneViewCamera(ActivateSceneView((void *) g_scene, 0), &level->aimDir, 0);
-        level->flags = (level->flags & 0xBFFFFFFF) | 0x80000000;
-
-        if (level->sweep.path != NULL) {
-            FreeIndexedElementArray(level->sweep.path);
-            level->sweep.path = NULL;
-        }
-
-        level->shot.field10 = level->playerStates[level->activePlayer].preset.params[1];
-
-        StartShotMeterCharge(&level->shot, &level->sweep);
-        level->phaseStep = (u8) (level->phaseStep + 1);
-    }
-
-    if (pad == NULL) {
-        if (level->shot.power >= level->cpuPowerTarget) {
-            LockShotMeterPower(&level->shot);
-            return 3;
-        }
-    } else {
-        u32 mask = pad->trg;
-
-        if (level->playerStates[level->activePlayer].controlScheme == 2) {
-            if (mask & 0x40) {
-                mask |= 0x100;
-            }
-            if (mask & 0x20) {
-                mask |= 0x200;
-            }
-        }
-
-        if (mask & 0x200) {
-            return 1;
-        }
-        if (mask & 0x100) {
-            LockShotMeterPower(&level->shot);
-            return 3;
-        }
-    }
-
-    return -1;
-}
-
-/**
- * @note Address: 0x8000AC44
- * @note Size: 0xA34
- * @note Match: 96.59% (fuzzy)
- *
- * `g_championStateHandlers`'s own state 1 - Champion mode's real "AIM" phase:
- * the state that resets the throw-power meter and lets the active
- * player steer the aim reticle before arming the meter (state 2,
- * `UpdateChampionPowerPhase`, game/UpdateChampionPowerPhase.c) and finally freezing it (state 3,
- * `UpdateChampionSwingPhase`) - see include/game/GameState.h's own
- * `GAME_STATE_ATTRACT_MODE` enum comment for the full cross-state
- * writeup.
- *
- * On the first call for this state (`ctx->2 == 0`): same first-frame
- * targeting-reticle/aim-trail setup this whole aim/turn subsystem
- * shares (`PlaceAimTurnChildActors`/`SetTargetIdAndFlag`/`SetMovementPose`/
- * `SetAnimChannelNodeFlag` - matching game/SetupLevelStateTurn.c's own identical claim/
- * dismiss block, including its `rec->3 == 0xA` extra reticle-kind
- * toggle - and `ActivateSceneView`/`SetSceneViewFollowTarget`/`OrbitSceneViewCamera` for the aim
- * trail, matching game/SetupAimTurnState.c's own shape), THE REAL "RESET THE
- * METER" WRITE - `ctx->468 = 0.0f` (the same live 0.0-1.0 power-bar
- * position `UpdateShotMeter`'s own `case 3` oscillates every frame,
- * independent of this state's own logic) - and fades the meter widget
- * IN via `SlideShotHud(&level->shot, 1)` (the same already-landed
- * helper `UpdateChampionPowerPhase`'s own first-frame block also calls, with the
- * same `1` "show" argument).
- *
- * Every frame: a "pause requested" early-out (any pad's `trg` bit
- * 0x1000 while `g_levelTransitionParams[0] != 7` immediately plays UI
- * sound 0x180 and advances to state 5 - not present in any of this
- * cluster's other sibling states, genuinely new to this one), then
- * dispatches on the pad's remapped confirm/cancel/aim-shift mask
- * (0x100/0x200/0x800, with the same control-scheme-2 raw-trigger-bit
- * remap this subsystem's siblings share): 0x200 either releases the
- * reticle back to the "hover" marker (the shot HUD sliding out) and returns
- * to state 0, or (if already hovering) falls into the same "release"
- * block 0x100 uses; 0x800 shifts the aim marker forward one waypoint
- * (`StartSceneViewOverhead`, UI sound 0x185); 0x100 either releases the reticle
- * back to hover (same block as above) or, if already hovering, THE
- * REAL "CONFIRM AIM" PRESS - advances to state 2; 0x400 is the
- * "message pending" check this cluster's siblings all share
- * (`PlayUISound(0x17C)` vs `StartThrowResultScreen`, returning 7).
- *
- * After the mask dispatch: reads the active player's own raw D-pad
- * tilt bytes (control-scheme 1 uses `pad->prevStickX/Y`, else
- * `pad->prevSubstickX/Y` - same convention as game/SetupStrokePlayAimTurnState.c's own
- * `dx`/`dy` selection), releases the reticle back to the "drag" marker
- * if the hover marker was tilted, then either updates a rotation angle
- * (`marker->2F0 == 3`, same `marker->374` clamp idiom as every sibling
- * in this cluster) or blends a candidate aim-position (real Gekko
- * paired-single `ps_madds0` tilt-blend, hand-transcribed from disasm -
- * m2c cannot decode `ps_madds0`/`ps_add`/`ps_sub`) toward the marker's
- * own 0x18/0x20 and 0xC/0x14 waypoint fields, then adds the marker's
- * CURRENT position and - if a real hole/target reference point exists
- * (`GetSkyDomePosition`) - only commits the new position when its distance
- * from that reference point stays under a threshold (`100.0f`);
- * with no reference point, the new position always commits. This
- * distance gate (clamping the steered position against the real
- * target) is genuinely different from game/SetupStrokePlayAimTurnState.c's own
- * analogous tail block (which adds the reference point INTO the
- * accumulator rather than gating a separately-computed current-
- * position candidate against it) - not reconciled with that file,
- * kept as this function's own real confirmed shape.
- *
- * Finishes by delegating to `ApplyChampionAimInput` (this cluster's own "hold to
- * steer" resolve-tail delegate, structural sibling of the already-
- * landed `ApplyAttractAimInput`/`ApplyStrokePlayAimInput`), recomputing the marker's own
- * distance from its resolved-course target (`ComputeDistance3D`,
- * stored to `ctx->484`), and the same claim/dismiss target-lock toggle
- * block (with the `rec->3 == 0xA` extra reticle-kind step) run once
- * more whenever that distance crosses `4.0f`/`2.0f`.
- *
- * Confirmed via m2c (build/GKREB2/asm/auto_01_8000AC44_text.s) plus
- * full ground-truth disasm cross-check: fixed 4 call-argument chains
- * m2c's own raw output dropped or undercounted (`SetActorReactionKindAndSwitchAnim`'s real
- * first `s32` argument at all 3 call sites, `SetSceneViewFollowTarget`'s real
- * leading actor-pointer argument, `SetThrowKindTexture`'s real 2nd argument,
- * and `StartSceneViewOverhead`'s real leading marker-pointer argument - the last
- * cross-checked directly against this call site's own register
- * liveness, not copied from a sibling file's own possibly-incomplete
- * guess), and hand-transcribed all 4 real paired-single blocks
- * (2 `ps_madds0` tilt-blend islands, a `ps_add` position-accumulate,
- * a `ps_sub` distance-delta - all sharing the established project
- * idiom of `register f32` locals + a real `asm{}` island, each
- * constant's pointer scoped tightly around its own island per this
- * project's established branch+multi-constant transcription rule).
- * Real struct shapes for the marker
- * actor kept as raw offset casts, matching every other sibling in this
- * cluster - not independently confirmed. NonMatching first pass - not
- * chased to byte parity given this function's size.
- */
-s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
-    void *scene = g_scene;
-    SceneView *marker;
+s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
+    s32 mask = 0;
     PlayerState *rec = &level->playerStates[level->activePlayer];
-    f32 tiltX, tiltY;
-
-    if ((u8) level->phaseStep == 0) {
-        Actor *channel = rec->frog;
-        PlayerState *rec2;
-        Actor *childA;
-        Actor *childB;
-
-        SetCharacterReaction(rec, 1);
-
-        rec2 = &level->playerStates[level->activePlayer];
-        childA = rec2->frog;
-        childB = rec2->catapult;
-
-        if (!(level->flags & 1)) {
-            PlaceAimTurnChildActors(rec2, childA, childB);
-            childB->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
-            SetTargetIdAndFlag(childB, 0);
-            SetMovementPose(childA, 1);
-            if ((u8) rec2->character == 0xA) {
-                SetAnimChannelNodeFlag(rec2->parts[0], 5, TRUE);
-                SetAnimChannelNodeFlag(rec2->parts[1], 5, FALSE);
-            }
-        } else {
-            PlaceAimTurnChildActors(rec2, childA, NULL);
-            childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
-            SetMovementPose(childA, 1);
-            SwitchAnimChannel(childA, 0);
-            if ((u8) rec2->character == 0xA) {
-                SetAnimChannelNodeFlag(rec2->parts[0], 5, FALSE);
-                SetAnimChannelNodeFlag(rec2->parts[1], 5, TRUE);
-            }
-        }
-
-        level->flags |= 0xC0000000;
-        level->shot.power = (f32) 0.0f;
-        SlideShotHud(&level->shot, 1);
-
-        {
-            void *aimSlot = ActivateSceneView(scene, 0);
-            Actor *frog = level->playerStates[level->activePlayer].frog;
-            SetSceneViewFollowTarget(aimSlot, frog, 0.0f, 1.0f, 0.0f);
-            OrbitSceneViewCamera(aimSlot, &level->aimDir, FALSE);
-        }
-        CopySceneSlotView(scene, 2, 0);
-
-        if (level->sweep.path == NULL) {
-            level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
-        }
-        if (SimulateProjectileLanding(&level->sweep, &level->sweep.landing, 1) != 0) {
-            CollectSweepHits(&level->sweep);
-        }
-
-        SetThrowKindTexture(channel, channel->extraData);
-        CopySceneSlotView(scene, 1, 0);
-
-        level->aimCharge = (f32) 0.0f;
-        level->phaseTime = (f32) 0.0f;
-        level->phaseStep = (u8) (level->phaseStep + 1);
-    }
 
     if (pad == NULL) {
-        u32 flags;
-        level->phaseTime = (f32) (level->phaseTime + dt);
-        flags = level->flags;
-        if (!(flags & LEVEL_FLAG_CPU_AIMING) && (level->phaseTime > 3.0f)) {
-            return 2;
-        }
-        if ((flags & LEVEL_FLAG_CPU_AIMING) && (flags & LEVEL_FLAG_CPU_RESIMULATE)) {
-            if (SimulateProjectileLanding(&level->sweep, &level->sweep.landing, 1) != 0) {
-                CollectSweepHits(&level->sweep);
-            }
-            level->flags &= ~LEVEL_FLAG_CPU_RESIMULATE;
-        }
-        return -1;
-    }
+        s32 i;
 
-    marker = ((Scene *) scene)->activeView;
-
-    if ((g_levelTransitionParams.exitReason != 7) && (pad->trg & 0x1000)) {
-        PlayUISound(0x180);
-        return 5;
-    }
-
-    {
-        u32 mask = pad->trg;
-        if (level->playerStates[level->activePlayer].controlScheme == 2) {
-            if (mask & 0x40) {
-                mask |= 0x100;
+        for (i = 0; i < level->playerCount; i++) {
+            s8 slot = level->playerStates[i].padSlotIndex;
+            if (slot >= 0) {
+                mask |= level->pads[slot]->trg;
             }
-            if (mask & 0x20) {
-                mask |= 0x200;
-            }
-        }
-
-        if (mask & 0x200) {
-            if (marker != &((Scene *) scene)->views[1]) {
-                SlideShotHud(&level->shot, 0);
-                return 0;
-            }
-            goto reset_marker;
-        } else if (mask & 0x800) {
-            if (marker != &((Scene *) scene)->views[1]) {
-                if (marker == &((Scene *) scene)->views[0]) {
-                    CopySceneSlotView(scene, 2, 0);
-                    StartArcChaseCamera(ActivateSceneView(scene, 2), &level->sweep, 0);
-                }
-                marker = ActivateSceneView(scene, 1);
-                StartSceneViewOverhead(marker, &level->sweep.landing, &level->aimDir, level->landingViewHeight);
-                PlayUISound(0x185);
-                level->flags &= 0x7FFFFFFF;
-            } else {
-                goto reset_marker;
-            }
-        } else if (mask & 0x100) {
-            if (marker != &((Scene *) scene)->views[0]) {
-            reset_marker : {
-                void *newMarker = ActivateSceneView(scene, 0);
-                marker = newMarker;
-                OrbitSceneViewCamera(newMarker, &level->aimDir, FALSE);
-                memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
-                SlideShotHud(&level->shot, 1);
-                level->flags |= 0x80000000;
-            }
-            } else {
-                return 2;
-            }
-        } else if (mask & 0x400) {
-            if (level->playerStates[level->activePlayer].thrownCount > 5) {
-                PlayUISound(0x17C);
-            } else {
-                StartThrowResultScreen(&level->throwResult);
-                return 7;
-            }
-        }
-    }
-
-    if (level->playerStates[level->activePlayer].controlScheme == 1) {
-        tiltX = pad->prevStickX;
-        tiltY = pad->prevStickY;
-    } else {
-        tiltX = pad->prevSubstickX;
-        tiltY = pad->prevSubstickY;
-    }
-
-    if ((marker == &((Scene *) scene)->views[0]) && ((tiltX != 0.0f) || (tiltY != 0.0f))) {
-        memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
-        marker = ActivateSceneView(scene, 2);
-        StartArcChaseCamera(marker, &level->sweep, 0);
-        SetArcChaseGoals(marker, &level->sweep);
-        SlideShotHud(&level->shot, 0);
-    }
-
-    if ((u8) marker->status == 3) {
-        if (tiltY != 0.0f) {
-            marker->arcProgress = (f32) (marker->arcProgress + ((2.0f * (tiltY * dt)) / 74.0f));
-            if (marker->arcProgress > 1.0f) {
-                marker->arcProgress = (f32) 1.0f;
-            }
-            if (marker->arcProgress < 0.0f) {
-                marker->arcProgress = (f32) 0.0f;
-            }
-            SetArcChaseGoals(marker, &level->sweep);
         }
     } else {
-        Vec candidate;
-        BOOL anyTilt = FALSE;
+        mask = pad->trg;
+    }
 
-        candidate.x = 0.0f;
-        candidate.y = 0.0f;
-        candidate.z = 0.0f;
+    if (mask != 0 || (level->flags & 0x800) || (u8) (level->phaseStep = (u8) (level->phaseStep + 1)) > 0x5A) {
+        s32 kind = rec->thrownCount;
 
-        /* Pan the camera along its up and right axes by the tilt. */
-        if (tiltY != 0.0f) {
-            ScaleAddVec(&candidate, &marker->camera.up, (2.0f * (10.0f * (tiltY * dt))) / 74.0f, &candidate);
-            anyTilt = TRUE;
-        }
-        if (tiltX != 0.0f) {
-            ScaleAddVec(&candidate, &marker->camera.right, (2.0f * (10.0f * (tiltX * dt))) / 74.0f, &candidate);
-            anyTilt = TRUE;
-        }
-
-        if (anyTilt) {
-            Vec refPoint;
-
-            AddVecInPlace(&candidate, &marker->camera.eye);
-
-            if (GetSkyDomePosition(&refPoint) != 0) {
-                Vec delta;
-
-                SubVec(&delta, &candidate, &refPoint);
-                if (ComputeDistance3D(&delta.x) < 100.0f) {
-                    marker->camera.eye = candidate;
-                }
+        if (kind != 0) {
+            if (kind == 6) {
+                rec->field76 = 0;
             } else {
-                marker->camera.eye = candidate;
+                s32 i;
+                for (i = kind - 1; i < 4; i++) {
+                    rec->stockedItems[i] = rec->stockedItems[i + 1];
+                }
+                rec->stockedItems[4] = 0;
             }
+            rec->thrownCount = 0;
         }
-    }
 
-    ApplyChampionAimInput(level, marker, pad, dt);
-
-    {
-        Vec delta;
-        Actor *field = level->playerStates[level->activePlayer].frog;
-
-        SubVec(&delta, &level->sweep.landing, &field->pos);
-        level->aimDistance = ComputeDistance3D(&delta.x);
-    }
-
-    if (level->sweep.speed > level->sweep.maxSpeed) {
-        level->flags |= 2;
-    } else {
-        level->flags &= 0xFFFFFFFD;
-    }
-
-    {
-        s32 flags = (s32) level->flags;
-        if (flags & 1) {
-            if (level->aimDistance > 4.0f) {
-                PlayerState *rec3 = &level->playerStates[level->activePlayer];
-                Actor *childA2;
-                Actor *childB2;
-                level->flags = (s32) (flags & 0xFFFFFFFE);
-                childA2 = rec3->frog;
-                childB2 = rec3->catapult;
-                if (!(level->flags & 1)) {
-                    PlaceAimTurnChildActors(rec3, childA2, childB2);
-                    childB2->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
-                    SetTargetIdAndFlag(childB2, 0);
-                    SetMovementPose(childA2, 1);
-                    if ((u8) rec3->character == 0xA) {
-                        SetAnimChannelNodeFlag(rec3->parts[0], 5, TRUE);
-                        SetAnimChannelNodeFlag(rec3->parts[1], 5, FALSE);
-                    }
-                } else {
-                    PlaceAimTurnChildActors(rec3, childA2, NULL);
-                    childB2->flags |= ACTOR_FLAG_DISABLED | 0x40;
-                    SetMovementPose(childA2, 1);
-                    SwitchAnimChannel(childA2, 0);
-                    if ((u8) rec3->character == 0xA) {
-                        SetAnimChannelNodeFlag(rec3->parts[0], 5, FALSE);
-                        SetAnimChannelNodeFlag(rec3->parts[1], 5, TRUE);
-                    }
-                }
-            }
-        } else if (level->aimDistance < 2.0f) {
-            PlayerState *rec4 = &level->playerStates[level->activePlayer];
-            Actor *childA3;
-            Actor *childB3;
-            level->flags = (s32) (flags | 1);
-            childA3 = rec4->frog;
-            childB3 = rec4->catapult;
-            if (!(level->flags & 1)) {
-                PlaceAimTurnChildActors(rec4, childA3, childB3);
-                childB3->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
-                SetTargetIdAndFlag(childB3, 0);
-                SetMovementPose(childA3, 1);
-                if ((u8) rec4->character == 0xA) {
-                    SetAnimChannelNodeFlag(rec4->parts[0], 5, TRUE);
-                    SetAnimChannelNodeFlag(rec4->parts[1], 5, FALSE);
-                }
-            } else {
-                PlaceAimTurnChildActors(rec4, childA3, NULL);
-                childB3->flags |= ACTOR_FLAG_DISABLED | 0x40;
-                SetMovementPose(childA3, 1);
-                SwitchAnimChannel(childA3, 0);
-                if ((u8) rec4->character == 0xA) {
-                    SetAnimChannelNodeFlag(rec4->parts[0], 5, FALSE);
-                    SetAnimChannelNodeFlag(rec4->parts[1], 5, TRUE);
-                }
-            }
+        {
+            Actor *obj = level->itemIcon;
+            obj->flags |= 0x20000000 | 0x40;
         }
+        level->activeItem = -1;
+
+        if ((u8) (rec->strokeCount = rec->strokeCount + 1) >= 8 && rec->finished == 0) {
+            return 0xB;
+        }
+
+        level->flags |= 0x10000000;
+        return 0;
     }
 
     return -1;
 }
 
 /**
- * @note Address: 0x8000B678
- * @note Size: 0x4
- * @note Match: 100% (fuzzy)
+ * @note Address: 0x80009664
+ * @note Size: 0x8C0
+ * @note Match: 98.25% (fuzzy)
  *
- * Empty hook UpdateLevelStateStrokePlay calls for each player's pad every
- * level tick.
+ * Champion mode's per-frame aim input, called by UpdateChampionAimPhase
+ * with the player's pad and the scene view. The active
+ * player's control scheme picks the input: the stick (scheme 0: main stick,
+ * or the D-pad bits when bit 0x40 is held; scheme 1: C-stick, or its bits
+ * with 0x20; scheme 2: main stick) turns the aim and changes the power,
+ * ramping up the longer it's held (ctx+0x388); bits 8/4 lower/raise the
+ * pitch within -85 to -10 degrees and bits 1/2 change the curve (ctx+0x38C,
+ * capped by the player's limit), each with a click sound when first
+ * pressed. If anything changed, the new shot is traced on a copy of the
+ * shot setup and kept only if the trace succeeds; a turn also re-aims the
+ * player's actor, its aim markers and the camera.
+ *
+ * The same code as Champion mode's ApplyChampionAimInput with stroke play's own
+ * constants.
+ *
+ * NonMatching: a first cut; the control flow and every call follow
+ * retail, the scheduling around the stick reads does not yet.
  */
-void OnLevelPadTick(PadSlot *pad) {
-}
+void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
+    f32 pitchDelta = 0.0f;
+    f32 turnDelta = pitchDelta;
+    f32 powerDelta = turnDelta;
+    BOOL changed = FALSE;
+    LevelData *level = ctx_;
+    u32 held = pad->held;
+    s32 buttons = held & 0xFF0FFFFF;
+    Vec stick;
+    f32 tilt;
 
-/**
- * @note Address: 0x8000B67C
- * @note Size: 0x4
- * @note Match: 100% (fuzzy)
- *
- * Empty hook UpdateLevelStateStrokePlay calls for each pad right after
- * reading it.
- */
-void OnLevelPadRead(PadSlot *pad) {
-}
+    view->unk2F1 &= ~2;
 
-/**
- * @note Address: 0x8000B680
- * @note Size: 0x47C
- * @note Match: 100.00% (fuzzy)
- *
- * Champion aim/turn-state child-actor placement helper - ~29 real call
- * sites project-wide, always as `PlaceAimTurnChildActors(rec, childA, childB)` where
- * `rec` is a small per-turn record whose own +0x4/+0x8/+0xC hold up to 3
- * `Actor*` slots (all already confirmed elsewhere in this cluster via
- * `SetActorReactionKindAndSwitchAnim(rec[N], 1)` calls) and +3 a real
- * "kind" byte; `childA` (this function's own `child` param) and
- * `childB` (`arg2`, sometimes NULL) come from `rec`'s own +0x10/+0x14.
- *
- * Mirrors `child`'s own 3x3 rotation matrix into `rec[4]` (the "primary"
- * actor) and, if `childB` is non-NULL, into `childB` too. If `childB` is
- * given, computes 2 candidate world points by offsetting `child`'s own
- * position along `child`'s own rotation row 2 (its local "up"/"forward"
- * axis) by 2 fixed distances (0.334/0.636): the nearer one is written
- * directly into `childB`'s own position, the farther becomes the
- * function's own working "candidate" point. If `childB` is NULL, the
- * candidate is simply `child`'s own position unchanged.
- *
- * From that candidate, offsets AGAIN along `child`'s rotation ROW 0 by
- * -0.6 to get a "near" point (and, only for character 7/8, nudges it
- * further along row 2 by +0.2), then calls
- * `SettleYOnGround(primary, &near)` (a ground-height/steppable-node snap
- * utility - see game/FindNearestSteppableNodeY.c's own top comment,
- * which documents that function's real internal helper) to snap `near`
- * in place. If the snapped `near.y` ends up within 0.25 of `child`'s own
- * Y, `near` is used as `primary`'s final position outright. Otherwise, a
- * SECOND candidate ("far") is built the same way using +0.6 instead of
- * -0.6, also snapped via `SettleYOnGround`; whichever of `near`/`far` ends up
- * with a Y closer to `child`'s own Y wins - if `far` wins, an extra
- * "adjusted position" flag (bit 0x01000000) is OR'd into the +0x74
- * extra-data flags word of `parts[0]`, `parts[1]` (if set), and `parts[2]`
- * (if set); if `near` wins (either on the first try or after losing the
- * comparison to `near` again), that flag is left untouched - a real,
- * confirmed asymmetry in retail's own control flow, not a guess.
- *
- * Finally, re-fetches `parts[0]` and snaps its own (now-final) position
- * in place via one more `SettleYOnGround(primary, &primary->pos)` call
- * (the same generic "snap my own position" idiom used standalone
- * elsewhere in this project, e.g. game/SetupAimTurnState.c's own
- * `SettleYOnGround(slotBuf, (u8*)slotBuf + 0x38)`), then propagates
- * `primary`'s complete position+rotation (12 words, +0x38..+0x68) to
- * `parts[1]` and `parts[2]` if they're set.
- *
- * Retail quirk: in the far candidate's kind 7/8 adjustment, the +0.2 nudge
- * along row 2 is applied to the near position, not the far one.
- */
-void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
-    Actor *primary = player->parts[0];
-    Vec cand;
-    Vec nearPos;
-    Vec farPos;
-
-    primary->rot[0] = child->rot[0];
-    primary->rot[1] = child->rot[1];
-    primary->rot[2] = child->rot[2];
-
-    if (childB != NULL) {
-        childB->rot[0] = child->rot[0];
-        childB->rot[1] = child->rot[1];
-        childB->rot[2] = child->rot[2];
-
-        ScaleAddVec(&childB->pos, &child->rot[2], 0.334f, &child->pos);
-        ScaleAddVec(&cand, &child->rot[2], 0.636f, &child->pos);
-    } else {
-        cand = child->pos;
-    }
-
-    /* Clear the "adjusted position pending" flag on all three actor slots
-     * before the near/far height comparison decides whether to set it
-     * again. */
-    *(u32 *) ((u8 *) primary->extraData) &= ~0x01000000;
-    {
-        Actor *part1 = player->parts[1];
-        Actor *part2;
-
-        if (part1 != NULL) {
-            *(u32 *) ((u8 *) part1->extraData) &= ~0x01000000;
-        }
-        part2 = player->parts[2];
-        if (part2 != NULL) {
-            *(u32 *) ((u8 *) part2->extraData) &= ~0x01000000;
-        }
-    }
-
-    ScaleAddVec(&nearPos, &child->rot[0], -0.6f, &cand);
-    if (player->character == 7 || player->character == 8) {
-        ScaleAddVec(&nearPos, &child->rot[2], 0.2f, &nearPos);
-    }
-    SettleYOnGround(primary, &nearPos);
-
-    if (fabsf(nearPos.y - child->pos.y) > 0.25) {
-        ScaleAddVec(&farPos, &child->rot[0], 0.6f, &cand);
-        if (player->character == 7 || player->character == 8) {
-            /* Retail applies this offset to the near position, not the far
-             * one (a copy-paste slip in the original). */
-            ScaleAddVec(&nearPos, &child->rot[2], 0.2f, &nearPos);
-        }
-        SettleYOnGround(primary, &farPos);
-
-        if (fabsf(nearPos.y - child->pos.y) > fabsf(farPos.y - child->pos.y)) {
-            Actor *part1;
-            Actor *part2;
-
-            primary->pos = farPos;
-
-            *(u32 *) ((u8 *) primary->extraData) |= 0x01000000;
-            part1 = player->parts[1];
-            if (part1 != NULL) {
-                *(u32 *) ((u8 *) part1->extraData) |= 0x01000000;
+    switch (level->playerStates[ctx_->activePlayer].controlScheme) {
+    case 0:
+        if (buttons & 0x40) {
+            if (held & 0x100000) {
+                buttons |= 8;
             }
-            part2 = player->parts[2];
-            if (part2 != NULL) {
-                *(u32 *) ((u8 *) part2->extraData) |= 0x01000000;
+            if (held & 0x200000) {
+                buttons |= 4;
             }
+            if (held & 0x400000) {
+                buttons |= 1;
+            }
+            if (held & 0x800000) {
+                buttons |= 2;
+            }
+            stick.x = 0.0f;
+            stick.y = 0.0f;
+            stick.z = 0.0f;
         } else {
-            primary->pos = nearPos;
+            stick.x = (f32) pad->prevStickX / 74.0f;
+            stick.y = pitchDelta;
+            stick.z = (f32) pad->prevStickY / 74.0f;
+        }
+        break;
+    case 1:
+        if (buttons & 0x20) {
+            if (held & 0x10000) {
+                buttons |= 8;
+            }
+            if (held & 0x20000) {
+                buttons |= 4;
+            }
+            if (held & 0x40000) {
+                buttons |= 1;
+            }
+            if (held & 0x80000) {
+                buttons |= 2;
+            }
+            stick.x = 0.0f;
+            stick.y = 0.0f;
+            stick.z = 0.0f;
+        } else {
+            stick.x = (f32) pad->prevSubstickX / 74.0f;
+            stick.y = pitchDelta;
+            stick.z = (f32) pad->prevSubstickY / 74.0f;
+        }
+        break;
+    case 2:
+        stick.x = (f32) pad->prevStickX / 74.0f;
+        stick.y = pitchDelta;
+        stick.z = (f32) pad->prevStickY / 74.0f;
+        break;
+    }
+
+    tilt = ComputeDistance3D(&stick.x);
+    if (tilt > 0.0f) {
+        MotionSweep *shot = &ctx_->sweep;
+        f32 rate;
+        f32 power;
+        f32 maxPower;
+
+        if (ctx_->aimCharge < 1.0f) {
+            ctx_->aimCharge = 2.0f * (0.25f * tilt * dt) + ctx_->aimCharge;
+            if (ctx_->aimCharge > 1.0f) {
+                ctx_->aimCharge = 1.0f;
+            }
+        }
+        rate = ctx_->aimCharge * dt;
+        power = shot->speed;
+        maxPower = shot->maxSpeed;
+        powerDelta = 2.0f * (0.5f * (rate * stick.z)) + power;
+        if (powerDelta >= maxPower) {
+            if (power <= maxPower) {
+                shot->speed = maxPower;
+                powerDelta = 0.0f;
+            } else if (powerDelta >= power) {
+                powerDelta = 0.0f;
+            } else {
+                powerDelta = powerDelta - power;
+            }
+        } else if (powerDelta < 1.0f) {
+            powerDelta = 1.0f - power;
+        } else {
+            powerDelta = powerDelta - power;
+        }
+        turnDelta = 2.0f * (3.1415927f * (rate * stick.x) * 0.125f);
+        if (fabsf(powerDelta) > kFloatEpsilon || fabsf(turnDelta) > kFloatEpsilon) {
+            changed = TRUE;
         }
     } else {
-        primary->pos = nearPos;
+        ctx_->aimCharge = 0.0f;
     }
 
-    primary = player->parts[0];
-    SettleYOnGround(primary, &primary->pos);
+    if (buttons & 0xC) {
+        f32 delta = 0.0f;
 
-    if (player->parts[1] != NULL) {
-        player->parts[1]->pos = primary->pos;
-        player->parts[1]->rot[0] = primary->rot[0];
-        player->parts[1]->rot[1] = primary->rot[1];
-        player->parts[1]->rot[2] = primary->rot[2];
+        if (buttons & 8) {
+            delta = -((2.0f * (0.06981317f * dt)) - delta);
+        }
+        if (buttons & 4) {
+            delta += 2.0f * (0.06981317f * dt);
+        }
+        if (0.0f != delta) {
+            f32 pitch;
+
+            pitchDelta = delta;
+            pitch = delta + ctx_->sweep.angle;
+            if (pitch < -1.4835298f || pitch > -0.17453294f) {
+                pitchDelta = 0.0f;
+            }
+            if (fabsf(pitchDelta) > kFloatEpsilon) {
+                changed = TRUE;
+            }
+        }
+        if (buttons & 8) {
+            if (!(ctx_->aimKeysHeld & 1)) {
+                ctx_->aimKeysHeld |= 1;
+                PlayUISound(0x12B);
+            }
+        } else {
+            ctx_->aimKeysHeld &= ~1;
+        }
+        if (buttons & 4) {
+            if (!(ctx_->aimKeysHeld & 2)) {
+                ctx_->aimKeysHeld |= 2;
+                PlayUISound(0x12B);
+            }
+        } else {
+            ctx_->aimKeysHeld &= ~2;
+        }
+    } else {
+        ctx_->aimKeysHeld &= ~3;
     }
 
-    if (player->parts[2] != NULL) {
-        player->parts[2]->pos = primary->pos;
-        player->parts[2]->rot[0] = primary->rot[0];
-        player->parts[2]->rot[1] = primary->rot[1];
-        player->parts[2]->rot[2] = primary->rot[2];
+    if (buttons & 3) {
+        f32 delta = 0.0f;
+
+        if (buttons & 1) {
+            delta = -((0.2f * dt) - delta);
+        }
+        if (buttons & 2) {
+            delta += 0.2f * dt;
+        }
+        if (0.0f != delta) {
+            f32 limit = level->playerStates[ctx_->activePlayer].aimCap;
+            s32 activeItem;
+            f32 curve;
+            f32 newCurve;
+
+            if (g_levelData->flags & 0x08000000) {
+                activeItem = -1;
+            } else {
+                activeItem = g_levelData->activeItem;
+            }
+            if (activeItem == 5) {
+                limit = 1.5f;
+            }
+            curve = ctx_->sweep.sideAccel;
+            newCurve = curve + delta;
+            if (newCurve > limit) {
+                newCurve = limit;
+            } else if (newCurve < -limit) {
+                newCurve = -limit;
+            }
+            if (newCurve != curve) {
+                ctx_->sweep.sideAccel = newCurve;
+                changed = TRUE;
+            }
+        }
+        if (buttons & 1) {
+            if (!(ctx_->aimKeysHeld & 4)) {
+                ctx_->aimKeysHeld |= 4;
+                PlayUISound(0x12C);
+            }
+        } else {
+            ctx_->aimKeysHeld &= ~4;
+        }
+        if (buttons & 2) {
+            if (!(ctx_->aimKeysHeld & 8)) {
+                ctx_->aimKeysHeld |= 8;
+                PlayUISound(0x12C);
+            }
+        } else {
+            ctx_->aimKeysHeld &= ~8;
+        }
+    } else {
+        ctx_->aimKeysHeld &= ~0xC;
+    }
+
+    if (changed) {
+        MotionSweep trial = ctx_->sweep;
+        AlignedMtx44 turn;
+
+        trial.angle += pitchDelta;
+        trial.speed += powerDelta;
+        if (0.0f != turnDelta) {
+            AxisAngleToMtx44(turn.m, &g_unitAxes[1], turnDelta);
+            RotatePoint(&trial.anchor, &trial.anchor, turn.m);
+            NormalizeVec3(&trial.anchor);
+        }
+        if (SimulateProjectileLanding(&trial, &trial.landing, 1) != 0) {
+            ctx_->sweep = trial;
+            CollectSweepHits(&ctx_->sweep);
+            if (fabsf(turnDelta) > kFloatEpsilon) {
+                PlayerState *rec = &level->playerStates[ctx_->activePlayer];
+                Actor *actor = rec->frog;
+
+                actor->rot[2] = trial.anchor;
+                CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
+                NormalizeVec3(&actor->rot[0]);
+                CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
+                NormalizeVec3(&actor->rot[1]);
+                if (!(ctx_->flags & 1)) {
+                    PlaceAimTurnChildActors(rec, actor, rec->catapult);
+                } else {
+                    PlaceAimTurnChildActors(rec, actor, NULL);
+                }
+
+                /* Keep the camera's point on the aim line: same distance
+                 * from the actor, same height. */
+                switch (view->status) {
+                case 2:
+                    break;
+                case 3: {
+                    f32 height = view->unk350.y;
+                    Vec away;
+                    f32 dist;
+
+                    view->unk350.y = actor->pos.y;
+                    SubVec(&away, &view->unk350, &actor->pos);
+                    dist = -ComputeDistance3D(&away.x);
+                    ScaleAddVec(&view->unk350, &actor->rot[2], dist, &actor->pos);
+                    view->unk350.y = height;
+                    break;
+                }
+                case 1: {
+                    Vec away;
+                    f32 dist;
+
+                    SubVec(&away, &view->camera.eye, &actor->pos);
+                    dist = -ComputeDistance3D(&away.x);
+                    ScaleAddVec(&view->eyeGoal, &actor->rot[2], dist, &actor->pos);
+                    view->eyeGoal.y = view->camera.eye.y;
+                    view->unk2F1 |= 2;
+                    break;
+                }
+                }
+            }
+            if (view->status == 3) {
+                StartArcChaseCamera(view, &ctx_->sweep, 1);
+                SetArcChaseGoals(view, &ctx_->sweep);
+            }
+        }
     }
 }
 
 /**
- * @note Address: 0x8000BAFC
- * @note Size: 0xA0C
- * @note Match: 92.53% (fuzzy)
+ * @note Address: 0x8000942C
+ * @note Size: 0x238
+ * @note Match: 98.77% (fuzzy)
  *
- * Real level-state-machine helper - only runs its large body while
- * `arg0->2 == 0` (a "state just changed" gate); the trailing check
- * (`arg1 == NULL || arg0->1 != 1 || arg1->8 & 0x100`) always returns 1.
- * On entry: frees `arg0->0x7B0` if allocated, and if `arg0->0xD ==
- * arg0->0xC` (all "slots"/players finished?) transitions to game state 9
- * and returns early. Otherwise: if `arg0->4` has any of the
- * 0x10400000 bits set (a "round/hole just finished" condition), advances
- * to the next active slot (searching forward from `arg0->0xE + 1`,
- * wrapping via `arg0->0xC`, skipping slots whose own +0x16 byte is 0),
- * updates several per-slot timing/caption fields, and (if the new active
- * slot's own animation state was 6) starts a caption-hide-then-show
- * sequence via `UseStockedItem`. Then re-flags every OTHER slot's own
- * render-state bits (`0xDFFFFFBF` clear on the active slot's 4 child
- * pointers, `0x20000040` set on every other slot's own 4 child pointers)
- * and, for the newly active slot, sets up a targeting reticle/marker
- * texture (`PlaceAimTurnChildActors`, `SetTargetIdAndFlag`, `SetMovementPose`,
- * `SetAnimChannelNodeFlag`/`SwitchAnimChannel`) and its own aim-preview trail render state
- * (`NormalizeVec3`/`ActivateSceneView`/`ResetSceneViewOrbit`/`SetSceneViewFollowTarget`/
- * `OrbitSceneViewCamera` - same aim-preview subsystem as game/DrawChampionAimRibbon.c).
- * Finally computes a ballistic "power" value (`arg0->0x300`): base range
- * via `CalcProjectileRange`, refined against the real target distance
- * (`ComputeXZDistance`) using `SinCosPoly` and a 3-iteration
- * high-precision paired-single rsqrt refine (same `kRsqrtNRCoeffs`
- * idiom as game/TickSnake.c) when the unadjusted range overshoots,
- * clamped against a stored max (`arg0->0x304`) unless a "free aim" flag
- * (`arg0->4 & 1`) is set, in which case an alternate power-search loop
- * (`FindProjectileGroundHits`, capped by `arg0->0x37C`) nudges the aim angle down by
- * `0.17453294f` per iteration instead.
+ * Aims the actor of the level's current player along the sweep's heading: it becomes its
+ * third basis row, the first is that crossed with the second and the second
+ * the third crossed with the first (both normalized). Places the aim's child
+ * actors (with the player's own value unless flag 1 of the level's flags is
+ * set), then, by the scene view's camera mode: 1 puts the eye goal on the
+ * aim line as far back from the actor as the eye is now, and marks the view
+ * (+0x2F1 bit 2); 2 and 3 do the same to the view's second goal, restoring
+ * its Y. Real struct names are unconfirmed.
  *
- * Confirmed via m2c (build/GKREB2/asm/auto_01_8000B680_text.s) plus
- * ground-truth disasm of the 3 paired-single blocks m2c can't decode
- * (`ActivateSceneView`'s dead 2-vector paired-single scale/store, the
- * `ComputeXZDistance` delta-vector subtraction, and the final rsqrt
- * refine). Several already-established headers project-wide had a
- * mismatched arity for this function's own real call sites
- * (`ActivateSceneView`/`CalcProjectileSpeed`/`StartKeroEvent`/`SetActorReactionKindAndSwitchAnim`/
- * `SetAnimChannelNodeFlag`) - this file follows the REAL confirmed-shorter/longer
- * signature at each of those, not m2c's own per-call-site guess.
- * `PlaceAimTurnChildActors` (the function physically preceding this one in the same
- * dtk auto blob) is a separate, still-undecompiled function - not
- * touched by this pass. `arg1` is only used for the final always-1
- * return path. See game/UpdateCourseSelectHintSubmenu.c for
- * the `g_resolvedCourseHandle` extern-type bug this file shares with several
- * siblings (a stray `void *` instead of the real `u8[0x3C0]` array).
+ * NonMatching: register numbering only (retail uses f29-f31 for the cross
+ * product temporaries and the eye distance in a different order).
  */
-s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
-    u16 hitSteps;
-    Vec aimDelta;
-    f32 sinTmp;
-    f32 cosTmp;
-    s32 playerIndex;
-    s32 landingBlocked;
-    u8 field803Value;
-    PlayerState *playerCursor;
-    s32 primitiveIndex;
-    ShapePrimitive *prim;
+void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
+    SceneView *view = g_scene->activeView;
+    PlayerState *player = &level->playerStates[level->activePlayer];
+    Actor *actor = player->frog;
+    Vec deltaGoal;
+    Vec deltaEye;
+    f32 savedY;
+    f32 distance;
 
-    Scene *scene = g_scene;
-    LevelData *lv = (LevelData *) arg0;
+    actor->rot[2] = sweep->anchor;
+    CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
+    NormalizeVec3(&actor->rot[0]);
+    CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
+    NormalizeVec3(&actor->rot[1]);
+    if (!(level->flags & 1)) {
+        PlaceAimTurnChildActors(player, actor, player->catapult);
+    } else {
+        PlaceAimTurnChildActors(player, actor, NULL);
+    }
+    switch (view->status) {
+    case 3:
+        savedY = view->unk350.y;
+        view->unk350.y = actor->pos.y;
+        SubVec(&deltaGoal, &view->unk350, &actor->pos);
+        distance = -ComputeDistance3D(&deltaGoal.x);
+        ScaleAddVec(&view->unk350, &actor->rot[2], distance, &actor->pos);
+        view->unk350.y = savedY;
+        break;
+    case 2:
+        break;
+    case 1:
+        SubVec(&deltaEye, &view->camera.eye, &actor->pos);
+        distance = -ComputeDistance3D(&deltaEye.x);
+        ScaleAddVec(&view->eyeGoal, &actor->rot[2], distance, &actor->pos);
+        view->eyeGoal.y = view->camera.eye.y;
+        view->unk2F1 |= 2;
+        break;
+    }
+}
 
-    if ((u8) arg0->phaseStep == 0) {
-        void *tmp = arg0->snapshots;
-        if (tmp != NULL) {
-            Z_Free(tmp);
-            arg0->snapshots = NULL;
-        }
-        if ((u8) arg0->finishedCount == (u8) arg0->playerCount) {
-            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-            g_nextGameStateIndex = GAME_STATE_SCORECARD;
-            return -1;
-        }
-        arg0->aimKeysHeld = 0;
-        if (arg0->flags & 0x10400000) {
-            PlayerState *slotRec;
+/**
+ * @note Address: 0x8000922C
+ * @note Size: 0x200
+ * @note Match: 100% (fuzzy)
+ *
+ * The scene-load callback of the course level state: the same pick as
+ * PickAttractModeKinds (game/AttractMode.c) - the kind and sub-kind at
+ * `g_levelData+0x2CE`/`+0x2CF`, from the transition params' mode0/mode1 when
+ * either is set (filling in the other so the two differ), otherwise two
+ * distinct random values 0-2 - and the same flags (0x20000040) on render slot
+ * 3 + sub-kind and on every slot 0-2 other than the sub-kind's.
+ */
+void PickCourseKinds(void) {
+    LevelData *level = g_levelData;
+    s32 i;
 
-            SetTextBannerAnim(arg0->banner, 0, 0);
-            arg0->field778 = 6;
-            arg0->field8604 = (f32) 0.0f;
-            if (arg0->flags & 0x20) {
-                Actor *dst = lv->playerStates[lv->activePlayer].frog;
-
-                dst->pos = arg0->swingStartPos;
-                dst->rot[0] = arg0->swingStartRot[0];
-                dst->rot[1] = arg0->swingStartRot[1];
-                dst->rot[2] = arg0->swingStartRot[2];
-            }
-            AimPlayerAtTarget(arg0, arg0->activePlayer);
-            if (!(arg0->flags & 0x400000)) {
-                arg0->turnsTaken = (u8) (arg0->turnsTaken + 1);
-                lv->activePlayer = PickNextUnfinishedPlayer(arg0);
-            }
-            arg0->flags &= 0xED9FC11F;
-            if ((u8) arg0->field77A != 0) {
-                if ((u8) arg0->finishedCount == 0) {
-                    arg0->finishBonus = 0x3E8U;
-                } else {
-                    u16 t = arg0->finishBonus;
-                    if (t > 0x3E8U) {
-                        arg0->finishBonus = 0x384U;
-                    } else {
-                        arg0->finishBonus = (u16) (t - 0x64);
-                    }
-                    arg0->field803 = (u8) (arg0->field803 + 1);
-                }
-            }
-            slotRec = &arg0->playerStates[arg0->activePlayer];
-            arg0->combo = 0;
-            {
-                s8 anim = slotRec->pendingItem;
-                if (anim > 0) {
-                    slotRec->pendingItem = 0U;
-                    slotRec->field76 = anim;
-                    slotRec->thrownCount = 6;
-                    UseStockedItem(anim);
-                }
-            }
-            if ((u8) slotRec->field7E != 0) {
-                arg0->flags |= 0x200000;
-                slotRec->field7E = 0U;
-            }
-            if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartKeroEvent(scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, arg0->turnsTaken);
-            }
-            if (((s8) (u8) slotRec->padSlotIndex == -1) && ((s32) slotRec->cpuAiScript != -1)) {
-                StartKeroFiberAt(scene->vm, slotRec->cpuAiScript, (void *) (s32) arg0->activePlayer, (void *) (s32) slotRec->character);
-            }
-            if (((RenderSlotExtraData *) slotRec->frog->extraData)->modelKind == 0xC) {
-                slotRec->preset.color = 3;
-            }
+    if (g_levelTransitionParams.mode1 >= 0 || g_levelTransitionParams.mode0 >= 0) {
+        if (g_levelTransitionParams.mode1 >= 0) {
+            level->aimZone = g_levelTransitionParams.mode1;
         } else {
-            AimPlayerAtTarget(arg0, arg0->activePlayer);
+            level->aimZone = (g_levelTransitionParams.mode0 + 1) % 3;
         }
-
-        playerCursor = arg0->playerStates;
-        playerIndex = 0;
-        arg0->cpuPowerTarget = (f32) ((0.05f * MTRandomFloat()) + 0.93f);
-        for (; playerIndex < lv->playerCount; playerIndex++) {
-            PlayerState *cur = playerCursor;
-
-            if (playerIndex == lv->activePlayer) {
-                cur->parts[0]->flags &= ~(0x20000000 | 0x40);
-                if (cur->parts[1] != NULL) {
-                    cur->parts[1]->flags &= ~(0x20000000 | 0x40);
-                }
-                if (cur->parts[2] != NULL) {
-                    cur->parts[2]->flags &= ~(0x20000000 | 0x40);
-                }
-                cur->frog->flags &= ~(0x20000000 | 0x40);
-            } else {
-                cur->parts[0]->flags |= 0x20000000 | 0x40;
-                if (cur->parts[1] != NULL) {
-                    cur->parts[1]->flags |= 0x20000000 | 0x40;
-                }
-                if (cur->parts[2] != NULL) {
-                    cur->parts[2]->flags |= 0x20000000 | 0x40;
-                }
-                cur->frog->flags |= 0x20000000 | 0x40;
-            }
-            /* The fifth child is flagged for every slot, the current one too. */
-            cur->catapult->flags |= 0x20000000 | 0x40;
-            playerCursor = cur + 1;
+        if (g_levelTransitionParams.mode0 >= 0) {
+            level->startZone = g_levelTransitionParams.mode0;
+        } else {
+            level->startZone = (g_levelTransitionParams.mode1 + 1) % 3;
         }
-
-        {
-            /* Real cross-TU type mismatch (see this file's own top comment
-             * on g_actorTable): this function's own retail TU
-             * views the global as a raw void* base with a byte offset
-             * read, not the s32[] array UpdateLevelState/ExitLevelState
-             * use - kept function-local rather than mismatching them. */
-            PlayerState *rec = &((LevelData *) arg0)->playerStates[((LevelData *) arg0)->activePlayer];
-            Actor *anim;
-
-            rec->strokeIndex = rec->strokeCount;
-            anim = rec->frog;
-            if (((RenderSlotExtraData *) anim->extraData)->modelKind == 0xB) {
-                rec->preset.color = rec->strokeIndex;
-                rec->nextColor = rec->preset.color;
-            } else {
-                rec->nextColor = 3U;
-            }
-            ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
-
-            field803Value = arg0->field803;
-            if (g_actorTable[6] != NULL) {
-                Actor *entry = g_actorTable[6];
-                ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
-                s32 slot5 = field803Value;
-
-                prim = &shape->firstPrimitive;
-                if (slot5 > 7) {
-                    slot5 = 7;
-                }
-                primitiveIndex = 0;
-                {
-                    u8 *src = (u8 *) g_championSlotColors + (slot5 * 4);
-                    while (primitiveIndex < (s32) shape->primitiveCount) {
-                        DrawItemList *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
-                        primitiveIndex += 1;
-                        slotTex->defaultChanColor.rgba.r = src[0];
-                        slotTex->defaultChanColor.rgba.g = src[1];
-                        slotTex->defaultChanColor.rgba.b = src[2];
-                        prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
-                    }
-                }
-            }
-
-            {
-                s32 flags = (s32) arg0->flags;
-                arg0->flags = (s32) (flags & 0xBFFFFFFC);
-                SetCharacterReaction(rec, 1);
-            }
-
-            {
-                PlayerState *rec2 = &((LevelData *) arg0)->playerStates[((LevelData *) arg0)->activePlayer];
-                Actor *childA = rec2->frog;
-                Actor *childB = rec2->catapult;
-
-                if (!(arg0->flags & 1)) {
-                    PlaceAimTurnChildActors(rec2, childA, childB);
-                    childB->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
-                    SetTargetIdAndFlag(childB, 0);
-                    SetMovementPose(childA, 1);
-                    if ((u8) rec2->character == 0xA) {
-                        SetAnimChannelNodeFlag(rec2->parts[0], 5, TRUE);
-                        SetAnimChannelNodeFlag(rec2->parts[1], 5, FALSE);
-                    }
-                } else {
-                    PlaceAimTurnChildActors(rec2, childA, NULL);
-                    childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
-                    SetMovementPose(childA, 1);
-                    SwitchAnimChannel(childA, 0);
-                    if ((u8) rec2->character == 0xA) {
-                        SetAnimChannelNodeFlag(rec2->parts[0], 5, FALSE);
-                        SetAnimChannelNodeFlag(rec2->parts[1], 5, TRUE);
-                    }
-                }
-
-                arg0->aimFrom = anim->pos;
-                arg0->aimDir.x = anim->rot[2].x;
-                arg0->aimDir.y = 0.0f;
-                arg0->aimDir.z = anim->rot[2].z;
-                NormalizeVec3(&arg0->aimDir);
-
-                /* Real Gekko paired-single scale of 2 Vec2-shaped fields
-                 * (0x2E8/0x2EC, 0x2F0/0x2F4) by a scalar derived from
-                 * `0.5f * arg0->0x2F4`, storing to 0x330/0x338 -
-                 * hand-transcribed from disasm (m2c cannot decode
-                 * ps_muls0). Confirmed via ActivateSceneView's own real 2-arg
-                 * signature (game/ActivateSceneView.h) that neither scaled
-                 * value is actually passed as a call argument - this
-                 * store is a genuine side effect the caller relies on
-                 * elsewhere, not dead code. */
-                ScaleVec(&arg0->sweep.extraAccel, &arg0->windDir, 0.5f * arg0->windSpeed);
-                {
-                    SceneView *newActor = ActivateSceneView(scene, 0);
-                    newActor->status = 1;
-                    ResetSceneViewOrbit(newActor);
-                    SetSceneViewFollowTarget(newActor, rec2->frog, 0.0f, 1.0f, 0.0f);
-                    OrbitSceneViewCamera(newActor, &arg0->aimDir, TRUE);
-
-                    {
-                        RenderSlotExtraData *animLink = anim->extraData;
-                        register f32 dist;
-
-                        arg0->sweep.gravityScale = animLink->scale;
-                        arg0->sweep.angle = (f32) -0.7853982f;
-                        arg0->sweep.speed = CalcProjectileSpeed(20.0f * rec2->field24, arg0->sweep.angle, arg0->sweep.gravityScale);
-                        arg0->sweep.speed = (f32) (arg0->sweep.speed * g_throwSpeedScales[rec2->preset.color]);
-                        {
-                            s32 mode = arg0->activeItem;
-                            if ((mode == 0xC) || (mode == 4) || (arg0->flags & 0x200000)) {
-                                arg0->sweep.speed = (f32) (arg0->sweep.speed * 1.3f);
-                            }
-                        }
-                        arg0->sweep.maxSpeed = (f32) arg0->sweep.speed;
-                        arg0->aimCharge = (f32) 0.0f;
-                        arg0->sweep.sideAccel = (f32) 0.0f;
-                        arg0->sweep.unk14 = (f32) rec2->preset.params[3];
-
-                        SubVecXZ(&aimDelta, &arg0->aimFrom, &arg0->aimTarget);
-                        dist = ComputeXZDistance(&aimDelta.x);
-
-                        if (dist < 2.0f) {
-                            arg0->flags |= 1;
-                        } else {
-                            arg0->flags &= 0xFFFFFFFE;
-                        }
-
-                        for (;;) {
-                            landingBlocked = 1;
-                            if (CalcProjectileRange(arg0->sweep.speed, arg0->sweep.angle, arg0->sweep.gravityScale) > dist) {
-                                f32 dz, cosVal, sinVal, gate;
-
-                                SinCosPoly(&sinTmp, &cosTmp, -arg0->sweep.angle);
-                                dz = arg0->aimTarget.y - arg0->aimFrom.y;
-                                cosVal = cosTmp;
-                                sinVal = sinTmp;
-                                gate = 2.0f * ((cosVal * (dist * sinVal)) - (cosVal * (cosVal * dz)));
-
-                                if (gate > 0.0f) {
-                                    f32 num = (9.81f * arg0->sweep.gravityScale);
-                                    f32 dz2 = dist * FastSqrt(num / gate);
-
-                                    arg0->sweep.speed = dz2;
-
-                                    if (!(arg0->flags & 1)) {
-                                        if (arg0->sweep.speed > arg0->sweep.maxSpeed) {
-                                            arg0->sweep.speed = arg0->sweep.maxSpeed;
-                                        } else {
-                                            if (arg0->sweep.angle < -1.4835298f) {
-                                                if (arg0->sweep.path == NULL) {
-                                                    arg0->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
-                                                }
-                                                if ((FindProjectileGroundHits(&arg0->sweep, &arg0->sweep.landing, &hitSteps) > 0) && ((s32) hitSteps < (s16) arg0->sweep.apexStep)) {
-                                                    landingBlocked = 0;
-                                                    arg0->sweep.angle = (f32) (arg0->sweep.angle - 0.17453294f);
-                                                }
-                                            }
-                                            if (landingBlocked == 0) {
-                                                continue;
-                                            }
-                                            break;
-                                        }
-                                    }
-                                }
-                            }
-                            if (landingBlocked == 0) {
-                                continue;
-                            }
-                            break;
-                        }
-
-                        if (arg0->sweep.path != NULL) {
-                            /* real 1-arg call - was called as FreeIndexedElementArray()
-                             * with zero args, silently working only because the
-                             * field just tested above was still register-resident
-                             * (see kero_header_consolidation extern-cleanup sweep). */
-                            FreeIndexedElementArray(arg0->sweep.path);
-                            arg0->sweep.path = NULL;
-                        }
-                        arg0->aimPoint.x = (f32) arg0->aimTarget.x;
-                        arg0->aimPoint.y = (f32) (arg0->aimTarget.y - 1.0f);
-                        arg0->aimPoint.z = (f32) arg0->aimTarget.z;
-                        arg0->player = NULL;
-                        arg0->field85F2 = 0;
-                        StepSceneViewFrames(newActor, 0x3C);
-                        arg0->phaseStep = (u8) (arg0->phaseStep + 1);
-                    }
-                }
-            }
+        if (level->aimZone == level->startZone) {
+            level->startZone = (level->aimZone + 1) % 3;
         }
+    } else {
+        level->startZone = MTRandomSmall() % 3;
+        do {
+            level->aimZone = MTRandomSmall() % 3;
+        } while (level->startZone == level->aimZone);
     }
 
-    if ((arg1 == NULL) || ((u8) arg0->prevSubState != 1) || ((s32) arg1->trg & 0x100)) {
-        return 1;
+    (g_actorTable[3 + level->aimZone])->flags |= 0x20000000 | 0x40;
+    for (i = 0; i < 3; i++) {
+        if (level->aimZone != i) {
+            (g_actorTable[i])->flags |= 0x20000000 | 0x40;
+        }
+    }
+}
+
+/**
+ * @note Address: 0x80008FAC
+ * @note Size: 0x280
+ *
+ * Turns player `playerIndex` to face the level's target (ctx+0x2DC, at the
+ * frog's own height): the frog gets the look-at rotation and
+ * the player's targetDistance is updated; the character (parts[0])
+ * and its two attached parts, when present, get the same rotation and step
+ * half a unit along their own x axis.
+ */
+void AimPlayerAtTarget(LevelData *level, s32 playerIndex) {
+    Actor *frog = level->playerStates[playerIndex].frog;
+    Vec target;
+    AlignedMtx44 look;
+    Vec toTarget;
+    Actor *model;
+
+    target.x = level->aimTarget.x;
+    target.y = frog->pos.y;
+    target.z = level->aimTarget.z;
+    BuildLookAtMtx44(look.m, &frog->pos, &target, &g_unitAxes[1]);
+    SetActorRotFromMtxColumns(frog, look.m);
+    SubVec(&toTarget, &level->aimTarget, &frog->pos);
+    level->playerStates[playerIndex].targetDistance = ComputeDistance3D(&toTarget.x);
+
+    model = level->playerStates[playerIndex].parts[0];
+    SetActorRotFromMtxColumns(model, look.m);
+    ScaleAddVec(&model->pos, &model->rot[0], -0.5f, &model->pos);
+    if ((model = level->playerStates[playerIndex].parts[1]) != NULL) {
+        SetActorRotFromMtxColumns(model, look.m);
+        ScaleAddVec(&model->pos, &model->rot[0], -0.5f, &model->pos);
+    }
+    if ((model = level->playerStates[playerIndex].parts[2]) != NULL) {
+        SetActorRotFromMtxColumns(model, look.m);
+        ScaleAddVec(&model->pos, &model->rot[0], -0.5f, &model->pos);
+    }
+}
+
+/**
+ * @note Address: 0x80008E08
+ * @note Size: 0x1A4
+ * @note Match: 98.49% (fuzzy)
+ *
+ * The callback of the popup kind used by the Champion dialog and the world
+ * hub pause menu (InitPadTriggerPopupRecord with kind 0x10). Op 2 (update)
+ * does nothing and returns 0. Op 3 (draw) loads resource slot 8's texture if
+ * it is not there yet and draws each item as a row: three backdrop pieces
+ * (the highlighted set for the cursor's item, the plain one for the rest),
+ * 40 units apart, and the item's text in a different color for the
+ * highlighted one. Returns 1 for any op but 2.
+ *
+ * NonMatching: register numbering only (retail keeps the popup in r30 and
+ * the loop counter in r31).
+ */
+s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
+    s32 i;
+    s32 dy;
+    s32 textY;
+
+    if (op == 2) {
+        return 0;
+    }
+    if (op == 3) {
+        if (!IsResourceSlotLoaded(8)) {
+            LoadTextureCacheEntry(GetResourceSlot(8), 1, 0x430);
+        }
+        SetFontAtlas(0);
+        dy = 0;
+        textY = 0xD0;
+        for (i = 0; i < record->itemCount; i++) {
+            BindTextTexture(GetResourceSlotBinding(8));
+            ClearVtxDesc(0);
+            SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+            SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+            FlushChannelState();
+            if (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
+                DrawQuadOffsetY(&g_itemListPopupRects[0], 1, dy);
+                DrawQuadOffsetY(&g_itemListPopupRects[1], 1, dy);
+                DrawQuadOffsetY(&g_itemListPopupRects[2], 1, dy);
+            } else {
+                DrawQuadOffsetY(&g_itemListPopupRects[3], 1, dy);
+                DrawQuadOffsetY(&g_itemListPopupRects[4], 1, dy);
+                DrawQuadOffsetY(&g_itemListPopupRects[5], 1, dy);
+            }
+            DrawTextLineById(0xFE, textY, record->items[i].text, (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
+            dy += 0x28;
+            textY += 0x28;
+        }
     }
     return 1;
 }
 
 /**
- * @note Address: 0x8000C508
- * @note Size: 0x8A0
- * @note Match: 94.39% (fuzzy)
- *
- * Game state 2 (Champion mode)'s `update` - the update slot's real
- * signature is (s32 elapsedFrames) (see the resolved note in
- * game/GameStates.c). MainLoop's 60Hz dispatch additionally leaves &entry
- * in r4 as an indirect-call pointer-load artifact, which this function
- * never reads (the 30Hz path leaves a different, non-pointer value there,
- * which is why no update function can read r4).
- *
- * For each elapsed frame: refreshes all 4 pad slots into
- * `g_levelData+0x2BC..0x2C8` (slot 0 reuses the frame's already-polled
- * `g_padStatus` on the FIRST iteration only, matching MainLoop's own
- * poll - every subsequent catch-up iteration re-polls via
- * `UpdatePadSystem(0)`); if a "message pending" flag
- * (`g_levelData+0x8618`) is clear, also ticks 2 still-unnamed subsystems
- * (`AccumulateLevelTickAndCStickDelta`/`LatchTimingPress`, both called with `(0, 1, g_levelData)`).
- *
- * Reads the active player's padSlotIndex and, when no
- * message is pending, checks that player's pad for the reset combo
- * (`held & 0x1600 == 0x1600`, i.e. PAD_BUTTON_START | PAD_BUTTON_X |
- * PAD_BUTTON_B - same mask MainLoop's own reset-button check uses) or an
- * already-terminal state (5/7/8/9/0xA) to decide whether to
- * skip the per-state dispatch this frame. Otherwise dispatches through
- * g_championStateHandlers by the current state byte, applies
- * any returned state transition (`ctx[1]=oldState`, `ctx[0]=newState`,
- * `ctx[2]=0`, `ctx[0x70C]=0.0f`), and - for every state except 8/9 - runs
- * the "live gameplay tick": a still-unnamed per-level timer
- * (`ctx+0x384`, decremented by `0.02f` with a `>= 0` floor-then-
- * "add back a tick" idiom when a 0x40000000 flag is set), a "state 6"
- * countdown at `ctx+0x778`/`ctx+0x8604` capped by `2.5f`,
- * `TickChampionSceneFrame`/`TickChannelApproachValues`/`TickLevelEffectActorTrails` (scene per-frame
- * ticks), a shadow-length-style computation via
- * `SplitFloatToInt` (real confirmed 2-arg signature - m2c's guessed
- * 3rd argument was a live-but-unused register from the preceding float
- * multiply, not a real parameter, the same "wrong call argument" class
- * this project has hit before) storing `-frac(scene[0]*ctx+0x2F4)`
- * into `ctx+0x860C`, and finally an OR of every active player's pad `trg`
- * bits (falling back to slot 0's own `trg` if every player's slot came up
- * empty) masked down to just bits 8/9 before being passed to the
- * still-unnamed `UpdateActivePadTriggerPopupRecords(flags, dt)`.
- *
- * When a message IS pending (`ctx+0x8618 != 0`), runs a lighter variant
- * of that same flag-OR + `UpdateActivePadTriggerPopupRecords` call, then calls `GetLanguage`
- * (return value unused - matches the identical "dead return, side effect
- * only" pattern documented on `src/game/DiscErrorMessage.c`) and, if the
- * active player's record has bit 0x1000 set in its own `+8` word and the
- * "message shown" flag (`ctx+0x8619`) is clear, clears the pending flag
- * and reconfigures the shared screen-fade overlay (`g_screenFadeOverlay`) via
- * `SetScreenFadeOverlayThresholds`/`SetScreenFadeOverlayEasingType` - the SAME overlay `InitLevelState` sets
- * up and `game/GameBoot.c` also drives.
- *
- * After the elapsed-frame loop: ticks `DriveRumbleMotor` with the sound
- * engine's own "sfx enabled" bit (`g_currentSaveSlot+0x3E` bit 2), sets
- * the scene's `+0x28` field to the active player's own `+0x24`
- * field once the state has advanced past 0 (else 0), and - unless the
- * project-wide frame-update-suspend flag (`g_frameUpdateSuspended`, see
- * game/MainLoop.c's own comment) is set - runs the draw
- * path: `ResetRenderState`, then a 3-way dispatch on the state byte
- * (8 -> `DrawChampionCourseIntro`; 9 -> `DrawChampionLoadingScreen`; else -> the full
- * per-player draw loop plus an on-screen "trail" quantization block).
- *
- * `DrawChampionCourseIntro` itself (investigated 2026-09-05, still raw asm) is a
- * Champion-mode name-banner drawer: it calls GetLanguage() and indexes
- * the real NPC/rival roster table `g_characterNameTable[lang][idx]` (see
- * game/sweep_data/sweep_data_801696EC.c's own comment there for the full
- * roster-content writeup) TWICE per call at 2 different struct-relative
- * indices, feeding each localized name string into a scrolling-text draw
- * call (0x8009a59c) with its own independent float scroll-offset animation
- * - i.e. it draws 2 simultaneous animated name banners (a tournament-bracket
- * "vs" style display). Not ported to C in this pass (~1092 bytes/273
- * instructions of scroll-animation float math plus 2 draw-call sites - a
- * real future decompile target).
- *
- * That "else" draw path's trail block hand-transcribes retail's own
- * undecoded Gekko paired-single math (m2c cannot decode `ps_mul`, see
- * `kero_ps_math_asm_blocks` memory): `LerpScreenFadeOverlay` fills a 4-float output
- * from a constant input (`1.0f` x4) and `ctx+0x440`, then 2
- * `psq_l`/`ps_mul`/`psq_st` pairs multiply that output elementwise by
- * `g_colorQuantizeScale255` (CONFIRMED = {255.0, 255.0}, the standard
- * UNORM8 color-channel scale - see this file's own extern comment) and
- * quantize-store it (GQR2, confirmed via the raw
- * `qr2` operand - the register's own real contents aren't set anywhere
- * in this function, presumably preconfigured elsewhere) into 4 packed
- * bytes read back as one `s32` and passed to `DrawChampionTrailMarkerDecal` (else -1 is
- * passed when `ctx+0x450` isn't past 0). The viewport/camera-billboard
- * glue (`GetViewportRect`/`GetChannelMtx`/`InverseAffineMtx44`/`TransformPoint`/
- * `DrawDebugHighlightRect`/`DrawShapeNodeUnculled`/`SetViewportRect`) is real-call-order
- * confirmed but its exact geometric purpose (a camera-relative UI
- * billboard rect, going by the scene `+0xC`/`+0x4C` fields it
- * reads) is not. Of that group, `InverseAffineMtx44` is now confirmed (via real
- * retail disasm at this exact call site, not just the name) to be the
- * SAME already-landed Mtx44 affine-invert from `game/AxisAngleToMtx44.c`
- * - `GetChannelMtx` writes a camera Mtx44 (not a 6-float rect, see the
- * call site's own comment below), which this inverts before the result
- * feeds `TransformPoint`. `g_actorTable[7]` is read here and reinterpreted
- * as a cached pointer (RECONCILED 2026-09-04: same `s32[]` render-slot-handle
- * array every other real caller treats it as, confirmed via direct disasm
- * at this call site - see the extern's own comment above).
- *
- * Finishes by flushing the shared screen-fade overlay if dirty
- * (`DrawScreenFadeOverlay`), and - if a "result pending" flag (`ctx+0x8618`) is
- * set - formatting the pending message via `DrawFormattedLevelMessage`/`DrawIndexedLevelBox`
- * (both still-unnamed, real argument shapes confirmed via disasm) before
- * `RestoreRenderState`/`FinishFrameCopy` close the frame.
- *
- * NonMatching, verified via `tools/elfutil.py rawdiff` (obj/ retail vs
- * src/ ours): 549 real word-level differences (re-measured 2026-09-05 -
- * the "2248 bytes"/"0xd0 frame" numbers this comment used to cite are
- * stale; current real numbers are below) - essentially the entire body,
- * not a handful of register tie-breaks. Root cause confirmed via direct
- * disasm of both prologues, still real and still unfixed: retail
- * allocates a LARGER stack frame (`stwu r1,-0x110(r1)`, saving only
- * r25-r31) while this compile allocates an even BIGGER one
- * (`stwu r1,-0x120(r1)`, saving MORE registers still, r23-r31) - i.e.
- * this compile pushes MORE live state through callee-saved registers
- * than retail does, needing more stack space for their own save slots
- * despite retail keeping more state resident on the stack across this
- * function's many nested blocks. Tried and confirmed NOT the fix this
- * comment used to suggest: hoisting the viewport-rect block's locals
- * (`savedViewport`/`cameraMtx`/`invCameraMtx`/`cameraOffset`/
- * `billboardViewport`/`actorObj`) from their current block scope to
- * function scope has ZERO effect on the compiled prologue or diff count
- * (549 before and after, byte-identical rebuild) - their live range
- * inside that one already-tight block was already the deciding factor,
- * not their declaration scope. Every real call/global reference is still
- * confirmed present in the correct order (per the relocation-aware diff,
- * re-verified via a target/base relocation-set comparison - every
- * symbol retail references also appears somewhere in this compile's own
- * relocations, and vice versa), so this remains a structural register/
- * stack-allocation gap, not a logic error - a genuine future permuter/
- * structural-rewrite candidate, not a quick win. Several still-unnamed
- * callees remain as `fn_` extern placeholders (see the list above).
- */
-void UpdateLevelState(s32 elapsedFrames) {
-    s32 activeSlot;
-    s32 i;
-    LevelData *level = g_levelData;
-
-    for (i = 0; i < elapsedFrames; i++) {
-        s32 flags;
-
-        if (i > 0) {
-            level->pads[0] = UpdatePadSystem(0);
-        } else {
-            level->pads[0] = g_padStatus;
-        }
-        level->pads[1] = UpdatePadSystem(1);
-
-        if (level->messageShown == 0) {
-            AccumulateLevelTickAndCStickDelta(0, 1, level);
-            LatchTimingPress(0, 1, level);
-        }
-
-        level->pads[2] = UpdatePadSystem(2);
-        level->pads[3] = UpdatePadSystem(3);
-
-        activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
-
-        if (level->messageShown == 0) {
-            BOOL skipDispatch = level->messageShown;
-
-            if (activeSlot == -1) {
-                skipDispatch = FALSE;
-            } else if ((((level->pads[activeSlot])->held)
-                        & (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B))
-                       == (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) {
-                skipDispatch = FALSE;
-                g_resetButtonPressed = TRUE;
-            } else if (level->subState == 9 || level->subState == 0xA || level->subState == 5 || level->subState == 7
-                       || level->subState == 8) {
-                skipDispatch = FALSE;
-            }
-
-            if (!skipDispatch) {
-                s32 newState;
-
-                if (activeSlot == -1) {
-                    newState = g_championStateHandlers[level->subState](level, NULL, (1.0f / 30.0f));
-                } else {
-                    newState = g_championStateHandlers[level->subState](level, level->pads[activeSlot], (1.0f / 30.0f));
-                }
-
-                if (newState >= 0 && newState != level->subState) {
-                    level->prevSubState = level->subState;
-                    level->subState = (u8) newState;
-                    level->phaseStep = 0;
-                    level->phaseTime = 0.0f;
-                }
-
-                if (level->subState != 8 && level->subState != 9) {
-                    s32 j;
-
-                    UpdateShotMeter(&level->shot, (1.0f / 30.0f));
-
-                    if (level->flags & 0x40000000) {
-                        f32 t = level->field384 - 0.02f;
-                        level->field384 = t;
-                        if (t < 0.0f) {
-                            level->field384 = level->field384 + 1.0f;
-                        }
-                    }
-
-                    if (level->field778 == 6) {
-                        level->field8604 = level->field8604 + 0.033333335f;
-                        if (level->field8604 >= 2.5f) {
-                            level->field778 = 0;
-                        }
-                    }
-
-                    TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
-                    TickChannelApproachValues(&level->throwResult, (1.0f / 30.0f));
-                    TickLevelEffectActorTrails(level, g_scene);
-
-                    {
-                        s32 intPart;
-                        f32 shadow = g_scene->elapsedTime * level->windSpeed;
-                        g_levelData->windPhase = -SplitFloatToInt(&intPart, shadow);
-                    }
-
-                    flags = 0;
-                    for (j = 0; j < (s32) level->playerCount; j++) {
-                        int slot = level->playerStates[j].padSlotIndex;
-                        if (slot >= 0) {
-                            flags |= level->pads[slot]->trg;
-                        }
-                    }
-                    if (flags == 0) {
-                        flags = level->pads[0]->trg;
-                    }
-
-                    {
-                        s32 masked = flags & 0xFFFFF9FF;
-                        if (flags & 0x100) {
-                            masked |= 0x100;
-                        }
-                        if (flags & 0x200) {
-                            masked |= 0x200;
-                        }
-                        UpdateActivePadTriggerPopupRecords(masked, (1.0f / 30.0f));
-                    }
-                }
-            }
-        } else {
-            s32 j;
-            PadSlot *activeRecord;
-
-            flags = 0;
-            for (j = 0; j < (s32) level->playerCount; j++) {
-                int slot = level->playerStates[j].padSlotIndex;
-                if (slot >= 0) {
-                    flags |= level->pads[slot]->trg;
-                }
-            }
-            if (flags == 0) {
-                flags = level->pads[0]->trg;
-            }
-
-            {
-                s32 masked = flags & 0xFFFFF9FF;
-                if (flags & 0x100) {
-                    masked |= 0x100;
-                }
-                if (flags & 0x200) {
-                    masked |= 0x200;
-                }
-                UpdateActivePadTriggerPopupRecords(masked, (1.0f / 30.0f));
-            }
-
-            activeRecord = level->pads[activeSlot];
-            GetLanguage();
-
-            if ((s32) level->messageKind == 0 && (activeRecord->trg & 0x1000)) {
-                level->messageShown = 0;
-                OnLevelMessageClosed(0);
-                SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &g_messageDimColor, &g_messageDimClearColor,
-                    0.2f, 0.1f);
-                SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
-            }
-        }
-
-        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
-        AdvanceTextBanner(level->banner, (1.0f / 30.0f));
-        AdvanceRumbleWaveforms(g_padRumbleChannels, (1.0f / 30.0f));
-    }
-
-    DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
-
-    if ((s32) level->subState < 5 && (s32) level->subState >= 1) {
-        g_scene->focusNode = level->playerStates[level->activePlayer].frog;
-    } else {
-        g_scene->focusNode = NULL;
-    }
-
-    UpdateRotatingTexMatrix();
-
-    if (g_frameUpdateSuspended == 0) {
-        ResetRenderState();
-
-        if (level->subState == 8) {
-            SetTextRenderState();
-            DrawChampionCourseIntro(level);
-        } else if (level->subState == 9) {
-            SetTextRenderState();
-            DrawChampionLoadingScreen(level);
-        } else {
-            s32 j;
-
-            DrawChampionSceneFrame(g_scene);
-            DrawLevelEffectActors(level, g_scene);
-
-            for (j = 0; j < (s32) level->playerCount; j++) {
-                if ((s32) level->activePlayer != j && level->playerStates[j].strokeCount != 0
-                        && level->playerStates[j].finished == 0 && (level->playerStates[j].frog->flags & 0x40)) {
-                    DrawPlayerMarkerBillboard(level, level->playerStates[j].frog, j);
-                }
-            }
-
-            if (level->flags & 0x40000000) {
-                void *trail = level->aimTrail;
-                f32 t;
-
-                if (trail == NULL) {
-                    trail = CreateIndexedElementArray(4, 0x200, 0x100);
-                    level->aimTrail = trail;
-                } else {
-                    ((IndexedElementArray *) trail)->count = 0;
-                }
-
-                if (level->flags & 3) {
-                    t = level->fadeTime;
-                    if (t < 1.0f) {
-                        t = t + (1.0f / 30.0f);
-                        if (t > 1.0f) {
-                            t = 1.0f;
-                        }
-                        level->fadeTime = t;
-                    }
-
-                    if (level->flags & 2) {
-                        level->fadeColor[0] = 1.0f;
-                        level->fadeColor[1] = 0.0f;
-                        level->fadeColor[2] = 0.0f;
-                        level->fadeColor[3] = 1.0f;
-                    } else {
-                        level->fadeColor[0] = 0.0f;
-                        level->fadeColor[1] = 1.0f;
-                        level->fadeColor[2] = 0.0f;
-                        level->fadeColor[3] = 1.0f;
-                    }
-                } else {
-                    t = level->fadeTime;
-                    if (t > 0.0f) {
-                        t = t - (1.0f / 30.0f);
-                        if (t < 0.0f) {
-                            t = 0.0f;
-                        }
-                        level->fadeTime = t;
-                    }
-                }
-
-                {
-                    s32 packed;
-
-                    if (level->fadeTime > 0.0f) {
-                        f32 in4[4];
-                        f32 out4[4];
-
-                        in4[0] = 1.0f;
-                        in4[1] = 1.0f;
-                        in4[2] = 1.0f;
-                        in4[3] = 1.0f;
-                        LerpScreenFadeOverlay(out4, in4, level->fadeColor, t);
-
-                        QuantizeColor4f((u8 *) &packed, out4);
-                    } else {
-                        packed = -1;
-                    }
-
-                    DrawChampionTrailMarkerDecal(trail, &level->aimFrom, &level->sweep.landing, &level->sweep.landingNormal, packed, 1.0f);
-                }
-                DrawChampionAimRibbon(&level->sweep, (level->flags >> 1) & 1);
-            }
-
-            DrawCameraTargetBillboard(level, g_scene);
-
-            SetTextRenderState();
-            DrawChampionOverlay(level);
-            DrawLevelTickQuad();
-            DrawTimingCountdown();
-
-            if (level->subState == 7) {
-                DrawAttractModeThrowMarkerBoard(&level->throwResult);
-            }
-
-            SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
-            DrawActiveWidgetRecords();
-
-            if (level->subState == 5) {
-                DrawActivePadTriggerPopupRecords();
-            }
-        }
-
-        if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-            DrawScreenFadeOverlay(&g_screenFadeOverlay);
-        }
-
-        if (level->messageShown != 0) {
-            DrawFormattedLevelMessage(level->messageParam, level->messageArg);
-
-            DrawIndexedLevelBox(level->messageKind >= 3, level->messageArg);
-
-            if (level->subState != 9 && level->subState != 8) {
-                DrawActivePadTriggerPopupRecords();
-            }
-        }
-
-        RestoreRenderState();
-        FinishFrameCopy();
-    }
-}
-
-/**
- * @note Address: 0x8000CDA8
- * @note Size: 0x2A8
+ * @note Address: 0x80008C5C
+ * @note Size: 0x1AC
  * @note Match: 100.00% (fuzzy)
  *
- * Game state 2 (Champion mode)'s `exit`. Copies each player's score,
- * distances, counts and stocked items into g_levelTransitionParams.players,
- * then their characters and scores into rank[]/time[]: in slot order when
- * the exit reason is 7, otherwise in finishing order followed by a fallback
- * for the players who did not finish. Then frees the level's allocations,
- * resets the scene, stops ambient channels 7 down to 2 and frees
- * g_levelData.
+ * `g_championStateHandlers`'s own state 5 - Champion mode's per-turn UI-dialog
+ * setup/poll/teardown state (called `(ctx)`, no `pad`/`dt`). Same overall
+ * shape as game/UpdateAttractModeDialogPhase.c's own Attract Mode sibling (`g_attractModePhaseHandlers[
+ * 5]`), reusing several of the same callees.
+ *
+ * On the first call for this state (`ctx->2 == 0`): allocates a widget
+ * (`AllocPadTriggerPopupRecord`, stored at `ctx->708`) and, if it succeeded, feeds it 2
+ * fields from a per-language table (`g_pauseMenuPrompts`, indexed by
+ * `GetLanguage() * 8`) via 2 `AddPadTriggerPopupItem` calls (flags `0`/`8` -
+ * NOTE the opposite flags order from game/UpdateAttractModeDialogPhase.c's own identical-
+ * looking pair, confirmed via disasm, not a transcription slip).
+ * Positions it via `SetPadTriggerPopupPos`/`SetPadTriggerPopupSlidePos`, clears 3 bits of its
+ * flags (`~0x4005`), registers a callback
+ * (`InitPadTriggerPopupRecord(widget, PopupItemListCallback, 0x10, 0)`), configures pad-repeat
+ * (`ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA)`), then sets bits 0x5 of
+ * its flags (`|= 5`) and advances to state 1.
+ *
+ * Every call thereafter: polls `GetPadTriggerPopupResult(ctx->708, &result)`. While
+ * pending, stays (-1). Once resolved, tears the widget down
+ * (`ReleasePadTriggerPopupRecord`, clears `ctx->708`), clears pad-repeat state
+ * (`ClearPadSlotFlags(1)`), and - only if the result was exactly 0 -
+ * routes the transition based on `ctx->85F1` (the same "mode" byte
+ * `InitLevelStateAttractMode`'s own init copies from
+ * `g_levelTransitionParams[0]`): modes 0/1/3 go to
+ * `GAME_STATE_WORLD_HUB`, any other mode bails to
+ * `GAME_STATE_FRONT_END`. Either way returns 0 (done).
+ *
+ * Confirmed via m2c (clean output, no M2C_ERROR spots) + full ground-
+ * truth disasm cross-check - the only real correction needed was
+ * `InitPadTriggerPopupRecord`'s true 4-arg call shape (m2c's own raw
+ * output guessed a spurious 5th trailing void* argument from a
+ * leftover-live register, r7, reloaded fresh from ctx->708 right before
+ * the real call but not actually read by it).
+ *
+ * The flags-clear stays a wide `s32` computation truncated back to
+ * `u16` (a plain `&=` on the `u16` lvalue emits a 16-bit `andi.` where
+ * retail has `li`+`and`), and each `mode` branch requests its own
+ * transition rather than sharing it after the `if`/`else`, as retail does.
  */
-void ExitLevelState(void) {
-    LevelData *level = g_levelData;
-    s32 count;
-    s32 j;
+s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
-    ResetLevelExitState();
-    ReleaseLevelEffectActors(g_levelData, g_scene);
+    if (level->phaseStep == 0) {
+        s32 language = GetLanguage();
 
-    g_levelTransitionParams.rank[3] = -1;
-    g_levelTransitionParams.rank[2] = -1;
-    g_levelTransitionParams.rank[1] = -1;
-    g_levelTransitionParams.rank[0] = -1;
-    g_levelTransitionParams.time[3] = 0;
-    g_levelTransitionParams.time[2] = 0;
-    g_levelTransitionParams.time[1] = 0;
-    g_levelTransitionParams.time[0] = 0;
+        level->popup = AllocPadTriggerPopupRecord();
 
-    for (j = 0; j < (s32) level->playerCount; j++) {
-        PlayerState *player = &level->playerStates[j];
-        LevelTransitionPlayerRecord *out = &g_levelTransitionParams.players[j];
+        if (level->popup != NULL) {
+            AddPadTriggerPopupItem(level->popup, 0, g_pauseMenuPrompts[language].line1, 0);
+            AddPadTriggerPopupItem(level->popup, 1, g_pauseMenuPrompts[language].line0, 8);
+        }
 
-        out->score = player->score;
-        out->floatA = player->distances[0];
-        out->floatB = player->distances[1];
-        out->shortA = player->counts[0];
-        out->shortB = player->counts[1];
-        out->shortC = player->counts[2];
-        out->stockedItems[0] = player->stockedItems[0];
-        out->stockedItems[1] = player->stockedItems[1];
-        out->stockedItems[2] = player->stockedItems[2];
-        out->stockedItems[3] = player->stockedItems[3];
-        out->stockedItems[4] = player->stockedItems[4];
+        SetPadTriggerPopupPos(level->popup, 0xE0, 0xC4, 1);
+        SetPadTriggerPopupSlidePos(level->popup, 0xDE, 0xC4, 1);
+
+        {
+            u16 *flags = &(level->popup)->flags;
+            *flags = (u16) (*flags & ~0x4005);
+        }
+        InitPadTriggerPopupRecord(level->popup, PopupItemListCallback, 0x10, 0);
+        ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
+
+        (level->popup)->flags |= 5;
+        level->phaseStep = (u8) (level->phaseStep + 1);
     }
 
-    if (g_levelTransitionParams.exitReason == 7) {
-        for (j = 0; j < (s32) level->playerCount; j++) {
-            PlayerState *player = &level->playerStates[j];
+    {
+        s32 result;
 
-            g_levelTransitionParams.rank[j] = player->character;
-            g_levelTransitionParams.time[j] = player->score;
-        }
-    } else {
-        for (count = 0; count < (s32) level->finishedCount; count++) {
-            PlayerState *player = &level->playerStates[level->finishOrder[count]];
+        if (GetPadTriggerPopupResult(level->popup, &result) != 0) {
+            ReleasePadTriggerPopupRecord(level->popup);
+            level->popup = NULL;
+            ClearPadSlotFlags(1);
 
-            g_levelTransitionParams.rank[count] = player->character;
-            g_levelTransitionParams.time[count] = player->score;
-        }
-
-        for (; count < (s32) level->playerCount; count++) {
-            /* Retail checks player 0 on every pass instead of advancing
-             * through the players. */
-            PlayerState *player0 = &level->playerStates[0];
-            s32 k;
-
-            for (k = 0; k < (s32) level->playerCount; k++) {
-                if (player0->finished == 0) {
-                    g_levelTransitionParams.rank[count] = player0->character;
-                    g_levelTransitionParams.time[count] = player0->score;
-                    break;
+            if (result == 0) {
+                u8 mode = level->playMode;
+                if (mode != 1 && mode != 0 && mode != 3) {
+                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                    g_nextGameStateIndex = GAME_STATE_FRONT_END;
+                } else {
+                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                 }
             }
+            return 0;
         }
     }
 
-    ForwardToSetDebugFlagByte0x4();
-    FreeTextBanner(level->banner);
-    CopyPlayerCustomization(&level->throwResult);
-
-    if (level->snapshots != NULL) {
-        Z_Free(level->snapshots);
-    }
-    if (level->aimTrail != NULL) {
-        FreeIndexedElementArray(level->aimTrail);
-    }
-    if (level->sweep.path != NULL) {
-        FreeIndexedElementArray(level->sweep.path);
-    }
-
-    FreeLevelTextureSets(level);
-
-    if (level->introCatalog != NULL) {
-        Z_Free(level->introCatalog);
-    }
-
-    StepPadRumbleChannels(g_padRumbleChannels);
-    FreeAllWidgetRecords();
-    ReleaseAllPadTriggerPopupRecords();
-    ReleaseCatalogDisplay(g_scene, &level->catalog);
-    ResetScene(g_scene);
-
-    for (j = 7; j >= 4; j--) {
-        StopAmbientTrack(j);
-    }
-    StopAmbientTrack(3);
-    StopAmbientTrack(2);
-
-    Z_Free(level);
-    g_levelData = NULL;
-    g_textClearColor = 0;
+    return -1;
 }
 
 /**
- * @note Address: 0x8000D050
- * @note Size: 0x234
+ * @note Address: 0x80008A8C
+ * @note Size: 0x1D0
  * @note Match: 100% (fuzzy)
  *
- * The champion level state's setup once its scene has loaded (called by the
- * results banner sequencer when the load thread finishes): builds the
- * sparkle node and the fade task, takes an actor for the level's own use
- * (flags 0x20000060), and turns a random heading into the rotation it
- * stores as the wind direction (ctx+0x2E8) and, when the course has a render
- * slot 7, as that slot's orientation (the slot then runs InstallChannel6ScrollMtx). Wind
- * strength is zero for a fixed course (transition flag 1, or course kind 1)
- * and up to 2.5 otherwise. Then the thrown-result screen is set up,
- * the camera view is made to follow the level's anchor, the hazard sound is
- * bound when the course has one and the rumble channels take the save slot's
- * rumble bit.
+ * `g_championStateHandlers`'s own state 6 - Champion mode's OWN version of
+ * game/UpdateAttractModeCameraPhase.c's own Attract Mode sibling (same overall shape: state 0
+ * releases the active player's own held-child render flags then seeds
+ * `ctx->778`/`77C`; state 1 waits for the active actor's own link- chain to
+ * reach a specific value; states 2/3 accumulate elapsed time; state 4+
+ * no-op). Called `(ctx, dt)` - no `pad`.
+ *
+ * The real Champion-mode-only addition: when the hole-count comparison picks
+ * the "not yet at the last hole" path (`ctx->778 = 2`) AND the current save
+ * slot's own mode byte (`g_levelTransitionParams[0] == 1`) matches, bumps a
+ * per-save-slot counter (SaveSlotData.unlock3Progress, capped at 10) and, once
+ * it reaches 10, fires a real unlock (`SetUnlockFlag(3)`) - a genuine
+ * "do this N times" achievement gate.
  */
-void FinishChampionLevelLoad(LevelData *level) {
-    Scene *scene = g_scene;
-    Mtx44 rotation;
+s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
+    void *scene = g_scene;
+
+    switch (level->phaseStep) {
+    case 0:
+        level->flags |= 0x10000000 | 0x800;
+        CopySceneSlotView(scene, 1, 0);
+        ActivateSceneView(scene, 1);
+
+        if (*(void **) &g_actorTable[6] != NULL) {
+            PlayerState *rec = &level->playerStates[level->activePlayer];
+            Actor *childA = rec->parts[0];
+            Actor *childB = rec->catapult;
+
+            childA->flags |= ACTOR_FLAG_DISABLED | 0x40;
+            childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
+            if (rec->parts[1] != NULL) {
+                rec->parts[1]->flags |= 0x20000000 | 0x40;
+            }
+            if (rec->parts[2] != NULL) {
+                rec->parts[2]->flags |= 0x20000000 | 0x40;
+            }
+        }
+
+        level->phaseStep = 2;
+        if (level->turnsTaken >= level->playerCount) {
+            level->field778 = 1;
+        } else {
+            level->field778 = 2;
+
+            if (g_levelTransitionParams.exitReason == 1) {
+                SaveSlotData *save = g_currentSaveSlot;
+                if (save->unlock3Progress < 10) {
+                    save->unlock3Progress++;
+                    if (g_currentSaveSlot->unlock3Progress >= 10) {
+                        SetUnlockFlag(3);
+                    }
+                }
+            }
+        }
+        level->field77C = 0.5f;
+        break;
+
+    case 1:
+        {
+            RenderSlotExtraData *frogExtra = level->playerStates[level->activePlayer].frog->extraData;
+
+            if (frogExtra->pose == 8) {
+                f32 tmp;
+                level->phaseStep = (u8) (level->phaseStep + 1);
+                tmp = 0.0f;
+                level->field778 = 1;
+                level->field77C = tmp;
+            }
+        }
+        break;
+
+    case 2:
+    case 3:
+        level->field77C = level->field77C + dt;
+        break;
+
+    case 4:
+        break;
+    }
+
+    return -1;
+}
+
+/**
+ * @note Address: 0x800086E4
+ * @note Size: 0x3A8
+ * @note Match: 99.83% (fuzzy)
+ *
+ * `g_championStateHandlers` state 10, the course intro fly-over. Every
+ * phase ends early when any player's pad holds a 0xF00 button.
+ *  - 0: sets the clear colour for the course's planet, points the view
+ *    straight down from 25 units above the tee (screen up toward the aim
+ *    target) and sets field778 to 0xA.
+ *  - 1: after 2 seconds, resolves the course zone's camera curve from
+ *    introCurveTable into field85FC (phase 2), or skips to phase 3 without one.
+ *  - 2: plays that curve (a word count, 11 words per key, then the keys)
+ *    into the camera's eye and basis at 30 frames a second, then phase 3.
+ *  - 3: holds for 10 seconds.
+ *  - 4: sets field778 to 6, clears field8604 and returns 0.
+ * Every other pass returns -1.
+ *
+ * NonMatching: float register numbering in phase 2's timer update.
+ */
+s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
+    SceneView *view = g_scene->activeView;
+    u32 mask = 0;
+    s32 count = level->playerCount;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        s8 slot = level->playerStates[i].padSlotIndex;
+        if (slot != -1) {
+            /* BUG FIX: unlike the structurally-identical loop in
+             * game/AdvanceChampionTurn.c (which ORs `->trg`, confirmed via that
+             * file's own disasm at offset 0x8), retail's disasm HERE reads
+             * offset 0x4 (`held`), not 0x8 (`trg`) - confirmed via
+             * tools/elfutil.py diff (`lwz r0, 0x4(r3)` vs the sibling's
+             * `lwz r0, 0x8(r3)`). A real, function-specific field choice,
+             * not a transcription slip. */
+            mask |= level->pads[slot]->held;
+        }
+    }
+
+    switch (level->phaseStep) {
+    case 0: {
+        u8 kind = g_levelData->courseIndex;
+        s32 idx;
+
+        switch (kind) {
+        case 0x1C:
+            idx = 4;
+            break;
+        case 0x1D:
+            idx = 0;
+            break;
+        default:
+            idx = (s32) (kind - 8) / 4;
+            break;
+        }
+
+        switch (idx) {
+        case 0:
+            g_textClearColor = 0x1D8832FF;
+            break;
+        case 2:
+            g_textClearColor = 0x9F9799FF;
+            break;
+        case 3:
+            g_textClearColor = 0x2F4CB9FF;
+            break;
+        }
+
+        view->status = 0;
+
+        /* look along the line from the tee to the aim target */
+        {
+            Vec dir;
+
+            SubVec(&dir, &level->aimTarget, &level->startPos);
+            StartSceneViewOverhead(view, &level->startPos, &dir, 25.0f);
+        }
+
+        level->field778 = 0xA;
+        level->phaseStep = 1;
+        break;
+    }
+
+    case 1: {
+        level->phaseTime += dt;
+
+        if (level->phaseTime > 2.0f) {
+            void **table = level->introCurveTable;
+
+            if (table != NULL) {
+                u8 idx = g_championZoneEntries[level->startZone][level->aimZone];
+
+                level->field85FC = GetKeroResource(g_scene->vm, (s32) table[idx]);
+                level->phaseStep = 2;
+            } else {
+                level->phaseStep = 3;
+            }
+            level->phaseTime = 0.0f;
+        }
+
+        if (mask & 0xF00) {
+            level->phaseStep = 4;
+        }
+        break;
+    }
+
+    case 2: {
+        s32 *table;
+        CurveChannel channel;
+        f32 out[6];
+        Mtx44 mtx;
+        f32 scaledTimer;
+        s32 truncated;
+
+        level->phaseTime += dt;
+        table = level->field85FC;
+        scaledTimer = 30.0f * level->phaseTime;
+
+        /* table: a word count (11 words per key), then the keys */
+        channel.keyCount = (u32) (s16) *table / 11;
+        channel.keys = (CurveKey *) (table + 1);
+        channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
+
+        EvaluateCurveChannel(&channel, 6, out, scaledTimer);
+
+        view->camera.eye.x = out[0];
+        view->camera.eye.y = out[1];
+        view->camera.eye.z = out[2];
+
+        RotZXYToMtx44(mtx, out[3], out[4], out[5]);
+
+        /* BUG FIX: retail copies these 9 rotation-submatrix words as raw
+         * u32 (lwz/stw), not f32 (lfs/stfs) - confirmed via disasm (no
+         * float-pipe instructions at all for this whole block). A pure
+         * bit-pattern copy, not floating-point motion. */
+        view->camera.right = *(Vec *) mtx[0];
+        view->camera.up = *(Vec *) mtx[1];
+        view->camera.forward = *(Vec *) mtx[2];
+
+        truncated = (s32) scaledTimer;
+        if (truncated > channel.lastFrame) {
+            level->phaseTime = 0.0f;
+            level->phaseStep = 3;
+        }
+
+        if (mask & 0xF00) {
+            level->phaseStep = 4;
+        }
+        break;
+    }
+
+    case 3:
+        level->phaseTime += dt;
+        if (level->phaseTime >= 10.0f || (mask & 0xF00)) {
+            level->phaseStep = 4;
+        }
+        break;
+
+    case 4:
+        level->field778 = 6;
+        level->field8604 = 0.0f;
+        return 0;
+    }
+
+    return -1;
+}
+
+/**
+ * @note Address: 0x800085E0
+ * @note Size: 0x104
+ * @note Match: 100% (fuzzy)
+ *
+ g_championStateHandlers[6], reached only through UpdateLevelState's
+ * dispatch, so it has the LevelPhaseHandler signature; it reads only the
+ * level and `dt`.
+ *
+ * Two-phase per-frame body, gated by `ctx+2` (the "phase" scratch byte
+ * `SetLevelSubState` zeroes on every sub-state transition):
+ *
+ * Phase 0 (first frame in this sub-state): appends the active player to
+ * the finish order and marks them finished, so the per-frame draw loop
+ * stops drawing them. Also writes the literal 4 to `ctx+0x778` (a scratch field
+ * game/LevelStateUpdate.c separately reads back against the literal 6
+ * while sub-state 6 is active). Rebuilds record-type 4's ~0x88-byte
+ * curve/range descriptor into this level's already-allocated "resolved
+ * course handle" (`*(TextBanner**)(ctx+0x85F4)`, see game/TextBanner.h)
+ * via `SetTextBannerAnim`, resets the sub-state's own `+0x70C` float timer to
+ * 0.0f, then advances the phase to 1.
+ *
+ * Phase 1 (every subsequent frame): accumulates the per-frame delta time
+ * (`dt`) into `+0x70C` until it reaches >= 0.5s, then plays UI sound
+ * 0x174 and advances the phase again (past 1, so this branch never
+ * re-fires).
+ *
+ * Every frame regardless of phase: calls `IsTextBannerFinished` on that
+ * same resolved-course handle, and once it reports true, ORs
+ * `0x10000000` into `ctx+4` and returns 0; otherwise returns -1. The
+ * completion signal lives in the `ctx+4` flag bit rather than the return
+ * value, which never itself drives a sub-state transition (per
+ * `UpdateLevelState`'s own dispatch rules).
+ */
+s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
+
+    if (arg0->phaseStep == 0) {
+        LevelData *level = g_levelData;
+
+        level->finishOrder[level->finishedCount] = level->activePlayer;
+        level->playerStates[level->activePlayer].finished = TRUE;
+        level->finishedCount = level->finishedCount + 1;
+        arg0->field778 = 4;
+        SetTextBannerAnim(arg0->banner, 4, 0);
+        arg0->phaseTime = 0.0f;
+        arg0->phaseStep = arg0->phaseStep + 1;
+    } else if (arg0->phaseStep == 1) {
+        arg0->phaseTime = arg0->phaseTime + dt;
+        if (arg0->phaseTime >= 0.5f) {
+            PlayUISound(0x174);
+            arg0->phaseStep = arg0->phaseStep + 1;
+        }
+    }
+
+    if (IsTextBannerFinished(arg0->banner) != 0) {
+        arg0->flags |= 0x10000000;
+        return 0;
+    }
+    return -1;
+}
+
+/**
+ * @note Address: 0x800085AC
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
+ *
+ * Transitions g_levelData's own leading state byte (+0x0) to `newState`:
+ * no-op if `newState` is negative, and no-op if it already equals the
+ * current value. On a real change, saves the old value to +0x1 (a
+ * "previous sub-state" byte), zeroes +0x2, and resets a per-sub-state
+ * float timer at +0x70C to 0.0f, before storing `newState` itself at
+ * +0x0. This is a DIFFERENT field than the main game state machine's own
+ * g_gameStateIndex/g_nextGameStateIndex/g_prevGameStateIndex (see
+ * game/GameState.h) - it lives inside the level-session blob
+ * (g_levelData) that game/LevelState.c's InitLevelState allocates and
+ * directly seeds with the literal values 8/9 (bypassing this setter for
+ * that initial entry, consistent with there being no "previous
+ * sub-state"/timer to reset yet). Called (at least) with the literal
+ * states 4 and 6 - see game/EnterLevelSubStateThunks.c's
+ * OpSetLevelSubState4/OpSetLevelSubState6.
+ */
+void SetLevelSubState(s32 newState) {
+    LevelData *level = g_levelData;
+
+    if (newState < 0) {
+        return;
+    }
+    if (newState == level->subState) {
+        return;
+    }
+
+    level->prevSubState = level->subState;
+    level->subState = (u8) newState;
+    level->phaseStep = 0;
+    level->phaseTime = 0.0f;
+}
+
+/**
+ * @note Address: 0x80008058
+ * @note Size: 0x554
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Sets up player `playerIndex` of a golf level from its transition-params
+ * entry: copies the character's stats and the frog preset into the
+ * player's record along with the entry's throw codes, pad slot, control
+ * scheme and score, and resets the per-hole state. Then spawns the
+ * character model (with its attached gimmick parts; kinds 9 and 10 hide
+ * some animation channels), the frog, and for character 0 in modes 0, 1
+ * and 3 the save slot's two companion frogs, and finally the catapult, all
+ * at the level's start position and snapped to the ground.
+ *
+ * NonMatching: register numbering only.
+ */
+void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRecord *entry) {
+    PlayerState *rec = &level->playerStates[playerIndex];
+    Actor *actor;
+
+    rec->character = entry->id;
+    rec->stats = g_characterStats[entry->id];
+    rec->preset = g_playerKindPresets[entry->field2];
+    rec->preset.color = 3;
+    rec->padSlotIndex = entry->padSlot;
+    rec->score = entry->score;
+    rec->controlScheme = entry->fieldA;
+    if (rec->padSlotIndex == -1) {
+        g_levelTransitionParams.flags |= 1;
+    }
+    rec->stockedItems[0] = entry->stockedItems[0];
+    rec->stockedItems[1] = entry->stockedItems[1];
+    rec->stockedItems[2] = entry->stockedItems[2];
+    rec->stockedItems[3] = entry->stockedItems[3];
+    rec->stockedItems[4] = entry->stockedItems[4];
+    rec->field76 = 0;
+    rec->thrownCount = 0;
+    rec->distances[1] = 0.0f;
+    rec->distances[0] = 0.0f;
+    rec->counts[2] = 0;
+    rec->counts[1] = 0;
+    rec->counts[0] = 0;
+    rec->cpuAiScript = -1;
+    rec->cpuAimPoint = -1;
+    rec->cpuAccuracy = 100;
+
+    if ((rec->parts[0] = SpawnSceneModel(g_scene, &g_gimmickModels[entry->id].msfPath, g_gimmickModels[entry->id].name)) != NULL) {
+        actor = rec->parts[0];
+        actor->pos = level->startPos;
+        actor->flags |= SPAWNED_MODEL_FLAGS;
+        actor->subtype = 1;
+        ((RenderSlotExtraData *) actor->extraData)->scale = 20.0f;
+        ((RenderSlotExtraData *) actor->extraData)->modelKind = entry->id;
+        ((RenderSlotExtraData *) actor->extraData)->modelScale = 0.35f;
+        ((RenderSlotExtraData *) actor->extraData)->playerIndex = playerIndex;
+        SnapActorToGroundHeight(actor);
+        rec->parts[2] = NULL;
+        rec->parts[1] = NULL;
+        SpawnAttachedGimmickModels((GimmickPartOwner *) rec, entry->id);
+        switch (entry->id) {
+        case 9:
+            SetAnimChannelNodeFlag(rec->parts[0], 6, FALSE);
+            break;
+        case 10:
+            SetAnimChannelNodeFlag(rec->parts[0], 6, FALSE);
+            SetAnimChannelNodeFlag(rec->parts[1], 6, FALSE);
+            SetAnimChannelNodeFlag(rec->parts[2], 6, FALSE);
+            SetAnimChannelNodeFlag(rec->parts[1], 5, FALSE);
+            SetAnimChannelNodeFlag(rec->parts[2], 5, FALSE);
+            break;
+        }
+    }
+
+    if ((rec->frog = SpawnSceneModel(g_scene, &g_playerModelPresets[entry->field2].msfPath, g_playerModelPresets[entry->field2].name)) != NULL) {
+        actor = rec->frog;
+        actor->pos = level->startPos;
+        actor->flags |= SPAWNED_MODEL_FLAGS;
+        actor->subtype = 2;
+        ((RenderSlotExtraData *) actor->extraData)->scale = rec->preset.params[0];
+        if (level->courseIndex >= 0x18 && level->courseIndex < 0x1D) {
+            ((RenderSlotExtraData *) actor->extraData)->scale *= 0.5f;
+        }
+        ((RenderSlotExtraData *) actor->extraData)->modelKind = entry->field2;
+        ((RenderSlotExtraData *) actor->extraData)->modelScale = 0.1f;
+        SnapActorToGroundHeight(actor);
+    }
+
+    rec->frogs[0] = NULL;
+    rec->frogs[1] = NULL;
+    rec->frogs[2] = NULL;
+    if ((level->playMode == 0 || level->playMode == 1 || level->playMode == 3) && entry->id == 0) {
+        rec->frogs[0] = rec->frog;
+        SpawnCompanionFrog(&rec->frogs[1], g_currentSaveSlot->partyFrogs[1]);
+        SpawnCompanionFrog(&rec->frogs[2], g_currentSaveSlot->partyFrogs[2]);
+    }
+
+    if ((rec->catapult = SpawnSceneModel(g_scene, &g_catapultMsfPath, "capapult")) != NULL) {
+        actor = rec->catapult;
+        actor->pos = level->startPos;
+        actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_MARKER) | 0x40;
+        actor->subtype = 0xC;
+        ((RenderSlotExtraData *) actor->extraData)->scale = 0.2f;
+        ((RenderSlotExtraData *) actor->extraData)->modelKind = entry->unk9;
+        ((RenderSlotExtraData *) actor->extraData)->modelScale = 0.2f;
+        SnapActorToGroundHeight(actor);
+    }
+
+    AimPlayerAtTarget(level, playerIndex);
+}
+
+/**
+ * @note Address: 0x80007D50
+ * @note Size: 0x308
+ *
+ * Spawns the gimmick model attached to an owner of `kind` (10: g_tanb,
+ * 13/14: g_poch, 20: g_tanr in the second slot) at the owner actor's
+ * position, then spawns whatever attaches to that one in turn. Returns the
+ * first model spawned, or NULL. MWCC inlines the recursion two levels deep.
+ */
+Actor *SpawnAttachedGimmickModels(GimmickPartOwner *owner, s32 kind) {
+    s32 part;
+    s32 slot;
+    Actor *actor;
+    u8 *extra;
+
+    switch (kind) {
+    case 13:
+    case 14:
+        part = 0x16;
+        slot = 0;
+        break;
+    case 10:
+        part = 0x14;
+        slot = 0;
+        break;
+    case 20:
+        part = 0x15;
+        slot = 1;
+        break;
+    default:
+        return NULL;
+    }
+    actor = owner->parts[slot] = (Actor *) SpawnSceneModel(g_scene, &g_gimmickModels[part].msfPath, g_gimmickModels[part].name);
+    if (actor != NULL) {
+        actor->pos = owner->actor->pos;
+        actor->flags |= owner->actor->flags;
+        actor->flags &= ~ACTOR_FLAG_MARKER;
+        actor->subtype = 0xE;
+        extra = actor->extraData;
+        ((RenderSlotExtraData *) extra)->scale = ((RenderSlotExtraData *) owner->actor->extraData)->scale;
+        ((RenderSlotExtraData *) extra)->modelKind = part;
+        ((RenderSlotExtraData *) extra)->modelScale = ((RenderSlotExtraData *) owner->actor->extraData)->modelScale;
+        SpawnAttachedGimmickModels(owner, part);
+        return actor;
+    }
+    return NULL;
+}
+
+/**
+ * @note Address: 0x80007C20
+ * @note Size: 0x130
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Turns the level's slot-7 render slot to a random heading: a turn about Y
+ * of up to half a circle either way (pi * (2 * random - 1)). The third row
+ * of that turn is kept in `level->windDir` and the slot gets all three rows as
+ * its basis, is flagged (0x20000040), re-checked and given InstallChannel6ScrollMtx as its
+ * callback. `level->windSpeed` becomes 0 when the level flags say so (bit 0 of
+ * the transition flags, or `playMode` being 1), otherwise a random 0 to 2.5.
+ * `a`, `flags` and `actorObj` are dead.
+ */
+void TurnSlot7ToRandomHeading(void *ctx, s32 a, s32 flags, void *actorObj) {
+    LevelData *level = ctx;
+    AlignedMtx44 turn;
     Actor *slot;
 
-    level->sparkNode = SpawnSparkleNode();
-    level->glowRingNode = SpawnGlowRingNode();
-    level->itemIcon = AllocActor(3, 0, -1);
-    (level->itemIcon)->flags |= 0x20000000 | 0x60;
-    level->activeItem = -1;
-    level->finishedCount = 0;
-    level->activePlayer = 0;
-    RotYToMtx44(rotation, 3.1415927f * (2.0f * MTRandomFloat() - 1.0f));
-    level->windDir.x = rotation[2][0];
-    level->windDir.y = rotation[2][1];
-    level->windDir.z = rotation[2][2];
+    RotYToMtx44(turn.m, 3.1415927f * (2.0f * MTRandomFloat() - 1.0f));
+    level->windDir.x = turn.m[2][0];
+    level->windDir.y = turn.m[2][1];
+    level->windDir.z = turn.m[2][2];
     if ((g_levelTransitionParams.flags & 1) || level->playMode == 1) {
         level->windSpeed = 0.0f;
     } else {
         level->windSpeed = 2.5f * MTRandomFloat();
     }
-
     slot = g_actorTable[7];
     if (slot != NULL) {
         slot->flags |= ACTOR_FLAG_DISABLED | 0x40;
-        slot->basisRow0.x = rotation[0][0];
-        slot->basisRow0.y = rotation[0][1];
-        slot->basisRow0.z = rotation[0][2];
-        slot->basisRow1.x = rotation[1][0];
-        slot->basisRow1.y = rotation[1][1];
-        slot->basisRow1.z = rotation[1][2];
-        slot->basisRow2.x = rotation[2][0];
-        slot->basisRow2.y = rotation[2][1];
-        slot->basisRow2.z = rotation[2][2];
+        slot->rot[0].x = turn.m[0][0];
+        slot->rot[0].y = turn.m[0][1];
+        slot->rot[0].z = turn.m[0][2];
+        slot->rot[1].x = turn.m[1][0];
+        slot->rot[1].y = turn.m[1][1];
+        slot->rot[1].z = turn.m[1][2];
+        slot->rot[2].x = turn.m[2][0];
+        slot->rot[2].y = turn.m[2][1];
+        slot->rot[2].z = turn.m[2][2];
         FlagParentGroup(slot);
-        slot->callback = (ActorDrawHook) InstallChannel6ScrollMtx;
+        slot->callback = InstallChannel6ScrollMtx;
     }
-
-    level->finishBonus = 0x5DC;
-    InitThrowResultScreen(&level->throwResult);
-    ClearConfigStateHead();
-    ClearTimingCountdown();
-    scene->activeView->status = 1;
-    SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f, 1.0f, 0.0f);
-    level->landingViewHeight = 25.0f;
-    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
-    }
-    if (level->playMode == 4 || level->playMode == 5) {
-        level->playerStates[1].score = 0;
-        level->playerStates[0].score = 0;
-    }
-    level->flags |= 0x400000;
-    SetIndirectWord(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
 }
 
-/* CONFIRMED via direct DOL byte read (.data:0x80167518, 7 consecutive
- * big-endian u32 words): {0x8014395c, 0x8014396c, 0x8014397c, 0x8014398c,
- * 0x8014399c, 0x0, 0x801439ac} - 6 real pointers into the same
- * 0x80143xxx code/data region as its fade colors, plus
- * one NULL slot (index 5). g_stateAssetTable (g_stateAssetTable, read the same
- * way) is ALSO an array of pointers into that same address range - so
- * this is structurally the SAME kind of pointer table as its immediate
- * predecessor, just a smaller 7-entry extension covering the special-case
- * courses (0x1C/0x1D) plus one fallback slot (index 6), not a plain s32
- * value table. Real per-entry MEANING (what each pointer's target struct
- * represents) still isn't independently confirmed - LoadDvdAssetEntry
- * (was fn_800A1044) itself never dereferences the pointer it's given
- * directly; it just forwards it unread to OpenAndReadDvdAudioStream as that function's
- * own `desc` argument (which DOES dereference it, one level down, to
- * build a filename - see game/LoadDvdAssetEntry.c and game/OpenAndReadDvdAudioStream.c),
- * so this table's own per-entry layout still isn't pinned down by this
- * call alone. */
+/**
+ * @note Address: 0x80007B88
+ * @note Size: 0x98
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Draws a marker billboard over every other player still in play (active,
+ * not finished, frog flag 0x40 set). `scene` is not read.
+ */
+void DrawLevelSlotHighlights(LevelData *level, Scene *scene) {
+    s32 i;
+
+    for (i = 0; i < level->playerCount; i++) {
+        PlayerState *player = &level->playerStates[i];
+
+        if (level->activePlayer == i) {
+            continue;
+        }
+        if (player->strokeCount == 0) {
+            continue;
+        }
+        if (player->finished != 0) {
+            continue;
+        }
+        if ((player->frog->flags & 0x40) == 0) {
+            continue;
+        }
+
+        DrawPlayerMarkerBillboard(level, player->frog, i);
+    }
+}
 
 /**
- * @note Address: 0x8000D284
- * @note Size: 0x240
+ * @note Address: 0x80007774
+ * @note Size: 0x414
+ * @note Match: 99.15% (fuzzy)
+ *
+ * Called from `UpdateLevelState`'s draw path as part of the camera-
+ * relative UI billboard rect group (`GetViewportRect`/
+ * `GetChannelMtx`/`InverseAffineMtx44`/`TransformPoint`/`DrawDebugHighlightRect`/
+ * `DrawShapeNodeUnculled`/`SetViewportRect`). `actorObj` is
+ * dead - never read in real retail.
+ *
+ * Builds a camera-relative transform: `GetChannelMtx(2, camMtx)` /
+ * `GetChannelMtx(1, viewMtx)` write 2 camera matrices, a fresh identity
+ * channel matrix is bound via `SetChannelMtx`, `TransposeMtx44InPlace` post-
+ * processes `camMtx`, then both `camMtx` and `viewMtx` are affine-
+ * inverted (`InverseAffineMtx44`) - `invCam`'s own 3rd column (row-wise +0x8/
+ * +0x18/+0x28/+0x38) is negated first (a Z-axis flip). `ConcatMtx44`
+ * concatenates `invCam`/`invView` into the channel matrix.
+ *
+ * Computes a scale from `rect` (a real `{x, y, w, h}` rect, `e` scaled
+ * by `2.0f`) and the rounded texture-space center pixel
+ * (`(w|h)*0.5f + x|y`), converts the 4 screen-space rect corners
+ * (`a`=left, `b`=top, `c`=right, `d`=bottom) into 4 3D points (constant
+ * `z` = `-1e-05f`), transforms them by the channel matrix
+ * (`TransformPoints` - its real signature only takes `(mtx, dst, src,
+ * count)`; m2c's own guess wrongly kept 6 trailing floats that are just
+ * leftover live FPU registers from the preceding computation, the same
+ * "extra call argument" m2c bug class already documented elsewhere in
+ * this project), sets a fixed alpha-blended/Z-tested/untextured render
+ * state, then draws the 4 transformed points as a triangle strip (a
+ * quad) with a fixed per-corner color gradient (red/yellow/green/cyan) -
+ * a debug or selection-highlight rect, not a normal textured UI element.
+ */
+void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f32 c, f32 d, f32 e) {
+    AlignedMtx44 channelMtx;
+    AlignedMtx44 camMtx;
+    AlignedMtx44 viewMtx;
+    AlignedMtx44 invView;
+    AlignedMtx44 invCam;
+    f32 points[4][3];
+    f32 scaleX, scaleY;
+    s32 centerX, centerY;
+    f32 left, right, top, bottom;
+
+    GetChannelMtx(2, camMtx.m);
+    GetChannelMtx(1, viewMtx.m);
+    Mtx44Identity(channelMtx.m);
+    SetChannelMtx(0, channelMtx.m);
+    TransposeMtx44InPlace(camMtx.m);
+    InverseAffineMtx44(invCam.m, camMtx.m);
+
+    invCam.m[0][2] = -invCam.m[0][2];
+    invCam.m[1][2] = -invCam.m[1][2];
+    invCam.m[2][2] = -invCam.m[2][2];
+    invCam.m[3][2] = -invCam.m[3][2];
+
+    InverseAffineMtx44(invView.m, viewMtx.m);
+    ConcatMtx44(channelMtx.m, invCam.m, invView.m);
+
+    scaleX = (2.0f * e) / rect->width;
+    centerX = (s32) ((rect->width * 0.5f) + rect->x);
+    centerY = (s32) ((rect->height * 0.5f) + rect->y);
+    scaleY = (2.0f * e) / rect->height;
+
+    left = scaleX * (a - (f32) centerX);
+    top = scaleY * ((f32) centerY - b);
+    right = scaleX * (c - (f32) centerX);
+    bottom = scaleY * ((f32) centerY - d);
+
+    points[0][0] = left;
+    points[0][1] = top;
+    points[0][2] = -1e-05f;
+    points[1][0] = right;
+    points[1][1] = top;
+    points[1][2] = -1e-05f;
+    points[2][0] = left;
+    points[2][1] = bottom;
+    points[2][2] = -1e-05f;
+    points[3][1] = bottom;
+    points[3][0] = right;
+    points[3][2] = -1e-05f;
+
+    TransformPoints(channelMtx.m, points, points, 4);
+
+    SetRenderOption(RENDER_OPTION_COLOR_ALPHA_UPDATE, 8);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    SetRenderOption(RENDER_OPTION_CULL_MODE, 0);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, 7);
+    SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+    BindTextTexture(-1);
+    SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
+    SetChannelParams(0, 8, 1);
+    SetChannelParams(2, 8, 1);
+    SetTevOrder(0, 0xFF, 0xFF, 4);
+    SetTexCoordGenCount(0);
+    ClearVtxDesc(0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+    FlushChannelState();
+
+    GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 4);
+    GXPosition3f32(points[0][0], points[0][1], points[0][2]);
+    GXColor4u8(0xFF, 0, 0, 0xFF);
+    GXPosition3f32(points[1][0], points[1][1], points[1][2]);
+    GXColor4u8(0xFF, 0xFF, 0, 0xFF);
+    GXPosition3f32(points[2][0], points[2][1], points[2][2]);
+    GXColor4u8(0, 0xFF, 0, 0xFF);
+    GXPosition3f32(points[3][0], points[3][1], points[3][2]);
+    GXColor4u8(0, 0xFF, 0xFF, 0xFF);
+    GXEnd();
+
+    SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, 3);
+    SetRenderOption(RENDER_OPTION_COLOR_ALPHA_UPDATE, 0xF);
+}
+
+/* shared message/UI GX-render-state-cache blob - see MessageChannelParams.c
+ * (SetChannelParams) and kero_message_channel_params memory. */
+
+/**
+ * @note Address: 0x80007700
+ * @note Size: 0x74
  * @note Match: 100% (fuzzy)
  *
- * Game state 2 (Champion mode)'s `init`: resets per-level state, allocates
- * and zeroes the 0x86B0-byte `g_levelData` blob, copies the course index
- * and exit reason out of `g_levelTransitionParams`, and allocates the
- * course's scale record. `level->subState` (the Champion state) becomes 8, the
- * course intro, when the course starts on its first hole, else 9, the
- * loading screen; each loads its texture catalogue into
- * `level->introCatalog`. Case 8 maps the course index to the planet's
- * `g_courseIntroCatPaths` entry (0x1C -> 4, 0x1D -> 0, else (course-8)/4)
- * and falls back to case 9 if that load fails; case 9 loads n_intro.cat
- * (`g_courseIntroCatPaths[6]`). Course
- * 0x1D is the tutorial ("tutorial%s.db", only entered via
- * OpStartChampionOrStrokePlayPreset); 0x1C's `g_stateAssetTable` slot is
- * NULL. Finishes by starting the worker thread and a fade-in from opaque
- * black on g_screenFadeOverlay.
+ * Builds an identity matrix, overwrites its [2][0] element with a float read
+ * from g_levelData+0x860C, and installs it as channel 6's matrix via
+ * SetChannelMtx. Sets bit 0x1 of g_renderState's own +0x6EB byte (part of the
+ * shared message/UI GX-state blob, field not otherwise documented). Sets
+ * texcoord-gen slot 0 to value 0x1E via SetTexCoordGenValue. Always returns
+ * 1. Real field names beyond the confirmed offsets are unconfirmed.
  */
-void InitLevelState(void) {
+BOOL InstallChannel6ScrollMtx(Actor *node, void *item) {
+    AlignedMtx44 mtx;
+
+    Mtx44Identity(mtx.m);
+    mtx.m[2][0] = g_levelData->windPhase;
+    SetChannelMtx(6, mtx.m);
+
+    g_renderState.unk6EB = g_renderState.unk6EB | 1;
+    SetTexCoordGenValue(0, 0x1E);
+
+    return 1;
+}
+
+/**
+ * @note Address: 0x8000759C
+ * @note Size: 0x164
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Draws the camera-target actor (render slot 8) as a small billboard in the
+ * corner of the screen once `ctx->0x2F4` has reached 0.1. It places the actor
+ * in camera space, highlights its rect in the full viewport, then draws the
+ * actor through a 96x96 corner viewport and restores the full one. The
+ * champion mode's level draw (UpdateLevelState) calls it, inlined.
+ */
+void DrawCameraTargetBillboard(LevelData *level, Scene *scene) {
+    Actor *target = g_actorTable[7];
+
+    if (target != NULL && level->windSpeed >= 0.1f) {
+        ViewportRect savedViewport;
+        AlignedMtx44 cameraMtx;
+        AlignedMtx44 invCameraMtx;
+        Vec offset;
+        ViewportRect billboardViewport;
+
+        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+        GetViewportRect(&savedViewport);
+        GetChannelMtx(1, cameraMtx.m);
+        InverseAffineMtx44(invCameraMtx.m, cameraMtx.m);
+
+        offset.x = 0.0f;
+        offset.y = -0.5f;
+        offset.z = 8.0f;
+        TransformPoint(&offset, &offset, invCameraMtx.m);
+        target->pos = offset;
+
+        billboardViewport = savedViewport;
+        billboardViewport.x = 524.0f;
+        billboardViewport.y = 0.0f;
+        billboardViewport.width = 96.0f;
+        billboardViewport.height = 96.0f;
+
+        DrawDebugHighlightRect(&savedViewport, scene->activeView, billboardViewport.x, billboardViewport.y,
+                               billboardViewport.x + billboardViewport.width, billboardViewport.y + billboardViewport.height,
+                               scene->activeView->farZ);
+        SetViewportRect(&billboardViewport, 0);
+        DrawShapeNodeUnculled(scene->activeView, target, scene->shapeTable, NULL);
+        SetViewportRect(&savedViewport, 0);
+    }
+}
+
+/**
+ * @note Address: 0x80007564
+ * @note Size: 0x38
+ * @note Match: 100% (fuzzy)
+ *
+ * Marks the active player finished and appends them to the finish order.
+ */
+void RecordPlayerTurn(void) {
+    LevelData *level = g_levelData;
+
+    level->finishOrder[level->finishedCount] = level->activePlayer;
+    level->playerStates[level->activePlayer].finished = TRUE;
+    level->finishedCount = level->finishedCount + 1;
+}
+
+/**
+ * @note Address: 0x80007420
+ * @note Size: 0x144
+ * @note Match: 98.46% (fuzzy)
+ *
+ * Adds the pose of `actor` to the level's snapshot ring (64 entries) when it
+ * is the level's player: SaveActorSnapshot's body written into the entry at
+ * snapshotHead.
+ *
+ * NonMatching: register numbering only (the level pointer and the ring swap
+ * r6/r7).
+ */
+void PushActorSnapshot(Actor *actor, RenderSlotExtraData *extra) {
+    LevelData *level = g_levelData;
+    ActorSnapshot *ring = level->snapshots;
+
+    if (ring != NULL && level->player == actor) {
+        u8 writeIndex = level->snapshotHead;
+        Mtx44 m;
+
+        ring += writeIndex;
+        level->snapshotHead = (writeIndex + 1) & 0x3F;
+        if (level->snapshotCount < 0x40) {
+            level->snapshotCount++;
+        }
+        ring->pose = extra->pose;
+        ring->animIndex = extra->animIndex;
+        ring->animTime = extra->animTime;
+        ring->flags = extra->flags;
+        ring->rootPos = extra->rootPos;
+        ring->rootDelta = extra->rootDelta;
+        ring->pos = actor->pos;
+        m[0][0] = actor->rot[0].x;
+        m[0][1] = actor->rot[1].x;
+        m[0][2] = actor->rot[2].x;
+        m[0][3] = 0.0f;
+        m[1][0] = actor->rot[0].y;
+        m[1][1] = actor->rot[1].y;
+        m[1][2] = actor->rot[2].y;
+        m[1][3] = 0.0f;
+        m[2][0] = actor->rot[0].z;
+        m[2][1] = actor->rot[1].z;
+        m[2][2] = actor->rot[2].z;
+        m[2][3] = 0.0f;
+        m[3][0] = 0.0f;
+        m[3][1] = 0.0f;
+        m[3][2] = 0.0f;
+        m[3][3] = 1.0f;
+        Mtx44ToQuat(&ring->rot, m);
+    }
+}
+
+/**
+ * @note Address: 0x80007310
+ * @note Size: 0x110
+ * @note Match: 100% (fuzzy)
+ *
+ * Records the actor's pose in `snapshot`; RestoreActorSnapshot's inverse. The
+ * basis goes through a matrix whose columns are the actor's basis rows.
+ */
+void SaveActorSnapshot(ActorSnapshot *snapshot, Actor *actor, RenderSlotExtraData *extra) {
+    AlignedMtx44 m;
+
+    snapshot->pose = extra->pose;
+    snapshot->animIndex = extra->animIndex;
+    snapshot->animTime = extra->animTime;
+    snapshot->flags = extra->flags;
+    snapshot->rootPos = extra->rootPos;
+    snapshot->rootDelta = extra->rootDelta;
+    snapshot->pos = actor->pos;
+    m.m[0][0] = actor->rot[0].x;
+    m.m[0][1] = actor->rot[1].x;
+    m.m[0][2] = actor->rot[2].x;
+    m.m[0][3] = 0.0f;
+    m.m[1][0] = actor->rot[0].y;
+    m.m[1][1] = actor->rot[1].y;
+    m.m[1][2] = actor->rot[2].y;
+    m.m[1][3] = 0.0f;
+    m.m[2][0] = actor->rot[0].z;
+    m.m[2][1] = actor->rot[1].z;
+    m.m[2][2] = actor->rot[2].z;
+    m.m[2][3] = 0.0f;
+    m.m[3][0] = 0.0f;
+    m.m[3][1] = 0.0f;
+    m.m[3][2] = 0.0f;
+    m.m[3][3] = 1.0f;
+    Mtx44ToQuat(&snapshot->rot, m.m);
+}
+
+/**
+ * @note Address: 0x800071FC
+ * @note Size: 0x114
+ * @note Match: 100% (fuzzy)
+ *
+ * Puts the actor back as `snapshot` recorded it: the render slot's pose,
+ * animation, flags and root motion (posing the skeleton at the restored
+ * animation time), the actor's position and its basis rows, which are the
+ * columns of the matrix of the recorded quaternion.
+ */
+void RestoreActorSnapshot(ActorSnapshot *snapshot, Actor *actor, RenderSlotExtraData *extra) {
+    AlignedMtx44 m;
+
+    extra->pose = snapshot->pose;
+    extra->animIndex = snapshot->animIndex;
+    extra->animTime = snapshot->animTime;
+    extra->flags = snapshot->flags;
+    extra->rootPos = snapshot->rootPos;
+    extra->rootDelta = snapshot->rootDelta;
+    PoseAnimSkeleton(extra->skeleton, extra->animIndex & 0x7FFF, extra->animTime);
+    actor->pos = snapshot->pos;
+    QuatToMtx44(m.m, &snapshot->rot);
+    actor->rot[0].x = m.m[0][0];
+    actor->rot[0].y = m.m[1][0];
+    actor->rot[0].z = m.m[2][0];
+    actor->rot[1].x = m.m[0][1];
+    actor->rot[1].y = m.m[1][1];
+    actor->rot[1].z = m.m[2][1];
+    actor->rot[2].x = m.m[0][2];
+    actor->rot[2].y = m.m[1][2];
+    actor->rot[2].z = m.m[2][2];
+}
+
+/**
+ * @note Address: 0x800071AC
+ * @note Size: 0x50
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Moves the snapshot ring's tail to `a` entries (at most snapshotCount)
+ * behind its head, so AllocSnapshotRingSlot gives back the pose from `a`
+ * pushes ago. Returns 0 if there is no ring, else 1. Called by
+ * RewindActorSnapshot.
+ */
+s32 RewindSnapshotRing(s32 a) {
+    if (LoadRingBufferArray() != NULL) {
+        u8 held = g_levelData->snapshotCount;
+        s32 dist = a;
+
+        if (dist > held) {
+            dist = held;
+        }
+
+        dist = g_levelData->snapshotHead - dist;
+        if (dist < 0) {
+            dist += 0x40;
+        }
+        if (dist >= 0x40) {
+            dist -= 0x40;
+        }
+
+        g_levelData->snapshotTail = (u8) dist;
+
+        return 1;
+    }
+    return 0;
+}
+
+ActorSnapshot *AllocSnapshotRingSlot(void) {
     LevelData *level;
-    s32 courseIndex;
-    s32 tableIndex;
-    s32 assetSize;
-    AlignedColor4f colorStart;
-    AlignedColor4f colorEnd;
+    ActorSnapshot *ring = LoadRingBufferArray();
+    level = g_levelData;
 
-    ResetScene(g_scene);
-    SetTaskManagerSlot(0, GetResourceSlot(1));
-    ResetFontAtlases();
-    FreeAllWidgetRecords();
-    ReleaseAllPadTriggerPopupRecords();
+    if (ring != NULL) {
+        u8 head = level->snapshotHead;
+        u8 tail = g_levelData->snapshotTail;
 
-    level = Z_Malloc(0x86B0);
-    g_levelData = level;
-    memset(level, 0, 0x86B0);
+        if (tail != head) {
+            ring += tail;
+            g_levelData->snapshotTail = (tail + 1) & 0x3F;
+            return ring;
+        }
+    }
+    return NULL;
+}
 
-    level->subState = 0;
-    level->courseIndex = g_levelTransitionParams.courseIndex;
-    level->playMode = g_levelTransitionParams.exitReason;
-    level->banner = AllocTextBanner();
+/**
+ * @note Address: 0x80006F3C
+ * @note Size: 0x204
+ * @note Match: 100% (fuzzy)
+ *
+ * The direction the active player's stick points in the world, flat on the
+ * ground: takes the player's pad slot (the one that player record's
+ * padSlotIndex names, or returns 0 when it has none) and looks at the main
+ * stick, then the sub stick. For the first that is tilted it turns the
+ * stick vector (x, y, 0), each axis over 74, by the active view's camera
+ * axes, zeroes the result's y and normalises it into `out`, returning 1
+ * when that has a length. Returns 0 when neither stick is tilted.
+ *
+ * NonMatching only for the int-to-float bias double (@597), which
+ * lives in a pool shared with the neighbouring functions.
+ */
+s32 GetStickWorldDirection(Vec *out) {
+    SceneView *view = g_scene->activeView;
+    LevelData *level = g_levelData;
+    s8 padSlot = level->playerStates[level->activePlayer].padSlotIndex;
+    s32 i;
+    PadSlot *pad;
+    Vec stick;
+    AlignedMtx44 basis;
+    f32 zero;
 
-    if (level->playMode == 1 && g_currentSaveSlot->courseHole == 0) {
-        level->subState = 8;
-    } else {
-        level->subState = 9;
+    if (padSlot == -1) {
+        return 0;
+    }
+    zero = 0.0f;
+    i = 0;
+    pad = g_levelData->pads[padSlot];
+    do {
+        if (i == 0) {
+            stick.x = (f32) pad->prevStickX / 74.0f;
+            stick.y = 0.0f;
+            stick.z = (f32) pad->prevStickY / 74.0f;
+        } else {
+            stick.x = (f32) pad->prevSubstickX / 74.0f;
+            stick.y = 0.0f;
+            stick.z = (f32) pad->prevSubstickY / 74.0f;
+        }
+        if (ComputeDistance3D(&stick.x) > zero) {
+            f32 flat;
+
+            basis.m[0][0] = view->camera.right.x;
+            basis.m[0][1] = view->camera.right.y;
+            basis.m[0][2] = view->camera.right.z;
+            basis.m[0][3] = zero;
+            basis.m[1][0] = view->camera.up.x;
+            basis.m[1][1] = view->camera.up.y;
+            basis.m[1][2] = view->camera.up.z;
+            basis.m[1][3] = zero;
+            basis.m[2][0] = view->camera.forward.x;
+            basis.m[2][1] = view->camera.forward.y;
+            basis.m[2][2] = view->camera.forward.z;
+            basis.m[2][3] = zero;
+            basis.m[3][0] = zero;
+            basis.m[3][1] = zero;
+            basis.m[3][2] = zero;
+            basis.m[3][3] = 1.0f;
+            flat = stick.z;
+            stick.y = flat;
+            stick.z = zero;
+            RotatePoint(out, &stick, basis.m);
+            out->y = 0.0f;
+            if (NormalizeVec3(out) > 1e-07f) {
+                return 1;
+            }
+        }
+        i++;
+    } while (i < 2);
+    return 0;
+}
+
+/**
+ * @note Address: 0x80006AA4
+ * @note Size: 0x498
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Uses stocked item `kind` (1-18, the g_stockedItemTable* order: 1 Frog-Fuel
+ * ... 6 FlyDar, 11 Fly-Bye ...) on the active player's frog; returns 1 when it
+ * takes effect. Called from the throw-result item menu (ThrowResult.c) with
+ * PlayerState.stockedItems[slot], which already holds item + 1.
+ *
+ * An item already in effect (level->activeItem >= 0) is finished first:
+ * 5 restores a saved value, 4/12 recompute the sweep speed, and the item
+ * icon actor (level->itemIcon) is unlinked. Items 1-3 (the Fuel items) lower
+ * the frog's preset.color by 2, 4 or down to 3 and recompute the sweep speed;
+ * they do nothing on a model-kind-0xB frog. Every other item attaches the item
+ * icon actor to the frog, showing the shape of g_actorTable[kind + 0x12A],
+ * and stays in effect as level->activeItem = kind, which the gameplay code
+ * tests (e.g. FrogInFlyReach in Fly.c: FlyDar widens a fly's reach, Fly-Bye
+ * turns it off). 4/12 (Jump-Pump, Frocket) also speed the sweep up 1.3 times.
+ *
+ * Real struct shapes past the fields used are unconfirmed - kept as raw offset
+ * casts.
+ */
+s32 UseStockedItem(s32 kind) {
+    LevelData *level = g_levelData;
+    PlayerState *rec = &level->playerStates[level->activePlayer];
+
+    if ((kind != 1) && (kind != 2) && (kind != 3)) {
+        s32 pending = level->activeItem;
+        if (pending >= 0) {
+            switch (pending) {
+            case 5:
+                level->sweep.sideAccel = level->savedSideAccel;
+                break;
+            case 12:
+            case 4:
+                level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+                level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
+                /* Re-read `level->activeItem` fresh here rather than reusing
+                 * `pending` - r0 (which holds `pending` across the
+                 * switch dispatch above) is caller-saved and doesn't
+                 * survive the `CalcProjectileSpeed` call, so keeping this as
+                 * the SAME named local forces the compiler to spill it
+                 * into an extra callee-saved register (confirmed via
+                 * ground-truth disasm: retail reloads via a fresh `lwz`
+                 * here instead). */
+                if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
+                    level->sweep.speed *= 1.3f;
+                }
+                level->sweep.maxSpeed = level->sweep.speed;
+                break;
+            }
+            level->activeItem = -1;
+            /* Retail re-reads `level->itemIcon` fresh at every single use
+             * below (confirmed via ground-truth disasm: 3 separate lwz
+             * of the same address, not one cached register) rather than
+             * caching it in a local - this holds throughout the WHOLE
+             * function, which is what lets `kind` stay resident in one
+             * register (r29 in retail) the entire time instead of
+             * needing a second callee-saved register. */
+            *(u32 *) ((u8 *) (level->itemIcon) + 0x10) |= 0x20000040;
+            UnlinkPoolNode(level->itemIcon);
+            LinkPoolNode(NULL, level->itemIcon);
+        }
     }
 
-    SetDvdReadMode(1);
-
-    switch (level->subState) {
-    case 8:
-        /* Real disasm re-reads g_levelData fresh here rather than reusing
-         * the local `level` - the "don't cache a nested pointer field" tell
-         * recurring elsewhere in this project. */
-        courseIndex = g_levelData->courseIndex;
-        switch (courseIndex) {
-        case 0x1C:
-            tableIndex = 4;
-            break;
-        case 0x1D:
-            tableIndex = 0;
-            break;
-        default:
-            tableIndex = (courseIndex - 8) / 4;
-            break;
+    {
+        Actor *channel = rec->frog;
+        RenderSlotExtraData *target = channel->extraData;
+        if ((target->modelKind == 0xB) && (((u32) (kind - 1) <= 1U) || (kind == 3))) {
+            return 1;
         }
+    }
 
-        level->introCatalog = LoadDvdAssetEntry(&g_courseIntroCatPaths[tableIndex], &assetSize);
-        if (level->introCatalog != NULL) {
-            break;
+    /* No separate range pre-check here - retail's switch generates its
+     * own bounds test for the jumptable, and adding a redundant outer
+     * `if (kind <= 17)` guard compiles to a genuine DUPLICATE `bgt`
+     * (confirmed via ground-truth disasm) that retail doesn't have. */
+    switch (kind) {
+    case 1:
+        /* Retail re-reads `rec->preset.color` fresh via `lbz` before every
+         * check/decrement instead of caching it in a local (same
+         * "don't cache a scalar field" pattern as the `node` fix
+         * above) - a cached local here computes the 2nd decrement as
+         * `c-2` directly from the pre-decrement value instead of
+         * re-reading the just-stored result. */
+        if (rec->preset.color != 0) {
+            rec->preset.color -= 1;
+            if (rec->preset.color != 0) {
+                rec->preset.color -= 1;
+            }
+            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+            level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
+            if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
+                level->sweep.speed *= 1.3f;
+            }
+            level->sweep.maxSpeed = level->sweep.speed;
+            {
+                Actor *channel = rec->frog;
+                SetThrowKindTexture(channel, channel->extraData);
+            }
+            return 1;
         }
-        level->subState = 9;
+        break;
+    case 2:
+        if (rec->preset.color != 0) {
+            rec->preset.color -= 1;
+            if (rec->preset.color != 0) {
+                rec->preset.color -= 1;
+                if (rec->preset.color != 0) {
+                    rec->preset.color -= 1;
+                    if (rec->preset.color != 0) {
+                        rec->preset.color -= 1;
+                    }
+                }
+            }
+            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+            level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
+            if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
+                level->sweep.speed *= 1.3f;
+            }
+            level->sweep.maxSpeed = level->sweep.speed;
+            {
+                Actor *channel = rec->frog;
+                SetThrowKindTexture(channel, channel->extraData);
+            }
+            return 1;
+        }
+        break;
+    case 3:
+        if (rec->preset.color >= 4U) {
+            rec->preset.color = 3;
+            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+            level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
+            if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
+                level->sweep.speed *= 1.3f;
+            }
+            level->sweep.maxSpeed = level->sweep.speed;
+            {
+                Actor *channel = rec->frog;
+                SetThrowKindTexture(channel, channel->extraData);
+            }
+            return 1;
+        }
+        break;
+    case 5:
+        /* Retail physically places this store OUT OF LINE (right after
+         * case 3's own body) and jumps into the shared dispatch body
+         * below with an explicit branch, while the case 4/12 scaling
+         * code (below) sits immediately adjacent to that shared body
+         * and falls into it with no branch at all - so the two must
+         * swap physical/source position from a naive top-to-bottom
+         * case-value order to reproduce that layout (confirmed via
+         * ground-truth disasm: case 5's store is placed after case 3,
+         * ending in an unconditional `b`, and case 4/12's scale code
+         * falls straight through with no branch). Also a raw `u32`
+         * word copy here (not `f32`) - retail compiles this specific
+         * direction as `lwz`/`stw`, not `lfs`/`stfs` (the OTHER
+         * direction, in the pending-restore switch above, IS a real
+         * float load/store as-is). */
+        *(u32 *) &level->savedSideAccel = *(u32 *) &level->sweep.sideAccel;
+        goto case4_12;
+    case 4:
+    case 12:
+        level->sweep.speed *= 1.3f;
+        level->sweep.maxSpeed = level->sweep.speed;
         /* fallthrough */
+    case 6:
+    case 7:
+    case 8:
     case 9:
-        level->introCatalog = LoadDvdAssetEntry(&g_courseIntroCatPaths[6], &assetSize);
+    case 10:
+    case 11:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case4_12:
+        if (SnapActorToAttachPoints(rec->frog, level->itemIcon) != 0) {
+            /* Same "always re-read fresh" pattern as above - retail
+             * reloads `level->itemIcon` independently for each of these
+             * uses (confirmed: separate `lwz` at every site, even
+             * across statements with no intervening call), except the
+             * final block below where one load feeds several
+             * immediately-following field stores with nothing else in
+             * between. */
+            UnlinkPoolNode(level->itemIcon);
+            LinkPoolNode(rec->frog, level->itemIcon);
+            level->activeItem = kind;
+            {
+                Actor *slot = g_actorTable[kind + 0x12A];
+                *(u16 *) ((u8 *) (level->itemIcon) + 0x14) = slot->param2;
+            }
+            level->itemIcon->flags &= 0xDFFFFFBF;
+            {
+                Actor *node = level->itemIcon;
+                u16 idx = node->shapeIndex;
+                ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
+
+                node->extentMin.x = shape->min.x;
+                node->extentMin.y = shape->min.y;
+                node->extentMin.z = shape->min.z;
+                node->extentMax.x = shape->max.x;
+                node->extentMax.y = shape->max.y;
+                node->extentMax.z = shape->max.z;
+            }
+            return 1;
+        }
         break;
     }
+    return 0;
+}
 
-    SetSyncDvdRead();
-    level->workerThread = CreateWorkerThread(level);
-    ResumeWorkerThread(level);
+/**
+ * @note Address: 0x80006A7C
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ *
+ * Ends stocked item `id` if it is the active one (g_levelData->activeItem,
+ * set by UseStockedItem): sets it to -1 and returns 1; otherwise returns 0.
+ * ResetWalkerForLaunch ends Super-Spring (9) this way.
+ */
+s32 CancelActiveItem(s32 id) {
+    if (g_levelData->activeItem == id) {
+        g_levelData->activeItem = -1;
+        return 1;
+    }
+    return 0;
+}
 
-    colorStart.c = kFadeInStart;
-    colorEnd.c = kFadeInEnd;
-    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
+/**
+ * @note Address: 0x80006A30
+ * @note Size: 0x4C
+ * @note Match: 100% (fuzzy)
+ *
+ * Adds `delta` to the active player's counts[index], unless the sum
+ * would pass 0xFFFF; an index outside [0, 3) does nothing.
+ */
+void AddPlayerSlotCounterDelta(s32 index, s32 delta) {
+    PlayerState *player = &g_levelData->playerStates[g_levelData->activePlayer];
+    s32 sum;
 
-    g_screenFadeOverlay.flags |= 1;
-    g_textClearColor = 0;
-    g_frameTimeNeedsReset = 1;
+    if (index >= 3) {
+        return;
+    }
+    if (index < 0) {
+        return;
+    }
+
+    sum = player->counts[index] + delta;
+    if (sum > 0xFFFF) {
+        return;
+    }
+    player->counts[index] = (s16) sum;
+}
+
+/**
+ * @note Address: 0x800069F4
+ * @note Size: 0x3C
+ * @note Match: 100% (fuzzy)
+ *
+ * Adds `delta` to the active player's distances[index]; an index outside
+ * [0, 2) does nothing.
+ */
+void AddPlayerSlotFloatDelta(s32 index, f32 delta) {
+    PlayerState *player = &g_levelData->playerStates[g_levelData->activePlayer];
+
+    if (index >= 2) {
+        return;
+    }
+    if (index < 0) {
+        return;
+    }
+
+    player->distances[index] = player->distances[index] + delta;
+}
+
+/**
+ * @note Address: 0x80006888
+ * @note Size: 0x16C
+ * @note Match: 100% (fuzzy)
+ *
+ * A getter over the level data for the event scripts: `kind` picks the
+ * value (0-19) and `player` is the player index some of them read.
+ * Returns 0 for a kind out of range.
+ */
+s32 GetLevelDataValue(s32 kind, s32 player) {
+    LevelData *level = g_levelData;
+    s32 result = 0;
+
+    switch (kind) {
+    case 0:
+        result = level->finishBonus;
+        break;
+    case 1:
+        result = level->subState;
+        break;
+    case 2:
+        result = level->phaseStep;
+        break;
+    case 3:
+        result = level->turnsTaken + 1;
+        break;
+    case 4:
+        result = (s32) level->playerStates[level->activePlayer].parts[0];
+        break;
+    case 17:
+        result = (s32) level->playerStates[level->activePlayer].parts[1];
+        break;
+    case 18:
+        result = (s32) level->playerStates[level->activePlayer].parts[2];
+        break;
+    case 5:
+        result = (s32) level->playerStates[level->activePlayer].frog;
+        break;
+    case 6:
+        result = ((RenderSlotExtraData *) level->playerStates[player].parts[0]->extraData)->modelKind;
+        break;
+    case 7:
+        result = ((RenderSlotExtraData *) level->playerStates[level->activePlayer].frog->extraData)->modelKind;
+        break;
+    case 8:
+        result = level->playMode;
+        break;
+    case 9:
+        result = level->startZone + 1;
+        break;
+    case 10:
+        result = level->aimZone + 1;
+        break;
+    case 11:
+        result = level->playerStates[level->activePlayer].strokeIndex;
+        break;
+    case 12:
+        result = level->playerStates[player].finished;
+        break;
+    case 13:
+        result = level->playerStates[player].score;
+        break;
+    case 14:
+        result = level->playerCount;
+        break;
+    case 15:
+        result = level->activePlayer;
+        break;
+    case 16:
+        result = level->playerStates[player].padSlotIndex == -1;
+        break;
+    case 19:
+        result = level->playerStates[player].controlScheme;
+        break;
+    }
+    return result;
+}
+
+/**
+ * @note Address: 0x8000684C
+ * @note Size: 0x3C
+ * @note Match: 100% (fuzzy)
+ *
+ * If g_levelData's own `+4` flags word already has bit 0x800 OR bit
+ * 0x20 set, returns immediately (already flagged, nothing to do).
+ * Otherwise increments a sticky byte counter at g_levelData+0x85F2,
+ * and once it reaches 3, sets flags bit 0x20. Reads as an error/retry
+ * counter that becomes "sticky" after 3 occurrences.
+ */
+void IncrementStickyErrorCounter(void) {
+    /* LevelData.flags (+4) and field85F2; typed access renumbers this unit's
+     * constant labels, which objdiff scores against the callers' relocations */
+    u8 *level = (u8 *) g_levelData;
+    u32 flags = *(u32 *) (level + 4);
+    s32 count;
+
+    if ((flags & 0x820) != 0) {
+        return;
+    }
+
+    count = *(u8 *) (level + 0x85F2) + 1;
+    *(u8 *) (level + 0x85F2) = count;
+
+    if ((u8) count < 3) {
+        return;
+    }
+
+    *(u32 *) (level + 4) = *(u32 *) (level + 4) | 0x20;
+}
+
+/**
+ * @note Address: 0x800065CC
+ * @note Size: 0x284
+ * @note Match: 97.81% (fuzzy)
+ *
+ * Points the active player's aim at `target`: the point is kept as
+ * `aimPoint` and the flat unit direction to it from `aimFrom` as `aimDir`,
+ * which becomes the facing of the active player's frog; the rest of its basis
+ * is rebuilt from that (side = up x facing, up = facing x side). Its aim marker
+ * parts are put back in place (the marker too unless the aim target is locked,
+ * flag 1). The view then follows: in view status 1 the eye goal is put on the
+ * line behind the frog at the eye's current distance and the view is flagged
+ * 2; in status 3 the arc-chase eye point is kept on that line likewise, with
+ * its height left alone. Other statuses are left as they are.
+ *
+ * NonMatching: register numbering only. Every saved GPR/FPR comes out in the
+ * reverse order of retail's (levelData r28, view r29, rec r30, frog r31).
+ */
+void PointAimAt(Vec *target) {
+    LevelData *lv = g_levelData;
+    PlayerState *rec;
+    SceneView *view;
+    Actor *frog;
+
+    lv->aimPoint = *target;
+    ComputeNormalizedXZDelta(&lv->aimDir, &lv->aimFrom, &lv->aimPoint);
+    view = g_scene->activeView;
+    rec = &lv->playerStates[lv->activePlayer];
+    frog = rec->frog;
+    frog->rot[2] = lv->aimDir;
+    CrossVec(&frog->rot[1], &frog->rot[2], &frog->rot[0]);
+    NormalizeVec3(&frog->rot[0]);
+    CrossVec(&frog->rot[2], &frog->rot[0], &frog->rot[1]);
+    NormalizeVec3(&frog->rot[1]);
+    if (!(lv->flags & 1)) {
+        PlaceAimTurnChildActors(rec, frog, rec->catapult);
+    } else {
+        PlaceAimTurnChildActors(rec, frog, NULL);
+    }
+    switch (view->status) {
+    case 3: {
+        f32 keep = view->unk350.y;
+        Vec delta;
+
+        view->unk350.y = frog->pos.y;
+        SubVec(&delta, &view->unk350, &frog->pos);
+        ScaleAddVec(&view->unk350, &frog->rot[2], -ComputeDistance3D(&delta.x), &frog->pos);
+        view->unk350.y = keep;
+        break;
+    }
+    case 1: {
+        Vec delta;
+
+        SubVec(&delta, &view->camera.eye, &frog->pos);
+        ScaleAddVec(&view->eyeGoal, &frog->rot[2], -ComputeDistance3D(&delta.x), &frog->pos);
+        view->eyeGoal.y = view->camera.eye.y;
+        view->unk2F1 = view->unk2F1 | 2;
+        break;
+    }
+    }
+}
+
+/**
+ * @note Address: 0x80006414
+ * @note Size: 0x1B8
+ * @note Match: 100% (fuzzy)
+ *
+ * Swaps `newFrog` in as the active player's frog and returns the old one.
+ * The new frog takes the old one's position and orientation, and the
+ * player's preset is reloaded from `g_playerKindPresets[kind]` (keeping strokeIndex as
+ * the throw kind for kind 0xB, otherwise resetting it to 3). The old frog is
+ * hidden and the new one shown; the new frog's extra data takes the preset's
+ * scale (halved on courses 0x18-0x1C) and the old frog's flags, pose and
+ * animation.
+ */
+Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
+    /* Retail evaluates this comparison FIRST, before `kind` gets
+     * multiplied into a table offset below - the condition-code result
+     * stays live in cr0 across the whole function body, letting the
+     * register holding `kind` be freed for reuse by the multiply. */
+    s32 isKindB = (kind == 0xB);
+    LevelData *level = g_levelData;
+    PlayerKindPreset *preset = &g_playerKindPresets[kind];
+    PlayerState *rec = &level->playerStates[level->activePlayer];
+    Actor *oldFrog = rec->frog;
+
+    newFrog->pos = oldFrog->pos;
+    newFrog->rot[0] = oldFrog->rot[0];
+    newFrog->rot[1] = oldFrog->rot[1];
+    newFrog->rot[2] = oldFrog->rot[2];
+
+    rec->frog = newFrog;
+    rec->preset = *preset;
+
+    /* Retail physically duplicates the store to +0x67 in both arms
+     * instead of sharing one store after a ternary/merge point (see
+     * kero_branch_duplication_pattern) - real disasm shows lbz+stb in
+     * one arm and li+stb in the other, not lbz/li converging on one
+     * shared stb. */
+    if (isKindB) {
+        rec->preset.color = rec->strokeIndex;
+    } else {
+        rec->preset.color = 3;
+    }
+
+    newFrog->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
+    oldFrog->flags |= ACTOR_FLAG_DISABLED | 0x40;
+
+    {
+        RenderSlotExtraData *newExtra = newFrog->extraData;
+        RenderSlotExtraData *oldExtra = oldFrog->extraData;
+
+        newExtra->scale = rec->preset.params[0];
+        if ((level->courseIndex >= 0x18) && (level->courseIndex < 0x1D)) {
+            newExtra->scale *= 0.5f;
+        }
+
+        newExtra->flags = oldExtra->flags;
+        newExtra->pose = oldExtra->pose;
+        newExtra->unk7B = oldExtra->unk7B;
+        SwitchAnimChannel(newFrog, oldExtra->animIndex);
+        newExtra->animSpeed = oldExtra->animSpeed;
+    }
+
+    return oldFrog;
+}
+
+/**
+ * @note Address: 0x800063F8
+ * @note Size: 0x1C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Sets the active player's field7E (LevelData +0x92) to 1.
+ */
+void SetCurrentSlotFlag0x92(void) {
+    PlayerState *rec = &g_levelData->playerStates[g_levelData->activePlayer];
+    rec->field7E = 1;
+}
+
+/**
+ * @note Address: 0x800063B4
+ * @note Size: 0x44
+ * @note Match: 100% (fuzzy)
+ *
+ * Reads `g_levelData`'s own byte at +0x85f0. Returns 0 if it's exactly 0x1d,
+ * 4 if it's exactly 0x1c, otherwise `(byte - 8) / 4` (signed division). Real
+ * field name/purpose unconfirmed.
+ */
+s32 GetCoursePlanetIndex(void) {
+    s32 byte = g_levelData->courseIndex;
+
+    switch (byte) {
+    case 0x1c:
+        return 4;
+    case 0x1d:
+        return 0;
+    }
+    return (byte - 8) / 4;
+}
+
+/**
+ * @note Address: 0x80006360
+ * @note Size: 0x54
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Fades `g_screenFadeOverlay` from `g_messageDimColor` to `g_messageDimClearColor`
+ * (Champion mode's fade colors, same pair game/StrokePlayLevelState.c's
+ * own DismissLevelMessageOnStart uses), kind 2, over a duration/
+ * depth pair of pooled constants, then sets its easing type to 2. Was
+ * previously unclaimed, address-contiguous right before this file's
+ * own GetCoursePlanetIndex; no real caller found via static analysis.
+ */
+void StartChampionFade(void) {
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &g_messageDimColor, &g_messageDimClearColor, 0.2f, 0.1f);
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
+}
+
+/**
+ * @note Address: 0x800062DC
+ * @note Size: 0x84
+ *
+ * Whether this frame's per-substate dispatch should wait on the level
+ * message: returns 0 (run the dispatch) if the active player (`ctx[0xE]`)
+ * has no pad slot, if that pad holds the reset combo START+X+B (which also
+ * sets g_resetButtonPressed), or if the substate `ctx[0]` is one of the
+ * terminal states 5, 7, 8, 9 or 0xA; otherwise returns the message-pending
+ * byte `ctx[0x8618]`. game/LevelStateUpdate.c has the same checks inlined
+ * rather than calling this.
+ *
+ * NonMatching: retail forms the player record's address before loading
+ * padSlotIndex (ours indexes with lbzx), and tests the terminal states one
+ * at a time where MWCC merges 9 and 0xA into a range check.
+ */
+s32 IsLevelMessageHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {
+    PlayerState *player = &level->playerStates[level->activePlayer];
+    s8 activeSlot = player->padSlotIndex;
+
+    if (activeSlot == -1) {
+        return 0;
+    }
+    if ((pad->held & (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B))
+            == (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) {
+        g_resetButtonPressed = TRUE;
+        return 0;
+    }
+    if (level->subState == 9 || level->subState == 0xA || level->subState == 5 || level->subState == 7 || level->subState == 8) {
+        return 0;
+    }
+    return level->messageShown;
+}
+
+/**
+ * @note Address: 0x8000623C
+ * @note Size: 0xA0
+ *
+ * If the level message hasn't been shown yet (`ctx[0x8619]` clear) and
+ * START was just pressed, clears the message-pending flag `ctx[0x8618]` and
+ * fades g_screenFadeOverlay out from the message dim (30% black)
+ * to clear (g_messageDimColor -> g_messageDimClearColor, kind 2, easing type 2).
+ *
+ * NonMatching: retail leaves the early return through a separate `b`.
+ */
+void DismissLevelMessageOnStart(LevelData *level, PadSlot *activePad) {
+    GetLanguage();
+
+    if ((s32) level->messageKind != 0) {
+        return;
+    }
+    if (activePad->trg & PAD_BUTTON_START) {
+        level->messageShown = 0;
+        OnLevelMessageClosed(0);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &g_messageDimColor, &g_messageDimClearColor, 0.2f, 0.1f);
+        SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
+    }
+}
+
+/**
+ * @note Address: 0x80006238
+ * @note Size: 0x4
+ *
+ * The init/update/exit target of g_gameStates' sentinel entry
+ * (GAME_STATE_COUNT, see include/game/GameState.h) - all three slots.
+ */
+void NoStateHandler(void) {
 }

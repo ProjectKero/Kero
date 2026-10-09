@@ -2,6 +2,19 @@
 #include "game/SoundSystem.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 
+void KeyOffSfxVoice(SND_VOICEID vid) {
+    ForwardToSndFXKeyOff(vid);
+}
+
+void RemoveActorSoundEmitter(Actor *actor) {
+    ForwardToSndRemoveEmitter((SND_EMITTER *) ((u8 *) actor->extraData + 4));
+}
+
+void UpdateSceneSoundListener(Scene *scene) {
+    SceneView *view = scene->activeView;
+
+    UpdateSoundListener(view, &view->camera.eye, &view->camera.forward, &view->camera.up, scene->frameDt);
+}
 
 /**
  * @note Address: 0x800CBD38
@@ -33,18 +46,4 @@
  */
 void RemoveSoundListenerThunk(void) {
     RemoveSoundListener();
-}
-
-void UpdateSceneSoundListener(Scene *scene) {
-    SceneView *view = scene->activeView;
-
-    UpdateSoundListener(view, &view->camera.eye, &view->camera.forward, &view->camera.up, scene->frameDt);
-}
-
-void RemoveActorSoundEmitter(Actor *actor) {
-    ForwardToSndRemoveEmitter((SND_EMITTER *) ((u8 *) actor->extraData + 4));
-}
-
-void KeyOffSfxVoice(SND_VOICEID vid) {
-    ForwardToSndFXKeyOff(vid);
 }

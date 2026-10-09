@@ -130,85 +130,6 @@ TexturedRect g_jpTitleOptionsRects[0x17] = {
     { 255, 398, 383, 438, 0, 11264, 8192, 12970 },
 };
 
-/**
- * @note Address: 0x80081D94
- * @note Size: 0x41C
- * @note Match: 96.25% (fuzzy)
- *
- * Draws the JP title screen over the gradient backdrop with the scrolling
- * tiled background. Phases other than 5 show the main menu: the title banner
- * and three rows, the highlighted row drawn pulsed (its rectangle scaled about
- * its centre by 1.2f) instead of from the plain row rectangles, then
- * the footer strip. Phase 5 shows the options menu: for each of the three
- * options the label and the on/off pair (the lit one chosen by the toggle),
- * the cursor bar at the highlighted option, and the three toggle markers.
- */
-void DrawJpTitleState(JpTitleState *ctx) {
-    TexturedRect *row;
-    s32 i;
-
-    DrawFullscreenGradientQuad(0xA7D7FFFF, 0x12F2D2FF);
-    BindTextTexture(ctx->tex[ctx->phase == 5].boundIndex);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    FlushChannelState();
-
-    /* Retail compares the phase byte as a signed int here (cmpwi); the phase
-     * handlers compare it unsigned (cmplwi). */
-    if ((s32) ctx->phase != 5) {
-        TexturedRect banner;
-
-        DrawTiledScrollBackground(&g_jpTitleMenuRects[0], 1, ctx->wrapCounter, 0x80, 0x40);
-        DrawQuad(&g_jpTitleMenuRects[1], 1);
-
-        for (i = 0, row = &g_jpTitleMenuRects[0]; i < 3; i++, row++) {
-            if (i == ctx->menuIndex) {
-                TexturedRect *lit = &row[5];
-                TexturedRect pulsed;
-                f32 centerX = 0.5f * (f32) (lit->x1 + lit->x0);
-                f32 centerY = 0.5f * (f32) (lit->y1 + lit->y0);
-
-                pulsed.x0 = (s16) (1.2f * ((f32) lit->x0 - centerX) + centerX);
-                pulsed.x1 = (s16) (1.2f * ((f32) lit->x1 - centerX) + centerX);
-                pulsed.y0 = (s16) (1.2f * ((f32) lit->y0 - centerY) + centerY);
-                pulsed.y1 = (s16) (1.2f * ((f32) lit->y1 - centerY) + centerY);
-                pulsed.u0 = lit->u0;
-                pulsed.v0 = lit->v0;
-                pulsed.u1 = lit->u1;
-                pulsed.v1 = lit->v1;
-                DrawQuad(&pulsed, 1);
-            } else {
-                DrawQuad(&row[2], 1);
-            }
-        }
-
-        DrawQuad(&g_jpTitleMenuRects[8], 1);
-        banner = g_jpTitleMenuRects[9];
-        banner.x1 = banner.x0 + 0x180;
-        DrawQuad(&banner, 1);
-        DrawQuad(&g_jpTitleMenuRects[10], 1);
-        return;
-    }
-
-    DrawTiledScrollBackground(&g_jpTitleOptionsRects[0], 1, ctx->wrapCounter, 0x70, 0x38);
-    DrawQuad(&g_jpTitleOptionsRects[1], 1);
-
-    for (i = 0; i < 3; i++) {
-        s32 lit = ctx->option[i] != 0;
-
-        DrawQuad(&g_jpTitleOptionsRects[2 + i], 1);
-        DrawQuad(&g_jpTitleOptionsRects[5 + i * 4 + lit], 1);
-        DrawQuad(&g_jpTitleOptionsRects[7 + i * 4 + (lit == 0)], 1);
-    }
-
-    DrawQuadOffsetY(&g_jpTitleOptionsRects[20], 1, ctx->optionIndex * 0x28);
-    DrawQuadOffsetXY(&g_jpTitleOptionsRects[21], 1, ctx->option[0] != 0 ? 0x11E : 0x1B2, 0xA8);
-    DrawQuadOffsetXY(&g_jpTitleOptionsRects[21], 1, ctx->option[1] != 0 ? 0x11E : 0x1B2, 0xD0);
-    DrawQuadOffsetXY(&g_jpTitleOptionsRects[21], 1, ctx->option[2] != 0 ? 0x11E : 0x1B2, 0xF8);
-    DrawQuad(&g_jpTitleOptionsRects[22], 1);
-}
-
 /* The three options-menu toggles, as the save slot keeps them: the sound
  * mode byte (toggle 0 is set when it reads 0), and bits 1 and 2 of the
  * slot's flags (toggles 1 and 2). */
@@ -236,303 +157,121 @@ static inline void OpenJpTitleMenuWidget(JpTitleState *ctx, s32 y) {
 }
 
 /**
- * @note Address: 0x800821B0
- * @note Size: 0x2C4
- * @note Match: 100.00% (fuzzy)
+ * @note Address: 0x80082D30
+ * @note Size: 0x19C
+ * @note Match: 90.68% (fuzzy)
  *
- * The title screen's options menu (phase 5): three on/off rows. On entry it
- * opens the text panel, seeds the three toggles from the save slot's sound
- * mode and flags, and starts on the first row. Up/down (pad bits 0x100008 /
- * 0x200004) move the highlight with wrap-around, the confirm/direction bits
- * 0xC00003 flip the highlighted toggle, and A or B (0x300) close the menu:
- * A (not B, 0x200) stores the toggles back into the save slot and applies
- * them (sound mode, ambient channel, rumble). Returns the phase to switch to
- * (0 on closing) or -1 to stay; plays the cursor, toggle or close sound.
+ * Init handler for game state 12 (the JP title screen) - allocates+zeroes a
+ * 0x38-byte context (Z_Malloc, stored to g_jpTitleState, freed by
+ * game/ExitJpTitleState.c's own ExitJpTitleState above),
+ * resets the scene/font atlases, unconditionally calls the same
+ * 0-arg FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords pair that function's own exit path also
+ * calls, forces synchronous DVD reads while loading the state's own
+ * asset via LoadDvdAssetEntry (registering up to 2 sub-images into the
+ * message texture cache via FlushTextureCacheEntry if the
+ * load succeeded), applies a sound-mode flag (from the current save
+ * slot's own SaveSlotData.flags bit 1) via SetIndirectWord, sets up the
+ * shared g_screenFadeOverlay fade-in (same SetScreenFadeOverlayThresholds
+ * kind=1 {0,0,0,1}->{0,0,0,0} pattern as the newly-landed
+ * InitSoundTestState/InitHolePreviewState, this time with
+ * e=1.0/f=0.5), and resets the ambient sound channel; finally marks a
+ * global "JP title active" byte.
+ *
+ * NonMatching: every confirmed-named callee/global matches disasm
+ * exactly; the DVD-asset blob's own +4/+8/+0xc field layout forwarded to
+ * FlushTextureCacheEntry isn't independently understood (same
+ * class of opaque-cluster-internal gap this project already accepts
+ * elsewhere) - not chased further.
  */
-s32 UpdateJpTitleOptionsPhase(void *ctx_, PadSlot *pad, f32 dt) {
-    JpTitleState *ctx = (JpTitleState *) ctx_;
-    s32 sound = -1;
-    s32 next;
+void InitJpTitleState(void) {
+    JpTitleState *blob = Z_Malloc(sizeof(JpTitleState));
+    s32 assetSize;
+    u8 *asset;
 
-    if (ctx->step == 0) {
-        OpenJpTitleMenuWidget(ctx, 0x139);
-        ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
-        LoadJpTitleOptions(ctx);
-        ctx->optionIndex = 0;
-        ctx->step = 1;
+    g_jpTitleState = blob;
+
+    ResetScene(g_scene);
+    ResetFontAtlases();
+
+    FreeAllWidgetRecords();
+    ReleaseAllPadTriggerPopupRecords();
+
+    memset(blob, 0, sizeof(JpTitleState));
+
+    SetDvdReadMode(1);
+    asset = (u8 *) LoadDvdAssetEntry(&g_modeSelCatPath, &assetSize);
+    SetSyncDvdRead();
+
+    if (asset != NULL) {
+        TextureCatalog *catalog = (TextureCatalog *) asset;
+        u32 off1 = catalog->offsets[0];
+        u32 off2 = catalog->offsets[1];
+        u32 off3 = catalog->offsets[2];
+
+        FlushTextureCacheEntry(&blob->tex[0], asset + off1, off2 - off1, 0x430);
+        FlushTextureCacheEntry(&blob->tex[1], asset + off2, off3 - off2, 0x430);
     }
+    blob->asset = asset;
+
+    SetIndirectWord(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
 
     {
-        s32 old = ctx->optionIndex;
-        s32 index = old;
-
-        if (pad->trg & 0x100008) {
-            index = old - 1;
-            if (index < 0) {
-                index = 2;
-            }
-        }
-        if (pad->trg & 0x200004) {
-            index += 1;
-            if (index > 2) {
-                index = 0;
-            }
-        }
-        if (index != old) {
-            ctx->optionIndex = index;
-            sound = 0x177;
-        }
-    }
-
-    if (pad->trg & 0xC00003) {
-        sound = 0x178;
-        ctx->option[ctx->optionIndex] = ctx->option[ctx->optionIndex] == 0;
-    }
-
-    next = -1;
-    if (pad->trg & 0x300) {
-        ToggleRecordFlagAndTeardown(ctx->widget);
-        ctx->widget = NULL;
-        ClearPadSlotFlags(1);
-        if (g_currentSaveSlot != NULL && !(pad->trg & 0x200)) {
-            if (ctx->option[0] != 0) {
-                g_currentSaveSlot->flags |= 1;
-                ForwardOneArgToSetSoundModeByte(0);
-            } else {
-                g_currentSaveSlot->flags &= ~1;
-                ForwardOneArgToSetSoundModeByte(1);
-            }
-            if (ctx->option[1] != 0) {
-                if (!(g_currentSaveSlot->flags & 2)) {
-                    SetAmbientSoundChannel(0, 3);
-                }
-                g_currentSaveSlot->flags |= 2;
-            } else {
-                g_currentSaveSlot->flags &= ~2;
-            }
-            if (ctx->option[2] != 0) {
-                g_currentSaveSlot->flags |= 4;
-            } else {
-                g_currentSaveSlot->flags &= ~4;
-            }
-            SetIndirectWord(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
-        }
-        sound = 0x179;
-        next = 0;
-    }
-
-    if (sound >= 0) {
-        PlayUISound(sound);
-    }
-    return next;
-}
-
-/**
- * @note Address: 0x80082474
- * @note Size: 0x110
- * @note Match: 100.00% (fuzzy)
- *
- * Phase 4: fades the screen out (the shared overlay used as a timer from
- * clear to opaque black) and then switches to the VS setup state.
- */
-s32 UpdateJpTitleFadeToVsSetupPhase(void *ctx_, PadSlot *pad, f32 dt) {
-    JpTitleState *ctx = (JpTitleState *) ctx_;
-
-    if (ctx->step == 0) {
         AlignedColor4f colorStart;
         AlignedColor4f colorEnd;
 
-        colorStart.c = kFadeToVsSetupStart;
-        colorEnd.c = kFadeToVsSetupEnd;
+        colorStart.c = kFadeInStart;
+        colorEnd.c = kFadeInEnd;
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
+    }
 
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, SCREEN_FADE_OVERLAY_KIND_TIMER, &colorStart.c, &colorEnd.c, 0.5f, 0.1f);
-        SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-        ctx->step = 1;
-    }
-    if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
-        g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-        g_nextGameStateIndex = GAME_STATE_VS_SETUP;
-    }
-    return -1;
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
+    g_fadeState.phase = 0;
+
+    SetAmbientSoundChannel(0, 3);
+
+    g_frameTimeNeedsReset = 1;
 }
 
-/**
- * @note Address: 0x80082584
- * @note Size: 0x1AC
- * @note Match: 100.00% (fuzzy)
- *
- * Phases 2 and 3: plays a full-screen movie. Step 0 only advances; step 1
- * creates the movie, silences the ambient channel, opens the movie for the
- * phase (phase 2 plays the first path, the other the one at index 0x12) and
- * starts it; step 2 waits for it to stop, then closes it and starts the
- * game: phase 2 begins a level through the Champion/Stroke Play preset
- * event, the other returns to the world hub with the saved hole cleared and
- * bit 0x40 of the slot's byte at +0x42 set. Never changes phase itself.
- */
-s32 UpdateJpTitleMoviePhase(void *ctx_, PadSlot *pad, f32 dt) {
-    JpTitleState *ctx = (JpTitleState *) ctx_;
-
-    switch (ctx->step) {
-    case 0:
-        ctx->step = 1;
-        break;
-    case 1:
-        ctx->movie = CreateMovie();
-        if (ctx->movie != NULL) {
-            SetAmbientSoundChannel(0, 0);
-            SetMovieDrawRect(ctx->movie, 0, 0, 0x280, 0x1E0);
-            if (OpenMovie(ctx->movie, &g_moviePaths[ctx->phase == 2 ? 0 : 0x12], 0, 0) != 0) {
-                PlayMovie(ctx->movie);
-            }
-        }
-        ctx->step = ctx->step + 1;
-        break;
-    case 2:
-        UpdateMovieState(ctx->movie, dt);
-        /* Retail compares the movie state as a signed int here (cmpwi), while Movie.c
-         * itself compares it unsigned, so the cast is real, not a match trick. */
-        if ((s32) ctx->movie->state != MOVIE_PLAYING) {
-            CloseMovie(ctx->movie);
-            DestroyMovie(ctx->movie);
-            ctx->movie = NULL;
-            if (ctx->phase == 2) {
-                s32 argList[3];
-
-                memset(&g_levelTransitionParams, 0, sizeof(LevelTransitionParams));
-                g_currentSaveSlot->courseHole = 0;
-                argList[1] = 1;
-                argList[2] = 1;
-                OpStartChampionOrStrokePlayPreset(NULL, &argList[2]);
-            } else {
-                memset(&g_levelTransitionParams, 0, sizeof(LevelTransitionParams));
-                g_currentSaveSlot->courseHole = 0;
-                g_currentSaveSlot->championFlags |= 0x40;
-                g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-                g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
-            }
-        }
-        break;
-    }
-    return -1;
-}
+/* Real 1-arg signature confirmed via this call site (called with the
+ * state's own +0x10 field); not yet independently landed. */
+/* Real 0-arg signature CONFIRMED (2026-09-11 correction, superseding
+ * this comment's own earlier "1-arg, r3=state" guess): ground-truth
+ * disasm shows the branch target for the guarding `if` lands directly
+ * on `bl FreeAllWidgetRecords` with no register load anywhere before either
+ * this call or the following `bl ReleaseAllPadTriggerPopupRecords` - genuinely 0-arg, not a
+ * coincidental r3=state carryover from the preceding `stw`. Matches
+ * game/ExitSaveScreenState.c's own already-corrected declaration for
+ * the same 2 functions. */
 
 /**
- * @note Address: 0x80082730
- * @note Size: 0x110
- * @note Match: 100.00% (fuzzy)
+ * @note Address: 0x80082CAC
+ * @note Size: 0x84
+ * @note Match: 100% (fuzzy)
  *
- * Phase 1: the same fade-out as phase 4 (UpdateJpTitleFadeToVsSetupPhase), ending in the world
- * hub.
+ * GAME_STATE_JP_TITLE (12)'s real exit handler: if the state's own
+ * +0x10 field is non-NULL, releases it via ToggleRecordFlagAndTeardown and clears it;
+ * unconditionally calls FreeAllWidgetRecords()/ReleaseAllPadTriggerPopupRecords() (both 0-arg);
+ * resets the scene; frees the state's own +0x34 field via
+ * Z_Free if non-NULL (clearing it); frees the whole state blob
+ * via Z_Free if non-NULL; clears the state pointer.
  */
-s32 UpdateJpTitleFadeToHubPhase(void *ctx_, PadSlot *pad, f32 dt) {
-    JpTitleState *ctx = (JpTitleState *) ctx_;
-
-    if (ctx->step == 0) {
-        AlignedColor4f colorStart;
-        AlignedColor4f colorEnd;
-
-        colorStart.c = kFadeToHubStart;
-        colorEnd.c = kFadeToHubEnd;
-
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, SCREEN_FADE_OVERLAY_KIND_TIMER, &colorStart.c, &colorEnd.c, 0.5f, 0.1f);
-        SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-        ctx->step = 1;
+void ExitJpTitleState(void) {
+    if (g_jpTitleState->widget != NULL) {
+        ToggleRecordFlagAndTeardown(g_jpTitleState->widget);
+        g_jpTitleState->widget = NULL;
     }
-    if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
-        g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-        g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
+    FreeAllWidgetRecords();
+    ReleaseAllPadTriggerPopupRecords();
+    ResetScene(g_scene);
+    if (g_jpTitleState->asset != NULL) {
+        Z_Free(g_jpTitleState->asset);
+        g_jpTitleState->asset = NULL;
     }
-    return -1;
-}
-
-/**
- * @note Address: 0x80082840
- * @note Size: 0x274
- * @note Match: 100.00% (fuzzy)
- *
- * Phase 0: the title screen's main menu, three rows (continue/new game,
- * the VS entry, options). Up/down move the highlight with wrap-around and
- * refresh the panel's text; A (0x100) picks: row 0 starts the game (phase 2
- * for a fresh slot, 3 once the final course is beaten and the slot's byte
- * at +0x42 lacks bit 0x40, otherwise phase 1), row 1 goes to phase 4, row 2
- * loads the options toggles and opens the options menu (phase 5). Phases
- * other than 1 and 4 close the panel first. Returns the chosen phase or -1.
- */
-s32 UpdateJpTitleMenuPhase(void *ctx_, PadSlot *pad, f32 dt) {
-    JpTitleState *ctx = (JpTitleState *) ctx_;
-    s32 sound = -1;
-    s32 next;
-
-    if (ctx->step == 0) {
-        OpenJpTitleMenuWidget(ctx, 0x150);
-        ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
-        SetWidgetRecordText(ctx->widget, g_jpTitleMenuTexts[ctx->menuIndex]);
-        ctx->step = 1;
+    if (g_jpTitleState != NULL) {
+        Z_Free(g_jpTitleState);
     }
-
-    {
-        s32 old = ctx->menuIndex;
-        s32 index = old;
-
-        if (pad->trg & 0x100008) {
-            index = old - 1;
-            if (index < 0) {
-                index = 2;
-            }
-        }
-        if (pad->trg & 0x200004) {
-            index += 1;
-            if (index > 2) {
-                index = 0;
-            }
-        }
-        if (index != old) {
-            ctx->menuIndex = index;
-            ClearWidgetRecordText(ctx->widget);
-            SetWidgetRecordText(ctx->widget, g_jpTitleMenuTexts[index]);
-            sound = 0x177;
-        }
-    }
-
-    next = -1;
-    if (pad->trg & 0x100) {
-        switch (ctx->menuIndex) {
-        case 0: {
-            u8 flags = g_currentSaveSlot->championFlags;
-
-            if (flags == 0) {
-                next = 2;
-            } else if (g_currentSaveSlot->progress == 0xF && !(flags & 0x40)) {
-                next = 3;
-            } else {
-                next = 1;
-            }
-            break;
-        }
-        case 1:
-            next = 4;
-            break;
-        case 2:
-            LoadJpTitleOptions(ctx);
-            next = 5;
-            ctx->optionIndex = 0;
-            break;
-        }
-    }
-
-    if (next != -1) {
-        if (next != 1 && next != 4) {
-            ToggleRecordFlagAndTeardown(ctx->widget);
-            ctx->widget = NULL;
-        }
-        ClearPadSlotFlags(1);
-        sound = 0x179;
-    }
-
-    if (sound >= 0) {
-        PlayUISound(sound);
-    }
-    return next;
+    g_jpTitleState = NULL;
 }
 
 /**
@@ -656,120 +395,381 @@ void UpdateJpTitleState(s32 elapsedFrames) {
     }
 }
 
-/* Real 1-arg signature confirmed via this call site (called with the
- * state's own +0x10 field); not yet independently landed. */
-/* Real 0-arg signature CONFIRMED (2026-09-11 correction, superseding
- * this comment's own earlier "1-arg, r3=state" guess): ground-truth
- * disasm shows the branch target for the guarding `if` lands directly
- * on `bl FreeAllWidgetRecords` with no register load anywhere before either
- * this call or the following `bl ReleaseAllPadTriggerPopupRecords` - genuinely 0-arg, not a
- * coincidental r3=state carryover from the preceding `stw`. Matches
- * game/ExitSaveScreenState.c's own already-corrected declaration for
- * the same 2 functions. */
-
 /**
- * @note Address: 0x80082CAC
- * @note Size: 0x84
- * @note Match: 100% (fuzzy)
+ * @note Address: 0x80082840
+ * @note Size: 0x274
+ * @note Match: 100.00% (fuzzy)
  *
- * GAME_STATE_JP_TITLE (12)'s real exit handler: if the state's own
- * +0x10 field is non-NULL, releases it via ToggleRecordFlagAndTeardown and clears it;
- * unconditionally calls FreeAllWidgetRecords()/ReleaseAllPadTriggerPopupRecords() (both 0-arg);
- * resets the scene; frees the state's own +0x34 field via
- * Z_Free if non-NULL (clearing it); frees the whole state blob
- * via Z_Free if non-NULL; clears the state pointer.
+ * Phase 0: the title screen's main menu, three rows (continue/new game,
+ * the VS entry, options). Up/down move the highlight with wrap-around and
+ * refresh the panel's text; A (0x100) picks: row 0 starts the game (phase 2
+ * for a fresh slot, 3 once the final course is beaten and the slot's byte
+ * at +0x42 lacks bit 0x40, otherwise phase 1), row 1 goes to phase 4, row 2
+ * loads the options toggles and opens the options menu (phase 5). Phases
+ * other than 1 and 4 close the panel first. Returns the chosen phase or -1.
  */
-void ExitJpTitleState(void) {
-    if (g_jpTitleState->widget != NULL) {
-        ToggleRecordFlagAndTeardown(g_jpTitleState->widget);
-        g_jpTitleState->widget = NULL;
+s32 UpdateJpTitleMenuPhase(void *ctx_, PadSlot *pad, f32 dt) {
+    JpTitleState *ctx = (JpTitleState *) ctx_;
+    s32 sound = -1;
+    s32 next;
+
+    if (ctx->step == 0) {
+        OpenJpTitleMenuWidget(ctx, 0x150);
+        ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
+        SetWidgetRecordText(ctx->widget, g_jpTitleMenuTexts[ctx->menuIndex]);
+        ctx->step = 1;
     }
-    FreeAllWidgetRecords();
-    ReleaseAllPadTriggerPopupRecords();
-    ResetScene(g_scene);
-    if (g_jpTitleState->asset != NULL) {
-        Z_Free(g_jpTitleState->asset);
-        g_jpTitleState->asset = NULL;
+
+    {
+        s32 old = ctx->menuIndex;
+        s32 index = old;
+
+        if (pad->trg & 0x100008) {
+            index = old - 1;
+            if (index < 0) {
+                index = 2;
+            }
+        }
+        if (pad->trg & 0x200004) {
+            index += 1;
+            if (index > 2) {
+                index = 0;
+            }
+        }
+        if (index != old) {
+            ctx->menuIndex = index;
+            ClearWidgetRecordText(ctx->widget);
+            SetWidgetRecordText(ctx->widget, g_jpTitleMenuTexts[index]);
+            sound = 0x177;
+        }
     }
-    if (g_jpTitleState != NULL) {
-        Z_Free(g_jpTitleState);
+
+    next = -1;
+    if (pad->trg & 0x100) {
+        switch (ctx->menuIndex) {
+        case 0: {
+            u8 flags = g_currentSaveSlot->championFlags;
+
+            if (flags == 0) {
+                next = 2;
+            } else if (g_currentSaveSlot->progress == 0xF && !(flags & 0x40)) {
+                next = 3;
+            } else {
+                next = 1;
+            }
+            break;
+        }
+        case 1:
+            next = 4;
+            break;
+        case 2:
+            LoadJpTitleOptions(ctx);
+            next = 5;
+            ctx->optionIndex = 0;
+            break;
+        }
     }
-    g_jpTitleState = NULL;
+
+    if (next != -1) {
+        if (next != 1 && next != 4) {
+            ToggleRecordFlagAndTeardown(ctx->widget);
+            ctx->widget = NULL;
+        }
+        ClearPadSlotFlags(1);
+        sound = 0x179;
+    }
+
+    if (sound >= 0) {
+        PlayUISound(sound);
+    }
+    return next;
 }
 
 /**
- * @note Address: 0x80082D30
- * @note Size: 0x19C
- * @note Match: 90.68% (fuzzy)
+ * @note Address: 0x80082730
+ * @note Size: 0x110
+ * @note Match: 100.00% (fuzzy)
  *
- * Init handler for game state 12 (the JP title screen) - allocates+zeroes a
- * 0x38-byte context (Z_Malloc, stored to g_jpTitleState, freed by
- * game/ExitJpTitleState.c's own ExitJpTitleState above),
- * resets the scene/font atlases, unconditionally calls the same
- * 0-arg FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords pair that function's own exit path also
- * calls, forces synchronous DVD reads while loading the state's own
- * asset via LoadDvdAssetEntry (registering up to 2 sub-images into the
- * message texture cache via FlushTextureCacheEntry if the
- * load succeeded), applies a sound-mode flag (from the current save
- * slot's own SaveSlotData.flags bit 1) via SetIndirectWord, sets up the
- * shared g_screenFadeOverlay fade-in (same SetScreenFadeOverlayThresholds
- * kind=1 {0,0,0,1}->{0,0,0,0} pattern as the newly-landed
- * InitSoundTestState/InitHolePreviewState, this time with
- * e=1.0/f=0.5), and resets the ambient sound channel; finally marks a
- * global "JP title active" byte.
- *
- * NonMatching: every confirmed-named callee/global matches disasm
- * exactly; the DVD-asset blob's own +4/+8/+0xc field layout forwarded to
- * FlushTextureCacheEntry isn't independently understood (same
- * class of opaque-cluster-internal gap this project already accepts
- * elsewhere) - not chased further.
+ * Phase 1: the same fade-out as phase 4 (UpdateJpTitleFadeToVsSetupPhase), ending in the world
+ * hub.
  */
-void InitJpTitleState(void) {
-    JpTitleState *blob = Z_Malloc(sizeof(JpTitleState));
-    s32 assetSize;
-    u8 *asset;
+s32 UpdateJpTitleFadeToHubPhase(void *ctx_, PadSlot *pad, f32 dt) {
+    JpTitleState *ctx = (JpTitleState *) ctx_;
 
-    g_jpTitleState = blob;
-
-    ResetScene(g_scene);
-    ResetFontAtlases();
-
-    FreeAllWidgetRecords();
-    ReleaseAllPadTriggerPopupRecords();
-
-    memset(blob, 0, sizeof(JpTitleState));
-
-    SetDvdReadMode(1);
-    asset = (u8 *) LoadDvdAssetEntry(&g_modeSelCatPath, &assetSize);
-    SetSyncDvdRead();
-
-    if (asset != NULL) {
-        TextureCatalog *catalog = (TextureCatalog *) asset;
-        u32 off1 = catalog->offsets[0];
-        u32 off2 = catalog->offsets[1];
-        u32 off3 = catalog->offsets[2];
-
-        FlushTextureCacheEntry(&blob->tex[0], asset + off1, off2 - off1, 0x430);
-        FlushTextureCacheEntry(&blob->tex[1], asset + off2, off3 - off2, 0x430);
-    }
-    blob->asset = asset;
-
-    SetIndirectWord(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
-
-    {
+    if (ctx->step == 0) {
         AlignedColor4f colorStart;
         AlignedColor4f colorEnd;
 
-        colorStart.c = kFadeInStart;
-        colorEnd.c = kFadeInEnd;
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
+        colorStart.c = kFadeToHubStart;
+        colorEnd.c = kFadeToHubEnd;
+
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, SCREEN_FADE_OVERLAY_KIND_TIMER, &colorStart.c, &colorEnd.c, 0.5f, 0.1f);
+        SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
+        ctx->step = 1;
+    }
+    if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
+        g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+        g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
+    }
+    return -1;
+}
+
+/**
+ * @note Address: 0x80082584
+ * @note Size: 0x1AC
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Phases 2 and 3: plays a full-screen movie. Step 0 only advances; step 1
+ * creates the movie, silences the ambient channel, opens the movie for the
+ * phase (phase 2 plays the first path, the other the one at index 0x12) and
+ * starts it; step 2 waits for it to stop, then closes it and starts the
+ * game: phase 2 begins a level through the Champion/Stroke Play preset
+ * event, the other returns to the world hub with the saved hole cleared and
+ * bit 0x40 of the slot's byte at +0x42 set. Never changes phase itself.
+ */
+s32 UpdateJpTitleMoviePhase(void *ctx_, PadSlot *pad, f32 dt) {
+    JpTitleState *ctx = (JpTitleState *) ctx_;
+
+    switch (ctx->step) {
+    case 0:
+        ctx->step = 1;
+        break;
+    case 1:
+        ctx->movie = CreateMovie();
+        if (ctx->movie != NULL) {
+            SetAmbientSoundChannel(0, 0);
+            SetMovieDrawRect(ctx->movie, 0, 0, 0x280, 0x1E0);
+            if (OpenMovie(ctx->movie, &g_moviePaths[ctx->phase == 2 ? 0 : 0x12], 0, 0) != 0) {
+                PlayMovie(ctx->movie);
+            }
+        }
+        ctx->step = ctx->step + 1;
+        break;
+    case 2:
+        UpdateMovieState(ctx->movie, dt);
+        /* Retail compares the movie state as a signed int here (cmpwi), while Movie.c
+         * itself compares it unsigned, so the cast is real, not a match trick. */
+        if ((s32) ctx->movie->state != MOVIE_PLAYING) {
+            CloseMovie(ctx->movie);
+            DestroyMovie(ctx->movie);
+            ctx->movie = NULL;
+            if (ctx->phase == 2) {
+                s32 argList[3];
+
+                memset(&g_levelTransitionParams, 0, sizeof(LevelTransitionParams));
+                g_currentSaveSlot->courseHole = 0;
+                argList[1] = 1;
+                argList[2] = 1;
+                OpStartChampionOrStrokePlayPreset(NULL, &argList[2]);
+            } else {
+                memset(&g_levelTransitionParams, 0, sizeof(LevelTransitionParams));
+                g_currentSaveSlot->courseHole = 0;
+                g_currentSaveSlot->championFlags |= 0x40;
+                g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
+            }
+        }
+        break;
+    }
+    return -1;
+}
+
+/**
+ * @note Address: 0x80082474
+ * @note Size: 0x110
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Phase 4: fades the screen out (the shared overlay used as a timer from
+ * clear to opaque black) and then switches to the VS setup state.
+ */
+s32 UpdateJpTitleFadeToVsSetupPhase(void *ctx_, PadSlot *pad, f32 dt) {
+    JpTitleState *ctx = (JpTitleState *) ctx_;
+
+    if (ctx->step == 0) {
+        AlignedColor4f colorStart;
+        AlignedColor4f colorEnd;
+
+        colorStart.c = kFadeToVsSetupStart;
+        colorEnd.c = kFadeToVsSetupEnd;
+
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, SCREEN_FADE_OVERLAY_KIND_TIMER, &colorStart.c, &colorEnd.c, 0.5f, 0.1f);
+        SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
+        ctx->step = 1;
+    }
+    if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
+        g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+        g_nextGameStateIndex = GAME_STATE_VS_SETUP;
+    }
+    return -1;
+}
+
+/**
+ * @note Address: 0x800821B0
+ * @note Size: 0x2C4
+ * @note Match: 100.00% (fuzzy)
+ *
+ * The title screen's options menu (phase 5): three on/off rows. On entry it
+ * opens the text panel, seeds the three toggles from the save slot's sound
+ * mode and flags, and starts on the first row. Up/down (pad bits 0x100008 /
+ * 0x200004) move the highlight with wrap-around, the confirm/direction bits
+ * 0xC00003 flip the highlighted toggle, and A or B (0x300) close the menu:
+ * A (not B, 0x200) stores the toggles back into the save slot and applies
+ * them (sound mode, ambient channel, rumble). Returns the phase to switch to
+ * (0 on closing) or -1 to stay; plays the cursor, toggle or close sound.
+ */
+s32 UpdateJpTitleOptionsPhase(void *ctx_, PadSlot *pad, f32 dt) {
+    JpTitleState *ctx = (JpTitleState *) ctx_;
+    s32 sound = -1;
+    s32 next;
+
+    if (ctx->step == 0) {
+        OpenJpTitleMenuWidget(ctx, 0x139);
+        ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
+        LoadJpTitleOptions(ctx);
+        ctx->optionIndex = 0;
+        ctx->step = 1;
     }
 
-    g_screenFadeOverlay.flags |= 1;
-    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-    g_fadeState.phase = 0;
+    {
+        s32 old = ctx->optionIndex;
+        s32 index = old;
 
-    SetAmbientSoundChannel(0, 3);
+        if (pad->trg & 0x100008) {
+            index = old - 1;
+            if (index < 0) {
+                index = 2;
+            }
+        }
+        if (pad->trg & 0x200004) {
+            index += 1;
+            if (index > 2) {
+                index = 0;
+            }
+        }
+        if (index != old) {
+            ctx->optionIndex = index;
+            sound = 0x177;
+        }
+    }
 
-    g_frameTimeNeedsReset = 1;
+    if (pad->trg & 0xC00003) {
+        sound = 0x178;
+        ctx->option[ctx->optionIndex] = ctx->option[ctx->optionIndex] == 0;
+    }
+
+    next = -1;
+    if (pad->trg & 0x300) {
+        ToggleRecordFlagAndTeardown(ctx->widget);
+        ctx->widget = NULL;
+        ClearPadSlotFlags(1);
+        if (g_currentSaveSlot != NULL && !(pad->trg & 0x200)) {
+            if (ctx->option[0] != 0) {
+                g_currentSaveSlot->flags |= 1;
+                ForwardOneArgToSetSoundModeByte(0);
+            } else {
+                g_currentSaveSlot->flags &= ~1;
+                ForwardOneArgToSetSoundModeByte(1);
+            }
+            if (ctx->option[1] != 0) {
+                if (!(g_currentSaveSlot->flags & 2)) {
+                    SetAmbientSoundChannel(0, 3);
+                }
+                g_currentSaveSlot->flags |= 2;
+            } else {
+                g_currentSaveSlot->flags &= ~2;
+            }
+            if (ctx->option[2] != 0) {
+                g_currentSaveSlot->flags |= 4;
+            } else {
+                g_currentSaveSlot->flags &= ~4;
+            }
+            SetIndirectWord(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
+        }
+        sound = 0x179;
+        next = 0;
+    }
+
+    if (sound >= 0) {
+        PlayUISound(sound);
+    }
+    return next;
+}
+
+/**
+ * @note Address: 0x80081D94
+ * @note Size: 0x41C
+ * @note Match: 96.25% (fuzzy)
+ *
+ * Draws the JP title screen over the gradient backdrop with the scrolling
+ * tiled background. Phases other than 5 show the main menu: the title banner
+ * and three rows, the highlighted row drawn pulsed (its rectangle scaled about
+ * its centre by 1.2f) instead of from the plain row rectangles, then
+ * the footer strip. Phase 5 shows the options menu: for each of the three
+ * options the label and the on/off pair (the lit one chosen by the toggle),
+ * the cursor bar at the highlighted option, and the three toggle markers.
+ */
+void DrawJpTitleState(JpTitleState *ctx) {
+    TexturedRect *row;
+    s32 i;
+
+    DrawFullscreenGradientQuad(0xA7D7FFFF, 0x12F2D2FF);
+    BindTextTexture(ctx->tex[ctx->phase == 5].boundIndex);
+    ClearVtxDesc(0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    FlushChannelState();
+
+    /* Retail compares the phase byte as a signed int here (cmpwi); the phase
+     * handlers compare it unsigned (cmplwi). */
+    if ((s32) ctx->phase != 5) {
+        TexturedRect banner;
+
+        DrawTiledScrollBackground(&g_jpTitleMenuRects[0], 1, ctx->wrapCounter, 0x80, 0x40);
+        DrawQuad(&g_jpTitleMenuRects[1], 1);
+
+        for (i = 0, row = &g_jpTitleMenuRects[0]; i < 3; i++, row++) {
+            if (i == ctx->menuIndex) {
+                TexturedRect *lit = &row[5];
+                TexturedRect pulsed;
+                f32 centerX = 0.5f * (f32) (lit->x1 + lit->x0);
+                f32 centerY = 0.5f * (f32) (lit->y1 + lit->y0);
+
+                pulsed.x0 = (s16) (1.2f * ((f32) lit->x0 - centerX) + centerX);
+                pulsed.x1 = (s16) (1.2f * ((f32) lit->x1 - centerX) + centerX);
+                pulsed.y0 = (s16) (1.2f * ((f32) lit->y0 - centerY) + centerY);
+                pulsed.y1 = (s16) (1.2f * ((f32) lit->y1 - centerY) + centerY);
+                pulsed.u0 = lit->u0;
+                pulsed.v0 = lit->v0;
+                pulsed.u1 = lit->u1;
+                pulsed.v1 = lit->v1;
+                DrawQuad(&pulsed, 1);
+            } else {
+                DrawQuad(&row[2], 1);
+            }
+        }
+
+        DrawQuad(&g_jpTitleMenuRects[8], 1);
+        banner = g_jpTitleMenuRects[9];
+        banner.x1 = banner.x0 + 0x180;
+        DrawQuad(&banner, 1);
+        DrawQuad(&g_jpTitleMenuRects[10], 1);
+        return;
+    }
+
+    DrawTiledScrollBackground(&g_jpTitleOptionsRects[0], 1, ctx->wrapCounter, 0x70, 0x38);
+    DrawQuad(&g_jpTitleOptionsRects[1], 1);
+
+    for (i = 0; i < 3; i++) {
+        s32 lit = ctx->option[i] != 0;
+
+        DrawQuad(&g_jpTitleOptionsRects[2 + i], 1);
+        DrawQuad(&g_jpTitleOptionsRects[5 + i * 4 + lit], 1);
+        DrawQuad(&g_jpTitleOptionsRects[7 + i * 4 + (lit == 0)], 1);
+    }
+
+    DrawQuadOffsetY(&g_jpTitleOptionsRects[20], 1, ctx->optionIndex * 0x28);
+    DrawQuadOffsetXY(&g_jpTitleOptionsRects[21], 1, ctx->option[0] != 0 ? 0x11E : 0x1B2, 0xA8);
+    DrawQuadOffsetXY(&g_jpTitleOptionsRects[21], 1, ctx->option[1] != 0 ? 0x11E : 0x1B2, 0xD0);
+    DrawQuadOffsetXY(&g_jpTitleOptionsRects[21], 1, ctx->option[2] != 0 ? 0x11E : 0x1B2, 0xF8);
+    DrawQuad(&g_jpTitleOptionsRects[22], 1);
 }

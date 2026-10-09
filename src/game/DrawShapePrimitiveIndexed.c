@@ -7,34 +7,7 @@
 #include "game/PsVec.h"
 #include "game/ShapeRecord.h"
 
-/* Retail recomputes every repeated subexpression here: this code was
- * built without CSE. */
 #pragma opt_common_subs off
-
-/**
- * @note Address: 0x800AAF18
- * @note Size: 0xA8
- *
- * Draws a primitive whose positions and normals come from `vertices` (see
- * DrawShapePrimitiveWithVertices) as indexed triangles: with
- * SHAPE_PRIMITIVE_REFLECTION_CENTERED the reflection texgen is first
- * centered on the bounding box, then the vertices are flushed and the
- * texture bound.
- */
-void DrawShapePrimitiveIndexed(Actor *node, void *item, void *vertices) {
-    ShapePrimitive *prim = item;
-
-    if (prim->flags & SHAPE_PRIMITIVE_REFLECTION_CENTERED) {
-        Vec center;
-
-        MidpointVec(&center, &prim->min, &prim->max);
-        SetReflectionCenter(&center);
-    }
-    DCFlushRange(vertices, prim->vertexCount * 0x14);
-    BindTextTexture(prim->textureId);
-    DrawIndexedTriangles(node, item, vertices);
-}
-
 /**
  * @note Address: 0x800AAFC0
  * @note Size: 0x258
@@ -114,3 +87,32 @@ void DrawIndexedTriangles(Actor *node, void *item, void *vertices) {
         }
     }
 }
+#pragma opt_common_subs reset
+
+/* Retail recomputes every repeated subexpression here: this code was
+ * built without CSE. */
+#pragma opt_common_subs off
+/**
+ * @note Address: 0x800AAF18
+ * @note Size: 0xA8
+ *
+ * Draws a primitive whose positions and normals come from `vertices` (see
+ * DrawShapePrimitiveWithVertices) as indexed triangles: with
+ * SHAPE_PRIMITIVE_REFLECTION_CENTERED the reflection texgen is first
+ * centered on the bounding box, then the vertices are flushed and the
+ * texture bound.
+ */
+void DrawShapePrimitiveIndexed(Actor *node, void *item, void *vertices) {
+    ShapePrimitive *prim = item;
+
+    if (prim->flags & SHAPE_PRIMITIVE_REFLECTION_CENTERED) {
+        Vec center;
+
+        MidpointVec(&center, &prim->min, &prim->max);
+        SetReflectionCenter(&center);
+    }
+    DCFlushRange(vertices, prim->vertexCount * 0x14);
+    BindTextTexture(prim->textureId);
+    DrawIndexedTriangles(node, item, vertices);
+}
+#pragma opt_common_subs reset

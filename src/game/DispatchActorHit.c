@@ -45,76 +45,6 @@
 #include "game/HitTowerBonusBubble.h"
 
 /**
- * @note Address: 0x8003E43C
- * @note Size: 0xDC
- * @note Match: 100.00% (fuzzy)
- *
- * Runs the hit handler for `target`, a node a moving actor (`mover`) ran
- * into; `moverPos` is the mover's position (its +0x38) or a probe
- * position. Every movement state calls this as
- * `DispatchActorHit(hitNode, self, self + 0x38)`.
- *
- * Dispatches on `target->subtype` through a 67-slot jump table (most
- * slots return 0) and tail-calls the mapped handler with the same three
- * arguments, which pass through in r3-r5 without being touched. Two case
- * groups share a handler: 0x1F/0x42 call HitBonusBubble and 0x28/0x2C call
- * HitUfo.
- *
- * Case bodies are declared in the order of their code addresses in
- * retail, not in case-value order, to reproduce retail's layout.
- *
- * This file claims the .data range of its own jump table (0x80167EC0) and
- * DispatchActorTick's (0x80167FCC-0x801680D8), kept here to avoid a dtk link-order
- * cycle with game/sweep_data/sweep_data_80167448_2.c.
- */
-s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
-    switch (target->subtype) {
-    case 2:
-        return HitSpiderwebTrampoline(target, mover, moverPos);
-    case 4:
-        return HitLilyPad(target, mover, moverPos);
-    case ACTOR_CODE_11:
-        return HitActorCode11(target, mover, moverPos);
-    case ACTOR_CODE_16:
-        return HitActorCode16(target, mover, moverPos);
-    case ACTOR_CODE_SPIDER_WEB:
-        return HitSpiderWeb(target, mover, moverPos);
-    case 7:
-        return HitTinyTee(target, mover, moverPos);
-    case ACTOR_CODE_CLOUD:
-        return HitCloud(target, mover, moverPos);
-    case ACTOR_CODE_SNAKE:
-        return HitSnake(target, mover, moverPos);
-    case ACTOR_CODE_FROG_TELEPORTER:
-        return HitFrogTeleporter(target, mover, moverPos);
-    case ACTOR_CODE_BLIZZARD_MONSTER:
-        return HitBlizzardMonster(target, mover, moverPos);
-    case ACTOR_CODE_BONUS_BUBBLE:
-    case ACTOR_CODE_EVENT_BONUS_BUBBLE:
-        return HitBonusBubble(target, mover, moverPos);
-    case ACTOR_CODE_BUBBLE_TOWER_PART:
-        return HitBubbleTowerPart(target, mover, moverPos);
-    case ACTOR_CODE_TOWER_BONUS_BUBBLE:
-        return HitTowerBonusBubble(target, mover, moverPos);
-    case ACTOR_CODE_UFO:
-    case ACTOR_CODE_UFO_SAUCER:
-        return HitUfo(target, mover, moverPos);
-    case ACTOR_CODE_BLACK_HOLE:
-        return HitBlackHole(target, mover, moverPos);
-    case ACTOR_CODE_BLACK_HOLE_TAG:
-        return HitBlackHoleTag(target, mover, moverPos);
-    case ACTOR_CODE_BUBBLE_POST:
-        return HitBubblePost(target, mover, moverPos);
-    case ACTOR_CODE_SWITCH:
-        return HitSwitch(target, mover, moverPos);
-    case ACTOR_CODE_ELEVATOR:
-        return HitElevator(target, mover, moverPos);
-    default:
-        return 0;
-    }
-}
-
-/**
  * @note Address: 0x8003E518
  * @note Size: 0x1A0
  * @note Match: 100% (fuzzy)
@@ -263,4 +193,74 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
         break;
     }
     return 0;
+}
+
+/**
+ * @note Address: 0x8003E43C
+ * @note Size: 0xDC
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Runs the hit handler for `target`, a node a moving actor (`mover`) ran
+ * into; `moverPos` is the mover's position (its +0x38) or a probe
+ * position. Every movement state calls this as
+ * `DispatchActorHit(hitNode, self, self + 0x38)`.
+ *
+ * Dispatches on `target->subtype` through a 67-slot jump table (most
+ * slots return 0) and tail-calls the mapped handler with the same three
+ * arguments, which pass through in r3-r5 without being touched. Two case
+ * groups share a handler: 0x1F/0x42 call HitBonusBubble and 0x28/0x2C call
+ * HitUfo.
+ *
+ * Case bodies are declared in the order of their code addresses in
+ * retail, not in case-value order, to reproduce retail's layout.
+ *
+ * This file claims the .data range of its own jump table (0x80167EC0) and
+ * DispatchActorTick's (0x80167FCC-0x801680D8), kept here to avoid a dtk link-order
+ * cycle with game/sweep_data/sweep_data_80167448_2.c.
+ */
+s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
+    switch (target->subtype) {
+    case 2:
+        return HitSpiderwebTrampoline(target, mover, moverPos);
+    case 4:
+        return HitLilyPad(target, mover, moverPos);
+    case ACTOR_CODE_11:
+        return HitActorCode11(target, mover, moverPos);
+    case ACTOR_CODE_16:
+        return HitActorCode16(target, mover, moverPos);
+    case ACTOR_CODE_SPIDER_WEB:
+        return HitSpiderWeb(target, mover, moverPos);
+    case 7:
+        return HitTinyTee(target, mover, moverPos);
+    case ACTOR_CODE_CLOUD:
+        return HitCloud(target, mover, moverPos);
+    case ACTOR_CODE_SNAKE:
+        return HitSnake(target, mover, moverPos);
+    case ACTOR_CODE_FROG_TELEPORTER:
+        return HitFrogTeleporter(target, mover, moverPos);
+    case ACTOR_CODE_BLIZZARD_MONSTER:
+        return HitBlizzardMonster(target, mover, moverPos);
+    case ACTOR_CODE_BONUS_BUBBLE:
+    case ACTOR_CODE_EVENT_BONUS_BUBBLE:
+        return HitBonusBubble(target, mover, moverPos);
+    case ACTOR_CODE_BUBBLE_TOWER_PART:
+        return HitBubbleTowerPart(target, mover, moverPos);
+    case ACTOR_CODE_TOWER_BONUS_BUBBLE:
+        return HitTowerBonusBubble(target, mover, moverPos);
+    case ACTOR_CODE_UFO:
+    case ACTOR_CODE_UFO_SAUCER:
+        return HitUfo(target, mover, moverPos);
+    case ACTOR_CODE_BLACK_HOLE:
+        return HitBlackHole(target, mover, moverPos);
+    case ACTOR_CODE_BLACK_HOLE_TAG:
+        return HitBlackHoleTag(target, mover, moverPos);
+    case ACTOR_CODE_BUBBLE_POST:
+        return HitBubblePost(target, mover, moverPos);
+    case ACTOR_CODE_SWITCH:
+        return HitSwitch(target, mover, moverPos);
+    case ACTOR_CODE_ELEVATOR:
+        return HitElevator(target, mover, moverPos);
+    default:
+        return 0;
+    }
 }

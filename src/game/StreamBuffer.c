@@ -14,32 +14,6 @@
 #include "game/SeekStreamBufferSlot.h"
 #include "game/macros.h"
 
-/**
- * @note Address: 0x8012E55C
- * @note Size: 0x30
- * @note Match: 100.00% (fuzzy)
- */
-s32 CancelStreamBufferRead(DVDCommandBlock *block) {
-    if (block != NULL) {
-        return DVDCancel(block);
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x8012E58C
- * @note Size: 0x14
- * @note Match: 100.00% (fuzzy)
- *
- * Drops the bytes cached from the last read, so the next
- * ServiceStreamBuffer reads straight from the disc.
- */
-void ResetStreamBufferCache(StreamBuffer *self) {
-    self->cachedAvail = 0;
-    self->flag = 0;
-    self->cachedReadPtr = NULL;
-}
-
 extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 
 /* TRUE 100% (raw_bytes_match: IDENTICAL). Landed via 3 stacked real fixes
@@ -137,4 +111,30 @@ int ServiceStreamBuffer(StreamBuffer* self, void* dst, u32 size)
         }
     }
     return total;
+}
+
+/**
+ * @note Address: 0x8012E58C
+ * @note Size: 0x14
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Drops the bytes cached from the last read, so the next
+ * ServiceStreamBuffer reads straight from the disc.
+ */
+void ResetStreamBufferCache(StreamBuffer *self) {
+    self->cachedAvail = 0;
+    self->flag = 0;
+    self->cachedReadPtr = NULL;
+}
+
+/**
+ * @note Address: 0x8012E55C
+ * @note Size: 0x30
+ * @note Match: 100.00% (fuzzy)
+ */
+s32 CancelStreamBufferRead(DVDCommandBlock *block) {
+    if (block != NULL) {
+        return DVDCancel(block);
+    }
+    return 0;
 }

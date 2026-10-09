@@ -7615,93 +7615,7 @@ SubtitleScriptTable g_subtitleScripts = {
     {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00},
 };
 
-/**
- * @note Address: 0x800CE7A8
- * @note Size: 0xF8
- * @note Match: 100% (fuzzy)
- *
- * The real boot-time initializer for 2 compressed font/text-atlas
- * assets embedded directly in the DOL's .data/.rodata:
- *
- *   - g_textStringBlob, size 34988 (g_textStringBlobSize) - decompresses into
- *     g_fontAtlas0's and g_fontAtlas1's real glyph pixel data.
- *   - g_textStringIndexBlob, size 9656 (g_textStringIndexBlobSize) - decompresses into
- *     whatever game/Message.c's FlushTextRingSegment1/2 stream out via
- *     g_textStringData (a separate RingBuffer* consumer this function
- *     fills in).
- *
- * Both blobs start with the same "LZ" + little-endian decompressed
- * size + zlib stream header as other embedded DVD assets in this
- * project (see game/LoadDvdAssetEntry.c / game/InflateBuffer.c) -
- * DecompressLzBuffer is the real decompressor: it takes a handle+size,
- * decompresses into a freshly-allocated buffer, and writes the real
- * decompressed size to *out (the "old handle" here is static DOL
- * storage, never freed).
- *
- * The decompressed buffer itself starts with a small RingBuffer-shaped
- * directory header (word0 unread here, unk4/unk8/unkC are byte
- * offsets from the header's own start carving out 2 sub-ranges) - the
- * same header shape game/Message.c's FlushTextRingSegment1/2 read out
- * of g_textStringData's buffer.
- */
-void InitTextStringData(void) {
-    RingBuffer *buf;
-    s32 size;
-
-    if (g_fontAtlasData == NULL) {
-        buf = DecompressLzBuffer(g_textStringBlob, g_textStringBlobSize, &size);
-        g_fontAtlasData = buf;
-
-        InitFontAtlas(&g_fontAtlas0, (TexImageDesc *) ((u8 *) buf + buf->unk4), buf->unk8 - buf->unk4, 0xa, 0x18, 0x8f);
-        InitFontAtlas(&g_fontAtlas1, (TexImageDesc *) ((u8 *) buf + buf->unk8), buf->unkC - buf->unk8, 0x14, 0x20, 0x9f);
-
-        SetFontAtlasGlyphTable(&g_fontAtlas0, g_fontGlyphTable0, NULL, NULL);
-        SetFontAtlasGlyphTable(&g_fontAtlas1, g_fontGlyphTable1, NULL, NULL);
-    }
-
-    if (g_textStringData == NULL) {
-        g_textStringData = DecompressLzBuffer(&g_textStringIndexBlob, g_textStringIndexBlobSize, &size);
-    }
-}
-
 extern FontAtlasContext *g_activeFontAtlas;
-
-/**
- * @note Address: 0x800CE8A0
- * @note Size: 0x1CC
- * @note Match: 100% (fuzzy)
- *
- * Draws `window`'s laid-out subtitle lines at depth 10 with its font,
- * which also becomes the active font atlas.
- */
-void InitTextRenderState(TextWindowState *window) {
-    BindTextTexture(-1);
-    g_activeFontAtlas = window->atlas;
-    BindTextTexture(window->atlas->textureId);
-
-    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 1);
-    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 8);
-
-    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 2);
-    SetChannelParams(0, 8, 1);
-    SetChannelParams(2, 8, 1);
-    SetTevOrder(0, 0, 0, 4);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-
-    if (window->line1GlyphCount > 0) {
-        DrawGlyphQuads(window->line1GlyphCount, window->line1Glyphs, &window->line1Params, -1, window->line1X,
-                       window->line1Y, 10.0f);
-    }
-    if (window->line2GlyphCount > 0) {
-        DrawGlyphQuads(window->line2GlyphCount, window->line2Glyphs, &window->line2Params, -1, window->line2X,
-                       window->line2Y, 10.0f);
-    }
-}
 
 /**
  * @note Address: 0x800CEA6C
@@ -7756,5 +7670,91 @@ void UpdateTextScrollTimer(TextWindowState *window, Movie *movie) {
         window->script = entry + 1;
         window->line2GlyphCount = 0;
         window->line1GlyphCount = 0;
+    }
+}
+
+/**
+ * @note Address: 0x800CE8A0
+ * @note Size: 0x1CC
+ * @note Match: 100% (fuzzy)
+ *
+ * Draws `window`'s laid-out subtitle lines at depth 10 with its font,
+ * which also becomes the active font atlas.
+ */
+void InitTextRenderState(TextWindowState *window) {
+    BindTextTexture(-1);
+    g_activeFontAtlas = window->atlas;
+    BindTextTexture(window->atlas->textureId);
+
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 8);
+
+    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 2);
+    SetChannelParams(0, 8, 1);
+    SetChannelParams(2, 8, 1);
+    SetTevOrder(0, 0, 0, 4);
+    ClearVtxDesc(0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+
+    if (window->line1GlyphCount > 0) {
+        DrawGlyphQuads(window->line1GlyphCount, window->line1Glyphs, &window->line1Params, -1, window->line1X,
+                       window->line1Y, 10.0f);
+    }
+    if (window->line2GlyphCount > 0) {
+        DrawGlyphQuads(window->line2GlyphCount, window->line2Glyphs, &window->line2Params, -1, window->line2X,
+                       window->line2Y, 10.0f);
+    }
+}
+
+/**
+ * @note Address: 0x800CE7A8
+ * @note Size: 0xF8
+ * @note Match: 100% (fuzzy)
+ *
+ * The real boot-time initializer for 2 compressed font/text-atlas
+ * assets embedded directly in the DOL's .data/.rodata:
+ *
+ *   - g_textStringBlob, size 34988 (g_textStringBlobSize) - decompresses into
+ *     g_fontAtlas0's and g_fontAtlas1's real glyph pixel data.
+ *   - g_textStringIndexBlob, size 9656 (g_textStringIndexBlobSize) - decompresses into
+ *     whatever game/Message.c's FlushTextRingSegment1/2 stream out via
+ *     g_textStringData (a separate RingBuffer* consumer this function
+ *     fills in).
+ *
+ * Both blobs start with the same "LZ" + little-endian decompressed
+ * size + zlib stream header as other embedded DVD assets in this
+ * project (see game/LoadDvdAssetEntry.c / game/InflateBuffer.c) -
+ * DecompressLzBuffer is the real decompressor: it takes a handle+size,
+ * decompresses into a freshly-allocated buffer, and writes the real
+ * decompressed size to *out (the "old handle" here is static DOL
+ * storage, never freed).
+ *
+ * The decompressed buffer itself starts with a small RingBuffer-shaped
+ * directory header (word0 unread here, unk4/unk8/unkC are byte
+ * offsets from the header's own start carving out 2 sub-ranges) - the
+ * same header shape game/Message.c's FlushTextRingSegment1/2 read out
+ * of g_textStringData's buffer.
+ */
+void InitTextStringData(void) {
+    RingBuffer *buf;
+    s32 size;
+
+    if (g_fontAtlasData == NULL) {
+        buf = DecompressLzBuffer(g_textStringBlob, g_textStringBlobSize, &size);
+        g_fontAtlasData = buf;
+
+        InitFontAtlas(&g_fontAtlas0, (TexImageDesc *) ((u8 *) buf + buf->unk4), buf->unk8 - buf->unk4, 0xa, 0x18, 0x8f);
+        InitFontAtlas(&g_fontAtlas1, (TexImageDesc *) ((u8 *) buf + buf->unk8), buf->unkC - buf->unk8, 0x14, 0x20, 0x9f);
+
+        SetFontAtlasGlyphTable(&g_fontAtlas0, g_fontGlyphTable0, NULL, NULL);
+        SetFontAtlasGlyphTable(&g_fontAtlas1, g_fontGlyphTable1, NULL, NULL);
+    }
+
+    if (g_textStringData == NULL) {
+        g_textStringData = DecompressLzBuffer(&g_textStringIndexBlob, g_textStringIndexBlobSize, &size);
     }
 }

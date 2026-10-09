@@ -4,27 +4,42 @@
 #include "game/MountaintopExtraData.h"
 #include "game/DolphinRuntimeState.h"
 
-
-
 /**
- * @note Address: 0x80074144
- * @note Size: 0x20
+ * @note Address: 0x800741E8
+ * @note Size: 0x60
  * @note Match: 100% (fuzzy)
  *
- * Appends `b` to the actor's `colliders` (indexed by the byte counter
- * `colliderCount`), then advances the counter.
- *
- * The extra data is the code 0x29 gadget's (MountaintopExtraData); its
- * counter is only a byte, so the index wraps at 256 although `colliders`
- * holds 6.
+ * Appends point `b` to the gadget's pathA, with time `c`.
  */
-void AppendS32RingBufferEntry(s32 a, s32 b) {
-    s32 index;
+void AppendTimedPoint(s32 a, Vec *b, f32 c) {
     MountaintopExtraData *sub = ((Actor *) a)->extraData;
 
-    index = sub->colliderCount;
-    sub->colliderCount = index + 1;
-    sub->colliders[index & 0xFF] = (Actor *) b;
+    sub->pathA[sub->countA].x = b->x;
+    sub->pathA[sub->countA].y = b->y;
+    sub->pathA[sub->countA].z = b->z;
+    sub->timesA[sub->countA] = c;
+
+    sub->countA = sub->countA + 1;
+}
+
+/**
+ * @note Address: 0x80074188
+ * @note Size: 0x60
+ * @note Match: 100% (fuzzy)
+ *
+ * Appends point `b` to the gadget's pathB, and `c` as the time of the
+ * segment that ends at it (retail stores it one slot before the point's
+ * index).
+ */
+void AppendSecondTimedPoint(s32 a, Vec *b, f32 c) {
+    MountaintopExtraData *sub = ((Actor *) a)->extraData;
+
+    sub->pathB[sub->countB].x = b->x;
+    sub->pathB[sub->countB].y = b->y;
+    sub->pathB[sub->countB].z = b->z;
+    sub->timesB[sub->countB - 1] = c; /* retail: 0x1D4 + countB * 4, the time of the segment ending at this point */
+
+    sub->countB = sub->countB + 1;
 }
 
 /**
@@ -47,42 +62,23 @@ void SetMountaintopTier(s32 a, s32 b, f32 c, s32 d) {
     obj->tierValues[b] = (u8) (d + 1);
 }
 
-
 /**
- * @note Address: 0x80074188
- * @note Size: 0x60
+ * @note Address: 0x80074144
+ * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Appends point `b` to the gadget's pathB, and `c` as the time of the
- * segment that ends at it (retail stores it one slot before the point's
- * index).
- */
-void AppendSecondTimedPoint(s32 a, Vec *b, f32 c) {
-    MountaintopExtraData *sub = ((Actor *) a)->extraData;
-
-    sub->pathB[sub->countB].x = b->x;
-    sub->pathB[sub->countB].y = b->y;
-    sub->pathB[sub->countB].z = b->z;
-    sub->timesB[sub->countB - 1] = c; /* retail: 0x1D4 + countB * 4, the time of the segment ending at this point */
-
-    sub->countB = sub->countB + 1;
-}
-
-
-/**
- * @note Address: 0x800741E8
- * @note Size: 0x60
- * @note Match: 100% (fuzzy)
+ * Appends `b` to the actor's `colliders` (indexed by the byte counter
+ * `colliderCount`), then advances the counter.
  *
- * Appends point `b` to the gadget's pathA, with time `c`.
+ * The extra data is the code 0x29 gadget's (MountaintopExtraData); its
+ * counter is only a byte, so the index wraps at 256 although `colliders`
+ * holds 6.
  */
-void AppendTimedPoint(s32 a, Vec *b, f32 c) {
+void AppendS32RingBufferEntry(s32 a, s32 b) {
+    s32 index;
     MountaintopExtraData *sub = ((Actor *) a)->extraData;
 
-    sub->pathA[sub->countA].x = b->x;
-    sub->pathA[sub->countA].y = b->y;
-    sub->pathA[sub->countA].z = b->z;
-    sub->timesA[sub->countA] = c;
-
-    sub->countA = sub->countA + 1;
+    index = sub->colliderCount;
+    sub->colliderCount = index + 1;
+    sub->colliders[index & 0xFF] = (Actor *) b;
 }

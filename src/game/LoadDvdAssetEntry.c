@@ -28,6 +28,17 @@ static inline void *DecompressLz(u8 *src, s32 srcSize, s32 *sizeOut) {
 }
 
 /**
+ * @note Address: 0x800A112C
+ * @note Size: 0xD4
+ * @note Match: 100.00% (fuzzy)
+ *
+ * See DecompressLz.
+ */
+void *DecompressLzBuffer(void *src, s32 srcSize, s32 *sizeOut) {
+    return DecompressLz(src, srcSize, sizeOut);
+}
+
+/**
  * @note Address: 0x800A1044
  * @note Size: 0xE8
  * @note Match: 100.00% (fuzzy)
@@ -77,15 +88,4 @@ void *LoadDvdAssetEntry(char **path, s32 *sizeOut) {
     }
 
     return raw;
-}
-
-/**
- * @note Address: 0x800A112C
- * @note Size: 0xD4
- * @note Match: 100.00% (fuzzy)
- *
- * See DecompressLz.
- */
-void *DecompressLzBuffer(void *src, s32 srcSize, s32 *sizeOut) {
-    return DecompressLz(src, srcSize, sizeOut);
 }

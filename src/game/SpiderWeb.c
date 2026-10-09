@@ -21,152 +21,6 @@
 #include "game/Vec3Math.h"
 #include "game/ProjectileSweep.h"
 
-
-/**
- * @note Address: 0x80052F14
- * @note Size: 0x1C4
- * @note Match: 98.73% (fuzzy)
- *
- * A frog lands on a scripted web (code 0x13): unless the level is locked or
- * the frog is flagged 0x80, it is held on the web's nearest spoke (pose 8),
- * and the web starts its press (state 1). Landing in the inner two thirds of
- * the web runs event 1 and sound 0x105, further out event 2 and sound 0x106.
- * Returns 1 when caught, 2 when not, 0 to ignore.
- *
- * NonMatching: the constant loads and the distance math schedule a little
- * differently.
- */
-s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
-    u8 *extra;
-    SpiderwebExtraData *targetExtra;
-    s32 result;
-    f32 half, dx, dz, distSq, radiusSq;
-
-    if (g_levelData->flags & 0x820) {
-        return 2;
-    }
-    if (mover != NULL) {
-        extra = (u8 *) mover->extraData;
-        if (*(u32 *) extra & 0x80) {
-            return 0;
-        }
-
-        result = FindNearestShapePoint(target, &mover->pos);
-        if (result >= 0) {
-            SetMovementPose(mover, 8);
-
-            targetExtra = target->extraData;
-            targetExtra->spoke = (u16) result;
-            targetExtra->mass = ((RenderSlotExtraData *) mover->extraData)->scale;
-            targetExtra->depth = -0.5f;
-            target->shapeIndex = g_ringTargetShapeIndex;
-            targetExtra->timer = 0.0f;
-            targetExtra->state = 1;
-            targetExtra->holder = mover;
-            targetExtra->holderPos = mover->pos;
-
-            half = 2.0f * (targetExtra->radius / 3.0f);
-            radiusSq = half * half;
-            dx = target->pos.x - mover->pos.x;
-            dz = target->pos.z - mover->pos.z;
-            distSq = dx * dx + dz * dz;
-
-            if (distSq < radiusSq) {
-                targetExtra->sides |= 1;
-                if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, target->eventIndex, (void *) target, 1);
-                }
-                PlaySfxAtPositionB(0x105, &target->pos, 20.0f);
-            } else {
-                targetExtra->sides |= 2;
-                if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, target->eventIndex, (void *) target, 2);
-                }
-                PlaySfxAtPositionB(0x106, &target->pos, 20.0f);
-            }
-
-            target->shapeIndex = g_ringTargetShapeIndex;
-            target->flags &= ~ACTOR_FLAG_SOLID;
-
-            return 1;
-        }
-    }
-    return 2;
-}
-
-/**
- * @note Address: 0x800530D8
- * @note Size: 0x238
- * @note Match: 100.00% (fuzzy)
- *
- * Per-frame update of a scripted web (code 0x13): state 1 waits for the
- * landing, 2 presses the spoke down along a cosine for 0.8 s carrying the
- * frog with it, then runs event 3; 3 launches (TickSpiderWebLaunch); 4 puts
- * the web back to rest. A frog held off-centre wobbles while it is held.
- */
-void TickSpiderWeb(void *a, Actor *b) {
-    Actor *attached;
-    SpiderwebExtraData *sub = b->extraData;
-    u16 phase = sub->state;
-
-    attached = sub->holder;
-
-    switch (phase) {
-    case 0:
-        break;
-    case 1:
-        sub->timer += ((Scene *) a)->frameDt;
-        if (sub->sides & 2) {
-            sub->timer = 0.0f;
-            sub->state = 2;
-        } else if (sub->sides & 1) {
-            sub->timer = 0.0f;
-            sub->state = 2;
-        }
-        break;
-    case 2: {
-        f32 cosVal;
-        void *tableEntry;
-        f32 blended;
-
-        sub->timer += ((Scene *) a)->frameDt;
-        cosVal = CosPoly(sub->timer / 0.8f);
-        tableEntry = g_scene->shapeTable->entries[b->param2].shape;
-
-        SetSpiderwebSpokeDepth(sub, tableEntry, sub->spoke, sub->depth * cosVal);
-        blended = GetShapeVertexHeight(b, sub->spoke);
-        blended = b->scale.y * blended + b->pos.y;
-        attached->pos.y = blended;
-        sub->holderPos.y = attached->pos.y;
-
-        if (sub->timer >= 0.8f) {
-            sub->timer = 0.0f;
-            sub->amplitude = sub->depth;
-            sub->state = 3;
-            if (b->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, b->eventIndex, b, 3);
-            }
-        }
-        break;
-    }
-    case 3:
-        TickSpiderWebLaunch(a, b, sub);
-        break;
-    case 4:
-        sub->timer = 0.0f;
-        b->shapeIndex = g_ringShapeIndex;
-        sub->state = 0;
-        b->shapeIndex = g_ringShapeIndex;
-        break;
-    }
-
-    if (attached != NULL && (sub->sides & 2)) {
-        attached->pos.x = sub->holderPos.x + 0.2f * SampleJitteredSquareWave(*(f32 *) a, 0.0f, 0.0f, 1.0f);
-        attached->pos.y = sub->holderPos.y + 0.2f * SampleJitteredSquareWave(*(f32 *) a, 0.0f, 0.0f, 1.0f);
-        attached->pos.z = sub->holderPos.z + 0.2f * SampleJitteredSquareWave(*(f32 *) a, 0.0f, 0.0f, 1.0f);
-    }
-}
-
 /**
  * @note Address: 0x80053310
  * @note Size: 0x314
@@ -287,4 +141,149 @@ s32 TickSpiderWebLaunch(void *a, Actor *b, SpiderwebExtraData *sub) {
     }
 
     return 0;
+}
+
+/**
+ * @note Address: 0x800530D8
+ * @note Size: 0x238
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Per-frame update of a scripted web (code 0x13): state 1 waits for the
+ * landing, 2 presses the spoke down along a cosine for 0.8 s carrying the
+ * frog with it, then runs event 3; 3 launches (TickSpiderWebLaunch); 4 puts
+ * the web back to rest. A frog held off-centre wobbles while it is held.
+ */
+void TickSpiderWeb(void *a, Actor *b) {
+    Actor *attached;
+    SpiderwebExtraData *sub = b->extraData;
+    u16 phase = sub->state;
+
+    attached = sub->holder;
+
+    switch (phase) {
+    case 0:
+        break;
+    case 1:
+        sub->timer += ((Scene *) a)->frameDt;
+        if (sub->sides & 2) {
+            sub->timer = 0.0f;
+            sub->state = 2;
+        } else if (sub->sides & 1) {
+            sub->timer = 0.0f;
+            sub->state = 2;
+        }
+        break;
+    case 2: {
+        f32 cosVal;
+        void *tableEntry;
+        f32 blended;
+
+        sub->timer += ((Scene *) a)->frameDt;
+        cosVal = CosPoly(sub->timer / 0.8f);
+        tableEntry = g_scene->shapeTable->entries[b->param2].shape;
+
+        SetSpiderwebSpokeDepth(sub, tableEntry, sub->spoke, sub->depth * cosVal);
+        blended = GetShapeVertexHeight(b, sub->spoke);
+        blended = b->scale.y * blended + b->pos.y;
+        attached->pos.y = blended;
+        sub->holderPos.y = attached->pos.y;
+
+        if (sub->timer >= 0.8f) {
+            sub->timer = 0.0f;
+            sub->amplitude = sub->depth;
+            sub->state = 3;
+            if (b->flags & ACTOR_FLAG_HAS_EVENT) {
+                StartKeroEvent(g_scene->vm, b->eventIndex, b, 3);
+            }
+        }
+        break;
+    }
+    case 3:
+        TickSpiderWebLaunch(a, b, sub);
+        break;
+    case 4:
+        sub->timer = 0.0f;
+        b->shapeIndex = g_ringShapeIndex;
+        sub->state = 0;
+        b->shapeIndex = g_ringShapeIndex;
+        break;
+    }
+
+    if (attached != NULL && (sub->sides & 2)) {
+        attached->pos.x = sub->holderPos.x + 0.2f * SampleJitteredSquareWave(*(f32 *) a, 0.0f, 0.0f, 1.0f);
+        attached->pos.y = sub->holderPos.y + 0.2f * SampleJitteredSquareWave(*(f32 *) a, 0.0f, 0.0f, 1.0f);
+        attached->pos.z = sub->holderPos.z + 0.2f * SampleJitteredSquareWave(*(f32 *) a, 0.0f, 0.0f, 1.0f);
+    }
+}
+
+/**
+ * @note Address: 0x80052F14
+ * @note Size: 0x1C4
+ * @note Match: 98.73% (fuzzy)
+ *
+ * A frog lands on a scripted web (code 0x13): unless the level is locked or
+ * the frog is flagged 0x80, it is held on the web's nearest spoke (pose 8),
+ * and the web starts its press (state 1). Landing in the inner two thirds of
+ * the web runs event 1 and sound 0x105, further out event 2 and sound 0x106.
+ * Returns 1 when caught, 2 when not, 0 to ignore.
+ *
+ * NonMatching: the constant loads and the distance math schedule a little
+ * differently.
+ */
+s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
+    u8 *extra;
+    SpiderwebExtraData *targetExtra;
+    s32 result;
+    f32 half, dx, dz, distSq, radiusSq;
+
+    if (g_levelData->flags & 0x820) {
+        return 2;
+    }
+    if (mover != NULL) {
+        extra = (u8 *) mover->extraData;
+        if (*(u32 *) extra & 0x80) {
+            return 0;
+        }
+
+        result = FindNearestShapePoint(target, &mover->pos);
+        if (result >= 0) {
+            SetMovementPose(mover, 8);
+
+            targetExtra = target->extraData;
+            targetExtra->spoke = (u16) result;
+            targetExtra->mass = ((RenderSlotExtraData *) mover->extraData)->scale;
+            targetExtra->depth = -0.5f;
+            target->shapeIndex = g_ringTargetShapeIndex;
+            targetExtra->timer = 0.0f;
+            targetExtra->state = 1;
+            targetExtra->holder = mover;
+            targetExtra->holderPos = mover->pos;
+
+            half = 2.0f * (targetExtra->radius / 3.0f);
+            radiusSq = half * half;
+            dx = target->pos.x - mover->pos.x;
+            dz = target->pos.z - mover->pos.z;
+            distSq = dx * dx + dz * dz;
+
+            if (distSq < radiusSq) {
+                targetExtra->sides |= 1;
+                if (target->flags & ACTOR_FLAG_HAS_EVENT) {
+                    StartKeroEvent(g_scene->vm, target->eventIndex, (void *) target, 1);
+                }
+                PlaySfxAtPositionB(0x105, &target->pos, 20.0f);
+            } else {
+                targetExtra->sides |= 2;
+                if (target->flags & ACTOR_FLAG_HAS_EVENT) {
+                    StartKeroEvent(g_scene->vm, target->eventIndex, (void *) target, 2);
+                }
+                PlaySfxAtPositionB(0x106, &target->pos, 20.0f);
+            }
+
+            target->shapeIndex = g_ringTargetShapeIndex;
+            target->flags &= ~ACTOR_FLAG_SOLID;
+
+            return 1;
+        }
+    }
+    return 2;
 }

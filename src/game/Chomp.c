@@ -31,7 +31,6 @@
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
-
 /**
  * State 2 of TickChomp: waits the second duration, then either replays the
  * second log (tracker still running) or plays the third log, runs the
@@ -86,6 +85,57 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor) {
         }
     }
     return FALSE;
+}
+
+/**
+ * @note Address: 0x8005AC24
+ * @note Size: 0xC0
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Sets `ctx` up as a code 0x1E launcher (ChompExtraData): the actor
+ * that records its phase logs, the actor itself and its position as home,
+ * state 5 (TickChomp puts it at rest), a yaw spread of 0x1E degrees and
+ * a launch speed ceiling of 5.5. When ctx has flag 0x10000000 the grab radius
+ * g_chompGrabRadius is scaled by its X scale. Returns ctx.
+ */
+Actor *InitChomp(Actor *ctx) {
+    ChompExtraData *extra;
+
+    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_CHOMP);
+    extra = ctx->extraData;
+    extra->child = AllocChildActorWithShapeRecordBuffer(ctx);
+    extra->owner = ctx;
+    extra->home = extra->owner->pos;
+    extra->flags = 0;
+    extra->state = 5;
+    extra->timer = 0.0f;
+    extra->launchYaw = 0;
+    extra->yawSpread = 0x1E;
+    extra->maxSpeed = 5.5f;
+    if (ctx->flags & ACTOR_FLAG_SCALED) {
+        g_chompGrabRadius *= ctx->scale.x;
+    }
+    ctx->flags |= 0x20;
+    return ctx;
+}
+
+/**
+ * @note Address: 0x8005AC10
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ *
+ * Writes 2 s16 fields (+0x38/+0x3A) and 1 f32 field (+0x50) into the
+ * actor's own extra-data buffer. Reached only through
+ * g_keroNatives via game/KeroNatives_8002E2AC.c's
+ * merged OpSetChompLaunch half, which forwards 3 raw
+ * stack values plus a trailing float - real field meaning
+ * unconfirmed beyond offsets/widths.
+ */
+void SetChompLaunch(void *actor, s32 a, s32 b, f32 c) {
+    ChompExtraData *extraData = ((Actor *) actor)->extraData;
+    extraData->launchYaw = a;
+    extraData->yawSpread = b;
+    extraData->maxSpeed = c;
 }
 
 /**
@@ -263,55 +313,4 @@ void TickChomp(Scene *scene, Actor *actor) {
         }
         return;
     }
-}
-
-/**
- * @note Address: 0x8005AC10
- * @note Size: 0x14
- * @note Match: 100% (fuzzy)
- *
- * Writes 2 s16 fields (+0x38/+0x3A) and 1 f32 field (+0x50) into the
- * actor's own extra-data buffer. Reached only through
- * g_keroNatives via game/KeroNatives_8002E2AC.c's
- * merged OpSetChompLaunch half, which forwards 3 raw
- * stack values plus a trailing float - real field meaning
- * unconfirmed beyond offsets/widths.
- */
-void SetChompLaunch(void *actor, s32 a, s32 b, f32 c) {
-    ChompExtraData *extraData = ((Actor *) actor)->extraData;
-    extraData->launchYaw = a;
-    extraData->yawSpread = b;
-    extraData->maxSpeed = c;
-}
-
-/**
- * @note Address: 0x8005AC24
- * @note Size: 0xC0
- * @note Match: 100.00% (fuzzy)
- *
- * Sets `ctx` up as a code 0x1E launcher (ChompExtraData): the actor
- * that records its phase logs, the actor itself and its position as home,
- * state 5 (TickChomp puts it at rest), a yaw spread of 0x1E degrees and
- * a launch speed ceiling of 5.5. When ctx has flag 0x10000000 the grab radius
- * g_chompGrabRadius is scaled by its X scale. Returns ctx.
- */
-Actor *InitChomp(Actor *ctx) {
-    ChompExtraData *extra;
-
-    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_CHOMP);
-    extra = ctx->extraData;
-    extra->child = AllocChildActorWithShapeRecordBuffer(ctx);
-    extra->owner = ctx;
-    extra->home = extra->owner->pos;
-    extra->flags = 0;
-    extra->state = 5;
-    extra->timer = 0.0f;
-    extra->launchYaw = 0;
-    extra->yawSpread = 0x1E;
-    extra->maxSpeed = 5.5f;
-    if (ctx->flags & ACTOR_FLAG_SCALED) {
-        g_chompGrabRadius *= ctx->scale.x;
-    }
-    ctx->flags |= 0x20;
-    return ctx;
 }

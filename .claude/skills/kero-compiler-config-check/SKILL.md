@@ -15,7 +15,7 @@ direction.
 
 | Code | `mw_version` |
 |---|---|
-| `game/*` (incl. every `game/sweep` block), `zlib/*`, `Runtime.PPCEABI.H/*`, and the linker | `GC/1.3.2` (MWCC 2.4.2 build 81) - via `config.linker_version`, the default for any lib block that sets no `mw_version` |
+| `game/*` (incl. every `game/sweep` block), `zlib/*`, `Runtime.PPCEABI.H/*`, and the linker | `GC/1.3.2` (MWCC 2.4.2 build 81) - via `config.linker_version`, the default for any lib block that sets no `mw_version`. Game code adds `-inline auto,deferred` (`cflags_game`), so its functions are defined in reverse address order |
 | `dolphin/*`, `MSL/*`, `OdemuExi2/*` | `GC/1.2.5n` |
 | `TRK_MINNOW_DOLPHIN/*` | `GC/1.3`, with ac-decomp's TRK flags (`-sdata 0 -sdata2 0 -inline auto,deferred -str readonly -char signed`) |
 

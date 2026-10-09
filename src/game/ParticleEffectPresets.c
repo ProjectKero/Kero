@@ -14,14 +14,6 @@
 #include "game/FrogTeleporter.h"
 #include "game/ParticleEffectPresets.h"
 
-
-/* The preset functions, the task inits that pair with them and the ticks that
- * inline them are one translation unit compiled with deferred code
- * generation: each tick calls the preset defined before it and is emitted
- * ahead of it, so the functions are defined here from the highest address
- * down. */
-#pragma defer_codegen on
-
 /* The tick every preset emitter shares: it steps the live particles, works
  * out how many start this frame from emitRate and the unspent fraction in
  * emitAccum and, for each free slot it starts, places the particle at a
@@ -68,7 +60,6 @@ static inline s32 TickPresetEmitter(ParticleTask *task, f32 dt, void (*preset)(v
     task->prevPos = task->pos;
     return 0;
 }
-
 
 /**
  * @note Address: 0x8008A4F8

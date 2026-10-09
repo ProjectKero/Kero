@@ -282,216 +282,970 @@ TexturedRect g_picwickBadgeRects[18] = {
     { 0, 0, 96, 32, 0, 12288, 12288, 16384 },
 };
 
+/* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
+ * own extern comment for the full identity writeup. */
+
+/* Opaque atlas-rect-ish tables - real callers/shapes already surveyed in
+ * the data's original survey (this function is one of the real callers it
+ * found: BindTextTexture,
+ * DrawColoredQuad(Offset)/DrawQuadOffsetXY, SetTevPresetA,
+ * EnableBlendingB, fn_800A4CAC = DrawColoredQuadAtCorners). Both are real
+ * TexturedRect arrays - see that file's own current definitions. */
+
+/* The real 15-frog name/bio table - see game/DrawAttractModeThrowMarkerBoard.c's own extern
+ * comment for the full identity writeup (8 bytes/entry: {char *name,
+ * char *bio}), and game/sweep_data/sweep_data_8024B138.c's own top
+ * comment for the parent table's full identity list. This is the
+ * FROGS-tab's own "player picks/browses an owned frog and sees its
+ * name+bio" screen (a real screenshot of Picwick's FROGS tab shows this
+ * exact "STOCKED" grid + name/description readout) - the primary
+ * consumer this table was always missing until now (the only other
+ * confirmed reader, game/DrawAttractModeThrowMarkerBoard.c's Attract Mode throw-marker
+ * overlay, is a minor secondary user of the same data). */
+
+
+#include "game/TextLayout.h"
+
 /**
- * @note Address: 0x8005B4A8
- * @note Size: 0x3F0
- * @note Match: 99.05% (fuzzy)
+ * @note Address: 0x8005F200
+ * @note Size: 0x9EC
+ * @note Match: 87.13% (fuzzy)
  *
- * The Picwick screen's (game state 4, see game/PicwickMenuGrid.c's own
- * top comment for the full screen writeup) real outer per-catch-up-frame
- * loop - NOT the "thin orchestrator" its own still-unclaimed placeholder
- * once suggested; this is the SAME real "refresh pad slots, update, tick
- * every crossfade/highlight widget" per-catch-up-frame shape
- * game/UpdateVsArenaSetupState.c's own UpdateVsArenaState already
- * establishes for a different screen (that file's own `state->pads[0] =
- * g_padStatus`-on-first-iteration idiom, confirmed identical across a
- * dozen sibling per-frame update functions project-wide - see e.g.
- * game/LevelStateUpdate.c/game/ResultsStateUpdate.c/game/
- * CourseSelectStateUpdate.c's own comments on the same convention).
- * Called once per frame from game/PicwickState_2.c's UpdatePicwickState
- * as `UpdatePicwickScreenFrame(g_picwickState, arg)` - `state` is therefore
- * `g_picwickState` (that file's own state-ID global, despite its local
- * `s32` typing there - a pre-existing, out-of-scope mistyping elsewhere,
- * not fixed here) and `frames` is the incoming per-catch-up-frame count.
+ * Init handler for game state 4 (GAME_STATE_PICWICK): allocates and clears
+ * the PicwickScreen, opens on the ITEMS tab, counts the stocked items
+ * (look) and the party frogs, and resets every tween to rest (rate 0,
+ * threshold 0.0001). The cursor starts on the ITEMS tab and the options
+ * cursor at (94, 185); every item, stocked item, frog and party frog icon
+ * starts at its g_picwickLayout point, full size. Then the tab panels are
+ * faded up, the scene is loaded, the view is reset to the eye at
+ * (0, 0.5, -1.4) with an identity basis, the pad repeat is configured and
+ * the screen fades in.
  *
- * Each of the `frames` iterations:
- *  1. Refreshes the 4 cached PadSlot pointers at state+0x0/+0x4/+0x8/+0xC
- *     (player 0-3) - player 0 reuses the already-once-per-real-frame-
- *     refreshed `g_padStatus` on the FIRST iteration only (matching every
- *     sibling file's own identical idiom cited above), else re-polls via
- *     `UpdatePadSystem(0)`; players 1-3 always re-poll.
- *  2. Calls UpdatePicwickMenuGrid(state, state's own pad0) - the
- *     screen's real per-frame input/state-machine body (game/
- *     PicwickMenuGrid.c).
- *  3. Ticks all 0x71 (113) `{current, target, rate, threshold}` widget
- *     records from state+0xCC through state+0x7DC via TickApproachIntegratorWidget - the
- *     SAME shared approach-integrator every highlight-move/reset call in
- *     game/PicwickMenuGrid.c targets.
- *  4. Ticks the 3 tab-panel crossfade records (state+0x1C/+0x24/+0x2C,
- *     each a {accumulator, derived byte} pair via FadeUpOverlay/
- *     FadeDownOverlay - see that file's own comment): whichever tab is
- *     committed (state+0x7DD, 0=FROGS/1=ITEMS/2=OPTIONS) fades UP toward
- *     `0.23333335f`'s rate, the other two fade DOWN toward
- *     `0.13333334f`'s rate. The derived byte 4 bytes after each
- *     accumulator (+0x20/+0x28/+0x30) is exactly the gate byte game/
- *     DrawPicwickScreenFrame.c's own real draw dispatcher reads to decide whether to
- *     call DrawPicwickFrogsTab/its own still-unclaimed ITEMS/OPTIONS
- *     siblings that frame - confirmed cross-file via that function's own
- *     ground-truth disasm.
- *  5. Ticks a similar {accumulator, byte} pair at state+0x4C (fades DOWN
- *     while state+0x7DF's own mode byte is 6/OPTIONS, else fades UP) -
- *     exactly the same accumulator+byte pair game/DrawPicwickScreenFrame.c's own
- *     `state+0x50` gate reads for its own OPTIONS-tab-hide draw logic.
- *  6. While in mode 1 (the top-level tab bar): fades the tab-bar-icon
- *     highlight matching state+0x7DE's own 0-2 cursor UP (state+0x34/
- *     +0x3C/+0x44), the other two DOWN; in every other mode, fades all 3
- *     DOWN. These are the SAME 3 fields game/DrawPicwickScreenFrame.c's own draw
- *     dispatcher animates via a 3-iteration, +8-stride loop.
- *  7. Ticks the OPTIONS tab's own per-row highlight indicators the same
- *     way, keyed directly off the live save-slot settings rather than a
- *     cursor: `saveSlot+0x3E` bit 0 (Stereo/Mono) drives state+0x54/+0x5C;
- *     bit 2 (the 2nd on/off toggle, see include/game/GameSettings.h's own
- *     "likely Vibration" note) drives state+0xA4/+0xAC; BGM volume
- *     (`saveSlot+0xB6`, 0-3) and SE volume (`saveSlot+0xB7`, 0-3) each
- *     drive 4 per-level indicators at state+((level+9)*8+0x1C) and
- *     state+((level+0xD)*8+0x1C) respectively (fading up ONLY the segment
- *     exactly matching the current level); Controller Type
- *     (`saveSlot+0xC8`, 0-2) drives 3 more at state+((level+0x13)*8+0x1C)
- *     the same way - all independently cross-checked against game/
- *     OptionsMenu.c's own UpdateSoundOptionsMenu, which edits the
- *     SAME saveSlot fields in the SAME row order.
- *  8. Ticks the "row just changed" highlight-flash state machine at
- *     state+0x7E4/+0x7F0 (set to 1/`0.0f` by game/
- *     PicwickMenuGrid.c's own OPTIONS-row LEFT/RIGHT handlers): state 1
- *     counts +0x7F0 up by `0.033333335f` until it exceeds `0.2f`,
- *     then advances to state 2; state 2 keeps counting until it exceeds
- *     `0.4f`, then resets to state 0 (idle); any other value
- *     resets straight to 0.
- *  9. Unconditionally ticks the shared screen-fade overlay
- *     (`g_screenFadeOverlay`, see game/SetScreenFadeOverlayEasingType.c) via
- *     AdvanceScreenFadeOverlay, reusing the SAME `0.033333335f` per-frame
- *     delta as every widget above.
- *
- * Found via ground-truth disasm (build/GKREB2/asm/auto_01_8005B4A8_text.s)
- * + m2c (`UpdatePadSystem`/`AdvanceScreenFadeOverlay` were both recognized
- * automatically from already-landed sibling headers). NonMatching, honest
- * first cut for a function this size: every call target/field
- * offset/branch condition cross-checked directly against disasm; the
- * exact on-screen meaning of most of these fields beyond "fades some
- * highlight/indicator" is not confirmed from a screenshot.
+ * NonMatching: the item rows are filled a row of six at a time, which
+ * matches retail's three-iteration loop, but the frog loop's unroll
+ * (retail: two iterations of six plus a guarded tail) is not reproduced:
+ * a plain 13-iteration loop and a hand-split 2 x 6 loop both compile to a
+ * different shape. A 13-loop and an 18-loop over the typed groups were
+ * tried as well and were further off.
  */
-void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
-    SaveSlotData *saveSlot = g_currentSaveSlot;
-    s32 frame;
+void InitPicwickState(void) {
+
+
+    Scene *scene;
+    PicwickScreen *state;
+    SaveSlotData *saveSlot;
+    SceneView *view;
+    s32 courseVariant;
+    s32 subVariant;
     s32 i;
-    u8 flashState;
+    f32 *rec;
+    ApproachValue *dstA;
+    ApproachValue *dstB;
+    ApproachValue *dstC;
+    PicwickPoint *row;
+    f32 v;
 
-    for (frame = 0; frame < frames; frame++) {
-        if (frame > 0) {
-            state->pads[0] = UpdatePadSystem(0);
-        } else {
-            state->pads[0] = g_padStatus;
-        }
-        state->pads[1] = UpdatePadSystem(1);
-        state->pads[2] = UpdatePadSystem(2);
-        state->pads[3] = UpdatePadSystem(3);
+    scene = g_scene;
+    saveSlot = g_currentSaveSlot;
 
-        UpdatePicwickMenuGrid(state, state->pads[0]);
+    state = Z_Malloc(sizeof(*state));
+    g_picwickState = state;
+    memset(state, 0, sizeof(*state));
 
-        for (i = 0; i < 0x71; i++) {
-            TickApproachIntegratorWidget(&state->tweens[i]);
-        }
-        if (state->tab == 0) {
-            FadeUpOverlay(&state->tabPanels[0], 0.23333335f);
-        } else {
-            FadeDownOverlay(&state->tabPanels[0], (2.0f / 15.0f));
-        }
-        if (state->tab == 1) {
-            FadeUpOverlay(&state->tabPanels[1], 0.23333335f);
-        } else {
-            FadeDownOverlay(&state->tabPanels[1], (2.0f / 15.0f));
-        }
-        if (state->tab == 2) {
-            FadeUpOverlay(&state->tabPanels[2], 0.23333335f);
-        } else {
-            FadeDownOverlay(&state->tabPanels[2], (2.0f / 15.0f));
-        }
-        if (state->mode != 6) {
-            FadeUpOverlay(&state->cursorFade, (1.0f / 6.0f));
-        } else {
-            FadeDownOverlay(&state->cursorFade, (1.0f / 6.0f));
-        }
+    state->tab = 1;
+    state->tabCursor = 1;
+    state->mode = 1;
 
-        if (state->mode == 1) {
-            if (state->tabCursor == 0) {
-                FadeUpOverlay(&state->tabIcons[0], 0.23333335f);
-            } else {
-                FadeDownOverlay(&state->tabIcons[0], (2.0f / 15.0f));
-            }
-            if (state->tabCursor == 1) {
-                FadeUpOverlay(&state->tabIcons[1], 0.23333335f);
-            } else {
-                FadeDownOverlay(&state->tabIcons[1], (2.0f / 15.0f));
-            }
-            if (state->tabCursor == 2) {
-                FadeUpOverlay(&state->tabIcons[2], 0.23333335f);
-            } else {
-                FadeDownOverlay(&state->tabIcons[2], (2.0f / 15.0f));
-            }
-        } else {
-            FadeDownOverlay(&state->tabIcons[0], (2.0f / 15.0f));
-            FadeDownOverlay(&state->tabIcons[1], (2.0f / 15.0f));
-            FadeDownOverlay(&state->tabIcons[2], (2.0f / 15.0f));
-        }
-
-        if (saveSlot->flags & 1) {
-            FadeUpOverlay(&state->soundMode[0], (1.0f / 6.0f));
-            FadeDownOverlay(&state->soundMode[1], (2.0f / 15.0f));
-        } else {
-            FadeUpOverlay(&state->soundMode[1], (1.0f / 6.0f));
-            FadeDownOverlay(&state->soundMode[0], (2.0f / 15.0f));
-        }
-
-        for (i = 0; i < 4; i++) {
-            if ((s32) saveSlot->bgmVolume == i) {
-                FadeUpOverlay(&state->fades[PICWICK_FADE_BGM_LEVEL + i], 0.23333335f);
-            } else {
-                FadeDownOverlay(&state->fades[PICWICK_FADE_BGM_LEVEL + i], (2.0f / 15.0f));
-            }
-            if ((s32) saveSlot->seVolume == i) {
-                FadeUpOverlay(&state->fades[PICWICK_FADE_SE_LEVEL + i], 0.23333335f);
-            } else {
-                FadeDownOverlay(&state->fades[PICWICK_FADE_SE_LEVEL + i], (2.0f / 15.0f));
+    courseVariant = 0;
+    if (saveSlot->stockedItems[0] != 0) {
+        courseVariant = 1;
+        if (saveSlot->stockedItems[1] != 0) {
+            courseVariant = 2;
+            if (saveSlot->stockedItems[2] != 0) {
+                courseVariant = 3;
+                if (saveSlot->stockedItems[3] != 0) {
+                    courseVariant = 4;
+                    if (saveSlot->stockedItems[4] != 0) {
+                        courseVariant = 5;
+                    }
+                }
             }
         }
-
-        if (saveSlot->flags & 4) {
-            FadeUpOverlay(&state->vibration[0], (1.0f / 6.0f));
-            FadeDownOverlay(&state->vibration[1], (2.0f / 15.0f));
-        } else {
-            FadeUpOverlay(&state->vibration[1], (1.0f / 6.0f));
-            FadeDownOverlay(&state->vibration[0], (2.0f / 15.0f));
-        }
-
-        for (i = 0; i < 3; i++) {
-            if ((s32) saveSlot->controllerType == i) {
-                FadeUpOverlay(&state->fades[PICWICK_FADE_CONTROLLER_TYPE + i], 0.23333335f);
-            } else {
-                FadeDownOverlay(&state->fades[PICWICK_FADE_CONTROLLER_TYPE + i], (2.0f / 15.0f));
-            }
-        }
-
-        flashState = state->flashState;
-        switch (flashState) {
-        case 1:
-            state->flashTime = (f32) (state->flashTime + (1.0f / 30.0f));
-            if (state->flashTime > 0.2f) {
-                state->flashState = 2;
-            }
-            break;
-        case 2:
-            state->flashTime = (f32) (state->flashTime + (1.0f / 30.0f));
-            if (state->flashTime > 0.4f) {
-                state->flashState = 0;
-            }
-            break;
-        default:
-            state->flashState = 0;
-            break;
-        }
-
-        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
     }
+    state->stockCount = courseVariant;
+
+    subVariant = 0;
+    if (saveSlot->partyFrogs[0] != 0) {
+        subVariant = 1;
+        if (saveSlot->partyFrogs[1] != 0) {
+            subVariant = 2;
+            if (saveSlot->partyFrogs[2] != 0) {
+                subVariant = 3;
+            }
+        }
+    }
+    state->partyCount = subVariant;
+
+    /* 0x71 (113) repeating 4-float records at +0xCC..+0x7DC: {K1, K1, K1, K2}. */
+    {
+        f32 k2 = 0.0001f;
+        f32 k1 = 0.0f;
+        int j;
+
+        for (j = 0; j < 0x71; j++) {
+            state->tweens[j].target = k1;
+            state->tweens[j].current = k1;
+            state->tweens[j].rate = k1;
+            state->tweens[j].threshold = k2;
+        }
+    }
+
+    /* Table-driven overrides on top of the first 2 records above. */
+    state->cursorX.current = state->cursorX.target = (f32) (g_picwickLayout.tabs[1].x + 0x1A);
+    state->cursorY.current = state->cursorY.target = (f32) (g_picwickLayout.tabs[1].y + 0x10);
+    {
+    f32 override1 = 94.0f;
+    f32 override2 = 185.0f;
+    state->optionCursorX.target = override1;
+    state->optionCursorX.current = override1;
+    state->optionCursorY.target = override2;
+    state->optionCursorY.current = override2;
+    }
+
+    /* The item grid, three rows of six: each icon starts at its place, at
+     * full size. */
+    {
+    f32 origin = 1.0f;
+    for (i = 0; i < 3; i++) {
+        dstA = &state->itemX[i * 6];
+        row = g_picwickLayout.items + i * 6;
+        dstB = &state->itemY[i * 6];
+        dstC = &state->itemScale[i * 6];
+
+        v = (f32) row[0].x;
+        dstA[0].target = v;
+        dstA[0].current = v;
+        v = (f32) row[0].y;
+        dstB[0].target = v;
+        dstB[0].current = v;
+        dstC[0].target = origin;
+        dstC[0].current = origin;
+
+        v = (f32) row[1].x;
+        dstA[1].target = v;
+        dstA[1].current = v;
+        v = (f32) row[1].y;
+        dstB[1].target = v;
+        dstB[1].current = v;
+        dstC[1].target = origin;
+        dstC[1].current = origin;
+
+        v = (f32) row[2].x;
+        dstA[2].target = v;
+        dstA[2].current = v;
+        v = (f32) row[2].y;
+        dstB[2].target = v;
+        dstB[2].current = v;
+        dstC[2].target = origin;
+        dstC[2].current = origin;
+
+        v = (f32) row[3].x;
+        dstA[3].target = v;
+        dstA[3].current = v;
+        v = (f32) row[3].y;
+        dstB[3].target = v;
+        dstB[3].current = v;
+        dstC[3].target = origin;
+        dstC[3].current = origin;
+
+        v = (f32) row[4].x;
+        dstA[4].target = v;
+        dstA[4].current = v;
+        v = (f32) row[4].y;
+        dstB[4].target = v;
+        dstB[4].current = v;
+        dstC[4].target = origin;
+        dstC[4].current = origin;
+
+        v = (f32) row[5].x;
+        dstA[5].target = v;
+        dstA[5].current = v;
+        v = (f32) row[5].y;
+        dstB[5].target = v;
+        dstB[5].current = v;
+        dstC[5].target = origin;
+        dstC[5].current = origin;
+    }
+    }
+
+    /* The five stock slots, placed without a size. */
+    {
+    f32 w;
+    for (i = 0; i < 5; i++) {
+        w = (f32) g_picwickLayout.stock[i].x;
+        state->stockX[i].target = w;
+        state->stockX[i].current = w;
+        w = (f32) g_picwickLayout.stock[i].y;
+        state->stockY[i].target = w;
+        state->stockY[i].current = w;
+    }
+    }
+
+    /* The frogs, the same way. */
+    {
+    f32 origin = 1.0f;
+    v = (f32) g_picwickLayout.frogs[0].x;
+    state->frogX[0].target = v;
+    state->frogX[0].current = v;
+    v = (f32) g_picwickLayout.frogs[0].y;
+    state->frogY[0].target = v;
+    state->frogY[0].current = v;
+    state->frogScale[0].target = origin;
+    state->frogScale[0].current = origin;
+    v = (f32) g_picwickLayout.frogs[1].x;
+    state->frogX[1].target = v;
+    state->frogX[1].current = v;
+    v = (f32) g_picwickLayout.frogs[1].y;
+    state->frogY[1].target = v;
+    state->frogY[1].current = v;
+    state->frogScale[1].target = origin;
+    state->frogScale[1].current = origin;
+    v = (f32) g_picwickLayout.frogs[2].x;
+    state->frogX[2].target = v;
+    state->frogX[2].current = v;
+    v = (f32) g_picwickLayout.frogs[2].y;
+    state->frogY[2].target = v;
+    state->frogY[2].current = v;
+    state->frogScale[2].target = origin;
+    state->frogScale[2].current = origin;
+    v = (f32) g_picwickLayout.frogs[3].x;
+    state->frogX[3].target = v;
+    state->frogX[3].current = v;
+    v = (f32) g_picwickLayout.frogs[3].y;
+    state->frogY[3].target = v;
+    state->frogY[3].current = v;
+    state->frogScale[3].target = origin;
+    state->frogScale[3].current = origin;
+    v = (f32) g_picwickLayout.frogs[4].x;
+    state->frogX[4].target = v;
+    state->frogX[4].current = v;
+    v = (f32) g_picwickLayout.frogs[4].y;
+    state->frogY[4].target = v;
+    state->frogY[4].current = v;
+    state->frogScale[4].target = origin;
+    state->frogScale[4].current = origin;
+    v = (f32) g_picwickLayout.frogs[5].x;
+    state->frogX[5].target = v;
+    state->frogX[5].current = v;
+    v = (f32) g_picwickLayout.frogs[5].y;
+    state->frogY[5].target = v;
+    state->frogY[5].current = v;
+    state->frogScale[5].target = origin;
+    state->frogScale[5].current = origin;
+    for (i = 6; i < 13; i++) {
+        v = (f32) g_picwickLayout.frogs[i].x;
+        state->frogX[i].target = v;
+        state->frogX[i].current = v;
+        v = (f32) g_picwickLayout.frogs[i].y;
+        state->frogY[i].target = v;
+        state->frogY[i].current = v;
+        state->frogScale[i].target = origin;
+        state->frogScale[i].current = origin;
+    }
+    }
+
+    /* The three party slots, placed without a size. */
+    for (i = 0; i < 3; i++) {
+        state->partyX[i].target = (f32) g_picwickLayout.party[i].x;
+        state->partyX[i].current = (f32) g_picwickLayout.party[i].x;
+        state->partyY[i].target = (f32) g_picwickLayout.party[i].y;
+        state->partyY[i].current = (f32) g_picwickLayout.party[i].y;
+    }
+
+    FadeUpOverlay(&state->tabPanels[1], 1.0f);
+    FadeUpOverlay(&state->tabIcons[1], 1.0f);
+    FadeUpOverlay(&state->cursorFade, 1.0f);
+
+    ResetScene(scene);
+    ResetFontAtlases();
+    SetDvdReadMode(1);
+    LoadStateScene(scene, &g_stateAssetTable[1], FALSE, NULL);
+    SetSyncDvdRead();
+
+    view = scene->activeView;
+    view->status = 0;
+    SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
+    view->fovY = 0.9599311f;
+    UpdateSceneViewProjection(view);
+    {
+    f32 origin = 1.0f;
+    f32 scale = 0.0f;
+    view->camera.right.x = origin;
+    view->camera.right.y = scale;
+    view->camera.right.z = scale;
+    view->camera.up.x = scale;
+    view->camera.up.y = origin;
+    view->camera.up.z = scale;
+    view->camera.forward.x = scale;
+    view->camera.forward.y = scale;
+    view->camera.forward.z = origin;
+    }
+    ConfigurePadRepeatState(1, 0xF, 8, 4);
+
+    {
+        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
+        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
+    }
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
+
+    g_fadeState.phase = 0;
+    SetAmbientSoundChannel(0, 6);
+}
+
+/**
+ * @note Address: 0x8005F1A0
+ * @note Size: 0x60
+ * @note Match: 100% (fuzzy)
+ *
+ * Exit handler for game state 4, a 3-tab FROGS/ITEMS/OPTIONS management
+ * screen shown by the hub-world companion character "Basket-kun"
+ * (English localization: Picwick, whose avatar appears in the screen's
+ * own corner), confirmed via a real screenshot of the menu.
+ */
+void ExitPicwickState(void) {
+    g_currentSaveSlot->leadFrog = g_currentSaveSlot->partyFrogs[0] - 1;
+
+    ClearPadSlotFlags(1U);
+
+    ResetScene(g_scene);
+
+    SetIndirectWord(&g_padRumbleChannels->enabled, ((u16) g_currentSaveSlot->flags >> 2U) & 1);
+
+    Z_Free(g_picwickState);
+
+    g_picwickState = 0;
+
+}
+
+/**
+ * @note Address: 0x8005EE90
+ * @note Size: 0x310
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Draws the Picwick screen's small selection window (render slot 6's
+ * sheet): the nine-piece frame at (150, 150) to (482, 294), the title bar and
+ * its two arrow pairs, then the entries (two of them when the byte at
+ * state + 0x7DD is 2, three otherwise, the last one in a different spot) and
+ * the prompt line under them (changeReturnPrompt for the two-entry window,
+ * shopPrompt otherwise).
+ */
+void DrawPicwickSelectionWindow(PicwickScreen *state) {
+    Actor *slot = g_actorTable[6];
+    ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
+
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    SetTevPresetB(1);
+
+    DrawQuadOffsetXY(&g_picwickBadgeRects[0], 1, 0x96, 0x96);
+    DrawQuadAtCorners(&g_picwickBadgeRects[1], 1, 0x96, 0xCE, 0xB6, 0x106);
+    DrawQuadOffsetXY(&g_picwickBadgeRects[2], 1, 0x96, 0x106);
+    DrawQuadAtCorners(&g_picwickBadgeRects[3], 1, 0xB6, 0x96, 0x1C2, 0xCE);
+    DrawQuadAtCorners(&g_picwickBadgeRects[4], 1, 0xB6, 0xCE, 0x1C2, 0x106);
+    DrawQuadAtCorners(&g_picwickBadgeRects[5], 1, 0xB6, 0x106, 0x1C2, 0x126);
+    DrawQuadOffsetXY(&g_picwickBadgeRects[6], 1, 0x1C2, 0x96);
+    DrawQuadAtCorners(&g_picwickBadgeRects[7], 1, 0x1C2, 0xCE, 0x1E2, 0x106);
+    DrawQuadOffsetXY(&g_picwickBadgeRects[8], 1, 0x1C2, 0x106);
+    DrawQuadOffsetXY(&g_picwickBadgeRects[9], 1, 0x11E, 0x9C);
+    DrawQuadOffsetXY(&g_picwickBadgeRects[10], 1, 0xF7, 0x9A);
+    DrawQuadOffsetXY(&g_picwickBadgeRects[10], 1, 0x164, 0x9A);
+    DrawQuadOffsetXY(&g_picwickBadgeRects[11], 1, 0xE0, 0xA1);
+    DrawQuadOffsetXY(&g_picwickBadgeRects[11], 1, 0x181, 0xA1);
+
+    if (state->tab == 2) {
+        DrawQuadOffsetXY(&g_picwickBadgeRects[12], 1, 0xB9, 0xC9);
+        DrawQuadOffsetXY(&g_picwickBadgeRects[14], 1, 0xB9, 0xE1);
+    } else {
+        DrawQuadOffsetXY(&g_picwickBadgeRects[12], 1, 0xB9, 0xC9);
+        DrawQuadOffsetXY(&g_picwickBadgeRects[13], 1, 0xB9, 0xE1);
+        DrawQuadOffsetXY(&g_picwickBadgeRects[14], 1, 0xB9, 0xF9);
+    }
+
+    SetFontAtlas(0);
+    if (state->tab == 2) {
+        DrawMultilineText(0xE5, 0xCB, 0x12, 0x18, 1, g_activeVsSetupStringTable->changeReturnPrompt, 0x1E6173FF);
+        return;
+    }
+    DrawMultilineText(0xE5, 0xCB, 0x12, 0x18, 1, g_activeVsSetupStringTable->shopPrompt, 0x1E6173FF);
+}
+
+/**
+ * @note Address: 0x8005EA24
+ * @note Size: 0x46C
+ * @note Match: 97.36% (fuzzy)
+ *
+ * Draws the Picwick screen's OPTIONS tab, faded by its accumulator at
+ * state + 0x2C: the tab's header quads (the tab strip sheet), three framed
+ * rows with their end caps, the title and the bars; with the cursor row at 4
+ * (state + 0x7E5) the controller diagram, its six button icons taken from
+ * the controller layout table in front of the grid positions (six bytes per
+ * controller type, the save slot's); each of the fifteen volume ticks fades
+ * with its own accumulator at state + 0x54; and, while the highlighted row
+ * is one of the first four with the state byte at +0x7DF at 6, the row's
+ * description.
+ */
+void DrawPicwickOptionsTab(PicwickScreen *state) {
+    SaveSlotData *saveSlot = g_currentSaveSlot;
+    u32 color;
+    s32 i;
+    TexturedRect *quad;
+    TexturedRect *capRight;
+    TexturedRect *capLeft;
+
+    {
+        Actor *slot = g_actorTable[5];
+        ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
+        color = (u8) (s32) (255.0f * state->tabPanels[2].level) | 0xFFFF0000 | 0xFF00;
+        EnableBlendingB();
+        BindTextTexture(shape->firstPrimitive.textureId);
+        SetTevPresetA(1);
+    }
+    DrawColoredQuad(&g_picwickTabRects[6], 1, color);
+    DrawColoredQuad(&g_picwickTabRects[9], 1, color);
+    DrawColoredQuad(&g_picwickTabRects[42], 1, color);
+    DrawColoredQuad(&g_picwickTabRects[43], 1, color);
+
+    {
+        Actor *slot = g_actorTable[4];
+        ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
+
+        EnableBlendingB();
+        BindTextTexture(shape->firstPrimitive.textureId);
+        SetTevPresetA(1);
+    }
+    capLeft = &g_picwickFrameRects[0x30];
+    DrawColoredQuadAtCorners(capLeft, 1, color, 0x12E, 0xBD, 0x22E, 0xDD);
+    capRight = &g_picwickFrameRects[0x31];
+    DrawColoredQuadOffset(capRight, 1, color, 0x22E, 0xBD);
+    DrawColoredQuadAtCorners(capLeft, 1, color, 0x12E, 0xFC, 0x22E, 0x11C);
+    DrawColoredQuadOffset(capRight, 1, color, 0x22E, 0xFC);
+    DrawColoredQuadAtCorners(capLeft, 1, color, 0x12E, 0x13E, 0x22E, 0x15E);
+    DrawColoredQuadOffset(capRight, 1, color, 0x22E, 0x13E);
+    DrawColoredQuad(&g_picwickFrameRects[0x32], 1, color);
+    DrawColoredQuad(&g_picwickFrameRects[0x34], 1, color);
+    for (i = 0x36, quad = &g_picwickFrameRects[0x36]; i < 0x46; i++, quad++) {
+        DrawColoredQuad(quad, 1, color);
+    }
+
+    if (state->optionRow == 4) {
+        u8 icon;
+
+        for (i = 0x58, quad = &g_picwickFrameRects[0x58]; i < 0x5B; i++, quad++) {
+            DrawColoredQuad(quad, 1, color);
+        }
+        icon = g_picwickLayout.controllerIcons[saveSlot->controllerType][0];
+        DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x40, 0x16F);
+        icon = g_picwickLayout.controllerIcons[saveSlot->controllerType][1];
+        DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x40, 0x185);
+        icon = g_picwickLayout.controllerIcons[saveSlot->controllerType][2];
+        DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0xFC, 0x16F);
+        icon = g_picwickLayout.controllerIcons[saveSlot->controllerType][3];
+        DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0xFC, 0x185);
+        icon = g_picwickLayout.controllerIcons[saveSlot->controllerType][4];
+        DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x1B8, 0x16F);
+        icon = g_picwickLayout.controllerIcons[saveSlot->controllerType][5];
+        DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x1B8, 0x185);
+    }
+
+    {
+        f32 scale = 255.0f;
+        for (i = 0; i < 0xF; i++) {
+            f32 fade = state->tabPanels[2].level;
+
+            DrawColoredQuad(&g_picwickFrameRects[0x49 + i], 1, ((u8) (s32) (scale * (fade * state->optionTicks[i].level)) | 0xFFFF0000) | 0xFF00);
+        }
+    }
+
+    if (state->mode == 6 && state->optionRow < 4) {
+        SetFontAtlas(0);
+        DrawMultilineText(0x41, 0x174, 0x12, 0x14, 1, ((const char **) g_activeVsSetupStringTable)[1 + state->optionRow], state->tabPanels[2].alpha | 0x7D0000 | 0xFC00);
+    }
+}
+
+/* Ground-truth-disasm-confirmed (0x801378AC) to walk a null-terminated
+ * string byte by byte, accumulating each glyph's own advance width from
+ * the current font's glyph-width table (a small per-glyph-range lookup
+ * gated on a font-state global at -0x7370(r13), returning 0 if that
+ * global is NULL) - i.e. "this string's own total on-screen pixel
+ * width". Its own return value here feeds the bio text draw's own first
+ * argument (`+0x55`), i.e. the bio is positioned relative to how wide the
+ * name string rendered. Not itself decompiled here (out of this
+ * function's own scope, a separate text/font-metrics subsystem). */
+
+/**
+ * @note Address: 0x8005E73C
+ * @note Size: 0x2E8
+ * @note Match: 97.69% (fuzzy)
+ *
+ * Picwick's own FROGS-tab draw half (game state 4's 3-tab FROGS/ITEMS/
+ * OPTIONS management screen - see game/PicwickMenuGrid.c's own top
+ * comment for the full screen writeup). Called from DrawPicwickScreenFrame (game/
+ * DrawPicwickScreenFrame.c, now decompiled - the screen's own top-level draw
+ * dispatcher) only while `state+0x20` (a per-tab crossfade byte, reused
+ * below to build this function's own text colors) is nonzero - the same
+ * "gate a screen panel behind its own fade byte/timer" idiom documented in
+ * game/DrawVsSetupWizard.c's own top comment, just a plain byte
+ * here instead of a float timer.
+ *
+ * Draws, every call:
+ *  1. Two translucent white backdrop quads (`g_picwickTabRects+0x40`/`+0x270`,
+ *     alpha from `state+0x1C`), each preceded by the same
+ *     "BindSlotMessageTexture"-style idiom already established in
+ *     game/DrawVsSetupWizard.c: resolve `g_actorTable[5]`/`[4]`'s own
+ *     render-slot handle to a message-texture id via
+ *     `g_scene->unk4c`'s 8-byte-stride table, then
+ *     `EnableBlendingB`/`BindTextTexture`/`SetTevPresetA`.
+ *  2. A per-frog "owned" highlight-glow quad for each of the 13 FROGS-tab
+ *     list slots whose own `g_currentSaveSlot[i+9]` byte is nonzero (the
+ *     SAME per-slot byte range game/PicwickMenuGrid.c's own mode 4/5
+ *     dispatch reads/shifts as a "recently picked" list - real meaning of
+ *     the value itself, beyond "nonzero = owned", not confirmed), sized
+ *     from that slot's own per-widget position/rate fields (`+0x27C`/
+ *     `+0x4EC`/`+0x70C`, same fields game/PicwickMenuGrid.c's own mode
+ *     4/5 handlers animate) and picking a style rect from `g_picwickFrameRects`
+ *     via `slot + (count-1)*15 + 3` - real meaning of `count` (read as
+ *     the gate itself) beyond "a style-rect selector" not confirmed.
+ *  3. While in mode 4 (`state+0x7DF==4`, PicwickMenuGrid.c's own "FROGS:
+ *     browse/pick sub-mode"): if the cursor's own reordered slot
+ *     (`g_currentSaveSlot[cursor+6]`, the SAME "anchor" field that file's
+ *     own mode-4 handler shifts/reassigns) names a nonzero frog id, draws
+ *     that frog's name (`DrawMultilineText`, `g_activeFrogRosterTable`'s own
+ *     field0 at `(id-1)*8`) then its bio (`DrawMultilineTextWithIndent` direct, field1 at
+ *     `(id-1)*8+4`, positioned via the name's own measured pixel width -
+ *     `ComputeTextLineWidth`).
+ *  4. While in mode 5 (`state+0x7DF==5`, that file's own "FROGS: browse
+ *     the empty/default list state"): the same name+bio draw, but keyed
+ *     directly off the cursor byte at `state+0x7E3` (no anchor
+ *     indirection - gated on that SAME slot's own `g_currentSaveSlot[
+ *     cursor+9]` "owned" byte from step 2, not a saved frog id).
+ *
+ * THE primary "select a frog, see its name+bio" screen this table was
+ * always missing a proven direct consumer for (see game/DrawAttractModeThrowMarkerBoard.c's
+ * own top comment) - found via `tools/elfutil.py`'s `find_sda_refs`
+ * against `g_activeFrogRosterTable`'s own real address, then ground-truth disasm +
+ * m2c (build/GKREB2/asm/auto_01_8005DD34_text.s) to confirm the full
+ * body. `g_scene`'s own struct shape and the various small
+ * per-index tables above are NOT independently confirmed - kept as raw
+ * offset casts, same convention as game/LevelStateUpdateAttractMode.c's
+ * own top comment.
+ *
+ * NonMatching: instruction scheduling and register numbering only. Retail
+ * re-reads the cursor, the frog id, the roster table and the panel alpha at
+ * every use, and computes the mode-4 lookup as `(table + frogId)[-1]` (the
+ * -1 folds into the -8/-4 load offsets).
+ *
+ */
+void DrawPicwickFrogsTab(PicwickScreen *state) {
+    SaveSlotData *saveSlot = g_currentSaveSlot;
+    s32 i;
+    u32 backdropColor;
+
+    {
+        Actor *slot = g_actorTable[5];
+        u16 idx = slot->param2;
+        ShapeTable *table = g_scene->shapeTable;
+        ShapeRecord *shape = table->entries[idx].shape;
+
+        backdropColor = (u8) (s32) (255.0f * state->tabPanels[0].level) | 0xFFFF0000 | 0xFF00;
+
+        EnableBlendingB();
+        BindTextTexture(shape->firstPrimitive.textureId);
+        SetTevPresetA(1);
+        DrawColoredQuad(&g_picwickTabRects[4], 1, backdropColor);
+        DrawColoredQuad(&g_picwickTabRects[39], 1, backdropColor);
+    }
+
+    {
+        Actor *slot = g_actorTable[4];
+        u16 idx = slot->param2;
+        ShapeTable *table = g_scene->shapeTable;
+        ShapeRecord *shape = table->entries[idx].shape;
+
+        EnableBlendingB();
+        BindTextTexture(shape->firstPrimitive.textureId);
+        SetTevPresetA(1);
+    }
+
+    for (i = 0; i < 0xD; i++) {
+        u8 count = saveSlot->frogGrowth[i];
+
+        if (count != 0) {
+            s32 cx = (s32) (28.0f + state->frogX[i].current);
+            s32 cy = (s32) (24.0f + state->frogY[i].current);
+            s32 hw = (s32) (28.0f * state->frogScale[i].current);
+            s32 hh = (s32) (24.0f * state->frogScale[i].current);
+            s32 rectIdx = i + (count - 1) * 0xF + 3;
+
+            DrawColoredQuadAtCorners(&g_picwickFrameRects[rectIdx], 1, backdropColor,
+                cx - hw, cy - hh, cx + hw, cy + hh);
+        }
+    }
+
+    SetFontAtlas(0);
+
+    /* Retail re-reads the cursor, the frog id, the roster table and the
+     * panel alpha for every use instead of caching them. */
+    if (state->mode == 4 && saveSlot->partyFrogs[state->partyCursor] != 0) {
+        DrawMultilineText(0x41, 0x174, 0x12, 0x17, 0, (g_activeFrogRosterTable + saveSlot->partyFrogs[state->partyCursor])[-1].name,
+            state->tabPanels[0].alpha | 0xFA420000 | 0x9500);
+        DrawMultilineTextWithIndent(ComputeTextLineWidth((g_activeFrogRosterTable + saveSlot->partyFrogs[state->partyCursor])[-1].name) + 0x55,
+            0x174, 0x12, 0x17, 1, (g_activeFrogRosterTable + saveSlot->partyFrogs[state->partyCursor])[-1].bio,
+            state->tabPanels[0].alpha | 0x7D0000 | 0xFC00, 0x41);
+    }
+
+    if (state->mode == 5 && saveSlot->frogGrowth[state->frogCursor] != 0) {
+        DrawMultilineText(0x41, 0x174, 0x12, 0x15, 0, g_activeFrogRosterTable[state->frogCursor].name,
+            state->tabPanels[0].alpha | 0xFA420000 | 0x9500);
+        DrawMultilineTextWithIndent(ComputeTextLineWidth(g_activeFrogRosterTable[state->frogCursor].name) + 0x55,
+            0x174, 0x12, 0x17, 1, g_activeFrogRosterTable[state->frogCursor].bio,
+            state->tabPanels[0].alpha | 0x7D0000 | 0xFC00, 0x41);
+    }
+}
+
+/**
+ * @note Address: 0x8005E240
+ * @note Size: 0x4FC
+ * @note Match: 97.55% (fuzzy)
+ *
+ * Draws the Picwick screen's ITEMS tab, faded by its accumulator at
+ * state + 0x24: the tab's two header quads, then one icon per stocked item
+ * the save slot holds (18 of them, the held item skipped and drawn after the
+ * rest so it sits on top), each scaled about its animated centre and, for
+ * the first 17, followed by its two-digit count placed from the grid
+ * positions; then the up-to-five pending item markers that are moving; and
+ * finally the name and description of the item under the cursor (the
+ * stocked one in mode 2, the one in the held slot in mode 3).
+ */
+void DrawPicwickItemsTab(PicwickScreen *state_) {
+    u8 *state = (u8 *) state_;
+    u32 color;
+    PicwickPoint *pos;
+    s32 i;
+    SaveSlotData *saveSlot = g_currentSaveSlot;
+
+    {
+        Actor *slot = g_actorTable[5];
+        ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
+        u8 alpha = (u8) (s32) (255.0f * state_->tabPanels[1].level);
+
+        color = alpha | 0xFFFF0000;
+        color |= 0xFF00;
+        EnableBlendingB();
+        BindTextTexture(shape->firstPrimitive.textureId);
+        SetTevPresetA(1);
+    }
+    DrawColoredQuad(&g_picwickTabRects[5], 1, color);
+    DrawColoredQuad(&g_picwickTabRects[0x28], 1, color);
+
+    for (i = 0, pos = g_picwickLayout.items; i < 0x12; i++, pos++) {
+        u8 count = saveSlot->itemCounts[i];
+
+        if (count != 0 && i != state_->itemCursor) {
+            u32 tens = count / 10;
+            u32 ones = count % 10;
+            s32 cx = (s32) (24.0f + state_->itemX[i].current);
+            s32 cy = (s32) (24.0f + state_->itemY[i].current);
+            s32 half = (s32) (24.0f * state_->itemScale[i].current);
+
+            DrawColoredQuadAtCorners(&g_picwickTabRects[i + 0xB], 1, color, cx - half, cy - half, cx + half, cy + half);
+            if (i < 0x11) {
+                if ((s32) tens != 0) {
+                    DrawColoredQuadOffset(&g_picwickTabRects[tens + 0x1D], 1, color, pos->x + 0x37, pos->y + 0x14);
+                }
+                DrawColoredQuadOffset(&g_picwickTabRects[ones + 0x1D], 1, color, pos->x + 0x47, pos->y + 0x14);
+            }
+        }
+    }
+
+    {
+        u8 held = state_->itemCursor;
+        u8 count = saveSlot->itemCounts[held];
+
+        if (count != 0) {
+            s32 cx = (s32) (24.0f + state_->itemX[held].current);
+            s32 cy = (s32) (24.0f + state_->itemY[held].current);
+            s32 half = (s32) (24.0f * state_->itemScale[held].current);
+            u32 tens = count / 10;
+            u32 ones = count % 10;
+
+            DrawColoredQuadAtCorners(&g_picwickTabRects[held + 0xB], 1, color, cx - half, cy - half, cx + half, cy + half);
+            if ((s32) held < 0x11) {
+                if ((s32) tens != 0) {
+                    DrawColoredQuadOffset(&g_picwickTabRects[tens + 0x1D], 1, color, g_picwickLayout.items[held].x + 0x37, g_picwickLayout.items[held].y + 0x14);
+                }
+                DrawColoredQuadOffset(&g_picwickTabRects[ones + 0x1D], 1, color, g_picwickLayout.items[held].x + 0x47, g_picwickLayout.items[held].y + 0x14);
+            }
+        }
+    }
+
+    for (i = state_->stockCount; i < 5; i++) {
+        u8 marker = state[0x7E8 + i]; /* stockMarkers[i]; the typed form changes the addressing */
+
+        if (marker != 0 && (state_->stockX[i].current != state_->stockX[i].target || state_->stockY[i].current != state_->stockY[i].target)) {
+            DrawColoredQuadOffset(&g_picwickTabRects[marker + 0xA], 1, color, (s32) state_->stockX[i].current, (s32) state_->stockY[i].current);
+        }
+    }
+
+    SetFontAtlas(0);
+    if (state_->mode == 2) {
+        u8 item = saveSlot->stockedItems[state_->stockCursor];
+
+        if (item != 0) {
+            DrawMultilineText(0x41, 0x174, 0x12, 0x15, 0, g_activeStockedItemTable[item - 1].name, state_->tabPanels[1].alpha | 0xFA420000 | 0x9500);
+            DrawMultilineText(0x41, 0x189, 0x12, 0x15, 0, g_activeStockedItemTable[*((u8 *) saveSlot + 0x19 + state_->stockCursor) - 1].desc, state_->tabPanels[1].alpha | 0x7D0000 | 0xFC00);
+        }
+    }
+    if (state_->mode == 3) {
+        u8 held = state_->itemCursor;
+
+        if (saveSlot->itemCounts[held] != 0) {
+            DrawMultilineText(0x41, 0x174, 0x12, 0x17, 0, g_activeStockedItemTable[held].name, state_->tabPanels[1].alpha | 0xFA420000 | 0x9500);
+            DrawMultilineText(0x41, 0x189, 0x12, 0x17, 0, g_activeStockedItemTable[state_->itemCursor].desc, state_->tabPanels[1].alpha | 0x7D0000 | 0xFC00);
+        }
+    }
+}
+
+/**
+ * @note Address: 0x8005E0DC
+ * @note Size: 0x164
+ * @note Match: 99.21% (fuzzy)
+ *
+ * The Picwick screen's backdrop: three texture sheets drawn one after the
+ * other. The first sheet (render slot 4) gets the two header quads and the
+ * big panel (corners 100,167 to 540,439); the second (slot 5) the four
+ * tab-strip quads; the third (slot 6) one badge placed at (270, 426). `state`
+ * is not read.
+ */
+/* Retail calls this out of line. */
+#pragma dont_inline on
+void DrawPicwickScreenBackdrop(PicwickScreen *state) {
+    s32 i;
+    TexturedRect *quad;
+
+    {
+        Actor *slot = g_actorTable[4];
+        ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
+
+        EnableBlendingB();
+        BindTextTexture(shape->firstPrimitive.textureId);
+        SetTevPresetB(1);
+    }
+    for (i = 0, quad = g_picwickFrameRects; i < 2; i++, quad++) {
+        DrawQuad(quad, 1);
+    }
+    DrawQuadAtCorners(&g_picwickFrameRects[2], 1, 0x64, 0xA7, 0x21C, 0x1B7);
+
+    {
+        Actor *slot = g_actorTable[5];
+        ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
+
+        EnableBlendingB();
+        BindTextTexture(shape->firstPrimitive.textureId);
+        SetTevPresetB(1);
+    }
+    for (i = 0, quad = g_picwickTabRects; i < 4; i++, quad++) {
+        DrawQuad(quad, 1);
+    }
+
+    {
+        Actor *slot = g_actorTable[6];
+        ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
+
+        EnableBlendingB();
+        BindTextTexture(shape->firstPrimitive.textureId);
+        SetTevPresetB(1);
+    }
+    DrawQuadOffsetXY(&g_picwickBadgeRects[17], 1, 0x10E, 0x1AA);
+}
+#pragma dont_inline reset
+
+/* Each texture sheet is found by resolving a render slot to its shape's texture id (the same inline
+ * lookup DrawPicwickFrogsTab.c uses); retail inlines it at all four sites here, no shared callee. */
+
+/**
+ * @note Address: 0x8005DD34
+ * @note Size: 0x3A8
+ * @note Match: 98.11% (fuzzy)
+ *
+ * Picwick's own (game state 4) real top-level per-frame DRAW dispatcher -
+ * called once per frame from game/PicwickState_2.c's UpdatePicwickState
+ * (`DrawPicwickScreenFrame(stateId)`, only while `g_frameUpdateSuspended` is 0) -
+ * cited by name as "still undecompiled" in both game/PicwickMenuGrid.c's
+ * own top comment and game/DrawPicwickFrogsTab.c's own top comment,
+ * both now confirmed correct by this function's own real body:
+ *
+ *  1. Resets the text-window/render state (ResetRenderState,
+ *     SetTextRenderState) and paints a translucent fullscreen
+ *     overlay quad (DrawFullscreenGradientQuad, the SAME color for
+ *     both arguments as game/ShopStateUpdate.c's own identical "not
+ *     really a gradient" idiom).
+ *  2. Draws the tab bar itself unconditionally (DrawPicwickScreenBackdrop).
+ *  3. Draws each of the 3 tab panels only while its own crossfade byte
+ *     (state+0x20/+0x28/+0x30 - the SAME 3 derived bytes game/
+ *     UpdatePicwickScreenFrame.c's own per-frame tick already drives from its sibling
+ *     accumulators at state+0x1C/+0x24/+0x2C) is nonzero: FROGS via
+ *     DrawPicwickFrogsTab (game/DrawPicwickFrogsTab.c), ITEMS
+ *     via DrawPicwickItemsTab, OPTIONS via DrawPicwickOptionsTab.
+ *  4. Draws a per-item "recently picked" highlight-glow badge for each of
+ *     5 ITEMS-tab list slots whose own `g_currentSaveSlot[i+0x19]` byte is
+ *     nonzero (the SAME per-slot byte game/PicwickMenuGrid.c's own mode
+ *     2/3 dispatch shifts/reassigns), sized from that slot's own
+ *     `state+i*0x10`'s `+0x22C`/`+0x49C` "current position" fields (the
+ *     SAME approach-integrator record family game/UpdatePicwickScreenFrame.c ticks)
+ *     and picking a style rect from `g_picwickTabRects` via `slot+(count+0xA)`.
+ *  5. Draws the same kind of badge for 3 slots keyed off
+ *     `g_currentSaveSlot[i+6]` instead (the SAME "anchor"/reorder field
+ *     game/PicwickMenuGrid.c's own mode 4 FROGS-pick handler shifts),
+ *     using `+0x34C`/`+0x5BC` and a style rect from `g_picwickFrameRects` via
+ *     `slot+0x20`.
+ *  6. Draws the 3 tab-bar-icon highlight-glow quads (a single shared rect
+ *     at `g_picwickTabRects+0x290`, offset horizontally by a fixed per-icon
+ *     `dx`), alpha from each icon's own accumulator at
+ *     `state+0x34/+0x3C/+0x44` - the SAME 3 fields game/UpdatePicwickScreenFrame.c's
+ *     own per-frame tick drives.
+ *  7. While `state+0x50` (the derived byte 4 bytes after the
+ *     `state+0x4C` "OPTIONS-hide" accumulator game/UpdatePicwickScreenFrame.c also
+ *     ticks) is nonzero, draws a fade-in overlay quad at
+ *     `g_picwickTabRects+0xA0` positioned from `state+0xCC`/`+0xDC`; while it's
+ *     still below full (`< 0xFF`), ALSO draws a complementary fade-OUT
+ *     overlay at `g_picwickTabRects+0x2C0` (inverse alpha, `1.0f -
+ *     accumulator`) positioned from `state+0xEC`/`+0xFC` - a cross-fade
+ *     pair between 2 distinct on-screen positions as this widget's own
+ *     accumulator rises.
+ *  8. While `state+0x7DC` (the SAME `xHeld` byte game/PicwickMenuGrid.c's
+ *     own per-mode dispatch recomputes every frame) is set, draws an
+ *     extra overlay via DrawPicwickSelectionWindow.
+ *  9. 2 independent, unrelated flag-gated calls: `g_screenFadeOverlay`'s own
+ *     first byte gates DrawScreenFadeOverlay(&g_screenFadeOverlay);
+ *     `g_fadeState` gates DrawFadeState(&g_fadeState).
+ * 10. Restores render state and finishes the frame copy
+ *     (RestoreRenderState, FinishFrameCopy).
+ */
+void DrawPicwickScreenFrame(PicwickScreen *state) {
+    SaveSlotData *saveSlot = g_currentSaveSlot;
+    s32 i;
+
+    ResetRenderState();
+    SetTextRenderState();
+    DrawFullscreenGradientQuad((s32) 0xE8961DFF, (s32) 0xE8961DFF);
+
+    DrawPicwickScreenBackdrop(state);
+
+    if (state->tabPanels[0].alpha != 0) {
+        DrawPicwickFrogsTab(state);
+    }
+    if (state->tabPanels[1].alpha != 0) {
+        DrawPicwickItemsTab(state);
+    }
+    if (state->tabPanels[2].alpha != 0) {
+        DrawPicwickOptionsTab(state);
+    }
+
+    {
+        Actor *slot = g_actorTable[5];
+        u16 idx = slot->param2;
+        ShapeTable *table = g_scene->shapeTable;
+        ShapeRecord *shape = table->entries[idx].shape;
+
+        EnableBlendingB();
+        BindTextTexture(shape->firstPrimitive.textureId);
+        SetTevPresetB(1);
+    }
+    for (i = 0; i < 5; i++) {
+        u8 count = saveSlot->stockedItems[i];
+
+        if (count != 0) {
+
+            DrawQuadOffsetXY(&g_picwickTabRects[count + 0xA], 1,
+                (s32) state->stockX[i].current, (s32) state->stockY[i].current);
+        }
+    }
+
+    {
+        Actor *slot = g_actorTable[4];
+        u16 idx = slot->param2;
+        ShapeTable *table = g_scene->shapeTable;
+        ShapeRecord *shape = table->entries[idx].shape;
+
+        EnableBlendingB();
+        BindTextTexture(shape->firstPrimitive.textureId);
+        SetTevPresetB(1);
+    }
+    for (i = 0; i < 3; i++) {
+        u8 count = saveSlot->partyFrogs[i];
+
+        if (count != 0) {
+
+            DrawQuadOffsetXY(&g_picwickFrameRects[count + 0x20], 1,
+                (s32) state->partyX[i].current, (s32) state->partyY[i].current);
+        }
+    }
+
+    {
+        Actor *slot = g_actorTable[5];
+        u16 idx = slot->param2;
+        ShapeTable *table = g_scene->shapeTable;
+        ShapeRecord *shape = table->entries[idx].shape;
+
+        EnableBlendingB();
+        BindTextTexture(shape->firstPrimitive.textureId);
+        SetTevPresetA(1);
+    }
+    for (i = 0; i < 3; i++) {
+        u32 color = ((u8) (s32) (255.0f * state->tabIcons[i].level)) | 0xFFFF0000 | 0xFF00;
+
+        DrawColoredQuadOffset(&g_picwickTabRects[41], 1, color, 0x17 + i * 0xC4, 0x18);
+    }
+
+    if (state->cursorFade.alpha != 0) {
+        u32 color = ((u8) (s32) (255.0f * state->cursorFade.level)) | 0xFFFF0000 | 0xFF00;
+
+        DrawColoredQuadOffset(&g_picwickTabRects[10], 1, color,
+            (s32) state->cursorX.current, (s32) state->cursorY.current);
+    }
+
+    if (state->selectionWindow != 0) {
+        DrawPicwickSelectionWindow(state);
+    }
+
+    {
+        Actor *slot = g_actorTable[5];
+        u16 idx = slot->param2;
+        ShapeTable *table = g_scene->shapeTable;
+        ShapeRecord *shape = table->entries[idx].shape;
+
+        EnableBlendingB();
+        BindTextTexture(shape->firstPrimitive.textureId);
+        SetTevPresetA(1);
+    }
+    if (state->cursorFade.alpha < 0xFF) {
+        u32 color = ((u8) (s32) (255.0f * (1.0f - state->cursorFade.level))) | 0xFFFF0000 | 0xFF00;
+
+        DrawColoredQuadOffset(&g_picwickTabRects[44], 1, color,
+            (s32) state->optionCursorX.current, (s32) state->optionCursorY.current);
+    }
+
+    if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
+        DrawScreenFadeOverlay(&g_screenFadeOverlay);
+    }
+    if (g_fadeState.phase != 0) {
+        DrawFadeState(&g_fadeState);
+    }
+
+    RestoreRenderState();
+    FinishFrameCopy();
 }
 
 /**
@@ -1572,966 +2326,214 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
     }
 }
 
-/* Each texture sheet is found by resolving a render slot to its shape's texture id (the same inline
- * lookup DrawPicwickFrogsTab.c uses); retail inlines it at all four sites here, no shared callee. */
-
 /**
- * @note Address: 0x8005DD34
- * @note Size: 0x3A8
- * @note Match: 98.11% (fuzzy)
+ * @note Address: 0x8005B4A8
+ * @note Size: 0x3F0
+ * @note Match: 99.05% (fuzzy)
  *
- * Picwick's own (game state 4) real top-level per-frame DRAW dispatcher -
- * called once per frame from game/PicwickState_2.c's UpdatePicwickState
- * (`DrawPicwickScreenFrame(stateId)`, only while `g_frameUpdateSuspended` is 0) -
- * cited by name as "still undecompiled" in both game/PicwickMenuGrid.c's
- * own top comment and game/DrawPicwickFrogsTab.c's own top comment,
- * both now confirmed correct by this function's own real body:
+ * The Picwick screen's (game state 4, see game/PicwickMenuGrid.c's own
+ * top comment for the full screen writeup) real outer per-catch-up-frame
+ * loop - NOT the "thin orchestrator" its own still-unclaimed placeholder
+ * once suggested; this is the SAME real "refresh pad slots, update, tick
+ * every crossfade/highlight widget" per-catch-up-frame shape
+ * game/UpdateVsArenaSetupState.c's own UpdateVsArenaState already
+ * establishes for a different screen (that file's own `state->pads[0] =
+ * g_padStatus`-on-first-iteration idiom, confirmed identical across a
+ * dozen sibling per-frame update functions project-wide - see e.g.
+ * game/LevelStateUpdate.c/game/ResultsStateUpdate.c/game/
+ * CourseSelectStateUpdate.c's own comments on the same convention).
+ * Called once per frame from game/PicwickState_2.c's UpdatePicwickState
+ * as `UpdatePicwickScreenFrame(g_picwickState, arg)` - `state` is therefore
+ * `g_picwickState` (that file's own state-ID global, despite its local
+ * `s32` typing there - a pre-existing, out-of-scope mistyping elsewhere,
+ * not fixed here) and `frames` is the incoming per-catch-up-frame count.
  *
- *  1. Resets the text-window/render state (ResetRenderState,
- *     SetTextRenderState) and paints a translucent fullscreen
- *     overlay quad (DrawFullscreenGradientQuad, the SAME color for
- *     both arguments as game/ShopStateUpdate.c's own identical "not
- *     really a gradient" idiom).
- *  2. Draws the tab bar itself unconditionally (DrawPicwickScreenBackdrop).
- *  3. Draws each of the 3 tab panels only while its own crossfade byte
- *     (state+0x20/+0x28/+0x30 - the SAME 3 derived bytes game/
- *     UpdatePicwickScreenFrame.c's own per-frame tick already drives from its sibling
- *     accumulators at state+0x1C/+0x24/+0x2C) is nonzero: FROGS via
- *     DrawPicwickFrogsTab (game/DrawPicwickFrogsTab.c), ITEMS
- *     via DrawPicwickItemsTab, OPTIONS via DrawPicwickOptionsTab.
- *  4. Draws a per-item "recently picked" highlight-glow badge for each of
- *     5 ITEMS-tab list slots whose own `g_currentSaveSlot[i+0x19]` byte is
- *     nonzero (the SAME per-slot byte game/PicwickMenuGrid.c's own mode
- *     2/3 dispatch shifts/reassigns), sized from that slot's own
- *     `state+i*0x10`'s `+0x22C`/`+0x49C` "current position" fields (the
- *     SAME approach-integrator record family game/UpdatePicwickScreenFrame.c ticks)
- *     and picking a style rect from `g_picwickTabRects` via `slot+(count+0xA)`.
- *  5. Draws the same kind of badge for 3 slots keyed off
- *     `g_currentSaveSlot[i+6]` instead (the SAME "anchor"/reorder field
- *     game/PicwickMenuGrid.c's own mode 4 FROGS-pick handler shifts),
- *     using `+0x34C`/`+0x5BC` and a style rect from `g_picwickFrameRects` via
- *     `slot+0x20`.
- *  6. Draws the 3 tab-bar-icon highlight-glow quads (a single shared rect
- *     at `g_picwickTabRects+0x290`, offset horizontally by a fixed per-icon
- *     `dx`), alpha from each icon's own accumulator at
- *     `state+0x34/+0x3C/+0x44` - the SAME 3 fields game/UpdatePicwickScreenFrame.c's
- *     own per-frame tick drives.
- *  7. While `state+0x50` (the derived byte 4 bytes after the
- *     `state+0x4C` "OPTIONS-hide" accumulator game/UpdatePicwickScreenFrame.c also
- *     ticks) is nonzero, draws a fade-in overlay quad at
- *     `g_picwickTabRects+0xA0` positioned from `state+0xCC`/`+0xDC`; while it's
- *     still below full (`< 0xFF`), ALSO draws a complementary fade-OUT
- *     overlay at `g_picwickTabRects+0x2C0` (inverse alpha, `1.0f -
- *     accumulator`) positioned from `state+0xEC`/`+0xFC` - a cross-fade
- *     pair between 2 distinct on-screen positions as this widget's own
- *     accumulator rises.
- *  8. While `state+0x7DC` (the SAME `xHeld` byte game/PicwickMenuGrid.c's
- *     own per-mode dispatch recomputes every frame) is set, draws an
- *     extra overlay via DrawPicwickSelectionWindow.
- *  9. 2 independent, unrelated flag-gated calls: `g_screenFadeOverlay`'s own
- *     first byte gates DrawScreenFadeOverlay(&g_screenFadeOverlay);
- *     `g_fadeState` gates DrawFadeState(&g_fadeState).
- * 10. Restores render state and finishes the frame copy
- *     (RestoreRenderState, FinishFrameCopy).
+ * Each of the `frames` iterations:
+ *  1. Refreshes the 4 cached PadSlot pointers at state+0x0/+0x4/+0x8/+0xC
+ *     (player 0-3) - player 0 reuses the already-once-per-real-frame-
+ *     refreshed `g_padStatus` on the FIRST iteration only (matching every
+ *     sibling file's own identical idiom cited above), else re-polls via
+ *     `UpdatePadSystem(0)`; players 1-3 always re-poll.
+ *  2. Calls UpdatePicwickMenuGrid(state, state's own pad0) - the
+ *     screen's real per-frame input/state-machine body (game/
+ *     PicwickMenuGrid.c).
+ *  3. Ticks all 0x71 (113) `{current, target, rate, threshold}` widget
+ *     records from state+0xCC through state+0x7DC via TickApproachIntegratorWidget - the
+ *     SAME shared approach-integrator every highlight-move/reset call in
+ *     game/PicwickMenuGrid.c targets.
+ *  4. Ticks the 3 tab-panel crossfade records (state+0x1C/+0x24/+0x2C,
+ *     each a {accumulator, derived byte} pair via FadeUpOverlay/
+ *     FadeDownOverlay - see that file's own comment): whichever tab is
+ *     committed (state+0x7DD, 0=FROGS/1=ITEMS/2=OPTIONS) fades UP toward
+ *     `0.23333335f`'s rate, the other two fade DOWN toward
+ *     `0.13333334f`'s rate. The derived byte 4 bytes after each
+ *     accumulator (+0x20/+0x28/+0x30) is exactly the gate byte game/
+ *     DrawPicwickScreenFrame.c's own real draw dispatcher reads to decide whether to
+ *     call DrawPicwickFrogsTab/its own still-unclaimed ITEMS/OPTIONS
+ *     siblings that frame - confirmed cross-file via that function's own
+ *     ground-truth disasm.
+ *  5. Ticks a similar {accumulator, byte} pair at state+0x4C (fades DOWN
+ *     while state+0x7DF's own mode byte is 6/OPTIONS, else fades UP) -
+ *     exactly the same accumulator+byte pair game/DrawPicwickScreenFrame.c's own
+ *     `state+0x50` gate reads for its own OPTIONS-tab-hide draw logic.
+ *  6. While in mode 1 (the top-level tab bar): fades the tab-bar-icon
+ *     highlight matching state+0x7DE's own 0-2 cursor UP (state+0x34/
+ *     +0x3C/+0x44), the other two DOWN; in every other mode, fades all 3
+ *     DOWN. These are the SAME 3 fields game/DrawPicwickScreenFrame.c's own draw
+ *     dispatcher animates via a 3-iteration, +8-stride loop.
+ *  7. Ticks the OPTIONS tab's own per-row highlight indicators the same
+ *     way, keyed directly off the live save-slot settings rather than a
+ *     cursor: `saveSlot+0x3E` bit 0 (Stereo/Mono) drives state+0x54/+0x5C;
+ *     bit 2 (the 2nd on/off toggle, see include/game/GameSettings.h's own
+ *     "likely Vibration" note) drives state+0xA4/+0xAC; BGM volume
+ *     (`saveSlot+0xB6`, 0-3) and SE volume (`saveSlot+0xB7`, 0-3) each
+ *     drive 4 per-level indicators at state+((level+9)*8+0x1C) and
+ *     state+((level+0xD)*8+0x1C) respectively (fading up ONLY the segment
+ *     exactly matching the current level); Controller Type
+ *     (`saveSlot+0xC8`, 0-2) drives 3 more at state+((level+0x13)*8+0x1C)
+ *     the same way - all independently cross-checked against game/
+ *     OptionsMenu.c's own UpdateSoundOptionsMenu, which edits the
+ *     SAME saveSlot fields in the SAME row order.
+ *  8. Ticks the "row just changed" highlight-flash state machine at
+ *     state+0x7E4/+0x7F0 (set to 1/`0.0f` by game/
+ *     PicwickMenuGrid.c's own OPTIONS-row LEFT/RIGHT handlers): state 1
+ *     counts +0x7F0 up by `0.033333335f` until it exceeds `0.2f`,
+ *     then advances to state 2; state 2 keeps counting until it exceeds
+ *     `0.4f`, then resets to state 0 (idle); any other value
+ *     resets straight to 0.
+ *  9. Unconditionally ticks the shared screen-fade overlay
+ *     (`g_screenFadeOverlay`, see game/SetScreenFadeOverlayEasingType.c) via
+ *     AdvanceScreenFadeOverlay, reusing the SAME `0.033333335f` per-frame
+ *     delta as every widget above.
+ *
+ * Found via ground-truth disasm (build/GKREB2/asm/auto_01_8005B4A8_text.s)
+ * + m2c (`UpdatePadSystem`/`AdvanceScreenFadeOverlay` were both recognized
+ * automatically from already-landed sibling headers). NonMatching, honest
+ * first cut for a function this size: every call target/field
+ * offset/branch condition cross-checked directly against disasm; the
+ * exact on-screen meaning of most of these fields beyond "fades some
+ * highlight/indicator" is not confirmed from a screenshot.
  */
-void DrawPicwickScreenFrame(PicwickScreen *state) {
+void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
     SaveSlotData *saveSlot = g_currentSaveSlot;
+    s32 frame;
     s32 i;
+    u8 flashState;
 
-    ResetRenderState();
-    SetTextRenderState();
-    DrawFullscreenGradientQuad((s32) 0xE8961DFF, (s32) 0xE8961DFF);
-
-    DrawPicwickScreenBackdrop(state);
-
-    if (state->tabPanels[0].alpha != 0) {
-        DrawPicwickFrogsTab(state);
-    }
-    if (state->tabPanels[1].alpha != 0) {
-        DrawPicwickItemsTab(state);
-    }
-    if (state->tabPanels[2].alpha != 0) {
-        DrawPicwickOptionsTab(state);
-    }
-
-    {
-        Actor *slot = g_actorTable[5];
-        u16 idx = slot->param2;
-        ShapeTable *table = g_scene->shapeTable;
-        ShapeRecord *shape = table->entries[idx].shape;
-
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetB(1);
-    }
-    for (i = 0; i < 5; i++) {
-        u8 count = saveSlot->stockedItems[i];
-
-        if (count != 0) {
-
-            DrawQuadOffsetXY(&g_picwickTabRects[count + 0xA], 1,
-                (s32) state->stockX[i].current, (s32) state->stockY[i].current);
+    for (frame = 0; frame < frames; frame++) {
+        if (frame > 0) {
+            state->pads[0] = UpdatePadSystem(0);
+        } else {
+            state->pads[0] = g_padStatus;
         }
-    }
+        state->pads[1] = UpdatePadSystem(1);
+        state->pads[2] = UpdatePadSystem(2);
+        state->pads[3] = UpdatePadSystem(3);
 
-    {
-        Actor *slot = g_actorTable[4];
-        u16 idx = slot->param2;
-        ShapeTable *table = g_scene->shapeTable;
-        ShapeRecord *shape = table->entries[idx].shape;
+        UpdatePicwickMenuGrid(state, state->pads[0]);
 
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetB(1);
-    }
-    for (i = 0; i < 3; i++) {
-        u8 count = saveSlot->partyFrogs[i];
-
-        if (count != 0) {
-
-            DrawQuadOffsetXY(&g_picwickFrameRects[count + 0x20], 1,
-                (s32) state->partyX[i].current, (s32) state->partyY[i].current);
+        for (i = 0; i < 0x71; i++) {
+            TickApproachIntegratorWidget(&state->tweens[i]);
         }
-    }
+        if (state->tab == 0) {
+            FadeUpOverlay(&state->tabPanels[0], 0.23333335f);
+        } else {
+            FadeDownOverlay(&state->tabPanels[0], (2.0f / 15.0f));
+        }
+        if (state->tab == 1) {
+            FadeUpOverlay(&state->tabPanels[1], 0.23333335f);
+        } else {
+            FadeDownOverlay(&state->tabPanels[1], (2.0f / 15.0f));
+        }
+        if (state->tab == 2) {
+            FadeUpOverlay(&state->tabPanels[2], 0.23333335f);
+        } else {
+            FadeDownOverlay(&state->tabPanels[2], (2.0f / 15.0f));
+        }
+        if (state->mode != 6) {
+            FadeUpOverlay(&state->cursorFade, (1.0f / 6.0f));
+        } else {
+            FadeDownOverlay(&state->cursorFade, (1.0f / 6.0f));
+        }
 
-    {
-        Actor *slot = g_actorTable[5];
-        u16 idx = slot->param2;
-        ShapeTable *table = g_scene->shapeTable;
-        ShapeRecord *shape = table->entries[idx].shape;
+        if (state->mode == 1) {
+            if (state->tabCursor == 0) {
+                FadeUpOverlay(&state->tabIcons[0], 0.23333335f);
+            } else {
+                FadeDownOverlay(&state->tabIcons[0], (2.0f / 15.0f));
+            }
+            if (state->tabCursor == 1) {
+                FadeUpOverlay(&state->tabIcons[1], 0.23333335f);
+            } else {
+                FadeDownOverlay(&state->tabIcons[1], (2.0f / 15.0f));
+            }
+            if (state->tabCursor == 2) {
+                FadeUpOverlay(&state->tabIcons[2], 0.23333335f);
+            } else {
+                FadeDownOverlay(&state->tabIcons[2], (2.0f / 15.0f));
+            }
+        } else {
+            FadeDownOverlay(&state->tabIcons[0], (2.0f / 15.0f));
+            FadeDownOverlay(&state->tabIcons[1], (2.0f / 15.0f));
+            FadeDownOverlay(&state->tabIcons[2], (2.0f / 15.0f));
+        }
 
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetA(1);
-    }
-    for (i = 0; i < 3; i++) {
-        u32 color = ((u8) (s32) (255.0f * state->tabIcons[i].level)) | 0xFFFF0000 | 0xFF00;
+        if (saveSlot->flags & 1) {
+            FadeUpOverlay(&state->soundMode[0], (1.0f / 6.0f));
+            FadeDownOverlay(&state->soundMode[1], (2.0f / 15.0f));
+        } else {
+            FadeUpOverlay(&state->soundMode[1], (1.0f / 6.0f));
+            FadeDownOverlay(&state->soundMode[0], (2.0f / 15.0f));
+        }
 
-        DrawColoredQuadOffset(&g_picwickTabRects[41], 1, color, 0x17 + i * 0xC4, 0x18);
-    }
-
-    if (state->cursorFade.alpha != 0) {
-        u32 color = ((u8) (s32) (255.0f * state->cursorFade.level)) | 0xFFFF0000 | 0xFF00;
-
-        DrawColoredQuadOffset(&g_picwickTabRects[10], 1, color,
-            (s32) state->cursorX.current, (s32) state->cursorY.current);
-    }
-
-    if (state->selectionWindow != 0) {
-        DrawPicwickSelectionWindow(state);
-    }
-
-    {
-        Actor *slot = g_actorTable[5];
-        u16 idx = slot->param2;
-        ShapeTable *table = g_scene->shapeTable;
-        ShapeRecord *shape = table->entries[idx].shape;
-
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetA(1);
-    }
-    if (state->cursorFade.alpha < 0xFF) {
-        u32 color = ((u8) (s32) (255.0f * (1.0f - state->cursorFade.level))) | 0xFFFF0000 | 0xFF00;
-
-        DrawColoredQuadOffset(&g_picwickTabRects[44], 1, color,
-            (s32) state->optionCursorX.current, (s32) state->optionCursorY.current);
-    }
-
-    if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-        DrawScreenFadeOverlay(&g_screenFadeOverlay);
-    }
-    if (g_fadeState.phase != 0) {
-        DrawFadeState(&g_fadeState);
-    }
-
-    RestoreRenderState();
-    FinishFrameCopy();
-}
-
-/**
- * @note Address: 0x8005E0DC
- * @note Size: 0x164
- * @note Match: 99.21% (fuzzy)
- *
- * The Picwick screen's backdrop: three texture sheets drawn one after the
- * other. The first sheet (render slot 4) gets the two header quads and the
- * big panel (corners 100,167 to 540,439); the second (slot 5) the four
- * tab-strip quads; the third (slot 6) one badge placed at (270, 426). `state`
- * is not read.
- */
-void DrawPicwickScreenBackdrop(PicwickScreen *state) {
-    s32 i;
-    TexturedRect *quad;
-
-    {
-        Actor *slot = g_actorTable[4];
-        ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
-
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetB(1);
-    }
-    for (i = 0, quad = g_picwickFrameRects; i < 2; i++, quad++) {
-        DrawQuad(quad, 1);
-    }
-    DrawQuadAtCorners(&g_picwickFrameRects[2], 1, 0x64, 0xA7, 0x21C, 0x1B7);
-
-    {
-        Actor *slot = g_actorTable[5];
-        ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
-
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetB(1);
-    }
-    for (i = 0, quad = g_picwickTabRects; i < 4; i++, quad++) {
-        DrawQuad(quad, 1);
-    }
-
-    {
-        Actor *slot = g_actorTable[6];
-        ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
-
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetB(1);
-    }
-    DrawQuadOffsetXY(&g_picwickBadgeRects[17], 1, 0x10E, 0x1AA);
-}
-
-/**
- * @note Address: 0x8005E240
- * @note Size: 0x4FC
- * @note Match: 97.55% (fuzzy)
- *
- * Draws the Picwick screen's ITEMS tab, faded by its accumulator at
- * state + 0x24: the tab's two header quads, then one icon per stocked item
- * the save slot holds (18 of them, the held item skipped and drawn after the
- * rest so it sits on top), each scaled about its animated centre and, for
- * the first 17, followed by its two-digit count placed from the grid
- * positions; then the up-to-five pending item markers that are moving; and
- * finally the name and description of the item under the cursor (the
- * stocked one in mode 2, the one in the held slot in mode 3).
- */
-void DrawPicwickItemsTab(PicwickScreen *state_) {
-    u8 *state = (u8 *) state_;
-    u32 color;
-    PicwickPoint *pos;
-    s32 i;
-    SaveSlotData *saveSlot = g_currentSaveSlot;
-
-    {
-        Actor *slot = g_actorTable[5];
-        ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
-        u8 alpha = (u8) (s32) (255.0f * state_->tabPanels[1].level);
-
-        color = alpha | 0xFFFF0000;
-        color |= 0xFF00;
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetA(1);
-    }
-    DrawColoredQuad(&g_picwickTabRects[5], 1, color);
-    DrawColoredQuad(&g_picwickTabRects[0x28], 1, color);
-
-    for (i = 0, pos = g_picwickLayout.items; i < 0x12; i++, pos++) {
-        u8 count = saveSlot->itemCounts[i];
-
-        if (count != 0 && i != state_->itemCursor) {
-            u32 tens = count / 10;
-            u32 ones = count % 10;
-            s32 cx = (s32) (24.0f + state_->itemX[i].current);
-            s32 cy = (s32) (24.0f + state_->itemY[i].current);
-            s32 half = (s32) (24.0f * state_->itemScale[i].current);
-
-            DrawColoredQuadAtCorners(&g_picwickTabRects[i + 0xB], 1, color, cx - half, cy - half, cx + half, cy + half);
-            if (i < 0x11) {
-                if ((s32) tens != 0) {
-                    DrawColoredQuadOffset(&g_picwickTabRects[tens + 0x1D], 1, color, pos->x + 0x37, pos->y + 0x14);
-                }
-                DrawColoredQuadOffset(&g_picwickTabRects[ones + 0x1D], 1, color, pos->x + 0x47, pos->y + 0x14);
+        for (i = 0; i < 4; i++) {
+            if ((s32) saveSlot->bgmVolume == i) {
+                FadeUpOverlay(&state->fades[PICWICK_FADE_BGM_LEVEL + i], 0.23333335f);
+            } else {
+                FadeDownOverlay(&state->fades[PICWICK_FADE_BGM_LEVEL + i], (2.0f / 15.0f));
+            }
+            if ((s32) saveSlot->seVolume == i) {
+                FadeUpOverlay(&state->fades[PICWICK_FADE_SE_LEVEL + i], 0.23333335f);
+            } else {
+                FadeDownOverlay(&state->fades[PICWICK_FADE_SE_LEVEL + i], (2.0f / 15.0f));
             }
         }
-    }
 
-    {
-        u8 held = state_->itemCursor;
-        u8 count = saveSlot->itemCounts[held];
+        if (saveSlot->flags & 4) {
+            FadeUpOverlay(&state->vibration[0], (1.0f / 6.0f));
+            FadeDownOverlay(&state->vibration[1], (2.0f / 15.0f));
+        } else {
+            FadeUpOverlay(&state->vibration[1], (1.0f / 6.0f));
+            FadeDownOverlay(&state->vibration[0], (2.0f / 15.0f));
+        }
 
-        if (count != 0) {
-            s32 cx = (s32) (24.0f + state_->itemX[held].current);
-            s32 cy = (s32) (24.0f + state_->itemY[held].current);
-            s32 half = (s32) (24.0f * state_->itemScale[held].current);
-            u32 tens = count / 10;
-            u32 ones = count % 10;
-
-            DrawColoredQuadAtCorners(&g_picwickTabRects[held + 0xB], 1, color, cx - half, cy - half, cx + half, cy + half);
-            if ((s32) held < 0x11) {
-                if ((s32) tens != 0) {
-                    DrawColoredQuadOffset(&g_picwickTabRects[tens + 0x1D], 1, color, g_picwickLayout.items[held].x + 0x37, g_picwickLayout.items[held].y + 0x14);
-                }
-                DrawColoredQuadOffset(&g_picwickTabRects[ones + 0x1D], 1, color, g_picwickLayout.items[held].x + 0x47, g_picwickLayout.items[held].y + 0x14);
+        for (i = 0; i < 3; i++) {
+            if ((s32) saveSlot->controllerType == i) {
+                FadeUpOverlay(&state->fades[PICWICK_FADE_CONTROLLER_TYPE + i], 0.23333335f);
+            } else {
+                FadeDownOverlay(&state->fades[PICWICK_FADE_CONTROLLER_TYPE + i], (2.0f / 15.0f));
             }
         }
-    }
 
-    for (i = state_->stockCount; i < 5; i++) {
-        u8 marker = state[0x7E8 + i]; /* stockMarkers[i]; the typed form changes the addressing */
-
-        if (marker != 0 && (state_->stockX[i].current != state_->stockX[i].target || state_->stockY[i].current != state_->stockY[i].target)) {
-            DrawColoredQuadOffset(&g_picwickTabRects[marker + 0xA], 1, color, (s32) state_->stockX[i].current, (s32) state_->stockY[i].current);
-        }
-    }
-
-    SetFontAtlas(0);
-    if (state_->mode == 2) {
-        u8 item = saveSlot->stockedItems[state_->stockCursor];
-
-        if (item != 0) {
-            DrawMultilineText(0x41, 0x174, 0x12, 0x15, 0, g_activeStockedItemTable[item - 1].name, state_->tabPanels[1].alpha | 0xFA420000 | 0x9500);
-            DrawMultilineText(0x41, 0x189, 0x12, 0x15, 0, g_activeStockedItemTable[*((u8 *) saveSlot + 0x19 + state_->stockCursor) - 1].desc, state_->tabPanels[1].alpha | 0x7D0000 | 0xFC00);
-        }
-    }
-    if (state_->mode == 3) {
-        u8 held = state_->itemCursor;
-
-        if (saveSlot->itemCounts[held] != 0) {
-            DrawMultilineText(0x41, 0x174, 0x12, 0x17, 0, g_activeStockedItemTable[held].name, state_->tabPanels[1].alpha | 0xFA420000 | 0x9500);
-            DrawMultilineText(0x41, 0x189, 0x12, 0x17, 0, g_activeStockedItemTable[state_->itemCursor].desc, state_->tabPanels[1].alpha | 0x7D0000 | 0xFC00);
-        }
-    }
-}
-
-/* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
- * own extern comment for the full identity writeup. */
-
-/* Opaque atlas-rect-ish tables - real callers/shapes already surveyed in
- * the data's original survey (this function is one of the real callers it
- * found: BindTextTexture,
- * DrawColoredQuad(Offset)/DrawQuadOffsetXY, SetTevPresetA,
- * EnableBlendingB, fn_800A4CAC = DrawColoredQuadAtCorners). Both are real
- * TexturedRect arrays - see that file's own current definitions. */
-
-/* The real 15-frog name/bio table - see game/DrawAttractModeThrowMarkerBoard.c's own extern
- * comment for the full identity writeup (8 bytes/entry: {char *name,
- * char *bio}), and game/sweep_data/sweep_data_8024B138.c's own top
- * comment for the parent table's full identity list. This is the
- * FROGS-tab's own "player picks/browses an owned frog and sees its
- * name+bio" screen (a real screenshot of Picwick's FROGS tab shows this
- * exact "STOCKED" grid + name/description readout) - the primary
- * consumer this table was always missing until now (the only other
- * confirmed reader, game/DrawAttractModeThrowMarkerBoard.c's Attract Mode throw-marker
- * overlay, is a minor secondary user of the same data). */
-
-
-#include "game/TextLayout.h"
-
-
-/* Ground-truth-disasm-confirmed (0x801378AC) to walk a null-terminated
- * string byte by byte, accumulating each glyph's own advance width from
- * the current font's glyph-width table (a small per-glyph-range lookup
- * gated on a font-state global at -0x7370(r13), returning 0 if that
- * global is NULL) - i.e. "this string's own total on-screen pixel
- * width". Its own return value here feeds the bio text draw's own first
- * argument (`+0x55`), i.e. the bio is positioned relative to how wide the
- * name string rendered. Not itself decompiled here (out of this
- * function's own scope, a separate text/font-metrics subsystem). */
-
-/**
- * @note Address: 0x8005E73C
- * @note Size: 0x2E8
- * @note Match: 97.69% (fuzzy)
- *
- * Picwick's own FROGS-tab draw half (game state 4's 3-tab FROGS/ITEMS/
- * OPTIONS management screen - see game/PicwickMenuGrid.c's own top
- * comment for the full screen writeup). Called from DrawPicwickScreenFrame (game/
- * DrawPicwickScreenFrame.c, now decompiled - the screen's own top-level draw
- * dispatcher) only while `state+0x20` (a per-tab crossfade byte, reused
- * below to build this function's own text colors) is nonzero - the same
- * "gate a screen panel behind its own fade byte/timer" idiom documented in
- * game/DrawVsSetupWizard.c's own top comment, just a plain byte
- * here instead of a float timer.
- *
- * Draws, every call:
- *  1. Two translucent white backdrop quads (`g_picwickTabRects+0x40`/`+0x270`,
- *     alpha from `state+0x1C`), each preceded by the same
- *     "BindSlotMessageTexture"-style idiom already established in
- *     game/DrawVsSetupWizard.c: resolve `g_actorTable[5]`/`[4]`'s own
- *     render-slot handle to a message-texture id via
- *     `g_scene->unk4c`'s 8-byte-stride table, then
- *     `EnableBlendingB`/`BindTextTexture`/`SetTevPresetA`.
- *  2. A per-frog "owned" highlight-glow quad for each of the 13 FROGS-tab
- *     list slots whose own `g_currentSaveSlot[i+9]` byte is nonzero (the
- *     SAME per-slot byte range game/PicwickMenuGrid.c's own mode 4/5
- *     dispatch reads/shifts as a "recently picked" list - real meaning of
- *     the value itself, beyond "nonzero = owned", not confirmed), sized
- *     from that slot's own per-widget position/rate fields (`+0x27C`/
- *     `+0x4EC`/`+0x70C`, same fields game/PicwickMenuGrid.c's own mode
- *     4/5 handlers animate) and picking a style rect from `g_picwickFrameRects`
- *     via `slot + (count-1)*15 + 3` - real meaning of `count` (read as
- *     the gate itself) beyond "a style-rect selector" not confirmed.
- *  3. While in mode 4 (`state+0x7DF==4`, PicwickMenuGrid.c's own "FROGS:
- *     browse/pick sub-mode"): if the cursor's own reordered slot
- *     (`g_currentSaveSlot[cursor+6]`, the SAME "anchor" field that file's
- *     own mode-4 handler shifts/reassigns) names a nonzero frog id, draws
- *     that frog's name (`DrawMultilineText`, `g_activeFrogRosterTable`'s own
- *     field0 at `(id-1)*8`) then its bio (`DrawMultilineTextWithIndent` direct, field1 at
- *     `(id-1)*8+4`, positioned via the name's own measured pixel width -
- *     `ComputeTextLineWidth`).
- *  4. While in mode 5 (`state+0x7DF==5`, that file's own "FROGS: browse
- *     the empty/default list state"): the same name+bio draw, but keyed
- *     directly off the cursor byte at `state+0x7E3` (no anchor
- *     indirection - gated on that SAME slot's own `g_currentSaveSlot[
- *     cursor+9]` "owned" byte from step 2, not a saved frog id).
- *
- * THE primary "select a frog, see its name+bio" screen this table was
- * always missing a proven direct consumer for (see game/DrawAttractModeThrowMarkerBoard.c's
- * own top comment) - found via `tools/elfutil.py`'s `find_sda_refs`
- * against `g_activeFrogRosterTable`'s own real address, then ground-truth disasm +
- * m2c (build/GKREB2/asm/auto_01_8005DD34_text.s) to confirm the full
- * body. `g_scene`'s own struct shape and the various small
- * per-index tables above are NOT independently confirmed - kept as raw
- * offset casts, same convention as game/LevelStateUpdateAttractMode.c's
- * own top comment.
- *
- * NonMatching: instruction scheduling and register numbering only. Retail
- * re-reads the cursor, the frog id, the roster table and the panel alpha at
- * every use, and computes the mode-4 lookup as `(table + frogId)[-1]` (the
- * -1 folds into the -8/-4 load offsets).
- *
- */
-void DrawPicwickFrogsTab(PicwickScreen *state) {
-    SaveSlotData *saveSlot = g_currentSaveSlot;
-    s32 i;
-    u32 backdropColor;
-
-    {
-        Actor *slot = g_actorTable[5];
-        u16 idx = slot->param2;
-        ShapeTable *table = g_scene->shapeTable;
-        ShapeRecord *shape = table->entries[idx].shape;
-
-        backdropColor = (u8) (s32) (255.0f * state->tabPanels[0].level) | 0xFFFF0000 | 0xFF00;
-
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetA(1);
-        DrawColoredQuad(&g_picwickTabRects[4], 1, backdropColor);
-        DrawColoredQuad(&g_picwickTabRects[39], 1, backdropColor);
-    }
-
-    {
-        Actor *slot = g_actorTable[4];
-        u16 idx = slot->param2;
-        ShapeTable *table = g_scene->shapeTable;
-        ShapeRecord *shape = table->entries[idx].shape;
-
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetA(1);
-    }
-
-    for (i = 0; i < 0xD; i++) {
-        u8 count = saveSlot->frogGrowth[i];
-
-        if (count != 0) {
-            s32 cx = (s32) (28.0f + state->frogX[i].current);
-            s32 cy = (s32) (24.0f + state->frogY[i].current);
-            s32 hw = (s32) (28.0f * state->frogScale[i].current);
-            s32 hh = (s32) (24.0f * state->frogScale[i].current);
-            s32 rectIdx = i + (count - 1) * 0xF + 3;
-
-            DrawColoredQuadAtCorners(&g_picwickFrameRects[rectIdx], 1, backdropColor,
-                cx - hw, cy - hh, cx + hw, cy + hh);
-        }
-    }
-
-    SetFontAtlas(0);
-
-    /* Retail re-reads the cursor, the frog id, the roster table and the
-     * panel alpha for every use instead of caching them. */
-    if (state->mode == 4 && saveSlot->partyFrogs[state->partyCursor] != 0) {
-        DrawMultilineText(0x41, 0x174, 0x12, 0x17, 0, (g_activeFrogRosterTable + saveSlot->partyFrogs[state->partyCursor])[-1].name,
-            state->tabPanels[0].alpha | 0xFA420000 | 0x9500);
-        DrawMultilineTextWithIndent(ComputeTextLineWidth((g_activeFrogRosterTable + saveSlot->partyFrogs[state->partyCursor])[-1].name) + 0x55,
-            0x174, 0x12, 0x17, 1, (g_activeFrogRosterTable + saveSlot->partyFrogs[state->partyCursor])[-1].bio,
-            state->tabPanels[0].alpha | 0x7D0000 | 0xFC00, 0x41);
-    }
-
-    if (state->mode == 5 && saveSlot->frogGrowth[state->frogCursor] != 0) {
-        DrawMultilineText(0x41, 0x174, 0x12, 0x15, 0, g_activeFrogRosterTable[state->frogCursor].name,
-            state->tabPanels[0].alpha | 0xFA420000 | 0x9500);
-        DrawMultilineTextWithIndent(ComputeTextLineWidth(g_activeFrogRosterTable[state->frogCursor].name) + 0x55,
-            0x174, 0x12, 0x17, 1, g_activeFrogRosterTable[state->frogCursor].bio,
-            state->tabPanels[0].alpha | 0x7D0000 | 0xFC00, 0x41);
-    }
-}
-
-/**
- * @note Address: 0x8005EA24
- * @note Size: 0x46C
- * @note Match: 97.36% (fuzzy)
- *
- * Draws the Picwick screen's OPTIONS tab, faded by its accumulator at
- * state + 0x2C: the tab's header quads (the tab strip sheet), three framed
- * rows with their end caps, the title and the bars; with the cursor row at 4
- * (state + 0x7E5) the controller diagram, its six button icons taken from
- * the controller layout table in front of the grid positions (six bytes per
- * controller type, the save slot's); each of the fifteen volume ticks fades
- * with its own accumulator at state + 0x54; and, while the highlighted row
- * is one of the first four with the state byte at +0x7DF at 6, the row's
- * description.
- */
-void DrawPicwickOptionsTab(PicwickScreen *state) {
-    SaveSlotData *saveSlot = g_currentSaveSlot;
-    u32 color;
-    s32 i;
-    TexturedRect *quad;
-    TexturedRect *capRight;
-    TexturedRect *capLeft;
-
-    {
-        Actor *slot = g_actorTable[5];
-        ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
-        color = (u8) (s32) (255.0f * state->tabPanels[2].level) | 0xFFFF0000 | 0xFF00;
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetA(1);
-    }
-    DrawColoredQuad(&g_picwickTabRects[6], 1, color);
-    DrawColoredQuad(&g_picwickTabRects[9], 1, color);
-    DrawColoredQuad(&g_picwickTabRects[42], 1, color);
-    DrawColoredQuad(&g_picwickTabRects[43], 1, color);
-
-    {
-        Actor *slot = g_actorTable[4];
-        ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
-
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetA(1);
-    }
-    capLeft = &g_picwickFrameRects[0x30];
-    DrawColoredQuadAtCorners(capLeft, 1, color, 0x12E, 0xBD, 0x22E, 0xDD);
-    capRight = &g_picwickFrameRects[0x31];
-    DrawColoredQuadOffset(capRight, 1, color, 0x22E, 0xBD);
-    DrawColoredQuadAtCorners(capLeft, 1, color, 0x12E, 0xFC, 0x22E, 0x11C);
-    DrawColoredQuadOffset(capRight, 1, color, 0x22E, 0xFC);
-    DrawColoredQuadAtCorners(capLeft, 1, color, 0x12E, 0x13E, 0x22E, 0x15E);
-    DrawColoredQuadOffset(capRight, 1, color, 0x22E, 0x13E);
-    DrawColoredQuad(&g_picwickFrameRects[0x32], 1, color);
-    DrawColoredQuad(&g_picwickFrameRects[0x34], 1, color);
-    for (i = 0x36, quad = &g_picwickFrameRects[0x36]; i < 0x46; i++, quad++) {
-        DrawColoredQuad(quad, 1, color);
-    }
-
-    if (state->optionRow == 4) {
-        u8 icon;
-
-        for (i = 0x58, quad = &g_picwickFrameRects[0x58]; i < 0x5B; i++, quad++) {
-            DrawColoredQuad(quad, 1, color);
-        }
-        icon = g_picwickLayout.controllerIcons[saveSlot->controllerType][0];
-        DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x40, 0x16F);
-        icon = g_picwickLayout.controllerIcons[saveSlot->controllerType][1];
-        DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x40, 0x185);
-        icon = g_picwickLayout.controllerIcons[saveSlot->controllerType][2];
-        DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0xFC, 0x16F);
-        icon = g_picwickLayout.controllerIcons[saveSlot->controllerType][3];
-        DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0xFC, 0x185);
-        icon = g_picwickLayout.controllerIcons[saveSlot->controllerType][4];
-        DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x1B8, 0x16F);
-        icon = g_picwickLayout.controllerIcons[saveSlot->controllerType][5];
-        DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x1B8, 0x185);
-    }
-
-    {
-        f32 scale = 255.0f;
-        for (i = 0; i < 0xF; i++) {
-            f32 fade = state->tabPanels[2].level;
-
-            DrawColoredQuad(&g_picwickFrameRects[0x49 + i], 1, ((u8) (s32) (scale * (fade * state->optionTicks[i].level)) | 0xFFFF0000) | 0xFF00);
-        }
-    }
-
-    if (state->mode == 6 && state->optionRow < 4) {
-        SetFontAtlas(0);
-        DrawMultilineText(0x41, 0x174, 0x12, 0x14, 1, ((const char **) g_activeVsSetupStringTable)[1 + state->optionRow], state->tabPanels[2].alpha | 0x7D0000 | 0xFC00);
-    }
-}
-
-/**
- * @note Address: 0x8005EE90
- * @note Size: 0x310
- * @note Match: 100.00% (fuzzy)
- *
- * Draws the Picwick screen's small selection window (render slot 6's
- * sheet): the nine-piece frame at (150, 150) to (482, 294), the title bar and
- * its two arrow pairs, then the entries (two of them when the byte at
- * state + 0x7DD is 2, three otherwise, the last one in a different spot) and
- * the prompt line under them (changeReturnPrompt for the two-entry window,
- * shopPrompt otherwise).
- */
-void DrawPicwickSelectionWindow(PicwickScreen *state) {
-    Actor *slot = g_actorTable[6];
-    ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
-
-    EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
-
-    DrawQuadOffsetXY(&g_picwickBadgeRects[0], 1, 0x96, 0x96);
-    DrawQuadAtCorners(&g_picwickBadgeRects[1], 1, 0x96, 0xCE, 0xB6, 0x106);
-    DrawQuadOffsetXY(&g_picwickBadgeRects[2], 1, 0x96, 0x106);
-    DrawQuadAtCorners(&g_picwickBadgeRects[3], 1, 0xB6, 0x96, 0x1C2, 0xCE);
-    DrawQuadAtCorners(&g_picwickBadgeRects[4], 1, 0xB6, 0xCE, 0x1C2, 0x106);
-    DrawQuadAtCorners(&g_picwickBadgeRects[5], 1, 0xB6, 0x106, 0x1C2, 0x126);
-    DrawQuadOffsetXY(&g_picwickBadgeRects[6], 1, 0x1C2, 0x96);
-    DrawQuadAtCorners(&g_picwickBadgeRects[7], 1, 0x1C2, 0xCE, 0x1E2, 0x106);
-    DrawQuadOffsetXY(&g_picwickBadgeRects[8], 1, 0x1C2, 0x106);
-    DrawQuadOffsetXY(&g_picwickBadgeRects[9], 1, 0x11E, 0x9C);
-    DrawQuadOffsetXY(&g_picwickBadgeRects[10], 1, 0xF7, 0x9A);
-    DrawQuadOffsetXY(&g_picwickBadgeRects[10], 1, 0x164, 0x9A);
-    DrawQuadOffsetXY(&g_picwickBadgeRects[11], 1, 0xE0, 0xA1);
-    DrawQuadOffsetXY(&g_picwickBadgeRects[11], 1, 0x181, 0xA1);
-
-    if (state->tab == 2) {
-        DrawQuadOffsetXY(&g_picwickBadgeRects[12], 1, 0xB9, 0xC9);
-        DrawQuadOffsetXY(&g_picwickBadgeRects[14], 1, 0xB9, 0xE1);
-    } else {
-        DrawQuadOffsetXY(&g_picwickBadgeRects[12], 1, 0xB9, 0xC9);
-        DrawQuadOffsetXY(&g_picwickBadgeRects[13], 1, 0xB9, 0xE1);
-        DrawQuadOffsetXY(&g_picwickBadgeRects[14], 1, 0xB9, 0xF9);
-    }
-
-    SetFontAtlas(0);
-    if (state->tab == 2) {
-        DrawMultilineText(0xE5, 0xCB, 0x12, 0x18, 1, g_activeVsSetupStringTable->changeReturnPrompt, 0x1E6173FF);
-        return;
-    }
-    DrawMultilineText(0xE5, 0xCB, 0x12, 0x18, 1, g_activeVsSetupStringTable->shopPrompt, 0x1E6173FF);
-}
-
-/**
- * @note Address: 0x8005F1A0
- * @note Size: 0x60
- * @note Match: 100% (fuzzy)
- *
- * Exit handler for game state 4, a 3-tab FROGS/ITEMS/OPTIONS management
- * screen shown by the hub-world companion character "Basket-kun"
- * (English localization: Picwick, whose avatar appears in the screen's
- * own corner), confirmed via a real screenshot of the menu.
- */
-void ExitPicwickState(void) {
-    g_currentSaveSlot->leadFrog = g_currentSaveSlot->partyFrogs[0] - 1;
-
-    ClearPadSlotFlags(1U);
-
-    ResetScene(g_scene);
-
-    SetIndirectWord(&g_padRumbleChannels->enabled, ((u16) g_currentSaveSlot->flags >> 2U) & 1);
-
-    Z_Free(g_picwickState);
-
-    g_picwickState = 0;
-
-}
-
-/**
- * @note Address: 0x8005F200
- * @note Size: 0x9EC
- * @note Match: 87.13% (fuzzy)
- *
- * Init handler for game state 4 (GAME_STATE_PICWICK): allocates and clears
- * the PicwickScreen, opens on the ITEMS tab, counts the stocked items
- * (look) and the party frogs, and resets every tween to rest (rate 0,
- * threshold 0.0001). The cursor starts on the ITEMS tab and the options
- * cursor at (94, 185); every item, stocked item, frog and party frog icon
- * starts at its g_picwickLayout point, full size. Then the tab panels are
- * faded up, the scene is loaded, the view is reset to the eye at
- * (0, 0.5, -1.4) with an identity basis, the pad repeat is configured and
- * the screen fades in.
- *
- * NonMatching: the item rows are filled a row of six at a time, which
- * matches retail's three-iteration loop, but the frog loop's unroll
- * (retail: two iterations of six plus a guarded tail) is not reproduced:
- * a plain 13-iteration loop and a hand-split 2 x 6 loop both compile to a
- * different shape. A 13-loop and an 18-loop over the typed groups were
- * tried as well and were further off.
- */
-void InitPicwickState(void) {
-
-
-    Scene *scene;
-    PicwickScreen *state;
-    SaveSlotData *saveSlot;
-    SceneView *view;
-    s32 courseVariant;
-    s32 subVariant;
-    s32 i;
-    f32 *rec;
-    ApproachValue *dstA;
-    ApproachValue *dstB;
-    ApproachValue *dstC;
-    PicwickPoint *row;
-    f32 v;
-
-    scene = g_scene;
-    saveSlot = g_currentSaveSlot;
-
-    state = Z_Malloc(sizeof(*state));
-    g_picwickState = state;
-    memset(state, 0, sizeof(*state));
-
-    state->tab = 1;
-    state->tabCursor = 1;
-    state->mode = 1;
-
-    courseVariant = 0;
-    if (saveSlot->stockedItems[0] != 0) {
-        courseVariant = 1;
-        if (saveSlot->stockedItems[1] != 0) {
-            courseVariant = 2;
-            if (saveSlot->stockedItems[2] != 0) {
-                courseVariant = 3;
-                if (saveSlot->stockedItems[3] != 0) {
-                    courseVariant = 4;
-                    if (saveSlot->stockedItems[4] != 0) {
-                        courseVariant = 5;
-                    }
-                }
+        flashState = state->flashState;
+        switch (flashState) {
+        case 1:
+            state->flashTime = (f32) (state->flashTime + (1.0f / 30.0f));
+            if (state->flashTime > 0.2f) {
+                state->flashState = 2;
             }
-        }
-    }
-    state->stockCount = courseVariant;
-
-    subVariant = 0;
-    if (saveSlot->partyFrogs[0] != 0) {
-        subVariant = 1;
-        if (saveSlot->partyFrogs[1] != 0) {
-            subVariant = 2;
-            if (saveSlot->partyFrogs[2] != 0) {
-                subVariant = 3;
+            break;
+        case 2:
+            state->flashTime = (f32) (state->flashTime + (1.0f / 30.0f));
+            if (state->flashTime > 0.4f) {
+                state->flashState = 0;
             }
+            break;
+        default:
+            state->flashState = 0;
+            break;
         }
+
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
     }
-    state->partyCount = subVariant;
-
-    /* 0x71 (113) repeating 4-float records at +0xCC..+0x7DC: {K1, K1, K1, K2}. */
-    {
-        f32 k2 = 0.0001f;
-        f32 k1 = 0.0f;
-        int j;
-
-        for (j = 0; j < 0x71; j++) {
-            state->tweens[j].target = k1;
-            state->tweens[j].current = k1;
-            state->tweens[j].rate = k1;
-            state->tweens[j].threshold = k2;
-        }
-    }
-
-    /* Table-driven overrides on top of the first 2 records above. */
-    state->cursorX.current = state->cursorX.target = (f32) (g_picwickLayout.tabs[1].x + 0x1A);
-    state->cursorY.current = state->cursorY.target = (f32) (g_picwickLayout.tabs[1].y + 0x10);
-    {
-    f32 override1 = 94.0f;
-    f32 override2 = 185.0f;
-    state->optionCursorX.target = override1;
-    state->optionCursorX.current = override1;
-    state->optionCursorY.target = override2;
-    state->optionCursorY.current = override2;
-    }
-
-    /* The item grid, three rows of six: each icon starts at its place, at
-     * full size. */
-    {
-    f32 origin = 1.0f;
-    for (i = 0; i < 3; i++) {
-        dstA = &state->itemX[i * 6];
-        row = g_picwickLayout.items + i * 6;
-        dstB = &state->itemY[i * 6];
-        dstC = &state->itemScale[i * 6];
-
-        v = (f32) row[0].x;
-        dstA[0].target = v;
-        dstA[0].current = v;
-        v = (f32) row[0].y;
-        dstB[0].target = v;
-        dstB[0].current = v;
-        dstC[0].target = origin;
-        dstC[0].current = origin;
-
-        v = (f32) row[1].x;
-        dstA[1].target = v;
-        dstA[1].current = v;
-        v = (f32) row[1].y;
-        dstB[1].target = v;
-        dstB[1].current = v;
-        dstC[1].target = origin;
-        dstC[1].current = origin;
-
-        v = (f32) row[2].x;
-        dstA[2].target = v;
-        dstA[2].current = v;
-        v = (f32) row[2].y;
-        dstB[2].target = v;
-        dstB[2].current = v;
-        dstC[2].target = origin;
-        dstC[2].current = origin;
-
-        v = (f32) row[3].x;
-        dstA[3].target = v;
-        dstA[3].current = v;
-        v = (f32) row[3].y;
-        dstB[3].target = v;
-        dstB[3].current = v;
-        dstC[3].target = origin;
-        dstC[3].current = origin;
-
-        v = (f32) row[4].x;
-        dstA[4].target = v;
-        dstA[4].current = v;
-        v = (f32) row[4].y;
-        dstB[4].target = v;
-        dstB[4].current = v;
-        dstC[4].target = origin;
-        dstC[4].current = origin;
-
-        v = (f32) row[5].x;
-        dstA[5].target = v;
-        dstA[5].current = v;
-        v = (f32) row[5].y;
-        dstB[5].target = v;
-        dstB[5].current = v;
-        dstC[5].target = origin;
-        dstC[5].current = origin;
-    }
-    }
-
-    /* The five stock slots, placed without a size. */
-    {
-    f32 w;
-    for (i = 0; i < 5; i++) {
-        w = (f32) g_picwickLayout.stock[i].x;
-        state->stockX[i].target = w;
-        state->stockX[i].current = w;
-        w = (f32) g_picwickLayout.stock[i].y;
-        state->stockY[i].target = w;
-        state->stockY[i].current = w;
-    }
-    }
-
-    /* The frogs, the same way. */
-    {
-    f32 origin = 1.0f;
-    v = (f32) g_picwickLayout.frogs[0].x;
-    state->frogX[0].target = v;
-    state->frogX[0].current = v;
-    v = (f32) g_picwickLayout.frogs[0].y;
-    state->frogY[0].target = v;
-    state->frogY[0].current = v;
-    state->frogScale[0].target = origin;
-    state->frogScale[0].current = origin;
-    v = (f32) g_picwickLayout.frogs[1].x;
-    state->frogX[1].target = v;
-    state->frogX[1].current = v;
-    v = (f32) g_picwickLayout.frogs[1].y;
-    state->frogY[1].target = v;
-    state->frogY[1].current = v;
-    state->frogScale[1].target = origin;
-    state->frogScale[1].current = origin;
-    v = (f32) g_picwickLayout.frogs[2].x;
-    state->frogX[2].target = v;
-    state->frogX[2].current = v;
-    v = (f32) g_picwickLayout.frogs[2].y;
-    state->frogY[2].target = v;
-    state->frogY[2].current = v;
-    state->frogScale[2].target = origin;
-    state->frogScale[2].current = origin;
-    v = (f32) g_picwickLayout.frogs[3].x;
-    state->frogX[3].target = v;
-    state->frogX[3].current = v;
-    v = (f32) g_picwickLayout.frogs[3].y;
-    state->frogY[3].target = v;
-    state->frogY[3].current = v;
-    state->frogScale[3].target = origin;
-    state->frogScale[3].current = origin;
-    v = (f32) g_picwickLayout.frogs[4].x;
-    state->frogX[4].target = v;
-    state->frogX[4].current = v;
-    v = (f32) g_picwickLayout.frogs[4].y;
-    state->frogY[4].target = v;
-    state->frogY[4].current = v;
-    state->frogScale[4].target = origin;
-    state->frogScale[4].current = origin;
-    v = (f32) g_picwickLayout.frogs[5].x;
-    state->frogX[5].target = v;
-    state->frogX[5].current = v;
-    v = (f32) g_picwickLayout.frogs[5].y;
-    state->frogY[5].target = v;
-    state->frogY[5].current = v;
-    state->frogScale[5].target = origin;
-    state->frogScale[5].current = origin;
-    for (i = 6; i < 13; i++) {
-        v = (f32) g_picwickLayout.frogs[i].x;
-        state->frogX[i].target = v;
-        state->frogX[i].current = v;
-        v = (f32) g_picwickLayout.frogs[i].y;
-        state->frogY[i].target = v;
-        state->frogY[i].current = v;
-        state->frogScale[i].target = origin;
-        state->frogScale[i].current = origin;
-    }
-    }
-
-    /* The three party slots, placed without a size. */
-    for (i = 0; i < 3; i++) {
-        state->partyX[i].target = (f32) g_picwickLayout.party[i].x;
-        state->partyX[i].current = (f32) g_picwickLayout.party[i].x;
-        state->partyY[i].target = (f32) g_picwickLayout.party[i].y;
-        state->partyY[i].current = (f32) g_picwickLayout.party[i].y;
-    }
-
-    FadeUpOverlay(&state->tabPanels[1], 1.0f);
-    FadeUpOverlay(&state->tabIcons[1], 1.0f);
-    FadeUpOverlay(&state->cursorFade, 1.0f);
-
-    ResetScene(scene);
-    ResetFontAtlases();
-    SetDvdReadMode(1);
-    LoadStateScene(scene, &g_stateAssetTable[1], FALSE, NULL);
-    SetSyncDvdRead();
-
-    view = scene->activeView;
-    view->status = 0;
-    SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
-    view->fovY = 0.9599311f;
-    UpdateSceneViewProjection(view);
-    {
-    f32 origin = 1.0f;
-    f32 scale = 0.0f;
-    view->camera.right.x = origin;
-    view->camera.right.y = scale;
-    view->camera.right.z = scale;
-    view->camera.up.x = scale;
-    view->camera.up.y = origin;
-    view->camera.up.z = scale;
-    view->camera.forward.x = scale;
-    view->camera.forward.y = scale;
-    view->camera.forward.z = origin;
-    }
-    ConfigurePadRepeatState(1, 0xF, 8, 4);
-
-    {
-        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
-        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
-    }
-    g_screenFadeOverlay.flags |= 1;
-    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-
-    g_fadeState.phase = 0;
-    SetAmbientSoundChannel(0, 6);
 }

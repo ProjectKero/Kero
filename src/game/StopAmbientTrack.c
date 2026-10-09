@@ -3,11 +3,7 @@
 #include "game/StopAmbientTrack.h"
 #include "game/SoundSystem.h"
 
-/* Deferred code generation emits this file's functions in reverse
- * definition order, so they are defined here in reverse address order. */
-#pragma defer_codegen on
 #pragma inline_depth(5)
-
 /**
  * @note Address: 0x800CCEAC
  * @note Size: 0xC8
@@ -25,7 +21,9 @@ s32 FindChannelForTrack(s32 trackId) {
     }
     return -1;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x800CCDE4
  * @note Size: 0xC8
@@ -37,7 +35,9 @@ s32 FindChannelForTrack(s32 trackId) {
 s32 FindAmbientTrackChannel(s32 trackId) {
     return FindChannelForTrack(trackId);
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x800CC850
  * @note Size: 0x594
@@ -62,7 +62,9 @@ void ReleaseAmbientTrack(s32 trackId) {
         }
     }
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x800CC804
  * @note Size: 0x4C
@@ -78,3 +80,4 @@ void StopAmbientTrack(s32 channelIndex) {
         g_ambientSoundChannelState[channelIndex].loadedTrackId = -1;
     }
 }
+#pragma inline_depth reset

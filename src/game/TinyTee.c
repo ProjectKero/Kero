@@ -38,116 +38,6 @@
 Actor *g_actorCode07Sfx;
 ActorCode7Body *g_actorCode07ActiveBody;
 
-/**
- * @note Address: 0x80037164
- * @note Size: 0x20
- * @note Match: 100% (fuzzy)
- *
- * Byte-identical shape to game/SetFrogTeleporterLaunchSpread.c,
- * offset group +0x58/+0x5C/+0x60 instead. Called from
- * game/KeroNatives_8002BE8C.c's OpSetTinyTeeLaunchSpread.
- */
-void SetTinyTeeLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
-    TinyTeeExtraData *sub = ctx->extraData;
-
-    sub->body.aimSpread = 0.017453292f * pitchDeg;
-    sub->body.speedSpread = value;
-    sub->body.angleSpread = 0.017453292f * yawDeg;
-}
-
-/**
- * @note Address: 0x80037184
- * @note Size: 0x80
- * @note Match: 100% (fuzzy)
- *
- * Address-contiguous with SetTinyTeeLaunchSpread (same degrees to
- * radians constant, same +0x74 "sub" sub-object
- * pattern). Called by game/OpAimTinyTeeLaunch.c's own
- * `OpAimTinyTeeLaunch` (actor-event opcode 264), which unpacks
- * `ctx`/`targetX`/`targetZ`/`value`/`angleDeg` from its own bytecode
- * request block. Computes a 2D delta `(dx,dz) = (targetX-ctx->0x38,
- * targetZ-ctx->0x40)`, normalizes it via `kRsqrtNRCoeffs`'s standard
- * Newton-Raphson rsqrt refinement formula applied 3 TIMES in a row
- * (unlike every other rsqrt use in this project, which only refines
- * once - a genuine, confirmed-via-disasm higher-precision variant, not
- * a mistake), and stores the normalized `(dx,dz)` into the sub-
- * object's own +0x48/+0x4C fields, `value` unchanged into +0x50, and
- * `angleDeg` turned to radians and negated into +0x54. Real Gekko paired-single
- * SIMD (m2c can't decode it), hand-transcribed directly from disasm
- * matching this project's existing asm-block idiom. `ctx`'s real type
- * is a pointer despite the `s32`-typed bytecode word it's unpacked
- * from at the call site (same "raw-offset-cast" convention as this
- * cluster's other `SetActorSubState*` siblings); real struct/field
- * names beyond the offsets this function itself touches are
- * unconfirmed.
- *
- * The degrees-to-radians factor is a C register variable holding the
- * literal, so it shares SetTinyTeeLaunchSpread's pool slot and the
- * compiler schedules its load (and the coefficient address) as retail did.
- */
-void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 targetZ, register f32 value, register f32 angleDeg) {
-    register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
-    register const f32 *pNRCoef = &kRsqrtNRCoeffs;
-    register f32 degToRad = 0.017453292f;
-    register void *sub;
-
-#ifdef __MWERKS__ // clang-format off
-    ASM {
-        lfs        ps_5, 0x40(ctx)
-        lfs        ps_6, 0x38(ctx)
-        fneg       ps_0, angleDeg
-        fsubs      ps_5, targetZ, ps_5
-        fsubs      ps_6, targetX, ps_6
-        psq_l      ps_4, 0(pNRCoef), 0, 0
-        lwz        sub, 0x74(ctx)
-        fmuls      ps_1, ps_5, ps_5
-        fmuls      ps_0, degToRad, ps_0
-        fmadds     ps_7, ps_6, ps_6, ps_1
-        ps_rsqrte  ps_1, ps_7
-        fmuls      ps_2, ps_1, ps_1
-        ps_muls1   ps_1, ps_1, ps_4
-        fnmsubs    ps_2, ps_2, ps_7, ps_4
-        fmuls      ps_1, ps_2, ps_1
-        fmuls      ps_2, ps_1, ps_1
-        ps_muls1   ps_1, ps_1, ps_4
-        fnmsubs    ps_2, ps_2, ps_7, ps_4
-        fmuls      ps_1, ps_2, ps_1
-        fmuls      ps_2, ps_1, ps_1
-        ps_muls1   ps_1, ps_1, ps_4
-        fnmsubs    ps_2, ps_2, ps_7, ps_4
-        fmuls      ps_2, ps_2, ps_1
-        fmuls      ps_6, ps_6, ps_2
-        fmuls      ps_5, ps_5, ps_2
-        stfs       ps_6, 0x48(sub)
-        stfs       ps_5, 0x4c(sub)
-        stfs       value, 0x50(sub)
-        stfs       ps_0, 0x54(sub)
-    }
-#endif // clang-format on
-}
-
-/**
- * @note Address: 0x80037204
- * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
- *
- * If the target's extra data byte +0x33 is already set, returns 0 (no-op
- * guard). Otherwise sets it to 1, clears the byte at +0x34, puts the mover
- * in pose 7, and returns the (now 1) +0x33 byte fresh-read.
- */
-s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos) {
-    u8 *sub1 = target->extraData;
-    RenderSlotExtraData *sub2 = mover->extraData;
-
-    if (sub1[0x33] != 0) {
-        return 0;
-    }
-    sub1[0x33] = 1;
-    sub1[0x34] = 0;
-    sub2->pose = 7;
-    return sub1[0x33];
-}
-
 /* Whether `player` is within `radiusSq` (squared) of `actor` in the ground
  * plane. */
 static inline s32 IsNearActorCode7(Actor *player, Actor *actor, f32 radiusSq) {
@@ -184,6 +74,171 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, ActorCode7Body *b
             actor->scale.y = actor->scale.y - scene->frameDt;
         }
         body->unk24 = 0.0f;
+    }
+}
+
+/**
+ * @note Address: 0x80037AC4
+ * @note Size: 0x290
+ * @note Match: 94.57% (fuzzy)
+ *
+ * Makes `actor` a code 7 actor: it is dropped on the ground, resized to
+ * 1, flagged and given a child with a shape record buffer, linked into the
+ * list after `link` (the direction from `link` to it is kept, or its own
+ * facing when it is first) and its child is given seven history entries
+ * with the shape indices `shapeA` to `shapeG`. `event` is the event index it
+ * starts at each phase and `childKind` a byte of the child's extra data.
+ */
+Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, u16 shapeA, u16 shapeB, u16 shapeC,
+                       u16 shapeD, u16 shapeE, u16 shapeF, u16 shapeG) {
+    f32 groundY;
+    ActorCode7Body *body;
+    ActorType8Kind12Data *childExtra;
+    Actor *child;
+
+    FindNearestNodeAndStoreResult(g_scene->octree, &actor->pos, &groundY);
+    actor->pos.y = groundY;
+    actor->unk1B_lo = 0;
+    actor->scale.z = 1.0f;
+    actor->scale.y = 1.0f;
+    actor->scale.x = 1.0f;
+    actor->flags = (actor->flags & ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) | (ACTOR_FLAG_SCALED | ACTOR_FLAG_ROTATED | ACTOR_FLAG_DYNAMIC);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_TINY_TEE);
+    child = AllocChildActorWithShapeRecordBuffer(actor);
+    body = &((TinyTeeExtraData *) actor->extraData)->body;
+    childExtra = (ActorType8Kind12Data *) child->extraData;
+    body->unk24 = 0.0f;
+    FlagAncestorGroups(actor, 4);
+    body->child = child;
+    body->prev = link;
+    if (link != NULL) {
+        ActorCode7Body *linkBody = &((TinyTeeExtraData *) link->extraData)->body;
+        f32 dz;
+        f32 dx;
+        f32 inv;
+
+        if (linkBody->next != NULL) {
+            linkBody->prev = actor;
+        }
+        body->next = linkBody->next;
+        linkBody->next = actor;
+        dx = actor->pos.x - link->pos.x;
+        dz = actor->pos.z - link->pos.z;
+        inv = FastInvSqrt(dx * dx + dz * dz);
+        body->dirX = dx * inv;
+        body->dirZ = dz * inv;
+    } else {
+        body->dirX = actor->rot[2].x;
+        body->dirZ = actor->rot[2].z;
+    }
+    body->launchSpeed = 2.0f;
+    body->launchAngle = -0.6f;
+    body->angleSpread = 0.0f;
+    body->speedSpread = 0.0f;
+    body->state = 0;
+    body->aimSpread = 0.0f;
+    body->unk15 = 0;
+    body->used = 0;
+    body->event = event;
+    body->unk28 = 120.0f * MTRandomFloat();
+    ResetMotionPlayback(child);
+    AppendMotionFrame(child, shapeA, 0.23333333f, 3);
+    AppendMotionFrame(child, shapeB, 0.3f, 3);
+    AppendMotionFrame(child, shapeC, 0.2f, 3);
+    AppendMotionFrame(child, shapeD, 0.2f, 3);
+    AppendMotionFrame(child, shapeE, 0.23333333f, 3);
+    AppendMotionFrame(child, shapeF, 0.36666667f, 3);
+    AppendMotionFrame(child, shapeG, 0.23333333f, 3);
+    SetActorExtraDataShortField0x28(child, -1);
+    childExtra->callbackArg = actor;
+    childExtra->unkC4 = 0.0f;
+    childExtra->unk24 = (u8) childKind;
+    return actor;
+}
+
+/**
+ * @note Address: 0x80037AB0
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ *
+ * Sibling of DecrementActorCounterByte0x32 above
+ * (retail-contiguous, immediately following it): increments the same
+ * byte counter instead. Reached only through g_keroNatives
+ * via game/KeroNatives_8002C040.c.
+ */
+void IncrementActorCounterByte0x32(Actor *actor) {
+    u8 *extraData = actor->extraData;
+    extraData[0x32] += 1;
+}
+
+/**
+ * @note Address: 0x80037A9C
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ *
+ * Byte-for-byte identical shape to
+ * game/ActorCounterByte0x1D_1.c's DecrementActorCounterByte0x1D_1,
+ * at a different actor extra-data byte offset (+0x32 instead of
+ * +0x1D): decrements the actor's own extra-data +0x32 byte counter
+ * by 1. Reached only through g_keroNatives via
+ * game/KeroNatives_8002C040.c.
+ */
+void DecrementActorCounterByte0x32(Actor *actor) {
+    u8 *extraData = actor->extraData;
+    extraData[0x32] -= 1;
+}
+
+/**
+ * @note Address: 0x80037710
+ * @note Size: 0x38C
+ * @note Match: 96.41% (fuzzy)
+ *
+ * State 1 of a code 7 actor: the player is held (its state 7) and eased
+ * towards the actor (or, while the actor's child is in its state 3, towards
+ * the next actor of the list). When it gets near the next actor the actor
+ * hands it on (state 4, the next actor goes to its state 1). With no next
+ * actor the player is eased in until it is within a tenth of a unit and the
+ * actor goes to state 2.
+ */
+void TickTinyTeeHolding(Scene *scene, Actor *actor, ActorCode7Body *body) {
+    Actor *player = g_levelData->player;
+    Actor *next = body->next;
+    f32 dt = scene->frameDt;
+
+    ((u8 *) player->extraData)[0x7A] = 7;
+    SwellActorCode7(scene, actor, body, IsNearActorCode7(g_levelData->player, actor, 0.09f));
+    if (next != NULL) {
+        ActorCode7Body *nextBody = &((TinyTeeExtraData *) next->extraData)->body;
+
+        if (IsNearActorCode7(player, next, 0.09f)) {
+            body->state = 4;
+            nextBody->state = 1;
+            nextBody->armed = 1;
+            StartKeroFiberAt(g_scene->vm, body->event, actor, (void *) 2);
+            if (g_actorCode07Sfx == NULL) {
+                g_actorCode07Sfx = SpawnSfxEmitterActor(0x124, player, 20.0f);
+            }
+        } else if (((u8 *) body->child->extraData)[0x24] != 3) {
+            player->pos.x = dt * (6.0f * (actor->pos.x - player->pos.x)) + player->pos.x;
+            player->pos.z = dt * (6.0f * (actor->pos.z - player->pos.z)) + player->pos.z;
+            player->pos.y = dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y)) + player->pos.y;
+        } else {
+            player->pos.x = dt * (6.0f * (next->pos.x - player->pos.x)) + player->pos.x;
+            player->pos.z = dt * (6.0f * (next->pos.z - player->pos.z)) + player->pos.z;
+            player->pos.y = dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y)) + player->pos.y;
+        }
+        AdvanceAnimTimerAndEvaluate(player, scene->frameDt);
+    } else {
+        f32 dz = actor->pos.z - player->pos.z;
+        f32 dx = actor->pos.x - player->pos.x;
+
+        if (FastSqrt(dx * dx + dz * dz) > 0.1f) {
+            player->pos.x = dt * (6.0f * dx) + player->pos.x;
+            player->pos.z = dt * (6.0f * (actor->pos.z - player->pos.z)) + player->pos.z;
+            player->pos.y = dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y)) + player->pos.y;
+            return;
+        }
+        body->state = 2;
     }
 }
 
@@ -295,166 +350,111 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
 }
 
 /**
- * @note Address: 0x80037710
- * @note Size: 0x38C
- * @note Match: 96.41% (fuzzy)
- *
- * State 1 of a code 7 actor: the player is held (its state 7) and eased
- * towards the actor (or, while the actor's child is in its state 3, towards
- * the next actor of the list). When it gets near the next actor the actor
- * hands it on (state 4, the next actor goes to its state 1). With no next
- * actor the player is eased in until it is within a tenth of a unit and the
- * actor goes to state 2.
- */
-void TickTinyTeeHolding(Scene *scene, Actor *actor, ActorCode7Body *body) {
-    Actor *player = g_levelData->player;
-    Actor *next = body->next;
-    f32 dt = scene->frameDt;
-
-    ((u8 *) player->extraData)[0x7A] = 7;
-    SwellActorCode7(scene, actor, body, IsNearActorCode7(g_levelData->player, actor, 0.09f));
-    if (next != NULL) {
-        ActorCode7Body *nextBody = &((TinyTeeExtraData *) next->extraData)->body;
-
-        if (IsNearActorCode7(player, next, 0.09f)) {
-            body->state = 4;
-            nextBody->state = 1;
-            nextBody->armed = 1;
-            StartKeroFiberAt(g_scene->vm, body->event, actor, (void *) 2);
-            if (g_actorCode07Sfx == NULL) {
-                g_actorCode07Sfx = SpawnSfxEmitterActor(0x124, player, 20.0f);
-            }
-        } else if (((u8 *) body->child->extraData)[0x24] != 3) {
-            player->pos.x = dt * (6.0f * (actor->pos.x - player->pos.x)) + player->pos.x;
-            player->pos.z = dt * (6.0f * (actor->pos.z - player->pos.z)) + player->pos.z;
-            player->pos.y = dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y)) + player->pos.y;
-        } else {
-            player->pos.x = dt * (6.0f * (next->pos.x - player->pos.x)) + player->pos.x;
-            player->pos.z = dt * (6.0f * (next->pos.z - player->pos.z)) + player->pos.z;
-            player->pos.y = dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y)) + player->pos.y;
-        }
-        AdvanceAnimTimerAndEvaluate(player, scene->frameDt);
-    } else {
-        f32 dz = actor->pos.z - player->pos.z;
-        f32 dx = actor->pos.x - player->pos.x;
-
-        if (FastSqrt(dx * dx + dz * dz) > 0.1f) {
-            player->pos.x = dt * (6.0f * dx) + player->pos.x;
-            player->pos.z = dt * (6.0f * (actor->pos.z - player->pos.z)) + player->pos.z;
-            player->pos.y = dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y)) + player->pos.y;
-            return;
-        }
-        body->state = 2;
-    }
-}
-
-/**
- * @note Address: 0x80037A9C
- * @note Size: 0x14
+ * @note Address: 0x80037204
+ * @note Size: 0x3C
  * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical shape to
- * game/ActorCounterByte0x1D_1.c's DecrementActorCounterByte0x1D_1,
- * at a different actor extra-data byte offset (+0x32 instead of
- * +0x1D): decrements the actor's own extra-data +0x32 byte counter
- * by 1. Reached only through g_keroNatives via
- * game/KeroNatives_8002C040.c.
+ * If the target's extra data byte +0x33 is already set, returns 0 (no-op
+ * guard). Otherwise sets it to 1, clears the byte at +0x34, puts the mover
+ * in pose 7, and returns the (now 1) +0x33 byte fresh-read.
  */
-void DecrementActorCounterByte0x32(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x32] -= 1;
+s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos) {
+    u8 *sub1 = target->extraData;
+    RenderSlotExtraData *sub2 = mover->extraData;
+
+    if (sub1[0x33] != 0) {
+        return 0;
+    }
+    sub1[0x33] = 1;
+    sub1[0x34] = 0;
+    sub2->pose = 7;
+    return sub1[0x33];
 }
 
 /**
- * @note Address: 0x80037AB0
- * @note Size: 0x14
+ * @note Address: 0x80037184
+ * @note Size: 0x80
  * @note Match: 100% (fuzzy)
  *
- * Sibling of DecrementActorCounterByte0x32 above
- * (retail-contiguous, immediately following it): increments the same
- * byte counter instead. Reached only through g_keroNatives
- * via game/KeroNatives_8002C040.c.
+ * Address-contiguous with SetTinyTeeLaunchSpread (same degrees to
+ * radians constant, same +0x74 "sub" sub-object
+ * pattern). Called by game/OpAimTinyTeeLaunch.c's own
+ * `OpAimTinyTeeLaunch` (actor-event opcode 264), which unpacks
+ * `ctx`/`targetX`/`targetZ`/`value`/`angleDeg` from its own bytecode
+ * request block. Computes a 2D delta `(dx,dz) = (targetX-ctx->0x38,
+ * targetZ-ctx->0x40)`, normalizes it via `kRsqrtNRCoeffs`'s standard
+ * Newton-Raphson rsqrt refinement formula applied 3 TIMES in a row
+ * (unlike every other rsqrt use in this project, which only refines
+ * once - a genuine, confirmed-via-disasm higher-precision variant, not
+ * a mistake), and stores the normalized `(dx,dz)` into the sub-
+ * object's own +0x48/+0x4C fields, `value` unchanged into +0x50, and
+ * `angleDeg` turned to radians and negated into +0x54. Real Gekko paired-single
+ * SIMD (m2c can't decode it), hand-transcribed directly from disasm
+ * matching this project's existing asm-block idiom. `ctx`'s real type
+ * is a pointer despite the `s32`-typed bytecode word it's unpacked
+ * from at the call site (same "raw-offset-cast" convention as this
+ * cluster's other `SetActorSubState*` siblings); real struct/field
+ * names beyond the offsets this function itself touches are
+ * unconfirmed.
+ *
+ * The degrees-to-radians factor is a C register variable holding the
+ * literal, so it shares SetTinyTeeLaunchSpread's pool slot and the
+ * compiler schedules its load (and the coefficient address) as retail did.
  */
-void IncrementActorCounterByte0x32(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x32] += 1;
+void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 targetZ, register f32 value, register f32 angleDeg) {
+    register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
+    register const f32 *pNRCoef = &kRsqrtNRCoeffs;
+    register f32 degToRad = 0.017453292f;
+    register void *sub;
+
+#ifdef __MWERKS__ // clang-format off
+    ASM {
+        lfs        ps_5, 0x40(ctx)
+        lfs        ps_6, 0x38(ctx)
+        fneg       ps_0, angleDeg
+        fsubs      ps_5, targetZ, ps_5
+        fsubs      ps_6, targetX, ps_6
+        psq_l      ps_4, 0(pNRCoef), 0, 0
+        lwz        sub, 0x74(ctx)
+        fmuls      ps_1, ps_5, ps_5
+        fmuls      ps_0, degToRad, ps_0
+        fmadds     ps_7, ps_6, ps_6, ps_1
+        ps_rsqrte  ps_1, ps_7
+        fmuls      ps_2, ps_1, ps_1
+        ps_muls1   ps_1, ps_1, ps_4
+        fnmsubs    ps_2, ps_2, ps_7, ps_4
+        fmuls      ps_1, ps_2, ps_1
+        fmuls      ps_2, ps_1, ps_1
+        ps_muls1   ps_1, ps_1, ps_4
+        fnmsubs    ps_2, ps_2, ps_7, ps_4
+        fmuls      ps_1, ps_2, ps_1
+        fmuls      ps_2, ps_1, ps_1
+        ps_muls1   ps_1, ps_1, ps_4
+        fnmsubs    ps_2, ps_2, ps_7, ps_4
+        fmuls      ps_2, ps_2, ps_1
+        fmuls      ps_6, ps_6, ps_2
+        fmuls      ps_5, ps_5, ps_2
+        stfs       ps_6, 0x48(sub)
+        stfs       ps_5, 0x4c(sub)
+        stfs       value, 0x50(sub)
+        stfs       ps_0, 0x54(sub)
+    }
+#endif // clang-format on
 }
 
 /**
- * @note Address: 0x80037AC4
- * @note Size: 0x290
- * @note Match: 94.57% (fuzzy)
+ * @note Address: 0x80037164
+ * @note Size: 0x20
+ * @note Match: 100% (fuzzy)
  *
- * Makes `actor` a code 7 actor: it is dropped on the ground, resized to
- * 1, flagged and given a child with a shape record buffer, linked into the
- * list after `link` (the direction from `link` to it is kept, or its own
- * facing when it is first) and its child is given seven history entries
- * with the shape indices `shapeA` to `shapeG`. `event` is the event index it
- * starts at each phase and `childKind` a byte of the child's extra data.
+ * Byte-identical shape to game/SetFrogTeleporterLaunchSpread.c,
+ * offset group +0x58/+0x5C/+0x60 instead. Called from
+ * game/KeroNatives_8002BE8C.c's OpSetTinyTeeLaunchSpread.
  */
-Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, u16 shapeA, u16 shapeB, u16 shapeC,
-                       u16 shapeD, u16 shapeE, u16 shapeF, u16 shapeG) {
-    f32 groundY;
-    ActorCode7Body *body;
-    ActorType8Kind12Data *childExtra;
-    Actor *child;
+void SetTinyTeeLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
+    TinyTeeExtraData *sub = ctx->extraData;
 
-    FindNearestNodeAndStoreResult(g_scene->octree, &actor->pos, &groundY);
-    actor->pos.y = groundY;
-    actor->unk1B_lo = 0;
-    actor->scale.z = 1.0f;
-    actor->scale.y = 1.0f;
-    actor->scale.x = 1.0f;
-    actor->flags = (actor->flags & ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) | (ACTOR_FLAG_SCALED | ACTOR_FLAG_ROTATED | ACTOR_FLAG_DYNAMIC);
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_TINY_TEE);
-    child = AllocChildActorWithShapeRecordBuffer(actor);
-    body = &((TinyTeeExtraData *) actor->extraData)->body;
-    childExtra = (ActorType8Kind12Data *) child->extraData;
-    body->unk24 = 0.0f;
-    FlagAncestorGroups(actor, 4);
-    body->child = child;
-    body->prev = link;
-    if (link != NULL) {
-        ActorCode7Body *linkBody = &((TinyTeeExtraData *) link->extraData)->body;
-        f32 dz;
-        f32 dx;
-        f32 inv;
-
-        if (linkBody->next != NULL) {
-            linkBody->prev = actor;
-        }
-        body->next = linkBody->next;
-        linkBody->next = actor;
-        dx = actor->pos.x - link->pos.x;
-        dz = actor->pos.z - link->pos.z;
-        inv = FastInvSqrt(dx * dx + dz * dz);
-        body->dirX = dx * inv;
-        body->dirZ = dz * inv;
-    } else {
-        body->dirX = actor->rot[2].x;
-        body->dirZ = actor->rot[2].z;
-    }
-    body->launchSpeed = 2.0f;
-    body->launchAngle = -0.6f;
-    body->angleSpread = 0.0f;
-    body->speedSpread = 0.0f;
-    body->state = 0;
-    body->aimSpread = 0.0f;
-    body->unk15 = 0;
-    body->used = 0;
-    body->event = event;
-    body->unk28 = 120.0f * MTRandomFloat();
-    ResetMotionPlayback(child);
-    AppendMotionFrame(child, shapeA, 0.23333333f, 3);
-    AppendMotionFrame(child, shapeB, 0.3f, 3);
-    AppendMotionFrame(child, shapeC, 0.2f, 3);
-    AppendMotionFrame(child, shapeD, 0.2f, 3);
-    AppendMotionFrame(child, shapeE, 0.23333333f, 3);
-    AppendMotionFrame(child, shapeF, 0.36666667f, 3);
-    AppendMotionFrame(child, shapeG, 0.23333333f, 3);
-    SetActorExtraDataShortField0x28(child, -1);
-    childExtra->callbackArg = actor;
-    childExtra->unkC4 = 0.0f;
-    childExtra->unk24 = (u8) childKind;
-    return actor;
+    sub->body.aimSpread = 0.017453292f * pitchDeg;
+    sub->body.speedSpread = value;
+    sub->body.angleSpread = 0.017453292f * yawDeg;
 }

@@ -10,31 +10,6 @@
 #include "game/KeroVM.h"
 #include "game/SfxEmitters.h"
 
-
-/**
- * @note Address: 0x800867B0
- * @note Size: 0x6C
- * @note Match: 100.00% (fuzzy)
- *
- * Hit handler of a Bubble Post: unless a round is ending (level flags 0x820)
- * or the post is busy, notes the mover, plays sound 0xD8 at it and starts
- * the post's sequence (state 1). Returns whether it was triggered.
- */
-s32 HitBubblePost(Actor *target, Actor *mover, Vec *moverPos) {
-    BubblePostExtraData *extra = target->extraData;
-
-    if (g_levelData->flags & 0x820) {
-        return 0;
-    }
-    if (extra->state == 0) {
-        extra->mover = mover;
-        extra->state = 1;
-        PlaySfxAtPositionB(0xd8, &mover->pos, 40.0f);
-        return 1;
-    }
-    return 0;
-}
-
 /**
  * @note Address: 0x8008681C
  * @note Size: 0x180
@@ -103,4 +78,28 @@ void TickBubblePost(void *a, Actor *self) {
     default:
         break;
     }
+}
+
+/**
+ * @note Address: 0x800867B0
+ * @note Size: 0x6C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Hit handler of a Bubble Post: unless a round is ending (level flags 0x820)
+ * or the post is busy, notes the mover, plays sound 0xD8 at it and starts
+ * the post's sequence (state 1). Returns whether it was triggered.
+ */
+s32 HitBubblePost(Actor *target, Actor *mover, Vec *moverPos) {
+    BubblePostExtraData *extra = target->extraData;
+
+    if (g_levelData->flags & 0x820) {
+        return 0;
+    }
+    if (extra->state == 0) {
+        extra->mover = mover;
+        extra->state = 1;
+        PlaySfxAtPositionB(0xd8, &mover->pos, 40.0f);
+        return 1;
+    }
+    return 0;
 }

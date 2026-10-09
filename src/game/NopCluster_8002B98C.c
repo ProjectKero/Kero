@@ -3,13 +3,14 @@
 #include "game/NopCluster_8002B98C.h"
 
 /**
- * @note Address: 0x8002B98C
+ * @note Address: 0x8002B994
  * @note Size: 0x4
  * @note Match: 100% (fuzzy)
  *
- * Real no-op stub, not an unclaimed function.
+ * Sibling of OpEmpty373 above (retail-contiguous, immediately
+ * following it): another real no-op stub.
  */
-void OpEmpty374(KeroFiber *record, void *stack) {
+void OpEmpty368(KeroFiber *record, void *stack) {
 }
 
 /**
@@ -24,12 +25,11 @@ void OpEmpty373(KeroFiber *record, void *stack) {
 }
 
 /**
- * @note Address: 0x8002B994
+ * @note Address: 0x8002B98C
  * @note Size: 0x4
  * @note Match: 100% (fuzzy)
  *
- * Sibling of OpEmpty373 above (retail-contiguous, immediately
- * following it): another real no-op stub.
+ * Real no-op stub, not an unclaimed function.
  */
-void OpEmpty368(KeroFiber *record, void *stack) {
+void OpEmpty374(KeroFiber *record, void *stack) {
 }

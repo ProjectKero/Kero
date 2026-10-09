@@ -25,56 +25,6 @@ u32 g_actorCode0FRotation[16] = {
 };
 
 /**
- * @note Address: 0x8004A284
- * @note Size: 0x148
- * @note Match: 99.49% (fuzzy)
- *
- * A tick callback of a timed effect actor (`tick`'s +4 is the frame time):
- * counts its timer (extraData+0x24) down and releases it at 0. Otherwise by
- * its mode byte (+0x1C): 0 eases the actor's scale (+0x68, copied to +0x6C
- * and +0x70) toward extraData+0x28; 1 turns its three basis rows through
- * the matrix g_actorCode0FRotation; 2 sets extraData+0x20 to the timer over 0.2.
- * Always returns 0.
- *
- * NonMatching: instruction scheduling only (load order of the eased scale
- * and one reload of +0x68 before the +0x70 store).
- */
-s32 TickActorCode0F(Scene *scene, Actor *actor) {
-    ActorCode0FExtraData *extra = actor->extraData;
-    f32 timer;
-    Vec turned;
-
-    extra->body.unk08 = extra->body.unk08 - scene->frameDt;
-    timer = extra->body.unk08;
-    if (timer <= 0.0f) {
-        ReleasePoolNode(g_scene->actorPool, actor);
-    } else {
-        switch (extra->body.kind) {
-        case 0: {
-            f32 target = extra->body.scale;
-            f32 scale = actor->scale.x;
-
-            actor->scale.x = 0.03f * (target - scale) + scale;
-            actor->scale.z = actor->scale.y = actor->scale.x;
-            break;
-        }
-        case 1:
-            RotatePoint(&turned, &actor->rot[0], g_actorCode0FRotation);
-            actor->rot[0] = turned;
-            RotatePoint(&turned, &actor->rot[1], g_actorCode0FRotation);
-            actor->rot[1] = turned;
-            RotatePoint(&turned, &actor->rot[2], g_actorCode0FRotation);
-            actor->rot[2] = turned;
-            break;
-        case 2:
-            extra->body.fade = timer / 0.2f;
-            break;
-        }
-    }
-    return 0;
-}
-
-/**
  * @note Address: 0x8004A3CC
  * @note Size: 0x2CC
  * @note Match: 99.94% (fuzzy)
@@ -160,4 +110,54 @@ Actor *SpawnActorCode0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
     }
     }
     return actor;
+}
+
+/**
+ * @note Address: 0x8004A284
+ * @note Size: 0x148
+ * @note Match: 99.49% (fuzzy)
+ *
+ * A tick callback of a timed effect actor (`tick`'s +4 is the frame time):
+ * counts its timer (extraData+0x24) down and releases it at 0. Otherwise by
+ * its mode byte (+0x1C): 0 eases the actor's scale (+0x68, copied to +0x6C
+ * and +0x70) toward extraData+0x28; 1 turns its three basis rows through
+ * the matrix g_actorCode0FRotation; 2 sets extraData+0x20 to the timer over 0.2.
+ * Always returns 0.
+ *
+ * NonMatching: instruction scheduling only (load order of the eased scale
+ * and one reload of +0x68 before the +0x70 store).
+ */
+s32 TickActorCode0F(Scene *scene, Actor *actor) {
+    ActorCode0FExtraData *extra = actor->extraData;
+    f32 timer;
+    Vec turned;
+
+    extra->body.unk08 = extra->body.unk08 - scene->frameDt;
+    timer = extra->body.unk08;
+    if (timer <= 0.0f) {
+        ReleasePoolNode(g_scene->actorPool, actor);
+    } else {
+        switch (extra->body.kind) {
+        case 0: {
+            f32 target = extra->body.scale;
+            f32 scale = actor->scale.x;
+
+            actor->scale.x = 0.03f * (target - scale) + scale;
+            actor->scale.z = actor->scale.y = actor->scale.x;
+            break;
+        }
+        case 1:
+            RotatePoint(&turned, &actor->rot[0], g_actorCode0FRotation);
+            actor->rot[0] = turned;
+            RotatePoint(&turned, &actor->rot[1], g_actorCode0FRotation);
+            actor->rot[1] = turned;
+            RotatePoint(&turned, &actor->rot[2], g_actorCode0FRotation);
+            actor->rot[2] = turned;
+            break;
+        case 2:
+            extra->body.fade = timer / 0.2f;
+            break;
+        }
+    }
+    return 0;
 }

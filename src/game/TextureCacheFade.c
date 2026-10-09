@@ -7,6 +7,52 @@
 #include "game/TexObjCache.h"
 #include "game/TextureCacheFade.h"
 
+/**
+ * @note Address: 0x800B99C4
+ * @note Size: 0xD4
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Stores `image` into `entry`'s own +0 field, then calls
+ * LoadTextureCacheEntry(entry, a, b) (m2c's own first-cut guess had dropped this
+ * call's leading `entry` argument entirely - a real 3-arg call, confirmed
+ * via disasm: r3/`entry` is simply never re-set between function entry and
+ * the `bl`, so it's still live from the caller). Looks up the shared
+ * message-texture-cache slot for `entry->boundIndex` (same
+ * g_renderState.texBindingCache as game/WorldHubStateInit.c) and, if the
+ * slot exists and has items, stores `alpha` into its `transparency`,
+ * writes `r`/`g` into the first item's wrapS/wrapT bytes, converts `alpha` to a byte via the same
+ * `(s8)(255.0f*(1.0f-alpha))` shape as game/FlushMessageTextureCacheEntry.c,
+ * and stores that byte as the alpha of defaultChanColor and color0C plus
+ * sets unk04 to -1. Always returns 1. Real struct/field
+ * names and function name unconfirmed; no caller found yet.
+ *
+ * `unused` (r5) is a genuine dead 3rd parameter - never referenced in the
+ * body, but its register slot must still exist in the signature or every
+ * downstream parameter shifts down one register and stops matching;
+ * confirmed by the disasm's own r8/r9 source registers for `r`/`g`
+ * (which only line up if r5 is consumed by something, here nothing).
+ */
+s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused, s32 a, s32 b, s8 r, s8 g, f32 alpha) {
+    DrawItemList *slot;
+
+    *(void **) entry = image;
+    LoadTextureCacheEntry(entry, a, b);
+    slot = GetTextureCacheSlot(g_renderState.texBindingCache, entry->boundIndex);
+    if (slot != NULL && slot->items != NULL) {
+        s8 byteVal;
+        f32 delta;
+
+        slot->transparency = alpha;
+        slot->items->wrapS = r;
+        slot->items->wrapT = g;
+        delta = 1.0f - slot->transparency;
+        byteVal = (s8) (255.0f * delta);
+        slot->defaultChanColor.rgba.a = byteVal;
+        slot->color0C.rgba.a = byteVal;
+        slot->unk04 = -1;
+    }
+    return 1;
+}
 
 /* real 4-arg signature confirmed via disasm - r3 (this function's own
  * `entry` param) is never overwritten before this call, so it's still
@@ -112,51 +158,4 @@ void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
         slot->items->unk5 = 2;
         slot->items->unk1 = 2;
     }
-}
-
-/**
- * @note Address: 0x800B99C4
- * @note Size: 0xD4
- * @note Match: 100.00% (fuzzy)
- *
- * Stores `image` into `entry`'s own +0 field, then calls
- * LoadTextureCacheEntry(entry, a, b) (m2c's own first-cut guess had dropped this
- * call's leading `entry` argument entirely - a real 3-arg call, confirmed
- * via disasm: r3/`entry` is simply never re-set between function entry and
- * the `bl`, so it's still live from the caller). Looks up the shared
- * message-texture-cache slot for `entry->boundIndex` (same
- * g_renderState.texBindingCache as game/WorldHubStateInit.c) and, if the
- * slot exists and has items, stores `alpha` into its `transparency`,
- * writes `r`/`g` into the first item's wrapS/wrapT bytes, converts `alpha` to a byte via the same
- * `(s8)(255.0f*(1.0f-alpha))` shape as game/FlushMessageTextureCacheEntry.c,
- * and stores that byte as the alpha of defaultChanColor and color0C plus
- * sets unk04 to -1. Always returns 1. Real struct/field
- * names and function name unconfirmed; no caller found yet.
- *
- * `unused` (r5) is a genuine dead 3rd parameter - never referenced in the
- * body, but its register slot must still exist in the signature or every
- * downstream parameter shifts down one register and stops matching;
- * confirmed by the disasm's own r8/r9 source registers for `r`/`g`
- * (which only line up if r5 is consumed by something, here nothing).
- */
-s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused, s32 a, s32 b, s8 r, s8 g, f32 alpha) {
-    DrawItemList *slot;
-
-    *(void **) entry = image;
-    LoadTextureCacheEntry(entry, a, b);
-    slot = GetTextureCacheSlot(g_renderState.texBindingCache, entry->boundIndex);
-    if (slot != NULL && slot->items != NULL) {
-        s8 byteVal;
-        f32 delta;
-
-        slot->transparency = alpha;
-        slot->items->wrapS = r;
-        slot->items->wrapT = g;
-        delta = 1.0f - slot->transparency;
-        byteVal = (s8) (255.0f * delta);
-        slot->defaultChanColor.rgba.a = byteVal;
-        slot->color0C.rgba.a = byteVal;
-        slot->unk04 = -1;
-    }
-    return 1;
 }

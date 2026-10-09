@@ -8,65 +8,48 @@
 #include "game/ActorExtraDataGroup.h"
 #include "game/ResetConfigState.h"
 
-
-
-
-
 /**
- * @note Address: 0x8006DC00
- * @note Size: 0x34
+ * @note Address: 0x8006DE18
+ * @note Size: 0x4C
  * @note Match: 100% (fuzzy)
  *
- * Guarded reset: if the tracker has left step -1 behind, puts it back to idle:
- * config -1, timer 0, step 0, state 4.
+ * Appends one entry to the timed-event log at `ctx` (see
+ * game/TimedEventLog3C.h): `ctx->count` indexes 3 parallel arrays
+ * (`thresholds`/`floats`/`longs`), written from `b`/`a`/`c` respectively,
+ * then increments.
  */
-void ResetStepTracker(StepTracker *tracker) {
+void AppendTimedEventToLog(TimedEventLog3C *ctx, s32 b, s32 c, f32 a) {
+    s8 idx = ctx->count;
+
+    ctx->floats[idx] = a;
+    idx = ctx->count;
+    ctx->thresholds[idx] = (u16) b;
+    idx = ctx->count;
+    ctx->longs[idx] = c;
+    ctx->count = ctx->count + 1;
+}
+
+/**
+ * @note Address: 0x8006DD84
+ * @note Size: 0x94
+ * @note Match: 100% (fuzzy)
+ *
+ * Starts a tracker: leaves a run that was in progress behind (step -1 reset
+ * as ResetStepTracker does), begins at step 0, running, tracking the config
+ * word of the active player's pad slot, and passes `arg` and the last
+ * step's threshold on to ResetConfigState.
+ */
+void StartStepTracker(StepTracker *tracker, s32 arg) {
     if (tracker->step != -1) {
         tracker->config = -1;
         tracker->timer = 0.0f;
         tracker->step = 0;
         tracker->state = 4;
     }
-}
-
-/**
- * @note Address: 0x8006DC34
- * @note Size: 0x28
- * @note Match: 100% (fuzzy)
- *
- * Confirmed against the real object. Reads a config-state struct's byte field
- * at +0x1 (the same field StepTimedTracker treats as a "current tier" index) and
- * forwards it to ResetConfigStateByte, which (see game/SetConfigStateWord.c)
- * ignores its argument entirely - so this call is just a plain reset, with
- * the struct's own tier byte passed along unused. Declaring the param as s8*
- * (not u8* with an explicit cast) matches retail's register allocation (a
- * plain lbz+extsb reusing r3), where the u8* form forced an extra r0 scratch
- * register.
- */
-void ResetTrackerConfig(StepTracker *tracker) {
-    ResetConfigStateByte(tracker->config);
-}
-
-/**
- * @note Address: 0x8006DC5C
- * @note Size: 0x10
- * @note Match: 100% (fuzzy)
- *
- * Returns the id of entry `index` of a timed event log (its `longs`).
- */
-s32 GetTimedEventLogId(StepTracker *log, s32 index) {
-    return log->longs[index];
-}
-
-/**
- * @note Address: 0x8006DC6C
- * @note Size: 0xC
- * @note Match: 100% (fuzzy)
- *
- * Returns the tracker's step.
- */
-s32 GetTrackerStep(StepTracker *tracker) {
-    return tracker->step;
+    tracker->step = 0;
+    tracker->state = 1;
+    tracker->config = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+    ResetConfigState(arg, tracker->thresholds[tracker->count - 1]);
 }
 
 /**
@@ -106,45 +89,58 @@ s32 StepTimedTracker(StepTracker *tracker, f32 dt) {
 }
 
 /**
- * @note Address: 0x8006DD84
- * @note Size: 0x94
+ * @note Address: 0x8006DC6C
+ * @note Size: 0xC
  * @note Match: 100% (fuzzy)
  *
- * Starts a tracker: leaves a run that was in progress behind (step -1 reset
- * as ResetStepTracker does), begins at step 0, running, tracking the config
- * word of the active player's pad slot, and passes `arg` and the last
- * step's threshold on to ResetConfigState.
+ * Returns the tracker's step.
  */
-void StartStepTracker(StepTracker *tracker, s32 arg) {
+s32 GetTrackerStep(StepTracker *tracker) {
+    return tracker->step;
+}
+
+/**
+ * @note Address: 0x8006DC5C
+ * @note Size: 0x10
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns the id of entry `index` of a timed event log (its `longs`).
+ */
+s32 GetTimedEventLogId(StepTracker *log, s32 index) {
+    return log->longs[index];
+}
+
+/**
+ * @note Address: 0x8006DC34
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ *
+ * Confirmed against the real object. Reads a config-state struct's byte field
+ * at +0x1 (the same field StepTimedTracker treats as a "current tier" index) and
+ * forwards it to ResetConfigStateByte, which (see game/SetConfigStateWord.c)
+ * ignores its argument entirely - so this call is just a plain reset, with
+ * the struct's own tier byte passed along unused. Declaring the param as s8*
+ * (not u8* with an explicit cast) matches retail's register allocation (a
+ * plain lbz+extsb reusing r3), where the u8* form forced an extra r0 scratch
+ * register.
+ */
+void ResetTrackerConfig(StepTracker *tracker) {
+    ResetConfigStateByte(tracker->config);
+}
+
+/**
+ * @note Address: 0x8006DC00
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
+ *
+ * Guarded reset: if the tracker has left step -1 behind, puts it back to idle:
+ * config -1, timer 0, step 0, state 4.
+ */
+void ResetStepTracker(StepTracker *tracker) {
     if (tracker->step != -1) {
         tracker->config = -1;
         tracker->timer = 0.0f;
         tracker->step = 0;
         tracker->state = 4;
     }
-    tracker->step = 0;
-    tracker->state = 1;
-    tracker->config = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
-    ResetConfigState(arg, tracker->thresholds[tracker->count - 1]);
-}
-
-/**
- * @note Address: 0x8006DE18
- * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
- *
- * Appends one entry to the timed-event log at `ctx` (see
- * game/TimedEventLog3C.h): `ctx->count` indexes 3 parallel arrays
- * (`thresholds`/`floats`/`longs`), written from `b`/`a`/`c` respectively,
- * then increments.
- */
-void AppendTimedEventToLog(TimedEventLog3C *ctx, s32 b, s32 c, f32 a) {
-    s8 idx = ctx->count;
-
-    ctx->floats[idx] = a;
-    idx = ctx->count;
-    ctx->thresholds[idx] = (u16) b;
-    idx = ctx->count;
-    ctx->longs[idx] = c;
-    ctx->count = ctx->count + 1;
 }

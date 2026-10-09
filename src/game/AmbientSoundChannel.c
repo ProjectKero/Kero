@@ -11,6 +11,65 @@
 void *g_songBankBuffer;
 u8 g_ambientSoundFadeTimer;
 
+/* 16 consecutive 8-byte metadata records read alongside songs.pack's own
+ * offset table (1 per song) - real per-field meaning not confirmed, see
+ * game/SongBank.h's own top comment. */
+
+/**
+ * @note Address: 0x800CBB88
+ * @note Size: 0x9C
+ * @note Match: 100% (fuzzy)
+ *
+ * The music/song-bank loader. See game/SongBank.h for the full writeup. Sole
+ * known caller: game/GameBoot.c's boot-sequence switch, case 6 (run once at
+ * boot).
+ */
+void LoadSongBank(void) {
+    s32 size;
+    SongBankSourceEntry *table = g_songBankSources;
+    s32 i;
+    u8 *buf;
+
+    InitSongBankTable(0x10);
+
+    buf = (u8 *) LoadDvdAssetEntry(&g_songsPackPath, &size);
+    if (buf != NULL) {
+        u32 *offsets = (u32 *) buf;
+
+        for (i = 0; i < 0x10; i++, table++) {
+            SetSongBankEntry(i, table->groupId, table->songId, buf + offsets[i + 1]);
+        }
+    }
+
+    g_songBankBuffer = buf;
+}
+
+/**
+ * @note Address: 0x800CBB78
+ * @note Size: 0x10
+ * @note Match: 100% (fuzzy)
+ *
+ * Setter: called with 0 by nearly every game state's exit handler to stop
+ * this state's ambient channel request; the first parameter is dead in the
+ * real function (loaded into r3 but never read) - kept only so callers
+ * built against the old placeholder signature still link.
+ */
+void SetAmbientSoundChannel(s32 unused, s32 channelPlusOne) {
+    g_ambientSoundChannelState[0].requestedChannelPlus1 = (s8) channelPlusOne;
+}
+
+/**
+ * @note Address: 0x800CBB44
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
+ *
+ * Fades the ambient channel to `volume` over `fadeMs` (see
+ * SetSoundChannelVolume). The first parameter is unused.
+ */
+void SetAmbientSoundChannelVolume(s32 unused, s32 volume, s32 fadeMs) {
+    SetSoundChannelVolume(g_ambientSoundChannelState[0].activeChannelPlus1 - 1, volume, fadeMs);
+}
+
 /* RESOLVED 2026-09-04: g_ambientSoundChannelState is a real 8-entry array
  * (see include/game/AmbientSoundChannelState.h for the full derivation via
  * disasm of PlayAmbientTrack/StopAmbientTrack's real index math). Every
@@ -66,63 +125,4 @@ void UpdateAmbientSoundChannel(void) {
         state->phase = 0;
         break;
     }
-}
-
-/**
- * @note Address: 0x800CBB44
- * @note Size: 0x34
- * @note Match: 100% (fuzzy)
- *
- * Fades the ambient channel to `volume` over `fadeMs` (see
- * SetSoundChannelVolume). The first parameter is unused.
- */
-void SetAmbientSoundChannelVolume(s32 unused, s32 volume, s32 fadeMs) {
-    SetSoundChannelVolume(g_ambientSoundChannelState[0].activeChannelPlus1 - 1, volume, fadeMs);
-}
-
-/**
- * @note Address: 0x800CBB78
- * @note Size: 0x10
- * @note Match: 100% (fuzzy)
- *
- * Setter: called with 0 by nearly every game state's exit handler to stop
- * this state's ambient channel request; the first parameter is dead in the
- * real function (loaded into r3 but never read) - kept only so callers
- * built against the old placeholder signature still link.
- */
-void SetAmbientSoundChannel(s32 unused, s32 channelPlusOne) {
-    g_ambientSoundChannelState[0].requestedChannelPlus1 = (s8) channelPlusOne;
-}
-
-/* 16 consecutive 8-byte metadata records read alongside songs.pack's own
- * offset table (1 per song) - real per-field meaning not confirmed, see
- * game/SongBank.h's own top comment. */
-
-/**
- * @note Address: 0x800CBB88
- * @note Size: 0x9C
- * @note Match: 100% (fuzzy)
- *
- * The music/song-bank loader. See game/SongBank.h for the full writeup. Sole
- * known caller: game/GameBoot.c's boot-sequence switch, case 6 (run once at
- * boot).
- */
-void LoadSongBank(void) {
-    s32 size;
-    SongBankSourceEntry *table = g_songBankSources;
-    s32 i;
-    u8 *buf;
-
-    InitSongBankTable(0x10);
-
-    buf = (u8 *) LoadDvdAssetEntry(&g_songsPackPath, &size);
-    if (buf != NULL) {
-        u32 *offsets = (u32 *) buf;
-
-        for (i = 0; i < 0x10; i++, table++) {
-            SetSongBankEntry(i, table->groupId, table->songId, buf + offsets[i + 1]);
-        }
-    }
-
-    g_songBankBuffer = buf;
 }

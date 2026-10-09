@@ -7,21 +7,19 @@
 Actor *g_currentActor;
 void *g_currentActorExtra;
 
-
 /**
- * @note Address: 0x800747FC
- * @note Size: 0x3C
+ * @note Address: 0x80074860
+ * @note Size: 0x1C
  * @note Match: 100% (fuzzy)
  *
- * Sets the current bonus bubble's points (SetCurrentActorContext) and marks
- * `dest`, the Target holding it, as armed (TargetExtraData.flags bit 1).
+ * Makes `actor` the current bonus bubble, the one a Target raises for the
+ * frog it catches, and hides it until then.
  */
-void ArmCurrentBonusBubble(Actor *dest, s32 value) {
+void SetCurrentActorContext(Actor *actor) {
 
-    void *extraData = dest->extraData;
-
-    SetBonusBubblePoints(g_currentActor, value);
-    *(u8 *) ((u8 *) extraData + 0x26) = (u8) (*(u8 *) ((u8 *) extraData + 0x26) | 2);
+    g_currentActor = actor;
+    g_currentActorExtra = actor->extraData;
+    actor->flags |= ACTOR_FLAG_HIDDEN;
 }
 
 /**
@@ -37,16 +35,17 @@ void SetCurrentBonusBubblePoints(s32 value) {
 }
 
 /**
- * @note Address: 0x80074860
- * @note Size: 0x1C
+ * @note Address: 0x800747FC
+ * @note Size: 0x3C
  * @note Match: 100% (fuzzy)
  *
- * Makes `actor` the current bonus bubble, the one a Target raises for the
- * frog it catches, and hides it until then.
+ * Sets the current bonus bubble's points (SetCurrentActorContext) and marks
+ * `dest`, the Target holding it, as armed (TargetExtraData.flags bit 1).
  */
-void SetCurrentActorContext(Actor *actor) {
+void ArmCurrentBonusBubble(Actor *dest, s32 value) {
 
-    g_currentActor = actor;
-    g_currentActorExtra = actor->extraData;
-    actor->flags |= ACTOR_FLAG_HIDDEN;
+    void *extraData = dest->extraData;
+
+    SetBonusBubblePoints(g_currentActor, value);
+    *(u8 *) ((u8 *) extraData + 0x26) = (u8) (*(u8 *) ((u8 *) extraData + 0x26) | 2);
 }

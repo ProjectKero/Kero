@@ -127,126 +127,6 @@ Vec kGimmickModelOffsets[18] = {
     { 0.0f, -0.4f, 0.0f },
 };
 
-/**
- * @note Address: 0x8007C4D4
- * @note Size: 0x4F4
- * @note Match: 99.92% (fuzzy)
- *
- * Draws a Mystery Space node (the red ? balloon) (kind 11 of the node-item draw table): the
- * balloon's own primitive, then its string, a ribbon turned to face the camera
- * that runs from the balloon down to the ground below its home. The camera's
- * position is the channel 1 matrix's translation taken back through its
- * rotation. Nothing more is drawn when the camera is farther than 400.0f
- * (squared) from the balloon; the ribbon is drawn at 80% alpha out to
- * 150.0f and 50% beyond it, and with whatever alpha the last draw left
- * in a register when the camera is closer than 100.0f. The node's draw item list is copied, given that alpha and set
- * before the ribbon, which is sent as four corners of a position, normal
- * and texture coordinate each.
- *
- * NonMatching: register numbering only.
- */
-void DrawBalloonString(Actor *node, void *item) {
-    AlignedMtx44 cameraMtx;
-    DrawItemList list;
-    BalloonStringVertex corners[4];
-    Vec eye;
-    Vec away;
-    Vec side;
-    Vec normal;
-    MysterySpaceExtraData *extra;
-    f32 alpha;
-    f32 distSq;
-
-    DrawShapePrimitive(node, item);
-    Mtx44Identity(cameraMtx.m);
-    SetChannelMtx(0, cameraMtx.m);
-    extra = node->extraData;
-    GetChannelMtx(1, cameraMtx.m);
-    eye.x = cameraMtx.m[3][0];
-    eye.y = cameraMtx.m[3][1];
-    eye.z = cameraMtx.m[3][2];
-    cameraMtx.m[3][2] = cameraMtx.m[3][1] = cameraMtx.m[3][0] = 0.0f;
-    TransposeMtx44InPlace(cameraMtx.m);
-    TransformPoint(&eye, &eye, cameraMtx.m);
-    eye.x = -eye.x;
-    eye.y = -eye.y;
-    eye.z = -eye.z;
-    distSq = SquareDistVec(&eye, &node->pos);
-    if (!(400.0f < distSq)) {
-        u8 *color;
-
-        if (100.0f < distSq) {
-            if (distSq < 150.0f) {
-                alpha = 0.8f;
-            } else {
-                alpha = 0.5f;
-            }
-        }
-        list = *g_renderState.drawItemList;
-        color = (u8 *) &list.defaultChanColor;
-        list.defaultChanColor.packed = (color[0] << 24) | ((color[1] << 16) & 0xFF0000) | (color[2] << 8)
-            | (u8) (255.0f * alpha);
-        SetDrawItemList(&list);
-        SubVecXZ(&away, &node->pos, &eye);
-        NormalizeVec3(&away);
-        CrossVec(&g_unitAxes[1], &away, &side);
-        NormalizeVec3(&side);
-        normal.x = away.x;
-        normal.y = away.y;
-        normal.z = away.z;
-        ScaleVec(&side, &side, 0.05f);
-        normal.x = -normal.x;
-        normal.y = -normal.y;
-        normal.z = -normal.z;
-        ClearVtxDesc(0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_DIRECT, GX_NRM_XYZ, GX_S16, 0);
-        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 10);
-        SetGQR6(PSVEC_GQR6_FIXED14);
-        corners[0].pos.x = node->pos.x - side.x;
-        corners[0].pos.y = node->pos.y;
-        corners[0].pos.z = node->pos.z - side.z;
-        VecToS16VecGQR6(&corners[0].normal, &normal);
-        corners[0].u = kBalloonStringUv[0];
-        corners[0].v = kBalloonStringUv[1];
-        corners[1].pos.x = node->pos.x + side.x;
-        corners[1].pos.y = node->pos.y;
-        corners[1].pos.z = node->pos.z + side.z;
-        VecToS16VecGQR6(&corners[1].normal, &normal);
-        corners[1].u = kBalloonStringUv[2];
-        corners[1].v = kBalloonStringUv[3];
-        corners[2].pos.x = extra->home.x + side.x;
-        corners[2].pos.y = extra->groundY;
-        corners[2].pos.z = extra->home.z + side.z;
-        VecToS16VecGQR6(&corners[2].normal, &normal);
-        corners[2].u = kBalloonStringUv[4];
-        corners[2].v = kBalloonStringUv[5];
-        corners[3].pos.x = extra->home.x - side.x;
-        corners[3].pos.y = extra->groundY;
-        corners[3].pos.z = extra->home.z - side.z;
-        VecToS16VecGQR6(&corners[3].normal, &normal);
-        corners[3].v = corners[3].u = kBalloonStringUv[6];
-        DCFlushRange(corners, 0x60);
-        FlushChannelState();
-        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-        GXPosition3f32(corners[0].pos.x, corners[0].pos.y, corners[0].pos.z);
-        GXNormal3s16(corners[0].normal.x, corners[0].normal.y, corners[0].normal.z);
-        GXTexCoord2s16(corners[0].u, corners[0].v);
-        GXPosition3f32(corners[1].pos.x, corners[1].pos.y, corners[1].pos.z);
-        GXNormal3s16(corners[1].normal.x, corners[1].normal.y, corners[1].normal.z);
-        GXTexCoord2s16(corners[1].u, corners[1].v);
-        GXPosition3f32(corners[2].pos.x, corners[2].pos.y, corners[2].pos.z);
-        GXNormal3s16(corners[2].normal.x, corners[2].normal.y, corners[2].normal.z);
-        GXTexCoord2s16(corners[2].u, corners[2].v);
-        GXPosition3f32(corners[3].pos.x, corners[3].pos.y, corners[3].pos.z);
-        GXNormal3s16(corners[3].normal.x, corners[3].normal.y, corners[3].normal.z);
-        GXTexCoord2s16(corners[3].u, corners[3].v);
-        if (node->flags & ACTOR_FLAG_SCALED) {
-            SetRenderOption(RENDER_OPTION_0x8F, 0);
-        }
-    }
-}
-
 /* Puts `node` back to the orientation and position it saved and stops its turn. */
 static inline void RestoreSavedTransform(Actor *node) {
     if (node != NULL) {
@@ -259,90 +139,6 @@ static inline void RestoreSavedTransform(Actor *node) {
         state->elapsed = 0.0f;
         state->mode = 0;
     }
-}
-
-/**
- * @note Address: 0x8007CA00
- * @note Size: 0xBC
- *
- * Per-frame update of a crane arm (code 0x32), the robotic bird that holds a
- * Mystery Space: while its mode is 1 the elapsed
- * time grows by the frame time; at two seconds the mode becomes 2 and a sound
- * plays; before that the node's three basis vectors are the saved ones
- * rotated about the first saved vector by the eased fraction of a
- * quarter turn.
- */
-void TickCraneArm(Scene *scene, Actor *node) {
-    CraneArmExtraData *state = (CraneArmExtraData *) node->extraData;
-
-    switch (state->mode) {
-    case 0:
-        break;
-    case 1:
-        state->elapsed += scene->frameDt;
-        if (state->elapsed >= 2.0f) {
-            state->mode = 2;
-            PlaySfxAtPositionB(0x10F, &node->pos, 20.0f);
-            return;
-        }
-        {
-            Mtx44 turn;
-
-            AxisAngleToMtx44(turn, &state->savedBasis[0], -1.5707964f * EvaluateEasingCurve(0, state->elapsed, 2.0f));
-            RotateVectors(turn, &node->basisRow0, &state->savedBasis[0], 3);
-        }
-        break;
-    case 2:
-        break;
-    }
-}
-
-/**
- * @note Address: 0x8007CABC
- * @note Size: 0xB4
- *
- * Restores the saved orientation and position, starts `node` turning
- * (mode 1) and plays its sound. Does nothing for NULL.
- */
-void StartCraneArm(Actor *node) {
-    if (node != NULL) {
-        CraneArmExtraData *state = (CraneArmExtraData *) node->extraData;
-
-        RestoreSavedTransform(node);
-        state->mode = 1;
-        PlaySfxAtPositionB(0x10E, &node->pos, 20.0f);
-    }
-}
-
-/**
- * @note Address: 0x8007CB70
- * @note Size: 0x80
- *
- * Puts `node` back to the orientation and position it saved and stops
- * its turn (mode 0). Does nothing for NULL. StartCraneArm inlines it.
- */
-void ResetCraneArm(Actor *node) {
-    RestoreSavedTransform(node);
-}
-
-/**
- * @note Address: 0x8007CBF0
- * @note Size: 0x110
- *
- * Makes `node` a crane arm (code 0x32), saves its
- * orientation and position in it, and resets it to them (which also clears
- * the elapsed time and the mode).
- */
-void InitCraneArm(Actor *node) {
-    CraneArmExtraData *state;
-
-    InitCtxSubtypeAndAllocExtraData(node, ACTOR_CODE_CRANE_ARM);
-    state = (CraneArmExtraData *) node->extraData;
-    state->savedBasis[0] = node->basisRow0;
-    state->savedBasis[1] = node->basisRow1;
-    state->savedBasis[2] = node->basisRow2;
-    state->savedPos = node->pos;
-    RestoreSavedTransform(node);
 }
 
 /**
@@ -508,5 +304,209 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         actor->pos.x = 0.5f * noise2(extra->home.x, scene->elapsedTime * 0.5f) + extra->home.x;
         actor->pos.y = 0.1f * noise2(extra->home.y, scene->elapsedTime * 0.5f) + extra->home.y;
         actor->pos.z = 0.5f * noise2(extra->home.z, scene->elapsedTime * 0.5f) + extra->home.z;
+    }
+}
+
+/**
+ * @note Address: 0x8007CBF0
+ * @note Size: 0x110
+ *
+ * Makes `node` a crane arm (code 0x32), saves its
+ * orientation and position in it, and resets it to them (which also clears
+ * the elapsed time and the mode).
+ */
+void InitCraneArm(Actor *node) {
+    CraneArmExtraData *state;
+
+    InitCtxSubtypeAndAllocExtraData(node, ACTOR_CODE_CRANE_ARM);
+    state = (CraneArmExtraData *) node->extraData;
+    state->savedBasis[0] = node->basisRow0;
+    state->savedBasis[1] = node->basisRow1;
+    state->savedBasis[2] = node->basisRow2;
+    state->savedPos = node->pos;
+    RestoreSavedTransform(node);
+}
+
+/**
+ * @note Address: 0x8007CB70
+ * @note Size: 0x80
+ *
+ * Puts `node` back to the orientation and position it saved and stops
+ * its turn (mode 0). Does nothing for NULL. StartCraneArm inlines it.
+ */
+void ResetCraneArm(Actor *node) {
+    RestoreSavedTransform(node);
+}
+
+/**
+ * @note Address: 0x8007CABC
+ * @note Size: 0xB4
+ *
+ * Restores the saved orientation and position, starts `node` turning
+ * (mode 1) and plays its sound. Does nothing for NULL.
+ */
+void StartCraneArm(Actor *node) {
+    if (node != NULL) {
+        CraneArmExtraData *state = (CraneArmExtraData *) node->extraData;
+
+        RestoreSavedTransform(node);
+        state->mode = 1;
+        PlaySfxAtPositionB(0x10E, &node->pos, 20.0f);
+    }
+}
+
+/**
+ * @note Address: 0x8007CA00
+ * @note Size: 0xBC
+ *
+ * Per-frame update of a crane arm (code 0x32), the robotic bird that holds a
+ * Mystery Space: while its mode is 1 the elapsed
+ * time grows by the frame time; at two seconds the mode becomes 2 and a sound
+ * plays; before that the node's three basis vectors are the saved ones
+ * rotated about the first saved vector by the eased fraction of a
+ * quarter turn.
+ */
+void TickCraneArm(Scene *scene, Actor *node) {
+    CraneArmExtraData *state = (CraneArmExtraData *) node->extraData;
+
+    switch (state->mode) {
+    case 0:
+        break;
+    case 1:
+        state->elapsed += scene->frameDt;
+        if (state->elapsed >= 2.0f) {
+            state->mode = 2;
+            PlaySfxAtPositionB(0x10F, &node->pos, 20.0f);
+            return;
+        }
+        {
+            Mtx44 turn;
+
+            AxisAngleToMtx44(turn, &state->savedBasis[0], -1.5707964f * EvaluateEasingCurve(0, state->elapsed, 2.0f));
+            RotateVectors(turn, &node->basisRow0, &state->savedBasis[0], 3);
+        }
+        break;
+    case 2:
+        break;
+    }
+}
+
+/**
+ * @note Address: 0x8007C4D4
+ * @note Size: 0x4F4
+ * @note Match: 99.92% (fuzzy)
+ *
+ * Draws a Mystery Space node (the red ? balloon) (kind 11 of the node-item draw table): the
+ * balloon's own primitive, then its string, a ribbon turned to face the camera
+ * that runs from the balloon down to the ground below its home. The camera's
+ * position is the channel 1 matrix's translation taken back through its
+ * rotation. Nothing more is drawn when the camera is farther than 400.0f
+ * (squared) from the balloon; the ribbon is drawn at 80% alpha out to
+ * 150.0f and 50% beyond it, and with whatever alpha the last draw left
+ * in a register when the camera is closer than 100.0f. The node's draw item list is copied, given that alpha and set
+ * before the ribbon, which is sent as four corners of a position, normal
+ * and texture coordinate each.
+ *
+ * NonMatching: register numbering only.
+ */
+void DrawBalloonString(Actor *node, void *item) {
+    AlignedMtx44 cameraMtx;
+    DrawItemList list;
+    BalloonStringVertex corners[4];
+    Vec eye;
+    Vec away;
+    Vec side;
+    Vec normal;
+    MysterySpaceExtraData *extra;
+    f32 alpha;
+    f32 distSq;
+
+    DrawShapePrimitive(node, item);
+    Mtx44Identity(cameraMtx.m);
+    SetChannelMtx(0, cameraMtx.m);
+    extra = node->extraData;
+    GetChannelMtx(1, cameraMtx.m);
+    eye.x = cameraMtx.m[3][0];
+    eye.y = cameraMtx.m[3][1];
+    eye.z = cameraMtx.m[3][2];
+    cameraMtx.m[3][2] = cameraMtx.m[3][1] = cameraMtx.m[3][0] = 0.0f;
+    TransposeMtx44InPlace(cameraMtx.m);
+    TransformPoint(&eye, &eye, cameraMtx.m);
+    eye.x = -eye.x;
+    eye.y = -eye.y;
+    eye.z = -eye.z;
+    distSq = SquareDistVec(&eye, &node->pos);
+    if (!(400.0f < distSq)) {
+        u8 *color;
+
+        if (100.0f < distSq) {
+            if (distSq < 150.0f) {
+                alpha = 0.8f;
+            } else {
+                alpha = 0.5f;
+            }
+        }
+        list = *g_renderState.drawItemList;
+        color = (u8 *) &list.defaultChanColor;
+        list.defaultChanColor.packed = (color[0] << 24) | ((color[1] << 16) & 0xFF0000) | (color[2] << 8)
+            | (u8) (255.0f * alpha);
+        SetDrawItemList(&list);
+        SubVecXZ(&away, &node->pos, &eye);
+        NormalizeVec3(&away);
+        CrossVec(&g_unitAxes[1], &away, &side);
+        NormalizeVec3(&side);
+        normal.x = away.x;
+        normal.y = away.y;
+        normal.z = away.z;
+        ScaleVec(&side, &side, 0.05f);
+        normal.x = -normal.x;
+        normal.y = -normal.y;
+        normal.z = -normal.z;
+        ClearVtxDesc(0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_DIRECT, GX_NRM_XYZ, GX_S16, 0);
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 10);
+        SetGQR6(PSVEC_GQR6_FIXED14);
+        corners[0].pos.x = node->pos.x - side.x;
+        corners[0].pos.y = node->pos.y;
+        corners[0].pos.z = node->pos.z - side.z;
+        VecToS16VecGQR6(&corners[0].normal, &normal);
+        corners[0].u = kBalloonStringUv[0];
+        corners[0].v = kBalloonStringUv[1];
+        corners[1].pos.x = node->pos.x + side.x;
+        corners[1].pos.y = node->pos.y;
+        corners[1].pos.z = node->pos.z + side.z;
+        VecToS16VecGQR6(&corners[1].normal, &normal);
+        corners[1].u = kBalloonStringUv[2];
+        corners[1].v = kBalloonStringUv[3];
+        corners[2].pos.x = extra->home.x + side.x;
+        corners[2].pos.y = extra->groundY;
+        corners[2].pos.z = extra->home.z + side.z;
+        VecToS16VecGQR6(&corners[2].normal, &normal);
+        corners[2].u = kBalloonStringUv[4];
+        corners[2].v = kBalloonStringUv[5];
+        corners[3].pos.x = extra->home.x - side.x;
+        corners[3].pos.y = extra->groundY;
+        corners[3].pos.z = extra->home.z - side.z;
+        VecToS16VecGQR6(&corners[3].normal, &normal);
+        corners[3].v = corners[3].u = kBalloonStringUv[6];
+        DCFlushRange(corners, 0x60);
+        FlushChannelState();
+        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+        GXPosition3f32(corners[0].pos.x, corners[0].pos.y, corners[0].pos.z);
+        GXNormal3s16(corners[0].normal.x, corners[0].normal.y, corners[0].normal.z);
+        GXTexCoord2s16(corners[0].u, corners[0].v);
+        GXPosition3f32(corners[1].pos.x, corners[1].pos.y, corners[1].pos.z);
+        GXNormal3s16(corners[1].normal.x, corners[1].normal.y, corners[1].normal.z);
+        GXTexCoord2s16(corners[1].u, corners[1].v);
+        GXPosition3f32(corners[2].pos.x, corners[2].pos.y, corners[2].pos.z);
+        GXNormal3s16(corners[2].normal.x, corners[2].normal.y, corners[2].normal.z);
+        GXTexCoord2s16(corners[2].u, corners[2].v);
+        GXPosition3f32(corners[3].pos.x, corners[3].pos.y, corners[3].pos.z);
+        GXNormal3s16(corners[3].normal.x, corners[3].normal.y, corners[3].normal.z);
+        GXTexCoord2s16(corners[3].u, corners[3].v);
+        if (node->flags & ACTOR_FLAG_SCALED) {
+            SetRenderOption(RENDER_OPTION_0x8F, 0);
+        }
     }
 }

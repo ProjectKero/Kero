@@ -82,34 +82,6 @@ typedef struct AxisPair {
     f32 a;
 } AxisPair;
 
-/* Whether `point`, projected onto axes `axisA`/`axisB`, lies inside the
- * convex face whose vertices are `vertices[idxArr[0..count)]`: it must not
- * be more than kSegmentIntersectEpsilon outside any edge. */
-static inline s32 PointInsideFace(Vec *vertices, u16 *idxArr, s32 count, s32 axisA, s32 axisB, Vec *point) {
-    f32 pointB = (&point->x)[axisB];
-    f32 pointA = (&point->x)[axisA];
-    AxisPair prev;
-    AxisPair cur;
-    f32 *last = &vertices[idxArr[count - 1]].x;
-    s32 i;
-
-    cur.b = last[axisB];
-    cur.a = last[axisA];
-    for (i = 0; i < count; i++) {
-        f32 *vtx = &vertices[idxArr[i]].x;
-        f32 curB = vtx[axisB];
-        f32 curA = vtx[axisA];
-
-        prev = cur;
-        cur.b = curB;
-        cur.a = curA;
-        if ((curB - prev.b) * (pointA - prev.a) - (curA - prev.a) * (pointB - prev.b) > kSegmentIntersectEpsilon) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
 
 /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c
  * for the confirmed real bytes/layout, reused identically here. */
@@ -183,131 +155,41 @@ BoxPlane g_nodeOutsidePlanes[6] = {
     {{0.0f, -1.0f, 0.0f}, 0.0f},
 };
 
-/**
- * @note Address: 0x800B27CC
- * @note Size: 0x158
- * @note Match: 97.99% (fuzzy)
- *
- * Slab test of the line through `start` and `end` (t = 0 at start, 1 at
- * end) against `node`'s bounding box: fills g_nodeOutsidePlanes' distance
- * terms from the box and narrows the line's range, starting from the whole
- * line, against each face. A face the line runs parallel to rejects it
- * when `start` is outside that face; an empty range rejects it. Returns 1
- * when the line enters the box at or after `start`, otherwise whether some
- * face bounded its exit.
- *
- * NonMatching: register numbering only (retail keeps the epsilon in f2 and
- * the two dot products in f4/f5).
- */
-s32 ClipSegmentAgainstAabbPlanes(Actor *node, Vec *start, Vec *end) {
-    BoxPlane *plane = g_nodeOutsidePlanes;
-    Vec delta;
-    f32 tNear;
-    f32 tFar;
+/* An {x, z} point of the top face */
+typedef struct PairXZ {
+    f32 x;
+    f32 z;
+} PairXZ;
+
+static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b);
+static void ApplyPushXZ(register void *point, register void *delta, register f32 scale, register void *candXZ);
+
+/* Whether `point`, projected onto axes `axisA`/`axisB`, lies inside the
+ * convex face whose vertices are `vertices[idxArr[0..count)]`: it must not
+ * be more than kSegmentIntersectEpsilon outside any edge. */
+static inline s32 PointInsideFace(Vec *vertices, u16 *idxArr, s32 count, s32 axisA, s32 axisB, Vec *point) {
+    f32 pointB = (&point->x)[axisB];
+    f32 pointA = (&point->x)[axisA];
+    AxisPair prev;
+    AxisPair cur;
+    f32 *last = &vertices[idxArr[count - 1]].x;
     s32 i;
 
-    SubVec(&delta, end, start);
-    plane[0].dist = node->extentMin.x;
-    tNear = kCollisionNegFltMax;
-    plane[1].dist = -node->extentMax.z;
-    tFar = kCollisionFltMax;
-    plane[2].dist = -node->extentMax.x;
-    plane[3].dist = node->extentMin.z;
-    plane[4].dist = -node->extentMax.y;
-    plane[5].dist = node->extentMin.y;
+    cur.b = last[axisB];
+    cur.a = last[axisA];
+    for (i = 0; i < count; i++) {
+        f32 *vtx = &vertices[idxArr[i]].x;
+        f32 curB = vtx[axisB];
+        f32 curA = vtx[axisA];
 
-    for (i = 0; i < 6; i++) {
-        f32 denom = DotVec(&delta, &plane[i].normal);
-        f32 dist = plane[i].dist + DotVec(start, &plane[i].normal);
-        f32 t;
-
-        if (fabsf(denom) < kSegmentIntersectEpsilon) {
-            if (dist > 0.0f) {
-                return 0;
-            }
-            continue;
-        }
-        t = -dist / denom;
-        if (denom < 0.0f) {
-            if (t > tFar) {
-                return 0;
-            }
-            if (t > tNear) {
-                tNear = t;
-            }
-        } else {
-            if (t < tNear) {
-                return 0;
-            }
-            if (t < tFar) {
-                tFar = t;
-            }
+        prev = cur;
+        cur.b = curB;
+        cur.a = curA;
+        if ((curB - prev.b) * (pointA - prev.a) - (curA - prev.a) * (pointB - prev.b) > kSegmentIntersectEpsilon) {
+            return 0;
         }
     }
-    if (tNear >= 0.0f) {
-        return 1;
-    }
-    return tFar < kCollisionFltMax;
-}
-
-/**
- * @note Address: 0x800B2928
- * @note Size: 0x1C4
- * @note Match: 100.00% (fuzzy)
- *
- * Sweeps the segment in `ctx` (srcPoints, moved into `b`'s local space)
- * against the collision meshes of `b`'s model (`entry`, its parsed blob):
- * every SHAPE_RECORD_DISABLED record whose mesh, skinned to the current
- * pose when it has blend weights, has a bounding box the sweep's start
- * reaches within ctx->threshold. The box test skips an axis's lower bound
- * unless the previous axis's upper bound failed (TestSweepVsStaticMeshEntry
- * tests all six). An unskinned mesh leaves `bounds` holding the last
- * skinned one's box, as retail does. Returns 1 on the first face hit.
- */
-s32 TestSweepVsSkinnedMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeader *entry) {
-    AlignedMtx44 mtx;
-    f32 bounds[6];
-    s32 i;
-
-    BuildNodeWorldToLocalMtx(mtx.m, b);
-    TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
-    PoseActorSkeleton(b, FALSE);
-
-    for (i = 0; i < entry->recordCount; i++) {
-        ShapeRecord *record = entry->recordTable[i];
-
-        if (record->flags & SHAPE_RECORD_DISABLED) {
-            SkinnedMeshEntry *mesh = &record->skinnedMesh;
-            Vec *vertices;
-            s32 j;
-            u16 *face;
-
-            if (mesh->blendStreamByteLen != 0) {
-                vertices = g_skinnedVertices;
-                BlendVertexSkinningWeights(mesh, bounds, g_skinnedVertices);
-                face = (u16 *) ((u8 *) mesh->positions + mesh->vertexCount * sizeof(Vec) + mesh->blendStreamByteLen);
-            } else {
-                vertices = mesh->positions;
-                face = (u16 *) ((u8 *) mesh->positions + mesh->vertexCount * sizeof(Vec) + mesh->normalCount * sizeof(Vec));
-            }
-
-            {
-                if (!(ctx->transformedPoints[0].x + ctx->threshold < bounds[0]) &&
-                    (!(ctx->transformedPoints[0].x - ctx->threshold > bounds[3]) || !(ctx->transformedPoints[0].y + ctx->threshold < bounds[1])) &&
-                    (!(ctx->transformedPoints[0].y - ctx->threshold > bounds[4]) || !(ctx->transformedPoints[0].z + ctx->threshold < bounds[2])) &&
-                    !(ctx->transformedPoints[0].z - ctx->threshold > bounds[5])) {
-                    for (j = 0; j < mesh->faceCount; j++) {
-                        if (TestSweepVsFaceWithComputedNormal(ctx, face, vertices) != 0) {
-                            return 1;
-                        }
-                        face = &face[face[0] + 1];
-                    }
-                }
-            }
-        }
-    }
-
-    return 0;
+    return 1;
 }
 
 /* real signature/purpose unconfirmed - not independently landed. Computes a
@@ -326,228 +208,6 @@ static inline s32 DominantAxis(Vec *n) {
         return 1;
     }
     return 2;
-}
-
-/**
- * @note Address: 0x800B2AEC
- * @note Size: 0x2CC
- * @note Match: 93.17% (fuzzy)
- *
- * TestSweepVsFacePlaneAndPolygon for a mesh entry's face (the sweep in
- * ctx->transformedPoints) whose normal is not stored: it is computed from
- * the face's first three vertices. The start may be at most
- * kSweepBehindFaceEpsilon behind the plane; the push goes to ctx->delta.
- *
- * NonMatching: register allocation.
- */
-s32 TestSweepVsFaceWithComputedNormal(SweepQueryContext *ctx, u16 *face, Vec *vertices) {
-    s32 count = face[0];
-    u16 *idxArr = face + 1;
-    Vec *v0 = &vertices[idxArr[0]];
-    Vec *v1 = &vertices[idxArr[1]];
-    Vec *v2 = &vertices[idxArr[2]];
-    Vec hit;
-    Vec delta;
-    Vec normal;
-    f32 dotA, dotB;
-    s32 axis, axisA, axisB;
-
-    ComputeTriangleNormal(&normal, v0, v1, v2);
-
-    SubVec(&delta, &ctx->transformedPoints[0], v0);
-    dotA = DotVec(&delta, &normal);
-    if (dotA < kSweepBehindFaceEpsilon) {
-        return 0;
-    }
-
-    SubVec(&delta, &ctx->transformedPoints[1], v0);
-    dotB = DotVec(&delta, &normal);
-    if (dotB > ctx->threshold) {
-        return 0;
-    }
-
-    ScaleAddVec(&hit, &normal, -dotB, &ctx->transformedPoints[1]);
-
-    axis = DominantAxis(&normal);
-
-    if ((&normal.x)[axis] > kSegmentIntersectZero) {
-        axisB = g_planeAxisPairs[axis * 2 + 0];
-        axisA = g_planeAxisPairs[axis * 2 + 1];
-    } else {
-        axisA = g_planeAxisPairs[axis * 2 + 0];
-        axisB = g_planeAxisPairs[axis * 2 + 1];
-    }
-
-    if (PointInsideFace(vertices, idxArr, count, axisA, axisB, &hit)) {
-        ScaleVec(&ctx->delta, &normal, ctx->threshold - dotB);
-        return 1;
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x800B2DB8
- * @note Size: 0x1BC
- * @note Match: 100.00% (fuzzy)
- *
- * TestSweepVsSkinnedMeshEntry with the plain six-sided box test.
- */
-s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeader *entry) {
-    AlignedMtx44 mtx;
-    f32 bounds[6];
-    s32 i;
-
-    BuildNodeWorldToLocalMtx(mtx.m, b);
-    TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
-    PoseActorSkeleton(b, FALSE);
-
-    for (i = 0; i < entry->recordCount; i++) {
-        ShapeRecord *record = entry->recordTable[i];
-
-        if (record->flags & SHAPE_RECORD_DISABLED) {
-            SkinnedMeshEntry *mesh = &record->skinnedMesh;
-            Vec *vertices;
-            s32 j;
-            u16 *face;
-
-            if (mesh->blendStreamByteLen != 0) {
-                vertices = g_skinnedVertices;
-                BlendVertexSkinningWeights(mesh, bounds, g_skinnedVertices);
-                face = (u16 *) ((u8 *) mesh->positions + mesh->vertexCount * sizeof(Vec) + mesh->blendStreamByteLen);
-            } else {
-                vertices = mesh->positions;
-                face = (u16 *) ((u8 *) mesh->positions + mesh->vertexCount * sizeof(Vec) + mesh->normalCount * sizeof(Vec));
-            }
-
-            {
-                if (!(ctx->transformedPoints[0].x + ctx->threshold < bounds[0]) && !(ctx->transformedPoints[0].x - ctx->threshold > bounds[3]) &&
-                    !(ctx->transformedPoints[0].y + ctx->threshold < bounds[1]) && !(ctx->transformedPoints[0].y - ctx->threshold > bounds[4]) &&
-                    !(ctx->transformedPoints[0].z + ctx->threshold < bounds[2]) && !(ctx->transformedPoints[0].z - ctx->threshold > bounds[5])) {
-                    for (j = 0; j < mesh->faceCount; j++) {
-                        if (TestSweepVsFaceWithComputedNormal(ctx, face, vertices) != 0) {
-                            return 1;
-                        }
-                        face = &face[face[0] + 1];
-                    }
-                }
-            }
-        }
-    }
-
-    return 0;
-}
-
-/**
- * @note Address: 0x800B2F74
- * @note Size: 0x12C
- * @note Match: 95.24% (fuzzy)
- *
- * Sweeps `actor` from its position to `target` against the faces of
- * `node`'s collision face mesh (ShapeFaceMesh: face normals follow the
- * vertices, and the length-prefixed face index lists follow the normals).
- * Every face TestSweepVsFacePlaneAndPolygon reports hit moves the end
- * point: `hitPosOut` becomes the end plus the face's push, and later faces
- * are tested against that. Returns 1 if any face was hit, else 0.
- */
-s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target, Vec *hitPosOut, f32 threshold) {
-    Scene *mgr = g_scene;
-    SweepQueryContext record;
-    s32 i;
-    u16 idx;
-    u16 vertexCount;
-    u16 normalCount;
-    ShapeRecord *shape;
-    Vec *normal;
-    u16 *face;
-    Vec *vertices;
-    s32 found = 0;
-
-    record.self = actor;
-    record.threshold = threshold;
-    record.srcPoints[0] = actor->pos;
-    record.srcPoints[1] = *target;
-    record.bestFraction = kCollisionFltMax;
-
-    idx = node->shapeIndex;
-    shape = mgr->shapeTable->entries[idx].shape;
-    vertices = shape->faceMesh.vertices;
-    vertexCount = shape->faceMesh.vertexCount;
-    normalCount = shape->faceMesh.normalCount;
-    normal = vertices + vertexCount;
-    face = (u16 *) (normal + normalCount);
-
-    for (i = 0; i < shape->faceMesh.faceCount; i++) {
-        if (TestSweepVsFacePlaneAndPolygon(&record, face, vertices, normal) != 0) {
-            found = 1;
-            AddVec(hitPosOut, &record.srcPoints[1], &record.delta0);
-            record.srcPoints[1] = *hitPosOut;
-        }
-
-        {
-            u16 len = *face;
-            normal++;
-            face += len + 1;
-        }
-    }
-
-    return found;
-}
-
-/**
- * @note Address: 0x800B30A0
- * @note Size: 0x230
- * @note Match: 97.21% (fuzzy)
- *
- * Tests the sweep from ctx->srcPoints[0] to [1] against one face of a
- * mesh: `face` is its u16 vertex count followed by indices into
- * `vertices`, `normal` its plane normal. The sweep's end must be no more
- * than ctx->threshold in front of the plane and its start no more than
- * that behind it, and the end, dropped onto the plane, must lie inside the
- * face (PointInsideFace). On a hit writes the push `normal * (threshold -
- * dotB)` to ctx->delta0 and returns 1.
- *
- * NonMatching: register allocation, and retail walks the index list
- * through a copy of `idxArr`.
- */
-s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal) {
-    s32 count = face[0];
-    u16 *idxArr = face + 1;
-    f32 *n = &normal->x;
-    Vec *v0 = &vertices[idxArr[0]];
-    Vec hit;
-    Vec delta;
-    f32 dotA, dotB;
-    s32 axis, axisA, axisB;
-
-    SubVec(&delta, &ctx->srcPoints[1], v0);
-    dotB = DotVec(&delta, normal);
-    if (dotB > ctx->threshold) {
-        return 0;
-    }
-
-    SubVec(&delta, &ctx->srcPoints[0], v0);
-    dotA = DotVec(&delta, normal);
-    if (dotA < -ctx->threshold) {
-        return 0;
-    }
-
-    ScaleAddVec(&hit, normal, -dotB, &ctx->srcPoints[1]);
-
-    axis = DominantAxis((Vec *) n);
-
-    if (n[axis] > kSegmentIntersectZero) {
-        axisB = g_planeAxisPairs[axis * 2 + 0];
-        axisA = g_planeAxisPairs[axis * 2 + 1];
-    } else {
-        axisA = g_planeAxisPairs[axis * 2 + 0];
-        axisB = g_planeAxisPairs[axis * 2 + 1];
-    }
-
-    if (PointInsideFace(vertices, idxArr, count, axisA, axisB, &hit)) {
-        ScaleVec(&ctx->delta0, normal, ctx->threshold - dotB);
-        return 1;
-    }
-    return 0;
 }
 
 /* The box kind of node: takes the sweep's points into the node's frame and
@@ -586,325 +246,6 @@ static inline BOOL PushPointOutOfBox(SweepQueryContext *ctx, Actor *node) {
     return TRUE;
 }
 
-/**
- * @note Address: 0x800B32D0
- * @note Size: 0x498
- * @note Match: 99.06% (fuzzy)
- *
- * Whether the point `to`, taken `radius` thick, is inside `node`, and if so
- * moves it out along the way of least depth. `from` is where the sweep that
- * brought `to` here started (only the meshes and the capsule look at it).
- * The depth vector is made by what `node` is: a render slot with skinned
- * mesh records (TestSweepVsSkinnedMeshEntry), a face node or a node with
- * face meshes flagged 0x20 (TestSweepVsFaceMesh, each of them until one is hit), a
- * capsule (PushPointOutOfCapsule), a sphere (pushed straight away from its centre to
- * its shape radius plus `radius`, the one kind that skips the node's frame)
- * or a box. The box takes `to` into its frame and, if it is within `radius`
- * of all six faces (g_nodeOutsidePlanes, patched with the node's extents),
- * pushes it out of the face it is nearest to. The mesh, capsule and box
- * pushes are turned back out of the node's frame before they are added to
- * `to`.
- *
- * NonMatching: float register numbering in the sphere's push and the
- * constants loaded at the top (the earlier retail registers are f2/f0 where
- * this takes f0/f1); the instructions are all there.
- */
-BOOL PushSweepEndOutOfNode(Actor *node, Actor *self, Vec *from, Vec *to, f32 radius) {
-    Vec offset;
-    AlignedMtx44 localToWorld;
-    SweepQueryContext ctx;
-    s32 hit = 0;
-    ShapeRecord *mesh;
-
-    ctx.self = self;
-    ctx.threshold = radius;
-    ctx.srcPoints[0] = *from;
-    ctx.srcPoints[1] = *to;
-    ctx.winnerNode = NULL;
-    ctx.bestFraction = kCollisionFltMax;
-    ctx.delta0.z = ctx.delta0.y = ctx.delta0.x = kSegmentIntersectZero;
-    if (node->treeState == 4 && (((RenderSlotExtraData *) node->extraData)->link->flags & 1)) {
-        hit = TestSweepVsSkinnedMeshEntry(&ctx, node, ((RenderSlotExtraData *) node->extraData)->link);
-    } else if (node->flags & ACTOR_FLAG_FACE) {
-        hit = TestSweepVsFaceMesh(&ctx, node, NULL);
-    } else {
-        mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, node->shapeIndex);
-        if (mesh != NULL) {
-            do {
-                if (mesh->flags & 0x20) {
-                    hit = TestSweepVsFaceMesh(&ctx, node, mesh);
-                }
-                mesh = mesh->faceMesh.next;
-            } while (hit == 0 && mesh != NULL);
-        } else {
-            switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
-            case 0:
-            case 1:
-                hit = PushPointOutOfBox(&ctx, node);
-                break;
-            case 3:
-                hit = PushPointOutOfCapsule(&ctx, node);
-                break;
-            case 2: {
-                f32 reach;
-                f32 lenSq;
-                BOOL inside;
-
-                SubVec(&offset, &ctx.srcPoints[1], &node->pos);
-                reach = g_scene->shapeTable->entries[node->shapeIndex].shape->radius + ctx.threshold;
-                lenSq = DotVec(&offset, &offset);
-                if (lenSq < reach * reach) {
-                    inside = TRUE;
-                    ScaleVec(&ctx.delta0, &offset, reach * FastInvSqrt(lenSq) - kSegmentIntersectOne);
-                } else {
-                    inside = FALSE;
-                }
-                if (inside) {
-                    AddVecInPlace(to, &ctx.delta0);
-                    return 1;
-                }
-                break;
-            }
-            }
-        }
-    }
-    if (hit != 0) {
-        BuildNodeLocalToWorldMtx(localToWorld.m, node);
-        RotatePoint(&ctx.delta0, &ctx.delta, localToWorld.m);
-        AddVecInPlace(to, &ctx.delta0);
-        return 1;
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x800B3768
- * @note Size: 0x4DC
- * @note Match: 95.67% (fuzzy)
- *
- * The capsule kind of PushSweepEndOutOfNode: a vertical cylinder with flat
- * caps at the node's local extentMax.y and extentMin.y, its radius from the
- * shape table plus the sweep's threshold. Takes the sweep's points into the
- * node's frame (the second is where the sweep ends) and, unless both are
- * clear above or below the caps, sets `ctx->delta` to the push that moves the
- * end out and returns 1:
- *  - a sweep that moves (|delta|^2 over kSegmentIntersectEpsilon) first
- *    looks for where it crosses the top cap's plane heading down and the
- *    bottom cap's heading up; a crossing within the radius pushes along the
- *    cap's normal, kSweepTwo times the end's depth behind the plane;
- *  - otherwise an end that is within the radius of the origin and between
- *    the caps is pushed back along the sweep's heading by its depth in the
- *    radius;
- *  - a sweep that does not move pushes an end so placed straight out from
- *    the axis, to the radius.
- *
- * NonMatching: retail fuses the cap crossing's x*x + z*z into one fmadds
- * (the same residual as TestSegmentVsCapsuleNode), keeps one fewer saved
- * float register and orders the paired-single setup differently around the
- * shape lookup.
- */
-s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
-    AlignedMtx44 worldToLocal;
-    Vec hit;
-    Vec delta;
-    Plane plane;
-    f32 threshold;
-    f32 topBand;
-    f32 reach;
-    f32 reachSq;
-    f32 lenSq;
-
-    BuildNodeWorldToLocalMtx(worldToLocal.m, node);
-    TransformPoints(worldToLocal.m, ctx->transformedPoints, ctx->srcPoints, 2);
-    threshold = ctx->threshold;
-    topBand = node->extentMax.y - kCapBandSlack;
-    if (((ctx->transformedPoints[1].y - threshold) > topBand && (ctx->transformedPoints[0].y - threshold) > topBand)
-        || ((ctx->transformedPoints[1].y + threshold) < node->extentMin.y
-            && (ctx->transformedPoints[0].y + threshold) < node->extentMin.y)) {
-        return 0;
-    }
-    reach = g_scene->shapeTable->entries[node->shapeIndex].shape->radius + threshold;
-    SubVec(&delta, &ctx->transformedPoints[1], &ctx->transformedPoints[0]);
-    reachSq = reach * reach;
-    if (DotVec(&delta, &delta) > kSegmentIntersectEpsilon) {
-        MakeCapPlane(&plane, kSegmentIntersectOne, -node->extentMax.y);
-        if (CrossesPlane(&plane, &delta, &ctx->transformedPoints[0], &hit) && (hit.x * hit.x + hit.z * hit.z) < reachSq) {
-            ScaleVec(&ctx->delta, &plane.normal,
-                     kSweepTwo * -(plane.d + DotVec(&plane.normal, &ctx->transformedPoints[1])));
-            return 1;
-        }
-        MakeCapPlane(&plane, kBottomCapNormalY, node->extentMin.y);
-        if (CrossesPlane(&plane, &delta, &ctx->transformedPoints[0], &hit) && (hit.x * hit.x + hit.z * hit.z) < reachSq) {
-            ScaleVec(&ctx->delta, &plane.normal,
-                     kSweepTwo * -(plane.d + DotVec(&plane.normal, &ctx->transformedPoints[1])));
-            return 1;
-        }
-        lenSq = DotVec(&ctx->transformedPoints[1], &ctx->transformedPoints[1]);
-        if (lenSq < reachSq && ctx->transformedPoints[1].y <= node->extentMax.y
-            && ctx->transformedPoints[1].y >= node->extentMin.y) {
-            NormalizeVec3(&delta);
-            ScaleVec(&ctx->delta, &delta, -(reach - FastSqrt(lenSq)));
-            return 1;
-        }
-    } else {
-        lenSq = DotVec(&ctx->transformedPoints[1], &ctx->transformedPoints[1]);
-        if (lenSq < reachSq && ctx->transformedPoints[1].y <= node->extentMax.y
-            && ctx->transformedPoints[1].y >= node->extentMin.y) {
-            hit.x = ctx->transformedPoints[1].x;
-            hit.y = kSegmentIntersectZero;
-            hit.z = ctx->transformedPoints[1].z;
-            ScaleVec(&ctx->delta, &hit, reach / ComputeDistance3D(&hit.x));
-            return 1;
-        }
-    }
-    return 0;
-}
-
-/* game/TestSweepVsFacePlaneAndPolygonAlt.c, now decompiled - note its own 2nd/4th params are
- * the face index list and face normal respectively, i.e. `face`/`faceNormal`
- * play SWAPPED roles here versus AccumulateSweepAgainstFaceRecordList.c's call into TestSweepVsFacePlaneAndPolygon. */
-
-/**
- * @note Address: 0x800B3C44
- * @note Size: 0x108
- * @note Match: 100% (fuzzy)
- *
- * Sibling of game/AccumulateSweepAgainstFaceRecordList.c - same walk over
- * a collision face mesh's normals and length-prefixed face index lists,
- * but calls TestSweepVsFacePlaneAndPolygonAlt per face instead of
- * TestSweepVsFacePlaneAndPolygon, and returns as soon as any face matches (no
- * accumulation pass). If `shape` is NULL, uses `b`'s own shape (its
- * `+0x14` u16 indexes g_scene->shapeTable) - otherwise uses it
- * directly, so callers can either pass a resolved shape or let this
- * function resolve one from a record. Builds an orientation matrix from
- * `b` via BuildNodeWorldToLocalMtx, transforms `ctx->srcPoints[2]` into
- * `ctx->transformedPoints[2]` via the confirmed 4-arg TransformPoints,
- * then stores their delta (transformedPoints[1] - transformedPoints[0])
- * into `ctx->delta` - the same real `SweepQueryContext` (see
- * include/game/SweepQueryContext.h) every other consumer in this
- * cluster shares; `a` here is built the same way by an as-yet-
- * unidentified caller. Matching (verified via elfutil.py rawdiff: obj vs
- * src IDENTICAL) - converting the raw offset casts to real
- * `SweepQueryContext*` field access reproduces the exact same bytes,
- * confirmed 2026-09-19, PROVIDED the parameter itself is retyped
- * directly (`SweepQueryContext *ctx`) rather than kept as `void*` with a
- * separate `u8*` alias local - the alias costs a real extra `mr`
- * register copy retail doesn't have (see the register-tiebreak skill's
- * own parameter-vs-local retype lever). Fixed 2026-09-04 from a genuine 36-diff/4-byte-short
- * residual (target 264 bytes, base 260) via two real source-shape
- * changes, not a register-tie-break perturbation: (1) `faceNormal`/`face` are
- * computed from one shared `tmp = vertices + vertexCount` temporary
- * (`faceNormal = tmp; face = tmp + normalCount;`) instead of `face` being
- * computed from `faceNormal` directly - retail keeps the pre-`faceNormal` sum
- * alive in its own register and copies it into `faceNormal`'s register with an extra `mr`,
- * which is exactly the missing instruction/4 bytes; (2) the loop is a
- * `while` with `i++` written as its own statement between `faceNormal++`
- * and `face += ...` (not a `for`'s implicit increment), matching
- * retail's real relative order of those two independent updates.
- * Once the codegen shape matched, the remaining register-permutation
- * diffs (shape/i/face/faceNormal all sharing r26-r30 in a different order)
- * resolved by reordering the local declarations to `faceNormal, face,
- * vertices, i` - MWCC assigns saved registers r26-r31 by first-use scan
- * order over that list, and this ordering happens to reproduce retail's
- * exact assignment (vertices=r28 was already stable across every
- * permutation tried; shape/i/face/faceNormal were not).
- */
-s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *b, ShapeRecord *shape) {
-    Vec *faceNormal;
-    u16 *face;
-    Vec *vertices;
-    s32 i;
-    AlignedMtx44 mtx;
-
-    if (shape == NULL) {
-        ShapeTable *table = g_scene->shapeTable;
-        u16 idx = b->shapeIndex;
-        shape = table->entries[idx].shape;
-    }
-
-    BuildNodeWorldToLocalMtx(mtx.m, b);
-    TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
-
-    SubVec(&ctx->delta, &ctx->transformedPoints[1], &ctx->transformedPoints[0]);
-
-    vertices = shape->faceMesh.vertices;
-    {
-        Vec *tmp = vertices + shape->faceMesh.vertexCount;
-        faceNormal = tmp;
-        face = (u16 *) (tmp + shape->faceMesh.normalCount);
-    }
-
-    i = 0;
-    while (i < shape->faceMesh.faceCount) {
-        u16 len;
-
-        if (TestSweepVsFacePlaneAndPolygonAlt(ctx, face, vertices, faceNormal) != 0) {
-            return 1;
-        }
-
-        len = *face;
-        faceNormal++;
-        i++;
-        face += len + 1;
-    }
-
-    return 0;
-}
-
-/**
- * @note Address: 0x800B3D4C
- * @note Size: 0x244
- * @note Match: 91.99% (fuzzy)
- *
- * TestSweepVsFacePlaneAndPolygon for the segment in ctx->transformedPoints
- * (TestSweepVsFaceMesh's local-space sweep): the start is tested first,
- * the first vertex is looked up again for the end's test, and the push
- * goes to ctx->delta.
- *
- * NonMatching: register allocation.
- */
-s32 TestSweepVsFacePlaneAndPolygonAlt(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal) {
-    s32 count = face[0];
-    u16 *idxArr = face + 1;
-    f32 *n = &normal->x;
-    Vec *v0 = &vertices[idxArr[0]];
-    Vec hit;
-    Vec delta;
-    f32 dotA, dotB, threshold;
-    s32 axis, axisA, axisB;
-
-    threshold = ctx->threshold;
-    SubVec(&delta, &ctx->transformedPoints[0], v0);
-    dotA = DotVec(&delta, normal);
-    if (dotA < -threshold) {
-        return 0;
-    }
-
-    SubVec(&delta, &ctx->transformedPoints[1], &vertices[idxArr[0]]);
-    dotB = DotVec(&delta, normal);
-    if (dotB > ctx->threshold) {
-        return 0;
-    }
-
-    ScaleAddVec(&hit, normal, -dotB, &ctx->transformedPoints[1]);
-
-    axis = DominantAxis((Vec *) n);
-
-    if (n[axis] > kSegmentIntersectZero) {
-        axisB = g_planeAxisPairs[axis * 2 + 0];
-        axisA = g_planeAxisPairs[axis * 2 + 1];
-    } else {
-        axisA = g_planeAxisPairs[axis * 2 + 0];
-        axisB = g_planeAxisPairs[axis * 2 + 1];
-    }
-
-    if (PointInsideFace(vertices, idxArr, count, axisA, axisB, &hit)) {
-        ScaleVec(&ctx->delta, normal, ctx->threshold - dotB);
-        return 1;
-    }
-    return 0;
-}
-
 /* Whether the probe segment (`start` to `start + delta`, in the node's local
  * space) crosses the node's top plane going down; on a hit stores the
  * crossing point in `out`. */
@@ -933,12 +274,6 @@ static inline s32 CrossesTopPlane(f32 top, Vec *delta, Vec *start, Vec *out) {
     }
     return 1;
 }
-
-/* An {x, z} point of the top face */
-typedef struct PairXZ {
-    f32 x;
-    f32 z;
-} PairXZ;
 
 /* Whether `p`, a point on the box's top plane, lies inside its top face:
  * walks the face's four corners and fails on the first edge `p` is not to
@@ -1008,475 +343,756 @@ static inline s32 ProbeHitsSphere(Actor *node, Vec *start, Vec *delta, Vec *cent
     return 0;
 }
 
-/**
- * @note Address: 0x800B3F90
- * @note Size: 0x558
- * @note Match: 90.82% (fuzzy)
- *
- * Tests a vertical probe at `pos` against `node` by its shape (the low two
- * flag bits): the probe is a segment from `pos.y + threshold` down to
- * `pos.y - 1`, moved into the node's local space. Boxes (0 and 1) and
- * capsules (3) test the segment against the top plane (CrossesTopPlane);
- * a box then also needs the crossing point inside its top face and a
- * capsule inside its radius. A sphere (2) solves the segment against the
- * sphere's quadratic, reusing the probe's far end as the centre. On a hit
- * the contact point in `out` (which also holds the local-space point while
- * it is being tested) is moved back to world space and 1 is returned.
- * `self` is never read. Sphere hits write `out` unconditionally; the plane
- * cases skip the write when `out` is NULL.
- *
- * NonMatching: retail allocates the delta and probe pairs to f4-f7 (ours
- * f3-f6) and keeps the plane's 0.0f in f3; it also shares one stack slot
- * for the box and capsule cases' planes and schedules the sphere case's
- * shape lookup earlier.
- */
-s32 TestVerticalProbeVsActor(Actor *node, Actor *self, Vec *pos, Vec *out, f32 threshold) {
-    Vec probes[2];
-    Vec delta;
+/* TestAabbAgainstFrustum for the bounds `min`..`max` of a face mesh of `node`
+ * instead of the node's own. */
+static inline s32 TestCornersAgainstBounds(Actor *node, Vec *corners, Vec *min, Vec *max) {
     AlignedMtx44 mtx;
-    s32 hit = 0;
-
-    probes[0].x = pos->x;
-    probes[0].y = pos->y + threshold;
-    probes[0].z = pos->z;
-    probes[1].x = pos->x;
-    probes[1].y = pos->y - kSegmentIntersectOne;
-    probes[1].z = pos->z;
+    f32 pts[8][3];
+    s32 i;
+    s32 mask;
 
     BuildNodeWorldToLocalMtx(mtx.m, node);
-    TransformPoints(mtx.m, probes, probes, 2);
-    SubVec(&delta, &probes[1], &probes[0]);
+    TransformPoints(mtx.m, pts, corners, 8);
 
-    switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
-    case 0:
-    case 1:
-        if (CrossesTopPlane(node->extentMax.y, &delta, &probes[0], out)) {
-            hit = TopFaceContains(node, out);
-        }
-        break;
-    case 3:
-        if (CrossesTopPlane(node->extentMax.y, &delta, &probes[0], out)) {
-            ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
-            f32 radius = shape->radius;
-            f32 x = out->x;
-            f32 z = out->z;
+    g_nodeInsidePlanes[0].dist = -min->x;
+    g_nodeInsidePlanes[1].dist = max->z;
+    g_nodeInsidePlanes[2].dist = max->x;
+    g_nodeInsidePlanes[3].dist = -min->z;
+    g_nodeInsidePlanes[4].dist = max->y;
+    g_nodeInsidePlanes[5].dist = -min->y;
 
-            hit = z * z + x * x < radius * radius;
-        }
-        break;
-    case 2:
-        hit = ProbeHitsSphere(node, &probes[0], &delta, &probes[1], out);
-        break;
+    mask = 0x3f;
+    for (i = 0; i < 8; i++) {
+        mask &= ComputePointPlaneOutcode(pts[i], 6, (Plane *) g_nodeInsidePlanes);
     }
 
-    if (hit) {
-        BuildNodeLocalToWorldMtx(mtx.m, node);
-        TransformPoint(out, out, mtx.m);
-        return 1;
-    }
-
-    return 0;
+    return mask == 0;
 }
 
- /* still undecompiled: 3D distance sqrt(x^2+y^2+z^2) via rsqrte+Newton-Raphson refine, then *lenSq to recover sqrt */
+/* kCollisionFltMax is read as 2 different roles by 2 different callers in this
+ * cluster: TestPointVsActor's own "large 'no hit yet' sentinel"
+ * (see game/FindNearestSteppableNodeY.c) and CollectActorsAlongSweep's own "no
+ * candidate yet"/init sentinel (same value AccumulateSweepAgainstFaceRecordList.c
+ * writes into its own record's +0xc field; unread by CollectActorsAlongSweep's own body
+ * but kept for parity with the shared "record" scratch layout this whole
+ * cluster reuses) - same global, both real uses. */
 
-/* delta = a - b (paired-single, x/y then z/pad - same idiom as
- * ComputeVec4Delta in game/fn_80025F50.c). Caller passes a
- * pre-offset pointer for `b` so both reads line up at +0/+8. */
-static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b) {
-#ifdef __MWERKS__ // clang-format off
-    ASM {
-        psq_l    f3, 0(a), 0, 0
-        psq_l    f0, 0(b), 0, 0
-        psq_l    f2, 8(a), 1, 0
-        ps_sub   f3, f3, f0
-        psq_l    f1, 8(b), 1, 0
-        ps_sub   f2, f2, f1
-        psq_st   f3, 0(dst), 0, 0
-        psq_st   f2, 8(dst), 1, 0
-    }
-#endif // clang-format on
+/* Where the segment `delta` from `start` crosses the horizontal plane
+ * {0, ny, 0, d}, if it does so heading into the plane's front face. */
+static inline s32 CrossesCapPlane(f32 ny, f32 d, Vec *delta, Vec *start, Vec *hit) {
+    Plane plane;
+
+    MakeCapPlane(&plane, ny, d);
+    return CrossesPlane(&plane, delta, start, hit);
 }
 
-/* point.xz = candXZ + delta.xz * scale (point.y left untouched) */
-static void ApplyPushXZ(register void *point, register void *delta, register f32 scale, register void *candXZ) {
-    register f32 py;
-#ifdef __MWERKS__ // clang-format off
-    ASM {
-        psq_l    f3, 0(delta), 0, 0
-        psq_l    f1, 0(candXZ), 0, 0
-        psq_l    f2, 8(delta), 1, 0
-        psq_l    f0, 8(candXZ), 1, 0
-        lfs      py, 4(point)
-        ps_madds0 f3, f3, scale, f1
-        ps_madds0 f2, f2, scale, f0
-        psq_st   f3, 0(point), 0, 0
-        psq_st   f2, 8(point), 1, 0
-        stfs     py, 4(point)
-    }
-#endif // clang-format on
-}
-
-/**
- * @note Address: 0x800B44E8
- * @note Size: 0x138
- * @note Match: 98.33% (fuzzy)
- *
- * For each of `count` candidates in `array` (skipping NULL entries, `self`,
- * and any candidate whose own `+0x10` flags word HAS bit 0x20000000 set),
- * tests whether `point`'s Y falls within a band around candidate->0x3c
- * (from candidate->0x3c up to candidate->0x3c + candidate->0x74->0x128),
- * and whether the XZ-plane distance between `point` and candidate (fields
- * at +0x38/+0x40) is less than `candidate->0x74->0x80 + x` - if both
- * hold, pushes `point` away from the candidate along the XZ delta,
- * scaled by the overlap ratio (classic "resolve circle overlap" collision
- * response). Ground-plane only (Y forced to kSegmentIntersectZero/0.0f before the
- * distance call - ComputeDistance3D is a generic 3D-distance helper, every
- * caller in this cluster zeroes Y to get an XZ-only result, matching
- * SegmentHitsPlane/TestPointWithinScaledRadiusOfAabb/TestAabbAgainstFrustum's own ground-plane
- * convention). `x`/`y` are per-call tuning values (push-radius grow and
- * Y-band grow respectively). Void - no return value in the real disasm.
- * Real struct/field names beyond the confirmed offsets are unconfirmed.
- * NonMatching, 17/312 bytes: real logic and control flow fully match
- * (confirmed via full instruction diff, including branch shapes for
- * every comparison) - the sole residual is `x`/`y` landing in f29/f30
- * instead of retail's f30/f31 (a non-volatile FP register-numbering
- * tie-break, same class as SegmentHitsPlane's/TestAabbAgainstFrustum's own
- * documented cases; declaration-order swaps that fixed those didn't move
- * this one). Re-confirmed via a real decomp-permuter run (base score 3155,
- * 10,285 iterations, -j 20, genetic mode - the earlier "tooling snag" no
- * longer applies now that permuter_new.py auto-wraps this file's asm{}
- * blocks): the ONLY score improvement found (2725, discovered 7 times
- * independently) is a broken candidate that deletes `lo = *(f32*)(cand+0x3c);`
- * and inlines the read into the `if` condition, leaving the later
- * `hi = lo + ...` read an uninitialized `lo` - confirmed broken by
- * inspection, not landed. The real gap is a 3-way cyclic rotation among
- * x/y/pushFactor's non-volatile FPR assignment (retail: x=f30, y=f31,
- * pushFactor=f29; ours: x=f29, y=f30, pushFactor=f31) - a coordinated
- * multi-site register reassignment that random/genetic single-statement
- * mutation can't reach; a genuine plateau, not a tooling gap.
- */
-void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, void *self, void *point) {
-    void **arr = (void **) array;
-    Vec *pt = point;
-    s32 i;
-
-    for (i = 0; i < count; i++) {
-        Actor *cand = arr[i];
-        RenderSlotExtraData *nested;
-        f32 pushFactor;
-        f32 delta[3] __attribute__((aligned(8)));
-        f32 dist;
-        f32 py, lo, hi, combined;
-
-        if (cand == NULL) {
-            continue;
-        }
-        if (cand == self) {
-            continue;
-        }
-        if ((cand->flags & 0x20000000) != 0) {
-            continue;
-        }
-
-        py = pt->y;
-        lo = cand->pos.y;
-        nested = cand->extraData;
-        if (py + y > lo) {
-            hi = lo + nested->height;
-            if (py < hi) {
-                ComputeDeltaXZ(delta, pt, &cand->pos);
-                delta[1] = kSegmentIntersectZero;
-
-                dist = ComputeDistance3D(delta);
-
-                combined = nested->modelScale + x;
-                if (dist < combined) {
-                    pushFactor = combined / dist;
-
-                    ApplyPushXZ(pt, delta, pushFactor, &cand->pos);
-                }
-            }
-        }
-    }
-}
-
-/* Shared 3x3-identity-style axis table, also used elsewhere (e.g.
- * game/KeroNatives_80028B24.c) for axis-angle rotation as
- * {Xaxis, Yaxis, Zaxis} = {1,0,0},{0,1,0},{0,0,1}. Confirmed via direct
- * byte read of orig/GKREB2/sys/main.dol @ 0x80166450:
- * 3f800000 00000000 00000000 | 00000000 3f800000 00000000 | 00000000 00000000 3f800000. */
-
-/**
- * @note Address: 0x800B4620
- * @note Size: 0x3E4
- * @note Match: 97.91% (fuzzy)
- *
- * Tests the sweep in `rec` (transformedPoints) against one face of a mesh
- * as a circle of radius `threshold`: the sweep's start must be in front of
- * the plane and its end less than `threshold` in front of it, and the end,
- * dropped onto the plane, must lie inside the face, where an edge that
- * runs mostly along world Y may be missed by up to `threshold`. Two
- * candidates are tried: the end itself and the end raised by
- * kSweepCandidateOffsetScale along g_unitAxes[1] (whose homogeneous lane
- * also adds that scale to its dot); when both pass, the one with the
- * smaller dot wins. A hit earlier than rec->bestFraction records its
- * fraction and writes the push `normal * (threshold - dotB)` (y zeroed) to
- * rec->delta.
- *
- * NonMatching: register allocation.
- */
-s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *vertices, u16 *face, Vec *normal, f32 threshold) {
+/* Whether the segment from rec->transformedPoints[0] to [1] ends within
+ * rec->threshold in front of the face (first vertex `face[1]`, plane
+ * `normal`) and its end, dropped onto the plane, lies inside the face. */
+static inline s32 SegmentHitsFace(SweepQueryContext *rec, Vec *vertices, u16 *face, Vec *normal) {
     s32 count = face[0];
     u16 *idxArr = face + 1;
-    f32 *n = &normal->x;
-    Vec cand[2];
-    Vec deltaA;
-    Vec push;
-    f32 dots[2];
+    Vec proj;
+    Vec delta;
     f32 dotA, dotB;
-    f32 thresholdSq;
     s32 axis, axisA, axisB;
-    s32 mask;
-    s32 i;
-    f32 t;
 
-    SubVec(&deltaA, &rec->transformedPoints[0], &vertices[face[1]]);
-    dotA = DotVec(&deltaA, normal);
+    SubVec(&delta, &rec->transformedPoints[0], &vertices[face[1]]);
+    dotA = DotVec(&delta, normal);
     if (dotA < kSegmentIntersectZero) {
         return 0;
     }
 
-    /* Candidate 0: the sweep's end. Candidate 1: the end raised along
-     * g_unitAxes[1] by kSweepCandidateOffsetScale; its dot also carries
-     * that scale as the homogeneous w lane of the offset. */
-    SubVec(&cand[0], &rec->transformedPoints[1], &vertices[idxArr[0]]);
-    ScaleAddVec(&cand[1], &g_unitAxes[1], kSweepCandidateOffsetScale, &cand[0]);
-    dots[0] = DotVec(&cand[0], normal);
-    dots[1] = DotVec(&cand[1], normal);
+    SubVec(&delta, &rec->transformedPoints[1], &vertices[idxArr[0]]);
+    dotB = DotVec(&delta, normal);
+    if (dotB > rec->threshold) {
+        return 0;
+    }
 
-    mask = (dots[0] < threshold) | ((dots[1] < threshold) << 1);
-    if (mask != 0) {
-        thresholdSq = threshold * threshold;
-        deltaA.x = fabsf(n[0]);
-        deltaA.y = fabsf(n[1]);
-        deltaA.z = fabsf(n[2]);
+    ScaleAddVec(&proj, normal, -dotB, &rec->transformedPoints[1]);
 
-        if (deltaA.x > deltaA.y) {
-            axis = (deltaA.x > deltaA.z) ? 0 : 2;
-        } else if (deltaA.y > deltaA.z) {
-            axis = 1;
-        } else {
-            axis = 2;
+    axis = DominantAxis(normal);
+
+    if ((&normal->x)[axis] > kSegmentIntersectZero) {
+        axisB = g_planeAxisPairs[axis * 2 + 0];
+        axisA = g_planeAxisPairs[axis * 2 + 1];
+    } else {
+        axisA = g_planeAxisPairs[axis * 2 + 0];
+        axisB = g_planeAxisPairs[axis * 2 + 1];
+    }
+
+    if (PointInsideFace(vertices, idxArr, count, axisA, axisB, &proj)) {
+        return 1;
+    }
+    return 0;
+}
+
+ /* half-width scale factor multiplied against `threshold` to pad the octree range
+                           * query box on every axis - unconfirmed real value. */
+
+/* Whether the sweep's end (rec->transformedPoints[1], in `node`'s local
+ * space) lies within rec->threshold of `node`'s box. */
+static inline s32 SweepEndWithinBox(Actor *node, SweepQueryContext *rec) {
+    Vec *p = &rec->transformedPoints[1];
+
+    if (p->x + rec->threshold < node->extentMin.x || p->x - rec->threshold > node->extentMax.x ||
+        p->y + rec->threshold < node->extentMin.y || p->y - rec->threshold > node->extentMax.y ||
+        p->z + rec->threshold < node->extentMin.z || p->z - rec->threshold > node->extentMax.z) {
+        return 0;
+    }
+    return 1;
+}
+
+/**
+ * @note Address: 0x800B7B4C
+ * @note Size: 0xC8
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Whether `node`'s bounds, as resolved by ResolveNodeAabb, overlap the box
+ * [boxMin, boxMax].
+ */
+BOOL TestActorAabbOverlap(Actor *node, f32 *boxMin, f32 *boxMax) {
+    f32 minSeed = kCollisionFltMax;
+    f32 maxSeed = kCollisionNegFltMax;
+    Vec min;
+    Vec max;
+
+    min.z = min.y = min.x = minSeed;
+    max.z = max.y = max.x = maxSeed;
+    ResolveNodeAabb(node, &min, &max);
+    return !(boxMax[0] < min.x || boxMin[0] > max.x || boxMax[1] < min.y || boxMin[1] > max.y ||
+             boxMax[2] < min.z || boxMin[2] > max.z);
+}
+
+/**
+ * @note Address: 0x800B7B3C
+ * @note Size: 0x10
+ * @note Match: 100.00% (fuzzy)
+ */
+BOOL IsActorCollisionEnabled(Actor *node) {
+    return (node->flags & ACTOR_FLAG_DISABLED) == 0;
+}
+
+/**
+ * @note Address: 0x800B7810
+ * @note Size: 0x32C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Collects every enabled node at or below the sibling chain `node` whose
+ * flags share a bit with `mask` (0 = any) and whose bounds overlap the box.
+ * Branches (tree state 2) contribute their matching descendants, leaves
+ * themselves (with ACTOR_FLAG_HIT_MARK cleared). Returns the result
+ * list, linked through resultNext.
+ */
+Actor *QueryCollisionTreeRange(Actor *node, f32 *boxMin, f32 *boxMax, s32 mask) {
+    Actor *result = NULL;
+
+    while (node != NULL) {
+        if (IsActorCollisionEnabled(node) && (!mask || (node->flags & mask)) &&
+            TestActorAabbOverlap(node, boxMin, boxMax)) {
+            if (node->treeState == 2) {
+                Actor *sub = QueryCollisionTreeRange(node->child, boxMin, boxMax, mask);
+                Actor *head;
+                Actor *tail;
+
+                /* Permuter-found: the head/tail copies only steer register
+                 * allocation (retail keeps the head in its own register and
+                 * walks the tail in another); no confirmed basis in source. */
+                tail = head = sub;
+                if (sub != NULL) {
+                    Actor *last = tail;
+
+                    while (last->resultNext != NULL) {
+                        last = last->resultNext;
+                    }
+                    last->resultNext = result;
+                    result = head;
+                }
+            } else {
+                node->resultNext = result;
+                result = node;
+                node->flags &= ~ACTOR_FLAG_HIT_MARK;
+            }
+        }
+        node = node->next;
+    }
+    return result;
+}
+
+ /* was fn_801404E0, now landed - see game/TransformPoint.c */
+
+/**
+ * @note Address: 0x800B76C8
+ * @note Size: 0x148
+ * @note Match: 92.94% (fuzzy)
+ *
+ * `b`'s own `+0x3c` field (Y) must lie within `a`'s Y band,
+ * `[a->0x24 + a->0x3c, a->0x30 + a->0x3c]` (returns 0 immediately if it is
+ * above the top or below the bottom). Builds a matrix from `a` via
+ * BuildNodeWorldToLocalMtx and transforms `b+0x38` through it via the
+ * 3-arg TransformPoint into a local point. `a`'s shape is a collision face
+ * mesh (same normal/face co-iteration idiom as
+ * AccumulateSweepAgainstFaceRecordList.c/TestSweepVsFaceMesh.c). For each face,
+ * dot-products the delta from the face's first vertex to the point against
+ * the face normal (SubVec/DotVec) - if the result is negative for even one
+ * face, returns 0 immediately. Returns 1 only if every face's dot is
+ * non-negative.
+ *
+ * NonMatching: register allocation, and retail uses a counted loop for the
+ * face walk.
+ */
+s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
+    Actor *a1 = (Actor *) a;
+    Actor *b1 = (Actor *) b;
+    ShapeTable *table = g_scene->shapeTable;
+    u16 idx = a1->shapeIndex;
+    ShapeRecord *shape = table->entries[idx].shape;
+    f32 hiThresh = a1->extentMax.y;
+    f32 base = a1->pos.y;
+    f32 val = b1->pos.y;
+    Vec *vertices;
+    u16 *face;
+    Vec *faceNormal;
+    Vec pt;
+    AlignedMtx44 mtx;
+    s32 i;
+
+    if (val > hiThresh + base) {
+        return 0;
+    }
+    if (val < a1->extentMin.y + base) {
+        return 0;
+    }
+
+    BuildNodeWorldToLocalMtx(mtx.m, a1);
+    TransformPoint(&pt, &b1->pos, mtx.m);
+
+    vertices = shape->faceMesh.vertices;
+    faceNormal = vertices + shape->faceMesh.vertexCount;
+    face = (u16 *) (faceNormal + shape->faceMesh.normalCount);
+
+    for (i = 0; i < shape->faceMesh.faceCount; i++) {
+        Vec delta;
+
+        SubVec(&delta, &pt, &vertices[face[1]]);
+        if (DotVec(&delta, faceNormal) < kSegmentIntersectZero) {
+            return 0;
         }
 
-        if (n[axis] > kSegmentIntersectZero) {
-            axisB = g_planeAxisPairs[axis * 2 + 0];
-            axisA = g_planeAxisPairs[axis * 2 + 1];
-        } else {
-            axisA = g_planeAxisPairs[axis * 2 + 0];
-            axisB = g_planeAxisPairs[axis * 2 + 1];
+        {
+            u16 len = *face;
+            faceNormal++;
+            face += len + 1;
         }
+    }
 
-        cand[0] = rec->transformedPoints[1];
-        ScaleAddVec(&cand[1], &g_unitAxes[1], kSweepCandidateOffsetScale, &cand[0]);
+    return 1;
+}
 
-        for (i = 0; i < 2; i++) {
-            if (mask & (1 << i)) {
-                f32 *pos = &cand[i].x;
-                f32 posB_ = pos[axisB];
-                f32 posA_ = pos[axisA];
-                f32 *last = &vertices[idxArr[count - 1]].x;
-                s32 j;
+/**
+ * @note Address: 0x800B7328
+ * @note Size: 0x3A0
+ * @note Match: 94.94% (fuzzy)
+ *
+ * Whether a sweep from `from` to `to`, `radius` thick, touches any node near
+ * `self`. The nodes whose bounds overlap `self`'s own box (padded by
+ * kCollisionQueryPad, mask 4) are walked, `self` skipped, and each tested by what
+ * it is: a render slot with static mesh records against the mesh
+ * (TestSweepVsStaticMeshEntry); a face node, or a node with face meshes
+ * flagged 0x20, against its faces (TestSegmentVsFaceNode); otherwise by its
+ * shape kind - a box (the points taken into its frame must be within
+ * `radius` of its extents), a sphere (the node's distance from `to`
+ * within its scaled shape radius plus `radius`) or a capsule
+ * (TestSegmentVsCapsuleNode). The first node touched goes to `hitNode`.
+ *
+ * NonMatching: register numbering (retail keeps self, hitNode, from and to in
+ * r25-r28 in that order).
+ */
+s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 radius) {
+    SweepQueryContext sweep;
+    Mtx44 mtx;
+    f32 boxMax[3];
+    f32 boxMin[3];
+    Actor *node;
+    ShapeRecord *mesh;
 
-                for (j = 0; j < count; j++) {
-                    f32 *cur = &vertices[idxArr[j]].x;
-                    f32 dB = posB_ - last[axisB];
-                    f32 dA = posA_ - last[axisA];
-                    f32 edgeB = cur[axisB] - last[axisB];
-                    f32 edgeA = cur[axisA] - last[axisA];
-                    f32 cross = -dB * edgeA + dA * edgeB;
+    boxMin[0] = self->pos.x + self->extentMin.x - kCollisionQueryPad;
+    boxMin[1] = self->pos.y + self->extentMin.y - kCollisionQueryPad;
+    boxMin[2] = self->pos.z + self->extentMin.z - kCollisionQueryPad;
+    boxMax[0] = self->pos.x + self->extentMax.x + kCollisionQueryPad;
+    boxMax[1] = self->pos.y + self->extentMax.y + kCollisionQueryPad;
+    boxMax[2] = self->pos.z + self->extentMax.z + kCollisionQueryPad;
 
-                    last = cur;
-                    if (cross > kSegmentIntersectZero) {
-                        /* Outside this edge: survive only within `threshold` of it,
-                         * and only for an edge running mostly along world Y. */
-                        if (axis != 1) {
-                            if (axisB == 1) {
-                                if (fabsf(edgeB) > fabsf(edgeA)
-                                    && cross * cross < thresholdSq * (edgeB * edgeB + edgeA * edgeA)) {
-                                    continue;
-                                }
-                            } else if (axisA == 1) {
-                                if (fabsf(edgeA) > fabsf(edgeB)
-                                    && cross * cross < thresholdSq * (edgeB * edgeB + edgeA * edgeA)) {
-                                    continue;
-                                }
-                            }
+    node = QueryCollisionTreeRange(g_scene->poolNodeListHead, boxMin, boxMax, 4);
+    if (node == NULL) {
+        return 0;
+    }
+
+    sweep.self = self;
+    sweep.threshold = radius;
+    sweep.srcPoints[0] = *from;
+    sweep.srcPoints[1] = *to;
+    sweep.winnerNode = NULL;
+    sweep.bestFraction = kCollisionFltMax;
+    SubVec(&sweep.delta0, to, from);
+
+    for (; node != NULL; node = node->resultNext) {
+        if (node == self) {
+            continue;
+        }
+        if (node->treeState == 4 && (((RenderSlotExtraData *) node->extraData)->link->flags & 1)) {
+            if (TestSweepVsStaticMeshEntry(&sweep, node, ((RenderSlotExtraData *) node->extraData)->link)) {
+                *hitNode = node;
+                return 1;
+            }
+            continue;
+        }
+        if (node->flags & ACTOR_FLAG_TABLE_ENTRY) {
+            continue;
+        }
+        if (node->flags & ACTOR_FLAG_FACE) {
+            if (TestSegmentVsFaceNode(&sweep, node, NULL)) {
+                *hitNode = node;
+                return 1;
+            }
+            continue;
+        }
+        mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, node->shapeIndex);
+        if (mesh != NULL) {
+            do {
+                if ((mesh->flags & 0x20) && TestSegmentVsFaceNode(&sweep, node, mesh)) {
+                    *hitNode = node;
+                    return 1;
+                }
+                mesh = mesh->faceMesh.next;
+            } while (mesh != NULL);
+            continue;
+        }
+        switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
+        case 0:
+        case 1: {
+            BOOL inside;
+
+            BuildNodeWorldToLocalMtx(mtx, node);
+            TransformPoints(mtx, sweep.transformedPoints, sweep.srcPoints, 2);
+            if (sweep.transformedPoints[1].x + sweep.threshold < node->extentMin.x
+                || sweep.transformedPoints[1].x - sweep.threshold > node->extentMax.x
+                || sweep.transformedPoints[1].y + sweep.threshold < node->extentMin.y
+                || sweep.transformedPoints[1].y - sweep.threshold > node->extentMax.y
+                || sweep.transformedPoints[1].z + sweep.threshold < node->extentMin.z
+                || sweep.transformedPoints[1].z - sweep.threshold > node->extentMax.z) {
+                inside = FALSE;
+            } else {
+                inside = TRUE;
+            }
+            if (inside) {
+                *hitNode = node;
+                return 1;
+            }
+            break;
+        }
+        case 3:
+            if (TestSegmentVsCapsuleNode(&sweep, node)) {
+                *hitNode = node;
+                return 1;
+            }
+            break;
+        case 2: {
+            f32 reach = g_scene->shapeTable->entries[node->shapeIndex].shape->radius * node->scale.x + sweep.threshold;
+
+            if (SquareDistVec(&node->pos, &sweep.srcPoints[1]) < reach * reach) {
+                *hitNode = node;
+                return 1;
+            }
+            break;
+        }
+        }
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x800B6FE0
+ * @note Size: 0x348
+ * @note Match: 97.66% (fuzzy)
+ *
+ * Collects every `Actor` within `threshold` of the segment from
+ * `actor`'s own cached position (`actor+0x38`, the same AABB-shaped
+ * record layout as `Actor` itself - `extentMin`@0x20/`extentMax`@0x2c/
+ * `pos`@0x38) to `*pos`, returning them spliced into a singly-linked
+ * result list via each node's own `resultNext` field (same convention as
+ * every other search in this cluster).
+ *
+ * Builds an axis-aligned query box from `actor`'s own `pos +/- extentMin/
+ * extentMax`, padded by `threshold * kSweepTwo` on every axis, and
+ * range-queries the world octree (`g_scene->poolNodeListHead`) via
+ * the already-landed `QueryCollisionTreeRange` (mask `0x104`). Walks the
+ * returned candidate chain (NOT the octree's own sibling `next` - the
+ * `resultNext` field QueryCollisionTreeRange already spliced), skipping
+ * `actor`'s own node (pointer-identity self-exclusion) and any node with
+ * `ACTOR_FLAG_TABLE_ENTRY` set.
+ *
+ * Fills a SweepQueryContext (the whole 0x160-byte record the segment
+ * tests take; an earlier cut reserved only 0xD0 bytes) once up front,
+ * then per candidate:
+ *   - `ACTOR_FLAG_FACE` nodes: `TestSegmentVsFaceNode(record,
+ *     node, NULL)` (uses `node`'s own shape).
+ *   - otherwise, looks up `node`'s face mesh chain via
+ *     `GetShapeTableFaceMeshes(g_scene->shapeTable, node->
+ *     shapeIndex)`; if one exists, walks it (`faceMesh.next`),
+ *     testing each mesh whose flags have bit `0x20` set via
+ *     `TestSegmentVsFaceNode(record, node, mesh)`, stopping at the first
+ *     hit.
+ *   - otherwise dispatches on `node->flags & 3` (same box/quad(0-1),
+ *     sphere(2), capsule(3) convention as `TestVerticalProbeVsActor`):
+ *     types 0/1 build `node`'s world-to-local matrix and transform the
+ *     stashed point pair into `record+0xb8`/`record+0xc4`, then test
+ *     whether the local-space `*pos` point (posB, `record+0xc4`) falls
+ *     within `node`'s own `extentMin/extentMax` padded by `threshold` on
+ *     each axis (a simple point-vs-padded-AABB test, `posA`/`actor->pos`
+ *     is transformed too but never read back); type 3 forwards straight
+ *     to `TestSegmentVsCapsuleNode`; type 2 runs the same inline
+ *     `radius*node->scale.x + threshold` XZ-distance sphere test as this
+ *     cluster's other type-2 branches (`TestVerticalProbeVsActor`),
+ *     using the node's own world `pos`/point B directly (no local-space
+ *     transform needed for a sphere).
+ *
+ * On any hit, splices `node` onto the accumulating result list (via
+ * `resultNext`) and continues to the next candidate (no early return -
+ * every matching candidate in the queried box is collected).
+ *
+ * NonMatching: register allocation.
+ */
+Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
+    f32 pad = kSweepTwo * threshold;
+    f32 boxMax[3];
+    f32 boxMin[3];
+    Actor *node;
+    Actor *result;
+    Mtx44 mtx;
+    SweepQueryContext record;
+
+    boxMin[0] = actor->pos.x + actor->extentMin.x - pad;
+    boxMin[1] = actor->pos.y + actor->extentMin.y - pad;
+    boxMin[2] = actor->pos.z + actor->extentMin.z - pad;
+    boxMax[0] = actor->pos.x + actor->extentMax.x + pad;
+    boxMax[1] = actor->pos.y + actor->extentMax.y + pad;
+    boxMax[2] = actor->pos.z + actor->extentMax.z + pad;
+
+    node = QueryCollisionTreeRange(g_scene->poolNodeListHead, boxMin, boxMax, 0x104);
+    if (node == NULL) {
+        return NULL;
+    }
+
+    result = NULL;
+    record.self = actor;
+    record.threshold = threshold;
+    record.srcPoints[0] = actor->pos;
+    record.srcPoints[1] = *pos;
+    record.winnerNode = NULL;
+    record.bestFraction = kCollisionFltMax;
+    SubVec(&record.delta0, pos, &actor->pos);
+
+    while (node != NULL) {
+        Actor *next = node->resultNext;
+        s32 hit = 0;
+
+        if (node != actor) {
+            if (node->flags & ACTOR_FLAG_TABLE_ENTRY) {
+                /* excluded entirely */
+            } else if (node->flags & ACTOR_FLAG_FACE) {
+                hit = TestSegmentVsFaceNode(&record, node, NULL);
+            } else {
+                ShapeRecord *mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, node->shapeIndex);
+
+                if (mesh != NULL) {
+                    do {
+                        if (mesh->flags & 0x20) {
+                            hit = TestSegmentVsFaceNode(&record, node, mesh);
                         }
-                        mask &= ~(1 << i);
+                        mesh = mesh->faceMesh.next;
+                    } while (hit == 0 && mesh != NULL);
+                } else {
+                    switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
+                    case 0:
+                    case 1:
+                        BuildNodeWorldToLocalMtx(mtx, node);
+                        TransformPoints(mtx, record.transformedPoints, record.srcPoints, 2);
+                        hit = SweepEndWithinBox(node, &record);
                         break;
+                    case 3:
+                        hit = TestSegmentVsCapsuleNode(&record, node);
+                        break;
+                    case 2: {
+                        ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+                        f32 paddedRadius = shape->radius * node->scale.x + record.threshold;
+
+                        hit = (SquareDistVec(&node->pos, &record.srcPoints[1]) < paddedRadius * paddedRadius) ? 1 : 0;
+                        break;
+                    }
                     }
                 }
             }
         }
 
-        if (mask != 0) {
-            if (mask == 3) {
-                mask = (dots[0] < dots[1]) ? 0 : 1;
-            } else {
-                mask = mask - 1;
-            }
-            dotB = dots[mask];
-
-            t = (dotA - threshold) / (dotA - dotB);
-            if (t < rec->bestFraction) {
-                rec->bestFraction = t;
-                push.x = n[0];
-                push.y = kSegmentIntersectZero;
-                push.z = n[2];
-                ScaleVec(&rec->delta, &push, threshold - dotB);
-                return 1;
-            }
+        if (hit) {
+            node->resultNext = result;
+            result = node;
         }
+        node = next;
     }
 
+    return result;
+}
+
+/**
+ * @note Address: 0x800B6D94
+ * @note Size: 0x24C
+ *
+ * Tests whether the point `pos`, padded by `threshold`, touches `node`.
+ * Fills the shared segment record (self, threshold, the segment from
+ * self's position at +0x38 to `pos`) that TestSegmentVsFaceNode and
+ * TestSegmentVsCapsuleNode read, then:
+ * - flag 0x80 (a face node): `TestSegmentVsFaceNode((SweepQueryContext *) record, node, NULL)`.
+ * - a face mesh chain (`GetShapeTableFaceMeshes`): tests each
+ *   mesh flagged 0x20 with `TestSegmentVsFaceNode((SweepQueryContext *) record, node, mesh)`,
+ *   returning 1 on the first hit and 0 when none hits. Unlike
+ *   PushSweepEndOutOfNode, a failed walk never falls through to the type tests.
+ * - otherwise, by the 2-bit type in `flags`:
+ *   - 0/1 (box): transforms the segment into node space
+ *     (BuildNodeWorldToLocalMtx + TransformPoints) and tests `pos`'s
+ *     local position against the extents, padded by `threshold`.
+ *   - 2 (sphere): `|node->pos - pos|^2 < (radius * node->scale.x +
+ *     threshold)^2`, with `radius` the node's shape's.
+ *   - 3 (capsule): `TestSegmentVsCapsuleNode((SweepQueryContext *) record, node)`.
+ */
+s32 TestPointVsActor(void *self, void *node, Vec *pos, f32 threshold) {
+    Actor *n = (Actor *) node;
+    /* The full 0x160-byte record ResolveActorSweepCollision uses; retail's
+     * 0x1C0-byte frame only fits that size, though this function touches
+     * no more than +0xCF of it. Filled through a byte view: as a
+     * SweepQueryContext the threshold store schedules earlier than retail's. */
+    u8 record[0x160] __attribute__((aligned(4)));
+    ShapeRecord *mesh;
+
+    *(void **) (record + 0x00) = self;
+    *(f32 *) (record + 0x04) = threshold;
+    /* The segment from self's position to `pos`, read by both segment
+     * tests and by the box case's TransformPoints. */
+    *(Vec *) (record + 0x28) = ((Actor *) self)->pos;
+    *(Vec *) (record + 0x34) = *pos;
+    *(s32 *) (record + 0x08) = 0;
+    *(f32 *) (record + 0x0c) = kCollisionFltMax;
+    *(f32 *) (record + 0x10) = kSegmentIntersectZero;
+    *(f32 *) (record + 0x14) = kSegmentIntersectZero;
+    *(f32 *) (record + 0x18) = kSegmentIntersectZero;
+
+    if (n->flags & 0x80) {
+        return TestSegmentVsFaceNode((SweepQueryContext *) record, node, NULL);
+    }
+
+    mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, n->shapeIndex);
+    if (mesh != NULL) {
+        do {
+            if ((mesh->flags & 0x20) &&
+                TestSegmentVsFaceNode((SweepQueryContext *) record, node, mesh) != 0) {
+                return 1;
+            }
+            mesh = mesh->faceMesh.next;
+        } while (mesh != NULL);
+    } else {
+        switch (n->flags & 3) {
+        case 0:
+        case 1: {
+            Mtx44 mtx;
+            /* Transforms both segment endpoints into +0xB8/+0xC4; only
+             * `pos`'s local position is tested. */
+            Vec *localPos = (Vec *) (record + 0xc4);
+
+            BuildNodeWorldToLocalMtx(mtx, n);
+            TransformPoints(mtx, record + 0xb8, record + 0x28, 2);
+
+            if ((localPos->x + *(f32 *) (record + 0x04)) < n->extentMin.x ||
+                (localPos->x - *(f32 *) (record + 0x04)) > n->extentMax.x ||
+                (localPos->y + *(f32 *) (record + 0x04)) < n->extentMin.y ||
+                (localPos->y - *(f32 *) (record + 0x04)) > n->extentMax.y ||
+                (localPos->z + *(f32 *) (record + 0x04)) < n->extentMin.z ||
+                (localPos->z - *(f32 *) (record + 0x04)) > n->extentMax.z) {
+                return 0;
+            }
+            return 1;
+        }
+        case 3:
+            return TestSegmentVsCapsuleNode((SweepQueryContext *) record, node);
+        case 2: {
+            ShapeRecord *shape = g_scene->shapeTable->entries[n->shapeIndex].shape;
+            f32 distSq = SquareDistVec(&n->pos, (Vec *) (record + 0x34));
+            f32 radius = shape->radius * n->scale.x + *(f32 *) (record + 0x04);
+
+            s32 hit;
+
+            if (distSq < radius * radius) {
+                hit = 1;
+            } else {
+                hit = 0;
+            }
+            return hit;
+        }
+        }
+    }
     return 0;
 }
 
-/* already landed as Vec3NormalizeH (game/Vec3NormalizeH.c): normalizes a
- * Vec3 in place, void return - but every caller in this cluster (see also
- * game/OpSpawnActorFromDirectionVector.c) reuses the pre-normalize magnitude retail leaves
- * sitting in f1 right before the real `blr`, hence the `f32`-returning
- * extern here instead of the real `void` signature. */
+/**
+ * @note Address: 0x800B6A0C
+ * @note Size: 0x388
+ * @note Match: 97.43% (fuzzy)
+ *
+ * Tests the segment in `rec` (transformedPoints, in `node`'s local space)
+ * against a collision face mesh: `node`'s own shape, or `shape` when it is
+ * one of a shape table entry's face meshes. Every face is tested
+ * (SegmentHitsFace); a hit makes `node` the record's winner. Returns
+ * whether any face was hit.
+ *
+ * NonMatching: register allocation, and ours saves one more GPR.
+ */
+s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shape) {
+    AlignedMtx44 mtx;
+    Vec *vertices;
+    Vec *faceNormal;
+    u16 *face;
+    s32 i;
+    s32 hit;
 
-/* still undecompiled: 3D distance sqrt(x^2+y^2+z^2) via rsqrte+Newton-
- * Raphson refine, then *lenSq to recover sqrt - see game/ResolveCircleOverlapXZ.c. */
+    if (shape == NULL) {
+        shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+    }
+
+    BuildNodeWorldToLocalMtx(mtx.m, node);
+    TransformPoints(mtx.m, rec->transformedPoints, rec->srcPoints, 2);
+    SubVec(&rec->delta, &rec->transformedPoints[1], &rec->transformedPoints[0]);
+
+    if (!ClipSegmentAgainstAabbPlanes(node, rec->transformedPoints, &rec->transformedPoints[1])) {
+        return 0;
+    }
+
+    vertices = shape->faceMesh.vertices;
+    faceNormal = vertices + shape->faceMesh.vertexCount;
+    face = (u16 *) (faceNormal + shape->faceMesh.normalCount);
+
+    hit = 0;
+    for (i = 0; i < shape->faceMesh.faceCount; i++) {
+        if (SegmentHitsFace(rec, vertices, face, faceNormal)) {
+            rec->winnerNode = node;
+            hit = 1;
+        }
+
+        faceNormal++;
+        face += face[0] + 1;
+    }
+
+    return hit != 0;
+}
 
 /**
- * @note Address: 0x800B4A04
- * @note Size: 0x334
- * @note Match: 89.44% (fuzzy)
+ * @note Address: 0x800B66E0
+ * @note Size: 0x32C
+ * @note Match: 94.26% (fuzzy)
  *
- * Per-candidate sweep-vs-capsule collision resolve, one of the 3 shape
- * tests game/ResolveActorSweepCollision.c's driver dispatches into (sibling of
- * game/TestSweepVsFacePlaneAndPolygonWithThreshold.c's face/polygon test and game/ResolveSweepVsQuadFootprint.c). `self`
- * is the same octree/shape "node" struct family as game/FindNearestSteppableNodeY.c/
- * game/QueryCollisionTreeRange.c (flags @0x10, shapeIndex @0x14, heightBot @0x24,
- * heightTop @0x30, position Vec3 @0x38/0x3c/0x40); `other` is the moving
- * actor's own sweep record (facing/velocity direction Vec3 @0x10/0x14/
- * 0x18, running best-time-of-impact accumulator @0xc, "which node hit"
- * pointer @0x8, previous position Vec3 @0x28/0x2c/0x30, current position
- * Vec3 @0x34/0x38/0x3c, contact-point output Vec3 @0x154/0x158/0x15c -
- * same accumulator convention as TestSweepVsFacePlaneAndPolygonWithThreshold.c's `record->0xc`).
+ * Tests a segment (`record`'s own cached `self`/`other` positions,
+ * `posA`/`posB` - see game/ResolveActorSweepCollision.c's own doc
+ * comment for this shared `record`/`sweep` layout) against `node`'s own
+ * capsule shape (a vertical cylinder with 2 flat disk caps at local
+ * Y=`extentMax.y` (top) and Y=`extentMin.y` (bottom), radius from the
+ * same `g_scene->0x4c` shape table lookup used throughout this
+ * cluster). Dispatched from game/TestPointVsActor.c's own
+ * type-3 (capsule) case.
  *
- * 1. Early-out unless `other`'s current Y overlaps `self`'s
- *    [heightBot, heightTop] band (plus `farg1` padding) - same style of
- *    band test as ResolveCircleOverlapXZ.c's Y check.
- * 2. Looks up `self`'s shape (`g_scene->shapeTable->entries[self->
- *    shapeIndex].shape`) and tests the ground-plane
- *    (Y=0) delta from `self` to `other`'s current position against it via
- *    the now-landed game/ComputeDistanceHelpers.c's ComputeXZDistance,
- *    compared directly against the shape's own radius field
- *    (`shape->radius`) plus `farg0` (`threshold`) at THIS call site -
- *    CORRECTED a real bug found while landing that dependency: an earlier
- *    pass's guess had passed the shape as a 2nd argument (as if the
- *    radius gating happened INSIDE the callee); ground-truth disasm of
- *    ComputeXZDistance's own body proves it's a real 1-arg pure length
- *    function (r4 never read) - the radius comparison has always
- *    genuinely happened here, at the call site, not inside the callee.
- * 3. If `canStepUp` is set and `self`'s flags have bit 0x100 (a "steppable"
- *    flag, matching the same bit tested by other functions in this
- *    cluster), and `other` is close enough to `self`'s top to step onto
- *    it, nudges `other`'s Y up onto the ledge, re-derives the cached
- *    `delta0` (other's position minus the querying object's position) and
- *    returns 0 (a "step up instead of colliding" escape).
- * 4. Otherwise, takes the Y-flattened direction `delta0`, normalizes it
- *    (NormalizeVec3 doubles as the pre-normalize magnitude, see
- *    game/OpSpawnActorFromDirectionVector.c), rejects the offset from
- *    `other`'s previous position to `self` against it to get the
- *    perpendicular distance, and solves the swept-circle half-chord against
- *    `shape->radius + threshold`. The along-track coordinate for the chord
- *    is measured from `other`'s CURRENT position. On improving the running
- *    best fraction it commits: `winnerNode`, and the contact point on the
- *    capsule's surface (the XZ offset from `self` to `other`, rescaled to
- *    the padded radius, around `self`'s position).
+ * Builds `node`'s world-to-local matrix (BuildNodeWorldToLocalMtx) and transforms the
+ * cached segment endpoints into `record+0xb8`/`record+0xc4` (posA/posB,
+ * now in `node`-local space - X/Z distances below are relative to the
+ * capsule's own central axis at local X=Z=0).
  *
- * NonMatching: the paired-single structure follows retail (SubVec/SubVecXZ/
- * RejectVec/DotVec/ScaleVec); the remaining gap is stack layout and
- * register numbering of the temporaries.
+ * Early-out: rejects immediately if both endpoints sit entirely above
+ * the top cap's own padded Y-band (`extentMax.y - kCapBandSlack`) or
+ * entirely below the bottom cap (`extentMin.y`).
+ *
+ * Two near-identical ray-vs-plane tests follow (real disasm confirms
+ * these are algebraically equivalent to a clean closed-form parametric
+ * plane intersection, `t = (planeY - posA.y) / segDelta.y`, once
+ * `kBottomCapNormalY`'s role as a sign-flip constant is accounted for - the
+ * paired-single form m2c can't decode was not chased byte-for-byte,
+ * only its closed-form result):
+ *   - top cap: only attempted if the segment moves downward
+ *     (`segDelta.y <= 0`, i.e. can approach the top disk from above).
+ *     Computes `t = (extentMax.y - posA.y) / segDelta.y`; if strictly
+ *     inside (0,1), computes the hit point `posA + segDelta*t` and
+ *     accepts if its local X/Z magnitude is within the capsule's own
+ *     `radius + threshold`.
+ *   - bottom cap: same idiom, only attempted if `segDelta.y >= 0`
+ *     (moving upward), against `extentMin.y`.
+ * If neither cap test commits, falls back to a direct "is `posB` itself
+ * already inside the capsule" test: `posB`'s full 3D distance from the
+ * local origin under `radius + threshold`, AND `posB.y` strictly inside
+ * `(extentMin.y, extentMax.y)`.
+ *
+ * Real struct/field names beyond the confirmed offsets are unconfirmed.
+ * NonMatching: the cap-plane crossings go through CrossesCapPlane (the
+ * same plane-as-4-floats form as game/TestVerticalProbeVsActor.c),
+ * with SubVec/ScaleAddVec/DotVec for the delta, hit point and |posB|^2.
+ * threshold/topBand are read after the setup calls and posA/posB are
+ * addressed off `record` at every use, as retail does. The Y bounds of the
+ * final containment test are inclusive. Remaining gap: stack frame layout
+ * (retail overlaps the plane and hit temporaries) and instruction
+ * scheduling around the early-out.
+ *
+ * Found and fixed a real bug while landing this: game/TestPointVsActor.c's
+ * own local `record` scratch buffer was undersized (0x1c bytes) for what
+ * this function actually writes into it (posA/posB at +0xb8..+0xcf).
  */
-s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
-    Actor *nodeSelf = (Actor *) self;
-    SweepQueryContext *ctx = (SweepQueryContext *) other;
-    f32 dist;
-    Vec delta1;
-    ShapeRecord *shape;
+s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
+    Actor *n = (Actor *) node;
+    AlignedMtx44 mtx;
+    f32 threshold;
+    f32 topBand;
+    f32 radiusPlusThresh;
+    f32 radiusSq;
+    Vec delta;
+    Vec hit;
 
-    if ((kCapBandSlack + ctx->srcPoints[1].y) > (nodeSelf->pos.y + nodeSelf->extentMax.y) ||
-        (ctx->srcPoints[1].y + yPad) < (nodeSelf->pos.y + nodeSelf->extentMin.y)) {
+    BuildNodeWorldToLocalMtx(mtx.m, node);
+    TransformPoints(mtx.m, rec->transformedPoints, rec->srcPoints, 2);
+
+    /* threshold/topBand deliberately read fresh here, AFTER the 2 setup
+     * calls above, and posA/posB addressed directly off `rec` at every
+     * use rather than through pointer locals, as retail does. */
+    threshold = rec->threshold;
+    topBand = n->extentMax.y - kCapBandSlack;
+
+    if (((rec->transformedPoints[1].y - threshold) > topBand && (rec->transformedPoints[0].y - threshold) > topBand) ||
+        ((rec->transformedPoints[1].y + threshold) < n->extentMin.y && (rec->transformedPoints[0].y + threshold) < n->extentMin.y)) {
         return 0;
     }
 
-    /* The shape pointer is taken before ComputeXZDistance but its radius is
-     * only read after it, as retail does. */
-    shape = g_scene->shapeTable->entries[nodeSelf->shapeIndex].shape;
+    SubVec(&delta, &rec->transformedPoints[1], &rec->transformedPoints[0]);
+    radiusPlusThresh = g_scene->shapeTable->entries[n->shapeIndex].shape->radius + threshold;
 
-    SubVecXZ(&delta1, &ctx->srcPoints[1], &nodeSelf->pos);
-    dist = ComputeXZDistance(&delta1.x);
-    if (!(dist < shape->radius + threshold)) {
-        return 0;
+    radiusSq = radiusPlusThresh * radiusPlusThresh;
+
+    if (CrossesCapPlane(kSegmentIntersectOne, -n->extentMax.y, &delta, &rec->transformedPoints[0], &hit) &&
+        (hit.x * hit.x + hit.z * hit.z) < radiusSq) {
+        return 1;
     }
 
-    if (canStepUp != 0 && (nodeSelf->flags & ACTOR_FLAG_STEPPABLE)) {
-        f32 freshOtherY = ctx->srcPoints[1].y;
-        f32 overlap = (nodeSelf->pos.y + nodeSelf->extentMax.y) - freshOtherY;
-
-        if (overlap < kSweepMaxStepUp) {
-            ctx->srcPoints[1].y = overlap + freshOtherY;
-            SubVec(&ctx->delta0, &ctx->srcPoints[1], &((Actor *) ctx->self)->pos);
-            return 0;
-        }
+    if (CrossesCapPlane(kBottomCapNormalY, n->extentMin.y, &delta, &rec->transformedPoints[0], &hit) &&
+        (hit.x * hit.x + hit.z * hit.z) < radiusSq) {
+        return 1;
     }
 
-    {
-        Vec delta3;
-        Vec projVec;
-        Vec delta2;
-        Vec dir;
-        Vec perp;
-        f32 mag;
-        f32 proj;
-        f32 perpDist;
-        f32 chordHalf;
-        f32 radius;
-        f32 t;
+    if (DotVec(&rec->transformedPoints[1], &rec->transformedPoints[1]) < radiusSq) {
+        f32 posBy = rec->transformedPoints[1].y;
 
-        SubVec(&delta2, &nodeSelf->pos, &ctx->srcPoints[0]);
-        delta2.y = kSegmentIntersectZero;
-
-        dir = ctx->delta0;
-        dir.y = kSegmentIntersectZero;
-        mag = NormalizeVec3(&dir);
-
-        RejectVec(&perp, &projVec, &delta2, &dir);
-        perpDist = ComputeDistance3D(&perp.x);
-
-        SubVec(&delta3, &nodeSelf->pos, &ctx->srcPoints[1]);
-        delta3.y = kSegmentIntersectZero;
-        proj = DotVec(&delta3, &dir);
-
-        radius = shape->radius + threshold;
-        chordHalf = FastSqrt(radius * radius - perpDist * perpDist);
-        t = (chordHalf - proj) / mag;
-
-        if (t < ctx->bestFraction) {
-            ctx->bestFraction = t;
-            ctx->winnerNode = self;
-            ScaleVec(&delta1, &delta1, (shape->radius + threshold) / dist);
-            ctx->contactPoint.x = nodeSelf->pos.x + delta1.x;
-            ctx->contactPoint.y = ctx->srcPoints[1].y;
-            ctx->contactPoint.z = nodeSelf->pos.z + delta1.z;
+        if (posBy <= n->extentMax.y && posBy >= n->extentMin.y) {
             return 1;
         }
     }
@@ -1484,195 +1100,346 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
     return 0;
 }
 
-/* not independently landed - real signature/behavior unconfirmed. Fills
- * `quad` (4 XZ corners of a footprint, one float3 each, plus a trailing
- * bottom-Y float - see this function's own comment for the exact layout)
- * from `node` (a pointer - game/ResolveActorSweepCollision.c's own driver also calls this
- * same function passing its own `self` actor record, so this 2nd param is
- * some shared "shape descriptor" pointer type, not an integer id), using
- * `scratch` as extra working space this function never reads back from.
- * Same "unclear signature" situation already documented for
- * ResolveNodeAabb/TestActorAabbOverlap in game/QueryCollisionTreeRange.c. */
-
 /**
- * @note Address: 0x800B4D38
- * @note Size: 0x314
- * @note Match: 86.31% (fuzzy)
+ * @note Address: 0x800B60C8
+ * @note Size: 0x618
+ * @note Match: 98.60% (fuzzy)
  *
- * Sweep-vs-quad-footprint collision resolve, the 3rd of the shape tests
- * game/ResolveActorSweepCollision.c's driver dispatches into (siblings:
- * game/TestSweepVsFacePlaneAndPolygonWithThreshold.c's face/polygon test, game/ResolveSweepVsCapsuleNode.c's capsule
- * test). Builds a 4-corner XZ footprint (plus a shared top-Y from the
- * first corner and a trailing bottom-Y float) via the not-independently-
- * landed BuildNodeWorldAabbCorners, then:
+ * Fills `query->hits` with the nodes of the scene that touch the query's
+ * oriented box (the extent `frameMin`..`frameMax` in the frame of `axes` at
+ * `origin`), linked through resultNext, and returns whether there are any.
+ * The candidates are the nodes whose bounds overlap `boxMin`..`boxMax`; the
+ * box is turned into its eight world-space corners (`frameCorners`) and each
+ * candidate is tested by what it is: a face node or a node with face meshes
+ * flagged 0x20 against its box or the mesh's, a box node
+ * (TestAabbAgainstFrustum, and the mesh version), a capsule against the
+ * corners (TestSphereVsOrientedBoxNode), a sphere by the distance from its
+ * position in the query frame to the box (TestPointWithinScaledRadiusOfAabb).
  *
- * 1. Early-out unless `pos` (the point being tested/pushed)'s Y overlaps
- *    the footprint's [bottomY, topY] band (plus `yPad` padding) - same
- *    band-test style as ResolveSweepVsCapsuleNode.c's Y check.
- * 2. Walks the 4 footprint edges (wrapping corner 3 back to corner 0).
- *    Degenerate (zero-length) edges are skipped. For each edge, tests
- *    which side `refPos` (a separate XZ-only reference point - `other`'s
- *    role here, no Y field of its own is read) falls on via a 2D cross
- *    product; edges `refPos` is strictly inside of are skipped (only the
- *    "outward" edges/corners relative to `refPos` can be the blocking
- *    feature).
- * 3. For each surviving edge, classifies `pos`'s projection onto the
- *    edge as before-start, past-end, or interior, and computes a
- *    time-of-impact fraction plus a push-out vector for `pos`. Both are
- *    real, structurally different for the interior-vs-corner cases
- *    (confirmed via full instruction cross-check):
- *    - Interior: uses the edge's own unit normal `n` for everything -
- *      `dist = dot(n, pos-corner)`, `proj = dot(n, refPos-corner)`,
- *      `*outT = (proj-radius)/(proj-dist)`, push = `n*(radius-dist)`.
- *    - Before-start/past-end (nearest corner `c` = start or end
- *      respectively): `*outT` uses the SAME edge-unit-normal `n` as the
- *      interior case (a genuine 2nd `1/sqrt(edgeLenSq)` computed
- *      in parallel with the corner-distance one, NOT a corner-relative
- *      normal) dotted against the SAME cur-relative `refOffX/refOffZ`/
- *      `posOff` already computed once per edge above - retail never
- *      recomputes a corner-relative reference offset even in the
- *      past-end case. Only the push direction/magnitude uses the corner
- *      vector `d = pos-c`, scaled by `radius/|d| - kSegmentIntersectOne`
- *      (an extra small constant retail subtracts here that has no
- *      counterpart in the interior case).
- *    Retail computes both branches' reciprocal square roots via the
- *    standard Gekko rsqrte+3x-Newton-Raphson idiom (see
- *    game/Vec3NormalizeH.c) - the corner case genuinely runs 2 independent
- *    refinement chains in parallel (one from edgeLenSq, one from distSq).
- * 4. Commits (`*outT`, `pos`'s push) only if the surviving edge/corner's
- *    squared distance is within `radius`; the first qualifying edge
- *    wins (no "closest of all 4" comparison - matches retail returning
- *    immediately from inside the edge loop).
- *
- * Real struct/field names beyond the confirmed offsets are unconfirmed;
- * `BuildNodeWorldAabbCorners`'s exact output layout/scratch usage is best-effort.
- *
- * FIXED (this session): the before-start/past-end corner branch had 2 real
- * bugs, found via a full instruction cross-check against ground-truth
- * disasm (orig/GKREB2/sys/main.dol @ 0x800B4D38+0x158-0x214) - it used
- * `invDist` (the corner-distance reciprocal) instead of `invLen` (the
- * edge-length reciprocal) for the normal feeding `dist`/`projRef`/`*outT`,
- * and it recomputed a corner-relative reference offset instead of reusing
- * the cur-relative `refOffX`/`refOffZ` already computed per-edge. This is
- * a real gameplay bug (wrong time-of-impact fraction and push direction
- * whenever `pos` sweeps past a footprint corner, specifically the
- * past-end case - the before-start case's corner-relative refOff
- * coincidentally equaled the correct cur-relative one, masking half the
- * bug there), not just a register/codegen residual - see the branch's own
- * comment below for the exact fix.
- *
- * NonMatching: plain scalar C; BuildNodeWorldAabbCorners isn't landed.
+ * NonMatching: the sphere test's clamped-distance sum takes f1 where retail
+ * has f2 (the same register residual as TestPointWithinScaledRadiusOfAabb).
  */
-s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 yPad) {
-    Vec quad[8] __attribute__((aligned(16))); /* the node's 8 world corners: [0]-[3] the top face, [4]-[7] the bottom */
-    u8 scratch[0x40] __attribute__((aligned(16)));
-    Actor *ref = refPos;
-    Vec *p = pos;
-    f32 posY;
-    f32 radiusSq;
-    f32 *cur;
-    s32 i;
+s32 CollectSweepQueryNodes(SweepQuery *query) {
+    Actor *node;
+    Actor *hit;
+    Actor *next;
+    ShapeRecord *mesh;
+    f32 (*toWorld)[4] = query->toWorld;
+    f32 (*axes)[3] = query->axes;
+    f32 box[2][3];
 
-    BuildNodeWorldAabbCorners(quad, node, scratch);
-    posY = p->y;
-    radiusSq = radius * radius;
-
-    if ((kCapBandSlack + posY) > quad[0].y ||
-        (posY + yPad) < quad[4].y) {
+    query->hits = NULL;
+    node = QueryCollisionTreeRange(g_scene->poolNodeListHead, &query->boxMin.x, &query->boxMax.x, 4);
+    if (node == NULL) {
         return 0;
     }
+    toWorld[0][0] = axes[0][0];
+    toWorld[0][1] = axes[0][1];
+    toWorld[0][2] = axes[0][2];
+    toWorld[0][3] = kSegmentIntersectZero;
+    toWorld[1][0] = axes[1][0];
+    toWorld[1][1] = axes[1][1];
+    toWorld[1][2] = axes[1][2];
+    toWorld[1][3] = kSegmentIntersectZero;
+    toWorld[2][0] = axes[2][0];
+    toWorld[2][1] = axes[2][1];
+    toWorld[2][2] = axes[2][2];
+    toWorld[2][3] = kSegmentIntersectZero;
+    toWorld[3][0] = query->origin.x;
+    toWorld[3][1] = query->origin.y;
+    toWorld[3][2] = query->origin.z;
+    toWorld[3][3] = kSegmentIntersectOne;
+    BuildSweepQueryCorners(query);
+    TransformPoints(query->toWorld, query->frameCorners, query->frameCorners, 8);
 
-    cur = (f32 *) quad;
-    for (i = 0; i < 4; i++, cur += 3) {
-        f32 *next = (i < 3) ? cur + 3 : (f32 *) quad;
-        f32 edgeX = next[0] - cur[0];
-        f32 edgeZ = next[2] - cur[2];
-        f32 refOffX, refOffZ;
-        f32 posOffX, posOffZ;
-        f32 dX, dZ;
-        f32 edgeLenSq;
-        f32 proj;
-
-        if (edgeX == kSegmentIntersectZero && edgeZ == kSegmentIntersectZero) {
-            continue;
-        }
-
-        {
-            f32 refZ = ref->pos.z;
-            f32 refX = ref->pos.x;
-            f32 cross;
-
-            refOffX = refX - cur[0];
-            refOffZ = refZ - cur[2];
-            cross = edgeX * refOffZ + (-edgeZ) * refOffX;
-            if (cross < kSegmentIntersectZero) {
-                continue;
+    while (node != NULL) {
+        hit = NULL;
+        if (!(node->flags & ACTOR_FLAG_TABLE_ENTRY)) {
+            if (node->flags & ACTOR_FLAG_FACE) {
+                if (TestAabbAgainstFrustum(node, query->frameCorners)) {
+                    hit = node;
+                }
+            } else {
+                mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, node->shapeIndex);
+                if (mesh != NULL) {
+                    do {
+                        if ((mesh->flags & 0x20) && TestCornersAgainstBounds(node, query->frameCorners, &mesh->min, &mesh->max)) {
+                            hit = node;
+                            break;
+                        }
+                        mesh = mesh->faceMesh.next;
+                    } while (mesh != NULL);
+                } else {
+                    switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
+                    case 0:
+                    case 1:
+                        if (TestAabbAgainstFrustum(node, query->frameCorners)) {
+                            hit = node;
+                        }
+                        break;
+                    case 3:
+                        if (TestSphereVsOrientedBoxNode(node, query->frameCorners)) {
+                            hit = node;
+                        }
+                        break;
+                    case 2:
+                        BuildSweepQueryToLocal(query, kSegmentIntersectZero, kSegmentIntersectOne);
+                        if (TestPointWithinScaledRadiusOfAabb(node, &query->frameMin, query->toLocal)) {
+                            hit = node;
+                        }
+                        break;
+                    }
+                }
             }
         }
+        next = node->resultNext;
+        if (hit != NULL) {
+            hit->resultNext = query->hits;
+            query->hits = hit;
+        }
+        node = next;
+    }
+    return query->hits != NULL;
+}
 
-        posOffX = p->x - cur[0];
-        posOffZ = p->z - cur[2];
-        edgeLenSq = edgeX * edgeX + edgeZ * edgeZ;
-        proj = edgeX * posOffX + edgeZ * posOffZ;
+/**
+ * @note Address: 0x800B5FF0
+ * @note Size: 0xD8
+ * @note Match: 100% (fuzzy)
+ *
+ * `a`'s own AABB (extentMin at +0x20, extentMax at +0x2c - confirmed by
+ * cross-referencing this function's 6 plane-distance patches against
+ * g_nodeInsidePlanes's real fixed normal directions) defines 6 half-space culling
+ * planes. Builds a matrix from `a` via BuildNodeWorldToLocalMtx,
+ * transforms 8 points read from `b` through it via TransformPoints, then
+ * tests each transformed point against all 6 planes
+ * (ComputePointPlaneOutcode) and AND-reduces the per-point "outside" bitmasks
+ * together - the classic "AABB entirely outside a single plane" frustum-cull
+ * test. Returns 1 (potentially visible) if no single plane rejected every
+ * point, 0 (culled) otherwise. Sibling of
+ * BuildAabbCorners/TestSphereVsOrientedBoxNode in the same
+ * previously-unclaimed 33-function cluster - `b` is presumably an
+ * already-built 8-corner point array (0x60 bytes) like BuildAabbCorners
+ * produces.
+ */
+s32 TestAabbAgainstFrustum(Actor *a, Vec *b) {
+    AlignedMtx44 mtx;
+    f32 pts[8][3];
+    s32 i;
+    s32 mask;
 
-        dX = posOffX;
-        dZ = posOffZ;
-        if (proj < kSegmentIntersectZero ||
-            (proj > edgeLenSq && (dX = p->x - next[0], dZ = p->z - next[2], 1))) {
-            /* before-start (proj<0, corner=cur) or past-end (proj>edgeLenSq,
-             * corner=next): the push direction/magnitude is corner-relative
-             * (scaled by 1/|d| against the corner, radius*invDist minus the
-             * small constant), but the time-of-impact projection (*outT*)
-             * uses the SAME edge-unit-normal as the interior case (1/edgeLen,
-             * not 1/|d|) dotted against the ORIGINAL cur-relative
-             * refOffX/refOffZ/posOff - retail never recomputes a
-             * corner-relative refOff, it reuses the one already computed
-             * once per edge above.
-             *
-             * CORRECTED (this session, was a real bug): a full instruction
-             * cross-check against ground-truth disasm (0x800B4D38+0x158-
-             * 0x214) found this port had been using invDist (the
-             * corner-distance reciprocal) for nX/nZ here, AND recomputing
-             * refOffCX/refOffCZ relative to the dynamic corner (cX/cZ)
-             * instead of cur - both wrong. Retail literally computes TWO
-             * separate reciprocal-sqrts in this branch: one from edgeLenSq
-             * (for nX/nZ, feeding dist/projRef/outT) and one from distSq
-             * (for pushScale only) - confirmed via 2 independent parallel
-             * rsqrte+3x-Newton-Raphson refinement chains in the real disasm,
-             * one per input. This bug only produced a wrong result in the
-             * past-end case (corner=next) - in the before-start case
-             * (corner=cur) the corner-relative refOff coincidentally equaled
-             * the real cur-relative one, masking half the bug there. */
-            f32 distSq = dX * dX + dZ * dZ;
+    BuildNodeWorldToLocalMtx(mtx.m, a);
+    TransformPoints(mtx.m, pts, b, 8);
 
-            if (distSq < radiusSq) {
-                f32 invLen = FastInvSqrt(edgeLenSq);
-                f32 invDist = FastInvSqrt(distSq);
-                f32 pushScale = radius * invDist - kSegmentIntersectOne;
-                f32 nX = -edgeZ * invLen;
-                f32 nZ = edgeX * invLen;
-                f32 projRef = nX * refOffX + nZ * refOffZ;
-                f32 dist = nX * dX + nZ * dZ;
+    g_nodeInsidePlanes[0].dist = -a->extentMin.x;
+    g_nodeInsidePlanes[1].dist = a->extentMax.z;
+    g_nodeInsidePlanes[2].dist = a->extentMax.x;
+    g_nodeInsidePlanes[3].dist = -a->extentMin.z;
+    g_nodeInsidePlanes[4].dist = a->extentMax.y;
+    g_nodeInsidePlanes[5].dist = -a->extentMin.y;
 
-                *outT = (projRef - radius) / (projRef - dist);
-                p->x += dX * pushScale;
-                p->z += dZ * pushScale;
-                return 1;
-            }
+    mask = 0x3f;
+    for (i = 0; i < 8; i++) {
+        mask &= ComputePointPlaneOutcode(pts[i], 6, (Plane *) g_nodeInsidePlanes);
+    }
+
+    return mask == 0;
+}
+
+/**
+ * @note Address: 0x800B5C60
+ * @note Size: 0x390
+ * @note Match: 83.37% (fuzzy)
+ *
+ * Sphere-vs-oriented-bounding-box collision test (query point = the
+ * local-space origin after transforming `b`'s 8 corners into `a`'s own
+ * frame; radius from the SAME shape lookup as
+ * game/TestPointWithinScaledRadiusOfAabb.c: `radiusSq = shape->radius^2`
+ * for `a`'s shape). Builds a matrix from `a` via
+ * BuildNodeWorldToLocalMtx, transforms `b`'s 8 points through it via TransformPoints.
+ *
+ * Loop 1 (12 iterations, `g_boxEdgePairs`'s 12 cube edges): for each edge,
+ * finds the closest point to the origin on segment [vtxA,vtxB] in the
+ * XZ plane (Y ignored throughout, a ground-plane game) via the standard
+ * clamped-projection formula, calling the still-undecompiled
+ * ComputeXZInverseDistance for the interior-projection case. Returns 1 immediately
+ * if any edge's closest-point distance-squared is under radiusSq.
+ *
+ * Loop 2 (6 iterations, `g_boxFaceTriangles`'s 6 cube faces): for each face,
+ * builds its normal via game/ComputeTriangleNormal.c, computes
+ * the plane constant, guards against a near-zero Y-extent (skip if
+ * `|normal.y * (a->0x30-a->0x24)| < kSegmentIntersectEpsilon`), computes a
+ * parametric Y-clip value and requires it strictly inside
+ * `(kSegmentIntersectZero, kSegmentIntersectOne)`, then tests the origin against all 4
+ * quad edges via 2D cross products (pure scalar, no radius term - this
+ * loop tests exact face containment, complementing loop 1's edge/radius
+ * test). Returns 1 if a face passes every check.
+ *
+ * The edge test skips an edge only when both of its ends are below the
+ * box or both are above it (it used to leave `hit` unset whenever the
+ * first end was not below).
+ *
+ * Returns 0 if neither loop finds a hit. Real struct/field names beyond
+ * the confirmed offsets are unconfirmed. First-pass control flow
+ * confirmed via m2c against build/GKREB2/asm/auto_01_800B5C60_text.s
+ * (m2c decoded everything except the 2 paired-single chunks m2c can't
+ * handle, both hand-transcribed here). NonMatching, 190/912 bytes - the
+ * biggest and most intricate function in this cluster (previously
+ * deferred as too complex in an earlier pass). 2 real bugs found and
+ * fixed while chasing this: several squared-sum/dot-product expressions
+ * needed splitting into 2 sequential statements (matching retail's
+ * fused fmadds accumulation order) instead of one combined `a*a+b*b`
+ * expression; and the 4 face-edge cross products needed an explicit
+ * separate-subtract-then-negate-then-fmadd form (matching retail's
+ * `fneg`+`fmadds`) rather than the algebraically-equal but
+ * differently-compiled `a*(c-d)-b*(e-f)` subtract form. Tried a
+ * `ps_abs`-based asm fix for the face-loop's guard computation
+ * (retail's own instruction); it forced a register class the compiler
+ * didn't want, regressing the diff, and was reverted. Remaining
+ * residual is register-numbering/scheduling noise, not further logic
+ * bugs, confirmed via a full instruction-level diff pass.
+ */
+s32 TestSphereVsOrientedBoxNode(Actor *a1, Vec *b) {
+    ShapeTable *table = g_scene->shapeTable;
+    u16 idx = a1->shapeIndex;
+    ShapeRecord *shape = table->entries[idx].shape;
+    f32 radiusSq = shape->radius * shape->radius;
+    AlignedMtx44 mtx;
+    Vec pts[8] __attribute__((aligned(8)));
+    s32 i;
+
+    BuildNodeWorldToLocalMtx(mtx.m, a1);
+    TransformPoints(mtx.m, pts, b, 8);
+
+    for (i = 0; i < 12; i++) {
+        register Vec *vtxB = &pts[g_boxEdgePairs[i].v1];
+        register Vec *vtxA = &pts[g_boxEdgePairs[i].v0];
+        f32 top = a1->extentMax.y;
+        f32 bottom = a1->extentMin.y;
+        s32 hit;
+
+        if (vtxA->y < bottom && vtxB->y < bottom) {
+            hit = 0;
+        } else if (vtxA->y > top && vtxB->y > top) {
+            hit = 0;
         } else {
-            /* interior: closest feature is the edge's own line, use its unit normal */
-            f32 invLen = FastInvSqrt(edgeLenSq);
-            f32 nX = -edgeZ * invLen;
-            f32 nZ = edgeX * invLen;
-            f32 dist = nX * posOffX + nZ * posOffZ;
+            Vec delta __attribute__((aligned(8)));
+            f32 lenSq;
+            f32 distSq;
 
-            if (dist < radius) {
-                f32 projRef = nX * refOffX + nZ * refOffZ;
+            SubVecXZ(&delta, vtxB, vtxA);
+            lenSq = delta.x * delta.x;
+            lenSq = delta.z * delta.z + lenSq;
 
-                *outT = (projRef - radius) / (projRef - dist);
-                p->x += nX * (radius - dist);
-                p->z += nZ * (radius - dist);
-                return 1;
+            if (lenSq < kSegmentIntersectEpsilon) {
+                f32 ax = vtxA->x;
+                f32 az = vtxA->z;
+                distSq = ax * ax;
+                distSq = az * az + distSq;
+            } else {
+                f32 ax = vtxA->x;
+                f32 az = vtxA->z;
+                f32 tNum;
+
+                tNum = delta.x * ax;
+                tNum = delta.z * az + tNum;
+                tNum = -tNum;
+
+                if (tNum <= kSegmentIntersectZero) {
+                    distSq = ax * ax;
+                    distSq = az * az + distSq;
+                } else if (tNum >= lenSq) {
+                    f32 bx = vtxB->x;
+                    f32 bz = vtxB->z;
+                    distSq = bx * bx;
+                    distSq = bz * bz + distSq;
+                } else {
+                    f32 cross;
+
+                    cross = delta.x * az;
+                    cross = -delta.z * ax + cross;
+                    distSq = cross * ComputeXZInverseDistance(&delta.x);
+                    distSq = distSq * distSq;
+                }
+            }
+
+            hit = (distSq > radiusSq) ? 0 : 1;
+        }
+
+        if (hit != 0) {
+            return 1;
+        }
+    }
+
+    for (i = 0; i < 6; i++) {
+        register Vec *pv0 = &pts[g_boxFaceTriangles[i].v0];
+        register Vec *pv1 = &pts[g_boxFaceTriangles[i].v1];
+        Vec *pv2 = &pts[g_boxFaceTriangles[i].v2];
+        Vec *pv3 = &pts[g_boxFaceTriangles[i].v3];
+        Vec normal __attribute__((aligned(8)));
+        f32 d;
+        f32 normalY;
+        f32 boxHeight;
+        f32 guard;
+
+        ComputeTriangleNormal(&normal, pv0, pv1, pv2);
+
+        d = -DotVec(pv0, &normal);
+        normalY = normal.y;
+
+        boxHeight = a1->extentMax.y - a1->extentMin.y;
+        guard = normalY * boxHeight;
+        if (guard < 0.0f) {
+            guard = -guard;
+        }
+
+        if (guard >= kSegmentIntersectEpsilon) {
+            f32 maxY = a1->extentMin.y;
+            f32 t = -(normalY * maxY + d) / (normalY * boxHeight);
+
+            if (t > kSegmentIntersectZero) {
+            if (t < kSegmentIntersectOne) {
+                f32 e0x = pv0->x;
+                f32 e1x = pv1->x;
+                f32 e1z = pv1->z;
+                f32 dx, dz, cross;
+
+                dx = e1x - e0x;
+                dz = e1z - pv0->z;
+                cross = -pv0->z * dx;
+                cross = e0x * dz + cross;
+
+                if (cross < kSegmentIntersectZero) {
+                    f32 e2x = pv2->x;
+                    f32 e2z = pv2->z;
+
+                    dx = e2x - e1x;
+                    dz = e2z - e1z;
+                    cross = -e1z * dx;
+                    cross = e1x * dz + cross;
+
+                    if (cross < kSegmentIntersectZero) {
+                        f32 e3x = pv3->x;
+                        f32 e3z = pv3->z;
+
+                        dx = e3x - e2x;
+                        dz = e3z - e2z;
+                        cross = -e2z * dx;
+                        cross = e2x * dz + cross;
+
+                        if (cross < kSegmentIntersectZero) {
+                            dx = e0x - e3x;
+                            dz = pv0->z - e3z;
+                            cross = -e3z * dx;
+                            cross = e3x * dz + cross;
+
+                            if (cross < kSegmentIntersectZero) {
+                                return 1;
+                            }
+                        }
+                    }
+                }
+            }
             }
         }
     }
@@ -1680,123 +1447,305 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
     return 0;
 }
 
+/* One retail unit (fused from TestPointWithinScaledRadiusOfAabb, TestSphereVsOrientedBoxNode and
+ * TestAabbAgainstFrustum, which CollectSweepQueryNodes inlines or calls). */
+
 /**
- * @note Address: 0x800B504C
- * @note Size: 0x21C
- * @note Match: 90.35% (fuzzy)
+ * @note Address: 0x800B5B54
+ * @note Size: 0x10C
+ * @note Match: 92.96% (fuzzy)
  *
- * Adjacent to the previously-unclaimed 33-function cluster. Queries
- * game/QueryCollisionTreeRange.c's octree AABB range search around `pos` (a `radius`-
- * sized box, with extra `kSteppableQueryPadY` padding on the Y axis only) against
- * `g_scene`'s own root node (`g_scene->poolNodeListHead`,
- * see include/game/Scene.h) with type
- * mask 0x104, then walks the returned singly-linked node list (each via
- * its own `+0x1C` field) looking for the node whose Y-axis "value"
- * (`node->0x30 + node->0x3c`) is closest to `pos`'s own Y (`arg1[1]`) -
- * same "same-sign: subtract abs, opposite-sign: add abs" idiom already
- * documented in game/ResolveCircleOverlapXZ.c. Only considers nodes with flag bit
- * 0x100 set; the 2-bit type field masked from that same flags word
- * (`flags & 3`) is always in [0, 4) by construction, so the `type >= 4`
- * branch retail keeps is dead code (kept here anyway to mirror the real
- * control-flow shape). On success, writes the winning node's Y-value to
- * `*outValue`, the node itself to `*outNode`, and returns 1; returns 0 if
- * QueryCollisionTreeRange found nothing or no candidate had the required flag.
- *
- * `node` is now a real `Actor *` (see include/game/Actor.h)
- * rather than a raw offset-cast pointer.
- *
- * `self` (r3) is a genuinely dead leading parameter - ground-truth disasm
- * confirms the real function never reads it (immediately overwrites r3
- * with `g_scene` before ever consulting it); the caller (SettleYOnGround,
- * @0x80010D48) passes its own first argument straight through. Confirmed
- * via the real caller's register setup (`mr r3,r26; mr r4,r31(pos);
- * mr r5,...outValue; mr r6,...outNode`) that the true signature has this
- * dead param FIRST, shifting pos/outValue/outNode one register right of
- * what an m2c-inferred 4-argument signature would guess - a live instance
- * of the "dead-first-register K&R shape" pattern.
- *
- * NonMatching. Each sign test reads the float's raw bit
- * pattern as `s32` (`*(s32 *) &x < 0`) instead of a floating `>= 0.0f`
- * compare - retail uses a plain integer `cmpwi`, not `fcmpo`. `qMax`/
- * `qMin` locals are declared in that order (not `qMin`/`qMax`) to
- * match retail's real stack layout (qMin at the LOWER address despite
- * `qMax` textually first) - don't reorder them.
- *
- * QueryCollisionTreeRange itself is still not byte-matched (own
- * register-scheduling residual, see that file's comment), so this
- * function's remaining diffs are downstream of that, not independently
- * chased.
+ * `a`'s shape's radius, scaled by `a->scale.x`, is the test radius. Computes a
+ * world position via `TransformPoint(&pos, a+0x38, c)` (`c` forwarded
+ * straight through - dead here otherwise, per DrawItemListSetup.c/
+ * RenderSlotItems.c's confirmed 3-arg TransformPoint signature), then for
+ * each of pos.x/y/z clamps against `b`'s min corner (+0x0/+0x4/+0x8) and
+ * max corner (+0xc/+0x10/+0x14) - classic point-to-AABB clamped squared
+ * distance - and returns whether the accumulated squared distance is
+ * within radius^2. Sibling of SegmentHitsPlane (same previously-
+ * unclaimed 33-function cluster, same kSegmentIntersectZero constant, here reused
+ * by retail as both the axis-clamp threshold and the sum accumulator's
+ * initial value - kept as the same extern rather than a literal to stay
+ * byte-faithful regardless of its exact value). NonMatching: prologue/
+ * frame shape and overall control flow are exact (confirmed via full
+ * instruction diff), but the running-sum accumulator lands in a
+ * different register than retail chose for the axis-2/3 fmadds target,
+ * needing an extra `fmr` retail doesn't have - a register-allocation
+ * tie-break, not a logic gap. Tried a short decomp-permuter search
+ * (best score 1585 vs base 2105, ~5 min unattended); every "improved"
+ * candidate it found actually drops or duplicates a real `sum +=` update
+ * (a correctness-breaking mutation the difflib-based scorer can't see -
+ * see kero_permuter_setup memory's AcquireResourceSlot precedent for the
+ * same false-positive mechanism), so none are safe to port back. Real
+ * logic/operand roles fully confirmed via disasm cross-check. Re-ran
+ * longer (~3200 iterations, -j 8, GC/2.7 + `-use_lmw_stmw on`) after the
+ * Actor struct conversion - same pattern held, best score 1855
+ * vs base 2140, still no zero-score/safe candidate found.
  */
-s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outNode, f32 radius) {
-    f32 *pos = (f32 *) arg1;
-    f32 qMax[3], qMin[3];
-    void *list;
-    f32 best;
-    f32 bestValue = 0.0f;
+s32 TestPointWithinScaledRadiusOfAabb(Actor *a1, Vec *b, Mtx44 c) {
+    f32 *box = &b->x;
+    ShapeTable *table = g_scene->shapeTable;
+    u16 idx = a1->shapeIndex;
+    ShapeRecord *shape = table->entries[idx].shape;
+    f32 radius = shape->radius;
+    f32 pos[3];
+    f32 sum;
+    f32 d;
 
-    qMin[0] = pos[0] - radius;
-    qMax[0] = pos[0] + radius;
-    qMin[1] = (pos[1] - radius) - kSteppableQueryPadY;
-    qMax[1] = kSteppableQueryPadY + (pos[1] + radius);
-    qMin[2] = pos[2] - radius;
-    qMax[2] = pos[2] + radius;
+    radius *= a1->scale.x;
+    TransformPoint(pos, &a1->pos, c);
 
-    list = QueryCollisionTreeRange(g_scene->poolNodeListHead, qMin, qMax, 0x104);
-    if (list == NULL) {
+    sum = kSegmentIntersectZero;
+
+    d = pos[0] - box[0];
+    if (d < kSegmentIntersectZero || (d = pos[0] - box[3], d > kSegmentIntersectZero)) {
+        sum = d * d + sum;
+    }
+
+    d = pos[1] - box[1];
+    if (d < kSegmentIntersectZero || (d = pos[1] - box[4], d > kSegmentIntersectZero)) {
+        sum = d * d + sum;
+    }
+
+    d = pos[2] - box[2];
+    if (d < kSegmentIntersectZero || (d = pos[2] - box[5], d > kSegmentIntersectZero)) {
+        sum = d * d + sum;
+    }
+
+    if (sum >= radius * radius) {
         return 0;
     }
+    return 1;
+}
 
-    *outNode = NULL;
-    best = kCollisionFltMax;
+/**
+ * @note Address: 0x800B5A94
+ * @note Size: 0xC0
+ * @note Match: 100% (fuzzy)
+ *
+ * Whether the segment from `start` by `delta` crosses `plane` from its front:
+ * `delta` must head into the plane (its dot with the normal is negative and
+ * not within the epsilon of zero) and reach it before its end. The crossing
+ * point goes to `hit` when that is not NULL. Retail's asm is one block per
+ * constant that is read after a branch, to keep MWCC from hoisting a later
+ * constant's address across an earlier branch - keep them separate.
+ */
+s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *delta, register Vec *hit) {
+    register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
+    register s32 result;
 
-    for (; list != NULL; list = (void *) ((Actor *) list)->resultNext) {
-        Actor *node = (Actor *) list;
-        s32 flags = node->flags;
-        s32 valid = 0;
-        f32 value = 0.0f;
+    {
+        register const f32 *pThresh1 = &kSegmentIntersectEpsilon;
+#ifdef __MWERKS__ // clang-format off
+        ASM {
+            psq_l    ps_4, 0(delta), 0, 0
+            psq_l    ps_3, 0(plane), 0, 0
+            psq_l    ps_1, 8(delta), 1, 0
+            ps_mul   ps_4, ps_4, ps_3
+            psq_l    ps_2, 8(plane), 1, 0
+            lfs      ps_0, 0(pThresh1)
+            PS_DOT_MADD_SUM0(ps_4, ps_1, ps_4, ps_1, ps_2)
+            ps_abs   ps_1, ps_4
+            fcmpo    cr0, ps_1, ps_0
+            bge      pass_lower_bound
+            li       r3, 0
+            mr       result, r3
+            b        done
+        pass_lower_bound:
+        }
+#endif // clang-format on
+    }
 
-        if (!(flags & 0x100)) {
-            continue;
+    {
+        register const f32 *pThresh2 = &kSegmentIntersectZero;
+#ifdef __MWERKS__ // clang-format off
+        ASM {
+            lfs      ps_1, 0(pThresh2)
+            fcmpo    cr0, ps_4, ps_1
+            ble      pass_upper_bound
+            li       r3, 0
+            mr       result, r3
+            b        done
+        pass_upper_bound:
+            psq_l    ps_6, 0(start), 0, 0
+            psq_l    ps_5, 8(start), 1, 0
+            ps_mul   ps_6, ps_6, ps_3
+            lfs      ps_0, 0xc(plane)
+            PS_DOT_MADD_SUM0(ps_6, ps_5, ps_6, ps_5, ps_2)
+            fadds    ps_0, ps_0, ps_6
+            fneg     ps_0, ps_0
+            fdivs    ps_7, ps_0, ps_4
+            fcmpo    cr0, ps_7, ps_1
+            cror     2, 0, 2
+            beq      no_intersection
+        }
+#endif // clang-format on
+    }
+
+    {
+        register const f32 *pThresh3 = &kSegmentIntersectOne;
+#ifdef __MWERKS__ // clang-format off
+        ASM {
+            lfs      ps_0, 0(pThresh3)
+            fcmpo    cr0, ps_7, ps_0
+            cror     2, 1, 2
+            bne      have_ratio
+        no_intersection:
+            li       r3, 0
+            mr       result, r3
+            b        done
+        have_ratio:
+            cmplwi   hit, 0
+            beq      no_output
+            psq_l    ps_3, 0(delta), 0, 0
+            psq_l    ps_1, 0(start), 0, 0
+            psq_l    ps_2, 8(delta), 1, 0
+            psq_l    ps_0, 8(start), 1, 0
+            ps_madds0 ps_3, ps_3, ps_7, ps_1
+            ps_madds0 ps_2, ps_2, ps_7, ps_0
+            psq_st   ps_3, 0(hit), 0, 0
+            psq_st   ps_2, 8(hit), 1, 0
+        no_output:
+            li       r3, 1
+            mr       result, r3
+        }
+#endif // clang-format on
+    }
+
+done:
+    return result;
+}
+
+/**
+ * @note Address: 0x800B5674
+ * @note Size: 0x420
+ * @note Match: 89.27% (fuzzy)
+ *
+ * Right after game/ResolveActorSweepCollision.c's own driver. Walks a singly-linked list
+ * of shape nodes (`arg1`, each via its own `+4` "next" field), and for
+ * every node whose world AABB overlaps `outList`'s own query box
+ * (`outList->0x10/0x14/0x18` min, `outList->0x1c/0x20/0x24` max) AND
+ * whose segment `(segA, segB)` survives a 4-pass Cyrus-Beck-style
+ * plane clip, prepends the node onto `outList` (via the node's own,
+ * separate `+0x1c` "output next" field - a different field than the
+ * `+4` field used to walk the input list). Returns whether `outList`
+ * ended up with anything in it.
+ *
+ * 1. Per node: re-derives its transform (`BuildNodeLocalToWorldMtx`). If flag bit
+ *    `0x08000000` is set, builds its 8 world-space AABB corners via
+ *    `BuildAabbCorners(node->0x20, node->0x2c, mtx)` (rotation-aware).
+ *    Otherwise builds the same 8 corners directly from
+ *    `node->0x20.../0x2c...` (min/max) offset by `node->0x38/0x3c/0x40`
+ *    (position) with no rotation - confirmed identical corner-ordering
+ *    math to game/BuildAabbCorners.c, just inlined without the matrix.
+ * 2. Reduces the 8 corners to a min/max box (AccumulateCornerExtents, the
+ *    paired-single ps_sel running min/max shared with ResolveNodeAabb), seeded
+ *    from `kCollisionFltMax`/`kCollisionNegFltMax`. Skips the node outright if this
+ *    box doesn't overlap `outList`'s own query box (3-axis AABB overlap).
+ * 3. On overlap, copies `segA`/`segB` into local working points and
+ *    stashes the box's max-Z/max-X/min-Z/min-X into `g_clipPlaneNormals`'s 4
+ *    rows (`+0xc/+0x1c/+0x2c/+0x3c`), then runs up to 4 passes of a
+ *    plane-vs-segment clip. Retail's pass reads only row 0's normal and
+ *    reuses the live max-Z value as the plane's `d` term every pass (the
+ *    other three stashed values are not read here); this is preserved as
+ *    observed. Each pass classifies each working point as inside/outside
+ *    the plane (`d + dot(normal, point) >= 0`). Both outside -> the whole
+ *    segment is rejected, exiting without counting this pass. Both inside
+ *    -> counts the pass. Split -> solves the clip fraction
+ *    `t = sideA / (sideA - sideB)`, replaces whichever point was outside
+ *    with the lerp toward the other (x and z only), then counts the pass.
+ *    Accepted only if all 4 passes were counted.
+ *
+ * NonMatching: the corner offsets, extents and plane dots use the PsVec
+ * helpers; the remaining gap is register allocation and stack slots.
+ */
+s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f32 *segA, f32 *segB) {
+    SweepQuery *out = outList;
+    Actor *node;
+    AlignedMtx44 mtx;
+    f32 corners[8][3];
+
+    out->hits = NULL;
+
+    for (node = listHead; node != NULL; node = node->next) {
+        Vec boxMax;
+        Vec boxMin;
+
+        BuildNodeLocalToWorldMtx(mtx.m, node);
+
+        if (node->flags & ACTOR_FLAG_ROTATED) {
+            BuildAabbCorners(corners, (f32 *) &node->extentMin, (f32 *) &node->extentMax, mtx.m);
+        } else {
+            Vec lo;
+            Vec hi;
+
+            AddVec(&lo, &node->extentMin, &node->pos);
+            AddVec(&hi, &node->extentMax, &node->pos);
+
+            corners[0][0] = lo.x; corners[0][1] = hi.y; corners[0][2] = hi.z;
+            corners[1][0] = hi.x; corners[1][1] = hi.y; corners[1][2] = hi.z;
+            corners[2][0] = hi.x; corners[2][1] = hi.y; corners[2][2] = lo.z;
+            corners[3][0] = lo.x; corners[3][1] = hi.y; corners[3][2] = lo.z;
+            corners[4][0] = lo.x; corners[4][1] = lo.y; corners[4][2] = hi.z;
+            corners[5][0] = hi.x; corners[5][1] = lo.y; corners[5][2] = hi.z;
+            corners[6][0] = hi.x; corners[6][1] = lo.y; corners[6][2] = lo.z;
+            corners[7][0] = lo.x; corners[7][1] = lo.y; corners[7][2] = lo.z;
         }
 
-        {
-            s32 type = flags & 3;
-            if (type < 4) {
-                if (type >= 0) {
-                    valid = 1;
-                    value = node->extentMax.y + node->pos.y;
+        boxMin.x = boxMin.y = boxMin.z = kCollisionFltMax;
+        boxMax.x = boxMax.y = boxMax.z = kCollisionNegFltMax;
+        AccumulateCornerExtents(&corners[0][0], &boxMin.x, &boxMax.x);
+
+        if (!(out->boxMax.x < boxMin.x) && !(out->boxMin.x > boxMax.x) &&
+            !(out->boxMax.y < boxMin.y) && !(out->boxMin.y > boxMax.y) &&
+            !(out->boxMax.z < boxMin.z) && !(out->boxMin.z > boxMax.z)) {
+            Vec pointA;
+            Vec pointB;
+            s32 count = 0;
+            s32 pass;
+
+            pointA = *(Vec *) segA;
+            pointB = *(Vec *) segB;
+
+            g_clipPlaneNormals[3] = boxMax.z;  /* +0xc */
+            g_clipPlaneNormals[7] = boxMax.x;  /* +0x1c */
+            g_clipPlaneNormals[11] = boxMin.z; /* +0x2c */
+            g_clipPlaneNormals[15] = boxMin.x; /* +0x3c */
+
+            for (pass = 0; pass < 4; pass++) {
+                f32 d = boxMax.z;          /* same live value every pass - see doc comment */
+                f32 sideA = d + DotVec((Vec *) g_clipPlaneNormals, &pointA);
+                s32 insideA = sideA >= kSegmentIntersectZero;
+                f32 sideB = d + DotVec((Vec *) g_clipPlaneNormals, &pointB);
+                s32 insideB = sideB >= kSegmentIntersectZero;
+
+                if (!insideA && !insideB) {
+                    break;
                 }
+                if (insideA != insideB) {
+                    f32 t = sideA / (sideA - sideB);
+                    f32 hitX = pointA.x + t * (pointB.x - pointA.x);
+                    f32 hitZ = pointA.z + t * (pointB.z - pointA.z);
+
+                    if (!insideA) {
+                        pointA.x = hitX;
+                        pointA.z = hitZ;
+                    } else {
+                        pointB.x = hitX;
+                        pointB.z = hitZ;
+                    }
+                }
+                count++;
             }
-        }
 
-        if (valid) {
-            f32 d;
-
-            /* Retail tests each float's sign via a raw bit-pattern integer
-             * compare (`lwz`+`cmpwi`), not a floating-point `>= 0.0f`
-             * (`fcmpo`) - reinterpret each value's stack/memory word as
-             * `s32` directly, matching the real cheaper-than-FPU idiom. */
-            if ((*(s32 *) &value < 0 && *(s32 *) &pos[1] < 0) ||
-                (*(s32 *) &value >= 0 && *(s32 *) &pos[1] >= 0)) {
-                d = fabsf(fabsf(pos[1]) - fabsf(value));
-            } else {
-                d = fabsf(fabsf(pos[1]) + fabsf(value));
-            }
-
-            if (d < best) {
-                best = d;
-                *outNode = node;
-                bestValue = value;
+            if (count >= 4) {
+                node->resultNext = out->hits;
+                out->hits = node;
             }
         }
     }
 
-    if (*outNode != NULL) {
-        *outValue = bestValue;
-        return 1;
-    }
-
-    return 0;
+    return out->hits != NULL;
 }
 
 /* This cluster's real paired-single delta idiom (same family as
@@ -2114,795 +2063,453 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
 }
 
 /**
- * @note Address: 0x800B5674
- * @note Size: 0x420
- * @note Match: 89.27% (fuzzy)
+ * @note Address: 0x800B504C
+ * @note Size: 0x21C
+ * @note Match: 90.35% (fuzzy)
  *
- * Right after game/ResolveActorSweepCollision.c's own driver. Walks a singly-linked list
- * of shape nodes (`arg1`, each via its own `+4` "next" field), and for
- * every node whose world AABB overlaps `outList`'s own query box
- * (`outList->0x10/0x14/0x18` min, `outList->0x1c/0x20/0x24` max) AND
- * whose segment `(segA, segB)` survives a 4-pass Cyrus-Beck-style
- * plane clip, prepends the node onto `outList` (via the node's own,
- * separate `+0x1c` "output next" field - a different field than the
- * `+4` field used to walk the input list). Returns whether `outList`
- * ended up with anything in it.
+ * Adjacent to the previously-unclaimed 33-function cluster. Queries
+ * game/QueryCollisionTreeRange.c's octree AABB range search around `pos` (a `radius`-
+ * sized box, with extra `kSteppableQueryPadY` padding on the Y axis only) against
+ * `g_scene`'s own root node (`g_scene->poolNodeListHead`,
+ * see include/game/Scene.h) with type
+ * mask 0x104, then walks the returned singly-linked node list (each via
+ * its own `+0x1C` field) looking for the node whose Y-axis "value"
+ * (`node->0x30 + node->0x3c`) is closest to `pos`'s own Y (`arg1[1]`) -
+ * same "same-sign: subtract abs, opposite-sign: add abs" idiom already
+ * documented in game/ResolveCircleOverlapXZ.c. Only considers nodes with flag bit
+ * 0x100 set; the 2-bit type field masked from that same flags word
+ * (`flags & 3`) is always in [0, 4) by construction, so the `type >= 4`
+ * branch retail keeps is dead code (kept here anyway to mirror the real
+ * control-flow shape). On success, writes the winning node's Y-value to
+ * `*outValue`, the node itself to `*outNode`, and returns 1; returns 0 if
+ * QueryCollisionTreeRange found nothing or no candidate had the required flag.
  *
- * 1. Per node: re-derives its transform (`BuildNodeLocalToWorldMtx`). If flag bit
- *    `0x08000000` is set, builds its 8 world-space AABB corners via
- *    `BuildAabbCorners(node->0x20, node->0x2c, mtx)` (rotation-aware).
- *    Otherwise builds the same 8 corners directly from
- *    `node->0x20.../0x2c...` (min/max) offset by `node->0x38/0x3c/0x40`
- *    (position) with no rotation - confirmed identical corner-ordering
- *    math to game/BuildAabbCorners.c, just inlined without the matrix.
- * 2. Reduces the 8 corners to a min/max box (AccumulateCornerExtents, the
- *    paired-single ps_sel running min/max shared with ResolveNodeAabb), seeded
- *    from `kCollisionFltMax`/`kCollisionNegFltMax`. Skips the node outright if this
- *    box doesn't overlap `outList`'s own query box (3-axis AABB overlap).
- * 3. On overlap, copies `segA`/`segB` into local working points and
- *    stashes the box's max-Z/max-X/min-Z/min-X into `g_clipPlaneNormals`'s 4
- *    rows (`+0xc/+0x1c/+0x2c/+0x3c`), then runs up to 4 passes of a
- *    plane-vs-segment clip. Retail's pass reads only row 0's normal and
- *    reuses the live max-Z value as the plane's `d` term every pass (the
- *    other three stashed values are not read here); this is preserved as
- *    observed. Each pass classifies each working point as inside/outside
- *    the plane (`d + dot(normal, point) >= 0`). Both outside -> the whole
- *    segment is rejected, exiting without counting this pass. Both inside
- *    -> counts the pass. Split -> solves the clip fraction
- *    `t = sideA / (sideA - sideB)`, replaces whichever point was outside
- *    with the lerp toward the other (x and z only), then counts the pass.
- *    Accepted only if all 4 passes were counted.
+ * `node` is now a real `Actor *` (see include/game/Actor.h)
+ * rather than a raw offset-cast pointer.
  *
- * NonMatching: the corner offsets, extents and plane dots use the PsVec
- * helpers; the remaining gap is register allocation and stack slots.
+ * `self` (r3) is a genuinely dead leading parameter - ground-truth disasm
+ * confirms the real function never reads it (immediately overwrites r3
+ * with `g_scene` before ever consulting it); the caller (SettleYOnGround,
+ * @0x80010D48) passes its own first argument straight through. Confirmed
+ * via the real caller's register setup (`mr r3,r26; mr r4,r31(pos);
+ * mr r5,...outValue; mr r6,...outNode`) that the true signature has this
+ * dead param FIRST, shifting pos/outValue/outNode one register right of
+ * what an m2c-inferred 4-argument signature would guess - a live instance
+ * of the "dead-first-register K&R shape" pattern.
+ *
+ * NonMatching. Each sign test reads the float's raw bit
+ * pattern as `s32` (`*(s32 *) &x < 0`) instead of a floating `>= 0.0f`
+ * compare - retail uses a plain integer `cmpwi`, not `fcmpo`. `qMax`/
+ * `qMin` locals are declared in that order (not `qMin`/`qMax`) to
+ * match retail's real stack layout (qMin at the LOWER address despite
+ * `qMax` textually first) - don't reorder them.
+ *
+ * QueryCollisionTreeRange itself is still not byte-matched (own
+ * register-scheduling residual, see that file's comment), so this
+ * function's remaining diffs are downstream of that, not independently
+ * chased.
  */
-s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f32 *segA, f32 *segB) {
-    SweepQuery *out = outList;
-    Actor *node;
-    AlignedMtx44 mtx;
-    f32 corners[8][3];
+s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outNode, f32 radius) {
+    f32 *pos = (f32 *) arg1;
+    f32 qMax[3], qMin[3];
+    void *list;
+    f32 best;
+    f32 bestValue = 0.0f;
 
-    out->hits = NULL;
+    qMin[0] = pos[0] - radius;
+    qMax[0] = pos[0] + radius;
+    qMin[1] = (pos[1] - radius) - kSteppableQueryPadY;
+    qMax[1] = kSteppableQueryPadY + (pos[1] + radius);
+    qMin[2] = pos[2] - radius;
+    qMax[2] = pos[2] + radius;
 
-    for (node = listHead; node != NULL; node = node->next) {
-        Vec boxMax;
-        Vec boxMin;
-
-        BuildNodeLocalToWorldMtx(mtx.m, node);
-
-        if (node->flags & ACTOR_FLAG_ROTATED) {
-            BuildAabbCorners(corners, (f32 *) &node->extentMin, (f32 *) &node->extentMax, mtx.m);
-        } else {
-            Vec lo;
-            Vec hi;
-
-            AddVec(&lo, &node->extentMin, &node->pos);
-            AddVec(&hi, &node->extentMax, &node->pos);
-
-            corners[0][0] = lo.x; corners[0][1] = hi.y; corners[0][2] = hi.z;
-            corners[1][0] = hi.x; corners[1][1] = hi.y; corners[1][2] = hi.z;
-            corners[2][0] = hi.x; corners[2][1] = hi.y; corners[2][2] = lo.z;
-            corners[3][0] = lo.x; corners[3][1] = hi.y; corners[3][2] = lo.z;
-            corners[4][0] = lo.x; corners[4][1] = lo.y; corners[4][2] = hi.z;
-            corners[5][0] = hi.x; corners[5][1] = lo.y; corners[5][2] = hi.z;
-            corners[6][0] = hi.x; corners[6][1] = lo.y; corners[6][2] = lo.z;
-            corners[7][0] = lo.x; corners[7][1] = lo.y; corners[7][2] = lo.z;
-        }
-
-        boxMin.x = boxMin.y = boxMin.z = kCollisionFltMax;
-        boxMax.x = boxMax.y = boxMax.z = kCollisionNegFltMax;
-        AccumulateCornerExtents(&corners[0][0], &boxMin.x, &boxMax.x);
-
-        if (!(out->boxMax.x < boxMin.x) && !(out->boxMin.x > boxMax.x) &&
-            !(out->boxMax.y < boxMin.y) && !(out->boxMin.y > boxMax.y) &&
-            !(out->boxMax.z < boxMin.z) && !(out->boxMin.z > boxMax.z)) {
-            Vec pointA;
-            Vec pointB;
-            s32 count = 0;
-            s32 pass;
-
-            pointA = *(Vec *) segA;
-            pointB = *(Vec *) segB;
-
-            g_clipPlaneNormals[3] = boxMax.z;  /* +0xc */
-            g_clipPlaneNormals[7] = boxMax.x;  /* +0x1c */
-            g_clipPlaneNormals[11] = boxMin.z; /* +0x2c */
-            g_clipPlaneNormals[15] = boxMin.x; /* +0x3c */
-
-            for (pass = 0; pass < 4; pass++) {
-                f32 d = boxMax.z;          /* same live value every pass - see doc comment */
-                f32 sideA = d + DotVec((Vec *) g_clipPlaneNormals, &pointA);
-                s32 insideA = sideA >= kSegmentIntersectZero;
-                f32 sideB = d + DotVec((Vec *) g_clipPlaneNormals, &pointB);
-                s32 insideB = sideB >= kSegmentIntersectZero;
-
-                if (!insideA && !insideB) {
-                    break;
-                }
-                if (insideA != insideB) {
-                    f32 t = sideA / (sideA - sideB);
-                    f32 hitX = pointA.x + t * (pointB.x - pointA.x);
-                    f32 hitZ = pointA.z + t * (pointB.z - pointA.z);
-
-                    if (!insideA) {
-                        pointA.x = hitX;
-                        pointA.z = hitZ;
-                    } else {
-                        pointB.x = hitX;
-                        pointB.z = hitZ;
-                    }
-                }
-                count++;
-            }
-
-            if (count >= 4) {
-                node->resultNext = out->hits;
-                out->hits = node;
-            }
-        }
-    }
-
-    return out->hits != NULL;
-}
-
-/**
- * @note Address: 0x800B5A94
- * @note Size: 0xC0
- * @note Match: 100% (fuzzy)
- *
- * Whether the segment from `start` by `delta` crosses `plane` from its front:
- * `delta` must head into the plane (its dot with the normal is negative and
- * not within the epsilon of zero) and reach it before its end. The crossing
- * point goes to `hit` when that is not NULL. Retail's asm is one block per
- * constant that is read after a branch, to keep MWCC from hoisting a later
- * constant's address across an earlier branch - keep them separate.
- */
-s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *delta, register Vec *hit) {
-    register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
-    register s32 result;
-
-    {
-        register const f32 *pThresh1 = &kSegmentIntersectEpsilon;
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-            psq_l    ps_4, 0(delta), 0, 0
-            psq_l    ps_3, 0(plane), 0, 0
-            psq_l    ps_1, 8(delta), 1, 0
-            ps_mul   ps_4, ps_4, ps_3
-            psq_l    ps_2, 8(plane), 1, 0
-            lfs      ps_0, 0(pThresh1)
-            PS_DOT_MADD_SUM0(ps_4, ps_1, ps_4, ps_1, ps_2)
-            ps_abs   ps_1, ps_4
-            fcmpo    cr0, ps_1, ps_0
-            bge      pass_lower_bound
-            li       r3, 0
-            mr       result, r3
-            b        done
-        pass_lower_bound:
-        }
-#endif // clang-format on
-    }
-
-    {
-        register const f32 *pThresh2 = &kSegmentIntersectZero;
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-            lfs      ps_1, 0(pThresh2)
-            fcmpo    cr0, ps_4, ps_1
-            ble      pass_upper_bound
-            li       r3, 0
-            mr       result, r3
-            b        done
-        pass_upper_bound:
-            psq_l    ps_6, 0(start), 0, 0
-            psq_l    ps_5, 8(start), 1, 0
-            ps_mul   ps_6, ps_6, ps_3
-            lfs      ps_0, 0xc(plane)
-            PS_DOT_MADD_SUM0(ps_6, ps_5, ps_6, ps_5, ps_2)
-            fadds    ps_0, ps_0, ps_6
-            fneg     ps_0, ps_0
-            fdivs    ps_7, ps_0, ps_4
-            fcmpo    cr0, ps_7, ps_1
-            cror     2, 0, 2
-            beq      no_intersection
-        }
-#endif // clang-format on
-    }
-
-    {
-        register const f32 *pThresh3 = &kSegmentIntersectOne;
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-            lfs      ps_0, 0(pThresh3)
-            fcmpo    cr0, ps_7, ps_0
-            cror     2, 1, 2
-            bne      have_ratio
-        no_intersection:
-            li       r3, 0
-            mr       result, r3
-            b        done
-        have_ratio:
-            cmplwi   hit, 0
-            beq      no_output
-            psq_l    ps_3, 0(delta), 0, 0
-            psq_l    ps_1, 0(start), 0, 0
-            psq_l    ps_2, 8(delta), 1, 0
-            psq_l    ps_0, 8(start), 1, 0
-            ps_madds0 ps_3, ps_3, ps_7, ps_1
-            ps_madds0 ps_2, ps_2, ps_7, ps_0
-            psq_st   ps_3, 0(hit), 0, 0
-            psq_st   ps_2, 8(hit), 1, 0
-        no_output:
-            li       r3, 1
-            mr       result, r3
-        }
-#endif // clang-format on
-    }
-
-done:
-    return result;
-}
-
-/* One retail unit (fused from TestPointWithinScaledRadiusOfAabb, TestSphereVsOrientedBoxNode and
- * TestAabbAgainstFrustum, which CollectSweepQueryNodes inlines or calls). */
-
-/**
- * @note Address: 0x800B5B54
- * @note Size: 0x10C
- * @note Match: 92.96% (fuzzy)
- *
- * `a`'s shape's radius, scaled by `a->scale.x`, is the test radius. Computes a
- * world position via `TransformPoint(&pos, a+0x38, c)` (`c` forwarded
- * straight through - dead here otherwise, per DrawItemListSetup.c/
- * RenderSlotItems.c's confirmed 3-arg TransformPoint signature), then for
- * each of pos.x/y/z clamps against `b`'s min corner (+0x0/+0x4/+0x8) and
- * max corner (+0xc/+0x10/+0x14) - classic point-to-AABB clamped squared
- * distance - and returns whether the accumulated squared distance is
- * within radius^2. Sibling of SegmentHitsPlane (same previously-
- * unclaimed 33-function cluster, same kSegmentIntersectZero constant, here reused
- * by retail as both the axis-clamp threshold and the sum accumulator's
- * initial value - kept as the same extern rather than a literal to stay
- * byte-faithful regardless of its exact value). NonMatching: prologue/
- * frame shape and overall control flow are exact (confirmed via full
- * instruction diff), but the running-sum accumulator lands in a
- * different register than retail chose for the axis-2/3 fmadds target,
- * needing an extra `fmr` retail doesn't have - a register-allocation
- * tie-break, not a logic gap. Tried a short decomp-permuter search
- * (best score 1585 vs base 2105, ~5 min unattended); every "improved"
- * candidate it found actually drops or duplicates a real `sum +=` update
- * (a correctness-breaking mutation the difflib-based scorer can't see -
- * see kero_permuter_setup memory's AcquireResourceSlot precedent for the
- * same false-positive mechanism), so none are safe to port back. Real
- * logic/operand roles fully confirmed via disasm cross-check. Re-ran
- * longer (~3200 iterations, -j 8, GC/2.7 + `-use_lmw_stmw on`) after the
- * Actor struct conversion - same pattern held, best score 1855
- * vs base 2140, still no zero-score/safe candidate found.
- */
-s32 TestPointWithinScaledRadiusOfAabb(Actor *a1, Vec *b, Mtx44 c) {
-    f32 *box = &b->x;
-    ShapeTable *table = g_scene->shapeTable;
-    u16 idx = a1->shapeIndex;
-    ShapeRecord *shape = table->entries[idx].shape;
-    f32 radius = shape->radius;
-    f32 pos[3];
-    f32 sum;
-    f32 d;
-
-    radius *= a1->scale.x;
-    TransformPoint(pos, &a1->pos, c);
-
-    sum = kSegmentIntersectZero;
-
-    d = pos[0] - box[0];
-    if (d < kSegmentIntersectZero || (d = pos[0] - box[3], d > kSegmentIntersectZero)) {
-        sum = d * d + sum;
-    }
-
-    d = pos[1] - box[1];
-    if (d < kSegmentIntersectZero || (d = pos[1] - box[4], d > kSegmentIntersectZero)) {
-        sum = d * d + sum;
-    }
-
-    d = pos[2] - box[2];
-    if (d < kSegmentIntersectZero || (d = pos[2] - box[5], d > kSegmentIntersectZero)) {
-        sum = d * d + sum;
-    }
-
-    if (sum >= radius * radius) {
+    list = QueryCollisionTreeRange(g_scene->poolNodeListHead, qMin, qMax, 0x104);
+    if (list == NULL) {
         return 0;
     }
-    return 1;
-}
 
-/**
- * @note Address: 0x800B5C60
- * @note Size: 0x390
- * @note Match: 83.37% (fuzzy)
- *
- * Sphere-vs-oriented-bounding-box collision test (query point = the
- * local-space origin after transforming `b`'s 8 corners into `a`'s own
- * frame; radius from the SAME shape lookup as
- * game/TestPointWithinScaledRadiusOfAabb.c: `radiusSq = shape->radius^2`
- * for `a`'s shape). Builds a matrix from `a` via
- * BuildNodeWorldToLocalMtx, transforms `b`'s 8 points through it via TransformPoints.
- *
- * Loop 1 (12 iterations, `g_boxEdgePairs`'s 12 cube edges): for each edge,
- * finds the closest point to the origin on segment [vtxA,vtxB] in the
- * XZ plane (Y ignored throughout, a ground-plane game) via the standard
- * clamped-projection formula, calling the still-undecompiled
- * ComputeXZInverseDistance for the interior-projection case. Returns 1 immediately
- * if any edge's closest-point distance-squared is under radiusSq.
- *
- * Loop 2 (6 iterations, `g_boxFaceTriangles`'s 6 cube faces): for each face,
- * builds its normal via game/ComputeTriangleNormal.c, computes
- * the plane constant, guards against a near-zero Y-extent (skip if
- * `|normal.y * (a->0x30-a->0x24)| < kSegmentIntersectEpsilon`), computes a
- * parametric Y-clip value and requires it strictly inside
- * `(kSegmentIntersectZero, kSegmentIntersectOne)`, then tests the origin against all 4
- * quad edges via 2D cross products (pure scalar, no radius term - this
- * loop tests exact face containment, complementing loop 1's edge/radius
- * test). Returns 1 if a face passes every check.
- *
- * The edge test skips an edge only when both of its ends are below the
- * box or both are above it (it used to leave `hit` unset whenever the
- * first end was not below).
- *
- * Returns 0 if neither loop finds a hit. Real struct/field names beyond
- * the confirmed offsets are unconfirmed. First-pass control flow
- * confirmed via m2c against build/GKREB2/asm/auto_01_800B5C60_text.s
- * (m2c decoded everything except the 2 paired-single chunks m2c can't
- * handle, both hand-transcribed here). NonMatching, 190/912 bytes - the
- * biggest and most intricate function in this cluster (previously
- * deferred as too complex in an earlier pass). 2 real bugs found and
- * fixed while chasing this: several squared-sum/dot-product expressions
- * needed splitting into 2 sequential statements (matching retail's
- * fused fmadds accumulation order) instead of one combined `a*a+b*b`
- * expression; and the 4 face-edge cross products needed an explicit
- * separate-subtract-then-negate-then-fmadd form (matching retail's
- * `fneg`+`fmadds`) rather than the algebraically-equal but
- * differently-compiled `a*(c-d)-b*(e-f)` subtract form. Tried a
- * `ps_abs`-based asm fix for the face-loop's guard computation
- * (retail's own instruction); it forced a register class the compiler
- * didn't want, regressing the diff, and was reverted. Remaining
- * residual is register-numbering/scheduling noise, not further logic
- * bugs, confirmed via a full instruction-level diff pass.
- */
-s32 TestSphereVsOrientedBoxNode(Actor *a1, Vec *b) {
-    ShapeTable *table = g_scene->shapeTable;
-    u16 idx = a1->shapeIndex;
-    ShapeRecord *shape = table->entries[idx].shape;
-    f32 radiusSq = shape->radius * shape->radius;
-    AlignedMtx44 mtx;
-    Vec pts[8] __attribute__((aligned(8)));
-    s32 i;
+    *outNode = NULL;
+    best = kCollisionFltMax;
 
-    BuildNodeWorldToLocalMtx(mtx.m, a1);
-    TransformPoints(mtx.m, pts, b, 8);
+    for (; list != NULL; list = (void *) ((Actor *) list)->resultNext) {
+        Actor *node = (Actor *) list;
+        s32 flags = node->flags;
+        s32 valid = 0;
+        f32 value = 0.0f;
 
-    for (i = 0; i < 12; i++) {
-        register Vec *vtxB = &pts[g_boxEdgePairs[i].v1];
-        register Vec *vtxA = &pts[g_boxEdgePairs[i].v0];
-        f32 top = a1->extentMax.y;
-        f32 bottom = a1->extentMin.y;
-        s32 hit;
-
-        if (vtxA->y < bottom && vtxB->y < bottom) {
-            hit = 0;
-        } else if (vtxA->y > top && vtxB->y > top) {
-            hit = 0;
-        } else {
-            Vec delta __attribute__((aligned(8)));
-            f32 lenSq;
-            f32 distSq;
-
-            SubVecXZ(&delta, vtxB, vtxA);
-            lenSq = delta.x * delta.x;
-            lenSq = delta.z * delta.z + lenSq;
-
-            if (lenSq < kSegmentIntersectEpsilon) {
-                f32 ax = vtxA->x;
-                f32 az = vtxA->z;
-                distSq = ax * ax;
-                distSq = az * az + distSq;
-            } else {
-                f32 ax = vtxA->x;
-                f32 az = vtxA->z;
-                f32 tNum;
-
-                tNum = delta.x * ax;
-                tNum = delta.z * az + tNum;
-                tNum = -tNum;
-
-                if (tNum <= kSegmentIntersectZero) {
-                    distSq = ax * ax;
-                    distSq = az * az + distSq;
-                } else if (tNum >= lenSq) {
-                    f32 bx = vtxB->x;
-                    f32 bz = vtxB->z;
-                    distSq = bx * bx;
-                    distSq = bz * bz + distSq;
-                } else {
-                    f32 cross;
-
-                    cross = delta.x * az;
-                    cross = -delta.z * ax + cross;
-                    distSq = cross * ComputeXZInverseDistance(&delta.x);
-                    distSq = distSq * distSq;
-                }
-            }
-
-            hit = (distSq > radiusSq) ? 0 : 1;
+        if (!(flags & 0x100)) {
+            continue;
         }
 
-        if (hit != 0) {
-            return 1;
+        {
+            s32 type = flags & 3;
+            if (type < 4) {
+                if (type >= 0) {
+                    valid = 1;
+                    value = node->extentMax.y + node->pos.y;
+                }
+            }
+        }
+
+        if (valid) {
+            f32 d;
+
+            /* Retail tests each float's sign via a raw bit-pattern integer
+             * compare (`lwz`+`cmpwi`), not a floating-point `>= 0.0f`
+             * (`fcmpo`) - reinterpret each value's stack/memory word as
+             * `s32` directly, matching the real cheaper-than-FPU idiom. */
+            if ((*(s32 *) &value < 0 && *(s32 *) &pos[1] < 0) ||
+                (*(s32 *) &value >= 0 && *(s32 *) &pos[1] >= 0)) {
+                d = fabsf(fabsf(pos[1]) - fabsf(value));
+            } else {
+                d = fabsf(fabsf(pos[1]) + fabsf(value));
+            }
+
+            if (d < best) {
+                best = d;
+                *outNode = node;
+                bestValue = value;
+            }
         }
     }
 
-    for (i = 0; i < 6; i++) {
-        register Vec *pv0 = &pts[g_boxFaceTriangles[i].v0];
-        register Vec *pv1 = &pts[g_boxFaceTriangles[i].v1];
-        Vec *pv2 = &pts[g_boxFaceTriangles[i].v2];
-        Vec *pv3 = &pts[g_boxFaceTriangles[i].v3];
-        Vec normal __attribute__((aligned(8)));
-        f32 d;
-        f32 normalY;
-        f32 boxHeight;
-        f32 guard;
-
-        ComputeTriangleNormal(&normal, pv0, pv1, pv2);
-
-        d = -DotVec(pv0, &normal);
-        normalY = normal.y;
-
-        boxHeight = a1->extentMax.y - a1->extentMin.y;
-        guard = normalY * boxHeight;
-        if (guard < 0.0f) {
-            guard = -guard;
-        }
-
-        if (guard >= kSegmentIntersectEpsilon) {
-            f32 maxY = a1->extentMin.y;
-            f32 t = -(normalY * maxY + d) / (normalY * boxHeight);
-
-            if (t > kSegmentIntersectZero) {
-            if (t < kSegmentIntersectOne) {
-                f32 e0x = pv0->x;
-                f32 e1x = pv1->x;
-                f32 e1z = pv1->z;
-                f32 dx, dz, cross;
-
-                dx = e1x - e0x;
-                dz = e1z - pv0->z;
-                cross = -pv0->z * dx;
-                cross = e0x * dz + cross;
-
-                if (cross < kSegmentIntersectZero) {
-                    f32 e2x = pv2->x;
-                    f32 e2z = pv2->z;
-
-                    dx = e2x - e1x;
-                    dz = e2z - e1z;
-                    cross = -e1z * dx;
-                    cross = e1x * dz + cross;
-
-                    if (cross < kSegmentIntersectZero) {
-                        f32 e3x = pv3->x;
-                        f32 e3z = pv3->z;
-
-                        dx = e3x - e2x;
-                        dz = e3z - e2z;
-                        cross = -e2z * dx;
-                        cross = e2x * dz + cross;
-
-                        if (cross < kSegmentIntersectZero) {
-                            dx = e0x - e3x;
-                            dz = pv0->z - e3z;
-                            cross = -e3z * dx;
-                            cross = e3x * dz + cross;
-
-                            if (cross < kSegmentIntersectZero) {
-                                return 1;
-                            }
-                        }
-                    }
-                }
-            }
-            }
-        }
+    if (*outNode != NULL) {
+        *outValue = bestValue;
+        return 1;
     }
 
     return 0;
 }
 
-/* TestAabbAgainstFrustum for the bounds `min`..`max` of a face mesh of `node`
- * instead of the node's own. */
-static inline s32 TestCornersAgainstBounds(Actor *node, Vec *corners, Vec *min, Vec *max) {
-    AlignedMtx44 mtx;
-    f32 pts[8][3];
-    s32 i;
-    s32 mask;
-
-    BuildNodeWorldToLocalMtx(mtx.m, node);
-    TransformPoints(mtx.m, pts, corners, 8);
-
-    g_nodeInsidePlanes[0].dist = -min->x;
-    g_nodeInsidePlanes[1].dist = max->z;
-    g_nodeInsidePlanes[2].dist = max->x;
-    g_nodeInsidePlanes[3].dist = -min->z;
-    g_nodeInsidePlanes[4].dist = max->y;
-    g_nodeInsidePlanes[5].dist = -min->y;
-
-    mask = 0x3f;
-    for (i = 0; i < 8; i++) {
-        mask &= ComputePointPlaneOutcode(pts[i], 6, (Plane *) g_nodeInsidePlanes);
-    }
-
-    return mask == 0;
-}
+/* not independently landed - real signature/behavior unconfirmed. Fills
+ * `quad` (4 XZ corners of a footprint, one float3 each, plus a trailing
+ * bottom-Y float - see this function's own comment for the exact layout)
+ * from `node` (a pointer - game/ResolveActorSweepCollision.c's own driver also calls this
+ * same function passing its own `self` actor record, so this 2nd param is
+ * some shared "shape descriptor" pointer type, not an integer id), using
+ * `scratch` as extra working space this function never reads back from.
+ * Same "unclear signature" situation already documented for
+ * ResolveNodeAabb/TestActorAabbOverlap in game/QueryCollisionTreeRange.c. */
 
 /**
- * @note Address: 0x800B5FF0
- * @note Size: 0xD8
- * @note Match: 100% (fuzzy)
+ * @note Address: 0x800B4D38
+ * @note Size: 0x314
+ * @note Match: 86.31% (fuzzy)
  *
- * `a`'s own AABB (extentMin at +0x20, extentMax at +0x2c - confirmed by
- * cross-referencing this function's 6 plane-distance patches against
- * g_nodeInsidePlanes's real fixed normal directions) defines 6 half-space culling
- * planes. Builds a matrix from `a` via BuildNodeWorldToLocalMtx,
- * transforms 8 points read from `b` through it via TransformPoints, then
- * tests each transformed point against all 6 planes
- * (ComputePointPlaneOutcode) and AND-reduces the per-point "outside" bitmasks
- * together - the classic "AABB entirely outside a single plane" frustum-cull
- * test. Returns 1 (potentially visible) if no single plane rejected every
- * point, 0 (culled) otherwise. Sibling of
- * BuildAabbCorners/TestSphereVsOrientedBoxNode in the same
- * previously-unclaimed 33-function cluster - `b` is presumably an
- * already-built 8-corner point array (0x60 bytes) like BuildAabbCorners
- * produces.
+ * Sweep-vs-quad-footprint collision resolve, the 3rd of the shape tests
+ * game/ResolveActorSweepCollision.c's driver dispatches into (siblings:
+ * game/TestSweepVsFacePlaneAndPolygonWithThreshold.c's face/polygon test, game/ResolveSweepVsCapsuleNode.c's capsule
+ * test). Builds a 4-corner XZ footprint (plus a shared top-Y from the
+ * first corner and a trailing bottom-Y float) via the not-independently-
+ * landed BuildNodeWorldAabbCorners, then:
+ *
+ * 1. Early-out unless `pos` (the point being tested/pushed)'s Y overlaps
+ *    the footprint's [bottomY, topY] band (plus `yPad` padding) - same
+ *    band-test style as ResolveSweepVsCapsuleNode.c's Y check.
+ * 2. Walks the 4 footprint edges (wrapping corner 3 back to corner 0).
+ *    Degenerate (zero-length) edges are skipped. For each edge, tests
+ *    which side `refPos` (a separate XZ-only reference point - `other`'s
+ *    role here, no Y field of its own is read) falls on via a 2D cross
+ *    product; edges `refPos` is strictly inside of are skipped (only the
+ *    "outward" edges/corners relative to `refPos` can be the blocking
+ *    feature).
+ * 3. For each surviving edge, classifies `pos`'s projection onto the
+ *    edge as before-start, past-end, or interior, and computes a
+ *    time-of-impact fraction plus a push-out vector for `pos`. Both are
+ *    real, structurally different for the interior-vs-corner cases
+ *    (confirmed via full instruction cross-check):
+ *    - Interior: uses the edge's own unit normal `n` for everything -
+ *      `dist = dot(n, pos-corner)`, `proj = dot(n, refPos-corner)`,
+ *      `*outT = (proj-radius)/(proj-dist)`, push = `n*(radius-dist)`.
+ *    - Before-start/past-end (nearest corner `c` = start or end
+ *      respectively): `*outT` uses the SAME edge-unit-normal `n` as the
+ *      interior case (a genuine 2nd `1/sqrt(edgeLenSq)` computed
+ *      in parallel with the corner-distance one, NOT a corner-relative
+ *      normal) dotted against the SAME cur-relative `refOffX/refOffZ`/
+ *      `posOff` already computed once per edge above - retail never
+ *      recomputes a corner-relative reference offset even in the
+ *      past-end case. Only the push direction/magnitude uses the corner
+ *      vector `d = pos-c`, scaled by `radius/|d| - kSegmentIntersectOne`
+ *      (an extra small constant retail subtracts here that has no
+ *      counterpart in the interior case).
+ *    Retail computes both branches' reciprocal square roots via the
+ *    standard Gekko rsqrte+3x-Newton-Raphson idiom (see
+ *    game/Vec3NormalizeH.c) - the corner case genuinely runs 2 independent
+ *    refinement chains in parallel (one from edgeLenSq, one from distSq).
+ * 4. Commits (`*outT`, `pos`'s push) only if the surviving edge/corner's
+ *    squared distance is within `radius`; the first qualifying edge
+ *    wins (no "closest of all 4" comparison - matches retail returning
+ *    immediately from inside the edge loop).
+ *
+ * Real struct/field names beyond the confirmed offsets are unconfirmed;
+ * `BuildNodeWorldAabbCorners`'s exact output layout/scratch usage is best-effort.
+ *
+ * FIXED (this session): the before-start/past-end corner branch had 2 real
+ * bugs, found via a full instruction cross-check against ground-truth
+ * disasm (orig/GKREB2/sys/main.dol @ 0x800B4D38+0x158-0x214) - it used
+ * `invDist` (the corner-distance reciprocal) instead of `invLen` (the
+ * edge-length reciprocal) for the normal feeding `dist`/`projRef`/`*outT`,
+ * and it recomputed a corner-relative reference offset instead of reusing
+ * the cur-relative `refOffX`/`refOffZ` already computed per-edge. This is
+ * a real gameplay bug (wrong time-of-impact fraction and push direction
+ * whenever `pos` sweeps past a footprint corner, specifically the
+ * past-end case - the before-start case's corner-relative refOff
+ * coincidentally equaled the correct cur-relative one, masking half the
+ * bug there), not just a register/codegen residual - see the branch's own
+ * comment below for the exact fix.
+ *
+ * NonMatching: plain scalar C; BuildNodeWorldAabbCorners isn't landed.
  */
-s32 TestAabbAgainstFrustum(Actor *a, Vec *b) {
-    AlignedMtx44 mtx;
-    f32 pts[8][3];
-    s32 i;
-    s32 mask;
-
-    BuildNodeWorldToLocalMtx(mtx.m, a);
-    TransformPoints(mtx.m, pts, b, 8);
-
-    g_nodeInsidePlanes[0].dist = -a->extentMin.x;
-    g_nodeInsidePlanes[1].dist = a->extentMax.z;
-    g_nodeInsidePlanes[2].dist = a->extentMax.x;
-    g_nodeInsidePlanes[3].dist = -a->extentMin.z;
-    g_nodeInsidePlanes[4].dist = a->extentMax.y;
-    g_nodeInsidePlanes[5].dist = -a->extentMin.y;
-
-    mask = 0x3f;
-    for (i = 0; i < 8; i++) {
-        mask &= ComputePointPlaneOutcode(pts[i], 6, (Plane *) g_nodeInsidePlanes);
-    }
-
-    return mask == 0;
-}
-
-/**
- * @note Address: 0x800B60C8
- * @note Size: 0x618
- * @note Match: 98.60% (fuzzy)
- *
- * Fills `query->hits` with the nodes of the scene that touch the query's
- * oriented box (the extent `frameMin`..`frameMax` in the frame of `axes` at
- * `origin`), linked through resultNext, and returns whether there are any.
- * The candidates are the nodes whose bounds overlap `boxMin`..`boxMax`; the
- * box is turned into its eight world-space corners (`frameCorners`) and each
- * candidate is tested by what it is: a face node or a node with face meshes
- * flagged 0x20 against its box or the mesh's, a box node
- * (TestAabbAgainstFrustum, and the mesh version), a capsule against the
- * corners (TestSphereVsOrientedBoxNode), a sphere by the distance from its
- * position in the query frame to the box (TestPointWithinScaledRadiusOfAabb).
- *
- * NonMatching: the sphere test's clamped-distance sum takes f1 where retail
- * has f2 (the same register residual as TestPointWithinScaledRadiusOfAabb).
- */
-s32 CollectSweepQueryNodes(SweepQuery *query) {
-    Actor *node;
-    Actor *hit;
-    Actor *next;
-    ShapeRecord *mesh;
-    f32 (*toWorld)[4] = query->toWorld;
-    f32 (*axes)[3] = query->axes;
-    f32 box[2][3];
-
-    query->hits = NULL;
-    node = QueryCollisionTreeRange(g_scene->poolNodeListHead, &query->boxMin.x, &query->boxMax.x, 4);
-    if (node == NULL) {
-        return 0;
-    }
-    toWorld[0][0] = axes[0][0];
-    toWorld[0][1] = axes[0][1];
-    toWorld[0][2] = axes[0][2];
-    toWorld[0][3] = kSegmentIntersectZero;
-    toWorld[1][0] = axes[1][0];
-    toWorld[1][1] = axes[1][1];
-    toWorld[1][2] = axes[1][2];
-    toWorld[1][3] = kSegmentIntersectZero;
-    toWorld[2][0] = axes[2][0];
-    toWorld[2][1] = axes[2][1];
-    toWorld[2][2] = axes[2][2];
-    toWorld[2][3] = kSegmentIntersectZero;
-    toWorld[3][0] = query->origin.x;
-    toWorld[3][1] = query->origin.y;
-    toWorld[3][2] = query->origin.z;
-    toWorld[3][3] = kSegmentIntersectOne;
-    BuildSweepQueryCorners(query);
-    TransformPoints(query->toWorld, query->frameCorners, query->frameCorners, 8);
-
-    while (node != NULL) {
-        hit = NULL;
-        if (!(node->flags & ACTOR_FLAG_TABLE_ENTRY)) {
-            if (node->flags & ACTOR_FLAG_FACE) {
-                if (TestAabbAgainstFrustum(node, query->frameCorners)) {
-                    hit = node;
-                }
-            } else {
-                mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, node->shapeIndex);
-                if (mesh != NULL) {
-                    do {
-                        if ((mesh->flags & 0x20) && TestCornersAgainstBounds(node, query->frameCorners, &mesh->min, &mesh->max)) {
-                            hit = node;
-                            break;
-                        }
-                        mesh = mesh->faceMesh.next;
-                    } while (mesh != NULL);
-                } else {
-                    switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
-                    case 0:
-                    case 1:
-                        if (TestAabbAgainstFrustum(node, query->frameCorners)) {
-                            hit = node;
-                        }
-                        break;
-                    case 3:
-                        if (TestSphereVsOrientedBoxNode(node, query->frameCorners)) {
-                            hit = node;
-                        }
-                        break;
-                    case 2:
-                        BuildSweepQueryToLocal(query, kSegmentIntersectZero, kSegmentIntersectOne);
-                        if (TestPointWithinScaledRadiusOfAabb(node, &query->frameMin, query->toLocal)) {
-                            hit = node;
-                        }
-                        break;
-                    }
-                }
-            }
-        }
-        next = node->resultNext;
-        if (hit != NULL) {
-            hit->resultNext = query->hits;
-            query->hits = hit;
-        }
-        node = next;
-    }
-    return query->hits != NULL;
-}
-
-/* kCollisionFltMax is read as 2 different roles by 2 different callers in this
- * cluster: TestPointVsActor's own "large 'no hit yet' sentinel"
- * (see game/FindNearestSteppableNodeY.c) and CollectActorsAlongSweep's own "no
- * candidate yet"/init sentinel (same value AccumulateSweepAgainstFaceRecordList.c
- * writes into its own record's +0xc field; unread by CollectActorsAlongSweep's own body
- * but kept for parity with the shared "record" scratch layout this whole
- * cluster reuses) - same global, both real uses. */
-
-/* Where the segment `delta` from `start` crosses the horizontal plane
- * {0, ny, 0, d}, if it does so heading into the plane's front face. */
-static inline s32 CrossesCapPlane(f32 ny, f32 d, Vec *delta, Vec *start, Vec *hit) {
-    Plane plane;
-
-    MakeCapPlane(&plane, ny, d);
-    return CrossesPlane(&plane, delta, start, hit);
-}
-
-/**
- * @note Address: 0x800B66E0
- * @note Size: 0x32C
- * @note Match: 94.26% (fuzzy)
- *
- * Tests a segment (`record`'s own cached `self`/`other` positions,
- * `posA`/`posB` - see game/ResolveActorSweepCollision.c's own doc
- * comment for this shared `record`/`sweep` layout) against `node`'s own
- * capsule shape (a vertical cylinder with 2 flat disk caps at local
- * Y=`extentMax.y` (top) and Y=`extentMin.y` (bottom), radius from the
- * same `g_scene->0x4c` shape table lookup used throughout this
- * cluster). Dispatched from game/TestPointVsActor.c's own
- * type-3 (capsule) case.
- *
- * Builds `node`'s world-to-local matrix (BuildNodeWorldToLocalMtx) and transforms the
- * cached segment endpoints into `record+0xb8`/`record+0xc4` (posA/posB,
- * now in `node`-local space - X/Z distances below are relative to the
- * capsule's own central axis at local X=Z=0).
- *
- * Early-out: rejects immediately if both endpoints sit entirely above
- * the top cap's own padded Y-band (`extentMax.y - kCapBandSlack`) or
- * entirely below the bottom cap (`extentMin.y`).
- *
- * Two near-identical ray-vs-plane tests follow (real disasm confirms
- * these are algebraically equivalent to a clean closed-form parametric
- * plane intersection, `t = (planeY - posA.y) / segDelta.y`, once
- * `kBottomCapNormalY`'s role as a sign-flip constant is accounted for - the
- * paired-single form m2c can't decode was not chased byte-for-byte,
- * only its closed-form result):
- *   - top cap: only attempted if the segment moves downward
- *     (`segDelta.y <= 0`, i.e. can approach the top disk from above).
- *     Computes `t = (extentMax.y - posA.y) / segDelta.y`; if strictly
- *     inside (0,1), computes the hit point `posA + segDelta*t` and
- *     accepts if its local X/Z magnitude is within the capsule's own
- *     `radius + threshold`.
- *   - bottom cap: same idiom, only attempted if `segDelta.y >= 0`
- *     (moving upward), against `extentMin.y`.
- * If neither cap test commits, falls back to a direct "is `posB` itself
- * already inside the capsule" test: `posB`'s full 3D distance from the
- * local origin under `radius + threshold`, AND `posB.y` strictly inside
- * `(extentMin.y, extentMax.y)`.
- *
- * Real struct/field names beyond the confirmed offsets are unconfirmed.
- * NonMatching: the cap-plane crossings go through CrossesCapPlane (the
- * same plane-as-4-floats form as game/TestVerticalProbeVsActor.c),
- * with SubVec/ScaleAddVec/DotVec for the delta, hit point and |posB|^2.
- * threshold/topBand are read after the setup calls and posA/posB are
- * addressed off `record` at every use, as retail does. The Y bounds of the
- * final containment test are inclusive. Remaining gap: stack frame layout
- * (retail overlaps the plane and hit temporaries) and instruction
- * scheduling around the early-out.
- *
- * Found and fixed a real bug while landing this: game/TestPointVsActor.c's
- * own local `record` scratch buffer was undersized (0x1c bytes) for what
- * this function actually writes into it (posA/posB at +0xb8..+0xcf).
- */
-s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
-    Actor *n = (Actor *) node;
-    AlignedMtx44 mtx;
-    f32 threshold;
-    f32 topBand;
-    f32 radiusPlusThresh;
+s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 yPad) {
+    Vec quad[8] __attribute__((aligned(16))); /* the node's 8 world corners: [0]-[3] the top face, [4]-[7] the bottom */
+    u8 scratch[0x40] __attribute__((aligned(16)));
+    Actor *ref = refPos;
+    Vec *p = pos;
+    f32 posY;
     f32 radiusSq;
-    Vec delta;
-    Vec hit;
+    f32 *cur;
+    s32 i;
 
-    BuildNodeWorldToLocalMtx(mtx.m, node);
-    TransformPoints(mtx.m, rec->transformedPoints, rec->srcPoints, 2);
+    BuildNodeWorldAabbCorners(quad, node, scratch);
+    posY = p->y;
+    radiusSq = radius * radius;
 
-    /* threshold/topBand deliberately read fresh here, AFTER the 2 setup
-     * calls above, and posA/posB addressed directly off `rec` at every
-     * use rather than through pointer locals, as retail does. */
-    threshold = rec->threshold;
-    topBand = n->extentMax.y - kCapBandSlack;
-
-    if (((rec->transformedPoints[1].y - threshold) > topBand && (rec->transformedPoints[0].y - threshold) > topBand) ||
-        ((rec->transformedPoints[1].y + threshold) < n->extentMin.y && (rec->transformedPoints[0].y + threshold) < n->extentMin.y)) {
+    if ((kCapBandSlack + posY) > quad[0].y ||
+        (posY + yPad) < quad[4].y) {
         return 0;
     }
 
-    SubVec(&delta, &rec->transformedPoints[1], &rec->transformedPoints[0]);
-    radiusPlusThresh = g_scene->shapeTable->entries[n->shapeIndex].shape->radius + threshold;
+    cur = (f32 *) quad;
+    for (i = 0; i < 4; i++, cur += 3) {
+        f32 *next = (i < 3) ? cur + 3 : (f32 *) quad;
+        f32 edgeX = next[0] - cur[0];
+        f32 edgeZ = next[2] - cur[2];
+        f32 refOffX, refOffZ;
+        f32 posOffX, posOffZ;
+        f32 dX, dZ;
+        f32 edgeLenSq;
+        f32 proj;
 
-    radiusSq = radiusPlusThresh * radiusPlusThresh;
+        if (edgeX == kSegmentIntersectZero && edgeZ == kSegmentIntersectZero) {
+            continue;
+        }
 
-    if (CrossesCapPlane(kSegmentIntersectOne, -n->extentMax.y, &delta, &rec->transformedPoints[0], &hit) &&
-        (hit.x * hit.x + hit.z * hit.z) < radiusSq) {
-        return 1;
+        {
+            f32 refZ = ref->pos.z;
+            f32 refX = ref->pos.x;
+            f32 cross;
+
+            refOffX = refX - cur[0];
+            refOffZ = refZ - cur[2];
+            cross = edgeX * refOffZ + (-edgeZ) * refOffX;
+            if (cross < kSegmentIntersectZero) {
+                continue;
+            }
+        }
+
+        posOffX = p->x - cur[0];
+        posOffZ = p->z - cur[2];
+        edgeLenSq = edgeX * edgeX + edgeZ * edgeZ;
+        proj = edgeX * posOffX + edgeZ * posOffZ;
+
+        dX = posOffX;
+        dZ = posOffZ;
+        if (proj < kSegmentIntersectZero ||
+            (proj > edgeLenSq && (dX = p->x - next[0], dZ = p->z - next[2], 1))) {
+            /* before-start (proj<0, corner=cur) or past-end (proj>edgeLenSq,
+             * corner=next): the push direction/magnitude is corner-relative
+             * (scaled by 1/|d| against the corner, radius*invDist minus the
+             * small constant), but the time-of-impact projection (*outT*)
+             * uses the SAME edge-unit-normal as the interior case (1/edgeLen,
+             * not 1/|d|) dotted against the ORIGINAL cur-relative
+             * refOffX/refOffZ/posOff - retail never recomputes a
+             * corner-relative refOff, it reuses the one already computed
+             * once per edge above.
+             *
+             * CORRECTED (this session, was a real bug): a full instruction
+             * cross-check against ground-truth disasm (0x800B4D38+0x158-
+             * 0x214) found this port had been using invDist (the
+             * corner-distance reciprocal) for nX/nZ here, AND recomputing
+             * refOffCX/refOffCZ relative to the dynamic corner (cX/cZ)
+             * instead of cur - both wrong. Retail literally computes TWO
+             * separate reciprocal-sqrts in this branch: one from edgeLenSq
+             * (for nX/nZ, feeding dist/projRef/outT) and one from distSq
+             * (for pushScale only) - confirmed via 2 independent parallel
+             * rsqrte+3x-Newton-Raphson refinement chains in the real disasm,
+             * one per input. This bug only produced a wrong result in the
+             * past-end case (corner=next) - in the before-start case
+             * (corner=cur) the corner-relative refOff coincidentally equaled
+             * the real cur-relative one, masking half the bug there. */
+            f32 distSq = dX * dX + dZ * dZ;
+
+            if (distSq < radiusSq) {
+                f32 invLen = FastInvSqrt(edgeLenSq);
+                f32 invDist = FastInvSqrt(distSq);
+                f32 pushScale = radius * invDist - kSegmentIntersectOne;
+                f32 nX = -edgeZ * invLen;
+                f32 nZ = edgeX * invLen;
+                f32 projRef = nX * refOffX + nZ * refOffZ;
+                f32 dist = nX * dX + nZ * dZ;
+
+                *outT = (projRef - radius) / (projRef - dist);
+                p->x += dX * pushScale;
+                p->z += dZ * pushScale;
+                return 1;
+            }
+        } else {
+            /* interior: closest feature is the edge's own line, use its unit normal */
+            f32 invLen = FastInvSqrt(edgeLenSq);
+            f32 nX = -edgeZ * invLen;
+            f32 nZ = edgeX * invLen;
+            f32 dist = nX * posOffX + nZ * posOffZ;
+
+            if (dist < radius) {
+                f32 projRef = nX * refOffX + nZ * refOffZ;
+
+                *outT = (projRef - radius) / (projRef - dist);
+                p->x += nX * (radius - dist);
+                p->z += nZ * (radius - dist);
+                return 1;
+            }
+        }
     }
 
-    if (CrossesCapPlane(kBottomCapNormalY, n->extentMin.y, &delta, &rec->transformedPoints[0], &hit) &&
-        (hit.x * hit.x + hit.z * hit.z) < radiusSq) {
-        return 1;
+    return 0;
+}
+
+/* already landed as Vec3NormalizeH (game/Vec3NormalizeH.c): normalizes a
+ * Vec3 in place, void return - but every caller in this cluster (see also
+ * game/OpSpawnActorFromDirectionVector.c) reuses the pre-normalize magnitude retail leaves
+ * sitting in f1 right before the real `blr`, hence the `f32`-returning
+ * extern here instead of the real `void` signature. */
+
+/* still undecompiled: 3D distance sqrt(x^2+y^2+z^2) via rsqrte+Newton-
+ * Raphson refine, then *lenSq to recover sqrt - see game/ResolveCircleOverlapXZ.c. */
+
+/**
+ * @note Address: 0x800B4A04
+ * @note Size: 0x334
+ * @note Match: 89.44% (fuzzy)
+ *
+ * Per-candidate sweep-vs-capsule collision resolve, one of the 3 shape
+ * tests game/ResolveActorSweepCollision.c's driver dispatches into (sibling of
+ * game/TestSweepVsFacePlaneAndPolygonWithThreshold.c's face/polygon test and game/ResolveSweepVsQuadFootprint.c). `self`
+ * is the same octree/shape "node" struct family as game/FindNearestSteppableNodeY.c/
+ * game/QueryCollisionTreeRange.c (flags @0x10, shapeIndex @0x14, heightBot @0x24,
+ * heightTop @0x30, position Vec3 @0x38/0x3c/0x40); `other` is the moving
+ * actor's own sweep record (facing/velocity direction Vec3 @0x10/0x14/
+ * 0x18, running best-time-of-impact accumulator @0xc, "which node hit"
+ * pointer @0x8, previous position Vec3 @0x28/0x2c/0x30, current position
+ * Vec3 @0x34/0x38/0x3c, contact-point output Vec3 @0x154/0x158/0x15c -
+ * same accumulator convention as TestSweepVsFacePlaneAndPolygonWithThreshold.c's `record->0xc`).
+ *
+ * 1. Early-out unless `other`'s current Y overlaps `self`'s
+ *    [heightBot, heightTop] band (plus `farg1` padding) - same style of
+ *    band test as ResolveCircleOverlapXZ.c's Y check.
+ * 2. Looks up `self`'s shape (`g_scene->shapeTable->entries[self->
+ *    shapeIndex].shape`) and tests the ground-plane
+ *    (Y=0) delta from `self` to `other`'s current position against it via
+ *    the now-landed game/ComputeDistanceHelpers.c's ComputeXZDistance,
+ *    compared directly against the shape's own radius field
+ *    (`shape->radius`) plus `farg0` (`threshold`) at THIS call site -
+ *    CORRECTED a real bug found while landing that dependency: an earlier
+ *    pass's guess had passed the shape as a 2nd argument (as if the
+ *    radius gating happened INSIDE the callee); ground-truth disasm of
+ *    ComputeXZDistance's own body proves it's a real 1-arg pure length
+ *    function (r4 never read) - the radius comparison has always
+ *    genuinely happened here, at the call site, not inside the callee.
+ * 3. If `canStepUp` is set and `self`'s flags have bit 0x100 (a "steppable"
+ *    flag, matching the same bit tested by other functions in this
+ *    cluster), and `other` is close enough to `self`'s top to step onto
+ *    it, nudges `other`'s Y up onto the ledge, re-derives the cached
+ *    `delta0` (other's position minus the querying object's position) and
+ *    returns 0 (a "step up instead of colliding" escape).
+ * 4. Otherwise, takes the Y-flattened direction `delta0`, normalizes it
+ *    (NormalizeVec3 doubles as the pre-normalize magnitude, see
+ *    game/OpSpawnActorFromDirectionVector.c), rejects the offset from
+ *    `other`'s previous position to `self` against it to get the
+ *    perpendicular distance, and solves the swept-circle half-chord against
+ *    `shape->radius + threshold`. The along-track coordinate for the chord
+ *    is measured from `other`'s CURRENT position. On improving the running
+ *    best fraction it commits: `winnerNode`, and the contact point on the
+ *    capsule's surface (the XZ offset from `self` to `other`, rescaled to
+ *    the padded radius, around `self`'s position).
+ *
+ * NonMatching: the paired-single structure follows retail (SubVec/SubVecXZ/
+ * RejectVec/DotVec/ScaleVec); the remaining gap is stack layout and
+ * register numbering of the temporaries.
+ */
+s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
+    Actor *nodeSelf = (Actor *) self;
+    SweepQueryContext *ctx = (SweepQueryContext *) other;
+    f32 dist;
+    Vec delta1;
+    ShapeRecord *shape;
+
+    if ((kCapBandSlack + ctx->srcPoints[1].y) > (nodeSelf->pos.y + nodeSelf->extentMax.y) ||
+        (ctx->srcPoints[1].y + yPad) < (nodeSelf->pos.y + nodeSelf->extentMin.y)) {
+        return 0;
     }
 
-    if (DotVec(&rec->transformedPoints[1], &rec->transformedPoints[1]) < radiusSq) {
-        f32 posBy = rec->transformedPoints[1].y;
+    /* The shape pointer is taken before ComputeXZDistance but its radius is
+     * only read after it, as retail does. */
+    shape = g_scene->shapeTable->entries[nodeSelf->shapeIndex].shape;
 
-        if (posBy <= n->extentMax.y && posBy >= n->extentMin.y) {
+    SubVecXZ(&delta1, &ctx->srcPoints[1], &nodeSelf->pos);
+    dist = ComputeXZDistance(&delta1.x);
+    if (!(dist < shape->radius + threshold)) {
+        return 0;
+    }
+
+    if (canStepUp != 0 && (nodeSelf->flags & ACTOR_FLAG_STEPPABLE)) {
+        f32 freshOtherY = ctx->srcPoints[1].y;
+        f32 overlap = (nodeSelf->pos.y + nodeSelf->extentMax.y) - freshOtherY;
+
+        if (overlap < kSweepMaxStepUp) {
+            ctx->srcPoints[1].y = overlap + freshOtherY;
+            SubVec(&ctx->delta0, &ctx->srcPoints[1], &((Actor *) ctx->self)->pos);
+            return 0;
+        }
+    }
+
+    {
+        Vec delta3;
+        Vec projVec;
+        Vec delta2;
+        Vec dir;
+        Vec perp;
+        f32 mag;
+        f32 proj;
+        f32 perpDist;
+        f32 chordHalf;
+        f32 radius;
+        f32 t;
+
+        SubVec(&delta2, &nodeSelf->pos, &ctx->srcPoints[0]);
+        delta2.y = kSegmentIntersectZero;
+
+        dir = ctx->delta0;
+        dir.y = kSegmentIntersectZero;
+        mag = NormalizeVec3(&dir);
+
+        RejectVec(&perp, &projVec, &delta2, &dir);
+        perpDist = ComputeDistance3D(&perp.x);
+
+        SubVec(&delta3, &nodeSelf->pos, &ctx->srcPoints[1]);
+        delta3.y = kSegmentIntersectZero;
+        proj = DotVec(&delta3, &dir);
+
+        radius = shape->radius + threshold;
+        chordHalf = FastSqrt(radius * radius - perpDist * perpDist);
+        t = (chordHalf - proj) / mag;
+
+        if (t < ctx->bestFraction) {
+            ctx->bestFraction = t;
+            ctx->winnerNode = self;
+            ScaleVec(&delta1, &delta1, (shape->radius + threshold) / dist);
+            ctx->contactPoint.x = nodeSelf->pos.x + delta1.x;
+            ctx->contactPoint.y = ctx->srcPoints[1].y;
+            ctx->contactPoint.z = nodeSelf->pos.z + delta1.z;
             return 1;
         }
     }
@@ -2910,34 +2517,382 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
     return 0;
 }
 
-/* Whether the segment from rec->transformedPoints[0] to [1] ends within
- * rec->threshold in front of the face (first vertex `face[1]`, plane
- * `normal`) and its end, dropped onto the plane, lies inside the face. */
-static inline s32 SegmentHitsFace(SweepQueryContext *rec, Vec *vertices, u16 *face, Vec *normal) {
+/* Shared 3x3-identity-style axis table, also used elsewhere (e.g.
+ * game/KeroNatives_80028B24.c) for axis-angle rotation as
+ * {Xaxis, Yaxis, Zaxis} = {1,0,0},{0,1,0},{0,0,1}. Confirmed via direct
+ * byte read of orig/GKREB2/sys/main.dol @ 0x80166450:
+ * 3f800000 00000000 00000000 | 00000000 3f800000 00000000 | 00000000 00000000 3f800000. */
+
+/**
+ * @note Address: 0x800B4620
+ * @note Size: 0x3E4
+ * @note Match: 97.91% (fuzzy)
+ *
+ * Tests the sweep in `rec` (transformedPoints) against one face of a mesh
+ * as a circle of radius `threshold`: the sweep's start must be in front of
+ * the plane and its end less than `threshold` in front of it, and the end,
+ * dropped onto the plane, must lie inside the face, where an edge that
+ * runs mostly along world Y may be missed by up to `threshold`. Two
+ * candidates are tried: the end itself and the end raised by
+ * kSweepCandidateOffsetScale along g_unitAxes[1] (whose homogeneous lane
+ * also adds that scale to its dot); when both pass, the one with the
+ * smaller dot wins. A hit earlier than rec->bestFraction records its
+ * fraction and writes the push `normal * (threshold - dotB)` (y zeroed) to
+ * rec->delta.
+ *
+ * NonMatching: register allocation.
+ */
+s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *vertices, u16 *face, Vec *normal, f32 threshold) {
     s32 count = face[0];
     u16 *idxArr = face + 1;
-    Vec proj;
-    Vec delta;
+    f32 *n = &normal->x;
+    Vec cand[2];
+    Vec deltaA;
+    Vec push;
+    f32 dots[2];
     f32 dotA, dotB;
+    f32 thresholdSq;
     s32 axis, axisA, axisB;
+    s32 mask;
+    s32 i;
+    f32 t;
 
-    SubVec(&delta, &rec->transformedPoints[0], &vertices[face[1]]);
-    dotA = DotVec(&delta, normal);
+    SubVec(&deltaA, &rec->transformedPoints[0], &vertices[face[1]]);
+    dotA = DotVec(&deltaA, normal);
     if (dotA < kSegmentIntersectZero) {
         return 0;
     }
 
-    SubVec(&delta, &rec->transformedPoints[1], &vertices[idxArr[0]]);
-    dotB = DotVec(&delta, normal);
-    if (dotB > rec->threshold) {
+    /* Candidate 0: the sweep's end. Candidate 1: the end raised along
+     * g_unitAxes[1] by kSweepCandidateOffsetScale; its dot also carries
+     * that scale as the homogeneous w lane of the offset. */
+    SubVec(&cand[0], &rec->transformedPoints[1], &vertices[idxArr[0]]);
+    ScaleAddVec(&cand[1], &g_unitAxes[1], kSweepCandidateOffsetScale, &cand[0]);
+    dots[0] = DotVec(&cand[0], normal);
+    dots[1] = DotVec(&cand[1], normal);
+
+    mask = (dots[0] < threshold) | ((dots[1] < threshold) << 1);
+    if (mask != 0) {
+        thresholdSq = threshold * threshold;
+        deltaA.x = fabsf(n[0]);
+        deltaA.y = fabsf(n[1]);
+        deltaA.z = fabsf(n[2]);
+
+        if (deltaA.x > deltaA.y) {
+            axis = (deltaA.x > deltaA.z) ? 0 : 2;
+        } else if (deltaA.y > deltaA.z) {
+            axis = 1;
+        } else {
+            axis = 2;
+        }
+
+        if (n[axis] > kSegmentIntersectZero) {
+            axisB = g_planeAxisPairs[axis * 2 + 0];
+            axisA = g_planeAxisPairs[axis * 2 + 1];
+        } else {
+            axisA = g_planeAxisPairs[axis * 2 + 0];
+            axisB = g_planeAxisPairs[axis * 2 + 1];
+        }
+
+        cand[0] = rec->transformedPoints[1];
+        ScaleAddVec(&cand[1], &g_unitAxes[1], kSweepCandidateOffsetScale, &cand[0]);
+
+        for (i = 0; i < 2; i++) {
+            if (mask & (1 << i)) {
+                f32 *pos = &cand[i].x;
+                f32 posB_ = pos[axisB];
+                f32 posA_ = pos[axisA];
+                f32 *last = &vertices[idxArr[count - 1]].x;
+                s32 j;
+
+                for (j = 0; j < count; j++) {
+                    f32 *cur = &vertices[idxArr[j]].x;
+                    f32 dB = posB_ - last[axisB];
+                    f32 dA = posA_ - last[axisA];
+                    f32 edgeB = cur[axisB] - last[axisB];
+                    f32 edgeA = cur[axisA] - last[axisA];
+                    f32 cross = -dB * edgeA + dA * edgeB;
+
+                    last = cur;
+                    if (cross > kSegmentIntersectZero) {
+                        /* Outside this edge: survive only within `threshold` of it,
+                         * and only for an edge running mostly along world Y. */
+                        if (axis != 1) {
+                            if (axisB == 1) {
+                                if (fabsf(edgeB) > fabsf(edgeA)
+                                    && cross * cross < thresholdSq * (edgeB * edgeB + edgeA * edgeA)) {
+                                    continue;
+                                }
+                            } else if (axisA == 1) {
+                                if (fabsf(edgeA) > fabsf(edgeB)
+                                    && cross * cross < thresholdSq * (edgeB * edgeB + edgeA * edgeA)) {
+                                    continue;
+                                }
+                            }
+                        }
+                        mask &= ~(1 << i);
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (mask != 0) {
+            if (mask == 3) {
+                mask = (dots[0] < dots[1]) ? 0 : 1;
+            } else {
+                mask = mask - 1;
+            }
+            dotB = dots[mask];
+
+            t = (dotA - threshold) / (dotA - dotB);
+            if (t < rec->bestFraction) {
+                rec->bestFraction = t;
+                push.x = n[0];
+                push.y = kSegmentIntersectZero;
+                push.z = n[2];
+                ScaleVec(&rec->delta, &push, threshold - dotB);
+                return 1;
+            }
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @note Address: 0x800B44E8
+ * @note Size: 0x138
+ * @note Match: 98.33% (fuzzy)
+ *
+ * For each of `count` candidates in `array` (skipping NULL entries, `self`,
+ * and any candidate whose own `+0x10` flags word HAS bit 0x20000000 set),
+ * tests whether `point`'s Y falls within a band around candidate->0x3c
+ * (from candidate->0x3c up to candidate->0x3c + candidate->0x74->0x128),
+ * and whether the XZ-plane distance between `point` and candidate (fields
+ * at +0x38/+0x40) is less than `candidate->0x74->0x80 + x` - if both
+ * hold, pushes `point` away from the candidate along the XZ delta,
+ * scaled by the overlap ratio (classic "resolve circle overlap" collision
+ * response). Ground-plane only (Y forced to kSegmentIntersectZero/0.0f before the
+ * distance call - ComputeDistance3D is a generic 3D-distance helper, every
+ * caller in this cluster zeroes Y to get an XZ-only result, matching
+ * SegmentHitsPlane/TestPointWithinScaledRadiusOfAabb/TestAabbAgainstFrustum's own ground-plane
+ * convention). `x`/`y` are per-call tuning values (push-radius grow and
+ * Y-band grow respectively). Void - no return value in the real disasm.
+ * Real struct/field names beyond the confirmed offsets are unconfirmed.
+ * NonMatching, 17/312 bytes: real logic and control flow fully match
+ * (confirmed via full instruction diff, including branch shapes for
+ * every comparison) - the sole residual is `x`/`y` landing in f29/f30
+ * instead of retail's f30/f31 (a non-volatile FP register-numbering
+ * tie-break, same class as SegmentHitsPlane's/TestAabbAgainstFrustum's own
+ * documented cases; declaration-order swaps that fixed those didn't move
+ * this one). Re-confirmed via a real decomp-permuter run (base score 3155,
+ * 10,285 iterations, -j 20, genetic mode - the earlier "tooling snag" no
+ * longer applies now that permuter_new.py auto-wraps this file's asm{}
+ * blocks): the ONLY score improvement found (2725, discovered 7 times
+ * independently) is a broken candidate that deletes `lo = *(f32*)(cand+0x3c);`
+ * and inlines the read into the `if` condition, leaving the later
+ * `hi = lo + ...` read an uninitialized `lo` - confirmed broken by
+ * inspection, not landed. The real gap is a 3-way cyclic rotation among
+ * x/y/pushFactor's non-volatile FPR assignment (retail: x=f30, y=f31,
+ * pushFactor=f29; ours: x=f29, y=f30, pushFactor=f31) - a coordinated
+ * multi-site register reassignment that random/genetic single-statement
+ * mutation can't reach; a genuine plateau, not a tooling gap.
+ */
+void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, void *self, void *point) {
+    void **arr = (void **) array;
+    Vec *pt = point;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        Actor *cand = arr[i];
+        RenderSlotExtraData *nested;
+        f32 pushFactor;
+        f32 delta[3] __attribute__((aligned(8)));
+        f32 dist;
+        f32 py, lo, hi, combined;
+
+        if (cand == NULL) {
+            continue;
+        }
+        if (cand == self) {
+            continue;
+        }
+        if ((cand->flags & 0x20000000) != 0) {
+            continue;
+        }
+
+        py = pt->y;
+        lo = cand->pos.y;
+        nested = cand->extraData;
+        if (py + y > lo) {
+            hi = lo + nested->height;
+            if (py < hi) {
+                ComputeDeltaXZ(delta, pt, &cand->pos);
+                delta[1] = kSegmentIntersectZero;
+
+                dist = ComputeDistance3D(delta);
+
+                combined = nested->modelScale + x;
+                if (dist < combined) {
+                    pushFactor = combined / dist;
+
+                    ApplyPushXZ(pt, delta, pushFactor, &cand->pos);
+                }
+            }
+        }
+    }
+}
+
+/* point.xz = candXZ + delta.xz * scale (point.y left untouched) */
+static void ApplyPushXZ(register void *point, register void *delta, register f32 scale, register void *candXZ) {
+    register f32 py;
+#ifdef __MWERKS__ // clang-format off
+    ASM {
+        psq_l    f3, 0(delta), 0, 0
+        psq_l    f1, 0(candXZ), 0, 0
+        psq_l    f2, 8(delta), 1, 0
+        psq_l    f0, 8(candXZ), 1, 0
+        lfs      py, 4(point)
+        ps_madds0 f3, f3, scale, f1
+        ps_madds0 f2, f2, scale, f0
+        psq_st   f3, 0(point), 0, 0
+        psq_st   f2, 8(point), 1, 0
+        stfs     py, 4(point)
+    }
+#endif // clang-format on
+}
+
+ /* still undecompiled: 3D distance sqrt(x^2+y^2+z^2) via rsqrte+Newton-Raphson refine, then *lenSq to recover sqrt */
+
+/* delta = a - b (paired-single, x/y then z/pad - same idiom as
+ * ComputeVec4Delta in game/fn_80025F50.c). Caller passes a
+ * pre-offset pointer for `b` so both reads line up at +0/+8. */
+static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b) {
+#ifdef __MWERKS__ // clang-format off
+    ASM {
+        psq_l    f3, 0(a), 0, 0
+        psq_l    f0, 0(b), 0, 0
+        psq_l    f2, 8(a), 1, 0
+        ps_sub   f3, f3, f0
+        psq_l    f1, 8(b), 1, 0
+        ps_sub   f2, f2, f1
+        psq_st   f3, 0(dst), 0, 0
+        psq_st   f2, 8(dst), 1, 0
+    }
+#endif // clang-format on
+}
+
+/**
+ * @note Address: 0x800B3F90
+ * @note Size: 0x558
+ * @note Match: 90.82% (fuzzy)
+ *
+ * Tests a vertical probe at `pos` against `node` by its shape (the low two
+ * flag bits): the probe is a segment from `pos.y + threshold` down to
+ * `pos.y - 1`, moved into the node's local space. Boxes (0 and 1) and
+ * capsules (3) test the segment against the top plane (CrossesTopPlane);
+ * a box then also needs the crossing point inside its top face and a
+ * capsule inside its radius. A sphere (2) solves the segment against the
+ * sphere's quadratic, reusing the probe's far end as the centre. On a hit
+ * the contact point in `out` (which also holds the local-space point while
+ * it is being tested) is moved back to world space and 1 is returned.
+ * `self` is never read. Sphere hits write `out` unconditionally; the plane
+ * cases skip the write when `out` is NULL.
+ *
+ * NonMatching: retail allocates the delta and probe pairs to f4-f7 (ours
+ * f3-f6) and keeps the plane's 0.0f in f3; it also shares one stack slot
+ * for the box and capsule cases' planes and schedules the sphere case's
+ * shape lookup earlier.
+ */
+s32 TestVerticalProbeVsActor(Actor *node, Actor *self, Vec *pos, Vec *out, f32 threshold) {
+    Vec probes[2];
+    Vec delta;
+    AlignedMtx44 mtx;
+    s32 hit = 0;
+
+    probes[0].x = pos->x;
+    probes[0].y = pos->y + threshold;
+    probes[0].z = pos->z;
+    probes[1].x = pos->x;
+    probes[1].y = pos->y - kSegmentIntersectOne;
+    probes[1].z = pos->z;
+
+    BuildNodeWorldToLocalMtx(mtx.m, node);
+    TransformPoints(mtx.m, probes, probes, 2);
+    SubVec(&delta, &probes[1], &probes[0]);
+
+    switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
+    case 0:
+    case 1:
+        if (CrossesTopPlane(node->extentMax.y, &delta, &probes[0], out)) {
+            hit = TopFaceContains(node, out);
+        }
+        break;
+    case 3:
+        if (CrossesTopPlane(node->extentMax.y, &delta, &probes[0], out)) {
+            ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+            f32 radius = shape->radius;
+            f32 x = out->x;
+            f32 z = out->z;
+
+            hit = z * z + x * x < radius * radius;
+        }
+        break;
+    case 2:
+        hit = ProbeHitsSphere(node, &probes[0], &delta, &probes[1], out);
+        break;
+    }
+
+    if (hit) {
+        BuildNodeLocalToWorldMtx(mtx.m, node);
+        TransformPoint(out, out, mtx.m);
+        return 1;
+    }
+
+    return 0;
+}
+
+/**
+ * @note Address: 0x800B3D4C
+ * @note Size: 0x244
+ * @note Match: 91.99% (fuzzy)
+ *
+ * TestSweepVsFacePlaneAndPolygon for the segment in ctx->transformedPoints
+ * (TestSweepVsFaceMesh's local-space sweep): the start is tested first,
+ * the first vertex is looked up again for the end's test, and the push
+ * goes to ctx->delta.
+ *
+ * NonMatching: register allocation.
+ */
+s32 TestSweepVsFacePlaneAndPolygonAlt(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal) {
+    s32 count = face[0];
+    u16 *idxArr = face + 1;
+    f32 *n = &normal->x;
+    Vec *v0 = &vertices[idxArr[0]];
+    Vec hit;
+    Vec delta;
+    f32 dotA, dotB, threshold;
+    s32 axis, axisA, axisB;
+
+    threshold = ctx->threshold;
+    SubVec(&delta, &ctx->transformedPoints[0], v0);
+    dotA = DotVec(&delta, normal);
+    if (dotA < -threshold) {
         return 0;
     }
 
-    ScaleAddVec(&proj, normal, -dotB, &rec->transformedPoints[1]);
+    SubVec(&delta, &ctx->transformedPoints[1], &vertices[idxArr[0]]);
+    dotB = DotVec(&delta, normal);
+    if (dotB > ctx->threshold) {
+        return 0;
+    }
 
-    axis = DominantAxis(normal);
+    ScaleAddVec(&hit, normal, -dotB, &ctx->transformedPoints[1]);
 
-    if ((&normal->x)[axis] > kSegmentIntersectZero) {
+    axis = DominantAxis((Vec *) n);
+
+    if (n[axis] > kSegmentIntersectZero) {
         axisB = g_planeAxisPairs[axis * 2 + 0];
         axisA = g_planeAxisPairs[axis * 2 + 1];
     } else {
@@ -2945,580 +2900,623 @@ static inline s32 SegmentHitsFace(SweepQueryContext *rec, Vec *vertices, u16 *fa
         axisB = g_planeAxisPairs[axis * 2 + 1];
     }
 
-    if (PointInsideFace(vertices, idxArr, count, axisA, axisB, &proj)) {
+    if (PointInsideFace(vertices, idxArr, count, axisA, axisB, &hit)) {
+        ScaleVec(&ctx->delta, normal, ctx->threshold - dotB);
+        return 1;
+    }
+    return 0;
+}
+
+/* game/TestSweepVsFacePlaneAndPolygonAlt.c, now decompiled - note its own 2nd/4th params are
+ * the face index list and face normal respectively, i.e. `face`/`faceNormal`
+ * play SWAPPED roles here versus AccumulateSweepAgainstFaceRecordList.c's call into TestSweepVsFacePlaneAndPolygon. */
+
+/**
+ * @note Address: 0x800B3C44
+ * @note Size: 0x108
+ * @note Match: 100% (fuzzy)
+ *
+ * Sibling of game/AccumulateSweepAgainstFaceRecordList.c - same walk over
+ * a collision face mesh's normals and length-prefixed face index lists,
+ * but calls TestSweepVsFacePlaneAndPolygonAlt per face instead of
+ * TestSweepVsFacePlaneAndPolygon, and returns as soon as any face matches (no
+ * accumulation pass). If `shape` is NULL, uses `b`'s own shape (its
+ * `+0x14` u16 indexes g_scene->shapeTable) - otherwise uses it
+ * directly, so callers can either pass a resolved shape or let this
+ * function resolve one from a record. Builds an orientation matrix from
+ * `b` via BuildNodeWorldToLocalMtx, transforms `ctx->srcPoints[2]` into
+ * `ctx->transformedPoints[2]` via the confirmed 4-arg TransformPoints,
+ * then stores their delta (transformedPoints[1] - transformedPoints[0])
+ * into `ctx->delta` - the same real `SweepQueryContext` (see
+ * include/game/SweepQueryContext.h) every other consumer in this
+ * cluster shares; `a` here is built the same way by an as-yet-
+ * unidentified caller. Matching (verified via elfutil.py rawdiff: obj vs
+ * src IDENTICAL) - converting the raw offset casts to real
+ * `SweepQueryContext*` field access reproduces the exact same bytes,
+ * confirmed 2026-09-19, PROVIDED the parameter itself is retyped
+ * directly (`SweepQueryContext *ctx`) rather than kept as `void*` with a
+ * separate `u8*` alias local - the alias costs a real extra `mr`
+ * register copy retail doesn't have (see the register-tiebreak skill's
+ * own parameter-vs-local retype lever). Fixed 2026-09-04 from a genuine 36-diff/4-byte-short
+ * residual (target 264 bytes, base 260) via two real source-shape
+ * changes, not a register-tie-break perturbation: (1) `faceNormal`/`face` are
+ * computed from one shared `tmp = vertices + vertexCount` temporary
+ * (`faceNormal = tmp; face = tmp + normalCount;`) instead of `face` being
+ * computed from `faceNormal` directly - retail keeps the pre-`faceNormal` sum
+ * alive in its own register and copies it into `faceNormal`'s register with an extra `mr`,
+ * which is exactly the missing instruction/4 bytes; (2) the loop is a
+ * `while` with `i++` written as its own statement between `faceNormal++`
+ * and `face += ...` (not a `for`'s implicit increment), matching
+ * retail's real relative order of those two independent updates.
+ * Once the codegen shape matched, the remaining register-permutation
+ * diffs (shape/i/face/faceNormal all sharing r26-r30 in a different order)
+ * resolved by reordering the local declarations to `faceNormal, face,
+ * vertices, i` - MWCC assigns saved registers r26-r31 by first-use scan
+ * order over that list, and this ordering happens to reproduce retail's
+ * exact assignment (vertices=r28 was already stable across every
+ * permutation tried; shape/i/face/faceNormal were not).
+ */
+s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *b, ShapeRecord *shape) {
+    Vec *faceNormal;
+    u16 *face;
+    Vec *vertices;
+    s32 i;
+    AlignedMtx44 mtx;
+
+    if (shape == NULL) {
+        ShapeTable *table = g_scene->shapeTable;
+        u16 idx = b->shapeIndex;
+        shape = table->entries[idx].shape;
+    }
+
+    BuildNodeWorldToLocalMtx(mtx.m, b);
+    TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
+
+    SubVec(&ctx->delta, &ctx->transformedPoints[1], &ctx->transformedPoints[0]);
+
+    vertices = shape->faceMesh.vertices;
+    {
+        Vec *tmp = vertices + shape->faceMesh.vertexCount;
+        faceNormal = tmp;
+        face = (u16 *) (tmp + shape->faceMesh.normalCount);
+    }
+
+    i = 0;
+    while (i < shape->faceMesh.faceCount) {
+        u16 len;
+
+        if (TestSweepVsFacePlaneAndPolygonAlt(ctx, face, vertices, faceNormal) != 0) {
+            return 1;
+        }
+
+        len = *face;
+        faceNormal++;
+        i++;
+        face += len + 1;
+    }
+
+    return 0;
+}
+
+/**
+ * @note Address: 0x800B3768
+ * @note Size: 0x4DC
+ * @note Match: 95.67% (fuzzy)
+ *
+ * The capsule kind of PushSweepEndOutOfNode: a vertical cylinder with flat
+ * caps at the node's local extentMax.y and extentMin.y, its radius from the
+ * shape table plus the sweep's threshold. Takes the sweep's points into the
+ * node's frame (the second is where the sweep ends) and, unless both are
+ * clear above or below the caps, sets `ctx->delta` to the push that moves the
+ * end out and returns 1:
+ *  - a sweep that moves (|delta|^2 over kSegmentIntersectEpsilon) first
+ *    looks for where it crosses the top cap's plane heading down and the
+ *    bottom cap's heading up; a crossing within the radius pushes along the
+ *    cap's normal, kSweepTwo times the end's depth behind the plane;
+ *  - otherwise an end that is within the radius of the origin and between
+ *    the caps is pushed back along the sweep's heading by its depth in the
+ *    radius;
+ *  - a sweep that does not move pushes an end so placed straight out from
+ *    the axis, to the radius.
+ *
+ * NonMatching: retail fuses the cap crossing's x*x + z*z into one fmadds
+ * (the same residual as TestSegmentVsCapsuleNode), keeps one fewer saved
+ * float register and orders the paired-single setup differently around the
+ * shape lookup.
+ */
+s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
+    AlignedMtx44 worldToLocal;
+    Vec hit;
+    Vec delta;
+    Plane plane;
+    f32 threshold;
+    f32 topBand;
+    f32 reach;
+    f32 reachSq;
+    f32 lenSq;
+
+    BuildNodeWorldToLocalMtx(worldToLocal.m, node);
+    TransformPoints(worldToLocal.m, ctx->transformedPoints, ctx->srcPoints, 2);
+    threshold = ctx->threshold;
+    topBand = node->extentMax.y - kCapBandSlack;
+    if (((ctx->transformedPoints[1].y - threshold) > topBand && (ctx->transformedPoints[0].y - threshold) > topBand)
+        || ((ctx->transformedPoints[1].y + threshold) < node->extentMin.y
+            && (ctx->transformedPoints[0].y + threshold) < node->extentMin.y)) {
+        return 0;
+    }
+    reach = g_scene->shapeTable->entries[node->shapeIndex].shape->radius + threshold;
+    SubVec(&delta, &ctx->transformedPoints[1], &ctx->transformedPoints[0]);
+    reachSq = reach * reach;
+    if (DotVec(&delta, &delta) > kSegmentIntersectEpsilon) {
+        MakeCapPlane(&plane, kSegmentIntersectOne, -node->extentMax.y);
+        if (CrossesPlane(&plane, &delta, &ctx->transformedPoints[0], &hit) && (hit.x * hit.x + hit.z * hit.z) < reachSq) {
+            ScaleVec(&ctx->delta, &plane.normal,
+                     kSweepTwo * -(plane.d + DotVec(&plane.normal, &ctx->transformedPoints[1])));
+            return 1;
+        }
+        MakeCapPlane(&plane, kBottomCapNormalY, node->extentMin.y);
+        if (CrossesPlane(&plane, &delta, &ctx->transformedPoints[0], &hit) && (hit.x * hit.x + hit.z * hit.z) < reachSq) {
+            ScaleVec(&ctx->delta, &plane.normal,
+                     kSweepTwo * -(plane.d + DotVec(&plane.normal, &ctx->transformedPoints[1])));
+            return 1;
+        }
+        lenSq = DotVec(&ctx->transformedPoints[1], &ctx->transformedPoints[1]);
+        if (lenSq < reachSq && ctx->transformedPoints[1].y <= node->extentMax.y
+            && ctx->transformedPoints[1].y >= node->extentMin.y) {
+            NormalizeVec3(&delta);
+            ScaleVec(&ctx->delta, &delta, -(reach - FastSqrt(lenSq)));
+            return 1;
+        }
+    } else {
+        lenSq = DotVec(&ctx->transformedPoints[1], &ctx->transformedPoints[1]);
+        if (lenSq < reachSq && ctx->transformedPoints[1].y <= node->extentMax.y
+            && ctx->transformedPoints[1].y >= node->extentMin.y) {
+            hit.x = ctx->transformedPoints[1].x;
+            hit.y = kSegmentIntersectZero;
+            hit.z = ctx->transformedPoints[1].z;
+            ScaleVec(&ctx->delta, &hit, reach / ComputeDistance3D(&hit.x));
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x800B32D0
+ * @note Size: 0x498
+ * @note Match: 99.06% (fuzzy)
+ *
+ * Whether the point `to`, taken `radius` thick, is inside `node`, and if so
+ * moves it out along the way of least depth. `from` is where the sweep that
+ * brought `to` here started (only the meshes and the capsule look at it).
+ * The depth vector is made by what `node` is: a render slot with skinned
+ * mesh records (TestSweepVsSkinnedMeshEntry), a face node or a node with
+ * face meshes flagged 0x20 (TestSweepVsFaceMesh, each of them until one is hit), a
+ * capsule (PushPointOutOfCapsule), a sphere (pushed straight away from its centre to
+ * its shape radius plus `radius`, the one kind that skips the node's frame)
+ * or a box. The box takes `to` into its frame and, if it is within `radius`
+ * of all six faces (g_nodeOutsidePlanes, patched with the node's extents),
+ * pushes it out of the face it is nearest to. The mesh, capsule and box
+ * pushes are turned back out of the node's frame before they are added to
+ * `to`.
+ *
+ * NonMatching: float register numbering in the sphere's push and the
+ * constants loaded at the top (the earlier retail registers are f2/f0 where
+ * this takes f0/f1); the instructions are all there.
+ */
+BOOL PushSweepEndOutOfNode(Actor *node, Actor *self, Vec *from, Vec *to, f32 radius) {
+    Vec offset;
+    AlignedMtx44 localToWorld;
+    SweepQueryContext ctx;
+    s32 hit = 0;
+    ShapeRecord *mesh;
+
+    ctx.self = self;
+    ctx.threshold = radius;
+    ctx.srcPoints[0] = *from;
+    ctx.srcPoints[1] = *to;
+    ctx.winnerNode = NULL;
+    ctx.bestFraction = kCollisionFltMax;
+    ctx.delta0.z = ctx.delta0.y = ctx.delta0.x = kSegmentIntersectZero;
+    if (node->treeState == 4 && (((RenderSlotExtraData *) node->extraData)->link->flags & 1)) {
+        hit = TestSweepVsSkinnedMeshEntry(&ctx, node, ((RenderSlotExtraData *) node->extraData)->link);
+    } else if (node->flags & ACTOR_FLAG_FACE) {
+        hit = TestSweepVsFaceMesh(&ctx, node, NULL);
+    } else {
+        mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, node->shapeIndex);
+        if (mesh != NULL) {
+            do {
+                if (mesh->flags & 0x20) {
+                    hit = TestSweepVsFaceMesh(&ctx, node, mesh);
+                }
+                mesh = mesh->faceMesh.next;
+            } while (hit == 0 && mesh != NULL);
+        } else {
+            switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
+            case 0:
+            case 1:
+                hit = PushPointOutOfBox(&ctx, node);
+                break;
+            case 3:
+                hit = PushPointOutOfCapsule(&ctx, node);
+                break;
+            case 2: {
+                f32 reach;
+                f32 lenSq;
+                BOOL inside;
+
+                SubVec(&offset, &ctx.srcPoints[1], &node->pos);
+                reach = g_scene->shapeTable->entries[node->shapeIndex].shape->radius + ctx.threshold;
+                lenSq = DotVec(&offset, &offset);
+                if (lenSq < reach * reach) {
+                    inside = TRUE;
+                    ScaleVec(&ctx.delta0, &offset, reach * FastInvSqrt(lenSq) - kSegmentIntersectOne);
+                } else {
+                    inside = FALSE;
+                }
+                if (inside) {
+                    AddVecInPlace(to, &ctx.delta0);
+                    return 1;
+                }
+                break;
+            }
+            }
+        }
+    }
+    if (hit != 0) {
+        BuildNodeLocalToWorldMtx(localToWorld.m, node);
+        RotatePoint(&ctx.delta0, &ctx.delta, localToWorld.m);
+        AddVecInPlace(to, &ctx.delta0);
         return 1;
     }
     return 0;
 }
 
 /**
- * @note Address: 0x800B6A0C
- * @note Size: 0x388
- * @note Match: 97.43% (fuzzy)
+ * @note Address: 0x800B30A0
+ * @note Size: 0x230
+ * @note Match: 97.21% (fuzzy)
  *
- * Tests the segment in `rec` (transformedPoints, in `node`'s local space)
- * against a collision face mesh: `node`'s own shape, or `shape` when it is
- * one of a shape table entry's face meshes. Every face is tested
- * (SegmentHitsFace); a hit makes `node` the record's winner. Returns
- * whether any face was hit.
+ * Tests the sweep from ctx->srcPoints[0] to [1] against one face of a
+ * mesh: `face` is its u16 vertex count followed by indices into
+ * `vertices`, `normal` its plane normal. The sweep's end must be no more
+ * than ctx->threshold in front of the plane and its start no more than
+ * that behind it, and the end, dropped onto the plane, must lie inside the
+ * face (PointInsideFace). On a hit writes the push `normal * (threshold -
+ * dotB)` to ctx->delta0 and returns 1.
  *
- * NonMatching: register allocation, and ours saves one more GPR.
+ * NonMatching: register allocation, and retail walks the index list
+ * through a copy of `idxArr`.
  */
-s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shape) {
-    AlignedMtx44 mtx;
-    Vec *vertices;
-    Vec *faceNormal;
-    u16 *face;
-    s32 i;
-    s32 hit;
+s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal) {
+    s32 count = face[0];
+    u16 *idxArr = face + 1;
+    f32 *n = &normal->x;
+    Vec *v0 = &vertices[idxArr[0]];
+    Vec hit;
+    Vec delta;
+    f32 dotA, dotB;
+    s32 axis, axisA, axisB;
 
-    if (shape == NULL) {
-        shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
-    }
-
-    BuildNodeWorldToLocalMtx(mtx.m, node);
-    TransformPoints(mtx.m, rec->transformedPoints, rec->srcPoints, 2);
-    SubVec(&rec->delta, &rec->transformedPoints[1], &rec->transformedPoints[0]);
-
-    if (!ClipSegmentAgainstAabbPlanes(node, rec->transformedPoints, &rec->transformedPoints[1])) {
+    SubVec(&delta, &ctx->srcPoints[1], v0);
+    dotB = DotVec(&delta, normal);
+    if (dotB > ctx->threshold) {
         return 0;
     }
 
-    vertices = shape->faceMesh.vertices;
-    faceNormal = vertices + shape->faceMesh.vertexCount;
-    face = (u16 *) (faceNormal + shape->faceMesh.normalCount);
-
-    hit = 0;
-    for (i = 0; i < shape->faceMesh.faceCount; i++) {
-        if (SegmentHitsFace(rec, vertices, face, faceNormal)) {
-            rec->winnerNode = node;
-            hit = 1;
-        }
-
-        faceNormal++;
-        face += face[0] + 1;
+    SubVec(&delta, &ctx->srcPoints[0], v0);
+    dotA = DotVec(&delta, normal);
+    if (dotA < -ctx->threshold) {
+        return 0;
     }
 
-    return hit != 0;
-}
+    ScaleAddVec(&hit, normal, -dotB, &ctx->srcPoints[1]);
 
-/**
- * @note Address: 0x800B6D94
- * @note Size: 0x24C
- *
- * Tests whether the point `pos`, padded by `threshold`, touches `node`.
- * Fills the shared segment record (self, threshold, the segment from
- * self's position at +0x38 to `pos`) that TestSegmentVsFaceNode and
- * TestSegmentVsCapsuleNode read, then:
- * - flag 0x80 (a face node): `TestSegmentVsFaceNode((SweepQueryContext *) record, node, NULL)`.
- * - a face mesh chain (`GetShapeTableFaceMeshes`): tests each
- *   mesh flagged 0x20 with `TestSegmentVsFaceNode((SweepQueryContext *) record, node, mesh)`,
- *   returning 1 on the first hit and 0 when none hits. Unlike
- *   PushSweepEndOutOfNode, a failed walk never falls through to the type tests.
- * - otherwise, by the 2-bit type in `flags`:
- *   - 0/1 (box): transforms the segment into node space
- *     (BuildNodeWorldToLocalMtx + TransformPoints) and tests `pos`'s
- *     local position against the extents, padded by `threshold`.
- *   - 2 (sphere): `|node->pos - pos|^2 < (radius * node->scale.x +
- *     threshold)^2`, with `radius` the node's shape's.
- *   - 3 (capsule): `TestSegmentVsCapsuleNode((SweepQueryContext *) record, node)`.
- */
-s32 TestPointVsActor(void *self, void *node, Vec *pos, f32 threshold) {
-    Actor *n = (Actor *) node;
-    /* The full 0x160-byte record ResolveActorSweepCollision uses; retail's
-     * 0x1C0-byte frame only fits that size, though this function touches
-     * no more than +0xCF of it. Filled through a byte view: as a
-     * SweepQueryContext the threshold store schedules earlier than retail's. */
-    u8 record[0x160] __attribute__((aligned(4)));
-    ShapeRecord *mesh;
+    axis = DominantAxis((Vec *) n);
 
-    *(void **) (record + 0x00) = self;
-    *(f32 *) (record + 0x04) = threshold;
-    /* The segment from self's position to `pos`, read by both segment
-     * tests and by the box case's TransformPoints. */
-    *(Vec *) (record + 0x28) = ((Actor *) self)->pos;
-    *(Vec *) (record + 0x34) = *pos;
-    *(s32 *) (record + 0x08) = 0;
-    *(f32 *) (record + 0x0c) = kCollisionFltMax;
-    *(f32 *) (record + 0x10) = kSegmentIntersectZero;
-    *(f32 *) (record + 0x14) = kSegmentIntersectZero;
-    *(f32 *) (record + 0x18) = kSegmentIntersectZero;
-
-    if (n->flags & 0x80) {
-        return TestSegmentVsFaceNode((SweepQueryContext *) record, node, NULL);
-    }
-
-    mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, n->shapeIndex);
-    if (mesh != NULL) {
-        do {
-            if ((mesh->flags & 0x20) &&
-                TestSegmentVsFaceNode((SweepQueryContext *) record, node, mesh) != 0) {
-                return 1;
-            }
-            mesh = mesh->faceMesh.next;
-        } while (mesh != NULL);
+    if (n[axis] > kSegmentIntersectZero) {
+        axisB = g_planeAxisPairs[axis * 2 + 0];
+        axisA = g_planeAxisPairs[axis * 2 + 1];
     } else {
-        switch (n->flags & 3) {
-        case 0:
-        case 1: {
-            Mtx44 mtx;
-            /* Transforms both segment endpoints into +0xB8/+0xC4; only
-             * `pos`'s local position is tested. */
-            Vec *localPos = (Vec *) (record + 0xc4);
+        axisA = g_planeAxisPairs[axis * 2 + 0];
+        axisB = g_planeAxisPairs[axis * 2 + 1];
+    }
 
-            BuildNodeWorldToLocalMtx(mtx, n);
-            TransformPoints(mtx, record + 0xb8, record + 0x28, 2);
-
-            if ((localPos->x + *(f32 *) (record + 0x04)) < n->extentMin.x ||
-                (localPos->x - *(f32 *) (record + 0x04)) > n->extentMax.x ||
-                (localPos->y + *(f32 *) (record + 0x04)) < n->extentMin.y ||
-                (localPos->y - *(f32 *) (record + 0x04)) > n->extentMax.y ||
-                (localPos->z + *(f32 *) (record + 0x04)) < n->extentMin.z ||
-                (localPos->z - *(f32 *) (record + 0x04)) > n->extentMax.z) {
-                return 0;
-            }
-            return 1;
-        }
-        case 3:
-            return TestSegmentVsCapsuleNode((SweepQueryContext *) record, node);
-        case 2: {
-            ShapeRecord *shape = g_scene->shapeTable->entries[n->shapeIndex].shape;
-            f32 distSq = SquareDistVec(&n->pos, (Vec *) (record + 0x34));
-            f32 radius = shape->radius * n->scale.x + *(f32 *) (record + 0x04);
-
-            s32 hit;
-
-            if (distSq < radius * radius) {
-                hit = 1;
-            } else {
-                hit = 0;
-            }
-            return hit;
-        }
-        }
+    if (PointInsideFace(vertices, idxArr, count, axisA, axisB, &hit)) {
+        ScaleVec(&ctx->delta0, normal, ctx->threshold - dotB);
+        return 1;
     }
     return 0;
 }
 
- /* half-width scale factor multiplied against `threshold` to pad the octree range
-                           * query box on every axis - unconfirmed real value. */
-
-/* Whether the sweep's end (rec->transformedPoints[1], in `node`'s local
- * space) lies within rec->threshold of `node`'s box. */
-static inline s32 SweepEndWithinBox(Actor *node, SweepQueryContext *rec) {
-    Vec *p = &rec->transformedPoints[1];
-
-    if (p->x + rec->threshold < node->extentMin.x || p->x - rec->threshold > node->extentMax.x ||
-        p->y + rec->threshold < node->extentMin.y || p->y - rec->threshold > node->extentMax.y ||
-        p->z + rec->threshold < node->extentMin.z || p->z - rec->threshold > node->extentMax.z) {
-        return 0;
-    }
-    return 1;
-}
-
 /**
- * @note Address: 0x800B6FE0
- * @note Size: 0x348
- * @note Match: 97.66% (fuzzy)
+ * @note Address: 0x800B2F74
+ * @note Size: 0x12C
+ * @note Match: 95.24% (fuzzy)
  *
- * Collects every `Actor` within `threshold` of the segment from
- * `actor`'s own cached position (`actor+0x38`, the same AABB-shaped
- * record layout as `Actor` itself - `extentMin`@0x20/`extentMax`@0x2c/
- * `pos`@0x38) to `*pos`, returning them spliced into a singly-linked
- * result list via each node's own `resultNext` field (same convention as
- * every other search in this cluster).
- *
- * Builds an axis-aligned query box from `actor`'s own `pos +/- extentMin/
- * extentMax`, padded by `threshold * kSweepTwo` on every axis, and
- * range-queries the world octree (`g_scene->poolNodeListHead`) via
- * the already-landed `QueryCollisionTreeRange` (mask `0x104`). Walks the
- * returned candidate chain (NOT the octree's own sibling `next` - the
- * `resultNext` field QueryCollisionTreeRange already spliced), skipping
- * `actor`'s own node (pointer-identity self-exclusion) and any node with
- * `ACTOR_FLAG_TABLE_ENTRY` set.
- *
- * Fills a SweepQueryContext (the whole 0x160-byte record the segment
- * tests take; an earlier cut reserved only 0xD0 bytes) once up front,
- * then per candidate:
- *   - `ACTOR_FLAG_FACE` nodes: `TestSegmentVsFaceNode(record,
- *     node, NULL)` (uses `node`'s own shape).
- *   - otherwise, looks up `node`'s face mesh chain via
- *     `GetShapeTableFaceMeshes(g_scene->shapeTable, node->
- *     shapeIndex)`; if one exists, walks it (`faceMesh.next`),
- *     testing each mesh whose flags have bit `0x20` set via
- *     `TestSegmentVsFaceNode(record, node, mesh)`, stopping at the first
- *     hit.
- *   - otherwise dispatches on `node->flags & 3` (same box/quad(0-1),
- *     sphere(2), capsule(3) convention as `TestVerticalProbeVsActor`):
- *     types 0/1 build `node`'s world-to-local matrix and transform the
- *     stashed point pair into `record+0xb8`/`record+0xc4`, then test
- *     whether the local-space `*pos` point (posB, `record+0xc4`) falls
- *     within `node`'s own `extentMin/extentMax` padded by `threshold` on
- *     each axis (a simple point-vs-padded-AABB test, `posA`/`actor->pos`
- *     is transformed too but never read back); type 3 forwards straight
- *     to `TestSegmentVsCapsuleNode`; type 2 runs the same inline
- *     `radius*node->scale.x + threshold` XZ-distance sphere test as this
- *     cluster's other type-2 branches (`TestVerticalProbeVsActor`),
- *     using the node's own world `pos`/point B directly (no local-space
- *     transform needed for a sphere).
- *
- * On any hit, splices `node` onto the accumulating result list (via
- * `resultNext`) and continues to the next candidate (no early return -
- * every matching candidate in the queried box is collected).
- *
- * NonMatching: register allocation.
+ * Sweeps `actor` from its position to `target` against the faces of
+ * `node`'s collision face mesh (ShapeFaceMesh: face normals follow the
+ * vertices, and the length-prefixed face index lists follow the normals).
+ * Every face TestSweepVsFacePlaneAndPolygon reports hit moves the end
+ * point: `hitPosOut` becomes the end plus the face's push, and later faces
+ * are tested against that. Returns 1 if any face was hit, else 0.
  */
-Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
-    f32 pad = kSweepTwo * threshold;
-    f32 boxMax[3];
-    f32 boxMin[3];
-    Actor *node;
-    Actor *result;
-    Mtx44 mtx;
+s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target, Vec *hitPosOut, f32 threshold) {
+    Scene *mgr = g_scene;
     SweepQueryContext record;
+    s32 i;
+    u16 idx;
+    u16 vertexCount;
+    u16 normalCount;
+    ShapeRecord *shape;
+    Vec *normal;
+    u16 *face;
+    Vec *vertices;
+    s32 found = 0;
 
-    boxMin[0] = actor->pos.x + actor->extentMin.x - pad;
-    boxMin[1] = actor->pos.y + actor->extentMin.y - pad;
-    boxMin[2] = actor->pos.z + actor->extentMin.z - pad;
-    boxMax[0] = actor->pos.x + actor->extentMax.x + pad;
-    boxMax[1] = actor->pos.y + actor->extentMax.y + pad;
-    boxMax[2] = actor->pos.z + actor->extentMax.z + pad;
-
-    node = QueryCollisionTreeRange(g_scene->poolNodeListHead, boxMin, boxMax, 0x104);
-    if (node == NULL) {
-        return NULL;
-    }
-
-    result = NULL;
     record.self = actor;
     record.threshold = threshold;
     record.srcPoints[0] = actor->pos;
-    record.srcPoints[1] = *pos;
-    record.winnerNode = NULL;
+    record.srcPoints[1] = *target;
     record.bestFraction = kCollisionFltMax;
-    SubVec(&record.delta0, pos, &actor->pos);
 
-    while (node != NULL) {
-        Actor *next = node->resultNext;
-        s32 hit = 0;
-
-        if (node != actor) {
-            if (node->flags & ACTOR_FLAG_TABLE_ENTRY) {
-                /* excluded entirely */
-            } else if (node->flags & ACTOR_FLAG_FACE) {
-                hit = TestSegmentVsFaceNode(&record, node, NULL);
-            } else {
-                ShapeRecord *mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, node->shapeIndex);
-
-                if (mesh != NULL) {
-                    do {
-                        if (mesh->flags & 0x20) {
-                            hit = TestSegmentVsFaceNode(&record, node, mesh);
-                        }
-                        mesh = mesh->faceMesh.next;
-                    } while (hit == 0 && mesh != NULL);
-                } else {
-                    switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
-                    case 0:
-                    case 1:
-                        BuildNodeWorldToLocalMtx(mtx, node);
-                        TransformPoints(mtx, record.transformedPoints, record.srcPoints, 2);
-                        hit = SweepEndWithinBox(node, &record);
-                        break;
-                    case 3:
-                        hit = TestSegmentVsCapsuleNode(&record, node);
-                        break;
-                    case 2: {
-                        ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
-                        f32 paddedRadius = shape->radius * node->scale.x + record.threshold;
-
-                        hit = (SquareDistVec(&node->pos, &record.srcPoints[1]) < paddedRadius * paddedRadius) ? 1 : 0;
-                        break;
-                    }
-                    }
-                }
-            }
-        }
-
-        if (hit) {
-            node->resultNext = result;
-            result = node;
-        }
-        node = next;
-    }
-
-    return result;
-}
-
-/**
- * @note Address: 0x800B7328
- * @note Size: 0x3A0
- * @note Match: 94.94% (fuzzy)
- *
- * Whether a sweep from `from` to `to`, `radius` thick, touches any node near
- * `self`. The nodes whose bounds overlap `self`'s own box (padded by
- * kCollisionQueryPad, mask 4) are walked, `self` skipped, and each tested by what
- * it is: a render slot with static mesh records against the mesh
- * (TestSweepVsStaticMeshEntry); a face node, or a node with face meshes
- * flagged 0x20, against its faces (TestSegmentVsFaceNode); otherwise by its
- * shape kind - a box (the points taken into its frame must be within
- * `radius` of its extents), a sphere (the node's distance from `to`
- * within its scaled shape radius plus `radius`) or a capsule
- * (TestSegmentVsCapsuleNode). The first node touched goes to `hitNode`.
- *
- * NonMatching: register numbering (retail keeps self, hitNode, from and to in
- * r25-r28 in that order).
- */
-s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 radius) {
-    SweepQueryContext sweep;
-    Mtx44 mtx;
-    f32 boxMax[3];
-    f32 boxMin[3];
-    Actor *node;
-    ShapeRecord *mesh;
-
-    boxMin[0] = self->pos.x + self->extentMin.x - kCollisionQueryPad;
-    boxMin[1] = self->pos.y + self->extentMin.y - kCollisionQueryPad;
-    boxMin[2] = self->pos.z + self->extentMin.z - kCollisionQueryPad;
-    boxMax[0] = self->pos.x + self->extentMax.x + kCollisionQueryPad;
-    boxMax[1] = self->pos.y + self->extentMax.y + kCollisionQueryPad;
-    boxMax[2] = self->pos.z + self->extentMax.z + kCollisionQueryPad;
-
-    node = QueryCollisionTreeRange(g_scene->poolNodeListHead, boxMin, boxMax, 4);
-    if (node == NULL) {
-        return 0;
-    }
-
-    sweep.self = self;
-    sweep.threshold = radius;
-    sweep.srcPoints[0] = *from;
-    sweep.srcPoints[1] = *to;
-    sweep.winnerNode = NULL;
-    sweep.bestFraction = kCollisionFltMax;
-    SubVec(&sweep.delta0, to, from);
-
-    for (; node != NULL; node = node->resultNext) {
-        if (node == self) {
-            continue;
-        }
-        if (node->treeState == 4 && (((RenderSlotExtraData *) node->extraData)->link->flags & 1)) {
-            if (TestSweepVsStaticMeshEntry(&sweep, node, ((RenderSlotExtraData *) node->extraData)->link)) {
-                *hitNode = node;
-                return 1;
-            }
-            continue;
-        }
-        if (node->flags & ACTOR_FLAG_TABLE_ENTRY) {
-            continue;
-        }
-        if (node->flags & ACTOR_FLAG_FACE) {
-            if (TestSegmentVsFaceNode(&sweep, node, NULL)) {
-                *hitNode = node;
-                return 1;
-            }
-            continue;
-        }
-        mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, node->shapeIndex);
-        if (mesh != NULL) {
-            do {
-                if ((mesh->flags & 0x20) && TestSegmentVsFaceNode(&sweep, node, mesh)) {
-                    *hitNode = node;
-                    return 1;
-                }
-                mesh = mesh->faceMesh.next;
-            } while (mesh != NULL);
-            continue;
-        }
-        switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
-        case 0:
-        case 1: {
-            BOOL inside;
-
-            BuildNodeWorldToLocalMtx(mtx, node);
-            TransformPoints(mtx, sweep.transformedPoints, sweep.srcPoints, 2);
-            if (sweep.transformedPoints[1].x + sweep.threshold < node->extentMin.x
-                || sweep.transformedPoints[1].x - sweep.threshold > node->extentMax.x
-                || sweep.transformedPoints[1].y + sweep.threshold < node->extentMin.y
-                || sweep.transformedPoints[1].y - sweep.threshold > node->extentMax.y
-                || sweep.transformedPoints[1].z + sweep.threshold < node->extentMin.z
-                || sweep.transformedPoints[1].z - sweep.threshold > node->extentMax.z) {
-                inside = FALSE;
-            } else {
-                inside = TRUE;
-            }
-            if (inside) {
-                *hitNode = node;
-                return 1;
-            }
-            break;
-        }
-        case 3:
-            if (TestSegmentVsCapsuleNode(&sweep, node)) {
-                *hitNode = node;
-                return 1;
-            }
-            break;
-        case 2: {
-            f32 reach = g_scene->shapeTable->entries[node->shapeIndex].shape->radius * node->scale.x + sweep.threshold;
-
-            if (SquareDistVec(&node->pos, &sweep.srcPoints[1]) < reach * reach) {
-                *hitNode = node;
-                return 1;
-            }
-            break;
-        }
-        }
-    }
-    return 0;
-}
-
- /* was fn_801404E0, now landed - see game/TransformPoint.c */
-
-/**
- * @note Address: 0x800B76C8
- * @note Size: 0x148
- * @note Match: 92.94% (fuzzy)
- *
- * `b`'s own `+0x3c` field (Y) must lie within `a`'s Y band,
- * `[a->0x24 + a->0x3c, a->0x30 + a->0x3c]` (returns 0 immediately if it is
- * above the top or below the bottom). Builds a matrix from `a` via
- * BuildNodeWorldToLocalMtx and transforms `b+0x38` through it via the
- * 3-arg TransformPoint into a local point. `a`'s shape is a collision face
- * mesh (same normal/face co-iteration idiom as
- * AccumulateSweepAgainstFaceRecordList.c/TestSweepVsFaceMesh.c). For each face,
- * dot-products the delta from the face's first vertex to the point against
- * the face normal (SubVec/DotVec) - if the result is negative for even one
- * face, returns 0 immediately. Returns 1 only if every face's dot is
- * non-negative.
- *
- * NonMatching: register allocation, and retail uses a counted loop for the
- * face walk.
- */
-s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
-    Actor *a1 = (Actor *) a;
-    Actor *b1 = (Actor *) b;
-    ShapeTable *table = g_scene->shapeTable;
-    u16 idx = a1->shapeIndex;
-    ShapeRecord *shape = table->entries[idx].shape;
-    f32 hiThresh = a1->extentMax.y;
-    f32 base = a1->pos.y;
-    f32 val = b1->pos.y;
-    Vec *vertices;
-    u16 *face;
-    Vec *faceNormal;
-    Vec pt;
-    AlignedMtx44 mtx;
-    s32 i;
-
-    if (val > hiThresh + base) {
-        return 0;
-    }
-    if (val < a1->extentMin.y + base) {
-        return 0;
-    }
-
-    BuildNodeWorldToLocalMtx(mtx.m, a1);
-    TransformPoint(&pt, &b1->pos, mtx.m);
-
+    idx = node->shapeIndex;
+    shape = mgr->shapeTable->entries[idx].shape;
     vertices = shape->faceMesh.vertices;
-    faceNormal = vertices + shape->faceMesh.vertexCount;
-    face = (u16 *) (faceNormal + shape->faceMesh.normalCount);
+    vertexCount = shape->faceMesh.vertexCount;
+    normalCount = shape->faceMesh.normalCount;
+    normal = vertices + vertexCount;
+    face = (u16 *) (normal + normalCount);
 
     for (i = 0; i < shape->faceMesh.faceCount; i++) {
-        Vec delta;
-
-        SubVec(&delta, &pt, &vertices[face[1]]);
-        if (DotVec(&delta, faceNormal) < kSegmentIntersectZero) {
-            return 0;
+        if (TestSweepVsFacePlaneAndPolygon(&record, face, vertices, normal) != 0) {
+            found = 1;
+            AddVec(hitPosOut, &record.srcPoints[1], &record.delta0);
+            record.srcPoints[1] = *hitPosOut;
         }
 
         {
             u16 len = *face;
-            faceNormal++;
+            normal++;
             face += len + 1;
         }
     }
 
-    return 1;
+    return found;
 }
 
-/* Deferred codegen emits functions in reverse source order, so the helpers
- * are defined first to land after Query, as in retail. Query inlines both
- * (and itself, two levels deep); the deepest copy calls them out of line. */
-#pragma defer_codegen on
-
 /**
- * @note Address: 0x800B7B4C
- * @note Size: 0xC8
+ * @note Address: 0x800B2DB8
+ * @note Size: 0x1BC
  * @note Match: 100.00% (fuzzy)
  *
- * Whether `node`'s bounds, as resolved by ResolveNodeAabb, overlap the box
- * [boxMin, boxMax].
+ * TestSweepVsSkinnedMeshEntry with the plain six-sided box test.
  */
-BOOL TestActorAabbOverlap(Actor *node, f32 *boxMin, f32 *boxMax) {
-    f32 minSeed = kCollisionFltMax;
-    f32 maxSeed = kCollisionNegFltMax;
-    Vec min;
-    Vec max;
+s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeader *entry) {
+    AlignedMtx44 mtx;
+    f32 bounds[6];
+    s32 i;
 
-    min.z = min.y = min.x = minSeed;
-    max.z = max.y = max.x = maxSeed;
-    ResolveNodeAabb(node, &min, &max);
-    return !(boxMax[0] < min.x || boxMin[0] > max.x || boxMax[1] < min.y || boxMin[1] > max.y ||
-             boxMax[2] < min.z || boxMin[2] > max.z);
-}
+    BuildNodeWorldToLocalMtx(mtx.m, b);
+    TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
+    PoseActorSkeleton(b, FALSE);
 
-/**
- * @note Address: 0x800B7B3C
- * @note Size: 0x10
- * @note Match: 100.00% (fuzzy)
- */
-BOOL IsActorCollisionEnabled(Actor *node) {
-    return (node->flags & ACTOR_FLAG_DISABLED) == 0;
-}
+    for (i = 0; i < entry->recordCount; i++) {
+        ShapeRecord *record = entry->recordTable[i];
 
-/**
- * @note Address: 0x800B7810
- * @note Size: 0x32C
- * @note Match: 100.00% (fuzzy)
- *
- * Collects every enabled node at or below the sibling chain `node` whose
- * flags share a bit with `mask` (0 = any) and whose bounds overlap the box.
- * Branches (tree state 2) contribute their matching descendants, leaves
- * themselves (with ACTOR_FLAG_HIT_MARK cleared). Returns the result
- * list, linked through resultNext.
- */
-Actor *QueryCollisionTreeRange(Actor *node, f32 *boxMin, f32 *boxMax, s32 mask) {
-    Actor *result = NULL;
+        if (record->flags & SHAPE_RECORD_DISABLED) {
+            SkinnedMeshEntry *mesh = &record->skinnedMesh;
+            Vec *vertices;
+            s32 j;
+            u16 *face;
 
-    while (node != NULL) {
-        if (IsActorCollisionEnabled(node) && (!mask || (node->flags & mask)) &&
-            TestActorAabbOverlap(node, boxMin, boxMax)) {
-            if (node->treeState == 2) {
-                Actor *sub = QueryCollisionTreeRange(node->child, boxMin, boxMax, mask);
-                Actor *head;
-                Actor *tail;
-
-                /* Permuter-found: the head/tail copies only steer register
-                 * allocation (retail keeps the head in its own register and
-                 * walks the tail in another); no confirmed basis in source. */
-                tail = head = sub;
-                if (sub != NULL) {
-                    Actor *last = tail;
-
-                    while (last->resultNext != NULL) {
-                        last = last->resultNext;
-                    }
-                    last->resultNext = result;
-                    result = head;
-                }
+            if (mesh->blendStreamByteLen != 0) {
+                vertices = g_skinnedVertices;
+                BlendVertexSkinningWeights(mesh, bounds, g_skinnedVertices);
+                face = (u16 *) ((u8 *) mesh->positions + mesh->vertexCount * sizeof(Vec) + mesh->blendStreamByteLen);
             } else {
-                node->resultNext = result;
-                result = node;
-                node->flags &= ~ACTOR_FLAG_HIT_MARK;
+                vertices = mesh->positions;
+                face = (u16 *) ((u8 *) mesh->positions + mesh->vertexCount * sizeof(Vec) + mesh->normalCount * sizeof(Vec));
+            }
+
+            {
+                if (!(ctx->transformedPoints[0].x + ctx->threshold < bounds[0]) && !(ctx->transformedPoints[0].x - ctx->threshold > bounds[3]) &&
+                    !(ctx->transformedPoints[0].y + ctx->threshold < bounds[1]) && !(ctx->transformedPoints[0].y - ctx->threshold > bounds[4]) &&
+                    !(ctx->transformedPoints[0].z + ctx->threshold < bounds[2]) && !(ctx->transformedPoints[0].z - ctx->threshold > bounds[5])) {
+                    for (j = 0; j < mesh->faceCount; j++) {
+                        if (TestSweepVsFaceWithComputedNormal(ctx, face, vertices) != 0) {
+                            return 1;
+                        }
+                        face = &face[face[0] + 1];
+                    }
+                }
             }
         }
-        node = node->next;
     }
-    return result;
+
+    return 0;
+}
+
+/**
+ * @note Address: 0x800B2AEC
+ * @note Size: 0x2CC
+ * @note Match: 93.17% (fuzzy)
+ *
+ * TestSweepVsFacePlaneAndPolygon for a mesh entry's face (the sweep in
+ * ctx->transformedPoints) whose normal is not stored: it is computed from
+ * the face's first three vertices. The start may be at most
+ * kSweepBehindFaceEpsilon behind the plane; the push goes to ctx->delta.
+ *
+ * NonMatching: register allocation.
+ */
+s32 TestSweepVsFaceWithComputedNormal(SweepQueryContext *ctx, u16 *face, Vec *vertices) {
+    s32 count = face[0];
+    u16 *idxArr = face + 1;
+    Vec *v0 = &vertices[idxArr[0]];
+    Vec *v1 = &vertices[idxArr[1]];
+    Vec *v2 = &vertices[idxArr[2]];
+    Vec hit;
+    Vec delta;
+    Vec normal;
+    f32 dotA, dotB;
+    s32 axis, axisA, axisB;
+
+    ComputeTriangleNormal(&normal, v0, v1, v2);
+
+    SubVec(&delta, &ctx->transformedPoints[0], v0);
+    dotA = DotVec(&delta, &normal);
+    if (dotA < kSweepBehindFaceEpsilon) {
+        return 0;
+    }
+
+    SubVec(&delta, &ctx->transformedPoints[1], v0);
+    dotB = DotVec(&delta, &normal);
+    if (dotB > ctx->threshold) {
+        return 0;
+    }
+
+    ScaleAddVec(&hit, &normal, -dotB, &ctx->transformedPoints[1]);
+
+    axis = DominantAxis(&normal);
+
+    if ((&normal.x)[axis] > kSegmentIntersectZero) {
+        axisB = g_planeAxisPairs[axis * 2 + 0];
+        axisA = g_planeAxisPairs[axis * 2 + 1];
+    } else {
+        axisA = g_planeAxisPairs[axis * 2 + 0];
+        axisB = g_planeAxisPairs[axis * 2 + 1];
+    }
+
+    if (PointInsideFace(vertices, idxArr, count, axisA, axisB, &hit)) {
+        ScaleVec(&ctx->delta, &normal, ctx->threshold - dotB);
+        return 1;
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x800B2928
+ * @note Size: 0x1C4
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Sweeps the segment in `ctx` (srcPoints, moved into `b`'s local space)
+ * against the collision meshes of `b`'s model (`entry`, its parsed blob):
+ * every SHAPE_RECORD_DISABLED record whose mesh, skinned to the current
+ * pose when it has blend weights, has a bounding box the sweep's start
+ * reaches within ctx->threshold. The box test skips an axis's lower bound
+ * unless the previous axis's upper bound failed (TestSweepVsStaticMeshEntry
+ * tests all six). An unskinned mesh leaves `bounds` holding the last
+ * skinned one's box, as retail does. Returns 1 on the first face hit.
+ */
+s32 TestSweepVsSkinnedMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeader *entry) {
+    AlignedMtx44 mtx;
+    f32 bounds[6];
+    s32 i;
+
+    BuildNodeWorldToLocalMtx(mtx.m, b);
+    TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
+    PoseActorSkeleton(b, FALSE);
+
+    for (i = 0; i < entry->recordCount; i++) {
+        ShapeRecord *record = entry->recordTable[i];
+
+        if (record->flags & SHAPE_RECORD_DISABLED) {
+            SkinnedMeshEntry *mesh = &record->skinnedMesh;
+            Vec *vertices;
+            s32 j;
+            u16 *face;
+
+            if (mesh->blendStreamByteLen != 0) {
+                vertices = g_skinnedVertices;
+                BlendVertexSkinningWeights(mesh, bounds, g_skinnedVertices);
+                face = (u16 *) ((u8 *) mesh->positions + mesh->vertexCount * sizeof(Vec) + mesh->blendStreamByteLen);
+            } else {
+                vertices = mesh->positions;
+                face = (u16 *) ((u8 *) mesh->positions + mesh->vertexCount * sizeof(Vec) + mesh->normalCount * sizeof(Vec));
+            }
+
+            {
+                if (!(ctx->transformedPoints[0].x + ctx->threshold < bounds[0]) &&
+                    (!(ctx->transformedPoints[0].x - ctx->threshold > bounds[3]) || !(ctx->transformedPoints[0].y + ctx->threshold < bounds[1])) &&
+                    (!(ctx->transformedPoints[0].y - ctx->threshold > bounds[4]) || !(ctx->transformedPoints[0].z + ctx->threshold < bounds[2])) &&
+                    !(ctx->transformedPoints[0].z - ctx->threshold > bounds[5])) {
+                    for (j = 0; j < mesh->faceCount; j++) {
+                        if (TestSweepVsFaceWithComputedNormal(ctx, face, vertices) != 0) {
+                            return 1;
+                        }
+                        face = &face[face[0] + 1];
+                    }
+                }
+            }
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @note Address: 0x800B27CC
+ * @note Size: 0x158
+ * @note Match: 97.99% (fuzzy)
+ *
+ * Slab test of the line through `start` and `end` (t = 0 at start, 1 at
+ * end) against `node`'s bounding box: fills g_nodeOutsidePlanes' distance
+ * terms from the box and narrows the line's range, starting from the whole
+ * line, against each face. A face the line runs parallel to rejects it
+ * when `start` is outside that face; an empty range rejects it. Returns 1
+ * when the line enters the box at or after `start`, otherwise whether some
+ * face bounded its exit.
+ *
+ * NonMatching: register numbering only (retail keeps the epsilon in f2 and
+ * the two dot products in f4/f5).
+ */
+s32 ClipSegmentAgainstAabbPlanes(Actor *node, Vec *start, Vec *end) {
+    BoxPlane *plane = g_nodeOutsidePlanes;
+    Vec delta;
+    f32 tNear;
+    f32 tFar;
+    s32 i;
+
+    SubVec(&delta, end, start);
+    plane[0].dist = node->extentMin.x;
+    tNear = kCollisionNegFltMax;
+    plane[1].dist = -node->extentMax.z;
+    tFar = kCollisionFltMax;
+    plane[2].dist = -node->extentMax.x;
+    plane[3].dist = node->extentMin.z;
+    plane[4].dist = -node->extentMax.y;
+    plane[5].dist = node->extentMin.y;
+
+    for (i = 0; i < 6; i++) {
+        f32 denom = DotVec(&delta, &plane[i].normal);
+        f32 dist = plane[i].dist + DotVec(start, &plane[i].normal);
+        f32 t;
+
+        if (fabsf(denom) < kSegmentIntersectEpsilon) {
+            if (dist > 0.0f) {
+                return 0;
+            }
+            continue;
+        }
+        t = -dist / denom;
+        if (denom < 0.0f) {
+            if (t > tFar) {
+                return 0;
+            }
+            if (t > tNear) {
+                tNear = t;
+            }
+        } else {
+            if (t < tNear) {
+                return 0;
+            }
+            if (t < tFar) {
+                tFar = t;
+            }
+        }
+    }
+    if (tNear >= 0.0f) {
+        return 1;
+    }
+    return tFar < kCollisionFltMax;
 }

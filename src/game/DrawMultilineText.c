@@ -4,19 +4,6 @@
 #include "game/Message.h"
 #include "game/RenderPipeline.h"
 
-
-/**
- * @note Address: 0x800A5F44
- * @note Size: 0x24
- * @note Match: 100.00% (fuzzy)
- *
- * Draws `text` at (`x`, `y`), starting every following line back at `x`.
- * See DrawMultilineTextWithIndent for the line-break rules.
- */
-void DrawMultilineText(s32 x, s32 y, s32 size, s32 lineHeight, s32 breakFlags, const char *text, u32 color) {
-    DrawMultilineTextWithIndent(x, y, size, lineHeight, breakFlags, text, color, x);
-}
-
 /**
  * @note Address: 0x800A5F68
  * @note Size: 0x140
@@ -67,4 +54,16 @@ void DrawMultilineTextWithIndent(s32 x, s32 y, s32 size, s32 lineHeight, s32 bre
     if (*line != 0) {
         DrawTextLine(drawX, y, size, line, color);
     }
+}
+
+/**
+ * @note Address: 0x800A5F44
+ * @note Size: 0x24
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Draws `text` at (`x`, `y`), starting every following line back at `x`.
+ * See DrawMultilineTextWithIndent for the line-break rules.
+ */
+void DrawMultilineText(s32 x, s32 y, s32 size, s32 lineHeight, s32 breakFlags, const char *text, u32 color) {
+    DrawMultilineTextWithIndent(x, y, size, lineHeight, breakFlags, text, color, x);
 }

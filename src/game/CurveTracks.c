@@ -23,6 +23,413 @@
 #include "game/CatmullRomSpline.h"
 #include "game/NormalizeVec2InPlace.h"
 
+/**
+ * @note Address: 0x8013935C
+ * @note Size: 0x364
+ * @note Match: 96.06% (fuzzy)
+ *
+ * Writes `track`'s value at `frame` to `out`: a lerp between the keys
+ * either side of `frame`, holding the first and last keys outside their
+ * range, or zero for an empty track.
+ */
+Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
+    switch (track->type) {
+    case 1: {
+        s32 i;
+        VecKey1 *key = track->keys;
+        VecKey1 *next;
+        VecKey1 *prev;
+        VecKey1 *from;
+        VecKey1 *to;
+        f32 t = 0.0f;
+
+        next = prev = NULL;
+        for (i = 0; i < track->keyCount; key++, i++) {
+            if (key->frame <= frame || i == 0) {
+                prev = key;
+            }
+            if (key->frame >= frame) {
+                next = key;
+                break;
+            }
+        }
+        if (next == NULL) {
+            next = prev;
+        }
+        if (prev == NULL) {
+            to = NULL;
+            from = NULL;
+        } else {
+            if (prev == next) {
+                t = 1.0f;
+            } else if ((u32) next->frame == (u32) prev->frame) {
+                t = 1.0f;
+            } else {
+                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
+            }
+            from = prev;
+            to = next;
+        }
+        if (from == NULL) {
+            out->x = 0.0f;
+            out->y = 0.0f;
+            out->z = 0.0f;
+        } else {
+            LerpVec3(out, &from->value, &to->value, t);
+        }
+        break;
+    }
+    case 2: {
+        s32 i;
+        VecKey2 *key = track->keys;
+        VecKey2 *next;
+        VecKey2 *prev;
+        f32 t = 0.0f;
+
+        next = prev = NULL;
+        for (i = 0; i < track->keyCount; key++, i++) {
+            if (key->frame <= frame || i == 0) {
+                prev = key;
+            }
+            if (key->frame >= frame) {
+                next = key;
+                break;
+            }
+        }
+        if (next == NULL) {
+            next = prev;
+        }
+        if (prev == NULL) {
+            next = NULL;
+            prev = NULL;
+        } else {
+            if (prev == next) {
+                t = 1.0f;
+            } else if ((u32) next->frame == (u32) prev->frame) {
+                t = 1.0f;
+            } else {
+                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
+            }
+        }
+        if (prev == NULL) {
+            out->x = 0.0f;
+            out->y = 0.0f;
+            out->z = 0.0f;
+        } else {
+            LerpVec3(out, &prev->value, &next->value, t);
+        }
+        break;
+    }
+    case 3: {
+        s32 i;
+        VecKey3 *key = track->keys;
+        VecKey3 *next;
+        VecKey3 *prev;
+        f32 t = 0.0f;
+
+        next = prev = NULL;
+        for (i = 0; i < track->keyCount; key++, i++) {
+            if (key->frame <= frame || i == 0) {
+                prev = key;
+            }
+            if (key->frame >= frame) {
+                next = key;
+                break;
+            }
+        }
+        if (next == NULL) {
+            next = prev;
+        }
+        if (prev == NULL) {
+            next = NULL;
+            prev = NULL;
+        } else {
+            if (prev == next) {
+                t = 1.0f;
+            } else if ((u32) next->frame == (u32) prev->frame) {
+                t = 1.0f;
+            } else {
+                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
+            }
+        }
+        if (prev == NULL) {
+            out->x = 0.0f;
+            out->y = 0.0f;
+            out->z = 0.0f;
+        } else {
+            LerpVec3(out, &prev->value, &next->value, t);
+        }
+        break;
+    }
+    }
+    return out;
+}
+
+/**
+ * @note Address: 0x80138F60
+ * @note Size: 0x3FC
+ *
+ * Writes the rotation of `tracks` at `frame` to `out`: the keys either side
+ * of the frame are turned into quaternions (from an axis and angle for
+ * types 4 and 5, as they are for type 6) and slerped, holding the first and
+ * last keys outside their range, or the identity for an empty track.
+ *
+ * NonMatching: like EvaluateVecTrack, retail starts the key search with
+ * the index and the two key pointers copied from one zero register.
+ */
+void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
+    AlignedQuaternion from;
+    AlignedQuaternion to;
+
+    switch (tracks->rot.type) {
+    case 4: {
+        s32 i;
+        QuatKey4 *key = tracks->rot.keys;
+        QuatKey4 *next;
+        QuatKey4 *prev;
+        QuatKey4 *fromKey;
+        QuatKey4 *toKey;
+        f32 t = 0.0f;
+
+        next = prev = NULL;
+        for (i = 0; i < tracks->rot.keyCount; key++, i++) {
+            if (key->frame <= frame || i == 0) {
+                prev = key;
+            }
+            if (key->frame >= frame) {
+                next = key;
+                break;
+            }
+        }
+        if (next == NULL) {
+            next = prev;
+        }
+        if (prev == NULL) {
+            toKey = NULL;
+            fromKey = NULL;
+        } else {
+            if (prev == next) {
+                t = 1.0f;
+            } else if ((u32) next->frame == (u32) prev->frame) {
+                t = 1.0f;
+            } else {
+                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
+            }
+            fromKey = prev;
+            toKey = next;
+        }
+        if (fromKey == NULL) {
+            out->x = 0.0f;
+            out->y = 0.0f;
+            out->z = 0.0f;
+            out->w = 1.0f;
+            return;
+        }
+        AxisAngleToQuat(&from, &fromKey->rot);
+        AxisAngleToQuat(&to, &toKey->rot);
+        QuatSlerp(out, &from, &to, t);
+        NormalizeQuat(out, out);
+        return;
+    }
+    case 5: {
+        s32 i;
+        QuatKey4 *key = tracks->rot.keys;
+        QuatKey4 *next;
+        QuatKey4 *prev;
+        f32 t = 0.0f;
+
+        next = prev = NULL;
+        for (i = 0; i < tracks->rot.keyCount; key++, i++) {
+            if (key->frame <= frame || i == 0) {
+                prev = key;
+            }
+            if (key->frame >= frame) {
+                next = key;
+                break;
+            }
+        }
+        if (next == NULL) {
+            next = prev;
+        }
+        if (prev == NULL) {
+            next = NULL;
+            prev = NULL;
+        } else {
+            if (prev == next) {
+                t = 1.0f;
+            } else if ((u32) next->frame == (u32) prev->frame) {
+                t = 1.0f;
+            } else {
+                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
+            }
+        }
+        if (prev == NULL) {
+            out->x = 0.0f;
+            out->y = 0.0f;
+            out->z = 0.0f;
+            out->w = 1.0f;
+            return;
+        }
+        AxisAngleToQuat(&from, &prev->rot);
+        AxisAngleToQuat(&to, &next->rot);
+        QuatSlerp(out, &from, &to, t);
+        NormalizeQuat(out, out);
+        return;
+    }
+    case 6: {
+        s32 i;
+        QuatSplineKey *key = tracks->rot.keys;
+        QuatSplineKey *next;
+        QuatSplineKey *prev;
+        f32 t = 0.0f;
+
+        next = prev = NULL;
+        for (i = 0; i < tracks->rot.keyCount; key++, i++) {
+            if (key->frame <= frame || i == 0) {
+                prev = key;
+            }
+            if (key->frame >= frame) {
+                next = key;
+                break;
+            }
+        }
+        if (next == NULL) {
+            next = prev;
+        }
+        if (prev == NULL) {
+            next = NULL;
+            prev = NULL;
+        } else {
+            if (prev == next) {
+                t = 1.0f;
+            } else if ((u32) next->frame == (u32) prev->frame) {
+                t = 1.0f;
+            } else {
+                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
+            }
+        }
+        if (prev == NULL) {
+            out->x = 0.0f;
+            out->y = 0.0f;
+            out->z = 0.0f;
+            out->w = 1.0f;
+            return;
+        }
+        QuatSlerp(out, &prev->rotation, &next->rotation, t);
+        NormalizeQuat(out, out);
+        return;
+    }
+    }
+}
+
+/**
+ * @note Address: 0x80138B30
+ * @note Size: 0x430
+ * @note Match: 92.64% (fuzzy)
+ *
+ * Fills in the tangents of a rotation spline key, Kochanek-Bartels style but on
+ * quaternions. The logs of the rotation from the key to its previous and to its
+ * next key (a key flagged by an angle above 2 pi is taken as its axis instead;
+ * the other of the two is used for a missing neighbour, and the neighbour's
+ * quaternion is turned to the key's hemisphere first) are mixed by factors made
+ * from the key's tension, continuity and bias and, when both neighbours exist,
+ * from how far apart in time they are (less so the more continuity there is).
+ * Each mix goes through QuatExp and is multiplied onto the key's rotation to
+ * make `tangentOut` and `tangentIn`.
+ *
+ * NonMatching: float register numbering, and the weights are combined with one
+ * float register more than retail uses.
+ */
+void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSplineKey *next) {
+    AlignedQuaternion tangentInMix;
+    AlignedQuaternion tangentOutMix;
+    Quaternion nearer;
+    Quaternion keyRotation;
+    AlignedQuaternion nextLog;
+    AlignedQuaternion prevLog;
+    f32 prevScale;
+    f32 oneMinusContinuity;
+    f32 nextScale;
+
+    if (prev != NULL) {
+        if (key->angle > 6.2831755f) {
+            VecToQuatW1(&prevLog, &key->axis);
+            QuatLog(&prevLog, &prevLog);
+        } else {
+            nearer = prev->rotation;
+            if (DotQuat(&nearer, &key->rotation) < 0.0f) {
+                nearer.x = -nearer.x;
+                nearer.y = -nearer.y;
+                nearer.z = -nearer.z;
+                nearer.w = -nearer.w;
+            }
+            QuatMultiply(&prevLog, QuatInvert(&nearer), &key->rotation);
+            QuatLog(&prevLog, &prevLog);
+        }
+    }
+    if (next != NULL) {
+        if (next->angle > 6.2831755f) {
+            VecToQuatW1(&nextLog, &next->axis);
+            QuatLog(&nextLog, &nextLog);
+        } else {
+            nearer = next->rotation;
+            if (DotQuat(&nearer, &key->rotation) < 0.0f) {
+                nearer.x = -nearer.x;
+                nearer.y = -nearer.y;
+                nearer.z = -nearer.z;
+                nearer.w = -nearer.w;
+            }
+            keyRotation = key->rotation;
+            QuatMultiply(&nextLog, QuatInvert(&keyRotation), &nearer);
+            QuatLog(&nextLog, &nextLog);
+        }
+    }
+    if (prev == NULL) {
+        prevLog = nextLog;
+    }
+    if (next == NULL) {
+        nextLog = prevLog;
+    }
+    prevScale = 1.0f;
+    nextScale = prevScale;
+    oneMinusContinuity = prevScale - key->continuity;
+    if (prev != NULL && next != NULL) {
+        f32 continuityAbs = fabsf(key->continuity);
+        f32 span = 0.5f * (f32) (next->frame - prev->frame);
+        f32 before = (f32) (key->frame - prev->frame) / span;
+        f32 after = (f32) (next->frame - key->frame) / span;
+
+        f32 beforeAdjust = -(continuityAbs * before - continuityAbs);
+        f32 afterAdjust = -(continuityAbs * after - continuityAbs);
+
+        prevScale = before + beforeAdjust;
+        nextScale = after + afterAdjust;
+    }
+    {
+        f32 halfTension = 0.5f * (1.0f - key->tension);
+        f32 oneMinusBias = 1.0f - key->bias;
+        f32 inBase = halfTension * (2.0f - oneMinusContinuity);
+        f32 outBase = halfTension * oneMinusContinuity;
+        f32 onePlusBias = 2.0f - oneMinusBias;
+        f32 nextWeightOut = ((nextScale * (outBase * oneMinusBias)) - 1.0f) * 0.5f;
+        f32 prevWeightIn = prevScale * (-inBase * oneMinusBias) * 0.5f;
+        f32 prevWeightOut = -((prevScale * (outBase * onePlusBias)) - 1.0f) * 0.5f;
+        f32 nextWeightIn = nextScale * (inBase * onePlusBias) * 0.5f;
+
+        tangentInMix.x = prevWeightOut * prevLog.x + prevWeightIn * nextLog.x;
+        tangentInMix.y = prevWeightOut * prevLog.y + prevWeightIn * nextLog.y;
+        tangentInMix.z = prevWeightOut * prevLog.z + prevWeightIn * nextLog.z;
+        tangentInMix.w = prevWeightOut * prevLog.w + prevWeightIn * nextLog.w;
+        tangentOutMix.x = nextWeightIn * prevLog.x + nextWeightOut * nextLog.x;
+        tangentOutMix.y = nextWeightIn * prevLog.y + nextWeightOut * nextLog.y;
+        tangentOutMix.z = nextWeightIn * prevLog.z + nextWeightOut * nextLog.z;
+        tangentOutMix.w = nextWeightIn * prevLog.w + nextWeightOut * nextLog.w;
+    }
+    QuatExp(&tangentOutMix, &tangentOutMix);
+    QuatExp(&tangentInMix, &tangentInMix);
+    QuatMultiply(&key->tangentOut, &key->rotation, &tangentOutMix);
+    QuatMultiply(&key->tangentIn, &key->rotation, &tangentInMix);
+}
 
 /**
  * @note Address: 0x80138024
@@ -250,412 +657,4 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
     default:
         return NULL;
     }
-}
-
-/**
- * @note Address: 0x80138B30
- * @note Size: 0x430
- * @note Match: 92.64% (fuzzy)
- *
- * Fills in the tangents of a rotation spline key, Kochanek-Bartels style but on
- * quaternions. The logs of the rotation from the key to its previous and to its
- * next key (a key flagged by an angle above 2 pi is taken as its axis instead;
- * the other of the two is used for a missing neighbour, and the neighbour's
- * quaternion is turned to the key's hemisphere first) are mixed by factors made
- * from the key's tension, continuity and bias and, when both neighbours exist,
- * from how far apart in time they are (less so the more continuity there is).
- * Each mix goes through QuatExp and is multiplied onto the key's rotation to
- * make `tangentOut` and `tangentIn`.
- *
- * NonMatching: float register numbering, and the weights are combined with one
- * float register more than retail uses.
- */
-void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSplineKey *next) {
-    AlignedQuaternion tangentInMix;
-    AlignedQuaternion tangentOutMix;
-    Quaternion nearer;
-    Quaternion keyRotation;
-    AlignedQuaternion nextLog;
-    AlignedQuaternion prevLog;
-    f32 prevScale;
-    f32 oneMinusContinuity;
-    f32 nextScale;
-
-    if (prev != NULL) {
-        if (key->angle > 6.2831755f) {
-            VecToQuatW1(&prevLog, &key->axis);
-            QuatLog(&prevLog, &prevLog);
-        } else {
-            nearer = prev->rotation;
-            if (DotQuat(&nearer, &key->rotation) < 0.0f) {
-                nearer.x = -nearer.x;
-                nearer.y = -nearer.y;
-                nearer.z = -nearer.z;
-                nearer.w = -nearer.w;
-            }
-            QuatMultiply(&prevLog, QuatInvert(&nearer), &key->rotation);
-            QuatLog(&prevLog, &prevLog);
-        }
-    }
-    if (next != NULL) {
-        if (next->angle > 6.2831755f) {
-            VecToQuatW1(&nextLog, &next->axis);
-            QuatLog(&nextLog, &nextLog);
-        } else {
-            nearer = next->rotation;
-            if (DotQuat(&nearer, &key->rotation) < 0.0f) {
-                nearer.x = -nearer.x;
-                nearer.y = -nearer.y;
-                nearer.z = -nearer.z;
-                nearer.w = -nearer.w;
-            }
-            keyRotation = key->rotation;
-            QuatMultiply(&nextLog, QuatInvert(&keyRotation), &nearer);
-            QuatLog(&nextLog, &nextLog);
-        }
-    }
-    if (prev == NULL) {
-        prevLog = nextLog;
-    }
-    if (next == NULL) {
-        nextLog = prevLog;
-    }
-    prevScale = 1.0f;
-    nextScale = prevScale;
-    oneMinusContinuity = prevScale - key->continuity;
-    if (prev != NULL && next != NULL) {
-        f32 continuityAbs = fabsf(key->continuity);
-        f32 span = 0.5f * (f32) (next->frame - prev->frame);
-        f32 before = (f32) (key->frame - prev->frame) / span;
-        f32 after = (f32) (next->frame - key->frame) / span;
-
-        f32 beforeAdjust = -(continuityAbs * before - continuityAbs);
-        f32 afterAdjust = -(continuityAbs * after - continuityAbs);
-
-        prevScale = before + beforeAdjust;
-        nextScale = after + afterAdjust;
-    }
-    {
-        f32 halfTension = 0.5f * (1.0f - key->tension);
-        f32 oneMinusBias = 1.0f - key->bias;
-        f32 inBase = halfTension * (2.0f - oneMinusContinuity);
-        f32 outBase = halfTension * oneMinusContinuity;
-        f32 onePlusBias = 2.0f - oneMinusBias;
-        f32 nextWeightOut = ((nextScale * (outBase * oneMinusBias)) - 1.0f) * 0.5f;
-        f32 prevWeightIn = prevScale * (-inBase * oneMinusBias) * 0.5f;
-        f32 prevWeightOut = -((prevScale * (outBase * onePlusBias)) - 1.0f) * 0.5f;
-        f32 nextWeightIn = nextScale * (inBase * onePlusBias) * 0.5f;
-
-        tangentInMix.x = prevWeightOut * prevLog.x + prevWeightIn * nextLog.x;
-        tangentInMix.y = prevWeightOut * prevLog.y + prevWeightIn * nextLog.y;
-        tangentInMix.z = prevWeightOut * prevLog.z + prevWeightIn * nextLog.z;
-        tangentInMix.w = prevWeightOut * prevLog.w + prevWeightIn * nextLog.w;
-        tangentOutMix.x = nextWeightIn * prevLog.x + nextWeightOut * nextLog.x;
-        tangentOutMix.y = nextWeightIn * prevLog.y + nextWeightOut * nextLog.y;
-        tangentOutMix.z = nextWeightIn * prevLog.z + nextWeightOut * nextLog.z;
-        tangentOutMix.w = nextWeightIn * prevLog.w + nextWeightOut * nextLog.w;
-    }
-    QuatExp(&tangentOutMix, &tangentOutMix);
-    QuatExp(&tangentInMix, &tangentInMix);
-    QuatMultiply(&key->tangentOut, &key->rotation, &tangentOutMix);
-    QuatMultiply(&key->tangentIn, &key->rotation, &tangentInMix);
-}
-
-/**
- * @note Address: 0x80138F60
- * @note Size: 0x3FC
- *
- * Writes the rotation of `tracks` at `frame` to `out`: the keys either side
- * of the frame are turned into quaternions (from an axis and angle for
- * types 4 and 5, as they are for type 6) and slerped, holding the first and
- * last keys outside their range, or the identity for an empty track.
- *
- * NonMatching: like EvaluateVecTrack, retail starts the key search with
- * the index and the two key pointers copied from one zero register.
- */
-void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
-    AlignedQuaternion from;
-    AlignedQuaternion to;
-
-    switch (tracks->rot.type) {
-    case 4: {
-        s32 i;
-        QuatKey4 *key = tracks->rot.keys;
-        QuatKey4 *next;
-        QuatKey4 *prev;
-        QuatKey4 *fromKey;
-        QuatKey4 *toKey;
-        f32 t = 0.0f;
-
-        next = prev = NULL;
-        for (i = 0; i < tracks->rot.keyCount; key++, i++) {
-            if (key->frame <= frame || i == 0) {
-                prev = key;
-            }
-            if (key->frame >= frame) {
-                next = key;
-                break;
-            }
-        }
-        if (next == NULL) {
-            next = prev;
-        }
-        if (prev == NULL) {
-            toKey = NULL;
-            fromKey = NULL;
-        } else {
-            if (prev == next) {
-                t = 1.0f;
-            } else if ((u32) next->frame == (u32) prev->frame) {
-                t = 1.0f;
-            } else {
-                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
-            }
-            fromKey = prev;
-            toKey = next;
-        }
-        if (fromKey == NULL) {
-            out->x = 0.0f;
-            out->y = 0.0f;
-            out->z = 0.0f;
-            out->w = 1.0f;
-            return;
-        }
-        AxisAngleToQuat(&from, &fromKey->rot);
-        AxisAngleToQuat(&to, &toKey->rot);
-        QuatSlerp(out, &from, &to, t);
-        NormalizeQuat(out, out);
-        return;
-    }
-    case 5: {
-        s32 i;
-        QuatKey4 *key = tracks->rot.keys;
-        QuatKey4 *next;
-        QuatKey4 *prev;
-        f32 t = 0.0f;
-
-        next = prev = NULL;
-        for (i = 0; i < tracks->rot.keyCount; key++, i++) {
-            if (key->frame <= frame || i == 0) {
-                prev = key;
-            }
-            if (key->frame >= frame) {
-                next = key;
-                break;
-            }
-        }
-        if (next == NULL) {
-            next = prev;
-        }
-        if (prev == NULL) {
-            next = NULL;
-            prev = NULL;
-        } else {
-            if (prev == next) {
-                t = 1.0f;
-            } else if ((u32) next->frame == (u32) prev->frame) {
-                t = 1.0f;
-            } else {
-                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
-            }
-        }
-        if (prev == NULL) {
-            out->x = 0.0f;
-            out->y = 0.0f;
-            out->z = 0.0f;
-            out->w = 1.0f;
-            return;
-        }
-        AxisAngleToQuat(&from, &prev->rot);
-        AxisAngleToQuat(&to, &next->rot);
-        QuatSlerp(out, &from, &to, t);
-        NormalizeQuat(out, out);
-        return;
-    }
-    case 6: {
-        s32 i;
-        QuatSplineKey *key = tracks->rot.keys;
-        QuatSplineKey *next;
-        QuatSplineKey *prev;
-        f32 t = 0.0f;
-
-        next = prev = NULL;
-        for (i = 0; i < tracks->rot.keyCount; key++, i++) {
-            if (key->frame <= frame || i == 0) {
-                prev = key;
-            }
-            if (key->frame >= frame) {
-                next = key;
-                break;
-            }
-        }
-        if (next == NULL) {
-            next = prev;
-        }
-        if (prev == NULL) {
-            next = NULL;
-            prev = NULL;
-        } else {
-            if (prev == next) {
-                t = 1.0f;
-            } else if ((u32) next->frame == (u32) prev->frame) {
-                t = 1.0f;
-            } else {
-                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
-            }
-        }
-        if (prev == NULL) {
-            out->x = 0.0f;
-            out->y = 0.0f;
-            out->z = 0.0f;
-            out->w = 1.0f;
-            return;
-        }
-        QuatSlerp(out, &prev->rotation, &next->rotation, t);
-        NormalizeQuat(out, out);
-        return;
-    }
-    }
-}
-
-/**
- * @note Address: 0x8013935C
- * @note Size: 0x364
- * @note Match: 96.06% (fuzzy)
- *
- * Writes `track`'s value at `frame` to `out`: a lerp between the keys
- * either side of `frame`, holding the first and last keys outside their
- * range, or zero for an empty track.
- */
-Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
-    switch (track->type) {
-    case 1: {
-        s32 i;
-        VecKey1 *key = track->keys;
-        VecKey1 *next;
-        VecKey1 *prev;
-        VecKey1 *from;
-        VecKey1 *to;
-        f32 t = 0.0f;
-
-        next = prev = NULL;
-        for (i = 0; i < track->keyCount; key++, i++) {
-            if (key->frame <= frame || i == 0) {
-                prev = key;
-            }
-            if (key->frame >= frame) {
-                next = key;
-                break;
-            }
-        }
-        if (next == NULL) {
-            next = prev;
-        }
-        if (prev == NULL) {
-            to = NULL;
-            from = NULL;
-        } else {
-            if (prev == next) {
-                t = 1.0f;
-            } else if ((u32) next->frame == (u32) prev->frame) {
-                t = 1.0f;
-            } else {
-                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
-            }
-            from = prev;
-            to = next;
-        }
-        if (from == NULL) {
-            out->x = 0.0f;
-            out->y = 0.0f;
-            out->z = 0.0f;
-        } else {
-            LerpVec3(out, &from->value, &to->value, t);
-        }
-        break;
-    }
-    case 2: {
-        s32 i;
-        VecKey2 *key = track->keys;
-        VecKey2 *next;
-        VecKey2 *prev;
-        f32 t = 0.0f;
-
-        next = prev = NULL;
-        for (i = 0; i < track->keyCount; key++, i++) {
-            if (key->frame <= frame || i == 0) {
-                prev = key;
-            }
-            if (key->frame >= frame) {
-                next = key;
-                break;
-            }
-        }
-        if (next == NULL) {
-            next = prev;
-        }
-        if (prev == NULL) {
-            next = NULL;
-            prev = NULL;
-        } else {
-            if (prev == next) {
-                t = 1.0f;
-            } else if ((u32) next->frame == (u32) prev->frame) {
-                t = 1.0f;
-            } else {
-                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
-            }
-        }
-        if (prev == NULL) {
-            out->x = 0.0f;
-            out->y = 0.0f;
-            out->z = 0.0f;
-        } else {
-            LerpVec3(out, &prev->value, &next->value, t);
-        }
-        break;
-    }
-    case 3: {
-        s32 i;
-        VecKey3 *key = track->keys;
-        VecKey3 *next;
-        VecKey3 *prev;
-        f32 t = 0.0f;
-
-        next = prev = NULL;
-        for (i = 0; i < track->keyCount; key++, i++) {
-            if (key->frame <= frame || i == 0) {
-                prev = key;
-            }
-            if (key->frame >= frame) {
-                next = key;
-                break;
-            }
-        }
-        if (next == NULL) {
-            next = prev;
-        }
-        if (prev == NULL) {
-            next = NULL;
-            prev = NULL;
-        } else {
-            if (prev == next) {
-                t = 1.0f;
-            } else if ((u32) next->frame == (u32) prev->frame) {
-                t = 1.0f;
-            } else {
-                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
-            }
-        }
-        if (prev == NULL) {
-            out->x = 0.0f;
-            out->y = 0.0f;
-            out->z = 0.0f;
-        } else {
-            LerpVec3(out, &prev->value, &next->value, t);
-        }
-        break;
-    }
-    }
-    return out;
 }

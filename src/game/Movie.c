@@ -11,102 +11,39 @@
 #include "game/main.h"
 
 /**
- * @note Address: 0x800BEC50
- * @note Size: 0x14
- * @note Match: 100% (fuzzy)
- */
-void SetMovieDrawRect(Movie *movie, s32 x, s32 y, s32 width, s32 height) {
-    movie->x = x;
-    movie->y = y;
-    movie->width = width;
-    movie->height = height;
-}
-
-/**
- * @note Address: 0x800BEC64
- * @note Size: 0x24
+ * @note Address: 0x800BF040
+ * @note Size: 0x68
  * @note Match: 100% (fuzzy)
  *
- * Called once the frame's GX work is done, to recycle the texture sets the
- * frame drew.
+ * Allocates a closed movie with its own player, drawn full screen.
  */
-void MovieDrawDone(Movie *movie) {
-    THPPlayerDrawDone(movie->player);
+Movie *CreateMovie(void) {
+    Movie *movie = Z_Malloc(sizeof(Movie));
+
+    if (movie != NULL) {
+        memset(movie, 0, sizeof(Movie));
+        movie->state = MOVIE_CLOSED;
+        movie->player = THPPlayerInit(1);
+        movie->width = 640;
+        movie->height = 480;
+    }
+    return movie;
 }
 
 /**
- * @note Address: 0x800BEC88
- * @note Size: 0x50
- * @note Match: 100% (fuzzy)
- */
-void DrawMovieFrame(Movie *movie) {
-    movie->frame = THPPlayerDrawCurrentFrame(movie->player, &g_renderState.renderMode, movie->x, movie->y,
-                                             movie->width, movie->height);
-}
-
-/**
- * @note Address: 0x800BECD8
- * @note Size: 0x50
+ * @note Address: 0x800BEF70
+ * @note Size: 0xD0
  * @note Match: 100% (fuzzy)
  *
- * While the movie is playing, follows the player: back to MOVIE_PREPARED
- * when it is preparing again, MOVIE_ENDED once it has played to the end,
- * paused or failed. Callers poll this once per frame and tear the movie
- * down as soon as it stops reporting MOVIE_PLAYING. `dt` (the frame time
- * every caller passes) is unused.
+ * Retail really closes the movie twice before quitting the player.
  */
-void UpdateMovieState(Movie *movie, f32 dt) {
-    if (movie->state != MOVIE_PLAYING) {
-        return;
-    }
-
-    switch (movie->player->state) {
-    case THP_PLAYER_PREPARE:
-        movie->state = MOVIE_PREPARED;
-        break;
-    case THP_PLAYER_PLAYED:
-    case THP_PLAYER_PAUSE:
-    case THP_PLAYER_ERROR:
-        movie->state = MOVIE_ENDED;
-        break;
-    }
-}
-
-/**
- * @note Address: 0x800BED28
- * @note Size: 0x70
- * @note Match: 100% (fuzzy)
- *
- * Stops and closes the movie file and frees the player's work memory. The
- * player itself stays allocated for the next OpenMovie.
- */
-void CloseMovie(Movie *movie) {
-    switch (movie->player->state) {
-    case THP_PLAYER_PREPARE:
-    case THP_PLAYER_PLAY:
-    case THP_PLAYER_PLAYED:
-    case THP_PLAYER_PAUSE:
-    case THP_PLAYER_ERROR:
-        THPPlayerStop(movie->player);
-    case THP_PLAYER_STOP:
-        THPPlayerClose(movie->player);
-        break;
-    }
-    if (movie->buffer != NULL) {
-        Z_Free(movie->buffer);
-        movie->buffer = NULL;
-    }
-    movie->state = MOVIE_CLOSED;
-}
-
-/**
- * @note Address: 0x800BED98
- * @note Size: 0x40
- * @note Match: 100% (fuzzy)
- */
-void PlayMovie(Movie *movie) {
-    if (THPPlayerPlay(movie->player)) {
-        movie->state = MOVIE_PLAYING;
+void DestroyMovie(Movie *movie) {
+    if (movie != NULL) {
+        CloseMovie(movie);
+        CloseMovie(movie);
+        THPPlayerQuit(movie->player);
+        Z_Free(movie);
+        OnMovieDestroyed();
     }
 }
 
@@ -155,38 +92,101 @@ BOOL OpenMovie(Movie *movie, char **path, BOOL onMemory, BOOL loop) {
 }
 
 /**
- * @note Address: 0x800BEF70
- * @note Size: 0xD0
+ * @note Address: 0x800BED98
+ * @note Size: 0x40
  * @note Match: 100% (fuzzy)
- *
- * Retail really closes the movie twice before quitting the player.
  */
-void DestroyMovie(Movie *movie) {
-    if (movie != NULL) {
-        CloseMovie(movie);
-        CloseMovie(movie);
-        THPPlayerQuit(movie->player);
-        Z_Free(movie);
-        OnMovieDestroyed();
+void PlayMovie(Movie *movie) {
+    if (THPPlayerPlay(movie->player)) {
+        movie->state = MOVIE_PLAYING;
     }
 }
 
 /**
- * @note Address: 0x800BF040
- * @note Size: 0x68
+ * @note Address: 0x800BED28
+ * @note Size: 0x70
  * @note Match: 100% (fuzzy)
  *
- * Allocates a closed movie with its own player, drawn full screen.
+ * Stops and closes the movie file and frees the player's work memory. The
+ * player itself stays allocated for the next OpenMovie.
  */
-Movie *CreateMovie(void) {
-    Movie *movie = Z_Malloc(sizeof(Movie));
-
-    if (movie != NULL) {
-        memset(movie, 0, sizeof(Movie));
-        movie->state = MOVIE_CLOSED;
-        movie->player = THPPlayerInit(1);
-        movie->width = 640;
-        movie->height = 480;
+void CloseMovie(Movie *movie) {
+    switch (movie->player->state) {
+    case THP_PLAYER_PREPARE:
+    case THP_PLAYER_PLAY:
+    case THP_PLAYER_PLAYED:
+    case THP_PLAYER_PAUSE:
+    case THP_PLAYER_ERROR:
+        THPPlayerStop(movie->player);
+    case THP_PLAYER_STOP:
+        THPPlayerClose(movie->player);
+        break;
     }
-    return movie;
+    if (movie->buffer != NULL) {
+        Z_Free(movie->buffer);
+        movie->buffer = NULL;
+    }
+    movie->state = MOVIE_CLOSED;
+}
+
+/**
+ * @note Address: 0x800BECD8
+ * @note Size: 0x50
+ * @note Match: 100% (fuzzy)
+ *
+ * While the movie is playing, follows the player: back to MOVIE_PREPARED
+ * when it is preparing again, MOVIE_ENDED once it has played to the end,
+ * paused or failed. Callers poll this once per frame and tear the movie
+ * down as soon as it stops reporting MOVIE_PLAYING. `dt` (the frame time
+ * every caller passes) is unused.
+ */
+void UpdateMovieState(Movie *movie, f32 dt) {
+    if (movie->state != MOVIE_PLAYING) {
+        return;
+    }
+
+    switch (movie->player->state) {
+    case THP_PLAYER_PREPARE:
+        movie->state = MOVIE_PREPARED;
+        break;
+    case THP_PLAYER_PLAYED:
+    case THP_PLAYER_PAUSE:
+    case THP_PLAYER_ERROR:
+        movie->state = MOVIE_ENDED;
+        break;
+    }
+}
+
+/**
+ * @note Address: 0x800BEC88
+ * @note Size: 0x50
+ * @note Match: 100% (fuzzy)
+ */
+void DrawMovieFrame(Movie *movie) {
+    movie->frame = THPPlayerDrawCurrentFrame(movie->player, &g_renderState.renderMode, movie->x, movie->y,
+                                             movie->width, movie->height);
+}
+
+/**
+ * @note Address: 0x800BEC64
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Called once the frame's GX work is done, to recycle the texture sets the
+ * frame drew.
+ */
+void MovieDrawDone(Movie *movie) {
+    THPPlayerDrawDone(movie->player);
+}
+
+/**
+ * @note Address: 0x800BEC50
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ */
+void SetMovieDrawRect(Movie *movie, s32 x, s32 y, s32 width, s32 height) {
+    movie->x = x;
+    movie->y = y;
+    movie->width = width;
+    movie->height = height;
 }

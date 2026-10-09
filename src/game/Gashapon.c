@@ -187,197 +187,488 @@ TexturedRect g_gashaponRects[39] = {
 
 TexturedRect g_gashaponDimRect = { 152, 294, 488, 366, 0, 0, 10752, 9216 };
 
-/**
- * @note Address: 0x80071B94
- * @note Size: 0x304
- * @note Match: 98.96% (fuzzy)
- *
- * GAME_STATE_GASHAPON (8)'s real `update` handler - see game/GameStates.c's
- * own dispatch-table entry. First forwards (state, arg) to the still-
- * unclaimed RunGashaponFrames (very likely the screen's own substate machine,
- * see that extern's own comment), unconditionally. The remaining per-
- * frame DRAW only runs when g_frameUpdateSuspended is zero - same "hide/
- * suppress this frame's own draw" gate every other GAME_STATE_*'s own
- * `update` checks (see game/ShopStateUpdate.c's own comment).
- *
- * The draw itself: resets/binds text render state, paints a solid
- * fullscreen overlay quad, rebinds the active player's own render-slot
- * portrait texture (g_actorTable[4], the SAME slot/idiom game/
- * DrawHolePreviewModeSelector.c's own `EnableBlendingB`/`BindTextTexture`
- * pair uses) and a 10-row x 6-column scrolling tiled background (60
- * quads from a single source tile, g_gashaponRects[0x12], offset by a
- * running per-tile position derived from `state`'s own +0x38 float
- * field - the same field InitGashaponState's own conditional block
- * initializes, see that file's own comment).
- *
- * Then 2 switches on `state`'s own +0x10 byte (a real, but still
- * unconfirmed beyond this usage, "purchase result" code - starts at 1
- * per InitGashaponState, later driven to other values by the still-
- * unclaimed RunGashaponFrames substate machine): the first (cases 3/5, empty
- * case 4) only forwards to DrawGashaponPanelAndCoins; the second draws a real "Need
- * more C's"/"inventory full" message box (`g_activeVsSetupStringTable`'s
- * own `needMoreCoinsMsg`/`inventoryFullMsg` fields - real per-field
- * names/content confirmed via include/game/LanguageStringTables.h,
- * strongly suggesting +0x10 == 3 is an insufficient-funds result and
- * ==4 is an inventory-full result) for case 3, and both that box AND a
- * DrawGashaponPrizePopup(state) call for case 4 (case 11 only calls DrawGashaponPrizePopup).
- * Finishes with the same shared "flush the screen-fade overlay/fade-state
- * struct, then finish the frame" tail every other GAME_STATE_*'s own `update` uses
- * verbatim (see game/ShopStateUpdate.c's own comment for the identical
- * sequence).
- *
- * NonMatching, 85% match (29/194 real instruction mismatches per
- * objdiff-cli, raw_bytes_match confirms - build/GKREB2/asm/
- * auto_01_80071B94_text.s). 2 real m2c call-site misattributions found
- * and fixed by hand, both already-documented classes project-wide:
- * `EnableBlendingB` guessed a bogus 2-arg call (real signature is 0-arg,
- * TRUE 100% elsewhere - see game/SetTevPresetA.c/game/
- * DrawHolePreviewModeSelector.c's own comment, the 2 registers m2c
- * grabbed only compute BindTextTexture's own real argument);
- * `DrawQuadOffsetXY` guessed 2 bogus trailing float args (real
- * signature is the established 4-arg (rect, depth, dx, dy) shape, TRUE
- * 100% elsewhere - see game/DrawOffsetQuad.c - f1/f2 at that call site
- * are dead leftover register contents, same class as the
- * EnableBlendingB fix). Also fixed 2 real structural bugs found via
- * elfutil.py diff --full against ground-truth disasm: (1) the render-
- * slot texture lookup and the 4 draw calls preceding it were in the
- * WRONG order in the first hand-written pass (retail issues
- * ResetRenderState/SetTextRenderState/
- * DrawFullscreenGradientQuad/SetRenderOption BEFORE computing the
- * texture handle, not after); (2) retail duplicates the
- * `DrawGashaponPanelAndCoins(state)` call into 2 SEPARATE case bodies (case 5 AND
- * case 3) rather than a shared `case 5: case 3:` fallthrough - same
- * branch-duplication class this project has already confirmed
- * elsewhere (see [[kero_branch_duplication_pattern]] memory). The
- * render-slot lookup itself needed the same real `table[idx+1].a`
- * array-indexed addressing game/DrawVsArenaItemShop.c's own GetRenderSlotIcon
- * uses (not raw `entry+8` pointer arithmetic) to fold the constant into
- * the load's own displacement. Remaining 29-instruction gap is a
- * genuine compiler switch-lowering-shape tie-break (retail's compare
- * chain for the case{3,4,5} switch includes an extra `cmpwi r0,0` mid-
- * chain bounds check no equivalent-behavior C rewrite reproduced -
- * tried reordering cases and adding an explicit `case 0`, neither
- * closed it, the latter made the compiler switch to a worse per-case
- * `beq` chain instead of the real `bge` range-check shape - reverted)
- * plus the usual float-register-numbering/magic-double-constant-pool
- * tie-break class documented throughout this project. The `state->0x10`
- * switch's own real per-value meaning and RunGashaponFrames/DrawGashaponPanelAndCoins/
- * DrawGashaponPrizePopup's own bodies remain unconfirmed - reasonable next targets
- * for this cluster.
- */
-void UpdateGashaponState(s32 arg) {
-    GashaponState *state = g_gashaponState;
-
-    RunGashaponFrames(state, arg);
-
-    if (g_frameUpdateSuspended == 0) {
-        ShapeRecord *shape;
-        f32 pitchX, pitchY;
-        f32 rowStart, colOffset;
-        s32 row, col;
-        u8 resultCode;
-
-        ResetRenderState();
-        SetTextRenderState();
-        DrawFullscreenGradientQuad(0x95EA33FF, 0x6BE927FF);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
-
-        {
-            Actor *slot = g_actorTable[4];
-
-            shape = g_scene->shapeTable->entries[slot->param2].shape;
-        }
-
-        EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
-        SetTevPresetB(1);
-
-        {
-            TexturedRect *rect = &g_gashaponRects[0x12];
-
-            pitchX = 128.0f;
-            pitchY = 64.0f;
-            row = 0;
-            do {
-                col = 0;
-                do {
-                    colOffset = pitchX * state->scroll;
-                    rowStart = (pitchX * (f32) col) + colOffset;
-                    DrawQuadOffsetXY(rect, 1,
-                                      (s32) (rowStart - pitchX),
-                                      (s32) ((pitchY * (f32) row) - colOffset));
-                    col += 1;
-                } while (col < 6);
-                row += 1;
-            } while (row < 0xA);
-        }
-
-        /* Retail duplicates the DrawGashaponPanelAndCoins(state) call into 2 separate
-         * case bodies (case 5 AND case 3, NOT a shared fallthrough) -
-         * confirmed via elfutil.py diff --full (2 distinct `bl
-         * DrawGashaponPanelAndCoins` sites in the real compare chain). Same
-         * branch-duplication class this project has already confirmed
-         * elsewhere (see [[kero_branch_duplication_pattern]] memory) - a
-         * "cleaner" shared `case 5: case 3:` fallthrough compiles to a
-         * genuinely different (single-site) dispatch chain shape. */
-        resultCode = state->phase;
-        switch (resultCode) {
-        case 4:
-            break;
-        case 5:
-            DrawGashaponPanelAndCoins(state);
-            break;
-        case 3:
-            DrawGashaponPanelAndCoins(state);
-            break;
-        }
-
-        RestoreRenderState();
-        DrawChampionSceneFrame(g_scene);
-        SetTextRenderState();
-
-        resultCode = state->phase;
-        switch (resultCode) {
-        case 3:
-            SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
-            SetTexturedBlendState();
-            SetTevPresetA(1);
-            DrawColoredQuad(&g_gashaponDimRect, 1, 0x7F);
-            SetFontAtlas(0);
-            DrawMultilineText(0xEB, 0x13D, 0x12, 0x18, 0,
-                                      g_activeVsSetupStringTable->needMoreCoinsMsg, -1);
-            break;
-        case 11:
-            DrawGashaponPrizePopup(state);
-            break;
-        case 4:
-            DrawGashaponPrizePopup(state);
-            SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
-            SetTexturedBlendState();
-            SetTevPresetA(1);
-            DrawColoredQuad(&g_gashaponDimRect, 1, 0x7F);
-            SetFontAtlas(0);
-            DrawMultilineText(0x9E, 0x13D, 0x12, 0x18, 1,
-                                      g_activeVsSetupStringTable->inventoryFullMsg, -1);
-            break;
-        }
-
-        SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1U);
-        SetTextRenderState();
-        if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-            DrawScreenFadeOverlay(&g_screenFadeOverlay);
-        }
-        if (g_fadeState.phase != 0) {
-            DrawFadeState(&g_fadeState);
-        }
-        RestoreRenderState();
-        FinishFrameCopy();
-    }
-}
-
 /* True once the machine animation has finished (the top bit of the first word
  * of the machine extra data). */
 #define GASHAPON_ANIM_DONE(state) (*(u32 *) (state)->machine->extraData & 0x80000000)
+
+/* The two rect arrays are adjacent; DrawGashaponPrizePopup addresses both
+ * through one base pointer, as retail does. */
+typedef struct GashaponRectSet {
+    TexturedRect panel[6];
+    TexturedRect atlas[0x27];
+} GashaponRectSet;
+
+/* The common prizes, rolled again until one that can be given comes up:
+ * the two key items (18 and 19) only while not already owned and not
+ * already one of the player's frog presets. */
+static inline u8 PickCommonGashaponPrize(SaveSlotData *save) {
+    u16 roll;
+
+    for (;;) {
+        roll = MTRandom();
+        if (roll < 0x3333) {
+            return 3;
+        }
+        if (roll < 0x6666) {
+            return 14;
+        }
+        if (roll < 0x999A) {
+            return 5;
+        }
+        if (roll < 0xCCCD) {
+            if (save->frogGrowth[1] == 0 && save->partyFrogs[0] != 2 && save->partyFrogs[1] != 2 && save->partyFrogs[2] != 2) {
+                return 18;
+            }
+        } else if (save->frogGrowth[2] == 0 && save->partyFrogs[0] != 3 && save->partyFrogs[1] != 3 && save->partyFrogs[2] != 3) {
+            return 19;
+        }
+    }
+}
+
+/* The rare prizes, eleven roughly equal slices of the roll. */
+static inline u8 PickRareGashaponPrize(void) {
+    u16 roll = MTRandom();
+
+    if (roll < 0x1746) {
+        return 4;
+    }
+    if (roll < 0x2E8C) {
+        return 6;
+    }
+    if (roll < 0x45D1) {
+        return 7;
+    }
+    if (roll < 0x5D17) {
+        return 8;
+    }
+    if (roll < 0x745D) {
+        return 9;
+    }
+    if (roll < 0x8BA3) {
+        return 11;
+    }
+    if (roll < 0xA2E9) {
+        return 12;
+    }
+    if (roll < 0xBA2F) {
+        return 13;
+    }
+    if (roll < 0xD174) {
+        return 15;
+    }
+    if (roll < 0xE8BA) {
+        return 10;
+    }
+    return 16;
+}
+
+/* The three most frequent prizes, a third of the roll each. */
+static inline u8 PickPlainGashaponPrize(void) {
+    u16 roll = MTRandom();
+
+    if (roll < 0x5555) {
+        return 0;
+    }
+    if (roll < 0xAAAB) {
+        return 1;
+    }
+    return 2;
+}
+
+/**
+ * @note Address: 0x80073070
+ * @note Size: 0x4C0
+ *
+ * Picks the prize (0-19) a gashapon capsule holds. A first roll chooses the
+ * kind: the common prizes, the rare ones or the plain ones, with the
+ * common and rare shares shifting as the save's `progress` grows (below 6,
+ * below 12, then beyond).
+ */
+u8 PickGashaponPrize(SaveSlotData *save) {
+    u16 roll = MTRandom();
+
+    if (save->progress < 6) {
+        if (roll < 0xCCD) {
+            return PickCommonGashaponPrize(save);
+        }
+        if (roll < 0x4000) {
+            return PickRareGashaponPrize();
+        }
+    } else if (save->progress < 12) {
+        if (roll < 0x199A) {
+            return PickCommonGashaponPrize(save);
+        }
+        if (roll < 0xA666) {
+            return PickRareGashaponPrize();
+        }
+    } else {
+        if (roll < 0x2666) {
+            return PickCommonGashaponPrize(save);
+        }
+        if (roll < 0xC000) {
+            return PickRareGashaponPrize();
+        }
+    }
+    return PickPlainGashaponPrize();
+}
+
+/* Real 2-arg signature confirmed via game/ExitGashaponState.c's own
+ * call site (called with (0, 0)); not yet independently landed. */
+
+/**
+ * @note Address: 0x80072D7C
+ * @note Size: 0x2F4
+ * @note Match: 97.99% (fuzzy)
+ *
+ * GAME_STATE_GASHAPON (8)'s real `init` handler - see game/GameStates.c's
+ * own dispatch-table entry. Allocates the Gashapon state's own 0x788C-byte
+ * heap blob (`Z_Malloc`, zeroed via `memset`, stored to `g_gashaponState`
+ * - see game/ExitGashaponState.c's own extern comment for the shared
+ * global), then runs the SAME generic per-level-entry setup sequence every
+ * other Init*State function in this cluster uses (`ResetScene`,
+ * `ResetFontAtlases`, `SetDvdReadMode(1)` - see game/InitVsArenaState.c/
+ * game/InitVsSetupState.c's own top comments for the establishe
+ * pattern), then `LoadStateScene(g_scene, &g_stateAssetTable[3], 0, 0)` -
+ * the SAME shared "populate scene from template list" helper game/
+ * PicwickState.c ([2]) and game/ShopState.c ([2]) call with their own
+ * index into `g_stateAssetTable` (real name `g_stateAssetTable`) - Gashapon's
+ * own real index here is 3 (`+0xC` == `[3]`, confirmed via direct disasm).
+ *
+ * `state->0x14` ("child", same field/name ExitGashaponState.c's own
+ * top comment already documents) is set from `SpawnSceneModel(g_scene,
+ * &g_gashpongMsfPath, &kGashaponStateRodata[0x2C])`'s return; when non-NULL, a real
+ * child-init block runs: clears bits 0x68000040 of `child->0x10`, writes
+ * 6 real float fields (+0x38/+0x40/+0x44/+0x4C/+0x5C/+0x64 - from a fixed
+ * set of .sdata2 constants, `-0.25f` reused for both +0x44 and
+ * +0x64), and ORs 0xC0000000 into `*(s32*)(child->0x74)` (a further
+ * nested pointer this function only ever reaches through `child`, not
+ * independently identified). Real field NAMES beyond this usage are
+ * unconfirmed - kept as raw offset casts with this comment as the only
+ * documentation, matching this project's established honest-first-cut
+ * convention (see e.g. game/ShopState.c's own InitShopState).
+ *
+ * Lays out the state's catalog display in mode 3; ExitGashaponState
+ * releases it.
+ *
+ * Then, only when `g_actorTable[0]` (a render-slot handle) is set, binds
+ * that slot's own texture-cache entry via `GetTextureCacheSlot` (base
+ * = `g_renderState`'s own +0x1168 field, index = the texture id of the
+ * render slot's shape's first primitive - the same lookup
+ * DrawHolePreviewModeSelector.c's own `EnableBlendingB`/`BindTextTexture`
+ * pair and this cluster's own UpdateGashaponState use) and writes a
+ * computed fade-progress byte (`(s8)(255.0f * (1.0f -
+ * cacheSlot->0x14))`, stored to both +3 and +0xF) plus an OR-mask on the
+ * slot's own +0x1C halfword and a byte write through its own +0x20
+ * pointer field - all raw offsets, real struct unconfirmed.
+ *
+ * Sets `state->0x10 = 1` (the Gashapon "purchase result" code this
+ * cluster's own UpdateGashaponState later switches on - starts at
+ * 1, i.e. no result yet) and `state->0x38` (the scrolling-background
+ * pitch/offset accumulator UpdateGashaponState's own tiled-
+ * background loop reads). ORs 0x18000040 into
+ * `((s32*)g_actorTable[0x13])->0x10` - a 2nd, DIFFERENT render slot
+ * (index 0x13/19) than the one just bound above; real purpose
+ * unconfirmed.
+ *
+ * The remainder initializes the real "game context" pointer
+ * (`*(void**)(g_scene + 0xC)`, the SAME base game/
+ * SetGameContextByte0x2F0.c's own `OpSetCameraMode` writes
+ * through - confirmed via that file's own extern comment): clears its
+ * own +0x2F0 byte, calls the established 4-arg `SetVec3(dst, x, y,
+ * z)` (game/SetVec3.h, TRUE 4-arg confirmed via 5+ other real
+ * callers project-wide) with `x` reusing the SAME `0.0f` value
+ * just stored to `state->0x38` (a genuine single-value C-level reuse,
+ * not a register-allocation artifact - confirmed via disasm: the value
+ * is never reloaded from `0.0f` between the 2 uses), then writes
+ * 9 more float fields (+0xC/+0x10/+0x14/+0x18/+0x1C/+0x20/+0x24/+0x28/
+ * +0x2C, alternating between 2 fixed constants) plus a 10th at +0x164
+ * and a final `UpdateSceneViewProjection(gameContext)` call.
+ *
+ * Finishes with `SetSyncDvdRead()`, a fade from opaque to transparent
+ * black on g_screenFadeOverlay (colors from `kGashaponStateRodata`, see
+ * game/GashaponStateRodata.h),
+ * clears `g_fadeState[0]`, and finally
+ * `SetAmbientSoundChannel(0, 5)` (game/ExitGashaponState.c's
+ * own already-confirmed 2-arg signature).
+ *
+ * Remaining gap: MWCC re-materializes `&kGashaponStateRodata` with a fresh
+ * lis/addi at the first SpawnSceneModel call instead of keeping `tbl` live in
+ * one saved register for the whole body as retail does, and the
+ * message-tex-cache lookup uses indexed instead of immediate-offset
+ * addressing (the same open gap as game/DrawHolePreviewModeSelector.c's
+ * "entry+8").
+ */
+void InitGashaponState(void) {
+    Vec zero = {0.0f, 0.0f, 0.0f}; /* unused; its constant still leads this file's .rodata */
+    Scene *scene = g_scene;
+    GashaponState *state;
+    Actor *child;
+    SceneView *view;
+    f32 scrollPitch;
+
+    state = Z_Malloc(sizeof(*state));
+    g_gashaponState = state;
+    memset(state, 0, sizeof(*state));
+
+    ResetScene(scene);
+    ResetFontAtlases();
+    SetDvdReadMode(1);
+    LoadStateScene(scene, &g_stateAssetTable[3], FALSE, NULL);
+
+    state->machine = SpawnSceneModel(g_scene, &g_gashpongMsfPath, "gashapong");
+    child = state->machine;
+    if (child != NULL) {
+        u32 mask = child->flags;
+        u32 *animFlags = child->extraData;
+        f32 cos10 = 0.9848077f; /* turned 10 degrees about Y */
+
+        mask &= 0x97FFFFBF;
+        child->flags = mask;
+        child->pos.x = -0.25f;
+        child->pos.z = 0.31f;
+        child->basisRow0.x = cos10;
+        child->basisRow0.z = 0.17364818f;
+        child->basisRow2.x = -0.17364818f;
+        child->basisRow2.z = cos10;
+        *animFlags |= 0xC0000000;
+    }
+
+    InitCatalogDisplay(scene, &state->catalog, 3);
+    ConfigurePadRepeatState(1, 0xF, 8, 4);
+
+    if (g_actorTable[0] != 0) {
+        Actor *slotRec = g_actorTable[0];
+        u16 idx = slotRec->param2;
+        void *base = g_renderState.texBindingCache;
+        ShapeRecord *shape = scene->shapeTable->entries[idx].shape;
+        u16 texId = shape->firstPrimitive.textureId;
+        void *cacheSlot = GetTextureCacheSlot(base, texId);
+        f32 progress = 0.1f;
+        s8 fadeByte;
+
+        ((DrawItemList *) cacheSlot)->transparency = progress;
+        fadeByte = (s8) (255.0f * (1.0f - ((DrawItemList *) cacheSlot)->transparency));
+        ((DrawItemList *) cacheSlot)->defaultChanColor.rgba.a = fadeByte;
+        ((DrawItemList *) cacheSlot)->color0C.rgba.a = fadeByte;
+        ((DrawItemList *) cacheSlot)->unk1C |= 0x10;
+        ((DrawItemList *) cacheSlot)->items->unk4 = 3;
+    }
+
+    state->phase = 1;
+    scrollPitch = 0.0f;
+    state->scroll = scrollPitch;
+
+    g_actorTable[0x13]->flags |= 0x18000040;
+
+    state->popupX = 320.0f;
+    state->popupY = 160.0f;
+    state->unk20 = 0.2f;
+    state->popupScale = 1.0f;
+
+    view = scene->activeView;
+    view->status = 0;
+    SetVec3(&view->camera.eye, scrollPitch, 0.5f, -1.4f);
+    view->fovY = 0.9599311f;
+    UpdateSceneViewProjection(view);
+    {
+        /* Retail caches BOTH of these constants in 1 register each,
+         * reused 3x (v088) / 6x (v034) - confirmed via disasm (only 2
+         * real lfs instructions cover all 9 stores below). */
+        f32 v088 = 1.0f;
+        f32 v034 = 0.0f;
+
+        view->camera.right.x = v088;
+        view->camera.right.y = v034;
+        view->camera.right.z = v034;
+        view->camera.up.x = v034;
+        view->camera.up.y = v088;
+        view->camera.up.z = v034;
+        view->camera.forward.x = v034;
+        view->camera.forward.y = v034;
+        view->camera.forward.z = v088;
+    }
+
+    SetSyncDvdRead();
+
+    {
+        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
+        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
+    }
+
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
+    g_fadeState.phase = 0;
+
+    SetAmbientSoundChannel(0, 5);
+}
+
+/**
+ * @note Address: 0x80072D08
+ * @note Size: 0x74
+ * @note Match: 100.00% (fuzzy)
+ *
+ * GAME_STATE_GASHAPON (8)'s real exit handler: mutes the ambient sound
+ * channel, clears pad slot 1's own flags, releases the state's own
+ * machine model (if any) via ReleasePoolNode, releases its catalog
+ * display, resets the scene, frees the
+ * whole state blob via Z_Free, and clears the state pointer.
+ */
+void ExitGashaponState(void) {
+    void *child;
+
+    SetAmbientSoundChannel(0, 0);
+    ClearPadSlotFlags(1);
+    child = g_gashaponState->machine;
+    if (child != NULL) {
+        ReleasePoolNode(g_scene->actorPool, child);
+    }
+    ReleaseCatalogDisplay(g_scene, &g_gashaponState->catalog);
+    ResetScene(g_scene);
+    Z_Free(g_gashaponState);
+    g_gashaponState = NULL;
+}
+
+/**
+ * @note Address: 0x80072974
+ * @note Size: 0x39C
+ * @note Match: 88.58% (fuzzy)
+ *
+ * Draws the Gashapon prize popup scaled by the state float at +0x24 and
+ * centred on (+0x18, +0x1C): a backdrop quad, a panel quad and the prize
+ * picture (the atlas entry for the prize in byte +0x12), then, through a
+ * channel matrix carrying the same scale and position, the prize name and
+ * its description. The channel matrix goes back to a unit scale at the end.
+ *
+ * NonMatching: retail adds the field offset (0x60) and the index separately
+ * from the base register; the float registers are numbered differently.
+ */
+void DrawGashaponPrizePopup(GashaponState *state) {
+    GashaponRectSet *rects = (GashaponRectSet *) g_gashaponPanelRects;
+    AlignedMtx44 mtx;
+    ShapeRecord *shape;
+    f32 scale;
+    f32 posY;
+    f32 posX;
+
+    shape = g_scene->shapeTable->entries[g_actorTable[5]->param2].shape;
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    SetTevPresetB(1);
+    scale = state->popupScale;
+    posY = state->popupY;
+    posX = state->popupX;
+    DrawQuadAtCorners(&rects->panel[5], 1, (s32) (-128.0f * scale + posX), (s32) (-124.0f * scale + posY),
+                      (s32) (128.0f * scale + posX), (s32) (124.0f * scale + posY));
+
+    shape = g_scene->shapeTable->entries[g_actorTable[4]->param2].shape;
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    SetTevPresetB(1);
+    posY = state->popupY;
+    posX = state->popupX;
+    scale = state->popupScale;
+    DrawQuadAtCorners(&rects->atlas[0x11], 1, (s32) (-124.0f * scale + (f32) (s32) posX), (s32) (-120.0f * scale + (f32) (s32) posY),
+                      (s32) (124.0f * scale + posX), (s32) (120.0f * scale + posY));
+
+    shape = g_scene->shapeTable->entries[g_actorTable[7]->param2].shape;
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    SetTevPresetB(1);
+    posY = state->popupY;
+    posX = state->popupX;
+    scale = state->popupScale;
+    DrawQuadAtCorners(&rects->atlas[0x13 + state->prize], 1, (s32) (-24.0f * scale + (f32) (s32) posX),
+                      (s32) (-74.0f * scale + (f32) (s32) posY), (s32) (24.0f * scale + posX),
+                      (s32) (-26.0f * scale + posY));
+
+    Mtx44Identity(mtx.m);
+    mtx.m[0][0] = state->popupScale;
+    mtx.m[1][1] = mtx.m[0][0];
+    mtx.m[3][0] = state->popupX;
+    mtx.m[3][1] = state->popupY;
+    SetChannelMtx(0, mtx.m);
+    SetFontAtlas(0);
+    DrawMultilineText(-0x5B, -0x11, 0x12, 0x18, 0, g_activeStockedItemTable[state->prize].name, 0xE758A5FF);
+    DrawMultilineText(-0x4A, 0xB, 0x12, 0x18, 2, g_activeStockedItemTable[state->prize].desc, 0x7DFCFF);
+    mtx.m[1][1] = 1.0f;
+    mtx.m[0][0] = 1.0f;
+    mtx.m[3][1] = 0.0f;
+    mtx.m[3][0] = 0.0f;
+    SetChannelMtx(0, mtx.m);
+}
+
+/**
+ * @note Address: 0x80072690
+ * @note Size: 0x2E4
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Draws the Gashapon panel twice, once with the texture of the actor in
+ * g_actorTable[5] and once with the one in [4]; the second pass skips the
+ * lever quad when the purchase result (`state` byte 0x10) is 3 and draws it
+ * tinted instead. Then the player coin total, capped at 999999, goes in one
+ * digit at a time from the right.
+ */
+void DrawGashaponPanelAndCoins(GashaponState *state) {
+    ShapeRecord *shape;
+    s32 i;
+    s32 coins;
+    s32 x;
+    s32 digits;
+
+    shape = g_scene->shapeTable->entries[g_actorTable[5]->param2].shape;
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    SetTevPresetB(1);
+    DrawQuadOffsetXY(&g_gashaponPanelRects[0], 1, 0x176, 0x1F);
+    if (state->phase != 3) {
+        DrawQuadOffsetXY(&g_gashaponPanelRects[1], 1, 0x1B7, 0xEA);
+    }
+    DrawQuadOffsetXY(&g_gashaponPanelRects[2], 1, 0x1E1, 0x114);
+    DrawQuadOffsetXY(&g_gashaponPanelRects[3], 1, 0x1B7, 0x13A);
+    DrawQuadOffsetXY(&g_gashaponPanelRects[4], 1, 0x198, 0x16E);
+
+    shape = g_scene->shapeTable->entries[g_actorTable[4]->param2].shape;
+    EnableBlendingB();
+    BindTextTexture(shape->firstPrimitive.textureId);
+    SetTevPresetB(1);
+    DrawQuadOffsetXY(&g_gashaponRects[0], 1, 0x176, 0x1F);
+    if (state->phase != 3) {
+        DrawQuadOffsetXY(&g_gashaponRects[1], 1, 0x1B9, 0xEC);
+    }
+    DrawQuadOffsetXY(&g_gashaponRects[2], 1, 0x1E1, 0x114);
+    DrawQuadOffsetXY(&g_gashaponRects[3], 1, 0x1B9, 0x13C);
+    DrawQuadOffsetXY(&g_gashaponRects[4], 1, 0x197, 0x16E);
+    if (state->phase == 3) {
+        SetTevPresetA(1);
+        DrawColoredQuadOffset(&g_gashaponRects[1], 1, 0xFFFFFF7F, 0x1B9, 0xEC);
+    }
+    SetTevPresetB(1);
+
+    coins = g_currentSaveSlot->money;
+    if (coins > 1000000) {
+        coins = 999999;
+    }
+    if (coins < 10) {
+        digits = 1;
+    } else if (coins < 100) {
+        digits = 2;
+    } else if (coins < 1000) {
+        digits = 3;
+    } else if (coins < 10000) {
+        digits = 4;
+    } else if (coins < 100000) {
+        digits = 5;
+    } else {
+        digits = 6;
+    }
+    x = 0x228;
+    for (i = 0; i < digits; i++) {
+        DrawQuadOffsetXY(&g_gashaponRects[coins % 10 + 5], 1, x, 0x181);
+        coins /= 10;
+        x -= 12;
+    }
+}
 
 /**
  * @note Address: 0x80071E98
@@ -621,480 +912,189 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
 }
 
 /**
- * @note Address: 0x80072690
- * @note Size: 0x2E4
- * @note Match: 100.00% (fuzzy)
+ * @note Address: 0x80071B94
+ * @note Size: 0x304
+ * @note Match: 98.96% (fuzzy)
  *
- * Draws the Gashapon panel twice, once with the texture of the actor in
- * g_actorTable[5] and once with the one in [4]; the second pass skips the
- * lever quad when the purchase result (`state` byte 0x10) is 3 and draws it
- * tinted instead. Then the player coin total, capped at 999999, goes in one
- * digit at a time from the right.
- */
-void DrawGashaponPanelAndCoins(GashaponState *state) {
-    ShapeRecord *shape;
-    s32 i;
-    s32 coins;
-    s32 x;
-    s32 digits;
-
-    shape = g_scene->shapeTable->entries[g_actorTable[5]->param2].shape;
-    EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
-    DrawQuadOffsetXY(&g_gashaponPanelRects[0], 1, 0x176, 0x1F);
-    if (state->phase != 3) {
-        DrawQuadOffsetXY(&g_gashaponPanelRects[1], 1, 0x1B7, 0xEA);
-    }
-    DrawQuadOffsetXY(&g_gashaponPanelRects[2], 1, 0x1E1, 0x114);
-    DrawQuadOffsetXY(&g_gashaponPanelRects[3], 1, 0x1B7, 0x13A);
-    DrawQuadOffsetXY(&g_gashaponPanelRects[4], 1, 0x198, 0x16E);
-
-    shape = g_scene->shapeTable->entries[g_actorTable[4]->param2].shape;
-    EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
-    DrawQuadOffsetXY(&g_gashaponRects[0], 1, 0x176, 0x1F);
-    if (state->phase != 3) {
-        DrawQuadOffsetXY(&g_gashaponRects[1], 1, 0x1B9, 0xEC);
-    }
-    DrawQuadOffsetXY(&g_gashaponRects[2], 1, 0x1E1, 0x114);
-    DrawQuadOffsetXY(&g_gashaponRects[3], 1, 0x1B9, 0x13C);
-    DrawQuadOffsetXY(&g_gashaponRects[4], 1, 0x197, 0x16E);
-    if (state->phase == 3) {
-        SetTevPresetA(1);
-        DrawColoredQuadOffset(&g_gashaponRects[1], 1, 0xFFFFFF7F, 0x1B9, 0xEC);
-    }
-    SetTevPresetB(1);
-
-    coins = g_currentSaveSlot->money;
-    if (coins > 1000000) {
-        coins = 999999;
-    }
-    if (coins < 10) {
-        digits = 1;
-    } else if (coins < 100) {
-        digits = 2;
-    } else if (coins < 1000) {
-        digits = 3;
-    } else if (coins < 10000) {
-        digits = 4;
-    } else if (coins < 100000) {
-        digits = 5;
-    } else {
-        digits = 6;
-    }
-    x = 0x228;
-    for (i = 0; i < digits; i++) {
-        DrawQuadOffsetXY(&g_gashaponRects[coins % 10 + 5], 1, x, 0x181);
-        coins /= 10;
-        x -= 12;
-    }
-}
-
-/* The two rect arrays are adjacent; DrawGashaponPrizePopup addresses both
- * through one base pointer, as retail does. */
-typedef struct GashaponRectSet {
-    TexturedRect panel[6];
-    TexturedRect atlas[0x27];
-} GashaponRectSet;
-
-/**
- * @note Address: 0x80072974
- * @note Size: 0x39C
- * @note Match: 88.58% (fuzzy)
+ * GAME_STATE_GASHAPON (8)'s real `update` handler - see game/GameStates.c's
+ * own dispatch-table entry. First forwards (state, arg) to the still-
+ * unclaimed RunGashaponFrames (very likely the screen's own substate machine,
+ * see that extern's own comment), unconditionally. The remaining per-
+ * frame DRAW only runs when g_frameUpdateSuspended is zero - same "hide/
+ * suppress this frame's own draw" gate every other GAME_STATE_*'s own
+ * `update` checks (see game/ShopStateUpdate.c's own comment).
  *
- * Draws the Gashapon prize popup scaled by the state float at +0x24 and
- * centred on (+0x18, +0x1C): a backdrop quad, a panel quad and the prize
- * picture (the atlas entry for the prize in byte +0x12), then, through a
- * channel matrix carrying the same scale and position, the prize name and
- * its description. The channel matrix goes back to a unit scale at the end.
- *
- * NonMatching: retail adds the field offset (0x60) and the index separately
- * from the base register; the float registers are numbered differently.
- */
-void DrawGashaponPrizePopup(GashaponState *state) {
-    GashaponRectSet *rects = (GashaponRectSet *) g_gashaponPanelRects;
-    AlignedMtx44 mtx;
-    ShapeRecord *shape;
-    f32 scale;
-    f32 posY;
-    f32 posX;
-
-    shape = g_scene->shapeTable->entries[g_actorTable[5]->param2].shape;
-    EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
-    scale = state->popupScale;
-    posY = state->popupY;
-    posX = state->popupX;
-    DrawQuadAtCorners(&rects->panel[5], 1, (s32) (-128.0f * scale + posX), (s32) (-124.0f * scale + posY),
-                      (s32) (128.0f * scale + posX), (s32) (124.0f * scale + posY));
-
-    shape = g_scene->shapeTable->entries[g_actorTable[4]->param2].shape;
-    EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
-    posY = state->popupY;
-    posX = state->popupX;
-    scale = state->popupScale;
-    DrawQuadAtCorners(&rects->atlas[0x11], 1, (s32) (-124.0f * scale + (f32) (s32) posX), (s32) (-120.0f * scale + (f32) (s32) posY),
-                      (s32) (124.0f * scale + posX), (s32) (120.0f * scale + posY));
-
-    shape = g_scene->shapeTable->entries[g_actorTable[7]->param2].shape;
-    EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
-    posY = state->popupY;
-    posX = state->popupX;
-    scale = state->popupScale;
-    DrawQuadAtCorners(&rects->atlas[0x13 + state->prize], 1, (s32) (-24.0f * scale + (f32) (s32) posX),
-                      (s32) (-74.0f * scale + (f32) (s32) posY), (s32) (24.0f * scale + posX),
-                      (s32) (-26.0f * scale + posY));
-
-    Mtx44Identity(mtx.m);
-    mtx.m[0][0] = state->popupScale;
-    mtx.m[1][1] = mtx.m[0][0];
-    mtx.m[3][0] = state->popupX;
-    mtx.m[3][1] = state->popupY;
-    SetChannelMtx(0, mtx.m);
-    SetFontAtlas(0);
-    DrawMultilineText(-0x5B, -0x11, 0x12, 0x18, 0, g_activeStockedItemTable[state->prize].name, 0xE758A5FF);
-    DrawMultilineText(-0x4A, 0xB, 0x12, 0x18, 2, g_activeStockedItemTable[state->prize].desc, 0x7DFCFF);
-    mtx.m[1][1] = 1.0f;
-    mtx.m[0][0] = 1.0f;
-    mtx.m[3][1] = 0.0f;
-    mtx.m[3][0] = 0.0f;
-    SetChannelMtx(0, mtx.m);
-}
-
-/**
- * @note Address: 0x80072D08
- * @note Size: 0x74
- * @note Match: 100.00% (fuzzy)
- *
- * GAME_STATE_GASHAPON (8)'s real exit handler: mutes the ambient sound
- * channel, clears pad slot 1's own flags, releases the state's own
- * machine model (if any) via ReleasePoolNode, releases its catalog
- * display, resets the scene, frees the
- * whole state blob via Z_Free, and clears the state pointer.
- */
-void ExitGashaponState(void) {
-    void *child;
-
-    SetAmbientSoundChannel(0, 0);
-    ClearPadSlotFlags(1);
-    child = g_gashaponState->machine;
-    if (child != NULL) {
-        ReleasePoolNode(g_scene->actorPool, child);
-    }
-    ReleaseCatalogDisplay(g_scene, &g_gashaponState->catalog);
-    ResetScene(g_scene);
-    Z_Free(g_gashaponState);
-    g_gashaponState = NULL;
-}
-
-/* Real 2-arg signature confirmed via game/ExitGashaponState.c's own
- * call site (called with (0, 0)); not yet independently landed. */
-
-/**
- * @note Address: 0x80072D7C
- * @note Size: 0x2F4
- * @note Match: 97.99% (fuzzy)
- *
- * GAME_STATE_GASHAPON (8)'s real `init` handler - see game/GameStates.c's
- * own dispatch-table entry. Allocates the Gashapon state's own 0x788C-byte
- * heap blob (`Z_Malloc`, zeroed via `memset`, stored to `g_gashaponState`
- * - see game/ExitGashaponState.c's own extern comment for the shared
- * global), then runs the SAME generic per-level-entry setup sequence every
- * other Init*State function in this cluster uses (`ResetScene`,
- * `ResetFontAtlases`, `SetDvdReadMode(1)` - see game/InitVsArenaState.c/
- * game/InitVsSetupState.c's own top comments for the establishe
- * pattern), then `LoadStateScene(g_scene, &g_stateAssetTable[3], 0, 0)` -
- * the SAME shared "populate scene from template list" helper game/
- * PicwickState.c ([2]) and game/ShopState.c ([2]) call with their own
- * index into `g_stateAssetTable` (real name `g_stateAssetTable`) - Gashapon's
- * own real index here is 3 (`+0xC` == `[3]`, confirmed via direct disasm).
- *
- * `state->0x14` ("child", same field/name ExitGashaponState.c's own
- * top comment already documents) is set from `SpawnSceneModel(g_scene,
- * &g_gashpongMsfPath, &kGashaponStateRodata[0x2C])`'s return; when non-NULL, a real
- * child-init block runs: clears bits 0x68000040 of `child->0x10`, writes
- * 6 real float fields (+0x38/+0x40/+0x44/+0x4C/+0x5C/+0x64 - from a fixed
- * set of .sdata2 constants, `-0.25f` reused for both +0x44 and
- * +0x64), and ORs 0xC0000000 into `*(s32*)(child->0x74)` (a further
- * nested pointer this function only ever reaches through `child`, not
- * independently identified). Real field NAMES beyond this usage are
- * unconfirmed - kept as raw offset casts with this comment as the only
- * documentation, matching this project's established honest-first-cut
- * convention (see e.g. game/ShopState.c's own InitShopState).
- *
- * Lays out the state's catalog display in mode 3; ExitGashaponState
- * releases it.
- *
- * Then, only when `g_actorTable[0]` (a render-slot handle) is set, binds
- * that slot's own texture-cache entry via `GetTextureCacheSlot` (base
- * = `g_renderState`'s own +0x1168 field, index = the texture id of the
- * render slot's shape's first primitive - the same lookup
+ * The draw itself: resets/binds text render state, paints a solid
+ * fullscreen overlay quad, rebinds the active player's own render-slot
+ * portrait texture (g_actorTable[4], the SAME slot/idiom game/
  * DrawHolePreviewModeSelector.c's own `EnableBlendingB`/`BindTextTexture`
- * pair and this cluster's own UpdateGashaponState use) and writes a
- * computed fade-progress byte (`(s8)(255.0f * (1.0f -
- * cacheSlot->0x14))`, stored to both +3 and +0xF) plus an OR-mask on the
- * slot's own +0x1C halfword and a byte write through its own +0x20
- * pointer field - all raw offsets, real struct unconfirmed.
+ * pair uses) and a 10-row x 6-column scrolling tiled background (60
+ * quads from a single source tile, g_gashaponRects[0x12], offset by a
+ * running per-tile position derived from `state`'s own +0x38 float
+ * field - the same field InitGashaponState's own conditional block
+ * initializes, see that file's own comment).
  *
- * Sets `state->0x10 = 1` (the Gashapon "purchase result" code this
- * cluster's own UpdateGashaponState later switches on - starts at
- * 1, i.e. no result yet) and `state->0x38` (the scrolling-background
- * pitch/offset accumulator UpdateGashaponState's own tiled-
- * background loop reads). ORs 0x18000040 into
- * `((s32*)g_actorTable[0x13])->0x10` - a 2nd, DIFFERENT render slot
- * (index 0x13/19) than the one just bound above; real purpose
- * unconfirmed.
+ * Then 2 switches on `state`'s own +0x10 byte (a real, but still
+ * unconfirmed beyond this usage, "purchase result" code - starts at 1
+ * per InitGashaponState, later driven to other values by the still-
+ * unclaimed RunGashaponFrames substate machine): the first (cases 3/5, empty
+ * case 4) only forwards to DrawGashaponPanelAndCoins; the second draws a real "Need
+ * more C's"/"inventory full" message box (`g_activeVsSetupStringTable`'s
+ * own `needMoreCoinsMsg`/`inventoryFullMsg` fields - real per-field
+ * names/content confirmed via include/game/LanguageStringTables.h,
+ * strongly suggesting +0x10 == 3 is an insufficient-funds result and
+ * ==4 is an inventory-full result) for case 3, and both that box AND a
+ * DrawGashaponPrizePopup(state) call for case 4 (case 11 only calls DrawGashaponPrizePopup).
+ * Finishes with the same shared "flush the screen-fade overlay/fade-state
+ * struct, then finish the frame" tail every other GAME_STATE_*'s own `update` uses
+ * verbatim (see game/ShopStateUpdate.c's own comment for the identical
+ * sequence).
  *
- * The remainder initializes the real "game context" pointer
- * (`*(void**)(g_scene + 0xC)`, the SAME base game/
- * SetGameContextByte0x2F0.c's own `OpSetCameraMode` writes
- * through - confirmed via that file's own extern comment): clears its
- * own +0x2F0 byte, calls the established 4-arg `SetVec3(dst, x, y,
- * z)` (game/SetVec3.h, TRUE 4-arg confirmed via 5+ other real
- * callers project-wide) with `x` reusing the SAME `0.0f` value
- * just stored to `state->0x38` (a genuine single-value C-level reuse,
- * not a register-allocation artifact - confirmed via disasm: the value
- * is never reloaded from `0.0f` between the 2 uses), then writes
- * 9 more float fields (+0xC/+0x10/+0x14/+0x18/+0x1C/+0x20/+0x24/+0x28/
- * +0x2C, alternating between 2 fixed constants) plus a 10th at +0x164
- * and a final `UpdateSceneViewProjection(gameContext)` call.
- *
- * Finishes with `SetSyncDvdRead()`, a fade from opaque to transparent
- * black on g_screenFadeOverlay (colors from `kGashaponStateRodata`, see
- * game/GashaponStateRodata.h),
- * clears `g_fadeState[0]`, and finally
- * `SetAmbientSoundChannel(0, 5)` (game/ExitGashaponState.c's
- * own already-confirmed 2-arg signature).
- *
- * Remaining gap: MWCC re-materializes `&kGashaponStateRodata` with a fresh
- * lis/addi at the first SpawnSceneModel call instead of keeping `tbl` live in
- * one saved register for the whole body as retail does, and the
- * message-tex-cache lookup uses indexed instead of immediate-offset
- * addressing (the same open gap as game/DrawHolePreviewModeSelector.c's
- * "entry+8").
+ * NonMatching, 85% match (29/194 real instruction mismatches per
+ * objdiff-cli, raw_bytes_match confirms - build/GKREB2/asm/
+ * auto_01_80071B94_text.s). 2 real m2c call-site misattributions found
+ * and fixed by hand, both already-documented classes project-wide:
+ * `EnableBlendingB` guessed a bogus 2-arg call (real signature is 0-arg,
+ * TRUE 100% elsewhere - see game/SetTevPresetA.c/game/
+ * DrawHolePreviewModeSelector.c's own comment, the 2 registers m2c
+ * grabbed only compute BindTextTexture's own real argument);
+ * `DrawQuadOffsetXY` guessed 2 bogus trailing float args (real
+ * signature is the established 4-arg (rect, depth, dx, dy) shape, TRUE
+ * 100% elsewhere - see game/DrawOffsetQuad.c - f1/f2 at that call site
+ * are dead leftover register contents, same class as the
+ * EnableBlendingB fix). Also fixed 2 real structural bugs found via
+ * elfutil.py diff --full against ground-truth disasm: (1) the render-
+ * slot texture lookup and the 4 draw calls preceding it were in the
+ * WRONG order in the first hand-written pass (retail issues
+ * ResetRenderState/SetTextRenderState/
+ * DrawFullscreenGradientQuad/SetRenderOption BEFORE computing the
+ * texture handle, not after); (2) retail duplicates the
+ * `DrawGashaponPanelAndCoins(state)` call into 2 SEPARATE case bodies (case 5 AND
+ * case 3) rather than a shared `case 5: case 3:` fallthrough - same
+ * branch-duplication class this project has already confirmed
+ * elsewhere (see [[kero_branch_duplication_pattern]] memory). The
+ * render-slot lookup itself needed the same real `table[idx+1].a`
+ * array-indexed addressing game/DrawVsArenaItemShop.c's own GetRenderSlotIcon
+ * uses (not raw `entry+8` pointer arithmetic) to fold the constant into
+ * the load's own displacement. Remaining 29-instruction gap is a
+ * genuine compiler switch-lowering-shape tie-break (retail's compare
+ * chain for the case{3,4,5} switch includes an extra `cmpwi r0,0` mid-
+ * chain bounds check no equivalent-behavior C rewrite reproduced -
+ * tried reordering cases and adding an explicit `case 0`, neither
+ * closed it, the latter made the compiler switch to a worse per-case
+ * `beq` chain instead of the real `bge` range-check shape - reverted)
+ * plus the usual float-register-numbering/magic-double-constant-pool
+ * tie-break class documented throughout this project. The `state->0x10`
+ * switch's own real per-value meaning and RunGashaponFrames/DrawGashaponPanelAndCoins/
+ * DrawGashaponPrizePopup's own bodies remain unconfirmed - reasonable next targets
+ * for this cluster.
  */
-void InitGashaponState(void) {
-    Vec zero = {0.0f, 0.0f, 0.0f}; /* unused; its constant still leads this file's .rodata */
-    Scene *scene = g_scene;
-    GashaponState *state;
-    Actor *child;
-    SceneView *view;
-    f32 scrollPitch;
+void UpdateGashaponState(s32 arg) {
+    GashaponState *state = g_gashaponState;
 
-    state = Z_Malloc(sizeof(*state));
-    g_gashaponState = state;
-    memset(state, 0, sizeof(*state));
+    RunGashaponFrames(state, arg);
 
-    ResetScene(scene);
-    ResetFontAtlases();
-    SetDvdReadMode(1);
-    LoadStateScene(scene, &g_stateAssetTable[3], FALSE, NULL);
+    if (g_frameUpdateSuspended == 0) {
+        ShapeRecord *shape;
+        f32 pitchX, pitchY;
+        f32 rowStart, colOffset;
+        s32 row, col;
+        u8 resultCode;
 
-    state->machine = SpawnSceneModel(g_scene, &g_gashpongMsfPath, "gashapong");
-    child = state->machine;
-    if (child != NULL) {
-        u32 mask = child->flags;
-        u32 *animFlags = child->extraData;
-        f32 cos10 = 0.9848077f; /* turned 10 degrees about Y */
+        ResetRenderState();
+        SetTextRenderState();
+        DrawFullscreenGradientQuad(0x95EA33FF, 0x6BE927FF);
+        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
 
-        mask &= 0x97FFFFBF;
-        child->flags = mask;
-        child->pos.x = -0.25f;
-        child->pos.z = 0.31f;
-        child->basisRow0.x = cos10;
-        child->basisRow0.z = 0.17364818f;
-        child->basisRow2.x = -0.17364818f;
-        child->basisRow2.z = cos10;
-        *animFlags |= 0xC0000000;
-    }
+        {
+            Actor *slot = g_actorTable[4];
 
-    InitCatalogDisplay(scene, &state->catalog, 3);
-    ConfigurePadRepeatState(1, 0xF, 8, 4);
-
-    if (g_actorTable[0] != 0) {
-        Actor *slotRec = g_actorTable[0];
-        u16 idx = slotRec->param2;
-        void *base = g_renderState.texBindingCache;
-        ShapeRecord *shape = scene->shapeTable->entries[idx].shape;
-        u16 texId = shape->firstPrimitive.textureId;
-        void *cacheSlot = GetTextureCacheSlot(base, texId);
-        f32 progress = 0.1f;
-        s8 fadeByte;
-
-        ((DrawItemList *) cacheSlot)->transparency = progress;
-        fadeByte = (s8) (255.0f * (1.0f - ((DrawItemList *) cacheSlot)->transparency));
-        ((DrawItemList *) cacheSlot)->defaultChanColor.rgba.a = fadeByte;
-        ((DrawItemList *) cacheSlot)->color0C.rgba.a = fadeByte;
-        ((DrawItemList *) cacheSlot)->unk1C |= 0x10;
-        ((DrawItemList *) cacheSlot)->items->unk4 = 3;
-    }
-
-    state->phase = 1;
-    scrollPitch = 0.0f;
-    state->scroll = scrollPitch;
-
-    g_actorTable[0x13]->flags |= 0x18000040;
-
-    state->popupX = 320.0f;
-    state->popupY = 160.0f;
-    state->unk20 = 0.2f;
-    state->popupScale = 1.0f;
-
-    view = scene->activeView;
-    view->status = 0;
-    SetVec3(&view->camera.eye, scrollPitch, 0.5f, -1.4f);
-    view->fovY = 0.9599311f;
-    UpdateSceneViewProjection(view);
-    {
-        /* Retail caches BOTH of these constants in 1 register each,
-         * reused 3x (v088) / 6x (v034) - confirmed via disasm (only 2
-         * real lfs instructions cover all 9 stores below). */
-        f32 v088 = 1.0f;
-        f32 v034 = 0.0f;
-
-        view->camera.right.x = v088;
-        view->camera.right.y = v034;
-        view->camera.right.z = v034;
-        view->camera.up.x = v034;
-        view->camera.up.y = v088;
-        view->camera.up.z = v034;
-        view->camera.forward.x = v034;
-        view->camera.forward.y = v034;
-        view->camera.forward.z = v088;
-    }
-
-    SetSyncDvdRead();
-
-    {
-        AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
-        AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
-    }
-
-    g_screenFadeOverlay.flags |= 1;
-    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-    g_fadeState.phase = 0;
-
-    SetAmbientSoundChannel(0, 5);
-}
-
-/* The common prizes, rolled again until one that can be given comes up:
- * the two key items (18 and 19) only while not already owned and not
- * already one of the player's frog presets. */
-static inline u8 PickCommonGashaponPrize(SaveSlotData *save) {
-    u16 roll;
-
-    for (;;) {
-        roll = MTRandom();
-        if (roll < 0x3333) {
-            return 3;
+            shape = g_scene->shapeTable->entries[slot->param2].shape;
         }
-        if (roll < 0x6666) {
-            return 14;
-        }
-        if (roll < 0x999A) {
-            return 5;
-        }
-        if (roll < 0xCCCD) {
-            if (save->frogGrowth[1] == 0 && save->partyFrogs[0] != 2 && save->partyFrogs[1] != 2 && save->partyFrogs[2] != 2) {
-                return 18;
-            }
-        } else if (save->frogGrowth[2] == 0 && save->partyFrogs[0] != 3 && save->partyFrogs[1] != 3 && save->partyFrogs[2] != 3) {
-            return 19;
-        }
-    }
-}
 
-/* The rare prizes, eleven roughly equal slices of the roll. */
-static inline u8 PickRareGashaponPrize(void) {
-    u16 roll = MTRandom();
+        EnableBlendingB();
+        BindTextTexture(shape->firstPrimitive.textureId);
+        SetTevPresetB(1);
 
-    if (roll < 0x1746) {
-        return 4;
-    }
-    if (roll < 0x2E8C) {
-        return 6;
-    }
-    if (roll < 0x45D1) {
-        return 7;
-    }
-    if (roll < 0x5D17) {
-        return 8;
-    }
-    if (roll < 0x745D) {
-        return 9;
-    }
-    if (roll < 0x8BA3) {
-        return 11;
-    }
-    if (roll < 0xA2E9) {
-        return 12;
-    }
-    if (roll < 0xBA2F) {
-        return 13;
-    }
-    if (roll < 0xD174) {
-        return 15;
-    }
-    if (roll < 0xE8BA) {
-        return 10;
-    }
-    return 16;
-}
+        {
+            TexturedRect *rect = &g_gashaponRects[0x12];
 
-/* The three most frequent prizes, a third of the roll each. */
-static inline u8 PickPlainGashaponPrize(void) {
-    u16 roll = MTRandom();
+            pitchX = 128.0f;
+            pitchY = 64.0f;
+            row = 0;
+            do {
+                col = 0;
+                do {
+                    colOffset = pitchX * state->scroll;
+                    rowStart = (pitchX * (f32) col) + colOffset;
+                    DrawQuadOffsetXY(rect, 1,
+                                      (s32) (rowStart - pitchX),
+                                      (s32) ((pitchY * (f32) row) - colOffset));
+                    col += 1;
+                } while (col < 6);
+                row += 1;
+            } while (row < 0xA);
+        }
 
-    if (roll < 0x5555) {
-        return 0;
-    }
-    if (roll < 0xAAAB) {
-        return 1;
-    }
-    return 2;
-}
+        /* Retail duplicates the DrawGashaponPanelAndCoins(state) call into 2 separate
+         * case bodies (case 5 AND case 3, NOT a shared fallthrough) -
+         * confirmed via elfutil.py diff --full (2 distinct `bl
+         * DrawGashaponPanelAndCoins` sites in the real compare chain). Same
+         * branch-duplication class this project has already confirmed
+         * elsewhere (see [[kero_branch_duplication_pattern]] memory) - a
+         * "cleaner" shared `case 5: case 3:` fallthrough compiles to a
+         * genuinely different (single-site) dispatch chain shape. */
+        resultCode = state->phase;
+        switch (resultCode) {
+        case 4:
+            break;
+        case 5:
+            DrawGashaponPanelAndCoins(state);
+            break;
+        case 3:
+            DrawGashaponPanelAndCoins(state);
+            break;
+        }
 
-/**
- * @note Address: 0x80073070
- * @note Size: 0x4C0
- *
- * Picks the prize (0-19) a gashapon capsule holds. A first roll chooses the
- * kind: the common prizes, the rare ones or the plain ones, with the
- * common and rare shares shifting as the save's `progress` grows (below 6,
- * below 12, then beyond).
- */
-u8 PickGashaponPrize(SaveSlotData *save) {
-    u16 roll = MTRandom();
+        RestoreRenderState();
+        DrawChampionSceneFrame(g_scene);
+        SetTextRenderState();
 
-    if (save->progress < 6) {
-        if (roll < 0xCCD) {
-            return PickCommonGashaponPrize(save);
+        resultCode = state->phase;
+        switch (resultCode) {
+        case 3:
+            SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
+            SetTexturedBlendState();
+            SetTevPresetA(1);
+            DrawColoredQuad(&g_gashaponDimRect, 1, 0x7F);
+            SetFontAtlas(0);
+            DrawMultilineText(0xEB, 0x13D, 0x12, 0x18, 0,
+                                      g_activeVsSetupStringTable->needMoreCoinsMsg, -1);
+            break;
+        case 11:
+            DrawGashaponPrizePopup(state);
+            break;
+        case 4:
+            DrawGashaponPrizePopup(state);
+            SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
+            SetTexturedBlendState();
+            SetTevPresetA(1);
+            DrawColoredQuad(&g_gashaponDimRect, 1, 0x7F);
+            SetFontAtlas(0);
+            DrawMultilineText(0x9E, 0x13D, 0x12, 0x18, 1,
+                                      g_activeVsSetupStringTable->inventoryFullMsg, -1);
+            break;
         }
-        if (roll < 0x4000) {
-            return PickRareGashaponPrize();
+
+        SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1U);
+        SetTextRenderState();
+        if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
+            DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }
-    } else if (save->progress < 12) {
-        if (roll < 0x199A) {
-            return PickCommonGashaponPrize(save);
+        if (g_fadeState.phase != 0) {
+            DrawFadeState(&g_fadeState);
         }
-        if (roll < 0xA666) {
-            return PickRareGashaponPrize();
-        }
-    } else {
-        if (roll < 0x2666) {
-            return PickCommonGashaponPrize(save);
-        }
-        if (roll < 0xC000) {
-            return PickRareGashaponPrize();
-        }
+        RestoreRenderState();
+        FinishFrameCopy();
     }
-    return PickPlainGashaponPrize();
 }

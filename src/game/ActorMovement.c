@@ -201,1443 +201,2616 @@ extern s16 g_holeCompletionMarkers[]; /* per-hazard marker-callback-index table,
 
 extern s16 g_landingSurfaceSfxIds[]; /* landing sound ids, [surface class * 5 + planet] (as s16) */
 
-/**
- * @note Address: 0x800112CC
- * @note Size: 0x14C
- * @note Match: 100.00% (fuzzy)
- *
- * The out-of-line copy of SnapToAttachPoints. Returns whether host's
- * attach points were available.
- */
-s32 SnapActorToAttachPoints(Actor *host, Actor *actor) {
-    return SnapToAttachPoints(host, actor);
-}
+static void StartHoleCompletionCamera(Actor *arg0, RenderSlotExtraData *arg1);
+static void TiltTowardUpright(Actor *actor);
+static void StandUpright(Actor *actor);
 
-/* Stroke play (level mode 3): puts scene view 2 behind the frog sinking into
- * the hole - two units back along its approach - looking at it. */
-static void StartHoleCompletionCamera(Actor *arg0, RenderSlotExtraData *arg1) {
-    Actor *other = arg1->supportNode;
-    Vec delta;
-    SceneView *fx;
-
-    if (other == NULL) {
-        ScaleAddVec(&delta, &arg1->unk60, 2.0f, &arg0->pos);
-    } else {
-        ComputeNormalizedXZDelta(&delta, &other->pos, &arg0->pos);
-        ScaleAddVec(&delta, &delta, 2.0f, &arg0->pos);
-    }
-
-    {
-        Scene *scene = g_scene;
-
-        CopySceneSlotView(scene, 2, 0);
-        fx = ActivateSceneView(scene, 2);
-    }
-    /* Real bug fixed via ground-truth disasm at 0x80016c50: retail
-     * passes (fx, arg0, ...) - r3 is ActivateSceneView's just-returned
-     * value (fx), NOT the original arg0, and r4 (arg0, still live
-     * in the callee-saved r30 from this function's own prologue)
-     * is a real 2nd `srcVec` pointer argument that was missing
-     * entirely - matches SetSceneViewFollowTarget's real 5-arg header, used
-     * identically at every OTHER call site in the project. */
-    SetSceneViewFollowTarget(fx, arg0, 0.0f, 0.4f, 0.0f);
-    SetVec3(&fx->camera.eye, delta.x, 0.8f + delta.y, delta.z);
-    SetSceneCameraLookAt(&fx->camera, &fx->camera.eye, &arg0->pos, &g_unitAxes[1]);
-    fx->status = 4;
-}
-
-/**
- * @note Address: 0x80011418
- * @note Size: 0x84
- * @note Match: 100.00% (fuzzy)
- *
- * Points the texture of the first primitive of `obj`'s model record 2 at
- * the model's texture for its preset's throw kind (the model's first
- * texture plus the kind), when it has a preset. `actor` is unused.
- */
-void SetThrowKindTexture(Actor *actor, RenderSlotExtraData *obj) {
-    PlayerKindPreset *preset = obj->preset;
-
-    if (preset != NULL) {
-        s32 texId = obj->link->recordTable[2]->firstPrimitive.textureId;
-        DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, texId);
-
-        if (slot != NULL && slot->itemCount != 0) {
-            slot->items->unk8 = (u16) (preset->color + obj->unkE0);
-        }
-    }
-}
-
-/**
- * @note Address: 0x8001149C
- * @note Size: 0x58
- * @note Match: 100% (fuzzy)
- *
- * The snapshot rank to rewind `actor` by, given a wanted `rank`: -1 when it
- * is out of range (one snapshot is kept per eight points along the sweep
- * path) or when fewer than 0x78 path points are left; otherwise `rank`, but
- * at least 0xF snapshots short of the oldest.
- */
-s32 PickRewindRank(Actor *actor, s32 rank) {
-    s32 max;
-    s32 want;
-    u16 cursor;
-    MotionSweep *sweep;
-
-    want = rank;
-    sweep = ((RenderSlotExtraData *) actor->extraData)->sweep;
-    cursor = sweep->pathCursor;
-    max = ((cursor >> 3U) & 0x1FFF) - 1;
-    if ((max < 0) || (max <= want)) {
-        return -1;
-    }
-    if ((s32) (sweep->pathCount - cursor) < 0x78) {
-        return -1;
-    }
-    if ((s32) (max - want) < 0xF) {
-        want = max - 0xF;
-    }
-    return want;
-}
-
-/**
- * @note Address: 0x800114F4
- * @note Size: 0xA4
- *
- * Puts `anim` back `rank` snapshots (at most one per eight sweep path
- * points it has covered): saves its current pose as the level's
- * fallbackSnapshot, rewinds the snapshot ring, and restores the pose it
- * gives back, marking the extra data with flag 0x80. The path cursor is
- * read into a u32 so the shift stays unsigned (srwi, as retail).
- */
-void RewindActorSnapshot(Actor *anim, s32 rank) {
-    RenderSlotExtraData *extraData = anim->extraData;
-    u32 raw = extraData->sweep->pathCursor;
-    s32 maxRank = (s32) (raw >> 3) - 1;
-    ActorSnapshot *slot;
-
-    if (maxRank < 0) {
-        maxRank = 0;
-    }
-    if (maxRank < rank) {
-        rank = maxRank;
-    }
-
-    SaveActorSnapshot(&g_levelData->fallbackSnapshot, anim, extraData);
-    RewindSnapshotRing(rank + 1);
-
-    slot = AllocSnapshotRingSlot();
-    if (slot != NULL) {
-        RestoreActorSnapshot(slot, anim, extraData);
-        extraData->flags |= RENDER_SLOT_REWOUND;
-    }
-}
-
-/**
- * @note Address: 0x80011598
- * @note Size: 0x8C
- * @note Match: 93.86% (fuzzy)
- *
- * NonMatching: pure register-allocation tiebreak (10/36-instruction
- * residual, exact instruction count match), accepted as honest.
- *
- * Given `a`'s own +0x74->+0x110 track struct (`tr`): reads a clamp
- * target index from `tr->0x7C` (a signed halfword) - if it's -1, uses
- * index 0 (unclamped indicator); otherwise clamps it to at most
- * `tr->0x80 - 1` (an unsigned halfword count), setting a "clamped"
- * flag if it had to reduce it. Looks up the (possibly clamped) index
- * via `GetIndexedElement(tr->0x78, index)`, copies the
- * returned 12-byte record into `dest`, and returns the "clamped" flag
- * (1 if the index had to be reduced, 0 otherwise). Was previously
- * unclaimed; no real caller found via static analysis - may be
- * reached via a still-unidentified indirect call.
- */
-s32 GetSweepPathApexPoint(Actor *a, Vec *dest) {
-    MotionSweep *tr = ((RenderSlotExtraData *) a->extraData)->sweep;
-    s32 idx;
-    s32 clamped = 0;
-
-    if (tr->apexStep == -1) {
-        idx = 0;
-    } else {
-        idx = tr->apexStep;
-
-        if (idx < tr->pathCount) {
-            /* no clamp needed */
-        } else {
-            idx = tr->pathCount - 1;
-            clamped = 1;
-        }
-    }
-
-    *dest = *(Vec *) GetIndexedElement(tr->path, idx);
-
-    return clamped;
-}
-
-/**
- * @note Address: 0x80011624
- * @note Size: 0x188
- * @note Match: 100% (fuzzy)
- *
- * Sibling of FindGroundHeight: the height of the ground under `pos` for `actor`
- * (`obj` holds its reach: +0x80 for the node search, +0xF0 as the highest a
- * steppable surface may be). Starts from the octree's nearest surface
- * (-1 when there is none), then takes the highest steppable node below that
- * reach, then the floor and the ceiling of the ground probe when they are
- * within half a unit of the current height. Stores the height back in
- * pos->y, gives the node the result came from to `hitOut` (if not NULL) and
- * returns the kind of surface found.
- */
-s32 FindGroundHeightForActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Actor **hitOut) {
-    s32 code;
-    Actor *node;
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/* Looks `reach` ahead of `actor` along its aim for a scrolling surface and, if
+ * the ground there is one, puts in `velocity` how fast it carries that
+ * point, in the world. */
+static inline BOOL SampleScrollSurface(Actor *actor, RenderSlotExtraData *obj, f32 reach, Vec *velocity) {
+    Vec pos;
     Actor *hit;
+    Actor *holder;
+    MotionNodeState *link;
     GroundProbe probe;
-    f32 best;
-    Vec out;
-    s32 bits;
-
-    hit = NULL;
-    code = 0;
-    probe.pos = *pos;
-    if (FindNearestNodeAndStoreResult(g_scene->octree, &probe.pos, &best) == 0) {
-        code = -1;
-        best = -FLT_MAX;
-    }
-    node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
-    for (; node != NULL; node = node->resultNext) {
-        if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
-            TestVerticalProbeVsActor(node, actor, &probe.pos, &out, 1.0f) != 0 &&
-            best < out.y && out.y < obj->prevPos.y) {
-            best = out.y;
-            hit = node;
-            code = 3;
-        }
-    }
-    bits = FindSurfacesAboveAndBelow(&probe);
-    if ((bits & 1) && best < probe.floorY && pos->y - probe.floorY < 0.5f) {
-        best = probe.floorY;
-        code = 1;
-        hit = probe.floorNode;
-    }
-    if ((bits & 2) && best < probe.ceilY && probe.ceilY - pos->y < 0.5f) {
-        best = probe.ceilY;
-        code = 1;
-        hit = probe.ceilNode;
-    }
-    if (hitOut != NULL) {
-        *hitOut = hit;
-    }
-    pos->y = best;
-    return code;
-}
-
-/**
- * @note Address: 0x800117AC
- * @note Size: 0x198
- * @note Match: 100% (fuzzy)
- *
- * Sibling of FindGroundHeightForActor that probes from `actor`'s own position and takes
- * the floor, ceiling and platform surfaces of the ground probe when they lie
- * below the reach in `obj` (+0xF0) and above the best height so far. Stores
- * the height found in `heightOut`, gives the node it came from to `hitOut`
- * (if not NULL) and returns the kind of surface found.
- */
-s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut) {
-    s32 code;
-    Actor *node;
-    Actor *hit;
-    GroundProbe probe;
-    f32 best;
-    Vec out;
-    s32 bits;
-
-    hit = NULL;
-    code = 0;
-    probe.pos = ((Actor *) actor)->pos;
-    if (FindNearestNodeAndStoreResult(g_scene->octree, &probe.pos, &best) == 0) {
-        code = -1;
-        best = -FLT_MAX;
-    }
-    node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
-    for (; node != NULL; node = node->resultNext) {
-        if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
-            TestVerticalProbeVsActor(node, actor, &probe.pos, &out, 1.0f) != 0 &&
-            best < out.y && out.y < obj->prevPos.y) {
-            best = out.y;
-            hit = node;
-            code = 3;
-        }
-    }
-    bits = FindSurfacesAboveAndBelow(&probe);
-    if ((bits & 1) && best < probe.floorY) {
-        best = probe.floorY;
-        code = 1;
-        hit = probe.floorNode;
-    }
-    if ((bits & 2) && probe.ceilY < obj->prevPos.y && best < probe.ceilY) {
-        best = probe.ceilY;
-        code = 1;
-        hit = probe.ceilNode;
-    }
-    if ((bits & 4) && probe.platformY < obj->prevPos.y && best < probe.platformY) {
-        best = probe.platformY;
-        code = 2;
-    }
-    if (hitOut != NULL) {
-        *hitOut = hit;
-    }
-    *heightOut = best;
-    return code;
-}
-
-/**
- * @note Address: 0x80011944
- * @note Size: 0x264
- * @note Match: 100% (fuzzy)
- *
- * Ground lookup for `actor` that also reports a hit on the octree's own
- * surface (code 5) and stays inside the state `obj`'s reach: the octree gives
- * the starting height (or -1 when it holds nothing there), and the surface
- * hit under `actor` is recorded in g_groundHitPosition when it is within obj+0x80
- * and below 0.087155744f. Steppable nodes near `actor` (code 3), then the
- * ground probe's floor and ceiling (code 1) and platform (code 2) surfaces
- * replace it when higher and below the reach in obj+0xF0. Fails (-1) unless
- * the best height is at or above `actor`'s own and within 0.25f of it;
- * otherwise stores the height in `heightOut`, the node it came from in
- * `hitOut` (if not NULL) and returns the code.
- *
- * `node` is a one-element array: that is what gives it the register `root`
- * had (r25), as retail does - MWCC promotes the element to a register after
- * coloring the other locals. A plain `Actor *node` takes `leaves`' (r23)
- * instead, and no other form found (probe.node, block scope, an inline
- * helper, one variable for root and node, any declaration order) does the
- * same, so the original may well have had the array. `hit` is cleared before
- * `code` for the same reason (instruction order).
- */
-s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut) {
-    s32 code;
-    OctreeRoot *root;
-    OctreeNode *leaves;
-    Actor *node[1];
-    Actor *hit;
-    Vec *surface;
-    GroundProbe probe;
-    Vec hitPos;
-    f32 best;
-    f32 dist;
-    Vec out;
-    s32 bits;
-
-    probe.pos = ((Actor *) actor)->pos;
-    hit = NULL;
-    code = 0;
-    root = g_scene->octree;
-    leaves = CollectLeavesInBox(root, &obj->prevPos, &probe.pos);
-    if (leaves != NULL) {
-        surface = (void *) FindNearestFaceInLeaves(root, leaves, &probe.pos, &dist);
-        if (surface != NULL && fabsf(dist) < obj->modelScale && surface->y < 0.087155744f) {
-            g_groundHitPosition = surface;
-            code = 5;
-        }
-        if (SegmentHitsLeafFaces(root, leaves, &obj->prevPos, &probe.pos, &hitPos) != 0) {
-            best = hitPos.y;
-        } else {
-            FindClosestGroundPlane(root, leaves, &probe.pos, &best);
-        }
-    } else {
-        code = -1;
-        best = -FLT_MAX;
-    }
-    node[0] = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
-    for (; node[0] != NULL; node[0] = node[0]->resultNext) {
-        if ((node[0]->flags & ACTOR_FLAG_STEPPABLE) &&
-            TestVerticalProbeVsActor(node[0], actor, &probe.pos, &out, 1.0f) != 0 &&
-            best < out.y && out.y < obj->prevPos.y) {
-            best = out.y;
-            hit = node[0];
-            code = 3;
-        }
-    }
-    bits = FindSurfacesAboveAndBelow(&probe);
-    if ((bits & 1) && best < probe.floorY) {
-        best = probe.floorY;
-        code = 1;
-        hit = probe.floorNode;
-    }
-    if ((bits & 2) && probe.ceilY < obj->prevPos.y && best < probe.ceilY) {
-        best = probe.ceilY;
-        code = 1;
-        hit = probe.ceilNode;
-    }
-    if ((bits & 4) && probe.platformY < obj->prevPos.y && best < probe.platformY) {
-        best = probe.platformY;
-        code = 2;
-    }
-    if (((Actor *) actor)->pos.y <= best && 0.25f + ((Actor *) actor)->pos.y > best) {
-        if (hitOut != NULL) {
-            *hitOut = hit;
-        }
-        *heightOut = best;
-        return code;
-    }
-    return -1;
-}
-
-/**
- * @note Address: 0x80011BA8
- * @note Size: 0x228
- * @note Match: 95.98% (fuzzy)
- *
- * Real signature derived from its own richest caller
- * (game/UpdateHoleCompletionMovementState.c) - see include/game/FindGroundHeight.h's own comment.
- *
- * A ground/ledge-probe classifier: tries a handful of already-existing
- * (still-unclaimed) search helpers against `g_scene->octree`'s
- * collision context, then walks the `Actor` result list returned
- * by `CollectActorsAlongSweep` looking for the highest-Y steppable node
- * (`TestVerticalProbeVsActor`'s own `out.y`), then runs one more
- * search (`FindSurfacesAboveAndBelow`) whose 3-bit result mask can either return `1`
- * immediately (a hard "hazard" classification) or feed 2 more
- * best-so-far updates. The whole thing funnels into a single running
- * `best` (highest Y value seen) plus `code` (the classification to
- * return), gated at the very end by whether `actor`'s own Y sits in the
- * half-open `[best, best + 0.25f)` band - i.e. `code` is only
- * actually returned when `best` is a close, slightly-above match for the
- * actor's current Y; otherwise the whole search reports "no match" (-1).
- *
- * NonMatching first pass - every field offset, branch, and call argument
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/game/FindGroundHeight.s / the retail DOL directly).
- */
-s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
-    Actor *self = actor;
-    GroundProbe probe;
-    f32 best = -FLT_MAX;
-    s32 code = -1;
-    void *candidate;
-    Actor *node;
-    s32 bits;
-    void *ctx;
-
-    probe.pos = self->pos;
-    ctx = g_scene->octree;
-
-    candidate = CollectLeavesInBox(ctx, &obj->prevPos, &self->pos);
-    if (candidate != NULL) {
-        Plane *hit = FindNearestFaceInLeaves(ctx, candidate, &self->pos, NULL);
-        if (hit != NULL && hit->normal.y < 0.0f) {
-            code = 5;
-        } else {
-            /* Real 3-float buffer, not a single f32 - confirmed via this
-             * file's own disasm (0x80011C50/0x80011C60: `addi r7,r1,0x18`
-             * passes a 0xc-byte stack slot, and only `lfs f0,0x1c(r1)`
-             * (offset+4, the Y component) is read back afterward):
-             * FindSegmentFaceHitInLeaf (game/OctreeCollision.c) writes a segment hit
-             * point (a Vec), not a distance, into this pointer. */
-            Vec tmp;
-            if (SegmentHitsLeafFaces(ctx, candidate, &obj->prevPos, &self->pos, &tmp) != 0) {
-                best = tmp.y;
-                code = 0;
-            } else if (FindClosestGroundPlane(ctx, candidate, &self->pos, &best) != 0) {
-                code = 0;
-            }
-        }
-    }
-
-    node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
-
-    for (; node != NULL; node = node->resultNext) {
-        if (node->flags & ACTOR_FLAG_STEPPABLE) {
-            Vec out;
-            if (TestVerticalProbeVsActor(node, actor, &probe.pos, &out, 1.0f) != 0) {
-                if (best < out.y) {
-                    if (hitOut != NULL) {
-                        *hitOut = node;
-                    }
-                    best = out.y;
-                    code = 3;
-                }
-            }
-        }
-    }
-
-    bits = FindSurfacesAboveAndBelow(&probe);
-
-    if (bits & 1) {
-        if (best < probe.floorY) {
-            best = probe.floorY;
-            code = 1;
-        }
-    }
-
-    if (bits & 2) {
-        if (obj->prevPos.y >= probe.ceilY) {
-            return 1;
-        }
-    }
-
-    if (bits & 4) {
-        if (best < probe.platformY) {
-            best = probe.platformY;
-            if (probe.platformNode->flags & 0x1000) {
-                code = 4;
-            } else {
-                code = 2;
-            }
-        }
-    }
-
-    if (self->pos.y <= best && self->pos.y + 0.25f > best) {
-        return code;
-    }
-
-    return -1;
-}
-
-/**
- * @note Address: 0x80011DD0
- * @note Size: 0x34C
- * @note Match: 96.39% (fuzzy)
- *
- * How far along the actor's facing (rot[2]) the ground stays under it, as a
- * fraction of `reach`: the distance runs from its movement kind's distance
- * limit to that limit plus `reach`. Probes the point at the far end, then
- * bisects (four halvings, or three quarter steps when the far end is blocked
- * by a platform) toward the edge of the ground, a nearest octree surface or
- * an overhead surface deciding which side each probe falls on. Stores the
- * fraction in `dst` (0 when it comes out negative) and returns whether a
- * bisection ran.
- */
-s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, f32 reach) {
-    GroundProbe probe;
-    f32 nearest;
-    f32 limit;
-    f32 span;
-    f32 fraction;
-    f32 step;
-    f32 distance;
-    s32 bits;
-    s32 found;
-    OctreeRoot *root;
-    s32 i;
-
-    limit = g_frogKindMovementParams[extra->modelKind].unk08;
-    span = reach + limit;
-    ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], span, &actor->pos);
-    root = g_scene->octree;
-    if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) == 0) {
-        nearest = -FLT_MAX;
-    }
-    bits = FindSurfacesAboveAndBelow(&probe);
-    if (bits & 4) {
-        if (probe.platformY < nearest) {
-            step = 0.5f;
-            fraction = step;
-            for (i = 0; i < 4; i++) {
-                step = step * 0.5f;
-                distance = fraction * reach + limit;
-                ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
-                if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) != 0) {
-                    if (nearest < probe.pos.y) {
-                        fraction += step;
-                    } else {
-                        fraction -= step;
-                    }
-                } else {
-                    fraction += step;
-                }
-            }
-            found = 1;
-        } else if ((bits & 2) && probe.ceilY - probe.pos.y <= 0.6f) {
-            step = 0.5f;
-            fraction = step;
-            for (i = 0; i < 4; i++) {
-                step = step * 0.5f;
-                distance = fraction * reach + limit;
-                ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
-                if (FindSurfacesAboveAndBelow(&probe) & 2) {
-                    fraction -= step;
-                } else {
-                    fraction += step;
-                }
-            }
-            found = 1;
-        } else {
-            found = 0;
-            fraction = 0.75f;
-            for (i = 0; i < 3; i++) {
-                distance = fraction * span;
-                ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
-                if (!(FindSurfacesAboveAndBelow(&probe) & 4)) {
-                    found = 1;
-                    break;
-                }
-                if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) == 0 || !(nearest < probe.platformY)) {
-                    fraction -= 0.25f;
-                } else {
-                    break;
-                }
-            }
-            if (found) {
-                distance = span * fraction - limit;
-                if (distance <= 0.0f) {
-                    fraction = 0.0f;
-                } else {
-                    fraction = distance / reach;
-                }
-            }
-        }
-    } else {
-        step = 0.5f;
-        fraction = step;
-        for (i = 0; i < 4; i++) {
-            step = step * 0.5f;
-            distance = fraction * reach + limit;
-            ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
-            if (FindFirstGroundHit(&probe) != 0) {
-                fraction += step;
-            } else {
-                fraction -= step;
-            }
-        }
-        found = 1;
-    }
-    *dst = fraction;
-    return found;
-}
-
-/**
- * @note Address: 0x8001211C
- * @note Size: 0x560
- * @note Match: 99.79% (fuzzy)
- *
- * Looks for a steppable collision node ahead of `actor`: the box of its extents
- * grown `reach` along its facing (rot[2]) is made the frame of a SweepQuery
- * (CollectSweepQueryNodes finds the nodes around a wider, 4 times larger box
- * grown half as far again) and each node found that touches the box is tested
- * by what it is (a box or a capsule against the corners, a sphere by the
- * distance to the box). The last steppable (flag 0x100) one is kept as the
- * extra data's supportNode, which starts out cleared. Returns whether there
- * is one.
- *
- * NonMatching: EnsureProbeOffset's three uses of the extra data's +0x104 share
- * one hoisted address here where retail forms it separately (4 instructions
- * more), and the registers that follow are numbered differently.
- */
-s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
-    RenderSlotExtraData *extra = actor->extraData;
-    SweepQuery query;
     AlignedMtx44 mtx;
-    Vec corners[8];
-    Vec scaledMin;
-    Vec scaledMax;
-    f32 grow;
-    Actor *node;
-    s32 hit;
-    s32 i;
+    Vec local;
 
-    EnsureProbeOffset(actor, extra);
-    AddVec(&query.origin, &extra->probeOffset, &actor->pos);
-    grow = 1.5f * reach;
-    *(Vec *) query.axes[0] = actor->rot[0];
-    *(Vec *) query.axes[1] = actor->rot[1];
-    *(Vec *) query.axes[2] = actor->rot[2];
-    query.frameMin = actor->extentMin;
-    query.frameMax.x = actor->extentMax.x;
-    query.frameMax.y = actor->extentMax.y;
-    query.frameMax.z = actor->extentMax.z + grow;
-    BuildNodeLocalToWorldMtx(mtx.m, actor);
-    ScaleVec(&scaledMin, &actor->extentMin, 4.0f);
-    ScaleVec(&scaledMax, &actor->extentMax, 4.0f);
-    scaledMax.z = actor->extentMax.z + grow;
-    BuildAabbCorners(corners, &scaledMin.x, &scaledMax.x, mtx.m);
-    query.boxMin.x = 3.4028235e+38f;
-    query.boxMin.y = 3.4028235e+38f;
-    query.boxMin.z = 3.4028235e+38f;
-    query.boxMax.x = -FLT_MAX;
-    query.boxMax.y = -FLT_MAX;
-    query.boxMax.z = -FLT_MAX;
-    for (i = 0; i < 8; i++) {
-        if (query.boxMin.x > corners[i].x) {
-            query.boxMin.x = corners[i].x;
-        }
-        if (query.boxMin.y > corners[i].y) {
-            query.boxMin.y = corners[i].y;
-        }
-        if (query.boxMin.z > corners[i].z) {
-            query.boxMin.z = corners[i].z;
-        }
-        if (query.boxMax.x < corners[i].x) {
-            query.boxMax.x = corners[i].x;
-        }
-        if (query.boxMax.y < corners[i].y) {
-            query.boxMax.y = corners[i].y;
-        }
-        if (query.boxMax.z < corners[i].z) {
-            query.boxMax.z = corners[i].z;
+    ScaleAddVec(&pos, &obj->unkF8, reach, &actor->pos);
+    if (FindGroundHeightForActor(actor, obj, &pos, &hit) == 1 && (holder = hit->extraData) != NULL && holder->type == 8
+        && (link = holder->extraData)->kind == 24) {
+        probe.node = hit;
+        probe.pos = pos;
+        if (ProbeNodeGroundHeight(&probe) != 0 && GetScrollSurfaceVelocity(hit, link, &probe.local, probe.faceIndex, &local) != 0) {
+            BuildNodeLocalToWorldMtx(mtx.m, hit);
+            RotatePoint(velocity, &local, mtx.m);
+            return TRUE;
         }
     }
-    query.hasToLocal = 0;
-    if (CollectSweepQueryNodes(&query)) {
-        ((RenderSlotExtraData *) actor->extraData)->supportNode = NULL;
-        query.frameMax.z = actor->extentMax.z + reach;
-        BuildSweepQueryCorners(&query);
-        TransformPoints(query.toWorld, query.frameCorners, query.frameCorners, 8);
-        for (node = query.hits; node != NULL; node = node->resultNext) {
-            switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
-            case 0:
-            case 1:
-                hit = TestAabbAgainstFrustum(node, query.frameCorners);
-                break;
-            case 3:
-                hit = TestSphereVsOrientedBoxNode(node, query.frameCorners);
-                break;
-            case 2:
-                BuildSweepQueryToLocal(&query, 0.0f, 1.0f);
-                hit = TestPointWithinScaledRadiusOfAabb(node, &query.frameMin, query.toLocal);
-                break;
-            }
-            if (hit != 0 && (node->flags & ACTOR_FLAG_STEPPABLE)) {
-                ((RenderSlotExtraData *) actor->extraData)->supportNode = node;
-            }
-        }
-        if (((RenderSlotExtraData *) actor->extraData)->supportNode != NULL) {
-            return 1;
-        }
-    }
-    return 0;
+    return FALSE;
 }
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
 
-/**
- * @note Address: 0x8001267C
- * @note Size: 0x27C
- * @note Match: 97.91% (fuzzy)
- *
- * Ground/ledge-probe search helper - see include/game/ProbePathGroundAhead.h's own
- * comment for the real signature derivation. `obj->0x110` owns the same
- * `track` descriptor documented across this cluster's siblings (`track->
- * 0x78` an indexed Vec3 array context passed to `GetIndexedElement`,
- * `track->0x7e` the current cursor, `track->0x80` its count, `track->0x94`
- * a 2nd, distinct loop-iteration count).
- *
- * 2 early-out paths, both ending in the same "fetch a track Vec3 and copy
- * it into `*pos` (a Vec copy), return 3" shape: one when the next
- * cursor position (`pathCursor + kind`) would run past `pathCount` (fetches the LAST element instead), one when there are no contacts (returns 0 with no fetch at all).
- *
- * Otherwise fetches path point `pathCursor + kind` into `*pos`, lazily
- * builds a per-node local-to-world transform the first time this object is
- * touched (`obj->0 & 0x2000` guard, same `average 4 corners via kHalf then
- * BuildNodeLocalToWorldMtx/RotatePoint` idiom as game/DispatchActorMovementState.c's
- * own case 33/UpdateTrajectoryFallbackSearchMovementState.c's sibling copies - independent
- * duplicate per the established branch-duplication pattern, reading the
- * model's first shape record, `link->recordTable[0]`), combines `obj->0x104` (the just-built
- * transformed Vec3) with `*pos` into a local Vec3, then probes each
- * of the sweep's contacts' nodes at that point
- * with `ProbeNodeGroundHeight`. A floor (1) or ceiling (2) hit moves `*pos` onto the
- * hit height less `obj->0x80` and returns a classification from the hit
- * node's flags; anything else continues the loop; falling off the end
- * returns 0.
- *
- * NonMatching first pass - every field offset, branch, and call argument
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/game/ProbePathGroundAhead.s / the retail DOL directly).
- */
-s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *pos, void **hitOut) {
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/* Looks along the next `span` points of the actor's sweep path for a solid
+ * node among those the sweep touched that the probe point (path point plus
+ * probe offset) lies inside. Returns the first one found, or NULL. */
+static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, RenderSlotExtraData *obj, s32 span) {
     MotionSweep *track = obj->sweep;
     u16 cursor = track->pathCursor;
     u16 count = track->pathCount;
-    s32 nextIdx = (s32) cursor + kind;
+    s32 last = cursor + span;
 
-    if (nextIdx >= (s32) count) {
-        void *ctx = track->path;
-        *pos = *(Vec *) GetIndexedElement(ctx, (u32) (count - 1));
-        return 3;
+    if (last >= (s32) count) {
+        last = count - 1;
     }
 
-    if (track->contactCount <= 0) {
+    for (; (s32) cursor <= last; cursor++) {
+        void *candidate = GetIndexedElement(track->path, cursor);
+        Vec probePoint;
+        Actor *node;
+
+        EnsureProbeOffset(actor, obj);
+        AddVec(&probePoint, &obj->probeOffset, (Vec *) candidate);
+
+        for (node = track->touchedNodes; node != NULL; node = node->resultNext) {
+            if ((node->flags & ACTOR_FLAG_SOLID) &&
+                TestPointVsActor(actor, node, &probePoint, obj->modelScale) != 0) {
+                return node;
+            }
+        }
+    }
+    return NULL;
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/* Points the movement texture's cache entry at the frame the record's
+ * current texture offset (obj->0xE0) puts the owner's base frame on. */
+static inline void ApplyMovementTextureFrame(RenderSlotExtraData *obj, PlayerKindPreset *owner) {
+    DrawItemList *tex = GetTextureCacheSlot(g_renderState.texBindingCache, obj->link->recordTable[2]->firstPrimitive.textureId);
+
+    if (tex != NULL && tex->itemCount != 0) {
+        tex->items->unk8 = (u16) (owner->color + obj->unkE0);
+    }
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x800224DC
+ * @note Size: 0x23C
+ * @note Match: 99.93% (fuzzy)
+ *
+ * The movement-state cluster's shared "fire event `b` on `actor`"
+ * dispatcher - reached from 70+ call sites project-wide. Shifts
+ * `actor->extraData`'s own +0x7A "current event" byte into +0x7B
+ * ("previous event"), stores `b` into +0x7A, resets +0xC4 to
+ * `1.0f`, then recomputes +0x0's own 32-bit flags word
+ * (masking off bits 0x60002007 and setting bit 0x10000000) before the
+ * `switch`. Each case ORs in its own additional flag bits and/or picks
+ * a `newPhase` value (default -1, "leave `SwitchAnimChannel`
+ * unchanged"); at the end, +0x0 is always rewritten with the
+ * accumulated flags word (| 0x800), and if any case set `newPhase`,
+ * calls `SwitchAnimChannel(actor, newPhase)` and zeroes
+ * +0xA0/+0xA4/+0xA8.
+ *
+ * Two cases forward to sibling helpers: case 8/30 re-reads
+ * `extraData->0x4` (a secondary node pointer) and forwards it to
+ * `ReleaseFly` when it's a live "kind 0xC, sub 3" node; cases 9/10
+ * call `PlaySfxAtPositionB(0x14A, &actor->pos, 100.0f)`.
+ * `extraData`'s own struct beyond the offsets read/written here is not
+ * independently confirmed - kept as raw offset casts on a `u8 *sub`,
+ * same convention as game/ReleaseFly.c.
+ *
+ * NonMatching: remaining gap is confined to a real r30/r31
+ * register-role tie in the tail - not chased further this pass, a
+ * real future register-tiebreak/permuter target.
+ */
+void SetMovementPose(Actor *actor, s32 b) {
+    RenderSlotExtraData *sub = actor->extraData;
+    u32 flags;
+    s32 newPhase = -1;
+
+    sub->unk7B = sub->pose;
+    sub->pose = (u8) b;
+    sub->animSpeed = 1.0f;
+    flags = (sub->flags & 0x9FFFDFF8) | 0x10000000;
+
+    switch (b) {
+    case 6:
+    case 0x20:
+        sub->unk10 = 0.0f;
+        /* fallthrough */
+    case 0:
+    case 4:
+    case 0x18:
+    case 0x1F:
+        newPhase = 0;
+        break;
+    case 9:
+        PlaySfxAtPositionB(0x14A, &actor->pos, 100.0f);
+        newPhase = 4;
+        flags |= 0x40000004;
+        break;
+    case 0xC:
+        flags |= 4;
+        break;
+    case 0xD:
+        flags |= 1;
+        break;
+    case 8:
+    case 0x1E: {
+        Actor *node = sub->supportNode;
+        if (node != NULL && node->type == 0xC &&
+            node->subtype == 3) {
+            ReleaseFly(node);
+        }
+        break;
+    }
+    case 0xF:
+        SeekAnimChannel(actor, 4, 0x443);
+        flags |= 0x40000002;
+        break;
+    case 0xE:
+        SeekAnimChannel(actor, 4, 0x400);
+        flags |= 0x40000002;
+        break;
+    case 0xB:
+        flags |= 4;
+        if (sub->animIndex != 0x14) {
+            newPhase = 0x14;
+        }
+        break;
+    case 0xA:
+        SeekAnimChannel(actor, 4, 0x50C);
+        flags |= 0x40000004;
+        PlaySfxAtPositionB(0x14A, &actor->pos, 100.0f);
+        break;
+    case 0x19:
+        sub->stateTime = 0.0f;
+        /* fallthrough */
+    case 0x1A:
+    case 0x1B:
+    case 0x1C:
+    case 0x1D:
+        newPhase = 0xC;
+        break;
+    case 0x10:
+        flags |= 0x40000001;
+        break;
+    case 0x11:
+        flags |= 0x40000000;
+        newPhase = 0xD;
+        sub->stateTime = 0.0f;
+        break;
+    case 0x12:
+        flags |= 1;
+        break;
+    case 0x13:
+        flags |= 0x40000000;
+        newPhase = 0xE;
+        break;
+    case 0x14:
+        newPhase = 0xF;
+        flags |= 0x40000004;
+        break;
+    case 0x15:
+        flags |= 0x40000004;
+        SeekAnimChannel(actor, 0xF, 0x1F4);
+        break;
+    case 0x16:
+        flags |= 0x40000000;
+        break;
+    case 0x17:
+        flags |= 0x40000000;
+        newPhase = 9;
+        break;
+    case 3:
+        flags |= 0x4000;
+        newPhase = 6;
+        break;
+    case 2:
+        flags |= 0x4000;
+        /* fallthrough */
+    case 1:
+        flags |= 0x40000000;
+        newPhase = 3;
+        break;
+    case 0x21:
+        flags |= 0x40000000;
+        newPhase = 0x18;
+        break;
+    }
+
+    sub->flags = flags | 0x800;
+
+    if (newPhase != -1) {
+        f32 zero;
+        SwitchAnimChannel(actor, newPhase);
+        zero = 0.0f;
+        sub->rootDelta.x = zero;
+        sub->rootDelta.y = zero;
+        sub->rootDelta.z = zero;
+    }
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x80022460
+ * @note Size: 0x7C
+ * @note Match: 100% (fuzzy)
+ *
+ * `obj = a->0x74`. Sets obj->0x7A to 7, obj->0xC4 to 1.0f, and
+ * updates obj's own flags word (obj+0): clears bits 0x60002227, sets
+ * bit 0x10000000 always, bit 0x40000000 only if `arg5` is 0, and bit
+ * 0x800 always. If `arg4` isn't -1, calls SwitchAnimChannel(a, arg4)
+ * and sets obj->0xA0/0xA4/0xA8 all to 0.0f. Real struct/field
+ * names beyond the confirmed offsets are unconfirmed.
+ */
+void GrabFrog(Actor *a, s32 arg4, s32 arg5) {
+    RenderSlotExtraData *obj = a->extraData;
+    u32 flags;
+
+    obj->pose = 7;
+    obj->animSpeed = 1.0f;
+
+    flags = obj->flags & 0x9FFFDDD8;
+    flags |= 0x10000000;
+    if (arg5 == 0) {
+        flags |= 0x40000000;
+    }
+    flags |= 0x800;
+    obj->flags = flags;
+
+    if (arg4 != -1) {
+        f32 v;
+
+        SwitchAnimChannel(a, arg4);
+        v = 0.0f;
+        obj->rootDelta.x = v;
+        obj->rootDelta.y = v;
+        obj->rootDelta.z = v;
+    }
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x80022368
+ * @note Size: 0xF8
+ * @note Match: 100% (fuzzy)
+ *
+ * StartWalkerSweep without the final speed scaling, and with +0x45 set to the
+ * byte at +0x25 of the record at extraData+0x118 plus a random bit.
+ */
+void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
+    RenderSlotExtraData *extra = actor->extraData;
+
+    extra->poseRepeats = 0;
+    extra->unk45 = extra->preset->unk25 + (MTRandomSmall() & 1);
+    extra->sweep = sweep;
+    extra->prevPos = actor->pos;
+    extra->unkF8 = sweep->anchor;
+    sweep->speed = sweep->speed * meter->power;
+    if (sweep->path == NULL) {
+        sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
+    }
+    if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
+        CollectSweepHits(sweep);
+    }
+    sweep->pathCursor = 0;
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x8002226C
+ * @note Size: 0xFC
+ * @note Match: 100% (fuzzy)
+ *
+ * Starts a sweep for `actor` with the record `sweep` (kept at
+ * extraData+0x110): clears extraData+0x44, sets +0x45 to a random bit, keeps
+ * the actor's position at +0xEC and the sweep's direction (`anchor`) at
+ * +0xF8, scales the sweep's speed by the float at +8 of `power`, creates the
+ * path array on first use, has SimulateProjectileLanding and CollectSweepHits collect the
+ * contacts, clears +0x7E, and finally scales the speed by 0.1. Real struct
+ * names past the offsets used here are unconfirmed - kept as raw offset
+ * casts like game/ResetWalkerForLaunch.c.
+ */
+void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
+    RenderSlotExtraData *extra = actor->extraData;
+
+    extra->poseRepeats = 0;
+    extra->unk45 = MTRandomSmall() & 1;
+    extra->sweep = sweep;
+    extra->prevPos = actor->pos;
+    extra->unkF8 = sweep->anchor;
+    sweep->speed = sweep->speed * meter->power;
+    if (sweep->path == NULL) {
+        sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
+    }
+    if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
+        CollectSweepHits(sweep);
+    }
+    sweep->pathCursor = 0;
+    sweep->speed *= 0.1f;
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x80022108
+ * @note Size: 0x164
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Resets the walker state at `actor->extraData` for a new launch: clears
+ * +0x44, sets +0x45 to the byte at +0x25 of the record at +0x118 plus a
+ * random bit, keeps the actor's position at +0xEC and the sub-record's
+ * position (+0x24) at +0xF8, then puts the actor's position in the
+ * sub-record at +0x110 (+0x18), stores `arg2`/`arg3` in its +0x0/+0xC,
+ * clears +0x8C, creates its element array (+0x78) on first use, has it
+ * reset by SimulateProjectileLanding (and CollectSweepHits when that succeeds), clears +0x7E,
+ * fires event 10 (9 when `flag` is set) on the actor, cancels pending level
+ * event 9 and clears bit 0 of g_levelData's flags word (+0x4). Every caller
+ * passes 0 for `flag`. Real struct names past the offsets used here are
+ * unconfirmed - kept as raw offset casts like game/SetMovementPose.c.
+ */
+void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
+    RenderSlotExtraData *extra = actor->extraData;
+    MotionSweep *sweep = extra->sweep;
+
+    extra->poseRepeats = 0;
+    extra->unk45 = extra->preset->unk25 + (MTRandomSmall() & 1);
+    extra->prevPos = actor->pos;
+    extra->unkF8 = sweep->anchor;
+    sweep->origin = actor->pos;
+    sweep->speed = arg2;
+    sweep->angle = arg3;
+    sweep->sideAccel = 0.0f;
+    if (sweep->path == NULL) {
+        sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
+    }
+    if (SimulateProjectileLanding(sweep, &sweep->landing, 0) != 0) {
+        CollectSweepHits(sweep);
+    }
+    sweep->pathCursor = 0;
+    SetMovementPose(actor, flag != 0 ? 9 : 10);
+    CancelActiveItem(9);
+    g_levelData->flags &= ~1;
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x80021FE8
+ * @note Size: 0x120
+ * @note Match: 100% (fuzzy)
+ *
+ * Starts a random lob for `actor`: `sweep` becomes the record at
+ * extraData+0x110, extraData+0x44/+0x45 are cleared and the actor's position
+ * is kept at +0xEC. The sweep's direction (`anchor`) is turned about the Y
+ * axis by up to 22.5 degrees either way into extraData+0xF8, its angle is
+ * set to a random one between 70 and 80 degrees down and its speed follows
+ * from a random range of 1.5 to 2.5 through CalcProjectileSpeed (divisor
+ * extraData+0x18). Then, as in ResetWalkerForLaunch, the path array is created on
+ * first use, SimulateProjectileLanding and CollectSweepHits collect the contacts and +0x7E is
+ * cleared. Real struct names past the offsets used here are unconfirmed -
+ * kept as raw offset casts like game/ResetWalkerForLaunch.c.
+ */
+void StartRandomLob(Actor *actor, MotionSweep *sweep) {
+    RenderSlotExtraData *extra = actor->extraData;
+    AlignedMtx44 rot;
+
+    extra->poseRepeats = 0;
+    extra->unk45 = 0;
+    extra->sweep = sweep;
+    extra->prevPos = actor->pos;
+    RotYToMtx44(rot.m, 3.1415927f * (45.0f * (MTRandomFloat() - 0.5f)) / 180.0f);
+    RotatePoint(&extra->unkF8, &sweep->anchor, rot.m);
+    sweep->angle = -(0.17453294f * MTRandomFloat() + 1.2217306f);
+    sweep->speed = CalcProjectileSpeed(1.5f + MTRandomFloat(), sweep->angle, extra->scale);
+    if (sweep->path == NULL) {
+        sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
+    }
+    if (SimulateProjectileLanding(sweep, &sweep->landing, 0) != 0) {
+        CollectSweepHits(sweep);
+    }
+    sweep->pathCursor = 0;
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x80021B30
+ * @note Size: 0x4B8
+ * @note Match: 96.88% (fuzzy)
+ *
+ * Starts an actor on a jump toward `target`. The actor's basis is re-seated
+ * on the ground it stands on (the cached ground record, or the nearest node
+ * when there is none) and written back only if there is ground at all. The
+ * launch angle and speed then follow from the rise over the flat distance,
+ * the way a ballistic arc reaches that point: when the flat distance is
+ * negligible the angle is the straight-up constant, and a speed below the
+ * floor is raised to it. Event 0x1F is fired last.
+ *
+ * NonMatching: retail lays the no-ground block (seated = 0) after the cached-ground block, ours puts it right after the nearest-node block, and the FPR numbering of the third cross-product temps (f30/f31 against f28/f29) follows from that.
+ */
+void StartJumpToFly(Actor *actor, Actor *target) {
+    RenderSlotExtraData *extra = actor->extraData;
+    MotionSweep *part;
+    Vec diff;
+    Vec frame[3];
+    s32 seated;
+
+    extra->supportNode = target;
+    SubVecXZ(&diff, &target->pos, &actor->pos);
+    part = extra->sweep;
+    part->origin = actor->pos;
+    frame[2] = diff;
+
+    if (extra->contact == NULL) {
+        Vec *node = (Vec *) FindNearestNodeAndCacheResult(g_scene->octree, &actor->pos);
+
+        if (node == NULL) {
+            seated = 0;
+        } else {
+            CrossVec(node, &actor->rot[2], &frame[0]);
+            if (NormalizeVec3(&frame[0]) < 1e-07f) {
+                CrossVec(node, &actor->rot[1], &frame[0]);
+                NormalizeVec3(&frame[0]);
+            }
+            CrossVec(&frame[0], node, &frame[2]);
+            NormalizeVec3(&frame[2]);
+            frame[1] = *node;
+            seated = 1;
+        }
+    } else {
+        frame[1] = extra->contact->rot[1];
+        CrossVec(&frame[1], &actor->rot[2], &frame[0]);
+        if (NormalizeVec3(&frame[0]) < 1e-07f) {
+            CrossVec(&frame[1], &actor->rot[1], &frame[0]);
+            NormalizeVec3(&frame[0]);
+        }
+        CrossVec(&frame[0], &frame[1], &frame[2]);
+        NormalizeVec3(&frame[2]);
+        seated = 2;
+    }
+    if (seated != 0) {
+        actor->rot[0] = frame[0];
+        actor->rot[1] = frame[1];
+        actor->rot[2] = frame[2];
+    }
+
+    {
+        f32 flat = 9.81f * part->gravityScale;
+        f32 rise = 0.1f + target->pos.y - actor->pos.y;
+        f32 vy;
+
+        if (rise < 0.5f) {
+            rise = 0.5f;
+        }
+        vy = FastSqrt(2.0f * rise * flat);
+        flat = NormalizeVec3Into(&part->anchor, &diff) / (2.0f * vy / flat);
+        if (flat > 1e-07f) {
+            part->angle = -Atan2Poly(vy, flat);
+        } else {
+            part->angle = -1.553343f;
+            flat = 0.017455066f * vy;
+        }
+        part->speed = FastSqrt(vy * vy + flat * flat);
+        if (part->speed < 1e-07f) {
+            part->speed = 0.001f;
+        }
+    }
+    part->sideAccel = 0.0f;
+    extra->unk10 = 0.0f;
+    extra->unk14 = 0.7f;
+    extra->poseRepeats = 0;
+    extra->unk45 = 0;
+    SetMovementPose(actor, 0x1F);
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x80021A18
+ * @note Size: 0x118
+ * @note Match: 99.86% (fuzzy)
+ *
+ * Sets up the walker sweep record at extraData+0x110 for a launch along
+ * `dir`: clears its angle and +0x8C, stores the normalised direction in
+ * `anchor` (and unkF8), the actor's position in `origin` (and prevPos) and
+ * `speed`, clears poseRepeats and sets unk45 to the preset's unk25 plus a
+ * random bit less one. When SimulateProjectileLanding accepts the sweep it
+ * collects the contacts, rewinds pathCursor, fires event 13 on the actor
+ * and returns 1; otherwise returns 0.
+ *
+ * NonMatching: register numbering only (retail keeps the sweep in r31, the
+ * actor in r30 and the extra data in r29; here they come out in the reverse
+ * order).
+ */
+s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
+    RenderSlotExtraData *extra = actor->extraData;
+    s32 bias;
+    MotionSweep *sweep = extra->sweep;
+
+    sweep->angle = 0.0f;
+    sweep->sideAccel = 0.0f;
+    NormalizeVec3Into(&sweep->anchor, dir);
+    sweep->origin = actor->pos;
+    sweep->speed = speed;
+    extra->unkF8 = sweep->anchor;
+    extra->poseRepeats = 0;
+    bias = (MTRandomSmall() & 1) - 1;
+    extra->unk45 = bias + extra->preset->unk25;
+    extra->prevPos = actor->pos;
+    if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
+        CollectSweepHits(sweep);
+        sweep->pathCursor = 0;
+        SetMovementPose(actor, 13);
+        return 1;
+    }
+    return 0;
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/* Real 3-arg signature (project-wide, see kero_ai_callback_misidentification /
+ * this file's own commit history) - a genuine hidden 3rd float argument
+ * some earlier callers still miss. */
+
+/**
+ * @note Address: 0x80021620
+ * @note Size: 0x3F8
+ * @note Match: 88.72% (fuzzy)
+ *
+ * Called from game/UpdateTrajectoryGroundNormalMovementState.c as
+ * `TryLandingBounce(arg0, arg1, *(u16 *) (obj + 0x114))`. `obj->0x110` owns the
+ * same `track` descriptor documented across this cluster's siblings.
+ *
+ * On entry, lazily marks the level's own per-message-channel record
+ * (`g_levelData + g_levelData->0xe * 0xa0 + 0x14`) dirty once (`+0x70 != 3`
+ * guard), and if `obj->0x118` names a valid, "ready" (`+0x1e != 0`)
+ * message-texture-cache slot, folds `obj->0x118->0x27` into that slot's
+ * own `+0x20` sub-record.
+ *
+ * Then gates on `g_levelData`'s own course-state flags (bit `0x00100000`
+ * of `+4` is a hard "not yet" bail, `+4`'s bit `0x08000000` or `+0x29C`'s
+ * "course state" `== 0xe` is another) before advancing `obj->0x44`'s own
+ * retry counter and bailing once it reaches `obj->0x45`.
+ *
+ * Dispatches on `(state114 & 0xFF00)` (i.e. `state114`'s own upper byte):
+ * most values are either a hard "not yet" (return 0) or gate on
+ * `g_levelData`'s course-state again (course `0x10` for `0x700`/`0x300`,
+ * `obj->0x44 == 1` for `0xa00`/`0x800`, a *2nd* `obj->0x44` retry-counter
+ * advance for `0x100`) before falling into the shared body below; `0x8000`
+ * instead just sets `g_levelData->4`'s bit `0x20` and bails; anything else
+ * falls straight into the shared body (the real "default" case).
+ *
+ * Shared body: copies `actor`'s own position into `track->0x18/0x1c/0x20`,
+ * scales `track->0` (a float) by 0.9/0.8/0.5 depending on `g_levelData`'s
+ * own flags/course-state, resets `track->0x7e`/`0x8c`, copies `obj->0xf8/
+ * 0xfc/0x100` into `track->0x24/0x28/0x2c`, then calls the still-unclaimed
+ * `SimulateProjectileLanding(track, track+0x54, 0)`; on success (nonzero), runs an
+ * XZ-distance check against `g_frogKindMovementParams[obj->0x78]`'s own threshold
+ * field using the sweep's path (bails if the path from its
+ * first to last point is not longer than it), then `CollectSweepHits(track)`,
+ * then walks the sweep's contacts looking for one whose node has flag
+ * `0x800`, re-checking the same distance threshold against that
+ * element's own indexed array entry (bails on the first one that does not
+ * clear it).
+ * Either way (skipped or completed the walk), finally fires
+ * `PlaySfxAtPositionB` (event 0x14b if `obj->0x78 == 7`, else
+ * 0x14a) at `actor`'s own position and returns 1.
+ *
+ * NonMatching first pass - every field offset, branch, and call argument
+ * cross-checked against ground-truth disasm
+ * (build/GKREB2/asm/game/TryLandingBounce.s / the retail DOL directly).
+ */
+s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
+    MotionSweep *track;
+
+    {
+
+        PlayerState *ps = &g_levelData->playerStates[g_levelData->activePlayer];
+
+        if (ps->nextColor != 3) {
+            ps->preset.color = 3;
+
+            if (obj->preset != NULL) {
+                ParsedBlobHeader *ctx = obj->link;
+                ShapeRecord **chain = ctx->recordTable;
+                ShapeRecord *entry = chain[2];
+                u16 texId = entry->firstPrimitive.textureId;
+                DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, texId);
+
+                if (slot != NULL && slot->itemCount != 0) {
+                    u16 sum = obj->preset->color + obj->unkE0;
+                    DrawItemRecord *dst = slot->items;
+                    dst->unk8 = sum;
+                }
+            }
+        }
+    }
+
+    if (g_levelData->flags & 0x800) {
         return 0;
     }
 
     {
-        void *ctx = track->path;
-        *pos = *(Vec *) GetIndexedElement(ctx, (u32) nextIdx);
+        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem;
+        if (courseState == 0xe) {
+            return 0;
+        }
     }
 
-    EnsureProbeOffset(actor, obj);
+    if (++obj->poseRepeats >= obj->unk45) {
+        return 0;
+    }
 
-    {
-        Vec vec;
-        s32 i;
-        GroundProbe probe;
+    track = obj->sweep;
+    switch (state114 & 0xff00) {
+    case 0x100:
+        if (++obj->poseRepeats >= obj->unk45) {
+            return 0;
+        }
+        break;
+    case 0x8000:
+        g_levelData->flags |= 0x20;
+        return 0;
+    case 0xa00:
+    case 0x800:
+        if (obj->poseRepeats != 1) {
+            return 0;
+        }
+        break;
+    case 0x200:
+        return 0;
+    case 0x700:
+    case 0x300: {
+        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem;
+        if (courseState != 0x10) {
+            return 0;
+        }
+        break;
+    }
+    case 0x500:
+    case 0x400:
+    case 0x900:
+        return 0;
+    default:
+        break;
+    }
 
-        AddVec(&vec, &obj->probeOffset, pos);
-        for (i = 0; i < track->contactCount; i++) {
-            probe.node = track->contacts[i].node;
-            probe.pos = vec;
+    track->origin = actor->pos;
 
-            switch (ProbeNodeGroundHeight(&probe)) {
-            case 1: {
-                if (hitOut != NULL) {
-                    *hitOut = probe.node;
-                }
+    if (g_levelData->flags & 1) {
+        track->speed = track->speed * 0.9f;
+    } else {
+        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem;
+        if (courseState == 9) {
+            track->speed *= 0.8f;
+        } else {
+            track->speed *= 0.5f;
+        }
+    }
 
-                pos->x = probe.pos.x;
-                pos->y = probe.floorY - obj->modelScale;
-                pos->z = probe.pos.z;
+    track->pathCursor = 0;
+    track->sideAccel = 0.0f;
+    track->anchor = obj->unkF8;
 
-                if (!(vec.y - probe.floorY <= obj->modelScale)) {
-                    continue;
-                }
+    if (SimulateProjectileLanding(track, &track->landing, 0) != 0) {
+        u16 count = track->pathCount;
+        void *arrBase;
+        f32 *first;
+        f32 *last;
+        Vec delta;
+        f32 dist;
+        MovementKindParams *seg;
 
-                return ((probe.node->flags & 0x800) != 0) + 1;
-            }
-            case 2: {
-                if (hitOut != NULL) {
-                    *hitOut = probe.node;
-                }
+        arrBase = track->path->data;
+        first = (f32 *) arrBase;
+        last = (f32 *) ((u8 *) arrBase + (count - 1) * 0xc);
+        SubVecXZ(&delta, (Vec *) last, (Vec *) first);
+        dist = ComputeXZDistance(&delta.x);
 
-                pos->x = probe.pos.x;
-                pos->y = probe.ceilY - obj->modelScale;
-                pos->z = probe.pos.z;
+        seg = &g_frogKindMovementParams[obj->modelKind];
+        if (dist <= seg->unk08) {
+            return 0;
+        }
 
-                if (probe.node->flags & 0x800) {
-                    if (probe.ceilY - vec.y <= 0.75f) {
-                        return 2;
+        CollectSweepHits(track);
+
+        {
+            s32 i;
+
+            for (i = 0; i < track->contactCount; i++) {
+                SweepContact *contact = &track->contacts[i];
+                Actor *ptr = contact->node;
+
+                if (!(ptr->flags & 0x800)) {
+                    s32 idx = contact->key;
+                    f32 *elemPos = (f32 *) ((u8 *) arrBase + (idx - 1) * 0xc);
+
+                    SubVecXZ(&delta, (Vec *) elemPos, (Vec *) first);
+                    dist = ComputeXZDistance(&delta.x);
+
+                    seg = &g_frogKindMovementParams[obj->modelKind];
+                    if (dist <= seg->unk08) {
+                        return 0;
                     }
-                } else {
-                    if (probe.ceilY - vec.y <= 0.5f) {
-                        return 1;
-                    }
                 }
-                continue;
-            }
-            default:
-                continue;
             }
         }
     }
 
-    return 0;
+    {
+        s32 code = (obj->modelKind == 7) ? 0x14b : 0x14a;
+        PlaySfxAtPositionB(code, &actor->pos, 100.0f);
+    }
+
+    return 1;
 }
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
 
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
 /**
- * @note Address: 0x800128F8
- * @note Size: 0x2DC
- * @note Match: 99.54% (fuzzy)
+ * @note Address: 0x80020F78
+ * @note Size: 0x6A8
+ * @note Match: 94.89% (fuzzy)
  *
- * The movement states' shared fallback when the actor loses its footing:
- * clears the level's 0x04000000 bit and calls StopSparkleBurst; with level flag
- * 0x20 already set it just fires event 6.
- *
- * Standing on a ground node whose owner (groundNode->extraData) is a
- * type 8 actor, it fires event 0x18 when that owner's kind byte is 0x18.
- * With no ground node it fires event 6 when there is a contact, else
- * dispatches on the high byte of the probe result (unk114):
- *  - 0x700/0x400/0x300 pick events 0x1D/0x1C/0x1A (event 6 when the actor
- *    is already in that pose). Unless the forward axis is nearly
- *    perpendicular to the velocity, moveVelocity becomes the forward axis
- *    scaled by half that dot product and moveAccel is cleared.
- *  - 0x8000 (no ground): plays the hazard sound once (flag 0x20) and
- *    fires event 6.
- *  - anything else: unless the actor is nearly upright, sets moveAccel to
- *    gravity (-9.81 * scale on Y) plus its projection on the up axis
- *    (AddProjectionVec), clears moveVelocity and fires event 0x19.
- *
- * NonMatching: FPR numbering inside the AddProjectionVec block (retail
- * keeps the zero constant in f2).
+ * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
+ * sibling of UpdateThrowTrajectoryMovementState without the entry sound. Past the threshold it
+ * re-seeks the track cursor on the first frame, walks the track one step,
+ * turns the heading onto the motion, hands off to event 0xC from 0x14D on,
+ * and then lets the ground classifier (FindGroundHeightWithOctree) decide: result 5 starts
+ * the landing event 0x17 at the classifier's hit position, any other
+ * non-negative result lifts the actor to the height it found. Before the
+ * threshold it blends the position along the basis vector and creeps the
+ * cursor forward while the next node is closer. Both paths end in the shared
+ * probe sweep.
  */
-void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
+void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+    u8 *obj = (u8 *) arg1;
+    u8 *self = (u8 *) arg0;
 
-    g_levelData->flags &= ~0x04000000;
-    StopSparkleBurst();
+    AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
-    if (g_levelData->flags & LEVEL_FLAG_SCRIPT_CAMERA) {
-        g_levelData->flags &= ~LEVEL_FLAG_SCRIPT_CAMERA;
-    }
+    if ((u32) arg1->animTime >= 0xD8U) {
+        if ((s32) arg1->flags & 0x800) {
+            MotionSweep *track = arg1->sweep;
+            IndexedElementArray *trackDesc = track->path;
+            s32 idx = track->pathCursor;
+            Vec *node = (Vec *) trackDesc->data + idx;
+            s32 bestIdx = -1;
+            f32 bestDist = -FLT_MAX;
+            f32 y = arg0->pos.y;
+            f32 bound;
 
-    if (g_levelData->flags & 0x20) {
-        SetMovementPose(actor, 6);
-        return;
-    }
+            arg1->flags &= ~0x800;
 
-    {
-        Actor *ground = obj->groundNode;
-
-        if (ground != NULL) {
-            Actor *owner = ground->extraData;
-
-            if (owner != NULL && owner->type == 8) {
-                u8 *ownerExtra = owner->extraData;
-
-                if (ownerExtra[4] == 0x18) {
-                    SetMovementPose(actor, 0x18);
+            while ((bound = node->y - y) < 0.0f) {
+                if (bound >= bestDist) {
+                    bestIdx = idx;
+                    bestDist = bound;
                 }
-            } else {
-                SetMovementPose(actor, 6);
+                idx += 4;
+                node += 4;
+                if (idx >= track->pathCount) {
+                    if (bestIdx >= 0) {
+                        idx = bestIdx;
+                    }
+                    break;
+                }
             }
-            return;
-        }
-
-        if (obj->contact != NULL) {
-            SetMovementPose(actor, 6);
-            return;
+            track->pathCursor = (u16) idx;
         }
 
         {
-            s32 sel2 = obj->markerSfx & 0xFF00;
-            s32 idx;
+            s32 atEnd;
+            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
 
-            switch (sel2) {
-            case 0x400:
-                idx = 0x1C;
-                break;
-            case 0x700:
-                idx = 0x1D;
-                break;
-            case 0x300:
-                idx = 0x1A;
-                break;
-            case 0x8000:
-                goto sel2_no_ground;
-            default:
-                goto sel2_unrecognized;
-            }
+            arg0->pos = *node;
+            AlignActorToMotion(arg0, arg1);
+        }
 
-            if (idx == obj->pose) {
-                SetMovementPose(actor, 6);
-                return;
-            }
+        if ((u32) arg1->animTime >= 0x14DU) {
+            SetMovementPose(arg0, 0xC);
+        }
 
-            {
-                f32 dot1 = DotVec(&actor->rot[2], &obj->velocity);
+        {
+            f32 hit[3];
+            s32 result = FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, hit, NULL);
 
-                if (fabsf(dot1) < 1e-07f) {
-                    SetMovementPose(actor, 6);
-                    return;
-                }
-
-                ScaleVec(&obj->moveVelocity, &actor->rot[2], dot1 * 0.5f);
-                obj->moveAccel.x = 0.0f;
-                obj->moveAccel.y = 0.0f;
-                obj->walkRequest = 0.0f;
-
-                SetMovementPose(actor, idx);
-            }
-            return;
-
-sel2_no_ground:
-            if (!(g_levelData->flags & 0x20)) {
-                PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
-                g_levelData->flags |= 0x20;
-            }
-            SetMovementPose(actor, 6);
-            return;
-
-sel2_unrecognized: {
-                /* True default: no recognized sel2 value. */
-                f32 dot2 = DotVec(&actor->rot[1], &g_unitAxes[1]);
-                f32 zero;
-
-                if (dot2 > 0.8944272f) {
-                    SetMovementPose(actor, 6);
-                    return;
-                }
-
-                {
-                    Vec proj;
-                    Vec gravity;
-
-                    zero = 0.0f;
-                    gravity.z = zero;
-                    gravity.x = zero;
-                    gravity.y = -9.81f * obj->scale;
-                    AddProjectionVec(&obj->moveAccel, &proj, &gravity, &actor->rot[1]);
-                }
-
-                obj->moveVelocity.x = zero;
-                obj->moveVelocity.y = zero;
-                obj->moveVelocity.z = zero;
-                SetMovementPose(actor, 0x19);
-                return;
+            if (result == 5) {
+                arg1->unk60 = *g_groundHitPosition;
+                ((RenderSlotExtraData *) obj)->supportNode = NULL;
+                SetMovementPose(arg0, 0x17);
+            } else if (result >= 0) {
+                arg0->pos.y = hit[0] + arg1->rootPos.z;
             }
         }
-    }
-}
-
-/**
- * @note Address: 0x80012BD4
- * @note Size: 0x230
- * @note Match: 98.66% (fuzzy)
- *
- * The ground lookup of the trajectory movement states. If the state (`obj`)
- * still tracks a node (obj+8) and it holds, uses it: `outNormal` is the
- * actor's second basis row, pos->y the probe height plus obj+0x9C, and the
- * node is returned. Otherwise forgets it and takes the octree's nearest
- * surface (marking the octree "no ground" with 0x8000 when there is none),
- * then tries the single-node ground probe of each entry under obj+0x110
- * (count at +0x94, nodes from +0xA8, 0x14 bytes apart): a floor surface wins
- * when it is closer to `pos` than the current best, a ceiling one when it is
- * within the state's reach (obj+0xF0) or closer too. The winner's normal goes
- * to `outNormal`. Stores the octree's mark in obj+0x114 (0 when a node won),
- * moves pos->y to the best height plus obj+0x9C and returns the winning
- * node. Real struct names are unconfirmed - kept as raw offsets.
- *
- * NonMatching: register numbering and the switch's compare order (retail
- * tests for 1 first, this compile for 2), plus retail's absolute value is a
- * paired-single ps_abs where fabsf here compiles to an fabs.
- */
-void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *outNormal) {
-    Actor *tracked = obj->contact;
-    MotionSweep *sweep = obj->sweep;
-    Actor *found;
-    Vec out;
-    f32 best;
-    GroundProbe probe;
-    s32 i;
-    f32 distance;
-
-    if (tracked != NULL) {
-        if (TestVerticalProbeVsActor(tracked, actor, pos, &out, 1.0f) != 0) {
-            *outNormal = actor->rot[1];
-            pos->y = out.y + obj->rootPos.z;
-            return tracked;
-        }
-        obj->contact = NULL;
-    }
-    found = NULL;
-    if (FindNearestNodeAndStoreResult(g_scene->octree, pos, &best) == 0) {
-        g_scene->octree->cachedKind = 0x8000;
-        best = -FLT_MAX;
-    }
-    for (i = 0; i < sweep->contactCount; i++) {
-        probe.node = sweep->contacts[i].node;
-        probe.pos = *pos;
-        switch (ProbeNodeGroundHeight(&probe)) {
-        case 1:
-            distance = pos->y - probe.floorY;
-            if (distance < fabsf(best - pos->y)) {
-                best = probe.floorY;
-                *outNormal = probe.normal;
-                found = probe.node;
-            }
-            break;
-        case 2:
-            if (probe.ceilY <= obj->prevPos.y || probe.ceilY - pos->y < fabsf(best - pos->y)) {
-                best = probe.ceilY;
-                *outNormal = probe.normal;
-                found = probe.node;
-            }
-            break;
-        }
-    }
-    if (found != NULL) {
-        obj->markerSfx = 0;
     } else {
-        obj->markerSfx = g_scene->octree->cachedKind;
-    }
-    if (best > -FLT_MAX) {
-        pos->y = best + obj->rootPos.z;
-    }
-    return found;
-}
+        ScaleAddVec(&arg0->pos, &arg0->rot[2], arg1->rootDelta.y, &arg0->pos);
+        RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
 
-/**
- * @note Address: 0x80012E04
- * @note Size: 0x220
- * @note Match: 100% (fuzzy)
- *
- * Ground-probe "adopt/refine the actor's real Y position at `pos`"
- * helper shared by this whole ground/ledge-probe + swing-trajectory
- * cluster (game/UpdateGroundLedgeProbeMovementState.c/game/DispatchActorMovementState.c/
- * game/UpdateHoleCompletionMovementState.c/game/UpdateSwingTrajectoryMovementState.c all call it as
- * `RefineActorGroundY(actor, obj, pos, weight)`).
- *
- * If `obj->0x8` (a cached collision-node pointer) is set, runs
- * TestVerticalProbeVsActor against `pos`; on a hit, blends
- * `pos->y` (Y) toward the probe's own found height by `weight` whenever
- * the gap exceeds `0.5f` in either direction, and returns 8. On
- * a miss, it clears `obj->0x8` and falls through into the same re-search
- * block used when no cached node exists at all.
- *
- * The re-search block calls FindNearestNodeAndStoreResult against
- * `g_scene->octree`'s own collision tree, defaulting the found
- * distance to `-3.402823e+38f` on a miss and OR-ing flag bit 0x10 in on a
- * hit. It copies `pos`'s own 3 words into a local scratch struct and
- * runs FindSurfacesAboveAndBelow against it, OR-ing its own low 2 result bits into the
- * same flag word as a 2-bit "which refinement rule" code. Codes 0/1/2
- * each independently nudge the search distance (weighted toward either
- * a fixed constant, the probe's floor height, or a
- * per-actor `+0x24`/`+0x30`-derived threshold vs the probe's ceiling
- * height), caching an intermediate word into `obj->0x1C` (the same
- * "hitTrack" slot game/AbandonGroundMovement.c's own doc comment also reads) on 2
- * of those 3 paths; code 3 is not a 4th independent rule - it branches
- * into code 2's or code 1's own shared code, picked by which of the 2
- * output fields is closer to `pos->y`. A final bias check (identical
- * shape to the `obj->0x8` path above) then adjusts `pos->y` toward the
- * resulting distance and returns a masked combination of the
- * search-found flag and FindSurfacesAboveAndBelow's own status bits.
- */
-s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, Vec *pos, f32 weight) {
-    void *node = obj->contact;
+        {
+            MotionSweep *track = arg1->sweep;
+            u16 cursor = track->pathCursor;
+            u16 count = track->pathCount;
+            u8 *cand = track->path->data;
+            s32 idx;
+            f32 best = 3.4028235e+38f;
 
-    if (node != NULL) {
-        Vec out;
+            for (idx = cursor; idx < count; idx++) {
+                f32 distSq = SquareDistVec((Vec *) cand, &arg0->pos);
 
-        if (TestVerticalProbeVsActor(node, actor, pos, &out, 1.0f) != 0) {
-            if (0.5f + pos->y > out.y && out.y > pos->y - 0.5f) {
-                pos->y = out.y + weight;
-            }
-            return 8;
-        }
-
-        obj->contact = NULL;
-        /* falls through to the re-search below, same as node == NULL */
-    }
-
-    {
-        s32 flags = 0;
-        f32 outDist;
-        GroundProbe probe;
-        s32 code;
-        s32 found;
-
-        found = FindNearestNodeAndStoreResult(g_scene->octree, pos, &outDist);
-        if (found == 0) {
-            outDist = -FLT_MAX;
-        }
-        if (found != 0) {
-            flags = 0x10;
-        }
-
-        probe.pos = *pos;
-        flags |= FindSurfacesAboveAndBelow(&probe);
-
-        code = flags & 3;
-
-        switch (code) {
-        case 0:
-            if (outDist > -FLT_MAX) {
-                outDist += weight;
-            }
-            break;
-        case 1:
-        doCode1:
-            if (probe.floorY > outDist) {
-                outDist = probe.floorY + weight;
-                obj->groundNode = probe.floorNode;
-            } else {
-                outDist += weight;
-                flags &= ~3;
-            }
-            break;
-        case 2:
-        doThreshold:
-            {
-                f32 threshold = pos->y + actor->extentMax.y - actor->extentMin.y;
-
-                if (probe.ceilY <= threshold) {
-                    outDist = probe.ceilY + weight;
-                    obj->groundNode = probe.ceilNode;
+                if (distSq >= best) {
+                    break;
                 }
+                best = distSq;
             }
-            break;
-        case 3:
-            if ((probe.ceilY - pos->y) < (pos->y - probe.floorY)) {
-                goto doThreshold;
+
+            idx--;
+            if (idx > track->pathCursor) {
+                track->pathCursor = (u16) idx;
             }
-            goto doCode1;
-        }
-        if (0.5f + pos->y > outDist && outDist > pos->y - 0.5f) {
-            pos->y = outDist;
-            return flags;
-        }
-
-        return flags & 0x14;
-    }
-}
-
-/* Turns `actor` a quarter of the way back toward upright when it leans
- * more than five degrees off the world's up axis. */
-static void TiltTowardUpright(Actor *actor) {
-    f32 dot = DotVec(&g_unitAxes[1], &actor->rot[1]);
-
-    if (dot < 0.9961947f) {
-        Vec axis;
-
-        CrossVec(&g_unitAxes[1], &actor->rot[1], &axis);
-        NormalizeVec3(&axis);
-        if (axis.y > 1e-07f) {
-            Mtx44 rotMtx;
-            f32 angle = -GetReflectionAngle(dot) * 0.25f;
-
-            AxisAngleToMtx44(rotMtx, &axis, angle);
-            TransformAndNormalizeVectors(rotMtx, &actor->rot[0], &actor->rot[0], 3);
         }
     }
+
+    ActorProbeTail(arg0, arg1);
 }
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
 
-/* Stands `actor` upright: its up row becomes the world's up axis, and a
- * forward row that was (nearly) vertical takes the old up row's place
- * first, then the basis is made orthonormal again. */
-static void StandUpright(Actor *actor) {
-    f32 dot = DotVec(&g_unitAxes[1], &actor->rot[2]);
-
-    if (dot > 0.9f) {
-        actor->basisRow2.x = -actor->basisRow1.x;
-        actor->basisRow2.y = -actor->basisRow1.y;
-        actor->basisRow2.z = -actor->basisRow1.z;
-    } else if (dot < -0.9f) {
-        actor->basisRow2 = actor->basisRow1;
-    }
-    actor->basisRow1 = g_unitAxes[1];
-    CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
-    NormalizeVec3(&actor->rot[0]);
-    CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
-    NormalizeVec3(&actor->rot[2]);
-}
-
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
 /**
- * @note Address: 0x80013024
- * @note Size: 0xE20
- * @note Match: 94.48% (fuzzy)
+ * @note Address: 0x80020874
+ * @note Size: 0x704
+ * @note Match: 95.10% (fuzzy)
  *
- * Top-level per-state dispatcher for the actor movement/collision
- * cluster filling this whole 0x800114F4-0x80021000 span: switches on
- * `obj->0x7A` to one of ~30 movement-state
- * handlers, including the already-landed siblings UpdateBounceTrajectoryMovementState/
- * UpdateLaunchTrajectoryMovementState/UpdateYWindowMovementState/UpdateYBlendMovementState/UpdateSwingRotationMovementState/UpdateSwingTrajectoryMovementState/
- * UpdateGroundProbeMovementState/UpdateHoleCompletionMovementState.
+ * Sibling of UpdateBounceTrajectoryMovementState (same "follow a trajectory of waypoint nodes"
+ * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
+ * exact collision-dispatch tail (the `arg1->0x0` bit-0x2000 gate,
+ * midpoint+BuildNodeLocalToWorldMtx+RotatePoint dance, and
+ * FindNodeHitBySweep/PushSweepEndOutOfNode dispatch) verbatim.
  *
- * On entry, if `obj->0x0` bit 0x80 is set, forwards to RestoreActorSnapshot
- * (either with `AllocSnapshotRingSlot()`'s own non-null return as the first arg,
- * or `g_levelData+0x7C0` as a fallback) and, if the level's own course-
- * state (`g_levelData->0x298`) isn't flagged done (bit 0x20000000),
- * derives a local reference/out pair via GetAttachPointPositions(count=3)/
- * ComputeNormalizedDelta and writes 2 chained cross-product axes into that
- * course-state's own 0x50/0x54/0x58 and 0x44/0x48 fields, then returns
- * immediately (never reaching the switch below).
- *
- * Otherwise, dispatches on `obj->0x7A`. Cases 0/4 tick the anim clock
- * and reset a pending "reduce accuracy" flag. Cases 16 and 5 each
- * independently re-derive the same "advance to next trajectory node,
- * cross-product-rotate `self->0x44` if the delta clears a threshold,
- * then dispatch on ProbePathGroundAhead's own classification" shape (real
- * retail duplication, not shared here either). Case 33 blends `self`'s
- * position toward a fixed target using `self->0x50/0x58`/`self->0x5C/
- * 0x64` weights, then runs the exact same collision-dispatch tail as
- * UpdateSwingRotationMovementState.c's own ending. After the switch, if the level has a
- * hazard sound slot (`g_resolvedCourseHandle.hazardSoundSlot`) and the state is one of
- * 0x11/0x13/0x18/0x1E, accumulates farg0 into `obj->0x11C` and fires
- * `StartKeroEvent` once it crosses a threshold; if `obj->0x7A>=7`, checks
- * `ComputeXZDistance` against `kFloatEpsilon` for `AddPlayerSlotFloatDelta`;
- * if this actor owns the level's "active" slot, re-derives the same
- * course-state cross-product axes as the entry block and checks
- * `g_levelData->0x85F0` against several difficulty-scaled Y thresholds
- * to flag a sticky-error counter; finally releases `obj->0x120`'s pool
- * node once the state leaves 0x18/0x19.
+ * Branches on `arg1->0xb8` (a frame/phase counter): below 0x50c, blends
+ * the actor's own cached position with 2 weighted vectors
+ * (`self->0x50.../0x5c...` scaled by `obj->0xa4`/`obj->0xa8`) via
+ * RefineActorGroundY, then re-scans forward from the trajectory cursor for the
+ * closest node (bounded by a `bdnz` bounded search) and advances the
+ * cursor if it improved. At/above 0x50c: if flag bit 0x800 is set,
+ * scans forward from the cursor for the last node whose Y is still
+ * within `0.0f` of self's own Y (tracking the closest
+ * non-qualifying one as a fallback), storing the result back as the
+ * new cursor; then does the SAME "advance to the next trajectory node,
+ * normalize the remaining delta, scale by `1.0f/dt`" step as
+ * UpdateBounceTrajectoryMovementState's own trajectory-advance block. Also computes (via
+ * GetAttachPointPositions/ComputeNormalizedDelta, both out of this pass's scope) a
+ * rotation axis as the cross product of 2 opaque outputs, and if
+ * its dot with the trajectory delta clears `1e-07f`, builds a
+ * rotation matrix from that axis (AxisAngleToMtx44) and applies it to
+ * `self->0x44` (TransformAndNormalizeVectors) - real purpose of this
+ * cross-product/rotation step not independently confirmed.
  *
  * NonMatching first pass: control flow/field offsets/call arguments
  * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_800114F4_text.s) and the switch table.
+ * (build/GKREB2/asm/auto_01_80020874_text.s).
+ *
+ * Once `obj->0xb8 >= 0x50c` (the track-following branch) it also calls
+ * `SetMovementPose(self, 0xc)` past 0x580, then always
+ * `FindGroundHeightWithOctree`: 5 copies `*g_groundHitPosition` into
+ * `obj->0x60`, clears `obj->0x4` and switches to pose 0x17; >= 0 sets
+ * `self->0x3c = localVec[0] + obj->0x9c`. Only below 0x50c does it blend
+ * the root motion, RefineActorGroundY and search the trajectory array;
+ * both then reach the shared sweep tail. (An earlier version gated the
+ * ground check on 0x580 and ran the blend for 0x50c-0x580 too, so a frog
+ * launched by ResetWalkerForLaunch - pose 10, starting at 0x50c, e.g.
+ * off a spiderweb - skipped the landing check and had its ground node
+ * and surface kind refreshed mid-flight, landing it out of bounds.)
  */
-void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
+void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+    /* RefineActorGroundY's real confirmed canonical signature (game/RefineActorGroundY.h)
+     * is 4-arg - this call site's own posZ/posX extras were a stale,
+     * never-disasm-verified over-guess (this project's established
+     * m2c live-register over-guessing bug class), dropped here. */
 
-    if (arg1->flags & RENDER_SLOT_REWOUND) {
-        ActorSnapshot *slot = AllocSnapshotRingSlot();
+    AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
-        if (slot != NULL) {
-            RestoreActorSnapshot(slot, arg0, arg1);
-            arg1->flags |= RENDER_SLOT_REWOUND;
-        } else {
-            RestoreActorSnapshot(&g_levelData->fallbackSnapshot, arg0, arg1);
-        }
+    if (arg1->animTime >= 0x50CU) {
+        if (arg1->flags & 0x800) {
+            MotionSweep *track = arg1->sweep;
+            IndexedElementArray *trackDesc = track->path;
+            s32 idx = track->pathCursor;
+            Vec *node = (Vec *) trackDesc->data + idx;
+            s32 bestIdx = -1;
+            f32 bestDist = -FLT_MAX;
+            f32 y = arg0->pos.y;
+            f32 bound;
 
-        {
-            Actor *partner = g_levelData->itemIcon;
+            arg1->flags &= ~0x800;
 
-            if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
-                SnapToAttachPoints(arg0, partner);
-            }
-        }
-        return;
-    }
-
-    arg1->prevPos = arg0->pos;
-    arg1->flags &= ~RENDER_SLOT_PROBE_OFFSET;
-
-    switch (arg1->pose) {
-    case 0:
-    case 4:
-        AdvanceAnimTimerAndEvaluate(arg0, farg0);
-        RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
-        if (g_levelData->flags & LEVEL_FLAG_SCRIPT_CAMERA) {
-            g_levelData->flags &= ~LEVEL_FLAG_SCRIPT_CAMERA;
-        }
-        break;
-
-    case 9:
-        UpdateLockedLaunchTrajectoryMovementState(arg0, arg1, farg0);
-        break;
-    case 10:
-        UpdateLaunchTrajectoryMovementState(arg0, arg1, farg0);
-        break;
-    case 11:
-        UpdateBounceTrajectoryMovementState(arg0, arg1, farg0);
-        break;
-    case 3:
-        UpdateLockedThrowTrajectoryMovementState(arg0, arg1, farg0);
-        break;
-    case 12:
-    case 13:
-        UpdateTrajectoryFallbackSearchMovementState(arg0, arg1, farg0);
-        break;
-    case 14:
-    case 15:
-        UpdateTrajectoryGroundNormalMovementState(arg0, arg1, farg0);
-        break;
-    case 6:
-    case 32:
-        UpdateTexturedSurfaceRollMovementState(arg0, arg1, farg0);
-        break;
-    case 31:
-        UpdateJumpToFlyMovementState(arg0, arg1, farg0);
-        break;
-    case 25:
-        UpdateGroundLedgeProbeMovementState(arg0, arg1, farg0);
-        break;
-
-    case 16: {
-        Vec *node;
-        s32 atEnd;
-        Vec pos;
-
-        node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
-
-        pos = *node;
-        arg0->pos = pos;
-
-        AlignActorToMotion(arg0, arg1);
-
-        {
-            void *hitOut;
-            s32 kind;
-
-            kind = ProbePathGroundAhead(arg0, arg1, 4, &pos, &hitOut);
-            if (kind == 2 || kind == 3) {
-                if (kind == 2 && !(arg1->preset->unk26 & 2) && (((g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem) != 0xA) && hitOut != NULL && (((Actor *) hitOut)->flags & 0x1000)) {
-                    SetMovementPose(arg0, 0x12);
-                } else {
-                    SetMovementPose(arg0, 0x11);
+            while ((bound = node->y - y) < 0.0f) {
+                if (bound >= bestDist) {
+                    bestIdx = idx;
+                    bestDist = bound;
                 }
+                idx += 4;
+                node += 4;
+                if (idx >= track->pathCount) {
+                    if (bestIdx >= 0) {
+                        idx = bestIdx;
+                    }
+                    break;
+                }
+            }
+            track->pathCursor = (u16) idx;
+        }
 
-                NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8);
-                CrossVec(&g_unitAxes[1], &arg1->unkF8, &arg0->rot[0]);
-                arg0->basisRow1.x = *(f32 *) (&g_unitAxes[1]);
-                arg0->basisRow1.y = g_unitAxes[1].y;
-                arg0->basisRow1.z = g_unitAxes[1].z;
+        {
+            s32 atEnd;
+            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
+
+            arg0->pos = *node;
+
+            AlignActorToTrackSegment(arg0, arg1);
+        }
+
+        {
+            f32 hit[3];
+            s32 result;
+
+            if (arg1->animTime >= 0x580U) {
+                SetMovementPose(arg0, 0xc);
+            }
+            result = FindGroundHeightWithOctree(arg0, arg1, hit, NULL);
+
+            if (result == 5) {
+                arg1->unk60 = *g_groundHitPosition;
+                arg1->supportNode = 0;
+                SetMovementPose(arg0, 0x17);
+            } else if (result >= 0) {
+                arg0->pos.y = hit[0] + arg1->rootPos.z;
             }
         }
-        break;
-    }
-
-    case 17:
-        UpdateYBlendMovementState(arg0, arg1, farg0);
-        break;
-    case 18:
-        UpdateYWindowMovementState(arg0, arg1, farg0);
-        break;
-    case 19:
-        UpdateSwingRotationMovementState(arg0, arg1, farg0);
-        break;
-    case 20:
-    case 21:
-        UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
-        break;
-    case 22:
-        UpdateTrajectoryLandingSearchMovementState(arg0, arg1, farg0);
-        break;
-    case 23:
-        UpdateHoleCompletionMovementState(arg0, arg1, farg0);
-        break;
-
-    case 1:
-        arg1->lavaBounces = 0;
+    } else {
+        ScaleAddVec(&arg0->pos, &arg0->rot[2], arg1->rootDelta.y, &arg0->pos);
+        ScaleAddVec(&arg0->pos, &arg0->rot[1], arg1->rootDelta.z, &arg0->pos);
         RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
-        break;
 
-    case 2:
-        UpdateThrowTrajectoryMovementState(arg0, arg1, farg0);
-        break;
-
-    case 5: {
+    /* The < 0x50c branch's trajectory search: a `bdnz`-bounded search
+     * comparing SELF's own position against `arrBase[0]` (the trajectory
+     * array's FIRST entry) REPEATEDLY - confirmed via disasm the
+     * candidate pointer is never advanced per-iteration, only the counted
+     * index is, so this can only ever improve on its first iteration. */
+    {
         MotionSweep *track = arg1->sweep;
         u16 cursor = track->pathCursor;
+        u16 count = track->pathCount;
+        u8 *cand = track->path->data;
+        s32 idx;
+        f32 best = 3.4028235e+38f;
 
-        if (cursor >= arg1->replayPathEnd) {
-            arg0->pos = arg1->unk20;
-            arg1->pose = 8;
-            break;
+        for (idx = cursor; idx < count; idx++) {
+            f32 distSq = SquareDistVec((Vec *) cand, &arg0->pos);
+
+            if (distSq >= best) {
+                break;
+            }
+            best = distSq;
         }
 
-        arg0->pos = ((Vec *) track->path->data)[cursor];
-        track->pathCursor = cursor + 2;
+        idx--;
+        if (idx > track->pathCursor) {
+            track->pathCursor = (u16) idx;
+        }
+    }
+    }
 
-        AlignActorToTrackSegment(arg0, arg1);
+    EnsureProbeOffset(arg0, arg1);
+
+    {
+        Actor *hitNode = NULL;
+        f32 vecB[3];
+        Actor *hit;
+        Vec sweepEnd;
+        Vec sweepStart;
+        Vec pushEnd;
+
+        AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
+        AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
+        vecB[0] = sweepStart.x;
+        vecB[1] = sweepStart.y;
+        vecB[2] = sweepStart.z;
+
+        if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+            u8 kind = hit->type;
+
+            switch (kind) {
+            case 12: {
+                s32 r = DispatchActorHit(hit, arg0, &arg0->pos);
+                u8 sub = hit->subtype;
+                if (!((sub == 2 || sub == 0x13) && r == 2)) {
+                    hitNode = hit;
+                }
+                break;
+            }
+            case 4:
+                TouchMammothEventChild(hit, arg0, &arg0->pos);
+                hitNode = hit;
+                break;
+            default:
+                hitNode = hit;
+                break;
+            }
+        }
+
+        if (hitNode != NULL) {
+            s32 skip = 0;
+            u8 state = arg1->pose;
+
+            if (state == 8 || state == 7) {
+                skip = 1;
+            }
+
+            if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
+                arg1->supportNode = hitNode;
+
+                EnsureProbeOffset(arg0, arg1);
+
+                AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
+                {
+                    Vec vecC;
+
+                    AddVec(&vecC, &arg1->prevPos, &arg1->probeOffset);
+                    if (PushSweepEndOutOfNode(hitNode, arg0, &vecC, &pushEnd, arg1->modelScale) != 0) {
+                        SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
+                    }
+                }
+
+                SetMovementPose(arg0, 0x17);
+            }
+        }
+    }
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x80020134
+ * @note Size: 0x740
+ * @note Match: 95.78% (fuzzy)
+ *
+ * One of a cluster of near-identical per-actor "follow a trajectory of
+ * waypoint nodes" movement-state handlers occupying this whole
+ * previously-unclaimed 0x800114F4-0x80021000 span (siblings include
+ * UpdateYBlendMovementState, UpdateYWindowMovementState, UpdateSwingRotationMovementState, UpdateLaunchTrajectoryMovementState, etc - all share
+ * the same FindFirstGroundHit "classify against a movement band" call, the
+ * same `arg1->0x104` BuildNodeLocalToWorldMtx+RotatePoint dance, and the
+ * same FindNodeHitBySweep/PushSweepEndOutOfNode collision-dispatch tail). `arg0` is the
+ * actor being moved, `arg1` a per-actor movement record (flags @0x0,
+ * cached position @0x38/0x3c/0x40, trajectory cursor @0x7e, target anchor
+ * @0xec/0xf0/0xf4, rotated offset @0x104/0x108/0x10c, spawned-marker
+ * list head @0x110), `farg0` the frame delta time.
+ *
+ * Ticks the keyframe/anim clock (AdvanceAnimTimerAndEvaluate), then uses FindFirstGroundHit
+ * twice to classify the actor's cached X position against the level's
+ * current movement band; if either call rejects it (return 0, or the
+ * band record's own node doesn't have flag bit 0x1000 set) or the
+ * classified boundary is below the actor's cached Y, forwards entirely
+ * to UpdateTrajectoryFallbackSearchMovementState instead. Otherwise walks `arg1`'s own trajectory-node
+ * array (via its `+0x78` track descriptor's count/array fields) one
+ * step per call, using its own `+0x7e` cursor: at the last node, spawns
+ * a fade-out "trail marker" record (SimulateProjectileLanding/CollectSweepHits, same
+ * record shape as game/DrawChampionAimRibbon.c's own trail-ribbon spawn) and
+ * signals a state advance; otherwise re-derives a "remaining distance"
+ * unit vector (NormalizeVec3) and a `1.0f/dt`-scaled delta into
+ * `arg1->0xac/0xb0/0xb4`, then dispatches the corresponding collision
+ * probe (FindNodeHitBySweep, with a second PushSweepEndOutOfNode refinement against any
+ * hit node) that rotates `arg1->0x104` into world space first.
+ *
+ * `FindFirstGroundHit`'s own `out` argument is a pointer into the MIDDLE of a
+ * caller-owned record - confirmed because the SAME physical stack words
+ * are read at both a NEGATIVE offset (relative to the first call's own
+ * `out`) and a POSITIVE offset (relative to the second call's `out`) a
+ * few instructions later. Modeled here as one flat `st` scratch buffer
+ * addressed by literal stack offset (matching retail's own layout
+ * exactly) rather than inventing separate named locals, since the real
+ * struct shape isn't independently confirmed and a named split would
+ * either lose or fabricate that aliasing.
+ *
+ * NonMatching first pass: every field offset, branch, and call argument
+ * (including the register-resident float args to FindNodeHitBySweep/
+ * PushSweepEndOutOfNode) cross-checked against ground-truth disasm
+ * (build/GKREB2/asm/auto_01_800114F4_text.s).
+ */
+void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+    u8 st[0x40];
+    GroundProbe probe;
+    GroundProbe floorProbe;
+    GroundProbe landingProbe;
+    s32 band;
+    f32 bound;
+
+    AdvanceAnimTimerAndEvaluate(arg0, farg0);
+
+    probe.pos = arg0->pos;
+    band = FindFirstGroundHit(&probe);
+    if (band != 0 && (probe.platformNode->flags & 0x1000)) {
+        bound = FloorBoundAt(&floorProbe, &arg0->pos);
+
+        if (bound >= arg0->pos.y) {
+            s32 atEnd;
+            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
+
+            arg0->pos = *node;
+
+            if (atEnd) {
+                /* Both sub-paths below fall through into the SAME "build and
+                 * spawn the trail marker" tail (real disasm: the counter>4
+                 * path's SetMovementPose(0xE) is immediately followed by an
+                 * unconditional branch INTO the MTRandomFloat/marker-build
+                 * code, not a separate exit) - only the extra 0x14D/0xF4
+                 * events and the GetStickWorldDirection-vs-RotYToMtx44 reflect step are
+                 * skipped when the counter overflows. */
+                u8 counter = arg1->lavaBounces + 1;
+                Mtx44 rotMtx;
+                f32 angle;
+                MotionSweep *marker;
+
+                arg1->lavaBounces = counter;
+
+                if (counter > 4U) {
+                    g_levelData->flags &= 0xFBFFFFFF;
+                    g_levelData->flags |= 0x20;
+                    PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
+                    SetMovementPose(arg0, 0xE);
+                } else {
+                    Vec stickDir;
+
+                    PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
+                    PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
+                    g_levelData->flags |= 0x04000000;
+                    StartSparkleBurst(&arg0->pos, (s32) arg0, 9999.9f);
+
+                    if (GetStickWorldDirection(&stickDir) != 0) {
+                        arg1->unkF8 = stickDir;
+                    } else {
+                        RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
+                        RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
+                    }
+                }
+
+                bound = FloorBoundAt(&landingProbe, &arg0->pos);
+                if (arg0->pos.y < bound) {
+                    arg0->pos.y = bound;
+                }
+
+                angle = MTRandomFloat();
+                marker = arg1->sweep;
+                marker->angle = -1.0471976f;
+                marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, arg1->scale);
+                marker->anchor = arg1->unkF8;
+                marker->origin = arg0->pos;
+                marker->sideAccel = 0.0f;
+
+                if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
+                    CollectSweepHits(marker);
+                    marker->pathCursor = 0;
+
+                    SetMovementPose(arg0, 0xB);
+                    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+                        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                    }
+                    {
+                        int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+                        if (idx >= 0) {
+                            InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 970.0f, 255.0f, 0.0f);
+                        }
+                    }
+                }
+            } else {
+                ActorProbeTail(arg0, arg1);
+            }
+            return;
+        }
+    }
+
+    UpdateTrajectoryFallbackSearchMovementState(arg0, arg1, farg0);
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x8001FA6C
+ * @note Size: 0x6C8
+ * @note Match: 94.52% (fuzzy)
+ *
+ * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
+ * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (0x14A/0x14B,
+ * by the movement kind in obj->0x78). Past the threshold it re-seeks the
+ * track cursor on the first frame, walks the track one step, turns the
+ * heading onto the motion, hands off to event 0xC from 0xE9 on,
+ * and then lets the ground classifier (FindGroundHeightWithOctree) decide: result 5 starts
+ * the landing event 0x17 at the classifier's hit position, any other
+ * non-negative result lifts the actor to the height it found. Before the
+ * threshold it blends the position along the basis vector and creeps the
+ * cursor forward while the next node is closer. Both paths end in the shared
+ * probe sweep.
+ */
+void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+    u8 *obj = (u8 *) arg1;
+    u8 *self = (u8 *) arg0;
+
+    AdvanceAnimTimerAndEvaluate(arg0, farg0);
+
+    if ((u32) arg1->animTime >= 0xD8U) {
+        if ((s32) arg1->flags & 0x800) {
+            MotionSweep *track = arg1->sweep;
+            IndexedElementArray *trackDesc = track->path;
+            s32 idx = track->pathCursor;
+            Vec *node = (Vec *) trackDesc->data + idx;
+            s32 bestIdx = -1;
+            f32 bestDist = -FLT_MAX;
+            f32 y = arg0->pos.y;
+            f32 bound;
+
+            arg1->flags &= ~0x800;
+
+            while ((bound = node->y - y) < 0.0f) {
+                if (bound >= bestDist) {
+                    bestIdx = idx;
+                    bestDist = bound;
+                }
+                idx += 4;
+                node += 4;
+                if (idx >= track->pathCount) {
+                    if (bestIdx >= 0) {
+                        idx = bestIdx;
+                    }
+                    break;
+                }
+            }
+            track->pathCursor = (u16) idx;
+
+            PlaySfxAtPositionB((arg1->modelKind == 7) + 0x14A, &arg0->pos, 100.0f);
+        }
+
+        {
+            s32 atEnd;
+            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
+
+            arg0->pos = *node;
+            AlignActorToMotion(arg0, arg1);
+        }
+
+        if ((u32) arg1->animTime >= 0xE9U) {
+            SetMovementPose(arg0, 0xC);
+        }
+
+        {
+            f32 hit[3];
+            s32 result = FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, hit, NULL);
+
+            if (result == 5) {
+                arg1->unk60 = *g_groundHitPosition;
+                ((RenderSlotExtraData *) obj)->supportNode = NULL;
+                SetMovementPose(arg0, 0x17);
+            } else if (result >= 0) {
+                arg0->pos.y = hit[0] + arg1->rootPos.z;
+            }
+        }
+    } else {
+        ScaleAddVec(&arg0->pos, &arg0->rot[2], arg1->rootDelta.y, &arg0->pos);
+        RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
+
+        {
+            MotionSweep *track = arg1->sweep;
+            u16 cursor = track->pathCursor;
+            u16 count = track->pathCount;
+            u8 *cand = track->path->data;
+            s32 idx;
+            f32 best = 3.4028235e+38f;
+
+            for (idx = cursor; idx < count; idx++) {
+                f32 distSq = SquareDistVec((Vec *) cand, &arg0->pos);
+
+                if (distSq >= best) {
+                    break;
+                }
+                best = distSq;
+            }
+
+            idx--;
+            if (idx > track->pathCursor) {
+                track->pathCursor = (u16) idx;
+            }
+        }
+    }
+
+    ActorProbeTail(arg0, arg1);
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x8001EF20
+ * @note Size: 0xB4C
+ * @note Match: 94.31% (fuzzy)
+ *
+ * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
+ * once the fly has held the frog for a second; supportNode is the fly). Runs
+ * on animIndex (+0xBC):
+ * - 0: the crouch. Plays the anim until unk10 reaches unk14 (0.7f), then
+ *   switches to the jump anim (0x17), sets the sweep's landing and the
+ *   jump is under way.
+ * - 5 or 23 (the jump): until animTime (+0xB8) reaches 0xE9 the jump plays on
+ *   as in default below. After that the frog follows its sweep path,
+ *   testing what it passes (FindNodeHitBySweep/DispatchActorHit); reaching
+ *   the fly, or dropping below where it started with a fly still targeted,
+ *   eats it: sound 0x159, EatFly, one more fly in the save slot's +0x8E count
+ *   (Bottle Cap #19, "Fly", at 50), and the frog falls on (pose 0xC rising,
+ *   0xD falling). Missing it, it searches the path ahead for something to
+ *   land on (TestPointVsActor/TestVerticalProbeVsActor) and re-levels.
+ * - default: advances the anim and, from animTime 0xD8, moves the frog
+ *   8 path points a frame along the sweep, turning it to face its motion.
+ *
+ * Leaving pose 0x1F without having eaten the fly releases it (ReleaseFly).
+ *
+ * NonMatching: register allocation and block order; the logic follows
+ * retail, including case 5/23 falling through to default before 0xE9 (the
+ * frog freezes as the jump anim starts if it does not).
+ */
+void UpdateJumpToFlyMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+    Actor *cachedHit = arg1->supportNode;
+
+    arg1->groundNode = 0;
+    arg1->contact = 0;
+    {
+        s32 flags = arg1->flags;
+        if (flags & 0x800) {
+            arg1->flags = flags & ~0x810;
+        }
+    }
+
+    switch (arg1->animIndex) {
+    case 0:
+        AdvanceAnimTimerAndEvaluate(arg0, farg0);
+        arg1->unk10 = arg1->unk10 + farg0;
+        if (arg1->unk10 >= arg1->unk14) {
+            MotionSweep *marker;
+
+            SwitchAnimChannel(arg0, 0x17);
+            arg1->flags &= ~3;
+
+            marker = arg1->sweep;
+            {
+                arg1->unkF8 = marker->anchor;
+
+                if (SimulateProjectileLanding(marker, &marker->landing, 0) == 0) {
+                    SwitchAnimChannel(arg0, 4);
+                } else {
+                    CollectSweepHits(marker);
+                }
+            }
+            marker->pathCursor = 0;
+            arg1->flags |= 0x40000004;
+        }
+        break;
+
+    case 5:
+    case 23:
+        if (arg1->animTime >= 0xE9U) {
+            s32 atEnd;
+            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
+            Vec nodePos = *node;
+            Actor *hitNode = NULL;
+
+            arg0->pos = nodePos;
+
+            {
+                s32 flags2 = arg1->flags;
+                EnsureProbeOffset(arg0, arg1);
+            }
+
+            {
+                Vec sweepEnd, sweepStart;
+                Actor *hit;
+
+                AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
+                AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
+
+                if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+                    u8 kind = hit->type;
+
+                    switch (kind) {
+                    case 12: {
+                        s32 r = DispatchActorHit(hit, arg0, &nodePos);
+                        int sub = hit->subtype;
+                        if (!((sub == 2 || sub == 0x13) && r == 2)) {
+                            hitNode = hit;
+                        }
+                        break;
+                    }
+                    case 4:
+                        TouchMammothEventChild(hit, arg0, &nodePos);
+                        hitNode = hit;
+                        break;
+                    default:
+                        hitNode = hit;
+                        break;
+                    }
+                }
+            }
+
+            if (hitNode != NULL) {
+                s32 skip = 0;
+                u8 state = arg1->pose;
+
+                if (state == 8 || state == 7) {
+                    skip = 1;
+                }
+
+                if (!skip && hitNode == arg1->supportNode
+                    && hitNode->type == 0xC
+                    && hitNode->subtype == 3) {
+finish_hit_reaction:
+                    hitNode = arg1->supportNode;
+                    PlaySfxAtPositionB(0x159, &hitNode->pos, 100.0f);
+                    EatFly(hitNode);
+                    {
+                        u16 count4 = g_currentSaveSlot->fliesEaten;
+                        if (count4 < 0x32U) {
+                            g_currentSaveSlot->fliesEaten = (u16) (count4 + 1);
+                            if (g_currentSaveSlot->fliesEaten >= 0x32U) {
+                                UnlockBottleCap(0x12);
+                            }
+                        }
+                    }
+                    arg1->supportNode = NULL;
+                    if (arg0->pos.y > arg1->prevPos.y) {
+                        arg1->flags |= RENDER_SLOT_RISING;
+                        arg1->pose = 0xC;
+                    } else {
+                        arg1->flags |= RENDER_SLOT_FALLING;
+                        arg1->pose = 0xD;
+                    }
+                    arg1->flags |= 0x10;
+                    arg1->animIndex = 5;
+                }
+            } else {
+                hitNode = FindSolidNodeAlongPathAhead(arg0, arg1, 0x18);
+
+                if (hitNode != NULL) {
+                    if (hitNode != arg1->supportNode && (hitNode->flags & 0x100)) {
+                        MotionSweep *track3 = arg1->sweep;
+                        u16 cursor3 = track3->pathCursor;
+                        u16 count3 = track3->pathCount;
+                        s32 idx = cursor3 + 0x18;
+                        void *candidate2;
+                        s32 probeResult;
+
+                        if (idx >= (s32) count3) {
+                            idx = count3 - 1;
+                        }
+                        candidate2 = GetIndexedElement(track3->path, idx);
+
+                        {
+                            s32 flags2 = arg1->flags;
+                            EnsureProbeOffset(arg0, arg1);
+                        }
+                        {
+                            Vec probeOut, probePos;
+                            AddVec(&probePos, &arg1->probeOffset, (Vec *) candidate2);
+                            probeResult = TestVerticalProbeVsActor(hitNode, arg0, &probePos, &probeOut, 1.0f);
+                        }
+
+                        if (probeResult != 0) {
+                            f32 dot = DotVec(&g_unitAxes[1], &arg0->rot[2]);
+                            if (dot > 0.9f) {
+                                arg0->rot[2].x = -arg0->rot[1].x;
+                                arg0->rot[2].y = -arg0->rot[1].y;
+                                arg0->rot[2].z = -arg0->rot[1].z;
+                            } else if (dot < -0.9f) {
+                                arg0->rot[2] = arg0->rot[1];
+                            }
+                            arg0->basisRow1 = g_unitAxes[1];
+                            CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
+                            NormalizeVec3(&arg0->rot[0]);
+                            CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
+                            NormalizeVec3(&arg0->rot[2]);
+                            SetMovementPose(arg0, 0xE);
+                        }
+                    }
+                } else {
+                    AlignActorToMotion(arg0, arg1);
+
+                    if (arg0->pos.y < arg1->prevPos.y) {
+                        hitNode = arg1->supportNode;
+                        if (hitNode != NULL) {
+                            goto finish_hit_reaction;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        /* Before frame 0xE9 the jump animation plays on like any other: fall
+         * through and advance it. */
+        /* fallthrough */
+
+    default:
+        AdvanceAnimTimerAndEvaluate(arg0, farg0);
+        if (arg1->animTime >= 0xD8U) {
+            MotionSweep *track = arg1->sweep;
+            IndexedElementArray *trackDesc = track->path;
+            u16 cursor = track->pathCursor;
+            s32 count = trackDesc->count;
+            Vec *nodeArr = (Vec *) trackDesc->data;
+            Vec *node;
+
+            arg1->flags |= 0x40000000;
+
+            if ((s32) cursor >= count) {
+                node = nodeArr + (count - 1);
+            } else {
+                track->pathCursor = (u16) (cursor + 8);
+                node = nodeArr + cursor;
+
+                if (arg1->flags & RENDER_SLOT_RISING) {
+                    if (node->y <= arg0->pos.y) {
+                        arg1->flags = (arg1->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
+                    }
+                }
+                {
+                    Vec delta;
+                    SubVecXZ(&delta, node, &arg1->prevPos);
+                    if (NormalizeVec3(&delta) > 1e-07f) {
+                        arg1->unkF8 = delta;
+                    }
+                }
+                SubScaleVec(&arg1->velocity, node, &arg1->prevPos, 1.0f / farg0);
+            }
+
+            arg0->pos = *node;
+
+            AlignActorToMotion(arg0, arg1);
+        }
         break;
     }
 
-    case 24:
-        UpdateScrollSurfaceMovementState(arg0, arg1, farg0);
-        break;
-    case 26:
-    case 29:
-        UpdateSurfaceSlideMovementState(arg0, arg1, farg0);
-        break;
-    case 7:
-        AdvanceAnimTimerAndEvaluate(arg0, farg0);
-        break;
-    case 27:
-        UpdateGroundSlideMovementState(arg0, arg1, farg0);
-        break;
-    case 28:
-        UpdateGroundProbeMovementState(arg0, arg1, farg0);
-        break;
+    if (arg1->pose != 0x1F && !(arg1->flags & 0x10)
+        && cachedHit != NULL
+        && (s32) cachedHit->type == 0xC
+        && cachedHit->subtype == 3) {
+        ReleaseFly(cachedHit);
+    }
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
 
-    case 33: {
-        f32 wB, wA;
-        Vec moved;
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x8001E15C
+ * @note Size: 0xDC4
+ * @note Match: 95.22% (fuzzy)
+ *
+ * Third and largest of this cluster's ground/ledge-probe state
+ * handlers. Shares the trajectory-node walk with game/UpdateTrajectoryGroundNormalMovementState.c (same
+ * `+0x110` track descriptor), but on reaching the LAST node instead
+ * commits the position directly, re-derives the actor's own lean/normal
+ * fields via CrossVec blended against `g_unitAxes`'s own row 1, and
+ * returns a state-transition event (0xF). Otherwise ticks a marker
+ * record (GetAttachPointPositions/ComputeNormalizedDelta), optionally re-orients the actor via
+ * AxisAngleToMtx44/TransformAndNormalizeVectors when the delta to the
+ * marker exceeds a threshold, dispatches on FindGroundHeight's own result,
+ * then runs the same BuildNodeLocalToWorldMtx/RotatePoint +
+ * FindNodeHitBySweep/PushSweepEndOutOfNode collision-probe dance as this cluster's other
+ * members (independent copy, per the established branch-duplication
+ * pattern) before falling back to a `GetIndexedElement` search
+ * over nearby track nodes (via TestPointVsActor then
+ * TestVerticalProbeVsActor) and finally the ground/ledge search
+ * helpers (CollectLeavesInBox/FindNearestFaceInLeaves) as a last resort.
+ *
+ * NonMatching first pass, 76.1% fuzzy: every field offset, branch, and call argument
+ * cross-checked against ground-truth disasm
+ * (build/GKREB2/asm/game/UpdateTrajectoryFallbackSearchMovementState.s) via m2c plus a full manual
+ * disasm read; given the function's size (the largest in this cluster)
+ * this pass prioritizes verified structure over byte-tuning - see
+ * game/UpdateGroundLedgeProbeMovementState.c's own doc comment for the class of residual
+ * expected.
+ *
+ * 2026-09-10: fixed a real K&R-short-call bug found via the extern-
+ * scanner (a caller passing fewer real args than the callee takes,
+ * silently relying on register-liveness for the rest - see
+ * kero_no_kr_functions memory): `AxisAngleToMtx44(mtx, attachAxis)` was
+ * missing its real 3rd argument entirely (`angle`) - `GetReflectionAngle()`'s
+ * own f32 RETURN value IS that argument, the same established pattern
+ * already fixed in game/DrawItemListSetup.c's own BindDrawItemTexture. Fixed
+ * to capture and forward it explicitly. Real logic correctness fix, not
+ * a byte-tuning improvement (this function isn't byte-tuned yet).
+ *
+ * 2026-09-18: `GetReflectionAngle` itself was fixed to its real 1-arg
+ * signature (game/GetReflectionAngle.c) - the "no C-visible parameters"
+ * framing above was wrong; this call site's own `dot` local was already
+ * computed and just needed forwarding explicitly (`GetReflectionAngle(dot)`),
+ * matching the same real dot-product argument shape every other real
+ * caller of `GetReflectionAngle` project-wide already uses.
+ *
+ * 2026-09-10 (extern-cleanup sweep): GetIndexedElement now via
+ * the real game/GetIndexedElementPtr.h (u32 index, was locally s32) -
+ * 76.1% -> 76.45% fuzzy (a register-allocation shift elsewhere in this
+ * function, not a logic difference; game/UpdateJumpToFlyMovementState.c's own sibling
+ * call site regressed slightly when tried the same way, so it was kept
+ * on its own local extern instead - see that file's own comment).
+ *
+ * 2026-09-18: fixed a real dropped-args bug found via
+ * tools/scan_scattered_externs.py's sibling-disagreement report: this
+ * file's own `TestVerticalProbeVsActor(...)` call carried 2 extra
+ * trailing float args (`probePos.z, probePos.x`) that the real 5-arg
+ * function (game/TestVerticalProbeVsActor.c) never reads -
+ * confirmed dead-weight by ground-truth disasm at this exact call site
+ * (retail only ever sets up r3-r6/f1 before the `bl`, never f2/f3) and by
+ * game/FindGroundHeight.c's own already-correct 5-arg call/comment. Dropped
+ * the 2 extra args, removing 2 real extra instructions (lfs f3/f2) this
+ * port was generating that retail never had.
+ */
+void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+    u8 *obj = (u8 *) arg1;
+    s32 atEnd = 0;
+    Vec *node;
+    Vec trajectoryPos;
 
-        AdvanceAnimTimerAndEvaluate(arg0, farg0);
+    arg1->groundNode = NULL;
+    arg1->contact = NULL;
+    arg1->supportNode = NULL;
 
-        wB = arg1->rootDelta.z;
-        wA = arg1->rootDelta.y;
+    {
+        MotionSweep *track = arg1->sweep;
+        IndexedElementArray *trackDesc = track->path;
+        u16 cursor = track->pathCursor;
+        s32 count = trackDesc->count;
+        Vec *nodeArr = (Vec *) trackDesc->data;
 
-        ScaleAddVec(&moved, &arg0->rot[1], wB, &arg0->pos);
-        ScaleAddVec(&moved, &arg0->rot[2], wA, &moved);
-        arg0->pos = moved;
+        if ((s32) cursor >= count) {
+            atEnd = 1;
+            node = nodeArr + (count - 1);
+        } else {
+            track->pathCursor = (u16) (cursor + 8);
+            node = nodeArr + cursor;
 
-        if (arg1->flags & 0x80000000U) {
-            SetMovementPose(arg0, arg1->unk7B);
+            if ((s32) arg1->flags & RENDER_SLOT_RISING) {
+                if (node->y <= arg0->pos.y) {
+                    arg1->flags = ((s32) arg1->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
+                }
+            }
+
+            {
+                Vec delta;
+                SubVecXZ(&delta, node, &arg1->prevPos);
+                if (NormalizeVec3(&delta) > 1e-07f) {
+                    arg1->unkF8 = delta;
+                }
+            }
+            SubScaleVec(&arg1->velocity, node, &arg1->prevPos, 1.0f / farg0);
+        }
+    }
+
+    trajectoryPos = *node;
+
+    if (atEnd) {
+        f32 dot;
+
+        arg0->pos = trajectoryPos;
+
+        dot = DotVec(&g_unitAxes[1], &arg0->rot[2]);
+        if (dot > 0.9f) {
+            arg0->basisRow2.x = -arg0->basisRow1.x;
+            arg0->basisRow2.y = -arg0->basisRow1.y;
+            arg0->basisRow2.z = -arg0->basisRow1.z;
+        } else if (dot < -0.9f) {
+            arg0->basisRow2 = arg0->basisRow1;
         }
 
+        arg0->basisRow1 = g_unitAxes[1];
+
+        CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
+        NormalizeVec3(&arg0->rot[0]);
+        CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
+        NormalizeVec3(&arg0->rot[2]);
+
+        SetMovementPose(arg0, 0xF); return;
+    }
+
+    {
+        s32 flags = (s32) arg1->flags;
+        if (flags & 4) {
+            MotionSweep *track = arg1->sweep;
+            if (track->pathCursor >= track->apexStep) {
+                arg1->flags = (flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
+                arg1->pose = 0xD;
+            }
+        }
+    }
+
+    arg0->pos = trajectoryPos;
+
+    AlignActorToMotion(arg0, arg1);
+
+    {
+        s32 code = FindGroundHeight(arg0, arg1, 0);
+        switch (code) {
+        case 0:
+        case 1:
+        case 3:
+            SetMovementPose(arg0, 0xF); return;
+        case 4:
+            if (arg1->animIndex == 0x14) {
+                SetMovementPose(arg0, 0x12); return;
+            }
+            /* fallthrough */
+        case 2:
+            SetMovementPose(arg0, 0x11); return;
+        default:
+        case -1: {
+            void *hitNode = NULL;
+
+            {
+                s32 flags2 = (s32) arg1->flags;
+                EnsureProbeOffset(arg0, arg1);
+            }
+            {
+                Vec sweepStart, sweepEnd;
+                Actor *hit;
+
+                AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
+                AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
+
+                if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+                    u8 kind = hit->type;
+
+                    switch (kind) {
+                    case 12: {
+                        s32 r = DispatchActorHit(hit, arg0, &arg0->pos);
+                        u8 sub = hit->subtype;
+                        if (!((sub == 2 || sub == 0x13) && r == 2)) {
+                            hitNode = hit;
+                        }
+                        break;
+                    }
+                    case 4:
+                        TouchMammothEventChild(hit, arg0, &arg0->pos);
+                        hitNode = hit;
+                        break;
+                    default:
+                        hitNode = hit;
+                        break;
+                    }
+                }
+            }
+
+            if (hitNode != NULL) {
+                s32 skip = 0;
+                u8 state = arg1->pose;
+
+                if (state == 8 || state == 7) {
+                    skip = 1;
+                }
+
+                if (skip) {
+                    return;
+                }
+                if (ACTOR_IS_WALL(((Actor *) hitNode)->flags)) {
+                    arg1->supportNode = (Actor *) hitNode;
+
+                    {
+                        s32 flags2 = (s32) arg1->flags;
+                        EnsureProbeOffset(arg0, arg1);
+                    }
+                    {
+                        Vec pushStart, pushEnd;
+
+                        AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
+                        AddVec(&pushStart, &arg1->prevPos, &arg1->probeOffset);
+                        if (PushSweepEndOutOfNode(hitNode, arg0, &pushStart, &pushEnd, arg1->modelScale) != 0) {
+                            SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
+                        }
+                    }
+                    SetMovementPose(arg0, 0x17); return;
+                }
+            } else {
+                hitNode = FindSolidNodeAlongPathAhead(arg0, arg1, 0x18);
+                if (hitNode != NULL) {
+                    arg1->supportNode = (Actor *) hitNode;
+
+                    if (((Actor *) hitNode)->flags & ACTOR_FLAG_STEPPABLE) {
+                        MotionSweep *track = arg1->sweep;
+                        u16 cursor = track->pathCursor;
+                        u16 count = track->pathCount;
+                        s32 idx = cursor + 0x18;
+                        void *candidate;
+                        s32 probeResult;
+
+                        if (idx >= (s32) count) {
+                            idx = count - 1;
+                        }
+                        candidate = GetIndexedElement(track->path, idx);
+
+                        {
+                            s32 flags2 = (s32) arg1->flags;
+                            EnsureProbeOffset(arg0, arg1);
+                        }
+
+                        {
+                            Vec probeOut, probePos;
+
+                            AddVec(&probePos, &arg1->probeOffset, (Vec *) candidate);
+                            probeResult = TestVerticalProbeVsActor(hitNode, arg0, &probePos, &probeOut, 1.0f);
+                        }
+
+                        if (probeResult != 0) {
+                            f32 dot2 = DotVec(&g_unitAxes[1], &arg0->rot[2]);
+                            if (dot2 > 0.9f) {
+                                arg0->basisRow2.x = -arg0->basisRow1.x;
+                                arg0->basisRow2.y = -arg0->basisRow1.y;
+                                arg0->basisRow2.z = -arg0->basisRow1.z;
+                            } else if (dot2 < -0.9f) {
+                                arg0->basisRow2 = arg0->basisRow1;
+                            }
+                            arg0->basisRow1 = g_unitAxes[1];
+                            CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
+                            NormalizeVec3(&arg0->rot[0]);
+                            CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
+                            NormalizeVec3(&arg0->rot[2]);
+                            SetMovementPose(arg0, 0xE); return;
+                        }
+
+                        {
+                            s32 r = ProbePathGroundAhead(arg0, arg1, 0x18, &trajectoryPos, 0);
+                            if (r != 2) {
+                                return;
+                            }
+                            SetMovementPose(arg0, 0x10); return;
+                        }
+                    }
+
+                    if (ACTOR_IS_PROBED_SOLID(((Actor *) hitNode)->flags)) {
+                        switch (ProbePathGroundAhead(arg0, arg1, 0x18, &trajectoryPos, 0)) {
+                        case 1:
+                            SetMovementPose(arg0, 0xE);
+                            return;
+                        case 2:
+                            SetMovementPose(arg0, 0x10);
+                            return;
+                        default:
+                            return;
+                        }
+                    }
+                    return;
+                }
+            }
+
+            switch (ProbePathGroundAhead(arg0, arg1, 0x18, &trajectoryPos, 0)) {
+            case 2:
+            event_10:
+                SetMovementPose(arg0, 0x10);
+                return;
+            case 3: {
+                f32 best;
+                OctreeRoot *actorNode;
+                Plane *found = NULL;
+                OctreeNode *list;
+
+                if (GroundHeightAbove(&trajectoryPos, &best) && best < arg0->pos.y) {
+                    goto event_10;
+                }
+
+                actorNode = g_scene->octree;
+                list = CollectLeavesInBox(actorNode, &arg0->pos, (Vec *) &trajectoryPos);
+                if (list != NULL) {
+                    found = FindNearestFaceInLeaves(actorNode, list, &trajectoryPos, NULL);
+                }
+
+                if (found != NULL) {
+                    if ((actorNode->cachedKind & 0xFF00) == 0xB00) {
+                        return;
+                    }
+                    if (found->normal.y < 0.25881904f) {
+                        s32 x = *(s32 *) &found->normal.x;
+                        s32 z = *(s32 *) &found->normal.z;
+                        *(s32 *) &arg1->unk60.x = x;
+                        arg1->unk60.y = found->normal.y;
+                        *(s32 *) &arg1->unk60.z = z;
+                        arg1->supportNode = NULL;
+                        SetMovementPose(arg0, 0x17);
+                        return;
+                    }
+                }
+                break;
+            }
+            case 1:
+                break;
+            default:
+                return;
+            }
+
+            {
+                f32 dot3 = DotVec(&g_unitAxes[1], &arg0->rot[2]);
+                if (dot3 > 0.9f) {
+                    arg0->basisRow2.x = -arg0->basisRow1.x;
+                    arg0->basisRow2.y = -arg0->basisRow1.y;
+                    arg0->basisRow2.z = -arg0->basisRow1.z;
+                } else if (dot3 < -0.9f) {
+                    arg0->basisRow2 = arg0->basisRow1;
+                }
+                arg0->basisRow1 = g_unitAxes[1];
+                CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
+                NormalizeVec3(&arg0->rot[0]);
+                CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
+                NormalizeVec3(&arg0->rot[2]);
+                SetMovementPose(arg0, 0xE);
+                return;
+            }
+        }
+        }
+    }
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x8001D348
+ * @note Size: 0xE14
+ * @note Match: 93.28% (fuzzy)
+ *
+ * Second of this cluster's ground/ledge-probe state handlers, sharing
+ * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
+ * sibling, this one drives its own trajectory-node walk directly (the same
+ * `+0x110`-owned track descriptor as game/UpdateBounceTrajectoryMovementState.c's own trajectory
+ * cluster) while `+0xB8` stays below 0x4A7, advancing the cursor each
+ * tick and re-deriving the actor's own velocity/lean fields from the
+ * delta to each node; once `+0xB8` reaches 0x4A7 it instead re-derives
+ * the actor's cached ground-node normal (either from `+0x8`'s own cached
+ * node or by re-querying FindNearestNodeAndCacheResult) via CrossVec.
+ * At `+0xB8` >= 0x443 it also
+ * clamps `+0x3c` to the trajectory node's own Y and runs the same
+ * BuildNodeLocalToWorldMtx/RotatePoint + FindNodeHitBySweep collision-probe
+ * dance as game/UpdateGroundLedgeProbeMovementState.c's own tail (kept as an independent copy,
+ * per this cluster's established branch-duplication pattern) before
+ * finally dispatching a `+0x114`-state-keyed marker/sound event and a
+ * second state-transition event switch.
+ *
+ * NonMatching first pass, 77.9% fuzzy: every field offset, branch, and call argument
+ * cross-checked against ground-truth disasm
+ * (build/GKREB2/asm/game/UpdateTrajectoryGroundNormalMovementState.s) via m2c plus a full manual
+ * disasm read; not byte-tuned this pass given the function's size. The
+ * residuals are the same class as UpdateGroundLedgeProbeMovementState's
+ * (register/instruction-scheduling ties, one control-flow-shape
+ * difference).
+ */
+void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+    u8 *self = (u8 *) arg0;
+    u8 *obj = (u8 *) arg1;
+    Vec spos;
+    Vec normal; /* FindGroundUnderActor's surface normal */
+
+    {
+        s32 flags = (s32) arg1->flags;
+        if (flags & 0x800) {
+            arg1->flags = flags & ~0x810;
+            if (arg1->lavaBounces <= 4U) {
+                arg1->lavaBounces = 0;
+                g_levelData->flags &= 0xFBFFFFFF;
+                StopSparkleBurst();
+            }
+        }
+    }
+    AdvanceAnimTimerAndEvaluate(arg0, farg0);
+
+    if (arg1->animTime < 0x4A7U) {
+        if (arg1->contact == NULL) {
+            MotionSweep *track = arg1->sweep;
+            IndexedElementArray *trackDesc = track->path;
+            u16 cursor = track->pathCursor;
+            s32 count = trackDesc->count;
+            Vec *nodeArr = (Vec *) trackDesc->data;
+            s32 atEnd = 0;
+            Vec *node;
+
+            if ((s32) cursor >= count) {
+                atEnd = 1;
+                node = nodeArr + (count - 1);
+            } else {
+                track->pathCursor = (u16) (cursor + 8);
+                node = nodeArr + cursor;
+
+                if ((s32) arg1->flags & RENDER_SLOT_RISING) {
+                    if (node->y <= arg0->pos.y) {
+                        arg1->flags = ((s32) arg1->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
+                    }
+                }
+
+                {
+                    Vec delta;
+                    SubVecXZ(&delta, node, &arg1->prevPos);
+                    if (NormalizeVec3(&delta) > 1e-07f) {
+                        arg1->unkF8 = delta;
+                    }
+                }
+                SubScaleVec(&arg1->velocity, node, &arg1->prevPos, 1.0f / farg0);
+            }
+
+            spos = *node;
+
+            if (!atEnd) {
+                Actor *hitNode = NULL;
+
+                {
+                    s32 flags2 = (s32) arg1->flags;
+                    EnsureProbeOffset(arg0, arg1);
+                }
+
+                {
+                    Vec sweepEnd, sweepStart;
+                    Actor *hit;
+
+                    AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
+                    AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
+
+                    if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+                        u8 kind = hit->type;
+
+                        switch (kind) {
+                        case 12: {
+                            s32 r = DispatchActorHit(hit, self, &spos);
+                            u8 sub = hit->subtype;
+                            if (!((sub == 2 || sub == 0x13) && r == 2)) {
+                                hitNode = hit;
+                            }
+                            break;
+                        }
+                        case 4:
+                            TouchMammothEventChild(hit, self, &spos);
+                            hitNode = hit;
+                            break;
+                        default:
+                            hitNode = hit;
+                            break;
+                        }
+                    }
+                }
+
+                if (hitNode != NULL) {
+                    s32 skip = 0;
+                    u8 state = arg1->pose;
+
+                    if (state == 8 || state == 7) {
+                        skip = 1;
+                    }
+
+                    if (!skip) {
+                        if (hitNode == arg1->supportNode || (hitNode->flags & 0x100)) {
+                            f32 combinedH = hitNode->extentMax.y + hitNode->pos.y;
+
+                            {
+                                s32 flags2 = (s32) arg1->flags;
+                                EnsureProbeOffset(arg0, arg1);
+                            }
+
+                            /* Y-band check: (obj->0x108 + node.y) must land
+                             * within 0.25f of `combinedH` - real
+                             * disasm confirms the pair-add's SECOND lane
+                             * (the Y component) is what's compared, not
+                             * the pair as a whole. */
+                            {
+                                Vec sum;
+
+                                AddVec(&sum, &arg1->probeOffset, &spos);
+                                if (sum.y >= (combinedH - 0.25f) && sum.y < (combinedH + 0.25f)) {
+                                    arg1->contact = hitNode;
+                                }
+                            }
+                        } else if (ACTOR_IS_WALL(hitNode->flags)) {
+                            arg1->supportNode = hitNode;
+                            SetMovementPose(arg0, 0x17);
+                            return;
+                        }
+                    }
+                }
+            }
+
+            if (atEnd) {
+                arg0->pos = spos;
+            }
+        } else {
+            spos = arg0->pos;
+        }
+
+        FindGroundUnderActor((Actor *) arg0, arg1, &spos, &normal);
+        if (arg0->pos.y < spos.y) {
+            arg0->pos.y = spos.y;
+        }
+
+        if (arg1->animTime >= 0x443U) {
+            void *cached = arg1->contact;
+            if (cached == NULL) {
+                void *found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &arg0->pos);
+                if (found != NULL) {
+                    SeatActorOnGroundNode((Actor *) arg0, (Vec *) found);
+                }
+            } else {
+                SeatActorOnCachedGround((Actor *) arg0, (Actor *) cached);
+            }
+        }
+
+        if (FindGroundHeight(arg0, arg1, 0) == 0) {
+            s32 sel;
+
+            arg1->markerSfx = g_scene->octree->cachedKind;
+            sel = arg1->markerSfx & 0xFF00;
+            if (sel == 0x300 || sel == 0x700 || sel == 0x400) {
+                s32 evt;
+
+                /* keep half the stored velocity's component along the facing */
+                ScaleVec(&arg1->moveVelocity, &arg0->rot[2], DotVec(&arg0->rot[2], &arg1->velocity) * 0.5f);
+                arg1->moveAccel.x = 0.0f;
+                arg1->moveAccel.y = 0.0f;
+                arg1->walkRequest = 0.0f;
+
+                evt = (sel == 0x300) ? 0x1A : ((sel == 0x700) ? 0x1D : 0x1C);
+                SetMovementPose(arg0, evt);
+            }
+
+            {
+                s32 flags3 = (s32) arg1->flags;
+                if (!(flags3 & 0x10)) {
+                    arg1->flags = flags3 | 0x10;
+                    PlaySfxAtPositionB((arg1->modelKind == 7) ? 0x149 : 0x148, &arg0->pos, 100.0f);
+                }
+            }
+        }
+    } else {
+        void *hitTrack;
+
+        arg1->flags &= 0xFFFFBFFF;
+        hitTrack = FindGroundUnderActor((Actor *) arg0, arg1, &arg0->pos, &normal);
+
+        if (hitTrack != NULL && (((Actor *) hitTrack)->flags & 8)) {
+            arg1->groundNode = (Actor *) hitTrack;
+            NormalizeVec3(&normal);
+
+            CrossVec(&normal, &arg0->rot[2], &arg0->rot[0]);
+            if (NormalizeVec3(&arg0->rot[0]) < 1e-07f) {
+                CrossVec(&normal, &arg0->rot[1], &arg0->rot[0]);
+                NormalizeVec3(&arg0->rot[0]);
+            }
+            arg0->basisRow1 = normal;
+            CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
+            NormalizeVec3(&arg0->rot[2]);
+        } else {
+            void *cached = arg1->contact;
+            if (cached == NULL) {
+                void *found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &arg0->pos);
+                if (found != NULL) {
+                    SeatActorOnGroundNode((Actor *) arg0, (Vec *) found);
+                }
+            } else {
+                SeatActorOnCachedGround((Actor *) arg0, (Actor *) cached);
+            }
+        }
+
+        if (arg1->lavaBounces > 4U) {
+            SetMovementPose(arg0, 0x20);
+            g_levelData->flags &= 0xFBFFFFFF;
+            StopSparkleBurst();
+            return;
+        }
+
+        {
+            s32 hitEvent = TryLandingBounce(arg0, arg1, arg1->markerSfx);
+            s32 sel = arg1->markerSfx & 0xFF00;
+            s32 code;
+
+            switch (sel) {
+            case 0x100:
+                code = 1;
+                break;
+            case 0x8000:
+                code = (GetCoursePlanetIndex() == 1) ? -1 : 2;
+                break;
+            case 0xA00:
+            case 0x800:
+            case 0x200:
+                PlaySfxAtPositionB(0x14E, &arg0->pos, 100.0f);
+                code = -1;
+                break;
+            case 0x700:
+            case 0x900:
+            case 0x300:
+            case 0x500:
+            case 0x400:
+                code = -1;
+                break;
+            default:
+                code = 0;
+                break;
+            }
+
+            if (code == 0 && g_levelData->courseIndex == 0x11) {
+                PlaySfxAtPositionB(0x102, &arg0->pos, 100.0f);
+            } else if (code >= 0) {
+                int table = g_landingSurfaceSfxIds[code * 5 + GetCoursePlanetIndex()];
+                if (table >= 0) {
+                    PlaySfxAtPositionB(table, &arg0->pos, 100.0f);
+                }
+            }
+
+            if (hitEvent != 0) {
+                SetMovementPose(arg0, 0xA);
+                if (arg1->poseRepeats == 1) {
+                    StartSparkleGlow(arg0, 0.2f);
+                }
+            } else {
+                u16 flags114 = arg1->markerSfx;
+                s32 sel2 = flags114 & 0xFF00;
+
+                if (sel2 == 0x500) {
+                    ProjectToPlaneVec(&arg1->moveVelocity, &arg1->velocity, &g_scene->octree->cachedPlane.normal);
+                    arg1->moveAccel.x = 0.0f;
+                    arg1->moveAccel.y = 0.0f;
+                    arg1->walkRequest = 0.0f;
+                    SetMovementPose(arg0, 0x1B);
+                } else if (sel2 == 0x300 || sel2 == 0x700 || sel2 == 0x400 || (s8) (u8) flags114 < 0) {
+                    s32 evt;
+
+                    /* keep half the stored velocity's component along the facing */
+                    ScaleVec(&arg1->moveVelocity, &arg0->rot[2], DotVec(&arg0->rot[2], &arg1->velocity) * 0.5f);
+                    arg1->moveAccel.x = 0.0f;
+                    arg1->moveAccel.y = 0.0f;
+                    arg1->walkRequest = 0.0f;
+                    if (sel2 == 0x300) {
+                        evt = 0x1A;
+                    } else if (sel2 == 0x700) {
+                        evt = 0x1D;
+                    } else if (sel2 == 0x400) {
+                        evt = 0x1C;
+                    } else {
+                        evt = 0x19;
+                    }
+                    SetMovementPose(arg0, evt);
+                } else {
+                    AbandonGroundMovement(arg0, arg1);
+                }
+
+                if (sel2 == 0x200 || sel2 == 0x800) {
+                    if (arg1->pose == 0x19) {
+                        StartSparkleGlowAt(&arg0->pos, arg0, 9999.9f);
+                    } else {
+                        StartSparkleGlowAt(&arg0->pos, arg0, 0.5f);
+                    }
+                }
+            }
+        }
+    }
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x8001C7C8
+ * @note Size: 0xB80
+ * @note Match: 94.14% (fuzzy)
+ *
+ * One of a cluster of "ground/ledge probe" per-actor movement-state
+ * handlers sharing the same 0x120+-byte per-actor movement record as
+ * game/UpdateBounceTrajectoryMovementState.c's own trajectory-follow sibling cluster (flags @0x0,
+ * cached position @0x38/0x3c/0x40, direction @0x2c/0x30/0x34, target
+ * anchor @0xec/0xf0/0xf4, rotated offset @0x104/0x108/0x10c, spawned-
+ * marker list head @0x110) - but this cluster ALSO probes the
+ * FindNearestFaceInLeaves/CollectLeavesInBox/FindNearestNodeAndCacheResult/SpawnSfxEmitterActor ground/ledge search
+ * helpers and drives its own state entirely through a 2-byte `+0x114`
+ * field (high byte a state code compared against 0x200/0x300/0x400/
+ * 0x700/0x800/0xA00/0xB00/0x8000, low byte a signed blend selector fed
+ * through the retail int-to-float magic-constant conversion below) plus
+ * a `+0x120` "already spawned a marker" cache.
+ *
+ * `arg0` is the actor, `arg1` the movement record, `farg0` the frame
+ * delta time.
+ *
+ * Roughly: ticks the anim clock, projects a candidate probe point ahead
+ * of the actor along the record's own direction vector, blends the
+ * record's own direction with its accumulated "accel" field, re-scales
+ * the direction by a state-dependent factor (byte-encoded in `+0x114`'s
+ * low byte via the retail magic-constant int-to-float conversion), then
+ * asks FindNearestNodeAndCacheResult to find the nearest ground/ledge node to the probe
+ * point. If nothing is found, forces state 0x8000 ("no ground"). If the
+ * found node is a legitimate candidate (either an "in-air" state or a
+ * shallow-enough slope), solves a plane equation for the actor's real Y
+ * position there via RefineActorGroundY, updates `+0x114` from the ground
+ * node's own cached kind, and - unless fully airborne (`+0x1C` set) -
+ * either commits the new position directly or (when close enough to the
+ * current position) blends a rotated "lean" direction and possibly spawns
+ * a fade-out trail marker (same SimulateProjectileLanding/CollectSweepHits shape as
+ * game/DrawChampionAimRibbon.c's own trail-ribbon spawn) before dispatching a state
+ * transition event. Otherwise (no usable found node initially), builds
+ * an AABB from the candidate probe box via CollectLeavesInBox/FindNearestFaceInLeaves to
+ * look for a nearby ledge and, if close enough, spawns its own trail
+ * marker directly. Both marker-spawn paths converge on the same
+ * `+0x114`-keyed event-dispatch switch, then the same
+ * BuildNodeLocalToWorldMtx/RotatePoint + FindNodeHitBySweep/PushSweepEndOutOfNode
+ * collision-probe tail already established in game/UpdateBounceTrajectoryMovementState.c (this
+ * function keeps its own independent copy of that tail rather than
+ * sharing one - see [[kero_branch_duplication_pattern]]). Finally lazily
+ * spawns a "type 0x14F" companion actor via SpawnSfxEmitterActor the first time
+ * `+0x120` is still zero.
+ *
+ * NonMatching: every field offset, branch and call argument is
+ * cross-checked against ground-truth disasm. The control flow follows
+ * retail's block order: the ledge search sits right after the drop test
+ * and is also entered directly when the found node is too steep; the
+ * "no ground found" 0x8000 assignment is the else of the found test. The
+ * retail int-to-float magic-constant conversions are plain C casts.
+ * Remaining gap: retail keeps three saved GPRs (actor, record, node) and
+ * reads the conversion bias from a shared pool symbol.
+ */
+void UpdateGroundLedgeProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+    u8 *obj = (u8 *) arg1;
+    u8 *self = (u8 *) arg0;
+    f32 scale;
+    Vec spProbe; /* candidate probe position, projected ahead along obj's own direction */
+    Plane *found; /* FindNearestNodeAndCacheResult's own result: the ground plane under the probe */
+    f32 result = 0.0f;
+
+    {
+        s32 flags = (s32) arg1->flags;
+        if (flags & 0x800) {
+            arg1->flags = flags & ~0x800;
+        }
+    }
+    arg1->groundNode = NULL;
+    AdvanceAnimTimerAndEvaluate(arg0, farg0);
+
+    scale = 2.0f * farg0;
+    ScaleAddVec(&spProbe, &arg1->moveVelocity, scale, &arg0->pos);
+
+    scale = scale / arg1->scale;
+    ScaleAddVec(&arg1->moveVelocity, &arg1->moveAccel, scale, &arg1->moveVelocity);
+
+    switch (arg1->markerSfx & 0xFF00) {
+    case 0x200:
+    case 0x800:
+    case 0xA00:
+        scale = 0.2f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.8f;
+        break;
+    default:
+        scale = 0.1f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
+        break;
+    }
+    ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, scale);
+
+    found = FindNearestNodeAndCacheResult(g_scene->octree, &spProbe);
+    arg1->moveAccel.x = 0.0f;
+    arg1->moveAccel.y = 0.0f;
+    arg1->walkRequest = 0.0f;
+
+    if (found != NULL) {
+        if (((arg1->markerSfx & 0xFF00) != 0xB00) && (found->normal.y < 0.17364818f)) {
+            goto ledge_search;
+        }
+
+        {
+            f32 nx = found->normal.x;
+            f32 ny = found->normal.y;
+            f32 nz = found->normal.z;
+            f32 nd = found->d;
+            s32 band;
+
+            spProbe.y = -(nd + ((nx * spProbe.x) + (nz * spProbe.z))) / ny;
+            band = RefineActorGroundY(arg0, arg1, &spProbe, arg1->rootPos.z);
+
+            if (band == 0x10) {
+                arg1->markerSfx = g_scene->octree->cachedKind;
+            } else {
+                arg1->markerSfx = 0;
+            }
+
+            if (arg1->groundNode != NULL) {
+                arg0->pos = spProbe;
+                AbandonGroundMovement(arg0, arg1);
+                goto collision_tail;
+            }
+
+            if ((arg0->pos.y - spProbe.y) > 0.5f) {
+ledge_search:
+                {
+                    Vec boxMin, boxMax;
+
+                    AddVec(&boxMin, &arg0->pos, &arg0->extentMin);
+                    AddVec(&boxMax, &arg0->pos, &arg0->extentMax);
+
+                    {
+                        void *actorNode = g_scene->octree;
+                        OctreeNode *boxList = CollectLeavesInBox(actorNode, &boxMin, &boxMax);
+                        if (boxList != NULL) {
+                            f32 ledgeDist;
+                            Plane *ledge = FindNearestFaceInLeaves(actorNode, boxList, &arg0->pos, &ledgeDist);
+                            if (ledge != NULL
+                                && ledge->normal.y <= 0.70710677f
+                                && ledgeDist < 0.5f) {
+                                arg1->unkF8.x = ledge->normal.x;
+                                arg1->unkF8.y = 0.0f;
+                                arg1->unkF8.z = ledge->normal.z;
+                                NormalizeVec3(&arg1->unkF8);
+
+                                if (LaunchLedgeMarker(arg0, obj, 0.0f, 0.5f, 0.5f)) {
+                                    return;
+                                }
+                            }
+                        }
+                    }
+
+                    /* Retail tests the absolute value of the 0.0 constant here, so
+                     * this jitter never fires. */
+                    if (fabsf(0.0f) > 1e-07f) {
+                        Mtx44 mtx;
+
+                        RotYToMtx44(mtx, 2.0f * (MTRandomFloat() - 0.5f));
+                        RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
+                    }
+
+                    if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 0.5f, 0.5f)) {
+                        AbandonGroundMovement(arg0, arg1);
+                    }
+                    return;
+                }
+            }
+
+            arg0->pos = spProbe;
+
+            if ((band & 4) && CommitSwingHitReaction(arg0, arg1, farg0) > 0) {
+                return;
+            }
+
+            arg0->basisRow1 = *(Vec *) found;
+
+            /* Re-derive the tangent frame from the new ground normal. */
+            CrossVec((Vec *) found, &arg0->rot[2], &arg0->rot[0]);
+            NormalizeVec3(&arg0->rot[0]);
+            CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
+            NormalizeVec3(&arg0->rot[2]);
+
+            if (DotVec(&arg0->rot[1], &g_unitAxes[1]) <= 0.8944272f) {
+                s32 sel = arg1->markerSfx & 0xFF00;
+                f32 fallAccel;
+
+                if (sel == 0x200 || sel == 0x800 || sel == 0xA00) {
+                    fallAccel = 0.8f * (-9.81f * arg1->scale);
+                } else {
+                    fallAccel = -9.81f * arg1->scale;
+                }
+
+                spProbe.y = fallAccel;
+                spProbe.x = 0.0f;
+                spProbe.z = 0.0f;
+                {
+                    /* Dead scratch - retail stores the projection
+                     * but this function never reads it back. */
+                    Vec proj;
+
+                    RejectVec(&arg1->moveAccel, &proj, &spProbe, &arg0->rot[1]);
+                }
+            }
+
+            {
+                Vec dir;
+
+                SubVecXZ(&dir, &arg0->pos, &arg1->prevPos);
+                if (NormalizeVec3(&dir) > 1e-07f) {
+                    if (DotVec(&dir, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
+                        arg1->unkF8.y = -dir.y;
+                        arg1->unkF8.x = -dir.x;
+                        arg1->unkF8.z = -dir.z;
+                    } else {
+                        arg1->unkF8 = dir;
+                    }
+                }
+            }
+        }
+    } else {
+        arg1->markerSfx = 0x8000;
+    }
+
+    {
+        s32 sel = arg1->markerSfx & 0xFF00;
+        switch (sel) {
+        case 0x400:
+            SetMovementPose(arg0, 0x1C);
+            break;
+        case 0x300:
+            SetMovementPose(arg0, 0x1A);
+            break;
+        case 0x700:
+            SetMovementPose(arg0, 0x1D);
+            break;
+        default: {
+            f32 dx = arg1->moveAccel.x;
+            f32 dz = arg1->walkRequest;
+            f32 velSq = dx * dx + dz * dz + arg1->moveAccel.y * arg1->moveAccel.y;
+            f32 dirSq;
+
+            dirSq = arg1->moveVelocity.x * arg1->moveVelocity.x + arg1->moveVelocity.y * arg1->moveVelocity.y + arg1->moveVelocity.z * arg1->moveVelocity.z;
+
+            if ((velSq < 1e-07f && dirSq < 0.001f) || (s8) (u8) arg1->markerSfx == 0x7F) {
+                AbandonGroundMovement(arg0, arg1);
+            }
+            if (IsSparkleGlowActive() != 0) {
+                s32 sel2 = arg1->markerSfx & 0xFF00;
+                if ((sel2 != 0x200 && sel2 != 0x800) || dirSq < 0.1f) {
+                    StopSparkleGlow();
+                }
+            }
+            break;
+        }
+        }
+    }
+
+collision_tail:
+    /* Shared collision-dispatch tail, byte-identical in shape to
+     * game/UpdateBounceTrajectoryMovementState.c's own copy (kept independent here rather than
+     * shared - see [[kero_branch_duplication_pattern]]). */
+    {
+        s32 flags = (s32) arg1->flags;
         EnsureProbeOffset(arg0, arg1);
 
         {
-            Actor *hitNode = NULL;
-            f32 vecB[3];
+            Vec sweepEnd, sweepStart;
             Actor *hit;
-            Vec sweepEnd;
-            Vec sweepStart;
-            Vec pushEnd;
+            Actor *hitNode = NULL;
 
             AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
             AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-            vecB[0] = sweepStart.x;
-            vecB[1] = sweepStart.y;
-            vecB[2] = sweepStart.z;
 
             if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
                 u8 kind = hit->type;
@@ -1672,981 +2845,1762 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
                     arg1->supportNode = hitNode;
 
-                    EnsureProbeOffset(arg0, arg1);
+                    {
+                        s32 flags2 = (s32) arg1->flags;
+                        EnsureProbeOffset(arg0, arg1);
+                    }
 
                     {
-                        f32 vecC[3];
-                        Actor *hit2;
-                        Vec sweepEnd2;
-                        Vec sweepStart2;
-                        Vec pushEnd2;
-                        AddVec(&sweepEnd2, &arg1->probeOffset, &arg0->pos);
-                        AddVec(&sweepStart2, &arg1->prevPos, &arg1->probeOffset);
-                        vecC[0] = sweepStart2.x;
-                        vecC[1] = sweepStart2.y;
-                        vecC[2] = sweepStart2.z;
-                        if (PushSweepEndOutOfNode(hitNode, arg0, &pushEnd2, &sweepStart2, arg1->modelScale) != 0) {
-                            SubVec(&arg0->pos, &sweepStart2, &arg1->probeOffset);
+                        Vec pushEnd, pushStart;
+
+                        AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
+                        AddVec(&pushStart, &arg1->prevPos, &arg1->probeOffset);
+
+                        if (PushSweepEndOutOfNode(hitNode, arg0, &pushStart, &pushEnd, arg1->modelScale) != 0) {
+                            SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
                         }
                     }
+                }
+            }
+
+            if (hitNode != NULL) {
+                s32 skip = 0;
+                u8 state = arg1->pose;
+
+                if (state == 8 || state == 7) {
+                    skip = 1;
+                }
+
+                if (!skip && ACTOR_IS_PROBED_SOLID(hitNode->flags)) {
+                    RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
+                    SetMovementPose(arg0, 6);
+                }
+            }
+        }
+
+        if (arg1->sfxEmitter == NULL) {
+            arg1->sfxEmitter = SpawnSfxEmitterActor(0x14F, arg0, 100.0f);
+        }
+    }
+
+    return;
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x8001C3B8
+ * @note Size: 0x410
+ * @note Match: 99.02% (fuzzy)
+ *
+ * Moves an actor along its facing by the forward distance its animation's root
+ * bone covered this frame (`rootDelta.y` scaled by `unk10`) and settles it on
+ * the ground: the point is probed (FindFirstGroundHit) and its height eased a
+ * quarter of the way onto the floor under it (or the ceiling over it, or the
+ * nearer of the two when both are found). On a surface steeper than
+ * 0.9659258f the actor is also pushed down the slope by `dt` (a random way
+ * when it is flat), and turns to face down it (the facing is mixed a quarter
+ * of the way, the basis rebuilt around the surface normal). Returns 1 when it
+ * is on such a slope, 0 otherwise.
+ *
+ * NonMatching: register numbering only.
+ */
+s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+    GroundProbe probe;
+    Vec newPos;
+    Vec normal;
+    Vec slide;
+    Vec facing;
+    s32 onSlope = 0;
+    s32 hit;
+
+    if (fabsf(obj->rootDelta.y) > 1e-07f) {
+        f32 travel = obj->rootDelta.y * obj->unk10;
+
+        ScaleAddVec(&newPos, &actor->rot[2], travel, &actor->pos);
+    } else {
+        newPos = actor->pos;
+    }
+    newPos.y = newPos.y - obj->rootPos.z;
+    probe.pos = newPos;
+    hit = FindFirstGroundHit(&probe);
+    switch (hit) {
+    case 1:
+        if (newPos.y - probe.floorY > 1e-07f) {
+            newPos.y = (probe.floorY - newPos.y) * 0.25f + newPos.y;
+        }
+        normal = probe.normal;
+        break;
+    case 2: {
+        f32 gap = probe.ceilY - newPos.y;
+
+        if (gap > 1e-07f) {
+            newPos.y = gap * 0.25f + newPos.y;
+        }
+        normal = probe.normal;
+        break;
+    }
+    case 3: {
+        f32 gap = probe.ceilY - newPos.y;
+
+        if (gap < 0.6f) {
+            newPos.y = gap * 0.25f + newPos.y;
+        } else {
+            newPos.y = (probe.floorY - newPos.y) * 0.25f + newPos.y;
+        }
+        normal = probe.normal;
+        break;
+    }
+    }
+    if (hit != 0 && normal.y <= 0.9659258f) {
+        slide.x = 0.0f;
+        slide.y = -4.905f;
+        slide.z = 0.0f;
+        RejectVec(&slide, &facing, &slide, &normal);
+        if (fabsf(slide.x) < 1e-07f && fabsf(slide.z) < 1e-07f) {
+            slide.x = slide.y * MTRandomFloat();
+            slide.z = slide.y * MTRandomFloat();
+        }
+        ScaleAddVec(&newPos, &slide, dt, &newPos);
+        if (NormalizeVec3(&slide) > 1e-07f) {
+            LerpVec3(&facing, &actor->rot[2], &slide, 0.25f);
+            if (NormalizeVec3(&facing) > 1e-07f) {
+                CrossVec(&normal, &facing, &actor->rot[0]);
+                NormalizeVec3(&actor->rot[0]);
+                CrossVec(&actor->rot[0], &normal, &actor->rot[2]);
+                NormalizeVec3(&actor->rot[2]);
+                actor->rot[1] = normal;
+            }
+        }
+        onSlope = 1;
+    }
+    actor->pos.x = newPos.x;
+    actor->pos.y = newPos.y + obj->rootPos.z;
+    actor->pos.z = newPos.z;
+    return onSlope;
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x8001B718
+ * @note Size: 0xCA0
+ * @note Match: 95.82% (fuzzy)
+ *
+ * Largest sibling of the actor movement/collision cluster filling this
+ * whole 0x800114F4-0x80021000 span (UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/
+ * UpdateSwingRotationMovementState/UpdateYWindowMovementState). Shares UpdateSwingRotationMovementState's own entry dispatch
+ * shape (bit 0x80000000 forwards to UpdateSwingTrajectoryMovementState or UpdateSwingRotationMovementState; bit
+ * 0x800 clears and re-derives a fixed local frame from `self->0x5c` via
+ * a Gekko cross-product against `g_unitAxes`'s row, then tries
+ * FindGroundReachFraction/FindSteppableNodeAhead against the shared `g_frogKindMovementParams` per-segment
+ * table) and its own tail (fixed-axis cross-product/rotation, then the
+ * standard collision-dispatch block).
+ *
+ * The middle section blends `self`'s cached Y toward `obj->0x9c` (a
+ * target), scaled by `obj->0xa4*obj->0x10` when clamped by
+ * `1e-07f`, classifies the blended position against the movement
+ * band (FindFirstGroundHit, out of scope) twice (once to decide whether to
+ * spawn a trail-marker record when the actor is moving the "wrong way"
+ * relative to `obj->0xa8`'s sign, matching game/UpdateBounceTrajectoryMovementState.c's own
+ * spawn block; once more - only when NOT spawning - to nudge the
+ * blended Y toward one of 3 band-boundary candidates before committing
+ * it and calling StepRootMotionOnGround), then runs the same normalized-delta /
+ * negate-if-wrong-way mirroring and swing-counter position-nudge blocks
+ * as UpdateSwingRotationMovementState.
+ *
+ * NonMatching first pass: control flow/field offsets/call arguments
+ * cross-checked against ground-truth disasm
+ * (build/GKREB2/asm/auto_01_8001B718_text.s).
+ *
+ * Match improved 70.05% -> 71.76% (byte length 3028 -> 3000, closer to
+ * retail's real 3232) purely from being fused into the same TU as its 3
+ * real MovementState siblings above - no source line changed here, only
+ * the file's own register-pressure/scheduling context, the same class of
+ * effect this project's file-fusion backlog exists to recover (see
+ * kero-file-fusion skill's own "Why bother" section).
+ */
+void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+    /* FindFirstGroundHit's own `out` argument is a pointer into the MIDDLE of a
+     * caller-owned scratch record (see game/UpdateBounceTrajectoryMovementState.c's
+     * own doc comment for the full writeup of this cluster-wide idiom).
+     * Real canonical signature is 3-arg (game/FindFirstGroundHit.h) - the 2nd
+     * param is genuinely unread by the callee, filled with 0 here since
+     * no real 3rd register was confirmed live at these specific call
+     * sites. */
+    u8 *self = (u8 *) arg0;
+    u8 *obj = (u8 *) arg1;
+
+    if (arg1->flags & 0x80000000U) {
+        arg1->flags = ((s32) arg1->flags & ~0x4211) | 0x20;
+        g_levelData->flags &= 0xFBFFFFFF;
+        StopSparkleBurst();
+        if ((s32) arg1->flags & 0x1000) {
+            SetMovementPose(arg0, 0x14);
+            UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
+            return;
+        }
+        SetMovementPose(arg0, 0x13);
+        UpdateSwingRotationMovementState(arg0, arg1, farg0);
+        return;
+    }
+
+    if ((s32) arg1->flags & 0x800) {
+        arg1->flags &= ~0x811;
+        NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8);
+
+        CrossVec(&g_unitAxes[1], &arg0->rot[2], &arg0->rot[0]);
+        arg0->basisRow1 = g_unitAxes[1];
+
+        if (FindGroundReachFraction(arg0, arg1, &arg1->unk10, g_frogKindMovementParams[arg1->modelKind].unk00) != 0 ||
+            FindSteppableNodeAhead(arg0, g_frogKindMovementParams[arg1->modelKind].unk00) != 0) {
+            arg1->flags |= 0x1000;
+        }
+
+        arg1->unk47 = (u8) ((MTRandomSmall() & 3) + 3);
+        if (!((s32) arg1->flags & 0x10)) {
+            arg1->flags |= 0x10;
+            StartSparkleFlash(arg0);
+            PlaySfxAtPositionB(0x150, &arg0->pos, 100.0f);
+        }
+    }
+
+    AdvanceAnimTimerAndEvaluate(arg0, farg0);
+
+    {
+        Vec pos = arg0->pos;
+
+        pos.y -= arg1->rootPos.z;
+        if (fabsf(arg1->rootDelta.y) > 1e-07f) {
+            f32 scale = arg1->rootDelta.y * arg1->unk10;
+
+            ScaleAddVec(&pos, &arg0->rot[2], scale, &pos);
+        }
+
+        {
+            s32 band;
+            f32 bound;
+            f32 stepB;
+            GroundProbe probe;
+            probe.pos = pos;
+            band = FindFirstGroundHit(&probe);
+            switch (band) {
+            case 1:
+                bound = probe.floorY;
+                break;
+            case 2:
+                bound = probe.ceilY;
+                break;
+            case 3:
+                bound = probe.ceilY;
+                if (!((bound - pos.y) < 0.6f)) {
+                    bound = probe.floorY;
+                }
+                break;
+            default:
+                bound = pos.y;
+                break;
+            }
+
+            stepB = arg1->rootDelta.z;
+            if ((stepB > 0.0f && bound < pos.y) ||
+                (stepB < 0.0f && bound > pos.y)) {
+                if (!(arg1->preset->unk26 & 2)) {
+                    s32 zone;
+                    if ((s32) g_levelData->flags & 0x08000000) {
+                        zone = -1;
+                    } else {
+                        zone = g_levelData->activeItem;
+                    }
+
+                    if (zone != 0xA) {
+                        s32 band2;
+                        probe.pos = arg0->pos;
+                        band2 = FindFirstGroundHit(&probe);
+
+                        if (band2 != 0 && (probe.platformNode->flags & 0x1000)) {
+                            /* Both sub-paths below fall through into the
+                             * SAME "build and spawn the trail marker" tail
+                             * (real disasm: the counter>4 path's
+                             * SetMovementPose(0xE) is immediately followed by
+                             * an unconditional branch INTO the
+                             * MTRandomFloat/marker-build code, not a
+                             * separate exit) - only the extra 0x14D/0xF4
+                             * events and the GetStickWorldDirection-vs-RotYToMtx44
+                             * reflect step are skipped when the counter
+                             * overflows. The whole spawn (either sub-path)
+                             * then returns immediately - real disasm
+                             * branches straight to this function's own
+                             * epilogue, skipping the collision-dispatch
+                             * tail below entirely for this frame. */
+                            u8 counter = arg1->lavaBounces + 1;
+                            Mtx44 rotMtx;
+                            GroundProbe landingProbe;
+                            f32 bound;
+                            f32 angle;
+                            MotionSweep *marker;
+
+                            arg1->lavaBounces = counter;
+
+                            if (counter > 4U) {
+                                g_levelData->flags &= 0xFBFFFFFF;
+                                g_levelData->flags |= 0x20;
+                                PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
+                                SetMovementPose(arg0, 0xE);
+                            } else {
+                                Vec stickDir;
+
+                                PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
+                                PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
+                                g_levelData->flags |= 0x04000000;
+                                StartSparkleBurst(&arg0->pos, (s32) arg0, 9999.9f);
+
+                                if (GetStickWorldDirection(&stickDir) != 0) {
+                                    arg1->unkF8 = stickDir;
+                                } else {
+                                    RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
+                                    RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
+                                }
+                            }
+
+                            bound = FloorBoundAt(&landingProbe, &arg0->pos);
+                            if (arg0->pos.y < bound) {
+                                arg0->pos.y = bound;
+                            }
+
+                            angle = MTRandomFloat();
+                            marker = arg1->sweep;
+                            marker->angle = -1.0471976f;
+                            marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, arg1->scale);
+                            marker->anchor = arg1->unkF8;
+                            marker->origin = pos;
+                            marker->sideAccel = 0.0f;
+
+                            {
+                                s32 launched = 0;
+
+                                if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
+                                    CollectSweepHits(marker);
+                                    marker->pathCursor = 0;
+                                    launched = 1;
+                                }
+                                if (launched) {
+                                    SetMovementPose(arg0, 0xB);
+                                    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+                                        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                                    }
+                                    {
+                                        int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+                                        if (idx >= 0) {
+                                            InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 970.0f, 255.0f, 0.0f);
+                                        }
+                                    }
+                                }
+                            }
+                            return;
+                        }
+                    }
+                }
+            } else {
+                ScaleAddVec(&pos, &arg0->rot[1], stepB, &pos);
+            }
+
+            /* not spawning this frame - nudge the blended Y toward a
+             * 2nd band-boundary classification before committing it */
+            if ((u32) arg1->animTime >= 0x31FU) {
+                s32 band3;
+                probe.pos = pos;
+                band3 = FindFirstGroundHit(&probe);
+                switch (band3) {
+                case 1:
+                    if ((pos.y - probe.floorY) > 1e-07f) {
+                        pos.y += (probe.floorY - pos.y) * 0.25f;
+                    }
+                    break;
+                case 2: {
+                    f32 d = probe.ceilY - pos.y;
+                    if (d > 1e-07f) {
+                        pos.y += d * 0.25f;
+                    }
+                    break;
+                }
+                case 3: {
+                    f32 d = probe.ceilY - pos.y;
+                    if (d < 0.6f) {
+                        pos.y += d * 0.25f;
+                    } else {
+                        pos.y += (probe.floorY - pos.y) * 0.25f;
+                    }
+                    break;
+                }
+                }
+            }
+
+            pos.y += arg1->rootPos.z;
+            arg0->pos = pos;
+
+            {
+                s32 noRotate = StepRootMotionOnGround(arg0, arg1, farg0) == 0;
+                Vec delta;
+
+                SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
+                if (NormalizeVec3(&delta) > 1e-07f) {
+                    f32 dot = DotVec(&delta, &arg0->rot[2]);
+                    if (dot < 0.0f && arg1->rootDelta.y < 0.0f) {
+                        arg1->unkF8.x = -delta.x;
+                        arg1->unkF8.y = -delta.y;
+                        arg1->unkF8.z = -delta.z;
+                    } else {
+                        arg1->unkF8 = delta;
+                    }
+                }
+
+                if (arg1->unk47 != 0) {
+                    ShapeRecord *p2;
+                    Vec mid;
+                    f32 bound2;
+                    s32 band4;
+
+                    arg1->unk47 -= 1;
+
+                    p2 = arg1->link->recordTable[0];
+                    MidpointVec(&mid, &p2->min, &p2->max);
+                    mid.z = (mid.z + p2->max.z) * kHalf;
+
+                    {
+                        Mtx44 mtx;
+                        BuildNodeLocalToWorldMtx(mtx, arg0);
+                        TransformPoint(&mid, &mid, mtx);
+                    }
+
+                    probe.pos = mid;
+                    band4 = FindFirstGroundHit(&probe);
+                    switch (band4) {
+                    case 1:
+                        bound2 = probe.floorY;
+                        break;
+                    case 2:
+                        bound2 = probe.ceilY;
+                        break;
+                    case 3:
+                        bound2 = probe.ceilY;
+                        if (!((bound2 - mid.y) < 0.6f)) {
+                            bound2 = probe.floorY;
+                        }
+                        break;
+                    default:
+                        bound2 = mid.y;
+                        break;
+                    }
+                    mid.y = bound2;
+                    SpawnSpark(&mid.x);
+                }
+
+                if (noRotate) {
+                    TiltTowardUpright(arg0);
+                }
+            }
+
+            if ((u32) arg1->animTime >= 0x3E7U) {
+                if ((s32) arg1->flags & 0x1000) {
+                    SetMovementPose(arg0, 0x15);
+                } else {
+                    arg1->animSpeed = 1.5f;
+                }
+            }
+
+            EnsureProbeOffset(arg0, arg1);
+
+            {
+                Actor *hitNode = NULL;
+                f32 vecB[3];
+                Actor *hit;
+                Vec sweepEnd;
+                Vec sweepStart;
+                Vec pushEnd;
+
+                AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
+                AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
+                vecB[0] = sweepStart.x;
+                vecB[1] = sweepStart.y;
+                vecB[2] = sweepStart.z;
+
+                if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+                    u8 kind = hit->type;
+
+                    switch (kind) {
+                    case 12: {
+                        s32 r = DispatchActorHit(hit, self, &arg0->pos);
+                        int sub = hit->subtype;
+                        if (!((sub == 2 || sub == 0x13) && r == 2)) {
+                            hitNode = hit;
+                        }
+                        break;
+                    }
+                    case 4:
+                        TouchMammothEventChild(hit, self, &arg0->pos);
+                        hitNode = hit;
+                        break;
+                    default:
+                        hitNode = hit;
+                        break;
+                    }
+                }
+
+                if (hitNode != NULL) {
+                    s32 skip = 0;
+                    u8 state = arg1->pose;
+
+                    if (state == 8 || state == 7) {
+                        skip = 1;
+                    }
+
+                    if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
+                        arg1->supportNode = hitNode;
+
+                        EnsureProbeOffset(arg0, arg1);
+
+                        AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
+                        {
+                            Vec vecC;
+                            AddVec(&vecC, &arg1->prevPos, &arg1->probeOffset);
+                            if (PushSweepEndOutOfNode(hitNode, arg0, &vecC, &pushEnd, arg1->modelScale) != 0) {
+                                SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
+                            }
+                        }
+
+                        SetMovementPose(arg0, 0x17);
+                    }
+                }
+            }
+        }
+    }
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x8001AF10
+ * @note Size: 0x808
+ * @note Match: 96.29% (fuzzy)
+ *
+ * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
+ * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
+ * cross-product/tail-dispatch block verbatim (the `else` branch below),
+ * and UpdateBounceTrajectoryMovementState's own trail-marker-spawn block verbatim (the `if`
+ * branch), but gates between them on the ACTOR'S OWN cached Y position
+ * vs a window (`self->0x3c` vs `self->0x3c+self->0x24`) rather than a
+ * trajectory-array cursor - this variant has no trajectory array at all.
+ *
+ * On entry, if `arg1->0x0` bit 0x100000 is set, clears it and derives a
+ * fixed local frame from `self->0x5c` (NormalizeVec3Into + a Gekko paired-
+ * single cross-product against `g_unitAxes`'s row) into `self->0x44/
+ * 0x48` and `self->0x50/0x54/0x58`. Ticks the anim clock, integrates
+ * `self`'s own position by its cached velocity (`self->0xac...`
+ * scaled by `dt`), then classifies the new Y against the movement band
+ * (FindFirstGroundHit, out of scope) to pick a boundary. If that boundary
+ * exceeds `self->0x3c+self->0x24`, spawns a fade-out trail-marker
+ * record (same shape as game/UpdateBounceTrajectoryMovementState.c's own); otherwise
+ * normalizes the self-to-obj delta, mirrors it (negated if pointing
+ * the "wrong way") into `arg1->0xf8...`, and runs the same fixed-axis
+ * cross-product/rotation step as UpdateSwingRotationMovementState before falling into the
+ * shared collision-dispatch tail (FindNodeHitBySweep/PushSweepEndOutOfNode).
+ *
+ * NonMatching first pass: control flow/field offsets/call arguments
+ * cross-checked against ground-truth disasm
+ * (build/GKREB2/asm/auto_01_8001AF10_text.s).
+ *
+ * Match improved 69.42% -> 70.98% (byte length 1936 -> 1908, closer to
+ * retail's real 2056) purely from being fused into the same TU as its 3
+ * real MovementState siblings above - no source line changed here, only
+ * the file's own register-pressure/scheduling context, the same class of
+ * effect this project's file-fusion backlog exists to recover (see
+ * kero-file-fusion skill's own "Why bother" section).
+ */
+void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+    u8 *self = (u8 *) arg0;
+
+    if ((s32) arg1->flags & 0x800) {
+        arg1->flags &= ~0x800;
+        NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8);
+
+        CrossVec(&g_unitAxes[1], &arg0->rot[2], &arg0->rot[0]);
+        arg0->basisRow1 = g_unitAxes[1];
+    }
+
+    AdvanceAnimTimerAndEvaluate(arg0, farg0);
+
+    ScaleAddVec(&arg0->pos, &arg1->velocity, farg0, &arg0->pos);
+
+    {
+        s32 band;
+        f32 bound;
+        GroundProbe probe;
+
+        probe.pos = arg0->pos;
+        band = FindFirstGroundHit(&probe);
+        switch (band) {
+        case 1:
+            bound = probe.floorY;
+            break;
+        case 2:
+            bound = probe.ceilY;
+            break;
+        case 3:
+            bound = probe.ceilY;
+            if (!((bound - arg0->pos.y) < 0.6f)) {
+                bound = probe.floorY;
+            }
+            break;
+        default:
+            bound = arg0->pos.y;
+            break;
+        }
+
+        if (bound > arg0->pos.y + arg0->extentMin.y) {
+            /* Both sub-paths below fall through into the SAME "build and
+             * spawn the trail marker" tail (real disasm: the counter>4
+             * path's SetMovementPose(0xE) is immediately followed by an
+             * unconditional branch INTO the MTRandomFloat/marker-build
+             * code, not a separate exit) - only the extra 0x14D/0xF4
+             * events and the GetStickWorldDirection-vs-RotYToMtx44 reflect step are
+             * skipped when the counter overflows. */
+            u8 counter = arg1->lavaBounces + 1;
+            Mtx44 rotMtx;
+            GroundProbe landingProbe;
+            f32 bound;
+            f32 angle;
+            MotionSweep *marker;
+
+            arg1->lavaBounces = counter;
+
+            if (counter > 4U) {
+                g_levelData->flags &= 0xFBFFFFFF;
+                g_levelData->flags |= 0x20;
+                PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
+                SetMovementPose(arg0, 0xE);
+            } else {
+                Vec stickDir;
+
+                PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
+                PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
+                g_levelData->flags |= 0x04000000;
+                StartSparkleBurst(&arg0->pos, (s32) arg0, 9999.9f);
+
+                if (GetStickWorldDirection(&stickDir) != 0) {
+                    arg1->unkF8 = stickDir;
+                } else {
+                    RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
+                    RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
+                }
+            }
+
+            bound = FloorBoundAt(&landingProbe, &arg0->pos);
+            if (arg0->pos.y < bound) {
+                arg0->pos.y = bound;
+            }
+
+            angle = MTRandomFloat();
+            marker = arg1->sweep;
+            marker->angle = -1.0471976f;
+            marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, arg1->scale);
+            marker->anchor = arg1->unkF8;
+            marker->origin = arg0->pos;
+            marker->sideAccel = 0.0f;
+
+            {
+                s32 launched = 0;
+
+                if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
+                    CollectSweepHits(marker);
+                    marker->pathCursor = 0;
+                    launched = 1;
+                }
+
+                if (launched) {
+                    SetMovementPose(arg0, 0xB);
+                    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+                        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                    }
+                    {
+                        int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+                        if (idx >= 0) {
+                            InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 970.0f, 255.0f, 0.0f);
+                        }
+                    }
+                }
+            }
+        } else {
+            Vec delta;
+
+            SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
+            if (NormalizeVec3(&delta) > 1e-07f) {
+                f32 dot = DotVec(&delta, &arg0->rot[2]);
+                if (dot < 0.0f && arg1->rootDelta.y < 0.0f) {
+                    arg1->unkF8.x = -delta.x;
+                    arg1->unkF8.y = -delta.y;
+                    arg1->unkF8.z = -delta.z;
+                } else {
+                    arg1->unkF8 = delta;
+                }
+            }
+
+            TiltTowardUpright(arg0);
+
+            EnsureProbeOffset(arg0, arg1);
+
+            {
+                Actor *hitNode = NULL;
+                f32 vecB[3];
+                Actor *hit2;
+                Vec sweepEnd2;
+                Vec sweepStart2;
+                Vec pushEnd2;
+
+                AddVec(&sweepEnd2, &arg1->probeOffset, &arg0->pos);
+                AddVec(&sweepStart2, &arg1->prevPos, &arg1->probeOffset);
+                vecB[0] = sweepStart2.x;
+                vecB[1] = sweepStart2.y;
+                vecB[2] = sweepStart2.z;
+
+                if (FindNodeHitBySweep((Actor *) arg0, &hit2, &sweepStart2, &sweepEnd2, arg1->modelScale) != 0) {
+                    u8 kind = hit2->type;
+
+                    switch (kind) {
+                    case 12: {
+                        s32 r = DispatchActorHit(hit2, self, &arg0->pos);
+                        u8 sub = hit2->subtype;
+                        if (!((sub == 2 || sub == 0x13) && r == 2)) {
+                            hitNode = hit2;
+                        }
+                        break;
+                    }
+                    case 4:
+                        TouchMammothEventChild(hit2, self, &arg0->pos);
+                        hitNode = hit2;
+                        break;
+                    default:
+                        hitNode = hit2;
+                        break;
+                    }
+                }
+
+                if (hitNode != NULL) {
+                    s32 skip = 0;
+                    u8 state = arg1->pose;
+
+                    if (state == 8 || state == 7) {
+                        skip = 1;
+                    }
+
+                    if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
+                        arg1->supportNode = hitNode;
+
+                        EnsureProbeOffset(arg0, arg1);
+
+                        AddVec(&pushEnd2, &arg1->probeOffset, &arg0->pos);
+                        {
+                            Vec vecC;
+                            AddVec(&vecC, &arg1->prevPos, &arg1->probeOffset);
+                            if (PushSweepEndOutOfNode(hitNode, arg0, &vecC, &pushEnd2, arg1->modelScale) != 0) {
+                                SubVec(&arg0->pos, &pushEnd2, &arg1->probeOffset);
+                            }
+                        }
+
+                        SetMovementPose(arg0, 0x17);
+                    }
+                }
+            }
+        }
+    }
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x8001A7B8
+ * @note Size: 0x758
+ * @note Match: 95.15% (fuzzy)
+ *
+ * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState (same "actor movement/collision"
+ * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
+ * exact collision-dispatch tail verbatim.
+ *
+ * Unlike the trajectory-follower siblings, this variant doesn't walk a
+ * waypoint array: on entry, if `obj->0x0` bit 0x80000000 is set,
+ * forwards to UpdateSwingTrajectoryMovementState (bit 0x1000 also set) or fires a
+ * PlaySfxAtPositionB event (index 0x152/0x153 based on
+ * `obj->0x78==4`) and falls through. If bit 0x800 is set, clears it and
+ * tries FindGroundReachFraction then FindSteppableNodeAhead (both passed a per-segment
+ * threshold from the shared `g_frogKindMovementParams` table, indexed by
+ * `obj->0x78`), forwarding to UpdateSwingTrajectoryMovementState on success; otherwise resets
+ * `obj->0x46` (a sub-phase byte) and `obj->0xC4` (from one of 2 level-
+ * state-gated constants). Then ticks the anim clock and calls
+ * StepRootMotionOnGround (its return latched for later), normalizes the
+ * self-to-obj delta and mirrors it into `obj->0xf8.../0x100...`
+ * (negated if it and `obj->0xa4` both point the "wrong way" against
+ * `self->0x5c...`, a fixed heading vector). Runs `obj->0x46`'s own
+ * 2-stage swing-duration state machine (gated by
+ * `g_frogKindMovementParams[obj->0x78].0xC/0xE`), and while `obj->0x47`'s swing
+ * counter is running, applies a scaled position nudge (segment
+ * midpoint blended via FindFirstGroundHit's band classification) then
+ * SpawnSpark. If StepRootMotionOnGround returned 0, computes a fixed-axis
+ * (`g_unitAxes` row) cross-product/rotation step identical in shape
+ * to UpdateLaunchTrajectoryMovementState's own GetAttachPointPositions-derived one, applied to `self->0x44`
+ * when the dot product clears `0.9961947f`.
+ *
+ * NonMatching first pass: control flow/field offsets/call arguments
+ * cross-checked against ground-truth disasm
+ * (build/GKREB2/asm/auto_01_800114F4_text.s).
+ */
+void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+    s32 noRotate;
+    u8 *self = (u8 *) arg0;
+
+    if (arg1->flags & 0x80000000U) {
+        if ((s32) arg1->flags & 0x1000) {
+            SetMovementPose(arg0, 0x14);
+            UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
+            return;
+        }
+        SetMovementPose(arg0, 0x13);
+        PlaySfxAtPositionB((arg1->modelKind == 4) + 0x152, &arg0->pos, 100.0f);
+    }
+
+    if ((s32) arg1->flags & 0x800) {
+        arg1->flags &= ~0x800;
+
+        if (FindGroundReachFraction(arg0, arg1, &arg1->unk10, g_frogKindMovementParams[arg1->modelKind].unk04) != 0) {
+            arg1->flags |= 0x1000;
+            if (arg1->unk10 < 0.5f) {
+                SetMovementPose(arg0, 0x14);
+                UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
+                return;
+            }
+        } else if (FindSteppableNodeAhead(arg0, g_frogKindMovementParams[arg1->modelKind].unk04) != 0) {
+            arg1->flags |= 0x1000;
+            SetMovementPose(arg0, 0x14);
+            UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
+            return;
+        }
+
+        arg1->unk46 = 0;
+        if (g_levelData->courseIndex == 0x13) {
+            arg1->animSpeed = 0.8f;
+        } else {
+            arg1->animSpeed = 1.5f;
+        }
+    }
+
+    AdvanceAnimTimerAndEvaluate(arg0, farg0);
+    noRotate = StepRootMotionOnGround(arg0, arg1, farg0) == 0;
+
+    {
+        Vec delta;
+
+        SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
+        if (NormalizeVec3(&delta) > 1e-07f) {
+            f32 dot = DotVec(&delta, &arg0->rot[2]);
+            if (dot < 0.0f && arg1->rootDelta.y < 0.0f) {
+                arg1->unkF8.x = -delta.x;
+                arg1->unkF8.y = -delta.y;
+                arg1->unkF8.z = -delta.z;
+            } else {
+                arg1->unkF8 = delta;
+            }
+        }
+    }
+
+    {
+        u8 stage = arg1->unk46;
+
+        if (stage == 0) {
+            if ((u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk0C) {
+                arg1->unk46 = stage + 1;
+                arg1->unk47 = (u8) ((MTRandomSmall() & 7) + 4);
+            }
+        } else if (stage == 1) {
+            if ((u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk0E) {
+                arg1->unk46 = stage + 1;
+                arg1->unk47 = (u8) ((MTRandomSmall() & 7) + arg1->unk47 + 4);
+            }
+        }
+    }
+
+    if (arg1->unk47 != 0) {
+        ShapeRecord *p2;
+        Vec mid;
+        f32 bound;
+        s32 band;
+        GroundProbe probe;
+
+        arg1->unk47 -= 1;
+
+        p2 = arg1->link->recordTable[0];
+        MidpointVec(&mid, &p2->min, &p2->max);
+        mid.z = (mid.z + p2->max.z) * kHalf;
+
+        {
+            Mtx44 mtx;
+            BuildNodeLocalToWorldMtx(mtx, arg0);
+            TransformPoint(&mid, &mid, mtx);
+        }
+
+        probe.pos = mid;
+            band = FindFirstGroundHit(&probe);
+        switch (band) {
+        case 1:
+            bound = probe.floorY;
+            break;
+        case 2:
+            bound = probe.ceilY;
+            break;
+        case 3:
+            bound = probe.ceilY;
+            if (!((bound - mid.y) < 0.6f)) {
+                bound = probe.floorY;
+            }
+            break;
+        default:
+            bound = mid.y;
+            break;
+        }
+        mid.y = bound;
+        SpawnSpark(&mid.x);
+    }
+
+    if (noRotate) {
+        TiltTowardUpright(arg0);
+    }
+
+    EnsureProbeOffset(arg0, arg1);
+
+    {
+        Actor *hitNode = NULL;
+        f32 vecB[3];
+        Actor *hit;
+        Vec sweepEnd;
+        Vec sweepStart;
+        Vec pushEnd;
+
+        AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
+        AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
+        vecB[0] = sweepStart.x;
+        vecB[1] = sweepStart.y;
+        vecB[2] = sweepStart.z;
+
+        if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+            u8 kind = hit->type;
+
+            switch (kind) {
+            case 12: {
+                s32 r = DispatchActorHit(hit, self, &arg0->pos);
+                u8 sub = hit->subtype;
+                if (!((sub == 2 || sub == 0x13) && r == 2)) {
+                    hitNode = hit;
+                }
+                break;
+            }
+            case 4:
+                TouchMammothEventChild(hit, self, &arg0->pos);
+                hitNode = hit;
+                break;
+            default:
+                hitNode = hit;
+                break;
+            }
+        }
+
+        if (hitNode != NULL) {
+            s32 skip = 0;
+            u8 state = arg1->pose;
+
+            if (state == 8 || state == 7) {
+                skip = 1;
+            }
+
+            if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
+                arg1->supportNode = hitNode;
+
+                EnsureProbeOffset(arg0, arg1);
+
+                AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
+                {
+                    Vec vecC;
+                    AddVec(&vecC, &arg1->prevPos, &arg1->probeOffset);
+                    if (PushSweepEndOutOfNode(hitNode, arg0, &vecC, &pushEnd, arg1->modelScale) != 0) {
+                        SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
+                    }
+                }
+
+                SetMovementPose(arg0, 0x17);
+            }
+        }
+    }
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x800191D4
+ * @note Size: 0x15E4
+ * @note Match: 94.21% (fuzzy)
+ *
+ * Movement state of a walker swinging along a trajectory. Anim 15 is the
+ * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
+ * as UpdateSwingRotationMovementState does), spawns sparks at the segment
+ * midpoint while the counter runs, and at the end either launches the
+ * walker along a new motion sweep or steps it by its root motion. Anim 5
+ * follows the track cursor and, at the track's end, seats the walker on
+ * the cached or nearest ground node and fires the event picked by the
+ * marker's sound group. Both fall into the shared sweep-collision tail,
+ * which probes the track position (`pos`, kept as a local so the tail and
+ * the final RefineActorGroundY use the same point) against the node hit.
+ *
+ * NonMatching: the frame is 0x20 larger than retail's and the
+ * callee-saved register assignment differs.
+ */
+void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+    u8 *self = (u8 *) arg0;
+    u8 *obj = (u8 *) arg1;
+    Vec pos;
+
+    if (arg1->flags & 0x800) {
+        arg1->flags &= ~0x828;
+        arg1->unk45 = 0;
+        arg1->unk46 = 0;
+    }
+
+    switch (arg1->animIndex) {
+    case 15: {
+        AdvanceAnimTimerAndEvaluate(arg0, farg0);
+
+        if (arg1->unk46 == 0 && (u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk10) {
+            arg1->unk46 = 1;
+            arg1->unk47 = 3;
+        }
+
+        if (arg1->unk47 != 0) {
+            ShapeRecord *p2;
+            Vec mid;
+            f32 bound;
+            s32 band;
+            GroundProbe probe;
+
+            arg1->unk47 -= 1;
+
+            p2 = arg1->link->recordTable[0];
+            MidpointVec(&mid, &p2->min, &p2->max);
+            mid.z = (mid.z + p2->max.z) * 0.5f;
+
+            {
+                Mtx44 mtx;
+                BuildNodeLocalToWorldMtx(mtx, arg0);
+                TransformPoint(&mid, &mid, mtx);
+            }
+
+            probe.pos = mid;
+            band = FindFirstGroundHit(&probe);
+            switch (band) {
+            case 1:
+                bound = probe.floorY;
+                break;
+            case 2:
+                bound = probe.ceilY;
+                break;
+            case 3:
+                bound = probe.ceilY;
+                if (!((bound - mid.y) < 0.6f)) {
+                    bound = probe.floorY;
+                }
+                break;
+            default:
+                bound = mid.y;
+                break;
+            }
+            mid.y = bound;
+            SpawnSpark(&mid.x);
+        }
+
+        if ((u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk12) {
+            f32 dur;
+
+            if (arg1->flags & 0x1000) {
+                arg1->flags &= ~0x1000;
+            }
+            arg1->flags |= 0x40000000;
+
+            {
+                u8 courseState = g_levelData->courseIndex;
+                dur = (courseState == 0x11 || courseState == 0x12) ? -1.0471976f : -0.7853982f;
+            }
+
+            {
+                MotionSweep *marker = arg1->sweep;
+
+                marker->angle = dur;
+                marker->speed = CalcProjectileSpeed(1.5f * g_frogKindMovementParams[arg1->modelKind].unk04, dur, arg1->scale);
+                marker->anchor = arg1->unkF8;
+                marker->origin = arg0->pos;
+                marker->sideAccel = 0.0f;
+
+                if (!TryCollectMotionSweep(marker)) {
+                    SwitchAnimChannel(arg0, 4);
+                } else {
+                    SeekAnimChannel(arg0, 5, 0x64);
+
+                    {
+                        Vec *node;
+                        s32 atEnd;
+
+                        node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
+
+                        pos = *node;
+                        arg0->pos = pos;
+
+                        AlignActorToTrackSegment(arg0, arg1);
+
+                        PlaySfxAtPositionB(0x14C, &arg0->pos, 100.0f);
+                    }
+                }
+            }
+        } else {
+            Vec delta;
+            f32 stepB = arg1->rootDelta.z;
+
+            ScaleAddVec(&arg0->pos, &arg0->rot[1], stepB, &arg0->pos);
+            if (fabsf(arg1->rootDelta.y) > 1e-07f) {
+                f32 stepA = arg1->rootDelta.y;
+
+                ScaleAddVec(&arg0->pos, &arg0->rot[2], stepA, &arg0->pos);
+            }
+            SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
+            if (NormalizeVec3(&delta) > 1e-07f) {
+                if (DotVec(&delta, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
+                    arg1->unkF8.x = -delta.x;
+                    arg1->unkF8.y = -delta.y;
+                    arg1->unkF8.z = -delta.z;
+                } else {
+                    arg1->unkF8 = delta;
+                }
+            }
+        }
+
+        if (!(arg1->flags & 8)) {
+            f32 candidate;
+
+            if (GroundHeightAbove(&arg0->pos, &candidate) && arg0->pos.y > candidate) {
+                arg1->flags |= 8;
+            }
+        }
+
+        ActorProbeTail(arg0, arg1);
+        return;
+    }
+
+    case 5: {
+        Vec *node;
+        s32 atEnd;
+
+        node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
+
+        pos = *node;
+        arg0->pos = pos;
+
+        if (!(arg1->flags & 8)) {
+            f32 candidate;
+
+            if (GroundHeightAbove(&arg0->pos, &candidate) && arg0->pos.y > candidate) {
+                arg1->flags |= 8;
+            }
+        } else {
+            f32 candidate;
+
+            if (GroundHeightAbove(&arg0->pos, &candidate) && arg0->pos.y < candidate) {
+                CommitSwingHitReaction(arg0, arg1, farg0);
+                return;
+            }
+        }
+
+        if (atEnd) {
+            u8 *hit = (u8 *) arg1->contact; /* then the ground plane when there is no contact */
+            s32 seatKind;
+
+            if (hit == NULL) {
+                hit = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &arg0->pos);
+                if (hit != NULL) {
+                    SeatActorOnGroundNode((Actor *) arg0, (Vec *) hit);
+                    seatKind = 1;
+                } else {
+                    seatKind = 0;
+                }
+            } else {
+                SeatActorOnCachedGround((Actor *) arg0, (Actor *) hit);
+                seatKind = 2;
+            }
+
+            if (seatKind == 1) {
+                arg1->markerSfx = g_scene->octree->cachedKind;
+            }
+
+            {
+                s32 hi = arg1->markerSfx & 0xff00;
+                if (hi == 0x500) {
+                    Vec *groundNormal = &g_scene->octree->cachedPlane.normal;
+
+                    /* slide the stored velocity along the ground plane */
+                    ProjectToPlaneVec(&arg1->moveVelocity, &arg1->velocity, groundNormal);
+                    arg1->moveAccel.x = 0.0f;
+                    arg1->moveAccel.y = 0.0f;
+                    arg1->walkRequest = 0.0f;
+                    SetMovementPose(arg0, 0x1B);
+                    return;
+                } else if (hi == 0x300 || hi == 0x700 || hi == 0x400 || (s8) (u8) arg1->markerSfx < 0) {
+                    s32 index;
+
+                    /* keep half the stored velocity's component along the facing */
+                    ScaleVec(&arg1->moveVelocity, &arg0->rot[2], DotVec(&arg0->rot[2], &arg1->velocity) * 0.5f);
+                    arg1->moveAccel.x = 0.0f;
+                    arg1->moveAccel.y = 0.0f;
+                    arg1->walkRequest = 0.0f;
+                    if (hi == 0x300) {
+                        index = 0x1A;
+                    } else if (hi == 0x700) {
+                        index = 0x1D;
+                    } else if (hi == 0x400) {
+                        index = 0x1C;
+                    } else {
+                        index = 0x19;
+                    }
+                    SetMovementPose(arg0, index);
+                    return;
+                } else {
+                    AbandonGroundMovement(arg0, arg1);
+                    return;
                 }
             }
         }
         break;
     }
+
+    default:
+        break;
     }
-
-    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        u8 state = arg1->pose;
-        if (state == 0x11 || state == 0x13 || state == 0x18 || state == 0x1E) {
-            f32 accum = arg1->stateTime + farg0;
-
-            f32 whole;
-
-            SplitFloatToFloat(&whole, accum);
-            if (whole > arg1->stateTime) {
-                s32 idx;
-
-                if (state == 0x18) {
-                    idx = 3;
-                } else if (state == 0x1E) {
-                    idx = 0xA;
-                } else {
-                    idx = 1;
-                }
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) whole);
-            }
-            arg1->stateTime = accum;
-        }
-    }
-
-    if ((u8) arg1->pose >= 7U) {
-        Vec delta;
-        f32 dist;
-
-        SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
-        dist = ComputeXZDistance(&delta.x);
-
-        if (dist > 1e-07f) {
-            AddPlayerSlotFloatDelta(0, dist);
-            if ((u8) arg1->pose == 0x13) {
-                AddPlayerSlotFloatDelta(1, dist);
-            }
-        }
-    }
-
-    {
-        if (g_levelData->playerStates[g_levelData->activePlayer].frog == arg0) {
-            Actor *partner = g_levelData->itemIcon;
-            s32 nudge = 0;
-            u8 diff;
-
-            if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
-                SnapToAttachPoints(arg0, partner);
-            }
-
-            diff = g_levelData->courseIndex;
-            switch (diff) {
-            case 0x14: {
-                u8 state = arg1->pose;
-                if (state != 8 && state != 7 && arg0->pos.y < 0.05f) {
-                    IncrementStickyErrorCounter();
-                }
-                break;
-            }
-            case 0x15:
-            case 0x16:
-            case 0x17: {
-                u8 state = arg1->pose;
-                if (state != 8 && state != 7 && arg0->pos.y < -0.95f) {
-                    IncrementStickyErrorCounter();
-                }
-                break;
-            }
-            case 0x18:
-            case 0x19:
-            case 0x1A:
-            case 0x1B:
-            case 0x1C:
-                if (arg0->pos.y < -5.0f) {
-                    nudge = 1;
-                }
-                break;
-            default:
-                if (arg0->pos.y < g_scene->octree->node.min.y - 5.0f) {
-                    nudge = 1;
-                }
-                break;
-            }
-
-            if (nudge) {
-                SceneView *am = g_scene->activeView;
-
-                g_levelData->flags |= 0x420;
-                if (am->status != 4) {
-                    am->status = 4;
-                }
-            }
-
-            PushActorSnapshot((Actor *) arg0, (RenderSlotExtraData *) arg1);
-        }
-    }
-
-    if (arg1->sfxEmitter != NULL) {
-        u8 state = arg1->pose;
-        if (state != 0x19 && state != 0x18) {
-            ReleasePoolNode(arg0->poolBackLink, arg1->sfxEmitter);
-            arg1->sfxEmitter = NULL;
-        }
-    }
-}
-
-#pragma inline_max_size(10000)
-
-#pragma inline_max_total_size(100000)
-
-/**
- * @note Address: 0x80013E44
- * @note Size: 0xAE4
- * @note Match: 91.87% (fuzzy)
- *
- * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
- * collision cluster filling this whole 0x800114F4-0x80021000 span) -
- * shares their exact collision-dispatch tail verbatim.
- *
- * On entry, if `obj->0x0` bit 0x800 is set, clears bits 0x4810 and
- * fires StartSceneViewFollow(g_scene->0xC, self, 0). Ticks the anim clock
- * (AdvanceAnimTimerAndEvaluate), then scales `obj->0x2C...` (a velocity-shaped vec3) by
- * `2.0f * dt` into a scratch (`velAccum`, NOT written back to
- * `obj->0x2C` yet). If bit 0x2000 isn't set, computes the midpoint of
- * the current track node into `obj->0x104...` and rotates it to world
- * space. Pushes a sphere moving by `velAccum` from `posAccum =
- * obj->0x104... + self->0x38...` out of the ground octree twice
- * (PushSphereOutOfOctree, radius `obj->0x108`, then `obj->0x80`), each
- * hit adding the push to `velAccum` and subtracting the radius from its Y. Recomputes
- * `posAccum = self->0x38... + velAccum`, then updates
- * `obj->0x2C... += velAccum * ((2.0f*dt) / obj->0x18)` (against
- * `obj->0x2C`'s own ORIGINAL, still-unscaled value) - and if `obj->0x0`
- * bit 0x100 is set (left over from a prior frame's reflection below),
- * damps it by `g_groundMoveDamping`.
- *
- * Resets a second accumulator to 0 and, if the pool-node list is
- * non-empty, sweeps the collision tree around `posAccum`
- * (GetActorWorldBounds/QueryCollisionTreeRange/AccumulateSweepAgainstFaceRecordList),
- * each hit accumulating `hitPos - posAccum` into that accumulator and
- * advancing `posAccum` to the hit position. Looks up the final ground
- * node via FindNearestNodeAndCacheResult: if found, adopts `posAccum` as `self`'s new
- * position, computes a plane-intersection duration from the node's own
- * plane equation, and (if it beats `self->0x3C`) adopts the node as
- * `self`'s new ground normal (`self->0x50...`) and dots
- * `{0,-9.81f*obj->0x18,0}` against the normal; a dot whose
- * magnitude clears `1e-07f` projects a purely-vertical
- * reference vector onto the ground plane into `obj->0x6C.../0x74`,
- * scaling `obj->0x70` by `0.5f` if still positive, and sets
- * `obj->0x0` bit 0x100. If `obj->0x114`'s high byte reads 0x400 (no
- * ground found) and the leftover velocity is tiny (or the terminal
- * value 0x7F), or bit 0x100 was set and the accumulated slide distance
- * (ComputeDistance3D) exceeds threshold, fires AbandonGroundMovement or spawns a
- * hit-reaction node (CalcProjectileSpeed duration, SimulateProjectileLanding probe,
- * CollectSweepHits spawn, SetMovementPose event 0xA) exactly like
- * UpdateBounceTrajectoryMovementState's own trajectory-advance block.
- *
- * When a ground node is adopted, the tangent frame at self+0x44/+0x5c is
- * re-derived from the new normal (two cross products, each normalized), and
- * the slide result is offset by the sweep accumulator. The travel direction
- * across the ground (self position minus obj+0xec, Y flattened) is stored
- * at obj+0xf8, flipped when it runs against the tangent. The plane
- * intersection height is written into posAccum.y before RefineActorGroundY sees it.
- *
- * NonMatching: control flow/field offsets/call arguments cross-checked
- * against ground-truth disasm; the remaining gap is register allocation and
- * the order of the sweep-accumulator vector math.
- *
- * REAL BUG found and fixed (scattered-extern disagreement audit): the
- * hit-reaction SimulateProjectileLanding call had a spurious 4th argument
- * (`*(f32 *) (self + 0x38)`) that doesn't exist in retail - disasm at
- * this exact call site shows only r3/r4/r5 set immediately before the
- * `bl` (marker, marker+0x54, 0); the register a 4th arg would occupy
- * (r6) was already consumed by the preceding `marker->0x18 = self->0x38`
- * store and never reloaded for the call. Matches SimulateProjectileLanding's real
- * 3-arg header (include/game/SimulateProjectileLanding.h) and its other, already-
- * correct 3-arg call sites project-wide.
- */
-void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
-    Vec velAccum;
-    f32 scale;
-
-    if (arg1->flags & 0x800) {
-        arg1->flags &= ~0x4810;
-        StartSceneViewFollow(g_scene->activeView, arg0, 0);
-    }
-
-    AdvanceAnimTimerAndEvaluate(arg0, farg0);
-    scale = 2.0f * farg0;
-
-    ScaleVec(&velAccum, &arg1->moveVelocity, scale);
 
     EnsureProbeOffset(arg0, arg1);
 
     {
-        Vec posAccum;
-        Vec push;
+        Actor *hitNode = NULL;
+        Actor *hit;
+        Vec sweepEnd;
+        Vec sweepStart;
+        Vec pushEnd;
 
-        AddVec(&posAccum, &arg1->probeOffset, &arg0->pos);
+        AddVec(&sweepEnd, &arg1->probeOffset, &pos);
+        AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
 
-        if (PushSphereOutOfOctree(g_scene->octree, &posAccum, &velAccum, &push, arg1->probeOffset.y) != 0) {
-            AddVec(&velAccum, &velAccum, &push);
-            velAccum.y -= arg1->probeOffset.y;
-        }
+        if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+            switch (hit->type) {
+            case 12: {
+                s32 r = DispatchActorHit(hit, self, &pos);
 
-        if (PushSphereOutOfOctree(g_scene->octree, &posAccum, &velAccum, &push, arg1->modelScale) != 0) {
-            AddVec(&velAccum, &velAccum, &push);
-            velAccum.y -= arg1->modelScale;
-        }
-
-        AddVec(&posAccum, &arg0->pos, &velAccum);
-
-        ScaleAddVec(&arg1->moveVelocity, &arg1->moveVelocity, scale / arg1->scale, &velAccum);
-
-        if (arg1->flags & 0x100) {
-            ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, g_groundMoveDamping);
-        }
-
-        push.x = 0.0f;
-        push.y = 0.0f;
-        push.z = 0.0f;
-
-        {
-            Actor *pool = g_scene->field0x2C[0];
-            Actor *face = NULL;
-
-            if (pool != NULL && pool->child != NULL) {
-                Vec box[2];
-
-                GetActorWorldBounds(arg0, box, 1.0f);
-
-                face = QueryCollisionTreeRange(pool->child, &box[0].x, &box[1].x, 0);
-
-                while (face != NULL) {
-                    Vec hitPos;
-                    Vec delta;
-
-                    if (AccumulateSweepAgainstFaceRecordList(face, arg0, &posAccum, &hitPos, arg1->modelScale) != 0) {
-                        SubVec(&delta, &hitPos, &posAccum);
-                        AddVecInPlace(&push, &delta);
-                        posAccum = hitPos;
-                    }
-                    face = face->resultNext;
+                if (!((hit->subtype == 2 || hit->subtype == 0x13) && r == 2)) {
+                    hitNode = hit;
                 }
+                break;
             }
-        }
-
-        {
-            Plane *hit = FindNearestNodeAndCacheResult(g_scene->octree, &posAccum);
-
-            arg1->flags &= ~0x100;
-            arg1->moveAccel.x = 0.0f;
-            arg1->moveAccel.y = 0.0f;
-            arg1->walkRequest = 0.0f;
-
-            if (hit != NULL) {
-                arg0->pos = posAccum;
-
-                posAccum.y = -(hit->d + ((hit->normal.x * posAccum.x) + (hit->normal.z * posAccum.z))) / hit->normal.y;
-
-                if (RefineActorGroundY(arg0, arg1, &posAccum, arg1->rootPos.z) == 0x10) {
-                    arg1->markerSfx = g_scene->octree->cachedKind;
-                } else {
-                    arg1->markerSfx = 0;
-                }
-
-                if (posAccum.y > arg0->pos.y) {
-                    Vec k;
-                    Vec proj;
-                    f32 dot;
-
-                    arg0->pos = posAccum;
-                    arg0->basisRow1 = hit->normal;
-
-                    /* Re-derive the tangent frame from the new ground normal. */
-                    CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
-                    NormalizeVec3(&arg0->rot[0]);
-                    CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
-                    NormalizeVec3(&arg0->rot[2]);
-
-                    k.x = 0.0f;
-                    k.y = -9.81f * arg1->scale;
-                    k.z = 0.0f;
-
-                    dot = DotVec(&k, &arg0->rot[1]);
-
-                    if (fabsf(dot) > 1e-07f) {
-                        RejectVec(&arg1->moveAccel, &proj, &k, &arg0->rot[1]);
-
-                        if (arg1->moveAccel.y > 0.0f) {
-                            arg1->moveAccel.y *= 0.5f;
-                        }
-                        arg1->flags |= 0x100;
-                    }
-                } else {
-                    arg1->moveAccel.x = 0.0f;
-                    arg1->moveAccel.y = -9.81f * arg1->scale;
-                    arg1->walkRequest = 0.0f;
-                }
-
-                AddVecInPlace(&arg1->moveAccel, &push);
-
-                /* Travel direction across the ground, flipped when it runs against the tangent. */
-                {
-                    Vec dir;
-
-                    SubVecXZ(&dir, &arg0->pos, &arg1->prevPos);
-                    if (NormalizeVec3(&dir) > 1e-07f) {
-                        if (DotVec(&dir, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
-                            arg1->unkF8.x = -dir.x;
-                            arg1->unkF8.y = -dir.y;
-                            arg1->unkF8.z = -dir.z;
-                        } else {
-                            arg1->unkF8 = dir;
-                        }
-                    }
-                }
-            } else {
-                arg1->markerSfx = 0x8000;
-            }
-        }
-
-        arg1->velocity = arg1->moveVelocity;
-
-        if (arg1->flags & 0x100) {
-            f32 dist3D = ComputeDistance3D(&arg1->moveVelocity.x) / 6.0f;
-            if (dist3D > 1.0f) {
-                dist3D = 1.0f;
-            }
-            /* Retail tests the absolute value of the 0.0 constant here (f25 is loaded from
-             * 0.0f), so this jitter never fires. */
-            if (fabsf(0.0f) > 1e-07f) {
-                Mtx44 mtx;
-                RotYToMtx44(mtx, 2.0f * (MTRandomFloat() - 0.5f));
-                RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
-            }
-            {
-                MotionSweep *marker = arg1->sweep;
-                f32 dur = MTRandomFloat();
-
-                marker->angle = -1.0471976f;
-                marker->speed = CalcProjectileSpeed((2.0f * dist3D * dur) + 1.0f, -1.0471976f, arg1->scale);
-                marker->anchor = arg1->unkF8;
-                marker->origin = arg0->pos;
-                marker->sideAccel = 0.0f;
-
-                if (TryCollectMotionSweep(marker)) {
-                    SetMovementPose(arg0, 0xA);
-                } else {
-                    AbandonGroundMovement(arg0, arg1);
-                }
-            }
-        } else if ((arg1->markerSfx & 0xff00) == 0x400) {
-            f32 speedSq = arg1->moveVelocity.x * arg1->moveVelocity.x + arg1->moveVelocity.z * arg1->moveVelocity.z;
-            if (((speedSq < 1e-07f) &&
-                 (arg1->moveVelocity.x * arg1->moveVelocity.x + arg1->moveVelocity.y * arg1->moveVelocity.y < 0.01f)) ||
-                ((s8) (u8) arg1->markerSfx == 0x7F)) {
-                AbandonGroundMovement(arg0, arg1);
-            }
-        }
-    }
-
-    ActorProbeTail(arg0, arg1);
-}
-
-#pragma inline_max_size(10000)
-
-#pragma inline_max_total_size(100000)
-
-/**
- * @note Address: 0x80014928
- * @note Size: 0x8C0
- * @note Match: 95.77% (fuzzy)
- *
- * The movement state of an actor sliding down a slope (movement kind 27), a
- * sibling of UpdateGroundLedgeProbeMovementState. Each frame it advances the
- * velocity by the slope acceleration, damps it by a factor read from the low
- * byte of the ground kind (obj + 0x114), and finds the ground plane under the
- * next position. On a plane it solves the height there (RefineActorGroundY); a
- * vertical hit that FindFirstGroundHit reports as a floor hands the actor to the swing
- * rotation state (event 0x13), anything else re-seats the actor's frame on the
- * plane and recomputes the slope acceleration (gravity less its component
- * along the normal) and the heading. Without ground it marks the kind
- * 0x8000. A rest check (small acceleration and speed, or a stop kind) or
- * leaving the 0x500 ground kind then launches the trail marker (event 0xA)
- * or falls back to AbandonGroundMovement, and the shared probe sweep closes the frame.
- */
-void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 dt) {
-    u8 *self = (u8 *) arg0;
-    u8 *obj = (u8 *) arg1;
-    Vec pos;
-    Vec delta;
-    f32 step;
-    f32 damp;
-    void *found;
-    GroundPlane *plane;
-
-    AdvanceAnimTimerAndEvaluate(arg0, dt);
-
-    step = 2.0f * dt;
-    ScaleAddVec(&pos, &arg1->moveVelocity, step, &arg0->pos);
-    ScaleAddVec(&arg1->moveVelocity, &arg1->moveAccel, step, &arg1->moveVelocity);
-    damp = 0.1f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
-    ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, damp);
-
-    found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &pos);
-    arg1->moveAccel.x = 0.0f;
-    arg1->moveAccel.y = 0.0f;
-    arg1->walkRequest = 0.0f;
-
-    plane = found;
-    if (plane != NULL) {
-        s32 band;
-
-        pos.y = -(plane->d + ((plane->normal.x * pos.x) + (plane->normal.z * pos.z))) / plane->normal.y;
-        band = RefineActorGroundY(arg0, arg1, &pos, arg1->rootPos.z);
-
-        if (band == 0x10) {
-            arg1->markerSfx = g_scene->octree->cachedKind;
-        } else {
-            arg1->markerSfx = 0;
-        }
-
-        if (band & 4) {
-            GroundProbe probe;
-
-            probe.pos = pos;
-            if (FindFirstGroundHit(&probe) & 2) {
-                arg0->pos = pos;
-                SubVecXZ(&pos, &arg0->pos, &arg1->prevPos);
-                if (NormalizeVec3(&pos) >= 1e-07f) {
-                    arg0->basisRow2 = pos;
-                    arg0->basisRow1 = g_unitAxes[1];
-                    CrossVec(&arg0->rot[2], &arg0->rot[1], &arg0->rot[0]);
-                    NormalizeVec3(&arg0->rot[0]);
-                }
-                SetMovementPose(arg0, 0x13);
-                UpdateSwingRotationMovementState(arg0, arg1, dt);
-                return;
-            }
-        }
-
-        arg0->pos = pos;
-        arg0->basisRow1 = plane->normal;
-        CrossVec(&arg0->rot[2], &plane->normal, &arg0->rot[0]);
-        NormalizeVec3(&arg0->rot[0]);
-        CrossVec(&arg0->rot[1], &arg0->rot[0], &arg0->rot[2]);
-        NormalizeVec3(&arg0->rot[2]);
-
-        pos.z = 0.0f;
-        pos.x = 0.0f;
-        pos.y = -9.81f;
-        {
-            /* Dead scratch - retail stores the projection but never reads it back. */
-            Vec proj;
-
-            RejectVec(&arg1->moveAccel, &proj, &pos, &arg0->rot[1]);
-        }
-
-        SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
-        if (NormalizeVec3(&delta) > 1e-07f) {
-            if (DotVec(&delta, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
-                arg1->unkF8.x = -delta.x;
-                arg1->unkF8.y = -delta.y;
-                arg1->unkF8.z = -delta.z;
-            } else {
-                arg1->unkF8 = delta;
-            }
-        }
-    } else {
-        arg1->markerSfx = 0x8000;
-    }
-
-    arg1->velocity = arg1->moveVelocity;
-
-    if ((arg1->markerSfx & 0xFF00) != 0x500) {
-        Mtx44 mtx;
-
-        /* Retail tests the absolute value of a constant here, so this jitter never fires. */
-        if (fabsf(0.5235988f) > 1e-07f) {
-            RotYToMtx44(mtx, 0.5235988f * (MTRandomFloat() - 0.5f));
-            RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
-        }
-        if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 0.5f, 1.0f)) {
-            AbandonGroundMovement(arg0, arg1);
-        }
-    } else {
-        if ((DotVec(&arg1->moveAccel, &arg1->moveAccel) < 1e-07f && DotVec(&arg1->moveVelocity, &arg1->moveVelocity) < 0.001f)
-            || (s8) (u8) arg1->markerSfx == 0x7F) {
-            AbandonGroundMovement(arg0, arg1);
-        }
-    }
-
-    ActorProbeTail(arg0, arg1);
-}
-
-#pragma inline_max_size(10000)
-
-#pragma inline_max_total_size(100000)
-
-/**
- * @note Address: 0x800151E8
- * @note Size: 0xA88
- * @note Match: 95.84% (fuzzy)
- *
- * The slope slide of movement kinds 26 and 29, the same ground follow as
- * UpdateGroundSlideMovementState: advance and damp the velocity, find the
- * plane under the next position, re-seat the frame on it (or hand over to the
- * swing rotation state on a floor hit, or mark the kind 0x8000 without
- * ground) and recompute the slope acceleration. What differs is the ending.
- * Kind 26 launches the trail marker (event 0xA) unless the ground kind is
- * already 0x300; kind 29, unless it is already 0x700, fires event 0x1C on a
- * 0x400 surface and otherwise launches the marker with a spread scaled by how
- * fast the actor is moving (capped at 1). Otherwise a rest check falls back to
- * AbandonGroundMovement. The probe sweep closes the frame, except for a kind-0x13 level
- * while the record's byte at +0x7B is 0x17.
- */
-void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 dt) {
-    u8 *self = (u8 *) arg0;
-    u8 *obj = (u8 *) arg1;
-    Vec pos;
-    Vec delta;
-    f32 step;
-    f32 damp;
-    void *found;
-    GroundPlane *plane;
-    u8 kind;
-    s32 surface;
-
-    AdvanceAnimTimerAndEvaluate(arg0, dt);
-
-    step = 2.0f * dt;
-    ScaleAddVec(&pos, &arg1->moveVelocity, step, &arg0->pos);
-    step = step / arg1->scale;
-    ScaleAddVec(&arg1->moveVelocity, &arg1->moveAccel, step, &arg1->moveVelocity);
-    damp = 0.1f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
-    ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, damp);
-
-    found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &pos);
-    arg1->moveAccel.x = 0.0f;
-    arg1->moveAccel.y = 0.0f;
-    arg1->walkRequest = 0.0f;
-
-    plane = found;
-    if (plane != NULL) {
-        s32 band;
-
-        pos.y = -(plane->d + ((plane->normal.x * pos.x) + (plane->normal.z * pos.z))) / plane->normal.y;
-        band = RefineActorGroundY(arg0, arg1, &pos, arg1->rootPos.z);
-
-        if (band == 0x10) {
-            arg1->markerSfx = g_scene->octree->cachedKind;
-        } else {
-            arg1->markerSfx = 0;
-        }
-
-        if (band & 4) {
-            GroundProbe probe;
-
-            probe.pos = pos;
-            if (FindFirstGroundHit(&probe) & 2) {
-                arg0->pos = pos;
-                SubVecXZ(&pos, &arg0->pos, &arg1->prevPos);
-                if (NormalizeVec3(&pos) >= 1e-07f) {
-                    arg0->basisRow2 = pos;
-                    arg0->basisRow1 = g_unitAxes[1];
-                    CrossVec(&arg0->rot[2], &arg0->rot[1], &arg0->rot[0]);
-                    NormalizeVec3(&arg0->rot[0]);
-                }
-                SetMovementPose(arg0, 0x13);
-                UpdateSwingRotationMovementState(arg0, arg1, dt);
-                return;
-            }
-        }
-
-        arg0->pos = pos;
-        arg0->basisRow1 = plane->normal;
-        CrossVec(&arg0->rot[2], &plane->normal, &arg0->rot[0]);
-        NormalizeVec3(&arg0->rot[0]);
-        CrossVec(&arg0->rot[1], &arg0->rot[0], &arg0->rot[2]);
-        NormalizeVec3(&arg0->rot[2]);
-
-        if (DotVec(&arg0->rot[1], &g_unitAxes[1]) <= 0.8944272f) {
-            /* Dead scratch - retail stores the projection but never reads it back. */
-            Vec proj;
-
-            pos.z = 0.0f;
-            pos.x = 0.0f;
-            pos.y = -9.81f * arg1->scale;
-            RejectVec(&arg1->moveAccel, &proj, &pos, &arg0->rot[1]);
-        }
-
-        SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
-        if (NormalizeVec3(&delta) > 1e-07f) {
-            if (DotVec(&delta, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
-                arg1->unkF8.x = -delta.x;
-                arg1->unkF8.y = -delta.y;
-                arg1->unkF8.z = -delta.z;
-            } else {
-                arg1->unkF8 = delta;
-            }
-        }
-    } else {
-        arg1->markerSfx = 0x8000;
-    }
-
-    arg1->velocity = arg1->moveVelocity;
-
-    kind = arg1->pose;
-    surface = arg1->markerSfx & 0xFF00;
-    if (kind == 0x1A && surface != 0x300) {
-        Mtx44 mtx;
-
-        /* Retail tests the absolute value of a constant here, so this jitter never fires. */
-        if (fabsf(0.0f) > 1e-07f) {
-            RotYToMtx44(mtx, 0.0f * (MTRandomFloat() - 0.5f));
-            RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
-        }
-        if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 0.5f, 1.0f)) {
-            AbandonGroundMovement(arg0, arg1);
-        }
-    } else if (kind == 0x1D && surface != 0x700) {
-        if (surface == 0x400) {
-            SetMovementPose(arg0, 0x1C);
-        } else {
-            f32 speed = ComputeDistance3D(&arg1->moveVelocity.x) / 6.0f;
-            Mtx44 mtx;
-
-            if (speed > 1.0f) {
-                speed = 1.0f;
-            }
-            if (fabsf(0.0f) > 1e-07f) {
-                RotYToMtx44(mtx, 0.0f * (MTRandomFloat() - 0.5f));
-                RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
-            }
-            if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 2.0f * speed, 1.0f)) {
-                AbandonGroundMovement(arg0, arg1);
-            }
-        }
-    } else {
-        f32 accelSq = DotVec(&arg1->moveAccel, &arg1->moveAccel);
-        f32 speedSq = DotVec(&arg1->moveVelocity, &arg1->moveVelocity);
-
-        if ((accelSq < 1e-07f && speedSq < 0.01f) || (s8) (u8) arg1->markerSfx == 0x7F) {
-            AbandonGroundMovement(arg0, arg1);
-        }
-    }
-
-    if ((s32) g_levelData->courseIndex != 0x13 || arg1->unk7B != 0x17) {
-        ActorProbeTail(arg0, arg1);
-    }
-}
-
-/* Looks `reach` ahead of `actor` along its aim for a scrolling surface and, if
- * the ground there is one, puts in `velocity` how fast it carries that
- * point, in the world. */
-static inline BOOL SampleScrollSurface(Actor *actor, RenderSlotExtraData *obj, f32 reach, Vec *velocity) {
-    Vec pos;
-    Actor *hit;
-    Actor *holder;
-    MotionNodeState *link;
-    GroundProbe probe;
-    AlignedMtx44 mtx;
-    Vec local;
-
-    ScaleAddVec(&pos, &obj->unkF8, reach, &actor->pos);
-    if (FindGroundHeightForActor(actor, obj, &pos, &hit) == 1 && (holder = hit->extraData) != NULL && holder->type == 8
-        && (link = holder->extraData)->kind == 24) {
-        probe.node = hit;
-        probe.pos = pos;
-        if (ProbeNodeGroundHeight(&probe) != 0 && GetScrollSurfaceVelocity(hit, link, &probe.local, probe.faceIndex, &local) != 0) {
-            BuildNodeLocalToWorldMtx(mtx.m, hit);
-            RotatePoint(velocity, &local, mtx.m);
-            return TRUE;
-        }
-    }
-    return FALSE;
-}
-
-/**
- * @note Address: 0x80015C70
- * @note Size: 0x7F8
- * @note Match: 98.47% (fuzzy)
- *
- * A movement state for an actor standing on a texture-scrolling surface (a
- * conveyor): the surface carries it. The node it stands on (`groundNode`, found
- * again from its position when the probe misses it) is asked how fast its
- * surface moves under the actor (GetScrollSurfaceVelocity), the actor's basis
- * turns onto the surface's normal and the same is done for the ground a tenth
- * ahead of the actor and a tenth behind it, along its aim. When any of them
- * is a scrolling surface the actor is moved by the mean of their velocities
- * and turned toward it, the aim follows how it has moved and, if it has no
- * sound yet, a looping one starts on the course's two scrolling planets.
- * With no such ground it is launched along its aim like a walker leaving the
- * ground (a random speed, its arc simulated and event 10 fired) and, if that
- * fails, put to the state that comes next with the sound released.
- *
- * NonMatching: every instruction matches but for stack offsets and register
- * numbering (retail packs the probes, matrices and vectors by size, with the
- * sampling position shared by the two lookahead probes).
- */
-void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
-    Actor *ground = obj->groundNode;
-    s32 count = 0;
-    f32 cosine;
-    Actor *holder;
-    Vec total;
-    Vec velocity;
-    Vec dir;
-    Vec axis;
-    AlignedMtx44 turn;
-    s32 launched;
-
-    if (obj->flags & RENDER_SLOT_POSE_SET) {
-        obj->flags &= ~RENDER_SLOT_POSE_SET;
-        obj->stateTime = 0.0f;
-    }
-    AdvanceAnimTimerAndEvaluate(actor, dt);
-    total.x = 0.0f;
-    total.y = 0.0f;
-    total.z = 0.0f;
-    if (ground != NULL) {
-        MotionNodeState *link;
-
-        holder = ground->extraData;
-        if (holder != NULL && holder->type == 8 && (link = holder->extraData)->kind == 24) {
-            GroundProbe probe;
-            s32 retried = 0;
-
-            probe.node = ground;
-            probe.pos = actor->pos;
-            while (TRUE) {
-                if (ProbeNodeGroundHeight(&probe) != 0) {
-                    if (GetScrollSurfaceVelocity(ground, link, &probe.local, probe.faceIndex, &velocity) != 0) {
-                        AlignedMtx44 mtx;
-
-                        BuildNodeLocalToWorldMtx(mtx.m, ground);
-                        RotatePoint(&total, &velocity, mtx.m);
-                        RotatePoint(&probe.normal, &probe.normal, mtx.m);
-                        cosine = DotVec(&actor->rot[1], &probe.normal);
-                        if (cosine < 0.99939084f) {
-                            CrossVec(&actor->rot[1], &probe.normal, &axis);
-                            NormalizeVec3(&axis);
-                            AxisAngleToMtx44(turn.m, &axis, GetReflectionAngle(cosine));
-                            TransformAndNormalizeVectors(turn.m, actor->rot, actor->rot, 3);
-                        }
-                        count = 1;
-                    }
-                    break;
-                }
-                if (retried != 0) {
-                    break;
-                }
-                retried = 1;
-                if (FindGroundHeightFromActorPos(actor, obj, &cosine, &ground) == 1 && (holder = ground->extraData) != NULL
-                    && holder->type == 8 && ground != obj->groundNode && (link = holder->extraData)->kind == 24) {
-                    obj->groundNode = ground;
-                    continue;
-                }
-                obj->groundNode = NULL;
+            case 4:
+                TouchMammothEventChild(hit, self, &pos);
+                hitNode = hit;
+                break;
+            default:
+                hitNode = hit;
                 break;
             }
         }
-        if (SampleScrollSurface(actor, obj, 0.1f, &velocity)) {
-            count++;
-            AddVecInPlace(&total, &velocity);
-        }
-        if (SampleScrollSurface(actor, obj, -0.1f, &velocity)) {
-            count++;
-            AddVecInPlace(&total, &velocity);
-        }
-        if (count > 0) {
-            ScaleAddVec(&actor->pos, &total, dt / (f32) count, &actor->pos);
-            NormalizeVec3(&total);
-            cosine = DotVec(&actor->rot[2], &total);
-            if (cosine < 0.99939084f) {
-                CrossVec(&actor->rot[2], &total, &axis);
-                NormalizeVec3(&axis);
-                AxisAngleToMtx44(turn.m, &axis, GetReflectionAngle(cosine));
-                TransformAndNormalizeVectors(turn.m, actor->rot, actor->rot, 3);
+
+        if (hitNode != NULL) {
+            s32 skip = 0;
+            int state = arg1->pose;
+
+            if (state == 8 || state == 7) {
+                skip = 1;
             }
-            SubVecXZ(&dir, &actor->pos, &obj->prevPos);
-            if (NormalizeVec3(&dir) > 1e-07f) {
-                if (DotVec(&dir, &actor->rot[2]) < 0.0f && obj->rootDelta.y < 0.0f) {
-                    obj->unkF8.x = -dir.x;
-                    obj->unkF8.y = -dir.y;
-                    obj->unkF8.z = -dir.z;
-                } else {
-                    obj->unkF8 = dir;
+
+            if (!skip) {
+                u32 flags = hitNode->flags;
+
+                if (flags & ACTOR_FLAG_STEPPABLE) {
+                    Vec out;
+
+                    if (TestVerticalProbeVsActor(hitNode, arg0, &pos, &out, 1.0f) != 0) {
+                        f32 span = hitNode->extentMax.y + hitNode->pos.y;
+
+                        if (pos.y >= span - 0.25f && pos.y < 0.25f + span) {
+                            arg1->contact = hitNode;
+                            {
+                                u8 *hit = (u8 *) arg1->contact; /* then the ground plane when there is no contact */
+
+                                if (hit == NULL) {
+                                    hit = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &arg0->pos);
+                                    if (hit != NULL) {
+                                        SeatActorOnGroundNode((Actor *) arg0, (Vec *) hit);
+                                    }
+                                } else {
+                                    SeatActorOnCachedGround((Actor *) arg0, (Actor *) hit);
+                                }
+                            }
+                            AbandonGroundMovement(arg0, arg1);
+                            return;
+                        }
+                    }
+                } else if (ACTOR_IS_WALL(flags)) {
+                    arg1->supportNode = hitNode;
+                    SetMovementPose(arg0, 0x17);
+                    return;
                 }
             }
-            RefineActorGroundY(actor, obj, &actor->pos, obj->rootPos.z);
-            if (obj->sfxEmitter == NULL) {
-                switch (GetCoursePlanetIndex()) {
-                case 2:
-                    obj->sfxEmitter = SpawnSfxEmitterActor(0x10A, actor, 120.0f);
-                    break;
-                case 3:
-                    obj->sfxEmitter = SpawnSfxEmitterActor(0xEE, actor, 120.0f);
-                    break;
+        } else {
+            AlignActorToMotion(arg0, arg1);
+
+            RefineActorGroundY(arg0, arg1, &pos, 0.0f);
+            if (arg0->pos.y < pos.y) {
+                arg0->pos.y = pos.y;
+            }
+        }
+    }
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x80018EF0
+ * @note Size: 0x2E4
+ * @note Match: 95.64% (fuzzy)
+ *
+ * The ball's state while it rolls along a surface that carries a texture
+ * animation. On entry (flag 0x800) it settles onto the node it touches,
+ * picks the course-mode sound state kept in the active player slot
+ * (slot + 0x84, mirrored to slot + 0x7B once the sound plays) and points the
+ * surface texture at the matching frame. Each frame it follows the ground
+ * (RefineActorGroundY); when that finds nothing it launches the trail marker from the
+ * actor's own record (event 0xD), and after the state timer (obj->0x10)
+ * passes 1.0f it hands off to event 4.
+ */
+void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+    u8 *obj = (u8 *) arg1;
+    u32 flags = arg1->flags;
+
+    if (flags & 0x800) {
+        PlayerState *slot;
+        s32 courseMode;
+
+        arg1->flags = flags & ~0x800;
+
+        {
+            Actor *hit = arg1->contact;
+
+            if (hit != NULL && (s32) hit->type == 0xC) {
+                DispatchActorHit(hit, arg0, &arg0->pos);
+            }
+        }
+
+        slot = &g_levelData->playerStates[g_levelData->activePlayer];
+        if (g_levelData->flags & 0x08000000) {
+            courseMode = -1;
+        } else {
+            courseMode = g_levelData->activeItem;
+        }
+        if (courseMode == 0xC) {
+            slot->nextColor = 7;
+        }
+
+        if (arg1->modelKind == 0xC) {
+            PlayerKindPreset *owner;
+
+            slot->preset.color = 3;
+            slot->nextColor = 3;
+            owner = arg1->preset;
+            if (owner != NULL) {
+                ApplyMovementTextureFrame(arg1, owner);
+            }
+        } else if (slot->nextColor != slot->preset.color) {
+            PlayerKindPreset *owner;
+
+            slot->preset.color = slot->nextColor;
+            PlaySfxAtPositionB(0x131 + ((u32) slot->nextColor > 3U), &arg0->pos, 100.0f);
+            owner = arg1->preset;
+            if (owner != NULL) {
+                ApplyMovementTextureFrame(arg1, owner);
+            }
+        }
+    }
+
+    AdvanceAnimTimerAndEvaluate(arg0, farg0);
+
+    if (RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z) == 0) {
+        RenderSlotExtraData *record = arg0->extraData;
+        MotionSweep *marker = record->sweep;
+
+        marker->angle = 0.0f;
+        marker->sideAccel = 0.0f;
+        NormalizeVec3Into(&marker->anchor, &arg0->rot[2]);
+        marker->origin = arg0->pos;
+        marker->speed = 0.0f;
+        record->unkF8 = marker->anchor;
+        record->poseRepeats = 0;
+        record->unk45 = record->preset->unk25 + ((MTRandomSmall() & 1) - 1);
+        record->prevPos = arg0->pos;
+
+        if (SimulateProjectileLanding(marker, &marker->landing, 1) != 0) {
+            CollectSweepHits(marker);
+            marker->pathCursor = 0;
+            SetMovementPose(arg0, 0xD);
+        }
+    }
+
+    arg1->unk10 = arg1->unk10 + farg0;
+    if (arg1->unk10 >= 1.0f) {
+        SetMovementPose(arg0, 4);
+    }
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x8001884C
+ * @note Size: 0x6A4
+ * @note Match: 95.52% (fuzzy)
+ *
+ * The movement state that walks the trajectory towards its last node while
+ * looking for a surface to land on. Each frame it steps the track cursor
+ * (the shared helper), moves the actor onto the node and sweeps the probe box
+ * (FindNodeHitBySweep); a hit on a steppable node ends the state with event 0x17.
+ * Without a hit it looks ahead along the next eight track nodes for a node
+ * whose box contains the point (TestPointVsActor). Finding one, it
+ * checks the vertical probe on the node the cursor will reach next: when
+ * that lands, the node becomes the contact and the actor's basis is turned
+ * onto the world up axis (event 0xE); otherwise any node that is neither
+ * kind 0xC nor kind 4 ends the state with event 0x17. With no node found at
+ * all, a cursor that has run off the end falls back to AbandonGroundMovement.
+ */
+void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+    u32 flags = arg1->flags;
+    s32 atEnd;
+    Vec *node;
+    Vec pos;
+    Actor *hitNode;
+
+    if (flags & 0x800) {
+        arg1->flags = flags & ~0x4800;
+    }
+
+    node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
+    pos = *node;
+    arg0->pos = pos;
+
+    EnsureProbeOffset(arg0, arg1);
+
+    {
+        Vec sweepStart;
+        Vec sweepEnd;
+        Actor *swept;
+
+        AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
+        AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
+
+        if (FindNodeHitBySweep((Actor *) arg0, &swept, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+            switch (swept->treeState) {
+            case 12: {
+                s32 r = DispatchActorHit((Actor *) swept, arg0, &pos);
+                u8 sub = swept->subtype;
+
+                if ((sub == 2 || sub == 0x13) && r == 2) {
+                    hitNode = NULL;
+                } else {
+                    hitNode = swept;
+                }
+                break;
+            }
+            case 4:
+                TouchMammothEventChild(swept, arg0, &pos);
+                hitNode = swept;
+                break;
+            default:
+                hitNode = swept;
+                break;
+            }
+        } else {
+            hitNode = NULL;
+        }
+    }
+
+    if (hitNode != NULL) {
+        s32 skip = 0;
+        u8 state = arg1->pose;
+
+        if (state == 8 || state == 7) {
+            skip = 1;
+        }
+
+        if (!skip && ACTOR_IS_PROBED_SOLID(hitNode->flags)) {
+            arg1->supportNode = hitNode;
+            SetMovementPose(arg0, 0x17);
+        }
+        return;
+    }
+
+    {
+        MotionSweep *track = arg1->sweep;
+        Actor *found = FindSolidNodeAlongPathAhead(arg0, arg1, 8);
+
+        if (found != NULL) {
+            if (found->flags & ACTOR_FLAG_STEPPABLE) {
+                u32 next = track->pathCursor + 8;
+                void *candidate;
+                Vec point;
+                Vec out;
+
+                if ((s32) next >= track->pathCount) {
+                    next = track->pathCount - 1;
+                }
+                candidate = GetIndexedElement(track->path, next);
+                EnsureProbeOffset(arg0, arg1);
+                AddVec(&point, &arg1->probeOffset, (Vec *) candidate);
+
+                if (TestVerticalProbeVsActor(found, arg0, &point, &out, 1.0f) != 0) {
+                    arg1->supportNode = (Actor *) found;
+                    arg1->contact = NULL;
+                    StandUpright(arg0);
+                    SetMovementPose(arg0, 0xE);
+                }
+            }
+
+            {
+                u8 kind = found->type;
+
+                if (kind != 0xC && kind != 4) {
+                    arg1->supportNode = (Actor *) found;
+                    SetMovementPose(arg0, 0x17);
                 }
             }
             return;
         }
     }
-    obj->groundNode = NULL;
-    if (fabsf(0.0f) > 1e-07f) {
-        AlignedMtx44 yaw;
 
-        RotYToMtx44(yaw.m, 0.0f * (MTRandomFloat() - 0.5f));
-        RotatePoint(&obj->unkF8, &obj->unkF8, yaw.m);
-    }
-    {
-        f32 pace = MTRandomFloat();
-        MotionSweep *sweep = obj->sweep;
-
-        sweep->angle = -1.0471976f;
-        sweep->speed = CalcProjectileSpeed(1.0f * pace + 2.0f, -1.0471976f, obj->scale);
-        sweep->anchor = obj->unkF8;
-        sweep->origin = actor->pos;
-        sweep->sideAccel = 0.0f;
-        if (SimulateProjectileLanding(sweep, &sweep->landing, 0) != 0) {
-            CollectSweepHits(sweep);
-            launched = 1;
-            sweep->pathCursor = 0;
-        } else {
-            launched = 0;
-        }
-    }
-    if (launched != 0) {
-        SetMovementPose(actor, 0xA);
-        launched = 1;
-    } else {
-        launched = 0;
-    }
-    if (launched == 0) {
-        AbandonGroundMovement(actor, obj);
-        if (obj->sfxEmitter != NULL) {
-            ReleasePoolNode(actor->poolBackLink, obj->sfxEmitter);
-            obj->sfxEmitter = NULL;
-        }
+    if (atEnd) {
+        AbandonGroundMovement(arg0, arg1);
     }
 }
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
 
 #pragma inline_max_size(10000)
-
 #pragma inline_max_total_size(100000)
+/* FindFirstGroundHit's own real body (0x800AFFB4-0x800B0380, still
+ * undecompiled, out of this pass's scope) immediately overwrites its
+ * incoming r4 with g_scene without ever reading it - confirmed
+ * via this project's own ground-truth disasm of FindFirstGroundHit itself,
+ * not just inferred from a call site. Real canonical signature is
+ * 3-arg (game/FindFirstGroundHit.h); this file's 2 call sites are 2-arg-only
+ * (no 3rd register confirmed live), so the middle unused param is
+ * filled with 0. */
 
 /**
- * @note Address: 0x80016468
- * @note Size: 0x674
- * @note Match: 94.22% (fuzzy)
+ * @note Address: 0x80018320
+ * @note Size: 0x52C
+ * @note Match: 93.79% (fuzzy)
  *
- * The movement state that follows the trajectory while the frame counter
- * (obj->0xB8) is past 0x1D2, a sibling of UpdateLaunchTrajectoryMovementState.
- * Past the threshold: on the first frame (flag 0x800) it re-seeks the track
- * cursor to the nearest node at or below the actor's height and plays the
- * entry sound for the current course mode; then it walks the track one step
- * with the shared cursor helper, turns the heading onto the segment it landed
- * on, and past 0x258 hands off to event 0xC. Before the threshold it blends
- * the position along the two basis vectors and creeps the cursor forward
- * while the next node is closer. Both paths end in the shared probe sweep.
+ * Swing-trajectory cluster's shared "commit a hit reaction, maybe spawn a
+ * swing-trail marker or hand off to UpdateSwingRotationMovementState"
+ * helper (game/UpdateGroundLedgeProbeMovementState.c/
+ * game/UpdateHoleCompletionMovementState.c/
+ * game/UpdateSwingTrajectoryMovementState.c's own real caller). Runs
+ * FindFirstGroundHit (out of scope, still undecompiled) against `self`'s own
+ * position to classify it against the level's lean-node graph; if bit
+ * 0x2 isn't set in the result, does nothing further and returns 0.
+ *
+ * Otherwise turns the actor to face away from prevPos in the XZ plane,
+ * upright, with rot[0] = up x forward. When it is too close to prevPos for
+ * a heading it keeps its current forward (flipped in XZ for pose 0x17 with
+ * flag 0x10) and squares up rot[0] and rot[2] against the Y axis instead.
+ *
+ * Then, if the hit node FindFirstGroundHit found has its own 0x1000 flag set
+ * and the companion object's own linked node (`obj->0x118`) doesn't
+ * already have flag 0x2 set (and the level isn't in the final-hole
+ * "sunk" dispatch state), either bumps the "no-progress" shot counter
+ * (`obj->0x7e`) toward a give-up bailout (event 0xe, once it exceeds
+ * 4) or fires 2 hazard marker callbacks plus a fade-out trail-marker
+ * re-aim (`StartSparkleBurst`/`GetStickWorldDirection`, falling back to a fixed-angle
+ * `RotYToMtx44`/`RotatePoint` re-aim when that fails) before
+ * re-deriving a swing-duration bound (FindFirstGroundHit's 2nd, differently-
+ * shaped call, same case-1/2/3/default bound select as
+ * game/UpdateYWindowMovementState.c's own sibling block) and spawning
+ * a splash/impact hit-reaction node into `obj->0x110` (CalcProjectileSpeed
+ * duration, SimulateProjectileLanding probe, CollectSweepHits spawn, SetMovementPose event
+ * 0xB, InitRumbleChannelPattern) - same shared shape as
+ * game/UpdateGroundProbeMovementState.c's own sibling block. Returns 2.
+ *
+ * If that whole condition is false, instead fires event 0x13 and hands
+ * off entirely to UpdateSwingRotationMovementState, returning 1.
+ *
+ * NonMatching: register allocation and scheduling around the two
+ * GroundProbe locals passed to FindFirstGroundHit.
  */
-void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
+    s32 flags;
+    GroundProbe probe;
 
-    AdvanceAnimTimerAndEvaluate(arg0, farg0);
+    probe.pos = actor->pos;
+    flags = FindFirstGroundHit(&probe);
 
-    if ((u32) arg1->animTime >= 0x1D2U) {
-        if ((s32) arg1->flags & 0x800) {
-            MotionSweep *track = arg1->sweep;
-            IndexedElementArray *trackDesc = track->path;
-            s32 idx = track->pathCursor;
-            Vec *node = (Vec *) trackDesc->data + idx;
-            s32 bestIdx = -1;
-            f32 bestDist = -FLT_MAX;
-            f32 y = arg0->pos.y;
-            f32 bound;
-            s32 modeFlags;
-            s32 sfx;
+    if (!(flags & 2)) {
+        return 0;
+    }
 
-            arg1->flags &= ~0x800;
+    {
+        Vec delta;
 
-            while ((bound = node->y - y) < 0.0f) {
-                if (bound >= bestDist) {
-                    bestIdx = idx;
-                    bestDist = bound;
-                }
-                idx += 4;
-                node += 4;
-                if (idx >= track->pathCount) {
-                    if (bestIdx >= 0) {
-                        idx = bestIdx;
-                    }
-                    break;
-                }
+        SubVecXZ(&delta, &actor->pos, &obj->prevPos);
+        if (NormalizeVec3(&delta) >= 1e-07f) {
+            actor->rot[2] = delta;
+            actor->rot[1] = g_unitAxes[1];
+            CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
+            NormalizeVec3(&actor->rot[0]);
+        } else {
+            if ((obj->pose == 0x17) && (obj->flags & 0x10)) {
+                actor->rot[2].x = -actor->rot[2].x;
+                actor->rot[2].z = -actor->rot[2].z;
             }
-            track->pathCursor = (u16) idx;
+            CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
+            NormalizeVec3(&actor->rot[0]);
 
-            modeFlags = (s32) g_levelData->flags;
-            if (modeFlags & 0x80) {
-                sfx = 0x146;
-            } else {
-                sfx = 0x145;
-                if (modeFlags & 0x100) {
-                    sfx = 0x147;
-                }
-            }
-            PlaySfxAtPositionB(sfx, &arg0->pos, 100.0f);
-        }
-
-        {
-            s32 atEnd;
-            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
-
-            arg0->pos = *node;
-            AlignActorToMotion(arg0, arg1);
-        }
-
-        if ((u32) arg1->animTime >= 0x258U) {
-            SetMovementPose(arg0, 0xC);
-        }
-    } else {
-        ScaleAddVec(&arg0->pos, &arg0->rot[2], arg1->rootDelta.y, &arg0->pos);
-        RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
-
-        {
-            MotionSweep *track = arg1->sweep;
-            u16 cursor = track->pathCursor;
-            u16 count = track->pathCount;
-            u8 *cand = track->path->data;
-            s32 idx;
-            f32 best = 3.4028235e+38f;
-
-            for (idx = cursor; idx < count; idx++) {
-                f32 distSq = SquareDistVec((Vec *) cand, &arg0->pos);
-
-                if (distSq >= best) {
-                    break;
-                }
-                best = distSq;
-            }
-
-            idx--;
-            if (idx > track->pathCursor) {
-                track->pathCursor = (u16) idx;
-            }
+            actor->rot[1] = g_unitAxes[1];
+            CrossVec(&actor->rot[0], &g_unitAxes[1], &actor->rot[2]);
+            NormalizeVec3(&actor->rot[2]);
         }
     }
 
-    ActorProbeTail(arg0, arg1);
-}
+    if ((probe.platformNode->flags & 0x1000) && !(obj->preset->unk26 & 2)) {
+        s32 dispatch;
 
+        if (g_levelData->flags & 0x08000000) {
+            dispatch = -1;
+        } else {
+            dispatch = g_levelData->activeItem;
+        }
+
+        if (dispatch != 0xa) {
+            u8 bounces = obj->lavaBounces + 1;
+            obj->lavaBounces = bounces;
+
+            if (bounces > 4) {
+                g_levelData->flags &= ~0x04000000;
+                g_levelData->flags |= 0x20;
+                PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
+                SetMovementPose(actor, 0xe);
+            } else {
+                s32 band;
+                f32 bound;
+                MotionSweep *marker;
+                f32 dur;
+
+                PlaySfxAtPositionB(0x14d, &actor->pos, 100.0f);
+                PlaySfxAtPositionB(0xf4, &actor->pos, 100.0f);
+                g_levelData->flags |= 0x04000000;
+                StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
+
+                {
+                    Vec aim;
+                    if (GetStickWorldDirection(&aim) != 0) {
+                        obj->unkF8 = aim;
+                    } else {
+                        Mtx44 mtx;
+                        RotYToMtx44(mtx, 1.5707964f * (MTRandomFloat() - 0.5f));
+                        RotatePoint(&obj->unkF8, &obj->unkF8, mtx);
+                    }
+                }
+
+                {
+                    GroundProbe probe2;
+                    probe2.pos = actor->pos;
+                    band = FindFirstGroundHit(&probe2);
+
+                    switch (band) {
+                    case 1:
+                        bound = probe2.floorY;
+                        break;
+                    case 2:
+                        bound = probe2.ceilY;
+                        break;
+                    case 3:
+                        bound = probe2.ceilY;
+                        if (!((bound - actor->pos.y) < 0.6f)) {
+                            bound = probe2.floorY;
+                        }
+                        break;
+                    default:
+                        bound = actor->pos.y;
+                        break;
+                    }
+                }
+
+                if (actor->pos.y < bound) {
+                    actor->pos.y = bound;
+                }
+
+                dur = CalcProjectileSpeed(2.0f + MTRandomFloat(), -1.0471976f, obj->scale);
+                marker = obj->sweep;
+                marker->angle = -1.0471976f;
+                marker->speed = dur;
+                marker->anchor = obj->unkF8;
+                marker->origin = actor->pos;
+                marker->sideAccel = 0.0f;
+
+                if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
+                    CollectSweepHits(marker);
+                    marker->pathCursor = 0;
+
+                    SetMovementPose(actor, 0xb);
+                    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+                        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                    }
+                    {
+                        int rumbleIdx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+                        if (rumbleIdx >= 0) {
+                            InitRumbleChannelPattern(g_padRumbleChannels, rumbleIdx, 7650.0f, 970.0f, 255.0f, 0.0f);
+                        }
+                    }
+                }
+            }
+
+            return 2;
+        }
+    }
+
+    SetMovementPose(actor, 0x13);
+    UpdateSwingRotationMovementState(actor, obj, farg0);
+    return 1;
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
@@ -3229,871 +5183,383 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
         }
     }
 }
-
-/* FindFirstGroundHit's own real body (0x800AFFB4-0x800B0380, still
- * undecompiled, out of this pass's scope) immediately overwrites its
- * incoming r4 with g_scene without ever reading it - confirmed
- * via this project's own ground-truth disasm of FindFirstGroundHit itself,
- * not just inferred from a call site. Real canonical signature is
- * 3-arg (game/FindFirstGroundHit.h); this file's 2 call sites are 2-arg-only
- * (no 3rd register confirmed live), so the middle unused param is
- * filled with 0. */
-
-/**
- * @note Address: 0x80018320
- * @note Size: 0x52C
- * @note Match: 93.79% (fuzzy)
- *
- * Swing-trajectory cluster's shared "commit a hit reaction, maybe spawn a
- * swing-trail marker or hand off to UpdateSwingRotationMovementState"
- * helper (game/UpdateGroundLedgeProbeMovementState.c/
- * game/UpdateHoleCompletionMovementState.c/
- * game/UpdateSwingTrajectoryMovementState.c's own real caller). Runs
- * FindFirstGroundHit (out of scope, still undecompiled) against `self`'s own
- * position to classify it against the level's lean-node graph; if bit
- * 0x2 isn't set in the result, does nothing further and returns 0.
- *
- * Otherwise turns the actor to face away from prevPos in the XZ plane,
- * upright, with rot[0] = up x forward. When it is too close to prevPos for
- * a heading it keeps its current forward (flipped in XZ for pose 0x17 with
- * flag 0x10) and squares up rot[0] and rot[2] against the Y axis instead.
- *
- * Then, if the hit node FindFirstGroundHit found has its own 0x1000 flag set
- * and the companion object's own linked node (`obj->0x118`) doesn't
- * already have flag 0x2 set (and the level isn't in the final-hole
- * "sunk" dispatch state), either bumps the "no-progress" shot counter
- * (`obj->0x7e`) toward a give-up bailout (event 0xe, once it exceeds
- * 4) or fires 2 hazard marker callbacks plus a fade-out trail-marker
- * re-aim (`StartSparkleBurst`/`GetStickWorldDirection`, falling back to a fixed-angle
- * `RotYToMtx44`/`RotatePoint` re-aim when that fails) before
- * re-deriving a swing-duration bound (FindFirstGroundHit's 2nd, differently-
- * shaped call, same case-1/2/3/default bound select as
- * game/UpdateYWindowMovementState.c's own sibling block) and spawning
- * a splash/impact hit-reaction node into `obj->0x110` (CalcProjectileSpeed
- * duration, SimulateProjectileLanding probe, CollectSweepHits spawn, SetMovementPose event
- * 0xB, InitRumbleChannelPattern) - same shared shape as
- * game/UpdateGroundProbeMovementState.c's own sibling block. Returns 2.
- *
- * If that whole condition is false, instead fires event 0x13 and hands
- * off entirely to UpdateSwingRotationMovementState, returning 1.
- *
- * NonMatching: register allocation and scheduling around the two
- * GroundProbe locals passed to FindFirstGroundHit.
- */
-s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
-    s32 flags;
-    GroundProbe probe;
-
-    probe.pos = actor->pos;
-    flags = FindFirstGroundHit(&probe);
-
-    if (!(flags & 2)) {
-        return 0;
-    }
-
-    {
-        Vec delta;
-
-        SubVecXZ(&delta, &actor->pos, &obj->prevPos);
-        if (NormalizeVec3(&delta) >= 1e-07f) {
-            actor->rot[2] = delta;
-            actor->rot[1] = g_unitAxes[1];
-            CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
-            NormalizeVec3(&actor->rot[0]);
-        } else {
-            if ((obj->pose == 0x17) && (obj->flags & 0x10)) {
-                actor->rot[2].x = -actor->rot[2].x;
-                actor->rot[2].z = -actor->rot[2].z;
-            }
-            CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
-            NormalizeVec3(&actor->rot[0]);
-
-            actor->rot[1] = g_unitAxes[1];
-            CrossVec(&actor->rot[0], &g_unitAxes[1], &actor->rot[2]);
-            NormalizeVec3(&actor->rot[2]);
-        }
-    }
-
-    if ((probe.platformNode->flags & 0x1000) && !(obj->preset->unk26 & 2)) {
-        s32 dispatch;
-
-        if (g_levelData->flags & 0x08000000) {
-            dispatch = -1;
-        } else {
-            dispatch = g_levelData->activeItem;
-        }
-
-        if (dispatch != 0xa) {
-            u8 bounces = obj->lavaBounces + 1;
-            obj->lavaBounces = bounces;
-
-            if (bounces > 4) {
-                g_levelData->flags &= ~0x04000000;
-                g_levelData->flags |= 0x20;
-                PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
-                SetMovementPose(actor, 0xe);
-            } else {
-                s32 band;
-                f32 bound;
-                MotionSweep *marker;
-                f32 dur;
-
-                PlaySfxAtPositionB(0x14d, &actor->pos, 100.0f);
-                PlaySfxAtPositionB(0xf4, &actor->pos, 100.0f);
-                g_levelData->flags |= 0x04000000;
-                StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
-
-                {
-                    Vec aim;
-                    if (GetStickWorldDirection(&aim) != 0) {
-                        obj->unkF8 = aim;
-                    } else {
-                        Mtx44 mtx;
-                        RotYToMtx44(mtx, 1.5707964f * (MTRandomFloat() - 0.5f));
-                        RotatePoint(&obj->unkF8, &obj->unkF8, mtx);
-                    }
-                }
-
-                {
-                    GroundProbe probe2;
-                    probe2.pos = actor->pos;
-                    band = FindFirstGroundHit(&probe2);
-
-                    switch (band) {
-                    case 1:
-                        bound = probe2.floorY;
-                        break;
-                    case 2:
-                        bound = probe2.ceilY;
-                        break;
-                    case 3:
-                        bound = probe2.ceilY;
-                        if (!((bound - actor->pos.y) < 0.6f)) {
-                            bound = probe2.floorY;
-                        }
-                        break;
-                    default:
-                        bound = actor->pos.y;
-                        break;
-                    }
-                }
-
-                if (actor->pos.y < bound) {
-                    actor->pos.y = bound;
-                }
-
-                dur = CalcProjectileSpeed(2.0f + MTRandomFloat(), -1.0471976f, obj->scale);
-                marker = obj->sweep;
-                marker->angle = -1.0471976f;
-                marker->speed = dur;
-                marker->anchor = obj->unkF8;
-                marker->origin = actor->pos;
-                marker->sideAccel = 0.0f;
-
-                if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
-                    CollectSweepHits(marker);
-                    marker->pathCursor = 0;
-
-                    SetMovementPose(actor, 0xb);
-                    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
-                    }
-                    {
-                        int rumbleIdx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
-                        if (rumbleIdx >= 0) {
-                            InitRumbleChannelPattern(g_padRumbleChannels, rumbleIdx, 7650.0f, 970.0f, 255.0f, 0.0f);
-                        }
-                    }
-                }
-            }
-
-            return 2;
-        }
-    }
-
-    SetMovementPose(actor, 0x13);
-    UpdateSwingRotationMovementState(actor, obj, farg0);
-    return 1;
-}
-
-/* Looks along the next `span` points of the actor's sweep path for a solid
- * node among those the sweep touched that the probe point (path point plus
- * probe offset) lies inside. Returns the first one found, or NULL. */
-static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, RenderSlotExtraData *obj, s32 span) {
-    MotionSweep *track = obj->sweep;
-    u16 cursor = track->pathCursor;
-    u16 count = track->pathCount;
-    s32 last = cursor + span;
-
-    if (last >= (s32) count) {
-        last = count - 1;
-    }
-
-    for (; (s32) cursor <= last; cursor++) {
-        void *candidate = GetIndexedElement(track->path, cursor);
-        Vec probePoint;
-        Actor *node;
-
-        EnsureProbeOffset(actor, obj);
-        AddVec(&probePoint, &obj->probeOffset, (Vec *) candidate);
-
-        for (node = track->touchedNodes; node != NULL; node = node->resultNext) {
-            if ((node->flags & ACTOR_FLAG_SOLID) &&
-                TestPointVsActor(actor, node, &probePoint, obj->modelScale) != 0) {
-                return node;
-            }
-        }
-    }
-    return NULL;
-}
-
-/**
- * @note Address: 0x8001884C
- * @note Size: 0x6A4
- * @note Match: 95.52% (fuzzy)
- *
- * The movement state that walks the trajectory towards its last node while
- * looking for a surface to land on. Each frame it steps the track cursor
- * (the shared helper), moves the actor onto the node and sweeps the probe box
- * (FindNodeHitBySweep); a hit on a steppable node ends the state with event 0x17.
- * Without a hit it looks ahead along the next eight track nodes for a node
- * whose box contains the point (TestPointVsActor). Finding one, it
- * checks the vertical probe on the node the cursor will reach next: when
- * that lands, the node becomes the contact and the actor's basis is turned
- * onto the world up axis (event 0xE); otherwise any node that is neither
- * kind 0xC nor kind 4 ends the state with event 0x17. With no node found at
- * all, a cursor that has run off the end falls back to AbandonGroundMovement.
- */
-void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u32 flags = arg1->flags;
-    s32 atEnd;
-    Vec *node;
-    Vec pos;
-    Actor *hitNode;
-
-    if (flags & 0x800) {
-        arg1->flags = flags & ~0x4800;
-    }
-
-    node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
-    pos = *node;
-    arg0->pos = pos;
-
-    EnsureProbeOffset(arg0, arg1);
-
-    {
-        Vec sweepStart;
-        Vec sweepEnd;
-        Actor *swept;
-
-        AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-        AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-
-        if (FindNodeHitBySweep((Actor *) arg0, &swept, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-            switch (swept->treeState) {
-            case 12: {
-                s32 r = DispatchActorHit((Actor *) swept, arg0, &pos);
-                u8 sub = swept->subtype;
-
-                if ((sub == 2 || sub == 0x13) && r == 2) {
-                    hitNode = NULL;
-                } else {
-                    hitNode = swept;
-                }
-                break;
-            }
-            case 4:
-                TouchMammothEventChild(swept, arg0, &pos);
-                hitNode = swept;
-                break;
-            default:
-                hitNode = swept;
-                break;
-            }
-        } else {
-            hitNode = NULL;
-        }
-    }
-
-    if (hitNode != NULL) {
-        s32 skip = 0;
-        u8 state = arg1->pose;
-
-        if (state == 8 || state == 7) {
-            skip = 1;
-        }
-
-        if (!skip && ACTOR_IS_PROBED_SOLID(hitNode->flags)) {
-            arg1->supportNode = hitNode;
-            SetMovementPose(arg0, 0x17);
-        }
-        return;
-    }
-
-    {
-        MotionSweep *track = arg1->sweep;
-        Actor *found = FindSolidNodeAlongPathAhead(arg0, arg1, 8);
-
-        if (found != NULL) {
-            if (found->flags & ACTOR_FLAG_STEPPABLE) {
-                u32 next = track->pathCursor + 8;
-                void *candidate;
-                Vec point;
-                Vec out;
-
-                if ((s32) next >= track->pathCount) {
-                    next = track->pathCount - 1;
-                }
-                candidate = GetIndexedElement(track->path, next);
-                EnsureProbeOffset(arg0, arg1);
-                AddVec(&point, &arg1->probeOffset, (Vec *) candidate);
-
-                if (TestVerticalProbeVsActor(found, arg0, &point, &out, 1.0f) != 0) {
-                    arg1->supportNode = (Actor *) found;
-                    arg1->contact = NULL;
-                    StandUpright(arg0);
-                    SetMovementPose(arg0, 0xE);
-                }
-            }
-
-            {
-                u8 kind = found->type;
-
-                if (kind != 0xC && kind != 4) {
-                    arg1->supportNode = (Actor *) found;
-                    SetMovementPose(arg0, 0x17);
-                }
-            }
-            return;
-        }
-    }
-
-    if (atEnd) {
-        AbandonGroundMovement(arg0, arg1);
-    }
-}
-
-/* Points the movement texture's cache entry at the frame the record's
- * current texture offset (obj->0xE0) puts the owner's base frame on. */
-static inline void ApplyMovementTextureFrame(RenderSlotExtraData *obj, PlayerKindPreset *owner) {
-    DrawItemList *tex = GetTextureCacheSlot(g_renderState.texBindingCache, obj->link->recordTable[2]->firstPrimitive.textureId);
-
-    if (tex != NULL && tex->itemCount != 0) {
-        tex->items->unk8 = (u16) (owner->color + obj->unkE0);
-    }
-}
-
-/**
- * @note Address: 0x80018EF0
- * @note Size: 0x2E4
- * @note Match: 95.64% (fuzzy)
- *
- * The ball's state while it rolls along a surface that carries a texture
- * animation. On entry (flag 0x800) it settles onto the node it touches,
- * picks the course-mode sound state kept in the active player slot
- * (slot + 0x84, mirrored to slot + 0x7B once the sound plays) and points the
- * surface texture at the matching frame. Each frame it follows the ground
- * (RefineActorGroundY); when that finds nothing it launches the trail marker from the
- * actor's own record (event 0xD), and after the state timer (obj->0x10)
- * passes 1.0f it hands off to event 4.
- */
-void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *obj = (u8 *) arg1;
-    u32 flags = arg1->flags;
-
-    if (flags & 0x800) {
-        PlayerState *slot;
-        s32 courseMode;
-
-        arg1->flags = flags & ~0x800;
-
-        {
-            Actor *hit = arg1->contact;
-
-            if (hit != NULL && (s32) hit->type == 0xC) {
-                DispatchActorHit(hit, arg0, &arg0->pos);
-            }
-        }
-
-        slot = &g_levelData->playerStates[g_levelData->activePlayer];
-        if (g_levelData->flags & 0x08000000) {
-            courseMode = -1;
-        } else {
-            courseMode = g_levelData->activeItem;
-        }
-        if (courseMode == 0xC) {
-            slot->nextColor = 7;
-        }
-
-        if (arg1->modelKind == 0xC) {
-            PlayerKindPreset *owner;
-
-            slot->preset.color = 3;
-            slot->nextColor = 3;
-            owner = arg1->preset;
-            if (owner != NULL) {
-                ApplyMovementTextureFrame(arg1, owner);
-            }
-        } else if (slot->nextColor != slot->preset.color) {
-            PlayerKindPreset *owner;
-
-            slot->preset.color = slot->nextColor;
-            PlaySfxAtPositionB(0x131 + ((u32) slot->nextColor > 3U), &arg0->pos, 100.0f);
-            owner = arg1->preset;
-            if (owner != NULL) {
-                ApplyMovementTextureFrame(arg1, owner);
-            }
-        }
-    }
-
-    AdvanceAnimTimerAndEvaluate(arg0, farg0);
-
-    if (RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z) == 0) {
-        RenderSlotExtraData *record = arg0->extraData;
-        MotionSweep *marker = record->sweep;
-
-        marker->angle = 0.0f;
-        marker->sideAccel = 0.0f;
-        NormalizeVec3Into(&marker->anchor, &arg0->rot[2]);
-        marker->origin = arg0->pos;
-        marker->speed = 0.0f;
-        record->unkF8 = marker->anchor;
-        record->poseRepeats = 0;
-        record->unk45 = record->preset->unk25 + ((MTRandomSmall() & 1) - 1);
-        record->prevPos = arg0->pos;
-
-        if (SimulateProjectileLanding(marker, &marker->landing, 1) != 0) {
-            CollectSweepHits(marker);
-            marker->pathCursor = 0;
-            SetMovementPose(arg0, 0xD);
-        }
-    }
-
-    arg1->unk10 = arg1->unk10 + farg0;
-    if (arg1->unk10 >= 1.0f) {
-        SetMovementPose(arg0, 4);
-    }
-}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
 
 #pragma inline_max_size(10000)
-
 #pragma inline_max_total_size(100000)
-
 /**
- * @note Address: 0x800191D4
- * @note Size: 0x15E4
- * @note Match: 94.21% (fuzzy)
+ * @note Address: 0x80016468
+ * @note Size: 0x674
+ * @note Match: 94.22% (fuzzy)
  *
- * Movement state of a walker swinging along a trajectory. Anim 15 is the
- * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
- * as UpdateSwingRotationMovementState does), spawns sparks at the segment
- * midpoint while the counter runs, and at the end either launches the
- * walker along a new motion sweep or steps it by its root motion. Anim 5
- * follows the track cursor and, at the track's end, seats the walker on
- * the cached or nearest ground node and fires the event picked by the
- * marker's sound group. Both fall into the shared sweep-collision tail,
- * which probes the track position (`pos`, kept as a local so the tail and
- * the final RefineActorGroundY use the same point) against the node hit.
- *
- * NonMatching: the frame is 0x20 larger than retail's and the
- * callee-saved register assignment differs.
+ * The movement state that follows the trajectory while the frame counter
+ * (obj->0xB8) is past 0x1D2, a sibling of UpdateLaunchTrajectoryMovementState.
+ * Past the threshold: on the first frame (flag 0x800) it re-seeks the track
+ * cursor to the nearest node at or below the actor's height and plays the
+ * entry sound for the current course mode; then it walks the track one step
+ * with the shared cursor helper, turns the heading onto the segment it landed
+ * on, and past 0x258 hands off to event 0xC. Before the threshold it blends
+ * the position along the two basis vectors and creeps the cursor forward
+ * while the next node is closer. Both paths end in the shared probe sweep.
  */
-void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
-    u8 *obj = (u8 *) arg1;
-    Vec pos;
+void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
 
-    if (arg1->flags & 0x800) {
-        arg1->flags &= ~0x828;
-        arg1->unk45 = 0;
-        arg1->unk46 = 0;
-    }
+    AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
-    switch (arg1->animIndex) {
-    case 15: {
-        AdvanceAnimTimerAndEvaluate(arg0, farg0);
-
-        if (arg1->unk46 == 0 && (u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk10) {
-            arg1->unk46 = 1;
-            arg1->unk47 = 3;
-        }
-
-        if (arg1->unk47 != 0) {
-            ShapeRecord *p2;
-            Vec mid;
+    if ((u32) arg1->animTime >= 0x1D2U) {
+        if ((s32) arg1->flags & 0x800) {
+            MotionSweep *track = arg1->sweep;
+            IndexedElementArray *trackDesc = track->path;
+            s32 idx = track->pathCursor;
+            Vec *node = (Vec *) trackDesc->data + idx;
+            s32 bestIdx = -1;
+            f32 bestDist = -FLT_MAX;
+            f32 y = arg0->pos.y;
             f32 bound;
-            s32 band;
-            GroundProbe probe;
+            s32 modeFlags;
+            s32 sfx;
 
-            arg1->unk47 -= 1;
+            arg1->flags &= ~0x800;
 
-            p2 = arg1->link->recordTable[0];
-            MidpointVec(&mid, &p2->min, &p2->max);
-            mid.z = (mid.z + p2->max.z) * 0.5f;
-
-            {
-                Mtx44 mtx;
-                BuildNodeLocalToWorldMtx(mtx, arg0);
-                TransformPoint(&mid, &mid, mtx);
-            }
-
-            probe.pos = mid;
-            band = FindFirstGroundHit(&probe);
-            switch (band) {
-            case 1:
-                bound = probe.floorY;
-                break;
-            case 2:
-                bound = probe.ceilY;
-                break;
-            case 3:
-                bound = probe.ceilY;
-                if (!((bound - mid.y) < 0.6f)) {
-                    bound = probe.floorY;
+            while ((bound = node->y - y) < 0.0f) {
+                if (bound >= bestDist) {
+                    bestIdx = idx;
+                    bestDist = bound;
                 }
-                break;
-            default:
-                bound = mid.y;
-                break;
-            }
-            mid.y = bound;
-            SpawnSpark(&mid.x);
-        }
-
-        if ((u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk12) {
-            f32 dur;
-
-            if (arg1->flags & 0x1000) {
-                arg1->flags &= ~0x1000;
-            }
-            arg1->flags |= 0x40000000;
-
-            {
-                u8 courseState = g_levelData->courseIndex;
-                dur = (courseState == 0x11 || courseState == 0x12) ? -1.0471976f : -0.7853982f;
-            }
-
-            {
-                MotionSweep *marker = arg1->sweep;
-
-                marker->angle = dur;
-                marker->speed = CalcProjectileSpeed(1.5f * g_frogKindMovementParams[arg1->modelKind].unk04, dur, arg1->scale);
-                marker->anchor = arg1->unkF8;
-                marker->origin = arg0->pos;
-                marker->sideAccel = 0.0f;
-
-                if (!TryCollectMotionSweep(marker)) {
-                    SwitchAnimChannel(arg0, 4);
-                } else {
-                    SeekAnimChannel(arg0, 5, 0x64);
-
-                    {
-                        Vec *node;
-                        s32 atEnd;
-
-                        node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
-
-                        pos = *node;
-                        arg0->pos = pos;
-
-                        AlignActorToTrackSegment(arg0, arg1);
-
-                        PlaySfxAtPositionB(0x14C, &arg0->pos, 100.0f);
+                idx += 4;
+                node += 4;
+                if (idx >= track->pathCount) {
+                    if (bestIdx >= 0) {
+                        idx = bestIdx;
                     }
+                    break;
                 }
             }
-        } else {
-            Vec delta;
-            f32 stepB = arg1->rootDelta.z;
+            track->pathCursor = (u16) idx;
 
-            ScaleAddVec(&arg0->pos, &arg0->rot[1], stepB, &arg0->pos);
-            if (fabsf(arg1->rootDelta.y) > 1e-07f) {
-                f32 stepA = arg1->rootDelta.y;
-
-                ScaleAddVec(&arg0->pos, &arg0->rot[2], stepA, &arg0->pos);
-            }
-            SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
-            if (NormalizeVec3(&delta) > 1e-07f) {
-                if (DotVec(&delta, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
-                    arg1->unkF8.x = -delta.x;
-                    arg1->unkF8.y = -delta.y;
-                    arg1->unkF8.z = -delta.z;
-                } else {
-                    arg1->unkF8 = delta;
-                }
-            }
-        }
-
-        if (!(arg1->flags & 8)) {
-            f32 candidate;
-
-            if (GroundHeightAbove(&arg0->pos, &candidate) && arg0->pos.y > candidate) {
-                arg1->flags |= 8;
-            }
-        }
-
-        ActorProbeTail(arg0, arg1);
-        return;
-    }
-
-    case 5: {
-        Vec *node;
-        s32 atEnd;
-
-        node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
-
-        pos = *node;
-        arg0->pos = pos;
-
-        if (!(arg1->flags & 8)) {
-            f32 candidate;
-
-            if (GroundHeightAbove(&arg0->pos, &candidate) && arg0->pos.y > candidate) {
-                arg1->flags |= 8;
-            }
-        } else {
-            f32 candidate;
-
-            if (GroundHeightAbove(&arg0->pos, &candidate) && arg0->pos.y < candidate) {
-                CommitSwingHitReaction(arg0, arg1, farg0);
-                return;
-            }
-        }
-
-        if (atEnd) {
-            u8 *hit = (u8 *) arg1->contact; /* then the ground plane when there is no contact */
-            s32 seatKind;
-
-            if (hit == NULL) {
-                hit = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &arg0->pos);
-                if (hit != NULL) {
-                    SeatActorOnGroundNode((Actor *) arg0, (Vec *) hit);
-                    seatKind = 1;
-                } else {
-                    seatKind = 0;
-                }
+            modeFlags = (s32) g_levelData->flags;
+            if (modeFlags & 0x80) {
+                sfx = 0x146;
             } else {
-                SeatActorOnCachedGround((Actor *) arg0, (Actor *) hit);
-                seatKind = 2;
-            }
-
-            if (seatKind == 1) {
-                arg1->markerSfx = g_scene->octree->cachedKind;
-            }
-
-            {
-                s32 hi = arg1->markerSfx & 0xff00;
-                if (hi == 0x500) {
-                    Vec *groundNormal = &g_scene->octree->cachedPlane.normal;
-
-                    /* slide the stored velocity along the ground plane */
-                    ProjectToPlaneVec(&arg1->moveVelocity, &arg1->velocity, groundNormal);
-                    arg1->moveAccel.x = 0.0f;
-                    arg1->moveAccel.y = 0.0f;
-                    arg1->walkRequest = 0.0f;
-                    SetMovementPose(arg0, 0x1B);
-                    return;
-                } else if (hi == 0x300 || hi == 0x700 || hi == 0x400 || (s8) (u8) arg1->markerSfx < 0) {
-                    s32 index;
-
-                    /* keep half the stored velocity's component along the facing */
-                    ScaleVec(&arg1->moveVelocity, &arg0->rot[2], DotVec(&arg0->rot[2], &arg1->velocity) * 0.5f);
-                    arg1->moveAccel.x = 0.0f;
-                    arg1->moveAccel.y = 0.0f;
-                    arg1->walkRequest = 0.0f;
-                    if (hi == 0x300) {
-                        index = 0x1A;
-                    } else if (hi == 0x700) {
-                        index = 0x1D;
-                    } else if (hi == 0x400) {
-                        index = 0x1C;
-                    } else {
-                        index = 0x19;
-                    }
-                    SetMovementPose(arg0, index);
-                    return;
-                } else {
-                    AbandonGroundMovement(arg0, arg1);
-                    return;
+                sfx = 0x145;
+                if (modeFlags & 0x100) {
+                    sfx = 0x147;
                 }
             }
-        }
-        break;
-    }
-
-    default:
-        break;
-    }
-
-    EnsureProbeOffset(arg0, arg1);
-
-    {
-        Actor *hitNode = NULL;
-        Actor *hit;
-        Vec sweepEnd;
-        Vec sweepStart;
-        Vec pushEnd;
-
-        AddVec(&sweepEnd, &arg1->probeOffset, &pos);
-        AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-
-        if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-            switch (hit->type) {
-            case 12: {
-                s32 r = DispatchActorHit(hit, self, &pos);
-
-                if (!((hit->subtype == 2 || hit->subtype == 0x13) && r == 2)) {
-                    hitNode = hit;
-                }
-                break;
-            }
-            case 4:
-                TouchMammothEventChild(hit, self, &pos);
-                hitNode = hit;
-                break;
-            default:
-                hitNode = hit;
-                break;
-            }
+            PlaySfxAtPositionB(sfx, &arg0->pos, 100.0f);
         }
 
-        if (hitNode != NULL) {
-            s32 skip = 0;
-            int state = arg1->pose;
+        {
+            s32 atEnd;
+            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
 
-            if (state == 8 || state == 7) {
-                skip = 1;
-            }
-
-            if (!skip) {
-                u32 flags = hitNode->flags;
-
-                if (flags & ACTOR_FLAG_STEPPABLE) {
-                    Vec out;
-
-                    if (TestVerticalProbeVsActor(hitNode, arg0, &pos, &out, 1.0f) != 0) {
-                        f32 span = hitNode->extentMax.y + hitNode->pos.y;
-
-                        if (pos.y >= span - 0.25f && pos.y < 0.25f + span) {
-                            arg1->contact = hitNode;
-                            {
-                                u8 *hit = (u8 *) arg1->contact; /* then the ground plane when there is no contact */
-
-                                if (hit == NULL) {
-                                    hit = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &arg0->pos);
-                                    if (hit != NULL) {
-                                        SeatActorOnGroundNode((Actor *) arg0, (Vec *) hit);
-                                    }
-                                } else {
-                                    SeatActorOnCachedGround((Actor *) arg0, (Actor *) hit);
-                                }
-                            }
-                            AbandonGroundMovement(arg0, arg1);
-                            return;
-                        }
-                    }
-                } else if (ACTOR_IS_WALL(flags)) {
-                    arg1->supportNode = hitNode;
-                    SetMovementPose(arg0, 0x17);
-                    return;
-                }
-            }
-        } else {
+            arg0->pos = *node;
             AlignActorToMotion(arg0, arg1);
+        }
 
-            RefineActorGroundY(arg0, arg1, &pos, 0.0f);
-            if (arg0->pos.y < pos.y) {
-                arg0->pos.y = pos.y;
+        if ((u32) arg1->animTime >= 0x258U) {
+            SetMovementPose(arg0, 0xC);
+        }
+    } else {
+        ScaleAddVec(&arg0->pos, &arg0->rot[2], arg1->rootDelta.y, &arg0->pos);
+        RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
+
+        {
+            MotionSweep *track = arg1->sweep;
+            u16 cursor = track->pathCursor;
+            u16 count = track->pathCount;
+            u8 *cand = track->path->data;
+            s32 idx;
+            f32 best = 3.4028235e+38f;
+
+            for (idx = cursor; idx < count; idx++) {
+                f32 distSq = SquareDistVec((Vec *) cand, &arg0->pos);
+
+                if (distSq >= best) {
+                    break;
+                }
+                best = distSq;
             }
+
+            idx--;
+            if (idx > track->pathCursor) {
+                track->pathCursor = (u16) idx;
+            }
+        }
+    }
+
+    ActorProbeTail(arg0, arg1);
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x80015C70
+ * @note Size: 0x7F8
+ * @note Match: 98.47% (fuzzy)
+ *
+ * A movement state for an actor standing on a texture-scrolling surface (a
+ * conveyor): the surface carries it. The node it stands on (`groundNode`, found
+ * again from its position when the probe misses it) is asked how fast its
+ * surface moves under the actor (GetScrollSurfaceVelocity), the actor's basis
+ * turns onto the surface's normal and the same is done for the ground a tenth
+ * ahead of the actor and a tenth behind it, along its aim. When any of them
+ * is a scrolling surface the actor is moved by the mean of their velocities
+ * and turned toward it, the aim follows how it has moved and, if it has no
+ * sound yet, a looping one starts on the course's two scrolling planets.
+ * With no such ground it is launched along its aim like a walker leaving the
+ * ground (a random speed, its arc simulated and event 10 fired) and, if that
+ * fails, put to the state that comes next with the sound released.
+ *
+ * NonMatching: every instruction matches but for stack offsets and register
+ * numbering (retail packs the probes, matrices and vectors by size, with the
+ * sampling position shared by the two lookahead probes).
+ */
+void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
+    Actor *ground = obj->groundNode;
+    s32 count = 0;
+    f32 cosine;
+    Actor *holder;
+    Vec total;
+    Vec velocity;
+    Vec dir;
+    Vec axis;
+    AlignedMtx44 turn;
+    s32 launched;
+
+    if (obj->flags & RENDER_SLOT_POSE_SET) {
+        obj->flags &= ~RENDER_SLOT_POSE_SET;
+        obj->stateTime = 0.0f;
+    }
+    AdvanceAnimTimerAndEvaluate(actor, dt);
+    total.x = 0.0f;
+    total.y = 0.0f;
+    total.z = 0.0f;
+    if (ground != NULL) {
+        MotionNodeState *link;
+
+        holder = ground->extraData;
+        if (holder != NULL && holder->type == 8 && (link = holder->extraData)->kind == 24) {
+            GroundProbe probe;
+            s32 retried = 0;
+
+            probe.node = ground;
+            probe.pos = actor->pos;
+            while (TRUE) {
+                if (ProbeNodeGroundHeight(&probe) != 0) {
+                    if (GetScrollSurfaceVelocity(ground, link, &probe.local, probe.faceIndex, &velocity) != 0) {
+                        AlignedMtx44 mtx;
+
+                        BuildNodeLocalToWorldMtx(mtx.m, ground);
+                        RotatePoint(&total, &velocity, mtx.m);
+                        RotatePoint(&probe.normal, &probe.normal, mtx.m);
+                        cosine = DotVec(&actor->rot[1], &probe.normal);
+                        if (cosine < 0.99939084f) {
+                            CrossVec(&actor->rot[1], &probe.normal, &axis);
+                            NormalizeVec3(&axis);
+                            AxisAngleToMtx44(turn.m, &axis, GetReflectionAngle(cosine));
+                            TransformAndNormalizeVectors(turn.m, actor->rot, actor->rot, 3);
+                        }
+                        count = 1;
+                    }
+                    break;
+                }
+                if (retried != 0) {
+                    break;
+                }
+                retried = 1;
+                if (FindGroundHeightFromActorPos(actor, obj, &cosine, &ground) == 1 && (holder = ground->extraData) != NULL
+                    && holder->type == 8 && ground != obj->groundNode && (link = holder->extraData)->kind == 24) {
+                    obj->groundNode = ground;
+                    continue;
+                }
+                obj->groundNode = NULL;
+                break;
+            }
+        }
+        if (SampleScrollSurface(actor, obj, 0.1f, &velocity)) {
+            count++;
+            AddVecInPlace(&total, &velocity);
+        }
+        if (SampleScrollSurface(actor, obj, -0.1f, &velocity)) {
+            count++;
+            AddVecInPlace(&total, &velocity);
+        }
+        if (count > 0) {
+            ScaleAddVec(&actor->pos, &total, dt / (f32) count, &actor->pos);
+            NormalizeVec3(&total);
+            cosine = DotVec(&actor->rot[2], &total);
+            if (cosine < 0.99939084f) {
+                CrossVec(&actor->rot[2], &total, &axis);
+                NormalizeVec3(&axis);
+                AxisAngleToMtx44(turn.m, &axis, GetReflectionAngle(cosine));
+                TransformAndNormalizeVectors(turn.m, actor->rot, actor->rot, 3);
+            }
+            SubVecXZ(&dir, &actor->pos, &obj->prevPos);
+            if (NormalizeVec3(&dir) > 1e-07f) {
+                if (DotVec(&dir, &actor->rot[2]) < 0.0f && obj->rootDelta.y < 0.0f) {
+                    obj->unkF8.x = -dir.x;
+                    obj->unkF8.y = -dir.y;
+                    obj->unkF8.z = -dir.z;
+                } else {
+                    obj->unkF8 = dir;
+                }
+            }
+            RefineActorGroundY(actor, obj, &actor->pos, obj->rootPos.z);
+            if (obj->sfxEmitter == NULL) {
+                switch (GetCoursePlanetIndex()) {
+                case 2:
+                    obj->sfxEmitter = SpawnSfxEmitterActor(0x10A, actor, 120.0f);
+                    break;
+                case 3:
+                    obj->sfxEmitter = SpawnSfxEmitterActor(0xEE, actor, 120.0f);
+                    break;
+                }
+            }
+            return;
+        }
+    }
+    obj->groundNode = NULL;
+    if (fabsf(0.0f) > 1e-07f) {
+        AlignedMtx44 yaw;
+
+        RotYToMtx44(yaw.m, 0.0f * (MTRandomFloat() - 0.5f));
+        RotatePoint(&obj->unkF8, &obj->unkF8, yaw.m);
+    }
+    {
+        f32 pace = MTRandomFloat();
+        MotionSweep *sweep = obj->sweep;
+
+        sweep->angle = -1.0471976f;
+        sweep->speed = CalcProjectileSpeed(1.0f * pace + 2.0f, -1.0471976f, obj->scale);
+        sweep->anchor = obj->unkF8;
+        sweep->origin = actor->pos;
+        sweep->sideAccel = 0.0f;
+        if (SimulateProjectileLanding(sweep, &sweep->landing, 0) != 0) {
+            CollectSweepHits(sweep);
+            launched = 1;
+            sweep->pathCursor = 0;
+        } else {
+            launched = 0;
+        }
+    }
+    if (launched != 0) {
+        SetMovementPose(actor, 0xA);
+        launched = 1;
+    } else {
+        launched = 0;
+    }
+    if (launched == 0) {
+        AbandonGroundMovement(actor, obj);
+        if (obj->sfxEmitter != NULL) {
+            ReleasePoolNode(actor->poolBackLink, obj->sfxEmitter);
+            obj->sfxEmitter = NULL;
         }
     }
 }
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
 
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
 /**
- * @note Address: 0x8001A7B8
- * @note Size: 0x758
- * @note Match: 95.15% (fuzzy)
+ * @note Address: 0x800151E8
+ * @note Size: 0xA88
+ * @note Match: 95.84% (fuzzy)
  *
- * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState (same "actor movement/collision"
- * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
- * exact collision-dispatch tail verbatim.
- *
- * Unlike the trajectory-follower siblings, this variant doesn't walk a
- * waypoint array: on entry, if `obj->0x0` bit 0x80000000 is set,
- * forwards to UpdateSwingTrajectoryMovementState (bit 0x1000 also set) or fires a
- * PlaySfxAtPositionB event (index 0x152/0x153 based on
- * `obj->0x78==4`) and falls through. If bit 0x800 is set, clears it and
- * tries FindGroundReachFraction then FindSteppableNodeAhead (both passed a per-segment
- * threshold from the shared `g_frogKindMovementParams` table, indexed by
- * `obj->0x78`), forwarding to UpdateSwingTrajectoryMovementState on success; otherwise resets
- * `obj->0x46` (a sub-phase byte) and `obj->0xC4` (from one of 2 level-
- * state-gated constants). Then ticks the anim clock and calls
- * StepRootMotionOnGround (its return latched for later), normalizes the
- * self-to-obj delta and mirrors it into `obj->0xf8.../0x100...`
- * (negated if it and `obj->0xa4` both point the "wrong way" against
- * `self->0x5c...`, a fixed heading vector). Runs `obj->0x46`'s own
- * 2-stage swing-duration state machine (gated by
- * `g_frogKindMovementParams[obj->0x78].0xC/0xE`), and while `obj->0x47`'s swing
- * counter is running, applies a scaled position nudge (segment
- * midpoint blended via FindFirstGroundHit's band classification) then
- * SpawnSpark. If StepRootMotionOnGround returned 0, computes a fixed-axis
- * (`g_unitAxes` row) cross-product/rotation step identical in shape
- * to UpdateLaunchTrajectoryMovementState's own GetAttachPointPositions-derived one, applied to `self->0x44`
- * when the dot product clears `0.9961947f`.
- *
- * NonMatching first pass: control flow/field offsets/call arguments
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_800114F4_text.s).
+ * The slope slide of movement kinds 26 and 29, the same ground follow as
+ * UpdateGroundSlideMovementState: advance and damp the velocity, find the
+ * plane under the next position, re-seat the frame on it (or hand over to the
+ * swing rotation state on a floor hit, or mark the kind 0x8000 without
+ * ground) and recompute the slope acceleration. What differs is the ending.
+ * Kind 26 launches the trail marker (event 0xA) unless the ground kind is
+ * already 0x300; kind 29, unless it is already 0x700, fires event 0x1C on a
+ * 0x400 surface and otherwise launches the marker with a spread scaled by how
+ * fast the actor is moving (capped at 1). Otherwise a rest check falls back to
+ * AbandonGroundMovement. The probe sweep closes the frame, except for a kind-0x13 level
+ * while the record's byte at +0x7B is 0x17.
  */
-void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    s32 noRotate;
+void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 dt) {
     u8 *self = (u8 *) arg0;
+    u8 *obj = (u8 *) arg1;
+    Vec pos;
+    Vec delta;
+    f32 step;
+    f32 damp;
+    void *found;
+    GroundPlane *plane;
+    u8 kind;
+    s32 surface;
 
-    if (arg1->flags & 0x80000000U) {
-        if ((s32) arg1->flags & 0x1000) {
-            SetMovementPose(arg0, 0x14);
-            UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
-            return;
+    AdvanceAnimTimerAndEvaluate(arg0, dt);
+
+    step = 2.0f * dt;
+    ScaleAddVec(&pos, &arg1->moveVelocity, step, &arg0->pos);
+    step = step / arg1->scale;
+    ScaleAddVec(&arg1->moveVelocity, &arg1->moveAccel, step, &arg1->moveVelocity);
+    damp = 0.1f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
+    ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, damp);
+
+    found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &pos);
+    arg1->moveAccel.x = 0.0f;
+    arg1->moveAccel.y = 0.0f;
+    arg1->walkRequest = 0.0f;
+
+    plane = found;
+    if (plane != NULL) {
+        s32 band;
+
+        pos.y = -(plane->d + ((plane->normal.x * pos.x) + (plane->normal.z * pos.z))) / plane->normal.y;
+        band = RefineActorGroundY(arg0, arg1, &pos, arg1->rootPos.z);
+
+        if (band == 0x10) {
+            arg1->markerSfx = g_scene->octree->cachedKind;
+        } else {
+            arg1->markerSfx = 0;
         }
-        SetMovementPose(arg0, 0x13);
-        PlaySfxAtPositionB((arg1->modelKind == 4) + 0x152, &arg0->pos, 100.0f);
-    }
 
-    if ((s32) arg1->flags & 0x800) {
-        arg1->flags &= ~0x800;
+        if (band & 4) {
+            GroundProbe probe;
 
-        if (FindGroundReachFraction(arg0, arg1, &arg1->unk10, g_frogKindMovementParams[arg1->modelKind].unk04) != 0) {
-            arg1->flags |= 0x1000;
-            if (arg1->unk10 < 0.5f) {
-                SetMovementPose(arg0, 0x14);
-                UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
+            probe.pos = pos;
+            if (FindFirstGroundHit(&probe) & 2) {
+                arg0->pos = pos;
+                SubVecXZ(&pos, &arg0->pos, &arg1->prevPos);
+                if (NormalizeVec3(&pos) >= 1e-07f) {
+                    arg0->basisRow2 = pos;
+                    arg0->basisRow1 = g_unitAxes[1];
+                    CrossVec(&arg0->rot[2], &arg0->rot[1], &arg0->rot[0]);
+                    NormalizeVec3(&arg0->rot[0]);
+                }
+                SetMovementPose(arg0, 0x13);
+                UpdateSwingRotationMovementState(arg0, arg1, dt);
                 return;
             }
-        } else if (FindSteppableNodeAhead(arg0, g_frogKindMovementParams[arg1->modelKind].unk04) != 0) {
-            arg1->flags |= 0x1000;
-            SetMovementPose(arg0, 0x14);
-            UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
-            return;
         }
 
-        arg1->unk46 = 0;
-        if (g_levelData->courseIndex == 0x13) {
-            arg1->animSpeed = 0.8f;
-        } else {
-            arg1->animSpeed = 1.5f;
+        arg0->pos = pos;
+        arg0->basisRow1 = plane->normal;
+        CrossVec(&arg0->rot[2], &plane->normal, &arg0->rot[0]);
+        NormalizeVec3(&arg0->rot[0]);
+        CrossVec(&arg0->rot[1], &arg0->rot[0], &arg0->rot[2]);
+        NormalizeVec3(&arg0->rot[2]);
+
+        if (DotVec(&arg0->rot[1], &g_unitAxes[1]) <= 0.8944272f) {
+            /* Dead scratch - retail stores the projection but never reads it back. */
+            Vec proj;
+
+            pos.z = 0.0f;
+            pos.x = 0.0f;
+            pos.y = -9.81f * arg1->scale;
+            RejectVec(&arg1->moveAccel, &proj, &pos, &arg0->rot[1]);
         }
-    }
-
-    AdvanceAnimTimerAndEvaluate(arg0, farg0);
-    noRotate = StepRootMotionOnGround(arg0, arg1, farg0) == 0;
-
-    {
-        Vec delta;
 
         SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
         if (NormalizeVec3(&delta) > 1e-07f) {
-            f32 dot = DotVec(&delta, &arg0->rot[2]);
-            if (dot < 0.0f && arg1->rootDelta.y < 0.0f) {
+            if (DotVec(&delta, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
                 arg1->unkF8.x = -delta.x;
                 arg1->unkF8.y = -delta.y;
                 arg1->unkF8.z = -delta.z;
@@ -4101,1132 +5567,689 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
                 arg1->unkF8 = delta;
             }
         }
-    }
-
-    {
-        u8 stage = arg1->unk46;
-
-        if (stage == 0) {
-            if ((u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk0C) {
-                arg1->unk46 = stage + 1;
-                arg1->unk47 = (u8) ((MTRandomSmall() & 7) + 4);
-            }
-        } else if (stage == 1) {
-            if ((u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk0E) {
-                arg1->unk46 = stage + 1;
-                arg1->unk47 = (u8) ((MTRandomSmall() & 7) + arg1->unk47 + 4);
-            }
-        }
-    }
-
-    if (arg1->unk47 != 0) {
-        ShapeRecord *p2;
-        Vec mid;
-        f32 bound;
-        s32 band;
-        GroundProbe probe;
-
-        arg1->unk47 -= 1;
-
-        p2 = arg1->link->recordTable[0];
-        MidpointVec(&mid, &p2->min, &p2->max);
-        mid.z = (mid.z + p2->max.z) * kHalf;
-
-        {
-            Mtx44 mtx;
-            BuildNodeLocalToWorldMtx(mtx, arg0);
-            TransformPoint(&mid, &mid, mtx);
-        }
-
-        probe.pos = mid;
-            band = FindFirstGroundHit(&probe);
-        switch (band) {
-        case 1:
-            bound = probe.floorY;
-            break;
-        case 2:
-            bound = probe.ceilY;
-            break;
-        case 3:
-            bound = probe.ceilY;
-            if (!((bound - mid.y) < 0.6f)) {
-                bound = probe.floorY;
-            }
-            break;
-        default:
-            bound = mid.y;
-            break;
-        }
-        mid.y = bound;
-        SpawnSpark(&mid.x);
-    }
-
-    if (noRotate) {
-        TiltTowardUpright(arg0);
-    }
-
-    EnsureProbeOffset(arg0, arg1);
-
-    {
-        Actor *hitNode = NULL;
-        f32 vecB[3];
-        Actor *hit;
-        Vec sweepEnd;
-        Vec sweepStart;
-        Vec pushEnd;
-
-        AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-        AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-        vecB[0] = sweepStart.x;
-        vecB[1] = sweepStart.y;
-        vecB[2] = sweepStart.z;
-
-        if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-            u8 kind = hit->type;
-
-            switch (kind) {
-            case 12: {
-                s32 r = DispatchActorHit(hit, self, &arg0->pos);
-                u8 sub = hit->subtype;
-                if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                    hitNode = hit;
-                }
-                break;
-            }
-            case 4:
-                TouchMammothEventChild(hit, self, &arg0->pos);
-                hitNode = hit;
-                break;
-            default:
-                hitNode = hit;
-                break;
-            }
-        }
-
-        if (hitNode != NULL) {
-            s32 skip = 0;
-            u8 state = arg1->pose;
-
-            if (state == 8 || state == 7) {
-                skip = 1;
-            }
-
-            if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
-                arg1->supportNode = hitNode;
-
-                EnsureProbeOffset(arg0, arg1);
-
-                AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
-                {
-                    Vec vecC;
-                    AddVec(&vecC, &arg1->prevPos, &arg1->probeOffset);
-                    if (PushSweepEndOutOfNode(hitNode, arg0, &vecC, &pushEnd, arg1->modelScale) != 0) {
-                        SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
-                    }
-                }
-
-                SetMovementPose(arg0, 0x17);
-            }
-        }
-    }
-}
-
-/**
- * @note Address: 0x8001AF10
- * @note Size: 0x808
- * @note Match: 96.29% (fuzzy)
- *
- * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
- * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
- * cross-product/tail-dispatch block verbatim (the `else` branch below),
- * and UpdateBounceTrajectoryMovementState's own trail-marker-spawn block verbatim (the `if`
- * branch), but gates between them on the ACTOR'S OWN cached Y position
- * vs a window (`self->0x3c` vs `self->0x3c+self->0x24`) rather than a
- * trajectory-array cursor - this variant has no trajectory array at all.
- *
- * On entry, if `arg1->0x0` bit 0x100000 is set, clears it and derives a
- * fixed local frame from `self->0x5c` (NormalizeVec3Into + a Gekko paired-
- * single cross-product against `g_unitAxes`'s row) into `self->0x44/
- * 0x48` and `self->0x50/0x54/0x58`. Ticks the anim clock, integrates
- * `self`'s own position by its cached velocity (`self->0xac...`
- * scaled by `dt`), then classifies the new Y against the movement band
- * (FindFirstGroundHit, out of scope) to pick a boundary. If that boundary
- * exceeds `self->0x3c+self->0x24`, spawns a fade-out trail-marker
- * record (same shape as game/UpdateBounceTrajectoryMovementState.c's own); otherwise
- * normalizes the self-to-obj delta, mirrors it (negated if pointing
- * the "wrong way") into `arg1->0xf8...`, and runs the same fixed-axis
- * cross-product/rotation step as UpdateSwingRotationMovementState before falling into the
- * shared collision-dispatch tail (FindNodeHitBySweep/PushSweepEndOutOfNode).
- *
- * NonMatching first pass: control flow/field offsets/call arguments
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_8001AF10_text.s).
- *
- * Match improved 69.42% -> 70.98% (byte length 1936 -> 1908, closer to
- * retail's real 2056) purely from being fused into the same TU as its 3
- * real MovementState siblings above - no source line changed here, only
- * the file's own register-pressure/scheduling context, the same class of
- * effect this project's file-fusion backlog exists to recover (see
- * kero-file-fusion skill's own "Why bother" section).
- */
-void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
-
-    if ((s32) arg1->flags & 0x800) {
-        arg1->flags &= ~0x800;
-        NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8);
-
-        CrossVec(&g_unitAxes[1], &arg0->rot[2], &arg0->rot[0]);
-        arg0->basisRow1 = g_unitAxes[1];
-    }
-
-    AdvanceAnimTimerAndEvaluate(arg0, farg0);
-
-    ScaleAddVec(&arg0->pos, &arg1->velocity, farg0, &arg0->pos);
-
-    {
-        s32 band;
-        f32 bound;
-        GroundProbe probe;
-
-        probe.pos = arg0->pos;
-        band = FindFirstGroundHit(&probe);
-        switch (band) {
-        case 1:
-            bound = probe.floorY;
-            break;
-        case 2:
-            bound = probe.ceilY;
-            break;
-        case 3:
-            bound = probe.ceilY;
-            if (!((bound - arg0->pos.y) < 0.6f)) {
-                bound = probe.floorY;
-            }
-            break;
-        default:
-            bound = arg0->pos.y;
-            break;
-        }
-
-        if (bound > arg0->pos.y + arg0->extentMin.y) {
-            /* Both sub-paths below fall through into the SAME "build and
-             * spawn the trail marker" tail (real disasm: the counter>4
-             * path's SetMovementPose(0xE) is immediately followed by an
-             * unconditional branch INTO the MTRandomFloat/marker-build
-             * code, not a separate exit) - only the extra 0x14D/0xF4
-             * events and the GetStickWorldDirection-vs-RotYToMtx44 reflect step are
-             * skipped when the counter overflows. */
-            u8 counter = arg1->lavaBounces + 1;
-            Mtx44 rotMtx;
-            GroundProbe landingProbe;
-            f32 bound;
-            f32 angle;
-            MotionSweep *marker;
-
-            arg1->lavaBounces = counter;
-
-            if (counter > 4U) {
-                g_levelData->flags &= 0xFBFFFFFF;
-                g_levelData->flags |= 0x20;
-                PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
-                SetMovementPose(arg0, 0xE);
-            } else {
-                Vec stickDir;
-
-                PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
-                PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
-                g_levelData->flags |= 0x04000000;
-                StartSparkleBurst(&arg0->pos, (s32) arg0, 9999.9f);
-
-                if (GetStickWorldDirection(&stickDir) != 0) {
-                    arg1->unkF8 = stickDir;
-                } else {
-                    RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
-                    RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
-                }
-            }
-
-            bound = FloorBoundAt(&landingProbe, &arg0->pos);
-            if (arg0->pos.y < bound) {
-                arg0->pos.y = bound;
-            }
-
-            angle = MTRandomFloat();
-            marker = arg1->sweep;
-            marker->angle = -1.0471976f;
-            marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, arg1->scale);
-            marker->anchor = arg1->unkF8;
-            marker->origin = arg0->pos;
-            marker->sideAccel = 0.0f;
-
-            {
-                s32 launched = 0;
-
-                if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
-                    CollectSweepHits(marker);
-                    marker->pathCursor = 0;
-                    launched = 1;
-                }
-
-                if (launched) {
-                    SetMovementPose(arg0, 0xB);
-                    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
-                    }
-                    {
-                        int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
-                        if (idx >= 0) {
-                            InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 970.0f, 255.0f, 0.0f);
-                        }
-                    }
-                }
-            }
-        } else {
-            Vec delta;
-
-            SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
-            if (NormalizeVec3(&delta) > 1e-07f) {
-                f32 dot = DotVec(&delta, &arg0->rot[2]);
-                if (dot < 0.0f && arg1->rootDelta.y < 0.0f) {
-                    arg1->unkF8.x = -delta.x;
-                    arg1->unkF8.y = -delta.y;
-                    arg1->unkF8.z = -delta.z;
-                } else {
-                    arg1->unkF8 = delta;
-                }
-            }
-
-            TiltTowardUpright(arg0);
-
-            EnsureProbeOffset(arg0, arg1);
-
-            {
-                Actor *hitNode = NULL;
-                f32 vecB[3];
-                Actor *hit2;
-                Vec sweepEnd2;
-                Vec sweepStart2;
-                Vec pushEnd2;
-
-                AddVec(&sweepEnd2, &arg1->probeOffset, &arg0->pos);
-                AddVec(&sweepStart2, &arg1->prevPos, &arg1->probeOffset);
-                vecB[0] = sweepStart2.x;
-                vecB[1] = sweepStart2.y;
-                vecB[2] = sweepStart2.z;
-
-                if (FindNodeHitBySweep((Actor *) arg0, &hit2, &sweepStart2, &sweepEnd2, arg1->modelScale) != 0) {
-                    u8 kind = hit2->type;
-
-                    switch (kind) {
-                    case 12: {
-                        s32 r = DispatchActorHit(hit2, self, &arg0->pos);
-                        u8 sub = hit2->subtype;
-                        if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                            hitNode = hit2;
-                        }
-                        break;
-                    }
-                    case 4:
-                        TouchMammothEventChild(hit2, self, &arg0->pos);
-                        hitNode = hit2;
-                        break;
-                    default:
-                        hitNode = hit2;
-                        break;
-                    }
-                }
-
-                if (hitNode != NULL) {
-                    s32 skip = 0;
-                    u8 state = arg1->pose;
-
-                    if (state == 8 || state == 7) {
-                        skip = 1;
-                    }
-
-                    if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
-                        arg1->supportNode = hitNode;
-
-                        EnsureProbeOffset(arg0, arg1);
-
-                        AddVec(&pushEnd2, &arg1->probeOffset, &arg0->pos);
-                        {
-                            Vec vecC;
-                            AddVec(&vecC, &arg1->prevPos, &arg1->probeOffset);
-                            if (PushSweepEndOutOfNode(hitNode, arg0, &vecC, &pushEnd2, arg1->modelScale) != 0) {
-                                SubVec(&arg0->pos, &pushEnd2, &arg1->probeOffset);
-                            }
-                        }
-
-                        SetMovementPose(arg0, 0x17);
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * @note Address: 0x8001B718
- * @note Size: 0xCA0
- * @note Match: 95.82% (fuzzy)
- *
- * Largest sibling of the actor movement/collision cluster filling this
- * whole 0x800114F4-0x80021000 span (UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/
- * UpdateSwingRotationMovementState/UpdateYWindowMovementState). Shares UpdateSwingRotationMovementState's own entry dispatch
- * shape (bit 0x80000000 forwards to UpdateSwingTrajectoryMovementState or UpdateSwingRotationMovementState; bit
- * 0x800 clears and re-derives a fixed local frame from `self->0x5c` via
- * a Gekko cross-product against `g_unitAxes`'s row, then tries
- * FindGroundReachFraction/FindSteppableNodeAhead against the shared `g_frogKindMovementParams` per-segment
- * table) and its own tail (fixed-axis cross-product/rotation, then the
- * standard collision-dispatch block).
- *
- * The middle section blends `self`'s cached Y toward `obj->0x9c` (a
- * target), scaled by `obj->0xa4*obj->0x10` when clamped by
- * `1e-07f`, classifies the blended position against the movement
- * band (FindFirstGroundHit, out of scope) twice (once to decide whether to
- * spawn a trail-marker record when the actor is moving the "wrong way"
- * relative to `obj->0xa8`'s sign, matching game/UpdateBounceTrajectoryMovementState.c's own
- * spawn block; once more - only when NOT spawning - to nudge the
- * blended Y toward one of 3 band-boundary candidates before committing
- * it and calling StepRootMotionOnGround), then runs the same normalized-delta /
- * negate-if-wrong-way mirroring and swing-counter position-nudge blocks
- * as UpdateSwingRotationMovementState.
- *
- * NonMatching first pass: control flow/field offsets/call arguments
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_8001B718_text.s).
- *
- * Match improved 70.05% -> 71.76% (byte length 3028 -> 3000, closer to
- * retail's real 3232) purely from being fused into the same TU as its 3
- * real MovementState siblings above - no source line changed here, only
- * the file's own register-pressure/scheduling context, the same class of
- * effect this project's file-fusion backlog exists to recover (see
- * kero-file-fusion skill's own "Why bother" section).
- */
-void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    /* FindFirstGroundHit's own `out` argument is a pointer into the MIDDLE of a
-     * caller-owned scratch record (see game/UpdateBounceTrajectoryMovementState.c's
-     * own doc comment for the full writeup of this cluster-wide idiom).
-     * Real canonical signature is 3-arg (game/FindFirstGroundHit.h) - the 2nd
-     * param is genuinely unread by the callee, filled with 0 here since
-     * no real 3rd register was confirmed live at these specific call
-     * sites. */
-    u8 *self = (u8 *) arg0;
-    u8 *obj = (u8 *) arg1;
-
-    if (arg1->flags & 0x80000000U) {
-        arg1->flags = ((s32) arg1->flags & ~0x4211) | 0x20;
-        g_levelData->flags &= 0xFBFFFFFF;
-        StopSparkleBurst();
-        if ((s32) arg1->flags & 0x1000) {
-            SetMovementPose(arg0, 0x14);
-            UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
-            return;
-        }
-        SetMovementPose(arg0, 0x13);
-        UpdateSwingRotationMovementState(arg0, arg1, farg0);
-        return;
-    }
-
-    if ((s32) arg1->flags & 0x800) {
-        arg1->flags &= ~0x811;
-        NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8);
-
-        CrossVec(&g_unitAxes[1], &arg0->rot[2], &arg0->rot[0]);
-        arg0->basisRow1 = g_unitAxes[1];
-
-        if (FindGroundReachFraction(arg0, arg1, &arg1->unk10, g_frogKindMovementParams[arg1->modelKind].unk00) != 0 ||
-            FindSteppableNodeAhead(arg0, g_frogKindMovementParams[arg1->modelKind].unk00) != 0) {
-            arg1->flags |= 0x1000;
-        }
-
-        arg1->unk47 = (u8) ((MTRandomSmall() & 3) + 3);
-        if (!((s32) arg1->flags & 0x10)) {
-            arg1->flags |= 0x10;
-            StartSparkleFlash(arg0);
-            PlaySfxAtPositionB(0x150, &arg0->pos, 100.0f);
-        }
-    }
-
-    AdvanceAnimTimerAndEvaluate(arg0, farg0);
-
-    {
-        Vec pos = arg0->pos;
-
-        pos.y -= arg1->rootPos.z;
-        if (fabsf(arg1->rootDelta.y) > 1e-07f) {
-            f32 scale = arg1->rootDelta.y * arg1->unk10;
-
-            ScaleAddVec(&pos, &arg0->rot[2], scale, &pos);
-        }
-
-        {
-            s32 band;
-            f32 bound;
-            f32 stepB;
-            GroundProbe probe;
-            probe.pos = pos;
-            band = FindFirstGroundHit(&probe);
-            switch (band) {
-            case 1:
-                bound = probe.floorY;
-                break;
-            case 2:
-                bound = probe.ceilY;
-                break;
-            case 3:
-                bound = probe.ceilY;
-                if (!((bound - pos.y) < 0.6f)) {
-                    bound = probe.floorY;
-                }
-                break;
-            default:
-                bound = pos.y;
-                break;
-            }
-
-            stepB = arg1->rootDelta.z;
-            if ((stepB > 0.0f && bound < pos.y) ||
-                (stepB < 0.0f && bound > pos.y)) {
-                if (!(arg1->preset->unk26 & 2)) {
-                    s32 zone;
-                    if ((s32) g_levelData->flags & 0x08000000) {
-                        zone = -1;
-                    } else {
-                        zone = g_levelData->activeItem;
-                    }
-
-                    if (zone != 0xA) {
-                        s32 band2;
-                        probe.pos = arg0->pos;
-                        band2 = FindFirstGroundHit(&probe);
-
-                        if (band2 != 0 && (probe.platformNode->flags & 0x1000)) {
-                            /* Both sub-paths below fall through into the
-                             * SAME "build and spawn the trail marker" tail
-                             * (real disasm: the counter>4 path's
-                             * SetMovementPose(0xE) is immediately followed by
-                             * an unconditional branch INTO the
-                             * MTRandomFloat/marker-build code, not a
-                             * separate exit) - only the extra 0x14D/0xF4
-                             * events and the GetStickWorldDirection-vs-RotYToMtx44
-                             * reflect step are skipped when the counter
-                             * overflows. The whole spawn (either sub-path)
-                             * then returns immediately - real disasm
-                             * branches straight to this function's own
-                             * epilogue, skipping the collision-dispatch
-                             * tail below entirely for this frame. */
-                            u8 counter = arg1->lavaBounces + 1;
-                            Mtx44 rotMtx;
-                            GroundProbe landingProbe;
-                            f32 bound;
-                            f32 angle;
-                            MotionSweep *marker;
-
-                            arg1->lavaBounces = counter;
-
-                            if (counter > 4U) {
-                                g_levelData->flags &= 0xFBFFFFFF;
-                                g_levelData->flags |= 0x20;
-                                PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
-                                SetMovementPose(arg0, 0xE);
-                            } else {
-                                Vec stickDir;
-
-                                PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
-                                PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
-                                g_levelData->flags |= 0x04000000;
-                                StartSparkleBurst(&arg0->pos, (s32) arg0, 9999.9f);
-
-                                if (GetStickWorldDirection(&stickDir) != 0) {
-                                    arg1->unkF8 = stickDir;
-                                } else {
-                                    RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
-                                    RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
-                                }
-                            }
-
-                            bound = FloorBoundAt(&landingProbe, &arg0->pos);
-                            if (arg0->pos.y < bound) {
-                                arg0->pos.y = bound;
-                            }
-
-                            angle = MTRandomFloat();
-                            marker = arg1->sweep;
-                            marker->angle = -1.0471976f;
-                            marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, arg1->scale);
-                            marker->anchor = arg1->unkF8;
-                            marker->origin = pos;
-                            marker->sideAccel = 0.0f;
-
-                            {
-                                s32 launched = 0;
-
-                                if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
-                                    CollectSweepHits(marker);
-                                    marker->pathCursor = 0;
-                                    launched = 1;
-                                }
-                                if (launched) {
-                                    SetMovementPose(arg0, 0xB);
-                                    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                                        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
-                                    }
-                                    {
-                                        int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
-                                        if (idx >= 0) {
-                                            InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 970.0f, 255.0f, 0.0f);
-                                        }
-                                    }
-                                }
-                            }
-                            return;
-                        }
-                    }
-                }
-            } else {
-                ScaleAddVec(&pos, &arg0->rot[1], stepB, &pos);
-            }
-
-            /* not spawning this frame - nudge the blended Y toward a
-             * 2nd band-boundary classification before committing it */
-            if ((u32) arg1->animTime >= 0x31FU) {
-                s32 band3;
-                probe.pos = pos;
-                band3 = FindFirstGroundHit(&probe);
-                switch (band3) {
-                case 1:
-                    if ((pos.y - probe.floorY) > 1e-07f) {
-                        pos.y += (probe.floorY - pos.y) * 0.25f;
-                    }
-                    break;
-                case 2: {
-                    f32 d = probe.ceilY - pos.y;
-                    if (d > 1e-07f) {
-                        pos.y += d * 0.25f;
-                    }
-                    break;
-                }
-                case 3: {
-                    f32 d = probe.ceilY - pos.y;
-                    if (d < 0.6f) {
-                        pos.y += d * 0.25f;
-                    } else {
-                        pos.y += (probe.floorY - pos.y) * 0.25f;
-                    }
-                    break;
-                }
-                }
-            }
-
-            pos.y += arg1->rootPos.z;
-            arg0->pos = pos;
-
-            {
-                s32 noRotate = StepRootMotionOnGround(arg0, arg1, farg0) == 0;
-                Vec delta;
-
-                SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
-                if (NormalizeVec3(&delta) > 1e-07f) {
-                    f32 dot = DotVec(&delta, &arg0->rot[2]);
-                    if (dot < 0.0f && arg1->rootDelta.y < 0.0f) {
-                        arg1->unkF8.x = -delta.x;
-                        arg1->unkF8.y = -delta.y;
-                        arg1->unkF8.z = -delta.z;
-                    } else {
-                        arg1->unkF8 = delta;
-                    }
-                }
-
-                if (arg1->unk47 != 0) {
-                    ShapeRecord *p2;
-                    Vec mid;
-                    f32 bound2;
-                    s32 band4;
-
-                    arg1->unk47 -= 1;
-
-                    p2 = arg1->link->recordTable[0];
-                    MidpointVec(&mid, &p2->min, &p2->max);
-                    mid.z = (mid.z + p2->max.z) * kHalf;
-
-                    {
-                        Mtx44 mtx;
-                        BuildNodeLocalToWorldMtx(mtx, arg0);
-                        TransformPoint(&mid, &mid, mtx);
-                    }
-
-                    probe.pos = mid;
-                    band4 = FindFirstGroundHit(&probe);
-                    switch (band4) {
-                    case 1:
-                        bound2 = probe.floorY;
-                        break;
-                    case 2:
-                        bound2 = probe.ceilY;
-                        break;
-                    case 3:
-                        bound2 = probe.ceilY;
-                        if (!((bound2 - mid.y) < 0.6f)) {
-                            bound2 = probe.floorY;
-                        }
-                        break;
-                    default:
-                        bound2 = mid.y;
-                        break;
-                    }
-                    mid.y = bound2;
-                    SpawnSpark(&mid.x);
-                }
-
-                if (noRotate) {
-                    TiltTowardUpright(arg0);
-                }
-            }
-
-            if ((u32) arg1->animTime >= 0x3E7U) {
-                if ((s32) arg1->flags & 0x1000) {
-                    SetMovementPose(arg0, 0x15);
-                } else {
-                    arg1->animSpeed = 1.5f;
-                }
-            }
-
-            EnsureProbeOffset(arg0, arg1);
-
-            {
-                Actor *hitNode = NULL;
-                f32 vecB[3];
-                Actor *hit;
-                Vec sweepEnd;
-                Vec sweepStart;
-                Vec pushEnd;
-
-                AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-                vecB[0] = sweepStart.x;
-                vecB[1] = sweepStart.y;
-                vecB[2] = sweepStart.z;
-
-                if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                    u8 kind = hit->type;
-
-                    switch (kind) {
-                    case 12: {
-                        s32 r = DispatchActorHit(hit, self, &arg0->pos);
-                        int sub = hit->subtype;
-                        if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                            hitNode = hit;
-                        }
-                        break;
-                    }
-                    case 4:
-                        TouchMammothEventChild(hit, self, &arg0->pos);
-                        hitNode = hit;
-                        break;
-                    default:
-                        hitNode = hit;
-                        break;
-                    }
-                }
-
-                if (hitNode != NULL) {
-                    s32 skip = 0;
-                    u8 state = arg1->pose;
-
-                    if (state == 8 || state == 7) {
-                        skip = 1;
-                    }
-
-                    if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
-                        arg1->supportNode = hitNode;
-
-                        EnsureProbeOffset(arg0, arg1);
-
-                        AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
-                        {
-                            Vec vecC;
-                            AddVec(&vecC, &arg1->prevPos, &arg1->probeOffset);
-                            if (PushSweepEndOutOfNode(hitNode, arg0, &vecC, &pushEnd, arg1->modelScale) != 0) {
-                                SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
-                            }
-                        }
-
-                        SetMovementPose(arg0, 0x17);
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * @note Address: 0x8001C3B8
- * @note Size: 0x410
- * @note Match: 99.02% (fuzzy)
- *
- * Moves an actor along its facing by the forward distance its animation's root
- * bone covered this frame (`rootDelta.y` scaled by `unk10`) and settles it on
- * the ground: the point is probed (FindFirstGroundHit) and its height eased a
- * quarter of the way onto the floor under it (or the ceiling over it, or the
- * nearer of the two when both are found). On a surface steeper than
- * 0.9659258f the actor is also pushed down the slope by `dt` (a random way
- * when it is flat), and turns to face down it (the facing is mixed a quarter
- * of the way, the basis rebuilt around the surface normal). Returns 1 when it
- * is on such a slope, 0 otherwise.
- *
- * NonMatching: register numbering only.
- */
-s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
-    GroundProbe probe;
-    Vec newPos;
-    Vec normal;
-    Vec slide;
-    Vec facing;
-    s32 onSlope = 0;
-    s32 hit;
-
-    if (fabsf(obj->rootDelta.y) > 1e-07f) {
-        f32 travel = obj->rootDelta.y * obj->unk10;
-
-        ScaleAddVec(&newPos, &actor->rot[2], travel, &actor->pos);
     } else {
-        newPos = actor->pos;
+        arg1->markerSfx = 0x8000;
     }
-    newPos.y = newPos.y - obj->rootPos.z;
-    probe.pos = newPos;
-    hit = FindFirstGroundHit(&probe);
-    switch (hit) {
-    case 1:
-        if (newPos.y - probe.floorY > 1e-07f) {
-            newPos.y = (probe.floorY - newPos.y) * 0.25f + newPos.y;
-        }
-        normal = probe.normal;
-        break;
-    case 2: {
-        f32 gap = probe.ceilY - newPos.y;
 
-        if (gap > 1e-07f) {
-            newPos.y = gap * 0.25f + newPos.y;
-        }
-        normal = probe.normal;
-        break;
-    }
-    case 3: {
-        f32 gap = probe.ceilY - newPos.y;
+    arg1->velocity = arg1->moveVelocity;
 
-        if (gap < 0.6f) {
-            newPos.y = gap * 0.25f + newPos.y;
+    kind = arg1->pose;
+    surface = arg1->markerSfx & 0xFF00;
+    if (kind == 0x1A && surface != 0x300) {
+        Mtx44 mtx;
+
+        /* Retail tests the absolute value of a constant here, so this jitter never fires. */
+        if (fabsf(0.0f) > 1e-07f) {
+            RotYToMtx44(mtx, 0.0f * (MTRandomFloat() - 0.5f));
+            RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
+        }
+        if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 0.5f, 1.0f)) {
+            AbandonGroundMovement(arg0, arg1);
+        }
+    } else if (kind == 0x1D && surface != 0x700) {
+        if (surface == 0x400) {
+            SetMovementPose(arg0, 0x1C);
         } else {
-            newPos.y = (probe.floorY - newPos.y) * 0.25f + newPos.y;
-        }
-        normal = probe.normal;
-        break;
-    }
-    }
-    if (hit != 0 && normal.y <= 0.9659258f) {
-        slide.x = 0.0f;
-        slide.y = -4.905f;
-        slide.z = 0.0f;
-        RejectVec(&slide, &facing, &slide, &normal);
-        if (fabsf(slide.x) < 1e-07f && fabsf(slide.z) < 1e-07f) {
-            slide.x = slide.y * MTRandomFloat();
-            slide.z = slide.y * MTRandomFloat();
-        }
-        ScaleAddVec(&newPos, &slide, dt, &newPos);
-        if (NormalizeVec3(&slide) > 1e-07f) {
-            LerpVec3(&facing, &actor->rot[2], &slide, 0.25f);
-            if (NormalizeVec3(&facing) > 1e-07f) {
-                CrossVec(&normal, &facing, &actor->rot[0]);
-                NormalizeVec3(&actor->rot[0]);
-                CrossVec(&actor->rot[0], &normal, &actor->rot[2]);
-                NormalizeVec3(&actor->rot[2]);
-                actor->rot[1] = normal;
+            f32 speed = ComputeDistance3D(&arg1->moveVelocity.x) / 6.0f;
+            Mtx44 mtx;
+
+            if (speed > 1.0f) {
+                speed = 1.0f;
+            }
+            if (fabsf(0.0f) > 1e-07f) {
+                RotYToMtx44(mtx, 0.0f * (MTRandomFloat() - 0.5f));
+                RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
+            }
+            if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 2.0f * speed, 1.0f)) {
+                AbandonGroundMovement(arg0, arg1);
             }
         }
-        onSlope = 1;
-    }
-    actor->pos.x = newPos.x;
-    actor->pos.y = newPos.y + obj->rootPos.z;
-    actor->pos.z = newPos.z;
-    return onSlope;
-}
+    } else {
+        f32 accelSq = DotVec(&arg1->moveAccel, &arg1->moveAccel);
+        f32 speedSq = DotVec(&arg1->moveVelocity, &arg1->moveVelocity);
 
-/**
- * @note Address: 0x8001C7C8
- * @note Size: 0xB80
- * @note Match: 94.14% (fuzzy)
- *
- * One of a cluster of "ground/ledge probe" per-actor movement-state
- * handlers sharing the same 0x120+-byte per-actor movement record as
- * game/UpdateBounceTrajectoryMovementState.c's own trajectory-follow sibling cluster (flags @0x0,
- * cached position @0x38/0x3c/0x40, direction @0x2c/0x30/0x34, target
- * anchor @0xec/0xf0/0xf4, rotated offset @0x104/0x108/0x10c, spawned-
- * marker list head @0x110) - but this cluster ALSO probes the
- * FindNearestFaceInLeaves/CollectLeavesInBox/FindNearestNodeAndCacheResult/SpawnSfxEmitterActor ground/ledge search
- * helpers and drives its own state entirely through a 2-byte `+0x114`
- * field (high byte a state code compared against 0x200/0x300/0x400/
- * 0x700/0x800/0xA00/0xB00/0x8000, low byte a signed blend selector fed
- * through the retail int-to-float magic-constant conversion below) plus
- * a `+0x120` "already spawned a marker" cache.
- *
- * `arg0` is the actor, `arg1` the movement record, `farg0` the frame
- * delta time.
- *
- * Roughly: ticks the anim clock, projects a candidate probe point ahead
- * of the actor along the record's own direction vector, blends the
- * record's own direction with its accumulated "accel" field, re-scales
- * the direction by a state-dependent factor (byte-encoded in `+0x114`'s
- * low byte via the retail magic-constant int-to-float conversion), then
- * asks FindNearestNodeAndCacheResult to find the nearest ground/ledge node to the probe
- * point. If nothing is found, forces state 0x8000 ("no ground"). If the
- * found node is a legitimate candidate (either an "in-air" state or a
- * shallow-enough slope), solves a plane equation for the actor's real Y
- * position there via RefineActorGroundY, updates `+0x114` from the ground
- * node's own cached kind, and - unless fully airborne (`+0x1C` set) -
- * either commits the new position directly or (when close enough to the
- * current position) blends a rotated "lean" direction and possibly spawns
- * a fade-out trail marker (same SimulateProjectileLanding/CollectSweepHits shape as
- * game/DrawChampionAimRibbon.c's own trail-ribbon spawn) before dispatching a state
- * transition event. Otherwise (no usable found node initially), builds
- * an AABB from the candidate probe box via CollectLeavesInBox/FindNearestFaceInLeaves to
- * look for a nearby ledge and, if close enough, spawns its own trail
- * marker directly. Both marker-spawn paths converge on the same
- * `+0x114`-keyed event-dispatch switch, then the same
- * BuildNodeLocalToWorldMtx/RotatePoint + FindNodeHitBySweep/PushSweepEndOutOfNode
- * collision-probe tail already established in game/UpdateBounceTrajectoryMovementState.c (this
- * function keeps its own independent copy of that tail rather than
- * sharing one - see [[kero_branch_duplication_pattern]]). Finally lazily
- * spawns a "type 0x14F" companion actor via SpawnSfxEmitterActor the first time
- * `+0x120` is still zero.
- *
- * NonMatching: every field offset, branch and call argument is
- * cross-checked against ground-truth disasm. The control flow follows
- * retail's block order: the ledge search sits right after the drop test
- * and is also entered directly when the found node is too steep; the
- * "no ground found" 0x8000 assignment is the else of the found test. The
- * retail int-to-float magic-constant conversions are plain C casts.
- * Remaining gap: retail keeps three saved GPRs (actor, record, node) and
- * reads the conversion bias from a shared pool symbol.
- */
-void UpdateGroundLedgeProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *obj = (u8 *) arg1;
-    u8 *self = (u8 *) arg0;
-    f32 scale;
-    Vec spProbe; /* candidate probe position, projected ahead along obj's own direction */
-    Plane *found; /* FindNearestNodeAndCacheResult's own result: the ground plane under the probe */
-    f32 result = 0.0f;
-
-    {
-        s32 flags = (s32) arg1->flags;
-        if (flags & 0x800) {
-            arg1->flags = flags & ~0x800;
+        if ((accelSq < 1e-07f && speedSq < 0.01f) || (s8) (u8) arg1->markerSfx == 0x7F) {
+            AbandonGroundMovement(arg0, arg1);
         }
     }
-    arg1->groundNode = NULL;
-    AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
-    scale = 2.0f * farg0;
-    ScaleAddVec(&spProbe, &arg1->moveVelocity, scale, &arg0->pos);
-
-    scale = scale / arg1->scale;
-    ScaleAddVec(&arg1->moveVelocity, &arg1->moveAccel, scale, &arg1->moveVelocity);
-
-    switch (arg1->markerSfx & 0xFF00) {
-    case 0x200:
-    case 0x800:
-    case 0xA00:
-        scale = 0.2f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.8f;
-        break;
-    default:
-        scale = 0.1f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
-        break;
+    if ((s32) g_levelData->courseIndex != 0x13 || arg1->unk7B != 0x17) {
+        ActorProbeTail(arg0, arg1);
     }
-    ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, scale);
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
 
-    found = FindNearestNodeAndCacheResult(g_scene->octree, &spProbe);
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x80014928
+ * @note Size: 0x8C0
+ * @note Match: 95.77% (fuzzy)
+ *
+ * The movement state of an actor sliding down a slope (movement kind 27), a
+ * sibling of UpdateGroundLedgeProbeMovementState. Each frame it advances the
+ * velocity by the slope acceleration, damps it by a factor read from the low
+ * byte of the ground kind (obj + 0x114), and finds the ground plane under the
+ * next position. On a plane it solves the height there (RefineActorGroundY); a
+ * vertical hit that FindFirstGroundHit reports as a floor hands the actor to the swing
+ * rotation state (event 0x13), anything else re-seats the actor's frame on the
+ * plane and recomputes the slope acceleration (gravity less its component
+ * along the normal) and the heading. Without ground it marks the kind
+ * 0x8000. A rest check (small acceleration and speed, or a stop kind) or
+ * leaving the 0x500 ground kind then launches the trail marker (event 0xA)
+ * or falls back to AbandonGroundMovement, and the shared probe sweep closes the frame.
+ */
+void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 dt) {
+    u8 *self = (u8 *) arg0;
+    u8 *obj = (u8 *) arg1;
+    Vec pos;
+    Vec delta;
+    f32 step;
+    f32 damp;
+    void *found;
+    GroundPlane *plane;
+
+    AdvanceAnimTimerAndEvaluate(arg0, dt);
+
+    step = 2.0f * dt;
+    ScaleAddVec(&pos, &arg1->moveVelocity, step, &arg0->pos);
+    ScaleAddVec(&arg1->moveVelocity, &arg1->moveAccel, step, &arg1->moveVelocity);
+    damp = 0.1f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
+    ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, damp);
+
+    found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &pos);
     arg1->moveAccel.x = 0.0f;
     arg1->moveAccel.y = 0.0f;
     arg1->walkRequest = 0.0f;
 
-    if (found != NULL) {
-        if (((arg1->markerSfx & 0xFF00) != 0xB00) && (found->normal.y < 0.17364818f)) {
-            goto ledge_search;
+    plane = found;
+    if (plane != NULL) {
+        s32 band;
+
+        pos.y = -(plane->d + ((plane->normal.x * pos.x) + (plane->normal.z * pos.z))) / plane->normal.y;
+        band = RefineActorGroundY(arg0, arg1, &pos, arg1->rootPos.z);
+
+        if (band == 0x10) {
+            arg1->markerSfx = g_scene->octree->cachedKind;
+        } else {
+            arg1->markerSfx = 0;
         }
 
-        {
-            f32 nx = found->normal.x;
-            f32 ny = found->normal.y;
-            f32 nz = found->normal.z;
-            f32 nd = found->d;
-            s32 band;
+        if (band & 4) {
+            GroundProbe probe;
 
-            spProbe.y = -(nd + ((nx * spProbe.x) + (nz * spProbe.z))) / ny;
-            band = RefineActorGroundY(arg0, arg1, &spProbe, arg1->rootPos.z);
-
-            if (band == 0x10) {
-                arg1->markerSfx = g_scene->octree->cachedKind;
-            } else {
-                arg1->markerSfx = 0;
-            }
-
-            if (arg1->groundNode != NULL) {
-                arg0->pos = spProbe;
-                AbandonGroundMovement(arg0, arg1);
-                goto collision_tail;
-            }
-
-            if ((arg0->pos.y - spProbe.y) > 0.5f) {
-ledge_search:
-                {
-                    Vec boxMin, boxMax;
-
-                    AddVec(&boxMin, &arg0->pos, &arg0->extentMin);
-                    AddVec(&boxMax, &arg0->pos, &arg0->extentMax);
-
-                    {
-                        void *actorNode = g_scene->octree;
-                        OctreeNode *boxList = CollectLeavesInBox(actorNode, &boxMin, &boxMax);
-                        if (boxList != NULL) {
-                            f32 ledgeDist;
-                            Plane *ledge = FindNearestFaceInLeaves(actorNode, boxList, &arg0->pos, &ledgeDist);
-                            if (ledge != NULL
-                                && ledge->normal.y <= 0.70710677f
-                                && ledgeDist < 0.5f) {
-                                arg1->unkF8.x = ledge->normal.x;
-                                arg1->unkF8.y = 0.0f;
-                                arg1->unkF8.z = ledge->normal.z;
-                                NormalizeVec3(&arg1->unkF8);
-
-                                if (LaunchLedgeMarker(arg0, obj, 0.0f, 0.5f, 0.5f)) {
-                                    return;
-                                }
-                            }
-                        }
-                    }
-
-                    /* Retail tests the absolute value of the 0.0 constant here, so
-                     * this jitter never fires. */
-                    if (fabsf(0.0f) > 1e-07f) {
-                        Mtx44 mtx;
-
-                        RotYToMtx44(mtx, 2.0f * (MTRandomFloat() - 0.5f));
-                        RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
-                    }
-
-                    if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 0.5f, 0.5f)) {
-                        AbandonGroundMovement(arg0, arg1);
-                    }
-                    return;
+            probe.pos = pos;
+            if (FindFirstGroundHit(&probe) & 2) {
+                arg0->pos = pos;
+                SubVecXZ(&pos, &arg0->pos, &arg1->prevPos);
+                if (NormalizeVec3(&pos) >= 1e-07f) {
+                    arg0->basisRow2 = pos;
+                    arg0->basisRow1 = g_unitAxes[1];
+                    CrossVec(&arg0->rot[2], &arg0->rot[1], &arg0->rot[0]);
+                    NormalizeVec3(&arg0->rot[0]);
                 }
-            }
-
-            arg0->pos = spProbe;
-
-            if ((band & 4) && CommitSwingHitReaction(arg0, arg1, farg0) > 0) {
+                SetMovementPose(arg0, 0x13);
+                UpdateSwingRotationMovementState(arg0, arg1, dt);
                 return;
             }
+        }
 
-            arg0->basisRow1 = *(Vec *) found;
+        arg0->pos = pos;
+        arg0->basisRow1 = plane->normal;
+        CrossVec(&arg0->rot[2], &plane->normal, &arg0->rot[0]);
+        NormalizeVec3(&arg0->rot[0]);
+        CrossVec(&arg0->rot[1], &arg0->rot[0], &arg0->rot[2]);
+        NormalizeVec3(&arg0->rot[2]);
 
-            /* Re-derive the tangent frame from the new ground normal. */
-            CrossVec((Vec *) found, &arg0->rot[2], &arg0->rot[0]);
-            NormalizeVec3(&arg0->rot[0]);
-            CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
-            NormalizeVec3(&arg0->rot[2]);
+        pos.z = 0.0f;
+        pos.x = 0.0f;
+        pos.y = -9.81f;
+        {
+            /* Dead scratch - retail stores the projection but never reads it back. */
+            Vec proj;
 
-            if (DotVec(&arg0->rot[1], &g_unitAxes[1]) <= 0.8944272f) {
-                s32 sel = arg1->markerSfx & 0xFF00;
-                f32 fallAccel;
+            RejectVec(&arg1->moveAccel, &proj, &pos, &arg0->rot[1]);
+        }
 
-                if (sel == 0x200 || sel == 0x800 || sel == 0xA00) {
-                    fallAccel = 0.8f * (-9.81f * arg1->scale);
-                } else {
-                    fallAccel = -9.81f * arg1->scale;
-                }
-
-                spProbe.y = fallAccel;
-                spProbe.x = 0.0f;
-                spProbe.z = 0.0f;
-                {
-                    /* Dead scratch - retail stores the projection
-                     * but this function never reads it back. */
-                    Vec proj;
-
-                    RejectVec(&arg1->moveAccel, &proj, &spProbe, &arg0->rot[1]);
-                }
-            }
-
-            {
-                Vec dir;
-
-                SubVecXZ(&dir, &arg0->pos, &arg1->prevPos);
-                if (NormalizeVec3(&dir) > 1e-07f) {
-                    if (DotVec(&dir, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
-                        arg1->unkF8.y = -dir.y;
-                        arg1->unkF8.x = -dir.x;
-                        arg1->unkF8.z = -dir.z;
-                    } else {
-                        arg1->unkF8 = dir;
-                    }
-                }
+        SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
+        if (NormalizeVec3(&delta) > 1e-07f) {
+            if (DotVec(&delta, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
+                arg1->unkF8.x = -delta.x;
+                arg1->unkF8.y = -delta.y;
+                arg1->unkF8.z = -delta.z;
+            } else {
+                arg1->unkF8 = delta;
             }
         }
     } else {
         arg1->markerSfx = 0x8000;
     }
 
-    {
-        s32 sel = arg1->markerSfx & 0xFF00;
-        switch (sel) {
-        case 0x400:
-            SetMovementPose(arg0, 0x1C);
-            break;
-        case 0x300:
-            SetMovementPose(arg0, 0x1A);
-            break;
-        case 0x700:
-            SetMovementPose(arg0, 0x1D);
-            break;
-        default: {
-            f32 dx = arg1->moveAccel.x;
-            f32 dz = arg1->walkRequest;
-            f32 velSq = dx * dx + dz * dz + arg1->moveAccel.y * arg1->moveAccel.y;
-            f32 dirSq;
+    arg1->velocity = arg1->moveVelocity;
 
-            dirSq = arg1->moveVelocity.x * arg1->moveVelocity.x + arg1->moveVelocity.y * arg1->moveVelocity.y + arg1->moveVelocity.z * arg1->moveVelocity.z;
+    if ((arg1->markerSfx & 0xFF00) != 0x500) {
+        Mtx44 mtx;
 
-            if ((velSq < 1e-07f && dirSq < 0.001f) || (s8) (u8) arg1->markerSfx == 0x7F) {
-                AbandonGroundMovement(arg0, arg1);
-            }
-            if (IsSparkleGlowActive() != 0) {
-                s32 sel2 = arg1->markerSfx & 0xFF00;
-                if ((sel2 != 0x200 && sel2 != 0x800) || dirSq < 0.1f) {
-                    StopSparkleGlow();
-                }
-            }
-            break;
+        /* Retail tests the absolute value of a constant here, so this jitter never fires. */
+        if (fabsf(0.5235988f) > 1e-07f) {
+            RotYToMtx44(mtx, 0.5235988f * (MTRandomFloat() - 0.5f));
+            RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
         }
+        if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 0.5f, 1.0f)) {
+            AbandonGroundMovement(arg0, arg1);
+        }
+    } else {
+        if ((DotVec(&arg1->moveAccel, &arg1->moveAccel) < 1e-07f && DotVec(&arg1->moveVelocity, &arg1->moveVelocity) < 0.001f)
+            || (s8) (u8) arg1->markerSfx == 0x7F) {
+            AbandonGroundMovement(arg0, arg1);
         }
     }
 
-collision_tail:
-    /* Shared collision-dispatch tail, byte-identical in shape to
-     * game/UpdateBounceTrajectoryMovementState.c's own copy (kept independent here rather than
-     * shared - see [[kero_branch_duplication_pattern]]). */
+    ActorProbeTail(arg0, arg1);
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+/**
+ * @note Address: 0x80013E44
+ * @note Size: 0xAE4
+ * @note Match: 91.87% (fuzzy)
+ *
+ * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
+ * collision cluster filling this whole 0x800114F4-0x80021000 span) -
+ * shares their exact collision-dispatch tail verbatim.
+ *
+ * On entry, if `obj->0x0` bit 0x800 is set, clears bits 0x4810 and
+ * fires StartSceneViewFollow(g_scene->0xC, self, 0). Ticks the anim clock
+ * (AdvanceAnimTimerAndEvaluate), then scales `obj->0x2C...` (a velocity-shaped vec3) by
+ * `2.0f * dt` into a scratch (`velAccum`, NOT written back to
+ * `obj->0x2C` yet). If bit 0x2000 isn't set, computes the midpoint of
+ * the current track node into `obj->0x104...` and rotates it to world
+ * space. Pushes a sphere moving by `velAccum` from `posAccum =
+ * obj->0x104... + self->0x38...` out of the ground octree twice
+ * (PushSphereOutOfOctree, radius `obj->0x108`, then `obj->0x80`), each
+ * hit adding the push to `velAccum` and subtracting the radius from its Y. Recomputes
+ * `posAccum = self->0x38... + velAccum`, then updates
+ * `obj->0x2C... += velAccum * ((2.0f*dt) / obj->0x18)` (against
+ * `obj->0x2C`'s own ORIGINAL, still-unscaled value) - and if `obj->0x0`
+ * bit 0x100 is set (left over from a prior frame's reflection below),
+ * damps it by `g_groundMoveDamping`.
+ *
+ * Resets a second accumulator to 0 and, if the pool-node list is
+ * non-empty, sweeps the collision tree around `posAccum`
+ * (GetActorWorldBounds/QueryCollisionTreeRange/AccumulateSweepAgainstFaceRecordList),
+ * each hit accumulating `hitPos - posAccum` into that accumulator and
+ * advancing `posAccum` to the hit position. Looks up the final ground
+ * node via FindNearestNodeAndCacheResult: if found, adopts `posAccum` as `self`'s new
+ * position, computes a plane-intersection duration from the node's own
+ * plane equation, and (if it beats `self->0x3C`) adopts the node as
+ * `self`'s new ground normal (`self->0x50...`) and dots
+ * `{0,-9.81f*obj->0x18,0}` against the normal; a dot whose
+ * magnitude clears `1e-07f` projects a purely-vertical
+ * reference vector onto the ground plane into `obj->0x6C.../0x74`,
+ * scaling `obj->0x70` by `0.5f` if still positive, and sets
+ * `obj->0x0` bit 0x100. If `obj->0x114`'s high byte reads 0x400 (no
+ * ground found) and the leftover velocity is tiny (or the terminal
+ * value 0x7F), or bit 0x100 was set and the accumulated slide distance
+ * (ComputeDistance3D) exceeds threshold, fires AbandonGroundMovement or spawns a
+ * hit-reaction node (CalcProjectileSpeed duration, SimulateProjectileLanding probe,
+ * CollectSweepHits spawn, SetMovementPose event 0xA) exactly like
+ * UpdateBounceTrajectoryMovementState's own trajectory-advance block.
+ *
+ * When a ground node is adopted, the tangent frame at self+0x44/+0x5c is
+ * re-derived from the new normal (two cross products, each normalized), and
+ * the slide result is offset by the sweep accumulator. The travel direction
+ * across the ground (self position minus obj+0xec, Y flattened) is stored
+ * at obj+0xf8, flipped when it runs against the tangent. The plane
+ * intersection height is written into posAccum.y before RefineActorGroundY sees it.
+ *
+ * NonMatching: control flow/field offsets/call arguments cross-checked
+ * against ground-truth disasm; the remaining gap is register allocation and
+ * the order of the sweep-accumulator vector math.
+ *
+ * REAL BUG found and fixed (scattered-extern disagreement audit): the
+ * hit-reaction SimulateProjectileLanding call had a spurious 4th argument
+ * (`*(f32 *) (self + 0x38)`) that doesn't exist in retail - disasm at
+ * this exact call site shows only r3/r4/r5 set immediately before the
+ * `bl` (marker, marker+0x54, 0); the register a 4th arg would occupy
+ * (r6) was already consumed by the preceding `marker->0x18 = self->0x38`
+ * store and never reloaded for the call. Matches SimulateProjectileLanding's real
+ * 3-arg header (include/game/SimulateProjectileLanding.h) and its other, already-
+ * correct 3-arg call sites project-wide.
+ */
+void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+    u8 *self = (u8 *) arg0;
+    Vec velAccum;
+    f32 scale;
+
+    if (arg1->flags & 0x800) {
+        arg1->flags &= ~0x4810;
+        StartSceneViewFollow(g_scene->activeView, arg0, 0);
+    }
+
+    AdvanceAnimTimerAndEvaluate(arg0, farg0);
+    scale = 2.0f * farg0;
+
+    ScaleVec(&velAccum, &arg1->moveVelocity, scale);
+
+    EnsureProbeOffset(arg0, arg1);
+
     {
-        s32 flags = (s32) arg1->flags;
+        Vec posAccum;
+        Vec push;
+
+        AddVec(&posAccum, &arg1->probeOffset, &arg0->pos);
+
+        if (PushSphereOutOfOctree(g_scene->octree, &posAccum, &velAccum, &push, arg1->probeOffset.y) != 0) {
+            AddVec(&velAccum, &velAccum, &push);
+            velAccum.y -= arg1->probeOffset.y;
+        }
+
+        if (PushSphereOutOfOctree(g_scene->octree, &posAccum, &velAccum, &push, arg1->modelScale) != 0) {
+            AddVec(&velAccum, &velAccum, &push);
+            velAccum.y -= arg1->modelScale;
+        }
+
+        AddVec(&posAccum, &arg0->pos, &velAccum);
+
+        ScaleAddVec(&arg1->moveVelocity, &arg1->moveVelocity, scale / arg1->scale, &velAccum);
+
+        if (arg1->flags & 0x100) {
+            ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, g_groundMoveDamping);
+        }
+
+        push.x = 0.0f;
+        push.y = 0.0f;
+        push.z = 0.0f;
+
+        {
+            Actor *pool = g_scene->field0x2C[0];
+            Actor *face = NULL;
+
+            if (pool != NULL && pool->child != NULL) {
+                Vec box[2];
+
+                GetActorWorldBounds(arg0, box, 1.0f);
+
+                face = QueryCollisionTreeRange(pool->child, &box[0].x, &box[1].x, 0);
+
+                while (face != NULL) {
+                    Vec hitPos;
+                    Vec delta;
+
+                    if (AccumulateSweepAgainstFaceRecordList(face, arg0, &posAccum, &hitPos, arg1->modelScale) != 0) {
+                        SubVec(&delta, &hitPos, &posAccum);
+                        AddVecInPlace(&push, &delta);
+                        posAccum = hitPos;
+                    }
+                    face = face->resultNext;
+                }
+            }
+        }
+
+        {
+            Plane *hit = FindNearestNodeAndCacheResult(g_scene->octree, &posAccum);
+
+            arg1->flags &= ~0x100;
+            arg1->moveAccel.x = 0.0f;
+            arg1->moveAccel.y = 0.0f;
+            arg1->walkRequest = 0.0f;
+
+            if (hit != NULL) {
+                arg0->pos = posAccum;
+
+                posAccum.y = -(hit->d + ((hit->normal.x * posAccum.x) + (hit->normal.z * posAccum.z))) / hit->normal.y;
+
+                if (RefineActorGroundY(arg0, arg1, &posAccum, arg1->rootPos.z) == 0x10) {
+                    arg1->markerSfx = g_scene->octree->cachedKind;
+                } else {
+                    arg1->markerSfx = 0;
+                }
+
+                if (posAccum.y > arg0->pos.y) {
+                    Vec k;
+                    Vec proj;
+                    f32 dot;
+
+                    arg0->pos = posAccum;
+                    arg0->basisRow1 = hit->normal;
+
+                    /* Re-derive the tangent frame from the new ground normal. */
+                    CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
+                    NormalizeVec3(&arg0->rot[0]);
+                    CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
+                    NormalizeVec3(&arg0->rot[2]);
+
+                    k.x = 0.0f;
+                    k.y = -9.81f * arg1->scale;
+                    k.z = 0.0f;
+
+                    dot = DotVec(&k, &arg0->rot[1]);
+
+                    if (fabsf(dot) > 1e-07f) {
+                        RejectVec(&arg1->moveAccel, &proj, &k, &arg0->rot[1]);
+
+                        if (arg1->moveAccel.y > 0.0f) {
+                            arg1->moveAccel.y *= 0.5f;
+                        }
+                        arg1->flags |= 0x100;
+                    }
+                } else {
+                    arg1->moveAccel.x = 0.0f;
+                    arg1->moveAccel.y = -9.81f * arg1->scale;
+                    arg1->walkRequest = 0.0f;
+                }
+
+                AddVecInPlace(&arg1->moveAccel, &push);
+
+                /* Travel direction across the ground, flipped when it runs against the tangent. */
+                {
+                    Vec dir;
+
+                    SubVecXZ(&dir, &arg0->pos, &arg1->prevPos);
+                    if (NormalizeVec3(&dir) > 1e-07f) {
+                        if (DotVec(&dir, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
+                            arg1->unkF8.x = -dir.x;
+                            arg1->unkF8.y = -dir.y;
+                            arg1->unkF8.z = -dir.z;
+                        } else {
+                            arg1->unkF8 = dir;
+                        }
+                    }
+                }
+            } else {
+                arg1->markerSfx = 0x8000;
+            }
+        }
+
+        arg1->velocity = arg1->moveVelocity;
+
+        if (arg1->flags & 0x100) {
+            f32 dist3D = ComputeDistance3D(&arg1->moveVelocity.x) / 6.0f;
+            if (dist3D > 1.0f) {
+                dist3D = 1.0f;
+            }
+            /* Retail tests the absolute value of the 0.0 constant here (f25 is loaded from
+             * 0.0f), so this jitter never fires. */
+            if (fabsf(0.0f) > 1e-07f) {
+                Mtx44 mtx;
+                RotYToMtx44(mtx, 2.0f * (MTRandomFloat() - 0.5f));
+                RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
+            }
+            {
+                MotionSweep *marker = arg1->sweep;
+                f32 dur = MTRandomFloat();
+
+                marker->angle = -1.0471976f;
+                marker->speed = CalcProjectileSpeed((2.0f * dist3D * dur) + 1.0f, -1.0471976f, arg1->scale);
+                marker->anchor = arg1->unkF8;
+                marker->origin = arg0->pos;
+                marker->sideAccel = 0.0f;
+
+                if (TryCollectMotionSweep(marker)) {
+                    SetMovementPose(arg0, 0xA);
+                } else {
+                    AbandonGroundMovement(arg0, arg1);
+                }
+            }
+        } else if ((arg1->markerSfx & 0xff00) == 0x400) {
+            f32 speedSq = arg1->moveVelocity.x * arg1->moveVelocity.x + arg1->moveVelocity.z * arg1->moveVelocity.z;
+            if (((speedSq < 1e-07f) &&
+                 (arg1->moveVelocity.x * arg1->moveVelocity.x + arg1->moveVelocity.y * arg1->moveVelocity.y < 0.01f)) ||
+                ((s8) (u8) arg1->markerSfx == 0x7F)) {
+                AbandonGroundMovement(arg0, arg1);
+            }
+        }
+    }
+
+    ActorProbeTail(arg0, arg1);
+}
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
+
+/**
+ * @note Address: 0x80013024
+ * @note Size: 0xE20
+ * @note Match: 94.48% (fuzzy)
+ *
+ * Top-level per-state dispatcher for the actor movement/collision
+ * cluster filling this whole 0x800114F4-0x80021000 span: switches on
+ * `obj->0x7A` to one of ~30 movement-state
+ * handlers, including the already-landed siblings UpdateBounceTrajectoryMovementState/
+ * UpdateLaunchTrajectoryMovementState/UpdateYWindowMovementState/UpdateYBlendMovementState/UpdateSwingRotationMovementState/UpdateSwingTrajectoryMovementState/
+ * UpdateGroundProbeMovementState/UpdateHoleCompletionMovementState.
+ *
+ * On entry, if `obj->0x0` bit 0x80 is set, forwards to RestoreActorSnapshot
+ * (either with `AllocSnapshotRingSlot()`'s own non-null return as the first arg,
+ * or `g_levelData+0x7C0` as a fallback) and, if the level's own course-
+ * state (`g_levelData->0x298`) isn't flagged done (bit 0x20000000),
+ * derives a local reference/out pair via GetAttachPointPositions(count=3)/
+ * ComputeNormalizedDelta and writes 2 chained cross-product axes into that
+ * course-state's own 0x50/0x54/0x58 and 0x44/0x48 fields, then returns
+ * immediately (never reaching the switch below).
+ *
+ * Otherwise, dispatches on `obj->0x7A`. Cases 0/4 tick the anim clock
+ * and reset a pending "reduce accuracy" flag. Cases 16 and 5 each
+ * independently re-derive the same "advance to next trajectory node,
+ * cross-product-rotate `self->0x44` if the delta clears a threshold,
+ * then dispatch on ProbePathGroundAhead's own classification" shape (real
+ * retail duplication, not shared here either). Case 33 blends `self`'s
+ * position toward a fixed target using `self->0x50/0x58`/`self->0x5C/
+ * 0x64` weights, then runs the exact same collision-dispatch tail as
+ * UpdateSwingRotationMovementState.c's own ending. After the switch, if the level has a
+ * hazard sound slot (`g_resolvedCourseHandle.hazardSoundSlot`) and the state is one of
+ * 0x11/0x13/0x18/0x1E, accumulates farg0 into `obj->0x11C` and fires
+ * `StartKeroEvent` once it crosses a threshold; if `obj->0x7A>=7`, checks
+ * `ComputeXZDistance` against `kFloatEpsilon` for `AddPlayerSlotFloatDelta`;
+ * if this actor owns the level's "active" slot, re-derives the same
+ * course-state cross-product axes as the entry block and checks
+ * `g_levelData->0x85F0` against several difficulty-scaled Y thresholds
+ * to flag a sticky-error counter; finally releases `obj->0x120`'s pool
+ * node once the state leaves 0x18/0x19.
+ *
+ * NonMatching first pass: control flow/field offsets/call arguments
+ * cross-checked against ground-truth disasm
+ * (build/GKREB2/asm/auto_01_800114F4_text.s) and the switch table.
+ */
+void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
+    u8 *self = (u8 *) arg0;
+
+    if (arg1->flags & RENDER_SLOT_REWOUND) {
+        ActorSnapshot *slot = AllocSnapshotRingSlot();
+
+        if (slot != NULL) {
+            RestoreActorSnapshot(slot, arg0, arg1);
+            arg1->flags |= RENDER_SLOT_REWOUND;
+        } else {
+            RestoreActorSnapshot(&g_levelData->fallbackSnapshot, arg0, arg1);
+        }
+
+        {
+            Actor *partner = g_levelData->itemIcon;
+
+            if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
+                SnapToAttachPoints(arg0, partner);
+            }
+        }
+        return;
+    }
+
+    arg1->prevPos = arg0->pos;
+    arg1->flags &= ~RENDER_SLOT_PROBE_OFFSET;
+
+    switch (arg1->pose) {
+    case 0:
+    case 4:
+        AdvanceAnimTimerAndEvaluate(arg0, farg0);
+        RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
+        if (g_levelData->flags & LEVEL_FLAG_SCRIPT_CAMERA) {
+            g_levelData->flags &= ~LEVEL_FLAG_SCRIPT_CAMERA;
+        }
+        break;
+
+    case 9:
+        UpdateLockedLaunchTrajectoryMovementState(arg0, arg1, farg0);
+        break;
+    case 10:
+        UpdateLaunchTrajectoryMovementState(arg0, arg1, farg0);
+        break;
+    case 11:
+        UpdateBounceTrajectoryMovementState(arg0, arg1, farg0);
+        break;
+    case 3:
+        UpdateLockedThrowTrajectoryMovementState(arg0, arg1, farg0);
+        break;
+    case 12:
+    case 13:
+        UpdateTrajectoryFallbackSearchMovementState(arg0, arg1, farg0);
+        break;
+    case 14:
+    case 15:
+        UpdateTrajectoryGroundNormalMovementState(arg0, arg1, farg0);
+        break;
+    case 6:
+    case 32:
+        UpdateTexturedSurfaceRollMovementState(arg0, arg1, farg0);
+        break;
+    case 31:
+        UpdateJumpToFlyMovementState(arg0, arg1, farg0);
+        break;
+    case 25:
+        UpdateGroundLedgeProbeMovementState(arg0, arg1, farg0);
+        break;
+
+    case 16: {
+        Vec *node;
+        s32 atEnd;
+        Vec pos;
+
+        node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
+
+        pos = *node;
+        arg0->pos = pos;
+
+        AlignActorToMotion(arg0, arg1);
+
+        {
+            void *hitOut;
+            s32 kind;
+
+            kind = ProbePathGroundAhead(arg0, arg1, 4, &pos, &hitOut);
+            if (kind == 2 || kind == 3) {
+                if (kind == 2 && !(arg1->preset->unk26 & 2) && (((g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem) != 0xA) && hitOut != NULL && (((Actor *) hitOut)->flags & 0x1000)) {
+                    SetMovementPose(arg0, 0x12);
+                } else {
+                    SetMovementPose(arg0, 0x11);
+                }
+
+                NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8);
+                CrossVec(&g_unitAxes[1], &arg1->unkF8, &arg0->rot[0]);
+                arg0->basisRow1.x = *(f32 *) (&g_unitAxes[1]);
+                arg0->basisRow1.y = g_unitAxes[1].y;
+                arg0->basisRow1.z = g_unitAxes[1].z;
+            }
+        }
+        break;
+    }
+
+    case 17:
+        UpdateYBlendMovementState(arg0, arg1, farg0);
+        break;
+    case 18:
+        UpdateYWindowMovementState(arg0, arg1, farg0);
+        break;
+    case 19:
+        UpdateSwingRotationMovementState(arg0, arg1, farg0);
+        break;
+    case 20:
+    case 21:
+        UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
+        break;
+    case 22:
+        UpdateTrajectoryLandingSearchMovementState(arg0, arg1, farg0);
+        break;
+    case 23:
+        UpdateHoleCompletionMovementState(arg0, arg1, farg0);
+        break;
+
+    case 1:
+        arg1->lavaBounces = 0;
+        RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
+        break;
+
+    case 2:
+        UpdateThrowTrajectoryMovementState(arg0, arg1, farg0);
+        break;
+
+    case 5: {
+        MotionSweep *track = arg1->sweep;
+        u16 cursor = track->pathCursor;
+
+        if (cursor >= arg1->replayPathEnd) {
+            arg0->pos = arg1->unk20;
+            arg1->pose = 8;
+            break;
+        }
+
+        arg0->pos = ((Vec *) track->path->data)[cursor];
+        track->pathCursor = cursor + 2;
+
+        AlignActorToTrackSegment(arg0, arg1);
+        break;
+    }
+
+    case 24:
+        UpdateScrollSurfaceMovementState(arg0, arg1, farg0);
+        break;
+    case 26:
+    case 29:
+        UpdateSurfaceSlideMovementState(arg0, arg1, farg0);
+        break;
+    case 7:
+        AdvanceAnimTimerAndEvaluate(arg0, farg0);
+        break;
+    case 27:
+        UpdateGroundSlideMovementState(arg0, arg1, farg0);
+        break;
+    case 28:
+        UpdateGroundProbeMovementState(arg0, arg1, farg0);
+        break;
+
+    case 33: {
+        f32 wB, wA;
+        Vec moved;
+
+        AdvanceAnimTimerAndEvaluate(arg0, farg0);
+
+        wB = arg1->rootDelta.z;
+        wA = arg1->rootDelta.y;
+
+        ScaleAddVec(&moved, &arg0->rot[1], wB, &arg0->pos);
+        ScaleAddVec(&moved, &arg0->rot[2], wA, &moved);
+        arg0->pos = moved;
+
+        if (arg1->flags & 0x80000000U) {
+            SetMovementPose(arg0, arg1->unk7B);
+        }
+
         EnsureProbeOffset(arg0, arg1);
 
         {
-            Vec sweepEnd, sweepStart;
-            Actor *hit;
             Actor *hitNode = NULL;
+            f32 vecB[3];
+            Actor *hit;
+            Vec sweepEnd;
+            Vec sweepStart;
+            Vec pushEnd;
 
             AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
             AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
+            vecB[0] = sweepStart.x;
+            vecB[1] = sweepStart.y;
+            vecB[2] = sweepStart.z;
 
             if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
                 u8 kind = hit->type;
@@ -5261,2243 +6284,1328 @@ collision_tail:
                 if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
                     arg1->supportNode = hitNode;
 
-                    {
-                        s32 flags2 = (s32) arg1->flags;
-                        EnsureProbeOffset(arg0, arg1);
-                    }
-
-                    {
-                        Vec pushEnd, pushStart;
-
-                        AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
-                        AddVec(&pushStart, &arg1->prevPos, &arg1->probeOffset);
-
-                        if (PushSweepEndOutOfNode(hitNode, arg0, &pushStart, &pushEnd, arg1->modelScale) != 0) {
-                            SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
-                        }
-                    }
-                }
-            }
-
-            if (hitNode != NULL) {
-                s32 skip = 0;
-                u8 state = arg1->pose;
-
-                if (state == 8 || state == 7) {
-                    skip = 1;
-                }
-
-                if (!skip && ACTOR_IS_PROBED_SOLID(hitNode->flags)) {
-                    RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
-                    SetMovementPose(arg0, 6);
-                }
-            }
-        }
-
-        if (arg1->sfxEmitter == NULL) {
-            arg1->sfxEmitter = SpawnSfxEmitterActor(0x14F, arg0, 100.0f);
-        }
-    }
-
-    return;
-}
-
-/**
- * @note Address: 0x8001D348
- * @note Size: 0xE14
- * @note Match: 93.28% (fuzzy)
- *
- * Second of this cluster's ground/ledge-probe state handlers, sharing
- * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
- * sibling, this one drives its own trajectory-node walk directly (the same
- * `+0x110`-owned track descriptor as game/UpdateBounceTrajectoryMovementState.c's own trajectory
- * cluster) while `+0xB8` stays below 0x4A7, advancing the cursor each
- * tick and re-deriving the actor's own velocity/lean fields from the
- * delta to each node; once `+0xB8` reaches 0x4A7 it instead re-derives
- * the actor's cached ground-node normal (either from `+0x8`'s own cached
- * node or by re-querying FindNearestNodeAndCacheResult) via CrossVec.
- * At `+0xB8` >= 0x443 it also
- * clamps `+0x3c` to the trajectory node's own Y and runs the same
- * BuildNodeLocalToWorldMtx/RotatePoint + FindNodeHitBySweep collision-probe
- * dance as game/UpdateGroundLedgeProbeMovementState.c's own tail (kept as an independent copy,
- * per this cluster's established branch-duplication pattern) before
- * finally dispatching a `+0x114`-state-keyed marker/sound event and a
- * second state-transition event switch.
- *
- * NonMatching first pass, 77.9% fuzzy: every field offset, branch, and call argument
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/game/UpdateTrajectoryGroundNormalMovementState.s) via m2c plus a full manual
- * disasm read; not byte-tuned this pass given the function's size. The
- * residuals are the same class as UpdateGroundLedgeProbeMovementState's
- * (register/instruction-scheduling ties, one control-flow-shape
- * difference).
- */
-void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
-    u8 *obj = (u8 *) arg1;
-    Vec spos;
-    Vec normal; /* FindGroundUnderActor's surface normal */
-
-    {
-        s32 flags = (s32) arg1->flags;
-        if (flags & 0x800) {
-            arg1->flags = flags & ~0x810;
-            if (arg1->lavaBounces <= 4U) {
-                arg1->lavaBounces = 0;
-                g_levelData->flags &= 0xFBFFFFFF;
-                StopSparkleBurst();
-            }
-        }
-    }
-    AdvanceAnimTimerAndEvaluate(arg0, farg0);
-
-    if (arg1->animTime < 0x4A7U) {
-        if (arg1->contact == NULL) {
-            MotionSweep *track = arg1->sweep;
-            IndexedElementArray *trackDesc = track->path;
-            u16 cursor = track->pathCursor;
-            s32 count = trackDesc->count;
-            Vec *nodeArr = (Vec *) trackDesc->data;
-            s32 atEnd = 0;
-            Vec *node;
-
-            if ((s32) cursor >= count) {
-                atEnd = 1;
-                node = nodeArr + (count - 1);
-            } else {
-                track->pathCursor = (u16) (cursor + 8);
-                node = nodeArr + cursor;
-
-                if ((s32) arg1->flags & RENDER_SLOT_RISING) {
-                    if (node->y <= arg0->pos.y) {
-                        arg1->flags = ((s32) arg1->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
-                    }
-                }
-
-                {
-                    Vec delta;
-                    SubVecXZ(&delta, node, &arg1->prevPos);
-                    if (NormalizeVec3(&delta) > 1e-07f) {
-                        arg1->unkF8 = delta;
-                    }
-                }
-                SubScaleVec(&arg1->velocity, node, &arg1->prevPos, 1.0f / farg0);
-            }
-
-            spos = *node;
-
-            if (!atEnd) {
-                Actor *hitNode = NULL;
-
-                {
-                    s32 flags2 = (s32) arg1->flags;
                     EnsureProbeOffset(arg0, arg1);
-                }
-
-                {
-                    Vec sweepEnd, sweepStart;
-                    Actor *hit;
-
-                    AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                    AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-
-                    if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                        u8 kind = hit->type;
-
-                        switch (kind) {
-                        case 12: {
-                            s32 r = DispatchActorHit(hit, self, &spos);
-                            u8 sub = hit->subtype;
-                            if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                                hitNode = hit;
-                            }
-                            break;
-                        }
-                        case 4:
-                            TouchMammothEventChild(hit, self, &spos);
-                            hitNode = hit;
-                            break;
-                        default:
-                            hitNode = hit;
-                            break;
-                        }
-                    }
-                }
-
-                if (hitNode != NULL) {
-                    s32 skip = 0;
-                    u8 state = arg1->pose;
-
-                    if (state == 8 || state == 7) {
-                        skip = 1;
-                    }
-
-                    if (!skip) {
-                        if (hitNode == arg1->supportNode || (hitNode->flags & 0x100)) {
-                            f32 combinedH = hitNode->extentMax.y + hitNode->pos.y;
-
-                            {
-                                s32 flags2 = (s32) arg1->flags;
-                                EnsureProbeOffset(arg0, arg1);
-                            }
-
-                            /* Y-band check: (obj->0x108 + node.y) must land
-                             * within 0.25f of `combinedH` - real
-                             * disasm confirms the pair-add's SECOND lane
-                             * (the Y component) is what's compared, not
-                             * the pair as a whole. */
-                            {
-                                Vec sum;
-
-                                AddVec(&sum, &arg1->probeOffset, &spos);
-                                if (sum.y >= (combinedH - 0.25f) && sum.y < (combinedH + 0.25f)) {
-                                    arg1->contact = hitNode;
-                                }
-                            }
-                        } else if (ACTOR_IS_WALL(hitNode->flags)) {
-                            arg1->supportNode = hitNode;
-                            SetMovementPose(arg0, 0x17);
-                            return;
-                        }
-                    }
-                }
-            }
-
-            if (atEnd) {
-                arg0->pos = spos;
-            }
-        } else {
-            spos = arg0->pos;
-        }
-
-        FindGroundUnderActor((Actor *) arg0, arg1, &spos, &normal);
-        if (arg0->pos.y < spos.y) {
-            arg0->pos.y = spos.y;
-        }
-
-        if (arg1->animTime >= 0x443U) {
-            void *cached = arg1->contact;
-            if (cached == NULL) {
-                void *found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &arg0->pos);
-                if (found != NULL) {
-                    SeatActorOnGroundNode((Actor *) arg0, (Vec *) found);
-                }
-            } else {
-                SeatActorOnCachedGround((Actor *) arg0, (Actor *) cached);
-            }
-        }
-
-        if (FindGroundHeight(arg0, arg1, 0) == 0) {
-            s32 sel;
-
-            arg1->markerSfx = g_scene->octree->cachedKind;
-            sel = arg1->markerSfx & 0xFF00;
-            if (sel == 0x300 || sel == 0x700 || sel == 0x400) {
-                s32 evt;
-
-                /* keep half the stored velocity's component along the facing */
-                ScaleVec(&arg1->moveVelocity, &arg0->rot[2], DotVec(&arg0->rot[2], &arg1->velocity) * 0.5f);
-                arg1->moveAccel.x = 0.0f;
-                arg1->moveAccel.y = 0.0f;
-                arg1->walkRequest = 0.0f;
-
-                evt = (sel == 0x300) ? 0x1A : ((sel == 0x700) ? 0x1D : 0x1C);
-                SetMovementPose(arg0, evt);
-            }
-
-            {
-                s32 flags3 = (s32) arg1->flags;
-                if (!(flags3 & 0x10)) {
-                    arg1->flags = flags3 | 0x10;
-                    PlaySfxAtPositionB((arg1->modelKind == 7) ? 0x149 : 0x148, &arg0->pos, 100.0f);
-                }
-            }
-        }
-    } else {
-        void *hitTrack;
-
-        arg1->flags &= 0xFFFFBFFF;
-        hitTrack = FindGroundUnderActor((Actor *) arg0, arg1, &arg0->pos, &normal);
-
-        if (hitTrack != NULL && (((Actor *) hitTrack)->flags & 8)) {
-            arg1->groundNode = (Actor *) hitTrack;
-            NormalizeVec3(&normal);
-
-            CrossVec(&normal, &arg0->rot[2], &arg0->rot[0]);
-            if (NormalizeVec3(&arg0->rot[0]) < 1e-07f) {
-                CrossVec(&normal, &arg0->rot[1], &arg0->rot[0]);
-                NormalizeVec3(&arg0->rot[0]);
-            }
-            arg0->basisRow1 = normal;
-            CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
-            NormalizeVec3(&arg0->rot[2]);
-        } else {
-            void *cached = arg1->contact;
-            if (cached == NULL) {
-                void *found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &arg0->pos);
-                if (found != NULL) {
-                    SeatActorOnGroundNode((Actor *) arg0, (Vec *) found);
-                }
-            } else {
-                SeatActorOnCachedGround((Actor *) arg0, (Actor *) cached);
-            }
-        }
-
-        if (arg1->lavaBounces > 4U) {
-            SetMovementPose(arg0, 0x20);
-            g_levelData->flags &= 0xFBFFFFFF;
-            StopSparkleBurst();
-            return;
-        }
-
-        {
-            s32 hitEvent = TryLandingBounce(arg0, arg1, arg1->markerSfx);
-            s32 sel = arg1->markerSfx & 0xFF00;
-            s32 code;
-
-            switch (sel) {
-            case 0x100:
-                code = 1;
-                break;
-            case 0x8000:
-                code = (GetCoursePlanetIndex() == 1) ? -1 : 2;
-                break;
-            case 0xA00:
-            case 0x800:
-            case 0x200:
-                PlaySfxAtPositionB(0x14E, &arg0->pos, 100.0f);
-                code = -1;
-                break;
-            case 0x700:
-            case 0x900:
-            case 0x300:
-            case 0x500:
-            case 0x400:
-                code = -1;
-                break;
-            default:
-                code = 0;
-                break;
-            }
-
-            if (code == 0 && g_levelData->courseIndex == 0x11) {
-                PlaySfxAtPositionB(0x102, &arg0->pos, 100.0f);
-            } else if (code >= 0) {
-                int table = g_landingSurfaceSfxIds[code * 5 + GetCoursePlanetIndex()];
-                if (table >= 0) {
-                    PlaySfxAtPositionB(table, &arg0->pos, 100.0f);
-                }
-            }
-
-            if (hitEvent != 0) {
-                SetMovementPose(arg0, 0xA);
-                if (arg1->poseRepeats == 1) {
-                    StartSparkleGlow(arg0, 0.2f);
-                }
-            } else {
-                u16 flags114 = arg1->markerSfx;
-                s32 sel2 = flags114 & 0xFF00;
-
-                if (sel2 == 0x500) {
-                    ProjectToPlaneVec(&arg1->moveVelocity, &arg1->velocity, &g_scene->octree->cachedPlane.normal);
-                    arg1->moveAccel.x = 0.0f;
-                    arg1->moveAccel.y = 0.0f;
-                    arg1->walkRequest = 0.0f;
-                    SetMovementPose(arg0, 0x1B);
-                } else if (sel2 == 0x300 || sel2 == 0x700 || sel2 == 0x400 || (s8) (u8) flags114 < 0) {
-                    s32 evt;
-
-                    /* keep half the stored velocity's component along the facing */
-                    ScaleVec(&arg1->moveVelocity, &arg0->rot[2], DotVec(&arg0->rot[2], &arg1->velocity) * 0.5f);
-                    arg1->moveAccel.x = 0.0f;
-                    arg1->moveAccel.y = 0.0f;
-                    arg1->walkRequest = 0.0f;
-                    if (sel2 == 0x300) {
-                        evt = 0x1A;
-                    } else if (sel2 == 0x700) {
-                        evt = 0x1D;
-                    } else if (sel2 == 0x400) {
-                        evt = 0x1C;
-                    } else {
-                        evt = 0x19;
-                    }
-                    SetMovementPose(arg0, evt);
-                } else {
-                    AbandonGroundMovement(arg0, arg1);
-                }
-
-                if (sel2 == 0x200 || sel2 == 0x800) {
-                    if (arg1->pose == 0x19) {
-                        StartSparkleGlowAt(&arg0->pos, arg0, 9999.9f);
-                    } else {
-                        StartSparkleGlowAt(&arg0->pos, arg0, 0.5f);
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * @note Address: 0x8001E15C
- * @note Size: 0xDC4
- * @note Match: 95.22% (fuzzy)
- *
- * Third and largest of this cluster's ground/ledge-probe state
- * handlers. Shares the trajectory-node walk with game/UpdateTrajectoryGroundNormalMovementState.c (same
- * `+0x110` track descriptor), but on reaching the LAST node instead
- * commits the position directly, re-derives the actor's own lean/normal
- * fields via CrossVec blended against `g_unitAxes`'s own row 1, and
- * returns a state-transition event (0xF). Otherwise ticks a marker
- * record (GetAttachPointPositions/ComputeNormalizedDelta), optionally re-orients the actor via
- * AxisAngleToMtx44/TransformAndNormalizeVectors when the delta to the
- * marker exceeds a threshold, dispatches on FindGroundHeight's own result,
- * then runs the same BuildNodeLocalToWorldMtx/RotatePoint +
- * FindNodeHitBySweep/PushSweepEndOutOfNode collision-probe dance as this cluster's other
- * members (independent copy, per the established branch-duplication
- * pattern) before falling back to a `GetIndexedElement` search
- * over nearby track nodes (via TestPointVsActor then
- * TestVerticalProbeVsActor) and finally the ground/ledge search
- * helpers (CollectLeavesInBox/FindNearestFaceInLeaves) as a last resort.
- *
- * NonMatching first pass, 76.1% fuzzy: every field offset, branch, and call argument
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/game/UpdateTrajectoryFallbackSearchMovementState.s) via m2c plus a full manual
- * disasm read; given the function's size (the largest in this cluster)
- * this pass prioritizes verified structure over byte-tuning - see
- * game/UpdateGroundLedgeProbeMovementState.c's own doc comment for the class of residual
- * expected.
- *
- * 2026-09-10: fixed a real K&R-short-call bug found via the extern-
- * scanner (a caller passing fewer real args than the callee takes,
- * silently relying on register-liveness for the rest - see
- * kero_no_kr_functions memory): `AxisAngleToMtx44(mtx, attachAxis)` was
- * missing its real 3rd argument entirely (`angle`) - `GetReflectionAngle()`'s
- * own f32 RETURN value IS that argument, the same established pattern
- * already fixed in game/DrawItemListSetup.c's own BindDrawItemTexture. Fixed
- * to capture and forward it explicitly. Real logic correctness fix, not
- * a byte-tuning improvement (this function isn't byte-tuned yet).
- *
- * 2026-09-18: `GetReflectionAngle` itself was fixed to its real 1-arg
- * signature (game/GetReflectionAngle.c) - the "no C-visible parameters"
- * framing above was wrong; this call site's own `dot` local was already
- * computed and just needed forwarding explicitly (`GetReflectionAngle(dot)`),
- * matching the same real dot-product argument shape every other real
- * caller of `GetReflectionAngle` project-wide already uses.
- *
- * 2026-09-10 (extern-cleanup sweep): GetIndexedElement now via
- * the real game/GetIndexedElementPtr.h (u32 index, was locally s32) -
- * 76.1% -> 76.45% fuzzy (a register-allocation shift elsewhere in this
- * function, not a logic difference; game/UpdateJumpToFlyMovementState.c's own sibling
- * call site regressed slightly when tried the same way, so it was kept
- * on its own local extern instead - see that file's own comment).
- *
- * 2026-09-18: fixed a real dropped-args bug found via
- * tools/scan_scattered_externs.py's sibling-disagreement report: this
- * file's own `TestVerticalProbeVsActor(...)` call carried 2 extra
- * trailing float args (`probePos.z, probePos.x`) that the real 5-arg
- * function (game/TestVerticalProbeVsActor.c) never reads -
- * confirmed dead-weight by ground-truth disasm at this exact call site
- * (retail only ever sets up r3-r6/f1 before the `bl`, never f2/f3) and by
- * game/FindGroundHeight.c's own already-correct 5-arg call/comment. Dropped
- * the 2 extra args, removing 2 real extra instructions (lfs f3/f2) this
- * port was generating that retail never had.
- */
-void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *obj = (u8 *) arg1;
-    s32 atEnd = 0;
-    Vec *node;
-    Vec trajectoryPos;
-
-    arg1->groundNode = NULL;
-    arg1->contact = NULL;
-    arg1->supportNode = NULL;
-
-    {
-        MotionSweep *track = arg1->sweep;
-        IndexedElementArray *trackDesc = track->path;
-        u16 cursor = track->pathCursor;
-        s32 count = trackDesc->count;
-        Vec *nodeArr = (Vec *) trackDesc->data;
-
-        if ((s32) cursor >= count) {
-            atEnd = 1;
-            node = nodeArr + (count - 1);
-        } else {
-            track->pathCursor = (u16) (cursor + 8);
-            node = nodeArr + cursor;
-
-            if ((s32) arg1->flags & RENDER_SLOT_RISING) {
-                if (node->y <= arg0->pos.y) {
-                    arg1->flags = ((s32) arg1->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
-                }
-            }
-
-            {
-                Vec delta;
-                SubVecXZ(&delta, node, &arg1->prevPos);
-                if (NormalizeVec3(&delta) > 1e-07f) {
-                    arg1->unkF8 = delta;
-                }
-            }
-            SubScaleVec(&arg1->velocity, node, &arg1->prevPos, 1.0f / farg0);
-        }
-    }
-
-    trajectoryPos = *node;
-
-    if (atEnd) {
-        f32 dot;
-
-        arg0->pos = trajectoryPos;
-
-        dot = DotVec(&g_unitAxes[1], &arg0->rot[2]);
-        if (dot > 0.9f) {
-            arg0->basisRow2.x = -arg0->basisRow1.x;
-            arg0->basisRow2.y = -arg0->basisRow1.y;
-            arg0->basisRow2.z = -arg0->basisRow1.z;
-        } else if (dot < -0.9f) {
-            arg0->basisRow2 = arg0->basisRow1;
-        }
-
-        arg0->basisRow1 = g_unitAxes[1];
-
-        CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
-        NormalizeVec3(&arg0->rot[0]);
-        CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
-        NormalizeVec3(&arg0->rot[2]);
-
-        SetMovementPose(arg0, 0xF); return;
-    }
-
-    {
-        s32 flags = (s32) arg1->flags;
-        if (flags & 4) {
-            MotionSweep *track = arg1->sweep;
-            if (track->pathCursor >= track->apexStep) {
-                arg1->flags = (flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
-                arg1->pose = 0xD;
-            }
-        }
-    }
-
-    arg0->pos = trajectoryPos;
-
-    AlignActorToMotion(arg0, arg1);
-
-    {
-        s32 code = FindGroundHeight(arg0, arg1, 0);
-        switch (code) {
-        case 0:
-        case 1:
-        case 3:
-            SetMovementPose(arg0, 0xF); return;
-        case 4:
-            if (arg1->animIndex == 0x14) {
-                SetMovementPose(arg0, 0x12); return;
-            }
-            /* fallthrough */
-        case 2:
-            SetMovementPose(arg0, 0x11); return;
-        default:
-        case -1: {
-            void *hitNode = NULL;
-
-            {
-                s32 flags2 = (s32) arg1->flags;
-                EnsureProbeOffset(arg0, arg1);
-            }
-            {
-                Vec sweepStart, sweepEnd;
-                Actor *hit;
-
-                AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-
-                if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                    u8 kind = hit->type;
-
-                    switch (kind) {
-                    case 12: {
-                        s32 r = DispatchActorHit(hit, arg0, &arg0->pos);
-                        u8 sub = hit->subtype;
-                        if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                            hitNode = hit;
-                        }
-                        break;
-                    }
-                    case 4:
-                        TouchMammothEventChild(hit, arg0, &arg0->pos);
-                        hitNode = hit;
-                        break;
-                    default:
-                        hitNode = hit;
-                        break;
-                    }
-                }
-            }
-
-            if (hitNode != NULL) {
-                s32 skip = 0;
-                u8 state = arg1->pose;
-
-                if (state == 8 || state == 7) {
-                    skip = 1;
-                }
-
-                if (skip) {
-                    return;
-                }
-                if (ACTOR_IS_WALL(((Actor *) hitNode)->flags)) {
-                    arg1->supportNode = (Actor *) hitNode;
 
                     {
-                        s32 flags2 = (s32) arg1->flags;
-                        EnsureProbeOffset(arg0, arg1);
-                    }
-                    {
-                        Vec pushStart, pushEnd;
-
-                        AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
-                        AddVec(&pushStart, &arg1->prevPos, &arg1->probeOffset);
-                        if (PushSweepEndOutOfNode(hitNode, arg0, &pushStart, &pushEnd, arg1->modelScale) != 0) {
-                            SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
+                        f32 vecC[3];
+                        Actor *hit2;
+                        Vec sweepEnd2;
+                        Vec sweepStart2;
+                        Vec pushEnd2;
+                        AddVec(&sweepEnd2, &arg1->probeOffset, &arg0->pos);
+                        AddVec(&sweepStart2, &arg1->prevPos, &arg1->probeOffset);
+                        vecC[0] = sweepStart2.x;
+                        vecC[1] = sweepStart2.y;
+                        vecC[2] = sweepStart2.z;
+                        if (PushSweepEndOutOfNode(hitNode, arg0, &pushEnd2, &sweepStart2, arg1->modelScale) != 0) {
+                            SubVec(&arg0->pos, &sweepStart2, &arg1->probeOffset);
                         }
                     }
-                    SetMovementPose(arg0, 0x17); return;
-                }
-            } else {
-                hitNode = FindSolidNodeAlongPathAhead(arg0, arg1, 0x18);
-                if (hitNode != NULL) {
-                    arg1->supportNode = (Actor *) hitNode;
-
-                    if (((Actor *) hitNode)->flags & ACTOR_FLAG_STEPPABLE) {
-                        MotionSweep *track = arg1->sweep;
-                        u16 cursor = track->pathCursor;
-                        u16 count = track->pathCount;
-                        s32 idx = cursor + 0x18;
-                        void *candidate;
-                        s32 probeResult;
-
-                        if (idx >= (s32) count) {
-                            idx = count - 1;
-                        }
-                        candidate = GetIndexedElement(track->path, idx);
-
-                        {
-                            s32 flags2 = (s32) arg1->flags;
-                            EnsureProbeOffset(arg0, arg1);
-                        }
-
-                        {
-                            Vec probeOut, probePos;
-
-                            AddVec(&probePos, &arg1->probeOffset, (Vec *) candidate);
-                            probeResult = TestVerticalProbeVsActor(hitNode, arg0, &probePos, &probeOut, 1.0f);
-                        }
-
-                        if (probeResult != 0) {
-                            f32 dot2 = DotVec(&g_unitAxes[1], &arg0->rot[2]);
-                            if (dot2 > 0.9f) {
-                                arg0->basisRow2.x = -arg0->basisRow1.x;
-                                arg0->basisRow2.y = -arg0->basisRow1.y;
-                                arg0->basisRow2.z = -arg0->basisRow1.z;
-                            } else if (dot2 < -0.9f) {
-                                arg0->basisRow2 = arg0->basisRow1;
-                            }
-                            arg0->basisRow1 = g_unitAxes[1];
-                            CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
-                            NormalizeVec3(&arg0->rot[0]);
-                            CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
-                            NormalizeVec3(&arg0->rot[2]);
-                            SetMovementPose(arg0, 0xE); return;
-                        }
-
-                        {
-                            s32 r = ProbePathGroundAhead(arg0, arg1, 0x18, &trajectoryPos, 0);
-                            if (r != 2) {
-                                return;
-                            }
-                            SetMovementPose(arg0, 0x10); return;
-                        }
-                    }
-
-                    if (ACTOR_IS_PROBED_SOLID(((Actor *) hitNode)->flags)) {
-                        switch (ProbePathGroundAhead(arg0, arg1, 0x18, &trajectoryPos, 0)) {
-                        case 1:
-                            SetMovementPose(arg0, 0xE);
-                            return;
-                        case 2:
-                            SetMovementPose(arg0, 0x10);
-                            return;
-                        default:
-                            return;
-                        }
-                    }
-                    return;
                 }
             }
-
-            switch (ProbePathGroundAhead(arg0, arg1, 0x18, &trajectoryPos, 0)) {
-            case 2:
-            event_10:
-                SetMovementPose(arg0, 0x10);
-                return;
-            case 3: {
-                f32 best;
-                OctreeRoot *actorNode;
-                Plane *found = NULL;
-                OctreeNode *list;
-
-                if (GroundHeightAbove(&trajectoryPos, &best) && best < arg0->pos.y) {
-                    goto event_10;
-                }
-
-                actorNode = g_scene->octree;
-                list = CollectLeavesInBox(actorNode, &arg0->pos, (Vec *) &trajectoryPos);
-                if (list != NULL) {
-                    found = FindNearestFaceInLeaves(actorNode, list, &trajectoryPos, NULL);
-                }
-
-                if (found != NULL) {
-                    if ((actorNode->cachedKind & 0xFF00) == 0xB00) {
-                        return;
-                    }
-                    if (found->normal.y < 0.25881904f) {
-                        s32 x = *(s32 *) &found->normal.x;
-                        s32 z = *(s32 *) &found->normal.z;
-                        *(s32 *) &arg1->unk60.x = x;
-                        arg1->unk60.y = found->normal.y;
-                        *(s32 *) &arg1->unk60.z = z;
-                        arg1->supportNode = NULL;
-                        SetMovementPose(arg0, 0x17);
-                        return;
-                    }
-                }
-                break;
-            }
-            case 1:
-                break;
-            default:
-                return;
-            }
-
-            {
-                f32 dot3 = DotVec(&g_unitAxes[1], &arg0->rot[2]);
-                if (dot3 > 0.9f) {
-                    arg0->basisRow2.x = -arg0->basisRow1.x;
-                    arg0->basisRow2.y = -arg0->basisRow1.y;
-                    arg0->basisRow2.z = -arg0->basisRow1.z;
-                } else if (dot3 < -0.9f) {
-                    arg0->basisRow2 = arg0->basisRow1;
-                }
-                arg0->basisRow1 = g_unitAxes[1];
-                CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
-                NormalizeVec3(&arg0->rot[0]);
-                CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
-                NormalizeVec3(&arg0->rot[2]);
-                SetMovementPose(arg0, 0xE);
-                return;
-            }
-        }
-        }
-    }
-}
-
-/**
- * @note Address: 0x8001EF20
- * @note Size: 0xB4C
- * @note Match: 94.31% (fuzzy)
- *
- * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
- * once the fly has held the frog for a second; supportNode is the fly). Runs
- * on animIndex (+0xBC):
- * - 0: the crouch. Plays the anim until unk10 reaches unk14 (0.7f), then
- *   switches to the jump anim (0x17), sets the sweep's landing and the
- *   jump is under way.
- * - 5 or 23 (the jump): until animTime (+0xB8) reaches 0xE9 the jump plays on
- *   as in default below. After that the frog follows its sweep path,
- *   testing what it passes (FindNodeHitBySweep/DispatchActorHit); reaching
- *   the fly, or dropping below where it started with a fly still targeted,
- *   eats it: sound 0x159, EatFly, one more fly in the save slot's +0x8E count
- *   (Bottle Cap #19, "Fly", at 50), and the frog falls on (pose 0xC rising,
- *   0xD falling). Missing it, it searches the path ahead for something to
- *   land on (TestPointVsActor/TestVerticalProbeVsActor) and re-levels.
- * - default: advances the anim and, from animTime 0xD8, moves the frog
- *   8 path points a frame along the sweep, turning it to face its motion.
- *
- * Leaving pose 0x1F without having eaten the fly releases it (ReleaseFly).
- *
- * NonMatching: register allocation and block order; the logic follows
- * retail, including case 5/23 falling through to default before 0xE9 (the
- * frog freezes as the jump anim starts if it does not).
- */
-void UpdateJumpToFlyMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    Actor *cachedHit = arg1->supportNode;
-
-    arg1->groundNode = 0;
-    arg1->contact = 0;
-    {
-        s32 flags = arg1->flags;
-        if (flags & 0x800) {
-            arg1->flags = flags & ~0x810;
-        }
-    }
-
-    switch (arg1->animIndex) {
-    case 0:
-        AdvanceAnimTimerAndEvaluate(arg0, farg0);
-        arg1->unk10 = arg1->unk10 + farg0;
-        if (arg1->unk10 >= arg1->unk14) {
-            MotionSweep *marker;
-
-            SwitchAnimChannel(arg0, 0x17);
-            arg1->flags &= ~3;
-
-            marker = arg1->sweep;
-            {
-                arg1->unkF8 = marker->anchor;
-
-                if (SimulateProjectileLanding(marker, &marker->landing, 0) == 0) {
-                    SwitchAnimChannel(arg0, 4);
-                } else {
-                    CollectSweepHits(marker);
-                }
-            }
-            marker->pathCursor = 0;
-            arg1->flags |= 0x40000004;
         }
         break;
+    }
+    }
 
-    case 5:
-    case 23:
-        if (arg1->animTime >= 0xE9U) {
-            s32 atEnd;
-            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
-            Vec nodePos = *node;
-            Actor *hitNode = NULL;
+    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+        u8 state = arg1->pose;
+        if (state == 0x11 || state == 0x13 || state == 0x18 || state == 0x1E) {
+            f32 accum = arg1->stateTime + farg0;
 
-            arg0->pos = nodePos;
+            f32 whole;
 
-            {
-                s32 flags2 = arg1->flags;
-                EnsureProbeOffset(arg0, arg1);
-            }
+            SplitFloatToFloat(&whole, accum);
+            if (whole > arg1->stateTime) {
+                s32 idx;
 
-            {
-                Vec sweepEnd, sweepStart;
-                Actor *hit;
-
-                AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-
-                if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                    u8 kind = hit->type;
-
-                    switch (kind) {
-                    case 12: {
-                        s32 r = DispatchActorHit(hit, arg0, &nodePos);
-                        int sub = hit->subtype;
-                        if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                            hitNode = hit;
-                        }
-                        break;
-                    }
-                    case 4:
-                        TouchMammothEventChild(hit, arg0, &nodePos);
-                        hitNode = hit;
-                        break;
-                    default:
-                        hitNode = hit;
-                        break;
-                    }
-                }
-            }
-
-            if (hitNode != NULL) {
-                s32 skip = 0;
-                u8 state = arg1->pose;
-
-                if (state == 8 || state == 7) {
-                    skip = 1;
-                }
-
-                if (!skip && hitNode == arg1->supportNode
-                    && hitNode->type == 0xC
-                    && hitNode->subtype == 3) {
-finish_hit_reaction:
-                    hitNode = arg1->supportNode;
-                    PlaySfxAtPositionB(0x159, &hitNode->pos, 100.0f);
-                    EatFly(hitNode);
-                    {
-                        u16 count4 = g_currentSaveSlot->fliesEaten;
-                        if (count4 < 0x32U) {
-                            g_currentSaveSlot->fliesEaten = (u16) (count4 + 1);
-                            if (g_currentSaveSlot->fliesEaten >= 0x32U) {
-                                UnlockBottleCap(0x12);
-                            }
-                        }
-                    }
-                    arg1->supportNode = NULL;
-                    if (arg0->pos.y > arg1->prevPos.y) {
-                        arg1->flags |= RENDER_SLOT_RISING;
-                        arg1->pose = 0xC;
-                    } else {
-                        arg1->flags |= RENDER_SLOT_FALLING;
-                        arg1->pose = 0xD;
-                    }
-                    arg1->flags |= 0x10;
-                    arg1->animIndex = 5;
-                }
-            } else {
-                hitNode = FindSolidNodeAlongPathAhead(arg0, arg1, 0x18);
-
-                if (hitNode != NULL) {
-                    if (hitNode != arg1->supportNode && (hitNode->flags & 0x100)) {
-                        MotionSweep *track3 = arg1->sweep;
-                        u16 cursor3 = track3->pathCursor;
-                        u16 count3 = track3->pathCount;
-                        s32 idx = cursor3 + 0x18;
-                        void *candidate2;
-                        s32 probeResult;
-
-                        if (idx >= (s32) count3) {
-                            idx = count3 - 1;
-                        }
-                        candidate2 = GetIndexedElement(track3->path, idx);
-
-                        {
-                            s32 flags2 = arg1->flags;
-                            EnsureProbeOffset(arg0, arg1);
-                        }
-                        {
-                            Vec probeOut, probePos;
-                            AddVec(&probePos, &arg1->probeOffset, (Vec *) candidate2);
-                            probeResult = TestVerticalProbeVsActor(hitNode, arg0, &probePos, &probeOut, 1.0f);
-                        }
-
-                        if (probeResult != 0) {
-                            f32 dot = DotVec(&g_unitAxes[1], &arg0->rot[2]);
-                            if (dot > 0.9f) {
-                                arg0->rot[2].x = -arg0->rot[1].x;
-                                arg0->rot[2].y = -arg0->rot[1].y;
-                                arg0->rot[2].z = -arg0->rot[1].z;
-                            } else if (dot < -0.9f) {
-                                arg0->rot[2] = arg0->rot[1];
-                            }
-                            arg0->basisRow1 = g_unitAxes[1];
-                            CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
-                            NormalizeVec3(&arg0->rot[0]);
-                            CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
-                            NormalizeVec3(&arg0->rot[2]);
-                            SetMovementPose(arg0, 0xE);
-                        }
-                    }
+                if (state == 0x18) {
+                    idx = 3;
+                } else if (state == 0x1E) {
+                    idx = 0xA;
                 } else {
-                    AlignActorToMotion(arg0, arg1);
+                    idx = 1;
+                }
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) whole);
+            }
+            arg1->stateTime = accum;
+        }
+    }
 
-                    if (arg0->pos.y < arg1->prevPos.y) {
-                        hitNode = arg1->supportNode;
-                        if (hitNode != NULL) {
-                            goto finish_hit_reaction;
-                        }
-                    }
+    if ((u8) arg1->pose >= 7U) {
+        Vec delta;
+        f32 dist;
+
+        SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
+        dist = ComputeXZDistance(&delta.x);
+
+        if (dist > 1e-07f) {
+            AddPlayerSlotFloatDelta(0, dist);
+            if ((u8) arg1->pose == 0x13) {
+                AddPlayerSlotFloatDelta(1, dist);
+            }
+        }
+    }
+
+    {
+        if (g_levelData->playerStates[g_levelData->activePlayer].frog == arg0) {
+            Actor *partner = g_levelData->itemIcon;
+            s32 nudge = 0;
+            u8 diff;
+
+            if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
+                SnapToAttachPoints(arg0, partner);
+            }
+
+            diff = g_levelData->courseIndex;
+            switch (diff) {
+            case 0x14: {
+                u8 state = arg1->pose;
+                if (state != 8 && state != 7 && arg0->pos.y < 0.05f) {
+                    IncrementStickyErrorCounter();
+                }
+                break;
+            }
+            case 0x15:
+            case 0x16:
+            case 0x17: {
+                u8 state = arg1->pose;
+                if (state != 8 && state != 7 && arg0->pos.y < -0.95f) {
+                    IncrementStickyErrorCounter();
+                }
+                break;
+            }
+            case 0x18:
+            case 0x19:
+            case 0x1A:
+            case 0x1B:
+            case 0x1C:
+                if (arg0->pos.y < -5.0f) {
+                    nudge = 1;
+                }
+                break;
+            default:
+                if (arg0->pos.y < g_scene->octree->node.min.y - 5.0f) {
+                    nudge = 1;
+                }
+                break;
+            }
+
+            if (nudge) {
+                SceneView *am = g_scene->activeView;
+
+                g_levelData->flags |= 0x420;
+                if (am->status != 4) {
+                    am->status = 4;
+                }
+            }
+
+            PushActorSnapshot((Actor *) arg0, (RenderSlotExtraData *) arg1);
+        }
+    }
+
+    if (arg1->sfxEmitter != NULL) {
+        u8 state = arg1->pose;
+        if (state != 0x19 && state != 0x18) {
+            ReleasePoolNode(arg0->poolBackLink, arg1->sfxEmitter);
+            arg1->sfxEmitter = NULL;
+        }
+    }
+}
+
+/* Stands `actor` upright: its up row becomes the world's up axis, and a
+ * forward row that was (nearly) vertical takes the old up row's place
+ * first, then the basis is made orthonormal again. */
+static void StandUpright(Actor *actor) {
+    f32 dot = DotVec(&g_unitAxes[1], &actor->rot[2]);
+
+    if (dot > 0.9f) {
+        actor->basisRow2.x = -actor->basisRow1.x;
+        actor->basisRow2.y = -actor->basisRow1.y;
+        actor->basisRow2.z = -actor->basisRow1.z;
+    } else if (dot < -0.9f) {
+        actor->basisRow2 = actor->basisRow1;
+    }
+    actor->basisRow1 = g_unitAxes[1];
+    CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
+    NormalizeVec3(&actor->rot[0]);
+    CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);
+    NormalizeVec3(&actor->rot[2]);
+}
+
+/* Turns `actor` a quarter of the way back toward upright when it leans
+ * more than five degrees off the world's up axis. */
+static void TiltTowardUpright(Actor *actor) {
+    f32 dot = DotVec(&g_unitAxes[1], &actor->rot[1]);
+
+    if (dot < 0.9961947f) {
+        Vec axis;
+
+        CrossVec(&g_unitAxes[1], &actor->rot[1], &axis);
+        NormalizeVec3(&axis);
+        if (axis.y > 1e-07f) {
+            Mtx44 rotMtx;
+            f32 angle = -GetReflectionAngle(dot) * 0.25f;
+
+            AxisAngleToMtx44(rotMtx, &axis, angle);
+            TransformAndNormalizeVectors(rotMtx, &actor->rot[0], &actor->rot[0], 3);
+        }
+    }
+}
+
+/**
+ * @note Address: 0x80012E04
+ * @note Size: 0x220
+ * @note Match: 100% (fuzzy)
+ *
+ * Ground-probe "adopt/refine the actor's real Y position at `pos`"
+ * helper shared by this whole ground/ledge-probe + swing-trajectory
+ * cluster (game/UpdateGroundLedgeProbeMovementState.c/game/DispatchActorMovementState.c/
+ * game/UpdateHoleCompletionMovementState.c/game/UpdateSwingTrajectoryMovementState.c all call it as
+ * `RefineActorGroundY(actor, obj, pos, weight)`).
+ *
+ * If `obj->0x8` (a cached collision-node pointer) is set, runs
+ * TestVerticalProbeVsActor against `pos`; on a hit, blends
+ * `pos->y` (Y) toward the probe's own found height by `weight` whenever
+ * the gap exceeds `0.5f` in either direction, and returns 8. On
+ * a miss, it clears `obj->0x8` and falls through into the same re-search
+ * block used when no cached node exists at all.
+ *
+ * The re-search block calls FindNearestNodeAndStoreResult against
+ * `g_scene->octree`'s own collision tree, defaulting the found
+ * distance to `-3.402823e+38f` on a miss and OR-ing flag bit 0x10 in on a
+ * hit. It copies `pos`'s own 3 words into a local scratch struct and
+ * runs FindSurfacesAboveAndBelow against it, OR-ing its own low 2 result bits into the
+ * same flag word as a 2-bit "which refinement rule" code. Codes 0/1/2
+ * each independently nudge the search distance (weighted toward either
+ * a fixed constant, the probe's floor height, or a
+ * per-actor `+0x24`/`+0x30`-derived threshold vs the probe's ceiling
+ * height), caching an intermediate word into `obj->0x1C` (the same
+ * "hitTrack" slot game/AbandonGroundMovement.c's own doc comment also reads) on 2
+ * of those 3 paths; code 3 is not a 4th independent rule - it branches
+ * into code 2's or code 1's own shared code, picked by which of the 2
+ * output fields is closer to `pos->y`. A final bias check (identical
+ * shape to the `obj->0x8` path above) then adjusts `pos->y` toward the
+ * resulting distance and returns a masked combination of the
+ * search-found flag and FindSurfacesAboveAndBelow's own status bits.
+ */
+s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, Vec *pos, f32 weight) {
+    void *node = obj->contact;
+
+    if (node != NULL) {
+        Vec out;
+
+        if (TestVerticalProbeVsActor(node, actor, pos, &out, 1.0f) != 0) {
+            if (0.5f + pos->y > out.y && out.y > pos->y - 0.5f) {
+                pos->y = out.y + weight;
+            }
+            return 8;
+        }
+
+        obj->contact = NULL;
+        /* falls through to the re-search below, same as node == NULL */
+    }
+
+    {
+        s32 flags = 0;
+        f32 outDist;
+        GroundProbe probe;
+        s32 code;
+        s32 found;
+
+        found = FindNearestNodeAndStoreResult(g_scene->octree, pos, &outDist);
+        if (found == 0) {
+            outDist = -FLT_MAX;
+        }
+        if (found != 0) {
+            flags = 0x10;
+        }
+
+        probe.pos = *pos;
+        flags |= FindSurfacesAboveAndBelow(&probe);
+
+        code = flags & 3;
+
+        switch (code) {
+        case 0:
+            if (outDist > -FLT_MAX) {
+                outDist += weight;
+            }
+            break;
+        case 1:
+        doCode1:
+            if (probe.floorY > outDist) {
+                outDist = probe.floorY + weight;
+                obj->groundNode = probe.floorNode;
+            } else {
+                outDist += weight;
+                flags &= ~3;
+            }
+            break;
+        case 2:
+        doThreshold:
+            {
+                f32 threshold = pos->y + actor->extentMax.y - actor->extentMin.y;
+
+                if (probe.ceilY <= threshold) {
+                    outDist = probe.ceilY + weight;
+                    obj->groundNode = probe.ceilNode;
                 }
             }
             break;
-        }
-        /* Before frame 0xE9 the jump animation plays on like any other: fall
-         * through and advance it. */
-        /* fallthrough */
-
-    default:
-        AdvanceAnimTimerAndEvaluate(arg0, farg0);
-        if (arg1->animTime >= 0xD8U) {
-            MotionSweep *track = arg1->sweep;
-            IndexedElementArray *trackDesc = track->path;
-            u16 cursor = track->pathCursor;
-            s32 count = trackDesc->count;
-            Vec *nodeArr = (Vec *) trackDesc->data;
-            Vec *node;
-
-            arg1->flags |= 0x40000000;
-
-            if ((s32) cursor >= count) {
-                node = nodeArr + (count - 1);
-            } else {
-                track->pathCursor = (u16) (cursor + 8);
-                node = nodeArr + cursor;
-
-                if (arg1->flags & RENDER_SLOT_RISING) {
-                    if (node->y <= arg0->pos.y) {
-                        arg1->flags = (arg1->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
-                    }
-                }
-                {
-                    Vec delta;
-                    SubVecXZ(&delta, node, &arg1->prevPos);
-                    if (NormalizeVec3(&delta) > 1e-07f) {
-                        arg1->unkF8 = delta;
-                    }
-                }
-                SubScaleVec(&arg1->velocity, node, &arg1->prevPos, 1.0f / farg0);
+        case 3:
+            if ((probe.ceilY - pos->y) < (pos->y - probe.floorY)) {
+                goto doThreshold;
             }
-
-            arg0->pos = *node;
-
-            AlignActorToMotion(arg0, arg1);
+            goto doCode1;
         }
-        break;
-    }
+        if (0.5f + pos->y > outDist && outDist > pos->y - 0.5f) {
+            pos->y = outDist;
+            return flags;
+        }
 
-    if (arg1->pose != 0x1F && !(arg1->flags & 0x10)
-        && cachedHit != NULL
-        && (s32) cachedHit->type == 0xC
-        && cachedHit->subtype == 3) {
-        ReleaseFly(cachedHit);
+        return flags & 0x14;
     }
 }
 
-#pragma inline_max_size(10000)
-
-#pragma inline_max_total_size(100000)
-
 /**
- * @note Address: 0x8001FA6C
- * @note Size: 0x6C8
- * @note Match: 94.52% (fuzzy)
+ * @note Address: 0x80012BD4
+ * @note Size: 0x230
+ * @note Match: 98.66% (fuzzy)
  *
- * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
- * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (0x14A/0x14B,
- * by the movement kind in obj->0x78). Past the threshold it re-seeks the
- * track cursor on the first frame, walks the track one step, turns the
- * heading onto the motion, hands off to event 0xC from 0xE9 on,
- * and then lets the ground classifier (FindGroundHeightWithOctree) decide: result 5 starts
- * the landing event 0x17 at the classifier's hit position, any other
- * non-negative result lifts the actor to the height it found. Before the
- * threshold it blends the position along the basis vector and creeps the
- * cursor forward while the next node is closer. Both paths end in the shared
- * probe sweep.
+ * The ground lookup of the trajectory movement states. If the state (`obj`)
+ * still tracks a node (obj+8) and it holds, uses it: `outNormal` is the
+ * actor's second basis row, pos->y the probe height plus obj+0x9C, and the
+ * node is returned. Otherwise forgets it and takes the octree's nearest
+ * surface (marking the octree "no ground" with 0x8000 when there is none),
+ * then tries the single-node ground probe of each entry under obj+0x110
+ * (count at +0x94, nodes from +0xA8, 0x14 bytes apart): a floor surface wins
+ * when it is closer to `pos` than the current best, a ceiling one when it is
+ * within the state's reach (obj+0xF0) or closer too. The winner's normal goes
+ * to `outNormal`. Stores the octree's mark in obj+0x114 (0 when a node won),
+ * moves pos->y to the best height plus obj+0x9C and returns the winning
+ * node. Real struct names are unconfirmed - kept as raw offsets.
+ *
+ * NonMatching: register numbering and the switch's compare order (retail
+ * tests for 1 first, this compile for 2), plus retail's absolute value is a
+ * paired-single ps_abs where fabsf here compiles to an fabs.
  */
-void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *obj = (u8 *) arg1;
-    u8 *self = (u8 *) arg0;
-
-    AdvanceAnimTimerAndEvaluate(arg0, farg0);
-
-    if ((u32) arg1->animTime >= 0xD8U) {
-        if ((s32) arg1->flags & 0x800) {
-            MotionSweep *track = arg1->sweep;
-            IndexedElementArray *trackDesc = track->path;
-            s32 idx = track->pathCursor;
-            Vec *node = (Vec *) trackDesc->data + idx;
-            s32 bestIdx = -1;
-            f32 bestDist = -FLT_MAX;
-            f32 y = arg0->pos.y;
-            f32 bound;
-
-            arg1->flags &= ~0x800;
-
-            while ((bound = node->y - y) < 0.0f) {
-                if (bound >= bestDist) {
-                    bestIdx = idx;
-                    bestDist = bound;
-                }
-                idx += 4;
-                node += 4;
-                if (idx >= track->pathCount) {
-                    if (bestIdx >= 0) {
-                        idx = bestIdx;
-                    }
-                    break;
-                }
-            }
-            track->pathCursor = (u16) idx;
-
-            PlaySfxAtPositionB((arg1->modelKind == 7) + 0x14A, &arg0->pos, 100.0f);
-        }
-
-        {
-            s32 atEnd;
-            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
-
-            arg0->pos = *node;
-            AlignActorToMotion(arg0, arg1);
-        }
-
-        if ((u32) arg1->animTime >= 0xE9U) {
-            SetMovementPose(arg0, 0xC);
-        }
-
-        {
-            f32 hit[3];
-            s32 result = FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, hit, NULL);
-
-            if (result == 5) {
-                arg1->unk60 = *g_groundHitPosition;
-                ((RenderSlotExtraData *) obj)->supportNode = NULL;
-                SetMovementPose(arg0, 0x17);
-            } else if (result >= 0) {
-                arg0->pos.y = hit[0] + arg1->rootPos.z;
-            }
-        }
-    } else {
-        ScaleAddVec(&arg0->pos, &arg0->rot[2], arg1->rootDelta.y, &arg0->pos);
-        RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
-
-        {
-            MotionSweep *track = arg1->sweep;
-            u16 cursor = track->pathCursor;
-            u16 count = track->pathCount;
-            u8 *cand = track->path->data;
-            s32 idx;
-            f32 best = 3.4028235e+38f;
-
-            for (idx = cursor; idx < count; idx++) {
-                f32 distSq = SquareDistVec((Vec *) cand, &arg0->pos);
-
-                if (distSq >= best) {
-                    break;
-                }
-                best = distSq;
-            }
-
-            idx--;
-            if (idx > track->pathCursor) {
-                track->pathCursor = (u16) idx;
-            }
-        }
-    }
-
-    ActorProbeTail(arg0, arg1);
-}
-
-#pragma inline_max_size(10000)
-
-#pragma inline_max_total_size(100000)
-
-/**
- * @note Address: 0x80020134
- * @note Size: 0x740
- * @note Match: 95.78% (fuzzy)
- *
- * One of a cluster of near-identical per-actor "follow a trajectory of
- * waypoint nodes" movement-state handlers occupying this whole
- * previously-unclaimed 0x800114F4-0x80021000 span (siblings include
- * UpdateYBlendMovementState, UpdateYWindowMovementState, UpdateSwingRotationMovementState, UpdateLaunchTrajectoryMovementState, etc - all share
- * the same FindFirstGroundHit "classify against a movement band" call, the
- * same `arg1->0x104` BuildNodeLocalToWorldMtx+RotatePoint dance, and the
- * same FindNodeHitBySweep/PushSweepEndOutOfNode collision-dispatch tail). `arg0` is the
- * actor being moved, `arg1` a per-actor movement record (flags @0x0,
- * cached position @0x38/0x3c/0x40, trajectory cursor @0x7e, target anchor
- * @0xec/0xf0/0xf4, rotated offset @0x104/0x108/0x10c, spawned-marker
- * list head @0x110), `farg0` the frame delta time.
- *
- * Ticks the keyframe/anim clock (AdvanceAnimTimerAndEvaluate), then uses FindFirstGroundHit
- * twice to classify the actor's cached X position against the level's
- * current movement band; if either call rejects it (return 0, or the
- * band record's own node doesn't have flag bit 0x1000 set) or the
- * classified boundary is below the actor's cached Y, forwards entirely
- * to UpdateTrajectoryFallbackSearchMovementState instead. Otherwise walks `arg1`'s own trajectory-node
- * array (via its `+0x78` track descriptor's count/array fields) one
- * step per call, using its own `+0x7e` cursor: at the last node, spawns
- * a fade-out "trail marker" record (SimulateProjectileLanding/CollectSweepHits, same
- * record shape as game/DrawChampionAimRibbon.c's own trail-ribbon spawn) and
- * signals a state advance; otherwise re-derives a "remaining distance"
- * unit vector (NormalizeVec3) and a `1.0f/dt`-scaled delta into
- * `arg1->0xac/0xb0/0xb4`, then dispatches the corresponding collision
- * probe (FindNodeHitBySweep, with a second PushSweepEndOutOfNode refinement against any
- * hit node) that rotates `arg1->0x104` into world space first.
- *
- * `FindFirstGroundHit`'s own `out` argument is a pointer into the MIDDLE of a
- * caller-owned record - confirmed because the SAME physical stack words
- * are read at both a NEGATIVE offset (relative to the first call's own
- * `out`) and a POSITIVE offset (relative to the second call's `out`) a
- * few instructions later. Modeled here as one flat `st` scratch buffer
- * addressed by literal stack offset (matching retail's own layout
- * exactly) rather than inventing separate named locals, since the real
- * struct shape isn't independently confirmed and a named split would
- * either lose or fabricate that aliasing.
- *
- * NonMatching first pass: every field offset, branch, and call argument
- * (including the register-resident float args to FindNodeHitBySweep/
- * PushSweepEndOutOfNode) cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_800114F4_text.s).
- */
-void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 st[0x40];
+void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *outNormal) {
+    Actor *tracked = obj->contact;
+    MotionSweep *sweep = obj->sweep;
+    Actor *found;
+    Vec out;
+    f32 best;
     GroundProbe probe;
-    GroundProbe floorProbe;
-    GroundProbe landingProbe;
-    s32 band;
-    f32 bound;
+    s32 i;
+    f32 distance;
 
-    AdvanceAnimTimerAndEvaluate(arg0, farg0);
+    if (tracked != NULL) {
+        if (TestVerticalProbeVsActor(tracked, actor, pos, &out, 1.0f) != 0) {
+            *outNormal = actor->rot[1];
+            pos->y = out.y + obj->rootPos.z;
+            return tracked;
+        }
+        obj->contact = NULL;
+    }
+    found = NULL;
+    if (FindNearestNodeAndStoreResult(g_scene->octree, pos, &best) == 0) {
+        g_scene->octree->cachedKind = 0x8000;
+        best = -FLT_MAX;
+    }
+    for (i = 0; i < sweep->contactCount; i++) {
+        probe.node = sweep->contacts[i].node;
+        probe.pos = *pos;
+        switch (ProbeNodeGroundHeight(&probe)) {
+        case 1:
+            distance = pos->y - probe.floorY;
+            if (distance < fabsf(best - pos->y)) {
+                best = probe.floorY;
+                *outNormal = probe.normal;
+                found = probe.node;
+            }
+            break;
+        case 2:
+            if (probe.ceilY <= obj->prevPos.y || probe.ceilY - pos->y < fabsf(best - pos->y)) {
+                best = probe.ceilY;
+                *outNormal = probe.normal;
+                found = probe.node;
+            }
+            break;
+        }
+    }
+    if (found != NULL) {
+        obj->markerSfx = 0;
+    } else {
+        obj->markerSfx = g_scene->octree->cachedKind;
+    }
+    if (best > -FLT_MAX) {
+        pos->y = best + obj->rootPos.z;
+    }
+    return found;
+}
 
-    probe.pos = arg0->pos;
-    band = FindFirstGroundHit(&probe);
-    if (band != 0 && (probe.platformNode->flags & 0x1000)) {
-        bound = FloorBoundAt(&floorProbe, &arg0->pos);
+/**
+ * @note Address: 0x800128F8
+ * @note Size: 0x2DC
+ * @note Match: 99.54% (fuzzy)
+ *
+ * The movement states' shared fallback when the actor loses its footing:
+ * clears the level's 0x04000000 bit and calls StopSparkleBurst; with level flag
+ * 0x20 already set it just fires event 6.
+ *
+ * Standing on a ground node whose owner (groundNode->extraData) is a
+ * type 8 actor, it fires event 0x18 when that owner's kind byte is 0x18.
+ * With no ground node it fires event 6 when there is a contact, else
+ * dispatches on the high byte of the probe result (unk114):
+ *  - 0x700/0x400/0x300 pick events 0x1D/0x1C/0x1A (event 6 when the actor
+ *    is already in that pose). Unless the forward axis is nearly
+ *    perpendicular to the velocity, moveVelocity becomes the forward axis
+ *    scaled by half that dot product and moveAccel is cleared.
+ *  - 0x8000 (no ground): plays the hazard sound once (flag 0x20) and
+ *    fires event 6.
+ *  - anything else: unless the actor is nearly upright, sets moveAccel to
+ *    gravity (-9.81 * scale on Y) plus its projection on the up axis
+ *    (AddProjectionVec), clears moveVelocity and fires event 0x19.
+ *
+ * NonMatching: FPR numbering inside the AddProjectionVec block (retail
+ * keeps the zero constant in f2).
+ */
+void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
 
-        if (bound >= arg0->pos.y) {
-            s32 atEnd;
-            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
+    g_levelData->flags &= ~0x04000000;
+    StopSparkleBurst();
 
-            arg0->pos = *node;
+    if (g_levelData->flags & LEVEL_FLAG_SCRIPT_CAMERA) {
+        g_levelData->flags &= ~LEVEL_FLAG_SCRIPT_CAMERA;
+    }
 
-            if (atEnd) {
-                /* Both sub-paths below fall through into the SAME "build and
-                 * spawn the trail marker" tail (real disasm: the counter>4
-                 * path's SetMovementPose(0xE) is immediately followed by an
-                 * unconditional branch INTO the MTRandomFloat/marker-build
-                 * code, not a separate exit) - only the extra 0x14D/0xF4
-                 * events and the GetStickWorldDirection-vs-RotYToMtx44 reflect step are
-                 * skipped when the counter overflows. */
-                u8 counter = arg1->lavaBounces + 1;
-                Mtx44 rotMtx;
-                f32 angle;
-                MotionSweep *marker;
+    if (g_levelData->flags & 0x20) {
+        SetMovementPose(actor, 6);
+        return;
+    }
 
-                arg1->lavaBounces = counter;
+    {
+        Actor *ground = obj->groundNode;
 
-                if (counter > 4U) {
-                    g_levelData->flags &= 0xFBFFFFFF;
-                    g_levelData->flags |= 0x20;
-                    PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
-                    SetMovementPose(arg0, 0xE);
-                } else {
-                    Vec stickDir;
+        if (ground != NULL) {
+            Actor *owner = ground->extraData;
 
-                    PlaySfxAtPositionB(0x14D, &arg0->pos, 100.0f);
-                    PlaySfxAtPositionB(0xF4, &arg0->pos, 100.0f);
-                    g_levelData->flags |= 0x04000000;
-                    StartSparkleBurst(&arg0->pos, (s32) arg0, 9999.9f);
+            if (owner != NULL && owner->type == 8) {
+                u8 *ownerExtra = owner->extraData;
 
-                    if (GetStickWorldDirection(&stickDir) != 0) {
-                        arg1->unkF8 = stickDir;
-                    } else {
-                        RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
-                        RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
-                    }
-                }
-
-                bound = FloorBoundAt(&landingProbe, &arg0->pos);
-                if (arg0->pos.y < bound) {
-                    arg0->pos.y = bound;
-                }
-
-                angle = MTRandomFloat();
-                marker = arg1->sweep;
-                marker->angle = -1.0471976f;
-                marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, arg1->scale);
-                marker->anchor = arg1->unkF8;
-                marker->origin = arg0->pos;
-                marker->sideAccel = 0.0f;
-
-                if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
-                    CollectSweepHits(marker);
-                    marker->pathCursor = 0;
-
-                    SetMovementPose(arg0, 0xB);
-                    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
-                    }
-                    {
-                        int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
-                        if (idx >= 0) {
-                            InitRumbleChannelPattern(g_padRumbleChannels, idx, 7650.0f, 970.0f, 255.0f, 0.0f);
-                        }
-                    }
+                if (ownerExtra[4] == 0x18) {
+                    SetMovementPose(actor, 0x18);
                 }
             } else {
-                ActorProbeTail(arg0, arg1);
+                SetMovementPose(actor, 6);
             }
             return;
         }
-    }
 
-    UpdateTrajectoryFallbackSearchMovementState(arg0, arg1, farg0);
-}
-
-/**
- * @note Address: 0x80020874
- * @note Size: 0x704
- * @note Match: 95.10% (fuzzy)
- *
- * Sibling of UpdateBounceTrajectoryMovementState (same "follow a trajectory of waypoint nodes"
- * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
- * exact collision-dispatch tail (the `arg1->0x0` bit-0x2000 gate,
- * midpoint+BuildNodeLocalToWorldMtx+RotatePoint dance, and
- * FindNodeHitBySweep/PushSweepEndOutOfNode dispatch) verbatim.
- *
- * Branches on `arg1->0xb8` (a frame/phase counter): below 0x50c, blends
- * the actor's own cached position with 2 weighted vectors
- * (`self->0x50.../0x5c...` scaled by `obj->0xa4`/`obj->0xa8`) via
- * RefineActorGroundY, then re-scans forward from the trajectory cursor for the
- * closest node (bounded by a `bdnz` bounded search) and advances the
- * cursor if it improved. At/above 0x50c: if flag bit 0x800 is set,
- * scans forward from the cursor for the last node whose Y is still
- * within `0.0f` of self's own Y (tracking the closest
- * non-qualifying one as a fallback), storing the result back as the
- * new cursor; then does the SAME "advance to the next trajectory node,
- * normalize the remaining delta, scale by `1.0f/dt`" step as
- * UpdateBounceTrajectoryMovementState's own trajectory-advance block. Also computes (via
- * GetAttachPointPositions/ComputeNormalizedDelta, both out of this pass's scope) a
- * rotation axis as the cross product of 2 opaque outputs, and if
- * its dot with the trajectory delta clears `1e-07f`, builds a
- * rotation matrix from that axis (AxisAngleToMtx44) and applies it to
- * `self->0x44` (TransformAndNormalizeVectors) - real purpose of this
- * cross-product/rotation step not independently confirmed.
- *
- * NonMatching first pass: control flow/field offsets/call arguments
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_80020874_text.s).
- *
- * Once `obj->0xb8 >= 0x50c` (the track-following branch) it also calls
- * `SetMovementPose(self, 0xc)` past 0x580, then always
- * `FindGroundHeightWithOctree`: 5 copies `*g_groundHitPosition` into
- * `obj->0x60`, clears `obj->0x4` and switches to pose 0x17; >= 0 sets
- * `self->0x3c = localVec[0] + obj->0x9c`. Only below 0x50c does it blend
- * the root motion, RefineActorGroundY and search the trajectory array;
- * both then reach the shared sweep tail. (An earlier version gated the
- * ground check on 0x580 and ran the blend for 0x50c-0x580 too, so a frog
- * launched by ResetWalkerForLaunch - pose 10, starting at 0x50c, e.g.
- * off a spiderweb - skipped the landing check and had its ground node
- * and surface kind refreshed mid-flight, landing it out of bounds.)
- */
-void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    /* RefineActorGroundY's real confirmed canonical signature (game/RefineActorGroundY.h)
-     * is 4-arg - this call site's own posZ/posX extras were a stale,
-     * never-disasm-verified over-guess (this project's established
-     * m2c live-register over-guessing bug class), dropped here. */
-
-    AdvanceAnimTimerAndEvaluate(arg0, farg0);
-
-    if (arg1->animTime >= 0x50CU) {
-        if (arg1->flags & 0x800) {
-            MotionSweep *track = arg1->sweep;
-            IndexedElementArray *trackDesc = track->path;
-            s32 idx = track->pathCursor;
-            Vec *node = (Vec *) trackDesc->data + idx;
-            s32 bestIdx = -1;
-            f32 bestDist = -FLT_MAX;
-            f32 y = arg0->pos.y;
-            f32 bound;
-
-            arg1->flags &= ~0x800;
-
-            while ((bound = node->y - y) < 0.0f) {
-                if (bound >= bestDist) {
-                    bestIdx = idx;
-                    bestDist = bound;
-                }
-                idx += 4;
-                node += 4;
-                if (idx >= track->pathCount) {
-                    if (bestIdx >= 0) {
-                        idx = bestIdx;
-                    }
-                    break;
-                }
-            }
-            track->pathCursor = (u16) idx;
+        if (obj->contact != NULL) {
+            SetMovementPose(actor, 6);
+            return;
         }
 
         {
-            s32 atEnd;
-            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
-
-            arg0->pos = *node;
-
-            AlignActorToTrackSegment(arg0, arg1);
-        }
-
-        {
-            f32 hit[3];
-            s32 result;
-
-            if (arg1->animTime >= 0x580U) {
-                SetMovementPose(arg0, 0xc);
-            }
-            result = FindGroundHeightWithOctree(arg0, arg1, hit, NULL);
-
-            if (result == 5) {
-                arg1->unk60 = *g_groundHitPosition;
-                arg1->supportNode = 0;
-                SetMovementPose(arg0, 0x17);
-            } else if (result >= 0) {
-                arg0->pos.y = hit[0] + arg1->rootPos.z;
-            }
-        }
-    } else {
-        ScaleAddVec(&arg0->pos, &arg0->rot[2], arg1->rootDelta.y, &arg0->pos);
-        ScaleAddVec(&arg0->pos, &arg0->rot[1], arg1->rootDelta.z, &arg0->pos);
-        RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
-
-    /* The < 0x50c branch's trajectory search: a `bdnz`-bounded search
-     * comparing SELF's own position against `arrBase[0]` (the trajectory
-     * array's FIRST entry) REPEATEDLY - confirmed via disasm the
-     * candidate pointer is never advanced per-iteration, only the counted
-     * index is, so this can only ever improve on its first iteration. */
-    {
-        MotionSweep *track = arg1->sweep;
-        u16 cursor = track->pathCursor;
-        u16 count = track->pathCount;
-        u8 *cand = track->path->data;
-        s32 idx;
-        f32 best = 3.4028235e+38f;
-
-        for (idx = cursor; idx < count; idx++) {
-            f32 distSq = SquareDistVec((Vec *) cand, &arg0->pos);
-
-            if (distSq >= best) {
-                break;
-            }
-            best = distSq;
-        }
-
-        idx--;
-        if (idx > track->pathCursor) {
-            track->pathCursor = (u16) idx;
-        }
-    }
-    }
-
-    EnsureProbeOffset(arg0, arg1);
-
-    {
-        Actor *hitNode = NULL;
-        f32 vecB[3];
-        Actor *hit;
-        Vec sweepEnd;
-        Vec sweepStart;
-        Vec pushEnd;
-
-        AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-        AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-        vecB[0] = sweepStart.x;
-        vecB[1] = sweepStart.y;
-        vecB[2] = sweepStart.z;
-
-        if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-            u8 kind = hit->type;
-
-            switch (kind) {
-            case 12: {
-                s32 r = DispatchActorHit(hit, arg0, &arg0->pos);
-                u8 sub = hit->subtype;
-                if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                    hitNode = hit;
-                }
-                break;
-            }
-            case 4:
-                TouchMammothEventChild(hit, arg0, &arg0->pos);
-                hitNode = hit;
-                break;
-            default:
-                hitNode = hit;
-                break;
-            }
-        }
-
-        if (hitNode != NULL) {
-            s32 skip = 0;
-            u8 state = arg1->pose;
-
-            if (state == 8 || state == 7) {
-                skip = 1;
-            }
-
-            if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
-                arg1->supportNode = hitNode;
-
-                EnsureProbeOffset(arg0, arg1);
-
-                AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
-                {
-                    Vec vecC;
-
-                    AddVec(&vecC, &arg1->prevPos, &arg1->probeOffset);
-                    if (PushSweepEndOutOfNode(hitNode, arg0, &vecC, &pushEnd, arg1->modelScale) != 0) {
-                        SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
-                    }
-                }
-
-                SetMovementPose(arg0, 0x17);
-            }
-        }
-    }
-}
-
-#pragma inline_max_size(10000)
-
-#pragma inline_max_total_size(100000)
-
-/**
- * @note Address: 0x80020F78
- * @note Size: 0x6A8
- * @note Match: 94.89% (fuzzy)
- *
- * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
- * sibling of UpdateThrowTrajectoryMovementState without the entry sound. Past the threshold it
- * re-seeks the track cursor on the first frame, walks the track one step,
- * turns the heading onto the motion, hands off to event 0xC from 0x14D on,
- * and then lets the ground classifier (FindGroundHeightWithOctree) decide: result 5 starts
- * the landing event 0x17 at the classifier's hit position, any other
- * non-negative result lifts the actor to the height it found. Before the
- * threshold it blends the position along the basis vector and creeps the
- * cursor forward while the next node is closer. Both paths end in the shared
- * probe sweep.
- */
-void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *obj = (u8 *) arg1;
-    u8 *self = (u8 *) arg0;
-
-    AdvanceAnimTimerAndEvaluate(arg0, farg0);
-
-    if ((u32) arg1->animTime >= 0xD8U) {
-        if ((s32) arg1->flags & 0x800) {
-            MotionSweep *track = arg1->sweep;
-            IndexedElementArray *trackDesc = track->path;
-            s32 idx = track->pathCursor;
-            Vec *node = (Vec *) trackDesc->data + idx;
-            s32 bestIdx = -1;
-            f32 bestDist = -FLT_MAX;
-            f32 y = arg0->pos.y;
-            f32 bound;
-
-            arg1->flags &= ~0x800;
-
-            while ((bound = node->y - y) < 0.0f) {
-                if (bound >= bestDist) {
-                    bestIdx = idx;
-                    bestDist = bound;
-                }
-                idx += 4;
-                node += 4;
-                if (idx >= track->pathCount) {
-                    if (bestIdx >= 0) {
-                        idx = bestIdx;
-                    }
-                    break;
-                }
-            }
-            track->pathCursor = (u16) idx;
-        }
-
-        {
-            s32 atEnd;
-            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
-
-            arg0->pos = *node;
-            AlignActorToMotion(arg0, arg1);
-        }
-
-        if ((u32) arg1->animTime >= 0x14DU) {
-            SetMovementPose(arg0, 0xC);
-        }
-
-        {
-            f32 hit[3];
-            s32 result = FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, hit, NULL);
-
-            if (result == 5) {
-                arg1->unk60 = *g_groundHitPosition;
-                ((RenderSlotExtraData *) obj)->supportNode = NULL;
-                SetMovementPose(arg0, 0x17);
-            } else if (result >= 0) {
-                arg0->pos.y = hit[0] + arg1->rootPos.z;
-            }
-        }
-    } else {
-        ScaleAddVec(&arg0->pos, &arg0->rot[2], arg1->rootDelta.y, &arg0->pos);
-        RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
-
-        {
-            MotionSweep *track = arg1->sweep;
-            u16 cursor = track->pathCursor;
-            u16 count = track->pathCount;
-            u8 *cand = track->path->data;
+            s32 sel2 = obj->markerSfx & 0xFF00;
             s32 idx;
-            f32 best = 3.4028235e+38f;
 
-            for (idx = cursor; idx < count; idx++) {
-                f32 distSq = SquareDistVec((Vec *) cand, &arg0->pos);
-
-                if (distSq >= best) {
-                    break;
-                }
-                best = distSq;
+            switch (sel2) {
+            case 0x400:
+                idx = 0x1C;
+                break;
+            case 0x700:
+                idx = 0x1D;
+                break;
+            case 0x300:
+                idx = 0x1A;
+                break;
+            case 0x8000:
+                goto sel2_no_ground;
+            default:
+                goto sel2_unrecognized;
             }
 
-            idx--;
-            if (idx > track->pathCursor) {
-                track->pathCursor = (u16) idx;
+            if (idx == obj->pose) {
+                SetMovementPose(actor, 6);
+                return;
+            }
+
+            {
+                f32 dot1 = DotVec(&actor->rot[2], &obj->velocity);
+
+                if (fabsf(dot1) < 1e-07f) {
+                    SetMovementPose(actor, 6);
+                    return;
+                }
+
+                ScaleVec(&obj->moveVelocity, &actor->rot[2], dot1 * 0.5f);
+                obj->moveAccel.x = 0.0f;
+                obj->moveAccel.y = 0.0f;
+                obj->walkRequest = 0.0f;
+
+                SetMovementPose(actor, idx);
+            }
+            return;
+
+sel2_no_ground:
+            if (!(g_levelData->flags & 0x20)) {
+                PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
+                g_levelData->flags |= 0x20;
+            }
+            SetMovementPose(actor, 6);
+            return;
+
+sel2_unrecognized: {
+                /* True default: no recognized sel2 value. */
+                f32 dot2 = DotVec(&actor->rot[1], &g_unitAxes[1]);
+                f32 zero;
+
+                if (dot2 > 0.8944272f) {
+                    SetMovementPose(actor, 6);
+                    return;
+                }
+
+                {
+                    Vec proj;
+                    Vec gravity;
+
+                    zero = 0.0f;
+                    gravity.z = zero;
+                    gravity.x = zero;
+                    gravity.y = -9.81f * obj->scale;
+                    AddProjectionVec(&obj->moveAccel, &proj, &gravity, &actor->rot[1]);
+                }
+
+                obj->moveVelocity.x = zero;
+                obj->moveVelocity.y = zero;
+                obj->moveVelocity.z = zero;
+                SetMovementPose(actor, 0x19);
+                return;
             }
         }
     }
-
-    ActorProbeTail(arg0, arg1);
 }
 
-/* Real 3-arg signature (project-wide, see kero_ai_callback_misidentification /
- * this file's own commit history) - a genuine hidden 3rd float argument
- * some earlier callers still miss. */
-
 /**
- * @note Address: 0x80021620
- * @note Size: 0x3F8
- * @note Match: 88.72% (fuzzy)
+ * @note Address: 0x8001267C
+ * @note Size: 0x27C
+ * @note Match: 97.91% (fuzzy)
  *
- * Called from game/UpdateTrajectoryGroundNormalMovementState.c as
- * `TryLandingBounce(arg0, arg1, *(u16 *) (obj + 0x114))`. `obj->0x110` owns the
- * same `track` descriptor documented across this cluster's siblings.
+ * Ground/ledge-probe search helper - see include/game/ProbePathGroundAhead.h's own
+ * comment for the real signature derivation. `obj->0x110` owns the same
+ * `track` descriptor documented across this cluster's siblings (`track->
+ * 0x78` an indexed Vec3 array context passed to `GetIndexedElement`,
+ * `track->0x7e` the current cursor, `track->0x80` its count, `track->0x94`
+ * a 2nd, distinct loop-iteration count).
  *
- * On entry, lazily marks the level's own per-message-channel record
- * (`g_levelData + g_levelData->0xe * 0xa0 + 0x14`) dirty once (`+0x70 != 3`
- * guard), and if `obj->0x118` names a valid, "ready" (`+0x1e != 0`)
- * message-texture-cache slot, folds `obj->0x118->0x27` into that slot's
- * own `+0x20` sub-record.
+ * 2 early-out paths, both ending in the same "fetch a track Vec3 and copy
+ * it into `*pos` (a Vec copy), return 3" shape: one when the next
+ * cursor position (`pathCursor + kind`) would run past `pathCount` (fetches the LAST element instead), one when there are no contacts (returns 0 with no fetch at all).
  *
- * Then gates on `g_levelData`'s own course-state flags (bit `0x00100000`
- * of `+4` is a hard "not yet" bail, `+4`'s bit `0x08000000` or `+0x29C`'s
- * "course state" `== 0xe` is another) before advancing `obj->0x44`'s own
- * retry counter and bailing once it reaches `obj->0x45`.
- *
- * Dispatches on `(state114 & 0xFF00)` (i.e. `state114`'s own upper byte):
- * most values are either a hard "not yet" (return 0) or gate on
- * `g_levelData`'s course-state again (course `0x10` for `0x700`/`0x300`,
- * `obj->0x44 == 1` for `0xa00`/`0x800`, a *2nd* `obj->0x44` retry-counter
- * advance for `0x100`) before falling into the shared body below; `0x8000`
- * instead just sets `g_levelData->4`'s bit `0x20` and bails; anything else
- * falls straight into the shared body (the real "default" case).
- *
- * Shared body: copies `actor`'s own position into `track->0x18/0x1c/0x20`,
- * scales `track->0` (a float) by 0.9/0.8/0.5 depending on `g_levelData`'s
- * own flags/course-state, resets `track->0x7e`/`0x8c`, copies `obj->0xf8/
- * 0xfc/0x100` into `track->0x24/0x28/0x2c`, then calls the still-unclaimed
- * `SimulateProjectileLanding(track, track+0x54, 0)`; on success (nonzero), runs an
- * XZ-distance check against `g_frogKindMovementParams[obj->0x78]`'s own threshold
- * field using the sweep's path (bails if the path from its
- * first to last point is not longer than it), then `CollectSweepHits(track)`,
- * then walks the sweep's contacts looking for one whose node has flag
- * `0x800`, re-checking the same distance threshold against that
- * element's own indexed array entry (bails on the first one that does not
- * clear it).
- * Either way (skipped or completed the walk), finally fires
- * `PlaySfxAtPositionB` (event 0x14b if `obj->0x78 == 7`, else
- * 0x14a) at `actor`'s own position and returns 1.
+ * Otherwise fetches path point `pathCursor + kind` into `*pos`, lazily
+ * builds a per-node local-to-world transform the first time this object is
+ * touched (`obj->0 & 0x2000` guard, same `average 4 corners via kHalf then
+ * BuildNodeLocalToWorldMtx/RotatePoint` idiom as game/DispatchActorMovementState.c's
+ * own case 33/UpdateTrajectoryFallbackSearchMovementState.c's sibling copies - independent
+ * duplicate per the established branch-duplication pattern, reading the
+ * model's first shape record, `link->recordTable[0]`), combines `obj->0x104` (the just-built
+ * transformed Vec3) with `*pos` into a local Vec3, then probes each
+ * of the sweep's contacts' nodes at that point
+ * with `ProbeNodeGroundHeight`. A floor (1) or ceiling (2) hit moves `*pos` onto the
+ * hit height less `obj->0x80` and returns a classification from the hit
+ * node's flags; anything else continues the loop; falling off the end
+ * returns 0.
  *
  * NonMatching first pass - every field offset, branch, and call argument
  * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/game/TryLandingBounce.s / the retail DOL directly).
+ * (build/GKREB2/asm/game/ProbePathGroundAhead.s / the retail DOL directly).
  */
-s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
-    MotionSweep *track;
+s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *pos, void **hitOut) {
+    MotionSweep *track = obj->sweep;
+    u16 cursor = track->pathCursor;
+    u16 count = track->pathCount;
+    s32 nextIdx = (s32) cursor + kind;
+
+    if (nextIdx >= (s32) count) {
+        void *ctx = track->path;
+        *pos = *(Vec *) GetIndexedElement(ctx, (u32) (count - 1));
+        return 3;
+    }
+
+    if (track->contactCount <= 0) {
+        return 0;
+    }
 
     {
+        void *ctx = track->path;
+        *pos = *(Vec *) GetIndexedElement(ctx, (u32) nextIdx);
+    }
 
-        PlayerState *ps = &g_levelData->playerStates[g_levelData->activePlayer];
+    EnsureProbeOffset(actor, obj);
 
-        if (ps->nextColor != 3) {
-            ps->preset.color = 3;
+    {
+        Vec vec;
+        s32 i;
+        GroundProbe probe;
 
-            if (obj->preset != NULL) {
-                ParsedBlobHeader *ctx = obj->link;
-                ShapeRecord **chain = ctx->recordTable;
-                ShapeRecord *entry = chain[2];
-                u16 texId = entry->firstPrimitive.textureId;
-                DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, texId);
+        AddVec(&vec, &obj->probeOffset, pos);
+        for (i = 0; i < track->contactCount; i++) {
+            probe.node = track->contacts[i].node;
+            probe.pos = vec;
 
-                if (slot != NULL && slot->itemCount != 0) {
-                    u16 sum = obj->preset->color + obj->unkE0;
-                    DrawItemRecord *dst = slot->items;
-                    dst->unk8 = sum;
+            switch (ProbeNodeGroundHeight(&probe)) {
+            case 1: {
+                if (hitOut != NULL) {
+                    *hitOut = probe.node;
                 }
+
+                pos->x = probe.pos.x;
+                pos->y = probe.floorY - obj->modelScale;
+                pos->z = probe.pos.z;
+
+                if (!(vec.y - probe.floorY <= obj->modelScale)) {
+                    continue;
+                }
+
+                return ((probe.node->flags & 0x800) != 0) + 1;
             }
-        }
-    }
+            case 2: {
+                if (hitOut != NULL) {
+                    *hitOut = probe.node;
+                }
 
-    if (g_levelData->flags & 0x800) {
-        return 0;
-    }
+                pos->x = probe.pos.x;
+                pos->y = probe.ceilY - obj->modelScale;
+                pos->z = probe.pos.z;
 
-    {
-        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem;
-        if (courseState == 0xe) {
-            return 0;
-        }
-    }
-
-    if (++obj->poseRepeats >= obj->unk45) {
-        return 0;
-    }
-
-    track = obj->sweep;
-    switch (state114 & 0xff00) {
-    case 0x100:
-        if (++obj->poseRepeats >= obj->unk45) {
-            return 0;
-        }
-        break;
-    case 0x8000:
-        g_levelData->flags |= 0x20;
-        return 0;
-    case 0xa00:
-    case 0x800:
-        if (obj->poseRepeats != 1) {
-            return 0;
-        }
-        break;
-    case 0x200:
-        return 0;
-    case 0x700:
-    case 0x300: {
-        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem;
-        if (courseState != 0x10) {
-            return 0;
-        }
-        break;
-    }
-    case 0x500:
-    case 0x400:
-    case 0x900:
-        return 0;
-    default:
-        break;
-    }
-
-    track->origin = actor->pos;
-
-    if (g_levelData->flags & 1) {
-        track->speed = track->speed * 0.9f;
-    } else {
-        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem;
-        if (courseState == 9) {
-            track->speed *= 0.8f;
-        } else {
-            track->speed *= 0.5f;
-        }
-    }
-
-    track->pathCursor = 0;
-    track->sideAccel = 0.0f;
-    track->anchor = obj->unkF8;
-
-    if (SimulateProjectileLanding(track, &track->landing, 0) != 0) {
-        u16 count = track->pathCount;
-        void *arrBase;
-        f32 *first;
-        f32 *last;
-        Vec delta;
-        f32 dist;
-        MovementKindParams *seg;
-
-        arrBase = track->path->data;
-        first = (f32 *) arrBase;
-        last = (f32 *) ((u8 *) arrBase + (count - 1) * 0xc);
-        SubVecXZ(&delta, (Vec *) last, (Vec *) first);
-        dist = ComputeXZDistance(&delta.x);
-
-        seg = &g_frogKindMovementParams[obj->modelKind];
-        if (dist <= seg->unk08) {
-            return 0;
-        }
-
-        CollectSweepHits(track);
-
-        {
-            s32 i;
-
-            for (i = 0; i < track->contactCount; i++) {
-                SweepContact *contact = &track->contacts[i];
-                Actor *ptr = contact->node;
-
-                if (!(ptr->flags & 0x800)) {
-                    s32 idx = contact->key;
-                    f32 *elemPos = (f32 *) ((u8 *) arrBase + (idx - 1) * 0xc);
-
-                    SubVecXZ(&delta, (Vec *) elemPos, (Vec *) first);
-                    dist = ComputeXZDistance(&delta.x);
-
-                    seg = &g_frogKindMovementParams[obj->modelKind];
-                    if (dist <= seg->unk08) {
-                        return 0;
+                if (probe.node->flags & 0x800) {
+                    if (probe.ceilY - vec.y <= 0.75f) {
+                        return 2;
+                    }
+                } else {
+                    if (probe.ceilY - vec.y <= 0.5f) {
+                        return 1;
                     }
                 }
+                continue;
+            }
+            default:
+                continue;
             }
         }
     }
 
-    {
-        s32 code = (obj->modelKind == 7) ? 0x14b : 0x14a;
-        PlaySfxAtPositionB(code, &actor->pos, 100.0f);
-    }
-
-    return 1;
+    return 0;
 }
 
 /**
- * @note Address: 0x80021A18
- * @note Size: 0x118
- * @note Match: 99.86% (fuzzy)
+ * @note Address: 0x8001211C
+ * @note Size: 0x560
+ * @note Match: 99.79% (fuzzy)
  *
- * Sets up the walker sweep record at extraData+0x110 for a launch along
- * `dir`: clears its angle and +0x8C, stores the normalised direction in
- * `anchor` (and unkF8), the actor's position in `origin` (and prevPos) and
- * `speed`, clears poseRepeats and sets unk45 to the preset's unk25 plus a
- * random bit less one. When SimulateProjectileLanding accepts the sweep it
- * collects the contacts, rewinds pathCursor, fires event 13 on the actor
- * and returns 1; otherwise returns 0.
+ * Looks for a steppable collision node ahead of `actor`: the box of its extents
+ * grown `reach` along its facing (rot[2]) is made the frame of a SweepQuery
+ * (CollectSweepQueryNodes finds the nodes around a wider, 4 times larger box
+ * grown half as far again) and each node found that touches the box is tested
+ * by what it is (a box or a capsule against the corners, a sphere by the
+ * distance to the box). The last steppable (flag 0x100) one is kept as the
+ * extra data's supportNode, which starts out cleared. Returns whether there
+ * is one.
  *
- * NonMatching: register numbering only (retail keeps the sweep in r31, the
- * actor in r30 and the extra data in r29; here they come out in the reverse
- * order).
+ * NonMatching: EnsureProbeOffset's three uses of the extra data's +0x104 share
+ * one hoisted address here where retail forms it separately (4 instructions
+ * more), and the registers that follow are numbered differently.
  */
-s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
+s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
     RenderSlotExtraData *extra = actor->extraData;
-    s32 bias;
-    MotionSweep *sweep = extra->sweep;
+    SweepQuery query;
+    AlignedMtx44 mtx;
+    Vec corners[8];
+    Vec scaledMin;
+    Vec scaledMax;
+    f32 grow;
+    Actor *node;
+    s32 hit;
+    s32 i;
 
-    sweep->angle = 0.0f;
-    sweep->sideAccel = 0.0f;
-    NormalizeVec3Into(&sweep->anchor, dir);
-    sweep->origin = actor->pos;
-    sweep->speed = speed;
-    extra->unkF8 = sweep->anchor;
-    extra->poseRepeats = 0;
-    bias = (MTRandomSmall() & 1) - 1;
-    extra->unk45 = bias + extra->preset->unk25;
-    extra->prevPos = actor->pos;
-    if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
-        CollectSweepHits(sweep);
-        sweep->pathCursor = 0;
-        SetMovementPose(actor, 13);
-        return 1;
+    EnsureProbeOffset(actor, extra);
+    AddVec(&query.origin, &extra->probeOffset, &actor->pos);
+    grow = 1.5f * reach;
+    *(Vec *) query.axes[0] = actor->rot[0];
+    *(Vec *) query.axes[1] = actor->rot[1];
+    *(Vec *) query.axes[2] = actor->rot[2];
+    query.frameMin = actor->extentMin;
+    query.frameMax.x = actor->extentMax.x;
+    query.frameMax.y = actor->extentMax.y;
+    query.frameMax.z = actor->extentMax.z + grow;
+    BuildNodeLocalToWorldMtx(mtx.m, actor);
+    ScaleVec(&scaledMin, &actor->extentMin, 4.0f);
+    ScaleVec(&scaledMax, &actor->extentMax, 4.0f);
+    scaledMax.z = actor->extentMax.z + grow;
+    BuildAabbCorners(corners, &scaledMin.x, &scaledMax.x, mtx.m);
+    query.boxMin.x = 3.4028235e+38f;
+    query.boxMin.y = 3.4028235e+38f;
+    query.boxMin.z = 3.4028235e+38f;
+    query.boxMax.x = -FLT_MAX;
+    query.boxMax.y = -FLT_MAX;
+    query.boxMax.z = -FLT_MAX;
+    for (i = 0; i < 8; i++) {
+        if (query.boxMin.x > corners[i].x) {
+            query.boxMin.x = corners[i].x;
+        }
+        if (query.boxMin.y > corners[i].y) {
+            query.boxMin.y = corners[i].y;
+        }
+        if (query.boxMin.z > corners[i].z) {
+            query.boxMin.z = corners[i].z;
+        }
+        if (query.boxMax.x < corners[i].x) {
+            query.boxMax.x = corners[i].x;
+        }
+        if (query.boxMax.y < corners[i].y) {
+            query.boxMax.y = corners[i].y;
+        }
+        if (query.boxMax.z < corners[i].z) {
+            query.boxMax.z = corners[i].z;
+        }
+    }
+    query.hasToLocal = 0;
+    if (CollectSweepQueryNodes(&query)) {
+        ((RenderSlotExtraData *) actor->extraData)->supportNode = NULL;
+        query.frameMax.z = actor->extentMax.z + reach;
+        BuildSweepQueryCorners(&query);
+        TransformPoints(query.toWorld, query.frameCorners, query.frameCorners, 8);
+        for (node = query.hits; node != NULL; node = node->resultNext) {
+            switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
+            case 0:
+            case 1:
+                hit = TestAabbAgainstFrustum(node, query.frameCorners);
+                break;
+            case 3:
+                hit = TestSphereVsOrientedBoxNode(node, query.frameCorners);
+                break;
+            case 2:
+                BuildSweepQueryToLocal(&query, 0.0f, 1.0f);
+                hit = TestPointWithinScaledRadiusOfAabb(node, &query.frameMin, query.toLocal);
+                break;
+            }
+            if (hit != 0 && (node->flags & ACTOR_FLAG_STEPPABLE)) {
+                ((RenderSlotExtraData *) actor->extraData)->supportNode = node;
+            }
+        }
+        if (((RenderSlotExtraData *) actor->extraData)->supportNode != NULL) {
+            return 1;
+        }
     }
     return 0;
 }
 
 /**
- * @note Address: 0x80021B30
- * @note Size: 0x4B8
- * @note Match: 96.88% (fuzzy)
+ * @note Address: 0x80011DD0
+ * @note Size: 0x34C
+ * @note Match: 96.39% (fuzzy)
  *
- * Starts an actor on a jump toward `target`. The actor's basis is re-seated
- * on the ground it stands on (the cached ground record, or the nearest node
- * when there is none) and written back only if there is ground at all. The
- * launch angle and speed then follow from the rise over the flat distance,
- * the way a ballistic arc reaches that point: when the flat distance is
- * negligible the angle is the straight-up constant, and a speed below the
- * floor is raised to it. Event 0x1F is fired last.
- *
- * NonMatching: retail lays the no-ground block (seated = 0) after the cached-ground block, ours puts it right after the nearest-node block, and the FPR numbering of the third cross-product temps (f30/f31 against f28/f29) follows from that.
+ * How far along the actor's facing (rot[2]) the ground stays under it, as a
+ * fraction of `reach`: the distance runs from its movement kind's distance
+ * limit to that limit plus `reach`. Probes the point at the far end, then
+ * bisects (four halvings, or three quarter steps when the far end is blocked
+ * by a platform) toward the edge of the ground, a nearest octree surface or
+ * an overhead surface deciding which side each probe falls on. Stores the
+ * fraction in `dst` (0 when it comes out negative) and returns whether a
+ * bisection ran.
  */
-void StartJumpToFly(Actor *actor, Actor *target) {
-    RenderSlotExtraData *extra = actor->extraData;
-    MotionSweep *part;
-    Vec diff;
-    Vec frame[3];
-    s32 seated;
+s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, f32 reach) {
+    GroundProbe probe;
+    f32 nearest;
+    f32 limit;
+    f32 span;
+    f32 fraction;
+    f32 step;
+    f32 distance;
+    s32 bits;
+    s32 found;
+    OctreeRoot *root;
+    s32 i;
 
-    extra->supportNode = target;
-    SubVecXZ(&diff, &target->pos, &actor->pos);
-    part = extra->sweep;
-    part->origin = actor->pos;
-    frame[2] = diff;
-
-    if (extra->contact == NULL) {
-        Vec *node = (Vec *) FindNearestNodeAndCacheResult(g_scene->octree, &actor->pos);
-
-        if (node == NULL) {
-            seated = 0;
-        } else {
-            CrossVec(node, &actor->rot[2], &frame[0]);
-            if (NormalizeVec3(&frame[0]) < 1e-07f) {
-                CrossVec(node, &actor->rot[1], &frame[0]);
-                NormalizeVec3(&frame[0]);
+    limit = g_frogKindMovementParams[extra->modelKind].unk08;
+    span = reach + limit;
+    ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], span, &actor->pos);
+    root = g_scene->octree;
+    if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) == 0) {
+        nearest = -FLT_MAX;
+    }
+    bits = FindSurfacesAboveAndBelow(&probe);
+    if (bits & 4) {
+        if (probe.platformY < nearest) {
+            step = 0.5f;
+            fraction = step;
+            for (i = 0; i < 4; i++) {
+                step = step * 0.5f;
+                distance = fraction * reach + limit;
+                ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
+                if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) != 0) {
+                    if (nearest < probe.pos.y) {
+                        fraction += step;
+                    } else {
+                        fraction -= step;
+                    }
+                } else {
+                    fraction += step;
+                }
             }
-            CrossVec(&frame[0], node, &frame[2]);
-            NormalizeVec3(&frame[2]);
-            frame[1] = *node;
-            seated = 1;
+            found = 1;
+        } else if ((bits & 2) && probe.ceilY - probe.pos.y <= 0.6f) {
+            step = 0.5f;
+            fraction = step;
+            for (i = 0; i < 4; i++) {
+                step = step * 0.5f;
+                distance = fraction * reach + limit;
+                ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
+                if (FindSurfacesAboveAndBelow(&probe) & 2) {
+                    fraction -= step;
+                } else {
+                    fraction += step;
+                }
+            }
+            found = 1;
+        } else {
+            found = 0;
+            fraction = 0.75f;
+            for (i = 0; i < 3; i++) {
+                distance = fraction * span;
+                ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
+                if (!(FindSurfacesAboveAndBelow(&probe) & 4)) {
+                    found = 1;
+                    break;
+                }
+                if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) == 0 || !(nearest < probe.platformY)) {
+                    fraction -= 0.25f;
+                } else {
+                    break;
+                }
+            }
+            if (found) {
+                distance = span * fraction - limit;
+                if (distance <= 0.0f) {
+                    fraction = 0.0f;
+                } else {
+                    fraction = distance / reach;
+                }
+            }
         }
     } else {
-        frame[1] = extra->contact->rot[1];
-        CrossVec(&frame[1], &actor->rot[2], &frame[0]);
-        if (NormalizeVec3(&frame[0]) < 1e-07f) {
-            CrossVec(&frame[1], &actor->rot[1], &frame[0]);
-            NormalizeVec3(&frame[0]);
+        step = 0.5f;
+        fraction = step;
+        for (i = 0; i < 4; i++) {
+            step = step * 0.5f;
+            distance = fraction * reach + limit;
+            ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
+            if (FindFirstGroundHit(&probe) != 0) {
+                fraction += step;
+            } else {
+                fraction -= step;
+            }
         }
-        CrossVec(&frame[0], &frame[1], &frame[2]);
-        NormalizeVec3(&frame[2]);
-        seated = 2;
+        found = 1;
     }
-    if (seated != 0) {
-        actor->rot[0] = frame[0];
-        actor->rot[1] = frame[1];
-        actor->rot[2] = frame[2];
+    *dst = fraction;
+    return found;
+}
+
+/**
+ * @note Address: 0x80011BA8
+ * @note Size: 0x228
+ * @note Match: 95.98% (fuzzy)
+ *
+ * Real signature derived from its own richest caller
+ * (game/UpdateHoleCompletionMovementState.c) - see include/game/FindGroundHeight.h's own comment.
+ *
+ * A ground/ledge-probe classifier: tries a handful of already-existing
+ * (still-unclaimed) search helpers against `g_scene->octree`'s
+ * collision context, then walks the `Actor` result list returned
+ * by `CollectActorsAlongSweep` looking for the highest-Y steppable node
+ * (`TestVerticalProbeVsActor`'s own `out.y`), then runs one more
+ * search (`FindSurfacesAboveAndBelow`) whose 3-bit result mask can either return `1`
+ * immediately (a hard "hazard" classification) or feed 2 more
+ * best-so-far updates. The whole thing funnels into a single running
+ * `best` (highest Y value seen) plus `code` (the classification to
+ * return), gated at the very end by whether `actor`'s own Y sits in the
+ * half-open `[best, best + 0.25f)` band - i.e. `code` is only
+ * actually returned when `best` is a close, slightly-above match for the
+ * actor's current Y; otherwise the whole search reports "no match" (-1).
+ *
+ * NonMatching first pass - every field offset, branch, and call argument
+ * cross-checked against ground-truth disasm
+ * (build/GKREB2/asm/game/FindGroundHeight.s / the retail DOL directly).
+ */
+s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
+    Actor *self = actor;
+    GroundProbe probe;
+    f32 best = -FLT_MAX;
+    s32 code = -1;
+    void *candidate;
+    Actor *node;
+    s32 bits;
+    void *ctx;
+
+    probe.pos = self->pos;
+    ctx = g_scene->octree;
+
+    candidate = CollectLeavesInBox(ctx, &obj->prevPos, &self->pos);
+    if (candidate != NULL) {
+        Plane *hit = FindNearestFaceInLeaves(ctx, candidate, &self->pos, NULL);
+        if (hit != NULL && hit->normal.y < 0.0f) {
+            code = 5;
+        } else {
+            /* Real 3-float buffer, not a single f32 - confirmed via this
+             * file's own disasm (0x80011C50/0x80011C60: `addi r7,r1,0x18`
+             * passes a 0xc-byte stack slot, and only `lfs f0,0x1c(r1)`
+             * (offset+4, the Y component) is read back afterward):
+             * FindSegmentFaceHitInLeaf (game/OctreeCollision.c) writes a segment hit
+             * point (a Vec), not a distance, into this pointer. */
+            Vec tmp;
+            if (SegmentHitsLeafFaces(ctx, candidate, &obj->prevPos, &self->pos, &tmp) != 0) {
+                best = tmp.y;
+                code = 0;
+            } else if (FindClosestGroundPlane(ctx, candidate, &self->pos, &best) != 0) {
+                code = 0;
+            }
+        }
+    }
+
+    node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
+
+    for (; node != NULL; node = node->resultNext) {
+        if (node->flags & ACTOR_FLAG_STEPPABLE) {
+            Vec out;
+            if (TestVerticalProbeVsActor(node, actor, &probe.pos, &out, 1.0f) != 0) {
+                if (best < out.y) {
+                    if (hitOut != NULL) {
+                        *hitOut = node;
+                    }
+                    best = out.y;
+                    code = 3;
+                }
+            }
+        }
+    }
+
+    bits = FindSurfacesAboveAndBelow(&probe);
+
+    if (bits & 1) {
+        if (best < probe.floorY) {
+            best = probe.floorY;
+            code = 1;
+        }
+    }
+
+    if (bits & 2) {
+        if (obj->prevPos.y >= probe.ceilY) {
+            return 1;
+        }
+    }
+
+    if (bits & 4) {
+        if (best < probe.platformY) {
+            best = probe.platformY;
+            if (probe.platformNode->flags & 0x1000) {
+                code = 4;
+            } else {
+                code = 2;
+            }
+        }
+    }
+
+    if (self->pos.y <= best && self->pos.y + 0.25f > best) {
+        return code;
+    }
+
+    return -1;
+}
+
+/**
+ * @note Address: 0x80011944
+ * @note Size: 0x264
+ * @note Match: 100% (fuzzy)
+ *
+ * Ground lookup for `actor` that also reports a hit on the octree's own
+ * surface (code 5) and stays inside the state `obj`'s reach: the octree gives
+ * the starting height (or -1 when it holds nothing there), and the surface
+ * hit under `actor` is recorded in g_groundHitPosition when it is within obj+0x80
+ * and below 0.087155744f. Steppable nodes near `actor` (code 3), then the
+ * ground probe's floor and ceiling (code 1) and platform (code 2) surfaces
+ * replace it when higher and below the reach in obj+0xF0. Fails (-1) unless
+ * the best height is at or above `actor`'s own and within 0.25f of it;
+ * otherwise stores the height in `heightOut`, the node it came from in
+ * `hitOut` (if not NULL) and returns the code.
+ *
+ * `node` is a one-element array: that is what gives it the register `root`
+ * had (r25), as retail does - MWCC promotes the element to a register after
+ * coloring the other locals. A plain `Actor *node` takes `leaves`' (r23)
+ * instead, and no other form found (probe.node, block scope, an inline
+ * helper, one variable for root and node, any declaration order) does the
+ * same, so the original may well have had the array. `hit` is cleared before
+ * `code` for the same reason (instruction order).
+ */
+s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut) {
+    s32 code;
+    OctreeRoot *root;
+    OctreeNode *leaves;
+    Actor *node[1];
+    Actor *hit;
+    Vec *surface;
+    GroundProbe probe;
+    Vec hitPos;
+    f32 best;
+    f32 dist;
+    Vec out;
+    s32 bits;
+
+    probe.pos = ((Actor *) actor)->pos;
+    hit = NULL;
+    code = 0;
+    root = g_scene->octree;
+    leaves = CollectLeavesInBox(root, &obj->prevPos, &probe.pos);
+    if (leaves != NULL) {
+        surface = (void *) FindNearestFaceInLeaves(root, leaves, &probe.pos, &dist);
+        if (surface != NULL && fabsf(dist) < obj->modelScale && surface->y < 0.087155744f) {
+            g_groundHitPosition = surface;
+            code = 5;
+        }
+        if (SegmentHitsLeafFaces(root, leaves, &obj->prevPos, &probe.pos, &hitPos) != 0) {
+            best = hitPos.y;
+        } else {
+            FindClosestGroundPlane(root, leaves, &probe.pos, &best);
+        }
+    } else {
+        code = -1;
+        best = -FLT_MAX;
+    }
+    node[0] = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
+    for (; node[0] != NULL; node[0] = node[0]->resultNext) {
+        if ((node[0]->flags & ACTOR_FLAG_STEPPABLE) &&
+            TestVerticalProbeVsActor(node[0], actor, &probe.pos, &out, 1.0f) != 0 &&
+            best < out.y && out.y < obj->prevPos.y) {
+            best = out.y;
+            hit = node[0];
+            code = 3;
+        }
+    }
+    bits = FindSurfacesAboveAndBelow(&probe);
+    if ((bits & 1) && best < probe.floorY) {
+        best = probe.floorY;
+        code = 1;
+        hit = probe.floorNode;
+    }
+    if ((bits & 2) && probe.ceilY < obj->prevPos.y && best < probe.ceilY) {
+        best = probe.ceilY;
+        code = 1;
+        hit = probe.ceilNode;
+    }
+    if ((bits & 4) && probe.platformY < obj->prevPos.y && best < probe.platformY) {
+        best = probe.platformY;
+        code = 2;
+    }
+    if (((Actor *) actor)->pos.y <= best && 0.25f + ((Actor *) actor)->pos.y > best) {
+        if (hitOut != NULL) {
+            *hitOut = hit;
+        }
+        *heightOut = best;
+        return code;
+    }
+    return -1;
+}
+
+/**
+ * @note Address: 0x800117AC
+ * @note Size: 0x198
+ * @note Match: 100% (fuzzy)
+ *
+ * Sibling of FindGroundHeightForActor that probes from `actor`'s own position and takes
+ * the floor, ceiling and platform surfaces of the ground probe when they lie
+ * below the reach in `obj` (+0xF0) and above the best height so far. Stores
+ * the height found in `heightOut`, gives the node it came from to `hitOut`
+ * (if not NULL) and returns the kind of surface found.
+ */
+s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut) {
+    s32 code;
+    Actor *node;
+    Actor *hit;
+    GroundProbe probe;
+    f32 best;
+    Vec out;
+    s32 bits;
+
+    hit = NULL;
+    code = 0;
+    probe.pos = ((Actor *) actor)->pos;
+    if (FindNearestNodeAndStoreResult(g_scene->octree, &probe.pos, &best) == 0) {
+        code = -1;
+        best = -FLT_MAX;
+    }
+    node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
+    for (; node != NULL; node = node->resultNext) {
+        if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
+            TestVerticalProbeVsActor(node, actor, &probe.pos, &out, 1.0f) != 0 &&
+            best < out.y && out.y < obj->prevPos.y) {
+            best = out.y;
+            hit = node;
+            code = 3;
+        }
+    }
+    bits = FindSurfacesAboveAndBelow(&probe);
+    if ((bits & 1) && best < probe.floorY) {
+        best = probe.floorY;
+        code = 1;
+        hit = probe.floorNode;
+    }
+    if ((bits & 2) && probe.ceilY < obj->prevPos.y && best < probe.ceilY) {
+        best = probe.ceilY;
+        code = 1;
+        hit = probe.ceilNode;
+    }
+    if ((bits & 4) && probe.platformY < obj->prevPos.y && best < probe.platformY) {
+        best = probe.platformY;
+        code = 2;
+    }
+    if (hitOut != NULL) {
+        *hitOut = hit;
+    }
+    *heightOut = best;
+    return code;
+}
+
+/**
+ * @note Address: 0x80011624
+ * @note Size: 0x188
+ * @note Match: 100% (fuzzy)
+ *
+ * Sibling of FindGroundHeight: the height of the ground under `pos` for `actor`
+ * (`obj` holds its reach: +0x80 for the node search, +0xF0 as the highest a
+ * steppable surface may be). Starts from the octree's nearest surface
+ * (-1 when there is none), then takes the highest steppable node below that
+ * reach, then the floor and the ceiling of the ground probe when they are
+ * within half a unit of the current height. Stores the height back in
+ * pos->y, gives the node the result came from to `hitOut` (if not NULL) and
+ * returns the kind of surface found.
+ */
+s32 FindGroundHeightForActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Actor **hitOut) {
+    s32 code;
+    Actor *node;
+    Actor *hit;
+    GroundProbe probe;
+    f32 best;
+    Vec out;
+    s32 bits;
+
+    hit = NULL;
+    code = 0;
+    probe.pos = *pos;
+    if (FindNearestNodeAndStoreResult(g_scene->octree, &probe.pos, &best) == 0) {
+        code = -1;
+        best = -FLT_MAX;
+    }
+    node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
+    for (; node != NULL; node = node->resultNext) {
+        if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
+            TestVerticalProbeVsActor(node, actor, &probe.pos, &out, 1.0f) != 0 &&
+            best < out.y && out.y < obj->prevPos.y) {
+            best = out.y;
+            hit = node;
+            code = 3;
+        }
+    }
+    bits = FindSurfacesAboveAndBelow(&probe);
+    if ((bits & 1) && best < probe.floorY && pos->y - probe.floorY < 0.5f) {
+        best = probe.floorY;
+        code = 1;
+        hit = probe.floorNode;
+    }
+    if ((bits & 2) && best < probe.ceilY && probe.ceilY - pos->y < 0.5f) {
+        best = probe.ceilY;
+        code = 1;
+        hit = probe.ceilNode;
+    }
+    if (hitOut != NULL) {
+        *hitOut = hit;
+    }
+    pos->y = best;
+    return code;
+}
+
+/**
+ * @note Address: 0x80011598
+ * @note Size: 0x8C
+ * @note Match: 93.86% (fuzzy)
+ *
+ * NonMatching: pure register-allocation tiebreak (10/36-instruction
+ * residual, exact instruction count match), accepted as honest.
+ *
+ * Given `a`'s own +0x74->+0x110 track struct (`tr`): reads a clamp
+ * target index from `tr->0x7C` (a signed halfword) - if it's -1, uses
+ * index 0 (unclamped indicator); otherwise clamps it to at most
+ * `tr->0x80 - 1` (an unsigned halfword count), setting a "clamped"
+ * flag if it had to reduce it. Looks up the (possibly clamped) index
+ * via `GetIndexedElement(tr->0x78, index)`, copies the
+ * returned 12-byte record into `dest`, and returns the "clamped" flag
+ * (1 if the index had to be reduced, 0 otherwise). Was previously
+ * unclaimed; no real caller found via static analysis - may be
+ * reached via a still-unidentified indirect call.
+ */
+s32 GetSweepPathApexPoint(Actor *a, Vec *dest) {
+    MotionSweep *tr = ((RenderSlotExtraData *) a->extraData)->sweep;
+    s32 idx;
+    s32 clamped = 0;
+
+    if (tr->apexStep == -1) {
+        idx = 0;
+    } else {
+        idx = tr->apexStep;
+
+        if (idx < tr->pathCount) {
+            /* no clamp needed */
+        } else {
+            idx = tr->pathCount - 1;
+            clamped = 1;
+        }
+    }
+
+    *dest = *(Vec *) GetIndexedElement(tr->path, idx);
+
+    return clamped;
+}
+
+/**
+ * @note Address: 0x800114F4
+ * @note Size: 0xA4
+ *
+ * Puts `anim` back `rank` snapshots (at most one per eight sweep path
+ * points it has covered): saves its current pose as the level's
+ * fallbackSnapshot, rewinds the snapshot ring, and restores the pose it
+ * gives back, marking the extra data with flag 0x80. The path cursor is
+ * read into a u32 so the shift stays unsigned (srwi, as retail).
+ */
+void RewindActorSnapshot(Actor *anim, s32 rank) {
+    RenderSlotExtraData *extraData = anim->extraData;
+    u32 raw = extraData->sweep->pathCursor;
+    s32 maxRank = (s32) (raw >> 3) - 1;
+    ActorSnapshot *slot;
+
+    if (maxRank < 0) {
+        maxRank = 0;
+    }
+    if (maxRank < rank) {
+        rank = maxRank;
+    }
+
+    SaveActorSnapshot(&g_levelData->fallbackSnapshot, anim, extraData);
+    RewindSnapshotRing(rank + 1);
+
+    slot = AllocSnapshotRingSlot();
+    if (slot != NULL) {
+        RestoreActorSnapshot(slot, anim, extraData);
+        extraData->flags |= RENDER_SLOT_REWOUND;
+    }
+}
+
+/**
+ * @note Address: 0x8001149C
+ * @note Size: 0x58
+ * @note Match: 100% (fuzzy)
+ *
+ * The snapshot rank to rewind `actor` by, given a wanted `rank`: -1 when it
+ * is out of range (one snapshot is kept per eight points along the sweep
+ * path) or when fewer than 0x78 path points are left; otherwise `rank`, but
+ * at least 0xF snapshots short of the oldest.
+ */
+s32 PickRewindRank(Actor *actor, s32 rank) {
+    s32 max;
+    s32 want;
+    u16 cursor;
+    MotionSweep *sweep;
+
+    want = rank;
+    sweep = ((RenderSlotExtraData *) actor->extraData)->sweep;
+    cursor = sweep->pathCursor;
+    max = ((cursor >> 3U) & 0x1FFF) - 1;
+    if ((max < 0) || (max <= want)) {
+        return -1;
+    }
+    if ((s32) (sweep->pathCount - cursor) < 0x78) {
+        return -1;
+    }
+    if ((s32) (max - want) < 0xF) {
+        want = max - 0xF;
+    }
+    return want;
+}
+
+/**
+ * @note Address: 0x80011418
+ * @note Size: 0x84
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Points the texture of the first primitive of `obj`'s model record 2 at
+ * the model's texture for its preset's throw kind (the model's first
+ * texture plus the kind), when it has a preset. `actor` is unused.
+ */
+void SetThrowKindTexture(Actor *actor, RenderSlotExtraData *obj) {
+    PlayerKindPreset *preset = obj->preset;
+
+    if (preset != NULL) {
+        s32 texId = obj->link->recordTable[2]->firstPrimitive.textureId;
+        DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, texId);
+
+        if (slot != NULL && slot->itemCount != 0) {
+            slot->items->unk8 = (u16) (preset->color + obj->unkE0);
+        }
+    }
+}
+
+/* Stroke play (level mode 3): puts scene view 2 behind the frog sinking into
+ * the hole - two units back along its approach - looking at it. */
+static void StartHoleCompletionCamera(Actor *arg0, RenderSlotExtraData *arg1) {
+    Actor *other = arg1->supportNode;
+    Vec delta;
+    SceneView *fx;
+
+    if (other == NULL) {
+        ScaleAddVec(&delta, &arg1->unk60, 2.0f, &arg0->pos);
+    } else {
+        ComputeNormalizedXZDelta(&delta, &other->pos, &arg0->pos);
+        ScaleAddVec(&delta, &delta, 2.0f, &arg0->pos);
     }
 
     {
-        f32 flat = 9.81f * part->gravityScale;
-        f32 rise = 0.1f + target->pos.y - actor->pos.y;
-        f32 vy;
+        Scene *scene = g_scene;
 
-        if (rise < 0.5f) {
-            rise = 0.5f;
-        }
-        vy = FastSqrt(2.0f * rise * flat);
-        flat = NormalizeVec3Into(&part->anchor, &diff) / (2.0f * vy / flat);
-        if (flat > 1e-07f) {
-            part->angle = -Atan2Poly(vy, flat);
-        } else {
-            part->angle = -1.553343f;
-            flat = 0.017455066f * vy;
-        }
-        part->speed = FastSqrt(vy * vy + flat * flat);
-        if (part->speed < 1e-07f) {
-            part->speed = 0.001f;
-        }
+        CopySceneSlotView(scene, 2, 0);
+        fx = ActivateSceneView(scene, 2);
     }
-    part->sideAccel = 0.0f;
-    extra->unk10 = 0.0f;
-    extra->unk14 = 0.7f;
-    extra->poseRepeats = 0;
-    extra->unk45 = 0;
-    SetMovementPose(actor, 0x1F);
+    /* Real bug fixed via ground-truth disasm at 0x80016c50: retail
+     * passes (fx, arg0, ...) - r3 is ActivateSceneView's just-returned
+     * value (fx), NOT the original arg0, and r4 (arg0, still live
+     * in the callee-saved r30 from this function's own prologue)
+     * is a real 2nd `srcVec` pointer argument that was missing
+     * entirely - matches SetSceneViewFollowTarget's real 5-arg header, used
+     * identically at every OTHER call site in the project. */
+    SetSceneViewFollowTarget(fx, arg0, 0.0f, 0.4f, 0.0f);
+    SetVec3(&fx->camera.eye, delta.x, 0.8f + delta.y, delta.z);
+    SetSceneCameraLookAt(&fx->camera, &fx->camera.eye, &arg0->pos, &g_unitAxes[1]);
+    fx->status = 4;
 }
 
 /**
- * @note Address: 0x80021FE8
- * @note Size: 0x120
- * @note Match: 100% (fuzzy)
- *
- * Starts a random lob for `actor`: `sweep` becomes the record at
- * extraData+0x110, extraData+0x44/+0x45 are cleared and the actor's position
- * is kept at +0xEC. The sweep's direction (`anchor`) is turned about the Y
- * axis by up to 22.5 degrees either way into extraData+0xF8, its angle is
- * set to a random one between 70 and 80 degrees down and its speed follows
- * from a random range of 1.5 to 2.5 through CalcProjectileSpeed (divisor
- * extraData+0x18). Then, as in ResetWalkerForLaunch, the path array is created on
- * first use, SimulateProjectileLanding and CollectSweepHits collect the contacts and +0x7E is
- * cleared. Real struct names past the offsets used here are unconfirmed -
- * kept as raw offset casts like game/ResetWalkerForLaunch.c.
- */
-void StartRandomLob(Actor *actor, MotionSweep *sweep) {
-    RenderSlotExtraData *extra = actor->extraData;
-    AlignedMtx44 rot;
-
-    extra->poseRepeats = 0;
-    extra->unk45 = 0;
-    extra->sweep = sweep;
-    extra->prevPos = actor->pos;
-    RotYToMtx44(rot.m, 3.1415927f * (45.0f * (MTRandomFloat() - 0.5f)) / 180.0f);
-    RotatePoint(&extra->unkF8, &sweep->anchor, rot.m);
-    sweep->angle = -(0.17453294f * MTRandomFloat() + 1.2217306f);
-    sweep->speed = CalcProjectileSpeed(1.5f + MTRandomFloat(), sweep->angle, extra->scale);
-    if (sweep->path == NULL) {
-        sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
-    }
-    if (SimulateProjectileLanding(sweep, &sweep->landing, 0) != 0) {
-        CollectSweepHits(sweep);
-    }
-    sweep->pathCursor = 0;
-}
-
-/**
- * @note Address: 0x80022108
- * @note Size: 0x164
+ * @note Address: 0x800112CC
+ * @note Size: 0x14C
  * @note Match: 100.00% (fuzzy)
  *
- * Resets the walker state at `actor->extraData` for a new launch: clears
- * +0x44, sets +0x45 to the byte at +0x25 of the record at +0x118 plus a
- * random bit, keeps the actor's position at +0xEC and the sub-record's
- * position (+0x24) at +0xF8, then puts the actor's position in the
- * sub-record at +0x110 (+0x18), stores `arg2`/`arg3` in its +0x0/+0xC,
- * clears +0x8C, creates its element array (+0x78) on first use, has it
- * reset by SimulateProjectileLanding (and CollectSweepHits when that succeeds), clears +0x7E,
- * fires event 10 (9 when `flag` is set) on the actor, cancels pending level
- * event 9 and clears bit 0 of g_levelData's flags word (+0x4). Every caller
- * passes 0 for `flag`. Real struct names past the offsets used here are
- * unconfirmed - kept as raw offset casts like game/SetMovementPose.c.
+ * The out-of-line copy of SnapToAttachPoints. Returns whether host's
+ * attach points were available.
  */
-void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
-    RenderSlotExtraData *extra = actor->extraData;
-    MotionSweep *sweep = extra->sweep;
-
-    extra->poseRepeats = 0;
-    extra->unk45 = extra->preset->unk25 + (MTRandomSmall() & 1);
-    extra->prevPos = actor->pos;
-    extra->unkF8 = sweep->anchor;
-    sweep->origin = actor->pos;
-    sweep->speed = arg2;
-    sweep->angle = arg3;
-    sweep->sideAccel = 0.0f;
-    if (sweep->path == NULL) {
-        sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
-    }
-    if (SimulateProjectileLanding(sweep, &sweep->landing, 0) != 0) {
-        CollectSweepHits(sweep);
-    }
-    sweep->pathCursor = 0;
-    SetMovementPose(actor, flag != 0 ? 9 : 10);
-    CancelActiveItem(9);
-    g_levelData->flags &= ~1;
-}
-
-/**
- * @note Address: 0x8002226C
- * @note Size: 0xFC
- * @note Match: 100% (fuzzy)
- *
- * Starts a sweep for `actor` with the record `sweep` (kept at
- * extraData+0x110): clears extraData+0x44, sets +0x45 to a random bit, keeps
- * the actor's position at +0xEC and the sweep's direction (`anchor`) at
- * +0xF8, scales the sweep's speed by the float at +8 of `power`, creates the
- * path array on first use, has SimulateProjectileLanding and CollectSweepHits collect the
- * contacts, clears +0x7E, and finally scales the speed by 0.1. Real struct
- * names past the offsets used here are unconfirmed - kept as raw offset
- * casts like game/ResetWalkerForLaunch.c.
- */
-void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
-    RenderSlotExtraData *extra = actor->extraData;
-
-    extra->poseRepeats = 0;
-    extra->unk45 = MTRandomSmall() & 1;
-    extra->sweep = sweep;
-    extra->prevPos = actor->pos;
-    extra->unkF8 = sweep->anchor;
-    sweep->speed = sweep->speed * meter->power;
-    if (sweep->path == NULL) {
-        sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
-    }
-    if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
-        CollectSweepHits(sweep);
-    }
-    sweep->pathCursor = 0;
-    sweep->speed *= 0.1f;
-}
-
-/**
- * @note Address: 0x80022368
- * @note Size: 0xF8
- * @note Match: 100% (fuzzy)
- *
- * StartWalkerSweep without the final speed scaling, and with +0x45 set to the
- * byte at +0x25 of the record at extraData+0x118 plus a random bit.
- */
-void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
-    RenderSlotExtraData *extra = actor->extraData;
-
-    extra->poseRepeats = 0;
-    extra->unk45 = extra->preset->unk25 + (MTRandomSmall() & 1);
-    extra->sweep = sweep;
-    extra->prevPos = actor->pos;
-    extra->unkF8 = sweep->anchor;
-    sweep->speed = sweep->speed * meter->power;
-    if (sweep->path == NULL) {
-        sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
-    }
-    if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
-        CollectSweepHits(sweep);
-    }
-    sweep->pathCursor = 0;
-}
-
-/**
- * @note Address: 0x80022460
- * @note Size: 0x7C
- * @note Match: 100% (fuzzy)
- *
- * `obj = a->0x74`. Sets obj->0x7A to 7, obj->0xC4 to 1.0f, and
- * updates obj's own flags word (obj+0): clears bits 0x60002227, sets
- * bit 0x10000000 always, bit 0x40000000 only if `arg5` is 0, and bit
- * 0x800 always. If `arg4` isn't -1, calls SwitchAnimChannel(a, arg4)
- * and sets obj->0xA0/0xA4/0xA8 all to 0.0f. Real struct/field
- * names beyond the confirmed offsets are unconfirmed.
- */
-void GrabFrog(Actor *a, s32 arg4, s32 arg5) {
-    RenderSlotExtraData *obj = a->extraData;
-    u32 flags;
-
-    obj->pose = 7;
-    obj->animSpeed = 1.0f;
-
-    flags = obj->flags & 0x9FFFDDD8;
-    flags |= 0x10000000;
-    if (arg5 == 0) {
-        flags |= 0x40000000;
-    }
-    flags |= 0x800;
-    obj->flags = flags;
-
-    if (arg4 != -1) {
-        f32 v;
-
-        SwitchAnimChannel(a, arg4);
-        v = 0.0f;
-        obj->rootDelta.x = v;
-        obj->rootDelta.y = v;
-        obj->rootDelta.z = v;
-    }
-}
-
-/**
- * @note Address: 0x800224DC
- * @note Size: 0x23C
- * @note Match: 99.93% (fuzzy)
- *
- * The movement-state cluster's shared "fire event `b` on `actor`"
- * dispatcher - reached from 70+ call sites project-wide. Shifts
- * `actor->extraData`'s own +0x7A "current event" byte into +0x7B
- * ("previous event"), stores `b` into +0x7A, resets +0xC4 to
- * `1.0f`, then recomputes +0x0's own 32-bit flags word
- * (masking off bits 0x60002007 and setting bit 0x10000000) before the
- * `switch`. Each case ORs in its own additional flag bits and/or picks
- * a `newPhase` value (default -1, "leave `SwitchAnimChannel`
- * unchanged"); at the end, +0x0 is always rewritten with the
- * accumulated flags word (| 0x800), and if any case set `newPhase`,
- * calls `SwitchAnimChannel(actor, newPhase)` and zeroes
- * +0xA0/+0xA4/+0xA8.
- *
- * Two cases forward to sibling helpers: case 8/30 re-reads
- * `extraData->0x4` (a secondary node pointer) and forwards it to
- * `ReleaseFly` when it's a live "kind 0xC, sub 3" node; cases 9/10
- * call `PlaySfxAtPositionB(0x14A, &actor->pos, 100.0f)`.
- * `extraData`'s own struct beyond the offsets read/written here is not
- * independently confirmed - kept as raw offset casts on a `u8 *sub`,
- * same convention as game/ReleaseFly.c.
- *
- * NonMatching: remaining gap is confined to a real r30/r31
- * register-role tie in the tail - not chased further this pass, a
- * real future register-tiebreak/permuter target.
- */
-void SetMovementPose(Actor *actor, s32 b) {
-    RenderSlotExtraData *sub = actor->extraData;
-    u32 flags;
-    s32 newPhase = -1;
-
-    sub->unk7B = sub->pose;
-    sub->pose = (u8) b;
-    sub->animSpeed = 1.0f;
-    flags = (sub->flags & 0x9FFFDFF8) | 0x10000000;
-
-    switch (b) {
-    case 6:
-    case 0x20:
-        sub->unk10 = 0.0f;
-        /* fallthrough */
-    case 0:
-    case 4:
-    case 0x18:
-    case 0x1F:
-        newPhase = 0;
-        break;
-    case 9:
-        PlaySfxAtPositionB(0x14A, &actor->pos, 100.0f);
-        newPhase = 4;
-        flags |= 0x40000004;
-        break;
-    case 0xC:
-        flags |= 4;
-        break;
-    case 0xD:
-        flags |= 1;
-        break;
-    case 8:
-    case 0x1E: {
-        Actor *node = sub->supportNode;
-        if (node != NULL && node->type == 0xC &&
-            node->subtype == 3) {
-            ReleaseFly(node);
-        }
-        break;
-    }
-    case 0xF:
-        SeekAnimChannel(actor, 4, 0x443);
-        flags |= 0x40000002;
-        break;
-    case 0xE:
-        SeekAnimChannel(actor, 4, 0x400);
-        flags |= 0x40000002;
-        break;
-    case 0xB:
-        flags |= 4;
-        if (sub->animIndex != 0x14) {
-            newPhase = 0x14;
-        }
-        break;
-    case 0xA:
-        SeekAnimChannel(actor, 4, 0x50C);
-        flags |= 0x40000004;
-        PlaySfxAtPositionB(0x14A, &actor->pos, 100.0f);
-        break;
-    case 0x19:
-        sub->stateTime = 0.0f;
-        /* fallthrough */
-    case 0x1A:
-    case 0x1B:
-    case 0x1C:
-    case 0x1D:
-        newPhase = 0xC;
-        break;
-    case 0x10:
-        flags |= 0x40000001;
-        break;
-    case 0x11:
-        flags |= 0x40000000;
-        newPhase = 0xD;
-        sub->stateTime = 0.0f;
-        break;
-    case 0x12:
-        flags |= 1;
-        break;
-    case 0x13:
-        flags |= 0x40000000;
-        newPhase = 0xE;
-        break;
-    case 0x14:
-        newPhase = 0xF;
-        flags |= 0x40000004;
-        break;
-    case 0x15:
-        flags |= 0x40000004;
-        SeekAnimChannel(actor, 0xF, 0x1F4);
-        break;
-    case 0x16:
-        flags |= 0x40000000;
-        break;
-    case 0x17:
-        flags |= 0x40000000;
-        newPhase = 9;
-        break;
-    case 3:
-        flags |= 0x4000;
-        newPhase = 6;
-        break;
-    case 2:
-        flags |= 0x4000;
-        /* fallthrough */
-    case 1:
-        flags |= 0x40000000;
-        newPhase = 3;
-        break;
-    case 0x21:
-        flags |= 0x40000000;
-        newPhase = 0x18;
-        break;
-    }
-
-    sub->flags = flags | 0x800;
-
-    if (newPhase != -1) {
-        f32 zero;
-        SwitchAnimChannel(actor, newPhase);
-        zero = 0.0f;
-        sub->rootDelta.x = zero;
-        sub->rootDelta.y = zero;
-        sub->rootDelta.z = zero;
-    }
+s32 SnapActorToAttachPoints(Actor *host, Actor *actor) {
+    return SnapToAttachPoints(host, actor);
 }

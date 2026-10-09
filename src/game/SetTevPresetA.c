@@ -7,46 +7,29 @@
 #include "game/SetTevPresetA.h"
 
 /**
- * @note Address: 0x800A5084
- * @note Size: 0xC4
+ * @note Address: 0x800A52D8
+ * @note Size: 0x28
  * @note Match: 100.00% (fuzzy)
  *
- * Same render-state Tev-preset shape as DrawLanguageSelectMenu's
- * own inline setup (game/LanguageSelectMenuDraw.c) and
- * THPGXYuv2RgbSetup (thp/THPDraw.c) - a 3-stage Tev
- * config plus channel 0/2 params, only flushing if `flush` is nonzero.
+ * Identical body to `EnableBlendingA` - a real duplicate (2 distinct
+ * call sites presumably wanted their own separate symbol), not a
+ * mistake.
  */
-void SetTevPresetA(s32 flush) {
+void EnableBlendingB(void) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-    SetChannelParams(0, 8, 1);
-    SetChannelParams(2, 8, 1);
-    if (flush != 0) {
-        FlushChannelState();
-    }
 }
 
 /**
- * @note Address: 0x800A5148
- * @note Size: 0xA8
+ * @note Address: 0x800A52B0
+ * @note Size: 0x28
  * @note Match: 100.00% (fuzzy)
  *
- * Same shape as SetTevPresetA above, but only 2 Tev stages and
- * channel params (0, 0) instead of (1, 1).
+ * A real, tiny wrapper - just enables blending
+ * (`SetRenderOption(0x1B, 1)`) without any of
+ * `SetTexturedBlendState`'s other slot/TEV setup.
  */
-void SetTevPresetB(s32 flush) {
+void EnableBlendingA(void) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    SetChannelParams(0, 8, 0);
-    SetChannelParams(2, 8, 0);
-    if (flush != 0) {
-        FlushChannelState();
-    }
 }
 
 /**
@@ -87,27 +70,44 @@ void SetTexturedBlendState(void) {
 }
 
 /**
- * @note Address: 0x800A52B0
- * @note Size: 0x28
+ * @note Address: 0x800A5148
+ * @note Size: 0xA8
  * @note Match: 100.00% (fuzzy)
  *
- * A real, tiny wrapper - just enables blending
- * (`SetRenderOption(0x1B, 1)`) without any of
- * `SetTexturedBlendState`'s other slot/TEV setup.
+ * Same shape as SetTevPresetA above, but only 2 Tev stages and
+ * channel params (0, 0) instead of (1, 1).
  */
-void EnableBlendingA(void) {
+void SetTevPresetB(s32 flush) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    ClearVtxDesc(0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetChannelParams(0, 8, 0);
+    SetChannelParams(2, 8, 0);
+    if (flush != 0) {
+        FlushChannelState();
+    }
 }
 
 /**
- * @note Address: 0x800A52D8
- * @note Size: 0x28
+ * @note Address: 0x800A5084
+ * @note Size: 0xC4
  * @note Match: 100.00% (fuzzy)
  *
- * Identical body to `EnableBlendingA` - a real duplicate (2 distinct
- * call sites presumably wanted their own separate symbol), not a
- * mistake.
+ * Same render-state Tev-preset shape as DrawLanguageSelectMenu's
+ * own inline setup (game/LanguageSelectMenuDraw.c) and
+ * THPGXYuv2RgbSetup (thp/THPDraw.c) - a 3-stage Tev
+ * config plus channel 0/2 params, only flushing if `flush` is nonzero.
  */
-void EnableBlendingB(void) {
+void SetTevPresetA(s32 flush) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    ClearVtxDesc(0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
+    SetChannelParams(0, 8, 1);
+    SetChannelParams(2, 8, 1);
+    if (flush != 0) {
+        FlushChannelState();
+    }
 }

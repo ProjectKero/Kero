@@ -14,83 +14,50 @@
 #include "game/fabsf.h"
 #include "game/MathConstants.h"
 
-
-/* NormalizeVec3's real signature confirmed in
-                                     * game/Vec3MathUtils.c's own
-                                     * definition. */
-
-
 /**
- * @note Address: 0x80042700
- * @note Size: 0x28
- * @note Match: 100% (fuzzy)
- *
- * Calls ResetPickedActorGlobals (game/ResetLevelExitGlobalsGroupA.c, resets 6 s32
- * globals) then ResetFlyKindCounts (game/ResetLevelExitGlobalsGroupB.c,
- * resets 2 more). Sole caller is ExitLevelState
- * (game/LevelStateExit.c), called unconditionally as its very first
- * step.
- */
-void ResetLevelExitState(void) {
-    ResetPickedActorGlobals();
-    ResetFlyKindCounts();
-}
-
-/**
- * @note Address: 0x80042724
- * @note Size: 0x70
- * @note Match: 100% (fuzzy)
- *
- * Expands a 3x3 rotation matrix into a 4x4 homogeneous matrix: copies
- * src's 3x3 block into dst's upper-left 3x3, zeroes dst's last column
- * and the first 3 entries of its last row, and sets dst[3][3] = 1.0f.
- */
-void Mtx33ToMtx44(Mtx44 dst, Vec src[3]) {
-    dst[0][0] = src[0].x;
-    dst[0][1] = src[0].y;
-    dst[0][2] = src[0].z;
-    dst[0][3] = 0.0f;
-    dst[1][0] = src[1].x;
-    dst[1][1] = src[1].y;
-    dst[1][2] = src[1].z;
-    dst[1][3] = 0.0f;
-    dst[2][0] = src[2].x;
-    dst[2][1] = src[2].y;
-    dst[2][2] = src[2].z;
-    dst[2][3] = 0.0f;
-    dst[3][2] = 0.0f;
-    dst[3][1] = 0.0f;
-    dst[3][0] = 0.0f;
-    dst[3][3] = 1.0f;
-}
-
-/**
- * @note Address: 0x80042794
- * @note Size: 0x88
+ * @note Address: 0x8004298C
+ * @note Size: 0xFC
  * @note Match: 100.00% (fuzzy)
  *
- * Copies the 3 rows of a 3x4 matrix `src` into the 3 packed Vecs at
- * `dst` (Vec struct copies): `dst[0..8]=src[0..8]`,
- * `dst[0xc..0x14]=src[0x10..0x18]`, `dst[0x18..0x20]=src[0x20..0x28]`
- * (each dest Vec3 packed with no padding at +0xc stride, but each
- * source Vec3 has a 4-byte pad after it at +0x10 stride), then
- * normalizes each of the 3 copied Vec3s in place via NormalizeVec3
- * (game/Vec3MathUtils.c), discarding its own real magnitude return
- * value each time. Returns `dst` - retail's own body always sets it
- * (leftover r3), even though both real callers discard it. Was
- * previously unclaimed; 2 real call sites confirmed (game/
- * TickFrogLauncher.c).
+ * Maps time `t` in a `duration`-long ease onto 0..1 with curve `type`:
+ * 0 (and unknown types) linear, 1 smoothstep (3t^2 - 2t^3), 2 sine
+ * ease-out, 3 cosine ease-in. Types 0 and 1 run there and back over two
+ * durations; `t` wraps after that.
  */
-Vec *CopyMtx34ToVecRows(Vec *dst, Mtx44 src) {
-    dst[0] = *(Vec *) src[0];
-    dst[1] = *(Vec *) src[1];
-    dst[2] = *(Vec *) src[2];
+f32 EvaluateEasingCurve(s32 type, f32 t, f32 duration) {
+    if (t > duration) {
+        f32 period = 2.0f * duration;
 
-    NormalizeVec3(&dst[0]);
-    NormalizeVec3(&dst[1]);
-    NormalizeVec3(&dst[2]);
-
-    return dst;
+        if (t >= period) {
+            t -= period;
+        }
+    }
+    if (fabsf(duration) > kFloatEpsilon) {
+        t = t / duration;
+    } else {
+        t = 0.0f;
+    }
+    switch (type) {
+    default:
+    case 0:
+        if (t > 1.0f) {
+            t = 2.0f - t;
+        }
+        break;
+    case 1:
+        if (t > 1.0f) {
+            t = 2.0f - t;
+        }
+        t = (3.0f - 2.0f * t) * (t * t);
+        break;
+    case 2:
+        t = SinPoly(PI_F * t / 2.0f);
+        break;
+    case 3:
+        t = 1.0f - CosPoly(PI_F * t / 2.0f);
+        break;
+    }
+    return t;
 }
 
 /**
@@ -150,47 +117,79 @@ MtxPtr BuildBasisFromDirection(Vec *dir, Mtx44 out) {
 }
 
 /**
- * @note Address: 0x8004298C
- * @note Size: 0xFC
+ * @note Address: 0x80042794
+ * @note Size: 0x88
  * @note Match: 100.00% (fuzzy)
  *
- * Maps time `t` in a `duration`-long ease onto 0..1 with curve `type`:
- * 0 (and unknown types) linear, 1 smoothstep (3t^2 - 2t^3), 2 sine
- * ease-out, 3 cosine ease-in. Types 0 and 1 run there and back over two
- * durations; `t` wraps after that.
+ * Copies the 3 rows of a 3x4 matrix `src` into the 3 packed Vecs at
+ * `dst` (Vec struct copies): `dst[0..8]=src[0..8]`,
+ * `dst[0xc..0x14]=src[0x10..0x18]`, `dst[0x18..0x20]=src[0x20..0x28]`
+ * (each dest Vec3 packed with no padding at +0xc stride, but each
+ * source Vec3 has a 4-byte pad after it at +0x10 stride), then
+ * normalizes each of the 3 copied Vec3s in place via NormalizeVec3
+ * (game/Vec3MathUtils.c), discarding its own real magnitude return
+ * value each time. Returns `dst` - retail's own body always sets it
+ * (leftover r3), even though both real callers discard it. Was
+ * previously unclaimed; 2 real call sites confirmed (game/
+ * TickFrogLauncher.c).
  */
-f32 EvaluateEasingCurve(s32 type, f32 t, f32 duration) {
-    if (t > duration) {
-        f32 period = 2.0f * duration;
+Vec *CopyMtx34ToVecRows(Vec *dst, Mtx44 src) {
+    dst[0] = *(Vec *) src[0];
+    dst[1] = *(Vec *) src[1];
+    dst[2] = *(Vec *) src[2];
 
-        if (t >= period) {
-            t -= period;
-        }
-    }
-    if (fabsf(duration) > kFloatEpsilon) {
-        t = t / duration;
-    } else {
-        t = 0.0f;
-    }
-    switch (type) {
-    default:
-    case 0:
-        if (t > 1.0f) {
-            t = 2.0f - t;
-        }
-        break;
-    case 1:
-        if (t > 1.0f) {
-            t = 2.0f - t;
-        }
-        t = (3.0f - 2.0f * t) * (t * t);
-        break;
-    case 2:
-        t = SinPoly(PI_F * t / 2.0f);
-        break;
-    case 3:
-        t = 1.0f - CosPoly(PI_F * t / 2.0f);
-        break;
-    }
-    return t;
+    NormalizeVec3(&dst[0]);
+    NormalizeVec3(&dst[1]);
+    NormalizeVec3(&dst[2]);
+
+    return dst;
+}
+
+/**
+ * @note Address: 0x80042724
+ * @note Size: 0x70
+ * @note Match: 100% (fuzzy)
+ *
+ * Expands a 3x3 rotation matrix into a 4x4 homogeneous matrix: copies
+ * src's 3x3 block into dst's upper-left 3x3, zeroes dst's last column
+ * and the first 3 entries of its last row, and sets dst[3][3] = 1.0f.
+ */
+void Mtx33ToMtx44(Mtx44 dst, Vec src[3]) {
+    dst[0][0] = src[0].x;
+    dst[0][1] = src[0].y;
+    dst[0][2] = src[0].z;
+    dst[0][3] = 0.0f;
+    dst[1][0] = src[1].x;
+    dst[1][1] = src[1].y;
+    dst[1][2] = src[1].z;
+    dst[1][3] = 0.0f;
+    dst[2][0] = src[2].x;
+    dst[2][1] = src[2].y;
+    dst[2][2] = src[2].z;
+    dst[2][3] = 0.0f;
+    dst[3][2] = 0.0f;
+    dst[3][1] = 0.0f;
+    dst[3][0] = 0.0f;
+    dst[3][3] = 1.0f;
+}
+
+/* NormalizeVec3's real signature confirmed in
+                                     * game/Vec3MathUtils.c's own
+                                     * definition. */
+
+
+/**
+ * @note Address: 0x80042700
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ *
+ * Calls ResetPickedActorGlobals (game/ResetLevelExitGlobalsGroupA.c, resets 6 s32
+ * globals) then ResetFlyKindCounts (game/ResetLevelExitGlobalsGroupB.c,
+ * resets 2 more). Sole caller is ExitLevelState
+ * (game/LevelStateExit.c), called unconditionally as its very first
+ * step.
+ */
+void ResetLevelExitState(void) {
+    ResetPickedActorGlobals();
+    ResetFlyKindCounts();
 }

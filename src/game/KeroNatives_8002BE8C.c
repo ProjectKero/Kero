@@ -5,64 +5,30 @@
 #include "game/CountActorChainLength.h"
 #include "game/KeroNatives_8002BE8C.h"
 
+/**
+ * @note Address: 0x8002BFDC
+ * @note Size: 0x30
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets the tiny tee stack[-4]'s launch spreads: aim (degrees) stack[-3],
+ * speed stack[-2] and angle (degrees) stack[-1] (SetTinyTeeLaunchSpread).
+ */
+void OpSetTinyTeeLaunchSpread(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    SetTinyTeeLaunchSpread((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+}
 
 /**
- * @note Address: 0x8002BE8C
+ * @note Address: 0x8002BFA8
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Returns 1 if the Slimy stack[-1]'s state byte (extraData + 0x1C) is at
- * least 7, else 0 (IsSlimyInSecondPose).
+ * Returns how many tiny tees are chained after actor stack[-1]
+ * (CountActorChainLength).
  */
-void OpIsSlimyInSecondPose(KeroFiber *dest, void *stackRaw) {
+void OpCountActorChainLength(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = IsSlimyInSecondPose((void *) stack[-1]);
-}
-
-/**
- * @note Address: 0x8002BEC0
- * @note Size: 0x24
- * @note Match: 100% (fuzzy)
- *
- * Starts the Slimy stack[-1] animating to its second pose
- * (AnimateSlimyToSecondPose).
- */
-void OpAnimateSlimyToSecondPose(KeroFiber *unused, void *ctx) {
-    AnimateSlimyToSecondPose(*(Actor **) ((u8 *) ctx - 4));
-}
-
-/**
- * @note Address: 0x8002BEE4
- * @note Size: 0x24
- * @note Match: 100% (fuzzy)
- *
- * Starts the Slimy stack[-1] animating to its first pose
- * (AnimateSlimyToFirstPose).
- */
-void OpAnimateSlimyToFirstPose(KeroFiber *unused, void *ctx) {
-    AnimateSlimyToFirstPose(*(Actor **) ((u8 *) ctx - 4));
-}
-
-/**
- * @note Address: 0x8002BF08
- * @note Size: 0x24
- * @note Match: 100% (fuzzy)
- *
- * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
- */
-void OpDecrementActorCounterByte0x1D_1(KeroFiber *unused, void *ctx) {
-    DecrementActorCounterByte0x1D_1(*(Actor **) ((u8 *) ctx - 4));
-}
-
-/**
- * @note Address: 0x8002BF2C
- * @note Size: 0x24
- * @note Match: 100% (fuzzy)
- *
- * Increments the byte at actor stack[-1]'s extraData + 0x1D.
- */
-void OpIncrementActorCounterByte0x1D_1(KeroFiber *unused, void *ctx) {
-    IncrementActorCounterByte0x1D_1(*(Actor **) ((u8 *) ctx - 4));
+    dest->result = CountActorChainLength((void *) stack[-1]);
 }
 
 /**
@@ -80,27 +46,60 @@ void OpInitSlimy(KeroFiber *dest, void *stackRaw) {
 }
 
 /**
- * @note Address: 0x8002BFA8
- * @note Size: 0x34
+ * @note Address: 0x8002BF2C
+ * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Returns how many tiny tees are chained after actor stack[-1]
- * (CountActorChainLength).
+ * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
-void OpCountActorChainLength(KeroFiber *dest, void *stackRaw) {
-    s32 *stack = (s32 *) stackRaw;
-    dest->result = CountActorChainLength((void *) stack[-1]);
+void OpIncrementActorCounterByte0x1D_1(KeroFiber *unused, void *ctx) {
+    IncrementActorCounterByte0x1D_1(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
- * @note Address: 0x8002BFDC
- * @note Size: 0x30
+ * @note Address: 0x8002BF08
+ * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Sets the tiny tee stack[-4]'s launch spreads: aim (degrees) stack[-3],
- * speed stack[-2] and angle (degrees) stack[-1] (SetTinyTeeLaunchSpread).
+ * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
-void OpSetTinyTeeLaunchSpread(KeroFiber *dest, void *stackRaw) {
+void OpDecrementActorCounterByte0x1D_1(KeroFiber *unused, void *ctx) {
+    DecrementActorCounterByte0x1D_1(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002BEE4
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Starts the Slimy stack[-1] animating to its first pose
+ * (AnimateSlimyToFirstPose).
+ */
+void OpAnimateSlimyToFirstPose(KeroFiber *unused, void *ctx) {
+    AnimateSlimyToFirstPose(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002BEC0
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Starts the Slimy stack[-1] animating to its second pose
+ * (AnimateSlimyToSecondPose).
+ */
+void OpAnimateSlimyToSecondPose(KeroFiber *unused, void *ctx) {
+    AnimateSlimyToSecondPose(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002BE8C
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns 1 if the Slimy stack[-1]'s state byte (extraData + 0x1C) is at
+ * least 7, else 0 (IsSlimyInSecondPose).
+ */
+void OpIsSlimyInSecondPose(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetTinyTeeLaunchSpread((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    dest->result = IsSlimyInSecondPose((void *) stack[-1]);
 }

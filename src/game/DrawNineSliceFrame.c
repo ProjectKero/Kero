@@ -17,6 +17,58 @@ TexelRect g_frameTitleTexels[1] = {
 #define FRAME_TEXEL_UV(t) (((t) << 14) / 128)
 
 /**
+ * @note Address: 0x800C06AC
+ * @note Size: 0x150
+ *
+ * Draws the four title-bar ornaments of a DrawNineSliceFrame window: a
+ * 24x24 piece at (x0, y0) and (x2, y2) and a 32x32 piece at (x1, y1) and
+ * (x3, y3), all from the frame texture.
+ */
+void DrawNineSliceTitleOrnaments(s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2, s32 x3, s32 y3, s32 depth) {
+    TexturedRect quad;
+
+    quad.x0 = x0;
+    quad.x1 = x0 + 0x18;
+    quad.y0 = y0;
+    quad.y1 = y0 + 0x18;
+    quad.u0 = 0x3000;
+    quad.u1 = 0x3C00;
+    quad.v0 = 0x1C00;
+    quad.v1 = 0x2800;
+    DrawQuad(&quad, depth);
+
+    quad.x0 = x1;
+    quad.x1 = x1 + 0x20;
+    quad.y0 = y1;
+    quad.y1 = y1 + 0x20;
+    quad.u0 = 0x3000;
+    quad.u1 = 0x4000;
+    quad.v0 = 0xC00;
+    quad.v1 = 0x1C00;
+    DrawQuad(&quad, depth);
+
+    quad.x0 = x2;
+    quad.x1 = x2 + 0x18;
+    quad.y0 = y2;
+    quad.y1 = y2 + 0x18;
+    quad.u0 = 0x3000;
+    quad.u1 = 0x3C00;
+    quad.v0 = 0x1C00;
+    quad.v1 = 0x2800;
+    DrawQuad(&quad, depth);
+
+    quad.x0 = x3;
+    quad.x1 = x3 + 0x20;
+    quad.y0 = y3;
+    quad.y1 = y3 + 0x20;
+    quad.u0 = 0x3000;
+    quad.u1 = 0x4000;
+    quad.v0 = 0xC00;
+    quad.v1 = 0x1C00;
+    DrawQuad(&quad, depth);
+}
+
+/**
  * @note Address: 0x800C0294
  * @note Size: 0x418
  *
@@ -146,57 +198,5 @@ void DrawNineSliceFrame(ScreenRect *rect, s32 depth, s32 title) {
     quad.u1 = 0x1400;
     quad.v0 = 0x2000;
     quad.v1 = 0x3000;
-    DrawQuad(&quad, depth);
-}
-
-/**
- * @note Address: 0x800C06AC
- * @note Size: 0x150
- *
- * Draws the four title-bar ornaments of a DrawNineSliceFrame window: a
- * 24x24 piece at (x0, y0) and (x2, y2) and a 32x32 piece at (x1, y1) and
- * (x3, y3), all from the frame texture.
- */
-void DrawNineSliceTitleOrnaments(s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2, s32 x3, s32 y3, s32 depth) {
-    TexturedRect quad;
-
-    quad.x0 = x0;
-    quad.x1 = x0 + 0x18;
-    quad.y0 = y0;
-    quad.y1 = y0 + 0x18;
-    quad.u0 = 0x3000;
-    quad.u1 = 0x3C00;
-    quad.v0 = 0x1C00;
-    quad.v1 = 0x2800;
-    DrawQuad(&quad, depth);
-
-    quad.x0 = x1;
-    quad.x1 = x1 + 0x20;
-    quad.y0 = y1;
-    quad.y1 = y1 + 0x20;
-    quad.u0 = 0x3000;
-    quad.u1 = 0x4000;
-    quad.v0 = 0xC00;
-    quad.v1 = 0x1C00;
-    DrawQuad(&quad, depth);
-
-    quad.x0 = x2;
-    quad.x1 = x2 + 0x18;
-    quad.y0 = y2;
-    quad.y1 = y2 + 0x18;
-    quad.u0 = 0x3000;
-    quad.u1 = 0x3C00;
-    quad.v0 = 0x1C00;
-    quad.v1 = 0x2800;
-    DrawQuad(&quad, depth);
-
-    quad.x0 = x3;
-    quad.x1 = x3 + 0x20;
-    quad.y0 = y3;
-    quad.y1 = y3 + 0x20;
-    quad.u0 = 0x3000;
-    quad.u1 = 0x4000;
-    quad.v0 = 0xC00;
-    quad.v1 = 0x1C00;
     DrawQuad(&quad, depth);
 }

@@ -111,48 +111,6 @@ SelectScreenState g_selectScreenState;
 
 extern u8 g_fuvConflicts[][4];
 
-/* The world hub TU is generated deferred: functions come out in reverse
- * definition order, so they are defined here from the highest address
- * down, and a function can inline a helper defined after it. */
-#pragma defer_codegen on
-#pragma inline_depth(5)
-
-/* Scales carousel planet `world` up by its selection highlight. */
-static inline void GrowPlanet(WorldHubState *state, s32 world) {
-    Actor *planet = g_actorTable[WORLD_HUB_PLANET_SLOT + world];
-    f32 scale;
-
-    planet->flags |= ACTOR_FLAG_SCALED;
-    scale = 0.5f * GetHermiteWeight01(state->worldSlots[world].highlight) + 1.0f;
-    planet->scale.z = scale;
-    planet->scale.y = scale;
-    planet->scale.x = scale;
-}
-
-/* Shows the current world's name in the cursor widget. */
-static inline void ShowWorldName(WorldHubState *state) {
-    SetWidgetRecordText(state->cursorWidget, g_selectionDescriptions[GetLanguage()][state->currentWorldIndex]);
-}
-
-/* The model (other than the player) the player is pointing at: within
- * 1.5 on the ground and within 30 degrees of the player's facing. */
-static inline Actor *FindPointedModel(Actor *player) {
-    s32 i;
-
-    for (i = 0; i < g_selectScreenState.courseSelect->modelCount; i++) {
-        Actor *model = g_selectScreenState.courseSelect->models[i];
-        Vec toModel;
-
-        if (model != NULL && model != player && !(model->flags & ACTOR_FLAG_DISABLED)) {
-            SubVecXZ(&toModel, &model->pos, &player->pos);
-            if (NormalizeVec3(&toModel) <= 1.5f && DotVec(&toModel, &player->basisRow2) > 0.8660254f) {
-                return model;
-            }
-        }
-    }
-    return NULL;
-}
-
  /* -1.0 */
 
 #pragma force_active on
@@ -240,6 +198,49 @@ u32 g_worldHubUnusedRects[21] = {
 
 #pragma force_active reset
 
+#pragma inline_depth(5)
+/* Scales carousel planet `world` up by its selection highlight. */
+static inline void GrowPlanet(WorldHubState *state, s32 world) {
+    Actor *planet = g_actorTable[WORLD_HUB_PLANET_SLOT + world];
+    f32 scale;
+
+    planet->flags |= ACTOR_FLAG_SCALED;
+    scale = 0.5f * GetHermiteWeight01(state->worldSlots[world].highlight) + 1.0f;
+    planet->scale.z = scale;
+    planet->scale.y = scale;
+    planet->scale.x = scale;
+}
+#pragma inline_depth reset
+
+#pragma inline_depth(5)
+/* Shows the current world's name in the cursor widget. */
+static inline void ShowWorldName(WorldHubState *state) {
+    SetWidgetRecordText(state->cursorWidget, g_selectionDescriptions[GetLanguage()][state->currentWorldIndex]);
+}
+#pragma inline_depth reset
+
+#pragma inline_depth(5)
+/* The model (other than the player) the player is pointing at: within
+ * 1.5 on the ground and within 30 degrees of the player's facing. */
+static inline Actor *FindPointedModel(Actor *player) {
+    s32 i;
+
+    for (i = 0; i < g_selectScreenState.courseSelect->modelCount; i++) {
+        Actor *model = g_selectScreenState.courseSelect->models[i];
+        Vec toModel;
+
+        if (model != NULL && model != player && !(model->flags & ACTOR_FLAG_DISABLED)) {
+            SubVecXZ(&toModel, &model->pos, &player->pos);
+            if (NormalizeVec3(&toModel) <= 1.5f && DotVec(&toModel, &player->basisRow2) > 0.8660254f) {
+                return model;
+            }
+        }
+    }
+    return NULL;
+}
+#pragma inline_depth reset
+
+#pragma inline_depth(5)
 /* Pad 0 connected, phase 0 and the pause menu up. UpdateWorldHubState
  * only asks while the pause menu is down, so there it is always FALSE. */
 static inline BOOL IsWorldHubSubstepHeld(WorldHubState *state) {
@@ -251,7 +252,61 @@ static inline BOOL IsWorldHubSubstepHeld(WorldHubState *state) {
     }
     return state->paused;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
+/* Draws the eight digit glyphs of phase 8's panel, 42 pixels apart;
+ * glyph 0 is a blank. */
+static inline void DrawDigitGlyphs(WorldHubState *state) {
+    s32 i;
+    s32 dx;
+
+    for (i = 0, dx = 0; i < 8; i++, dx += 42) {
+        s32 glyph = state->digitGlyphIndices[i];
+
+        if (glyph != 0) {
+            DrawQuadOffsetX(&sGlyphRects[glyph], 1, dx);
+        }
+    }
+}
+#pragma inline_depth reset
+
+#pragma inline_depth(5)
+/* Applies the save slot's pending unlocks (ids from 0x33, until a 0): ids
+ * from 0x55 mark a hint seen and, the first time, set that key's progress;
+ * the others mark their hint seen and show their FUV object. */
+static inline void ApplyPendingUnlocks(WorldHubState *state) {
+    s32 i;
+
+    for (i = 0; i < ARRAY_COUNT(g_currentSaveSlot->pendingUnlocks); i++) {
+        SaveSlotData *slot = g_currentSaveSlot;
+        u8 id = slot->pendingUnlocks[i];
+        s32 n;
+        s64 bit;
+
+        if (id == 0) {
+            break;
+        }
+        n = id - 0x33;
+        if (n >= 0x22) {
+            bit = (s64) 1 << n;
+            if ((slot->hintSeen & bit) == 0) {
+                slot->hintSeen |= bit;
+                if (g_currentSaveSlot->frogGrowth[n - 0x17] == 0) {
+                    g_currentSaveSlot->frogGrowth[n - 0x17] = 1;
+                }
+            }
+        } else {
+            bit = (s64) 1 << n;
+            slot->hintSeen |= bit;
+            g_currentSaveSlot->fuvObjectsShown &= ~bit;
+            ToggleFuvObject(state, n);
+        }
+    }
+}
+#pragma inline_depth reset
+
+#pragma inline_depth(5)
 /**
  * @note Address: 0x80047698
  * @note Size: 0x4
@@ -261,7 +316,9 @@ static inline BOOL IsWorldHubSubstepHeld(WorldHubState *state) {
  */
 void UpdateIdleModelActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
  /* -4.5 */
 
 /**
@@ -468,7 +525,9 @@ void InitWorldHubState(void) {
     g_fadeState.flags |= 1;
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x80046F3C
  * @note Size: 0xD4
@@ -507,22 +566,9 @@ void ExitWorldHubState(void) {
     Z_Free(g_selectScreenState.courseSelect);
     g_selectScreenState.courseSelect = NULL;
 }
+#pragma inline_depth reset
 
-/* Draws the eight digit glyphs of phase 8's panel, 42 pixels apart;
- * glyph 0 is a blank. */
-static inline void DrawDigitGlyphs(WorldHubState *state) {
-    s32 i;
-    s32 dx;
-
-    for (i = 0, dx = 0; i < 8; i++, dx += 42) {
-        s32 glyph = state->digitGlyphIndices[i];
-
-        if (glyph != 0) {
-            DrawQuadOffsetX(&sGlyphRects[glyph], 1, dx);
-        }
-    }
-}
-
+#pragma inline_depth(5)
 /**
  * @note Address: 0x80046A8C
  * @note Size: 0x4B0
@@ -686,7 +732,9 @@ void UpdateWorldHubState(s32 elapsedFrames) {
         }
     }
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x800467F4
  * @note Size: 0x298
@@ -790,7 +838,9 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
 
     SteerActorWithStick((Actor *) player->actor, stickX, stickY, view);
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x800464E8
  * @note Size: 0x30C
@@ -884,7 +934,9 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
 
     return -1;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x800463D4
  * @note Size: 0x114
@@ -930,7 +982,9 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
     return -1;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x800462B0
  * @note Size: 0x124
@@ -995,7 +1049,9 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
     return -1;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x80046140
  * @note Size: 0x170
@@ -1070,7 +1126,9 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
     }
     return -1;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x80045F50
  * @note Size: 0x1F0
@@ -1124,7 +1182,9 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
         obj->flags |= FUV_OBJECT_HIDDEN;
     }
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
  /* fade target constant, real value TBD - passed to InitFadeState */
 
 /**
@@ -1211,7 +1271,9 @@ s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) 
     }
     return -1;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x80045D9C
  * @note Size: 0x7C
@@ -1253,7 +1315,9 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
     g_selectScreenState.courseSelect->phase = 4;
     g_selectScreenState.courseSelect->phaseStep = 0;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /* Still-unclaimed neighbors - real arities confirmed via this file's own
  * call sites only; none independently decompiled yet. */
 /* applies a slerped quaternion to a render-slot/actor rotation field - called here on the SAME +0x44 3x3-submatrix range game/BuildRotationMatrices.c's RotYToMtx44 and game/UpdateCourseSelectSelection.c's own hand-rebuilt cos/sin matrix both already touch, strongly suggesting a real "QuatToMtx44-and-store" helper */
@@ -1383,7 +1447,9 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
 
     return newPhase;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x8004588C
  * @note Size: 0x130
@@ -1419,7 +1485,9 @@ void RotateWorldCarousel(s32 from, s32 to, f32 blend) {
     planet->basisRow2.z = cosAngle;
     CrossVec(&planet->basisRow1, &planet->basisRow2, &planet->basisRow0);
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x800451D4
  * @note Size: 0x6B8
@@ -1548,7 +1616,9 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
     return -1;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x800451CC
  * @note Size: 0x8
@@ -1558,7 +1628,9 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
 s32 HoldWorldHubPhase(WorldHubState *state, PadSlot *pad, f32 dt) {
     return -1;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x80044F3C
  * @note Size: 0x290
@@ -1615,40 +1687,9 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
     g_nextGameStateIndex = GAME_STATE_NOW_LOADING;
     return -1;
 }
+#pragma inline_depth reset
 
-/* Applies the save slot's pending unlocks (ids from 0x33, until a 0): ids
- * from 0x55 mark a hint seen and, the first time, set that key's progress;
- * the others mark their hint seen and show their FUV object. */
-static inline void ApplyPendingUnlocks(WorldHubState *state) {
-    s32 i;
-
-    for (i = 0; i < ARRAY_COUNT(g_currentSaveSlot->pendingUnlocks); i++) {
-        SaveSlotData *slot = g_currentSaveSlot;
-        u8 id = slot->pendingUnlocks[i];
-        s32 n;
-        s64 bit;
-
-        if (id == 0) {
-            break;
-        }
-        n = id - 0x33;
-        if (n >= 0x22) {
-            bit = (s64) 1 << n;
-            if ((slot->hintSeen & bit) == 0) {
-                slot->hintSeen |= bit;
-                if (g_currentSaveSlot->frogGrowth[n - 0x17] == 0) {
-                    g_currentSaveSlot->frogGrowth[n - 0x17] = 1;
-                }
-            }
-        } else {
-            bit = (s64) 1 << n;
-            slot->hintSeen |= bit;
-            g_currentSaveSlot->fuvObjectsShown &= ~bit;
-            ToggleFuvObject(state, n);
-        }
-    }
-}
-
+#pragma inline_depth(5)
 /**
  * @note Address: 0x80044B74
  * @note Size: 0x3C8
@@ -1739,7 +1780,9 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
     return -1;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x8004484C
  * @note Size: 0x328
@@ -1814,7 +1857,9 @@ void DrawWorldHubCourseList(WorldHubState *state) {
     FlushChannelState();
     DrawQuad(&g_worldHubCourseListPromptRect, 100);
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x8004443C
  * @note Size: 0x410
@@ -1913,7 +1958,9 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
 
     ActivateSceneView(scene, 0);
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x80043F9C
  * @note Size: 0x4A0
@@ -2035,7 +2082,9 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
         }
     }
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x80043EB4
  * @note Size: 0xE8
@@ -2067,7 +2116,9 @@ s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
     return -1;
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x80043D68
  * @note Size: 0x14C
@@ -2110,7 +2161,9 @@ void PlayWorldHubMovie(s32 movieIndex) {
         DestroyMovie(movie);
     }
 }
+#pragma inline_depth reset
 
+#pragma inline_depth(5)
 /**
  * @note Address: 0x80043D4C
  * @note Size: 0x1C
@@ -2127,3 +2180,4 @@ void *GetGlobalStateField(void) {
     }
     return NULL;
 }
+#pragma inline_depth reset

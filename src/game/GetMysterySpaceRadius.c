@@ -5,6 +5,19 @@
 #include "game/GetMysterySpaceRadius.h"
 
 /**
+ * @note Address: 0x8007D2F4
+ * @note Size: 0xC
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns the Mystery Space actor's radius (MysterySpaceExtraData +0x2C). Reached
+ * only through g_keroNatives via game/KeroNatives_8002D488.c.
+ */
+f32 GetMysterySpaceRadius(Actor *actor) {
+    MysterySpaceExtraData *extraData = actor->extraData;
+    return extraData->radius;
+}
+
+/**
  * @note Address: 0x8007D2A0
  * @note Size: 0x54
  * @note Match: 100.00% (fuzzy)
@@ -23,17 +36,4 @@ void SetActorPosFromExtraData(Actor *source, Actor *dest, f32 lift) {
         pos.z = extraData->home.z;
         dest->pos = pos;
     }
-}
-
-/**
- * @note Address: 0x8007D2F4
- * @note Size: 0xC
- * @note Match: 100% (fuzzy)
- *
- * Returns the Mystery Space actor's radius (MysterySpaceExtraData +0x2C). Reached
- * only through g_keroNatives via game/KeroNatives_8002D488.c.
- */
-f32 GetMysterySpaceRadius(Actor *actor) {
-    MysterySpaceExtraData *extraData = actor->extraData;
-    return extraData->radius;
 }

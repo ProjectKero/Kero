@@ -251,6 +251,186 @@ typedef struct { u8 codes[2]; } LanguageCodePair;
 static const LanguageCodePair sLanguageCodes = {{1, 2}};
 
 /**
+ * @note Address: 0x80005DFC
+ * @note Size: 0x43C
+ * @note Match: 99.26% (fuzzy)
+ *
+ * Real per-frame game loop, called once from main() after GameInit(). Drives
+ * the top-level game-state machine (g_gameStates, see GameState.h): each
+ * state's `update` slot is called once per real frame through its own typed
+ * `GameStateUpdateFunc` pointer (see game/GameState.h) with its one real s32
+ * argument - raw `elapsed` on the g_use60HzUpdate != 0 branch, the
+ * (elapsed+1)/2 average on the 0 branch. The non-zero branch is the engine's
+ * progressive-scan (60 frames/sec) path and the 0 branch its interlaced
+ * (30 frames/sec, 2 fields per frame - hence the average) path, but
+ * g_use60HzUpdate is always 0 in this game (see its own comment above), so
+ * only the interlaced branch ever executes; the init and exit slots are
+ * called with no arguments at all. Retail's extra r4-r6 values at the
+ * dispatch call sites (self pointer / byte offset / sign bit / elapsed+1)
+ * are pointer-load and division artifacts never read by any entry function,
+ * and this file's 4 in-loop dispatch call sites (update x2, exit, transition
+ * init) reproduce retail instruction-for-instruction, subscript loads and
+ * all. Retail
+ * also computes a `g_gameStateIndex * sizeof(GameStateEntry)` `mulli` in the
+ * interlaced branch (one of those artifact args) and recomputes
+ * `&g_gameStates[g_gameStateIndex]` independently in each branch/call site
+ * (own `lis`/`addi` pair each time, confirmed via separate relocation
+ * entries at each site), so there is no real cached `stateEntry` variable
+ * in the source at all; each call site writes out its own array subscript
+ * inline. A state requests a transition by setting
+ * GAME_STATE_FLAG_TRANSITION_PENDING (0x1000) in g_gameStateFlags; MainLoop
+ * then calls the old state's `exit`, advances g_gameStateIndex to
+ * g_nextGameStateIndex, and calls the new state's `init`.
+ *
+ * OPEN QUESTION: the real transition-dispatch guard is
+ * `(g_gameStateFlags & 0xF000) && (g_gameStateFlags & 0x1000)` (confirmed
+ * via disasm, not a simplification) - the outer 0xF000 mask covers bits
+ * 0x1000/0x2000/0x4000/0x8000, but nothing anywhere in the project's
+ * decompiled source ever sets 0x2000/0x4000/0x8000 (grepped project-wide,
+ * zero hits). Either those 3 bits are set by a still-undecompiled function,
+ * or the 0xF000 check reflects some other real higher-level condition this
+ * project hasn't identified yet. Don't assume they're dead/meaningless -
+ * this is a real, confirmed-present check in retail's own compiled code,
+ * just not yet explained. Revisit if a future decompile turns up a write
+ * to any of those 3 bits.
+ *
+ * Play time: the save slot's playSeconds advances once per 60 retraces
+ * through a subtract loop, which MWCC compiles to a divwu trip count and an
+ * 8x unrolled increment; there is no division in the source.
+ *
+ * NonMatching: retail stores g_gameSettings.soundModeOffset between the
+ * two volume bytes; no statement order or chained form reproduces it.
+ */
+void MainLoop(void) {
+    s16 soundModeOffset;
+    s32 elapsed;
+    s32 accumTicks;
+    PadSlot* padStatus;
+
+    g_resetInProgress = 0;
+    g_resetButtonPressed = FALSE;
+    g_resetHandled = FALSE;
+
+    soundModeOffset = (OSGetSoundMode() != 0) + 4;
+    g_gameSettings.bgmVolume = g_gameSettings.seVolume = 3;
+    g_gameSettings.soundModeOffset = soundModeOffset;
+    g_gameSettings.controllerType = 0;
+    ResetLanguageToDefault();
+
+    InitSoundBankAndAmbientChannels();
+    g_useAsyncDvdRead = 0;
+    g_frameUpdateSuspended = 0;
+    g_use60HzUpdate = 0;
+    g_playTimeSaveSlot = NULL;
+    g_currentSaveSlot = 0;
+    memset(&g_levelTransitionParams, 0, sizeof(g_levelTransitionParams));
+    SeedRandomState(0x12B9B0A1);
+    InitTextStringData();
+    StartDvdDriveStatusThread();
+    g_scene = InitScene();
+    RunBootSequence();
+
+    g_retraceCount = 0;
+    g_frameStartRetraceCount = 0;
+    accumTicks = 0;
+    g_frameTimeNeedsReset = 1;
+    g_textClearColor = 0;
+    g_unusedBootFlag0 = 0;
+    g_unusedBootFlag1 = 0;
+    g_prevGameStateIndex = -1;
+    g_gameStates[g_gameStateIndex = GAME_STATE_FRONT_END].init();
+    g_resetComboHoldCounter = 0;
+
+    for (;;) {
+        if (g_resetButtonPressed) {
+            if (!OSGetResetButtonState() && !g_resetHandled) {
+                VISetBlack(TRUE);
+                VIFlush();
+                VIWaitForRetrace();
+                OSResetSystem(0, 0, 0);
+            }
+        } else if (OSGetResetButtonState()) {
+            g_resetButtonPressed = TRUE;
+        }
+
+        if (g_frameUpdateSuspended == 0) {
+            SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, g_textClearColor, 1.0f);
+        }
+
+        MTRandomSmall(); /* confirmed via ground-truth disasm: retail's real main loop unconditionally calls bl 0x8014126C at 0x80005F6C, right after the frameUpdateSuspended block, and never reads r3 afterward - the result really is discarded */
+
+        elapsed = g_retraceCount - g_frameStartRetraceCount;
+
+        if (g_playTimeSaveSlot != NULL) {
+            accumTicks += elapsed;
+            while (accumTicks >= 60) {
+                accumTicks -= 60;
+                g_playTimeSaveSlot->playSeconds++;
+            }
+        }
+
+        if (elapsed > 0xA || g_frameTimeNeedsReset) {
+            g_frameTimeNeedsReset = 0;
+            elapsed = 1;
+            g_frameStartRetraceCount = g_retraceCount;
+        } else {
+            g_frameStartRetraceCount = g_retraceCount;
+        }
+
+        padStatus = UpdatePadSystem(0);
+        g_padStatus = padStatus;
+
+        if ((padStatus->held & (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) == (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) {
+            if (g_gameStateIndex != GAME_STATE_FRONT_END && g_gameStateIndex != GAME_STATE_CHAMPION) {
+                g_resetComboHoldCounter += elapsed;
+                if (g_resetComboHoldCounter >= 0x1E) {
+                    g_resetButtonPressed = TRUE;
+                }
+            }
+        } else {
+            g_resetComboHoldCounter = 0;
+        }
+
+        if (g_frameUpdateSuspended == 0) {
+            if (g_use60HzUpdate != 0) {
+                g_gameStates[g_gameStateIndex].update(elapsed);
+            } else {
+                g_gameStates[g_gameStateIndex].update((elapsed + 1) / 2);
+            }
+
+            UpdateAmbientSoundChannelAndMusicStream(elapsed);
+
+            if ((g_gameStateFlags & 0xF000) && (g_gameStateFlags & GAME_STATE_FLAG_TRANSITION_PENDING)) {
+                g_prevGameStateIndex = g_gameStateIndex;
+                g_gameStates[g_gameStateIndex].exit();
+                g_gameStateIndex = g_nextGameStateIndex;
+                if (g_nextGameStateIndex >= 0) {
+                    g_gameStates[g_nextGameStateIndex].init();
+                }
+                g_gameStateFlags &= ~GAME_STATE_FLAG_TRANSITION_PENDING;
+            }
+        }
+
+        if (g_frameUpdateSuspended == 0) {
+            if (g_use60HzUpdate == 0 && VIGetNextField() == 1) {
+                VIWaitForRetrace();
+            }
+            do {
+                g_retraceCount = VIGetRetraceCount();
+            } while (g_retraceCount == g_frameStartRetraceCount);
+            SwapFrameBuffer();
+            g_retraceCount = VIGetRetraceCount();
+        } else {
+            ShowDiscErrorMessage(-1);
+            do {
+                g_retraceCount = VIGetRetraceCount();
+            } while (g_retraceCount == g_frameStartRetraceCount);
+            g_retraceCount = VIGetRetraceCount();
+        }
+    }
+}
+
+/**
  * @note Address: 0x800059C0
  * @note Size: 0x43C
  * @note Match: 100.00% (fuzzy)
@@ -493,185 +673,4 @@ void RunBootSequence(void) {
     }
 
     Z_Free(cardState);
-}
-
-
-/**
- * @note Address: 0x80005DFC
- * @note Size: 0x43C
- * @note Match: 99.26% (fuzzy)
- *
- * Real per-frame game loop, called once from main() after GameInit(). Drives
- * the top-level game-state machine (g_gameStates, see GameState.h): each
- * state's `update` slot is called once per real frame through its own typed
- * `GameStateUpdateFunc` pointer (see game/GameState.h) with its one real s32
- * argument - raw `elapsed` on the g_use60HzUpdate != 0 branch, the
- * (elapsed+1)/2 average on the 0 branch. The non-zero branch is the engine's
- * progressive-scan (60 frames/sec) path and the 0 branch its interlaced
- * (30 frames/sec, 2 fields per frame - hence the average) path, but
- * g_use60HzUpdate is always 0 in this game (see its own comment above), so
- * only the interlaced branch ever executes; the init and exit slots are
- * called with no arguments at all. Retail's extra r4-r6 values at the
- * dispatch call sites (self pointer / byte offset / sign bit / elapsed+1)
- * are pointer-load and division artifacts never read by any entry function,
- * and this file's 4 in-loop dispatch call sites (update x2, exit, transition
- * init) reproduce retail instruction-for-instruction, subscript loads and
- * all. Retail
- * also computes a `g_gameStateIndex * sizeof(GameStateEntry)` `mulli` in the
- * interlaced branch (one of those artifact args) and recomputes
- * `&g_gameStates[g_gameStateIndex]` independently in each branch/call site
- * (own `lis`/`addi` pair each time, confirmed via separate relocation
- * entries at each site), so there is no real cached `stateEntry` variable
- * in the source at all; each call site writes out its own array subscript
- * inline. A state requests a transition by setting
- * GAME_STATE_FLAG_TRANSITION_PENDING (0x1000) in g_gameStateFlags; MainLoop
- * then calls the old state's `exit`, advances g_gameStateIndex to
- * g_nextGameStateIndex, and calls the new state's `init`.
- *
- * OPEN QUESTION: the real transition-dispatch guard is
- * `(g_gameStateFlags & 0xF000) && (g_gameStateFlags & 0x1000)` (confirmed
- * via disasm, not a simplification) - the outer 0xF000 mask covers bits
- * 0x1000/0x2000/0x4000/0x8000, but nothing anywhere in the project's
- * decompiled source ever sets 0x2000/0x4000/0x8000 (grepped project-wide,
- * zero hits). Either those 3 bits are set by a still-undecompiled function,
- * or the 0xF000 check reflects some other real higher-level condition this
- * project hasn't identified yet. Don't assume they're dead/meaningless -
- * this is a real, confirmed-present check in retail's own compiled code,
- * just not yet explained. Revisit if a future decompile turns up a write
- * to any of those 3 bits.
- *
- * Play time: the save slot's playSeconds advances once per 60 retraces
- * through a subtract loop, which MWCC compiles to a divwu trip count and an
- * 8x unrolled increment; there is no division in the source.
- *
- * NonMatching: retail stores g_gameSettings.soundModeOffset between the
- * two volume bytes; no statement order or chained form reproduces it.
- */
-void MainLoop(void) {
-    s16 soundModeOffset;
-    s32 elapsed;
-    s32 accumTicks;
-    PadSlot* padStatus;
-
-    g_resetInProgress = 0;
-    g_resetButtonPressed = FALSE;
-    g_resetHandled = FALSE;
-
-    soundModeOffset = (OSGetSoundMode() != 0) + 4;
-    g_gameSettings.bgmVolume = g_gameSettings.seVolume = 3;
-    g_gameSettings.soundModeOffset = soundModeOffset;
-    g_gameSettings.controllerType = 0;
-    ResetLanguageToDefault();
-
-    InitSoundBankAndAmbientChannels();
-    g_useAsyncDvdRead = 0;
-    g_frameUpdateSuspended = 0;
-    g_use60HzUpdate = 0;
-    g_playTimeSaveSlot = NULL;
-    g_currentSaveSlot = 0;
-    memset(&g_levelTransitionParams, 0, sizeof(g_levelTransitionParams));
-    SeedRandomState(0x12B9B0A1);
-    InitTextStringData();
-    StartDvdDriveStatusThread();
-    g_scene = InitScene();
-    RunBootSequence();
-
-    g_retraceCount = 0;
-    g_frameStartRetraceCount = 0;
-    accumTicks = 0;
-    g_frameTimeNeedsReset = 1;
-    g_textClearColor = 0;
-    g_unusedBootFlag0 = 0;
-    g_unusedBootFlag1 = 0;
-    g_prevGameStateIndex = -1;
-    g_gameStates[g_gameStateIndex = GAME_STATE_FRONT_END].init();
-    g_resetComboHoldCounter = 0;
-
-    for (;;) {
-        if (g_resetButtonPressed) {
-            if (!OSGetResetButtonState() && !g_resetHandled) {
-                VISetBlack(TRUE);
-                VIFlush();
-                VIWaitForRetrace();
-                OSResetSystem(0, 0, 0);
-            }
-        } else if (OSGetResetButtonState()) {
-            g_resetButtonPressed = TRUE;
-        }
-
-        if (g_frameUpdateSuspended == 0) {
-            SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, g_textClearColor, 1.0f);
-        }
-
-        MTRandomSmall(); /* confirmed via ground-truth disasm: retail's real main loop unconditionally calls bl 0x8014126C at 0x80005F6C, right after the frameUpdateSuspended block, and never reads r3 afterward - the result really is discarded */
-
-        elapsed = g_retraceCount - g_frameStartRetraceCount;
-
-        if (g_playTimeSaveSlot != NULL) {
-            accumTicks += elapsed;
-            while (accumTicks >= 60) {
-                accumTicks -= 60;
-                g_playTimeSaveSlot->playSeconds++;
-            }
-        }
-
-        if (elapsed > 0xA || g_frameTimeNeedsReset) {
-            g_frameTimeNeedsReset = 0;
-            elapsed = 1;
-            g_frameStartRetraceCount = g_retraceCount;
-        } else {
-            g_frameStartRetraceCount = g_retraceCount;
-        }
-
-        padStatus = UpdatePadSystem(0);
-        g_padStatus = padStatus;
-
-        if ((padStatus->held & (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) == (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) {
-            if (g_gameStateIndex != GAME_STATE_FRONT_END && g_gameStateIndex != GAME_STATE_CHAMPION) {
-                g_resetComboHoldCounter += elapsed;
-                if (g_resetComboHoldCounter >= 0x1E) {
-                    g_resetButtonPressed = TRUE;
-                }
-            }
-        } else {
-            g_resetComboHoldCounter = 0;
-        }
-
-        if (g_frameUpdateSuspended == 0) {
-            if (g_use60HzUpdate != 0) {
-                g_gameStates[g_gameStateIndex].update(elapsed);
-            } else {
-                g_gameStates[g_gameStateIndex].update((elapsed + 1) / 2);
-            }
-
-            UpdateAmbientSoundChannelAndMusicStream(elapsed);
-
-            if ((g_gameStateFlags & 0xF000) && (g_gameStateFlags & GAME_STATE_FLAG_TRANSITION_PENDING)) {
-                g_prevGameStateIndex = g_gameStateIndex;
-                g_gameStates[g_gameStateIndex].exit();
-                g_gameStateIndex = g_nextGameStateIndex;
-                if (g_nextGameStateIndex >= 0) {
-                    g_gameStates[g_nextGameStateIndex].init();
-                }
-                g_gameStateFlags &= ~GAME_STATE_FLAG_TRANSITION_PENDING;
-            }
-        }
-
-        if (g_frameUpdateSuspended == 0) {
-            if (g_use60HzUpdate == 0 && VIGetNextField() == 1) {
-                VIWaitForRetrace();
-            }
-            do {
-                g_retraceCount = VIGetRetraceCount();
-            } while (g_retraceCount == g_frameStartRetraceCount);
-            SwapFrameBuffer();
-            g_retraceCount = VIGetRetraceCount();
-        } else {
-            ShowDiscErrorMessage(-1);
-            do {
-                g_retraceCount = VIGetRetraceCount();
-            } while (g_retraceCount == g_frameStartRetraceCount);
-            g_retraceCount = VIGetRetraceCount();
-        }
-    }
 }

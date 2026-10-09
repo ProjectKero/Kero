@@ -1316,7 +1316,8 @@ def fuse_files(new_name: str, dir_prefix: str, file_names: list, src_root: str =
     """Fuse N address-contiguous single/multi-function source files into one
     new file, collapsing their splits.txt and configure.py entries.
 
-    file_names: base names without '.c', in address order, e.g.
+    file_names: base names without '.c', in address order (game files are
+      merged highest address first, for deferred codegen), e.g.
       ["fn_80028138", "fn_8002817C"] for src/<dir_prefix>/fn_80028138.c etc.
     dir_prefix: the splits.txt/configure.py directory, e.g. "game" or
       "dolphin/gx".
@@ -1384,7 +1385,12 @@ def fuse_files(new_name: str, dir_prefix: str, file_names: list, src_root: str =
     seen_exact = set()
     extern_by_name = {}  # name -> (normalized_body, source_file)
 
-    for f, path in zip(file_names, paths):
+    # game code is compiled with deferred codegen, which emits functions in
+    # reverse definition order: the highest-address file comes first
+    merge_order = list(zip(file_names, paths))
+    if dir_prefix == "game" or dir_prefix.startswith("game/"):
+        merge_order.reverse()
+    for f, path in merge_order:
         src = open(path, encoding="utf-8").read()
         # a pragma a file sets and never resets ended with that file; in the
         # fused file it must end at the same place
@@ -1396,7 +1402,7 @@ def fuse_files(new_name: str, dir_prefix: str, file_names: list, src_root: str =
                     open_pragmas.remove(name)
             elif arg in ("on", "off"):
                 open_pragmas.append(name)
-        if f is not file_names[-1]:
+        if f is not merge_order[-1][0]:
             src = src.rstrip("\n") + "\n" + "".join("#pragma %s reset\n" % n for n in reversed(open_pragmas))
         for kind, chunk in split_c_top_level(src):
             if kind == "func":

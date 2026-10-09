@@ -2,22 +2,17 @@
 #include "game/TargetExtraData.h"
 #include "game/TargetZoneSets.h"
 
-
 /**
- * @note Address: 0x800748C0
- * @note Size: 0x30
- * @note Match: 100.00% (fuzzy)
+ * @note Address: 0x80074920
+ * @note Size: 0x2C
+ * @note Match: 100% (fuzzy)
  *
- * Adds a box of half extents `halfX`/`halfZ` as entry `index` of box set
- * `table` (g_targetBoxes) and counts it. Called by the
- * OpAddTargetBox script op.
+ * Appends `b` squared to ring set 0 of g_targetRings. `a` is unused.
+ * Mode 0 of the OpAddTargetRingRadius script op.
  */
-void AddTargetBox(s32 table, s32 index, f32 halfX, f32 halfZ) {
-    TargetBoxes *boxes = &g_targetBoxes[table];
-
-    boxes->halfX[index] = halfX;
-    boxes->halfZ[index] = halfZ;
-    boxes->count++;
+void AddTargetRingRadius0(s32 a, f32 b) {
+    g_targetRings.sets[0].radiusSq[g_targetRings.sets[0].count] = b * b;
+    g_targetRings.sets[0].count++;
 }
 
 /**
@@ -37,14 +32,18 @@ void AddTargetRingRadius1(s32 a, f32 b) {
 }
 
 /**
- * @note Address: 0x80074920
- * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Address: 0x800748C0
+ * @note Size: 0x30
+ * @note Match: 100.00% (fuzzy)
  *
- * Appends `b` squared to ring set 0 of g_targetRings. `a` is unused.
- * Mode 0 of the OpAddTargetRingRadius script op.
+ * Adds a box of half extents `halfX`/`halfZ` as entry `index` of box set
+ * `table` (g_targetBoxes) and counts it. Called by the
+ * OpAddTargetBox script op.
  */
-void AddTargetRingRadius0(s32 a, f32 b) {
-    g_targetRings.sets[0].radiusSq[g_targetRings.sets[0].count] = b * b;
-    g_targetRings.sets[0].count++;
+void AddTargetBox(s32 table, s32 index, f32 halfX, f32 halfZ) {
+    TargetBoxes *boxes = &g_targetBoxes[table];
+
+    boxes->halfX[index] = halfX;
+    boxes->halfZ[index] = halfZ;
+    boxes->count++;
 }

@@ -31,9 +31,6 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/ShapeRecord.h"
 
-
-
-
 /* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
 static inline s32 IsInAirbornePose(Actor *actor) {
     s32 result;
@@ -52,65 +49,64 @@ static inline s32 IsInAirbornePose(Actor *actor) {
 }
 
 /**
- * @note Address: 0x8008EBF0
- * @note Size: 0x304
+ * @note Address: 0x8008F370
+ * @note Size: 0x158
+ * @note Match: 99.59% (fuzzy)
  *
- * Hit handler of an Elevator: takes hold of the frog landing on it. Nothing
- * happens while the mover is in state 0x80, a round is
- * ending (level flags 0x820) or the elevator is busy. A mover
- * that is below the elevator's height (0.8f under it) or farther than
- * 2.54648f away makes the elevator forget its timer and drop flag 0x100.
- * Otherwise a mover in pose 0xE, 0xF or 6, or in an airborne pose (9 to
- * 0x15), is taken: the elevator's basis and the mover's offset are noted, the
- * mover is held by GrabFrog, put level with the elevator and
- * turned to face along the ground, its new basis is noted too and event 0
- * runs. Returns 1 when it took the mover.
+ * Makes `actor` an Elevator (code 0x3A) that carries at `speed` and launches
+ * at `launchSpeed`, turned by `launchAngle` degrees (a random 0-359 when
+ * negative). Its own position is its first waypoint (the script appends the
+ * second), its two face textures are those of its shape's first two
+ * primitives, and BindElevatorFace draws the face. It starts in state 7, so
+ * its first tick puts it at its first waypoint. Returns `actor`.
+ *
+ * NonMatching: register numbering and the placement of one address add.
  */
-s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
-    RenderSlotExtraData *moverExtra = mover->extraData;
+Actor *InitElevator(Actor *actor, s32 launchAngle, f32 launchSpeed, f32 speed) {
     ElevatorExtraData *extra;
-    Vec delta;
+    ElevatorExtraData *self;
+    ShapeRecord *shape;
+    ShapePrimitive *first;
+    s32 n;
 
-    if (moverExtra->flags & 0x80) {
-        return 0;
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_ELEVATOR);
+    extra = (ElevatorExtraData *) actor->extraData;
+    actor->flags |= ACTOR_FLAG_ROTATED;
+    actor->callback = BindElevatorFace;
+    extra->state = 7;
+    extra->unk2E = 0;
+    extra->cur = -1;
+    extra->segmentTime = 0.0f;
+    extra->speed = speed;
+    extra->launchSpeed = launchSpeed;
+    if (launchAngle < 0) {
+        extra->launchAngle = MTRandomSmall() % 360;
+    } else {
+        extra->launchAngle = launchAngle;
     }
-    if (g_levelData->flags & 0x820) {
-        return 0;
-    }
-    extra = target->extraData;
-    if (extra->state != 0) {
-        return 0;
-    }
-    if (mover->pos.y < target->pos.y - 0.8f || (SubVec(&delta, &target->pos, &mover->pos), ComputeDistance3D(&delta.x)) > 2.54648f) {
-        target->flags &= ~ACTOR_FLAG_STEPPABLE;
-        extra->age = 0.0f;
-        return 0;
-    }
-    if (moverExtra->pose == 0xE || moverExtra->pose == 0xF || moverExtra->pose == 6 || IsInAirbornePose(mover)) {
-        SubVec(&extra->offset, &mover->pos, &target->pos);
-        extra->timer = 0.0f;
-        extra->state = 1;
-        extra->startBasis[0] = target->rot[0];
-        extra->startBasis[1] = target->rot[1];
-        extra->startBasis[2] = target->rot[2];
-        GrabFrog(mover, 0, 1);
-        extra->held = mover;
-        mover->pos.y = target->pos.y;
-        mover->rot[2].y = 0.0f;
-        NormalizeVec3(&mover->rot[2]);
-        mover->rot[1] = g_unitAxes[1];
-        CrossVec(&mover->rot[1], &mover->rot[2], &mover->rot[0]);
-        NormalizeVec3(&mover->rot[0]);
-        extra->heldBasis[0] = mover->rot[0];
-        extra->heldBasis[1] = mover->rot[1];
-        extra->heldBasis[2] = mover->rot[2];
-        SubVec(&extra->offset, &mover->pos, &target->pos);
-        if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, target->unk18, target, 0);
-        }
-        return 1;
-    }
-    return 0;
+    self = (ElevatorExtraData *) actor->extraData;
+    n = self->count++;
+    self->waypoints[n] = actor->pos;
+    shape = g_scene->shapeTable->entries[actor->param2].shape;
+    first = &shape->firstPrimitive;
+    extra->texture0 = first->textureId;
+    extra->texture1 = NextShapePrimitive(first)->textureId;
+    return actor;
+}
+
+/**
+ * @note Address: 0x8008F338
+ * @note Size: 0x38
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Adds `pos` as the elevator's next waypoint.
+ */
+void AppendElevatorWaypoint(Actor *actor, Vec *pos) {
+    ElevatorExtraData *extra = actor->extraData;
+    s8 index = extra->count;
+
+    extra->count = index + 1;
+    extra->waypoints[index] = *pos;
 }
 
 /**
@@ -242,62 +238,63 @@ void TickElevator(Scene *scene, Actor *actor) {
 }
 
 /**
- * @note Address: 0x8008F338
- * @note Size: 0x38
- * @note Match: 100.00% (fuzzy)
+ * @note Address: 0x8008EBF0
+ * @note Size: 0x304
  *
- * Adds `pos` as the elevator's next waypoint.
+ * Hit handler of an Elevator: takes hold of the frog landing on it. Nothing
+ * happens while the mover is in state 0x80, a round is
+ * ending (level flags 0x820) or the elevator is busy. A mover
+ * that is below the elevator's height (0.8f under it) or farther than
+ * 2.54648f away makes the elevator forget its timer and drop flag 0x100.
+ * Otherwise a mover in pose 0xE, 0xF or 6, or in an airborne pose (9 to
+ * 0x15), is taken: the elevator's basis and the mover's offset are noted, the
+ * mover is held by GrabFrog, put level with the elevator and
+ * turned to face along the ground, its new basis is noted too and event 0
+ * runs. Returns 1 when it took the mover.
  */
-void AppendElevatorWaypoint(Actor *actor, Vec *pos) {
-    ElevatorExtraData *extra = actor->extraData;
-    s8 index = extra->count;
-
-    extra->count = index + 1;
-    extra->waypoints[index] = *pos;
-}
-
-/**
- * @note Address: 0x8008F370
- * @note Size: 0x158
- * @note Match: 99.59% (fuzzy)
- *
- * Makes `actor` an Elevator (code 0x3A) that carries at `speed` and launches
- * at `launchSpeed`, turned by `launchAngle` degrees (a random 0-359 when
- * negative). Its own position is its first waypoint (the script appends the
- * second), its two face textures are those of its shape's first two
- * primitives, and BindElevatorFace draws the face. It starts in state 7, so
- * its first tick puts it at its first waypoint. Returns `actor`.
- *
- * NonMatching: register numbering and the placement of one address add.
- */
-Actor *InitElevator(Actor *actor, s32 launchAngle, f32 launchSpeed, f32 speed) {
+s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
+    RenderSlotExtraData *moverExtra = mover->extraData;
     ElevatorExtraData *extra;
-    ElevatorExtraData *self;
-    ShapeRecord *shape;
-    ShapePrimitive *first;
-    s32 n;
+    Vec delta;
 
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_ELEVATOR);
-    extra = (ElevatorExtraData *) actor->extraData;
-    actor->flags |= ACTOR_FLAG_ROTATED;
-    actor->callback = BindElevatorFace;
-    extra->state = 7;
-    extra->unk2E = 0;
-    extra->cur = -1;
-    extra->segmentTime = 0.0f;
-    extra->speed = speed;
-    extra->launchSpeed = launchSpeed;
-    if (launchAngle < 0) {
-        extra->launchAngle = MTRandomSmall() % 360;
-    } else {
-        extra->launchAngle = launchAngle;
+    if (moverExtra->flags & 0x80) {
+        return 0;
     }
-    self = (ElevatorExtraData *) actor->extraData;
-    n = self->count++;
-    self->waypoints[n] = actor->pos;
-    shape = g_scene->shapeTable->entries[actor->param2].shape;
-    first = &shape->firstPrimitive;
-    extra->texture0 = first->textureId;
-    extra->texture1 = NextShapePrimitive(first)->textureId;
-    return actor;
+    if (g_levelData->flags & 0x820) {
+        return 0;
+    }
+    extra = target->extraData;
+    if (extra->state != 0) {
+        return 0;
+    }
+    if (mover->pos.y < target->pos.y - 0.8f || (SubVec(&delta, &target->pos, &mover->pos), ComputeDistance3D(&delta.x)) > 2.54648f) {
+        target->flags &= ~ACTOR_FLAG_STEPPABLE;
+        extra->age = 0.0f;
+        return 0;
+    }
+    if (moverExtra->pose == 0xE || moverExtra->pose == 0xF || moverExtra->pose == 6 || IsInAirbornePose(mover)) {
+        SubVec(&extra->offset, &mover->pos, &target->pos);
+        extra->timer = 0.0f;
+        extra->state = 1;
+        extra->startBasis[0] = target->rot[0];
+        extra->startBasis[1] = target->rot[1];
+        extra->startBasis[2] = target->rot[2];
+        GrabFrog(mover, 0, 1);
+        extra->held = mover;
+        mover->pos.y = target->pos.y;
+        mover->rot[2].y = 0.0f;
+        NormalizeVec3(&mover->rot[2]);
+        mover->rot[1] = g_unitAxes[1];
+        CrossVec(&mover->rot[1], &mover->rot[2], &mover->rot[0]);
+        NormalizeVec3(&mover->rot[0]);
+        extra->heldBasis[0] = mover->rot[0];
+        extra->heldBasis[1] = mover->rot[1];
+        extra->heldBasis[2] = mover->rot[2];
+        SubVec(&extra->offset, &mover->pos, &target->pos);
+        if (target->flags & ACTOR_FLAG_HAS_EVENT) {
+            StartKeroEvent(g_scene->vm, target->unk18, target, 0);
+        }
+        return 1;
+    }
+    return 0;
 }

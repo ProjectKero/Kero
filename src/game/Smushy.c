@@ -34,12 +34,6 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/DepthSortedDrawList.h"
 
-
-
-
-
-
-
 static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
 
 
@@ -49,125 +43,140 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
 
 
 
-
-
-
-/**
- * @note Address: 0x80041B08
- * @note Size: 0x20
- * @note Match: 100% (fuzzy)
- *
- * Sets actor's extra-data buffer's own +0x44/+0x48/+0x4C fields to
- * `pitchDeg*0.017453292f`, `value`, and `yawDeg*0.017453292f` respectively.
- */
-void SetActorSubStateAnglesAt0x44(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
-    SmushyExtraData *sub = ctx->extraData;
-
-    sub->state.spreadDir = 0.017453292f * pitchDeg;
-    sub->state.spreadSpeed = value;
-    sub->state.spreadAngle = 0.017453292f * yawDeg;
-}
+static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
 
 /**
- * @note Address: 0x80041B28
- * @note Size: 0x1C
+ * @note Address: 0x80042580
+ * @note Size: 0x180
  * @note Match: 100% (fuzzy)
  *
- * Sets actor's extra-data buffer's own +0x3C field to `horizontalSpeed`
- * and +0x40 to `-verticalSpeed * 0.017453292f`.
+ * Sets up a type 8 sequence on `actor`: marks it (flag 0x100000 set, 0x60000040
+ * cleared, low six bits of byte 0x1B cleared, FlagAncestorGroups with mask 4), gives it extra data with a child actor and the shape indices of the
+ * six actors whose render slot ids `slotIds` lists, keeps `c`, starts its
+ * timers, and queues history entries on the child for the first, fifth and
+ * sixth of them. Returns `actor`.
  */
-void SetProjectileVelocity(Actor *actor, f32 horizontalSpeed, f32 verticalSpeed) {
-    f32 scaledVerticalSpeed = 0.017453292f * -verticalSpeed;
-    SmushyExtraData *extraData = actor->extraData;
+Actor *InitSmushy(Actor *actor, s32 *slotIds, s32 c) {
+    ActorType8SequenceExtraData *extra;
+    Actor *child;
 
-    extraData->state.launchSpeed = horizontalSpeed;
-    extraData->state.launchAngle = scaledVerticalSpeed;
-}
-
-/**
- * @note Address: 0x80041B44
- * @note Size: 0x120
- * @note Match: 100% (fuzzy)
- *
- * Creates the actor SpawnPositionedEmitter makes from `a` at (0, 1, 0), clears its
- * 0x20000040 flags and sets 0x100000, gives it a type 5 actor whose two
- * scale words (+0x68, +0x6C) are the tasks AllocParticleTask makes for kinds 0
- * (size 0x20) and 1 (size 0x40) from the actor's position, marks that
- * actor the same way, and installs PauseEmitterTasks and AreEmitterTasksIdle as the first
- * actor's sub-state callbacks with `value`. Returns the first actor.
- */
-#pragma opt_common_subs off
-
-Actor *SpawnSmushyEmitter(Actor *a, f32 value) {
-    f32 zero = 0.0f;
-    Actor *actor = SpawnPositionedEmitter(a, zero, 1.0f, 0.0f);
-    Actor *shadow;
-
-    actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    actor->flags |= ACTOR_FLAG_DYNAMIC;
-    shadow = AllocActor(5, (u32) actor, -1);
-    shadow->particleTasks[0] = AllocParticleTask(shadow, 0, 0x20, &actor->pos, actor);
-    shadow->particleTasks[1] = AllocParticleTask(shadow, 1, 0x40, &actor->pos, actor);
-    shadow->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    shadow->flags |= ACTOR_FLAG_DYNAMIC;
-    InitActorSubStateType3(actor, value, PauseEmitterTasks, AreEmitterTasksIdle);
+    actor->flags = (actor->flags & ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) | ACTOR_FLAG_DYNAMIC;
+    actor->unk1B_lo = 0;
+    FlagAncestorGroups(actor, 4);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SMUSHY);
+    child = AllocChildActorWithShapeRecordBuffer(actor);
+    extra = (ActorType8SequenceExtraData *) actor->extraData;
+    extra->unk1C = 0;
+    extra->child = child;
+    extra->slots[0] = (g_actorTable[slotIds[0] - 1])->param2;
+    extra->slots[1] = (g_actorTable[slotIds[1] - 1])->param2;
+    extra->slots[2] = (g_actorTable[slotIds[2] - 1])->param2;
+    extra->slots[3] = (g_actorTable[slotIds[3] - 1])->param2;
+    extra->slots[4] = (g_actorTable[slotIds[4] - 1])->param2;
+    extra->slots[5] = (g_actorTable[slotIds[5] - 1])->param2;
+    extra->unk38 = c;
+    extra->unk3C = 3.0f;
+    extra->unk40 = -0.8f;
+    extra->unk44 = 0.0f;
+    extra->unk48 = 0.0f;
+    extra->unk4C = 0.0f;
+    ResetMotionPlayback(child);
+    AppendMotionFrame(child, extra->slots[0], 0.5f, 0);
+    AppendMotionFrame(child, extra->slots[4], 0.8333333f, 0);
+    AppendMotionFrame(child, extra->slots[5], 0.6666667f, 0);
+    SetActorExtraDataShortField0x28(child, -1);
     return actor;
 }
 
-#pragma opt_common_subs reset
-
 /**
- * @note Address: 0x80041C40
- * @note Size: 0x48
+ * @note Address: 0x8004256C
+ * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Sums how many particles the owner's child's first two tasks (the shadow's
- * two particleTasks) still have live. Returns 1 if there is no child or the
- * total is 0, else 0. No caller found yet.
+ * Sibling of DecrementActorCounterByte0x1D_2 above
+ * (retail-contiguous, immediately following it): increments the same
+ * byte counter instead. Reached only through g_keroNatives
+ * via game/KeroNatives_8002B998.c.
  */
-s32 AreEmitterTasksIdle(void *arg0) {
-    Actor *emitter = ((Actor *) arg0)->child;
-    ParticleTask *a;
-    ParticleTask *b;
-    s32 total = 0;
-
-    if (emitter == NULL) {
-        return 1;
-    }
-    a = emitter->particleTasks[0];
-    if (a != NULL) {
-        total = a->liveCount;
-    }
-    b = emitter->particleTasks[1];
-    if (b != NULL) {
-        total += b->liveCount;
-    }
-    return !total;
+void IncrementActorCounterByte0x1D_2(Actor *actor) {
+    u8 *extraData = actor->extraData;
+    extraData[0x1D] += 1;
 }
 
 /**
- * @note Address: 0x80041C88
- * @note Size: 0x4C
- * @note Match: 100.00% (fuzzy)
+ * @note Address: 0x80042558
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
  *
- * Pauses the owner's child's first two particle tasks (PARTICLE_TASK_PAUSED).
+ * Byte-for-byte identical shape to
+ * game/ActorCounterByte0x1D_1.c's DecrementActorCounterByte0x1D_1
+ * at a different address: decrements the actor's own extra-data +0x1D
+ * byte counter by 1. Reached only through g_keroNatives via
+ * game/KeroNatives_8002B998.c.
  */
-s32 PauseEmitterTasks(void *ctx) {
-    Actor *emitter = ((Actor *) ctx)->child;
-    ParticleTask *item;
+void DecrementActorCounterByte0x1D_2(Actor *actor) {
+    u8 *extraData = actor->extraData;
+    extraData[0x1D] -= 1;
+}
 
-    if (emitter == NULL) {
-        return 0;
+/**
+ * @note Address: 0x80042290
+ * @note Size: 0x2C8
+ *
+ * Phase 5 of a Smushy: the throw. The phase becomes 6 with 0.46666667f
+ * seconds on the clock, the sequence is logged on the `log` actor and a sound
+ * plays. The player is pushed away from the gadget: the direction from the
+ * gadget to it on the ground (straight along z when they coincide), turned by
+ * a random fraction of `spreadDir`, becomes the drop point of the player
+ * walker, and the player is launched with `launchSpeed` and `launchAngle`
+ * plus random fractions of their spreads. Then `grabbed` is cleared and
+ * script event 6 runs.
+ *
+ * NonMatching: float register numbering (retail keeps three values in f29 to f31) and the shared-pool conversion constant.
+ */
+static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
+    Actor *log = sub->log;
+    Actor *player = g_levelData->player;
+    MotionSweep *part;
+    f32 dx;
+    f32 dz;
+    f32 cosTurn;
+    f32 sinTurn;
+    f32 speedKick;
+    f32 angleKick;
+
+    sub->phase = 6;
+    sub->timer = 0.46666667f;
+    ResetMotionPlayback(log);
+    AppendMotionFrame(log, sub->ids[1], 0.06666667f, 0);
+    AppendMotionFrame(log, sub->ids[0], 0.06666667f, 0);
+    AppendMotionFrame(log, sub->ids[3], 0.13333334f, 0);
+    AppendMotionFrame(log, sub->ids[1], 0.2f, 0);
+    AppendMotionFrame(log, sub->ids[0], 0.0f, 0);
+    SetActorExtraDataShortField0x28(log, 1);
+    PlaySfxAtPositionB(0xF9, &actor->pos, 20.0f);
+    dx = player->pos.x - actor->pos.x;
+    part = ((RenderSlotExtraData *) player->extraData)->sweep;
+    dz = player->pos.z - actor->pos.z;
+    if (0.0f == dx && 0.0f == dz) {
+        dz = 0.0f;
+        dx = 1.0f;
+    } else {
+        f32 inv = FastInvSqrt(dx * dx + dz * dz);
+
+        dx = dx * inv;
+        dz = dz * inv;
     }
-    item = emitter->particleTasks[0];
-    if (item != NULL) {
-        item->flags |= PARTICLE_TASK_PAUSED;
-    }
-    item = emitter->particleTasks[1];
-    if (item != NULL) {
-        item->flags |= PARTICLE_TASK_PAUSED;
-    }
-    return 0;
+    SinCosPoly(&sinTurn, &cosTurn, RANDOM_SPREAD(sub->spreadDir));
+    part->anchor.x = dx * cosTurn - dz * sinTurn;
+    part->anchor.y = 0.0f;
+    part->anchor.z = dz * cosTurn + dx * sinTurn;
+    speedKick = RANDOM_SPREAD(sub->spreadSpeed);
+    angleKick = RANDOM_SPREAD(sub->spreadAngle);
+    SetCurrentSlotFlag0x92();
+    ResetWalkerForLaunch(player, 0, sub->launchSpeed + speedKick, sub->launchAngle + angleKick);
+    sub->grabbed = 0;
+    StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 6);
 }
 
 /**
@@ -297,135 +306,117 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
 }
 
 /**
- * @note Address: 0x80042290
- * @note Size: 0x2C8
+ * @note Address: 0x80041C88
+ * @note Size: 0x4C
+ * @note Match: 100.00% (fuzzy)
  *
- * Phase 5 of a Smushy: the throw. The phase becomes 6 with 0.46666667f
- * seconds on the clock, the sequence is logged on the `log` actor and a sound
- * plays. The player is pushed away from the gadget: the direction from the
- * gadget to it on the ground (straight along z when they coincide), turned by
- * a random fraction of `spreadDir`, becomes the drop point of the player
- * walker, and the player is launched with `launchSpeed` and `launchAngle`
- * plus random fractions of their spreads. Then `grabbed` is cleared and
- * script event 6 runs.
- *
- * NonMatching: float register numbering (retail keeps three values in f29 to f31) and the shared-pool conversion constant.
+ * Pauses the owner's child's first two particle tasks (PARTICLE_TASK_PAUSED).
  */
-static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
-    Actor *log = sub->log;
-    Actor *player = g_levelData->player;
-    MotionSweep *part;
-    f32 dx;
-    f32 dz;
-    f32 cosTurn;
-    f32 sinTurn;
-    f32 speedKick;
-    f32 angleKick;
+s32 PauseEmitterTasks(void *ctx) {
+    Actor *emitter = ((Actor *) ctx)->child;
+    ParticleTask *item;
 
-    sub->phase = 6;
-    sub->timer = 0.46666667f;
-    ResetMotionPlayback(log);
-    AppendMotionFrame(log, sub->ids[1], 0.06666667f, 0);
-    AppendMotionFrame(log, sub->ids[0], 0.06666667f, 0);
-    AppendMotionFrame(log, sub->ids[3], 0.13333334f, 0);
-    AppendMotionFrame(log, sub->ids[1], 0.2f, 0);
-    AppendMotionFrame(log, sub->ids[0], 0.0f, 0);
-    SetActorExtraDataShortField0x28(log, 1);
-    PlaySfxAtPositionB(0xF9, &actor->pos, 20.0f);
-    dx = player->pos.x - actor->pos.x;
-    part = ((RenderSlotExtraData *) player->extraData)->sweep;
-    dz = player->pos.z - actor->pos.z;
-    if (0.0f == dx && 0.0f == dz) {
-        dz = 0.0f;
-        dx = 1.0f;
-    } else {
-        f32 inv = FastInvSqrt(dx * dx + dz * dz);
-
-        dx = dx * inv;
-        dz = dz * inv;
+    if (emitter == NULL) {
+        return 0;
     }
-    SinCosPoly(&sinTurn, &cosTurn, RANDOM_SPREAD(sub->spreadDir));
-    part->anchor.x = dx * cosTurn - dz * sinTurn;
-    part->anchor.y = 0.0f;
-    part->anchor.z = dz * cosTurn + dx * sinTurn;
-    speedKick = RANDOM_SPREAD(sub->spreadSpeed);
-    angleKick = RANDOM_SPREAD(sub->spreadAngle);
-    SetCurrentSlotFlag0x92();
-    ResetWalkerForLaunch(player, 0, sub->launchSpeed + speedKick, sub->launchAngle + angleKick);
-    sub->grabbed = 0;
-    StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 6);
+    item = emitter->particleTasks[0];
+    if (item != NULL) {
+        item->flags |= PARTICLE_TASK_PAUSED;
+    }
+    item = emitter->particleTasks[1];
+    if (item != NULL) {
+        item->flags |= PARTICLE_TASK_PAUSED;
+    }
+    return 0;
 }
 
 /**
- * @note Address: 0x80042558
- * @note Size: 0x14
+ * @note Address: 0x80041C40
+ * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical shape to
- * game/ActorCounterByte0x1D_1.c's DecrementActorCounterByte0x1D_1
- * at a different address: decrements the actor's own extra-data +0x1D
- * byte counter by 1. Reached only through g_keroNatives via
- * game/KeroNatives_8002B998.c.
+ * Sums how many particles the owner's child's first two tasks (the shadow's
+ * two particleTasks) still have live. Returns 1 if there is no child or the
+ * total is 0, else 0. No caller found yet.
  */
-void DecrementActorCounterByte0x1D_2(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1D] -= 1;
+s32 AreEmitterTasksIdle(void *arg0) {
+    Actor *emitter = ((Actor *) arg0)->child;
+    ParticleTask *a;
+    ParticleTask *b;
+    s32 total = 0;
+
+    if (emitter == NULL) {
+        return 1;
+    }
+    a = emitter->particleTasks[0];
+    if (a != NULL) {
+        total = a->liveCount;
+    }
+    b = emitter->particleTasks[1];
+    if (b != NULL) {
+        total += b->liveCount;
+    }
+    return !total;
 }
 
 /**
- * @note Address: 0x8004256C
- * @note Size: 0x14
+ * @note Address: 0x80041B44
+ * @note Size: 0x120
  * @note Match: 100% (fuzzy)
  *
- * Sibling of DecrementActorCounterByte0x1D_2 above
- * (retail-contiguous, immediately following it): increments the same
- * byte counter instead. Reached only through g_keroNatives
- * via game/KeroNatives_8002B998.c.
+ * Creates the actor SpawnPositionedEmitter makes from `a` at (0, 1, 0), clears its
+ * 0x20000040 flags and sets 0x100000, gives it a type 5 actor whose two
+ * scale words (+0x68, +0x6C) are the tasks AllocParticleTask makes for kinds 0
+ * (size 0x20) and 1 (size 0x40) from the actor's position, marks that
+ * actor the same way, and installs PauseEmitterTasks and AreEmitterTasksIdle as the first
+ * actor's sub-state callbacks with `value`. Returns the first actor.
  */
-void IncrementActorCounterByte0x1D_2(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1D] += 1;
-}
+#pragma opt_common_subs off
+Actor *SpawnSmushyEmitter(Actor *a, f32 value) {
+    f32 zero = 0.0f;
+    Actor *actor = SpawnPositionedEmitter(a, zero, 1.0f, 0.0f);
+    Actor *shadow;
 
-/**
- * @note Address: 0x80042580
- * @note Size: 0x180
- * @note Match: 100% (fuzzy)
- *
- * Sets up a type 8 sequence on `actor`: marks it (flag 0x100000 set, 0x60000040
- * cleared, low six bits of byte 0x1B cleared, FlagAncestorGroups with mask 4), gives it extra data with a child actor and the shape indices of the
- * six actors whose render slot ids `slotIds` lists, keeps `c`, starts its
- * timers, and queues history entries on the child for the first, fifth and
- * sixth of them. Returns `actor`.
- */
-Actor *InitSmushy(Actor *actor, s32 *slotIds, s32 c) {
-    ActorType8SequenceExtraData *extra;
-    Actor *child;
-
-    actor->flags = (actor->flags & ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) | ACTOR_FLAG_DYNAMIC;
-    actor->unk1B_lo = 0;
-    FlagAncestorGroups(actor, 4);
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SMUSHY);
-    child = AllocChildActorWithShapeRecordBuffer(actor);
-    extra = (ActorType8SequenceExtraData *) actor->extraData;
-    extra->unk1C = 0;
-    extra->child = child;
-    extra->slots[0] = (g_actorTable[slotIds[0] - 1])->param2;
-    extra->slots[1] = (g_actorTable[slotIds[1] - 1])->param2;
-    extra->slots[2] = (g_actorTable[slotIds[2] - 1])->param2;
-    extra->slots[3] = (g_actorTable[slotIds[3] - 1])->param2;
-    extra->slots[4] = (g_actorTable[slotIds[4] - 1])->param2;
-    extra->slots[5] = (g_actorTable[slotIds[5] - 1])->param2;
-    extra->unk38 = c;
-    extra->unk3C = 3.0f;
-    extra->unk40 = -0.8f;
-    extra->unk44 = 0.0f;
-    extra->unk48 = 0.0f;
-    extra->unk4C = 0.0f;
-    ResetMotionPlayback(child);
-    AppendMotionFrame(child, extra->slots[0], 0.5f, 0);
-    AppendMotionFrame(child, extra->slots[4], 0.8333333f, 0);
-    AppendMotionFrame(child, extra->slots[5], 0.6666667f, 0);
-    SetActorExtraDataShortField0x28(child, -1);
+    actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    actor->flags |= ACTOR_FLAG_DYNAMIC;
+    shadow = AllocActor(5, (u32) actor, -1);
+    shadow->particleTasks[0] = AllocParticleTask(shadow, 0, 0x20, &actor->pos, actor);
+    shadow->particleTasks[1] = AllocParticleTask(shadow, 1, 0x40, &actor->pos, actor);
+    shadow->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    shadow->flags |= ACTOR_FLAG_DYNAMIC;
+    InitActorSubStateType3(actor, value, PauseEmitterTasks, AreEmitterTasksIdle);
     return actor;
+}
+#pragma opt_common_subs reset
+
+/**
+ * @note Address: 0x80041B28
+ * @note Size: 0x1C
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets actor's extra-data buffer's own +0x3C field to `horizontalSpeed`
+ * and +0x40 to `-verticalSpeed * 0.017453292f`.
+ */
+void SetProjectileVelocity(Actor *actor, f32 horizontalSpeed, f32 verticalSpeed) {
+    f32 scaledVerticalSpeed = 0.017453292f * -verticalSpeed;
+    SmushyExtraData *extraData = actor->extraData;
+
+    extraData->state.launchSpeed = horizontalSpeed;
+    extraData->state.launchAngle = scaledVerticalSpeed;
+}
+
+/**
+ * @note Address: 0x80041B08
+ * @note Size: 0x20
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets actor's extra-data buffer's own +0x44/+0x48/+0x4C fields to
+ * `pitchDeg*0.017453292f`, `value`, and `yawDeg*0.017453292f` respectively.
+ */
+void SetActorSubStateAnglesAt0x44(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
+    SmushyExtraData *sub = ctx->extraData;
+
+    sub->state.spreadDir = 0.017453292f * pitchDeg;
+    sub->state.spreadSpeed = value;
+    sub->state.spreadAngle = 0.017453292f * yawDeg;
 }

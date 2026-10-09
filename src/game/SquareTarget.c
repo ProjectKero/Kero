@@ -43,6 +43,35 @@ static inline BOOL SquareTargetContains(Actor *actor, Actor *player) {
 }
 
 /**
+ * @note Address: 0x80099C50
+ * @note Size: 0x50
+ *
+ * Makes `actor` a square target (code 0x41): stores `param` and starts it in
+ * state 4, so its first tick resets it. Returns `actor`.
+ */
+Actor *InitSquareTarget(Actor *actor, s32 param) {
+    SquareTargetExtraData *extra;
+
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SQUARE_TARGET);
+    extra = actor->extraData;
+    extra->param = param;
+    extra->state = 4;
+    return actor;
+}
+
+/**
+ * @note Address: 0x80099C44
+ * @note Size: 0xC
+ *
+ * Gives the square target the bonus bubble it raises for a caught frog.
+ */
+void SetSquareTargetBubble(Actor *actor, Actor *bubble) {
+    SquareTargetExtraData *extra = actor->extraData;
+
+    extra->bubble = bubble;
+}
+
+/**
  * @note Address: 0x80099944
  * @note Size: 0x300
  *
@@ -139,33 +168,4 @@ void TickSquareTarget(Scene *scene, Actor *actor) {
         extra->state = 0;
         break;
     }
-}
-
-/**
- * @note Address: 0x80099C44
- * @note Size: 0xC
- *
- * Gives the square target the bonus bubble it raises for a caught frog.
- */
-void SetSquareTargetBubble(Actor *actor, Actor *bubble) {
-    SquareTargetExtraData *extra = actor->extraData;
-
-    extra->bubble = bubble;
-}
-
-/**
- * @note Address: 0x80099C50
- * @note Size: 0x50
- *
- * Makes `actor` a square target (code 0x41): stores `param` and starts it in
- * state 4, so its first tick resets it. Returns `actor`.
- */
-Actor *InitSquareTarget(Actor *actor, s32 param) {
-    SquareTargetExtraData *extra;
-
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SQUARE_TARGET);
-    extra = actor->extraData;
-    extra->param = param;
-    extra->state = 4;
-    return actor;
 }

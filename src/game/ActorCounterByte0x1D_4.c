@@ -3,6 +3,21 @@
 #include "game/ActorCounterByte0x1D_4.h"
 
 /**
+ * @note Address: 0x8004E170
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ *
+ * Sibling of DecrementActorCounterByte0x1D_4 above
+ * (retail-contiguous, immediately following it): increments the same
+ * byte counter instead. Reached only through g_keroNatives
+ * via game/KeroNatives_8002B998.c.
+ */
+void IncrementActorCounterByte0x1D_4(Actor *actor) {
+    u8 *extraData = actor->extraData;
+    extraData[0x1D] += 1;
+}
+
+/**
  * @note Address: 0x8004E15C
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
@@ -16,19 +31,4 @@
 void DecrementActorCounterByte0x1D_4(Actor *actor) {
     u8 *extraData = actor->extraData;
     extraData[0x1D] -= 1;
-}
-
-/**
- * @note Address: 0x8004E170
- * @note Size: 0x14
- * @note Match: 100% (fuzzy)
- *
- * Sibling of DecrementActorCounterByte0x1D_4 above
- * (retail-contiguous, immediately following it): increments the same
- * byte counter instead. Reached only through g_keroNatives
- * via game/KeroNatives_8002B998.c.
- */
-void IncrementActorCounterByte0x1D_4(Actor *actor) {
-    u8 *extraData = actor->extraData;
-    extraData[0x1D] += 1;
 }

@@ -12,6 +12,41 @@
 #endif
 
 /**
+ * @note Address: 0x80143340
+ * @note Size: 0x74
+ *
+ * dst = the rotation `axisAngle` describes: {axis * sin(angle / 2),
+ * cos(angle / 2)}. Returns dst.
+ * The paired-single tail is hand-written: as a PsVec inline, MWCC keeps
+ * the sine and cosine in saved registers.
+ */
+Quaternion *AxisAngleToQuat(register Quaternion *dst, register AxisAngle *axisAngle) {
+    f32 sinHalf;
+    f32 cosHalf;
+
+    SinCosPoly(&sinHalf, &cosHalf, axisAngle->angle * kHalf);
+#ifdef __MWERKS__ // clang-format off
+    ASM {
+        lfs     f0, sinHalf
+        psq_l   f2, 8(axisAngle), 1, 0
+        psq_l   f1, 0(axisAngle), 0, 0
+        ps_mul  f2, f2, f0
+        lfs     f3, cosHalf
+        ps_mul  f1, f1, f0
+        ps_merge00 f2, f2, f3
+        psq_st  f1, 0(dst), 0, 0
+        psq_st  f2, 8(dst), 0, 0
+    }
+#else // clang-format on
+    dst->x = axisAngle->axis.x * sinHalf;
+    dst->y = axisAngle->axis.y * sinHalf;
+    dst->z = axisAngle->axis.z * sinHalf;
+    dst->w = cosHalf;
+#endif
+    return dst;
+}
+
+/**
  * @note Address: 0x8014323C
  * @note Size: 0x104
  *
@@ -54,39 +89,4 @@ void QuatToMtx44(Mtx44 dst, Quaternion *quat) {
     dst[0][3] = dst[1][3] = dst[2][3] = zero;
     dst[3][0] = dst[3][1] = dst[3][2] = zero;
     dst[3][3] = one;
-}
-
-/**
- * @note Address: 0x80143340
- * @note Size: 0x74
- *
- * dst = the rotation `axisAngle` describes: {axis * sin(angle / 2),
- * cos(angle / 2)}. Returns dst.
- * The paired-single tail is hand-written: as a PsVec inline, MWCC keeps
- * the sine and cosine in saved registers.
- */
-Quaternion *AxisAngleToQuat(register Quaternion *dst, register AxisAngle *axisAngle) {
-    f32 sinHalf;
-    f32 cosHalf;
-
-    SinCosPoly(&sinHalf, &cosHalf, axisAngle->angle * kHalf);
-#ifdef __MWERKS__ // clang-format off
-    ASM {
-        lfs     f0, sinHalf
-        psq_l   f2, 8(axisAngle), 1, 0
-        psq_l   f1, 0(axisAngle), 0, 0
-        ps_mul  f2, f2, f0
-        lfs     f3, cosHalf
-        ps_mul  f1, f1, f0
-        ps_merge00 f2, f2, f3
-        psq_st  f1, 0(dst), 0, 0
-        psq_st  f2, 8(dst), 0, 0
-    }
-#else // clang-format on
-    dst->x = axisAngle->axis.x * sinHalf;
-    dst->y = axisAngle->axis.y * sinHalf;
-    dst->z = axisAngle->axis.z * sinHalf;
-    dst->w = cosHalf;
-#endif
-    return dst;
 }

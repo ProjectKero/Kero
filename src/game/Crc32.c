@@ -11,32 +11,6 @@
 #define DO8(buf) DO4(buf); DO4(buf);
 
 /**
- * @note Address: 0x800A1200
- * @note Size: 0x12C
- *
- * zlib's crc32(): the reflected CRC-32 (polynomial 0xEDB88320) of `len`
- * bytes at `buf`, continuing from `crc`, using a table built by
- * MakeCrc32Table. Returns 0 for a NULL buffer. The save code checksums its
- * 0x414-byte save block with a starting crc of 0.
- */
-u32 Crc32(const u32 *table, u32 crc, const u8 *buf, s32 len) {
-    if (buf == NULL) {
-        return 0;
-    }
-    crc = crc ^ 0xFFFFFFFF;
-    while (len >= 8) {
-        DO8(buf);
-        len -= 8;
-    }
-    if (len) {
-        do {
-            DO1(buf);
-        } while (--len);
-    }
-    return crc ^ 0xFFFFFFFF;
-}
-
-/**
  * @note Address: 0x800A132C
  * @note Size: 0x130
  *
@@ -63,4 +37,30 @@ void MakeCrc32Table(u32 *table) {
         }
         table[n] = c;
     }
+}
+
+/**
+ * @note Address: 0x800A1200
+ * @note Size: 0x12C
+ *
+ * zlib's crc32(): the reflected CRC-32 (polynomial 0xEDB88320) of `len`
+ * bytes at `buf`, continuing from `crc`, using a table built by
+ * MakeCrc32Table. Returns 0 for a NULL buffer. The save code checksums its
+ * 0x414-byte save block with a starting crc of 0.
+ */
+u32 Crc32(const u32 *table, u32 crc, const u8 *buf, s32 len) {
+    if (buf == NULL) {
+        return 0;
+    }
+    crc = crc ^ 0xFFFFFFFF;
+    while (len >= 8) {
+        DO8(buf);
+        len -= 8;
+    }
+    if (len) {
+        do {
+            DO1(buf);
+        } while (--len);
+    }
+    return crc ^ 0xFFFFFFFF;
 }

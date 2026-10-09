@@ -4,7 +4,6 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/JitteredWaves.h"
 
-
 /* Periodic waves over x, one half-period per unit, with the same set of
  * per-unit random perturbations: `edgeJitter` moves each unit's edges,
  * `skew` bends the position within a unit toward one end, and
@@ -17,13 +16,13 @@ static inline f32 HashNoise(s32 n) {
 }
 
 /**
- * @note Address: 0x80139C24
- * @note Size: 0x330
- * @note Match: 94.14% (fuzzy)
+ * @note Address: 0x8013A270
+ * @note Size: 0x264
+ * @note Match: 92.18% (fuzzy)
  *
- * A wave easing between 0 and 1 each unit along a smoothstep.
+ * A square wave alternating between 0 and 1 each unit.
  */
-f32 SampleJitteredSmoothWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter) {
+f32 SampleJitteredSquareWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter) {
     s32 cell;
     s32 next;
     f32 phase;
@@ -35,19 +34,6 @@ f32 SampleJitteredSmoothWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter) {
         f32 start = edgeJitter * (HashNoise(cell * 17) - 0.5f);
         f32 end = edgeJitter * (HashNoise(next * 17) - 0.5f) + 1.0f;
 
-        if (phase < start) {
-            cell--;
-            phase += 1.0f;
-            end = 1.0f + start;
-            next--;
-            start = edgeJitter * (HashNoise(cell * 17) - 0.5f);
-        } else if (phase > end) {
-            cell = next;
-            next++;
-            phase -= 1.0f;
-            start = end - 1.0f;
-            end = edgeJitter * (HashNoise(next * 17) - 0.5f) + 1.0f;
-        }
         phase = (phase - start) / (end - start);
     }
     if (cell & 1) {
@@ -62,7 +48,11 @@ f32 SampleJitteredSmoothWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter) {
     } else if (skew > 0.0f) {
         phase /= skew * phase + (1.0f - skew);
     }
-    value = phase * (phase * ((3.0f - phase) - phase));
+    if (phase < 0.5f) {
+        value = 0.0f;
+    } else {
+        value = 1.0f;
+    }
     if (levelJitter) {
         f32 drop = 0.5f * (levelJitter * HashNoise(next * 97));
         f32 low = 0.5f * (levelJitter * HashNoise(cell * 97));
@@ -127,13 +117,13 @@ f32 SampleJitteredTriangleWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter)
 }
 
 /**
- * @note Address: 0x8013A270
- * @note Size: 0x264
- * @note Match: 92.18% (fuzzy)
+ * @note Address: 0x80139C24
+ * @note Size: 0x330
+ * @note Match: 94.14% (fuzzy)
  *
- * A square wave alternating between 0 and 1 each unit.
+ * A wave easing between 0 and 1 each unit along a smoothstep.
  */
-f32 SampleJitteredSquareWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter) {
+f32 SampleJitteredSmoothWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter) {
     s32 cell;
     s32 next;
     f32 phase;
@@ -145,6 +135,19 @@ f32 SampleJitteredSquareWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter) {
         f32 start = edgeJitter * (HashNoise(cell * 17) - 0.5f);
         f32 end = edgeJitter * (HashNoise(next * 17) - 0.5f) + 1.0f;
 
+        if (phase < start) {
+            cell--;
+            phase += 1.0f;
+            end = 1.0f + start;
+            next--;
+            start = edgeJitter * (HashNoise(cell * 17) - 0.5f);
+        } else if (phase > end) {
+            cell = next;
+            next++;
+            phase -= 1.0f;
+            start = end - 1.0f;
+            end = edgeJitter * (HashNoise(next * 17) - 0.5f) + 1.0f;
+        }
         phase = (phase - start) / (end - start);
     }
     if (cell & 1) {
@@ -159,11 +162,7 @@ f32 SampleJitteredSquareWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter) {
     } else if (skew > 0.0f) {
         phase /= skew * phase + (1.0f - skew);
     }
-    if (phase < 0.5f) {
-        value = 0.0f;
-    } else {
-        value = 1.0f;
-    }
+    value = phase * (phase * ((3.0f - phase) - phase));
     if (levelJitter) {
         f32 drop = 0.5f * (levelJitter * HashNoise(next * 97));
         f32 low = 0.5f * (levelJitter * HashNoise(cell * 97));

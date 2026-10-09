@@ -6,20 +6,6 @@
 #include "game/CompareLevelTransitionParamRecords.h"
 
 /**
- * @note Address: 0x800850D0
- * @note Size: 0x10
- * @note Match: 100% (fuzzy)
- *
- * Qsort comparator (see the sole real caller, game/SortLevelTransitionPlayers.c:
- * `qsort(g_levelTransitionParams + 4, g_levelTransitionParams[2], 0x24,
- * (_compare_function) CompareLevelTransitionParamRecords)`) - a plain
- * signed-32-bit subtraction of both records' `score`.
- */
-int CompareLevelTransitionParamRecords(const void *elem1, const void *elem2) {
-    return ((const LevelTransitionPlayerRecord *) elem1)->score - ((const LevelTransitionPlayerRecord *) elem2)->score;
-}
-
-/**
  * @note Address: 0x800850E0
  * @note Size: 0xD8
  *
@@ -62,4 +48,18 @@ void SetupChampionCourseHole(WorldHubCourse *course, s32 hole, s32 score) {
         return;
     }
     params->exitReason = 0;
+}
+
+/**
+ * @note Address: 0x800850D0
+ * @note Size: 0x10
+ * @note Match: 100% (fuzzy)
+ *
+ * Qsort comparator (see the sole real caller, game/SortLevelTransitionPlayers.c:
+ * `qsort(g_levelTransitionParams + 4, g_levelTransitionParams[2], 0x24,
+ * (_compare_function) CompareLevelTransitionParamRecords)`) - a plain
+ * signed-32-bit subtraction of both records' `score`.
+ */
+int CompareLevelTransitionParamRecords(const void *elem1, const void *elem2) {
+    return ((const LevelTransitionPlayerRecord *) elem1)->score - ((const LevelTransitionPlayerRecord *) elem2)->score;
 }

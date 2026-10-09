@@ -33,16 +33,156 @@
 #include "game/DrawPlayerMarkerBillboard.h"
 #include "game/DepthSortedDrawList.h"
 
+/**
+ * @note Address: 0x8008FA00
+ * @note Size: 0x3F4
+ *
+ * Tick of a Dirt Clod. State 0 waits for a level player and picks state 2 if
+ * it is near, else 1. State 1 returns to 0 when the player is gone; when it
+ * comes near the clod puffs dust: it spawns a sound-emitter actor at the origin of its
+ * space (SpawnPositionedEmitter) with a type-5 actor carrying a task (AllocParticleTask, table
+ * entry 6, or 8 when `kind` is not -1) whose callbacks StopDirtClodDust and
+ * IsDirtClodDustDone are registered by InitActorSubStateType3, plays sound 0x129 and
+ * goes to 2. State 2 returns to 0 when the player is gone and to 1 when it
+ * moves away. Returns 0.
+ *
+ * NonMatching: register numbering only (retail keeps the extra data in r4 and the level player in r3; ours the other way round).
+ */
+s32 TickDirtClod(Scene *scene, Actor *actor) {
+    DirtClodExtraData *extra = actor->extraData;
 
+    switch (extra->state) {
+    case 0:
+        if (g_levelData->player != NULL) {
+            if (IsLevelPlayerNear(actor, 0.6f, 0.5f)) {
+                extra->state = 2;
+            } else {
+                extra->state = 1;
+            }
+        }
+        break;
+    case 1:
+        if (g_levelData->player == NULL) {
+            extra->state = 0;
+        } else if (IsLevelPlayerNear(actor, 0.6f, 0.5f)) {
+            DirtClodExtraData *self;
+            Actor *emitter;
+            Actor *carrier;
 
+            extra->state = 2;
+            self = actor->extraData;
+            emitter = SpawnPositionedEmitter(actor, 0.0f, 0.5f, 0.0f);
+            emitter->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+            emitter->flags |= ACTOR_FLAG_DYNAMIC;
+            carrier = AllocActor(5, (u32) emitter, -1);
+            if (self->kind == -1) {
+                carrier->particleTasks[0] = AllocParticleTask(carrier, 6, 6, &emitter->pos, emitter);
+            } else {
+                carrier->particleTasks[0] = AllocParticleTask(carrier, 8, 6, &emitter->pos, emitter);
+            }
+            carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+            carrier->flags |= ACTOR_FLAG_DYNAMIC;
+            InitActorSubStateType3(emitter, 1.0f, StopDirtClodDust, IsDirtClodDustDone);
+            PlaySfxAtPositionB(0x129, &actor->pos, 20.0f);
+        }
+        break;
+    case 2:
+        if (g_levelData->player == NULL) {
+            extra->state = 0;
+        } else if (!IsLevelPlayerNear(actor, 0.6f, 0.5f)) {
+            extra->state = 1;
+        }
+        break;
+    }
+    return 0;
+}
 
+/**
+ * @note Address: 0x8008F9CC
+ * @note Size: 0x34
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Pauses the dust task of `ctx`'s emitter (its child), if any. Returns 0.
+ */
+s32 StopDirtClodDust(void *ctx) {
+    Actor *emitter = ((Actor *) ctx)->child;
+    ParticleTask *item;
 
+    if (emitter == NULL) {
+        return 0;
+    }
+    item = emitter->particleTasks[0];
+    if (item != NULL) {
+        item->flags |= PARTICLE_TASK_PAUSED;
+    }
+    return 0;
+}
 
+/**
+ * @note Address: 0x8008F994
+ * @note Size: 0x38
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Whether the dust of `ctx`'s emitter (its child) has all died away; true
+ * when there is no emitter or task.
+ */
+s32 IsDirtClodDustDone(void *ctx) {
+    Actor *emitter = ((Actor *) ctx)->child;
+    ParticleTask *item;
 
+    if (emitter == NULL) {
+        return 1;
+    }
+    item = emitter->particleTasks[0];
+    if (item == NULL) {
+        return 1;
+    }
+    return item->liveCount == 0;
+}
 
+/**
+ * @note Address: 0x8008F95C
+ * @note Size: 0x38
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Colours a dust particle dirt brown (0.61, 0.32, 0.11), with no colour
+ * change over its life. `owner` and `scale` are not read.
+ */
+void SetDirtClodDustColor(void *owner, void *dst, f32 scale) {
+    TaskParticle *aB = dst;
 
+    aB->color[0] = 0.61f;
+    aB->colorStep[0] = 0.0f;
+    aB->color[1] = 0.32f;
+    aB->colorStep[1] = 0.0f;
+    aB->color[2] = 0.11f;
+    aB->colorStep[2] = 0.0f;
+    aB->color[3] = 1.0f;
+    aB->colorStep[3] = 0.0f;
+}
 
+/**
+ * @note Address: 0x8008F928
+ * @note Size: 0x34
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Byte-identical twin of game/AddPerpendicularXZ.c's own function (same
+ * instruction sequence, confirmed via disasm) - accumulates a 2D delta
+ * from `a`'s own +0x38/+0x40 (an x/z-style position pair) against `b`'s
+ * own +0x0/+0x8 fields into `out`'s own +0x0/+0x8 fields: `out->0 +=
+ * b->8 - a->0x40`, `out->8 -= b->0 - a->0x38`. Was previously
+ * unclaimed; 4 real call sites confirmed (0x800885f0 and 3 siblings),
+ * all themselves still fully unclaimed.
+ */
+void AddPerpendicularXZ3C(void *a, void *b, void *out) {
+    Actor *aB = a;
+    Vec *bB = b;
+    Vec *outB = out;
+    f32 dz = bB->x - aB->pos.x;
 
+    outB->x += bB->z - aB->pos.z;
+    outB->z -= dz;
+}
 
 /**
  * @note Address: 0x8008F4C8
@@ -172,155 +312,4 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
     }
-}
-
-/**
- * @note Address: 0x8008F928
- * @note Size: 0x34
- * @note Match: 100.00% (fuzzy)
- *
- * Byte-identical twin of game/AddPerpendicularXZ.c's own function (same
- * instruction sequence, confirmed via disasm) - accumulates a 2D delta
- * from `a`'s own +0x38/+0x40 (an x/z-style position pair) against `b`'s
- * own +0x0/+0x8 fields into `out`'s own +0x0/+0x8 fields: `out->0 +=
- * b->8 - a->0x40`, `out->8 -= b->0 - a->0x38`. Was previously
- * unclaimed; 4 real call sites confirmed (0x800885f0 and 3 siblings),
- * all themselves still fully unclaimed.
- */
-void AddPerpendicularXZ3C(void *a, void *b, void *out) {
-    Actor *aB = a;
-    Vec *bB = b;
-    Vec *outB = out;
-    f32 dz = bB->x - aB->pos.x;
-
-    outB->x += bB->z - aB->pos.z;
-    outB->z -= dz;
-}
-
-/**
- * @note Address: 0x8008F95C
- * @note Size: 0x38
- * @note Match: 100.00% (fuzzy)
- *
- * Colours a dust particle dirt brown (0.61, 0.32, 0.11), with no colour
- * change over its life. `owner` and `scale` are not read.
- */
-void SetDirtClodDustColor(void *owner, void *dst, f32 scale) {
-    TaskParticle *aB = dst;
-
-    aB->color[0] = 0.61f;
-    aB->colorStep[0] = 0.0f;
-    aB->color[1] = 0.32f;
-    aB->colorStep[1] = 0.0f;
-    aB->color[2] = 0.11f;
-    aB->colorStep[2] = 0.0f;
-    aB->color[3] = 1.0f;
-    aB->colorStep[3] = 0.0f;
-}
-
-/**
- * @note Address: 0x8008F994
- * @note Size: 0x38
- * @note Match: 100.00% (fuzzy)
- *
- * Whether the dust of `ctx`'s emitter (its child) has all died away; true
- * when there is no emitter or task.
- */
-s32 IsDirtClodDustDone(void *ctx) {
-    Actor *emitter = ((Actor *) ctx)->child;
-    ParticleTask *item;
-
-    if (emitter == NULL) {
-        return 1;
-    }
-    item = emitter->particleTasks[0];
-    if (item == NULL) {
-        return 1;
-    }
-    return item->liveCount == 0;
-}
-
-/**
- * @note Address: 0x8008F9CC
- * @note Size: 0x34
- * @note Match: 100.00% (fuzzy)
- *
- * Pauses the dust task of `ctx`'s emitter (its child), if any. Returns 0.
- */
-s32 StopDirtClodDust(void *ctx) {
-    Actor *emitter = ((Actor *) ctx)->child;
-    ParticleTask *item;
-
-    if (emitter == NULL) {
-        return 0;
-    }
-    item = emitter->particleTasks[0];
-    if (item != NULL) {
-        item->flags |= PARTICLE_TASK_PAUSED;
-    }
-    return 0;
-}
-
-/**
- * @note Address: 0x8008FA00
- * @note Size: 0x3F4
- *
- * Tick of a Dirt Clod. State 0 waits for a level player and picks state 2 if
- * it is near, else 1. State 1 returns to 0 when the player is gone; when it
- * comes near the clod puffs dust: it spawns a sound-emitter actor at the origin of its
- * space (SpawnPositionedEmitter) with a type-5 actor carrying a task (AllocParticleTask, table
- * entry 6, or 8 when `kind` is not -1) whose callbacks StopDirtClodDust and
- * IsDirtClodDustDone are registered by InitActorSubStateType3, plays sound 0x129 and
- * goes to 2. State 2 returns to 0 when the player is gone and to 1 when it
- * moves away. Returns 0.
- *
- * NonMatching: register numbering only (retail keeps the extra data in r4 and the level player in r3; ours the other way round).
- */
-s32 TickDirtClod(Scene *scene, Actor *actor) {
-    DirtClodExtraData *extra = actor->extraData;
-
-    switch (extra->state) {
-    case 0:
-        if (g_levelData->player != NULL) {
-            if (IsLevelPlayerNear(actor, 0.6f, 0.5f)) {
-                extra->state = 2;
-            } else {
-                extra->state = 1;
-            }
-        }
-        break;
-    case 1:
-        if (g_levelData->player == NULL) {
-            extra->state = 0;
-        } else if (IsLevelPlayerNear(actor, 0.6f, 0.5f)) {
-            DirtClodExtraData *self;
-            Actor *emitter;
-            Actor *carrier;
-
-            extra->state = 2;
-            self = actor->extraData;
-            emitter = SpawnPositionedEmitter(actor, 0.0f, 0.5f, 0.0f);
-            emitter->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-            emitter->flags |= ACTOR_FLAG_DYNAMIC;
-            carrier = AllocActor(5, (u32) emitter, -1);
-            if (self->kind == -1) {
-                carrier->particleTasks[0] = AllocParticleTask(carrier, 6, 6, &emitter->pos, emitter);
-            } else {
-                carrier->particleTasks[0] = AllocParticleTask(carrier, 8, 6, &emitter->pos, emitter);
-            }
-            carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-            carrier->flags |= ACTOR_FLAG_DYNAMIC;
-            InitActorSubStateType3(emitter, 1.0f, StopDirtClodDust, IsDirtClodDustDone);
-            PlaySfxAtPositionB(0x129, &actor->pos, 20.0f);
-        }
-        break;
-    case 2:
-        if (g_levelData->player == NULL) {
-            extra->state = 0;
-        } else if (!IsLevelPlayerNear(actor, 0.6f, 0.5f)) {
-            extra->state = 1;
-        }
-        break;
-    }
-    return 0;
 }

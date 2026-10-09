@@ -54,19 +54,49 @@ static inline void Mtx44ToQuatInline(Quaternion *dst, Mtx44 m) {
 }
 
 /**
- * @note Address: 0x80142C0C
- * @note Size: 0xA8
+ * @note Address: 0x80143168
+ * @note Size: 0xD4
  *
- * dst = a * b (dst may be either operand).
+ * The 3x3 rotation of the unit quaternion `q`, as QuatToMtx44's upper
+ * left block.
+ *
+ * NonMatching: register numbering only (`one` and `two` swap f7/f8, as
+ * in QuatToMtx44).
  */
-void QuatMultiply(Quaternion *dst, Quaternion *a, Quaternion *b) {
-    AlignedQuaternion product;
+void QuatToMtx33(Mtx33 dst, Quaternion *q) {
+    f32 x = q->x;
+    f32 y = q->y;
+    f32 z = q->z;
+    f32 w = q->w;
+    f32 xx = x * x, yy = y * y, zz = z * z;
+    f32 xy = x * y, zx = z * x, yz = y * z;
+    f32 wx = w * x, wy = w * y, wz = w * z;
+    f32 one = kFloatOne;
+    f32 two = kMathTwo;
 
-    product.x = a->x * b->w + a->w * b->x + a->y * b->z - a->z * b->y;
-    product.y = a->y * b->w + a->w * b->y + a->z * b->x - a->x * b->z;
-    product.z = a->z * b->w + a->w * b->z + a->x * b->y - a->y * b->x;
-    product.w = a->w * b->w - a->x * b->x - a->y * b->y - a->z * b->z;
-    *dst = product;
+    dst[0][0] = one - two * (yy + zz);
+    dst[0][1] = two * (xy + wz);
+    dst[0][2] = two * (zx - wy);
+
+    dst[1][0] = two * (xy - wz);
+    dst[1][1] = one - two * (xx + zz);
+    dst[1][2] = two * (yz + wx);
+
+    dst[2][0] = two * (zx + wy);
+    dst[2][1] = two * (yz - wx);
+    dst[2][2] = one - two * (xx + yy);
+}
+
+/**
+ * @note Address: 0x80142F3C
+ * @note Size: 0x22C
+ *
+ * The quaternion of the rotation in `m`.
+ *
+ * NonMatching: register numbering only.
+ */
+void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
+    Mtx44ToQuatInline(dst, m);
 }
 
 /**
@@ -142,47 +172,17 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
 }
 
 /**
- * @note Address: 0x80142F3C
- * @note Size: 0x22C
+ * @note Address: 0x80142C0C
+ * @note Size: 0xA8
  *
- * The quaternion of the rotation in `m`.
- *
- * NonMatching: register numbering only.
+ * dst = a * b (dst may be either operand).
  */
-void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
-    Mtx44ToQuatInline(dst, m);
-}
+void QuatMultiply(Quaternion *dst, Quaternion *a, Quaternion *b) {
+    AlignedQuaternion product;
 
-/**
- * @note Address: 0x80143168
- * @note Size: 0xD4
- *
- * The 3x3 rotation of the unit quaternion `q`, as QuatToMtx44's upper
- * left block.
- *
- * NonMatching: register numbering only (`one` and `two` swap f7/f8, as
- * in QuatToMtx44).
- */
-void QuatToMtx33(Mtx33 dst, Quaternion *q) {
-    f32 x = q->x;
-    f32 y = q->y;
-    f32 z = q->z;
-    f32 w = q->w;
-    f32 xx = x * x, yy = y * y, zz = z * z;
-    f32 xy = x * y, zx = z * x, yz = y * z;
-    f32 wx = w * x, wy = w * y, wz = w * z;
-    f32 one = kFloatOne;
-    f32 two = kMathTwo;
-
-    dst[0][0] = one - two * (yy + zz);
-    dst[0][1] = two * (xy + wz);
-    dst[0][2] = two * (zx - wy);
-
-    dst[1][0] = two * (xy - wz);
-    dst[1][1] = one - two * (xx + zz);
-    dst[1][2] = two * (yz + wx);
-
-    dst[2][0] = two * (zx + wy);
-    dst[2][1] = two * (yz - wx);
-    dst[2][2] = one - two * (xx + yy);
+    product.x = a->x * b->w + a->w * b->x + a->y * b->z - a->z * b->y;
+    product.y = a->y * b->w + a->w * b->y + a->z * b->x - a->x * b->z;
+    product.z = a->z * b->w + a->w * b->z + a->x * b->y - a->y * b->x;
+    product.w = a->w * b->w - a->x * b->x - a->y * b->y - a->z * b->z;
+    *dst = product;
 }

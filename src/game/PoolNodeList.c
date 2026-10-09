@@ -11,51 +11,6 @@
 void **g_poolNodeListHead;
 
 /**
- * @note Address: 0x8012A378
- * @note Size: 0xA0
- * @note Match: 100% (fuzzy)
- *
- * Intrusive-linked-list unlink: `node`'s own fields are +0
- * (owner/parent, NULL for a root node), +4 (next sibling). If `node`
- * has an owner, walks the owner's child list (starting at owner+8) to
- * find `node`'s predecessor and splices it out; if `node` is a root
- * (owner==NULL), walks the global g_poolNodeListHead list instead.
- * Always clears both of `node`'s own +0/+4 fields at the end. The
- * predecessor-search loop must be written as a single combined
- * `while (cur != NULL && cur->next != node)` condition (not a
- * do-while or goto-based loop) to reproduce retail's real shape.
- */
-void UnlinkPoolNode(void *node) {
-    Actor *n = node;
-    Actor *cur;
-    Actor *owner = n->parent;
-
-    if (owner != NULL) {
-        cur = owner->child;
-        if (cur == n) {
-            owner->child = n->next;
-        } else {
-            while (cur != NULL && cur->next != n) {
-                cur = cur->next;
-            }
-            if (cur != NULL) {
-                cur->next = n->next;
-            }
-        }
-    } else if (g_poolNodeListHead != NULL) {
-        cur = *(Actor **) g_poolNodeListHead;
-        while (cur != NULL && cur->next != n) {
-            cur = cur->next;
-        }
-        if (cur != NULL) {
-            cur->next = n->next;
-        }
-    }
-    n->next = NULL;
-    n->parent = NULL;
-}
-
-/**
  * @note Address: 0x8012A418
  * @note Size: 0x94
  * @note Match: 100% (fuzzy)
@@ -106,4 +61,49 @@ void LinkPoolNode(void *owner, void *node) {
     } else {
         ((Actor *) owner)->child = n;
     }
+}
+
+/**
+ * @note Address: 0x8012A378
+ * @note Size: 0xA0
+ * @note Match: 100% (fuzzy)
+ *
+ * Intrusive-linked-list unlink: `node`'s own fields are +0
+ * (owner/parent, NULL for a root node), +4 (next sibling). If `node`
+ * has an owner, walks the owner's child list (starting at owner+8) to
+ * find `node`'s predecessor and splices it out; if `node` is a root
+ * (owner==NULL), walks the global g_poolNodeListHead list instead.
+ * Always clears both of `node`'s own +0/+4 fields at the end. The
+ * predecessor-search loop must be written as a single combined
+ * `while (cur != NULL && cur->next != node)` condition (not a
+ * do-while or goto-based loop) to reproduce retail's real shape.
+ */
+void UnlinkPoolNode(void *node) {
+    Actor *n = node;
+    Actor *cur;
+    Actor *owner = n->parent;
+
+    if (owner != NULL) {
+        cur = owner->child;
+        if (cur == n) {
+            owner->child = n->next;
+        } else {
+            while (cur != NULL && cur->next != n) {
+                cur = cur->next;
+            }
+            if (cur != NULL) {
+                cur->next = n->next;
+            }
+        }
+    } else if (g_poolNodeListHead != NULL) {
+        cur = *(Actor **) g_poolNodeListHead;
+        while (cur != NULL && cur->next != n) {
+            cur = cur->next;
+        }
+        if (cur != NULL) {
+            cur->next = n->next;
+        }
+    }
+    n->next = NULL;
+    n->parent = NULL;
 }
