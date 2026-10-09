@@ -291,6 +291,41 @@ static inline BOOL IsSteepSwingCourse(void) {
     return steep;
 }
 
+/* Launches the actor off the ground on a short hop along its heading at
+ * -60 degrees, faster the faster it was sliding, and takes pose 0xA.
+ * Returns whether the hop finds a landing. */
+static inline BOOL HopOffGround(Actor *actor, RenderSlotExtraData *obj) {
+    f32 speed = ComputeDistance3D(&obj->moveVelocity.x) / 6.0f;
+
+    if (speed > 1.0f) {
+        speed = 1.0f;
+    }
+    /* Retail tests the absolute value of the 0.0 constant here, so this
+     * jitter never fires. */
+    if (fabsf(0.0f) > 1e-07f) {
+        Mtx44 mtx;
+
+        RotYToMtx44(mtx, 2.0f * (MTRandomFloat() - 0.5f));
+        RotatePoint(&obj->unkF8, &obj->unkF8, mtx);
+    }
+    {
+        MotionSweep *marker = obj->sweep;
+        f32 dur = MTRandomFloat();
+
+        marker->angle = -1.0471976f;
+        marker->speed = CalcProjectileSpeed((2.0f * speed * dur) + 1.0f, -1.0471976f, obj->scale);
+        marker->anchor = obj->unkF8;
+        marker->origin = actor->pos;
+        marker->sideAccel = 0.0f;
+
+        if (TryCollectMotionSweep(marker)) {
+            SetMovementPose(actor, 0xA);
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 /* Sweeps the probe box from the previous position to `pos` and lets the node
  * it hits react to the actor (DispatchActorHit, or TouchMammothEventChild for
  * a type 4 node). Returns the node, or NULL when nothing was hit or a type 12
@@ -4917,7 +4952,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 92.34% (fuzzy)
+ * @note Match: 98.47% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -4933,11 +4968,10 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
  * obj->0x104... + self->0x38...` out of the ground octree twice
  * (PushSphereOutOfOctree, radius `obj->0x108`, then `obj->0x80`), each
  * hit adding the push to `velAccum` and subtracting the radius from its Y. Recomputes
- * `posAccum = self->0x38... + velAccum`, then updates
- * `obj->0x2C... += velAccum * ((2.0f*dt) / obj->0x18)` (against
- * `obj->0x2C`'s own ORIGINAL, still-unscaled value) - and if `obj->0x0`
- * bit 0x100 is set (left over from a prior frame's reflection below),
- * damps it by `g_groundMoveDamping`.
+ * `posAccum = self->0x38... + velAccum`, then integrates the walker's
+ * acceleration into its velocity (`moveVelocity += moveAccel * (2.0f*dt) /
+ * obj->0x18`) - and if `obj->0x0` bit 0x100 is set (left over from a prior
+ * frame's reflection below), damps it by `g_groundMoveDamping`.
  *
  * Resets a second accumulator to 0 and, if the pool-node list is
  * non-empty, sweeps the collision tree around `posAccum`
@@ -4952,13 +4986,12 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
  * magnitude clears `1e-07f` projects a purely-vertical
  * reference vector onto the ground plane into `obj->0x6C.../0x74`,
  * scaling `obj->0x70` by `0.5f` if still positive, and sets
- * `obj->0x0` bit 0x100. If `obj->0x114`'s high byte reads 0x400 (no
- * ground found) and the leftover velocity is tiny (or the terminal
- * value 0x7F), or bit 0x100 was set and the accumulated slide distance
- * (ComputeDistance3D) exceeds threshold, fires AbandonGroundMovement or spawns a
- * hit-reaction node (CalcProjectileSpeed duration, SimulateProjectileLanding probe,
- * CollectSweepHits spawn, SetMovementPose event 0xA) exactly like
- * UpdateBounceTrajectoryMovementState's own trajectory-advance block.
+ * `obj->0x0` bit 0x100 (the gravity and its rejected part reuse the
+ * posAccum and velAccum locals). On ground of class 0x400 a walker whose
+ * XZ acceleration and velocity have both died out (or ground marked 0x7F)
+ * abandons ground movement; otherwise with bit 0x100 set it hops off the
+ * ground (HopOffGround), abandoning ground movement when the hop finds no
+ * landing.
  *
  * When a ground node is adopted, the tangent frame at self+0x44/+0x5c is
  * re-derived from the new normal (two cross products, each normalized), and
@@ -4966,20 +4999,6 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
  * across the ground (self position minus obj+0xec, Y flattened) is stored
  * at obj+0xf8, flipped when it runs against the tangent. The plane
  * intersection height is written into posAccum.y before RefineActorGroundY sees it.
- *
- * NonMatching: control flow/field offsets/call arguments cross-checked
- * against ground-truth disasm; the remaining gap is register allocation and
- * the order of the sweep-accumulator vector math.
- *
- * REAL BUG found and fixed (scattered-extern disagreement audit): the
- * hit-reaction SimulateProjectileLanding call had a spurious 4th argument
- * (`*(f32 *) (self + 0x38)`) that doesn't exist in retail - disasm at
- * this exact call site shows only r3/r4/r5 set immediately before the
- * `bl` (marker, marker+0x54, 0); the register a 4th arg would occupy
- * (r6) was already consumed by the preceding `marker->0x18 = self->0x38`
- * store and never reloaded for the call. Matches SimulateProjectileLanding's real
- * 3-arg header (include/game/SimulateProjectileLanding.h) and its other, already-
- * correct 3-arg call sites project-wide.
  */
 void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
@@ -5016,7 +5035,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 
         AddVec(&posAccum, &arg0->pos, &velAccum);
 
-        ScaleAddVec(&arg1->moveVelocity, &arg1->moveVelocity, scale / arg1->scale, &velAccum);
+        ScaleAddVec(&arg1->moveVelocity, &arg1->moveAccel, scale / arg1->scale, &arg1->moveVelocity);
 
         if (arg1->flags & 0x100) {
             ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, g_groundMoveDamping);
@@ -5071,27 +5090,26 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                 }
 
                 if (posAccum.y > arg0->pos.y) {
-                    Vec k;
-                    Vec proj;
                     f32 dot;
 
                     arg0->pos = posAccum;
                     arg0->basisRow1 = hit->normal;
 
                     /* Re-derive the tangent frame from the new ground normal. */
-                    CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
+                    CrossVec(&hit->normal, &arg0->rot[2], &arg0->rot[0]);
                     NormalizeVec3(&arg0->rot[0]);
                     CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
                     NormalizeVec3(&arg0->rot[2]);
 
-                    k.x = 0.0f;
-                    k.y = -9.81f * arg1->scale;
-                    k.z = 0.0f;
+                    posAccum.x = 0.0f;
+                    posAccum.y = -9.81f * arg1->scale;
+                    posAccum.z = 0.0f;
 
-                    dot = DotVec(&k, &arg0->rot[1]);
+                    dot = DotVec(&posAccum, &arg0->rot[1]);
 
                     if (fabsf(dot) > 1e-07f) {
-                        RejectVec(&arg1->moveAccel, &proj, &k, &arg0->rot[1]);
+                        ScaleVec(&velAccum, &arg0->rot[1], dot);
+                        SubVec(&arg1->moveAccel, &posAccum, &velAccum);
 
                         if (arg1->moveAccel.y > 0.0f) {
                             arg1->moveAccel.y *= 0.5f;
@@ -5128,38 +5146,18 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 
         arg1->velocity = arg1->moveVelocity;
 
-        if (arg1->flags & 0x100) {
-            f32 dist3D = ComputeDistance3D(&arg1->moveVelocity.x) / 6.0f;
-            if (dist3D > 1.0f) {
-                dist3D = 1.0f;
-            }
-            /* Retail tests the absolute value of the 0.0 constant here (f25 is loaded from
-             * 0.0f), so this jitter never fires. */
-            if (fabsf(0.0f) > 1e-07f) {
-                Mtx44 mtx;
-                RotYToMtx44(mtx, 2.0f * (MTRandomFloat() - 0.5f));
-                RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
-            }
-            {
-                MotionSweep *marker = arg1->sweep;
-                f32 dur = MTRandomFloat();
-
-                marker->angle = -1.0471976f;
-                marker->speed = CalcProjectileSpeed((2.0f * dist3D * dur) + 1.0f, -1.0471976f, arg1->scale);
-                marker->anchor = arg1->unkF8;
-                marker->origin = arg0->pos;
-                marker->sideAccel = 0.0f;
-
-                if (TryCollectMotionSweep(marker)) {
-                    SetMovementPose(arg0, 0xA);
-                } else {
+        if ((arg1->markerSfx & 0xff00) != 0x400) {
+            if (arg1->flags & 0x100) {
+                if (!HopOffGround(arg0, arg1)) {
                     AbandonGroundMovement(arg0, arg1);
                 }
             }
-        } else if ((arg1->markerSfx & 0xff00) == 0x400) {
-            f32 speedSq = arg1->moveVelocity.x * arg1->moveVelocity.x + arg1->moveVelocity.z * arg1->moveVelocity.z;
-            if (((speedSq < 1e-07f) &&
-                 (arg1->moveVelocity.x * arg1->moveVelocity.x + arg1->moveVelocity.y * arg1->moveVelocity.y < 0.01f)) ||
+        } else {
+            f32 velSq = DotVec(&arg1->moveVelocity, &arg1->moveVelocity);
+            f32 ax = arg1->moveAccel.x;
+            f32 az = arg1->walkRequest;
+
+            if ((az * az + ax * ax < 1e-07f && velSq < 0.01f) ||
                 ((s8) (u8) arg1->markerSfx == 0x7F)) {
                 AbandonGroundMovement(arg0, arg1);
             }
