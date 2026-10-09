@@ -24,6 +24,5 @@ typedef struct TimedEventLogSet {
     u32 unkD8;             /* 0xD8: not cleared by ResetTimedEventLogSet */
 } TimedEventLogSet;
 
-extern TimedEventLogSet g_timedEventLogSet;
 
 #endif

@@ -14,6 +14,8 @@
 #include "game/RenderPipelineState.h"
 #include "game/Message.h"
 
+TimingCountdown g_timingCountdown;
+
 
 /* TexturedRect[3]: disasm at 0x8006E070-0x8006E188 loads this table with a
  * clean 0x10-byte stride (0,0x10,0x20) and passes each entry to

@@ -4,6 +4,7 @@
 #include "game/Actor.h"
 #include "game/MysterySpaceExtraData.h"
 #include "game/MysterySpace.h"
+#include "game/SpawnGimmickModels.h"
 
 /**
  * @note Address: 0x8007D334

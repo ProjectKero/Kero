@@ -45,6 +45,8 @@
 #include "game/KeroVM.h"
 #include "game/UnitAxes.h"
 
+DrawItemList g_scratchDrawItemList;
+
 /**
  * @note Address: 0x80078628
  * @note Size: 0xA0
@@ -486,13 +488,13 @@ BOOL PreDrawExplosion(Actor *node, void *item) {
     SetChannelMtx(6, extra->mtx);
     g_renderState.unk6EB |= 1;
     SetTexCoordGenValue(0, 0x1E);
-    memcpy(&g_scratchDrawItemList, GetTextureCacheSlot(g_renderState.texBindingCache, extra->texture), 0x24);
+    memcpy(&g_scratchDrawItemList, GetTextureCacheSlot(g_renderState.texBindingCache, extra->texture), sizeof(DrawItemList));
     {
-        PackedColor *color = &g_scratchDrawItemList.list.defaultChanColor;
+        PackedColor *color = &g_scratchDrawItemList.defaultChanColor;
 
         color->packed = ((color->rgba.r & 0xFF) << 24) | ((color->rgba.g & 0xFF) << 16) | ((color->rgba.b & 0xFF) << 8) | ((s32) (255.0f * extra->alpha) & 0xFF);
     }
-    g_scratchDrawItemList.list.unk18 = *(u32 *) &extra->color;
+    g_scratchDrawItemList.unk18 = *(u32 *) &extra->color;
     SetTexObjByIndex(1, extra->textures[extra->flip]);
     SetDrawItemList(&g_scratchDrawItemList);
     return 1;

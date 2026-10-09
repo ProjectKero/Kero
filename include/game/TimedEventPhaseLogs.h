@@ -23,6 +23,5 @@ typedef struct TimedEventPhaseLogs {
     f32 times3[4];       /* 0xC4 */
 } TimedEventPhaseLogs;
 
-extern TimedEventPhaseLogs g_timedEventPhaseLogs;
 
 #endif

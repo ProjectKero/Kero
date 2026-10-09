@@ -4,6 +4,7 @@
 #include "game/SwitchList.h"
 #include "game/Message.h"
 #include "game/RenderPipeline.h"
+#include "game/Switch.h"
 
 /**
  * @note Address: 0x80087968

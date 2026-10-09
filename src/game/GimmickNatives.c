@@ -136,9 +136,6 @@
 #include "game/InitDirtClod.h"
 
 
-extern MotionTrailBuffer g_motionTrailBuffer;
-
-
 /* Padding after the switch table; kept here so the next split starts 8-byte aligned. */
 u32 gap_05_80167D44_data[1] = {
     0x00000000,

@@ -124,7 +124,7 @@ void OnLevelPadRead(PadSlot *pad);
 
 void PlaceAimTurnChildActors(struct PlayerState *player, Actor *child, Actor *childB);
 
-s32 SetupLevelStateTurn(struct LevelData *arg0, PadSlot *arg1, f32 dt);
+s32 SetupLevelStateTurn(struct LevelData *level, PadSlot *pad, f32 dt);
 
 void UpdateLevelState(s32 elapsedFrames);
 

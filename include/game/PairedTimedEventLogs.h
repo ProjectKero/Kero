@@ -23,6 +23,5 @@ typedef struct PairedTimedEventLogs {
     u32 unk84;                 /* not cleared by ResetTimedEventLog */
 } PairedTimedEventLogs;
 
-extern PairedTimedEventLogs g_pairedTimedEventLogs;
 
 #endif

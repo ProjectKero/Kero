@@ -95,6 +95,11 @@ cosmetic - see "Why fuse".
    where the fused file puts it at +0x84) marks where one file ended.
    Example: the script natives split into KeroNatives.c and
    GimmickNatives.c at 0x80167D18.
+   `.bss` works the same way: each TU's uninitialized globals start
+   8-aligned, so a 4-byte gap after an object is the next TU's
+   alignment, not padding inside the object. Define each global in the
+   file that owns it, and end that file's `.bss` split at its last
+   object, not at the next TU's start.
 
 ## Over-inlining after a merge
 

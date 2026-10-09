@@ -16,7 +16,6 @@ typedef struct TimingCountdown {
     s32 refTicks;   /* 0x0C */
 } TimingCountdown;
 
-extern TimingCountdown g_timingCountdown;
 
 /* Real body (src/game/GetTimingPressError.c) never reads any argument - it's a
  * pure getter of global state (g_timingCountdown). Declared with a real s32

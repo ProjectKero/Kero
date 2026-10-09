@@ -2,6 +2,7 @@
 #include "game/AmbientSoundChannelState.h"
 #include "game/StopAmbientTrack.h"
 #include "game/SoundSystem.h"
+#include "game/AmbientSoundChannel.h"
 
 #pragma inline_depth(5)
 /**

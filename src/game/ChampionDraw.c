@@ -987,52 +987,26 @@ UvRectList g_courseNumberDigitRects[6][5] = {
     },
 };
 
-/* The same 30 rect tables as g_courseNumberDigitRects's runs, 5 per language x 6
- * languages, without their counts (those are g_nameBannerQuadCounts; read by
- * game/DrawChampionCourseIntro.c as [lang*5+idx]). Stays lbl_ until
- * DrawTextBanner (header-only, not decompiled) is landed - it is the one
- * function that consumes the pointed-to records. */
-void *g_nameBannerUvRects[30] = {
-    (void*)g_nameBannerUvRects_00,
-    (void*)g_nameBannerUvRects_01,
-    (void*)g_nameBannerUvRects_02,
-    (void*)g_nameBannerUvRects_03,
-    (void*)g_nameBannerUvRects_04,
-    (void*)g_nameBannerUvRects_05,
-    (void*)g_nameBannerUvRects_06,
-    (void*)g_nameBannerUvRects_07,
-    (void*)g_nameBannerUvRects_08,
-    (void*)g_nameBannerUvRects_09,
-    (void*)g_nameBannerUvRects_05,
-    (void*)g_nameBannerUvRects_11,
-    (void*)g_nameBannerUvRects_12,
-    (void*)g_nameBannerUvRects_13,
-    (void*)g_nameBannerUvRects_09,
-    (void*)g_nameBannerUvRects_15,
-    (void*)g_nameBannerUvRects_16,
-    (void*)g_nameBannerUvRects_17,
-    (void*)g_nameBannerUvRects_18,
-    (void*)g_nameBannerUvRects_19,
-    (void*)g_nameBannerUvRects_15,
-    (void*)g_nameBannerUvRects_21,
-    (void*)g_nameBannerUvRects_22,
-    (void*)g_nameBannerUvRects_23,
-    (void*)g_nameBannerUvRects_19,
-    (void*)g_nameBannerUvRects_05,
-    (void*)g_nameBannerUvRects_26,
-    (void*)g_nameBannerUvRects_27,
-    (void*)g_nameBannerUvRects_28,
-    (void*)g_nameBannerUvRects_29,
+/* The course name banner's quad tables, [language][planet]: the same 30 rect
+ * tables as g_courseNumberDigitRects's runs, without their counts (those are
+ * g_nameBannerQuadCounts). */
+FloatUvUvCorners *g_nameBannerUvRects[6][5] = {
+    { g_nameBannerUvRects_00, g_nameBannerUvRects_01, g_nameBannerUvRects_02, g_nameBannerUvRects_03, g_nameBannerUvRects_04 },
+    { g_nameBannerUvRects_05, g_nameBannerUvRects_06, g_nameBannerUvRects_07, g_nameBannerUvRects_08, g_nameBannerUvRects_09 },
+    { g_nameBannerUvRects_05, g_nameBannerUvRects_11, g_nameBannerUvRects_12, g_nameBannerUvRects_13, g_nameBannerUvRects_09 },
+    { g_nameBannerUvRects_15, g_nameBannerUvRects_16, g_nameBannerUvRects_17, g_nameBannerUvRects_18, g_nameBannerUvRects_19 },
+    { g_nameBannerUvRects_15, g_nameBannerUvRects_21, g_nameBannerUvRects_22, g_nameBannerUvRects_23, g_nameBannerUvRects_19 },
+    { g_nameBannerUvRects_05, g_nameBannerUvRects_26, g_nameBannerUvRects_27, g_nameBannerUvRects_28, g_nameBannerUvRects_29 },
 };
 
-/* [6 languages][5-byte row] byte table (the DrawChampionCourseIntro
- * `g_nameBannerQuadCounts[lang*5 + idx]` read) + 2 trailing pad bytes, kept 32 bytes so the
- * float table below stays u32-aligned. */
-u8 g_nameBannerQuadCounts[32] = {
-    0x05, 0x05, 0x08, 0x06, 0x09, 0x0a, 0x0e, 0x0e,
-    0x0f, 0x09, 0x0a, 0x0f, 0x0f, 0x10, 0x09, 0x0a,
-    0x0e, 0x08, 0x09, 0x09, 0x0a, 0x0e, 0x0e, 0x0f,
-    0x09, 0x0a, 0x0f, 0x0f, 0x13, 0x08, 0x00, 0x00,
+/* The quad count of each g_nameBannerUvRects table, [language][planet]. */
+u8 g_nameBannerQuadCounts[6][5] = {
+    { 0x05, 0x05, 0x08, 0x06, 0x09 },
+    { 0x0a, 0x0e, 0x0e, 0x0f, 0x09 },
+    { 0x0a, 0x0f, 0x0f, 0x10, 0x09 },
+    { 0x0a, 0x0e, 0x08, 0x09, 0x09 },
+    { 0x0a, 0x0e, 0x0e, 0x0f, 0x09 },
+    { 0x0a, 0x0f, 0x0f, 0x13, 0x08 },
 };
 
 /* Six screen rects (position + UV corners), directly before g_levelBoxUvRects. */
@@ -1208,21 +1182,10 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
     DrawColoredFloatUvRectQuad(&rect, (grey << 24) | ((grey & 0xFF) << 16) | ((grey & 0xFF) << 8) | 0xFF, 1.0f);
 }
 
-/* Copies the variant's slice `index` (its offset word and the next) over the
- * default slice: the bytes go where the default slice starts, and the
- * default slice's end offset follows them. Returns the slice's length. */
-static inline s32 CopyVariantSlice(u32 *catalog, u32 *variantSlice, s32 index) {
-    s32 length = variantSlice[index + 1] - variantSlice[index];
-
-    memcpy((u8 *) catalog + catalog[index], (u8 *) catalog + variantSlice[index], length);
-    catalog[index + 1] = catalog[index] + length;
-    return length;
-}
-
 /**
  * @note Address: 0x80010238
  * @note Size: 0x2B0
- * @note Match: 91.87% (fuzzy)
+ * @note Match: 99.74% (fuzzy)
  *
  * Loads the in-level texture sets for `level`. The game texture catalog is a
  * table of offsets (words i and i + 1 bound image i). For a variant above 0
@@ -1234,17 +1197,13 @@ static inline s32 CopyVariantSlice(u32 *catalog, u32 *variantSlice, s32 index) {
  * from the trimmed slices. The variant's own catalog (variantCatalog) gives
  * entry 28. Finally the HUD slide and highlight fields are reset.
  *
- * NonMatching, and not just register numbering: retail's prologue saves five
- * registers (stmw r27) where this compile saves four, so retail keeps one
- * more value live across a call. Not found yet; keeping the two trimmed slice
- * lengths apart, holding the running total in a register and an inline slice
- * copy did not change the count.
+ * NonMatching: retail gives the second slice length and the first loop's
+ * cursor different callee-saved registers.
  */
 void LoadLevelTextureSets(LevelData *level) {
     s32 size;
     s32 variant = GetCoursePlanetIndex();
     u32 *catalog = LoadDvdAssetEntry(&g_gameTexCatPath, &size);
-    u32 *variantSlice;
     void *variantCatalog;
     s32 keepFirst;
     s32 keepSecond;
@@ -1253,23 +1212,24 @@ void LoadLevelTextureSets(LevelData *level) {
 
     if (catalog != NULL) {
         if (variant > 0) {
-            variantSlice = catalog + variant * 2;
-            keepFirst = CopyVariantSlice(catalog, variantSlice, 0x6C / 4);
+            keepFirst = catalog[variant * 2 + 0x70 / 4] - catalog[variant * 2 + 0x6C / 4];
+            memcpy((u8 *) catalog + catalog[0x6C / 4], (u8 *) catalog + catalog[variant * 2 + 0x6C / 4], keepFirst);
+            catalog[0x70 / 4] = catalog[0x6C / 4] + keepFirst;
             size = catalog[0x6C / 4] + keepFirst;
-            keepSecond = CopyVariantSlice(catalog, variantSlice, 0x70 / 4);
+            keepSecond = catalog[variant * 2 + 0x74 / 4] - catalog[variant * 2 + 0x70 / 4];
+            memcpy((u8 *) catalog + catalog[0x70 / 4], (u8 *) catalog + catalog[variant * 2 + 0x70 / 4], keepSecond);
+            catalog[0x74 / 4] = catalog[0x70 / 4] + keepSecond;
             size += keepSecond;
         } else {
             size = catalog[0x74 / 4];
         }
         catalog = Z_Realloc(catalog, size);
         UpdateTexBindingCacheFade(LEVEL_TEX(2), (u8 *) catalog + catalog[1], catalog[2] - catalog[1], 1, 0x520, 0, 0, 0.0f);
-        cursor = catalog;
-        for (i = 0; i < 9; i++, cursor++) {
+        for (i = 0, cursor = catalog; i < 9; i++, cursor++) {
             UpdateTexBindingCacheFade(LEVEL_TEX(3 + i), (u8 *) catalog + cursor[2], cursor[3] - cursor[2], 1, 0x520, 0, 0, 0.0f);
         }
         UpdateTexBindingCacheFade(LEVEL_TEX(12), (u8 *) catalog + catalog[0x2C / 4], catalog[0x30 / 4] - catalog[0x2C / 4], 1, 0x530, 0, 0, 0.5f);
-        cursor = catalog;
-        for (i = 0; i < 15; i++, cursor++) {
+        for (i = 0, cursor = catalog; i < 15; i++, cursor++) {
             UpdateTexBindingCacheFade(LEVEL_TEX(13 + i), (u8 *) catalog + cursor[0x30 / 4], cursor[0x34 / 4] - cursor[0x30 / 4], 1, 0x530, 0, 0, 0.0f);
         }
         UpdateTexBindingCacheFade(LEVEL_TEX(0), (u8 *) catalog + catalog[0x6C / 4], catalog[0x70 / 4] - catalog[0x6C / 4], 1, 0x520, 0, 0, 0.0f);
@@ -1313,35 +1273,22 @@ void FreeLevelTextureSets(LevelData *level) {
 /**
  * @note Address: 0x8001013C
  * @note Size: 0xA8
- * @note Match: 90.19% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Starts charging: the power bounces up from 0 at a fill rate that falls as
  * the sweep's speed passes its maxSpeed (the ratio is kept), with the HUD
  * fully in. Plays UI sound 0x178.
  */
 void StartShotMeterCharge(ShotMeter *meter, MotionSweep *sweep) {
-    f32 zero = 0.0f;
-    f32 ratio;
-    f32 speedRatio;
-    f32 one;
-    f32 rate;
-    f32 *ratioPtr;
-
     meter->maxSpeed = sweep->maxSpeed;
-    one = 1.0f;
-    meter->rising = 1;
-    speedRatio = sweep->maxSpeed;
-    speedRatio = sweep->speed / speedRatio;
-    meter->speedRatio = speedRatio;
-    meter->power = zero;
-    ratioPtr = &meter->speedRatio;
-    ratio = *ratioPtr;
-    if (ratio > one) {
-        rate = 2.0f / (90.0f * (one - ratio) + 59.999996f);
-        meter->fillRate = rate;
+    meter->speedRatio = sweep->speed / sweep->maxSpeed;
+    meter->power = 0.0f;
+    if (meter->speedRatio > 1.0f) {
+        meter->fillRate = 2.0f / (90.0f * (1.0f - meter->speedRatio) + 59.999996f);
     } else {
-        meter->fillRate = 2.0f / (60.0f * (one - ratio) + 59.999996f);
+        meter->fillRate = 2.0f / (60.0f * (1.0f - meter->speedRatio) + 59.999996f);
     }
+    meter->rising = 1;
     meter->hudSlide = 1.0f;
     meter->mode = SHOT_METER_CHARGING;
     PlayUISound(0x178);
@@ -1942,7 +1889,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
 /**
  * @note Address: 0x8000DA6C
  * @note Size: 0xB4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Every caller passes `b` (the level states a byte of their context, the
  * world hub -1), but it is never read.
@@ -1957,7 +1904,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
  * as the second's argument) - not 2 independent calls, confirmed via
  * disasm.
  */
-void DrawIndexedLevelBox(u32 a, s8 b) {
+void DrawIndexedLevelBox(u32 a, s32 b) {
     if (IsResourceSlotLoaded(8) == 0) {
         LoadTextureCacheEntry(GetResourceSlot(8), 1, 0x430);
     }
@@ -2013,6 +1960,7 @@ void DrawFormattedLevelMessage(s32 a, s32 b) {
 /**
  * @note Address: 0x8000D4C4
  * @note Size: 0x4C4
+ * @note Match: 95.82% (fuzzy)
  *
  * Draws three rings, a third of a cycle (`time` over three seconds) apart,
  * each growing and fading as DrawColorRing says, on the left of the screen at
@@ -2032,13 +1980,16 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
     FloatUvRect rect;
 
     if (slot == 0) {
-        s32 index;
-        f32 frac = SplitFloatToInt(&index, Fmodf(time, 7.0f));
+        u32 from;
         u32 to;
-        u32 from = g_playerRingColors[1 + index];
+        s32 index;
+        f32 frac;
         u8 *a;
         u8 *b;
         u8 *out;
+
+        frac = SplitFloatToInt(&index, Fmodf(time, 7.0f));
+        from = g_playerRingColors[1 + index];
 
         index = index + 1;
         if (index >= 7) {
@@ -2048,9 +1999,9 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
         a = (u8 *) &from;
         b = (u8 *) &to;
         out = (u8 *) &packed;
-        out[0] = (s32) (frac * b[0] + (1.0f - frac) * a[0]);
-        out[1] = (s32) (frac * b[1] + (1.0f - frac) * a[1]);
-        out[2] = (s32) (frac * b[2] + (1.0f - frac) * a[2]);
+        out[0] = (s32) ((1.0f - frac) * a[0] + frac * b[0]);
+        out[1] = (s32) ((1.0f - frac) * a[1] + frac * b[1]);
+        out[2] = (s32) ((1.0f - frac) * a[2] + frac * b[2]);
     }
     BindTextTexture(-1);
     SetTexObjByIndex(0, GetTaskManagerSlotId(0));
@@ -2076,14 +2027,10 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
         centreY = 418.0f;
     }
     phase = phaseTime / 3.0f;
-    {
-        s16 *uv = (s16 *) g_ringUvRows;
-
-        rect.uv.corners.u0 = uv[4];
-        rect.uv.corners.v0 = uv[5];
-        rect.uv.corners.u1 = uv[10];
-        rect.uv.corners.v1 = uv[11];
-    }
+    rect.uv.corners.u0 = g_ringUvRows[1][0];
+    rect.uv.corners.v0 = g_ringUvRows[1][1];
+    rect.uv.corners.u1 = g_ringUvRows[2][2];
+    rect.uv.corners.v1 = g_ringUvRows[2][3];
     DrawColorRing(&rect, &packed, phase, centreY, depth);
     phaseTime = phaseTime + 1.0f;
     if (phaseTime >= 3.0f) {

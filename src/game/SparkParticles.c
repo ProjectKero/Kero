@@ -415,8 +415,8 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
                 QuantizeColor4f(color, p->color);
                 packed = *(u32 *) color;
                 c = (u8 *) &packed;
-                GXSetArray(GX_VA_TEX0, g_ringUvRows + p->rowA * 8, 4);
-                GXSetArray(GX_VA_TEX1, g_ringUvRows + p->rowB * 8, 4);
+                GXSetArray(GX_VA_TEX0, g_ringUvRows[p->rowA], 4);
+                GXSetArray(GX_VA_TEX1, g_ringUvRows[p->rowB], 4);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(p->pos.x + b, p->pos.y, p->pos.z + a);
                 GXColor4u8(c[0], c[1], c[2], c[3]);
@@ -499,7 +499,7 @@ s32 TickSparkleFlash(void *a, f32 b) {
  * compile hoists it into a callee-saved register (one register more).
  */
 void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade) {
-    s16 *row = (s16 *) (g_ringUvRows + a * 8);
+    s16 *row = g_ringUvRows[a];
     u8 *rgba = (u8 *) &color;
     f32 angle;
     f32 sine;

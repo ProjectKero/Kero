@@ -7,6 +7,9 @@
 #include "game/CardWorkerThread.h"
 #include "game/CardFileRecordScan.h"
 
+OSThread g_cardWorkerThread;
+CardWorkerState g_cardWorkerState;
+
 static inline s32 MountCard(s32 channel, void *workArea) {
     s32 result;
 

@@ -32,4 +32,7 @@ void main(void);
 void OnMovieDestroyed(void);
 void OnMoviePrepared(void);
 
+/* The DVD drive-status thread's state, control block and stack. */
+extern DvdDriveStatusThreadState g_dvdDriveStatusThreadState;
+
 #endif

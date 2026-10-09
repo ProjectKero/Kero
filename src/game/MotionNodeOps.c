@@ -23,14 +23,10 @@
 #include "game/TransformPoints.h"
 #include "game/AlignedMtx44.h"
 #include "game/Scene.h"
+#include "game/DolphinRuntimeState.h"
 
 
 /* The header copy FadeTargetDrawCallback edits before installing it. */
-extern u8 g_drawItemListCopy[0x28];
-
-
-
-
 
 
 typedef struct fn_80032D40_Sub {
@@ -118,6 +114,9 @@ typedef struct EntryWalkTimer {
 } EntryWalkTimer;
 
 #include <dolphin/types.h>
+#include "game/FrogLauncher.h"
+
+DrawItemList g_drawItemListCopy;
 
 void StepKeyframeTimerMotion(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
     EntryWalkTimer *ctx = (EntryWalkTimer *) &arg1->u;
@@ -509,8 +508,8 @@ BOOL FadeTargetDrawCallback(Actor *root, void *arg) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    memcpy(g_drawItemListCopy, list, 0x24);
-    copy = (DrawItemList *) g_drawItemListCopy;
+    memcpy(&g_drawItemListCopy, list, sizeof(DrawItemList));
+    copy = &g_drawItemListCopy;
 
     if (copy->itemCount == 0) {
         u8 alpha = (f32) copy->defaultChanColor.rgba.a * state->u.fade.remaining;

@@ -131,9 +131,6 @@ u8 gap_05_8016C624_data[0x4] = {0};
 
 
 
-extern u32 g_characterPartAnims[6]; /* see game/sweep_data/sweep_data_801696EC.c - really a 24-byte table,
-                                byte-indexed here by part id; 0xFF is a per-part "no anim channel"
-                                sentinel */
 
 /* The characters' floor spots: two players start at row 0, three at 2, four
  * at 5 and one at 9. */
@@ -963,7 +960,7 @@ void *SpawnCharacterActor(Character character) {
                     g_actorTable[g_resultsScreenContext->characterCount] = rec;
                 }
 
-                animByte = ((u8 *) g_characterPartAnims)[partId];
+                animByte = g_characterPartAnims[partId];
                 if (animByte != 0xff) {
                     SetAnimChannelNodeFlag((Actor *) rec, animByte, FALSE);
                 }

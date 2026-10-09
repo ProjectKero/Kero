@@ -45,6 +45,9 @@
 #include "game/SinCosPoly.h"
 #include "game/FastSqrt.h"
 
+SweepQuery g_sweepQuery;
+Vec g_polygonScratch[64];
+
 /* Appends the contacts of the sweep with the nodes of `list` that its path
  * passes to the sweep's contact list. */
 static inline void CollectSweepContacts(MotionSweep *sweep, Actor *list, Vec *points) {
@@ -671,7 +674,7 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
 /**
  * @note Address: 0x80040644
  * @note Size: 0x3D0
- * @note Match: 97.04% (fuzzy)
+ * @note Match: 97.75% (fuzzy)
  *
  * Builds g_sweepQuery for the part of `path` from `first`: its frame has the
  * horizontal direction from the first point to the last as axes[2], up as
@@ -706,8 +709,7 @@ s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
     g_sweepQuery.origin = g_sweepQuery.boxMin = g_sweepQuery.boxMax = *start;
     g_sweepQuery.hasToLocal = 0;
 
-    point = path + (first + 1);
-    for (i = first + 1; i < count; i++, point++) {
+    for (i = first + 1, point = path + i; i < count; i++, point++) {
         f32 across;
 
         SubVec(&rel, point, start);
@@ -767,7 +769,7 @@ s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
 /**
  * @note Address: 0x800403BC
  * @note Size: 0x288
- * @note Match: 93.64% (fuzzy)
+ * @note Match: 96.66% (fuzzy)
  *
  * Intersects the segment with the polygon's plane: it must head into the
  * front (a segment that is parallel, or leaves the front, misses) and reach
@@ -776,8 +778,8 @@ s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
  * some axis, and otherwise checked against every edge: it must not be on the
  * outer side of any edge that is long enough to have one.
  *
- * NonMatching: float register numbering (retail keeps the zero constant out of
- * the register that survives the vertex loop, and reloads it inside).
+ * NonMatching: in the edge loop retail loads the edge before the offset to
+ * the hit point and reloads the cross product for its second dot product.
  */
 s32 SegmentHitsPolygon(Segment *segment, s32 count, Vec *vertices, Vec *normal) {
     f32 facing;
@@ -786,6 +788,7 @@ s32 SegmentHitsPolygon(Segment *segment, s32 count, Vec *vertices, Vec *normal) 
     s32 i;
     Vec *v;
     Vec *prev;
+    Vec *last;
 
     facing = DotVec(&segment->delta, normal);
     if (fabsf(facing) < 1e-07f) {
@@ -834,15 +837,16 @@ s32 SegmentHitsPolygon(Segment *segment, s32 count, Vec *vertices, Vec *normal) 
         return 0;
     }
 
-    v = vertices;
-    prev = vertices + (count - 1);
-    for (i = 0; i < count; i++, prev = v, v++) {
+    last = vertices + (count - 1);
+    for (i = 0; i < count; i++, vertices++) {
         Vec toHit;
         Vec edge;
         Vec cross;
 
+        prev = last;
+        last = vertices;
         SubVec(&toHit, &segment->hit, prev);
-        SubVec(&edge, v, prev);
+        SubVec(&edge, vertices, prev);
         CrossVec(&toHit, &edge, &cross);
         if (!(DotVec(&cross, &cross) < 1e-07f)) {
             if (DotVec(&cross, normal) < -1e-07f) {

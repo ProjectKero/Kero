@@ -19,7 +19,7 @@ typedef struct FrogLauncherExtraData {
     u16 phase;               /* 0x20 */
     u8 pad22[2];
     f32 timer;               /* 0x24: seconds into the phase */
-    Vec toLanding;           /* 0x28: from the frog to the landing spot */
+    Vec toLanding;           /* 0x28: from the landing spot to the frog */
     f32 flightTime;          /* 0x34: that distance over the buffer's distance scale */
     struct Actor *trailA;    /* 0x38: the history carriers for the curve... */
     struct Actor *trailB;    /* 0x3C: ...and for the landing */
