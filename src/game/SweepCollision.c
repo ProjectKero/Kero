@@ -213,6 +213,13 @@ static inline BOOL PushPointOutOfBox(SweepQueryContext *ctx, Actor *node) {
     return TRUE;
 }
 
+/* x * x + z * z. */
+static inline f32 LengthSqXZ(f32 x, f32 z) {
+    f32 sum = x * x;
+
+    return z * z + sum;
+}
+
 /* Whether the probe segment (`start` to `start + delta`, in the node's local
  * space) crosses the node's top plane at height `top` going down; on a hit
  * stores the crossing point in `out`. `plane` is filled with the top plane. */
@@ -341,12 +348,11 @@ static inline s32 TestCornersAgainstBounds(Actor *node, Vec *corners, Vec *min, 
  * cluster reuses) - same global, both real uses. */
 
 /* Where the segment `delta` from `start` crosses the horizontal plane
- * {0, ny, 0, d}, if it does so heading into the plane's front face. */
-static inline s32 CrossesCapPlane(f32 ny, f32 d, Vec *delta, Vec *start, Vec *hit) {
-    Plane plane;
-
-    MakeCapPlane(&plane, ny, d);
-    return CrossesPlane(&plane, delta, start, hit);
+ * {0, ny, 0, d}, if it does so heading into the plane's front face.
+ * `plane` is filled with that plane. */
+static inline s32 CrossesCapPlane(Plane *plane, f32 ny, f32 d, Vec *delta, Vec *start, Vec *hit) {
+    MakeCapPlane(plane, ny, d);
+    return CrossesPlane(plane, delta, start, hit);
 }
 
 /* Whether the segment from rec->transformedPoints[0] to [1] ends within
@@ -533,7 +539,7 @@ s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
 /**
  * @note Address: 0x800B7328
  * @note Size: 0x3A0
- * @note Match: 94.94% (fuzzy)
+ * @note Match: 99.78% (fuzzy)
  *
  * Whether a sweep from `from` to `to`, `radius` thick, touches any node near
  * `self`. The nodes whose bounds overlap `self`'s own box (padded by
@@ -546,25 +552,24 @@ s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
  * within its scaled shape radius plus `radius`) or a capsule
  * (TestSegmentVsCapsuleNode). The first node touched goes to `hitNode`.
  *
- * NonMatching: register numbering (retail keeps self, hitNode, from and to in
- * r25-r28 in that order).
+ * NonMatching: retail keeps the query padding in f3 and the position in
+ * f4 while building the query box (ours the other way round).
  */
 s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 radius) {
     SweepQueryContext sweep;
     Mtx44 mtx;
-    f32 boxMax[3];
-    f32 boxMin[3];
+    f32 box[2][3];
     Actor *node;
     ShapeRecord *mesh;
 
-    boxMin[0] = self->pos.x + self->extentMin.x - kCollisionQueryPad;
-    boxMin[1] = self->pos.y + self->extentMin.y - kCollisionQueryPad;
-    boxMin[2] = self->pos.z + self->extentMin.z - kCollisionQueryPad;
-    boxMax[0] = self->pos.x + self->extentMax.x + kCollisionQueryPad;
-    boxMax[1] = self->pos.y + self->extentMax.y + kCollisionQueryPad;
-    boxMax[2] = self->pos.z + self->extentMax.z + kCollisionQueryPad;
+    box[0][0] = self->pos.x + self->extentMin.x - kCollisionQueryPad;
+    box[0][1] = self->pos.y + self->extentMin.y - kCollisionQueryPad;
+    box[0][2] = self->pos.z + self->extentMin.z - kCollisionQueryPad;
+    box[1][0] = self->pos.x + self->extentMax.x + kCollisionQueryPad;
+    box[1][1] = self->pos.y + self->extentMax.y + kCollisionQueryPad;
+    box[1][2] = self->pos.z + self->extentMax.z + kCollisionQueryPad;
 
-    node = QueryCollisionTreeRange(g_scene->poolNodeListHead, boxMin, boxMax, 4);
+    node = QueryCollisionTreeRange(g_scene->poolNodeListHead, box[0], box[1], 4);
     if (node == NULL) {
         return 0;
     }
@@ -655,7 +660,7 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
 /**
  * @note Address: 0x800B6FE0
  * @note Size: 0x348
- * @note Match: 97.66% (fuzzy)
+ * @note Match: 99.88% (fuzzy)
  *
  * Collects every `Actor` within `threshold` of the segment from
  * `actor`'s own cached position (`actor+0x38`, the same AABB-shaped
@@ -702,25 +707,25 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
  * `resultNext`) and continues to the next candidate (no early return -
  * every matching candidate in the queried box is collected).
  *
- * NonMatching: register allocation.
+ * NonMatching: retail loads kSweepTwo into f0 and the minimum extent into
+ * f1 (ours the other way round).
  */
 Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
     f32 pad = kSweepTwo * threshold;
-    f32 boxMax[3];
-    f32 boxMin[3];
+    f32 box[2][3];
     Actor *node;
     Actor *result;
     Mtx44 mtx;
     SweepQueryContext record;
 
-    boxMin[0] = actor->pos.x + actor->extentMin.x - pad;
-    boxMin[1] = actor->pos.y + actor->extentMin.y - pad;
-    boxMin[2] = actor->pos.z + actor->extentMin.z - pad;
-    boxMax[0] = actor->pos.x + actor->extentMax.x + pad;
-    boxMax[1] = actor->pos.y + actor->extentMax.y + pad;
-    boxMax[2] = actor->pos.z + actor->extentMax.z + pad;
+    box[0][0] = actor->pos.x + actor->extentMin.x - pad;
+    box[0][1] = actor->pos.y + actor->extentMin.y - pad;
+    box[0][2] = actor->pos.z + actor->extentMin.z - pad;
+    box[1][0] = actor->pos.x + actor->extentMax.x + pad;
+    box[1][1] = actor->pos.y + actor->extentMax.y + pad;
+    box[1][2] = actor->pos.z + actor->extentMax.z + pad;
 
-    node = QueryCollisionTreeRange(g_scene->poolNodeListHead, boxMin, boxMax, 0x104);
+    node = QueryCollisionTreeRange(g_scene->poolNodeListHead, box[0], box[1], 0x104);
     if (node == NULL) {
         return NULL;
     }
@@ -938,7 +943,7 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
 /**
  * @note Address: 0x800B66E0
  * @note Size: 0x32C
- * @note Match: 94.26% (fuzzy)
+ * @note Match: 95.66% (fuzzy)
  *
  * Tests a segment (`record`'s own cached `self`/`other` positions,
  * `posA`/`posB` - see game/ResolveActorSweepCollision.c's own doc
@@ -978,39 +983,26 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
  * `(extentMin.y, extentMax.y)`.
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed.
- * NonMatching: the cap-plane crossings go through CrossesCapPlane (the
- * same plane-as-4-floats form as game/TestVerticalProbeVsActor.c),
- * with SubVec/ScaleAddVec/DotVec for the delta, hit point and |posB|^2.
- * threshold/topBand are read after the setup calls and posA/posB are
- * addressed off `record` at every use, as retail does. The Y bounds of the
- * final containment test are inclusive. Remaining gap: stack frame layout
- * (retail overlaps the plane and hit temporaries) and instruction
- * scheduling around the early-out.
+ * The Y bounds of the final containment test are inclusive.
  *
- * Found and fixed a real bug while landing this: game/TestPointVsActor.c's
- * own local `record` scratch buffer was undersized (0x1c bytes) for what
- * this function actually writes into it (posA/posB at +0xb8..+0xcf).
+ * NonMatching: retail loads the end point's height before the threshold,
+ * and the floating-point temporaries are numbered differently.
  */
 s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
     Actor *n = (Actor *) node;
     AlignedMtx44 mtx;
     f32 threshold;
-    f32 topBand;
     f32 radiusPlusThresh;
     f32 radiusSq;
-    Vec delta;
     Vec hit;
+    Vec delta;
+    Plane plane;
 
     BuildNodeWorldToLocalMtx(mtx.m, node);
     TransformPoints(mtx.m, rec->transformedPoints, rec->srcPoints, 2);
 
-    /* threshold/topBand deliberately read fresh here, AFTER the 2 setup
-     * calls above, and posA/posB addressed directly off `rec` at every
-     * use rather than through pointer locals, as retail does. */
     threshold = rec->threshold;
-    topBand = n->extentMax.y - kCapBandSlack;
-
-    if (((rec->transformedPoints[1].y - threshold) > topBand && (rec->transformedPoints[0].y - threshold) > topBand) ||
+    if (((rec->transformedPoints[1].y - threshold) > n->extentMax.y - kCapBandSlack && (rec->transformedPoints[0].y - threshold) > n->extentMax.y - kCapBandSlack) ||
         ((rec->transformedPoints[1].y + threshold) < n->extentMin.y && (rec->transformedPoints[0].y + threshold) < n->extentMin.y)) {
         return 0;
     }
@@ -1020,13 +1012,13 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
 
     radiusSq = radiusPlusThresh * radiusPlusThresh;
 
-    if (CrossesCapPlane(kSegmentIntersectOne, -n->extentMax.y, &delta, &rec->transformedPoints[0], &hit) &&
-        (hit.x * hit.x + hit.z * hit.z) < radiusSq) {
+    if (CrossesCapPlane(&plane, kSegmentIntersectOne, -n->extentMax.y, &delta, &rec->transformedPoints[0], &hit) &&
+        LengthSqXZ(hit.x, hit.z) < radiusSq) {
         return 1;
     }
 
-    if (CrossesCapPlane(kBottomCapNormalY, n->extentMin.y, &delta, &rec->transformedPoints[0], &hit) &&
-        (hit.x * hit.x + hit.z * hit.z) < radiusSq) {
+    if (CrossesCapPlane(&plane, kBottomCapNormalY, n->extentMin.y, &delta, &rec->transformedPoints[0], &hit) &&
+        LengthSqXZ(hit.x, hit.z) < radiusSq) {
         return 1;
     }
 
@@ -1190,13 +1182,6 @@ s32 TestAabbAgainstFrustum(Actor *a, Vec *b) {
 /* Whether the edge from `a` to `b` (in a capsule's frame) comes within
  * `radiusSq` (squared) of the capsule's axis in XZ. An edge wholly below
  * `bottom` or wholly above `top` never does. */
-/* x * x + z * z. */
-static inline f32 LengthSqXZ(f32 x, f32 z) {
-    f32 sum = x * x;
-
-    return z * z + sum;
-}
-
 static inline BOOL EdgeNearAxisXZ(Vec *a, Vec *b, f32 bottom, f32 top, f32 radiusSq) {
     Vec delta;
     f32 lenSq;
@@ -1620,7 +1605,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
 /**
  * @note Address: 0x800B5268
  * @note Size: 0x40C
- * @note Match: 91.05% (fuzzy)
+ * @note Match: 92.65% (fuzzy)
  *
  * The per-actor collision-resolution driver: queries game/QueryCollisionTreeRange.c's
  * octree ONCE for every node overlapping `self`'s own AABB (`self`'s position
@@ -1715,7 +1700,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     f32 sentinel;
     Actor *selfRec = (Actor *) self;
     Vec *otherRec = other;
-    f32 qMin[3], qMax[3];
+    f32 box[2][3];
     SweepQueryContext sweep;
     void *head;
     u8 initScratch[0x40];
@@ -1731,14 +1716,14 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     f32 *contact;
     u32 skipMask;
 
-    qMin[0] = selfRec->pos.x + selfRec->extentMin.x - kCollisionQueryPad;
-    qMin[1] = selfRec->pos.y + selfRec->extentMin.y - kCollisionQueryPad;
-    qMin[2] = selfRec->pos.z + selfRec->extentMin.z - kCollisionQueryPad;
-    qMax[0] = selfRec->pos.x + selfRec->extentMax.x + kCollisionQueryPad;
-    qMax[1] = selfRec->pos.y + selfRec->extentMax.y + kCollisionQueryPad;
-    qMax[2] = selfRec->pos.z + selfRec->extentMax.z + kCollisionQueryPad;
+    box[0][0] = selfRec->pos.x + selfRec->extentMin.x - kCollisionQueryPad;
+    box[0][1] = selfRec->pos.y + selfRec->extentMin.y - kCollisionQueryPad;
+    box[0][2] = selfRec->pos.z + selfRec->extentMin.z - kCollisionQueryPad;
+    box[1][0] = selfRec->pos.x + selfRec->extentMax.x + kCollisionQueryPad;
+    box[1][1] = selfRec->pos.y + selfRec->extentMax.y + kCollisionQueryPad;
+    box[1][2] = selfRec->pos.z + selfRec->extentMax.z + kCollisionQueryPad;
 
-    head = QueryCollisionTreeRange(g_scene->poolNodeListHead, qMin, qMax, 4);
+    head = QueryCollisionTreeRange(g_scene->poolNodeListHead, box[0], box[1], 4);
     if (head == NULL) {
         return 0;
     }
@@ -1914,7 +1899,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
 /**
  * @note Address: 0x800B504C
  * @note Size: 0x21C
- * @note Match: 94.03% (fuzzy)
+ * @note Match: 96.44% (fuzzy)
  *
  * Adjacent to the previously-unclaimed 33-function cluster. Queries
  * game/QueryCollisionTreeRange.c's octree AABB range search around `pos` (a `radius`-
@@ -1949,25 +1934,24 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
  * Each sign test reads the float's raw bit pattern as `s32`
  * (`*(s32 *) &x < 0`), which compiles to retail's integer `cmpwi`.
  *
- * NonMatching: retail keeps `outNode` in r31 and `outValue` in r30 (ours
- * the other way round), builds the address of `qMax` through r0 and
- * stores the query box in a different order.
+ * NonMatching: retail stores the query box's minimum heights before its
+ * maximum ones and numbers the floating-point temporaries differently.
  */
 s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outNode, f32 radius) {
     f32 *pos = (f32 *) arg1;
-    f32 qMax[3], qMin[3];
+    f32 box[2][3];
     void *list;
     f32 best;
     f32 bestValue;
 
-    qMin[0] = pos[0] - radius;
-    qMax[0] = pos[0] + radius;
-    qMin[1] = (pos[1] - radius) - kSteppableQueryPadY;
-    qMax[1] = kSteppableQueryPadY + (pos[1] + radius);
-    qMin[2] = pos[2] - radius;
-    qMax[2] = pos[2] + radius;
+    box[0][0] = pos[0] - radius;
+    box[1][0] = pos[0] + radius;
+    box[0][1] = (pos[1] - radius) - kSteppableQueryPadY;
+    box[1][1] = kSteppableQueryPadY + (pos[1] + radius);
+    box[0][2] = pos[2] - radius;
+    box[1][2] = pos[2] + radius;
 
-    list = QueryCollisionTreeRange(g_scene->poolNodeListHead, qMin, qMax, 0x104);
+    list = QueryCollisionTreeRange(g_scene->poolNodeListHead, box[0], box[1], 0x104);
     if (list == NULL) {
         return 0;
     }
@@ -2742,7 +2726,7 @@ s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *b, ShapeRecord *shape) {
 /**
  * @note Address: 0x800B3768
  * @note Size: 0x4DC
- * @note Match: 95.67% (fuzzy)
+ * @note Match: 96.50% (fuzzy)
  *
  * The capsule kind of PushSweepEndOutOfNode: a vertical cylinder with flat
  * caps at the node's local extentMax.y and extentMin.y, its radius from the
@@ -2771,7 +2755,6 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
     Vec delta;
     Plane plane;
     f32 threshold;
-    f32 topBand;
     f32 reach;
     f32 reachSq;
     f32 lenSq;
@@ -2779,8 +2762,7 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
     BuildNodeWorldToLocalMtx(worldToLocal.m, node);
     TransformPoints(worldToLocal.m, ctx->transformedPoints, ctx->srcPoints, 2);
     threshold = ctx->threshold;
-    topBand = node->extentMax.y - kCapBandSlack;
-    if (((ctx->transformedPoints[1].y - threshold) > topBand && (ctx->transformedPoints[0].y - threshold) > topBand)
+    if (((ctx->transformedPoints[1].y - threshold) > node->extentMax.y - kCapBandSlack && (ctx->transformedPoints[0].y - threshold) > node->extentMax.y - kCapBandSlack)
         || ((ctx->transformedPoints[1].y + threshold) < node->extentMin.y
             && (ctx->transformedPoints[0].y + threshold) < node->extentMin.y)) {
         return 0;
@@ -2790,13 +2772,13 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
     reachSq = reach * reach;
     if (DotVec(&delta, &delta) > kSegmentIntersectEpsilon) {
         MakeCapPlane(&plane, kSegmentIntersectOne, -node->extentMax.y);
-        if (CrossesPlane(&plane, &delta, &ctx->transformedPoints[0], &hit) && (hit.x * hit.x + hit.z * hit.z) < reachSq) {
+        if (CrossesPlane(&plane, &delta, &ctx->transformedPoints[0], &hit) && LengthSqXZ(hit.x, hit.z) < reachSq) {
             ScaleVec(&ctx->delta, &plane.normal,
                      kSweepTwo * -(plane.d + DotVec(&plane.normal, &ctx->transformedPoints[1])));
             return 1;
         }
         MakeCapPlane(&plane, kBottomCapNormalY, node->extentMin.y);
-        if (CrossesPlane(&plane, &delta, &ctx->transformedPoints[0], &hit) && (hit.x * hit.x + hit.z * hit.z) < reachSq) {
+        if (CrossesPlane(&plane, &delta, &ctx->transformedPoints[0], &hit) && LengthSqXZ(hit.x, hit.z) < reachSq) {
             ScaleVec(&ctx->delta, &plane.normal,
                      kSweepTwo * -(plane.d + DotVec(&plane.normal, &ctx->transformedPoints[1])));
             return 1;
@@ -2973,7 +2955,7 @@ s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *verti
 /**
  * @note Address: 0x800B2F74
  * @note Size: 0x12C
- * @note Match: 95.24% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sweeps `actor` from its position to `target` against the faces of
  * `node`'s collision face mesh (ShapeFaceMesh: face normals follow the
@@ -2985,7 +2967,6 @@ s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *verti
 s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target, Vec *hitPosOut, f32 threshold) {
     Scene *mgr = g_scene;
     SweepQueryContext record;
-    s32 i;
     u16 idx;
     u16 vertexCount;
     u16 normalCount;
@@ -2993,6 +2974,7 @@ s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target,
     Vec *normal;
     u16 *face;
     Vec *vertices;
+    s32 i;
     s32 found = 0;
 
     record.self = actor;
@@ -3007,7 +2989,7 @@ s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target,
     vertexCount = shape->faceMesh.vertexCount;
     normalCount = shape->faceMesh.normalCount;
     normal = vertices + vertexCount;
-    face = (u16 *) (normal + normalCount);
+    face = (u16 *) (vertices + vertexCount + normalCount);
 
     for (i = 0; i < shape->faceMesh.faceCount; i++) {
         if (TestSweepVsFacePlaneAndPolygon(&record, face, vertices, normal) != 0) {
@@ -3016,11 +2998,8 @@ s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target,
             record.srcPoints[1] = *hitPosOut;
         }
 
-        {
-            u16 len = *face;
-            normal++;
-            face += len + 1;
-        }
+        face += *face + 1;
+        normal++;
     }
 
     return found;
