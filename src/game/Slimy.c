@@ -546,7 +546,7 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
 /**
  * @note Address: 0x800363A8
  * @note Size: 0x40C
- * @note Match: 99.58% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * State handler of TickSlimy: while the level has a player and no
  * input lock, tests whether the player is within a flat radius that depends
@@ -554,6 +554,7 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
  * for the second test that turns `actor` towards the player (state 12).
  */
 void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
+    RenderSlotExtraData *heldExtra;
     Actor *player = g_levelData->player;
 
     if (player != NULL && !(g_levelData->flags & 0x820)) {
@@ -575,10 +576,10 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
             f32 dx = actor->pos.x - player->pos.x;
             f32 dz = actor->pos.z - player->pos.z;
             f32 inv = FastInvSqrt(dx * dx + dz * dz);
-            RenderSlotExtraData *heldExtra = player->extraData;
 
             body->unk54 = dx * inv;
             body->unk58 = dz * inv;
+            heldExtra = player->extraData;
             actor->param2 = body->frames[0][2];
             heldExtra->pose = 8;
             body->unk02 = 1;
