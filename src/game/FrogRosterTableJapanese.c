@@ -141,3 +141,6 @@ FrogRosterEntry g_frogRosterTableJapanese[15] = {
         "\x83\x75\x81\x5B\x83\x60\x83\x87\x83\x93\x82\xB3\x81\x42",
     },
 };
+
+/* The table of the current language, set by SetLanguageStringTables. */
+FrogRosterEntry *g_activeFrogRosterTable = g_frogRosterTableJapanese;

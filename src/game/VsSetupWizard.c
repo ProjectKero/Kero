@@ -57,9 +57,6 @@
 #include "game/TickApproachIntegratorWidget.h"
 #include "game/MathConstants.h"
 
-#include "game/LanguageStringTables.h"
-
-FrogRosterEntry *g_activeFrogRosterTable = g_frogRosterTableJapanese;
 
 VsSetupWizard *g_vsSetupState;
 

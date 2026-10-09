@@ -369,6 +369,7 @@ game/DrawTimedShapeNode.c:
 game/StockedItemTableJapanese.c:
 	.rodata     start:0x80149F00 end:0x8014A290
 	.data       start:0x8016B698 end:0x8016B738
+	.sdata      start:0x8029BD20 end:0x8029BD28
 	.sdata2     start:0x8029DC98 end:0x8029DCC0
 
 game/FreeType3ActorExtraDataResources.c:
@@ -518,6 +519,7 @@ game/Target.c:
 game/FrogRosterTableJapanese.c:
 	.rodata     start:0x8014A2F8 end:0x8014A720
 	.data       start:0x8016C938 end:0x8016C9B0
+	.sdata      start:0x8029BD50 end:0x8029BD58
 	.sdata2     start:0x8029E128 end:0x8029E140
 
 game/SetCurrentActorContext.c:
@@ -607,7 +609,6 @@ game/VsSetupWizard.c:
 	.text       start:0x8007D718 end:0x80081D94
 	.rodata     start:0x8014A740 end:0x8014A8B0
 	.data       start:0x8016CF90 end:0x8016D680
-	.sdata      start:0x8029BD50 end:0x8029BD58
 	.sbss       start:0x8029C100 end:0x8029C108
 	.sdata2     start:0x8029E3C8 end:0x8029E4E8
 
