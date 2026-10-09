@@ -6023,7 +6023,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
 /**
  * @note Address: 0x80011DD0
  * @note Size: 0x34C
- * @note Match: 96.39% (fuzzy)
+ * @note Match: 97.41% (fuzzy)
  *
  * How far along the actor's facing (rot[2]) the ground stays under it, as a
  * fraction of `reach`: the distance runs from its movement kind's distance
@@ -6035,17 +6035,17 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
  * bisection ran.
  */
 s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, f32 reach) {
-    GroundProbe probe;
-    f32 nearest;
-    f32 limit;
-    f32 span;
-    f32 fraction;
-    f32 step;
     f32 distance;
-    s32 bits;
     s32 found;
+    f32 step;
+    f32 nearest;
     OctreeRoot *root;
+    f32 span;
+    f32 limit;
     s32 i;
+    s32 bits;
+    f32 fraction;
+    GroundProbe probe;
 
     limit = g_frogKindMovementParams[extra->modelKind].unk08;
     span = reach + limit;
