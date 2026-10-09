@@ -86,6 +86,15 @@ cosmetic - see "Why fuse".
    plus `obj/` vs `src/` via `rawdiff`, plus unchanged `report.json`
    values for the unit. Also check **function length**, not just diff
    count (see over-inlining below).
+9. **Verify data per unit, not just the DOL hash.** A NonMatching unit
+   links retail's own object, so `build.sha1` passes whatever its source
+   does. Refresh the fused unit's `symbols.txt` names for its data
+   sections, then compare each unit's `matched_data` with the old units'
+   sum. A shortfall can be a real TU boundary: each TU's `.data` starts
+   8-aligned, so a 4-byte gap in retail's `.data` (an object at +0x88
+   where the fused file puts it at +0x84) marks where one file ended.
+   Example: the script natives split into KeroNatives.c and
+   GimmickNatives.c at 0x80167D18.
 
 ## Over-inlining after a merge
 
@@ -99,6 +108,11 @@ size, with a cascading diff. Fix: wrap the CALLERS in
 which would also disable its own required internal inlining. If one
 function needs both at once, document it as an open residual rather than
 forcing a bad trade-off.
+
+Under deferred codegen a helper defined anywhere in the TU can be
+inlined, so new inlining after a fusion is also a hint that the run spans
+two retail files. It is only a hint (see the `ASSERTMSG` explanation
+above); prefer data evidence before splitting a run.
 
 ## One straggler shouldn't hide a verified file
 

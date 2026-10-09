@@ -21,7 +21,7 @@
 #include "game/GetActorType13ExtraDataSize.h"
 #include "game/Scene.h"
 
-#include "game/KeroNatives_8002C040.h"
+#include "game/GimmickNatives.h"
 #include "game/TransformPoints.h"
 #include "game/GroundHeightProbes.h"
 #include "game/OctreeCollision.h"

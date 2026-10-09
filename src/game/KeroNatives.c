@@ -1,3 +1,9 @@
+/* Script natives: game flow, actors, scenes and the other core operations
+ * the course scripts call. */
+#include <dolphin/types.h>
+#include "game/KeroVM.h"
+#include "game/StrokePlay.h"
+#include "game/KeroNatives.h"
 #include <stddef.h>
 #include "game/BitArray.h"
 #include "game/MotionNodeState.h"
@@ -11,12 +17,10 @@
 #include "game/ParticleTasks.h"
 #include "game/BonusBubbleExtraData.h"
 #include "game/ActorCode.h"
-#include <dolphin/types.h>
 #include "game/EndingState.h"
 #include "game/Ending.h"
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
-#include "game/KeroVM.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
@@ -31,7 +35,6 @@
 #include "game/Vec3Math.h"
 #include "game/UnitAxes.h"
 #include "game/SetAnimChannelNodeFlag.h"
-#include "game/KeroNatives_80025B9C.h"
 #include "game/SceneLightResource.h"
 #include "game/SaveSlotState.h"
 #include "game/SetUnlockFlag.h"
@@ -84,7 +87,7 @@
 #include "game/QuatToMtx44.h"
 #include "game/ActorTreeOps.h"
 #include "game/ActorType8ExtraData.h"
-#include "game/KeroNatives_8002C040.h"
+#include "game/GimmickNatives.h"
 #include "game/ShapeSkinning.h"
 #include "game/MergeAabbTreeRecursive.h"
 #include "game/DolphinRuntimeState.h"
@@ -97,7 +100,6 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/ResourceSlotTable.h"
 #include "game/FadeState.h"
-#include "game/StrokePlay.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/Color4f.h"
@@ -105,13 +107,19 @@
 #include "game/PsVec.h"
 #include "game/MathConstants.h"
 #include <float.h>
+#include "game/ActorMovement.h"
+
 
 extern s8 g_resultsListLanguageOffset[4];
+
+
 
 typedef struct {
     u16 high10 : 10;
     u16 low6 : 6;
 } PackedField1A;
+
+
 
 /**
  * @note Address: 0x80029E5C
@@ -128,7 +136,23 @@ typedef struct {
     u8 pad1[0x42C - 0x104 - 4];
 } OwnerArrayElement;
 
+
+
 extern u8 g_scriptCounter;
+
+/**
+ * @note Address: 0x8002A34C
+ * @note Size: 0xC
+ * @note Match: 100% (fuzzy)
+ *
+ * Real first arg (r3) is dead - stores the s32 at `end`-4 (a stack- relative
+ * request block field like OpAddActorCode1CLaunch' own trailing-field
+ * pattern) into g_useEventTick, truncated to a byte.
+ */
+void OpStoreEventStateByte(KeroFiber *unused, void *endRaw) {
+    u8 *end = (u8 *) endRaw;
+    g_useEventTick = (u8) *(s32 *) (end - 4);
+}
 
 /* The script reads a float result as its bits; retail moves them through
  * memory. */
@@ -4436,4 +4460,40 @@ void OpSpawnActorFromDirectionVector(KeroFiber *record, void *stack) {
             SetSceneCameraLookAt(&newActor->camera, &newActor->camera.eye, &newActor->lookTarget, &g_unitAxes[1]);
         }
     }
+}
+
+/**
+ * @note Address: 0x80025B74
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ *
+ * Part of a large batch-mined cluster (37 instances found this pass)
+ * sharing an identical shape: forwards 2 stack values to a 2-arg
+ * target. Reached only through g_keroNatives (the 508-entry
+ * actor-init dispatch table) - `stack` is confirmed (via fn_80134E70's
+ * own disasm, see game/KeroVM.h) to be a pointer into the
+ * dispatching KeroFiber's own stack[] array, not an
+ * independent pointer. Target function not independently landed/verified.
+ */
+void OpFireActorMovementEvent(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    SetMovementPose((Actor *) stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x80025B60
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ *
+ * Reached only through g_keroNatives - `dest`/`stack` are
+ * the real record/stack pair. Reads `stack[-1]`'s own extra-data
+ * buffer (`+0x74`, same field game/AllocExtraBuffer.c manages) and
+ * forwards its `+0x7A` byte (the same offset game/SetTargetIdAndFlag.c
+ * writes) into `dest->result`.
+ */
+void OpGetActorPose(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    Actor *actor = (Actor *) stack[-1];
+    void *extraData = actor->extraData;
+    dest->result = *((u8 *) extraData + 0x7A);
 }

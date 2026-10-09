@@ -1,10 +1,163 @@
-#ifndef GAME_KERONATIVES_8002C040_H
-#define GAME_KERONATIVES_8002C040_H
+#ifndef GAME_GIMMICKNATIVES_H
+#define GAME_GIMMICKNATIVES_H
 
 #include <dolphin/types.h>
+#include "game/KeroVM.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/KeroVM.h"
+
+void OpGetStrokePlayGrade(KeroFiber *dest, void *stackRaw);
+void OpGetStrokePlayThrowKind(KeroFiber *dest, void *stack);
+void OpSetStrokePlayThrowKind(KeroFiber *unused, void *ctx);
+void OpUnlockByte0x156(KeroFiber *dest, void *stack);
+void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack);
+void OpStartNewGameSetup(KeroFiber *dest, void *stack);
+void OpStartNewGameSetupWithSeed(KeroFiber *dest, void *stack);
+void OpInitDirtClod(KeroFiber *dest, void *stackRaw);
+void OpCheckMusicEnabled(KeroFiber *dest, void *stack);
+
+void RequestBottleCapTransition(KeroFiber *record, void *stack);
+
+void OpInitActorSubStateType3(KeroFiber *dest, void *stackRaw);
+void OpApplyActorInitValue35(KeroFiber *unused, void *ctx);
+void OpSetActorExtraDataByteFlag0x10(KeroFiber *unused, void *ctx);
+void OpSpawnPositionedEmitter(KeroFiber *dest, void *stackRaw);
+
+void RequestVsSetupTransition(KeroFiber *record, void *stack);
+
+void OpRequestScorecardTransition(KeroFiber *record, void *stack);
+
+void RequestScorecardTransition(KeroFiber *record, void *stack);
+
+/* Event ops on SaveSlotData.frogGrowth. */
+void OpGrowFrogs(KeroFiber *record, void *stack);
+
+void OpSetFrogGrowth3(KeroFiber *record, void *stack);
+void OpSetFrogGrowth1(KeroFiber *record, void *stack);
+
+void OpGivePlayerItem(KeroFiber *record, void *stack);
+void OpAddItemToInventory(KeroFiber *record, void *stack);
+void OpGetLastThrownItem(KeroFiber *dest, void *stackRaw);
+
+void OpSetPlayerPendingItem(KeroFiber *owner, void *stack);
+
+void OpPreloadMusicTrack(KeroFiber *unused, void *ctx);
+void OpSetMusicStreamVolumeRamp(KeroFiber *dest, void *stackRaw);
+
+void AlsoForwardToSetDebugFlagByte0x4(KeroFiber *record, void *stack);
+
+void OpPlayStreamTrack(KeroFiber *record, void *stack);
+
+void RequestGashaponTransition(KeroFiber *record, void *stack);
+
+void OpGetTimingPressError(KeroFiber *dest, void *stackRaw);
+void OpStopTimingCountdown(KeroFiber *unused, void *ctx);
+void OpSetTimingCountdownStep(KeroFiber *dest, void *stackRaw);
+void OpStartTimingCountdown(KeroFiber *unused, void *ctx);
+void OpApplyCustomizationEntry(KeroFiber *dest, void *stackRaw);
+
+void RequestSoundTestTransition(KeroFiber *record, void *stack);
+
+void OpResetConfigThreshold(KeroFiber *unused, void *ctx);
+void OpSetConfigStateWord(KeroFiber *dest, void *stackRaw);
+void OpGetConfigStateWord(KeroFiber *dest, void *stackRaw);
+void OpResetConfigStateByte(KeroFiber *unused, void *ctx);
+void OpGetConfigStateWord0x4(KeroFiber *dest, void *stackRaw);
+void OpResetConfigState(KeroFiber *dest, void *stackRaw);
+
+void RequestShopTransition(KeroFiber *record, void *stack);
+
+void RequestPicwickTransition(KeroFiber *record, void *stack);
+
+void OpSetScenePositionFromRotatedOffset(KeroFiber *record, void *stack);
+void OpSpawnActorExtended1(KeroFiber *record, void *stack);
+void OpSoundParams4(KeroFiber *dest, void *stackRaw);
+void OpSpawnActorWithColor1(KeroFiber *dest, void *stackRaw);
+void OpSoundParams3(KeroFiber *dest, void *stackRaw);
+void OpSpawnPositionedSfxActor(KeroFiber *record, void *stack);
+void OpSpawnPositionedSfxEmitterActor(KeroFiber *dest, void *stackRaw);
+void OpSpawnSfxActor(KeroFiber *record, void *stack);
+void OpSpawnSfxEmitterActor(KeroFiber *dest, void *stackRaw);
+void OpPlaySfxAtActorOffsetA(KeroFiber *record, void *stack);
+void OpPlaySfxAtActorOffsetB(KeroFiber *record, void *stack);
+void OpPlaySfxAtActorA(KeroFiber *record, void *stack);
+void OpPlaySfxAtActorB(KeroFiber *record, void *stack);
+void OpSetSfxChorus(KeroFiber *dest, void *stackRaw);
+void OpSetSfxReverb(KeroFiber *dest, void *stackRaw);
+void OpSetSfxModulation(KeroFiber *dest, void *stackRaw);
+void OpSetSfxPitchBend(KeroFiber *dest, void *stackRaw);
+void OpSetSfxSurroundPanning(KeroFiber *dest, void *stackRaw);
+void OpSetSfxPanning(KeroFiber *dest, void *stackRaw);
+void OpSetSfxVolume(KeroFiber *dest, void *stackRaw);
+void OpSwappedToInvokeSoundFnWithCriticalSection(KeroFiber *dest, void *stackRaw);
+void OpPlaySfxPanned(KeroFiber *dest, void *stackRaw);
+void OpStartSfx(KeroFiber *dest, void *stackRaw);
+void OpPlayUISound(KeroFiber *unused, void *ctx);
+void OpKeyOffSfxVoice(KeroFiber *unused, void *ctx);
+void OpRemoveSoundListener(KeroFiber *record, void *stack);
+void OpAttachType8ControllerActor(KeroFiber *dest, void *stackRaw);
+void OpHitSnake(KeroFiber *dest, void *stackRaw);
+void OpSetFrogTeleporterTextures(KeroFiber *dest, void *stackRaw);
+void OpSetFrogTeleporterLaunchSpread(KeroFiber *dest, void *stackRaw);
+void OpHitFrogTeleporter(KeroFiber *dest, void *stackRaw);
+void OpSetFrogTeleporterOrbitRadius(KeroFiber *record, void *stack);
+void OpSetFrogTeleporterLaunch(KeroFiber *dest, void *stackRaw);
+void OpDecrementActorCounterByte0x1E_2(KeroFiber *unused, void *ctx);
+void OpIncrementActorCounterByte0x1E_2(KeroFiber *unused, void *ctx);
+void OpInitFrogTeleporter(KeroFiber *dest, void *stackRaw);
+void OpReleaseActorTree(KeroFiber *dest, void *stackRaw);
+void OpSetNumberPopupMode(KeroFiber *dest, void *stackRaw);
+void OpSpawnNumberPopup(KeroFiber *dest, void *stackRaw);
+void OpSpawnActorCode0F(KeroFiber *dest, void *stackRaw);
+void OpSetSnakeLaunch(KeroFiber *dest, void *stackRaw);
+void OpDecrementActorCounterByte0x1D_3(KeroFiber *unused, void *ctx);
+void OpIncrementActorCounterByte0x1D_3(KeroFiber *unused, void *ctx);
+void OpInitSnake(KeroFiber *dest, void *stackRaw);
+
+void OpEmpty374(KeroFiber *record, void *stack);
+void OpEmpty373(KeroFiber *record, void *stack);
+void OpEmpty368(KeroFiber *record, void *stack);
+
+void OpDecrementActorCounterByte0x1D_4(KeroFiber *unused, void *ctx);
+void OpIncrementActorCounterByte0x1D_4(KeroFiber *unused, void *ctx);
+void OpSpawnActorCopy(KeroFiber *dest, void *stackRaw);
+void OpSpawnActorCode0FWithTextures(KeroFiber *dest, void *stackRaw);
+void OpSpawnScaledActorCopy(KeroFiber *dest, void *stackRaw);
+void OpDecrementActorCounterByte0x1E_1(KeroFiber *unused, void *ctx);
+void OpIncrementActorCounterByte0x1E_1(KeroFiber *unused, void *ctx);
+void OpInitCloud(KeroFiber *dest, void *stackRaw);
+void OpSetActorSubStateAnglesAt0x44(KeroFiber *dest, void *stackRaw);
+void OpSetProjectileVelocity(KeroFiber *dest, void *stackRaw);
+void OpSpawnSmushyEmitter(KeroFiber *dest, void *stackRaw);
+void OpDecrementActorCounterByte0x1D_2(KeroFiber *unused, void *ctx);
+void OpIncrementActorCounterByte0x1D_2(KeroFiber *unused, void *ctx);
+void OpInitSmushy(KeroFiber *dest, void *stackRaw);
+
+void OpCopyActorSubStateField0x14(KeroFiber *unused, void *endRaw);
+
+void OpSpawnMeshParticleBurstActor(KeroFiber *dest, void *stackRaw);
+void OpSetParticleRotateHook(KeroFiber *dest, void *stackRaw);
+void OpSetActorSubStateAnglesAt0x80(KeroFiber *dest, void *stackRaw);
+
+void OpAddActorCode1CLaunch(KeroFiber *unused, void *endRaw);
+
+void OpDecrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx);
+void OpIncrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx);
+void OpInitBlizzardMonster(KeroFiber *dest, void *stackRaw);
+void OpSetSlimyBounceSpeed(KeroFiber *record, void *stack);
+
+void OpSetSlimyLaunchParams(KeroFiber *unused, void *ctx);
+
+void OpIsSlimyInSecondPose(KeroFiber *dest, void *stackRaw);
+void OpAnimateSlimyToSecondPose(KeroFiber *unused, void *ctx);
+void OpAnimateSlimyToFirstPose(KeroFiber *unused, void *ctx);
+void OpDecrementActorCounterByte0x1D_1(KeroFiber *unused, void *ctx);
+void OpIncrementActorCounterByte0x1D_1(KeroFiber *unused, void *ctx);
+void OpInitSlimy(KeroFiber *dest, void *stackRaw);
+void OpCountActorChainLength(KeroFiber *dest, void *stackRaw);
+void OpSetTinyTeeLaunchSpread(KeroFiber *dest, void *stackRaw);
+
+void OpAimTinyTeeLaunch(KeroFiber *unused, void *endRaw);
 
 void OpDecrementActorCounterByte0x32(KeroFiber *unused, void *ctx);
 void OpIncrementActorCounterByte0x32(KeroFiber *unused, void *ctx);
@@ -169,5 +322,14 @@ void OpResetTrailBufferAndComputeScale(KeroFiber *record, void *stack);
 void OpInitFrogLauncher(KeroFiber *record, void *stack);
 void OpInitLilyPad(KeroFiber *dest, void *stackRaw);
 void OpIsSpiderwebPicked(KeroFiber *dest, void *stackRaw);
+
+void OpPlaceActorsAtRandomCandidates(KeroFiber *owner, void *stack);
+void OpPushCandidateActor(KeroFiber *owner, void *stack);
+
+void OpLoadPickedActors(KeroFiber *dest, void *stackRaw);
+void OpInitActorCollisionShapeAndLevelExitCallback(KeroFiber *record, void *stack);
+void OpGetFlyKind(KeroFiber *dest, void *stackRaw);
+void OpInitFly(KeroFiber *record, void *stack);
+void OpSetYawSpinRate(KeroFiber *record, void *stack);
 
 #endif

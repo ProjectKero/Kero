@@ -31,7 +31,7 @@
 #include "game/PlayUISound.h"
 #include "game/ShapeSkinning.h"
 #include "game/SaveSlotState.h"
-#include "game/KeroNatives_80025B9C.h"
+#include "game/KeroNatives.h"
 #include "game/GetItemPurchaseCount.h"
 #include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"

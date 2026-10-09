@@ -1,10 +1,15 @@
-#ifndef GAME_KERONATIVES_80025B9C_H
-#define GAME_KERONATIVES_80025B9C_H
+#ifndef GAME_KERONATIVES_H
+#define GAME_KERONATIVES_H
 
 #include <dolphin/types.h>
+#include "game/KeroVM.h"
 #include "game/ParticleTask.h"
 #include "game/ParticleTemplate.h"
-#include "game/KeroVM.h"
+#include "game/StrokePlay.h"
+
+void OpGetActorPose(KeroFiber *dest, void *stackRaw);
+
+void OpFireActorMovementEvent(KeroFiber *dest, void *stackRaw);
 
 void OpSpawnActorFromDirectionVector(KeroFiber *record, void *stack);
 void OpSetActorAnimChannelNodeFlag(KeroFiber *record, void *stack);
@@ -210,5 +215,7 @@ void OpSetStrokePlayRampGate(KeroFiber *unused, void *ctx);
 void OpCounterByte0x141(KeroFiber *dest, void *stack);
 void OpIncrementCounterByte0x141(KeroFiber *record, void *stack);
 void OpResetCounterByte0x141(KeroFiber *record, void *stack);
+
+void OpStoreEventStateByte(KeroFiber *unused, void *endRaw);
 
 #endif

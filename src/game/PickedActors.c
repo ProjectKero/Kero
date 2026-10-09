@@ -28,7 +28,7 @@
 #include "game/ShapeRecord.h"
 #include "game/SpiderwebExtraData.h"
 #include "game/KeroVM.h"
-#include "game/KeroNatives_80025B9C.h"
+#include "game/KeroNatives.h"
 #include "game/fabsf.h"
 
 

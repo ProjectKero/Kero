@@ -1,8 +1,15 @@
-#include "game/ActorTreeOps.h"
-#include "game/KeroNatives_8002C040.h"
-#include "game/ActorCode.h"
+/* Script natives for the course gimmicks: setup and tuning hooks the
+ * course scripts call for each gimmick and creature. */
 #include <dolphin/types.h>
 #include "game/KeroVM.h"
+#include "game/MotionNodeOps.h"
+#include "game/Fly.h"
+
+#include "game/PickedActors.h"
+#include "game/GimmickNatives.h"
+#include "game/DolphinRuntimeState.h"
+#include "game/ActorTreeOps.h"
+#include "game/ActorCode.h"
 #include "game/FrontEnd.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
@@ -11,7 +18,7 @@
 #include "game/TinyTee.h"
 #include "game/ParticleTasks.h"
 #include "game/ParticleTemplate.h"
-#include "game/KeroNatives_80025B9C.h"
+#include "game/KeroNatives.h"
 #include "game/TypewriterText.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/CameraMatrices.h"
@@ -50,7 +57,6 @@
 #include "game/SetMysterySpaceBobMode.h"
 #include "game/SetMysterySpacePrize.h"
 #include "game/SpawnGimmickModels.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/Ufo.h"
 #include "game/InitTarget.h"
 #include "game/SetCurrentActorContext.h"
@@ -84,11 +90,152 @@
 #include "game/InitMountaintop.h"
 #include "game/Atan2Poly.h"
 #include "game/MotionTrailBuffer.h"
-#include "game/PickedActors.h"
 #include "game/SinCosPoly.h"
 #include "game/MathConstants.h"
+#include "game/Slimy.h"
+#include "game/CountActorChainLength.h"
+#include "game/MeshParticleBurst.h"
+#include "game/Smushy.h"
+#include "game/ActorCounterByte0x1D_4.h"
+#include "game/ActorCode09.h"
+#include "game/SpawnActorCopy.h"
+#include "game/SceneCamera.h"
+#include "game/SfxEmitters.h"
+#include "game/PlayUISound.h"
+#include "game/LevelExitDebugFlagAndSoundThunks.h"
+
+#include "game/InvokeMarkerCallbackD.h"
+#include "game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.h"
+
+#include "game/ForwardTwoValuesHandlerCluster_800CB970.h"
+#include "game/ActorInitValueSecondHopTargets.h"
+
+
+#include "game/ActorCode0C.h"
+#include "game/FrogTeleporter.h"
+#include "game/ReleasePoolNodeTree.h"
+#include "game/ActorCode0F.h"
+#include "game/NumberPopup.h"
+#include "game/SpinMotion.h"
+#include "game/PicwickState.h"
+#include "game/PicwickScreen.h"
+#include "game/ResetConfigThreshold.h"
+#include "game/ResetConfigState.h"
+#include "game/SetConfigStateWord.h"
+#include "game/GetConfigStateWord0x4.h"
+#include "game/SetTimingCountdownStep.h"
+#include "game/StartTimingCountdown.h"
+#include "game/GetTimingPressError.h"
+#include "game/ApplyCustomizationEntry.h"
+#include "game/MusicTracks.h"
+#include "game/ForwardToSetMusicStreamVolumeRamp.h"
+#include "game/GetItemPurchaseCount.h"
+#include "game/SaveSlotState.h"
+#include "game/SeedPreviewTransitionParams.h"
+#include "game/InitActorSubStateType3.h"
+#include "game/SpawnPositionedEmitter.h"
+#include "game/AttractMode.h"
+#include "game/StrokePlay.h"
+#include "game/InitDirtClod.h"
+
 
 extern MotionTrailBuffer g_motionTrailBuffer;
+
+
+/* Padding after the switch table; kept here so the next split starts 8-byte aligned. */
+u32 gap_05_80167D44_data[1] = {
+    0x00000000,
+};
+
+/**
+ * @note Address: 0x8002F2C8
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets actor stack[-2]'s yaw spin rate to stack[-1] degrees
+ * (SetYawSpinRate).
+ */
+void OpSetYawSpinRate(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+
+    SetYawSpinRate((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
+}
+
+/**
+ * @note Address: 0x8002F284
+ * @note Size: 0x44
+ * @note Match: 100% (fuzzy)
+ *
+ * Makes the actor in 1-based render slot stack[-3] a fly of kind stack[-2]
+ * (3 for random), mirrored if stack[-1] (InitFly).
+ */
+void OpInitFly(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+
+    InitFly(g_actorTable[argStack[-3] - 1], argStack[-2], argStack[-1]);
+}
+
+/**
+ * @note Address: 0x8002F250
+ * @note Size: 0x34
+ *
+ * Returns the fly stack[-1]'s kind (GetFlyKind).
+ */
+void OpGetFlyKind(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = GetFlyKind((Actor *) stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002F210
+ * @note Size: 0x40
+ * @note Match: 100% (fuzzy)
+ *
+ * Makes the actor in 1-based render slot stack[-3] a spiderweb trampoline
+ * with radius stack[-2] and launch power stack[-1]
+ * (InitActorCollisionShapeAndLevelExitCallback).
+ */
+void OpInitActorCollisionShapeAndLevelExitCallback(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+
+    InitActorCollisionShapeAndLevelExitCallback(g_actorTable[argStack[-3] - 1], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
+}
+
+/**
+ * @note Address: 0x8002F1E8
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ *
+ * Empties the candidate pool and loads the picked actors from stack[-1]
+ * render slots starting at 1-based slot stack[-2] (LoadPickedActors).
+ */
+void OpLoadPickedActors(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    LoadPickedActors(stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002F1C4
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Adds actor stack[-1] to the candidate pool (PushCandidateActor).
+ */
+void OpPushCandidateActor(KeroFiber *owner, void *stack) {
+    PushCandidateActor(*(Actor **) ((u8 *) stack - 4));
+}
+
+/**
+ * @note Address: 0x8002F1A0
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Moves the next stack[-1] picked actors onto distinct random candidates
+ * (PlaceActorsAtRandomCandidates).
+ */
+void OpPlaceActorsAtRandomCandidates(KeroFiber *owner, void *stack) {
+    PlaceActorsAtRandomCandidates(*(s32 *) ((u8 *) stack - 4));
+}
 
 /* The actor in a script's 1-based actor slot. */
 static inline Actor *ActorInSlot(s32 slot) {
@@ -2882,4 +3029,1950 @@ void OpIncrementActorCounterByte0x32(KeroFiber *unused, void *ctx) {
  */
 void OpDecrementActorCounterByte0x32(KeroFiber *unused, void *ctx) {
     DecrementActorCounterByte0x32(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002C00C
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
+ *
+ * Byte-identical shape to OpAddActorCode1CLaunch
+ * (game/OpAddActorCode1CLaunch.c) at a different target function,
+ * including the dead first arg (r3 unused, real data is in r4).
+ * Reached only through g_keroNatives, entry 264 (no direct
+ * `bl` callers found anywhere else in the project).
+ */
+void OpAimTinyTeeLaunch(KeroFiber *unused, void *endRaw) {
+    u8 *end = (u8 *) endRaw;
+    AimTinyTeeLaunch((void *) *(s32 *) (end - 0x14), *(f32 *) (end - 0x10), *(f32 *) (end - 0xC), *(f32 *) (end - 8), *(f32 *) (end - 4));
+}
+
+/**
+ * @note Address: 0x8002BFDC
+ * @note Size: 0x30
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets the tiny tee stack[-4]'s launch spreads: aim (degrees) stack[-3],
+ * speed stack[-2] and angle (degrees) stack[-1] (SetTinyTeeLaunchSpread).
+ */
+void OpSetTinyTeeLaunchSpread(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    SetTinyTeeLaunchSpread((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002BFA8
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns how many tiny tees are chained after actor stack[-1]
+ * (CountActorChainLength).
+ */
+void OpCountActorChainLength(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = CountActorChainLength((void *) stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002BF50
+ * @note Size: 0x58
+ * @note Match: 100% (fuzzy)
+ *
+ * Makes actor stack[-3] a Slimy (InitSlimy), its shape slots from resource
+ * stack[-2] (past its 4-byte header) and its param stack[-1]; the result
+ * is the actor.
+ */
+void OpInitSlimy(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = (s32) InitSlimy((Actor *) stack[-3], (SlimySlots *) ((u8 *) GetKeroResource(dest->vm, stack[-2]) + 4), stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002BF2C
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Increments the byte at actor stack[-1]'s extraData + 0x1D.
+ */
+void OpIncrementActorCounterByte0x1D_1(KeroFiber *unused, void *ctx) {
+    IncrementActorCounterByte0x1D_1(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002BF08
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
+ */
+void OpDecrementActorCounterByte0x1D_1(KeroFiber *unused, void *ctx) {
+    DecrementActorCounterByte0x1D_1(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002BEE4
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Starts the Slimy stack[-1] animating to its first pose
+ * (AnimateSlimyToFirstPose).
+ */
+void OpAnimateSlimyToFirstPose(KeroFiber *unused, void *ctx) {
+    AnimateSlimyToFirstPose(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002BEC0
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Starts the Slimy stack[-1] animating to its second pose
+ * (AnimateSlimyToSecondPose).
+ */
+void OpAnimateSlimyToSecondPose(KeroFiber *unused, void *ctx) {
+    AnimateSlimyToSecondPose(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002BE8C
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns 1 if the Slimy stack[-1]'s state byte (extraData + 0x1C) is at
+ * least 7, else 0 (IsSlimyInSecondPose).
+ */
+void OpIsSlimyInSecondPose(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = IsSlimyInSecondPose((void *) stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002BE4C
+ * @note Size: 0x40
+ * @note Match: 100% (fuzzy)
+ *
+ * Forwards 8 fields located immediately BEFORE `ctx` (an s32 at -0x20
+ * followed by 7 floats spanning -0x1C..-4, i.e. the 0x20 bytes right before
+ * this pointer) to SetSlimyLaunchParams (still auto-blob passthrough, not
+ * independently landed) - same pattern as OpActivateView. Real
+ * struct/field names unconfirmed - shape (id + 7 floats) suggests a
+ * spawn/transform parameter block.
+ */
+void OpSetSlimyLaunchParams(KeroFiber *unused, void *ctx) {
+    SetSlimyLaunchParams(*(s32 *) ((u8 *) ctx - 0x20),
+                *(f32 *) ((u8 *) ctx - 0x1C),
+                *(f32 *) ((u8 *) ctx - 0x18),
+                *(f32 *) ((u8 *) ctx - 0x14),
+                *(f32 *) ((u8 *) ctx - 0x10),
+                *(f32 *) ((u8 *) ctx - 0xC),
+                *(f32 *) ((u8 *) ctx - 8),
+                *(f32 *) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002BE24
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets the Slimy actor stack[-2]'s body.unk5C to stack[-1]
+ * (SetSlimyBounceSpeed).
+ */
+void OpSetSlimyBounceSpeed(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+
+    SetSlimyBounceSpeed((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
+}
+
+/**
+ * @note Address: 0x8002BDCC
+ * @note Size: 0x58
+ * @note Match: 100% (fuzzy)
+ *
+ * Makes actor stack[-3] the Blizzard Monster (InitBlizzardMonster), its
+ * shape slots from resource stack[-2] (past its 4-byte header) and its
+ * param stack[-1]; the result is the actor.
+ */
+void OpInitBlizzardMonster(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = (s32) InitBlizzardMonster((Actor *) stack[-3], (ActorCode1CSlots *) ((u8 *) GetKeroResource(dest->vm, stack[-2]) + 4), stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002BDA8
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Increments the byte at actor stack[-1]'s extraData + 0x1D.
+ */
+void OpIncrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx) {
+    IncrementActorCounterByte0x1D_5(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002BD84
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
+ */
+void OpDecrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx) {
+    DecrementActorCounterByte0x1D_5(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002BD50
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
+ *
+ * Real first arg (r3) is dead - unpacks 5 trailing fields from a
+ * stack-relative request block ending at `end` (r4; an s32 at -0x14, then 4
+ * f32s at -0x10/-0xC/-8/-4) and forwards them to AddActorCode1CLaunch - same shape as
+ * OpSetSlimyLaunchParams (game/OpSetSlimyLaunchParams.c) and
+ * OpAssignResultsPlaceBanners's cluster. AddActorCode1CLaunch not yet identified.
+ */
+void OpAddActorCode1CLaunch(KeroFiber *unused, void *endRaw) {
+    u8 *end = (u8 *) endRaw;
+    AddActorCode1CLaunch(*(Actor **) (end - 0x14), *(f32 *) (end - 0x10), *(f32 *) (end - 0xC), *(f32 *) (end - 8), *(f32 *) (end - 4));
+}
+
+/**
+ * @note Address: 0x8002BD20
+ * @note Size: 0x30
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets the Blizzard Monster stack[-4]'s launch spreads: aim (degrees)
+ * stack[-3], speed stack[-2] and angle (degrees) stack[-1].
+ */
+void OpSetActorSubStateAnglesAt0x80(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    SetActorSubStateAnglesAt0x80((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002BCF8
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ *
+ * Makes particle task stack[-1] of actor stack[-2] rotate its particles
+ * about the emitter (SetParticleRotateHook).
+ */
+void OpSetParticleRotateHook(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    SetParticleRotateHook((Actor *) stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002BCB4
+ * @note Size: 0x44
+ * @note Match: 100% (fuzzy)
+ *
+ * Shatters actor stack[-5]'s shape into a particle burst
+ * (SpawnMeshParticleBurstActor) with duration, speed, drag and gravity
+ * stack[-4..-1]; the result is the burst actor.
+ */
+void OpSpawnMeshParticleBurstActor(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = (s32) SpawnMeshParticleBurstActor((Actor *) stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002BCA0
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ *
+ * Real first arg (r3) is dead. Copies `end`-4's own +0x14 u16 field into
+ * `end`-8's own +0x14 u16 field (both `end`-4/-8 are direct pointers here,
+ * not a further +0x74 chase).
+ */
+void OpCopyActorSubStateField0x14(KeroFiber *unused, void *endRaw) {
+    u8 *end = (u8 *) endRaw;
+    *(u16 *) (*(u8 **) (end - 8) + 0x14) = *(u16 *) (*(u8 **) (end - 4) + 0x14);
+}
+
+/**
+ * @note Address: 0x8002BC48
+ * @note Size: 0x58
+ * @note Match: 100% (fuzzy)
+ *
+ * Makes actor stack[-3] a Smushy (InitSmushy), its shapes from the render
+ * slots in resource stack[-2] (past its 4-byte header) and its param
+ * stack[-1]; the result is the actor.
+ */
+void OpInitSmushy(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = (s32) InitSmushy((Actor *) stack[-3], (s32 *) ((u8 *) GetKeroResource(dest->vm, stack[-2]) + 4), stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002BC24
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Increments the byte at actor stack[-1]'s extraData + 0x1D.
+ */
+void OpIncrementActorCounterByte0x1D_2(KeroFiber *unused, void *ctx) {
+    IncrementActorCounterByte0x1D_2(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002BC00
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
+ */
+void OpDecrementActorCounterByte0x1D_2(KeroFiber *unused, void *ctx) {
+    DecrementActorCounterByte0x1D_2(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002BBC8
+ * @note Size: 0x38
+ * @note Match: 100% (fuzzy)
+ *
+ * Spawns the Smushy's particle emitter under actor stack[-2] with
+ * stack[-1] (SpawnSmushyEmitter); the result is the emitter.
+ */
+void OpSpawnSmushyEmitter(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = (s32) SpawnSmushyEmitter((Actor *) stack[-2], *(f32 *) &stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002BB9C
+ * @note Size: 0x2C
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets actor stack[-3]'s launch speed: horizontal stack[-2], vertical
+ * (degrees) stack[-1] (SetProjectileVelocity).
+ */
+void OpSetProjectileVelocity(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    SetProjectileVelocity((Actor *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002BB6C
+ * @note Size: 0x30
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets the Smushy stack[-4]'s spread: direction (degrees) stack[-3], speed
+ * stack[-2] and angle (degrees) stack[-1] (SetActorSubStateAnglesAt0x44).
+ */
+void OpSetActorSubStateAnglesAt0x44(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    SetActorSubStateAnglesAt0x44((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002BB14
+ * @note Size: 0x58
+ * @note Match: 100% (fuzzy)
+ *
+ * Makes actor stack[-6] a cloud (InitCloud) with stack[-5], sequence order
+ * stack[-4] and the shape indices of actors stack[-3], stack[-2] and
+ * stack[-1]; the result is the actor.
+ */
+void OpInitCloud(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = (s32) InitCloud((Actor *) stack[-6], stack[-5], stack[-4],
+        *(u16 *) ((u8 *) (void *) stack[-3] + 0x14),
+        *(u16 *) ((u8 *) (void *) stack[-2] + 0x14),
+        *(u16 *) ((u8 *) (void *) stack[-1] + 0x14));
+}
+
+/**
+ * @note Address: 0x8002BAF0
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Increments the byte at actor stack[-1]'s extraData + 0x1E.
+ */
+void OpIncrementActorCounterByte0x1E_1(KeroFiber *unused, void *ctx) {
+    IncrementActorCounterByte0x1E_1(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002BACC
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Decrements the byte at actor stack[-1]'s extraData + 0x1E.
+ */
+void OpDecrementActorCounterByte0x1E_1(KeroFiber *unused, void *ctx) {
+    DecrementActorCounterByte0x1E_1(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002BA74
+ * @note Size: 0x58
+ * @note Match: 100% (fuzzy)
+ *
+ * Spawns an enlarged, flickering copy of actor stack[-3] with stack[-2]'s
+ * param2 and textures from the render slots in resource stack[-1], past
+ * its 4-byte header (SpawnScaledActorCopy); the result is the copy.
+ */
+void OpSpawnScaledActorCopy(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = (s32) SpawnScaledActorCopy((Actor *) stack[-3], (Actor *) stack[-2], (s32 *) ((u8 *) GetKeroResource(dest->vm, stack[-1]) + 4));
+}
+
+/**
+ * @note Address: 0x8002BA20
+ * @note Size: 0x54
+ * @note Match: 100% (fuzzy)
+ *
+ * Spawns a code 0x0F actor for stack[-2] textured from the render slots in
+ * resource stack[-1], past its 4-byte header
+ * (SpawnActorCode0FWithTextures); the result is the actor.
+ */
+void OpSpawnActorCode0FWithTextures(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = (s32) SpawnActorCode0FWithTextures((Actor *) stack[-2], (s32 *) ((u8 *) GetKeroResource(dest->vm, stack[-1]) + 4));
+}
+
+/**
+ * @note Address: 0x8002B9E0
+ * @note Size: 0x40
+ * @note Match: 100% (fuzzy)
+ *
+ * Spawns a copy of actor stack[-3] that remembers stack[-2] and stack[-1]
+ * (SpawnActorCopy); the result is the copy.
+ */
+void OpSpawnActorCopy(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = (s32) SpawnActorCopy((Actor *) stack[-3], stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B9BC
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Increments the byte at actor stack[-1]'s extraData + 0x1D.
+ */
+void OpIncrementActorCounterByte0x1D_4(KeroFiber *unused, void *ctx) {
+    IncrementActorCounterByte0x1D_4(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002B998
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
+ */
+void OpDecrementActorCounterByte0x1D_4(KeroFiber *unused, void *ctx) {
+    DecrementActorCounterByte0x1D_4(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002B994
+ * @note Size: 0x4
+ * @note Match: 100% (fuzzy)
+ *
+ * Sibling of OpEmpty373 above (retail-contiguous, immediately
+ * following it): another real no-op stub.
+ */
+void OpEmpty368(KeroFiber *record, void *stack) {
+}
+
+/**
+ * @note Address: 0x8002B990
+ * @note Size: 0x4
+ * @note Match: 100% (fuzzy)
+ *
+ * Sibling of OpEmpty374 above (retail-contiguous, immediately
+ * following it): another real no-op stub.
+ */
+void OpEmpty373(KeroFiber *record, void *stack) {
+}
+
+/**
+ * @note Address: 0x8002B98C
+ * @note Size: 0x4
+ * @note Match: 100% (fuzzy)
+ *
+ * Real no-op stub, not an unclaimed function.
+ */
+void OpEmpty374(KeroFiber *record, void *stack) {
+}
+
+/**
+ * @note Address: 0x8002B944
+ * @note Size: 0x48
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Makes actor stack[-4] a snake tied to actor stack[-5] (InitSnake), with
+ * stack[-3], stack[-2] and stack[-1]; the result is the snake.
+ */
+void OpInitSnake(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = (s32) InitSnake((void *) stack[-5], (void *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B920
+ * @note Size: 0x24
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Increments the byte at actor stack[-1]'s extraData + 0x1D.
+ */
+void OpIncrementActorCounterByte0x1D_3(KeroFiber *unused, void *ctx) {
+    IncrementActorCounterByte0x1D_3(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002B8FC
+ * @note Size: 0x24
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
+ */
+void OpDecrementActorCounterByte0x1D_3(KeroFiber *unused, void *ctx) {
+    DecrementActorCounterByte0x1D_3(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002B8C8
+ * @note Size: 0x34
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Sets snake stack[-3]'s launchSpeed to stack[-2] and its launchLift to
+ * stack[-1] degrees, in radians (SetSnakeLaunch).
+ *
+ * `0.01745323f * x` gives retail's fmuls operand order; the LR save and
+ * the constant load are still scheduled the other way round from retail.
+ */
+void OpSetSnakeLaunch(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    SetSnakeLaunch((Actor *) stack[-3], *(f32 *) &stack[-2], 0.01745323f * *(f32 *) &stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B884
+ * @note Size: 0x44
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Spawns a code 0xF actor of kind stack[-4] at actor stack[-3], shaped
+ * like stack[-2], with scale stack[-1] (SpawnActorCode0F); the result is
+ * the actor.
+ */
+void OpSpawnActorCode0F(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = (s32) SpawnActorCode0F(stack[-4], (Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B838
+ * @note Size: 0x4C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Spawns a number popup (SpawnNumberPopup) in mode stack[-5] with sign
+ * flags stack[-4], glyph size 0, at least stack[-3] digits, value
+ * stack[-2] and init data stack[-1]; the result is the popup actor.
+ */
+void OpSpawnNumberPopup(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = (s32) SpawnNumberPopup(stack[-5], stack[-4], 0, stack[-3], stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B804
+ * @note Size: 0x34
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Sets number popup actor stack[-4]'s kind to stack[-3], its timer to
+ * stack[-2] and unk08 to stack[-1], resetting its state
+ * (SetNumberPopupMode).
+ */
+void OpSetNumberPopupMode(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    SetNumberPopupMode(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B7D8
+ * @note Size: 0x2C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Releases actor stack[-1] and all its descendants back to
+ * g_scene->actorPool (ReleasePoolNodeTree).
+ */
+void OpReleaseActorTree(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    ReleasePoolNodeTree(g_scene->actorPool, (void *) stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B790
+ * @note Size: 0x48
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Makes actor stack[-5] a Frog Teleporter (InitFrogTeleporter) with stack[-4],
+ * stack[-3], stack[-2] and stack[-1]; the result is the actor.
+ */
+void OpInitFrogTeleporter(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = (s32) InitFrogTeleporter((Actor *) stack[-5], (Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B76C
+ * @note Size: 0x24
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Increments the byte at actor stack[-1]'s extraData + 0x1E.
+ */
+void OpIncrementActorCounterByte0x1E_2(KeroFiber *unused, void *ctx) {
+    IncrementActorCounterByte0x1E_2(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002B748
+ * @note Size: 0x24
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Decrements the byte at actor stack[-1]'s extraData + 0x1E.
+ */
+void OpDecrementActorCounterByte0x1E_2(KeroFiber *unused, void *ctx) {
+    DecrementActorCounterByte0x1E_2(*(Actor **) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002B71C
+ * @note Size: 0x2C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Sets Frog Teleporter stack[-3]'s launch speed to stack[-2] and angle to
+ * stack[-1] degrees (SetFrogTeleporterLaunch).
+ */
+void OpSetFrogTeleporterLaunch(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    SetFrogTeleporterLaunch((Actor *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B6F4
+ * @note Size: 0x28
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Sets Frog Teleporter stack[-2]'s orbit radius to stack[-1]
+ * (SetFrogTeleporterOrbitRadius).
+ */
+void OpSetFrogTeleporterOrbitRadius(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+
+    SetFrogTeleporterOrbitRadius((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B6C8
+ * @note Size: 0x2C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Runs the Frog Teleporter's hit handler on actor stack[-1] with no mover, arming
+ * the teleporter (HitFrogTeleporter).
+ */
+void OpHitFrogTeleporter(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    HitFrogTeleporter((void *) stack[-1], NULL, NULL);
+}
+
+/**
+ * @note Address: 0x8002B698
+ * @note Size: 0x30
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Sets Frog Teleporter stack[-4]'s launch spreads: aim (degrees) stack[-3], speed
+ * stack[-2] and angle (degrees) stack[-1] (SetFrogTeleporterLaunchSpread).
+ */
+void OpSetFrogTeleporterLaunchSpread(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    SetFrogTeleporterLaunchSpread((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B66C
+ * @note Size: 0x2C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Gives Frog Teleporter stack[-6] owner stack[-5] and the four textures of the
+ * 1-based g_actorTable slots stack[-4..-1] (SetFrogTeleporterTextures).
+ */
+void OpSetFrogTeleporterTextures(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    SetFrogTeleporterTextures((Actor *) stack[-6], (Actor *) stack[-5], &stack[-4]);
+}
+
+/**
+ * @note Address: 0x8002B640
+ * @note Size: 0x2C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Runs the snake's hit handler on actor stack[-1] with no mover
+ * (HitSnake).
+ */
+void OpHitSnake(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    HitSnake((void *) stack[-1], NULL, NULL);
+}
+
+/**
+ * @note Address: 0x8002B608
+ * @note Size: 0x38
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Attaches a kind stack[-1] spinner controller actor to actor stack[-2]
+ * (AttachType8ControllerActor); the result is the controller.
+ */
+void OpAttachType8ControllerActor(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = (s32) AttachType8ControllerActor((Actor *) stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B5E8
+ * @note Size: 0x20
+ * @note Match: 100% (fuzzy)
+ *
+ * Removes the sound listener (RemoveSoundListenerThunk).
+ */
+void OpRemoveSoundListener(KeroFiber *record, void *stack) {
+    RemoveSoundListenerThunk();
+}
+
+/**
+ * @note Address: 0x8002B5C4
+ * @note Size: 0x24
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Keys off sound voice stack[-1] (KeyOffSfxVoice).
+ */
+void OpKeyOffSfxVoice(KeroFiber *unused, void *ctx) {
+    s32 *stack = (s32 *) ctx;
+    KeyOffSfxVoice(stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B5A0
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Plays UI sound stack[-1] (PlayUISound).
+ */
+void OpPlayUISound(KeroFiber *unused, void *ctx) {
+    PlayUISound(*(s32 *) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002B578
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ *
+ * Starts sound effect stack[-2] at volume stack[-1], centre pan.
+ */
+void OpStartSfx(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B550
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ *
+ * Starts sound effect stack[-2] at full volume with pan stack[-1]
+ * (PlaySfxPanned).
+ */
+void OpPlaySfxPanned(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    PlaySfxPanned(stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B520
+ * @note Size: 0x30
+ * @note Match: 100% (fuzzy)
+ *
+ * Starts sound effect stack[-3] at volume stack[-1] and pan stack[-2]
+ * (ForwardToSndFXStartEx with the last two swapped).
+ */
+void OpSwappedToInvokeSoundFnWithCriticalSection(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    ForwardSwappedToInvokeSoundFnWithCriticalSection(stack[-3], stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B4F8
+ * @note Size: 0x28
+ *
+ * Sets the volume of sound-effect voice stack[-2] to stack[-1].
+ */
+void OpSetSfxVolume(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    ForwardTwoArgsToSndFXVolume(stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B4D0
+ * @note Size: 0x28
+ *
+ * Sets the panning of sound-effect voice stack[-2] to stack[-1].
+ */
+void OpSetSfxPanning(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    ForwardTwoArgsToSndFXPanning(stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B4A8
+ * @note Size: 0x28
+ *
+ * Sets the surround panning of sound-effect voice stack[-2] to stack[-1].
+ */
+void OpSetSfxSurroundPanning(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    ForwardTwoArgsToSndFXSurroundPanning(stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B480
+ * @note Size: 0x28
+ *
+ * Sets the pitch bend of sound-effect voice stack[-2] to stack[-1].
+ */
+void OpSetSfxPitchBend(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    ForwardTwoArgsToSndFXPitchBend(stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B458
+ * @note Size: 0x28
+ *
+ * Sets the modulation of sound-effect voice stack[-2] to stack[-1].
+ */
+void OpSetSfxModulation(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    ForwardTwoArgsToSndFXModulation(stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B430
+ * @note Size: 0x28
+ *
+ * Sets the reverb of sound-effect voice stack[-2] to stack[-1].
+ */
+void OpSetSfxReverb(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    ForwardTwoArgsToSndFXReverb(stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B408
+ * @note Size: 0x28
+ *
+ * Sets the chorus of sound-effect voice stack[-2] to stack[-1].
+ */
+void OpSetSfxChorus(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    ForwardTwoArgsToSndFXChorus(stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B384
+ * @note Size: 0x84
+ * @note Match: 100% (fuzzy)
+ *
+ * Script arguments (sound, actor, max distance): plays the sound at the
+ * actor's world position (its position plus its parents'), through
+ * PlaySfxAtPositionB.
+ */
+void OpPlaySfxAtActorB(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    Actor *actor = (Actor *) argStack[-2];
+    Vec pos = {0.0f, 0.0f, 0.0f};
+
+    while (actor != NULL) {
+        AddVecInPlace(&pos, &actor->pos);
+        actor = actor->parent;
+    }
+
+    PlaySfxAtPositionB(argStack[-3], &pos, *(f32 *) &argStack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B2FC
+ * @note Size: 0x88
+ * @note Match: 94.12% (fuzzy)
+ *
+ * Script arguments (sound, actor, max distance, unused): plays the sound
+ * at the actor's world position (its position plus its parents'), through
+ * PlaySfxAtPositionA.
+ */
+void OpPlaySfxAtActorA(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    Actor *actor = (Actor *) argStack[-3];
+    Vec pos = {0.0f, 0.0f, 0.0f};
+
+    while (actor != NULL) {
+        AddVecInPlace(&pos, &actor->pos);
+        actor = actor->parent;
+    }
+
+    PlaySfxAtPositionA(argStack[-4], &pos, argStack[-1], *(f32 *) &argStack[-2]);
+}
+
+/**
+ * @note Address: 0x8002B280
+ * @note Size: 0x7C
+ * @note Match: 100% (fuzzy)
+ *
+ * Script arguments (sound, actor, offset x/y/z, max distance): plays the
+ * sound at `offset` from the actor (its position plus its parents'),
+ * through PlaySfxAtPositionB.
+ */
+void OpPlaySfxAtActorOffsetB(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    Actor *actor = (Actor *) argStack[-5];
+    Vec pos;
+
+    pos.x = *(f32 *) &argStack[-4];
+    pos.y = *(f32 *) &argStack[-3];
+    pos.z = *(f32 *) &argStack[-2];
+
+    while (actor != NULL) {
+        AddVecInPlace(&pos, &actor->pos);
+        actor = actor->parent;
+    }
+
+    PlaySfxAtPositionB(argStack[-6], &pos, *(f32 *) &argStack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B200
+ * @note Size: 0x80
+ * @note Match: 93.28% (fuzzy)
+ *
+ * Script arguments (sound, actor, offset x/y/z, max distance, unused):
+ * plays the sound at `offset` from the actor (its position plus its
+ * parents'), through PlaySfxAtPositionA.
+ *
+ * NonMatching: retail keeps the saved `stack` copy in r5 (ours r6) and
+ * loads the final stack[-2]/stack[-1] pair in the opposite order.
+ */
+void OpPlaySfxAtActorOffsetA(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    Actor *actor = (Actor *) argStack[-6];
+    Vec pos;
+
+    pos.x = *(f32 *) &argStack[-5];
+    pos.y = *(f32 *) &argStack[-4];
+    pos.z = *(f32 *) &argStack[-3];
+
+    while (actor != NULL) {
+        AddVecInPlace(&pos, &actor->pos);
+        actor = actor->parent;
+    }
+
+    PlaySfxAtPositionA(argStack[-7], &pos, argStack[-1], *(f32 *) &argStack[-2]);
+}
+
+/**
+ * @note Address: 0x8002B1C0
+ * @note Size: 0x40
+ * @note Match: 100% (fuzzy)
+ *
+ * Spawns a sound emitter actor playing effect stack[-3] with init data
+ * stack[-2] and range stack[-1] (SpawnSfxEmitterActor); the result is the
+ * actor.
+ */
+void OpSpawnSfxEmitterActor(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = (s32) SpawnSfxEmitterActor(stack[-3], (void *) stack[-2], *(f32 *) &stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B178
+ * @note Size: 0x48
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Spawns a sound actor playing effect stack[-5] for parent stack[-4] with
+ * range stack[-3], volume stack[-2] and tag stack[-1] (SpawnSfxActor); the
+ * result is the actor.
+ */
+void OpSpawnSfxActor(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+
+    record->result = (s32) SpawnSfxActor(argStack[-5], (Actor *) argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B12C
+ * @note Size: 0x4C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Spawns a sound emitter actor playing effect stack[-6] for parent
+ * stack[-5] at (stack[-4], stack[-3], stack[-2]) with range stack[-1]
+ * (SpawnPositionedSfxEmitterActor); the result is the actor.
+ */
+void OpSpawnPositionedSfxEmitterActor(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+
+    dest->result = (s32) SpawnPositionedSfxEmitterActor(stack[-6], stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B0D8
+ * @note Size: 0x54
+ * @note Match: 100% (fuzzy)
+ *
+ * Spawns a sound actor playing effect stack[-8] for parent stack[-7] at
+ * (stack[-6], stack[-5], stack[-4]) with range stack[-3], volume stack[-2]
+ * and tag stack[-1] (SpawnPositionedSfxActor); the result is the actor.
+ */
+void OpSpawnPositionedSfxActor(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+
+    record->result = (s32) SpawnPositionedSfxActor(argStack[-8], (Actor *) argStack[-7], *(f32 *) &argStack[-6], *(f32 *) &argStack[-5],
+                                        *(f32 *) &argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
+}
+
+/**
+ * @note Address: 0x8002B084
+ * @note Size: 0x54
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Spawns a sound emitter actor playing effect stack[-4] with init data
+ * stack[-3] and range stack[-2] (SpawnSfxEmitterActor), then passes it and
+ * stack[-1] to the empty ConfigureSpawnedSfxActor; the result is the
+ * actor.
+ */
+void OpSoundParams3(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+
+    s32 result = (s32) SpawnSfxEmitterActor(stack[-4], (void *) stack[-3], *(f32 *) &stack[-2]);
+    ConfigureSpawnedSfxActor((void *) result, *(f32 *) &stack[-1]);
+    dest->result = result;
+}
+
+/**
+ * @note Address: 0x8002B028
+ * @note Size: 0x5C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Spawns a sound actor playing effect stack[-6] for parent stack[-5] with
+ * range stack[-4], volume stack[-3] and tag stack[-2] (SpawnSfxActor),
+ * then passes it and stack[-1] to the empty ConfigureSpawnedSfxActor; the
+ * result is the actor.
+ */
+void OpSpawnActorWithColor1(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+
+    s32 result = (s32) SpawnSfxActor(stack[-6], (Actor *) stack[-5], *(f32 *) &stack[-4], stack[-3], stack[-2]);
+
+    ConfigureSpawnedSfxActor((void *) result, *(f32 *) &stack[-1]);
+    dest->result = result;
+}
+
+/**
+ * @note Address: 0x8002AFC8
+ * @note Size: 0x60
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Spawns a sound emitter actor playing effect stack[-7] for parent
+ * stack[-6] at (stack[-5], stack[-4], stack[-3]) with range stack[-2]
+ * (SpawnPositionedSfxEmitterActor), then passes it and stack[-1] to the
+ * empty ConfigureSpawnedSfxActor; the result is the actor.
+ */
+void OpSoundParams4(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+
+    s32 result = (s32) SpawnPositionedSfxEmitterActor(stack[-7], stack[-6], *(f32 *) &stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2]);
+    ConfigureSpawnedSfxActor((void *) result, *(f32 *) &stack[-1]);
+    dest->result = result;
+}
+
+/**
+ * @note Address: 0x8002AF60
+ * @note Size: 0x68
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Spawns a sound actor playing effect stack[-9] for parent stack[-8] at
+ * (stack[-7], stack[-6], stack[-5]) with range stack[-4], volume stack[-3]
+ * and tag stack[-2] (SpawnPositionedSfxActor), then passes it and
+ * stack[-1] to the empty ConfigureSpawnedSfxActor; the result is the
+ * actor.
+ */
+void OpSpawnActorExtended1(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    Actor *obj = SpawnPositionedSfxActor(argStack[-9], (Actor *) argStack[-8], *(f32 *) &argStack[-7], *(f32 *) &argStack[-6], *(f32 *) &argStack[-5],
+                             *(f32 *) &argStack[-4], argStack[-3], argStack[-2]);
+
+    ConfigureSpawnedSfxActor(obj, *(f32 *) &argStack[-1]);
+    record->result = (s32) obj;
+}
+
+/**
+ * @note Address: 0x8002AE94
+ * @note Size: 0xCC
+ * @note Match: 99.41% (fuzzy)
+ *
+ * Sets g_scene->activeView to actor stack[-4]'s position plus its
+ * horizontal vector (rot[2].z, rot[2].x) rotated by stack[-3] degrees and
+ * scaled by stack[-2], raised by stack[-1].
+ *
+ * rotZ is reused as scratch and z is summed as `rotZ + z` to follow
+ * retail's register order.
+ *
+ * NonMatching: f1/f3/f5 register numbering across the rotZ/x/rotX chain.
+ */
+void OpSetScenePositionFromRotatedOffset(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    f32 *dest = (f32 *) g_scene->activeView;
+    Actor *base = (Actor *) argStack[-4];
+    f32 angle = DEG_TO_RAD(1.0f) * *(f32 *) &argStack[-3];
+    f32 dx = base->rot[2].z;
+    f32 dz = base->rot[2].x;
+    f32 cosVal, sinVal;
+    f32 rotZ, rotX, radius, x, y, z;
+
+    SinCosPoly(&sinVal, &cosVal, angle);
+
+    radius = *(f32 *) &argStack[-2];
+    x = base->pos.x;
+    rotZ = base->pos.z;
+    z = rotZ;
+    rotZ = dz * sinVal;
+    rotX = dx * cosVal - rotZ;
+    rotZ = dz * cosVal + dx * sinVal;
+    y = base->pos.y + *(f32 *) &argStack[-1];
+    rotX *= radius;
+    rotZ *= radius;
+    x += rotX;
+    z = rotZ + z;
+
+    SetVecXYZ(dest, x, y, z);
+}
+
+/**
+ * @note Address: 0x8002AE74
+ * @note Size: 0x20
+ * @note Match: 100% (fuzzy)
+ *
+ * Requests a transition of the top-level game-state machine (see
+ * include/game/GameState.h) to state 4, a 3-tab FROGS/ITEMS/OPTIONS
+ * management screen shown by the hub-world companion character
+ * "Basket-kun" (English localization: Picwick): sets the 0x1000
+ * "transition pending" bit and the next-state index MainLoop reads.
+ *
+ * This function has ZERO callers anywhere in the retail .text section
+ * (confirmed via find_bl_callers/find_address_taken_refs over the whole
+ * ~1.3MB .text range) - the real entry point into state 4 is a direct
+ * inline store of GAME_STATE_PICWICK into g_nextGameStateIndex inside a
+ * large, still-undecompiled function at 0x80063F84 (contains real 2D
+ * cursor-grid navigation logic, consistent with browsing the inventory
+ * grid), not through this wrapper. This sibling-style
+ * "RequestXxxTransition" wrapper may simply be an alternate/unused entry
+ * point (its Shop sibling shows the same zero-caller pattern).
+ */
+void RequestPicwickTransition(KeroFiber *record, void *stack) {
+
+    g_picwickFromShop = 0;
+    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+    g_nextGameStateIndex = GAME_STATE_PICWICK;
+}
+
+/**
+ * @note Address: 0x8002AE5C
+ * @note Size: 0x18
+ * @note Match: 100% (fuzzy)
+ *
+ * Requests a transition to game state 5 (item Shop, per
+ * [[kero_mainloop_exoskeleton]] memory). Byte-identical shape to
+ * RequestBottleCapTransition (game/RequestBottleCapTransition.c).
+ */
+void RequestShopTransition(KeroFiber *record, void *stack) {
+    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+    g_nextGameStateIndex = GAME_STATE_SHOP;
+}
+
+/**
+ * @note Address: 0x8002AE34
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ *
+ * Activates g_configState with baseline stack[-1], scaling the threshold
+ * by the active player's CPU accuracy when no pad drives it
+ * (ResetConfigState); stack[-2] is unused.
+ */
+void OpResetConfigState(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    ResetConfigState(stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002AE00
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns g_configState.threshold (GetConfigStateWord0x4); stack[-1] is
+ * passed but unused.
+ */
+void OpGetConfigStateWord0x4(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = GetConfigStateWord0x4(stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002ADDC
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Clears g_configState.active (ResetConfigStateByte); stack[-1] is passed
+ * but unused.
+ */
+void OpResetConfigStateByte(KeroFiber *unused, void *ctx) {
+    ResetConfigStateByte(*(s32 *) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002ADA8
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns g_configState.word10 (GetConfigStateWord); stack[-1] is passed
+ * but unused.
+ */
+void OpGetConfigStateWord(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = GetConfigStateWord(stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002AD80
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets g_configState.word10 to stack[-1] (SetConfigStateWord); stack[-2]
+ * is unused.
+ */
+void OpSetConfigStateWord(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    SetConfigStateWord(stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002AD5C
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Restores g_configState.threshold from its baseline while active
+ * (ResetConfigThreshold); stack[-1] is passed but unused.
+ */
+void OpResetConfigThreshold(KeroFiber *unused, void *ctx) {
+    ResetConfigThreshold(*(s32 *) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002AD44
+ * @note Size: 0x18
+ * @note Match: 100% (fuzzy)
+ *
+ * Requests a transition to game state 6 (Sound Test debug menu, per
+ * [[kero_mainloop_exoskeleton]] memory). Byte-identical shape to
+ * RequestBottleCapTransition (game/RequestBottleCapTransition.c).
+ */
+void RequestSoundTestTransition(KeroFiber *record, void *stack) {
+    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+    g_nextGameStateIndex = GAME_STATE_SOUND_TEST;
+}
+
+/**
+ * @note Address: 0x8002AD0C
+ * @note Size: 0x38
+ * @note Match: 100% (fuzzy)
+ *
+ * Passes the player customization block (g_levelData + 0x808), resource
+ * stack[-1] past its 4-byte header and g_levelData to
+ * ApplyCustomizationEntry, which is empty in this build.
+ */
+void OpApplyCustomizationEntry(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+
+    ApplyCustomizationEntry((s32) g_levelData + 0x808, (u8 *) GetKeroResource(dest->vm, stack[-1]) + 4, (s32) g_levelData);
+}
+
+/**
+ * @note Address: 0x8002ACE8
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Starts the timing countdown at 4 (StartTimingCountdown); stack[-1] is
+ * passed but unused.
+ */
+void OpStartTimingCountdown(KeroFiber *unused, void *ctx) {
+    StartTimingCountdown(*(s32 *) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002ACC0
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets the timing countdown's remaining step to stack[-1] and plays its
+ * tick sound (SetTimingCountdownStep); stack[-2] is unused.
+ */
+void OpSetTimingCountdownStep(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    SetTimingCountdownStep(stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002AC9C
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Stops the timing countdown (StopTimingCountdown); stack[-1] is passed
+ * but unused.
+ */
+void OpStopTimingCountdown(KeroFiber *unused, void *ctx) {
+    StopTimingCountdown(*(s32 *) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002AC68
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns the timing countdown's press error (GetTimingPressError);
+ * stack[-1] is passed but unused.
+ */
+void OpGetTimingPressError(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    dest->result = GetTimingPressError(stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002AC50
+ * @note Size: 0x18
+ * @note Match: 100% (fuzzy)
+ *
+ * Requests a transition to game state 8 (Gashapon capsule-toy
+ * minigame, per [[kero_mainloop_exoskeleton]] memory). Byte-identical
+ * shape to RequestBottleCapTransition
+ * (game/RequestBottleCapTransition.c).
+ */
+void RequestGashaponTransition(KeroFiber *record, void *stack) {
+    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+    g_nextGameStateIndex = GAME_STATE_GASHAPON;
+}
+
+/**
+ * @note Address: 0x8002AC14
+ * @note Size: 0x3C
+ * @note Match: 100% (fuzzy)
+ *
+ * Entry 329 of the 508-entry g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). `record` unused.
+ * If stack[-1] is nonzero, calls PlayStreamTrackAsBgm(stack[-2]); otherwise
+ * calls PlayStreamTrackAsSe(stack[-2]).
+ */
+void OpPlayStreamTrack(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+
+    if (argStack[-1] != 0) {
+        PlayStreamTrackAsBgm(argStack[-2]);
+    } else {
+        PlayStreamTrackAsSe(argStack[-2]);
+    }
+}
+
+/**
+ * @note Address: 0x8002ABF4
+ * @note Size: 0x20
+ * @note Match: 100% (fuzzy)
+ *
+ * Transparent void(void) forwarder to the already-landed ForwardToSetDebugFlagByte0x4
+ * (game/LevelExitDebugFlagAndSoundThunks.c), which itself forwards to
+ * CancelMusicStream - same "ForwardVoidCallTo<Target>" convention
+ * used throughout this project for this shape (see e.g.
+ * game/ForwardToSndFXKeyOff.c). No direct `bl` caller exists
+ * anywhere in .text; confirmed reached only through a data-held function
+ * pointer at .data:0x80167180 (part of a large run of void(void)-shaped
+ * .text addresses spanning roughly 0x80166C58-0x80167448, itself
+ * immediately followed by the confirmed g_stateAssetTable at
+ * .data:0x80167448 - see game/LevelState.c). That run is NOT one single
+ * uniform table: it contains multiple internally-NULL-terminated
+ * sub-runs (e.g. a 7-entry group at 0x80166C58-0x80166C74 matching the
+ * OpRandom/OpSetEventFlag/
+ * OpClearEventFlag (formerly ClearBitFlagInRecordArray1)
+ * cluster's own addresses, followed
+ * immediately by an unrelated descending 0x8002Axxx/0x8002 9xxx run) -
+ * so this project's real underlying dispatch mechanism for THIS
+ * particular table has not been reverse engineered, only the fact that
+ * it lives in this data region. Graduated on the strength of the
+ * confirmed forwarding target alone.
+ */
+void AlsoForwardToSetDebugFlagByte0x4(KeroFiber *record, void *stack) {
+    ForwardToSetDebugFlagByte0x4();
+}
+
+/**
+ * @note Address: 0x8002ABCC
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ *
+ * Ramps the music stream's volume to stack[-2] over stack[-1] ms
+ * (SetMusicStreamVolumeRamp).
+ */
+void OpSetMusicStreamVolumeRamp(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    ForwardToSetMusicStreamVolumeRamp(stack[-2], stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002ABA8
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Preloads music track stack[-1]'s file (PreloadMusicTrack).
+ */
+void OpPreloadMusicTrack(KeroFiber *unused, void *ctx) {
+    PreloadMusicTrack(*(s32 *) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002AB8C
+ * @note Size: 0x1C
+ * @note Match: 100% (fuzzy)
+ *
+ * Sibling of OpSetCpuAiScript - same (owner, list)
+ * event-forwarder shape and g_levelData per-player records, but sets
+ * that player record's own +0x94 byte field instead. Reached only
+ * through g_keroNatives, entry 333 (no direct `bl` callers
+ * found anywhere else in the project).
+ */
+void OpSetPlayerPendingItem(KeroFiber *owner, void *stack) {
+    s32 index = *(s32 *) ((u8 *) stack - 8);
+    s32 value = *(s32 *) ((u8 *) stack - 4);
+    g_levelData->playerStates[index].pendingItem = (u8) value;
+}
+
+/**
+ * @note Address: 0x8002AB54
+ * @note Size: 0x38
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns the stocked item player stack[-1] threw last
+ * (stockedItems[thrownCount - 1]), or 0 before any throw.
+ */
+void OpGetLastThrownItem(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    LevelData *level = g_levelData;
+    u8 thrownCount = level->playerStates[stack[-1]].thrownCount;
+
+    if ((s32) thrownCount == 0) {
+        dest->result = 0;
+    } else {
+        dest->result = level->playerStates[stack[-1]].stockedItems[thrownCount - 1];
+    }
+}
+
+/**
+ * @note Address: 0x8002AAF4
+ * @note Size: 0x60
+ * @note Match: 100% (fuzzy)
+ *
+ * Adds one of item stack[-1] (item + 1; 0 does nothing) to the save slot's
+ * itemCounts, unless GetItemPurchaseCount already gives 99.
+ */
+void OpAddItemToInventory(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    SaveSlotData *state = g_currentSaveSlot;
+    s32 index = argStack[-1];
+
+    if (index != 0) {
+        if (GetItemPurchaseCount(state, index - 1) < 0x63) {
+            state->itemCounts[index - 1]++;
+        }
+    }
+}
+
+/**
+ * @note Address: 0x8002A9B4
+ * @note Size: 0x140
+ * @note Match: 99.31% (fuzzy)
+ *
+ * Gives player stack[-2] item stack[-1] (item + 1; 0 does nothing): puts
+ * it in the player's first empty stockedItems slot, first capping the save
+ * slot's count of it at 99 minus the matches among itemCounts[0..4]. With
+ * no level loaded, or with all five slots full and the player's character
+ * 0, adds one to the save slot's count instead (up to 99).
+ *
+ * The add-one block is OpAddItemToInventory's body duplicated inline at
+ * both spots, as in retail; calling it would emit a bl.
+ *
+ * NonMatching: retail keeps the item-count loop as a ctr loop and reads
+ * the slots with register-indexed loads.
+ */
+void OpGivePlayerItem(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+    s32 itemId = argStack[-1];
+
+    if (itemId == 0) {
+        return;
+    }
+
+    if (g_levelData == NULL) {
+        /* OpAddItemToInventory's body, inlined by hand (retail re-tests itemId). */
+        SaveSlotData *state = g_currentSaveSlot;
+        if (itemId == 0) {
+            return;
+        }
+        if (GetItemPurchaseCount(state, itemId - 1) < 0x63) {
+            state->itemCounts[itemId - 1]++;
+        }
+    } else {
+        SaveSlotData *state = g_currentSaveSlot;
+        s32 i;
+        s32 count;
+        PlayerState *player = &g_levelData->playerStates[argStack[-2]];
+
+        /* Retail counts matches in itemCounts[0..4], not in stockedItems. */
+        for (i = count = 0; i < 5; i++) {
+            if (state->itemCounts[i] == itemId) {
+                count++;
+            }
+        }
+
+        for (i = 0; i < 5; i++) {
+            if (player->stockedItems[i] == 0) {
+                if (GetItemPurchaseCount(state, itemId - 1) > 0x63 - count) {
+                    state->itemCounts[itemId - 1] = 0x63 - count;
+                }
+                player->stockedItems[i] = (u8) itemId;
+                return;
+            }
+        }
+
+        if (player->character == 0) {
+            if (itemId == 0) {
+                return;
+            }
+            if (GetItemPurchaseCount(state, itemId - 1) < 0x63) {
+                state->itemCounts[itemId - 1]++;
+            }
+        }
+    }
+}
+
+/**
+ * @note Address: 0x8002A99C
+ * @note Size: 0x18
+ * @note Match: 100% (fuzzy)
+ *
+ * Event op: gives frog `stack[-1]` at growth stage 1.
+ */
+void OpSetFrogGrowth1(KeroFiber *record, void *stack) {
+    g_currentSaveSlot->frogGrowth[((s32 *) stack)[-1]] = 1;
+}
+
+/**
+ * @note Address: 0x8002A984
+ * @note Size: 0x18
+ * @note Match: 100% (fuzzy)
+ *
+ * Event op: gives frog `stack[-1]` at growth stage 3.
+ */
+void OpSetFrogGrowth3(KeroFiber *record, void *stack) {
+    g_currentSaveSlot->frogGrowth[((s32 *) stack)[-1]] = 3;
+}
+
+/**
+ * @note Address: 0x8002A850
+ * @note Size: 0x134
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Entry 457 of the 508-entry g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h) - confirmed via
+ * ground-truth disasm. `record`/`stack` are dead. Counts the save slot's
+ * party frogs, then grows each of its 15 frogs a stage (1 becomes 2,
+ * 2 becomes 3) and counts the fully grown ones. Twelve or more unlocks
+ * bottle cap 0x2D. The 15-frog loop is unrolled by three by MWCC.
+ */
+void OpGrowFrogs(KeroFiber *record, void *stack) {
+    s32 i;
+    s32 count = 0;
+    SaveSlotData *slot = g_currentSaveSlot;
+
+    if (slot->partyFrogs[0] != 0) {
+        count++;
+    }
+    if (slot->partyFrogs[1] != 0) {
+        count++;
+    }
+    if (slot->partyFrogs[2] != 0) {
+        count++;
+    }
+
+    for (i = 0; i < 15; i++) {
+        switch (slot->frogGrowth[i]) {
+        case 1:
+            slot->frogGrowth[i] = 2;
+            break;
+        case 2:
+            slot->frogGrowth[i] = 3;
+            break;
+        }
+        if (slot->frogGrowth[i] > 2) {
+            count++;
+        }
+    }
+
+    if (count >= 12) {
+        UnlockBottleCap(0x2d);
+    }
+}
+
+/**
+ * @note Address: 0x8002A838
+ * @note Size: 0x18
+ * @note Match: 100% (fuzzy)
+ *
+ * Requests a transition to game state 9 (golf scorecard/round-summary,
+ * per [[kero_mainloop_exoskeleton]] memory). Byte-identical shape to
+ * RequestBottleCapTransition (game/RequestBottleCapTransition.c).
+ */
+void RequestScorecardTransition(KeroFiber *record, void *stack) {
+    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+    g_nextGameStateIndex = GAME_STATE_SCORECARD;
+}
+
+/**
+ * @note Address: 0x8002A800
+ * @note Size: 0x38
+ * @note Match: 100% (fuzzy)
+ *
+ * Entry 345 of the 508-entry g_keroNatives dispatch table
+ * (.data:0x80166C58, see game/KeroVM.h). `record` is dead.
+ * Calls `SeedPreviewTransitionParams(stack[-1])` then requests a transition to
+ * `GAME_STATE_SCORECARD` (9), same idiom as
+ * OpRequestEndingTransition.c.
+ */
+void OpRequestScorecardTransition(KeroFiber *record, void *stack) {
+    s32 *argStack = (s32 *) stack;
+
+    SeedPreviewTransitionParams(argStack[-1]);
+    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+    g_nextGameStateIndex = GAME_STATE_SCORECARD;
+}
+
+/**
+ * @note Address: 0x8002A7E8
+ * @note Size: 0x18
+ * @note Match: 100% (fuzzy)
+ *
+ * Requests a transition to game state 13 (VS mode setup, per
+ * [[kero_mainloop_exoskeleton]] memory). Byte-identical shape to
+ * RequestBottleCapTransition (game/RequestBottleCapTransition.c).
+ */
+void RequestVsSetupTransition(KeroFiber *record, void *stack) {
+    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+    g_nextGameStateIndex = GAME_STATE_VS_SETUP;
+}
+
+/**
+ * @note Address: 0x8002A7A8
+ * @note Size: 0x40
+ * @note Match: 100% (fuzzy)
+ *
+ * Spawns a type-8 kind-0x1D actor under stack[-4] at (stack[-3],
+ * stack[-2], stack[-1]) (SpawnPositionedEmitter); the result is the new
+ * actor.
+ */
+void OpSpawnPositionedEmitter(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+
+    dest->result = (s32) SpawnPositionedEmitter((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002A784
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets actor stack[-1]'s motion state status to 1
+ * (SetActorExtraDataByteFlag0x10).
+ */
+void OpSetActorExtraDataByteFlag0x10(KeroFiber *unused, void *ctx) {
+    SetActorExtraDataByteFlag0x10((void *) *(s32 *) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002A760
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Calls the empty ApplyActorInitValue35 with stack[-1].
+ */
+void OpApplyActorInitValue35(KeroFiber *unused, void *ctx) {
+    ApplyActorInitValue35(*(s32 *) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002A730
+ * @note Size: 0x30
+ * @note Match: 100% (fuzzy)
+ *
+ * Puts actor stack[-2]'s motion state in status 3 with limit stack[-1] and
+ * no hooks (InitActorSubStateType3).
+ */
+void OpInitActorSubStateType3(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    InitActorSubStateType3((Actor *) stack[-2], *(f32 *) &stack[-1], NULL, NULL);
+}
+
+/**
+ * @note Address: 0x8002A718
+ * @note Size: 0x18
+ * @note Match: 100% (fuzzy)
+ *
+ * Requests a transition to game state 15 ("bocap" feature) by setting
+ * g_nextGameStateIndex and MainLoop's own pending-transition bit
+ * (g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING). The flags-OR must be written before
+ * the index store (not the "natural" order) to match retail's real
+ * register roles - a recurring tie-break across all 6
+ * RequestXxxTransition siblings.
+ */
+void RequestBottleCapTransition(KeroFiber *record, void *stack) {
+    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+    g_nextGameStateIndex = GAME_STATE_BOTTLE_CAP;
+}
+
+/**
+ * @note Address: 0x8002A6FC
+ * @note Size: 0x1C
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns 1 if the save slot's bgmVolume is nonzero, else 0.
+ */
+void OpCheckMusicEnabled(KeroFiber *dest, void *stack) {
+    dest->result = (g_currentSaveSlot->bgmVolume != 0);
+}
+
+/**
+ * @note Address: 0x8002A6D4
+ * @note Size: 0x28
+ * @note Match: 100% (fuzzy)
+ *
+ * Makes actor stack[-2] a Dirt Clod whose dust takes its look from actor stack[-1]
+ * (InitDirtClod).
+ */
+void OpInitDirtClod(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+    InitDirtClod((void *) stack[-2], (void *) stack[-1]);
+}
+
+/**
+ * @note Address: 0x8002A6A0
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
+ *
+ * Picks a random world and course order for the attract-mode demo
+ * (SeedNewGameRandomOrder), then runs StartNewGameSetup; the result is its
+ * return.
+ */
+void OpStartNewGameSetupWithSeed(KeroFiber *dest, void *stack) {
+
+    SeedNewGameRandomOrder();
+    dest->result = StartNewGameSetup();
+}
+
+/**
+ * @note Address: 0x8002A670
+ * @note Size: 0x30
+ * @note Match: 100% (fuzzy)
+ *
+ * Runs the next attract-mode setup step (StartNewGameSetup); the result is
+ * 0 once all steps are done.
+ */
+void OpStartNewGameSetup(KeroFiber *dest, void *stack) {
+
+    dest->result = StartNewGameSetup();
+}
+
+/**
+ * @note Address: 0x8002A3EC
+ * @note Size: 0x284
+ * @note Match: 97.80% (fuzzy)
+ *
+ * Starts tutorial preset stack[-1] (stored in g_strokePlaySelected): sets
+ * up a two-player g_levelTransitionParams on course 0x1D (the tutorial)
+ * with exit reason 7, the preset choosing mode0 and which player slot is
+ * the computer opponent; g_pendingPlayMode is 2 for a nonzero preset, else
+ * 0. Copies the save slot's controller type to both players, clears its
+ * courseHole and requests GAME_STATE_NOW_LOADING.
+ *
+ * For a preset above 10 `flag` is left uninitialized, as in retail.
+ *
+ * NonMatching: register allocation through the shared tail (retail keeps
+ * g_currentSaveSlot in another callee-saved register).
+ */
+void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
+    extern u8 g_strokePlaySelected;
+    s32 flag;
+    u8 controllerType;
+
+    g_strokePlaySelected = (u8) ((s32 *) stack)[-1];
+    g_levelTransitionParams.flags = 1;
+    g_levelTransitionParams.playerCount = 2;
+    memset(g_levelTransitionParams.players, 0, sizeof(g_levelTransitionParams.players));
+
+    g_pendingPlayMode = (g_strokePlaySelected != 0) ? 2 : 0;
+
+    if (g_strokePlaySelected <= 10) {
+        switch (g_strokePlaySelected) {
+        case 0:
+            flag = 1;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 0;
+            break;
+        case 1:
+            flag = 1;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 0;
+            break;
+        case 2:
+            flag = 1;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 0;
+            break;
+        case 3:
+            flag = 1;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 0;
+            break;
+        case 4:
+            flag = 1;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 1;
+            break;
+        case 5:
+            flag = 1;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 0;
+            break;
+        case 6:
+            flag = 1;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 0;
+            break;
+        case 7:
+            flag = 1;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 0;
+            break;
+        case 8:
+            flag = 0;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 0;
+            break;
+        case 9:
+            flag = 0;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 1;
+            break;
+        case 10:
+            flag = 0;
+            g_levelTransitionParams.mode1 = 2;
+            g_levelTransitionParams.mode0 = 0;
+            break;
+        }
+    }
+
+    {
+        /* players[flag ^ 1] is the computer opponent, players[flag] the player on pad 0. */
+        g_pendingStageIndex = 0x1D;
+        g_levelTransitionParams.players[flag ^ 1].id = 1;
+        g_levelTransitionParams.players[flag ^ 1].field2 = 1;
+        g_levelTransitionParams.players[flag ^ 1].padSlot = -1;
+        g_levelTransitionParams.players[flag ^ 1].stockedItems[0] = 1;
+        g_levelTransitionParams.players[flag ^ 1].stockedItems[1] = 5;
+        g_levelTransitionParams.players[flag].id = 0;
+        g_levelTransitionParams.players[flag].field2 = 0;
+        g_levelTransitionParams.players[flag].padSlot = 0;
+
+        g_levelTransitionParams.players[1].unk1 = 0;
+        g_levelTransitionParams.players[0].unk1 = 0;
+        g_levelTransitionParams.players[1].unk9 = 0;
+        g_levelTransitionParams.players[0].unk9 = 0;
+        g_levelTransitionParams.players[1].score = 0;
+        g_levelTransitionParams.players[0].score = 0;
+        g_levelTransitionParams.rank[3] = -1;
+        g_levelTransitionParams.rank[2] = -1;
+        g_levelTransitionParams.rank[1] = -1;
+        g_levelTransitionParams.rank[0] = -1;
+        g_levelTransitionParams.courseIndex = 0x1D; /* the tutorial course */
+        g_levelTransitionParams.exitReason = 7;
+
+        controllerType = g_currentSaveSlot->controllerType;
+        g_levelTransitionParams.players[1].fieldA = controllerType;
+        g_levelTransitionParams.players[0].fieldA = controllerType;
+        g_currentSaveSlot->courseHole = 0;
+
+        g_nextGameStateIndex = GAME_STATE_NOW_LOADING;
+        g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+    }
+}
+
+/**
+ * @note Address: 0x8002A3E0
+ * @note Size: 0xC
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns g_strokePlaySelected, the preset
+ * OpStartChampionOrStrokePlayPreset last started.
+ */
+void OpUnlockByte0x156(KeroFiber *dest, void *stack) {
+    extern u8 g_strokePlaySelected;
+
+    dest->result = g_strokePlaySelected;
+}
+
+/**
+ * @note Address: 0x8002A3BC
+ * @note Size: 0x24
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets the pending stroke-play throw kind to stack[-1]
+ * (SetStrokePlayThrowKind).
+ */
+void OpSetStrokePlayThrowKind(KeroFiber *unused, void *ctx) {
+    SetStrokePlayThrowKind(*(s32 *) ((u8 *) ctx - 4));
+}
+
+/**
+ * @note Address: 0x8002A38C
+ * @note Size: 0x30
+ *
+ * Returns the pending stroke-play throw kind (GetStrokePlayThrowKind).
+ */
+void OpGetStrokePlayThrowKind(KeroFiber *dest, void *stack) {
+    dest->result = GetStrokePlayThrowKind();
+}
+
+/**
+ * @note Address: 0x8002A358
+ * @note Size: 0x34
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns the stroke-play result code (0-3) for case stack[-1]
+ * (GetStrokePlayGrade).
+ */
+void OpGetStrokePlayGrade(KeroFiber *dest, void *stackRaw) {
+    s32 *stack = (s32 *) stackRaw;
+
+    dest->result = GetStrokePlayGrade(stack[-1]);
 }

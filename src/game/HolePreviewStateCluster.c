@@ -30,7 +30,7 @@
 #include "game/HeapFreeThunk.h"
 #include "game/SetTextWindowBuffer.h"
 #include "game/CreateTextWindow.h"
-#include "game/KeroNatives_8002A358.h"
+#include "game/GimmickNatives.h"
 #include <dolphin/pad.h>
 #include "game/GameSystem.h"
 #include "game/PlayUISound.h"

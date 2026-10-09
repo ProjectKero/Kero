@@ -2,7 +2,7 @@
 #include "game/LocalizedText.h"
 #include "game/StrokePlay.h"
 #include "game/KeroVM.h"
-#include "game/StoreEventStateByte.h"
+#include "game/KeroNatives.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/RenderSlotExtraData.h"

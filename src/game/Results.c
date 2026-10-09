@@ -103,7 +103,7 @@
 #include "doom/z_zone.h"
 #include "game/StopAmbientTrack.h"
 #include "game/SetUnlockFlag.h"
-#include "game/KeroNatives_80025B9C.h"
+#include "game/KeroNatives.h"
 #include "game/SceneViewCameras.h"
 #include "game/SceneCamera.h"
 #include "game/ResourceSlotTable.h"

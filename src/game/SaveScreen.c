@@ -39,7 +39,7 @@
 
 
 #include <dolphin/pad.h>
-#include "game/KeroNatives_80025B9C.h"
+#include "game/KeroNatives.h"
 #include "game/LanguageStringTables.h"
 #include "game/LocalizedText.h"
 #include "game/FadeState.h"

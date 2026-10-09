@@ -30,7 +30,7 @@
 #include "game/CatmullRomSpline.h"
 #include "game/ClearDepthSortedDrawList.h"
 #include "game/DrawDepthSortedDrawList.h"
-#include "game/KeroNatives_8002C040.h"
+#include "game/GimmickNatives.h"
 #include "game/CameraMatrices.h"
 #include "game/Vec3Math.h"
 #include "game/MtxRowConcat.h"

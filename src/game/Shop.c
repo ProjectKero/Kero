@@ -28,7 +28,7 @@
 #include "game/ShapeSkinning.h"
 #include "game/Mtx44Mtx33Convert.h"
 #include "game/CameraMatrices.h"
-#include "game/KeroNatives_80025B9C.h"
+#include "game/KeroNatives.h"
 #include <dolphin/pad.h>
 #include "game/PlayUISound.h"
 #include "game/Mtx44Identity.h"

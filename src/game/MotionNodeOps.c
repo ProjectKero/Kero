@@ -2,7 +2,7 @@
 #include <string.h>
 #include "game/Actor.h"
 #include "game/ActorTreeOps.h"
-#include "game/KeroNatives_8002C040.h"
+#include "game/GimmickNatives.h"
 #include "game/MotionNodeOps.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawItemList.h"

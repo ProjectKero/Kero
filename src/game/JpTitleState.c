@@ -23,7 +23,7 @@
 #include "game/LevelTransitionParams.h"
 #include "game/LocalizedText.h"
 #include "game/Movie.h"
-#include "game/KeroNatives_8002A358.h"
+#include "game/GimmickNatives.h"
 #include "game/PlayUISound.h"
 #include "game/SaveSlotState.h"
 #include "game/ScreenFadeOverlay.h"

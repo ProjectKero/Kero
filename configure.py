@@ -734,10 +734,8 @@ config.libs = [
             Object(Matching, "game/FrogRosterTableEnglish.c"),
             Object(Matching, "game/FrogRosterTableSpanish.c"),
             Object(Matching, "game/FrogRosterTableFrench.c"),
-            Object(NonMatching, "game/KeroNatives_80025B9C.c"),  # one retail TU: these actor-event handlers share one .sdata2 pool
-            Object(Matching, "game/OpRequestScorecardTransition.c"),
-            Object(Matching, "game/OpGrowFrogs.c"),
-            Object(Matching, "game/OpPlayStreamTrack.c"),
+            Object(NonMatching, "game/KeroNatives.c"),
+            Object(NonMatching, "game/GimmickNatives.c"),
         ],
     },
     {
@@ -752,21 +750,6 @@ config.libs = [
             Object(NonMatching, "game/SaveSlotSelect.c"),
             Object(Matching, "game/NowLoadingState.c"),
             Object(NonMatching, "game/FrontEnd.c"),
-            Object(Matching, "game/KeroNatives_8002AC68.c"),
-            Object(Matching, "game/KeroNatives_8002B998.c"),
-            Object(Matching, "game/OpAddActorCode1CLaunch.c"),
-            Object(Matching, "game/KeroNatives_8002BD84.c"),
-            Object(Matching, "game/OpAimTinyTeeLaunch.c"),
-            Object(NonMatching, "game/KeroNatives_8002C040.c"),  # one retail TU: these actor-event handlers share one .sdata2 pool
-            Object(Matching, "game/StoreEventStateByte.c"),
-            Object(NonMatching, "game/KeroNatives_8002A358.c"),    # 9 functions merged from 7 address-contiguous files (0x8002A358-0x8002A718, g_keroNatives members). ForwardValueToDestField0x10_20/_21, ForwardActorInitValue5, ForwardUnlockByte0x156, ForwardStartNewGameSetup/ForwardStartNewGameSetupWithSeed, OpForwardTwoValues34, ForwardUnlockRecordFlagCheck: all TRUE 100%. OpStartChampionOrStrokePlayPreset (first-time decompile): starts Champion/Stroke-Play via a special preset, routed through the Logo-state router g_levelTransitionParams initializer - 69/0xA1 word-level diffs, logic fully correct and byte-identical through the memset call and all 11 switch cases, remaining gap is 2 accepted residual classes (anonymous-vs-named switch jump table, a wholesale register-color swap through the shared tail). ForwardUnlockRecordFlagCheck own +0xB6 raw offset cast converted to the shared SaveSlotData struct ->bgmVolume field.
-            Object(Matching, "game/KeroNatives_8002A730.c"),
-            Object(Matching, "game/RequestVsSetupTransition.c"),
-            Object(NonMatching, "game/KeroNatives_8002AE94.c"),  # one retail TU: these actor-event handlers share one .sdata2 pool
-            Object(Matching, "game/NopCluster_8002B98C.c"),
-            Object(Matching, "game/CopyActorSubStateField0x14.c"),
-            Object(Matching, "game/KeroNatives_8002BCB4.c"),
-            Object(Matching, "game/OpSetSlimyLaunchParams.c"),
             Object(NonMatching, "game/Slimy.c"),
             Object(NonMatching, "game/TinyTee.c"),
             Object(Matching, "game/DrawParticleLines.c"),
@@ -801,8 +784,6 @@ config.libs = [
             Object(NonMatching, "game/PicwickScreen.c"),
             Object(Matching, "game/DrawShapeAfterLinkedBillboard.c"),
             Object(NonMatching, "game/BubbleGhost.c"),
-            Object(Matching, "game/KeroNatives_8002F1E8.c"),
-            Object(Matching, "game/OpFireActorMovementEvent.c"),
             Object(Matching, "game/TimedEventLog.c"),
             Object(NonMatching, "game/BillboardNumberActor.c"),  # one retail TU: the billboard number draws and the bonus bubble share one .sdata2 pool (0x8029DC38-0x8029DC68)
             Object(NonMatching, "game/Clod.c"),
@@ -939,28 +920,6 @@ config.libs = [
             Object(NonMatching, "game/ActorWalker.c"),
             Object(NonMatching, "game/ActorMovement.c"),
             Object(Matching, "game/SetActorReactionKindAndSwitchAnim.c"),
-            Object(Matching, "game/OpGetActorPose.c"),
-        ],
-    },
-    {
-        "lib": "game/sweep",
-        "mw_version": config.linker_version,
-        "cflags": cflags_game,
-        "progress_category": "game",
-        "objects": [
-            Object(Matching, "game/RequestBottleCapTransition.c"),
-            Object(Matching, "game/RequestScorecardTransition.c"),
-            Object(Matching, "game/OpSetFrogGrowth.c"),
-            Object(NonMatching, "game/KeroNatives_8002A9B4.c"),  # 3 functions merged from 3 address-contiguous single-handler files (0x8002A9B4-0x8002AB8C, all g_keroNatives members or batch-mined siblings): fn_8002AAF4, OpGetSlotByteField0x84 (both TRUE 100%); OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter (was fn_8002A9B4, renamed 2026-09-05) decompiled via m2c against retail disasm (no unknown instructions) - real logic confirmed using the established PlayerRecord array + g_currentSaveSlot+0x1D..0x22 counter mechanism (see each header's own comment). 85.54% fuzzy (was 78.58%) - duplicating OpIncrementSoundCategoryCounter's own body inline at both the NULL branch and the field0x17==0 fallback (matching retail's real redundant itemId-check/state-reload), and expressing the field0x17/field0x85 accesses via a shared `player+0x14` intermediate pointer, closed most of the gap. Remaining: the item-count loop over g_currentSaveSlot+0x1E..0x22 is a real MWCC auto-unroller trip-count-heuristic plateau (retail keeps a real mtctr/bdnz loop; every for/do-while phrasing tried here either fully unrolls or uses a plain compare-branch loop instead of mtctr) - same documented class as OpCopyArgsAndInvokeHandler's own residual elsewhere in this table, not chased further. Logic/values believed correct.
-            Object(Matching, "game/OpSetPlayerPendingItem.c"),
-            Object(Matching, "game/KeroNatives_8002ABA8.c"),
-            Object(Matching, "game/AlsoForwardToSetDebugFlagByte0x4.c"),
-            Object(Matching, "game/RequestGashaponTransition.c"),
-            Object(Matching, "game/RequestSoundTestTransition.c"),
-            Object(Matching, "game/KeroNatives_8002AD5C.c"),
-            Object(Matching, "game/RequestShopTransition.c"),
-            Object(Matching, "game/RequestPicwickTransition.c"),
-            Object(Matching, "game/KeroNatives_8002BE8C.c"),
         ],
     },
     {
@@ -977,7 +936,14 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/KeroNatives_8002F1A0.c"),
+        ],
+    },
+    {
+        "lib": "game/sweep",
+        "mw_version": config.linker_version,
+        "cflags": cflags_game,
+        "progress_category": "game",
+        "objects": [
             Object(NonMatching, "game/ActorAlloc.c"),
             Object(NonMatching, "game/Motion.c"),
             Object(Matching, "game/MotionNodeOps.c"),

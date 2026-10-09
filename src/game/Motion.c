@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include "game/AlignedMtx44.h"
 #include "game/ActorTreeOps.h"
-#include "game/KeroNatives_8002C040.h"
+#include "game/GimmickNatives.h"
 #include "game/SinCosPoly.h"
 #include "game/CurveKey.h"
 #include "game/CurveChannel.h"

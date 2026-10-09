@@ -130,7 +130,7 @@
  * as this project's DebugMarkerEventUtils.c fusion). */
 
 #include "game/NormalizeVec2InPlace.h"
-#include "game/KeroNatives_80025B9C.h"
+#include "game/KeroNatives.h"
 #include "game/Fly.h"
 
 /* Still-undecompiled callees OUTSIDE this pass's assigned address range -

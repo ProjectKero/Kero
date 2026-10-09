@@ -18,7 +18,7 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/Actor.h"
 #include "game/ShapeSkinning.h"
-#include "game/KeroNatives_80025B9C.h"
+#include "game/KeroNatives.h"
 #include "game/SfxEmitters.h"
 #include "game/SetConfigStateWord.h"
 #include "game/RandomAndFloatSplitUtils.h"

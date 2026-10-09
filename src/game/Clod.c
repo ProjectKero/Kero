@@ -19,7 +19,7 @@
 #include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/ActorTreeOps.h"
-#include "game/KeroNatives_8002C040.h"
+#include "game/GimmickNatives.h"
 #include "game/TransformPoints.h"
 #include "game/UnitAxes.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
