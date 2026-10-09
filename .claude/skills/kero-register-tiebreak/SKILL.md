@@ -223,6 +223,16 @@ description: Use when a Kero decomp function is "logic correct, only register al
   single `for` loop first; the unroll factor can be steered by inert
   perturbations (a permuter job).
 
+- **More saved registers than retail: find the extra live values.** When
+  our prologue saves more GPRs (`stmw r26` vs retail's `stw r28-r31`),
+  count each saved register's uses in our object and look at the block
+  where the extras are loaded. Typical causes: a field cached in a local
+  across a call where retail re-reads it (`u8 cursor = state->cursor;` vs
+  using `state->cursor` at each use), and a block that falls through where
+  retail returns, keeping a variable (e.g. the button mask) alive into later
+  code. UpdatePicwickMenuGrid 87.57 -> 91.25% from these alone, and the
+  rewrite exposed an off-by-one in the list-shift animation.
+
 ## Constants and pooled data
 
 **Anonymous vs named pooled constant.** A bare float/double literal

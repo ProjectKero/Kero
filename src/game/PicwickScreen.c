@@ -503,7 +503,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
 /**
  * @note Address: 0x8005B898
  * @note Size: 0x249C
- * @note Match: 87.33% (fuzzy)
+ * @note Match: 91.25% (fuzzy)
  *
  * The Picwick screen's (game state 4, see GAME_STATE_PICWICK in
  * include/game/GameState.h - the hub-world companion character
@@ -565,203 +565,10 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
  * Moving the cursor retargets cursorX/cursorY with a rate of 0.4; a
  * snap sets current and target together.
  *
- * NonMatching: real control flow, mode dispatch, and field offsets
- * cross-checked against direct disasm (build/GKREB2/asm/auto_01_8005B4A8_text.s
- * for the dispatch tail, and build/GKREB2/obj/game/PicwickMenuGrid.o's own
- * retail bytes/relocations directly for everything inside this function's
- * own range, via tools/elfutil.py raw_symbol_bytes+disasm). 1 real m2c bug
- * fixed throughout: every `PlayUISound` call site was mis-decompiled
- * with 2-6 bogus extra arguments (m2c unifying this function's ~30 call
- * sites under one over-permissive inferred signature) - the REAL signature
- * (`void PlayUISound(s32 soundId)`, already confirmed elsewhere, see
- * include/game/PlayUISound.h) takes exactly 1 argument; every other
- * "argument" m2c printed was a leftover/dead register value from
- * whichever earlier field read happened to still occupy that register,
- * not a real parameter (same dead-argument class as game/OptionsMenu.c's
- * own documented ForwardOneArgToSetSoundModeByte case). The 2 "reset N widgets to their
- * neutral position" blocks (17 slots AND 13 slots, both from `+0x5F0` - a
- * single shared scratch area reused by whichever tab is active, NOT two
- * separate `+0x5F0`/`+0x710` regions as an earlier pass guessed) are
- * written as clean `for` loops rather than m2c's raw unrolled-plus-
- * remainder shape, matching game/PicwickState.c's own documented
- * convention of letting MWCC reproduce -O4's real unroll shape from a
- * compile-time-bounded loop rather than hand-unrolling; confirmed via
- * retail's own compiled shape (16-unrolled-plus-1-tail-loop for the
- * 17-count, 12-plus-1 for the 13-count) and the reset guard's real
- * threshold (5, not the list's own trip count - a separate precondition).
- * The exact on-screen meaning of each tab's list-scroll/pick sub-modes
- * (2-5) beyond "browses/reassigns a saveSlot-backed collection list" is
- * not confirmed from a screenshot.
+ * The list-editing handlers re-read the cursor and count fields from
+ * `state` at each use rather than caching them, as retail does.
  *
- * RESOLVED 2026-09-06 (3rd pass) - the "2 extra registers" whole-function
- * register-pressure gap 2 earlier passes had left as an unisolated "modes
- * 2-5, whole-mode granularity" open item was root-caused via systematic
- * bisection (stub every mode/handler down to nothing, reintroduce one at a
- * time, rebuild+check the prologue each step): it was NEVER modes 2/3/5 or
- * even most of mode 4 - it was exactly ONE block, mode 4's own
- * PAD_BUTTON_A handler's post-loop "commit the picked frog" block, which
- * cached `lastEntryX`/`lastEntryY` (the party point's x and y) in
- * named pointer locals reused both BEFORE and AFTER a `PlayUISound`
- * call - forcing MWCC to keep both resident in 2 more callee-saved GPRs
- * across the call boundary (retail's real disasm confirms it does NOT do
- * this: it re-derives both addresses fresh, via 2 more cheap SDA-relative
- * `lis`/`addi` pairs, after the call instead of keeping them live across
- * it). Removing just those 2 cached pointers - inlining the same
- * `g_picwickLayout.party[cursor]` reads directly at each of
- * the 2 (pre-call, post-call) use sites instead - restored retail's exact
- * narrow `stw r28-r31` prologue with zero other changes, fixing every
- * mode's persistent-register numbering at once (a cascading win: this
- * single fix realigns register numbers throughout the ENTIRE function, not
- * just mode 4, since the wide-vs-narrow frame choice is a single whole-
- * function decision). One remaining, separate, minor side effect NOT yet
- * chased further: the stack frame is still 0x20 bytes larger than retail's
- * (`-0x60` vs `-0x40`) because of an unrelated `stfd f31`/`psq_st f31`
- * pair - see the `0.4f` paired-single-hoisting note earlier in
- * this comment, a pre-existing, independently-documented MWCC redundancy-
- * elimination artifact from this SAME constant being referenced ~36 times
- * across the function, not a new issue introduced by this fix.
- *
- * UPDATE 2026-09-06: 2 more real, fixed issues found this pass. (1) The 2
- * "shift list" loops (case 2 PAD_BUTTON_A, case 4 PAD_BUTTON_A) cached
- * `entry`/`rec` as pointers incremented once per iteration; real disasm
- * shows retail instead RECOMPUTES both addresses fresh from the loop
- * index every iteration (`lhz r6, 0x2(r5)` off a freshly-added base+index,
- * not an incrementing pointer) - rewriting both loops to declare `entry`/
- * `rec` INSIDE the loop body, computed from the index each time, closed a
- * chunk of the register-pressure gap (raw diff count dropped, though the
- * `stmw r26` prologue itself is not yet fully resolved). (2) `0.4f`
- * (the shared widget-animation "rate" constant) was independently re-
- * loaded via its own `lfs` at EVERY store site - real disasm shows retail
- * loads it ONCE per block and reuses the same FPR for every store in that
- * block (e.g. both the D4 and E4 highlight-cursor fields, or all 2-3
- * per-record fields inside a loop iteration); this was NOT the same
- * "13 vs 5 1.2f gap" the previous pass's comment described -
- * re-counting via a clean rawdiff (not contaminated by objdiff's own
- * trailing relocation-summary section, which a naive grep can double-count
- * against) shows `1.2f`/`0.3f` were ALREADY 13-for-13 before
- * this pass; the STALE "13 vs 5" claim was corrected. The REAL, previously
- * uncounted gap was `0.4f` itself: retail references it 40 times,
- * this file's own compiled output referenced it 110 times (each site
- * reloading instead of caching) before this pass's fix - introducing a
- * local `f32 rate = 0.4f;` once per block (reused for every store
- * in that block) at every one of the ~24 sites closed this gap and
- * dropped 58.29% -> 59.21% (2239 -> 2198 real word diffs) in this one
- * pass. Side effect worth watching: MWCC's own redundancy elimination now
- * additionally hoists ONE of these many identical-valued locals into a
- * persistent, callee-saved paired-single register (`f31`, with a new
- * `stfd`+`psq_st` prologue save retail does NOT have) - a real, if minor,
- * NEW divergence from this fix, not chased further since the net effect
- * is still a clear improvement.
- *
- * (3) The SAME redundant-reload issue additionally applied to the 2 bulk
- * "reset N widgets" for-loops (17-slot ITEMS reset, 13-slot FROGS reset):
- * `1.0f` and `0.4f` are LOOP-INVARIANT (same value every
- * iteration) but were declared INSIDE the loop body, so retail's own
- * unrolled-plus-tail shape loads them ONCE for the whole loop while ours
- * reloaded per-iteration (17+13 = 30 redundant loads). Hoisting both to
- * `f32 origin = 1.0f; f32 rate = 0.4f;` BEFORE the `for`
- * (not just before the loop body) let MWCC's own unroller reuse one
- * loaded register across every unrolled copy, matching retail exactly -
- * `1.0f` went from 38 references (should be 10) to an exact
- * 10-for-10 match, and dropped 59.21% -> 61.09% (2198 -> 2142 real word
- * diffs) in this one pass alone - the single largest gain of this
- * session. `0.4f` is now 36 vs retail's 40 (close, a few sites
- * likely still cache at the wrong granularity - not fully chased).
- *
- * Separately, a genuinely unexplained real reference (29x `4503601774854144.0`,
- * an f64 in .sdata2 holding the classic signed-int-to-double magic-bias
- * constant 0x4330000080000000, plus 7x a sibling `@677` holding
- * the unsigned variant 0x4330000000000000) appears throughout every mode
- * including OPTIONS - this file's own (f32) casts of u16 fields
- * DO already compile to the identical bias-trick instruction sequence
- * (`lis 0x4330`/`xoris ...,0x8000`/`stw`/`lfd`/`fsubs`), just referencing
- * an MWCC-internal ANONYMOUS pool constant (`@512`-style) instead of this
- * named symbol - confirmed NOT a manual union/bias helper in retail's
- * source (both sides emit the identical automatic-conversion shape), so
- * the named-vs-anonymous split is a compiler pool-symbol-naming difference
- * whose triggering condition (why retail's copy of this SAME implicit
- * conversion resolves to a real named .sdata2 symbol) is still not
- * identified - a future pass should try compiling a case with the
- * constant referenced as an explicit named `extern const f64` literal
- * elsewhere in the same translation unit to see if MWCC's literal-pool
- * folding picks it up, or check whether this is a `-pool`/cflags
- * difference per the compiler-config playbook rather than a C-source-
- * level fix at all.
- *
- * SESSION 2026-09-06 (3rd pass), continued - after root-causing the
- * register-pressure gap above (61.09% -> 61.41%) and fixing a real
- * inverted-condition branch-layout bug in case 3's PAD_BUTTON_A handler
- * (the "success" 0x178 call was nested inside an early-return-on-fail
- * guard clause instead of a positive `if`, which compiles retail's real
- * 0x178/0x17C call sites in the OPPOSITE order - confirmed via ordered
- * linear-disasm+relocation cross-check, not the aligned text diff; fixed,
- * 61.41% -> 61.89%), this pass found ONE dominant remaining structural bug
- * class, confirmed via a systematic read-count audit (a script counting
- * every `lbz`/`lhz`/`lwz` off `r28` at each `state+0x7Dx`/`+0x7Ex` offset
- * in both retail's and our own compiled object): **retail re-reads nearly
- * every one of this function's own per-mode cursor/index/counter fields
- * (+0x7DE list-highlight, +0x7E0/+0x7E1/+0x7E2/+0x7E3 per-tab cursors,
- * +0x7E5 OPTIONS row, +0x7E6/+0x7E7 per-tab item counts) FRESH from memory
- * at every point of use, rather than caching the value in a local after
- * the initial read** - the same "don't cache, re-derive fresh" pattern
- * this project has documented before for pointer fields, but recurring
- * here at a much larger scale (retail had 36 MORE reads of `+0x7E1` alone,
- * 31 more of `+0x7E3`, spread across nearly every mode's own LEFT/RIGHT/
- * UP/DOWN navigation handler and the mode-1 tab-bar DOWN dispatch). Fixing
- * this - removing the cached `idx`/`count`/`cursor`/`row` local from each
- * handler and replacing every subsequent use (especially after a writeback
- * to the SAME field) with a fresh field read -
- * closed the object's own real size gap from ~740 bytes short of retail's
- * true 9372 bytes down to 4 bytes short, and raised this function's fuzzy
- * match from 61.89% to 73.04% (raw word-diff count 2142 -> 2293... in an
- * absolute sense the count didn't drop much, since realigning register
- * numbers/instruction positions shifts WHICH words differ as much as it
- * reduces how many do - the object SIZE gap closing from ~740 to 4 bytes
- * is the more reliable signal of real progress here, not the raw diff
- * count alone). The single most extreme instance: case 3's ITEMS "pick an
- * item into a loadout" success block independently re-read `state+0x7E6`
- * (or recomputed `saveSlot+idx`) fresh for EVERY ONE of its ~8 field
- * stores plus the stock-decrement, never caching the `rec`/`item` pointer
- * at all - the exact mirror-image block in case 5 (FROGS tab, `+0x7E7`)
- * looks identical by inspection but did NOT respond the same way to the
- * identical rewrite (it closed the read-count gap but *grew* the object
- * past retail's real size and made the raw diff count measurably WORSE,
- * confirmed via `rawdiff` before/after - reverted, left in its prior,
- * partially-cached form) - a reminder that "looks like the same shape" is
- * not sufficient without re-verifying via `rawdiff`/object size after
- * every single instance, not just the first one that works.
- *
- * Also fixed along the way: `SetBgmVolume`/`SetSeVolume`'s own
- * call argument, and the post-decrement/increment mute-flag recheck, were
- * both being fed the cached `volume` local instead of a fresh
- * `state+0xB6`/`+0xB7` re-read (same fresh-read pattern, applied to the
- * OPTIONS tab).
- *
- * CURRENT STATE: ours saves six GPRs (stmw r26) where retail saves four.
- * In the stock-list block of mode 2, retail re-reads state->stockCursor
- * (lbz 0x7E2) at every use and keeps only the two layout bases in r30/r31;
- * ours caches the cursor in a seventh register. `--` / `-= 1` spellings of
- * the decrement there were worse (1225 -> 1291 mismatches).
- *
- * OLDER NOTE, from before that regressed:
- * KNOWN REMAINING GAP, not yet root-caused: `saveSlot` and `inputBits`
- * still occupy `r30`/`r31` instead of retail's real `r29`/`r30` (`state`
- * itself IS correctly `r28`, confirmed byte-exact) - a pure register-
- * NUMBERING shift, not the earlier register-COUNT/frame-width bug (both
- * sides still use exactly 4 callee-saved GPRs, r28-r31). Bisection
- * (stubbing each mode 2-5 individually, then all of them at once down to
- * just mode 1 + mode 6) did NOT isolate a single culprit block the way
- * the earlier register-COUNT bug did - every configuration tried still
- * showed the same misalignment, including one where stubbing MORE code
- * made `state` itself regress too, suggesting a more diffuse, function-
- * wide register-allocation interaction rather than one fixable block. Left
- * for a future pass - try the permuter (this file is single-function and
- * has no raw `asm{}`, so it's a valid target, just a large/slow one given
- * the function's size), or a fresh declaration-order sweep of the top-
- * level locals against real ground truth. A second, smaller, pre-existing
- * side effect also remains: the stack frame is still 0x20 bytes wider than
- * retail's (`-0x60` vs `-0x40`) from the `0.4f` paired-single f31
- * hoist noted earlier in this comment.
+ * NonMatching: register numbering and scheduling inside the larger modes.
  */
 void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
     u32 held;
@@ -977,25 +784,24 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                  * (capped at 0x63), and re-target the highlight widget to
                  * either the new list end (no items left) or the current
                  * cursor's own new item. */
-                u8 count = (u8) (state->stockCount - 1);
-                u8 cursor = state->stockCursor;
-                u8 pickedIdx = (u8) (saveSlot->stockedItems[cursor] - 1);
+                int pickedIdx = saveSlot->stockedItems[state->stockCursor] - 1;
+                int cursor;
                 u8 stock;
 
-                state->stockCount = count;
-                while (cursor < count) {
-                    ApproachValue *x = &state->stockX[cursor];
-                    ApproachValue *y = &state->stockY[cursor];
-                    u8 next = saveSlot->stockedItems[cursor + 1];
+                state->stockCount--;
+
+                /* Close the gap: each later item moves up a slot and slides
+                 * there from its old position. */
+                for (cursor = state->stockCursor; cursor < state->stockCount; cursor++) {
                     f32 rate = 0.4f;
-                    saveSlot->stockedItems[cursor] = next;
-                    cursor += 1;
-                    x->current = x->target = (f32) g_picwickLayout.stock[cursor + 1].x;
-                    y->current = y->target = (f32) g_picwickLayout.stock[cursor + 1].y;
-                    x->target = (f32) g_picwickLayout.stock[cursor].x;
-                    x->rate = rate;
-                    y->target = (f32) g_picwickLayout.stock[cursor].y;
-                    y->rate = rate;
+
+                    saveSlot->stockedItems[cursor] = saveSlot->stockedItems[cursor + 1];
+                    state->stockX[cursor].current = state->stockX[cursor].target = (f32) g_picwickLayout.stock[cursor + 1].x;
+                    state->stockY[cursor].current = state->stockY[cursor].target = (f32) g_picwickLayout.stock[cursor + 1].y;
+                    state->stockX[cursor].target = (f32) g_picwickLayout.stock[cursor].x;
+                    state->stockX[cursor].rate = rate;
+                    state->stockY[cursor].target = (f32) g_picwickLayout.stock[cursor].y;
+                    state->stockY[cursor].rate = rate;
                 }
 
                 if (saveSlot->itemCounts[pickedIdx] != 0) {
@@ -1305,69 +1111,47 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             }
             if (inputBits & PAD_BUTTON_A) {
                 if (state->partyCount > 1) {
-                    u8 anchor = state->partyCursor;
-                    u8 last = (u8) (saveSlot->partyFrogs[anchor] - 1);
-                    u8 count;
+                    int last = saveSlot->partyFrogs[state->partyCursor] - 1;
+                    int i;
 
                     saveSlot->frogGrowth[last] = 3;
-                    state->partyCount = (u8) (state->partyCount - 1);
-                    count = state->partyCount;
+                    state->partyCount--;
 
-                    while (anchor < count) {
-                        ApproachValue *x = &state->partyX[anchor];
-                        ApproachValue *y = &state->partyY[anchor];
-                        u8 next = saveSlot->partyFrogs[anchor + 1];
+                    /* Close the gap: each later frog moves up a slot and
+                     * slides there from its old position. */
+                    for (i = state->partyCursor; i < state->partyCount; i++) {
                         f32 rate = 0.4f;
-                        saveSlot->partyFrogs[anchor] = next;
-                        anchor += 1;
-                        x->current = x->target = (f32) g_picwickLayout.party[anchor + 1].x;
-                        y->current = y->target = (f32) g_picwickLayout.party[anchor + 1].y;
-                        x->target = (f32) g_picwickLayout.party[anchor].x;
-                        x->rate = rate;
-                        y->target = (f32) g_picwickLayout.party[anchor].y;
-                        y->rate = rate;
+
+                        saveSlot->partyFrogs[i] = saveSlot->partyFrogs[i + 1];
+                        state->partyX[i].current = state->partyX[i].target = (f32) g_picwickLayout.party[i + 1].x;
+                        state->partyY[i].current = state->partyY[i].target = (f32) g_picwickLayout.party[i + 1].y;
+                        state->partyX[i].target = (f32) g_picwickLayout.party[i].x;
+                        state->partyX[i].rate = rate;
+                        state->partyY[i].target = (f32) g_picwickLayout.party[i].y;
+                        state->partyY[i].rate = rate;
                     }
 
                     {
-                        /* lastEntryX/lastEntryY (g_picwickLayout.party[cursor]) are
-                         * NOT cached across the PlayUISound(0x178) call
-                         * below - real disasm confirms retail re-derives both
-                         * addresses fresh after the call (a cheap SDA-
-                         * relative lis/addi each) rather than keeping them
-                         * resident in 2 more callee-saved registers across a
-                         * function call boundary. Caching them was the real
-                         * root cause of this function's whole-function
-                         * "2 extra registers" register-pressure gap (this
-                         * mode's own PAD_BUTTON_A handler is the ONLY one of
-                         * modes 2-5 that actually needs it - confirmed by
-                         * bisection: stubbing every other mode/handler still
-                         * reproduced the wide stmw r26 prologue as long as
-                         * this exact block was present, and removing only
-                         * this block's 2 cached pointers - keeping
-                         * everything else identical - restored retail's
-                         * narrow stw r28-r31 prologue outright). */
-                        u8 cursor = state->partyCursor;
                         f32 rate = 0.4f;
 
-                        state->frogX[last].current = state->frogX[last].target = (f32) g_picwickLayout.party[cursor].x;
-                        state->frogY[last].current = state->frogY[last].target = (f32) g_picwickLayout.party[cursor].y;
+                        state->frogX[last].current = state->frogX[last].target = (f32) g_picwickLayout.party[state->partyCursor].x;
+                        state->frogY[last].current = state->frogY[last].target = (f32) g_picwickLayout.party[state->partyCursor].y;
                         state->frogX[last].target = (f32) g_picwickLayout.frogs[last].x;
                         state->frogX[last].rate = rate;
                         state->frogY[last].target = (f32) g_picwickLayout.frogs[last].y;
                         state->frogY[last].rate = rate;
-                        saveSlot->partyFrogs[anchor] = 0;
+                        saveSlot->partyFrogs[i] = 0;
                         PlayUISound(0x178);
 
-                        if (cursor >= state->partyCount) {
-                            cursor -= 1;
-                            state->partyCursor = cursor;
-                            state->cursorX.target = (f32) (g_picwickLayout.party[cursor].x + 0x1A);
+                        if (state->partyCursor >= state->partyCount) {
+                            state->partyCursor--;
+                            state->cursorX.target = (f32) (g_picwickLayout.party[state->partyCursor].x + 0x1A);
                             state->cursorX.rate = rate;
-                            state->cursorY.target = (f32) (g_picwickLayout.party[cursor].y + 0x10);
+                            state->cursorY.target = (f32) (g_picwickLayout.party[state->partyCursor].y + 0x10);
                             state->cursorY.rate = rate;
                             PlayUISound(0x184);
-                            return;
                         }
+                        return;
                     }
                 } else {
                     PlayUISound(0x17C);
