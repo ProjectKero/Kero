@@ -240,6 +240,13 @@ static inline BOOL PushPointOutOfBox(SweepQueryContext *ctx, Actor *node) {
     return TRUE;
 }
 
+/* x * x + z * z. */
+static inline f32 LengthSqXZ(f32 x, f32 z) {
+    f32 sum = x * x;
+
+    return z * z + sum;
+}
+
 /* Whether the probe segment (`start` to `start + delta`, in the node's local
  * space) crosses the node's top plane at height `top` going down; on a hit
  * stores the crossing point in `out`. `plane` is filled with the top plane. */
@@ -964,7 +971,7 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
 /**
  * @note Address: 0x800B66E0
  * @note Size: 0x32C
- * @note Match: 94.52% (fuzzy)
+ * @note Match: 95.66% (fuzzy)
  *
  * Tests a segment (`record`'s own cached `self`/`other` positions,
  * `posA`/`posB` - see game/ResolveActorSweepCollision.c's own doc
@@ -1034,12 +1041,12 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
     radiusSq = radiusPlusThresh * radiusPlusThresh;
 
     if (CrossesCapPlane(&plane, kSegmentIntersectOne, -n->extentMax.y, &delta, &rec->transformedPoints[0], &hit) &&
-        (hit.x * hit.x + hit.z * hit.z) < radiusSq) {
+        LengthSqXZ(hit.x, hit.z) < radiusSq) {
         return 1;
     }
 
     if (CrossesCapPlane(&plane, kBottomCapNormalY, n->extentMin.y, &delta, &rec->transformedPoints[0], &hit) &&
-        (hit.x * hit.x + hit.z * hit.z) < radiusSq) {
+        LengthSqXZ(hit.x, hit.z) < radiusSq) {
         return 1;
     }
 
@@ -1203,13 +1210,6 @@ s32 TestAabbAgainstFrustum(Actor *a, Vec *b) {
 /* Whether the edge from `a` to `b` (in a capsule's frame) comes within
  * `radiusSq` (squared) of the capsule's axis in XZ. An edge wholly below
  * `bottom` or wholly above `top` never does. */
-/* x * x + z * z. */
-static inline f32 LengthSqXZ(f32 x, f32 z) {
-    f32 sum = x * x;
-
-    return z * z + sum;
-}
-
 static inline BOOL EdgeNearAxisXZ(Vec *a, Vec *b, f32 bottom, f32 top, f32 radiusSq) {
     Vec delta;
     f32 lenSq;
