@@ -251,7 +251,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
 /**
  * @note Address: 0x80075FB0
  * @note Size: 0x808
- * @note Match: 96.09% (fuzzy)
+ * @note Match: 98.95% (fuzzy)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
  * context blob (`g_scorecardContext`, the same global `game/ScorecardState.c`'s
@@ -335,11 +335,8 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
  * `SetScreenFadeOverlayEasingType`) plus an ambient sound channel (`SetAmbientSoundChannel`)
  * for the scorecard's own fade-in.
  *
- * NonMatching: the remaining gap is register allocation, mostly in the
- * descending-rank selection sort's inner scan loop (this compile uses one
- * more callee-saved register than retail's 7). `ctx`'s own field names beyond the ones cited above, and
- * the exact real-world meaning of each per-player `+4` id field, are
- * unconfirmed.
+ * NonMatching: register allocation in the ranking's selection scan and digit
+ * loop (retail keeps the best score in a volatile register).
  */
 void InitScorecardState(void) {
     void *scene = g_scene;
@@ -408,27 +405,27 @@ void InitScorecardState(void) {
     planet = (g_levelTransitionParams.courseIndex - 8) >> 2;
     switch (planet) {
     case PLANET_LAVATRON:
-        LoadStateScene(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x29 : 0x2E], FALSE, NULL);
+        LoadStateScene(scene, &g_stateAssetTable[ctx->viewMode != 0 ? 0x2E : 0x29], FALSE, NULL);
         ctx->gradientTop = 0xDD7ACFFF;
         ctx->gradientBottom = 0x7841BEFF;
         break;
     case PLANET_TECHTRON:
-        LoadStateScene(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x2A : 0x2F], FALSE, NULL);
+        LoadStateScene(scene, &g_stateAssetTable[ctx->viewMode != 0 ? 0x2F : 0x2A], FALSE, NULL);
         ctx->gradientTop = 0xEDC9D6FF;
         ctx->gradientBottom = 0xC1AEFFFF;
         break;
     case PLANET_FROSTICLE:
-        LoadStateScene(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x2B : 0x30], FALSE, NULL);
+        LoadStateScene(scene, &g_stateAssetTable[ctx->viewMode != 0 ? 0x30 : 0x2B], FALSE, NULL);
         ctx->gradientTop = 0xA9DDFFFF;
         ctx->gradientBottom = 0x54D5D9FF;
         break;
     case PLANET_HYPNOTRON:
-        LoadStateScene(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x2C : 0x31], FALSE, NULL);
+        LoadStateScene(scene, &g_stateAssetTable[ctx->viewMode != 0 ? 0x31 : 0x2C], FALSE, NULL);
         ctx->gradientTop = 0x8F26F5FF;
         ctx->gradientBottom = 0x2738AEFF;
         break;
     default: /* PLANET_RIBBETOPIA */
-        LoadStateScene(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x28 : 0x2D], FALSE, NULL);
+        LoadStateScene(scene, &g_stateAssetTable[ctx->viewMode != 0 ? 0x2D : 0x28], FALSE, NULL);
         ctx->gradientTop = 0x29E86FFF;
         ctx->gradientBottom = 0x29D9A1FF;
         break;
@@ -457,24 +454,19 @@ void InitScorecardState(void) {
         s32 rank = 0;
         s32 pos;
 
-        /* Real named zero constant, not an anonymous 4-zero-byte literal -
-         * see this project's own "anonymous-vs-named pooled constant"
-         * convention (kero_register_tiebreak_playbook memory): retail's
-         * real relocation points at g_zeroWord, a genuine 4-byte-zero
-         * .data symbol, copied here as ONE word store. */
+        /* Clears the four "already ranked" flags with one word copy. */
         *(s32 *) used = g_zeroWord;
 
         ctx->playerCount = (u8) playerCount;
         ctx->digitTotal = 0;
 
         for (pos = 0; pos < playerCount; pos++) {
-            s32 bestIdx = 0;
-            u32 bestVal = 0;
+            s32 bestIdx;
+            u32 bestVal;
             s32 p;
-            u32 clamped;
             u32 digitCount;
 
-            for (p = 0; p < playerCount; p++) {
+            for (p = bestIdx = bestVal = 0; p < playerCount; p++) {
                 if (!used[p]) {
                     u32 val = *(u32 *) &g_levelTransitionParams.players[p].score;
 
@@ -493,11 +485,13 @@ void InitScorecardState(void) {
             ctx->rank[pos] = (u8) rank;
             prevBest = bestVal;
 
-            clamped = MIN(bestVal, 99999);
+            if (bestVal > 99999) {
+                bestVal = 99999;
+            }
             digitCount = 0;
-            while (clamped != 0) {
-                ctx->digits[pos][digitCount] = (u8) (clamped % 10);
-                clamped /= 10;
+            while (bestVal != 0) {
+                ctx->digits[pos][digitCount] = (u8) (bestVal % 10);
+                bestVal /= 10;
                 digitCount += 1;
             }
             if (digitCount == 0) {
@@ -509,25 +503,10 @@ void InitScorecardState(void) {
         }
     }
 
-    /* CORRECTED 2026-09-06: ground-truth disasm shows each 0x90-byte
-     * panel record is 36 floats (0x90/4), not 18 - the previous pass
-     * only initialized the first HALF of each panel, a genuine
-     * completeness bug (the other 18 fields were left uninitialized
-     * Z_Malloc garbage), not just a register-alloc gap. The real
-     * pattern is 9 identical 4-float groups (3 groups of 3 repeated):
-     * 3 floats of zeroFloat followed by a 4th that's 1.0f
-     * except every 3rd group's 4th float, which is 0.001f -
-     * written below in retail's own real execution order (confirmed via
-     * ground-truth disasm: all 36 stores are straight-line, no inner
-     * loop/branch - retail groups them by which of the 3 loop-hoisted
-     * float registers is being stored, not by ascending field index).
-     * `zeroFloat` (permuter-found, score 16340 -> 16290, real object-
-     * code change): retail loads this shared constant into ONE float
-     * register ONCE at function scope and reuses it at every one of its
-     * ~25 uses across both this loop and the fixed-offset view
-     * block below, rather than re-loading it from .sdata at each use
-     * site - a real hoisted-shared-constant caching, not a register
-     * tie-break artifact. */
+    /* Each sprite's three approach widgets (x, y, size) start with their
+     * first three fields zero and the fourth 1, or 0.001 for the size. The
+     * zero is read once into `zeroFloat` and shared with the view setup
+     * below. */
     zeroFloat = 0.0f;
     for (i = 0; i < 3; i++) {
         f32 *panel = (f32 *) &ctx->sprites[i * 3];
