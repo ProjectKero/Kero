@@ -271,7 +271,7 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
 /**
  * @note Address: 0x80060490
  * @note Size: 0x478
- * @note Match: 99.97% (fuzzy)
+ * @note Match: 99.81% (fuzzy)
  *
  * State 5 of a code 0x20 gadget: the carried player is turned round the gadget
  * about `spinAxis` (a growing angle, `liftY` above it) while the timer runs.
@@ -307,9 +307,9 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
         } else {
             MotionSweep *part = ((RenderSlotExtraData *) extra->carried->extraData)->sweep;
             f32 minSpeed;
-            f32 speed;
             f32 reach;
             f32 spread;
+            f32 speed;
             f32 random;
             s32 jitter;
             s32 id;
