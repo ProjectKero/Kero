@@ -122,7 +122,10 @@ ResultsScreenContext *g_resultsScreenContext;
 
 
 
-extern u8 g_resultsBonusPoints[8]; /* bonus points of each of the five categories */
+u8 kResultsPlaceBase[8] = {0, 0, 0, 2, 5};
+
+/* The bonus points of each of the five categories. */
+u8 g_resultsBonusPoints[8] = {100, 100, 100, 150, 200};
 
 u8 gap_05_8016C624_data[0x4] = {0};
 

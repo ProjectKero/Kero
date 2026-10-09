@@ -20,10 +20,8 @@
 #include "game/ShapeSkinning.h"
 #include "game/KeroNatives.h"
 #include "game/SfxEmitters.h"
-#include "game/SetConfigStateWord.h"
-#include "game/RandomAndFloatSplitUtils.h"
-#include "game/CompareConfigStateWords.h"
 #include "game/ConfigState.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "game/ActorMovement.h"
 
 #if defined(__MWERKS__)

@@ -109,7 +109,7 @@
 #include "game/ResourceSlotTable.h"
 #include "game/WorkerThread.h"
 #include "game/SpawnGlowRingNode.h"
-#include "game/ClearConfigStateHead.h"
+#include "game/ConfigState.h"
 #include "game/ClearTimingCountdown.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/Color4f.h"

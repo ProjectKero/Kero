@@ -19,10 +19,8 @@
 #include "game/PlayUISound.h"
 #include "game/MathConstants.h"
 
-extern u8 g_actorCode26Picks[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
-                                  * candidate states (mod 3, then the
-                                  * remaining slots are padding/unused)"
-                                  * lookup table indexed by MTRandomSmall()%3. */
+/* The candidate states, picked by MTRandomSmall() % 3. */
+u8 g_actorCode26Picks[8] = {1, 2, 3};
 
 /**
  * @note Address: 0x800672D8

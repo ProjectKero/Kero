@@ -9,7 +9,6 @@
 
 #include "game/FrogTeleporter.h"
 #include "game/BlizzardMonsterExtraData.h"
-#include "game/CompareConfigStateWords.h"
 #include "game/ConfigState.h"
 #include "game/FastSqrt.h"
 #include "game/GameState.h"
@@ -20,7 +19,6 @@
 #include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/Scene.h"
-#include "game/SetConfigStateWord.h"
 #include "game/SinCosPoly.h"
 #include "game/SfxEmitters.h"
 #include "game/ActorMovement.h"

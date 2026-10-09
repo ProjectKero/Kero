@@ -2,11 +2,9 @@
 #include "game/GameState.h"
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
-#include "game/SetConfigStateWord.h"
-#include "game/GetConfigStateWord0x4.h"
+#include "game/ConfigState.h"
 #include "game/StepTracker.h"
 #include "game/ActorExtraDataGroup.h"
-#include "game/ResetConfigState.h"
 
 /**
  * @note Address: 0x8006DE18

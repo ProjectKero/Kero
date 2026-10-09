@@ -27,6 +27,10 @@
 #include "game/TransformPoints.h"
 #include "game/TransposeMtx44InPlace.h"
 
+/* A digit glyph's width and half height, in world units. */
+f32 g_numberPopupGlyphWidth[2] = {0.44f, 0.5f};
+f32 g_numberPopupGlyphHalfHeight[2] = {0.25f, 0.25f};
+
 
 /* The glyph atlas the popup's digits, plus and minus come from. */
 

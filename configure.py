@@ -794,12 +794,7 @@ config.libs = [
             Object(NonMatching, "game/Shop.c"),  # one retail TU: the shop screens share one .sdata2 pool
             Object(Matching, "game/DrawLevelTickQuad.c"),
             Object(Matching, "game/AccumulateLevelTickAndCStickDelta.c"),
-            Object(Matching, "game/ResetConfigThreshold.c"),
-            Object(Matching, "game/SetConfigStateWord.c"),
-            Object(Matching, "game/CompareConfigStateWords.c"),
-            Object(Matching, "game/GetConfigStateWord0x4.c"),
-            Object(Matching, "game/ResetConfigState.c"),
-            Object(Matching, "game/ClearConfigStateHead.c"),
+            Object(NonMatching, "game/ConfigState.c"),
             Object(NonMatching, "game/TickFrozo.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x5D4, 2 functions). fn_80066F40: per-frame state machine for the actor kind game/fn_80074248.c spawns; fn_800672D8: its state-3 launch/cooldown delegate. See file's own doc comments.
             Object(Matching, "game/AddFrozoBonusBubble.c"),
             Object(Matching, "game/HitTowerBonusBubble.c"),

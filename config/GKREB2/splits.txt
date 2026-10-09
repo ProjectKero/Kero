@@ -257,6 +257,7 @@ game/QueueCallbackNodeDraw.c:
 game/NumberPopup.c:
 	.text       start:0x80052168 end:0x80052F14
 	.data       start:0x8016A728 end:0x8016A7E8
+	.sdata      start:0x8029BD00 end:0x8029BD10
 	.sdata2     start:0x8029D960 end:0x8029D990
 
 game/SpiderWeb.c:
@@ -282,6 +283,7 @@ game/SpinMotion.c:
 
 game/ParticleQuads.c:
 	.text       start:0x80055290 end:0x800561B0
+	.sdata      start:0x8029BD10 end:0x8029BD18
 	.sdata2     start:0x8029DA20 end:0x8029DA38
 
 game/ElectricBall.c:
@@ -321,6 +323,7 @@ game/AttachActorEffect.c:
 
 game/Chomp.c:
 	.text       start:0x8005A46C end:0x8005ACE4
+	.sdata      start:0x8029BD18 end:0x8029BD20
 	.sdata2     start:0x8029DB10 end:0x8029DB58
 
 game/TimedEventPhaseLog.c:
@@ -389,26 +392,13 @@ game/DrawLevelTickQuad.c:
 game/AccumulateLevelTickAndCStickDelta.c:
 	.text       start:0x80066D40 end:0x80066E18
 
-game/ResetConfigThreshold.c:
-	.text       start:0x80066E18 end:0x80066E34
-
-game/SetConfigStateWord.c:
-	.text       start:0x80066E34 end:0x80066E64
-
-game/CompareConfigStateWords.c:
-	.text       start:0x80066E64 end:0x80066E98
-
-game/GetConfigStateWord0x4.c:
-	.text       start:0x80066E98 end:0x80066EA8
-
-game/ResetConfigState.c:
-	.text       start:0x80066EA8 end:0x80066F10
-
-game/ClearConfigStateHead.c:
-	.text       start:0x80066F10 end:0x80066F40
+game/ConfigState.c:
+	.text       start:0x80066E18 end:0x80066F40
+	.sdata      start:0x8029BD28 end:0x8029BD30
 
 game/TickFrozo.c:
 	.text       start:0x80066F40 end:0x80067514
+	.sdata      start:0x8029BD30 end:0x8029BD38
 	.sdata2     start:0x8029DDD8 end:0x8029DDF0
 
 game/AddFrozoBonusBubble.c:
@@ -499,6 +489,7 @@ game/LoadResultsDemoArchive.c:
 game/Results.c:
 	.text       start:0x8006EF64 end:0x80071B94
 	.data       start:0x8016C3C0 end:0x8016C628
+	.sdata      start:0x8029BD38 end:0x8029BD48
 	.sbss       start:0x8029C0D8 end:0x8029C0E0
 	.sdata2     start:0x8029DFC8 end:0x8029E020
 
@@ -511,6 +502,7 @@ game/Gashapon.c:
 
 game/Mountaintop.c:
 	.text       start:0x80073530 end:0x80074144
+	.sdata      start:0x8029BD48 end:0x8029BD50
 	.sdata2     start:0x8029E0E0 end:0x8029E110
 
 game/RingBufferEntryHelpers.c:
@@ -615,6 +607,7 @@ game/VsSetupWizard.c:
 	.text       start:0x8007D718 end:0x80081D94
 	.rodata     start:0x8014A740 end:0x8014A8B0
 	.data       start:0x8016CF90 end:0x8016D680
+	.sdata      start:0x8029BD50 end:0x8029BD58
 	.sbss       start:0x8029C100 end:0x8029C108
 	.sdata2     start:0x8029E3C8 end:0x8029E4E8
 

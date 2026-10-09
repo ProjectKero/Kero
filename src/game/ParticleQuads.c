@@ -29,6 +29,9 @@
 #include "game/CameraMatrices.h"
 #include "game/RotatePoint.h"
 
+/* The texture cell of each flipbook frame. */
+u8 g_flipbookTexCoordIndex[8] = {12, 22, 23, 23};
+
 /**
  * @note Address: 0x80055D38
  * @note Size: 0x478

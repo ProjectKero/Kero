@@ -31,6 +31,9 @@
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
+/* The launcher gadget's grab radius, scaled by its actor at init. */
+f32 g_chompGrabRadius = 2.0f;
+
 /**
  * State 2 of TickChomp: waits the second duration, then either replays the
  * second log (tracker still running) or plays the third log, runs the

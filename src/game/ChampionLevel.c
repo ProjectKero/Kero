@@ -161,7 +161,7 @@
 #include "game/FastSqrt.h"
 #include "game/SpawnGlowRingNode.h"
 #include "game/SetIndirectWord.h"
-#include "game/ClearConfigStateHead.h"
+#include "game/ConfigState.h"
 #include "game/ClearTimingCountdown.h"
 #include "game/DvdReadMode.h"
 #include "game/WorkerThread.h"

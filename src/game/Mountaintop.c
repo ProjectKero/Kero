@@ -38,7 +38,7 @@
 
 /* The gadget's three attach points {0, 1, 2}: where the carried player is
  * held, the up reference and the far end. */
-extern u16 g_actorCode29AttachPoints[3];
+u16 g_actorCode29AttachPoints[3] = {0, 1, 2};
 
 /**
  * @note Address: 0x80073D8C
