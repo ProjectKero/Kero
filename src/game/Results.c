@@ -1540,7 +1540,7 @@ void SetResultsMessageText(const char *text) {
 /**
  * @note Address: 0x8006FC38
  * @note Size: 0x2AC
- * @note Match: 84.68% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sets the four per-player banner records for the results screen. With `show`
  * clear every record goes back to type 0. Otherwise the players are ranked by
@@ -1551,25 +1551,24 @@ void SetResultsMessageText(const char *text) {
  * player count).
  */
 void AssignResultsPlaceBanners(s32 show) {
+    u8 a;
+    u8 b;
     u8 place[4];
     u8 order[4];
-    ResultsScreenContext *ctx;
+    ResultsScreenContext *ctx = g_resultsScreenContext;
     s32 i;
     s32 j;
     s32 n;
 
     if (show != 0) {
-        u8 *rank = order;
-
         order[0] = 0;
         order[1] = 1;
         order[2] = 2;
         order[3] = 3;
         for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
             for (j = i + 1; j < g_levelTransitionParams.playerCount; j++) {
-                u8 b = order[j];
-                u8 a = order[i];
-
+                a = order[i];
+                b = order[j];
                 if ((u32) g_levelTransitionParams.time[a] < (u32) g_levelTransitionParams.time[b]) {
                     order[i] = b;
                     order[j] = a;
@@ -1578,18 +1577,16 @@ void AssignResultsPlaceBanners(s32 show) {
         }
         n = g_levelTransitionParams.playerCount;
         for (i = 0; i < n; i++) {
-            place[rank[i]] = i;
+            place[order[i]] = i;
         }
         if (g_levelTransitionParams.exitReason == 1 || g_levelTransitionParams.exitReason == 7) {
-            ctx = g_resultsScreenContext;
             for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
                 SetTextBannerAnim(ctx->banners[i], place[i] + TEXT_BANNER_RESULTS_PAIR, 0);
                 SetTextBannerAnchor(ctx->banners[i], g_resultsPlacePositions[i].x, g_resultsPlacePositions[i].y);
             }
         } else {
-            u8 base = kResultsPlaceBase[g_levelTransitionParams.playerCount];
+            s32 base = kResultsPlaceBase[g_levelTransitionParams.playerCount];
 
-            ctx = g_resultsScreenContext;
             for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
                 SetTextBannerAnim(ctx->banners[i], place[i] + TEXT_BANNER_RESULTS_PLACE, 0);
                 SetTextBannerAnchor(ctx->banners[i], g_resultsPlacePositions[i + base].x, g_resultsPlacePositions[i + base].y);
@@ -1597,7 +1594,6 @@ void AssignResultsPlaceBanners(s32 show) {
         }
         return;
     }
-    ctx = g_resultsScreenContext;
     for (i = 0; i < 4; i++) {
         SetTextBannerAnim(ctx->banners[i], TEXT_BANNER_NONE, 0);
     }
