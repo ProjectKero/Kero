@@ -2175,7 +2175,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 93.28% (fuzzy)
+ * @note Match: 98.43% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -2193,14 +2193,6 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
  * per this cluster's established branch-duplication pattern) before
  * finally dispatching a `+0x114`-state-keyed marker/sound event and a
  * second state-transition event switch.
- *
- * NonMatching first pass, 77.9% fuzzy: every field offset, branch, and call argument
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/game/UpdateTrajectoryGroundNormalMovementState.s) via m2c plus a full manual
- * disasm read; not byte-tuned this pass given the function's size. The
- * residuals are the same class as UpdateGroundLedgeProbeMovementState's
- * (register/instruction-scheduling ties, one control-flow-shape
- * difference).
  */
 void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
@@ -2223,86 +2215,16 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
 
     if (arg1->animTime < 0x4A7U) {
         if (arg1->contact == NULL) {
-            MotionSweep *track = arg1->sweep;
-            IndexedElementArray *trackDesc = track->path;
-            u16 cursor = track->pathCursor;
-            s32 count = trackDesc->count;
-            Vec *nodeArr = (Vec *) trackDesc->data;
-            s32 atEnd = 0;
-            Vec *node;
-
-            if ((s32) cursor >= count) {
-                atEnd = 1;
-                node = nodeArr + (count - 1);
-            } else {
-                track->pathCursor = (u16) (cursor + 8);
-                node = nodeArr + cursor;
-
-                if ((s32) arg1->flags & RENDER_SLOT_RISING) {
-                    if (node->y <= arg0->pos.y) {
-                        arg1->flags = ((s32) arg1->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
-                    }
-                }
-
-                {
-                    Vec delta;
-                    SubVecXZ(&delta, node, &arg1->prevPos);
-                    if (NormalizeVec3(&delta) > 1e-07f) {
-                        arg1->unkF8 = delta;
-                    }
-                }
-                SubScaleVec(&arg1->velocity, node, &arg1->prevPos, 1.0f / farg0);
-            }
+            s32 atEnd;
+            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
 
             spos = *node;
 
             if (!atEnd) {
-                Actor *hitNode = NULL;
-
-                {
-                    s32 flags2 = (s32) arg1->flags;
-                    EnsureProbeOffset(arg0, arg1);
-                }
-
-                {
-                    Vec sweepEnd, sweepStart;
-                    Actor *hit;
-
-                    AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-                    AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-
-                    if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                        u8 kind = hit->type;
-
-                        switch (kind) {
-                        case 12: {
-                            s32 r = DispatchActorHit(hit, self, &spos);
-                            u8 sub = hit->subtype;
-                            if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                                hitNode = hit;
-                            }
-                            break;
-                        }
-                        case 4:
-                            TouchMammothEventChild(hit, self, &spos);
-                            hitNode = hit;
-                            break;
-                        default:
-                            hitNode = hit;
-                            break;
-                        }
-                    }
-                }
+                Actor *hitNode = SweepProbeAt(arg0, arg1, &spos);
 
                 if (hitNode != NULL) {
-                    s32 skip = 0;
-                    u8 state = arg1->pose;
-
-                    if (state == 8 || state == 7) {
-                        skip = 1;
-                    }
-
-                    if (!skip) {
+                    if (!IsStoppedPose(arg1)) {
                         if (hitNode == arg1->supportNode || (hitNode->flags & 0x100)) {
                             f32 combinedH = hitNode->extentMax.y + hitNode->pos.y;
 
@@ -2333,9 +2255,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
                 }
             }
 
-            if (atEnd) {
-                arg0->pos = spos;
-            }
+            arg0->pos = spos;
         } else {
             spos = arg0->pos;
         }
@@ -2346,15 +2266,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
         }
 
         if (arg1->animTime >= 0x443U) {
-            void *cached = arg1->contact;
-            if (cached == NULL) {
-                void *found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &arg0->pos);
-                if (found != NULL) {
-                    SeatActorOnGroundNode((Actor *) arg0, (Vec *) found);
-                }
-            } else {
-                SeatActorOnCachedGround((Actor *) arg0, (Actor *) cached);
-            }
+            SeatOnGround(arg0, arg1);
         }
 
         if (FindGroundHeight(arg0, arg1, 0) == 0) {
@@ -2402,15 +2314,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
             CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
             NormalizeVec3(&arg0->rot[2]);
         } else {
-            void *cached = arg1->contact;
-            if (cached == NULL) {
-                void *found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &arg0->pos);
-                if (found != NULL) {
-                    SeatActorOnGroundNode((Actor *) arg0, (Vec *) found);
-                }
-            } else {
-                SeatActorOnCachedGround((Actor *) arg0, (Actor *) cached);
-            }
+            SeatOnGround(arg0, arg1);
         }
 
         if (arg1->lavaBounces > 4U) {
@@ -2423,30 +2327,30 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
         {
             s32 hitEvent = TryLandingBounce(arg0, arg1, arg1->markerSfx);
             s32 sel = arg1->markerSfx & 0xFF00;
-            s32 code;
+            s32 code = 0;
 
             switch (sel) {
             case 0x100:
                 code = 1;
                 break;
             case 0x8000:
-                code = (GetCoursePlanetIndex() == 1) ? -1 : 2;
+                if (GetCoursePlanetIndex() == 1) {
+                    code = -1;
+                } else {
+                    code = 2;
+                }
                 break;
             case 0xA00:
             case 0x800:
             case 0x200:
                 PlaySfxAtPositionB(0x14E, &arg0->pos, 100.0f);
-                code = -1;
-                break;
+                /* fallthrough */
             case 0x700:
             case 0x900:
             case 0x300:
             case 0x500:
             case 0x400:
                 code = -1;
-                break;
-            default:
-                code = 0;
                 break;
             }
 
@@ -2486,10 +2390,8 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
                         evt = 0x1A;
                     } else if (sel2 == 0x700) {
                         evt = 0x1D;
-                    } else if (sel2 == 0x400) {
-                        evt = 0x1C;
                     } else {
-                        evt = 0x19;
+                        evt = (sel2 == 0x400) ? 0x1C : 0x19;
                     }
                     SetMovementPose(arg0, evt);
                 } else {
@@ -3828,7 +3730,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 98.16% (fuzzy)
+ * @note Match: 98.20% (fuzzy)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -4035,10 +3937,8 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
                         index = 0x1A;
                     } else if (hi == 0x700) {
                         index = 0x1D;
-                    } else if (hi == 0x400) {
-                        index = 0x1C;
                     } else {
-                        index = 0x19;
+                        index = (hi == 0x400) ? 0x1C : 0x19;
                     }
                     SetMovementPose(arg0, index);
                     return;
