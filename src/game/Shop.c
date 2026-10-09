@@ -426,7 +426,7 @@ void DrawShopGridBadges(ShopState *ctx) {
 /**
  * @note Address: 0x80065680
  * @note Size: 0xC9C
- * @note Match: 99.47% (fuzzy)
+ * @note Match: 99.53% (fuzzy)
  *
  * Draws the shop's panels: a 10 x 6 grid of background tiles scrolled by
  * ctx->scroll (render slot 4's sheet), the first panel's bars and frames
@@ -556,13 +556,12 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
     xPos = 0x149;
     for (i = 0; i < digitCount; i++) {
         DrawQuadOffsetXY(&g_shopRects[(amount % 10) + 0x19], 1, xPos, 0x57);
-        xPos -= 0xC;
         amount /= 10;
+        xPos -= 0xC;
     }
 
     /* The count of each of the three things for sale, 0 to 99. */
-    xPos = 0x79;
-    for (i = 0; i < 3; i++) {
+    for (i = 0, xPos = 0x79; i < 3; i++) {
         u8 raw = save->itemCounts[i];
         s32 tens = raw / 10;
         s32 ones = raw % 10;
