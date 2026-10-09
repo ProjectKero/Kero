@@ -150,7 +150,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
 /**
  * @note Address: 0x8004CC7C
  * @note Size: 0x2DC
- * @note Match: 87.02% (fuzzy)
+ * @note Match: 92.17% (fuzzy)
  *
  * A pre-draw hook of a trail decal node's primitives. The decal's fade state
  * is reached through three links of extra data. For the primitive whose
@@ -160,9 +160,11 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
  * tracked kinds gets the texture of the fade's target bound to slot 0.
  * Counts the draw and always returns TRUE.
  *
- * NonMatching: retail recomputes all eight channel blends (this compile
- * shares one conversion between the two colors), so its frame is 0x10 larger
- * and it uses one more saved register.
+ * The packed color is read through its address, which keeps the draw list's
+ * copy of the blend from reusing the first one's conversions, as in retail.
+ *
+ * NonMatching: the first channel's difference and the blend conversions are
+ * scheduled a few instructions differently and take other scratch registers.
  */
 BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
     ShapePrimitive *prim = item;
@@ -185,12 +187,12 @@ BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
         mixed.rgba.r = from.r + (u8) (s32) (fade->blend * (f32) (to.r - from.r));
         mixed.rgba.g = from.g + (u8) (s32) (fade->blend * (f32) (to.g - from.g));
         mixed.rgba.b = from.b + (u8) (s32) (fade->blend * (f32) (to.b - from.b));
-        list.defaultChanColor.rgba.r = from.r + (u8) (s32) (fade->blend * (f32) (to.r - from.r));
         list.defaultChanColor.rgba.a = from.a + (u8) (s32) (fade->blend * (f32) (to.a - from.a));
+        list.defaultChanColor.rgba.r = from.r + (u8) (s32) (fade->blend * (f32) (to.r - from.r));
         list.defaultChanColor.rgba.g = from.g + (u8) (s32) (fade->blend * (f32) (to.g - from.g));
         list.defaultChanColor.rgba.b = from.b + (u8) (s32) (fade->blend * (f32) (to.b - from.b));
         GXSetChanMatColor(GX_COLOR0, mixed.rgba);
-        SetChannelParams(0, 0x18, 0, mixed.packed);
+        SetChannelParams(0, 0x18, 0, *(u32 *) &mixed);
     }
     for (i = 0; i < 5; i++) {
         if (prim->textureId == g_motionTrailBuffer.trackedKinds[i]) {
