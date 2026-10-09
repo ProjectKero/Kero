@@ -1880,14 +1880,13 @@ typedef enum AttractSubstate {
 void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     LevelData *level = g_levelData;
     LevelData *ctx = level;
-    LevelPhaseHandler *table = g_attractModePhaseHandlers;
     s32 i;
     f32 accumStep = 0.1f;
     f32 shakeScale = 0.3f;
     f32 kOne = 1.0f;
 
     for (i = 0; i < elapsedFrames; i++) {
-        s8 activeSlot;
+        int activeSlot;
 
         if (i > 0) {
             level->pads[0] = UpdatePadSystem(0);
@@ -1903,9 +1902,13 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
 
         {
-            PadSlot *activePad = (activeSlot == -1) ? NULL
-                : level->pads[activeSlot];
-            s32 newState = table[level->subState](ctx, activePad, (1.0f / 30.0f));
+            s32 newState;
+
+            if (activeSlot == -1) {
+                newState = g_attractModePhaseHandlers[level->subState](ctx, NULL, (1.0f / 30.0f));
+            } else {
+                newState = g_attractModePhaseHandlers[level->subState](ctx, level->pads[activeSlot], (1.0f / 30.0f));
+            }
 
             if (newState >= 0 && newState != level->subState) {
                 level->prevSubState = level->subState;
