@@ -364,7 +364,7 @@ static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 97.16% (fuzzy)
+ * @note Match: 97.93% (fuzzy)
  *
  * Tick callback of the snake (actor code 0xC): it bites a frog that comes
  * near (sounds 0x170/0x171), holds it at its mouth while the player shakes the
@@ -541,11 +541,11 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 s32 tblIdx = obj->animTime;
                 u8 slot = st->counter;
                 s32 wordIdx = slot * 2;
-                SetConfigStateWord((s8) g_configStateIndex, wordIdx + ((u32) tblIdx >= 750U));
+                SetConfigStateWord(g_configStateIndex, wordIdx + ((u32) tblIdx >= 750U));
             }
             if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 if ((u8) st->field02 == 0) {
-                    st->field02 = (u8) CompareConfigStateWords((s8) g_configStateIndex);
+                    st->field02 = (u8) CompareConfigStateWords(g_configStateIndex);
                 }
                 st->counter = (u8) (st->counter + 1);
                 if (((u8) st->field02 != 0) || ((u8) st->counter >= 5U)) {

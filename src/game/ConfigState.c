@@ -8,7 +8,7 @@
 
 ConfigState g_configState;
 
-u8 g_configStateIndex = 0xFF;
+s8 g_configStateIndex = -1;
 
 /**
  * @note Address: 0x80066F10
