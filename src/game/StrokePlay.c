@@ -202,18 +202,32 @@ static f32 BaseShotSpeed(LevelData *level, PlayerState *rec);
 static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex);
 static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos);
 
+/* The distance from `b` to `a` in the XZ plane. */
+static inline f32 DistanceXZBetween(Vec *a, Vec *b) {
+    Vec delta;
+
+    SubVecXZ(&delta, a, b);
+    return ComputeXZDistance(&delta.x);
+}
+
+/* The distance from `b` to `a`. */
+static inline f32 DistanceBetween(Vec *a, Vec *b) {
+    Vec delta;
+
+    SubVec(&delta, a, b);
+    return ComputeDistance3D(&delta.x);
+}
+
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
 /* Where a scripted throw starts and which way it faces: the tee position,
  * and the facing as (x, z) with the frog's basis built from it. */
-static inline void SetStrokePlayScriptedShot(LevelData *level, Actor *anim, f32 teeX, f32 teeZ, f32 faceX, f32 faceZ, f32 negFaceX) {
-    f32 height;
-
+static inline void SetStrokePlayScriptedShot(LevelData *level, Actor *anim, f32 *height, f32 teeX, f32 teeZ, f32 faceX, f32 faceZ, f32 negFaceX) {
     level->sweep.landing.x = teeX;
     level->sweep.landing.z = teeZ;
     level->sweep.landing.y = 1.0f;
-    FindNearestNodeAndStoreResult(g_scene->octree, &level->sweep.landing, &height);
-    level->sweep.landing.y = height;
+    FindNearestNodeAndStoreResult(g_scene->octree, &level->sweep.landing, height);
+    level->sweep.landing.y = *height;
     level->sweep.angle = -0.785398f;
     level->sweep.sideAccel = 0.0f;
     level->aimDir.x = faceX;
@@ -1097,7 +1111,7 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 97.62% (fuzzy)
+ * @note Match: 97.68% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -1227,6 +1241,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             Actor *child1;
             SceneView *view;
             s32 slot;
+            f32 height;
 
             rec->strokeIndex = rec->strokeCount;
             anim = rec->frog;
@@ -1270,19 +1285,19 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             switch (g_strokePlayThrowKind) {
             case 1:
-                SetStrokePlayScriptedShot(level, anim, 20.93628f, 14.90487f, 0.882194f, 0.470887f, -0.882194f);
+                SetStrokePlayScriptedShot(level, anim, &height, 20.93628f, 14.90487f, 0.882194f, 0.470887f, -0.882194f);
                 break;
             case 2:
-                SetStrokePlayScriptedShot(level, anim, 21.9937f, 16.4121f, 0.851773f, 0.523911f, -0.851773f);
+                SetStrokePlayScriptedShot(level, anim, &height, 21.9937f, 16.4121f, 0.851773f, 0.523911f, -0.851773f);
                 break;
             case 9:
-                SetStrokePlayScriptedShot(level, anim, 36.2648f, 22.680637f, 0.995752f, -0.092077f, -0.995752f);
+                SetStrokePlayScriptedShot(level, anim, &height, 36.2648f, 22.680637f, 0.995752f, -0.092077f, -0.995752f);
                 break;
             case 19:
-                SetStrokePlayScriptedShot(level, anim, 12.355512f, 19.747566f, 0.382463f, 0.923971f, -0.382463f);
+                SetStrokePlayScriptedShot(level, anim, &height, 12.355512f, 19.747566f, 0.382463f, 0.923971f, -0.382463f);
                 break;
             case 20:
-                SetStrokePlayScriptedShot(level, anim, 17.724463f, 11.477806f, 0.941591f, 0.336759f, -0.941591f);
+                SetStrokePlayScriptedShot(level, anim, &height, 17.724463f, 11.477806f, 0.941591f, 0.336759f, -0.941591f);
                 break;
             }
 
@@ -1323,11 +1338,9 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             level->sweep.unk14 = rec->preset.params[3];
             {
                 f32 dist;
-                Vec delta;
                 u8 *teePos;
 
-                SubVecXZ(&delta, &level->aimFrom, &level->aimTarget);
-                dist = ComputeXZDistance(&delta.x);
+                dist = DistanceXZBetween(&level->aimFrom, &level->aimTarget);
                 if (dist < 2.0f) {
                     lv->flags |= 1;
                 } else {
@@ -1371,14 +1384,6 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
-
-/* The distance from `b` to `a`. */
-static inline f32 DistanceBetween(Vec *a, Vec *b) {
-    Vec delta;
-
-    SubVec(&delta, a, b);
-    return ComputeDistance3D(&delta.x);
-}
 
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
@@ -2505,12 +2510,12 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
                     if (level->sweep.speed > level->sweep.maxSpeed) {
                         level->sweep.speed = level->sweep.maxSpeed;
                     } else if (level->sweep.angle < -1.4835298f) {
-                        u16 hitStep;
+                        u16 hitSteps[16];
 
                         if (level->sweep.path == NULL) {
                             level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
                         }
-                        if (FindProjectileGroundHits(&level->sweep, teePos, &hitStep) > 0 && hitStep < level->sweep.apexStep) {
+                        if (FindProjectileGroundHits(&level->sweep, teePos, hitSteps) > 0 && hitSteps[0] < level->sweep.apexStep) {
                             done = 0;
                             level->sweep.angle = level->sweep.angle - 0.17453294f;
                         }

@@ -1109,7 +1109,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 99.01% (fuzzy)
+ * @note Match: 99.06% (fuzzy)
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (game/SetupStrokePlayTurnState.c). It has no
@@ -2123,12 +2123,12 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
                     if (level->sweep.speed > level->sweep.maxSpeed) {
                         level->sweep.speed = level->sweep.maxSpeed;
                     } else if (level->sweep.angle < -1.4835298f) {
-                        u16 hitStep;
+                        u16 hitSteps[16];
 
                         if (level->sweep.path == NULL) {
                             level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
                         }
-                        if (FindProjectileGroundHits(&level->sweep, teePos, &hitStep) > 0 && hitStep < level->sweep.apexStep) {
+                        if (FindProjectileGroundHits(&level->sweep, teePos, hitSteps) > 0 && hitSteps[0] < level->sweep.apexStep) {
                             done = 0;
                             level->sweep.angle = level->sweep.angle - 0.17453294f;
                         }
