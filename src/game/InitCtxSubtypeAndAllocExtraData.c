@@ -12,7 +12,7 @@
 #include "game/ActorCode3FExtraData.h"
 #include "game/SquareTargetExtraData.h"
 #include "game/WaterSplashExtraData.h"
-#include "game/ActorType10ExtraData.h"
+#include "game/MammothEventExtraData.h"
 #include "game/BlackHoleExtraData.h"
 #include "game/BlizzardMonsterExtraData.h"
 #include "game/BombExtraData.h"
@@ -98,8 +98,8 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_CLOUD:
         size = sizeof(CloudExtraData);
         break;
-    case ACTOR_CODE_0A:
-        size = sizeof(ActorType10ExtraData);
+    case ACTOR_CODE_MAMMOTH_EVENT:
+        size = sizeof(MammothEventExtraData);
         break;
     case ACTOR_CODE_0B: /* nothing makes this code, and it has no handlers */
         size = 0x2C;

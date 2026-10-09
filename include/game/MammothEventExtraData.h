@@ -1,16 +1,16 @@
-#ifndef GAME_ACTORTYPE10EXTRADATA_H
-#define GAME_ACTORTYPE10EXTRADATA_H
+#ifndef GAME_MAMMOTHEVENTEXTRADATA_H
+#define GAME_MAMMOTHEVENTEXTRADATA_H
 
 #include <dolphin/types.h>
 
 struct Actor;
 
 /* Actor.extraData of the type set up by SpawnActorCopy (InitCtxSubtypeAndAllocExtraData
- * code 0xA): a copy of another actor, ticked by TickActorCode0A. */
-typedef struct ActorType10ExtraData {
+ * code 0xA): a copy of another actor, ticked by TickMammothEvent. */
+typedef struct MammothEventExtraData {
     u8 pad00[0x1C];
-    u8 state;              /* 0x1C: TickActorCode0A's state, 0-9 */
-    u8 paused;             /* 0x1D: TickActorCode0A does nothing while it is set */
+    u8 state;              /* 0x1C: TickMammothEvent's state, 0-9 */
+    u8 paused;             /* 0x1D: TickMammothEvent does nothing while it is set */
     u8 unk1E;              /* 0x1E: cleared every tick */
     u8 sfxPlayed;          /* 0x1F: set once state 4's sound has played */
     u8 holdPlayer;         /* 0x20: while set, the player's pose is held at 8 */
@@ -20,6 +20,6 @@ typedef struct ActorType10ExtraData {
     struct Actor *nearActor; /* 0x2C: SpawnActorCopy's `b`; the player must come within 6 units of it */
     s32 eventIndex;        /* 0x30: SpawnActorCopy's `c`; the event the states start */
     f32 recoverTime;       /* 0x34: seconds state 9 has waited */
-} ActorType10ExtraData; /* size 0x38 */
+} MammothEventExtraData; /* size 0x38 */
 
 #endif

@@ -701,7 +701,7 @@ config.libs = [
             Object(Matching, "game/GetConfigFields0x38To0x64.c"),
             Object(NonMatching, "game/GroundHeightProbes.c"),  # one retail TU: its three probes share one .sdata2 pool
             Object(NonMatching, "game/ParticlePools.c"),
-            Object(Matching, "game/TouchActorCode0AChild.c"),
+            Object(Matching, "game/TouchMammothEventChild.c"),
             Object(Matching, "game/DispatchActorHit.c"),
             Object(NonMatching, "game/GetItemPurchaseCount.c"),  # previously fully-unclaimed, first-time decompile. ~16 real call sites - shop/inventory per-item quantity + reservation-slot counter. See file's own top comment.
             Object(Matching, "game/StreamBuffer.c"),
@@ -789,7 +789,7 @@ config.libs = [
             Object(NonMatching, "game/FrogLauncher.c"),
             Object(NonMatching, "game/Fly.c"),
             Object(Matching, "game/ResetLevelExitGlobalsGroupB.c"),
-            Object(NonMatching, "game/TickActorCode0A.c"),
+            Object(NonMatching, "game/TickMammothEvent.c"),
             Object(Matching, "game/ActorCounterByte0x1D_4.c"),
             Object(Matching, "game/SpawnActorCopy.c"),
             Object(NonMatching, "game/DecalDraws.c"),

@@ -8,7 +8,7 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/PsVec.h"
 #include "game/SetMovementPose.h"
-#include "game/TouchActorCode0AChild.h"
+#include "game/TouchMammothEventChild.h"
 #include "game/DispatchActorHit.h"
 #include "game/PushSweepEndOutOfNode.h"
 #include "game/FindNodeHitBySweep.h"
@@ -51,7 +51,7 @@ static inline void ActorProbeTail(Actor *actor, RenderSlotExtraData *obj) {
             break;
         }
         case 4:
-            TouchActorCode0AChild(hit, actor, &actor->pos);
+            TouchMammothEventChild(hit, actor, &actor->pos);
             hitNode = hit;
             break;
         default:

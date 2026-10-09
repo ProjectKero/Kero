@@ -68,6 +68,7 @@ NOTES = {
     0x06: 'a Slimy: chewing gum the frog can stand on (it dents) or pull (it bends) (Bottle Cap #30; space3)',
     0x08: 'a Smushy: grabs a standing frog, plays a timed particle sequence and throws it (Bottle Cap #33; fire4, 16 of them)',
     0x09: 'a Cloud: a frog that hits it directly is held, then let go; 22 across the planets (Bottle Cap #36)',
+    0x0A: 'a hidden copy of a Mammoth template (SpawnActorCopy): when the frog comes within 6 units of its trigger node it runs its event, a 3-2-1 countdown and a timed A press for a good or bad outcome (green1, green2, green4 x2)',
     0x05: 'a Frog Launcher: takes the frog and launches it along its aiming curve to a landing spot (Bottle Cap #23; city3, 9 of them)',
     0x1D: 'a Bomb: holds the frog, swells and flashes for 3 s (the 1-2-3 timing countdown) and blows it away (Bottle Cap #39; city1 16, city4 5, city5 4)',
     0x31: 'a Mystery Space: the red ? balloon; a frog landing on it pops it and is shown a prize model (g_gimmickModelActors)',

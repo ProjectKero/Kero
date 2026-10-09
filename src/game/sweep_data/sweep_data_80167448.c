@@ -38,7 +38,7 @@
 #include "game/sweep_data/DispatchActorTick.h"
 #include "game/TickSmushy.h"
 #include "game/TickDinoBird.h"
-#include "game/sweep_data/TickActorCode0A.h"
+#include "game/sweep_data/TickMammothEvent.h"
 #include "game/OpDispatchLevelDataField.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
 #include "game/RenderSlotPose.h"

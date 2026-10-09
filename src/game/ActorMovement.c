@@ -110,7 +110,7 @@
 #include "game/UpdateTexturedSurfaceRollMovementState.h"
 #include "game/UpdateLockedThrowTrajectoryMovementState.h"
 #include "game/UpdateLockedLaunchTrajectoryMovementState.h"
-#include "game/TouchActorCode0AChild.h"
+#include "game/TouchMammothEventChild.h"
 #include "game/SpawnSpark.h"
 #include "game/PushSweepEndOutOfNode.h"
 #include "game/FindNodeHitBySweep.h"
@@ -1871,7 +1871,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                     break;
                 }
                 case 4:
-                    TouchActorCode0AChild(hit, self, &arg0->pos);
+                    TouchMammothEventChild(hit, self, &arg0->pos);
                     hitNode = hit;
                     break;
                 default:
@@ -3060,7 +3060,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                         DispatchActorHit(hit, arg0, &sweepEnd);
                         break;
                     case 4:
-                        TouchActorCode0AChild(hit, arg0, &sweepEnd);
+                        TouchMammothEventChild(hit, arg0, &sweepEnd);
                         break;
                     }
                 }
@@ -3104,7 +3104,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                         break;
                     }
                     case 4:
-                        TouchActorCode0AChild(hit, arg0, &sweepEnd);
+                        TouchMammothEventChild(hit, arg0, &sweepEnd);
                         hitNode = hit;
                         break;
                     default:
@@ -3208,7 +3208,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                     break;
                 }
                 case 4:
-                    TouchActorCode0AChild(hit, arg0, &arg0->pos);
+                    TouchMammothEventChild(hit, arg0, &arg0->pos);
                     break;
                 }
                 if (!skip) {
@@ -3335,7 +3335,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                             break;
                         }
                         case 4:
-                            TouchActorCode0AChild(hit, arg0, &sweepEnd);
+                            TouchMammothEventChild(hit, arg0, &sweepEnd);
                             hitNode = hit;
                             break;
                         default:
@@ -3722,7 +3722,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
                 break;
             }
             case 4:
-                TouchActorCode0AChild(swept, arg0, &pos);
+                TouchMammothEventChild(swept, arg0, &pos);
                 hitNode = swept;
                 break;
             default:
@@ -4167,7 +4167,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
                 break;
             }
             case 4:
-                TouchActorCode0AChild(hit, self, &pos);
+                TouchMammothEventChild(hit, self, &pos);
                 hitNode = hit;
                 break;
             default:
@@ -4413,7 +4413,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
                 break;
             }
             case 4:
-                TouchActorCode0AChild(hit, self, &arg0->pos);
+                TouchMammothEventChild(hit, self, &arg0->pos);
                 hitNode = hit;
                 break;
             default:
@@ -4647,7 +4647,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                         break;
                     }
                     case 4:
-                        TouchActorCode0AChild(hit2, self, &arg0->pos);
+                        TouchMammothEventChild(hit2, self, &arg0->pos);
                         hitNode = hit2;
                         break;
                     default:
@@ -5042,7 +5042,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                         break;
                     }
                     case 4:
-                        TouchActorCode0AChild(hit, self, &arg0->pos);
+                        TouchMammothEventChild(hit, self, &arg0->pos);
                         hitNode = hit;
                         break;
                     default:
@@ -5460,7 +5460,7 @@ collision_tail:
                     break;
                 }
                 case 4:
-                    TouchActorCode0AChild(hit, self, &arg0->pos);
+                    TouchMammothEventChild(hit, self, &arg0->pos);
                     hitNode = hit;
                     break;
                 default:
@@ -5633,7 +5633,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
                             break;
                         }
                         case 4:
-                            TouchActorCode0AChild(hit, self, &spos);
+                            TouchMammothEventChild(hit, self, &spos);
                             hitNode = hit;
                             break;
                         default:
@@ -6046,7 +6046,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
                         break;
                     }
                     case 4:
-                        TouchActorCode0AChild(hit, arg0, &arg0->pos);
+                        TouchMammothEventChild(hit, arg0, &arg0->pos);
                         hitNode = hit;
                         break;
                     default:
@@ -6323,7 +6323,7 @@ void UpdateJumpToFlyMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 fa
                         break;
                     }
                     case 4:
-                        TouchActorCode0AChild(hit, arg0, &nodePos);
+                        TouchMammothEventChild(hit, arg0, &nodePos);
                         hitNode = hit;
                         break;
                     default:
@@ -6911,7 +6911,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
                 break;
             }
             case 4:
-                TouchActorCode0AChild(hit, arg0, &arg0->pos);
+                TouchMammothEventChild(hit, arg0, &arg0->pos);
                 hitNode = hit;
                 break;
             default:

@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/TouchActorCode0AChild.h"
+#include "game/TouchMammothEventChild.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
 
 /**
@@ -24,7 +24,7 @@
  * `subtype` (+0x17) is `0xA` (10), otherwise returns 0 without calling
  * it.
  */
-s32 TouchActorCode0AChild(void *target, void *mover, void *moverPos) {
+s32 TouchMammothEventChild(void *target, void *mover, void *moverPos) {
         Actor *node = ((Actor *) target)->child;
     while (node != NULL) {
         if (node->treeState == 0xC) {

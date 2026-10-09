@@ -13,7 +13,7 @@
 #include "game/TickTinyTee.h"
 #include "game/TickSmushy.h"
 #include "game/TickCloud.h"
-#include "game/sweep_data/TickActorCode0A.h"
+#include "game/sweep_data/TickMammothEvent.h"
 #include "game/TickSnake.h"
 #include "game/TickActorCode0F.h"
 #include "game/TickDinoBird.h"
@@ -180,8 +180,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_CLOUD:
         TickCloud(scene, actor);
         break;
-    case ACTOR_CODE_0A:
-        TickActorCode0A(scene, actor);
+    case ACTOR_CODE_MAMMOTH_EVENT:
+        TickMammothEvent(scene, actor);
         break;
     case ACTOR_CODE_SNAKE:
         TickSnake(scene, actor);

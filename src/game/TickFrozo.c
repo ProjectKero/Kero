@@ -33,7 +33,7 @@ extern u8 g_actorCode26Picks[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
  * the 1-2-3 timing countdown around it. Per-frame state machine for the actor kind game/InitMountaintop.c's own
  * sibling family spawns into (same `extra->0x74`/state-at-`+0x24`/
  * "owner at +0x50" shape). `a`'s own `+0x4` is the per-frame delta time
- * (same `a` idiom as game/TickActorCode0A.c's own doc comment); `self` is
+ * (same `a` idiom as game/TickMammothEvent.c's own doc comment); `self` is
  * only used to fetch `extra` at the very top, never read again directly.
  *
  * State 0 (idle/wait): accumulates `extra->0x20` by delta time; once it

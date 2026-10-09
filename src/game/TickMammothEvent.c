@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
-#include "game/sweep_data/TickActorCode0A.h"
+#include "game/sweep_data/TickMammothEvent.h"
 #include "game/Actor.h"
-#include "game/ActorType10ExtraData.h"
+#include "game/MammothEventExtraData.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/GameState.h"
@@ -17,7 +17,7 @@
 /* True when the compare-actor at `sub+0x2c` exists and `target` is within
  * 6.0 units of it on the ground plane. Retail inlines this into states 0
  * and 1 separately. */
-static inline BOOL IsNearCompareActor(ActorType10ExtraData *sub, Actor *target) {
+static inline BOOL IsNearCompareActor(MammothEventExtraData *sub, Actor *target) {
     Actor *cmp = sub->nearActor;
     f32 dz, dx, distSq;
 
@@ -75,9 +75,9 @@ static inline BOOL IsNearCompareActor(ActorType10ExtraData *sub, Actor *target) 
  * flow/callees/constants confirmed against disasm, exact register/
  * branch shape not chased given the function's size.
  */
-void TickActorCode0A(void *a, Actor *self) {
+void TickMammothEvent(void *a, Actor *self) {
     Scene *scene = a;
-    ActorType10ExtraData *sub = self->extraData;
+    MammothEventExtraData *sub = self->extraData;
 
     if (sub->paused == 0) {
         switch (sub->state) {

@@ -239,7 +239,7 @@ game/ParticlePools.c:
 	.text       start:0x8003B620 end:0x8003E3D4
 	.sdata2     start:0x8029D210 end:0x8029D278
 
-game/TouchActorCode0AChild.c:
+game/TouchMammothEventChild.c:
 	.text       start:0x8003E3D4 end:0x8003E43C
 
 game/DispatchActorHit.c:
@@ -322,7 +322,7 @@ game/Fly.c:
 game/ResetLevelExitGlobalsGroupB.c:
 	.text       start:0x8004DB48 end:0x8004DB6C
 
-game/TickActorCode0A.c:
+game/TickMammothEvent.c:
 	.text       start:0x8004DB6C end:0x8004E15C
 	.data       start:0x80168968 end:0x80168990
 	.sdata2     start:0x8029D588 end:0x8029D5A8
