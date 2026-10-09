@@ -1963,7 +1963,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
 /**
  * @note Address: 0x800B504C
  * @note Size: 0x21C
- * @note Match: 90.35% (fuzzy)
+ * @note Match: 94.03% (fuzzy)
  *
  * Adjacent to the previously-unclaimed 33-function cluster. Queries
  * game/QueryCollisionTreeRange.c's octree AABB range search around `pos` (a `radius`-
@@ -1995,24 +1995,19 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
  * what an m2c-inferred 4-argument signature would guess - a live instance
  * of the "dead-first-register K&R shape" pattern.
  *
- * NonMatching. Each sign test reads the float's raw bit
- * pattern as `s32` (`*(s32 *) &x < 0`) instead of a floating `>= 0.0f`
- * compare - retail uses a plain integer `cmpwi`, not `fcmpo`. `qMax`/
- * `qMin` locals are declared in that order (not `qMin`/`qMax`) to
- * match retail's real stack layout (qMin at the LOWER address despite
- * `qMax` textually first) - don't reorder them.
+ * Each sign test reads the float's raw bit pattern as `s32`
+ * (`*(s32 *) &x < 0`), which compiles to retail's integer `cmpwi`.
  *
- * QueryCollisionTreeRange itself is still not byte-matched (own
- * register-scheduling residual, see that file's comment), so this
- * function's remaining diffs are downstream of that, not independently
- * chased.
+ * NonMatching: retail keeps `outNode` in r31 and `outValue` in r30 (ours
+ * the other way round), builds the address of `qMax` through r0 and
+ * stores the query box in a different order.
  */
 s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outNode, f32 radius) {
     f32 *pos = (f32 *) arg1;
     f32 qMax[3], qMin[3];
     void *list;
     f32 best;
-    f32 bestValue = 0.0f;
+    f32 bestValue;
 
     qMin[0] = pos[0] - radius;
     qMax[0] = pos[0] + radius;
@@ -2032,21 +2027,22 @@ s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outN
     for (; list != NULL; list = (void *) ((Actor *) list)->resultNext) {
         Actor *node = (Actor *) list;
         s32 flags = node->flags;
-        s32 valid = 0;
-        f32 value = 0.0f;
+        s32 valid;
+        f32 value;
 
         if (!(flags & 0x100)) {
             continue;
         }
 
-        {
-            s32 type = flags & 3;
-            if (type < 4) {
-                if (type >= 0) {
-                    valid = 1;
-                    value = node->extentMax.y + node->pos.y;
-                }
-            }
+        valid = 0;
+        switch (flags & 3) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            valid = 1;
+            value = node->extentMax.y + node->pos.y;
+            break;
         }
 
         if (valid) {
