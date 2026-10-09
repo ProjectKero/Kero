@@ -1029,7 +1029,7 @@ void SetParticleRotateHook(Actor *node, s32 index) {
 /**
  * @note Address: 0x80058320
  * @note Size: 0xA0
- * @note Match: 98.25% (fuzzy)
+ * @note Match: 98.50% (fuzzy)
  *
  * Adds a launch row to the Blizzard Monster (event op OpAddBlizzardMonsterLaunch):
  * the unit direction from the monster to (x, z) turned a quarter (as
@@ -1043,8 +1043,10 @@ void AddBlizzardMonsterLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angle
     f32 inv = FastInvSqrt(dx * dx + dz * dz);
     s32 row = body->launchCount;
 
-    body->launch[row].a = -(dz * inv);
-    body->launch[row].b = dx * inv;
+    dx *= inv;
+    dz *= inv;
+    body->launch[row].a = -dz;
+    body->launch[row].b = dx;
     body->launch[row].c = speed;
     body->launch[row].d = DEG_TO_RAD(1.0f) * -angleDeg;
     body->launchCount++;
