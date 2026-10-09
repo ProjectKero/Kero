@@ -287,7 +287,7 @@ static inline void ApplyMovementTextureFrame(RenderSlotExtraData *obj, PlayerKin
 /**
  * @note Address: 0x800224DC
  * @note Size: 0x23C
- * @note Match: 99.93% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * The movement-state cluster's shared "fire event `b` on `actor`"
  * dispatcher - reached from 70+ call sites project-wide. Shifts
@@ -306,13 +306,6 @@ static inline void ApplyMovementTextureFrame(RenderSlotExtraData *obj, PlayerKin
  * `extraData->0x4` (a secondary node pointer) and forwards it to
  * `ReleaseFly` when it's a live "kind 0xC, sub 3" node; cases 9/10
  * call `PlaySfxAtPositionB(0x14A, &actor->pos, 100.0f)`.
- * `extraData`'s own struct beyond the offsets read/written here is not
- * independently confirmed - kept as raw offset casts on a `u8 *sub`,
- * same convention as game/ReleaseFly.c.
- *
- * NonMatching: remaining gap is confined to a real r30/r31
- * register-role tie in the tail - not chased further this pass, a
- * real future register-tiebreak/permuter target.
  */
 void SetMovementPose(Actor *actor, s32 b) {
     RenderSlotExtraData *sub = actor->extraData;
@@ -322,7 +315,8 @@ void SetMovementPose(Actor *actor, s32 b) {
     sub->unk7B = sub->pose;
     sub->pose = (u8) b;
     sub->animSpeed = 1.0f;
-    flags = (sub->flags & 0x9FFFDFF8) | 0x10000000;
+    flags = sub->flags & 0x9FFFDFF8;
+    flags |= 0x10000000;
 
     switch (b) {
     case 6:
@@ -738,7 +732,7 @@ void StartJumpToFly(Actor *actor, Actor *target) {
 /**
  * @note Address: 0x80021A18
  * @note Size: 0x118
- * @note Match: 99.86% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Sets up the walker sweep record at extraData+0x110 for a launch along
  * `dir`: clears its angle and +0x8C, stores the normalised direction in
@@ -747,14 +741,9 @@ void StartJumpToFly(Actor *actor, Actor *target) {
  * random bit less one. When SimulateProjectileLanding accepts the sweep it
  * collects the contacts, rewinds pathCursor, fires event 13 on the actor
  * and returns 1; otherwise returns 0.
- *
- * NonMatching: register numbering only (retail keeps the sweep in r31, the
- * actor in r30 and the extra data in r29; here they come out in the reverse
- * order).
  */
 s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     RenderSlotExtraData *extra = actor->extraData;
-    s32 bias;
     MotionSweep *sweep = extra->sweep;
 
     sweep->angle = 0.0f;
@@ -764,8 +753,7 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     sweep->speed = speed;
     extra->unkF8 = sweep->anchor;
     extra->poseRepeats = 0;
-    bias = (MTRandomSmall() & 1) - 1;
-    extra->unk45 = bias + extra->preset->unk25;
+    extra->unk45 = extra->preset->unk25 + (MTRandomSmall() & 1) - 1;
     extra->prevPos = actor->pos;
     if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
         CollectSweepHits(sweep);
@@ -784,53 +772,34 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
  * this file's own commit history) - a genuine hidden 3rd float argument
  * some earlier callers still miss. */
 
+/* The active stocked item, or -1 while the level flags hold it back (0x08000000). */
+static inline s32 GetActiveItem(u32 levelFlags) {
+    return (levelFlags & 0x08000000) ? -1 : g_levelData->activeItem;
+}
+
 /**
  * @note Address: 0x80021620
  * @note Size: 0x3F8
- * @note Match: 88.72% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Called from game/UpdateTrajectoryGroundNormalMovementState.c as
- * `TryLandingBounce(arg0, arg1, *(u16 *) (obj + 0x114))`. `obj->0x110` owns the
- * same `track` descriptor documented across this cluster's siblings.
+ * Tries to bounce `actor` off the ground it just landed on; `state114` is
+ * the surface state (only its upper byte is used). Returns 1 when it
+ * starts a bounce, 0 otherwise.
  *
- * On entry, lazily marks the level's own per-message-channel record
- * (`g_levelData + g_levelData->0xe * 0xa0 + 0x14`) dirty once (`+0x70 != 3`
- * guard), and if `obj->0x118` names a valid, "ready" (`+0x1e != 0`)
- * message-texture-cache slot, folds `obj->0x118->0x27` into that slot's
- * own `+0x20` sub-record.
+ * First resets the active player's colour to 3 (refreshing the texture
+ * cache entry of the kind preset's colour). No bounce while level flag
+ * 0x800 is set, while item 0xE is active, or once the bounce counter
+ * (`poseRepeats`) reaches `unk45`. Surface states 0x200, 0x400, 0x500 and
+ * 0x900 never bounce; 0x8000 sets level flag 0x20 instead; 0x800/0xA00
+ * bounce only the first time, 0x300/0x700 only while item 0x10 is active,
+ * and 0x100 counts two bounces.
  *
- * Then gates on `g_levelData`'s own course-state flags (bit `0x00100000`
- * of `+4` is a hard "not yet" bail, `+4`'s bit `0x08000000` or `+0x29C`'s
- * "course state" `== 0xe` is another) before advancing `obj->0x44`'s own
- * retry counter and bailing once it reaches `obj->0x45`.
- *
- * Dispatches on `(state114 & 0xFF00)` (i.e. `state114`'s own upper byte):
- * most values are either a hard "not yet" (return 0) or gate on
- * `g_levelData`'s course-state again (course `0x10` for `0x700`/`0x300`,
- * `obj->0x44 == 1` for `0xa00`/`0x800`, a *2nd* `obj->0x44` retry-counter
- * advance for `0x100`) before falling into the shared body below; `0x8000`
- * instead just sets `g_levelData->4`'s bit `0x20` and bails; anything else
- * falls straight into the shared body (the real "default" case).
- *
- * Shared body: copies `actor`'s own position into `track->0x18/0x1c/0x20`,
- * scales `track->0` (a float) by 0.9/0.8/0.5 depending on `g_levelData`'s
- * own flags/course-state, resets `track->0x7e`/`0x8c`, copies `obj->0xf8/
- * 0xfc/0x100` into `track->0x24/0x28/0x2c`, then calls the still-unclaimed
- * `SimulateProjectileLanding(track, track+0x54, 0)`; on success (nonzero), runs an
- * XZ-distance check against `g_frogKindMovementParams[obj->0x78]`'s own threshold
- * field using the sweep's path (bails if the path from its
- * first to last point is not longer than it), then `CollectSweepHits(track)`,
- * then walks the sweep's contacts looking for one whose node has flag
- * `0x800`, re-checking the same distance threshold against that
- * element's own indexed array entry (bails on the first one that does not
- * clear it).
- * Either way (skipped or completed the walk), finally fires
- * `PlaySfxAtPositionB` (event 0x14b if `obj->0x78 == 7`, else
- * 0x14a) at `actor`'s own position and returns 1.
- *
- * NonMatching first pass - every field offset, branch, and call argument
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/game/TryLandingBounce.s / the retail DOL directly).
+ * A bounce restarts the sweep from the actor's position with its speed
+ * scaled by 0.9 (level flag 1), 0.8 (item 9) or 0.5, and simulates the
+ * landing. When the arc lands, the bounce is rejected unless the path's
+ * end and every contact with a node lacking flag 0x800 lie further away
+ * in XZ than the frog kind's minimum bounce distance. An accepted bounce
+ * plays sound 0x14A (0x14B for frog kind 7).
  */
 s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
     MotionSweep *track;
@@ -840,9 +809,12 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
         PlayerState *ps = &g_levelData->playerStates[g_levelData->activePlayer];
 
         if (ps->nextColor != 3) {
+            struct PlayerKindPreset *preset;
+
             ps->preset.color = 3;
 
-            if (obj->preset != NULL) {
+            preset = obj->preset;
+            if (preset != NULL) {
                 ParsedBlobHeader *ctx = obj->link;
                 ShapeRecord **chain = ctx->recordTable;
                 ShapeRecord *entry = chain[2];
@@ -850,7 +822,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
                 DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, texId);
 
                 if (slot != NULL && slot->itemCount != 0) {
-                    u16 sum = obj->preset->color + obj->unkE0;
+                    u16 sum = preset->color + obj->unkE0;
                     DrawItemRecord *dst = slot->items;
                     dst->unk8 = sum;
                 }
@@ -858,123 +830,109 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
         }
     }
 
-    if (g_levelData->flags & 0x800) {
-        return 0;
-    }
-
     {
-        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem;
-        if (courseState == 0xe) {
+        u32 flags = g_levelData->flags;
+
+        if (flags & 0x800) {
+            return 0;
+        }
+        if (GetActiveItem(flags) == 0xe) {
             return 0;
         }
     }
 
-    if (++obj->poseRepeats >= obj->unk45) {
-        return 0;
-    }
-
-    track = obj->sweep;
-    switch (state114 & 0xff00) {
-    case 0x100:
-        if (++obj->poseRepeats >= obj->unk45) {
+    if (++obj->poseRepeats < obj->unk45) {
+        track = obj->sweep;
+        switch (state114 & 0xff00) {
+        case 0x100:
+            if (++obj->poseRepeats >= obj->unk45) {
+                return 0;
+            }
+            break;
+        case 0x8000:
+            g_levelData->flags |= 0x20;
             return 0;
-        }
-        break;
-    case 0x8000:
-        g_levelData->flags |= 0x20;
-        return 0;
-    case 0xa00:
-    case 0x800:
-        if (obj->poseRepeats != 1) {
+        case 0xa00:
+        case 0x800:
+            if (obj->poseRepeats == 1) {
+                break;
+            }
+            /* fallthrough */
+        case 0x200:
             return 0;
-        }
-        break;
-    case 0x200:
-        return 0;
-    case 0x700:
-    case 0x300: {
-        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem;
-        if (courseState != 0x10) {
+        case 0x700:
+        case 0x300:
+            if (GetActiveItem(g_levelData->flags) == 0x10) {
+                break;
+            }
+            /* fallthrough */
+        case 0x500:
+        case 0x400:
+        case 0x900:
             return 0;
-        }
-        break;
-    }
-    case 0x500:
-    case 0x400:
-    case 0x900:
-        return 0;
-    default:
-        break;
-    }
-
-    track->origin = actor->pos;
-
-    if (g_levelData->flags & 1) {
-        track->speed = track->speed * 0.9f;
-    } else {
-        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->activeItem;
-        if (courseState == 9) {
-            track->speed *= 0.8f;
-        } else {
-            track->speed *= 0.5f;
-        }
-    }
-
-    track->pathCursor = 0;
-    track->sideAccel = 0.0f;
-    track->anchor = obj->unkF8;
-
-    if (SimulateProjectileLanding(track, &track->landing, 0) != 0) {
-        u16 count = track->pathCount;
-        void *arrBase;
-        f32 *first;
-        f32 *last;
-        Vec delta;
-        f32 dist;
-        MovementKindParams *seg;
-
-        arrBase = track->path->data;
-        first = (f32 *) arrBase;
-        last = (f32 *) ((u8 *) arrBase + (count - 1) * 0xc);
-        SubVecXZ(&delta, (Vec *) last, (Vec *) first);
-        dist = ComputeXZDistance(&delta.x);
-
-        seg = &g_frogKindMovementParams[obj->modelKind];
-        if (dist <= seg->unk08) {
-            return 0;
+        default:
+            break;
         }
 
-        CollectSweepHits(track);
+        track->origin = actor->pos;
 
         {
-            s32 i;
+            u32 flags = g_levelData->flags;
 
-            for (i = 0; i < track->contactCount; i++) {
-                SweepContact *contact = &track->contacts[i];
-                Actor *ptr = contact->node;
+            if (!(flags & 1)) {
+                if (GetActiveItem(flags) == 9) {
+                    track->speed *= 0.8f;
+                } else {
+                    track->speed *= 0.5f;
+                }
+            } else {
+                track->speed *= 0.9f;
+            }
+        }
 
-                if (!(ptr->flags & 0x800)) {
-                    s32 idx = contact->key;
-                    f32 *elemPos = (f32 *) ((u8 *) arrBase + (idx - 1) * 0xc);
+        track->pathCursor = 0;
+        track->sideAccel = 0.0f;
+        track->anchor = obj->unkF8;
 
-                    SubVecXZ(&delta, (Vec *) elemPos, (Vec *) first);
-                    dist = ComputeXZDistance(&delta.x);
+        if (SimulateProjectileLanding(track, &track->landing, 0) != 0) {
+            Vec *path = (Vec *) track->path->data;
+            Vec delta;
+            f32 dist;
 
-                    seg = &g_frogKindMovementParams[obj->modelKind];
-                    if (dist <= seg->unk08) {
-                        return 0;
+            SubVecXZ(&delta, path + track->pathCount - 1, path);
+            dist = ComputeXZDistance(&delta.x);
+            if (dist <= g_frogKindMovementParams[obj->modelKind].unk08) {
+                return 0;
+            }
+
+            CollectSweepHits(track);
+
+            {
+                s32 i;
+
+                for (i = 0; i < track->contactCount; i++) {
+                    if (!(track->contacts[i].node->flags & 0x800)) {
+                        Vec contactDelta;
+
+                        SubVecXZ(&contactDelta, path + track->contacts[i].key - 1, path);
+                        dist = ComputeXZDistance(&contactDelta.x);
+                        if (dist <= g_frogKindMovementParams[obj->modelKind].unk08) {
+                            return 0;
+                        }
                     }
                 }
             }
         }
+
+        {
+            s32 code = (obj->modelKind == 7) ? 0x14b : 0x14a;
+            PlaySfxAtPositionB(code, &actor->pos, 100.0f);
+        }
+
+        return 1;
     }
 
-    {
-        s32 code = (obj->modelKind == 7) ? 0x14b : 0x14a;
-        PlaySfxAtPositionB(code, &actor->pos, 100.0f);
-    }
-
-    return 1;
+    return 0;
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
@@ -7437,43 +7395,30 @@ s32 FindGroundHeightForActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, A
 /**
  * @note Address: 0x80011598
  * @note Size: 0x8C
- * @note Match: 93.86% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * NonMatching: pure register-allocation tiebreak (10/36-instruction
- * residual, exact instruction count match), accepted as honest.
- *
- * Given `a`'s own +0x74->+0x110 track struct (`tr`): reads a clamp
- * target index from `tr->0x7C` (a signed halfword) - if it's -1, uses
- * index 0 (unclamped indicator); otherwise clamps it to at most
- * `tr->0x80 - 1` (an unsigned halfword count), setting a "clamped"
- * flag if it had to reduce it. Looks up the (possibly clamped) index
- * via `GetIndexedElement(tr->0x78, index)`, copies the
- * returned 12-byte record into `dest`, and returns the "clamped" flag
- * (1 if the index had to be reduced, 0 otherwise). Was previously
- * unclaimed; no real caller found via static analysis - may be
- * reached via a still-unidentified indirect call.
+ * Copies the point of `a`'s sweep path at the apex step into `dest` and
+ * returns 1 when that step lies inside the path. With no apex recorded
+ * (step -1) it copies the first point and returns 0; a step past the end
+ * copies the last point and returns 0.
  */
 s32 GetSweepPathApexPoint(Actor *a, Vec *dest) {
     MotionSweep *tr = ((RenderSlotExtraData *) a->extraData)->sweep;
     s32 idx;
-    s32 clamped = 0;
+    s32 inPath = 0;
 
-    if (tr->apexStep == -1) {
+    idx = tr->apexStep;
+    if (idx == -1) {
         idx = 0;
+    } else if (idx >= tr->pathCount) {
+        idx = tr->pathCount - 1;
     } else {
-        idx = tr->apexStep;
-
-        if (idx < tr->pathCount) {
-            /* no clamp needed */
-        } else {
-            idx = tr->pathCount - 1;
-            clamped = 1;
-        }
+        inPath = 1;
     }
 
     *dest = *(Vec *) GetIndexedElement(tr->path, idx);
 
-    return clamped;
+    return inPath;
 }
 
 /**
