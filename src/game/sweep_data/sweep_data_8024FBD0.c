@@ -6,7 +6,6 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/ActorTreeOps.h"
-#include "game/BuildOctree.h"
 #include "game/Octree.h"
 #include "game/LanguageStringTables.h"
 #include "game/LocalizedText.h"
@@ -90,7 +89,7 @@
 #include "game/ElectricBall.h"
 #include "game/DrawShapePrimitiveListed.h"
 #include "game/DrawShapeAfterLinkedBillboard.h"
-#include "game/DrawBillboardNumber.h"
+#include "game/BillboardNumber.h"
 #include "game/BillboardNumberActor.h"
 #include "game/GlowRings.h"
 #include "game/MeteorCrater.h"
@@ -121,7 +120,7 @@
 #include "game/DepthSortedDrawList.h"
 #include "game/TextBanner.h"
 #include "game/SetupHelpPopupWidget.h"
-#include "game/UpdateVsArenaSetupState.h"
+#include "game/VsArenaSetupState.h"
 #include "game/VsArena.h"
 
 /* DrawDepthSortedDraws' default handlers for render-kind nodes (kind in

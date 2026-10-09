@@ -6,7 +6,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
 #include "game/TexObjCache.h"
-#include "game/DrawItemListSetup.h"
+#include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/TexBindingCacheAlloc.h"

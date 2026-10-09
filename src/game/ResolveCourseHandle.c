@@ -7,7 +7,7 @@
 #include "game/LoadDvdAssetEntry.h"
 #include "doom/z_zone.h"
 #include "game/AppendTableEntry8.h"
-#include "game/DrawItemListSetup.h"
+#include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipeline.h"

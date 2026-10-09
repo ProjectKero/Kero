@@ -1,5 +1,5 @@
-#ifndef _GAME_SETSLOTOPTION
-#define _GAME_SETSLOTOPTION
+#ifndef GAME_TEVSLOTOPTION_H
+#define GAME_TEVSLOTOPTION_H
 
 #include <dolphin/types.h>
 

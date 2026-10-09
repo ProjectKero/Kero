@@ -30,7 +30,7 @@
 #include "game/SaveSlotSelectState.h"
 #include "game/game.h"
 #include "game/main.h"
-#include "game/SetSlotOption.h"
+#include "game/TevSlotOption.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/LocalizedText.h"
 #include "game/GetCardWorkerResult.h"

@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
-#include "game/DrawItemListSetup.h"
+#include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"

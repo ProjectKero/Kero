@@ -3,7 +3,7 @@
 #include "game/Scene.h"
 #include "game/Actor.h"
 #include "game/VsArena.h"
-#include "game/UpdateVsArenaSetupState.h"
+#include "game/VsArenaSetupState.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
 #include "game/RenderPipeline.h"

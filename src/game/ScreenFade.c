@@ -11,7 +11,7 @@
 #include "game/Message.h"
 #include "game/game.h"
 #include "game/main.h"
-#include "game/SetSlotOption.h"
+#include "game/TevSlotOption.h"
 
 
 

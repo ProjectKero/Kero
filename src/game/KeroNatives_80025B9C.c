@@ -61,7 +61,7 @@
 #include "game/StateAssetTable.h"
 #include "game/WorldHub.h"
 #include "game/ComboScoreTable.h"
-#include "game/ApplySpawnTemplateToTask.h"
+#include "game/ParticleTemplate.h"
 #include "game/StepTrailPool.h"
 #include "game/ParticlePools.h"
 #include "game/ParticleQuads.h"

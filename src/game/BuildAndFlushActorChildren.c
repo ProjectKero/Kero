@@ -14,7 +14,7 @@
 #include "game/Scene.h"
 #include "game/Actor.h"
 #include "game/PsVec.h"
-#include "game/DrawModelNodes.h"
+#include "game/MorphShapeData.h"
 #include <float.h>
 
 /* The extraData of a morphing render-slot node: three child nodes, each

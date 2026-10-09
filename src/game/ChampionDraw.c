@@ -27,7 +27,7 @@
 #include "game/NowLoadingState.h"
 #include "game/Actor.h"
 #include "game/RenderSlotExtraData.h"
-#include "game/SetSlotOption.h"
+#include "game/TevSlotOption.h"
 
 
 /* Texture coordinates of the digit atlas cell `c` columns along, in the

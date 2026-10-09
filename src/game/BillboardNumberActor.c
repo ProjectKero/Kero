@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include <stdlib.h>
-#include "game/DrawBillboardNumber.h"
+#include "game/BillboardNumber.h"
 #include "game/BillboardNumberActor.h"
 #include "game/RenderPipeline.h"
 #include "game/GameState.h"
@@ -16,7 +16,7 @@
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 #include "game/TransposeMtx44InPlace.h"
-#include "game/SetSlotOption.h"
+#include "game/TevSlotOption.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/Actor.h"

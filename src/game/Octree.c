@@ -2,7 +2,6 @@
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 #include <string.h>
-#include "game/BuildOctree.h"
 #include "game/Octree.h"
 #include "game/ClassifyAabbCorners.h"
 #include "game/CollectLeafNodesRecursive.h"

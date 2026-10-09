@@ -85,7 +85,7 @@
 #include "game/ElectricBall.h"
 #include "game/DrawShapePrimitiveListed.h"
 #include "game/DrawShapeAfterLinkedBillboard.h"
-#include "game/DrawBillboardNumber.h"
+#include "game/BillboardNumber.h"
 #include "game/BillboardNumberActor.h"
 #include "game/GlowRings.h"
 #include "game/MeteorCrater.h"
@@ -1215,7 +1215,7 @@ extern char kPigStyFrogBioFr[];
 #include "game/DrawWeightBlendedActor.h"
 #include "game/DrawShapePrimitiveWithVerticesBlended.h"
 #include "game/SetupHelpPopupWidget.h"
-#include "game/UpdateVsArenaSetupState.h"
+#include "game/VsArenaSetupState.h"
 #include "game/VsArena.h"
 
 /* CONFIRMED (2026-09) real identity: this is the "Bottle Cap"

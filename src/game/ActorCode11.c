@@ -2,7 +2,7 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/ActorCode.h"
-#include "game/InitActorCode11Config.h"
+#include "game/ActorCode11Config.h"
 #include "game/ActorCode11.h"
 #include "game/Actor.h"
 #include "game/ActorCode11ExtraData.h"

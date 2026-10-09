@@ -7,7 +7,7 @@
 #include "game/RenderPipeline.h"
 #include "game/WidgetRecord.h"
 #include "game/WidgetRecords.h"
-#include "game/DrawWidgetGlyphQuad.h"
+#include "game/GlyphQuadCursor.h"
 #include "game/PadTriggerPopup.h"
 
 /* Stroke Play's popup draw functions, indexed by a record's `kind`. */

@@ -1,7 +1,7 @@
 /* The font atlas binding descriptor (LayoutCatalogDisplay,
  * StoreFontAtlasFieldGlobal). */
 #include <dolphin/types.h>
-#include "game/DrawItemListSetup.h"
+#include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipeline.h"

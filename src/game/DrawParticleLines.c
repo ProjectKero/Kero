@@ -13,7 +13,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
 #include "game/Scene.h"
-#include "game/SetSlotOption.h"
+#include "game/TevSlotOption.h"
 #include "game/TransposeMtx44InPlace.h"
 #include "game/Mtx44Identity.h"
 #include "game/DrawParticleLines.h"

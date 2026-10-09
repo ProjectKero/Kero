@@ -50,7 +50,7 @@
 #include "game/DrawQuad.h"
 #include "game/game.h"
 #include "game/main.h"
-#include "game/SetSlotOption.h"
+#include "game/TevSlotOption.h"
 #include "game/WidgetRecord.h"
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"

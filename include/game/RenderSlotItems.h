@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/DrawModelNodes.h"
+#include "game/MorphShapeData.h"
 #include "game/ModelNodeDraw.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"

@@ -5,7 +5,7 @@
 #include "game/Mtx44Identity.h"
 #include "game/TexBindingCacheAlloc.h"
 #include "game/ParticleTasks.h"
-#include "game/AllocTaskManager.h"
+#include "game/TaskManager.h"
 #include "game/MathConstants.h"
 #include "game/ParticleTask.h"
 #include "game/PsVec.h"

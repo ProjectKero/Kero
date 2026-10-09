@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "game/Message.h"
 #include "game/RenderPipeline.h"
-#include "game/DrawWidgetGlyphQuad.h"
+#include "game/GlyphQuadCursor.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 

@@ -31,7 +31,7 @@
 #include "game/ParticleTexCoords.h"
 #include "game/game.h"
 #include "game/main.h"
-#include "game/SetSlotOption.h"
+#include "game/TevSlotOption.h"
 #include "game/ParticleEmitter.h"
 
 

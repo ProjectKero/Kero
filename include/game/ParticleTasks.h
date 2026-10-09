@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
-#include "game/AllocTaskManager.h"
+#include "game/TaskManager.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 

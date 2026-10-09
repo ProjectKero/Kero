@@ -1,5 +1,5 @@
-#ifndef GAME_DRAWMODELNODES_H
-#define GAME_DRAWMODELNODES_H
+#ifndef GAME_MORPHSHAPEDATA_H
+#define GAME_MORPHSHAPEDATA_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

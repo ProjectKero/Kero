@@ -3,15 +3,12 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/BuildNoisePool.h"
-#include "game/BuildRibbonPool.h"
-#include "game/BuildWavePool.h"
+#include "game/NoisePool.h"
 #include "game/RibbonPool.h"
+#include "game/WavePool.h"
 #include "game/TrailPool.h"
 #include <dolphin/mtx.h>
-#include "game/NoisePool.h"
 #include "game/StepTrailPool.h"
-#include "game/WavePool.h"
 
 /* Modes: 0 BuildNoisePool, 2 BuildRibbonPool, 4 BuildWavePool, 3 builds the trail pool
  * table[index] of `owner` from `params` (a TrailPoolParams); others do nothing. */

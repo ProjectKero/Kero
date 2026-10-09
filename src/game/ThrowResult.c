@@ -23,7 +23,7 @@
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
 #include "game/LocalizedText.h"
-#include "game/SetSlotOption.h"
+#include "game/TevSlotOption.h"
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 #include "game/TickApproachIntegratorWidget.h"

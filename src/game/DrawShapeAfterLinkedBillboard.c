@@ -10,7 +10,7 @@
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
 #include "game/DrawShapeAfterLinkedBillboard.h"
-#include "game/DrawBillboardNumber.h"
+#include "game/BillboardNumber.h"
 #include "game/BillboardNumberActor.h"
 
 /**

@@ -15,7 +15,7 @@
 #include "game/RenderEngine.h"
 #include "game/RenderPipeline.h"
 #include "game/PadTriggerPopup.h"
-#include "game/SpawnAttachedGimmickModels.h"
+#include "game/GimmickPartOwner.h"
 #include "game/LevelTransitionParams.h"
 #include "game/LocalizedText.h"
 #include "game/Color4f.h"

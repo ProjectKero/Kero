@@ -5,7 +5,7 @@
 #include "game/KeroNatives_8002C040.h"
 #include "game/MotionNodeOps.h"
 #include "game/RenderPipeline.h"
-#include "game/DrawItemListSetup.h"
+#include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/TexBindingCacheAlloc.h"

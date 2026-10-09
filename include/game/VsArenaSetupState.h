@@ -1,5 +1,5 @@
-#ifndef _GAME_UPDATEVSARENASETUPSTATE
-#define _GAME_UPDATEVSARENASETUPSTATE
+#ifndef GAME_VSARENASETUPSTATE_H
+#define GAME_VSARENASETUPSTATE_H
 
 #include <dolphin/types.h>
 #include "game/ApproachValue.h"

@@ -6,16 +6,15 @@
 #include "game/TrailPool.h"
 #include "game/ParticlePools.h"
 #include "game/StepTrailPool.h"
-#include "game/BuildWavePool.h"
-#include "game/BuildRibbonPool.h"
-#include "game/BuildNoisePool.h"
+#include "game/WavePool.h"
+#include "game/RibbonPool.h"
+#include "game/NoisePool.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/AlignedVec4.h"
 #include "game/FloatSplitUtil.h"
 #include "game/HsvConversion.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/WavePool.h"
 #include "game/SinCosPoly.h"
 #include <dolphin/gx.h>
 #include "game/AlignedMtx44.h"
@@ -25,7 +24,7 @@
 #include "game/RenderPipeline.h"
 #include "game/FloatEpsilon.h"
 #include "game/Message.h"
-#include "game/SetSlotOption.h"
+#include "game/TevSlotOption.h"
 #include "game/MtxRowConcat.h"
 #include "game/ParticleTexCoords.h"
 #include "game/ParticleBlades.h"
@@ -37,8 +36,6 @@
 #include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
 #include "game/Vec3Math.h"
-#include "game/RibbonPool.h"
-#include "game/NoisePool.h"
 
 
 

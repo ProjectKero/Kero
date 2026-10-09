@@ -15,7 +15,7 @@
 #include "game/TransposeMtx44InPlace.h"
 #include "game/MeteorCrater.h"
 #include <string.h>
-#include "game/DrawItemListSetup.h"
+#include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/TexBindingCacheAlloc.h"

@@ -10,7 +10,7 @@
 #include <dolphin/mtx.h>
 #include "game/TinyTee.h"
 #include "game/ParticleTasks.h"
-#include "game/ApplySpawnTemplateToTask.h"
+#include "game/ParticleTemplate.h"
 #include "game/KeroNatives_80025B9C.h"
 #include "game/TypewriterText.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
@@ -84,7 +84,7 @@
 #include "game/DinoBird.h"
 #include "game/FrogLauncher.h"
 #include "game/SetActorExtraDataVec3Field0x54.h"
-#include "game/InitActorCode11Config.h"
+#include "game/ActorCode11Config.h"
 #include "game/ActorCode11.h"
 #include "game/InitSpiderweb.h"
 #include "game/RingBufferEntryHelpers.h"

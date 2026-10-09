@@ -1,5 +1,5 @@
-#ifndef _GAME_SPAWNATTACHEDGIMMICKMODELS
-#define _GAME_SPAWNATTACHEDGIMMICKMODELS
+#ifndef GAME_GIMMICKPARTOWNER_H
+#define GAME_GIMMICKPARTOWNER_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

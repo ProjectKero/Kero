@@ -1,5 +1,5 @@
-#ifndef _GAME_INITACTORCODE11CONFIG
-#define _GAME_INITACTORCODE11CONFIG
+#ifndef GAME_ACTORCODE11CONFIG_H
+#define GAME_ACTORCODE11CONFIG_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

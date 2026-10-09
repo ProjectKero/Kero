@@ -4,7 +4,7 @@
 #include "game/game.h"
 #include "game/GameStates.h"
 #include "game/main.h"
-#include "game/SetSlotOption.h"
+#include "game/TevSlotOption.h"
 #include "game/RenderPipeline.h"
 #include "game/Message.h"
 #include "game/DrawTiledScrollBackground.h"

@@ -1,5 +1,5 @@
-#ifndef _GAME_APPLYSPAWNTEMPLATETOTASK
-#define _GAME_APPLYSPAWNTEMPLATETOTASK
+#ifndef GAME_PARTICLETEMPLATE_H
+#define GAME_PARTICLETEMPLATE_H
 
 #include <dolphin/types.h>
 #include "game/ParticleTask.h"

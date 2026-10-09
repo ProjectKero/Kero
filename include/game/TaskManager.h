@@ -1,5 +1,5 @@
-#ifndef _GAME_ALLOCTASKMANAGER
-#define _GAME_ALLOCTASKMANAGER
+#ifndef GAME_TASKMANAGER_H
+#define GAME_TASKMANAGER_H
 
 #include <dolphin/types.h>
 #include "game/TextureCacheEntry.h"

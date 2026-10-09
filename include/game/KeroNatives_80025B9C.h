@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/ParticleTask.h"
-#include "game/ApplySpawnTemplateToTask.h"
+#include "game/ParticleTemplate.h"
 #include "game/KeroVM.h"
 
 void OpSpawnActorFromDirectionVector(KeroFiber *record, void *stack);

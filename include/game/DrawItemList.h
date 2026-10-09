@@ -1,5 +1,5 @@
-#ifndef _GAME_DRAWITEMLISTSETUP
-#define _GAME_DRAWITEMLISTSETUP
+#ifndef GAME_DRAWITEMLIST_H
+#define GAME_DRAWITEMLIST_H
 
 #include <dolphin/types.h>
 #include "game/RenderPipelineState.h"

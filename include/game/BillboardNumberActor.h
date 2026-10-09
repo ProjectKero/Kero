@@ -6,7 +6,7 @@
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include "game/ShapeRecord.h"
-#include "game/DrawBillboardNumber.h"
+#include "game/BillboardNumber.h"
 
 void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha);
 

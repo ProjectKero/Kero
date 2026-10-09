@@ -2,7 +2,7 @@
 #define GAME_ALLOCACTORMARKERQUEUE_H
 
 #include <dolphin/types.h>
-#include "game/DrawItemListSetup.h"
+#include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipeline.h"

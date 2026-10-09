@@ -11,7 +11,7 @@
 #include "game/ActorAlloc.h"
 #include "game/Actor.h"
 #include "game/DepthSortedDrawList.h"
-#include "game/DrawModelNodes.h"
+#include "game/MorphShapeData.h"
 #include "game/GetShapeTableFaceMeshes.h"
 #include "game/GrowBounds.h"
 #include "game/MtxRowConcat.h"

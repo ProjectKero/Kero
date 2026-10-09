@@ -5,7 +5,7 @@
 #include "game/game.h"
 #include "game/GameStates.h"
 #include "game/main.h"
-#include "game/SetSlotOption.h"
+#include "game/TevSlotOption.h"
 #include "game/TextLayout.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ChampionLevel.h"

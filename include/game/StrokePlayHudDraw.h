@@ -9,7 +9,7 @@
 #include "game/RenderPipeline.h"
 #include "game/WidgetRecord.h"
 #include "game/WidgetRecords.h"
-#include "game/DrawWidgetGlyphQuad.h"
+#include "game/GlyphQuadCursor.h"
 #include "game/StrokePlayHud.h"
 
 void DrawStrokePlayWidgetRecords(void);

@@ -11,7 +11,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
 #include "game/Scene.h"
-#include "game/SetSlotOption.h"
+#include "game/TevSlotOption.h"
 #include "game/SetTevPresetA.h"
 #include "game/game.h"
 #include "game/main.h"

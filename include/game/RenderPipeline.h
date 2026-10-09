@@ -3,14 +3,14 @@
 
 #include <dolphin/types.h>
 #include "game/RenderPipelineState.h"
-#include "game/DrawItemListSetup.h"
+#include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/TexObjCache.h"
 #include "game/Message.h"
 #include "game/RenderEngine.h"
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
-#include "game/SetSlotOption.h"
+#include "game/TevSlotOption.h"
 
 void SetReflectionCenter(Vec *center);
 void FlushChannelState(void);

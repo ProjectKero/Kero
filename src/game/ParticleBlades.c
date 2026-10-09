@@ -17,7 +17,7 @@
 #include "game/ParticleTasks.h"
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
-#include "game/SetSlotOption.h"
+#include "game/TevSlotOption.h"
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 #include "game/TransformPoints.h"

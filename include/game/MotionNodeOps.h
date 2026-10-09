@@ -13,7 +13,7 @@
 #include "game/CurveTracks.h"
 #include "game/EvaluatePackedCurve.h"
 #include "game/GetVecTrackLastFrame.h"
-#include "game/DrawItemListSetup.h"
+#include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipeline.h"

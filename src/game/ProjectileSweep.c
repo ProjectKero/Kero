@@ -11,7 +11,7 @@
 #include "game/game.h"
 #include "game/GameStates.h"
 #include "game/main.h"
-#include "game/SetSlotOption.h"
+#include "game/TevSlotOption.h"
 #include "game/Vec3Math.h"
 #include "game/FloatSplitUtil.h"
 #include "game/HsvConversion.h"

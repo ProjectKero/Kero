@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include <dolphin/mtx.h>
-#include "game/InitActorCode11Config.h"
+#include "game/ActorCode11Config.h"
 #include "game/Scene.h"
 
 void InitActorCode11Config(Actor *a, Actor *b, f32 f, Actor *c, Actor *d, Actor *e, f32 g);

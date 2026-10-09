@@ -7,7 +7,7 @@
 #include "game/game.h"
 #include "game/main.h"
 #include "game/WidgetRecords.h"
-#include "game/DrawWidgetGlyphQuad.h"
+#include "game/GlyphQuadCursor.h"
 #include "game/Vec3Math.h"
 #include <dolphin/gx.h>
 #include "game/SharedConstants.h"
@@ -32,7 +32,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/StrokePlayHud.h"
 #include "game/StrokePlayHudDraw.h"
-#include "game/SetSlotOption.h"
+#include "game/TevSlotOption.h"
 #include "game/ResourceSlotTable.h"
 #include "game/NopCluster_800B9C20.h"
 

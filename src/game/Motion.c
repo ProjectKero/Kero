@@ -40,7 +40,7 @@
 /* Motion time is counted in 4800ths of a second. */
 #define MOTION_TICKS_PER_SECOND 4800.0f
 #include "game/Actor.h"
-#include "game/DrawItemListSetup.h"
+#include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipeline.h"

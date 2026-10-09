@@ -1,5 +1,5 @@
-#ifndef _GAME_DRAWWIDGETGLYPHQUAD
-#define _GAME_DRAWWIDGETGLYPHQUAD
+#ifndef GAME_GLYPHQUADCURSOR_H
+#define GAME_GLYPHQUADCURSOR_H
 
 #include <dolphin/types.h>
 #include "game/Message.h"

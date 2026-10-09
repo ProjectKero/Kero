@@ -11,7 +11,7 @@
 #include "game/GameStates.h"
 #include "game/game.h"
 #include "game/main.h"
-#include "game/SetSlotOption.h"
+#include "game/TevSlotOption.h"
 
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 RingBuffer *g_textStringData;

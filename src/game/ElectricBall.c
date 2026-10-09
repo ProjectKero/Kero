@@ -13,7 +13,7 @@
 #include <dolphin/mtx.h>
 #include "game/CameraMatrices.h"
 #include "game/Vec3Math.h"
-#include "game/DrawItemListSetup.h"
+#include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/TexBindingCacheAlloc.h"

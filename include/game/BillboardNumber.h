@@ -1,5 +1,5 @@
-#ifndef GAME_DRAWBILLBOARDNUMBER_H
-#define GAME_DRAWBILLBOARDNUMBER_H
+#ifndef GAME_BILLBOARDNUMBER_H
+#define GAME_BILLBOARDNUMBER_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

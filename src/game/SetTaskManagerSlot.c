@@ -3,7 +3,7 @@
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/SetTaskManagerSlot.h"
-#include "game/AllocTaskManager.h"
+#include "game/TaskManager.h"
 #include "game/ParticleTasks.h"
 
 /**

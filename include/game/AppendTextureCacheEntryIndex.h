@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/RenderPipelineState.h"
-#include "game/DrawItemListSetup.h"
+#include "game/DrawItemList.h"
 
 s32 AppendTextureCacheEntryIndex(TexBindingCache *cache, DrawItemListDesc *desc);
 DrawItemList *AppendTextureCacheEntry(TexBindingCache *cache, DrawItemListDesc *desc);

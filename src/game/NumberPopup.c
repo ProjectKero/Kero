@@ -21,7 +21,7 @@
 #include "game/ScaleMtx44Rows3.h"
 #include "game/Scene.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/SetSlotOption.h"
+#include "game/TevSlotOption.h"
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 #include "game/TransformPoints.h"
