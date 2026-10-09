@@ -237,95 +237,6 @@ typedef struct { u32 a, b, c; } WordTriple;
 
 
 
-/* Real .sdata2 float constants - referenced by name instead of as C float
- * literals so MWCC emits the SAME existing @sda2-relative loads retail
- * uses. Values confirmed via direct retail DOL float read. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* real body has no args (game/ForwardToGetSoundModeByte.c) -
- * this call site's own local extern below (with its own comment) declares
- * the real s32-arg signature it actually forwards; kept function-local
- * rather than mismatching the shared header. */
-
-
-/* g_actorTable (the .bss render-slot-handle array, 640 s32
- * entries, 0xA00 bytes, the SAME array ActorEventHandlerCluster_*.c/
- * game/ShopMenuGrid.c already established) has a genuine cross-TU type
- * disagreement between this file's 2 real TUs: UpdateLevelState's own real
- * TU views it as `s32[]` (RECONCILED 2026-09-04: direct disasm at its own
- * real call site, 0x8000cba4: `lis r3,g_actorTable@ha; addi
- * r3,r3,g_actorTable@l; lwz r25,0x1c(r3)`, confirms a plain word
- * load at a fixed +0x1C byte offset from the array base, no different from
- * ShopMenuGrid.c's own `g_actorTable[itemId+10]` pattern - since
- * 0x1C/4 = 7, this is just `g_actorTable[7]`'s bit pattern read
- * back as a cached pointer), while SetupLevelStateTurn's own real TU views
- * it as a raw `void *` base with a +0x18/+0x14 byte offset read instead.
- * MWCC hard-errors on a block-scope extern that redeclares a visible
- * file-scope one with a different type, so neither declaration is kept at
- * file scope here - each function below carries its own function-local
- * extern with its own real type. */
-
-
-
-
-/* CONFIRMED via direct DOL byte read (.sdata:0x8029BFF4, 2 big-endian f32
- * words): {255.0, 255.0}. This resolves the earlier "quantized-normal/
- * color pack" ambiguity in favor of COLOR: 255.0 is the standard 0.0-1.0
- * -> 0-255 UNORM8 scale factor for an RGBA color channel (a normal-vector
- * quantization would typically scale by a signed range like 127 or
- * 32767, not an unsigned 255). Matches the surrounding asm block, which
- * multiplies all 4 components of `out4` (itself built from a uniform
- * fade/alpha multiplier applied to a base RGBA color at ctx+0x440) by
- * this same {255.0, 255.0} pair before the quantized byte store. */
-
-
 u8 g_characterVoiceBanks[20] = {
     0x08, 0x09, 0x13, 0x0A, 0x0A, 0x0B, 0x0B, 0x0E, 0x0E, 0x0C,
     0x0D, 0x10, 0x10, 0x11, 0x11, 0x0F, 0x0F, 0x12, 0x16, 0x17,
@@ -367,9 +278,15 @@ u8 g_championZoneEntries[4][3] = {
     { 0x00, 0x00, 0x00 },
 };
 
-u32 g_championSlotColors[8] = {
-    0xffffffff, 0x0000ffff, 0xff0000ff, 0x00ff00ff, 0xfa6640ff, 0x80e6f5ff,
-    0xf0f080ff, 0xe880f0ff,
+GXColor g_championSlotColors[8] = {
+    { 0xFF, 0xFF, 0xFF, 0xFF },
+    { 0x00, 0x00, 0xFF, 0xFF },
+    { 0xFF, 0x00, 0x00, 0xFF },
+    { 0x00, 0xFF, 0x00, 0xFF },
+    { 0xFA, 0x66, 0x40, 0xFF },
+    { 0x80, 0xE6, 0xF5, 0xFF },
+    { 0xF0, 0xF0, 0x80, 0xFF },
+    { 0xE8, 0x80, 0xF0, 0xFF },
 };
 
 Color4f g_messageDimColor = {0.0f, 0.0f, 0.0f, 0.3f};
@@ -1140,115 +1057,83 @@ void UpdateLevelState(s32 elapsedFrames) {
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 92.53% (fuzzy)
+ * @note Match: 97.29% (fuzzy)
  *
- * Real level-state-machine helper - only runs its large body while
- * `arg0->2 == 0` (a "state just changed" gate); the trailing check
- * (`arg1 == NULL || arg0->1 != 1 || arg1->8 & 0x100`) always returns 1.
- * On entry: frees `arg0->0x7B0` if allocated, and if `arg0->0xD ==
- * arg0->0xC` (all "slots"/players finished?) transitions to game state 9
- * and returns early. Otherwise: if `arg0->4` has any of the
- * 0x10400000 bits set (a "round/hole just finished" condition), advances
- * to the next active slot (searching forward from `arg0->0xE + 1`,
- * wrapping via `arg0->0xC`, skipping slots whose own +0x16 byte is 0),
- * updates several per-slot timing/caption fields, and (if the new active
- * slot's own animation state was 6) starts a caption-hide-then-show
- * sequence via `UseStockedItem`. Then re-flags every OTHER slot's own
- * render-state bits (`0xDFFFFFBF` clear on the active slot's 4 child
- * pointers, `0x20000040` set on every other slot's own 4 child pointers)
- * and, for the newly active slot, sets up a targeting reticle/marker
- * texture (`PlaceAimTurnChildActors`, `SetTargetIdAndFlag`, `SetMovementPose`,
- * `SetAnimChannelNodeFlag`/`SwitchAnimChannel`) and its own aim-preview trail render state
- * (`NormalizeVec3`/`ActivateSceneView`/`ResetSceneViewOrbit`/`SetSceneViewFollowTarget`/
- * `OrbitSceneViewCamera` - same aim-preview subsystem as game/DrawChampionAimRibbon.c).
- * Finally computes a ballistic "power" value (`arg0->0x300`): base range
- * via `CalcProjectileRange`, refined against the real target distance
- * (`ComputeXZDistance`) using `SinCosPoly` and a 3-iteration
- * high-precision paired-single rsqrt refine (same `kRsqrtNRCoeffs`
- * idiom as game/TickSnake.c) when the unadjusted range overshoots,
- * clamped against a stored max (`arg0->0x304`) unless a "free aim" flag
- * (`arg0->4 & 1`) is set, in which case an alternate power-search loop
- * (`FindProjectileGroundHits`, capped by `arg0->0x37C`) nudges the aim angle down by
- * `0.17453294f` per iteration instead.
- *
- * Confirmed via m2c (build/GKREB2/asm/auto_01_8000B680_text.s) plus
- * ground-truth disasm of the 3 paired-single blocks m2c can't decode
- * (`ActivateSceneView`'s dead 2-vector paired-single scale/store, the
- * `ComputeXZDistance` delta-vector subtraction, and the final rsqrt
- * refine). Several already-established headers project-wide had a
- * mismatched arity for this function's own real call sites
- * (`ActivateSceneView`/`CalcProjectileSpeed`/`StartKeroEvent`/`SetActorReactionKindAndSwitchAnim`/
- * `SetAnimChannelNodeFlag`) - this file follows the REAL confirmed-shorter/longer
- * signature at each of those, not m2c's own per-call-site guess.
- * `PlaceAimTurnChildActors` (the function physically preceding this one in the same
- * dtk auto blob) is a separate, still-undecompiled function - not
- * touched by this pass. `arg1` is only used for the final always-1
- * return path. See game/UpdateCourseSelectHintSubmenu.c for
- * the `g_resolvedCourseHandle` extern-type bug this file shares with several
- * siblings (a stray `void *` instead of the real `u8[0x3C0]` array).
+ * Champion state 0, the start of a turn. On its first frame (phaseStep 0)
+ * it frees the snapshot ring and, once every player has finished, moves on
+ * to the scorecard. After a finished throw (flags 0x10400000) it restores
+ * the frog's swing start pose when asked to (flags bit 5), passes the turn
+ * to the next unfinished player unless this is the first turn (bit 22),
+ * steps the finish bonus down each round and uses the new player's stocked
+ * item. It then shows only the active player's models, recolours the slot
+ * marker (g_actorTable[6]) by field803, places the aim reticle, starts the
+ * aim camera behind the frog, and finds the launch speed: the character's
+ * power at 45 degrees, scaled by the frog colour's throw scale, then,
+ * while that overshoots the target, the speed that lands on it, capped at
+ * the maximum unless the aim is locked (flags bit 0), lowering the angle
+ * by 10 degrees while the arc is blocked. Always returns 1 afterwards.
  */
-s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
+s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
+    Scene *scene = g_scene;
     u16 hitSteps;
     Vec aimDelta;
     f32 sinTmp;
     f32 cosTmp;
-    s32 playerIndex;
+    int activePlayer;
     s32 landingBlocked;
     u8 field803Value;
     PlayerState *playerCursor;
+    s32 playerIndex;
     s32 primitiveIndex;
     ShapePrimitive *prim;
 
-    Scene *scene = g_scene;
-    LevelData *lv = (LevelData *) arg0;
-
-    if ((u8) arg0->phaseStep == 0) {
-        void *tmp = arg0->snapshots;
+    if ((u8) level->phaseStep == 0) {
+        void *tmp = level->snapshots;
         if (tmp != NULL) {
             Z_Free(tmp);
-            arg0->snapshots = NULL;
+            level->snapshots = NULL;
         }
-        if ((u8) arg0->finishedCount == (u8) arg0->playerCount) {
+        if ((u8) level->finishedCount == (u8) level->playerCount) {
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_SCORECARD;
             return -1;
         }
-        arg0->aimKeysHeld = 0;
-        if (arg0->flags & 0x10400000) {
+        level->aimKeysHeld = 0;
+        if (level->flags & 0x10400000) {
             PlayerState *slotRec;
 
-            SetTextBannerAnim(arg0->banner, 0, 0);
-            arg0->field778 = 6;
-            arg0->field8604 = (f32) 0.0f;
-            if (arg0->flags & 0x20) {
-                Actor *dst = lv->playerStates[lv->activePlayer].frog;
+            SetTextBannerAnim(level->banner, 0, 0);
+            level->field778 = 6;
+            level->field8604 = (f32) 0.0f;
+            if (level->flags & 0x20) {
+                Actor *dst = level->playerStates[level->activePlayer].frog;
 
-                dst->pos = arg0->swingStartPos;
-                dst->rot[0] = arg0->swingStartRot[0];
-                dst->rot[1] = arg0->swingStartRot[1];
-                dst->rot[2] = arg0->swingStartRot[2];
+                dst->pos = level->swingStartPos;
+                dst->rot[0] = level->swingStartRot[0];
+                dst->rot[1] = level->swingStartRot[1];
+                dst->rot[2] = level->swingStartRot[2];
             }
-            AimPlayerAtTarget(arg0, arg0->activePlayer);
-            if (!(arg0->flags & 0x400000)) {
-                arg0->turnsTaken = (u8) (arg0->turnsTaken + 1);
-                lv->activePlayer = PickNextUnfinishedPlayer(arg0);
+            AimPlayerAtTarget(level, level->activePlayer);
+            if (!(level->flags & 0x400000)) {
+                level->turnsTaken = (u8) (level->turnsTaken + 1);
+                level->activePlayer = PickNextUnfinishedPlayer(level);
             }
-            arg0->flags &= 0xED9FC11F;
-            if ((u8) arg0->field77A != 0) {
-                if ((u8) arg0->finishedCount == 0) {
-                    arg0->finishBonus = 0x3E8U;
+            level->flags &= 0xED9FC11F;
+            if ((u8) level->field77A != 0) {
+                if ((u8) level->finishedCount == 0) {
+                    level->finishBonus = 0x3E8U;
                 } else {
-                    u16 t = arg0->finishBonus;
+                    u16 t = level->finishBonus;
                     if (t > 0x3E8U) {
-                        arg0->finishBonus = 0x384U;
+                        level->finishBonus = 0x384U;
                     } else {
-                        arg0->finishBonus = (u16) (t - 0x64);
+                        level->finishBonus = (u16) (t - 0x64);
                     }
-                    arg0->field803 = (u8) (arg0->field803 + 1);
+                    level->field803 = (u8) (level->field803 + 1);
                 }
             }
-            slotRec = &arg0->playerStates[arg0->activePlayer];
-            arg0->combo = 0;
+            slotRec = &level->playerStates[level->activePlayer];
+            level->combo = 0;
             {
                 s8 anim = slotRec->pendingItem;
                 if (anim > 0) {
@@ -1259,59 +1144,50 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                 }
             }
             if ((u8) slotRec->field7E != 0) {
-                arg0->flags |= 0x200000;
+                level->flags |= 0x200000;
                 slotRec->field7E = 0U;
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartKeroEvent(scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, arg0->turnsTaken);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
             }
             if (((s8) (u8) slotRec->padSlotIndex == -1) && ((s32) slotRec->cpuAiScript != -1)) {
-                StartKeroFiberAt(scene->vm, slotRec->cpuAiScript, (void *) (s32) arg0->activePlayer, (void *) (s32) slotRec->character);
+                StartKeroFiberAt(g_scene->vm, slotRec->cpuAiScript, (void *) (s32) level->activePlayer, (void *) (s32) slotRec->character);
             }
             if (((RenderSlotExtraData *) slotRec->frog->extraData)->modelKind == 0xC) {
                 slotRec->preset.color = 3;
             }
         } else {
-            AimPlayerAtTarget(arg0, arg0->activePlayer);
+            AimPlayerAtTarget(level, level->activePlayer);
         }
 
-        playerCursor = arg0->playerStates;
-        playerIndex = 0;
-        arg0->cpuPowerTarget = (f32) ((0.05f * MTRandomFloat()) + 0.93f);
-        for (; playerIndex < lv->playerCount; playerIndex++) {
-            PlayerState *cur = playerCursor;
-
-            if (playerIndex == lv->activePlayer) {
-                cur->parts[0]->flags &= ~(0x20000000 | 0x40);
-                if (cur->parts[1] != NULL) {
-                    cur->parts[1]->flags &= ~(0x20000000 | 0x40);
+        level->cpuPowerTarget = (f32) ((0.05f * MTRandomFloat()) + 0.93f);
+        activePlayer = level->activePlayer;
+        for (playerIndex = 0, playerCursor = level->playerStates; playerIndex < level->playerCount; playerIndex++, playerCursor++) {
+            if (playerIndex == activePlayer) {
+                playerCursor->parts[0]->flags &= ~(0x20000000 | 0x40);
+                if (playerCursor->parts[1] != NULL) {
+                    playerCursor->parts[1]->flags &= ~(0x20000000 | 0x40);
                 }
-                if (cur->parts[2] != NULL) {
-                    cur->parts[2]->flags &= ~(0x20000000 | 0x40);
+                if (playerCursor->parts[2] != NULL) {
+                    playerCursor->parts[2]->flags &= ~(0x20000000 | 0x40);
                 }
-                cur->frog->flags &= ~(0x20000000 | 0x40);
+                playerCursor->frog->flags &= ~(0x20000000 | 0x40);
             } else {
-                cur->parts[0]->flags |= 0x20000000 | 0x40;
-                if (cur->parts[1] != NULL) {
-                    cur->parts[1]->flags |= 0x20000000 | 0x40;
+                playerCursor->parts[0]->flags |= 0x20000000 | 0x40;
+                if (playerCursor->parts[1] != NULL) {
+                    playerCursor->parts[1]->flags |= 0x20000000 | 0x40;
                 }
-                if (cur->parts[2] != NULL) {
-                    cur->parts[2]->flags |= 0x20000000 | 0x40;
+                if (playerCursor->parts[2] != NULL) {
+                    playerCursor->parts[2]->flags |= 0x20000000 | 0x40;
                 }
-                cur->frog->flags |= 0x20000000 | 0x40;
+                playerCursor->frog->flags |= 0x20000000 | 0x40;
             }
             /* The fifth child is flagged for every slot, the current one too. */
-            cur->catapult->flags |= 0x20000000 | 0x40;
-            playerCursor = cur + 1;
+            playerCursor->catapult->flags |= 0x20000000 | 0x40;
         }
 
         {
-            /* Real cross-TU type mismatch (see this file's own top comment
-             * on g_actorTable): this function's own retail TU
-             * views the global as a raw void* base with a byte offset
-             * read, not the s32[] array UpdateLevelState/ExitLevelState
-             * use - kept function-local rather than mismatching them. */
-            PlayerState *rec = &((LevelData *) arg0)->playerStates[((LevelData *) arg0)->activePlayer];
+            PlayerState *rec = &level->playerStates[level->activePlayer];
             Actor *anim;
 
             rec->strokeIndex = rec->strokeCount;
@@ -1324,7 +1200,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             }
             ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
 
-            field803Value = arg0->field803;
+            field803Value = level->field803;
             if (g_actorTable[6] != NULL) {
                 Actor *entry = g_actorTable[6];
                 ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
@@ -1335,31 +1211,28 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                     slot5 = 7;
                 }
                 primitiveIndex = 0;
-                {
-                    u8 *src = (u8 *) g_championSlotColors + (slot5 * 4);
-                    while (primitiveIndex < (s32) shape->primitiveCount) {
-                        DrawItemList *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
-                        primitiveIndex += 1;
-                        slotTex->defaultChanColor.rgba.r = src[0];
-                        slotTex->defaultChanColor.rgba.g = src[1];
-                        slotTex->defaultChanColor.rgba.b = src[2];
-                        prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
-                    }
+                while (primitiveIndex < (s32) shape->primitiveCount) {
+                    DrawItemList *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
+                    primitiveIndex += 1;
+                    slotTex->defaultChanColor.rgba.r = g_championSlotColors[slot5].r;
+                    slotTex->defaultChanColor.rgba.g = g_championSlotColors[slot5].g;
+                    slotTex->defaultChanColor.rgba.b = g_championSlotColors[slot5].b;
+                    prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
                 }
             }
 
             {
-                s32 flags = (s32) arg0->flags;
-                arg0->flags = (s32) (flags & 0xBFFFFFFC);
+                s32 flags = (s32) level->flags;
+                level->flags = (s32) (flags & 0xBFFFFFFC);
                 SetCharacterReaction(rec, 1);
             }
 
             {
-                PlayerState *rec2 = &((LevelData *) arg0)->playerStates[((LevelData *) arg0)->activePlayer];
+                PlayerState *rec2 = &level->playerStates[level->activePlayer];
                 Actor *childA = rec2->frog;
                 Actor *childB = rec2->catapult;
 
-                if (!(arg0->flags & 1)) {
+                if (!(level->flags & 1)) {
                     PlaceAimTurnChildActors(rec2, childA, childB);
                     childB->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
                     SetTargetIdAndFlag(childB, 0);
@@ -1379,123 +1252,101 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                     }
                 }
 
-                arg0->aimFrom = anim->pos;
-                arg0->aimDir.x = anim->rot[2].x;
-                arg0->aimDir.y = 0.0f;
-                arg0->aimDir.z = anim->rot[2].z;
-                NormalizeVec3(&arg0->aimDir);
+                level->aimFrom = anim->pos;
+                level->aimDir.x = anim->rot[2].x;
+                level->aimDir.y = 0.0f;
+                level->aimDir.z = anim->rot[2].z;
+                NormalizeVec3(&level->aimDir);
 
-                /* Real Gekko paired-single scale of 2 Vec2-shaped fields
-                 * (0x2E8/0x2EC, 0x2F0/0x2F4) by a scalar derived from
-                 * `0.5f * arg0->0x2F4`, storing to 0x330/0x338 -
-                 * hand-transcribed from disasm (m2c cannot decode
-                 * ps_muls0). Confirmed via ActivateSceneView's own real 2-arg
-                 * signature (game/ActivateSceneView.h) that neither scaled
-                 * value is actually passed as a call argument - this
-                 * store is a genuine side effect the caller relies on
-                 * elsewhere, not dead code. */
-                ScaleVec(&arg0->sweep.extraAccel, &arg0->windDir, 0.5f * arg0->windSpeed);
+                /* The throw drifts with half the wind. */
+                ScaleVec(&level->sweep.extraAccel, &level->windDir, 0.5f * level->windSpeed);
                 {
                     SceneView *newActor = ActivateSceneView(scene, 0);
                     newActor->status = 1;
                     ResetSceneViewOrbit(newActor);
                     SetSceneViewFollowTarget(newActor, rec2->frog, 0.0f, 1.0f, 0.0f);
-                    OrbitSceneViewCamera(newActor, &arg0->aimDir, TRUE);
+                    OrbitSceneViewCamera(newActor, &level->aimDir, TRUE);
 
                     {
                         RenderSlotExtraData *animLink = anim->extraData;
                         register f32 dist;
 
-                        arg0->sweep.gravityScale = animLink->scale;
-                        arg0->sweep.angle = (f32) -0.7853982f;
-                        arg0->sweep.speed = CalcProjectileSpeed(20.0f * rec2->field24, arg0->sweep.angle, arg0->sweep.gravityScale);
-                        arg0->sweep.speed = (f32) (arg0->sweep.speed * g_throwSpeedScales[rec2->preset.color]);
+                        level->sweep.gravityScale = animLink->scale;
+                        level->sweep.angle = (f32) -0.7853982f;
+                        level->sweep.speed = CalcProjectileSpeed(20.0f * rec2->field24, level->sweep.angle, level->sweep.gravityScale);
+                        level->sweep.speed = (f32) (level->sweep.speed * g_throwSpeedScales[rec2->preset.color]);
                         {
-                            s32 mode = arg0->activeItem;
-                            if ((mode == 0xC) || (mode == 4) || (arg0->flags & 0x200000)) {
-                                arg0->sweep.speed = (f32) (arg0->sweep.speed * 1.3f);
+                            s32 mode = level->activeItem;
+                            if ((mode == 0xC) || (mode == 4) || (level->flags & 0x200000)) {
+                                level->sweep.speed = (f32) (level->sweep.speed * 1.3f);
                             }
                         }
-                        arg0->sweep.maxSpeed = (f32) arg0->sweep.speed;
-                        arg0->aimCharge = (f32) 0.0f;
-                        arg0->sweep.sideAccel = (f32) 0.0f;
-                        arg0->sweep.unk14 = (f32) rec2->preset.params[3];
+                        level->sweep.maxSpeed = (f32) level->sweep.speed;
+                        level->aimCharge = (f32) 0.0f;
+                        level->sweep.sideAccel = (f32) 0.0f;
+                        level->sweep.unk14 = (f32) rec2->preset.params[3];
 
-                        SubVecXZ(&aimDelta, &arg0->aimFrom, &arg0->aimTarget);
+                        SubVecXZ(&aimDelta, &level->aimFrom, &level->aimTarget);
                         dist = ComputeXZDistance(&aimDelta.x);
 
                         if (dist < 2.0f) {
-                            arg0->flags |= 1;
+                            level->flags |= 1;
                         } else {
-                            arg0->flags &= 0xFFFFFFFE;
+                            level->flags &= 0xFFFFFFFE;
                         }
 
-                        for (;;) {
+                        do {
                             landingBlocked = 1;
-                            if (CalcProjectileRange(arg0->sweep.speed, arg0->sweep.angle, arg0->sweep.gravityScale) > dist) {
+                            if (CalcProjectileRange(level->sweep.speed, level->sweep.angle, level->sweep.gravityScale) > dist) {
                                 f32 dz, cosVal, sinVal, gate;
 
-                                SinCosPoly(&sinTmp, &cosTmp, -arg0->sweep.angle);
-                                dz = arg0->aimTarget.y - arg0->aimFrom.y;
+                                dz = level->aimTarget.y - level->aimFrom.y;
+                                SinCosPoly(&sinTmp, &cosTmp, -level->sweep.angle);
                                 cosVal = cosTmp;
                                 sinVal = sinTmp;
-                                gate = 2.0f * ((cosVal * (dist * sinVal)) - (cosVal * (cosVal * dz)));
+                                gate = 2.0f * ((cosVal * (dist * sinVal)) - (cosVal * (dz * cosVal)));
 
                                 if (gate > 0.0f) {
-                                    f32 num = (9.81f * arg0->sweep.gravityScale);
+                                    f32 num = (9.81f * level->sweep.gravityScale);
                                     f32 dz2 = dist * FastSqrt(num / gate);
 
-                                    arg0->sweep.speed = dz2;
+                                    level->sweep.speed = dz2;
 
-                                    if (!(arg0->flags & 1)) {
-                                        if (arg0->sweep.speed > arg0->sweep.maxSpeed) {
-                                            arg0->sweep.speed = arg0->sweep.maxSpeed;
-                                        } else {
-                                            if (arg0->sweep.angle < -1.4835298f) {
-                                                if (arg0->sweep.path == NULL) {
-                                                    arg0->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
-                                                }
-                                                if ((FindProjectileGroundHits(&arg0->sweep, &arg0->sweep.landing, &hitSteps) > 0) && ((s32) hitSteps < (s16) arg0->sweep.apexStep)) {
-                                                    landingBlocked = 0;
-                                                    arg0->sweep.angle = (f32) (arg0->sweep.angle - 0.17453294f);
-                                                }
+                                    if (!(level->flags & 1)) {
+                                        if (level->sweep.speed > level->sweep.maxSpeed) {
+                                            level->sweep.speed = level->sweep.maxSpeed;
+                                        } else if (level->sweep.angle < -1.4835298f) {
+                                            if (level->sweep.path == NULL) {
+                                                level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
                                             }
-                                            if (landingBlocked == 0) {
-                                                continue;
+                                            if ((FindProjectileGroundHits(&level->sweep, &level->sweep.landing, &hitSteps) > 0) && ((s32) hitSteps < (s16) level->sweep.apexStep)) {
+                                                landingBlocked = 0;
+                                                level->sweep.angle = (f32) (level->sweep.angle - 0.17453294f);
                                             }
-                                            break;
                                         }
                                     }
                                 }
                             }
-                            if (landingBlocked == 0) {
-                                continue;
-                            }
-                            break;
-                        }
+                        } while (landingBlocked == 0);
 
-                        if (arg0->sweep.path != NULL) {
-                            /* real 1-arg call - was called as FreeIndexedElementArray()
-                             * with zero args, silently working only because the
-                             * field just tested above was still register-resident
-                             * (see kero_header_consolidation extern-cleanup sweep). */
-                            FreeIndexedElementArray(arg0->sweep.path);
-                            arg0->sweep.path = NULL;
+                        if (level->sweep.path != NULL) {
+                            FreeIndexedElementArray(level->sweep.path);
+                            level->sweep.path = NULL;
                         }
-                        arg0->aimPoint.x = (f32) arg0->aimTarget.x;
-                        arg0->aimPoint.y = (f32) (arg0->aimTarget.y - 1.0f);
-                        arg0->aimPoint.z = (f32) arg0->aimTarget.z;
-                        arg0->player = NULL;
-                        arg0->field85F2 = 0;
+                        level->aimPoint.x = (f32) level->aimTarget.x;
+                        level->aimPoint.y = (f32) (level->aimTarget.y - 1.0f);
+                        level->aimPoint.z = (f32) level->aimTarget.z;
+                        level->player = NULL;
+                        level->field85F2 = 0;
                         StepSceneViewFrames(newActor, 0x3C);
-                        arg0->phaseStep = (u8) (arg0->phaseStep + 1);
+                        level->phaseStep = (u8) (level->phaseStep + 1);
                     }
                 }
             }
         }
     }
 
-    if ((arg1 == NULL) || ((u8) arg0->prevSubState != 1) || ((s32) arg1->trg & 0x100)) {
+    if ((pad == NULL) || ((u8) level->prevSubState != 1) || ((s32) pad->trg & 0x100)) {
         return 1;
     }
     return 1;
