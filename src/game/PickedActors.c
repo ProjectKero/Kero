@@ -97,7 +97,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
 /**
  * @note Address: 0x80086658
  * @note Size: 0x158
- * @note Match: 99.88% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Real signature (see
  * include/game/InitActorCollisionShapeAndLevelExitCallback.h and the
@@ -153,8 +153,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  *
  * A `cached` local reloads g_ringShapeIndex only on the recompute path
  * (retail's skip-branch reuses the pre-comparison register). The last store
- * divides by 8.0f (compiled as * 0.125f, pooled after pi). Residual:
- * register numbering in that fmuls/fmadds chain.
+ * divides by 4.0f and 8.0f (compiled as * 0.25f and * 0.125f).
  */
 void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
     Actor *node = (Actor *) actor;
@@ -204,7 +203,7 @@ void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
     {
         f32 storedB = extra->radius;
 
-        extra->normalY = storedB * 0.25f + 3.1415927f * storedB / 8.0f;
+        extra->normalY = storedB / 4.0f + 3.1415927f * storedB / 8.0f;
     }
 }
 
