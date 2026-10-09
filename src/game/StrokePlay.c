@@ -733,7 +733,7 @@ void ExitLevelStateStrokePlay(void) {
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 93.65% (fuzzy)
+ * @note Match: 93.88% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real

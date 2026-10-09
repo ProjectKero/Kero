@@ -630,141 +630,57 @@ void ExitLevelState(void) {
     g_textClearColor = 0;
 }
 
+/* Steps the pad trigger popups with every player's newly pressed buttons
+ * (pad 0's when no player has a pad), keeping only the A and B bits of
+ * 0x100/0x200 as pressed. */
+static inline void UpdateLevelPadTriggerPopups(LevelData *level) {
+    s32 flags = 0;
+    int j;
+
+    for (j = 0; j < (s32) level->playerCount; j++) {
+        int slot = level->playerStates[j].padSlotIndex;
+        if (slot >= 0) {
+            flags |= level->pads[slot]->trg;
+        }
+    }
+    if (flags == 0) {
+        flags = level->pads[0]->trg;
+    }
+
+    {
+        s32 masked = flags & 0xFFFFF9FF;
+        if (flags & 0x100) {
+            masked |= 0x100;
+        }
+        if (flags & 0x200) {
+            masked |= 0x200;
+        }
+        UpdateActivePadTriggerPopupRecords(masked, (1.0f / 30.0f));
+    }
+}
+
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 94.39% (fuzzy)
+ * @note Match: 99.26% (fuzzy)
  *
- * Game state 2 (Champion mode)'s `update` - the update slot's real
- * signature is (s32 elapsedFrames) (see the resolved note in
- * game/GameStates.c). MainLoop's 60Hz dispatch additionally leaves &entry
- * in r4 as an indirect-call pointer-load artifact, which this function
- * never reads (the 30Hz path leaves a different, non-pointer value there,
- * which is why no update function can read r4).
+ * Champion mode's game-state update. For each elapsed frame it refreshes
+ * the four pads (pad 0 reuses the frame's g_padStatus on the first
+ * iteration), feeds the timing input while no level message is shown, and
+ * then either runs the current state's handler from
+ * g_championStateHandlers (unless IsLevelMessageHoldingDispatch holds it),
+ * applying any state change and, outside states 8 and 9, ticking the shot
+ * meter, the aim pulse (field384), the turn banner timer, the scene, the
+ * throw result, the effect trails, the wind phase and the trigger popups;
+ * or, with a message shown, steps the popups and closes the message on
+ * START. The fade overlay, text banner and rumble advance every frame.
  *
- * For each elapsed frame: refreshes all 4 pad slots into
- * `g_levelData+0x2BC..0x2C8` (slot 0 reuses the frame's already-polled
- * `g_padStatus` on the FIRST iteration only, matching MainLoop's own
- * poll - every subsequent catch-up iteration re-polls via
- * `UpdatePadSystem(0)`); if a "message pending" flag
- * (`g_levelData+0x8618`) is clear, also ticks 2 still-unnamed subsystems
- * (`AccumulateLevelTickAndCStickDelta`/`LatchTimingPress`, both called with `(0, 1, g_levelData)`).
- *
- * Reads the active player's padSlotIndex and, when no
- * message is pending, checks that player's pad for the reset combo
- * (`held & 0x1600 == 0x1600`, i.e. PAD_BUTTON_START | PAD_BUTTON_X |
- * PAD_BUTTON_B - same mask MainLoop's own reset-button check uses) or an
- * already-terminal state (5/7/8/9/0xA) to decide whether to
- * skip the per-state dispatch this frame. Otherwise dispatches through
- * g_championStateHandlers by the current state byte, applies
- * any returned state transition (`ctx[1]=oldState`, `ctx[0]=newState`,
- * `ctx[2]=0`, `ctx[0x70C]=0.0f`), and - for every state except 8/9 - runs
- * the "live gameplay tick": a still-unnamed per-level timer
- * (`ctx+0x384`, decremented by `0.02f` with a `>= 0` floor-then-
- * "add back a tick" idiom when a 0x40000000 flag is set), a "state 6"
- * countdown at `ctx+0x778`/`ctx+0x8604` capped by `2.5f`,
- * `TickChampionSceneFrame`/`TickChannelApproachValues`/`TickLevelEffectActorTrails` (scene per-frame
- * ticks), a shadow-length-style computation via
- * `SplitFloatToInt` (real confirmed 2-arg signature - m2c's guessed
- * 3rd argument was a live-but-unused register from the preceding float
- * multiply, not a real parameter, the same "wrong call argument" class
- * this project has hit before) storing `-frac(scene[0]*ctx+0x2F4)`
- * into `ctx+0x860C`, and finally an OR of every active player's pad `trg`
- * bits (falling back to slot 0's own `trg` if every player's slot came up
- * empty) masked down to just bits 8/9 before being passed to the
- * still-unnamed `UpdateActivePadTriggerPopupRecords(flags, dt)`.
- *
- * When a message IS pending (`ctx+0x8618 != 0`), runs a lighter variant
- * of that same flag-OR + `UpdateActivePadTriggerPopupRecords` call, then calls `GetLanguage`
- * (return value unused - matches the identical "dead return, side effect
- * only" pattern documented on `src/game/DiscErrorMessage.c`) and, if the
- * active player's record has bit 0x1000 set in its own `+8` word and the
- * "message shown" flag (`ctx+0x8619`) is clear, clears the pending flag
- * and reconfigures the shared screen-fade overlay (`g_screenFadeOverlay`) via
- * `SetScreenFadeOverlayThresholds`/`SetScreenFadeOverlayEasingType` - the SAME overlay `InitLevelState` sets
- * up and `game/GameBoot.c` also drives.
- *
- * After the elapsed-frame loop: ticks `DriveRumbleMotor` with the sound
- * engine's own "sfx enabled" bit (`g_currentSaveSlot+0x3E` bit 2), sets
- * the scene's `+0x28` field to the active player's own `+0x24`
- * field once the state has advanced past 0 (else 0), and - unless the
- * project-wide frame-update-suspend flag (`g_frameUpdateSuspended`, see
- * game/MainLoop.c's own comment) is set - runs the draw
- * path: `ResetRenderState`, then a 3-way dispatch on the state byte
- * (8 -> `DrawChampionCourseIntro`; 9 -> `DrawChampionLoadingScreen`; else -> the full
- * per-player draw loop plus an on-screen "trail" quantization block).
- *
- * `DrawChampionCourseIntro` itself (investigated 2026-09-05, still raw asm) is a
- * Champion-mode name-banner drawer: it calls GetLanguage() and indexes
- * the real NPC/rival roster table `g_characterNameTable[lang][idx]` (see
- * game/sweep_data/sweep_data_801696EC.c's own comment there for the full
- * roster-content writeup) TWICE per call at 2 different struct-relative
- * indices, feeding each localized name string into a scrolling-text draw
- * call (0x8009a59c) with its own independent float scroll-offset animation
- * - i.e. it draws 2 simultaneous animated name banners (a tournament-bracket
- * "vs" style display). Not ported to C in this pass (~1092 bytes/273
- * instructions of scroll-animation float math plus 2 draw-call sites - a
- * real future decompile target).
- *
- * That "else" draw path's trail block hand-transcribes retail's own
- * undecoded Gekko paired-single math (m2c cannot decode `ps_mul`, see
- * `kero_ps_math_asm_blocks` memory): `LerpScreenFadeOverlay` fills a 4-float output
- * from a constant input (`1.0f` x4) and `ctx+0x440`, then 2
- * `psq_l`/`ps_mul`/`psq_st` pairs multiply that output elementwise by
- * `g_colorQuantizeScale255` (CONFIRMED = {255.0, 255.0}, the standard
- * UNORM8 color-channel scale - see this file's own extern comment) and
- * quantize-store it (GQR2, confirmed via the raw
- * `qr2` operand - the register's own real contents aren't set anywhere
- * in this function, presumably preconfigured elsewhere) into 4 packed
- * bytes read back as one `s32` and passed to `DrawChampionTrailMarkerDecal` (else -1 is
- * passed when `ctx+0x450` isn't past 0). The viewport/camera-billboard
- * glue (`GetViewportRect`/`GetChannelMtx`/`InverseAffineMtx44`/`TransformPoint`/
- * `DrawDebugHighlightRect`/`DrawShapeNodeUnculled`/`SetViewportRect`) is real-call-order
- * confirmed but its exact geometric purpose (a camera-relative UI
- * billboard rect, going by the scene `+0xC`/`+0x4C` fields it
- * reads) is not. Of that group, `InverseAffineMtx44` is now confirmed (via real
- * retail disasm at this exact call site, not just the name) to be the
- * SAME already-landed Mtx44 affine-invert from `game/AxisAngleToMtx44.c`
- * - `GetChannelMtx` writes a camera Mtx44 (not a 6-float rect, see the
- * call site's own comment below), which this inverts before the result
- * feeds `TransformPoint`. `g_actorTable[7]` is read here and reinterpreted
- * as a cached pointer (RECONCILED 2026-09-04: same `s32[]` render-slot-handle
- * array every other real caller treats it as, confirmed via direct disasm
- * at this call site - see the extern's own comment above).
- *
- * Finishes by flushing the shared screen-fade overlay if dirty
- * (`DrawScreenFadeOverlay`), and - if a "result pending" flag (`ctx+0x8618`) is
- * set - formatting the pending message via `DrawFormattedLevelMessage`/`DrawIndexedLevelBox`
- * (both still-unnamed, real argument shapes confirmed via disasm) before
- * `RestoreRenderState`/`FinishFrameCopy` close the frame.
- *
- * NonMatching, verified via `tools/elfutil.py rawdiff` (obj/ retail vs
- * src/ ours): 549 real word-level differences (re-measured 2026-09-05 -
- * the "2248 bytes"/"0xd0 frame" numbers this comment used to cite are
- * stale; current real numbers are below) - essentially the entire body,
- * not a handful of register tie-breaks. Root cause confirmed via direct
- * disasm of both prologues, still real and still unfixed: retail
- * allocates a LARGER stack frame (`stwu r1,-0x110(r1)`, saving only
- * r25-r31) while this compile allocates an even BIGGER one
- * (`stwu r1,-0x120(r1)`, saving MORE registers still, r23-r31) - i.e.
- * this compile pushes MORE live state through callee-saved registers
- * than retail does, needing more stack space for their own save slots
- * despite retail keeping more state resident on the stack across this
- * function's many nested blocks. Tried and confirmed NOT the fix this
- * comment used to suggest: hoisting the viewport-rect block's locals
- * (`savedViewport`/`cameraMtx`/`invCameraMtx`/`cameraOffset`/
- * `billboardViewport`/`actorObj`) from their current block scope to
- * function scope has ZERO effect on the compiled prologue or diff count
- * (549 before and after, byte-identical rebuild) - their live range
- * inside that one already-tight block was already the deciding factor,
- * not their declaration scope. Every real call/global reference is still
- * confirmed present in the correct order (per the relocation-aware diff,
- * re-verified via a target/base relocation-set comparison - every
- * symbol retail references also appears somewhere in this compile's own
- * relocations, and vice versa), so this remains a structural register/
- * stack-allocation gap, not a logic error - a genuine future permuter/
- * structural-rewrite candidate, not a quick win. Several still-unnamed
- * callees remain as `fn_` extern placeholders (see the list above).
+ * Afterwards it drives the rumble motor, points the scene's focus at the
+ * active frog during states 1-4, and draws the frame: the course intro
+ * (state 8), the loading screen (state 9), or the scene with the other
+ * players' markers, the aim trail and its landing decal (fading in red or
+ * green by flags bits 0-1), the camera target billboard and the HUD; then
+ * the fade overlay and any level message.
  */
 void UpdateLevelState(s32 elapsedFrames) {
     s32 activeSlot;
@@ -772,8 +688,6 @@ void UpdateLevelState(s32 elapsedFrames) {
     LevelData *level = g_levelData;
 
     for (i = 0; i < elapsedFrames; i++) {
-        s32 flags;
-
         if (i > 0) {
             level->pads[0] = UpdatePadSystem(0);
         } else {
@@ -792,21 +706,7 @@ void UpdateLevelState(s32 elapsedFrames) {
         activeSlot = level->playerStates[level->activePlayer].padSlotIndex;
 
         if (level->messageShown == 0) {
-            BOOL skipDispatch = level->messageShown;
-
-            if (activeSlot == -1) {
-                skipDispatch = FALSE;
-            } else if ((((level->pads[activeSlot])->held)
-                        & (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B))
-                       == (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) {
-                skipDispatch = FALSE;
-                g_resetButtonPressed = TRUE;
-            } else if (level->subState == 9 || level->subState == 0xA || level->subState == 5 || level->subState == 7
-                       || level->subState == 8) {
-                skipDispatch = FALSE;
-            }
-
-            if (!skipDispatch) {
+            if (!IsLevelMessageHoldingDispatch(level, level->pads[activeSlot], (1.0f / 30.0f))) {
                 s32 newState;
 
                 if (activeSlot == -1) {
@@ -823,8 +723,6 @@ void UpdateLevelState(s32 elapsedFrames) {
                 }
 
                 if (level->subState != 8 && level->subState != 9) {
-                    s32 j;
-
                     UpdateShotMeter(&level->shot, (1.0f / 30.0f));
 
                     if (level->flags & 0x40000000) {
@@ -836,7 +734,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                     }
 
                     if (level->field778 == 6) {
-                        level->field8604 = level->field8604 + 0.033333335f;
+                        level->field8604 += (1.0f / 30.0f);
                         if (level->field8604 >= 2.5f) {
                             level->field778 = 0;
                         }
@@ -852,54 +750,13 @@ void UpdateLevelState(s32 elapsedFrames) {
                         g_levelData->windPhase = -SplitFloatToInt(&intPart, shadow);
                     }
 
-                    flags = 0;
-                    for (j = 0; j < (s32) level->playerCount; j++) {
-                        int slot = level->playerStates[j].padSlotIndex;
-                        if (slot >= 0) {
-                            flags |= level->pads[slot]->trg;
-                        }
-                    }
-                    if (flags == 0) {
-                        flags = level->pads[0]->trg;
-                    }
-
-                    {
-                        s32 masked = flags & 0xFFFFF9FF;
-                        if (flags & 0x100) {
-                            masked |= 0x100;
-                        }
-                        if (flags & 0x200) {
-                            masked |= 0x200;
-                        }
-                        UpdateActivePadTriggerPopupRecords(masked, (1.0f / 30.0f));
-                    }
+                    UpdateLevelPadTriggerPopups(level);
                 }
             }
         } else {
-            s32 j;
             PadSlot *activeRecord;
 
-            flags = 0;
-            for (j = 0; j < (s32) level->playerCount; j++) {
-                int slot = level->playerStates[j].padSlotIndex;
-                if (slot >= 0) {
-                    flags |= level->pads[slot]->trg;
-                }
-            }
-            if (flags == 0) {
-                flags = level->pads[0]->trg;
-            }
-
-            {
-                s32 masked = flags & 0xFFFFF9FF;
-                if (flags & 0x100) {
-                    masked |= 0x100;
-                }
-                if (flags & 0x200) {
-                    masked |= 0x200;
-                }
-                UpdateActivePadTriggerPopupRecords(masked, (1.0f / 30.0f));
-            }
+            UpdateLevelPadTriggerPopups(level);
 
             activeRecord = level->pads[activeSlot];
             GetLanguage();
@@ -951,24 +808,18 @@ void UpdateLevelState(s32 elapsedFrames) {
             }
 
             if (level->flags & 0x40000000) {
-                void *trail = level->aimTrail;
-                f32 t;
-
-                if (trail == NULL) {
-                    trail = CreateIndexedElementArray(4, 0x200, 0x100);
-                    level->aimTrail = trail;
+                if (level->aimTrail == NULL) {
+                    level->aimTrail = CreateIndexedElementArray(4, 0x200, 0x100);
                 } else {
-                    ((IndexedElementArray *) trail)->count = 0;
+                    level->aimTrail->count = 0;
                 }
 
                 if (level->flags & 3) {
-                    t = level->fadeTime;
-                    if (t < 1.0f) {
-                        t = t + (1.0f / 30.0f);
-                        if (t > 1.0f) {
-                            t = 1.0f;
+                    if (level->fadeTime < 1.0f) {
+                        level->fadeTime += (1.0f / 30.0f);
+                        if (level->fadeTime > 1.0f) {
+                            level->fadeTime = 1.0f;
                         }
-                        level->fadeTime = t;
                     }
 
                     if (level->flags & 2) {
@@ -982,14 +833,10 @@ void UpdateLevelState(s32 elapsedFrames) {
                         level->fadeColor[2] = 0.0f;
                         level->fadeColor[3] = 1.0f;
                     }
-                } else {
-                    t = level->fadeTime;
-                    if (t > 0.0f) {
-                        t = t - (1.0f / 30.0f);
-                        if (t < 0.0f) {
-                            t = 0.0f;
-                        }
-                        level->fadeTime = t;
+                } else if (level->fadeTime > 0.0f) {
+                    level->fadeTime -= (1.0f / 30.0f);
+                    if (level->fadeTime < 0.0f) {
+                        level->fadeTime = 0.0f;
                     }
                 }
 
@@ -999,19 +846,20 @@ void UpdateLevelState(s32 elapsedFrames) {
                     if (level->fadeTime > 0.0f) {
                         f32 in4[4];
                         f32 out4[4];
+                        s32 color;
 
                         in4[0] = 1.0f;
                         in4[1] = 1.0f;
                         in4[2] = 1.0f;
                         in4[3] = 1.0f;
-                        LerpScreenFadeOverlay(out4, in4, level->fadeColor, t);
-
-                        QuantizeColor4f((u8 *) &packed, out4);
+                        LerpScreenFadeOverlay(out4, in4, level->fadeColor, level->fadeTime);
+                        QuantizeColor4f((u8 *) &color, out4);
+                        packed = color;
                     } else {
                         packed = -1;
                     }
 
-                    DrawChampionTrailMarkerDecal(trail, &level->aimFrom, &level->sweep.landing, &level->sweep.landingNormal, packed, 1.0f);
+                    DrawChampionTrailMarkerDecal(level->aimTrail, &level->aimFrom, &level->sweep.landing, &level->sweep.landingNormal, packed, 1.0f);
                 }
                 DrawChampionAimRibbon(&level->sweep, (level->flags >> 1) & 1);
             }

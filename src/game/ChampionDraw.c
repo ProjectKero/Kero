@@ -1889,7 +1889,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
 /**
  * @note Address: 0x8000DA6C
  * @note Size: 0xB4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Every caller passes `b` (the level states a byte of their context, the
  * world hub -1), but it is never read.
@@ -1904,7 +1904,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
  * as the second's argument) - not 2 independent calls, confirmed via
  * disasm.
  */
-void DrawIndexedLevelBox(u32 a, s8 b) {
+void DrawIndexedLevelBox(u32 a, s32 b) {
     if (IsResourceSlotLoaded(8) == 0) {
         LoadTextureCacheEntry(GetResourceSlot(8), 1, 0x430);
     }

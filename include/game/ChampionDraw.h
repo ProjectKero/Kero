@@ -10,7 +10,7 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade);
 
 void DrawFormattedLevelMessage(s32 a, s32 b);
 
-void DrawIndexedLevelBox(u32 a, s8 b);
+void DrawIndexedLevelBox(u32 a, s32 b);
 
 void DrawChampionTurnIntro(void *ctx, void *activeRecord);
 
