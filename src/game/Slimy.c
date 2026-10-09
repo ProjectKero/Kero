@@ -585,11 +585,12 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
     Actor *player = g_levelData->player;
 
     if (player != NULL && !(g_levelData->flags & 0x820)) {
+        RenderSlotExtraData *playerExtra = player->extraData;
         s32 near;
 
         near = IsPlayerInPullReach(player, actor);
         if (near) {
-            ((u8 *) player->extraData)[0x7A] = 8;
+            playerExtra->pose = 8;
             body->state = 8;
             body->unk20 = 0.5f;
             body->unk02 = 1;
@@ -602,12 +603,13 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
             f32 dx = actor->pos.x - player->pos.x;
             f32 dz = actor->pos.z - player->pos.z;
             f32 inv = FastInvSqrt(dx * dx + dz * dz);
+            Actor *copy;
             ActorType8Kind12Data *childExtra;
 
             body->unk54 = dx * inv;
             body->unk58 = dz * inv;
             actor->param2 = body->frames[0][2];
-            ((u8 *) player->extraData)[0x7A] = 8;
+            ((RenderSlotExtraData *) player->extraData)->pose = 8;
             body->unk02 = 1;
             body->state = 0xC;
             body->pull = 0.0f;
@@ -616,14 +618,22 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
             body->unk38 = player->pos.z;
             body->unk24 = player->rot[2].x;
             body->unk28 = player->rot[2].z;
-            body->pullZ = body->unk28 * actor->rot[2].z + body->unk24 * actor->rot[2].x;
-            body->pullX = body->unk24 * actor->rot[2].z - body->unk28 * actor->rot[2].x;
+            {
+                f32 az = body->unk28;
+                f32 ax = body->unk24;
+                f32 hx = actor->rot[2].x;
+                f32 hz = actor->rot[2].z;
+
+                body->pullZ = az * hz + ax * hx;
+                body->pullX = ax * hz - az * hx;
+            }
             body->pullHeight = player->pos.y - actor->pos.y;
+            copy = body->copy;
             childExtra = (ActorType8Kind12Data *) body->child->extraData;
             childExtra->callback = NULL;
             childExtra->callbackArg = NULL;
             actor->flags &= ~ACTOR_FLAG_HIDDEN;
-            body->copy->flags |= 0x40;
+            copy->flags |= ACTOR_FLAG_HIDDEN;
             PlaySfxAtPositionB(0xDA, &actor->pos, 20.0f);
             StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 7);
         }
