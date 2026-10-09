@@ -1,12 +1,12 @@
-#ifndef GAME_ACTORCODE11CONFIG_H
-#define GAME_ACTORCODE11CONFIG_H
+#ifndef GAME_SPINSWITCHCONFIG_H
+#define GAME_SPINSWITCHCONFIG_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-/* Set up by InitActorCode11Config; read by LinkActorPair and the unclaimed code at
+/* Set up by InitSpinSwitchConfig; read by LinkActorPair and the unclaimed code at
  * 0x8004EAE8-0x8004F478. */
-typedef struct ActorCode11Config {
+typedef struct SpinSwitchConfig {
     f32 unk00[4];     /* 0x00: indexed by (i & 3); [0..2] start at pi/2 */
     f32 unk10;        /* 0x10 */
     f32 unk14;        /* 0x14 */
@@ -14,7 +14,7 @@ typedef struct ActorCode11Config {
     Actor *actors[5]; /* 0x1C: each actor's param2 is a marker kind for LinkActorPair */
     f32 unk30;        /* 0x30 */
     f32 scale;        /* 0x34: base scale LinkActorPair passes to AppendTextureKeyframe */
-} ActorCode11Config;
+} SpinSwitchConfig;
 
 
 #endif

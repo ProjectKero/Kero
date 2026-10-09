@@ -1,22 +1,22 @@
-#ifndef GAME_ACTORCODE11_H
-#define GAME_ACTORCODE11_H
+#ifndef GAME_SPINSWITCH_H
+#define GAME_SPINSWITCH_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include <dolphin/mtx.h>
-#include "game/ActorCode11Config.h"
+#include "game/SpinSwitchConfig.h"
 #include "game/Scene.h"
 
-void InitActorCode11Config(Actor *a, Actor *b, f32 f, Actor *c, Actor *d, Actor *e, f32 g);
+void InitSpinSwitchConfig(Actor *a, Actor *b, f32 f, Actor *c, Actor *d, Actor *e, f32 g);
 
 /* The subtype hit handler in game/DispatchActorHit.c's `(target, mover,
  * moverPos)` shape; `moverPos` is never read. */
-s32 HitActorCode16(Actor *target, Actor *mover, Vec *moverPos);
+s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos);
 
 /* Subtype 0x11 hit handler, dispatched by game/DispatchActorHit.c's
- * `HitActorCode11(target, mover, moverPos)`, same triple every other subtype
+ * `HitSpinSwitch(target, mover, moverPos)`, same triple every other subtype
  * handler in that dispatcher takes. */
-s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos);
+s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos);
 
 BOOL BindTextureFromNestedActorExtraDataField0x32_1(Actor *node, void *item);
 
@@ -27,9 +27,9 @@ BOOL BindTextureFromNestedActorExtraDataField0x32_1(Actor *node, void *item);
  * unconverted leftover. */
 BOOL BindTextureFromNestedActorExtraDataField0x32_2(Actor *node, void *item);
 
-void TickActorCode11(Scene *scene, Actor *actor);
+void TickSpinSwitch(Scene *scene, Actor *actor);
 Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d);
 
-extern ActorCode11Config g_actorCode11Config;
+extern SpinSwitchConfig g_spinSwitchConfig;
 
 #endif

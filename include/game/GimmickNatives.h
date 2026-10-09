@@ -298,7 +298,7 @@ void OpFindNthChildOfType(KeroFiber *dest, void *stackRaw);
 Actor *FindNthChildByTreeState(Actor *parent, s32 treeState, s32 n);
 
 void OpInitSpiderweb(KeroFiber *record, void *stack);
-void OpInitActorCode11Config(KeroFiber *record, void *stack);
+void OpInitSpinSwitchConfig(KeroFiber *record, void *stack);
 void OpThreeLookupsOneFloatClampNegative1(KeroFiber *record, void *stack);
 void OpThreeLookupsOneFloatClampNegative2(KeroFiber *record, void *stack);
 void OpAddSalamanderBonusBubble(KeroFiber *dest, void *stackRaw);

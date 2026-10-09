@@ -235,7 +235,7 @@ game/DecalDraws.c:
 	.text       start:0x8004E2DC end:0x8004EA90
 	.sdata2     start:0x8029D5A8 end:0x8029D5B0
 
-game/ActorCode11.c:
+game/SpinSwitch.c:
 	.text       start:0x8004EA90 end:0x8004F678
 	.bss        start:0x80263AF0 end:0x80263B28
 	.sdata2     start:0x8029D5B0 end:0x8029D5F0

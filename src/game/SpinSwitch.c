@@ -2,10 +2,10 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/ActorCode.h"
-#include "game/ActorCode11Config.h"
-#include "game/ActorCode11.h"
+#include "game/SpinSwitchConfig.h"
+#include "game/SpinSwitch.h"
 #include "game/Actor.h"
-#include "game/ActorCode11ExtraData.h"
+#include "game/SpinSwitchExtraData.h"
 #include "game/MotionNodeState.h"
 #include "game/InvokeOptionalFieldCallback.h"
 #include "game/Motion.h"
@@ -22,7 +22,6 @@
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/KeroVM.h"
-#include "game/ActorType17ExtraData.h"
 #include "game/CarryExtraData.h"
 #include "game/RenderPipeline.h"
 #include <dolphin/mtx.h>
@@ -34,7 +33,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AllocActorWithBytes.h"
 
-ActorCode11Config g_actorCode11Config;
+SpinSwitchConfig g_spinSwitchConfig;
 
 /**
  * @note Address: 0x8004F478
@@ -45,7 +44,7 @@ ActorCode11Config g_actorCode11Config;
  * table actor handles; `d` is a float. Wires up a linked pair of actors
  * `b`/`c` and spawns 2 child "marker" actors off them, all via the same
  * `actor+0x74` extra-data idiom used throughout this cluster:
- *  - Dispatches InitCtxSubtypeAndAllocExtraData(b, ACTOR_CODE_11) and InitCtxSubtypeAndAllocExtraData(c, ACTOR_CODE_16).
+ *  - Dispatches InitCtxSubtypeAndAllocExtraData(b, ACTOR_CODE_SPIN_SWITCH) and InitCtxSubtypeAndAllocExtraData(c, ACTOR_CODE_SPIN_SWITCH_BASE).
  *  - `extraData = b`'s own +0x74 extra-data pointer. Clears its +0x20
  *    byte and +0x22 halfword, copies a 3x3-matrix-shaped block of 9
  *    floats from `b`+0x44..+0x64 into `extraData`+0x30..+0x50, plus one
@@ -61,7 +60,7 @@ ActorCode11Config g_actorCode11Config;
  *    to `b`, one to `c`), runs each through AddTextureKeyframe, and configures
  *    each via 2 (for the `b`-child) or 3 (for the `c`-child)
  *    AppendTextureKeyframe(actor, kind, scale, 0) calls whose `kind`/`scale` args
- *    come from g_actorCode11Config (each actor's param2, with the shared
+ *    come from g_spinSwitchConfig (each actor's param2, with the shared
  *    scale - unscaled for the first of each pair, times 2.0/3.0 for
  *    the rest). The 2 new actor
  *    pointers are stored into `extraData`+0x90/+0x94, then each is
@@ -70,12 +69,12 @@ ActorCode11Config g_actorCode11Config;
  *  - Returns `b` (unused by both real callers).
  */
 Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
-    ActorCode11ExtraData *extraData;
+    SpinSwitchExtraData *extraData;
     Actor *newActor1;
 
-    InitCtxSubtypeAndAllocExtraData(b, ACTOR_CODE_11);
+    InitCtxSubtypeAndAllocExtraData(b, ACTOR_CODE_SPIN_SWITCH);
     extraData = b->extraData;
-    InitCtxSubtypeAndAllocExtraData(c, ACTOR_CODE_16);
+    InitCtxSubtypeAndAllocExtraData(c, ACTOR_CODE_SPIN_SWITCH_BASE);
 
     c->parent = b;
 
@@ -104,18 +103,18 @@ Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
 
     newActor1 = AllocActorWithBytes(b, 0x11, 0);
     AddTextureKeyframe(newActor1);
-    AppendTextureKeyframe(newActor1, g_actorCode11Config.actors[0]->param2, g_actorCode11Config.scale, 0);
-    AppendTextureKeyframe(newActor1, g_actorCode11Config.actors[1]->param2,
-                2.0f * g_actorCode11Config.scale, 0);
+    AppendTextureKeyframe(newActor1, g_spinSwitchConfig.actors[0]->param2, g_spinSwitchConfig.scale, 0);
+    AppendTextureKeyframe(newActor1, g_spinSwitchConfig.actors[1]->param2,
+                2.0f * g_spinSwitchConfig.scale, 0);
     extraData->markerB = newActor1;
 
     c = AllocActorWithBytes(c, 0x11, 0);
     AddTextureKeyframe(c);
-    AppendTextureKeyframe(c, g_actorCode11Config.actors[2]->param2, g_actorCode11Config.scale, 0);
-    AppendTextureKeyframe(c, g_actorCode11Config.actors[3]->param2,
-                2.0f * g_actorCode11Config.scale, 0);
-    AppendTextureKeyframe(c, g_actorCode11Config.actors[4]->param2,
-                3.0f * g_actorCode11Config.scale, 0);
+    AppendTextureKeyframe(c, g_spinSwitchConfig.actors[2]->param2, g_spinSwitchConfig.scale, 0);
+    AppendTextureKeyframe(c, g_spinSwitchConfig.actors[3]->param2,
+                2.0f * g_spinSwitchConfig.scale, 0);
+    AppendTextureKeyframe(c, g_spinSwitchConfig.actors[4]->param2,
+                3.0f * g_spinSwitchConfig.scale, 0);
     extraData->markerC = c;
 
     SetTextureKeyframeFlags(extraData->markerB, 1);
@@ -135,13 +134,13 @@ Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
  * carries the player that hit it round with it, 2 a short pause, 3 it rises
  * back while the player is launched along its own facing (a walker launch)
  * and 4 it turns back to its starting basis. The durations come from
- * g_actorCode11Config and the actor's event is started at the end of each phase.
+ * g_spinSwitchConfig and the actor's event is started at the end of each phase.
  */
-void TickActorCode11(Scene *scene, Actor *actor) {
+void TickSpinSwitch(Scene *scene, Actor *actor) {
     Mtx44 turnOut;
     Mtx44 turnHome;
     Vec point;
-    ActorCode11ExtraData *extra = (ActorCode11ExtraData *) actor->extraData;
+    SpinSwitchExtraData *extra = (SpinSwitchExtraData *) actor->extraData;
     MotionNodeState *markerExtra = extra->partner->child->extraData;
 
     if (markerExtra->u.keys.index == 0) {
@@ -154,7 +153,7 @@ void TickActorCode11(Scene *scene, Actor *actor) {
         f32 ease;
 
         extra->timer += scene->frameDt;
-        t = extra->timer / g_actorCode11Config.unk10;
+        t = extra->timer / g_spinSwitchConfig.unk10;
         if (t >= 1.0f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
@@ -163,18 +162,18 @@ void TickActorCode11(Scene *scene, Actor *actor) {
             extra->state = 2;
             return;
         }
-        ease = EvaluateEasingCurve(3, extra->timer, g_actorCode11Config.unk10);
-        actor->pos.y = -(g_actorCode11Config.unk00[3] * ease - extra->unk2C);
-        hitter->pos.y = -(g_actorCode11Config.unk00[3] * ease - extra->unk2C);
-        RotYToMtx44(turnOut, extra->unk28 * ease);
+        ease = EvaluateEasingCurve(3, extra->timer, g_spinSwitchConfig.unk10);
+        actor->pos.y = -(g_spinSwitchConfig.unk00[3] * ease - extra->unk2C);
+        hitter->pos.y = -(g_spinSwitchConfig.unk00[3] * ease - extra->unk2C);
+        RotYToMtx44(turnOut, extra->swing * ease);
         RotateVectors(turnOut, actor->rot, extra->basis, 3);
-        actor->pos.y = -(g_actorCode11Config.unk00[3] * ease - extra->unk2C);
+        actor->pos.y = -(g_spinSwitchConfig.unk00[3] * ease - extra->unk2C);
         SubVec(&point, &extra->hitPos, &actor->pos);
         RotatePoint(&point, &point, turnOut);
         AddVec(&point, &point, &actor->pos);
         hitter->pos = point;
         RotateVectors(turnOut, hitter->rot, extra->hitBasis, 3);
-        hitter->pos.y = -(g_actorCode11Config.unk00[3] * ease - extra->unk2C);
+        hitter->pos.y = -(g_spinSwitchConfig.unk00[3] * ease - extra->unk2C);
         return;
     }
     case 2:
@@ -192,7 +191,7 @@ void TickActorCode11(Scene *scene, Actor *actor) {
         f32 ease;
 
         extra->timer += scene->frameDt;
-        t = extra->timer / g_actorCode11Config.unk14;
+        t = extra->timer / g_spinSwitchConfig.unk14;
         hitter = g_levelData->player;
         if (t > 0.6 && hitter != NULL) {
             MotionSweep *sweep = ((RenderSlotExtraData *) hitter->extraData)->sweep;
@@ -212,16 +211,16 @@ void TickActorCode11(Scene *scene, Actor *actor) {
             extra->state = 4;
             return;
         }
-        ease = 1.0f - EvaluateEasingCurve(2, extra->timer, g_actorCode11Config.unk14);
-        actor->pos.y = -(g_actorCode11Config.unk00[3] * ease - extra->unk2C);
-        hitter->pos.y = -(g_actorCode11Config.unk00[3] * ease - extra->unk2C);
+        ease = 1.0f - EvaluateEasingCurve(2, extra->timer, g_spinSwitchConfig.unk14);
+        actor->pos.y = -(g_spinSwitchConfig.unk00[3] * ease - extra->unk2C);
+        hitter->pos.y = -(g_spinSwitchConfig.unk00[3] * ease - extra->unk2C);
         return;
     }
     case 4: {
         f32 t;
 
         extra->timer += scene->frameDt;
-        t = extra->timer / g_actorCode11Config.unk18;
+        t = extra->timer / g_spinSwitchConfig.unk18;
         if (t >= 1.0f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 4);
@@ -235,8 +234,8 @@ void TickActorCode11(Scene *scene, Actor *actor) {
             extra->state = 0;
             return;
         }
-        t = EvaluateEasingCurve(1, extra->timer, g_actorCode11Config.unk18);
-        RotYToMtx44(turnHome, extra->unk28 * (1.0f - t));
+        t = EvaluateEasingCurve(1, extra->timer, g_spinSwitchConfig.unk18);
+        RotYToMtx44(turnHome, extra->swing * (1.0f - t));
         RotateVectors(turnHome, actor->rot, extra->basis, 3);
         break;
     }
@@ -257,7 +256,7 @@ void TickActorCode11(Scene *scene, Actor *actor) {
  * Always returns 1. No decompiled `bl` caller found yet.
  */
 BOOL BindTextureFromNestedActorExtraDataField0x32_2(Actor *actor, void *item) {
-    ActorCode11ExtraData *extraData = actor->extraData;
+    SpinSwitchExtraData *extraData = actor->extraData;
     Actor *sub = extraData->markerB;
     MotionNodeState *subExtraData = sub->extraData;
     SetTexObjByIndex(0, subExtraData->u.keys.out0);
@@ -269,7 +268,7 @@ BOOL BindTextureFromNestedActorExtraDataField0x32_2(Actor *actor, void *item) {
  * @note Size: 0x38
  * @note Match: 100% (fuzzy)
  *
- * The draw hook LinkActorPair gives the code 0x16 actor: binds texture
+ * The draw hook LinkActorPair gives the Spin Switch base (code 0x16): binds texture
  * slot 0 to the current item texture (u.keys.out0) of the texture keyframe
  * child LinkActorPair hung on it (Actor.child, the AllocActorWithBytes
  * kind 0x11 actor). Always returns 1.
@@ -290,7 +289,7 @@ BOOL BindTextureFromNestedActorExtraDataField0x32_1(Actor *actor, void *item) {
  * carriable within range on the ground plane, level flags 0x820 clear):
  * puts it in animation 8, makes the level's player its rider, notes which
  * side of the target's first basis row the player stands on (flag 1 or 2
- * and a random swing amount from g_actorCode11Config, negated for the second side),
+ * and a random swing amount from g_spinSwitchConfig, negated for the second side),
  * runs the target's trigger event, marks it taken (state 1), enables both
  * parts, remembers where the mover was and its basis, and plays a sound.
  * Returns whether it took the mover. `moverPos` is dead.
@@ -298,8 +297,8 @@ BOOL BindTextureFromNestedActorExtraDataField0x32_1(Actor *actor, void *item) {
  * NonMatching: register numbering only (f1/f3 in the range test, as in
  * HitSwitch).
  */
-s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
-    ActorType17ExtraData *extra = (ActorType17ExtraData *) target->extraData;
+s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
+    SpinSwitchExtraData *extra = (SpinSwitchExtraData *) target->extraData;
     Vec axis;
     f32 dx;
     f32 dz;
@@ -313,35 +312,35 @@ s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
         dz = target->pos.z - mover->pos.z;
         if (dz * dz + dx * dx < 4.84f) {
             SetMovementPose(mover, 8);
-            extra->rider = g_levelData->player;
-            extra->unk24 = 0.0f;
+            extra->hitter = g_levelData->player;
+            extra->timer = 0.0f;
             axis.x = target->rot[0].x;
             axis.y = target->rot[0].y;
             axis.z = target->rot[0].z;
-            side = -DotVec(&axis, &target->pos) + DotVec(&axis, &extra->rider->pos);
+            side = -DotVec(&axis, &target->pos) + DotVec(&axis, &extra->hitter->pos);
             if (side < 0.0f) {
-                extra->sideFlags |= 1;
-                extra->swing = g_actorCode11Config.unk00[MTRandomSmall() & 3];
+                extra->flags |= 1;
+                extra->swing = g_spinSwitchConfig.unk00[MTRandomSmall() & 3];
             } else {
-                extra->sideFlags |= 2;
-                extra->swing = -g_actorCode11Config.unk00[MTRandomSmall() & 3];
+                extra->flags |= 2;
+                extra->swing = -g_spinSwitchConfig.unk00[MTRandomSmall() & 3];
             }
             if (target->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartKeroEvent(g_scene->vm, target->unk18, target, 1);
             }
             extra->state = 1;
-            ((MotionNodeState *) extra->partA->extraData)->u.keys.flags &= ~1;
-            ((MotionNodeState *) extra->partB->extraData)->u.keys.flags &= ~1;
-            extra->riderStart.x = mover->pos.x;
-            extra->riderStart.y = mover->pos.y;
-            extra->riderStart.z = mover->pos.z;
+            ((MotionNodeState *) extra->markerB->extraData)->u.keys.flags &= ~1;
+            ((MotionNodeState *) extra->markerC->extraData)->u.keys.flags &= ~1;
+            extra->hitPos.x = mover->pos.x;
+            extra->hitPos.y = mover->pos.y;
+            extra->hitPos.z = mover->pos.z;
             if (target->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartKeroEvent(g_scene->vm, target->unk18, target, 1);
             }
             PlaySfxAtPositionB(0x109, &target->pos, 40.0f);
-            extra->riderRot[0] = mover->rot[0];
-            extra->riderRot[1] = mover->rot[1];
-            extra->riderRot[2] = mover->rot[2];
+            extra->hitBasis[0] = mover->rot[0];
+            extra->hitBasis[1] = mover->rot[1];
+            extra->hitBasis[2] = mover->rot[2];
             return 1;
         }
     }
@@ -358,17 +357,17 @@ s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
  * level's player and the mover's position and basis, notes on which side
  * (flag 1 or 2, by the sign of the mover's offset along the pair's own
  * first basis row) it was hit, picks a random swing size from
- * g_actorCode11Config.unk00 (negated for the second side), starts the pair's event
+ * g_spinSwitchConfig.unk00 (negated for the second side), starts the pair's event
  * and switches the two markers' flag 1 off. Returns 1 when it triggered.
  */
-s32 HitActorCode16(Actor *target, Actor *mover, Vec *moverPos) {
+s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
     u8 moverState = ((u8 *) mover->extraData)[0x7A];
-    ActorCode11ExtraData *extra;
+    SpinSwitchExtraData *extra;
     Actor *owner;
 
     if (moverState == 0xE) {
         owner = target->parent;
-        extra = (ActorCode11ExtraData *) owner->extraData;
+        extra = (SpinSwitchExtraData *) owner->extraData;
         if (g_levelData->flags & 0x820) {
             return 0;
         }
@@ -388,10 +387,10 @@ s32 HitActorCode16(Actor *target, Actor *mover, Vec *moverPos) {
                 heading.z = owner->rot[0].z;
                 if (-DotVec(&heading, &owner->pos) + DotVec(&heading, &extra->hitter->pos) < 0.0f) {
                     extra->flags |= 1;
-                    extra->unk28 = g_actorCode11Config.unk00[MTRandomSmall() & 3];
+                    extra->swing = g_spinSwitchConfig.unk00[MTRandomSmall() & 3];
                 } else {
                     extra->flags |= 2;
-                    extra->unk28 = -g_actorCode11Config.unk00[MTRandomSmall() & 3];
+                    extra->swing = -g_spinSwitchConfig.unk00[MTRandomSmall() & 3];
                 }
                 if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 1);
@@ -422,22 +421,22 @@ s32 HitActorCode16(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Size: 0x58
  * @note Match: 100.00% (fuzzy)
  *
- * Initializes g_actorCode11Config: unk00[0..2] = pi/2, then 1.2/1.0/0.2/1.5 in
+ * Initializes g_spinSwitchConfig: unk00[0..2] = pi/2, then 1.2/1.0/0.2/1.5 in
  * unk00[3]/unk10/unk14/unk18, the five actor handles, and `f`/`g` as
- * scale/unk30. Called by OpInitActorCode11Config with five
+ * scale/unk30. Called by OpInitSpinSwitchConfig with five
  * g_actorTable entries.
  */
-void InitActorCode11Config(Actor *a, Actor *b, f32 f, Actor *c, Actor *d, Actor *e, f32 g) {
-    g_actorCode11Config.unk00[3] = 1.2f;
-    g_actorCode11Config.unk10 = 1.0f;
-    g_actorCode11Config.unk14 = 0.2f;
-    g_actorCode11Config.unk18 = 1.5f;
-    g_actorCode11Config.unk00[2] = g_actorCode11Config.unk00[1] = g_actorCode11Config.unk00[0] = 1.5707964f;
-    g_actorCode11Config.actors[0] = a;
-    g_actorCode11Config.actors[1] = b;
-    g_actorCode11Config.actors[2] = c;
-    g_actorCode11Config.actors[3] = d;
-    g_actorCode11Config.actors[4] = e;
-    g_actorCode11Config.scale = f;
-    g_actorCode11Config.unk30 = g;
+void InitSpinSwitchConfig(Actor *a, Actor *b, f32 f, Actor *c, Actor *d, Actor *e, f32 g) {
+    g_spinSwitchConfig.unk00[3] = 1.2f;
+    g_spinSwitchConfig.unk10 = 1.0f;
+    g_spinSwitchConfig.unk14 = 0.2f;
+    g_spinSwitchConfig.unk18 = 1.5f;
+    g_spinSwitchConfig.unk00[2] = g_spinSwitchConfig.unk00[1] = g_spinSwitchConfig.unk00[0] = 1.5707964f;
+    g_spinSwitchConfig.actors[0] = a;
+    g_spinSwitchConfig.actors[1] = b;
+    g_spinSwitchConfig.actors[2] = c;
+    g_spinSwitchConfig.actors[3] = d;
+    g_spinSwitchConfig.actors[4] = e;
+    g_spinSwitchConfig.scale = f;
+    g_spinSwitchConfig.unk30 = g;
 }

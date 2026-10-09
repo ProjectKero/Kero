@@ -164,7 +164,7 @@
 149 OpStartSceneLightFade
 150 OpRestoreSceneLightColor
 151 OpThreeLookupsOneFloatClampNegative2
-152 OpInitActorCode11Config
+152 OpInitSpinSwitchConfig
 153 OpSetSnakeLaunch
 154 OpSpawnSalamanderController
 155 OpSettleYOnGround

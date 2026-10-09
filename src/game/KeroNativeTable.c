@@ -164,7 +164,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpStartSceneLightFade, /* 0x195 */
     OpRestoreSceneLightColor, /* 0x196 */
     OpThreeLookupsOneFloatClampNegative2, /* 0x197 */
-    OpInitActorCode11Config, /* 0x198 */
+    OpInitSpinSwitchConfig, /* 0x198 */
     OpSetSnakeLaunch, /* 0x199 */
     OpSpawnSalamanderController, /* 0x19A */
     OpSettleYOnGround, /* 0x19B */

@@ -766,7 +766,7 @@ config.libs = [
             Object(Matching, "game/ActorCounterByte0x1D_4.c"),
             Object(Matching, "game/SpawnActorCopy.c"),
             Object(NonMatching, "game/DecalDraws.c"),
-            Object(NonMatching, "game/ActorCode11.c"),
+            Object(NonMatching, "game/SpinSwitch.c"),
             Object(NonMatching, "game/SparkParticles.c"),
             Object(NonMatching, "game/FrogTeleporter.c"),
             Object(NonMatching, "game/NumberPopup.c"),

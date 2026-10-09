@@ -17,7 +17,7 @@
 #include "game/Snake.h"
 #include "game/Unused0F.h"
 #include "game/DinoBird.h"
-#include "game/ActorCode11.h"
+#include "game/SpinSwitch.h"
 #include "game/FrogTeleporter.h"
 #include "game/ElectricBall.h"
 #include "game/BlizzardMonster.h"
@@ -99,8 +99,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_DINO_BIRD:
         TickDinoBird(scene, actor);
         break;
-    case ACTOR_CODE_11:
-        TickActorCode11(scene, actor);
+    case ACTOR_CODE_SPIN_SWITCH:
+        TickSpinSwitch(scene, actor);
         break;
     case ACTOR_CODE_FROG_TELEPORTER:
         TickFrogTeleporter(scene, actor);
@@ -224,10 +224,10 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
         return HitSpiderwebTrampoline(target, mover, moverPos);
     case 4:
         return HitLilyPad(target, mover, moverPos);
-    case ACTOR_CODE_11:
-        return HitActorCode11(target, mover, moverPos);
-    case ACTOR_CODE_16:
-        return HitActorCode16(target, mover, moverPos);
+    case ACTOR_CODE_SPIN_SWITCH:
+        return HitSpinSwitch(target, mover, moverPos);
+    case ACTOR_CODE_SPIN_SWITCH_BASE:
+        return HitSpinSwitchBase(target, mover, moverPos);
     case ACTOR_CODE_SPIDER_WEB:
         return HitSpiderWeb(target, mover, moverPos);
     case 7:

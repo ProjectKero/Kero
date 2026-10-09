@@ -104,7 +104,7 @@ sub_0121C(arg0) {
 }
 
 sub_0140F(arg0, arg1, arg2, arg3, arg4) {
-    InitActorCode11Config(arg0, arg1, 0.3f, arg2, arg3, arg4, 0.3f);
+    InitSpinSwitchConfig(arg0, arg1, 0.3f, arg2, arg3, arg4, 0.3f);
     return;
 }
 

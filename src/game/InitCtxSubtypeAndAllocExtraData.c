@@ -5,7 +5,7 @@
 #include "game/MeshBurstGroupsSize.h"
 #include "game/BillboardNumberActor.h"
 #include "game/Unused0FExtraData.h"
-#include "game/ActorCode11ExtraData.h"
+#include "game/SpinSwitchExtraData.h"
 #include "game/BubblePostExtraData.h"
 #include "game/ElevatorExtraData.h"
 #include "game/DirtClodExtraData.h"
@@ -117,10 +117,10 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_UNUSED_0F:
         size = sizeof(Unused0FExtraData);
         break;
-    case ACTOR_CODE_11:
-        size = sizeof(ActorCode11ExtraData);
+    case ACTOR_CODE_SPIN_SWITCH:
+        size = sizeof(SpinSwitchExtraData);
         break;
-    case ACTOR_CODE_16:
+    case ACTOR_CODE_SPIN_SWITCH_BASE:
         size = 0x0;
         break;
     case ACTOR_CODE_SPIDER_WEB:

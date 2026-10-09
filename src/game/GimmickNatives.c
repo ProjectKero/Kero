@@ -83,8 +83,8 @@
 #include "game/DinoBird.h"
 #include "game/FrogLauncher.h"
 #include "game/SetActorExtraDataVec3Field0x54.h"
-#include "game/ActorCode11Config.h"
-#include "game/ActorCode11.h"
+#include "game/SpinSwitchConfig.h"
+#include "game/SpinSwitch.h"
 #include "game/InitSpiderweb.h"
 #include "game/RingBufferEntryHelpers.h"
 #include "game/InitMountaintop.h"
@@ -649,17 +649,17 @@ void OpThreeLookupsOneFloatClampNegative1(KeroFiber *record, void *stack) {
  * @note Size: 0x74
  * @note Match: 100.00% (fuzzy)
  *
- * Calls InitActorCode11Config with the actors in slots stack[-7],
+ * Calls InitSpinSwitchConfig with the actors in slots stack[-7],
  * stack[-6], stack[-4], stack[-3] and stack[-2] and the floats stack[-5]
  * and stack[-1], in stack order.
  *
  * Not byte-identical: retail loads the stack[-5] float between the slot
  * lookups (scheduling).
  */
-void OpInitActorCode11Config(KeroFiber *record, void *stack) {
+void OpInitSpinSwitchConfig(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    InitActorCode11Config(g_actorTable[argStack[-7] - 1], g_actorTable[argStack[-6] - 1], *(f32 *) &argStack[-5],
+    InitSpinSwitchConfig(g_actorTable[argStack[-7] - 1], g_actorTable[argStack[-6] - 1], *(f32 *) &argStack[-5],
                 g_actorTable[argStack[-4] - 1], g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1],
                 *(f32 *) &argStack[-1]);
 }
