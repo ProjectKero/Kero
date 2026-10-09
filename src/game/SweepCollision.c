@@ -2190,7 +2190,7 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
 /**
  * @note Address: 0x800B4A04
  * @note Size: 0x334
- * @note Match: 89.44% (fuzzy)
+ * @note Match: 97.15% (fuzzy)
  *
  * Per-candidate sweep-vs-capsule collision resolve, one of the 3 shape
  * tests game/ResolveActorSweepCollision.c's driver dispatches into (sibling of
@@ -2236,9 +2236,9 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
  *    capsule's surface (the XZ offset from `self` to `other`, rescaled to
  *    the padded radius, around `self`'s position).
  *
- * NonMatching: the paired-single structure follows retail (SubVec/SubVecXZ/
- * RejectVec/DotVec/ScaleVec); the remaining gap is stack layout and
- * register numbering of the temporaries.
+ * NonMatching: the saved floating-point registers are assigned in a
+ * different order (retail keeps the distance in f31 and the threshold in
+ * f28), which renumbers the temporaries.
  */
 s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
     Actor *nodeSelf = (Actor *) self;
@@ -2258,33 +2258,28 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
 
     SubVecXZ(&delta1, &ctx->srcPoints[1], &nodeSelf->pos);
     dist = ComputeXZDistance(&delta1.x);
-    if (!(dist < shape->radius + threshold)) {
-        return 0;
-    }
-
-    if (canStepUp != 0 && (nodeSelf->flags & ACTOR_FLAG_STEPPABLE)) {
-        f32 freshOtherY = ctx->srcPoints[1].y;
-        f32 overlap = (nodeSelf->pos.y + nodeSelf->extentMax.y) - freshOtherY;
-
-        if (overlap < kSweepMaxStepUp) {
-            ctx->srcPoints[1].y = overlap + freshOtherY;
-            SubVec(&ctx->delta0, &ctx->srcPoints[1], &((Actor *) ctx->self)->pos);
-            return 0;
-        }
-    }
-
-    {
-        Vec delta3;
-        Vec projVec;
+    if (dist < shape->radius + threshold) {
+        Vec offset;
         Vec delta2;
         Vec dir;
         Vec perp;
         f32 mag;
         f32 proj;
         f32 perpDist;
-        f32 chordHalf;
+        f32 chordSq;
         f32 radius;
         f32 t;
+
+        if (canStepUp != 0 && (nodeSelf->flags & ACTOR_FLAG_STEPPABLE)) {
+            f32 freshOtherY = ctx->srcPoints[1].y;
+            f32 overlap = (nodeSelf->pos.y + nodeSelf->extentMax.y) - freshOtherY;
+
+            if (overlap < kSweepMaxStepUp) {
+                ctx->srcPoints[1].y = overlap + freshOtherY;
+                SubVec(&ctx->delta0, &ctx->srcPoints[1], &((Actor *) ctx->self)->pos);
+                return 0;
+            }
+        }
 
         SubVec(&delta2, &nodeSelf->pos, &ctx->srcPoints[0]);
         delta2.y = kSegmentIntersectZero;
@@ -2293,16 +2288,16 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
         dir.y = kSegmentIntersectZero;
         mag = NormalizeVec3(&dir);
 
-        RejectVec(&perp, &projVec, &delta2, &dir);
+        RejectVec(&perp, &offset, &delta2, &dir);
         perpDist = ComputeDistance3D(&perp.x);
 
-        SubVec(&delta3, &nodeSelf->pos, &ctx->srcPoints[1]);
-        delta3.y = kSegmentIntersectZero;
-        proj = DotVec(&delta3, &dir);
-
         radius = shape->radius + threshold;
-        chordHalf = FastSqrt(radius * radius - perpDist * perpDist);
-        t = (chordHalf - proj) / mag;
+        chordSq = radius * radius;
+        chordSq = chordSq - perpDist * perpDist;
+        SubVec(&offset, &nodeSelf->pos, &ctx->srcPoints[1]);
+        offset.y = kSegmentIntersectZero;
+        proj = DotVec(&offset, &dir);
+        t = (FastSqrt(chordSq) - proj) / mag;
 
         if (t < ctx->bestFraction) {
             ctx->bestFraction = t;
