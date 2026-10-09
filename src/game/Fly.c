@@ -135,7 +135,7 @@ static inline s32 FrogInFlyReach(Actor *actor) {
 /**
  * @note Address: 0x8004D9A8
  * @note Size: 0x1A0
- * @note Match: 98.85% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sets up `actor` as a fly (actor code 3): flags 0x20020 set, the low six
  * bits of byte 0x1B set to 3. `kind` 3 asks for a random kind: 0 gives 2
@@ -186,7 +186,7 @@ void InitFly(Actor *actor, s32 kind, s32 mirrored) {
     actor->vecA.z = -0.125f;
     FlagParentGroup(actor);
     if (SnapActorToGroundHeight(actor)) {
-        actor->pos.y = actor->pos.y + 2.5f;
+        actor->pos.y += 2.5f;
     }
     extra->home.x = actor->pos.x;
     extra->home.y = actor->pos.y;
