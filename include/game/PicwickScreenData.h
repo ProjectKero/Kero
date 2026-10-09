@@ -12,18 +12,19 @@ typedef struct PicwickPoint {
 } PicwickPoint;
 
 /* Where the Picwick screen's icons sit: the 18 inventory items, the 5
- * stocked items, the 3 tabs, the 3 party frogs and the frog grid, then the
- * OPTIONS tab's six button icons per controller type. */
+ * stocked items, the 3 tabs, the 3 party frogs and the frog grid. */
 typedef struct PicwickLayout {
     PicwickPoint items[18]; /* 0x00 */
     PicwickPoint stock[5];  /* 0x48 */
     PicwickPoint tabs[3];   /* 0x5C */
     PicwickPoint party[3];  /* 0x68 */
     PicwickPoint frogs[15]; /* 0x74: a 5 x 3 grid; the last two go unused */
-    u8 controllerIcons[3][6]; /* 0xB0: icon indices of the six buttons per controller type */
-    u8 padC2[2];
 } PicwickLayout;
 
 extern PicwickLayout g_picwickLayout;
+
+/* The OPTIONS tab's six button icons (indices from g_picwickFrameRects[0x5B])
+ * per controller type. */
+extern u8 g_picwickControllerIcons[3][6];
 
 #endif
