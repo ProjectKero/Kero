@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
-#include <stdlib.h>
 #include "game/BillboardNumber.h"
 #include "game/BillboardNumberActor.h"
 #include "game/RenderPipeline.h"
@@ -703,14 +702,12 @@ void DrawBillboardNodePrimitive(Actor *node, void *item) {
 /**
  * @note Address: 0x80061338
  * @note Size: 0x6C4
- * @note Match: 99.88% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Draws a billboard number node's value as glyph quads. With
  * BILLBOARD_NUMBER_GLYPH it is a single glyph after a tilted plus sign (a
  * times sign). Otherwise it is the value's sign followed by two digits (up
  * to 99) or three, from the level's positive or negative number texture.
- *
- * NonMatching: register numbering only (the quad loops' cursors and abs()).
  */
 void DrawBillboardNumber(BillboardNumber *number) {
     GlyphUVRect *rects[4];
@@ -742,7 +739,7 @@ void DrawBillboardNumber(BillboardNumber *number) {
     }
 
     value = number->value;
-    absValue = abs(value);
+    absValue = ((value >> 31) ^ value) - (value >> 31); /* |value| */
     if (absValue < 100) {
         if (value >= 0) {
             BeginBillboardNumber(LEVEL_NUMBER_TEXTURE(0).boundIndex);
