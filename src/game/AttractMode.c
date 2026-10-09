@@ -1353,10 +1353,10 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800966BC
  * @note Size: 0x828
- * @note Match: 99.98% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * `g_attractModePhaseHandlers[1]`, attract mode's aim phase and the twin of stroke play's
- * SetupStrokePlayAimTurnState (game/SetupStrokePlayAimTurnState.c), without
+ * SetupStrokePlayAimTurnState (game/StrokePlay.c), without
  * the tutorial throw kinds. The first call poses the frog's parts for
  * aiming, sets up the aim and the scene view and previews the throw. With no
  * pad it counts to 3 seconds and ends the phase (2) unless the level asks
@@ -1366,8 +1366,6 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
  * (or beeps when the player's throw record is past 5) and ends with 7. The
  * substick pans the view or the chase, then ApplyAttractAimInput applies the
  * pad to the aim, and the target lock and the frog's parts are refreshed.
- *
- * NonMatching: register numbering only.
  */
 s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
@@ -1376,8 +1374,6 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     PlayerState *rec = &level->playerStates[level->activePlayer];
 
     if (level->phaseStep == 0) {
-        SceneView *aimView;
-
         SetActorReactionKindAndSwitchAnim(rec->parts[0], 1);
         if (rec->parts[1] != NULL) {
             SetActorReactionKindAndSwitchAnim(rec->parts[1], 1);
@@ -1389,9 +1385,9 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         lv->flags |= 0xC0000000;
         level->shot.power = 0.0f;
         SlideShotHud(&level->shot, 1);
-        aimView = ActivateSceneView(scene, 0);
-        SetSceneViewFollowTarget(aimView, lv->playerStates[lv->activePlayer].frog, 0.0f, 1.0f, 0.0f);
-        OrbitSceneViewCamera(aimView, &level->aimDir, 0);
+        view = ActivateSceneView(scene, 0);
+        SetSceneViewFollowTarget(view, lv->playerStates[lv->activePlayer].frog, 0.0f, 1.0f, 0.0f);
+        OrbitSceneViewCamera(view, &level->aimDir, 0);
         CopySceneSlotView(scene, 2, 0);
         if (level->sweep.path == NULL) {
             level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
