@@ -244,26 +244,21 @@ void ResetPickedActorGlobals(void) {
 /**
  * @note Address: 0x8008647C
  * @note Size: 0x1A8
- * @note Match: 94.00% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Empties the candidate pool of PushCandidateActor and loads g_pickedActors with the
  * actors of the `count` render slot handles that start at 1-based slot
  * `firstSlot`, then remembers `count` in g_pickedLoadCount.
- *
- * NonMatching: retail zeroes the pool without a trip-count guard and shares
- * its zero register with the count; this compile keeps the guard.
  */
 void LoadPickedActors(s32 firstSlot, s32 count) {
     s32 i;
 
-    for (i = 0; (s32) i < 30; i++) {
+    for (i = 0; (int) i < 30; i++) {
         g_candidateActors[i] = NULL;
     }
     g_candidateCount = 0;
     for (i = 0; i < count; i++) {
-        s32 index = firstSlot + i - 1;
-
-        g_pickedActors[i] = g_actorTable[index];
+        g_pickedActors[i] = g_actorTable[firstSlot - 1 + i];
     }
     g_pickedLoadCount[0] = count;
 }
