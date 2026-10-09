@@ -719,14 +719,16 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 player->pos.y = player->pos.y + (body->pull - height);
             }
             break;
-        case 2:
+        case 2: {
+            f32 dt = scene->frameDt;
+
             player = g_levelData->player;
             if (player == NULL) {
                 body->state = 0U;
                 ShowSlimyBody(actor, body);
                 StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x12);
             } else {
-                body->unk20 = (f32) (body->unk20 - scene->frameDt);
+                body->unk20 = body->unk20 - dt;
                 inRange = IsPlayerOnSlimy(player, actor);
                 if (inRange == 0) {
                     body->unk20 = 0.0f;
@@ -741,6 +743,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 }
             }
             break;
+        }
         case 3:
             TickSlimyTryGrabInPose6(scene, actor, body);
             break;
