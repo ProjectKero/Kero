@@ -19,6 +19,6 @@
 #include "game/Motion.h"
 #include "game/UpdateFollowMotion.h"
 
-void InvokeOptionalFieldCallback(Actor *node, MotionNodeState *state);
+void InvokeOptionalFieldCallback(Actor *node, MotionNodeState *state, f32 dt);
 
 #endif

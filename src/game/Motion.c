@@ -701,7 +701,7 @@ void InitUvRotateMotion(MotionNodeState *state, Actor *node, s32 entry, f32 degr
 /**
  * @note Address: 0x8002F8D8
  * @note Size: 0x108C
- * @note Match: 99.21% (fuzzy)
+ * @note Match: 99.72% (fuzzy)
  *
  * The per-frame callback of scripted-motion nodes (treeState 8, entry 7 of
  * the table TickCollisionTreeSiblings dispatches through): the state's kind picks the
@@ -1071,7 +1071,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
         UpdateTreeScrollMotion(node, state, scene->frameDt);
         break;
     case 26:
-        InvokeOptionalFieldCallback(node, state);
+        InvokeOptionalFieldCallback(node, state, scene->frameDt);
         break;
     case 27:
         UpdateFadeMotion(node, state, scene->frameDt);
