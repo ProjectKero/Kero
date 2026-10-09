@@ -41,6 +41,7 @@
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/PsVec.h"
+#include "game/VsArenaIcon.h"
 #include "doom/z_zone.h"
 #include "game/CatalogDisplay.h"
 #include "game/LayoutCatalogDisplay.h"
@@ -369,58 +370,24 @@ void ExitShopState(void) {
 /**
  * @note Address: 0x8006631C
  * @note Size: 0x1CC
- * @note Match: 99.91% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * The Shop screen's (game state 5) third per-frame draw helper - called
- * from UpdateShopState (game/ShopStateUpdate.c) as
- * `DrawShopGridBadges(ctx)` right after DrawShopGlowPanelsAndReadouts (game/
- * DrawShopGlowPanelsAndReadouts.c). Was a completely unclaimed 0x1CC-byte gap before this
- * pass. Real structure confirmed via direct disasm
- * (build/GKREB2/asm/auto_01_80065680_text.s, tail end) plus m2c:
- *
- *  1. Binds the currently-selected item's texture - the SAME
- *     `g_actorTable[4]->0x14`-count-indexed `g_scene->0x4C` lookup
- *     game/DrawShopGlowPanelsAndReadouts.c's own "bind #1/#3" and UpdateShopState's own
- *     draw path all already use (real mechanism confirmed identical, not
- *     guessed), then draws one quad at `g_shopRects[ctx->0xA4 + 0x23]`,
- *     positioned at `(ctx->0x9C, ctx->0xA0)` - likely a "current tab"
- *     indicator, since `ctx->0xA4` mirrors game/ShopStateUpdate.c's own
- *     `ctx->0xA5` field (same `+0x23` atlas-index pattern, used there for
- *     the rotating background quad's own tab lookup).
- *  2. Loops 3 times over `g_currentSaveSlot[0x1E..0x20]` (the SAME 3
- *     per-category "items collected" counters game/DrawShopGlowPanelsAndReadouts.c's own
- *     second HUD readout draws as 2-digit numbers - see that file's own
- *     comment and include/game/SaveSlotState.h for the confirmed
- *     writer/reader mechanism - here used purely as nonzero boolean
- *     gates instead), drawing a small marker quad from
- *     `g_shopRects[i+0x23]` at a position taken from 2 parallel
- *     `f32[3]` arrays inside `ctx` (`+0x70`/`+0x90`) if the flag is set.
- *     Reads as "3 tab notification badges" (you have >=1 of this
- *     category) given the shop context, real-world category label still
- *     not confirmed.
- *  3. Loops 5 times over `g_currentSaveSlot[0x19..0x1D]` (5 more bytes,
- *     distinct from step 2's range), drawing a marker quad from
- *     `g_shopRects[badge+0x22]` (the byte VALUE selects which icon
- *     variant, not just a boolean - so this isn't a plain flag) at a
- *     position from 2 more parallel `f32[5]` arrays inside `ctx`
- *     (`+0x5C`/`+0x7C`). Reads as "5 grid-item notification badges", same
- *     caveat as step 2.
- *
- * NonMatching: register numbering only.
+ * Draws the shop's badges from render slot 4's sheet: the cursor's item at
+ * (cursorX, cursorY), the badge of each of the three things for sale that the
+ * save slot holds, at its counter offset, and the badge of each stocked item,
+ * at its stock offset.
  */
 /* Retail calls this out of line. */
 #pragma dont_inline on
 void DrawShopGridBadges(ShopState *ctx) {
-    extern TexturedRect g_shopRects[0x35];
 
     SaveSlotData *save = g_currentSaveSlot;
     u8 tab;
     s32 i;
 
     {
-        Actor *countHolder = g_actorTable[4];
-        u16 count = countHolder->param2;
-        ShapeRecord *shape = g_scene->shapeTable->entries[count].shape;
+        ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[4]);
+
         EnableBlendingB();
         BindTextTexture(shape->firstPrimitive.textureId);
     }
@@ -459,123 +426,47 @@ void DrawShopGridBadges(ShopState *ctx) {
 /**
  * @note Address: 0x80065680
  * @note Size: 0xC9C
- * @note Match: 98.40% (fuzzy)
+ * @note Match: 99.47% (fuzzy)
  *
- * The Shop screen's (game state 5) second per-frame draw helper - called
- * from UpdateShopState (game/ShopStateUpdate.c) as `DrawShopGlowPanelsAndReadouts(ctx)`
- * right after the fullscreen gradient overlay and right before
- * DrawShopGridBadges (game/ShopGridBadgeDraw.c, was fn_8006631C), `ctx` being the same shop state
- * block (g_shopState) used throughout this whole subsystem. Was a
- * completely unclaimed 0xC9C-byte gap before this pass. Real structure
- * confirmed via direct disasm (build/GKREB2/asm/auto_01_80065680_text.s)
- * plus m2c; left as `DrawShopGlowPanelsAndReadouts` rather than a single confident name
- * since it bundles several distinct-looking UI pieces, in order:
- *
- *  1. Binds the currently-selected item's texture (the exact same
- *     `g_actorTable[4]->0x14`-count-indexed `g_scene->0x4C` lookup
- *     UpdateShopState's own draw path just did - real mechanism
- *     confirmed identical, not guessed) then draws a scrolling 10x6 grid
- *     of the SAME small atlas quad (`g_shopRects[0]`), whose screen
- *     position depends on both the grid cell AND `ctx->0xB8` (a float
- *     that appears to be a continuously-accumulating scroll offset,
- *     sliding the whole grid sideways over time) - real background tile
- *     pattern vs. some other visual purpose not confirmed.
- *  2. Binds a SECOND, different render-slot handle (`g_actorTable[5]`,
- *     same lookup mechanism but a different array slot than step 1/4) and
- *     draws a UI panel: 4 separate 3-piece bars (end-cap/stretched-middle/
- *     end-cap, the middle piece via game/DrawQuadAtCorners.c's own
- *     `DrawQuadAtCorners`) plus 2 standalone quads, all from
- *     `g_shopGlowPanelRects`'s own 18-entry atlas table, followed by 4
- *     `SHOP_HIGHLIGHT_GLOW_COLOR` overlays keyed to `ctx->0xE4..0xE7` - i.e.
- *     4 independent glow-highlighted UI elements (grid slots?
- *     stat rows? - exact real-world meaning not confirmed, but the
- *     highlight-easing MECHANISM is, per game/ShopMenuGrid.c's own
- *     comment on the same `ctx+0xE4..` field family).
- *  3. Re-binds the item texture from step 1 (SAME lookup, `g_actorTable[4]`
- *     again) and draws a second, similar bar/panel arrangement from
- *     `g_shopRects`'s own atlas table (a different sub-range of entries
- *     than step 1's background quad), followed by 8 more
- *     `SHOP_HIGHLIGHT_GLOW_COLOR` overlays spanning `ctx->0xE4` through
- *     `ctx->0xEE` (11 consecutive bytes total across both panels - a
- *     plausible "up to 11 visible grid slots" highlight-easing array).
- *  4. Renders `ctx->unk4` (an s32, clamped to 999999) as a right-aligned
- *     decimal number using per-digit icon quads from `g_shopRects`
- *     (index `digit+0x19`) - almost certainly a money/price HUD readout,
- *     consistent with game/ShopMenuGrid.c's own confirmed
- *     `g_currentSaveSlot+0x70` "money/points total" and its
- *     `ctx->unk4`-vs-`price` clamp logic (that file's own comment).
- *  5. Renders 3 MORE two-digit numbers, read directly from
- *     `g_currentSaveSlot[0x1E..0x20]` (3 raw bytes, each an independent
- *     0-99 value, NOT part of the 0x70 money total) - confirmed (see
- *     include/game/SaveSlotState.h's own comment) to be the first 3
- *     of a base+1-indexed array of per-category "items collected"
- *     counters, incremented by the level-side actor-event handlers in
- *     game/KeroNatives_8002A9B4.c and read back via
- *     `GetItemPurchaseCount(state, categoryId-1)`; game/ShopState.c/
- *     game/ShopMenuGrid.c copy these same 3 bytes into identical
- *     "counter widget" records (mode+target+duration) right alongside
- *     the money total, confirming this is a matching animated count-up
- *     readout, not a coincidence. The same 3 byte offsets are also
- *     reused as plain boolean "category has >=1" gates (not 2-digit
- *     numbers) by game/ShopGridBadgeDraw.c's own DrawShopGridBadges
- *     - see that file's own comment. Real-world label for what a
- *     "category" represents (materials? collectible sets?) is still not
- *     confirmed; only the counter mechanism is.
- *
- * NonMatching, first-cut: control flow/field-offsets/call-args cross-
- * checked against direct disasm and m2c; the per-slot int-to-float
- * conversions (retail uses a stack-spill "magic double" trick for both
- * loop counters and highlight bytes) are reproduced as plain `(f32)` casts
- * - semantically equivalent, not proven byte-identical, same accepted
- * class as this subsystem's other files (see game/ShopMenuGrid.c's own
- * comment on its inline position blend).
+ * Draws the shop's panels: a 10 x 6 grid of background tiles scrolled by
+ * ctx->scroll (render slot 4's sheet), the first panel's bars and frames
+ * with the four item glows (slot 5's sheet), the second panel's bars and
+ * frames with the glows and fades (slot 4's sheet again), the money readout
+ * (at most 999999, right-aligned) and the two-digit count of each of the
+ * three things for sale.
  */
 void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
-    extern TexturedRect g_shopRects[0x35];
-    extern TexturedRect g_shopGlowPanelRects[0x12];
-
-    f32 rowStep = 64.0f;
-    f32 colStep = 128.0f;
-    s32 row, col;
+    SaveSlotData *save = g_currentSaveSlot;
     ShapeRecord *shape;
-    u32 colorEA;
-    s32 amount;
-    s32 digitCount;
-    s32 xPos;
     s32 i;
+    s32 amount;
+    s32 xPos;
+    s32 row, col;
+    s32 digitCount;
+    u32 colorEA;
 
-    /* --- bind #1: the currently-selected item's texture (slot 4) --- */
-    {
-        Actor *countHolder = g_actorTable[4];
-        u16 count = countHolder->param2;
-        shape = g_scene->shapeTable->entries[count].shape;
-    }
+    /* The scrolling background tiles. */
+    shape = GetRenderSlotIcon(g_actorTable[4]);
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
 
-    /* Scrolling 10x6 background grid, same small atlas quad every cell. */
     for (row = 0; row < 10; row++) {
         for (col = 0; col < 6; col++) {
-            f32 colOffset = colStep * ctx->scroll;
-            f32 colPos = colStep * (f32) col + colOffset;
-            s32 dx = (s32) (colPos - colStep);
-            s32 dy = (s32) (rowStep * (f32) row - colOffset);
+            f32 colOffset = 128.0f * ctx->scroll;
+            f32 colPos = 128.0f * (f32) col + colOffset;
+            s32 dx = (s32) (colPos - 128.0f);
+            s32 dy = (s32) (64.0f * (f32) row - colOffset);
             DrawQuadOffsetXY(&g_shopRects[0], 1, dx, dy);
         }
     }
 
-    /* --- bind #2: a second, different render-slot handle (slot 5) --- */
-    {
-        Actor *countHolder = g_actorTable[5];
-        u16 count = countHolder->param2;
-        shape = g_scene->shapeTable->entries[count].shape;
-    }
+    /* The first panel. */
+    shape = GetRenderSlotIcon(g_actorTable[5]);
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
 
-    /* First panel: 4 separate 3-piece bars + 2 standalone quads. */
     DrawQuadOffsetXY(&g_shopGlowPanelRects[0], 1, 0x12, 0x2B);
     DrawQuadAtCorners(&g_shopGlowPanelRects[1], 1, 0x32, 0x2B, 0xD2, 0x63);
     DrawQuadOffsetXY(&g_shopGlowPanelRects[2], 1, 0xD2, 0x2B);
@@ -604,20 +495,12 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
     DrawColoredQuadOffset(&g_shopGlowPanelRects[16], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[2]), 0x2F, 0x96);
     DrawColoredQuadOffset(&g_shopGlowPanelRects[17], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[3]), 0x2F, 0x96);
 
-    /* --- bind #3: the item texture again (slot 4, same lookup as #1) --- */
-    {
-        Actor *countHolder = g_actorTable[4];
-        u16 count = countHolder->param2;
-        ShapeTableEntry *entry = &g_scene->shapeTable->entries[count];
-
-        shape = entry->shape;
-    }
+    /* The second panel. */
+    shape = GetRenderSlotIcon(g_actorTable[4]);
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
 
-    /* Second panel: another bar/frame arrangement, this time from
-     * g_shopRects's own atlas entries. */
     DrawQuadOffsetXY(&g_shopRects[1], 1, 0x14, 0x2D);
     DrawQuadOffsetXY(&g_shopRects[3], 1, 0x14, 0x5D);
     DrawQuadOffsetXY(&g_shopRects[0x16], 1, 0x12, 0x162);
@@ -651,8 +534,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
 
     SetTevPresetB(1);
 
-    /* Money/price HUD readout: ctx->unk4, clamped to 999999, drawn
-     * right-to-left as decimal digit icons. */
+    /* The money, at most 999999, drawn right to left as digit icons. */
     amount = ctx->money;
     if (amount > 1000000) {
         amount = 999999;
@@ -678,17 +560,10 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
         amount /= 10;
     }
 
-    /* Second HUD readout: 3 independent 2-digit numbers taken directly
-     * from g_currentSaveSlot[0x1E..0x20] - confirmed to be the first 3
-     * of a per-category "items collected" counter array (0-99 each,
-     * capped via GetItemPurchaseCount), NOT part of the money total; same 3
-     * bytes are also used as plain nonzero gates for the tab badges in
-     * game/ShopGridBadgeDraw.c. See include/game/SaveSlotState.h for
-     * the full disasm-verified writer/reader mechanism; the real-world
-     * "category" label itself is still unconfirmed. */
+    /* The count of each of the three things for sale, 0 to 99. */
     xPos = 0x79;
     for (i = 0; i < 3; i++) {
-        u8 raw = g_currentSaveSlot->itemCounts[i];
+        u8 raw = save->itemCounts[i];
         s32 tens = raw / 10;
         s32 ones = raw % 10;
         if (tens != 0) {
@@ -1252,126 +1127,15 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
 /**
  * @note Address: 0x80063D0C
  * @note Size: 0x278
- * @note Match: 99.81% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * The Shop screen's (game state 5) real per-frame `update` entry point -
- * `g_gameStates[GAME_STATE_SHOP].update` (game/GameState.h). Was a
- * completely unclaimed gap (no splits.txt/configure.py entry at all)
- * before this pass; split into its own file (address non-contiguous with
- * InitShopState/ExitShopState, game/ShopState.c) - same
- * convention as game/PicwickState_2.c's own UpdatePicwickState.
- *
- * `arg` is forwarded UNCHANGED to `UpdateShopMenuGrid(g_shopState,
- * arg)` (game/ShopMenuGrid.c/game/ShopMenuGrid.h) - confirmed via direct
- * disasm (`mr r4, r3` happens before anything else touches r3/r4), the
- * exact "state-block + caller's own arg" forwarding convention
- * UpdatePicwickState already uses for `UpdatePicwickScreenFrame`.
- *
- * After the grid update, if `g_frameUpdateSuspended` (a real, project-wide
- * "hide/suppress this frame's own draw" gate - purpose beyond that
- * unconfirmed) is zero, this function ALSO does the Shop screen's own
- * real per-frame DRAW: resets/binds text render state, paints a solid
- * fullscreen overlay quad (`DrawFullscreenGradientQuad` called with
- * the SAME color for both arguments, so not really a gradient here),
- * calls 2 further draw helpers, both taking just `ctx` - `DrawShopGlowPanelsAndReadouts`
- * (game/DrawShopGlowPanelsAndReadouts.c, a bundle of highlight-glow panels + 2 numeric HUD
- * readouts, left unnamed - see that file's own comment) and
- * `DrawShopGridBadges` (game/ShopGridBadgeDraw.c, per-tab/per-item
- * notification badges) - draws 2 text labels (`DrawMultilineText`),
- * rebinds a texture via
- * `EnableBlendingB`/
- * `BindTextTexture`, and finally spawns a rotating background quad via
- * `DrawQuadAtPointsF` (entry pointer + 8 SinCosPoly-rotated corner
- * coordinates + 1 depth float).
- *
- * NonMatching, control flow/field-offsets/call-args cross-checked against
- * direct disasm (build/GKREB2/asm/auto_01_80063A08_text.s). 2 real m2c
- * call-site misattributions found and fixed by hand in the honest-first-cut
- * pass: `SetFontAtlas` guessed a bogus 2nd arg (real signature is 1-arg,
- * `game/Message.h` - the 2nd register m2c grabbed is just a leftover live
- * value, never read by the real function); `EnableBlendingB` guessed 2
- * bogus args (real signature is 0-arg, TRUE 100% elsewhere - see
- * game/SetTevPresetA.c - the 2 registers m2c grabbed are only used to
- * compute `BindTextTexture`'s own real argument, unrelated to this call).
- * `AdvanceAnimTimerAndEvaluate`-class ps_sub/ps_muls0/ps_add paired-single math is NOT
- * present in this function (SinCosPoly + fctiwz-based float-to-int here
- * decode cleanly via m2c, unlike game/ShopMenuGrid.c's inline blend).
- *
- * Object size matches retail exactly (632 bytes both sides). 4 real
- * bugs found and fixed via ground-truth disasm, in order of impact:
- * (1) `DrawQuadAtPointsF`'s call site was missing an 8th int corner argument -
- * real disasm has exactly 8 `fctiwz` int conversions (the 8th spills to
- * the caller's own outgoing-arg stack slot at r1+0x8, since only 8 GPRs -
- * r3..r10 - cover the entry pointer + first 7), not 7; the missing 8th is
- * `cosScaled + tiltMinus`, the natural 4th corner pairing with the
- * existing `sumA + sinScaled`/`tiltMinus - cosScaled` combos already
- * present. The call's 3 trailing "extra" float args (`sinScaled`/
- * `sumA`/`tiltPlus`) were themselves an m2c misattribution of the SAME
- * class - real retail sets up NO float registers beyond `f1` (the
- * scale) before the `bl`, so those 3 were just live-but-unread leftover
- * registers, not real arguments. Net effect: same 11 total non-entry-
- * pointer args before and after, just a 7-int/4-float split corrected
- * to the real 8-int/1-float one.
- * (2) Retail scales `sinRaw`/`cosRaw` (SinCosPoly's own address-taken
- * outputs) IN PLACE (`stfs` back to the exact same stack slots) rather
- * than into separate `sinScaled`/`cosScaled` locals - the same
- * address-taken-local-reuse convention already established in
- * game/LevelState.c's own comment. Mutating `sinRaw`/`cosRaw` directly
- * also closed the whole-function stack-frame size gap (0x60 vs
- * retail's real 0x70) that the separate locals were hiding.
- * (3) The 2 `DrawMultilineText` calls do NOT share one cached
- * `tableEntry` pointer - retail reloads `g_activeStockedItemTable`
- * fresh and re-derives the index address independently for EACH call
- * (2 separate `lwz ...,g_activeStockedItemTable@sda21`, confirmed via
- * disasm). Recomputing the address inline at each call site instead of
- * caching it in a shared local reproduces that redundant-load shape.
- * (4) `g_fadeState` was declared as a lone `u8`, but its real symbol size
- * is 0x40 (config/GKREB2/symbols.txt) - the undersized declaration made
- * MWCC wrongly treat it as SDA-eligible (a single `lbz ...@sda21`) where
- * retail's real (non-SDA, too-big-for-sdata) symbol uses full `lis`/`lbzu`
- * addressing. Re-declaring it `u8[0x40]` fixed the addressing and
- * closed the function's own length mismatch.
- *
- * `g_activeStockedItemTable` is a real `StockedItemEntry *` (see
- * [[kero_exploded_struct_to_array_pattern]]), indexed as
- * `g_activeStockedItemTable[itemTabByte].name/.desc` rather than a raw
- * byte-offset cast - real
- * struct-field indexing reproduces retail's `lwz table@sda21; lwzx`
- * shape better than raw offset math did, not just a cosmetic cleanup.
- *
- * The remaining gap is 2 SEPARATE, already-diagnosed residuals, both
- * the same 2 tie-break classes documented project-wide (see the
- * Register-tiebreak playbook) - none are logic/structure bugs:
- * (a) TWO remaining call sites (the `tab`/`itemTabByte` byte lookup near the
- * top, and the `shape`/`BindTextTexture` double-indirection near
- * `EnableBlendingB`) still derive a pointer as `base + scaledIndex` and then
- * dereference it at a small nonzero constant offset. Retail materializes a
- * real intermediate pointer (`add rX,base,idx`) and does a plain
- * immediate-offset load (`lwz`/`lbz`); this compile's -O4 instead folds
- * the constant offset into the index register and emits a combined
- * indexed load (`lwzx`/`lbzx`). Tried: introducing a real named
- * intermediate pointer local for each (matches source shape already used
- * for 2 of the 3) - MWCC still folds it once the pointer has no OTHER use
- * after the dereference, so this is a genuine value-forwarding
- * optimization tie-break, not a source-shape issue. NOT tried: passing
- * `item` as a real (if dead) 2nd arg to `SetFontAtlas` to force it to
- * survive to a real call boundary - this WOULD very likely close residual
- * (a)'s first instance (it's exactly why the 2nd-arg-guess existed before
- * being corrected to the real 1-arg signature), but would misrepresent
- * `SetFontAtlas`'s own real prototype for a byte-match; left as the
- * documented honesty/byte-match trade-off, not reverted.
- * (b) The `sinRaw`/`cosRaw` reload right after `SinCosPoly` returns lands
- * in `f0`/`f2` swapped from retail (`f2`/`f0`) despite identical stack
- * offsets and identical subsequent evaluation order - tried swapping the
- * local declaration order (fixed the STACK OFFSETS, a real, kept win) and
- * swapping the 2 scaling statements' order (changed the downstream
- * register shape for the worse, reverted) - a genuine register-allocation
- * tie-break, not chased further by hand.
- * A permuter run scoped to just this function is the reasonable next step
- * for (a)/(b), not further hand permutation.
+ * Update handler for game state 5 (the shop): runs UpdateShopMenuGrid, then,
+ * unless frame updates are suspended, draws the shop: a flat background, the
+ * glow panels and readouts, the grid badges, the name and description of the
+ * item under the cursor, the scene, the bought item's popup spinning about
+ * its centre (drawn far back until mode 5), and the screen fades.
  */
 void UpdateShopState(s32 arg) {
-    extern TexturedRect g_shopRects[0x35]; /* .data, a real 0x35-entry TexturedRect atlas table (0x10-byte stride == sizeof(TexturedRect) exactly) - confirmed while landing game/DrawShopGlowPanelsAndReadouts.c/game/ShopGridBadgeDraw.c, which both index this same table; per-entry real meaning still otherwise unconfirmed */
 
     ShopState *ctx = g_shopState;
     f32 angleScale;
@@ -1395,12 +1159,7 @@ void UpdateShopState(s32 arg) {
         itemTabByte = ctx->items[tab].kind;
         SetFontAtlas(0);
 
-        /* Retail does NOT cache a single `tableEntry` pointer across both
-         * calls below - it reloads `g_activeStockedItemTable` fresh and re-derives the
-         * index address independently for EACH forward call (confirmed via
-         * disasm: 2 separate `lwz ...,g_activeStockedItemTable@sda21` instructions, one
-         * per call site). Recomputing the address inline at each call site
-         * (instead of a shared local) reproduces that redundant-load shape. */
+        /* The name and description of the item under the cursor. */
         DrawMultilineText(0x36, 0x170, 0x12, 0x14, 0,
                                   g_activeStockedItemTable[itemTabByte].name,
                                   0xE758A5FF);
@@ -1411,7 +1170,7 @@ void UpdateShopState(s32 arg) {
         DrawChampionSceneFrame(g_scene);
         SetTextRenderState();
 
-        shape = g_scene->shapeTable->entries[(g_actorTable[4])->param2].shape;
+        shape = GetRenderSlotIcon(g_actorTable[4]);
         EnableBlendingB();
         BindTextTexture(shape->firstPrimitive.textureId);
 
@@ -1420,19 +1179,14 @@ void UpdateShopState(s32 arg) {
 
         angleScale = (ctx->mode < 5) ? 9999.0f : 1.0f;
         SinCosPoly(&sinRaw, &cosRaw, ctx->spin);
-        /* Retail scales sinRaw/cosRaw IN PLACE (stfs back to the exact same
-         * stack slots SinCosPoly wrote its outputs to) rather than into
-         * separate "scaled" locals - matches this project's established
-         * address-taken-local-reuse convention (see game/LevelState.c's own
-         * comment). */
+        /* The bought item's popup spins about its centre. */
         sinRaw *= 24.0f;
         cosRaw *= 24.0f;
-        sumA = 498.0f + cosRaw; /* == cosScaled's "outer" corner */
-        sumB = 498.0f - cosRaw; /* == cosScaled's "inner" corner */
+        sumA = 498.0f + cosRaw;
+        sumB = 498.0f - cosRaw;
         {
-            f32 tilt = ctx->dropY;
-            f32 tiltMinus = tilt - sinRaw;
-            f32 tiltPlus = tilt + sinRaw;
+            f32 tiltMinus = ctx->dropY - sinRaw;
+            f32 tiltPlus = ctx->dropY + sinRaw;
             void *entry = &g_shopRects[ctx->shownKind + 0x23]; /* see this file's own comment on g_shopRects */
 
             DrawQuadAtPointsF(entry,
