@@ -1087,7 +1087,7 @@ s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) 
 /**
  * @note Address: 0x80070978
  * @note Size: 0x3F0
- * @note Match: 87.84% (fuzzy)
+ * @note Match: 97.26% (fuzzy)
  *
  * Results phase 3: reveals each player's time one digit column at a time,
  * every half second (0.5f), each column rolling up from blank to its
@@ -1095,6 +1095,9 @@ s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) 
  * starts the tally sound and leaves the screen flagged as busy (flags bit 2,
  * not bit 1); bit 1 is set again once the last column is shown, when the
  * sound stops.
+ *
+ * NonMatching: step 0's digit-writing loop gives its pointers and scratch
+ * values different volatile registers than retail's.
  */
 s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     s32 p;
@@ -1125,8 +1128,6 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
     if (ctx->timer >= 0.5f) {
         ctx->timer = ctx->timer - 0.5f;
         if (ctx->rollColumn < 6) {
-            s32 blank;
-
             for (p = 0; p < g_levelTransitionParams.playerCount; p++) {
                 ScoreDigit *digit = &ctx->tally[p][ctx->rollColumn];
 
@@ -1137,15 +1138,12 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
             for (p = 0; p < g_levelTransitionParams.playerCount; p++) {
                 ctx->prevBonusDigits[p][ctx->rollColumn] = ctx->bonusDigits[p][ctx->rollColumn];
             }
-            blank = 0;
             for (p = 0; p < g_levelTransitionParams.playerCount; p++) {
-                if (ctx->bonusDigits[p][ctx->rollColumn] == 0xFF) {
-                    blank++;
-                } else {
+                if (ctx->bonusDigits[p][ctx->rollColumn] != 0xFF) {
                     break;
                 }
             }
-            if (blank >= g_levelTransitionParams.playerCount) {
+            if (p >= g_levelTransitionParams.playerCount) {
                 ctx->flags |= 1;
             }
         } else {
@@ -1153,12 +1151,13 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
         }
     }
     if (ctx->rollColumn < 6) {
-        f32 sweep = 10.0f * (ctx->timer / 0.5f);
+        f32 progress = ctx->timer / 0.5f;
 
         for (p = 0; p < g_levelTransitionParams.playerCount; p++) {
             ScoreDigit *digit = &ctx->tally[p][ctx->rollColumn];
 
             if (digit->from != 0xFF) {
+                f32 sweep = 10.0f * progress;
                 s32 whole = (s32) sweep;
 
                 digit->roll = sweep - (f32) whole;
