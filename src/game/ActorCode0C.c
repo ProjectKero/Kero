@@ -350,6 +350,17 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
     PlaySfxAtPositionB(0x16F, &target->pos, 20.0f);
 }
 
+/* Puts the snake's target back on the ground at its home, hidden, and
+ * returns the snake to sub-state 0. */
+static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
+    rec->pos.x = st->home.x;
+    rec->pos.y = st->home.y;
+    rec->pos.z = st->home.z;
+    FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
+    rec->flags |= ACTOR_FLAG_HIDDEN;
+    st->state = 0;
+}
+
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
@@ -607,12 +618,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             Actor *rec = st->target;
             RenderSlotExtraData *obj = rec->extraData;
             if ((g_levelData->player == NULL) && (obj->flags & RENDER_SLOT_ANIM_DONE)) {
-                rec->pos.x = (f32) st->home.x;
-                rec->pos.y = (f32) st->home.y;
-                rec->pos.z = (f32) st->home.z;
-                FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
-                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
-                st->state = 0U;
+                HideTargetAtHome(rec, st);
             }
             break;
         }
@@ -623,12 +629,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             Actor *rec = st->target;
             RenderSlotExtraData *obj = rec->extraData;
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
-                rec->pos.x = (f32) st->home.x;
-                rec->pos.y = (f32) st->home.y;
-                rec->pos.z = (f32) st->home.z;
-                FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
-                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
-                st->state = 0U;
+                HideTargetAtHome(rec, st);
             } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->timer = (f32) ((20.0f * MTRandomFloat()) + 15.0f);
@@ -640,12 +641,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             Actor *rec = st->target;
             RenderSlotExtraData *obj = rec->extraData;
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
-                rec->pos.x = (f32) st->home.x;
-                rec->pos.y = (f32) st->home.y;
-                rec->pos.z = (f32) st->home.z;
-                FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
-                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
-                st->state = 0U;
+                HideTargetAtHome(rec, st);
             } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 SwitchAnimChannel(rec, 0);
                 st->counter = 0U;
@@ -658,12 +654,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             s32 *flags = (s32 *) rec->extraData;
             f32 dt = arg0->frameDt;
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
-                rec->pos.x = (f32) st->home.x;
-                rec->pos.y = (f32) st->home.y;
-                rec->pos.z = (f32) st->home.z;
-                FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
-                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
-                st->state = 0U;
+                HideTargetAtHome(rec, st);
             } else {
                 rec->pos.x = 0.5f * rec->rot[2].x * dt + rec->pos.x;
                 rec->pos.z = 0.5f * rec->rot[2].z * dt + rec->pos.z;
@@ -687,12 +678,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             Actor *rec = st->target;
             RenderSlotExtraData *obj = rec->extraData;
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
-                rec->pos.x = (f32) st->home.x;
-                rec->pos.y = (f32) st->home.y;
-                rec->pos.z = (f32) st->home.z;
-                FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
-                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
-                st->state = 0U;
+                HideTargetAtHome(rec, st);
             } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->timer = (f32) ((20.0f * MTRandomFloat()) + 15.0f);
