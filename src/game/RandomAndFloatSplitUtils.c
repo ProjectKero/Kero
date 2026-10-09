@@ -27,10 +27,11 @@
 typedef struct MTState {
     u32 *next;
     s32 left;
-    u32 mt[MT_N];
+    u32 mt[MT_N + 1]; /* one extra word, as in Cokus's original */
 } MTState;
 
-extern MTState g_mtState;
+/* `left` starts at -1, so the first draw seeds the state. */
+MTState g_mtState = {NULL, -1};
 
 static inline void SeedMT(u32 seed) {
     u32 x = seed | 1U;

@@ -10,7 +10,7 @@
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 
-#include "game/EmptyBoundsSeed.h"
+#include "game/MathConstants.h"
 #include "game/Scene.h"
 #include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"

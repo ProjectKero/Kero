@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/AttractMode.h"
-#include "game/FloatEpsilon.h"
+#include "game/MathConstants.h"
 #include <dolphin/mtx.h>
 #include "game/CurveKey.h"
 #include "game/CurveChannel.h"
@@ -111,7 +111,6 @@
 #include "game/Color4f.h"
 #include "game/ResetLevelExitGlobals.h"
 #include <dolphin/os.h>
-#include "game/MathConstants.h"
 
 static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};

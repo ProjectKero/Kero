@@ -16,7 +16,7 @@
 #include <dolphin/mtx.h>
 #include "game/ParseResourceBlobAndComputeBounds.h"
 
-#include "game/EmptyBoundsSeed.h"
+#include "game/MathConstants.h"
 #include "game/CameraMatrices.h"
 #include "game/PsVec.h"
 

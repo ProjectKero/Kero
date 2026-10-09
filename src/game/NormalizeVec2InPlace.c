@@ -66,7 +66,7 @@ void LerpVec3(void *dest, void *a, void *b, f32 t) {
  */
 void NormalizeVec2InPlace(register f32 *v) {
     register f32 ps0, ps1, ps2, ps3, ps4, ps5;
-    register const f32 *pNRCoef = &kRsqrtNRCoeffs;
+    register const f32 *pNRCoef = kRsqrtNRCoeffs;
     register const f32 *pThresh = &kNormalizeVec2Epsilon;
     register const f32 *pOne = &kFloatOne;
 

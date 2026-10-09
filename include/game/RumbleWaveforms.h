@@ -25,4 +25,7 @@ void ComputeVibrationWaveformEntry1(VibrationWaveformChannel *arg0, f32 farg0);
  * game/InitRumbleChannelPattern.c's own hardcoded default pattern. */
 void RumbleWaveformRamp(VibrationWaveformChannel *arg0, f32 farg0);
 
+/* The waveform step of each channel kind (VibrationWaveformFlags.kind - 1). */
+extern void (*g_rumbleWaveformSteps[4])(VibrationWaveformChannel *channel, f32 dt);
+
 #endif

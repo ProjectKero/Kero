@@ -4,7 +4,13 @@
 #include "game/SinCosPoly.h"
 #include "game/VibrationWaveformChannel.h"
 
- /* 0.0f */
+/* The waveform step of each channel kind (VibrationWaveformFlags.kind - 1). */
+void (*g_rumbleWaveformSteps[4])(VibrationWaveformChannel *channel, f32 dt) = {
+    RumbleWaveformRamp,
+    ComputeVibrationWaveformEntry1,
+    RumbleWaveformDecay,
+    ComputeVibrationWaveformEntry3,
+};
 
 /**
  * @note Address: 0x8013FB74

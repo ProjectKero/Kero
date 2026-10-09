@@ -15,9 +15,8 @@ typedef struct { u32 a, b; } RawButtonPair;
 
 
 
-/* PAD_CHAN0_BIT..PAD_CHAN3_BIT, real constant table (byte-verified: raw
- * bytes are 80000000 40000000 20000000 10000000 00000000 00000000). */
-extern const u32 g_padResetMasks[6];
+/* The PADReset bit of each controller. */
+u32 g_padResetMasks[6] = {PAD_CHAN0_BIT, PAD_CHAN1_BIT, PAD_CHAN2_BIT, PAD_CHAN3_BIT, 0, 0};
 
 
 

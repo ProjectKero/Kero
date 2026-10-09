@@ -140,7 +140,7 @@ static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 d
  * needs a real hand-transcribed asm block; see SetSlimyLaunchParams's own doc
  * comment below for why the rest of the file doesn't. */
 static inline f32 RsqrtNR3(register f32 x) {
-    register const f32 *pNRCoef = &kRsqrtNRCoeffs;
+    register const f32 *pNRCoef = kRsqrtNRCoeffs;
     register f32 nr, est, scratch, result;
 
 #ifdef __MWERKS__ // clang-format off
@@ -176,7 +176,7 @@ static inline f32 RsqrtNR3(register f32 x) {
 static inline f32 RefineSqrt3(f32 xArg) {
     register f32 x = xArg;
     register f32 y, tmp, coef;
-    register const f32 *pCoef = &kRsqrtNRCoeffs;
+    register const f32 *pCoef = kRsqrtNRCoeffs;
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l    coef, 0(pCoef), 0, 0
@@ -698,7 +698,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
  * of its call sites in this function - see include/game/ResetWalkerForLaunch.h
  * (RESOLVED 2026-09-18: game/TickSnake.c's own case-9 call site had a
  * genuine m2c bug, not a real per-call-site 6-arg variant - its extra
- * `dst`/`&kRsqrtNRCoeffs` args were stale live registers from an
+ * `dst`/`kRsqrtNRCoeffs` args were stale live registers from an
  * unrelated preceding computation, confirmed via disasm at that call
  * site; fixed and consolidated onto this file's own 4-arg shape via a
  * shared header). 3 call sites (one each for

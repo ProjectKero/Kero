@@ -18,7 +18,6 @@
 #include "game/SinCosPoly.h"
 #include "game/TransformPoints.h"
 #include "game/ParticleBlades.h"
-#include "game/EmptyBoundsSeed.h"
 #include "game/MathConstants.h"
 #include "perlin/noise.h"
 #include "game/RandomAndFloatSplitUtils.h"

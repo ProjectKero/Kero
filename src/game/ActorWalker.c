@@ -27,10 +27,9 @@
 #include "game/AlignedMtx44.h"
 #include "game/Atan2Poly.h"
 #include "game/CameraMatrices.h"
-#include "game/FloatEpsilon.h"
+#include "game/MathConstants.h"
 #include "game/RotatePoint.h"
 #include "game/TransformPoints.h"
-#include "game/MathConstants.h"
 
 /**
  * @note Address: 0x80010F90

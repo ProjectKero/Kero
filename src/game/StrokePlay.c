@@ -40,7 +40,7 @@
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/AlignedMtx44.h"
-#include "game/FloatEpsilon.h"
+#include "game/MathConstants.h"
 #include "game/PlayUISound.h"
 #include "game/RotatePoint.h"
 #include "game/MotionSweep.h"

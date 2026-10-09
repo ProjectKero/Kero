@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/FloatEpsilon.h"
+#include "game/MathConstants.h"
 #include <dolphin/mtx.h>
 #include "game/PickedActors.h"
 #include "game/Actor.h"
@@ -12,7 +12,6 @@
 #include "game/UnitAxes.h"
 #include "game/SinCosPoly.h"
 #include "game/fabsf.h"
-#include "game/MathConstants.h"
 
 /**
  * @note Address: 0x8004298C

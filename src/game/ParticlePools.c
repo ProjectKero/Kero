@@ -22,7 +22,7 @@
 #include "game/ModelNodeDraw.h"
 #include "game/CameraMatrices.h"
 #include "game/RenderPipeline.h"
-#include "game/FloatEpsilon.h"
+#include "game/MathConstants.h"
 #include "game/Message.h"
 #include "game/TevSlotOption.h"
 #include "game/MtxRowConcat.h"

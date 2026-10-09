@@ -726,7 +726,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
  */
 static f32 RsqrtNewtonRaphson3(register f32 x) {
     register f32 y0, y1, coef;
-    register const f32 *pNRCoef = &kRsqrtNRCoeffs;
+    register const f32 *pNRCoef = kRsqrtNRCoeffs;
 
 #ifdef __MWERKS__ // clang-format off
     ASM {

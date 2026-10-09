@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MathConstants.h"
 #include "game/SinCosPoly.h"
 
 
@@ -15,7 +16,6 @@
  * count, multiply the rounded count by PI/2 and subtract to reduce the
  * angle into [-PI/4, PI/4]). Corrects an earlier wrong guess ("2*pi-ish
  * range unit") that was never checked against the real ROM bytes. */
-__declspec(section ".sdata2") extern const f32 g_sinCosRangeReduction[2];
 /* CONFIRMED (same direct-DOL-read method as g_sinCosRangeReduction) to be
  * 2 interleaved minimax polynomials plus a quadrant sign table: 9 f32
  * pairs, one paired-single load each. Flat f32 index i below is pair i/2,
@@ -42,14 +42,11 @@ __declspec(section ".sdata2") extern const f32 g_sinCosRangeReduction[2];
  *                    already positive there) = (+1,+1); quadrant
  *                    1->idx12,13=(+1,-1); quadrant 2->idx14,15=(-1,-1);
  *                    quadrant 3->idx16,17=(-1,+1). */
-__declspec(section ".sdata2") extern const f32 g_sinCosPolyTable[9][2];
 /* Single-function counterparts of g_sinCosPolyTable: five cos(x) and five
  * sin(x)/x coefficients (x^10 down to x^2, the same values as
  * g_sinCosPolyTable's lanes) followed by 1.0. These tables are declared in
  * .sdata2 so their addresses are retail's `li rN, sym@sda21` (C or the
  * asm's `la rN, sym(r0)`); arrays this size aren't small data by default. */
-__declspec(section ".sdata2") extern const f32 g_cosPolyCoeffs[6];
-__declspec(section ".sdata2") extern const f32 g_sinPolyCoeffs[6];
 
 /**
  * @note Address: 0x80140A30

@@ -2,6 +2,7 @@
 #define _GAME_PSVEC
 
 #include <dolphin/types.h>
+#include "game/MathConstants.h"
 #include <dolphin/mtx.h>
 #include <dolphin/os/OSFastCast.h>
 #include <dolphin/gx/GXStruct.h>
@@ -674,7 +675,6 @@ PSVEC_INLINE void LerpColor(register GXColor *dst, register GXColor *a, register
 
 /* The pair every u8 -> float color dequantize multiplies by (game/StepTrailPool.c and
  * the level-state color blend). */
-extern f32 g_colorByteScale[2];
 
 /* dst[0..3] = the four bytes at `src` as floats times `scale` (a pair), through
  * GQR2 (u8 loads). Returns the scale pair it loaded, for UnpackColor4fK. */
@@ -735,7 +735,6 @@ PSVEC_INLINE void UnpackColor4fK(register f32 *dst, register u8 *src, register P
 }
 
 
-extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} */
 
 /* dst[0..3] = color[0..3] * 255 as u8, through GQR2 (set up for u8 stores
  * by the game at boot), which saturates. */
@@ -776,7 +775,7 @@ PSVEC_INLINE f32 MagVec(register Vec *v) {
     register f32 t;
     register f32 coef;
     register const f32 *pZero = &g_zeroFloat;
-    register const f32 *pCoef = &kRsqrtNRCoeffs;
+    register const f32 *pCoef = kRsqrtNRCoeffs;
 
     asm {
         psq_l     xy, 0(v), 0, 0

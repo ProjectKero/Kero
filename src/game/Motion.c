@@ -10,7 +10,7 @@
 #include "game/CurveTracks.h"
 #include "game/EvaluatePackedCurve.h"
 #include "game/GetVecTrackLastFrame.h"
-#include "game/FloatEpsilon.h"
+#include "game/MathConstants.h"
 #include "game/NormalizeVec2InPlace.h"
 #include "game/MotionNodeState.h"
 #include "game/InvokeOptionalFieldCallback.h"
@@ -33,7 +33,6 @@
 #include "game/Vec3Math.h"
 #include "game/fabsf.h"
 #include "game/ShapeSkinning.h"
-#include "game/MathConstants.h"
 
 /* Motion time is counted in 4800ths of a second. */
 #define MOTION_TICKS_PER_SECOND 4800.0f

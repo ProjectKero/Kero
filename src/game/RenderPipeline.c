@@ -34,14 +34,76 @@
 #include "game/MathConstants.h"
 #include "game/Message.h"
 
-/* real body at 0x80132290 - see game/SetChannelMtx.c: `colorPtr` is
- * actually a full Mtx44, not a color. Declared in game/SetChannelMtx.h. */
-extern Mtx44 g_texIdentityMtx;
+Mtx44 g_texIdentityMtx = {
+    {1.0f, 0.0f, 0.0f, 0.0f},
+    {0.0f, 1.0f, 0.0f, 0.0f},
+    {0.0f, 0.0f, 1.0f, 0.0f},
+    {0.0f, 0.0f, 0.0f, 1.0f},
+};
 
 #define _var_arg_typeof(e) 1
 
-extern u8 g_tevColorPresets[4 * 11]; /* see game/TevStagePresets.c/ApplyTevColorPreset */
-extern u8 g_tevAlphaPresets[4 * 11]; /* see game/TevStagePresets.c/ApplyTevAlphaPreset */
+/* The four color inputs of each TEV color preset (ApplyTevColorPreset). */
+u8 g_tevColorPresets[27][4] = {
+    {0x0F, 0x0F, 0x0F, 0x0F},
+    {0x0F, 0x0F, 0x0F, 0x0F},
+    {0x0F, 0x0F, 0x0F, 0x08},
+    {0x0F, 0x0F, 0x0F, 0x00},
+    {0x0F, 0x08, 0x00, 0x0F},
+    {0x0F, 0x08, 0x00, 0x0F},
+    {0x0F, 0x08, 0x00, 0x0F},
+    {0x00, 0x0F, 0x0F, 0x08},
+    {0x00, 0x0F, 0x0F, 0x08},
+    {0x00, 0x0F, 0x0F, 0x08},
+    {0x00, 0x0F, 0x0F, 0x08},
+    {0x00, 0x0C, 0x08, 0x0F},
+    {0x00, 0x08, 0x0B, 0x0F},
+    {0x00, 0x08, 0x09, 0x0F},
+    {0x00, 0x08, 0x03, 0x0F},
+    {0x00, 0x0F, 0x09, 0x08},
+    {0x00, 0x08, 0x01, 0x0F},
+    {0x0F, 0x0F, 0x0F, 0x0F},
+    {0x00, 0x0F, 0x09, 0x08},
+    {0x0F, 0x00, 0x08, 0x09},
+    {0x00, 0x0F, 0x09, 0x08},
+    {0x00, 0x0F, 0x08, 0x09},
+    {0x0F, 0x0F, 0x0F, 0x0F},
+    {0x0F, 0x0F, 0x0F, 0x0F},
+    {0x0F, 0x0F, 0x0F, 0x0F},
+    {0x0F, 0x08, 0x00, 0x02},
+    {0x00, 0x08, 0x02, 0x0F},
+};
+
+/* The four alpha inputs of each TEV alpha preset (ApplyTevAlphaPreset). */
+u8 g_tevAlphaPresets[27][4] = {
+    {0x07, 0x07, 0x07, 0x07},
+    {0x07, 0x07, 0x07, 0x07},
+    {0x07, 0x07, 0x07, 0x04},
+    {0x07, 0x07, 0x07, 0x00},
+    {0x07, 0x04, 0x00, 0x07},
+    {0x07, 0x04, 0x00, 0x07},
+    {0x07, 0x04, 0x00, 0x07},
+    {0x00, 0x07, 0x07, 0x04},
+    {0x00, 0x07, 0x07, 0x04},
+    {0x00, 0x07, 0x07, 0x04},
+    {0x00, 0x07, 0x07, 0x04},
+    {0x00, 0x06, 0x04, 0x07},
+    {0x00, 0x04, 0x05, 0x07},
+    {0x00, 0x04, 0x04, 0x07},
+    {0x00, 0x04, 0x01, 0x07},
+    {0x00, 0x07, 0x04, 0x04},
+    {0x00, 0x04, 0x00, 0x07},
+    {0x07, 0x07, 0x07, 0x07},
+    {0x00, 0x07, 0x00, 0x04},
+    {0x07, 0x00, 0x00, 0x04},
+    {0x00, 0x07, 0x00, 0x04},
+    {0x00, 0x07, 0x00, 0x04},
+    {0x07, 0x07, 0x07, 0x07},
+    {0x07, 0x07, 0x07, 0x07},
+    {0x07, 0x07, 0x07, 0x07},
+    {0x07, 0x04, 0x00, 0x01},
+    {0x00, 0x04, 0x01, 0x07},
+};
 extern u8 g_tevColorInputRemap[8];
 extern u8 g_tevAlphaInputRemap[8];
 
@@ -1231,7 +1293,7 @@ void SetTevSwapModeTable(s32 index, s32 red, s32 green, s32 blue, s32 alpha) {
  * SetSlotOption's caller does that uniformly after every case,
  * for every preset it installs.
  *
- * `presetId` (0-10) indexes a 4-byte `g_tevColorPresets` table entry
+ * `presetId` indexes a 4-byte `g_tevColorPresets` table entry
  * copied into colorInA-D; at `stageIndex == 0` each raw table byte is
  * remapped 0->0xA (GX_CC_RASC)/1->0xB (GX_CC_RASA) instead of copied
  * directly - real behavior, not guessed, confirmed via disasm.
@@ -1246,7 +1308,7 @@ void SetTevSwapModeTable(s32 index, s32 red, s32 green, s32 blue, s32 alpha) {
  * byte-diffed against retail.
  */
 void ApplyTevColorPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
-    u8 *entry = g_tevColorPresets + presetId * 4;
+    u8 *entry = g_tevColorPresets[presetId];
     s8 colorInFlag, colorBias, colorScale;
     u8 val;
 
@@ -1353,7 +1415,7 @@ void ApplyTevColorPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
  * Not yet independently byte-diffed against retail.
  */
 void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
-    u8 *entry = g_tevAlphaPresets + presetId * 4;
+    u8 *entry = g_tevAlphaPresets[presetId];
     s8 alphaInFlag, alphaBias, alphaScale;
     s32 val;
 
@@ -1474,7 +1536,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_REMAP_COLOR_TEXC_TEXA: {
         BOOL changed = FALSE;
-        u8 *entry = g_tevColorPresets + (stage->terminator & 0x7F) * 4;
+        u8 *entry = g_tevColorPresets[stage->terminator & 0x7F];
         s32 lookup = g_tevColorInputRemap[param & 0xF];
         s32 rascMask;
         s32 i;
@@ -1508,7 +1570,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_REMAP_COLOR_CPREV_APREV: {
         BOOL changed = FALSE;
-        u8 *entry = g_tevColorPresets + (stage->terminator & 0x7F) * 4;
+        u8 *entry = g_tevColorPresets[stage->terminator & 0x7F];
         s32 lookup = g_tevColorInputRemap[param & 0xF];
         s32 rascMask;
         s32 i;
@@ -1550,7 +1612,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
         break;
 
     case SLOT_OPTION_REMAP_ALPHA_TEXA: {
-        u8 *entry = g_tevAlphaPresets + (stage->alphaPreset & 0x7F) * 4;
+        u8 *entry = g_tevAlphaPresets[stage->alphaPreset & 0x7F];
         BOOL changed = FALSE;
         s32 lookup = RemapAlphaSel(param, stageIndex);
 
@@ -1568,7 +1630,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     }
 
     case SLOT_OPTION_REMAP_ALPHA_APREV: {
-        u8 *entry = g_tevAlphaPresets + (stage->alphaPreset & 0x7F) * 4;
+        u8 *entry = g_tevAlphaPresets[stage->alphaPreset & 0x7F];
         BOOL changed = FALSE;
         s32 lookup = RemapAlphaSel(param, stageIndex);
 
@@ -1587,7 +1649,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_REMAP_COLOR_C0_A0: {
         BOOL changed = FALSE;
-        u8 *entry = g_tevColorPresets + (stage->terminator & 0x7F) * 4;
+        u8 *entry = g_tevColorPresets[stage->terminator & 0x7F];
         s32 lookup = g_tevColorInputRemap[param & 0xF];
         s32 rascMask;
         s32 i;
@@ -1620,7 +1682,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     }
 
     case SLOT_OPTION_REMAP_ALPHA_A0: {
-        u8 *entry = g_tevAlphaPresets + (stage->alphaPreset & 0x7F) * 4;
+        u8 *entry = g_tevAlphaPresets[stage->alphaPreset & 0x7F];
         BOOL changed = FALSE;
         s32 lookup = RemapAlphaSel(param, stageIndex);
 

@@ -5,7 +5,7 @@
 #include "game/BlendVertexSkinningWeights.h"
 #include "game/SkinnedMeshEntry.h"
 
-#include "game/EmptyBoundsSeed.h"
+#include "game/MathConstants.h"
 
 /**
  * @note Address: 0x8012B604

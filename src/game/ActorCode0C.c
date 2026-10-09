@@ -482,7 +482,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
              * between `actor` and `rec`. */
             {
                 register f32 ps_dz, ps_dx, ps_coef, ps_distsq, ps_inv, ps_tmp;
-                register const f32 *pNRCoef = &kRsqrtNRCoeffs;
+                register const f32 *pNRCoef = kRsqrtNRCoeffs;
                 register f32 *pActorZ = (f32 *) ((u8 *) actor + 0x40);
                 register f32 *pRecZ = (f32 *) ((u8 *) rec + 0x40);
                 register f32 *pActorX = (f32 *) (&actor->pos);
@@ -541,7 +541,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                  * NOT `rec`. */
                 {
                     register f32 ps_dz, ps_dx, ps_coef, ps_distsq, ps_inv, ps_tmp;
-                    register const f32 *pNRCoef = &kRsqrtNRCoeffs;
+                    register const f32 *pNRCoef = kRsqrtNRCoeffs;
                     register f32 *pActorZ = (f32 *) ((u8 *) actor + 0x40);
                     register f32 *pRecZ = (f32 *) ((u8 *) rec + 0x40);
                     register f32 *pActorX = (f32 *) (&actor->pos);
@@ -676,7 +676,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                  * actor here, actor minus rec there). */
                 {
                     register f32 ps_dz, ps_dx, ps_coef, ps_distsq, ps_inv, ps_tmp;
-                    register const f32 *pNRCoef = &kRsqrtNRCoeffs;
+                    register const f32 *pNRCoef = kRsqrtNRCoeffs;
                     register f32 *pSpZ = (f32 *) ((u8 *) st + 0x1C);
                     register f32 *pActorZ = (f32 *) ((u8 *) actor + 0x40);
                     register f32 *pSpX = (f32 *) ((u8 *) st + 0x18);

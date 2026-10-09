@@ -136,7 +136,7 @@ void MulVec4InPlace(register f32 *dst, register const f32 *other) {
 f32 ComputeDistance3D(register f32 *delta) {
 #ifdef __MWERKS__ // clang-format off
     register f32 ps_0, ps_1, ps_2, ps_3;
-    register const f32 *pNRCoef = &kRsqrtNRCoeffs;
+    register const f32 *pNRCoef = kRsqrtNRCoeffs;
 
     ASM {
         psq_l    ps_1, 0(delta), 0, 0
@@ -198,7 +198,7 @@ f32 ComputeDistance3D(register f32 *delta) {
 f32 ComputeXZDistance(register f32 *delta) {
 #ifdef __MWERKS__ // clang-format off
     register f32 ps_0, ps_1, ps_2, ps_3;
-    register const f32 *pNRCoef = &kRsqrtNRCoeffs;
+    register const f32 *pNRCoef = kRsqrtNRCoeffs;
 
     ASM {
         lfs      ps_1, 0(delta)
@@ -241,7 +241,7 @@ f32 ComputeXZDistance(register f32 *delta) {
 f32 ComputeXZInverseDistance(register f32 *delta) {
 #ifdef __MWERKS__ // clang-format off
     register f32 ps_0, ps_1, ps_2, ps_3;
-    register const f32 *pNRCoef = &kRsqrtNRCoeffs;
+    register const f32 *pNRCoef = kRsqrtNRCoeffs;
 
     ASM {
         lfs      ps_1, 0(delta)

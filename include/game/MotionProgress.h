@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/SinCosPoly.h"
-#include "game/FloatEpsilon.h"
+#include "game/MathConstants.h"
 #include "game/MotionNodeState.h"
 #include "game/InvokeOptionalFieldCallback.h"
 #include "game/Motion.h"

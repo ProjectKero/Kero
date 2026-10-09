@@ -2149,6 +2149,7 @@ game/OpenDvdAudioStream.c:
 
 game/GameSystem.c:
 	.text       start:0x8012ECC4 end:0x8012F170
+	.data       start:0x8025EC28 end:0x8025EC40
 
 game/IndexedElementArray.c:
 	.text       start:0x8012F170 end:0x8012F68C
@@ -2159,7 +2160,7 @@ game/GameInit.c:
 
 game/RenderPipeline.c:
 	.text       start:0x8012F710 end:0x80134AC8
-	.data       start:0x8025ED58 end:0x8025EDD8
+	.data       start:0x8025EC40 end:0x8025EDD8
 	.sdata2     start:0x8029FDC0 end:0x8029FDF8
 
 game/KeroVM.c:
@@ -2293,6 +2294,7 @@ game/AdvanceRumbleWaveforms.c:
 
 game/RumbleWaveforms.c:
 	.text       start:0x8013F924 end:0x8013FC14
+	.data       start:0x80261AE8 end:0x80261AF8
 	.sdata2     start:0x8029FF28 end:0x8029FF38
 
 game/SetIndirectWord.c:
@@ -2339,6 +2341,10 @@ game/Atan2Poly.c:
 	.text       start:0x80140690 end:0x80140790
 	.sdata      start:0x8029BFA8 end:0x8029BFC8
 
+game/MathConstants.c:
+	.sdata      start:0x8029BFC8 end:0x8029C014
+	.sdata2     start:0x8029FF58 end:0x8029FFF8
+
 game/ArcTanPoly.c:
 	.text       start:0x80140790 end:0x8014083C
 	.sdata2     start:0x8029FFF8 end:0x802A0018
@@ -2358,6 +2364,7 @@ game/Vec3Math.c:
 
 game/RandomAndFloatSplitUtils.c:
 	.text       start:0x80141024 end:0x80141740
+	.data       start:0x80261AF8 end:0x802624C4
 	.sdata2     start:0x802A0058 end:0x802A0070
 
 game/HsvConversion.c:

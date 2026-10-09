@@ -2,20 +2,15 @@
 #define _GAME_SHAREDCONSTANTS
 
 #include <dolphin/types.h>
+#include "game/MathConstants.h"
 
-extern u8 kQuatNextAxis[3]; /* {1, 2, 0}: the axis after each, for matrix-to-quaternion */
 
-extern f32 kFloatOne;
 
-extern f32 kMathTwo; /* 2.0f, in the .sdata math table after kFloatOne */
 
-extern const f32 kRsqrtNRCoeffs;   /* {3.0f, 0.5f}: one Newton-Raphson rsqrt step */
 
 extern const f32 g_zeroFloat; /* 0.0f (.sbss, never written): a squared length of exactly this skips the rsqrt */
 
-extern const f32 kHalf;
 
-extern f32 kQuarter;
 
 /* stroke play's copies of attract mode's 0.5f and 0.1f (StrokePlayLevelState,
  * UpdateStrokePlayDialogPhase) */
@@ -32,7 +27,6 @@ extern const f32 kSegmentIntersectZero;
 extern const f32 kSegmentIntersectOne;
 
 /* Pool constants (.sdata2) declared by two or more files, hoisted from their local externs. */
-extern const f32 kHalfPi;
 
 extern f32 g_chompGrabRadius; /* the launcher gadget's grab radius: 2.0f, scaled by its actor at init */
 

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MathConstants.h"
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 #include "game/Atan2Poly.h"
@@ -8,7 +9,6 @@
 /* The switch table lives in .sdata, addressed @sda21, as retail's does. */
 #pragma section data_type ".sdata" ".sbss"
 
-extern const f32 kFloatPi; /* .sdata float, 3.14159274 - same shared constant family as kHalfPi/kFloatOne */
 
 /**
  * @note Address: 0x80140690

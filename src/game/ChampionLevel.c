@@ -87,7 +87,7 @@
 #include "game/SetActorRotFromMtxColumns.h"
 #include "game/UnitAxes.h"
 #include "game/MTRandom.h"
-#include "game/FloatEpsilon.h"
+#include "game/MathConstants.h"
 #include "game/MotionSweep.h"
 #include "game/fabsf.h"
 #include "game/InitPadRumbleChannelTable.h"

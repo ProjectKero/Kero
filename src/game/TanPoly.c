@@ -1,17 +1,11 @@
 #include <dolphin/types.h>
+#include "game/MathConstants.h"
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 #include "game/TanPoly.h"
 
 
 
-extern const f32 kTanRangeReduction; /* .sdata2 {PI/4, 4/PI} pair - the same Cody-Waite-style
-                                 * range-reduction idiom as game/SinCosPoly.c's own
-                                 * g_sinCosRangeReduction, scaled for tan's PI (not 2*PI) period. */
-__declspec(section ".sdata2")
-extern const f32 g_tanPolyCoeffs[6]; /* minimax polynomial coefficients for tan(r)-r, r in
-                                 * [-pi/4, pi/4]: a degree-6-in-r^2 table, same Estrin-style
-                                 * paired-single evaluation shape as g_sinPolyCoeffs. */
 
 /**
  * @note Address: 0x8014083C

@@ -3,7 +3,7 @@
 #include "game/Atan2Poly.h"
 #include "game/SinCosPoly.h"
 #include "game/FastSqrt.h"
-#include "game/FloatEpsilon.h"
+#include "game/MathConstants.h"
 #include "game/QuatExpLog.h"
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
