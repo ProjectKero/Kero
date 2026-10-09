@@ -94,6 +94,17 @@ description: Use when a Kero decomp function is "logic correct, only register al
 - **Inline a call's return as the next call's argument**
   (`Fn2(a, Fn(...))`) instead of naming it, when the residual is an extra
   `mr` at that call.
+- **Argument-load order at a call: reorder the callee's prototype.** Int
+  and float arguments are numbered separately (r3.. and f1..), so moving
+  all the floats ahead of (or behind) the ints keeps every argument in the
+  same register and the callee's bytes unchanged, while the caller
+  evaluates the arguments in the new source order. Use it when a caller's
+  only residual is argument setup (one pointer in r4 vs r5). The order
+  that matches is evidence of retail's real signature. Change the
+  prototype, definition and every call site together. Confirmed:
+  `DrawTextGlyphs(u32 color, f32 x, f32 y, f32 scale, char *text, s32
+  styleId)` and `DrawTextCenteredInBox(u32 color, f32 x, f32 y, f32 depth,
+  char *text, ...)` (closed DrawPadTriggerPopup).
 - **Flip a comparison's operand order**: `const != var` sometimes matches
   where `var != const` doesn't.
 - **Statement-pair order** (e.g. flag OR vs index store): swapping two
