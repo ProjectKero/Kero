@@ -368,12 +368,11 @@ static inline s32 TestCornersAgainstBounds(Actor *node, Vec *corners, Vec *min, 
  * cluster reuses) - same global, both real uses. */
 
 /* Where the segment `delta` from `start` crosses the horizontal plane
- * {0, ny, 0, d}, if it does so heading into the plane's front face. */
-static inline s32 CrossesCapPlane(f32 ny, f32 d, Vec *delta, Vec *start, Vec *hit) {
-    Plane plane;
-
-    MakeCapPlane(&plane, ny, d);
-    return CrossesPlane(&plane, delta, start, hit);
+ * {0, ny, 0, d}, if it does so heading into the plane's front face.
+ * `plane` is filled with that plane. */
+static inline s32 CrossesCapPlane(Plane *plane, f32 ny, f32 d, Vec *delta, Vec *start, Vec *hit) {
+    MakeCapPlane(plane, ny, d);
+    return CrossesPlane(plane, delta, start, hit);
 }
 
 /* Whether the segment from rec->transformedPoints[0] to [1] ends within
@@ -965,7 +964,7 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
 /**
  * @note Address: 0x800B66E0
  * @note Size: 0x32C
- * @note Match: 94.26% (fuzzy)
+ * @note Match: 94.52% (fuzzy)
  *
  * Tests a segment (`record`'s own cached `self`/`other` positions,
  * `posA`/`posB` - see game/ResolveActorSweepCollision.c's own doc
@@ -1005,39 +1004,26 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
  * `(extentMin.y, extentMax.y)`.
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed.
- * NonMatching: the cap-plane crossings go through CrossesCapPlane (the
- * same plane-as-4-floats form as game/TestVerticalProbeVsActor.c),
- * with SubVec/ScaleAddVec/DotVec for the delta, hit point and |posB|^2.
- * threshold/topBand are read after the setup calls and posA/posB are
- * addressed off `record` at every use, as retail does. The Y bounds of the
- * final containment test are inclusive. Remaining gap: stack frame layout
- * (retail overlaps the plane and hit temporaries) and instruction
- * scheduling around the early-out.
+ * The Y bounds of the final containment test are inclusive.
  *
- * Found and fixed a real bug while landing this: game/TestPointVsActor.c's
- * own local `record` scratch buffer was undersized (0x1c bytes) for what
- * this function actually writes into it (posA/posB at +0xb8..+0xcf).
+ * NonMatching: retail loads the end point's height before the threshold,
+ * and the floating-point temporaries are numbered differently.
  */
 s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
     Actor *n = (Actor *) node;
     AlignedMtx44 mtx;
     f32 threshold;
-    f32 topBand;
     f32 radiusPlusThresh;
     f32 radiusSq;
-    Vec delta;
     Vec hit;
+    Vec delta;
+    Plane plane;
 
     BuildNodeWorldToLocalMtx(mtx.m, node);
     TransformPoints(mtx.m, rec->transformedPoints, rec->srcPoints, 2);
 
-    /* threshold/topBand deliberately read fresh here, AFTER the 2 setup
-     * calls above, and posA/posB addressed directly off `rec` at every
-     * use rather than through pointer locals, as retail does. */
     threshold = rec->threshold;
-    topBand = n->extentMax.y - kCapBandSlack;
-
-    if (((rec->transformedPoints[1].y - threshold) > topBand && (rec->transformedPoints[0].y - threshold) > topBand) ||
+    if (((rec->transformedPoints[1].y - threshold) > n->extentMax.y - kCapBandSlack && (rec->transformedPoints[0].y - threshold) > n->extentMax.y - kCapBandSlack) ||
         ((rec->transformedPoints[1].y + threshold) < n->extentMin.y && (rec->transformedPoints[0].y + threshold) < n->extentMin.y)) {
         return 0;
     }
@@ -1047,12 +1033,12 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
 
     radiusSq = radiusPlusThresh * radiusPlusThresh;
 
-    if (CrossesCapPlane(kSegmentIntersectOne, -n->extentMax.y, &delta, &rec->transformedPoints[0], &hit) &&
+    if (CrossesCapPlane(&plane, kSegmentIntersectOne, -n->extentMax.y, &delta, &rec->transformedPoints[0], &hit) &&
         (hit.x * hit.x + hit.z * hit.z) < radiusSq) {
         return 1;
     }
 
-    if (CrossesCapPlane(kBottomCapNormalY, n->extentMin.y, &delta, &rec->transformedPoints[0], &hit) &&
+    if (CrossesCapPlane(&plane, kBottomCapNormalY, n->extentMin.y, &delta, &rec->transformedPoints[0], &hit) &&
         (hit.x * hit.x + hit.z * hit.z) < radiusSq) {
         return 1;
     }
