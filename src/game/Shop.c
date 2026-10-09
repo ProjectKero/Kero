@@ -40,6 +40,8 @@
 #include "game/StoreFontAtlasFieldGlobal.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
+#include "game/PsVec.h"
+#include "game/VsArenaIcon.h"
 #include "doom/z_zone.h"
 #include "game/CatalogDisplay.h"
 #include "game/LayoutCatalogDisplay.h"
@@ -158,109 +160,59 @@ TexturedRect g_shopGlowPanelRects[0x12] = {
  * it is defined). */
 #define SHOP_HIGHLIGHT_GLOW_COLOR(raw)     (((u32) (u8) (s32) (255.0f * ((1.0f / 255.0f) * (f32) (raw)))) | 0xFFFFFF00)
 
+typedef struct { u32 w[8]; } TextListHeader;
+
+/* Puts one thing up for sale. */
+static inline void SetShopItem(ShopItem *item, u8 kind, u16 price, u8 count) {
+    item->kind = kind;
+    item->price = price;
+    item->count = count;
+}
+
+/* Puts the three things up for sale with the counts the save slot holds,
+ * then sets field 3 bit 0 (and selects the item counters) when all five
+ * stock slots are full, and bit 1 (selecting the stock) when every item
+ * is held 99 times. */
+static inline void StockShopItems(ShopState *ctx, SaveSlotData *slot) {
+    SetShopItem(&ctx->items[0], 1, 0x3E8, slot->itemCounts[1]);
+    SetShopItem(&ctx->items[1], 0, 0x1F4, slot->itemCounts[0]);
+    SetShopItem(&ctx->items[2], 2, 0x12C, slot->itemCounts[2]);
+    ctx->field003 = 0;
+    if (ctx->stockCount >= 5) {
+        ctx->field003 = ctx->field003 | 1;
+        ctx->field002 = 1;
+    }
+    if (GetItemPurchaseCount(slot, 0) >= 0x63 && GetItemPurchaseCount(slot, 1) >= 0x63 && GetItemPurchaseCount(slot, 2) >= 0x63) {
+        ctx->field003 = ctx->field003 | 2;
+        ctx->field002 = 0;
+    }
+}
+
 /**
  * @note Address: 0x80066540
  * @note Size: 0x5BC
- * @note Match: 80.72% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * The Shop screen's (game state 5) real `init` entry point -
- * `g_gameStates[GAME_STATE_SHOP].init` (game/GameState.h). Was a
- * completely unclaimed gap before this pass. Takes NO real arguments
- * (confirmed via disasm: the huge `clrlwi/subfic/stwux` dynamic-size
- * prologue never reads r3/r4 before overwriting them), same convention
- * as InitPicwickState/InitLevelState.
- *
- * Allocates+zeroes the 0x77C0-byte shop state block (`g_shopState`,
- * shared with game/ShopMenuGrid.c/game/ShopStateUpdate.c), resets the
- * scene and font atlases, switches to the async DVD-read+disc-
- * error-polling mode for its own asset load (`SetDvdReadMode(1)`/
- * `SetSyncDvdRead` - see game/DvdReadMode.c's own extern comment for the
- * confirmed polarity: this is NOT "sync mode", the old function names had
- * it backwards),
- * initializes a per-state object-node pool (`InitCatalogDisplay`,
- * paired with `ExitShopState`'s own `ReleaseCatalogDisplay`
- * call at the SAME `ctx+0x334` offset - see that function's own header),
- * configures the state's own animation-channel substruct
- * (`ctx->0x700->0x74`, via `SwitchAnimChannel(renderCtx, 2)` - real 2-arg
- * signature, see game/SwitchAnimChannel.h) and a shared 3D-text config
- * (`ConfigurePadRepeatState(1, 0xF, 8, 4)`), optionally preps a per-item text-cache
- * fade-in entry if `g_actorTable` (see game/ShopMenuGrid.c) is non-NULL,
- * copies a shared font-atlas 3x3-ish matrix block
- * (`StoreFontAtlasFieldGlobal`'s own real return value, `&g_fontBindingDesc`
- * - NOT void despite that file's own C-level `void` signature; see this
- * file's own local extern comment) into TWO places in the state block
- * (`ctx+0x2A8.. `/`ctx+0x2CC..`), copies a 20-byte block of `saveSlot`
- * fields into `ctx+0x31E..0x331` and a 5-byte "unlock streak" table from
- * `saveSlot+0x19..0x1D` into `ctx+0x318..0x31C` (counting non-zero
- * entries into `ctx+0x31D`), inits the camera-target 3x3 matrix at
- * `ctx+0x38` to identity, seeds `ctx->0x700`'s own camera-target fields
- * from `g_shopTabCameraTargets[1]` (the SAME per-tab table game/ShopMenuGrid.c's
- * own tail block blends toward every frame - this seeds tab 1's target
- * as the initial value, since `ctx->1` = 1 here), and finally starts a
- * fade from opaque to transparent black on g_screenFadeOverlay before
- * enabling ambient sound channel 5.
- *
- * NonMatching, honest first-cut: control flow/field-offsets/call-args
- * cross-checked against direct disasm
- * (build/GKREB2/asm/auto_01_80066540_text.s); one real m2c misattribution
- * found and fixed by hand - `SwitchAnimChannel`'s call site guessed a bogus
- * 5-arg signature (3 unrelated leftover live registers), same class of
- * bug already documented+fixed in game/ShopMenuGrid.c's own call to the
- * same function (real 2-arg signature independently confirmed by 4 other
- * project-wide callers).
- *
- * The `saveSlot`-to-`ctx` 20-byte copy is a real `for` loop over 2 local
- * `u8 *` pointers (MWCC fully unrolls it to 20 inline `lbz`/`stb`
- * pairs) rather than a `memcpy()` call - `bl memcpy` is the wrong shape
- * entirely.
- *
- * IMPORTANT: this memcpy->loop rewrite is a real `raw_bytes_match`
- * improvement that REGRESSES `fuzzy_match_percent` (confirmed by
- * isolating each fix independently - the alignment fix alone improves
- * both metrics). This is the objdiff-cli branch/instruction-alignment
- * display artifact documented in `tools/elfutil.py`'s own
- * `raw_bytes_match()` docstring: unrolling the loop shifts every later
- * relative branch offset, which the FUZZY diff mode (unlike
- * `raw_bytes_match`) doesn't correct for. Per this project's stated
- * verification policy (`raw_bytes_match` is ground truth,
- * `fuzzy_match_percent` is not), do NOT revert this pair back to
- * `memcpy()` just because the tracked percentage looks worse.
- *
- * The font-atlas 8-word double-destination copy is 2 independent
- * per-destination loops, not one shared loop - retail reloads
- * `fontGlobal` a 2nd, independent time for the 2nd destination.
- *
- * Remaining structural gap: retail's 20-byte copy above is NOT this
- * file's plain unrolled loop - it's a real `mtctr`/`bdnz`-counted loop
- * (outer trip count 2) with a 10x-unrolled body using register-indexed
- * `lbzx`/`stbx` off a loop-carried base register, i.e. retail's own
- * compile chose partial unrolling with runtime index arithmetic where
- * this compile chooses full static unrolling with immediate offsets for
- * the exact same 20-iteration `for` loop. Tried an explicit outer-2/
- * inner-10 nested loop hand-modeling retail's own partial-unroll shape,
- * and a `while (count-- > 0) *dst++ = *src++;` pointer-decrement form
- * hoping to hit MWCC's recognized-memcpy-loop codegen path - both fully
- * unroll anyway and regress further. Same class of not-fixable-by-
- * source-restructuring compiler-idiom plateau as
- * game/SetCurrentSlotFlag0x92.c's own documented indexed-store
- * residual - a permuter run scoped to just this loop's shape is the
- * next reasonable step, not further hand permutation.
+ * Init handler for game state 5 (the shop). Allocates and clears the
+ * ShopState, loads the shop scene, sets up the catalog display and its
+ * pointing hand (scaled to 0.7, animation channel 2), configures the pad
+ * repeat, makes the first actor's texture 10% transparent, gives the two
+ * text lists copies of the font binding with their own colors, copies the
+ * save slot's item counts and stock (empty stock slots read 0xFF), and
+ * resets the rotation to identity, the popup and the cursor. The hand
+ * starts at tab 1's camera target. The three things for sale are the
+ * second, first and third item at 1000, 500 and 300. Field 3 bit 0 marks
+ * all five stock slots full and bit 1 every item held 99 times. Finally
+ * the view is reset to the eye at (0, 0.5, -1.4) with an identity basis,
+ * the screen fades in from black and ambient sound channel 5 starts.
  */
-typedef struct { u32 w[8]; } TextListHeader;
-
 void InitShopState(void) {
-
-/* real 0-arg signature, TRUE 100% elsewhere - see game/DvdReadMode.c. This call site loads `1.0f` into f1 right before the `bl`, but the real function never reads it - same class of dead-argument m2c misattribution as elsewhere in this file. */
-    /* real signature: game/StoreFontAtlasFieldGlobal.h */
-/* still-unclaimed (0x1D8 bytes) - out of scope this pass */
-/* TRUE 100% elsewhere, see game/SetScreenFadeOverlayEasingType.c */
-
     Scene *scene = g_scene;
     SaveSlotData *saveSlot = g_currentSaveSlot;
     ShopState *ctx;
     Actor *hand;
-    s32 i;
-    u8 unlockStreak;
+    int i;
+    int slot;
 
     ctx = Z_Malloc(sizeof(*ctx));
     g_shopState = ctx;
@@ -274,16 +226,15 @@ void InitShopState(void) {
 
     hand = ctx->catalog.hand;
     {
-        /* retail loads 0.7f once for all three stores */
-        f32 scale = 0.7f;
+        RenderSlotExtraData *extra = hand->extraData;
 
-        hand->scale.x = scale;
-        hand->scale.y = scale;
-        hand->scale.z = scale;
+        hand->scale.x = 0.7f;
+        hand->scale.y = 0.7f;
+        hand->scale.z = 0.7f;
+        hand->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+        hand->flags = 0x18000000;
+        extra->flags |= 0x40000000;
     }
-    hand->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN); /* overwritten by the next store, as in retail */
-    hand->flags = 0x18000000;
-    ((RenderSlotExtraData *) hand->extraData)->flags |= 0x40000000;
     SwitchAnimChannel(hand, 2);
 
     ConfigurePadRepeatState(1, 0xF, 8, 4);
@@ -306,62 +257,34 @@ void InitShopState(void) {
     {
         DrawItemListDesc *fontGlobal = StoreFontAtlasFieldGlobal();
 
-        /* Both text lists copy the font binding's 0x20-byte header word by
-         * word, one loop each, and point at its item. */
+        /* Both text lists copy the font binding's 0x20-byte header and
+         * point at the item that follows it. */
         *(TextListHeader *) &ctx->textLists[0] = *(TextListHeader *) fontGlobal;
         *(TextListHeader *) &ctx->textLists[1] = *(TextListHeader *) fontGlobal;
-        ctx->textLists[1].items = &fontGlobal->item;
-        ctx->textLists[0].items = &fontGlobal->item;
+        ctx->textLists[0].items = (DrawItemRecord *) ((TextListHeader *) fontGlobal + 1);
+        ctx->textLists[1].items = (DrawItemRecord *) ((TextListHeader *) fontGlobal + 1);
         ctx->textLists[0].unk18 = 0x5DA4FFFF;
         ctx->textLists[1].unk18 = 0xAFAFFF;
     }
 
-    /* Two rows of 10 flag bytes; retail has the 10 copies unrolled inside
-     * a 2-iteration counter loop. */
-    for (i = 0; i < 2; i++) {
-        s32 off = i * 10;
-
-        ctx->itemCounts[off + 0] = saveSlot->itemCounts[off + 0];
-        ctx->itemCounts[off + 1] = saveSlot->itemCounts[off + 1];
-        ctx->itemCounts[off + 2] = saveSlot->itemCounts[off + 2];
-        ctx->itemCounts[off + 3] = saveSlot->itemCounts[off + 3];
-        ctx->itemCounts[off + 4] = saveSlot->itemCounts[off + 4];
-        ctx->itemCounts[off + 5] = saveSlot->itemCounts[off + 5];
-        ctx->itemCounts[off + 6] = saveSlot->itemCounts[off + 6];
-        ctx->itemCounts[off + 7] = saveSlot->itemCounts[off + 7];
-        ctx->itemCounts[off + 8] = saveSlot->itemCounts[off + 8];
-        ctx->itemCounts[off + 9] = saveSlot->itemCounts[off + 9];
+    for (i = 0; i != 20; i++) {
+        ctx->itemCounts[i] = saveSlot->itemCounts[i];
     }
 
     ctx->stockCount = 0;
-    for (i = 0; i < 5; i++) {
-        u8 v = saveSlot->stockedItems[i];
+    for (slot = 0; slot < 5; slot++) {
+        u8 v = saveSlot->stockedItems[slot];
 
         if (v != 0) {
-            ctx->stock[i] = v - 1;
+            ctx->stock[slot] = v - 1;
             ctx->stockCount = ctx->stockCount + 1;
         } else {
-            ctx->stock[i] = 0xFF;
+            ctx->stock[slot] = 0xFF;
         }
     }
 
-    {
-        /* retail loads 0.5f ONCE here and reuses the same register
-         * for all 10 stores (confirmed via disasm - only 1 lfs, not 10);
-         * a plain repeated `= 0.5f;` per field
-         * compiles as 10 independent reloads instead. */
-        f32 zero = 0.5f;
-
-        ctx->field0BC[0] = zero;
-        ctx->field0BC[1] = zero;
-        ctx->field0BC[2] = zero;
-        ctx->field0BC[3] = zero;
-        ctx->field0BC[4] = zero;
-        ctx->field0BC[5] = zero;
-        ctx->field0BC[6] = zero;
-        ctx->field0BC[7] = zero;
-        ctx->field0BC[8] = zero;
-        ctx->field0BC[9] = zero;
+    for (i = 0; i < 10; i++) {
+        ctx->field0BC[i] = 0.5f;
     }
 
     {
@@ -385,66 +308,30 @@ void InitShopState(void) {
 
     ctx->stickRepeatY = 0;
     ctx->stickRepeatX = 0;
-    {
-        /* retail loads 8400.0f ONCE and reuses the register for all
-         * 3 stores (disasm-confirmed - 1 lfs, not 3). */
-        f32 v = 8400.0f;
-
-        ctx->dropY = v;
-        ctx->cursorY = v;
-        ctx->cursorX = v;
-    }
+    ctx->dropY = 8400.0f;
+    ctx->cursorY = 8400.0f;
+    ctx->cursorX = 8400.0f;
     ctx->field0B4 = -100.0f;
 
-    ctx->money = saveSlot->money;
-    ctx->items[0].kind = 1;
-    ctx->items[0].price = 0x3E8;
-    ctx->items[1].kind = 0;
-    ctx->items[0].count = saveSlot->itemCounts[1];
-    ctx->items[1].price = 0x1F4;
-    ctx->items[1].count = saveSlot->itemCounts[0];
-    ctx->items[2].kind = 2;
-    ctx->items[2].price = 0x12C;
-    ctx->items[2].count = saveSlot->itemCounts[2];
-    ctx->field003 = 0;
-
-    unlockStreak = ctx->stockCount;
-    if (unlockStreak >= 5) {
-        ctx->field003 = ctx->field003 | 1;
-        ctx->field002 = 1;
-    }
-    if (GetItemPurchaseCount(saveSlot, 0) >= 0x63 && GetItemPurchaseCount(saveSlot, 1) >= 0x63 && GetItemPurchaseCount(saveSlot, 2) >= 0x63) {
-        ctx->field003 = ctx->field003 | 2;
-        ctx->field002 = 0;
-    }
+    ctx->money = g_currentSaveSlot->money;
+    StockShopItems(ctx, g_currentSaveSlot);
 
     {
-        SceneView *view = g_scene->activeView;
+        SceneView *view = scene->activeView;
 
         view->status = 0;
         SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
         view->fovY = DEG_TO_RAD(55.0f);
         UpdateSceneViewProjection(view);
-        {
-            /* retail reloads 1.0f/0.0f fresh here (the
-             * SetVec3/UpdateSceneViewProjection calls above clobber volatile FP
-             * regs, so the earlier args' registers can't survive across
-             * them) but then caches each ONE load and reuses it for all 3
-             * (1.0) / 6 (0.0) stores of this identity-matrix-shaped block
-             * (disasm-confirmed - exactly 2 lfs here, not 9). */
-            f32 zero = 0.0f;
-            f32 one = 1.0f;
-
-            view->camera.right.x = one;
-            view->camera.right.y = zero;
-            view->camera.right.z = zero;
-            view->camera.up.x = zero;
-            view->camera.up.y = one;
-            view->camera.up.z = zero;
-            view->camera.forward.x = zero;
-            view->camera.forward.y = zero;
-            view->camera.forward.z = one;
-        }
+        view->camera.right.x = 1.0f;
+        view->camera.right.y = 0.0f;
+        view->camera.right.z = 0.0f;
+        view->camera.up.x = 0.0f;
+        view->camera.up.y = 1.0f;
+        view->camera.up.z = 0.0f;
+        view->camera.forward.x = 0.0f;
+        view->camera.forward.y = 0.0f;
+        view->camera.forward.z = 1.0f;
     }
 
     SetSyncDvdRead();
@@ -483,58 +370,24 @@ void ExitShopState(void) {
 /**
  * @note Address: 0x8006631C
  * @note Size: 0x1CC
- * @note Match: 99.91% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * The Shop screen's (game state 5) third per-frame draw helper - called
- * from UpdateShopState (game/ShopStateUpdate.c) as
- * `DrawShopGridBadges(ctx)` right after DrawShopGlowPanelsAndReadouts (game/
- * DrawShopGlowPanelsAndReadouts.c). Was a completely unclaimed 0x1CC-byte gap before this
- * pass. Real structure confirmed via direct disasm
- * (build/GKREB2/asm/auto_01_80065680_text.s, tail end) plus m2c:
- *
- *  1. Binds the currently-selected item's texture - the SAME
- *     `g_actorTable[4]->0x14`-count-indexed `g_scene->0x4C` lookup
- *     game/DrawShopGlowPanelsAndReadouts.c's own "bind #1/#3" and UpdateShopState's own
- *     draw path all already use (real mechanism confirmed identical, not
- *     guessed), then draws one quad at `g_shopRects[ctx->0xA4 + 0x23]`,
- *     positioned at `(ctx->0x9C, ctx->0xA0)` - likely a "current tab"
- *     indicator, since `ctx->0xA4` mirrors game/ShopStateUpdate.c's own
- *     `ctx->0xA5` field (same `+0x23` atlas-index pattern, used there for
- *     the rotating background quad's own tab lookup).
- *  2. Loops 3 times over `g_currentSaveSlot[0x1E..0x20]` (the SAME 3
- *     per-category "items collected" counters game/DrawShopGlowPanelsAndReadouts.c's own
- *     second HUD readout draws as 2-digit numbers - see that file's own
- *     comment and include/game/SaveSlotState.h for the confirmed
- *     writer/reader mechanism - here used purely as nonzero boolean
- *     gates instead), drawing a small marker quad from
- *     `g_shopRects[i+0x23]` at a position taken from 2 parallel
- *     `f32[3]` arrays inside `ctx` (`+0x70`/`+0x90`) if the flag is set.
- *     Reads as "3 tab notification badges" (you have >=1 of this
- *     category) given the shop context, real-world category label still
- *     not confirmed.
- *  3. Loops 5 times over `g_currentSaveSlot[0x19..0x1D]` (5 more bytes,
- *     distinct from step 2's range), drawing a marker quad from
- *     `g_shopRects[badge+0x22]` (the byte VALUE selects which icon
- *     variant, not just a boolean - so this isn't a plain flag) at a
- *     position from 2 more parallel `f32[5]` arrays inside `ctx`
- *     (`+0x5C`/`+0x7C`). Reads as "5 grid-item notification badges", same
- *     caveat as step 2.
- *
- * NonMatching: register numbering only.
+ * Draws the shop's badges from render slot 4's sheet: the cursor's item at
+ * (cursorX, cursorY), the badge of each of the three things for sale that the
+ * save slot holds, at its counter offset, and the badge of each stocked item,
+ * at its stock offset.
  */
 /* Retail calls this out of line. */
 #pragma dont_inline on
 void DrawShopGridBadges(ShopState *ctx) {
-    extern TexturedRect g_shopRects[0x35];
 
     SaveSlotData *save = g_currentSaveSlot;
     u8 tab;
     s32 i;
 
     {
-        Actor *countHolder = g_actorTable[4];
-        u16 count = countHolder->param2;
-        ShapeRecord *shape = g_scene->shapeTable->entries[count].shape;
+        ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[4]);
+
         EnableBlendingB();
         BindTextTexture(shape->firstPrimitive.textureId);
     }
@@ -573,123 +426,47 @@ void DrawShopGridBadges(ShopState *ctx) {
 /**
  * @note Address: 0x80065680
  * @note Size: 0xC9C
- * @note Match: 98.40% (fuzzy)
+ * @note Match: 99.47% (fuzzy)
  *
- * The Shop screen's (game state 5) second per-frame draw helper - called
- * from UpdateShopState (game/ShopStateUpdate.c) as `DrawShopGlowPanelsAndReadouts(ctx)`
- * right after the fullscreen gradient overlay and right before
- * DrawShopGridBadges (game/ShopGridBadgeDraw.c, was fn_8006631C), `ctx` being the same shop state
- * block (g_shopState) used throughout this whole subsystem. Was a
- * completely unclaimed 0xC9C-byte gap before this pass. Real structure
- * confirmed via direct disasm (build/GKREB2/asm/auto_01_80065680_text.s)
- * plus m2c; left as `DrawShopGlowPanelsAndReadouts` rather than a single confident name
- * since it bundles several distinct-looking UI pieces, in order:
- *
- *  1. Binds the currently-selected item's texture (the exact same
- *     `g_actorTable[4]->0x14`-count-indexed `g_scene->0x4C` lookup
- *     UpdateShopState's own draw path just did - real mechanism
- *     confirmed identical, not guessed) then draws a scrolling 10x6 grid
- *     of the SAME small atlas quad (`g_shopRects[0]`), whose screen
- *     position depends on both the grid cell AND `ctx->0xB8` (a float
- *     that appears to be a continuously-accumulating scroll offset,
- *     sliding the whole grid sideways over time) - real background tile
- *     pattern vs. some other visual purpose not confirmed.
- *  2. Binds a SECOND, different render-slot handle (`g_actorTable[5]`,
- *     same lookup mechanism but a different array slot than step 1/4) and
- *     draws a UI panel: 4 separate 3-piece bars (end-cap/stretched-middle/
- *     end-cap, the middle piece via game/DrawQuadAtCorners.c's own
- *     `DrawQuadAtCorners`) plus 2 standalone quads, all from
- *     `g_shopGlowPanelRects`'s own 18-entry atlas table, followed by 4
- *     `SHOP_HIGHLIGHT_GLOW_COLOR` overlays keyed to `ctx->0xE4..0xE7` - i.e.
- *     4 independent glow-highlighted UI elements (grid slots?
- *     stat rows? - exact real-world meaning not confirmed, but the
- *     highlight-easing MECHANISM is, per game/ShopMenuGrid.c's own
- *     comment on the same `ctx+0xE4..` field family).
- *  3. Re-binds the item texture from step 1 (SAME lookup, `g_actorTable[4]`
- *     again) and draws a second, similar bar/panel arrangement from
- *     `g_shopRects`'s own atlas table (a different sub-range of entries
- *     than step 1's background quad), followed by 8 more
- *     `SHOP_HIGHLIGHT_GLOW_COLOR` overlays spanning `ctx->0xE4` through
- *     `ctx->0xEE` (11 consecutive bytes total across both panels - a
- *     plausible "up to 11 visible grid slots" highlight-easing array).
- *  4. Renders `ctx->unk4` (an s32, clamped to 999999) as a right-aligned
- *     decimal number using per-digit icon quads from `g_shopRects`
- *     (index `digit+0x19`) - almost certainly a money/price HUD readout,
- *     consistent with game/ShopMenuGrid.c's own confirmed
- *     `g_currentSaveSlot+0x70` "money/points total" and its
- *     `ctx->unk4`-vs-`price` clamp logic (that file's own comment).
- *  5. Renders 3 MORE two-digit numbers, read directly from
- *     `g_currentSaveSlot[0x1E..0x20]` (3 raw bytes, each an independent
- *     0-99 value, NOT part of the 0x70 money total) - confirmed (see
- *     include/game/SaveSlotState.h's own comment) to be the first 3
- *     of a base+1-indexed array of per-category "items collected"
- *     counters, incremented by the level-side actor-event handlers in
- *     game/KeroNatives_8002A9B4.c and read back via
- *     `GetItemPurchaseCount(state, categoryId-1)`; game/ShopState.c/
- *     game/ShopMenuGrid.c copy these same 3 bytes into identical
- *     "counter widget" records (mode+target+duration) right alongside
- *     the money total, confirming this is a matching animated count-up
- *     readout, not a coincidence. The same 3 byte offsets are also
- *     reused as plain boolean "category has >=1" gates (not 2-digit
- *     numbers) by game/ShopGridBadgeDraw.c's own DrawShopGridBadges
- *     - see that file's own comment. Real-world label for what a
- *     "category" represents (materials? collectible sets?) is still not
- *     confirmed; only the counter mechanism is.
- *
- * NonMatching, first-cut: control flow/field-offsets/call-args cross-
- * checked against direct disasm and m2c; the per-slot int-to-float
- * conversions (retail uses a stack-spill "magic double" trick for both
- * loop counters and highlight bytes) are reproduced as plain `(f32)` casts
- * - semantically equivalent, not proven byte-identical, same accepted
- * class as this subsystem's other files (see game/ShopMenuGrid.c's own
- * comment on its inline position blend).
+ * Draws the shop's panels: a 10 x 6 grid of background tiles scrolled by
+ * ctx->scroll (render slot 4's sheet), the first panel's bars and frames
+ * with the four item glows (slot 5's sheet), the second panel's bars and
+ * frames with the glows and fades (slot 4's sheet again), the money readout
+ * (at most 999999, right-aligned) and the two-digit count of each of the
+ * three things for sale.
  */
 void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
-    extern TexturedRect g_shopRects[0x35];
-    extern TexturedRect g_shopGlowPanelRects[0x12];
-
-    f32 rowStep = 64.0f;
-    f32 colStep = 128.0f;
-    s32 row, col;
+    SaveSlotData *save = g_currentSaveSlot;
     ShapeRecord *shape;
-    u32 colorEA;
-    s32 amount;
-    s32 digitCount;
-    s32 xPos;
     s32 i;
+    s32 amount;
+    s32 xPos;
+    s32 row, col;
+    s32 digitCount;
+    u32 colorEA;
 
-    /* --- bind #1: the currently-selected item's texture (slot 4) --- */
-    {
-        Actor *countHolder = g_actorTable[4];
-        u16 count = countHolder->param2;
-        shape = g_scene->shapeTable->entries[count].shape;
-    }
+    /* The scrolling background tiles. */
+    shape = GetRenderSlotIcon(g_actorTable[4]);
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
 
-    /* Scrolling 10x6 background grid, same small atlas quad every cell. */
     for (row = 0; row < 10; row++) {
         for (col = 0; col < 6; col++) {
-            f32 colOffset = colStep * ctx->scroll;
-            f32 colPos = colStep * (f32) col + colOffset;
-            s32 dx = (s32) (colPos - colStep);
-            s32 dy = (s32) (rowStep * (f32) row - colOffset);
+            f32 colOffset = 128.0f * ctx->scroll;
+            f32 colPos = 128.0f * (f32) col + colOffset;
+            s32 dx = (s32) (colPos - 128.0f);
+            s32 dy = (s32) (64.0f * (f32) row - colOffset);
             DrawQuadOffsetXY(&g_shopRects[0], 1, dx, dy);
         }
     }
 
-    /* --- bind #2: a second, different render-slot handle (slot 5) --- */
-    {
-        Actor *countHolder = g_actorTable[5];
-        u16 count = countHolder->param2;
-        shape = g_scene->shapeTable->entries[count].shape;
-    }
+    /* The first panel. */
+    shape = GetRenderSlotIcon(g_actorTable[5]);
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
 
-    /* First panel: 4 separate 3-piece bars + 2 standalone quads. */
     DrawQuadOffsetXY(&g_shopGlowPanelRects[0], 1, 0x12, 0x2B);
     DrawQuadAtCorners(&g_shopGlowPanelRects[1], 1, 0x32, 0x2B, 0xD2, 0x63);
     DrawQuadOffsetXY(&g_shopGlowPanelRects[2], 1, 0xD2, 0x2B);
@@ -718,20 +495,12 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
     DrawColoredQuadOffset(&g_shopGlowPanelRects[16], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[2]), 0x2F, 0x96);
     DrawColoredQuadOffset(&g_shopGlowPanelRects[17], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[3]), 0x2F, 0x96);
 
-    /* --- bind #3: the item texture again (slot 4, same lookup as #1) --- */
-    {
-        Actor *countHolder = g_actorTable[4];
-        u16 count = countHolder->param2;
-        ShapeTableEntry *entry = &g_scene->shapeTable->entries[count];
-
-        shape = entry->shape;
-    }
+    /* The second panel. */
+    shape = GetRenderSlotIcon(g_actorTable[4]);
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
 
-    /* Second panel: another bar/frame arrangement, this time from
-     * g_shopRects's own atlas entries. */
     DrawQuadOffsetXY(&g_shopRects[1], 1, 0x14, 0x2D);
     DrawQuadOffsetXY(&g_shopRects[3], 1, 0x14, 0x5D);
     DrawQuadOffsetXY(&g_shopRects[0x16], 1, 0x12, 0x162);
@@ -765,8 +534,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
 
     SetTevPresetB(1);
 
-    /* Money/price HUD readout: ctx->unk4, clamped to 999999, drawn
-     * right-to-left as decimal digit icons. */
+    /* The money, at most 999999, drawn right to left as digit icons. */
     amount = ctx->money;
     if (amount > 1000000) {
         amount = 999999;
@@ -792,17 +560,10 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
         amount /= 10;
     }
 
-    /* Second HUD readout: 3 independent 2-digit numbers taken directly
-     * from g_currentSaveSlot[0x1E..0x20] - confirmed to be the first 3
-     * of a per-category "items collected" counter array (0-99 each,
-     * capped via GetItemPurchaseCount), NOT part of the money total; same 3
-     * bytes are also used as plain nonzero gates for the tab badges in
-     * game/ShopGridBadgeDraw.c. See include/game/SaveSlotState.h for
-     * the full disasm-verified writer/reader mechanism; the real-world
-     * "category" label itself is still unconfirmed. */
+    /* The count of each of the three things for sale, 0 to 99. */
     xPos = 0x79;
     for (i = 0; i < 3; i++) {
-        u8 raw = g_currentSaveSlot->itemCounts[i];
+        u8 raw = save->itemCounts[i];
         s32 tens = raw / 10;
         s32 ones = raw % 10;
         if (tens != 0) {
@@ -815,262 +576,80 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
     }
 }
 
+/* Whether an item can be bought: 3 when field 3 says so, 2 when it is held
+ * 99 times, 1 when the money is short, else 0. The two field 2 branches
+ * are the same. */
+static inline void UpdateShopItemBlock(ShopState *ctx, ShopItem *item, SaveSlotData *slot) {
+    switch (ctx->field003) {
+    case 3:
+        item->blocked = 3;
+        break;
+    default:
+        if (ctx->field002 != 0) {
+            if (GetItemPurchaseCount(slot, item->kind) >= 0x63) {
+                item->blocked = 2;
+            } else if ((u32) g_currentSaveSlot->money < item->price) {
+                item->blocked = 1;
+            } else {
+                item->blocked = 0;
+            }
+        } else {
+            if (GetItemPurchaseCount(slot, item->kind) >= 0x63) {
+                item->blocked = 2;
+            } else if ((u32) g_currentSaveSlot->money < item->price) {
+                item->blocked = 1;
+            } else {
+                item->blocked = 0;
+            }
+        }
+        break;
+    }
+}
+
 /**
  * @note Address: 0x80063F84
  * @note Size: 0x16FC
- * @note Match: 92.20% (fuzzy)
+ * @note Match: 99.92% (fuzzy)
  *
- * The Shop screen's (game state 5) real per-frame update core - called
- * directly from `UpdateShopState` (game/ShopStateUpdate.c) as
- * `UpdateShopMenuGrid(g_shopState, arg)`, the exact same
- * "state-block + caller's own arg" convention `UpdatePicwickState`
- * uses to forward to its own real update function (`UpdatePicwickScreenFrame`) - see
- * game/PicwickState_2.c. CONFIRMED (not just guessed) once
- * UpdateShopState itself was decompiled this pass: its own real
- * disasm does exactly `r3 = r4 = g_shopState; r4 = <own incoming arg>;
- * bl UpdateShopMenuGrid`, matching this file's signature verbatim.
- * NOT unclaimed/unreferenced: this was a completely unclaimed 0x16FC-byte
- * gap in splits.txt (no Object() at all) before this pass, found only by
- * disassembling the raw retail bytes directly and locating its own `bl`
- * from `UpdateShopState`.
- *
- * `arg1` (the outer `for (playerIndex = 0; playerIndex < arg1; playerIndex++)`
- * bound) is a per-active-controller count: player 0 re-reads the cached
- * `g_padStatus` pointer (matching game/GameBoot.c's own convention: it's
- * refreshed once per real frame elsewhere, not here), every other slot
- * re-polls `UpdatePadSystem`. Per player, drives one `ctx` (`arg0`,
- * really an array of per-player shop-menu-state blocks, `arg0 + playerIndex*?`
- * - stride not resolved, only playerIndex==0 confirmed exercised by any
- * known caller) through:
- *
- *  - Stick-driven cursor scrolling: `ctx+0x30`/`ctx+0x34` (X/Y) accumulate
- *    `PadSlot.prevStickX`/`prevStickY` past a +-0x1E deadzone, clamped to
- *    +-0x1F4 - and *reuse the literal PAD_BUTTON_LEFT/RIGHT/DOWN/UP bit
- *    values* (1/2/4/8) as synthetic "phantom d-pad press" flags whenever
- *    an axis' accumulator crosses either threshold, on top of the real
- *    hardware bits already present in `PadSlot.trg`. This is what lets
- *    holding the stick scroll the grid continuously instead of requiring
- *    repeated taps - confirmed via dolphin/pad.h's real PAD_BUTTON_*
- *    values matching exactly.
- *  - A `ctx+0x0` byte mode dispatched through a real 9-way switch
- *    (cases 0-8: idle/input, several are a
- *    fixed-length open/close animation sequence for the shop UI panel -
- *    confirmed via the many `ctx+0x0 = <next mode>` transitions chained
- *    case-to-case). Case 0 (idle, awaiting input) is the real gate:
- *     - PAD_BUTTON_B -> requests GAME_STATE_WORLD_HUB (back out to
- *       the course/hub screen).
- *     - PAD_BUTTON_X -> requests GAME_STATE_PICWICK (the real, and only
- *       confirmed, entry point into game state 4 found this session -
- *       RequestPicwickTransition's own wrapper has zero real
- *       callers, see that file's own comment).
- *     - PAD_BUTTON_A -> attempts to buy the currently-selected grid item
- *       (checked against `g_currentSaveSlot+0x70`, a money/points
- *       total), advancing to mode 2 (a purchase-animation sequence) on
- *       success.
- *     - Otherwise, d-pad/phantom bits move the grid cursor
- *       (`ctx+0x1`=row, `ctx+0x2`=column-ish flag) with a real bought/
- *       cooldown gate (`ctx+0x3`) before allowing further movement.
- *  - Per-item cursor-highlight easing (`ctx+0xE4..0xE9` etc, scaled by
- *    `255.0f`) and a real inline paired-single position-blend,
- *    hand-transcribed as an `asm{}` block (m2c can't decode ps_sub/
- *    ps_muls0/ps_add - kero_ps_math_asm_blocks memory; established
- *    convention, see game/FrontEnd.c's own
- *    ScaleBoxAboutCenterAndDraw / game/DrawText.c's scale-about-pivot
- *    transform) directly from disasm at 0x800655A4-0x800655F0, followed
- *    by a call into `AdvanceAnimTimerAndEvaluate` (confirmed via direct disasm to be a
- *    SEPARATE, genuinely 2-arg call - `ctx`/`255.0f` - not part of
- *    the blend itself; see that function's own header for what's
- *    confirmed of its body). CONFIRMED REAL BUG found via this
- *    transcription: a prior scalar port blended a bogus 4TH field
- *    (renderCtx+0x44, sourced from target+0xC) that doesn't exist -
- *    retail's real Vec3 blend only ever touches renderCtx+0x38/+0x3C/
- *    +0x40 against `g_shopTabCameraTargets`'s own real 3-float (0xC-byte) per-tab
- *    record; `target+0xC` was actually reading/writing the NEXT tab's
- *    own first field. See the blend's own inline comment for the full
- *    writeup.
- *
- * NonMatching, honest first-cut: real control flow, field offsets, and
- * call arguments cross-checked against direct disasm
- * (build/GKREB2/asm/auto_01_80063A08_text.s) and 2 established real
- * signatures already confirmed elsewhere in this codebase
- * (ConcatMtx44/Mtx44Identity - see game/RenderPipeline.c/game/AllocTask.c),
- * PLUS several more m2c argument-count misattributions found and fixed by
- * hand: GetItemPurchaseCount's 2 single-arg-looking call sites are both missing
- * their real 1st arg, `g_currentSaveSlot`, silently reused from far
- * earlier in the function (same class of bug as
- * game/OptionsLanguageSetting.c's documented ConfigurePadRepeatState case);
- * SwitchAnimChannel's call site guessed a bogus 5-arg signature (real signature
- * is 2-arg, `(ctx, mode)`, already independently confirmed by 4 other
- * callers project-wide - see include/game/SwitchAnimChannel.h); AdvanceAnimTimerAndEvaluate's
- * call site guessed 2 more bogus args on top of a wrong 2nd-arg value.
- * `fn_80069B20`/`fn_80069B6C` are now `Mtx44ToMtx33`/`Mtx33ToMtx44Alt`
- * (`Alt` because game/Mtx33ToMtx44.c already owns the plain name for a
- * different real function at a different address - see
- * game/Mtx44Mtx33Convert.c); `RotYXZToMtx44` is now decompiled alongside
- * its retail-contiguous twin `RotZXYToMtx44` in game/BuildRotationMatrices.c;
- * `TickChampionSceneFrame`/`GetItemPurchaseCount`/`UnlockBottleCap`/`SwitchAnimChannel` all have real,
- * project-wide-confirmed signatures via their own shared headers.
- * `AdvanceAnimTimerAndEvaluate` remains only signature-confirmed (its own body depends on
- * 3 more still-unclaimed keyframe-table helpers, fn_8012AD28/fn_8012A8F0/
- * fn_8012AB2C, not chased this pass).
- *
- * Cases 2/3's "anchor" lookup is `g_actorTable[itemId + 10]`
- * (itemId = `ctx[tab*8+8]`), not the `&g_actorTable +
- * ctx[tab*8+8]*8` a prior guess assumed - confirmed via direct disasm
- * at 0x800643ac/0x800644f8: the real address is `&g_actorTable
- * + itemId*4 + 0x28`, and since 0x28 bytes = 10 `s32` elements and
- * `g_actorTable` is the SAME 640-entry `s32[]` render-slot-
- * handle array the `ActorEventHandlerCluster_*.c` files already
- * established (not a separate single-pointer "per-item render-slot
- * table"), no `+0x28` cast is needed. Declaring the extern
- * as `s32[]` instead of `void *` also fixed MWCC wrongly treating the
- * old 4-byte declaration as small-data-eligible - `&g_actorTable`
- * is far outside SDA/SDA2's +-32KB reach, so it needs a real `lis`/
- * `addi` pair, not `R_PPC_EMB_SDA21`. (`ShopState.c`/`ShopStateUpdate.c`
- * still use the old `extern void *g_actorTable` local
- * declaration and haven't been re-checked against this array type.)
- *
- * NonMatching, object size 0x16A8 vs retail's real 0x16FC (still not
- * byte-exact - this function is too large for one pass to close fully).
- * Real, confirmed fixes landed via ground-truth disasm + a static
- * per-symbol usage-count audit (retail's relocation/load count vs
- * ours, not just a positional diff):
- *  - The paired-single position-blend (see above) transcribed as a real
- *    `asm{}` block, which also fixed the bogus-4th-field bug documented
- *    in that block's own comment.
- *  - `g_currentSaveSlot` is NOT cached into one function-top local -
- *    retail's disasm reloads it fresh via `@sda21` at multiple points
- *    (8 distinct relocations in retail; this compile now reloads it 18
- *    times, closer to retail's real non-cached shape than a single
- *    cache would be, though not yet an exact match - a
- *    register-allocation/scheduling residual, not chased further).
- *  - The post-switch "item price/afford state" block gates on
- *    `ctx->3 == 3`, and its `else` side is itself split on `ctx->2`
- *    into 2 STATICALLY separate (byte-identical)
- *    `GetItemPurchaseCount(g_currentSaveSlot, item->0)`-then-threshold blocks -
- *    this function has 5 real `GetItemPurchaseCount` call sites total, not 4.
- *    `ctx->2` doesn't change the outcome (both branches compute the
- *    same result) but is reproduced verbatim since retail's own
- *    compiled code genuinely branches on it rather than folding the
- *    duplicate away.
- *  - CONFIRMED REAL BRANCH-DUPLICATION BUG (the dominant remaining
- *    fix): the highlight-quantize `for(i<4)`/`selected!=0` pair AND the
- *    entire `switch(ctx->3)` 6-field highlight-ease block were each
- *    written as "compute all deltas, then ONE shared clamp+quantize-
- *    to-byte tail" - clean, DRY C, but structurally wrong. Retail
- *    inlines the clamp-then-quantize-then-store step INSIDE every
- *    branch/case, duplicated once per branch (case 0's if/else each
- *    get their own full copy of all 4 fields' clamp+quantize,
- *    converging on a shared tail ONLY for the 2 fields computed
- *    identically either way; cases 1/2/3 each inline all 6 fields with
- *    zero sharing - 24 quantize sites total, not 6). Rewrote both
- *    blocks to duplicate the clamp+quantize per-branch (see each
- *    block's own inline comment).
- *  - A SEPARATE branch-duplication+expression-form bug in the "16
- *    near-identical ease field toward 0" block: retail's real disasm is
- *    a 16x fully-unrolled sequence with NO loop and NO array at all - a
- *    `for`-over-array port compiles to a completely different shape
- *    (MWCC hoists the array's element values into extra callee-saved
- *    GPRs at function ENTRY, a bogus prologue insert). Also fixed the
- *    expression form itself: `-((factor*v) - v)` compiles to a separate
- *    fmuls+fsubs+fneg, while the algebraically-identical `v - factor*v`
- *    matches retail's real single fused `fnmsubs` instruction.
- *  - Retail's real prologue caches 3 heavily-reused `.sdata2` float
- *    constants (`one`/`easeFactor`/`wrapDelta`) into callee-saved FP
- *    registers ONCE, before the per-player loop even starts - confirmed
- *    via the real prologue saving 4 FP registers, not 1, and via the
- *    same 16-byte dynamic-stack-realignment prologue shape (`clrlwi/
- *    subfic/stwux`) caused by the local `tmp0`-`tmp3` Mtx44 scratch
- *    buffers needing `__attribute__((aligned(16)))` (this project's
- *    established convention). Declared `one`/`easeFactor`/`wrapDelta`
- *    as real function-top locals initialized before the loop, replacing
- *    ~23 scattered direct `lbl_XXX` references throughout. Tried the
- *    same caching for `g_currentSaveSlot` (retail's prologue DOES
- *    preload it once into r30) - this regresses (worse than the
- *    direct-reference version), since it's a `void *` GLOBAL/BSS
- *    pointer read repeatedly across widely-separated call sites
- *    (reloaded after intervening clobbers), unlike the 3 `.sdata2`
- *    CONSTANTS above which have no aliasing risk - the two cases only
- *    look analogous because both appear "preloaded at entry" in
- *    retail's own prologue.
- *  - 2 more redundant-reload bugs found via the same usage-count audit:
- *    case 2's `else if (ctx->0x310 < 0.03f) {...}` branch
- *    reloaded `0.02f` separately for its 2 stores (fixed with a
- *    local `delta`); more subtly, `0.03f` ITSELF was reloaded a
- *    3rd time in the final `else` branch's own 2 uses, even though
- *    retail loads it exactly ONCE for the `else if` condition test,
- *    with that register surviving untouched into the `else` branch.
- *    Fixed by restructuring into a nested `if { } else { threshold =
- *    ...; if { } else { } }` - the LIVE RANGE needed to span both the
- *    condition test and the final `else` branch, not just a plain
- *    local-cache-in-place fix. Case 3's sibling `else if` does NOT need
- *    the same treatment (its own `else` branch never references the
- *    loop's shared constant at all - a real structural difference).
- *  - The per-frame `pad0 = (playerIndex > 0) ? UpdatePadSystem(0) :
- *    g_padStatus;` followed by a single shared `arg0->0x20 = pad0;`
- *    store is clean C, but retail's disasm duplicates the store into
- *    each branch instead. Fixed by duplicating the store into both
- *    arms.
- *
- * Remaining gap: small residual one-sided disasm chunks (an
- * indexed-vs-immediate-offset addressing choice in case 8's counter-
- * increment block, and `selected` re-derived fresh vs reused from its own
- * cached local at one `if` check) - real register/addressing-mode
- * tie-breaks, not chased further.
+ * The shop's per-frame update, run once per catch-up frame (`arg1`
+ * frames). Each frame refreshes the four pads (pad 0 is the cached
+ * g_padStatus on the first frame), turns the stick into repeating d-pad
+ * presses, and runs the mode:
+ *  - idle: B returns to the world hub, X opens the Picwick screen, A buys
+ *    the item under the cursor (when it is not blocked), up/down choose
+ *    between the stock and the item counters and left/right move the
+ *    cursor;
+ *  - the money readout counts down to the save slot's money;
+ *  - the bought item rises from its shelf, the popup drops and spins into
+ *    place, the camera pans down, and the item lands in its counter or
+ *    stock slot, after which the items are restocked.
+ * Then it marks the cursor item blocked (3 when field 3 says so, 2 when
+ * it is held 99 times, 1 when the money is short), eases the glow and
+ * fade levels and their alpha bytes, eases the stock and counter offsets
+ * back to 0, moves the hand toward the tab's camera target, scrolls the
+ * background, and ticks the scene and the screen fade.
  */
 void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
-    /* .bss render-slot-handle array (640 s32 entries, 0xA00 bytes total) -
-     * the SAME array ActorEventHandlerCluster_*.c already established as
-     * `extern s32 g_actorTable[]` (see e.g. game/KeroNatives_8002DC24.c's
-     * own comment: "a real .bss array, 0xA00 bytes = 640 s32 entries").
-     * This function's own real disasm confirms it: `&g_actorTable +
-     * itemId*4 + 0x28` is just `&g_actorTable[itemId + 10]` (0x28/4 = 10)
-     * - a flat index into the SAME array, not a separate "+0x28 field of
-     * a per-item struct" as a prior guess in this file assumed. Slot
-     * [itemId+10]'s value is itself a render-slot handle/pointer (cast to
-     * `void *` below), later dereferenced for ITS OWN +0x3C field - see
-     * `anchor` below. */
-
+    SaveSlotData *save = g_currentSaveSlot;
     s32 playerIndex;
-    void *ctx;
-    PadSlot *pad;
-    PadSlot *pad0;
-    s32 inputBits;
     s8 stickX, stickY;
+    PadSlot *pad;
+    s32 inputBits;
     u8 mode;
     s32 i;
-    ShopItem *item;
-    f32 one, easeFactor, wrapDelta;
 
-    /* Local Mtx44/quaternion-ish scratch used only by mode 6's camera-pan
-     * animation below - real per-field layout not independently resolved. */
-    AlignedMtx44 tmp0;
-    AlignedMtx44 tmp1;
-    AlignedMtx44 tmp2;
+    /* Matrices for the camera pan. */
     AlignedMtx44 tmp3;
+    AlignedMtx44 tmp2;
+    AlignedMtx44 tmp1;
+    AlignedMtx44 tmp0;
 
-    /* These 3 constants are cached into callee-saved FP registers (f29/
-     * f31/f28) ONCE here, before the per-player loop even starts, and
-     * reused for the whole function - confirmed via direct disasm of the
-     * real prologue (0x80063f84-0x80063fd0): retail loads `one`/
-     * `easeFactor`/`wrapDelta` right after the register-save sequence,
-     * not at each individual use site. `one` (1.0f) alone is referenced
-     * ~20 times throughout this function (every clamp-to-max site), so
-     * MWCC's real compile keeps it resident across the entire loop rather
-     * than reloading it from .sdata2 at each site - this ALSO explains
-     * why this function's real prologue saves 4 FP registers (f28-f31),
-     * not the 1 (f31) a compile without this caching produces. */
-    one = 1.0f;
-    easeFactor = 0.2f;
-    wrapDelta = 0.0078125f;
 
     for (playerIndex = 0; playerIndex < arg1; playerIndex++) {
         if (playerIndex > 0) {
-            pad0 = UpdatePadSystem(0);
-            arg0->pads[0] = pad0;
+            arg0->pads[0] = UpdatePadSystem(0);
         } else {
-            pad0 = g_padStatus;
-            arg0->pads[0] = pad0;
+            arg0->pads[0] = g_padStatus;
         }
         arg0->pads[1] = UpdatePadSystem(1);
         arg0->pads[2] = UpdatePadSystem(2);
@@ -1138,10 +717,8 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = GAME_STATE_PICWICK;
             } else if (inputBits & PAD_BUTTON_A) {
-                item = &arg0->items[arg0->tab];
-                if (item->blocked == 0) {
-                    u16 price = item->price;
-                    g_currentSaveSlot->money = (u32) g_currentSaveSlot->money - price;
+                if (arg0->items[arg0->tab].blocked == 0) {
+                    g_currentSaveSlot->money -= arg0->items[arg0->tab].price;
                     arg0->mode = SHOP_GRID_MODE_UNKNOWN_2;
                     arg0->field30C = 0.23333335f;
                     arg0->field310 = 0.0f;
@@ -1168,7 +745,7 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                 }
                 if (inputBits & PAD_BUTTON_LEFT) {
                     if (arg0->tab != 0) {
-                        arg0->tab = arg0->tab - 1;
+                        arg0->tab -= 1;
                         PlayUISound(0x184);
                     } else {
                         PlayUISound(0x17C);
@@ -1176,7 +753,7 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                 }
                 if (inputBits & PAD_BUTTON_RIGHT) {
                     if (arg0->tab < 2) {
-                        arg0->tab = arg0->tab + 1;
+                        arg0->tab += 1;
                         PlayUISound(0x184);
                     } else {
                         PlayUISound(0x17C);
@@ -1186,12 +763,12 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
             break;
         case SHOP_GRID_MODE_UNKNOWN_1:
             if (arg0->field30C > 0.0f) {
-                arg0->field30C = arg0->field30C - (1.0f / 30.0f);
+                arg0->field30C -= (1.0f / 30.0f);
             } else {
                 u32 price = (u32) g_currentSaveSlot->money;
                 if ((u32) arg0->money > price) {
                     PlayUISound(0x42);
-                    arg0->money = (u32) arg0->money - 0x64;
+                    arg0->money -= 100;
                     arg0->field30C = (1.0f / 15.0f);
                 } else {
                     arg0->money = price;
@@ -1205,39 +782,24 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
             u8 itemId = arg0->items[arg0->tab].kind;
             Actor *anchor = g_actorTable[itemId + 10];
             if (arg0->field30C > 0.0f) {
-                arg0->field30C = arg0->field30C - (1.0f / 30.0f);
+                arg0->field30C -= (1.0f / 30.0f);
                 if (arg0->field30C <= 0.0f) {
                     PlayUISound(0x3F);
                 }
             } else {
-                /* retail loads 0.03f ONCE (for the `< threshold`
-                 * test below) and reuses the SAME register in the final
-                 * `else` branch's own 2 uses (disasm-confirmed - 1 lfs
-                 * total across all of this if/else-if/else, not 3) -
-                 * restructured as a nested if/else (instead of else-if)
-                 * so `threshold`'s scope/live-range matches retail's real
-                 * conditional-load timing (only evaluated when the first
-                 * branch above is false, unlike a function-top cache). */
-                f32 threshold = 0.03f;
-
-                if (arg0->field310 < threshold) {
-                    /* retail loads 0.02f ONCE and reuses the
-                     * register for both stores (disasm-confirmed - 1 lfs,
-                     * not 2). */
-                    f32 delta = 0.02f;
-
-                    arg0->field310 = arg0->field310 + delta;
-                    anchor->pos.y = anchor->pos.y - delta;
+                if (arg0->field310 < 0.03f) {
+                    arg0->field310 += 0.02f;
+                    anchor->pos.y -= 0.02f;
                 } else {
-                    anchor->pos.y = anchor->pos.y + (threshold - arg0->field310);
-                    arg0->field310 = threshold;
+                    anchor->pos.y += 0.03f - arg0->field310;
+                    arg0->field310 = 0.03f;
                     arg0->field30C = 0.10000001f;
                     arg0->mode = SHOP_GRID_MODE_UNKNOWN_3;
                     arg0->fallSpeed = 0.0f;
                     arg0->popupX = 500.0f;
                     arg0->popupY = 250.0f;
                     arg0->field2F8 = 0.664f;
-                    arg0->popupScale = one;
+                    arg0->popupScale = 1.0f;
                     arg0->dropY = 200.0f;
                     arg0->field0B4 = 8450.0f;
                     arg0->dropSpeed = 0.0f;
@@ -1248,11 +810,11 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
         }
         case SHOP_GRID_MODE_UNKNOWN_3: {
             Actor *anchor;
-            arg0->spin = arg0->spin + 0.6f;
+            arg0->spin += 0.6f;
             if (arg0->spin > 6.281853f) {
-                arg0->spin = arg0->spin - 6.281853f;
+                arg0->spin -= 6.281853f;
             }
-            arg0->dropY = arg0->dropY + 20.000002f;
+            arg0->dropY += 20.000002f;
             if (arg0->dropY >= 321.0f) {
                 arg0->dropY = 321.0f;
             }
@@ -1261,49 +823,45 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                 anchor = g_actorTable[itemId + 10];
             }
             if (arg0->field30C > 0.0f) {
-                arg0->field30C = arg0->field30C - (1.0f / 30.0f);
+                arg0->field30C -= (1.0f / 30.0f);
             } else if (arg0->field310 > 0.0f) {
-                /* retail loads 0.02f ONCE and reuses the register
-                 * for both stores (disasm-confirmed - 1 lfs, not 2). */
-                f32 delta = 0.02f;
-
-                arg0->field310 = arg0->field310 - delta;
-                anchor->pos.y = anchor->pos.y + delta;
+                arg0->field310 -= 0.02f;
+                anchor->pos.y += 0.02f;
             } else {
-                anchor->pos.y = anchor->pos.y - arg0->field310;
+                anchor->pos.y -= arg0->field310;
                 arg0->mode = SHOP_GRID_MODE_UNKNOWN_4;
                 arg0->field310 = 0.0f;
                 PlayUISound(0x46);
             }
-            arg0->fallSpeed = arg0->fallSpeed + 1.2f;
-            arg0->popupY = arg0->popupY + arg0->fallSpeed;
+            arg0->fallSpeed += 1.2f;
+            arg0->popupY += arg0->fallSpeed;
             if (arg0->popupY >= 365.0f) {
                 arg0->popupY = 365.0f;
             }
             break;
         }
         case SHOP_GRID_MODE_UNKNOWN_4:
-            arg0->spin = arg0->spin + 0.6f;
+            arg0->spin += 0.6f;
             if (arg0->spin > 6.281853f) {
-                arg0->spin = arg0->spin - 6.281853f;
+                arg0->spin -= 6.281853f;
             }
-            arg0->dropY = arg0->dropY + 20.000002f;
+            arg0->dropY += 20.000002f;
             if (arg0->dropY >= 356.0f) {
                 arg0->dropY = 356.0f;
                 arg0->field30C = (1.0f / 6.0f);
                 arg0->mode = SHOP_GRID_MODE_UNKNOWN_5;
             }
-            arg0->fallSpeed = arg0->fallSpeed + 1.2f;
-            arg0->popupY = arg0->popupY + arg0->fallSpeed;
+            arg0->fallSpeed += 1.2f;
+            arg0->popupY += arg0->fallSpeed;
             if (arg0->popupY >= 365.0f) {
                 arg0->popupY = 365.0f;
             }
             break;
         case SHOP_GRID_MODE_UNKNOWN_5:
-            arg0->field0B4 = (0.3f * (8400.0f - arg0->field0B4)) + arg0->field0B4;
-            arg0->dropSpeed = arg0->dropSpeed + 0.8000001f;
-            arg0->dropY = arg0->dropY + arg0->dropSpeed;
-            arg0->spin = -((60.0f * (easeFactor * arg0->spin) * (1.0f / 30.0f)) - arg0->spin);
+            arg0->field0B4 += 0.3f * (8400.0f - arg0->field0B4);
+            arg0->dropSpeed += 0.8000001f;
+            arg0->dropY += arg0->dropSpeed;
+            arg0->spin -= 60.0f * (0.2f * arg0->spin) * (1.0f / 30.0f);
             if (arg0->dropY >= 424.0f) {
                 arg0->dropY = 424.0f;
                 arg0->field30C = (1.0f / 3.0f);
@@ -1315,10 +873,10 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
             RotYXZToMtx44(tmp2.m, -DEG_TO_RAD(48.0f), 0.0f, 0.0f);
             ConcatMtx44(tmp1.m, tmp3.m, tmp2.m);
             Mtx44ToMtx33(tmp1.m, &arg0->rotation[0]);
-            arg0->popupY = arg0->popupY + 3.5f;
-            arg0->field2F8 = arg0->field2F8 - 0.0009f;
-            arg0->popupScale = arg0->popupScale + 0.04f;
-            arg0->field30C = arg0->field30C - (1.0f / 30.0f);
+            arg0->popupY += 3.5f;
+            arg0->field2F8 -= 0.0009f;
+            arg0->popupScale += 0.04f;
+            arg0->field30C -= (1.0f / 30.0f);
             if (arg0->field30C <= 0.0f) {
                 Mtx44Identity(tmp0.m);
                 Mtx44ToMtx33(tmp0.m, &arg0->rotation[0]);
@@ -1329,140 +887,84 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
             }
             break;
         case SHOP_GRID_MODE_UNKNOWN_7:
-            arg0->field30C = arg0->field30C - (1.0f / 30.0f);
+            arg0->field30C -= (1.0f / 30.0f);
             if (arg0->field30C <= 0.0f) {
                 arg0->dropY = -100.0f;
                 if (arg0->field002 != 0) {
                     u8 tab = arg0->items[arg0->tab].kind;
-                    if (g_currentSaveSlot->itemCounts[tab] != 0) {
+                    if (save->itemCounts[tab] != 0) {
                         arg0->cursorTab = tab;
                         arg0->cursorX = (f32) (tab * 0x61 + 0x4C);
                         arg0->cursorY = 284.0f;
                     }
-                    g_currentSaveSlot->itemCounts[tab]++;
+                    save->itemCounts[tab]++;
                     arg0->popupGoalX = (f32) (tab * 0x61 + 0x5A);
                     arg0->popupGoalY = 308.0f;
                     arg0->counterOffsetX[tab] = (f32) (0x1E0 - (tab * 0x61 + 0x4C));
                     arg0->counterOffsetY[tab] = 116.0f;
                 } else {
                     s32 tab = -1;
-                    if (g_currentSaveSlot->stockedItems[0] == 0) {
+                    if (save->stockedItems[0] == 0) {
                         tab = 0;
-                    } else if (g_currentSaveSlot->stockedItems[1] == 0) {
+                    } else if (save->stockedItems[1] == 0) {
                         tab = 1;
-                    } else if (g_currentSaveSlot->stockedItems[2] == 0) {
+                    } else if (save->stockedItems[2] == 0) {
                         tab = 2;
-                    } else if (g_currentSaveSlot->stockedItems[3] == 0) {
+                    } else if (save->stockedItems[3] == 0) {
                         tab = 3;
-                    } else if (g_currentSaveSlot->stockedItems[4] == 0) {
+                    } else if (save->stockedItems[4] == 0) {
                         tab = 4;
                     }
                     arg0->stockSlot = tab;
-                    g_currentSaveSlot->stockedItems[tab] = arg0->items[arg0->tab].kind + 1;
+                    save->stockedItems[tab] = arg0->items[arg0->tab].kind + 1;
                     arg0->popupGoalX = (f32) (tab * 0x3D + 0x5A);
                     arg0->popupGoalY = 234.0f;
                     arg0->stockOffsetX[tab] = (f32) (0x1E0 - (tab * 0x3D + 0x42));
                     arg0->stockOffsetY[tab] = 188.0f;
                 }
                 if (g_currentSaveSlot->purchaseCount < 0x32) {
-                    g_currentSaveSlot->purchaseCount = g_currentSaveSlot->purchaseCount + 1;
-                    if (g_currentSaveSlot->purchaseCount >= 0x32) {
+                    if (++g_currentSaveSlot->purchaseCount >= 0x32) {
                         UnlockBottleCap(0x2F);
                     }
                 }
-                arg0->field310 = one;
+                arg0->field310 = 1.0f;
                 arg0->mode = SHOP_GRID_MODE_UNKNOWN_8;
             }
             break;
         case SHOP_GRID_MODE_UNKNOWN_8:
-            arg0->field310 = arg0->field310 - 0.20000002f;
+            arg0->field310 -= 0.20000002f;
             arg0->popupX = ((500.0f - arg0->popupGoalX) * arg0->field310) + arg0->popupGoalX;
             arg0->popupY = ((420.0f - arg0->popupGoalY) * arg0->field310) + arg0->popupGoalY;
             arg0->field2F8 = (-0.181f * arg0->field310) + 0.8f;
-            arg0->popupScale = (0.5f * arg0->field310) + one;
+            arg0->popupScale = (0.5f * arg0->field310) + 1.0f;
             if (arg0->field310 <= 0.0f) {
                 arg0->field310 = 0.0f;
                 if (arg0->field002 != 0) {
                     arg0->itemCounts[arg0->items[arg0->tab].kind] += 1;
                 } else {
                     arg0->stock[arg0->stockSlot] = arg0->items[arg0->tab].kind;
-                    arg0->stockCount = arg0->stockCount + 1;
+                    arg0->stockCount += 1;
                 }
-                arg0->items[0].kind = 1;
-                arg0->items[0].price = 0x3E8;
-                arg0->items[0].count = g_currentSaveSlot->itemCounts[1];
-                arg0->items[1].kind = 0;
-                arg0->items[1].price = 0x1F4;
-                arg0->items[1].count = g_currentSaveSlot->itemCounts[0];
-                arg0->items[2].kind = 2;
-                arg0->items[2].price = 0x12C;
-                arg0->items[2].count = g_currentSaveSlot->itemCounts[2];
-                arg0->field003 = 0;
-                if (arg0->stockCount >= 5) {
-                    arg0->field003 = arg0->field003 | 1;
-                    arg0->field002 = 1;
-                }
-                if (GetItemPurchaseCount(g_currentSaveSlot, 0) >= 0x63 && GetItemPurchaseCount(g_currentSaveSlot, 1) >= 0x63 && GetItemPurchaseCount(g_currentSaveSlot, 2) >= 0x63) {
-                    arg0->field003 = arg0->field003 | 2;
-                    arg0->field002 = 0;
-                }
+                StockShopItems(arg0, g_currentSaveSlot);
                 arg0->mode = SHOP_GRID_MODE_UNKNOWN_1;
             }
             break;
         }
 
-        /* Real disasm at 0x80064b64-0x80064c2c: this is NOT a single
-         * `if (ctx->3 != 3) { <call> } else { item->1 = 3; }` shape - the
-         * real gate is `ctx->3 == 3` for the item->1=3 case, and the
-         * "else" side is itself split on `ctx->2` into 2 STATICALLY
-         * separate, byte-identical `GetItemPurchaseCount(g_currentSaveSlot,
-         * item->0)`-then-threshold blocks (2 real, distinct `bl
-         * GetItemPurchaseCount` call sites, not 1 - confirmed via
-         * find_bl_callers: this function has 5 real call sites total, not
-         * 4, the 4th/5th being exactly this duplicated pair). `ctx->2`
-         * doesn't change the OUTCOME here (both branches compute the
-         * exact same thing) - reproduced verbatim anyway since retail's
-         * own compiled code genuinely does this, not simplified away. */
-        item = &arg0->items[arg0->tab];
-        if (arg0->field003 == 3) {
-            item->blocked = 3;
-        } else if (arg0->field002 != 0) {
-            if (GetItemPurchaseCount(g_currentSaveSlot, item->kind) >= 0x63) {
-                item->blocked = 2;
-            } else if ((u32) g_currentSaveSlot->money < item->price) {
-                item->blocked = 1;
-            } else {
-                item->blocked = 0;
-            }
-        } else {
-            if (GetItemPurchaseCount(g_currentSaveSlot, item->kind) >= 0x63) {
-                item->blocked = 2;
-            } else if ((u32) g_currentSaveSlot->money < item->price) {
-                item->blocked = 1;
-            } else {
-                item->blocked = 0;
-            }
-        }
+        UpdateShopItemBlock(arg0, &arg0->items[arg0->tab], g_currentSaveSlot);
 
         if (arg0->mode == 0) {
-            s32 selected = arg0->items[arg0->tab].blocked;
-
-            /* CONFIRMED REAL BRANCH-DUPLICATION BUG (see
-             * kero_branch_duplication_pattern memory), direct disasm at
-             * 0x800648c0-0x80064960: retail inlines the quantize-and-
-             * store (`(s8)(255.0f * value)`) INSIDE each branch of
-             * the if(i==selected)/else, then branches PAST the other
-             * branch - it does NOT share one quantize step after the
-             * if/else joins. Same for the selected!=0/else pair below. */
+            /* The glow under the cursor item's block state fades in and the
+             * others fade out. */
             for (i = 0; i < 4; i++) {
-                if (i == selected) {
-                    arg0->glowLevel[i] = arg0->glowLevel[i] + 0.23333335f;
-                    if (arg0->glowLevel[i] > one) {
-                        arg0->glowLevel[i] = one;
+                if (i == arg0->items[arg0->tab].blocked) {
+                    arg0->glowLevel[i] += 0.23333335f;
+                    if (arg0->glowLevel[i] > 1.0f) {
+                        arg0->glowLevel[i] = 1.0f;
                     }
                     arg0->glowAlpha[i] = (s8) (255.0f * arg0->glowLevel[i]);
                 } else {
-                    arg0->glowLevel[i] = arg0->glowLevel[i] - 0.23333335f;
+                    arg0->glowLevel[i] -= 0.23333335f;
                     if (arg0->glowLevel[i] < 0.0f) {
                         arg0->glowLevel[i] = 0.0f;
                     }
@@ -1470,14 +972,14 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                 }
             }
 
-            if (selected != 0) {
-                arg0->fadeLevel[0] = arg0->fadeLevel[0] + (1.0f / 6.0f);
-                if (arg0->fadeLevel[0] > one) {
-                    arg0->fadeLevel[0] = one;
+            if (arg0->items[arg0->tab].blocked != 0) {
+                arg0->fadeLevel[0] += (1.0f / 6.0f);
+                if (arg0->fadeLevel[0] > 1.0f) {
+                    arg0->fadeLevel[0] = 1.0f;
                 }
                 arg0->fadeAlpha[0] = (s8) (255.0f * arg0->fadeLevel[0]);
             } else {
-                arg0->fadeLevel[0] = arg0->fadeLevel[0] - (1.0f / 6.0f);
+                arg0->fadeLevel[0] -= (1.0f / 6.0f);
                 if (arg0->fadeLevel[0] < 0.0f) {
                     arg0->fadeLevel[0] = 0.0f;
                 }
@@ -1485,220 +987,136 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
             }
         }
 
-        /* 4 pairs of highlight-ease fields (0x104/0x108/0x114/0x118),
-         * direction driven by ctx+0x3's real 0-3 sub-mode.
-         *
-         * CONFIRMED REAL BRANCH-DUPLICATION BUG (see
-         * kero_branch_duplication_pattern memory) via direct disasm at
-         * 0x80063e3c-0x800648b4 (case 0's own `if(ctx->2)`/else) through
-         * 0x800651d8 (end of case 3): retail does NOT compute all 6
-         * deltas then defer to one shared post-switch clamp+quantize
-         * block - it inlines the clamp-then-quantize-then-store
-         * (`(s8)(255.0f * value)`, stored to the field's own
-         * 0xE9-0xEE byte) INLINE right after each field's own delta,
-         * DUPLICATED once per case (case 0's if/else each get their own
-         * copy for 0x104/0x108/0x114/0x118, converging on a shared tail
-         * for 0x10C/0x110 only - matching the fact those two are computed
-         * identically either way; cases 1/2/3 each inline all 6 fields
-         * with zero sharing). A single shared block after the switch
-         * (this file's old shape) is semantically equivalent but
-         * structurally wrong - real retail duplicates the quantize step
-         * 24 times total (4 cases x 6 fields, case 0 counted twice for
-         * its if/else), not 6. */
+        /* The tab fades, by field 3. */
         switch (arg0->field003) {
         case 0:
             if (arg0->field002 != 0) {
-                arg0->fadeLevel[1] = arg0->fadeLevel[1] - 0.10000001f;
+                arg0->fadeLevel[1] -= 0.10000001f;
                 if (arg0->fadeLevel[1] < 0.0f) arg0->fadeLevel[1] = 0.0f;
                 arg0->fadeAlpha[1] = (s8) (255.0f * arg0->fadeLevel[1]);
-                arg0->fadeLevel[2] = arg0->fadeLevel[2] + (1.0f / 6.0f);
-                if (arg0->fadeLevel[2] > one) arg0->fadeLevel[2] = one;
+                arg0->fadeLevel[2] += (1.0f / 6.0f);
+                if (arg0->fadeLevel[2] > 1.0f) arg0->fadeLevel[2] = 1.0f;
                 arg0->fadeAlpha[2] = (s8) (255.0f * arg0->fadeLevel[2]);
-                arg0->fadeLevel[5] = arg0->fadeLevel[5] - 0.10000001f;
+                arg0->fadeLevel[5] -= 0.10000001f;
                 if (arg0->fadeLevel[5] < 0.0f) arg0->fadeLevel[5] = 0.0f;
                 arg0->fadeAlpha[5] = (s8) (255.0f * arg0->fadeLevel[5]);
-                arg0->fadeLevel[6] = arg0->fadeLevel[6] + (1.0f / 6.0f);
-                if (arg0->fadeLevel[6] > one) arg0->fadeLevel[6] = one;
+                arg0->fadeLevel[6] += (1.0f / 6.0f);
+                if (arg0->fadeLevel[6] > 1.0f) arg0->fadeLevel[6] = 1.0f;
                 arg0->fadeAlpha[6] = (s8) (255.0f * arg0->fadeLevel[6]);
             } else {
-                arg0->fadeLevel[1] = arg0->fadeLevel[1] + (1.0f / 6.0f);
-                if (arg0->fadeLevel[1] > one) arg0->fadeLevel[1] = one;
+                arg0->fadeLevel[1] += (1.0f / 6.0f);
+                if (arg0->fadeLevel[1] > 1.0f) arg0->fadeLevel[1] = 1.0f;
                 arg0->fadeAlpha[1] = (s8) (255.0f * arg0->fadeLevel[1]);
-                arg0->fadeLevel[2] = arg0->fadeLevel[2] - 0.10000001f;
+                arg0->fadeLevel[2] -= 0.10000001f;
                 if (arg0->fadeLevel[2] < 0.0f) arg0->fadeLevel[2] = 0.0f;
                 arg0->fadeAlpha[2] = (s8) (255.0f * arg0->fadeLevel[2]);
-                arg0->fadeLevel[5] = arg0->fadeLevel[5] + (1.0f / 6.0f);
-                if (arg0->fadeLevel[5] > one) arg0->fadeLevel[5] = one;
+                arg0->fadeLevel[5] += (1.0f / 6.0f);
+                if (arg0->fadeLevel[5] > 1.0f) arg0->fadeLevel[5] = 1.0f;
                 arg0->fadeAlpha[5] = (s8) (255.0f * arg0->fadeLevel[5]);
-                arg0->fadeLevel[6] = arg0->fadeLevel[6] - 0.10000001f;
+                arg0->fadeLevel[6] -= 0.10000001f;
                 if (arg0->fadeLevel[6] < 0.0f) arg0->fadeLevel[6] = 0.0f;
                 arg0->fadeAlpha[6] = (s8) (255.0f * arg0->fadeLevel[6]);
             }
-            /* shared tail: identical either way, retail converges here */
-            arg0->fadeLevel[3] = arg0->fadeLevel[3] - 0.10000001f;
+            arg0->fadeLevel[3] -= 0.10000001f;
             if (arg0->fadeLevel[3] < 0.0f) arg0->fadeLevel[3] = 0.0f;
             arg0->fadeAlpha[3] = (s8) (255.0f * arg0->fadeLevel[3]);
-            arg0->fadeLevel[4] = arg0->fadeLevel[4] - 0.10000001f;
+            arg0->fadeLevel[4] -= 0.10000001f;
             if (arg0->fadeLevel[4] < 0.0f) arg0->fadeLevel[4] = 0.0f;
             arg0->fadeAlpha[4] = (s8) (255.0f * arg0->fadeLevel[4]);
             break;
         case 1:
-            arg0->fadeLevel[1] = arg0->fadeLevel[1] - 0.10000001f;
+            arg0->fadeLevel[1] -= 0.10000001f;
             if (arg0->fadeLevel[1] < 0.0f) arg0->fadeLevel[1] = 0.0f;
             arg0->fadeAlpha[1] = (s8) (255.0f * arg0->fadeLevel[1]);
-            arg0->fadeLevel[2] = arg0->fadeLevel[2] + (1.0f / 6.0f);
-            if (arg0->fadeLevel[2] > one) arg0->fadeLevel[2] = one;
+            arg0->fadeLevel[2] += (1.0f / 6.0f);
+            if (arg0->fadeLevel[2] > 1.0f) arg0->fadeLevel[2] = 1.0f;
             arg0->fadeAlpha[2] = (s8) (255.0f * arg0->fadeLevel[2]);
-            arg0->fadeLevel[3] = arg0->fadeLevel[3] + 0.23333335f;
-            if (arg0->fadeLevel[3] > one) arg0->fadeLevel[3] = one;
+            arg0->fadeLevel[3] += 0.23333335f;
+            if (arg0->fadeLevel[3] > 1.0f) arg0->fadeLevel[3] = 1.0f;
             arg0->fadeAlpha[3] = (s8) (255.0f * arg0->fadeLevel[3]);
-            arg0->fadeLevel[4] = arg0->fadeLevel[4] - 0.23333335f;
+            arg0->fadeLevel[4] -= 0.23333335f;
             if (arg0->fadeLevel[4] < 0.0f) arg0->fadeLevel[4] = 0.0f;
             arg0->fadeAlpha[4] = (s8) (255.0f * arg0->fadeLevel[4]);
-            arg0->fadeLevel[5] = arg0->fadeLevel[5] - 0.10000001f;
+            arg0->fadeLevel[5] -= 0.10000001f;
             if (arg0->fadeLevel[5] < 0.0f) arg0->fadeLevel[5] = 0.0f;
             arg0->fadeAlpha[5] = (s8) (255.0f * arg0->fadeLevel[5]);
-            arg0->fadeLevel[6] = arg0->fadeLevel[6] + (1.0f / 6.0f);
-            if (arg0->fadeLevel[6] > one) arg0->fadeLevel[6] = one;
+            arg0->fadeLevel[6] += (1.0f / 6.0f);
+            if (arg0->fadeLevel[6] > 1.0f) arg0->fadeLevel[6] = 1.0f;
             arg0->fadeAlpha[6] = (s8) (255.0f * arg0->fadeLevel[6]);
             break;
         case 2:
-            arg0->fadeLevel[1] = arg0->fadeLevel[1] + (1.0f / 6.0f);
-            if (arg0->fadeLevel[1] > one) arg0->fadeLevel[1] = one;
+            arg0->fadeLevel[1] += (1.0f / 6.0f);
+            if (arg0->fadeLevel[1] > 1.0f) arg0->fadeLevel[1] = 1.0f;
             arg0->fadeAlpha[1] = (s8) (255.0f * arg0->fadeLevel[1]);
-            arg0->fadeLevel[2] = arg0->fadeLevel[2] - 0.10000001f;
+            arg0->fadeLevel[2] -= 0.10000001f;
             if (arg0->fadeLevel[2] < 0.0f) arg0->fadeLevel[2] = 0.0f;
             arg0->fadeAlpha[2] = (s8) (255.0f * arg0->fadeLevel[2]);
-            arg0->fadeLevel[3] = arg0->fadeLevel[3] - 0.23333335f;
+            arg0->fadeLevel[3] -= 0.23333335f;
             if (arg0->fadeLevel[3] < 0.0f) arg0->fadeLevel[3] = 0.0f;
             arg0->fadeAlpha[3] = (s8) (255.0f * arg0->fadeLevel[3]);
-            arg0->fadeLevel[4] = arg0->fadeLevel[4] + 0.23333335f;
-            if (arg0->fadeLevel[4] > one) arg0->fadeLevel[4] = one;
+            arg0->fadeLevel[4] += 0.23333335f;
+            if (arg0->fadeLevel[4] > 1.0f) arg0->fadeLevel[4] = 1.0f;
             arg0->fadeAlpha[4] = (s8) (255.0f * arg0->fadeLevel[4]);
-            arg0->fadeLevel[5] = arg0->fadeLevel[5] + (1.0f / 6.0f);
-            if (arg0->fadeLevel[5] > one) arg0->fadeLevel[5] = one;
+            arg0->fadeLevel[5] += (1.0f / 6.0f);
+            if (arg0->fadeLevel[5] > 1.0f) arg0->fadeLevel[5] = 1.0f;
             arg0->fadeAlpha[5] = (s8) (255.0f * arg0->fadeLevel[5]);
-            arg0->fadeLevel[6] = arg0->fadeLevel[6] - 0.10000001f;
+            arg0->fadeLevel[6] -= 0.10000001f;
             if (arg0->fadeLevel[6] < 0.0f) arg0->fadeLevel[6] = 0.0f;
             arg0->fadeAlpha[6] = (s8) (255.0f * arg0->fadeLevel[6]);
             break;
         case 3:
-            arg0->fadeLevel[1] = arg0->fadeLevel[1] - 0.10000001f;
+            arg0->fadeLevel[1] -= 0.10000001f;
             if (arg0->fadeLevel[1] < 0.0f) arg0->fadeLevel[1] = 0.0f;
             arg0->fadeAlpha[1] = (s8) (255.0f * arg0->fadeLevel[1]);
-            arg0->fadeLevel[2] = arg0->fadeLevel[2] - 0.10000001f;
+            arg0->fadeLevel[2] -= 0.10000001f;
             if (arg0->fadeLevel[2] < 0.0f) arg0->fadeLevel[2] = 0.0f;
             arg0->fadeAlpha[2] = (s8) (255.0f * arg0->fadeLevel[2]);
-            arg0->fadeLevel[3] = arg0->fadeLevel[3] + 0.23333335f;
-            if (arg0->fadeLevel[3] > one) arg0->fadeLevel[3] = one;
+            arg0->fadeLevel[3] += 0.23333335f;
+            if (arg0->fadeLevel[3] > 1.0f) arg0->fadeLevel[3] = 1.0f;
             arg0->fadeAlpha[3] = (s8) (255.0f * arg0->fadeLevel[3]);
-            arg0->fadeLevel[4] = arg0->fadeLevel[4] + 0.23333335f;
-            if (arg0->fadeLevel[4] > one) arg0->fadeLevel[4] = one;
+            arg0->fadeLevel[4] += 0.23333335f;
+            if (arg0->fadeLevel[4] > 1.0f) arg0->fadeLevel[4] = 1.0f;
             arg0->fadeAlpha[4] = (s8) (255.0f * arg0->fadeLevel[4]);
-            arg0->fadeLevel[5] = arg0->fadeLevel[5] - (1.0f / 15.0f);
+            arg0->fadeLevel[5] -= (1.0f / 15.0f);
             if (arg0->fadeLevel[5] < 0.0f) arg0->fadeLevel[5] = 0.0f;
             arg0->fadeAlpha[5] = (s8) (255.0f * arg0->fadeLevel[5]);
-            arg0->fadeLevel[6] = arg0->fadeLevel[6] - (1.0f / 15.0f);
+            arg0->fadeLevel[6] -= (1.0f / 15.0f);
             if (arg0->fadeLevel[6] < 0.0f) arg0->fadeLevel[6] = 0.0f;
             arg0->fadeAlpha[6] = (s8) (255.0f * arg0->fadeLevel[6]);
             break;
         }
 
-        /* 16 near-identical "ease field toward 0" statements, real
-         * per-field meaning unconfirmed (likely per-tab icon wobble/
-         * settle). CONFIRMED REAL BUG (not just a codegen tie-break) via
-         * direct disasm at 0x80064adc-0x80064b74: retail is NOT a real
-         * `for` loop over a `static const s32[]` offset table - it's 16
-         * fully unrolled statements with no loop/array at all (one
-         * `fnmsubs f0, f31, f0, f0` per field, back to back, zero branches
-         * between them). A `for`-loop-over-array port compiles into a
-         * completely different shape (MWCC hoists the array's element
-         * values into extra callee-saved GPRs at function entry - visible
-         * as a bogus `offs$267` prologue reference), so the fix is a real
-         * structural unroll, not a register-tiebreak. Rewriting the
-         * expression as `v - easeFactor * v` (algebraically identical to
-         * the loop body's `-((easeFactor * v) - v)`, since
-         * -(a*b-c)==c-a*b) also matches retail's single fused
-         * `fnmsubs`/negate-multiply-subtract instruction, instead of a
-         * separate fmuls+fsubs+fneg sequence. */
-        arg0->stockOffsetX[0] = arg0->stockOffsetX[0] - easeFactor * arg0->stockOffsetX[0];
-        arg0->stockOffsetY[0] = arg0->stockOffsetY[0] - easeFactor * arg0->stockOffsetY[0];
-        arg0->stockOffsetX[1] = arg0->stockOffsetX[1] - easeFactor * arg0->stockOffsetX[1];
-        arg0->stockOffsetY[1] = arg0->stockOffsetY[1] - easeFactor * arg0->stockOffsetY[1];
-        arg0->stockOffsetX[2] = arg0->stockOffsetX[2] - easeFactor * arg0->stockOffsetX[2];
-        arg0->stockOffsetY[2] = arg0->stockOffsetY[2] - easeFactor * arg0->stockOffsetY[2];
-        arg0->stockOffsetX[3] = arg0->stockOffsetX[3] - easeFactor * arg0->stockOffsetX[3];
-        arg0->stockOffsetY[3] = arg0->stockOffsetY[3] - easeFactor * arg0->stockOffsetY[3];
-        arg0->stockOffsetX[4] = arg0->stockOffsetX[4] - easeFactor * arg0->stockOffsetX[4];
-        arg0->stockOffsetY[4] = arg0->stockOffsetY[4] - easeFactor * arg0->stockOffsetY[4];
-        arg0->counterOffsetX[0] = arg0->counterOffsetX[0] - easeFactor * arg0->counterOffsetX[0];
-        arg0->counterOffsetY[0] = arg0->counterOffsetY[0] - easeFactor * arg0->counterOffsetY[0];
-        arg0->counterOffsetX[1] = arg0->counterOffsetX[1] - easeFactor * arg0->counterOffsetX[1];
-        arg0->counterOffsetY[1] = arg0->counterOffsetY[1] - easeFactor * arg0->counterOffsetY[1];
-        arg0->counterOffsetX[2] = arg0->counterOffsetX[2] - easeFactor * arg0->counterOffsetX[2];
-        arg0->counterOffsetY[2] = arg0->counterOffsetY[2] - easeFactor * arg0->counterOffsetY[2];
+        /* The stock and counter offsets ease back to 0. */
+        arg0->stockOffsetX[0] -= 0.2f * arg0->stockOffsetX[0];
+        arg0->stockOffsetY[0] -= 0.2f * arg0->stockOffsetY[0];
+        arg0->stockOffsetX[1] -= 0.2f * arg0->stockOffsetX[1];
+        arg0->stockOffsetY[1] -= 0.2f * arg0->stockOffsetY[1];
+        arg0->stockOffsetX[2] -= 0.2f * arg0->stockOffsetX[2];
+        arg0->stockOffsetY[2] -= 0.2f * arg0->stockOffsetY[2];
+        arg0->stockOffsetX[3] -= 0.2f * arg0->stockOffsetX[3];
+        arg0->stockOffsetY[3] -= 0.2f * arg0->stockOffsetY[3];
+        arg0->stockOffsetX[4] -= 0.2f * arg0->stockOffsetX[4];
+        arg0->stockOffsetY[4] -= 0.2f * arg0->stockOffsetY[4];
+        arg0->counterOffsetX[0] -= 0.2f * arg0->counterOffsetX[0];
+        arg0->counterOffsetY[0] -= 0.2f * arg0->counterOffsetY[0];
+        arg0->counterOffsetX[1] -= 0.2f * arg0->counterOffsetX[1];
+        arg0->counterOffsetY[1] -= 0.2f * arg0->counterOffsetY[1];
+        arg0->counterOffsetX[2] -= 0.2f * arg0->counterOffsetX[2];
+        arg0->counterOffsetY[2] -= 0.2f * arg0->counterOffsetY[2];
 
-        /* Real inline paired-single position-blend - CONFIRMED via direct
-         * disasm at 0x800655A4-0x800655F0 to be genuinely separate,
-         * inline code in THIS function, not part of AdvanceAnimTimerAndEvaluate's own
-         * body. Real Gekko paired-single (psq_l/ps_sub/ps_muls0/ps_add) -
-         * m2c can't decode ps_* math (kero_ps_math_asm_blocks memory) -
-         * hand-transcribed directly from disasm below, established
-         * convention (game/FrontEnd.c's own
-         * ScaleBoxAboutCenterAndDraw / game/DrawText.c's scale-about-pivot
-         * transform). CONFIRMED REAL BUG fixed by this transcription: a
-         * prior scalar port here blended a bogus 4TH field
-         * (renderCtx+0x44, sourced from target+0xC) that doesn't exist -
-         * retail's real disasm only ever touches renderCtx+0x38/+0x3C
-         * (one paired-single vec2, `psq_l/psq_st ...(r3), 0, 0`) and
-         * +0x40 (a lone scalar loaded/stored via the single-element `, 1,
-         * 0` qs form) against target's own real 3-float (0xC-byte)
-         * record - `target+0xC` doesn't exist (0xC is the record's own
-         * full size), so the removed 4th line was actually reading/
-         * writing the FIRST field of the NEXT tab's own record, not a
-         * real 4th component of this one. This also matches
-         * g_shopTabCameraTargets's own already-documented "3 x 0xC-byte per-tab
-         * camera-target records" comment (3 f32 = 0xC bytes each, no 4th
-         * field). */
+        /* The hand moves 40% of the way to the tab's camera target. */
         {
-            void *renderCtx = arg0->catalog.hand;
-            Vec *target = &g_shopTabCameraTargets[arg0->tab];
+            Vec delta;
 
-            {
-                register u8 *rc = renderCtx;
-                register Vec *tgt = target;
-                register f32 factor = 0.4f;
-                register f32 p0, p1, d0, d1;
-                asm {
-                    psq_l p0, 0x38(rc), 0, 0
-                    psq_l p1, 0x40(rc), 1, 0
-                    psq_l d0, 0(tgt), 0, 0
-                    psq_l d1, 8(tgt), 1, 0
-                    ps_sub d0, d0, p0
-                    ps_sub d1, d1, p1
-                    ps_muls0 d0, d0, factor
-                    ps_muls0 d1, d1, factor
-                    ps_add p0, p0, d0
-                    ps_add p1, p1, d1
-                    psq_st p0, 0x38(rc), 0, 0
-                    psq_st p1, 0x40(rc), 1, 0
-                }
-            }
-
-            /* Real disasm shows NO fresh register load right before this
-             * `bl` - f1 is still resident from the highlight-quantize
-             * block above (last set for the 0xEE/dst+0x118 store), so
-             * the real 2nd argument here is confirmed to be
-             * `255.0f` itself (the same highlight-quantize scale
-             * constant), NOT a delta/timestep value as a prior guess
-             * assumed - see AdvanceAnimTimerAndEvaluate's own header for what little of
-             * its body is confirmed. */
-            AdvanceAnimTimerAndEvaluate(renderCtx, 255.0f);
+            SubVec(&delta, &g_shopTabCameraTargets[arg0->tab], &arg0->catalog.hand->pos);
+            ScaleVec(&delta, &delta, 0.4f);
+            AddVec(&arg0->catalog.hand->pos, &arg0->catalog.hand->pos, &delta);
+            AdvanceAnimTimerAndEvaluate(arg0->catalog.hand, 255.0f);
         }
 
-        arg0->scroll = arg0->scroll + wrapDelta;
-        while (arg0->scroll > one) {
-            arg0->scroll = arg0->scroll - one;
+        arg0->scroll += 0.0078125f;
+        while (arg0->scroll > 1.0f) {
+            arg0->scroll -= 1.0f;
         }
 
         TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
@@ -1709,126 +1127,15 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
 /**
  * @note Address: 0x80063D0C
  * @note Size: 0x278
- * @note Match: 99.81% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * The Shop screen's (game state 5) real per-frame `update` entry point -
- * `g_gameStates[GAME_STATE_SHOP].update` (game/GameState.h). Was a
- * completely unclaimed gap (no splits.txt/configure.py entry at all)
- * before this pass; split into its own file (address non-contiguous with
- * InitShopState/ExitShopState, game/ShopState.c) - same
- * convention as game/PicwickState_2.c's own UpdatePicwickState.
- *
- * `arg` is forwarded UNCHANGED to `UpdateShopMenuGrid(g_shopState,
- * arg)` (game/ShopMenuGrid.c/game/ShopMenuGrid.h) - confirmed via direct
- * disasm (`mr r4, r3` happens before anything else touches r3/r4), the
- * exact "state-block + caller's own arg" forwarding convention
- * UpdatePicwickState already uses for `UpdatePicwickScreenFrame`.
- *
- * After the grid update, if `g_frameUpdateSuspended` (a real, project-wide
- * "hide/suppress this frame's own draw" gate - purpose beyond that
- * unconfirmed) is zero, this function ALSO does the Shop screen's own
- * real per-frame DRAW: resets/binds text render state, paints a solid
- * fullscreen overlay quad (`DrawFullscreenGradientQuad` called with
- * the SAME color for both arguments, so not really a gradient here),
- * calls 2 further draw helpers, both taking just `ctx` - `DrawShopGlowPanelsAndReadouts`
- * (game/DrawShopGlowPanelsAndReadouts.c, a bundle of highlight-glow panels + 2 numeric HUD
- * readouts, left unnamed - see that file's own comment) and
- * `DrawShopGridBadges` (game/ShopGridBadgeDraw.c, per-tab/per-item
- * notification badges) - draws 2 text labels (`DrawMultilineText`),
- * rebinds a texture via
- * `EnableBlendingB`/
- * `BindTextTexture`, and finally spawns a rotating background quad via
- * `DrawQuadAtPointsF` (entry pointer + 8 SinCosPoly-rotated corner
- * coordinates + 1 depth float).
- *
- * NonMatching, control flow/field-offsets/call-args cross-checked against
- * direct disasm (build/GKREB2/asm/auto_01_80063A08_text.s). 2 real m2c
- * call-site misattributions found and fixed by hand in the honest-first-cut
- * pass: `SetFontAtlas` guessed a bogus 2nd arg (real signature is 1-arg,
- * `game/Message.h` - the 2nd register m2c grabbed is just a leftover live
- * value, never read by the real function); `EnableBlendingB` guessed 2
- * bogus args (real signature is 0-arg, TRUE 100% elsewhere - see
- * game/SetTevPresetA.c - the 2 registers m2c grabbed are only used to
- * compute `BindTextTexture`'s own real argument, unrelated to this call).
- * `AdvanceAnimTimerAndEvaluate`-class ps_sub/ps_muls0/ps_add paired-single math is NOT
- * present in this function (SinCosPoly + fctiwz-based float-to-int here
- * decode cleanly via m2c, unlike game/ShopMenuGrid.c's inline blend).
- *
- * Object size matches retail exactly (632 bytes both sides). 4 real
- * bugs found and fixed via ground-truth disasm, in order of impact:
- * (1) `DrawQuadAtPointsF`'s call site was missing an 8th int corner argument -
- * real disasm has exactly 8 `fctiwz` int conversions (the 8th spills to
- * the caller's own outgoing-arg stack slot at r1+0x8, since only 8 GPRs -
- * r3..r10 - cover the entry pointer + first 7), not 7; the missing 8th is
- * `cosScaled + tiltMinus`, the natural 4th corner pairing with the
- * existing `sumA + sinScaled`/`tiltMinus - cosScaled` combos already
- * present. The call's 3 trailing "extra" float args (`sinScaled`/
- * `sumA`/`tiltPlus`) were themselves an m2c misattribution of the SAME
- * class - real retail sets up NO float registers beyond `f1` (the
- * scale) before the `bl`, so those 3 were just live-but-unread leftover
- * registers, not real arguments. Net effect: same 11 total non-entry-
- * pointer args before and after, just a 7-int/4-float split corrected
- * to the real 8-int/1-float one.
- * (2) Retail scales `sinRaw`/`cosRaw` (SinCosPoly's own address-taken
- * outputs) IN PLACE (`stfs` back to the exact same stack slots) rather
- * than into separate `sinScaled`/`cosScaled` locals - the same
- * address-taken-local-reuse convention already established in
- * game/LevelState.c's own comment. Mutating `sinRaw`/`cosRaw` directly
- * also closed the whole-function stack-frame size gap (0x60 vs
- * retail's real 0x70) that the separate locals were hiding.
- * (3) The 2 `DrawMultilineText` calls do NOT share one cached
- * `tableEntry` pointer - retail reloads `g_activeStockedItemTable`
- * fresh and re-derives the index address independently for EACH call
- * (2 separate `lwz ...,g_activeStockedItemTable@sda21`, confirmed via
- * disasm). Recomputing the address inline at each call site instead of
- * caching it in a shared local reproduces that redundant-load shape.
- * (4) `g_fadeState` was declared as a lone `u8`, but its real symbol size
- * is 0x40 (config/GKREB2/symbols.txt) - the undersized declaration made
- * MWCC wrongly treat it as SDA-eligible (a single `lbz ...@sda21`) where
- * retail's real (non-SDA, too-big-for-sdata) symbol uses full `lis`/`lbzu`
- * addressing. Re-declaring it `u8[0x40]` fixed the addressing and
- * closed the function's own length mismatch.
- *
- * `g_activeStockedItemTable` is a real `StockedItemEntry *` (see
- * [[kero_exploded_struct_to_array_pattern]]), indexed as
- * `g_activeStockedItemTable[itemTabByte].name/.desc` rather than a raw
- * byte-offset cast - real
- * struct-field indexing reproduces retail's `lwz table@sda21; lwzx`
- * shape better than raw offset math did, not just a cosmetic cleanup.
- *
- * The remaining gap is 2 SEPARATE, already-diagnosed residuals, both
- * the same 2 tie-break classes documented project-wide (see the
- * Register-tiebreak playbook) - none are logic/structure bugs:
- * (a) TWO remaining call sites (the `tab`/`itemTabByte` byte lookup near the
- * top, and the `shape`/`BindTextTexture` double-indirection near
- * `EnableBlendingB`) still derive a pointer as `base + scaledIndex` and then
- * dereference it at a small nonzero constant offset. Retail materializes a
- * real intermediate pointer (`add rX,base,idx`) and does a plain
- * immediate-offset load (`lwz`/`lbz`); this compile's -O4 instead folds
- * the constant offset into the index register and emits a combined
- * indexed load (`lwzx`/`lbzx`). Tried: introducing a real named
- * intermediate pointer local for each (matches source shape already used
- * for 2 of the 3) - MWCC still folds it once the pointer has no OTHER use
- * after the dereference, so this is a genuine value-forwarding
- * optimization tie-break, not a source-shape issue. NOT tried: passing
- * `item` as a real (if dead) 2nd arg to `SetFontAtlas` to force it to
- * survive to a real call boundary - this WOULD very likely close residual
- * (a)'s first instance (it's exactly why the 2nd-arg-guess existed before
- * being corrected to the real 1-arg signature), but would misrepresent
- * `SetFontAtlas`'s own real prototype for a byte-match; left as the
- * documented honesty/byte-match trade-off, not reverted.
- * (b) The `sinRaw`/`cosRaw` reload right after `SinCosPoly` returns lands
- * in `f0`/`f2` swapped from retail (`f2`/`f0`) despite identical stack
- * offsets and identical subsequent evaluation order - tried swapping the
- * local declaration order (fixed the STACK OFFSETS, a real, kept win) and
- * swapping the 2 scaling statements' order (changed the downstream
- * register shape for the worse, reverted) - a genuine register-allocation
- * tie-break, not chased further by hand.
- * A permuter run scoped to just this function is the reasonable next step
- * for (a)/(b), not further hand permutation.
+ * Update handler for game state 5 (the shop): runs UpdateShopMenuGrid, then,
+ * unless frame updates are suspended, draws the shop: a flat background, the
+ * glow panels and readouts, the grid badges, the name and description of the
+ * item under the cursor, the scene, the bought item's popup spinning about
+ * its centre (drawn far back until mode 5), and the screen fades.
  */
 void UpdateShopState(s32 arg) {
-    extern TexturedRect g_shopRects[0x35]; /* .data, a real 0x35-entry TexturedRect atlas table (0x10-byte stride == sizeof(TexturedRect) exactly) - confirmed while landing game/DrawShopGlowPanelsAndReadouts.c/game/ShopGridBadgeDraw.c, which both index this same table; per-entry real meaning still otherwise unconfirmed */
 
     ShopState *ctx = g_shopState;
     f32 angleScale;
@@ -1852,12 +1159,7 @@ void UpdateShopState(s32 arg) {
         itemTabByte = ctx->items[tab].kind;
         SetFontAtlas(0);
 
-        /* Retail does NOT cache a single `tableEntry` pointer across both
-         * calls below - it reloads `g_activeStockedItemTable` fresh and re-derives the
-         * index address independently for EACH forward call (confirmed via
-         * disasm: 2 separate `lwz ...,g_activeStockedItemTable@sda21` instructions, one
-         * per call site). Recomputing the address inline at each call site
-         * (instead of a shared local) reproduces that redundant-load shape. */
+        /* The name and description of the item under the cursor. */
         DrawMultilineText(0x36, 0x170, 0x12, 0x14, 0,
                                   g_activeStockedItemTable[itemTabByte].name,
                                   0xE758A5FF);
@@ -1868,7 +1170,7 @@ void UpdateShopState(s32 arg) {
         DrawChampionSceneFrame(g_scene);
         SetTextRenderState();
 
-        shape = g_scene->shapeTable->entries[(g_actorTable[4])->param2].shape;
+        shape = GetRenderSlotIcon(g_actorTable[4]);
         EnableBlendingB();
         BindTextTexture(shape->firstPrimitive.textureId);
 
@@ -1877,19 +1179,14 @@ void UpdateShopState(s32 arg) {
 
         angleScale = (ctx->mode < 5) ? 9999.0f : 1.0f;
         SinCosPoly(&sinRaw, &cosRaw, ctx->spin);
-        /* Retail scales sinRaw/cosRaw IN PLACE (stfs back to the exact same
-         * stack slots SinCosPoly wrote its outputs to) rather than into
-         * separate "scaled" locals - matches this project's established
-         * address-taken-local-reuse convention (see game/LevelState.c's own
-         * comment). */
+        /* The bought item's popup spins about its centre. */
         sinRaw *= 24.0f;
         cosRaw *= 24.0f;
-        sumA = 498.0f + cosRaw; /* == cosScaled's "outer" corner */
-        sumB = 498.0f - cosRaw; /* == cosScaled's "inner" corner */
+        sumA = 498.0f + cosRaw;
+        sumB = 498.0f - cosRaw;
         {
-            f32 tilt = ctx->dropY;
-            f32 tiltMinus = tilt - sinRaw;
-            f32 tiltPlus = tilt + sinRaw;
+            f32 tiltMinus = ctx->dropY - sinRaw;
+            f32 tiltPlus = ctx->dropY + sinRaw;
             void *entry = &g_shopRects[ctx->shownKind + 0x23]; /* see this file's own comment on g_shopRects */
 
             DrawQuadAtPointsF(entry,
