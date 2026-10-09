@@ -2801,7 +2801,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 97.32% (fuzzy)
+ * @note Match: 97.50% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/
@@ -2993,14 +2993,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                             marker->sideAccel = 0.0f;
 
                             {
-                                s32 launched = 0;
-
-                                if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
-                                    CollectSweepHits(marker);
-                                    marker->pathCursor = 0;
-                                    launched = 1;
-                                }
-                                if (launched) {
+                                if (TryCollectMotionSweep(marker)) {
                                     SetMovementPose(arg0, 0xB);
                                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                                         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
@@ -3137,7 +3130,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 98.14% (fuzzy)
+ * @note Match: 99.18% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -3264,15 +3257,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             marker->sideAccel = 0.0f;
 
             {
-                s32 launched = 0;
-
-                if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
-                    CollectSweepHits(marker);
-                    marker->pathCursor = 0;
-                    launched = 1;
-                }
-
-                if (launched) {
+                if (TryCollectMotionSweep(marker)) {
                     SetMovementPose(arg0, 0xB);
                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
