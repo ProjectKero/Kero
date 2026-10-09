@@ -5441,13 +5441,13 @@ collision_tail:
 
         {
             Vec sweepEnd, sweepStart;
+            Actor *hit;
             Actor *hitNode = NULL;
 
             AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
             AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
 
-            if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &sweepEnd, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                Actor *hit = *(Actor **) &sweepEnd;
+            if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
                 u8 kind = hit->type;
 
                 switch (kind) {
@@ -5615,12 +5615,12 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
 
                 {
                     Vec sweepEnd, sweepStart;
+                    Actor *hit;
 
                     AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
                     AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
 
-                    if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &sweepEnd, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                        Actor *hit = *(Actor **) &sweepEnd;
+                    if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
                         u8 kind = hit->type;
 
                         switch (kind) {
@@ -6028,12 +6028,12 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
             }
             {
                 Vec sweepStart, sweepEnd;
+                Actor *hit;
 
                 AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
                 AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
 
-                if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &sweepStart, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                    Actor *hit = *(Actor **) &sweepStart;
+                if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
                     u8 kind = hit->type;
 
                     switch (kind) {
@@ -6305,12 +6305,12 @@ void UpdateJumpToFlyMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 fa
 
             {
                 Vec sweepEnd, sweepStart;
+                Actor *hit;
 
                 AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
                 AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
 
-                if (FindNodeHitBySweep(arg0, (Actor **) &sweepEnd, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                    Actor *hit = *(Actor **) &sweepEnd;
+                if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
                     u8 kind = hit->type;
 
                     switch (kind) {
