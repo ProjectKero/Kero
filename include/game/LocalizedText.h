@@ -132,4 +132,13 @@ extern char *g_hintItems26[8];
 /* The throw speed multiplier for each value of a player's +0x67 byte. */
 extern f32 g_throwSpeedScales[8];
 
+/* Landing sound ids, indexed [surface class * 5 + planet]; -1 is silent. */
+extern s16 g_landingSurfaceSfxIds[15];
+
+/* Frog-in sound ids, indexed by planet. */
+extern s16 g_frogInSfxIds[5];
+
+/* Each character part's animation channel, indexed by part id; 0xFF has none. */
+extern u8 g_characterPartAnims[24];
+
 #endif

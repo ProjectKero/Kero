@@ -30,4 +30,6 @@ BOOL BindTextureFromNestedActorExtraDataField0x32_2(Actor *node, void *item);
 void TickActorCode11(Scene *scene, Actor *actor);
 Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d);
 
+extern ActorCode11Config g_actorCode11Config;
+
 #endif

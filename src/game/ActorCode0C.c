@@ -24,17 +24,6 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ActorMovement.h"
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
-
-/* Not yet decompiled (still an auto blob) - real 18-entry sub-state
- * dispatch handler for state 17 (TickSnake's switch). */
-/* Not yet decompiled (still an auto blob) - real sub-state handler for
- * state 12. */
-
 #include "game/OctreeCollision.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/KeroVM.h"
@@ -109,8 +98,8 @@ void *InitSnake(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
     sub->state.state = 0;
     sub->state.target = arg0;
     sub->state.eventIndex = arg2;
-    sub->state.unk18 = farg0;
-    sub->state.unk1C = farg1;
+    sub->state.launchAimX = farg0;
+    sub->state.launchAimZ = farg1;
     sub->state.launchSpeed = 3.0f;
     sub->state.launchLift = -1.0f;
     sub->state.home.x = ((Actor *) arg0)->pos.x;
@@ -360,57 +349,42 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 92.01% (fuzzy)
+ * @note Match: 97.16% (fuzzy)
  *
  * Tick callback of the snake (actor code 0xC): it bites a frog that comes
  * near (sounds 0x170/0x171), holds it at its mouth while the player shakes the
  * C stick (state 6: up to 5 rounds of the input check), then lets it go with
- * a launch (state 9), counting one more escape toward Bottle Cap #21 "Snake".
+ * a launch toward (launchAimX, launchAimZ) (state 9), counting one more
+ * escape toward Bottle Cap #21 "Snake".
  *
- * Real 18-state sub-state dispatcher, driven by `arg1->unk74` (referred
- * to below as `sub`, real struct shape not independently confirmed):
- * dispatches on `sub[0x1C]` (0-17, the switch table's 18 entries) unless `sub[0x1D]`
- * is already set. Every state transitions by writing a new value to
- * `sub[0x1C]`; most states gate on `g_levelData->unk294` (the active
- * player/actor, same field used throughout the AttractMode/StrokePlay
- * clusters) being NULL or non-NULL and on `g_levelData->unk4`'s 0x800/
- * 0x820 flag bits. Several states (3/4/9) compute a 2D XZ-plane distance
- * via the standard 3-iteration high-precision paired-single
- * `ps_rsqrte`+Newton-Raphson-refine idiom (same `kRsqrtNRCoeffs`
- * coefficients as game/Vec3NormalizeH.c/game/ComputeDistanceHelpers.c,
- * but refined 3 times here instead of those files' single-iteration
- * fast form) to gate a state transition or to build a normalized
- * direction vector for `SwitchAnimChannel`. Always finishes by advancing the
- * shared keyframe-animation sub-record via `AdvanceAnimTimerAndEvaluate(sub+8, arg0->4)`
- * (real signature/behavior: game/AdvanceAnimTimerAndEvaluate.c) and clearing
- * `sub[3]`; if `sub[5]` is set, also forces the active actor's own
- * `+0x74->0x7A` byte to 8 (the same "animation kind" field
- * game/UpdateSuddenDeathThrowResult.c's own caption dispatch
- * reads/writes).
+ * Runs the SnakeState sub-state machine (`st->state`, 0-17) unless
+ * `st->field01` is set. Most states gate on the level's player being
+ * present and on `g_levelData->flags`' 0x800/0x820 bits; the idle states
+ * (13-16) put the target back at `home`, hidden, as soon as a player
+ * appears. States 3, 4 and 9 measure the XZ distance or direction between
+ * the player and the target (or the launch aim) with FastSqrt and
+ * FastInvSqrt. State 6 records, for each round, whether the bite
+ * animation's time reached 750 (SetConfigStateWord(round * 2 + reached)).
+ * States 12 and 17 are TickPieceBurstWait and SpawnPieceBurst.
  *
- * `arg0` supplies only one field here (`arg0->4`, a per-frame delta
- * used both as the case-3/case-15 position-integration step and as
- * the final `AdvanceAnimTimerAndEvaluate` delta) - real struct shape not confirmed.
- * `TickPieceBurstWait`/`SpawnPieceBurst` (states 12/17, called with `sub+0x1C`)
- * are separate, still-undecompiled functions physically packed into
- * the same dtk auto blob as this one; not touched by this pass.
+ * Always finishes by advancing the target's animation by the frame's
+ * `frameDt` and clearing `st->field03`; while `st->field05` is set the
+ * player is held in pose 8.
  *
- * Confirmed via m2c (build/GKREB2/asm/auto_01_8004ADBC_text.s +
- * game/sweep_data/sweep_data_80167448.c's own jump-table data) plus
- * ground-truth disasm of the 3 paired-single blocks m2c can't decode.
+ * NonMatching: `st` and the per-state `rec` take r30/r31 the other way
+ * round throughout, and state 6's configuration index is loaded one
+ * instruction later than in retail.
  */
 s32 TickSnake(Scene *arg0, Actor *arg1) {
     SnakeExtraData *sub = arg1->extraData;
     SnakeState *st = &sub->state;
 
-    if (sub->state.field01 == 0) {
+    if (st->field01 == 0) {
         switch (st->state) {
         case 0: {
             Actor *rec = st->target;
             if (g_levelData->player == NULL) {
-                rec->pos.x = (f32) arg1->pos.x;
-                rec->pos.y = (f32) arg1->pos.y;
-                rec->pos.z = (f32) arg1->pos.z;
+                rec->pos = arg1->pos;
                 {
                     f32 adjusted;
                     if (FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &adjusted) != 0) {
@@ -447,9 +421,10 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             SpawnPieceBurst(arg0, arg1, st);
             break;
         case 2: {
-            RenderSlotExtraData *obj = st->target->extraData;
+            Actor *rec = st->target;
+            RenderSlotExtraData *obj = rec->extraData;
             if (obj->flags & RENDER_SLOT_ANIM_DONE) {
-                SwitchAnimChannel(NULL, 0);
+                SwitchAnimChannel(rec, 0);
                 obj->flags &= ~RENDER_SLOT_ANIM_HOLD;
                 st->state = 3U;
                 StartKeroFiberAt(g_scene->vm, st->eventIndex, arg1, (void *) 2);
@@ -460,7 +435,9 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             Actor *rec = st->target;
             f32 dt = arg0->frameDt;
             Actor *actor = g_levelData->player;
-            register f32 dist;
+            f32 dx;
+            f32 dz;
+            f32 dist;
 
             rec->pos.x = (f32) ((rec->rot[2].x * dt) + rec->pos.x);
             {
@@ -474,46 +451,9 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 }
             }
 
-            /* Real Gekko paired-single 3-iteration high-precision rsqrt
-             * idiom, hand-transcribed from disasm (m2c cannot decode
-             * ps_rsqrte/ps_muls1) - computes the XZ-plane distance
-             * between `actor` and `rec`. */
-            {
-                register f32 ps_dz, ps_dx, ps_coef, ps_distsq, ps_inv, ps_tmp;
-                register const f32 *pNRCoef = kRsqrtNRCoeffs;
-                register f32 *pActorZ = (f32 *) ((u8 *) actor + 0x40);
-                register f32 *pRecZ = (f32 *) ((u8 *) rec + 0x40);
-                register f32 *pActorX = (f32 *) (&actor->pos);
-                register f32 *pRecX = (f32 *) (&rec->pos);
-#ifdef __MWERKS__ // clang-format off
-                ASM {
-                    lfs      ps_dz, 0(pActorZ)
-                    lfs      ps_tmp, 0(pRecZ)
-                    fsubs    ps_dz, ps_dz, ps_tmp
-                    lfs      ps_dx, 0(pActorX)
-                    lfs      ps_tmp, 0(pRecX)
-                    fsubs    ps_dx, ps_dx, ps_tmp
-                    psq_l    ps_coef, 0(pNRCoef), 0, 0
-                    fmuls    ps_tmp, ps_dz, ps_dz
-                    fmadds   ps_distsq, ps_dx, ps_dx, ps_tmp
-                    ps_rsqrte ps_inv, ps_distsq
-                    fmuls    ps_tmp, ps_inv, ps_inv
-                    ps_muls1 ps_inv, ps_inv, ps_coef
-                    fnmsubs  ps_tmp, ps_tmp, ps_distsq, ps_coef
-                    fmuls    ps_inv, ps_tmp, ps_inv
-                    fmuls    ps_tmp, ps_inv, ps_inv
-                    ps_muls1 ps_inv, ps_inv, ps_coef
-                    fnmsubs  ps_tmp, ps_tmp, ps_distsq, ps_coef
-                    fmuls    ps_inv, ps_tmp, ps_inv
-                    fmuls    ps_tmp, ps_inv, ps_inv
-                    ps_muls1 ps_inv, ps_inv, ps_coef
-                    fnmsubs  ps_tmp, ps_tmp, ps_distsq, ps_coef
-                    fmuls    ps_tmp, ps_tmp, ps_inv
-                    fmuls    ps_tmp, ps_tmp, ps_distsq
-                    fmr      dist, ps_tmp
-                }
-#endif // clang-format on
-            }
+            dz = actor->pos.z - rec->pos.z;
+            dx = actor->pos.x - rec->pos.x;
+            dist = FastSqrt(dx * dx + dz * dz);
 
             if (dist <= 1.0f) {
                 s32 *flags;
@@ -529,70 +469,26 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             Actor *rec = st->target;
             Actor *actor = g_levelData->player;
             if (((RenderSlotExtraData *) rec->extraData)->animTime >= 0x258U) {
-                register f32 dxN, dzN;
+                f32 dx;
+                f32 dz;
+                f32 inv;
 
-                /* Same 3-iteration rsqrt idiom as case 3 above, computing
-                 * a normalized (actor - rec) XZ direction instead of a
-                 * plain distance. Real store destination is `actor`
-                 * (confirmed via disasm - r3 stays live from the initial
-                 * `lfs f1, 0x40(r3)` load through every store below),
-                 * NOT `rec`. */
-                {
-                    register f32 ps_dz, ps_dx, ps_coef, ps_distsq, ps_inv, ps_tmp;
-                    register const f32 *pNRCoef = kRsqrtNRCoeffs;
-                    register f32 *pActorZ = (f32 *) ((u8 *) actor + 0x40);
-                    register f32 *pRecZ = (f32 *) ((u8 *) rec + 0x40);
-                    register f32 *pActorX = (f32 *) (&actor->pos);
-                    register f32 *pRecX = (f32 *) (&rec->pos);
-#ifdef __MWERKS__ // clang-format off
-                    ASM {
-                        lfs      ps_dz, 0(pActorZ)
-                        lfs      ps_tmp, 0(pRecZ)
-                        fsubs    ps_dz, ps_dz, ps_tmp
-                        lfs      ps_dx, 0(pActorX)
-                        lfs      ps_tmp, 0(pRecX)
-                        fsubs    ps_dx, ps_dx, ps_tmp
-                        psq_l    ps_coef, 0(pNRCoef), 0, 0
-                        fmuls    ps_tmp, ps_dz, ps_dz
-                        fmadds   ps_distsq, ps_dx, ps_dx, ps_tmp
-                        ps_rsqrte ps_inv, ps_distsq
-                        fmuls    ps_tmp, ps_inv, ps_inv
-                        ps_muls1 ps_inv, ps_inv, ps_coef
-                        fnmsubs  ps_tmp, ps_tmp, ps_distsq, ps_coef
-                        fmuls    ps_inv, ps_tmp, ps_inv
-                        fmuls    ps_tmp, ps_inv, ps_inv
-                        ps_muls1 ps_inv, ps_inv, ps_coef
-                        fnmsubs  ps_tmp, ps_tmp, ps_distsq, ps_coef
-                        fmuls    ps_inv, ps_tmp, ps_inv
-                        fmuls    ps_tmp, ps_inv, ps_inv
-                        ps_muls1 ps_inv, ps_inv, ps_coef
-                        fnmsubs  ps_tmp, ps_tmp, ps_distsq, ps_coef
-                        fmuls    ps_tmp, ps_tmp, ps_inv
-                        fmuls    ps_dx, ps_dx, ps_tmp
-                        fmuls    ps_dz, ps_dz, ps_tmp
-                        fmr      dxN, ps_dx
-                        fmr      dzN, ps_dz
-                    }
-#endif // clang-format on
-                }
+                dz = actor->pos.z - rec->pos.z;
+                dx = actor->pos.x - rec->pos.x;
+                inv = FastInvSqrt(dx * dx + dz * dz);
+                dx *= inv;
+                dz *= inv;
 
-                actor->rot[0].x = dxN;
+                actor->rot[0].x = dx;
                 actor->rot[0].y = (f32) 0.0f;
-                actor->rot[0].z = dzN;
+                actor->rot[0].z = dz;
                 actor->rot[1].x = (f32) 0.0f;
                 actor->rot[1].y = (f32) 1.0f;
                 actor->rot[1].z = (f32) 0.0f;
-                actor->rot[2].x = (f32) -dzN;
+                actor->rot[2].x = (f32) -dz;
                 actor->rot[2].y = (f32) 0.0f;
-                actor->rot[2].z = dxN;
+                actor->rot[2].z = dx;
                 SwitchAnimChannel(actor, 0x10);
-                /* Retail loads 20.0f (20.0f, confirmed via
-                 * ground-truth disasm) into f1 right before this call - a
-                 * real, threaded 3rd argument, not dead: it survives
-                 * untouched through PlaySfxAtPositionB/
-                 * PlaySfxAtPosition's own transparent-forwarding bodies
-                 * down to AddEmitter's real float parameter (see
-                 * game/InvokeMarkerCallbackA.c). */
                 PlaySfxAtPositionB(0x170, &rec->pos, 20.0f);
                 st->sfxEmitter = NULL;
                 st->field02 = 0U;
@@ -607,9 +503,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             u16 idx = 0;
             Vec pos;
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
-            actor->pos.x = pos.x;
-            actor->pos.y = pos.y;
-            actor->pos.z = pos.z;
+            actor->pos = pos;
             if (*(s32 *) rec->extraData & 0x80000000) {
                 st->sfxEmitter = SpawnSfxEmitterActor(0x171, rec, 20.0f);
                 st->counter = 0U;
@@ -626,15 +520,13 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             Vec pos;
             RenderSlotExtraData *obj;
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
-            actor->pos.x = pos.x;
-            actor->pos.y = pos.y;
-            actor->pos.z = pos.z;
+            actor->pos = pos;
             obj = rec->extraData;
             if ((u8) st->field02 == 0) {
                 s32 tblIdx = obj->animTime;
                 u8 slot = st->counter;
                 s32 wordIdx = slot * 2;
-                SetConfigStateWord(g_configStateIndex, wordIdx + ((u32) tblIdx < 750U));
+                SetConfigStateWord((s8) g_configStateIndex, wordIdx + ((u32) tblIdx >= 750U));
             }
             if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 if ((u8) st->field02 == 0) {
@@ -661,59 +553,22 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             u16 idx = 0;
             Vec pos;
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
-            actor->pos.x = pos.x;
-            actor->pos.y = pos.y;
-            actor->pos.z = pos.z;
+            actor->pos = pos;
             if (((RenderSlotExtraData *) rec->extraData)->animTime >= 0xFAU) {
                 MotionSweep *dst = ((RenderSlotExtraData *) actor->extraData)->sweep;
-                register f32 dxN, dzN;
+                f32 dx;
+                f32 dz;
+                f32 inv;
 
-                /* Same 3-iteration rsqrt idiom as case 3/4 above,
-                 * normalized (st - actor) XZ direction - note the
-                 * operand order is reversed vs. case 3/4 (st minus
-                 * actor here, actor minus rec there). */
-                {
-                    register f32 ps_dz, ps_dx, ps_coef, ps_distsq, ps_inv, ps_tmp;
-                    register const f32 *pNRCoef = kRsqrtNRCoeffs;
-                    register f32 *pSpZ = (f32 *) ((u8 *) st + 0x1C);
-                    register f32 *pActorZ = (f32 *) ((u8 *) actor + 0x40);
-                    register f32 *pSpX = (f32 *) ((u8 *) st + 0x18);
-                    register f32 *pActorX = (f32 *) (&actor->pos);
-#ifdef __MWERKS__ // clang-format off
-                    ASM {
-                        lfs      ps_dz, 0(pSpZ)
-                        lfs      ps_tmp, 0(pActorZ)
-                        fsubs    ps_dz, ps_dz, ps_tmp
-                        lfs      ps_dx, 0(pSpX)
-                        lfs      ps_tmp, 0(pActorX)
-                        fsubs    ps_dx, ps_dx, ps_tmp
-                        psq_l    ps_coef, 0(pNRCoef), 0, 0
-                        fmuls    ps_tmp, ps_dz, ps_dz
-                        fmadds   ps_distsq, ps_dx, ps_dx, ps_tmp
-                        ps_rsqrte ps_inv, ps_distsq
-                        fmuls    ps_tmp, ps_inv, ps_inv
-                        ps_muls1 ps_inv, ps_inv, ps_coef
-                        fnmsubs  ps_tmp, ps_tmp, ps_distsq, ps_coef
-                        fmuls    ps_inv, ps_tmp, ps_inv
-                        fmuls    ps_tmp, ps_inv, ps_inv
-                        ps_muls1 ps_inv, ps_inv, ps_coef
-                        fnmsubs  ps_tmp, ps_tmp, ps_distsq, ps_coef
-                        fmuls    ps_inv, ps_tmp, ps_inv
-                        fmuls    ps_tmp, ps_inv, ps_inv
-                        ps_muls1 ps_inv, ps_inv, ps_coef
-                        fnmsubs  ps_tmp, ps_tmp, ps_distsq, ps_coef
-                        fmuls    ps_tmp, ps_tmp, ps_inv
-                        fmuls    ps_dx, ps_dx, ps_tmp
-                        fmuls    ps_dz, ps_dz, ps_tmp
-                        fmr      dxN, ps_dx
-                        fmr      dzN, ps_dz
-                    }
-#endif // clang-format on
-                }
+                dz = st->launchAimZ - actor->pos.z;
+                dx = st->launchAimX - actor->pos.x;
+                inv = FastInvSqrt(dx * dx + dz * dz);
+                dx *= inv;
+                dz *= inv;
 
-                dst->anchor.x = dxN;
+                dst->anchor.x = dx;
                 dst->anchor.y = (f32) 0.0f;
-                dst->anchor.z = dzN;
+                dst->anchor.z = dz;
                 ResetWalkerForLaunch(actor, 0, st->launchSpeed, st->launchLift);
                 st->field05 = 0U;
                 {
@@ -736,9 +591,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             u16 idx = 0;
             Vec pos;
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
-            actor->pos.x = pos.x;
-            actor->pos.y = pos.y;
-            actor->pos.z = pos.z;
+            actor->pos = pos;
             if (*(s32 *) rec->extraData & 0x80000000) {
                 SwitchAnimChannel(rec, 6);
                 st->state = 0xBU;
@@ -748,7 +601,8 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
         }
         case 11: {
             Actor *rec = st->target;
-            if ((g_levelData->player == NULL) && (*(s32 *) rec->extraData & 0x80000000)) {
+            RenderSlotExtraData *obj = rec->extraData;
+            if ((g_levelData->player == NULL) && (obj->flags & RENDER_SLOT_ANIM_DONE)) {
                 rec->pos.x = (f32) st->home.x;
                 rec->pos.y = (f32) st->home.y;
                 rec->pos.z = (f32) st->home.z;
@@ -763,6 +617,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             break;
         case 13: {
             Actor *rec = st->target;
+            RenderSlotExtraData *obj = rec->extraData;
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
                 rec->pos.x = (f32) st->home.x;
                 rec->pos.y = (f32) st->home.y;
@@ -770,7 +625,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
                 rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->state = 0U;
-            } else if (*(s32 *) rec->extraData & 0x80000000) {
+            } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->timer = (f32) ((20.0f * MTRandomFloat()) + 15.0f);
                 st->state = 0xCU;
@@ -779,6 +634,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
         }
         case 14: {
             Actor *rec = st->target;
+            RenderSlotExtraData *obj = rec->extraData;
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
                 rec->pos.x = (f32) st->home.x;
                 rec->pos.y = (f32) st->home.y;
@@ -786,7 +642,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
                 rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->state = 0U;
-            } else if (*(s32 *) rec->extraData & 0x80000000) {
+            } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 SwitchAnimChannel(rec, 0);
                 st->counter = 0U;
                 st->state = 0xFU;
@@ -805,9 +661,8 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->state = 0U;
             } else {
-                f32 vz = 0.5f * rec->rot[2].z;
-                rec->pos.x = (f32) ((0.5f * rec->rot[2].x * dt) + rec->pos.x);
-                rec->pos.z = (f32) ((vz * dt) + rec->pos.z);
+                rec->pos.x = 0.5f * rec->rot[2].x * dt + rec->pos.x;
+                rec->pos.z = 0.5f * rec->rot[2].z * dt + rec->pos.z;
                 FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
                 if (*flags & 0x80000000) {
                     u8 count;
@@ -826,6 +681,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
         }
         case 16: {
             Actor *rec = st->target;
+            RenderSlotExtraData *obj = rec->extraData;
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
                 rec->pos.x = (f32) st->home.x;
                 rec->pos.y = (f32) st->home.y;
@@ -833,7 +689,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
                 rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->state = 0U;
-            } else if (*(s32 *) rec->extraData & 0x80000000) {
+            } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->timer = (f32) ((20.0f * MTRandomFloat()) + 15.0f);
                 st->state = 0xCU;

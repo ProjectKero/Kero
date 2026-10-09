@@ -6,6 +6,7 @@
 #include "game/CardWorkerState.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/CardFileRecordScan.h"
+#include "game/CardWorkerThread.h"
 
 #define TRUNC(n, a) (((u32) (n)) & ~((a) - 1))
 

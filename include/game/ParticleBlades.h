@@ -13,8 +13,8 @@ s32 SetActorTexturedBlendState(void *ctx);
 
 void GetInverseViewRotation(void *arg0, void *arg1, Mtx44 mtx);
 
-/* The particle quads' texture-coordinate tables: 8-byte rows (left and right
+/* The particle quads' texture-coordinate tables: rows of four s16 (left and right
  * texture coordinates, then top and bottom), picked by a task's `vertexArray`. */
-extern u8 g_ringUvRows[];
+extern s16 g_ringUvRows[38][4];
 
 #endif

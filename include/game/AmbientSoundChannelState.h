@@ -46,8 +46,5 @@ typedef struct AmbientSoundChannelState {
                                 * ALL 8 slots (real hardware channel indices 0-7) */
 } AmbientSoundChannelState;
 
-/* Real global (.bss, 0x40 bytes = 8 slots * sizeof(AmbientSoundChannelState)).
- * Real storage/definition lives in game/DolphinRuntimeState.c. */
-extern AmbientSoundChannelState g_ambientSoundChannelState[8];
 
 #endif

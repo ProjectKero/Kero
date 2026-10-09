@@ -6,6 +6,8 @@
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
 
+ConfigState g_configState;
+
 u8 g_configStateIndex = 0xFF;
 
 /**

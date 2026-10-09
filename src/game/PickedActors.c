@@ -43,6 +43,8 @@
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
+Actor *g_candidateActors[30];
+
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 s32 g_pickedLoadCount[2];
 s32 g_pickedCount;
@@ -53,18 +55,12 @@ Actor *g_currentSpiderweb;
 s32 g_pickedActorsSettled;
 
 
-
 /* Real names/values confirmed via direct retail .sdata2 byte reads (same
  * method as game/InitActorCollisionShapeAndLevelExitCallback.c's own
  * pooled-constant block). Referencing these instead of bare literals
  * closes the relocation-name gap against retail's own real symbols with
  * no byte/instruction change - see kero-register-tiebreak's
  * anonymous-vs-named pooled constant note. */
-
-
-
-
-
 
 
 /* A per-point "fan" index triple - unconfirmed real purpose beyond the
@@ -94,8 +90,6 @@ typedef struct {
 } QuadIndexPair;
 
 static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *web);
-
-
 
 
 static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *web);
@@ -923,11 +917,6 @@ void SetSpiderwebSpokeDepth(SpiderwebExtraData *web, ShapeRecord *shape, s32 spo
  * note: referencing these instead of literal 1.0f/0.0f/etc. closes the
  * relocation-name gap against retail's own real .sdata2 symbols with no
  * byte/instruction change. */
-
-
-
-
-
 
 
 /**

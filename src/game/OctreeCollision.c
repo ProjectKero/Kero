@@ -13,6 +13,8 @@
 #include "game/fabsf.h"
 #include <float.h>
 
+Plane g_octreeHitPlane;
+
 /* The two axes a face is projected onto when its normal's largest
  * component is along axis i: sAxisPairs[i]. A face whose normal points
  * down that axis uses the pair swapped, keeping the winding. */
@@ -974,7 +976,7 @@ BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32
 /**
  * @note Address: 0x800C74C8
  * @note Size: 0x574
- * @note Match: 92.38% (fuzzy)
+ * @note Match: 92.41% (fuzzy)
  *
  * For every face of leaf `node` the query's sphere moves toward and ends
  * up penetrating (its end point within `radius` of the face's plane, and
@@ -997,7 +999,6 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
         for (i = 0; i < count; i++, face++) {
             f32 approach = DotVec(&face->plane.normal, &query->move);
             f32 dist;
-            f32 depth;
             f32 u, v, w;
             OctreeVertex *vertices;
             Vec *v0, *v1, *v2;
@@ -1010,10 +1011,10 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
             if (dist < 0.0f) {
                 continue;
             }
-            if (!(dist + approach < query->radius)) {
+            if (!(approach + dist < query->radius)) {
                 continue;
             }
-            depth = dist + approach;
+            dist += approach;
             vertices = node->vertices;
             v0 = &vertices[face->vtxIndex[0]].pos;
             v1 = &vertices[face->vtxIndex[1]].pos;
@@ -1021,7 +1022,7 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
             SubVec(&p, &query->end, v0);
             SubVec(&e1, v1, v0);
             SubVec(&e2, v2, v0);
-            ScaleAddVec(&p, &face->plane.normal, -depth, &p);
+            ScaleAddVec(&p, &face->plane.normal, -dist, &p);
             GetBarycentric(&p, &e1, &e2, &u, &v);
             if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f) {
                 continue;
@@ -1031,7 +1032,7 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
                 continue;
             }
             hits++;
-            ScaleAddVec(&query->push, &face->plane.normal, query->radius - depth, &query->push);
+            ScaleAddVec(&query->push, &face->plane.normal, query->radius - dist, &query->push);
         }
     }
 
@@ -1041,7 +1042,6 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
         for (i = 0; i < count; i++, face++) {
             f32 approach = DotVec(&face->plane.normal, &query->move);
             f32 dist;
-            f32 depth;
             f32 u, v, w;
             OctreeVertex *vertices;
             Vec *v0, *v1, *v2, *v3;
@@ -1054,10 +1054,10 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
             if (dist < 0.0f) {
                 continue;
             }
-            if (!(dist + approach < query->radius)) {
+            if (!(approach + dist < query->radius)) {
                 continue;
             }
-            depth = dist + approach;
+            dist += approach;
             vertices = node->vertices;
             v0 = &vertices[face->vtxIndex[0]].pos;
             v1 = &vertices[face->vtxIndex[1]].pos;
@@ -1066,7 +1066,7 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
             SubVec(&p, &query->end, v0);
             SubVec(&e1, v1, v0);
             SubVec(&e2, v3, v0);
-            ScaleAddVec(&p, &face->plane.normal, -depth, &p);
+            ScaleAddVec(&p, &face->plane.normal, -dist, &p);
             GetBarycentric(&p, &e1, &e2, &u, &v);
             w = 1.0f - (u + v);
             if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f || w < 0.0f || w > 1.0f) {
@@ -1084,7 +1084,7 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
                 }
             }
             hits++;
-            ScaleAddVec(&query->push, &face->plane.normal, query->radius - depth, &query->push);
+            ScaleAddVec(&query->push, &face->plane.normal, query->radius - dist, &query->push);
         }
     }
     return hits;

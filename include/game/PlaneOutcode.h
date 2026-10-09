@@ -4,12 +4,12 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
-/* A single clip plane: nx*x + ny*y + nz*z + d. Tightly packed, stride
- * confirmed 0x10 bytes (ComputePointPlaneOutcode.c's own real disasm
- * advances its plane pointer by exactly 0x10 per iteration). */
+/* A single clip plane: nx*x + ny*y + nz*z + d, 0x10 bytes and kept 16-byte
+ * aligned (a local Plane sits on a 16-byte boundary of the realigned frame,
+ * as in TestSphereVsOrientedBoxNode). */
 typedef struct Plane {
     Vec normal;
     f32 d;
-} Plane;
+} Plane __attribute__((aligned(16)));
 
 #endif

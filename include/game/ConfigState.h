@@ -70,4 +70,6 @@ void ResetConfigState(s32 a, s32 b);
  * init passes nothing, so the parameter list is left unspecified. */
 void ClearConfigStateHead(void);
 
+extern ConfigState g_configState;
+
 #endif

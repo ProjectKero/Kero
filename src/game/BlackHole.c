@@ -34,6 +34,8 @@
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 
+PairedTimedEventLogs g_pairedTimedEventLogs;
+
 /**
  * @note Address: 0x800776E8
  * @note Size: 0x130

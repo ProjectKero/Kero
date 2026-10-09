@@ -156,7 +156,6 @@ typedef struct SaveDataBuffer {
     SaveSlotData slots[4]; /* +0x18 */
 } SaveDataBuffer;
 
-extern SaveDataBuffer g_saveDataBuffer;
 
 /* The active save slot: this pointer is
  * `&g_saveDataBuffer + N*0x100 + 0x18` (N = the selected Memory Card save

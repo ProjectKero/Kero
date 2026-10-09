@@ -4,6 +4,7 @@
 #include "doom/z_zone.h"
 #include "game/SoundSystem.h"
 #include "game/InitSoundBankAndAmbientChannels.h"
+#include "game/AmbientSoundChannel.h"
 
 /**
  * @note Address: 0x800CCF94

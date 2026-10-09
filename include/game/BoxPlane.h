@@ -5,11 +5,13 @@
 #include <dolphin/mtx.h>
 
 /* One face of a node's local bounding box: a unit axis normal and the signed
- * distance term, `dot(normal, p) + dist`. */
+ * distance term, `dot(normal, p) + dist`. Kept 16-byte aligned, which puts
+ * g_nodeInsidePlanes on a 16-byte boundary after the 8 bytes of padding that
+ * start this unit's .data. */
 typedef struct BoxPlane {
     Vec normal;
     f32 dist;
-} BoxPlane;
+} BoxPlane __attribute__((aligned(16)));
 
 /* The six faces in the order +X, -Z, -X, +Z, -Y, +Y with inward normals: the
  * distance of a point is positive inside the box. Shared scratch: each user

@@ -27,10 +27,11 @@ typedef struct WeightedRollTables {
     u8 unk230[8]; /* 0x230: [0] is tables[9].ranges[16].start */
 } WeightedRollTables;
 
-extern WeightedRollTables g_weightedRollTables;
 s32 RollWeightedTable(s32 table);
 void AddWeightedRollOutcome(s32 table, s32 outcome, s32 weight);
 void ClearWeightedRollTables(void);
 void EmptyOp348Body(void);
+
+extern WeightedRollTables g_weightedRollTables;
 
 #endif

@@ -12,7 +12,7 @@ Sections:
 	.sbss2      type:bss align:8
 
 game/DolphinRuntimeState.c:
-	.bss        start:0x802624E0 end:0x80269E80
+	.bss        start:0x802624E0 end:0x802634D8
 
 game/FormatLangSuffixedFilename.c:
 	.text       start:0x800056C0 end:0x80005724
@@ -102,6 +102,7 @@ game/Motion.c:
 
 game/MotionNodeOps.c:
 	.text       start:0x8003268C end:0x80032EF8
+	.bss        start:0x802634D8 end:0x802634FC
 	.sdata2     start:0x8029D060 end:0x8029D088
 
 game/Slimy.c:
@@ -150,6 +151,7 @@ game/InitCtxSubtypeAndAllocExtraData.c:
 
 game/ProjectileSweep.c:
 	.text       start:0x8003E8FC end:0x80041B08
+	.bss        start:0x80263500 end:0x802639C0
 	.sdata2     start:0x8029D278 end:0x8029D2C8
 
 game/Smushy.c:
@@ -203,6 +205,7 @@ game/ActorCode0C.c:
 game/FrogLauncher.c:
 	.text       start:0x8004C3F4 end:0x8004D254
 	.data       start:0x80168888 end:0x801688D8
+	.bss        start:0x802639C0 end:0x80263AF0
 	.sdata2     start:0x8029D500 end:0x8029D548
 
 game/SetActorExtraDataVec3Field0x54.c:
@@ -234,6 +237,7 @@ game/DecalDraws.c:
 
 game/ActorCode11.c:
 	.text       start:0x8004EA90 end:0x8004F678
+	.bss        start:0x80263AF0 end:0x80263B28
 	.sdata2     start:0x8029D5B0 end:0x8029D5F0
 
 game/LocalizedText.c:
@@ -328,6 +332,7 @@ game/Chomp.c:
 
 game/TimedEventPhaseLog.c:
 	.text       start:0x8005ACE4 end:0x8005AE28
+	.bss        start:0x80263B28 end:0x80263C38
 
 game/Bomb.c:
 	.text       start:0x8005AE28 end:0x8005B45C
@@ -350,10 +355,12 @@ game/BubbleGhost.c:
 
 game/TimedEventLog.c:
 	.text       start:0x80060DE8 end:0x80060F38
+	.bss        start:0x80263C38 end:0x80263D50
 
 game/BillboardNumberActor.c:
 	.text       start:0x80060F38 end:0x800628AC
 	.data       start:0x8016B3E0 end:0x8016B678
+	.bss        start:0x80263D50 end:0x80263D90
 	.sbss       start:0x8029C0C8 end:0x8029C0D0
 	.sdata2     start:0x8029DC38 end:0x8029DC68
 
@@ -395,6 +402,7 @@ game/AccumulateLevelTickAndCStickDelta.c:
 
 game/ConfigState.c:
 	.text       start:0x80066E18 end:0x80066F40
+	.bss        start:0x80263D90 end:0x80263DA8
 	.sdata      start:0x8029BD28 end:0x8029BD30
 
 game/TickFrozo.c:
@@ -453,6 +461,7 @@ game/ClearStepTracker.c:
 game/DrawTimingCountdown.c:
 	.text       start:0x8006DEA4 end:0x8006E1CC
 	.data       start:0x8016C348 end:0x8016C378
+	.bss        start:0x80263DA8 end:0x80263DB8
 
 game/FontBindingDesc.c:
 	.data       start:0x8016C378 end:0x8016C3C0
@@ -503,6 +512,7 @@ game/Gashapon.c:
 
 game/Mountaintop.c:
 	.text       start:0x80073530 end:0x80074144
+	.bss        start:0x80263DB8 end:0x80263DC8
 	.sdata      start:0x8029BD48 end:0x8029BD50
 	.sdata2     start:0x8029E0E0 end:0x8029E110
 
@@ -514,6 +524,7 @@ game/InitMountaintop.c:
 
 game/Target.c:
 	.text       start:0x800742EC end:0x800747FC
+	.bss        start:0x80263DC8 end:0x80263E18
 	.sdata2     start:0x8029E110 end:0x8029E128
 
 game/FrogRosterTableJapanese.c:
@@ -548,10 +559,12 @@ game/SeedPreviewTransitionParams.c:
 game/BlackHole.c:
 	.text       start:0x80076994 end:0x80077818
 	.data       start:0x8016CCF0 end:0x8016CD18
+	.bss        start:0x80263E18 end:0x80263EA0
 	.sdata2     start:0x8029E258 end:0x8029E290
 
 game/MeteorCrater.c:
 	.text       start:0x80077818 end:0x800786C8
+	.bss        start:0x80263EA0 end:0x80263EC4
 	.sdata2     start:0x8029E290 end:0x8029E2D8
 
 game/Ufo.c:
@@ -597,10 +610,12 @@ game/SetMysterySpacePrize.c:
 
 game/SpawnGimmickModels.c:
 	.text       start:0x8007D358 end:0x8007D5A8
+	.bss        start:0x80263EC8 end:0x80263F10
 	.sdata2     start:0x8029E3C0 end:0x8029E3C8
 
 game/WeightedRollTable.c:
 	.text       start:0x8007D5A8 end:0x8007D6CC
+	.bss        start:0x80263F10 end:0x80264148
 
 game/VsSetupState.c:
 	.text       start:0x8007D6CC end:0x8007D718
@@ -653,11 +668,13 @@ game/CompareLevelTransitionParamRecords.c:
 
 game/PickedActors.c:
 	.text       start:0x800851B8 end:0x800867B0
+	.bss        start:0x80264148 end:0x802641C0
 	.sbss       start:0x8029C110 end:0x8029C138
 	.sdata2     start:0x8029E578 end:0x8029E5D8
 
 game/BubblePost.c:
 	.text       start:0x800867B0 end:0x8008699C
+	.bss        start:0x802641C0 end:0x802641D8
 	.sdata2     start:0x8029E5D8 end:0x8029E5E8
 
 game/InitBubblePost.c:
@@ -685,6 +702,7 @@ game/BindSwitchFirstTexture.c:
 
 game/Switch.c:
 	.text       start:0x800879C0 end:0x80088098
+	.bss        start:0x802641D8 end:0x80264280
 	.sdata2     start:0x8029E610 end:0x8029E628
 
 game/ResetSwitchList.c:
@@ -800,6 +818,7 @@ game/SaveSlotSelect.c:
 	.text       start:0x80099F2C end:0x8009DB04
 	.rodata     start:0x8014C840 end:0x8014C898
 	.data       start:0x8016EFF0 end:0x8016F3C0
+	.bss        start:0x80264280 end:0x80264698
 	.sbss       start:0x8029C168 end:0x8029C170
 	.sdata2     start:0x8029EAF0 end:0x8029EB28
 
@@ -926,6 +945,7 @@ game/AllocActorMarkerQueue.c:
 game/main.c:
 	.text       start:0x800AE2D4 end:0x800AE6E0
 	.rodata     start:0x8014C9E8 end:0x8014CA00
+	.bss        start:0x80264698 end:0x802689C0
 	.sdata2     start:0x8029ED28 end:0x8029ED38
 
 game/StartDvdDriveStatusThread.c:
@@ -940,6 +960,7 @@ game/StopCardWorkerThread.c:
 game/CardWorkerThread.c:
 	.text       start:0x800AE804 end:0x800AEC74
 	.data       start:0x8024FD18 end:0x8024FD40
+	.bss        start:0x802689C0 end:0x80268D40
 
 game/CardWorkerJobs.c:
 	.text       start:0x800AEC74 end:0x800AF1C4
@@ -968,6 +989,7 @@ game/MergeAabbTreeRecursive.c:
 game/SweepCollision.c:
 	.text       start:0x800B27CC end:0x800B7C14
 	.data       start:0x8024FD98 end:0x8024FED0
+	.bss        start:0x80268D40 end:0x80269940
 
 game/GetActorWorldBounds.c:
 	.text       start:0x800B7C14 end:0x800B7C90
@@ -1064,6 +1086,7 @@ game/ProjectActorDecal.c:
 
 game/OctreeCollision.c:
 	.text       start:0x800C711C end:0x800CB970
+	.bss        start:0x80269940 end:0x80269950
 	.sdata      start:0x8029BDE0 end:0x8029BDE8
 	.sdata2     start:0x8029F120 end:0x8029F140
 
@@ -1072,6 +1095,7 @@ game/ForwardTwoValuesHandlerCluster_800CB970.c:
 
 game/AmbientSoundChannel.c:
 	.text       start:0x800CBA54 end:0x800CBC24
+	.bss        start:0x80269950 end:0x80269990
 	.sbss       start:0x8029C1B0 end:0x8029C1B8
 
 game/ForwardToSetMusicStreamVolumeRamp.c:
@@ -1139,6 +1163,7 @@ game/SoundSystem.c:
 	.text       start:0x800CD028 end:0x800CE0F0
 	.rodata     start:0x8014CC08 end:0x8014CC30
 	.data       start:0x80251110 end:0x80251130
+	.bss        start:0x80269990 end:0x80269E68
 	.sdata2     start:0x8029F150 end:0x8029F170
 
 game/BottleCapTableItalian.c:

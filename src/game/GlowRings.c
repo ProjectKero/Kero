@@ -70,7 +70,7 @@ RingEffectData g_glowRings = {
  * NonMatching: register numbering only.
  */
 static void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
-    s16 *row = (s16 *) (g_ringUvRows + a * 8);
+    s16 *row = g_ringUvRows[a];
     u8 *top = (u8 *) &colorA;
     u8 *bottom = (u8 *) &colorB;
     f32 topY = from[0] + blend * (to[0] - from[0]);
@@ -132,7 +132,7 @@ static void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
  * mixed and the vertex math scheduled.
  */
 static void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
-    s16 *row = (s16 *) (g_ringUvRows + a * 8);
+    s16 *row = g_ringUvRows[a];
     u8 *top = (u8 *) &colorA;
     u8 *bottom = (u8 *) &colorB;
     f32 topY = from[0] + blend * (to[0] - from[0]);

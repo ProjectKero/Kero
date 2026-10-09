@@ -3,6 +3,7 @@
 #include "game/RingBufferEntryHelpers.h"
 #include "game/MountaintopExtraData.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/Mountaintop.h"
 
 /**
  * @note Address: 0x800741E8

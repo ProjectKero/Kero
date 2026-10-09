@@ -31,6 +31,9 @@
 #include <dolphin/ar.h>
 #include "dolphin/ai/InitAudioDmaQueue.h"
 
+SoundBankState g_songBankState;
+MusicStreamState g_musicStreamState;
+
 /* An all-zero direction: the emitter faces nowhere. */
 
 /* The header of an ambient track's sound data: the byte offsets of the

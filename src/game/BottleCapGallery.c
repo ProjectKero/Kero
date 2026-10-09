@@ -92,16 +92,14 @@ BottleCapGallery *g_bottleCapState;
 
 /* -5.0f threshold shared with UpdateBottleCapGallery */
 
-/* TexturedRect[0x7C]: disasm at 0x8008BA50-0x8008BAC8 and 0x8008BF10-
- * 0x8008BF80 confirms entries 0 and 1 (offset 0, 0x10) passed directly to
- * DrawQuad/DrawColoredQuad; the object's total size is an exact 0x10-byte
- * multiple, and the surrounding function's other callees (BindTextTexture,
- * SetTevPresetA/B, SetRenderOption) are the same texture/render-state
- * setup this game always pairs with drawing a TexturedRect-driven panel.
- */
-TexturedRect g_bottleCapGalleryRects[0x7c] = {
+/* The gallery background and the unlock flash overlay. */
+TexturedRect g_bottleCapGalleryBackdropRects[2] = {
     { 0, 0, 512, 480, 0, 0, 16384, 15360 },
     { 0, 0, 640, 480, 0, 0, 20480, 15360 },
+};
+
+/* The shelf panel, then one icon per bottle cap. */
+TexturedRect g_bottleCapGalleryShelfRects[0x33] = {
     { 512, 0, 640, 480, 0, 0, 4096, 15360 },
     { 43, 32, 82, 96, 4128, 0, 5376, 2048 },
     { 99, 31, 131, 95, 5376, 0, 6400, 2048 },
@@ -153,6 +151,10 @@ TexturedRect g_bottleCapGalleryRects[0x7c] = {
     { 451, 308, 491, 380, 11264, 10240, 12544, 12544 },
     { 497, 294, 553, 382, 14080, 10240, 15872, 13056 },
     { 555, 312, 603, 384, 12544, 10240, 14080, 12544 },
+};
+
+/* The selection highlight behind each bottle cap. */
+TexturedRect g_bottleCapGalleryHighlightRects[50] = {
     { 38, 28, 86, 100, 0, 0, 1536, 2304 },
     { 95, 27, 135, 99, 1536, 0, 2816, 2304 },
     { 146, 22, 202, 94, 2816, 0, 4608, 2304 },
@@ -203,9 +205,19 @@ TexturedRect g_bottleCapGalleryRects[0x7c] = {
     { 447, 304, 495, 384, 10240, 8704, 11776, 11264 },
     { 493, 290, 557, 386, 11776, 8704, 13824, 11776 },
     { 551, 308, 607, 388, 8448, 8704, 10240, 11264 },
-    { 0, 0, 128, 128, 0, 0, 16384, 16384 },
+};
+
+/* The info banner. */
+TexturedRect g_bottleCapGalleryInfoRect = { 0, 0, 128, 128, 0, 0, 16384, 16384 };
+
+/* The info banner's two corner pieces. */
+TexturedRect g_bottleCapGalleryInfoCornerRects[2] = {
     { 0, 0, 64, 64, 0, 0, 8192, 16384 },
     { 0, 0, 64, 64, 8192, 0, 16384, 16384 },
+};
+
+/* The detail panel's nine-slice frame and decorations. */
+TexturedRect g_bottleCapGalleryDetailRects[0x12] = {
     { 0, 0, 32, 56, 0, 0, 4096, 7168 },
     { 0, 0, 32, 8, 0, 7168, 4096, 8192 },
     { 0, 0, 32, 32, 0, 8192, 4096, 12288 },
@@ -382,126 +394,86 @@ void ExitBottleCapState(void) {
 /**
  * @note Address: 0x8008BEFC
  * @note Size: 0x47C
- * @note Match: 78.96% (fuzzy)
+ * @note Match: 99.49% (fuzzy)
  *
- * The Bottle Cap gallery screen's (game state 15, see game/BottleCapState.c)
- * background/chrome draw pass - called once per frame from UpdateBottleCapGallery
- * (game/UpdateBottleCapGallery.c, the gallery's own top-level per-frame update+draw
- * routine) before that function's own flash-overlay/hover-rotation/cursor-
- * pulse work. Ground-truth disasm confirmed (build/GKREB2/asm/
- * auto_01_8008AF9C_text.s):
+ * Draws the Bottle Cap gallery's background and chrome, once per frame from
+ * UpdateBottleCapGallery:
+ *  1. the background quad and the shelf panel;
+ *  2. the highlight behind the previously selected cap, pulsing between 0.65
+ *     and 1.0 of full brightness by `ctx->spin`;
+ *  3. when any cap is unlocked, the icon of every unlocked cap;
+ *  4. the selected cap's name if the save slot has it, else its tagline;
+ *  5. with `ctx->hideUi` set, the detail panel's nine-slice frame, its
+ *     decorations and the header prompt.
  *
- *  1. Draws a slowly-rotating background panel quad (`g_bottleCapGalleryRects[0]`) at
- *     an angle eased from `ctx->0x34` (a free-running timer, incremented
- *     every frame by fn_8008AF9C) via SinPoly.
- *  2. Draws 2 more static message-channel-textured quads
- *     (`g_bottleCapGalleryRects[2]`, using render-slot index 5).
- *  3. Draws a pulsing highlight box behind the currently-focused grid
- *     slot (`g_bottleCapGalleryRects[0x35 + ctx->0x30]`) - color is R=G=(u8)(255*
- *     easedAngle), B=0, A=0xFF, i.e. a pulsing yellow underline whose
- *     brightness oscillates between roughly 0.65 and 1.0 of full (255 *
- *     (0.35*ease+0.65)).
- *  4. Re-binds render-slot index 5's texture (setup for the "new item"
- *     markers below).
- *  5. If `ctx->0x1B` is set, loops the 50 grid slots (`ctx+0x50`, stride
- *     0xA0) and draws a small marker quad (`g_bottleCapGalleryRects[i+3]`) for every
- *     slot whose own +0x5 byte is set - reads as a per-slot "newly
- *     unlocked" marker icon.
- *  6. Looks up the currently-focused slot id (`ctx->0x2C`) in the 50-bit
- *     unlock bitmask at `g_currentSaveSlot`'s own +0x32 byte offset (the
- *     SAME bit-test shape as game/KeroNatives_80026A30.c's
- *     OpTestBottleCapUnlocked) and forwards either the unlocked entry's
- *     real name (`table[id].field0`) or its locked tagline
- *     (`table[id].field1`, offset +4) to `DrawMultilineText` as
- *     the label text - confirms the previously-documented "unlocked name
- *     vs. locked tagline" display mechanism exactly.
- *  7. If `ctx->0x1A` is set (a "show detail panel" flag), draws a 9-slice
- *     description-panel background (`g_bottleCapGalleryRects[0x6A..0x78]`, a mix of
- *     plain quads and corner-stretched `DrawQuadAtCorners` panels) and
- *     forwards a fixed header/label string (`g_activeVsSetupStringTable`'s own +0x30
- *     field - a different, un-identified opaque table, NOT the per-item
- *     gallery table) as a second `DrawMultilineText` label.
- *
- * NonMatching (71.9% fuzzy, ninja build/GKREB2/report.json 2026-09-05):
- * control flow, field offsets and call arguments cross-checked directly
- * against ground-truth disasm (not just m2c's guess); the 3D look-at/
- * rotation math this function doesn't touch lives in
- * UpdateBottleCapGallery instead. Remaining gap is register-
- * allocation residuals, mostly in the 9-slice detail-panel block's own
- * argument-loading order - logic-identical, not chased further. Real
- * struct/field names for the 0xA0-byte grid slot record and the
- * gallery's own `ctx` context are still largely unconfirmed beyond the
- * offsets named above.
+ * NonMatching: the texture lookups load the actor table and the scene in the
+ * other order and give the shape pointer a different saved register.
  */
 void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
-    TexturedRect *base = g_bottleCapGalleryRects; /* kept live the whole function - real disasm holds this in one register (r30) from entry to return */
     f32 easedAngle;
     s32 focusedId;
     u32 highlightColor;
     u8 highlightByte;
     s32 i;
+    BottleCapSlot *slot;
+    SaveSlotData *save;
 
     easedAngle = 0.35f * SinPoly(ctx->spin) + 0.65f;
 
     BindMessageChannelTexture(4);
     SetTevPresetB(1);
-    DrawQuad(&base[0], 1);
+    DrawQuad(&g_bottleCapGalleryBackdropRects[0], 1);
 
     BindMessageChannelTexture(5);
     SetTevPresetB(1);
-    DrawQuad(&base[2], 1);
+    DrawQuad(&g_bottleCapGalleryShelfRects[0], 1);
 
     BindMessageChannelTexture(7);
     SetTevPresetA(1);
 
     highlightByte = (u8) (s32) (255.0f * easedAngle);
     highlightColor = ((u32) highlightByte << 24) | ((u32) highlightByte << 16) | 0xFFU;
-    DrawColoredQuad(&base[0x35 + ctx->previousSelected], 1, highlightColor);
+    DrawColoredQuad(&g_bottleCapGalleryHighlightRects[ctx->previousSelected], 1, highlightColor);
 
     BindMessageChannelTexture(5);
 
     if (ctx->unlockedCount != 0) {
         SetTevPresetB(1);
-        for (i = 0; i < 0x32; i++) {
-            if (ctx->slots[i].unlocked != 0) {
-                DrawQuad(&base[2 + i + 1], 1);
+        for (i = 0, slot = ctx->slots; i < 0x32; i++, slot++) {
+            if (slot->unlocked != 0) {
+                DrawQuad(&g_bottleCapGalleryShelfRects[1 + i], 1);
             }
         }
     }
 
     focusedId = ctx->selected;
+    save = g_currentSaveSlot;
     SetFontAtlas(0);
-    {
-        const char *label;
-
-        if (BIT_ARRAY_TEST(g_currentSaveSlot->bottleCaps, focusedId)) {
-            label = g_activeBottleCapTable[focusedId].name; /* unlocked: real name */
-        } else {
-            label = g_activeBottleCapTable[focusedId].tagline; /* locked: tagline */
-        }
-        DrawMultilineText(0x29, 0x18D, 0x12, 0x18, 1, label, 0x362F2DFFU);
-    }
+    DrawMultilineText(0x29, 0x18D, 0x12, 0x18, 1,
+                      BIT_ARRAY_TEST(save->bottleCaps, focusedId) ? g_activeBottleCapTable[focusedId].name
+                                                                  : g_activeBottleCapTable[focusedId].tagline,
+                      0x362F2DFFU);
 
     if (ctx->hideUi != 0) {
         BindMessageChannelTexture(6);
         SetTevPresetB(1);
-        DrawQuadOffsetXY(&base[0x6A], 1, 0xC8, 0x96);
-        DrawQuadAtCorners(&base[0x6B], 1, 0xC8, 0xCE, 0xE8, 0x106);
-        DrawQuadOffsetXY(&base[0x6C], 1, 0xC8, 0x106);
-        DrawQuadAtCorners(&base[0x6D], 1, 0xE8, 0x96, 0x190, 0xCE);
-        DrawQuadAtCorners(&base[0x6E], 1, 0xE8, 0xCE, 0x190, 0x106);
-        DrawQuadAtCorners(&base[0x6F], 1, 0xE8, 0x106, 0x190, 0x126);
-        DrawQuadOffsetXY(&base[0x70], 1, 0x190, 0x96);
-        DrawQuadAtCorners(&base[0x71], 1, 0x190, 0xCE, 0x1B0, 0x106);
-        DrawQuadOffsetXY(&base[0x72], 1, 0x190, 0x106);
-        DrawQuadOffsetXY(&base[0x73], 1, 0x11E, 0x9C);
-        DrawQuadOffsetXY(&base[0x74], 1, 0xF7, 0x9A);
-        DrawQuadOffsetXY(&base[0x74], 1, 0x164, 0x9A);
-        DrawQuadOffsetXY(&base[0x75], 1, 0xE0, 0xA1);
-        DrawQuadOffsetXY(&base[0x75], 1, 0x181, 0xA1);
-        DrawQuadOffsetXY(&base[0x76], 1, 0xEB, 0xC9);
-        DrawQuadOffsetXY(&base[0x77], 1, 0xEB, 0xE1);
-        DrawQuadOffsetXY(&base[0x78], 1, 0xEB, 0xF9);
+        DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[0], 1, 0xC8, 0x96);
+        DrawQuadAtCorners(&g_bottleCapGalleryDetailRects[1], 1, 0xC8, 0xCE, 0xE8, 0x106);
+        DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[2], 1, 0xC8, 0x106);
+        DrawQuadAtCorners(&g_bottleCapGalleryDetailRects[3], 1, 0xE8, 0x96, 0x190, 0xCE);
+        DrawQuadAtCorners(&g_bottleCapGalleryDetailRects[4], 1, 0xE8, 0xCE, 0x190, 0x106);
+        DrawQuadAtCorners(&g_bottleCapGalleryDetailRects[5], 1, 0xE8, 0x106, 0x190, 0x126);
+        DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[6], 1, 0x190, 0x96);
+        DrawQuadAtCorners(&g_bottleCapGalleryDetailRects[7], 1, 0x190, 0xCE, 0x1B0, 0x106);
+        DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[8], 1, 0x190, 0x106);
+        DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[9], 1, 0x11E, 0x9C);
+        DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[10], 1, 0xF7, 0x9A);
+        DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[10], 1, 0x164, 0x9A);
+        DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[11], 1, 0xE0, 0xA1);
+        DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[11], 1, 0x181, 0xA1);
+        DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[12], 1, 0xEB, 0xC9);
+        DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[13], 1, 0xEB, 0xE1);
+        DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[14], 1, 0xEB, 0xF9);
         SetFontAtlas(0);
         DrawMultilineText(0x117, 0xCB, 0x12, 0x18, 1, g_activeVsSetupStringTable->itemGalleryHeaderPrompt, 0x1E6173FFU);
     }
@@ -528,7 +500,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
 /**
  * @note Address: 0x8008BA30
  * @note Size: 0x4CC
- * @note Match: 97.00% (fuzzy)
+ * @note Match: 98.47% (fuzzy)
  *
  * The Bottle Cap gallery screen's (game state 15, see game/BottleCapState.c)
  * top-level per-frame update+draw routine - called from
@@ -569,12 +541,10 @@ static void BindMessageChannelTexture(s32 slotIdx) {
  *     (`DrawScreenFadeOverlay`/`DrawFadeState`) gated by their own flag bytes
  *     (`g_screenFadeOverlay`/`g_fadeState`), then finishes the frame.
  *
- * NonMatching: register allocation, a swapped f1/f2 pair through the
- * rsqrt refinement, and retail computes the flash quad's address as
- * base + 0 then + 0x10.
+ * NonMatching: register allocation and a swapped f1/f2 pair through the
+ * rsqrt refinement.
  */
 void UpdateBottleCapGallery(BottleCapGallery *ctx) {
-    TexturedRect *base = g_bottleCapGalleryRects; /* kept live the whole function - real disasm holds this in one register (r31) from entry to return, same convention as game/DrawBottleCapGalleryPanel.c */
     BottleCapSlot *slot;
     s32 i;
 
@@ -590,7 +560,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5U);
         flashColor = 0x28780A00U | (u8) ctx->flashAlpha;
         SetTevPresetA(1);
-        DrawColoredQuad(&base[1], 1, flashColor);
+        DrawColoredQuad(&g_bottleCapGalleryBackdropRects[1], 1, flashColor);
     }
 
     RestoreRenderState();
@@ -677,14 +647,14 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
         EnableBlendingB();
         BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetA(1);
-        DrawColoredQuadOffset(&base[0x67], 1, cursorColor, 0x1E0, 0x120);
+        DrawColoredQuadOffset(&g_bottleCapGalleryInfoRect, 1, cursorColor, 0x1E0, 0x120);
 
         shape = g_scene->shapeTable->entries[g_actorTable[10]->param2].shape;
         EnableBlendingB();
         BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetA(1);
-        DrawColoredQuadOffset(&base[0x68], 1, cursorColor, 0x20, 0x20);
-        DrawColoredQuadOffset(&base[0x69], 1, cursorColor, 0x220, 0x20);
+        DrawColoredQuadOffset(&g_bottleCapGalleryInfoCornerRects[0], 1, cursorColor, 0x20, 0x20);
+        DrawColoredQuadOffset(&g_bottleCapGalleryInfoCornerRects[1], 1, cursorColor, 0x220, 0x20);
     }
 
     if ((ctx->titleY < 480.0f) &&
