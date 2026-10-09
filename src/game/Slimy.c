@@ -1493,8 +1493,8 @@ void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
     f32 quad[4][3];
     f32 corners[4][3];
     GXColor color;
-    f32 cosA;
     f32 sinA;
+    f32 cosA;
     s32 fogWasOn;
     u8 quantized[4];
     BurstParticle *p;
