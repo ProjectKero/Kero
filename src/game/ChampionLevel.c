@@ -4894,25 +4894,25 @@ s32 IsLevelMessageHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000623C
  * @note Size: 0xA0
+ * @note Match: 100% (fuzzy)
  *
  * If the level message hasn't been shown yet (`ctx[0x8619]` clear) and
  * START was just pressed, clears the message-pending flag `ctx[0x8618]` and
  * fades g_screenFadeOverlay out from the message dim (30% black)
  * to clear (g_messageDimColor -> g_messageDimClearColor, kind 2, easing type 2).
- *
- * NonMatching: retail leaves the early return through a separate `b`.
  */
 void DismissLevelMessageOnStart(LevelData *level, PadSlot *activePad) {
     GetLanguage();
 
-    if ((s32) level->messageKind != 0) {
-        return;
-    }
-    if (activePad->trg & PAD_BUTTON_START) {
-        level->messageShown = 0;
-        OnLevelMessageClosed(0);
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &g_messageDimColor, &g_messageDimClearColor, 0.2f, 0.1f);
-        SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
+    switch (level->messageKind) {
+    case 0:
+        if (activePad->trg & PAD_BUTTON_START) {
+            level->messageShown = 0;
+            OnLevelMessageClosed(0);
+            SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &g_messageDimColor, &g_messageDimClearColor, 0.2f, 0.1f);
+            SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
+        }
+        break;
     }
 }
 

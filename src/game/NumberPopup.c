@@ -74,10 +74,7 @@ static inline f32 PlaceNumberPopupGlyph(Actor *actor, FadeSequenceExtraData *pop
     f32 halfHeight;
 
     entry->column = column;
-    entry->color[2] = 1.0f;
-    entry->color[1] = 1.0f;
-    entry->color[0] = 1.0f;
-    entry->fade = 1.0f;
+    entry->color[0] = entry->color[1] = entry->color[2] = entry->fade = 1.0f;
     entry->glyph = glyph;
     width = g_numberPopupGlyphWidth[sizeKind];
     halfHeight = g_numberPopupGlyphHalfHeight[sizeKind];
@@ -133,7 +130,7 @@ void SetNumberPopupMode(s32 a, s32 b, f32 c, f32 d) {
 /**
  * @note Address: 0x800529E4
  * @note Size: 0x4EC
- * @note Match: 87.60% (fuzzy)
+ * @note Match: 87.66% (fuzzy)
  *
  * Spawns a number popup (an actor of type 10 whose extra data holds one
  * quad per glyph): `value` as decimal digits, at least `minDigits` of them
@@ -157,9 +154,9 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
 
     actor = AllocActor(0xA, initData, -1);
     actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED);
-    actor->vecB.x = actor->vecA.x = 0.0f;
-    actor->vecB.y = actor->vecA.y = 0.0f;
-    actor->vecB.z = actor->vecA.z = 0.0f;
+    actor->vecA.x = actor->vecB.x = 0.0f;
+    actor->vecA.y = actor->vecB.y = 0.0f;
+    actor->vecA.z = actor->vecB.z = 0.0f;
     actor->pos.x = 0.0f;
     actor->pos.y = 0.0f;
     actor->pos.z = 0.0f;

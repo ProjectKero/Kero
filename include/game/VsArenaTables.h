@@ -24,9 +24,11 @@ enum VsArenaRect {
     VS_RECT_CURSOR = 0x16,       /* a player's cursor */
     VS_RECT_DONE_ROW = 0x17,     /* 4: a "Done" row's frame: left end, stretch, middle, right end */
     VS_RECT_DONE_ICONS = 0x1B,   /* 10: by g_vsDoneMenuIcons id */
-    VS_RECT_STOCK_GRID_PANEL = 0x25,
-    VS_RECT_ITEM_ICONS = 0x26,   /* 20: by item id */
-    VS_RECT_COUNT = 0x3A
+    VS_RECT_COUNT = 0x25
 };
+
+/* The item icons, g_vsItemIconRects[id], come right after the stocked
+ * item grid's panel (g_vsStockGridPanelRect) in a table of their own. */
+#define VS_ITEM_ICON_COUNT 20
 
 #endif

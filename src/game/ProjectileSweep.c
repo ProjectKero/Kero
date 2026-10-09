@@ -73,6 +73,7 @@ static inline void CollectSweepContacts(MotionSweep *sweep, Actor *list, Vec *po
 static inline s32 PathIndexBefore(SweepQuery *query, Vec *path, s32 count, f32 z) {
     Vec rel;
     Vec *walk;
+    f32 along;
     s32 i;
 
     if (0.0f > z) {
@@ -84,7 +85,8 @@ static inline s32 PathIndexBefore(SweepQuery *query, Vec *path, s32 count, f32 z
     i = (s32) (((f32) count * z) / query->frameMax.z);
     walk = path + i;
     SubVec(&rel, walk, path);
-    if (DotVec((Vec *) query->axes[2], &rel) < z) {
+    along = DotVec((Vec *) query->axes[2], &rel);
+    if (along < z) {
         while (TRUE) {
             i++;
             walk++;
@@ -97,7 +99,7 @@ static inline s32 PathIndexBefore(SweepQuery *query, Vec *path, s32 count, f32 z
             }
         }
         i--;
-    } else if (DotVec((Vec *) query->axes[2], &rel) > z) {
+    } else if (along > z) {
         while (TRUE) {
             i--;
             walk--;
@@ -118,6 +120,7 @@ static inline s32 PathIndexBefore(SweepQuery *query, Vec *path, s32 count, f32 z
 static inline s32 PathIndexAfter(SweepQuery *query, Vec *path, s32 count, f32 z) {
     Vec rel;
     Vec *walk;
+    f32 along;
     s32 i;
 
     if (z > query->frameMax.z) {
@@ -129,20 +132,17 @@ static inline s32 PathIndexAfter(SweepQuery *query, Vec *path, s32 count, f32 z)
     i = (s32) (((f32) count * z) / query->frameMax.z);
     walk = path + i;
     SubVec(&rel, walk, path);
-    if (DotVec((Vec *) query->axes[2], &rel) < z) {
-        while (TRUE) {
+    along = DotVec((Vec *) query->axes[2], &rel);
+    if (along < z) {
+        do {
             i++;
             walk++;
             if (i >= count) {
-                i = count - 1;
-                break;
+                return count - 1;
             }
             SubVec(&rel, walk, path);
-            if (!(DotVec((Vec *) query->axes[2], &rel) < z)) {
-                break;
-            }
-        }
-    } else if (DotVec((Vec *) query->axes[2], &rel) > z) {
+        } while (DotVec((Vec *) query->axes[2], &rel) < z);
+    } else if (along > z) {
         while (TRUE) {
             i--;
             walk--;
@@ -174,11 +174,28 @@ static inline BOOL SegmentHitsFaceMesh(Segment *segment, ShapeFaceMesh *mesh) {
         for (i = 0; i < count; i++) {
             g_polygonScratch[i] = vertices[face[1 + i]];
         }
-        face += count + 1;
+        face += face[0] + 1;
         if (SegmentHitsPolygon(segment, count, g_polygonScratch, normal) != 0) {
-            return TRUE;
+            break;
         }
         normal++;
+    }
+    return faceIndex < mesh->faceCount;
+}
+
+/* Whether the leg of a path from `start` to `end` (in the world), moved into
+ * the mesh's frame by `toMesh`, crosses a face of the collision face mesh
+ * `mesh`; the point it crosses at, in the mesh's frame, is left in `hit`. */
+static inline BOOL LegHitsFaceMesh(Vec *start, Vec *end, Mtx44Ptr toMesh, ShapeFaceMesh *mesh, Vec *hit) {
+    Segment segment;
+    Vec legEnd;
+
+    TransformPoint(&segment.origin, start, toMesh);
+    TransformPoint(&legEnd, end, toMesh);
+    SubVec(&segment.delta, &legEnd, &segment.origin);
+    if (SegmentHitsFaceMesh(&segment, mesh)) {
+        *hit = segment.hit;
+        return TRUE;
     }
     return FALSE;
 }
@@ -532,7 +549,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
 /**
  * @note Address: 0x80040A14
  * @note Size: 0x5D8
- * @note Match: 94.18% (fuzzy)
+ * @note Match: 97.43% (fuzzy)
  *
  * Whether `node` touches the part of the swept path that lies beside it. The
  * node's box corners are taken into the query's frame (the node's
@@ -914,7 +931,7 @@ BOOL NarrowSortedRange(KeyedElement *elements, s32 *lo, s32 *hi, f32 a, f32 b) {
 /**
  * @note Address: 0x8003F13C
  * @note Size: 0x10B8
- * @note Match: 88.73% (fuzzy)
+ * @note Match: 98.50% (fuzzy)
  *
  * The contacts of the sweep along the `count` points of `path` with `node`, a
  * collision face mesh, written to `out` (one per leg that crosses it, at
@@ -928,15 +945,13 @@ BOOL NarrowSortedRange(KeyedElement *elements, s32 *lo, s32 *hi, f32 a, f32 b) {
  * that misses each leg in turn until one crosses. A contact records the
  * leg's first point index, the node and the point on the node, in the world.
  *
- * NonMatching: written with the PsVec helpers; the paired-single sequences
- * and register use differ.
+ * NonMatching: register allocation differs (the path, output and shape
+ * pointers sit one register lower than in retail).
  */
 s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int count, int apexStep, SweepContact *out) {
     Vec corners[8];
+    AlignedMtx44 mtx;
     AlignedMtx44 nodeToWorld;
-    AlignedMtx44 nodeToQuery;
-    AlignedMtx44 toNode;
-    Segment segment;
     Vec hit;
     ShapeRecord *shape;
     f32 low;
@@ -949,8 +964,8 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int coun
     s32 i;
 
     BuildNodeLocalToWorldMtx(nodeToWorld.m, node);
-    ConcatMtx44(nodeToQuery.m, nodeToWorld.m, query->toLocal);
-    BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, nodeToQuery.m);
+    ConcatMtx44(mtx.m, nodeToWorld.m, query->toLocal);
+    BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, mtx.m);
     low = corners[0].z;
     high = low;
     lowest = 3.4028235e+38f;
@@ -981,25 +996,17 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int coun
         return 0;
     }
     shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
-    BuildNodeWorldToLocalMtx(toNode.m, node);
+    BuildNodeWorldToLocalMtx(mtx.m, node);
     if (first < apexStep && apexStep > last) {
         found = 0;
-        TransformPoint(&segment.origin, &path[first], toNode.m);
-        TransformPoint(&segment.delta, &path[apexStep], toNode.m);
-        SubVec(&segment.delta, &segment.delta, &segment.origin);
-        if (SegmentHitsFaceMesh(&segment, &shape->faceMesh)) {
-            hit = segment.hit;
+        if (LegHitsFaceMesh(&path[first], &path[apexStep], mtx.m, &shape->faceMesh, &hit)) {
             TransformPoint(&out->position, &hit, nodeToWorld.m);
             found = 1;
             out->key = first;
             out->node = node;
             out++;
         }
-        TransformPoint(&segment.origin, &path[apexStep], toNode.m);
-        TransformPoint(&segment.delta, &path[last], toNode.m);
-        SubVec(&segment.delta, &segment.delta, &segment.origin);
-        if (SegmentHitsFaceMesh(&segment, &shape->faceMesh)) {
-            hit = segment.hit;
+        if (LegHitsFaceMesh(&path[apexStep], &path[last], mtx.m, &shape->faceMesh, &hit)) {
             TransformPoint(&out->position, &hit, nodeToWorld.m);
             found++;
             out->key = first;
@@ -1007,22 +1014,14 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int coun
         }
         return found;
     }
-    TransformPoint(&segment.origin, &path[first], toNode.m);
-    TransformPoint(&segment.delta, &path[last], toNode.m);
-    SubVec(&segment.delta, &segment.delta, &segment.origin);
-    if (SegmentHitsFaceMesh(&segment, &shape->faceMesh)) {
-        hit = segment.hit;
+    if (LegHitsFaceMesh(&path[first], &path[last], mtx.m, &shape->faceMesh, &hit)) {
         TransformPoint(&out->position, &hit, nodeToWorld.m);
         out->key = first;
         out->node = node;
         return 1;
     }
     for (i = first; i < last; i++) {
-        TransformPoint(&segment.origin, &path[i], toNode.m);
-        TransformPoint(&segment.delta, &path[i + 1], toNode.m);
-        SubVec(&segment.delta, &segment.delta, &segment.origin);
-        if (SegmentHitsFaceMesh(&segment, &shape->faceMesh)) {
-            hit = segment.hit;
+        if (LegHitsFaceMesh(&path[i], &path[i + 1], mtx.m, &shape->faceMesh, &hit)) {
             TransformPoint(&out->position, &hit, nodeToWorld.m);
             out->key = i;
             out->node = node;

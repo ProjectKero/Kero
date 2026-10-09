@@ -101,7 +101,7 @@ typedef struct VsArenaSetupState {
                             * currently picking a character (states 3/4) */
     s8 frogPickTurn;      /* 0x58: which joined-player slot is currently picking a frog
                             * (states 3/4), -1 = none yet */
-    u8 readySubState[4];  /* 0x59: per-player GET READY sub-mode: 0 = browsing the STOCKED
+    s8 readySubState[4];  /* 0x59: per-player GET READY sub-mode: 0 = browsing the STOCKED
                             * item grid, 1 = reviewing an already-picked item in the 5-slot
                             * loadout row, 2 = focused on the "START...Done!" prompt, 3 = a
                             * further 3-option sub-menu reachable from the Done prompt

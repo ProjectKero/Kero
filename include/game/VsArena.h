@@ -93,7 +93,11 @@ extern u8 g_vsStockedItemCounts[17];
 
 extern u8 g_vsDoneMenuIcons[3][6];
 
-extern TexturedRect g_vsPortraitRects[53];
+extern TexturedRect g_vsPromptBarRects[18];
+
+extern TexturedRect g_vsCharacterPortraitRects[20];
+
+extern TexturedRect g_vsFrogPortraitRects[15];
 
 extern s16 g_vsJoinSlotX[4][4];
 
@@ -102,6 +106,10 @@ extern s16 g_vsPickSlotX[4][4];
 extern TexturedRect g_vsEntryRects[46];
 
 extern TexturedRect g_vsArenaRects[VS_RECT_COUNT];
+
+extern TexturedRect g_vsStockGridPanelRect;
+
+extern TexturedRect g_vsItemIconRects[VS_ITEM_ICON_COUNT];
 
 extern s32 g_vsPlayerRowY[4];
 

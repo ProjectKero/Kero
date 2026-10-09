@@ -102,6 +102,7 @@ static inline void WritePulledPosition(Vec *pos, f32 peak, f32 fall, f32 amount,
 static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 depth) {
     f32 x = pos->x;
     f32 z;
+    f32 y;
     f32 d;
     f32 dx;
     f32 dz;
@@ -118,6 +119,7 @@ static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 d
     if (d < 0.0f) {
         d = -d;
     }
+    y = pos->y;
     dz = (10.0f / 3.0f) * d;
     outside = 0;
     if (dx > 2.3f || dz > 2.3f) {
@@ -128,7 +130,7 @@ static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 d
     } else {
         dent = depth * ((2.3f - dx) * (2.3f - dz));
     }
-    GXPosition3f32(x, pos->y - dent, z);
+    GXPosition3f32(x, y - dent, z);
 }
 
 /* Confirmed empirically (not just by convention): compiling an
@@ -164,39 +166,107 @@ static inline f32 RsqrtNR3(register f32 x) {
     return result;
 }
 
-/**
- * 3-iteration Newton-Raphson-refined `sqrt(x)`, used by TickSlimy's own
- * proximity-radius checks - a higher-precision variant of the
- * single-iteration idiom in game/ComputeDistanceHelpers.c (same
- * kRsqrtNRCoeffs {3.0f, 0.5f} pair, same fnmsubs/ps_muls1 shape run 3
- * times instead of once). Real Gekko paired-single SIMD, m2c can't decode
- * it - hand-transcribed directly from disasm (0x800358F0-0x8003592C and
- * its 2 sibling occurrences at 0x80035D6C-0x80035DA4/0x80036008-0x80036040).
- */
-static inline f32 RefineSqrt3(f32 xArg) {
-    register f32 x = xArg;
-    register f32 y, tmp, coef;
-    register const f32 *pCoef = kRsqrtNRCoeffs;
-#ifdef __MWERKS__ // clang-format off
-    ASM {
-        psq_l    coef, 0(pCoef), 0, 0
-        ps_rsqrte y, x
-        fmuls    tmp, y, y
-        ps_muls1 y, y, coef
-        fnmsubs  tmp, tmp, x, coef
-        fmuls    y, tmp, y
-        fmuls    tmp, y, y
-        ps_muls1 y, y, coef
-        fnmsubs  tmp, tmp, x, coef
-        fmuls    y, tmp, y
-        fmuls    tmp, y, y
-        ps_muls1 y, y, coef
-        fnmsubs  tmp, tmp, x, coef
-        fmuls    tmp, tmp, y
-        fmuls    tmp, tmp, x
+/* Shows `actor` in place of its copy and drops the callbacks of its child. */
+static inline void ShowSlimyBody(Actor *actor, SlimyBody *body) {
+    Actor *copy = body->copy;
+    ActorType8Kind12Data *childExtra = (ActorType8Kind12Data *) body->child->extraData;
+
+    childExtra->callback = NULL;
+    childExtra->callbackArg = NULL;
+    actor->flags &= ~ACTOR_FLAG_HIDDEN;
+    copy->flags |= ACTOR_FLAG_HIDDEN;
+}
+
+/* Whether `player` is on `actor`'s top: less than 0.2 above it and within
+ * 2.3 of it across. Sets `actor`'s pull limit to 0.2 on the way. */
+static inline s32 IsPlayerOnSlimy(Actor *player, Actor *actor) {
+    if (player == NULL) {
+        return 0;
+    } else if (actor == NULL) {
+        return 0;
+    } else {
+        f32 dx = player->pos.x - actor->pos.x;
+        f32 dz = player->pos.z - actor->pos.z;
+        f32 dy = player->pos.y - actor->pos.y;
+        SlimyExtraData *actorExtra = actor->extraData;
+        f32 dist;
+        s32 reached;
+
+        actorExtra->body.unk60 = 0.2f;
+        dist = FastSqrt(dx * dx + dz * dz);
+        if (actorExtra->body.unk60 < 0.0f) {
+            actorExtra->body.unk60 = 0.0f;
+        }
+        reached = 0;
+        if (dy < 0.2f && dist < 2.3f) {
+            reached = 1;
+        }
+        return reached != 0;
     }
-#endif // clang-format on
-    return tmp;
+}
+
+/* Whether `player` is within the pull reach of `actor`: 2.1 across at its
+ * height, narrowing to none 0.6 above it. */
+static inline s32 IsPlayerInPullReach(Actor *player, Actor *actor) {
+    if (player == NULL) {
+        return 0;
+    } else if (actor == NULL) {
+        return 0;
+    } else {
+        f32 dx = player->pos.x - actor->pos.x;
+        f32 dz = player->pos.z - actor->pos.z;
+        f32 dy = player->pos.y - actor->pos.y;
+        f32 dist = FastSqrt(dx * dx + dz * dz);
+        f32 radius;
+
+        if (dy > 0.6f) {
+            radius = -0.0f;
+        } else if (dy < 0.0f) {
+            radius = -0.0f;
+        } else {
+            radius = 2.1f - ((1.5f * dy) / 0.6f);
+        }
+        if (dist < radius) {
+            return 1;
+        } else {
+            return 0;
+        }
+    }
+}
+
+/* Whether `player` is within the hold reach of `actor`, a radius that
+ * depends on how far above it the player is (none above 5.8). */
+static inline s32 IsPlayerInHoldReach(Actor *player, Actor *actor) {
+    if (player == NULL) {
+        return 0;
+    } else if (actor == NULL) {
+        return 0;
+    } else {
+        f32 dx = player->pos.x - actor->pos.x;
+        f32 dz = player->pos.z - actor->pos.z;
+        f32 dy = player->pos.y - actor->pos.y;
+        f32 dist = FastSqrt(dx * dx + dz * dz);
+        f32 radius;
+
+        if (dy > 5.8f) {
+            radius = -0.0f;
+        } else if (dy < 0.0f) {
+            radius = -0.0f;
+        } else if (dy < 0.9f) {
+            radius = 0.45f;
+        } else if (dy > 5.2f) {
+            radius = 0.95f - ((0.36f * (dy - 5.2f)) / 0.6f);
+        } else if (dy > 3.7f) {
+            radius = 0.95f;
+        } else {
+            radius = 0.45f + ((0.5f * (dy - 0.9f)) / 2.8f);
+        }
+        if (dist < radius) {
+            return 1;
+        } else {
+            return 0;
+        }
+    }
 }
 
 /**
@@ -394,7 +464,7 @@ void LiftFrogOntoSlimy(MotionFrames *seq, void *arg) {
 /**
  * @note Address: 0x80036A24
  * @note Size: 0x274
- * @note Match: 98.44% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * State handler of TickSlimy for its state 0: the same reach test as
  * TickSlimyTryGrabInPose6, but a player in reach is grabbed at once (state 4 when the
@@ -405,30 +475,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
     s32 near;
 
     if (player != NULL && !(g_levelData->flags & 0x820)) {
-        if (player == NULL) {
-            near = 0;
-        } else if (actor == NULL) {
-            near = 0;
-        } else {
-            f32 dx = player->pos.x - actor->pos.x;
-            f32 dz = player->pos.z - actor->pos.z;
-            f32 dy = player->pos.y - actor->pos.y;
-            f32 distSq = dx * dx + dz * dz;
-            SlimyExtraData *actorExtra = actor->extraData;
-            f32 dist;
-            s32 reached;
-
-            actorExtra->body.unk60 = 0.2f;
-            dist = FastSqrt(distSq);
-            if (actorExtra->body.unk60 < 0.0f) {
-                actorExtra->body.unk60 = 0.0f;
-            }
-            reached = 0;
-            if (dy < 0.2f && dist < 2.3f) {
-                reached = 1;
-            }
-            near = reached != 0;
-        }
+        near = IsPlayerOnSlimy(player, actor);
         if (near) {
             RenderSlotExtraData *playerExtra = player->extraData;
 
@@ -475,7 +522,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
 /**
  * @note Address: 0x800367B4
  * @note Size: 0x270
- * @note Match: 96.97% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * State handler of TickSlimy for its state 3: with no player the actor
  * goes back to state 0 and the callbacks of its child are dropped; otherwise
@@ -487,41 +534,12 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
     s32 near;
 
     if (player == NULL) {
-        ActorType8Kind12Data *childExtra;
-
         body->state = 0;
-        childExtra = (ActorType8Kind12Data *) body->child->extraData;
-        childExtra->callback = NULL;
-        childExtra->callbackArg = NULL;
-        actor->flags &= ~ACTOR_FLAG_HIDDEN;
-        body->copy->flags |= 0x40;
+        ShowSlimyBody(actor, body);
         StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x12);
         return;
     }
-    if (player == NULL) {
-        near = 0;
-    } else if (actor == NULL) {
-        near = 0;
-    } else {
-        f32 dx = player->pos.x - actor->pos.x;
-        f32 dz = player->pos.z - actor->pos.z;
-        f32 dy = player->pos.y - actor->pos.y;
-        f32 distSq = dx * dx + dz * dz;
-        SlimyExtraData *actorExtra = actor->extraData;
-        f32 dist;
-        s32 reached;
-
-        actorExtra->body.unk60 = 0.2f;
-        dist = FastSqrt(distSq);
-        if (actorExtra->body.unk60 < 0.0f) {
-            actorExtra->body.unk60 = 0.0f;
-        }
-        reached = 0;
-        if (dy < 0.2f && dist < 2.3f) {
-            reached = 1;
-        }
-        near = reached != 0;
-    }
+    near = IsPlayerOnSlimy(player, actor);
     if (near) {
         RenderSlotExtraData *playerExtra = player->extraData;
 
@@ -561,7 +579,7 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
 /**
  * @note Address: 0x800363A8
  * @note Size: 0x40C
- * @note Match: 90.37% (fuzzy)
+ * @note Match: 99.58% (fuzzy)
  *
  * State handler of TickSlimy: while the level has a player and no
  * input lock, tests whether the player is within a flat radius that depends
@@ -572,34 +590,12 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
     Actor *player = g_levelData->player;
 
     if (player != NULL && !(g_levelData->flags & 0x820)) {
+        RenderSlotExtraData *playerExtra = player->extraData;
         s32 near;
 
-        if (player == NULL) {
-            near = 0;
-        } else if (actor == NULL) {
-            near = 0;
-        } else {
-            f32 dz = player->pos.z - actor->pos.z;
-            f32 dx = player->pos.x - actor->pos.x;
-            f32 dy = player->pos.y - actor->pos.y;
-            f32 dist = FastSqrt(dx * dx + dz * dz);
-            f32 radius;
-
-            if (dy > 0.6f) {
-                radius = -0.0f;
-            } else if (dy < 0.0f) {
-                radius = -0.0f;
-            } else {
-                radius = 2.1f - ((1.5f * dy) / 0.6f);
-            }
-            if (dist < radius) {
-                near = 1;
-            } else {
-                near = 0;
-            }
-        }
+        near = IsPlayerInPullReach(player, actor);
         if (near) {
-            ((u8 *) player->extraData)[0x7A] = 8;
+            playerExtra->pose = 8;
             body->state = 8;
             body->unk20 = 0.5f;
             body->unk02 = 1;
@@ -607,46 +603,17 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
             StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0xA);
             return;
         }
-        if (player == NULL) {
-            near = 0;
-        } else if (actor == NULL) {
-            near = 0;
-        } else {
-            f32 dz = player->pos.z - actor->pos.z;
-            f32 dx = player->pos.x - actor->pos.x;
-            f32 dy = player->pos.y - actor->pos.y;
-            f32 dist = FastSqrt(dx * dx + dz * dz);
-            f32 radius;
-
-            if (dy > 5.8f) {
-                radius = -0.0f;
-            } else if (dy < 0.0f) {
-                radius = -0.0f;
-            } else if (dy < 0.9f) {
-                radius = 0.45f;
-            } else if (dy > 5.2f) {
-                radius = 0.95f - ((0.36f * (dy - 5.2f)) / 0.6f);
-            } else if (dy > 3.7f) {
-                radius = 0.95f;
-            } else {
-                radius = 0.45f + ((0.5f * (dy - 0.9f)) / 2.8f);
-            }
-            if (dist < radius) {
-                near = 1;
-            } else {
-                near = 0;
-            }
-        }
+        near = IsPlayerInHoldReach(player, actor);
         if (near) {
             f32 dx = actor->pos.x - player->pos.x;
             f32 dz = actor->pos.z - player->pos.z;
             f32 inv = FastInvSqrt(dx * dx + dz * dz);
-            ActorType8Kind12Data *childExtra;
+            RenderSlotExtraData *heldExtra = player->extraData;
 
             body->unk54 = dx * inv;
             body->unk58 = dz * inv;
             actor->param2 = body->frames[0][2];
-            ((u8 *) player->extraData)[0x7A] = 8;
+            heldExtra->pose = 8;
             body->unk02 = 1;
             body->state = 0xC;
             body->pull = 0.0f;
@@ -655,14 +622,17 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
             body->unk38 = player->pos.z;
             body->unk24 = player->rot[2].x;
             body->unk28 = player->rot[2].z;
-            body->pullZ = body->unk28 * actor->rot[2].z + body->unk24 * actor->rot[2].x;
-            body->pullX = body->unk24 * actor->rot[2].z - body->unk28 * actor->rot[2].x;
+            {
+                f32 az = body->unk28;
+                f32 ax = body->unk24;
+                f32 hx = actor->rot[2].x;
+                f32 hz = actor->rot[2].z;
+
+                body->pullZ = az * hz + ax * hx;
+                body->pullX = ax * hz - az * hx;
+            }
             body->pullHeight = player->pos.y - actor->pos.y;
-            childExtra = (ActorType8Kind12Data *) body->child->extraData;
-            childExtra->callback = NULL;
-            childExtra->callbackArg = NULL;
-            actor->flags &= ~ACTOR_FLAG_HIDDEN;
-            body->copy->flags |= 0x40;
+            ShowSlimyBody(actor, body);
             PlaySfxAtPositionB(0xDA, &actor->pos, 20.0f);
             StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 7);
         }
@@ -672,138 +642,63 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
 /**
  * @note Address: 0x80035650
  * @note Size: 0xD58
- * @note Match: 86.14% (fuzzy)
+ * @note Match: 99.88% (fuzzy)
  *
- * Per-frame update for one of `actor`'s own sub-states (a byte at
- * actor+0x74+0x1C, gated by a "paused" flag at actor+0x74+0x1D): a
- * ~20-case switch implementing a chase/attack-style state machine against
- * the current hole's level object (g_levelData+0x294). Most cases count
- * down a per-state timer (actor's own sub-state block, offset 0x20) by
- * `tick`'s own delta value (tick+0x4), transition to the next sub-state
- * once it expires or a proximity check against g_levelData's own actor
- * (positions at +0x38/+0x3C/+0x40) passes, and forward the transition via
- * StartKeroFiberAt. 3 of the proximity checks use a real 3-iteration
- * Newton-Raphson-refined inverse-sqrt (RefineSqrt3 above) to test the
- * planar distance against a radius curve. Sub-states 0/3/6/7/10/14
- * delegate to the handlers below it (TickSlimyTryGrab,
- * TickSlimyTryGrabInPose6, TickSlimyTryPull). The user
- * thinks code 6 is the ice stage's tornado gimmick (it picks the player up
- * and carries it); not confirmed yet.
+ * Per-frame update of a Slimy (code 6) actor while its pause byte
+ * (body.field01) is clear: a switch on its state (0-21). Most states count
+ * a timer (body.unk20) down by the frame time, move to the next state once
+ * it runs out or the player leaves the reach tests (IsPlayerOnSlimy,
+ * IsPlayerInPullReach, IsPlayerInHoldReach), and start the matching script
+ * entry with StartKeroFiberAt. States 0, 3 and 14 run TickSlimyTryGrab,
+ * TickSlimyTryGrabInPose6 and TickSlimyTryPull. States 11, 15 and 21 have
+ * no body of their own.
  *
- * ResetWalkerForLaunch/AppendMotionFrame/ResetMotionPlayback/FindNearestNodeAndStoreResult/StartKeroFiberAt/
- * PlaySfxAtPositionB/SetActorExtraDataShortField0x28 are
- * likely animation/motion-blend and marker-callback helpers going by
- * their established call shapes elsewhere in the project; ResetWalkerForLaunch's
- * real arity is confirmed here as 4 args (ptr, s32, f32, f32) via all 4
- * of its call sites in this function - see include/game/ResetWalkerForLaunch.h
- * (RESOLVED 2026-09-18: game/TickSnake.c's own case-9 call site had a
- * genuine m2c bug, not a real per-call-site 6-arg variant - its extra
- * `dst`/`kRsqrtNRCoeffs` args were stale live registers from an
- * unrelated preceding computation, confirmed via disasm at that call
- * site; fixed and consolidated onto this file's own 4-arg shape via a
- * shared header). 3 call sites (one each for
- * ResetWalkerForLaunch and PlaySfxAtPositionB, plus - found 2026-09-10 via
- * tools/scan_scattered_externs.py - all 3 real MTRandom() calls) had
- * extra bogus arguments in m2c's raw output (stale live registers from
- * unrelated preceding scratch computations, not real call arguments) -
- * removed after cross-checking the real disassembly. The MTRandom fix
- * confirms this function really does call the genuine 0-arg MTRandom
- * (game/MTRandom.h), masking its own output to [0,0x7FFF) by hand rather
- * than calling the dedicated MTRandomSmall.
- *
- * The switch's jump table covers case values 0-21 (22 entries); 3 of them
- * (11, 15, 21) share the same "no-op, fall out of the switch" target as
- * the implicit default and have no case body of their own - included here
- * as empty `case` labels purely to reproduce the real 0-21 bounds check
- * (a plain 20-label switch infers a narrower bound from its own case set).
- *
- * NonMatching first pass: control flow, field offsets, and the 3
- * RefineSqrt3 call sites verified against the real disassembly; not yet
- * chased to byte parity. Residual gaps are the same 2 accepted classes as
- * DrawPulledShapePrimitive/DrawDentedShapePrimitive (an extra callee-saved GPR cascading into a
- * register rotation).
+ * NonMatching: register numbering in several states.
  */
 s32 TickSlimy(Scene *scene, Actor *actor) {
-    f32 groundY;
+    Actor *player;
+    f32 height; /* the ground height from FindNearestNodeAndStoreResult, or the pull before this frame's */
     f32 pullStep; /* also receives the ground height from FindNearestNodeAndStoreResult */
     f32 sinAngle;
     f32 cosAngle;
-    f32 pull2;
-    f32 pull3;
     f32 pullAmount;
-    f32 dz;
     f32 pull4;
-    f32 pull5;
-    f32 dz2;
-    f32 dz3;
     f32 randomOffset;
     f32 maxPull;
-    f32 dy2;
-    f32 distSq2;
     f32 pull6;
-    f32 dy3;
     f32 launchDirZ2;
-    f32 dx;
-    f32 dx3;
     f32 launchDirX2;
-    f32 dx2;
-    f32 distSq;
-    f32 distSq3;
-    f32 grabReach;
-    f32 grabReach2;
-    f32 savedUnk10;
     f32 savedUnk0C;
+    f32 savedUnk10;
     s32 inRange;
     s32 inRange2;
     s32 inRange3;
     s32 inRange4;
-    s32 hit;
-    u8 state2;
-    Actor *child2;
     MotionSweep *sweep2;
     SlimyBody *body;
-    Actor *player3;
     Actor *child3;
-    Actor *player4;
     ActorType8Kind12Data *extraData2;
-    Actor *player5;
-    Actor *player6;
-    Actor *player7;
-    Actor *player2;
-    ActorType8Kind12Data *extraData3;
-    SlimyExtraData *extraData4;
-    ActorType8Kind12Data *extraData5;
-    ActorType8Kind12Data *extraData6;
-    Actor *player8;
+    Actor *child2;
     RenderSlotExtraData *extraData7;
     Actor *copy2;
-    Actor *copy3;
-    Actor *copy4;
-    Actor *copy5;
-    Actor *player9;
     Actor *copy6;
-    SlimyExtraData *extra;
-    ActorType8Kind12Data *extraData8;
     MotionSweep *playerSweep;
-    Actor *copy7;
 
-    extra = actor->extraData;
-    body = &extra->body;
-    if ((u8) extra->body.field01 == 0) {
-        state2 = body->state;
-        switch (state2) {
+    body = &((SlimyExtraData *) actor->extraData)->body;
+    if (body->field01 == 0) {
+        switch (body->state) {
         case 0:
             TickSlimyTryGrab(scene, actor, body);
             break;
         case 1:
-            player3 = g_levelData->player;
+            player = g_levelData->player;
             body->unk20 = (f32) (body->unk20 - scene->frameDt);
             if (body->unk20 < 0.0f) {
                 body->unk20 = 1.0f;
-                if (FindNearestNodeAndStoreResult(g_scene->octree, &player3->pos, &groundY) != 0) {
-                    player3->pos.y = groundY;
+                if (FindNearestNodeAndStoreResult(g_scene->octree, &player->pos, &height) != 0) {
+                    player->pos.y = height;
                 }
-                ResetWalkerForLaunch(player3, 0, 2.0f, -1.0f);
+                ResetWalkerForLaunch(player, 0, 2.0f, -1.0f);
                 child3 = body->child;
                 copy2 = body->copy;
                 body->state = 0x15U;
@@ -819,68 +714,41 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 body->unk02 = 0U;
                 StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 2);
             } else {
-                pull2 = body->pull;
-                groundY = pull2;
-                body->pull = (f32) (2.0f * (body->unk60 * body->unk20));
-                player3->pos.y = (f32) (player3->pos.y + (body->pull - pull2));
+                height = body->pull;
+                body->pull = 2.0f * (body->unk60 * body->unk20);
+                player->pos.y = player->pos.y + (body->pull - height);
             }
             break;
-        case 2:
-            player2 = g_levelData->player;
-            if (player2 == NULL) {
+        case 2: {
+            f32 dt = scene->frameDt;
+
+            player = g_levelData->player;
+            if (player == NULL) {
                 body->state = 0U;
-                copy3 = body->copy;
-                extraData3 = body->child->extraData;
-                extraData3->callback = NULL;
-                extraData3->callbackArg = NULL;
-                actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
-                copy3->flags = (copy3->flags | ACTOR_FLAG_HIDDEN);
+                ShowSlimyBody(actor, body);
                 StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x12);
             } else {
-                body->unk20 = (f32) (body->unk20 - scene->frameDt);
-                if (player2 == NULL) {
-                    inRange = 0;
-                } else if (actor == NULL) {
-                    inRange = 0;
-                } else {
-                    dz = player2->pos.z - actor->pos.z;
-                    dx = player2->pos.x - actor->pos.x;
-                    extraData4 = actor->extraData;
-                    distSq = (dx * dx) + (dz * dz);
-                    extraData4->body.unk60 = 0.2f;
-                    if (extraData4->body.unk60 < 0.0f) {
-                        extraData4->body.unk60 = 0.0f;
-                    }
-                    hit = 0;
-                    if (((player2->pos.y - actor->pos.y) < 0.2f) && (RefineSqrt3(distSq) < 2.3f)) {
-                        hit = 1;
-                    }
-                    inRange = hit != 0;
-                }
+                body->unk20 = body->unk20 - dt;
+                inRange = IsPlayerOnSlimy(player, actor);
                 if (inRange == 0) {
                     body->unk20 = 0.0f;
                     body->pull = 0.0f;
                     body->state = 3U;
-                    copy7 = body->copy;
-                    extraData8 = body->child->extraData;
-                    extraData8->callback = NULL;
-                    extraData8->callbackArg = NULL;
-                    actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
-                    copy7->flags = (copy7->flags | ACTOR_FLAG_HIDDEN);
+                    ShowSlimyBody(actor, body);
                     PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
                     StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 3);
                 } else {
-                    pull3 = body->pull;
-                    body->pull = (f32) -((0.2f * pull3) - pull3);
+                    body->pull -= 0.2f * body->pull;
                 }
             }
             break;
+        }
         case 3:
             TickSlimyTryGrabInPose6(scene, actor, body);
             break;
         case 4:
             pullAmount = scene->frameDt * body->unk60;
-            player4 = g_levelData->player;
+            player = g_levelData->player;
             pullStep = pullAmount;
             pull4 = body->pull;
             maxPull = body->unk60;
@@ -891,12 +759,12 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 inRange2 = 0;
             }
             body->pull = (f32) (body->pull + pullStep);
-            player4->pos.y = (f32) (player4->pos.y - pullStep);
+            player->pos.y = (f32) (player->pos.y - pullStep);
             if (inRange2 != 0) {
-                if (FindNearestNodeAndStoreResult(g_scene->octree, &player4->pos, &pullStep) != 0) {
-                    player4->pos.y = pullStep;
+                if (FindNearestNodeAndStoreResult(g_scene->octree, &player->pos, &pullStep) != 0) {
+                    player->pos.y = pullStep;
                 }
-                ResetWalkerForLaunch(player4, 0, body->unk5C, -1.0f);
+                ResetWalkerForLaunch(player, 0, body->unk5C, -1.0f);
                 body->unk02 = 0U;
                 body->unk20 = 1.0f;
                 body->state = 5U;
@@ -905,28 +773,17 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             }
             break;
         case 5:
-            pull5 = body->pull;
-            body->pull = (f32) -((0.3f * pull5) - pull5);
+            body->pull -= 0.3f * body->pull;
             if (body->pull < 0.01f) {
                 body->state = 6U;
-                copy4 = body->copy;
-                extraData5 = body->child->extraData;
-                extraData5->callback = NULL;
-                extraData5->callbackArg = NULL;
-                actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
-                copy4->flags = (copy4->flags | ACTOR_FLAG_HIDDEN);
+                ShowSlimyBody(actor, body);
                 StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 6);
             }
             break;
         case 6:
             if ((void *) g_levelData->player == NULL) {
                 body->state = 0U;
-                copy5 = body->copy;
-                extraData6 = body->child->extraData;
-                extraData6->callback = NULL;
-                extraData6->callbackArg = NULL;
-                actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
-                copy5->flags = (copy5->flags | ACTOR_FLAG_HIDDEN);
+                ShowSlimyBody(actor, body);
                 StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x13);
             } else {
                 TickSlimyTryGrab(scene, actor, body);
@@ -936,8 +793,8 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             TickSlimyTryPull(scene, actor, body);
             break;
         case 12:
-            player9 = g_levelData->player;
-            player9->flags = (s32) (player9->flags | ACTOR_FLAG_HIDDEN);
+            player = g_levelData->player;
+            player->flags = (s32) (player->flags | ACTOR_FLAG_HIDDEN);
             body->unk40 = 0.0f;
             body->state = 0xFU;
             copy6 = body->copy;
@@ -952,44 +809,19 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             extraData2->callbackArg = actor;
             SetActorExtraDataShortField0x28(child2, 1);
             break;
-        case 13:
-            player5 = g_levelData->player;
-            if (player5 == NULL) {
+        case 13: {
+            f32 dt = scene->frameDt;
+
+            player = g_levelData->player;
+            if (player == NULL) {
                 body->state = 7U;
                 StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x14);
             } else {
-                body->unk40 = DecayRelease(body->unk40, scene->frameDt);
-                body->pull = (f32) ((player5->pos.y - actor->pos.y) * (0.17241378f * (2.5f * (body->unk40 * CosPoly(PI_F * (10.0f * (1.0f - body->unk40)))))));
+                body->unk40 = DecayRelease(body->unk40, dt);
+                body->pull = (f32) ((player->pos.y - actor->pos.y) * (0.17241378f * (2.5f * (body->unk40 * CosPoly(PI_F * (10.0f * (1.0f - body->unk40)))))));
                 if (body->unk40 <= 0.0f) {
                     body->unk40 = 0.0f;
-                    if (player5 == NULL) {
-                        inRange3 = 0;
-                    } else if (actor == NULL) {
-                        inRange3 = 0;
-                    } else {
-                        dz2 = player5->pos.z - actor->pos.z;
-                        dx2 = player5->pos.x - actor->pos.x;
-                        distSq2 = (dx2 * dx2) + (dz2 * dz2);
-                        dy2 = player5->pos.y - actor->pos.y;
-                        if (dy2 > 5.8f) {
-                            grabReach = -0.0f;
-                        } else if (dy2 < 0.0f) {
-                            grabReach = -0.0f;
-                        } else if (dy2 < 0.9f) {
-                            grabReach = 0.45f;
-                        } else if (dy2 > 5.2f) {
-                            grabReach = 0.95f - ((0.36f * (dy2 - 5.2f)) / 0.6f);
-                        } else if (dy2 > 3.7f) {
-                            grabReach = 0.95f;
-                        } else {
-                            grabReach = 0.45f + ((0.5f * (dy2 - 0.9f)) / 2.8f);
-                        }
-                        if ((RefineSqrt3(distSq2) < grabReach)) {
-                            inRange3 = 1;
-                        } else {
-                            inRange3 = 0;
-                        }
-                    }
+                    inRange3 = IsPlayerInHoldReach(player, actor);
                     if (inRange3 == 0) {
                         body->state = 0xEU;
                         StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 9);
@@ -997,6 +829,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 }
             }
             break;
+        }
         case 14:
             if ((void *) g_levelData->player == NULL) {
                 body->state = 7U;
@@ -1006,14 +839,14 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             }
             break;
         case 8:
-            player6 = g_levelData->player;
+            player = g_levelData->player;
             body->unk20 = (f32) (body->unk20 - scene->frameDt);
             if (body->unk20 < 0.0f) {
-                playerSweep = ((RenderSlotExtraData *) player6->extraData)->sweep;
+                playerSweep = ((RenderSlotExtraData *) player->extraData)->sweep;
                 body->unk20 = 0.0f;
                 playerSweep->anchor.x = (f32) -playerSweep->anchor.x;
                 playerSweep->anchor.z = (f32) -playerSweep->anchor.z;
-                ResetWalkerForLaunch(player6, 0, 2.0f, -0.7f);
+                ResetWalkerForLaunch(player, 0, 2.0f, -0.7f);
                 body->state = 9U;
                 body->unk02 = 0U;
                 PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
@@ -1021,36 +854,15 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             }
             pull6 = body->pull;
             body->pull = (f32) (2.0f * (body->unk60 * body->unk20));
-            player6->pos.y = (f32) (player6->pos.y + (body->pull - pull6));
+            player->pos.y = (f32) (player->pos.y + (body->pull - pull6));
             break;
         case 9:
-            player8 = g_levelData->player;
-            if (player8 == NULL) {
+            player = g_levelData->player;
+            if (player == NULL) {
                 body->state = 7U;
                 StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x15);
             } else {
-                if (player8 == NULL) {
-                    inRange4 = 0;
-                } else if (actor == NULL) {
-                    inRange4 = 0;
-                } else {
-                    dz3 = player8->pos.z - actor->pos.z;
-                    dx3 = player8->pos.x - actor->pos.x;
-                    distSq3 = (dx3 * dx3) + (dz3 * dz3);
-                    dy3 = player8->pos.y - actor->pos.y;
-                    if (dy3 > 0.6f) {
-                        grabReach2 = -0.0f;
-                    } else if (dy3 < 0.0f) {
-                        grabReach2 = -0.0f;
-                    } else {
-                        grabReach2 = 2.1f - ((1.5f * dy3) / 0.6f);
-                    }
-                    if ((RefineSqrt3(distSq3) < grabReach2)) {
-                        inRange4 = 1;
-                    } else {
-                        inRange4 = 0;
-                    }
-                }
+                inRange4 = IsPlayerInPullReach(player, actor);
                 if (inRange4 == 0) {
                     body->state = 0xAU;
                     StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0xC);
@@ -1087,14 +899,14 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             }
             break;
         case 19:
-            player7 = g_levelData->player;
+            player = g_levelData->player;
             body->state = 0x14U;
-            player7->pos.y = (f32) (6.8f + actor->pos.y);
-            player7->flags = (s32) (player7->flags & ~ACTOR_FLAG_HIDDEN);
+            player->pos.y = (f32) (6.8f + actor->pos.y);
+            player->flags = (s32) (player->flags & ~ACTOR_FLAG_HIDDEN);
             savedUnk10 = body->unk10;
             savedUnk0C = body->unk0C;
             if ((u8) body->unk03 != 0) {
-                extraData7 = player7->extraData;
+                extraData7 = player->extraData;
                 sweep2 = extraData7->sweep;
                 SinCosPoly(&sinAngle, &cosAngle, RANDOM_SPREAD(body->unk14));
                 launchDirZ2 = body->launchDirZ;
@@ -1106,7 +918,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 savedUnk0C += (body->unk18 / 16384.0f) * randomOffset;
                 savedUnk10 += RANDOM_SPREAD(body->unk1C);
             }
-            ResetWalkerForLaunch(player7, 0, savedUnk0C, savedUnk10);
+            ResetWalkerForLaunch(player, 0, savedUnk0C, savedUnk10);
             body->unk02 = 0U;
             break;
         case 20:
@@ -1304,23 +1116,22 @@ void DrawDentedShapePrimitive(Actor *node, void *item) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
     if (!(prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) || (prim->flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
         ShapeSkinVertex *verts = (ShapeSkinVertex *) prim->vertices;
-        u8 *afterVerts = (u8 *) (verts + prim->vertexCount);
+        u16 *stream = (u16 *) (verts + prim->vertexCount);
 
         FlushChannelState();
         GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
         if (prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) {
-            s16 (*uvs)[2] = (s16 (*)[2]) afterVerts;
-            u16 *stream = (u16 *) (uvs + prim->uvCount);
+            s16 (*uvs)[2] = (s16 (*)[2]) stream;
+            u16 *idx = (u16 *) (uvs + prim->uvCount);
             u16 triangleCount;
             u16 quadCount;
-            u16 *idx;
 
             GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
             GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 10);
             GXSetArray(GX_VA_TEX0, uvs, sizeof(*uvs));
-            triangleCount = stream[0];
-            quadCount = stream[1];
-            idx = stream + 2;
+            triangleCount = idx[0];
+            quadCount = idx[1];
+            idx += 2;
             if ((s32) triangleCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
                 for (i = 0; i < (s32) triangleCount; i++) {
@@ -1357,36 +1168,36 @@ void DrawDentedShapePrimitive(Actor *node, void *item) {
                 GXEnd();
             }
         } else {
-            u16 *stream = (u16 *) afterVerts;
             u16 triangleCount = stream[0];
             u16 quadCount = stream[1];
-            u16 *idx = stream + 2;
+
+            stream += 2;
 
             if ((s32) triangleCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
                 for (i = 0; i < (s32) triangleCount; i++) {
-                    WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[0]);
-                    WriteDentedPosition(&verts[idx[1]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[1]);
-                    WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[2]);
-                    idx += 3;
+                    WriteDentedPosition(&verts[stream[0]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(stream[0]);
+                    WriteDentedPosition(&verts[stream[1]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(stream[1]);
+                    WriteDentedPosition(&verts[stream[2]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(stream[2]);
+                    stream += 3;
                 }
                 GXEnd();
             }
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
                 for (i = 0; i < (s32) quadCount; i++) {
-                    WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[0]);
-                    WriteDentedPosition(&verts[idx[1]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[1]);
-                    WriteDentedPosition(&verts[idx[2]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[2]);
-                    WriteDentedPosition(&verts[idx[3]].pos, centerX, centerZ, depth);
-                    GXNormal1x16(idx[3]);
-                    idx += 4;
+                    WriteDentedPosition(&verts[stream[0]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(stream[0]);
+                    WriteDentedPosition(&verts[stream[1]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(stream[1]);
+                    WriteDentedPosition(&verts[stream[2]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(stream[2]);
+                    WriteDentedPosition(&verts[stream[3]].pos, centerX, centerZ, depth);
+                    GXNormal1x16(stream[3]);
+                    stream += 4;
                 }
                 GXEnd();
             }
@@ -1395,18 +1206,17 @@ void DrawDentedShapePrimitive(Actor *node, void *item) {
         /* Texture coordinates in the vertices. Retail sets these arrays
          * with a 0x14 stride although the vertices are 0x18 bytes. */
         ShapeVertex *verts = prim->vertices;
-        u16 *stream = (u16 *) (verts + prim->vertexCount);
+        u16 *idx = (u16 *) (verts + prim->vertexCount);
         u16 triangleCount;
         u16 quadCount;
-        u16 *idx;
 
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
         FlushChannelState();
         GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
         GXSetArray(GX_VA_TEX0, &verts->u, sizeof(ShapeSkinVertex));
-        triangleCount = stream[0];
-        quadCount = stream[1];
-        idx = stream + 2;
+        triangleCount = idx[0];
+        quadCount = idx[1];
+        idx += 2;
         if ((s32) triangleCount > 0) {
             GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
             for (i = 0; i < (s32) triangleCount; i++) {
@@ -1634,6 +1444,34 @@ s32 DrawPulledShapePrimitiveFlagged(Actor *node, void *item) {
 
 }
 
+/* The render state DrawParticleTexturedQuads draws with: no fog or
+ * lighting, `owner`'s texture, blended over what is there. Returns whether
+ * fog was on. */
+static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *owner) {
+    s32 fogWasOn;
+
+    GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
+    if (fogWasOn != 0) {
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+    }
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    BindTextTexture(owner->body.texture);
+    SetChannelParams(0, 0xF, 0, 0, 0, 1);
+    SetChannelParams(2, 0xF, 0, 0, 0, 1);
+    DisableTexCoordGen(0, 0, 4, 0x3C);
+    SetTevOrder(0, 0, 0, 4);
+    SetTexCoordGenCount(1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (pool->flags >> 0xD) & 1);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+
+    return fogWasOn;
+}
+
 /**
  * @note Address: 0x80032EF8
  * @note Size: 0x480
@@ -1655,35 +1493,16 @@ void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
     f32 quad[4][3];
     f32 corners[4][3];
     GXColor color;
-    f32 cosA;
     f32 sinA;
+    f32 cosA;
     s32 fogWasOn;
     u8 quantized[4];
-    void *owner;
     BurstParticle *p;
     s32 i;
 
     if (pool->filled > 0) {
         GetInverseViewRotation(item, node, viewMtx.m);
-        owner = node->parent->parent->extraData;
-        GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
-        if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-        }
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-        BindTextTexture(((SlimyExtraData *) owner)->body.texture);
-        SetChannelParams(0, 0xF, 0, 0, 0, 1);
-        SetChannelParams(2, 0xF, 0, 0, 0, 1);
-        DisableTexCoordGen(0, 0, 4, 0x3C);
-        SetTevOrder(0, 0, 0, 4);
-        SetTexCoordGenCount(1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (pool->flags >> 0xD) & 1);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+        fogWasOn = SetSlimyParticleBlendState(pool, node->parent->parent->extraData);
         if (pool->flags & 0x20) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }

@@ -161,3 +161,6 @@ StockedItemEntry g_stockedItemTableJapanese[20] = {
         "\x83\x8B",
     },
 };
+
+/* The table of the current language, set by SetLanguageStringTables. */
+StockedItemEntry *g_activeStockedItemTable = g_stockedItemTableJapanese;

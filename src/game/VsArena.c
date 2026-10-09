@@ -87,7 +87,8 @@ VsArenaSlotPos g_vsSlotPos[22] = {
     { 0x01D2, 0x006A }, { 0x020F, 0x006A },
 };
 
-TexturedRect g_vsPortraitRects[53] = {
+/* The prompt bar's frame and arrows (DrawVsArenaPromptBar). */
+TexturedRect g_vsPromptBarRects[18] = {
     { 0, 0, 32, 56, 0, 0, 4096, 7168 },
     { 0, 0, 32, 8, 0, 7168, 4096, 8192 },
     { 0, 0, 32, 32, 0, 8192, 4096, 12288 },
@@ -106,6 +107,10 @@ TexturedRect g_vsPortraitRects[53] = {
     { 0, 0, 24, 24, 9216, 9216, 12288, 12288 },
     { 0, 0, 32, 24, 12288, 0, 16384, 3072 },
     { 0, 0, 96, 32, 0, 12288, 12288, 16384 },
+};
+
+/* Each character's portrait on its sheet, nine to a sheet. */
+TexturedRect g_vsCharacterPortraitRects[20] = {
     { 0, 0, 160, 160, 0, 0, 5120, 5120 },
     { 0, 0, 160, 160, 5120, 0, 10240, 5120 },
     { 0, 0, 160, 160, 10240, 0, 15360, 5120 },
@@ -126,6 +131,10 @@ TexturedRect g_vsPortraitRects[53] = {
     { 0, 0, 160, 160, 10240, 10240, 15360, 15360 },
     { 0, 0, 160, 160, 0, 0, 5120, 10240 },
     { 0, 0, 160, 160, 5120, 0, 10240, 10240 },
+};
+
+/* Each frog's portrait. */
+TexturedRect g_vsFrogPortraitRects[15] = {
     { 0, 0, 64, 64, 10240, 0, 12288, 4096 },
     { 0, 0, 64, 64, 12288, 0, 14336, 4096 },
     { 0, 0, 64, 64, 14336, 0, 16384, 4096 },
@@ -247,7 +256,11 @@ TexturedRect g_vsArenaRects[VS_RECT_COUNT] = {
     { 0, 0, 32, 24, 10496, 6400, 11520, 7168 },
     { 0, 0, 32, 24, 10496, 7168, 11520, 7936 },
     { 0, 0, 32, 24, 10496, 7168, 11520, 7936 },
-    { 0, 0, 512, 248, 0, 0, 16384, 15872 },
+};
+
+TexturedRect g_vsStockGridPanelRect = { 0, 0, 512, 248, 0, 0, 16384, 15872 };
+
+TexturedRect g_vsItemIconRects[VS_ITEM_ICON_COUNT] = {
     { 0, 0, 48, 48, 0, 0, 1536, 6144 },
     { 0, 0, 48, 48, 1536, 0, 3072, 6144 },
     { 0, 0, 48, 48, 3072, 0, 4608, 6144 },
@@ -302,109 +315,27 @@ static inline s32 PrevPadSlotCandidate(s32 padSlot) {
 /**
  * @note Address: 0x800C4E48
  * @note Size: 0xBE4
- * @note Match: 84.93% (fuzzy)
+ * @note Match: 96.51% (fuzzy)
  *
- * Real init for GAME_STATE_VS_ARENA (state 20) - allocates the
- * 0xD6C-byte VsArenaSetupState record (Z_Malloc(0xD6C), matching
- * that struct's own confirmed size: 0x11C + 0xC5 widgets * 0x10) and
- * stores it into `g_vsArenaSetupState`, the global UpdateVsArenaSetupState/
- * UpdateVsArenaState/ExitVsArenaState/DrawVsArenaItemShop all
- * operate on (confirmed by this being the only real write site to that
- * global across the whole auto blob).
- *
- * Real logic, in order:
- * 1) Alloc + zero, then seed 6 randomized idle-animation timers
- *    (unk98/unk9C, unkA0[4]) via MTRandomFloat() (confirmed real 0-arg
- *    f32 RNG).
- * 2) availableCharacterMask (0xB4): base 0xF (4 always-available
- *    characters - bits 0-3 are Scooter/Picwick/Sluggy/Pan-Pan, per-user
- *    confirmed via the community wiki's own VS Mode page) OR'd with 15
- *    more g_currentSaveSlot Bottle-Cap-unlock
- *    bit tests (+0x32/+0x33/+0x34/+0x7C) - 20 bits total, matching this
- *    struct's own documented "20 characters" for this mask. `+0x7C` is
- *    the real `unlockMask` s32 field (include/game/SaveSlotState.h) -
- *    CORRECTED: was read as `u8`/`lbz` here (3 sites, also feeding
- *    availableFrogMask below), retail's disasm shows a real `lwz` word
- *    load at all 3 sites; fixed to `*(s32 *)`, now byte-identical at
- *    every one of those load instructions. One more condition (`+0x7C &
- *    0x20`) than the sibling wizard's own +0xB1C mask in
- *    game/InitVsSetupState.c, consistent with this being a
- *    genuinely different, independently-implemented character roster
- *    check.
- * 3) availableFrogMask (0xB8): base 0xF OR'd with 9 more two-bit-OR'd
- *    conditions (including 2 more `+0x7C` bit tests than the sibling
- *    wizard's own +0xB20) - matching this struct's own documented "15
- *    real frog list" (memory kero_frog_roster).
- * 4) Highlights the "Done" prompt's first choice (doneChoices[0]).
- * 5) Bulk-initializes all 0xC5 VsArenaWidget entries to the "already
- *    settled" default (current=target=1.0, rate=0.0, threshold=0.00001)
- *    - MWCC's own `-O4` optimizer already unrolls a plain `for (i=0;
- *    i<0xC5;i++)` loop over this exactly the way retail's disasm shows
- *    (a 16-wide unrolled `mtctr 0xc`/`bdnz` main loop plus a separate
- *    5-entry `mtctr`/`bdnz` remainder tail) with no special source
- *    shape needed - CONFIRMED via elfutil.py diff --full, this whole
- *    64-store unrolled block is now raw-byte-identical to retail. The
- *    real per-field store order inside each unrolled group is `target`
- *    then `current` (not declaration order) - retail's disasm stores
- *    the higher-offset field first at every site in this file that
- *    touches a VsArenaWidget pair.
- * 6) Sets 2 fixed highlight widgets (`widgets[joinedPlayerCount]`/`widgets[joinedPlayerCount+
- *    4]`, where joinedPlayerCount is this struct's own confirmed "number of joined
- *    players" field) to 1.2 - the ASSIGN PLAYERS cursor-highlight scale
- *    for whichever row is currently selected. CORRECTED: the 2nd
- *    widget's index is `joinedPlayerCount+4`, not `joinedPlayerCount+68` - confirmed via raw
- *    retail disasm address arithmetic (the literal store displacement
- *    off the `state+joinedPlayerCount*0x10` base is 0x160/0x15c, i.e. widget slot 4
- *    relative to `joinedPlayerCount`, not slot 68). The old `+68` index pointed at
- *    a real, unrelated widget inside the per-player STOCKED-item grid
- *    range (item 8 below) - a genuine logic bug, not a cosmetic offset.
- * 7) Seeds the 4 ENTRY-row controller-slot highlight widgets (indices
- *    13-16 for x, 17-20 for y) to a shared starting position
- *    (`g_vsSlotPos[0].x+0x1A`, `.y+0x12`).
- * 8) For each of the 4 player slots: seeds that player's own 17 STOCKED-
- *    item grid widgets (`widgets[player*17+item+0x15]`/`+0x6D`) and 5
- *    picked-item review widgets (`widgets[player*5+slot+0x59]`/`+0xB1`)
- *    from `g_vsSlotPos`'s own stocked/picked position tables -
- *    confirmed the SAME widget-index formulas game/DrawVsArenaItemShop.c reads
- *    at draw time.
- * 9) Common state-transition housekeeping shared with other Init*State
- *    functions (ResetScene, ResetFontAtlases,
- *    SetDvdReadMode(1), LoadStateScene(g_scene, g_stateAssetTable+0xCC,
- *    0, 0), SetSyncDvdRead()) plus the same shared screen-fade overlay
- *    setup (SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType on g_screenFadeOverlay) already established
- *    by game/LevelState.c/game/ScorecardStateInit.c/game/
- *    InitVsSetupState.c's own identical call shape, here fed from
- *    2 dedicated 4-word .rodata tables (kFadeColorBlackOpaqueVsArena/kFadeColorBlackTransparentVsArena)
- *    instead of one shared table's sub-offsets.
- * 10) Clears g_fadeState's own fade timer and calls
- *     ConfigurePadRepeatState(0x1F, 0xF, 8, 4) - a wider slot mask (0x1F, 5 bits)
- *     than the sibling wizard's own ConfigurePadRepeatState(1, ...) call, consistent
- *     with this screen supporting more simultaneous input sources.
- *
- * NonMatching, 61.06% fuzzy (549/883 instruction mismatches, compiled
- * size 3020 vs retail's real 3044). Every field offset, call signature,
- * and constant was cross-checked against ground-truth disasm and this
- * project's own already-confirmed VsArenaSetupState struct (include/
- * game/UpdateVsArenaSetupState.h). 3 real bugs found and fixed via a
- * byte-level `elfutil.py diff --full` pass: (1) all 3 reads of
- * `saveSlot+0x7C` (the real `unlockMask` s32 field) were `u8`/`lbz`
- * instead of `s32`/`lwz`; (2) every VsArenaWidget pair-store needed
- * `target` written before `current` (not source declaration order) to
- * match retail's real store order - fixed throughout (the bulk
- * 197-entry loop, the 2 highlight widgets, the 4 ENTRY-row widgets);
- * (3) the 2nd highlight widget's real index is `joinedPlayerCount+4`, not
- * `joinedPlayerCount+68` (a genuine logic bug - `+68` pointed at an unrelated
- * widget inside the per-player STOCKED-item grid range), confirmed via
- * raw address arithmetic against retail's disasm. The bulk widget-init
- * loop's "16-wide unrolled mtctr/bdnz + 5-entry remainder tail" shape
- * needs no rewrite - MWCC's `-O4` already produces it from the plain
- * `for (i=0;i<0xC5;i++)` loop; that whole 64-store block is raw-byte-
- * identical to retail. Remaining gap is a register-allocation residual:
- * retail's prologue saves r24-r31 (`stmw r24,-0x20`) - one more
- * callee-saved GPR than this compile's r25-r31 (`stmw r25,-0x1c`) -
- * which shifts every later stack slot/branch-target offset through the
- * rest of the function; not yet root-caused which extra value retail
- * keeps live in that 8th register.
+ * GAME_STATE_VS_ARENA (20)'s init handler. Allocates and zeroes the
+ * VsArenaSetupState (g_vsArenaSetupState), then:
+ * 1) seeds the idle-animation timers (unk98/unk9C, unkA0[4]) from
+ *    MTRandomFloat;
+ * 2) builds availableCharacterMask: the four starting characters (0xF) plus
+ *    one bit per character unlocked by g_currentSaveSlot's bottle caps and
+ *    unlockMask;
+ * 3) builds availableFrogMask the same way, a frog being unlocked by either
+ *    of a pair of bottle caps;
+ * 4) highlights the "Done" prompt's first choice;
+ * 5) settles every widget at 1.0, then raises the two widgets of the joined
+ *    player count's row to 1.2;
+ * 6) parks the four players' cursors (widgets 13-16 x, 17-20 y) on the first
+ *    stocked item slot, and every player's stocked-item grid
+ *    (widgets 0x15 + player * 17 + item, y at 0x6D + ...) and picked-item
+ *    row (widgets 0x59 + player * 5 + slot, y at 0xB1 + ...) on their
+ *    g_vsSlotPos slots;
+ * 7) resets the scene and fonts, loads the state's assets, starts the fade in
+ *    from black and sets the pad repeat rates for all five pad slots.
  */
 void InitVsArenaState(void) {
     Scene *scene = g_scene;
@@ -538,15 +469,23 @@ void InitVsArenaState(void) {
     }
 
     for (player = 0; player < 4; player++) {
-        s32 pickedBase = player * 5;
+        int stockedBase = player * 0x11;
+        int pickedBase = player * 5;
 
         for (item = 0; item < 0x11; item++) {
-            state->widgets[(player * 0x11) + item + 0x15].current = state->widgets[(player * 0x11) + item + 0x15].target = (f32) g_vsSlotPos[item].x;
-            state->widgets[(player * 0x11) + item + 0x6D].current = state->widgets[(player * 0x11) + item + 0x6D].target = (f32) g_vsSlotPos[item].y;
+            int w = stockedBase + item;
+            int wx = w + 0x15;
+            int wy = w + 0x6D;
+
+            state->widgets[wx].current = state->widgets[wx].target = (f32) g_vsSlotPos[item].x;
+            state->widgets[wy].current = state->widgets[wy].target = (f32) g_vsSlotPos[item].y;
         }
         for (item = 0; item < 5; item++) {
-            state->widgets[pickedBase + item + 0x59].current = state->widgets[pickedBase + item + 0x59].target = (f32) g_vsSlotPos[0x11 + item].x;
-            state->widgets[pickedBase + item + 0xB1].current = state->widgets[pickedBase + item + 0xB1].target = (f32) g_vsSlotPos[0x11 + item].y;
+            int wx = pickedBase + item + 0x59;
+            int wy = pickedBase + item + 0xB1;
+
+            state->widgets[wx].current = state->widgets[wx].target = (f32) g_vsSlotPos[0x11 + item].x;
+            state->widgets[wy].current = state->widgets[wy].target = (f32) g_vsSlotPos[0x11 + item].y;
         }
     }
 
@@ -658,28 +597,28 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
-    DrawColoredQuadOffset(&g_vsPortraitRects[0], 1, *color, 0x96, 0x96);
-    DrawColoredQuadAtCorners(&g_vsPortraitRects[1], 1, *color, 0x96, 0xCE, 0xB6, 0x106);
-    DrawColoredQuadOffset(&g_vsPortraitRects[2], 1, *color, 0x96, 0x106);
-    DrawColoredQuadAtCorners(&g_vsPortraitRects[3], 1, *color, 0xB6, 0x96, 0x1C2, 0xCE);
-    DrawColoredQuadAtCorners(&g_vsPortraitRects[4], 1, *color, 0xB6, 0xCE, 0x1C2, 0x106);
-    DrawColoredQuadAtCorners(&g_vsPortraitRects[5], 1, *color, 0xB6, 0x106, 0x1C2, 0x126);
-    DrawColoredQuadOffset(&g_vsPortraitRects[6], 1, *color, 0x1C2, 0x96);
-    DrawColoredQuadAtCorners(&g_vsPortraitRects[7], 1, *color, 0x1C2, 0xCE, 0x1E2, 0x106);
-    DrawColoredQuadOffset(&g_vsPortraitRects[8], 1, *color, 0x1C2, 0x106);
-    DrawColoredQuadOffset(&g_vsPortraitRects[9], 1, *color, 0x11E, 0x9C);
-    DrawColoredQuadOffset(&g_vsPortraitRects[10], 1, *color, 0xF7, 0x9A);
-    DrawColoredQuadOffset(&g_vsPortraitRects[10], 1, *color, 0x164, 0x9A);
-    DrawColoredQuadOffset(&g_vsPortraitRects[11], 1, *color, 0xE0, 0xA1);
-    DrawColoredQuadOffset(&g_vsPortraitRects[11], 1, *color, 0x181, 0xA1);
+    DrawColoredQuadOffset(&g_vsPromptBarRects[0], 1, *color, 0x96, 0x96);
+    DrawColoredQuadAtCorners(&g_vsPromptBarRects[1], 1, *color, 0x96, 0xCE, 0xB6, 0x106);
+    DrawColoredQuadOffset(&g_vsPromptBarRects[2], 1, *color, 0x96, 0x106);
+    DrawColoredQuadAtCorners(&g_vsPromptBarRects[3], 1, *color, 0xB6, 0x96, 0x1C2, 0xCE);
+    DrawColoredQuadAtCorners(&g_vsPromptBarRects[4], 1, *color, 0xB6, 0xCE, 0x1C2, 0x106);
+    DrawColoredQuadAtCorners(&g_vsPromptBarRects[5], 1, *color, 0xB6, 0x106, 0x1C2, 0x126);
+    DrawColoredQuadOffset(&g_vsPromptBarRects[6], 1, *color, 0x1C2, 0x96);
+    DrawColoredQuadAtCorners(&g_vsPromptBarRects[7], 1, *color, 0x1C2, 0xCE, 0x1E2, 0x106);
+    DrawColoredQuadOffset(&g_vsPromptBarRects[8], 1, *color, 0x1C2, 0x106);
+    DrawColoredQuadOffset(&g_vsPromptBarRects[9], 1, *color, 0x11E, 0x9C);
+    DrawColoredQuadOffset(&g_vsPromptBarRects[10], 1, *color, 0xF7, 0x9A);
+    DrawColoredQuadOffset(&g_vsPromptBarRects[10], 1, *color, 0x164, 0x9A);
+    DrawColoredQuadOffset(&g_vsPromptBarRects[11], 1, *color, 0xE0, 0xA1);
+    DrawColoredQuadOffset(&g_vsPromptBarRects[11], 1, *color, 0x181, 0xA1);
     if (itemShop != 0) {
-        DrawColoredQuadOffset(&g_vsPortraitRects[12], 1, *color, 0xB9, 0xC9);
-        DrawColoredQuadOffset(&g_vsPortraitRects[13], 1, *color, 0xB9, 0xE1);
-        DrawColoredQuadOffset(&g_vsPortraitRects[16], 1, *color, 0xB5, 0xF9);
+        DrawColoredQuadOffset(&g_vsPromptBarRects[12], 1, *color, 0xB9, 0xC9);
+        DrawColoredQuadOffset(&g_vsPromptBarRects[13], 1, *color, 0xB9, 0xE1);
+        DrawColoredQuadOffset(&g_vsPromptBarRects[16], 1, *color, 0xB5, 0xF9);
     } else {
-        DrawColoredQuadOffset(&g_vsPortraitRects[12], 1, *color, 0xCB, 0xC9);
-        DrawColoredQuadOffset(&g_vsPortraitRects[13], 1, *color, 0xCB, 0xE1);
-        DrawColoredQuadOffset(&g_vsPortraitRects[14], 1, *color, 0xCB, 0xF9);
+        DrawColoredQuadOffset(&g_vsPromptBarRects[12], 1, *color, 0xCB, 0xC9);
+        DrawColoredQuadOffset(&g_vsPromptBarRects[13], 1, *color, 0xCB, 0xE1);
+        DrawColoredQuadOffset(&g_vsPromptBarRects[14], 1, *color, 0xCB, 0xF9);
     }
     SetFontAtlas(0);
     if (itemShop != 0) {
@@ -689,97 +628,37 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
     DrawMultilineText(0xF7, 0xCB, 0x12, 0x18, 1, g_activeVsSetupStringTable->selectOkReturnPrompt, textAlpha | 0x1E610000 | 0x7300);
 }
 
-/* still-unclaimed sibling in the same auto blob, real confirmed 4-arg call site only, out of this function's own scope */
-
 /**
  * @note Address: 0x800C3E7C
  * @note Size: 0xA94
- * @note Match: 85.53% (fuzzy)
+ * @note Match: 97.87% (fuzzy)
  *
- * Draws the GET READY item-shop screen for one player of
- * UpdateVsArenaSetupState's own VsArenaSetupState wizard (states 6-9,
- * one call per active player's turn) - `state` is the same
- * VsArenaSetupState already confirmed in game/UpdateVsArenaSetupState.c/
- * include/game/UpdateVsArenaSetupState.h, `playerIndex` selects which of
- * the 4 joined players' turn this is. Every per-player field access
- * below (readySubState/stockedCursor/pickedCursor/characterCursor/
- * frogCursor/doneMenuCursor/pickedCount/pickedItems/tabGlow[4+playerIndex]) is a
- * real confirmed VsArenaSetupState field indexed by playerIndex,
- * matching ground-truth disasm's own `state + playerIndex` pointer-shift
- * addressing (a shift-then-fixed-displacement idiom that lands on the
- * SAME byte as `state->field[playerIndex]` for every one of these
- * per-player-stride-1 arrays).
+ * Draws the GET READY item shop for one player (UpdateVsArenaSetupState's
+ * states 6-9), faded by that player's tab glow (tabGlow[4 + playerIndex]).
+ * The item panel (leftColor) crossfades into the "Done" prompt (rightColor)
+ * as doneMenuFade rises.
  *
- * Real logic, in order:
- * 1) Builds a fade-blended ARGB-ish color (`panelColor`) from
- *    tabGlow[4+playerIndex].level and doneMenuFade.level, then draws the item-name text panel + its
- *    background quad using MessageTexCacheSlot-style icon lookups
- *    through g_scene+0x4C/g_actorTable (same chain already
- *    established in game/InitVsSetupState.c).
- * 2) 4 more static background quads/corner-quads for the panel frame,
- *    2 of which use `state->widgets[12].current`-scaled corner offsets (a shared
- *    "panel scale" field also read directly, not otherwise modeled
- *    here) and one keyed off `state->characterCursor[playerIndex]+8`.
- * 3) Unless the "Done" prompt has fully faded in: draws the "STOCKED" item catalog grid (17
- *    slots, `stockedItemCounts[i] != 0` gates each), the current
- *    player's own 5-slot picked-item review row (only while animating -
- *    `widgets[player*5+slot+0x59].current != .target` OR the +0xB1
- *    sibling widget hasn't settled either), and the panel's own item-
- *    count/highlight background quads.
- * 4) While the "Done" prompt is at all visible: a 3-iteration loop drawing the ENTRY/
- *    ASSIGN-PLAYERS-style controller-port highlight row background
- *    quads (`+0x27`/`+0x54`/`+0x108`/`+0x1BC` column x-positions per
- *    row, g_vsDoneMenuIcons
- *    supplying 6 per-row icon ids into `g_vsArenaRects`).
- * 5) Draws the current player's own picked-item review row again
- *    (unconditionally this time, gated only by `pickedCount[playerIndex]`)
- *    and 2 more per-player summary panels (character portrait frame at
- *    `characterCursor[playerIndex]`, frog portrait frame at
- *    `frogCursor[playerIndex]`), each preceded by the same
- *    icon-lookup+BindTextTexture+SetTevPresetA sequence.
- * 6) Unless the "Done" prompt has fully faded in: a 2-case switch on
- *    `readySubState[playerIndex]` forwards a "STOCKED"/picked-item name
- *    tooltip (DrawMultilineText) using the item id under
- *    the cursor (case 0: `stockedCursor[playerIndex]`; case 1: the
- *    OTHER active player's own `pickedItems[..][pickedCursor[
- *    playerIndex]]` - exact cross-player indexing not fully resolved
- *    here) looked up in the shared `g_activeStockedItemTable` name/desc table.
- * 7) If `state->menuInputLocked` (menu-input-locked flag) is set, forwards to
- *    DrawVsArenaPromptBar (still-unclaimed sibling, real 4-arg call site only).
- *
- * NonMatching. The repeated "icon
- * lookup" (10 call sites, one per EnableBlendingB/BindTextTexture/
- * SetTevPresetA sequence) is extracted into a `static` helper
- * (`GetRenderSlotIcon`, indexing `shapeTable->entries[]` instead of
- * raw byte-pointer arithmetic) that MWCC inlines
- * back in - this specific indexing style is required to reproduce
- * retail's exact addressing mode at every site; raw pointer arithmetic
- * here compiles to a different, wrong addressing mode. Tried and
- * REJECTED: caching the data base address into a local pointer
- * once at function entry - regressed mismatches.
- *
- * Real gap NOT yet root-caused: retail computes all 3 colors as one
- * tight block right after the prologue (confirmed via disasm - r19/r30
- * are both live before the very first function call), matching this
- * source's own declaration order, but this compile's scheduler still
- * interleaves the `1.0f`/`255.0f` loads in the opposite
- * order retail uses for the FIRST couple of instructions - a pure
- * instruction-scheduling tie-break within an otherwise-correct 3-value
- * preload, not tried against the permuter yet (this session's own
- * permuter attempt hit an unrelated environment gap - decomp-permuter's
- * `preprocess()` shells out to a bare `cpp` binary not present on
- * PATH in this worktree, independent of the project's own decompctx.py-
- * based fix for the same step).
+ * In order: the player's name plate, the badge, the shop frame and the Done
+ * button (scaled by widgets[12]); unless the Done prompt has fully faded in,
+ * the stocked items' remaining counts and icons (at their animated widget
+ * positions) and the picked items still flying into the player's row; while
+ * the Done prompt is visible, its three rows of options and icons; the
+ * player's picked items, cursor, character portrait (from the sheet the
+ * character falls on, nine to a sheet) and frog portrait; unless the Done
+ * prompt has fully faded in, the description of the item under the cursor
+ * (a stocked item while browsing, a picked one while reviewing); and while
+ * the menu is locked, DrawVsArenaPromptBar over it all.
  */
 void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
-    f32 tabValue = state->tabGlow[4 + playerIndex].level;
-    s32 panelColor = (u8) (s32) (255.0f * tabValue) | 0xFFFFFF00;
+    OverlayFade *glow = &state->tabGlow[4 + playerIndex];
+    s32 panelColor = (u8) (s32) (255.0f * glow->level) | 0xFFFFFF00;
     u32 leftColor, rightColor;
     void *renderSlot;
     ShapeRecord *icon;
     s32 i;
+    f32 tabValue;
 
-    tabValue = state->tabGlow[4 + playerIndex].level;
+    tabValue = glow->level;
     leftColor = (u8) (s32) (255.0f * (tabValue * (1.0f - state->doneMenuFade.level))) | 0xFFFFFF00;
     rightColor = (u8) (s32) (255.0f * (tabValue * state->doneMenuFade.level)) | 0xFFFFFF00;
 
@@ -815,7 +694,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         EnableBlendingB();
         BindTextTexture(icon->firstPrimitive.textureId);
         SetTevPresetA(1);
-        DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_STOCK_GRID_PANEL], 1, leftColor, 0x1D, 0xAD);
+        DrawColoredQuadOffset(&g_vsStockGridPanelRect, 1, leftColor, 0x1D, 0xAD);
 
         renderSlot = g_actorTable[5];
         icon = GetRenderSlotIcon(renderSlot);
@@ -839,27 +718,22 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         SetTevPresetA(1);
 
         {
-            /* Stocked item i's icon is g_vsArenaRects[VS_RECT_ITEM_ICONS + i]. */
-            TexturedRect *rect = &g_vsArenaRects[VS_RECT_ITEM_ICONS];
+            /* Stocked item i's icon is g_vsItemIconRects[i]. */
+            TexturedRect *rect = g_vsItemIconRects;
 
             for (i = 0; i < 0x11; i++, rect++) {
                 if (state->stockedItemCounts[i] != 0) {
-                    s32 idx = i + playerIndex * 0x11;
-
                     DrawColoredQuadOffset(rect, 1, leftColor,
-                                          (s32) state->widgets[idx + 0x15].current, (s32) state->widgets[idx + 0x6D].current);
+                                          (s32) state->widgets[0x15 + i + playerIndex * 0x11].current, (s32) state->widgets[0x6D + i + playerIndex * 0x11].current);
+
                 }
             }
         }
 
         for (i = state->pickedCount[playerIndex]; i < 5; i++) {
-            s32 idx = playerIndex * 5 + i;
-            VsArenaWidget *wx = &state->widgets[idx + 0x59];
-            VsArenaWidget *wy = &state->widgets[idx + 0xB1];
-
-            if ((wx->current != wx->target) || (wy->current != wy->target)) {
-                DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_ITEM_ICONS + state->pickedItems[playerIndex][i]], 1, leftColor,
-                                      (s32) wx->current, (s32) wy->current);
+            if ((state->widgets[0x59 + i + playerIndex * 5].current != state->widgets[0x59 + i + playerIndex * 5].target) || (state->widgets[0xB1 + i + playerIndex * 5].current != state->widgets[0xB1 + i + playerIndex * 5].target)) {
+                DrawColoredQuadOffset(&g_vsItemIconRects[state->pickedItems[playerIndex][i]], 1, leftColor,
+                                      (s32) state->widgets[0x59 + i + playerIndex * 5].current, (s32) state->widgets[0xB1 + i + playerIndex * 5].current);
             }
         }
     }
@@ -875,20 +749,26 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         SetTevPresetA(1);
 
         for (i = 0; i < 3; i++) {
-            s32 y2 = y + 0x50;
+            s32 y2;
+            s32 topY;
+            s32 bottomY;
 
             DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_DONE_ROW], 1, rightColor, 0x1C, y);
+            y2 = y + 0x50;
             DrawColoredQuadAtCorners(&g_vsArenaRects[VS_RECT_DONE_ROW + 1], 1, rightColor, 0xFC, y, 0x124, y2);
             DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_DONE_ROW + 2], 1, rightColor, 0x124, y);
             DrawColoredQuadAtCorners(&g_vsArenaRects[VS_RECT_DONE_ROW + 1], 1, rightColor, 0x1B4, y, 0x1D4, y2);
             DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_DONE_ROW + 3], 1, rightColor, 0x1D4, y);
             DrawColoredQuadOffset(&g_vsArenaRects[i + VS_RECT_DONE_OPTIONS], 1, rightColor, 0x27, y + 0x17);
-            DrawColoredQuadOffset(&g_vsArenaRects[columnIds[0] + VS_RECT_DONE_ICONS], 1, rightColor, 0x54, y + 0x11);
-            DrawColoredQuadOffset(&g_vsArenaRects[columnIds[1] + VS_RECT_DONE_ICONS], 1, rightColor, 0x54, y + 0x27);
-            DrawColoredQuadOffset(&g_vsArenaRects[columnIds[2] + VS_RECT_DONE_ICONS], 1, rightColor, 0x108, y + 0x11);
-            DrawColoredQuadOffset(&g_vsArenaRects[columnIds[3] + VS_RECT_DONE_ICONS], 1, rightColor, 0x108, y + 0x27);
-            DrawColoredQuadOffset(&g_vsArenaRects[columnIds[4] + VS_RECT_DONE_ICONS], 1, rightColor, 0x1BC, y + 0x11);
-            DrawColoredQuadOffset(&g_vsArenaRects[columnIds[5] + VS_RECT_DONE_ICONS], 1, rightColor, 0x1BC, y + 0x27);
+            topY = y + 0x11;
+            DrawColoredQuadOffset(&g_vsArenaRects[columnIds[0] + VS_RECT_DONE_ICONS], 1, rightColor, 0x54, topY);
+            bottomY = y + 0x27;
+            DrawColoredQuadOffset(&g_vsArenaRects[columnIds[1] + VS_RECT_DONE_ICONS], 1, rightColor, 0x54, bottomY);
+            DrawColoredQuadOffset(&g_vsArenaRects[columnIds[2] + VS_RECT_DONE_ICONS], 1, rightColor, 0x108, topY);
+            DrawColoredQuadOffset(&g_vsArenaRects[columnIds[3] + VS_RECT_DONE_ICONS], 1, rightColor, 0x108, bottomY);
+            DrawColoredQuadOffset(&g_vsArenaRects[columnIds[4] + VS_RECT_DONE_ICONS], 1, rightColor, 0x1BC, topY);
+            DrawColoredQuadOffset(&g_vsArenaRects[columnIds[5] + VS_RECT_DONE_ICONS], 1, rightColor, 0x1BC, bottomY);
+
 
             columnIds += 6;
             y += 0x50;
@@ -902,10 +782,8 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     SetTevPresetA(1);
 
     for (i = 0; i < state->pickedCount[playerIndex]; i++) {
-        s32 idx = playerIndex * 5 + i;
-
-        DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_ITEM_ICONS + state->pickedItems[playerIndex][i]], 1, panelColor,
-                              (s32) state->widgets[idx + 0x59].current, (s32) state->widgets[idx + 0xB1].current);
+        DrawColoredQuadOffset(&g_vsItemIconRects[state->pickedItems[playerIndex][i]], 1, panelColor,
+                              (s32) state->widgets[0x59 + i + playerIndex * 5].current, (s32) state->widgets[0xB1 + i + playerIndex * 5].current);
     }
 
     renderSlot = g_actorTable[5];
@@ -917,14 +795,14 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
                           (s32) state->widgets[playerIndex + 13].current, (s32) state->widgets[playerIndex + 17].current);
 
     {
-        Actor *charSlot = g_actorTable[state->characterCursor[playerIndex] / 9 * 4 + 9];
+        Actor *charSlot = g_actorTable[state->characterCursor[playerIndex] / 9 + 9];
 
         renderSlot = charSlot;
         icon = GetRenderSlotIcon(renderSlot);
         EnableBlendingB();
         BindTextTexture(icon->firstPrimitive.textureId);
         SetTevPresetA(1);
-        DrawColoredQuadAtCorners(&g_vsPortraitRects[0x12 + state->characterCursor[playerIndex]], 1, panelColor, 0x23, 0x13, 0x93, 0x83);
+        DrawColoredQuadAtCorners(&g_vsCharacterPortraitRects[state->characterCursor[playerIndex]], 1, panelColor, 0x23, 0x13, 0x93, 0x83);
     }
 
     renderSlot = g_actorTable[0xB];
@@ -932,7 +810,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
-    DrawColoredQuadAtCorners(&g_vsPortraitRects[0x26 + state->frogCursor[playerIndex]], 1, panelColor, 0x8A, 0x57, 0xB6, 0x83);
+    DrawColoredQuadAtCorners(&g_vsFrogPortraitRects[state->frogCursor[playerIndex]], 1, panelColor, 0x8A, 0x57, 0xB6, 0x83);
 
     if (state->doneMenuFade.alpha < 0xFF) {
         SetFontAtlas(0);
@@ -942,7 +820,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
             if (state->stockedItemCounts[state->stockedCursor[playerIndex]] != 0) {
                 DrawMultilineText(0x41, 0x17F, 0x12, 0x14, 0,
                                           g_activeStockedItemTable[state->stockedCursor[playerIndex]].desc,
-                                          (u8) (s32) (255.0f * (state->tabGlow[4 + playerIndex].level * (1.0f - state->doneMenuFade.level))) | 0x7D0000 | 0xFC00);
+                                          (u8) (s32) (255.0f * (glow->level * (1.0f - state->doneMenuFade.level))) | 0x7D0000 | 0xFC00);
             }
             break;
         }
@@ -951,35 +829,33 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
             DrawMultilineText(0x41, 0x17F, 0x12, 0x14, 0,
                                       g_activeStockedItemTable[pickedId].desc,
-                                      (u8) (s32) (255.0f * (state->tabGlow[4 + playerIndex].level * (1.0f - state->doneMenuFade.level))) | 0x7D0000 | 0xFC00);
+                                      (u8) (s32) (255.0f * (glow->level * (1.0f - state->doneMenuFade.level))) | 0x7D0000 | 0xFC00);
             break;
         }
         }
     }
 
     if (state->menuInputLocked != 0) {
-        DrawVsArenaPromptBar(state, 1, &panelColor, state->tabGlow[4 + playerIndex].alpha);
+        DrawVsArenaPromptBar(state, 1, &panelColor, glow->alpha);
     }
 }
 
 /**
  * @note Address: 0x800C3A08
  * @note Size: 0x474
- * @note Match: 96.27% (fuzzy)
+ * @note Match: 99.74% (fuzzy)
  *
  * Draws the SELECT A CHARACTER AND FROG tab of the VS arena setup (tab 3),
  * faded by that tab's glow. The x of each slot comes from g_vsPickSlotX's
- * row for how many players have joined. For each
- * slot up to the joined count it draws the frame, the name plate and the
- * cell of its controller port; then, up to the player now picking, that
- * player's character portrait (from the sheet the character falls on, nine
- * to a sheet) and, up to the one now picking a frog, the frog; the arrows
- * beside the slot being picked in the character (3) and frog (4) states; and
- * the footer. While the menu is locked DrawVsArenaPromptBar draws over it.
-
+ * row for how many players have joined. For each slot up to the joined
+ * count it draws the frame, the name plate and the cell of its controller
+ * port; then, up to the player now picking, that player's character portrait
+ * (from the sheet the character falls on, nine to a sheet) and, up to the one
+ * now picking a frog, the frog; the arrows beside the slot being picked in the
+ * character (3) and frog (4) states; and the footer. While the menu is locked
+ * DrawVsArenaPromptBar draws over it.
  *
- * NonMatching: register allocation, and where case 1's cell choice
- * (0x26/0x2B) is placed.
+ * NonMatching: register allocation.
  */
 void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     u8 joined = state->joinedPlayerCount;
@@ -987,13 +863,14 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     s32 color = (u8) (s32) (255.0f * state->tabGlow[3].level) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
     s32 i;
+    s32 count = joined + 1;
 
     icon = GetRenderSlotIcon(g_actorTable[4]);
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
     DrawColoredQuad(&g_vsEntryRects[0x23], 1, color);
-    for (i = 0; i < joined + 1; i++) {
+    for (i = 0; i < count; i++) {
         u8 port;
 
         DrawColoredQuadOffset(&g_vsEntryRects[0x24], 1, color, slotX[i] - 0x4C, 0x92);
@@ -1026,7 +903,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
         EnableBlendingB();
         BindTextTexture(icon->firstPrimitive.textureId);
         SetTevPresetA(1);
-        DrawColoredQuadOffset(&g_vsPortraitRects[0x12 + state->characterCursor[i]], 1, color, slotX[i] - 0x50, 0xA2);
+        DrawColoredQuadOffset(&g_vsCharacterPortraitRects[state->characterCursor[i]], 1, color, slotX[i] - 0x50, 0xA2);
     }
 
     icon = GetRenderSlotIcon(g_actorTable[11]);
@@ -1034,7 +911,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
     for (i = 0; i <= state->frogPickTurn; i++) {
-        DrawColoredQuadOffset(&g_vsPortraitRects[0x26 + state->frogCursor[i]], 1, color, slotX[i] - 0x20, 0x14A);
+        DrawColoredQuadOffset(&g_vsFrogPortraitRects[state->frogCursor[i]], 1, color, slotX[i] - 0x20, 0x14A);
     }
 
     icon = GetRenderSlotIcon(g_actorTable[4]);
@@ -1067,20 +944,17 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3668
  * @note Size: 0x3A0
- * @note Match: 89.59% (fuzzy)
+ * @note Match: 99.91% (fuzzy)
  *
  * Draws the player slots of the VS arena setup (tab 2), faded by that tab's
- * glow. The x of each slot comes from g_vsJoinSlotX's row for
- * how many players have joined. The
- * background and one frame per slot (one more than have joined) go first,
- * then two highlights over the slot of the active cursor whose size follows
- * that slot's widget, and then in each slot the cell of the controller port
- * its player was given (the same rects as the player rows). While the menu is
- * locked DrawVsArenaPromptBar draws over it.
-
+ * glow. The x of each slot comes from g_vsJoinSlotX's row for how many
+ * players have joined. The background and one frame per slot (one more than
+ * have joined) go first, then two highlights over the slot of the active
+ * cursor whose size follows that slot's widget, and then in each slot the
+ * cell of the controller port its player was given (the same rects as the
+ * player rows). While the menu is locked DrawVsArenaPromptBar draws over it.
  *
- * NonMatching: register allocation, and the order of the port switch's
- * branches.
+ * NonMatching: one add's operand order and the register of the last icon.
  */
 void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     u8 joined = state->joinedPlayerCount;
@@ -1093,7 +967,6 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     s32 right;
     s32 left;
     f32 grow;
-    s32 w;
 
     icon = GetRenderSlotIcon(g_actorTable[4]);
     EnableBlendingB();
@@ -1105,23 +978,33 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     }
 
     cursor = state->activePlayerCursor;
-    w = cursor + 8;
-    grow = state->widgets[w].current;
-    left = slotX[cursor] - (s32) (10.0f * grow);
-    right = slotX[cursor] + (s32) (10.0f * grow);
-    DrawColoredQuadAtCorners(&g_vsEntryRects[0x21], 1, color, left, (s32) (-52.0f * grow) + 0x106, right, (s32) (-28.0f * grow) + 0x106);
-    grow = state->widgets[w].current;
-    DrawColoredQuadAtCorners(&g_vsEntryRects[0x22], 1, color, left, (s32) (28.0f * grow) + 0x106, right, (s32) (52.0f * grow) + 0x106);
+    {
+        VsArenaWidget *cursorWidget = &state->widgets[cursor + 8];
+
+        grow = cursorWidget->current;
+        left = slotX[cursor] - (s32) (10.0f * grow);
+        right = slotX[cursor] + (s32) (10.0f * grow);
+        DrawColoredQuadAtCorners(&g_vsEntryRects[0x21], 1, color, left, (s32) (-52.0f * grow) + 0x106, right, (s32) (-28.0f * grow) + 0x106);
+        grow = cursorWidget->current;
+        DrawColoredQuadAtCorners(&g_vsEntryRects[0x22], 1, color, left, (s32) (28.0f * grow) + 0x106, right, (s32) (52.0f * grow) + 0x106);
+    }
 
     for (i = 0; i < count; i++) {
         u8 port = state->playerPadSlot[i];
         s32 x = slotX[i];
-        f32 widget = state->widgets[i + 8].current;
+        s32 widgetIdx = i + 8;
+        f32 widget = state->widgets[widgetIdx].current;
         s32 half = (s32) (44.0f * widget);
         s32 top = (s32) (-36.0f * widget);
         s32 bottom = (s32) (36.0f * widget);
 
         switch (port) {
+        case 0:
+        case 2:
+        case 3:
+        case 4:
+            DrawColoredQuadAtCorners(&g_vsEntryRects[port + 0x15], 1, color, x - half, top + 0x106, x + half, bottom + 0x106);
+            break;
         case 1: {
             s32 cell = 0x16;
 
@@ -1131,12 +1014,6 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
             DrawColoredQuadAtCorners(&g_vsEntryRects[cell], 1, color, x - half, top + 0x106, x + half, bottom + 0x106);
             break;
         }
-        case 0:
-        case 2:
-        case 3:
-        case 4:
-            DrawColoredQuadAtCorners(&g_vsEntryRects[port + 0x15], 1, color, x - half, top + 0x106, x + half, bottom + 0x106);
-            break;
         default:
             DrawColoredQuadAtCorners(&g_vsEntryRects[0x1A], 1, color, x - half, top + 0x106, x + half, bottom + 0x106);
             break;
@@ -1156,7 +1033,7 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3314
  * @note Size: 0x354
- * @note Match: 92.74% (fuzzy)
+ * @note Match: 98.21% (fuzzy)
  *
  * Draws the player rows of the VS arena setup (tab 1), faded by that
  * tab's glow: the header, then for each of the four rows its label and a
@@ -1165,8 +1042,7 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
  * player was given, the highlighted one while port 1 is taken in the
  * alternate state). While the menu is locked DrawVsArenaPromptBar draws over it.
  *
- * NonMatching: register allocation, and the order of the port switch's
- * branches.
+ * NonMatching: register allocation.
  */
 void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     s32 color = (u8) (s32) (255.0f * state->tabGlow[1].level) | 0xFFFF0000 | 0xFF00;
@@ -1193,8 +1069,8 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     }
 
     for (row = 0, y = 0x93; row < 4; row++, y += 0x50) {
-        s32 top = y - 0x24;
         s32 bottom = y + 0x24;
+        s32 top = y - 0x24;
         s32 cellColor = (u8) (s32) (255.0f * (state->tabGlow[1].level * (2.0f * (state->widgets[row].current - 1.0f) + 0.5f))) | 0xFFFF0000 | 0xFF00;
         s32 x = 0x113;
 
@@ -1202,6 +1078,12 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
             u8 port = state->playerPadSlot[col];
 
             switch (port) {
+            case 0:
+            case 2:
+            case 3:
+            case 4:
+                DrawColoredQuadAtCorners(&g_vsEntryRects[port + 0x15], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
+                break;
             case 1: {
                 s32 cell = 0x16;
 
@@ -1211,12 +1093,6 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
                 DrawColoredQuadAtCorners(&g_vsEntryRects[cell], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
                 break;
             }
-            case 0:
-            case 2:
-            case 3:
-            case 4:
-                DrawColoredQuadAtCorners(&g_vsEntryRects[port + 0x15], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
-                break;
             default:
                 DrawColoredQuadAtCorners(&g_vsEntryRects[0x1A], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
                 break;
@@ -1401,70 +1277,34 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 90.09% (fuzzy)
+ * @note Match: 99.65% (fuzzy)
  *
- * Real body behind GAME_STATE_VS_ARENA's UpdateVsArenaState (game/
- * GameStates.c, still undecompiled - presumably just forwards here with a
- * computed catch-up frame count). Runs VS Mode's player-setup wizard:
- * ENTRY -> ASSIGN PLAYERS -> SELECT A CHARACTER AND FROG -> GET READY (per
- * player) -> gameplay. See game/UpdateVsArenaSetupState.h for the full
- * description and the VsArenaSetupState/VsArenaWidget layout.
- *
- * RELATIONSHIP TO GAME_STATE_VS_SETUP (13) RESOLVED 2026-09-05 - see
- * include/game/UpdateVsSetupWizard.h's own comment for the full
- * evidence chain. Short version: these are sequential stages of one VS Mode
- * session, not duplicates. State 13's wizard (UpdateVsSetupWizard) is
- * the ONE-TIME initial ruleset+setup run from the main menu's SELECT MODE
- * screen; this function is the RECURRING per-hole re-setup, reached only via
- * GAME_STATE_HOLE_PREVIEW's own real update (fn_800C6080, called from
- * UpdateHolePreviewState at 0x800C5ABC - the ONLY place in the whole
- * retail binary that stores literal 20/GAME_STATE_VS_ARENA into
- * g_nextGameStateIndex). This function's own ENTRY case (below,
- * `g_nextGameStateIndex = GAME_STATE_HOLE_PREVIEW` on B-press) is the
- * confirmed reverse edge of that same 19<->20 link.
- *
- * MATCH-QUALITY NOTES (2026-09-05 pass): this function is still a large
- * genuine gap (~76% fuzzy, raw bytes still mostly diverging), but 2 real
- * confirmed structural bugs were found and fixed this pass, both instances
- * of this project's established "don't cache a field/value across
- * statements the way a human naturally would - retail's real -O4 output
- * either re-reads a pointer field fresh at each use, or reuses a
- * just-computed register directly instead of reloading from memory"
- * pattern (see memory kero_register_tiebreak_playbook):
- *   1. The per-player stick-tilt block used to cache `pad->prevStickX`/
- *      `prevStickY` into local `prevX`/`prevY` scalars and reuse them for
- *      both the deadzone comparison and the accumulator add. Retail
- *      re-reads `pad->prevStickX`/`prevStickY` fresh (a second `lbz`+
- *      `extsb`) at the accumulator-add site instead of reusing the
- *      comparison's already-sign-extended register - removing the locals
- *      and referencing `pad->prevStickX`/`prevStickY` directly at both
- *      sites matches this.
- *   2. Every `playerInput[playerIndex] |= BIT; anyInput |=
- *      playerInput[playerIndex];` pair (8 sites, stick-tilt synth + the
- *      +-500 wraparound clamp) used to redundantly reload the just-stored
- *      value back from the stack array before OR-ing it into anyInput;
- *      retail keeps the just-computed value live in its register and OR's
- *      it directly. Fixed by computing the new value into an explicit
- *      local once and reusing it for both the store-back and the
- *      `anyInput |=`.
- * Once the 0x50-byte g_vsDefaultFrog blob was split into its real tables
- * (g_vsDefaultFrog, g_vsNextDefaultCharacter, g_vsStockedItemCounts,
- * g_vsDoneMenuIcons) and the slot positions were read from g_vsSlotPos,
- * MWCC hoists the file's data base exactly as retail does.
+ * GAME_STATE_VS_ARENA's update, run by UpdateVsArenaState for each frame to
+ * catch up: VS Mode's per-hole setup, reached from the hole preview
+ * (GAME_STATE_HOLE_PREVIEW), which B on the ENTRY screen returns to. Each
+ * frame it refreshes the four pads, collects every pad slot's triggered and
+ * held buttons (the stick's tilt synthesizes d-pad presses, repeating while
+ * held), then runs the screen in unk55:
+ * ENTRY (ruleset, then player count), ASSIGN PLAYERS (a pad per player),
+ * SELECT A CHARACTER AND FROG (each player in turn, no two sharing either),
+ * a short pause, then GET READY for each player in turn: picking up to five
+ * items from the stocked grid, reviewing or removing picked ones, and the
+ * "Done" prompt; once the last player is done it moves on to
+ * GAME_STATE_PLANET_SELECT. Widget targets set here animate the cursors and
+ * the item icons flying between the grid and the picked row.
  */
 void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     s32 catchUpIndex;
-    s32 playerIndex;
     s32 slotIndex;
-    s32 readyCount;
     u32 playerInput[5];
     u32 playerHeld[5];
-    u32 anyHeld;
+    s32 playerIndex;
     u32 anyInput;
+    u32 anyHeld;
+    s32 readyCount;
     PadSlot *pad;
     u32 randBit;
-    u32 realPlayer;
-    u32 curInput;
+    u8 realPlayer;
     s32 widgetIdx;
     f32 x0;
     f32 y0;
@@ -1496,14 +1336,14 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         playerInput[playerIndex] = newInput;
                         anyInput |= newInput;
                     }
-                    state->stickXAccum[playerIndex] = pad->prevStickX + state->stickXAccum[playerIndex] + 0x1E;
+                    state->stickXAccum[playerIndex] += pad->prevStickX + 0x1E;
                 } else if (pad->prevStickX > 0x1E) {
                     if (state->stickXAccum[playerIndex] == 0) {
                         u32 newInput = playerInput[playerIndex] | 2;
                         playerInput[playerIndex] = newInput;
                         anyInput |= newInput;
                     }
-                    state->stickXAccum[playerIndex] = (pad->prevStickX + state->stickXAccum[playerIndex]) - 0x1E;
+                    state->stickXAccum[playerIndex] += pad->prevStickX - 0x1E;
                 } else {
                     state->stickXAccum[playerIndex] = 0;
                 }
@@ -1513,14 +1353,14 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         playerInput[playerIndex] = newInput;
                         anyInput |= newInput;
                     }
-                    state->stickYAccum[playerIndex] = pad->prevStickY + state->stickYAccum[playerIndex] + 0x1E;
+                    state->stickYAccum[playerIndex] += pad->prevStickY + 0x1E;
                 } else if (pad->prevStickY > 0x1E) {
                     if (state->stickYAccum[playerIndex] == 0) {
                         u32 newInput = playerInput[playerIndex] | 8;
                         playerInput[playerIndex] = newInput;
                         anyInput |= newInput;
                     }
-                    state->stickYAccum[playerIndex] = (pad->prevStickY + state->stickYAccum[playerIndex]) - 0x1E;
+                    state->stickYAccum[playerIndex] += pad->prevStickY - 0x1E;
                 } else {
                     state->stickYAccum[playerIndex] = 0;
                 }
@@ -1565,8 +1405,6 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         f32 offRate = 0.2f;
                         f32 onTarget = 1.2f;
                         f32 onRate = 0.3f;
-                        slotIndex = 0;
-                        readyCount = 0;
                         state->widgets[state->joinedPlayerCount].target = offTarget;
                         state->widgets[state->joinedPlayerCount].rate = offRate;
                         state->widgets[state->joinedPlayerCount + 4].target = offTarget;
@@ -1576,7 +1414,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         state->widgets[state->joinedPlayerCount].rate = onRate;
                         state->widgets[state->joinedPlayerCount + 4].target = onTarget;
                         state->widgets[state->joinedPlayerCount + 4].rate = onRate;
-                        for (; slotIndex < 5; slotIndex++) {
+                        for (slotIndex = readyCount = 0; slotIndex < 5; slotIndex++) {
                             if (readyCount >= 2) {
                                 break;
                             }
@@ -1634,9 +1472,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
             }
             break;
         case 1:
-            slotIndex = 0;
-            readyCount = 0;
-            for (; slotIndex < 5; slotIndex++) {
+            for (slotIndex = readyCount = 0; slotIndex < 5; slotIndex++) {
                 if (readyCount >= 4) {
                     break;
                 }
@@ -1740,7 +1576,11 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
             state->menuInputLocked = (u8) ((anyHeld >> 0xA) & 1);
             if (state->menuInputLocked == 0) {
                 if (anyInput & 0x200) {
-                    state->unk55 = (state->ruleset != 0) ? 0 : 1;
+                    if (state->ruleset != 0) {
+                        state->unk55 = 0;
+                    } else {
+                        state->unk55 = 1;
+                    }
                     PlayUISound(0x17B);
                 } else if (anyInput & 0x100) {
                     if (state->unk41 != 0) {
@@ -1757,14 +1597,14 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                 } else {
                     if (anyInput & 1) {
                         if (state->activePlayerCursor != 0) {
-                            state->widgets[13 + state->activePlayerCursor].target = 1.0f;
-                            state->widgets[13 + state->activePlayerCursor].rate = 0.2f;
+                            state->widgets[8 + state->activePlayerCursor].target = 1.0f;
+                            state->widgets[8 + state->activePlayerCursor].rate = 0.2f;
                             state->unk92[state->activePlayerCursor] = 3;
                             state->unkA0[state->activePlayerCursor] = -1.0f;
                             state->activePlayerCursor -= 1;
                             state->unk92[state->activePlayerCursor] = 3;
-                            state->widgets[13 + state->activePlayerCursor].target = 1.2f;
-                            state->widgets[13 + state->activePlayerCursor].rate = 0.3f;
+                            state->widgets[8 + state->activePlayerCursor].target = 1.2f;
+                            state->widgets[8 + state->activePlayerCursor].rate = 0.3f;
                             PlayUISound(0x177);
                         } else {
                             PlayUISound(0x17C);
@@ -1772,14 +1612,14 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                     }
                     if (anyInput & 2) {
                         if (state->activePlayerCursor < state->joinedPlayerCount) {
-                            state->widgets[13 + state->activePlayerCursor].target = 1.0f;
-                            state->widgets[13 + state->activePlayerCursor].rate = 0.2f;
+                            state->widgets[8 + state->activePlayerCursor].target = 1.0f;
+                            state->widgets[8 + state->activePlayerCursor].rate = 0.2f;
                             state->unk92[state->activePlayerCursor] = 3;
                             state->unkA0[state->activePlayerCursor] = -1.0f;
                             state->activePlayerCursor += 1;
                             state->unk92[state->activePlayerCursor] = 3;
-                            state->widgets[13 + state->activePlayerCursor].target = 1.2f;
-                            state->widgets[13 + state->activePlayerCursor].rate = 0.3f;
+                            state->widgets[8 + state->activePlayerCursor].target = 1.2f;
+                            state->widgets[8 + state->activePlayerCursor].rate = 0.3f;
                             PlayUISound(0x177);
                         } else {
                             PlayUISound(0x17C);
@@ -1843,7 +1683,10 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                     state->availableCharacterMask &= ~(1 << state->characterCursor[state->charPickTurn]);
                     state->frogPickTurn = state->charPickTurn;
                     state->frogCursor[state->frogPickTurn] = g_vsDefaultFrog[state->characterCursor[state->charPickTurn]];
-                    while (!(state->availableFrogMask & (1 << state->frogCursor[state->frogPickTurn]))) {
+                    for (;;) {
+                        if (state->availableFrogMask & (1 << state->frogCursor[state->frogPickTurn])) {
+                            break;
+                        }
                         state->frogCursor[state->frogPickTurn] = (u8) ((state->frogCursor[state->frogPickTurn] + 0xE) % 15);
                     }
                     state->unk55 = 4;
@@ -1885,7 +1728,10 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                     } else {
                         state->charPickTurn = (u8) (state->frogPickTurn + 1);
                         state->characterCursor[state->charPickTurn] = g_vsNextDefaultCharacter[state->characterCursor[state->frogPickTurn]];
-                        while (!(state->availableCharacterMask & (1 << state->characterCursor[state->charPickTurn]))) {
+                        for (;;) {
+                            if (state->availableCharacterMask & (1 << state->characterCursor[state->charPickTurn])) {
+                                break;
+                            }
                             state->characterCursor[state->charPickTurn] = (u8) ((state->characterCursor[state->charPickTurn] + 0x13) % 20);
                         }
                         state->unk55 = 3;
@@ -1919,11 +1765,11 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
         case 8:
         case 9:
             playerIndex = state->unk55 - 6;
-            realPlayer = state->playerPadSlot[playerIndex];
-            curInput = playerInput[realPlayer];
-            state->menuInputLocked = (u8) ((playerHeld[realPlayer] >> 0xA) & 1);
+            anyHeld = playerHeld[state->playerPadSlot[playerIndex]];
+            anyInput = playerInput[state->playerPadSlot[playerIndex]];
+            state->menuInputLocked = (u8) ((anyHeld >> 0xA) & 1);
             if (state->menuInputLocked == 0) {
-                if (curInput & 0x1000) {
+                if (anyInput & 0x1000) {
                     state->unk55 += 1;
                     if (state->unk55 <= 9) {
                         memcpy(state->stockedItemCounts, g_vsStockedItemCounts, sizeof(g_vsStockedItemCounts));
@@ -1932,30 +1778,30 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                 } else {
                     switch (state->readySubState[playerIndex]) {
                     case 0:
-                        if (curInput & 0x100) {
+                        if (anyInput & 0x100) {
                             if (state->pickedCount[playerIndex] >= 5) {
                                 PlayUISound(0x17C);
                             } else if (state->stockedItemCounts[state->stockedCursor[playerIndex]] != 0) {
+                                widgetIdx = playerIndex * 5 + state->pickedCount[playerIndex];
                                 state->stockedItemCounts[state->stockedCursor[playerIndex]] -= 1;
                                 state->pickedItems[playerIndex][state->pickedCount[playerIndex]] = state->stockedCursor[playerIndex];
-                                widgetIdx = 89 + playerIndex * 5 + state->pickedCount[playerIndex];
                                 x0 = (f32) g_vsSlotPos[state->stockedCursor[playerIndex]].x;
-                                state->widgets[widgetIdx].target = x0;
-                                state->widgets[widgetIdx].current = x0;
+                                state->widgets[89 + widgetIdx].target = x0;
+                                state->widgets[89 + widgetIdx].current = x0;
                                 y0 = (f32) g_vsSlotPos[state->stockedCursor[playerIndex]].y;
-                                state->widgets[widgetIdx + 88].target = y0;
-                                state->widgets[widgetIdx + 88].current = y0;
-                                state->widgets[widgetIdx].target = (f32) g_vsSlotPos[17 + state->pickedCount[playerIndex]].x;
-                                state->widgets[widgetIdx].rate = 0.3f;
-                                state->widgets[widgetIdx + 88].target = (f32) g_vsSlotPos[17 + state->pickedCount[playerIndex]].y;
-                                state->widgets[widgetIdx + 88].rate = 0.3f;
+                                state->widgets[177 + widgetIdx].target = y0;
+                                state->widgets[177 + widgetIdx].current = y0;
+                                state->widgets[89 + widgetIdx].target = (f32) g_vsSlotPos[17 + state->pickedCount[playerIndex]].x;
+                                state->widgets[89 + widgetIdx].rate = 0.3f;
+                                state->widgets[177 + widgetIdx].target = (f32) g_vsSlotPos[17 + state->pickedCount[playerIndex]].y;
+                                state->widgets[177 + widgetIdx].rate = 0.3f;
                                 state->pickedCount[playerIndex] += 1;
                                 PlayUISound(0x178);
                             } else {
                                 PlayUISound(0x17C);
                             }
                         } else {
-                            u32 leftHeld = curInput & 8;
+                            u32 leftHeld = anyInput & 8;
                             if (leftHeld && state->stockedCursor[playerIndex] < 2) {
                                 state->readySubState[playerIndex] = 2;
                                 state->widgets[13 + playerIndex].target = 210.0f;
@@ -1988,7 +1834,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                         PlayUISound(0x17C);
                                     }
                                 }
-                                if (curInput & 4) {
+                                if (anyInput & 4) {
                                     if (state->stockedCursor[playerIndex] < 0xC) {
                                         state->stockedCursor[playerIndex] += 5;
                                         state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].x + 0x1A);
@@ -2000,7 +1846,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                         PlayUISound(0x17C);
                                     }
                                 }
-                                if (curInput & 1) {
+                                if (anyInput & 1) {
                                     if (state->stockedCursor[playerIndex] > 0) {
                                         state->stockedCursor[playerIndex] -= 1;
                                         state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].x + 0x1A);
@@ -2012,7 +1858,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                         PlayUISound(0x17C);
                                     }
                                 }
-                                if (curInput & 2) {
+                                if (anyInput & 2) {
                                     if (state->stockedCursor[playerIndex] < 0x10) {
                                         state->stockedCursor[playerIndex] += 1;
                                         state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].x + 0x1A);
@@ -2029,50 +1875,63 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         FadeDownOverlay(&state->doneMenuFade, (1.0f / 15.0f));
                         break;
                     case 1:
-                        if (curInput & 0x100) {
-                            /* remove the currently-selected item from the picked-item list,
-                             * shifting everything after it down by one slot */
-                            s32 removeIdx = state->pickedCursor[playerIndex];
-                            u8 removedItem = state->pickedItems[playerIndex][removeIdx];
-                            state->pickedCount[playerIndex] -= 1;
-                            for (slotIndex = removeIdx; slotIndex < (s32) state->pickedCount[playerIndex]; slotIndex++) {
-                                f32 slideX;
-                                f32 slideY;
+                        if (anyInput & 0x100) {
+                            /* Remove the item under the cursor from the picked list: the
+                             * items after it shift down a slot, each sliding back from the
+                             * next slot's position to its own. */
+                            u8 removedItem = state->pickedItems[playerIndex][state->pickedCursor[playerIndex]];
 
+                            state->pickedCount[playerIndex] -= 1;
+                            for (slotIndex = state->pickedCursor[playerIndex]; slotIndex < state->pickedCount[playerIndex]; slotIndex++) {
                                 state->pickedItems[playerIndex][slotIndex] = state->pickedItems[playerIndex][slotIndex + 1];
-                                /* The item starts at the next slot's position and slides back to its own. */
-                                slideX = (f32) g_vsSlotPos[18 + slotIndex].x;
-                                state->widgets[89 + playerIndex * 5 + slotIndex].target = slideX;
-                                state->widgets[89 + playerIndex * 5 + slotIndex].current = slideX;
-                                slideY = (f32) g_vsSlotPos[18 + slotIndex].y;
-                                state->widgets[177 + playerIndex * 5 + slotIndex].target = slideY;
-                                state->widgets[177 + playerIndex * 5 + slotIndex].current = slideY;
+                                x0 = (f32) g_vsSlotPos[18 + slotIndex].x;
+                                state->widgets[89 + playerIndex * 5 + slotIndex].target = x0;
+                                state->widgets[89 + playerIndex * 5 + slotIndex].current = x0;
+                                y0 = (f32) g_vsSlotPos[18 + slotIndex].y;
+                                state->widgets[177 + playerIndex * 5 + slotIndex].target = y0;
+                                state->widgets[177 + playerIndex * 5 + slotIndex].current = y0;
                                 state->widgets[89 + playerIndex * 5 + slotIndex].target = (f32) g_vsSlotPos[17 + slotIndex].x;
                                 state->widgets[89 + playerIndex * 5 + slotIndex].rate = 0.3f;
                                 state->widgets[177 + playerIndex * 5 + slotIndex].target = (f32) g_vsSlotPos[17 + slotIndex].y;
                                 state->widgets[177 + playerIndex * 5 + slotIndex].rate = 0.3f;
                             }
+                            x0 = (f32) g_vsSlotPos[18 + slotIndex].x;
+                            state->widgets[89 + playerIndex * 5 + slotIndex].target = x0;
+                            state->widgets[89 + playerIndex * 5 + slotIndex].current = x0;
+                            y0 = (f32) g_vsSlotPos[18 + slotIndex].y;
+                            state->widgets[177 + playerIndex * 5 + slotIndex].target = y0;
+                            state->widgets[177 + playerIndex * 5 + slotIndex].current = y0;
                             state->pickedItems[playerIndex][state->pickedCount[playerIndex]] = removedItem;
                             if (state->stockedItemCounts[removedItem] == 0) {
+                                /* The item's stock icon reappears, flying from the picked
+                                 * slot back to its place in the grid. */
+                                s32 stockX = playerIndex * 17 + removedItem + 0x15;
+                                s32 stockY = playerIndex * 17 + removedItem + 0x6D;
+
                                 x0 = (f32) g_vsSlotPos[17 + state->pickedCursor[playerIndex]].x;
+                                state->widgets[stockX].target = x0;
+                                state->widgets[stockX].current = x0;
                                 y0 = (f32) g_vsSlotPos[17 + state->pickedCursor[playerIndex]].y;
+                                state->widgets[stockY].target = y0;
+                                state->widgets[stockY].current = y0;
+                                state->widgets[stockX].target = (f32) g_vsSlotPos[removedItem].x;
+                                state->widgets[stockX].rate = 0.3f;
+                                state->widgets[stockY].target = (f32) g_vsSlotPos[removedItem].y;
+                                state->widgets[stockY].rate = 0.3f;
+                            } else {
+                                /* The stock icon is still showing: the freed picked slot's
+                                 * icon flies to it. */
+                                x0 = (f32) g_vsSlotPos[18 + state->pickedCount[playerIndex]].x;
                                 state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].target = x0;
                                 state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].current = x0;
+                                y0 = (f32) g_vsSlotPos[18 + state->pickedCount[playerIndex]].y;
                                 state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].target = y0;
                                 state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].current = y0;
-                            } else {
-                                f32 fadeX = (f32) g_vsSlotPos[18 + state->pickedCount[playerIndex]].x;
-                                f32 fadeY = (f32) g_vsSlotPos[18 + state->pickedCount[playerIndex]].y;
-                                state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].target = fadeX;
-                                state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].current = fadeX;
-                                state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].target = fadeY;
-                                state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].current = fadeY;
+                                state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].target = (f32) g_vsSlotPos[removedItem].x;
+                                state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].rate = 0.3f;
+                                state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].target = (f32) g_vsSlotPos[removedItem].y;
+                                state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].rate = 0.3f;
                             }
-                            /* Either way the removed item then slides into the first free picked slot. */
-                            state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].target = (f32) g_vsSlotPos[17 + state->pickedCount[playerIndex]].x;
-                            state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].rate = 0.3f;
-                            state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].target = (f32) g_vsSlotPos[17 + state->pickedCount[playerIndex]].y;
-                            state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].rate = 0.3f;
                             state->stockedItemCounts[removedItem] += 1;
                             if (state->pickedCount[playerIndex] == 0) {
                                 state->readySubState[playerIndex] = 0;
@@ -2086,7 +1945,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                 state->widgets[13 + playerIndex].rate = 0.4f;
                             }
                             PlayUISound(0x178);
-                        } else if (curInput & 4) {
+                        } else if (anyInput & 4) {
                             state->readySubState[playerIndex] = 0;
                             state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].x + 0x1A);
                             state->widgets[13 + playerIndex].rate = 0.4f;
@@ -2094,7 +1953,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                             state->widgets[17 + playerIndex].rate = 0.4f;
                             PlayUISound(0x184);
                         } else {
-                            u32 upHeld = curInput & 1;
+                            u32 upHeld = anyInput & 1;
                             if (upHeld && state->pickedCursor[playerIndex] == 0) {
                                 state->readySubState[playerIndex] = 2;
                                 state->widgets[13 + playerIndex].target = 210.0f;
@@ -2115,7 +1974,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                         PlayUISound(0x17C);
                                     }
                                 }
-                                if (curInput & 2) {
+                                if (anyInput & 2) {
                                     if (state->pickedCursor[playerIndex] < (s32) (state->pickedCount[playerIndex] - 1)) {
                                         state->pickedCursor[playerIndex] += 1;
                                         state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[17 + state->pickedCursor[playerIndex]].x + 0x1A);
@@ -2132,14 +1991,14 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         FadeDownOverlay(&state->doneMenuFade, (1.0f / 15.0f));
                         break;
                     case 2:
-                        if (curInput & 0x100) {
+                        if (anyInput & 0x100) {
                             state->readySubState[playerIndex] = 3;
                             state->widgets[13 + playerIndex].target = 50.0f;
                             state->widgets[13 + playerIndex].rate = 0.4f;
                             state->widgets[17 + playerIndex].target = (f32) (state->doneMenuCursor[playerIndex] * 0x50 + 0xD7);
                             state->widgets[17 + playerIndex].rate = 0.4f;
                             PlayUISound(0x178);
-                        } else if (curInput & 2) {
+                        } else if (anyInput & 2) {
                             if (state->pickedCount[playerIndex] != 0) {
                                 state->pickedCursor[playerIndex] = 0;
                                 state->readySubState[playerIndex] = 1;
@@ -2151,7 +2010,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                             } else {
                                 PlayUISound(0x17C);
                             }
-                        } else if (curInput & 4) {
+                        } else if (anyInput & 4) {
                             state->readySubState[playerIndex] = 0;
                             state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].x + 0x1A);
                             state->widgets[13 + playerIndex].rate = 0.4f;
@@ -2162,7 +2021,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         FadeDownOverlay(&state->doneMenuFade, (1.0f / 15.0f));
                         break;
                     case 3:
-                        if (curInput & 0x200) {
+                        if (anyInput & 0x200) {
                             state->readySubState[playerIndex] = 2;
                             state->widgets[13 + playerIndex].target = 210.0f;
                             state->widgets[13 + playerIndex].rate = 0.4f;
@@ -2170,7 +2029,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                             state->widgets[17 + playerIndex].rate = 0.4f;
                             PlayUISound(0x17B);
                         } else {
-                            if (curInput & 8) {
+                            if (anyInput & 8) {
                                 if (state->doneMenuCursor[playerIndex] != 0) {
                                     state->doneMenuCursor[playerIndex] -= 1;
                                     state->widgets[17 + playerIndex].target = (f32) (state->doneMenuCursor[playerIndex] * 0x50 + 0xD7);
@@ -2180,7 +2039,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                     PlayUISound(0x17C);
                                 }
                             }
-                            if (curInput & 4) {
+                            if (anyInput & 4) {
                                 if (state->doneMenuCursor[playerIndex] < 2) {
                                     state->doneMenuCursor[playerIndex] += 1;
                                     state->widgets[17 + playerIndex].target = (f32) (state->doneMenuCursor[playerIndex] * 0x50 + 0xD7);

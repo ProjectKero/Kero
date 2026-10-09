@@ -54,10 +54,10 @@ static inline f32 StepMotionProgress(MotionNodeState *state, f32 dt) {
         progress = (3.0f - 2.0f * progress) * (progress * progress);
         break;
     case 2:
-        progress = SinPoly(3.14159274f * progress * 0.5f);
+        progress = SinPoly(3.14159274f * progress / 2.0f);
         break;
     case 3:
-        progress = 1.0f - CosPoly(3.14159274f * progress * 0.5f);
+        progress = 1.0f - CosPoly(3.14159274f * progress / 2.0f);
         break;
     }
     return progress;
