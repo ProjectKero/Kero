@@ -34521,10 +34521,15 @@ typedef struct {
     f32 x, y;
 } BannerScale;
 
+static inline void SetTextBannerScales(TextBanner *banner, f32 posScale, f32 quadScale) {
+    banner->posScale = posScale;
+    banner->quadScale = quadScale;
+}
+
 /**
  * @note Address: 0x800A2114
  * @note Size: 0x299C
- * @note Match: 99.96% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Rebuilds the banner as animation `anim` in the current language: resets
  * it, sets its scales and anchor and adds the animation's glyphs. `vs`
@@ -34602,8 +34607,7 @@ void SetTextBannerAnim(TextBanner *banner, s32 anim, s32 vs) {
             AddTextBannerGlyph(banner, sBanner1ItGlyph00);
             break;
         }
-        banner->posScale = scales[language].x;
-        banner->quadScale = scales[language].y;
+        SetTextBannerScales(banner, scales[language].x, scales[language].y);
         banner->x = 320.0f;
         banner->y = 240.0f;
         break;
@@ -34693,8 +34697,7 @@ void SetTextBannerAnim(TextBanner *banner, s32 anim, s32 vs) {
             AddTextBannerGlyph(banner, sBanner2ItGlyph09);
             break;
         }
-        banner->posScale = scales[language].x;
-        banner->quadScale = scales[language].y;
+        SetTextBannerScales(banner, scales[language].x, scales[language].y);
         banner->x = 320.0f;
         banner->y = 240.0f;
         break;
@@ -34707,8 +34710,7 @@ void SetTextBannerAnim(TextBanner *banner, s32 anim, s32 vs) {
             AddTextBannerGlyph(banner, sBanner4JpGlyph02);
             AddTextBannerGlyph(banner, sBanner4JpGlyph03);
             AddTextBannerGlyph(banner, sBanner4JpGlyph04);
-            banner->posScale = 72.0f;
-            banner->quadScale = 72.0f;
+            SetTextBannerScales(banner, 72.0f, 72.0f);
             banner->x = 320.0f;
             banner->y = 240.0f;
             break;
@@ -34719,8 +34721,7 @@ void SetTextBannerAnim(TextBanner *banner, s32 anim, s32 vs) {
             AddTextBannerGlyph(banner, sBanner4EnGlyph03);
             AddTextBannerGlyph(banner, sBanner4EnGlyph04);
             AddTextBannerGlyph(banner, sBanner4EnGlyph05);
-            banner->posScale = 72.0f;
-            banner->quadScale = 72.0f;
+            SetTextBannerScales(banner, 72.0f, 72.0f);
             banner->x = 320.0f;
             banner->y = 240.0f;
             break;
@@ -34733,8 +34734,7 @@ void SetTextBannerAnim(TextBanner *banner, s32 anim, s32 vs) {
             AddTextBannerGlyph(banner, sBanner4EsGlyph05);
             AddTextBannerGlyph(banner, sBanner4EsGlyph06);
             AddTextBannerGlyph(banner, sBanner4EsGlyph07);
-            banner->posScale = 72.0f;
-            banner->quadScale = 72.0f;
+            SetTextBannerScales(banner, 72.0f, 72.0f);
             banner->x = 320.0f;
             banner->y = 240.0f;
             break;
@@ -34749,8 +34749,7 @@ void SetTextBannerAnim(TextBanner *banner, s32 anim, s32 vs) {
             AddTextBannerGlyph(banner, sBanner4FrGlyph07);
             AddTextBannerGlyph(banner, sBanner4FrGlyph08);
             AddTextBannerGlyph(banner, sBanner4FrGlyph09);
-            banner->posScale = scales[language].x;
-            banner->quadScale = scales[language].y;
+            SetTextBannerScales(banner, scales[language].x, scales[language].y);
             banner->x = 320.0f;
             banner->y = 240.0f;
             break;
@@ -34763,8 +34762,7 @@ void SetTextBannerAnim(TextBanner *banner, s32 anim, s32 vs) {
             AddTextBannerGlyph(banner, sBanner4DeGlyph05);
             AddTextBannerGlyph(banner, sBanner4DeGlyph06);
             AddTextBannerGlyph(banner, sBanner4DeGlyph07);
-            banner->posScale = scales[language].x;
-            banner->quadScale = scales[language].y;
+            SetTextBannerScales(banner, scales[language].x, scales[language].y);
             banner->x = 320.0f;
             banner->y = 240.0f;
             break;
@@ -34777,8 +34775,7 @@ void SetTextBannerAnim(TextBanner *banner, s32 anim, s32 vs) {
             AddTextBannerGlyph(banner, sBanner4ItGlyph05);
             AddTextBannerGlyph(banner, sBanner4ItGlyph06);
             AddTextBannerGlyph(banner, sBanner4ItGlyph07);
-            banner->posScale = scales[language].x;
-            banner->quadScale = scales[language].y;
+            SetTextBannerScales(banner, scales[language].x, scales[language].y);
             banner->x = 320.0f;
             banner->y = 240.0f;
             break;
@@ -34794,16 +34791,14 @@ void SetTextBannerAnim(TextBanner *banner, s32 anim, s32 vs) {
             ResetTextBanner(banner);
             AddTextBannerGlyph(banner, sBanner3Glyph00);
             AddTextBannerGlyph(banner, sBanner3Glyph01);
-            banner->posScale = 128.0f;
-            banner->quadScale = 112.0f;
+            SetTextBannerScales(banner, 128.0f, 112.0f);
             banner->x = 320.0f;
             banner->y = 240.0f;
             break;
         case 2:
             ResetTextBanner(banner);
             AddTextBannerGlyph(banner, sBanner3EsGlyph00);
-            banner->posScale = 128.0f;
-            banner->quadScale = 112.0f;
+            SetTextBannerScales(banner, 128.0f, 112.0f);
             banner->x = 320.0f;
             banner->y = 290.0f;
             break;
@@ -35204,56 +35199,49 @@ void SetTextBannerAnim(TextBanner *banner, s32 anim, s32 vs) {
             }
             break;
         }
-        banner->posScale = 160.0f;
-        banner->quadScale = 160.0f;
+        SetTextBannerScales(banner, 160.0f, 160.0f);
         banner->x = 320.0f;
         banner->y = 240.0f;
         break;
     case 15:
         ResetTextBanner(banner);
         AddTextBannerGlyph(banner, sResultsPlace15Glyph00);
-        banner->posScale = 168.0f;
-        banner->quadScale = 72.0f;
+        SetTextBannerScales(banner, 168.0f, 72.0f);
         banner->x = 0.0f;
         banner->y = 0.0f;
         break;
     case 16:
         ResetTextBanner(banner);
         AddTextBannerGlyph(banner, sResultsPlace16Glyph00);
-        banner->posScale = 216.0f;
-        banner->quadScale = 72.0f;
+        SetTextBannerScales(banner, 216.0f, 72.0f);
         banner->x = 0.0f;
         banner->y = 0.0f;
         break;
     case 17:
         ResetTextBanner(banner);
         AddTextBannerGlyph(banner, sResultsPlaceGlyph00);
-        banner->posScale = 120.0f;
-        banner->quadScale = 72.0f;
+        SetTextBannerScales(banner, 120.0f, 72.0f);
         banner->x = 0.0f;
         banner->y = 0.0f;
         break;
     case 18:
         ResetTextBanner(banner);
         AddTextBannerGlyph(banner, sResultsPlaceGlyph00);
-        banner->posScale = 150.0f;
-        banner->quadScale = 72.0f;
+        SetTextBannerScales(banner, 150.0f, 72.0f);
         banner->x = 0.0f;
         banner->y = 0.0f;
         break;
     case 19:
         ResetTextBanner(banner);
         AddTextBannerGlyph(banner, sResultsPlaceGlyph00);
-        banner->posScale = 136.0f;
-        banner->quadScale = 72.0f;
+        SetTextBannerScales(banner, 136.0f, 72.0f);
         banner->x = 0.0f;
         banner->y = 0.0f;
         break;
     case 20:
         ResetTextBanner(banner);
         AddTextBannerGlyph(banner, sResultsPlaceGlyph00);
-        banner->posScale = 136.0f;
-        banner->quadScale = 72.0f;
+        SetTextBannerScales(banner, 136.0f, 72.0f);
         banner->x = 0.0f;
         banner->y = 0.0f;
         break;
@@ -35569,8 +35557,7 @@ void SetTextBannerAnim(TextBanner *banner, s32 anim, s32 vs) {
             }
             break;
         }
-        banner->posScale = 160.0f;
-        banner->quadScale = 160.0f;
+        SetTextBannerScales(banner, 160.0f, 160.0f);
         banner->x = 320.0f;
         banner->y = 240.0f;
         break;
