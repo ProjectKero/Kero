@@ -1429,7 +1429,7 @@ void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
     f32 sinA;
     f32 cosA;
     s32 fogWasOn;
-    u8 quantized[4];
+    GXColor quantized;
     BurstParticle *p;
     s32 i;
 
@@ -1447,8 +1447,8 @@ void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
         p = pool->particles;
         for (i = 0; i < pool->count; i++, p++) {
             if (p->age >= 0.0f) {
-                QuantizeColor4f(quantized, p->values);
-                color = *(GXColor *) quantized;
+                QuantizeColor4f((u8 *) &quantized, p->values);
+                color = quantized;
                 if (p->random != 0.0f) {
                     f32 a;
                     f32 b;
