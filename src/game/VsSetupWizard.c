@@ -64,28 +64,27 @@ FrogRosterEntry *g_activeFrogRosterTable = g_frogRosterTableJapanese;
 VsSetupWizard *g_vsSetupState;
 
 
-/* Real ground-truth-disasm-confirmed sibling of this function, living right
- * after it in the same still-unclaimed auto blob (0x8007E94C, size 0xBF8) -
- * not decompiled here, out of this function's own scope. Its own real
- * signature (a single pointer-shaped arg, same wizard record as this
- * function's own `a`) is confirmed by this function's own call site. */
+/* The frog a character starts on. */
+u8 g_vsWizardDefaultFrog[20] = {
+    0x00, 0x01, 0x02, 0x03, 0x03, 0x04, 0x04, 0x05, 0x05, 0x06,
+    0x06, 0x07, 0x07, 0x08, 0x08, 0x09, 0x09, 0x0A, 0x00, 0x00,
+};
 
-/* The setup wizard's small tables. */
-struct {
-    u8 defaultFrog[20];     /* the frog a character starts on */
-    u8 nextCharacter[20];   /* the character the next player starts on, by the previous player's */
-    u8 itemCounts[17];      /* how many of each item a player may pick */
-    u8 pad39[3];
-    s16 joinSlotX[4][4];    /* how far right each joined player's panel is drawn, by players joined */
-} g_vsWizardTables = {
-    { 0x00, 0x01, 0x02, 0x03, 0x03, 0x04, 0x04, 0x05, 0x05, 0x06,
-      0x06, 0x07, 0x07, 0x08, 0x08, 0x09, 0x09, 0x0A, 0x00, 0x00 },
-    { 0x01, 0x02, 0x03, 0x05, 0x05, 0x07, 0x07, 0x09, 0x09, 0x0B,
-      0x0B, 0x0D, 0x0D, 0x0F, 0x0F, 0x11, 0x11, 0x00, 0x00, 0x00 },
-    { 0x03, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
-      0x01, 0x01, 0x01, 0x01, 0x01, 0x00, 0x01, 0x01 },
-    { 0 },
-    { { 228 }, { 76, 228 }, { 0, 76, 152 }, { 0 } },
+/* The character the next player starts on, by the previous player's. */
+u8 g_vsWizardNextCharacter[20] = {
+    0x01, 0x02, 0x03, 0x05, 0x05, 0x07, 0x07, 0x09, 0x09, 0x0B,
+    0x0B, 0x0D, 0x0D, 0x0F, 0x0F, 0x11, 0x11, 0x00, 0x00, 0x00,
+};
+
+/* How many of each item a player may pick. */
+u8 g_vsWizardItemCounts[17] = {
+    0x03, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+    0x01, 0x01, 0x01, 0x01, 0x01, 0x00, 0x01, 0x01,
+};
+
+/* How far right each joined player's panel is drawn, by players joined. */
+s16 g_vsWizardJoinSlotX[4][4] = {
+    { 228 }, { 76, 228 }, { 0, 76, 152 }, { 0 },
 };
 
 /* Where each of VsSetupWizard.icons rests: the item grid for each of the
@@ -786,7 +785,7 @@ void UpdateVsWizardCursorWidgetPos(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x80081290
  * @note Size: 0x184
- * @note Match: 90.36% (fuzzy)
+ * @note Match: 98.76% (fuzzy)
  *
  * Turns pad `slot`'s stick tilt into phantom d-pad bits (1 left, 2 right,
  * 4 down, 8 up), the same accumulate-past-a-threshold idiom as the hole
@@ -795,11 +794,11 @@ void UpdateVsWizardCursorWidgetPos(VsSetupWizard *wizard) {
  * dead zone and again every 200 units past +/-500.
  */
 s32 StickToDpad(VsSetupWizard *wizard, s32 slot) {
+    s8 stickX;
+    s8 stickY;
     VsSetupWizard *w = wizard;
     PadSlot *pad = w->pads[slot];
     int input = 0;
-    s8 stickX;
-    s8 stickY;
 
     if (w == NULL) {
         return 0;
@@ -810,12 +809,12 @@ s32 StickToDpad(VsSetupWizard *wizard, s32 slot) {
         if (w->stickXAccum[slot] == 0) {
             input |= 1;
         }
-        w->stickXAccum[slot] = stickX + w->stickXAccum[slot] + 0x1E;
+        w->stickXAccum[slot] += stickX + 0x1E;
     } else if (stickX > 0x1E) {
         if (w->stickXAccum[slot] == 0) {
             input |= 2;
         }
-        w->stickXAccum[slot] = (stickX + w->stickXAccum[slot]) - 0x1E;
+        w->stickXAccum[slot] += stickX - 0x1E;
     } else {
         w->stickXAccum[slot] = 0;
     }
@@ -825,12 +824,12 @@ s32 StickToDpad(VsSetupWizard *wizard, s32 slot) {
         if (w->stickYAccum[slot] == 0) {
             input |= 4;
         }
-        w->stickYAccum[slot] = stickY + w->stickYAccum[slot] + 0x1E;
-    } else if ((s32) stickY > 0x1E) {
+        w->stickYAccum[slot] += stickY + 0x1E;
+    } else if (stickY > 0x1E) {
         if (w->stickYAccum[slot] == 0) {
             input |= 8;
         }
-        w->stickYAccum[slot] = (w->stickYAccum[slot] + stickY) - 0x1E;
+        w->stickYAccum[slot] += stickY - 0x1E;
     } else {
         w->stickYAccum[slot] = 0;
     }
@@ -935,7 +934,7 @@ void BuildVsPlayerOrder(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 95.07% (fuzzy)
+ * @note Match: 96.70% (fuzzy)
  *
  * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
  * state 13): runs `b` catch-up ticks of the phase machine (`phase`: the
@@ -1373,7 +1372,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
                         wizard->phase = 5U;
                         wizard->startDelay = (f32) 1.0f;
                     } else {
-                        wizard->field36 = (u8) g_vsWizardTables.nextCharacter[wizard->field40[setupPlayer4 - 1]];
+                        wizard->field36 = (u8) g_vsWizardNextCharacter[wizard->field40[setupPlayer4 - 1]];
                         for (;;) {
                             field36Item = wizard->field36;
                             if (wizard->unlockedItems & (1 << field36Item)) {
@@ -1386,7 +1385,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
                     }
                 } else {
                     wizard->unlockedItems = (s32) (wizard->unlockedItems & ~(1 << wizard->field40[wizard->setupPlayer]));
-                    wizard->field36 = (u8) g_vsWizardTables.defaultFrog[wizard->field40[wizard->setupPlayer]];
+                    wizard->field36 = (u8) g_vsWizardDefaultFrog[wizard->field40[wizard->setupPlayer]];
                     for (;;) {
                         groupCandidate = wizard->field36;
                         if (wizard->unlockedGroups & (1 << groupCandidate)) {
@@ -1464,7 +1463,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
                 if (foundPlayer != 0) {
                     wizard->phase = 6U;
                     wizard->activePlayer = (u8) nextActive;
-                    memcpy(wizard->itemEnabled, g_vsWizardTables.itemCounts, sizeof(g_vsWizardTables.itemCounts));
+                    memcpy(wizard->itemEnabled, g_vsWizardItemCounts, sizeof(g_vsWizardItemCounts));
                     wizard->subState = 2U;
                     wizard->gridCursor = 0U;
                     wizard->listCursor = 0U;
@@ -1514,7 +1513,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
                 if (foundNext != 0) {
                     wizard->phase = 6U;
                     wizard->activePlayer = (u8) nextActive2;
-                    memcpy(wizard->itemEnabled, g_vsWizardTables.itemCounts, sizeof(g_vsWizardTables.itemCounts));
+                    memcpy(wizard->itemEnabled, g_vsWizardItemCounts, sizeof(g_vsWizardItemCounts));
                     wizard->subState = 2U;
                     wizard->gridCursor = 0U;
                     wizard->listCursor = 0U;
@@ -1967,72 +1966,19 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007D718
  * @note Size: 0x1234
- * @note Match: 87.23% (fuzzy)
+ * @note Match: 90.05% (fuzzy)
  *
- * The real "drawing half" of GAME_STATE_VS_SETUP's wizard - see
- * game/VsSetupState.c's own top comment for the full trace confirming this,
- * and include/game/UpdateVsSetupWizard.h for the sibling "update half"
- * whose own struct this function shares (same `a` value, forwarded by
- * game/VsSetupState.c's UpdateVsSetupState with the PRE-update state
- * id, though this function's own body never actually reads that state id
- * argument - dead-code-only, confirmed via disasm. Kept as a parameter only
- * to match the real ABI/call site).
+ * Draws the Vs setup wizard. Each panel is drawn only while its slide-in
+ * position (`panelX[]`, `playerPanelX[]`) is on screen, within
+ * [-640, 640]: the scrolling 9x6 tiled background, the scoring-rule page,
+ * the hole-count page, the item track page (DrawVsSetupWizardItemTrackPanel),
+ * the player-order page, and one item-pick panel per player (written out
+ * four times; retail does not loop over them). Ends with the screen fade
+ * overlays.
  *
- * Unlike a simple per-state switch, this function independently gates each
- * of its ~8 screen panels behind its own fade-in/crossfade-transition timer
- * float, all read off the same shared wizard record (`a`, still untyped
- * pending a future full decompile of UpdateVsSetupWizard itself - see
- * that function's own header comment): +0x984 (a repeating 9x6 tiled
- * background grid, phase-scrolled by a per-frame byte at +0xB18 - same
- * shape as game/DrawTiledScrollBackground.c), +0x994 (the "VS SETTINGS"
- * ruleset picker's own 4-way hole-count choice UI, switched on the 2nd
- * counter at +0x34 documented in UpdateVsSetupWizard.h), +0x9A4
- * (defers entirely to the sibling DrawVsSetupWizardItemTrackPanel, out of this function's own
- * scope), +0x9B4 (the ASSIGN PLAYERS screen's 4 per-player join icons, plus
- * a real-but-observably-dead trailing count loop over +0xB19/+0x34 - kept
- * verbatim from disasm despite having no visible effect), and +0x9C4/
- * +0x9D4/+0x9E4/+0x9F4 (4 near-identical GET READY item-shop panels, one
- * per player slot, each drawing up to 0x11 (17) owned-item icons from a
- * per-slot id array at +0x48 positioned via the shared g_vsWizardIconPos grid -
- * 17 matching VsArenaSetupState's own sibling `stockedItemCounts[0x11]`).
- * Ends with the same shared ScreenFadeOverlay setup/draw tail idiom already
- * confirmed in game/ResultsStateUpdate.c and others.
- *
- * NonMatching, 59.3% fuzzy - honest partial landing given this function's
- * size (0x1234 bytes, ~1165 instructions) and the amount of still-unnamed
- * wizard-record state it touches; real control flow/call targets fully
- * confirmed via disasm (BindTextTexture's real single-arg signature and
- * DrawQuadAtCorners/fn_800A4FA8's real 6-arg signature, and DrawQuadOffsetXY's
- * real 4-arg signature, all needed fixing from m2c's own raw output, which
- * mis-rendered extra live-but-unused register args on each - same known
- * class of m2c bug already documented in game/LevelStateUpdateAttractMode.c's
- * own comment). Compiled size (0x1244) lands within 16 bytes of retail's real
- * 0x1234 once the 4 GET READY panels are written fully unrolled (confirmed
- * via disasm to be straight-line, not a compiled loop) rather than as a
- * shared loop/helper.
- *
- * REAL BUG found and fixed 2026-09-10 (the "not a logic gap" claim above
- * had never actually been rawdiff-verified): every one of this
- * function's 9 per-panel fade/crossfade gates was written as `value >
- * 640.0f && value < -640.0f`. `640.0f` is 640.0f and
- * `-640.0f` is -640.0f (confirmed via a raw `.sdata2` byte read off
- * `orig/GKREB2/sys/main.dol`) - meaning that condition as written can
- * NEVER be true (nothing is both `> 640` and `< -640`), while retail's
- * own disasm shows the opposite comparison directions at all 9 sites
- * (`bge`/`ble` pattern, not `ble`/`bge`) - the real, sane condition is
- * `value < 640.0f && value > -640.0f`, i.e. "inside
- * [-640, 640]", a normal screen-space bounds check. Fixed all 9
- * occurrences (swap `>`/`<`, same operand order). Confirmed via fresh
- * rawdiff: every one of the 9 gate branches' own `bge`/`ble` pair now
- * matches retail byte-for-byte. Barely moved fuzzy_match_percent
- * (59.30% -> 59.38%) because a large, separate, genuine register-
- * allocation/stack-frame-size gap dominates the diff count (retail
- * keeps far more registers - f23-f31/r19-r31 - resident across panels
- * than this compile does, the same accepted residual class documented
- * throughout this project's register-tiebreak playbook) - but this was
- * a real, confirmed dead-code/inverted-logic bug independent of that
- * gap, not just a tie-break, and is now fixed regardless of its small
- * effect on the byte-diff count.
+ * Residual: register allocation (one extra saved GPR), and the two loops
+ * with no visible effect, whose induction values retail keeps in registers
+ * where this build folds them to constants.
  */
 void DrawVsSetupWizard(VsSetupWizard *wizard) {
     int col, row;
@@ -2109,7 +2055,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
     if (wizard->panelX[1].current < 640.0f && wizard->panelX[1].current > -640.0f) {
         f32 base = wizard->panelX[1].current;
         int i;
-        int counter; /* real but observably-dead loop counter, see below */
+        int counter;
 
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x11], 1, (s32) (231.0f + base), 0x1d);
         DrawQuadAtCorners(&g_vsSetupWizardRects[2], 1, (s32) (65.0f + base), 0x11, (s32) (156.0f + (65.0f + base)), 0x39);
@@ -2129,13 +2075,9 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
                                (s32) ((83.0f + base) + (f32) dx), dy + y);
         }
 
-        /* Real but observably-dead: recomputes a caller-garbage local
-         * (`counter`, an uninitialized callee-saved register in retail's
-         * own compiled code - confirmed via disasm, r29 is never written
-         * anywhere earlier in this function) through 4 self-referencing
-         * loops. No store ever escapes this block. Reproduced verbatim
-         * from ground-truth disasm rather than omitted, since it's real
-         * compiled retail behavior (just not an observable one). */
+        /* Retail keeps these loops although nothing they compute is used;
+         * `counter` is never initialised (an unwritten saved register in
+         * retail). */
         {
             int n;
             int i2;
@@ -2160,29 +2102,28 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
 
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x28], 1, (s32) (75.0f + base), 0x29);
         for (i = 0; i < wizard->optionCursor + 1; i++) {
-            u8 pageChoice = wizard->playerOrder[i];
             f32 panelY;
 
             switch (i) {
             case 0:
                 panelY = 34.0f + base;
                 DrawQuadOffsetXY(&g_vsSetupWizardRects[0x21], 1,
-                                  (s32) (panelY + (f32) g_vsWizardTables.joinSlotX[pageChoice][0]), 0x67);
+                                  (s32) (panelY + (f32) g_vsWizardJoinSlotX[wizard->optionCursor][i]), 0x67);
                 break;
             case 1:
                 panelY = 186.0f + base;
                 DrawQuadOffsetXY(&g_vsSetupWizardRects[0x22], 1,
-                                  (s32) (panelY + (f32) g_vsWizardTables.joinSlotX[pageChoice][0]), 0x67);
+                                  (s32) (panelY + (f32) g_vsWizardJoinSlotX[wizard->optionCursor][i]), 0x67);
                 break;
             case 2:
                 panelY = 338.0f + base;
                 DrawQuadOffsetXY(&g_vsSetupWizardRects[0x23], 1,
-                                  (s32) (panelY + (f32) g_vsWizardTables.joinSlotX[pageChoice][0]), 0x67);
+                                  (s32) (panelY + (f32) g_vsWizardJoinSlotX[wizard->optionCursor][i]), 0x67);
                 break;
             default:
                 panelY = 490.0f + base;
                 DrawQuadOffsetXY(&g_vsSetupWizardRects[0x24], 1,
-                                  (s32) (panelY + (f32) g_vsWizardTables.joinSlotX[pageChoice][0]), 0x67);
+                                  (s32) (panelY + (f32) g_vsWizardJoinSlotX[wizard->optionCursor][i]), 0x67);
                 break;
             }
 
@@ -2190,16 +2131,16 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
                 f32 rowY = (22.0f + base) + (f32) (i * 0x98);
 
                 DrawQuadOffsetXY(&g_vsSetupWizardRects[0x29], 1,
-                                  (s32) (rowY + (f32) g_vsWizardTables.joinSlotX[wizard->optionCursor][i]), 0x9d);
+                                  (s32) (rowY + (f32) g_vsWizardJoinSlotX[wizard->optionCursor][i]), 0x9d);
                 rowY = (17.0f + base) + (f32) (i * 0x98);
                 DrawQuadOffsetXY(&g_vsSetupWizardRects[0x2a], 1,
-                                  (s32) (rowY + (f32) g_vsWizardTables.joinSlotX[wizard->optionCursor][i]), 0x98);
+                                  (s32) (rowY + (f32) g_vsWizardJoinSlotX[wizard->optionCursor][i]), 0x98);
             }
 
             {
                 int fixedWidth = ((s32) wizard->playerOrder[i] > 3) ? 0x50 : 0x40;
                 f32 panelX = (89.0f + base) + (f32) (i * 0x98) +
-                             (f32) g_vsWizardTables.joinSlotX[wizard->optionCursor][i];
+                             (f32) g_vsWizardJoinSlotX[wizard->optionCursor][i];
 
                 DrawQuadAtCorners(&g_vsSetupWizardRects[0x2b + wizard->playerOrder[i]], 1, (s32) panelX, 0x5a,
                                    (s32) ((f32) (s32) (0.8f * (f32) fixedWidth) + panelX), 0x8d);
@@ -2322,11 +2263,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
 
     BindSlotMessageTexture(6);
 
-    /* Real but observably-dead: same "count while <= +0x34" pattern as the
-     * +0x994 block's own dead loop above - re-checks +0x9b4 fresh (same
-     * field the ASSIGN PLAYERS block above already gated on) and, if still
-     * in range, counts using +0xb19 with no store ever escaping the block.
-     * Reproduced verbatim from ground-truth disasm. */
+    /* Another loop retail keeps although its count is never used. */
     if (wizard->panelX[3].current < 640.0f && wizard->panelX[3].current > -640.0f) {
         u8 counter2 = wizard->setupPlayer;
         int ctr = counter2 + 1;
