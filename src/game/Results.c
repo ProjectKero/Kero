@@ -1357,11 +1357,11 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80070068
  * @note Size: 0x2D8
- * @note Match: 94.33% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Results phase 6: the screen's prompt. Step 0 hides every character's
- * extras (character 0 gets the draw-flag bits, the others a reset basis) and
- * moves on; steps 2 and 3 open a two-item popup (one text pair per step
+ * Results phase 6: the screen's prompt. Step 0 resets the characters'
+ * extras (character 0 gets the draw-flag bits, characters 1, 2 and 5 a reset
+ * basis) and moves on; steps 2 and 3 open a two-item popup (one text pair per step
  * parity, in the current language) and clear the winner; steps 4 and 5 time
  * the prompt, swallow the pad while the help popup is up (held bit 0x400),
  * and store the answered item in `winner` before moving to step 6. Once past
@@ -1370,59 +1370,58 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
 s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
     ResultsScreenContext *ctx = (ResultsScreenContext *) ctx_;
     s32 i; /* the loop index below, and where the popup answer lands */
-    s32 step = ctx->phaseStep;
 
-    if (step < 4) {
-        switch (step) {
-        case 1:
-            break;
-        case 0: {
-            ctx->popupActive = 0;
-            for (i = 0; i < ctx->characterCount; i++) {
-                Actor *part = (Actor *) ctx->characterParts[i][0];
+    switch (ctx->phaseStep) {
+    case 0:
+        ctx->popupActive = 0;
+        for (i = 0; i < ctx->characterCount; i++) {
+            Actor *part = (Actor *) ctx->characterParts[i][0];
 
-                switch (i) {
-                case 0:
-                    part->flags |= 0x20000000 | 0x40;
-                    break;
-                default:
-                case 5:
-                    part->rot[0].x = 1.0f;
-                    part->rot[0].y = 0.0f;
-                    part->rot[0].z = 0.0f;
-                    part->rot[1].x = 0.0f;
-                    part->rot[1].y = 1.0f;
-                    part->rot[1].z = 0.0f;
-                    part->rot[2].x = 0.0f;
-                    part->rot[2].y = 0.0f;
-                    part->rot[2].z = 1.0f;
-                    break;
-                }
+            switch (i) {
+            case 0:
+                part->flags |= 0x20000000 | 0x40;
+                break;
+            case 1:
+            case 2:
+            case 5:
+                part->rot[0].x = 1.0f;
+                part->rot[0].y = 0.0f;
+                part->rot[0].z = 0.0f;
+                part->rot[1].x = 0.0f;
+                part->rot[1].y = 1.0f;
+                part->rot[1].z = 0.0f;
+                part->rot[2].x = 0.0f;
+                part->rot[2].y = 0.0f;
+                part->rot[2].z = 1.0f;
+                break;
             }
-            ctx->phaseStep = ctx->phaseStep + 1;
-            break;
         }
-        default:
-            ctx->popup = AllocPadTriggerPopupRecord();
-            if (ctx->popup != NULL) {
-                if (!(ctx->phaseStep & 1)) {
-                    AddPadTriggerPopupItem(ctx->popup, 0, ((TextLinePair *) g_resultsPopupLinesA[GetLanguage()])->line0, 8);
-                    AddPadTriggerPopupItem(ctx->popup, 1, ((TextLinePair *) g_resultsPopupLinesA[GetLanguage()])->line1, 0);
-                } else {
-                    AddPadTriggerPopupItem(ctx->popup, 0, ((TextLinePair *) g_resultsPopupLinesB[GetLanguage()])->line0, 8);
-                    AddPadTriggerPopupItem(ctx->popup, 1, ((TextLinePair *) g_resultsPopupLinesB[GetLanguage()])->line1, 0);
-                }
-                ctx->popup->flags &= ~5;
-                ctx->popup->flags |= 0x4000;
-                InitPadTriggerPopupRecord(ctx->popup, DrawResultsPromptPopup, 0x10, 0);
-                ctx->popup->openness = 1.0f;
+        ctx->phaseStep = ctx->phaseStep + 1;
+        break;
+    case 1:
+        break;
+    case 2:
+    case 3:
+        ctx->popup = AllocPadTriggerPopupRecord();
+        if (ctx->popup != NULL) {
+            if (!(ctx->phaseStep & 1)) {
+                AddPadTriggerPopupItem(ctx->popup, 0, ((TextLinePair *) g_resultsPopupLinesA[GetLanguage()])->line0, 8);
+                AddPadTriggerPopupItem(ctx->popup, 1, ((TextLinePair *) g_resultsPopupLinesA[GetLanguage()])->line1, 0);
+            } else {
+                AddPadTriggerPopupItem(ctx->popup, 0, ((TextLinePair *) g_resultsPopupLinesB[GetLanguage()])->line0, 8);
+                AddPadTriggerPopupItem(ctx->popup, 1, ((TextLinePair *) g_resultsPopupLinesB[GetLanguage()])->line1, 0);
             }
-            ctx->timer = 0.0f;
-            ctx->phaseStep = ctx->phaseStep + 2;
-            ctx->winner = -2;
-            break;
+            ctx->popup->flags &= ~5;
+            ctx->popup->flags |= 0x4000;
+            InitPadTriggerPopupRecord(ctx->popup, DrawResultsPromptPopup, 0x10, 0);
+            ctx->popup->openness = 1.0f;
         }
-    } else if (step != 6 && step < 6) {
+        ctx->timer = 0.0f;
+        ctx->phaseStep = ctx->phaseStep + 2;
+        ctx->winner = -2;
+        break;
+    case 4:
+    case 5:
         if (pad->held & 0x400) {
             ctx->popupActive = 1;
         } else {
@@ -1438,6 +1437,9 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
                 ctx->popup = NULL;
             }
         }
+        break;
+    case 6:
+        break;
     }
     if (ctx->phaseStep > 2 && ctx->bestTimePlayer >= 0) {
         ctx->flags |= 8;
