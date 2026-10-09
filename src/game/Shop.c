@@ -609,7 +609,7 @@ static inline void UpdateShopItemBlock(ShopState *ctx, ShopItem *item, SaveSlotD
 /**
  * @note Address: 0x80063F84
  * @note Size: 0x16FC
- * @note Match: 99.92% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * The shop's per-frame update, run once per catch-up frame (`arg1`
  * frames). Each frame refreshes the four pads (pad 0 is the cached
@@ -857,17 +857,20 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                 arg0->popupY = 365.0f;
             }
             break;
-        case SHOP_GRID_MODE_UNKNOWN_5:
+        case SHOP_GRID_MODE_UNKNOWN_5: {
+            f32 frameTime = 1.0f / 30.0f;
+
             arg0->field0B4 += 0.3f * (8400.0f - arg0->field0B4);
             arg0->dropSpeed += 0.8000001f;
             arg0->dropY += arg0->dropSpeed;
-            arg0->spin -= 60.0f * (0.2f * arg0->spin) * (1.0f / 30.0f);
+            arg0->spin -= 60.0f * (0.2f * arg0->spin) * frameTime;
             if (arg0->dropY >= 424.0f) {
                 arg0->dropY = 424.0f;
                 arg0->field30C = (1.0f / 3.0f);
                 arg0->mode = SHOP_GRID_MODE_CAMERA_PAN;
             }
             break;
+        }
         case SHOP_GRID_MODE_CAMERA_PAN:
             Mtx33ToMtx44Alt(tmp3.m, &arg0->rotation[0]);
             RotYXZToMtx44(tmp2.m, -DEG_TO_RAD(48.0f), 0.0f, 0.0f);
@@ -1111,7 +1114,7 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
             SubVec(&delta, &g_shopTabCameraTargets[arg0->tab], &arg0->catalog.hand->pos);
             ScaleVec(&delta, &delta, 0.4f);
             AddVec(&arg0->catalog.hand->pos, &arg0->catalog.hand->pos, &delta);
-            AdvanceAnimTimerAndEvaluate(arg0->catalog.hand, 255.0f);
+            AdvanceAnimTimerAndEvaluate(arg0->catalog.hand, (1.0f / 30.0f));
         }
 
         arg0->scroll += 0.0078125f;
