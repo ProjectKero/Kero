@@ -1407,7 +1407,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 96.57% (fuzzy)
+ * @note Match: 98.09% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a trajectory of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -1522,10 +1522,7 @@ void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
                 marker->origin = arg0->pos;
                 marker->sideAccel = 0.0f;
 
-                if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
-                    CollectSweepHits(marker);
-                    marker->pathCursor = 0;
-
+                if (TryCollectMotionSweep(marker)) {
                     SetMovementPose(arg0, 0xB);
                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                         StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
@@ -3924,7 +3921,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
- * @note Match: 93.79% (fuzzy)
+ * @note Match: 99.24% (fuzzy)
  *
  * Swing-trajectory cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"
@@ -3969,133 +3966,121 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
     probe.pos = actor->pos;
     flags = FindFirstGroundHit(&probe);
 
-    if (!(flags & 2)) {
-        return 0;
-    }
+    if (flags & 2) {
+        {
+            Vec delta;
 
-    {
-        Vec delta;
-
-        SubVecXZ(&delta, &actor->pos, &obj->prevPos);
-        if (NormalizeVec3(&delta) >= 1e-07f) {
-            actor->rot[2] = delta;
-            actor->rot[1] = g_unitAxes[1];
-            CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
-            NormalizeVec3(&actor->rot[0]);
-        } else {
-            if ((obj->pose == 0x17) && (obj->flags & 0x10)) {
-                actor->rot[2].x = -actor->rot[2].x;
-                actor->rot[2].z = -actor->rot[2].z;
-            }
-            CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
-            NormalizeVec3(&actor->rot[0]);
-
-            actor->rot[1] = g_unitAxes[1];
-            CrossVec(&actor->rot[0], &g_unitAxes[1], &actor->rot[2]);
-            NormalizeVec3(&actor->rot[2]);
-        }
-    }
-
-    if ((probe.platformNode->flags & 0x1000) && !(obj->preset->unk26 & 2)) {
-        s32 dispatch;
-
-        if (g_levelData->flags & 0x08000000) {
-            dispatch = -1;
-        } else {
-            dispatch = g_levelData->activeItem;
-        }
-
-        if (dispatch != 0xa) {
-            u8 bounces = obj->lavaBounces + 1;
-            obj->lavaBounces = bounces;
-
-            if (bounces > 4) {
-                g_levelData->flags &= ~0x04000000;
-                g_levelData->flags |= 0x20;
-                PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
-                SetMovementPose(actor, 0xe);
+            SubVecXZ(&delta, &actor->pos, &obj->prevPos);
+            if (NormalizeVec3(&delta) >= 1e-07f) {
+                actor->rot[2] = delta;
+                actor->rot[1] = g_unitAxes[1];
+                CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
+                NormalizeVec3(&actor->rot[0]);
             } else {
-                s32 band;
-                f32 bound;
-                MotionSweep *marker;
-                f32 dur;
-
-                PlaySfxAtPositionB(0x14d, &actor->pos, 100.0f);
-                PlaySfxAtPositionB(0xf4, &actor->pos, 100.0f);
-                g_levelData->flags |= 0x04000000;
-                StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
-
-                {
-                    Vec aim;
-                    if (GetStickWorldDirection(&aim) != 0) {
-                        obj->unkF8 = aim;
-                    } else {
-                        Mtx44 mtx;
-                        RotYToMtx44(mtx, 1.5707964f * (MTRandomFloat() - 0.5f));
-                        RotatePoint(&obj->unkF8, &obj->unkF8, mtx);
-                    }
+                if ((obj->pose == 0x17) && (obj->flags & 0x10)) {
+                    actor->rot[2].x = -actor->rot[2].x;
+                    actor->rot[2].z = -actor->rot[2].z;
                 }
+                CrossVec(&g_unitAxes[1], &actor->rot[2], &actor->rot[0]);
+                NormalizeVec3(&actor->rot[0]);
 
-                {
-                    GroundProbe probe2;
-                    probe2.pos = actor->pos;
-                    band = FindFirstGroundHit(&probe2);
-
-                    switch (band) {
-                    case 1:
-                        bound = probe2.floorY;
-                        break;
-                    case 2:
-                        bound = probe2.ceilY;
-                        break;
-                    case 3:
-                        bound = probe2.ceilY;
-                        if (!((bound - actor->pos.y) < 0.6f)) {
-                            bound = probe2.floorY;
-                        }
-                        break;
-                    default:
-                        bound = actor->pos.y;
-                        break;
-                    }
-                }
-
-                if (actor->pos.y < bound) {
-                    actor->pos.y = bound;
-                }
-
-                dur = CalcProjectileSpeed(2.0f + MTRandomFloat(), -1.0471976f, obj->scale);
-                marker = obj->sweep;
-                marker->angle = -1.0471976f;
-                marker->speed = dur;
-                marker->anchor = obj->unkF8;
-                marker->origin = actor->pos;
-                marker->sideAccel = 0.0f;
-
-                if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
-                    CollectSweepHits(marker);
-                    marker->pathCursor = 0;
-
-                    SetMovementPose(actor, 0xb);
-                    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
-                    }
-                    {
-                        int rumbleIdx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
-                        if (rumbleIdx >= 0) {
-                            InitRumbleChannelPattern(g_padRumbleChannels, rumbleIdx, 7650.0f, 970.0f, 255.0f, 0.0f);
-                        }
-                    }
-                }
+                actor->rot[1] = g_unitAxes[1];
+                CrossVec(&actor->rot[0], &g_unitAxes[1], &actor->rot[2]);
+                NormalizeVec3(&actor->rot[2]);
             }
-
-            return 2;
         }
-    }
 
-    SetMovementPose(actor, 0x13);
-    UpdateSwingRotationMovementState(actor, obj, farg0);
-    return 1;
+        if ((probe.platformNode->flags & 0x1000) && !(obj->preset->unk26 & 2)) {
+            if (GetActiveItem(g_levelData->flags) != 0xa) {
+                u8 bounces = obj->lavaBounces + 1;
+                obj->lavaBounces = bounces;
+
+                if (bounces > 4) {
+                    g_levelData->flags &= ~0x04000000;
+                    g_levelData->flags |= 0x20;
+                    PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
+                    SetMovementPose(actor, 0xe);
+                } else {
+                    s32 band;
+                    f32 bound;
+                    MotionSweep *marker;
+                    f32 dur;
+
+                    PlaySfxAtPositionB(0x14d, &actor->pos, 100.0f);
+                    PlaySfxAtPositionB(0xf4, &actor->pos, 100.0f);
+                    g_levelData->flags |= 0x04000000;
+                    StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
+
+                    {
+                        Vec aim;
+                        if (GetStickWorldDirection(&aim) != 0) {
+                            obj->unkF8 = aim;
+                        } else {
+                            Mtx44 mtx;
+                            RotYToMtx44(mtx, 1.5707964f * (MTRandomFloat() - 0.5f));
+                            RotatePoint(&obj->unkF8, &obj->unkF8, mtx);
+                        }
+                    }
+
+                    {
+                        GroundProbe probe2;
+                        probe2.pos = actor->pos;
+                        band = FindFirstGroundHit(&probe2);
+
+                        switch (band) {
+                        case 1:
+                            bound = probe2.floorY;
+                            break;
+                        case 2:
+                            bound = probe2.ceilY;
+                            break;
+                        case 3:
+                            bound = probe2.ceilY;
+                            if (!((bound - actor->pos.y) < 0.6f)) {
+                                bound = probe2.floorY;
+                            }
+                            break;
+                        default:
+                            bound = actor->pos.y;
+                            break;
+                        }
+                    }
+
+                    if (actor->pos.y < bound) {
+                        actor->pos.y = bound;
+                    }
+
+                    dur = MTRandomFloat();
+                    marker = obj->sweep;
+                    marker->angle = -1.0471976f;
+                    marker->speed = CalcProjectileSpeed(2.0f + dur, -1.0471976f, obj->scale);
+                    marker->anchor = obj->unkF8;
+                    marker->origin = actor->pos;
+                    marker->sideAccel = 0.0f;
+
+                    if (TryCollectMotionSweep(marker)) {
+                        SetMovementPose(actor, 0xb);
+                        if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+                            StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                        }
+                        {
+                            int rumbleIdx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+                            if (rumbleIdx >= 0) {
+                                InitRumbleChannelPattern(g_padRumbleChannels, rumbleIdx, 7650.0f, 970.0f, 255.0f, 0.0f);
+                            }
+                        }
+                    }
+                }
+
+                return 2;
+            }
+        }
+
+        SetMovementPose(actor, 0x13);
+        UpdateSwingRotationMovementState(actor, obj, farg0);
+        return 1;
+    }
+    return 0;
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
