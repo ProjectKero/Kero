@@ -1094,7 +1094,7 @@ void SetSlimyBounceSpeed(Actor *actor, f32 value) {
 /**
  * @note Address: 0x800343F8
  * @note Size: 0xFD4
- * @note Match: 88.50% (fuzzy)
+ * @note Match: 96.47% (fuzzy)
  *
  * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
  * primitive of a Slimy's (code 6) model, dented where the player stands on
@@ -1475,7 +1475,7 @@ static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *ow
 /**
  * @note Address: 0x80032EF8
  * @note Size: 0x480
- * @note Match: 95.92% (fuzzy)
+ * @note Match: 99.58% (fuzzy)
  *
  * g_particleItemDrawFns[14]: draws a filled BurstPool as textured quads,
  * one per live particle (age >= 0), in the particle's own color (quantized
