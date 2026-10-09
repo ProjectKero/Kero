@@ -101,6 +101,7 @@ static inline void WritePulledPosition(Vec *pos, f32 peak, f32 fall, f32 amount,
  * either axis. */
 static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 depth) {
     f32 x = pos->x;
+    f32 y;
     f32 z;
     f32 d;
     f32 dx;
@@ -118,6 +119,7 @@ static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 d
     if (d < 0.0f) {
         d = -d;
     }
+    y = pos->y;
     dz = (10.0f / 3.0f) * d;
     outside = 0;
     if (dx > 2.3f || dz > 2.3f) {
@@ -128,7 +130,7 @@ static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 d
     } else {
         dent = depth * ((2.3f - dx) * (2.3f - dz));
     }
-    GXPosition3f32(x, pos->y - dent, z);
+    GXPosition3f32(x, y - dent, z);
 }
 
 /* Confirmed empirically (not just by convention): compiling an
