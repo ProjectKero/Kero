@@ -674,6 +674,7 @@ game/CompareLevelTransitionParamRecords.c:
 game/PickedActors.c:
 	.text       start:0x800851B8 end:0x800867B0
 	.bss        start:0x80264148 end:0x802641C0
+	.sdata      start:0x8029BD60 end:0x8029BD68
 	.sbss       start:0x8029C110 end:0x8029C138
 	.sdata2     start:0x8029E578 end:0x8029E5D8
 
@@ -742,6 +743,7 @@ game/DrawShapePrimitiveWithVerticesBlended.c:
 game/Salamander.c:
 	.text       start:0x8008C6C8 end:0x8008DE7C
 	.data       start:0x8016E1E0 end:0x8016E208
+	.sdata      start:0x8029BD68 end:0x8029BD70
 	.sdata2     start:0x8029E7A0 end:0x8029E7F8
 
 game/BottleCapTableJapanese.c:

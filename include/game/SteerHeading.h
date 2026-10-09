@@ -9,8 +9,7 @@
 #include "game/SharedConstants.h"
 #include "game/UnitAxes.h"
 #include "game/fabsf.h"
-
-extern f32 kSteerRate;
+#include "game/Salamander.h"
 
 /* Puts in `heading` the direction `actor` faces turned toward the unit
  * direction `want`: kSteerRate times the difference, over `dt` seconds. */

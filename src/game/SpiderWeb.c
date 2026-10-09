@@ -5,7 +5,6 @@
 #include "game/BlizzardMonster.h"
 #include "game/SpiderWeb.h"
 #include "game/Actor.h"
-#include "game/RingShapeIndices.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"

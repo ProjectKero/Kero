@@ -20,7 +20,6 @@
 #include "game/PsVec.h"
 #include "game/ShapeSkinning.h"
 #include "game/RenderSlotExtraData.h"
-#include "game/RingShapeIndices.h"
 #include "game/SaveSlotState.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
@@ -42,6 +41,9 @@
 #include "game/ActorTreeOps.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
+
+s32 g_ringShapeIndex = -1;
+s32 g_ringTargetShapeIndex = -1;
 
 Actor *g_candidateActors[30];
 
