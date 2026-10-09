@@ -140,7 +140,7 @@ s32 GrowIndexedElementArray(IndexedElementArray *array, u32 count) {
         if (count > array->capacity) {
             growBy = array->growBy;
             newCapacity = (count + growBy - 1) / growBy;
-            newCapacity = newCapacity * growBy;
+            newCapacity *= growBy;
             if (array->data != NULL) {
                 data = Z_Realloc(array->data, newCapacity * array->stride);
             } else {

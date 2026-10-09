@@ -90,7 +90,7 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
                 }
                 lift = g_currentActor->vecB.y * g_currentActor->scale.y;
                 point = actor->pos;
-                point.y = point.y - lift;
+                point.y -= lift;
                 ResetBonusBubble(g_currentActor);
                 g_currentActor->pos = point;
                 g_currentActor->flags |= 0x40;
@@ -145,7 +145,7 @@ void TickTarget(Scene *scene, Actor *actor) {
         height = g_currentActor->vecB.y;
         lift = height * g_currentActor->scale.y;
         point = actor->pos;
-        point.y = point.y - lift;
+        point.y -= lift;
         point.y = (2.0f * height + 0.3f) * ease + point.y;
         ((BonusBubbleExtraData *) g_currentActorExtra)->base = point;
         break;

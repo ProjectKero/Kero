@@ -222,8 +222,8 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
     dz = state->targetZ - player->pos.z;
     dx = state->targetX - player->pos.x;
     inv = FastInvSqrt(dz * dz + dx * dx);
-    dx = dx * inv;
-    dz = dz * inv;
+    dx *= inv;
+    dz *= inv;
     SinCosPoly(&sine, &cosine, RANDOM_SPREAD(state->aimSpread));
     part->anchor.x = dx * cosine - dz * sine;
     part->anchor.y = 0.0f;
@@ -323,8 +323,8 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
 
                 player->pos.y = limit;
                 inv = FastInvSqrt(dx * dx + dz * dz);
-                dx = dx * inv;
-                dz = dz * inv;
+                dx *= inv;
+                dz *= inv;
                 state->dirX = dx;
                 state->dirZ = dz;
                 state->radius = state->orbitRadius;

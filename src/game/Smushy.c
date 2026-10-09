@@ -164,8 +164,8 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
     } else {
         f32 inv = FastInvSqrt(dx * dx + dz * dz);
 
-        dx = dx * inv;
-        dz = dz * inv;
+        dx *= inv;
+        dz *= inv;
     }
     SinCosPoly(&sinTurn, &cosTurn, RANDOM_SPREAD(sub->spreadDir));
     part->anchor.x = dx * cosTurn - dz * sinTurn;

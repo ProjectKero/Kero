@@ -1101,7 +1101,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
             entry->unk24 = -state->u.uv.m[2] * sinA + state->u.uv.m[3] * cosA;
             state->u.uv.angle = state->u.uv.rate * dt + state->u.uv.angle;
             if (state->u.uv.angle > (2.0f * PI_F)) {
-                state->u.uv.angle = state->u.uv.angle - (2.0f * PI_F);
+                state->u.uv.angle -= (2.0f * PI_F);
             } else if (state->u.uv.angle < -(2.0f * PI_F)) {
                 state->u.uv.angle += (2.0f * PI_F);
             }

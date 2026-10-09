@@ -342,7 +342,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
     if (body == g_actorCode07ActiveBody) {
         body->unk1C += scene->frameDt;
         if (body->unk1C >= 1.0f) {
-            body->unk1C = body->unk1C - 1.0f;
+            body->unk1C -= 1.0f;
             StartKeroFiberAt(g_scene->vm, body->event, actor, (void *) 5);
         }
     }

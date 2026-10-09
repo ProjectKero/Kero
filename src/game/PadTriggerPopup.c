@@ -435,7 +435,7 @@ void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32
             record->openness = 1.0f;
         }
     } else if (flags & 0xA) {
-        record->openness = record->openness - (2.0f * (record->openRate * dt));
+        record->openness -= (2.0f * (record->openRate * dt));
         if (record->openness < 0.0f) {
             record->flags &= ~0xA;
             record->flags |= 0x10;

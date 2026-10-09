@@ -275,7 +275,7 @@ void AdvanceEnding(EndingState *state, s32 frames) {
             startTimes = g_endingStartTimes1;
             for (i = 0; i < 17; i++) {
                 if (state->time > startTimes[i]) {
-                    state->itemY[i] = state->itemY[i] - 1.7335243f;
+                    state->itemY[i] -= 1.7335243f;
                 }
             }
             if (state->time < 127.333336f) {
@@ -307,7 +307,7 @@ void AdvanceEnding(EndingState *state, s32 frames) {
             startTimes = g_endingStartTimes0;
             for (i = 0; i < 14; i++) {
                 if (state->time > startTimes[i]) {
-                    state->itemY[i] = state->itemY[i] - 2.6618497f;
+                    state->itemY[i] -= 2.6618497f;
                 }
             }
             if (state->time < 68.333336f) {

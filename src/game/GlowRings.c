@@ -261,7 +261,7 @@ s32 TickFadeOutCountdown(void *self, f32 delta) {
     f32 floor = 0.0f;
 
     if (current > floor) {
-        base->timer = base->timer - delta;
+        base->timer -= delta;
         if (base->timer < floor) {
             base->timer = floor;
         }

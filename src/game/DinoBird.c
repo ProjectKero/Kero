@@ -136,7 +136,7 @@ DirectionBasis *TurnBasisToward(DirectionBasis *basis, Vec *from, Vec *a, Vec *b
     basis->dir = *from;
     SubVec(&toward, &dir, from);
     step = kSceneViewCatchUpRate * NormalizeVec3(&toward);
-    step = step * turn;
+    step *= turn;
     ScaleAddVec(&basis->dir, &toward, step, &basis->dir);
     CrossVec(&g_unitAxes[1], &basis->dir, &basis->right);
     NormalizeVec3(&basis->right);
@@ -517,7 +517,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
         ctx->eventTimer += scene->frameDt;
         if (ctx->eventTimer >= 2.0f) {
             StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 4, 0);
-            ctx->eventTimer = ctx->eventTimer - 2.0f;
+            ctx->eventTimer -= 2.0f;
         }
     }
     time = ctx->time;

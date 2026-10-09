@@ -696,7 +696,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 ShowSlimyBody(actor, body);
                 StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x12);
             } else {
-                body->unk20 = body->unk20 - dt;
+                body->unk20 -= dt;
                 inRange = IsPlayerOnSlimy(player, actor);
                 if (inRange == 0) {
                     body->unk20 = 0.0f;

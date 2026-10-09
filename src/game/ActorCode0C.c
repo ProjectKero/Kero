@@ -241,8 +241,8 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
     } else {
         f32 inv = FastInvSqrt(dx * dx + dz * dz);
 
-        dx = dx * inv;
-        dz = dz * inv;
+        dx *= inv;
+        dz *= inv;
         target->pos.x = player->pos.x - 2.0f * dx;
         target->pos.z = player->pos.z - 2.0f * dz;
     }
@@ -302,8 +302,8 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
             if (!(fLenSq < 0.0001f)) {
                 f32 inv = FastInvSqrt(fLenSq);
 
-                fz = fz * inv;
-                fx = fx * inv;
+                fz *= inv;
+                fx *= inv;
                 turned->rot[0].x = fz;
                 turned->rot[0].y = 0.0f;
                 turned->rot[0].z = -fx;
@@ -332,8 +332,8 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
     {
         f32 inv = FastInvSqrt(lenSq);
 
-        dz = dz * inv;
-        dx = dx * inv;
+        dz *= inv;
+        dx *= inv;
     }
     target->rot[0].x = dz;
     target->rot[0].y = 0.0f;
@@ -727,7 +727,7 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8004A870
  * @note Size: 0x48C
- * @note Match: 98.48% (fuzzy)
+ * @note Match: 98.51% (fuzzy)
  *
  * Per-frame update of a grass burst: 64 blades thrown up from the ground as
  * the Snake pops out of it (the burst takes the Snake's extents, and each
@@ -792,7 +792,7 @@ s32 TickGrassBurst(Scene *scene, Actor *actor) {
             }
         }
         if (piece->speed > 0.03f) {
-            piece->speed = piece->speed - slow;
+            piece->speed -= slow;
             if (piece->speed < 0.03f) {
                 piece->speed = 0.03f;
             }
@@ -863,7 +863,7 @@ s32 TickGrassBurst(Scene *scene, Actor *actor) {
         point.y = piece->length;
         point.z = 0.0f;
         TransformPoint(&piece->points[0], &point, final.m);
-        point.y = point.y * -2.0f;
+        point.y *= -2.0f;
         point.x = piece->width;
         TransformPoint(&piece->points[1], &point, final.m);
         point.x = -point.x;

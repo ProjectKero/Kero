@@ -1058,7 +1058,7 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
 
     ctx->timer += dt;
     if (ctx->timer >= 0.5f) {
-        ctx->timer = ctx->timer - 0.5f;
+        ctx->timer -= 0.5f;
         if (ctx->rollColumn < 6) {
             for (p = 0; p < g_levelTransitionParams.playerCount; p++) {
                 ScoreDigit *digit = &ctx->tally[p][ctx->rollColumn];
@@ -1095,7 +1095,7 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
                 digit->roll = sweep - (f32) whole;
                 digit->cur = digit->from + whole;
                 if (digit->cur > 9) {
-                    digit->cur = digit->cur - 10;
+                    digit->cur -= 10;
                 }
                 digit->next = digit->cur + 1;
                 if (digit->next > 9) {
@@ -1375,7 +1375,7 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
             ctx->popupActive = 0;
             ctx->timer += dt;
             if (ctx->timer >= 25.132742f) {
-                ctx->timer = ctx->timer - 25.132742f;
+                ctx->timer -= 25.132742f;
             }
             if (GetPadTriggerPopupResult(ctx->popup, &i) != 0) {
                 ctx->winner = (s16) i;

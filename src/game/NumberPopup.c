@@ -224,8 +224,8 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
         entry++;
         remaining--;
     }
-    cursor = cursor - (f32) remaining;
-    total = total - remaining;
+    cursor -= (f32) remaining;
+    total -= remaining;
     if (signFlags & 1) {
         PlaceNumberPopupGlyph(actor, popup, entry, sizeKind, total - 1, 11, cursor);
     } else if (signFlags & 2) {
@@ -255,10 +255,10 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *sub
     FadeSequenceEntry *entry;
     s32 n;
 
-    sub->timer = sub->timer - dt;
+    sub->timer -= dt;
     switch (sub->state) {
     case 0:
-        sub->timer = sub->timer - dt;
+        sub->timer -= dt;
         if (sub->timer <= 0.0f) {
             sub->state = 2;
             sub->phase = 1.0f;
@@ -277,7 +277,7 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *sub
         }
         break;
     case 1:
-        sub->timer = sub->timer - dt;
+        sub->timer -= dt;
         if (sub->timer <= 0.0f) {
             sub->state = 2;
             sub->phase = 1.0f;
@@ -296,7 +296,7 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *sub
         }
         break;
     case 2:
-        sub->phase = sub->phase - dt;
+        sub->phase -= dt;
         if (sub->phase > 0.0f) {
             entry = sub->entries;
             n = sub->count;

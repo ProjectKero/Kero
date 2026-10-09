@@ -750,7 +750,7 @@ s32 StartSparkleGlowAt(void *pos, void *actor, f32 farg0) {
             f32 f = 0.25f;
             inner->cone = e;
             inner->transform[0][0] = a; /* clears `follow` */
-            inner->pos.y = inner->pos.y - f;
+            inner->pos.y -= f;
         }
 
         return 1;

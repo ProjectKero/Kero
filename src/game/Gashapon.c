@@ -669,7 +669,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
 /**
  * @note Address: 0x80071E98
  * @note Size: 0x7F8
- * @note Match: 97.37% (fuzzy)
+ * @note Match: 97.58% (fuzzy)
  *
  * The Gashapon screen update, run `frames` times. Each step refreshes the four
  * pads and runs the machine for the current phase: wait for A (B leaves, and
@@ -740,7 +740,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             break;
         case GASHAPON_PHASE_PAY:
             if (GASHAPON_ANIM_DONE(state)) {
-                g_currentSaveSlot->money = g_currentSaveSlot->money - 0x7D0;
+                g_currentSaveSlot->money -= 0x7D0;
                 state->timer = 0.16666667f;
                 state->phase = GASHAPON_PHASE_TURN;
                 PlayUISound(0x43);
@@ -748,7 +748,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             break;
         case GASHAPON_PHASE_TURN:
             if (state->timer > 0.0f) {
-                state->timer = state->timer - 0.033333335f;
+                state->timer -= 0.033333335f;
             } else if (GASHAPON_ANIM_DONE(state)) {
                 SwitchAnimChannel(state->machine, 2);
                 state->timer = 0.16666667f;
@@ -757,7 +757,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             break;
         case GASHAPON_PHASE_DROP:
             if (state->timer > 0.0f) {
-                state->timer = state->timer - 0.033333335f;
+                state->timer -= 0.033333335f;
             } else {
                 Actor *capsule = g_actorTable[19];
                 AlignedMtx44 identity;
@@ -789,7 +789,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
         case GASHAPON_PHASE_FALL: {
             f32 floor;
 
-            state->capsuleSpeed = state->capsuleSpeed - 0.002f;
+            state->capsuleSpeed -= 0.002f;
             g_actorTable[19]->pos.y += state->capsuleSpeed;
             floor = 0.18f + state->machine->pos.y;
             if (g_actorTable[19]->pos.y <= floor) {
@@ -809,9 +809,9 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             RotYXZToMtx44(turn.m, -0.83775806f, 0.0f, 0.0f);
             ConcatMtx44(both.m, rot33.m, turn.m);
             Mtx44ToMtx33(both.m, capsule->rotMtx);
-            state->capsuleSpeed = state->capsuleSpeed - 0.002f;
+            state->capsuleSpeed -= 0.002f;
             capsule->pos.y += state->capsuleSpeed;
-            capsule->pos.z = capsule->pos.z - 0.01f;
+            capsule->pos.z -= 0.01f;
             if (capsule->pos.y <= state->machine->pos.y) {
                 capsule->pos.y = state->machine->pos.y;
                 state->timer = 0.016666668f;
@@ -832,7 +832,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             Mtx44ToMtx33(both.m, capsule->rotMtx);
             state->popupY += 8.0f;
             state->popupScale += 0.02f;
-            state->timer = state->timer - 0.033333335f;
+            state->timer -= 0.033333335f;
             if (state->timer <= 0.0f) {
                 AlignedMtx44 identity;
 
@@ -899,7 +899,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
 
         state->scroll += scrollStep;
         while (state->scroll > one) {
-            state->scroll = state->scroll - one;
+            state->scroll -= one;
         }
         AdvanceAnimTimerAndEvaluate(state->machine, 0.033333335f);
         TickChampionSceneFrame(g_scene, 0.033333335f);

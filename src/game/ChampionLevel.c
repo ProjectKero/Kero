@@ -2364,12 +2364,12 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             } else if (powerDelta >= power) {
                 powerDelta = 0.0f;
             } else {
-                powerDelta = powerDelta - power;
+                powerDelta -= power;
             }
         } else if (powerDelta < 1.0f) {
             powerDelta = 1.0f - power;
         } else {
-            powerDelta = powerDelta - power;
+            powerDelta -= power;
         }
         turnDelta = 2.0f * (3.1415927f * (rate * stick.x) * 0.125f);
         if (fabsf(powerDelta) > kFloatEpsilon || fabsf(turnDelta) > kFloatEpsilon) {
@@ -3557,7 +3557,7 @@ BOOL InstallChannel6ScrollMtx(Actor *node, void *item) {
     mtx.m[2][0] = g_levelData->windPhase;
     SetChannelMtx(6, mtx.m);
 
-    g_renderState.unk6EB = g_renderState.unk6EB | 1;
+    g_renderState.unk6EB |= 1;
     SetTexCoordGenValue(0, 0x1E);
 
     return 1;
@@ -4318,7 +4318,7 @@ void PointAimAt(Vec *target) {
         SubVec(&delta, &view->camera.eye, &frog->pos);
         ScaleAddVec(&view->eyeGoal, &frog->rot[2], -ComputeDistance3D(&delta.x), &frog->pos);
         view->eyeGoal.y = view->camera.eye.y;
-        view->unk2F1 = view->unk2F1 | 2;
+        view->unk2F1 |= 2;
         break;
     }
     }

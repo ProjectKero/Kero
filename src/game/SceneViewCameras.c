@@ -174,7 +174,7 @@ void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt) {
         AddVec(&target, &actor->pos, &view->targetOffset);
         if (view->unk2F1 & 1) {
             if (view->distance > 2.0f) {
-                view->distance = view->distance - kSceneViewPushbackShrink;
+                view->distance -= kSceneViewPushbackShrink;
             }
         } else {
             eased = view->goalDistance;

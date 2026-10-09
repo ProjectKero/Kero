@@ -221,7 +221,7 @@ void InitInwardHalfScatterPreset(void **owner, TaskParticle *record) {
     scatter = 0.15f * MTRandomFloat() + 0.3f;
     SinCosPoly(&sine, &cosine, 6.2831855f * MTRandomFloat());
     record->pos.x = cosine * scatter + record->pos.x;
-    record->pos.y = record->pos.y - 5.0f;
+    record->pos.y -= 5.0f;
     record->pos.z = sine * scatter + record->pos.z;
     record->velocity.x = 0.3f * -cosine;
     record->velocity.y = 0.0f;
@@ -297,7 +297,7 @@ void InitOutwardScatterPreset(void **owner, TaskParticle *record) {
     scatter = 0.3f * MTRandomFloat() + 0.2f;
     SinCosPoly(&sine, &cosine, 6.2831855f * MTRandomFloat());
     record->pos.x = cosine * scatter + record->pos.x;
-    record->pos.y = record->pos.y - 5.0f;
+    record->pos.y -= 5.0f;
     record->pos.z = sine * scatter + record->pos.z;
     record->velocity.x = 0.4f * cosine;
     record->velocity.y = 0.0f;
@@ -378,7 +378,7 @@ void InitInwardScatterPreset(void **owner, TaskParticle *record) {
     scatter = 0.1f * MTRandomFloat() + 0.2f;
     SinCosPoly(&sine, &cosine, 6.2831855f * MTRandomFloat());
     record->pos.x = cosine * scatter + record->pos.x;
-    record->pos.y = record->pos.y - 5.0f;
+    record->pos.y -= 5.0f;
     record->pos.z = sine * scatter + record->pos.z;
     record->velocity.x = 0.3f * -cosine;
     record->velocity.y = 0.0f;

@@ -179,11 +179,11 @@ static inline void StockShopItems(ShopState *ctx, SaveSlotData *slot) {
     SetShopItem(&ctx->items[2], 2, 0x12C, slot->itemCounts[2]);
     ctx->field003 = 0;
     if (ctx->stockCount >= 5) {
-        ctx->field003 = ctx->field003 | 1;
+        ctx->field003 |= 1;
         ctx->field002 = 1;
     }
     if (GetItemPurchaseCount(slot, 0) >= 0x63 && GetItemPurchaseCount(slot, 1) >= 0x63 && GetItemPurchaseCount(slot, 2) >= 0x63) {
-        ctx->field003 = ctx->field003 | 2;
+        ctx->field003 |= 2;
         ctx->field002 = 0;
     }
 }

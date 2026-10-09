@@ -28,7 +28,7 @@ void FadeUpOverlay(OverlayFade *fade, f32 step) {
 void FadeDownOverlay(OverlayFade *fade, f32 step) {
     f32 minVal = 0.0f;
 
-    fade->level = fade->level - step;
+    fade->level -= step;
     if (fade->level < minVal) {
         fade->level = minVal;
     }

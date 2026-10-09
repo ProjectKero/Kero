@@ -84,7 +84,7 @@ void TickSwitch(Scene *scene, Actor *actor) {
         extra->timer += scene->frameDt;
         if (extra->timer >= 0.15f) {
             g_switchList.mode += 1;
-            g_switchList.mode = g_switchList.mode & 1;
+            g_switchList.mode &= 1;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 if (g_switchList.mode != 0) {
                     StartKeroEvent(g_scene->vm, actor->unk18, actor, 5);

@@ -211,7 +211,7 @@ void LinkRenderSlot(void *ctx, void *link, f32 scale) {
 /**
  * @note Address: 0x80056FC4
  * @note Size: 0x18C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Per-frame update of an electric ball (code 0x18), the crackling ball
  * around the frog; it runs in state 1. Counts its timer up by the frame time;
@@ -246,7 +246,7 @@ void TickElectricBall(Scene *scene, Actor *actor) {
             break;
         }
         extra->unk3C = Fmodf(scene->elapsedTime, 4.0f);
-        extra->unk3C = extra->unk3C * 32.0f;
+        extra->unk3C *= 32.0f;
         extra->pulse = 0.1f * (0.5f * (1.0f + CosPoly(15.0f * extra->timer))) + 1.0f;
         ScaleVec(&extra->second->scale, &extra->direction, extra->pulse);
         extra->unk40 = extra->timer;

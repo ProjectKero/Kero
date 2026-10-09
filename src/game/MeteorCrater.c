@@ -436,7 +436,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
     extra->mtx[2][1] = SplitFloatToFloat(&extra->mtx[2][1], extra->jitterTime);
     if (extra->scrollTicks++ >= 3) {
         extra->flip += 1;
-        extra->flip = extra->flip & 1;
+        extra->flip &= 1;
         extra->scrollTicks = 0;
     }
     actor->pos.x = 0.5f * (actor->scale.x * (0.1f * MTRandomFloat())) + extra->home.x;

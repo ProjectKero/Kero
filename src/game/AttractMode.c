@@ -1017,7 +1017,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         } else {
             t = level->fadeTime;
             if (t > 0.0f) {
-                t = t - (1.0f / 30.0f);
+                t -= (1.0f / 30.0f);
                 if (t < 0.0f) {
                     t = 0.0f;
                 }
@@ -1157,7 +1157,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     if (level->finishBonus > 0x3E8) {
                         level->finishBonus = 0x384;
                     } else {
-                        level->finishBonus = level->finishBonus - 0x64;
+                        level->finishBonus -= 0x64;
                     }
                     level->field803 += 1;
                 }
@@ -1744,10 +1744,10 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                     }
                 }
                 if (actor->goalDistance > 1.0f) {
-                    actor->goalDistance = actor->goalDistance - 0.1f;
+                    actor->goalDistance -= 0.1f;
                 }
                 if (actor->goalPitch > -(PI_F / 4.0f)) {
-                    actor->goalPitch = actor->goalPitch - DEG_TO_RAD(1.0f);
+                    actor->goalPitch -= DEG_TO_RAD(1.0f);
                 }
 
                 {
@@ -1942,12 +1942,12 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
                 } else if (powerDelta >= power) {
                     powerDelta = 0.0f;
                 } else {
-                    powerDelta = powerDelta - power;
+                    powerDelta -= power;
                 }
             } else if (powerDelta < 1.0f) {
                 powerDelta = 1.0f - power;
             } else {
-                powerDelta = powerDelta - power;
+                powerDelta -= power;
             }
 
             stickDelta = 2.0f * (PI_F * (scaledCharge * stick[0]) / 8.0f);
@@ -2127,7 +2127,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
                         }
                         if (FindProjectileGroundHits(&level->sweep, teePos, hitSteps) > 0 && hitSteps[0] < level->sweep.apexStep) {
                             done = 0;
-                            level->sweep.angle = level->sweep.angle - 0.17453294f;
+                            level->sweep.angle -= 0.17453294f;
                         }
                     }
                 }

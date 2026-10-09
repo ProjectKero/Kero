@@ -688,8 +688,8 @@ void DrawDoubleSpinShape(Actor *node, void *item) {
         DrawShapePrimitive(node, item);
         extra->unk25++;
         RotYToMtx44(mtx.m, extra->spinB);
-        node->scale.x = node->scale.x * shrink;
-        node->scale.y = node->scale.y * shrink;
+        node->scale.x *= shrink;
+        node->scale.y *= shrink;
         RotateVectors(mtx.m, &node->basisRow0, g_unitAxes, 3);
         BuildNodeLocalToWorldMtx(mtx.m, node);
         SetChannelMtx(0, mtx.m);

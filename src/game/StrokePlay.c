@@ -993,7 +993,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         } else {
             t = level->fadeTime;
             if (t > 0.0f) {
-                t = t - 0.033333335f;
+                t -= 0.033333335f;
                 if (t < 0.0f) {
                     t = 0.0f;
                 }
@@ -1111,7 +1111,7 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 97.70% (fuzzy)
+ * @note Match: 97.84% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -1178,7 +1178,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     if (level->finishBonus > 0x3E8) {
                         level->finishBonus = 0x384;
                     } else {
-                        level->finishBonus = level->finishBonus - 0x64;
+                        level->finishBonus -= 0x64;
                     }
                     level->field803 += 1;
                 }
@@ -1310,9 +1310,9 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             level->sweep.gravityScale = ((RenderSlotExtraData *) anim->extraData)->scale;
             level->sweep.angle = -0.7853982f;
             level->sweep.speed = BaseShotSpeed(level, rec);
-            level->sweep.speed = level->sweep.speed * g_throwSpeedScales[rec->preset.color];
+            level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
             if (level->activeItem == 0xC) {
-                level->sweep.speed = level->sweep.speed * 1.3f;
+                level->sweep.speed *= 1.3f;
             }
             level->sweep.maxSpeed = level->sweep.speed;
 
@@ -1546,7 +1546,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
             g_strokePlayPhaseTime += dt;
             if (g_strokePlayPhaseTime >= 1.3f) {
-                g_strokePlayPhaseTime = g_strokePlayPhaseTime - 1.3f;
+                g_strokePlayPhaseTime -= 1.3f;
                 g_strokePlayAngleVariant += 1;
             }
             break;
@@ -1565,7 +1565,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             g_strokePlayPhaseTime += dt;
             if (g_strokePlayPhaseTime >= 2.5f) {
                 g_strokePlayThrowKind = 0;
-                g_strokePlayPhaseTime = g_strokePlayPhaseTime - 2.5f;
+                g_strokePlayPhaseTime -= 2.5f;
             }
             break;
         case 11:
@@ -1575,7 +1575,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             g_strokePlayPhaseTime += dt;
             if (g_strokePlayPhaseTime >= 2.5f) {
                 g_strokePlayThrowKind = 0;
-                g_strokePlayPhaseTime = g_strokePlayPhaseTime - 2.5f;
+                g_strokePlayPhaseTime -= 2.5f;
             }
             break;
         case 12:
@@ -1585,7 +1585,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             g_strokePlayPhaseTime += dt;
             if (g_strokePlayPhaseTime >= 2.5f) {
                 g_strokePlayThrowKind = 0;
-                g_strokePlayPhaseTime = g_strokePlayPhaseTime - 2.5f;
+                g_strokePlayPhaseTime -= 2.5f;
             }
             break;
         case 18:
@@ -1595,7 +1595,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             g_strokePlayPhaseTime += dt;
             if (g_strokePlayPhaseTime >= 8.0f) {
                 g_strokePlayThrowKind = 0;
-                g_strokePlayPhaseTime = g_strokePlayPhaseTime - 8.0f;
+                g_strokePlayPhaseTime -= 8.0f;
             }
             break;
         case 13:
@@ -1605,7 +1605,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             g_strokePlayPhaseTime += dt;
             if (g_strokePlayPhaseTime >= 8.0f) {
                 g_strokePlayThrowKind = 0;
-                g_strokePlayPhaseTime = g_strokePlayPhaseTime - 8.0f;
+                g_strokePlayPhaseTime -= 8.0f;
             }
             break;
         }
@@ -2018,10 +2018,10 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                     }
                 }
                 if (actor->goalDistance > 1.75f) {
-                    actor->goalDistance = actor->goalDistance - 0.1f;
+                    actor->goalDistance -= 0.1f;
                 }
                 if (actor->goalPitch > -0.7853982f) {
-                    actor->goalPitch = actor->goalPitch - 0.017453292f;
+                    actor->goalPitch -= 0.017453292f;
                 }
 
                 {
@@ -2304,12 +2304,12 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
             } else if (powerDelta >= power) {
                 powerDelta = 0.0f;
             } else {
-                powerDelta = powerDelta - power;
+                powerDelta -= power;
             }
         } else if (powerDelta < 1.0f) {
             powerDelta = 1.0f - power;
         } else {
-            powerDelta = powerDelta - power;
+            powerDelta -= power;
         }
         turnDelta = 2.0f * (3.1415927f * (rate * stick.x) / 8.0f);
         if (fabsf(powerDelta) > kFloatEpsilon || fabsf(turnDelta) > kFloatEpsilon) {
@@ -2517,7 +2517,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
                         }
                         if (FindProjectileGroundHits(&level->sweep, teePos, hitSteps) > 0 && hitSteps[0] < level->sweep.apexStep) {
                             done = 0;
-                            level->sweep.angle = level->sweep.angle - 0.17453294f;
+                            level->sweep.angle -= 0.17453294f;
                         }
                     }
                 }

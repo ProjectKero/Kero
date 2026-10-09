@@ -414,8 +414,8 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
 
         ctx->timer = 0.0f;
         ctx->event = NULL;
-        ctx->flags = ctx->flags & 0xFFF8;
-        ctx->flags = ctx->flags | 8;
+        ctx->flags &= 0xFFF8;
+        ctx->flags |= 8;
         ctx->partIndex = 0;
         ctx->timer = 0.0f;
         ctx->state = 0;

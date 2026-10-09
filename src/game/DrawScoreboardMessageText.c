@@ -88,7 +88,7 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
     s32 i;
 
     if (record->elapsed > (2.0f * PI_F)) {
-        record->elapsed = record->elapsed - (2.0f * PI_F);
+        record->elapsed -= (2.0f * PI_F);
     }
 
     count = record->itemCount;
