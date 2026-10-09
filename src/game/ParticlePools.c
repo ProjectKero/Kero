@@ -772,7 +772,7 @@ s32 UpdateTrailPoolEmitter(void *arg0, f32 dt) {
 /**
  * @note Address: 0x8003C4A0
  * @note Size: 0x340
- * @note Match: 99.52% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Draw callback of a TrailPool: every live particle is a quad facing the
  * camera, `size` either side of the point `origin + velocity * t`, in its
@@ -787,7 +787,6 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
     f32 in[4][3];
     GXColor packed;
     GXColor color;
-    GXColor *c;
     s32 fogWasOn;
     s32 i;
     TrailParticle *p;
@@ -809,7 +808,6 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
             if (p->age >= 0.0f) {
                 QuantizeColor4f((u8 *) &color, p->color);
                 packed = color;
-                c = &packed;
                 ScaleAddVec((Vec *) in, &p->velocity, p->t, &p->origin);
                 if (((TrailPool *) item)->flags & 0x20) {
                     TransformPoint(&cameraMtx.m[3][0], (Vec *) in, worldMtx.m);
@@ -833,16 +831,16 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
                 TransformPoints(cameraMtx.m, in, in, 4);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(in[0][0], in[0][1], in[0][2]);
-                GXColor4u8(c->r, c->g, c->b, c->a);
+                GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXWGFifo.u8 = 0;
                 GXPosition3f32(in[1][0], in[1][1], in[1][2]);
-                GXColor4u8(c->r, c->g, c->b, c->a);
+                GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXWGFifo.u8 = 2;
                 GXPosition3f32(in[2][0], in[2][1], in[2][2]);
-                GXColor4u8(c->r, c->g, c->b, c->a);
+                GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXWGFifo.u8 = 3;
                 GXPosition3f32(in[3][0], in[3][1], in[3][2]);
-                GXColor4u8(c->r, c->g, c->b, c->a);
+                GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXWGFifo.u8 = 1;
             }
         }
