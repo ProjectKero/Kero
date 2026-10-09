@@ -244,7 +244,7 @@ s16 g_landingSurfaceSfxIds[15] = {
     0x0118, 0x00F3, 0x0103, 0x017C, 0x017C,
 };
 
-s16 g_holeInSfxIds[5] = {
+s16 g_frogInSfxIds[5] = {
     0x0119, 0x0100, 0x0108, 0x00E3, 0x00DB,
 };
 

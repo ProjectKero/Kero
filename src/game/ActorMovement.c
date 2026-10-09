@@ -395,10 +395,10 @@ static inline void ProbeForWall(Actor *actor, RenderSlotExtraData *obj) {
     }
 }
 
-/* The hole-in sound and score: the course's hazard event and the player's
+/* The frog-in sound and score: the course's hazard event and the player's
  * counter 2 (unless level flags 0x820 hold them back), then the planet's
  * hole-completion marker sound at the actor. */
-static inline void AnnounceHoleIn(Actor *actor) {
+static inline void AnnounceFrogIn(Actor *actor) {
     int markerIdx;
 
     if (!(g_levelData->flags & 0x820)) {
@@ -408,14 +408,14 @@ static inline void AnnounceHoleIn(Actor *actor) {
         AddPlayerSlotCounterDelta(2, 1);
     }
 
-    markerIdx = g_holeInSfxIds[GetCoursePlanetIndex()];
+    markerIdx = g_frogInSfxIds[GetCoursePlanetIndex()];
     if (markerIdx >= 0) {
         PlaySfxAtPositionB(markerIdx, &actor->pos, 100.0f);
     }
 }
 
-/* Rumbles the active player's pad for a hole-in and stops the sparkle trail. */
-static inline void RumbleHoleIn(void) {
+/* Rumbles the active player's pad for a frog-in and stops the sparkle trail. */
+static inline void RumbleFrogIn(void) {
     int idx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
 
     if (idx >= 0) {
@@ -4096,7 +4096,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
  *
  * The movement state of a ball dropping into the hole. On its first frame
  * (flag 0x800) it zeroes the slide and walk velocities, sets gravity, and in
- * course mode 3 starts the hole-in camera. Once the animation has ended
+ * course mode 3 starts the frog-in camera. Once the animation has ended
  * (0x80000000) it copies the active view's camera into view 0 (mode 3),
  * seats the actor on the ground and ends: with no ground, or ground marked
  * 0x8000, it plays sound 0x118 once and takes pose 6, otherwise it abandons
@@ -4104,8 +4104,8 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
  *
  * While none of flags 0x1A are set it follows the sweep path: the next path
  * point is pushed out of the floor while the path runs, and at its end the
- * hole-in is announced (sound, score, rumble). With a support node the probe
- * box is swept to the point, and a hit announces the hole-in and pushes the
+ * frog-in is announced (sound, score, rumble). With a support node the probe
+ * box is swept to the point, and a hit announces the frog-in and pushes the
  * point back out of the support node. Poses 7 and 8 end the state after a
  * sweep.
  *
@@ -4188,8 +4188,8 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             }
         } else if (arg1->supportNode == NULL) {
             arg1->flags |= 0x10;
-            AnnounceHoleIn(arg0);
-            RumbleHoleIn();
+            AnnounceFrogIn(arg0);
+            RumbleFrogIn();
             SweepProbeAt(arg0, arg1, &pos0);
             if (IsStoppedPose(arg1)) {
                 arg0->pos = pos0;
@@ -4199,7 +4199,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 
         if (arg1->supportNode != NULL) {
             if (SweepProbeAt(arg0, arg1, &pos0) != NULL) {
-                AnnounceHoleIn(arg0);
+                AnnounceFrogIn(arg0);
                 if (IsStoppedPose(arg1)) {
                     arg0->pos = pos0;
                     return;
@@ -4211,7 +4211,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 if (PushSweepEndOutOfNode(arg1->supportNode, arg0, &start, &end, arg1->modelScale) != 0) {
                     SubVec(&pos0, &end, &arg1->probeOffset);
                 }
-                RumbleHoleIn();
+                RumbleFrogIn();
             }
         }
 

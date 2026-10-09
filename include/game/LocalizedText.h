@@ -135,7 +135,7 @@ extern f32 g_throwSpeedScales[8];
 /* Landing sound ids, indexed [surface class * 5 + planet]; -1 is silent. */
 extern s16 g_landingSurfaceSfxIds[15];
 
-/* Hole-in sound ids, indexed by planet. */
-extern s16 g_holeInSfxIds[5];
+/* Frog-in sound ids, indexed by planet. */
+extern s16 g_frogInSfxIds[5];
 
 #endif
