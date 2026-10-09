@@ -257,7 +257,7 @@ static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
 /**
  * @note Address: 0x8007177C
  * @note Size: 0x418
- * @note Match: 92.64% (fuzzy)
+ * @note Match: 99.77% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
  * 0x14D8-byte context blob (`g_resultsScreenContext`, see `game/ResultsStateUpdate.c`/
@@ -281,17 +281,12 @@ static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
  *
  * Picks a slot-layout base index from the player count
  * (`g_levelTransitionParams[2]`: 1 player -> 9, 2 -> 0, 3 -> 2, 4 -> 5)
- * into the 10-entry `g_resultsLayoutPoints` position table, then for each player
- * (bounded by that same count): if their ALREADY-COMPUTED rank byte
- * (`g_levelTransitionParams[0xA8+i]`) is non-negative, spawns that
- * value's character model actors (`SpawnCharacterActor` - so this byte holds
- * a character id) and positions them from that table - this state only ever READS the rank byte here, it never
- * computes it (see `game/LevelStateExit.c`'s own `field0x17` comment for
- * where that byte is copied FROM - its own original write site is still
- * not located). For exit reasons 4/5 specifically, also cross-references
- * each player's finisher-list time (`g_levelTransitionParams+4+i*0x24`)
- * by matching rank byte and copies it into a local `+0x98` field on this
- * state's own per-player record array - display-only.
+ * into the 10-entry `g_resultsLayoutPoints` position table, then walks the
+ * players in place order (`g_levelTransitionParams.rank`, a character id per
+ * place, stopping at the first negative one): spawns that character's actors
+ * (`SpawnCharacterActor`) and stands them at the place's layout point. For
+ * exit reasons 4 and 5 it also copies the score of the player with that
+ * character id into the place's `time`.
  *
  * Loads this state's own message/UI texture entry (`g_awardTexCatPath`) via
  * `LoadDvdAssetEntry`, splits it into 2 message-texture-cache slots
@@ -313,25 +308,13 @@ static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
  * `+4+i*0x24`) is read-only here, already computed by whatever wrote
  * `g_levelTransitionParams` before this state was entered.
  *
- * NonMatching, not yet built/diffed against retail. Several call sites
- * (`SetVec3`, `SetDvdReadMode`, `SetSyncDvdRead`,
- * `AttachMessageTextureCacheEntry`) are called here with fewer arguments
- * than m2c's raw output suggested - the extra values are leftover live
- * registers from immediately-preceding
- * stores/calls (the SAME "real historical prototype mismatch, callee
- * ignores the extra register" class already documented at several other
- * call sites project-wide, e.g. `game/ForwardActorResultFromGameStateResults.c`),
- * not genuine arguments - each of those callees' OWN confirmed-matching
- * signature (cited via its real header) was used instead. `SpawnCharacterActor`
- * is now decompiled (see its own file); `FindAmbientTrackChannel`/
- * `LoadAndPlayAmbientTrackFromDvd` is still undecompiled -
- * its signature above is a working guess from this call site only.
+ * NonMatching: the course template loop's counter and pointer take each
+ * other's saved registers.
  */
 void InitResultsState(void) {
     Scene *scene = g_scene;
     CourseTemplateEntry *tmpl;
     s32 layoutBase;
-    SceneView *view;
     s32 i;
 
     g_resultsScreenContext = Z_Malloc(sizeof(*g_resultsScreenContext));
@@ -376,48 +359,45 @@ void InitResultsState(void) {
     case 2: layoutBase = 0; break;
     case 3: layoutBase = 2; break;
     case 4: layoutBase = 5; break;
-    default: layoutBase = 0; break;
     }
 
     for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
-        s8 rank = g_levelTransitionParams.rank[i];
+        Actor *rec;
 
-        if (rank >= 0) {
-            Actor *rec = SpawnCharacterActor((u8) rank);
+        if (g_levelTransitionParams.rank[i] < 0) {
+            break;
+        }
+        rec = SpawnCharacterActor(g_levelTransitionParams.rank[i]);
+        if (rec != NULL) {
+            rec->pos.x = g_resultsLayoutPoints[layoutBase + i].x;
+            rec->pos.z = g_resultsLayoutPoints[layoutBase + i].z;
+        }
 
-            if (rec != NULL) {
-                rec->pos.x = g_resultsLayoutPoints[layoutBase + i].x;
-                rec->pos.z = g_resultsLayoutPoints[layoutBase + i].z;
-            }
+        if (g_levelTransitionParams.exitReason == 4 || g_levelTransitionParams.exitReason == 5) {
+            s32 j;
 
-            if (g_levelTransitionParams.exitReason == 4 || g_levelTransitionParams.exitReason == 5) {
-                s32 j;
-
-                for (j = 0; j < (s32) g_levelTransitionParams.playerCount; j++) {
-                    if (rank == (s8) g_levelTransitionParams.players[j].id) {
-                        g_levelTransitionParams.time[i] = g_levelTransitionParams.players[j].score;
-                    }
+            for (j = 0; j < (s32) g_levelTransitionParams.playerCount; j++) {
+                if (g_levelTransitionParams.rank[i] == g_levelTransitionParams.players[j].id) {
+                    g_levelTransitionParams.time[i] = g_levelTransitionParams.players[j].score;
                 }
             }
         }
     }
 
     g_resultsScreenContext->unk03 = g_levelTransitionParams.field3;
-    view = scene->activeView;
-    view->status = 0;
-    SetVec3(&view->camera.eye, 0.0f, 1.2f, -4.5f);
-    ResetSceneViewCameraAxes(view);
+    scene->activeView->status = 0;
+    SetVec3(&scene->activeView->camera.eye, 0.0f, 1.2f, -4.5f);
+    ResetSceneViewCameraAxes(scene->activeView);
 
     {
         s32 entrySize;
         TextureCatalog *entry = LoadDvdAssetEntry(&g_awardTexCatPath, &entrySize);
 
         if (entry != NULL) {
-            s32 off0 = entry->offsets[0];
-            s32 off1 = entry->offsets[1];
-
-            FlushTextureCacheEntry(&g_resultsScreenContext->texCache[0], (u8 *) entry + off0, entry->offsets[1] - off0, 0x530);
-            FlushTextureCacheEntry(&g_resultsScreenContext->texCache[1], (u8 *) entry + off1, entry->offsets[2] - off1, 0x530);
+            FlushTextureCacheEntry(&g_resultsScreenContext->texCache[0], (u8 *) entry + entry->offsets[0],
+                                   entry->offsets[1] - entry->offsets[0], 0x530);
+            FlushTextureCacheEntry(&g_resultsScreenContext->texCache[1], (u8 *) entry + entry->offsets[1],
+                                   entry->offsets[2] - entry->offsets[1], 0x530);
         }
         g_resultsScreenContext->awardTexBuffer = entry;
     }
@@ -2123,7 +2103,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
 /**
  * @note Address: 0x8006EF64
  * @note Size: 0x170
- * @note Match: 93.70% (fuzzy)
+ * @note Match: 95.27% (fuzzy)
  *
  * The owner hook of the results screen's prompt popup (see
  * UpdateResultsPopupPhase), which takes over the popup's drawing (op 3): one
@@ -2139,7 +2119,6 @@ s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg) {
     case 3: {
         s32 y;
         s32 i;
-        PadTriggerPopupItem *item;
 
         BindTextTexture(g_resultsScreenContext->texCache[0].boundIndex);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
@@ -2147,8 +2126,8 @@ s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg) {
         SetVtxAttr(0, 9, 1, 1, 3, 0);
         SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
         FlushChannelState();
-        for (i = 0, y = 0, item = record->items; i < record->itemCount; i++, y += 0x28, item++) {
-            if (item->flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
+        for (i = y = 0; i < record->itemCount; y += 0x28, i++) {
+            if (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
                 DrawQuadOffsetY(&g_resultsRects[3], 3, y);
             } else {
                 DrawQuadOffsetY(&g_resultsRects[4], 3, y);
