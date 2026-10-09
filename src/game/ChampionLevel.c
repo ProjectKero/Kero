@@ -917,10 +917,12 @@ void UpdateLevelState(s32 elapsedFrames) {
  * locked, it is hidden. Character 0xA also swaps which of its two models'
  * channel 5 is shown. */
 static inline void RefreshChampionAimReticle(LevelData *level) {
+    Actor *frog;
+    Actor *catapult;
     PlayerState *rec = &level->playerStates[level->activePlayer];
-    Actor *frog = rec->frog;
-    Actor *catapult = rec->catapult;
 
+    frog = rec->frog;
+    catapult = rec->catapult;
     if (!(level->flags & 1)) {
         PlaceAimTurnChildActors(rec, frog, catapult);
         catapult->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
@@ -1408,7 +1410,7 @@ void OnLevelPadTick(PadSlot *pad) {
 /**
  * @note Address: 0x8000AC44
  * @note Size: 0xA34
- * @note Match: 99.09% (fuzzy)
+ * @note Match: 99.69% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 1 - Champion mode's real "AIM" phase:
  * the state that resets the throw-power meter and lets the active
