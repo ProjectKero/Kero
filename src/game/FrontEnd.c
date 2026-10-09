@@ -1976,10 +1976,10 @@ void DrawSoundOptionsMenu(FrontEndState *menuState) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
 
     if (helpLine0 != NULL) {
-        DrawTextGlyphs(0x1E6173FF, helpLine0, 0x12, 90.0f, 358.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, 90.0f, 358.0f, 1.0f, helpLine0, 0x12);
     }
     if (helpLine1 != NULL) {
-        DrawTextGlyphs(0x1E6173FF, helpLine1, 0x12, 90.0f, 382.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, 90.0f, 382.0f, 1.0f, helpLine1, 0x12);
     }
 }
 

@@ -180,7 +180,7 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
 /**
  * @note Address: 0x800BF0FC
  * @note Size: 0x850
- * @note Match: 91.52% (fuzzy)
+ * @note Match: 93.95% (fuzzy)
  *
  * The help popup's draw function (its callback's op 3, `arg1` being the
  * popup's texture). Draws the frame for `arg0->style` and each item's
@@ -191,8 +191,8 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
  * shows whether that item's id is set in the save slot's
  * fuvObjectsShown mask. Returns 1 (drawn).
  *
- * NonMatching: each DrawTextGlyphs call loads its text argument before
- * the float arguments, where retail loads it last; plus register numbering.
+ * NonMatching: register numbering, and the caption calls' argument
+ * scheduling around the GetLanguage calls.
  */
 s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     AlignedMtx44 mtx;
@@ -235,7 +235,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawNineSliceTitleOrnaments(0x7C, 0xB, 0x93, 4, 0x128, 0xB, 0x10B, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(0x1E6173FF, g_scoreboardTitleTexts[GetLanguage()], 0x12, 196.0f, 11.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, 196.0f, 11.0f, 1.0f, g_scoreboardTitleTexts[GetLanguage()], 0x12);
         textX = 0x4D;
         textY = 0x38;
         break;
@@ -244,7 +244,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         texts = g_helpPopupTexts5[GetLanguage()];
-        DrawTextGlyphs(0x1E6173FF, texts[3], 0x12, (f32) (g_scoreboardHelpTextXOffsets[GetLanguage()] + 0x64), 11.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, (f32) (g_scoreboardHelpTextXOffsets[GetLanguage()] + 0x64), 11.0f, 1.0f, texts[3], 0x12);
         textX = 0x4D;
         textY = 0x38;
         break;
@@ -252,7 +252,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawNineSliceTitleOrnaments(0xF, 0xB, 0x26, 4, 0x120, 0xB, 0x103, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(0x1E6173FF, g_helpPopupTexts5[GetLanguage()][4], 0x12, 75.0f, 11.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, 75.0f, 11.0f, 1.0f, g_helpPopupTexts5[GetLanguage()][4], 0x12);
         textX = 0x80;
         textY = 0x38;
         break;
@@ -262,7 +262,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawNineSliceTitleOrnaments(0x62, 0xB, 0x79, 4, 0x10E, 0xB, 0xF1, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(0x1E6173FF, g_scoreboardStyleTexts[arg0->style - 6], 0x12, 161.0f, 11.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, 161.0f, 11.0f, 1.0f, g_scoreboardStyleTexts[arg0->style - 6], 0x12);
         textX = 0x64;
         textY = 0x38;
         break;
@@ -270,7 +270,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawNineSliceTitleOrnaments(0x59, 0xB, 0x70, 4, 0x117, 0xB, 0xFA, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(0x1E6173FF, g_scoreboardStyleTexts[3], 0x12, 152.0f, 11.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, 152.0f, 11.0f, 1.0f, g_scoreboardStyleTexts[3], 0x12);
         textX = 0x64;
         textY = 0x38;
         break;
@@ -281,7 +281,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         lang = GetLanguage();
-        DrawTextGlyphs(0x1E6173FF, g_scoreboardInfoTexts[lang], 0x12, (f32) (g_scoreboardInfoTextXOffsets[GetLanguage()] + 0x80), 11.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, (f32) (g_scoreboardInfoTextXOffsets[GetLanguage()] + 0x80), 11.0f, 1.0f, g_scoreboardInfoTexts[lang], 0x12);
         textX = 0x1F;
         textY = 0x30;
         break;
@@ -295,8 +295,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
 
     highlightedItem = -1;
     for (itemIndex = 0; itemIndex < (s32) arg0->itemCount; itemIndex++) {
-        DrawTextGlyphs((arg0->items[itemIndex].flags & PAD_TRIGGER_POPUP_ITEM_DISABLED) ? arg0->disabledColor : arg0->textColor,
-                       arg0->items[itemIndex].text, 0x12, (f32) textX, (f32) (textY + itemIndex * 0x18), 1.0f);
+        DrawTextGlyphs((arg0->items[itemIndex].flags & PAD_TRIGGER_POPUP_ITEM_DISABLED) ? arg0->disabledColor : arg0->textColor, (f32) textX, (f32) (textY + itemIndex * 0x18), 1.0f, arg0->items[itemIndex].text, 0x12);
         if (arg0->items[itemIndex].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
             highlightedItem = itemIndex;
         }
