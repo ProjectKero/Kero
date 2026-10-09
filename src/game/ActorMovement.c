@@ -71,7 +71,6 @@
 #include "game/HsvConversion.h"
 #include "game/DispatchActorHit.h"
 #include "game/GetReflectionAngle.h"
-#include "game/ActorProbeTail.h"
 #include "game/TryCollectMotionSweep.h"
 #include "game/SceneViewCameras.h"
 
@@ -334,6 +333,28 @@ static inline BOOL IsStoppedPose(RenderSlotExtraData *obj) {
         stopped = TRUE;
     }
     return stopped;
+}
+
+/* The shared end of the trajectory movement states: sweeps the probe box to
+ * the actor's position, and when it hits a wall node (and the hit did not
+ * put the actor in pose 7 or 8) makes that node the support node, pushes the
+ * actor back out of it and takes pose 0x17. */
+static inline void ProbeForWall(Actor *actor, RenderSlotExtraData *obj) {
+    Actor *hitNode = SweepProbeAt(actor, obj, &actor->pos);
+
+    if (hitNode != NULL && !IsStoppedPose(obj) && ACTOR_IS_WALL(hitNode->flags)) {
+        Vec start;
+        Vec end;
+
+        obj->supportNode = hitNode;
+        EnsureProbeOffset(actor, obj);
+        AddVec(&end, &obj->probeOffset, &actor->pos);
+        AddVec(&start, &obj->prevPos, &obj->probeOffset);
+        if (PushSweepEndOutOfNode(hitNode, actor, &start, &end, obj->modelScale) != 0) {
+            SubVec(&actor->pos, &end, &obj->probeOffset);
+        }
+        SetMovementPose(actor, 0x17);
+    }
 }
 
 /* The hole-in sound and score: the course's hazard event and the player's
@@ -1085,7 +1106,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 /**
  * @note Address: 0x80020F78
  * @note Size: 0x6A8
- * @note Match: 94.89% (fuzzy)
+ * @note Match: 96.35% (fuzzy)
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateThrowTrajectoryMovementState without the entry sound. Past the threshold it
@@ -1186,7 +1207,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
         }
     }
 
-    ActorProbeTail(arg0, arg1);
+    ProbeForWall(arg0, arg1);
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
@@ -1196,7 +1217,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 95.10% (fuzzy)
+ * @note Match: 96.92% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState (same "follow a trajectory of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -1337,71 +1358,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
     }
     }
 
-    EnsureProbeOffset(arg0, arg1);
-
-    {
-        Actor *hitNode = NULL;
-        f32 vecB[3];
-        Actor *hit;
-        Vec sweepEnd;
-        Vec sweepStart;
-        Vec pushEnd;
-
-        AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-        AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
-        vecB[0] = sweepStart.x;
-        vecB[1] = sweepStart.y;
-        vecB[2] = sweepStart.z;
-
-        if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-            u8 kind = hit->type;
-
-            switch (kind) {
-            case 12: {
-                s32 r = DispatchActorHit(hit, arg0, &arg0->pos);
-                u8 sub = hit->subtype;
-                if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                    hitNode = hit;
-                }
-                break;
-            }
-            case 4:
-                TouchMammothEventChild(hit, arg0, &arg0->pos);
-                hitNode = hit;
-                break;
-            default:
-                hitNode = hit;
-                break;
-            }
-        }
-
-        if (hitNode != NULL) {
-            s32 skip = 0;
-            u8 state = arg1->pose;
-
-            if (state == 8 || state == 7) {
-                skip = 1;
-            }
-
-            if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
-                arg1->supportNode = hitNode;
-
-                EnsureProbeOffset(arg0, arg1);
-
-                AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
-                {
-                    Vec vecC;
-
-                    AddVec(&vecC, &arg1->prevPos, &arg1->probeOffset);
-                    if (PushSweepEndOutOfNode(hitNode, arg0, &vecC, &pushEnd, arg1->modelScale) != 0) {
-                        SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
-                    }
-                }
-
-                SetMovementPose(arg0, 0x17);
-            }
-        }
-    }
+    ProbeForWall(arg0, arg1);
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
@@ -1411,7 +1368,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 95.78% (fuzzy)
+ * @note Match: 96.57% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a trajectory of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -1542,7 +1499,7 @@ void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
                     }
                 }
             } else {
-                ActorProbeTail(arg0, arg1);
+                ProbeForWall(arg0, arg1);
             }
             return;
         }
@@ -1558,7 +1515,7 @@ void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 /**
  * @note Address: 0x8001FA6C
  * @note Size: 0x6C8
- * @note Match: 94.52% (fuzzy)
+ * @note Match: 95.96% (fuzzy)
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (0x14A/0x14B,
@@ -1662,7 +1619,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
         }
     }
 
-    ActorProbeTail(arg0, arg1);
+    ProbeForWall(arg0, arg1);
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
@@ -3953,7 +3910,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 97.89% (fuzzy)
+ * @note Match: 98.16% (fuzzy)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -4103,7 +4060,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
             }
         }
 
-        ActorProbeTail(arg0, arg1);
+        ProbeForWall(arg0, arg1);
         return;
     }
 
@@ -4889,7 +4846,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 /**
  * @note Address: 0x80016468
  * @note Size: 0x674
- * @note Match: 94.22% (fuzzy)
+ * @note Match: 96.31% (fuzzy)
  *
  * The movement state that follows the trajectory while the frame counter
  * (obj->0xB8) is past 0x1D2, a sibling of UpdateLaunchTrajectoryMovementState.
@@ -4987,7 +4944,7 @@ void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
         }
     }
 
-    ActorProbeTail(arg0, arg1);
+    ProbeForWall(arg0, arg1);
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
@@ -5166,7 +5123,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x800151E8
  * @note Size: 0xA88
- * @note Match: 95.84% (fuzzy)
+ * @note Match: 96.32% (fuzzy)
  *
  * The slope slide of movement kinds 26 and 29, the same ground follow as
  * UpdateGroundSlideMovementState: advance and damp the velocity, find the
@@ -5312,7 +5269,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
     }
 
     if ((s32) g_levelData->courseIndex != 0x13 || arg1->unk7B != 0x17) {
-        ActorProbeTail(arg0, arg1);
+        ProbeForWall(arg0, arg1);
     }
 }
 #pragma inline_max_size reset
@@ -5323,7 +5280,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
 /**
  * @note Address: 0x80014928
  * @note Size: 0x8C0
- * @note Match: 95.77% (fuzzy)
+ * @note Match: 96.36% (fuzzy)
  *
  * The movement state of an actor sliding down a slope (movement kind 27), a
  * sibling of UpdateGroundLedgeProbeMovementState. Each frame it advances the
@@ -5444,7 +5401,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
         }
     }
 
-    ActorProbeTail(arg0, arg1);
+    ProbeForWall(arg0, arg1);
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
@@ -5454,7 +5411,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 91.87% (fuzzy)
+ * @note Match: 92.34% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -5703,7 +5660,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
         }
     }
 
-    ActorProbeTail(arg0, arg1);
+    ProbeForWall(arg0, arg1);
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
