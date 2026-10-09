@@ -4,7 +4,7 @@
 #include "game/ActorCode0FExtraData.h"
 #include "game/AlignedMtx44.h"
 #include "game/Actor.h"
-#include "game/ActorCode09.h"
+#include "game/Cloud.h"
 #include "game/Mtx44Identity.h"
 #include "game/Message.h"
 #include "game/RenderPipeline.h"

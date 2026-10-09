@@ -97,7 +97,7 @@
 #include "game/MeshParticleBurst.h"
 #include "game/Smushy.h"
 #include "game/ActorCounterByte0x1D_4.h"
-#include "game/ActorCode09.h"
+#include "game/Cloud.h"
 #include "game/SpawnActorCopy.h"
 #include "game/SceneCamera.h"
 #include "game/SfxEmitters.h"
@@ -111,7 +111,7 @@
 #include "game/ActorInitValueSecondHopTargets.h"
 
 
-#include "game/ActorCode0C.h"
+#include "game/Snake.h"
 #include "game/FrogTeleporter.h"
 #include "game/ReleasePoolNodeTree.h"
 #include "game/ActorCode0F.h"

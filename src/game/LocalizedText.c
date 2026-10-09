@@ -41,7 +41,7 @@
 #include "game/SaveSlotSelectState.h"
 #include "game/SaveSlotSelect.h"
 #include "game/Slimy.h"
-#include "game/ActorCode0C.h"
+#include "game/Snake.h"
 #include "game/FrogLauncher.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Message.h"

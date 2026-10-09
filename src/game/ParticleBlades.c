@@ -28,7 +28,7 @@
 #include "game/SinCosPoly.h"
 #include "game/game.h"
 #include "game/main.h"
-#include "game/ActorCode09.h"
+#include "game/Cloud.h"
 #include "game/BillboardNumberActor.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/DirtClod.h"

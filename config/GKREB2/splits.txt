@@ -166,7 +166,7 @@ game/ResetLevelExitGlobals.c:
 game/AllocActorWithBytes.c:
 	.text       start:0x80042A88 end:0x80042B18
 
-game/ActorCode09.c:
+game/Cloud.c:
 	.text       start:0x80042B18 end:0x80043A74
 	.sdata2     start:0x8029D338 end:0x8029D380
 
@@ -197,7 +197,7 @@ game/GetActorExtraDataIntField0x24.c:
 game/DrawQuadBatchNode.c:
 	.text       start:0x8004A6A4 end:0x8004A870
 
-game/ActorCode0C.c:
+game/Snake.c:
 	.text       start:0x8004A870 end:0x8004C3F4
 	.data       start:0x80168840 end:0x80168888
 	.sdata2     start:0x8029D4A8 end:0x8029D500
