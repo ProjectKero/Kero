@@ -174,9 +174,14 @@ extern const s32 g_zeroWord; /* real zero constant, used only to seed a stack-lo
 /* one of this state's own not-yet-decompiled per-tab draw helpers */
 /* one of this state's own not-yet-decompiled per-tab draw helpers */
 
-TexturedRect g_scorecardRects[50] = {
-    { 0, 0, 128, 64, 8192, 11776, 12288, 15872 },
-    { 0, 0, 128, 64, 8192, 7936, 12288, 9984 },
+/* The ranking card's scrolling backdrop tile. */
+TexturedRect g_scorecardRankingBackdropRect = { 0, 0, 128, 64, 8192, 11776, 12288, 15872 };
+
+/* The head to head card's scrolling backdrop tile. */
+TexturedRect g_scorecardHeadToHeadBackdropRect = { 0, 0, 128, 64, 8192, 7936, 12288, 9984 };
+
+/* The player portraits, by player id. */
+TexturedRect g_scorecardPortraitRects[20] = {
     { 0, 0, 80, 72, 0, 0, 2560, 2304 },
     { 0, 0, 80, 72, 2560, 0, 5120, 2304 },
     { 0, 0, 80, 72, 5120, 0, 7680, 2304 },
@@ -197,7 +202,14 @@ TexturedRect g_scorecardRects[50] = {
     { 0, 0, 80, 72, 10240, 4608, 12800, 6912 },
     { 0, 0, 80, 72, 0, 6912, 2560, 9216 },
     { 0, 0, 80, 72, 2560, 6912, 5120, 9216 },
-    { 0, 0, 416, 248, 0, 0, 13312, 15872 },
+};
+
+/* The head to head card's panel. */
+TexturedRect g_scorecardHeadToHeadPanelRect = { 0, 0, 416, 248, 0, 0, 13312, 15872 };
+
+/* The head to head card: the pointer, the Match Play pointer, the player
+ * marker, the hole row and the three hole results (lost, tied, won). */
+TexturedRect g_scorecardHeadToHeadRects[7] = {
     { 0, 0, 248, 64, 0, 7680, 7936, 9728 },
     { 0, 0, 328, 56, 0, 10240, 10496, 12032 },
     { 0, 0, 80, 80, 13056, 0, 15616, 2560 },
@@ -205,7 +217,14 @@ TexturedRect g_scorecardRects[50] = {
     { 0, 0, 48, 48, 13056, 4096, 14592, 5632 },
     { 0, 0, 48, 48, 14592, 2560, 16128, 4096 },
     { 0, 0, 48, 48, 13056, 2560, 14592, 4096 },
-    { 0, 0, 448, 96, 0, 0, 14336, 12288 },
+};
+
+/* The ranking card's row panel. */
+TexturedRect g_scorecardRankingRowRect = { 0, 0, 448, 96, 0, 0, 14336, 12288 };
+
+/* The ranking card: the pointer, the player marker, the row, the four
+ * places and the ten score digits (from index 8). */
+TexturedRect g_scorecardRankingRects[18] = {
     { 0, 0, 80, 72, 0, 0, 2560, 4608 },
     { 0, 0, 248, 64, 0, 8192, 7936, 12288 },
     { 0, 0, 80, 80, 13824, 8192, 16384, 13312 },
@@ -224,8 +243,10 @@ TexturedRect g_scorecardRects[50] = {
     { 0, 0, 48, 48, 9216, 0, 10752, 3072 },
     { 0, 0, 48, 48, 10752, 0, 12288, 3072 },
     { 0, 0, 48, 48, 12288, 0, 13824, 3072 },
-    { 0, 0, 200, 200, 0, 0, 6400, 12800 },
 };
+
+/* The tie banner's backdrop. */
+TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
 
 /**
  * @note Address: 0x80075FB0
@@ -618,11 +639,10 @@ void ExitScorecardState(void) {
  * and the scores, the screen leaves for the next hole of the course, for the
  * end of the round (pending stage 0x20 + the course's world) or for the front
  * end. Every sprite's tweens and the screen fades are then ticked by 1/30 s.
- * `rects` is passed by the caller but never read.
  *
  * NonMatching: register numbering only.
  */
-void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames, TexturedRect *rects) {
+void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
     s32 frame;
 
     for (frame = 0; frame < elapsedFrames; frame++) {
@@ -879,18 +899,17 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames, TexturedRect *
 /**
  * @note Address: 0x80075208
  * @note Size: 0x630
- * @note Match: 92.97% (fuzzy)
+ * @note Match: 99.32% (fuzzy)
  *
  * Draws the head to head scorecard (the view modes other than 0): the
  * panel, the pointer for the card being shown (a different one in mode 2),
  * the two player markers, the row of per-hole results for each player
  * and the two portraits.
  *
- * NonMatching: retail keeps the address of the quad table in a saved register
- * for every quad; this compile rebuilds it for the first.
+ * NonMatching: the sprite fields of several quads load in a different order
+ * than retail's (the same values reach the same instructions).
  */
 void DrawScorecardHeadToHead(ScorecardContext *ctx) {
-    TexturedRect *rects = g_scorecardRects;
     ShapeRecord *shape;
     f32 offset;
     s32 i;
@@ -900,7 +919,7 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
-    DrawQuadAtCorners(&rects[0x16], 1, (s32) ctx->sprites[7].x.current,
+    DrawQuadAtCorners(&g_scorecardHeadToHeadPanelRect, 1, (s32) ctx->sprites[7].x.current,
                       (s32) (((-120.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f),
                       (s32) (416.0f + ctx->sprites[7].x.current),
                       (s32) (((128.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f));
@@ -911,36 +930,36 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     SetTevPresetB(1);
     holes = ctx->holeCount;
     if (ctx->viewMode == 2) {
-        DrawQuadAtCorners(&rects[0x18], 1, (s32) (ctx->sprites[4].x.current - (164.0f * ctx->sprites[4].size.current)),
+        DrawQuadAtCorners(&g_scorecardHeadToHeadRects[1], 1, (s32) (ctx->sprites[4].x.current - (164.0f * ctx->sprites[4].size.current)),
                           (s32) ((ctx->sprites[4].y.current - (28.0f * ctx->sprites[4].size.current)) - 16.0f),
                           (s32) (ctx->sprites[4].x.current + (164.0f * ctx->sprites[4].size.current)),
                           (s32) ((ctx->sprites[4].y.current + (28.0f * ctx->sprites[4].size.current)) - 16.0f));
     } else {
-        DrawQuadAtCorners(&rects[0x17], 1, (s32) (ctx->sprites[4].x.current - (124.0f * ctx->sprites[4].size.current)),
+        DrawQuadAtCorners(&g_scorecardHeadToHeadRects[0], 1, (s32) (ctx->sprites[4].x.current - (124.0f * ctx->sprites[4].size.current)),
                           (s32) ((ctx->sprites[4].y.current - (32.0f * ctx->sprites[4].size.current)) - 16.0f),
                           (s32) (ctx->sprites[4].x.current + (124.0f * ctx->sprites[4].size.current)),
                           (s32) ((ctx->sprites[4].y.current + (32.0f * ctx->sprites[4].size.current)) - 16.0f));
     }
-    DrawQuadAtCorners(&rects[0x19], 1, (s32) (ctx->sprites[5].x.current - (40.0f * ctx->sprites[5].size.current)),
+    DrawQuadAtCorners(&g_scorecardHeadToHeadRects[2], 1, (s32) (ctx->sprites[5].x.current - (40.0f * ctx->sprites[5].size.current)),
                       (s32) ((ctx->sprites[5].y.current - (40.0f * ctx->sprites[5].size.current)) - 16.0f),
                       (s32) (ctx->sprites[5].x.current + (40.0f * ctx->sprites[5].size.current)),
                       (s32) ((ctx->sprites[5].y.current + (40.0f * ctx->sprites[5].size.current)) - 16.0f));
-    DrawQuadAtCorners(&rects[0x19], 1, (s32) (ctx->sprites[6].x.current - (40.0f * ctx->sprites[6].size.current)),
+    DrawQuadAtCorners(&g_scorecardHeadToHeadRects[2], 1, (s32) (ctx->sprites[6].x.current - (40.0f * ctx->sprites[6].size.current)),
                       (s32) ((ctx->sprites[6].y.current - (40.0f * ctx->sprites[6].size.current)) - 16.0f),
                       (s32) (ctx->sprites[6].x.current + (40.0f * ctx->sprites[6].size.current)),
                       (s32) ((ctx->sprites[6].y.current + (40.0f * ctx->sprites[6].size.current)) - 16.0f));
-    DrawQuadAtCorners(&rects[0x1A], 1, (s32) ctx->sprites[7].x.current,
+    DrawQuadAtCorners(&g_scorecardHeadToHeadRects[3], 1, (s32) ctx->sprites[7].x.current,
                       (s32) ((ctx->sprites[7].y.current - (120.0f * ctx->sprites[7].size.current)) - 16.0f),
                       (s32) (408.0f + ctx->sprites[7].x.current),
                       (s32) ((ctx->sprites[7].y.current + (120.0f * ctx->sprites[7].size.current)) - 16.0f));
 
     offset = 120.0f;
     for (i = 0; i < holes; i++) {
-        DrawQuadAtCorners(&rects[0x1B + ctx->holeIcons[0][i]], 1, (s32) (ctx->sprites[7].x.current + offset),
+        DrawQuadAtCorners(&g_scorecardHeadToHeadRects[4 + ctx->holeIcons[0][i]], 1, (s32) (ctx->sprites[7].x.current + offset),
                           (s32) (((-35.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f),
                           (s32) (48.0f + (ctx->sprites[7].x.current + offset)),
                           (s32) (((13.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f));
-        DrawQuadAtCorners(&rects[0x1B + ctx->holeIcons[1][i]], 1, (s32) (ctx->sprites[7].x.current + offset),
+        DrawQuadAtCorners(&g_scorecardHeadToHeadRects[4 + ctx->holeIcons[1][i]], 1, (s32) (ctx->sprites[7].x.current + offset),
                           (s32) (((45.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f),
                           (s32) (48.0f + (ctx->sprites[7].x.current + offset)),
                           (s32) (((93.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f));
@@ -951,11 +970,11 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
-    DrawQuadAtCorners(&rects[2 + ctx->playerId[0]], 1, (s32) (19.0f + ctx->sprites[7].x.current),
+    DrawQuadAtCorners(&g_scorecardPortraitRects[ctx->playerId[0]], 1, (s32) (19.0f + ctx->sprites[7].x.current),
                       (s32) (((-49.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f),
                       (s32) (99.0f + ctx->sprites[7].x.current),
                       (s32) (((23.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f));
-    DrawQuadAtCorners(&rects[2 + ctx->playerId[1]], 1, (s32) (19.0f + ctx->sprites[7].x.current),
+    DrawQuadAtCorners(&g_scorecardPortraitRects[ctx->playerId[1]], 1, (s32) (19.0f + ctx->sprites[7].x.current),
                       (s32) (((31.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f),
                       (s32) (99.0f + ctx->sprites[7].x.current),
                       (s32) (((103.0f * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - 16.0f));
@@ -964,19 +983,15 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
 /**
  * @note Address: 0x80074C78
  * @note Size: 0x590
- * @note Match: 91.89% (fuzzy)
+ * @note Match: 99.13% (fuzzy)
  *
  * Draws the ranking scorecard (view mode 0): a row for each player with the
  * place, the score's digits and the portrait, and the pointer and markers
  * the head to head card also has.
  *
- * NonMatching: retail keeps the address of the quad past the pointers in a
- * saved register for the loop and hoists the float constants differently, so
- * the saved registers are numbered differently.
+ * NonMatching: a few sprite fields load in a different order than retail's.
  */
 void DrawScorecardRanking(ScorecardContext *ctx) {
-    TexturedRect *rects = g_scorecardRects;
-    TexturedRect *marks;
     ShapeRecord *shape;
     s32 i;
     ScorecardSprite *sprite;
@@ -988,7 +1003,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
     SetTevPresetB(1);
     if (ctx->playerCount != 0) {
         for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
-            DrawQuadAtCorners(&rects[0x1E], 1, (s32) sprite->x.current,
+            DrawQuadAtCorners(&g_scorecardRankingRowRect, 1, (s32) sprite->x.current,
                               (s32) ((-40.0f * sprite->size.current) + sprite->y.current),
                               (s32) (448.0f + sprite->x.current),
                               (s32) ((56.0f * sprite->size.current) + sprite->y.current));
@@ -999,30 +1014,29 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
-    marks = &g_scorecardRects[0x1F];
-    DrawQuadAtCorners(&marks[1], 1, (s32) (ctx->sprites[4].x.current - (124.0f * ctx->sprites[4].size.current)),
+    DrawQuadAtCorners(&g_scorecardRankingRects[1], 1, (s32) (ctx->sprites[4].x.current - (124.0f * ctx->sprites[4].size.current)),
                       (s32) (ctx->sprites[4].y.current - (32.0f * ctx->sprites[4].size.current)),
                       (s32) (ctx->sprites[4].x.current + (124.0f * ctx->sprites[4].size.current)),
                       (s32) (ctx->sprites[4].y.current + (32.0f * ctx->sprites[4].size.current)));
-    DrawQuadAtCorners(&marks[2], 1, (s32) (ctx->sprites[5].x.current - (40.0f * ctx->sprites[5].size.current)),
+    DrawQuadAtCorners(&g_scorecardRankingRects[2], 1, (s32) (ctx->sprites[5].x.current - (40.0f * ctx->sprites[5].size.current)),
                       (s32) (ctx->sprites[5].y.current - (40.0f * ctx->sprites[5].size.current)),
                       (s32) (ctx->sprites[5].x.current + (40.0f * ctx->sprites[5].size.current)),
                       (s32) (ctx->sprites[5].y.current + (40.0f * ctx->sprites[5].size.current)));
-    DrawQuadAtCorners(&marks[2], 1, (s32) (ctx->sprites[6].x.current - (40.0f * ctx->sprites[6].size.current)),
+    DrawQuadAtCorners(&g_scorecardRankingRects[2], 1, (s32) (ctx->sprites[6].x.current - (40.0f * ctx->sprites[6].size.current)),
                       (s32) (ctx->sprites[6].y.current - (40.0f * ctx->sprites[6].size.current)),
                       (s32) (ctx->sprites[6].x.current + (40.0f * ctx->sprites[6].size.current)),
                       (s32) (ctx->sprites[6].y.current + (40.0f * ctx->sprites[6].size.current)));
     for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
-        DrawQuadAtCorners(&marks[3], 1, (s32) sprite->x.current,
+        DrawQuadAtCorners(&g_scorecardRankingRects[3], 1, (s32) sprite->x.current,
                           (s32) ((-40.0f * sprite->size.current) + sprite->y.current),
                           (s32) (440.0f + sprite->x.current),
                           (s32) ((40.0f * sprite->size.current) + sprite->y.current));
-        DrawQuadAtCorners(&marks[4 + ctx->rank[i]], 1, (s32) (26.0f + sprite->x.current),
+        DrawQuadAtCorners(&g_scorecardRankingRects[4 + ctx->rank[i]], 1, (s32) (26.0f + sprite->x.current),
                           (s32) ((-19.0f * sprite->size.current) + sprite->y.current),
                           (s32) (40.0f + (26.0f + sprite->x.current)),
                           (s32) ((29.0f * sprite->size.current) + sprite->y.current));
         for (j = 0; j < ctx->digitCount[i]; j++) {
-            DrawQuadAtCorners(&marks[8 + ctx->digits[i][j]], 1,
+            DrawQuadAtCorners(&g_scorecardRankingRects[8 + ctx->digits[i][j]], 1,
                               (s32) ((269.0f + sprite->x.current) - (f32) (j * 0x26)),
                               (s32) ((-22.0f * sprite->size.current) + sprite->y.current),
                               (s32) (40.0f + ((269.0f + sprite->x.current) - (f32) (j * 0x26))),
@@ -1036,7 +1050,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
     if ((s32) ctx->playerCount != 0) {
         SetTevPresetB(1);
         for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
-            DrawQuadAtCorners(&rects[2 + ctx->playerId[i]], 1, (s32) (342.0f + sprite->x.current),
+            DrawQuadAtCorners(&g_scorecardPortraitRects[ctx->playerId[i]], 1, (s32) (342.0f + sprite->x.current),
                               (s32) ((-37.0f * sprite->size.current) + sprite->y.current),
                               (s32) (422.0f + sprite->x.current),
                               (s32) ((35.0f * sprite->size.current) + sprite->y.current));
@@ -1047,85 +1061,30 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
 /**
  * @note Address: 0x800749B0
  * @note Size: 0x2C8
- * @note Match: 95.81% (fuzzy)
+ * @note Match: 97.05% (fuzzy)
  *
- * Game state 9 (GAME_STATE_SCORECARD)'s `update`. `ctx` is the scorecard
- * screen's own context blob (the file-scope `g_scorecardContext`, already
- * referenced by name - as an opaque `void*` - by game/ScorecardState.c's
- * own already-landed `ExitScorecardState`).
+ * Game state 9 (GAME_STATE_SCORECARD)'s `update`. Runs the screen's ticks
+ * (TickScorecardState), then, unless frame updates are suspended, draws the
+ * gradient background and a scrolling 9 x 6 grid of backdrop tiles (scrolled
+ * by `ctx->scroll`) and the card for the view mode: the ranking for mode 0,
+ * otherwise the head to head card, followed by the tie banner when players 0
+ * and 1 have the same score (mode 2 while fewer than four holes are done,
+ * the other modes once all four are). The grid and the banner are written
+ * out once per view mode.
  *
- * First calls this state's own per-frame tick/populate helper
- * (`TickScorecardState(ctx, elapsedFrames, &g_scorecardRects)`, still undecompiled -
- * this is presumably where `ctx`'s own `+0x18`/`+0x1E`/`+0x1F` fields read
- * below get filled in). Then, unless the game is frame-suspended: resets
- * text-window/render state, draws the fullscreen gradient background
- * (`ctx+0x28`/`+0x2C` colors), binds a render-slot handle
- * (`g_actorTable[6]`, the SAME "handle -> `+0x14` count -> `g_scene
- * +0x4C` array" indirection game/DrawShopGlowPanelsAndReadouts.c's own Shop-screen draw
- * helper already established) and draws a 9-row x 6-column grid of
- * `g_scorecardRects`-sourced quads (9 rows, 6 columns - the "9-column tile
- * grid" this state's own enum comment already describes, laid out via
- * `ctx+0x1E`'s own packed low/high nibble-ish byte) before calling one of
- * 2 per-tab draw helpers (`DrawScorecardHeadToHead`/`DrawScorecardRanking`) depending on
- * `ctx+0x18` (a tab/view-mode byte: 0 selects the `DrawScorecardRanking`/
- * `&g_scorecardRects+0` branch, any other value selects `DrawScorecardHeadToHead`/
- * `&g_scorecardRects+0x10`).
- *
- * ONE REAL PLAYER-VS-PLAYER COMPARISON FOUND: when `ctx+0x18==2` (with
- * `ctx+0x1F` still below 4) OR whenever `ctx+0x1F==4` (regardless of
- * `ctx+0x18`), if `g_levelTransitionParams[0x10] ==
- * g_levelTransitionParams[0x34]` - i.e. PLAYER 0's own `field0x7C` value
- * equals PLAYER 1's own `field0x7C` value (the same per-player s32
- * `game/LevelStateExit.c`'s own per-player copy-out writes to
- * `g_levelTransitionParams+0x10+playerIndex*0x24`, "likely a score or
- * elapsed-time value", real semantic meaning still not independently
- * confirmed) - this draws a translucent highlight box
- * (`DrawColoredQuadAtCorners`) and fires event 0x56 via
- * `DrawMultilineText` (the same "queue a UI/gameplay event" helper
- * `game/ShopStateUpdate.c` uses for its own 2 confirmed UI-flash events).
- * `ctx+0x1F` reads like a "which hole/round are we showing" counter
- * (compared against the literal 4, matching the "after 4 holes" framing
- * from `kVsRuleTotalScoreDescEn`'s own Stroke Play rule text) and `ctx+0x18==2` reads
- * like "the head-to-head/2-player scorecard view is selected". This is
- * the ONLY place found anywhere in this investigation (across
- * the Init/Update/Exit trios for LevelState, LevelStateAttractMode, and
- * LevelStateStrokePlay, plus Init/Update/ExitResultsState) where two players' own score/time
- * totals are read back and compared against EACH OTHER - i.e. this really
- * does look like the Scorecard screen's own "players 1 and 2 are tied"
- * indicator, gated on having reached (or being at) hole/round 4. It is
- * still only an EQUALITY check (a tie flag), not a full "who has the
- * higher/lower total" ranking computation - no `<`/`>` comparison of
- * these 2 fields was found, here or anywhere else in this investigation.
- *
- * After the tab draw: ticks the 2 shared fade structs and
- * restores render state/finishes the frame copy, the same closing
- * sequence every other top-level state's own `update` uses.
- *
- * NonMatching: three instructions differ, in register allocation across the
- * two duplicated grid blocks. As in retail, the grid draw and the tie banner
- * are duplicated per tab branch, the scroll byte is re-read at every use and
- * the rect table is held in a register from the first call on.
+ * NonMatching: the grid loops' counters take different saved registers than
+ * retail's, which also copies the row counter into the row offset.
  */
 void UpdateScorecardState(s32 elapsedFrames) {
-    TexturedRect *rects = g_scorecardRects;
     ScorecardContext *ctx = g_scorecardContext;
 
-    TickScorecardState(ctx, elapsedFrames, rects);
+    TickScorecardState(ctx, elapsedFrames);
 
     if (g_frameUpdateSuspended == 0) {
         ResetRenderState();
         SetTextRenderState();
         DrawFullscreenGradientQuad(ctx->gradientTop, ctx->gradientBottom);
 
-        /* CORRECTED 2026-09-06: ground-truth disasm shows the render-slot
-         * portrait lookup + 9x6 tile-grid draw is NOT run unconditionally
-         * with a ternary-selected quad source - it's fully DUPLICATED,
-         * once per tab branch (tab!=0 draws from &g_scorecardRects[0x10] and
-         * calls DrawScorecardHeadToHead plus the tie banner below; tab==0 draws from
-         * &g_scorecardRects[0] and calls DrawScorecardRanking with no tie banner at
-         * all). The previous pass's single shared loop fed by a ternary
-         * quad pointer ran this whole block even when tab==0, a real
-         * over-eager-draw bug, not just a register-alloc gap. */
         if (ctx->viewMode != 0) {
             Actor *countHolder = g_actorTable[6];
             u16 count = countHolder->param2;
@@ -1141,21 +1100,17 @@ void UpdateScorecardState(s32 elapsedFrames) {
                     s32 dx = (ctx->scroll & 0x7F) + ((col - 1) << 7);
                     s32 dy = row * 0x40 - (ctx->scroll & 0x3F);
 
-                    DrawQuadOffsetXY(&rects[1], 1, dx, dy);
+                    DrawQuadOffsetXY(&g_scorecardHeadToHeadBackdropRect, 1, dx, dy);
                 }
             }
 
             DrawScorecardHeadToHead(ctx);
 
-            /* Also duplicated per retail's real structure (2 near-
-             * identical banner blocks, one per tab==2/else gating
-             * window), not a single shared call site behind a ternary
-             * condition. */
             if (ctx->viewMode == 2) {
                 if (ctx->holeCount < 4 && (u32) g_levelTransitionParams.players[0].score == (u32) g_levelTransitionParams.players[1].score) {
                     SetTexturedBlendState();
                     SetTevPresetA(1);
-                    DrawColoredQuadAtCorners(&rects[0x31], 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
+                    DrawColoredQuadAtCorners(&g_scorecardTieBannerRect, 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
                     SetFontAtlas(0);
                     DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
                 }
@@ -1163,7 +1118,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
                 if (ctx->holeCount == 4 && (u32) g_levelTransitionParams.players[0].score == (u32) g_levelTransitionParams.players[1].score) {
                     SetTexturedBlendState();
                     SetTevPresetA(1);
-                    DrawColoredQuadAtCorners(&rects[0x31], 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
+                    DrawColoredQuadAtCorners(&g_scorecardTieBannerRect, 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
                     SetFontAtlas(0);
                     DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
                 }
@@ -1184,7 +1139,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
                     s32 dx = (ctx->scroll & 0x7F) + ((col - 1) << 7);
                     s32 dy = row * 0x40 - (ctx->scroll & 0x3F);
 
-                    DrawQuadOffsetXY(rects, 1, dx, dy);
+                    DrawQuadOffsetXY(&g_scorecardRankingBackdropRect, 1, dx, dy);
                 }
             }
 
