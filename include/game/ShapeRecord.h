@@ -57,7 +57,7 @@ typedef struct ShapeColorVertex {
  * primitive starts `size` bytes after this one. The vertices are followed
  * by the separate texture coordinates (SHAPE_PRIMITIVE_SEPARATE_UVS), then
  * a u16 triangle count, a u16 quad count and the index streams drawn
- * through g_shapeTriangleStreamFns/g_shapeQuadStreamFns. */
+ * through g_triangleDrawFns/g_quadDrawFns. */
 typedef struct ShapePrimitive {
     Vec min;            /* 0x00 */
     u16 flags;          /* 0x0C: SHAPE_PRIMITIVE_* */

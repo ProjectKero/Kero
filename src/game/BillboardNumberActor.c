@@ -24,7 +24,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
-#include "game/ShapeStreamFns.h"
+#include "game/DrawPrimitiveStreams.h"
 #include <dolphin/mtx.h>
 #include "game/CameraMatrices.h"
 #include "game/DrawShapePrimitive.h"
@@ -539,19 +539,19 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
         FlushChannelState();
         next = stream;
         if (triangleCount > 0) {
-            next = g_shapeTriangleStreamFns[18 + uvSetCount](GX_VTXFMT0, triangleCount, stream);
+            next = g_triangleDrawFns[18 + uvSetCount](GX_VTXFMT0, triangleCount, stream);
         }
         if (quadCount > 0) {
-            g_shapeQuadStreamFns[18 + uvSetCount](GX_VTXFMT0, quadCount, next);
+            g_quadDrawFns[18 + uvSetCount](GX_VTXFMT0, quadCount, next);
         }
         SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
     }
     FlushChannelState();
     if (triangleCount > 0) {
-        stream = g_shapeTriangleStreamFns[18 + uvSetCount](GX_VTXFMT0, triangleCount, stream);
+        stream = g_triangleDrawFns[18 + uvSetCount](GX_VTXFMT0, triangleCount, stream);
     }
     if (quadCount > 0) {
-        g_shapeQuadStreamFns[18 + uvSetCount](GX_VTXFMT0, quadCount, stream);
+        g_quadDrawFns[18 + uvSetCount](GX_VTXFMT0, quadCount, stream);
     }
 }
 

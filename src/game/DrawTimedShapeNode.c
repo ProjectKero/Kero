@@ -19,7 +19,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
 #include "game/ShapeRecord.h"
-#include "game/ShapeStreamFns.h"
+#include "game/DrawPrimitiveStreams.h"
 #include "game/SinCosPoly.h"
 
 
@@ -145,10 +145,10 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
     quadCount = stream[1];
     stream += 2;
     if (triangleCount > 0) {
-        stream = g_shapeTriangleStreamFns[hasColor * 9 + 18 + uvSetCount](GX_VTXFMT0, triangleCount, stream);
+        stream = g_triangleDrawFns[hasColor * 9 + 18 + uvSetCount](GX_VTXFMT0, triangleCount, stream);
     }
     if (quadCount > 0) {
-        g_shapeQuadStreamFns[hasColor * 9 + 18 + uvSetCount](GX_VTXFMT0, quadCount, stream);
+        g_quadDrawFns[hasColor * 9 + 18 + uvSetCount](GX_VTXFMT0, quadCount, stream);
     }
 }
 

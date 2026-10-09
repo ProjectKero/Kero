@@ -174,6 +174,15 @@ FaceIdx g_boxFaceTriangles[6] = {
     { 0x02, 0x03, 0x07, 0x06 }, { 0x03, 0x00, 0x04, 0x07 },
 };
 
+BoxPlane g_nodeOutsidePlanes[6] = {
+    {{-1.0f, 0.0f, 0.0f}, 0.0f},
+    {{0.0f, 0.0f, 1.0f}, 0.0f},
+    {{1.0f, 0.0f, 0.0f}, 0.0f},
+    {{0.0f, 0.0f, -1.0f}, 0.0f},
+    {{0.0f, 1.0f, 0.0f}, 0.0f},
+    {{0.0f, -1.0f, 0.0f}, 0.0f},
+};
+
 /**
  * @note Address: 0x800B27CC
  * @note Size: 0x158

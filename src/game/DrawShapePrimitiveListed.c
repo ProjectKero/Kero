@@ -7,7 +7,7 @@
 #include "game/DrawShapePrimitiveWithVertices.h"
 #include "game/Message.h"
 #include "game/ShapeRecord.h"
-#include "game/ShapeStreamFns.h"
+#include "game/DrawPrimitiveStreams.h"
 
 /* Retail recomputes every repeated subexpression (GX_VA_TEX0 + i, the
  * stream-table index) at each use: this code was built without CSE. */
@@ -92,10 +92,10 @@ void DrawShapePrimitiveListed(Actor *node, void *item) {
             quadCount = stream[1];
             stream += 2;
             if (triangleCount > 0) {
-                stream = g_shapeTriangleStreamFns[hasColor * 9 + 18 + uvSetCount](GX_VTXFMT0, triangleCount, stream);
+                stream = g_triangleDrawFns[hasColor * 9 + 18 + uvSetCount](GX_VTXFMT0, triangleCount, stream);
             }
             if (quadCount > 0) {
-                g_shapeQuadStreamFns[hasColor * 9 + 18 + uvSetCount](GX_VTXFMT0, quadCount, stream);
+                g_quadDrawFns[hasColor * 9 + 18 + uvSetCount](GX_VTXFMT0, quadCount, stream);
             }
         } else {
             s32 stride;
@@ -125,10 +125,10 @@ void DrawShapePrimitiveListed(Actor *node, void *item) {
             quadCount = stream[1];
             stream += 2;
             if (triangleCount > 0) {
-                stream = g_shapeTriangleStreamFns[hasColor * 9 + uvSetCount](GX_VTXFMT0, triangleCount, stream);
+                stream = g_triangleDrawFns[hasColor * 9 + uvSetCount](GX_VTXFMT0, triangleCount, stream);
             }
             if (quadCount > 0) {
-                g_shapeQuadStreamFns[hasColor * 9 + uvSetCount](GX_VTXFMT0, quadCount, stream);
+                g_quadDrawFns[hasColor * 9 + uvSetCount](GX_VTXFMT0, quadCount, stream);
             }
         }
     }
