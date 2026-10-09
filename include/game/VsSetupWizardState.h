@@ -33,7 +33,7 @@ typedef struct VsWizardChoice {
  * picks, then the list cursor. */
 typedef struct VsSetupWizard {
     struct PadSlot *pads[4];       /* 0x000 */
-    s32 stickXAccum[4];            /* 0x010: StickToPhantomDpad's tilt accumulators */
+    s32 stickXAccum[4];            /* 0x010: StickToDpad's tilt accumulators */
     s32 stickYAccum[4];            /* 0x020 */
     u8 phase;                      /* 0x030: the wizard page, 0-6 */
     u8 field31;                    /* 0x031 */

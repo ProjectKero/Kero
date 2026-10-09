@@ -4169,7 +4169,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
 
         if (hitNode != NULL) {
             s32 skip = 0;
-            u8 state = arg1->pose;
+            int state = arg1->pose;
 
             if (state == 8 || state == 7) {
                 skip = 1;
@@ -5026,7 +5026,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                     switch (kind) {
                     case 12: {
                         s32 r = DispatchActorHit(hit, self, &arg0->pos);
-                        u8 sub = hit->subtype;
+                        int sub = hit->subtype;
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
                             hitNode = hit;
                         }
@@ -6338,7 +6338,7 @@ void UpdateJumpToFlyMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 fa
                     switch (kind) {
                     case 12: {
                         s32 r = DispatchActorHit(hit, arg0, &nodePos);
-                        u8 sub = hit->subtype;
+                        int sub = hit->subtype;
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
                             hitNode = hit;
                         }

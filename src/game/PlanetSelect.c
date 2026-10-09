@@ -546,7 +546,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
         heldOr = 0;
         input = 0;
         for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
-            s8 padSlot = g_levelTransitionParams.players[i].padSlot;
+            int padSlot = g_levelTransitionParams.players[i].padSlot;
             if (padSlot >= 0) {
                 input |= state->pads[padSlot]->trg;
                 heldOr |= state->pads[padSlot]->held;

@@ -32,7 +32,7 @@
 #include "game/UpdateVsWizardCursorWidgetPos.h"
 #include "game/BuildVsPlayerOrder.h"
 #include "game/FillVsPickList.h"
-#include "game/StickToPhantomDpad.h"
+#include "game/StickToDpad.h"
 #include "game/ResetVsWizardItemScales.h"
 #include "game/SharedConstants.h"
 
@@ -763,7 +763,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             }
         }
         {
-            u8 sel = wizard->slotCursor;
+            int sel = wizard->slotCursor;
             f32 spread = wizard->slotScale[sel].current;
             f32 dy = 40.0f * spread;
             f32 dx = 48.0f * spread;
@@ -937,14 +937,14 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
         if (phase2 == 6) {
             playerOrder9 = wizard->playerOrder[wizard->activePlayer];
             trg2 = wizard->pads[playerOrder9]->trg;
-            padTrig = trg2 | StickToPhantomDpad(wizard, playerOrder9);
+            padTrig = trg2 | StickToDpad(wizard, playerOrder9);
         } else if ((phase2 == 4) && (orderedPad = wizard->playerOrder[wizard->setupPlayer], ((orderedPad < 4U) != 0))) {
             trg3 = wizard->pads[orderedPad]->trg;
-            padTrig = trg3 | StickToPhantomDpad(wizard, orderedPad);
+            padTrig = trg3 | StickToDpad(wizard, orderedPad);
         } else {
             padTrig = wizard->pads[3]->trg | (wizard->pads[2]->trg | (wizard->pads[0]->trg | wizard->pads[1]->trg));
             for (padCursor = 0; padCursor < 4; padCursor++) {
-                padTrig |= StickToPhantomDpad(wizard, padCursor);
+                padTrig |= StickToDpad(wizard, padCursor);
             }
         }
         wizard->frameCount = (u8) (wizard->frameCount + 1);
@@ -1757,7 +1757,7 @@ void FillVsPickList(LevelTransitionPlayerRecord *player) {
  * `wizard+0x10`/`wizard+0x20` fire once when the stick first leaves the
  * dead zone and again every 200 units past +/-500.
  */
-s32 StickToPhantomDpad(VsSetupWizard *wizard, s32 slot) {
+s32 StickToDpad(VsSetupWizard *wizard, s32 slot) {
     VsSetupWizard *w = wizard;
     PadSlot *pad = w->pads[slot];
     s32 input = 0;
