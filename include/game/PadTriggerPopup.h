@@ -117,7 +117,7 @@ PadTriggerPopupManager *ResetPadTriggerRecordManager(s32 count);
 
 void DrawPadTriggerPopup(PadTriggerPopupRecord *record, s32 texture, f32 openness);
 
-void DrawTextCenteredInBox(u32 colorInt, char *text, s32 boxWidth, s32 boxHeight, s32 unused, f32 x, f32 y, f32 depth);
+void DrawTextCenteredInBox(u32 colorInt, f32 x, f32 y, f32 depth, char *text, s32 boxWidth, s32 boxHeight, s32 unused);
 
 void DrawTextGlyphs(u32 colorInt, f32 x, f32 y, f32 scale, char *text, s32 styleId);
 

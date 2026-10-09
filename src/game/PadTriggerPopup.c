@@ -645,7 +645,7 @@ void DrawTextGlyphs(u32 colorInt, f32 x, f32 y, f32 scale, char *text, s32 style
 /**
  * @note Address: 0x800BBD58
  * @note Size: 0x11C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Draws `text` as one line centred in a `boxWidth` x `boxHeight` box whose
  * top-left corner is (`x`, `y`): lays it out with LayoutTextLine, then
@@ -653,7 +653,7 @@ void DrawTextGlyphs(u32 colorInt, f32 x, f32 y, f32 scale, char *text, s32 style
  * integer half of the spare width. `unused` is never read; the only caller
  * passes -1.
  */
-void DrawTextCenteredInBox(u32 colorInt, char *text, s32 boxWidth, s32 boxHeight, s32 unused, f32 x, f32 y, f32 depth) {
+void DrawTextCenteredInBox(u32 colorInt, f32 x, f32 y, f32 depth, char *text, s32 boxWidth, s32 boxHeight, s32 unused) {
     GlyphMetric glyphs[256];
     DrawGlyphParams params;
     s32 width;
@@ -670,7 +670,7 @@ void DrawTextCenteredInBox(u32 colorInt, char *text, s32 boxWidth, s32 boxHeight
 /**
  * @note Address: 0x800BB8B8
  * @note Size: 0x4A0
- * @note Match: 99.49% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * The draw function of popup kind 0 (g_padTriggerPopupDrawFns): draws the record's items
  * as rows of its style's frame, `lineHeight` apart, with each item's text
@@ -678,10 +678,6 @@ void DrawTextCenteredInBox(u32 colorInt, char *text, s32 boxWidth, s32 boxHeight
  * many visible items as `openness` covers are drawn, the last one sliding
  * down into place; a sliding popup is drawn between `pos` and `slidePos`.
  * Rows use the disabled, highlighted or plain item colour.
- *
- * The remaining gap is in the DrawTextCenteredInBox call's argument setup:
- * retail loads the item's text after the frame's size, so the frame
- * pointer sits in r4, where this build loads the text first and uses r5.
  */
 void DrawPadTriggerPopup(PadTriggerPopupRecord *record, s32 texture, f32 openness) {
     Vec pos;
@@ -744,6 +740,6 @@ void DrawPadTriggerPopup(PadTriggerPopupRecord *record, s32 texture, f32 opennes
 
         SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, record->textColor);
         frame = &g_padTriggerPopupFrames[record->style];
-        DrawTextCenteredInBox(color, record->items[i].text, frame->width, frame->height, -1, pos.x, y, pos.z);
+        DrawTextCenteredInBox(color, pos.x, y, pos.z, record->items[i].text, frame->width, frame->height, -1);
     }
 }

@@ -851,7 +851,7 @@ config.libs = [
             Object(Matching, "game/DrawPrimitiveStreams.c"),
             Object(Matching, "game/NopCluster_800B9C20.c"),
             Object(NonMatching, "game/WidgetRecords.c"),  # one retail TU: the widget-record functions share one .sdata2 pool
-            Object(NonMatching, "game/PadTriggerPopup.c"),  # DrawPadTriggerPopup: argument-load order of its DrawTextCenteredInBox call
+            Object(Matching, "game/PadTriggerPopup.c"),
             Object(Matching, "game/CopySceneViewCamera.c"),
             Object(Matching, "game/Movie.c"),
             Object(Matching, "game/HelpPopupCallback.c"),
