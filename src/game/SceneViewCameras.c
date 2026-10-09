@@ -43,12 +43,10 @@
 #include "game/SceneViewModes.h"
 #include "game/SetCornerShotSpread.h"
 
-extern const f32 kSceneViewEpsilon;
-extern const f32 kSceneViewPitchEase;
-extern const f32 kSceneViewPushbackShrink;
-extern const f32 kSceneViewGoalSnapDistSq;
-extern const f32 kSceneViewSpringMinDistance;
-
+static const f32 kSceneViewSpringMinDistance = 0.0001f;
+static const f32 kSceneViewEpsilon = 1e-7f;
+static const f32 kSceneViewPushbackShrink = 0.1f;
+static const f32 kSceneViewGoalSnapDistSq = 0.01f;
 
 /**
  * @note Address: 0x800BCB44
@@ -168,7 +166,7 @@ void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt) {
         eased = view->pitch;
         dist = pitch - eased;
         if (fabsf(dist) > kSceneViewEpsilon) {
-            pitch = dist * kSceneViewPitchEase + eased;
+            pitch = dist / 16.0f + eased;
             view->pitch = pitch;
         }
         AddVec(&target, &actor->pos, &view->targetOffset);
