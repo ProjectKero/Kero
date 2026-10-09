@@ -312,22 +312,7 @@ static inline BOOL HopOffGround(Actor *actor, RenderSlotExtraData *obj) {
         speed = 1.0f;
     }
     JitterHeading(obj, 0.0f);
-    {
-        MotionSweep *marker = obj->sweep;
-        f32 dur = MTRandomFloat();
-
-        marker->angle = -1.0471976f;
-        marker->speed = CalcProjectileSpeed((2.0f * speed * dur) + 1.0f, -1.0471976f, obj->scale);
-        marker->anchor = obj->unkF8;
-        marker->origin = actor->pos;
-        marker->sideAccel = 0.0f;
-
-        if (TryCollectMotionSweep(marker)) {
-            SetMovementPose(actor, 0xA);
-            return TRUE;
-        }
-    }
-    return FALSE;
+    return LaunchLedgeMarker(actor, (u8 *) obj, -1.0471976f, 2.0f * speed, 1.0f);
 }
 
 /* Sweeps the probe box from the previous position to `pos` and lets the node
@@ -4492,7 +4477,7 @@ void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
 /**
  * @note Address: 0x80015C70
  * @note Size: 0x7F8
- * @note Match: 98.47% (fuzzy)
+ * @note Match: 99.53% (fuzzy)
  *
  * A movement state for an actor standing on a texture-scrolling surface (a
  * conveyor): the surface carries it. The node it stands on (`groundNode`, found
@@ -4521,7 +4506,6 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
     Vec dir;
     Vec axis;
     AlignedMtx44 turn;
-    s32 launched;
 
     if (obj->flags & RENDER_SLOT_POSE_SET) {
         obj->flags &= ~RENDER_SLOT_POSE_SET;
@@ -4616,36 +4600,8 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
         }
     }
     obj->groundNode = NULL;
-    if (fabsf(0.0f) > 1e-07f) {
-        AlignedMtx44 yaw;
-
-        RotYToMtx44(yaw.m, 0.0f * (MTRandomFloat() - 0.5f));
-        RotatePoint(&obj->unkF8, &obj->unkF8, yaw.m);
-    }
-    {
-        f32 pace = MTRandomFloat();
-        MotionSweep *sweep = obj->sweep;
-
-        sweep->angle = -1.0471976f;
-        sweep->speed = CalcProjectileSpeed(1.0f * pace + 2.0f, -1.0471976f, obj->scale);
-        sweep->anchor = obj->unkF8;
-        sweep->origin = actor->pos;
-        sweep->sideAccel = 0.0f;
-        if (SimulateProjectileLanding(sweep, &sweep->landing, 0) != 0) {
-            CollectSweepHits(sweep);
-            launched = 1;
-            sweep->pathCursor = 0;
-        } else {
-            launched = 0;
-        }
-    }
-    if (launched != 0) {
-        SetMovementPose(actor, 0xA);
-        launched = 1;
-    } else {
-        launched = 0;
-    }
-    if (launched == 0) {
+    JitterHeading(obj, 0.0f);
+    if (!LaunchLedgeMarker(actor, (u8 *) obj, -1.0471976f, 1.0f, 2.0f)) {
         AbandonGroundMovement(actor, obj);
         if (obj->sfxEmitter != NULL) {
             ReleasePoolNode(actor->poolBackLink, obj->sfxEmitter);
