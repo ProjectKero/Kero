@@ -482,12 +482,12 @@ PSVEC_INLINE f32 DotQuat(register Quaternion *a, register Quaternion *b) {
 /* proj = n * (v . n); dst = v - proj */
 PSVEC_INLINE void RejectVec(register Vec *dst, register Vec *proj, register Vec *v, register Vec *n) {
 #ifdef __MWERKS__ // clang-format off
+    register f32 vxy;
+    register f32 rz;
     register f32 t;
     register f32 nxy;
-    register f32 vz;
     register f32 nz;
-    register f32 rz;
-    register f32 vxy;
+    register f32 vz;
 
     asm {
         psq_l    t, 0(v), 0, 0
@@ -500,11 +500,11 @@ PSVEC_INLINE void RejectVec(register Vec *dst, register Vec *proj, register Vec 
         ps_madd  vz, vz, nz, t
         ps_sum0  t, vz, t, t
         ps_muls0 nxy, nxy, t
-        ps_muls0 nz, nz, t
+        ps_muls0 vz, nz, t
         ps_sub   vxy, vxy, nxy
         psq_st   nxy, 0(proj), 0, 0
-        ps_sub   rz, rz, nz
-        psq_st   nz, 8(proj), 1, 0
+        ps_sub   rz, rz, vz
+        psq_st   vz, 8(proj), 1, 0
         psq_st   vxy, 0(dst), 0, 0
         psq_st   rz, 8(dst), 1, 0
     }

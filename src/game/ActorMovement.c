@@ -2415,7 +2415,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 98.44% (fuzzy)
+ * @note Match: 98.58% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -2703,7 +2703,7 @@ collision_tail:
 /**
  * @note Address: 0x8001C3B8
  * @note Size: 0x410
- * @note Match: 99.02% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Moves an actor along its facing by the forward distance its animation's root
  * bone covered this frame (`rootDelta.y` scaled by `unk10`) and settles it on
@@ -2714,8 +2714,6 @@ collision_tail:
  * when it is flat), and turns to face down it (the facing is mixed a quarter
  * of the way, the basis rebuilt around the surface normal). Returns 1 when it
  * is on such a slope, 0 otherwise.
- *
- * NonMatching: register numbering only.
  */
 s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     GroundProbe probe;
@@ -2739,7 +2737,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     switch (hit) {
     case 1:
         if (newPos.y - probe.floorY > 1e-07f) {
-            newPos.y = (probe.floorY - newPos.y) * 0.25f + newPos.y;
+            newPos.y = (probe.floorY - newPos.y) / 4.0f + newPos.y;
         }
         normal = probe.normal;
         break;
@@ -2747,7 +2745,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
         f32 gap = probe.ceilY - newPos.y;
 
         if (gap > 1e-07f) {
-            newPos.y = gap * 0.25f + newPos.y;
+            newPos.y += gap / 4.0f;
         }
         normal = probe.normal;
         break;
@@ -2756,9 +2754,9 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
         f32 gap = probe.ceilY - newPos.y;
 
         if (gap < 0.6f) {
-            newPos.y = gap * 0.25f + newPos.y;
+            newPos.y = gap / 4.0f + newPos.y;
         } else {
-            newPos.y = (probe.floorY - newPos.y) * 0.25f + newPos.y;
+            newPos.y = (probe.floorY - newPos.y) / 4.0f + newPos.y;
         }
         normal = probe.normal;
         break;
@@ -4450,7 +4448,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x800151E8
  * @note Size: 0xA88
- * @note Match: 97.27% (fuzzy)
+ * @note Match: 97.50% (fuzzy)
  *
  * The slope slide of movement kinds 26 and 29, the same ground follow as
  * UpdateGroundSlideMovementState: advance and damp the velocity, find the
@@ -4597,7 +4595,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
 /**
  * @note Address: 0x80014928
  * @note Size: 0x8C0
- * @note Match: 98.00% (fuzzy)
+ * @note Match: 98.18% (fuzzy)
  *
  * The movement state of an actor sliding down a slope (movement kind 27), a
  * sibling of UpdateGroundLedgeProbeMovementState. Each frame it advances the
