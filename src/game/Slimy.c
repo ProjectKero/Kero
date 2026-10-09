@@ -668,8 +668,8 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
     f32 pull6;
     f32 launchDirZ2;
     f32 launchDirX2;
-    f32 savedUnk10;
     f32 savedUnk0C;
+    f32 savedUnk10;
     s32 inRange;
     s32 inRange2;
     s32 inRange3;
