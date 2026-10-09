@@ -29,12 +29,10 @@ typedef struct AttachPointSpan {
 
 /* Turns the actor's orientation basis (actor->rot) by the rotation that
  * takes the direction between its two track-segment attach points onto
- * `span->to` (already filled in by the caller). Nothing is turned when that
- * direction is degenerate. */
-static inline void TurnActorAttachPointsToward(Actor *actor, Vec *dir, AttachPointSpan *span) {
+ * `span->to` (already filled in by the caller), built in the caller's
+ * `rotMtx`. Nothing is turned when that direction is degenerate. */
+static inline void TurnActorAttachPointsToward(Actor *actor, Vec *dir, AttachPointSpan *span, Mtx44 rotMtx) {
     if (!(NormalizeVec3(&span->to) < 1e-07f)) {
-        Mtx44 rotMtx;
-
         CrossVec(dir, &span->to, &span->from);
         NormalizeVec3(&span->from);
         AxisAngleToMtx44(rotMtx, &span->from, GetReflectionAngle(DotVec(dir, &span->to)));
@@ -49,6 +47,7 @@ static inline void AlignActorToTrackSegment(Actor *actor, RenderSlotExtraData *o
     MotionSweep *track = obj->sweep;
     Vec *nodes = (Vec *) track->path->data;
     AttachPointSpan span;
+    Mtx44 rotMtx;
     u16 cursor;
 
     GetAttachPointPositions(actor, 2, g_trackSegmentPoints, &span.from, 0);
@@ -60,19 +59,20 @@ static inline void AlignActorToTrackSegment(Actor *actor, RenderSlotExtraData *o
     } else {
         SubVec(&span.to, &nodes[cursor], &nodes[cursor - 1]);
     }
-    TurnActorAttachPointsToward(actor, &span.dir, &span);
+    TurnActorAttachPointsToward(actor, &span.dir, &span, rotMtx);
 }
 
 /* The same turn, but toward the direction the actor has just moved: from
  * where the actor was at the start of this frame (prevPos) to where it is now. */
 static inline void AlignActorToMotion(Actor *actor, RenderSlotExtraData *obj) {
     AttachPointSpan span;
+    Mtx44 rotMtx;
 
     GetAttachPointPositions(actor, 2, g_trackSegmentPoints, &span.from, 0);
     ComputeNormalizedDelta(&span.dir, &span.from, &span.to);
 
     SubVec(&span.to, &actor->pos, &obj->prevPos);
-    TurnActorAttachPointsToward(actor, &span.dir, &span);
+    TurnActorAttachPointsToward(actor, &span.dir, &span, rotMtx);
 }
 
 #endif

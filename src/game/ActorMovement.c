@@ -1666,7 +1666,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 97.02% (fuzzy)
+ * @note Match: 98.03% (fuzzy)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -1693,6 +1693,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
  */
 void UpdateJumpToFlyMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     Actor *cachedHit = arg1->supportNode;
+    Vec nodePos;
 
     arg1->groundNode = 0;
     arg1->contact = 0;
@@ -1733,9 +1734,9 @@ void UpdateJumpToFlyMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 fa
         if (arg1->animTime >= 0xE9U) {
             s32 atEnd;
             Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
-            Vec nodePos = *node;
             Actor *hitNode;
 
+            nodePos = *node;
             arg0->pos = nodePos;
 
             hitNode = SweepProbeAt(arg0, arg1, &nodePos);
@@ -1778,19 +1779,13 @@ finish_hit_reaction:
                         void *candidate2;
                         s32 probeResult;
 
-                        if (idx >= (s32) count3) {
-                            idx = count3 - 1;
-                        }
-                        candidate2 = GetIndexedElement(track3->path, idx);
+                        candidate2 = GetIndexedElement(track3->path, idx >= (s32) count3 ? count3 - 1 : idx);
 
-                        {
-                            s32 flags2 = arg1->flags;
-                            EnsureProbeOffset(arg0, arg1);
-                        }
+                        EnsureProbeOffset(arg0, arg1);
                         {
                             Vec probeOut, probePos;
                             AddVec(&probePos, &arg1->probeOffset, (Vec *) candidate2);
-                            probeResult = TestVerticalProbeVsActor(hitNode, arg0, &probePos, &probeOut, 1.0f);
+                            probeResult = TestVerticalProbeVsActor(hitNode, arg0, &probePos, &probeOut, 1.0f) != 0;
                         }
 
                         if (probeResult != 0) {
@@ -1836,7 +1831,8 @@ finish_hit_reaction:
             arg1->flags |= 0x40000000;
             node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
 
-            arg0->pos = *node;
+            nodePos = *node;
+            arg0->pos = nodePos;
 
             AlignActorToMotion(arg0, arg1);
         }
@@ -1858,7 +1854,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 96.00% (fuzzy)
+ * @note Match: 96.28% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with game/UpdateTrajectoryGroundNormalMovementState.c (same
@@ -2041,21 +2037,15 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
                         void *candidate;
                         s32 probeResult;
 
-                        if (idx >= (s32) count) {
-                            idx = count - 1;
-                        }
-                        candidate = GetIndexedElement(track->path, idx);
+                        candidate = GetIndexedElement(track->path, idx >= (s32) count ? count - 1 : idx);
 
-                        {
-                            s32 flags2 = (s32) arg1->flags;
-                            EnsureProbeOffset(arg0, arg1);
-                        }
+                        EnsureProbeOffset(arg0, arg1);
 
                         {
                             Vec probeOut, probePos;
 
                             AddVec(&probePos, &arg1->probeOffset, (Vec *) candidate);
-                            probeResult = TestVerticalProbeVsActor(hitNode, arg0, &probePos, &probeOut, 1.0f);
+                            probeResult = TestVerticalProbeVsActor(hitNode, arg0, &probePos, &probeOut, 1.0f) != 0;
                         }
 
                         if (probeResult != 0) {
@@ -2226,10 +2216,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
                         if (hitNode == arg1->supportNode || (hitNode->flags & 0x100)) {
                             f32 combinedH = hitNode->extentMax.y + hitNode->pos.y;
 
-                            {
-                                s32 flags2 = (s32) arg1->flags;
-                                EnsureProbeOffset(arg0, arg1);
-                            }
+                            EnsureProbeOffset(arg0, arg1);
 
                             /* Y-band check: (obj->0x108 + node.y) must land
                              * within 0.25f of `combinedH` - real
@@ -3361,7 +3348,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 98.60% (fuzzy)
+ * @note Match: 98.62% (fuzzy)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -4200,7 +4187,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 /**
  * @note Address: 0x80016468
  * @note Size: 0x674
- * @note Match: 97.32% (fuzzy)
+ * @note Match: 97.35% (fuzzy)
  *
  * The movement state that follows the trajectory while the frame counter
  * (obj->0xB8) is past 0x1D2, a sibling of UpdateLaunchTrajectoryMovementState.
@@ -4942,7 +4929,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 97.06% (fuzzy)
+ * @note Match: 98.44% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -5069,15 +5056,16 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             kind = ProbePathGroundAhead(arg0, arg1, 4, &pos, &hitOut);
             switch (kind) {
             case 2:
-            case 3:
-                if (kind == 2 && !(arg1->preset->unk26 & 2) && GetActiveItem(g_levelData->flags) != 0xA && hitOut != NULL && (((Actor *) hitOut)->flags & 0x1000)) {
+                if (!(arg1->preset->unk26 & 2) && GetActiveItem(g_levelData->flags) != 0xA && hitOut != NULL && (((Actor *) hitOut)->flags & 0x1000)) {
                     SetMovementPose(arg0, 0x12);
-                } else {
-                    SetMovementPose(arg0, 0x11);
+                    goto turn;
                 }
-
+                /* fallthrough */
+            case 3:
+                SetMovementPose(arg0, 0x11);
+            turn:
                 NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8);
-                CrossVec(&g_unitAxes[1], &arg1->unkF8, &arg0->rot[0]);
+                CrossVec(&g_unitAxes[1], &arg0->rot[2], &arg0->rot[0]);
                 arg0->rot[1] = g_unitAxes[1];
                 break;
             }
@@ -5117,6 +5105,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
     case 5: {
         MotionSweep *track = arg1->sweep;
         u16 cursor = track->pathCursor;
+        Vec *nodes = (Vec *) track->path->data;
 
         if (cursor >= arg1->replayPathEnd) {
             arg0->pos = arg1->unk20;
@@ -5124,8 +5113,8 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             break;
         }
 
-        arg0->pos = ((Vec *) track->path->data)[cursor];
-        track->pathCursor = cursor + 2;
+        arg0->pos = nodes[cursor];
+        track->pathCursor += 2;
 
         AlignActorToTrackSegment(arg0, arg1);
         break;
@@ -5199,7 +5188,10 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 if (arg1->pose == 0x18) {
                     idx = 3;
                 } else {
-                    idx = (arg1->pose == 0x1E) ? 0xA : 1;
+                    idx = 1;
+                    if (arg1->pose == 0x1E) {
+                        idx = 0xA;
+                    }
                 }
                 StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) whole);
             }
@@ -5214,7 +5206,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
         dist = ComputeXZDistance(&delta.x);
 
-        if (dist > 1e-07f) {
+        if (dist > kFloatEpsilon) {
             AddPlayerSlotFloatDelta(0, dist);
             if ((u8) arg1->pose == 0x13) {
                 AddPlayerSlotFloatDelta(1, dist);
