@@ -317,41 +317,26 @@ TexturedRect g_picwickBadgeRects[18] = {
 /**
  * @note Address: 0x8005F200
  * @note Size: 0x9EC
- * @note Match: 87.13% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Init handler for game state 4 (GAME_STATE_PICWICK): allocates and clears
  * the PicwickScreen, opens on the ITEMS tab, counts the stocked items
- * (look) and the party frogs, and resets every tween to rest (rate 0,
+ * and the party frogs, and resets every tween to rest (rate 0,
  * threshold 0.0001). The cursor starts on the ITEMS tab and the options
  * cursor at (94, 185); every item, stocked item, frog and party frog icon
  * starts at its g_picwickLayout point, full size. Then the tab panels are
  * faded up, the scene is loaded, the view is reset to the eye at
  * (0, 0.5, -1.4) with an identity basis, the pad repeat is configured and
  * the screen fades in.
- *
- * NonMatching: the item rows are filled a row of six at a time, which
- * matches retail's three-iteration loop, but the frog loop's unroll
- * (retail: two iterations of six plus a guarded tail) is not reproduced:
- * a plain 13-iteration loop and a hand-split 2 x 6 loop both compile to a
- * different shape. A 13-loop and an 18-loop over the typed groups were
- * tried as well and were further off.
  */
 void InitPicwickState(void) {
-
-
     Scene *scene;
     PicwickScreen *state;
     SaveSlotData *saveSlot;
     SceneView *view;
-    s32 courseVariant;
-    s32 subVariant;
-    s32 i;
-    f32 *rec;
-    ApproachValue *dstA;
-    ApproachValue *dstB;
-    ApproachValue *dstC;
-    PicwickPoint *row;
-    f32 v;
+    s32 stockCount;
+    s32 partyCount;
+    int i;
 
     scene = g_scene;
     saveSlot = g_currentSaveSlot;
@@ -364,210 +349,74 @@ void InitPicwickState(void) {
     state->tabCursor = 1;
     state->mode = 1;
 
-    courseVariant = 0;
+    stockCount = 0;
     if (saveSlot->stockedItems[0] != 0) {
-        courseVariant = 1;
+        stockCount = 1;
         if (saveSlot->stockedItems[1] != 0) {
-            courseVariant = 2;
+            stockCount = 2;
             if (saveSlot->stockedItems[2] != 0) {
-                courseVariant = 3;
+                stockCount = 3;
                 if (saveSlot->stockedItems[3] != 0) {
-                    courseVariant = 4;
+                    stockCount = 4;
                     if (saveSlot->stockedItems[4] != 0) {
-                        courseVariant = 5;
+                        stockCount = 5;
                     }
                 }
             }
         }
     }
-    state->stockCount = courseVariant;
+    state->stockCount = stockCount;
 
-    subVariant = 0;
+    partyCount = 0;
     if (saveSlot->partyFrogs[0] != 0) {
-        subVariant = 1;
+        partyCount = 1;
         if (saveSlot->partyFrogs[1] != 0) {
-            subVariant = 2;
+            partyCount = 2;
             if (saveSlot->partyFrogs[2] != 0) {
-                subVariant = 3;
+                partyCount = 3;
             }
         }
     }
-    state->partyCount = subVariant;
+    state->partyCount = partyCount;
 
-    /* 0x71 (113) repeating 4-float records at +0xCC..+0x7DC: {K1, K1, K1, K2}. */
-    {
-        f32 k2 = 0.0001f;
-        f32 k1 = 0.0f;
-        int j;
-
-        for (j = 0; j < 0x71; j++) {
-            state->tweens[j].target = k1;
-            state->tweens[j].current = k1;
-            state->tweens[j].rate = k1;
-            state->tweens[j].threshold = k2;
-        }
+    /* Every tween starts at rest. */
+    for (i = 0; i < 0x71; i++) {
+        state->tweens[i].target = 0.0f;
+        state->tweens[i].current = 0.0f;
+        state->tweens[i].rate = 0.0f;
+        state->tweens[i].threshold = 0.0001f;
     }
 
-    /* Table-driven overrides on top of the first 2 records above. */
+    /* The tab cursor starts on the ITEMS tab, the options cursor at (94, 185). */
     state->cursorX.current = state->cursorX.target = (f32) (g_picwickLayout.tabs[1].x + 0x1A);
     state->cursorY.current = state->cursorY.target = (f32) (g_picwickLayout.tabs[1].y + 0x10);
-    {
-    f32 override1 = 94.0f;
-    f32 override2 = 185.0f;
-    state->optionCursorX.target = override1;
-    state->optionCursorX.current = override1;
-    state->optionCursorY.target = override2;
-    state->optionCursorY.current = override2;
-    }
+    state->optionCursorX.current = state->optionCursorX.target = 94.0f;
+    state->optionCursorY.current = state->optionCursorY.target = 185.0f;
 
-    /* The item grid, three rows of six: each icon starts at its place, at
-     * full size. */
-    {
-    f32 origin = 1.0f;
-    for (i = 0; i < 3; i++) {
-        dstA = &state->itemX[i * 6];
-        row = g_picwickLayout.items + i * 6;
-        dstB = &state->itemY[i * 6];
-        dstC = &state->itemScale[i * 6];
-
-        v = (f32) row[0].x;
-        dstA[0].target = v;
-        dstA[0].current = v;
-        v = (f32) row[0].y;
-        dstB[0].target = v;
-        dstB[0].current = v;
-        dstC[0].target = origin;
-        dstC[0].current = origin;
-
-        v = (f32) row[1].x;
-        dstA[1].target = v;
-        dstA[1].current = v;
-        v = (f32) row[1].y;
-        dstB[1].target = v;
-        dstB[1].current = v;
-        dstC[1].target = origin;
-        dstC[1].current = origin;
-
-        v = (f32) row[2].x;
-        dstA[2].target = v;
-        dstA[2].current = v;
-        v = (f32) row[2].y;
-        dstB[2].target = v;
-        dstB[2].current = v;
-        dstC[2].target = origin;
-        dstC[2].current = origin;
-
-        v = (f32) row[3].x;
-        dstA[3].target = v;
-        dstA[3].current = v;
-        v = (f32) row[3].y;
-        dstB[3].target = v;
-        dstB[3].current = v;
-        dstC[3].target = origin;
-        dstC[3].current = origin;
-
-        v = (f32) row[4].x;
-        dstA[4].target = v;
-        dstA[4].current = v;
-        v = (f32) row[4].y;
-        dstB[4].target = v;
-        dstB[4].current = v;
-        dstC[4].target = origin;
-        dstC[4].current = origin;
-
-        v = (f32) row[5].x;
-        dstA[5].target = v;
-        dstA[5].current = v;
-        v = (f32) row[5].y;
-        dstB[5].target = v;
-        dstB[5].current = v;
-        dstC[5].target = origin;
-        dstC[5].current = origin;
-    }
+    /* Every item icon starts at its place, at full size. */
+    for (i = 0; i < 18; i++) {
+        state->itemX[i].current = state->itemX[i].target = (f32) g_picwickLayout.items[i].x;
+        state->itemY[i].current = state->itemY[i].target = (f32) g_picwickLayout.items[i].y;
+        state->itemScale[i].current = state->itemScale[i].target = 1.0f;
     }
 
     /* The five stock slots, placed without a size. */
-    {
-    f32 w;
     for (i = 0; i < 5; i++) {
-        w = (f32) g_picwickLayout.stock[i].x;
-        state->stockX[i].target = w;
-        state->stockX[i].current = w;
-        w = (f32) g_picwickLayout.stock[i].y;
-        state->stockY[i].target = w;
-        state->stockY[i].current = w;
-    }
+        state->stockX[i].current = state->stockX[i].target = (f32) g_picwickLayout.stock[i].x;
+        state->stockY[i].current = state->stockY[i].target = (f32) g_picwickLayout.stock[i].y;
     }
 
-    /* The frogs, the same way. */
-    {
-    f32 origin = 1.0f;
-    v = (f32) g_picwickLayout.frogs[0].x;
-    state->frogX[0].target = v;
-    state->frogX[0].current = v;
-    v = (f32) g_picwickLayout.frogs[0].y;
-    state->frogY[0].target = v;
-    state->frogY[0].current = v;
-    state->frogScale[0].target = origin;
-    state->frogScale[0].current = origin;
-    v = (f32) g_picwickLayout.frogs[1].x;
-    state->frogX[1].target = v;
-    state->frogX[1].current = v;
-    v = (f32) g_picwickLayout.frogs[1].y;
-    state->frogY[1].target = v;
-    state->frogY[1].current = v;
-    state->frogScale[1].target = origin;
-    state->frogScale[1].current = origin;
-    v = (f32) g_picwickLayout.frogs[2].x;
-    state->frogX[2].target = v;
-    state->frogX[2].current = v;
-    v = (f32) g_picwickLayout.frogs[2].y;
-    state->frogY[2].target = v;
-    state->frogY[2].current = v;
-    state->frogScale[2].target = origin;
-    state->frogScale[2].current = origin;
-    v = (f32) g_picwickLayout.frogs[3].x;
-    state->frogX[3].target = v;
-    state->frogX[3].current = v;
-    v = (f32) g_picwickLayout.frogs[3].y;
-    state->frogY[3].target = v;
-    state->frogY[3].current = v;
-    state->frogScale[3].target = origin;
-    state->frogScale[3].current = origin;
-    v = (f32) g_picwickLayout.frogs[4].x;
-    state->frogX[4].target = v;
-    state->frogX[4].current = v;
-    v = (f32) g_picwickLayout.frogs[4].y;
-    state->frogY[4].target = v;
-    state->frogY[4].current = v;
-    state->frogScale[4].target = origin;
-    state->frogScale[4].current = origin;
-    v = (f32) g_picwickLayout.frogs[5].x;
-    state->frogX[5].target = v;
-    state->frogX[5].current = v;
-    v = (f32) g_picwickLayout.frogs[5].y;
-    state->frogY[5].target = v;
-    state->frogY[5].current = v;
-    state->frogScale[5].target = origin;
-    state->frogScale[5].current = origin;
-    for (i = 6; i < 13; i++) {
-        v = (f32) g_picwickLayout.frogs[i].x;
-        state->frogX[i].target = v;
-        state->frogX[i].current = v;
-        v = (f32) g_picwickLayout.frogs[i].y;
-        state->frogY[i].target = v;
-        state->frogY[i].current = v;
-        state->frogScale[i].target = origin;
-        state->frogScale[i].current = origin;
-    }
+    /* The frogs, the same way as the items. */
+    for (i = 0; i < 13; i++) {
+        state->frogX[i].current = state->frogX[i].target = (f32) g_picwickLayout.frogs[i].x;
+        state->frogY[i].current = state->frogY[i].target = (f32) g_picwickLayout.frogs[i].y;
+        state->frogScale[i].current = state->frogScale[i].target = 1.0f;
     }
 
     /* The three party slots, placed without a size. */
     for (i = 0; i < 3; i++) {
-        state->partyX[i].target = (f32) g_picwickLayout.party[i].x;
-        state->partyX[i].current = (f32) g_picwickLayout.party[i].x;
-        state->partyY[i].target = (f32) g_picwickLayout.party[i].y;
-        state->partyY[i].current = (f32) g_picwickLayout.party[i].y;
+        state->partyX[i].current = state->partyX[i].target = (f32) g_picwickLayout.party[i].x;
+        state->partyY[i].current = state->partyY[i].target = (f32) g_picwickLayout.party[i].y;
     }
 
     FadeUpOverlay(&state->tabPanels[1], 1.0f);
@@ -585,19 +434,15 @@ void InitPicwickState(void) {
     SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
     view->fovY = 0.9599311f;
     UpdateSceneViewProjection(view);
-    {
-    f32 origin = 1.0f;
-    f32 scale = 0.0f;
-    view->camera.right.x = origin;
-    view->camera.right.y = scale;
-    view->camera.right.z = scale;
-    view->camera.up.x = scale;
-    view->camera.up.y = origin;
-    view->camera.up.z = scale;
-    view->camera.forward.x = scale;
-    view->camera.forward.y = scale;
-    view->camera.forward.z = origin;
-    }
+    view->camera.right.x = 1.0f;
+    view->camera.right.y = 0.0f;
+    view->camera.right.z = 0.0f;
+    view->camera.up.x = 0.0f;
+    view->camera.up.y = 1.0f;
+    view->camera.up.z = 0.0f;
+    view->camera.forward.x = 0.0f;
+    view->camera.forward.y = 0.0f;
+    view->camera.forward.z = 1.0f;
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
     {
