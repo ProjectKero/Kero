@@ -1889,7 +1889,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
 /**
  * @note Address: 0x8000DA6C
  * @note Size: 0xB4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Every caller passes `b` (the level states a byte of their context, the
  * world hub -1), but it is never read.
@@ -1904,7 +1904,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
  * as the second's argument) - not 2 independent calls, confirmed via
  * disasm.
  */
-void DrawIndexedLevelBox(u32 a, s8 b) {
+void DrawIndexedLevelBox(u32 a, s32 b) {
     if (IsResourceSlotLoaded(8) == 0) {
         LoadTextureCacheEntry(GetResourceSlot(8), 1, 0x430);
     }
@@ -1960,6 +1960,7 @@ void DrawFormattedLevelMessage(s32 a, s32 b) {
 /**
  * @note Address: 0x8000D4C4
  * @note Size: 0x4C4
+ * @note Match: 95.82% (fuzzy)
  *
  * Draws three rings, a third of a cycle (`time` over three seconds) apart,
  * each growing and fading as DrawColorRing says, on the left of the screen at
@@ -1979,13 +1980,16 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
     FloatUvRect rect;
 
     if (slot == 0) {
-        s32 index;
-        f32 frac = SplitFloatToInt(&index, Fmodf(time, 7.0f));
+        u32 from;
         u32 to;
-        u32 from = g_playerRingColors[1 + index];
+        s32 index;
+        f32 frac;
         u8 *a;
         u8 *b;
         u8 *out;
+
+        frac = SplitFloatToInt(&index, Fmodf(time, 7.0f));
+        from = g_playerRingColors[1 + index];
 
         index = index + 1;
         if (index >= 7) {
@@ -1995,9 +1999,9 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
         a = (u8 *) &from;
         b = (u8 *) &to;
         out = (u8 *) &packed;
-        out[0] = (s32) (frac * b[0] + (1.0f - frac) * a[0]);
-        out[1] = (s32) (frac * b[1] + (1.0f - frac) * a[1]);
-        out[2] = (s32) (frac * b[2] + (1.0f - frac) * a[2]);
+        out[0] = (s32) ((1.0f - frac) * a[0] + frac * b[0]);
+        out[1] = (s32) ((1.0f - frac) * a[1] + frac * b[1]);
+        out[2] = (s32) ((1.0f - frac) * a[2] + frac * b[2]);
     }
     BindTextTexture(-1);
     SetTexObjByIndex(0, GetTaskManagerSlotId(0));
