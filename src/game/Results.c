@@ -1158,15 +1158,14 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
 /**
  * @note Address: 0x80070740
  * @note Size: 0x238
- * @note Match: 96.46% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Results phase 4: rolls each player's score-bonus digits from their old to
  * their new values (the same roll as the tally, with a plain 0-9 wrap), over
  * 1.5f seconds. Step 0 loads the targets and starts the tally sound;
  * the sound stops when the roll finishes.
  */
-s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
-    ResultsScreenContext *ctx = (ResultsScreenContext *) ctx_;
+s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     s32 p;
     f32 progress;
 
@@ -1190,17 +1189,15 @@ s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt
     }
     progress = ctx->timer / 1.5f;
     for (p = 0; p < g_levelTransitionParams.playerCount; p++) {
+        ScoreDigit *digit = ctx->tally[p];
         s32 d;
 
-        for (d = 0; d < 6; d++) {
-            ScoreDigit *digit = &ctx->tally[p][d];
-
+        for (d = 0; d < 6; d++, digit++) {
             if (digit->from != digit->to) {
                 s32 steps = (s8) digit->to - (s8) digit->from;
                 f32 rolled;
                 s32 whole;
                 s32 cur;
-                s32 next;
 
                 if (steps < 0) {
                     steps += 10;
@@ -1217,11 +1214,11 @@ s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt
                     }
                 }
                 digit->cur = cur;
-                next = cur + 1;
-                if (next > 9) {
-                    next -= 10;
+                cur++;
+                if (cur > 9) {
+                    cur -= 10;
                 }
-                digit->next = next;
+                digit->next = cur;
             }
         }
     }
@@ -1234,7 +1231,7 @@ s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt
 /**
  * @note Address: 0x80070340
  * @note Size: 0x400
- * @note Match: 98.93% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Results phase 5: the score tally. Step 0 hands every other player's time to
  * the winner (capped at 999999), turns each player's time into the digits to
@@ -1244,8 +1241,7 @@ s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt
  * seconds, a blank target (0xFF) rolling to 0xA first, and the sound stops
  * when they settle.
  */
-s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
-    ResultsScreenContext *ctx = (ResultsScreenContext *) ctx_;
+s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
     s32 p;
     f32 progress;
 
@@ -1295,11 +1291,10 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
     }
     progress = ctx->timer / 1.5f;
     for (p = 0; p < g_levelTransitionParams.playerCount; p++) {
+        ScoreDigit *digit = ctx->tally[p];
         s32 d;
 
-        for (d = 0; d < 6; d++) {
-            ScoreDigit *digit = &ctx->tally[p][d];
-
+        for (d = 0; d < 6; d++, digit++) {
             if (digit->from != digit->to) {
                 s32 target = (s8) digit->to;
                 s32 steps;
@@ -1331,12 +1326,12 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
                         digit->next = cur;
                     } else {
                         if (cur > 9) {
-                            cur = -1;
+                            cur = 0xFF;
                         }
                         digit->cur = cur;
                         cur = cur + 1;
                         if (cur > 9) {
-                            cur = -1;
+                            cur = 0xFF;
                         }
                         digit->next = cur;
                     }
