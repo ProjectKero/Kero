@@ -990,6 +990,7 @@ game/SweepCollision.c:
 	.text       start:0x800B27CC end:0x800B7C14
 	.data       start:0x8024FDA0 end:0x8024FED0
 	.bss        start:0x80268D40 end:0x80269940
+	.sdata2     start:0x8029ED58 end:0x8029ED90
 
 game/GetActorWorldBounds.c:
 	.text       start:0x800B7C14 end:0x800B7C90

@@ -18,14 +18,6 @@ extern const f32 g_zeroFloat; /* 0.0f (.sbss, never written): a squared length o
 /* stroke play power meter: the random target scale 0.05f * rand + 0.93f, the 0.02f stop margin and the
  * per-throw-kind level the meter auto-stops at when no pad is steering (UpdateStrokePlayPowerPhase) */
 /* Champion mode's own constants (ChampionLevelState and its phases, ApplyChampionAimInput) */
-/* segment/plane intersection tests (ClipSegmentAgainstAabbPlanes,
- * TestSphereVsOrientedBoxNode) */
-extern const f32 kSegmentIntersectEpsilon;
-
-extern const f32 kSegmentIntersectZero;
-
-extern const f32 kSegmentIntersectOne;
-
 /* Pool constants (.sdata2) declared by two or more files, hoisted from their local externs. */
 
 extern f32 g_chompGrabRadius; /* the launcher gadget's grab radius: 2.0f, scaled by its actor at init */
