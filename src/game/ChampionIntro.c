@@ -158,6 +158,32 @@ void DrawChampionLoadingScreen(LevelData *level) {
     DrawQuad(&g_loadingScreenRect, 1);
 }
 
+/* Draws the intro banner's box, scaled about its centre by the bounce
+ * curve until frame 33; nothing while the curve has it at zero size. */
+static inline void DrawBouncedBannerBox(ChampionIntroBanner *widget, f32 progress) {
+    FloatUvRect box = g_resultsBannerBoxRects[0];
+
+    if (progress < 33.0f) {
+        f32 weights[2];
+        f32 x0, midX, midY;
+
+        EvaluateCurveChannel(&g_championBannerCurve, 6, weights, progress);
+        if (weights[0] < 1e-07f || weights[1] < 1e-07f) {
+            return;
+        }
+        x0 = box.x0;
+        midX = 0.5f * (x0 + box.x1);
+        midY = 0.5f * (box.y0 + box.y1);
+        box.x0 = (weights[0] * (x0 - midX)) + midX;
+        box.x1 = (weights[0] * (box.x1 - midX)) + midX;
+        box.y0 = (weights[1] * (box.y0 - midY)) + midY;
+        box.y1 = (weights[1] * (box.y1 - midY)) + midY;
+    }
+    BindTextTexture(widget->textures[2].boundIndex);
+    FlushChannelState();
+    DrawFloatUvRectQuad(&box, 1.0f);
+}
+
 /**
  * @note Address: 0x800A0318
  * @note Size: 0x444
@@ -270,34 +296,7 @@ void DrawChampionCourseIntro(LevelData *level) {
 
     progress = 30.0f * widget->bounceTime;
     if (progress > 20.0f) {
-        /* A local copy, scaled about its center by the bounce. */
-        FloatUvRect box = g_resultsBannerBoxRects[0];
-        BOOL skip = FALSE;
-
-        if (progress < 33.0f) {
-            f32 weights[2];
-            EvaluateCurveChannel(&g_championBannerCurve, 6, weights, progress);
-            if (weights[0] < 1e-07f || weights[1] < 1e-07f) {
-                /* real early-out: retail skips BindTextTexture/
-                 * FlushChannelState/DrawFloatUvRectQuad entirely here, it
-                 * does NOT fall through to an "unblended draw" - a real
-                 * control-flow bug in the first m2c-derived draft, fixed. */
-                skip = TRUE;
-            } else {
-                f32 x0 = box.x0;
-                f32 midX = 0.5f * (x0 + box.x1);
-                f32 midY = 0.5f * (box.y0 + box.y1);
-                box.x0 = (weights[0] * (x0 - midX)) + midX;
-                box.x1 = (weights[0] * (box.x1 - midX)) + midX;
-                box.y0 = (weights[1] * (box.y0 - midY)) + midY;
-                box.y1 = (weights[1] * (box.y1 - midY)) + midY;
-            }
-        }
-        if (!skip) {
-            BindTextTexture(widget->textures[2].boundIndex);
-            FlushChannelState();
-            DrawFloatUvRectQuad(&box, 1.0f);
-        }
+        DrawBouncedBannerBox(widget, progress);
     }
 
     progress = 30.0f * widget->field60;
@@ -330,14 +329,14 @@ void DrawChampionCourseIntro(LevelData *level) {
         DrawTextScaledAbout(pair, (char *) *(s32 *) ((u8 *) g_characterNameTable[lang] + rank1 * 4), -1,
                     1.2f * weights[0], (f32) aHalf, 418.0f, 18.0f);
 
-        aHalf = g_characterNameplateHalfWidths[rank2][0];
-        bHalf = g_characterNameplateHalfWidths[rank2][1];
+        aHalf = g_characterNameplateHalfWidths[params->players[1].id][0];
+        bHalf = g_characterNameplateHalfWidths[params->players[1].id][1];
         sum = aHalf + bHalf;
         pair[0] = (f32) sum;
         pair[1] = 428.0f;
         lang = GetLanguage();
-        aHalf = g_characterNameplateHalfWidths[rank2][0];
-        DrawTextScaledAbout(pair, (char *) *(s32 *) ((u8 *) g_characterNameTable[lang] + rank2 * 4), -1,
+        aHalf = g_characterNameplateHalfWidths[params->players[1].id][0];
+        DrawTextScaledAbout(pair, (char *) *(s32 *) ((u8 *) g_characterNameTable[lang] + params->players[1].id * 4), -1,
                     1.2f * weights[0], (f32) aHalf, 418.0f, 18.0f);
     }
 
