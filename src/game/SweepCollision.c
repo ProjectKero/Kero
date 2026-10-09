@@ -566,7 +566,7 @@ s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
 /**
  * @note Address: 0x800B7328
  * @note Size: 0x3A0
- * @note Match: 94.94% (fuzzy)
+ * @note Match: 99.78% (fuzzy)
  *
  * Whether a sweep from `from` to `to`, `radius` thick, touches any node near
  * `self`. The nodes whose bounds overlap `self`'s own box (padded by
@@ -579,25 +579,24 @@ s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
  * within its scaled shape radius plus `radius`) or a capsule
  * (TestSegmentVsCapsuleNode). The first node touched goes to `hitNode`.
  *
- * NonMatching: register numbering (retail keeps self, hitNode, from and to in
- * r25-r28 in that order).
+ * NonMatching: retail keeps the query padding in f3 and the position in
+ * f4 while building the query box (ours the other way round).
  */
 s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 radius) {
     SweepQueryContext sweep;
     Mtx44 mtx;
-    f32 boxMax[3];
-    f32 boxMin[3];
+    f32 box[2][3];
     Actor *node;
     ShapeRecord *mesh;
 
-    boxMin[0] = self->pos.x + self->extentMin.x - kCollisionQueryPad;
-    boxMin[1] = self->pos.y + self->extentMin.y - kCollisionQueryPad;
-    boxMin[2] = self->pos.z + self->extentMin.z - kCollisionQueryPad;
-    boxMax[0] = self->pos.x + self->extentMax.x + kCollisionQueryPad;
-    boxMax[1] = self->pos.y + self->extentMax.y + kCollisionQueryPad;
-    boxMax[2] = self->pos.z + self->extentMax.z + kCollisionQueryPad;
+    box[0][0] = self->pos.x + self->extentMin.x - kCollisionQueryPad;
+    box[0][1] = self->pos.y + self->extentMin.y - kCollisionQueryPad;
+    box[0][2] = self->pos.z + self->extentMin.z - kCollisionQueryPad;
+    box[1][0] = self->pos.x + self->extentMax.x + kCollisionQueryPad;
+    box[1][1] = self->pos.y + self->extentMax.y + kCollisionQueryPad;
+    box[1][2] = self->pos.z + self->extentMax.z + kCollisionQueryPad;
 
-    node = QueryCollisionTreeRange(g_scene->poolNodeListHead, boxMin, boxMax, 4);
+    node = QueryCollisionTreeRange(g_scene->poolNodeListHead, box[0], box[1], 4);
     if (node == NULL) {
         return 0;
     }
@@ -1633,7 +1632,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
 /**
  * @note Address: 0x800B5268
  * @note Size: 0x40C
- * @note Match: 91.05% (fuzzy)
+ * @note Match: 92.65% (fuzzy)
  *
  * The per-actor collision-resolution driver: queries game/QueryCollisionTreeRange.c's
  * octree ONCE for every node overlapping `self`'s own AABB (`self`'s position
@@ -1728,7 +1727,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     f32 sentinel;
     Actor *selfRec = (Actor *) self;
     Vec *otherRec = other;
-    f32 qMin[3], qMax[3];
+    f32 box[2][3];
     SweepQueryContext sweep;
     void *head;
     u8 initScratch[0x40];
@@ -1744,14 +1743,14 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     f32 *contact;
     u32 skipMask;
 
-    qMin[0] = selfRec->pos.x + selfRec->extentMin.x - kCollisionQueryPad;
-    qMin[1] = selfRec->pos.y + selfRec->extentMin.y - kCollisionQueryPad;
-    qMin[2] = selfRec->pos.z + selfRec->extentMin.z - kCollisionQueryPad;
-    qMax[0] = selfRec->pos.x + selfRec->extentMax.x + kCollisionQueryPad;
-    qMax[1] = selfRec->pos.y + selfRec->extentMax.y + kCollisionQueryPad;
-    qMax[2] = selfRec->pos.z + selfRec->extentMax.z + kCollisionQueryPad;
+    box[0][0] = selfRec->pos.x + selfRec->extentMin.x - kCollisionQueryPad;
+    box[0][1] = selfRec->pos.y + selfRec->extentMin.y - kCollisionQueryPad;
+    box[0][2] = selfRec->pos.z + selfRec->extentMin.z - kCollisionQueryPad;
+    box[1][0] = selfRec->pos.x + selfRec->extentMax.x + kCollisionQueryPad;
+    box[1][1] = selfRec->pos.y + selfRec->extentMax.y + kCollisionQueryPad;
+    box[1][2] = selfRec->pos.z + selfRec->extentMax.z + kCollisionQueryPad;
 
-    head = QueryCollisionTreeRange(g_scene->poolNodeListHead, qMin, qMax, 4);
+    head = QueryCollisionTreeRange(g_scene->poolNodeListHead, box[0], box[1], 4);
     if (head == NULL) {
         return 0;
     }
@@ -1927,7 +1926,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
 /**
  * @note Address: 0x800B504C
  * @note Size: 0x21C
- * @note Match: 94.03% (fuzzy)
+ * @note Match: 96.44% (fuzzy)
  *
  * Adjacent to the previously-unclaimed 33-function cluster. Queries
  * game/QueryCollisionTreeRange.c's octree AABB range search around `pos` (a `radius`-
@@ -1962,25 +1961,24 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
  * Each sign test reads the float's raw bit pattern as `s32`
  * (`*(s32 *) &x < 0`), which compiles to retail's integer `cmpwi`.
  *
- * NonMatching: retail keeps `outNode` in r31 and `outValue` in r30 (ours
- * the other way round), builds the address of `qMax` through r0 and
- * stores the query box in a different order.
+ * NonMatching: retail stores the query box's minimum heights before its
+ * maximum ones and numbers the floating-point temporaries differently.
  */
 s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outNode, f32 radius) {
     f32 *pos = (f32 *) arg1;
-    f32 qMax[3], qMin[3];
+    f32 box[2][3];
     void *list;
     f32 best;
     f32 bestValue;
 
-    qMin[0] = pos[0] - radius;
-    qMax[0] = pos[0] + radius;
-    qMin[1] = (pos[1] - radius) - kSteppableQueryPadY;
-    qMax[1] = kSteppableQueryPadY + (pos[1] + radius);
-    qMin[2] = pos[2] - radius;
-    qMax[2] = pos[2] + radius;
+    box[0][0] = pos[0] - radius;
+    box[1][0] = pos[0] + radius;
+    box[0][1] = (pos[1] - radius) - kSteppableQueryPadY;
+    box[1][1] = kSteppableQueryPadY + (pos[1] + radius);
+    box[0][2] = pos[2] - radius;
+    box[1][2] = pos[2] + radius;
 
-    list = QueryCollisionTreeRange(g_scene->poolNodeListHead, qMin, qMax, 0x104);
+    list = QueryCollisionTreeRange(g_scene->poolNodeListHead, box[0], box[1], 0x104);
     if (list == NULL) {
         return 0;
     }
