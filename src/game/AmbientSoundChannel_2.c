@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/SfxBank.h"
+#include "game/AssetTables.h"
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannelState.h"
 #include "game/LoadDvdAssetEntry.h"

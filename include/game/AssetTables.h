@@ -1,0 +1,86 @@
+#ifndef GAME_ASSETTABLES_H
+#define GAME_ASSETTABLES_H
+
+#include <dolphin/types.h>
+#include "game/SongBank.h"
+
+/* The game's asset tables (game/AssetTables.c): the files each game state,
+ * course, model, sound bank, music track, movie and demo loads. */
+
+/* A model file and the render-slot key it is registered under;
+ * SpawnSceneModel(mgr, &asset->msfPath, asset->name) spawns it. */
+typedef struct ModelAsset {
+    char *msfPath;
+    char *name;
+} ModelAsset;
+
+typedef struct ScaledModelAsset {
+    char *msfPath;
+    char *name;
+    f32 scale;
+} ScaledModelAsset;
+
+/* A sound-effect bank: its id and its "xxx.sfx" file. The v*.sfx entries
+ * are per-character voice banks. */
+typedef struct SfxBankEntry {
+    s32 id;
+    char *path;
+} SfxBankEntry;
+
+/* One music track. `flags` is passed to RequestMusicStreamStart: bit 0 ->
+ * rateFlagLow, bit 1 -> rateSelect. */
+typedef struct MusicTrackEntry {
+    s32 flags;
+    char *filename;
+} MusicTrackEntry;
+
+/* DVD asset path (format string) per game state or course; NULL where a
+ * slot is unused. States pass &g_stateAssetTable[i] to LoadStateScene, and
+ * OpRequestGameStateTransition only allows a slot that is non-NULL. */
+extern char *g_stateAssetTable[52];
+
+/* DVD asset path slots. Loaders take the slot's address; a %s is replaced
+ * with the language suffix. */
+extern char *g_commTexCatPath;
+extern char *g_gameTexCatPath;
+extern char *g_titleCatPath;
+extern char *g_modeSelCatPath;
+extern char *g_mapSelCatPath;
+extern char *g_awardTexCatPath;
+extern char *g_loadTexCatPath;
+extern char *g_saveTexCatPath;
+
+/* The Champion course intro's texture catalogue for each planet
+ * ("g_intro%s.cat" and on; [5] is NULL), chosen by InitLevelState from the
+ * course index, and [6] "n_intro%s.cat", the loading screen's. */
+extern char *g_courseIntroCatPaths[7];
+
+/* One catalog path per planet variant. */
+extern char *g_planetVariantCatalogPaths[5];
+
+/* Course select: the planet models, by course kind. */
+extern ScaledModelAsset g_courseSelectModels[6];
+/* Course gimmick models ("g_<name>.msf"). */
+extern ModelAsset g_gimmickModels[23];
+/* Character models ("a_<code>.msf"), selected through g_characterModelParts. */
+extern ModelAsset g_characterModels[23];
+/* The frog model of each preset. */
+extern ModelAsset g_playerModelPresets[15];
+/* Course entity models, by entity kind - 1. */
+extern ModelAsset g_courseEntityModels[16];
+
+extern char *g_catapultMsfPath;
+extern char *g_gashpongMsfPath;
+extern char *g_handMsfPath;
+extern char *g_songsPackPath;
+
+extern SfxBankEntry g_sfxBanks[24];
+extern SongBankSourceEntry g_songBankSources[16];
+extern MusicTrackEntry g_musicTracks[76];
+/* The movie files, by movie index. */
+extern char *g_moviePaths[32];
+/* The demo archives ("demo0.cat" and on), one per stage, with a terminating NULL. */
+extern char *g_demoCatPaths[24];
+extern u16 g_scriptButtonMasks[12];
+
+#endif

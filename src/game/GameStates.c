@@ -61,7 +61,6 @@
 #include "game/BottleCapState_2.h"
 #include "game/PicwickState_2.h"
 #include "game/VsSetupState.h"
-#include "game/FadeColors.h"
 #include "game/GameBoot.h"
 #include "game/ThrowResult.h"
 #include "game/ActorTrails.h"

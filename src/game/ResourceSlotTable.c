@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ResourceSlotTable.h"
 #include "game/TextureCatalog.h"
-#include "game/DvdAssetPaths.h"
+#include "game/AssetTables.h"
 #include "doom/z_zone.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/TexBindingCacheAlloc.h"

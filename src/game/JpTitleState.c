@@ -14,7 +14,6 @@
 #include "game/WidgetRecord.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/Color4f.h"
-#include "game/FadeColors.h"
 #include "game/ChampionLevel.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/ForwardToGetSoundModeByte.h"
@@ -41,12 +40,11 @@
 #include "game/MathConstants.h"
 #include "game/Scene.h"
 #include "doom/z_zone.h"
-#include "game/DvdAssetPaths.h"
+#include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/game.h"
 #include "game/TextureCacheFade.h"
-#include "game/sweep_data/sweep_data_80143640.h"
 #include "game/LoadLevelThread.h"
 
 JpTitleState *g_jpTitleState;
@@ -69,12 +67,14 @@ static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
 
 /* The three menu lines' text. */
 char *g_jpTitleMenuTexts[3] = {
-    /* ケロフチャンピオンをめざすモードです。（ひとりよう） */
+    /* ケロフチャンピオンをめざすモードです。
+（ひとりよう） */
     "\x83\x50\x83\x8D\x83\x74\x83\x60\x83\x83\x83\x93\x83\x73"
     "\x83\x49\x83\x93\x82\xF0\x82\xDF\x82\xB4\x82\xB7\x83\x82"
     "\x81\x5B\x83\x68\x82\xC5\x82\xB7\x81\x42\x0D\x81\x69\x82\xD0"
     "\x82\xC6\x82\xE8\x82\xE6\x82\xA4\x81\x6A",
-    /* キャラクターをえらんで対戦します。（ひとり～４にんよう） */
+    /* キャラクターをえらんで対戦します。
+（ひとり～４にんよう） */
     "\x83\x4C\x83\x83\x83\x89\x83\x4E\x83\x5E\x81\x5B\x82\xF0"
     "\x82\xA6\x82\xE7\x82\xF1\x82\xC5\x91\xCE\x90\xED\x82\xB5"
     "\x82\xDC\x82\xB7\x81\x42\x0D\x81\x69\x82\xD0\x82\xC6\x82\xE8"

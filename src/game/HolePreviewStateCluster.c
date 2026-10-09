@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/main.h"
-#include "game/StateAssetTable.h"
+#include "game/AssetTables.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"

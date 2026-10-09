@@ -58,7 +58,7 @@
 #include "game/PlayUISound.h"
 #include "game/MusicTracks.h"
 #include "game/FrontEnd.h"
-#include "game/StateAssetTable.h"
+#include "game/AssetTables.h"
 #include "game/WorldHub.h"
 #include "game/ComboScoreTable.h"
 #include "game/ParticleTemplate.h"
@@ -3878,7 +3878,6 @@ void SetIndirectFloatField0x38(KeroFiber *unused, void *endRaw) {
     *(f32 *) (*(u8 **) (end - 8) + 0x38) = *(f32 *) (end - 4);
 }
 
-extern u16 g_scriptButtonMasks[12];
 
 /**
  * @note Address: 0x80029A40

@@ -24,8 +24,7 @@
 
 #define PLANET_SELECT_FIRST_ACTOR 5
 #define PLANET_SELECT_PLANET_COUNT 5
-#include "game/DvdAssetPaths.h"
-#include "game/StateAssetTable.h"
+#include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/GameState.h"
@@ -58,7 +57,6 @@
 #include "game/SaveSlotState.h"
 #include "game/LanguageStringTables.h"
 #include "game/TextureCacheFade.h"
-#include "game/FadeColors.h"
 #include "game/DolphinRuntimeState.h"
 
 static const Color4f kGroupBColor = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -203,7 +201,7 @@ void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt) {
  * PlanetSelectConfirmPhase's own SetScreenFadeOverlayThresholds setup call - CONFIRMED
  * via direct DOL byte read: kPlanetSelectFadeColorStart = {0,0,0,0}, kPlanetSelectFadeColorEnd =
  * {0,0,0,0x3F800000(1.0f)} - the exact same shape as
- * game/FrontEndAwaitSaveSlotSelectLoad.c's own kFrontEndFadeColorStart/kFrontEndFadeColorEndAndWaits pair
+ * game/FrontEnd.c's StartBootFinalLoadFade colors
  * for the SAME SetScreenFadeOverlayThresholds(overlay, 2, ...) "kind 2 = non-visual completion
  * gate" call. */
 

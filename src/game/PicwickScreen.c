@@ -32,7 +32,7 @@
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
 #include "game/LocalizedText.h"
-#include "game/StateAssetTable.h"
+#include "game/AssetTables.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/SetIndirectWord.h"
 #include "game/DvdReadMode.h"
@@ -44,7 +44,6 @@
 #include "game/SceneCamera.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SceneViewCameras.h"
-#include "game/FadeColors.h"
 #include "game/ChampionLevel.h"
 #include "game/Color4f.h"
 

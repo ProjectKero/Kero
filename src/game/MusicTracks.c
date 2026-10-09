@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/MusicTracks.h"
 #include "game/SoundSystem.h"
-#include "game/MusicTrackTable.h"
+#include "game/AssetTables.h"
 
 /**
  * @note Address: 0x800CC418
@@ -9,7 +9,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Looks up `g_musicTracks[value]`'s own `filename` field (the 76-track
- * music table, see include/game/MusicTrackTable.h) and forwards it to
+ * music table, see game/AssetTables.c) and forwards it to
  * the real no-op PreloadMusicFile. Was previously unclaimed, address-
  * contiguous right before this file's own function below; confirmed 1
  * real caller (game/KeroNatives_8002ABA8.c), passing a

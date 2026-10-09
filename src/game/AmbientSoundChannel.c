@@ -2,7 +2,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/AmbientSoundChannelState.h"
 #include "game/SoundSystem.h"
-#include "game/DvdAssetPaths.h"
+#include "game/AssetTables.h"
 #include "game/SongBank.h"
 #include "game/LoadDvdAssetEntry.h"
 
@@ -97,7 +97,6 @@ void SetAmbientSoundChannel(s32 unused, s32 channelPlusOne) {
 /* 16 consecutive 8-byte metadata records read alongside songs.pack's own
  * offset table (1 per song) - real per-field meaning not confirmed, see
  * game/SongBank.h's own top comment. */
-extern SongBankSourceEntry g_songBankSources[0x10];
 
 /**
  * @note Address: 0x800CBB88

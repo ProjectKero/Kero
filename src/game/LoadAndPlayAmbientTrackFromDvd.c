@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/SfxBank.h"
+#include "game/AssetTables.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/AmbientSoundChannelState.h"
 #include "game/StopAmbientTrack.h"

@@ -36,7 +36,6 @@
 #include "game/ScreenFade.h"
 #include "game/StopCardWorkerThread.h"
 #include "game/ScreenFadeOverlay.h"
-#include "game/FadeColors.h"
 #include "game/Color4f.h"
 
 
@@ -53,8 +52,7 @@
 #include "game/MathConstants.h"
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/DvdAssetPaths.h"
-#include "game/StateAssetTable.h"
+#include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/game.h"

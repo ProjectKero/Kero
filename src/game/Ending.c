@@ -17,7 +17,7 @@
 #include "game/EndingState.h"
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
-#include "game/StateAssetTable.h"
+#include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "doom/z_zone.h"

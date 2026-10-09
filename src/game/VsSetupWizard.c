@@ -39,7 +39,7 @@
 #include <dolphin/pad.h>
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/StateAssetTable.h"
+#include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
 #include "game/CatalogDisplay.h"
 #include "game/LayoutCatalogDisplay.h"

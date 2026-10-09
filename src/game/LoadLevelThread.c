@@ -25,12 +25,10 @@
 #include "game/ChampionDraw.h"
 #include "game/Scene.h"
 #include "game/LoadLevelThread.h"
-#include "game/ModelAsset.h"
+#include "game/AssetTables.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ResolvedCourseHandle.h"
-#include "game/SfxBank.h"
 #include "game/ActorTreeOps.h"
-#include "game/StateAssetTable.h"
 #include "game/StopAmbientTrack.h"
 
 

@@ -26,7 +26,7 @@
 #include "game/RenderSlotPose.h"
 #include "game/WorldHub.h"
 #include "game/LanguageStringTables.h"
-#include "game/MusicTrackTable.h"
+#include "game/AssetTables.h"
 #include "game/ComboScoreTable.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"

@@ -9,8 +9,6 @@
 #include "game/GetCardWorkerResult.h"
 #include "game/GetConfigFields0x38To0x64.h"
 
-extern char kRibbitKingSaveMagic2[11]; /* "RibbitKing\0" - a 3rd copy of the same literal-pool string as game/sweep_data/sweep_data_80143640.c's own kRibbitKingSaveMagic (0x8014C8D8) and kStrRibbitKing2 (0x8014C88C) */
-
 /**
  * @note Address: 0x80005724
  * @note Size: 0x29C
@@ -137,7 +135,7 @@ void UpdateCardBootLoad(BootCardState *cardState) {
 
     case 4:
         for (i = 0; i < cardState->recordCount; i++) {
-            if (strcmp(cardState->records[i].stat.fileName, kRibbitKingSaveMagic2) == 0) {
+            if (strcmp(cardState->records[i].stat.fileName, "RibbitKing") == 0) {
                 break;
             }
         }

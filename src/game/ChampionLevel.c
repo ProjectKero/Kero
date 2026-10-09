@@ -12,7 +12,6 @@
 #include "game/GameSystem_2.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
-#include "game/FadeColors.h"
 #include "game/ChampionLevel.h"
 #include "game/FrontEnd.h"
 #include "game/ForwardToGetSoundModeByte.h"
@@ -61,12 +60,10 @@
 #include "game/ActorTreeOps.h"
 #include "game/LevelTransitionParams.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/ModelAsset.h"
+#include "game/AssetTables.h"
 #include "game/GimmickPartOwner.h"
-#include "game/DvdAssetPaths.h"
 #include "game/SaveSlotState.h"
 #include "game/SetAnimChannelNodeFlag.h"
-#include "game/sweep_data/sweep_data_80143640.h"
 #include "game/LoadLevelThread.h"
 
 
@@ -173,6 +170,9 @@
 #include "game/WorkerThread.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/SetTaskManagerSlot.h"
+
+static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
+static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
 
 /* fn_800A0C2C/fn_800A0BF0 are now IDENTIFIED (game/WorkerThread.c:
  * CreateWorkerThread/ResumeWorkerThread) - real signatures are
@@ -1729,7 +1729,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
         SpawnCompanionFrog(&rec->frogs[2], g_currentSaveSlot->partyFrogs[2]);
     }
 
-    if ((rec->catapult = SpawnSceneModel(g_scene, &g_catapultMsfPath, kStrCapapult)) != NULL) {
+    if ((rec->catapult = SpawnSceneModel(g_scene, &g_catapultMsfPath, "capapult")) != NULL) {
         actor = rec->catapult;
         actor->pos = level->startPos;
         actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_MARKER) | 0x40;
@@ -4821,7 +4821,7 @@ void FinishChampionLevelLoad(LevelData *level) {
 /* CONFIRMED via direct DOL byte read (.data:0x80167518, 7 consecutive
  * big-endian u32 words): {0x8014395c, 0x8014396c, 0x8014397c, 0x8014398c,
  * 0x8014399c, 0x0, 0x801439ac} - 6 real pointers into the same
- * 0x80143xxx code/data region as kFadeColorBlackOpaque/kFadeColorBlackTransparent's fade colors, plus
+ * 0x80143xxx code/data region as its fade colors, plus
  * one NULL slot (index 5). g_stateAssetTable (g_stateAssetTable, read the same
  * way) is ALSO an array of pointers into that same address range - so
  * this is structurally the SAME kind of pointer table as its immediate
@@ -4920,8 +4920,8 @@ void InitLevelState(void) {
     level->workerThread = CreateWorkerThread(level);
     ResumeWorkerThread(level);
 
-    colorStart.c = kFadeColorBlackOpaque;
-    colorEnd.c = kFadeColorBlackTransparent;
+    colorStart.c = kFadeInStart;
+    colorEnd.c = kFadeInEnd;
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
 
     g_screenFadeOverlay.flags |= 1;

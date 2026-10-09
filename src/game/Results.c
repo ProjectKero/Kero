@@ -87,15 +87,12 @@
 #include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include <dolphin/types.h>
-#include "game/ModelAsset.h"
+#include "game/AssetTables.h"
 #include "game/SetAnimChannelNodeFlag.h"
 #include "game/ActorTreeOps.h"
 #include "game/DolphinRuntimeState.h"
 
 
-#include "game/SfxBank.h"
-#include "game/DvdAssetPaths.h"
-#include "game/StateAssetTable.h"
 #include "game/DvdReadMode.h"
 #include "game/GameSystem.h"
 #include "game/GameSystem_2.h"

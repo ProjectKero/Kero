@@ -48,7 +48,7 @@
 #include "game/PlayUISound.h"
 #include "doom/z_zone.h"
 #include <string.h>
-#include "game/DvdAssetPaths.h"
+#include "game/AssetTables.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/TextureCacheFade.h"
 #include "game/ChampionLevel.h"
@@ -80,7 +80,6 @@
 #include "game/BottleCapState_2.h"
 #include "game/PicwickState_2.h"
 #include "game/VsSetupState.h"
-#include "game/FadeColors.h"
 #include "game/GameBoot.h"
 #include "game/ThrowResult.h"
 #include "game/ActorTrails.h"
@@ -123,7 +122,6 @@ extern u32 g_playerRingColors[8];
 
 
 
-extern void *g_planetVariantCatalogPaths[5]; /* one catalog path per variant */
 
 /* One ring: it grows from nothing at `phase` 0 to 96 across at 1, staying
  * opaque for the first three quarters of that and fading out over the rest. */

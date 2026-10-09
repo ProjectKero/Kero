@@ -41,11 +41,10 @@
 
 #include "game/LevelTransitionParams.h"
 #include "game/SaveSlotState.h"
-#include "game/StateAssetTable.h"
+#include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/game.h"
-#include "game/FadeColors.h"
 #include "game/ChampionLevel.h"
 #include "game/Color4f.h"
 

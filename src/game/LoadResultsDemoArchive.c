@@ -4,7 +4,7 @@
 #include "game/AllocActorSlot.h"
 #include "game/AnimSkeleton.h"
 #include "game/PersistentGameState.h"
-#include "game/DvdAssetPaths.h"
+#include "game/AssetTables.h"
 #include "game/GetStreamBufferLimit.h"
 #include "game/InflateBuffer.h"
 #include "game/ActorTreeOps.h"

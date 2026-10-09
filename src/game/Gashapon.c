@@ -44,8 +44,7 @@
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/game.h"
-#include "game/DvdAssetPaths.h"
-#include "game/StateAssetTable.h"
+#include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/ConfigurePadRepeatState.h"

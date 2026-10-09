@@ -92,9 +92,7 @@
 #include "game/ChampionDraw.h"
 #include "game/StopAmbientTrack.h"
 #include "doom/z_zone.h"
-#include "game/ModelAsset.h"
-#include "game/DvdAssetPaths.h"
-#include "game/StateAssetTable.h"
+#include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
 #include <dolphin/mtx.h>
 #include "game/SetTaskManagerSlot.h"

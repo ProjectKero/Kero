@@ -39,7 +39,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/DrawColoredQuadAtCorners.h"
 #include "game/SaveSlotState.h"
-#include "game/StateAssetTable.h"
+#include "game/AssetTables.h"
 #include "game/StoreFontAtlasFieldGlobal.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
@@ -53,7 +53,6 @@
 #include "game/game.h"
 #include "game/SceneCamera.h"
 #include "game/SceneViewCameras.h"
-#include "game/FadeColors.h"
 #include "game/ChampionLevel.h"
 #include "game/Color4f.h"
 #include "game/MathConstants.h"

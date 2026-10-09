@@ -3,7 +3,6 @@
 #include "game/AlignedMtx44.h"
 #include "game/BottleCapGallery.h"
 #include "game/Color4f.h"
-#include "game/FadeColors.h"
 #include "game/ChampionLevel.h"
 #include "game/FadeState.h"
 #include "game/GameState.h"
@@ -45,7 +44,7 @@
 #include "game/FrontEndState.h"
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/StateAssetTable.h"
+#include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/ConfigurePadRepeatState.h"

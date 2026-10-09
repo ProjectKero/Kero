@@ -1,5 +1,4 @@
 #include <dolphin/types.h>
-#include "game/sweep_data/sweep_data_80143640.h"
 #include "game/LoadLevelThread.h"
 #include "game/main.h"
 #include "game/CatalogDisplay.h"
@@ -22,7 +21,7 @@
 #include "game/InitDrawItemRecord.h"
 #include "game/TexBindingCacheAlloc.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/DvdAssetPaths.h"
+#include "game/AssetTables.h"
 #include "game/MathConstants.h"
 #include "game/AlignedMtx44.h"
 
