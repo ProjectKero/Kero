@@ -1106,77 +1106,30 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
 /**
  * @note Address: 0x8005B898
  * @note Size: 0x249C
- * @note Match: 91.24% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * The Picwick screen's (game state 4, see GAME_STATE_PICWICK in
- * include/game/GameState.h - the hub-world companion character
- * "Basket-kun"/"Picwick", a 3-tab FROGS/ITEMS/OPTIONS management menu)
- * real per-catch-up-frame state machine. Found via a fresh full-blob
- * candidate sweep (tools/m2c_sweep.py's find_candidates(), which lists
- * every STT_FUNC symbol living in dtk's auto_*.o passthrough objects -
- * i.e. every function with genuinely zero Object() claim) ranked by size
- * - the winner, 9372 bytes (~2340 instructions), the largest remaining
- * unclaimed function in the game at the time.
- *
- * game/PicwickState_2.c's `UpdatePicwickState` confirms the call chain: it
- * forwards to `UpdatePicwickScreenFrame(g_picwickState, arg)` (game/UpdatePicwickScreenFrame.c, now
- * decompiled - the real outer per-catch-up-frame pad-polling loop), which
- * in turn calls `fn_8005B898(ctx, ctx->pad0)` once per frame - this
- * function. `pad` is therefore always player 0's own cached PadSlot
- * (refreshed once per frame by the outer loop, matching
- * game/ShopMenuGrid.c's identical "player 0 uses the cached g_padStatus"
- * convention).
- *
- * Dispatches on `state`'s own mode byte (+0x7DF, set to 1 by
- * game/PicwickState.c's InitPicwickState) through the SAME real
- * 7-way switch: mode 0 is idle (jump target is literally this function's own
- * shared "do nothing, return" tail - confirmed via the jump table's own
- * `fn_8005B898 + 0x247C` entry landing exactly on that block), mode 1 is
- * the top-level tab bar (PAD_BUTTON_LEFT/RIGHT move a 0-2 tab highlight
- * cursor at +0x7DE, PAD_BUTTON_A commits it into the active tab byte at
- * +0x7DD, PAD_BUTTON_DOWN drills into whichever tab is committed: 0 =
- * FROGS -> mode 4, 1 = ITEMS -> mode 2 or 3, 2 = OPTIONS -> mode 6), modes
- * 2/3 are the ITEMS tab's browsing/pick-and-place sub-modes (a "pick an
- * item into a loadout" list-shift over `saveSlot`'s own +0x19/+0x1A/+0x1E
- * per-category counters - the SAME fields include/game/SaveSlotState.h's
- * own header comment already documents as "per-category Shop
- * item-collection counters"), modes 4/5 are the FROGS tab's equivalent
- * pick/browse sub-modes, and mode 6 is the OPTIONS tab - its own inner
- * switch on a 0-4 row cursor (+0x7E5) is independently confirmed via
- * game/OptionsMenu.c's `UpdateSoundOptionsMenu`, which edits the SAME
- * fields with the SAME row order (0 = stereo/mono via `ForwardOneArgToSetSoundModeByte`,
- * toggling `saveSlot+0x3E` bit 0; 1 = BGM volume 0-3 at `saveSlot+0xB6`
- * via SetBgmVolume; 2 = SE volume 0-3 at `saveSlot+0xB7` via
- * SetSeVolume; 3 = a 2nd on/off toggle at `saveSlot+0x3E` bit 2,
- * matching include/game/GameSettings.h's own "likely Vibration" note; 4 =
- * a 0-2 setting at `saveSlot+0xC8`, i.e. Controller Type) - this function
- * edits the live save-slot fields directly rather than going through
- * UpdateSoundOptionsMenu's own buffered copies in FrontEndState, so it's a
- * separate, simpler settings editor embedded in Picwick's own OPTIONS tab
- * rather than a literal call into that other menu.
- *
- * Every mode shares the same PAD_BUTTON_B handling: play sound 0x188, set
- * mode 0 (idle), and request a transition back to whichever screen we
- * came from - GAME_STATE_SHOP if `g_picwickFromShop` (set by
- * game/ShopMenuGrid.c when it sent us here) is non-zero, else
- * GAME_STATE_WORLD_HUB. Every mode also gates ALL of its own input
- * handling behind `xHeld` (+0x7DC, recomputed fresh every mode from
- * `pad->held & PAD_BUTTON_X`) - the exact same "holding X suppresses menu
- * input" idiom game/OptionsMenu.c's own `menuState->xHeld` already
- * documents.
- *
- * Moving the cursor retargets cursorX/cursorY with a rate of 0.4; a
- * snap sets current and target together.
- *
- * The list-editing handlers re-read the cursor and count fields from
- * `state` at each use rather than caching them, as retail does.
- *
- * NonMatching: register numbering and scheduling inside the larger modes.
+ * The Picwick screen's per-frame input handling (game state 4), called by
+ * UpdatePicwickScreenFrame with player 0's pad. The stick repeats as
+ * d-pad presses, then the mode runs:
+ *  - 0: idle;
+ *  - 1: the tab bar - LEFT/RIGHT move the tab cursor, A opens the tab
+ *    under it, DOWN enters the open tab (FROGS -> 4, ITEMS -> 2 or 3,
+ *    OPTIONS -> 6);
+ *  - 2/3: the ITEMS tab's stock and item grid - A unstocks or stocks an
+ *    item;
+ *  - 4/5: the FROGS tab's party and frog grid - A takes a frog out of or
+ *    into the party (a frog joins only when grown past 2);
+ *  - 6: the OPTIONS tab - sound mode, BGM and SE volume, the second
+ *    toggle and the controller type, edited in the save slot directly.
+ * In every mode except idle, B leaves for the shop (when the shop opened
+ * the screen) or the world hub, and holding X shows the selection window
+ * and ignores the other buttons. Moving the cursor retargets cursorX and
+ * cursorY at a rate of 0.4.
  */
 void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
     u32 held;
     SaveSlotData *saveSlot;
-    s32 inputBits;
+    u32 inputBits;
     s8 stickX, stickY;
     u8 mode;
 
@@ -1189,12 +1142,12 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         if (state->stickRepeatX == 0) {
             inputBits |= PAD_BUTTON_LEFT;
         }
-        state->stickRepeatX = stickX + state->stickRepeatX + 0x1E;
+        state->stickRepeatX += stickX + 0x1E;
     } else if (stickX > 0x1E) {
         if (state->stickRepeatX == 0) {
             inputBits |= PAD_BUTTON_RIGHT;
         }
-        state->stickRepeatX = (stickX + state->stickRepeatX) - 0x1E;
+        state->stickRepeatX += stickX - 0x1E;
     } else {
         state->stickRepeatX = 0;
     }
@@ -1204,12 +1157,12 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         if (state->stickRepeatY == 0) {
             inputBits |= PAD_BUTTON_DOWN;
         }
-        state->stickRepeatY = stickY + state->stickRepeatY + 0x1E;
+        state->stickRepeatY += stickY + 0x1E;
     } else if (stickY > 0x1E) {
         if (state->stickRepeatY == 0) {
             inputBits |= PAD_BUTTON_UP;
         }
-        state->stickRepeatY = (stickY + state->stickRepeatY) - 0x1E;
+        state->stickRepeatY += stickY - 0x1E;
     } else {
         state->stickRepeatY = 0;
     }
@@ -1245,8 +1198,8 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_SHOP;
                 } else {
-                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                 }
                 return;
             }
@@ -1299,18 +1252,10 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 PlayUISound(0x184);
                 return;
             }
-            /* state->0x7DE is NOT cached across these reads - real disasm
-             * shows retail re-reads it fresh (a plain `lbz`) at every use
-             * after the decrement/increment writeback, rather than reusing
-             * the already-computed new index value from a register (the
-             * same "retail re-reads a field fresh instead of caching it"
-             * pattern already confirmed repeatedly elsewhere in this file -
-             * here pushed one level further: not just a pointer, the plain
-             * scalar index itself is never kept in a local across 2+ uses). */
             if (inputBits & PAD_BUTTON_LEFT) {
                 if (state->tabCursor != 0) {
                     f32 rate = 0.4f;
-                    state->tabCursor = (u8) (state->tabCursor - 1);
+                    state->tabCursor--;
                     state->cursorX.target = (f32) (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
                     state->cursorX.rate = rate;
                     state->cursorY.target = (f32) (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
@@ -1323,7 +1268,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_RIGHT) {
                 if (state->tabCursor < 2) {
                     f32 rate = 0.4f;
-                    state->tabCursor = (u8) (state->tabCursor + 1);
+                    state->tabCursor++;
                     state->cursorX.target = (f32) (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
                     state->cursorX.rate = rate;
                     state->cursorY.target = (f32) (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
@@ -1337,58 +1282,50 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         }
         break;
 
-    case 2: /* ITEMS: pick an item from the STOCKED-style list into a loadout */
+    case 2: /* ITEMS: the stock */
         state->selectionWindow = (u8) ((held >> 0xA) & 1);
         if (state->selectionWindow == 0) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
                 state->mode = 0;
                 if (g_picwickFromShop != 0) {
+                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_SHOP;
-                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {
-                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                 }
                 return;
             }
             if (inputBits & PAD_BUTTON_UP) {
-                u8 idx = 1;
                 f32 rate = 0.4f;
                 state->mode = 1;
-                state->tabCursor = idx;
-                state->cursorX.target = (f32) (g_picwickLayout.tabs[idx].x + 0x1A);
+                state->tabCursor = 1;
+                state->cursorX.target = (f32) (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
                 state->cursorX.rate = rate;
-                state->cursorY.target = (f32) (g_picwickLayout.tabs[idx].y + 0x10);
+                state->cursorY.target = (f32) (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
                 state->cursorY.rate = rate;
                 PlayUISound(0x184);
                 return;
             }
             if (inputBits & PAD_BUTTON_DOWN) {
-                s32 idx = state->itemCursor;
                 f32 rate = 0.4f;
                 state->mode = 3;
-                state->cursorX.target = (f32) (g_picwickLayout.items[idx].x + 0x1A);
+                state->cursorX.target = (f32) (g_picwickLayout.items[state->itemCursor].x + 0x1A);
                 state->cursorX.rate = rate;
-                state->cursorY.target = (f32) (g_picwickLayout.items[idx].y + 0x10);
+                state->cursorY.target = (f32) (g_picwickLayout.items[state->itemCursor].y + 0x10);
                 state->cursorY.rate = rate;
-                state->itemScale[idx].target = 1.2f;
-                state->itemScale[idx].rate = 0.3f;
+                state->itemScale[state->itemCursor].target = 1.2f;
+                state->itemScale[state->itemCursor].rate = 0.3f;
                 PlayUISound(0x184);
                 return;
             }
             if (inputBits & PAD_BUTTON_A) {
-                /* Shift saveSlot's own per-item "recently picked" list up by
-                 * 1 (freeing the slot at the current cursor), then place the
-                 * picked item's own {x, y} table position into either the
-                 * "active" record (+0x230/+0x4A0) if it still has stock
-                 * left (saveSlot+idx+0x1E != 0) or the "depleted" record
-                 * (+0x110/+0x380) otherwise, bump its own stock counter
-                 * (capped at 0x63), and re-target the highlight widget to
-                 * either the new list end (no items left) or the current
-                 * cursor's own new item. */
-                int pickedIdx = saveSlot->stockedItems[state->stockCursor] - 1;
+                /* Unstock the item under the cursor: the later stock slots close
+                 * the gap, the item slides back to its grid place (or the slot
+                 * empties when none are held), and its count goes up (to 99). */
                 int cursor;
+                int pickedIdx = saveSlot->stockedItems[state->stockCursor] - 1;
                 u8 stock;
 
                 state->stockCount--;
@@ -1445,7 +1382,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     PlayUISound(0x184);
                 } else if (state->stockCursor >= state->stockCount) {
                     f32 rate = 0.4f;
-                    state->stockCursor = (u8) (state->stockCursor - 1);
+                    state->stockCursor--;
                     state->cursorX.target = (f32) (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
                     state->cursorX.rate = rate;
                     state->cursorY.target = (f32) (g_picwickLayout.stock[state->stockCursor].y + 0x10);
@@ -1457,7 +1394,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_LEFT) {
                 if (state->stockCursor != 0) {
                     f32 rate = 0.4f;
-                    state->stockCursor = (u8) (state->stockCursor - 1);
+                    state->stockCursor--;
                     state->cursorX.target = (f32) (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
                     state->cursorX.rate = rate;
                     state->cursorY.target = (f32) (g_picwickLayout.stock[state->stockCursor].y + 0x10);
@@ -1470,7 +1407,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_RIGHT) {
                 if ((s32) state->stockCursor < (s32) (state->stockCount - 1)) {
                     f32 rate = 0.4f;
-                    state->stockCursor = (u8) (state->stockCursor + 1);
+                    state->stockCursor++;
                     state->cursorX.target = (f32) (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
                     state->cursorX.rate = rate;
                     state->cursorY.target = (f32) (g_picwickLayout.stock[state->stockCursor].y + 0x10);
@@ -1484,31 +1421,24 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         }
         break;
 
-    case 3: /* ITEMS: browse the empty/default list state */
+    case 3: /* ITEMS: the item grid */
         state->selectionWindow = (u8) ((held >> 0xA) & 1);
         if (state->selectionWindow == 0) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
                 state->mode = 0;
                 if (g_picwickFromShop != 0) {
+                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_SHOP;
-                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {
-                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                 }
                 return;
             }
             if ((inputBits & PAD_BUTTON_UP) && state->itemCursor < 5) {
-                /* Reset all 17 ITEMS-list widgets to their neutral origin,
-                 * matching game/PicwickState.c's own "reset a run of
-                 * VsArenaWidget-style records" idiom. Confirmed via real
-                 * disasm (build/GKREB2/obj/game/PicwickMenuGrid.o): the
-                 * guard threshold is 5 (not 0x11 - that was a stale guess),
-                 * and the 17 records live at state+0x5F0 directly (NOT
-                 * +0x100 - that extra base offset was a real bug), 0x10
-                 * bytes apart, compiled as 16 unrolled stores plus a real
-                 * 1-iteration tail loop for the 17th (index 16). */
+                /* Back up to the stock (or the tab bar when nothing is stocked),
+                 * shrinking every item icon back to full size. */
                 int i;
                 f32 origin = 1.0f;
                 f32 rate = 0.4f;
@@ -1528,9 +1458,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     } else {
                         state->mode = 1;
                         state->tabCursor = 1;
-                        state->cursorX.target = (f32) (g_picwickLayout.tabs[1].x + 0x1A);
+                        state->cursorX.target = (f32) (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
                         state->cursorX.rate = rate;
-                        state->cursorY.target = (f32) (g_picwickLayout.tabs[1].y + 0x10);
+                        state->cursorY.target = (f32) (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
                         state->cursorY.rate = rate;
                     }
                 }
@@ -1538,83 +1468,37 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 return;
             }
             if (inputBits & PAD_BUTTON_A) {
-                /* Retail duplicates the "can't pick this item" fail sound
-                 * across 2 SEPARATE call sites - one for idx>0x10, one
-                 * shared by the count>=5/no-stock guard below - rather than
-                 * merging them into one shared trailing call the way a
-                 * natural nested-if would. Confirmed via real disasm
-                 * (a `bl PlayUISound` this file's compiled output was
-                 * missing outright, not just a register/branch-shape
-                 * residual). Matching that exact duplication here.
-                 *
-                 * The 2nd guard is a POSITIVE-sense nested if (success block
-                 * inside `if (count<5 && hasStock)`), not an early-return on
-                 * the failure condition - confirmed via a real ordered-call
-                 * cross-check (build/GKREB2/obj's own linear disasm): the
-                 * compiled `0x178`/`0x17C` PlayUISound call SITES are
-                 * laid out in the OPPOSITE order from a naive early-return
-                 * guard clause (retail emits the SUCCESS block's own 0x178
-                 * call BEFORE the 2nd guard's 0x17C fail call in the
-                 * compiled instruction stream), which only happens when the
-                 * source nests the success path inside a positive `if`
-                 * rather than returning early on the negated condition. */
-                u8 idx = state->itemCursor;
-                s32 count;
-                if (idx > 0x10) {
+                /* Stock the item under the cursor: it slides from its grid
+                 * place into the next stock slot. */
+                if (state->itemCursor > 0x10) {
                     PlayUISound(0x17C);
                     return;
                 }
-                count = state->stockCount;
-                if (count < 5 && saveSlot->itemCounts[idx] != 0) {
-                    /* Neither `count`/`state+0x7E6` NOR `item`/`saveSlot+idx`
-                     * is cached in a pointer local across this block - real
-                     * disasm shows EVERY ONE of the ~8 field stores below
-                     * (plus the item->0x1E decrement) independently re-reads
-                     * state->0x7E6 (or recomputes saveSlot+idx) fresh via
-                     * its own `lbz`, rather than reusing one already-
-                     * computed `rec`/`item` pointer - the same "retail
-                     * re-reads instead of caching" pattern this whole file
-                     * has confirmed repeatedly, here at its most extreme
-                     * (every single field access, not just a handful). */
-                    u16 x = (u16) g_picwickLayout.items[idx].x;
-                    u16 y = g_picwickLayout.items[idx].y;
+                if (state->stockCount < 5 && saveSlot->itemCounts[state->itemCursor] != 0) {
                     f32 rate = 0.4f;
-                    saveSlot->stockedItems[state->stockCount] = idx + 1;
-                    saveSlot->itemCounts[idx] = (u8) (saveSlot->itemCounts[idx] - 1);
-                    state->stockX[state->stockCount].current = state->stockX[state->stockCount].target = (f32) x;
-                    state->stockY[state->stockCount].current = state->stockY[state->stockCount].target = (f32) y;
-                    state->stockX[state->stockCount].target = (f32) g_picwickLayout.items[state->stockCount].x;
+                    saveSlot->stockedItems[state->stockCount] = state->itemCursor + 1;
+                    saveSlot->itemCounts[state->itemCursor]--;
+                    state->stockX[state->stockCount].current = state->stockX[state->stockCount].target = (f32) g_picwickLayout.items[state->itemCursor].x;
+                    state->stockY[state->stockCount].current = state->stockY[state->stockCount].target = (f32) g_picwickLayout.items[state->itemCursor].y;
+                    state->stockX[state->stockCount].target = (f32) g_picwickLayout.stock[state->stockCount].x;
                     state->stockX[state->stockCount].rate = rate;
-                    state->stockY[state->stockCount].target = (f32) g_picwickLayout.items[state->stockCount].y;
+                    state->stockY[state->stockCount].target = (f32) g_picwickLayout.stock[state->stockCount].y;
                     state->stockY[state->stockCount].rate = rate;
-                    state->stockCount = (u8) (state->stockCount + 1);
+                    state->stockCount++;
                     PlayUISound(0x178);
                     return;
                 }
                 PlayUISound(0x17C);
                 return;
             }
-            /* A 2nd, distinct PAD_BUTTON_UP handler. UP is tested a SECOND time (independent of the
-             * bulk-reset block above, which only fires when idx<5): with
-             * idx>4, it "scroll up by one page of 5" (idx-5), snapping to
-             * 0xE specifically when idx was already at the max (0x11) -
-             * NOT idx-5=0xC, a genuine special-cased wrap value, not a
-             * plain modular subtraction. Every one of these page-scroll
-             * moves also resets the widget being navigated AWAY FROM back
-             * to 1.0f/0.4f (the same "neutral origin" pair
-             * the bulk reset above uses) before setting the new position's
-             * own widget to 1.2f/0.3f (a distinct "reset to
-             * origin, about to animate in" pair) - this is the real source
-             * of the previously-documented "13 total 1.2f
-             * references vs 5 modeled" gap, split across this handler,
-             * PAD_BUTTON_DOWN below (also previously entirely missing),
-             * and case 5's mirror-image FROGS list. */
+            /* UP and DOWN move a row of five; the last row holds 0x10 and
+             * 0x11. The icon left behind shrinks back and the new one grows. */
             if (inputBits & PAD_BUTTON_UP) {
                 if (state->itemCursor > 4) {
                     f32 rate = 0.4f;
                     state->itemScale[state->itemCursor].target = 1.0f;
                     state->itemScale[state->itemCursor].rate = rate;
-                    state->itemCursor = (state->itemCursor < 0x11) ? (u8) (state->itemCursor - 5) : 0xE;
+                    state->itemCursor = (state->itemCursor < 0x11) ? state->itemCursor - 5 : 0xE;
                     state->itemScale[state->itemCursor].target = 1.2f;
                     state->itemScale[state->itemCursor].rate = 0.3f;
                     state->cursorX.target = (f32) (g_picwickLayout.items[state->itemCursor].x + 0x1A);
@@ -1626,17 +1510,13 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     PlayUISound(0x17C);
                 }
             }
-            /* PAD_BUTTON_DOWN: mirror image of the UP page-scroll above
-             * (idx+5), with the same kind of special-cased snap values near
-             * the top of the range (0xC->0x10, >0xC->0x11) rather than a
-             * plain +5 throughout - also entirely missing before. */
             if (inputBits & PAD_BUTTON_DOWN) {
                 if (state->itemCursor < 0xF) {
                     f32 rate = 0.4f;
                     state->itemScale[state->itemCursor].target = 1.0f;
                     state->itemScale[state->itemCursor].rate = rate;
                     if (state->itemCursor < 0xC) {
-                        state->itemCursor = (u8) (state->itemCursor + 5);
+                        state->itemCursor += 5;
                     } else if (state->itemCursor == 0xC) {
                         state->itemCursor = 0x10;
                     } else {
@@ -1655,16 +1535,10 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             }
             if (inputBits & PAD_BUTTON_LEFT) {
                 if (state->itemCursor != 0) {
-                    /* Reset the widget being navigated AWAY FROM back to
-                     * 1.0f/0.4f before moving - see the
-                     * PAD_BUTTON_UP handler above for the fuller writeup;
-                     * this single-step LEFT/RIGHT case was ALSO missing
-                     * this reset before (previously only updated the D0-E4
-                     * highlight cursor, never the per-item widget). */
                     f32 rate = 0.4f;
                     state->itemScale[state->itemCursor].target = 1.0f;
                     state->itemScale[state->itemCursor].rate = rate;
-                    state->itemCursor = (u8) (state->itemCursor - 1);
+                    state->itemCursor--;
                     state->itemScale[state->itemCursor].target = 1.2f;
                     state->itemScale[state->itemCursor].rate = 0.3f;
                     state->cursorX.target = (f32) (g_picwickLayout.items[state->itemCursor].x + 0x1A);
@@ -1681,7 +1555,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     f32 rate = 0.4f;
                     state->itemScale[state->itemCursor].target = 1.0f;
                     state->itemScale[state->itemCursor].rate = rate;
-                    state->itemCursor = (u8) (state->itemCursor + 1);
+                    state->itemCursor++;
                     state->itemScale[state->itemCursor].target = 1.2f;
                     state->itemScale[state->itemCursor].rate = 0.3f;
                     state->cursorX.target = (f32) (g_picwickLayout.items[state->itemCursor].x + 0x1A);
@@ -1697,18 +1571,18 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         }
         break;
 
-    case 4: /* FROGS: browse/pick sub-mode */
+    case 4: /* FROGS: the party */
         state->selectionWindow = (u8) ((held >> 0xA) & 1);
         if (state->selectionWindow == 0) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
                 state->mode = 0;
                 if (g_picwickFromShop != 0) {
+                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_SHOP;
-                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {
-                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                 }
                 return;
             }
@@ -1762,19 +1636,14 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 }
             }
             if (inputBits & PAD_BUTTON_UP) {
-                /* UP/DOWN were SWAPPED here (a real inverted-condition bug,
-                 * confirmed via m2c re-decompile): UP commits to the tab
-                 * bar (mode 1, tab-highlight index 0), DOWN drills into the
-                 * ITEMS/OPTIONS-style "browse the empty FROGS list" mode 5 -
-                 * the OPPOSITE of what this file previously had each key
-                 * doing. */
-                u8 idx = state->partyCursor;
+                /* UP returns to the tab bar on the FROGS tab; DOWN enters
+                 * the frog grid. */
                 f32 rate = 0.4f;
                 state->mode = 1;
                 state->tabCursor = 0;
-                state->cursorX.target = (f32) (g_picwickLayout.items[0].x + 0x1A);
+                state->cursorX.target = (f32) (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
                 state->cursorX.rate = rate;
-                state->cursorY.target = (f32) (g_picwickLayout.items[0].y + 0x10);
+                state->cursorY.target = (f32) (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
                 state->cursorY.rate = rate;
                 PlayUISound(0x184);
                 return;
@@ -1794,7 +1663,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_LEFT) {
                 if (state->partyCursor != 0) {
                     f32 rate = 0.4f;
-                    state->partyCursor = (u8) (state->partyCursor - 1);
+                    state->partyCursor--;
                     state->cursorX.target = (f32) (g_picwickLayout.party[state->partyCursor].x + 0x1A);
                     state->cursorX.rate = rate;
                     state->cursorY.target = (f32) (g_picwickLayout.party[state->partyCursor].y + 0x10);
@@ -1807,7 +1676,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_RIGHT) {
                 if ((s32) state->partyCursor < (s32) (state->partyCount - 1)) {
                     f32 rate = 0.4f;
-                    state->partyCursor = (u8) (state->partyCursor + 1);
+                    state->partyCursor++;
                     state->cursorX.target = (f32) (g_picwickLayout.party[state->partyCursor].x + 0x1A);
                     state->cursorX.rate = rate;
                     state->cursorY.target = (f32) (g_picwickLayout.party[state->partyCursor].y + 0x10);
@@ -1821,28 +1690,23 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         }
         break;
 
-    case 5: /* FROGS: browse the empty/default list state */
+    case 5: /* FROGS: the frog grid */
         state->selectionWindow = (u8) ((held >> 0xA) & 1);
         if (state->selectionWindow == 0) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
                 state->mode = 0;
                 if (g_picwickFromShop != 0) {
+                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_SHOP;
-                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {
-                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                 }
                 return;
             }
             if ((inputBits & PAD_BUTTON_UP) && state->frogCursor < 5) {
-                /* Reset all 13 FROGS-list widgets to their neutral origin.
-                 * Confirmed via real disasm: same state+0x5F0 base as the
-                 * ITEMS tab's own 17-record reset above (a shared scratch
-                 * area reused by whichever tab is active) - NOT +0xC0, that
-                 * was a stale guess. Compiled as 12 unrolled stores plus a
-                 * real 1-iteration tail loop for the 13th (index 12). */
+                /* Back up to the party, shrinking the icons back to full size. */
                 int i;
                 f32 origin = 1.0f;
                 f32 rate = 0.4f;
@@ -1863,41 +1727,31 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 return;
             }
             if (inputBits & PAD_BUTTON_A) {
-                s32 count = state->partyCount;
-                if (count < 3) {
-                    u8 idx = state->frogCursor;
-                    if (saveSlot->frogGrowth[idx] > 2) {
-                        u16 x = g_picwickLayout.items[idx].x;
-                        u16 y = g_picwickLayout.items[idx].y;
-                        f32 rate = 0.4f;
+                if (state->partyCount < 3 && saveSlot->frogGrowth[state->frogCursor] > 2) {
+                    f32 rate = 0.4f;
 
-                        saveSlot->partyFrogs[count] = (s8) (idx + 1);
-                        saveSlot->frogGrowth[idx] = 0;
-                        state->partyX[count].current = state->partyX[count].target = (f32) x;
-                        state->partyY[count].current = state->partyY[count].target = (f32) y;
-                        state->partyX[count].target = (f32) g_picwickLayout.party[count].x;
-                        state->partyX[count].rate = rate;
-                        state->partyY[count].target = (f32) g_picwickLayout.party[count].y;
-                        state->partyY[count].rate = rate;
-                        state->partyCount = (u8) (count + 1);
-                        PlayUISound(0x178);
-                        return;
-                    }
+                    saveSlot->partyFrogs[state->partyCount] = state->frogCursor + 1;
+                    saveSlot->frogGrowth[state->frogCursor] = 0;
+                    state->partyX[state->partyCount].current = state->partyX[state->partyCount].target = (f32) g_picwickLayout.items[state->frogCursor].x;
+                    state->partyY[state->partyCount].current = state->partyY[state->partyCount].target = (f32) g_picwickLayout.items[state->frogCursor].y;
+                    state->partyX[state->partyCount].target = (f32) g_picwickLayout.party[state->partyCount].x;
+                    state->partyX[state->partyCount].rate = rate;
+                    state->partyY[state->partyCount].target = (f32) g_picwickLayout.party[state->partyCount].y;
+                    state->partyY[state->partyCount].rate = rate;
+                    state->partyCount++;
+                    PlayUISound(0x178);
+                    return;
                 }
                 PlayUISound(0x17C);
                 return;
             }
-            /* A 2nd, distinct PAD_BUTTON_UP handler - mirror-image of case
-             * 3's own (see its doc comment for the fuller writeup), but
-             * WITHOUT case 3's special-cased snap values near the range
-             * ends (this list only spans 0-0xC, so a plain idx-5/idx+5
-             * never needs one). Was entirely missing before. */
+            /* UP and DOWN move a row of five. */
             if (inputBits & PAD_BUTTON_UP) {
                 if (state->frogCursor > 4) {
                     f32 rate = 0.4f;
                     state->frogScale[state->frogCursor].target = 1.0f;
                     state->frogScale[state->frogCursor].rate = rate;
-                    state->frogCursor = (u8) (state->frogCursor - 5);
+                    state->frogCursor -= 5;
                     state->frogScale[state->frogCursor].target = 1.2f;
                     state->frogScale[state->frogCursor].rate = 0.3f;
                     state->cursorX.target = (f32) (g_picwickLayout.frogs[state->frogCursor].x + 0x1A);
@@ -1911,14 +1765,10 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             }
             if (inputBits & PAD_BUTTON_DOWN) {
                 if (state->frogCursor < 8) {
-                    /* Reset the widget being navigated AWAY FROM - see case
-                     * 3's PAD_BUTTON_UP doc comment. Missing before (this
-                     * handler existed, but never reset the old position's
-                     * own widget, only the D0-E4 highlight cursor). */
                     f32 rate = 0.4f;
                     state->frogScale[state->frogCursor].target = 1.0f;
                     state->frogScale[state->frogCursor].rate = rate;
-                    state->frogCursor = (u8) (state->frogCursor + 5);
+                    state->frogCursor += 5;
                     state->frogScale[state->frogCursor].target = 1.2f;
                     state->frogScale[state->frogCursor].rate = 0.3f;
                     state->cursorX.target = (f32) (g_picwickLayout.frogs[state->frogCursor].x + 0x1A);
@@ -1935,7 +1785,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     f32 rate = 0.4f;
                     state->frogScale[state->frogCursor].target = 1.0f;
                     state->frogScale[state->frogCursor].rate = rate;
-                    state->frogCursor = (u8) (state->frogCursor - 1);
+                    state->frogCursor--;
                     state->frogScale[state->frogCursor].target = 1.2f;
                     state->frogScale[state->frogCursor].rate = 0.3f;
                     state->cursorX.target = (f32) (g_picwickLayout.frogs[state->frogCursor].x + 0x1A);
@@ -1952,7 +1802,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     f32 rate = 0.4f;
                     state->frogScale[state->frogCursor].target = 1.0f;
                     state->frogScale[state->frogCursor].rate = rate;
-                    state->frogCursor = (u8) (state->frogCursor + 1);
+                    state->frogCursor++;
                     state->frogScale[state->frogCursor].target = 1.2f;
                     state->frogScale[state->frogCursor].rate = 0.3f;
                     state->cursorX.target = (f32) (g_picwickLayout.frogs[state->frogCursor].x + 0x1A);
@@ -1968,32 +1818,23 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         }
         break;
 
-    case 6: /* OPTIONS - see game/OptionsMenu.c's own UpdateSoundOptionsMenu
-             * for the SAME row layout, independently confirmed. */
+    case 6: /* OPTIONS: the same rows as UpdateSoundOptionsMenu */
         state->selectionWindow = (u8) ((held >> 0xA) & 1);
         if (state->selectionWindow == 0) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
                 state->mode = 0;
                 if (g_picwickFromShop != 0) {
+                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_SHOP;
-                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {
-                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                 }
                 return;
             }
-            /* Real button mapping (confirmed via m2c re-decompile): UP/DOWN
-             * move the row cursor (0-4, Sound/BGM/SE/Vibration/Controller),
-             * and pressing UP while already on row 0 is what exits back to
-             * the tab bar - LEFT/RIGHT are reserved exclusively for
-             * adjusting the selected row's own value (matching the per-row
-             * switch below, which was already correct). This file
-             * previously had it backwards: LEFT/RIGHT drove row navigation
-             * and PAD_BUTTON_A (checking the wrong field, 0x7E4 instead of
-             * 0x7E5) drove the tab-bar exit - a real inverted-mapping bug,
-             * not a codegen artifact. */
+            /* UP/DOWN move between the rows (UP from the first row returns
+             * to the tab bar) and LEFT/RIGHT change the row's setting. */
             if ((inputBits & PAD_BUTTON_UP) && state->optionRow == 0) {
                 state->mode = 1;
                 PlayUISound(0x184);
@@ -2003,7 +1844,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 if (inputBits & PAD_BUTTON_UP) {
                     if (state->optionRow != 0) {
                         f32 rate = 0.4f;
-                        state->optionRow = (u8) (state->optionRow - 1);
+                        state->optionRow--;
                         PlayUISound(0x184);
                         state->optionCursorX.target = 92.0f;
                         state->optionCursorX.rate = rate;
@@ -2018,7 +1859,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 if (inputBits & PAD_BUTTON_DOWN) {
                     if (state->optionRow < 4) {
                         f32 rate = 0.4f;
-                        state->optionRow = (u8) (state->optionRow + 1);
+                        state->optionRow++;
                         PlayUISound(0x184);
                         state->optionCursorX.target = 92.0f;
                         state->optionCursorX.rate = rate;
@@ -2058,16 +1899,6 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     }
                     break;
                 case 1: /* BGM Volume */
-                    /* saveSlot->0xB6 is NOT cached across these blocks -
-                     * real disasm shows retail re-reads it FRESH (a plain
-                     * `lbz`) both for the post-decrement/increment "still
-                     * nonzero?" mute-flag check AND again as
-                     * SetBgmVolume's own argument, rather than reusing
-                     * the local `volume` value it already has in a
-                     * register - the same "retail re-reads a field fresh
-                     * instead of caching it" pattern this project has
-                     * confirmed repeatedly elsewhere. `volume` is kept only
-                     * for the initial 0/3-bound guard and the +-1 math. */
                     if (inputBits & PAD_BUTTON_LEFT) {
                         u8 volume = saveSlot->bgmVolume;
                         if (volume != 0) {
@@ -2103,10 +1934,6 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     }
                     break;
                 case 2: /* SE Volume */
-                    /* Same "re-read fresh, don't cache" pattern as BGM
-                     * volume above - real disasm shows SetSeVolume's
-                     * own argument is a fresh `lbz saveSlot+0xB7` rather
-                     * than the already-computed `volume` local. */
                     if (inputBits & PAD_BUTTON_LEFT) {
                         u8 volume = saveSlot->seVolume;
                         if (volume != 0) {
