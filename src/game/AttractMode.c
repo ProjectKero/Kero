@@ -2288,10 +2288,10 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80094F40
  * @note Size: 0x254
- * @note Match: 99.80% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * `g_attractModePhaseHandlers[6]`, attract mode's scene view camera phase: the same code
- * as stroke play's UpdateStrokePlayCameraPhase (game/UpdateStrokePlayCameraPhase.c)
+ * as stroke play's UpdateStrokePlayCameraPhase (game/StrokePlay.c)
  * without the g_strokePlayCameraStarted flag. State 0 claims scene view 1, marks the
  * active player's actors and takes them off their parents, points the view
  * at the player from the side of `g_actorTable[6]` and moves on to state 2,
@@ -2339,7 +2339,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
             ComputeNormalizedXZDelta(&delta, &owner->pos, &target->pos);
             ScaleAddVec((Vec *) obj, &delta, 4.0f, &target->pos);
-            obj->camera.eye.y = obj->camera.eye.y + 1.0f;
+            obj->camera.eye.y += 1.0f;
             SetSceneViewFollowTarget(obj, target, 0.0f, 0.5f, 0.0f);
             obj->status = 4;
             SetSceneCameraLookAt(&obj->camera, &obj->camera.eye, &obj->lookTarget, &g_unitAxes[1]);

@@ -2677,6 +2677,7 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800901FC
  * @note Size: 0x224
+ * @note Match: 100% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[6]`, a stroke play phase that frames the active player with
  * a scene view camera: the same code as attract mode's UpdateAttractModeCameraPhase. State 0
@@ -2721,7 +2722,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
             ComputeNormalizedXZDelta(&delta, &owner->pos, &target->pos);
             ScaleAddVec((Vec *) obj, &delta, 4.0f, &target->pos);
-            obj->camera.eye.y = obj->camera.eye.y + 1.0f;
+            obj->camera.eye.y += 1.0f;
             SetSceneViewFollowTarget(obj, target, 0.0f, 0.5f, 0.0f);
             obj->status = 4;
             SetSceneCameraLookAt(&obj->camera, &obj->camera.eye, &obj->lookTarget, &g_unitAxes[1]);
