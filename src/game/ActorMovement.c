@@ -7437,43 +7437,30 @@ s32 FindGroundHeightForActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, A
 /**
  * @note Address: 0x80011598
  * @note Size: 0x8C
- * @note Match: 93.86% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * NonMatching: pure register-allocation tiebreak (10/36-instruction
- * residual, exact instruction count match), accepted as honest.
- *
- * Given `a`'s own +0x74->+0x110 track struct (`tr`): reads a clamp
- * target index from `tr->0x7C` (a signed halfword) - if it's -1, uses
- * index 0 (unclamped indicator); otherwise clamps it to at most
- * `tr->0x80 - 1` (an unsigned halfword count), setting a "clamped"
- * flag if it had to reduce it. Looks up the (possibly clamped) index
- * via `GetIndexedElement(tr->0x78, index)`, copies the
- * returned 12-byte record into `dest`, and returns the "clamped" flag
- * (1 if the index had to be reduced, 0 otherwise). Was previously
- * unclaimed; no real caller found via static analysis - may be
- * reached via a still-unidentified indirect call.
+ * Copies the point of `a`'s sweep path at the apex step into `dest` and
+ * returns 1 when that step lies inside the path. With no apex recorded
+ * (step -1) it copies the first point and returns 0; a step past the end
+ * copies the last point and returns 0.
  */
 s32 GetSweepPathApexPoint(Actor *a, Vec *dest) {
     MotionSweep *tr = ((RenderSlotExtraData *) a->extraData)->sweep;
     s32 idx;
-    s32 clamped = 0;
+    s32 inPath = 0;
 
-    if (tr->apexStep == -1) {
+    idx = tr->apexStep;
+    if (idx == -1) {
         idx = 0;
+    } else if (idx >= tr->pathCount) {
+        idx = tr->pathCount - 1;
     } else {
-        idx = tr->apexStep;
-
-        if (idx < tr->pathCount) {
-            /* no clamp needed */
-        } else {
-            idx = tr->pathCount - 1;
-            clamped = 1;
-        }
+        inPath = 1;
     }
 
     *dest = *(Vec *) GetIndexedElement(tr->path, idx);
 
-    return clamped;
+    return inPath;
 }
 
 /**
