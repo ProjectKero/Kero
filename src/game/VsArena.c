@@ -1279,56 +1279,21 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 90.19% (fuzzy)
+ * @note Match: 99.36% (fuzzy)
  *
- * Real body behind GAME_STATE_VS_ARENA's UpdateVsArenaState (game/
- * GameStates.c, still undecompiled - presumably just forwards here with a
- * computed catch-up frame count). Runs VS Mode's player-setup wizard:
- * ENTRY -> ASSIGN PLAYERS -> SELECT A CHARACTER AND FROG -> GET READY (per
- * player) -> gameplay. See game/UpdateVsArenaSetupState.h for the full
- * description and the VsArenaSetupState/VsArenaWidget layout.
- *
- * RELATIONSHIP TO GAME_STATE_VS_SETUP (13) RESOLVED 2026-09-05 - see
- * include/game/UpdateVsSetupWizard.h's own comment for the full
- * evidence chain. Short version: these are sequential stages of one VS Mode
- * session, not duplicates. State 13's wizard (UpdateVsSetupWizard) is
- * the ONE-TIME initial ruleset+setup run from the main menu's SELECT MODE
- * screen; this function is the RECURRING per-hole re-setup, reached only via
- * GAME_STATE_HOLE_PREVIEW's own real update (fn_800C6080, called from
- * UpdateHolePreviewState at 0x800C5ABC - the ONLY place in the whole
- * retail binary that stores literal 20/GAME_STATE_VS_ARENA into
- * g_nextGameStateIndex). This function's own ENTRY case (below,
- * `g_nextGameStateIndex = GAME_STATE_HOLE_PREVIEW` on B-press) is the
- * confirmed reverse edge of that same 19<->20 link.
- *
- * MATCH-QUALITY NOTES (2026-09-05 pass): this function is still a large
- * genuine gap (~76% fuzzy, raw bytes still mostly diverging), but 2 real
- * confirmed structural bugs were found and fixed this pass, both instances
- * of this project's established "don't cache a field/value across
- * statements the way a human naturally would - retail's real -O4 output
- * either re-reads a pointer field fresh at each use, or reuses a
- * just-computed register directly instead of reloading from memory"
- * pattern (see memory kero_register_tiebreak_playbook):
- *   1. The per-player stick-tilt block used to cache `pad->prevStickX`/
- *      `prevStickY` into local `prevX`/`prevY` scalars and reuse them for
- *      both the deadzone comparison and the accumulator add. Retail
- *      re-reads `pad->prevStickX`/`prevStickY` fresh (a second `lbz`+
- *      `extsb`) at the accumulator-add site instead of reusing the
- *      comparison's already-sign-extended register - removing the locals
- *      and referencing `pad->prevStickX`/`prevStickY` directly at both
- *      sites matches this.
- *   2. Every `playerInput[playerIndex] |= BIT; anyInput |=
- *      playerInput[playerIndex];` pair (8 sites, stick-tilt synth + the
- *      +-500 wraparound clamp) used to redundantly reload the just-stored
- *      value back from the stack array before OR-ing it into anyInput;
- *      retail keeps the just-computed value live in its register and OR's
- *      it directly. Fixed by computing the new value into an explicit
- *      local once and reusing it for both the store-back and the
- *      `anyInput |=`.
- * Once the 0x50-byte g_vsDefaultFrog blob was split into its real tables
- * (g_vsDefaultFrog, g_vsNextDefaultCharacter, g_vsStockedItemCounts,
- * g_vsDoneMenuIcons) and the slot positions were read from g_vsSlotPos,
- * MWCC hoists the file's data base exactly as retail does.
+ * GAME_STATE_VS_ARENA's update, run by UpdateVsArenaState for each frame to
+ * catch up: VS Mode's per-hole setup, reached from the hole preview
+ * (GAME_STATE_HOLE_PREVIEW), which B on the ENTRY screen returns to. Each
+ * frame it refreshes the four pads, collects every pad slot's triggered and
+ * held buttons (the stick's tilt synthesizes d-pad presses, repeating while
+ * held), then runs the screen in unk55:
+ * ENTRY (ruleset, then player count), ASSIGN PLAYERS (a pad per player),
+ * SELECT A CHARACTER AND FROG (each player in turn, no two sharing either),
+ * a short pause, then GET READY for each player in turn: picking up to five
+ * items from the stocked grid, reviewing or removing picked ones, and the
+ * "Done" prompt; once the last player is done it moves on to
+ * GAME_STATE_PLANET_SELECT. Widget targets set here animate the cursors and
+ * the item icons flying between the grid and the picked row.
  */
 void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     s32 catchUpIndex;
@@ -1341,7 +1306,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     u32 anyInput;
     PadSlot *pad;
     u32 randBit;
-    u32 realPlayer;
+    u8 realPlayer;
     u32 curInput;
     s32 widgetIdx;
     f32 x0;
@@ -1374,14 +1339,14 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         playerInput[playerIndex] = newInput;
                         anyInput |= newInput;
                     }
-                    state->stickXAccum[playerIndex] = pad->prevStickX + state->stickXAccum[playerIndex] + 0x1E;
+                    state->stickXAccum[playerIndex] += pad->prevStickX + 0x1E;
                 } else if (pad->prevStickX > 0x1E) {
                     if (state->stickXAccum[playerIndex] == 0) {
                         u32 newInput = playerInput[playerIndex] | 2;
                         playerInput[playerIndex] = newInput;
                         anyInput |= newInput;
                     }
-                    state->stickXAccum[playerIndex] = (pad->prevStickX + state->stickXAccum[playerIndex]) - 0x1E;
+                    state->stickXAccum[playerIndex] += pad->prevStickX - 0x1E;
                 } else {
                     state->stickXAccum[playerIndex] = 0;
                 }
@@ -1391,14 +1356,14 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         playerInput[playerIndex] = newInput;
                         anyInput |= newInput;
                     }
-                    state->stickYAccum[playerIndex] = pad->prevStickY + state->stickYAccum[playerIndex] + 0x1E;
+                    state->stickYAccum[playerIndex] += pad->prevStickY + 0x1E;
                 } else if (pad->prevStickY > 0x1E) {
                     if (state->stickYAccum[playerIndex] == 0) {
                         u32 newInput = playerInput[playerIndex] | 8;
                         playerInput[playerIndex] = newInput;
                         anyInput |= newInput;
                     }
-                    state->stickYAccum[playerIndex] = (pad->prevStickY + state->stickYAccum[playerIndex]) - 0x1E;
+                    state->stickYAccum[playerIndex] += pad->prevStickY - 0x1E;
                 } else {
                     state->stickYAccum[playerIndex] = 0;
                 }
@@ -1618,7 +1583,11 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
             state->menuInputLocked = (u8) ((anyHeld >> 0xA) & 1);
             if (state->menuInputLocked == 0) {
                 if (anyInput & 0x200) {
-                    state->unk55 = (state->ruleset != 0) ? 0 : 1;
+                    if (state->ruleset != 0) {
+                        state->unk55 = 0;
+                    } else {
+                        state->unk55 = 1;
+                    }
                     PlayUISound(0x17B);
                 } else if (anyInput & 0x100) {
                     if (state->unk41 != 0) {
@@ -1635,14 +1604,14 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                 } else {
                     if (anyInput & 1) {
                         if (state->activePlayerCursor != 0) {
-                            state->widgets[13 + state->activePlayerCursor].target = 1.0f;
-                            state->widgets[13 + state->activePlayerCursor].rate = 0.2f;
+                            state->widgets[8 + state->activePlayerCursor].target = 1.0f;
+                            state->widgets[8 + state->activePlayerCursor].rate = 0.2f;
                             state->unk92[state->activePlayerCursor] = 3;
                             state->unkA0[state->activePlayerCursor] = -1.0f;
                             state->activePlayerCursor -= 1;
                             state->unk92[state->activePlayerCursor] = 3;
-                            state->widgets[13 + state->activePlayerCursor].target = 1.2f;
-                            state->widgets[13 + state->activePlayerCursor].rate = 0.3f;
+                            state->widgets[8 + state->activePlayerCursor].target = 1.2f;
+                            state->widgets[8 + state->activePlayerCursor].rate = 0.3f;
                             PlayUISound(0x177);
                         } else {
                             PlayUISound(0x17C);
@@ -1650,14 +1619,14 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                     }
                     if (anyInput & 2) {
                         if (state->activePlayerCursor < state->joinedPlayerCount) {
-                            state->widgets[13 + state->activePlayerCursor].target = 1.0f;
-                            state->widgets[13 + state->activePlayerCursor].rate = 0.2f;
+                            state->widgets[8 + state->activePlayerCursor].target = 1.0f;
+                            state->widgets[8 + state->activePlayerCursor].rate = 0.2f;
                             state->unk92[state->activePlayerCursor] = 3;
                             state->unkA0[state->activePlayerCursor] = -1.0f;
                             state->activePlayerCursor += 1;
                             state->unk92[state->activePlayerCursor] = 3;
-                            state->widgets[13 + state->activePlayerCursor].target = 1.2f;
-                            state->widgets[13 + state->activePlayerCursor].rate = 0.3f;
+                            state->widgets[8 + state->activePlayerCursor].target = 1.2f;
+                            state->widgets[8 + state->activePlayerCursor].rate = 0.3f;
                             PlayUISound(0x177);
                         } else {
                             PlayUISound(0x17C);
@@ -1721,7 +1690,10 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                     state->availableCharacterMask &= ~(1 << state->characterCursor[state->charPickTurn]);
                     state->frogPickTurn = state->charPickTurn;
                     state->frogCursor[state->frogPickTurn] = g_vsDefaultFrog[state->characterCursor[state->charPickTurn]];
-                    while (!(state->availableFrogMask & (1 << state->frogCursor[state->frogPickTurn]))) {
+                    for (;;) {
+                        if (state->availableFrogMask & (1 << state->frogCursor[state->frogPickTurn])) {
+                            break;
+                        }
                         state->frogCursor[state->frogPickTurn] = (u8) ((state->frogCursor[state->frogPickTurn] + 0xE) % 15);
                     }
                     state->unk55 = 4;
@@ -1763,7 +1735,10 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                     } else {
                         state->charPickTurn = (u8) (state->frogPickTurn + 1);
                         state->characterCursor[state->charPickTurn] = g_vsNextDefaultCharacter[state->characterCursor[state->frogPickTurn]];
-                        while (!(state->availableCharacterMask & (1 << state->characterCursor[state->charPickTurn]))) {
+                        for (;;) {
+                            if (state->availableCharacterMask & (1 << state->characterCursor[state->charPickTurn])) {
+                                break;
+                            }
                             state->characterCursor[state->charPickTurn] = (u8) ((state->characterCursor[state->charPickTurn] + 0x13) % 20);
                         }
                         state->unk55 = 3;
@@ -1797,9 +1772,8 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
         case 8:
         case 9:
             playerIndex = state->unk55 - 6;
-            realPlayer = state->playerPadSlot[playerIndex];
-            curInput = playerInput[realPlayer];
-            state->menuInputLocked = (u8) ((playerHeld[realPlayer] >> 0xA) & 1);
+            curInput = playerInput[state->playerPadSlot[playerIndex]];
+            state->menuInputLocked = (u8) ((playerHeld[state->playerPadSlot[playerIndex]] >> 0xA) & 1);
             if (state->menuInputLocked == 0) {
                 if (curInput & 0x1000) {
                     state->unk55 += 1;
@@ -1814,19 +1788,19 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                             if (state->pickedCount[playerIndex] >= 5) {
                                 PlayUISound(0x17C);
                             } else if (state->stockedItemCounts[state->stockedCursor[playerIndex]] != 0) {
+                                widgetIdx = playerIndex * 5 + state->pickedCount[playerIndex];
                                 state->stockedItemCounts[state->stockedCursor[playerIndex]] -= 1;
                                 state->pickedItems[playerIndex][state->pickedCount[playerIndex]] = state->stockedCursor[playerIndex];
-                                widgetIdx = 89 + playerIndex * 5 + state->pickedCount[playerIndex];
                                 x0 = (f32) g_vsSlotPos[state->stockedCursor[playerIndex]].x;
-                                state->widgets[widgetIdx].target = x0;
-                                state->widgets[widgetIdx].current = x0;
+                                state->widgets[89 + widgetIdx].target = x0;
+                                state->widgets[89 + widgetIdx].current = x0;
                                 y0 = (f32) g_vsSlotPos[state->stockedCursor[playerIndex]].y;
-                                state->widgets[widgetIdx + 88].target = y0;
-                                state->widgets[widgetIdx + 88].current = y0;
-                                state->widgets[widgetIdx].target = (f32) g_vsSlotPos[17 + state->pickedCount[playerIndex]].x;
-                                state->widgets[widgetIdx].rate = 0.3f;
-                                state->widgets[widgetIdx + 88].target = (f32) g_vsSlotPos[17 + state->pickedCount[playerIndex]].y;
-                                state->widgets[widgetIdx + 88].rate = 0.3f;
+                                state->widgets[177 + widgetIdx].target = y0;
+                                state->widgets[177 + widgetIdx].current = y0;
+                                state->widgets[89 + widgetIdx].target = (f32) g_vsSlotPos[17 + state->pickedCount[playerIndex]].x;
+                                state->widgets[89 + widgetIdx].rate = 0.3f;
+                                state->widgets[177 + widgetIdx].target = (f32) g_vsSlotPos[17 + state->pickedCount[playerIndex]].y;
+                                state->widgets[177 + widgetIdx].rate = 0.3f;
                                 state->pickedCount[playerIndex] += 1;
                                 PlayUISound(0x178);
                             } else {
@@ -1908,49 +1882,62 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         break;
                     case 1:
                         if (curInput & 0x100) {
-                            /* remove the currently-selected item from the picked-item list,
-                             * shifting everything after it down by one slot */
-                            s32 removeIdx = state->pickedCursor[playerIndex];
-                            u8 removedItem = state->pickedItems[playerIndex][removeIdx];
-                            state->pickedCount[playerIndex] -= 1;
-                            for (slotIndex = removeIdx; slotIndex < (s32) state->pickedCount[playerIndex]; slotIndex++) {
-                                f32 slideX;
-                                f32 slideY;
+                            /* Remove the item under the cursor from the picked list: the
+                             * items after it shift down a slot, each sliding back from the
+                             * next slot's position to its own. */
+                            u8 removedItem = state->pickedItems[playerIndex][state->pickedCursor[playerIndex]];
 
+                            state->pickedCount[playerIndex] -= 1;
+                            for (slotIndex = state->pickedCursor[playerIndex]; slotIndex < state->pickedCount[playerIndex]; slotIndex++) {
                                 state->pickedItems[playerIndex][slotIndex] = state->pickedItems[playerIndex][slotIndex + 1];
-                                /* The item starts at the next slot's position and slides back to its own. */
-                                slideX = (f32) g_vsSlotPos[18 + slotIndex].x;
-                                state->widgets[89 + playerIndex * 5 + slotIndex].target = slideX;
-                                state->widgets[89 + playerIndex * 5 + slotIndex].current = slideX;
-                                slideY = (f32) g_vsSlotPos[18 + slotIndex].y;
-                                state->widgets[177 + playerIndex * 5 + slotIndex].target = slideY;
-                                state->widgets[177 + playerIndex * 5 + slotIndex].current = slideY;
+                                x0 = (f32) g_vsSlotPos[18 + slotIndex].x;
+                                state->widgets[89 + playerIndex * 5 + slotIndex].target = x0;
+                                state->widgets[89 + playerIndex * 5 + slotIndex].current = x0;
+                                y0 = (f32) g_vsSlotPos[18 + slotIndex].y;
+                                state->widgets[177 + playerIndex * 5 + slotIndex].target = y0;
+                                state->widgets[177 + playerIndex * 5 + slotIndex].current = y0;
                                 state->widgets[89 + playerIndex * 5 + slotIndex].target = (f32) g_vsSlotPos[17 + slotIndex].x;
                                 state->widgets[89 + playerIndex * 5 + slotIndex].rate = 0.3f;
                                 state->widgets[177 + playerIndex * 5 + slotIndex].target = (f32) g_vsSlotPos[17 + slotIndex].y;
                                 state->widgets[177 + playerIndex * 5 + slotIndex].rate = 0.3f;
                             }
+                            x0 = (f32) g_vsSlotPos[18 + slotIndex].x;
+                            state->widgets[89 + playerIndex * 5 + slotIndex].target = x0;
+                            state->widgets[89 + playerIndex * 5 + slotIndex].current = x0;
+                            y0 = (f32) g_vsSlotPos[18 + slotIndex].y;
+                            state->widgets[177 + playerIndex * 5 + slotIndex].target = y0;
+                            state->widgets[177 + playerIndex * 5 + slotIndex].current = y0;
                             state->pickedItems[playerIndex][state->pickedCount[playerIndex]] = removedItem;
                             if (state->stockedItemCounts[removedItem] == 0) {
+                                /* The item's stock icon reappears, flying from the picked
+                                 * slot back to its place in the grid. */
+                                s32 stockX = playerIndex * 17 + removedItem + 0x15;
+                                s32 stockY = playerIndex * 17 + removedItem + 0x6D;
+
                                 x0 = (f32) g_vsSlotPos[17 + state->pickedCursor[playerIndex]].x;
+                                state->widgets[stockX].target = x0;
+                                state->widgets[stockX].current = x0;
                                 y0 = (f32) g_vsSlotPos[17 + state->pickedCursor[playerIndex]].y;
+                                state->widgets[stockY].target = y0;
+                                state->widgets[stockY].current = y0;
+                                state->widgets[stockX].target = (f32) g_vsSlotPos[removedItem].x;
+                                state->widgets[stockX].rate = 0.3f;
+                                state->widgets[stockY].target = (f32) g_vsSlotPos[removedItem].y;
+                                state->widgets[stockY].rate = 0.3f;
+                            } else {
+                                /* The stock icon is still showing: the freed picked slot's
+                                 * icon flies to it. */
+                                x0 = (f32) g_vsSlotPos[18 + state->pickedCount[playerIndex]].x;
                                 state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].target = x0;
                                 state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].current = x0;
+                                y0 = (f32) g_vsSlotPos[18 + state->pickedCount[playerIndex]].y;
                                 state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].target = y0;
                                 state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].current = y0;
-                            } else {
-                                f32 fadeX = (f32) g_vsSlotPos[18 + state->pickedCount[playerIndex]].x;
-                                f32 fadeY = (f32) g_vsSlotPos[18 + state->pickedCount[playerIndex]].y;
-                                state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].target = fadeX;
-                                state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].current = fadeX;
-                                state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].target = fadeY;
-                                state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].current = fadeY;
+                                state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].target = (f32) g_vsSlotPos[removedItem].x;
+                                state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].rate = 0.3f;
+                                state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].target = (f32) g_vsSlotPos[removedItem].y;
+                                state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].rate = 0.3f;
                             }
-                            /* Either way the removed item then slides into the first free picked slot. */
-                            state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].target = (f32) g_vsSlotPos[17 + state->pickedCount[playerIndex]].x;
-                            state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].rate = 0.3f;
-                            state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].target = (f32) g_vsSlotPos[17 + state->pickedCount[playerIndex]].y;
-                            state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].rate = 0.3f;
                             state->stockedItemCounts[removedItem] += 1;
                             if (state->pickedCount[playerIndex] == 0) {
                                 state->readySubState[playerIndex] = 0;
