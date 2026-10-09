@@ -671,7 +671,7 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
 /**
  * @note Address: 0x80040644
  * @note Size: 0x3D0
- * @note Match: 97.04% (fuzzy)
+ * @note Match: 97.75% (fuzzy)
  *
  * Builds g_sweepQuery for the part of `path` from `first`: its frame has the
  * horizontal direction from the first point to the last as axes[2], up as
@@ -706,8 +706,7 @@ s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
     g_sweepQuery.origin = g_sweepQuery.boxMin = g_sweepQuery.boxMax = *start;
     g_sweepQuery.hasToLocal = 0;
 
-    point = path + (first + 1);
-    for (i = first + 1; i < count; i++, point++) {
+    for (i = first + 1, point = path + i; i < count; i++, point++) {
         f32 across;
 
         SubVec(&rel, point, start);
