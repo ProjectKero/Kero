@@ -3,6 +3,7 @@
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
 #include "game/GetTimingPressError.h"
+#include "game/DrawTimingCountdown.h"
 
 /**
  * @note Address: 0x8006E2E4

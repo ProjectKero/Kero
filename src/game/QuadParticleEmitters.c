@@ -295,7 +295,7 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
         if (((ParticleTask *) item)->vertexArray == 0) {
             GXSetArray(GX_VA_TEX0, g_quadParticleFullUvs, 4);
         } else {
-            GXSetArray(GX_VA_TEX0, g_ringUvRows + ((ParticleTask *) item)->vertexArray * 8, 4);
+            GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleTask *) item)->vertexArray], 4);
         }
         p = ((ParticleTask *) item)->particles;
         for (i = 0; i < ((ParticleTask *) item)->count; i++, p++) {

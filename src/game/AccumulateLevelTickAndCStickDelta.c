@@ -5,6 +5,7 @@
 #include "game/GameSystem.h"
 #include "game/AccumulateLevelTickAndCStickDelta.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/ConfigState.h"
 
 
 /**

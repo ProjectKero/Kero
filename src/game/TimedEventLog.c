@@ -7,6 +7,9 @@
 #include "game/ClearStepTracker.h"
 #include "game/ActorExtraDataGroup.h"
 
+TimedEventLogSet g_timedEventLogSet;
+TimedEventLog3C g_timedEventLog;
+
 /**
  * @note Address: 0x80060EFC
  * @note Size: 0x3C

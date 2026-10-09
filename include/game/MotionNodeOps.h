@@ -53,4 +53,7 @@ void ResetActorSubStateAt0x10(Actor *ctx);
 void SetActorModelFlags(Actor *ctx, s32 flag);
 void StepKeyframeTimerMotion(Actor *node, MotionNodeState *state, f32 dt);
 
+/* A draw-item list copied so a fade can change its colour. */
+extern DrawItemList g_drawItemListCopy;
+
 #endif

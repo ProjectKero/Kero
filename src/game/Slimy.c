@@ -64,8 +64,8 @@
 static f32 DecayRelease(f32 t, f32 dt);
 
 /* How far a vertex at `height` bends: rising from 0 at the ground to
- * `amount` at `peak`, then back to 0 at 15 (`fall` is 15 - peak). */
-static inline f32 PullBend(f32 height, f32 peak, f32 fall, f32 amount) {
+ * `amount` at `peak`, then back to 0 at 15. */
+static inline f32 PullBend(f32 height, f32 peak, f32 amount) {
     f32 weight;
     s32 belowTop;
 
@@ -80,7 +80,7 @@ static inline f32 PullBend(f32 height, f32 peak, f32 fall, f32 amount) {
             belowTop = 1;
         }
         if (belowTop) {
-            weight = (15.0f - height) / fall;
+            weight = (15.0f - height) / (15.0f - peak);
         } else {
             weight = 0.0f;
         }
@@ -89,9 +89,9 @@ static inline f32 PullBend(f32 height, f32 peak, f32 fall, f32 amount) {
 }
 
 /* Writes `pos` bent along (pullX, pullZ) by PullBend. */
-static inline void WritePulledPosition(Vec *pos, f32 peak, f32 fall, f32 amount, f32 pullX, f32 pullZ) {
+static inline void WritePulledPosition(Vec *pos, f32 peak, f32 amount, f32 pullX, f32 pullZ) {
     f32 height = pos->y;
-    f32 bend = PullBend(height, peak, fall, amount);
+    f32 bend = PullBend(height, peak, amount);
 
     GXPosition3f32(pullX * bend + pos->x, height, pullZ * bend + pos->z);
 }
@@ -131,39 +131,6 @@ static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 d
         dent = depth * ((2.3f - dx) * (2.3f - dz));
     }
     GXPosition3f32(x, y - dent, z);
-}
-
-/* Confirmed empirically (not just by convention): compiling an
- * equivalent plain-C Newton-Raphson refinement, and separately 2
- * independent scalar fmuls, with this project's real cflags
- * (-proc gekko -O4,p -fp_contract on) produces ordinary scalar
- * instructions in both cases - MWCC does NOT auto-synthesize
- * ps_rsqrte/ps_muls1/psq_l from scalar C here. Only this refinement
- * needs a real hand-transcribed asm block; see SetSlimyLaunchParams's own doc
- * comment below for why the rest of the file doesn't. */
-static inline f32 RsqrtNR3(register f32 x) {
-    register const f32 *pNRCoef = kRsqrtNRCoeffs;
-    register f32 nr, est, scratch, result;
-
-#ifdef __MWERKS__ // clang-format off
-    ASM {
-        psq_l      nr, 0(pNRCoef), 0, 0
-        ps_rsqrte  est, x
-        fmuls      scratch, est, est
-        ps_muls1   est, est, nr
-        fnmsubs    scratch, scratch, x, nr
-        fmuls      est, scratch, est
-        fmuls      scratch, est, est
-        ps_muls1   est, est, nr
-        fnmsubs    scratch, scratch, x, nr
-        fmuls      est, scratch, est
-        fmuls      scratch, est, est
-        ps_muls1   est, est, nr
-        fnmsubs    scratch, scratch, x, nr
-        fmuls      result, scratch, est
-    }
-#endif // clang-format on
-    return result;
 }
 
 /* Shows `actor` in place of its copy and drops the callbacks of its child. */
@@ -1024,44 +991,19 @@ s32 IsSlimyInSecondPose(void *actor) {
 /**
  * @note Address: 0x800353D8
  * @note Size: 0x9C
- * @note Match: 95.13% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * First-time decompile of a previously fully-unclaimed gap. A sibling
- * of the already-landed game/AimTinyTeeLaunch.c: computes a 2D delta
- * `(dx,dy) = (farg0-outer->0x38, farg1-outer->0x40)`, normalizes it
- * via the same `kRsqrtNRCoeffs` 3x Newton-Raphson rsqrt refinement,
- * and stores the normalized `(dx,dy)` into `outer->0x74`'s own sub-
- * object's own +0x20/+0x24 fields. Also stores `farg2` unchanged into
- * +0x28, `0.017453292f * -farg3` into +0x2C, `0.017453292f * farg4`
- * into +0x30, `farg5` unchanged into +0x34, `0.017453292f * farg6`
- * into +0x38, and sets a byte flag at +0x1F. `outer`'s real type is a
- * pointer despite `s32`-typed callers (see game/OpSetSlimyLaunchParams.c's
- * own real caller/header) - matches this project's common
- * raw-offset-cast convention. No struct/field/function names
- * confirmed beyond this shape.
- *
- * Only `RsqrtNR3`'s own body needs real Gekko paired-single SIMD
- * (m2c can't decode it, and plain C has no way to express
- * ps_rsqrte/ps_muls1/a paired-single psq_l load) - the rest of this
- * function (the delta computation, the 3 scale-multiply outputs, and
- * every store) is ordinary scalar C, not asm, since none of it
- * actually needs SIMD.
- *
- * NonMatching, 25/39 raw_bytes_match word-diffs, same length as
- * retail (0x9C/0x9C) - every diff is a same-opcode register-number
- * swap (confirmed instruction-by-instruction, not just by size): the
- * final 8 stores (0x78-0x98) are already byte-IDENTICAL, and the
- * diffs are confined to the delta/setup computation and RsqrtNR3's
- * own inlined body. Tried reordering RsqrtNR3's `nr`/`est`/`scratch`/
- * `result` locals and adding explicit `register` to SetSlimyLaunchParams's own
- * locals - no effect on either. Not chased further.
+ * Sets up the launch of a Slimy toward (farg0, farg1) in x and z: the unit
+ * direction from `outer` to that point, and the launch's speed, angles
+ * (degrees in, radians stored, the first negated) and spreads. `outer` is
+ * the Slimy actor, passed as a script word.
  */
 void SetSlimyLaunchParams(s32 outer, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5, f32 farg6) {
     f32 dy = farg1 - ((Actor *) outer)->pos.z;
     f32 dx = farg0 - ((Actor *) outer)->pos.x;
     SlimyExtraData *sub = ((Actor *) outer)->extraData;
     f32 scale = DEG_TO_RAD(1.0f);
-    f32 rsqrt = RsqrtNR3(dx * dx + dy * dy);
+    f32 rsqrt = FastInvSqrt(dx * dx + dy * dy);
 
     sub->body.launchDirX = dx * rsqrt;
     sub->body.launchDirZ = dy * rsqrt;
@@ -1094,7 +1036,7 @@ void SetSlimyBounceSpeed(Actor *actor, f32 value) {
 /**
  * @note Address: 0x800343F8
  * @note Size: 0xFD4
- * @note Match: 88.50% (fuzzy)
+ * @note Match: 96.47% (fuzzy)
  *
  * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
  * primitive of a Slimy's (code 6) model, dented where the player stands on
@@ -1264,7 +1206,7 @@ s32 DrawDentedShapePrimitiveFlagged(Actor *node, void *item) {
 /**
  * @note Address: 0x80033380
  * @note Size: 0x1070
- * @note Match: 94.71% (fuzzy)
+ * @note Match: 96.17% (fuzzy)
  *
  * DrawDepthSortedDraws' handler for render kind 1: draws `item`, a
  * primitive of a Slimy's (code 6) model, bent toward the player who is
@@ -1281,7 +1223,6 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
     f32 pullX = body->pullX;
     f32 pullZ = body->pullZ;
     f32 peak = body->pullHeight;
-    f32 fall;
     s32 i;
 
     BindTextTexture(prim->textureId);
@@ -1290,34 +1231,32 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
     if (!(prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) || (prim->flags & SHAPE_PRIMITIVE_SEPARATE_UVS)) {
         ShapeSkinVertex *verts = (ShapeSkinVertex *) prim->vertices;
-        u8 *afterVerts = (u8 *) (verts + prim->vertexCount);
+        u16 *stream = (u16 *) (verts + prim->vertexCount);
 
         FlushChannelState();
         GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
         if (prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) {
-            s16 (*uvs)[2] = (s16 (*)[2]) afterVerts;
-            u16 *stream = (u16 *) (uvs + prim->uvCount);
+            s16 (*uvs)[2] = (s16 (*)[2]) stream;
+            u16 *idx = (u16 *) (uvs + prim->uvCount);
             u16 triangleCount;
             u16 quadCount;
-            u16 *idx;
 
             GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
             GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 10);
             GXSetArray(GX_VA_TEX0, uvs, sizeof(*uvs));
-            triangleCount = stream[0];
-            quadCount = stream[1];
-            idx = stream + 2;
+            triangleCount = idx[0];
+            quadCount = idx[1];
+            idx += 2;
             if ((s32) triangleCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
-                fall = 15.0f - peak;
                 for (i = 0; i < (s32) triangleCount; i++) {
-                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[idx[0]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(idx[0]);
                     GXTexCoord1x16(idx[1]);
-                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[idx[2]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(idx[2]);
                     GXTexCoord1x16(idx[3]);
-                    WritePulledPosition(&verts[idx[4]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[idx[4]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(idx[4]);
                     GXTexCoord1x16(idx[5]);
                     idx += 6;
@@ -1326,18 +1265,17 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
             }
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-                fall = 15.0f - peak;
                 for (i = 0; i < (s32) quadCount; i++) {
-                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[idx[0]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(idx[0]);
                     GXTexCoord1x16(idx[1]);
-                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[idx[2]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(idx[2]);
                     GXTexCoord1x16(idx[3]);
-                    WritePulledPosition(&verts[idx[4]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[idx[4]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(idx[4]);
                     GXTexCoord1x16(idx[5]);
-                    WritePulledPosition(&verts[idx[6]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[idx[6]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(idx[6]);
                     GXTexCoord1x16(idx[7]);
                     idx += 8;
@@ -1345,38 +1283,36 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
                 GXEnd();
             }
         } else {
-            u16 *stream = (u16 *) afterVerts;
             u16 triangleCount = stream[0];
             u16 quadCount = stream[1];
-            u16 *idx = stream + 2;
+
+            stream += 2;
 
             if ((s32) triangleCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
-                fall = 15.0f - peak;
                 for (i = 0; i < (s32) triangleCount; i++) {
-                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[0]);
-                    WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[1]);
-                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[2]);
-                    idx += 3;
+                    WritePulledPosition(&verts[stream[0]].pos, peak, amount, pullX, pullZ);
+                    GXNormal1x16(stream[0]);
+                    WritePulledPosition(&verts[stream[1]].pos, peak, amount, pullX, pullZ);
+                    GXNormal1x16(stream[1]);
+                    WritePulledPosition(&verts[stream[2]].pos, peak, amount, pullX, pullZ);
+                    GXNormal1x16(stream[2]);
+                    stream += 3;
                 }
                 GXEnd();
             }
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-                fall = 15.0f - peak;
                 for (i = 0; i < (s32) quadCount; i++) {
-                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[0]);
-                    WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[1]);
-                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[2]);
-                    WritePulledPosition(&verts[idx[3]].pos, peak, fall, amount, pullX, pullZ);
-                    GXNormal1x16(idx[3]);
-                    idx += 4;
+                    WritePulledPosition(&verts[stream[0]].pos, peak, amount, pullX, pullZ);
+                    GXNormal1x16(stream[0]);
+                    WritePulledPosition(&verts[stream[1]].pos, peak, amount, pullX, pullZ);
+                    GXNormal1x16(stream[1]);
+                    WritePulledPosition(&verts[stream[2]].pos, peak, amount, pullX, pullZ);
+                    GXNormal1x16(stream[2]);
+                    WritePulledPosition(&verts[stream[3]].pos, peak, amount, pullX, pullZ);
+                    GXNormal1x16(stream[3]);
+                    stream += 4;
                 }
                 GXEnd();
             }
@@ -1385,30 +1321,28 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
         /* Texture coordinates in the vertices. Retail sets these arrays
          * with a 0x14 stride although the vertices are 0x18 bytes. */
         ShapeVertex *verts = prim->vertices;
-        u16 *stream = (u16 *) (verts + prim->vertexCount);
+        u16 *idx = (u16 *) (verts + prim->vertexCount);
         u16 triangleCount;
         u16 quadCount;
-        u16 *idx;
 
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
         FlushChannelState();
         GXSetArray(GX_VA_POS, verts, sizeof(ShapeSkinVertex));
         GXSetArray(GX_VA_NRM, &verts->normal, sizeof(ShapeSkinVertex));
         GXSetArray(GX_VA_TEX0, &verts->u, sizeof(ShapeSkinVertex));
-        triangleCount = stream[0];
-        quadCount = stream[1];
-        idx = stream + 2;
+        triangleCount = idx[0];
+        quadCount = idx[1];
+        idx += 2;
         if ((s32) triangleCount > 0) {
             GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
-            fall = 15.0f - peak;
             for (i = 0; i < (s32) triangleCount; i++) {
-                WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                WritePulledPosition(&verts[idx[0]].pos, peak, amount, pullX, pullZ);
                 GXNormal1x16(idx[0]);
                 GXTexCoord1x16(idx[0]);
-                WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
+                WritePulledPosition(&verts[idx[1]].pos, peak, amount, pullX, pullZ);
                 GXNormal1x16(idx[1]);
                 GXTexCoord1x16(idx[1]);
-                WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                WritePulledPosition(&verts[idx[2]].pos, peak, amount, pullX, pullZ);
                 GXNormal1x16(idx[2]);
                 GXTexCoord1x16(idx[2]);
                 idx += 3;
@@ -1417,18 +1351,17 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
         }
         if ((s32) quadCount > 0) {
             GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-            fall = 15.0f - peak;
             for (i = 0; i < (s32) quadCount; i++) {
-                WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                WritePulledPosition(&verts[idx[0]].pos, peak, amount, pullX, pullZ);
                 GXNormal1x16(idx[0]);
                 GXTexCoord1x16(idx[0]);
-                WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
+                WritePulledPosition(&verts[idx[1]].pos, peak, amount, pullX, pullZ);
                 GXNormal1x16(idx[1]);
                 GXTexCoord1x16(idx[1]);
-                WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                WritePulledPosition(&verts[idx[2]].pos, peak, amount, pullX, pullZ);
                 GXNormal1x16(idx[2]);
                 GXTexCoord1x16(idx[2]);
-                WritePulledPosition(&verts[idx[3]].pos, peak, fall, amount, pullX, pullZ);
+                WritePulledPosition(&verts[idx[3]].pos, peak, amount, pullX, pullZ);
                 GXNormal1x16(idx[3]);
                 GXTexCoord1x16(idx[3]);
                 idx += 4;
@@ -1475,7 +1408,7 @@ static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *ow
 /**
  * @note Address: 0x80032EF8
  * @note Size: 0x480
- * @note Match: 95.92% (fuzzy)
+ * @note Match: 99.58% (fuzzy)
  *
  * g_particleItemDrawFns[14]: draws a filled BurstPool as textured quads,
  * one per live particle (age >= 0), in the particle's own color (quantized

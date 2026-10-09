@@ -33,7 +33,6 @@ typedef struct TargetRingSets {
     u8 pad28[4]; /* never referenced */
 } TargetRingSets;
 
-extern TargetRingSets g_targetRings;
 
 /* A set of nested boxes: half extents in x and z. */
 typedef struct TargetBoxes {
@@ -42,8 +41,5 @@ typedef struct TargetBoxes {
     f32 halfZ[4];
 } TargetBoxes;
 
-/* The boxes targets pick by their table index; AddTargetBox
- * fills them and ResetSpawnParamRecordCluster clears them. */
-extern TargetBoxes g_targetBoxes[1];
 
 #endif

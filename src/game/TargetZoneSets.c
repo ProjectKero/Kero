@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/TargetExtraData.h"
 #include "game/TargetZoneSets.h"
+#include "game/Target.h"
 
 /**
  * @note Address: 0x80074920

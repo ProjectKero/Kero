@@ -17,7 +17,7 @@ static inline s32 PickNextUnfinishedPlayer(LevelData *level) {
     if (lv->playerCount > 1) {
         next = current + 1;
         lv->field77A = 0;
-        for (i = 0; i < lv->playerCount; i++) {
+        for (i = 0; i < lv->playerCount; i++, next++) {
             if (next >= lv->playerCount) {
                 next -= lv->playerCount;
                 lv->field77A = 1;
@@ -25,7 +25,6 @@ static inline s32 PickNextUnfinishedPlayer(LevelData *level) {
             if (lv->playerStates[next].finished == 0) {
                 return next;
             }
-            next++;
         }
     } else {
         lv->field77A = 1;

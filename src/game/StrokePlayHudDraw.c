@@ -76,7 +76,7 @@ static inline s32 GetStrokePlayHudTextureId(void) {
 /**
  * @note Address: 0x80099170
  * @note Size: 0x5D4
- * @note Match: 88.32% (fuzzy)
+ * @note Match: 99.68% (fuzzy)
  *
  * The draw function of Stroke Play popup kind 0 (g_strokePlayPopupDrawFns):
  * like DrawPadTriggerPopup it lays the visible items out as rows `lineHeight`
@@ -87,8 +87,8 @@ static inline s32 GetStrokePlayHudTextureId(void) {
  * blue-grey, or a pale one for the highlighted item. The popup's viewport size
  * arguments are not read.
  *
- * NonMatching: float register numbering, and retail evaluates the rect
- * coordinates in a different order (about five instructions fewer).
+ * NonMatching: float register numbering; the row's left and top edges and
+ * the step take each other's saved registers.
  */
 void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openness, f32 viewportWidth,
                          f32 viewportHeight) {
@@ -116,8 +116,8 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
     }
     for (; i >= 0; i--) {
         f32 slide;
-        f32 left;
         f32 top;
+        f32 left;
         f32 y;
         s32 highlighted;
 
@@ -154,22 +154,25 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
         EnableBlendingB();
         BindTextTexture(textureId);
-        left = pos.x - 55.0f;
+        left = pos.x;
+        left -= 55.0f;
         top = y - 6.5f;
         SetTevPresetB(1);
         if (highlighted) {
             s32 topInt = (s32) top;
-            s32 capX = (s32) (376.0f + left);
+            s32 capX;
 
             DrawQuadOffsetXY(&g_strokePlayHudRects[6], 1, (s32) left, topInt);
+            capX = (s32) (376.0f + left);
             DrawQuadOffsetXY(&g_strokePlayHudRects[7], 1, capX, topInt);
             DrawQuadAtCorners(&g_strokePlayHudRects[8], 1, (s32) (64.0f + left), topInt, capX,
                               (s32) (48.0f + top));
         } else {
             s32 topInt = (s32) top;
-            s32 capX = (s32) (376.0f + left);
+            s32 capX;
 
             DrawQuadOffsetXY(&g_strokePlayHudRects[9], 1, (s32) left, topInt);
+            capX = (s32) (376.0f + left);
             DrawQuadOffsetXY(&g_strokePlayHudRects[10], 1, capX, topInt);
             DrawQuadAtCorners(&g_strokePlayHudRects[11], 1, (s32) (64.0f + left), topInt, capX,
                               (s32) (48.0f + top));
@@ -179,7 +182,7 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
         SetVtxAttr(0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         SetVtxAttr(0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetFontAtlas(0);
-        DrawMultilineText((s32) pos.x, y + 6, 0x12, 0x18, 1, record->items[i].text,
+        DrawMultilineText((s32) pos.x, (s32) y + 6, 0x12, 0x18, 1, record->items[i].text,
                           (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
     }
 }

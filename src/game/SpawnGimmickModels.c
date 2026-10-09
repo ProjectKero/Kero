@@ -11,6 +11,8 @@
 #include "game/Scene.h"
 #include "game/SpawnGimmickModels.h"
 
+Actor *g_gimmickModelActors[18];
+
 /**
  * @note Address: 0x8007D4F0
  * @note Size: 0xB8

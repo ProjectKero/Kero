@@ -6,6 +6,7 @@
 #include "game/CardWorkerJobs.h"
 #include "game/CardFileRecordScan.h"
 #include "game/GetCardXferred.h"
+#include "game/CardWorkerThread.h"
 
 /**
  * @note Address: 0x800AF118

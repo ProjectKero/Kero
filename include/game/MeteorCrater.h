@@ -7,6 +7,7 @@
 #include <dolphin/mtx.h>
 #include "game/ExplosionExtraData.h"
 #include "game/Scene.h"
+#include "game/DrawItemList.h"
 
 void DrawExplosion(Actor *node, void *item);
 BOOL PreDrawExplosion(Actor *node, void *item);
@@ -40,5 +41,8 @@ s32 GetMeteorCraterMeteor(Actor *actor);
 void SetMeteorCraterLaunch(Actor *actor, s32 shortValue, f32 floatValue);
 
 Actor *InitMeteorCrater(Actor *actor, Actor *target, f32 value);
+
+/* A draw-item list copied so the crater can recolour it before drawing. */
+extern DrawItemList g_scratchDrawItemList;
 
 #endif

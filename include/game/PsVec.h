@@ -514,6 +514,42 @@ PSVEC_INLINE void RejectVec(register Vec *dst, register Vec *proj, register Vec 
 #endif
 }
 
+/* proj = n * (n . v); dst = v - proj: RejectVec's result, with `n` loaded
+ * twice (once for the dot product, once for the scaling) */
+PSVEC_INLINE void RejectVecByNormal(register Vec *dst, register Vec *proj, register Vec *v, register Vec *n) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 t;
+    register f32 nz;
+    register f32 vxy;
+    register f32 rz;
+    register f32 nxy;
+    register f32 vz;
+
+    asm {
+        psq_l    t, 0(n), 0, 0
+        psq_l    nz, 8(n), 1, 0
+        psq_l    vxy, 0(v), 0, 0
+        ps_mul   t, t, vxy
+        psq_l    nxy, 0(n), 0, 0
+        ps_mr    rz, nz
+        psq_l    vz, 8(v), 1, 0
+        ps_madd  nz, nz, vz, t
+        ps_sum0  t, nz, t, t
+        ps_muls0 nxy, nxy, t
+        ps_muls0 rz, rz, t
+        ps_sub   vxy, vxy, nxy
+        psq_st   nxy, 0(proj), 0, 0
+        ps_sub   vz, vz, rz
+        psq_st   rz, 8(proj), 1, 0
+        psq_st   vxy, 0(dst), 0, 0
+        psq_st   vz, 8(dst), 1, 0
+    }
+#else // clang-format on
+    C_VECScale(n, proj, C_VECDotProduct(n, v));
+    C_VECSubtract(v, proj, dst);
+#endif
+}
+
 /* proj = n * -(v . n); dst = v - proj (that is, v + n * (v . n)) */
 PSVEC_INLINE void AddProjectionVec(register Vec *dst, register Vec *proj, register Vec *v, register Vec *n) {
 #ifdef __MWERKS__ // clang-format off

@@ -2,6 +2,7 @@
 #include "game/TargetExtraData.h"
 #include <string.h>
 #include "game/ResetSpawnParamRecordCluster.h"
+#include "game/Target.h"
 
 
 /**

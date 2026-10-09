@@ -6,6 +6,8 @@
 #include "game/SongBank.h"
 #include "game/LoadDvdAssetEntry.h"
 
+AmbientSoundChannelState g_ambientSoundChannelState[8];
+
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in
  * reverse order. */
 void *g_songBankBuffer;

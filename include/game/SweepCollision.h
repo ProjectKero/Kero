@@ -83,4 +83,6 @@ BOOL TestActorAabbOverlap(Actor *node, f32 *boxMin, f32 *boxMax);
 BOOL IsActorCollisionEnabled(Actor *node);
 Actor *QueryCollisionTreeRange(Actor *node, f32 *boxMin, f32 *boxMax, s32 mask);
 
+extern Vec g_skinnedVertices[0x100];
+
 #endif

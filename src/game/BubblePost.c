@@ -10,6 +10,8 @@
 #include "game/KeroVM.h"
 #include "game/SfxEmitters.h"
 
+BubblePostList g_bubblePosts;
+
 /**
  * @note Address: 0x8008681C
  * @note Size: 0x180

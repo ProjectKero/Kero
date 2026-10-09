@@ -34,6 +34,8 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AllocActorWithBytes.h"
 
+ActorCode11Config g_actorCode11Config;
+
 /**
  * @note Address: 0x8004F478
  * @note Size: 0x200

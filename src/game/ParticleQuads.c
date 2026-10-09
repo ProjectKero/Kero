@@ -131,7 +131,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
                 cameraMtx.m[3][2] = p->pos.z;
             }
             TransformPoints(cameraMtx.m, quad, quad, 4);
-            GXSetArray(GX_VA_TEX0, g_ringUvRows + g_flipbookTexCoordIndex[((ParticleTask *) item)->flipbookFrame] * 8, 4);
+            GXSetArray(GX_VA_TEX0, g_ringUvRows[g_flipbookTexCoordIndex[((ParticleTask *) item)->flipbookFrame]], 4);
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
             GXPosition3f32(quad[0][0], quad[0][1], quad[0][2]);
             GXColor4u8(color[0], color[1], color[2], color[3]);
@@ -280,7 +280,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        GXSetArray(GX_VA_TEX0, g_ringUvRows + ((ParticleTask *) item)->vertexArray * 8, 4);
+        GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleTask *) item)->vertexArray], 4);
         p = ((ParticleTask *) item)->particles;
         for (i = 0; i < ((ParticleTask *) item)->liveCount; i++, p++) {
             f32 facing;
@@ -396,7 +396,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        GXSetArray(GX_VA_TEX0, g_ringUvRows + ((ParticleTask *) item)->vertexArray * 8, 4);
+        GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleTask *) item)->vertexArray], 4);
         p = ((ParticleTask *) item)->particles;
         for (i = 0; i < ((ParticleTask *) item)->liveCount; i++, p++) {
             f32 fade;

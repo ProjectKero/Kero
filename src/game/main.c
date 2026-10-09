@@ -13,14 +13,11 @@
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/DvdDriveStatusThread.h"
+#include "game/DolphinRuntimeState.h"
+
+DvdDriveStatusThreadState g_dvdDriveStatusThreadState;
 
 /* Defined in reverse address order: MWCC lays out .sbss backwards. */
-
-/* actual object is a 0x4328-byte DVD driver state block; only index[1] is
- * touched here (the active DVD_STATE_* code, dolphin/dvd.h) - not a
- * confirmed real SDK global (no match in pikmin2/tww/ac-decomp), so left
- * local rather than moved to dvd.h. */
-extern u32 g_maybeDvdDriverState[];
 
 /* Draws the disc-error screen for DVD state `code` (the driver's own when
  * -1): cover open, no disc, wrong disc or retry. Other states draw nothing. */
@@ -29,7 +26,7 @@ static inline void DrawDiscErrorScreen(s32 code) {
     int msgType;
 
     if (code == -1) {
-        code = g_maybeDvdDriverState[1];
+        code = g_dvdDriveStatusThreadState.lastStatus;
     }
     switch (code) {
     case DVD_STATE_COVER_OPEN:
@@ -88,7 +85,7 @@ void ShowDiscErrorMessage(s32 code) {
     int i;
     int msgType;
 
-    switch (code == -1 ? g_maybeDvdDriverState[1] : code) {
+    switch (code == -1 ? g_dvdDriveStatusThreadState.lastStatus : code) {
     case DVD_STATE_COVER_OPEN:
         msgType = 0;
         break;

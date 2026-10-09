@@ -15,6 +15,9 @@
 #include "game/KeroVM.h"
 #include "game/Target.h"
 
+TargetRingSets g_targetRings;
+TargetBoxes g_targetBoxes[1];
+
 /**
  * @note Address: 0x80074548
  * @note Size: 0x2B4

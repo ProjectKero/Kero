@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GetTimingPressError.h"
 #include "game/StartTimingCountdown.h"
+#include "game/DrawTimingCountdown.h"
 
 
 /**

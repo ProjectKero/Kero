@@ -16,7 +16,6 @@ typedef struct BubblePostList {
     Actor *actors[5]; /* 0x04 */
 } BubblePostList;
 
-extern BubblePostList g_bubblePosts;
 void InitBubblePost(Actor *actor);
 void ClearBubblePosts(void);
 

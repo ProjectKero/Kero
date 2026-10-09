@@ -46,6 +46,8 @@
 #include "perlin/noise.h"
 #include "game/MTRandom.h"
 
+Mtx44 g_rotatingTexMtx;
+
 f32 g_texMtxRotateTime;
 
 
@@ -61,7 +63,6 @@ Vec g_billboardGlyphPositions[8] ATTRIBUTE_ALIGN(32) = {
 };
 
 
-
 Vec g_billboardTwoDigitPositions[8] ATTRIBUTE_ALIGN(32) = {
     {-0.45f, 0.16875f, 0.0f},
     {-0.45f, -0.16875f, 0.0f},
@@ -72,7 +73,6 @@ Vec g_billboardTwoDigitPositions[8] ATTRIBUTE_ALIGN(32) = {
     {0.45f, 0.16875f, 0.0f},
     {0.45f, -0.16875f, 0.0f},
 };
-
 
 
 Vec g_billboardThreeDigitPositions[10] ATTRIBUTE_ALIGN(32) = {
@@ -89,14 +89,12 @@ Vec g_billboardThreeDigitPositions[10] ATTRIBUTE_ALIGN(32) = {
 };
 
 
-
 u8 g_billboardQuadVertices[4][4] = {
     {0, 2, 3, 1},
     {2, 4, 5, 3},
     {4, 6, 7, 5},
     {6, 8, 9, 7},
 };
-
 
 
 GlyphUVRect g_billboardGlyphs[12] = {
@@ -115,7 +113,6 @@ GlyphUVRect g_billboardGlyphs[12] = {
 };
 
 
-
 Vec g_billboardTwoDigitPositionsSmall[8] ATTRIBUTE_ALIGN(32) = {
     {-0.315f, 0.118125f, 0.0f},
     {-0.315f, -0.118125f, 0.0f},
@@ -126,7 +123,6 @@ Vec g_billboardTwoDigitPositionsSmall[8] ATTRIBUTE_ALIGN(32) = {
     {0.315f, 0.118125f, 0.0f},
     {0.315f, -0.118125f, 0.0f},
 };
-
 
 
 Vec g_billboardThreeDigitPositionsSmall[10] ATTRIBUTE_ALIGN(32) = {
@@ -141,7 +137,6 @@ Vec g_billboardThreeDigitPositionsSmall[10] ATTRIBUTE_ALIGN(32) = {
     {0.315f, 0.118125f, 0.0f},
     {0.315f, -0.118125f, 0.0f},
 };
-
 
 
 /* The level's number textures: the glyph sheet for positive numbers and

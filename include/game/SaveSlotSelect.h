@@ -21,6 +21,7 @@
 #include "game/WidgetRecords.h"
 #include "game/TypewriterText.h"
 #include "game/Movie.h"
+#include "game/SaveSlotState.h"
 
 PadTriggerPopupRecord *OpenMemoryCardConfirmPopupAt(s16 x, s16 y, s32 selected);
 s32 MemoryCardConfirmPopupCallback(PadTriggerPopupRecord *record, s32 op, s32 arg);
@@ -57,5 +58,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames);
 void ExitSaveSlotSelectState(void);
 void InitSaveSlotSelectState(void);
 void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx);
+
+extern SaveDataBuffer g_saveDataBuffer;
 
 #endif
