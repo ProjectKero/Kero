@@ -4590,7 +4590,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x800151E8
  * @note Size: 0xA88
- * @note Match: 97.23% (fuzzy)
+ * @note Match: 97.26% (fuzzy)
  *
  * The slope slide of movement kinds 26 and 29, the same ground follow as
  * UpdateGroundSlideMovementState: advance and damp the velocity, find the
@@ -4605,16 +4605,16 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
  * while the record's byte at +0x7B is 0x17.
  */
 void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 dt) {
+    s32 surface;
+    Vec delta;
+    void *found;
+    f32 step;
+    Vec pos;
+    GroundPlane *plane;
+    f32 damp;
+    u8 kind;
     u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
-    Vec pos;
-    Vec delta;
-    f32 step;
-    f32 damp;
-    void *found;
-    GroundPlane *plane;
-    u8 kind;
-    s32 surface;
 
     AdvanceAnimTimerAndEvaluate(arg0, dt);
 
@@ -5588,7 +5588,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, Vec *pos, f32 wei
 /**
  * @note Address: 0x80012BD4
  * @note Size: 0x230
- * @note Match: 98.66% (fuzzy)
+ * @note Match: 99.13% (fuzzy)
  *
  * The ground lookup of the trajectory movement states. If the state (`obj`)
  * still tracks a node (obj+8) and it holds, uses it: `outNormal` is the
@@ -5608,14 +5608,14 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, Vec *pos, f32 wei
  * paired-single ps_abs where fabsf here compiles to an fabs.
  */
 void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *outNormal) {
+    GroundProbe probe;
+    f32 best;
+    Actor *found;
     Actor *tracked = obj->contact;
     MotionSweep *sweep = obj->sweep;
-    Actor *found;
-    Vec out;
-    f32 best;
-    GroundProbe probe;
-    s32 i;
     f32 distance;
+    s32 i;
+    Vec out;
 
     if (tracked != NULL) {
         if (TestVerticalProbeVsActor(tracked, actor, pos, &out, 1.0f) != 0) {
