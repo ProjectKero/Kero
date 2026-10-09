@@ -678,7 +678,6 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
     s32 inRange2;
     s32 inRange3;
     s32 inRange4;
-    u8 state2;
     Actor *child2;
     MotionSweep *sweep2;
     SlimyBody *body;
@@ -701,16 +700,13 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
     Actor *copy5;
     Actor *player9;
     Actor *copy6;
-    SlimyExtraData *extra;
     ActorType8Kind12Data *extraData8;
     MotionSweep *playerSweep;
     Actor *copy7;
 
-    extra = actor->extraData;
-    body = &extra->body;
-    if ((u8) extra->body.field01 == 0) {
-        state2 = body->state;
-        switch (state2) {
+    body = &((SlimyExtraData *) actor->extraData)->body;
+    if (body->field01 == 0) {
+        switch (body->state) {
         case 0:
             TickSlimyTryGrab(scene, actor, body);
             break;
