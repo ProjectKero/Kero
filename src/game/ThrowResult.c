@@ -362,7 +362,7 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
 /**
  * @note Address: 0x8006D57C
  * @note Size: 0x190
- * @note Match: 98.00% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Sets up the throw-result screen's record `sub` (the one at ctx+0x808):
  * lays out the seven action prompts of the language's VS-setup string table
@@ -374,21 +374,16 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
  * slot's look bytes and its three preset bytes when the level was left for
  * reason 0, 1 or 3. Finally runs ResetThrowResultBoardLayout on `sub` and clears its first
  * two words.
- *
- * NonMatching: two independent register moves (the label cursor and the free
- * record's zero) come in the opposite order; nothing else differs.
  */
 void InitThrowResultScreen(ThrowResultScreen *sub) {
     PlayerState *record;
     PlayerState *freeRecord = NULL;
     SaveSlotData *slot = g_currentSaveSlot;
-    u8 *board = (u8 *) sub;
-    u8 *label = board;
     s32 i;
 
     /* the five item prompts are followed directly by the two frog prompts */
-    for (i = 0; i < 7; i++, label += 0xC0) {
-        board[0xE + i] = LayoutGlyphCells((GlyphCell *) (label + 0x18), (char *) g_activeVsSetupStringTable->actionPrompt[i], 0x42, 0x14);
+    for (i = 0; i < 7; i++) {
+        sub->promptCellCounts[i] = LayoutGlyphCells(sub->prompts[i], (char *) g_activeVsSetupStringTable->actionPrompt[i], 0x42, 0x14);
     }
     record = g_levelData->playerStates;
     for (i = 0; i < 4; i++, record++) {
