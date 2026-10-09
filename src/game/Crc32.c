@@ -52,7 +52,7 @@ u32 Crc32(const u32 *table, u32 crc, const u8 *buf, s32 len) {
     if (buf == NULL) {
         return 0;
     }
-    crc = crc ^ 0xFFFFFFFF;
+    crc ^= 0xFFFFFFFF;
     while (len >= 8) {
         DO8(buf);
         len -= 8;

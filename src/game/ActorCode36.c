@@ -192,7 +192,7 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
         progress = DotVec(&offset, &direction);
     }
     along = fabsf(progress);
-    progress = progress / length;
+    progress /= length;
     ScaleVec(&velocity, &direction, path->speed);
     ScaleVec(&anchor, &direction, along);
     SubVec(&anchor, &anchor, &offset);

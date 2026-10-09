@@ -32,7 +32,7 @@ f32 EvaluateEasingCurve(s32 type, f32 t, f32 duration) {
         }
     }
     if (fabsf(duration) > kFloatEpsilon) {
-        t = t / duration;
+        t /= duration;
     } else {
         t = 0.0f;
     }

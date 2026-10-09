@@ -240,7 +240,7 @@ FloatUvUvCorners g_resultsAwardUvs[6] = {
 static inline void WriteScoreDigits(u8 *digits, s32 value) {
     do {
         *digits++ = value % 10;
-        value = value / 10;
+        value /= 10;
     } while (value > 0);
     *digits = 0xFF;
 }
