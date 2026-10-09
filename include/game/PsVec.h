@@ -554,9 +554,9 @@ PSVEC_INLINE void RejectVecByNormal(register Vec *dst, register Vec *proj, regis
 PSVEC_INLINE void AddProjectionVec(register Vec *dst, register Vec *proj, register Vec *v, register Vec *n) {
 #ifdef __MWERKS__ // clang-format off
     register f32 rxy;
+    register f32 rz;
     register f32 vz;
     register f32 nxy;
-    register f32 rz;
     register f32 nz;
     register f32 t;
     register f32 k;

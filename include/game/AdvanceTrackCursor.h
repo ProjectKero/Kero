@@ -20,9 +20,9 @@
 static inline Vec *AdvanceTrackCursor(Actor *actor, RenderSlotExtraData *obj, f32 dt, s32 *atEnd) {
     MotionSweep *track = obj->sweep;
     IndexedElementArray *desc = track->path;
-    u16 cursor = track->pathCursor;
     s32 count = desc->count;
     Vec *nodes = (Vec *) desc->data;
+    u16 cursor = track->pathCursor;
     Vec *node;
     *atEnd = 0;
     if ((s32) cursor >= count) {

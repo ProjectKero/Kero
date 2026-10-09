@@ -811,7 +811,7 @@ void SwapFrameBuffer(void) {
 /**
  * @note Address: 0x8013375C
  * @note Size: 0x6B8
- * @note Match: 99.93% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Stores render option `code` = `value` in g_renderState, marking the
  * matching pendingRenderFlags / dirtyChannelMask bits only when the value
@@ -821,8 +821,6 @@ void SwapFrameBuffer(void) {
  *
  * The empty cases (0x15, 0x80-0x87, 0x98, 0xA1, 0xA2) are the ones
  * GetRenderOption accepts too; they shape retail's compare tree.
- *
- * NonMatching: register allocation in the depth-bias case.
  */
 s32 SetRenderOption(RenderOptionCode code, u32 value) {
     /* Materialized once and kept live across every case, as retail does;
@@ -1003,8 +1001,8 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
     case RENDER_OPTION_DEPTH_BIAS:
         if (rs->depthBiasRaw != value) {
             rs->depthBiasRaw = (u8) value;
-            rs->dirtyChannelMask |= 4;
             rs->chanMtx[3][2][2] = rs->unk1C4 + (u8) value;
+            rs->dirtyChannelMask |= 4;
         }
         break;
     case RENDER_OPTION_0x8B:
@@ -2817,7 +2815,7 @@ void ClearVtxDesc(s32 fmt) {
 /**
  * @note Address: 0x8012F734
  * @note Size: 0xD58 (real ~975-instruction function)
- * @note Match: 99.80% (fuzzy)
+ * @note Match: 99.84% (fuzzy)
  *
  * The real "apply every pending GX state change" pass - called right
  * before actual draw calls throughout the message/UI rendering path.
@@ -2852,12 +2850,12 @@ void ClearVtxDesc(s32 fmt) {
  * Takes no arguments, confirmed via every real call site.
  *
  * Most loops keep their own block-scoped counter; `i` (texture matrices,
- * texture objects, vertex formats) and `bits` (the texture-matrix bit, then
- * pendingRenderFlags) are function-scope, which is what retail's register
- * assignment shows.
+ * texture objects, vertex formats), `bits` (the texture-matrix bit, then
+ * pendingRenderFlags) and texObjMask are function-scope, which is what
+ * retail's register assignment shows.
  *
- * NonMatching: register allocation only (chanFlags and stageCount swap
- * registers; orderMask and texObjMask differ).
+ * NonMatching: register allocation only (chanFlags swaps registers with
+ * stageCount and the swap-table bit).
  */
 void FlushChannelState(void) {
     u32 chanFlags;
@@ -2866,6 +2864,7 @@ void FlushChannelState(void) {
     u32 dirty;
     u32 bits;
     AlignedMtx44 mtx;
+    u32 texObjMask;
 
     dirty = rs->dirtyChannelMask;
     if (dirty != 0) {
@@ -3095,10 +3094,10 @@ void FlushChannelState(void) {
         }
         {
             IndTexOrderRecord *order;
-            u32 orderMask = bits & 0x03C00000;
+            u32 orderMask;
             s32 indStage;
 
-            if (orderMask != 0) {
+            if ((orderMask = bits & 0x03C00000) != 0) {
                 orderMask >>= 0x16;
                 for (indStage = 0; indStage < 4 && orderMask != 0; indStage++) {
                     if (orderMask & 1) {
@@ -3162,7 +3161,7 @@ void FlushChannelState(void) {
     }
 
     {
-        u32 texObjMask = rs->texObjDirtyMask;
+        texObjMask = rs->texObjDirtyMask;
 
         for (i = 0; texObjMask != 0 && i < 8; i++) {
             if (texObjMask & 1) {
