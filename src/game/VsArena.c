@@ -1277,7 +1277,7 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 99.60% (fuzzy)
+ * @note Match: 99.65% (fuzzy)
  *
  * GAME_STATE_VS_ARENA's update, run by UpdateVsArenaState for each frame to
  * catch up: VS Mode's per-hole setup, reached from the hole preview
@@ -1305,7 +1305,6 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     PadSlot *pad;
     u32 randBit;
     u8 realPlayer;
-    u32 curInput;
     s32 widgetIdx;
     f32 x0;
     f32 y0;
@@ -1406,8 +1405,6 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         f32 offRate = 0.2f;
                         f32 onTarget = 1.2f;
                         f32 onRate = 0.3f;
-                        slotIndex = 0;
-                        readyCount = 0;
                         state->widgets[state->joinedPlayerCount].target = offTarget;
                         state->widgets[state->joinedPlayerCount].rate = offRate;
                         state->widgets[state->joinedPlayerCount + 4].target = offTarget;
@@ -1417,7 +1414,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         state->widgets[state->joinedPlayerCount].rate = onRate;
                         state->widgets[state->joinedPlayerCount + 4].target = onTarget;
                         state->widgets[state->joinedPlayerCount + 4].rate = onRate;
-                        for (; slotIndex < 5; slotIndex++) {
+                        for (slotIndex = readyCount = 0; slotIndex < 5; slotIndex++) {
                             if (readyCount >= 2) {
                                 break;
                             }
@@ -1475,8 +1472,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
             }
             break;
         case 1:
-            slotIndex = readyCount = 0;
-            for (; slotIndex < 5; slotIndex++) {
+            for (slotIndex = readyCount = 0; slotIndex < 5; slotIndex++) {
                 if (readyCount >= 4) {
                     break;
                 }
@@ -1769,10 +1765,11 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
         case 8:
         case 9:
             playerIndex = state->unk55 - 6;
-            curInput = playerInput[state->playerPadSlot[playerIndex]];
-            state->menuInputLocked = (u8) ((playerHeld[state->playerPadSlot[playerIndex]] >> 0xA) & 1);
+            anyHeld = playerHeld[state->playerPadSlot[playerIndex]];
+            anyInput = playerInput[state->playerPadSlot[playerIndex]];
+            state->menuInputLocked = (u8) ((anyHeld >> 0xA) & 1);
             if (state->menuInputLocked == 0) {
-                if (curInput & 0x1000) {
+                if (anyInput & 0x1000) {
                     state->unk55 += 1;
                     if (state->unk55 <= 9) {
                         memcpy(state->stockedItemCounts, g_vsStockedItemCounts, sizeof(g_vsStockedItemCounts));
@@ -1781,7 +1778,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                 } else {
                     switch (state->readySubState[playerIndex]) {
                     case 0:
-                        if (curInput & 0x100) {
+                        if (anyInput & 0x100) {
                             if (state->pickedCount[playerIndex] >= 5) {
                                 PlayUISound(0x17C);
                             } else if (state->stockedItemCounts[state->stockedCursor[playerIndex]] != 0) {
@@ -1804,7 +1801,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                 PlayUISound(0x17C);
                             }
                         } else {
-                            u32 leftHeld = curInput & 8;
+                            u32 leftHeld = anyInput & 8;
                             if (leftHeld && state->stockedCursor[playerIndex] < 2) {
                                 state->readySubState[playerIndex] = 2;
                                 state->widgets[13 + playerIndex].target = 210.0f;
@@ -1837,7 +1834,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                         PlayUISound(0x17C);
                                     }
                                 }
-                                if (curInput & 4) {
+                                if (anyInput & 4) {
                                     if (state->stockedCursor[playerIndex] < 0xC) {
                                         state->stockedCursor[playerIndex] += 5;
                                         state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].x + 0x1A);
@@ -1849,7 +1846,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                         PlayUISound(0x17C);
                                     }
                                 }
-                                if (curInput & 1) {
+                                if (anyInput & 1) {
                                     if (state->stockedCursor[playerIndex] > 0) {
                                         state->stockedCursor[playerIndex] -= 1;
                                         state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].x + 0x1A);
@@ -1861,7 +1858,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                         PlayUISound(0x17C);
                                     }
                                 }
-                                if (curInput & 2) {
+                                if (anyInput & 2) {
                                     if (state->stockedCursor[playerIndex] < 0x10) {
                                         state->stockedCursor[playerIndex] += 1;
                                         state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].x + 0x1A);
@@ -1878,7 +1875,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         FadeDownOverlay(&state->doneMenuFade, (1.0f / 15.0f));
                         break;
                     case 1:
-                        if (curInput & 0x100) {
+                        if (anyInput & 0x100) {
                             /* Remove the item under the cursor from the picked list: the
                              * items after it shift down a slot, each sliding back from the
                              * next slot's position to its own. */
@@ -1948,7 +1945,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                 state->widgets[13 + playerIndex].rate = 0.4f;
                             }
                             PlayUISound(0x178);
-                        } else if (curInput & 4) {
+                        } else if (anyInput & 4) {
                             state->readySubState[playerIndex] = 0;
                             state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].x + 0x1A);
                             state->widgets[13 + playerIndex].rate = 0.4f;
@@ -1956,7 +1953,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                             state->widgets[17 + playerIndex].rate = 0.4f;
                             PlayUISound(0x184);
                         } else {
-                            u32 upHeld = curInput & 1;
+                            u32 upHeld = anyInput & 1;
                             if (upHeld && state->pickedCursor[playerIndex] == 0) {
                                 state->readySubState[playerIndex] = 2;
                                 state->widgets[13 + playerIndex].target = 210.0f;
@@ -1977,7 +1974,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                         PlayUISound(0x17C);
                                     }
                                 }
-                                if (curInput & 2) {
+                                if (anyInput & 2) {
                                     if (state->pickedCursor[playerIndex] < (s32) (state->pickedCount[playerIndex] - 1)) {
                                         state->pickedCursor[playerIndex] += 1;
                                         state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[17 + state->pickedCursor[playerIndex]].x + 0x1A);
@@ -1994,14 +1991,14 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         FadeDownOverlay(&state->doneMenuFade, (1.0f / 15.0f));
                         break;
                     case 2:
-                        if (curInput & 0x100) {
+                        if (anyInput & 0x100) {
                             state->readySubState[playerIndex] = 3;
                             state->widgets[13 + playerIndex].target = 50.0f;
                             state->widgets[13 + playerIndex].rate = 0.4f;
                             state->widgets[17 + playerIndex].target = (f32) (state->doneMenuCursor[playerIndex] * 0x50 + 0xD7);
                             state->widgets[17 + playerIndex].rate = 0.4f;
                             PlayUISound(0x178);
-                        } else if (curInput & 2) {
+                        } else if (anyInput & 2) {
                             if (state->pickedCount[playerIndex] != 0) {
                                 state->pickedCursor[playerIndex] = 0;
                                 state->readySubState[playerIndex] = 1;
@@ -2013,7 +2010,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                             } else {
                                 PlayUISound(0x17C);
                             }
-                        } else if (curInput & 4) {
+                        } else if (anyInput & 4) {
                             state->readySubState[playerIndex] = 0;
                             state->widgets[13 + playerIndex].target = (f32) (g_vsSlotPos[state->stockedCursor[playerIndex]].x + 0x1A);
                             state->widgets[13 + playerIndex].rate = 0.4f;
@@ -2024,7 +2021,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                         FadeDownOverlay(&state->doneMenuFade, (1.0f / 15.0f));
                         break;
                     case 3:
-                        if (curInput & 0x200) {
+                        if (anyInput & 0x200) {
                             state->readySubState[playerIndex] = 2;
                             state->widgets[13 + playerIndex].target = 210.0f;
                             state->widgets[13 + playerIndex].rate = 0.4f;
@@ -2032,7 +2029,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                             state->widgets[17 + playerIndex].rate = 0.4f;
                             PlayUISound(0x17B);
                         } else {
-                            if (curInput & 8) {
+                            if (anyInput & 8) {
                                 if (state->doneMenuCursor[playerIndex] != 0) {
                                     state->doneMenuCursor[playerIndex] -= 1;
                                     state->widgets[17 + playerIndex].target = (f32) (state->doneMenuCursor[playerIndex] * 0x50 + 0xD7);
@@ -2042,7 +2039,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                     PlayUISound(0x17C);
                                 }
                             }
-                            if (curInput & 4) {
+                            if (anyInput & 4) {
                                 if (state->doneMenuCursor[playerIndex] < 2) {
                                     state->doneMenuCursor[playerIndex] += 1;
                                     state->widgets[17 + playerIndex].target = (f32) (state->doneMenuCursor[playerIndex] * 0x50 + 0xD7);
