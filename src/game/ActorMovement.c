@@ -1644,7 +1644,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 95.97% (fuzzy)
+ * @note Match: 96.46% (fuzzy)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -1808,35 +1808,11 @@ finish_hit_reaction:
     default:
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
         if (arg1->animTime >= 0xD8U) {
-            MotionSweep *track = arg1->sweep;
-            IndexedElementArray *trackDesc = track->path;
-            u16 cursor = track->pathCursor;
-            s32 count = trackDesc->count;
-            Vec *nodeArr = (Vec *) trackDesc->data;
+            s32 atEnd;
             Vec *node;
 
             arg1->flags |= 0x40000000;
-
-            if ((s32) cursor >= count) {
-                node = nodeArr + (count - 1);
-            } else {
-                track->pathCursor = (u16) (cursor + 8);
-                node = nodeArr + cursor;
-
-                if (arg1->flags & RENDER_SLOT_RISING) {
-                    if (node->y <= arg0->pos.y) {
-                        arg1->flags = (arg1->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
-                    }
-                }
-                {
-                    Vec delta;
-                    SubVecXZ(&delta, node, &arg1->prevPos);
-                    if (NormalizeVec3(&delta) > 1e-07f) {
-                        arg1->unkF8 = delta;
-                    }
-                }
-                SubScaleVec(&arg1->velocity, node, &arg1->prevPos, 1.0f / farg0);
-            }
+            node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
 
             arg0->pos = *node;
 
@@ -2417,7 +2393,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 94.14% (fuzzy)
+ * @note Match: 98.41% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -2651,12 +2627,8 @@ ledge_search:
             SetMovementPose(arg0, 0x1D);
             break;
         default: {
-            f32 dx = arg1->moveAccel.x;
-            f32 dz = arg1->walkRequest;
-            f32 velSq = dx * dx + dz * dz + arg1->moveAccel.y * arg1->moveAccel.y;
-            f32 dirSq;
-
-            dirSq = arg1->moveVelocity.x * arg1->moveVelocity.x + arg1->moveVelocity.y * arg1->moveVelocity.y + arg1->moveVelocity.z * arg1->moveVelocity.z;
+            f32 velSq = DotVec(&arg1->moveAccel, &arg1->moveAccel);
+            f32 dirSq = DotVec(&arg1->moveVelocity, &arg1->moveVelocity);
 
             if ((velSq < 1e-07f && dirSq < 0.001f) || (s8) (u8) arg1->markerSfx == 0x7F) {
                 AbandonGroundMovement(arg0, arg1);
@@ -2677,77 +2649,24 @@ collision_tail:
      * game/UpdateBounceTrajectoryMovementState.c's own copy (kept independent here rather than
      * shared - see [[kero_branch_duplication_pattern]]). */
     {
-        s32 flags = (s32) arg1->flags;
-        EnsureProbeOffset(arg0, arg1);
-
         {
-            Vec sweepEnd, sweepStart;
-            Actor *hit;
-            Actor *hitNode = NULL;
+            Actor *hitNode = SweepProbeAt(arg0, arg1, &arg0->pos);
 
-            AddVec(&sweepEnd, &arg1->probeOffset, &arg0->pos);
-            AddVec(&sweepStart, &arg1->prevPos, &arg1->probeOffset);
+            if (hitNode != NULL && !IsStoppedPose(arg1) && ACTOR_IS_WALL(hitNode->flags)) {
+                Vec start;
+                Vec end;
 
-            if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                u8 kind = hit->type;
-
-                switch (kind) {
-                case 12: {
-                    s32 r = DispatchActorHit(hit, self, &arg0->pos);
-                    u8 sub = hit->subtype;
-                    if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                        hitNode = hit;
-                    }
-                    break;
-                }
-                case 4:
-                    TouchMammothEventChild(hit, self, &arg0->pos);
-                    hitNode = hit;
-                    break;
-                default:
-                    hitNode = hit;
-                    break;
+                arg1->supportNode = hitNode;
+                EnsureProbeOffset(arg0, arg1);
+                AddVec(&end, &arg1->probeOffset, &arg0->pos);
+                AddVec(&start, &arg1->prevPos, &arg1->probeOffset);
+                if (PushSweepEndOutOfNode(hitNode, arg0, &start, &end, arg1->modelScale) != 0) {
+                    SubVec(&arg0->pos, &end, &arg1->probeOffset);
                 }
             }
 
             if (hitNode != NULL) {
-                s32 skip = 0;
-                u8 state = arg1->pose;
-
-                if (state == 8 || state == 7) {
-                    skip = 1;
-                }
-
-                if (!skip && ACTOR_IS_WALL(hitNode->flags)) {
-                    arg1->supportNode = hitNode;
-
-                    {
-                        s32 flags2 = (s32) arg1->flags;
-                        EnsureProbeOffset(arg0, arg1);
-                    }
-
-                    {
-                        Vec pushEnd, pushStart;
-
-                        AddVec(&pushEnd, &arg1->probeOffset, &arg0->pos);
-                        AddVec(&pushStart, &arg1->prevPos, &arg1->probeOffset);
-
-                        if (PushSweepEndOutOfNode(hitNode, arg0, &pushStart, &pushEnd, arg1->modelScale) != 0) {
-                            SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
-                        }
-                    }
-                }
-            }
-
-            if (hitNode != NULL) {
-                s32 skip = 0;
-                u8 state = arg1->pose;
-
-                if (state == 8 || state == 7) {
-                    skip = 1;
-                }
-
-                if (!skip && ACTOR_IS_PROBED_SOLID(hitNode->flags)) {
+                if (!IsStoppedPose(arg1) && ACTOR_IS_PROBED_SOLID(hitNode->flags)) {
                     RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
                     SetMovementPose(arg0, 6);
                 }
