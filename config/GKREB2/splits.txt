@@ -749,6 +749,7 @@ game/Salamander.c:
 game/BottleCapTableJapanese.c:
 	.rodata     start:0x8014AA20 end:0x8014C7E0
 	.data       start:0x8016E208 end:0x8016E460
+	.sdata      start:0x8029BD70 end:0x8029BD74
 
 game/BuildSideBasisFromDirection.c:
 	.text       start:0x8008DE7C end:0x8008DF74

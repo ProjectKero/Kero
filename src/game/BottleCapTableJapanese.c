@@ -808,3 +808,6 @@ BottleCapEntry g_bottleCapTableJapanese[50] = {
         "\x82\xAD\x83\x50\x81\x5B\x83\x8D\x81\x49\x81\x49",
     },
 };
+
+/* The table for the current language (SetLanguageStringTables). */
+BottleCapEntry *g_activeBottleCapTable = g_bottleCapTableJapanese;
