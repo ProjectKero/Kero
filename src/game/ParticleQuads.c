@@ -35,7 +35,7 @@ u8 g_flipbookTexCoordIndex[8] = {12, 22, 23, 23};
 /**
  * @note Address: 0x80055D38
  * @note Size: 0x478
- * @note Match: 99.90% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Draw callback of a ParticleTask whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position and
@@ -47,8 +47,7 @@ u8 g_flipbookTexCoordIndex[8] = {12, 22, 23, 23};
  * each one skipped moves the task's `flipbookFrame` on by one (of four), the
  * frame that picks the texture-coordinate row the next quad is drawn from. The
  * quads are laid out by the camera's own orientation (the channel 1 matrix with
- * its translation cleared), in the node's space when `flags` has bit 0x20. The 255 of the color packing is held in a register
- * here where retail loads it at each use, which shifts the float registers.
+ * its translation cleared), in the node's space when `flags` has bit 0x20.
  */
 void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
@@ -60,7 +59,6 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
     u8 color[4];
     f32 sinA;
     f32 cosA;
-    u32 packed;
     int fogWasOn;
     int i;
     TaskParticle *p;
@@ -103,10 +101,8 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
             }
             fade = facing * facing;
             fade *= fade;
-            packed = ((u8) (u32) (255.0f * (p->color[1] * fade))) << 16;
-            packed = (((u8) (u32) (255.0f * (p->color[0] * fade))) << 24) | packed;
-            packed = (((u8) (u32) (255.0f * (p->color[2] * fade))) << 8) | packed;
-            *(u32 *) color = ((u8) (u32) (255.0f * (p->color[3] * fade))) | packed;
+            *(u32 *) color = (((u8) (u32) (255.0f * (p->color[0] * fade))) << 24) | (((u8) (u32) (255.0f * (p->color[1] * fade))) << 16)
+                | (((u8) (u32) (255.0f * (p->color[2] * fade))) << 8) | ((u8) (u32) (255.0f * (p->color[3] * fade)));
             SinCosPoly(&sinA, &cosA, 2.0f * (3.1415927f * (p->roll + facing)));
             size = p->size * fade;
             a = size * (cosA + sinA);
@@ -172,7 +168,7 @@ s32 SetBurstPoolOwnerExtents(BurstPool *pool) {
 /**
  * @note Address: 0x80055B60
  * @note Size: 0x198
- * @note Match: 99.78% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Fills the pool `table[index]` (a BurstPool) from the shape of `actor` (its
  * shape table entry), when that shape has bit 0 of its flags set: one
@@ -181,9 +177,6 @@ s32 SetBurstPoolOwnerExtents(BurstPool *pool) {
  * the pool's ranges. Then points the pool's callback at SetBurstPoolOwnerExtents, gives it
  * the shape's bounding box, and marks it filled (state 9, flag 0x20). The
  * points are the shape's ShapeFaceMesh vertices.
- *
- * NonMatching: scheduling only - retail interleaves the setup of the point
- * and particle cursors with the count load.
  */
 void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
     BurstPool *pool = ((BurstPool **) ((Actor *) table)->particleTasks)[index];
@@ -196,8 +189,8 @@ void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
 
     if (pool != NULL && (shape->flags & 1)) {
         count = shape->faceMesh.vertexCount;
-        p = pool->particles;
         point = shape->faceMesh.vertices;
+        p = pool->particles;
         if (count > pool->count) {
             count = pool->count;
         }
@@ -231,7 +224,7 @@ void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
 /**
  * @note Address: 0x800556EC
  * @note Size: 0x474
- * @note Match: 99.89% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Draw callback of a ParticleTask whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position and
@@ -243,8 +236,7 @@ void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
  * and the camera. Texture coordinates come from the table row the task's
  * `vertexArray` picks. The quads are laid out by the camera's own orientation
  * (the channel 1 matrix with its translation cleared), in the node's space
- * when `flags` has bit 0x20. Three `or`s that pack the color have their
- * operands the other way round than retail.
+ * when `flags` has bit 0x20.
  */
 void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
@@ -256,7 +248,6 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
     u8 color[4];
     f32 sinA;
     f32 cosA;
-    u32 packed;
     int fogWasOn;
     int i;
     TaskParticle *p;
@@ -295,10 +286,8 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
             facing = DotVec(&toEmitter, &eyeDelta);
             fade = facing * facing;
             fade *= fade;
-            packed = ((u8) (u32) (255.0f * (p->color[1] * fade))) << 16;
-            packed = (((u8) (u32) (255.0f * (p->color[0] * fade))) << 24) | packed;
-            packed = (((u8) (u32) (255.0f * (p->color[2] * fade))) << 8) | packed;
-            *(u32 *) color = ((u8) (u32) (255.0f * (p->color[3] * fade))) | packed;
+            *(u32 *) color = (((u8) (u32) (255.0f * (p->color[0] * fade))) << 24) | (((u8) (u32) (255.0f * (p->color[1] * fade))) << 16)
+                | (((u8) (u32) (255.0f * (p->color[2] * fade))) << 8) | ((u8) (u32) (255.0f * (p->color[3] * fade)));
             SinCosPoly(&sinA, &cosA, 2.0f * (3.1415927f * (p->roll + facing)));
             size = p->size * fade;
             a = size * (cosA + sinA);
@@ -349,7 +338,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x80055290
  * @note Size: 0x45C
- * @note Match: 99.86% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Draw callback of a ParticleTask whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position and
@@ -359,8 +348,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
  * The quads are laid out by the camera's own orientation (the channel 1 matrix
  * with its translation cleared) rather than by GetInverseViewRotation, in the node's
  * space when `flags` has bit 0x20. The offsets from each particle to the
- * camera and to the emitter are normalized but never read. Three `or`s that
- * pack the color have their operands the other way round than retail.
+ * camera and to the emitter are normalized but never read.
  */
 void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
@@ -372,7 +360,6 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
     u8 color[4];
     f32 sinA;
     f32 cosA;
-    u32 packed;
     int fogWasOn;
     int i;
     TaskParticle *p;
@@ -399,6 +386,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
         GXSetArray(GX_VA_TEX0, g_ringUvRows[((ParticleTask *) item)->vertexArray], 4);
         p = ((ParticleTask *) item)->particles;
         for (i = 0; i < ((ParticleTask *) item)->liveCount; i++, p++) {
+            f32 facing;
             f32 fade;
             f32 size;
             f32 b;
@@ -407,13 +395,12 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
             ComputeNormalizedXZDelta(&eyeDelta, &p->pos, &eyeLocal);
             SubVecXZ(&toEmitter, &p->pos, &((ParticleTask *) item)->pos);
             NormalizeVec3(&toEmitter);
-            fade = 1.0f;
+            facing = 1.0f;
+            fade = facing * facing;
             fade *= fade;
-            packed = ((u8) (u32) (255.0f * (p->color[1] * fade))) << 16;
-            packed = (((u8) (u32) (255.0f * (p->color[0] * fade))) << 24) | packed;
-            packed = (((u8) (u32) (255.0f * (p->color[2] * fade))) << 8) | packed;
-            *(u32 *) color = ((u8) (u32) (255.0f * (p->color[3] * fade))) | packed;
-            SinCosPoly(&sinA, &cosA, 2.0f * (3.1415927f * (p->roll + 1.0f)));
+            *(u32 *) color = (((u8) (u32) (255.0f * (p->color[0] * fade))) << 24) | (((u8) (u32) (255.0f * (p->color[1] * fade))) << 16)
+                | (((u8) (u32) (255.0f * (p->color[2] * fade))) << 8) | ((u8) (u32) (255.0f * (p->color[3] * fade)));
+            SinCosPoly(&sinA, &cosA, 2.0f * (3.1415927f * (p->roll + facing)));
             size = p->size * fade;
             a = size * (cosA + sinA);
             b = size * (cosA - sinA);
