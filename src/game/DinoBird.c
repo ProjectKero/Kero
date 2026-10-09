@@ -38,7 +38,6 @@
 
 
 #include "game/ActorCode.h"
-#include "game/ActorCode13ExtraData.h"
 #include "game/ActorTreeOps.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
@@ -90,20 +89,20 @@ static inline s32 CatchLevelPlayer(DinoBirdExtraData *self) {
  * point's coordinates are never set: retail stores whatever its float
  * register held. */
 static inline void AppendPoint(Actor *actor) {
-    ActorCode13ExtraData *extra = (ActorCode13ExtraData *) actor->extraData;
+    DinoBirdExtraData *extra = (DinoBirdExtraData *) actor->extraData;
     f32 unset;
 
-    extra->points[extra->pointCount].x = unset;
-    extra->points[extra->pointCount].y = unset;
-    extra->points[extra->pointCount].z = unset;
-    if (extra->pointCount != 0) {
-        if (extra->pointCount == 1) {
-            extra->lengths[extra->pointCount] = 2.0f;
+    extra->splineA.points[extra->countA].x = unset;
+    extra->splineA.points[extra->countA].y = unset;
+    extra->splineA.points[extra->countA].z = unset;
+    if (extra->countA != 0) {
+        if (extra->countA == 1) {
+            extra->splineA.knots[extra->countA] = 2.0f;
         } else {
-            extra->lengths[extra->pointCount] = 2.0f + extra->lengths[extra->pointCount - 1];
+            extra->splineA.knots[extra->countA] = 2.0f + extra->splineA.knots[extra->countA - 1];
         }
     }
-    extra->pointCount++;
+    extra->countA++;
 }
 
 /**
@@ -157,19 +156,19 @@ DirectionBasis *TurnBasisToward(DirectionBasis *basis, Vec *from, Vec *a, Vec *b
  */
 Actor *InitDinoBird(Actor *source, Actor *target) {
     Actor *actor = AllocActor(3, (u32) source, -1);
-    ActorCode13ExtraData *extra;
+    DinoBirdExtraData *extra;
 
     source->flags |= ACTOR_FLAG_ROTATED;
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_DINO_BIRD);
-    extra = (ActorCode13ExtraData *) actor->extraData;
-    extra->unk25 = 0xFF;
-    extra->pointCount2 = 0;
-    extra->unk23 = 0;
-    extra->unk1C = 0;
-    extra->target = target;
-    extra->source = source;
-    extra->unk24 = 0;
-    extra->unk20 = 0;
+    extra = (DinoBirdExtraData *) actor->extraData;
+    extra->lastSegment = 0xFF;
+    extra->countB = 0;
+    extra->segment = 0;
+    extra->rider = NULL;
+    extra->anchor = target;
+    extra->carrier = source;
+    extra->flags = 0;
+    extra->state = 0;
     AppendPoint(actor);
     AppendPoint(actor);
     return actor;
@@ -192,23 +191,23 @@ Actor *InitDinoBird(Actor *source, Actor *target) {
  * already used the pre-existing header's real signature.
  */
 void AppendDinoBirdPathPoint(s32 a, Vec *b, f32 c) {
-    ActorCode13ExtraData *extraData = ((Actor *) a)->extraData;
+    DinoBirdExtraData *extraData = ((Actor *) a)->extraData;
     u8 idx;
 
-    extraData->points[extraData->pointCount].x = b->x;
-    extraData->points[extraData->pointCount].y = b->y;
-    extraData->points[extraData->pointCount].z = b->z;
+    extraData->splineA.points[extraData->countA].x = b->x;
+    extraData->splineA.points[extraData->countA].y = b->y;
+    extraData->splineA.points[extraData->countA].z = b->z;
 
-    idx = extraData->pointCount;
+    idx = extraData->countA;
     if (idx != 0) {
         if (idx == 1) {
-            extraData->lengths[idx] = c;
+            extraData->splineA.knots[idx] = c;
         } else {
-            extraData->lengths[idx] = c + extraData->lengths[idx - 1];
+            extraData->splineA.knots[idx] = c + extraData->splineA.knots[idx - 1];
         }
     }
 
-    extraData->pointCount += 1;
+    extraData->countA += 1;
 }
 
 /**
@@ -230,21 +229,21 @@ void AppendDinoBirdPathPoint(s32 a, Vec *b, f32 c) {
  * (`clrlslwi`) in retail; this build drops the mask.
  */
 void AppendDinoBirdSecondPathPoint(s32 a, Vec *b, f32 c) {
-    ActorCode13ExtraData *extraData = ((Actor *) a)->extraData;
+    DinoBirdExtraData *extraData = ((Actor *) a)->extraData;
     u8 idx;
 
-    extraData->points2[extraData->pointCount2].x = b->x;
-    extraData->points2[extraData->pointCount2].y = b->y;
-    extraData->points2[extraData->pointCount2].z = b->z;
+    extraData->splineB.points[extraData->countB].x = b->x;
+    extraData->splineB.points[extraData->countB].y = b->y;
+    extraData->splineB.points[extraData->countB].z = b->z;
 
-    if (extraData->pointCount == 0) {
-        extraData->lengths2[extraData->pointCount2] = c;
+    if (extraData->countA == 0) {
+        extraData->splineB.knots[extraData->countB + 1] = c;
     } else {
-        idx = extraData->pointCount2;
-        extraData->lengths2[idx] = c + extraData->lengths2[idx - 1];
+        idx = extraData->countB;
+        extraData->splineB.knots[idx + 1] = c + extraData->splineB.knots[idx];
     }
 
-    extraData->pointCount2 += 1;
+    extraData->countB += 1;
 }
 
 /**
