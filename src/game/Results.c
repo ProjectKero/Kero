@@ -427,7 +427,7 @@ void InitResultsState(void) {
 /**
  * @note Address: 0x800712F0
  * @note Size: 0x48C
- * @note Match: 99.38% (fuzzy)
+ * @note Match: 99.74% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `exit` - real post-round REWARD/
  * UNLOCK bookkeeping (course-completion counters, sound-test/gallery
@@ -507,50 +507,8 @@ void InitResultsState(void) {
  * already-known outcome into persistent save-file rewards (currency,
  * achievement/unlock flags) - not determining that outcome.
  *
- * NonMatching, 99.88% fuzzy (up from an un-diffed first pass at 67.4%, then
- * 99.73%; object size byte-EXACT at 0x48C/1164). Real disasm confirmed this
- * function never caches `g_currentSaveSlot`/`g_resultsScreenContext` into a local at
- * all - every single field access re-derives the pointer fresh from its
- * real SDA symbol (see the `SAVE`/`g_resultsScreenContext` macros above); it also never caches
- * `g_levelTransitionParams[0]` (the exit reason byte), re-reading it fresh
- * at every comparison throughout the function, and the same "always
- * re-read, never cache" rule applies to the `u16` counter fields at
- * `+0x86`/`+0x88`/`+0xF4` (re-read from memory for a 2nd threshold check
- * right after being incremented, rather than reusing the just-computed
- * value) - all fixed to match. Also fixed: the reason 0/1/7 dispatch was
- * written as a `switch`, which compiles to a range-check branch chain
- * retail doesn't have - retail's real shape is a plain `if/else if` (see
- * body); the "did we place 1st" rank-byte check needs a SIGNED comparison
- * (`(s8) ... == 0`, matching retail's `extsb.`) instead of an unsigned one;
- * and the reason-1 finisher-scan loop has the real `break`-after-first-hit
- * quirk described above. A decomp-permuter pass (2026-09-06) closed part
- * of the former 16-byte `+0x3B` bitmask-block register-tie-break: the
- * exit-reason check now goes through a real `reasonPtr` local (matches
- * retail computing the SDA address once into a register before the byte
- * load), the `kind & 7` mask inside the "seen" bitmask block now reads
- * from a `kindMaskBits` local materialized right after the `+0x40` OR
- * (matches retail keeping the constant 7 live in a register across that
- * span) with the `bit` computation itself moved earlier (no data
- * dependency on `countState`/`seenMask`, safe reorder), and the final
- * `g_resultsScreenContext+0x14` non-NULL check dropped its explicit `!= 0` (retail
- * uses the raw truthiness test). A 2nd decomp-permuter pass (2026-09-10,
- * ~86k iterations across 2 focused runs, -j 8, genetic) closed the
- * reason-0 "rounds played" counter's register tie-break: masking the
- * `+0x43` byte load with an explicit `& 0xFF` and splitting the course-
- * group `switch` default case's `(courseIndex - 8) / 4` into 2 statements
- * (raw index first, then the divide) both turned out to matter for which
- * register retail keeps the save-slot pointer vs. the loaded byte in
- * across that block - no logic change, pure codegen-shape match. The
- * SAME 2nd pass found no further improvement on the remaining `+0x3B`
- * "seen" bitmask block gap (5 raw byte differences at +0x1B0..+0x1C0,
- * confirmed via rawdiff) after ~32.7k more iterations stalled with no new
- * candidate for 480s - residual confirmed still open, not chased further.
- *
- * Real struct/field names for `g_currentSaveSlot`/`g_resultsScreenContext`/
- * `g_activeCourse` beyond the raw offsets cited above are unconfirmed;
- * `FindBestTimePlayer`/`g_activeCourse`'s own real shape and 2 called-but-unresolved
- * achievement helpers (`SetUnlockFlag`/`UnlockBottleCap`) are still
- * undecompiled.
+ * NonMatching: the cleared-course bit update gives the save slot, the byte
+ * index and the loaded byte different volatile registers than retail's.
  */
 void ExitResultsState(void) {
     s32 j;
@@ -562,7 +520,7 @@ void ExitResultsState(void) {
 
     reasonPtr = &g_levelTransitionParams.exitReason;
     if (*reasonPtr == 0) {
-        u8 rounds = g_currentSaveSlot->soloClears & 0xFF;
+        u8 rounds = g_currentSaveSlot->soloClears;
         s32 group;
 
         if (rounds < 0xA) {
@@ -729,7 +687,7 @@ void ExitResultsState(void) {
 /**
  * @note Address: 0x800710A4
  * @note Size: 0x24C
- * @note Match: 98.21% (fuzzy)
+ * @note Match: 98.64% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `update`. `ctx` is the results
  * screen's own Z_Malloc'd 0x14D8-byte context blob (see
@@ -780,9 +738,8 @@ void ExitResultsState(void) {
  * only ever READS the already-populated `g_levelTransitionParams` rank/
  * score fields, never computes them).
  *
- * NonMatching, not yet built/diffed against retail - real struct/field
- * names for `ctx` beyond the ones cited above are unconfirmed; the 8
- * `g_resultsPhaseHandlers` substate handlers themselves are still undecompiled.
+ * NonMatching: retail loads the tick length for the popup update before
+ * picking the buttons to pass; this compile loads it after.
  */
 void UpdateResultsState(s32 elapsedFrames) {
     s32 i;
@@ -791,7 +748,6 @@ void UpdateResultsState(s32 elapsedFrames) {
     for (i = 0; i < elapsedFrames; i++) {
         u8 oldState;
         s32 newState;
-        TextBanner **banners;
         s32 j;
         u32 trg;
 
@@ -824,10 +780,9 @@ void UpdateResultsState(s32 elapsedFrames) {
             ctx->popupWidget = NULL;
         }
 
-        banners = ctx->banners;
         for (j = 0; j < 4; j++) {
-            if (IsTextBannerActive(banners[j]) != 0 && IsTextBannerFinished(banners[j]) == 0) {
-                AdvanceTextBanner(banners[j], (1.0f / 30.0f));
+            if (IsTextBannerActive(ctx->banners[j]) != 0 && IsTextBannerFinished(ctx->banners[j]) == 0) {
+                AdvanceTextBanner(ctx->banners[j], (1.0f / 30.0f));
             }
         }
         TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
