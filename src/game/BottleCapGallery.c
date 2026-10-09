@@ -721,7 +721,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
 /**
  * @note Address: 0x8008B248
  * @note Size: 0x7E8
- * @note Match: 95.59% (fuzzy)
+ * @note Match: 99.27% (fuzzy)
  *
  * The gallery's input for one frame, from `pad`'s newly pressed buttons plus
  * a press made by tilting the left stick past 0x1E and holding it (the
@@ -741,11 +741,12 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  * 2.8f. BOTTLE_CAP_GALLERY_LEAVE waits for the fade to end
  * and then asks for the hub.
  *
- * NonMatching: register numbering (the pressed-button mask is r30 in retail,
- * the stick bytes stay raw in r5) and where the held buttons are loaded.
+ * NonMatching: the pressed-button mask and the next selection take each
+ * other's saved registers.
  */
 void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
     u32 buttons = pad->trg;
+    u32 held = pad->held;
     s8 stickX;
     s8 stickY;
 
@@ -754,12 +755,12 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
         if (gallery->stickRepeatX == 0) {
             buttons |= PAD_BUTTON_LEFT;
         }
-        gallery->stickRepeatX = stickX + gallery->stickRepeatX + 0x1E;
+        gallery->stickRepeatX += stickX + 0x1E;
     } else if (stickX > 0x1E) {
         if (gallery->stickRepeatX == 0) {
             buttons |= PAD_BUTTON_RIGHT;
         }
-        gallery->stickRepeatX = (stickX + gallery->stickRepeatX) - 0x1E;
+        gallery->stickRepeatX += stickX - 0x1E;
     } else {
         gallery->stickRepeatX = 0;
     }
@@ -769,12 +770,12 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
         if (gallery->stickRepeatY == 0) {
             buttons |= PAD_BUTTON_DOWN;
         }
-        gallery->stickRepeatY = stickY + gallery->stickRepeatY + 0x1E;
+        gallery->stickRepeatY += stickY + 0x1E;
     } else if (stickY > 0x1E) {
         if (gallery->stickRepeatY == 0) {
             buttons |= PAD_BUTTON_UP;
         }
-        gallery->stickRepeatY = (stickY + gallery->stickRepeatY) - 0x1E;
+        gallery->stickRepeatY += stickY - 0x1E;
     } else {
         gallery->stickRepeatY = 0;
     }
@@ -800,13 +801,12 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
         if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
-            return;
         }
-        return;
+        break;
     case BOTTLE_CAP_GALLERY_IDLE:
-        return;
+        break;
     case BOTTLE_CAP_GALLERY_BROWSE:
-        gallery->hideUi = (pad->held >> 10) & 1;
+        gallery->hideUi = (held >> 10) & 1;
         if (gallery->hideUi == 0) {
             if (buttons & PAD_BUTTON_B) {
                 if (gallery->age > 0.5f) {
@@ -897,9 +897,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
             gallery->age = 0.0f;
             PlayUISound(0x17B);
         } else if (buttons & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
-            s32 old = gallery->selected;
-            s32 next = old;
-            BottleCapSlot *shown;
+            s32 next = gallery->selected;
 
             if (buttons & PAD_TRIGGER_R) {
                 do {
@@ -911,20 +909,19 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
                     next = (next + 49) % 50;
                 } while (gallery->slots[next].unlocked == 0);
             }
-            if (next != old) {
-                shown = &gallery->slots[next];
-                shown->mode = BOTTLE_CAP_SLOT_INSPECTED;
+            if (next != gallery->selected) {
+                gallery->slots[next].mode = BOTTLE_CAP_SLOT_INSPECTED;
                 if (buttons & PAD_TRIGGER_R) {
                     gallery->slots[gallery->selected].mode = BOTTLE_CAP_SLOT_LEAVING_NEXT;
-                    shown->x = 3.5f;
-                    shown->y = 640.1f;
+                    gallery->slots[next].x = 3.5f;
+                    gallery->slots[next].y = 640.1f;
                 } else {
                     gallery->slots[gallery->selected].mode = BOTTLE_CAP_SLOT_LEAVING_PREV;
-                    shown->x = -4.75f;
-                    shown->y = -640.1f;
+                    gallery->slots[next].x = -4.75f;
+                    gallery->slots[next].y = -640.1f;
                 }
-                shown->scale = 1.8f;
-                Mtx44Identity(shown->spin);
+                gallery->slots[next].scale = 1.8f;
+                Mtx44Identity(gallery->slots[next].spin);
                 gallery->selected = next;
                 PlayUISound(0x184);
             }
