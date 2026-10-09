@@ -2,6 +2,7 @@
 #define GAME_STEPTRAILPOOL_H
 
 #include <dolphin/types.h>
+#include <dolphin/gx.h>
 #include "game/Actor.h"
 
 /* The parameters of mode 3 (build a pool). */
@@ -17,9 +18,9 @@ typedef struct TrailPoolParams {
     f32 unk20;       /* 0x20 */
     f32 unk24;       /* 0x24 */
     f32 unk28;       /* 0x28 */
-    u32 colorA;      /* 0x2C: packed RGBA */
-    u32 colorB;      /* 0x30 */
-    u32 colorC;      /* 0x34 */
+    GXColor colorA;  /* 0x2C */
+    GXColor colorB;  /* 0x30 */
+    GXColor colorC;  /* 0x34 */
     s32 unk38;       /* 0x38: narrowed to a s16 */
 } TrailPoolParams;
 

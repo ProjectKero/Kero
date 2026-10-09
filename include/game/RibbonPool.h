@@ -2,6 +2,7 @@
 #define GAME_RIBBONPOOL_H
 
 #include <dolphin/types.h>
+#include <dolphin/gx.h>
 #include "game/Actor.h"
 
 /* One particle of a RibbonPool (0x80 bytes); only its age is written here. A
@@ -67,7 +68,7 @@ typedef struct RibbonPoolParams {
     f32 unk1C;       /* 0x1C */
     f32 unk20;       /* 0x20 */
     f32 unk24;       /* 0x24 */
-    u32 colors[6];   /* 0x28: packed RGBA */
+    GXColor colors[6]; /* 0x28 */
     s32 unk40;       /* 0x40: narrowed to a s16 */
 } RibbonPoolParams;
 

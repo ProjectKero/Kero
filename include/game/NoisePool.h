@@ -2,6 +2,7 @@
 #define GAME_NOISEPOOL_H
 
 #include <dolphin/types.h>
+#include <dolphin/gx.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 
@@ -10,8 +11,8 @@
 typedef struct NoiseParticle {
     Vec pos;         /* 0x00 */
     f32 height;      /* 0x0C: set from the noise each step */
-    u32 colorA;      /* 0x10: packed RGBA */
-    u32 colorB;      /* 0x14 */
+    GXColor colorA;  /* 0x10 */
+    GXColor colorB;  /* 0x14 */
 } NoiseParticle;
 
 /* The pool StepNoisePool steps: `count` particles from +0x110. Only the fields
@@ -33,8 +34,8 @@ typedef struct NoisePool {
     f32 spinRate;          /* 0x44 */
     f32 base;              /* 0x48 */
     f32 scale;             /* 0x4C */
-    u32 color;             /* 0x50: packed RGBA */
-    u32 colorB;            /* 0x54 */
+    GXColor color;         /* 0x50 */
+    GXColor colorB;        /* 0x54 */
     u8 pad58[0x60 - 0x58];
     f32 hsv[4];            /* 0x60 */
     u8 pad70[0x110 - 0x70];
@@ -48,8 +49,8 @@ typedef struct NoisePoolParams {
     f32 base;         /* 0x08 */
     f32 scale;        /* 0x0C */
     f32 spinSpeed;    /* 0x10 */
-    u32 colorA;       /* 0x14: packed RGBA */
-    u32 colorB;       /* 0x18 */
+    GXColor colorA;   /* 0x14 */
+    GXColor colorB;   /* 0x18 */
     s32 vertexArray;  /* 0x1C: narrowed to a u16 */
     s32 mode;         /* 0x20: how the particles' colors cycle */
 } NoisePoolParams;

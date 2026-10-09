@@ -2,6 +2,7 @@
 #define GAME_WAVEPOOL_H
 
 #include <dolphin/types.h>
+#include <dolphin/gx.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/NoisePool.h"
@@ -29,8 +30,8 @@ typedef struct WavePool {
     f32 duration;          /* 0x50 */
     f32 amplitude;         /* 0x54: how much the noise lifts a particle */
     u8 pad58[0xA4 - 0x58];
-    u32 color;             /* 0xA4: packed RGBA */
-    u32 colorB;            /* 0xA8 */
+    GXColor color;         /* 0xA4 */
+    GXColor colorB;        /* 0xA8 */
     u8 padAC[4];
     f32 hsv[4];            /* 0xB0 */
     u8 padC0[0x110 - 0xC0];
@@ -46,8 +47,8 @@ typedef struct WavePoolParams {
     f32 duration;     /* 0x10 */
     f32 amplitude;    /* 0x14 */
     f32 spinSpeed;    /* 0x18 */
-    u32 colorA;       /* 0x1C: packed RGBA */
-    u32 colorB;       /* 0x20 */
+    GXColor colorA;   /* 0x1C */
+    GXColor colorB;   /* 0x20 */
     s32 vertexArray;  /* 0x24: narrowed to a u16 */
     s32 mode;         /* 0x28: how the particles' colors cycle (low three bits) */
 } WavePoolParams;
