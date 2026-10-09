@@ -747,7 +747,7 @@ void BuildVsPlayerOrder(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 99.38% (fuzzy)
+ * @note Match: 99.74% (fuzzy)
  *
  * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
  * state 13): runs `b` catch-up ticks of the phase machine (`phase`: the
@@ -767,6 +767,8 @@ void BuildVsPlayerOrder(VsSetupWizard *wizard) {
  * player loop).
  */
 void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
+    VsWizardIcon *pickedGridIcon;
+    int padTrig;
     int i;
     f32 current2;
     f32 current3;
@@ -787,9 +789,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
     int nextActive2;
     ApproachValue *iconTicker;
     ApproachValue *tweens2;
-    int foundPlayer;
     int orderIndex;
-    int padTrig;
     int rowIndex;
     int orderIdx;
     int orderIdx2;
@@ -839,7 +839,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
     VsWizardIcon *pickIcon;
     VsWizardIcon *gridIcon;
     VsWizardIcon *lastPickIcon;
-    VsWizardIcon *pickedGridIcon;
+    int foundPlayer;
 
     for (rowIndex = 0; rowIndex < b; rowIndex++) {
         if (rowIndex > 0) {
@@ -1730,7 +1730,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007D718
  * @note Size: 0x1234
- * @note Match: 97.18% (fuzzy)
+ * @note Match: 98.39% (fuzzy)
  *
  * Draws the Vs setup wizard. Each panel is drawn only while its slide-in
  * position (`panelX[]`, `playerPanelX[]`) is on screen, within
@@ -1740,9 +1740,8 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
  * four times; retail does not loop over them). Ends with the screen fade
  * overlays.
  *
- * Residual: in the hole-count page's unused loop retail computes `n * 2`
- * at run time where this build folds it to a constant; the rest is
- * saved-register numbering in the background grid and player-order loops.
+ * Residual: saved-register numbering (the background grid, the unused
+ * loops and the player-order loop).
  */
 void DrawVsSetupWizard(VsSetupWizard *wizard) {
     int col, row;
@@ -1846,9 +1845,9 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
             int n;
             int i2;
 
-            for (n = 1; n < 5; n++) {
+            for (n = 0; n < 4; n++) {
                 for (i2 = 0; i2 < (counter >> 1); i2++) {
-                    counter = n * 2;
+                    counter = (n + 1) * 2;
                 }
             }
         }
