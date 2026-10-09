@@ -380,20 +380,19 @@ static inline s32 CrossesCapPlane(f32 ny, f32 d, Vec *delta, Vec *start, Vec *hi
  * rec->threshold in front of the face (first vertex `face[1]`, plane
  * `normal`) and its end, dropped onto the plane, lies inside the face. */
 static inline s32 SegmentHitsFace(SweepQueryContext *rec, Vec *vertices, u16 *face, Vec *normal) {
-    s32 count = face[0];
-    u16 *idxArr = face + 1;
+    s32 count = *face++;
     Vec proj;
     Vec delta;
     f32 dotA, dotB;
     s32 axis, axisA, axisB;
 
-    SubVec(&delta, &rec->transformedPoints[0], &vertices[face[1]]);
+    SubVec(&delta, &rec->transformedPoints[0], &vertices[face[0]]);
     dotA = DotVec(&delta, normal);
     if (dotA < kSegmentIntersectZero) {
         return 0;
     }
 
-    SubVec(&delta, &rec->transformedPoints[1], &vertices[idxArr[0]]);
+    SubVec(&delta, &rec->transformedPoints[1], &vertices[face[0]]);
     dotB = DotVec(&delta, normal);
     if (dotB > rec->threshold) {
         return 0;
@@ -411,7 +410,7 @@ static inline s32 SegmentHitsFace(SweepQueryContext *rec, Vec *vertices, u16 *fa
         axisB = g_planeAxisPairs[axis * 2 + 1];
     }
 
-    if (PointInsideFace(vertices, idxArr, count, axisA, axisB, &proj)) {
+    if (PointInsideFace(vertices, face, count, axisA, axisB, &proj)) {
         return 1;
     }
     return 0;
@@ -514,43 +513,25 @@ Actor *QueryCollisionTreeRange(Actor *node, f32 *boxMin, f32 *boxMax, s32 mask) 
 /**
  * @note Address: 0x800B76C8
  * @note Size: 0x148
- * @note Match: 92.94% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * `b`'s own `+0x3c` field (Y) must lie within `a`'s Y band,
- * `[a->0x24 + a->0x3c, a->0x30 + a->0x3c]` (returns 0 immediately if it is
- * above the top or below the bottom). Builds a matrix from `a` via
- * BuildNodeWorldToLocalMtx and transforms `b+0x38` through it via the
- * 3-arg TransformPoint into a local point. `a`'s shape is a collision face
- * mesh (same normal/face co-iteration idiom as
- * AccumulateSweepAgainstFaceRecordList.c/TestSweepVsFaceMesh.c). For each face,
- * dot-products the delta from the face's first vertex to the point against
- * the face normal (SubVec/DotVec) - if the result is negative for even one
- * face, returns 0 immediately. Returns 1 only if every face's dot is
- * non-negative.
- *
- * NonMatching: register allocation, and retail uses a counted loop for the
- * face walk.
+ * Whether `b`'s position is inside `a`'s collision face mesh: its height
+ * must be within `a`'s vertical extent, and in `a`'s frame it must lie on
+ * the inner side of every face (not behind any face's plane through its
+ * first vertex).
  */
 s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
     Actor *a1 = (Actor *) a;
     Actor *b1 = (Actor *) b;
-    ShapeTable *table = g_scene->shapeTable;
-    u16 idx = a1->shapeIndex;
-    ShapeRecord *shape = table->entries[idx].shape;
-    f32 hiThresh = a1->extentMax.y;
-    f32 base = a1->pos.y;
-    f32 val = b1->pos.y;
-    Vec *vertices;
-    u16 *face;
+    ShapeRecord *shape = g_scene->shapeTable->entries[a1->shapeIndex].shape;
     Vec *faceNormal;
+    u16 *face;
+    Vec *vertices;
     Vec pt;
     AlignedMtx44 mtx;
     s32 i;
 
-    if (val > hiThresh + base) {
-        return 0;
-    }
-    if (val < a1->extentMin.y + base) {
+    if (b1->pos.y > a1->extentMax.y + a1->pos.y || b1->pos.y < a1->extentMin.y + a1->pos.y) {
         return 0;
     }
 
@@ -559,7 +540,7 @@ s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
 
     vertices = shape->faceMesh.vertices;
     faceNormal = vertices + shape->faceMesh.vertexCount;
-    face = (u16 *) (faceNormal + shape->faceMesh.normalCount);
+    face = (u16 *) (vertices + shape->faceMesh.vertexCount + shape->faceMesh.normalCount);
 
     for (i = 0; i < shape->faceMesh.faceCount; i++) {
         Vec delta;
@@ -569,11 +550,8 @@ s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
             return 0;
         }
 
-        {
-            u16 len = *face;
-            faceNormal++;
-            face += len + 1;
-        }
+        face += *face + 1;
+        faceNormal++;
     }
 
     return 1;
@@ -936,7 +914,7 @@ s32 TestPointVsActor(void *self, void *node, Vec *pos, f32 threshold) {
 /**
  * @note Address: 0x800B6A0C
  * @note Size: 0x388
- * @note Match: 97.43% (fuzzy)
+ * @note Match: 98.70% (fuzzy)
  *
  * Tests the segment in `rec` (transformedPoints, in `node`'s local space)
  * against a collision face mesh: `node`'s own shape, or `shape` when it is
@@ -2318,7 +2296,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
 /**
  * @note Address: 0x800B4620
  * @note Size: 0x3E4
- * @note Match: 97.91% (fuzzy)
+ * @note Match: 97.99% (fuzzy)
  *
  * Tests the sweep in `rec` (transformedPoints) against one face of a mesh
  * as a circle of radius `threshold`: the sweep's start must be in front of
@@ -2335,8 +2313,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
  * NonMatching: register allocation.
  */
 s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *vertices, u16 *face, Vec *normal, f32 threshold) {
-    s32 count = face[0];
-    u16 *idxArr = face + 1;
+    s32 count = *face++;
     f32 *n = &normal->x;
     Vec cand[2];
     Vec deltaA;
@@ -2349,7 +2326,7 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *ver
     s32 i;
     f32 t;
 
-    SubVec(&deltaA, &rec->transformedPoints[0], &vertices[face[1]]);
+    SubVec(&deltaA, &rec->transformedPoints[0], &vertices[face[0]]);
     dotA = DotVec(&deltaA, normal);
     if (dotA < kSegmentIntersectZero) {
         return 0;
@@ -2358,7 +2335,7 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *ver
     /* Candidate 0: the sweep's end. Candidate 1: the end raised along
      * g_unitAxes[1] by kSweepCandidateOffsetScale; its dot also carries
      * that scale as the homogeneous w lane of the offset. */
-    SubVec(&cand[0], &rec->transformedPoints[1], &vertices[idxArr[0]]);
+    SubVec(&cand[0], &rec->transformedPoints[1], &vertices[face[0]]);
     ScaleAddVec(&cand[1], &g_unitAxes[1], kSweepCandidateOffsetScale, &cand[0]);
     dots[0] = DotVec(&cand[0], normal);
     dots[1] = DotVec(&cand[1], normal);
@@ -2394,11 +2371,11 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *ver
                 f32 *pos = &cand[i].x;
                 f32 posB_ = pos[axisB];
                 f32 posA_ = pos[axisA];
-                f32 *last = &vertices[idxArr[count - 1]].x;
+                f32 *last = &vertices[face[count - 1]].x;
                 s32 j;
 
                 for (j = 0; j < count; j++) {
-                    f32 *cur = &vertices[idxArr[j]].x;
+                    f32 *cur = &vertices[face[j]].x;
                     f32 dB = posB_ - last[axisB];
                     f32 dA = posA_ - last[axisA];
                     f32 edgeB = cur[axisB] - last[axisB];
@@ -2648,7 +2625,7 @@ s32 TestVerticalProbeVsActor(Actor *node, Actor *self, Vec *pos, Vec *out, f32 t
 /**
  * @note Address: 0x800B3D4C
  * @note Size: 0x244
- * @note Match: 91.99% (fuzzy)
+ * @note Match: 96.17% (fuzzy)
  *
  * TestSweepVsFacePlaneAndPolygon for the segment in ctx->transformedPoints
  * (TestSweepVsFaceMesh's local-space sweep): the start is tested first,
@@ -2658,10 +2635,9 @@ s32 TestVerticalProbeVsActor(Actor *node, Actor *self, Vec *pos, Vec *out, f32 t
  * NonMatching: register allocation.
  */
 s32 TestSweepVsFacePlaneAndPolygonAlt(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal) {
-    s32 count = face[0];
-    u16 *idxArr = face + 1;
+    s32 count = *face++;
     f32 *n = &normal->x;
-    Vec *v0 = &vertices[idxArr[0]];
+    Vec *v0 = &vertices[face[0]];
     Vec hit;
     Vec delta;
     f32 dotA, dotB, threshold;
@@ -2674,7 +2650,7 @@ s32 TestSweepVsFacePlaneAndPolygonAlt(SweepQueryContext *ctx, u16 *face, Vec *ve
         return 0;
     }
 
-    SubVec(&delta, &ctx->transformedPoints[1], &vertices[idxArr[0]]);
+    SubVec(&delta, &ctx->transformedPoints[1], &vertices[face[0]]);
     dotB = DotVec(&delta, normal);
     if (dotB > ctx->threshold) {
         return 0;
@@ -2692,7 +2668,7 @@ s32 TestSweepVsFacePlaneAndPolygonAlt(SweepQueryContext *ctx, u16 *face, Vec *ve
         axisB = g_planeAxisPairs[axis * 2 + 1];
     }
 
-    if (PointInsideFace(vertices, idxArr, count, axisA, axisB, &hit)) {
+    if (PointInsideFace(vertices, face, count, axisA, axisB, &hit)) {
         ScaleVec(&ctx->delta, normal, ctx->threshold - dotB);
         return 1;
     }
@@ -3132,7 +3108,7 @@ s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeade
 /**
  * @note Address: 0x800B2AEC
  * @note Size: 0x2CC
- * @note Match: 93.17% (fuzzy)
+ * @note Match: 98.94% (fuzzy)
  *
  * TestSweepVsFacePlaneAndPolygon for a mesh entry's face (the sweep in
  * ctx->transformedPoints) whose normal is not stored: it is computed from
@@ -3142,11 +3118,10 @@ s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeade
  * NonMatching: register allocation.
  */
 s32 TestSweepVsFaceWithComputedNormal(SweepQueryContext *ctx, u16 *face, Vec *vertices) {
-    s32 count = face[0];
-    u16 *idxArr = face + 1;
-    Vec *v0 = &vertices[idxArr[0]];
-    Vec *v1 = &vertices[idxArr[1]];
-    Vec *v2 = &vertices[idxArr[2]];
+    s32 count = *face++;
+    Vec *v0 = &vertices[face[0]];
+    Vec *v1 = &vertices[face[1]];
+    Vec *v2 = &vertices[face[2]];
     Vec hit;
     Vec delta;
     Vec normal;
@@ -3179,7 +3154,7 @@ s32 TestSweepVsFaceWithComputedNormal(SweepQueryContext *ctx, u16 *face, Vec *ve
         axisB = g_planeAxisPairs[axis * 2 + 1];
     }
 
-    if (PointInsideFace(vertices, idxArr, count, axisA, axisB, &hit)) {
+    if (PointInsideFace(vertices, face, count, axisA, axisB, &hit)) {
         ScaleVec(&ctx->delta, &normal, ctx->threshold - dotB);
         return 1;
     }
