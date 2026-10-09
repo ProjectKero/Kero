@@ -295,14 +295,12 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
 
     /* Repeating 9x6 tiled background grid, phase-scrolled by +0xB18. */
     for (col = 0; col < 9; col++) {
-        s32 scrollByte = wizard->frameCount;
-        s32 lo6 = scrollByte & 0x3f;
-        s32 lo7 = scrollByte & 0x7f;
-
         for (row = 0; row < 6; row++) {
+            int scroll = wizard->frameCount;
+
             DrawQuadAtCorners(&g_vsSetupWizardRects[0], 1,
-                               lo7 + ((row - 1) << 7), (col << 6) - lo6,
-                               lo7 + (row << 7), ((col + 1) << 6) - lo6);
+                               (scroll & 0x7f) + ((row - 1) << 7), (col << 6) - (scroll & 0x3f),
+                               (scroll & 0x7f) + (row << 7), ((col + 1) << 6) - (scroll & 0x3f));
         }
     }
 
@@ -442,11 +440,12 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
 
             {
                 f32 rowY = (22.0f + base) + (f32) (i * 0x98);
-                s16 slotOff = g_vsWizardTables.joinSlotX[wizard->optionCursor][i];
 
-                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x29], 1, (s32) (rowY + (f32) slotOff), 0x9d);
+                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x29], 1,
+                                  (s32) (rowY + (f32) g_vsWizardTables.joinSlotX[wizard->optionCursor][i]), 0x9d);
                 rowY = (17.0f + base) + (f32) (i * 0x98);
-                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x2a], 1, (s32) (rowY + (f32) slotOff), 0x98);
+                DrawQuadOffsetXY(&g_vsSetupWizardRects[0x2a], 1,
+                                  (s32) (rowY + (f32) g_vsWizardTables.joinSlotX[wizard->optionCursor][i]), 0x98);
             }
 
             {
