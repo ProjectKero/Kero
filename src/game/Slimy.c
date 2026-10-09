@@ -674,11 +674,11 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
     s32 inRange2;
     s32 inRange3;
     s32 inRange4;
-    Actor *child2;
     MotionSweep *sweep2;
     SlimyBody *body;
     Actor *child3;
     ActorType8Kind12Data *extraData2;
+    Actor *child2;
     RenderSlotExtraData *extraData7;
     Actor *copy2;
     Actor *copy6;
