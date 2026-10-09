@@ -737,7 +737,7 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8004A870
  * @note Size: 0x48C
- * @note Match: 93.52% (fuzzy)
+ * @note Match: 98.14% (fuzzy)
  *
  * Per-frame update of a grass burst: 64 blades thrown up from the ground as
  * the Snake pops out of it (the burst takes the Snake's extents, and each
@@ -746,14 +746,18 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
  * off toward a floor and its tumble turns on. Its shape (five points) is
  * rebuilt from the three turning angles and the piece's position. The burst
  * is released once its timer has run out. Returns 0.
+ *
+ * NonMatching: retail keeps the burst state (extra data + 0x1C) in its own
+ * register and walks a copy of it, and holds -1.0f in a float register
+ * across the loop.
  */
 s32 TickGrassBurst(Scene *scene, Actor *actor) {
     GrassBurstExtraData *extra = actor->extraData;
     AlignedMtx44 final;
     AlignedMtx44 partial;
-    AlignedMtx44 headingMtx;
-    AlignedMtx44 pitchMtx;
     AlignedMtx44 tumbleMtx;
+    AlignedMtx44 pitchMtx;
+    AlignedMtx44 headingMtx;
     Vec point;
     f32 cosine;
     f32 sine;
@@ -767,14 +771,14 @@ s32 TickGrassBurst(Scene *scene, Actor *actor) {
     actor->extentMin = actor->parent->extentMin;
     actor->extentMax = actor->parent->extentMax;
     for (i = 0; i < BURST_PIECE_COUNT; i++, piece++) {
-        Vec step;
         f32 distance;
 
-        step.x = piece->pitchCos * piece->headingCos;
-        step.y = piece->pitchSin;
-        step.z = piece->pitchCos * piece->headingSin;
+        point.x = piece->pitchCos * piece->headingCos;
+        point.y = piece->pitchSin;
+        point.z = piece->pitchCos * piece->headingSin;
         distance = piece->speed * dt;
-        ScaleAddVec(&piece->pos, &step, distance, &piece->pos);
+        ScaleVec(&point, &point, distance);
+        AddVecInPlace(&piece->pos, &point);
         if (piece->pitchSin > 0.0f) {
             f32 c = piece->pitchCos;
             f32 s = piece->pitchSin;
