@@ -655,11 +655,10 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
  */
 s32 TickSlimy(Scene *scene, Actor *actor) {
     Actor *player;
-    f32 groundY;
+    f32 height; /* the ground height from FindNearestNodeAndStoreResult, or the pull before this frame's */
     f32 pullStep; /* also receives the ground height from FindNearestNodeAndStoreResult */
     f32 sinAngle;
     f32 cosAngle;
-    f32 pull2;
     f32 pull3;
     f32 pullAmount;
     f32 pull4;
@@ -696,8 +695,8 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             body->unk20 = (f32) (body->unk20 - scene->frameDt);
             if (body->unk20 < 0.0f) {
                 body->unk20 = 1.0f;
-                if (FindNearestNodeAndStoreResult(g_scene->octree, &player->pos, &groundY) != 0) {
-                    player->pos.y = groundY;
+                if (FindNearestNodeAndStoreResult(g_scene->octree, &player->pos, &height) != 0) {
+                    player->pos.y = height;
                 }
                 ResetWalkerForLaunch(player, 0, 2.0f, -1.0f);
                 child3 = body->child;
@@ -715,10 +714,9 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 body->unk02 = 0U;
                 StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 2);
             } else {
-                pull2 = body->pull;
-                groundY = pull2;
-                body->pull = (f32) (2.0f * (body->unk60 * body->unk20));
-                player->pos.y = (f32) (player->pos.y + (body->pull - pull2));
+                height = body->pull;
+                body->pull = 2.0f * (body->unk60 * body->unk20);
+                player->pos.y = player->pos.y + (body->pull - height);
             }
             break;
         case 2:
@@ -739,7 +737,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                     StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 3);
                 } else {
                     pull3 = body->pull;
-                    body->pull = (f32) -((0.2f * pull3) - pull3);
+                    body->pull = pull3 - 0.2f * pull3;
                 }
             }
             break;
@@ -774,7 +772,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             break;
         case 5:
             pull5 = body->pull;
-            body->pull = (f32) -((0.3f * pull5) - pull5);
+            body->pull = pull5 - 0.3f * pull5;
             if (body->pull < 0.01f) {
                 body->state = 6U;
                 ShowSlimyBody(actor, body);
