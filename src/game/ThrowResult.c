@@ -151,10 +151,14 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
     { DrawAlphaBlendedOffsetQuad, NULL },
 };
 
+static inline PlayerState *GetActivePlayerState(void) {
+    return &g_levelData->playerStates[g_levelData->activePlayer];
+}
+
 /**
  * @note Address: 0x8006D70C
  * @note Size: 0x4F4
- * @note Match: 94.15% (fuzzy)
+ * @note Match: 99.37% (fuzzy)
  *
  * Sets the throw-result board `sub` (ctx+0x808) to its resting layout: the
  * screen positions, scales and fades of its widgets in pairs of a current
@@ -165,13 +169,10 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
  * 0 otherwise; the two kinds differ in the position and size of the top
  * widgets.
  *
- * NonMatching: scheduling - retail loads a batch of the layout constants
- * ahead of the stores where this compile interleaves them - and the int to
- * float bias constant is this compile's own copy (the pool is shared with
- * ResetThrowResultLayoutPhases).
+ * Residual: the zero stored into the fade alphas is its own register here,
+ * where retail reuses the loop counter's.
  */
 void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
-    u8 *s = (u8 *) sub;
     ApproachValue *slot;
     s32 i;
     f32 x;
@@ -203,9 +204,9 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
         sub->pairs[2][0].threshold = 1.0f;
     } else {
         sub->layoutKind = 0;
-        x = 271.0f + (f32) (sub->field00B * 0x35);
         sub->slots[8][0].target = 371.0f;
         sub->slots[8][0].current = 371.0f;
+        x = 271.0f + (f32) (sub->field00B * 0x35);
         sub->slots[8][1].target = x;
         sub->slots[8][1].current = x;
         sub->pairs[0][0].target = 206.0f;
@@ -434,124 +435,57 @@ void CopyPlayerCustomization(ThrowResultScreen *screen) {
 /**
  * @note Address: 0x8006D15C
  * @note Size: 0x340
- * @note Match: 99.12% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * NonMatching: same reordered-loads-vs-stores shape as the sibling
- * ResetThrowResultLayoutPhase2 above (confirmed via a truly standalone
- * isolated compile that this predates the file's own fusion) - not
- * chased further.
- *
- * Attract Mode throw-result sub-state 1's own "reset visual layout"
- * helper - the sibling of ResetThrowResultLayoutPhase2 (sub-state 2's own version, see
- * that file's own comment) chosen instead whenever the working record's
- * `unkB` byte is 0 (see fn_80069BE0's own dispatch). Sets `sub->unk9 = 1`
- * / `sub->unkA = 1`, resets the same caption/board tween fields to their
- * resting layout, then fills a 5-entry, 0x50-byte-stride record array at
- * `sub+0x558` (the same array shape fn_80069BE0's own sub-state-0
- * initializer fills) with a `0xB4 + i*0x43` ramp position and 2
- * `MTRandom()`-jittered offsets per entry - a 5-item "recent throws"
- * board reset. Confirmed via m2c
- * (build/GKREB2/asm/auto_01_8006CCF0_text.s).
- *
- * INVESTIGATED 2026-09-06 (full ground-truth disasm pass, not just
- * register tuning): the m2c first cut had 4 real structural gaps, all
- * fixed here (63.2% -> 78.5% fuzzy match):
- *   1) Retail caches ~13 repeated `.sdata2` float constants into 8
- *      callee-saved FP registers (f24-f31) across the whole function -
- *      the first cut re-read each global fresh at every use, so MWCC
- *      never needed the extra saved registers and the whole frame size
- *      (0x60 vs retail's real 0xC0) diverged from byte 0. Fixed by
- *      caching each 2+-use constant into a local matching retail's own
- *      reuse pattern.
- *   2) The first cut cached `g_levelData` once at function scope; retail
- *      re-reads it fresh independently in the 2 later blocks that use
- *      it (`ctx` is now scoped to each block).
- *   3) `*(u8 *) (rec + slot + 0x85)` compiled to an indexed `lbzx` load
- *      instead of retail's direct-immediate-offset `lbz` - fixed by
- *      materializing `rec + slot` as its own pointer (`recSlot`) first.
- *      The `rec`/`remaining`/`thisOne` naming (and the kind-0..4 logic
- *      itself) is independently cross-confirmed against the identical
- *      block in game/UpdateSuddenDeathThrowResult.c (the
- *      `PAD_BUTTON_A` case), which spells out the exact same computation
- *      with those exact variable roles.
- *   4) The first cut computed `(f32) pos` twice per loop iteration
- *      (once for `entry+0`, once for `entry+4`); retail computes it once
- *      and stores the same converted value to both offsets.
- * Remaining ~104 raw word diffs are pure register/scheduling residuals
- * (permuter-attempted; every found candidate at the best score replaced
- * the loop-carried `entry` pointer with a fixed pre-loop address for one
- * of the loop's stores - a genuine runtime bug, not a real fix, so
- * rejected). NonMatching.
+ * Opens the throw-result board's stocked item list (phase 1, layout kind
+ * 1): slides the board widgets to their item-list positions, lays the
+ * five item slots out 0x43 apart from x = 0xB4 with randomly jittered
+ * ease rates, moves the cursor to the selected item, and shows the "no
+ * item" and thrown-count markers as they apply.
  */
 void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
-    u8 *s = (u8 *) sub;
     s32 pos;
     ApproachValue *entry;
     s32 i;
-    f32 kBoardEnd;
-    f32 kBoardRestY;
-    f32 kZero;
-    f32 kCaptionOff;
-    f32 kBoardOffX;
-    f32 kBoardOffY;
-    f32 kJitterAdd;
-    f32 kA10;
-    f32 kA14;
-    f32 kA24;
-    f32 kMul;
-    f32 kA44;
 
     sub->phase = 1;
     sub->layoutKind = 1;
-    kBoardEnd = 126.0f;
-    sub->pairs[0][0].target = kBoardEnd;
+    sub->pairs[0][0].target = 126.0f;
     sub->pairs[0][1].target = 106.0f;
-    kBoardRestY = 0.4f;
-    sub->pairs[0][1].rate = kBoardRestY;
-    sub->pairs[0][0].rate = kBoardRestY;
+    sub->pairs[0][1].rate = 0.4f;
+    sub->pairs[0][0].rate = 0.4f;
     sub->pairs[1][0].target = 345.0f;
-    sub->pairs[1][1].target = kBoardEnd;
-    kZero = 0.3f;
-    sub->pairs[1][1].rate = kZero;
-    sub->pairs[1][0].rate = kZero;
+    sub->pairs[1][1].target = 126.0f;
+    sub->pairs[1][1].rate = 0.3f;
+    sub->pairs[1][0].rate = 0.3f;
     sub->pairs[2][0].target = 244.0f;
     sub->pairs[2][1].target = 500.0f;
-    kCaptionOff = 0.5f;
-    sub->pairs[2][1].rate = kCaptionOff;
-    sub->pairs[2][0].rate = kCaptionOff;
+    sub->pairs[2][1].rate = 0.5f;
+    sub->pairs[2][0].rate = 0.5f;
     sub->pairs[3][0].current = 650.0f;
-    kBoardOffX = 207.0f;
-    sub->pairs[3][1].current = kBoardOffX;
+    sub->pairs[3][1].current = 207.0f;
     sub->pairs[3][0].target = 136.0f;
-    sub->pairs[3][1].target = kBoardOffX;
-    sub->pairs[3][1].rate = kZero;
-    sub->pairs[3][0].rate = kZero;
+    sub->pairs[3][1].target = 207.0f;
+    sub->pairs[3][1].rate = 0.3f;
+    sub->pairs[3][0].rate = 0.3f;
     sub->pairs[6][0].current = -450.0f;
-    kBoardOffY = 298.0f;
-    sub->pairs[6][1].current = kBoardOffY;
+    sub->pairs[6][1].current = 298.0f;
     sub->pairs[6][0].target = 96.0f;
-    sub->pairs[6][1].target = kBoardOffY;
-    kJitterAdd = 0.2f;
-    sub->pairs[6][1].rate = kJitterAdd;
-    sub->pairs[6][0].rate = kJitterAdd;
+    sub->pairs[6][1].target = 298.0f;
+    sub->pairs[6][1].rate = 0.2f;
+    sub->pairs[6][0].rate = 0.2f;
 
     entry = sub->slots[0];
-    pos = 0xB4;
-    kA10 = 20.0f;
-    kA14 = 247.0f;
-    kA24 = 1.0f;
-    kMul = 9.155553e-06f;
-    kA44 = 255.0f;
-    for (i = 0; i < 5; i++) {
+    for (i = 0, pos = 0xB4; i < 5; i++) {
         f32 posF = (f32) pos;
         entry[0].target = posF;
         entry[0].current = posF;
-        entry[1].current = kA10;
-        entry[1].target = kA14;
-        entry[2].target = kA24;
-        entry[1].rate = (kMul * (f32) (MTRandom() & 0x7FFF)) + kJitterAdd;
-        entry[2].rate = (kMul * (f32) (MTRandom() & 0x7FFF)) + kJitterAdd;
-        entry[4].target = kA44;
+        entry[1].current = 20.0f;
+        entry[1].target = 247.0f;
+        entry[2].target = 1.0f;
+        entry[1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
+        entry[2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
+        entry[4].target = 255.0f;
         pos += 0x43;
         entry += 5;
     }
@@ -561,12 +495,13 @@ void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
     sub->slots[8][4].target = 255.0f;
 
     {
-        LevelData *level = g_levelData;
         u8 slot = sub->field00C;
-        PlayerState *player = &level->playerStates[level->activePlayer];
-        s32 remaining = player->thrownCount - 1;
-        s32 thisOne = player->stockedItems[slot] - 1;
+        s32 remaining;
+        s32 thisOne;
         s32 kind;
+
+        thisOne = g_levelData->playerStates[g_levelData->activePlayer].stockedItems[slot] - 1;
+        remaining = g_levelData->playerStates[g_levelData->activePlayer].thrownCount - 1;
 
         if (thisOne < 0) {
             kind = 4;
@@ -608,104 +543,49 @@ void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
 /**
  * @note Address: 0x8006CE34
  * @note Size: 0x328
- * @note Match: 98.91% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * NonMatching: retail batches several `.sdata2` float loads together
- * near the top of the function; this compile interleaves the same loads
- * with their stores instead - same values/logic, genuinely reordered
- * (confirmed via a truly standalone isolated compile, outside this
- * file's own fusion entirely, reproducing the identical instruction
- * shape - this predates the fusion and isn't a TU-sharing side effect).
- * Not chased further given the scale of the reorder.
- *
- * Attract Mode throw-result sub-state 2's own "reset visual layout"
- * helper - initializes the caption/board animation-tween fields of the
- * `sub` block (the same `ctx+0x808` working record fn_80069BE0's own
- * dispatch operates on) to their resting positions/colors, and rolls 3
- * pairs of `MTRandom()`-based random offsets (masked to 0x7FFF, scaled by
- * `9.155553e-06f`) for what looks like 3 independently-jittered visual
- * elements (score/streak/combo readouts, exact real-world label
- * unconfirmed). Sets `phase` and `layoutKind` to 2 (the pair
- * UpdateSuddenDeathThrowResult and DrawAttractModeThrowMarkerBoard switch
- * on). Confirmed via m2c (build/GKREB2/asm/auto_01_8006CCF0_text.s).
- *
- * INVESTIGATED 2026-09-06 (full ground-truth disasm pass, same session as
- * the sibling ResetThrowResultLayoutPhase1): 2 real structural gaps found and fixed here
- * (69.2% -> 74.7% fuzzy match):
- *   1) The first cut cached `g_levelData` once at function scope; retail
- *      re-reads it fresh independently in the 2 later blocks that use it
- *      (`ctx` is now scoped to each block, matching ResetThrowResultLayoutPhase1's own
- *      identical fix).
- *   2) 8 of this function's own repeated `.sdata2` float constants are
- *      genuinely reused WITHIN the same pre-`MTRandom()`-call batch (no
- *      intervening call), so retail caches them into locals too - fixed
- *      to match. The constants reused ACROSS separate `MTRandom()` calls
- *      (`20.0f`/`247.0f`/`1.0f`/`255.0f`/etc)
- *      are genuinely NOT cached by retail either - `MTRandom()` clobbers
- *      volatile FP registers, so retail reloads those fresh every time
- *      too; this file's plain repeated-literal reads for those were
- *      already correct and needed no change.
- * A small statement-reorder (permuter-found, real - re-verified against
- * report.json's fuzzy_match_percent, not just the permuter's own score)
- * closed one more gap. Remaining raw word diffs are pure register/
- * scheduling residuals. NonMatching.
+ * Opens the throw-result board's frog list (phase 2, layout kind 2):
+ * slides the board widgets to their frog-list positions, lays the three
+ * frog slots out with randomly jittered ease rates, moves the cursor to
+ * the selected frog, and marks the frog in play.
  */
 void ResetThrowResultLayoutPhase2(ThrowResultScreen *sub) {
-    u8 *s = (u8 *) sub;
-    u32 r0, r1;
-    f32 kA;
-    f32 kC;
-    f32 kE;
-    f32 kH;
-    f32 kJ;
-    f32 kK;
-    f32 kM;
-    f32 kN;
 
     sub->phase = 2;
     sub->layoutKind = 2;
-    kA = 126.0f;
-    sub->pairs[0][0].target = kA;
+    sub->pairs[0][0].target = 126.0f;
     sub->pairs[0][1].target = 106.0f;
-    kC = 0.4f;
-    sub->pairs[0][1].rate = kC;
-    sub->pairs[0][0].rate = kC;
+    sub->pairs[0][1].rate = 0.4f;
+    sub->pairs[0][0].rate = 0.4f;
     sub->pairs[2][0].target = 345.0f;
-    sub->pairs[2][1].target = kA;
-    kE = 0.3f;
-    sub->pairs[2][1].rate = kE;
-    sub->pairs[2][0].rate = kE;
+    sub->pairs[2][1].target = 126.0f;
+    sub->pairs[2][1].rate = 0.3f;
+    sub->pairs[2][0].rate = 0.3f;
     sub->pairs[1][0].target = 244.0f;
     sub->pairs[1][1].target = 500.0f;
-    kH = 0.5f;
-    sub->pairs[1][1].rate = kH;
-    sub->pairs[1][0].rate = kH;
+    sub->pairs[1][1].rate = 0.5f;
+    sub->pairs[1][0].rate = 0.5f;
     sub->pairs[4][0].current = 650.0f;
-    kJ = 207.0f;
-    sub->pairs[4][1].current = kJ;
-    sub->pairs[4][0].target = kJ;
-    sub->pairs[4][1].target = kJ;
-    kK = 298.0f;
-    sub->pairs[4][1].rate = kE;
-    sub->pairs[4][0].rate = kE;
+    sub->pairs[4][1].current = 207.0f;
+    sub->pairs[4][0].target = 207.0f;
+    sub->pairs[4][1].target = 207.0f;
+    sub->pairs[4][1].rate = 0.3f;
+    sub->pairs[4][0].rate = 0.3f;
     sub->pairs[6][0].current = -450.0f;
-    sub->pairs[6][1].current = kK;
+    sub->pairs[6][1].current = 298.0f;
     sub->pairs[6][0].target = 136.0f;
-    sub->pairs[6][1].target = kK;
-    kM = 0.2f;
-    sub->pairs[6][1].rate = kM;
-    sub->pairs[6][0].rate = kM;
-    kN = 251.0f;
-    sub->slots[5][0].target = kN;
-    sub->slots[5][0].current = kN;
+    sub->pairs[6][1].target = 298.0f;
+    sub->pairs[6][1].rate = 0.2f;
+    sub->pairs[6][0].rate = 0.2f;
+    sub->slots[5][0].target = 251.0f;
+    sub->slots[5][0].current = 251.0f;
     sub->slots[5][1].current = 20.0f;
     sub->slots[5][1].target = 247.0f;
     sub->slots[5][2].target = 1.0f;
 
-    r0 = MTRandom() & 0x7FFF;
-    sub->slots[5][1].rate = (9.155553e-06f * (f32) r0) + 0.2f;
-    r1 = MTRandom() & 0x7FFF;
-    sub->slots[5][2].rate = (9.155553e-06f * (f32) r1) + 0.2f;
+    sub->slots[5][1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
+    sub->slots[5][2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
 
     sub->slots[5][4].target = 255.0f;
     sub->slots[6][0].target = 318.0f;
@@ -714,10 +594,8 @@ void ResetThrowResultLayoutPhase2(ThrowResultScreen *sub) {
     sub->slots[6][1].target = 247.0f;
     sub->slots[6][2].target = 1.0f;
 
-    r0 = MTRandom() & 0x7FFF;
-    sub->slots[6][1].rate = (9.155553e-06f * (f32) r0) + 0.2f;
-    r1 = MTRandom() & 0x7FFF;
-    sub->slots[6][2].rate = (9.155553e-06f * (f32) r1) + 0.2f;
+    sub->slots[6][1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
+    sub->slots[6][2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
 
     sub->slots[6][4].target = 255.0f;
     sub->slots[7][0].target = 385.0f;
@@ -726,19 +604,15 @@ void ResetThrowResultLayoutPhase2(ThrowResultScreen *sub) {
     sub->slots[7][1].target = 247.0f;
     sub->slots[7][2].target = 1.0f;
 
-    r0 = MTRandom() & 0x7FFF;
-    sub->slots[7][1].rate = (9.155553e-06f * (f32) r0) + 0.2f;
-    r1 = MTRandom() & 0x7FFF;
-    sub->slots[7][2].rate = (9.155553e-06f * (f32) r1) + 0.2f;
+    sub->slots[7][1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
+    sub->slots[7][2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
 
     sub->slots[7][4].target = 255.0f;
     sub->slots[8][0].target = 282.0f + (f32) (sub->field00D * 0x43);
     sub->slots[8][1].target = 281.0f;
 
     {
-        u8 *ctx = (u8 *) g_levelData;
-
-        if (sub->field00D == ((LevelData *) ctx)->playerStates[((LevelData *) ctx)->activePlayer].frogInPlay) {
+        if (sub->field00D == GetActivePlayerState()->frogInPlay) {
             sub->fades[2].target = 1.0f;
             sub->fades[2].rate = 0.4f;
         } else {
@@ -1094,7 +968,7 @@ void DrawSplitFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
 /**
  * @note Address: 0x8006C144
  * @note Size: 0x3AC
- * @note Match: 94.42% (fuzzy)
+ * @note Match: 97.70% (fuzzy)
  *
  * A byte-identical copy of DrawWindowFrame; the other table entry.
  */
@@ -1123,7 +997,7 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
     left = (s32) edge;
     right = (s32) (32.0f + edge);
     DrawQuadAtCorners(&g_windowFrameRects[2], 1, left, y, right, y2);
-    lower = (s32) ((((f32) y2 + 128.0f) - 64.0f) - 32.0f);
+    lower = (s32) ((((f32) (y + 0x40) + 128.0f) - 64.0f) - 32.0f);
     DrawQuadAtCorners(&g_windowFrameRects[3], 1, left, y2, right, lower);
     edge = ((f32) y + 128.0f) - 32.0f;
     top = (s32) edge;
@@ -1143,15 +1017,16 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
 /**
  * @note Address: 0x8006BD98
  * @note Size: 0x3AC
- * @note Match: 94.42% (fuzzy)
+ * @note Match: 97.70% (fuzzy)
  *
  * Draws a window's frame at `pos` ((pos[0], pos[4]) is its top left): the nine
  * pieces of g_windowFrameRects (corners, edges and the fill) and, when the window's
  * fade value (+0x94C, 0 to 1) is not zero, the tinted overlay on top of them.
  * A table entry; the window object's other fields are not known yet.
  *
- * NonMatching: register numbering of the locals (the pieces' edge values), and
- * the int to float bias constant, which retail shares from the pool.
+ * Residual: retail computes the frame's lower edge (y + 0x40) after the
+ * first edge's rect address, and picks a different register for one rect
+ * address.
  */
 void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
     s32 y;
@@ -1178,7 +1053,7 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
     left = (s32) edge;
     right = (s32) (32.0f + edge);
     DrawQuadAtCorners(&g_windowFrameRects[2], 1, left, y, right, y2);
-    lower = (s32) ((((f32) y2 + 128.0f) - 64.0f) - 32.0f);
+    lower = (s32) ((((f32) (y + 0x40) + 128.0f) - 64.0f) - 32.0f);
     DrawQuadAtCorners(&g_windowFrameRects[3], 1, left, y2, right, lower);
     edge = ((f32) y + 128.0f) - 32.0f;
     top = (s32) edge;
@@ -1518,10 +1393,6 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
             (s32) -((7.0f * fc) - fy), (s32) -((6.0f * fc) - fx),
             (s32) ((41.0f * fc) + fy), (s32) ((50.0f * fc) + fx));
     }
-}
-
-static inline PlayerState *GetActivePlayerState(void) {
-    return &g_levelData->playerStates[g_levelData->activePlayer];
 }
 
 /**
