@@ -121,10 +121,35 @@ s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
     return 0;
 }
 
+/* Grabs the frog if it is standing still within reach of the gadget. */
+static inline s32 TryFrozoGrab(Actor *frozo, Actor *target) {
+    FrozoExtraData *extra = frozo->extraData;
+    RenderSlotExtraData *targetExtra = target->extraData;
+    f32 dz;
+
+    if (targetExtra->flags & 0x80) {
+        return 0;
+    }
+    if (g_levelData->flags & 0x820) {
+        return 0;
+    }
+    if (targetExtra->pose == 6) {
+        dz = target->pos.z - extra->grabPoint.z;
+        if ((target->pos.x - extra->grabPoint.x) * (target->pos.x - extra->grabPoint.x) + dz * dz <= 56.25f) {
+            PlayUISound(0xea);
+            SwitchAnimChannel(extra->model, 4);
+            extra->target = target;
+            extra->state = 2;
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /**
  * @note Address: 0x80066F40
  * @note Size: 0x398
- * @note Match: 88.17% (fuzzy)
+ * @note Match: 93.04% (fuzzy)
  *
  * Tick of Frozo (actor code 0x26, Bottle Cap #37; ice4 places 2), whose
  * club swing (TickFrozoSwing) hits its combo targets; the course script runs
@@ -200,8 +225,6 @@ void TickFrozo(void *a, Actor *self) {
     switch (state) {
     case 0: {
         Actor *target;
-        RenderSlotExtraData *targetExtra;
-
         extra->timer += ((Scene *) a)->frameDt;
         if (extra->timer > 1.0f) {
             extra->model->flags |= ACTOR_FLAG_SOLID;
@@ -209,22 +232,7 @@ void TickFrozo(void *a, Actor *self) {
 
         target = g_levelData->player;
         if (target != NULL) {
-            s32 result = 0;
-
-            targetExtra = target->extraData;
-            if (!(targetExtra->flags & 0x80)
-                && !(g_levelData->flags & 0x820)
-                && targetExtra->pose == 6) {
-                f32 dz = target->pos.z - extra->grabPoint.z;
-
-                if ((target->pos.x - extra->grabPoint.x) * (target->pos.x - extra->grabPoint.x) + dz * dz <= 56.25f) {
-                    PlayUISound(0xea);
-                    SwitchAnimChannel(extra->model, 4);
-                    extra->target = target;
-                    extra->state = 2;
-                    result = 1;
-                }
-            }
+            s32 result = TryFrozoGrab(extra->model, target);
 
             if (result != 0) {
                 if (extra->model->flags & 0x800000) {
