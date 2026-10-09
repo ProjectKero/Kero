@@ -2,7 +2,6 @@
 #include "game/AmbientSoundChannelState.h"
 #include "game/StopAmbientTrack.h"
 #include "game/SoundSystem.h"
-#include "game/SoundGroupStack.h"
 
 /* Deferred code generation emits this file's functions in reverse
  * definition order, so they are defined here in reverse address order. */

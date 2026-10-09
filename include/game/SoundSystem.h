@@ -72,4 +72,10 @@ void SetSoundModeByte(s32 arg0);
 void InitMusicStreamState(void);
 void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *));
 
+s32 GetTopSoundGroup(void);
+/* Pops the top group (callers pass its id, which the pop doesn't need). */
+void PopSoundGroup(s32 groupId);
+/* Pushes an ambient track's loaded sound data; returns its stack index. */
+s32 PushSoundGroup(s32 trackId, void *data);
+
 #endif

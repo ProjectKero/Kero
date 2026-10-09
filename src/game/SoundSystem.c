@@ -21,9 +21,6 @@
  * simply forwarded through untouched from this function's own entry
  * (this thunk's own real caller/em pointer not independently confirmed). */
 #include <dolphin/types.h>
-s32 GetTopSoundGroup(void);
-void PopSoundGroup(s32 groupId);
-s32 PushSoundGroup(u16 trackId, void *data);
 #include "doom/z_zone.h"
 #include "game/SongBank.h"
 #include "game/AmbientSoundChannel.h"
@@ -385,7 +382,7 @@ void PopSoundGroup(s32 groupId) {
  * NonMatching: retail computes the (u16) group id before the register saves
  * and moves it into r4 afterwards; ours computes it straight into r4.
  */
-s32 PushSoundGroup(u16 trackId, void *data) {
+s32 PushSoundGroup(s32 trackId, void *data) {
     SoundGroupData *header = data;
     SoundGroupRecord *record;
     u8 index = g_songBankState.groupStackDepth;
