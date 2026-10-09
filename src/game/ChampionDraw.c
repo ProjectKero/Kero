@@ -119,9 +119,6 @@ extern u32 g_playerRingColors[8];
 
 
 
-/* One ring: it grows from nothing at `phase` 0 to 96 across at 1, staying
- * opaque for the first three quarters of that and fading out over the rest. */
-extern FloatUvUvCorners g_championRingUvs[1];
 
 /* The Champion HUD's layout, all reached from one pooled base in
  * DrawChampionOverlay: the shot meter (frame, power fill and cursor; the
@@ -210,10 +207,14 @@ FloatUvUvCorners g_textBanner3RectsJp[2] = {
     { 0x1C00, 0x0000, 0x3800, 0x3B6D },
 };
 
+FloatUvUvCorners g_textBanner3RectsEs[1] = {
+    { 0x0000, 0x0000, 0x3700, 0x3924 },
+};
+
 UvRectList g_textBanner3Rects[6] = {
     { g_textBanner3RectsJp, 2 },
     { g_textBanner3RectsJp, 2 },
-    { g_championRingUvs, 1 },
+    { g_textBanner3RectsEs, 1 },
     { g_textBanner3RectsJp, 2 },
     { g_textBanner3RectsJp, 2 },
     { g_textBanner3RectsJp, 2 },
