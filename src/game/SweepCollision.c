@@ -3000,7 +3000,7 @@ s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *verti
 /**
  * @note Address: 0x800B2F74
  * @note Size: 0x12C
- * @note Match: 95.24% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sweeps `actor` from its position to `target` against the faces of
  * `node`'s collision face mesh (ShapeFaceMesh: face normals follow the
@@ -3012,7 +3012,6 @@ s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *verti
 s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target, Vec *hitPosOut, f32 threshold) {
     Scene *mgr = g_scene;
     SweepQueryContext record;
-    s32 i;
     u16 idx;
     u16 vertexCount;
     u16 normalCount;
@@ -3020,6 +3019,7 @@ s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target,
     Vec *normal;
     u16 *face;
     Vec *vertices;
+    s32 i;
     s32 found = 0;
 
     record.self = actor;
@@ -3034,7 +3034,7 @@ s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target,
     vertexCount = shape->faceMesh.vertexCount;
     normalCount = shape->faceMesh.normalCount;
     normal = vertices + vertexCount;
-    face = (u16 *) (normal + normalCount);
+    face = (u16 *) (vertices + vertexCount + normalCount);
 
     for (i = 0; i < shape->faceMesh.faceCount; i++) {
         if (TestSweepVsFacePlaneAndPolygon(&record, face, vertices, normal) != 0) {
@@ -3043,11 +3043,8 @@ s32 AccumulateSweepAgainstFaceRecordList(Actor *node, Actor *actor, Vec *target,
             record.srcPoints[1] = *hitPosOut;
         }
 
-        {
-            u16 len = *face;
-            normal++;
-            face += len + 1;
-        }
+        face += *face + 1;
+        normal++;
     }
 
     return found;
