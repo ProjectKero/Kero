@@ -811,13 +811,15 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             extraData2->callbackArg = actor;
             SetActorExtraDataShortField0x28(child2, 1);
             break;
-        case 13:
+        case 13: {
+            f32 dt = scene->frameDt;
+
             player = g_levelData->player;
             if (player == NULL) {
                 body->state = 7U;
                 StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x14);
             } else {
-                body->unk40 = DecayRelease(body->unk40, scene->frameDt);
+                body->unk40 = DecayRelease(body->unk40, dt);
                 body->pull = (f32) ((player->pos.y - actor->pos.y) * (0.17241378f * (2.5f * (body->unk40 * CosPoly(PI_F * (10.0f * (1.0f - body->unk40)))))));
                 if (body->unk40 <= 0.0f) {
                     body->unk40 = 0.0f;
@@ -829,6 +831,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 }
             }
             break;
+        }
         case 14:
             if ((void *) g_levelData->player == NULL) {
                 body->state = 7U;
