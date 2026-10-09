@@ -40,7 +40,7 @@
 #include "game/DispatchActorHit.h"
 #include "game/Smushy.h"
 #include "game/DinoBird.h"
-#include "game/sweep_data/TickMammothEvent.h"
+#include "game/TickMammothEvent.h"
 #include "game/KeroNatives_80025B9C.h"
 #include "game/KeroNatives_8002A358.h"
 #include "game/RenderSlotPose.h"

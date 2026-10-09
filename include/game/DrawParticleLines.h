@@ -1,5 +1,5 @@
-#ifndef GAME_SWEEP_DATA_DRAWPARTICLELINES_H
-#define GAME_SWEEP_DATA_DRAWPARTICLELINES_H
+#ifndef GAME_DRAWPARTICLELINES_H
+#define GAME_DRAWPARTICLELINES_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

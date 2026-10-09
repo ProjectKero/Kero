@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/sweep_data/TickMammothEvent.h"
+#include "game/TickMammothEvent.h"
 #include "game/Actor.h"
 #include "game/MammothEventExtraData.h"
 #include "game/RenderSlotExtraData.h"

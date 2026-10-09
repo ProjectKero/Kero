@@ -7,7 +7,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
 #include "game/ShapeRecord.h"
-#include "game/sweep_data/DrawQuadBatchNode.h"
+#include "game/DrawQuadBatchNode.h"
 
 /**
  * @note Address: 0x8004A6A4

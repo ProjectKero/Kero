@@ -13,7 +13,7 @@
 #include "game/TinyTee.h"
 #include "game/Smushy.h"
 #include "game/ActorCode09.h"
-#include "game/sweep_data/TickMammothEvent.h"
+#include "game/TickMammothEvent.h"
 #include "game/ActorCode0C.h"
 #include "game/ActorCode0F.h"
 #include "game/DinoBird.h"

@@ -16,7 +16,7 @@
 #include "game/SetSlotOption.h"
 #include "game/TransposeMtx44InPlace.h"
 #include "game/Mtx44Identity.h"
-#include "game/sweep_data/DrawParticleLines.h"
+#include "game/DrawParticleLines.h"
 
 
 /**
