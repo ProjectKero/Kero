@@ -174,7 +174,7 @@ u8 g_attractSlotColors[32] = {
 
 /* The attract-mode course sequence: the step StartNewGameSetup is on
  * (-1 before the first) and the g_levelTable indices it plays. */
-extern s8 g_attractCourseStep;
+s8 g_attractCourseStep = 4;
 extern u16 g_attractCourseOrder[6];
 
 
@@ -185,8 +185,9 @@ extern u16 g_attractCourseOrder[6];
  * - confirmed via ground-truth disasm at this exact call site: only r3-r8
  * (6 GPRs) are set up before the `bl`. */
 
-extern f32 g_attractShakeY;   /* a 2nd copy of the same value stored into g_attractShakeX below - real purpose (2 mirrored globals) unconfirmed */
-extern f32 g_attractShakeX;
+/* The shake scale of the attract screen's overlay, vertical and horizontal. */
+f32 g_attractShakeY = 1.0f;
+f32 g_attractShakeX = 1.0f;
 
 
 /* Attract Mode's own 10-entry per-state substate dispatch table
