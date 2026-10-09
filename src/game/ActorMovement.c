@@ -3635,6 +3635,37 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
     return 1;
 }
 
+/* Looks along the next `span` points of the actor's sweep path for a solid
+ * node among those the sweep touched that the probe point (path point plus
+ * probe offset) lies inside. Returns the first one found, or NULL. */
+static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, RenderSlotExtraData *obj, s32 span) {
+    MotionSweep *track = obj->sweep;
+    u16 cursor = track->pathCursor;
+    u16 count = track->pathCount;
+    s32 last = cursor + span;
+
+    if (last >= (s32) count) {
+        last = count - 1;
+    }
+
+    for (; (s32) cursor <= last; cursor++) {
+        void *candidate = GetIndexedElement(track->path, cursor);
+        Vec probePoint;
+        Actor *node;
+
+        EnsureProbeOffset(actor, obj);
+        AddVec(&probePoint, &obj->probeOffset, (Vec *) candidate);
+
+        for (node = track->touchedNodes; node != NULL; node = node->resultNext) {
+            if ((node->flags & ACTOR_FLAG_SOLID) &&
+                TestPointVsActor(actor, node, &probePoint, obj->modelScale) != 0) {
+                return node;
+            }
+        }
+    }
+    return NULL;
+}
+
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
@@ -3720,29 +3751,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
 
     {
         MotionSweep *track = arg1->sweep;
-        s32 idx = track->pathCursor;
-        s32 last = idx + 8;
-        Actor *found;
-
-        if (last >= track->pathCount) {
-            last = track->pathCount - 1;
-        }
-
-        found = NULL;
-        for (; idx <= last && found == NULL; idx++) {
-            void *candidate = GetIndexedElement(track->path, idx);
-            Actor *list;
-            Vec point;
-
-            EnsureProbeOffset(arg0, arg1);
-            AddVec(&point, &arg1->probeOffset, (Vec *) candidate);
-            for (list = track->touchedNodes; list != NULL; list = list->resultNext) {
-                if ((list->flags & ACTOR_FLAG_SOLID) && TestPointVsActor(arg0, list, &point, arg1->modelScale) != 0) {
-                    found = list;
-                    break;
-                }
-            }
-        }
+        Actor *found = FindSolidNodeAlongPathAhead(arg0, arg1, 8);
 
         if (found != NULL) {
             if (found->flags & ACTOR_FLAG_STEPPABLE) {
@@ -5848,37 +5857,6 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
     }
 }
 
-/* Looks along the next 0x18 points of the actor's sweep path for a solid
- * node among those the sweep touched that the probe point (path point plus
- * probe offset) lies inside. Returns the first one found, or NULL. */
-static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, RenderSlotExtraData *obj) {
-    MotionSweep *track = obj->sweep;
-    u16 cursor = track->pathCursor;
-    u16 count = track->pathCount;
-    s32 last = cursor + 0x18;
-
-    if (last >= (s32) count) {
-        last = count - 1;
-    }
-
-    for (; (s32) cursor <= last; cursor++) {
-        void *candidate = GetIndexedElement(track->path, cursor);
-        Vec probePoint;
-        Actor *node;
-
-        EnsureProbeOffset(actor, obj);
-        AddVec(&probePoint, &obj->probeOffset, (Vec *) candidate);
-
-        for (node = track->touchedNodes; node != NULL; node = node->resultNext) {
-            if ((node->flags & ACTOR_FLAG_SOLID) &&
-                TestPointVsActor(actor, node, &probePoint, obj->modelScale) != 0) {
-                return node;
-            }
-        }
-    }
-    return NULL;
-}
-
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
@@ -6108,7 +6086,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
                     SetMovementPose(arg0, 0x17); return;
                 }
             } else {
-                hitNode = FindSolidNodeAlongPathAhead(arg0, arg1);
+                hitNode = FindSolidNodeAlongPathAhead(arg0, arg1, 0x18);
                 if (hitNode != NULL) {
                     arg1->supportNode = (Actor *) hitNode;
 
@@ -6391,7 +6369,7 @@ finish_hit_reaction:
                     arg1->animIndex = 5;
                 }
             } else {
-                hitNode = FindSolidNodeAlongPathAhead(arg0, arg1);
+                hitNode = FindSolidNodeAlongPathAhead(arg0, arg1, 0x18);
 
                 if (hitNode != NULL) {
                     if (hitNode != arg1->supportNode && (hitNode->flags & 0x100)) {
