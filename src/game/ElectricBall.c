@@ -36,10 +36,8 @@
 f32 g_uvJitterScratch[2];
 
 /* Sends the texture coordinate pair at `uvTable + index * 4`, each half moved
- * by a square wave of its own value and `time`. */
-static inline void SendJitteredUv(u8 *uvTable, s32 index, f32 time) {
-    s16 pair[2];
-
+ * by a square wave of its own value and `time`, quantized through `pair`. */
+static inline void SendJitteredUv(u8 *uvTable, s32 index, f32 time, s16 *pair) {
     PsStorePair(g_uvJitterScratch, PsLoadS16PairIndexedGQR6(uvTable, index * 4, 14));
     g_uvJitterScratch[0] = g_uvJitterScratch[0]
         + SampleJitteredSquareWave(time + g_uvJitterScratch[0], 0.0f, 0.0f, 1.0f);
@@ -59,8 +57,8 @@ static inline void SendShimmerCorner(ShapeSkinVertex *vertices, u16 *entry, Shap
     ShapeSkinVertex *vertex;
     f32 clock;
     f32 phase;
-    Vec toward;
     Vec normal;
+    Vec toward;
     f32 alpha;
 
     GXWGFifo.u16 = *entry;
@@ -97,8 +95,8 @@ static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *e
     ShapeSkinVertex *vertex;
     f32 clock;
     f32 phase;
-    Vec toward;
     Vec normal;
+    Vec toward;
     f32 alpha;
 
     GXWGFifo.u16 = *entry;
@@ -267,7 +265,7 @@ void TickElectricBall(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800566CC
  * @note Size: 0x8F8
- * @note Match: 95.72% (fuzzy)
+ * @note Match: 96.50% (fuzzy)
  *
  * Draws a shape primitive that has no vertex colors (kind 6 of the node-item
  * draw table), its triangles and then its quads, with a shimmering alpha: each
@@ -276,14 +274,16 @@ void TickElectricBall(Scene *scene, Actor *actor) {
  * jittered wave over time (SendShimmerCorner). The camera is found as the
  * channel 1 matrix's translation taken into the node's space.
  *
- * NonMatching: retail keeps three copies of the 0 and 1 constants in float
- * registers for the clamps and reloads them for the wave's arguments.
+ * NonMatching: retail shares one callee-saved register between `prim` and
+ * a tint byte and another between the node, the stride and the loop
+ * counter, so it saves one GPR fewer; the float constants and tint bytes
+ * take different register numbers as a result.
  */
 void DrawShimmerShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;
-    ShapeShimmerState *state = node->extraData;
-    AlignedMtx44 cameraMtx;
+    ShapeShimmerState *state;
     AlignedMtx44 worldToLocal;
+    AlignedMtx44 cameraMtx;
     Vec eye;
     u32 tint;
     u16 *stream;
@@ -294,6 +294,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
     s32 triangleCount;
 
     SetGQR6(PSVEC_GQR6_FIXED14);
+    state = node->extraData;
     GetChannelMtx(1, cameraMtx.m);
     InverseAffineMtx44(worldToLocal.m, cameraMtx.m);
     eye.x = worldToLocal.m[3][0];
@@ -343,7 +344,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
 /**
  * @note Address: 0x800561B0
  * @note Size: 0x51C
- * @note Match: 90.71% (fuzzy)
+ * @note Match: 98.36% (fuzzy)
  *
  * Draws a shape primitive that has no vertex colors and one set of separate
  * texture coordinates (DrawShapePrimitive's SHAPE_PRIMITIVE_SEPARATE_UVS path),
@@ -351,19 +352,21 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
  * jittered square wave of its own value and the node's wave clock, so the
  * texture shimmers.
  *
- * NonMatching: retail loads the two wave constants again at every use; as
- * `const` externs (the declaration InitElectricBall needs to match) they are held
- * in float registers across the loops here, which makes this far larger.
+ * NonMatching: the vertex base and the coordinate set count trade r25/r27,
+ * the wave scratch pointer is r30 where retail has r28, and its address is
+ * loaded one instruction later in each corner.
  */
 void DrawJitteredShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;
     f32 time;
+    s32 setCount;
     u8 *vertices;
     s32 triangleCount;
     s32 quadCount;
     u16 *stream;
     u8 *uvTable;
     s32 i;
+    s16 pair[2];
 
     SetGQR6(PSVEC_GQR6_FIXED14);
     time = ((ShapeJitterState *) node->extraData)->time;
@@ -372,10 +375,11 @@ void DrawJitteredShapePrimitive(Actor *node, void *item) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
     vertices = (u8 *) prim->vertices;
+    setCount = prim->uvSetCount;
     uvTable = vertices + prim->vertexCount * 0x14;
     GXSetArray(GX_VA_POS, vertices, 0x14);
     GXSetArray(GX_VA_NRM, vertices + 0xC, 0x14);
-    stream = (u16 *) (uvTable + prim->uvCount * prim->uvSetCount * 4);
+    stream = (u16 *) (uvTable + prim->uvCount * setCount * 4);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 10);
     FlushChannelState();
     triangleCount = stream[0];
@@ -386,13 +390,13 @@ void DrawJitteredShapePrimitive(Actor *node, void *item) {
         for (i = 0; i < triangleCount; i++) {
             GXWGFifo.u16 = stream[0];
             GXWGFifo.u16 = stream[0];
-            SendJitteredUv(uvTable, stream[1], time);
+            SendJitteredUv(uvTable, stream[1], time, pair);
             GXWGFifo.u16 = stream[2];
             GXWGFifo.u16 = stream[2];
-            SendJitteredUv(uvTable, stream[3], time);
+            SendJitteredUv(uvTable, stream[3], time, pair);
             GXWGFifo.u16 = stream[4];
             GXWGFifo.u16 = stream[4];
-            SendJitteredUv(uvTable, stream[5], time);
+            SendJitteredUv(uvTable, stream[5], time, pair);
             stream += 6;
         }
     }
@@ -401,16 +405,16 @@ void DrawJitteredShapePrimitive(Actor *node, void *item) {
         for (i = 0; i < quadCount; i++) {
             GXWGFifo.u16 = stream[0];
             GXWGFifo.u16 = stream[0];
-            SendJitteredUv(uvTable, stream[1], time);
+            SendJitteredUv(uvTable, stream[1], time, pair);
             GXWGFifo.u16 = stream[2];
             GXWGFifo.u16 = stream[2];
-            SendJitteredUv(uvTable, stream[3], time);
+            SendJitteredUv(uvTable, stream[3], time, pair);
             GXWGFifo.u16 = stream[4];
             GXWGFifo.u16 = stream[4];
-            SendJitteredUv(uvTable, stream[5], time);
+            SendJitteredUv(uvTable, stream[5], time, pair);
             GXWGFifo.u16 = stream[6];
             GXWGFifo.u16 = stream[6];
-            SendJitteredUv(uvTable, stream[7], time);
+            SendJitteredUv(uvTable, stream[7], time, pair);
             stream += 8;
         }
     }
