@@ -291,6 +291,17 @@ static inline BOOL IsSteepSwingCourse(void) {
     return steep;
 }
 
+/* Turns the actor's heading (obj->unkF8) about the vertical axis by a random
+ * angle within +-range/2; a zero range leaves it alone. */
+static inline void JitterHeading(RenderSlotExtraData *obj, f32 range) {
+    if (fabsf(range) > 1e-07f) {
+        Mtx44 mtx;
+
+        RotYToMtx44(mtx, range * (MTRandomFloat() - 0.5f));
+        RotatePoint(&obj->unkF8, &obj->unkF8, mtx);
+    }
+}
+
 /* Launches the actor off the ground on a short hop along its heading at
  * -60 degrees, faster the faster it was sliding, and takes pose 0xA.
  * Returns whether the hop finds a landing. */
@@ -300,14 +311,7 @@ static inline BOOL HopOffGround(Actor *actor, RenderSlotExtraData *obj) {
     if (speed > 1.0f) {
         speed = 1.0f;
     }
-    /* Retail tests the absolute value of the 0.0 constant here, so this
-     * jitter never fires. */
-    if (fabsf(0.0f) > 1e-07f) {
-        Mtx44 mtx;
-
-        RotYToMtx44(mtx, 2.0f * (MTRandomFloat() - 0.5f));
-        RotatePoint(&obj->unkF8, &obj->unkF8, mtx);
-    }
+    JitterHeading(obj, 0.0f);
     {
         MotionSweep *marker = obj->sweep;
         f32 dur = MTRandomFloat();
@@ -2428,7 +2432,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 98.41% (fuzzy)
+ * @note Match: 98.44% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -2578,14 +2582,7 @@ ledge_search:
                         }
                     }
 
-                    /* Retail tests the absolute value of the 0.0 constant here, so
-                     * this jitter never fires. */
-                    if (fabsf(0.0f) > 1e-07f) {
-                        Mtx44 mtx;
-
-                        RotYToMtx44(mtx, 2.0f * (MTRandomFloat() - 0.5f));
-                        RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
-                    }
+                    JitterHeading(arg1, 0.0f);
 
                     if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 0.5f, 0.5f)) {
                         AbandonGroundMovement(arg0, arg1);
@@ -4664,7 +4661,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x800151E8
  * @note Size: 0xA88
- * @note Match: 96.32% (fuzzy)
+ * @note Match: 97.23% (fuzzy)
  *
  * The slope slide of movement kinds 26 and 29, the same ground follow as
  * UpdateGroundSlideMovementState: advance and damp the velocity, find the
@@ -4772,13 +4769,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
     kind = arg1->pose;
     surface = arg1->markerSfx & 0xFF00;
     if (kind == 0x1A && surface != 0x300) {
-        Mtx44 mtx;
-
-        /* Retail tests the absolute value of a constant here, so this jitter never fires. */
-        if (fabsf(0.0f) > 1e-07f) {
-            RotYToMtx44(mtx, 0.0f * (MTRandomFloat() - 0.5f));
-            RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
-        }
+        JitterHeading(arg1, 0.0f);
         if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 0.5f, 1.0f)) {
             AbandonGroundMovement(arg0, arg1);
         }
@@ -4787,15 +4778,11 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
             SetMovementPose(arg0, 0x1C);
         } else {
             f32 speed = ComputeDistance3D(&arg1->moveVelocity.x) / 6.0f;
-            Mtx44 mtx;
 
             if (speed > 1.0f) {
                 speed = 1.0f;
             }
-            if (fabsf(0.0f) > 1e-07f) {
-                RotYToMtx44(mtx, 0.0f * (MTRandomFloat() - 0.5f));
-                RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
-            }
+            JitterHeading(arg1, 0.0f);
             if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 2.0f * speed, 1.0f)) {
                 AbandonGroundMovement(arg0, arg1);
             }
@@ -4821,7 +4808,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
 /**
  * @note Address: 0x80014928
  * @note Size: 0x8C0
- * @note Match: 96.36% (fuzzy)
+ * @note Match: 97.99% (fuzzy)
  *
  * The movement state of an actor sliding down a slope (movement kind 27), a
  * sibling of UpdateGroundLedgeProbeMovementState. Each frame it advances the
@@ -4925,19 +4912,15 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
     arg1->velocity = arg1->moveVelocity;
 
     if ((arg1->markerSfx & 0xFF00) != 0x500) {
-        Mtx44 mtx;
-
-        /* Retail tests the absolute value of a constant here, so this jitter never fires. */
-        if (fabsf(0.5235988f) > 1e-07f) {
-            RotYToMtx44(mtx, 0.5235988f * (MTRandomFloat() - 0.5f));
-            RotatePoint(&arg1->unkF8, &arg1->unkF8, mtx);
-        }
+        JitterHeading(arg1, 0.5235988f);
         if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 0.5f, 1.0f)) {
             AbandonGroundMovement(arg0, arg1);
         }
     } else {
-        if ((DotVec(&arg1->moveAccel, &arg1->moveAccel) < 1e-07f && DotVec(&arg1->moveVelocity, &arg1->moveVelocity) < 0.001f)
-            || (s8) (u8) arg1->markerSfx == 0x7F) {
+        f32 accelSq = DotVec(&arg1->moveAccel, &arg1->moveAccel);
+        f32 velSq = DotVec(&arg1->moveVelocity, &arg1->moveVelocity);
+
+        if ((accelSq < 1e-07f && velSq < 0.001f) || (s8) (u8) arg1->markerSfx == 0x7F) {
             AbandonGroundMovement(arg0, arg1);
         }
     }
