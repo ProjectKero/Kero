@@ -732,7 +732,7 @@ void StartJumpToFly(Actor *actor, Actor *target) {
 /**
  * @note Address: 0x80021A18
  * @note Size: 0x118
- * @note Match: 99.86% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Sets up the walker sweep record at extraData+0x110 for a launch along
  * `dir`: clears its angle and +0x8C, stores the normalised direction in
@@ -741,14 +741,9 @@ void StartJumpToFly(Actor *actor, Actor *target) {
  * random bit less one. When SimulateProjectileLanding accepts the sweep it
  * collects the contacts, rewinds pathCursor, fires event 13 on the actor
  * and returns 1; otherwise returns 0.
- *
- * NonMatching: register numbering only (retail keeps the sweep in r31, the
- * actor in r30 and the extra data in r29; here they come out in the reverse
- * order).
  */
 s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     RenderSlotExtraData *extra = actor->extraData;
-    s32 bias;
     MotionSweep *sweep = extra->sweep;
 
     sweep->angle = 0.0f;
@@ -758,8 +753,7 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     sweep->speed = speed;
     extra->unkF8 = sweep->anchor;
     extra->poseRepeats = 0;
-    bias = (MTRandomSmall() & 1) - 1;
-    extra->unk45 = bias + extra->preset->unk25;
+    extra->unk45 = extra->preset->unk25 + (MTRandomSmall() & 1) - 1;
     extra->prevPos = actor->pos;
     if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
         CollectSweepHits(sweep);
