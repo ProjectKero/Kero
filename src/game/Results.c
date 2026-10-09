@@ -1713,7 +1713,7 @@ s32 FindBestTimePlayer(void) {
 /**
  * @note Address: 0x8006F794
  * @note Size: 0x26C
- * @note Match: 90.05% (fuzzy)
+ * @note Match: 91.23% (fuzzy)
  *
  * Awards a random bonus. Finds the player leading each of the five
  * per-player stats (two floats and three shorts, strictly greater than the
@@ -1723,18 +1723,18 @@ s32 FindBestTimePlayer(void) {
  * reversed decimal digits into the results screen's bonusDigits. Returns
  * (leader << 16) + category, or 0 when no category has a leader.
  *
- * NonMatching: register numbering, plus retail does not fold the first
- * loop's `i < playerCount` test away (it compares the counter each entry).
+ * NonMatching: the first loop's counters and running bests take different
+ * volatile registers than retail's.
  */
 s32 AwardRandomBonus(void) {
     s32 leader[5];
-    f32 bestB = 0.0f;
-    s32 bestD = 0;
-    f32 bestA = bestB;
-    s32 bestC = bestD;
-    s32 bestE = 0;
-    u32 i = 0;
-    s32 found = 0;
+    f32 bestA;
+    f32 bestB;
+    s32 bestC;
+    s32 bestD;
+    s32 bestE;
+    s32 i;
+    s32 found;
     s32 j;
     s32 category;
     s32 winner;
@@ -1742,12 +1742,15 @@ s32 AwardRandomBonus(void) {
     u8 *digit;
     s32 value;
 
+    bestA = bestB = 0.0f;
+    bestC = bestD = 0;
+    bestE = 0;
     leader[4] = -1;
     leader[3] = -1;
     leader[2] = -1;
     leader[1] = -1;
     leader[0] = -1;
-    for (; i < g_levelTransitionParams.playerCount; i++) {
+    for (i = found = 0; i < g_levelTransitionParams.playerCount; i++) {
         if (bestA < g_levelTransitionParams.players[i].floatA) {
             bestA = g_levelTransitionParams.players[i].floatA;
             leader[0] = i;
@@ -1785,23 +1788,23 @@ s32 AwardRandomBonus(void) {
                 if (g_levelTransitionParams.rank[j] != g_levelTransitionParams.players[winner].id) {
                     continue;
                 }
-            bonus = g_resultsBonusPoints[category];
-            g_levelTransitionParams.players[winner].score += bonus;
-            if ((u32) g_levelTransitionParams.players[winner].score > MAX_SCORE) {
-                g_levelTransitionParams.players[winner].score = MAX_SCORE;
-            }
-            g_levelTransitionParams.time[j] += bonus;
-            if ((u32) g_levelTransitionParams.time[j] > MAX_SCORE) {
-                g_levelTransitionParams.time[j] = MAX_SCORE;
-            }
-            value = g_levelTransitionParams.time[j];
-            digit = g_resultsScreenContext->bonusDigits[j];
-            do {
-                *digit++ = value % 10;
-                value /= 10;
-            } while (value > 0);
-            *digit = 0xFF;
-            return (j << 16) + category;
+                bonus = g_resultsBonusPoints[category];
+                g_levelTransitionParams.players[winner].score += bonus;
+                if ((u32) g_levelTransitionParams.players[winner].score > MAX_SCORE) {
+                    g_levelTransitionParams.players[winner].score = MAX_SCORE;
+                }
+                g_levelTransitionParams.time[j] += bonus;
+                if ((u32) g_levelTransitionParams.time[j] > MAX_SCORE) {
+                    g_levelTransitionParams.time[j] = MAX_SCORE;
+                }
+                value = g_levelTransitionParams.time[j];
+                digit = g_resultsScreenContext->bonusDigits[j];
+                do {
+                    *digit++ = value % 10;
+                    value /= 10;
+                } while (value > 0);
+                *digit = 0xFF;
+                return (j << 16) + category;
             }
         }
     }
