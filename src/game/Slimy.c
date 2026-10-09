@@ -1444,6 +1444,34 @@ s32 DrawPulledShapePrimitiveFlagged(Actor *node, void *item) {
 
 }
 
+/* The render state DrawParticleTexturedQuads draws with: no fog or
+ * lighting, `owner`'s texture, blended over what is there. Returns whether
+ * fog was on. */
+static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *owner) {
+    s32 fogWasOn;
+
+    GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
+    if (fogWasOn != 0) {
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+    }
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    BindTextTexture(owner->body.texture);
+    SetChannelParams(0, 0xF, 0, 0, 0, 1);
+    SetChannelParams(2, 0xF, 0, 0, 0, 1);
+    DisableTexCoordGen(0, 0, 4, 0x3C);
+    SetTevOrder(0, 0, 0, 4);
+    SetTexCoordGenCount(1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (pool->flags >> 0xD) & 1);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+
+    return fogWasOn;
+}
+
 /**
  * @note Address: 0x80032EF8
  * @note Size: 0x480
@@ -1469,31 +1497,12 @@ void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
     f32 sinA;
     s32 fogWasOn;
     u8 quantized[4];
-    void *owner;
     BurstParticle *p;
     s32 i;
 
     if (pool->filled > 0) {
         GetInverseViewRotation(item, node, viewMtx.m);
-        owner = node->parent->parent->extraData;
-        GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
-        if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-        }
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-        BindTextTexture(((SlimyExtraData *) owner)->body.texture);
-        SetChannelParams(0, 0xF, 0, 0, 0, 1);
-        SetChannelParams(2, 0xF, 0, 0, 0, 1);
-        DisableTexCoordGen(0, 0, 4, 0x3C);
-        SetTevOrder(0, 0, 0, 4);
-        SetTexCoordGenCount(1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (pool->flags >> 0xD) & 1);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+        fogWasOn = SetSlimyParticleBlendState(pool, node->parent->parent->extraData);
         if (pool->flags & 0x20) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
