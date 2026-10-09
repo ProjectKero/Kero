@@ -1378,6 +1378,14 @@ s32 DrawPulledShapePrimitiveFlagged(Actor *node, void *item) {
 
 }
 
+/* `color` (0..1 per channel) quantized to bytes through GQR2. */
+static inline GXColor QuantizedColor(f32 *color) {
+    GXColor quantized;
+
+    QuantizeColor4f((u8 *) &quantized, color);
+    return quantized;
+}
+
 /* The render state DrawParticleTexturedQuads draws with: no fog or
  * lighting, `owner`'s texture, blended over what is there. Returns whether
  * fog was on. */
@@ -1409,7 +1417,7 @@ static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *ow
 /**
  * @note Address: 0x80032EF8
  * @note Size: 0x480
- * @note Match: 99.58% (fuzzy)
+ * @note Match: 99.93% (fuzzy)
  *
  * g_particleItemDrawFns[14]: draws a filled BurstPool as textured quads,
  * one per live particle (age >= 0), in the particle's own color (quantized
@@ -1419,20 +1427,21 @@ static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *ow
  * `flags` has bit 0x20. The texture is the one at +0xA4 of the extra data
  * of the node's grandparent. Fog is switched off while drawing and back on
  * afterwards if it was on.
+ *
+ * NonMatching: fogWasOn and the corner array's address swap r29 and r30.
  */
 void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
     BurstPool *pool = item;
     AlignedMtx44 viewMtx;
     AlignedMtx44 worldMtx;
+    s32 fogWasOn;
     f32 quad[4][3];
-    f32 corners[4][3];
     GXColor color;
     f32 sinA;
     f32 cosA;
-    s32 fogWasOn;
-    GXColor quantized;
-    BurstParticle *p;
     s32 i;
+    f32 corners[4][3];
+    BurstParticle *p;
 
     if (pool->filled > 0) {
         GetInverseViewRotation(item, node, viewMtx.m);
@@ -1448,9 +1457,8 @@ void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
         p = pool->particles;
         for (i = 0; i < pool->count; i++, p++) {
             if (p->age >= 0.0f) {
-                QuantizeColor4f((u8 *) &quantized, p->values);
-                color = quantized;
-                if (p->random != 0.0f) {
+                color = QuantizedColor(p->values);
+                if (p->random) {
                     f32 a;
                     f32 b;
 
