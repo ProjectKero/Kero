@@ -328,7 +328,7 @@ void SeedNewGameRandomOrder(void) {
 /**
  * @note Address: 0x800985CC
  * @note Size: 0x1EC
- * @note Match: 99.33% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Starts attract mode, one step per call; returns 0 once all four steps
  * are done. Step 0 sets up g_levelTransitionParams for a one-player game
@@ -336,9 +336,6 @@ void SeedNewGameRandomOrder(void) {
  * hole" byte, g_attractStartHoles[MTRandomSmall() % 27]), and requests the
  * logo/router state. Steps 1-3 aim the current round at the next course's
  * target and snap its height to the ground.
- *
- * NonMatching: register numbering only (in step 0, g_attractRivalByHole's base,
- * the -1 and the 0 constants land in r10/r8/r7 where ours uses r7/r10/r8).
  */
 s32 StartNewGameSetup(void) {
     s8 step;
@@ -386,11 +383,11 @@ s32 StartNewGameSetup(void) {
         randomValue = MTRandomSmall();
         startHole = g_attractStartHoles[randomValue % 0x1B];
 
-        g_levelTransitionParams.players[0].unk1 = 0;
-        g_levelTransitionParams.players[0].padSlot = -1;
-        g_levelTransitionParams.players[0].unk9 = 0;
         g_levelTransitionParams.players[0].id = startHole;
         g_levelTransitionParams.players[0].field2 = g_attractRivalByHole[startHole];
+        g_levelTransitionParams.players[0].padSlot = -1;
+        g_levelTransitionParams.players[0].unk1 = 0;
+        g_levelTransitionParams.players[0].unk9 = 0;
         g_levelTransitionParams.players[0].score = 0;
         g_levelTransitionParams.rank[3] = -1;
         g_levelTransitionParams.rank[2] = -1;
