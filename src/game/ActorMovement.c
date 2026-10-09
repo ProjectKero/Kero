@@ -381,8 +381,8 @@ static inline void ProbeForWall(Actor *actor, RenderSlotExtraData *obj) {
     Actor *hitNode = SweepProbeAt(actor, obj, &actor->pos);
 
     if (hitNode != NULL && !IsStoppedPose(obj) && ACTOR_IS_WALL(hitNode->flags)) {
-        Vec start;
         Vec end;
+        Vec start;
 
         obj->supportNode = hitNode;
         EnsureProbeOffset(actor, obj);
@@ -1409,7 +1409,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 98.22% (fuzzy)
+ * @note Match: 98.71% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a trajectory of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -1476,13 +1476,11 @@ void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
             arg0->pos = *node;
 
             if (atEnd) {
-                /* Both sub-paths below fall through into the SAME "build and
-                 * spawn the trail marker" tail (real disasm: the counter>4
-                 * path's SetMovementPose(0xE) is immediately followed by an
-                 * unconditional branch INTO the MTRandomFloat/marker-build
-                 * code, not a separate exit) - only the extra 0x14D/0xF4
-                 * events and the GetStickWorldDirection-vs-RotYToMtx44 reflect step are
-                 * skipped when the counter overflows. */
+                /* A lava bounce. The fifth one ends the run (sound 0x118, pose 0xE);
+                 * earlier ones play the bounce sounds, start the sparkle trail and
+                 * steer along the stick. Without a stick direction (and always after
+                 * the fifth) the bounce turns a random amount, then the trail marker
+                 * is launched from the landing height. */
                 u8 counter = arg1->lavaBounces + 1;
                 Mtx44 rotMtx;
                 f32 angle;
@@ -1505,11 +1503,12 @@ void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 
                     if (GetStickWorldDirection(&stickDir) != 0) {
                         arg1->unkF8 = stickDir;
-                    } else {
-                        RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
-                        RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
+                        goto steered;
                     }
                 }
+                RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
+                RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
+steered:
 
                 bound = FloorBoundAt(&landingProbe, &arg0->pos);
                 if (arg0->pos.y < bound) {
@@ -2416,7 +2415,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 98.44% (fuzzy)
+ * @note Match: 98.58% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -2704,7 +2703,7 @@ collision_tail:
 /**
  * @note Address: 0x8001C3B8
  * @note Size: 0x410
- * @note Match: 99.02% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Moves an actor along its facing by the forward distance its animation's root
  * bone covered this frame (`rootDelta.y` scaled by `unk10`) and settles it on
@@ -2715,8 +2714,6 @@ collision_tail:
  * when it is flat), and turns to face down it (the facing is mixed a quarter
  * of the way, the basis rebuilt around the surface normal). Returns 1 when it
  * is on such a slope, 0 otherwise.
- *
- * NonMatching: register numbering only.
  */
 s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     GroundProbe probe;
@@ -2740,7 +2737,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
     switch (hit) {
     case 1:
         if (newPos.y - probe.floorY > 1e-07f) {
-            newPos.y = (probe.floorY - newPos.y) * 0.25f + newPos.y;
+            newPos.y = (probe.floorY - newPos.y) / 4.0f + newPos.y;
         }
         normal = probe.normal;
         break;
@@ -2748,7 +2745,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
         f32 gap = probe.ceilY - newPos.y;
 
         if (gap > 1e-07f) {
-            newPos.y = gap * 0.25f + newPos.y;
+            newPos.y += gap / 4.0f;
         }
         normal = probe.normal;
         break;
@@ -2757,9 +2754,9 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
         f32 gap = probe.ceilY - newPos.y;
 
         if (gap < 0.6f) {
-            newPos.y = gap * 0.25f + newPos.y;
+            newPos.y = gap / 4.0f + newPos.y;
         } else {
-            newPos.y = (probe.floorY - newPos.y) * 0.25f + newPos.y;
+            newPos.y = (probe.floorY - newPos.y) / 4.0f + newPos.y;
         }
         normal = probe.normal;
         break;
@@ -2800,7 +2797,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 97.50% (fuzzy)
+ * @note Match: 98.17% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/
@@ -2893,29 +2890,10 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
         }
 
         {
-            s32 band;
             f32 bound;
             f32 stepB;
             GroundProbe probe;
-            probe.pos = pos;
-            band = FindFirstGroundHit(&probe);
-            switch (band) {
-            case 1:
-                bound = probe.floorY;
-                break;
-            case 2:
-                bound = probe.ceilY;
-                break;
-            case 3:
-                bound = probe.ceilY;
-                if (!((bound - pos.y) < 0.6f)) {
-                    bound = probe.floorY;
-                }
-                break;
-            default:
-                bound = pos.y;
-                break;
-            }
+            bound = FloorBoundAt(&probe, &pos);
 
             stepB = arg1->rootDelta.z;
             if ((stepB > 0.0f && bound < pos.y) ||
@@ -2934,20 +2912,13 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                         band2 = FindFirstGroundHit(&probe);
 
                         if (band2 != 0 && (probe.platformNode->flags & 0x1000)) {
-                            /* Both sub-paths below fall through into the
-                             * SAME "build and spawn the trail marker" tail
-                             * (real disasm: the counter>4 path's
-                             * SetMovementPose(0xE) is immediately followed by
-                             * an unconditional branch INTO the
-                             * MTRandomFloat/marker-build code, not a
-                             * separate exit) - only the extra 0x14D/0xF4
-                             * events and the GetStickWorldDirection-vs-RotYToMtx44
-                             * reflect step are skipped when the counter
-                             * overflows. The whole spawn (either sub-path)
-                             * then returns immediately - real disasm
-                             * branches straight to this function's own
-                             * epilogue, skipping the collision-dispatch
-                             * tail below entirely for this frame. */
+                            /* A lava bounce. The fifth one ends the run (sound 0x118, pose 0xE);
+                             * earlier ones play the bounce sounds, start the sparkle trail and
+                             * steer along the stick. Without a stick direction (and always after
+                             * the fifth) the bounce turns a random amount, then the trail marker
+                             * is launched from the landing height.
+                             * The spawn then returns, skipping the collision tail below for
+                             * this frame. */
                             u8 counter = arg1->lavaBounces + 1;
                             Mtx44 rotMtx;
                             GroundProbe landingProbe;
@@ -2972,11 +2943,12 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
 
                                 if (GetStickWorldDirection(&stickDir) != 0) {
                                     arg1->unkF8 = stickDir;
-                                } else {
-                                    RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
-                                    RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
+                                    goto steered;
                                 }
                             }
+                            RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
+                            RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
+steered:
 
                             bound = FloorBoundAt(&landingProbe, &arg0->pos);
                             if (arg0->pos.y < bound) {
@@ -3067,7 +3039,6 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                     ShapeRecord *p2;
                     Vec mid;
                     f32 bound2;
-                    s32 band4;
 
                     arg1->unk47 -= 1;
 
@@ -3081,25 +3052,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                         TransformPoint(&mid, &mid, mtx);
                     }
 
-                    probe.pos = mid;
-                    band4 = FindFirstGroundHit(&probe);
-                    switch (band4) {
-                    case 1:
-                        bound2 = probe.floorY;
-                        break;
-                    case 2:
-                        bound2 = probe.ceilY;
-                        break;
-                    case 3:
-                        bound2 = probe.ceilY;
-                        if (!((bound2 - mid.y) < 0.6f)) {
-                            bound2 = probe.floorY;
-                        }
-                        break;
-                    default:
-                        bound2 = mid.y;
-                        break;
-                    }
+                    bound2 = FloorBoundAt(&probe, &mid);
                     mid.y = bound2;
                     SpawnSpark(&mid.x);
                 }
@@ -3129,7 +3082,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 99.18% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -3152,17 +3105,6 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
  * the "wrong way") into `arg1->0xf8...`, and runs the same fixed-axis
  * cross-product/rotation step as UpdateSwingRotationMovementState before falling into the
  * shared collision-dispatch tail (FindNodeHitBySweep/PushSweepEndOutOfNode).
- *
- * NonMatching first pass: control flow/field offsets/call arguments
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_8001AF10_text.s).
- *
- * Match improved 69.42% -> 70.98% (byte length 1936 -> 1908, closer to
- * retail's real 2056) purely from being fused into the same TU as its 3
- * real MovementState siblings above - no source line changed here, only
- * the file's own register-pressure/scheduling context, the same class of
- * effect this project's file-fusion backlog exists to recover (see
- * kero-file-fusion skill's own "Why bother" section).
  */
 void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
@@ -3180,48 +3122,24 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
     ScaleAddVec(&arg0->pos, &arg1->velocity, farg0, &arg0->pos);
 
     {
-        s32 band;
         f32 bound;
         GroundProbe probe;
 
-        probe.pos = arg0->pos;
-        band = FindFirstGroundHit(&probe);
-        switch (band) {
-        case 1:
-            bound = probe.floorY;
-            break;
-        case 2:
-            bound = probe.ceilY;
-            break;
-        case 3:
-            bound = probe.ceilY;
-            if (!((bound - arg0->pos.y) < 0.6f)) {
-                bound = probe.floorY;
-            }
-            break;
-        default:
-            bound = arg0->pos.y;
-            break;
-        }
+        bound = FloorBoundAt(&probe, &arg0->pos);
 
         if (bound > arg0->pos.y + arg0->extentMin.y) {
-            /* Both sub-paths below fall through into the SAME "build and
-             * spawn the trail marker" tail (real disasm: the counter>4
-             * path's SetMovementPose(0xE) is immediately followed by an
-             * unconditional branch INTO the MTRandomFloat/marker-build
-             * code, not a separate exit) - only the extra 0x14D/0xF4
-             * events and the GetStickWorldDirection-vs-RotYToMtx44 reflect step are
-             * skipped when the counter overflows. */
-            u8 counter = arg1->lavaBounces + 1;
+            /* A lava bounce. The fifth one ends the run (sound 0x118, pose 0xE);
+             * earlier ones play the bounce sounds, start the sparkle trail and
+             * steer along the stick. Without a stick direction (and always after
+             * the fifth) the bounce turns a random amount, then the trail marker
+             * is launched from the landing height. */
             Mtx44 rotMtx;
             GroundProbe landingProbe;
             f32 bound;
             f32 angle;
             MotionSweep *marker;
 
-            arg1->lavaBounces = counter;
-
-            if (counter > 4U) {
+            if (++arg1->lavaBounces > 4U) {
                 g_levelData->flags &= 0xFBFFFFFF;
                 g_levelData->flags |= 0x20;
                 PlaySfxAtPositionB(0x118, &arg0->pos, 100.0f);
@@ -3236,11 +3154,12 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
                 if (GetStickWorldDirection(&stickDir) != 0) {
                     arg1->unkF8 = stickDir;
-                } else {
-                    RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
-                    RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
+                    goto steered;
                 }
             }
+            RotYToMtx44(rotMtx, 1.5707964f * (MTRandomFloat() - 0.5f));
+            RotatePoint(&arg1->unkF8, &arg1->unkF8, rotMtx);
+steered:
 
             bound = FloorBoundAt(&landingProbe, &arg0->pos);
             if (arg0->pos.y < bound) {
@@ -3298,7 +3217,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 96.83% (fuzzy)
+ * @note Match: 97.44% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -3409,7 +3328,6 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
         ShapeRecord *p2;
         Vec mid;
         f32 bound;
-        s32 band;
         GroundProbe probe;
 
         arg1->unk47 -= 1;
@@ -3424,25 +3342,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
             TransformPoint(&mid, &mid, mtx);
         }
 
-        probe.pos = mid;
-            band = FindFirstGroundHit(&probe);
-        switch (band) {
-        case 1:
-            bound = probe.floorY;
-            break;
-        case 2:
-            bound = probe.ceilY;
-            break;
-        case 3:
-            bound = probe.ceilY;
-            if (!((bound - mid.y) < 0.6f)) {
-                bound = probe.floorY;
-            }
-            break;
-        default:
-            bound = mid.y;
-            break;
-        }
+        bound = FloorBoundAt(&probe, &mid);
         mid.y = bound;
         SpawnSpark(&mid.x);
     }
@@ -3461,7 +3361,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 98.29% (fuzzy)
+ * @note Match: 98.37% (fuzzy)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -3504,7 +3404,6 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
             ShapeRecord *p2;
             Vec mid;
             f32 bound;
-            s32 band;
             GroundProbe probe;
 
             arg1->unk47 -= 1;
@@ -3519,25 +3418,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
                 TransformPoint(&mid, &mid, mtx);
             }
 
-            probe.pos = mid;
-            band = FindFirstGroundHit(&probe);
-            switch (band) {
-            case 1:
-                bound = probe.floorY;
-                break;
-            case 2:
-                bound = probe.ceilY;
-                break;
-            case 3:
-                bound = probe.ceilY;
-                if (!((bound - mid.y) < 0.6f)) {
-                    bound = probe.floorY;
-                }
-                break;
-            default:
-                bound = mid.y;
-                break;
-            }
+            bound = FloorBoundAt(&probe, &mid);
             mid.y = bound;
             SpawnSpark(&mid.x);
         }
@@ -3923,7 +3804,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
- * @note Match: 99.24% (fuzzy)
+ * @note Match: 99.67% (fuzzy)
  *
  * Swing-trajectory cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"
@@ -3958,8 +3839,8 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
  * If that whole condition is false, instead fires event 0x13 and hands
  * off entirely to UpdateSwingRotationMovementState, returning 1.
  *
- * NonMatching: register allocation and scheduling around the two
- * GroundProbe locals passed to FindFirstGroundHit.
+ * NonMatching: FPR numbering only (farg0 and the cross-product
+ * temporaries).
  */
 s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
     s32 flags;
@@ -3994,82 +3875,60 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
 
         if ((probe.platformNode->flags & 0x1000) && !(obj->preset->unk26 & 2)) {
             if (GetActiveItem(g_levelData->flags) != 0xa) {
-                u8 bounces = obj->lavaBounces + 1;
-                obj->lavaBounces = bounces;
+                /* A lava bounce. The fifth one ends the run (sound 0x118, pose 0xE);
+                 * earlier ones play the bounce sounds, start the sparkle trail and
+                 * steer along the stick. Without a stick direction (and always after
+                 * the fifth) the bounce turns a random amount, then the trail marker
+                 * is launched from the landing height. */
+                Mtx44 mtx;
+                GroundProbe landingProbe;
+                f32 bound;
+                f32 dur;
+                MotionSweep *marker;
 
-                if (bounces > 4) {
+                if (++obj->lavaBounces > 4U) {
                     g_levelData->flags &= ~0x04000000;
                     g_levelData->flags |= 0x20;
                     PlaySfxAtPositionB(0x118, &actor->pos, 100.0f);
                     SetMovementPose(actor, 0xe);
                 } else {
-                    s32 band;
-                    f32 bound;
-                    MotionSweep *marker;
-                    f32 dur;
+                    Vec aim;
 
                     PlaySfxAtPositionB(0x14d, &actor->pos, 100.0f);
                     PlaySfxAtPositionB(0xf4, &actor->pos, 100.0f);
                     g_levelData->flags |= 0x04000000;
                     StartSparkleBurst(&actor->pos, (s32) actor, 9999.9f);
 
+                    if (GetStickWorldDirection(&aim) != 0) {
+                        obj->unkF8 = aim;
+                        goto steered;
+                    }
+                }
+                RotYToMtx44(mtx, 1.5707964f * (MTRandomFloat() - 0.5f));
+                RotatePoint(&obj->unkF8, &obj->unkF8, mtx);
+steered:
+                bound = FloorBoundAt(&landingProbe, &actor->pos);
+                if (actor->pos.y < bound) {
+                    actor->pos.y = bound;
+                }
+
+                dur = MTRandomFloat();
+                marker = obj->sweep;
+                marker->angle = -1.0471976f;
+                marker->speed = CalcProjectileSpeed(2.0f + dur, -1.0471976f, obj->scale);
+                marker->anchor = obj->unkF8;
+                marker->origin = actor->pos;
+                marker->sideAccel = 0.0f;
+
+                if (TryCollectMotionSweep(marker)) {
+                    SetMovementPose(actor, 0xb);
+                    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+                        StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                    }
                     {
-                        Vec aim;
-                        if (GetStickWorldDirection(&aim) != 0) {
-                            obj->unkF8 = aim;
-                        } else {
-                            Mtx44 mtx;
-                            RotYToMtx44(mtx, 1.5707964f * (MTRandomFloat() - 0.5f));
-                            RotatePoint(&obj->unkF8, &obj->unkF8, mtx);
-                        }
-                    }
-
-                    {
-                        GroundProbe probe2;
-                        probe2.pos = actor->pos;
-                        band = FindFirstGroundHit(&probe2);
-
-                        switch (band) {
-                        case 1:
-                            bound = probe2.floorY;
-                            break;
-                        case 2:
-                            bound = probe2.ceilY;
-                            break;
-                        case 3:
-                            bound = probe2.ceilY;
-                            if (!((bound - actor->pos.y) < 0.6f)) {
-                                bound = probe2.floorY;
-                            }
-                            break;
-                        default:
-                            bound = actor->pos.y;
-                            break;
-                        }
-                    }
-
-                    if (actor->pos.y < bound) {
-                        actor->pos.y = bound;
-                    }
-
-                    dur = MTRandomFloat();
-                    marker = obj->sweep;
-                    marker->angle = -1.0471976f;
-                    marker->speed = CalcProjectileSpeed(2.0f + dur, -1.0471976f, obj->scale);
-                    marker->anchor = obj->unkF8;
-                    marker->origin = actor->pos;
-                    marker->sideAccel = 0.0f;
-
-                    if (TryCollectMotionSweep(marker)) {
-                        SetMovementPose(actor, 0xb);
-                        if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                            StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
-                        }
-                        {
-                            int rumbleIdx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
-                            if (rumbleIdx >= 0) {
-                                InitRumbleChannelPattern(g_padRumbleChannels, rumbleIdx, 7650.0f, 970.0f, 255.0f, 0.0f);
-                            }
+                        int rumbleIdx = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+                        if (rumbleIdx >= 0) {
+                            InitRumbleChannelPattern(g_padRumbleChannels, rumbleIdx, 7650.0f, 970.0f, 255.0f, 0.0f);
                         }
                     }
                 }
@@ -4092,7 +3951,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 99.74% (fuzzy)
+ * @note Match: 99.91% (fuzzy)
  *
  * The movement state of a ball dropping into the hole. On its first frame
  * (flag 0x800) it zeroes the slide and walk velocities, sets gravity, and in
@@ -4239,7 +4098,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 {
                     Vec *tangent = &arg0->rot[2];
 
-                    if (fabsf(arg0->basisRow2.y) > 0.9396926f) {
+                    if (fabsf(tangent->y) > 0.9396926f) {
                         tangent = &arg0->rot[1];
                     }
                     dot = DotVec(&arg1->unkF8, tangent);
@@ -4341,7 +4200,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 /**
  * @note Address: 0x80016468
  * @note Size: 0x674
- * @note Match: 96.45% (fuzzy)
+ * @note Match: 96.46% (fuzzy)
  *
  * The movement state that follows the trajectory while the frame counter
  * (obj->0xB8) is past 0x1D2, a sibling of UpdateLaunchTrajectoryMovementState.
@@ -4589,7 +4448,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x800151E8
  * @note Size: 0xA88
- * @note Match: 97.26% (fuzzy)
+ * @note Match: 97.50% (fuzzy)
  *
  * The slope slide of movement kinds 26 and 29, the same ground follow as
  * UpdateGroundSlideMovementState: advance and damp the velocity, find the
@@ -4736,7 +4595,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
 /**
  * @note Address: 0x80014928
  * @note Size: 0x8C0
- * @note Match: 97.99% (fuzzy)
+ * @note Match: 98.18% (fuzzy)
  *
  * The movement state of an actor sliding down a slope (movement kind 27), a
  * sibling of UpdateGroundLedgeProbeMovementState. Each frame it advances the
@@ -4863,7 +4722,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 98.47% (fuzzy)
+ * @note Match: 98.48% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -5458,10 +5317,9 @@ static void TiltTowardUpright(Actor *actor) {
         Vec axis;
 
         CrossVec(&g_unitAxes[1], &actor->rot[1], &axis);
-        NormalizeVec3(&axis);
-        if (axis.y > 1e-07f) {
+        if (NormalizeVec3(&axis) > 1e-07f) {
             Mtx44 rotMtx;
-            f32 angle = -GetReflectionAngle(dot) * 0.25f;
+            f32 angle = -GetReflectionAngle(dot) / 4.0f;
 
             AxisAngleToMtx44(rotMtx, &axis, angle);
             TransformAndNormalizeVectors(rotMtx, &actor->rot[0], &actor->rot[0], 3);
@@ -5587,7 +5445,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, Vec *pos, f32 wei
 /**
  * @note Address: 0x80012BD4
  * @note Size: 0x230
- * @note Match: 99.13% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * The ground lookup of the trajectory movement states. If the state (`obj`)
  * still tracks a node (obj+8) and it holds, uses it: `outNormal` is the
@@ -5602,9 +5460,8 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, Vec *pos, f32 wei
  * moves pos->y to the best height plus obj+0x9C and returns the winning
  * node. Real struct names are unconfirmed - kept as raw offsets.
  *
- * NonMatching: register numbering and the switch's compare order (retail
- * tests for 1 first, this compile for 2), plus retail's absolute value is a
- * paired-single ps_abs where fabsf here compiles to an fabs.
+ * The probe's "no surface" result (0) is its own empty case, which gives
+ * retail's compare tree.
  */
 void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec *outNormal) {
     GroundProbe probe;
@@ -5647,6 +5504,8 @@ void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec
                 *outNormal = probe.normal;
                 found = probe.node;
             }
+            break;
+        case 0:
             break;
         }
     }
