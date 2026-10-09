@@ -64,8 +64,8 @@
 static f32 DecayRelease(f32 t, f32 dt);
 
 /* How far a vertex at `height` bends: rising from 0 at the ground to
- * `amount` at `peak`, then back to 0 at 15 (`fall` is 15 - peak). */
-static inline f32 PullBend(f32 height, f32 peak, f32 fall, f32 amount) {
+ * `amount` at `peak`, then back to 0 at 15. */
+static inline f32 PullBend(f32 height, f32 peak, f32 amount) {
     f32 weight;
     s32 belowTop;
 
@@ -80,7 +80,7 @@ static inline f32 PullBend(f32 height, f32 peak, f32 fall, f32 amount) {
             belowTop = 1;
         }
         if (belowTop) {
-            weight = (15.0f - height) / fall;
+            weight = (15.0f - height) / (15.0f - peak);
         } else {
             weight = 0.0f;
         }
@@ -89,9 +89,9 @@ static inline f32 PullBend(f32 height, f32 peak, f32 fall, f32 amount) {
 }
 
 /* Writes `pos` bent along (pullX, pullZ) by PullBend. */
-static inline void WritePulledPosition(Vec *pos, f32 peak, f32 fall, f32 amount, f32 pullX, f32 pullZ) {
+static inline void WritePulledPosition(Vec *pos, f32 peak, f32 amount, f32 pullX, f32 pullZ) {
     f32 height = pos->y;
-    f32 bend = PullBend(height, peak, fall, amount);
+    f32 bend = PullBend(height, peak, amount);
 
     GXPosition3f32(pullX * bend + pos->x, height, pullZ * bend + pos->z);
 }
@@ -1281,7 +1281,6 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
     f32 pullX = body->pullX;
     f32 pullZ = body->pullZ;
     f32 peak = body->pullHeight;
-    f32 fall;
     s32 i;
 
     BindTextTexture(prim->textureId);
@@ -1308,15 +1307,14 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
             idx += 2;
             if ((s32) triangleCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
-                fall = 15.0f - peak;
                 for (i = 0; i < (s32) triangleCount; i++) {
-                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[idx[0]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(idx[0]);
                     GXTexCoord1x16(idx[1]);
-                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[idx[2]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(idx[2]);
                     GXTexCoord1x16(idx[3]);
-                    WritePulledPosition(&verts[idx[4]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[idx[4]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(idx[4]);
                     GXTexCoord1x16(idx[5]);
                     idx += 6;
@@ -1325,18 +1323,17 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
             }
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-                fall = 15.0f - peak;
                 for (i = 0; i < (s32) quadCount; i++) {
-                    WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[idx[0]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(idx[0]);
                     GXTexCoord1x16(idx[1]);
-                    WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[idx[2]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(idx[2]);
                     GXTexCoord1x16(idx[3]);
-                    WritePulledPosition(&verts[idx[4]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[idx[4]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(idx[4]);
                     GXTexCoord1x16(idx[5]);
-                    WritePulledPosition(&verts[idx[6]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[idx[6]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(idx[6]);
                     GXTexCoord1x16(idx[7]);
                     idx += 8;
@@ -1351,13 +1348,12 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
 
             if ((s32) triangleCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
-                fall = 15.0f - peak;
                 for (i = 0; i < (s32) triangleCount; i++) {
-                    WritePulledPosition(&verts[stream[0]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[stream[0]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(stream[0]);
-                    WritePulledPosition(&verts[stream[1]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[stream[1]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(stream[1]);
-                    WritePulledPosition(&verts[stream[2]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[stream[2]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(stream[2]);
                     stream += 3;
                 }
@@ -1365,15 +1361,14 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
             }
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-                fall = 15.0f - peak;
                 for (i = 0; i < (s32) quadCount; i++) {
-                    WritePulledPosition(&verts[stream[0]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[stream[0]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(stream[0]);
-                    WritePulledPosition(&verts[stream[1]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[stream[1]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(stream[1]);
-                    WritePulledPosition(&verts[stream[2]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[stream[2]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(stream[2]);
-                    WritePulledPosition(&verts[stream[3]].pos, peak, fall, amount, pullX, pullZ);
+                    WritePulledPosition(&verts[stream[3]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(stream[3]);
                     stream += 4;
                 }
@@ -1398,15 +1393,14 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
         idx += 2;
         if ((s32) triangleCount > 0) {
             GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
-            fall = 15.0f - peak;
             for (i = 0; i < (s32) triangleCount; i++) {
-                WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                WritePulledPosition(&verts[idx[0]].pos, peak, amount, pullX, pullZ);
                 GXNormal1x16(idx[0]);
                 GXTexCoord1x16(idx[0]);
-                WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
+                WritePulledPosition(&verts[idx[1]].pos, peak, amount, pullX, pullZ);
                 GXNormal1x16(idx[1]);
                 GXTexCoord1x16(idx[1]);
-                WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                WritePulledPosition(&verts[idx[2]].pos, peak, amount, pullX, pullZ);
                 GXNormal1x16(idx[2]);
                 GXTexCoord1x16(idx[2]);
                 idx += 3;
@@ -1415,18 +1409,17 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
         }
         if ((s32) quadCount > 0) {
             GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-            fall = 15.0f - peak;
             for (i = 0; i < (s32) quadCount; i++) {
-                WritePulledPosition(&verts[idx[0]].pos, peak, fall, amount, pullX, pullZ);
+                WritePulledPosition(&verts[idx[0]].pos, peak, amount, pullX, pullZ);
                 GXNormal1x16(idx[0]);
                 GXTexCoord1x16(idx[0]);
-                WritePulledPosition(&verts[idx[1]].pos, peak, fall, amount, pullX, pullZ);
+                WritePulledPosition(&verts[idx[1]].pos, peak, amount, pullX, pullZ);
                 GXNormal1x16(idx[1]);
                 GXTexCoord1x16(idx[1]);
-                WritePulledPosition(&verts[idx[2]].pos, peak, fall, amount, pullX, pullZ);
+                WritePulledPosition(&verts[idx[2]].pos, peak, amount, pullX, pullZ);
                 GXNormal1x16(idx[2]);
                 GXTexCoord1x16(idx[2]);
-                WritePulledPosition(&verts[idx[3]].pos, peak, fall, amount, pullX, pullZ);
+                WritePulledPosition(&verts[idx[3]].pos, peak, amount, pullX, pullZ);
                 GXNormal1x16(idx[3]);
                 GXTexCoord1x16(idx[3]);
                 idx += 4;
