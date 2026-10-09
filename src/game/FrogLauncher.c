@@ -218,10 +218,49 @@ BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
     return TRUE;
 }
 
+/* Whether the frog is standing on the launcher's pad, ready to be thrown:
+ * still, and within reach of the point 3.2 units along its curve. */
+static inline s32 TryLauncherGrab(Actor *launcher, Actor *frog) {
+    FrogLauncherExtraData *mark = launcher->extraData;
+    RenderSlotExtraData *anim;
+
+    if (frog == NULL) {
+        return 0;
+    }
+    if (g_levelData->flags & 0x820) {
+        return 0;
+    }
+    anim = frog->extraData;
+    if (anim->flags & 0x80) {
+        return 0;
+    }
+    if (anim->pose == 6) {
+        f32 pt[3];
+        Mtx44 mtx;
+        f32 dx, dz;
+
+        if (anim->unk10 < 0.03f) {
+            return 0;
+        }
+        pt[0] = 0.0f;
+        pt[1] = 0.0f;
+        pt[2] = 3.2f;
+        BuildNodeLocalToWorldMtx(mtx, mark->curve);
+        TransformPoint(pt, pt, mtx);
+        dx = pt[0] - frog->pos.x;
+        dz = pt[2] - frog->pos.z;
+        if (((dz * dz) + (dx * dx)) < 2.25f) {
+            mark->target = frog;
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 89.91% (fuzzy)
+ * @note Match: 90.21% (fuzzy)
  *
  * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its aiming curve (a rainbow spline that
  * ends in a target decal where the frog will land): advances the phase
@@ -285,38 +324,7 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
             return;
         }
 
-        if (levelData->flags & 0x820) {
-            doTransition = 0;
-        } else {
-            RenderSlotExtraData *anim = actor->extraData;
-            if (anim->flags & 0x80) {
-                doTransition = 0;
-            } else if (anim->pose == 6) {
-                if (anim->unk10 < 0.03f) {
-                    doTransition = 0;
-                } else {
-                    f32 pt[3];
-                    Mtx44 mtx;
-                    f32 dx, dz;
-
-                    pt[0] = 0.0f;
-                    pt[1] = 0.0f;
-                    pt[2] = 3.2f;
-                    BuildNodeLocalToWorldMtx(mtx, mark->curve);
-                    TransformPoint(pt, pt, mtx);
-                    dx = pt[0] - actor->pos.x;
-                    dz = pt[2] - actor->pos.z;
-                    if (((dz * dz) + (dx * dx)) < 2.25f) {
-                        mark->target = actor;
-                        doTransition = 1;
-                    } else {
-                        doTransition = 0;
-                    }
-                }
-            } else {
-                doTransition = 0;
-            }
-        }
+        doTransition = TryLauncherGrab(arg1, actor);
 
         if (doTransition) {
             Actor *src2;
