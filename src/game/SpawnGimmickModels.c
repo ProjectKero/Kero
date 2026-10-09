@@ -2,6 +2,7 @@
 #include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/MysterySpaceExtraData.h"
+#include "game/MysterySpace.h"
 #include "game/ActorTreeOps.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/OctreeCollision.h"

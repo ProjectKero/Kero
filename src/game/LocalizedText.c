@@ -9,7 +9,7 @@
 #include "game/ModelAnimMarkerTimes.h"
 #include <dolphin/types.h>
 #include "game/CharacterStats.h"
-#include "game/ThrowSpeedScales.h"
+#include "game/LocalizedText.h"
 #include "game/SongBank.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/SoundSystem.h"
@@ -29,14 +29,16 @@
 #include "game/MusicTrackTable.h"
 #include "game/ComboScoreTable.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/MovementKindParams.h"
-#include "game/AimReactionTable.h"
+#include "game/ChampionLevel.h"
 #include "game/LevelTransitionParams.h"
 #include "game/TextLinePair.h"
 #include "game/SetupHelpPopupWidget.h"
-#include "game/DrawFormattedLevelMessage.h"
 #include "game/ChampionDraw.h"
-#include "game/SaveSlotSelectDraw.h"
+#include "game/DrawFloatUvRectQuad.h"
+#include "game/SaveSlotSelectState.h"
 #include "game/SaveSlotSelect.h"
 #include "game/Slimy.h"
 #include "game/ActorCode0C.h"
@@ -44,8 +46,6 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Message.h"
 #include "game/RenderPipeline.h"
-#include "game/LanguagePreviewStrings.h"
-#include "game/LocalizedText.h"
 
 PlayerKindPreset g_playerKindPresets[15] = {
     {{0.2f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 3, 0, 0},

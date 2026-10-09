@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ActorType13ExtraData.h"

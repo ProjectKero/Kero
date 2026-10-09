@@ -17,8 +17,4 @@ typedef struct EndingState {
     f32 unk54[7];      /* 0x54: set to 480.0f with itemY at init */
 } EndingState; /* 0x70 */
 
-/* The variant the next ending shows (OpRequestEndingTransition sets it,
- * InitEndingState copies it into EndingState.variant). */
-extern u8 g_endingVariant;
-
 #endif

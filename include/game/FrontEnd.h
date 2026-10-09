@@ -9,19 +9,23 @@
 #include "game/GameSystem.h"
 #include "game/GameSystem_2.h"
 #include "game/FrontEndState.h"
-#include "game/MainMenuState.h"
-#include "game/FrontEndLayout.h"
-#include "game/LanguageMenu.h"
 #include "game/FrontEndPhase.h"
-#include "game/OptionsMenu.h"
-#include "game/SoundOptionsMenuDraw.h"
+#include "game/FrontEndLayout.h"
+#include "game/LocalizedText.h"
+#include "game/LanguageMenu.h"
 
 void DrawSoundOptionsMenu(struct FrontEndState *menuState);
+
 void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuState);
+
 void DrawBootSplashBackground(TextureCacheEntry *cache);
+
 void SetGameLanguage(s32 language);
+
 s32 GetLanguage(void);
+
 void ResetLanguageToDefault(void);
+
 s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
 
 /* Real per-instance state for the interactive Options menu (phase 4 of
@@ -174,10 +178,46 @@ s32 FrontEndForwardToTitleScreen(FrontEndState *item, PadSlot *pad, f32 elapsedS
 s32 RunFrontEndLoadSequence(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
 
 void StartBootFinalLoadFade(void);
+
 void StartBootSplashExitFade(void);
+
 void UpdateFrontEndState(s32 tickCount);
+
 s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
+
 void ExitFrontEndState(void);
+
 void InitFrontEndState(void);
+
+extern TexturedRect g_frontEndBackgroundRect;    /* the shared background's left 512 px */
+
+extern TexturedRect g_frontEndMenuRects[10];
+
+/* [0] the background's right strip, [1] the menu frame,
+                                                  * [2]/[3] an item's icon (not selected/selected),
+                                                  * [4 + 2 * item] its box, +1 when selected */
+extern FloatUvRect g_frontEndTitleBox;           /* DrawPulsingTitleBox's box */
+
+extern TexturedRect g_frontEndLoadingRectEarly;  /* loading screen, steps 0-4 */
+
+extern TexturedRect g_frontEndLoadingRectLate;   /* loading screen, steps 5 on */
+
+extern TexturedRect g_languageSelectBgRects[2];         /* each choice's panel */
+
+extern TexturedRect g_languageSelectCursorRects[4];     /* [2 * choice] its highlighted label, +1 its plain one */
+
+extern TexturedRect g_languageSelectChoiceRects[2];     /* each choice's label */
+
+extern TexturedRect g_languageSelectDecorRects[4];
+
+extern TexturedRect g_bootSplashRect;                   /* DrawBootSplashBackground's quad */
+
+extern TexturedRect g_soundOptionsRects[49];            /* each selectable pair: [n] selected, [n + 1] not */
+
+extern TexturedRect g_controllerIconRects[8];
+
+extern u8 g_controllerIconIndices[3][6];                /* per controller type: its 6 icons */
+
+extern s16 g_controllerIconPositions[6][2];             /* {x, y} of each icon */
 
 #endif

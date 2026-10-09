@@ -2,10 +2,13 @@
 #include <dolphin/types.h>
 #include <float.h>
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/Actor.h"
 #include "game/MergeAabbTreeRecursive.h"
 #include "game/WorldHub.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/SweepCollision.h"
 #include "game/KeroVM.h"
 

@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include "game/Mtx44Identity.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 
 #if defined(__MWERKS__)
 #define ASM asm

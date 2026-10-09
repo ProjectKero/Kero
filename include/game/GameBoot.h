@@ -7,12 +7,6 @@
 #include "game/SetLanguageStringTables.h"
 #include "game/CardFileRecordScan.h"
 
-/* Two .sbss bytes beside g_frameTimeNeedsReset that boot zeroes; nothing else
- * is known to read or write them. */
-extern u8 g_unusedBootFlag0;
-
-extern u8 g_unusedBootFlag1;
-
 /* RunBootSequence's own ~0x2E39A0-byte card-init scratch allocation. The
  * `records` array (game/CardFileRecordScan.c's own CardFileRecord type,
  * confirmed stride 0x5B40) is a real field here, not a separately-managed

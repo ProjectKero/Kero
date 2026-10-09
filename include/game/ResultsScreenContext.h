@@ -78,19 +78,10 @@ typedef struct ResultsLayoutPoint {
 
 /* The characters' floor spots, a run of 1-4 per player count (InitResultsState). */
 extern ResultsLayoutPoint g_resultsLayoutPoints[10];
+
 extern ResultsPlacePosition g_resultsPlacePositions[9];
+
 /* The row of g_resultsPlacePositions a player count starts at (after the non-level exit reasons). */
 extern u8 kResultsPlaceBase[8];
-/* Each character's voice bank, an index into g_sfxBanks. */
-extern u8 g_resultsCostumes[CHARACTER_COUNT];
-/* The ids of the one to three models spawned for each character, a
- * negative id ending the list early. */
-extern s8 g_characterModelParts[CHARACTER_COUNT][3];
-/* The award picture's rectangle (drawn from the second texture, texCache[1]). */
-extern TexturedRect g_resultsAwardRect;
-/* The banner, money counter, popup and score tally rectangles. */
-extern TexturedRect g_resultsRects[16];
-/* The award icons' texture rectangles, indexed by scale record type minus 0xF. */
-extern FloatUvUvCorners g_resultsAwardUvs[6];
 
 #endif

@@ -2,6 +2,7 @@
  * name and description. */
 #include <dolphin/types.h>
 #include "game/LanguageStringTables.h"
+#include "game/LocalizedText.h"
 
 extern char kFrogFuelItemNameJp[];
 extern char kFrogFuelItemDescJp[];

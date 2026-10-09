@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorCode.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/Actor.h"
 #include "game/MeshBurstExtraData.h"
 #include "game/PoolNodeList.h"

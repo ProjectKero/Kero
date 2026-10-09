@@ -30,20 +30,21 @@
 #include "game/DispatchActorMovementState.h"
 #include "game/ActorMovement.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/ChampionLevel.h"
 #include "game/StrokePlay.h"
 #include "game/BottleCapGallery.h"
 #include "game/Ending.h"
 #include "game/HolePreviewStateCluster.h"
 #include "game/AttractMode.h"
-#include "game/NowLoadingState.h"
 #include "game/PicwickScreen.h"
 #include "game/Results.h"
 #include "game/Scorecard.h"
 #include "game/Shop.h"
 #include "game/SoundTestStateCluster.h"
 #include "game/VsArena.h"
-#include "game/InitVsSetupState.h"
+#include "game/VsSetupWizardState.h"
 #include "game/VsSetupWizard.h"
 #include "game/PlanetSelectState.h"
 #include "game/PlanetSelect.h"
@@ -56,15 +57,12 @@
 #include "game/SaveScreen.h"
 #include "game/SaveSlotSelect.h"
 #include "game/JpTitleState.h"
-#include "game/InitJpTitleState.h"
-#include "game/UpdateLevelStateAttractMode.h"
 #include "game/ScorecardStateUpdate.h"
 #include "game/BottleCapState_2.h"
 #include "game/PicwickState_2.h"
 #include "game/VsSetupState.h"
 #include "game/FadeColors.h"
 #include "game/GameBoot.h"
-#include "game/GameStates.h"
 #include "game/ThrowResult.h"
 #include "game/ActorTrails.h"
 #include "game/Motion.h"
@@ -164,7 +162,6 @@ GameStateEntry g_gameStates[23] = {
  * pattern. */
 
 
-#include "game/MainLoop.h"
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
 #include <string.h>

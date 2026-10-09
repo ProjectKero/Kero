@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/PsVec.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/Vec3Math.h"
 
 #ifdef __MWERKS__

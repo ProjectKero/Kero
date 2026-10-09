@@ -31,7 +31,6 @@
 #include "game/Scene.h"
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/TransformPoint.h"
-#include "game/UpdateSceneViewProjection.h"
 #include "game/SceneCamera.h"
 #include "game/Vec3Math.h"
 #include "game/fabsf.h"
@@ -48,6 +47,7 @@
 #include "game/TexBindingCacheAlloc.h"
 #include "game/ShapeRecord.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/DolphinRuntimeState.h"
 #include <dolphin/os.h>
 #include "game/RandomAndFloatSplitUtils.h"

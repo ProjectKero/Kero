@@ -421,9 +421,6 @@ typedef struct RenderState {
 /* The one render-state object (.bss 0x8029A810, 0x1420 bytes). */
 extern RenderState g_renderState;
 
-/* SetCopyClearParams' color argument, stored into g_renderState.clearColor. 0 (black) everywhere except the stroke play and attract mode transition phases, which tint it per planet. */
-extern s32 g_textClearColor;
-
 /* Field shapes CONFIRMED via FinishFrameCopy's own real
  * GXSetTexCopySrc(0, 0, width, height) / GXSetTexCopyDst(width, height,
  * format, 0) / GXCopyTex(texturePtr, clear) calls. */

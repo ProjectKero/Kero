@@ -5,7 +5,6 @@
 #include <dolphin/mtx.h>
 #include "game/Scene.h"
 #include "game/PlaneOutcode.h"
-#include "game/UpdateSceneViewProjection.h"
 
 BOOL SetSceneCameraLookAt(SceneCamera *camera, Vec *eye, Vec *target, Vec *up);
 void UpdateSceneViewPlanes(SceneView *view);

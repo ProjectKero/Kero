@@ -84,33 +84,40 @@ typedef struct AnimTrackDesc {
     Mtx44 mtx;    /* 0x10 */
 } AnimTrackDesc; /* size 0x50 */
 
-/* The root position CacheAnimChannelOrigin last returned. */
-extern Vec g_animChannelOrigin;
-
 void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data);
+
 void EvaluateAnimChannel(AnimSkeleton *skeleton, s32 anim, u32 time);
+
 Vec *CacheAnimChannelOrigin(AnimSkeleton *skeleton, s32 anim);
-/* The posed bone matrices of the skeleton being drawn (PoseActorSkeleton). */
-extern Mtx44 g_boneMatrices[64];
 
 void PoseAnimSkeleton(AnimSkeleton *skeleton, s32 anim, u32 time);
+
 void FreeAnimSkeleton(AnimSkeleton *skeleton);
+
 s32 GetAnimChannelDuration(AnimSkeleton *skeleton, s32 anim);
+
 void SampleAnimBoneTrack(AnimBone *bone, s32 anim, u32 time, Vec *pos, Quaternion *rot);
+
 void PoseAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration, Mtx44Ptr parentMtx);
+
 void SampleAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration);
 
 /* The GQRs keyframes are dequantized through: positions as s16 with 10
  * fraction bits, rotations as s16 with 14. */
 #define ANIM_GQR_POS 7
+
 #define ANIM_GQR_ROT 6
 
 /* MWCC's plain `inline` emits a global out-of-line copy where one is
  * needed; other compilers need `static inline` to link. */
 #ifdef __MWERKS__
+
 #define ANIM_INLINE inline
+
 #else
+
 #define ANIM_INLINE static inline
+
 #endif
 
 /* Out-of-line copy at 0x8012B5A8. */

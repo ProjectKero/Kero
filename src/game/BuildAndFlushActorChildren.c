@@ -10,6 +10,7 @@
 #include "game/RenderSlotItems.h"
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
 #include "game/PsVec.h"

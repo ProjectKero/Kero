@@ -1,7 +1,9 @@
 #include <dolphin/types.h>
 #include "game/ParticleTask.h"
+#include "game/ParticleTasks.h"
 #include "game/Actor.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/ActorTreeOps.h"
 #include "game/InitActorSubStateType3.h"
 #include "game/Smushy.h"
@@ -14,6 +16,8 @@
 #include "game/ActorAlloc.h"
 #include "game/BillboardNumberActor.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/LevelPlayerProximity.h"
 #include "game/MTRandom.h"

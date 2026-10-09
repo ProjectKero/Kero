@@ -2,10 +2,11 @@
 #include <string.h>
 #include "game/KeroVM.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/SaveSlotState.h"
 #include "game/AttractMode.h"
 #include "game/StrokePlay.h"
-#include "game/StrokePlayThrowKind.h"
 #include "game/InitDirtClod.h"
 #include "game/KeroNatives_8002A358.h"
 

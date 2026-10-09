@@ -2,11 +2,12 @@
 #include <dolphin/mtx.h>
 #include "game/DrawPlayerMarkerBillboard.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/Actor.h"
 #include "game/TransposeMtx44InPlace.h"
 #include "game/RenderPipeline.h"
 #include "game/game.h"
-#include "game/GameStates.h"
 #include "game/main.h"
 #include "game/SetSlotOption.h"
 #include "game/RenderPipelineState.h"

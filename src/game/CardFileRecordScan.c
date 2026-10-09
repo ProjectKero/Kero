@@ -4,6 +4,7 @@
 #include <dolphin/dvd.h>
 #include <string.h>
 #include "game/CardWorkerState.h"
+#include "game/DolphinRuntimeState.h"
 #include "game/CardFileRecordScan.h"
 
 #define TRUNC(n, a) (((u32) (n)) & ~((a) - 1))

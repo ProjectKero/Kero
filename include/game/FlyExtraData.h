@@ -24,7 +24,4 @@ typedef struct FlyExtraData {
     Actor *emitter;   /* 0x40: its buzz, started when it catches the frog */
 } FlyExtraData;
 
-/* The 16 wing-beat frames, indexed by the fly's clock. */
-extern u8 g_flyFrameCycle[16];
-
 #endif

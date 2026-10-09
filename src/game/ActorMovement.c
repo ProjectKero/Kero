@@ -1,30 +1,27 @@
 #include <dolphin/types.h>
 #include <float.h>
 #include "game/SnapToAttachPoints.h"
-#include "game/SnapActorToAttachPoints.h"
 #include "game/ActorMovement.h"
-#include "game/SetThrowKindTexture.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/RenderPipeline.h"
 #include "game/GameState.h"
+#include "game/NowLoadingState.h"
 #include "game/ChampionLevel.h"
 #include "game/ActorSnapshot.h"
-#include "game/RewindActorSnapshot.h"
 #include "game/IndexedElementArray.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/GroundProbe.h"
 #include "game/OctreeCollision.h"
+#include "game/DolphinRuntimeState.h"
 #include "game/Scene.h"
 #include "game/SweepCollision.h"
 #include "game/GroundHeightProbes.h"
-#include "game/FindGroundHeightForActor.h"
-#include "game/FindGroundHeightFromActorPos.h"
 #include "game/fabsf.h"
-#include "game/FindGroundHeightWithOctree.h"
-#include "game/FindGroundHeight.h"
 #include "game/MovementKindParams.h"
 #include "game/PsVec.h"
 #include "game/RenderSlotExtraData.h"
@@ -35,18 +32,14 @@
 #include "game/EnsureProbeOffset.h"
 #include "game/SweepQuery.h"
 #include "game/TransformPoints.h"
-#include "game/ProbePathGroundAhead.h"
 #include "game/RotatePoint.h"
 
-#include "game/AbandonGroundMovement.h"
 #include "game/SfxEmitters.h"
 #include "game/PSMathAsm.h"
 
 
 #include "game/SparkParticles.h"
 #include "game/UnitAxes.h"
-#include "game/FindGroundUnderActor.h"
-#include "game/RefineActorGroundY.h"
 #include "game/AdvanceTrackCursor.h"
 #include "game/ShapeSkinning.h"
 #include "game/RandomAndFloatSplitUtils.h"
@@ -54,7 +47,6 @@
 #include "game/Vec3Math.h"
 #include "game/KeroVM.h"
 #include "game/ProjectileSweep.h"
-#include "game/UpdateJumpToFlyMovementState.h"
 #include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/ResolvedCourseHandle.h"
@@ -75,26 +67,8 @@
  * own codegen is left to decide the reload, matching the fact that
  * UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateYWindowMovementState/UpdateYBlendMovementState/UpdateSwingRotationMovementState (already
  * confirmed 3-arg) are ALSO among the "no reload" call sites here. */
-#include "game/UpdateTrajectoryFallbackSearchMovementState.h"
 /* a DIFFERENT, materially different ground/ledge-probe subsystem per this pass's own scope note - not chased, only called from here */
-#include "game/UpdateGroundLedgeProbeMovementState.h"
-#include "game/UpdateTrajectoryGroundNormalMovementState.h"
 
-#include "game/UpdateGroundProbeMovementState.h"
-#include "game/UpdateHoleCompletionMovementState.h"
-#include "game/UpdateSwingTrajectoryMovementState.h"
-#include "game/UpdateSwingRotationMovementState.h"
-#include "game/UpdateYWindowMovementState.h"
-#include "game/UpdateYBlendMovementState.h"
-#include "game/UpdateBounceTrajectoryMovementState.h"
-#include "game/UpdateLaunchTrajectoryMovementState.h"
-#include "game/UpdateGroundSlideMovementState.h"
-#include "game/UpdateSurfaceSlideMovementState.h"
-#include "game/UpdateThrowTrajectoryMovementState.h"
-#include "game/UpdateTrajectoryLandingSearchMovementState.h"
-#include "game/UpdateTexturedSurfaceRollMovementState.h"
-#include "game/UpdateLockedThrowTrajectoryMovementState.h"
-#include "game/UpdateLockedLaunchTrajectoryMovementState.h"
 #include "game/TouchMammothEventChild.h"
 #include "game/FloatSplitUtil.h"
 #include "game/HsvConversion.h"
@@ -146,7 +120,6 @@
  * check straight through to the `bl`), same class of bug as the
  * StartKeroEvent call sites above. Fixed. */
 #include "game/InitRumbleChannelPattern.h"
-#include "game/CommitSwingHitReaction.h"
 #include "game/GroundProbeAsm.h"
 #include "game/GroundHeightAbove.h"
 #include "game/TransformPoint.h"
@@ -187,7 +160,6 @@
 /* Still-undecompiled callees outside this pass's own scope - signatures
  * inferred from THIS function's own real disasm at each call site. */
 /* returns a small player/mode index used both as a bool and as a table column selector */
-#include "game/TryLandingBounce.h"
 /* real out-param shape confirmed at 3 call sites (a 3-word position plus a trailing s32) */
 
 
@@ -240,7 +212,6 @@
 #include "game/FastSqrt.h"
 #include "game/InvokeMarker.h"
 #include "game/SoundSystem.h"
-#include "game/PickRewindRank.h"
 
 Vec *g_groundHitPosition;
 

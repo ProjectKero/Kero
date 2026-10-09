@@ -11,7 +11,6 @@
 #include <dolphin/mtx.h>
 #include "game/NoisePool.h"
 #include "game/StepTrailPool.h"
-#include "game/StepWavePool.h"
 #include "game/WavePool.h"
 
 /* Modes: 0 BuildNoisePool, 2 BuildRibbonPool, 4 BuildWavePool, 3 builds the trail pool

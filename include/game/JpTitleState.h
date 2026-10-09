@@ -35,7 +35,9 @@ typedef struct JpTitleState {
 extern TexturedRect g_jpTitleMenuRects[0xB];
 
 extern TexturedRect g_jpTitleOptionsRects[0x17];
+
 extern char *g_jpTitleMenuTexts[3];
+
 void DrawJpTitleState(JpTitleState *ctx);
 
 /* The JP title screen's phase handlers, called through the table at
@@ -44,8 +46,11 @@ void DrawJpTitleState(JpTitleState *ctx);
 s32 UpdateJpTitleOptionsPhase(void *ctx, PadSlot *pad, f32 dt);
 
 s32 UpdateJpTitleFadeToVsSetupPhase(void *ctx, PadSlot *pad, f32 dt);
+
 s32 UpdateJpTitleMoviePhase(void *ctx, PadSlot *pad, f32 dt);
+
 s32 UpdateJpTitleFadeToHubPhase(void *ctx, PadSlot *pad, f32 dt);
+
 s32 UpdateJpTitleMenuPhase(void *ctx, PadSlot *pad, f32 dt);
 
 /* Real 1-arg signature (s32 elapsedFrames) - was void(void), a stale
@@ -54,6 +59,11 @@ s32 UpdateJpTitleMenuPhase(void *ctx, PadSlot *pad, f32 dt);
 void UpdateJpTitleState(s32 elapsedFrames);
 
 void ExitJpTitleState(void);
+
 void InitJpTitleState(void);
+
+/* The JP title state, allocated by InitJpTitleState and freed by
+ * ExitJpTitleState; NULL otherwise. */
+extern JpTitleState *g_jpTitleState;
 
 #endif

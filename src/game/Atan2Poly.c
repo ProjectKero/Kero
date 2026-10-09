@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/Atan2Poly.h"
 #include "game/ArcTanPoly.h"
 #include "game/fabsf.h"

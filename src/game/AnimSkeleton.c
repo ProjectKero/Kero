@@ -3,6 +3,7 @@
 #include <string.h>
 #include "game/AlignedMtx44.h"
 #include "game/AnimSkeleton.h"
+#include "game/PersistentGameState.h"
 #include "game/CameraMatrices.h"
 #include "doom/z_zone.h"
 #include "game/Mtx44Identity.h"

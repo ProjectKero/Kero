@@ -2,6 +2,7 @@
 #include <string.h>
 #include "game/Movie.h"
 #include "game/DvdReadMode.h"
+#include "game/GameStates.h"
 #include "doom/z_zone.h"
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"

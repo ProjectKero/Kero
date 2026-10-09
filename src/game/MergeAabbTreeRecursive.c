@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/MergeAabbTreeRecursive.h"
-#include "game/ResolveNodeAabb.h"
 #include "game/ClassifyAabbCorners.h"
 
 /**

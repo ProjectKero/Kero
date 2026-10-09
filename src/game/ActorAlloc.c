@@ -8,6 +8,7 @@
 #include "game/ActorAlloc.h"
 #include "game/ShapeRecord.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 
 #include "game/EmptyBoundsSeed.h"
 #include "game/Scene.h"

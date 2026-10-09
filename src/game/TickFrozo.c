@@ -6,6 +6,8 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/KeroVM.h"
 #include "game/BillboardNumberActor.h"
 #include "game/Vec3Math.h"

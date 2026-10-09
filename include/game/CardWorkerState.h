@@ -55,6 +55,5 @@ typedef struct CardWorkerState {
 
 /* Real globals (.bss). Real storage/definitions live in game/DolphinRuntimeState.c. */
 extern CardWorkerState g_cardWorkerState;
-extern OSThread g_cardWorkerThread;
 
 #endif

@@ -2,6 +2,8 @@
 #include "main.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/DrawTiledScrollBackground.h"
 #include "game/DrawQuad.h"
 #include "game/SetTevPresetA.h"
@@ -13,13 +15,13 @@
 #include "game/FadeState.h"
 #include "game/Scorecard.h"
 #include "game/LanguageStringTables.h"
+#include "game/LocalizedText.h"
 #include "game/ScorecardContext.h"
-#include "game/ScorecardRects.h"
+#include "game/ScorecardStateUpdate.h"
 
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/ScorecardStateUpdate.h"
 
 /* game/SetTevPresetA.c, no header export yet */
 /* one of this state's own not-yet-decompiled per-tab draw helpers */

@@ -2,8 +2,6 @@
 #define GAME_SHOP_H
 
 #include <dolphin/types.h>
-#include "game/DrawShopGlowPanelsAndReadouts.h"
-#include "game/ShopGridBadgeDraw.h"
 #include "game/ShopMenuGrid.h"
 
 void UpdateShopState(s32 elapsedFrames);

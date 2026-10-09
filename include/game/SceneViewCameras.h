@@ -4,12 +4,8 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Scene.h"
-#include "game/SceneViewHelpers.h"
-#include "game/SetArcChaseGoals.h"
 #include "game/MotionSweep.h"
-#include "game/StartSceneViewCloseOrbit.h"
 #include "game/Actor.h"
-#include "game/StartSceneViewOverhead.h"
 
 void StartSceneViewTransition(SceneView *view, Vec *eye, f32 duration, Vec *target);
 void StartSceneViewCloseOrbit(struct SceneView *view, struct Actor *target);

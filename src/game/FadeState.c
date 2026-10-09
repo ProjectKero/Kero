@@ -6,6 +6,7 @@
 #include "game/RenderEngine.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/Message.h"
 #include "game/Mtx44Identity.h"
 #include "game/AlignedMtx44.h"

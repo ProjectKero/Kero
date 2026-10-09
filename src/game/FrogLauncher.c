@@ -1,6 +1,8 @@
 #include "game/Actor.h"
 #include <dolphin/types.h>
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include <dolphin/mtx.h>
 #include "game/SfxEmitters.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
@@ -44,6 +46,7 @@
 #include "game/PsVec.h"
 #include "game/RotatePoint.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 
 
 /* Not yet decompiled (still an auto blob) - real 3-arg call shape

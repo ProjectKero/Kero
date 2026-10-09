@@ -4,8 +4,11 @@
 #include "game/BottleCapGallery.h"
 #include "game/Color4f.h"
 #include "game/FadeColors.h"
+#include "game/ChampionLevel.h"
 #include "game/FadeState.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
 #include "game/GameSystem_2.h"
 #include "game/Mtx44Identity.h"
@@ -14,6 +17,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/SinCosPoly.h"
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
@@ -26,6 +30,7 @@
 #include "game/ModelNodeDraw.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
+#include "game/LocalizedText.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -40,12 +45,10 @@
 #include "game/FrontEndState.h"
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/BottleCapState.h"
 #include "game/StateAssetTable.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/ConfigurePadRepeatState.h"
-#include "game/UpdateSceneViewProjection.h"
 #include "game/SceneCamera.h"
 
 /* The Bottle Cap gallery screen's own private 0x7C0-byte TexturedRect

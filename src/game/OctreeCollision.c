@@ -1,7 +1,9 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include <dolphin/mtx.h>
 #include "game/OctreeCollision.h"
+#include "game/DolphinRuntimeState.h"
 #include "game/OctreeNode.h"
 #include "game/PlaneOutcode.h"
 #include "game/SceneCamera.h"

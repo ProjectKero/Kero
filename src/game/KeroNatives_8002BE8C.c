@@ -3,7 +3,6 @@
 #include "game/Slimy.h"
 #include "game/TinyTee.h"
 #include "game/CountActorChainLength.h"
-#include "game/KeroVM.h"
 #include "game/KeroNatives_8002BE8C.h"
 
 

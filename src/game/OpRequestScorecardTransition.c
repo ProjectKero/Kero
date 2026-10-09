@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include "game/KeroVM.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/SeedPreviewTransitionParams.h"
 #include "game/OpRequestScorecardTransition.h"
 

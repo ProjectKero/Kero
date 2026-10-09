@@ -17,22 +17,6 @@ typedef struct GlyphUVRect {
 
 #define BILLBOARD_GLYPH_MINUS 11
 
-/* The vertex positions of a row of glyph quads; quad n of a row uses the
- * vertices g_billboardQuadVertices[n]. */
-extern Vec g_billboardGlyphPositions[8];
-
-/* a times sign (a tilted plus) and one glyph,
-                                                    * as two separate quads */
-extern Vec g_billboardTwoDigitPositions[8];        /* a sign and two digits */
-
-extern Vec g_billboardThreeDigitPositions[10];     /* a sign and three digits */
-
-extern Vec g_billboardTwoDigitPositionsSmall[8];   /* the same rows at 0.7 scale */
-
-extern Vec g_billboardThreeDigitPositionsSmall[10];
-
-extern u8 g_billboardQuadVertices[4][4];
-
 extern GlyphUVRect g_billboardGlyphs[12]; /* the digits 0-9, then BILLBOARD_GLYPH_* */
 
 /* The extra data of a billboard number node. */

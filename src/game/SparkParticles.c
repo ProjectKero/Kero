@@ -1,8 +1,12 @@
 #include <dolphin/types.h>
 #include "game/ParticleTask.h"
+#include "game/ParticleTasks.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/SparkParticles.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include <dolphin/mtx.h>
 #include "game/PsVec.h"
@@ -27,7 +31,6 @@
 #include "game/ParticleTexCoords.h"
 #include "game/GlintTask.h"
 #include "game/Message.h"
-#include "game/ParticleTasks.h"
 #include "game/SetSlotOption.h"
 #include "game/MTRandom.h"
 #include "game/SparkPool.h"

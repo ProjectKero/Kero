@@ -8,10 +8,12 @@
 #include "game/SetSlotOption.h"
 #include "game/TextLayout.h"
 #include "game/PadTriggerPopup.h"
+#include "game/ChampionLevel.h"
 #include "game/PsVec.h"
 #include <string.h>
 #include "doom/z_zone.h"
 #include "game/GameState.h"
+#include "game/NowLoadingState.h"
 #include "game/ResourceSlotTable.h"
 #include "game/PlayUISound.h"
 #include "game/TextureCacheEntry.h"

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/CameraMatrices.h"
-#include "game/MtxConstants.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include <dolphin/mtx.h>
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"

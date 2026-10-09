@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
+#include "game/GameStates.h"
 #include "game/NowLoadingState.h"
 
 u8 g_pendingPlayMode;

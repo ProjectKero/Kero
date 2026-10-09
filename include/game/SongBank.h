@@ -21,7 +21,4 @@ typedef struct SongBankSourceEntry {
     s32 songId;
 } SongBankSourceEntry;
 
-/* The decompressed songs.pack buffer, loaded by LoadSongBank and never freed. */
-extern void *g_songBankBuffer;
-
 #endif

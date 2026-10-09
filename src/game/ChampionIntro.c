@@ -1,9 +1,10 @@
 #include <dolphin/types.h>
-#include "game/CharacterNameTable.h"
+#include "game/LocalizedText.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/TextureCatalog.h"
 #include "game/ChampionIntro.h"
-#include "game/DrawChampionCourseIntro.h"
 #include "game/Message.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawQuad.h"
@@ -18,13 +19,12 @@
 #include "game/GetVecTrackLastFrame.h"
 #include "game/TextBanner.h"
 #include "game/GameStates_3.h"
-#include "game/MainLoop.h"
+#include "game/ChampionDraw.h"
 #include <string.h>
 #include "doom/z_zone.h"
 #include "game/WorkerThread.h"
-#include "game/FinishChampionLevelLoad.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/GetEndingStateByte.h"
+#include "game/Ending.h"
 
 
 

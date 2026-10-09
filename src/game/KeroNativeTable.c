@@ -33,7 +33,7 @@
 #include "game/OpAimTinyTeeLaunch.h"
 #include "game/OpSetSlimyLaunchParams.h"
 #include "game/OpFireActorMovementEvent.h"
-#include "game/OpStoreEventStateByte.h"
+#include "game/StrokePlay.h"
 #include "game/StoreEventStateByte.h"
 #include "game/RequestBottleCapTransition.h"
 #include "game/RequestGashaponTransition.h"

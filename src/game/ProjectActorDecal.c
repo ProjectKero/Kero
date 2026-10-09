@@ -2,6 +2,7 @@
 #include "game/ProjectActorDecal.h"
 #include "game/IndexedElementArray.h"
 #include "game/OctreeCollision.h"
+#include "game/DolphinRuntimeState.h"
 #include "game/OctreeNode.h"
 #include "game/Scene.h"
 #include "game/Actor.h"

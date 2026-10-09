@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/Actor.h"
 #include "game/CameraPathExtra.h"
 #include "game/CatmullRomSpline.h"
@@ -17,6 +18,8 @@
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/ActorStateContext.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/InvokeMarkerCallbackE.h"
 #include "game/RandomAndFloatSplitUtils.h"

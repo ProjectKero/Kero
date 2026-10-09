@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorCode.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/Actor.h"
 #include "game/ClodExtraData.h"
 #include "game/PsVec.h"
@@ -8,13 +9,14 @@
 #include "game/Scene.h"
 #include "game/ActorMovement.h"
 #include "game/fabsf.h"
-#include "game/AbandonGroundMovement.h"
 #include "game/Clod.h"
 #include "game/KeroVM.h"
 #include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/ActorTreeOps.h"
 #include "game/KeroNatives_8002C040.h"

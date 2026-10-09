@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/TransformAndNormalizeVectors.h"
 
 #if defined(__MWERKS__)

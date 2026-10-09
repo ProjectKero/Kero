@@ -20,6 +20,7 @@
 #include "game/WidgetRecords.h"
 #include <dolphin/mtx.h>
 #include "game/PadTriggerPopup.h"
+#include "game/ChampionLevel.h"
 #include "game/WorldHubCourse.h"
 #include "game/CompareLevelTransitionParamRecords.h"
 #include "game/DrawQuad.h"
@@ -36,6 +37,7 @@ void UpdateIdleModelActor(Actor *actor, RenderSlotExtraData *extra, f32 dt);
 void InitWorldHubState(void);
 
 void ExitWorldHubState(void);
+
 void UpdateWorldHubState(s32 elapsedFrames);
 
 void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *player, struct SceneView *view, PadSlot *pad,
@@ -61,7 +63,9 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt);
 s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt);
 
 s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt);
+
 s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f32 dt);
+
 void ToggleFuvObject(WorldHubState *state, s32 id);
 
 /* Real substep-4 handler (phase 4) - the transition-out step
@@ -94,15 +98,46 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt);
 s32 HoldWorldHubPhase(WorldHubState *state, PadSlot *pad, f32 dt);
 
 s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt);
+
 s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt);
+
 void DrawWorldHubCourseList(WorldHubState *state);
+
 void DrawWorldHubScene(WorldHubState *state, struct Scene *scene, f32 dt);
+
 void SetupWorldHubScene(WorldHubState *state, struct Scene *scene);
 
 /* Phases 9-11: the Champion mode cutscene, course start and unlock notices. */
 s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt);
 
 void PlayWorldHubMovie(s32 movieIndex);
+
 void *GetGlobalStateField(void);
+
+extern const f32 kWorldHubTickSeconds; /* 1/30: the dt every substep is ticked with */
+
+extern const f32 kWorldHubPulsePeriod; /* 12*pi: pulsePhase wraps here */
+
+/* The camera eye positions UpdateCourseSelectPlanetTilt blends between;
+ * the rest position is also where InitWorldHubState puts the eye. */
+extern Vec g_worldHubCameraRestPos;
+
+extern Vec g_worldHubCameraTiltPos;
+
+/* The 5 carousel slots' Y angles, 72 degrees apart (pi, 3pi/5, pi/5,
+ * -pi/5, -3pi/5), plus -pi so a blend from the last slot can wrap. */
+extern f32 g_worldHubCarouselAngles[6];
+
+/* Each carousel planet's tilt, radians, about the horizontal axis
+ * perpendicular to its position. */
+extern f32 g_worldHubPlanetTilts[5];
+
+/* The course list's frame behind the prompt, drawn from resource slot 9. */
+extern TexturedRect g_worldHubCourseListPromptRect;
+
+/* The course list's row pieces: [0] the row, [1] the not-yet-cleared
+ * mark, [2]/[3] the character icon strip (characters 0-8, then 9 on),
+ * [4] the cursor. */
+extern TexturedRect g_worldHubCourseListRects[5];
 
 #endif

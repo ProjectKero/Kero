@@ -8,6 +8,7 @@
 #include "game/DrawDepthSortedDraws.h"
 #include "game/DrawShapePrimitiveFlagged.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/RenderPipeline.h"
 #include "game/Scene.h"
 #include "game/DrawShapePrimitive.h"

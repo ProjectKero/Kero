@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "main.h"
 #include "game/BottleCapGallery.h"
-#include "game/BottleCapState.h"
 #include "game/BottleCapState_2.h"
 
 

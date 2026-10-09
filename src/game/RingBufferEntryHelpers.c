@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include "game/RingBufferEntryHelpers.h"
 #include "game/MountaintopExtraData.h"
+#include "game/DolphinRuntimeState.h"
 
 
 

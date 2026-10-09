@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include <string.h>
 #include "game/BuildOctree.h"
 #include "game/Octree.h"
@@ -14,6 +15,7 @@
 #include "game/SceneCamera.h"
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/Vec3Math.h"
 #include "doom/z_zone.h"
 #include "game/Scene.h"

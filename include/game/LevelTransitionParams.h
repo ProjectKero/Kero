@@ -237,12 +237,4 @@ typedef struct LevelTransitionScript {
 
 extern LevelTransitionParams g_levelTransitionParams;
 
-/* Every ordered pair of distinct values 0-2, for (mode0, mode1); picked by a
- * random 0-5 roll in character select and by SortLevelTransitionPlayers. */
-extern u8 g_holeModePairs[6][2];
-
-/* Per character (characterId): the rival's LevelTransitionPlayer.field2 in
- * a Champion mode course (SetupChampionCourseHole). */
-extern u8 g_rivalPresetIds[20];
-
 #endif

@@ -6,6 +6,7 @@
 #include "game/DrawShapePrimitive.h"
 #include "game/DrawShapePrimitiveWithVertices.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
 #include "game/DrawShapeAfterLinkedBillboard.h"

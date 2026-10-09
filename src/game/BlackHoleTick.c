@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/Scene.h"
 #include "game/ShapeSkinning.h"
 #include "game/Vec3Math.h"
@@ -24,6 +26,7 @@
 #include "game/BlackHoleExtraData.h"
 #include "game/RotateVectors.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 
 
 

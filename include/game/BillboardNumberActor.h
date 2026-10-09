@@ -7,14 +7,19 @@
 #include <dolphin/mtx.h>
 #include "game/ShapeRecord.h"
 #include "game/DrawBillboardNumber.h"
-#include "game/UpdateRotatingTexMatrix.h"
 
 void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha);
+
 void DrawBillboardNumber(BillboardNumber *number);
+
 void DrawBillboardNodePrimitive(Actor *node, void *item);
+
 void DrawShapePrimitiveSeparateUvs(Actor *node, void *item);
+
 void DrawBonusBubble(Actor *node, void *item);
+
 void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table);
+
 BOOL ApplySharedTexMtxTexGen(Actor *node, void *item);
 
 /* Pops a bonus bubble (the hit handler of codes 0x1F, 0x25 and 0x42): scores
@@ -23,6 +28,7 @@ BOOL ApplySharedTexMtxTexGen(Actor *node, void *item);
 s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos);
 
 void UpdateRotatingTexMatrix(void);
+
 void TickBonusBubble(Scene *scene, Actor *actor);
 
 /* Whether the bubble is still waiting to be popped (state 0). */
@@ -38,5 +44,23 @@ void ResetBonusBubble(Actor *actor);
  * extra data of codes 0x1F and 0x42: a random phase, the node's position
  * and scale to remember, draw kind 9, and the callback ApplySharedTexMtxTexGen. */
 void InitBonusBubble(Actor *node);
+
+/* The vertex positions of a row of glyph quads; quad n of a row uses the
+ * vertices g_billboardQuadVertices[n]. */
+extern Vec g_billboardGlyphPositions[8];
+
+/* a times sign (a tilted plus) and one glyph,
+                                                    * as two separate quads */
+extern Vec g_billboardTwoDigitPositions[8];        /* a sign and two digits */
+
+extern Vec g_billboardThreeDigitPositions[10];     /* a sign and three digits */
+
+extern Vec g_billboardTwoDigitPositionsSmall[8];   /* the same rows at 0.7 scale */
+
+extern Vec g_billboardThreeDigitPositionsSmall[10];
+
+extern u8 g_billboardQuadVertices[4][4];
+
+extern f32 g_texMtxRotateTime;
 
 #endif

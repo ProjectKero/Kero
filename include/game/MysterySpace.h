@@ -4,6 +4,8 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/Scene.h"
+#include <dolphin/mtx.h>
+#include "game/KeroVM.h"
 
 void DrawBalloonString(Actor *node, void *item);
 
@@ -25,5 +27,8 @@ void ResetCraneArm(Actor *node);
 void InitCraneArm(Actor *node);
 
 void TickMysterySpace(Scene *scene, Actor *actor);
+
+/* Where each balloon kind's burst appears relative to the balloon. */
+extern Vec kGimmickModelOffsets[18];
 
 #endif

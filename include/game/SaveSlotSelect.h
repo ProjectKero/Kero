@@ -10,7 +10,7 @@
 #include "game/ProbeCardStatus.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/DrawQuad.h"
-#include "game/SaveSlotSelectDraw.h"
+#include "game/LocalizedText.h"
 #include "game/GameSystem.h"
 #include "game/GameSystem_2.h"
 #include "game/SaveSlotSelectPhases.h"

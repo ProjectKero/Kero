@@ -5,6 +5,7 @@
 #include "game/VsArena.h"
 #include "game/UpdateVsArenaSetupState.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawTiledScrollBackground.h"
 #include "game/SetTevPresetA.h"
@@ -15,6 +16,7 @@
 #include "game/FadeState.h"
 #include <string.h>
 #include "game/GameState.h"
+#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
 #include "game/GameSystem_2.h"
 #include "game/PlayUISound.h"
@@ -23,12 +25,14 @@
 #include "game/OverlayFade.h"
 #include "game/TickApproachIntegratorWidget.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 
 #include "game/DolphinRuntimeState.h"
 #include <dolphin/pad.h>
 #include "game/DrawColoredQuadAtCorners.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
+#include "game/LocalizedText.h"
 #include "game/VsArenaIcon.h"
 
 #include "game/VsArenaTables.h"
@@ -41,9 +45,9 @@
 #include "game/DvdReadMode.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/game.h"
-#include "game/GameStates.h"
 #include "game/main.h"
 #include "game/FadeColors.h"
+#include "game/ChampionLevel.h"
 #include "game/Color4f.h"
 
 VsArenaSetupState *g_vsArenaSetupState;

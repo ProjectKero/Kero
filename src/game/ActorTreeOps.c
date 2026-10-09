@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/MotionNodeState.h"
@@ -24,13 +25,14 @@
 #include "game/RotateVectors.h"
 #include "game/GroundHeightProbes.h"
 #include "game/OctreeCollision.h"
-#include "game/SceneFltMax.h"
+#include "game/DolphinRuntimeState.h"
 #include "doom/z_zone.h"
 #include "game/Octree.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/FreeActorVertexBuffer.h"
 #include "game/AnimSkeleton.h"
+#include "game/PersistentGameState.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ActorType8ExtraData.h"
 #include "game/AllocShapeVertexBuffer.h"

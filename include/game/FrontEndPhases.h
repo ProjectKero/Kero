@@ -7,7 +7,7 @@
 #include "game/GameSystem.h"
 #include "game/GameSystem_2.h"
 #include "game/FrontEndState.h"
-#include "game/MainMenuState.h"
+#include "game/FrontEndPhase.h"
 #include "game/FrontEnd.h"
 #include "game/FrontEndLayout.h"
 

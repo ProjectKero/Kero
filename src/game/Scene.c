@@ -18,8 +18,8 @@
 #include "game/Octree.h"
 #include "game/ClearDepthSortedDrawList.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/ResolvedCourseHandle.h"
-#include "game/SceneViewHelpers.h"
 #include "game/SceneViewCameras.h"
 #include "game/DrawTimedShapeNode.h"
 #include "game/DrawDepthSortedDrawList.h"
@@ -35,7 +35,6 @@
 #include "game/ReleasePoolNode.h"
 #include <dolphin/gx.h>
 #include <dolphin/gx.h>
-#include "game/UpdateSceneViewProjection.h"
 #include "game/ResolveCourseHandle.h"
 #include "game/BuildOctree.h"
 #include "doom/z_zone.h"

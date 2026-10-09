@@ -3,50 +3,21 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/AbandonGroundMovement.h"
-#include "game/CommitSwingHitReaction.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/DispatchActorMovementState.h"
-#include "game/FindGroundHeight.h"
 #include <dolphin/mtx.h>
-#include "game/FindGroundHeightForActor.h"
-#include "game/FindGroundHeightFromActorPos.h"
-#include "game/FindGroundHeightWithOctree.h"
-#include "game/FindGroundUnderActor.h"
-#include "game/PickRewindRank.h"
-#include "game/ProbePathGroundAhead.h"
-#include "game/RefineActorGroundY.h"
-#include "game/RewindActorSnapshot.h"
-#include "game/SetThrowKindTexture.h"
-#include "game/SnapActorToAttachPoints.h"
 #include "game/MotionSweep.h"
 #include "game/ShotMeter.h"
 #include "game/ChampionDraw.h"
-#include "game/TryLandingBounce.h"
-#include "game/UpdateBounceTrajectoryMovementState.h"
-#include "game/UpdateGroundLedgeProbeMovementState.h"
-#include "game/UpdateGroundProbeMovementState.h"
-#include "game/UpdateGroundSlideMovementState.h"
-#include "game/UpdateHoleCompletionMovementState.h"
-#include "game/UpdateJumpToFlyMovementState.h"
-#include "game/UpdateLaunchTrajectoryMovementState.h"
-#include "game/UpdateLockedLaunchTrajectoryMovementState.h"
-#include "game/UpdateLockedThrowTrajectoryMovementState.h"
-#include "game/UpdateSurfaceSlideMovementState.h"
-#include "game/UpdateSwingRotationMovementState.h"
-#include "game/UpdateSwingTrajectoryMovementState.h"
-#include "game/UpdateTexturedSurfaceRollMovementState.h"
-#include "game/UpdateThrowTrajectoryMovementState.h"
-#include "game/UpdateTrajectoryFallbackSearchMovementState.h"
-#include "game/UpdateTrajectoryGroundNormalMovementState.h"
-#include "game/UpdateTrajectoryLandingSearchMovementState.h"
-#include "game/UpdateYBlendMovementState.h"
-#include "game/UpdateYWindowMovementState.h"
 
 s32 SnapActorToAttachPoints(struct Actor *host, struct Actor *actor);
+
 void SetThrowKindTexture(struct Actor *actor, struct RenderSlotExtraData *obj);
+
 s32 PickRewindRank(struct Actor *actor, s32 rank);
+
 void RewindActorSnapshot(struct Actor *anim, s32 rank);
+
 s32 GetSweepPathApexPoint(Actor *actor, Vec *dest);
 
 /* Finds the ground height under `pos` (its y is updated to the height found)
@@ -115,17 +86,29 @@ s32 RefineActorGroundY(struct Actor *actor, struct RenderSlotExtraData *obj, Vec
 void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt);
 
 void UpdateGroundProbeMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
+
 void UpdateGroundSlideMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 dt);
+
 void UpdateSurfaceSlideMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 dt);
+
 void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f32 dt);
+
 void UpdateThrowTrajectoryMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
+
 void UpdateHoleCompletionMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
+
 s32 CommitSwingHitReaction(struct Actor *actor, struct RenderSlotExtraData *obj, f32 farg0);
+
 void UpdateTrajectoryLandingSearchMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
+
 void UpdateTexturedSurfaceRollMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
+
 void UpdateSwingTrajectoryMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 dt);
+
 void UpdateSwingRotationMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 dt);
+
 void UpdateYWindowMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
+
 void UpdateYBlendMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
 
 /* Moves `actor` by its animation's root motion and settles it on the ground;
@@ -133,13 +116,21 @@ void UpdateYBlendMovementState(struct Actor *arg0, struct RenderSlotExtraData *a
 s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt);
 
 void UpdateGroundLedgeProbeMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
+
 void UpdateTrajectoryGroundNormalMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
+
 void UpdateTrajectoryFallbackSearchMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
+
 void UpdateJumpToFlyMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
+
 void UpdateLockedThrowTrajectoryMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
+
 void UpdateBounceTrajectoryMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
+
 void UpdateLaunchTrajectoryMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
+
 void UpdateLockedLaunchTrajectoryMovementState(struct Actor *arg0, struct RenderSlotExtraData *arg1, f32 farg0);
+
 s32 TryLandingBounce(struct Actor *actor, struct RenderSlotExtraData *obj, u16 state114);
 
 /* Starts a sweep for `actor` heading along `dir`: ResetWalkerForLaunch's sibling that
@@ -149,6 +140,7 @@ s32 TryLandingBounce(struct Actor *actor, struct RenderSlotExtraData *obj, u16 s
 s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle);
 
 void StartJumpToFly(Actor *actor, Actor *target);
+
 void StartRandomLob(Actor *actor, MotionSweep *sweep);
 
 /* Every caller passes 0 for `flag` (1 would fire event 9 instead of 10); the
@@ -156,12 +148,17 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep);
 void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3);
 
 void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter);
+
 void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter);
+
 void GrabFrog(Actor *actor, s32 anim, s32 holdFlag);
 
 /* Real 1st param is Actor* - confirmed via game/AbandonGroundMovement.c's own
  * actor->rot[1]/rot[2]/posX field reads feeding this exact argument,
  * and this function's own actor->extraData/posX field accesses. */
 void SetMovementPose(Actor *actor, s32 b);
+
+/* The hit position FindGroundHeightWithOctree found when it returns 5. */
+extern Vec *g_groundHitPosition;
 
 #endif

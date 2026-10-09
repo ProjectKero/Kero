@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include "game/QuatToMtx44.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/SinCosPoly.h"
 
 #if defined(__MWERKS__)

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
 #include "game/CameraMatrices.h"

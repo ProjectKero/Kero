@@ -4,7 +4,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/ClipSegmentAgainstAabbPlanes.h"
 #include "game/SweepQuery.h"
 #include "game/SweepQueryContext.h"
 #include "game/PlaneOutcode.h"

@@ -2,11 +2,14 @@
 #define GAME_VSARENA_H
 
 #include <dolphin/types.h>
+#include "game/VsArenaTables.h"
 #include "game/UpdateVsArenaSetupState.h"
 #include "game/ApproachValue.h"
 #include "game/GameSystem.h"
 #include "game/GameSystem_2.h"
 #include "game/OverlayFade.h"
+#include "game/DrawQuad.h"
+#include "game/VsArenaSlotGrid.h"
 
 /* Real 1-arg signature - forwards unchanged as UpdateVsArenaSetupState's
  * own `catchUpFrames` (see that function's own header), confirmed via
@@ -79,6 +82,28 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex);
 void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha);
 
 void ExitVsArenaState(void);
+
 void InitVsArenaState(void);
+
+/* The VS arena setup screens' UI data, defined in game/VsArena.c. */
+extern u8 g_vsDefaultFrog[20];
+
+extern u8 g_vsNextDefaultCharacter[20];
+
+extern u8 g_vsStockedItemCounts[17];
+
+extern u8 g_vsDoneMenuIcons[3][6];
+
+extern TexturedRect g_vsPortraitRects[53];
+
+extern s16 g_vsJoinSlotX[4][4];
+
+extern s16 g_vsPickSlotX[4][4];
+
+extern TexturedRect g_vsEntryRects[46];
+
+extern TexturedRect g_vsArenaRects[VS_RECT_COUNT];
+
+extern s32 g_vsPlayerRowY[4];
 
 #endif

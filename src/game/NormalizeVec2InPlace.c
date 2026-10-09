@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/NormalizeVec2InPlace.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 
 
 

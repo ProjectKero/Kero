@@ -5,12 +5,11 @@
 #include "game/DrawQuad.h"
 #include "game/DrawQuadAtCorners.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/RenderPipeline.h"
 #include "game/Message.h"
-#include "game/DrawVsSetupWizard.h"
 #include "game/VsSetupWizard.h"
 #include "game/FadeState.h"
-#include "game/DrawVsSetupWizardItemTrackPanel.h"
 
 
 /* Real 640-entry render-slot-handle array, see game/LevelStateUpdateAttractMode.c's
@@ -28,23 +27,19 @@
 #include "game/DolphinRuntimeState.h"
 #include <string.h>
 #include "game/GameState.h"
+#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
 #include "game/GameSystem_2.h"
 #include "game/PlayUISound.h"
-#include "game/UpdateVsSetupWizard.h"
-#include "game/UpdateVsWizardCursorWidgetPos.h"
-#include "game/BuildVsPlayerOrder.h"
-#include "game/StickToDpad.h"
-#include "game/ResetVsWizardItemScales.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 
 #include "game/LevelTransitionParams.h"
+#include "game/LocalizedText.h"
 #include <dolphin/pad.h>
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/StateAssetTable.h"
-#include "game/InitVsSetupState.h"
-#include "game/MainLoop.h"
 #include "game/DvdReadMode.h"
 #include "game/CatalogDisplay.h"
 #include "game/LayoutCatalogDisplay.h"
@@ -58,7 +53,6 @@
 #include "game/SceneViewCameras.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/game.h"
-#include "game/GameStates.h"
 #include "game/main.h"
 #include "game/LayoutGlyphCells.h"
 #include "game/VsSetupStateRodata.h"

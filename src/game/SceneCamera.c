@@ -5,15 +5,16 @@
 #include "game/PlaneOutcode.h"
 #include "game/PSMathAsm.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/SinCosPoly.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/RenderPipeline.h"
 #include "game/ArcTanPoly.h"
 #include "game/TanPoly.h"
-#include "game/UpdateSceneViewProjection.h"
 
 
 /**

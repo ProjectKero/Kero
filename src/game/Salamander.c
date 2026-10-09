@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/WaterSplashExtraData.h"
@@ -22,6 +23,8 @@
 #include "game/HsvConversion.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/ShapeSkinning.h"
 #include "game/GroundProbe.h"
 #include "game/SfxEmitters.h"

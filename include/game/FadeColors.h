@@ -15,9 +15,13 @@
  * retail's pool exactly. Other callers still copy from these named symbols
  * because that matches the relocation names in retail's split objects. */
 extern Color4f kFadeColorBlackOpaque;
+
 extern Color4f kFadeColorBlackTransparent;
+
 extern Color4f kFadeColorOpaqueBlack;
+
 extern Color4f kFadeColorTransparentBlack;
+
 extern Color4f kFrontEndFadeColorStart;
 
 /* kFrontEndFadeColorEndAndWaits runs past its opaque-black color into the boot load
@@ -31,32 +35,49 @@ typedef struct FrontEndFadeColorAndWaits {
 } FrontEndFadeColorAndWaits;
 
 extern FrontEndFadeColorAndWaits kFrontEndFadeColorEndAndWaits;
-extern Color4f kPicwickFadeColorStart;
-extern Color4f kPicwickFadeColorEnd;
-extern Color4f kShopFadeColorStart;
-extern Color4f kShopFadeColorEnd;
-extern Color4f kFadeColorBlackOpaqueScorecard;
-extern Color4f kFadeColorBlackTransparentScorecard;
-extern Color4f kJpTitleHubFadeStart;
-extern Color4f kJpTitleHubFadeEnd;
-extern Color4f kJpTitleVsFadeStart;
-extern Color4f kJpTitleVsFadeEnd;
-extern Color4f kPlanetSelectGroupBColor;
-extern Color4f kPlanetSelectGroupAColor;
-extern Color4f kPlanetSelectFadeColorStart;
-extern Color4f kPlanetSelectFadeColorEnd;
-extern Color4f kBottleCapFadeInStart;
-extern Color4f kBottleCapFadeInEnd;
-extern Color4f kBottleCapFadeOutStart;
-extern Color4f kBottleCapFadeOutEnd;
-extern Color4f kFadeColorBlackOpaqueStrokePlay;
-extern Color4f kFadeColorBlackTransparentStrokePlay;
-extern Color4f kFadeColorBlackOpaqueAttractMode;
-extern Color4f kFadeColorBlackTransparentAttractMode;
 
-/* Champion mode's fade colors (.data, game/ChampionLevel.c):
- * {0,0,0,0.3} fading to transparent black. */
-extern Color4f g_messageDimColor;
-extern Color4f g_messageDimClearColor;
+extern Color4f kPicwickFadeColorStart;
+
+extern Color4f kPicwickFadeColorEnd;
+
+extern Color4f kShopFadeColorStart;
+
+extern Color4f kShopFadeColorEnd;
+
+extern Color4f kFadeColorBlackOpaqueScorecard;
+
+extern Color4f kFadeColorBlackTransparentScorecard;
+
+extern Color4f kJpTitleHubFadeStart;
+
+extern Color4f kJpTitleHubFadeEnd;
+
+extern Color4f kJpTitleVsFadeStart;
+
+extern Color4f kJpTitleVsFadeEnd;
+
+extern Color4f kPlanetSelectGroupBColor;
+
+extern Color4f kPlanetSelectGroupAColor;
+
+extern Color4f kPlanetSelectFadeColorStart;
+
+extern Color4f kPlanetSelectFadeColorEnd;
+
+extern Color4f kBottleCapFadeInStart;
+
+extern Color4f kBottleCapFadeInEnd;
+
+extern Color4f kBottleCapFadeOutStart;
+
+extern Color4f kBottleCapFadeOutEnd;
+
+extern Color4f kFadeColorBlackOpaqueStrokePlay;
+
+extern Color4f kFadeColorBlackTransparentStrokePlay;
+
+extern Color4f kFadeColorBlackOpaqueAttractMode;
+
+extern Color4f kFadeColorBlackTransparentAttractMode;
 
 #endif

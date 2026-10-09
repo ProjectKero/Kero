@@ -6,9 +6,16 @@
 #include "game/Scene.h"
 
 void DrawJitteredShapePrimitive(Actor *node, void *item);
+
 void DrawShimmerShapePrimitive(Actor *node, void *item);
+
 void TickElectricBall(Scene *scene, Actor *actor);
+
 void LinkRenderSlot(void *ctx, void *link, f32 scale);
+
 void InitElectricBall(Actor *owner, Actor *other);
+
+/* The texture coordinate pair DrawJitteredShapePrimitive is jittering. */
+extern f32 g_uvJitterScratch[2];
 
 #endif

@@ -3,18 +3,24 @@
 
 #include <dolphin/types.h>
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
 #include "game/GameSystem_2.h"
 #include "game/Scene.h"
-#include "game/ApplyAttractAimInput.h"
-#include "game/UpdateLevelStateAttractMode.h"
 
 s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt);
+
 s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt);
+
 s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt);
+
 s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt);
+
 s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt);
+
 s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt);
+
 s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt);
 
 /* A course attract mode can demonstrate, with the scripted shot it plays. */
@@ -42,13 +48,24 @@ extern AttractCourse g_levelTable[40];
 extern LevelPhaseHandler g_attractModePhaseHandlers[10];
 
 s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt);
+
 s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt);
+
 void PickAttractModeKinds(void);
+
 void ApplyAttractAimInput(struct LevelData *level, SceneView *view, PadSlot *pad, f32 dt);
+
 void UpdateLevelStateAttractMode(s32 elapsedFrames);
+
 void ExitLevelStateAttractMode(void);
+
 void InitLevelStateAttractMode(void);
+
 s32 StartNewGameSetup(void);
+
 void SeedNewGameRandomOrder(void);
+
+/* Attract mode's running time in seconds; the menu sway takes its sine. */
+extern f32 g_attractModeTime;
 
 #endif

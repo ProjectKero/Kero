@@ -2,10 +2,12 @@
 #include <dolphin/os.h>
 #include <dolphin/mtx.h>
 #include "game/AnimSkeleton.h"
+#include "game/PersistentGameState.h"
 #include "game/GameSystem.h"
 #include "game/GameSystem_2.h"
 #include "doom/z_zone.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/RenderPipeline.h"
 #include "game/StreamBuffer.h"
 #include "game/CloseStreamBufferSlot.h"

@@ -90,8 +90,4 @@ typedef struct PicwickScreen {
 /* NULL outside the Picwick screen. */
 extern PicwickScreen *g_picwickState;
 
-/* Set when the shop opened the Picwick screen, so leaving it returns to the
- * shop rather than the world hub. */
-extern u8 g_picwickFromShop;
-
 #endif

@@ -2,6 +2,7 @@
  * name and bio. */
 #include <dolphin/types.h>
 #include "game/LanguageStringTables.h"
+#include "game/LocalizedText.h"
 
 extern char kSkitterFrogNameJp[];
 extern char kSkitterFrogBioJp[];

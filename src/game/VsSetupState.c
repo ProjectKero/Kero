@@ -1,9 +1,7 @@
 #include <dolphin/types.h>
 #include "main.h"
-#include "game/InitVsSetupState.h"
+#include "game/VsSetupWizardState.h"
 #include "game/VsSetupWizard.h"
-#include "game/DrawVsSetupWizard.h"
-#include "game/UpdateVsSetupWizard.h"
 #include "game/VsSetupState.h"
 
 

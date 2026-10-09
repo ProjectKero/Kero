@@ -3,6 +3,7 @@
 #include <string.h>
 #include "game/TypewriterText.h"
 #include "game/ParticleTask.h"
+#include "game/ParticleTasks.h"
 #include "game/SinCosPoly.h"
 #include "game/GetGlyphTableEntry.h"
 #include "game/RenderPipeline.h"

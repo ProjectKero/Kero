@@ -2,6 +2,7 @@
 #include <dolphin/os.h>
 #include <dolphin/card.h>
 #include "game/CardWorkerState.h"
+#include "game/DolphinRuntimeState.h"
 #include "game/CardWorkerJobs.h"
 #include "game/CardFileRecordScan.h"
 #include "game/GetCardXferred.h"

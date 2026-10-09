@@ -4,7 +4,6 @@
 #include "game/ActorCounterByte0x1D_4.h"
 #include "game/ActorCode09.h"
 #include "game/SpawnActorCopy.h"
-#include "game/KeroVM.h"
 #include "game/KeroNatives_8002B998.h"
 
 

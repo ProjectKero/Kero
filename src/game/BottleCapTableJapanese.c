@@ -2,6 +2,7 @@
  * name, tagline and description. */
 #include <dolphin/types.h>
 #include "game/LanguageStringTables.h"
+#include "game/LocalizedText.h"
 
 extern char kScooterBcNameJp[];
 extern char kScooterBcTaglineJp[];

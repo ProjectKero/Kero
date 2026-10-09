@@ -10,6 +10,7 @@
 #include "game/ParticleTask.h"
 #include "game/PsVec.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/EmptyBoundsSeed.h"
 #include "game/Vec3Math.h"
 #include "perlin/noise.h"

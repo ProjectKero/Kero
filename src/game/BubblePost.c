@@ -5,6 +5,8 @@
 #include "game/BubblePostExtraData.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/KeroVM.h"
 #include "game/SfxEmitters.h"
 

@@ -7,9 +7,6 @@
 
 struct Actor;
 
-/* Where each balloon kind's burst appears relative to the balloon. */
-extern Vec kGimmickModelOffsets[18];
-
 /* Actor.extraData of a Mystery Space (actor code 0x31), the red ? balloon
  * hovering over a spot the player can land on: it bobs about `home` until the
  * level's player lands inside its radius, then pops and shows one of the

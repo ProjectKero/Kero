@@ -7,7 +7,6 @@
 #include "game/SweepContact.h"
 #include "game/SweepQuery.h"
 #include "game/MotionSweep.h"
-#include "game/DrawChampionAimRibbon.h"
 #include "game/NarrowSortedRange.h"
 #include "game/SegmentHitsPolygon.h"
 

@@ -5,6 +5,7 @@
 #include "game/Message.h"
 #include "game/QuadBatchExtraData.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/ShapeRecord.h"
 #include "game/sweep_data/DrawQuadBatchNode.h"
 

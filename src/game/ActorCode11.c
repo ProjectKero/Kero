@@ -14,6 +14,8 @@
 #include "game/UpdateFollowMotion.h"
 #include "game/ActorMovement.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"

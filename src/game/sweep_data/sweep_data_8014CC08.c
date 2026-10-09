@@ -2,6 +2,7 @@
 #include "musyx/musyx.h"
 #include <dolphin/mtx.h>
 #include "game/FadeColors.h"
+#include "game/ChampionLevel.h"
 #include "game/GashaponStateRodata.h"
 #include "game/VsSetupStateRodata.h"
 

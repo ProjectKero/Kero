@@ -10,6 +10,8 @@
 #include "game/Vec3Math.h"
 #include "game/ActorMovement.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/MtxRowConcat.h"
 #include "game/PlainMtx44.h"
@@ -19,10 +21,10 @@
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/KeroVM.h"
 #include "game/LaunchPad.h"
 #include "game/UnitAxes.h"
-#include "game/SetLaunchPadRange.h"
 
 #if defined(__MWERKS__)
 #define ASM asm

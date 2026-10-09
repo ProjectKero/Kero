@@ -11,6 +11,8 @@
 #include "game/ActorMovement.h"
 #include "game/GadgetPlayerRange.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/NormalizeVec2InPlace.h"
 #include "game/MTRandom.h"
@@ -18,6 +20,7 @@
 #include "game/ShapeSkinning.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/BubbleGhost.h"
 #include "game/TimedEventLog3C.h"
 #include "game/TimedEventLogSet.h"
@@ -25,7 +28,6 @@
 #include "game/GadgetEventLogReplay.h"
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
-#include "game/SetBubbleGhostPointTier.h"
 /* INVESTIGATED, not graduated (2026-09 address-taken-scan pass): both
  * functions here are event/state CALLBACKS, never `bl`-called directly
  * - found via a whole-.text `lis`/`addi` pair scan for each function's
@@ -47,7 +49,6 @@
  * call sites are still undecompiled - decompiling StartFadeMotion would
  * likely settle the exact registration convention (and the `r4`
  * 1-vs-2 meaning) for this whole cluster. */
-#include "game/TriggerBubbleGhostEffect.h"
 #include <dolphin/mtx.h>
 #include "game/ActorStateContext.h"
 #include "game/AlignedMtx44.h"

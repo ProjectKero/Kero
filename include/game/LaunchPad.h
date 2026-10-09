@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/SetLaunchPadRange.h"
 #include "game/Scene.h"
 
 void TickLaunchPad(Scene *scene, Actor *actor);

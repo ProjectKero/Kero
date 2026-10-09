@@ -8,6 +8,7 @@
 #include <string.h>
 #include "doom/z_zone.h"
 #include "game/AnimSkeleton.h"
+#include "game/PersistentGameState.h"
 
 
 /**

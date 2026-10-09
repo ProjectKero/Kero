@@ -2,6 +2,7 @@
 #include "game/SetMysterySpaceBobMode.h"
 #include "game/Actor.h"
 #include "game/MysterySpaceExtraData.h"
+#include "game/MysterySpace.h"
 
 /**
  * @note Address: 0x8007D300

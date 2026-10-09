@@ -2,14 +2,13 @@
 #include <dolphin/types.h>
 #include "game/KeroVM.h"
 #include "game/WidgetRecords.h"
-#include "game/AllocWidgetRecord.h"
+#include "game/WidgetRecord.h"
 #include "doom/z_zone.h"
-#include "game/KeroVM.h"
 #include "game/PadTriggerPopup.h"
+#include "game/ChampionLevel.h"
 #include <string.h>
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/WidgetRecord.h"
 
 /**
  * @note Address: 0x80134AC8

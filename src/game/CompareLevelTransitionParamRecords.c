@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/LevelTransitionParams.h"
+#include "game/LocalizedText.h"
 #include "game/SaveSlotState.h"
 #include "game/WorldHubCourse.h"
 #include "game/CompareLevelTransitionParamRecords.h"

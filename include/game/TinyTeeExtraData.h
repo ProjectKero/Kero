@@ -38,6 +38,5 @@ typedef struct TinyTeeExtraData {
 } TinyTeeExtraData;
 
 extern ActorCode7Body *g_actorCode07ActiveBody;
-extern Actor *g_actorCode07Sfx;
 
 #endif

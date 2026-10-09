@@ -10,8 +10,6 @@
 #include "game/MotionNodeOps.h"
 #include "game/SpinMotion.h"
 #include "game/UpdateFollowMotion.h"
-#include "game/OnSlimyFirstPoseReached.h"
-#include "game/OnSlimySecondPoseReached.h"
 #include "game/Scene.h"
 
 void DrawParticleTexturedQuads(struct SceneView *view, Actor *node, void *item);

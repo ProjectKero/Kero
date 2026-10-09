@@ -1,10 +1,9 @@
 #include <dolphin/types.h>
-#include "game/MainLoop.h"
+#include "game/GameStates.h"
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include <dolphin/vi.h>
 #include "game/game.h"
-#include "game/GameStates.h"
 #include "game/main.h"
 #include "game/GameInit.h"
 #include "game/GameSystem.h"

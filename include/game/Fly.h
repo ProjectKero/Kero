@@ -6,10 +6,19 @@
 #include "game/Scene.h"
 
 void DrawFlySprite(Actor *node, void *item);
+
 void ReleaseFly(void *hitNode);
+
 void TickFly(Scene *scene, Actor *actor);
+
 void EatFly(Actor *hitNode);
+
 s32 GetFlyKind(Actor *actor);
+
 void InitFly(Actor *actor, s32 kind, s32 mirrored);
+
+extern s32 g_flyKind1Count;
+
+extern s32 g_flyKind2Count;
 
 #endif

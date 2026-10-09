@@ -25,8 +25,5 @@ typedef struct PicwickLayout {
 } PicwickLayout;
 
 extern PicwickLayout g_picwickLayout;
-extern TexturedRect g_picwickFrameRects[102];  /* panel, headers and the frog tab's style rectangles */
-extern TexturedRect g_picwickTabRects[45];     /* tab strip, fade overlays and badges */
-extern TexturedRect g_picwickBadgeRects[18];
 
 #endif

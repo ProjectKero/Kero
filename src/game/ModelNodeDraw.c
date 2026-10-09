@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ParticleTask.h"
+#include "game/ParticleTasks.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include <dolphin/mtx.h>
@@ -18,17 +19,16 @@
 #include "game/DrawShapePrimitiveFlagged.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
 #include "game/ShapeSkinning.h"
 #include "game/TransformPoint.h"
-#include "game/ResolveNodeAabb.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/DrawShapePrimitiveWithVertices.h"
 #include "game/ScaleMtx44Rows3.h"
-#include "game/BuildNodeWorldToLocalMtx.h"
 
 
 

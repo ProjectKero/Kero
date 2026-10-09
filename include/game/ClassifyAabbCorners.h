@@ -5,7 +5,6 @@
 #include <dolphin/mtx.h>
 #include "game/PlaneOutcode.h"
 #include "game/SceneCamera.h"
-#include "game/ResolveNodeAabb.h"
 
 s32 ClassifyAabbCorners(Vec *corners, s32 planeCount, Plane *planes);
 s32 ClassifyNodeWorldAabbCorners(void *arg0, void *node, s32 planeCount, Plane *planes);

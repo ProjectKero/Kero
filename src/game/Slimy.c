@@ -1,8 +1,10 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/PsVec.h"
 #include <dolphin/gx.h>
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/RenderPipeline.h"
 #include "game/Message.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
@@ -38,9 +40,8 @@
 #define ASM
 #endif
 #include "game/ActorAlloc.h"
-#include "game/OnSlimyFirstPoseReached.h"
-#include "game/OnSlimySecondPoseReached.h"
 #include "game/GameState.h"
+#include "game/NowLoadingState.h"
 #include "game/Scene.h"
 #include "game/SfxEmitters.h"
 #include "game/MTRandom.h"
@@ -54,10 +55,10 @@
 #include "game/ActorMovement.h"
 
 #include "game/OctreeCollision.h"
+#include "game/DolphinRuntimeState.h"
 #include "game/KeroVM.h"
 #include "game/ActorCode.h"
 #include "game/ActorTreeOps.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/GetSceneTextureId.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 

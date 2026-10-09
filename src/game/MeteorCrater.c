@@ -1,11 +1,13 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ExplosionExtraData.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/DrawShapePrimitiveWithVertices.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/RenderPipeline.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
@@ -37,6 +39,7 @@
 #include "game/Vec3Math.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/GameState.h"
+#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/ActorMovement.h"
 #include "game/RotatePoint.h"

@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/PsVec.h"
 #include <dolphin/mtx.h>
 #include <dolphin/gx.h>
-#include "game/DrawChampionAimRibbon.h"
 #include "game/ProjectileSweep.h"
 #include "game/Mtx44Identity.h"
 #include "game/RenderPipeline.h"
@@ -28,7 +28,6 @@
 #include "game/ClassifyAabbCorners.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
-#include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/MtxRowConcat.h"
 #include "game/NarrowSortedRange.h"
@@ -39,6 +38,7 @@
 #include "game/TransformPoints.h"
 #include "game/CameraMatrices.h"
 #include "game/GameState.h"
+#include "game/NowLoadingState.h"
 #include "game/IndexedElementArray.h"
 #include "game/NormalizeVec2InPlace.h"
 #include "game/OctreeCollision.h"

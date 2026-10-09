@@ -16,7 +16,6 @@
 #include "game/ActorInitValueSecondHopTargets.h"
 
 
-#include "game/KeroVM.h"
 #include "game/ActorCode0C.h"
 #include "game/BlizzardMonster.h"
 #include "game/FrogTeleporter.h"

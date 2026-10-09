@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include <dolphin/gx.h>
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
@@ -13,8 +14,11 @@
 #include "game/ReleasePoolNode.h"
 #include <dolphin/mtx.h>
 #include "game/FlyExtraData.h"
+#include "game/FrogLauncher.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/PsVec.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ActorMovement.h"

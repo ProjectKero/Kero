@@ -6,8 +6,15 @@
 #include <dolphin/mtx.h>
 
 void DrawParticleBlades(struct SceneView *view, Actor *node, void *item);
+
 void DrawParticleChannelQuads(struct SceneView *view, Actor *node, void *item);
+
 s32 SetActorTexturedBlendState(void *ctx);
+
 void GetInverseViewRotation(void *arg0, void *arg1, Mtx44 mtx);
+
+/* The particle quads' texture-coordinate tables: 8-byte rows (left and right
+ * texture coordinates, then top and bottom), picked by a task's `vertexArray`. */
+extern u8 g_ringUvRows[];
 
 #endif

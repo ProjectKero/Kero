@@ -1,7 +1,10 @@
 #include <dolphin/types.h>
 #include "game/ParticleTask.h"
+#include "game/ParticleTasks.h"
 #include "game/LevelEffectActors.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/Scene.h"
 #include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"

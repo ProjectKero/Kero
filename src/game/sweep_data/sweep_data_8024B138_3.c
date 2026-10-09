@@ -2,6 +2,7 @@
 #include <dolphin/gx.h>
 #include "game/ActorTreeOps.h"
 #include "game/LanguageStringTables.h"
+#include "game/LocalizedText.h"
 #include "game/DrawTripledQuadStream.h"
 #include "game/DrawTripledTriStream.h"
 #include "game/DrawAscendingQuadStream.h"
@@ -104,6 +105,8 @@
 #include "game/EvaluatePackedCurve.h"
 #include "game/GetVecTrackLastFrame.h"
 #include "game/sweep_data/sweep_data_80143640.h"
+#include "game/LoadLevelThread.h"
+#include "game/main.h"
 #pragma force_active on
 
 extern char kScooterBcNameIt[];

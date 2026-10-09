@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "doom/z_zone.h"
 #include "game/CurveKey.h"
 #include "game/CurveChannel.h"

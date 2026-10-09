@@ -5,6 +5,7 @@
 #include "game/SetLanguageStringTables.h"
 #include "game/FrontEndPhase.h"
 #include "game/FrontEndLayout.h"
+#include "game/LocalizedText.h"
 #include "game/FrontEndPhases.h"
 
 /* `g_frontEndPhaseHandlers` (.data:0x80166658, a 10-entry function-pointer

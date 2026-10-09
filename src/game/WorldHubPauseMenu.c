@@ -4,13 +4,15 @@
 #include "game/WorldHub.h"
 #include "game/WorldHubPauseMenu.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
 #include "game/GameSystem_2.h"
 #include "game/PadTriggerPopup.h"
+#include "game/ChampionLevel.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/TextLinePair.h"
 #include "game/FrontEnd.h"
-#include "game/ChampionLevel.h"
 #include "game/ForwardToGetSoundModeByte.h"
 
 /**

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/DvdReadMode.h"
+#include "game/GameStates.h"
 
 /**
  * @note Address: 0x8012E548

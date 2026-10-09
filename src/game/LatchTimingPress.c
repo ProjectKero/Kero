@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include "game/GetTimingPressError.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
 #include "game/GameSystem_2.h"
 #include <dolphin/pad.h>

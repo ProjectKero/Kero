@@ -1,7 +1,10 @@
 #include "game/PicwickState.h"
+#include "game/PicwickScreen.h"
 #include <dolphin/types.h>
 #include "game/KeroVM.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/RequestPicwickTransition.h"
 
 /**

@@ -7,7 +7,6 @@
  * (0x800CE0F0) selects, each declared as a real array of a shared entry
  * struct - confirmed via every real consumer's own fixed-stride indexed
  * access (see each typedef's own comment for the evidence), not assumed. */
-
 /* Stride 8 bytes (2 pointers) - confirmed via game/ShopStateUpdate.c's own
  * `g_activeStockedItemTable + itemTabByte*8` and game/DrawVsArenaItemShop.c's/game/DrawAttractModeThrowMarkerBoard.c's
  * own `+ itemId*8` accesses. 20 real entries: the 18 real STOCKED items
@@ -79,26 +78,24 @@ typedef struct {
 /* The currently selected language's table of each family, set by
  * SetLanguageStringTables. */
 extern BottleCapEntry *g_activeBottleCapTable;
+
 extern StockedItemEntry *g_activeStockedItemTable;
+
 extern FrogRosterEntry *g_activeFrogRosterTable;
+
 extern VsSetupStringTable *g_activeVsSetupStringTable;
 
 /* Per-language instances, in language-slot order JP, EN, ES, FR, DE, IT. */
 extern BottleCapEntry g_bottleCapTableJapanese[50], g_bottleCapTableEnglish[50], g_bottleCapTableSpanish[50],
     g_bottleCapTableFrench[50], g_bottleCapTableGerman[50], g_bottleCapTableItalian[50];
+
 extern StockedItemEntry g_stockedItemTableJapanese[20], g_stockedItemTableEnglish[20], g_stockedItemTableSpanish[20],
     g_stockedItemTableFrench[20], g_stockedItemTableGerman[20], g_stockedItemTableItalian[20];
+
 extern FrogRosterEntry g_frogRosterTableJapanese[15], g_frogRosterTableEnglish[15], g_frogRosterTableSpanish[15],
     g_frogRosterTableFrench[15], g_frogRosterTableGerman[15], g_frogRosterTableItalian[15];
+
 extern VsSetupStringTable g_vsSetupStringTableJapanese, g_vsSetupStringTableEnglish, g_vsSetupStringTableSpanish,
     g_vsSetupStringTableFrench, g_vsSetupStringTableGerman, g_vsSetupStringTableItalian;
-
-/* Per-language planet text, [language][world]: each string is the planet's
- * name, "\r\r", then its description. */
-extern char **g_selectionDescriptions[6];
-
-/* Per-language save-screen and memory card messages, [language][message]
- * (a save screen's 1-based messageKind picks message messageKind - 1). */
-extern char **g_saveMessageTexts[6];
 
 #endif

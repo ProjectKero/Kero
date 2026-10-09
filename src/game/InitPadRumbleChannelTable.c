@@ -2,6 +2,7 @@
 #include <string.h>
 #include <dolphin/pad.h>
 #include "game/InitPadRumbleChannelTable.h"
+#include "game/GameStates.h"
 #include "doom/z_zone.h"
 
 /**

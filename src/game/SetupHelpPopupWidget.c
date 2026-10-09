@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include "game/SetupHelpPopupWidget.h"
+#include "game/LocalizedText.h"
 #include "game/PadTriggerPopup.h"
+#include "game/ChampionLevel.h"
 #include "game/HelpPopupCallback.h"
 #include "game/DrawScoreboardMessageText.h"
 

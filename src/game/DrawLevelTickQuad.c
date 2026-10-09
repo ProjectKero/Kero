@@ -1,11 +1,12 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/Message.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawQuad.h"
 #include "game/TexObjCache.h"
 #include "game/game.h"
-#include "game/GameStates.h"
 #include "game/main.h"
 #include "game/SetSlotOption.h"
 #include "game/SetTevPresetA.h"

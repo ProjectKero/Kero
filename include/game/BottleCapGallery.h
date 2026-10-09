@@ -26,7 +26,9 @@ typedef struct BottleCapSlot {
 #define BOTTLE_CAP_SLOT_GRID 0     /* sitting in the grid */
 
 #define BOTTLE_CAP_SLOT_INSPECTED 1 /* the cap being looked at */
+
 #define BOTTLE_CAP_SLOT_LEAVING_NEXT 2 /* slides away to the left as the next cap comes in */
+
 #define BOTTLE_CAP_SLOT_LEAVING_PREV 3 /* slides away to the right as the previous cap comes in */
 
 /* The Bottle Cap gallery's state (0x1F90 bytes, g_bottleCapState): the four
@@ -58,7 +60,9 @@ typedef struct BottleCapGallery {
 #define BOTTLE_CAP_GALLERY_IDLE 0
 
 #define BOTTLE_CAP_GALLERY_BROWSE 1  /* moving the cursor over the grid */
+
 #define BOTTLE_CAP_GALLERY_INSPECT 2 /* looking at one cap, turning it */
+
 #define BOTTLE_CAP_GALLERY_LEAVE 3   /* fading out to the hub */
 
 /* The gallery screen's pooled constants (0x8029E700..). */
@@ -71,8 +75,16 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames);
 void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad);
 
 void UpdateBottleCapGallery(BottleCapGallery *ctx);
+
 void DrawBottleCapGalleryPanel(BottleCapGallery *ctx);
+
 void ExitBottleCapState(void);
+
 void InitBottleCapState(void);
+
+/* The Bottle Cap gallery state's own private blob pointer: a 0x1F90-byte
+ * Z_Malloc'd blob, zeroed and filled by InitBottleCapState,
+ * freed and NULLed by ExitBottleCapState. */
+extern BottleCapGallery *g_bottleCapState;
 
 #endif

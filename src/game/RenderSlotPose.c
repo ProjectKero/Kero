@@ -15,6 +15,7 @@
 #include "game/SfxEmitters.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/RenderPipeline.h"
 #include "game/SweepCollision.h"
 

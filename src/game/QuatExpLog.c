@@ -6,6 +6,7 @@
 #include "game/FloatEpsilon.h"
 #include "game/QuatExpLog.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 
 
 /**

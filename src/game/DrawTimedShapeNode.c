@@ -17,6 +17,7 @@
 #include "perlin/noise.h"
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/ShapeRecord.h"
 #include "game/ShapeStreamFns.h"
 #include "game/SinCosPoly.h"

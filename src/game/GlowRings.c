@@ -1,8 +1,12 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/GlowRings.h"
 #include "game/ParticleTask.h"
+#include "game/ParticleTasks.h"
 #include <dolphin/gx.h>
 #include "game/AlignedMtx44.h"
 #include "game/RenderPipeline.h"

@@ -4,7 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include <dolphin/mtx.h>
-#include "game/StepFlickerTexture.h"
 #include "game/Scene.h"
 
 void DrawActorCode0FCurveStrip(Actor *node, void *item);

@@ -9,6 +9,8 @@
 #include "game/DrawQuad.h"
 #include "game/FadeSequenceExtraData.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/Message.h"
 #include "game/Mtx44Identity.h"
 #include "game/NumberPopup.h"
@@ -21,6 +23,7 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/SetSlotOption.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/TransformPoints.h"
 #include "game/TransposeMtx44InPlace.h"
 

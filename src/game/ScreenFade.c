@@ -7,9 +7,9 @@
 #include "game/RenderEngine.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/Message.h"
 #include "game/game.h"
-#include "game/GameStates.h"
 #include "game/main.h"
 #include "game/SetSlotOption.h"
 

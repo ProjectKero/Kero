@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/LevelTransitionParams.h"
+#include "game/LocalizedText.h"
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/SeedPreviewTransitionParams.h"

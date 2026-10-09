@@ -160,32 +160,6 @@ struct Scene;
  * stay. */
 typedef s32 (*WorldHubSubstepFn)(WorldHubState *state, PadSlot *pad, f32 dt);
 
-extern const f32 kWorldHubTickSeconds; /* 1/30: the dt every substep is ticked with */
-
-extern const f32 kWorldHubPulsePeriod; /* 12*pi: pulsePhase wraps here */
-
-/* The camera eye positions UpdateCourseSelectPlanetTilt blends between;
- * the rest position is also where InitWorldHubState puts the eye. */
-extern Vec g_worldHubCameraRestPos;
-
-extern Vec g_worldHubCameraTiltPos;
-
-/* The 5 carousel slots' Y angles, 72 degrees apart (pi, 3pi/5, pi/5,
- * -pi/5, -3pi/5), plus -pi so a blend from the last slot can wrap. */
-extern f32 g_worldHubCarouselAngles[6];
-
-/* Each carousel planet's tilt, radians, about the horizontal axis
- * perpendicular to its position. */
-extern f32 g_worldHubPlanetTilts[5];
-
-/* The course list's frame behind the prompt, drawn from resource slot 9. */
-extern TexturedRect g_worldHubCourseListPromptRect;
-
-/* The course list's row pieces: [0] the row, [1] the not-yet-cleared
- * mark, [2]/[3] the character icon strip (characters 0-8, then 9 on),
- * [4] the cursor. */
-extern TexturedRect g_worldHubCourseListRects[5];
-
 /* The FUV's switchable objects: bit `id` of the save slot's
  * fuvObjectsShown, render slot g_actorTable[0x32 + id]. */
 #define FUV_OBJECT_COUNT 0x22

@@ -1,12 +1,14 @@
 #include <dolphin/types.h>
 #include "game/AlignedMtx44.h"
 #include "game/SetupHelpPopupWidget.h"
+#include "game/LocalizedText.h"
 #include "game/SelectScreenState.h"
 #include <dolphin/mtx.h>
 #include "game/Message.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawQuad.h"
 #include "game/PadTriggerPopup.h"
+#include "game/ChampionLevel.h"
 #include "game/FrontEnd.h"
 #include "game/Mtx44Identity.h"
 #include "game/TextureCacheEntry.h"

@@ -5,6 +5,7 @@
 #include "game/Message.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/ShapeRecord.h"
 #include "game/WeightBlendedDrawData.h"
 

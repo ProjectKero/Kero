@@ -52,7 +52,4 @@ typedef struct MountaintopExtraData {
     u32 sfx;                /* 0x254: the looping sound while it holds the player */
 } MountaintopExtraData;
 
-/* How close the frog has to land, per tier (SetMountaintopTier). */
-extern f32 g_mountaintopTierRadii[4];
-
 #endif

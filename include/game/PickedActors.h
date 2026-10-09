@@ -4,15 +4,17 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/CandidateActors.h"
-#include "game/ResetLevelExitGlobalsGroupA.h"
+#include "game/DolphinRuntimeState.h"
 #include "game/ShapeRecord.h"
 #include "game/SpiderwebExtraData.h"
 #include "game/Scene.h"
 
 f32 GetShapeVertexHeight(Actor *actor, s32 index);
+
 void SetSpiderwebSpokeDepth(SpiderwebExtraData *web, ShapeRecord *shape, s32 spoke, f32 depth);
+
 s32 CreateActorRingShapeRecord(s32 texId, f32 scale);
+
 s32 FindNearestShapePoint(Actor *actor, Vec *pos);
 
 /* Not yet landed - still a fully unclaimed asm blob. Subtype hit
@@ -22,11 +24,17 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos);
 s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos);
 
 void TickSpiderwebTrampoline(Scene *scene, Actor *actor);
+
 s32 IsSpiderwebPicked(Actor *actor);
+
 void PlaceActorsAtRandomCandidates(s32 count);
+
 void PushCandidateActor(Actor *actor);
+
 void LoadPickedActors(s32 firstSlot, s32 count);
+
 void ResetPickedActorGlobals(void);
+
 s32 ResetPickedActorsSettled(void);
 
 /* Real signature confirmed via ground-truth disasm; landed TRUE 100%
@@ -43,5 +51,25 @@ s32 ResetPickedActorsSettled(void);
  * this header there since doing so would add real register setup
  * instructions retail's own call site never has. */
 void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c);
+
+extern s32 g_candidateCount;
+
+/* What PlaceActorsAtRandomCandidates has drawn so far: the pool indices, and the actors it
+ * moved onto the candidates' positions. */
+extern s32 g_pickedIndex[2];
+
+extern Actor *g_pickedActors[2];
+
+extern s32 g_pickedCount;
+
+/* [0]: how many actors LoadPickedActors loaded into g_pickedActors (cleared with them on level exit). */
+extern s32 g_pickedLoadCount[2];
+
+/* Set once the picked actors have settled into their first positions
+ * (TickSpiderwebTrampoline). */
+extern s32 g_pickedActorsSettled;
+
+/* The spiderweb a frog is on, or NULL. */
+extern Actor *g_currentSpiderweb;
 
 #endif

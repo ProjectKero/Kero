@@ -7,12 +7,13 @@
 #include "game/ResetLevelExitGlobals.h"
 #include "game/ActorMovement.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/Scene.h"
 #include "game/SetCurrentActorContext.h"
 #include "game/KeroVM.h"
 #include "game/Target.h"
-#include "game/AbandonGroundMovement.h"
 
 
 

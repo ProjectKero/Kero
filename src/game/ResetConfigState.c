@@ -2,6 +2,8 @@
 #include "game/ResetConfigState.h"
 #include "game/ConfigState.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/DolphinRuntimeState.h"
 
 

@@ -15,7 +15,9 @@
 #include "game/SpinMotion.h"
 #include "game/UpdateFollowMotion.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include <dolphin/mtx.h>
 #include "game/CameraMatrices.h"
 #include "game/TransformAndNormalizeVectors.h"

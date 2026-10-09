@@ -6,7 +6,6 @@
 #include "game/Actor.h"
 #include "game/ScaleMtx44Rows3.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
-#include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/Scene.h"
 #include "game/DrawModelNodes.h"
 

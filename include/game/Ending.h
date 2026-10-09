@@ -14,6 +14,15 @@ void UpdateEndingState(s32 elapsedFrames);
 void AdvanceEnding(EndingState *state, s32 frames);
 
 void ExitEndingState(void);
+
 void InitEndingState(void);
+
+/* The variant the next ending shows (OpRequestEndingTransition sets it,
+ * InitEndingState copies it into EndingState.variant). */
+extern u8 g_endingVariant;
+
+/* The ending-state blob pointer: a 0x70-byte Z_Malloc'd blob zeroed
+ * by InitEndingState, freed and NULLed by ExitEndingState. */
+extern void *g_endingState;
 
 #endif

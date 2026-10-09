@@ -1,9 +1,10 @@
 #include <dolphin/types.h>
 #include "game/KeroVM.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/SetTimingCountdownStep.h"
 #include "game/StartTimingCountdown.h"
-#include "game/KeroVM.h"
 #include "game/GetTimingPressError.h"
 #include "game/ApplyCustomizationEntry.h"
 #include "game/KeroNatives_8002AC68.h"

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/BoxPlane.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -12,7 +13,6 @@
 #include "game/SweepCollision.h"
 #include "game/BlendVertexSkinningWeights.h"
 #include "game/ShapeSkinning.h"
-#include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/SweepQueryContext.h"
 #include "game/AlignedMtx44.h"
@@ -38,8 +38,6 @@
 #include "game/AccumulateCornerExtents.h"
 #include "game/SweepQuery.h"
 #include "game/ShapeRecord.h"
-#include "game/ClipSegmentAgainstAabbPlanes.h"
-#include "game/ResolveNodeAabb.h"
 
 extern const f32 kCollisionNegFltMax; /* -FLT_MAX */
 extern const f32 kCollisionFltMax;    /* FLT_MAX */

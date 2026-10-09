@@ -2,16 +2,8 @@
 #define GAME_VSSETUPWIZARD_H
 
 #include <dolphin/types.h>
-#include "game/BuildVsPlayerOrder.h"
-#include "game/DrawVsSetupWizard.h"
-#include "game/DrawVsSetupWizardItemTrackPanel.h"
 #include "game/LevelTransitionParams.h"
 #include "game/VsSetupWizardState.h"
-#include "game/InitVsSetupState.h"
-#include "game/ResetVsWizardItemScales.h"
-#include "game/StickToDpad.h"
-#include "game/UpdateVsSetupWizard.h"
-#include "game/UpdateVsWizardCursorWidgetPos.h"
 
 void DrawVsSetupWizard(struct VsSetupWizard *wizard);
 void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);

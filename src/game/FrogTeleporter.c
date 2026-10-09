@@ -9,11 +9,14 @@
 #include "game/FrogTeleporter.h"
 #include "game/Message.h"
 #include "game/ParticleTask.h"
+#include "game/ParticleTasks.h"
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/Scene.h"
 #include "game/SetSlotOption.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/SinCosPoly.h"
 #include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
@@ -24,6 +27,7 @@
 #include "game/GetSceneTextureId.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/GameState.h"
+#include "game/NowLoadingState.h"
 #include "game/FrogTeleporterState.h"
 #include "game/MotionNodeState.h"
 #include "game/InvokeOptionalFieldCallback.h"
@@ -45,8 +49,8 @@
 #include "game/SpawnPositionedEmitter.h"
 #include "game/KeroVM.h"
 #include "game/LevelTransitionParams.h"
+#include "game/LocalizedText.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/BlizzardMonster.h"
 
 
 

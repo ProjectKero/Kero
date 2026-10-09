@@ -104,7 +104,4 @@ typedef struct QuadParticleTemplate {
     s32 vertexArray;    /* 0x4C */
 } QuadParticleTemplate;
 
-/* (0, -9.8, 0): the direction a QuadParticle's gravity pulls its direction toward. */
-extern Vec g_quadParticleGravity;
-
 #endif

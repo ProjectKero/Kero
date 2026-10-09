@@ -1,6 +1,9 @@
 #include <dolphin/types.h>
 #include "game/GetVecTrackLastFrame.h"
-#include "game/GetQuatTrackLastFrame.h"
+#include "game/CurveKey.h"
+#include "game/CurveChannel.h"
+#include "game/CurveTracks.h"
+#include "game/EvaluatePackedCurve.h"
 #include "doom/z_zone.h"
 
 /**

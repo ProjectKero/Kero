@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/AnimSkeleton.h"
+#include "game/PersistentGameState.h"
 #include <dolphin/mtx.h>
 #include "game/BlendVertexSkinningWeights.h"
 #include "game/SkinnedMeshEntry.h"

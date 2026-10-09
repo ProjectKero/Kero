@@ -2,16 +2,11 @@
 #define GAME_PICWICKSCREEN_H
 
 #include <dolphin/types.h>
-#include "game/DrawPicwickFrogsTab.h"
-#include "game/DrawPicwickItemsTab.h"
-#include "game/DrawPicwickOptionsTab.h"
-#include "game/DrawPicwickScreenBackdrop.h"
-#include "game/DrawPicwickScreenFrame.h"
-#include "game/DrawPicwickSelectionWindow.h"
 #include "game/GameSystem.h"
 #include "game/GameSystem_2.h"
-#include "game/PicwickMenuGrid.h"
-#include "game/UpdatePicwickScreenFrame.h"
+#include "game/DrawQuad.h"
+#include "game/ApproachValue.h"
+#include "game/OverlayFade.h"
 
 /* The Picwick screen's (game state 4) real outer per-catch-up-frame loop
  * - called once per frame from game/PicwickState_2.c's UpdatePicwickState
@@ -34,6 +29,7 @@ void UpdatePicwickMenuGrid(struct PicwickScreen *state, PadSlot *pad);
 void DrawPicwickScreenFrame(struct PicwickScreen *state);
 
 void DrawPicwickScreenBackdrop(struct PicwickScreen *state);
+
 void DrawPicwickItemsTab(struct PicwickScreen *state);
 
 /* Picwick's own FROGS-tab draw half - see src/game/DrawPicwickFrogsTab.c
@@ -45,8 +41,21 @@ void DrawPicwickItemsTab(struct PicwickScreen *state);
 void DrawPicwickFrogsTab(struct PicwickScreen *state);
 
 void DrawPicwickOptionsTab(struct PicwickScreen *state);
+
 void DrawPicwickSelectionWindow(struct PicwickScreen *state);
+
 void ExitPicwickState(void);
+
 void InitPicwickState(void);
+
+extern TexturedRect g_picwickFrameRects[102];  /* panel, headers and the frog tab's style rectangles */
+
+extern TexturedRect g_picwickTabRects[45];     /* tab strip, fade overlays and badges */
+
+extern TexturedRect g_picwickBadgeRects[18];
+
+/* Set when the shop opened the Picwick screen, so leaving it returns to the
+ * shop rather than the world hub. */
+extern u8 g_picwickFromShop;
 
 #endif

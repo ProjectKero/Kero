@@ -4,9 +4,15 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/Scene.h"
+#include <dolphin/mtx.h>
 
 void TickFrogLauncher(Scene *scene, Actor *actor);
+
 BOOL TrailDecalPrimitiveHook(Actor *node, void *item);
+
 Actor *InitFrogLauncher(Actor *marker, Actor *landing);
+
+/* The 16 wing-beat frames, indexed by the fly's clock. */
+extern u8 g_flyFrameCycle[16];
 
 #endif

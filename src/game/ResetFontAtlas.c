@@ -4,6 +4,7 @@
 #include "game/RenderPipeline.h"
 #include "game/ResetFontAtlas.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/TexObjCache.h"
 #include "game/DrawItemListSetup.h"
 #include "game/AppendTextureCacheEntryIndex.h"

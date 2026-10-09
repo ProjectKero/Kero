@@ -4,6 +4,7 @@
 #include "game/QuatMath.h"
 #include "game/NormalizeQuat.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 
 /**
  * @note Address: 0x801429CC

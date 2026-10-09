@@ -11,6 +11,7 @@
 #include "game/FrontEnd.h"
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/TextBanner.h"
 
 /* The curves of every banner animation: each glyph is a set of five

@@ -9,6 +9,7 @@
 #include "game/RenderPipeline.h"
 #include "game/TexBindingCacheAlloc.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/TextureCacheEntry.h"
 #include "doom/z_zone.h"
 

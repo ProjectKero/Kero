@@ -29,7 +29,9 @@
  * all 3 of its slots alias the same `void(void)` no-op stub, so its own
  * update slot keeps a single cast (see src/game/GameStates.c's table). */
 typedef void (*GameStateInitFunc)(void);
+
 typedef void (*GameStateUpdateFunc)(s32 elapsedTicks);
+
 typedef void (*GameStateExitFunc)(void);
 
 /* Real Dolphin/Kero game-state dispatch table (0x80164600, size 0x114 = 23
@@ -727,15 +729,11 @@ typedef enum GameStateIndex {
  * only affects enum-typed variables/objects), so using them here changes no
  * codegen versus the raw integer literals they replace. */
 extern s16 g_gameStateIndex;
+
 extern s32 g_gameStateFlags;
+
 extern s16 g_nextGameStateIndex;
-/* The stage the next level/results state loads, a g_stateAssetTable index;
- * UpdateNowLoadingState routes on it (0 = the world hub, 7 = the save screen,
- * 0x20-0x24 = the award screens, 8 and up = a course). */
-extern u16 g_pendingStageIndex;
-/* How UpdateNowLoadingState starts a course: 1 = attract mode, 2 = Stroke Play,
- * anything else = Champion. */
-extern u8 g_pendingPlayMode;
+
 extern s16 g_prevGameStateIndex;
 
 #define GAME_STATE_FLAG_TRANSITION_PENDING 0x1000
@@ -925,9 +923,11 @@ typedef struct LevelData {
 /* LevelData.flags: a script runs the camera, so the level's own follow-camera
  * zoom stands down; cleared when the frog's ground movement ends */
 #define LEVEL_FLAG_SCRIPT_CAMERA 0x400
+
 /* LevelData.flags: a CPU player's AI script is still choosing its shot,
  * which holds the no-pad aim phase open (it would end after 3 seconds) */
 #define LEVEL_FLAG_CPU_AIMING 0x1000
+
 /* ... and asks that phase to re-simulate the landing, once */
 #define LEVEL_FLAG_CPU_RESIMULATE 0x2000
 

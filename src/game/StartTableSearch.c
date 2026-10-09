@@ -5,6 +5,8 @@
 #include "game/PsVec.h"
 #include "game/StartTableSearch.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 
 /**
  * @note Address: 0x800988F8

@@ -13,11 +13,13 @@
 #include "game/ParticleTexCoords.h"
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
+#include "game/GameStates.h"
 #include "game/ParticleTasks.h"
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
 #include "game/SetSlotOption.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/TransformPoints.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
@@ -26,7 +28,6 @@
 #include "game/SinCosPoly.h"
 #include "game/TransformPoint.h"
 #include "game/game.h"
-#include "game/GameStates.h"
 #include "game/main.h"
 
 

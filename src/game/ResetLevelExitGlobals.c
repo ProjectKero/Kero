@@ -1,9 +1,11 @@
 #include <dolphin/types.h>
 #include "game/FloatEpsilon.h"
 #include <dolphin/mtx.h>
-#include "game/ResetLevelExitGlobalsGroupA.h"
 #include "game/PickedActors.h"
+#include "game/Actor.h"
+#include "game/DolphinRuntimeState.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
+#include "game/Fly.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"

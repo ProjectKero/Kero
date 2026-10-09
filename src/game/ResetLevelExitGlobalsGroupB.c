@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ResetLevelExitGlobalsGroupB.h"
+#include "game/Fly.h"
 #include "game/Actor.h"
 
 /**

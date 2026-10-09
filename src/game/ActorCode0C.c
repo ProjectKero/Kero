@@ -8,10 +8,13 @@
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/SinCosPoly.h"
 #include "game/ActorCode0C.h"
 #include "game/TransformPoint.h"
 #include "game/GameState.h"
+#include "game/GameStates.h"
+#include "game/NowLoadingState.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/Actor.h"
 #include "game/ShapeSkinning.h"
@@ -35,13 +38,13 @@
  * state 12. */
 
 #include "game/OctreeCollision.h"
+#include "game/DolphinRuntimeState.h"
 #include "game/KeroVM.h"
 #include "game/SaveSlotState.h"
 #include "game/ActorCode.h"
 #include "game/SnakeState.h"
 #include "game/MotionSweep.h"
 #include "game/ActorTreeOps.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/FastSqrt.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 

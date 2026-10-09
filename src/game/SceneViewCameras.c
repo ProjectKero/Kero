@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
+#include "game/BlizzardMonster.h"
 #include "game/SceneViewCameras.h"
 #include "game/CameraMatrices.h"
 #include "game/QuatMath.h"
@@ -14,16 +15,15 @@
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/OctreeCollision.h"
+#include "game/DolphinRuntimeState.h"
 #include "game/RotatePoint.h"
 #include "game/SceneCamera.h"
 #include "game/SceneViewConstants.h"
 #include "game/ActorMovement.h"
-#include "game/RewindActorSnapshot.h"
 #include "game/ActorTreeOps.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/fabsf.h"
-#include "game/SetArcChaseGoals.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -42,9 +42,6 @@
 #include "game/UpdateSceneViewCornerShot.h"
 #include "game/SceneViewModes.h"
 #include "game/SetCornerShotSpread.h"
-#include "game/SceneViewHelpers.h"
-#include "game/StartSceneViewCloseOrbit.h"
-#include "game/StartSceneViewOverhead.h"
 
 extern const f32 kSceneViewEpsilon;
 extern const f32 kSceneViewPitchEase;
