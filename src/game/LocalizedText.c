@@ -1152,8 +1152,7 @@ VsSetupStringTable g_vsSetupStringTableJapanese = {
     "\x82\xA8\x82\xA9\x82\xCB\x82\xAA\x81\x40\x82\xBD\x82\xE8\x82\xDC\x82\xB9\x82\xF1" /* おかねが　たりません */, 
     "\x82\xB1\x82\xCC\x83\x41\x83\x43\x83\x65\x83\x80\x82\xCD\x81\x40\x82\x58\x82\x58\x82\xB1\x81\x40\x82\xA0\x82\xE8\x82\xDC\x82\xB7\x82\xCC\x82\xC5\n\x82\xB1\x82\xEA\x82\xA2\x82\xB6\x82\xE5\x82\xA4\x81\x40\x82\xE0\x82\xC4\x82\xDC\x82\xB9\x82\xF1" /* このアイテムは　９９こ　ありますので これいじょう　もてません */, 
     "\x82\xB9\x82\xF1\x82\xBD\x82\xAD\n\x82\xAF\x82\xC1\x82\xC4\x82\xA2\n\x82\xE0\x82\xC7\x82\xE9" /* せんたく けってい もどる */, 
-    { "\x83\x4A\x83\x47\x83\x8B\x82\xC9\x81\x40\x82\xBD\x82\xD7\x82\xB3\x82\xB9\x82\xE9" /* カエルに　たべさせる */, "\x83\x41\x83\x43\x83\x65\x83\x80\x82\xF0\x81\x40\x82\xC2\x82\xA9\x82\xA4" /* アイテムを　つかう */, "\x83\x41\x83\x43\x83\x65\x83\x80\x82\xF0\x81\x40\x82\xCD\x82\xB8\x82\xB7" /* アイテムを　はずす */, "\x83\x41\x83\x43\x83\x65\x83\x80\x82\xF0\x81\x40\x82\xC6\x82\xE8\x82\xA9\x82\xA6\x82\xE9" /* アイテムを　とりかえる */, "\x83\x41\x83\x43\x83\x65\x83\x80\x82\xAA\x81\x40\x82\xA0\x82\xE8\x82\xDC\x82\xB9\x82\xF1" /* アイテムが　ありません */ }, 
-    { "\x82\xB5\x82\xE6\x82\xA4\x82\xBF\x82\xE3\x82\xA4" /* しようちゅう */, "\x83\x4A\x83\x47\x83\x8B\x82\xF0\x81\x40\x82\xC6\x82\xE8\x82\xA9\x82\xA6\x82\xE9" /* カエルを　とりかえる */ }, 
+    { "\x83\x4A\x83\x47\x83\x8B\x82\xC9\x81\x40\x82\xBD\x82\xD7\x82\xB3\x82\xB9\x82\xE9" /* カエルに　たべさせる */, "\x83\x41\x83\x43\x83\x65\x83\x80\x82\xF0\x81\x40\x82\xC2\x82\xA9\x82\xA4" /* アイテムを　つかう */, "\x83\x41\x83\x43\x83\x65\x83\x80\x82\xF0\x81\x40\x82\xCD\x82\xB8\x82\xB7" /* アイテムを　はずす */, "\x83\x41\x83\x43\x83\x65\x83\x80\x82\xF0\x81\x40\x82\xC6\x82\xE8\x82\xA9\x82\xA6\x82\xE9" /* アイテムを　とりかえる */, "\x83\x41\x83\x43\x83\x65\x83\x80\x82\xAA\x81\x40\x82\xA0\x82\xE8\x82\xDC\x82\xB9\x82\xF1" /* アイテムが　ありません */, "\x82\xB5\x82\xE6\x82\xA4\x82\xBF\x82\xE3\x82\xA4" /* しようちゅう */, "\x83\x4A\x83\x47\x83\x8B\x82\xF0\x81\x40\x82\xC6\x82\xE8\x82\xA9\x82\xA6\x82\xE9" /* カエルを　とりかえる */ }, 
     { "\x83\x50\x83\x8D\x83\x74\x83\x60\x83\x83\x83\x93\x83\x73\x83\x49\x83\x93\x82\xF0\x82\xDF\x82\xB4\x82\xB7\x83\x82\x81\x5B\x83\x68\x82\xC5\x82\xB7\x81\x42\n\x81\x69\x82\xD0\x82\xC6\x82\xE8\x82\xE6\x82\xA4\x81\x6A" /* ケロフチャンピオンをめざすモードです。 （ひとりよう） */, "\x83\x4C\x83\x83\x83\x89\x83\x4E\x83\x5E\x81\x5B\x82\xF0\x82\xA6\x82\xE7\x82\xF1\x82\xC5\x91\xCE\x90\xED\x82\xB5\x82\xDC\x82\xB7\x81\x42\n\x81\x69\x82\xD0\x82\xC6\x82\xE8\x81\x60\x82\x53\x82\xC9\x82\xF1\x82\xE6\x82\xA4\x81\x6A" /* キャラクターをえらんで対戦します。 （ひとり～４にんよう） */, "-MODEOPT" }, 
     "\x82\xB9\x82\xF1\x82\xBD\x82\xAD\n\x82\xAF\x82\xC1\x82\xC4\x82\xA2\n\x82\xE0\x82\xC7\x82\xE9" /* せんたく けってい もどる */, 
 };
@@ -1172,8 +1171,7 @@ VsSetupStringTable g_vsSetupStringTableEnglish = {
     "Need more C's", 
     "You have 99 of these items\012and can't hold anymore.", 
     "Select\012OK\012Return", 
-    { "Feed frogs", "Use items", "Remove from list", "Swap items", "No item" }, 
-    { "In use", "Swap frogs" }, 
+    { "Feed frogs", "Use items", "Remove from list", "Swap items", "No item", "In use", "Swap frogs" }, 
     { "Try to become the Frolf Champion!\012(1 player)", "Select a character and compete.\012(1 to 4 players)", "Rule: The first player to win one hole\012wins the game. (Up to 4 holes)" }, 
     "Select\012OK\012Return", 
 };
@@ -1192,8 +1190,7 @@ VsSetupStringTable g_vsSetupStringTableSpanish = {
     "Necesit. m\341s C", 
     "Tienes 99 objetos. No\012puedes guardar m\341s.", 
     "Selecc.\012Aceptar\012Volver", 
-    { "Alimentar ranas", "Usar objetos", "Quitar de la lista", "Cambiar objetos", "Sin objeto" }, 
-    { "En uso", "Cambiar ranas" }, 
+    { "Alimentar ranas", "Usar objetos", "Quitar de la lista", "Cambiar objetos", "Sin objeto", "En uso", "Cambiar ranas" }, 
     { "En este modo, intenta convertirte en el\012Campe\363n de Frolf. (1 jugador)", "Elige un personaje y compite.\012(De 1 a 4 jugadores)", "Regla: el primer jugador que haga un\012hoyo gana la partida (Hasta 4 hoyos)" }, 
     "Selecc.\012Aceptar\012Volver", 
 };
@@ -1212,8 +1209,7 @@ VsSetupStringTable g_vsSetupStringTableFrench = {
     "Il faut + de K", 
     "Tu poss\350des 99 objets comme celui-ci\012et ne peux plus en prendre.", 
     "Choisir\012OK\012Retour", 
-    { "Nourrir grenouilles", "Utiliser les objets", "Retirer de la liste", "Echanger les objets", "0 objet" }, 
-    { "Utilis\351 ", "Echanger grenouilles" }, 
+    { "Nourrir grenouilles", "Utiliser les objets", "Retirer de la liste", "Echanger les objets", "0 objet", "Utilis\351 ", "Echanger grenouilles" }, 
     { "Dans ce mode, essaie de devenir champion\012de Grolf. (1 joueur)", "Choisis un personnage et affronte \012les autres. (1 \340 4 joueurs)", "R\350gle : le premier joueur \340 remporter un trou\012gagne la partie. (Jusqu'\340 4 trous)" }, 
     "Choisir\012OK\012Retour", 
 };
@@ -1232,8 +1228,7 @@ VsSetupStringTable g_vsSetupStringTableGerman = {
     "Brauche mehr Cs", 
     "Du hast 99 dieser Gegenst\344nde\012und kannst nicht noch mehr tragen.", 
     "W\344hlen\012OK\012Zur\374ck", 
-    { "Fr\366sche f\374ttern", "Gegenst\344nde nutzen", "Aus Liste entfernen", "Gegenst\344nde tauschen", "Keine Gegenst." }, 
-    { "In Verwendung", "Gegenst\344nde tauschen" }, 
+    { "Fr\366sche f\374ttern", "Gegenst\344nde nutzen", "Aus Liste entfernen", "Gegenst\344nde tauschen", "Keine Gegenst.", "In Verwendung", "Gegenst\344nde tauschen" }, 
     { "Versuche in diesem Modus, Frolf-\012Champion zu werden. (1 Spieler)", "W\344hle einen Charakter f\374r den\012Wettkampf. (1-4 Spieler)", "Regel: Der erste Spieler, der ein\012Loch gewinnt, gewinnt das Spiel.\012(Bis zu 4 L\366cher)" }, 
     "W\344hlen\012OK\012Zur\374ck", 
 };
@@ -1252,8 +1247,7 @@ VsSetupStringTable g_vsSetupStringTableItalian = {
     "Servono altri C", 
     "Hai 99 oggetti e non\012puoi tenerne altri.", 
     "Scegli\012OK\012Indietro", 
-    { "Sfama le rane", "Usa oggetti", "Elimina dall'elenco", "Cambia oggetti", "No oggetto" }, 
-    { "In uso", "Cambia rane" }, 
+    { "Sfama le rane", "Usa oggetti", "Elimina dall'elenco", "Cambia oggetti", "No oggetto", "In uso", "Cambia rane" }, 
     { "In questa modalit\340 cerchi di diventare\012il campione di Ranolf (1 giocatore).", "Seleziona un personaggio e gareggia\012(1-4 giocatori).", "Regola: si aggiudica la partita il primo\012giocatore che vince una buca (fino a\0124 buche)." }, 
     "Scegli\012OK\012Indietro", 
 };

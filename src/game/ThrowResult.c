@@ -151,10 +151,14 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
     { DrawAlphaBlendedOffsetQuad, NULL },
 };
 
+static inline PlayerState *GetActivePlayerState(void) {
+    return &g_levelData->playerStates[g_levelData->activePlayer];
+}
+
 /**
  * @note Address: 0x8006D70C
  * @note Size: 0x4F4
- * @note Match: 94.15% (fuzzy)
+ * @note Match: 99.37% (fuzzy)
  *
  * Sets the throw-result board `sub` (ctx+0x808) to its resting layout: the
  * screen positions, scales and fades of its widgets in pairs of a current
@@ -165,13 +169,10 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
  * 0 otherwise; the two kinds differ in the position and size of the top
  * widgets.
  *
- * NonMatching: scheduling - retail loads a batch of the layout constants
- * ahead of the stores where this compile interleaves them - and the int to
- * float bias constant is this compile's own copy (the pool is shared with
- * ResetThrowResultLayoutPhases).
+ * Residual: the zero stored into the fade alphas is its own register here,
+ * where retail reuses the loop counter's.
  */
 void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
-    u8 *s = (u8 *) sub;
     ApproachValue *slot;
     s32 i;
     f32 x;
@@ -203,9 +204,9 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
         sub->pairs[2][0].threshold = 1.0f;
     } else {
         sub->layoutKind = 0;
-        x = 271.0f + (f32) (sub->field00B * 0x35);
         sub->slots[8][0].target = 371.0f;
         sub->slots[8][0].current = 371.0f;
+        x = 271.0f + (f32) (sub->field00B * 0x35);
         sub->slots[8][1].target = x;
         sub->slots[8][1].current = x;
         sub->pairs[0][0].target = 206.0f;
@@ -334,7 +335,7 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
 /**
  * @note Address: 0x8006D57C
  * @note Size: 0x190
- * @note Match: 98.0% (fuzzy)
+ * @note Match: 98.00% (fuzzy)
  *
  * Sets up the throw-result screen's record `sub` (the one at ctx+0x808):
  * lays out the seven action prompts of the language's VS-setup string table
@@ -360,7 +361,7 @@ void InitThrowResultScreen(ThrowResultScreen *sub) {
 
     /* the five item prompts are followed directly by the two frog prompts */
     for (i = 0; i < 7; i++, label += 0xC0) {
-        board[0xE + i] = LayoutGlyphCells((GlyphCell *) (label + 0x18), (char *) g_activeVsSetupStringTable->itemActionPrompt[i], 0x42, 0x14);
+        board[0xE + i] = LayoutGlyphCells((GlyphCell *) (label + 0x18), (char *) g_activeVsSetupStringTable->actionPrompt[i], 0x42, 0x14);
     }
     record = g_levelData->playerStates;
     for (i = 0; i < 4; i++, record++) {
@@ -434,124 +435,57 @@ void CopyPlayerCustomization(ThrowResultScreen *screen) {
 /**
  * @note Address: 0x8006D15C
  * @note Size: 0x340
- * @note Match: 99.12% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * NonMatching: same reordered-loads-vs-stores shape as the sibling
- * ResetThrowResultLayoutPhase2 above (confirmed via a truly standalone
- * isolated compile that this predates the file's own fusion) - not
- * chased further.
- *
- * Attract Mode throw-result sub-state 1's own "reset visual layout"
- * helper - the sibling of ResetThrowResultLayoutPhase2 (sub-state 2's own version, see
- * that file's own comment) chosen instead whenever the working record's
- * `unkB` byte is 0 (see fn_80069BE0's own dispatch). Sets `sub->unk9 = 1`
- * / `sub->unkA = 1`, resets the same caption/board tween fields to their
- * resting layout, then fills a 5-entry, 0x50-byte-stride record array at
- * `sub+0x558` (the same array shape fn_80069BE0's own sub-state-0
- * initializer fills) with a `0xB4 + i*0x43` ramp position and 2
- * `MTRandom()`-jittered offsets per entry - a 5-item "recent throws"
- * board reset. Confirmed via m2c
- * (build/GKREB2/asm/auto_01_8006CCF0_text.s).
- *
- * INVESTIGATED 2026-09-06 (full ground-truth disasm pass, not just
- * register tuning): the m2c first cut had 4 real structural gaps, all
- * fixed here (63.2% -> 78.5% fuzzy match):
- *   1) Retail caches ~13 repeated `.sdata2` float constants into 8
- *      callee-saved FP registers (f24-f31) across the whole function -
- *      the first cut re-read each global fresh at every use, so MWCC
- *      never needed the extra saved registers and the whole frame size
- *      (0x60 vs retail's real 0xC0) diverged from byte 0. Fixed by
- *      caching each 2+-use constant into a local matching retail's own
- *      reuse pattern.
- *   2) The first cut cached `g_levelData` once at function scope; retail
- *      re-reads it fresh independently in the 2 later blocks that use
- *      it (`ctx` is now scoped to each block).
- *   3) `*(u8 *) (rec + slot + 0x85)` compiled to an indexed `lbzx` load
- *      instead of retail's direct-immediate-offset `lbz` - fixed by
- *      materializing `rec + slot` as its own pointer (`recSlot`) first.
- *      The `rec`/`remaining`/`thisOne` naming (and the kind-0..4 logic
- *      itself) is independently cross-confirmed against the identical
- *      block in game/UpdateSuddenDeathThrowResult.c (the
- *      `PAD_BUTTON_A` case), which spells out the exact same computation
- *      with those exact variable roles.
- *   4) The first cut computed `(f32) pos` twice per loop iteration
- *      (once for `entry+0`, once for `entry+4`); retail computes it once
- *      and stores the same converted value to both offsets.
- * Remaining ~104 raw word diffs are pure register/scheduling residuals
- * (permuter-attempted; every found candidate at the best score replaced
- * the loop-carried `entry` pointer with a fixed pre-loop address for one
- * of the loop's stores - a genuine runtime bug, not a real fix, so
- * rejected). NonMatching.
+ * Opens the throw-result board's stocked item list (phase 1, layout kind
+ * 1): slides the board widgets to their item-list positions, lays the
+ * five item slots out 0x43 apart from x = 0xB4 with randomly jittered
+ * ease rates, moves the cursor to the selected item, and shows the "no
+ * item" and thrown-count markers as they apply.
  */
 void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
-    u8 *s = (u8 *) sub;
     s32 pos;
     ApproachValue *entry;
     s32 i;
-    f32 kBoardEnd;
-    f32 kBoardRestY;
-    f32 kZero;
-    f32 kCaptionOff;
-    f32 kBoardOffX;
-    f32 kBoardOffY;
-    f32 kJitterAdd;
-    f32 kA10;
-    f32 kA14;
-    f32 kA24;
-    f32 kMul;
-    f32 kA44;
 
     sub->phase = 1;
     sub->layoutKind = 1;
-    kBoardEnd = 126.0f;
-    sub->pairs[0][0].target = kBoardEnd;
+    sub->pairs[0][0].target = 126.0f;
     sub->pairs[0][1].target = 106.0f;
-    kBoardRestY = 0.4f;
-    sub->pairs[0][1].rate = kBoardRestY;
-    sub->pairs[0][0].rate = kBoardRestY;
+    sub->pairs[0][1].rate = 0.4f;
+    sub->pairs[0][0].rate = 0.4f;
     sub->pairs[1][0].target = 345.0f;
-    sub->pairs[1][1].target = kBoardEnd;
-    kZero = 0.3f;
-    sub->pairs[1][1].rate = kZero;
-    sub->pairs[1][0].rate = kZero;
+    sub->pairs[1][1].target = 126.0f;
+    sub->pairs[1][1].rate = 0.3f;
+    sub->pairs[1][0].rate = 0.3f;
     sub->pairs[2][0].target = 244.0f;
     sub->pairs[2][1].target = 500.0f;
-    kCaptionOff = 0.5f;
-    sub->pairs[2][1].rate = kCaptionOff;
-    sub->pairs[2][0].rate = kCaptionOff;
+    sub->pairs[2][1].rate = 0.5f;
+    sub->pairs[2][0].rate = 0.5f;
     sub->pairs[3][0].current = 650.0f;
-    kBoardOffX = 207.0f;
-    sub->pairs[3][1].current = kBoardOffX;
+    sub->pairs[3][1].current = 207.0f;
     sub->pairs[3][0].target = 136.0f;
-    sub->pairs[3][1].target = kBoardOffX;
-    sub->pairs[3][1].rate = kZero;
-    sub->pairs[3][0].rate = kZero;
+    sub->pairs[3][1].target = 207.0f;
+    sub->pairs[3][1].rate = 0.3f;
+    sub->pairs[3][0].rate = 0.3f;
     sub->pairs[6][0].current = -450.0f;
-    kBoardOffY = 298.0f;
-    sub->pairs[6][1].current = kBoardOffY;
+    sub->pairs[6][1].current = 298.0f;
     sub->pairs[6][0].target = 96.0f;
-    sub->pairs[6][1].target = kBoardOffY;
-    kJitterAdd = 0.2f;
-    sub->pairs[6][1].rate = kJitterAdd;
-    sub->pairs[6][0].rate = kJitterAdd;
+    sub->pairs[6][1].target = 298.0f;
+    sub->pairs[6][1].rate = 0.2f;
+    sub->pairs[6][0].rate = 0.2f;
 
     entry = sub->slots[0];
-    pos = 0xB4;
-    kA10 = 20.0f;
-    kA14 = 247.0f;
-    kA24 = 1.0f;
-    kMul = 9.155553e-06f;
-    kA44 = 255.0f;
-    for (i = 0; i < 5; i++) {
+    for (i = 0, pos = 0xB4; i < 5; i++) {
         f32 posF = (f32) pos;
         entry[0].target = posF;
         entry[0].current = posF;
-        entry[1].current = kA10;
-        entry[1].target = kA14;
-        entry[2].target = kA24;
-        entry[1].rate = (kMul * (f32) (MTRandom() & 0x7FFF)) + kJitterAdd;
-        entry[2].rate = (kMul * (f32) (MTRandom() & 0x7FFF)) + kJitterAdd;
-        entry[4].target = kA44;
+        entry[1].current = 20.0f;
+        entry[1].target = 247.0f;
+        entry[2].target = 1.0f;
+        entry[1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
+        entry[2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
+        entry[4].target = 255.0f;
         pos += 0x43;
         entry += 5;
     }
@@ -561,12 +495,13 @@ void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
     sub->slots[8][4].target = 255.0f;
 
     {
-        LevelData *level = g_levelData;
         u8 slot = sub->field00C;
-        PlayerState *player = &level->playerStates[level->activePlayer];
-        s32 remaining = player->thrownCount - 1;
-        s32 thisOne = player->stockedItems[slot] - 1;
+        s32 remaining;
+        s32 thisOne;
         s32 kind;
+
+        thisOne = g_levelData->playerStates[g_levelData->activePlayer].stockedItems[slot] - 1;
+        remaining = g_levelData->playerStates[g_levelData->activePlayer].thrownCount - 1;
 
         if (thisOne < 0) {
             kind = 4;
@@ -608,104 +543,49 @@ void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
 /**
  * @note Address: 0x8006CE34
  * @note Size: 0x328
- * @note Match: 98.91% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * NonMatching: retail batches several `.sdata2` float loads together
- * near the top of the function; this compile interleaves the same loads
- * with their stores instead - same values/logic, genuinely reordered
- * (confirmed via a truly standalone isolated compile, outside this
- * file's own fusion entirely, reproducing the identical instruction
- * shape - this predates the fusion and isn't a TU-sharing side effect).
- * Not chased further given the scale of the reorder.
- *
- * Attract Mode throw-result sub-state 2's own "reset visual layout"
- * helper - initializes the caption/board animation-tween fields of the
- * `sub` block (the same `ctx+0x808` working record fn_80069BE0's own
- * dispatch operates on) to their resting positions/colors, and rolls 3
- * pairs of `MTRandom()`-based random offsets (masked to 0x7FFF, scaled by
- * `9.155553e-06f`) for what looks like 3 independently-jittered visual
- * elements (score/streak/combo readouts, exact real-world label
- * unconfirmed). Sets `phase` and `layoutKind` to 2 (the pair
- * UpdateSuddenDeathThrowResult and DrawAttractModeThrowMarkerBoard switch
- * on). Confirmed via m2c (build/GKREB2/asm/auto_01_8006CCF0_text.s).
- *
- * INVESTIGATED 2026-09-06 (full ground-truth disasm pass, same session as
- * the sibling ResetThrowResultLayoutPhase1): 2 real structural gaps found and fixed here
- * (69.2% -> 74.7% fuzzy match):
- *   1) The first cut cached `g_levelData` once at function scope; retail
- *      re-reads it fresh independently in the 2 later blocks that use it
- *      (`ctx` is now scoped to each block, matching ResetThrowResultLayoutPhase1's own
- *      identical fix).
- *   2) 8 of this function's own repeated `.sdata2` float constants are
- *      genuinely reused WITHIN the same pre-`MTRandom()`-call batch (no
- *      intervening call), so retail caches them into locals too - fixed
- *      to match. The constants reused ACROSS separate `MTRandom()` calls
- *      (`20.0f`/`247.0f`/`1.0f`/`255.0f`/etc)
- *      are genuinely NOT cached by retail either - `MTRandom()` clobbers
- *      volatile FP registers, so retail reloads those fresh every time
- *      too; this file's plain repeated-literal reads for those were
- *      already correct and needed no change.
- * A small statement-reorder (permuter-found, real - re-verified against
- * report.json's fuzzy_match_percent, not just the permuter's own score)
- * closed one more gap. Remaining raw word diffs are pure register/
- * scheduling residuals. NonMatching.
+ * Opens the throw-result board's frog list (phase 2, layout kind 2):
+ * slides the board widgets to their frog-list positions, lays the three
+ * frog slots out with randomly jittered ease rates, moves the cursor to
+ * the selected frog, and marks the frog in play.
  */
 void ResetThrowResultLayoutPhase2(ThrowResultScreen *sub) {
-    u8 *s = (u8 *) sub;
-    u32 r0, r1;
-    f32 kA;
-    f32 kC;
-    f32 kE;
-    f32 kH;
-    f32 kJ;
-    f32 kK;
-    f32 kM;
-    f32 kN;
 
     sub->phase = 2;
     sub->layoutKind = 2;
-    kA = 126.0f;
-    sub->pairs[0][0].target = kA;
+    sub->pairs[0][0].target = 126.0f;
     sub->pairs[0][1].target = 106.0f;
-    kC = 0.4f;
-    sub->pairs[0][1].rate = kC;
-    sub->pairs[0][0].rate = kC;
+    sub->pairs[0][1].rate = 0.4f;
+    sub->pairs[0][0].rate = 0.4f;
     sub->pairs[2][0].target = 345.0f;
-    sub->pairs[2][1].target = kA;
-    kE = 0.3f;
-    sub->pairs[2][1].rate = kE;
-    sub->pairs[2][0].rate = kE;
+    sub->pairs[2][1].target = 126.0f;
+    sub->pairs[2][1].rate = 0.3f;
+    sub->pairs[2][0].rate = 0.3f;
     sub->pairs[1][0].target = 244.0f;
     sub->pairs[1][1].target = 500.0f;
-    kH = 0.5f;
-    sub->pairs[1][1].rate = kH;
-    sub->pairs[1][0].rate = kH;
+    sub->pairs[1][1].rate = 0.5f;
+    sub->pairs[1][0].rate = 0.5f;
     sub->pairs[4][0].current = 650.0f;
-    kJ = 207.0f;
-    sub->pairs[4][1].current = kJ;
-    sub->pairs[4][0].target = kJ;
-    sub->pairs[4][1].target = kJ;
-    kK = 298.0f;
-    sub->pairs[4][1].rate = kE;
-    sub->pairs[4][0].rate = kE;
+    sub->pairs[4][1].current = 207.0f;
+    sub->pairs[4][0].target = 207.0f;
+    sub->pairs[4][1].target = 207.0f;
+    sub->pairs[4][1].rate = 0.3f;
+    sub->pairs[4][0].rate = 0.3f;
     sub->pairs[6][0].current = -450.0f;
-    sub->pairs[6][1].current = kK;
+    sub->pairs[6][1].current = 298.0f;
     sub->pairs[6][0].target = 136.0f;
-    sub->pairs[6][1].target = kK;
-    kM = 0.2f;
-    sub->pairs[6][1].rate = kM;
-    sub->pairs[6][0].rate = kM;
-    kN = 251.0f;
-    sub->slots[5][0].target = kN;
-    sub->slots[5][0].current = kN;
+    sub->pairs[6][1].target = 298.0f;
+    sub->pairs[6][1].rate = 0.2f;
+    sub->pairs[6][0].rate = 0.2f;
+    sub->slots[5][0].target = 251.0f;
+    sub->slots[5][0].current = 251.0f;
     sub->slots[5][1].current = 20.0f;
     sub->slots[5][1].target = 247.0f;
     sub->slots[5][2].target = 1.0f;
 
-    r0 = MTRandom() & 0x7FFF;
-    sub->slots[5][1].rate = (9.155553e-06f * (f32) r0) + 0.2f;
-    r1 = MTRandom() & 0x7FFF;
-    sub->slots[5][2].rate = (9.155553e-06f * (f32) r1) + 0.2f;
+    sub->slots[5][1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
+    sub->slots[5][2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
 
     sub->slots[5][4].target = 255.0f;
     sub->slots[6][0].target = 318.0f;
@@ -714,10 +594,8 @@ void ResetThrowResultLayoutPhase2(ThrowResultScreen *sub) {
     sub->slots[6][1].target = 247.0f;
     sub->slots[6][2].target = 1.0f;
 
-    r0 = MTRandom() & 0x7FFF;
-    sub->slots[6][1].rate = (9.155553e-06f * (f32) r0) + 0.2f;
-    r1 = MTRandom() & 0x7FFF;
-    sub->slots[6][2].rate = (9.155553e-06f * (f32) r1) + 0.2f;
+    sub->slots[6][1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
+    sub->slots[6][2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
 
     sub->slots[6][4].target = 255.0f;
     sub->slots[7][0].target = 385.0f;
@@ -726,19 +604,15 @@ void ResetThrowResultLayoutPhase2(ThrowResultScreen *sub) {
     sub->slots[7][1].target = 247.0f;
     sub->slots[7][2].target = 1.0f;
 
-    r0 = MTRandom() & 0x7FFF;
-    sub->slots[7][1].rate = (9.155553e-06f * (f32) r0) + 0.2f;
-    r1 = MTRandom() & 0x7FFF;
-    sub->slots[7][2].rate = (9.155553e-06f * (f32) r1) + 0.2f;
+    sub->slots[7][1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
+    sub->slots[7][2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
 
     sub->slots[7][4].target = 255.0f;
     sub->slots[8][0].target = 282.0f + (f32) (sub->field00D * 0x43);
     sub->slots[8][1].target = 281.0f;
 
     {
-        u8 *ctx = (u8 *) g_levelData;
-
-        if (sub->field00D == ((LevelData *) ctx)->playerStates[((LevelData *) ctx)->activePlayer].frogInPlay) {
+        if (sub->field00D == GetActivePlayerState()->frogInPlay) {
             sub->fades[2].target = 1.0f;
             sub->fades[2].rate = 0.4f;
         } else {
@@ -1094,7 +968,7 @@ void DrawSplitFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
 /**
  * @note Address: 0x8006C144
  * @note Size: 0x3AC
- * @note Match: 94.42% (fuzzy)
+ * @note Match: 97.70% (fuzzy)
  *
  * A byte-identical copy of DrawWindowFrame; the other table entry.
  */
@@ -1123,7 +997,7 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
     left = (s32) edge;
     right = (s32) (32.0f + edge);
     DrawQuadAtCorners(&g_windowFrameRects[2], 1, left, y, right, y2);
-    lower = (s32) ((((f32) y2 + 128.0f) - 64.0f) - 32.0f);
+    lower = (s32) ((((f32) (y + 0x40) + 128.0f) - 64.0f) - 32.0f);
     DrawQuadAtCorners(&g_windowFrameRects[3], 1, left, y2, right, lower);
     edge = ((f32) y + 128.0f) - 32.0f;
     top = (s32) edge;
@@ -1143,15 +1017,16 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
 /**
  * @note Address: 0x8006BD98
  * @note Size: 0x3AC
- * @note Match: 94.42% (fuzzy)
+ * @note Match: 97.70% (fuzzy)
  *
  * Draws a window's frame at `pos` ((pos[0], pos[4]) is its top left): the nine
  * pieces of g_windowFrameRects (corners, edges and the fill) and, when the window's
  * fade value (+0x94C, 0 to 1) is not zero, the tinted overlay on top of them.
  * A table entry; the window object's other fields are not known yet.
  *
- * NonMatching: register numbering of the locals (the pieces' edge values), and
- * the int to float bias constant, which retail shares from the pool.
+ * Residual: retail computes the frame's lower edge (y + 0x40) after the
+ * first edge's rect address, and picks a different register for one rect
+ * address.
  */
 void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
     s32 y;
@@ -1178,7 +1053,7 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
     left = (s32) edge;
     right = (s32) (32.0f + edge);
     DrawQuadAtCorners(&g_windowFrameRects[2], 1, left, y, right, y2);
-    lower = (s32) ((((f32) y2 + 128.0f) - 64.0f) - 32.0f);
+    lower = (s32) ((((f32) (y + 0x40) + 128.0f) - 64.0f) - 32.0f);
     DrawQuadAtCorners(&g_windowFrameRects[3], 1, left, y2, right, lower);
     edge = ((f32) y + 128.0f) - 32.0f;
     top = (s32) edge;
@@ -1242,37 +1117,32 @@ void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 94.00% (fuzzy)
+ * @note Match: 99.45% (fuzzy)
  *
- * Attract Mode's throw marker board, drawn by UpdateLevelStateAttractMode
- * while the active player's sub-state is 7 (the throw-result caption that
- * fn_80069BE0 drives is on screen). Draws:
- *  1. A translucent backdrop (g_throwMarkerBoardRect) tinted by `ctx->unk92C`.
+ * The throw-result board, drawn by UpdateLevelStateAttractMode while the
+ * active player's sub-state is 7 (while UpdateSuddenDeathThrowResult takes
+ * the input). Draws:
+ *  1. A translucent backdrop (g_throwMarkerBoardRect) faded by fades[0].
  *  2. The 8 markers of g_throwMarkerDraws, each called with
  *     `(ctx, ctx+0x828+i*0x20, boardW, boardH, 9999.0f)`: every
  *     background first, then the foregrounds over GetResourceSlot(3)'s
  *     texture.
- *  3. One icon per nonzero code in the active player's outcome array at
- *     +0x71, from g_throwMarkerIcons[code - 1].
- *  4. A second icon pass for the 3-entry array at +0x73, whose texture comes
- *     from the per-index handle table at `g_levelData + (idx+0xC)*0xC +
- *     0x488`.
- *  5. The selected item's (`ctx->unkA` 1: g_activeStockedItemTable) or
+ *  3. An icon per stocked item of the active player, from
+ *     g_throwMarkerIcons[item - 1].
+ *  4. Each of the player's frogs, textured from g_levelData->textures[frog
+ *     + 0xC] over a frame.
+ *  5. The selected item's (layoutKind 1: g_activeStockedItemTable) or
  *     frog's (2: g_activeFrogRosterTable) name and description as two
  *     stacked captions via DrawMultilineText.
  *  6. A final shaking quad with the same corner offsets as
  *     UpdateLevelStateAttractMode's caption quad.
  *
- * NonMatching: register numbering, several small per-slot reads (+0x71/
- * +0x73/+0x85/+0x8C/+0x90) compile to an indexed `lbzx` where retail uses
- * `lbz` off a separately materialized pointer, and an f0/f1 swap in the
- * first loop's x/y conversion.
+ * Residual: saved-register numbering around the two marker loops.
  */
 void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
     SceneView *actor = g_scene->activeView;
     f32 boardW = (f32) actor->viewportWidth;
     f32 boardH = (f32) actor->viewportHeight;
-    ThrowMarkerEntry *table;
     PlayerState *player;
     TextureCacheEntry *entry;
     s32 i;
@@ -1315,10 +1185,6 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
     SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
 
-    /* Retail calls GetResourceSlot(4) ONCE and caches the result across all
-     * 3 uses here (confirmed via ground-truth disasm: cached in r28,
-     * reused for the LoadTextureCacheEntry arg and the BindTextTexture arg) - not
-     * 3 independent calls. */
     {
         TextureCacheEntry *slot4 = GetResourceSlot(4);
         if (slot4->handle == -1) {
@@ -1343,9 +1209,8 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
 
-    table = g_throwMarkerDraws;
     for (i = 0; i < 8; i++) {
-        ThrowMarkerDrawFn f = table[i].drawBackground;
+        ThrowMarkerDrawFn f = g_throwMarkerDraws[i].drawBackground;
         if (f != NULL) {
             f(ctx, &ctx->pairs[i][0].current, boardW, boardH, 9999.0f);
         }
@@ -1372,16 +1237,12 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
     FlushChannelState();
 
     for (i = 0; i < 8; i++) {
-        ThrowMarkerDrawFn f = table[i].drawForeground;
+        ThrowMarkerDrawFn f = g_throwMarkerDraws[i].drawForeground;
         if (f != NULL) {
             f(ctx, &ctx->pairs[i][0].current, boardW, boardH, 9999.0f);
         }
     }
 
-    /* Retail calls GetResourceSlot(6) ONCE (cached across the setup check
-     * AND every loop-body BindTextTexture below), not once per loop
-     * iteration - same single-cache pattern as the GetResourceSlot(4)/(3)
-     * fix above, confirmed via ground-truth disasm. */
     {
         TextureCacheEntry *slot6 = GetResourceSlot(6);
         if (slot6->handle == -1) {
@@ -1406,12 +1267,6 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
         }
     }
 
-    /* Retail caches this global pointer HERE (right as the first loop
-     * ends), in its own persistent register surviving every call in the
-     * setup block below, reused later for the loop's `+0x4A8` access -
-     * a real "cache the plain scalar global" case (see
-     * kero_register_tiebreak_playbook's "don't-cache-fields" lever's
-     * own documented exception for globals), confirmed via disasm. */
     {
         LevelData *level = g_levelData;
 
@@ -1427,25 +1282,21 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
         FlushChannelState();
 
-        /* A second, differently-indexed throw-outcome-style array
-         * (+0x73..). Retail re-derives `&g_levelData->playerStates[activePlayer]`
-         * FRESH here instead of reusing the `player` local from
-         * the first loop above (confirmed via ground-truth disasm: a
-         * fresh sequence of lwz/lbz/mulli/add, not a cached register
-         * carried across the intervening SetChannelParams/
-         * SetTevOrder/etc. calls). */
+        /* The active player's frogs, each over a frame. */
         {
             PlayerState *player2 = &g_levelData->playerStates[g_levelData->activePlayer];
             for (i = 5; i < 8; i++) {
                 s32 code2 = player2->frogIds[i - 5];
                 if (code2 != 0) {
-                    s32 dx = (i - 4) * 0x43;
-                    TextureCacheEntry *texSlot = &g_levelData->textures[code2 + 0xC];
-                    s32 x = (s32) ctx->pairs[4][0].current + dx;
-                    s32 y = (s32) ctx->pairs[4][1].current;
+                    s32 x;
+                    s32 y;
+                    TextureCacheEntry *texSlot;
 
                     EnableBlendingA();
                     BindTextTexture(level->textures[2].boundIndex);
+                    x = (s32) ctx->pairs[4][0].current + (i - 4) * 0x43;
+                    y = (s32) ctx->pairs[4][1].current;
+                    texSlot = &g_levelData->textures[code2 + 0xC];
                     EnableBlendingA();
                     BindTextTexture(texSlot->boundIndex);
                     SetTevPresetB(1);
@@ -1458,19 +1309,15 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
     switch (ctx->layoutKind) {
     case 1: {
         u8 slot;
-        PlayerState *player;
         s32 a;
         s32 b;
         s32 kind;
         s32 itemId;
 
-        /* Retail calls SetFontAtlas(0) FIRST, before deriving player/a/b -
-         * confirmed via ground-truth disasm. */
         SetFontAtlas(0);
         slot = ctx->field00C;
-        player = &g_levelData->playerStates[g_levelData->activePlayer];
-        b = player->stockedItems[slot] - 1;
-        a = player->thrownCount - 1;
+        b = g_levelData->playerStates[g_levelData->activePlayer].stockedItems[slot] - 1;
+        a = g_levelData->playerStates[g_levelData->activePlayer].thrownCount - 1;
         if (b < 0) {
             kind = 4;
         } else if (b < 3) {
@@ -1483,42 +1330,37 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
             kind = 3;
         }
         DrawMultilineText((s32) ctx->pairs[6][0].current + 0x42, (s32) ctx->pairs[6][1].current + 0x14,
-            0x12, 0x14, 0, g_activeVsSetupStringTable->itemActionPrompt[kind], 0xFFFF);
+            0x12, 0x14, 0, g_activeVsSetupStringTable->actionPrompt[kind], 0xFFFF);
         /* item ID (0-16) into the language-selected STOCKED item table. */
-        itemId = player->stockedItems[slot] - 1;
+        itemId = g_levelData->playerStates[g_levelData->activePlayer].stockedItems[ctx->field00C] - 1;
         if ((itemId >= 0) && (itemId <= 0x10)) {
-            StockedItemEntry *e = &g_activeStockedItemTable[itemId];
             DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x36,
-                0x12, 0x15, 0, e->name, 0xF8588FFF);
+                0x12, 0x15, 0, g_activeStockedItemTable[itemId].name, 0xF8588FFF);
             DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x4B,
-                0x12, 0x15, 1, e->desc, 0xBEA0FF);
+                0x12, 0x15, 1, g_activeStockedItemTable[itemId].desc, 0xBEA0FF);
         }
         break;
     }
     case 2: {
         u8 slot;
         u8 par1;
-        s32 dir;
+        s32 promptIndex;
         s32 frogId;
 
-        /* Same SetFontAtlas(0)-called-first fix as case 1 above. */
         SetFontAtlas(0);
         slot = ctx->field00D;
         par1 = g_levelData->playerStates[g_levelData->activePlayer].frogInPlay;
-        /* dir is -1 when this frog slot is the one currently in use and 0
-         * otherwise: frogActionPrompt[dir + 1] is [0] "In use" or [1] "Swap
-         * frogs". Retail builds the -1 from an `or` and a self-`nor`. */
-        dir = -(slot == par1);
+        /* "In use" for the frog in play, "Swap frogs" for the others. */
+        promptIndex = (slot == par1) ? 5 : 6;
         DrawMultilineText((s32) ctx->pairs[6][0].current + 0x42, (s32) ctx->pairs[6][1].current + 0x14,
-            0x12, 0x14, 0, g_activeVsSetupStringTable->frogActionPrompt[dir + 1], 0xFFFF);
+            0x12, 0x14, 0, g_activeVsSetupStringTable->actionPrompt[promptIndex], 0xFFFF);
         /* frog ID (0-14) into the language-selected 15-frog roster table. */
-        frogId = g_levelData->playerStates[g_levelData->activePlayer].frogIds[slot] - 1;
+        frogId = g_levelData->playerStates[g_levelData->activePlayer].frogIds[ctx->field00D] - 1;
         if ((frogId >= 0) && (frogId <= 0xE)) {
-            FrogRosterEntry *e = &g_activeFrogRosterTable[frogId];
             DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x36,
-                0x12, 0x15, 0, e->name, 0xF8588FFF);
+                0x12, 0x15, 0, g_activeFrogRosterTable[frogId].name, 0xF8588FFF);
             DrawMultilineText((s32) ctx->pairs[6][0].current + 0x1B, (s32) ctx->pairs[6][1].current + 0x4B,
-                0x12, 0x15, 2, e->bio, 0xBEA0FF);
+                0x12, 0x15, 2, g_activeFrogRosterTable[frogId].bio, 0xBEA0FF);
         }
         break;
     }
@@ -1556,138 +1398,31 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
 /**
  * @note Address: 0x80069BE0
  * @note Size: 0x1494
- * @note Match: 90.83% (fuzzy)
+ * @note Match: 99.42% (fuzzy)
  *
- * Attract Mode's slot-7 per-"kind" sub-state handler (an entry of
- * the `g_attractModePhaseHandlers` table) - by far the largest of the 10 entries. Runs while the active
- * player's throw-result caption/board is on screen (see
- * game/LevelStateUpdateAttractMode.c's own top comment): first
- * accumulates the active pad's own analog-stick tilt into a persistent
- * X/Y "flick" counter (`sub->unk0`/`sub->unk4`, wrapping every 0x1E units
- * into `sub->unk808`/`+4`'s own -0x1F4..0x1F4 range) and OR's the real
- * D-pad-shaped bits 1/2/4/8 (PAD_BUTTON_LEFT/RIGHT/DOWN/UP) into a local
- * event mask alongside the pad's own real `trg` bits (so a stick flick is
- * treated exactly like a D-pad press) - then dispatches on
- * `sub->unk9` (the "throw-result board" sub-state: 0 = idle/waiting,
- * 1/2 = 2 different board layouts, each installed by ResetThrowResultLayoutPhase1/
- * ResetThrowResultLayoutPhase2 respectively, 3 = "board dismissed", default = -1 "no
- * change").
+ * Input handler of the throw-result board (`ctx->throwResult`) while it is
+ * on screen; returns 0 once the board has faded out after being dismissed
+ * and -1 otherwise. The stick acts as a d-pad (the same tilt accumulator
+ * as the menus). By board phase:
+ *  - 0: the top menu. B dismisses the board (phase 3), A opens the item
+ *    list (phase 1) or the frog list (phase 2), up/down move the cursor.
+ *  - 1: the stocked item list. A uses the selected item (UseStockedItem),
+ *    shifting the later items up and playing the sound of the item's
+ *    group; left/right move the cursor. B dismisses the board when the
+ *    player has already thrown or the level was left for reason 2, 4 or
+ *    5, and returns to the top menu otherwise.
+ *  - 2: the frog list. A swaps in the selected frog (SwapActivePlayerActor),
+ *    left/right move the cursor; B returns to the top menu.
+ *  - 3: waits for the fade-out.
+ * Phase 1 repeats phase 0's whole dismiss handler, its own test included.
  *
- * The core "which sound/caption to show" mechanism: whenever the event
- * mask's PAD_BUTTON_A bit is set (sub-state 1's own "advance a throw"
- * path), the active player's own 5-entry throw-outcome-code array
- * (`g_levelData + activePlayer*0xA0 + 0x14 + slot + 0x71`, values 4-17)
- * is read for the CURRENT throw slot and fed through an identical
- * 4-way grouping switch TWICE (once for "advance" and once for "undo"):
- * codes {7,9,12,13,16} -> `PlayUISound(0x155)`, {5,10,11,14,17} ->
- * `0x156`, {4,6,8} -> `0x157`, {15} -> `0x158` - i.e. the 14 possible
- * per-throw outcome codes collapse to only 4 shared sound effects,
- * grouped by (as far as could be determined from this function's own
- * control flow) throw-distance/quality tier, NOT by character identity:
- * the array is indexed by the ACTIVE PLAYER's own current-throw-slot
- * counter (`sub->unkC`/`unkD`, incremented/decremented like a small
- * deque, capped at 4-5 entries) rather than by any per-character
- * selector, and is a completely different array (different base, index
- * source, and value domain) than the per-character
- * voice-bank tables `g_attractCharacterPicks`/`g_sfxBanks` (game/LevelStateAttractMode.c) -
- * those are indexed by `g_levelTransitionParams` at level-SETUP time,
- * not by anything derived from this per-throw slot counter. No pointer
- * table referencing the project's trophy/name string blob
- * (game/sweep_data/sweep_data_80143640.c's own `"#1 Scooter"`-style
- * entries) was found anywhere in this function or its 5 callees either.
- *
- * The actual on-screen CAPTION text is not composed here: `UseStockedItem`
- * (called with the same +0x71 outcome code) is what re-points the live
- * caption Actor (`g_levelData+0x298`) at one of 14 pre-existing,
- * pre-composed per-outcome caption Actors (`g_actorTable[code+0x12A]`,
- * i.e. slots 302-315) - see that function's own top comment for the full
- * mechanism and why the literal caption strings could not be
- * independently recovered from static analysis alone.
- *
- * `sub` is the level's ThrowResultScreen (LevelData+0x808). Confirmed via
- * m2c (build/GKREB2/asm/auto_01_80069BE0_text.s) + ground-truth disasm
- * of both internal switches; NonMatching, first cut - not
- * chased to byte-exact given the size of this function.
- *
- * The 2 identical 4-way sound-group switches ({7,9,12,13,16}/{5,10,11,14,17}/
- * {4,6,8}/{15}) match both retail tables' 14 entries index for index.
- *
- * REINVESTIGATED 2026-09-06 with a real `rawdiff` cross-check (not just
- * the fuzzy score): the earlier claim that 5 blocks were "individually
- * byte-correct at their own address range" did NOT hold up - a genuine
- * `tools/elfutil.py rawdiff` showed this compile's very first prologue
- * instruction already differed (frame 0xE0 vs retail's real 0xA0), because
- * those 5 blocks' fix had over-corrected: EVERY reused `.sdata2` constant
- * in a block got promoted to a persistent local, even ones only read in
- * that block's own pre-loop/pre-call straight-line setup section with no
- * loop or call afterward to actually require a callee-saved register.
- * Fixed by narrowing each such constant's C scope to a nested `{ }` block
- * that closes before the next loop/call, so it only ever needs a plain
- * volatile scratch FP register (matching retail's real choice) - applied
- * to case 0's if-branch, case 1's if-branch, and case 2's B-button reset
- * block (kDE94/kDE9C/kDEAC/kDEC4 in each, verified individually via
- * `rawdiff` after each edit). Case 0's else-branch and case 1's
- * else-branch already had no loop/call spanning their locals and needed
- * no change.
- *
- * A second, more fundamental structural bug found the same way: the
- * function-scope `u8 *c = (u8*)ctx;` local (used for `c[0xE]`-style active-
- * player-index lookups in 9 separate spots throughout the function,
- * including 3 spots reached only after multiple intervening
- * `PlayUISound`/`UseStockedItem`/`MTRandom` calls) forced MWCC to keep it
- * alive in a callee-saved GPR for the ENTIRE function just for those late
- * reuses. Retail instead re-reads `g_levelData` (the real global backing
- * this data, per this file's own top comment) FRESH at each of those
- * sites - the same "don't cache across a scope boundary" default already
- * used elsewhere in this cluster (see ResetThrowResultLayoutPhase1.c's own top comment,
- * point 2). Replacing every `c[...]`/`c + ...` use with a fresh
- * `(u8*)g_levelData + ...` re-read (dropping the `c` local; `ctx` itself
- * is still used once, directly, for `sub = (u8*)ctx + 0x808`) freed 2 GPRs
- * and 3 FPRs. Combined with the scope-narrowing fix above, this compile's
- * prologue is now BYTE-IDENTICAL to retail's (same 0xA0 frame, same 4
- * GPRs r28-r31, same 5 FPRs f27-f31, same save order) - confirmed via
- * direct `rawdiff`, not just a fuzzy-percent guess. fuzzy_match_percent
- * moved 70.82% -> 74.23% as a direct, verified result (raw word-diff count
- * 1256 -> 1210).
- *
- * Remaining gap is real but NOT chased further this pass: past the
- * prologue, several locals (e.g. `sub`/`player`/`mask` in the very first
- * few statements) land in a correct SET of callee-saved registers but a
- * different specific NUMBER than retail assigns them - a genuine register-
- * rotation/tie-break residual (see kero_register_tiebreak_playbook
- * memory), not a logic bug; every field/global/branch touched by this
- * pass was independently verified correct via disasm. `tools/permuter_run.py`
- * (PERM_LINESWAP-style search) is the recommended next tool for this
- * specific residual class rather than further hand-tracing, given this
- * function's size (0x1494 bytes). `@483`/`@485` (real
- * `double`s, exactly 2^52 and 2^52+2^31 - the classic "magic-double
- * integer-to-float" bias constants) are used by retail's own
- * `MTRandom() & 0x7FFF` -> float conversions inside the per-slot init
- * loops and the `sub[0xB]*0x35`/`sub[0xC]*...`-style signed int-to-float
- * conversions - a plain `(f32)(...)` cast already reaches for this same
- * mechanism automatically once the surrounding block's other register
- * pressure matches retail's own (confirmed: these now resolve to their
- * real named symbols in the 3 fixed blocks above instead of anonymous
- * pool labels).
- *
- * NOTE: this pass could not run a full `ninja build/GKREB2/main.dol` to
- * sanity-check the complete link - the shared `orig/GKREB2` checkout (the
- * extracted retail disc image every worktree's dtk split depends on) was
- * found wiped empty on the shared main checkout partway through the prior
- * session, from a cause outside this worktree's own actions; this was
- * fixed for this pass by the coordinator re-junctioning `orig`/
- * `tools/m2c`/`tools/permuter` to the main checkout's shared copies. Every
- * fix in this file was verified via a real per-function `ninja` build
- * (`build/GKREB2/src/game/UpdateSuddenDeathThrowResult.o`) diffed
- * against this worktree's own `build/GKREB2/obj/*.o` retail passthrough
- * object via `tools/elfutil.py rawdiff`/`diff`, plus a full
- * `ninja build/GKREB2/report.json` to confirm the real aggregate
- * `fuzzy_match_percent` moved as expected.
+ * Residual: two int-to-float conversions are scheduled one instruction
+ * apart from retail, and a few saved registers are numbered differently.
  */
 s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
-    PlayerState *player = &g_levelData->playerStates[g_levelData->activePlayer];
     ThrowResultScreen *board = &ctx->throwResult;
     u8 *sub = (u8 *) board;
+    PlayerState *player = &g_levelData->playerStates[g_levelData->activePlayer];
     u32 mask = pad->trg;
     s8 stickX;
     s8 stickY;
@@ -1697,12 +1432,12 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
         if (board->field000 == 0) {
             mask |= PAD_BUTTON_LEFT;
         }
-        board->field000 = stickX + board->field000 + 0x1E;
+        board->field000 += stickX + 0x1E;
     } else if (stickX > 0x1E) {
         if (board->field000 == 0) {
             mask |= PAD_BUTTON_RIGHT;
         }
-        board->field000 = (stickX + board->field000) - 0x1E;
+        board->field000 += stickX - 0x1E;
     } else {
         board->field000 = 0;
     }
@@ -1712,12 +1447,12 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
         if (board->field004 == 0) {
             mask |= PAD_BUTTON_DOWN;
         }
-        board->field004 = stickY + board->field004 + 0x1E;
+        board->field004 += stickY + 0x1E;
     } else if (stickY > 0x1E) {
         if (board->field004 == 0) {
             mask |= PAD_BUTTON_UP;
         }
-        board->field004 = (stickY + board->field004) - 0x1E;
+        board->field004 += stickY - 0x1E;
     } else {
         board->field004 = 0;
     }
@@ -1738,10 +1473,11 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
     }
 
     switch (board->phase) {
-    default:
-        return -1;
     case 3:
-        return (board->fadeAlpha[0] == 0) ? 0 : -1;
+        if (board->fadeAlpha[0] == 0) {
+            return 0;
+        }
+        break;
 
     case 0:
         if (mask & PAD_BUTTON_B) {
@@ -1749,96 +1485,50 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             ApproachValue *e;
 
             if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
-                /* Retail caches each 2+-use constant here into a local
-                 * (5 of them - kDE90/kDEB0/kDEB4/kDEB8, plus the
-                 * implicit MTRandom-conversion magic-double bias - stay
-                 * resident in real callee-saved FP registers across the
-                 * loop's own MTRandom() calls) instead of re-reading
-                 * every global fresh at every use, confirmed via
-                 * ground-truth disasm - same pattern already fixed on
-                 * the sibling ResetThrowResultLayoutPhase1.c. */
-                f32 kDE90;
-                f32 kDEB0;
-                f32 kDEB4;
-                f32 kDEB8;
-
                 e = board->slots[0];
                 board->pairs[0][0].target = -250.0f;
                 board->pairs[0][1].target = 106.0f;
-                kDE90 = 0.1f;
-                board->pairs[0][1].rate = kDE90;
-                board->pairs[0][0].rate = kDE90;
-                /* kDE94/kDE9C/kDEAC are only referenced in this pre-loop
-                 * setup section (never inside the loop below) - scoping
-                 * them to their own nested block that closes before the
-                 * loop begins matches retail's real register choice: they
-                 * stay in plain volatile scratch FP registers instead of
-                 * being promoted to callee-saved ones like the 4 constants
-                 * above/below that must actually survive the loop's own
-                 * MTRandom() calls. */
-                {
-                    f32 kDE94 = 650.0f;
-                    f32 kDE9C = 0.3f;
-                    f32 kDEAC = 0.2f;
-
-                    board->pairs[1][0].target = kDE94;
-                    board->pairs[1][1].target = 126.0f;
-                    board->pairs[1][1].rate = kDE9C;
-                    board->pairs[1][0].rate = kDE9C;
-                    board->pairs[3][0].target = -400.0f;
-                    board->pairs[3][1].target = 207.0f;
-                    board->pairs[3][1].rate = kDE9C;
-                    board->pairs[3][0].rate = kDE9C;
-                    board->pairs[6][0].target = kDE94;
-                    board->pairs[6][1].target = 298.0f;
-                    board->pairs[6][1].rate = kDEAC;
-                    board->pairs[6][0].rate = kDEAC;
-                }
-                kDEB0 = 460.0f;
-                kDEB4 = 0.0f;
-                kDEB8 = 9.155553e-06f;
+                board->pairs[0][1].rate = 0.1f;
+                board->pairs[0][0].rate = 0.1f;
+                board->pairs[1][0].target = 650.0f;
+                board->pairs[1][1].target = 126.0f;
+                board->pairs[1][1].rate = 0.3f;
+                board->pairs[1][0].rate = 0.3f;
+                board->pairs[3][0].target = -400.0f;
+                board->pairs[3][1].target = 207.0f;
+                board->pairs[3][1].rate = 0.3f;
+                board->pairs[3][0].rate = 0.3f;
+                board->pairs[6][0].target = 650.0f;
+                board->pairs[6][1].target = 298.0f;
+                board->pairs[6][1].rate = 0.2f;
+                board->pairs[6][0].rate = 0.2f;
                 for (i = 0; i < 5; i++) {
-                    e[1].target = kDEB0;
-                    e[2].target = kDEB4;
-                    e[1].rate = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
-                    e[2].rate = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
-                    e[4].target = kDEB4;
+                    e[1].target = 460.0f;
+                    e[2].target = 0.0f;
+                    e[1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
+                    e[2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
+                    e[4].target = 0.0f;
                     e += 5;
                 }
-                /* Retail re-reads these 2 fresh after the loop instead
-                 * of reusing the still-live kDEB4/kDE9C values above -
-                 * matching the project's usual "don't cache across a
-                 * scope boundary" default. */
                 board->slots[8][2].target = 0.0f;
                 board->slots[8][2].rate = 0.3f;
                 board->slots[8][4].target = 0.0f;
             } else {
-                /* Same constant-caching pattern - here retail keeps
-                 * ALL 5 reused constants (kDE9C/kDEC4/kDEC8/kDECC/
-                 * kDEB4) live in scratch FP registers straight through
-                 * to the very last store, since this whole block is a
-                 * single straight-line run with no intervening call. */
-                f32 kDE9C = 0.3f;
-                f32 kDEC4 = 244.0f;
-                f32 kDEC8 = 500.0f;
-                f32 kDECC = 0.5f;
-                f32 kDEB4 = 0.0f;
-
                 board->pairs[0][0].target = 206.0f;
                 board->pairs[0][1].target = -150.0f;
-                board->pairs[0][1].rate = kDE9C;
-                board->pairs[0][0].rate = kDE9C;
-                board->pairs[1][0].target = kDEC4;
-                board->pairs[1][1].target = kDEC8;
-                board->pairs[1][1].rate = kDECC;
-                board->pairs[1][0].rate = kDECC;
-                board->pairs[2][0].target = kDEC4;
-                board->pairs[2][1].target = kDEC8;
-                board->pairs[2][1].rate = kDECC;
-                board->pairs[2][0].rate = kDECC;
-                board->slots[8][2].target = kDEB4;
-                board->slots[8][2].rate = kDE9C;
-                board->slots[8][4].target = kDEB4;
+                board->pairs[0][1].rate = 0.3f;
+                board->pairs[0][0].rate = 0.3f;
+                board->pairs[1][0].target = 244.0f;
+                board->pairs[1][1].target = 500.0f;
+                board->pairs[1][1].rate = 0.5f;
+                board->pairs[1][0].rate = 0.5f;
+                board->pairs[2][0].target = 244.0f;
+                board->pairs[2][1].target = 500.0f;
+                board->pairs[2][1].rate = 0.5f;
+                board->pairs[2][0].rate = 0.5f;
+                board->slots[8][2].target = 0.0f;
+                board->slots[8][2].rate = 0.3f;
+                board->slots[8][4].target = 0.0f;
             }
             board->phase = 3;
             ClearPadSlotFlags(1);
@@ -1873,107 +1563,59 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 }
             }
         }
-        return -1;
+        break;
 
     case 1:
         if (mask & PAD_BUTTON_B) {
             if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
-                /* Retail repeats case 0's whole B handler here, inner
-                 * re-test and unreachable two-row layout included. */
                 s32 i;
                 ApproachValue *e;
 
                 if ((g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
-                    /* Retail caches each 2+-use constant here into a local
-                     * (5 of them - kDE90/kDEB0/kDEB4/kDEB8, plus the
-                     * implicit MTRandom-conversion magic-double bias - stay
-                     * resident in real callee-saved FP registers across the
-                     * loop's own MTRandom() calls) instead of re-reading
-                     * every global fresh at every use, confirmed via
-                     * ground-truth disasm - same pattern already fixed on
-                     * the sibling ResetThrowResultLayoutPhase1.c. */
-                    f32 kDE90;
-                    f32 kDEB0;
-                    f32 kDEB4;
-                    f32 kDEB8;
-
                     e = board->slots[0];
                     board->pairs[0][0].target = -250.0f;
                     board->pairs[0][1].target = 106.0f;
-                    kDE90 = 0.1f;
-                    board->pairs[0][1].rate = kDE90;
-                    board->pairs[0][0].rate = kDE90;
-                    /* kDE94/kDE9C/kDEAC are only referenced in this pre-loop
-                     * setup section (never inside the loop below) - scoping
-                     * them to their own nested block that closes before the
-                     * loop begins matches retail's real register choice: they
-                     * stay in plain volatile scratch FP registers instead of
-                     * being promoted to callee-saved ones like the 4 constants
-                     * above/below that must actually survive the loop's own
-                     * MTRandom() calls. */
-                    {
-                        f32 kDE94 = 650.0f;
-                        f32 kDE9C = 0.3f;
-                        f32 kDEAC = 0.2f;
-
-                        board->pairs[1][0].target = kDE94;
-                        board->pairs[1][1].target = 126.0f;
-                        board->pairs[1][1].rate = kDE9C;
-                        board->pairs[1][0].rate = kDE9C;
-                        board->pairs[3][0].target = -400.0f;
-                        board->pairs[3][1].target = 207.0f;
-                        board->pairs[3][1].rate = kDE9C;
-                        board->pairs[3][0].rate = kDE9C;
-                        board->pairs[6][0].target = kDE94;
-                        board->pairs[6][1].target = 298.0f;
-                        board->pairs[6][1].rate = kDEAC;
-                        board->pairs[6][0].rate = kDEAC;
-                    }
-                    kDEB0 = 460.0f;
-                    kDEB4 = 0.0f;
-                    kDEB8 = 9.155553e-06f;
+                    board->pairs[0][1].rate = 0.1f;
+                    board->pairs[0][0].rate = 0.1f;
+                    board->pairs[1][0].target = 650.0f;
+                    board->pairs[1][1].target = 126.0f;
+                    board->pairs[1][1].rate = 0.3f;
+                    board->pairs[1][0].rate = 0.3f;
+                    board->pairs[3][0].target = -400.0f;
+                    board->pairs[3][1].target = 207.0f;
+                    board->pairs[3][1].rate = 0.3f;
+                    board->pairs[3][0].rate = 0.3f;
+                    board->pairs[6][0].target = 650.0f;
+                    board->pairs[6][1].target = 298.0f;
+                    board->pairs[6][1].rate = 0.2f;
+                    board->pairs[6][0].rate = 0.2f;
                     for (i = 0; i < 5; i++) {
-                        e[1].target = kDEB0;
-                        e[2].target = kDEB4;
-                        e[1].rate = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
-                        e[2].rate = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
-                        e[4].target = kDEB4;
+                        e[1].target = 460.0f;
+                        e[2].target = 0.0f;
+                        e[1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
+                        e[2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
+                        e[4].target = 0.0f;
                         e += 5;
                     }
-                    /* Retail re-reads these 2 fresh after the loop instead
-                     * of reusing the still-live kDEB4/kDE9C values above -
-                     * matching the project's usual "don't cache across a
-                     * scope boundary" default. */
                     board->slots[8][2].target = 0.0f;
                     board->slots[8][2].rate = 0.3f;
                     board->slots[8][4].target = 0.0f;
                 } else {
-                    /* Same constant-caching pattern - here retail keeps
-                     * ALL 5 reused constants (kDE9C/kDEC4/kDEC8/kDECC/
-                     * kDEB4) live in scratch FP registers straight through
-                     * to the very last store, since this whole block is a
-                     * single straight-line run with no intervening call. */
-                    f32 kDE9C = 0.3f;
-                    f32 kDEC4 = 244.0f;
-                    f32 kDEC8 = 500.0f;
-                    f32 kDECC = 0.5f;
-                    f32 kDEB4 = 0.0f;
-
                     board->pairs[0][0].target = 206.0f;
                     board->pairs[0][1].target = -150.0f;
-                    board->pairs[0][1].rate = kDE9C;
-                    board->pairs[0][0].rate = kDE9C;
-                    board->pairs[1][0].target = kDEC4;
-                    board->pairs[1][1].target = kDEC8;
-                    board->pairs[1][1].rate = kDECC;
-                    board->pairs[1][0].rate = kDECC;
-                    board->pairs[2][0].target = kDEC4;
-                    board->pairs[2][1].target = kDEC8;
-                    board->pairs[2][1].rate = kDECC;
-                    board->pairs[2][0].rate = kDECC;
-                    board->slots[8][2].target = kDEB4;
-                    board->slots[8][2].rate = kDE9C;
-                    board->slots[8][4].target = kDEB4;
+                    board->pairs[0][1].rate = 0.3f;
+                    board->pairs[0][0].rate = 0.3f;
+                    board->pairs[1][0].target = 244.0f;
+                    board->pairs[1][1].target = 500.0f;
+                    board->pairs[1][1].rate = 0.5f;
+                    board->pairs[1][0].rate = 0.5f;
+                    board->pairs[2][0].target = 244.0f;
+                    board->pairs[2][1].target = 500.0f;
+                    board->pairs[2][1].rate = 0.5f;
+                    board->pairs[2][0].rate = 0.5f;
+                    board->slots[8][2].target = 0.0f;
+                    board->slots[8][2].rate = 0.3f;
+                    board->slots[8][4].target = 0.0f;
                 }
                 board->phase = 3;
                 ClearPadSlotFlags(1);
@@ -1982,61 +1624,41 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 board->fades[0].rate = 0.4f;
                 PlayUISound(0x188);
             } else {
-                ApproachValue *e = board->slots[0];
+                ApproachValue *e;
                 s32 i;
 
-                /* Same constant-caching pattern as the if-branch above,
-                 * confirmed via ground-truth disasm - but same real gap
-                 * as case 0's if-branch had before its own fix: kDE9C/
-                 * kDEC4/kDEAC are only ever read in this pre-loop setup
-                 * section (never inside the loop), so they get their own
-                 * nested scope that closes before the loop begins,
-                 * matching retail's real choice of plain volatile scratch
-                 * FP registers for them - only kDE90/kDEB0/kDEB4/kDEB8
-                 * (which the loop's own MTRandom() calls require to
-                 * survive) stay resident in real callee-saved registers. */
-                f32 kDE90 = 0.1f;
-                f32 kDEB0 = 460.0f;
-                f32 kDEB4 = 0.0f;
-                f32 kDEB8 = 9.155553e-06f;
-
                 PlayUISound(0x17B);
-                board->phase = 0;
+                board->phase = i = 0;
+                e = board->slots[0];
                 board->pairs[0][0].target = 206.0f;
                 board->pairs[0][1].target = 125.0f;
-                board->pairs[0][1].rate = kDE90;
-                board->pairs[0][0].rate = kDE90;
-                {
-                    f32 kDE9C = 0.3f;
-                    f32 kDEC4 = 244.0f;
-                    f32 kDEAC = 0.2f;
-
-                    board->pairs[1][0].target = kDEC4;
-                    board->pairs[1][1].target = 223.0f;
-                    board->pairs[1][1].rate = kDE9C;
-                    board->pairs[1][0].rate = kDE9C;
-                    board->pairs[2][0].target = kDEC4;
-                    board->pairs[2][1].target = 276.0f;
-                    board->pairs[2][1].rate = kDEAC;
-                    board->pairs[2][0].rate = kDEAC;
-                    board->slots[8][0].target = 371.0f;
-                    board->slots[8][1].target = 271.0f + (f32) (board->field00B * 0x35);
-                    board->slots[8][4].target = 255.0f;
-                    board->pairs[3][0].target = -400.0f;
-                    board->pairs[3][1].target = 207.0f;
-                    board->pairs[3][1].rate = kDE9C;
-                    board->pairs[3][0].rate = kDE9C;
-                    board->pairs[6][0].target = 650.0f;
-                    board->pairs[6][1].target = 298.0f;
-                    board->pairs[6][1].rate = kDEAC;
-                    board->pairs[6][0].rate = kDEAC;
-                }
-                for (i = 0; i < 5; i++) {
-                    e[1].target = kDEB0;
-                    e[2].target = kDEB4;
-                    e[1].rate = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
-                    e[2].rate = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
-                    e[4].target = kDEB4;
+                board->pairs[0][1].rate = 0.1f;
+                board->pairs[0][0].rate = 0.1f;
+                board->pairs[1][0].target = 244.0f;
+                board->pairs[1][1].target = 223.0f;
+                board->pairs[1][1].rate = 0.3f;
+                board->pairs[1][0].rate = 0.3f;
+                board->pairs[2][0].target = 244.0f;
+                board->pairs[2][1].target = 276.0f;
+                board->pairs[2][1].rate = 0.2f;
+                board->pairs[2][0].rate = 0.2f;
+                board->slots[8][0].target = 371.0f;
+                board->slots[8][1].target = 271.0f + (f32) (board->field00B * 0x35);
+                board->slots[8][4].target = 255.0f;
+                board->pairs[3][0].target = -400.0f;
+                board->pairs[3][1].target = 207.0f;
+                board->pairs[3][1].rate = 0.3f;
+                board->pairs[3][0].rate = 0.3f;
+                board->pairs[6][0].target = 650.0f;
+                board->pairs[6][1].target = 298.0f;
+                board->pairs[6][1].rate = 0.2f;
+                board->pairs[6][0].rate = 0.2f;
+                for (; i < 5; i++) {
+                    e[1].target = 460.0f;
+                    e[2].target = 0.0f;
+                    e[1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
+                    e[2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
+                    e[4].target = 0.0f;
                     e += 5;
                 }
             }
@@ -2061,28 +1683,22 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 
             switch (kind) {
             case 0: {
-                u8 idx = board->field00C;
                 s32 pos;
                 u8 *e;
                 s32 i;
 
                 PlayUISound(0x131);
-                UseStockedItem(player->stockedItems[idx]);
-                if (player->thrownCount > idx) {
+                UseStockedItem(player->stockedItems[board->field00C]);
+                if (player->thrownCount > board->field00C) {
                     player->thrownCount -= 1;
                     board->pairs[7][0].target = (f32) (((player->thrownCount - 1) * 0x43) + 9);
                     board->pairs[7][0].rate = 0.4f;
                 }
 
-                /* pos/e are only read/written inside the loop below - not
-                 * across the 2 calls above - so they're computed here
-                 * (matching retail's real choice of plain volatile
-                 * scratch registers for them) instead of upfront before
-                 * the calls, which would otherwise force them into
-                 * callee-saved registers for no reason. */
-                pos = (idx * 0x43) + 0xB4;
-                e = sub + (idx * 0x50);
-                for (i = idx; i < 4; i++) {
+                i = board->field00C;
+                pos = (i * 0x43) + 0xB4;
+                e = sub + (i * 0x50);
+                for (; i < 4; i++) {
                     player->stockedItems[i] = player->stockedItems[i + 1];
                     *(f32 *) (e + 0x55C) = (f32) pos;
                     *(f32 *) (e + 0x558) = (f32) (((i + 1) * 0x43) + 0xB4);
@@ -2092,27 +1708,18 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 }
 
                 player->stockedItems[4] = 0;
-                if (((u8 *) player)[board->field00C + 0x71] == 0) {
+                if (player->stockedItems[board->field00C] == 0) {
                     u8 curSlot;
                     s32 kind2;
-                    u8 *slotRec = sub + (board->field00C * 0x50);
 
-                    *(f32 *) (slotRec + 0x57C) = 1.0f;
-                    *(f32 *) (slotRec + 0x580) = 0.3f;
+                    board->slots[board->field00C][2].target = 1.0f;
+                    board->slots[board->field00C][2].rate = 0.3f;
                     if (board->field00C != 0) {
                         board->field00C -= 1;
                     }
-                    slotRec = sub + (board->field00C * 0x50);
-                    *(f32 *) (slotRec + 0x580) = 0.3f;
+                    board->slots[board->field00C][2].rate = 0.3f;
 
                     curSlot = board->field00C;
-                    /* Re-reads g_levelData fresh here instead of reusing
-                     * the outer `rec` - same "don't cache across a scope
-                     * boundary" default as the rest of this file: `rec`
-                     * would otherwise need to survive the calls above,
-                     * costing a real callee-saved register it doesn't
-                     * need (confirmed via ground-truth disasm - retail
-                     * only needs 4 callee-saved GPRs total here). */
                     thisOne = g_levelData->playerStates[g_levelData->activePlayer].stockedItems[curSlot] - 1;
                     remaining = g_levelData->playerStates[g_levelData->activePlayer].thrownCount - 1;
                     if (thisOne < 0) {
@@ -2148,7 +1755,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 board->fades[1].target = 1.0f;
                 board->fades[1].rate = 0.3f;
 
-                switch (((u8 *) player)[board->field00C + 0x71]) {
+                switch (player->stockedItems[board->field00C]) {
                 case 7: case 9: case 12: case 13: case 16:
                     PlayUISound(0x155);
                     break;
@@ -2174,12 +1781,12 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             case 3:
                 PlayUISound(0x178);
                 UseStockedItem(0);
-                UseStockedItem(((u8 *) player)[board->field00C + 0x71]);
+                UseStockedItem(player->stockedItems[board->field00C]);
                 player->thrownCount = board->field00C + 1;
                 board->pairs[7][0].target = (f32) ((board->field00C * 0x43) + 9);
                 board->pairs[7][0].rate = 0.4f;
 
-                switch (((u8 *) player)[board->field00C + 0x71]) {
+                switch (player->stockedItems[board->field00C]) {
                 case 7: case 9: case 12: case 13: case 16:
                     PlayUISound(0x155);
                     break;
@@ -2204,24 +1811,15 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                     s32 kind;
                     u8 curSlot;
                     s32 remaining, thisOne;
-                    u8 *e0 = sub + (board->field00C * 0x50);
 
                     PlayUISound(0x184);
-                    *(f32 *) (e0 + 0x57C) = 1.0f;
-                    *(f32 *) (e0 + 0x580) = 0.3f;
+                    board->slots[board->field00C][2].target = 1.0f;
+                    board->slots[board->field00C][2].rate = 0.3f;
                     board->field00C -= 1;
-                    e0 = sub + (board->field00C * 0x50);
-                    *(f32 *) (e0 + 0x580) = 0.3f;
+                    board->slots[board->field00C][2].rate = 0.3f;
                     board->slots[8][0].target = 211.0f + (f32) (board->field00C * 0x43);
 
                     curSlot = board->field00C;
-                    /* Re-reads g_levelData fresh here instead of reusing
-                     * the outer `rec` - same "don't cache across a scope
-                     * boundary" default as the rest of this file: `rec`
-                     * would otherwise need to survive the calls above,
-                     * costing a real callee-saved register it doesn't
-                     * need (confirmed via ground-truth disasm - retail
-                     * only needs 4 callee-saved GPRs total here). */
                     remaining = g_levelData->playerStates[g_levelData->activePlayer].thrownCount - 1;
                     thisOne = g_levelData->playerStates[g_levelData->activePlayer].stockedItems[curSlot] - 1;
                     if (thisOne < 0) {
@@ -2252,24 +1850,15 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                     s32 kind;
                     u8 curSlot;
                     s32 remaining, thisOne;
-                    u8 *e0 = sub + (board->field00C * 0x50);
 
                     PlayUISound(0x184);
-                    *(f32 *) (e0 + 0x57C) = 1.0f;
-                    *(f32 *) (e0 + 0x580) = 0.3f;
+                    board->slots[board->field00C][2].target = 1.0f;
+                    board->slots[board->field00C][2].rate = 0.3f;
                     board->field00C += 1;
-                    e0 = sub + (board->field00C * 0x50);
-                    *(f32 *) (e0 + 0x580) = 0.3f;
+                    board->slots[board->field00C][2].rate = 0.3f;
                     board->slots[8][0].target = 211.0f + (f32) (board->field00C * 0x43);
 
                     curSlot = board->field00C;
-                    /* Re-reads g_levelData fresh here instead of reusing
-                     * the outer `rec` - same "don't cache across a scope
-                     * boundary" default as the rest of this file: `rec`
-                     * would otherwise need to survive the calls above,
-                     * costing a real callee-saved register it doesn't
-                     * need (confirmed via ground-truth disasm - retail
-                     * only needs 4 callee-saved GPRs total here). */
                     remaining = g_levelData->playerStates[g_levelData->activePlayer].thrownCount - 1;
                     thisOne = g_levelData->playerStates[g_levelData->activePlayer].stockedItems[curSlot] - 1;
                     if (thisOne < 0) {
@@ -2295,92 +1884,51 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 }
             }
         }
-        return -1;
+        break;
 
     case 2:
         if (mask & PAD_BUTTON_B) {
-            u8 *e = sub + 0x558;
-            s32 i;
-            u32 r;
-            f32 f2, f4;
-
-            /* Same constant-caching pattern established above. Only
-             * kDE90/kDEB4/kDEB8/kDEF8 truly need to survive across this
-             * block's own repeated MTRandom() calls below and so stay in
-             * real callee-saved registers; kDE9C/kDEC4/kDEAC are only
-             * referenced in the pre-MTRandom() setup section, so (same
-             * fix as case 0/case 1 above) they get their own nested scope
-             * that closes before the first MTRandom() call. */
-            f32 kDE90;
-            f32 kDEB4;
-            f32 kDEB8;
-            f32 kDEF8;
-
             PlayUISound(0x17B);
             board->phase = 0;
             board->pairs[0][0].target = 206.0f;
             board->pairs[0][1].target = 125.0f;
-            kDE90 = 0.1f;
-            board->pairs[0][1].rate = kDE90;
-            board->pairs[0][0].rate = kDE90;
-            {
-                f32 kDE9C = 0.3f;
-                f32 kDEC4 = 244.0f;
-                f32 kDEAC = 0.2f;
+            board->pairs[0][1].rate = 0.1f;
+            board->pairs[0][0].rate = 0.1f;
+            board->pairs[1][0].target = 244.0f;
+            board->pairs[1][1].target = 223.0f;
+            board->pairs[1][1].rate = 0.3f;
+            board->pairs[1][0].rate = 0.3f;
+            board->pairs[2][0].target = 244.0f;
+            board->pairs[2][1].target = 276.0f;
+            board->pairs[2][1].rate = 0.2f;
+            board->pairs[2][0].rate = 0.2f;
+            board->slots[8][0].target = 371.0f;
+            board->slots[8][1].target = 271.0f + (f32) (board->field00B * 0x35);
+            board->slots[8][4].target = 255.0f;
+            board->pairs[4][0].target = -300.0f;
+            board->pairs[4][1].target = 207.0f;
+            board->pairs[4][1].rate = 0.3f;
+            board->pairs[4][0].rate = 0.3f;
+            board->pairs[6][0].target = 650.0f;
+            board->pairs[6][1].target = 298.0f;
+            board->pairs[6][1].rate = 0.2f;
+            board->pairs[6][0].rate = 0.2f;
+            board->slots[5][1].target = 400.0f;
+            board->slots[5][2].target = 0.0f;
 
-                board->pairs[1][0].target = kDEC4;
-                board->pairs[1][1].target = 223.0f;
-                board->pairs[1][1].rate = kDE9C;
-                board->pairs[1][0].rate = kDE9C;
-                board->pairs[2][0].target = kDEC4;
-                board->pairs[2][1].target = 276.0f;
-                board->pairs[2][1].rate = kDEAC;
-                board->pairs[2][0].rate = kDEAC;
-                board->slots[8][0].target = 371.0f;
-                board->slots[8][1].target = 271.0f + (f32) (board->field00B * 0x35);
-                board->slots[8][4].target = 255.0f;
-                board->pairs[4][0].target = -300.0f;
-                board->pairs[4][1].target = 207.0f;
-                board->pairs[4][1].rate = kDE9C;
-                board->pairs[4][0].rate = kDE9C;
-                board->pairs[6][0].target = 650.0f;
-                board->pairs[6][1].target = 298.0f;
-                board->pairs[6][1].rate = kDEAC;
-                board->pairs[6][0].rate = kDEAC;
-            }
-            kDEB4 = 0.0f;
-            kDEB8 = 9.155553e-06f;
-            kDEF8 = 400.0f;
-            board->slots[5][1].target = kDEF8;
-            board->slots[5][2].target = kDEB4;
-
-            r = MTRandom() & 0x7FFF;
-            f2 = (f32) r;
-            board->slots[5][1].rate = (kDEB8 * f2) + kDE90;
-            r = MTRandom() & 0x7FFF;
-            f4 = (f32) r;
-            f2 = (f4 * kDEB8) + kDE90;
-            board->slots[5][2].rate = f2;
-            board->slots[5][4].target = kDEB4;
-            board->slots[6][1].target = kDEF8;
-            board->slots[6][2].target = kDEB4;
-
-            r = MTRandom() & 0x7FFF;
-            f2 = (f32) r;
-            board->slots[6][1].rate = (kDEB8 * f2) + kDE90;
-            r = MTRandom() & 0x7FFF;
-            f4 = (f32) r;
-            f2 = (kDEB8 * f4) + kDE90;
-            board->slots[6][2].rate = f2;
-            board->slots[6][4].target = kDEB4;
-            board->slots[7][1].target = kDEF8;
-            board->slots[7][2].target = kDEB4;
-
-            r = MTRandom() & 0x7FFF;
-            f2 = (f32) r;
-            board->slots[7][1].rate = (f2 * kDEB8) + kDE90;
-            board->slots[7][2].rate = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
-            board->slots[7][4].target = kDEB4;
+            board->slots[5][1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
+            board->slots[5][2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
+            board->slots[5][4].target = 0.0f;
+            board->slots[6][1].target = 400.0f;
+            board->slots[6][2].target = 0.0f;
+            board->slots[6][1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
+            board->slots[6][2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
+            board->slots[6][4].target = 0.0f;
+            board->slots[7][1].target = 400.0f;
+            board->slots[7][2].target = 0.0f;
+            board->slots[7][1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
+            board->slots[7][2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
+            board->slots[7][4].target = 0.0f;
         } else if (mask & PAD_BUTTON_A) {
             if (board->field00D != player->frogInPlay) {
                 PlayUISound(0x178);
@@ -2388,7 +1936,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 SwapActivePlayerActor(player->frogIds[board->field00D] - 1, player->frogs[board->field00D]);
                 board->pairs[5][0].target = (f32) ((board->field00D * 0x43) + 9);
                 board->pairs[5][0].rate = 0.4f;
-                if (board->field00D == g_levelData->playerStates[g_levelData->activePlayer].frogInPlay) {
+                if (board->field00D == GetActivePlayerState()->frogInPlay) {
                     board->fades[2].target = 1.0f;
                     board->fades[2].rate = 0.4f;
                 } else {
@@ -2401,16 +1949,13 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
         } else {
             if (mask & PAD_BUTTON_LEFT) {
                 if (board->field00D != 0) {
-                    u8 *e0 = sub + (board->field00D * 0x50);
-
                     PlayUISound(0x184);
-                    *(f32 *) (e0 + 0x70C) = 1.0f;
-                    *(f32 *) (e0 + 0x710) = 0.3f;
+                    board->slots[board->field00D + 5][2].target = 1.0f;
+                    board->slots[board->field00D + 5][2].rate = 0.3f;
                     board->field00D -= 1;
-                    e0 = sub + (board->field00D * 0x50);
-                    *(f32 *) (e0 + 0x710) = 0.3f;
+                    board->slots[board->field00D + 5][2].rate = 0.3f;
                     board->slots[8][0].target = 282.0f + (f32) (board->field00D * 0x43);
-                    if (board->field00D == g_levelData->playerStates[g_levelData->activePlayer].frogInPlay) {
+                    if (board->field00D == GetActivePlayerState()->frogInPlay) {
                         board->fades[2].target = 1.0f;
                         board->fades[2].rate = 0.4f;
                     } else {
@@ -2424,16 +1969,13 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             if (mask & PAD_BUTTON_RIGHT) {
                 u8 curIdx = board->field00D;
                 if ((curIdx < 2U) && (player->frogIds[curIdx + 1] != 0)) {
-                    u8 *e0 = sub + (board->field00D * 0x50);
-
                     PlayUISound(0x184);
-                    *(f32 *) (e0 + 0x70C) = 1.0f;
-                    *(f32 *) (e0 + 0x710) = 0.3f;
+                    board->slots[board->field00D + 5][2].target = 1.0f;
+                    board->slots[board->field00D + 5][2].rate = 0.3f;
                     board->field00D += 1;
-                    e0 = sub + (board->field00D * 0x50);
-                    *(f32 *) (e0 + 0x710) = 0.3f;
+                    board->slots[board->field00D + 5][2].rate = 0.3f;
                     board->slots[8][0].target = 282.0f + (f32) (board->field00D * 0x43);
-                    if (board->field00D == g_levelData->playerStates[g_levelData->activePlayer].frogInPlay) {
+                    if (board->field00D == GetActivePlayerState()->frogInPlay) {
                         board->fades[2].target = 1.0f;
                         board->fades[2].rate = 0.4f;
                     } else {
@@ -2445,7 +1987,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 }
             }
         }
-        return -1;
+        break;
     }
     return -1;
 }
