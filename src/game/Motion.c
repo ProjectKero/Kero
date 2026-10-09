@@ -828,11 +828,11 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
     }
     case 4: {
         f32 dt = scene->frameDt;
+        RenderSlotExtraData *slot;
         Actor *parent = node->parent;
 
         if (parent != NULL) {
-            RenderSlotExtraData *slot = (RenderSlotExtraData *) parent->extraData;
-
+            slot = (RenderSlotExtraData *) parent->extraData;
             if (slot != NULL) {
                 s32 turns;
 
