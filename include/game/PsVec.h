@@ -831,6 +831,29 @@ PSVEC_INLINE void CrossVec(register Vec *a, register Vec *b, register Vec *dst) 
 #endif
 }
 
+/* q = conjugate of q (x, y and z negated, w kept), in place */
+PSVEC_INLINE void ConjugateQuatInPlace(register Quaternion *q) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 xy;
+    register f32 zw;
+    register f32 negZw;
+
+    asm {
+        psq_l      zw, 8(q), 0, 0
+        psq_l      xy, 0(q), 0, 0
+        ps_neg     negZw, zw
+        ps_neg     xy, xy
+        ps_merge01 zw, negZw, zw
+        psq_st     xy, 0(q), 0, 0
+        psq_st     zw, 8(q), 0, 0
+    }
+#else // clang-format on
+    q->x = -q->x;
+    q->y = -q->y;
+    q->z = -q->z;
+#endif
+}
+
 /* dst = src, dequantized through the OS_FASTCAST_S16 GQR */
 PSVEC_INLINE void S16VecToVec(register Vec *dst, register S16Vec *src) {
 #ifdef __MWERKS__ // clang-format off
