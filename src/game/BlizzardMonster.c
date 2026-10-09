@@ -978,65 +978,27 @@ s32 HitBlizzardMonster(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x800583DC
  * @note Size: 0x64
- * @note Match: 94.72% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * First-time decompile of a previously fully-unclaimed gap. Registered
- * as a callback-pointer via game/SetParticleRotateHook.c (that file's own +0x14
- * table-entry field) - real caller/args not confirmed beyond this
- * function's own leaf-function register usage (`a`=r3, `b`=r4, no
- * prologue). Struct shapes of both `a` and `b` otherwise unconfirmed.
- * Always returns 1 (a real `li r3,0x1`/live-to-`blr` return, not a
- * void function - confirmed via disasm; m2c-style reading of the raw
- * disasm alone had first mistaken this for a dead/unused register).
- *
- * Rotates `b`'s own position (+0x1c/+0x24) around `a`'s own pivot point
- * (+0x88/+0x90) by a shared, fixed angle (cos `0.956305f`, sin
- * `0.292372f` - real owner/updater of these 2 globals not found
- * yet), then separately rotates `b`'s own +0x28/+0x30 vector pair
- * (e.g. a velocity) by the same angle with no translation:
- *   dx = b.x - a.pivotX;  dy = b.y - a.pivotY;
- *   b.x = dx*cos + dy*sin + a.pivotX;
- *   b.y = dy*cos - dx*sin + a.pivotY;  (a.pivotY re-read fresh here,
- *                                       not reused from the dy calc -
- *                                       matches retail's own 2nd real
- *                                       `lfs` of the same field)
- *   b.vx = b.vx*cos + b.vy*sin;
- *   b.vy = b.vy*cos - b.vx*sin;   (using the ORIGINAL b.vx, per retail's
- *                                  own real evaluation order - both new
- *                                  values are computed before either is
- *                                  stored)
- *
- * Residual (16/25 instructions): a pure whole-function
- * register-preference tie - every instruction/operand/constant
- * matches, only which register holds which live value differs.
+ * A particle task's per-particle hook (installed by SetParticleRotateHook):
+ * turns the particle about the task's position in the XZ plane by a fixed
+ * step (cos 0.956305, sin 0.292372, about 17 degrees), and turns its
+ * velocity by the same step. Always returns 1.
  */
 s32 RotateParticleAboutEmitter(ParticleTask *task, TaskParticle *particle, f32 dt) {
-    f32 pivotX = task->pos.x;
-    f32 pivotZ = task->pos.z;
-    f32 dx = particle->pos.x - pivotX;
-    f32 dz = particle->pos.z - pivotZ;
     f32 c = 0.956305f;
     f32 s = 0.292372f;
-    f32 tmp = dx * c + pivotX;
+    f32 dx = particle->pos.x - task->pos.x;
+    f32 dz = particle->pos.z - task->pos.z;
+    f32 vx;
+    f32 vz;
 
-    tmp = dz * s + tmp;
-    particle->pos.x = tmp;
-
-    tmp = dz * c + task->pos.z;
-    tmp = tmp - dx * s;
-    particle->pos.z = tmp;
-
-    {
-        f32 vz = particle->velocity.z;
-        f32 newVx = vz * s;
-        f32 vx = particle->velocity.x;
-        f32 newVz = vx * s;
-
-        newVx = vx * c + newVx;
-        newVz = vz * c - newVz;
-        particle->velocity.x = newVx;
-        particle->velocity.z = newVz;
-    }
+    particle->pos.x = dx * c + task->pos.x + dz * s;
+    particle->pos.z = dz * c + task->pos.z - dx * s;
+    vx = particle->velocity.x;
+    vz = particle->velocity.z;
+    particle->velocity.x = vx * c + vz * s;
+    particle->velocity.z = vz * c - vx * s;
     return 1;
 }
 
