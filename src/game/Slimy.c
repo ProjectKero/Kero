@@ -200,8 +200,8 @@ static inline s32 IsPlayerInPullReach(Actor *player, Actor *actor) {
     } else if (actor == NULL) {
         return 0;
     } else {
-        f32 dz = player->pos.z - actor->pos.z;
         f32 dx = player->pos.x - actor->pos.x;
+        f32 dz = player->pos.z - actor->pos.z;
         f32 dy = player->pos.y - actor->pos.y;
         f32 dist = FastSqrt(dx * dx + dz * dz);
         f32 radius;
@@ -229,8 +229,8 @@ static inline s32 IsPlayerInHoldReach(Actor *player, Actor *actor) {
     } else if (actor == NULL) {
         return 0;
     } else {
-        f32 dz = player->pos.z - actor->pos.z;
         f32 dx = player->pos.x - actor->pos.x;
+        f32 dz = player->pos.z - actor->pos.z;
         f32 dy = player->pos.y - actor->pos.y;
         f32 dist = FastSqrt(dx * dx + dz * dz);
         f32 radius;
@@ -574,7 +574,7 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
 /**
  * @note Address: 0x800363A8
  * @note Size: 0x40C
- * @note Match: 92.88% (fuzzy)
+ * @note Match: 99.58% (fuzzy)
  *
  * State handler of TickSlimy: while the level has a player and no
  * input lock, tests whether the player is within a flat radius that depends
@@ -603,13 +603,14 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
             f32 dx = actor->pos.x - player->pos.x;
             f32 dz = actor->pos.z - player->pos.z;
             f32 inv = FastInvSqrt(dx * dx + dz * dz);
+            RenderSlotExtraData *heldExtra = player->extraData;
             Actor *copy;
             ActorType8Kind12Data *childExtra;
 
             body->unk54 = dx * inv;
             body->unk58 = dz * inv;
             actor->param2 = body->frames[0][2];
-            ((RenderSlotExtraData *) player->extraData)->pose = 8;
+            heldExtra->pose = 8;
             body->unk02 = 1;
             body->state = 0xC;
             body->pull = 0.0f;
@@ -643,7 +644,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
 /**
  * @note Address: 0x80035650
  * @note Size: 0xD58
- * @note Match: 97.46% (fuzzy)
+ * @note Match: 97.54% (fuzzy)
  *
  * Per-frame update of a Slimy (code 6) actor while its pause byte
  * (body.field01) is clear: a switch on its state (0-21). Most states count
