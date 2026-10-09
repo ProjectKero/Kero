@@ -2,6 +2,7 @@
 #define GAME_BUBBLEPOSTEXTRADATA_H
 
 #include <dolphin/types.h>
+#include "game/AnimBlendState.h"
 
 struct Actor;
 
@@ -9,7 +10,7 @@ struct Actor;
  * each with a 100-point bonus bubble on top. Hitting any post flips the
  * bubbles of all of them between shown and hidden (TickBubblePost). */
 typedef struct BubblePostExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     struct Actor *mover;   /* 0x1C: the mover that hit it, until state 2 ends */
     u8 state;              /* 0x20: 0 idle, 1 hit, 2 counting, 3 reset */
     u8 pad21[3];

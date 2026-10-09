@@ -16,6 +16,7 @@
 #include "game/ReleasePoolNode.h"
 #include "game/ActorTreeOps.h"
 #include "game/Actor.h"
+#include "game/AnimBlendState.h"
 #include "game/ActorType8ExtraData.h"
 #include "doom/z_zone.h"
 #include "game/PsVec.h"
@@ -61,10 +62,9 @@
  *
  * The new actor's own kind-0x12 extra-data sub-struct is now real
  * `ActorType8Kind12Data` field access (`include/game/ActorType8ExtraData.h`,
- * cross-referenced against sibling consumer game/AllocActorType8Kind12.c). A
- * coded actor's (treeState 0xC) extra data and the kind-0x12 block at +0x10
- * share a MotionFrames-shaped head (frame/nextFrame/blend/vertexBuffer/
- * vertexStride); the coded actor keeps its shape child at +0x18.
+ * cross-referenced against sibling consumer game/AllocActorType8Kind12.c).
+ * For a tree state 0xC actor, the extra data starts with an AnimBlendState,
+ * which this fills in and points at the new shape child.
  *
  * Confirmed real single-argument signature via ground-truth disasm of
  * the function's own body: the incoming r4 (a second argument some
@@ -95,16 +95,14 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
 
     if (kind == 0xC) {
         u16 idx = arg->shapeIndex;
-        /* A coded actor's extra data starts with the frame-sequence fields
-         * of a MotionFrames, and keeps its shape child at +0x18. */
-        MotionFrames *ctxExtra = arg->extraData;
-        *(Actor **) ((u8 *) ctxExtra + 0x18) = actor;
-        ctxExtra->nextFrame = idx;
-        ctxExtra->frame = idx;
-        ctxExtra->blend = 0.0f;
+        AnimBlendState *ctxExtra = arg->extraData;
+        ctxExtra->shapeChild = actor;
+        ctxExtra->toShape = idx;
+        ctxExtra->fromShape = idx;
+        ctxExtra->weight = 0.0f;
         ctxExtra->vertexBuffer = NULL;
         ctxExtra->vertexStride = 0;
-        arg->flags |= ACTOR_FLAG_MORPH;
+        arg->flags |= ACTOR_FLAG_ANIM_BLEND;
     } else {
         arg->extraData = (u8 *) newExtra + 0x10;
         arg->flags |= 0x84000000;
@@ -187,7 +185,7 @@ void ReleaseActorPoolNode(void **nodeRef) {
     Actor *actor = *(Actor **) nodeRef;
 
     if ((s8) actor->type == 0xC) {
-        actor->flags &= ~ACTOR_FLAG_MORPH;
+        actor->flags &= ~ACTOR_FLAG_ANIM_BLEND;
     } else {
         actor->extraData = NULL;
         actor->flags &= 0x7BFFFFFF;

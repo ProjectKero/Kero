@@ -14,7 +14,7 @@
 #include "game/RenderPipeline.h"
 #include "game/QueueCallbackNodeDraw.h"
 #include "game/BillboardNumberActor.h"
-#include "game/MorphShapeData.h"
+#include "game/AnimBlendState.h"
 #include "game/Octree.h"
 #include "game/ClearDepthSortedDrawList.h"
 #include "game/RenderPipelineState.h"
@@ -80,7 +80,7 @@ static inline void DeferNode(Scene *mgr, Actor *node) {
 }
 
 /* Draws a type-3/12 shape node: type-12 nodes of a few subtypes draw as
- * a flushed child batch or a billboard, the rest as a (morph) shape,
+ * a flushed child batch or a billboard, the rest as a (blended) shape,
  * queueing a marker for flagged nodes that drew something. */
 static inline void DrawShapeTreeNode(Scene *mgr, Actor *node, s32 state) {
     s32 drawn;
@@ -98,8 +98,8 @@ static inline void DrawShapeTreeNode(Scene *mgr, Actor *node, s32 state) {
         }
     }
 
-    if (node->flags & ACTOR_FLAG_MORPH) {
-        drawn = DrawMorphShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
+    if (node->flags & ACTOR_FLAG_ANIM_BLEND) {
+        drawn = DrawAnimBlendShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
     } else {
         drawn = DrawShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
     }
@@ -776,10 +776,10 @@ void DrawTransformedSubtree(Scene *mgr, Actor *parent, AlignedMtx44 *parentMtx) 
         case 3:
         case 12:
             if (!(node->flags & 0xC0)) {
-                if (!(node->flags & ACTOR_FLAG_MORPH)) {
+                if (!(node->flags & ACTOR_FLAG_ANIM_BLEND)) {
                     DrawShapeNode(mgr->activeView, node, mgr->shapeTable, mtx.m);
                 } else {
-                    DrawMorphShapeNode(mgr->activeView, node, mgr->shapeTable, mtx.m);
+                    DrawAnimBlendShapeNode(mgr->activeView, node, mgr->shapeTable, mtx.m);
                 }
             }
             break;
@@ -829,7 +829,7 @@ void DrawDeferredNodes(Scene *mgr, Actor *node) {
                     s32 drawn;
 
                     if (flags & 0x04000000) {
-                        drawn = DrawMorphShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
+                        drawn = DrawAnimBlendShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
                     } else {
                         drawn = DrawShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
                     }

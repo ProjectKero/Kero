@@ -47,6 +47,7 @@
 #include "game/DolphinRuntimeState.h"
 #include <dolphin/os.h>
 #include "game/RandomAndFloatSplitUtils.h"
+#include "game/AnimBlendState.h"
 
 
 
@@ -395,12 +396,11 @@ void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt) {
             }
 
             if ((s32) node->parent->treeState == 12) {
-                /* a coded actor's extra data starts with these MotionFrames fields */
-                MotionFrames *shown = node->parent->extraData;
+                AnimBlendState *shown = node->parent->extraData;
 
-                shown->frame = seq->frame;
-                shown->nextFrame = seq->nextFrame;
-                shown->blend = seq->blend;
+                shown->fromShape = seq->frame;
+                shown->toShape = seq->nextFrame;
+                shown->weight = seq->blend;
             }
         }
     }

@@ -18,7 +18,7 @@
  * the same blended draw of every primitive, without per-primitive culling.
  */
 void FlushActorItemsStatic(SceneView *view, Actor *node, Actor *child, ShapeRecord *from,
-                                ShapeRecord *to, MorphShapeData *morph, f32 depth) {
+                                ShapeRecord *to, AnimBlendState *anim, f32 depth) {
     f32 weight;
     ShapePrimitive *prim;
     ShapePrimitive *target;
@@ -29,11 +29,11 @@ void FlushActorItemsStatic(SceneView *view, Actor *node, Actor *child, ShapeReco
     SetGQR6(PSVEC_GQR6_FIXED14);
     SetChannelMtxMirrored(0, view->modelMtx.m, child->flags & ACTOR_FLAG_SCALED);
 
-    weight = morph->weight;
+    weight = anim->weight;
     prim = &from->firstPrimitive;
-    vertexBuffer = morph->vertexBuffer;
+    vertexBuffer = anim->vertexBuffer;
     target = &to->firstPrimitive;
-    vertexStride = morph->vertexStride;
+    vertexStride = anim->vertexStride;
 
     for (i = 0; i < from->primitiveCount; i++) {
         void *vertices = BlendShapePrimitiveVertices(vertexBuffer, prim, target, weight);
@@ -62,16 +62,16 @@ void FlushActorItemsStatic(SceneView *view, Actor *node, Actor *child, ShapeReco
  * @note Address: 0x80057EF0
  * @note Size: 0x228
  *
- * Draws one child of a morphing render-slot node (BuildAndFlushActorChildren)
+ * Draws one child of a blended render-slot node (BuildAndFlushActorChildren)
  * whose box crosses a clip plane: each primitive of `from`, blended toward
- * the matching primitive of `to` by `morph->weight` into
- * `morph->vertexBuffer`, unless its own box is culled (`corners` is
+ * the matching primitive of `to` by `anim->weight` into
+ * `anim->vertexBuffer`, unless its own box is culled (`corners` is
  * scratch; a single-primitive shape is never culled). A translucent
  * primitive is queued depth-sorted at `depth`, any other drawn straight
  * away. Every drawn primitive's box widens `node`'s bounds.
  */
 void FlushActorItems(SceneView *view, Actor *node, Actor *child, ShapeRecord *from,
-                          ShapeRecord *to, MorphShapeData *morph, Vec *corners, f32 depth) {
+                          ShapeRecord *to, AnimBlendState *anim, Vec *corners, f32 depth) {
     f32 weight;
     ShapePrimitive *prim;
     ShapePrimitive *target;
@@ -82,11 +82,11 @@ void FlushActorItems(SceneView *view, Actor *node, Actor *child, ShapeRecord *fr
     SetGQR6(PSVEC_GQR6_FIXED14);
     SetChannelMtxMirrored(0, view->modelMtx.m, child->flags & ACTOR_FLAG_SCALED);
 
-    weight = morph->weight;
+    weight = anim->weight;
     prim = &from->firstPrimitive;
-    vertexBuffer = morph->vertexBuffer;
+    vertexBuffer = anim->vertexBuffer;
     target = &to->firstPrimitive;
-    vertexStride = morph->vertexStride;
+    vertexStride = anim->vertexStride;
 
     for (i = 0; i < from->primitiveCount; i++) {
         s32 handle;

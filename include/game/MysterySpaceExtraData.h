@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/KeroVM.h"
+#include "game/AnimBlendState.h"
 
 struct Actor;
 
@@ -12,7 +13,7 @@ struct Actor;
  * level's player lands inside its radius, then pops and shows one of the
  * g_gimmickModelActors prizes. */
 typedef struct MysterySpaceExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     struct Actor *target;    /* 0x1C: the player that landed */
     u8 state;                /* 0x20: see TickMysterySpace */
     s8 kind;                 /* 0x21: row (plus one) of kGimmickModelOffsets, -1 for none */

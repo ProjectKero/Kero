@@ -5,12 +5,13 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/KeroVM.h"
+#include "game/AnimBlendState.h"
 
 /* A Meteor Crater (code 0x2D, Hypnotron): the eye-marked pad under a floating
  * meteor. A frog that lands within `radius` is held (the Super-Whack event),
  * drawn in and launched. Only the fields TickMeteorCrater uses are named. */
 typedef struct MeteorCraterExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     Actor *held;             /* 0x1C: the player it has taken hold of */
     u8 state;                /* 0x20: 0 waiting, 1 pulling in, 2 holding, 3 and 4 reset */
     u8 pad21;

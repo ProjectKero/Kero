@@ -23,7 +23,7 @@
 #include "game/Mtx44Mtx33Convert.h"
 #include "game/MtxRowConcat.h"
 #include "game/SceneViewCameras.h"
-#include "game/MorphShapeData.h"
+#include "game/AnimBlendState.h"
 #include "game/ModelNodeDraw.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"

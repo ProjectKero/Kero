@@ -76,8 +76,8 @@ void InitBlackHolePair(Actor *first, Actor *firstAux, Actor *firstTag, Actor *se
     secondExtra->logB = AllocChildActorWithShapeRecordBuffer(secondAux);
     firstExtra->partC = firstTag;
     secondExtra->partC = secondTag;
-    secondLinked = (secondExtra->shapeChild)->extraData;
-    firstLinked = (firstExtra->shapeChild)->extraData;
+    secondLinked = (secondExtra->anim.shapeChild)->extraData;
+    firstLinked = (firstExtra->anim.shapeChild)->extraData;
     firstLinked->backLink = first;
     secondLinked->backLink = second;
     firstExtra->next = second;

@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
+#include "game/AnimBlendState.h"
 
 /* The part of a code 8 actor's extra data its state machine runs on (it
  * starts at +0x1C of the extra data): a gadget that grabs the level player,
@@ -26,7 +27,7 @@ typedef struct SmushyState {
 } SmushyState;
 
 typedef struct SmushyExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     SmushyState state;
 } SmushyExtraData;
 

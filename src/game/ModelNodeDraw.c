@@ -11,7 +11,7 @@
 #include "game/ActorAlloc.h"
 #include "game/Actor.h"
 #include "game/DepthSortedDrawList.h"
-#include "game/MorphShapeData.h"
+#include "game/AnimBlendState.h"
 #include "game/GetShapeTableFaceMeshes.h"
 #include "game/GrowBounds.h"
 #include "game/MtxRowConcat.h"
@@ -108,11 +108,11 @@ static inline BOOL BoxInView(SceneView *view, Vec *min, Vec *max, Vec *corners) 
 #pragma inline_max_size reset
 
 #pragma inline_max_size(1000)
-/* Draws one primitive of a morphing shape node, blended into `vertexBuffer`:
+/* Draws one primitive of a blended shape node, blended into `vertexBuffer`:
  * a translucent or faded one is queued depth-sorted at its centre, any
  * other drawn straight away (loading the node's matrix first if
  * `*mtxLoaded` is not yet set). */
-static inline void DrawMorphPrimitive(SceneView *view, Actor *node, ShapePrimitive *prim,
+static inline void DrawAnimBlendPrimitive(SceneView *view, Actor *node, ShapePrimitive *prim,
                                       ShapePrimitive *target, void *vertexBuffer, f32 weight, BOOL *mtxLoaded,
                                       Vec *centre) {
     void *vertices = BlendShapePrimitiveVertices(vertexBuffer, prim, target, weight);
@@ -504,21 +504,21 @@ s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull) {
  * @note Size: 0x524
  * @note Match: 100.00% (fuzzy)
  *
- * Draws a morphing shape node (see MorphShapeData) with `parentMtx`
+ * Draws a blended shape node (see AnimBlendState) with `parentMtx`
  * (NULL at the top level) applied after its own matrix: every primitive
  * not hidden, culled one by one when the node's box straddles the view,
  * then shrinks the node's extents to the drawn primitives' bounds.
  * Returns the number drawn.
  */
-s32 DrawMorphShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx) {
-    MorphShapeData *morph = node->extraData;
-    f32 weight = morph->weight;
-    ShapeRecord *shape = shapeTable->entries[morph->fromShape].shape;
+s32 DrawAnimBlendShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx) {
+    AnimBlendState *anim = node->extraData;
+    f32 weight = anim->weight;
+    ShapeRecord *shape = shapeTable->entries[anim->fromShape].shape;
     ShapePrimitive *prim = &shape->firstPrimitive;
-    ShapePrimitive *target = &shapeTable->entries[morph->toShape].shape->firstPrimitive;
+    ShapePrimitive *target = &shapeTable->entries[anim->toShape].shape->firstPrimitive;
     s32 drawn;
-    u8 *vertexBuffer = morph->vertexBuffer;
-    s32 vertexStride = morph->vertexStride;
+    u8 *vertexBuffer = anim->vertexBuffer;
+    s32 vertexStride = anim->vertexStride;
     BOOL mtxLoaded = FALSE;
     Vec centre;
     Vec boundsMin;
@@ -541,7 +541,7 @@ s32 DrawMorphShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx
         for (i = 0; i < shape->primitiveCount; i++, vertexBuffer += vertexStride * prim->vertexCount,
             prim = NextShapePrimitive(prim), target = NextShapePrimitive(target)) {
             if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN)) {
-                DrawMorphPrimitive(view, node, prim, target, vertexBuffer, weight, &mtxLoaded, &centre);
+                DrawAnimBlendPrimitive(view, node, prim, target, vertexBuffer, weight, &mtxLoaded, &centre);
                 GrowBounds(&boundsMin, &boundsMax, &prim->min, &prim->max);
                 drawn++;
             }
@@ -552,7 +552,7 @@ s32 DrawMorphShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx
             prim = NextShapePrimitive(prim), target = NextShapePrimitive(target)) {
             if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN) &&
                 (shape->primitiveCount == 1 || BoxInView(view, &prim->min, &prim->max, corners))) {
-                DrawMorphPrimitive(view, node, prim, target, vertexBuffer, weight, &mtxLoaded, &centre);
+                DrawAnimBlendPrimitive(view, node, prim, target, vertexBuffer, weight, &mtxLoaded, &centre);
                 GrowBounds(&boundsMin, &boundsMax, &prim->min, &prim->max);
                 drawn++;
             }

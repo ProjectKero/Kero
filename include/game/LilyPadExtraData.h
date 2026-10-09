@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/AnimBlendState.h"
 
 struct Actor;
 
@@ -11,7 +12,7 @@ struct Actor;
  * TickLilyPadWobble are its states 1 and 4). Only the fields those touch are
  * named. */
 typedef struct LilyPadExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     struct Actor *rider;   /* 0x1C: the mover it swings */
     f32 timer;             /* 0x20 */
     f32 turn;              /* 0x24: total turn about Y */

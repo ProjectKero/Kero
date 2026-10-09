@@ -3,12 +3,13 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/AnimBlendState.h"
 
 struct Actor;
 
 /* Actor.extraData of ACTOR_CODE_FROZO (SpawnFrozo, ticked by TickFrozo). */
 typedef struct FrozoExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     struct Actor *target;   /* 0x1C: the frog it has grabbed, NULL once it is thrown */
     f32 timer;              /* 0x20: seconds in the current state */
     u8 state;               /* 0x24: TickFrozo's state, 0-5 */

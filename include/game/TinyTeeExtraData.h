@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
+#include "game/AnimBlendState.h"
 
 /* The part of the extra data of a code 7 actor (made by InitTinyTee)
  * from +0x1C. Offsets in the comments are from the start of the body. Only
@@ -33,7 +34,7 @@ typedef struct ActorCode7Body {
 } ActorCode7Body;
 
 typedef struct TinyTeeExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     ActorCode7Body body;          /* 0x1C */
 } TinyTeeExtraData;
 

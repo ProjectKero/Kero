@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
+#include "game/AnimBlendState.h"
 
 struct ActorCode1CBody;
 
@@ -70,7 +71,7 @@ typedef struct ActorCode1CBody {
 
 /* Actor.extraData of code 0x1C (InitBlizzardMonster). */
 typedef struct BlizzardMonsterExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     ActorCode1CBody body; /* 0x1C */
 } BlizzardMonsterExtraData;
 

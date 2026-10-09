@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/AnimBlendState.h"
 
 struct Actor;
 
@@ -10,7 +11,7 @@ struct Actor;
  * takes hold of the level's player when it comes close, holds it over the
  * actor for a while and shoots it out. */
 typedef struct ChompExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     struct Actor *carried;  /* 0x1C: the player it has hold of, or NULL */
     f32 timer;              /* 0x20: seconds in the current state */
     u8 state;               /* 0x24: see TickChomp */

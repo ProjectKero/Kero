@@ -83,7 +83,7 @@ s16 kBubbleGhostPointTable[2][4] = {
  * actors (one for each of the pair, configured with the timed log's
  * vec.z) and a random 0-4. Both actors get flag 0x40; the partner's extra
  * data is pointed at the second effect's data and back at `actor`. Retail
- * reads the extra data's +0x18 pointer (`linked`) before anything here sets
+ * reads the extra data's +0x18 pointer (`anim.shapeChild`) before anything here sets
  * it, and stores the extra data pointer into that actor's data at +0xD0.
  * Returns `actor`.
  *
@@ -99,7 +99,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *partner) {
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_BUBBLE_GHOST);
     extra = (BubbleGhostExtraData *) actor->extraData;
     extra->child = AllocChildActorWithShapeRecordBuffer(actor);
-    linkedExtra = extra->linked->extraData;
+    linkedExtra = extra->anim.shapeChild->extraData;
     extra->home = actor->pos;
     extra->partner = partner;
     extra->timer = 0.0f;

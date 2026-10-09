@@ -14,18 +14,18 @@
 #include "game/Scene.h"
 #include "game/Actor.h"
 #include "game/PsVec.h"
-#include "game/MorphShapeData.h"
+#include "game/AnimBlendState.h"
 #include <float.h>
 
-/* The extraData of a morphing render-slot node: three child nodes, each
+/* The extraData of a blended render-slot node: three child nodes, each
  * drawing a blend between two shapes. */
-typedef struct MorphChildSlots {
+typedef struct AnimBlendChildSlots {
     u8 unk00[0x90];
     struct {
         Actor *node;
         u8 unk04[0xC];
     } children[3]; /* +0x90 */
-} MorphChildSlots;
+} AnimBlendChildSlots;
 
 static inline void SetViewNodeMtx(SceneView *view, AlignedMtx44 *model, AlignedMtx44 *modelView) {
     view->modelMtx = *model;
@@ -36,7 +36,7 @@ static inline void SetViewNodeMtx(SceneView *view, AlignedMtx44 *model, AlignedM
  * @note Address: 0x8005731C
  * @note Size: 0xBD4
  *
- * Draws a morphing render-slot node: `node->extraData` holds three child
+ * Draws a blended render-slot node: `node->extraData` holds three child
  * nodes, each blending between two shapes. Builds each child's world
  * matrix (re-parented through `parentMtx` when given) and its
  * model-view matrix, classifies `node`'s box against the view's clip
@@ -49,13 +49,13 @@ static inline void SetViewNodeMtx(SceneView *view, AlignedMtx44 *model, AlignedM
  * box centre.
  */
 s32 BuildAndFlushActorChildren(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44Ptr parentMtx) {
-    MorphChildSlots *slots = node->extraData;
+    AnimBlendChildSlots *slots = node->extraData;
     Actor *child1 = slots->children[0].node;
     Actor *child2 = slots->children[1].node;
     Actor *child3 = slots->children[2].node;
-    MorphShapeData *morph1 = child1->extraData;
-    MorphShapeData *morph2 = child2->extraData;
-    MorphShapeData *morph3 = child3->extraData;
+    AnimBlendState *blend1 = child1->extraData;
+    AnimBlendState *blend2 = child2->extraData;
+    AnimBlendState *blend3 = child3->extraData;
     ShapeRecord *from1;
     ShapeRecord *from2;
     ShapeRecord *from3;
@@ -71,12 +71,12 @@ s32 BuildAndFlushActorChildren(SceneView *view, Actor *node, ShapeTable *shapeTa
     Vec corners[8];
     Vec centre;
 
-    from1 = shapeTable->entries[morph1->fromShape].shape;
-    to1 = shapeTable->entries[morph1->toShape].shape;
-    from2 = shapeTable->entries[morph2->fromShape].shape;
-    to2 = shapeTable->entries[morph2->toShape].shape;
-    from3 = shapeTable->entries[morph3->fromShape].shape;
-    to3 = shapeTable->entries[morph3->toShape].shape;
+    from1 = shapeTable->entries[blend1->fromShape].shape;
+    to1 = shapeTable->entries[blend1->toShape].shape;
+    from2 = shapeTable->entries[blend2->fromShape].shape;
+    to2 = shapeTable->entries[blend2->toShape].shape;
+    from3 = shapeTable->entries[blend3->fromShape].shape;
+    to3 = shapeTable->entries[blend3->toShape].shape;
 
     BuildNodeLocalToWorldMtx(world1.m, child1);
     BuildNodeLocalToWorldMtx(world2.m, child2);

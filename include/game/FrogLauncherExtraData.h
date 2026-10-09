@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/AnimBlendState.h"
 
 struct Actor;
 
@@ -13,8 +14,7 @@ struct Actor;
  * by InitFrogLauncher and driven by TickFrogLauncher: the spline drawn in rainbow
  * colors from the frog to where it will land, ending in a target decal. */
 typedef struct FrogLauncherExtraData {
-    u8 pad00[0x18];
-    struct Actor *trail;     /* 0x18: the child AllocChildActorWithShapeRecordBuffer made for the curve */
+    AnimBlendState anim;
     struct Actor *target;    /* 0x1C: the frog it is carrying */
     u16 phase;               /* 0x20 */
     u8 pad22[2];

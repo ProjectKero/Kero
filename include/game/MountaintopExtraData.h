@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/AnimBlendState.h"
 
 /* Actor.extraData of the Mountaintop (code 0x29, ice; InitMountaintop): it
  * waits at `home`, catches the level's player when it comes close, carries
@@ -11,7 +12,7 @@
  * along the paths. The block is shared by the states, so several fields are
  * read two ways. Only the fields the handlers touch are named. */
 typedef struct MountaintopExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     struct Actor *player;   /* 0x1C: the player it has caught, or NULL */
     f32 timer;              /* 0x20 */
     u8 state;               /* 0x24 */

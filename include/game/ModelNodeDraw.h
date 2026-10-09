@@ -7,13 +7,13 @@
 #include "game/ScaleMtx44Rows3.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/Scene.h"
-#include "game/MorphShapeData.h"
+#include "game/AnimBlendState.h"
 
 s32 ClipFocusSegmentToBox(Vec *corners, s32 focusActive, SceneViewFocus *focus);
 s32 DrawShapeNodeUnculled(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx);
 void DrawParticleNode(SceneView *view, Actor *node, s32 unused);
 void QueueParticleNodeDraws(SceneView *view, Actor *node, s32 unused);
-s32 DrawMorphShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx);
+s32 DrawAnimBlendShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx);
 s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull);
 s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx);
 void BuildNodeWorldToLocalMtx(Mtx44 out, struct Actor *node);

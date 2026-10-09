@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <dolphin/gx.h>
+#include "game/AnimBlendState.h"
 
 struct Actor;
 
@@ -20,7 +21,7 @@ typedef struct ExplosionTemplate {
  * the linked actor (LinkAlphaFollower, a smoke shell) fades with it. The
  * Meteor Crater's Super-Whack sets one off at the meteor (space2). */
 typedef struct ExplosionExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     f32 unk1C;             /* 0x1C: seconds in the current state */
     f32 jitterTime;        /* 0x20: seconds, drives the texture scroll */
     u8 unk24;              /* 0x24: state */

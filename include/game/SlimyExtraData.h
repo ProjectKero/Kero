@@ -2,6 +2,7 @@
 #define GAME_SLIMYEXTRADATA_H
 
 #include <dolphin/types.h>
+#include "game/AnimBlendState.h"
 
 struct Actor;
 
@@ -53,7 +54,7 @@ typedef struct SlimyBody {
 } SlimyBody;
 
 typedef struct SlimyExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     SlimyBody body;    /* 0x1C */
 } SlimyExtraData;
 

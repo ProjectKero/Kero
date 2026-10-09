@@ -78,7 +78,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
             SetChannelMtx(0, view->modelMtx.m);
         }
         node = draw->owner;
-        if (node->flags & ACTOR_FLAG_MORPH) {
+        if (node->flags & ACTOR_FLAG_ANIM_BLEND) {
             g_nodeHandleDrawFns[node->drawKind * 2 + ((((u8) ((DrawItemHeader *) draw->item)->kind) >> 3) & 1)](
                 node, draw->item, draw->vertices);
         } else {

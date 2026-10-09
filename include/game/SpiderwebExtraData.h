@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/AnimBlendState.h"
 
 struct Actor;
 
@@ -16,7 +17,7 @@ struct Actor;
  * centre and three rings of eight spokes, as CreateActorRingShapeRecord
  * builds them) that sinks under the frog and springs it back out. */
 typedef struct SpiderwebExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     struct Actor *holder; /* 0x1C: the actor sunk into the web, or NULL */
     f32 timer;            /* 0x20: seconds into the current state */
     f32 idleTimer;        /* 0x24: seconds the web has sat empty after its last bounce */

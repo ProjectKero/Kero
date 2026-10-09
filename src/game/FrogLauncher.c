@@ -105,7 +105,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     landing->rot[1] = curve->rot[1];
     landing->rot[2] = curve->rot[2];
 
-    trailExtra = aim->trail->extraData;
+    trailExtra = aim->anim.shapeChild->extraData;
     rainbow = AllocActorWithBytes(curve, 0x10, 0);
     trailExtra->decal = rainbow;
     aim->rainbow = rainbow;

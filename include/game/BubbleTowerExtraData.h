@@ -4,11 +4,12 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/AnimBlendState.h"
 
 /* Actor.extraData of code 0x22: a ring of six actors orbiting a centre actor
  * (see OrbitRing.h). */
 typedef struct BubbleTowerExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     Actor *held;        /* 0x1C: the actor the ring is carrying, or NULL */
     f32 timer;          /* 0x20: seconds in the current state */
     f32 delay;          /* 0x24: seconds the idle ring has run, until the top actor is let go of */
@@ -36,7 +37,7 @@ typedef struct BubbleTowerExtraData {
 /* Actor.extraData of a Bubble Tower part (code 0x24): the hub, a ring car
  * or the top, and which one it is. */
 typedef struct BubbleTowerPartExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     s16 part;                   /* 0x1C: ring index 0-5, -1 for the hub, -2 for the top */
     u8 pad1E[2];
     BubbleTowerExtraData *ring; /* 0x20 */

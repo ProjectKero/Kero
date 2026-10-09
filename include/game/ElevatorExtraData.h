@@ -5,13 +5,14 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "musyx/musyx.h"
+#include "game/AnimBlendState.h"
 
 /* Actor.extraData of an Elevator (code 0x3A, space4): a platform with a face
  * that takes hold of the frog landing on it, carries it, spinning, to its
  * next waypoint and launches it off. Its face shows `texture0` while it
  * waits and `texture1` once it has the frog (BindElevatorFace). */
 typedef struct ElevatorExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     Actor *held;            /* 0x1C: the frog it holds */
     f32 timer;              /* 0x20: seconds in the current state */
     f32 age;                /* 0x24: seconds since it was built, flags the actor 0x100 after 3.0f */

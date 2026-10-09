@@ -4,12 +4,12 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/AnimBlendState.h"
 
 /* The state block of a gadget that hands an actor on to the next gadget
  * (TickBlackHole and the handoff states). Only the fields that handler touches are named. */
 typedef struct BlackHoleExtraData {
-    u8 pad00[0x18];
-    Actor *shapeChild;      /* 0x18: its AllocChildActorWithShapeRecordBuffer child (ActorType8Kind12Data) */
+    AnimBlendState anim;
     Actor *object;          /* 0x1C: the actor being handed on, or NULL */
     f32 timer;              /* 0x20: seconds in the current state */
     u8 flags;               /* 0x24: bit 1 the arrival event has run */
@@ -31,7 +31,7 @@ typedef struct BlackHoleExtraData {
 /* Actor.extraData of ACTOR_CODE_BLACK_HOLE_TAG: the trigger of one side of a
  * black hole pair (InitBlackHolePair). */
 typedef struct BlackHoleTagExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     Actor *hole;            /* 0x1C: the gadget it belongs to */
 } BlackHoleTagExtraData;
 

@@ -36,7 +36,7 @@
 #include "game/NormalizeQuat.h"
 #include "game/QuatToMtx44.h"
 #include "game/CameraMatrices.h"
-#include "game/MorphShapeData.h"
+#include "game/AnimBlendState.h"
 #include "game/ModelNodeDraw.h"
 #include "game/RenderEngine.h"
 #include "game/RenderPipeline.h"

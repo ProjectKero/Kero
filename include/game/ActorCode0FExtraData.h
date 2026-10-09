@@ -2,6 +2,7 @@
 #define GAME_ACTORCODE0FEXTRADATA_H
 
 #include <dolphin/types.h>
+#include "game/AnimBlendState.h"
 
 /* Actor.extraData of code 0xF (0xBC bytes), made by SpawnActorCode0F. Only the
  * fields it sets are named. */
@@ -23,7 +24,7 @@ typedef struct ActorCode0FBody {
 } ActorCode0FBody;
 
 typedef struct ActorCode0FExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     ActorCode0FBody body; /* 0x1C */
 } ActorCode0FExtraData;
 

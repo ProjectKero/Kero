@@ -5,6 +5,7 @@
 #include <dolphin/mtx.h>
 #include "game/KeroVM.h"
 #include "game/AlignedMtx44.h"
+#include "game/AnimBlendState.h"
 
 struct Actor;
 
@@ -12,7 +13,7 @@ struct Actor;
  * InitClod and stepped by TickClod. The trigger can be taken at
  * either end of a line; `basis` faces across that line and sits at `home`. */
 typedef struct ClodExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     struct Actor *carried;  /* 0x1C */
     f32 unk20;              /* 0x20 */
     u8 state;               /* 0x24: 0-7; 5 when built */

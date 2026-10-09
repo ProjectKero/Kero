@@ -5,6 +5,7 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "musyx/musyx.h"
+#include "game/AnimBlendState.h"
 
 /* A looping spline: control points and the time each one is reached, then the loop
  * length. */
@@ -18,7 +19,7 @@ typedef struct CarrierSpline {
  * (UpdateDinoBirdState and its siblings). Only the fields those handlers touch
  * are named. */
 typedef struct DinoBirdExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     Actor *rider;           /* 0x1C: the actor it carries */
     u8 state;               /* 0x20 */
     u8 countB;              /* 0x21: control points of splineB */

@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
+#include "game/AnimBlendState.h"
 
 /* The state block at Actor.extraData+0x1C of ACTOR_CODE_SNAKE. Only the fields
  * SpawnPieceBurst and TickPieceBurstWait touch are named. */
@@ -27,7 +28,7 @@ typedef struct SnakeState {
 } SnakeState;
 
 typedef struct SnakeExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     SnakeState state; /* 0x1C */
     u8 pad54[8];
 } SnakeExtraData;

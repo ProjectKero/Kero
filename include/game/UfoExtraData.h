@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/AnimBlendState.h"
 
 struct Actor;
 
@@ -10,7 +11,7 @@ struct Actor;
  * `target` and lets it go with a launch (TickUfo). A frog that lands on it
  * blows it up (HitUfo). */
 typedef struct UfoExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     struct Actor *held;      /* 0x1C: the player it has taken hold of, or the frog that blew it up */
     u8 state;                /* 0x20: TickUfo's state; 0xB after InitUfo, 7 blown up */
     u8 flags;                /* 0x21: 1 blown up (it takes no hold), 2 lets go of the held player
@@ -36,7 +37,7 @@ typedef struct UfoExtraData {
 
 /* Actor.extraData of the UFO's saucer (code 0x2C): hits on it go to the dome. */
 typedef struct UfoSaucerExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     struct Actor *dome;      /* 0x1C */
 } UfoSaucerExtraData;
 

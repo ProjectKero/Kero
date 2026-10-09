@@ -4,12 +4,13 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/KeroVM.h"
+#include "game/AnimBlendState.h"
 
 /* Actor.extraData of a square target (code 0x41): a square bullseye that
  * catches the frog landing in its box and raises a bonus bubble under it.
  * Only the fields this unit uses are named. */
 typedef struct SquareTargetExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     Actor *held;             /* 0x1C: the player it has taken hold of */
     u8 state;                /* 0x20: 0 waiting, 1 waiting for the event, 2 raising the bubble, 3 waiting for the player to go, 4 reset */
     u8 param;                /* 0x21: InitSquareTarget's `param`; the tick doesn't read it */

@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <dolphin/gx/GXStruct.h>
+#include "game/AnimBlendState.h"
 
 struct Actor;
 
@@ -11,7 +12,7 @@ struct Actor;
  * Salamander leaps out of the water: a flipbook of up to eight models, each
  * shown for a number of 1/30 s frames, fading between their colours. */
 typedef struct WaterSplashExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     struct Actor *parent; /* 0x1C: what the splash follows (the Salamander) */
     u8 count;                     /* 0x20: entries in use */
     u8 pad21[3];

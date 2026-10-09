@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
+#include "game/AnimBlendState.h"
 
 /* FrogTeleporterState.mode */
 #define FROG_TELEPORTER_WAIT 0     /* waiting for the frog to land on it */
@@ -48,7 +49,7 @@ typedef struct FrogTeleporterState {
 
 /* Actor.extraData of ACTOR_CODE_FROG_TELEPORTER. */
 typedef struct FrogTeleporterExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     FrogTeleporterState state; /* 0x1C */
 } FrogTeleporterExtraData;
 

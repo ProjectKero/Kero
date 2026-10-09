@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/AnimBlendState.h"
 
 struct Actor;
 
@@ -11,7 +12,7 @@ struct Actor;
  * shell) on the frog, pulsing the shell's scale, until `duration` is up.
  * Only the fields TickElectricBall and InitElectricBall touch are named. */
 typedef struct ElectricBallExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     s32 unk1C;             /* 0x1C */
     struct Actor *first;   /* 0x20 */
     struct Actor *second;  /* 0x24: the one it scales */

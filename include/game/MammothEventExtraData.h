@@ -2,13 +2,14 @@
 #define GAME_MAMMOTHEVENTEXTRADATA_H
 
 #include <dolphin/types.h>
+#include "game/AnimBlendState.h"
 
 struct Actor;
 
 /* Actor.extraData of the type set up by SpawnActorCopy (InitCtxSubtypeAndAllocExtraData
  * code 0xA): a copy of another actor, ticked by TickMammothEvent. */
 typedef struct MammothEventExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     u8 state;              /* 0x1C: TickMammothEvent's state, 0-9 */
     u8 paused;             /* 0x1D: TickMammothEvent does nothing while it is set */
     u8 unk1E;              /* 0x1E: cleared every tick */

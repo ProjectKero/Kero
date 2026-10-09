@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/AnimBlendState.h"
 
 /* One piece of an ACTOR_CODE_GRASS_BURST burst (0x74 bytes): a point and the five points
  * of the small shape drawn around it, the cosines and sines of three turning
@@ -36,7 +37,7 @@ typedef struct GrassBurst {
 
 /* Actor.extraData of ACTOR_CODE_GRASS_BURST. */
 typedef struct GrassBurstExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     GrassBurst burst; /* 0x1C */
 } GrassBurstExtraData;
 

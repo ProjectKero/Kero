@@ -5,12 +5,13 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/KeroVM.h"
+#include "game/AnimBlendState.h"
 
 /* The extra data of a Launch Pad (code 0x3B): it takes hold of the frog,
  * aims it and fires it. Only the fields TickLaunchPad and its helpers
  * use are named. */
 typedef struct LaunchPadExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     Actor *held;            /* 0x1C: the actor it holds */
     Actor *parts[11];       /* 0x20: the gadget's other actors, `partCount` of them */
     s16 partValues[11];     /* 0x4C: copied to each part's extra data when the launch pad takes hold */

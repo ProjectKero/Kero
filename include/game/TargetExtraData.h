@@ -4,12 +4,13 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/KeroVM.h"
+#include "game/AnimBlendState.h"
 
 /* A Target (code 0x2A, Hypnotron and Planet Frosticle): a bullseye whose
  * rings (or boxes) score 30/50/70/100 for the frog that lands in them.
  * Only the fields TickTarget and its idle state touch are named. */
 typedef struct TargetExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     Actor *caught;               /* 0x1C: the player it caught */
     f32 timer;                   /* 0x20 */
     u8 state;                    /* 0x24: 0 waiting, 1 pulling in, 2 let go, 3 wait for the event, 4 reset */

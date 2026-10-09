@@ -4,11 +4,12 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/Actor.h"
+#include "game/AnimBlendState.h"
 
 /* The UFO's tractor beam (code 0x3D, InitUfo's optional third part): a
  * spinning coloured cone under the UFO that fades in, holds and fades out. */
 typedef struct UfoBeamExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     f32 spinA;      /* 0x1C: radians, turns at 30 degrees a second */
     f32 spinB;      /* 0x20: radians, turns at 45 degrees a second */
     u8 state;       /* 0x24: 0 fades in, 1 holds, 2 fades out, 3 is over */

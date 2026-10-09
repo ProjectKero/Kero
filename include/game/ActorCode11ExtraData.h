@@ -4,11 +4,12 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/AnimBlendState.h"
 
 /* The extra data of a code 0x11 actor (made by LinkActorPair, which also makes
  * its code 0x16 partner). Only the fields the pair's code touches are named. */
 typedef struct ActorCode11ExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     Actor *hitter;     /* 0x1C: the level's player, set when the partner is hit */
     u8 state;          /* 0x20: what TickActorCode11 is doing, 0 idle to 4 swinging home */
     u8 pad21;

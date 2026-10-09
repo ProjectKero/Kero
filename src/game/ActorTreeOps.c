@@ -323,7 +323,7 @@ void PoolNodeReleaseHook(u8 *node) {
     switch (actor->type) {
     case 3:
     case 0xC:
-        if (actor->flags & ACTOR_FLAG_MORPH) {
+        if (actor->flags & ACTOR_FLAG_ANIM_BLEND) {
             if (((MotionFrames *) actor->extraData)->vertexBuffer != NULL) {
                 Z_Free(((MotionFrames *) actor->extraData)->vertexBuffer);
                 ((MotionFrames *) actor->extraData)->vertexBuffer = NULL;

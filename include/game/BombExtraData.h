@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/KeroVM.h"
+#include "game/AnimBlendState.h"
 
 struct Actor;
 
@@ -11,7 +12,7 @@ struct Actor;
  * level's player when the player is close, swells and flashes, then lets it
  * go launched. */
 typedef struct BombExtraData {
-    u8 pad00[0x1C];
+    AnimBlendState anim;
     struct Actor *target;   /* 0x1C: the player it has hold of */
     u8 state;               /* 0x20: see TickBomb */
     u8 tevColor;            /* 0x21: how much the actor's TEV color 0 is lit (SetActorExtraDataByteAsTevColor0) */
