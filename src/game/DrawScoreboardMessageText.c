@@ -182,7 +182,7 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
 /**
  * @note Address: 0x800BF0FC
  * @note Size: 0x850
- * @note Match: 86.35% (fuzzy)
+ * @note Match: 87.34% (fuzzy)
  *
  * Real message/scoreboard text-and-quad draw helper, dispatching on
  * `arg0->style` (0-11) to pick which per-style
@@ -206,7 +206,8 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     s32 glyphColor;
     PadTriggerPopupItem *items3;
     s32 barY;
-    PadTriggerPopupItem *items4;
+    s32 lang;
+    char **texts;
     s32 textY;
     PadTriggerPopupItem *items2;
     s32 itemIndex;
@@ -227,17 +228,14 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     DrawNineSliceFrame(&g_scoreboardFrames[arg0->style], 2, arg0->style < 3 ? 0 : -1);
 
-    items4 = arg0->items;
     entryRow = 0;
     entryY = 0x33;
-    while (entryRow < (s32) arg0->itemCount) {
-        u8 entryKind = items4->icon;
+    for (; entryRow < (s32) arg0->itemCount; entryRow++) {
+        u8 entryKind = arg0->items[entryRow].icon;
         if ((s32) entryKind > 0) {
             DrawQuadOffsetXY(&g_scoreboardEntryKindRects[entryKind - 1], 1, 0x2E, entryY);
         }
-        items4 += 1;
         entryY += 0x18;
-        entryRow += 1;
     }
 
     SetFontAtlas(0);
@@ -260,7 +258,9 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawNineSliceTitleOrnaments(3, 0xB, 0x1A, 4, 0x10D, 0xB, 0xF0, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(0x1E6173FF, g_helpPopupTexts5[GetLanguage()][3], 0x12, (f32) (g_scoreboardHelpTextXOffsets[GetLanguage()] + 0x64), 11.0f, 1.0f);
+        lang = GetLanguage();
+        texts = g_helpPopupTexts5[lang];
+        DrawTextGlyphs(0x1E6173FF, texts[3], 0x12, (f32) (g_scoreboardHelpTextXOffsets[lang] + 0x64), 11.0f, 1.0f);
         textX = 0x4D;
         textY = 0x38;
         break;
