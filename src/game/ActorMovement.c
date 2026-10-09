@@ -838,40 +838,15 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep) {
 
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
-/**
- * @note Address: 0x80021B30
- * @note Size: 0x4B8
- * @note Match: 96.88% (fuzzy)
- *
- * Starts an actor on a jump toward `target`. The actor's basis is re-seated
- * on the ground it stands on (the cached ground record, or the nearest node
- * when there is none) and written back only if there is ground at all. The
- * launch angle and speed then follow from the rise over the flat distance,
- * the way a ballistic arc reaches that point: when the flat distance is
- * negligible the angle is the straight-up constant, and a speed below the
- * floor is raised to it. Event 0x1F is fired last.
- *
- * NonMatching: retail lays the no-ground block (seated = 0) after the cached-ground block, ours puts it right after the nearest-node block, and the FPR numbering of the third cross-product temps (f30/f31 against f28/f29) follows from that.
- */
-void StartJumpToFly(Actor *actor, Actor *target) {
-    RenderSlotExtraData *extra = actor->extraData;
-    MotionSweep *part;
-    Vec diff;
-    Vec frame[3];
-    s32 seated;
-
-    extra->supportNode = target;
-    SubVecXZ(&diff, &target->pos, &actor->pos);
-    part = extra->sweep;
-    part->origin = actor->pos;
-    frame[2] = diff;
-
+/* Builds in `frame` the actor's basis re-seated on the ground under it: the
+ * cached ground record's normal, or else the nearest ground node's. Returns
+ * 2 for the cached record, 1 for a ground node and 0 when there is no
+ * ground (`frame` is then partly unset). */
+static inline s32 GroundFrameUnder(Actor *actor, RenderSlotExtraData *extra, Vec *frame) {
     if (extra->contact == NULL) {
         Vec *node = (Vec *) FindNearestNodeAndCacheResult(g_scene->octree, &actor->pos);
 
-        if (node == NULL) {
-            seated = 0;
-        } else {
+        if (node != NULL) {
             CrossVec(node, &actor->rot[2], &frame[0]);
             if (NormalizeVec3(&frame[0]) < 1e-07f) {
                 CrossVec(node, &actor->rot[1], &frame[0]);
@@ -880,7 +855,7 @@ void StartJumpToFly(Actor *actor, Actor *target) {
             CrossVec(&frame[0], node, &frame[2]);
             NormalizeVec3(&frame[2]);
             frame[1] = *node;
-            seated = 1;
+            return 1;
         }
     } else {
         frame[1] = extra->contact->rot[1];
@@ -891,9 +866,37 @@ void StartJumpToFly(Actor *actor, Actor *target) {
         }
         CrossVec(&frame[0], &frame[1], &frame[2]);
         NormalizeVec3(&frame[2]);
-        seated = 2;
+        return 2;
     }
-    if (seated != 0) {
+    return 0;
+}
+
+/**
+ * @note Address: 0x80021B30
+ * @note Size: 0x4B8
+ * @note Match: 100% (fuzzy)
+ *
+ * Starts an actor on a jump toward `target`. The actor's basis is re-seated
+ * on the ground it stands on (the cached ground record, or the nearest node
+ * when there is none) and written back only if there is ground at all. The
+ * launch angle and speed then follow from the rise over the flat distance,
+ * the way a ballistic arc reaches that point: when the flat distance is
+ * negligible the angle is the straight-up constant, and a speed below the
+ * floor is raised to it. Event 0x1F is fired last.
+ */
+void StartJumpToFly(Actor *actor, Actor *target) {
+    RenderSlotExtraData *extra = actor->extraData;
+    MotionSweep *part;
+    Vec diff;
+    Vec frame[3];
+
+    extra->supportNode = target;
+    part = extra->sweep;
+    SubVecXZ(&diff, &target->pos, &actor->pos);
+    part->origin = actor->pos;
+    frame[2] = diff;
+
+    if (GroundFrameUnder(actor, extra, frame) != 0) {
         actor->rot[0] = frame[0];
         actor->rot[1] = frame[1];
         actor->rot[2] = frame[2];
