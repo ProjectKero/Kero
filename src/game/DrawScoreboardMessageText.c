@@ -21,8 +21,6 @@
 #include "game/MathConstants.h"
 
 
-extern void *g_scoreboardInfoTexts[]; /* per-language pointer table, real shape unconfirmed */
-
 /* The scoreboard message frame per style (DrawNineSliceFrame). */
 ScreenRect g_scoreboardFrames[12] = {
     { 0, 0, 232, 120 },
@@ -182,39 +180,29 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
 /**
  * @note Address: 0x800BF0FC
  * @note Size: 0x850
- * @note Match: 87.34% (fuzzy)
+ * @note Match: 91.52% (fuzzy)
  *
- * Real message/scoreboard text-and-quad draw helper, dispatching on
- * `arg0->style` (0-11) to pick which per-style
- * caption text/glyph-position table entry (from `g_scoreboardFrames`'s own
- * data blob) and localized string (`g_scoreboardTitleTexts`/`g_helpPopupTexts5`/
- * `g_scoreboardInfoTexts`/`g_scoreboardStyleTexts`, indexed by `GetLanguage`) to draw,
- * then walks `arg0->items` drawing each one's own
- * glyph text (`DrawTextGlyphs`) and, for styles 3-9, an extra highlight
- * quad row gated by `g_currentSaveSlot`'s own +0xC0/+0xC4 bitmask
- * (each item's id selects which bit). Confirmed via
- * m2c (build/GKREB2/asm/auto_01_800BF0A8_text.s +
- * game/sweep_data/sweep_data_8024B138.c's own jump-table data) - no
- * paired-single content, zero M2C_ERROR spots. `DrawTextGlyphs`'s 3rd
- * `size` argument (always the literal 0x12 here) is a confirmed-dead
- * parameter per that function's own doc comment, dropped here to match
- * its real 5-arg signature. NonMatching first pass - `g_scoreboardFrames`'s
- * own data blob kept as raw offset casts, not independently confirmed.
+ * The help popup's draw function (its callback's op 3, `arg1` being the
+ * popup's texture). Draws the frame for `arg0->style` and each item's
+ * icon, then the per-style caption (localized by GetLanguage) with its
+ * title ornaments, then each item's text, in disabledColor when the item
+ * is disabled and textColor otherwise. Styles 3-9 also get the highlight
+ * bar behind the highlighted item, and styles 6-9 a marker per item that
+ * shows whether that item's id is set in the save slot's
+ * fuvObjectsShown mask. Returns 1 (drawn).
+ *
+ * NonMatching: each DrawTextGlyphs call loads its text argument before
+ * the float arguments, where retail loads it last; plus register numbering.
  */
 s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     AlignedMtx44 mtx;
-    s32 glyphColor;
-    PadTriggerPopupItem *items3;
-    s32 barY;
     s32 lang;
     char **texts;
     s32 textY;
-    PadTriggerPopupItem *items2;
     s32 itemIndex;
     s32 textX;
     s32 entryRow;
     s32 barIndex;
-    s32 entryY;
     u8 style2;
     s32 highlightedItem;
 
@@ -228,14 +216,11 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     DrawNineSliceFrame(&g_scoreboardFrames[arg0->style], 2, arg0->style < 3 ? 0 : -1);
 
-    entryRow = 0;
-    entryY = 0x33;
-    for (; entryRow < (s32) arg0->itemCount; entryRow++) {
+    for (entryRow = 0; entryRow < (s32) arg0->itemCount; entryRow++) {
         u8 entryKind = arg0->items[entryRow].icon;
         if ((s32) entryKind > 0) {
-            DrawQuadOffsetXY(&g_scoreboardEntryKindRects[entryKind - 1], 1, 0x2E, entryY);
+            DrawQuadOffsetXY(&g_scoreboardEntryKindRects[entryKind - 1], 1, 0x2E, entryRow * 0x18 + 0x33);
         }
-        entryY += 0x18;
     }
 
     SetFontAtlas(0);
@@ -258,9 +243,8 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawNineSliceTitleOrnaments(3, 0xB, 0x1A, 4, 0x10D, 0xB, 0xF0, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        lang = GetLanguage();
-        texts = g_helpPopupTexts5[lang];
-        DrawTextGlyphs(0x1E6173FF, texts[3], 0x12, (f32) (g_scoreboardHelpTextXOffsets[lang] + 0x64), 11.0f, 1.0f);
+        texts = g_helpPopupTexts5[GetLanguage()];
+        DrawTextGlyphs(0x1E6173FF, texts[3], 0x12, (f32) (g_scoreboardHelpTextXOffsets[GetLanguage()] + 0x64), 11.0f, 1.0f);
         textX = 0x4D;
         textY = 0x38;
         break;
@@ -296,7 +280,8 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawQuadOffsetXY(&g_scoreboardEntryKindRects[1], 1, 0x116, 0x2E);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) g_scoreboardInfoTexts[GetLanguage()], 0x12, (f32) (g_scoreboardInfoTextXOffsets[GetLanguage()] + 0x80), 11.0f, 1.0f);
+        lang = GetLanguage();
+        DrawTextGlyphs(0x1E6173FF, g_scoreboardInfoTexts[lang], 0x12, (f32) (g_scoreboardInfoTextXOffsets[GetLanguage()] + 0x80), 11.0f, 1.0f);
         textX = 0x1F;
         textY = 0x30;
         break;
@@ -308,22 +293,13 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         break;
     }
 
-    items3 = arg0->items;
     highlightedItem = -1;
-    itemIndex = 0;
-    while (itemIndex < (s32) arg0->itemCount) {
-        if (items3->flags & 1) {
-            glyphColor = arg0->disabledColor;
-        } else {
-            glyphColor = arg0->textColor;
-        }
-        DrawTextGlyphs((u32) glyphColor, items3->text, 0x12, (f32) textX, (f32) textY, 1.0f);
-        if (items3->flags & 8) {
+    for (itemIndex = 0; itemIndex < (s32) arg0->itemCount; itemIndex++) {
+        DrawTextGlyphs((arg0->items[itemIndex].flags & PAD_TRIGGER_POPUP_ITEM_DISABLED) ? arg0->disabledColor : arg0->textColor,
+                       arg0->items[itemIndex].text, 0x12, (f32) textX, (f32) (textY + itemIndex * 0x18), 1.0f);
+        if (arg0->items[itemIndex].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
             highlightedItem = itemIndex;
         }
-        items3 += 1;
-        textY += 0x18;
-        itemIndex += 1;
     }
 
     ClearVtxDesc(0);
@@ -343,18 +319,12 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
             DrawQuadOffsetY(&g_scoreboardRowRects[0], 1, highlightedItem * 0x18);
         }
         if (arg0->style >= 6U) {
-            barIndex = 0;
-            items2 = arg0->items;
-            barY = 0;
-            while (barIndex < (s32) arg0->itemCount) {
-                if (g_currentSaveSlot->fuvObjectsShown & ((u64) 1 << items2->id)) {
-                    DrawQuadOffsetY(&g_scoreboardRowRects[3], 1, barY);
+            for (barIndex = 0; barIndex < (s32) arg0->itemCount; barIndex++) {
+                if (g_currentSaveSlot->fuvObjectsShown & ((u64) 1 << arg0->items[barIndex].id)) {
+                    DrawQuadOffsetY(&g_scoreboardRowRects[3], 1, barIndex * 0x18);
                 } else {
-                    DrawQuadOffsetY(&g_scoreboardRowRects[4], 1, barY);
+                    DrawQuadOffsetY(&g_scoreboardRowRects[4], 1, barIndex * 0x18);
                 }
-                items2 += 1;
-                barY += 0x18;
-                barIndex += 1;
             }
         }
     }

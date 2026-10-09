@@ -58,6 +58,9 @@ extern char *g_levelMessageFormats[18];
 /* The scoreboard caption in each language. */
 extern char *g_scoreboardTitleTexts[6];
 
+/* The scoreboard's "Information" caption in each language. */
+extern char *g_scoreboardInfoTexts[6];
+
 /* The sound options' two help lines per row (stereo/mono, BGM, SE,
  * rumble), per language; NULL where there is no second line. */
 extern char *g_optionsHelpTextEn[4][2];

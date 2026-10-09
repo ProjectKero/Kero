@@ -1340,7 +1340,7 @@ char *g_yesNoIt[2] = { "   S\354 ", "  No" };
 
 char *g_wantChoiceJp[2] = { "\x82\xD9\x82\xB5\x82\xA2" /* ほしい */, "\x82\xA2\x82\xE7\x82\xC8\x82\xA2" /* いらない */ };
 
-void *g_scoreboardInfoTexts[6] = {
+char *g_scoreboardInfoTexts[6] = {
     "\x82\xA8\x82\xB5\x82\xE7\x82\xB9" /* おしらせ */,
     "Information",
     "Informaci\363n",
