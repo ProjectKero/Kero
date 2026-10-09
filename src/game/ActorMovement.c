@@ -1147,7 +1147,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 /**
  * @note Address: 0x80020F78
  * @note Size: 0x6A8
- * @note Match: 96.35% (fuzzy)
+ * @note Match: 96.49% (fuzzy)
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateThrowTrajectoryMovementState without the entry sound. Past the threshold it
@@ -1258,7 +1258,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 96.92% (fuzzy)
+ * @note Match: 97.06% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState (same "follow a trajectory of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -1409,7 +1409,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 98.09% (fuzzy)
+ * @note Match: 98.22% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a trajectory of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -1553,7 +1553,7 @@ void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 /**
  * @note Address: 0x8001FA6C
  * @note Size: 0x6C8
- * @note Match: 95.96% (fuzzy)
+ * @note Match: 96.09% (fuzzy)
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (0x14A/0x14B,
@@ -1667,7 +1667,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 96.46% (fuzzy)
+ * @note Match: 96.63% (fuzzy)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -2174,7 +2174,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 98.43% (fuzzy)
+ * @note Match: 98.50% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -3461,7 +3461,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 98.20% (fuzzy)
+ * @note Match: 98.29% (fuzzy)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -3826,7 +3826,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 96.87% (fuzzy)
+ * @note Match: 97.01% (fuzzy)
  *
  * The movement state that walks the trajectory towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
@@ -4092,7 +4092,7 @@ s32 CommitSwingHitReaction(Actor *actor, RenderSlotExtraData *obj, f32 farg0) {
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 99.66% (fuzzy)
+ * @note Match: 99.74% (fuzzy)
  *
  * The movement state of a ball dropping into the hole. On its first frame
  * (flag 0x800) it zeroes the slide and walk velocities, sets gravity, and in
@@ -4341,7 +4341,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 /**
  * @note Address: 0x80016468
  * @note Size: 0x674
- * @note Match: 96.31% (fuzzy)
+ * @note Match: 96.45% (fuzzy)
  *
  * The movement state that follows the trajectory while the frame counter
  * (obj->0xB8) is past 0x1D2, a sibling of UpdateLaunchTrajectoryMovementState.
@@ -5083,7 +5083,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 96.70% (fuzzy)
+ * @note Match: 96.77% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
