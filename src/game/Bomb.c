@@ -173,7 +173,7 @@ void TickBomb(Scene *scene, Actor *actor) {
                 extra->event = NULL;
             }
         } else {
-            extra->timer = extra->timer + scene->frameDt;
+            extra->timer += scene->frameDt;
             if (extra->timer >= 3.0f) {
                 extra->state = 3;
                 extra->timer = 0.0f;

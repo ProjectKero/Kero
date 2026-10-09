@@ -1053,10 +1053,10 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
             }
         }
         ctx->sfxEmitter = SpawnSfxEmitterActor(0x18F, ctx->characterParts[0][0], 100.0f);
-        ctx->phaseStep = ctx->phaseStep + 1;
+        ctx->phaseStep += 1;
     }
 
-    ctx->timer = ctx->timer + dt;
+    ctx->timer += dt;
     if (ctx->timer >= 0.5f) {
         ctx->timer = ctx->timer - 0.5f;
         if (ctx->rollColumn < 6) {
@@ -1066,7 +1066,7 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
                 digit->roll = 0.0f;
                 digit->cur = digit->from;
             }
-            ctx->rollColumn = ctx->rollColumn + 1;
+            ctx->rollColumn += 1;
             for (p = 0; p < g_levelTransitionParams.playerCount; p++) {
                 ctx->prevBonusDigits[p][ctx->rollColumn] = ctx->bonusDigits[p][ctx->rollColumn];
             }
@@ -1135,10 +1135,10 @@ s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt)
         }
         ctx->sfxEmitter = SpawnSfxEmitterActor(0x18F, ctx->characterParts[0][0], 100.0f);
         ctx->timer = 0.0f;
-        ctx->phaseStep = ctx->phaseStep + 1;
+        ctx->phaseStep += 1;
     }
 
-    ctx->timer = ctx->timer + dt;
+    ctx->timer += dt;
     if (ctx->timer >= 1.5f) {
         ctx->timer = 1.5f;
     }
@@ -1237,10 +1237,10 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
         }
         PlayUISound(0x189);
         ctx->sfxEmitter = SpawnSfxEmitterActor(0x18F, ctx->characterParts[0][0], 100.0f);
-        ctx->phaseStep = ctx->phaseStep + 1;
+        ctx->phaseStep += 1;
     }
 
-    ctx->timer = ctx->timer + dt;
+    ctx->timer += dt;
     if (ctx->timer >= 1.5f) {
         ctx->timer = 1.5f;
     }
@@ -1274,7 +1274,7 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
                             cur -= 10;
                         }
                         digit->cur = cur;
-                        cur = cur + 1;
+                        cur += 1;
                         if (cur > 9) {
                             cur -= 10;
                         }
@@ -1284,7 +1284,7 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
                             cur = 0xFF;
                         }
                         digit->cur = cur;
-                        cur = cur + 1;
+                        cur += 1;
                         if (cur > 9) {
                             cur = 0xFF;
                         }
@@ -1343,7 +1343,7 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
                 break;
             }
         }
-        ctx->phaseStep = ctx->phaseStep + 1;
+        ctx->phaseStep += 1;
         break;
     case 1:
         break;
@@ -1364,7 +1364,7 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
             ctx->popup->openness = 1.0f;
         }
         ctx->timer = 0.0f;
-        ctx->phaseStep = ctx->phaseStep + 2;
+        ctx->phaseStep += 2;
         ctx->winner = -2;
         break;
     case 4:
@@ -1373,7 +1373,7 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
             ctx->popupActive = 1;
         } else {
             ctx->popupActive = 0;
-            ctx->timer = ctx->timer + dt;
+            ctx->timer += dt;
             if (ctx->timer >= 25.132742f) {
                 ctx->timer = ctx->timer - 25.132742f;
             }

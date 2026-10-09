@@ -81,9 +81,9 @@ void TickSwitch(Scene *scene, Actor *actor) {
     case 0:
         break;
     case 1:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= 0.15f) {
-            g_switchList.mode = g_switchList.mode + 1;
+            g_switchList.mode += 1;
             g_switchList.mode = g_switchList.mode & 1;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 if (g_switchList.mode != 0) {
@@ -106,7 +106,7 @@ void TickSwitch(Scene *scene, Actor *actor) {
         extra->rod->pos.y = extra->platform->pos.y;
         break;
     case 2:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= 0.15f) {
             extra->platform->pos.y = extra->baseY;
             extra->rod->pos.y = 0.02f + extra->baseY;

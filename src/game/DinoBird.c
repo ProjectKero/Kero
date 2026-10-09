@@ -208,7 +208,7 @@ void AppendDinoBirdPathPoint(s32 a, Vec *b, f32 c) {
         }
     }
 
-    extraData->pointCount = extraData->pointCount + 1;
+    extraData->pointCount += 1;
 }
 
 /**
@@ -244,7 +244,7 @@ void AppendDinoBirdSecondPathPoint(s32 a, Vec *b, f32 c) {
         extraData->lengths2[idx] = c + extraData->lengths2[idx - 1];
     }
 
-    extraData->pointCount2 = extraData->pointCount2 + 1;
+    extraData->pointCount2 += 1;
 }
 
 /**
@@ -286,6 +286,7 @@ void AddDinoBirdBonusBubble(Actor *actor, s32 value) {
 /**
  * @note Address: 0x800497D4
  * @note Size: 0x5AC
+ * @note Match: 97.75% (fuzzy)
  *
  * The Dino-Bird's catching state. It waits for the level player,
  * standing (pose 6) and not in state 0x80, with a rise of at least 0.03f
@@ -315,7 +316,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
     Vec delta;
     Vec *rot;
 
-    ctx->time = ctx->time + scene->frameDt;
+    ctx->time += scene->frameDt;
     self = actor->extraData;
     caught = CatchLevelPlayer(self);
     if (caught) {
@@ -377,7 +378,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
     count = ctx->countB;
     if (ctx->segment >= 0) {
         while (time > ctx->splineB.knots[ctx->segment + 1]) {
-            ctx->segment = ctx->segment + 1;
+            ctx->segment += 1;
             if (ctx->segment >= count) {
                 ctx->segment = 0;
                 time -= ctx->splineB.knots[count];
@@ -388,7 +389,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
         } else {
             t = (time - ctx->splineB.knots[ctx->segment]) / (ctx->splineB.knots[ctx->segment + 1] - ctx->splineB.knots[ctx->segment]);
         }
-        t = t + (f32) ctx->segment;
+        t += (f32) ctx->segment;
     }
     EvaluateLoopingCatmullRomSpline(ctx->countB, ctx->splineB.points, &spline, t);
     ctx->carrier->pos.x = spline.x;
@@ -486,6 +487,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
 /**
  * @note Address: 0x80048FF4
  * @note Size: 0x4B0
+ * @note Match: 96.92% (fuzzy)
  *
  * The other state handler of the Dino-Bird: while it has a rider and
  * the course has a hazard event slot, it counts 2.0f seconds at a time
@@ -510,9 +512,9 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
     Vec span;
     Vec delta;
 
-    ctx->time = ctx->time + scene->frameDt;
+    ctx->time += scene->frameDt;
     if (rider != NULL && g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        ctx->eventTimer = ctx->eventTimer + scene->frameDt;
+        ctx->eventTimer += scene->frameDt;
         if (ctx->eventTimer >= 2.0f) {
             StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 4, 0);
             ctx->eventTimer = ctx->eventTimer - 2.0f;
@@ -522,7 +524,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
     count = ctx->countA;
     if (ctx->segment >= 0) {
         while (time > ctx->splineA.knots[ctx->segment + 1]) {
-            ctx->segment = ctx->segment + 1;
+            ctx->segment += 1;
             if (ctx->segment >= count) {
                 ctx->segment = 0;
                 time -= ctx->splineA.knots[count];
@@ -533,7 +535,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
         } else {
             t = (time - ctx->splineA.knots[ctx->segment]) / (ctx->splineA.knots[ctx->segment + 1] - ctx->splineA.knots[ctx->segment]);
         }
-        t = t + (f32) ctx->segment;
+        t += (f32) ctx->segment;
     }
     if (ctx->segment > ctx->lastSegment) {
         SwitchAnimChannel(ctx->carrier, 3);
@@ -576,6 +578,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
 /**
  * @note Address: 0x80048AF0
  * @note Size: 0x504
+ * @note Match: 97.90% (fuzzy)
  *
  * A state handler (returns 1 when the state is over) of a gadget that carries
  * an actor along a looping spline. It advances the spline time; when the
@@ -600,7 +603,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
     Vec delta;
     Vec *rot;
 
-    ctx->time = ctx->time + scene->frameDt;
+    ctx->time += scene->frameDt;
     if (owner->flags & 0x80000000) {
         owner->flags &= ~0x40000000;
         owner->unkC0 = 2;
@@ -642,7 +645,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
     count = ctx->countA;
     if (ctx->segment >= 0) {
         while (time > ctx->splineA.knots[ctx->segment + 1]) {
-            ctx->segment = ctx->segment + 1;
+            ctx->segment += 1;
             if (ctx->segment >= count) {
                 ctx->segment = 0;
                 time -= ctx->splineA.knots[count];
@@ -653,7 +656,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
         } else {
             t = (time - ctx->splineA.knots[ctx->segment]) / (ctx->splineA.knots[ctx->segment + 1] - ctx->splineA.knots[ctx->segment]);
         }
-        t = t + (f32) ctx->segment;
+        t += (f32) ctx->segment;
     }
     EvaluateLoopingCatmullRomSpline(ctx->countA, ctx->splineA.points, &spline, t);
     ctx->carrier->pos.x = spline.x;
@@ -675,7 +678,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
 /**
  * @note Address: 0x8004869C
  * @note Size: 0x454
- * @note Match: 94.79% (fuzzy)
+ * @note Match: 95.23% (fuzzy)
  *
  * Tick callback of a Dino-Bird (actor code 0x0D, Bottle Cap #22), which carries an actor along a
  * looping spline; its extra data is the DinoBirdExtraData the state
@@ -729,12 +732,12 @@ void TickDinoBird(Scene *scene, Actor *actor) {
         break;
     case 6:
         wrapped = 0;
-        ctx->time = ctx->time + scene->frameDt;
+        ctx->time += scene->frameDt;
         time = ctx->time;
         count = ctx->countA - 2;
         if (ctx->segment >= 0) {
             while (time > ctx->splineA.knots[ctx->segment + 1]) {
-                ctx->segment = ctx->segment + 1;
+                ctx->segment += 1;
                 if (ctx->segment >= count) {
                     ctx->segment = 0;
                     wrapped = 1;
@@ -746,7 +749,7 @@ void TickDinoBird(Scene *scene, Actor *actor) {
             } else {
                 t = (time - ctx->splineA.knots[ctx->segment]) / (ctx->splineA.knots[ctx->segment + 1] - ctx->splineA.knots[ctx->segment]);
             }
-            t = t + (f32) ctx->segment;
+            t += (f32) ctx->segment;
         }
         if (wrapped) {
             ctx->rider = NULL;
@@ -848,7 +851,7 @@ void UpdateSceneViewPathFollow(SceneView *view, f32 dt) {
                 } else {
                     u = (t - path->keyTimes[i - 1]) / (path->keyTimes[i] - path->keyTimes[i - 1]);
                 }
-                u = u + (f32) i;
+                u += (f32) i;
             }
             EvaluateLoopingCatmullRomSpline(count, path->points, &spot, u);
             view->eyeGoal = spot;

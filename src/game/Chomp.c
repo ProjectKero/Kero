@@ -46,7 +46,7 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor) {
     ChompExtraData *extra = actor->extraData;
     s32 i;
 
-    extra->timer = extra->timer + scene->frameDt;
+    extra->timer += scene->frameDt;
     if (extra->timer >= g_timedEventPhaseLogs.durations[1]) {
         if (extra->flags & 2) {
             extra->timer = 0.0f;
@@ -145,7 +145,7 @@ void SetChompLaunch(void *actor, s32 a, s32 b, f32 c) {
 /**
  * @note Address: 0x8005A46C
  * @note Size: 0x7A4
- * @note Match: 98.71% (fuzzy)
+ * @note Match: 98.73% (fuzzy)
  *
  * Tick of Chomp (actor code 0x1E, InitChomp; Bottle Cap #27), a launcher with a state machine
  * over the phase logs. 0: after a rest of 1.0f seconds it takes hold
@@ -174,7 +174,7 @@ void TickChomp(Scene *scene, Actor *actor) {
             Actor *player;
 
             if (extra->timer < 1.0f) {
-                extra->timer = extra->timer + scene->frameDt;
+                extra->timer += scene->frameDt;
                 return;
             }
             player = g_levelData->player;
@@ -213,7 +213,7 @@ void TickChomp(Scene *scene, Actor *actor) {
         case 1: {
             s32 i;
 
-            extra->timer = extra->timer + scene->frameDt;
+            extra->timer += scene->frameDt;
             if (extra->timer >= g_timedEventPhaseLogs.durations[0]) {
                 extra->timer = 0.0f;
                 extra->state = 2;
@@ -238,7 +238,7 @@ void TickChomp(Scene *scene, Actor *actor) {
         case 3: {
             s32 i;
 
-            extra->timer = extra->timer + scene->frameDt;
+            extra->timer += scene->frameDt;
             if (extra->timer >= g_timedEventPhaseLogs.durations[2]) {
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
@@ -267,7 +267,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 s32 jitter;
 
                 player->pos = actor->pos;
-                extra->carried->pos.y = extra->carried->pos.y + 3.86f;
+                extra->carried->pos.y += 3.86f;
                 launchDir = g_unitAxes[2];
                 reach = CalcProjectileSpeed(1.2f * g_chompGrabRadius, -45.0f, part->gravityScale);
                 spread = extra->maxSpeed - reach;
@@ -292,7 +292,7 @@ void TickChomp(Scene *scene, Actor *actor) {
             break;
         }
         case 4:
-            extra->timer = extra->timer + scene->frameDt;
+            extra->timer += scene->frameDt;
             if (extra->timer >= 1.0f) {
                 extra->timer = 0.0f;
                 extra->state = 5;

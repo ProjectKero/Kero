@@ -54,7 +54,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
     Vec delta;
     f32 t;
 
-    extra->timer = extra->timer + scene->frameDt;
+    extra->timer += scene->frameDt;
     if (extra->timer >= extra->duration) {
         extra->timer = 0.0f;
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
@@ -257,7 +257,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
         return;
     case 2:
         rider = extra->rider;
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= extra->settleDuration) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartKeroEvent(g_scene->vm, actor->unk18, actor, 2);
@@ -312,7 +312,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
             extra->flags &= 0xFFFE;
             extra->rider = NULL;
         }
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         remaining = 3.0f - extra->timer;
         if (remaining <= 0.0f) {
             extra->timer = 0.0f;
@@ -327,7 +327,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
         return;
     }
     case 5:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= 1.5f) {
             actor->rot[0].x = extra->baseRot[0].x;
             actor->rot[0].y = extra->baseRot[0].y;

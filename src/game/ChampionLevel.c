@@ -662,7 +662,7 @@ static inline void UpdateLevelPadTriggerPopups(LevelData *level) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 99.66% (fuzzy)
+ * @note Match: 99.87% (fuzzy)
  *
  * Champion mode's game-state update. For each elapsed frame it refreshes
  * the four pads (pad 0 reuses the frame's g_padStatus on the first
@@ -729,7 +729,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                         f32 t = level->field384 - 0.02f;
                         level->field384 = t;
                         if (t < 0.0f) {
-                            level->field384 = level->field384 + 1.0f;
+                            level->field384 += 1.0f;
                         }
                     }
 
@@ -2909,7 +2909,7 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     case 2:
     case 3:
-        level->field77C = level->field77C + dt;
+        level->field77C += dt;
         break;
 
     case 4:
@@ -3128,16 +3128,16 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
 
         level->finishOrder[level->finishedCount] = level->activePlayer;
         level->playerStates[level->activePlayer].finished = TRUE;
-        level->finishedCount = level->finishedCount + 1;
+        level->finishedCount += 1;
         arg0->field778 = 4;
         SetTextBannerAnim(arg0->banner, 4, 0);
         arg0->phaseTime = 0.0f;
-        arg0->phaseStep = arg0->phaseStep + 1;
+        arg0->phaseStep += 1;
     } else if (arg0->phaseStep == 1) {
-        arg0->phaseTime = arg0->phaseTime + dt;
+        arg0->phaseTime += dt;
         if (arg0->phaseTime >= 0.5f) {
             PlayUISound(0x174);
-            arg0->phaseStep = arg0->phaseStep + 1;
+            arg0->phaseStep += 1;
         }
     }
 
@@ -3622,7 +3622,7 @@ void RecordPlayerTurn(void) {
 
     level->finishOrder[level->finishedCount] = level->activePlayer;
     level->playerStates[level->activePlayer].finished = TRUE;
-    level->finishedCount = level->finishedCount + 1;
+    level->finishedCount += 1;
 }
 
 /**
@@ -4149,7 +4149,7 @@ void AddPlayerSlotFloatDelta(s32 index, f32 delta) {
         return;
     }
 
-    player->distances[index] = player->distances[index] + delta;
+    player->distances[index] += delta;
 }
 
 /**

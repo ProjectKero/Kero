@@ -182,7 +182,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
         break;
     }
     case 1:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= 4.0f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 4);
@@ -219,7 +219,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
     case 2: {
         Actor *held = extra->held;
 
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->flags & 2) {
             if (extra->event != NULL) {
                 if (extra->event->waitFlags & 0x80) {
@@ -370,7 +370,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
     case 0: {
         f32 t;
 
-        extra->unk1C = extra->unk1C + scene->frameDt;
+        extra->unk1C += scene->frameDt;
         if (extra->unk1C >= extra->v[2]) {
             if (extra->linked != NULL) {
                 extra->linked->flags |= 0x20000040;
@@ -393,7 +393,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
         break;
     }
     case 1:
-        extra->unk1C = extra->unk1C + scene->frameDt;
+        extra->unk1C += scene->frameDt;
         if (extra->unk1C >= extra->v[3]) {
             extra->unk1C = 0.0f;
             extra->unk24 = 2;
@@ -405,7 +405,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
     case 2: {
         f32 t;
 
-        extra->unk1C = extra->unk1C + scene->frameDt;
+        extra->unk1C += scene->frameDt;
         if (extra->unk1C >= extra->v[4]) {
             extra->unk1C = 0.0f;
             extra->unk24 = 3;
@@ -426,16 +426,16 @@ void TickExplosion(Scene *scene, Actor *actor) {
     if (extra->linked != NULL) {
         f32 pulse;
 
-        extra->unkCC = extra->unkCC + scene->frameDt;
+        extra->unkCC += scene->frameDt;
         pulse = SinPoly(3.1415927f * (extra->unkCC / (extra->v[4] + (extra->v[2] + extra->v[3]))) * 0.5f);
         extra->unkC4 = pulse * -0.48f + 0.5f;
         extra->unkC8 = 1.5f * extra->owner->scale.x * pulse + extra->owner->scale.x;
     }
-    extra->jitterTime = extra->jitterTime + scene->frameDt;
+    extra->jitterTime += scene->frameDt;
     Mtx44Identity(extra->mtx);
     extra->mtx[2][1] = SplitFloatToFloat(&extra->mtx[2][1], extra->jitterTime);
     if (extra->scrollTicks++ >= 3) {
-        extra->flip = extra->flip + 1;
+        extra->flip += 1;
         extra->flip = extra->flip & 1;
         extra->scrollTicks = 0;
     }

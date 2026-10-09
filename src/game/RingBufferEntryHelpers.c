@@ -20,7 +20,7 @@ void AppendTimedPoint(s32 a, Vec *b, f32 c) {
     sub->pathA[sub->countA].z = b->z;
     sub->timesA[sub->countA] = c;
 
-    sub->countA = sub->countA + 1;
+    sub->countA += 1;
 }
 
 /**
@@ -40,7 +40,7 @@ void AppendSecondTimedPoint(s32 a, Vec *b, f32 c) {
     sub->pathB[sub->countB].z = b->z;
     sub->timesB[sub->countB - 1] = c; /* retail: 0x1D4 + countB * 4, the time of the segment ending at this point */
 
-    sub->countB = sub->countB + 1;
+    sub->countB += 1;
 }
 
 /**

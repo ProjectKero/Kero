@@ -41,7 +41,7 @@ void StartSceneViewShake(SceneView *view, s32 tag, f32 rightAmp, f32 upAmp, f32 
 /**
  * @note Address: 0x80083CC0
  * @note Size: 0x198
- * @note Match: 99.71% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Camera mode 12 (entry 12 of the status table): looks at the look target
  * from the fixed eye in unk350, moved along the camera's right and up axes
@@ -66,7 +66,7 @@ void UpdateSceneViewShake(SceneView *view, f32 dt) {
         if (0.0f == view->shakeDuration) {
             fade = 1.0f;
         } else {
-            view->shakeElapsed = view->shakeElapsed + dt;
+            view->shakeElapsed += dt;
             if (view->shakeDuration < 0.0) {
                 fade = view->shakeElapsed / fabsf(view->shakeDuration);
             } else {
@@ -150,7 +150,7 @@ void UpdateSceneViewBlendOrbit(SceneView *view, f32 dt) {
 
     if (target != NULL) {
         if (view->blendTime < view->blendDuration) {
-            view->blendTime = view->blendTime + dt;
+            view->blendTime += dt;
             LerpVec3(&mid, &view->blendTo, &view->blendFrom, CosPoly(1.5707964f * (view->blendTime / view->blendDuration)));
             SubVec(&w, &view->camera.eye, &mid);
             SubVec(&step, &view->lookTargetStart, &mid);
@@ -297,7 +297,7 @@ void UpdateSceneViewDuel(SceneView *view, f32 dt) {
         view->camera.eye = p;
     }
     LerpVec3(&goal, &target->pos, &partner->pos, view->duelBlend);
-    goal.y = goal.y + view->duelLift;
+    goal.y += view->duelLift;
     SubVec(&w, &goal, &view->lookTarget);
     speed = kSceneViewCatchUpRate * 0.5f * NormalizeVec3(&w);
     catchUp = speed * dt;

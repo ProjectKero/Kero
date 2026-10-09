@@ -269,7 +269,7 @@ s32 IsModelAnimPastMarker(Actor *actor) {
 /**
  * @note Address: 0x8001071C
  * @note Size: 0x470
- * @note Match: 96.12% (fuzzy)
+ * @note Match: 96.57% (fuzzy)
  *
  * The per-frame step of a render-slot character that walks (UpdateModelActor
  * subtypes 1 and 14), by the pose in its extra data. Pose 0 swaps between the
@@ -348,7 +348,7 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
             Vec *playerPos = &g_levelData->playerStates[g_levelData->activePlayer].frog->pos;
 
             ComputeNormalizedDelta(&toward, playerPos, &g_scene->activeView->camera.eye);
-            toward.y = toward.y + 0.5f;
+            toward.y += 0.5f;
             ScaleAddVec(&toward, &toward, 0.5f, playerPos);
             extra->flags |= 0x10;
             if (actor->subtype != 14) {

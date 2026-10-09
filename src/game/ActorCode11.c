@@ -153,7 +153,7 @@ void TickActorCode11(Scene *scene, Actor *actor) {
         f32 t;
         f32 ease;
 
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         t = extra->timer / g_actorCode11Config.unk10;
         if (t >= 1.0f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
@@ -178,7 +178,7 @@ void TickActorCode11(Scene *scene, Actor *actor) {
         return;
     }
     case 2:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= 0.3f) {
             extra->timer = 0.0f;
             extra->state = 3;
@@ -191,7 +191,7 @@ void TickActorCode11(Scene *scene, Actor *actor) {
         f32 t;
         f32 ease;
 
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         t = extra->timer / g_actorCode11Config.unk14;
         hitter = g_levelData->player;
         if (t > 0.6 && hitter != NULL) {
@@ -220,7 +220,7 @@ void TickActorCode11(Scene *scene, Actor *actor) {
     case 4: {
         f32 t;
 
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         t = extra->timer / g_actorCode11Config.unk18;
         if (t >= 1.0f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {

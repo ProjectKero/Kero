@@ -57,7 +57,7 @@ void TickBubblePost(void *a, Actor *self) {
     }
     case 2: {
         self->flags &= ~ACTOR_FLAG_SOLID;
-        extra->timer = extra->timer + ((Scene *) a)->frameDt;
+        extra->timer += ((Scene *) a)->frameDt;
 
         if (extra->timer >= 1.5f) {
             u32 flags;

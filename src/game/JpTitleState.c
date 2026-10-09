@@ -332,7 +332,7 @@ void UpdateJpTitleState(s32 elapsedFrames) {
     for (i = 0; i < elapsedFrames; i++) {
         s32 newState;
 
-        blob->wrapCounter = blob->wrapCounter + 1;
+        blob->wrapCounter += 1;
         if (blob->wrapCounter >= 0x780) {
             blob->wrapCounter = 0;
         }
@@ -541,7 +541,7 @@ s32 UpdateJpTitleMoviePhase(void *ctx_, PadSlot *pad, f32 dt) {
                 PlayMovie(ctx->movie);
             }
         }
-        ctx->step = ctx->step + 1;
+        ctx->step += 1;
         break;
     case 2:
         UpdateMovieState(ctx->movie, dt);

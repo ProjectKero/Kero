@@ -101,7 +101,7 @@ Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch) {
 /**
  * @note Address: 0x8008EA04
  * @note Size: 0x68
- * @note Match: 99.15% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Blends `a`'s own extraData substruct's own +0x70/+0x78 paired-float
  * fields with `a`'s own +0x38/+0x40 fields, scaled by `c` and added
@@ -136,7 +136,7 @@ void AddLaunchPadPart(register s32 a, register s32 b, register f32 c) {
     idx = extraData->partCount;
     extraData->partValues[idx] = bExtraData->points;
 
-    extraData->partCount = extraData->partCount + 1;
+    extraData->partCount += 1;
 }
 
 /**
@@ -251,7 +251,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
     f32 scale = g_launchPadPitchScale;
     s32 i;
 
-    ctx->timer = ctx->timer + scene->frameDt;
+    ctx->timer += scene->frameDt;
     if (ctx->flags & 8) {
         if (ctx->timer >= 0.3f && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
             StartKeroEvent(g_scene->vm, actor->unk18, actor, 6);
@@ -333,13 +333,13 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
         break;
     case 1:
         if (!(actor->flags & ACTOR_FLAG_HAS_EVENT) || (ctx->event->waitFlags & 0x80)) {
-            ctx->timer = ctx->timer + scene->frameDt;
+            ctx->timer += scene->frameDt;
             if (ctx->timer >= 0.1f * (f32) ctx->partIndex && (f32) ctx->partIndex < ctx->timer / 0.1f) {
                 if (ctx->partIndex == 0) {
                     PlaySfxAtPositionB(0x115, &ctx->parts[ctx->partIndex]->pos, 30.0f);
                 }
                 ResetBonusBubble(ctx->parts[ctx->partIndex]);
-                ctx->partIndex = ctx->partIndex + 1;
+                ctx->partIndex += 1;
             }
             if (ctx->partIndex >= ctx->partCount) {
                 ctx->timer = 0.0f;
@@ -348,7 +348,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
         }
         break;
     case 2:
-        ctx->timer = ctx->timer + scene->frameDt;
+        ctx->timer += scene->frameDt;
         if (1.0f < ctx->timer && !(ctx->flags & 1)) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartKeroEvent(g_scene->vm, actor->unk18, actor, 1);
@@ -392,7 +392,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
         LaunchPadAimAndFire(scene, actor, ctx);
         break;
     case 5:
-        ctx->timer = ctx->timer + scene->frameDt;
+        ctx->timer += scene->frameDt;
         if (ctx->timer >= 0.3f) {
             ctx->held = NULL;
             ctx->timer = 0.0f;

@@ -45,6 +45,7 @@ u16 g_actorCode29AttachPoints[3] = {0, 1, 2};
 /**
  * @note Address: 0x80073D8C
  * @note Size: 0x3B8
+ * @note Match: 98.95% (fuzzy)
  *
  * A state handler (returns 1 when the state is over) of a gadget that waits
  * for the level player. When the player is standing (pose 6), not in state
@@ -90,7 +91,7 @@ s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *c
                 dir.y = -dir.y;
                 dir.z = -dir.z;
                 ScaleAddVec(&ctx->owner->pos, &dir, -6.927f, &player->pos);
-                ctx->owner->pos.y = ctx->owner->pos.y + 7.327f;
+                ctx->owner->pos.y += 7.327f;
                 ctx->tier = 0;
                 for (i = 0; i < 3; i++) {
                     dx = ctx->home.x - player->pos.x;
@@ -156,7 +157,7 @@ s32 MoveMountaintopOwner(Scene *scene, Actor *actor, MountaintopExtraData *extra
     Vec pathADir;
 
     ownerData->prevPos = extra->owner->pos;
-    extra->time = extra->time + dt;
+    extra->time += dt;
     segment = extra->index;
     if (extra->flags & 4) {
         segmentTime = &extra->timesB[segment];

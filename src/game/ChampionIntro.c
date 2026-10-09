@@ -179,7 +179,7 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
 
     case 1:
         if (level->phaseTime < 0.5f) {
-            level->phaseTime = level->phaseTime + dt;
+            level->phaseTime += dt;
         } else {
             banner->slideTime += dt;
             if (30.0f * banner->slideTime >= 5.0f) {
@@ -217,7 +217,7 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     case 6:
-        level->phaseTime = level->phaseTime + dt;
+        level->phaseTime += dt;
         if (level->phaseTime >= 1.5f) {
             level->phaseStep = 7;
         }

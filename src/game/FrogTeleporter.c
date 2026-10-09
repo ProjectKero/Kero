@@ -132,7 +132,7 @@ void DecrementActorCounterByte0x1E_2(Actor *actor) {
 /**
  * @note Address: 0x80051B8C
  * @note Size: 0x240
- * @note Match: 99.76% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * One tick of the Frog Teleporter's inward spiral around `anchor`. Advances the
  * spiral's progress (+0x38) by an eased step; when it reaches its limit the
@@ -159,7 +159,7 @@ void TickFrogTeleporterSpiral(Scene *scene, Actor *anchor, FrogTeleporterState *
     s32 i;
 
     step = 1.5f * (scene->frameDt * (0.5f * state->progress + 1.0f));
-    state->progress = state->progress + step;
+    state->progress += step;
     if (state->progress >= 12.56637f) {
         state->mode = 4;
         StartKeroFiberAt(g_scene->vm, state->eventIndex, anchor, (void *) 2);
@@ -194,7 +194,7 @@ void TickFrogTeleporterSpiral(Scene *scene, Actor *anchor, FrogTeleporterState *
 /**
  * @note Address: 0x80051824
  * @note Size: 0x368
- * @note Match: 98.86% (fuzzy)
+ * @note Match: 98.90% (fuzzy)
  *
  * The launch step of the teleporter: puts the frog on the teleporter (a little above it) and
  * flings it toward the target. The throw direction is the flat direction to
@@ -218,7 +218,7 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
     f32 angleRandom;
 
     player->pos = self->pos;
-    player->pos.y = player->pos.y + 0.5f;
+    player->pos.y += 0.5f;
     dz = state->targetZ - player->pos.z;
     dx = state->targetX - player->pos.x;
     inv = FastInvSqrt(dz * dz + dx * dx);

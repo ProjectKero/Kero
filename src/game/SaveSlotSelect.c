@@ -990,7 +990,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         if ((arg0->newSaveFile == 0) && (arg0->savedSlotCount != 0)) {
             arg0->flags = arg0->flags | 4;
         }
-        arg0->subStep = arg0->subStep + 1;
+        arg0->subStep += 1;
     }
     trg3 = pad->trg;
     result = 0;
@@ -1321,7 +1321,7 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
         }
         if ((result == -1) && (GetPadTriggerPopupResult(arg0->popup, &popupAnswer) != 0)) {
             if (popupAnswer == 0) {
-                arg0->subStep = arg0->subStep + 1;
+                arg0->subStep += 1;
             } else {
                 result = 7;
                 arg0->flags = arg0->flags | 0x20000;
@@ -1337,7 +1337,7 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
     case 2:
         SubmitCardFormatJob(0);
         arg0->messageKind = 8;
-        arg0->subStep = arg0->subStep + 1;
+        arg0->subStep += 1;
         break;
     case 3:
         getCardWorkerResult = GetCardWorkerResult();
@@ -1410,7 +1410,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
         }
         if (result == -1 && GetPadTriggerPopupResult(state->popup, &answer) != 0) {
             if (answer == 0) {
-                state->subStep = state->subStep + 1;
+                state->subStep += 1;
             } else {
                 u32 length = state->foundFileLength;
                 u32 pages;
@@ -1448,7 +1448,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
             result = 0;
         } else {
             SubmitCardDeleteJob(0, state->records[i].fileNo);
-            state->subStep = state->subStep + 1;
+            state->subStep += 1;
         }
         break;
     case 3:

@@ -578,7 +578,7 @@ void OpEnterFrame(KeroFiber *dest) {
     topIndex = dest->sp;
     codes = dest->code;
     newCodeIndex = dest->pc;
-    newCodeIndex = newCodeIndex + 1;
+    newCodeIndex += 1;
     dest->pc = newCodeIndex;
     dest->sp = topIndex + codes[newCodeIndex];
 }

@@ -669,7 +669,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
 /**
  * @note Address: 0x80071E98
  * @note Size: 0x7F8
- * @note Match: 97.04% (fuzzy)
+ * @note Match: 97.37% (fuzzy)
  *
  * The Gashapon screen update, run `frames` times. Each step refreshes the four
  * pads and runs the machine for the current phase: wait for A (B leaves, and
@@ -790,7 +790,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             f32 floor;
 
             state->capsuleSpeed = state->capsuleSpeed - 0.002f;
-            g_actorTable[19]->pos.y = g_actorTable[19]->pos.y + state->capsuleSpeed;
+            g_actorTable[19]->pos.y += state->capsuleSpeed;
             floor = 0.18f + state->machine->pos.y;
             if (g_actorTable[19]->pos.y <= floor) {
                 g_actorTable[19]->pos.y = floor;
@@ -810,7 +810,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             ConcatMtx44(both.m, rot33.m, turn.m);
             Mtx44ToMtx33(both.m, capsule->rotMtx);
             state->capsuleSpeed = state->capsuleSpeed - 0.002f;
-            capsule->pos.y = capsule->pos.y + state->capsuleSpeed;
+            capsule->pos.y += state->capsuleSpeed;
             capsule->pos.z = capsule->pos.z - 0.01f;
             if (capsule->pos.y <= state->machine->pos.y) {
                 capsule->pos.y = state->machine->pos.y;
@@ -830,8 +830,8 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             RotYXZToMtx44(turn.m, -0.83775806f, 0.0f, 0.0f);
             ConcatMtx44(both.m, rot33.m, turn.m);
             Mtx44ToMtx33(both.m, capsule->rotMtx);
-            state->popupY = state->popupY + 8.0f;
-            state->popupScale = state->popupScale + 0.02f;
+            state->popupY += 8.0f;
+            state->popupScale += 0.02f;
             state->timer = state->timer - 0.033333335f;
             if (state->timer <= 0.0f) {
                 AlignedMtx44 identity;
@@ -848,7 +848,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 state->phase = GASHAPON_PHASE_PRIZE;
                 PlayUISound(0x45);
                 if (g_currentSaveSlot->prizeCount < 0x32U) {
-                    g_currentSaveSlot->prizeCount = g_currentSaveSlot->prizeCount + 1;
+                    g_currentSaveSlot->prizeCount += 1;
                     if (g_currentSaveSlot->prizeCount >= 0x32U) {
                         UnlockBottleCap(0x30);
                     }
@@ -897,7 +897,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             break;
         }
 
-        state->scroll = state->scroll + scrollStep;
+        state->scroll += scrollStep;
         while (state->scroll > one) {
             state->scroll = state->scroll - one;
         }

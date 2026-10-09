@@ -270,7 +270,7 @@ void AdvanceEnding(EndingState *state, s32 frames) {
     s32 i;
 
     for (frame = 0; frame < frames; frame++) {
-        state->time = state->time + frameTime;
+        state->time += frameTime;
         if (state->variant != 0) {
             startTimes = g_endingStartTimes1;
             for (i = 0; i < 17; i++) {

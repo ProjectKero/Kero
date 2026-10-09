@@ -11,7 +11,7 @@
 void FadeUpOverlay(OverlayFade *fade, f32 step) {
     f32 maxVal = 1.0f;
 
-    fade->level = fade->level + step;
+    fade->level += step;
     if (fade->level > maxVal) {
         fade->level = maxVal;
     }

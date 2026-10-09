@@ -225,7 +225,7 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
     Actor *player;
     BOOL near;
 
-    extra->timer = extra->timer + scene->frameDt;
+    extra->timer += scene->frameDt;
     switch (extra->state) {
     case 2:
         if (extra->timer >= g_timedEventLogSet.vec.z) {
@@ -297,7 +297,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
     Vec launchDir;
     Vec newPos;
 
-    extra->timer = extra->timer + scene->frameDt;
+    extra->timer += scene->frameDt;
     if (extra->timer >= g_timedEventLogSet.sums[2]) {
         if (extra->flags & 2) {
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[1].ids, g_timedEventLogSet.logs[1].values,
@@ -406,7 +406,7 @@ void TriggerBubbleGhostEffect(Actor *a) {
     StartFadeMotion(tr->effectA, 2, NULL);
     PlaySfxAtPositionB(0xff, &a->pos, 15.0f);
 
-    tr->pointColumn = tr->pointColumn + 1;
+    tr->pointColumn += 1;
 
     if (tr->pointColumn < 4) {
         tr->state = 8;
@@ -465,7 +465,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
     }
     switch (extra->state) {
     case 0:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         player = g_levelData->player;
         if (IsPlayerInGadgetRange(player, actor)) {
             extra->carried = player;
@@ -523,7 +523,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
         break;
     }
     case 4:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= g_timedEventLogSet.sums[1]) {
             extra->timer = 0.0f;
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[1].ids, g_timedEventLogSet.logs[1].values, &g_timedEventLogSet.counts[2]);
@@ -547,7 +547,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
         UpdateBubbleGhostSpin(scene, actor, extra);
         break;
     case 6:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= g_timedEventLogSet.sums[3]) {
             extra->state = 7;
         }

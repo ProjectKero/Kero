@@ -1960,7 +1960,7 @@ void DrawFormattedLevelMessage(s32 a, s32 b) {
 /**
  * @note Address: 0x8000D4C4
  * @note Size: 0x4C4
- * @note Match: 95.82% (fuzzy)
+ * @note Match: 95.97% (fuzzy)
  *
  * Draws three rings, a third of a cycle (`time` over three seconds) apart,
  * each growing and fading as DrawColorRing says, on the left of the screen at
@@ -1991,7 +1991,7 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
         frac = SplitFloatToInt(&index, Fmodf(time, 7.0f));
         from = g_playerRingColors[1 + index];
 
-        index = index + 1;
+        index += 1;
         if (index >= 7) {
             index = 0;
         }
@@ -2032,13 +2032,13 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
     rect.uv.corners.u1 = g_ringUvRows[2][2];
     rect.uv.corners.v1 = g_ringUvRows[2][3];
     DrawColorRing(&rect, &packed, phase, centreY, depth);
-    phaseTime = phaseTime + 1.0f;
+    phaseTime += 1.0f;
     if (phaseTime >= 3.0f) {
         phaseTime -= 3.0f;
     }
     phase = phaseTime / 3.0f;
     DrawColorRing(&rect, &packed, phase, centreY, depth);
-    phaseTime = phaseTime + 1.0f;
+    phaseTime += 1.0f;
     if (phaseTime >= 3.0f) {
         phaseTime -= 3.0f;
     }

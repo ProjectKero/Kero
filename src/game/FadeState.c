@@ -100,7 +100,7 @@ void UpdateFadeState(FadeState *fadeState, f32 dt) {
     fadeState->posAccum = fadeState->rate * dt + fadeState->posAccum;
 
     if (fadeState->elapsed < fadeState->duration) {
-        fadeState->elapsed = fadeState->elapsed + dt;
+        fadeState->elapsed += dt;
         if (fadeState->elapsed > fadeState->duration) {
             fadeState->elapsed = fadeState->duration;
         }

@@ -234,7 +234,7 @@ void EatFly(Actor *ctx) {
 /**
  * @note Address: 0x8004D530
  * @note Size: 0x3D8
- * @note Match: 97.58% (fuzzy)
+ * @note Match: 98.05% (fuzzy)
  *
  * Tick callback of a fly (actor code 3). Its clock runs on and, until the
  * frog jumps for it, it hovers: the wing-beat frame comes from the clock, its
@@ -253,7 +253,7 @@ void TickFly(Scene *scene, Actor *actor) {
     FlyExtraData *extra = actor->extraData;
     f32 ease;
 
-    extra->clock = extra->clock + scene->frameDt;
+    extra->clock += scene->frameDt;
     ease = EvaluateEasingCurve(3, extra->clock, 1.0f) - 0.5f;
     extra->frame = g_flyFrameCycle[(s32) (extra->clock / 0.0125f) & 0xF];
     if (extra->settled == 0) {
@@ -278,7 +278,7 @@ void TickFly(Scene *scene, Actor *actor) {
             NormalizeVec3(&dir);
             ScaleAddVec(&actor->pos, &dir, 3.0f, &frog->pos);
             if (SnapActorToGroundHeight(actor)) {
-                actor->pos.y = actor->pos.y + 2.5f;
+                actor->pos.y += 2.5f;
             }
             extra->home = actor->pos;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
@@ -291,7 +291,7 @@ void TickFly(Scene *scene, Actor *actor) {
         }
         break;
     case 1:
-        extra->holdTimer = extra->holdTimer + scene->frameDt;
+        extra->holdTimer += scene->frameDt;
         if (extra->holdTimer >= 1.0f) {
             StartJumpToFly(extra->frog, actor);
             extra->settled = 1;
@@ -299,7 +299,7 @@ void TickFly(Scene *scene, Actor *actor) {
         }
         break;
     case 2:
-        extra->clock = extra->clock + scene->frameDt;
+        extra->clock += scene->frameDt;
         if (extra->clock >= 0.5f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartKeroEvent(g_scene->vm, actor->unk18, actor, 3);

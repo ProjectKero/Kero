@@ -249,7 +249,7 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
     Actor *held;
     f32 ease;
 
-    extra->timer = extra->timer + scene->frameDt;
+    extra->timer += scene->frameDt;
     if (extra->timer >= g_bubbleTowerParams[4]) {
         held = extra->held;
         if (held != NULL) {
@@ -338,7 +338,7 @@ s32 StepBubbleTowerSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
     f32 angle;
     s32 i;
 
-    extra->timer = extra->timer + scene->frameDt;
+    extra->timer += scene->frameDt;
     if (extra->timer >= 0.2f) {
         extra->timer = 0.0f;
         extra->unkDA = 4;
@@ -410,7 +410,7 @@ s32 StepBubbleTowerSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *ex
     f32 angle;
     s32 i;
 
-    extra->timer = extra->timer + scene->frameDt;
+    extra->timer += scene->frameDt;
     if (extra->timer >= 0.2f) {
         extra->timer = 0.0f;
         extra->unkDA = 8;
@@ -516,7 +516,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
             extra->angle = extra->baseAngle = extra->angle - 6.2831855f;
         }
         if (!(extra->top->flags & 0x100)) {
-            extra->delay = extra->delay + scene->frameDt;
+            extra->delay += scene->frameDt;
             if (extra->delay >= 3.0f) {
                 extra->top->flags |= 0x100;
             }
@@ -530,7 +530,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         StepBubbleTowerSpin(scene, actor, extra);
         break;
     case 4:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= 1.0f) {
             extra->timer = 0.0f;
             extra->unkDA = 5;
@@ -540,7 +540,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         StepBubbleTowerSpinDown(scene, actor, extra);
         break;
     case 6:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->flags & 4) {
             if (extra->spare != NULL) {
                 StartHitReaction(extra->spare, extra->held);
@@ -562,7 +562,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
         }
         break;
     case 8:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= 1.0f) {
             if (extra->center->flags & 0x800000) {
                 StartKeroEvent(g_scene->vm, extra->center->eventIndex, extra->center, 5);

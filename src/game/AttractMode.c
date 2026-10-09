@@ -742,7 +742,7 @@ void ExitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 93.55% (fuzzy)
+ * @note Match: 93.59% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * game/LevelStateUpdate.c's UpdateLevelState (same `g_levelData`
@@ -896,7 +896,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         }
 
         if (level->field778 == 6) {
-            level->field8604 = level->field8604 + 0.033333335f;
+            level->field8604 += 0.033333335f;
             if (level->field8604 >= 5.0f) {
                 level->field778 = 0;
             }
@@ -919,7 +919,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         TickLevelEffectActorTrails(ctx, g_scene);
         AdvanceRumbleWaveforms(g_padRumbleChannels, (1.0f / 30.0f));
 
-        g_attractModeTime = g_attractModeTime + accumStep;
+        g_attractModeTime += accumStep;
 
         /* The SinPoly result feeds a real
          * scalar "shake" computation (`kOne - shakeScale *
@@ -996,7 +996,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         if (level->flags & 3) {
             t = level->fadeTime;
             if (t < kOne) {
-                t = t + (1.0f / 30.0f);
+                t += (1.0f / 30.0f);
                 if (t > kOne) {
                     t = kOne;
                 }
@@ -1145,7 +1145,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             level->field8604 = 0.0f;
 
             if (!(lv->flags & 0x400000)) {
-                level->turnsTaken = level->turnsTaken + 1;
+                level->turnsTaken += 1;
                 lv->activePlayer = PickNextUnfinishedPlayer(level);
             }
 
@@ -1159,7 +1159,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     } else {
                         level->finishBonus = level->finishBonus - 0x64;
                     }
-                    level->field803 = level->field803 + 1;
+                    level->field803 += 1;
                 }
             }
 
@@ -1320,7 +1320,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 level->field85F2 = 0;
                 StepSceneViewFrames(view, 0x3C);
             }
-            lv->phaseStep = lv->phaseStep + 1;
+            lv->phaseStep += 1;
         }
     }
 
@@ -1395,11 +1395,11 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         CopySceneSlotView(scene, 1, 0);
         level->aimCharge = 0.0f;
         level->phaseTime = 0.0f;
-        level->phaseStep = level->phaseStep + 1;
+        level->phaseStep += 1;
     }
 
     if (pad == NULL) {
-        level->phaseTime = level->phaseTime + dt;
+        level->phaseTime += dt;
         if (!(lv->flags & LEVEL_FLAG_CPU_AIMING) && level->phaseTime > 3.0f) {
             return 2;
         }
@@ -1465,7 +1465,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     if (view->status == 3) {
         if (pad->prevSubstickX != 0 || pad->prevSubstickY != 0) {
             if (pad->prevSubstickY != 0) {
-                view->arcProgress = view->arcProgress + 2.0f * ((f32) pad->prevSubstickY * dt) / 74.0f;
+                view->arcProgress += 2.0f * ((f32) pad->prevSubstickY * dt) / 74.0f;
                 if (view->arcProgress > 1.0f) {
                     view->arcProgress = 1.0f;
                 }
@@ -1642,7 +1642,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         PlaySfxAtPositionB(soundEvent, &child1->pos, 20.0f);
         lv->flags &= ~0x1C;
         level->field779 = 0;
-        lv->phaseStep = lv->phaseStep + 1;
+        lv->phaseStep += 1;
     }
 
     SubVec(&distDelta, &level->aimTarget, &anim->pos);
@@ -1658,7 +1658,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             }
         }
         if (((u8 *) anim->extraData)[0x7A] != 6) {
-            level->field8608 = level->field8608 + dt;
+            level->field8608 += dt;
             if (level->field8608 > 3.0f || IsTextBannerFinished(level->banner) != 0) {
                 StopSparkleBurst();
                 return 4;
@@ -1925,7 +1925,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
             f32 scaledCharge;
 
             if (charge < 1.0f) {
-                charge = charge + (2.0f * (0.25f * mag * dt));
+                charge += (2.0f * (0.25f * mag * dt));
                 if (charge > 1.0f) {
                     charge = 1.0f;
                 }
@@ -2365,7 +2365,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
     case 2:
     case 3:
-        level->field77C = level->field77C + dt;
+        level->field77C += dt;
         break;
     case 4:
         break;

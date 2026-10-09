@@ -171,7 +171,7 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
     Actor *object;
     Vec *basis;
 
-    ctx->timer = ctx->timer + scene->frameDt;
+    ctx->timer += scene->frameDt;
     object = ctx->object;
     if (ctx->timer >= 5.0f) {
         BlackHoleExtraData *next = ctx->next->extraData;
@@ -246,7 +246,7 @@ s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) 
     Vec *basis;
 
     object = ctx->object;
-    ctx->timer = ctx->timer + scene->frameDt;
+    ctx->timer += scene->frameDt;
     if (ctx->timer > 3.0f && object != NULL) {
         MotionSweep *part = ((RenderSlotExtraData *) object->extraData)->sweep;
         f32 speed;
@@ -353,7 +353,7 @@ void TickBlackHole(Scene *scene, Actor *actor) {
         PlainMtx44 turn;
         Vec *basis;
 
-        ctx->timer = ctx->timer + scene->frameDt;
+        ctx->timer += scene->frameDt;
         if (ctx->timer >= 1.0f) {
             if (ctx->dest->flags & 0x800000) {
                 StartKeroEvent(g_scene->vm, ctx->dest->unk18, ctx->dest, 4);

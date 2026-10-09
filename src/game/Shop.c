@@ -277,7 +277,7 @@ void InitShopState(void) {
 
         if (v != 0) {
             ctx->stock[slot] = v - 1;
-            ctx->stockCount = ctx->stockCount + 1;
+            ctx->stockCount += 1;
         } else {
             ctx->stock[slot] = 0xFF;
         }

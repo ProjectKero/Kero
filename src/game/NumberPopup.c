@@ -94,7 +94,7 @@ static inline f32 PlaceNumberPopupGlyph(Actor *actor, FadeSequenceExtraData *pop
     if (actor->vecB.y < entry->y1) {
         actor->vecB.y = entry->y1;
     }
-    popup->count = popup->count + 1;
+    popup->count += 1;
     return cursor - width;
 }
 
@@ -270,7 +270,7 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *sub
         actor->scale.z = scale;
         actor->scale.y = scale;
         actor->scale.x = scale;
-        sub->phase = sub->phase + dt;
+        sub->phase += dt;
         if (sub->phase >= 0.3f) {
             sub->state = 1;
             sub->phase = 0.0f;
@@ -289,7 +289,7 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *sub
         actor->scale.z = scale;
         actor->scale.y = scale;
         actor->scale.x = scale;
-        sub->phase = sub->phase + dt;
+        sub->phase += dt;
         if (sub->phase >= 0.3f) {
             sub->state = 0;
             sub->phase = 0.0f;

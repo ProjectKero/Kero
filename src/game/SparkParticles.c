@@ -277,7 +277,7 @@ s32 StepSparkPoolParticles(void *task, f32 dt) {
                 bounds->extentMax.z = p->pos.z + p->size;
             }
         }
-        pool->liveCount = pool->liveCount + 1;
+        pool->liveCount += 1;
     }
     return 0;
 }

@@ -137,7 +137,7 @@ void TickSquareTarget(Scene *scene, Actor *actor) {
         Actor *held = extra->held;
         BonusBubbleExtraData *bubbleExtra;
 
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer / 2.5f >= 1.0f) {
             HitBonusBubble(extra->bubble, held, &held->pos);
             AbandonGroundMovement(held, held->extraData);

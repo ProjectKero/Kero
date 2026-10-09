@@ -152,7 +152,7 @@ void RumbleWaveformDecay(VibrationWaveformChannel *arg0, f32 farg0) {
 void ComputeVibrationWaveformEntry3(VibrationWaveformChannel *arg0, f32 farg0) {
     f32 result = 0.0f;
 
-    arg0->level = arg0->level + arg0->rateUp * farg0;
+    arg0->level += arg0->rateUp * farg0;
     arg0->value = arg0->value - arg0->rateDown * farg0;
     if (arg0->value <= 0.0f) {
         arg0->flags.kind = 0;

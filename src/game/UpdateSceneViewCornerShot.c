@@ -32,16 +32,16 @@ void UpdateSceneViewCornerShot(SceneView *view, f32 dt) {
         spread = g_cornerShot.spread;
         eye = g_cornerShot.base;
         if (g_cornerShot.corner <= 3) {
-            eye.y = eye.y + spread;
+            eye.y += spread;
         }
         switch (g_cornerShot.corner % 4) {
         case 0:
-            eye.x = eye.x + spread;
+            eye.x += spread;
             eye.z = eye.z - spread;
             break;
         case 1:
-            eye.x = eye.x + spread;
-            eye.z = eye.z + spread;
+            eye.x += spread;
+            eye.z += spread;
             break;
         case 2:
             eye.x = eye.x - spread;

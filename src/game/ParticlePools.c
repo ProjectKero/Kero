@@ -64,7 +64,7 @@ s32 StepNoisePool(void *arg0, f32 dt) {
     if (pool->active > 0) {
         particle = pool->particles;
         i = 0;
-        pool->time = pool->time + dt;
+        pool->time += dt;
         for (; i < pool->count; i++, particle++) {
             particle->height = pool->scale * noise3(particle->pos.x, pool->time, particle->pos.z) + pool->base;
             if (owner != NULL) {
@@ -91,7 +91,7 @@ s32 StepNoisePool(void *arg0, f32 dt) {
             }
         }
     }
-    pool->spin = pool->spin + pool->spinRate;
+    pool->spin += pool->spinRate;
     spin = pool->spin;
     if (spin > 6.2831855f) {
         pool->spin = spin - 6.2831855f;
@@ -323,7 +323,7 @@ void BuildNoisePool(Actor *owner, s32 index, void *params) {
             AdvanceHue(hsvA.v, hueStep);
             AdvanceHue(hsvB.v, hueStep);
             particle->height = pool->base;
-            angle = angle + angleStep;
+            angle += angleStep;
         }
         pool->state = 4;
     }
@@ -663,12 +663,12 @@ s32 StepParticlePool(TrailPool *pool, f32 dt) {
             p->age = -1.0f;
             continue;
         }
-        p->t = p->t + p->tRate;
+        p->t += p->tRate;
         if (p->t <= zero) {
             p->age = -1.0f;
             continue;
         }
-        p->size = p->size + p->sizeRate;
+        p->size += p->sizeRate;
         AddScaledVec4(p->color, p->colorStep, dt);
         if (bounds != NULL) {
             t = p->t;
@@ -883,7 +883,7 @@ s32 StepWavePool(void *arg0, f32 dt) {
     if (pool->active > 0) {
         particle = pool->particles;
         i = 0;
-        pool->time = pool->time + dt;
+        pool->time += dt;
         for (; i < pool->count; i++, particle++) {
             ratio = pool->time / pool->duration;
             if (ratio > 1.0f) {
@@ -915,7 +915,7 @@ s32 StepWavePool(void *arg0, f32 dt) {
             }
         }
     }
-    pool->spin = pool->spin + pool->spinRate;
+    pool->spin += pool->spinRate;
     spin = pool->spin;
     if (spin > 6.2831855f) {
         pool->spin = spin - 6.2831855f;
@@ -1149,7 +1149,7 @@ void BuildWavePool(Actor *owner, s32 index, void *params) {
             AdvanceHue(hsvA.v, hueStep);
             AdvanceHue(hsvB.v, hueStep);
             particle->height = pool->base;
-            angle = angle + angleStep;
+            angle += angleStep;
         }
         pool->state = 0x12;
     }

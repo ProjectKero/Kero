@@ -24,7 +24,7 @@ void AppendTimedEventToLog(TimedEventLog3C *ctx, s32 b, s32 c, f32 a) {
     ctx->thresholds[idx] = (u16) b;
     idx = ctx->count;
     ctx->longs[idx] = c;
-    ctx->count = ctx->count + 1;
+    ctx->count += 1;
 }
 
 /**
@@ -64,7 +64,7 @@ void StartStepTracker(StepTracker *tracker, s32 arg) {
 s32 StepTimedTracker(StepTracker *tracker, f32 dt) {
     switch (tracker->state) {
     case 1:
-        tracker->timer = tracker->timer + dt;
+        tracker->timer += dt;
         while (tracker->timer > tracker->times[tracker->step]) {
             tracker->step++;
             SetConfigStateWord(tracker->config, tracker->step);

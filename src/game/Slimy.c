@@ -684,7 +684,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             } else {
                 height = body->pull;
                 body->pull = 2.0f * (body->unk60 * body->unk20);
-                player->pos.y = player->pos.y + (body->pull - height);
+                player->pos.y += (body->pull - height);
             }
             break;
         case 2: {

@@ -1166,7 +1166,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
 
             if (!(lv->flags & 0x400000)) {
-                level->turnsTaken = level->turnsTaken + 1;
+                level->turnsTaken += 1;
                 lv->activePlayer = PickNextUnfinishedPlayer(level);
             }
 
@@ -1180,7 +1180,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     } else {
                         level->finishBonus = level->finishBonus - 0x64;
                     }
-                    level->field803 = level->field803 + 1;
+                    level->field803 += 1;
                 }
             }
 
@@ -1356,7 +1356,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 level->sweep.path = NULL;
             }
             level->player = NULL;
-            lv->phaseStep = lv->phaseStep + 1;
+            lv->phaseStep += 1;
         }
     }
 
@@ -1445,7 +1445,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         CopySceneSlotView(scene, 1, 0);
         level->aimCharge = 0.0f;
         level->phaseTime = 0.0f;
-        level->phaseStep = level->phaseStep + 1;
+        level->phaseStep += 1;
         switch ((s32) g_strokePlayThrowKind) {
         case 9:
         case 2:
@@ -1457,7 +1457,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     switch (g_strokePlayThrowKind) {
     case 0:
         if (pad == NULL) {
-            level->phaseTime = level->phaseTime + dt;
+            level->phaseTime += dt;
             if (level->phaseTime > 3.0f) {
                 return 2;
             }
@@ -1470,7 +1470,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     case 19:
     case 20:
     case 21:
-        level->phaseTime = level->phaseTime + dt;
+        level->phaseTime += dt;
         if (level->phaseTime > 1.0f) {
             return 2;
         }
@@ -1544,7 +1544,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     break;
                 }
             }
-            g_strokePlayPhaseTime = g_strokePlayPhaseTime + dt;
+            g_strokePlayPhaseTime += dt;
             if (g_strokePlayPhaseTime >= 1.3f) {
                 g_strokePlayPhaseTime = g_strokePlayPhaseTime - 1.3f;
                 g_strokePlayAngleVariant += 1;
@@ -1562,7 +1562,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             memset(&buf, 0, sizeof(PadSlot));
             resolve = 1;
             buf.held = 8;
-            g_strokePlayPhaseTime = g_strokePlayPhaseTime + dt;
+            g_strokePlayPhaseTime += dt;
             if (g_strokePlayPhaseTime >= 2.5f) {
                 g_strokePlayThrowKind = 0;
                 g_strokePlayPhaseTime = g_strokePlayPhaseTime - 2.5f;
@@ -1572,7 +1572,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             memset(&buf, 0, sizeof(PadSlot));
             resolve = 1;
             buf.held = 4;
-            g_strokePlayPhaseTime = g_strokePlayPhaseTime + dt;
+            g_strokePlayPhaseTime += dt;
             if (g_strokePlayPhaseTime >= 2.5f) {
                 g_strokePlayThrowKind = 0;
                 g_strokePlayPhaseTime = g_strokePlayPhaseTime - 2.5f;
@@ -1582,7 +1582,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             memset(&buf, 0, sizeof(PadSlot));
             resolve = 1;
             buf.held = 2;
-            g_strokePlayPhaseTime = g_strokePlayPhaseTime + dt;
+            g_strokePlayPhaseTime += dt;
             if (g_strokePlayPhaseTime >= 2.5f) {
                 g_strokePlayThrowKind = 0;
                 g_strokePlayPhaseTime = g_strokePlayPhaseTime - 2.5f;
@@ -1592,7 +1592,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             memset(&buf, 0, sizeof(PadSlot));
             resolve = 1;
             buf.held = 2;
-            g_strokePlayPhaseTime = g_strokePlayPhaseTime + dt;
+            g_strokePlayPhaseTime += dt;
             if (g_strokePlayPhaseTime >= 8.0f) {
                 g_strokePlayThrowKind = 0;
                 g_strokePlayPhaseTime = g_strokePlayPhaseTime - 8.0f;
@@ -1602,7 +1602,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             memset(&buf, 0, sizeof(PadSlot));
             resolve = 1;
             buf.held = 1;
-            g_strokePlayPhaseTime = g_strokePlayPhaseTime + dt;
+            g_strokePlayPhaseTime += dt;
             if (g_strokePlayPhaseTime >= 8.0f) {
                 g_strokePlayThrowKind = 0;
                 g_strokePlayPhaseTime = g_strokePlayPhaseTime - 8.0f;
@@ -1685,7 +1685,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             if (view->status == 3) {
                 if (dy != 0) {
-                    view->arcProgress = view->arcProgress + 2.0f * ((f32) dy * dt) / 74.0f;
+                    view->arcProgress += 2.0f * ((f32) dy * dt) / 74.0f;
                     if (view->arcProgress > 1.0f) {
                         view->arcProgress = 1.0f;
                     }
@@ -1916,7 +1916,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         PlaySfxAtPositionB(soundEvent, &child1->pos, 20.0f);
         lv->flags &= ~0x1C;
         level->field779 = 0;
-        lv->phaseStep = lv->phaseStep + 1;
+        lv->phaseStep += 1;
     }
 
     SubVec(&distDelta, &level->aimTarget, &anim->pos);
@@ -1932,7 +1932,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             }
         }
         if (((u8 *) anim->extraData)[0x7A] != 6) {
-            level->field8608 = level->field8608 + dt;
+            level->field8608 += dt;
             if (level->field8608 > 3.0f || IsTextBannerFinished(level->banner) != 0) {
                 StopSparkleBurst();
                 return 4;
@@ -2756,7 +2756,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
     }
     case 2:
     case 3:
-        level->field77C = level->field77C + dt;
+        level->field77C += dt;
         break;
     case 4:
         break;

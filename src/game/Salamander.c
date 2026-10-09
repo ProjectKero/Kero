@@ -188,7 +188,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
     Vec dir;
     Vec heading;
 
-    state->timer = state->timer + scene->frameDt;
+    state->timer += scene->frameDt;
     state->stride = 1.0f;
     if (ownerExtra->animTime >= 0x2C0 && !(state->flags & 2)) {
         Actor *player;
@@ -412,7 +412,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
         Vec dir;
         Vec heading;
 
-        state->timer = state->timer + scene->frameDt;
+        state->timer += scene->frameDt;
         if (state->timer >= 0.4f) {
             SwitchAnimChannel(state->owner, 3);
             state->timer = 0.0f;
@@ -593,7 +593,7 @@ void AppendWaterSplashFrame(s32 splash, s32 frame, s32 duration, s32 color) {
         extraData->times[extraData->count + 1] = (u8) duration;
     }
 
-    extraData->count = extraData->count + 1;
+    extraData->count += 1;
 }
 
 /**
@@ -656,7 +656,7 @@ void TickWaterSplash(Scene *scene, Actor *actor) {
     AlignedMtx44 mtx;
     int i;
 
-    extra->timer = extra->timer + scene->frameDt;
+    extra->timer += scene->frameDt;
     while (extra->timer >= 0.033333335f * (f32) extra->times[extra->index + 1]) {
         extra->index++;
         if (extra->index >= extra->count) {

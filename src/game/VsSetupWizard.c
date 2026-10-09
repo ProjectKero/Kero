@@ -1360,7 +1360,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
                             lastPickIcon->y.target = (f32) g_vsWizardIconPos[pickedItem].y;
                             lastPickIcon->y.rate = 0.4f;
                         }
-                        wizard->itemEnabled[pickedItem] = wizard->itemEnabled[pickedItem] + 1;
+                        wizard->itemEnabled[pickedItem] += 1;
                         if (--wizard->pickCount == 0) {
                             wizard->subState = 2U;
                             if (0.0f != gridIcons[wizard->gridCursor].scale.target) {

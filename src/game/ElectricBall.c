@@ -233,7 +233,7 @@ void TickElectricBall(Scene *scene, Actor *actor) {
     case 0:
         break;
     case 1:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= extra->duration) {
             extra->unk1C = 0;
             extra->first->flags |= 0x20000000 | 0x40;

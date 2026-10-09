@@ -210,7 +210,7 @@ void AppendColorKeyframe(Actor *arg0, u32 color, f32 duration) {
         *(f32 *) (sub + 0x18 + count * 4) = *(f32 *) (sub + 0x14 + count * 4) + duration;
     }
 
-    sub[0x51] = sub[0x51] + 1;
+    sub[0x51] += 1;
 }
 
 /**

@@ -212,7 +212,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         }
         break;
     case 2:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= 0.5f) {
             extra->timer = 0.0f;
             extra->state = 3;
@@ -243,7 +243,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
         extra->state = 4;
         break;
     case 4:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= 4.0f) {
             extra->timer = 0.0f;
             extra->state = 5;

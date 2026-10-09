@@ -297,7 +297,7 @@ void TickUfo(Scene *scene, Actor *actor) {
         break;
     }
     case 2:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= 2.0f) {
             Actor *markerActor;
 
@@ -317,7 +317,7 @@ void TickUfo(Scene *scene, Actor *actor) {
     case 3: {
         Actor *held = extra->held;
 
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= 2.0f) {
             Mtx44 mtx;
 
@@ -331,7 +331,7 @@ void TickUfo(Scene *scene, Actor *actor) {
         break;
     }
     case 4:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= 3.0f) {
             Actor *markerActor;
 
@@ -358,7 +358,7 @@ void TickUfo(Scene *scene, Actor *actor) {
         }
         break;
     case 5:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= 1.5f) {
             ((RenderSlotExtraData *) extra->model->extraData)->pendingAnim = 3;
             extra->timer = 0.0f;
@@ -565,7 +565,7 @@ void TickUfoBeam(Scene *scene, Actor *actor) {
     extra->unk25 = 0;
     switch ((s32) extra->state) {
     case 0:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer > 0.5f) {
             SetGlowAlpha(&extra->colorA, extra->maxAlpha);
             SetGlowAlpha(&extra->colorB, extra->maxAlpha);
@@ -581,10 +581,10 @@ void TickUfoBeam(Scene *scene, Actor *actor) {
         }
         break;
     case 1:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         break;
     case 2:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer > 0.5f) {
             SetGlowAlpha(&extra->colorA, 0);
             SetGlowAlpha(&extra->colorB, 0);

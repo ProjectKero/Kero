@@ -134,7 +134,7 @@ void TickTarget(Scene *scene, Actor *actor) {
             extra->state = 2;
             break;
         }
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= 2.5f) {
             extra->timer = 0.0f;
             extra->state = 2;

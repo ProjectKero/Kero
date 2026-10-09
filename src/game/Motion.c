@@ -708,7 +708,7 @@ void InitUvRotateMotion(MotionNodeState *state, Actor *node, s32 entry, f32 degr
 /**
  * @note Address: 0x8002F8D8
  * @note Size: 0x108C
- * @note Match: 99.72% (fuzzy)
+ * @note Match: 99.73% (fuzzy)
  *
  * The per-frame callback of scripted-motion nodes (treeState 8, entry 7 of
  * the table TickCollisionTreeSiblings dispatches through): the state's kind picks the
@@ -1103,7 +1103,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
             if (state->u.uv.angle > (2.0f * PI_F)) {
                 state->u.uv.angle = state->u.uv.angle - (2.0f * PI_F);
             } else if (state->u.uv.angle < -(2.0f * PI_F)) {
-                state->u.uv.angle = state->u.uv.angle + (2.0f * PI_F);
+                state->u.uv.angle += (2.0f * PI_F);
             }
         }
         break;

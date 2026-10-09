@@ -137,7 +137,7 @@ void TickElevator(Scene *scene, Actor *actor) {
     ElevatorExtraData *extra = actor->extraData;
 
     if (!(actor->flags & ACTOR_FLAG_STEPPABLE)) {
-        extra->age = extra->age + scene->frameDt;
+        extra->age += scene->frameDt;
         if (extra->age >= 3.0f) {
             actor->flags |= ACTOR_FLAG_STEPPABLE;
         }
@@ -146,7 +146,7 @@ void TickElevator(Scene *scene, Actor *actor) {
     case 0:
         break;
     case 1:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= 3.0f) {
             extra->voice = PlaySfx(0xD9);
             extra->timer = 0.0f;
@@ -156,7 +156,7 @@ void TickElevator(Scene *scene, Actor *actor) {
     case 2: {
         Actor *held = extra->held;
 
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= extra->segmentTime) {
             extra->timer = 0.0f;
             extra->state = 3;
@@ -182,7 +182,7 @@ void TickElevator(Scene *scene, Actor *actor) {
         extra->state = 4;
         break;
     case 4:
-        extra->timer = extra->timer + scene->frameDt;
+        extra->timer += scene->frameDt;
         if (extra->timer >= 1.0f) {
             MotionSweep *part;
             Actor *held = extra->held;
