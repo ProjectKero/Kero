@@ -164,6 +164,17 @@ static inline f32 RsqrtNR3(register f32 x) {
     return result;
 }
 
+/* Shows `actor` in place of its copy and drops the callbacks of its child. */
+static inline void ShowSlimyBody(Actor *actor, SlimyBody *body) {
+    Actor *copy = body->copy;
+    ActorType8Kind12Data *childExtra = (ActorType8Kind12Data *) body->child->extraData;
+
+    childExtra->callback = NULL;
+    childExtra->callbackArg = NULL;
+    actor->flags &= ~ACTOR_FLAG_HIDDEN;
+    copy->flags |= ACTOR_FLAG_HIDDEN;
+}
+
 /* Whether `player` is on `actor`'s top: less than 0.2 above it and within
  * 2.3 of it across. Sets `actor`'s pull limit to 0.2 on the way. */
 static inline s32 IsPlayerOnSlimy(Actor *player, Actor *actor) {
@@ -521,16 +532,8 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
     s32 near;
 
     if (player == NULL) {
-        Actor *copy;
-        ActorType8Kind12Data *childExtra;
-
         body->state = 0;
-        copy = body->copy;
-        childExtra = (ActorType8Kind12Data *) body->child->extraData;
-        childExtra->callback = NULL;
-        childExtra->callbackArg = NULL;
-        actor->flags &= ~ACTOR_FLAG_HIDDEN;
-        copy->flags |= ACTOR_FLAG_HIDDEN;
+        ShowSlimyBody(actor, body);
         StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x12);
         return;
     }
@@ -604,8 +607,6 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
             f32 dz = actor->pos.z - player->pos.z;
             f32 inv = FastInvSqrt(dx * dx + dz * dz);
             RenderSlotExtraData *heldExtra = player->extraData;
-            Actor *copy;
-            ActorType8Kind12Data *childExtra;
 
             body->unk54 = dx * inv;
             body->unk58 = dz * inv;
@@ -629,12 +630,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
                 body->pullX = ax * hz - az * hx;
             }
             body->pullHeight = player->pos.y - actor->pos.y;
-            copy = body->copy;
-            childExtra = (ActorType8Kind12Data *) body->child->extraData;
-            childExtra->callback = NULL;
-            childExtra->callbackArg = NULL;
-            actor->flags &= ~ACTOR_FLAG_HIDDEN;
-            copy->flags |= ACTOR_FLAG_HIDDEN;
+            ShowSlimyBody(actor, body);
             PlaySfxAtPositionB(0xDA, &actor->pos, 20.0f);
             StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 7);
         }
@@ -689,20 +685,12 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
     Actor *player6;
     Actor *player7;
     Actor *player2;
-    ActorType8Kind12Data *extraData3;
-    ActorType8Kind12Data *extraData5;
-    ActorType8Kind12Data *extraData6;
     Actor *player8;
     RenderSlotExtraData *extraData7;
     Actor *copy2;
-    Actor *copy3;
-    Actor *copy4;
-    Actor *copy5;
     Actor *player9;
     Actor *copy6;
-    ActorType8Kind12Data *extraData8;
     MotionSweep *playerSweep;
-    Actor *copy7;
 
     body = &((SlimyExtraData *) actor->extraData)->body;
     if (body->field01 == 0) {
@@ -744,12 +732,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             player2 = g_levelData->player;
             if (player2 == NULL) {
                 body->state = 0U;
-                copy3 = body->copy;
-                extraData3 = body->child->extraData;
-                extraData3->callback = NULL;
-                extraData3->callbackArg = NULL;
-                actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
-                copy3->flags = (copy3->flags | ACTOR_FLAG_HIDDEN);
+                ShowSlimyBody(actor, body);
                 StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x12);
             } else {
                 body->unk20 = (f32) (body->unk20 - scene->frameDt);
@@ -758,12 +741,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                     body->unk20 = 0.0f;
                     body->pull = 0.0f;
                     body->state = 3U;
-                    copy7 = body->copy;
-                    extraData8 = body->child->extraData;
-                    extraData8->callback = NULL;
-                    extraData8->callbackArg = NULL;
-                    actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
-                    copy7->flags = (copy7->flags | ACTOR_FLAG_HIDDEN);
+                    ShowSlimyBody(actor, body);
                     PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
                     StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 3);
                 } else {
@@ -806,24 +784,14 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             body->pull = (f32) -((0.3f * pull5) - pull5);
             if (body->pull < 0.01f) {
                 body->state = 6U;
-                copy4 = body->copy;
-                extraData5 = body->child->extraData;
-                extraData5->callback = NULL;
-                extraData5->callbackArg = NULL;
-                actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
-                copy4->flags = (copy4->flags | ACTOR_FLAG_HIDDEN);
+                ShowSlimyBody(actor, body);
                 StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 6);
             }
             break;
         case 6:
             if ((void *) g_levelData->player == NULL) {
                 body->state = 0U;
-                copy5 = body->copy;
-                extraData6 = body->child->extraData;
-                extraData6->callback = NULL;
-                extraData6->callbackArg = NULL;
-                actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
-                copy5->flags = (copy5->flags | ACTOR_FLAG_HIDDEN);
+                ShowSlimyBody(actor, body);
                 StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 0x13);
             } else {
                 TickSlimyTryGrab(scene, actor, body);
