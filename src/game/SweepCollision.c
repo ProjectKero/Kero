@@ -1632,7 +1632,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
 /**
  * @note Address: 0x800B5268
  * @note Size: 0x40C
- * @note Match: 92.65% (fuzzy)
+ * @note Match: 93.56% (fuzzy)
  *
  * The per-actor collision-resolution driver: queries game/QueryCollisionTreeRange.c's
  * octree ONCE for every node overlapping `self`'s own AABB (`self`'s position
@@ -1778,23 +1778,14 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     posB = (f32 *) &sweep.transformedPoints[1];
     contact = (f32 *) &sweep.contactPoint;
     skipMask = 0x400008;
-    /* retail copies self's cached position as raw words (lwz/stw), not
-     * through the FPU - a plain bit-for-bit copy, no arithmetic - so this
-     * reproduces that with u32 loads/stores rather than f32 ones. */
-    *(u32 *) &selfPosPtr->x = *(u32 *) &selfRec->pos.x;
-    *(u32 *) &selfPosPtr->y = *(u32 *) &selfRec->pos.y;
-    *(u32 *) &selfPosPtr->z = *(u32 *) &selfRec->pos.z;
+    *selfPosPtr = selfRec->pos;
 
     do {
     void *list = head;
 
     sweep.winnerNode = NULL;
     sweep.bestFraction = sentinel;
-    /* same raw-word-copy idiom as self's cache above - other's position is
-     * re-read fresh every retry pass but still copied without FP math. */
-    *(u32 *) &sweep.srcPoints[1].x = *(u32 *) &otherRec->x;
-    *(u32 *) &sweep.srcPoints[1].y = *(u32 *) &otherRec->y;
-    *(u32 *) &sweep.srcPoints[1].z = *(u32 *) &otherRec->z;
+    sweep.srcPoints[1] = *otherRec;
     /* retail computes this delta straight from `other`/`self->pos`
      * (the ORIGINAL pointers), not from the sweep+0x34.../0x28... cache
      * words just stored above - same value either way, just a different
