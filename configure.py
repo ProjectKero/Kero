@@ -721,7 +721,6 @@ config.libs = [
             Object(Matching, "game/FontBindingDesc.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/TextData.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/TextBanner.c"),
-            Object(Matching, "game/sweep_data/sweep_data_8024FBD0.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/BottleCapTableItalian.c"),
             Object(Matching, "game/BottleCapTableGerman.c"),
             Object(Matching, "game/BottleCapTableEnglish.c"),

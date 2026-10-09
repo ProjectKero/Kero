@@ -29,6 +29,34 @@
 #include "game/TransformPoint.h"
 #include "game/game.h"
 #include "game/main.h"
+#include "game/ActorCode09.h"
+#include "game/BillboardNumberActor.h"
+#include "game/DepthSortedDrawList.h"
+#include "game/DirtClod.h"
+#include "game/DrawAltShapePrimitive.h"
+#include "game/DrawEmptyParticleItem.h"
+#include "game/DrawParticleLines.h"
+#include "game/DrawQuadBatchNode.h"
+#include "game/DrawShapeAfterLinkedBillboard.h"
+#include "game/DrawShapePrimitive.h"
+#include "game/DrawShapePrimitiveFlagged.h"
+#include "game/DrawShapePrimitiveListed.h"
+#include "game/DrawShapePrimitiveListedFlagged.h"
+#include "game/DrawShapePrimitiveWithVertices.h"
+#include "game/DrawShapePrimitiveWithVerticesBlended.h"
+#include "game/DrawWeightBlendedActor.h"
+#include "game/ElectricBall.h"
+#include "game/Fly.h"
+#include "game/FrogTeleporter.h"
+#include "game/GlowRings.h"
+#include "game/MeteorCrater.h"
+#include "game/MysterySpace.h"
+#include "game/ParticlePools.h"
+#include "game/ParticleQuads.h"
+#include "game/QuadParticleEmitters.h"
+#include "game/Slimy.h"
+#include "game/SparkParticles.h"
+#include "game/Ufo.h"
 
 
 
@@ -442,3 +470,51 @@ void GetInverseViewRotation(void *arg0, void *arg1, Mtx44 mtx) {
     mtx[3][2] = val;
     TransposeMtx44InPlace(mtx);
 }
+
+NodeItemDrawFn g_nodeItemDrawFns[32] = {
+    DrawShapePrimitive, DrawShapePrimitiveFlagged,
+    DrawPulledShapePrimitive, (NodeItemDrawFn) DrawPulledShapePrimitiveFlagged,
+    DrawDentedShapePrimitive, (NodeItemDrawFn) DrawDentedShapePrimitiveFlagged,
+    DrawFlySprite, NULL,
+    DrawWeightBlendedActor, NULL,
+    DrawJitteredShapePrimitive, NULL,
+    DrawShimmerShapePrimitive, NULL,
+    DrawShapePrimitiveListed, DrawShapePrimitiveListedFlagged,
+    DrawActorCode0FCurveStrip, DrawActorCode0FCurveStrip,
+    DrawBonusBubble, NULL,
+    DrawBillboardNodePrimitive, NULL,
+    NULL, NULL,
+    DrawQuadBatchNode, NULL,
+    DrawBalloonString, NULL,
+    DrawDoubleSpinShape, NULL,
+    DrawExplosion, NULL,
+};
+
+ParticleItemDrawFn g_particleItemDrawFns[20] = {
+    DrawParticleChannelQuads,
+    DrawParticleLines,
+    DrawParticleBlades,
+    NULL,
+    DrawNoisePool,
+    DrawRibbonPool,
+    DrawTrailPool,
+    DrawParticleGlintQuads,
+    DrawEmptyParticleItem,
+    DrawParticleFlipbookQuads,
+    DrawParticleFacingQuads,
+    DrawGlowRings,
+    DrawFadingParticleItem,
+    DrawParticleColorQuads,
+    DrawParticleTexturedQuads,
+    DrawParticleTaskQuads,
+    DrawParticleQuads,
+    DrawParticleBillboards,
+    DrawWavePool,
+    DrawParticleSpinQuads
+};
+
+NodeHandleDrawFn g_nodeHandleDrawFns[6] = {
+    DrawShapePrimitiveWithVertices, DrawAltShapePrimitive,
+    DrawShapeAfterLinkedBillboard, NULL,
+    DrawShapePrimitiveWithVerticesBlended, NULL,
+};

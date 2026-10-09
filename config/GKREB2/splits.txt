@@ -1063,11 +1063,8 @@ game/DrawEmptyParticleItem.c:
 
 game/ParticleBlades.c:
 	.text       start:0x800AB21C end:0x800ABDD4
-	.data       start:0x8024FAA0 end:0x8024FBD0
+	.data       start:0x8024FAA0 end:0x8024FCB8
 	.sdata2     start:0x8029ECC0 end:0x8029ECE0
-
-game/sweep_data/sweep_data_8024FBD0.c:
-	.data       start:0x8024FBD0 end:0x8024FCB8
 
 game/GetSkyDomePosition.c:
 	.text       start:0x800ABDD4 end:0x800ABE0C
