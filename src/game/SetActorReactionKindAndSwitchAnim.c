@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
-#include <game/Actor.h>
-#include "game/RenderSlotAnim.h"
+#include "game/Actor.h"
+#include "game/ShapeSkinning.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 

@@ -5,6 +5,4 @@
 
 struct VsSetupWizard;
 
-void DrawVsSetupWizard(struct VsSetupWizard *wizard);
-
 #endif

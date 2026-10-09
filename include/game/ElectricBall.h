@@ -1,0 +1,14 @@
+#ifndef GAME_ELECTRICBALL_H
+#define GAME_ELECTRICBALL_H
+
+#include <dolphin/types.h>
+#include "game/Actor.h"
+#include "game/Scene.h"
+
+void DrawJitteredShapePrimitive(Actor *node, void *item);
+void DrawShimmerShapePrimitive(Actor *node, void *item);
+void TickElectricBall(Scene *scene, Actor *actor);
+void LinkRenderSlot(void *ctx, void *link, f32 scale);
+void InitElectricBall(Actor *owner, Actor *other);
+
+#endif

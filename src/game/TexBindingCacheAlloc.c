@@ -2,7 +2,10 @@
 #include <string.h>
 #include "doom/z_zone.h"
 #include "game/DrawItemListSetup.h"
-#include "game/ResetResourceSlotToUnloaded.h"
+#include "game/AppendTextureCacheEntryIndex.h"
+#include "game/InitDrawItemRecord.h"
+#include "game/RenderPipeline.h"
+#include "game/TexBindingCacheAlloc.h"
 
 static inline TexBindingCache *HeapAllocTexBindingCache(s32 size) {
     return Z_Malloc(size);

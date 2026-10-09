@@ -39,16 +39,4 @@ static inline void GrowBoxToPoint(Vec *min, Vec *max, Vec *p) {
     }
 }
 
-BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
-                     OctreeBuildQuad *quads);
-BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
-                                OctreeBuildQuad *quads);
-BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
-                              OctreeBuildQuad *quads, OctreeVertex *vertices);
-void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
-                              OctreeBuildQuad *quads, OctreeVertex *vertices);
-BOOL BuildOctree(OctreeRoot *root);
-void LinkOctreeNode(OctreeRoot *root, OctreeNode *node, OctreeVertex *vertices);
-BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node);
-
 #endif

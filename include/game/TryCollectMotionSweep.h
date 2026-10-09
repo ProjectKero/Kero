@@ -3,8 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/MotionSweep.h"
-#include "game/SimulateProjectileLanding.h"
-#include "game/CollectSweepHits.h"
+#include "game/ProjectileSweep.h"
 
 /* Offers the sweep's state to SimulateProjectileLanding; when it accepts, collects the
  * sweep's contacts and clears unk7E. Returns whether it was accepted. */

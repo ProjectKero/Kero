@@ -1,0 +1,32 @@
+#ifndef GAME_BUBBLEGHOST_H
+#define GAME_BUBBLEGHOST_H
+
+#include <dolphin/types.h>
+#include "game/Actor.h"
+#include "game/MotionNodeState.h"
+#include "game/InvokeOptionalFieldCallback.h"
+#include "game/Motion.h"
+#include "game/MotionNodeOps.h"
+#include "game/SpinMotion.h"
+#include "game/UpdateFollowMotion.h"
+#include "game/SetBubbleGhostPointTier.h"
+#include "game/Scene.h"
+#include "game/BubbleGhostExtraData.h"
+#include "game/TriggerBubbleGhostEffect.h"
+
+void TickBubbleGhost(Scene *scene, Actor *actor);
+s32 OnBubbleGhostPartnerEffectFaded(MotionFade *fade);
+s32 OnBubbleGhostEffectFaded(MotionFade *fade);
+void TriggerBubbleGhostEffect(struct Actor *a);
+s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extra);
+s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *extra);
+void SetBubbleGhostLaunch(void *a, s32 c, s32 d, f32 x, f32 y);
+void SetBubbleGhostTimes(f32 x, f32 y, f32 z);
+
+/* `index` is s32-wide although only its low byte is stored (extraData+0x28):
+ * the caller forwards a raw argSlot word. */
+void SetBubbleGhostPointTier(void *actor, s32 index);
+
+Actor *InitBubbleGhost(Actor *actor, Actor *partner);
+
+#endif

@@ -3,9 +3,14 @@
 #include <dolphin/mtx.h>
 #include "game/AnimSkeleton.h"
 #include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
 #include "doom/z_zone.h"
 #include "game/RenderPipelineState.h"
+#include "game/RenderPipeline.h"
 #include "game/StreamBuffer.h"
+#include "game/CloseStreamBufferSlot.h"
+#include "game/OpenDvdAudioStream.h"
+#include "game/SeekStreamBufferSlot.h"
 
 /* Game .bss 0x80297590-0x8029BC30, defined in reverse address order
  * (MWCC emits .bss in reverse declaration order). */

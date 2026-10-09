@@ -1,36 +1,30 @@
-#include "game/CheckObjectTrigger.h"
+#include "game/ActorTrails.h"
 #include <dolphin/types.h>
 #include <float.h>
 #include "game/SharedConstants.h"
-#include "game/TickCollisionTreeSiblings.h"
 #include "game/Actor.h"
 #include "game/MergeAabbTreeRecursive.h"
-#include "game/GetGlobalStateField.h"
-#include <game/GameState.h>
-#include "game/TestPointInsideConvexFaceRegion.h"
-#include "game/StartKeroEvent.h"
+#include "game/WorldHub.h"
+#include "game/GameState.h"
+#include "game/SweepCollision.h"
+#include "game/KeroVM.h"
 
 
-#include "game/sweep_data/StepActorTrailTasks.h"
-#include "game/UpdateModelActor.h"
-#include "game/sweep_data/UpdateMotionNode.h"
-#include "game/sweep_data/DispatchActorTick.h"
+#include "game/Motion.h"
+#include "game/DispatchActorHit.h"
 #include "game/NumberPopup.h"
-#include "game/sweep_data/TickPositionedSoundEmitter.h"
-#include "game/UpdateParticleEmitter.h"
+#include "game/SfxEmitters.h"
+#include "game/ParticleTasks.h"
 #include <dolphin/mtx.h>
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/ParticleTask.h"
-#include "game/TickActorTrailPools.h"
-#include "game/ActorTrails.h"
 #include "game/DispatchActorMovementState.h"
-#include "game/RenderSlotAnim.h"
+#include "game/ActorMovement.h"
+#include "game/ShapeSkinning.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/RenderSlotPose.h"
-#include "game/UpdateFollowerActor.h"
-#include "game/UpdateWalkerPose.h"
-#include "game/UpdateActorWalker.h"
+#include "game/ActorWalker.h"
 
 typedef s32 (*ActorTypeCallback)(Scene *scene, Actor *node);
 

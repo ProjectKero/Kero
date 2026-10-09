@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <game/KeroVM.h>
+#include "game/KeroVM.h"
 #include "game/OpGetActorPose.h"
 #include "game/Actor.h"
 

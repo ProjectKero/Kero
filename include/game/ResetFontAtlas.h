@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Message.h"
+#include "game/RenderPipeline.h"
 
 /* The font atlases: ResetFontAtlas loads and binds the texture and
  * returns whether it fit in the texture cache. */

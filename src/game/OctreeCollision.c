@@ -4,8 +4,9 @@
 #include "game/OctreeCollision.h"
 #include "game/OctreeNode.h"
 #include "game/PlaneOutcode.h"
+#include "game/SceneCamera.h"
 #include "game/IndexedElementArray.h"
-#include "game/ComputeTriangleNormal.h"
+#include "game/Vec3Math.h"
 #include "game/PsVec.h"
 #include "game/fabsf.h"
 #include <float.h>

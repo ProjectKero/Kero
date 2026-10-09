@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/TextureCacheEntry.h"
+#include "game/TexObjCache.h"
 
 /**
  * Secondary UI fade/"grow" state, g_fadeState (storage in

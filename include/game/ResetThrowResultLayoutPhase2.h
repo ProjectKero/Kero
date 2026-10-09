@@ -5,6 +5,4 @@
 
 struct ThrowResultScreen;
 
-void ResetThrowResultLayoutPhase2(struct ThrowResultScreen *board);
-
 #endif

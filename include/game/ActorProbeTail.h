@@ -7,11 +7,10 @@
 #include "game/EnsureProbeOffset.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/PsVec.h"
-#include "game/SetMovementPose.h"
+#include "game/ActorMovement.h"
 #include "game/TouchMammothEventChild.h"
 #include "game/DispatchActorHit.h"
-#include "game/PushSweepEndOutOfNode.h"
-#include "game/FindNodeHitBySweep.h"
+#include "game/SweepCollision.h"
 
 /* The shared end of the trajectory movement states: sweeps the actor's probe
  * box against the world (FindNodeHitBySweep); when it hits a track node that is

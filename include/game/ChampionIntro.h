@@ -1,10 +1,14 @@
-#ifndef _GAME_CHAMPIONINTRO
-#define _GAME_CHAMPIONINTRO
+#ifndef GAME_CHAMPIONINTRO_H
+#define GAME_CHAMPIONINTRO_H
 
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
 #include "game/GameState.h"
 #include "game/TextureCacheEntry.h"
+#include "game/TexObjCache.h"
+#include "game/DrawChampionCourseIntro.h"
+#include "game/GetEndingStateByte.h"
 
 /* LevelData.introBanner (0x68 bytes, Z_Malloc'd): the course intro's
  * textures (from LevelData.introCatalog) and its animation timers. The
@@ -21,5 +25,9 @@ typedef struct ChampionIntroBanner {
 } ChampionIntroBanner;
 
 s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt);
+s32 GetEndingStateByte(void);
+void DrawChampionLoadingScreen(struct LevelData *level);
+void DrawChampionCourseIntro(struct LevelData *level);
+s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt);
 
 #endif

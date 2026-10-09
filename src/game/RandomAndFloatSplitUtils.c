@@ -1,9 +1,8 @@
 #include <dolphin/types.h>
-#include "game/ScaleVec4.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "game/MTRandom.h"
-#include "game/MTRandomFloat.h"
 #include "game/FloatSplitUtil.h"
-#include "game/Fmodf.h"
+#include "game/HsvConversion.h"
 
 #if defined(__MWERKS__)
 #define ASM asm

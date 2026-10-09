@@ -2,15 +2,15 @@
 #include <float.h>
 #include "game/SnapToAttachPoints.h"
 #include "game/SnapActorToAttachPoints.h"
+#include "game/ActorMovement.h"
 #include "game/SetThrowKindTexture.h"
-#include "game/GetTextureCacheSlot.h"
+#include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
+#include "game/RenderPipeline.h"
 #include "game/GameState.h"
-#include "game/RewindSnapshotRing.h"
-#include "game/AllocSnapshotRingSlot.h"
+#include "game/ChampionLevel.h"
 #include "game/ActorSnapshot.h"
 #include "game/RewindActorSnapshot.h"
-#include "game/GetSweepPathApexPoint.h"
 #include "game/IndexedElementArray.h"
 #include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
@@ -18,56 +18,45 @@
 #include "game/GroundProbe.h"
 #include "game/OctreeCollision.h"
 #include "game/Scene.h"
-#include "game/TestVerticalProbeVsActor.h"
-#include "game/FindSurfacesAboveAndBelow.h"
-#include "game/CollectActorsAlongSweep.h"
+#include "game/SweepCollision.h"
+#include "game/GroundHeightProbes.h"
 #include "game/FindGroundHeightForActor.h"
 #include "game/FindGroundHeightFromActorPos.h"
 #include "game/fabsf.h"
 #include "game/FindGroundHeightWithOctree.h"
 #include "game/FindGroundHeight.h"
-#include "game/FindFirstGroundHit.h"
 #include "game/MovementKindParams.h"
 #include "game/PsVec.h"
 #include "game/RenderSlotExtraData.h"
-#include "game/BuildAabbCorners.h"
+#include "game/ClassifyAabbCorners.h"
 #include "game/AlignedMtx44.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
-#include "game/CollectSweepQueryNodes.h"
+#include "game/ModelNodeDraw.h"
 #include "game/EnsureProbeOffset.h"
-#include "game/FindGroundReachFraction.h"
-#include "game/FindSteppableNodeAhead.h"
 #include "game/SweepQuery.h"
-#include "game/TestAabbAgainstFrustum.h"
-#include "game/TestPointWithinScaledRadiusOfAabb.h"
-#include "game/TestSphereVsOrientedBoxNode.h"
 #include "game/TransformPoints.h"
 #include "game/ProbePathGroundAhead.h"
 #include "game/RotatePoint.h"
-#include "game/ProbeNodeGroundHeight.h"
 
 #include "game/AbandonGroundMovement.h"
-#include "game/SetMovementPose.h"
-#include "game/InvokeMarkerCallbackA.h"
+#include "game/SfxEmitters.h"
 #include "game/PSMathAsm.h"
 
 
-#include "game/StopSparkleBurst.h" /* real canonical 0-arg signature - see that header's own doc comment */
+#include "game/SparkParticles.h"
 #include "game/UnitAxes.h"
 #include "game/FindGroundUnderActor.h"
 #include "game/RefineActorGroundY.h"
 #include "game/AdvanceTrackCursor.h"
-#include "game/RenderSlotAnim.h"
-#include "game/MTRandomFloat.h"
-#include "game/BuildRotationMatrices.h"
-#include "game/Vec3NormalizeH.h"
-#include "game/StartKeroEvent.h"
-#include "game/CollectSweepHits.h"
-#include "game/SimulateProjectileLanding.h"
-#include "game/CalcProjectileRange.h"
-#include "game/ComputeDistanceHelpers.h"
+#include "game/ShapeSkinning.h"
+#include "game/RandomAndFloatSplitUtils.h"
+#include "game/CameraMatrices.h"
+#include "game/Vec3Math.h"
+#include "game/KeroVM.h"
+#include "game/ProjectileSweep.h"
 #include "game/UpdateJumpToFlyMovementState.h"
 #include "game/PoolNodeList.h"
+#include "game/ReleasePoolNode.h"
 #include "game/ResolvedCourseHandle.h"
 
 #include "game/DispatchActorMovementState.h"
@@ -91,9 +80,6 @@
 #include "game/UpdateGroundLedgeProbeMovementState.h"
 #include "game/UpdateTrajectoryGroundNormalMovementState.h"
 
-#include "game/GetAttachPointPositions.h"
-#include "game/AddPlayerSlotFloatDelta.h"
-#include "game/IncrementStickyErrorCounter.h"
 #include "game/UpdateGroundProbeMovementState.h"
 #include "game/UpdateHoleCompletionMovementState.h"
 #include "game/UpdateSwingTrajectoryMovementState.h"
@@ -104,26 +90,20 @@
 #include "game/UpdateLaunchTrajectoryMovementState.h"
 #include "game/UpdateGroundSlideMovementState.h"
 #include "game/UpdateSurfaceSlideMovementState.h"
-#include "game/UpdateScrollSurfaceMovementState.h"
 #include "game/UpdateThrowTrajectoryMovementState.h"
 #include "game/UpdateTrajectoryLandingSearchMovementState.h"
 #include "game/UpdateTexturedSurfaceRollMovementState.h"
 #include "game/UpdateLockedThrowTrajectoryMovementState.h"
 #include "game/UpdateLockedLaunchTrajectoryMovementState.h"
 #include "game/TouchMammothEventChild.h"
-#include "game/SpawnSpark.h"
-#include "game/PushSweepEndOutOfNode.h"
-#include "game/FindNodeHitBySweep.h"
-#include "game/ComputeNormalizedDelta.h"
 #include "game/FloatSplitUtil.h"
+#include "game/HsvConversion.h"
 #include "game/DispatchActorHit.h"
 #include "game/GetReflectionAngle.h"
-#include "game/NormalizeVec3Into.h"
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/ActorProbeTail.h"
 #include "game/TryCollectMotionSweep.h"
-#include "game/QueryCollisionTreeRange.h"
-#include "game/StartSceneViewFollow.h"
+#include "game/SceneViewCameras.h"
 
 
 /* Still-undecompiled callees OUTSIDE this pass's own scope - signatures
@@ -131,33 +111,23 @@
  * site (registers actually populated immediately before each `bl`), not
  * independently confirmed against their own bodies. */
 #include "game/GetActorWorldBounds.h"
-#include "game/AccumulateSweepAgainstFaceRecordList.h"
 #include "game/GroundPlane.h"
 #include "game/LaunchLedgeMarker.h"
-#include "game/GetCoursePlanetIndex.h"
-#include "game/GetScrollSurfaceVelocity.h"
+#include "game/Motion.h"
 #include "game/MTRandom.h"
 #include "game/MotionSweep.h"
-#include "game/SpawnSfxEmitterActor.h"
 #include "game/AlignToTrackSegment.h"
 #include "game/InitPadRumbleChannelTable.h"
-#include "game/ComputeNormalizedXZDelta.h"
-#include "game/CopySceneSlotView.h"
-#include "game/ActivateSceneView.h"
 #include "game/ActorGroundFrame.h"
 
 
 /* Still-undecompiled callees OUTSIDE this pass's own scope - signatures
  * inferred strictly from THIS function's own real disasm at each call
  * site, not independently confirmed against their own bodies. */
-#include "game/RefineActorGroundY.h"
-#include "game/StopSparkleBurst.h"
 /* SetVec3.h/SetSceneViewFollowTarget.h - real headers, used directly (was flagged
  * by a scattered-extern scan: local externs here disagreed with both on
  * type AND arg count - see the SetSceneViewFollowTarget call site's own comment for the
  * real bug this uncovered). */
-#include "game/SetVec3.h"
-#include "game/SetSceneViewFollowTarget.h"
 #include "game/SceneCamera.h"
 /* StartKeroEvent.h - real header (confirmed via other real callers
  * EatFly.c/ObjectTriggerCheck.c). Ground-truth disasm at both
@@ -167,7 +137,6 @@
  * `(void *) 2` and a 4th `0` - this file's local extern/call sites were
  * missing that 2nd argument entirely (dropping the gate value on the
  * floor instead of forwarding it), a real bug now fixed. */
-#include "game/StartKeroEvent.h"
 /* Real 6-arg signature (game/InitRumbleChannelPattern.h) - this file's own
  * local extern/call sites were missing the real 2nd argument (the channel
  * index, `(s8) *(slot+0x91)` - already being read for the surrounding
@@ -178,22 +147,14 @@
  * StartKeroEvent call sites above. Fixed. */
 #include "game/InitRumbleChannelPattern.h"
 #include "game/CommitSwingHitReaction.h"
-#include "game/AddPlayerSlotCounterDelta.h"
 #include "game/GroundProbeAsm.h"
-#include "game/StartSparkleBurst.h"
-#include "game/GetStickWorldDirection.h"
-#include "game/InitRumbleChannelPattern.h"
-#include "game/TestPointVsActor.h"
-#include "game/StepRootMotionOnGround.h"
 #include "game/GroundHeightAbove.h"
 #include "game/TransformPoint.h"
 #include "game/FloorBoundAt.h"
-#include "game/StartSparkleFlash.h"
 
 
 
 
-#include "game/RefineActorGroundY.h" /* real confirmed 4-arg signature (see that header's own doc comment) - was a stale local void-return/void*-param extern here, harmless since this call site's own result was always discarded, but now uses the real header instead */
 /* FindGroundReachFraction/FindSteppableNodeAhead/StepRootMotionOnGround/UpdateSwingTrajectoryMovementState sit inside this pass's
  * own 0x80011000-0x80021000 span but are not among its 11 assigned
  * targets - left as evidenced externs, not decompiled here. */
@@ -205,17 +166,10 @@
  * function below carries its own function-local extern (same fix class
  * as this project's DebugMarkerEventUtils.c fusion). */
 
-#include "game/NormalizeVec3Into.h"
-#include "game/LerpVec3.h"
-#include "game/UpdateGroundLedgeProbeMovementState.h"
-#include "game/StopSparkleGlow.h"
-#include "game/IsSparkleGlowActive.h"
-#include "game/UpdateTrajectoryFallbackSearchMovementState.h"
-#include "game/UnlockBottleCap.h"
-#include "game/EatFly.h"
-#include "game/ReleaseFly.h"
+#include "game/NormalizeVec2InPlace.h"
+#include "game/KeroNatives_80025B9C.h"
+#include "game/Fly.h"
 
-#include "game/GetAttachPointPositions.h" /* real 5-arg call confirmed at both call sites - the extra 2 GPRs m2c saw at one site are leftover node-copy registers, not real args */
 
 
 
@@ -228,18 +182,13 @@
  * game/UpdateBounceTrajectoryMovementState.c's own sibling movement-state handler where the same
  * callees are shared. */
 
-#include "game/RefineActorGroundY.h" /* real confirmed 4-arg signature (see that header's own doc comment) - matches both real call sites below exactly */
 
 
 /* Still-undecompiled callees outside this pass's own scope - signatures
  * inferred from THIS function's own real disasm at each call site. */
 /* returns a small player/mode index used both as a bool and as a table column selector */
-#include "game/FindGroundHeight.h" /* real 3rd arg is void **hitOut (see its own header); this call site always passes literal 0 (NULL), confirmed - compiles identically either way */
 #include "game/TryLandingBounce.h"
-#include "game/StartSparkleGlow.h"
-#include "game/StartSparkleGlowAt.h"
 /* real out-param shape confirmed at 3 call sites (a 3-word position plus a trailing s32) */
-#include "game/StopSparkleBurst.h"
 
 
 
@@ -247,8 +196,6 @@
 
 /* Still-undecompiled callees outside this pass's own scope - signatures
  * inferred from THIS function's own real disasm at each call site. */
-#include "game/FindGroundHeight.h" /* real 3rd arg is void **hitOut (see its own header); this call site always passes literal 0 (NULL), compiles identically to the previous local `s32 zero` typing */
-#include "game/ProbePathGroundAhead.h" /* real 5th arg is void **hitOut (see its own header); this file's 3 call sites always pass literal 0 (NULL), compiles identically to the previous local `s32 zero` typing */
 #include "game/SaveSlotState.h"
 
 /* Still-undecompiled callees OUTSIDE this pass's assigned address range
@@ -276,7 +223,6 @@
  * leading node pointer (the hit result from a prior FindNodeHitBySweep call)
  * ahead of `self`. */
 
-#include "game/InitRumbleChannelPattern.h"
 
 /* UpdateTrajectoryFallbackSearchMovementState now has a real confirmed header
  * (game/UpdateTrajectoryFallbackSearchMovementState.h, f32 return - the
@@ -284,24 +230,16 @@
  * game/GroundProbeAndHitReactionMovementStates.c) - was a stale local
  * void-return extern here, harmless since both call sites below discard
  * the result, now uses the real header instead. */
-#include "game/UpdateTrajectoryFallbackSearchMovementState.h"
 
 
 /* GetAttachPointPositions: real output-struct shape unconfirmed (out of this pass's
  * scope) - `vecA`/`vecB` below are the Vec slots retail's cross/dot
  * math reads. */
-#include "game/GetAttachPointPositions.h"
-#include "game/StartWalkerLaunch.h"
 #include "game/ActorStateContext.h"
 #include "game/Atan2Poly.h"
 #include "game/FastSqrt.h"
-#include "game/StartJumpToFly.h"
-#include "game/StartRandomLob.h"
-#include "game/ResetWalkerForLaunch.h"
-#include "game/StartWalkerSweep.h"
-#include "game/StartWalkerSweepUnscaled.h"
-#include "game/GrabFrog.h"
 #include "game/InvokeMarker.h"
+#include "game/SoundSystem.h"
 #include "game/PickRewindRank.h"
 
 Vec *g_groundHitPosition;

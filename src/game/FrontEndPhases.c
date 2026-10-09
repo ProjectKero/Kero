@@ -1,8 +1,11 @@
 #include <dolphin/types.h>
 #include "game/GameSettings.h"
 #include "game/LanguageMenu.h"
+#include "game/FrontEnd.h"
+#include "game/SetLanguageStringTables.h"
 #include "game/FrontEndPhase.h"
 #include "game/FrontEndLayout.h"
+#include "game/FrontEndPhases.h"
 
 /* `g_frontEndPhaseHandlers` (.data:0x80166658, a 10-entry function-pointer
  * table found via a raw pointer scan of .data - NOT the language menu

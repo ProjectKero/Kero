@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
 #include "game/ResultsScreenContext.h"
 
 /* The results screen's substate handlers, called through g_resultsPhaseHandlers
@@ -11,14 +12,5 @@
 typedef s32 (*ResultsPhaseHandler)(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
 
 extern ResultsPhaseHandler g_resultsPhaseHandlers[8];
-
-s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
-s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
-s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
-s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
-s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
-
-s32 UpdateResultsMoneyCountPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
-s32 ResultsIdlePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
 
 #endif

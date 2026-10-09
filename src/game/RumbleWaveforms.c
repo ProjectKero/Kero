@@ -1,11 +1,8 @@
 #include <dolphin/types.h>
-#include "game/ComputeVibrationWaveformEntry3.h"
+#include "game/RumbleWaveforms.h"
 #include "game/VibrationWaveformFlags.h"
-#include "game/SinPoly.h"
+#include "game/SinCosPoly.h"
 #include "game/VibrationWaveformChannel.h"
-#include "game/RumbleWaveformDecay.h"
-#include "game/ComputeVibrationWaveformEntry1.h"
-#include "game/RumbleWaveformRamp.h"
 
 
 

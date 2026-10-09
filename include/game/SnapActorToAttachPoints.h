@@ -5,6 +5,4 @@
 
 struct Actor;
 
-s32 SnapActorToAttachPoints(struct Actor *host, struct Actor *actor);
-
 #endif

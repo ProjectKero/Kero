@@ -1,0 +1,40 @@
+#ifndef GAME_RESULTS_H
+#define GAME_RESULTS_H
+
+#include <dolphin/types.h>
+#include "game/PadTriggerPopup.h"
+#include "game/ResultsScreenContext.h"
+#include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
+#include "game/ResultsPhases.h"
+#include "game/Character.h"
+
+/* The results prompt popup's owner hook; it draws the popup itself. */
+s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg);
+
+void DrawResultsScreen(ResultsScreenContext *ctx);
+void SetResultsWidgetText(s32 col, s32 row, char *text);
+s32 TickResultsQuadWidget(void *self, s32 mode, u32 dtBits);
+void FreeResultsWidget(void);
+void CreateResultsWidget(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 IsResultsMessageFinished(void);
+s32 AwardRandomBonus(void);
+s32 FindBestTimePlayer(void);
+s32 GetResultsValue(s32 arg);
+void AssignResultsPlaceBanners(s32 show);
+void SetResultsMessageText(const char *text);
+void ShiftAndStoreHistoryByte(s32 value);
+s32 UpdateResultsMoneyCountPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
+s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
+s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
+s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
+s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
+s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
+s32 ResultsIdlePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
+void *SpawnCharacterActor(Character character);
+s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
+void UpdateResultsState(s32 elapsedFrames);
+void ExitResultsState(void);
+void InitResultsState(void);
+
+#endif

@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include "game/PoolNodeList.h"
+#include "game/ReleasePoolNode.h"
 #include "game/ActorPool.h"
+#include "game/SetActorPoolShapeTable.h"
 #include "doom/z_zone.h"
 
 /* Real size 0x8 (symbols.txt) despite holding a single function pointer -

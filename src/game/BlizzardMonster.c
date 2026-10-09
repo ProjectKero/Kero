@@ -5,39 +5,29 @@
 #include "game/ParticleTask.h"
 #include "game/MathConstants.h"
 
-#include "game/SetParticleRotateHook.h"
-#include "game/RotateParticleAboutEmitter.h"
-#include "game/ActorCounterByte0x1E_2.h"
+#include "game/BlizzardMonster.h"
+#include "game/FrogTeleporter.h"
 #include "game/BlizzardMonsterExtraData.h"
 #include "game/CompareConfigStateWords.h"
 #include "game/ConfigState.h"
 #include "game/FastSqrt.h"
 #include "game/GameState.h"
 #include "game/MTRandom.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "game/PoolNodeList.h"
+#include "game/ReleasePoolNode.h"
 #include "game/Scene.h"
 #include "game/SetConfigStateWord.h"
 #include "game/SinCosPoly.h"
-#include "game/SpawnSfxEmitterActor.h"
-#include "game/StartWalkerLaunch.h"
+#include "game/SfxEmitters.h"
+#include "game/ActorMovement.h"
 #include "game/SceneCamera.h"
-#include "game/TickBlizzardMonster.h"
-#include "game/TickActorCode1CIdle.h"
-#include "game/TickActorCode1CSwirl.h"
-#include "game/UpdateWobbleSpring.h"
-#include "game/StartKeroFiberAt.h"
+#include "game/KeroVM.h"
 #include "game/ActorType8ExtraData.h"
-#include "game/AllocActor.h"
-#include "game/AllocChildActorWithShapeRecordBuffer.h"
-#include "game/AppendMotionFrame.h"
+#include "game/ActorTreeOps.h"
+#include "game/ActorAlloc.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/InitBlizzardMonster.h"
-#include "game/ReleaseActorPoolNode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/SetActorExtraDataShortField0x28.h"
-#include "game/ActorCounterByte0x1D_5.h"
-#include "game/AddActorCode1CLaunch.h"
-#include "game/SetActorSubStateAnglesAt0x80.h"
 
 
 
@@ -70,13 +60,10 @@
 
 
 
-void TickActorCode1CFunnelA(MotionFrames *seq, void *arg);
 
 
-void TickActorCode1CFunnelB(MotionFrames *seq, void *arg);
 
 
-void TickActorCode1CFace(MotionFrames *seq, void *arg);
 
 /**
  * @note Address: 0x80058300

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/PoolNodeList.h"
+#include "game/ReleasePoolNode.h"
 
 /* Real backing storage for g_poolNodeListHead (declared in
  * game/PoolNodeList.h - see that header's own comment for the confirmed

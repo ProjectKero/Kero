@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/HitBonusBubble.h"
+#include "game/BillboardNumberActor.h"
 #include "game/HitTowerBonusBubble.h"
 
 

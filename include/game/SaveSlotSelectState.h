@@ -7,7 +7,9 @@
 #include "game/CardFileRecordScan.h"
 #include "game/PadTriggerPopup.h"
 #include "game/TextureCacheEntry.h"
+#include "game/TexObjCache.h"
 #include "game/WidgetRecord.h"
+#include "game/WidgetRecords.h"
 #include "game/TypewriterText.h"
 #include "game/Movie.h"
 
@@ -89,7 +91,5 @@ typedef struct SaveSlotSelectState {
 
 /* The save screen / save slot select state (both allocate this struct); NULL otherwise. */
 extern SaveSlotSelectState *g_saveSlotSelectState;
-
-void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx);
 
 #endif

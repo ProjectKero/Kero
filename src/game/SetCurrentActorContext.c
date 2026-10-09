@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SetCurrentActorContext.h"
-#include "game/BonusBubble.h"
+#include "game/BillboardNumberActor.h"
 #include "game/Actor.h"
 
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */

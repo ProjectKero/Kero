@@ -3,6 +3,7 @@
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannelState.h"
 #include "game/LoadDvdAssetEntry.h"
+#include "game/SoundSystem.h"
 #include "game/SoundGroupStack.h"
 #include "game/OpenAndReadDvdAudioStream.h"
 #include "game/StopAmbientTrack.h"

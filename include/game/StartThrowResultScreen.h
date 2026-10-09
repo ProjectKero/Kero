@@ -5,6 +5,4 @@
 
 struct ThrowResultScreen;
 
-void StartThrowResultScreen(struct ThrowResultScreen *board);
-
 #endif

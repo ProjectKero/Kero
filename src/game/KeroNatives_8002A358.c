@@ -1,21 +1,13 @@
 #include <dolphin/types.h>
 #include <string.h>
-#include <game/KeroVM.h>
+#include "game/KeroVM.h"
 #include "game/GameState.h"
 #include "game/SaveSlotState.h"
-#include "game/NewGameSetup.h"
-#include "game/GetStrokePlayGrade.h"
+#include "game/AttractMode.h"
+#include "game/StrokePlay.h"
 #include "game/StrokePlayThrowKind.h"
 #include "game/InitDirtClod.h"
-#include "game/OpStartChampionOrStrokePlayPreset.h"
-#include "game/OpCheckMusicEnabled.h"
-#include "game/OpSetStrokePlayThrowKind.h"
-#include "game/OpStartNewGameSetup.h"
-#include "game/OpStartNewGameSetupWithSeed.h"
-#include "game/OpInitDirtClod.h"
-#include "game/OpUnlockByte0x156.h"
-#include "game/OpGetStrokePlayGrade.h"
-#include "game/OpGetStrokePlayThrowKind.h"
+#include "game/KeroNatives_8002A358.h"
 
 
 /**

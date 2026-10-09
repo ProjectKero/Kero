@@ -3,6 +3,7 @@
 #include "doom/z_zone.h"
 #include "game/AllocCounted128ByteArray.h"
 #include "game/ActorPool.h"
+#include "game/SetActorPoolShapeTable.h"
 
 /**
  * @note Address: 0x8012CCFC

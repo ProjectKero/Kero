@@ -5,6 +5,4 @@
 
 struct ThrowResultScreen;
 
-void TickChannelApproachValues(struct ThrowResultScreen *board, f32 dt);
-
 #endif

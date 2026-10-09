@@ -1,9 +1,10 @@
 #include <dolphin/types.h>
-#include "game/GetTextureCacheSlot.h"
+#include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
+#include "game/RenderPipeline.h"
 #include "game/TextureCacheEntry.h"
-#include "game/UpdateTexBindingCacheFade.h"
-#include "game/FlushMessageTextureCacheEntry.h"
+#include "game/TexObjCache.h"
+#include "game/TextureCacheFade.h"
 
 
 /* real 4-arg signature confirmed via disasm - r3 (this function's own

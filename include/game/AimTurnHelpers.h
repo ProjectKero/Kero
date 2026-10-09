@@ -3,13 +3,13 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/SetMovementPose.h"
+#include "game/ActorMovement.h"
 #include "game/GameState.h"
 #include "game/PlaceAimTurnChildActors.h"
-#include "game/RenderSlotAnim.h"
-#include "game/SettleYOnGround.h"
+#include "game/ChampionLevel.h"
+#include "game/ShapeSkinning.h"
+#include "game/ActorWalker.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
-#include "game/SetTargetIdAndFlag.h"
 
 /* The pieces of the aim phase that stroke play's SetupStrokePlayAimTurnState
  * and attract mode's SetupAimTurnState both repeat. Retail inlines each of

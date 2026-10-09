@@ -2,16 +2,14 @@
 #include <dolphin/gx.h>
 #include <string.h>
 #include "game/TypewriterText.h"
-#include "game/InterpolateEasedValue.h"
 #include "game/ParticleTask.h"
-#include "game/SpinParticleEaseOut.h"
-#include "game/SinPoly.h"
-#include "game/CosPoly.h"
+#include "game/SinCosPoly.h"
 #include "game/GetGlyphTableEntry.h"
-#include "game/MessageChannelParams.h"
-#include "game/DrawEngineFlush.h"
+#include "game/RenderPipeline.h"
 #include "doom/z_zone.h"
 #include "game/game.h"
+#include "game/GameStates.h"
+#include "game/main.h"
 #include "game/SetSlotOption.h"
 #include "game/MathConstants.h"
 

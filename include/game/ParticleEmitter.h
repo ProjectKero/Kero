@@ -91,11 +91,4 @@ typedef struct EmitterTemplate {
     s32 vertexArray;           /* +0x98 */
 } EmitterTemplate;
 
-/* Steps every live particle by `dt` seconds; returns how many were live. */
-s32 UpdateEmitterParticles(ParticleEmitter *emitter, f32 dt);
-
-/* The emitter callback of the delayed emitters the event handlers build
- * (steps the particles and starts new ones once `delay` has run out). */
-s32 UpdateDelayedEmitter(void *emitter, f32 dt);
-
 #endif

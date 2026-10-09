@@ -6,7 +6,9 @@
 #include "game/LayoutGlyphCells.h"
 
 struct Actor;
+
 struct Scene;
+
 struct SceneLight;
 
 /* One frog or stocked item: its model, its name and description laid
@@ -41,10 +43,5 @@ typedef struct CatalogDisplay {
     CatalogEntry frogs[15];  /* 0x3E4 */
     CatalogEntry items[20];  /* 0x342C */
 } CatalogDisplay; /* 0x748C */
-
-/* `scene` is never read. */
-s32 InitCatalogDisplay(struct Scene *scene, CatalogDisplay *catalog, s32 mode);
-void ReleaseCatalogDisplay(struct Scene *scene, CatalogDisplay *catalog);
-void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode);
 
 #endif

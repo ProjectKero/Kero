@@ -3,17 +3,16 @@
 #include "game/Actor.h"
 #include "game/BonusBubbleExtraData.h"
 #include "game/TargetExtraData.h"
-#include "game/BonusBubble.h"
-#include "game/EvaluateEasingCurve.h"
-#include "game/SetMovementPose.h"
+#include "game/BillboardNumberActor.h"
+#include "game/ResetLevelExitGlobals.h"
+#include "game/ActorMovement.h"
 #include "game/GameState.h"
-#include "game/InvokeMarkerCallbackA.h"
+#include "game/SfxEmitters.h"
 #include "game/Scene.h"
 #include "game/SetCurrentActorContext.h"
-#include "game/StartKeroEvent.h"
-#include "game/TickTarget.h"
+#include "game/KeroVM.h"
+#include "game/Target.h"
 #include "game/AbandonGroundMovement.h"
-#include "game/HitBonusBubble.h"
 
 
 

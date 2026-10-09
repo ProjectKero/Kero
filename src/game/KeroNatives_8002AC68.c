@@ -1,17 +1,12 @@
 #include <dolphin/types.h>
-#include <game/KeroVM.h>
-#include <game/GameState.h>
+#include "game/KeroVM.h"
+#include "game/GameState.h"
 #include "game/SetTimingCountdownStep.h"
 #include "game/StartTimingCountdown.h"
-#include "game/GetKeroResource.h"
-#include "game/StopTimingCountdown.h"
+#include "game/KeroVM.h"
 #include "game/GetTimingPressError.h"
 #include "game/ApplyCustomizationEntry.h"
-#include "game/OpStopTimingCountdown.h"
-#include "game/OpStartTimingCountdown.h"
-#include "game/OpSetTimingCountdownStep.h"
-#include "game/OpGetTimingPressError.h"
-#include "game/OpApplyCustomizationEntry.h"
+#include "game/KeroNatives_8002AC68.h"
 
 /**
  * @note Address: 0x8002AC68

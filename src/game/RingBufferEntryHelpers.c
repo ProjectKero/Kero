@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/AppendS32RingBufferEntry.h"
+#include "game/RingBufferEntryHelpers.h"
 #include "game/MountaintopExtraData.h"
-#include "game/SetMountaintopTier.h"
 
 
 
@@ -47,7 +46,6 @@ void SetMountaintopTier(s32 a, s32 b, f32 c, s32 d) {
     obj->tierValues[b] = (u8) (d + 1);
 }
 
-#include "game/AppendSecondTimedPoint.h"
 
 /**
  * @note Address: 0x80074188
@@ -69,7 +67,6 @@ void AppendSecondTimedPoint(s32 a, Vec *b, f32 c) {
     sub->countB = sub->countB + 1;
 }
 
-#include "game/AppendTimedPoint.h"
 
 /**
  * @note Address: 0x800741E8

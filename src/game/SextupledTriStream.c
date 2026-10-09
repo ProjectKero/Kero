@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
-#include "game/DrawSextupledTriStream.h"
+#include "game/SextupledTriStream.h"
 
 /**
  * @note Address: 0x800B8C98

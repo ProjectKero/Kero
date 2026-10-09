@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/KeroVM.h"
-#include "game/OpCopyActorSubStateField0x14.h"
+#include "game/CopyActorSubStateField0x14.h"
 
 /**
  * @note Address: 0x8002BCA0

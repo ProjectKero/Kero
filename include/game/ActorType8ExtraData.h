@@ -3,6 +3,11 @@
 
 #include <dolphin/types.h>
 #include "game/MotionNodeState.h"
+#include "game/InvokeOptionalFieldCallback.h"
+#include "game/Motion.h"
+#include "game/MotionNodeOps.h"
+#include "game/SpinMotion.h"
+#include "game/UpdateFollowMotion.h"
 
 /* Actor.extraData's real shape for Actor.type == 8, allocated via
  * AllocActor(8, ...) -> AllocExtraBuffer(actor, 0x120, 0). This is a

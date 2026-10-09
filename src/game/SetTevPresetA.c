@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include "game/game.h"
+#include "game/GameStates.h"
+#include "game/main.h"
 #include "game/SetSlotOption.h"
-#include "game/MessageChannelParams.h"
-#include "game/DrawEngineFlush.h"
-#include "game/TevStageSetters.h"
+#include "game/RenderPipeline.h"
 #include "game/SetTevPresetA.h"
 
 /**

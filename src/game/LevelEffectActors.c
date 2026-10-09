@@ -4,8 +4,9 @@
 #include "game/GameState.h"
 #include "game/Scene.h"
 #include "game/PoolNodeList.h"
+#include "game/ReleasePoolNode.h"
 #include "game/DepthSortedDrawList.h"
-#include "game/TickActorTrailPools.h"
+#include "game/ActorTrails.h"
 #include "game/AllocActorSlot.h"
 
 /* The level's four effect actors (LevelData.effectActors): particle nodes

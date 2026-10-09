@@ -2,7 +2,7 @@
 #include <string.h>
 #include "game/AmbientSoundChannelState.h"
 #include "doom/z_zone.h"
-#include "game/InitSoundBankState.h"
+#include "game/SoundSystem.h"
 #include "game/InitSoundBankAndAmbientChannels.h"
 
 /**

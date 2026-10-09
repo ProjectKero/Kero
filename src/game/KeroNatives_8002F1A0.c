@@ -1,9 +1,7 @@
 #include <dolphin/types.h>
 #include "game/KeroVM.h"
-#include "game/PlaceActorsAtRandomCandidates.h"
-#include "game/PushCandidateActor.h"
-#include "game/OpPlaceActorsAtRandomCandidates.h"
-#include "game/OpPushCandidateActor.h"
+#include "game/PickedActors.h"
+#include "game/KeroNatives_8002F1A0.h"
 
 
 /**

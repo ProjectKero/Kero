@@ -4,12 +4,12 @@
 #include "game/Actor.h"
 #include "game/MeshBurstExtraData.h"
 #include "game/PoolNodeList.h"
-#include "game/TickMeshParticleBurst.h"
-#include "game/SpawnMeshParticleBurstActor.h"
-#include "game/AllocActor.h"
+#include "game/ReleasePoolNode.h"
+#include "game/MeshParticleBurst.h"
+#include "game/ActorTreeOps.h"
 #include "game/MTRandom.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/SuppressShapeDraw.h"
 #include "game/Scene.h"
 
 /**

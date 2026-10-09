@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/DrawQuad.h"
-#include "game/DrawOffsetQuad.h"
 
 /**
  * @note Address: 0x800A5300

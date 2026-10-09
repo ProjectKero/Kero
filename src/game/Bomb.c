@@ -1,30 +1,25 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
 #include "game/game.h"
-#include "game/SetActorExtraDataByteAsTevColor0.h"
-#include "game/GrabFrog.h"
-#include "game/StartHitReaction.h"
-#include "game/StartKeroEvent.h"
+#include "game/GameStates.h"
+#include "game/main.h"
+#include "game/Bomb.h"
+#include "game/ActorMovement.h"
+#include "game/KeroVM.h"
 #include "game/Actor.h"
 #include "game/BombExtraData.h"
 #include "game/SharedConstants.h"
-#include "game/KeroVM.h"
 #include "game/ActorStateContext.h"
 #include "game/CarryExtraData.h"
-#include "game/EvaluateEasingCurve.h"
+#include "game/ResetLevelExitGlobals.h"
 #include "game/GameState.h"
-#include "game/InvokeMarkerCallbackA.h"
+#include "game/SfxEmitters.h"
 #include "game/PsVec.h"
-#include "game/ResetWalkerForLaunch.h"
-#include "game/TickBomb.h"
-#include "game/Vec3NormalizeH.h"
+#include "game/Vec3Math.h"
 
 
-#include "game/RestoreActorScaleAndFlags.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/InitBomb.h"
-#include "game/ClearActorExtraDataFlag0x2At0x22.h"
 
 
 

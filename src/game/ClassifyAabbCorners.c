@@ -2,12 +2,13 @@
 #include <dolphin/mtx.h>
 #include "game/TransformPoints.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
+#include "game/ModelNodeDraw.h"
 #include "game/AlignedMtx44.h"
-#include "game/BuildAabbCorners.h"
+#include "game/ClassifyAabbCorners.h"
 #include "game/ResolveNodeAabb.h"
 #include "game/BuildNodeWorldAabbCorners.h"
 #include "game/PlaneOutcode.h"
-#include "game/ClassifyAabbCorners.h"
+#include "game/SceneCamera.h"
 #include "game/AccumulateCornerExtents.h"
 
 /* Deferred code generation emits this file's functions in reverse

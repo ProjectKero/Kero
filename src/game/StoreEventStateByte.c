@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/KeroVM.h"
 #include "game/OpStoreEventStateByte.h"
+#include "game/StoreEventStateByte.h"
 
 /**
  * @note Address: 0x8002A34C

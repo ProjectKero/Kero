@@ -4,7 +4,6 @@
 #include "game/GetConfigStateWord0x4.h"
 #include "game/StepTracker.h"
 #include "game/ActorExtraDataGroup.h"
-#include "game/AppendTimedEventToLog.h"
 #include "game/ResetConfigState.h"
 
 

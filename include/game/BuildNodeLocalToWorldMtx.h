@@ -6,14 +6,6 @@
 #include "game/Actor.h"
 #include "game/ScaleMtx44Rows3.h"
 
-
-/* Builds a Actor's own local-to-world (forward) transform Mtx44 -
- * see game/BuildNodeWorldToLocalMtx.c's doc comment. */
-void BuildNodeLocalToWorldMtx(void *outMtx, void *node);
-
-/* BuildNodeLocalToWorldMtx with the node's first basis row negated. */
-void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node);
-
 /* The bodies of the two builders above, which the model draw functions
  * (game/DrawModelNodes.c) have inlined. */
 static inline void NodeLocalToWorldMtx(Mtx44 m, Actor *node) {

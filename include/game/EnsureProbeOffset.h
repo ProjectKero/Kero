@@ -5,6 +5,7 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
+#include "game/ModelNodeDraw.h"
 #include "game/PsVec.h"
 #include "game/RotatePoint.h"
 #include "game/RenderSlotExtraData.h"

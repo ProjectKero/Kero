@@ -5,6 +5,4 @@
 
 struct GashaponState;
 
-void DrawGashaponPanelAndCoins(struct GashaponState *state);
-
 #endif

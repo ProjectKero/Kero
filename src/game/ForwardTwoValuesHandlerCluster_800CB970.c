@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ForwardTwoValuesHandlerCluster_800CB970.h"
-#include "game/LevelExitSoundCategoryThunks.h"
+#include "game/SoundSystem.h"
 
 /* Each thunk below genuinely forwards its own 2 real arguments straight
  * through to its own real target (see include/game/

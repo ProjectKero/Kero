@@ -10,6 +10,4 @@
 /* The (zero) direction AddEmitterWithParams gives every emitter. */
 extern SND_FVECTOR g_paraEmitterSfxDir;
 
-SND_VOICEID AddEmitterWithParams(s32 fxid, SND_EMITTER *emitter, Vec *pos, s32 maxVol, SND_PARAMETER_INFO *para, f32 maxDis);
-
 #endif

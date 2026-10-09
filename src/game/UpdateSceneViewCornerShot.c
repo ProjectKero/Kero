@@ -6,7 +6,7 @@
 #include "game/SceneViewConstants.h"
 #include "game/UnitAxes.h"
 #include "game/UpdateSceneViewCornerShot.h"
-#include "game/Vec3NormalizeH.h"
+#include "game/Vec3Math.h"
 
 /**
  * @note Address: 0x80082ECC

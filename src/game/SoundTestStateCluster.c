@@ -1,30 +1,29 @@
 #include <dolphin/types.h>
 #include "main.h"
 #include <stdio.h>
-#include "game/UpdateSoundTestState.h"
+#include "game/SoundTestStateCluster.h"
 #include "game/Message.h"
+#include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
-#include "game/DrawGradientQuad.h"
+#include "game/DrawTiledScrollBackground.h"
 #include "game/DrawMultilineText.h"
 #include "game/ScreenFadeOverlay.h"
+#include "game/ScreenFade.h"
 
 #include "game/FadeState.h"
-#include "game/UpdateSoundTestSelection.h"
 #include "game/SoundTestState.h"
 #include <dolphin/pad.h>
 #include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
 #include "game/GameState.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
-#include "game/PlayStreamTrack.h"
+#include "game/MusicTracks.h"
 #include "game/Scene.h"
 #include <string.h>
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/ResetScene.h"
-#include "game/SetScreenFadeOverlayThresholds.h"
-#include "game/InitSoundTestState.h"
-#include "game/SetVec3.h"
+#include "game/SceneViewCameras.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/Color4f.h"
 
@@ -42,8 +41,6 @@
 
 #include "game/InvokeMarkerCallbackE.h"
 
-#include "game/SetScreenFadeOverlayEasingType.h"
-#include "game/ExitSoundTestState.h"
 
 SoundTestState *g_soundTestState;
 

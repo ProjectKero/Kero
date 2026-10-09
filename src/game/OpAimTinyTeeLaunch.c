@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/KeroVM.h"
-#include "game/AimTinyTeeLaunch.h"
+#include "game/TinyTee.h"
 #include "game/OpAimTinyTeeLaunch.h"
 
 

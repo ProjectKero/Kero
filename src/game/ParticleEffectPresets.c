@@ -1,16 +1,14 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/GameState.h"
-#include "game/MTRandomFloat.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "game/ParticleTask.h"
 #include "game/PsVec.h"
 #include "game/SharedConstants.h"
 #include "game/SinCosPoly.h"
-#include "game/StepParticleTask.h"
-#include "game/AddPerpendicularXZ3C.h"
-#include "game/SetDirtClodDustColor.h"
-#include "game/AddPerpendicularXZ.h"
-#include "game/SetSplashParticleFade.h"
+#include "game/ParticleTasks.h"
+#include "game/DirtClod.h"
+#include "game/FrogTeleporter.h"
 #include "game/ParticleEffectPresets.h"
 
 

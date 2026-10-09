@@ -1,10 +1,7 @@
 #include <dolphin/types.h>
-#include "game/ForwardToSndFXKeyOff.h"
-#include "game/SoundListener.h"
-#include "game/UpdateSceneSoundListener.h"
-
+#include "game/SoundSystem.h"
 #include "game/ActorInitValueSecondHopTargets.h"
-#include "game/ForwardToSndRemoveEmitter.h"
+
 
 /**
  * @note Address: 0x800CBD38

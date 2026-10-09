@@ -6,6 +6,4 @@
 /* Attract mode's running time in seconds; the menu sway takes its sine. */
 extern f32 g_attractModeTime;
 
-void UpdateLevelStateAttractMode(s32 elapsedFrames);
-
 #endif

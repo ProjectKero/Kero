@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/PlaneOutcode.h"
+#include "game/SceneCamera.h"
 #include "game/PsVec.h"
 #include "game/SharedConstants.h"
 #include "game/fabsf.h"

@@ -4,7 +4,9 @@
 #include "game/DvdReadMode.h"
 #include "doom/z_zone.h"
 #include "game/MTRandom.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "game/RenderPipelineState.h"
+#include "game/RenderPipeline.h"
 #include "main.h"
 
 /**

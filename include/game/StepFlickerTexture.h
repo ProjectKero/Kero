@@ -6,6 +6,4 @@
 /* `owner` is not read. */
 struct FlickerTextureMotion;
 
-void StepFlickerTexture(void *owner, struct FlickerTextureMotion *rec, f32 dt);
-
 #endif

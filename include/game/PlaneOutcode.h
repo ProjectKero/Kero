@@ -12,6 +12,4 @@ typedef struct Plane {
     f32 d;
 } Plane;
 
-s32 ComputePointPlaneOutcode(f32 *point, s32 planeCount, Plane *planes);
-
 #endif

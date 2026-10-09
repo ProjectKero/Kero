@@ -7,7 +7,7 @@
 #include "game/GroundProbe.h"
 #include "game/OctreeCollision.h"
 #include "game/Scene.h"
-#include "game/FindFirstGroundHit.h"
+#include "game/GroundHeightProbes.h"
 #include "game/SharedConstants.h"
 
 

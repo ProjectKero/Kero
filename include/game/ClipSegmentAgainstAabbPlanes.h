@@ -6,6 +6,4 @@
 
 struct Actor;
 
-s32 ClipSegmentAgainstAabbPlanes(struct Actor *node, Vec *start, Vec *end);
-
 #endif

@@ -1,12 +1,11 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Atan2Poly.h"
-#include "game/CosPoly.h"
+#include "game/SinCosPoly.h"
 #include "game/FastSqrt.h"
 #include "game/FloatEpsilon.h"
 #include "game/QuatExpLog.h"
 #include "game/SharedConstants.h"
-#include "game/SinPoly.h"
 
 
 /**

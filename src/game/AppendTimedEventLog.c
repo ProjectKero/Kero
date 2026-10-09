@@ -1,9 +1,6 @@
 #include <dolphin/types.h>
 #include "game/TimedEventLogSet.h"
-#include "game/AppendTimedEventLog3.h"
-#include "game/AppendTimedEventLog2.h"
-#include "game/AppendTimedEventLog1.h"
-#include "game/AppendTimedEventLog0.h"
+#include "game/AppendTimedEventLog.h"
 
 /* Four separate functions, one per log of g_timedEventLogSet: each appends
  * (id, value) at its log's counter, adds value to the log's running sum and

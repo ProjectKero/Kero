@@ -3,16 +3,16 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/PoolNodeList.h"
+#include "game/ReleasePoolNode.h"
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
-#include "game/TickActorCode0F.h"
+#include "game/ActorCode0F.h"
 #include "game/ActorCode0FExtraData.h"
-#include "game/AllocActor.h"
-#include "game/FlagParentGroup.h"
+#include "game/ActorTreeOps.h"
 #include "game/MTRandom.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "game/OctreeCollision.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/SpawnActorCode0F.h"
 
 
 

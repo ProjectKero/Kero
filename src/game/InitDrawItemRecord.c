@@ -1,7 +1,10 @@
 #include <dolphin/types.h>
 #include <string.h>
-#include "game/GetTextureCacheSlot.h"
+#include "game/InitDrawItemRecord.h"
 #include "game/DrawItemListSetup.h"
+#include "game/AppendTextureCacheEntryIndex.h"
+#include "game/RenderPipeline.h"
+#include "game/TexBindingCacheAlloc.h"
 
 /**
  * @note Address: 0x8012D4F8

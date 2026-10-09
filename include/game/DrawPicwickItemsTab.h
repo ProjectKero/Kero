@@ -5,6 +5,4 @@
 
 struct PicwickScreen;
 
-void DrawPicwickItemsTab(struct PicwickScreen *state);
-
 #endif

@@ -5,8 +5,8 @@
 #include "game/BubblePostExtraData.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
-#include "game/StartKeroEvent.h"
-#include "game/InvokeMarkerCallbackA.h"
+#include "game/KeroVM.h"
+#include "game/SfxEmitters.h"
 
 
 /**

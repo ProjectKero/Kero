@@ -2,19 +2,15 @@
 #include "game/FloatEpsilon.h"
 #include <dolphin/mtx.h>
 #include "game/ResetLevelExitGlobalsGroupA.h"
+#include "game/PickedActors.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
-#include "game/CopyMtx34ToVecRows.h"
-#include "game/Mtx33ToMtx44.h"
-#include "game/Vec3NormalizeH.h"
+#include "game/ResetLevelExitGlobals.h"
+#include "game/Vec3Math.h"
 #include "game/PsVec.h"
 #include "game/UnitAxes.h"
-#include "game/BuildBasisFromDirection.h"
-#include "game/CosPoly.h"
-#include "game/EvaluateEasingCurve.h"
-#include "game/SinPoly.h"
+#include "game/SinCosPoly.h"
 #include "game/fabsf.h"
 #include "game/MathConstants.h"
-#include "game/ResetLevelExitGlobals.h"
 
 
 /* NormalizeVec3's real signature confirmed in

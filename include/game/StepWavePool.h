@@ -5,6 +5,4 @@
 
 struct WavePool;
 
-s32 StepWavePool(void *pool, f32 dt);
-
 #endif

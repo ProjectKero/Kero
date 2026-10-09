@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/SoundModeByte.h"
+#include "game/SoundSystem.h"
 #include "game/StereoMonoModeThunk.h"
 
 /**

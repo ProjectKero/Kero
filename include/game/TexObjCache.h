@@ -1,8 +1,9 @@
-#ifndef _GAME_TEXOBJCACHE
-#define _GAME_TEXOBJCACHE
+#ifndef GAME_TEXOBJCACHE_H
+#define GAME_TEXOBJCACHE_H
 
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
+struct TextureCacheEntry;
 
 /* The 0x20-byte header in front of a texture image's pixel data. */
 typedef struct TexImageDesc {
@@ -49,5 +50,9 @@ TexObjCacheEntry *GetTexCacheEntryPtr(TexObjCache *cache, s32 index);
 s32 AddTexObjCacheEntry(TexObjCache *cache, void *data, TexImageDesc *desc);
 void ClearTexObjCache(TexObjCache *cache);
 TexObjCache *AllocTexObjCache(s32 capacity);
+
+/* Loads `tex` into the texture cache, and binds it with `bindFlags` if
+ * `bind` is set. */
+void LoadTextureCacheEntry(struct TextureCacheEntry *tex, s32 bind, s32 bindFlags);
 
 #endif

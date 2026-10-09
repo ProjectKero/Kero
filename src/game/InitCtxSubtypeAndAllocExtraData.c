@@ -3,7 +3,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AllocExtraBuffer.h"
 #include "game/MeshBurstGroupsSize.h"
-#include "game/InitBonusBubble.h"
+#include "game/BillboardNumberActor.h"
 #include "game/ActorCode0FExtraData.h"
 #include "game/ActorCode11ExtraData.h"
 #include "game/BubblePostExtraData.h"

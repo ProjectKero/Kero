@@ -1,24 +1,16 @@
 #include <dolphin/types.h>
 #include "game/PsVec.h"
 #include "game/SharedConstants.h"
-#include "game/ComputeTriangleCross.h"
+#include "game/Vec3Math.h"
 
 #ifdef __MWERKS__
 #define ASM asm
 #else
 #include <math.h>
 #endif
-#include "game/ComputeDistanceHelpers.h"
-#include "game/MulVec4InPlace.h"
-#include "game/LerpScreenFadeOverlay.h"
 
 
-#include "game/AddScaledVec4.h"
 #include "game/ActorGroundFrame.h"
-#include "game/ComputeNormalizedDelta.h"
-#include "game/ComputeNormalizedXZDelta.h"
-#include "game/ComputeTriangleNormal.h"
-#include "game/NormalizeVec3Into.h"
 
 
 /**

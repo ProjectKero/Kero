@@ -17,6 +17,4 @@ typedef struct NoisePoolParams {
     s32 mode;         /* 0x20: how the particles' colors cycle */
 } NoisePoolParams;
 
-void BuildNoisePool(Actor *owner, s32 index, void *params);
-
 #endif

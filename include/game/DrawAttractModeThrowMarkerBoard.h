@@ -5,6 +5,4 @@
 
 struct ThrowResultScreen;
 
-void DrawAttractModeThrowMarkerBoard(struct ThrowResultScreen *board);
-
 #endif

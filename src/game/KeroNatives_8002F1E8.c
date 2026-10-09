@@ -1,17 +1,11 @@
 #include <dolphin/types.h>
-#include <game/KeroVM.h>
-#include "game/SetYawSpinRate.h"
-#include "game/InitFly.h"
+#include "game/KeroVM.h"
+#include "game/MotionNodeOps.h"
+#include "game/Fly.h"
 
-#include "game/GetFlyKind.h"
-#include "game/LoadPickedActors.h"
-#include "game/InitActorCollisionShapeAndLevelExitCallback.h"
-#include "game/OpLoadPickedActors.h"
-#include "game/OpGetFlyKind.h"
+#include "game/PickedActors.h"
+#include "game/KeroNatives_8002F1E8.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/OpSetYawSpinRate.h"
-#include "game/OpInitFly.h"
-#include "game/OpInitActorCollisionShapeAndLevelExitCallback.h"
 
 
 /**

@@ -8,6 +8,4 @@
  * through the shared per-actor-event tick instead of TickChampionSceneFrame. */
 extern u8 g_useEventTick;
 
-void OpStoreEventStateByte(KeroFiber *unused, void *endRaw);
-
 #endif

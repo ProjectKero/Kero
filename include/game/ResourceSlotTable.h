@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/TextureCacheEntry.h"
+#include "game/TexObjCache.h"
 
 /* The common-texture resource slots: one TextureCacheEntry per image in
  * the commtex descriptor blob, built by InitResourceSlotTable and loaded

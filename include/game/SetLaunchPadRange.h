@@ -5,6 +5,4 @@
 
 struct Actor;
 
-void SetLaunchPadRange(struct Actor *cannon, f32 range);
-
 #endif

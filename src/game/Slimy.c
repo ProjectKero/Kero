@@ -3,16 +3,15 @@
 #include "game/PsVec.h"
 #include <dolphin/gx.h>
 #include "game/RenderPipelineState.h"
+#include "game/RenderPipeline.h"
 #include "game/Message.h"
-#include "game/MessageChannelParams.h"
-#include "game/TevStageSetters.h"
-#include "game/DrawEngineFlush.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
+#include "game/ModelNodeDraw.h"
 #include "game/SinCosPoly.h"
 #include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
-#include "game/GetInverseViewRotation.h"
-#include "game/sweep_data/DrawParticleTexturedQuads.h"
+#include "game/ParticleBlades.h"
+#include "game/Slimy.h"
 #include "game/BurstPool.h"
 #include "game/AlignedMtx44.h"
 
@@ -30,10 +29,6 @@
 #else
 #define ASM
 #endif
-#include "game/DrawPulledShapePrimitiveFlagged.h"
-#include "game/DrawPulledShapePrimitive.h"
-#include "game/DrawDentedShapePrimitiveFlagged.h"
-#include "game/DrawDentedShapePrimitive.h"
 #include "game/Actor.h"
 #include "game/MathConstants.h"
 
@@ -42,50 +37,29 @@
 #else
 #define ASM
 #endif
-#include "game/AppendMotionFrame.h"
-#include "game/ReleaseActorPoolNode.h"
-#include "game/SetActorExtraDataShortField0x28.h"
-#include "game/AnimateSlimyToFirstPose.h"
+#include "game/ActorAlloc.h"
 #include "game/OnSlimyFirstPoseReached.h"
-#include "game/AnimateSlimyToSecondPose.h"
 #include "game/OnSlimySecondPoseReached.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
-#include "game/InvokeMarkerCallbackA.h"
+#include "game/SfxEmitters.h"
 #include "game/MTRandom.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "game/SlimyExtraData.h"
-#include "game/RenderSlotAnim.h"
+#include "game/ShapeSkinning.h"
 #include "game/ActorType8ExtraData.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/FastSqrt.h"
-#include "game/TickSlimyTryPull.h"
-#include "game/TickSlimyTryGrabInPose6.h"
-#include "game/TickSlimyTryGrab.h"
-#include "game/LiftFrogOntoSlimy.h"
-#include "game/CosPoly.h"
-#include "game/ResetWalkerForLaunch.h"
+#include "game/ActorMovement.h"
 
-
-#include "game/ReleaseActorPoolNode.h" /* real 1-arg signature, game/ReleaseActorPoolNode.c (True 100%) - this
-                                         file's own m2c guess kept a spurious 2nd arg from a field still
-                                         register-resident right before both call sites, same bug class as
-                                         this file's own already-fixed ResetWalkerForLaunch/PlaySfxAtPositionB
-                                         calls. */
 #include "game/OctreeCollision.h"
-#include "game/StartKeroFiberAt.h"
-#include "game/TickSlimy.h"
+#include "game/KeroVM.h"
 #include "game/ActorCode.h"
-#include "game/AllocActor.h"
-#include "game/AllocChildActorWithShapeRecordBuffer.h"
+#include "game/ActorTreeOps.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/GetSceneTextureId.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/InitSlimy.h"
-#include "game/ActorCounterByte0x1D_1.h"
-#include "game/IsSlimyInSecondPose.h"
-#include "game/SetSlimyLaunchParams.h"
-#include "game/SetSlimyBounceSpeed.h"
 
 
 /**

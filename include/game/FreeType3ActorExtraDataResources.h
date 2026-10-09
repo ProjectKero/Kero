@@ -4,5 +4,6 @@
 #include <dolphin/types.h>
 
 void FreeType3ActorExtraDataResources(void *actor);
+void AllocSpawnRangesFromTemplate(void *node, void *tmpl);
 
 #endif

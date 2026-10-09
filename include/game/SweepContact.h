@@ -2,7 +2,6 @@
 #define GAME_SWEEPCONTACT_H
 
 #include <dolphin/types.h>
-
 #include <dolphin/mtx.h>
 
 struct Actor;
@@ -14,7 +13,5 @@ typedef struct SweepContact {
     Vec position;       /* the point hit, in the world */
     struct Actor *node; /* the node that was hit */
 } SweepContact;
-
-int CompareSweepContacts(const void *a, const void *b);
 
 #endif

@@ -54,8 +54,4 @@ typedef struct TrailPool {
     TrailParticle particles[1]; /* 0x110 */
 } TrailPool;
 
-/* Steps every live particle by `dt` seconds, growing the pool's bounds to
- * hold them; returns how many were live. */
-s32 StepParticlePool(TrailPool *pool, f32 dt);
-
 #endif

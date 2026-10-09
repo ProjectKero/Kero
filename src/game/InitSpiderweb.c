@@ -3,7 +3,7 @@
 #include "game/Actor.h"
 #include "game/SpiderwebExtraData.h"
 
-#include "game/InitActorCollisionShapeAndLevelExitCallback.h"
+#include "game/PickedActors.h"
 
 /**
  * @note Address: 0x80053624

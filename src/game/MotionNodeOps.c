@@ -1,24 +1,26 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/Actor.h"
-#include "game/CollisionTree.h"
-#include "game/ConfigureActorSubStateEffect.h"
-#include "game/DrawEngineFlush.h"
+#include "game/ActorTreeOps.h"
+#include "game/KeroNatives_8002C040.h"
+#include "game/MotionNodeOps.h"
+#include "game/RenderPipeline.h"
 #include "game/DrawItemListSetup.h"
-#include "game/FadeMotion.h"
+#include "game/AppendTextureCacheEntryIndex.h"
+#include "game/InitDrawItemRecord.h"
+#include "game/TexBindingCacheAlloc.h"
 #include "game/MotionNodeState.h"
+#include "game/InvokeOptionalFieldCallback.h"
+#include "game/Motion.h"
+#include "game/SpinMotion.h"
+#include "game/UpdateFollowMotion.h"
 #include "game/RenderPipelineState.h"
 #include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
-#include "game/BuildRotationMatrices.h"
+#include "game/CameraMatrices.h"
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/AlignedMtx44.h"
-#include "game/SetYawSpinRate.h"
-#include "game/AppendTextureKeyframe.h"
-#include "game/GetTextureCacheSlot.h"
 #include "game/Scene.h"
-#include "game/SetTextureKeyframeFlags.h"
-#include "game/SetActorFlag0x20000000AndClearExtraDataByte0x12.h"
 
 
 /* The header copy FadeTargetDrawCallback edits before installing it. */
@@ -364,11 +366,6 @@ u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primiti
 }
 
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/AddTextureKeyframe.h"
-#include "game/AppendColorKeyframe.h"
-#include "game/ResetActorSubStateAt0x10.h"
-#include "game/SetActorModelFlags.h"
 
 void AddTextureKeyframe(Actor *arg0) {
     MotionKeyframes *keys = &((MotionNodeState *) arg0->extraData)->u.keys;

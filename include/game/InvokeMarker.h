@@ -7,6 +7,4 @@
 
 extern SND_FVECTOR g_positionSfxDir;
 
-void PlaySfxAtPosition(s32 fxId, Vec *pos, s32 volume, f32 maxDistance);
-
 #endif

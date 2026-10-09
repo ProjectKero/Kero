@@ -5,6 +5,4 @@
 
 struct Actor;
 
-void TriggerBubbleGhostEffect(struct Actor *a);
-
 #endif

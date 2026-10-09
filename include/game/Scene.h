@@ -3,13 +3,23 @@
 
 #include <dolphin/types.h>
 #include "game/RenderSlotKeyTable.h"
+#include "game/InsertRenderSlotKeyRecordFast.h"
+#include "game/InsertRenderSlotKeyRecordSlow.h"
+#include "game/LookupRenderSlotKeyRecordFast.h"
+#include "game/LookupRenderSlotKeyRecordSlow.h"
+#include "game/ResetRenderSlotLookupTable.h"
 #include "game/TexObjCache.h"
 #include "game/ActorMarkerQueue.h"
+#include "game/AllocActorMarkerQueue.h"
+#include "game/ClearActorMarkerQueue.h"
+#include "game/QueueActorMarkerNode.h"
+#include "game/ResetActorMarkerQueue.h"
 #include <dolphin/mtx.h>
 #include "game/KeroVM.h"
 #include "game/AlignedMtx44.h"
 #include "game/Actor.h"
 #include "game/ActorPool.h"
+#include "game/SetActorPoolShapeTable.h"
 #include "game/PlaneOutcode.h"
 #include "game/SkyDome.h"
 #include "game/ShapeRecord.h"
@@ -333,5 +343,30 @@ typedef struct Scene {
  * repeating its own local `extern Scene *g_scene;`. Set
  * once by game/MainLoop.c (`g_scene = InitScene();`). */
 extern Scene *g_scene;
+
+f32 FindLowestNodeBottom(void);
+void CopySceneSlotView(Scene *scene, s32 destSlot, s32 srcSlot);
+SceneView *HandOverSceneView(Scene *scene, Actor *actor, s32 index, s32 copyCamera);
+SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera);
+
+/* `pool` is the Scene; returns &pool->widgets[index]. */
+SceneView *ActivateSceneView(Scene *scene, s32 index);
+
+void *SpawnSceneModel(void *unused, char **msfPath, char *name);
+void DrawDeferredNodes(Scene *mgr, Actor *node);
+void DrawTransformedSubtree(Scene *mgr, Actor *parent, AlignedMtx44 *parentMtx);
+void DrawRenderTree(Scene *mgr, Actor *node);
+void DrawReflectedSceneFrame(Scene *scene, f32 *plane);
+void DrawChampionSceneFrame(Scene *scene);
+void TickChampionSceneFrame(Scene *scene, f32 dt);
+void DetachFlaggedSceneNodes(Scene *scene, Actor *node);
+void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoaded)(void));
+
+/* Real signature confirmed by its own definition (src/game/
+ * ResetScene.c): void*, not s32 - this declaration was simply
+ * stale. */
+void ResetScene(void *scene);
+
+Scene *InitScene(void);
 
 #endif

@@ -3,6 +3,10 @@
 
 #include <dolphin/types.h>
 #include "game/CurveKey.h"
+#include "game/CurveChannel.h"
+#include "game/CurveTracks.h"
+#include "game/EvaluatePackedCurve.h"
+#include "game/GetVecTrackLastFrame.h"
 
 /* One ring's animation: `blend` (0 to 1 over the ring's life) mixes between
  * two shapes, and `fade` (1 = invisible) sets its alpha. */

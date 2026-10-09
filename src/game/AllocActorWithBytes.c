@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
-#include "game/AllocActor.h"
+#include "game/ActorTreeOps.h"
 #include "game/MTRandom.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "game/AllocActorWithBytes.h"
 #include "game/Actor.h"
-#include "game/RandomSign.h"
 
 /**
  * @note Address: 0x80042A88

@@ -5,6 +5,4 @@
 
 struct SceneView;
 
-void UpdateSceneViewProjection(struct SceneView *view);
-
 #endif

@@ -17,11 +17,4 @@ typedef struct MorphShapeData {
     s32 vertexStride; /* +0x10: bytes per blended vertex */
 } MorphShapeData;
 
-s32 DrawShapeNodeUnculled(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx);
-void DrawParticleNode(SceneView *view, Actor *node, s32 unused);
-void QueueParticleNodeDraws(SceneView *view, Actor *node, s32 unused);
-s32 DrawMorphShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx);
-s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull);
-s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx);
-
 #endif

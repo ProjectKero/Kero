@@ -420,6 +420,7 @@ typedef struct RenderState {
 
 /* The one render-state object (.bss 0x8029A810, 0x1420 bytes). */
 extern RenderState g_renderState;
+
 /* SetCopyClearParams' color argument, stored into g_renderState.clearColor. 0 (black) everywhere except the stroke play and attract mode transition phases, which tint it per planet. */
 extern s32 g_textClearColor;
 
@@ -492,7 +493,6 @@ typedef enum RenderOptionCode {
     RENDER_OPTION_TEV_COLOR0_ALIAS = 0x3C   /* direct shorthand for RENDER_OPTION_TEV_COLOR0 - writes tevColorCache[0] */
 } RenderOptionCode;
 
-
 /* SetCopyClearParams's `clearMode` argument - always called with both
  * bits set (CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE) at
  * all 4 real call sites project-wide, never independently - but each bit's
@@ -504,14 +504,5 @@ typedef enum ClearParamFlags {
     CLEAR_PARAM_ENABLE_Z_UPDATE   = 1 << 1, /* mirrored into RenderOptionCode 0xE (zUpdateEnable) by FinishFrameCopy */
     CLEAR_PARAM_DIRTY             = 1 << 7
 } ClearParamFlags;
-
-s32 SetRenderOption(RenderOptionCode code, u32 value);
-BOOL GetRenderOption(RenderOptionCode code, s32 *value);
-void SetCopyClearParams(u32 clearMode, s32 color, f32 depth);
-s32 ResetRenderState(void);
-void SetTextRenderState(void);
-void SwapFrameBuffer(void);
-void RestoreRenderState(void);
-void FinishFrameCopy(void);
 
 #endif

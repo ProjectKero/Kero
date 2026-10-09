@@ -5,6 +5,7 @@
 #include "game/PadTriggerPopup.h"
 #include "game/KeroCodes.h"
 #include "game/WidgetRecord.h"
+#include "game/WidgetRecords.h"
 
 /* KeroVM: the game's script machine. A scene loads one script container
  * (a stage's `.db` file, LoadKeroScripts) into its KeroVM: an event table,
@@ -67,6 +68,7 @@ typedef struct EventWidgetRect {
  * is a stack index (a local; OpPushLocalRef pushes fp + n), and 0x1000 + n
  * is the VM's globals[n]. */
 #define SCRIPT_REF_IS_LOCAL(ref) ((ref) < 0x1000)
+
 #define SCRIPT_REF_IS_GLOBAL(ref) ((ref) >= 0x1000)
 #define SCRIPT_GLOBAL(fiber, ref) (((fiber)->globals - 0x1000)[ref])
 
@@ -109,5 +111,86 @@ typedef struct KeroVM {
 
 KeroVM *AllocKeroVM(s32 count);
 void ResetKeroVM(KeroVM *vm);
+void WriteS16RecordFields(void *base, s32 index, s16 a, s16 b, s16 c, s16 d, s32 unused7);
+void CloseEventMessageWidget(KeroVM *owner, s32 slot);
+WidgetRecord *OpenEventMessageWidget(KeroVM *owner, s32 slot);
+void LoadKeroScripts(KeroVM *manager, u32 *scripts);
+
+/* Real canonical signature - see game/KeroVM.c's own doc comment.
+ * `b` indexes a shared type table (base+4), so it's a small int, not a
+ * pointer; `c`/`d` are stored verbatim into the claimed slot and are
+ * genuinely pointers at some real call sites, small int codes at
+ * others - kept void* (cast at call sites that pass an int). */
+s32 StartKeroFiberAt(void *base, s32 b, void *c, void *d);
+
+/* Starts the script of event `eventIndex` on a free record of `owner`, with
+ * `arg0` and `arg1` as its arguments, and returns the record (NULL if the
+ * index is not a script or no record is free). The record's waitFlags bit 0x80
+ * is set once the script has ended. */
+KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, void *arg0, s32 arg1);
+
+s32 RunKeroVM(void *owner);
+void *GetKeroResource(void *owner, s32 index);
+void OpClearEventFlag(KeroFiber *dest, void *stackRaw);
+void OpEmpty261(KeroFiber *record, void *stack);
+void OpEmpty260(KeroFiber *record, void *stack);
+void OpSetEventFlag(KeroFiber *dest, void *stackRaw);
+void OpTestEventFlag(KeroFiber *record, void *stack);
+void OpRandom(KeroFiber *dest, void *stack);
+void OpShowMessageNoWait(KeroFiber *record, void *stack);
+void OpShiftRightArithmetic(KeroFiber *dest);
+void OpShiftLeft(KeroFiber *dest);
+void OpBitwiseNot(KeroFiber *dest);
+void OpPushIndirect(KeroFiber *dest);
+void OpPushLocal(KeroFiber *dest);
+void OpPushGlobal(KeroFiber *dest);
+void OpPushImmediate32(KeroFiber *dest);
+void OpShowMessage(KeroFiber *dest);
+void OpEnd(KeroFiber *dest);
+void OpStringEquals(KeroFiber *dest);
+void OpPushResult(KeroFiber *dest);
+void OpSetResult(KeroFiber *self);
+void OpAdd(KeroFiber *dest);
+void OpXorAssignIndirect(KeroFiber *dest);
+void OpOrAssignIndirect(KeroFiber *dest);
+void OpAndAssignIndirect(KeroFiber *dest);
+void OpSubAssignIndirect(KeroFiber *dest);
+void OpAddAssignIndirect(KeroFiber *dest);
+void OpStoreTopToIndirect(KeroFiber *dest);
+void OpDereferenceTop(KeroFiber *dest);
+void OpStoreBelowToIndirect(KeroFiber *dest);
+void OpRestoreFrame(KeroFiber *dest);
+void OpEnterFrame(KeroFiber *dest);
+void OpSwapTop2(KeroFiber *dest);
+void OpDrop(KeroFiber *dest);
+void OpPop(KeroFiber *dest);
+void OpPushLocalRef(KeroFiber *dest);
+void OpPushImmediateWord(KeroFiber *dest);
+void OpPushImmediate16(KeroFiber *dest);
+void OpReturn(KeroFiber *dest);
+void OpCall(KeroFiber *dest);
+void OpJumpRelative(KeroFiber *dest);
+void OpJumpRelativeIfNonZero(KeroFiber *dest);
+void OpJumpRelativeIfZero(KeroFiber *dest);
+void OpJumpRelative2(KeroFiber *dest);
+void OpNotEqual(KeroFiber *dest);
+void OpEqual(KeroFiber *dest);
+void OpLessOrEqual(KeroFiber *dest);
+void OpLessThan(KeroFiber *dest);
+void OpGreaterOrEqual(KeroFiber *dest);
+void OpGreaterThan(KeroFiber *dest);
+void OpXor(KeroFiber *dest);
+void OpLogicalAnd(KeroFiber *dest);
+void OpLogicalOr(KeroFiber *dest);
+void OpSetSignBit(KeroFiber *dest);
+void OpLogicalNot(KeroFiber *dest);
+void OpBitwiseAnd(KeroFiber *dest);
+void OpBitwiseOr(KeroFiber *dest);
+void OpModulo(KeroFiber *dest);
+void OpDivide(KeroFiber *dest);
+void OpSubtract(KeroFiber *dest);
+void OpMultiply(KeroFiber *dest);
+void OpAddAlt(KeroFiber *dest);
+void OpNop(KeroFiber *record, void *stack);
 
 #endif

@@ -2,6 +2,7 @@
 #include "game/Actor.h"
 #include "game/MergeAabbTreeRecursive.h"
 #include "game/ResolveNodeAabb.h"
+#include "game/ClassifyAabbCorners.h"
 
 /**
  * @note Address: 0x800B21B4

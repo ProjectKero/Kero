@@ -3,9 +3,7 @@
 #include <dolphin/gx.h>
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Message.h"
-#include "game/TevStageSetters.h"
-#include "game/SetChannelMtx.h"
-#include "game/DrawEngineFlush.h"
+#include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/ShapeRecord.h"
 #include "game/WeightBlendedDrawData.h"

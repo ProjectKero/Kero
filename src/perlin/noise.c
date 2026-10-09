@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
 #include "perlin/noise.h"
 #include "game/MTRandom.h"
-#include "game/MTRandomFloat.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "game/NormalizeVec2InPlace.h"
 #include "game/PsVec.h"
-#include "game/Vec3NormalizeH.h"
+#include "game/Vec3Math.h"
 #include "game/SeedRandomState.h"
 
 typedef struct NoiseGradient2 {

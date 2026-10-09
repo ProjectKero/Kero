@@ -52,7 +52,6 @@ void ScaleMtx44Rows3(register void *outMtx, register void *scale) {
 #endif // clang-format on
 }
 
-#include "game/ScaleMtx44ByAxisVec.h"
 
 /**
  * @note Address: 0x80140174

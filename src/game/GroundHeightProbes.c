@@ -1,16 +1,14 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/ProbeNodeGroundHeight.h"
+#include "game/GroundHeightProbes.h"
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
+#include "game/ModelNodeDraw.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/TransformPoint.h"
-#include "game/FindFirstGroundHit.h"
 #include "game/AlignedMtx44.h"
-#include "game/FindSurfacesAboveAndBelow.h"
 #include "game/PsVec.h"
-#include "game/GetNodePrimitiveTextureId.h"
 #include <float.h>
 
 /*

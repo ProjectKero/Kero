@@ -6,6 +6,4 @@
 
 struct SceneView;
 
-void StartSceneViewOverhead(struct SceneView *view, Vec *pos, Vec *heading, f32 height);
-
 #endif

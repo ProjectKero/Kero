@@ -5,14 +5,17 @@
 #include "game/ChampionIntro.h"
 #include "game/DrawChampionCourseIntro.h"
 #include "game/Message.h"
+#include "game/RenderPipeline.h"
 #include "game/DrawQuad.h"
-#include "game/DrawEngineFlush.h"
-#include "game/BindTextRenderState.h"
-#include "game/GetLanguage.h"
-#include "game/GetCoursePlanetIndex.h"
-#include "game/DrawText.h"
+#include "game/SaveSlotSelect.h"
+#include "game/FrontEnd.h"
+#include "game/ChampionLevel.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/CurveKey.h"
+#include "game/CurveChannel.h"
+#include "game/CurveTracks.h"
+#include "game/EvaluatePackedCurve.h"
+#include "game/GetVecTrackLastFrame.h"
 #include "game/TextBanner.h"
 #include "game/GameStates_3.h"
 #include "game/MainLoop.h"
@@ -21,7 +24,6 @@
 #include "game/WorkerThread.h"
 #include "game/FinishChampionLevelLoad.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/UpdateChampionCourseIntro.h"
 #include "game/GetEndingStateByte.h"
 
 
@@ -43,7 +45,7 @@ extern void *g_nameBannerUvRects[30]; /* game/ChampionDraw.c, 5 entries per lang
 
 
 /* real 0-arg, s32-returning signature, game/GetCoursePlanetIndex.c - return value discarded in case 0's own call, used in case 3's own call */
-#include "game/FlushMessageTextureCacheEntry.h"
+#include "game/TextureCacheFade.h"
 
 
 
@@ -359,7 +361,6 @@ void DrawChampionCourseIntro(LevelData *level) {
  * already documents for this exact function (the canonical 3-arg header
  * only reflects the callee's own body, which never reads r5; every real
  * caller still passes it). */
-#include "game/FlushMessageTextureCacheEntry.h"
 
 /* real 1-arg signature confirmed via this call site - not yet independently decompiled */
 

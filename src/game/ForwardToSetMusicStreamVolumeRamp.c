@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/SetMusicStreamVolumeRamp.h"
+#include "game/SoundSystem.h"
 #include "game/ForwardToSetMusicStreamVolumeRamp.h"
 
 

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/KeroVM.h"
-#include "game/FrogGrowth.h"
+#include "game/OpGrowFrogs.h"
+#include "game/OpSetFrogGrowth.h"
 #include "game/SaveSlotState.h"
 
 

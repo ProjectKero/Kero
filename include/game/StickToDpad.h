@@ -5,6 +5,4 @@
 
 struct VsSetupWizard;
 
-s32 StickToDpad(struct VsSetupWizard *wizard, s32 slot);
-
 #endif

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/SinPoly.h"
+#include "game/SinCosPoly.h"
 #include "game/QuatSlerp.h"
 #include "game/SharedConstants.h"
 #include "game/GetReflectionAngle.h"

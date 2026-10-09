@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/TextureCacheEntry.h"
+#include "game/TexObjCache.h"
 
 /* The scene's task manager: 8 fixed texture slots (SetTaskManagerSlot)
  * and a pool of AllocTask bodies. */
@@ -14,7 +15,5 @@ typedef struct TaskManager {
 } TaskManager;
 
 extern TaskManager *g_taskManager;
-
-TaskManager *AllocTaskManager(s32 count);
 
 #endif

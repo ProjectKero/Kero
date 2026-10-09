@@ -1,9 +1,8 @@
 #include <dolphin/types.h>
-#include <game/KeroVM.h>
-#include "game/PreloadMusicTrack.h"
+#include "game/KeroVM.h"
+#include "game/MusicTracks.h"
 #include "game/ForwardToSetMusicStreamVolumeRamp.h"
-#include "game/OpPreloadMusicTrack.h"
-#include "game/OpSetMusicStreamVolumeRamp.h"
+#include "game/KeroNatives_8002ABA8.h"
 
 
 /**

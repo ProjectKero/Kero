@@ -1,14 +1,16 @@
 #include <dolphin/types.h>
 #include "game/AlignedMtx44.h"
 #include "game/Message.h"
+#include "game/RenderPipeline.h"
 #include "game/Actor.h"
 #include "game/DrawShapePrimitive.h"
+#include "game/DrawShapePrimitiveWithVertices.h"
 #include "game/RenderPipelineState.h"
 #include "game/Scene.h"
-#include "game/SetChannelMtx.h"
 #include "game/ShapeRecord.h"
 #include "game/DrawShapeAfterLinkedBillboard.h"
 #include "game/DrawBillboardNumber.h"
+#include "game/BillboardNumberActor.h"
 
 /**
  * @note Address: 0x8005FBEC

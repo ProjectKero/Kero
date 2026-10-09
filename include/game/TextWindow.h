@@ -1,8 +1,10 @@
-#ifndef _GAME_TEXTWINDOW
-#define _GAME_TEXTWINDOW
+#ifndef GAME_TEXTWINDOW_H
+#define GAME_TEXTWINDOW_H
 
 #include <dolphin/types.h>
 #include "game/Message.h"
+#include "game/RenderPipeline.h"
+#include "game/Movie.h"
 
 /* One timed subtitle of a text window's script: `line1` (and `line2`, or
  * NULL) is shown while the window's elapsed tick count is in
@@ -52,5 +54,8 @@ typedef struct SubtitleScriptTable {
 } SubtitleScriptTable;
 
 extern SubtitleScriptTable g_subtitleScripts;
+void InitTextStringData(void);
+void InitTextRenderState(TextWindowState *window);
+void UpdateTextScrollTimer(TextWindowState *window, Movie *movie);
 
 #endif

@@ -1,8 +1,6 @@
 #include <dolphin/types.h>
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
-#include "game/ForwardToSndFXKeyOff.h"
-#include "game/CancelMusicStream.h"
-#include "game/LevelExitSoundCategoryThunks.h"
+#include "game/SoundSystem.h"
 
 
 /**

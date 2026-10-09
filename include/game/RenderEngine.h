@@ -13,9 +13,4 @@ typedef struct ViewportRect {
     f32 farZ;
 } ViewportRect;
 
-void GetViewportRect(ViewportRect *dst);
-
-void SetViewportRect(ViewportRect *rect, s32 apply);
-void RenderEngine_init(void);
-
 #endif

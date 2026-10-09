@@ -2,12 +2,11 @@
 #include "game/ActorCode.h"
 #include "game/Scene.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/SetTargetTable.h"
+#include "game/InitTarget.h"
 #include "game/Actor.h"
 #include "game/TargetExtraData.h"
 
 #include "game/ProjectActorDecal.h"
-#include "game/InitTarget.h"
 
 /**
  * @note Address: 0x8007494C

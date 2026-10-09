@@ -1,10 +1,9 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/Message.h"
-#include "game/MessageChannelParams.h"
-#include "game/DrawEngineFlush.h"
-#include "game/FlushMessageTextureCacheEntry.h"
-#include "game/LayoutText.h"
+#include "game/RenderPipeline.h"
+#include "game/TextureCacheFade.h"
+#include "game/TextLayout.h"
 #include "game/ResetFontAtlas.h"
 
 

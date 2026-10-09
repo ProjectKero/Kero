@@ -4,7 +4,7 @@
 #include "game/DvdAssetPaths.h"
 #include "doom/z_zone.h"
 #include "game/LoadDvdAssetEntry.h"
-#include "game/ResetResourceSlotToUnloaded.h"
+#include "game/TexBindingCacheAlloc.h"
 
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 s32 g_resourceSlotCount;

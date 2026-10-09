@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <stdio.h>
-#include "game/GetLanguage.h"
+#include "game/FrontEnd.h"
 #include "game/FormatLangSuffixedFilename.h"
 
 /* Real global table, confirmed at .data:0x80164714 - see

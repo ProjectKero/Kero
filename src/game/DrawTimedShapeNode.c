@@ -2,11 +2,14 @@
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
 #include "game/AlignedMtx44.h"
-#include "game/BuildAabbCorners.h"
+#include "game/ClassifyAabbCorners.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
-#include "game/DrawEngineFlush.h"
+#include "game/ModelNodeDraw.h"
+#include "game/RenderPipeline.h"
 #include "game/DrawTimedShapeNode.h"
 #include "game/FloatSplitUtil.h"
+#include "game/HsvConversion.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "doom/z_zone.h"
 #include "game/Message.h"
 #include "game/Mtx44Identity.h"
@@ -14,12 +17,9 @@
 #include "perlin/noise.h"
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
-#include "game/SetChannelMtx.h"
 #include "game/ShapeRecord.h"
 #include "game/ShapeStreamFns.h"
-#include "game/SinPoly.h"
-#include "game/TevStageSetters.h"
-#include "game/ClassifyAabbCorners.h"
+#include "game/SinCosPoly.h"
 
 
 /* Built without CSE, like DrawShapePrimitive: retail recomputes each

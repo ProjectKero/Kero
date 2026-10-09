@@ -3,29 +3,25 @@
 #include <string.h>
 #include "doom/z_zone.h"
 #include "game/Mtx44Identity.h"
-#include "game/ResetResourceSlotToUnloaded.h"
-#include "game/AllocTask.h"
+#include "game/TexBindingCacheAlloc.h"
+#include "game/ParticleTasks.h"
 #include "game/AllocTaskManager.h"
 #include "game/MathConstants.h"
 #include "game/ParticleTask.h"
 #include "game/PsVec.h"
 #include "game/SharedConstants.h"
 #include "game/EmptyBoundsSeed.h"
-#include "game/StepParticleTask.h"
-#include "game/Vec3NormalizeH.h"
-#include "game/AddScaledVec4.h"
+#include "game/Vec3Math.h"
 #include "perlin/noise.h"
 
 #pragma explicit_zero_data on
 
 #pragma explicit_zero_data off
-#include "game/ResolveTaskManagerTexture.h"
 #include "game/TextureCacheEntry.h"
-#include "game/IntegrateClampedValue.h"
-#include "game/MTRandomFloat.h"
+#include "game/TexObjCache.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "game/RotatePoint.h"
 #include "game/SinCosPoly.h"
-#include "game/UpdateParticleEmitter.h"
 #include "game/fabsf.h"
 
 

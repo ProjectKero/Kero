@@ -68,6 +68,7 @@ typedef struct FontAtlasContext {
 
 /* The two fonts' glyph tables, indexed from the first printable code. */
 extern GlyphTableEntry g_fontGlyphTable0[0xC0];
+
 extern GlyphTableEntry g_fontGlyphTable1[0xC0];
 
 /* Real shared "decompressed asset directory" header: word0 unread by every
@@ -91,6 +92,7 @@ typedef struct RingBuffer {
 /* Decompressed buffers cached by InitTextStringData: the font atlas glyph
  * data, and the text string data FlushTextRingSegment1/2 read. */
 extern RingBuffer *g_fontAtlasData;
+
 extern RingBuffer *g_textStringData;
 
 /* Localized disc-error message strings: [language][msgType][line], null =
@@ -112,10 +114,13 @@ typedef struct MessageStringTable {
 extern MessageStringTable g_sysMessageStringTable;
 
 FontAtlasContext *GetFontAtlas(s32 a);
+
 FontAtlasContext *SetFontAtlas(s32 a);
-void BindTextTexture(s32 texId);
+
 void ResetFontAtlases(void);
+
 void FlushTextRingSegment1(void *entry);
+
 void FlushTextRingSegment2(void *entry);
 
 /* Draws one line of localized text: measures the string against a global

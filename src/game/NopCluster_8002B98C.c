@@ -1,8 +1,6 @@
 #include <dolphin/types.h>
 #include "game/KeroVM.h"
-#include "game/OpEmpty374.h"
-#include "game/OpEmpty373.h"
-#include "game/OpEmpty368.h"
+#include "game/NopCluster_8002B98C.h"
 
 /**
  * @note Address: 0x8002B98C

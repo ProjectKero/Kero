@@ -12,6 +12,4 @@ typedef struct DvdDriveStatusThreadState {
     OSThread osThread;
 } DvdDriveStatusThreadState;
 
-void *DvdDriveStatusThreadMain(DvdDriveStatusThreadState *state);
-
 #endif

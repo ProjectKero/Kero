@@ -5,6 +5,4 @@
 
 struct GashaponState;
 
-void RunGashaponFrames(struct GashaponState *state, s32 frames);
-
 #endif

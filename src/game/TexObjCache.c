@@ -4,6 +4,10 @@
 #include <string.h>
 #include "game/TexObjCache.h"
 #include "game/DrawItemListSetup.h"
+#include "game/AppendTextureCacheEntryIndex.h"
+#include "game/InitDrawItemRecord.h"
+#include "game/RenderPipeline.h"
+#include "game/TexBindingCacheAlloc.h"
 #include "game/RenderPipelineState.h"
 #include "game/TextureCacheEntry.h"
 #include "doom/z_zone.h"

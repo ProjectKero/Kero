@@ -1,18 +1,17 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/ScreenFadeOverlay.h"
+#include "game/ScreenFade.h"
 #include "game/Color4f.h"
-#include "game/LerpScreenFadeOverlay.h"
+#include "game/Vec3Math.h"
 #include "game/RenderEngine.h"
+#include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
-#include "game/DrawEngineFlush.h"
-#include "game/TevStageSetters.h"
-#include "game/MessageChannelParams.h"
 #include "game/Message.h"
 #include "game/game.h"
+#include "game/GameStates.h"
+#include "game/main.h"
 #include "game/SetSlotOption.h"
-#include "game/SetScreenFadeOverlayEasingType.h"
-#include "game/SetScreenFadeOverlayThresholds.h"
 
 
 
@@ -48,8 +47,7 @@
 /* Still-unclaimed sibling helpers, real f32(f32) trig-shaped easing curves
  * living directly after SinCosPoly (0x801409B0/0x80140A30) - not
  * independently decompiled, out of scope for this landing. */
-#include "game/CosPoly.h"
-#include "game/SinPoly.h"
+#include "game/SinCosPoly.h"
 #include "game/PsVec.h"
 #include "game/MathConstants.h"
 

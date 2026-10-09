@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/InitMusicStreamState.h"
+#include "game/SoundSystem.h"
 #include "game/InitMusicStreamStateThunk.h"
 
 /**

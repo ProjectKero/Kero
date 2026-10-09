@@ -5,7 +5,7 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/PsVec.h"
-#include "game/Vec3NormalizeH.h"
+#include "game/Vec3Math.h"
 #include "game/SharedConstants.h"
 
 

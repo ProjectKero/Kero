@@ -7,10 +7,14 @@
 #include "game/Actor.h"
 #include "game/MotionSweep.h"
 #include "game/CatalogDisplay.h"
+#include "game/LayoutCatalogDisplay.h"
+#include "game/ReleaseObjectPoolNodes.h"
 #include "game/ThrowResultScreen.h"
 #include "game/TextureCacheEntry.h"
+#include "game/TexObjCache.h"
 #include "game/ActorSnapshot.h"
 #include "game/ShotMeter.h"
+#include "game/ChampionDraw.h"
 
 /* Per-slot function-pointer types for g_gameStates' entries - one per
  * dispatch slot, each matching the real per-slot calling convention

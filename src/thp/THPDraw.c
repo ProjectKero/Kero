@@ -1,9 +1,10 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/game.h"
+#include "game/GameStates.h"
+#include "game/main.h"
 #include "game/SetSlotOption.h"
-#include "game/TevStageSetters.h"
-#include "game/DrawEngineFlush.h"
+#include "game/RenderPipeline.h"
 #include "thp/THPPlayer.h"
 #include "game/RenderPipelineState.h"
 

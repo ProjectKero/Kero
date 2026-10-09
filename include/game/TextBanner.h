@@ -3,6 +3,10 @@
 
 #include <dolphin/types.h>
 #include "game/CurveKey.h"
+#include "game/CurveChannel.h"
+#include "game/CurveTracks.h"
+#include "game/EvaluatePackedCurve.h"
+#include "game/GetVecTrackLastFrame.h"
 #include "game/DrawFloatUvRectQuad.h"
 
 /* The ranges of banner animations SetTextBannerAnim knows besides 1-4, the

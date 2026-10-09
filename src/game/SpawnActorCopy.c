@@ -2,7 +2,7 @@
 #include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/MammothEventExtraData.h"
-#include "game/AllocActor.h"
+#include "game/ActorTreeOps.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SpawnActorCopy.h"
 

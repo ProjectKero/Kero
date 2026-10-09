@@ -1,6 +1,10 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/DrawItemListSetup.h"
+#include "game/AppendTextureCacheEntryIndex.h"
+#include "game/InitDrawItemRecord.h"
+#include "game/RenderPipeline.h"
+#include "game/TexBindingCacheAlloc.h"
 
 /* Copies `desc` into the next binding in `cache`, giving its items room in
  * the shared record pool, and derives both colors' alpha from its

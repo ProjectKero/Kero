@@ -5,6 +5,4 @@
 
 struct VsSetupWizard;
 
-void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
-
 #endif

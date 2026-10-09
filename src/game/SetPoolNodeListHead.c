@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/PoolNodeList.h"
+#include "game/ReleasePoolNode.h"
 #include "game/SetPoolNodeListHead.h"
 
 /**

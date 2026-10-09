@@ -5,13 +5,16 @@
 #include "game/MountaintopExtraData.h"
 #include "game/SaveSlotState.h"
 #include "game/WorldHubCourse.h"
+#include "game/CompareLevelTransitionParamRecords.h"
 #include <dolphin/dvd.h>
 #include <dolphin/mtx.h>
 #include "game/GameState.h"
 #include "game/Message.h"
+#include "game/RenderPipeline.h"
 #include "game/AmbientSoundChannelState.h"
 #include "game/CardWorkerState.h"
 #include "game/ScreenFadeOverlay.h"
+#include "game/ScreenFade.h"
 #include "game/FadeState.h"
 #include "game/MotionTrailBuffer.h"
 #include "game/MusicStreamState.h"
@@ -24,11 +27,16 @@
 #include "game/CandidateActors.h"
 #include "game/SwitchList.h"
 #include "game/DrawItemListSetup.h"
+#include "game/AppendTextureCacheEntryIndex.h"
+#include "game/InitDrawItemRecord.h"
+#include "game/TexBindingCacheAlloc.h"
 #include "game/TimedEventLogSet.h"
 #include "game/TimedEventPhaseLogs.h"
 #include "game/PairedTimedEventLogs.h"
 #include "game/InitActorCode11Config.h"
+#include "game/ActorCode11.h"
 #include "game/PlaneOutcode.h"
+#include "game/SceneCamera.h"
 #include "game/WeightedRollTable.h"
 
 /* Real backing storage for a 0x7D20-byte .bss region (0x802624E0-

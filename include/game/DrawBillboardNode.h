@@ -1,9 +1,0 @@
-#ifndef GAME_DRAWBILLBOARDNODE_H
-#define GAME_DRAWBILLBOARDNODE_H
-
-#include <dolphin/types.h>
-#include "game/Scene.h"
-
-void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table);
-
-#endif

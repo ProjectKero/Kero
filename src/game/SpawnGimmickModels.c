@@ -2,15 +2,13 @@
 #include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/MysterySpaceExtraData.h"
-#include "game/AllocActor.h"
+#include "game/ActorTreeOps.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/OctreeCollision.h"
 #include "game/ProjectActorDecal.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Scene.h"
 #include "game/SpawnGimmickModels.h"
-#include "game/InitMysterySpace.h"
-#include "game/InitMysterySpaceNoDecal.h"
 
 /* Scale applied to every gimmick-model actor spawned by SpawnGimmickModels below. */
 

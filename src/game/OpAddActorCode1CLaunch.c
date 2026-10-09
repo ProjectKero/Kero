@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/KeroVM.h"
-#include "game/AddActorCode1CLaunch.h"
+#include "game/BlizzardMonster.h"
 #include "game/OpAddActorCode1CLaunch.h"
 
 

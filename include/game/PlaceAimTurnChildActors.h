@@ -9,6 +9,4 @@
  * Actor.rot[0]/rot[1] exactly) - was wrongly declared s32. */
 struct PlayerState;
 
-void PlaceAimTurnChildActors(struct PlayerState *player, Actor *child, Actor *childB);
-
 #endif

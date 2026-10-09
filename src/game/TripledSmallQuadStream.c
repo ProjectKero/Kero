@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
-#include "game/DrawTripledSmallQuadStream.h"
+#include "game/TripledSmallQuadStream.h"
 
 /**
  * @note Address: 0x800B8BAC

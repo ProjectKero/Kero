@@ -4,6 +4,5 @@
 #include <dolphin/types.h>
 
 struct LevelData;
-void AimPlayerAtTarget(struct LevelData *level, s32 playerIndex);
 
 #endif

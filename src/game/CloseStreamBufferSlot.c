@@ -2,6 +2,9 @@
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include "game/StreamBuffer.h"
+#include "game/CloseStreamBufferSlot.h"
+#include "game/OpenDvdAudioStream.h"
+#include "game/SeekStreamBufferSlot.h"
 
 
 /**

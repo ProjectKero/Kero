@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
-#include "game/DrawQuintupledQuadStream2.h"
+#include "game/QuintupledQuadStream2.h"
 
 /**
  * @note Address: 0x800B90B0

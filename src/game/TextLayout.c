@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Message.h"
-#include "game/ComputeTextLineWidth.h"
-#include "game/LayoutText.h"
-#include "game/LayoutTextLine.h"
+#include "game/RenderPipeline.h"
+#include "game/TextLayout.h"
 
 extern FontAtlasContext *g_activeFontAtlas;
 

@@ -1,0 +1,72 @@
+#ifndef GAME_SCENEVIEWCAMERAS_H
+#define GAME_SCENEVIEWCAMERAS_H
+
+#include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/Scene.h"
+#include "game/SceneViewHelpers.h"
+#include "game/SetArcChaseGoals.h"
+#include "game/MotionSweep.h"
+#include "game/StartSceneViewCloseOrbit.h"
+#include "game/Actor.h"
+#include "game/StartSceneViewOverhead.h"
+
+void StartSceneViewTransition(SceneView *view, Vec *eye, f32 duration, Vec *target);
+void StartSceneViewCloseOrbit(struct SceneView *view, struct Actor *target);
+void StartSceneViewFollow(SceneView *view, Actor *target, BOOL atTarget);
+void StartSceneViewRebound(SceneView *view, Actor *target);
+void StartSceneViewReactionShot(SceneView *view, Actor *target, Vec *pos, s32 shot);
+void PlaceFollowViewEye(SceneView *view, f32 yaw, f32 pitch, f32 distance);
+void SetArcChaseGoals(struct SceneView *view, struct MotionSweep *sweep);
+
+/* Puts `view`, the scene view ActivateSceneView just returned, on the chase
+ * of the arc in `sweep`, the shot record at ctx+0x300; `keepEye` leaves the
+ * eye goal where it is. */
+void StartArcChaseCamera(SceneView *view, MotionSweep *sweep, s32 keepEye);
+
+void StartSceneViewOverhead(struct SceneView *view, Vec *pos, Vec *heading, f32 height);
+
+/* Resets a scene view's orbit camera tuning to its defaults. */
+void ResetSceneViewOrbit(struct SceneView *view);
+
+void OrbitSceneViewCamera(SceneView *view, Vec *direction, BOOL zoomed);
+void SetVec3(Vec *dst, f32 x, f32 y, f32 z);
+void SetSceneViewFollowTarget(void *actor, void *srcVec, f32 f1, f32 f2, f32 f3);
+void StepSceneViewFrames(SceneView *view, s32 frames);
+void UpdateSceneViews(Scene *scene);
+
+/* Camera mode 14: blends the view's eye and orientation from where it started
+ * to where it is going over the transition's duration, then goes back to
+ * status 0. */
+void UpdateSceneViewTransition(SceneView *view, f32 dt);
+
+/* Camera mode 10: looks at the followed actor plus the offset, with an up
+ * vector perpendicular to both the line of sight and `sideAxis`. */
+void UpdateSceneViewSideLook(SceneView *view, f32 dt);
+
+void UpdateSceneViewLookAtTarget(SceneView *view, f32 dt);
+
+/* Camera mode 8: the eye sits off the followed actor along `sideAxis`,
+ * turned into the actor's heading, looking at the actor. */
+void UpdateSceneViewSideOrbit(SceneView *view, f32 dt);
+
+/* Camera mode 7: eye offset from the followed actor along `sideAxis`,
+ * looking at the actor with a horizontal up vector. */
+void UpdateSceneViewFacingUp(SceneView *view, f32 dt);
+
+void UpdateFollowSceneViewCamera(SceneView *view, f32 dt);
+
+/* Camera mode 4: the look target eases toward the followed actor. */
+void UpdateSceneViewChaseTarget(SceneView *view, f32 dt);
+
+/* Camera mode 3: the eye is pulled toward the follow distance from eyeGoal
+ * as on a damped spring, and pushed out of the level geometry. */
+void UpdateSceneViewSpringFollow(SceneView *view, f32 dt);
+
+void UpdateSceneViewOverhead(SceneView *view, f32 dt);
+
+/* Camera modes 1 and 17: the eye orbits the followed actor at the follow
+ * distance and pitch, easing toward them. */
+void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt);
+
+#endif

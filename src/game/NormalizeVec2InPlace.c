@@ -1,5 +1,4 @@
 #include <dolphin/types.h>
-#include "game/LerpVec3.h"
 #include "game/NormalizeVec2InPlace.h"
 #include "game/SharedConstants.h"
 

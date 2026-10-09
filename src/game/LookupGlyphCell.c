@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Message.h"
+#include "game/RenderPipeline.h"
 #include "game/LookupGlyphCell.h"
 
 /* Maps single-byte `code` to its glyph number through the glyph table,

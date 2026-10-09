@@ -1,10 +1,7 @@
 #include <dolphin/types.h>
 #include "game/AmbientSoundChannel.h"
 #include "game/AmbientSoundChannelState.h"
-#include "game/AcquireSoundChannel.h"
-#include "game/ReleaseSoundChannel.h"
-#include "game/SetSoundChannelVolume.h"
-#include "game/UpdateMusicStreamState.h"
+#include "game/SoundSystem.h"
 #include "game/UpdateAmbientSoundChannelAndMusicStream.h"
 
 

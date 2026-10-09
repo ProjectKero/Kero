@@ -1,6 +1,4 @@
-#include "game/DrawWidgetGlyphsMode3.h"
-#include "game/DrawWidgetGlyphsMode2.h"
-#include "game/DrawWidgetGlyphsMode1.h"
+#include "game/NopCluster_800B9C20.h"
 
 /**
  * @note Address: 0x800B9C20

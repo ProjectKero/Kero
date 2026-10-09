@@ -2,11 +2,10 @@
 #define _GAME_APPLYCHAMPIONAIMINPUT
 
 #include <dolphin/types.h>
-
-struct LevelData;
 #include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
 #include "game/Scene.h"
 
-void ApplyChampionAimInput(struct LevelData *level, SceneView *view, PadSlot *pad, f32 dt);
+struct LevelData;
 
 #endif

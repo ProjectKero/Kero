@@ -1,11 +1,9 @@
 #include <dolphin/types.h>
-#include <game/KeroVM.h>
-#include <game/GameState.h>
+#include "game/KeroVM.h"
+#include "game/GameState.h"
 #include "game/GetItemPurchaseCount.h"
-#include "game/OpGetLastThrownItem.h"
+#include "game/KeroNatives_8002A9B4.h"
 #include "game/SaveSlotState.h"
-#include "game/OpAddItemToInventory.h"
-#include "game/OpGivePlayerItem.h"
 
 
 /**

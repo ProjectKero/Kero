@@ -1,9 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
-#include "game/DrawQuadrupledTriStream2.h"
-#include "game/DrawQuintupledTriStream2.h"
-#include "game/DrawUnrolledDoubledTriStream.h"
-#include "game/DrawUnrolledTripledSmallTriStream2.h"
+#include "game/QuintupledTriStream2.h"
 
 /**
  * @note Address: 0x800B94C8

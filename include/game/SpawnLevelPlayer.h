@@ -5,6 +5,5 @@
 #include "game/LevelTransitionParams.h"
 
 struct LevelData;
-void SpawnLevelPlayer(struct LevelData *level, s32 playerIndex, LevelTransitionPlayerRecord *entry);
 
 #endif

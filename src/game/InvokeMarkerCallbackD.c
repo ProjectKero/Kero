@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 
-#include "game/LevelExitSoundCategoryThunks.h"
+#include "game/SoundSystem.h"
 #include "game/InvokeMarkerCallbackD.h"
 
 /**

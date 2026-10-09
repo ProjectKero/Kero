@@ -26,6 +26,4 @@ typedef struct StepTracker {
     };
 } StepTracker;
 
-s32 StepTimedTracker(StepTracker *tracker, f32 dt);
-
 #endif

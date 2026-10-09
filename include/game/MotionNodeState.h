@@ -5,7 +5,15 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/CurveKey.h"
+#include "game/CurveChannel.h"
+#include "game/CurveTracks.h"
+#include "game/EvaluatePackedCurve.h"
+#include "game/GetVecTrackLastFrame.h"
 #include "game/DrawItemListSetup.h"
+#include "game/AppendTextureCacheEntryIndex.h"
+#include "game/InitDrawItemRecord.h"
+#include "game/RenderPipeline.h"
+#include "game/TexBindingCacheAlloc.h"
 #include "game/ShapeRecord.h"
 
 /* MotionNodeState::target of a node that moves the scene's active camera
@@ -15,11 +23,15 @@
 /* MotionNodeState::flags */
 /* Which of kind 1's motions run together. */
 #define MOTION_FLAG_SLIDE 0x1
+
 #define MOTION_FLAG_TURN 0x2
+
 #define MOTION_FLAG_FOV 0x4
 
 #define MOTION_FLAG_DONE 0x2000  /* the timer ran out (a looping motion never sets it) */
+
 #define MOTION_FLAG_LOCAL 0x4000 /* target is a LocalMotionTarget, not a node */
+
 #define MOTION_FLAG_LOOP 0x8000  /* the timer runs on and ping-pongs, up to twice the duration */
 
 /* What a MOTION_FLAG_LOCAL motion drives, in place of a node. */
@@ -243,26 +255,5 @@ typedef struct MotionNodeState {
         } uv;
     } u;
 } MotionNodeState;
-
-/* Sets up a texture-matrix rotation (kind 30) on `state`: the texture `node`'s shape
- * uses, its item `entry`, turning at `degreesPerSecond`. */
-void InitUvRotateMotion(MotionNodeState *state, Actor *node, s32 entry, f32 degreesPerSecond);
-
-/* The out-of-line copy of the timed motions' shared timer step; see MotionProgress.h. */
-f32 AdvanceMotionProgress(MotionNodeState *state, f32 dt);
-
-/* The updaters of the kinds UpdateMotionNode forwards. */
-void UpdateTransitionMotion(Actor *node, MotionNodeState *state, f32 dt);
-void UpdateScrollMotion(Actor *node, MotionNodeState *state, f32 dt);
-void InitScrollMotion(Actor *node, f32 speedU, f32 speedV);
-void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt);
-void StepKeyframeTimerMotion(Actor *node, MotionNodeState *state, f32 dt);
-void StepTextureKeyframeMotion(Actor *node, MotionNodeState *state, f32 dt);
-void UpdateYawSpinMotion(Actor *node, MotionNodeState *state, f32 dt);
-void UpdateMatrixSpinMotion(Actor *node, MotionNodeState *state, f32 dt);
-void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt);
-void UpdateFadeMotion(Actor *node, MotionNodeState *state, f32 dt);
-void UpdateFollowMotion(Actor *node, MotionNodeState *state, f32 dt);
-void InvokeOptionalFieldCallback(Actor *node, MotionNodeState *state);
 
 #endif

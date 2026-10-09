@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/MysterySpaceExtraData.h"
-#include "game/SetActorPosFromExtraData.h"
 #include "game/GetMysterySpaceRadius.h"
 
 /**

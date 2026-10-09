@@ -30,13 +30,13 @@ typedef struct StreamBuffer {
 
 /* The four DVD stream slots, and the mask of the ones in use. */
 extern StreamBuffer g_streamBuffers[4];
+
 extern u8 g_streamBufferMask;
 
-StreamBuffer *OpenDvdAudioStream(char **path, char *mode);
-s32 SeekStreamBufferSlot(StreamBuffer *slot, s32 offset, s32 whence);
-void CloseStreamBufferSlot(StreamBuffer *slot);
 s32 CancelStreamBufferRead(DVDCommandBlock *block);
+
 void ResetStreamBufferCache(StreamBuffer *self);
+
 int ServiceStreamBuffer(StreamBuffer *self, void *dst, u32 size);
 
 #endif

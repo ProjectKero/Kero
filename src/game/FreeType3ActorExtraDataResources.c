@@ -2,7 +2,6 @@
 #include "doom/z_zone.h"
 #include "game/Actor.h"
 #include "game/AllocExtraBuffer.h"
-#include "game/AllocSpawnRangesFromTemplate.h"
 #include "game/FreeType3ActorExtraDataResources.h"
 
 /* NOT a transform matrix, despite the old m2c-derived name this function

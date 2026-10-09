@@ -4,8 +4,7 @@
 #include <dolphin/types.h>
 
 struct SceneView;
-struct MotionSweep;
 
-void SetArcChaseGoals(struct SceneView *view, struct MotionSweep *sweep);
+struct MotionSweep;
 
 #endif

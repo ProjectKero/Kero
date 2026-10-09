@@ -5,6 +5,8 @@
 #include "game/ApproachValue.h"
 #include "game/LayoutGlyphCells.h"
 #include "game/CatalogDisplay.h"
+#include "game/LayoutCatalogDisplay.h"
+#include "game/ReleaseObjectPoolNodes.h"
 
 struct PadSlot;
 

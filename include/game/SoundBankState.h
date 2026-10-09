@@ -4,6 +4,8 @@
 #include <dolphin/types.h>
 #include "musyx/musyx.h"
 #include "game/SongBank.h"
+#include "game/AmbientSoundChannel.h"
+#include "game/SoundSystem.h"
 
 /* One pushed MusyX sound group: an ambient track's loaded sound data.
  * The data blob starts with the byte offsets of its four sndPushGroup

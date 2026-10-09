@@ -1,12 +1,8 @@
 #include <dolphin/types.h>
-#include <game/KeroVM.h>
+#include "game/KeroVM.h"
 #include "game/InitActorSubStateType3.h"
-#include "game/NopActorInitTargetCluster_80087868.h"
 #include "game/SpawnPositionedEmitter.h"
-#include "game/OpApplyActorInitValue35.h"
-#include "game/OpSetActorExtraDataByteFlag0x10.h"
-#include "game/OpInitActorSubStateType3.h"
-#include "game/OpSpawnPositionedEmitter.h"
+#include "game/KeroNatives_8002A730.h"
 
 /**
  * @note Address: 0x8002A730

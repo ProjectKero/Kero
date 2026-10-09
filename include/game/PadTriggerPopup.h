@@ -5,9 +5,13 @@
 #include <dolphin/mtx.h>
 #include "game/DrawQuad.h"
 #include "game/TextureCacheEntry.h"
+#include "game/TexObjCache.h"
+#include "game/Message.h"
+#include "game/RenderPipeline.h"
 
 /* PadTriggerPopupItem.flags */
 #define PAD_TRIGGER_POPUP_ITEM_DISABLED    0x1 /* drawn in disabledColor, skipped by the cursor */
+
 #define PAD_TRIGGER_POPUP_ITEM_HIDDEN      0x4 /* not drawn or counted in visibleCount, skipped by the cursor */
 #define PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED 0x8 /* the cursor's item */
 
@@ -101,5 +105,8 @@ void DrawActivePadTriggerPopupRecords(void);
 void UpdateActivePadTriggerPopupRecords(s32 buttons, f32 dt);
 PadTriggerPopupManager *ResetPadTriggerRecordManager(s32 count);
 void DrawPadTriggerPopup(PadTriggerPopupRecord *record, s32 texture, f32 openness);
+void DrawTextCenteredInBox(u32 colorInt, char *text, s32 boxWidth, s32 boxHeight, s32 unused, f32 x, f32 y, f32 depth);
+void DrawTextGlyphs(u32 colorInt, char *text, s32 styleId, f32 x, f32 y, f32 scale);
+void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s32 colorInt, GlyphMetric *glyphs, s32 count, f32 x, f32 y, f32 depth);
 
 #endif

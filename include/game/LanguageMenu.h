@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
 
 /* Real per-instance state for the 2-way language-toggle widget, shared
  * between UpdateLanguageSelectMenu (game/LanguageSelectMenu.c) and its
@@ -18,16 +19,5 @@ typedef struct LanguageMenuState {
     u8 unk_0C[0xC];         /* 0x0C - unconfirmed */
     f32 highlightScale;      /* 0x18 - set once to 1.0f; read by DrawLanguageSelectMenu for the selected choice's alpha animation */
 } LanguageMenuState;
-
-/* Real interactive 2-way language-toggle widget (game/LanguageSelectMenu.c)
- * - reused by both the one-time boot prompt (game/GameBoot.c) and a
- * second, not-yet-confirmed-reachable screen (game/OptionsLanguageSetting.c).
- * Returns 0 while running, 1 once confirmed. */
-s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 elapsedSeconds);
-
-/* Applies a language ID (real range/meaning not fully confirmed - values 1
- * and 2 are known-valid from game/OptionsLanguageSetting.c's own sanity
- * check) to the game's active string tables. */
-void SetLanguageStringTables(s32 language);
 
 #endif

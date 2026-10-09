@@ -1,10 +1,14 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/Message.h"
+#include "game/RenderPipeline.h"
 #include "game/ResetFontAtlas.h"
 #include "game/RenderPipelineState.h"
 #include "game/TexObjCache.h"
 #include "game/DrawItemListSetup.h"
+#include "game/AppendTextureCacheEntryIndex.h"
+#include "game/InitDrawItemRecord.h"
+#include "game/TexBindingCacheAlloc.h"
 
 
 /**

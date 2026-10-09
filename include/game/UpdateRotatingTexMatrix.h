@@ -3,8 +3,6 @@
 
 #include <dolphin/types.h>
 
-void UpdateRotatingTexMatrix(void);
-
 extern f32 g_texMtxRotateTime;
 
 #endif

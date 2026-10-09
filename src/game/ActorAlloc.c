@@ -1,24 +1,24 @@
 #include <dolphin/types.h>
 #include "game/MotionNodeState.h"
-#include "game/BlendShapePrimitiveVertices.h"
+#include "game/InvokeOptionalFieldCallback.h"
+#include "game/Motion.h"
+#include "game/MotionNodeOps.h"
+#include "game/SpinMotion.h"
+#include "game/UpdateFollowMotion.h"
+#include "game/ActorAlloc.h"
 #include "game/ShapeRecord.h"
 #include "game/SharedConstants.h"
 
 #include "game/EmptyBoundsSeed.h"
 #include "game/Scene.h"
 #include "game/PoolNodeList.h"
-#include "game/AllocActor.h"
+#include "game/ReleasePoolNode.h"
+#include "game/ActorTreeOps.h"
 #include "game/Actor.h"
 #include "game/ActorType8ExtraData.h"
-#include "game/SetActorExtraDataShortField0x28.h"
-#include "game/AppendMotionFrame.h"
-#include "game/ReleaseActorPoolNode.h"
 #include "doom/z_zone.h"
 #include "game/PsVec.h"
 #include "game/macros.h"
-#include "game/AllocActorType8Kind12.h"
-#include "game/AllocChildActorWithShapeRecordBuffer.h"
-#include "game/ReleasePoolNodeFromScene.h"
 
 
 

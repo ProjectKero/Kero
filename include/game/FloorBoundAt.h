@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/GroundProbe.h"
-#include "game/FindFirstGroundHit.h"
+#include "game/GroundHeightProbes.h"
 #include "game/SharedConstants.h"
 
 

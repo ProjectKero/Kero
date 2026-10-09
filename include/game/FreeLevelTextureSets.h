@@ -5,6 +5,4 @@
 
 struct LevelData;
 
-void FreeLevelTextureSets(struct LevelData *level);
-
 #endif

@@ -4,6 +4,7 @@
 #include "game/AmbientSoundChannelState.h"
 #include "game/StopAmbientTrack.h"
 #include "game/LoadDvdAssetEntry.h"
+#include "game/SoundSystem.h"
 #include "game/SoundGroupStack.h"
 
 

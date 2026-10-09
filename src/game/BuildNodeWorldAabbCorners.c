@@ -2,6 +2,7 @@
 #include "game/Actor.h"
 #include "game/TransformPoints.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
+#include "game/ModelNodeDraw.h"
 #include "game/BuildNodeWorldAabbCorners.h"
 
 #if defined(__MWERKS__)

@@ -7,11 +7,14 @@
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/DrawQuad.h"
 #include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
 #include "game/PadTriggerPopup.h"
 #include "game/TextBanner.h"
 #include "game/TextureCacheEntry.h"
+#include "game/TexObjCache.h"
 #include "game/TypewriterText.h"
 #include "game/WidgetRecord.h"
+#include "game/WidgetRecords.h"
 
 /* One digit of a rolling score counter (8 bytes): the digit shows `cur` sliding
  * into `next` by `roll` (0..1), and rolls from `from` to `to`; 0xFF is a blank. */

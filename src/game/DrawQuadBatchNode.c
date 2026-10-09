@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/Actor.h"
-#include "game/DrawEngineFlush.h"
+#include "game/RenderPipeline.h"
 #include "game/Message.h"
 #include "game/QuadBatchExtraData.h"
 #include "game/RenderPipelineState.h"

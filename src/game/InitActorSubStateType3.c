@@ -1,7 +1,11 @@
 #include <dolphin/types.h>
 #include "game/InitActorSubStateType3.h"
 #include "game/MotionNodeState.h"
-#include "game/NopActorInitTargetCluster_80087868.h"
+#include "game/InvokeOptionalFieldCallback.h"
+#include "game/Motion.h"
+#include "game/MotionNodeOps.h"
+#include "game/SpinMotion.h"
+#include "game/UpdateFollowMotion.h"
 
 
 /**

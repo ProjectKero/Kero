@@ -4,7 +4,7 @@
 #include "game/SceneLight.h"
 #include "doom/z_zone.h"
 #include "game/Scene.h"
-#include "game/SetChannelMtx.h"
+#include "game/RenderPipeline.h"
 #include "game/PsVec.h"
 
 /**

@@ -1,9 +1,7 @@
 #include <dolphin/types.h>
 #include "game/AmbientSoundChannel.h"
 #include "game/AmbientSoundChannelState.h"
-#include "game/AcquireSoundChannel.h"
-#include "game/ReleaseSoundChannel.h"
-#include "game/SetSoundChannelVolume.h"
+#include "game/SoundSystem.h"
 #include "game/DvdAssetPaths.h"
 #include "game/SongBank.h"
 #include "game/LoadDvdAssetEntry.h"

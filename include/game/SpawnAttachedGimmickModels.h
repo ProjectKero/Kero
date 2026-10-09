@@ -10,6 +10,4 @@ typedef struct GimmickPartOwner {
     Actor *parts[2];  /* +0x08 */
 } GimmickPartOwner;
 
-Actor *SpawnAttachedGimmickModels(GimmickPartOwner *owner, s32 kind);
-
 #endif

@@ -1,0 +1,25 @@
+#ifndef GAME_SHAPESKINNING_H
+#define GAME_SHAPESKINNING_H
+
+#include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/Actor.h"
+#include "game/ParseResourceBlobAndComputeBounds.h"
+#include "game/RenderSlotExtraData.h"
+#include "game/ShapeRecord.h"
+
+/* Writes the world position of attach point `indices[i]` of the render slot
+ * `actor` to `out[i]` for each of `count` indices (a point past the model's
+ * last one gets (0, 0, 0)). Poses the slot's skeleton at its current
+ * animation time first. Unless `skipRootAdjust`, the root is held in place
+ * as PoseActorSkeleton does. Returns 0 when the model has no attach
+ * points, 1 otherwise. */
+s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOOL skipRootAdjust);
+
+ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData *slot, ShapePrimitive *prim, Vec *bounds);
+void SwitchAnimChannel(Actor *actor, s32 animIndex);
+void SeekAnimChannel(Actor *actor, s32 animIndex, u32 time);
+void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta);
+void PoseActorSkeleton(Actor *node, BOOL skipRootAdjust);
+
+#endif

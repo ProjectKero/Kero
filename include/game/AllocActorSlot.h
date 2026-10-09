@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/ActorPool.h"
+#include "game/SetActorPoolShapeTable.h"
 
 Actor *AllocActorSlot(ActorPool *pool);
 

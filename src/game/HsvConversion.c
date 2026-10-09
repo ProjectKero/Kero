@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
 #include "game/FloatSplitUtil.h"
+#include "game/HsvConversion.h"
+#include "game/RandomAndFloatSplitUtils.h"
 
 /**
  * @note Address: 0x80141740

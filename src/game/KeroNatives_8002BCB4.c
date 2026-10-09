@@ -1,11 +1,8 @@
 #include <dolphin/types.h>
-#include <game/KeroVM.h>
-#include "game/SetActorSubStateAnglesAt0x80.h"
-#include "game/SpawnMeshParticleBurstActor.h"
-#include "game/SetParticleRotateHook.h"
-#include "game/OpSetActorSubStateAnglesAt0x80.h"
-#include "game/OpSpawnMeshParticleBurstActor.h"
-#include "game/OpSetParticleRotateHook.h"
+#include "game/KeroVM.h"
+#include "game/BlizzardMonster.h"
+#include "game/MeshParticleBurst.h"
+#include "game/KeroNatives_8002BCB4.h"
 
 
 /**

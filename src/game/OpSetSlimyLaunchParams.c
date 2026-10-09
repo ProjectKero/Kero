@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/KeroVM.h"
-#include "game/SetSlimyLaunchParams.h"
+#include "game/Slimy.h"
 #include "game/OpSetSlimyLaunchParams.h"
 
 

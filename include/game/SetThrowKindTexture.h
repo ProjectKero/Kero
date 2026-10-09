@@ -4,8 +4,7 @@
 #include <dolphin/types.h>
 
 struct Actor;
-struct RenderSlotExtraData;
 
-void SetThrowKindTexture(struct Actor *actor, struct RenderSlotExtraData *obj);
+struct RenderSlotExtraData;
 
 #endif

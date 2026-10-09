@@ -2,8 +2,9 @@
 #include "game/SetupHelpPopupWidget.h"
 #include "game/PadTriggerPopup.h"
 #include "game/HelpPopupCallback.h"
+#include "game/DrawScoreboardMessageText.h"
 
-#include "game/GetLanguage.h"
+#include "game/FrontEnd.h"
 #include "game/SaveSlotState.h"
 
 /* Adds a popup item for each of the `count` hints from `first` on that the

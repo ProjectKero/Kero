@@ -1,7 +1,10 @@
 #include <dolphin/types.h>
 #include "game/game.h"
+#include "game/GameStates.h"
+#include "game/main.h"
 #include "game/DrawShapePrimitiveWithVerticesBlended.h"
 #include "game/DrawShapePrimitive.h"
+#include "game/DrawShapePrimitiveWithVertices.h"
 
 /**
  * @note Address: 0x8008C654

@@ -20,8 +20,4 @@ typedef struct RibbonPoolParams {
     s32 unk40;       /* 0x40: narrowed to a s16 */
 } RibbonPoolParams;
 
-/* Builds the ribbon pool table[index] of `owner` from `params` (a
- * RibbonPoolParams), the mode 2 of StepTrailPool. */
-void BuildRibbonPool(Actor *owner, s32 index, void *params);
-
 #endif

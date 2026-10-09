@@ -114,7 +114,6 @@ typedef struct QuatKey4 { /* types 4 and 5 */
 } QuatKey4; /* size 0x14 */
 
 /* Type 6 keys are QuatSplineKeys. */
-
 /* A track as a script stores it: the key layout, the key count, then that
  * many keys in their file layout, which BuildTrackKeys converts. */
 typedef struct TrackFile {
@@ -127,16 +126,5 @@ typedef struct MotionTracks {
     VecTrack pos;  /* 0x0 */
     QuatTrack rot; /* 0x8 */
 } MotionTracks;
-
-Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame);
-u32 GetVecTrackLastFrame(VecTrack *track);
-u32 GetQuatTrackLastFrame(MotionTracks *tracks);
-void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame);
-void *BuildTrackKeys(s32 count, s32 type, void *src);
-void SetMotionPosTrack(MotionTracks *tracks, TrackFile *src);
-void SetMotionRotTrack(MotionTracks *tracks, TrackFile *src);
-void LoadCurveChannel(CurveChannel *channel, CurveResource *resource);
-void EvaluateCurveChannel(CurveChannel *channel, s32 valueCount, f32 *out, f32 frame);
-f32 EvaluatePackedCurve(PackedCurveKey *keys, s32 keyCount, f32 seconds);
 
 #endif

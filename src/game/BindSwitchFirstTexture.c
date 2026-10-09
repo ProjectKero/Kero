@@ -3,6 +3,7 @@
 #include "game/BindSwitchFirstTexture.h"
 #include "game/SwitchList.h"
 #include "game/Message.h"
+#include "game/RenderPipeline.h"
 
 /**
  * @note Address: 0x80087968

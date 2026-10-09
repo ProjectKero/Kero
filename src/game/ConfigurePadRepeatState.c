@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
 #include "game/ConfigurePadRepeatState.h"
 
 /**

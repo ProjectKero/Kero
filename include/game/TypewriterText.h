@@ -1,9 +1,10 @@
-#ifndef _GAME_TYPEWRITERTEXT
-#define _GAME_TYPEWRITERTEXT
+#ifndef GAME_TYPEWRITERTEXT_H
+#define GAME_TYPEWRITERTEXT_H
 
 #include <dolphin/types.h>
 #include <dolphin/gx/GXStruct.h>
 #include "game/Message.h"
+#include "game/RenderPipeline.h"
 
 #define TYPEWRITER_ACTIVE   1 /* has text to reveal */
 #define TYPEWRITER_FINISHED 2 /* reached the text's terminator */
@@ -53,5 +54,7 @@ void SetTypewriterTextPosition(TypewriterText *tw, f32 x, f32 y);
 void SetTypewriterTextString(TypewriterText *tw, const char *text);
 void DestroyTypewriterText(TypewriterText *tw);
 TypewriterText *CreateTypewriterText(s32 maxGlyphs);
+s32 InterpolateEasedValue(void *ctx, f32 *out);
+s32 SpinParticleEaseOut(void *owner, f32 *channel, f32 dt);
 
 #endif

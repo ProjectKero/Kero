@@ -4,8 +4,7 @@
 #include <dolphin/types.h>
 
 struct SceneView;
-struct Actor;
 
-void StartSceneViewCloseOrbit(struct SceneView *view, struct Actor *target);
+struct Actor;
 
 #endif

@@ -4,11 +4,15 @@
 #include <dolphin/dvd.h>
 #include <dolphin/vi.h>
 #include "game/game.h"
+#include "game/GameStates.h"
+#include "game/main.h"
 #include "game/GameInit.h"
 #include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
 #include "game/GameSettings.h"
-#include "game/GetLanguage.h"
+#include "game/FrontEnd.h"
 #include "game/Message.h"
+#include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "main.h"
 #include "game/DvdDriveStatusThread.h"

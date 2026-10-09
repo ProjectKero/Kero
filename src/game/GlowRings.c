@@ -5,15 +5,13 @@
 #include "game/ParticleTask.h"
 #include <dolphin/gx.h>
 #include "game/AlignedMtx44.h"
-#include "game/DrawEngineFlush.h"
+#include "game/RenderPipeline.h"
 #include "game/Mtx44Identity.h"
 #include "game/RenderPipelineState.h"
 #include "game/RingEffectData.h"
-#include "game/SetActorTexturedBlendState.h"
-#include "game/SetChannelMtx.h"
+#include "game/ParticleBlades.h"
 #include "game/SinCosPoly.h"
 #include "game/ParticleTexCoords.h"
-#include "game/TickFadeOutCountdown.h"
 
 
 

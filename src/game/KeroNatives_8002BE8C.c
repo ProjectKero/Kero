@@ -1,21 +1,10 @@
 #include <dolphin/types.h>
-#include <game/KeroVM.h>
-#include "game/ActorCounterByte0x1D_1.h"
-#include "game/SetTinyTeeLaunchSpread.h"
-#include "game/IsSlimyInSecondPose.h"
-#include "game/AnimateSlimyToFirstPose.h"
-#include "game/AnimateSlimyToSecondPose.h"
-#include "game/InitSlimy.h"
+#include "game/KeroVM.h"
+#include "game/Slimy.h"
+#include "game/TinyTee.h"
 #include "game/CountActorChainLength.h"
-#include "game/GetKeroResource.h"
-#include "game/OpAnimateSlimyToSecondPose.h"
-#include "game/OpAnimateSlimyToFirstPose.h"
-#include "game/OpDecrementActorCounterByte0x1D_1.h"
-#include "game/OpIncrementActorCounterByte0x1D_1.h"
-#include "game/OpSetTinyTeeLaunchSpread.h"
-#include "game/OpInitSlimy.h"
-#include "game/OpIsSlimyInSecondPose.h"
-#include "game/OpCountActorChainLength.h"
+#include "game/KeroVM.h"
+#include "game/KeroNatives_8002BE8C.h"
 
 
 /**

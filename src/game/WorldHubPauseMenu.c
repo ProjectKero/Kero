@@ -1,15 +1,17 @@
 #include <dolphin/types.h>
 #include <dolphin/pad.h>
 #include "game/WorldHubState.h"
+#include "game/WorldHub.h"
+#include "game/WorldHubPauseMenu.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/TextLinePair.h"
-#include "game/GetLanguage.h"
-#include "game/StartChampionFade.h"
-#include "game/PopupItemListCallback.h"
-#include "game/OnLevelMessageClosed.h"
+#include "game/FrontEnd.h"
+#include "game/ChampionLevel.h"
+#include "game/ForwardToGetSoundModeByte.h"
 
 /**
  * @note Address: 0x80043A74

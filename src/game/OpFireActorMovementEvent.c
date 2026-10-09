@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
-#include <game/KeroVM.h>
-#include "game/SetMovementPose.h"
+#include "game/KeroVM.h"
+#include "game/ActorMovement.h"
 #include "game/OpFireActorMovementEvent.h"
 
 

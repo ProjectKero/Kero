@@ -2,7 +2,7 @@
 #include <string.h>
 #include "game/AttachActorEffect.h"
 #include "game/Actor.h"
-#include "game/AllocActor.h"
+#include "game/ActorTreeOps.h"
 #include "game/ActorType8ExtraData.h"
 
 /**

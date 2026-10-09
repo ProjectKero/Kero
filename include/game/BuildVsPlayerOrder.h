@@ -5,6 +5,4 @@
 
 struct VsSetupWizard;
 
-void BuildVsPlayerOrder(struct VsSetupWizard *wizard);
-
 #endif

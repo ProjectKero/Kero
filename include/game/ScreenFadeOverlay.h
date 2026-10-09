@@ -94,20 +94,4 @@ typedef struct ScreenFadeOverlay {
 
 extern ScreenFadeOverlay g_screenFadeOverlay;
 
-/* Both defined in game/ScreenFadeOverlay.c (address-contiguous:
- * DrawScreenFadeOverlay 0x8013FD1C-0x8014003C, AdvanceScreenFadeOverlay
- * 0x8014003C-0x80140098 - fused into one file/header for that reason). */
-
-/* Real 1-arg signature - flushes the shared screen-fade overlay
- * (game/FrontEnd.c/game/LevelStateUpdate.c both call it with
- * their own g_screenFadeOverlay global when its dirty byte at +0 is
- * set - the ONLY confirmed argument at every call site, safe to type as
- * ScreenFadeOverlay*). */
-void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay);
-
-/* Grows overlay->elapsed toward overlay->duration by delta while
- * overlay->kind is 1 or 2 - see game/ScreenFadeOverlay.c's own doc
- * comment. Every real call site project-wide passes &g_screenFadeOverlay. */
-void AdvanceScreenFadeOverlay(ScreenFadeOverlay *overlay, f32 delta);
-
 #endif

@@ -5,6 +5,7 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
 
 /* One Bottle Cap of the gallery grid (0xA0 bytes): its model, whether the
  * player has it, where it sits and how it is turned. */
@@ -23,6 +24,7 @@ typedef struct BottleCapSlot {
 
 /* BottleCapSlot.mode */
 #define BOTTLE_CAP_SLOT_GRID 0     /* sitting in the grid */
+
 #define BOTTLE_CAP_SLOT_INSPECTED 1 /* the cap being looked at */
 #define BOTTLE_CAP_SLOT_LEAVING_NEXT 2 /* slides away to the left as the next cap comes in */
 #define BOTTLE_CAP_SLOT_LEAVING_PREV 3 /* slides away to the right as the previous cap comes in */
@@ -54,12 +56,12 @@ typedef struct BottleCapGallery {
 
 /* BottleCapGallery.mode */
 #define BOTTLE_CAP_GALLERY_IDLE 0
+
 #define BOTTLE_CAP_GALLERY_BROWSE 1  /* moving the cursor over the grid */
 #define BOTTLE_CAP_GALLERY_INSPECT 2 /* looking at one cap, turning it */
 #define BOTTLE_CAP_GALLERY_LEAVE 3   /* fading out to the hub */
 
 /* The gallery screen's pooled constants (0x8029E700..). */
-
 /* Steps the gallery `frames` times: reads the pads, runs the input state
  * machine, eases the panels and the caps toward where they belong and
  * advances the scene and the fades. */
@@ -67,5 +69,10 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames);
 
 /* The gallery's input state machine for one frame (see BOTTLE_CAP_GALLERY_*). */
 void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad);
+
+void UpdateBottleCapGallery(BottleCapGallery *ctx);
+void DrawBottleCapGalleryPanel(BottleCapGallery *ctx);
+void ExitBottleCapState(void);
+void InitBottleCapState(void);
 
 #endif

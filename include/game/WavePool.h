@@ -37,7 +37,4 @@ typedef struct WavePool {
     NoiseParticle particles[1]; /* 0x110 */
 } WavePool;
 
-/* Steps the pool by `dt` seconds; returns 0. */
-s32 StepWavePool(void *pool, f32 dt);
-
 #endif

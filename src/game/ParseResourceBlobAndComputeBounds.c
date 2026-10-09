@@ -3,9 +3,13 @@
 #include <dolphin/mtx.h>
 #include <string.h>
 #include "doom/z_zone.h"
-#include <game/RenderPipelineState.h>
+#include "game/RenderPipelineState.h"
 #include "game/RebaseShapeTextureIds.h"
 #include "game/DrawItemListSetup.h"
+#include "game/AppendTextureCacheEntryIndex.h"
+#include "game/InitDrawItemRecord.h"
+#include "game/RenderPipeline.h"
+#include "game/TexBindingCacheAlloc.h"
 #include "game/TexObjCache.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/RenderPipelineState.h"

@@ -2,6 +2,7 @@
 #include "game/Actor.h"
 #include "game/ElevatorExtraData.h"
 #include "game/Message.h"
+#include "game/RenderPipeline.h"
 #include "game/BindElevatorFace.h"
 
 /**

@@ -4,10 +4,9 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/ComputeNormalizedDelta.h"
+#include "game/Vec3Math.h"
 #include "game/PsVec.h"
-#include "game/Vec3NormalizeH.h"
-#include "game/GetAttachPointPositions.h"
+#include "game/ShapeSkinning.h"
 
 /* Puts `actor` on `host`'s first three attach points: at point 0, its
  * forward axis (rot[2]) from point 1 to point 2, and its other axes squared

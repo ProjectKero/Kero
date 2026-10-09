@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include "game/FastSqrt.h"
 #include "game/QuatMath.h"
+#include "game/NormalizeQuat.h"
 #include "game/SharedConstants.h"
 
 /**

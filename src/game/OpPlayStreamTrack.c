@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
-#include <game/KeroVM.h>
-#include "game/PlayStreamTrack.h"
+#include "game/KeroVM.h"
+#include "game/MusicTracks.h"
 #include "game/OpPlayStreamTrack.h"
 
 

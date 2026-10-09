@@ -5,6 +5,4 @@
 
 struct MotionFrames;
 
-void OnSlimyFirstPoseReached(struct MotionFrames *seq, void *a);
-
 #endif

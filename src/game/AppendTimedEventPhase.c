@@ -1,9 +1,6 @@
 #include <dolphin/types.h>
 #include "game/TimedEventPhaseLogs.h"
-#include "game/AppendTimedEventPhase2.h"
-#include "game/AppendTimedEventPhase1.h"
-#include "game/AppendTimedEventPhase0.h"
-#include "game/AppendTimedEventPhase3.h"
+#include "game/AppendTimedEventPhase.h"
 
 /* One function per log of g_timedEventPhaseLogs: each appends (id, time) at
  * the log's counter and, for logs 0-2, adds time to the log's duration. Sole

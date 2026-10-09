@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include "game/LanguageStringTables.h"
 #include "game/LanguageMenu.h"
+#include "game/FrontEnd.h"
+#include "game/SetLanguageStringTables.h"
 
 /**
  * @note Address: 0x800CE0F0

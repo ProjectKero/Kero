@@ -3,7 +3,6 @@
 #include "game/ActorCode.h"
 #include "game/InitBubblePost.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/ClearBubblePosts.h"
 
 /**
  * @note Address: 0x8008699C

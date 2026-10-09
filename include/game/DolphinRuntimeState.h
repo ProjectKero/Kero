@@ -5,6 +5,7 @@
 #include "game/Actor.h"
 #include "game/ConfigState.h"
 #include "game/WidgetRecord.h"
+#include "game/WidgetRecords.h"
 
 /* The actor of each render slot, indexed by slot - 1 (LoadPoolNodeTree and the level loaders fill it in). */
 extern Actor *g_actorTable[640];

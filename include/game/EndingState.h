@@ -21,9 +21,4 @@ typedef struct EndingState {
  * InitEndingState copies it into EndingState.variant). */
 extern u8 g_endingVariant;
 
-
-
-/* Steps the sequence `frames` frames of 1/30 s each. */
-void AdvanceEnding(EndingState *state, s32 frames);
-
 #endif

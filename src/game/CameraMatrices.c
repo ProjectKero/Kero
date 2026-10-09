@@ -1,16 +1,12 @@
 #include <dolphin/types.h>
-#include "game/BuildReflectionMtx.h"
+#include "game/CameraMatrices.h"
 #include "game/MtxConstants.h"
 #include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
-#include "game/ComputeDistanceHelpers.h"
-#include "game/ComputeNormalizedDelta.h"
+#include "game/Vec3Math.h"
 #include "game/PsVec.h"
-#include "game/SetDirectionBasisLookAt.h"
-#include "game/BuildLookAtMtx44.h"
 #include "game/Mtx44Identity.h"
 #include "game/SinCosPoly.h"
-#include "game/BuildRotationMatrices.h"
 
 
 /**

@@ -64,10 +64,8 @@ extern PadSlot PadSlotTable[4];
  * main loop for handlers that need the current pad state. */
 extern PadSlot *g_padStatus;
 
-void InitPadSystem(int unused);
 void ClearPadSlotFlags(u32 mask);
-void UpdatePadSlot(PADStatus *status, PadSlot *slot);
-PadSlot *UpdatePadSystem(s32 port);
+
 int ClearStartupFlag(int);
 
 /* This callback is invoked from INSIDE the DVD async-read wait loop, called
@@ -81,6 +79,7 @@ int ClearStartupFlag(int);
  * confirmed via game/DiscErrorMessage.c's own comment, which
  * independently corroborates this call path. */
 typedef void (*DvdStreamStatusCallback)(s32 dvdState);
+
 DvdStreamStatusCallback SetDvdStreamStatusCallback(DvdStreamStatusCallback newCallback);
 
 #endif

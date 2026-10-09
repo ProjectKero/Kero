@@ -1,21 +1,18 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <string.h>
-#include "game/BuildOrthoMtx44.h"
+#include "game/SceneCamera.h"
 #include "game/PlaneOutcode.h"
 #include "game/PSMathAsm.h"
 #include "game/SharedConstants.h"
-#include "game/ComputeDistanceHelpers.h"
-#include "game/ComputeNormalizedDelta.h"
+#include "game/Vec3Math.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
-#include "game/SceneCamera.h"
 #include "game/SinCosPoly.h"
-#include "game/SinPoly.h"
 #include "game/RenderPipelineState.h"
+#include "game/RenderPipeline.h"
 #include "game/ArcTanPoly.h"
 #include "game/TanPoly.h"
-#include "game/SetVecXYZ.h"
 #include "game/UpdateSceneViewProjection.h"
 
 

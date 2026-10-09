@@ -1,15 +1,10 @@
 #include <dolphin/types.h>
-#include <game/KeroVM.h>
+#include "game/KeroVM.h"
 #include "game/ResetConfigThreshold.h"
 #include "game/ResetConfigState.h"
 #include "game/SetConfigStateWord.h"
 #include "game/GetConfigStateWord0x4.h"
-#include "game/OpResetConfigThreshold.h"
-#include "game/OpResetConfigStateByte.h"
-#include "game/OpResetConfigState.h"
-#include "game/OpSetConfigStateWord.h"
-#include "game/OpGetConfigStateWord0x4.h"
-#include "game/OpGetConfigStateWord.h"
+#include "game/KeroNatives_8002AD5C.h"
 
 /**
  * @note Address: 0x8002AD5C

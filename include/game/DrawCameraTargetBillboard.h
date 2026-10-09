@@ -6,6 +6,4 @@
 
 struct LevelData;
 
-void DrawCameraTargetBillboard(struct LevelData *level, Scene *scene);
-
 #endif

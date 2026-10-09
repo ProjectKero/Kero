@@ -5,8 +5,6 @@
 #include <dolphin/card.h>
 #include "game/SaveSlotSelectState.h"
 
-s32 ProbeCardStatus(SaveSlotSelectState *state, s32 channel);
-
 /* Probes `channel`'s Memory Card and classifies the result for the save
  * screens' `cardStatus`: 1 ready (caching its memSize/sectorSize in
  * `state`), 2 wrong device, 3 no card or a fatal error, 0 busy or anything

@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/AppendTimedEventPhaseLogEntry.h"
-#include "game/AppendTimedEventToLog.h"
+#include "game/ActorExtraDataGroup.h"
 
 
 /**

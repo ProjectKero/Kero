@@ -22,7 +22,4 @@ typedef struct QuatSplineKey {
     u8 pad58[8];          /* 0x58 */
 } QuatSplineKey; /* size 0x60 */
 
-/* Fills in the key's tangents from its neighbours on the spline (either may be NULL). */
-void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSplineKey *next);
-
 #endif

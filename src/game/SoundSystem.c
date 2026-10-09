@@ -1,13 +1,12 @@
 #include <dolphin/types.h>
+#include "game/SoundSystem.h"
 #include "musyx/musyx.h"
-#include "game/SoundListener.h"
 #include "game/SoundBankState.h"
 #include <dolphin/mtx.h>
 #include "game/AddEmitterWithParams.h"
 #include "game/StartSfxEmitter.h"
 #include "game/InvokeMarker.h"
 #include <musyx/musyx.h>
-#include "game/LevelExitSoundCategoryThunks.h"
 
 /**
  * @note Address: 0x800CD52C
@@ -21,40 +20,21 @@
  * real `bl` target is musyx's own sndCheckEmitter at 0x801196F8. r3 is
  * simply forwarded through untouched from this function's own entry
  * (this thunk's own real caller/em pointer not independently confirmed). */
-#include "game/ForwardToGetMarkerStateBit.h"
 #include <dolphin/types.h>
-#include "game/ForwardToSndRemoveEmitter.h"
-/* game/SoundGroupStack.h is not included: its callers see PushSoundGroup
- * with an s32 id (they pass the full word unmasked), but the definition
- * takes a u16 (retail masks it with clrlwi on entry). */
 s32 GetTopSoundGroup(void);
 void PopSoundGroup(s32 groupId);
 s32 PushSoundGroup(u16 trackId, void *data);
 #include "doom/z_zone.h"
-#include "game/AcquireSoundChannel.h"
-#include "game/ReleaseSoundChannel.h"
-#include "game/SetSoundChannelVolume.h"
 #include "game/SongBank.h"
+#include "game/AmbientSoundChannel.h"
 #include <string.h>
 #include "game/MusicStreamState.h"
-#include "game/PreloadMusicFile.h"
-#include "game/RequestMusicStreamStart.h"
 #include <dolphin/dvd.h>
 #include <dolphin/ai.h>
-#include "game/UpdateMusicStreamState.h"
-#include "game/HandleDvdCancelStreamCallback.h"
-#include "game/OnMusicStreamPrepared.h"
 #include "game/FadeMasterVolume.h"
 #include <dolphin/os.h>
-#include "game/SoundModeByte.h"
-#include "game/InitMusicStreamState.h"
 #include <dolphin/ar.h>
-#include "game/InitSoundBankState.h"
 #include "dolphin/ai/InitAudioDmaQueue.h"
-#include "game/CancelMusicStream.h"
-#include "game/ForwardToSndFXKeyOff.h"
-#include "game/SetMusicStreamVolumeRamp.h"
-#include "game/UpdateSoundEmitter.h"
 
 
 

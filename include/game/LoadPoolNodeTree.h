@@ -5,6 +5,9 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/StreamBuffer.h"
+#include "game/CloseStreamBufferSlot.h"
+#include "game/OpenDvdAudioStream.h"
+#include "game/SeekStreamBufferSlot.h"
 
 /* PoolNodeInitRecord::flags bit: the node is a branch (its treeState becomes
  * 2) rather than a leaf (3). Never copied into the node's own flags. */

@@ -7,6 +7,9 @@
 #include "game/PsVec.h"
 #include "game/ServiceLargeStreamBuffer.h"
 #include "game/StreamBuffer.h"
+#include "game/CloseStreamBufferSlot.h"
+#include "game/OpenDvdAudioStream.h"
+#include "game/SeekStreamBufferSlot.h"
 #include "game/UnitAxes.h"
 
 /**

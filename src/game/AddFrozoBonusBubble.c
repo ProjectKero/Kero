@@ -2,12 +2,10 @@
 #include "game/ActorCode.h"
 #include "game/PsVec.h"
 #include "game/AddFrozoBonusBubble.h"
-#include "game/SpawnFrozo.h"
 #include "game/Actor.h"
 #include "game/FrozoExtraData.h"
-#include "game/AllocActor.h"
+#include "game/ActorTreeOps.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/SnapActorToGroundHeight.h"
 
 /**
  * @note Address: 0x80067514

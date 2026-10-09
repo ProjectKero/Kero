@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/WeightedRollTable.h"
-#include "game/EmptyOp348Body.h"
 #include "game/MTRandom.h"
+#include "game/RandomAndFloatSplitUtils.h"
 
 /**
  * @note Address: 0x8007D5A8

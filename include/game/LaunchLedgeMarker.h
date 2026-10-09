@@ -2,11 +2,11 @@
 #define _GAME_LAUNCHLEDGEMARKER
 
 #include <dolphin/types.h>
-#include "game/CalcProjectileRange.h"
-#include "game/MTRandomFloat.h"
+#include "game/ProjectileSweep.h"
+#include "game/RandomAndFloatSplitUtils.h"
 #include "game/SharedConstants.h"
 #include "game/TryCollectMotionSweep.h"
-#include "game/SetMovementPose.h"
+#include "game/ActorMovement.h"
 
 /* Launches the actor's trail marker along obj's direction (+0xF8) from the
  * actor's position, its speed from a random factor in [base, base + spread)

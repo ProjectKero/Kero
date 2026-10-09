@@ -6,6 +6,4 @@
 
 struct FrontEndState;
 
-void DrawSoundOptionsMenu(struct FrontEndState *menuState);
-
 #endif

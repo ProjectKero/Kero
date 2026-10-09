@@ -3,9 +3,12 @@
 #include "game/PicwickState.h"
 #include <dolphin/pad.h>
 #include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
 #include "game/SaveSlotState.h"
 #include "game/ScreenFadeOverlay.h"
+#include "game/ScreenFade.h"
 #include "game/PicwickMenuGrid.h"
+#include "game/PicwickScreen.h"
 #include "game/UpdatePicwickScreenFrame.h"
 #include "game/OverlayFade.h"
 #include "game/TickApproachIntegratorWidget.h"
@@ -16,10 +19,10 @@
 #include "game/SetSeVolume.h"
 #include "game/Scene.h"
 #include "game/RenderPipelineState.h"
-#include "game/DrawGradientQuad.h"
+#include "game/RenderPipeline.h"
+#include "game/DrawTiledScrollBackground.h"
 #include "game/SetTevPresetA.h"
 #include "game/DrawQuad.h"
-#include "game/DrawOffsetQuad.h"
 #include "game/Message.h"
 #include "game/DrawPicwickFrogsTab.h"
 #include "game/DrawPicwickScreenFrame.h"
@@ -41,14 +44,13 @@
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/game.h"
+#include "game/GameStates.h"
+#include "game/main.h"
 #include "game/UpdateSceneViewProjection.h"
+#include "game/SceneCamera.h"
 #include "game/ConfigurePadRepeatState.h"
-#include "game/ResetScene.h"
-#include "game/LoadStateScene.h"
-#include "game/SetVec3.h"
+#include "game/SceneViewCameras.h"
 #include "game/FadeColors.h"
-#include "game/SetScreenFadeOverlayThresholds.h"
-#include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/Color4f.h"
 
 
@@ -69,8 +71,6 @@
  * game/OptionsMenu.c's own identical documented case). Declared locally
  * with the dead 1-arg shape to match retail's real bytes at the call site. */
 #include "game/StereoMonoModeThunk.h"
-#include "game/ExitPicwickState.h"
-#include "game/InitPicwickState.h"
 
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 u8 g_picwickFromShop;
@@ -1931,10 +1931,7 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
  * overlay, is a minor secondary user of the same data). */
 
 
-#include "game/DrawMultilineText.h"
-#include "game/DrawMultilineTextWithIndent.h"
-#include "game/ComputeTextLineWidth.h"
-#include "game/DolphinRuntimeState.h"
+#include "game/TextLayout.h"
 
 
 /* Ground-truth-disasm-confirmed (0x801378AC) to walk a null-terminated

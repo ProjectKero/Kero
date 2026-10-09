@@ -1,8 +1,6 @@
 #include <dolphin/types.h>
 #include "game/TargetExtraData.h"
-#include "game/AddTargetBox.h"
-#include "game/AddTargetRingRadius1.h"
-#include "game/AddTargetRingRadius0.h"
+#include "game/TargetZoneSets.h"
 
 
 /**

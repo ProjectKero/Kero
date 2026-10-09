@@ -41,7 +41,4 @@ typedef struct NoisePool {
     NoiseParticle particles[1]; /* 0x110 */
 } NoisePool;
 
-/* Steps the pool by `dt` seconds; returns 0. */
-s32 StepNoisePool(void *pool, f32 dt);
-
 #endif

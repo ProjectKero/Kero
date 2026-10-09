@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "game/ApproachValue.h"
 #include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
 #include "game/OverlayFade.h"
 
 /* One entry of the ~197-slot generic animated-value array that starts at
@@ -178,19 +179,6 @@ typedef struct VsArenaSetupState {
     };
     VsArenaWidget widgets[0xC5]; /* 0x11C: generic animated-value array, ticked every frame */
 } VsArenaSetupState;
-
-/* Real body behind GAME_STATE_VS_ARENA's UpdateVsArenaState (game/
- * GameStates.c) - runs `catchUpFrames` fixed (1/60s) timesteps of VS Mode's
- * player-setup wizard: reads up to 4 PadSlots plus accumulates per-player
- * stick tilt into synthesized cursor-repeat pulses, dispatches a state
- * machine covering ENTRY (join as controller or COM), ASSIGN PLAYERS
- * (controller-port cycling), SELECT A CHARACTER AND FROG (per-player
- * character then frog pick with mutual exclusion), a short idle transition,
- * and GET READY for each of up to 4 players in turn (picking up to 5 items
- * from a shared-catalog "STOCKED" pool into a loadout), and finally ticks
- * every VsArenaWidget and 3 fixed cursor-highlight widgets before advancing
- * g_scene/g_screenFadeOverlay by one frame. */
-void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames);
 
 /* The VS arena setup state, allocated by InitVsArenaState and freed by ExitVsArenaState; NULL otherwise. */
 extern VsArenaSetupState *g_vsArenaSetupState;

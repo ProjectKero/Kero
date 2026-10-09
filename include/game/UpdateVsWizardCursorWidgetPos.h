@@ -5,6 +5,4 @@
 
 struct VsSetupWizard;
 
-void UpdateVsWizardCursorWidgetPos(struct VsSetupWizard *wizard);
-
 #endif

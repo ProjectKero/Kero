@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
 #include "game/AccumulateLevelTickAndCStickDelta.h"
 #include "game/DolphinRuntimeState.h"
 

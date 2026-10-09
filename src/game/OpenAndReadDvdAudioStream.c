@@ -1,11 +1,14 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
-#include "game/GetLanguage.h"
+#include "game/FrontEnd.h"
 #include "doom/z_zone.h"
 #include "game/FormatLangSuffixedFilename.h"
 #include "game/ServiceLargeStreamBuffer.h"
 #include "game/StreamBuffer.h"
+#include "game/CloseStreamBufferSlot.h"
+#include "game/OpenDvdAudioStream.h"
+#include "game/SeekStreamBufferSlot.h"
 #include "game/OpenAndReadDvdAudioStream.h"
 
 

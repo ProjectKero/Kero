@@ -7,26 +7,24 @@
 #include "game/FadeState.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
 #include "game/Mtx44Identity.h"
 #include "game/PlayUISound.h"
 #include "game/Scene.h"
 #include "game/ScreenFadeOverlay.h"
-#include "game/SetScreenFadeOverlayEasingType.h"
-#include "game/SetScreenFadeOverlayThresholds.h"
+#include "game/ScreenFade.h"
 #include "game/SharedConstants.h"
 #include "game/SinCosPoly.h"
-#include "game/TickChampionSceneFrame.h"
-#include "game/UpdateBottleCapGallery.h"
 #include "game/RenderPipelineState.h"
+#include "game/RenderPipeline.h"
 #include "game/DrawQuad.h"
 #include "game/SetTevPresetA.h"
-#include "game/Mtx44ToMtx33.h"
+#include "game/Mtx44Mtx33Convert.h"
 #include "game/MtxRowConcat.h"
-#include "game/DrawChampionSceneFrame.h"
-#include "game/SetVec3.h"
+#include "game/SceneViewCameras.h"
 #include "game/DrawModelNodes.h"
+#include "game/ModelNodeDraw.h"
 #include "game/DrawMultilineText.h"
-#include "game/DrawBottleCapGalleryPanel.h"
 #include "game/LanguageStringTables.h"
 
 #if defined(__MWERKS__)
@@ -34,28 +32,21 @@
 #else
 #define ASM
 #endif
-#include "game/DrawOffsetQuad.h"
 #include "game/DrawQuadAtCorners.h"
 #include "game/Message.h"
-#include "game/SinPoly.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/Actor.h"
 #include "game/SaveSlotState.h"
 #include "game/FrontEndState.h"
-#include "game/ExitBottleCapState.h"
 #include "doom/z_zone.h"
-#include "game/ResetScene.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/BottleCapState.h"
 #include "game/StateAssetTable.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
-#include "game/InitBottleCapState.h"
-#include "game/LoadStateScene.h"
 #include "game/ConfigurePadRepeatState.h"
-#include "game/ActivateSceneView.h"
 #include "game/UpdateSceneViewProjection.h"
-#include "game/Mtx33ToMtx44Alt.h"
+#include "game/SceneCamera.h"
 
 /* The Bottle Cap gallery screen's own private 0x7C0-byte TexturedRect
  * layout table - see game/DrawBottleCapGalleryPanel.c's own comment (confirmed size,
@@ -66,11 +57,7 @@
 
 /* game/DrawBottleCapGalleryPanel.c, the gallery's background/chrome draw pass */
 
-#include "game/ScaleMtx44ByAxisVec.h"
-#include "game/DolphinRuntimeState.h"
-#include "game/SceneCamera.h"
-#include "game/DrawOffsetQuad.h"
-#include "game/Message.h"
+#include "game/ScaleMtx44Rows3.h"
 #include "game/ClearDepthSortedDrawList.h"
 #include "game/DrawDepthSortedDrawList.h"
 

@@ -1,9 +1,7 @@
 #include <dolphin/types.h>
-#include "game/PreloadMusicTrack.h"
-#include "game/PreloadMusicFile.h"
-#include "game/PlayStreamTrack.h"
+#include "game/MusicTracks.h"
+#include "game/SoundSystem.h"
 #include "game/MusicTrackTable.h"
-#include "game/RequestMusicStreamStart.h"
 
 /**
  * @note Address: 0x800CC418

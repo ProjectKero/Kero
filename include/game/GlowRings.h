@@ -12,5 +12,6 @@
 s32 ShowGlowRingsAt(Vec *pos, f32 unused);
 
 void DrawGlowRings(SceneView *view, Actor *node, void *item);
+s32 TickFadeOutCountdown(void *self, f32 delta);
 
 #endif

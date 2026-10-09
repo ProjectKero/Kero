@@ -4,8 +4,7 @@
 #include <dolphin/types.h>
 
 struct Actor;
-struct RenderSlotExtraData;
 
-s32 TryLandingBounce(struct Actor *actor, struct RenderSlotExtraData *obj, u16 state114);
+struct RenderSlotExtraData;
 
 #endif

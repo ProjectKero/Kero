@@ -2,20 +2,19 @@
 #include <dolphin/gx.h>
 #include "game/FadeState.h"
 #include "game/TextureCacheEntry.h"
+#include "game/TexObjCache.h"
 #include "game/RenderEngine.h"
+#include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
-#include "game/DrawEngineFlush.h"
 #include "game/Message.h"
 #include "game/Mtx44Identity.h"
 #include "game/AlignedMtx44.h"
 #include "game/FastSqrt.h"
 #include "game/SinCosPoly.h"
 #include "game/MtxRowConcat.h"
-#include "game/BuildRotationMatrices.h"
-#include "game/GetTextureCacheSlot.h"
+#include "game/CameraMatrices.h"
+#include "game/InitDrawItemRecord.h"
 
-#include "game/CosPoly.h"
-#include "game/SinPoly.h"
 #include "game/MathConstants.h"
 
 /**

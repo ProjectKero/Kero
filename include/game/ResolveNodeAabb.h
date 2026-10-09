@@ -6,6 +6,4 @@
 
 struct Actor;
 
-void ResolveNodeAabb(struct Actor *node, Vec *outMin, Vec *outMax);
-
 #endif

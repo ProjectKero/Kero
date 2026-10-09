@@ -2,10 +2,14 @@
 #define GAME_MOTIONPROGRESS_H
 
 #include <dolphin/types.h>
-#include "game/CosPoly.h"
+#include "game/SinCosPoly.h"
 #include "game/FloatEpsilon.h"
 #include "game/MotionNodeState.h"
-#include "game/SinPoly.h"
+#include "game/InvokeOptionalFieldCallback.h"
+#include "game/Motion.h"
+#include "game/MotionNodeOps.h"
+#include "game/SpinMotion.h"
+#include "game/UpdateFollowMotion.h"
 #include "game/fabsf.h"
 
 /* Whether a timed motion still has anything to do. */

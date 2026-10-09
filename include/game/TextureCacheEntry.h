@@ -13,8 +13,4 @@ typedef struct TextureCacheEntry {
     s32 boundIndex;      /* 0x8 - its text-texture binding, read by BindTextTexture */
 } TextureCacheEntry; /* 0xC bytes total */
 
-/* Loads `tex` into the texture cache, and binds it with `bindFlags` if
- * `bind` is set. */
-void LoadTextureCacheEntry(TextureCacheEntry *tex, s32 bind, s32 bindFlags);
-
 #endif

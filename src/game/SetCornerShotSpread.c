@@ -2,8 +2,6 @@
 #include "game/CornerShot.h"
 #include "game/Scene.h"
 #include "game/SetCornerShotSpread.h"
-#include "game/SetCornerShotField4.h"
-#include "game/UpdateSceneViewIdle16.h"
 
 /**
  * @note Address: 0x80083178
@@ -40,10 +38,8 @@ void UpdateSceneViewIdle16(SceneView *view, f32 dt) {
 }
 
 #include <dolphin/mtx.h>
-#include "game/SetSceneViewLookAt.h"
 #include "game/SceneCamera.h"
 #include "game/UnitAxes.h"
-#include "game/Scene.h"
 
 /**
  * @note Address: 0x8008319C

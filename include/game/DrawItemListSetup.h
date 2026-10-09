@@ -106,15 +106,4 @@ typedef struct TexBindingCache {
     DrawItemList entries[1];  /* 0x14 - really `capacity` entries */
 } TexBindingCache;
 
-s32 AppendTextureCacheEntryIndex(TexBindingCache *cache, DrawItemListDesc *desc);
-DrawItemList *AppendTextureCacheEntry(TexBindingCache *cache, DrawItemListDesc *desc);
-void ClearTexBindingCache(TexBindingCache *cache);
-TexBindingCache *AllocTexBindingCache(s32 capacity);
-
-
-
-void InitDrawItemRecord(DrawItemRecord *record);
-void ApplyDrawItemList(RenderState *rs, DrawItemList *list);
-s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s32 texSlot, DrawItemList *list);
-
 #endif

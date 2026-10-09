@@ -1,0 +1,18 @@
+#ifndef GAME_SALAMANDER_H
+#define GAME_SALAMANDER_H
+
+#include <dolphin/types.h>
+#include "game/Actor.h"
+#include <dolphin/mtx.h>
+#include "game/Scene.h"
+
+void TickWaterSplash(Scene *scene, Actor *actor);
+void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset);
+void AppendWaterSplashFrame(s32 splash, s32 frame, s32 duration, s32 color);
+Actor *InitWaterSplash(Actor *node);
+void TickSalamander(Scene *scene, Actor *actor);
+void AddSalamanderBonusBubble(s32 a, s32 b);
+void SetSlotVec3Field(Actor *ctx, void *values, s32 mode);
+Actor *SpawnSalamanderController(Actor *parent);
+
+#endif

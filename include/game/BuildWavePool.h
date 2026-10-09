@@ -19,6 +19,4 @@ typedef struct WavePoolParams {
     s32 mode;         /* 0x28: how the particles' colors cycle (low three bits) */
 } WavePoolParams;
 
-void BuildWavePool(Actor *owner, s32 index, void *params);
-
 #endif

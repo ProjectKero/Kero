@@ -5,6 +5,4 @@
 
 struct LevelData;
 
-void DrawChampionOverlay(struct LevelData *level);
-
 #endif

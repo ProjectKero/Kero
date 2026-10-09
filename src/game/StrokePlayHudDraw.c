@@ -1,26 +1,26 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/StrokePlayHud.h"
+#include "game/StrokePlayHudDraw.h"
 #include "game/Actor.h"
 #include "game/AllocWidgetRecord.h"
+#include "game/WidgetRecords.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/DrawEngineFlush.h"
+#include "game/RenderPipeline.h"
 #include "game/DrawQuadAtCorners.h"
-#include "game/MessageChannelParams.h"
 #include "game/RenderPipelineState.h"
 #include "game/Scene.h"
 #include "game/SetSlotOption.h"
 #include "game/SetTevPresetA.h"
-#include "game/TevStageSetters.h"
 #include "game/game.h"
+#include "game/GameStates.h"
+#include "game/main.h"
 #include "game/DrawMultilineText.h"
-#include "game/DrawOffsetQuad.h"
-#include "game/DrawStrokePlayPopup.h"
+#include "game/DrawQuad.h"
 #include "game/Message.h"
 #include "game/PadTriggerPopup.h"
 #include "game/PsVec.h"
 #include "game/SharedConstants.h"
-#include "game/DrawStrokePlayPopupNone.h"
 
 
 

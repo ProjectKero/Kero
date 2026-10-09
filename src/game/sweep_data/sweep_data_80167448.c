@@ -34,15 +34,17 @@
 
 #include <dolphin/types.h>
 #include "game/SongBank.h"
-#include "game/sweep_data/UpdateMotionNode.h"
-#include "game/sweep_data/DispatchActorTick.h"
-#include "game/TickSmushy.h"
-#include "game/TickDinoBird.h"
-#include "game/sweep_data/TickMammothEvent.h"
-#include "game/OpDispatchLevelDataField.h"
-#include "game/OpStartChampionOrStrokePlayPreset.h"
-#include "game/RenderSlotPose.h"
+#include "game/AmbientSoundChannel.h"
+#include "game/SoundSystem.h"
+#include "game/Motion.h"
 #include "game/DispatchActorHit.h"
+#include "game/Smushy.h"
+#include "game/DinoBird.h"
+#include "game/sweep_data/TickMammothEvent.h"
+#include "game/KeroNatives_80025B9C.h"
+#include "game/KeroNatives_8002A358.h"
+#include "game/RenderSlotPose.h"
+#include "game/WorldHub.h"
 #include "game/LanguageStringTables.h"
 #include "game/MusicTrackTable.h"
 #include "game/sweep_data/sweep_data_80143640.h"
@@ -52,9 +54,9 @@
 
 #pragma force_active on
 
-#include "game/TickSlimy.h"
-#include "game/TickSnake.h"
-#include "game/TickFrogLauncher.h"
+#include "game/Slimy.h"
+#include "game/ActorCode0C.h"
+#include "game/FrogLauncher.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 extern u8 kStrShipDb[];
 extern u8 kStrSaveDb[];

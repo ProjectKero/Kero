@@ -1,9 +1,13 @@
-#ifndef _GAME_ATTRACTMODE
-#define _GAME_ATTRACTMODE
+#ifndef GAME_ATTRACTMODE_H
+#define GAME_ATTRACTMODE_H
 
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
+#include "game/Scene.h"
+#include "game/ApplyAttractAimInput.h"
+#include "game/UpdateLevelStateAttractMode.h"
 
 s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt);
 s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt);
@@ -36,5 +40,15 @@ extern AttractCourse g_levelTable[40];
 
 /* Attract mode's phases, indexed by LevelData.subState. */
 extern LevelPhaseHandler g_attractModePhaseHandlers[10];
+
+s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt);
+s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt);
+void PickAttractModeKinds(void);
+void ApplyAttractAimInput(struct LevelData *level, SceneView *view, PadSlot *pad, f32 dt);
+void UpdateLevelStateAttractMode(s32 elapsedFrames);
+void ExitLevelStateAttractMode(void);
+void InitLevelStateAttractMode(void);
+s32 StartNewGameSetup(void);
+void SeedNewGameRandomOrder(void);
 
 #endif

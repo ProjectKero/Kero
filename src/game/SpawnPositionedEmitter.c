@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <string.h>
-#include "game/AllocActor.h"
+#include "game/ActorTreeOps.h"
 #include "game/SpawnPositionedEmitter.h"
 #include "game/Actor.h"
 #include "game/ActorType8ExtraData.h"

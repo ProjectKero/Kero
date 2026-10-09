@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SaveSlotSelectState.h"
+#include "game/SaveSlotSelect.h"
 #include "game/TypewriterText.h"
 #include "game/SaveScreenMessage.h"
 

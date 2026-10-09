@@ -17,6 +17,4 @@ typedef struct ActorPool {
     Actor slots[1];                /* 0x10, `capacity` of them */
 } ActorPool;
 
-void SetActorPoolShapeTable(ActorPool *pool, struct ShapeTable *shapeTable);
-
 #endif

@@ -5,6 +5,4 @@
 
 struct VsSetupWizard;
 
-void ResetVsWizardItemScales(struct VsSetupWizard *wizard, s32 playerIndex);
-
 #endif

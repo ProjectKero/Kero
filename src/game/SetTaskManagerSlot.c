@@ -1,8 +1,10 @@
 #include <dolphin/types.h>
 #include "doom/z_zone.h"
 #include "game/TextureCacheEntry.h"
+#include "game/TexObjCache.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/AllocTaskManager.h"
+#include "game/ParticleTasks.h"
 
 /**
  * @note Address: 0x80136160

@@ -2,6 +2,7 @@
 #include <string.h>
 #include "game/Actor.h"
 #include "game/ActorPool.h"
+#include "game/SetActorPoolShapeTable.h"
 #include "game/AllocActorSlot.h"
 
 /**

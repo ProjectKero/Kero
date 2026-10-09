@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
-#include "game/DrawMultilineTextWithIndent.h"
 #include "game/DrawMultilineText.h"
-#include "game/ComputeTextLineWidth.h"
+#include "game/TextLayout.h"
 #include "game/Message.h"
+#include "game/RenderPipeline.h"
 
 
 /**

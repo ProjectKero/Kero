@@ -3,7 +3,9 @@
 
 #include <dolphin/types.h>
 #include "game/Message.h"
+#include "game/RenderPipeline.h"
 #include "game/TextureCacheEntry.h"
+#include "game/TexObjCache.h"
 
 /* One argument for a %-code in a widget's text. */
 typedef union WidgetFormatArg {
@@ -79,10 +81,6 @@ typedef struct WidgetRecordManager {
     WidgetRecord records[1]; /* 0x10 - really `count` records */
 } WidgetRecordManager;
 
-void SetWidgetRecordText(WidgetRecord *record, char *text);
-void SetWidgetRecordFormattedText(WidgetRecord *record, char *text, WidgetFormatArg *args);
-void ClearWidgetRecordText(WidgetRecord *record);
-
 /* Draws a record's glyphs; DrawActiveWidgetRecords picks one of
  * g_widgetGlyphDrawFns by flags bits 3-4. */
 typedef void (*WidgetGlyphDrawFn)(WidgetRecord *record, FontAtlasContext *atlas);
@@ -97,9 +95,5 @@ typedef struct BoxMeshTileUV {
 
 /* The 9-slice cells, left/middle/right x top/middle/bottom. */
 extern BoxMeshTileUV g_widgetBoxMeshTiles[9];
-
-/* Installs `tickFn` with its flags2 and buffer2 (`buffer` bytes allocated when flags has 0x2). */
-void SetWidgetRecordTick(WidgetRecord *record, s32 (*tickFn)(void *self, s32 mode, u32 dtBits), u32 flags,
-                         s32 buffer);
 
 #endif

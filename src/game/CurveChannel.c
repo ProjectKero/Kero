@@ -2,7 +2,11 @@
 #include <string.h>
 #include "doom/z_zone.h"
 #include "game/CurveKey.h"
-#include "game/HermiteBasis.h"
+#include "game/CurveChannel.h"
+#include "game/CurveTracks.h"
+#include "game/EvaluatePackedCurve.h"
+#include "game/GetVecTrackLastFrame.h"
+#include "game/CatmullRomSpline.h"
 
 /**
  * @note Address: 0x801396C0

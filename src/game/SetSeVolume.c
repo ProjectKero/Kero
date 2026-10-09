@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SetSeVolume.h"
 #include "game/FadeMasterVolume.h"
+#include "game/SoundSystem.h"
 
 /**
  * @note Address: 0x800CC628

@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
 #include "game/CatalogDisplay.h"
+#include "game/LayoutCatalogDisplay.h"
+#include "game/ReleaseObjectPoolNodes.h"
 #include "game/ReleasePoolNodeTree.h"
 #include "doom/z_zone.h"
 

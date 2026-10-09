@@ -9,6 +9,4 @@
  * callers that used to each hand-copy their own separate extern for it. */
 struct Actor;
 
-void BuildNodeWorldToLocalMtx(Mtx44 out, struct Actor *node);
-
 #endif

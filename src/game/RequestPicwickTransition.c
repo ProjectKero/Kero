@@ -1,7 +1,7 @@
 #include "game/PicwickState.h"
 #include <dolphin/types.h>
 #include "game/KeroVM.h"
-#include <game/GameState.h>
+#include "game/GameState.h"
 #include "game/RequestPicwickTransition.h"
 
 /**

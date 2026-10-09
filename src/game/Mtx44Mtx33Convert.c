@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/Mtx44ToMtx33.h"
-#include "game/Mtx33ToMtx44Alt.h"
+#include "game/Mtx44Mtx33Convert.h"
 
 /**
  * @note Address: 0x80069B20

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ReleasePoolNodeTree.h"
 #include "game/PoolNodeList.h"
+#include "game/ReleasePoolNode.h"
 #include "game/Actor.h"
 
 /**

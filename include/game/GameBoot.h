@@ -2,13 +2,16 @@
 #define _GAME_GAMEBOOT
 
 #include <dolphin/types.h>
+#include "game/LanguageMenu.h"
+#include "game/FrontEnd.h"
+#include "game/SetLanguageStringTables.h"
+#include "game/CardFileRecordScan.h"
 
 /* Two .sbss bytes beside g_frameTimeNeedsReset that boot zeroes; nothing else
  * is known to read or write them. */
 extern u8 g_unusedBootFlag0;
+
 extern u8 g_unusedBootFlag1;
-#include "game/LanguageMenu.h"
-#include "game/CardFileRecordScan.h"
 
 /* RunBootSequence's own ~0x2E39A0-byte card-init scratch allocation. The
  * `records` array (game/CardFileRecordScan.c's own CardFileRecord type,
@@ -67,7 +70,5 @@ typedef enum BootStage {
     BOOT_STAGE_FINAL_LOAD_FADE = 9,  /* StartBootFinalLoadFade() - starts the timer BOOT_STAGE_FINAL_LOAD polls below */
     BOOT_STAGE_FINAL_LOAD = 10       /* polls the fade-out timer BOOT_STAGE_FINAL_LOAD_FADE started (AdvanceScreenFadeOverlay); completion ends the boot sequence - see game/StartBootFinalLoadFade.c for why this isn't a "progress bar" */
 } BootStage;
-
-void RunBootSequence(void);
 
 #endif

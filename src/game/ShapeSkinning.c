@@ -3,8 +3,9 @@
 #include "game/AnimSkeleton.h"
 #include "game/AttachPoint.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
+#include "game/ModelNodeDraw.h"
 #include "game/Actor.h"
-#include "game/GetAttachPointPositions.h"
+#include "game/ShapeSkinning.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
 #include "game/RenderSlotExtraData.h"
@@ -12,12 +13,10 @@
 #include "game/ShapeRecord.h"
 #include <dolphin/mtx.h>
 #include "game/ParseResourceBlobAndComputeBounds.h"
-#include "game/SkinShapePrimitive.h"
 
 #include "game/EmptyBoundsSeed.h"
-#include "game/BuildRotationMatrices.h"
+#include "game/CameraMatrices.h"
 #include "game/PsVec.h"
-#include "game/RenderSlotAnim.h"
 
 
 /**

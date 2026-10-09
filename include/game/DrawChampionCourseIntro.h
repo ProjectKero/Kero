@@ -5,6 +5,4 @@
 
 struct LevelData;
 
-void DrawChampionCourseIntro(struct LevelData *level);
-
 #endif

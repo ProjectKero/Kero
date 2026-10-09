@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
-#include "game/SoundModeByte.h"
+#include "game/SoundSystem.h"
 #include "game/ForwardToGetSoundModeByte.h"
-#include "game/OnLevelMessageClosed.h"
 
 /**
  * @note Address: 0x800CD004

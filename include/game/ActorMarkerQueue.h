@@ -1,8 +1,12 @@
-#ifndef _GAME_ACTORMARKERQUEUE
-#define _GAME_ACTORMARKERQUEUE
+#ifndef GAME_ACTORMARKERQUEUE_H
+#define GAME_ACTORMARKERQUEUE_H
 
 #include <dolphin/types.h>
 #include "game/DrawItemListSetup.h"
+#include "game/AppendTextureCacheEntryIndex.h"
+#include "game/InitDrawItemRecord.h"
+#include "game/RenderPipeline.h"
+#include "game/TexBindingCacheAlloc.h"
 
 /* Actor markers queued this frame (Scene.markerQueue) and the one-item
  * draw list FlushActorMarkerQueue draws them with. */
@@ -15,10 +19,6 @@ typedef struct ActorMarkerQueue {
     void *nodes[1];         /* 0x58 - really `capacity` nodes */
 } ActorMarkerQueue;
 
-ActorMarkerQueue *AllocActorMarkerQueue(s32 capacity);
-void ResetActorMarkerQueue(ActorMarkerQueue *queue);
-ActorMarkerQueue *ClearActorMarkerQueue(ActorMarkerQueue *queue);
-void QueueActorMarkerNode(ActorMarkerQueue *queue, void *node);
 void FlushActorMarkerQueue(ActorMarkerQueue *queue);
 
 #endif

@@ -3,7 +3,7 @@
 #include "game/InitMountaintop.h"
 #include "game/Actor.h"
 #include "game/MountaintopExtraData.h"
-#include "game/AllocActor.h"
+#include "game/ActorTreeOps.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
 /**

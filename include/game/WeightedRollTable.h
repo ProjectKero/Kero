@@ -28,9 +28,9 @@ typedef struct WeightedRollTables {
 } WeightedRollTables;
 
 extern WeightedRollTables g_weightedRollTables;
-
 s32 RollWeightedTable(s32 table);
 void AddWeightedRollOutcome(s32 table, s32 outcome, s32 weight);
 void ClearWeightedRollTables(void);
+void EmptyOp348Body(void);
 
 #endif

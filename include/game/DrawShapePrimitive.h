@@ -8,7 +8,6 @@
  * the primitive. The draws that bring their own vertex buffer pass it too. */
 typedef BOOL (*ShapePrimitiveVerticesDrawHook)(Actor *node, void *item, void *vertices);
 
-void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices);
 void DrawShapePrimitive(Actor *node, void *item);
 
 #endif

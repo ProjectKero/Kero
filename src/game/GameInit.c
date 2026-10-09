@@ -5,9 +5,11 @@
 #include <dolphin/card.h>
 #include <dolphin/gx.h>
 #include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
 #include "game/GameInit.h"
 #include "doom/z_zone.h"
 #include "game/RenderEngine.h"
+#include "game/RenderPipeline.h"
 
 
 /* CARDInit: real Dolphin SDK function (dolphin/card/CARDBios.c), confirmed

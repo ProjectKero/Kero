@@ -1,13 +1,9 @@
 #include <dolphin/types.h>
-#include <game/KeroVM.h>
-#include "game/ActorCounterByte0x1D_5.h"
-#include "game/SetSlimyBounceSpeed.h"
-#include "game/InitBlizzardMonster.h"
-#include "game/GetKeroResource.h"
-#include "game/OpDecrementActorCounterByte0x1D_5.h"
-#include "game/OpIncrementActorCounterByte0x1D_5.h"
-#include "game/OpInitBlizzardMonster.h"
-#include "game/OpSetSlimyBounceSpeed.h"
+#include "game/KeroVM.h"
+#include "game/BlizzardMonster.h"
+#include "game/Slimy.h"
+#include "game/KeroVM.h"
+#include "game/KeroNatives_8002BD84.h"
 
 
 /**

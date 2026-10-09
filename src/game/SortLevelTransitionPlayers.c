@@ -3,6 +3,7 @@
 #include "game/GameState.h"
 #include "game/CompareLevelTransitionParamRecords.h"
 #include "game/PlanetSelectState.h"
+#include "game/PlanetSelect.h"
 #include "game/SaveSlotState.h"
 #include "game/SortLevelTransitionPlayers.h"
 

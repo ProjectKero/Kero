@@ -3,7 +3,13 @@
 
 #include <dolphin/types.h>
 #include "game/CatalogDisplay.h"
+#include "game/LayoutCatalogDisplay.h"
+#include "game/ReleaseObjectPoolNodes.h"
 #include "game/DrawItemListSetup.h"
+#include "game/AppendTextureCacheEntryIndex.h"
+#include "game/InitDrawItemRecord.h"
+#include "game/RenderPipeline.h"
+#include "game/TexBindingCacheAlloc.h"
 
 struct PadSlot;
 

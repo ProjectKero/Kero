@@ -12,9 +12,4 @@ typedef struct Segment {
     Vec hit;    /* 0x18 */
 } Segment;
 
-/* Whether `segment` crosses the front of the convex planar polygon of `count`
- * `vertices` (facing along `normal`) within its length; fills in
- * `segment->hit` when it gets as far as the plane. */
-s32 SegmentHitsPolygon(Segment *segment, s32 count, Vec *vertices, Vec *normal);
-
 #endif

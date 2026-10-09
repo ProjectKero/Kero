@@ -5,5 +5,6 @@
 #include "game/Actor.h"
 
 void TickFrozo(void *a, Actor *self);
+s32 TickFrozoSwing(void *a, Actor *self, void *extra);
 
 #endif

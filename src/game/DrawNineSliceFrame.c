@@ -1,5 +1,5 @@
 #include "game/DrawNineSliceFrame.h"
-#include "game/DrawEngineFlush.h"
+#include "game/RenderPipeline.h"
 
 /* A texture sub-rectangle in texels. */
 typedef struct TexelRect {

@@ -1,14 +1,12 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/Message.h"
-#include "game/MessageChannelParams.h"
-#include "game/DrawEngineFlush.h"
-#include "game/TevStageSetters.h"
+#include "game/RenderPipeline.h"
 #include "game/game.h"
+#include "game/GameStates.h"
+#include "game/main.h"
 #include "game/SetSlotOption.h"
-#include "game/LayoutText.h"
-#include "game/LayoutTextLine.h"
-#include "game/DrawTextGlyphs.h"
+#include "game/TextLayout.h"
 #include "game/PadTriggerPopup.h"
 #include "game/PsVec.h"
 #include <string.h>
@@ -17,6 +15,7 @@
 #include "game/ResourceSlotTable.h"
 #include "game/PlayUISound.h"
 #include "game/TextureCacheEntry.h"
+#include "game/TexObjCache.h"
 
 PadTriggerPopupManager *g_padTriggerPopupManager;
 

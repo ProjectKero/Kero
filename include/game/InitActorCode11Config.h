@@ -18,6 +18,4 @@ typedef struct ActorCode11Config {
 
 extern ActorCode11Config g_actorCode11Config;
 
-void InitActorCode11Config(Actor *a, Actor *b, f32 f, Actor *c, Actor *d, Actor *e, f32 g);
-
 #endif

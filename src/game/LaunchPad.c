@@ -4,27 +4,24 @@
 #include "game/LaunchPadExtraData.h"
 #include "game/BonusBubbleExtraData.h"
 #include "game/ActorStateContext.h"
-#include "game/BuildRotationMatrices.h"
+#include "game/CameraMatrices.h"
 #include "game/BuildSideBasisFromDirection.h"
-#include "game/BonusBubble.h"
-#include "game/ComputeDistanceHelpers.h"
-#include "game/SetMovementPose.h"
+#include "game/BillboardNumberActor.h"
+#include "game/Vec3Math.h"
+#include "game/ActorMovement.h"
 #include "game/GameState.h"
-#include "game/InvokeMarkerCallbackA.h"
+#include "game/SfxEmitters.h"
 #include "game/MtxRowConcat.h"
 #include "game/PlainMtx44.h"
 #include "game/PsVec.h"
-#include "game/RenderSlotAnim.h"
+#include "game/ShapeSkinning.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
-#include "game/StartKeroEvent.h"
-#include "game/StartWalkerLaunch.h"
-#include "game/TickLaunchPad.h"
+#include "game/KeroVM.h"
+#include "game/LaunchPad.h"
 #include "game/UnitAxes.h"
-#include "game/Vec3NormalizeH.h"
-#include "game/HitBonusBubble.h"
 #include "game/SetLaunchPadRange.h"
 
 #if defined(__MWERKS__)
@@ -33,10 +30,8 @@
 #define ASM
 #endif
 
-#include "game/AddLaunchPadPart.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/InitLaunchPad.h"
 
 /* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
 static inline s32 IsInAirbornePose(Actor *actor) {

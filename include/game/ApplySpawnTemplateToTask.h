@@ -53,6 +53,4 @@ typedef struct TaskOwner {
     ParticleTask *tasks[4]; /* +0x68 */
 } TaskOwner;
 
-void ApplySpawnTemplateToTask(ParticleTask *task, ParticleTemplate *tmpl);
-
 #endif

@@ -4,6 +4,5 @@
 #include <dolphin/types.h>
 
 struct Actor;
-void RewindActorSnapshot(struct Actor *anim, s32 rank);
 
 #endif

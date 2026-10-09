@@ -3,10 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/RenderPipelineState.h"
-
-void PollForResetOrDiscError(s32 dvdState);
-void ShowDiscErrorMessage(s32 code);
-void MainLoop(void);
+#include "game/RenderPipeline.h"
 
 int DVDSetAutoFatalMessaging(int enable);
 

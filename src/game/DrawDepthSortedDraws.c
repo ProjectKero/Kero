@@ -2,14 +2,16 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
+#include "game/ModelNodeDraw.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/DrawDepthSortedDraws.h"
 #include "game/DrawShapePrimitiveFlagged.h"
 #include "game/RenderPipelineState.h"
+#include "game/RenderPipeline.h"
 #include "game/Scene.h"
-#include "game/SetChannelMtx.h"
 #include "game/DrawShapePrimitive.h"
+#include "game/DrawShapePrimitiveWithVertices.h"
 
 typedef void (*CallbackDrawFn)(SceneView *view, Actor *node);
 

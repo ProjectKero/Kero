@@ -4,11 +4,10 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/NormalizeVec3Into.h"
+#include "game/Vec3Math.h"
 #include "game/PsVec.h"
 #include "game/SharedConstants.h"
 #include "game/UnitAxes.h"
-#include "game/Vec3NormalizeH.h"
 #include "game/fabsf.h"
 
 extern f32 kSteerRate;

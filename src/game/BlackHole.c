@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include "game/ActorCode.h"
 #include "game/Actor.h"
-#include "game/AllocChildActorWithShapeRecordBuffer.h"
+#include "game/ActorAlloc.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/InitBlackHolePair.h"
+#include "game/BlackHole.h"
 #include "game/BlackHoleExtraData.h"
 #include "game/ActorType8ExtraData.h"
 

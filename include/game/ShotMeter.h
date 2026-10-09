@@ -7,9 +7,13 @@ struct MotionSweep;
 
 /* ShotMeter.mode */
 #define SHOT_METER_OFF 0
+
 #define SHOT_METER_SLIDE_IN 1      /* the HUD slides in, then the mode returns to off */
+
 #define SHOT_METER_SLIDE_OUT 2     /* the HUD slides out, then off */
+
 #define SHOT_METER_CHARGING 3      /* the power is rising */
+
 #define SHOT_METER_LOCKED 4        /* the power has been chosen */
 
 /* The shot HUD's power meter (LevelData.shot). */
@@ -26,10 +30,5 @@ typedef struct ShotMeter {
     u8 player;          /* 0x1E: the active player last seen (0xFF for none) */
     u8 previousPlayer;  /* 0x1F: the one before (0xFF for none) */
 } ShotMeter;
-
-void SlideShotHud(ShotMeter *meter, s32 show);
-void LockShotMeterPower(ShotMeter *meter);
-void StartShotMeterCharge(ShotMeter *meter, struct MotionSweep *sweep);
-void UpdateShotMeter(ShotMeter *meter, f32 dt);
 
 #endif

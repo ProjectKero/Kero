@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
-#include "game/DrawEngineFlush.h"
+#include "game/RenderPipeline.h"
 #include "game/DrawShapePrimitiveIndexed.h"
 #include "game/Message.h"
 #include "game/PsVec.h"

@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
 #include <dolphin/gx.h>
-#include "game/DrawOctreeDecal.h"
-#include "game/DrawEngineFlush.h"
+#include "game/DecalDraws.h"
+#include "game/RenderPipeline.h"
 #include "game/IndexedElementArray.h"
 #include "game/Message.h"
 #include "game/OctreeCollision.h"
@@ -10,14 +10,14 @@
 #include "game/GameState.h"
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
-#include "game/DrawChampionTrailMarkerDecal.h"
 #include "game/Mtx44Identity.h"
-#include "game/SetChannelMtx.h"
 #include "game/game.h"
+#include "game/GameStates.h"
+#include "game/main.h"
 #include "game/SetSlotOption.h"
-#include "game/GetTextureCacheSlot.h"
+#include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
-#include "game/Vec3NormalizeH.h"
+#include "game/Vec3Math.h"
 #include "game/AlignedVec4.h"
 #include "game/MarkerVertex.h"
 

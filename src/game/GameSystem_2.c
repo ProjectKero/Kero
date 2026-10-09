@@ -2,6 +2,7 @@
 #include <dolphin/pad.h>
 #include <string.h>
 #include "game/GameSystem.h"
+#include "game/GameSystem_2.h"
 
 typedef struct { u32 a, b; } RawButtonPair;
 

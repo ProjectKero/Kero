@@ -14,7 +14,12 @@ typedef struct TexturedRect {
 } TexturedRect;
 
 void DrawQuad(TexturedRect *rect, s32 depth);
-
 void DrawColoredQuad(TexturedRect *rect, s16 depth, u32 color);
+void DrawColoredQuadOffset(TexturedRect *rect, s16 depth, u32 color, s32 dx, s32 dy);
+void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s32 du);
+void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy);
+void DrawQuadOffsetY(TexturedRect *rect, s16 depth, s32 dy);
+void DrawQuadOffsetXU(TexturedRect *rect, s16 depth, s32 dx, s32 du);
+void DrawQuadOffsetX(TexturedRect *rect, s16 depth, s32 dx);
 
 #endif

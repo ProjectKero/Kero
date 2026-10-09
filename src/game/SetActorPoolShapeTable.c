@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorPool.h"
+#include "game/SetActorPoolShapeTable.h"
 
 /**
  * @note Address: 0x8012C524

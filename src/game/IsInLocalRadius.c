@@ -3,6 +3,7 @@
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
+#include "game/ModelNodeDraw.h"
 #include "game/GameState.h"
 #include "game/PsVec.h"
 #include "game/TransformPoint.h"

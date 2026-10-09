@@ -4,11 +4,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
 
-f32 SplitFloatToInt(s32 *intPart, f32 x);
-f32 SplitFloatToFloat(f32 *intPart, f32 x);
-void HsvToRgb(f32 *rgba, f32 *hsva);
-void RgbToHsv(f32 *hsva, f32 *rgba);
-
 /* Turns the hue of `hsva` on by `delta` of the color wheel (the hue runs from
  * 0 to 1 and wraps). */
 static inline void AdvanceHue(f32 *hsva, f32 delta) {

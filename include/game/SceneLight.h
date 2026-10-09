@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/RenderPipelineState.h"
+#include "game/RenderPipeline.h"
 
 struct SceneView;
 

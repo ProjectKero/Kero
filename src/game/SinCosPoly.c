@@ -1,7 +1,5 @@
 #include <dolphin/types.h>
 #include "game/SinCosPoly.h"
-#include "game/SinPoly.h"
-#include "game/CosPoly.h"
 
 
 #if defined(__MWERKS__)

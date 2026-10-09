@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/ComputeNormalizedXZDelta.h"
-#include "game/CosPoly.h"
+#include "game/Vec3Math.h"
+#include "game/SinCosPoly.h"
 #include "game/PsVec.h"
 #include "game/StartTableSearch.h"
 #include "game/GameState.h"

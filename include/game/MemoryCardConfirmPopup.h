@@ -5,10 +5,7 @@
 #include "game/PadTriggerPopup.h"
 #include "game/GameSettings.h"
 #include "game/TextLinePair.h"
-
-
-PadTriggerPopupRecord *OpenMemoryCardConfirmPopupAt(s16 x, s16 y, s32 selected);
-s32 MemoryCardConfirmPopupCallback(PadTriggerPopupRecord *record, s32 op, s32 arg);
+#include "game/SaveSlotSelect.h"
 
 /* Opens the Memory Card Manager's two-item confirmation popup (g_confirmPrompts's
  * line pair for the current language) at (`x`, `y`), with item `selected`

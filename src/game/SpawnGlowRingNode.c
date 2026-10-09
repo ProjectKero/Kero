@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include "game/SpawnGlowRingNode.h"
-#include "game/AllocActor.h"
-#include "game/AllocTask.h"
+#include "game/ActorTreeOps.h"
+#include "game/ParticleTasks.h"
 #include "game/ParticleTask.h"
-#include "game/TickFadeOutCountdown.h"
+#include "game/GlowRings.h"
 
 
 /**
