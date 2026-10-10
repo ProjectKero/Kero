@@ -328,7 +328,7 @@ u8 PickGashaponPrize(SaveSlotData *save) {
  * the SAME shared "populate scene from template list" helper game/
  * PicwickState.c ([2]) and game/ShopState.c ([2]) call with their own
  * index into `g_stateAssetTable` (real name `g_stateAssetTable`) - Gashapon's
- * own real index here is 3 (`+0xC` == `[3]`, confirmed via direct disasm).
+ * own real index here is 3 (`+0xC` == `[3]`).
  *
  * `state->0x14` ("child", same field/name ExitGashaponState.c's own
  * top comment already documents) is set from `SpawnSceneModel(g_scene,

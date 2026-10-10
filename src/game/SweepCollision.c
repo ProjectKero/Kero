@@ -1677,7 +1677,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     /* retail materializes these 5 addresses (4 sub-fields of `sweep` plus
      * the flag mask constant) exactly ONCE, before the retry loop even
      * starts, and reuses them for the whole function rather than
-     * re-deriving `sweep + CONST` at every use - confirmed via disasm. */
+     * re-deriving `sweep + CONST` at every use. */
     Vec *selfPosPtr;
     f32 *posA;
     f32 *posB;
@@ -1730,7 +1730,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     /* retail computes this delta straight from `other`/`self->pos`
      * (the ORIGINAL pointers), not from the sweep+0x34.../0x28... cache
      * words just stored above - same value either way, just a different
-     * real source address, confirmed via ground-truth disasm. */
+     * real source address. */
     SubVec(&sweep.delta0, otherRec, &selfRec->pos);
 
     for (; list != NULL; list = ((Actor *) list)->resultNext) {
@@ -1772,7 +1772,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
 
             /* retail re-reads `faceMesh.faceCount` fresh from memory
              * every iteration of this loop condition rather than caching
-             * it into a local before the loop, confirmed via disasm. */
+             * it into a local before the loop. */
             for (i = 0; i < shape->faceMesh.faceCount; i++) {
                 u16 len;
 
@@ -1792,7 +1792,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
                  * independently traced through TransformPoints's real
                  * behavior. Accumulated into posB (sweep+0xc4) in place via
                  * the same paired-single idiom used elsewhere in this file,
-                 * just ps_add instead of ps_sub - confirmed via disasm. */
+                 * just ps_add instead of ps_sub. */
                 BuildNodeLocalToWorldMtx(mtx.m, node);
                 AddVecInPlace((Vec *) posB, &sweep.delta);
                 TransformPoint(contact, posB, mtx.m);

@@ -3951,7 +3951,7 @@ s32 UseStockedItem(s32 kind) {
     /* No separate range pre-check here - retail's switch generates its
      * own bounds test for the jumptable, and adding a redundant outer
      * `if (kind <= 17)` guard compiles to a genuine DUPLICATE `bgt`
-     * (confirmed via ground-truth disasm) that retail doesn't have. */
+     * that retail doesn't have. */
     switch (kind) {
     case 1:
         /* Retail re-reads `rec->preset.color` fresh via `lbz` before every

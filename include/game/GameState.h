@@ -168,7 +168,7 @@ typedef enum GameStateIndex {
                                        * both GAME_STATE_ATTRACT_MODE (16) and GAME_STATE_STROKE_PLAY (17)'s own
                                        * enum comments left open. */
     GAME_STATE_SAVE_SCREEN = 10,      /* RENAMED 2026-09-11 from "GAME_STATE_MOVIE" - that name described the
-                                       * mechanism (a real short looping background FMV, confirmed via disasm)
+                                       * mechanism (a real short looping background FMV)
                                        * but not the actual screen: user-confirmed (from playing the game) this
                                        * is the SAVE GAME screen - looping FMV + Yes/No "save your progress?"
                                        * prompt, then a 2nd Yes/No "quit to title?" prompt. Also confirms a real
@@ -611,7 +611,7 @@ typedef enum GameStateIndex {
                                        *
                                        * `exit` (game/LevelStateExitStrokePlay.c) is EVEN MORE stripped down than
                                        * Attract Mode's own exit: it has NO finisher-list-driven rank copy at all
-                                       * (no read of `ctx[0xD]`/`ctx[0x10+j]` anywhere, confirmed via disasm) -
+                                       * (no read of `ctx[0xD]`/`ctx[0x10+j]` anywhere) -
                                        * only the generic "same address every retry" fallback loop, bounded by the
                                        * plain player count. Despite `update` being the closest-to-Champion
                                        * gameplay tick found anywhere in this investigation, `exit` carries LESS

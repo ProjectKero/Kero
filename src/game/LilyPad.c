@@ -143,7 +143,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
  * cross-checked against ground-truth disasm
  * (build/GKREB2/asm/auto_01_80053970_text.s). Written as plain scalar C
  * (retail's own real body here is ordinary scalar float math, no
- * paired-single SIMD, confirmed via disasm).
+ * paired-single SIMD).
  */
 s32 TickLilyPadWobble(void *a, Actor *self, void *extra) {
     LilyPadExtraData *rec = extra;

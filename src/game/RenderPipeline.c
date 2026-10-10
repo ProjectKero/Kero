@@ -1293,7 +1293,7 @@ void SetTevSwapModeTable(s32 index, s32 red, s32 green, s32 blue, s32 alpha) {
  * `presetId` indexes a 4-byte `g_tevColorPresets` table entry
  * copied into colorInA-D; at `stageIndex == 0` each raw table byte is
  * remapped 0->0xA (GX_CC_RASC)/1->0xB (GX_CC_RASA) instead of copied
- * directly - real behavior, not guessed, confirmed via disasm.
+ * directly - real behavior, not guessed.
  * `presetId` also drives a small colorBias/colorScale table (matching
  * SetTevColorOp's own bias/scale param shape) and forces colorClamp=1/
  * colorOutReg=0/texCoord=texMap=channel=0xFF, then sets channel=4

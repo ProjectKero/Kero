@@ -430,7 +430,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * `SetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
  * (`g_screenFadeOverlay`) setup. One real ORDERING difference from Attract Mode:
  * `ResetScene(g_scene)` runs AFTER the heap alloc/memset/
- * `level->subState = 0` here (confirmed via disasm), whereas Attract Mode's own init
+ * `level->subState = 0` here, whereas Attract Mode's own init
  * runs it BEFORE the alloc.
  *
  * Unlike Attract Mode's init, this function never calls `GetCoursePlanetIndex` or
@@ -855,7 +855,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 } else if (GetActiveWidgetRecordMask() != 0) {
                     /* Temporarily zero the active pad's own held/trg fields
                      * for the duration of this ONE call only (saved before,
-                     * restored immediately after) - confirmed via disasm;
+                     * restored immediately after);
                      * still the SAME 3-arg (ctx, activePad, dt) call shape
                      * as the other 2 branches, not a different signature. */
                     u32 savedHeld = level->pads[activeSlot]->held;
