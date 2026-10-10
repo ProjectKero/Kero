@@ -313,7 +313,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 96.46% (fuzzy)
+ * @note Match: 96.54% (fuzzy)
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front
@@ -346,6 +346,9 @@ void TickSalamander(Scene *scene, Actor *actor) {
         probe.pos.y = owner->pos.y;
         probe.pos.z = owner->pos.z;
         switch (FindFirstGroundHit(&probe)) {
+        case 0:
+            y = 0.0f;
+            break;
         case 1:
             y = probe.floorY;
             break;
@@ -354,9 +357,6 @@ void TickSalamander(Scene *scene, Actor *actor) {
             break;
         case 3:
             y = probe.ceilY;
-            break;
-        case 0:
-            y = 0.0f;
             break;
         default:
             y = 0.0f;
