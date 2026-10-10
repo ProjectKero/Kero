@@ -76,6 +76,8 @@ def ninja_flags(unit):
     text = open(os.path.join(ROOT, "build.ninja"), encoding="utf-8").read()
     key = "build build\\GKREB2\\src\\" + unit.replace("/", "\\") + ".o:"
     i = text.find(key)
+    if i < 0:  # build.ninja written on Linux/macOS uses forward slashes
+        i = text.find("build build/GKREB2/src/" + unit + ".o:")
     if i < 0:
         raise SystemExit(f"{unit}: no build.ninja rule (is the file in configure.py and configured?)")
     block = text[i:text.find("\nbuild ", i + 1)]
@@ -84,6 +86,8 @@ def ninja_flags(unit):
     cflags = cflags.replace("$\n", "").replace("\n", " ")
     cflags = re.sub(r"\s+", " ", cflags).strip()
     exe = os.path.join(ROOT, "build", "compilers", mw.replace("\\", os.sep), "mwcceppc.exe")
+    if os.name != "nt":  # the compiler runs under wibo off Windows
+        exe = os.path.join(ROOT, "build", "tools", "wibo") + '" "' + exe
     return exe, cflags
 
 
