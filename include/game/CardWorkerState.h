@@ -22,7 +22,7 @@
  *
  * `result`, `jobSize`, `freeBytes`, `freeBlockCount` and `sectorSize` are
  * the same 5 fields this project's existing GetConfigField0x30,
- * game/GetConfigField0x44.c and game/GetConfigFields0x38To0x64.c getters
+ * game/GetCardJobSize.c and game/CardWorkerStateGetters.c getters
  * already read by raw offset into this struct. Those getters are left
  * unrenamed for now - dozens of existing call sites depend on their
  * current names across the save-screen state-handler cluster - but

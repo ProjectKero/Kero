@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* The 0x18-byte config-state blob (`g_configState`), used by CompareConfigStateWords,
- * GetConfigStateWord0x4, SetConfigStateWord, DrawLevelTickQuad and ResetConfigState.
+ * GetConfigThreshold, SetConfigStateWord, DrawLevelTickQuad and ResetConfigState.
  * `threshold`/`baseline` are compared `>=` by CompareConfigStateWords when `active` is
  * nonzero; `flags`' bits 3-4 select a 2-bit preset in DrawLevelTickQuad; `word10` is a
  * plain get/set value with no other known consumer. +0x14-+0x17 is padding (declared
@@ -51,14 +51,14 @@ void SetConfigStateWord(s32 unused, s32 value);
  * before the call: a dead-but-real parameter, as in SetConfigStateWord. */
 s32 CompareConfigStateWords(s32 arg);
 
-/* Real body (GetConfigStateWord0x4) never reads its argument,
+/* Real body (GetConfigThreshold) never reads its argument,
  * but both real callers (KeroNatives_8002AD5C, part of
  * the batch-mined ForwardValueToDestField0x10_N cluster's own
  * documented "1-arg getter" shape) are disasm-confirmed to set up a real
  * r3 argument before the `bl` - same "dead-but-real parameter" pattern as
  * ResetConfigStateByte (SetConfigStateWord) and
  * ApplyActorInitValue35 elsewhere in this project. */
-s32 GetConfigStateWord0x4(s32 arg);
+s32 GetConfigThreshold(s32 arg);
 
 void ResetConfigState(s32 a, s32 b);
 

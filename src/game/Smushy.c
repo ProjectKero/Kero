@@ -172,7 +172,7 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
     part->anchor.z = dz * cosTurn + dx * sinTurn;
     speedKick = RANDOM_SPREAD(sub->spreadSpeed);
     angleKick = RANDOM_SPREAD(sub->spreadAngle);
-    SetCurrentSlotFlag0x92();
+    SetActivePlayerField7E();
     ResetWalkerForLaunch(player, 0, sub->launchSpeed + speedKick, sub->launchAngle + angleKick);
     sub->grabbed = 0;
     StartKeroFiberAt(g_scene->vm, sub->eventCode, actor, (void *) 6);
@@ -412,7 +412,7 @@ void SetProjectileVelocity(Actor *actor, f32 horizontalSpeed, f32 verticalSpeed)
  * Sets actor's extra-data buffer's own +0x44/+0x48/+0x4C fields to
  * `pitchDeg*0.017453292f`, `value`, and `yawDeg*0.017453292f` respectively.
  */
-void SetActorSubStateAnglesAt0x44(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
+void SetSmushySpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     SmushyExtraData *sub = ctx->extraData;
 
     sub->state.spreadDir = 0.017453292f * pitchDeg;

@@ -102,7 +102,7 @@ typedef struct Actor {
     struct Actor *next;       /* 0x04 - sibling/walk-next link: CollectAabbNodesAlongClippedSegment walks it, QueryCollisionTreeRange follows the octree sibling chain */
     union {
         struct Actor *child;  /* 0x08 - first-child link of a "branch" tree node (QueryCollisionTreeRange, treeState == 2) */
-        s32 unk08;            /* 0x08 - forwarded as an opaque VM result word at its one confirmed read site (KeroNatives_800295B8's OpExtraDataField0x8) - that site does no arithmetic/comparison on it, so it does NOT rule out a pointer interpretation; real type still open, see BindTextureFromNestedActorExtraDataField0x32_1's own actor+8 dereference */
+        s32 unk08;            /* 0x08 - forwarded as an opaque VM result word at its one confirmed read site (KeroNatives_800295B8's OpGetActorUnk08) - that site does no arithmetic/comparison on it, so it does NOT rule out a pointer interpretation; real type still open, see BindSpinSwitchKeyframeTexture's own actor+8 dereference */
     };
     void *poolBackLink;       /* 0x0C - owning pool back-link, set to `pool` on alloc (AllocActorSlot.c) - NOT the free-list link, see freeListNext at +0x1C */
     u32 flags;                /* 0x10 - flag bits, see ACTOR_FLAG_*; low 2 bits ALSO double as a per-node shape-kind selector (0/1 = box/quad-footprint, 2 = sphere, 3 = capsule) wherever a function masks flags&3 */

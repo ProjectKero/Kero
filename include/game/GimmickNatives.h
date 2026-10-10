@@ -9,7 +9,7 @@
 void OpGetStrokePlayGrade(KeroFiber *dest, void *stackRaw);
 void OpGetStrokePlayThrowKind(KeroFiber *dest, void *stack);
 void OpSetStrokePlayThrowKind(KeroFiber *unused, void *ctx);
-void OpUnlockByte0x156(KeroFiber *dest, void *stack);
+void OpGetStrokePlaySelected(KeroFiber *dest, void *stack);
 void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack);
 void OpStartNewGameSetup(KeroFiber *dest, void *stack);
 void OpStartNewGameSetupWithSeed(KeroFiber *dest, void *stack);
@@ -20,7 +20,7 @@ void RequestBottleCapTransition(KeroFiber *record, void *stack);
 
 void OpStartFollowLimitTimer(KeroFiber *dest, void *stackRaw);
 void OpApplyActorInitValue35(KeroFiber *unused, void *ctx);
-void OpSetActorExtraDataByteFlag0x10(KeroFiber *unused, void *ctx);
+void OpSetFollowMotionWaiting(KeroFiber *unused, void *ctx);
 void OpSpawnPositionedEmitter(KeroFiber *dest, void *stackRaw);
 
 void RequestVsSetupTransition(KeroFiber *record, void *stack);
@@ -44,7 +44,7 @@ void OpSetPlayerPendingItem(KeroFiber *owner, void *stack);
 void OpPreloadMusicTrack(KeroFiber *unused, void *ctx);
 void OpSetMusicStreamVolumeRamp(KeroFiber *dest, void *stackRaw);
 
-void AlsoForwardToSetDebugFlagByte0x4(KeroFiber *record, void *stack);
+void AlsoForwardToCancelMusicStream(KeroFiber *record, void *stack);
 
 void OpPlayStreamTrack(KeroFiber *record, void *stack);
 
@@ -62,7 +62,7 @@ void OpResetConfigThreshold(KeroFiber *unused, void *ctx);
 void OpSetConfigStateWord(KeroFiber *dest, void *stackRaw);
 void OpGetConfigStateWord(KeroFiber *dest, void *stackRaw);
 void OpResetConfigStateByte(KeroFiber *unused, void *ctx);
-void OpGetConfigStateWord0x4(KeroFiber *dest, void *stackRaw);
+void OpGetConfigThreshold(KeroFiber *dest, void *stackRaw);
 void OpResetConfigState(KeroFiber *dest, void *stackRaw);
 
 void RequestShopTransition(KeroFiber *record, void *stack);
@@ -126,18 +126,18 @@ void OpSpawnScaledActorCopy(KeroFiber *dest, void *stackRaw);
 void OpDecrementActorCounterByte0x1E_1(KeroFiber *unused, void *ctx);
 void OpIncrementActorCounterByte0x1E_1(KeroFiber *unused, void *ctx);
 void OpInitCloud(KeroFiber *dest, void *stackRaw);
-void OpSetActorSubStateAnglesAt0x44(KeroFiber *dest, void *stackRaw);
+void OpSetSmushySpread(KeroFiber *dest, void *stackRaw);
 void OpSetProjectileVelocity(KeroFiber *dest, void *stackRaw);
 void OpSpawnSmushyEmitter(KeroFiber *dest, void *stackRaw);
 void OpDecrementActorCounterByte0x1D_2(KeroFiber *unused, void *ctx);
 void OpIncrementActorCounterByte0x1D_2(KeroFiber *unused, void *ctx);
 void OpInitSmushy(KeroFiber *dest, void *stackRaw);
 
-void OpCopyActorSubStateField0x14(KeroFiber *unused, void *endRaw);
+void OpCopyActorShapeIndex(KeroFiber *unused, void *endRaw);
 
 void OpSpawnMeshParticleBurstActor(KeroFiber *dest, void *stackRaw);
 void OpSetParticleRotateHook(KeroFiber *dest, void *stackRaw);
-void OpSetActorSubStateAnglesAt0x80(KeroFiber *dest, void *stackRaw);
+void OpSetBlizzardMonsterLaunchSpread(KeroFiber *dest, void *stackRaw);
 
 void OpAddBlizzardMonsterLaunch(KeroFiber *unused, void *endRaw);
 
@@ -165,7 +165,7 @@ void OpInitTinyTee(KeroFiber *record, void *stack);
 void OpSetTaskField0C(KeroFiber *dest, void *stackRaw);
 void OpReleasePoolNodeFromScene(KeroFiber *unused, void *ctx);
 void OpAllocMotionFrames(KeroFiber *dest, void *stackRaw);
-void OpSetActorExtraDataShortField0x28(KeroFiber *dest, void *stackRaw);
+void OpSetMotionFramesRepeats(KeroFiber *dest, void *stackRaw);
 void OpAppendMotionFrame(KeroFiber *record, void *stack);
 void OpReleaseActorPoolNode(KeroFiber *unused, void *ctx);
 void OpAllocChildActorWithShapeRecordBuffer(KeroFiber *dest, void *stackRaw);
@@ -192,7 +192,7 @@ void OpAllocTaskAndApplySpawnTemplate(KeroFiber *record, void *stack);
 void OpPlaceActorAtOffset(KeroFiber *record, void *stack);
 void OpAppendElevatorWaypoint(KeroFiber *record, void *stack);
 void OpInitElevator(KeroFiber *dest, void *stackRaw);
-void OpGetSceneElementField0x70Component(KeroFiber *record, void *stack);
+void OpGetSceneViewEyeComponent(KeroFiber *record, void *stack);
 void OpSetLaunchPadRange(KeroFiber *record, void *stack);
 void OpAddLaunchPadPart(KeroFiber *dest, void *stackRaw);
 void OpInitLaunchPad(KeroFiber *record, void *stack);
@@ -202,7 +202,7 @@ void OpHandOverSceneView(KeroFiber *dest, void *stackRaw);
 void OpStartSceneView(KeroFiber *dest, void *stackRaw);
 void OpGetActorExtraDataIntField0x24(KeroFiber *dest, void *stackRaw);
 void OpSetSceneViewLookAt(KeroFiber *record, void *stack);
-void OpExtraDataFloatField0x2C(KeroFiber *dest, void *stackRaw);
+void OpGetActorVecBXAsInt(KeroFiber *dest, void *stackRaw);
 void OpStartSceneViewDuel(KeroFiber *record, void *stack);
 void OpStartCameraBlendBetweenEyes(KeroFiber *record, void *stack);
 void OpApplyAxisAngleRotationToTaskSlots(KeroFiber *record, void *stack);

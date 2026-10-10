@@ -20,7 +20,7 @@ s32 ForwardSwappedToInvokeSoundFnWithCriticalSection(s32 arg0, s32 argA, s32 arg
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Retail-contiguous sibling of ForwardToSetDebugFlagByte0x4 above: transparent
+ * Retail-contiguous sibling of ForwardToCancelMusicStream above: transparent
  * void(void) forwarder to ForwardToSndFXKeyOff
  * (ForwardToSndFXKeyOff).
  */
@@ -37,6 +37,6 @@ BOOL AlsoForwardToSndFXKeyOff(SND_VOICEID vid) {
  * Callers are ExitLevelState (LevelStateExit) and
  * SoundTestState.
  */
-void ForwardToSetDebugFlagByte0x4(void) {
+void ForwardToCancelMusicStream(void) {
     CancelMusicStream();
 }

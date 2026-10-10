@@ -35,7 +35,7 @@ void StartChampionFade(void);
 
 s32 GetCoursePlanetIndex(void);
 
-void SetCurrentSlotFlag0x92(void);
+void SetActivePlayerField7E(void);
 
 struct Actor *SwapActivePlayerActor(s32 kind, struct Actor *newFrog);
 

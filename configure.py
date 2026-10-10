@@ -688,13 +688,13 @@ config.libs = [
             Object(NonMatching, "game/RenderPipeline.c"),
             Object(NonMatching, "game/ActorTreeOps.c"),
             Object(Matching, "game/StartDvdDriveStatusThread.c"),
-            Object(Matching, "game/GetConfigField0x44.c"),
+            Object(Matching, "game/GetCardJobSize.c"),
             Object(Matching, "game/StopCardWorkerThread.c"),
             Object(NonMatching, "game/CardWorkerThread.c"),  # CardWorkerThreadMain: register assignment
             Object(Matching, "game/CardWorkerJobs.c"),
             Object(Matching, "game/GetCardWorkerResult.c"),
             Object(NonMatching, "game/CardFileRecordScan.c"),  # ScanCardFileRecords: register assignment
-            Object(Matching, "game/GetConfigFields0x38To0x64.c"),
+            Object(Matching, "game/CardWorkerStateGetters.c"),
             Object(NonMatching, "game/GroundHeightProbes.c"),  # one retail TU: its three probes share one .sdata2 pool
             Object(NonMatching, "game/ParticlePools.c"),
             Object(Matching, "game/TouchMammothEventChild.c"),

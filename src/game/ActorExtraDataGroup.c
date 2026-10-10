@@ -74,7 +74,7 @@ s32 StepTimedTracker(StepTracker *tracker, f32 dt) {
                 return tracker->state;
             }
         }
-        if (GetConfigStateWord0x4(tracker->config) >= tracker->thresholds[tracker->step]) {
+        if (GetConfigThreshold(tracker->config) >= tracker->thresholds[tracker->step]) {
             tracker->state = 2;
             return tracker->state;
         }

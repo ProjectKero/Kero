@@ -10,7 +10,7 @@
 #include "game/ParticleTasks.h"
 #include "game/Scene.h"
 
-void SetActorSubStateAnglesAt0x80(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg);
+void SetBlizzardMonsterLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg);
 
 void AddBlizzardMonsterLaunch(Actor *actor, f32 b, f32 c, f32 d, f32 e);
 

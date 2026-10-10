@@ -1063,9 +1063,9 @@ void AddBlizzardMonsterLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angle
  *
  * Byte-identical shape to SetFrogTeleporterLaunchSpread,
  * offset group +0x80/+0x84/+0x88 instead. Called from
- * KeroNatives_8002BCB4's OpSetActorSubStateAnglesAt0x80.
+ * KeroNatives_8002BCB4's OpSetBlizzardMonsterLaunchSpread.
  */
-void SetActorSubStateAnglesAt0x80(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
+void SetBlizzardMonsterLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     BlizzardMonsterExtraData *sub = ctx->extraData;
 
     sub->body.aimSpread = DEG_TO_RAD(1.0f) * pitchDeg;

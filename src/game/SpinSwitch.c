@@ -95,8 +95,8 @@ Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
     extraData->partner = c;
     extraData->unk88 = d;
 
-    b->callback = BindTextureFromNestedActorExtraDataField0x32_2;
-    c->callback = BindTextureFromNestedActorExtraDataField0x32_1;
+    b->callback = BindSpinSwitchKeyframeTextureViaLink;
+    c->callback = BindSpinSwitchKeyframeTexture;
 
     b->flags |= 0x20;
     c->flags |= 0x20;
@@ -247,7 +247,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
  * @note Size: 0x3C
  * @note Match: 100% (fuzzy)
  *
- * Sibling of BindTextureFromNestedActorExtraDataField0x32_1 above
+ * Sibling of BindSpinSwitchKeyframeTexture above
  * (retail-contiguous, immediately following it): same
  * bind-slot-0-from-a-nested-extraData-+0x32-field shape, but reaching
  * the nested sub-object through one extra level of indirection -
@@ -255,7 +255,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
  * that object's own extra-data supplies the +0x32 texture cache index.
  * Always returns 1. No decompiled `bl` caller found yet.
  */
-BOOL BindTextureFromNestedActorExtraDataField0x32_2(Actor *actor, void *item) {
+BOOL BindSpinSwitchKeyframeTextureViaLink(Actor *actor, void *item) {
     SpinSwitchExtraData *extraData = actor->extraData;
     Actor *sub = extraData->markerB;
     MotionNodeState *subExtraData = sub->extraData;
@@ -273,7 +273,7 @@ BOOL BindTextureFromNestedActorExtraDataField0x32_2(Actor *actor, void *item) {
  * child LinkActorPair hung on it (Actor.child, the AllocActorWithBytes
  * kind 0x11 actor). Always returns 1.
  */
-BOOL BindTextureFromNestedActorExtraDataField0x32_1(Actor *actor, void *item) {
+BOOL BindSpinSwitchKeyframeTexture(Actor *actor, void *item) {
     Actor *sub = actor->child;
     MotionNodeState *extraData = sub->extraData;
     SetTexObjByIndex(0, extraData->u.keys.out0);

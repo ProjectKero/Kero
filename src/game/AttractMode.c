@@ -709,7 +709,7 @@ void ExitLevelStateAttractMode(void) {
         }
     }
 
-    ForwardToSetDebugFlagByte0x4();
+    ForwardToCancelMusicStream();
     FreeTextBanner(level->banner);
     CopyPlayerCustomization(&level->throwResult);
 
@@ -1629,7 +1629,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         {
             s16 *row = g_characterAimReactions[rec->character];
 
-            SetActorExtraDataFields0x114And0x7E(rec->parts[0], row[kind], row[kind + 1]);
+            SetRenderSlotMarker(rec->parts[0], row[kind], row[kind + 1]);
         }
         PlaySfxAtPositionB(soundEvent, &child1->pos, 20.0f);
         lv->flags &= ~0x1C;

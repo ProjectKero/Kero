@@ -56,11 +56,11 @@ void ResetConfigState(s32 a, s32 b) {
  * @note Match: 100% (fuzzy)
  *
  * Pure getter for g_configState.threshold. The signature has an s32 argument
- * (see GetConfigStateWord0x4) even though this body never reads it -
+ * (see GetConfigThreshold) even though this body never reads it -
  * the real caller sets up a genuine r3 argument before the `bl`. 2 direct bl
  * callers found, neither yet identified.
  */
-s32 GetConfigStateWord0x4(s32 arg) {
+s32 GetConfigThreshold(s32 arg) {
     return g_configState.threshold;
 }
 
@@ -122,7 +122,7 @@ s32 GetConfigStateWord(s32 arg) {
  *
  * Real first arg (r3) is dead - trivial setter for g_configState.word10. Part
  * of a small cluster of getters/setters into this same struct (see siblings
- * GetConfigStateWord/ResetConfigStateByte.c/ GetConfigStateWord0x4). 4
+ * GetConfigStateWord/ResetConfigStateByte.c/ GetConfigThreshold). 4
  * direct bl callers found, none yet identified.
  */
 void SetConfigStateWord(s32 unused, s32 value) {
@@ -135,8 +135,8 @@ void SetConfigStateWord(s32 unused, s32 value) {
  * @note Match: 100% (fuzzy)
  *
  * If g_configState's own offset-0 flag is set, copies its +0x8 s32 field
- * into its +0x4 field - the same +0x4 field GetConfigStateWord0x4's
- * GetConfigStateWord0x4 reads and SetConfigStateWord's sibling
+ * into its +0x4 field - the same +0x4 field GetConfigThreshold's
+ * GetConfigThreshold reads and SetConfigStateWord's sibling
  * setter writes. No confirmed caller found yet.
  */
 void ResetConfigThreshold(s32 value) {

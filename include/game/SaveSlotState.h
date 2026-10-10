@@ -218,7 +218,7 @@ typedef struct SaveDataBuffer {
  *     same function on every confirmed pick, real meaning still
  *     unconfirmed beyond "written at pick-confirm time".
  *   +0x46 (KeroNatives_80026630's
- *     OpGetIndirectU16ArrayField0x46): element of a u16-stride array
+ *     OpGetRivalWins): element of a u16-stride array
  *     indexed by `list[-1]+35`.
  *   +0x6E (KeroNatives_80026A30's
  *     OpUnlockBottleCap): a byte set to 1 whenever a

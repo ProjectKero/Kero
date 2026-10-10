@@ -209,7 +209,7 @@ void InitSoundTestState(void) {
  *
  * Exit handler for game state 6 (sound test debug menu, confirmed via
  * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings): silences ambient
- * sound channel 0, calls ForwardToSetDebugFlagByte0x4 (already landed, game/
+ * sound channel 0, calls ForwardToCancelMusicStream (already landed, game/
  * LevelExitDebugFlagAndSoundThunks.c), clears pad-slot 1's flags, resets
  * the scene, then frees and clears this state's own context
  * (g_soundTestState, allocated by InitSoundTestState below).
@@ -217,7 +217,7 @@ void InitSoundTestState(void) {
 void ExitSoundTestState(void) {
     SetAmbientSoundChannel(0, 0);
 
-    ForwardToSetDebugFlagByte0x4();
+    ForwardToCancelMusicStream();
 
     ClearPadSlotFlags(1U);
 
@@ -259,7 +259,7 @@ void ExitSoundTestState(void) {
  *    of the 4 scroll-overflow bits instead just RESETS the SFX index
  *    (+0x1A) to 0 - a real asymmetry with the VOX tab below, not a bug.
  *  - VOX tab: `PAD_BUTTON_A` plays the selected VOX line (`PlayStreamTrack`) or
- *    stops playback if the index is 0 (`ForwardToSetDebugFlagByte0x4`), `PAD_TRIGGER_R`
+ *    stops playback if the index is 0 (`ForwardToCancelMusicStream`), `PAD_TRIGGER_R`
  *    switches back to the SFX tab; the 4 scroll-overflow bits step the VOX
  *    index (+0x1C) by -1/+1/-10/+10 with wraparound over 77 entries.
  *  - Either tab: `PAD_BUTTON_B` closes any open sound handle
@@ -393,7 +393,7 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
                     if (index != 0) {
                         PlayStreamTrack(index - 1);
                     } else {
-                        ForwardToSetDebugFlagByte0x4();
+                        ForwardToCancelMusicStream();
                     }
                 } else if (flags & PAD_TRIGGER_R) {
                     state->tab = 0;

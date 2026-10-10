@@ -964,7 +964,7 @@ game/main.c:
 game/StartDvdDriveStatusThread.c:
 	.text       start:0x800AE6E0 end:0x800AE754
 
-game/GetConfigField0x44.c:
+game/GetCardJobSize.c:
 	.text       start:0x800AE754 end:0x800AE764
 
 game/StopCardWorkerThread.c:
@@ -984,7 +984,7 @@ game/GetCardWorkerResult.c:
 game/CardFileRecordScan.c:
 	.text       start:0x800AF1D4 end:0x800AFC08
 
-game/GetConfigFields0x38To0x64.c:
+game/CardWorkerStateGetters.c:
 	.text       start:0x800AFC08 end:0x800AFC50
 
 game/GroundHeightProbes.c:

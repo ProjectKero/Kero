@@ -14,7 +14,7 @@ Actor *AllocMotionFrames(s32 initData);
  * 16-bit field (`*(s16 *)(extraData+0x28) = value`), which truncates
  * identically via `sth` no matter how wide the incoming parameter is
  * declared - so widening it lets the sole real caller (game/
- * KeroNatives_8002C040.c's OpSetActorExtraDataShortField0x28, which
+ * KeroNatives_8002C040.c's OpSetMotionFramesRepeats, which
  * forwards a raw un-narrowed argSlot word) use this header directly.
  * Verified 100% fuzzy-matched on both this function and its caller
  * after this change. */

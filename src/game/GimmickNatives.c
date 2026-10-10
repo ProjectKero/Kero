@@ -2100,7 +2100,7 @@ void OpStartSceneViewDuel(KeroFiber *record, void *stack) {
  *
  * Returns the stack[-1] actor's vecB.x, truncated to an integer.
  */
-void OpExtraDataFloatField0x2C(KeroFiber *dest, void *stackRaw) {
+void OpGetActorVecBXAsInt(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
     dest->result = (s32) actor->vecB.x;
@@ -2241,7 +2241,7 @@ void OpSetLaunchPadRange(KeroFiber *record, void *stack) {
  * camera eye as raw float bits; any other component leaves the result
  * unchanged.
  */
-void OpGetSceneElementField0x70Component(KeroFiber *record, void *stack) {
+void OpGetSceneViewEyeComponent(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     s32 index = argStack[-2];
     s32 code = argStack[-1];
@@ -2927,7 +2927,7 @@ void OpAppendMotionFrame(KeroFiber *record, void *stack) {
  * Calls SetMotionFramesRepeats with the stack[-2] actor and
  * stack[-1].
  */
-void OpSetActorExtraDataShortField0x28(KeroFiber *dest, void *stackRaw) {
+void OpSetMotionFramesRepeats(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetMotionFramesRepeats((Actor *) stack[-2], stack[-1]);
 }
@@ -3236,9 +3236,9 @@ void OpAddBlizzardMonsterLaunch(KeroFiber *unused, void *endRaw) {
  * Sets the Blizzard Monster stack[-4]'s launch spreads: aim (degrees)
  * stack[-3], speed stack[-2] and angle (degrees) stack[-1].
  */
-void OpSetActorSubStateAnglesAt0x80(KeroFiber *dest, void *stackRaw) {
+void OpSetBlizzardMonsterLaunchSpread(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetActorSubStateAnglesAt0x80((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetBlizzardMonsterLaunchSpread((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -3277,7 +3277,7 @@ void OpSpawnMeshParticleBurstActor(KeroFiber *dest, void *stackRaw) {
  * `end`-8's own +0x14 u16 field (both `end`-4/-8 are direct pointers here,
  * not a further +0x74 chase).
  */
-void OpCopyActorSubStateField0x14(KeroFiber *unused, void *endRaw) {
+void OpCopyActorShapeIndex(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     *(u16 *) (*(u8 **) (end - 8) + 0x14) = *(u16 *) (*(u8 **) (end - 4) + 0x14);
 }
@@ -3350,11 +3350,11 @@ void OpSetProjectileVelocity(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Sets the Smushy stack[-4]'s spread: direction (degrees) stack[-3], speed
- * stack[-2] and angle (degrees) stack[-1] (SetActorSubStateAnglesAt0x44).
+ * stack[-2] and angle (degrees) stack[-1] (SetSmushySpread).
  */
-void OpSetActorSubStateAnglesAt0x44(KeroFiber *dest, void *stackRaw) {
+void OpSetSmushySpread(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetActorSubStateAnglesAt0x44((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetSmushySpread((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -4209,12 +4209,12 @@ void OpResetConfigState(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Returns g_configState.threshold (GetConfigStateWord0x4); stack[-1] is
+ * Returns g_configState.threshold (GetConfigThreshold); stack[-1] is
  * passed but unused.
  */
-void OpGetConfigStateWord0x4(KeroFiber *dest, void *stackRaw) {
+void OpGetConfigThreshold(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = GetConfigStateWord0x4(stack[-1]);
+    dest->result = GetConfigThreshold(stack[-1]);
 }
 
 /**
@@ -4384,7 +4384,7 @@ void OpPlayStreamTrack(KeroFiber *record, void *stack) {
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Transparent void(void) forwarder to the already-landed ForwardToSetDebugFlagByte0x4
+ * Transparent void(void) forwarder to the already-landed ForwardToCancelMusicStream
  * (game/LevelExitDebugFlagAndSoundThunks.c), which itself forwards to
  * CancelMusicStream - same "ForwardVoidCallTo<Target>" convention
  * used throughout this project for this shape (see e.g.
@@ -4405,8 +4405,8 @@ void OpPlayStreamTrack(KeroFiber *record, void *stack) {
  * it lives in this data region. Graduated on the strength of the
  * confirmed forwarding target alone.
  */
-void AlsoForwardToSetDebugFlagByte0x4(KeroFiber *record, void *stack) {
-    ForwardToSetDebugFlagByte0x4();
+void AlsoForwardToCancelMusicStream(KeroFiber *record, void *stack) {
+    ForwardToCancelMusicStream();
 }
 
 /**
@@ -4692,10 +4692,10 @@ void OpSpawnPositionedEmitter(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Sets actor stack[-1]'s motion state status to 1
- * (SetActorExtraDataByteFlag0x10).
+ * (SetFollowMotionWaiting).
  */
-void OpSetActorExtraDataByteFlag0x10(KeroFiber *unused, void *ctx) {
-    SetActorExtraDataByteFlag0x10((void *) *(s32 *) ((u8 *) ctx - 4));
+void OpSetFollowMotionWaiting(KeroFiber *unused, void *ctx) {
+    SetFollowMotionWaiting((void *) *(s32 *) ((u8 *) ctx - 4));
 }
 
 /**
@@ -4921,7 +4921,7 @@ void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
  * Returns g_strokePlaySelected, the preset
  * OpStartChampionOrStrokePlayPreset last started.
  */
-void OpUnlockByte0x156(KeroFiber *dest, void *stack) {
+void OpGetStrokePlaySelected(KeroFiber *dest, void *stack) {
     extern u8 g_strokePlaySelected;
 
     dest->result = g_strokePlaySelected;

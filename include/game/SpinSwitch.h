@@ -18,14 +18,14 @@ s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos);
  * handler in that dispatcher takes. */
 s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos);
 
-BOOL BindTextureFromNestedActorExtraDataField0x32_1(Actor *node, void *item);
+BOOL BindSpinSwitchKeyframeTexture(Actor *node, void *item);
 
 /* Kept `void *`, not `Actor *`: this function is assigned as a generic
  * callback into an Actor's own +0x78 callback slot (LinkActorPair),
  * a uniform `s32 (*)(void *)` interface shared across many different
  * assigned functions - a real structural reason for void*, not an
  * unconverted leftover. */
-BOOL BindTextureFromNestedActorExtraDataField0x32_2(Actor *node, void *item);
+BOOL BindSpinSwitchKeyframeTextureViaLink(Actor *node, void *item);
 
 void TickSpinSwitch(Scene *scene, Actor *actor);
 Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d);

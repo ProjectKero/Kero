@@ -39,14 +39,14 @@
 #include <dolphin/card.h>
 #include "game/LanguageStringTables.h"
 #include "game/FrontEnd.h"
-#include "game/GetConfigFields0x38To0x64.h"
+#include "game/CardWorkerStateGetters.h"
 #include "game/WidgetRecord.h"
 #include "game/WidgetRecords.h"
 #include "game/LoadLevelThread.h"
 #include "game/ProbeCardStatus.h"
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/GetConfigField0x44.h"
+#include "game/GetCardJobSize.h"
 #include "game/Crc32.h"
 #include "game/GameState.h"
 #include "game/NowLoadingState.h"
@@ -818,13 +818,13 @@ s32 SaveSlotPhaseScanCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     default:
         return 0;
     case 0:
-        getConfigField0x64 = GetConfigField0x64();
+        getConfigField0x64 = GetCardRecordCount();
         if (getConfigField0x64 > 0) {
             arg0->recordCount = getConfigField0x64;
             return 6;
         }
-        if (GetConfigField0x38() >= 2) {
-            if (GetConfigFieldRatio0x34Over0x3C() >= 4) {
+        if (GetCardFreeBlockCount() >= 2) {
+            if (GetCardFreeSectorCount() >= 4) {
                 arg0->messageKind = 0;
                 return 7;
             }
@@ -874,7 +874,7 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
     }
     switch (GetCardWorkerResult()) {
     case 0:
-        state->foundFileLength = GetConfigField0x44();
+        state->foundFileLength = GetCardJobSize();
         if ((state->foundFileLength == state->fileLength)
             && (Crc32(state->crcTable, 0, (data = state->cardFile.saveData) + 4, 0x414) == *(u32 *) data)) {
             memcpy(&g_saveDataBuffer, data, sizeof(SaveDataBuffer));
@@ -889,8 +889,8 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
                 }
             }
             state->newSaveFile = 0;
-            if (GetConfigField0x38() >= 1) {
-                if ((s32) GetConfigFieldRatio0x34Over0x3C() >= 2) {
+            if (GetCardFreeBlockCount() >= 1) {
+                if ((s32) GetCardFreeSectorCount() >= 2) {
                     state->messageKind = 0;
                     return 7;
                 }
@@ -905,8 +905,8 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
     case -4:
     case -10:
         state->newSaveFile = 1;
-        if (GetConfigField0x38() >= 2) {
-            if ((s32) GetConfigFieldRatio0x34Over0x3C() >= 4) {
+        if (GetCardFreeBlockCount() >= 2) {
+            if ((s32) GetCardFreeSectorCount() >= 4) {
                 state->messageKind = 0;
             } else {
                 state->messageKind = 7;
@@ -1414,8 +1414,8 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
                 pages = (length + 0x1FFF) >> 13;
                 pagesLeft = 4 - pages;
                 state->savedSlotCount = 0;
-                if (GetConfigField0x38() >= 1) {
-                    if (GetConfigFieldRatio0x34Over0x3C() >= pagesLeft) {
+                if (GetCardFreeBlockCount() >= 1) {
+                    if (GetCardFreeSectorCount() >= pagesLeft) {
                         state->messageKind = 0;
                     } else {
                         state->messageKind = 7;

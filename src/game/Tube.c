@@ -117,7 +117,7 @@ void BuildShapePathExtraData(Actor *actor) {
  * argument. `extraData` is re-read fresh for each store (not cached into a local)
  * - matches retail's own re-fetch shape, load-bearing for the match.
  */
-void SetActorExtraDataFloats0x1C0x200x24(Actor *actor, f32 x, f32 y, f32 z) {
+void SetPathRadiusSpeedPull(Actor *actor, f32 x, f32 y, f32 z) {
     ((PathExtraData *) actor->extraData)->radius = x;
     ((PathExtraData *) actor->extraData)->speed = y;
     ((PathExtraData *) actor->extraData)->pull = z;

@@ -466,7 +466,7 @@ void SetFrogTeleporterLaunch(Actor *actor, f32 speed, f32 angle) {
  * (degrees->radians). Called from
  * ForwardIntThreeFloats1's OpSetFrogTeleporterLaunchSpread, one of 4
  * byte-identical-shape target functions (see SetTinyTeeLaunchSpread,
- * SetActorSubStateAnglesAt0x44, SetActorSubStateAnglesAt0x80
+ * SetSmushySpread, SetBlizzardMonsterLaunchSpread
  * for the others). Real struct/field names unconfirmed.
  */
 void SetFrogTeleporterLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {

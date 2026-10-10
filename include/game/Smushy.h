@@ -5,7 +5,7 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-void SetActorSubStateAnglesAt0x44(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg);
+void SetSmushySpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg);
 void SetProjectileVelocity(Actor *actor, f32 horizontalSpeed, f32 verticalSpeed);
 Actor *SpawnSmushyEmitter(Actor *a, f32 value);
 

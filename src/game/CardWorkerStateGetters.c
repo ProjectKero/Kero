@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/CardWorkerState.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/GetConfigFields0x38To0x64.h"
+#include "game/CardWorkerStateGetters.h"
 #include "game/CardWorkerThread.h"
 
 /**
@@ -14,10 +14,10 @@
  * pointed to by `records` (+0x60), maintained by the DELETE job (see
  * game/CardWorkerJobs.c's SubmitCardDeleteJob). One of a small
  * cluster of pure getters (no argument used) into this same struct (see
- * this file's siblings GetConfigField0x30.c/GetConfigField0x44.c). No
+ * this file's siblings GetConfigField0x30.c/GetCardJobSize.c). No
  * direct bl callers found - likely function-pointer-table referenced.
  */
-s32 GetConfigField0x64(void) {
+s32 GetCardRecordCount(void) {
     return g_cardWorkerState.recordCount;
 }
 
@@ -26,8 +26,8 @@ s32 GetConfigField0x64(void) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Retail-contiguous with GetConfigField0x38 above and
- * GetConfigField0x64 below - same g_cardWorkerState struct, same
+ * Retail-contiguous with GetCardFreeBlockCount above and
+ * GetCardRecordCount below - same g_cardWorkerState struct, same
  * "no argument used" pure-getter shape. Divides `freeBytes` (+0x34) by
  * `sectorSize` (+0x3c) - both transient CARDFreeBlocks()/
  * CARDGetSectorSize() out-params cached by a MOUNT job (see
@@ -35,7 +35,7 @@ s32 GetConfigField0x64(void) {
  * returning 0 instead of dividing by zero. No direct bl callers found -
  * likely function-pointer-table referenced, same as its siblings.
  */
-s32 GetConfigFieldRatio0x34Over0x3C(void) {
+s32 GetCardFreeSectorCount(void) {
     u32 divisor = g_cardWorkerState.sectorSize;
     if (divisor != 0) {
         return (u32) g_cardWorkerState.freeBytes / divisor;
@@ -53,9 +53,9 @@ s32 GetConfigFieldRatio0x34Over0x3C(void) {
  * by a MOUNT/FORMAT/DELETE job (see game/CardWorkerThread.c's own
  * CardWorkerThreadMain). One of a small cluster of pure getters (no
  * argument used) into this same struct (see this file's siblings
- * GetConfigField0x30.c/GetConfigField0x44.c). No direct bl callers found
+ * GetConfigField0x30.c/GetCardJobSize.c). No direct bl callers found
  * - likely function-pointer-table referenced.
  */
-s32 GetConfigField0x38(void) {
+s32 GetCardFreeBlockCount(void) {
     return g_cardWorkerState.freeBlockCount;
 }

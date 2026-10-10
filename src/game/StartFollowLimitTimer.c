@@ -15,11 +15,11 @@
  * Sets a byte at the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) +0x10 to 1 - retail-contiguous with
  * ApplyActorInitValue35 above but otherwise unrelated to it. Confirmed sole
- * caller is OpSetActorExtraDataByteFlag0x10
+ * caller is OpSetFollowMotionWaiting
  * (KeroNatives_8002A730), one of the
  * per-actor-type dispatch table's forwarding wrappers.
  */
-void SetActorExtraDataByteFlag0x10(void *actor) {
+void SetFollowMotionWaiting(void *actor) {
     MotionNodeState *extraData = ((Actor *) actor)->extraData;
     extraData->u.follow.status = 1;
 }

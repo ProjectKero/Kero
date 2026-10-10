@@ -182,7 +182,7 @@ static inline u8 *LevelDataPlus(s32 offset) {
  *
  * Resets g_scriptCounter to 0.
  */
-void OpResetCounterByte0x141(KeroFiber *record, void *stack) {
+void OpResetScriptCounter(KeroFiber *record, void *stack) {
     g_scriptCounter = 0;
 }
 
@@ -193,7 +193,7 @@ void OpResetCounterByte0x141(KeroFiber *record, void *stack) {
  *
  * Increments g_scriptCounter by 1.
  */
-void OpIncrementCounterByte0x141(KeroFiber *record, void *stack) {
+void OpIncrementScriptCounter(KeroFiber *record, void *stack) {
     g_scriptCounter += 1;
 }
 
@@ -205,7 +205,7 @@ void OpIncrementCounterByte0x141(KeroFiber *record, void *stack) {
  * Returns g_scriptCounter, a byte counter the scripts read, step and reset
  * (the two natives below).
  */
-void OpCounterByte0x141(KeroFiber *dest, void *stack) {
+void OpGetScriptCounter(KeroFiber *dest, void *stack) {
     dest->result = g_scriptCounter;
 }
 
@@ -722,7 +722,7 @@ void OpSetActorPos(KeroFiber *dest, void *stackRaw) {
  *
  * Sets actor stack[-2]'s pos.x to stack[-1].
  */
-void SetIndirectFloatField0x38(KeroFiber *unused, void *endRaw) {
+void SetActorPosX(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     *(f32 *) (*(u8 **) (end - 8) + 0x38) = *(f32 *) (end - 4);
 }
@@ -734,7 +734,7 @@ void SetIndirectFloatField0x38(KeroFiber *unused, void *endRaw) {
  *
  * Sets actor stack[-2]'s pos.y to stack[-1].
  */
-void SetIndirectFloatField0x3C(KeroFiber *unused, void *endRaw) {
+void SetActorPosY(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     *(f32 *) (*(u8 **) (end - 8) + 0x3c) = *(f32 *) (end - 4);
 }
@@ -746,7 +746,7 @@ void SetIndirectFloatField0x3C(KeroFiber *unused, void *endRaw) {
  *
  * Sets actor stack[-2]'s pos.z to stack[-1].
  */
-void SetIndirectFloatField0x40(KeroFiber *unused, void *endRaw) {
+void SetActorPosZ(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     *(f32 *) (*(u8 **) (end - 8) + 0x40) = *(f32 *) (end - 4);
 }
@@ -857,7 +857,7 @@ void OpInitCtxSubtypeAndAllocExtraData(KeroFiber *dest, void *stackRaw) {
  *
  * Returns actor stack[-1]'s word at 0x08 (Actor.unk08).
  */
-void OpExtraDataField0x8(KeroFiber *dest, void *stackRaw) {
+void OpGetActorUnk08(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
     dest->result = actor->unk08;
@@ -870,7 +870,7 @@ void OpExtraDataField0x8(KeroFiber *dest, void *stackRaw) {
  *
  * As OpSwitchAnimAndHold, but clears RENDER_SLOT_ANIM_HOLD so the animation loops.
  */
-void OpClearActorExtraDataFlagBit0x40000000(KeroFiber *record, void *stack) {
+void OpSwitchAnimAndLoop(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     RenderSlotExtraData *inner = ((Actor *) argStack[-2])->extraData;
 
@@ -920,7 +920,7 @@ void OpSwitchAnimAndHold(KeroFiber *record, void *stack) {
  * ends) to stack[-1], setting RENDER_SLOT_ANIM_HOLD for a negative value and
  * clearing it otherwise. Does nothing without extra data.
  */
-void OpSetActorExtraDataIntFieldWithSignFlag0xC0(KeroFiber *dest, void *stackRaw) {
+void OpSetRenderSlotPendingAnim(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     RenderSlotExtraData *extraData = ((Actor *) stack[-2])->extraData;
 
@@ -1198,7 +1198,7 @@ void OpSetMotionTarget(KeroFiber *unused, void *endRaw) {
  * stack[-4] to stack[-1] at tick stack[-2], both scaled by the active view's
  * aspect, and restarts its timer.
  */
-void OpSetActorExtraDataScaledPositionFields0x10(KeroFiber *record, void *stack) {
+void OpSetFovMotion(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     SceneView *renderState = g_scene->activeView;
     MotionNodeState *inner = ((Actor *) argStack[-5])->extraData;
@@ -1341,7 +1341,7 @@ void OpSetActorExtraDataOrientationVectorFields(KeroFiber *record, void *stack) 
  * Sets snap motion node stack[-4]'s vertices (the parent's attach points it sits
  * between) to stack[-3..-1].
  */
-void OpSetActorExtraDataShortTriple0x10(KeroFiber *dest, void *stackRaw) {
+void OpSetSnapMotionVertices(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     MotionNodeState *extraData = ((Actor *) stack[-4])->extraData;
 
@@ -1357,7 +1357,7 @@ void OpSetActorExtraDataShortTriple0x10(KeroFiber *dest, void *stackRaw) {
  *
  * Returns the first word of actor stack[-1]'s extraData (no NULL check).
  */
-void OpExtraDataField0x0(KeroFiber *dest, void *stackRaw) {
+void OpGetExtraDataFirstWord(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
     void *extraData = actor->extraData;
@@ -1387,7 +1387,7 @@ void OpSetMotionPlacePoint(KeroFiber *dest, void *stackRaw) {
  *
  * Sets motion node stack[-2]'s kind to stack[-1].
  */
-void OpSetActorSubStateByte0x4(KeroFiber *unused, void *endRaw) {
+void OpSetMotionKind(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     Actor *actor = *(Actor **) (end - 8);
     ((MotionNodeState *) actor->extraData)->kind = *(s32 *) (end - 4);
@@ -1400,7 +1400,7 @@ void OpSetActorSubStateByte0x4(KeroFiber *unused, void *endRaw) {
  *
  * Sets motion node stack[-2]'s easing to stack[-1].
  */
-void OpSetActorSubStateByte0x5(KeroFiber *unused, void *endRaw) {
+void OpSetMotionEasing(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     Actor *actor = *(Actor **) (end - 8);
     ((MotionNodeState *) actor->extraData)->easing = *(s32 *) (end - 4);
@@ -1413,7 +1413,7 @@ void OpSetActorSubStateByte0x5(KeroFiber *unused, void *endRaw) {
  *
  * Sets flags stack[-1] on motion node stack[-2].
  */
-void OpExtraDataSetFlags0x6(KeroFiber *owner, void *stack) {
+void OpSetMotionFlags(KeroFiber *owner, void *stack) {
     Actor *actor = *(Actor **) ((u8 *) stack - 8);
     s32 mask = *(s32 *) ((u8 *) stack - 4);
     MotionNodeState *extraData = actor->extraData;
@@ -1428,7 +1428,7 @@ void OpExtraDataSetFlags0x6(KeroFiber *owner, void *stack) {
  *
  * Clears flags stack[-1] on motion node stack[-2].
  */
-void OpExtraDataClearFlags0x6(KeroFiber *owner, void *stack) {
+void OpClearMotionFlags(KeroFiber *owner, void *stack) {
     Actor *actor = *(Actor **) ((u8 *) stack - 8);
     s32 mask = *(s32 *) ((u8 *) stack - 4);
     MotionNodeState *extraData = actor->extraData;
@@ -1444,7 +1444,7 @@ void OpExtraDataClearFlags0x6(KeroFiber *owner, void *stack) {
  * Sets slide motion node stack[-5]'s start point to stack[-4..-2] and its start
  * field of view to stack[-1].
  */
-void OpSetActorExtraDataFourFloatField0x10(KeroFiber *dest, void *stackRaw) {
+void OpSetSlideMotionStart(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     MotionNodeState *extraData = ((Actor *) stack[-5])->extraData;
 
@@ -1462,7 +1462,7 @@ void OpSetActorExtraDataFourFloatField0x10(KeroFiber *dest, void *stackRaw) {
  * Sets slide motion node stack[-5]'s end point to stack[-4..-2] and its end
  * field of view to stack[-1].
  */
-void OpSetActorExtraDataFourFloatField0x20(KeroFiber *dest, void *stackRaw) {
+void OpSetSlideMotionEnd(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     MotionNodeState *extraData = ((Actor *) stack[-5])->extraData;
 
@@ -1538,7 +1538,7 @@ void OpSetNodeSceneLight(KeroFiber *dest, void *stackRaw) {
  * Sets motion node stack[-2]'s duration to stack[-1], restarts its timer and
  * clears MOTION_FLAG_DONE.
  */
-void OpSetActorExtraDataFloatField0xC(KeroFiber *dest, void *stackRaw) {
+void OpSetMotionDuration(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     f32 value = *(f32 *) &stack[-1];
     MotionNodeState *extraData = ((Actor *) stack[-2])->extraData;
@@ -1609,7 +1609,7 @@ void OpCopySceneLookupFieldsToExtraData(KeroFiber *record, void *stack) {
  *
  * Returns whether motion node stack[-1]'s timer has run out (MOTION_FLAG_DONE).
  */
-void OpExtraDataField0x6Bit(KeroFiber *dest, void *stackRaw) {
+void OpIsMotionDone(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
     MotionNodeState *extraData = actor->extraData;
@@ -1649,7 +1649,7 @@ void OpLoadCurveChannel(KeroFiber *record, void *stack) {
  * Sets spin motion node stack[-5]'s axis to the normalized stack[-4..-2] and its
  * full turn to stack[-1] degrees.
  */
-void OpSetActorExtraDataVec3AndAngleField0x1C(KeroFiber *record, void *stack) {
+void OpSetSpinMotionAxisAndTurn(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *outer = (Actor *) argStack[-5];
     MotionNodeState *inner = outer->extraData;
@@ -1843,7 +1843,7 @@ void OpConfigureActorFromCtx(KeroFiber *unused, void *ctx) {
     if (slot != NULL) {
         InitCtxSubtypeAndAllocExtraData(slot, ACTOR_CODE_TUBE);
         BuildShapePathExtraData(slot);
-        SetActorExtraDataFloats0x1C0x200x24((Actor *) slot, *(f32 *) ((u8 *) ctx - 0xC), *(f32 *) ((u8 *) ctx - 8), *(f32 *) ((u8 *) ctx - 4));
+        SetPathRadiusSpeedPull((Actor *) slot, *(f32 *) ((u8 *) ctx - 0xC), *(f32 *) ((u8 *) ctx - 8), *(f32 *) ((u8 *) ctx - 4));
     }
 }
 
@@ -2035,7 +2035,7 @@ void OpStoreQuantizedColorByFlag(KeroFiber *record, void *stack) {
  *
  * Sets scene light stack[-4]'s attenuation factors attnK[0..2] to stack[-3..-1].
  */
-void OpSetVec3FieldViaIndirectPtr0x30(KeroFiber *dest, void *stackRaw) {
+void OpSetSceneLightAttenuation(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SceneLight *p = (SceneLight *) stack[-4];
 
@@ -2051,7 +2051,7 @@ void OpSetVec3FieldViaIndirectPtr0x30(KeroFiber *dest, void *stackRaw) {
  *
  * Sets scene light stack[-2]'s range to stack[-1].
  */
-void SetIndirectFloatField0x28(KeroFiber *unused, void *endRaw) {
+void SetSceneLightRange(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     (*(SceneLight **) (end - 8))->desc.range = *(f32 *) (end - 4);
 }
@@ -2063,7 +2063,7 @@ void SetIndirectFloatField0x28(KeroFiber *unused, void *endRaw) {
  *
  * Sets scene light stack[-2]'s desc.unk2C to stack[-1].
  */
-void SetIndirectFloatField0x2C(KeroFiber *unused, void *endRaw) {
+void SetSceneLightUnk2C(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     (*(SceneLight **) (end - 8))->desc.unk2C = *(f32 *) (end - 4);
 }
@@ -2075,7 +2075,7 @@ void SetIndirectFloatField0x2C(KeroFiber *unused, void *endRaw) {
  *
  * Sets the position of scene light stack[-4] (from OpGetSceneLight) to stack[-3..-1].
  */
-void OpSetVec3FieldViaIndirectPtr0x10(KeroFiber *dest, void *stackRaw) {
+void OpSetSceneLightPosition(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SceneLight *p = (SceneLight *) stack[-4];
 
@@ -2091,7 +2091,7 @@ void OpSetVec3FieldViaIndirectPtr0x10(KeroFiber *dest, void *stackRaw) {
  *
  * Sets the direction of scene light stack[-4] (from OpGetSceneLight) to stack[-3..-1].
  */
-void OpSetVec3FieldViaIndirectPtr0x1C(KeroFiber *dest, void *stackRaw) {
+void OpSetSceneLightDirection(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SceneLight *p = (SceneLight *) stack[-4];
 
@@ -2879,7 +2879,7 @@ void OpAddStatePositionOffsetToTarget(KeroFiber *dest, void *stackRaw) {
  *
  * Returns the second word of actor stack[-1]'s extraData, or 0 if it has none.
  */
-void OpExtraDataField0x4WithFallback(KeroFiber *dest, void *stackRaw) {
+void OpGetExtraDataSecondWord(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
     void *extraData = actor->extraData;
@@ -2969,7 +2969,7 @@ void OpSetPhaseStep(KeroFiber *unused, void *endRaw) {
  *
  * Stores stack[-2] in g_levelTransitionParams.mode1 and stack[-1] in mode0.
  */
-void OpLevelTransitionFields0x94(KeroFiber *owner, void *stack) {
+void OpSetLevelTransitionModes(KeroFiber *owner, void *stack) {
     g_levelTransitionParams.mode1 = *(s32 *) ((u8 *) stack - 8);
     g_levelTransitionParams.mode0 = *(s32 *) ((u8 *) stack - 4);
 }
@@ -3109,7 +3109,7 @@ void OpSetAnimChannelNodeFlag(KeroFiber *record, void *stack) {
  * there, storing stack[-1] in field0x150, latching the previous phase and
  * clearing phaseStep.
  */
-void OpAdvanceStateByteAndStorePayload0x150(KeroFiber *record, void *stack) {
+void OpAdvanceCourseSelectPhase(KeroFiber *record, void *stack) {
     s32 *listI = (s32 *) stack;
     WorldHubState *state = g_selectScreenState.courseSelect;
     s32 newPhase = (listI[-2] != 0) ? 5 : 6;
@@ -3181,7 +3181,7 @@ void OpIsSelectScreenPhase9(KeroFiber *dest, void *stack) {
  *
  * ORs stack[-1] into g_levelTransitionParams.flags.
  */
-void OpLevelTransitionFlagBits0x96(KeroFiber *owner, void *stack) {
+void OpOrLevelTransitionFlags(KeroFiber *owner, void *stack) {
     s32 value = *(s32 *) ((u8 *) stack - 4);
     g_levelTransitionParams.flags |= value;
 }
@@ -3464,7 +3464,7 @@ void OpGetResultsCharacterPart(KeroFiber *record, void *stack) {
  *
  * Returns the modelKind of actor stack[-1] if it is a render-slot actor, else -1.
  */
-void OpConditionalExtraDataField0x78(KeroFiber *dest, void *stackRaw) {
+void OpGetRenderSlotModelKind(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
 
@@ -3721,7 +3721,7 @@ void OpSetShapePrimitiveTexture(KeroFiber *record, void *stack) {
  * moneyCounter covers it, sets moneyClamped to moneyCounter minus the cost (at
  * most 999999) and returns 1; otherwise returns 0.
  */
-void OpTrySpendClampedCounterField0x13D8(KeroFiber *record, void *stack) {
+void OpTrySpendResultsMoney(KeroFiber *record, void *stack) {
     s32 *listI = (s32 *) stack;
     u32 total = (u32) g_currentSaveSlot->money + g_resultsScreenContext->moneyCounter;
     u32 arg = (u32) listI[-1];
@@ -3913,7 +3913,7 @@ void OpFlagsToChain(KeroFiber *record, void *stack) {
  * rival), or 0 without a save slot. Read as halfword stack[-1] + 35 of the slot,
  * which gives retail's addressing.
  */
-void OpGetIndirectU16ArrayField0x46(KeroFiber *dest, void *stackRaw) {
+void OpGetRivalWins(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     if (g_currentSaveSlot != NULL) {
         u16 *arr = (u16 *) g_currentSaveSlot;

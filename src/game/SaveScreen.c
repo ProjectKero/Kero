@@ -28,8 +28,8 @@
 
 #include "game/FrontEnd.h"
 #include "game/main.h"
-#include "game/GetConfigFields0x38To0x64.h"
-#include "game/GetConfigField0x44.h"
+#include "game/CardWorkerStateGetters.h"
+#include "game/GetCardJobSize.h"
 #include "game/PlayUISound.h"
 #include "game/Scene.h"
 #include "game/ScreenFade.h"
@@ -1805,13 +1805,13 @@ s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         return 1;
 
     case 0:
-        cfg64 = GetConfigField0x64();
+        cfg64 = GetCardRecordCount();
         if (cfg64 > 0) {
             state->recordCount = cfg64;
             return 7;
         }
-        if (GetConfigField0x38() >= 2) {
-            if (GetConfigFieldRatio0x34Over0x3C() >= 4) {
+        if (GetCardFreeBlockCount() >= 2) {
+            if (GetCardFreeSectorCount() >= 4) {
                 return 8;
             }
             state->messageKind = 7;
@@ -1853,15 +1853,15 @@ s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * next sub-state (`state->messageKind`) and a return status code, the same table
  * shape every sibling handler in this cluster uses - EXCEPT case 0, which
  * here does real extra work instead of just falling through: compares
- * `state->fileLength` against `GetConfigField0x44()`, and if they match,
+ * `state->fileLength` against `GetCardJobSize()`, and if they match,
  * runs a checksum check (`Crc32(state->crcTable, 0, saveData + 4, 0x414)`
  * against the checksum word stored at the start of the read file's
  * `cardFile.saveData`) gated behind
- * `GetConfigField0x38()`/`GetConfigFieldRatio0x34Over0x3C()`
+ * `GetCardFreeBlockCount()`/`GetCardFreeSectorCount()`
  * threshold checks, then cross-checks the read save data's +4 word and +8
  * u64 against `g_saveDataBuffer`'s same header fields (return 0xE on
  * mismatch, 8 on match). If `state->fileLength` does NOT match
- * `GetConfigField0x44()`, returns a real branchless
+ * `GetCardJobSize()`, returns a real branchless
  * `(g_saveDataBuffer[0x13] != 0) ? 8 : 9` (the exact `neg|or,srawi,+9` bit
  * trick retail uses, reproduced verbatim to match its real codegen).
  *
@@ -1893,15 +1893,15 @@ s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f3
     result = GetCardWorkerResult();
     switch (result) {
     case 0:
-        if (state->fileLength == GetConfigField0x44()) {
+        if (state->fileLength == GetCardJobSize()) {
             u8 *saveData = state->cardFile.saveData;
 
             if (((SaveDataBuffer *) saveData)->crc == Crc32(state->crcTable, 0, saveData + 4, 0x414)) {
-                if (GetConfigField0x38() < 1) {
+                if (GetCardFreeBlockCount() < 1) {
                     state->messageKind = 6;
                     return 0xC;
                 }
-                if (GetConfigFieldRatio0x34Over0x3C() < 2) {
+                if (GetCardFreeSectorCount() < 2) {
                     state->messageKind = 7;
                     return 0xC;
                 }

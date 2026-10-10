@@ -7,7 +7,7 @@
 #include "game/CardWorkerThread.h"
 #include "game/CardWorkerJobs.h"
 #include "game/GetCardWorkerResult.h"
-#include "game/GetConfigFields0x38To0x64.h"
+#include "game/CardWorkerStateGetters.h"
 
 /**
  * @note Address: 0x80005724
@@ -119,7 +119,7 @@ void UpdateCardBootLoad(BootCardState *cardState) {
         result = GetCardWorkerResult();
         switch (result) {
         case 0:
-            cardState->recordCount = GetConfigField0x64();
+            cardState->recordCount = GetCardRecordCount();
             if (cardState->recordCount <= 0) {
                 cardState->done = 1;
             }
