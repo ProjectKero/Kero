@@ -684,7 +684,7 @@ config.libs = [
             Object(Matching, "game/TransformPoints.c"),
             Object(Matching, "game/RotatePoint.c"),
             Object(Matching, "game/Mtx44Identity.c"),
-            Object(NonMatching, "game/SinCosPoly.c"),  # SinCosPoly (was fn_801408F4) - a combined sin+cos polynomial approximation with a quantized-rounding range reduction and quadrant table lookup, real paired-single asm hand-transcribed from disasm. raw_bytes_match 5/49 - one isolated register-choice tie-break at function entry, everything else byte-identical.
+            Object(Matching, "game/SinCosPoly.c"),
             Object(Matching, "game/NormalizeVec2InPlace.c"),
             Object(NonMatching, "game/RenderPipeline.c"),
             Object(NonMatching, "game/ActorTreeOps.c"),
