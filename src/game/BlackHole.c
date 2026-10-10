@@ -297,6 +297,7 @@ s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) 
 /**
  * @note Address: 0x80076B50
  * @note Size: 0x3F8
+ * @note Match: 97.64% (fuzzy)
  *
  * Tick callback of a code 0x2E actor, a gadget that takes the level player's
  * ball on to a second gadget (`next`) and then lets it go. The state byte picks
@@ -314,6 +315,7 @@ s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) 
  */
 void TickBlackHole(Scene *scene, Actor *actor) {
     BlackHoleExtraData *ctx = actor->extraData;
+    PairedTimedEventLogs *logs = &g_pairedTimedEventLogs;
 
     switch (ctx->state) {
     case 1:
@@ -381,7 +383,6 @@ void TickBlackHole(Scene *scene, Actor *actor) {
     case 8: {
         BlackHoleExtraData *next;
         s32 i;
-        PairedTimedEventLogs *logs = &g_pairedTimedEventLogs;
         PairedTimedEventLog *log = &logs->log0;
 
         ResetMotionPlayback(ctx->logA);
