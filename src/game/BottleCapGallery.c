@@ -254,7 +254,7 @@ static void BindMessageChannelTexture(s32 slotIdx);
 /**
  * @note Address: 0x8008C3C0
  * @note Size: 0x294
- * @note Match: 99.12% (fuzzy)
+ * @note Match: 99.30% (fuzzy)
  *
  * GAME_STATE_BOCAP (15)'s real init handler - see game/GameStates.c's
  * own dispatch table. Allocates+zeros a 0x1F90-byte state blob into
@@ -292,8 +292,7 @@ static void BindMessageChannelTexture(s32 slotIdx);
  * SetAmbientSoundChannel(0, 7).
  *
  * NonMatching: inside the 50-entry loop the slot pointer, the actor table
- * walk, the counter and the model take different saved registers than
- * retail's.
+ * walk and the model take different saved registers than retail's.
  */
 void InitBottleCapState(void) {
     Scene *scene = g_scene;
@@ -325,8 +324,7 @@ void InitBottleCapState(void) {
                 unlockedCount += 1;
             }
 
-            model = g_actorTable[199 + i];
-            slot->model = model;
+            model = slot->model = g_actorTable[199 + i];
             slot->x = 3.6f;
             slot->y = 640.1f;
             slot->scale = 1.8f;

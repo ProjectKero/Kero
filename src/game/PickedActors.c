@@ -91,9 +91,6 @@ typedef struct {
 
 static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *web);
 
-
-static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *web);
-
 /**
  * @note Address: 0x80086658
  * @note Size: 0x158
@@ -244,26 +241,21 @@ void ResetPickedActorGlobals(void) {
 /**
  * @note Address: 0x8008647C
  * @note Size: 0x1A8
- * @note Match: 94.00% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Empties the candidate pool of PushCandidateActor and loads g_pickedActors with the
  * actors of the `count` render slot handles that start at 1-based slot
  * `firstSlot`, then remembers `count` in g_pickedLoadCount.
- *
- * NonMatching: retail zeroes the pool without a trip-count guard and shares
- * its zero register with the count; this compile keeps the guard.
  */
 void LoadPickedActors(s32 firstSlot, s32 count) {
     s32 i;
 
-    for (i = 0; (s32) i < 30; i++) {
+    for (i = 0; (int) i < 30; i++) {
         g_candidateActors[i] = NULL;
     }
     g_candidateCount = 0;
     for (i = 0; i < count; i++) {
-        s32 index = firstSlot + i - 1;
-
-        g_pickedActors[i] = g_actorTable[index];
+        g_pickedActors[i] = g_actorTable[firstSlot - 1 + i];
     }
     g_pickedLoadCount[0] = count;
 }
@@ -342,7 +334,7 @@ s32 IsSpiderwebPicked(Actor *actor) {
 /**
  * @note Address: 0x80086020
  * @note Size: 0x358
- * @note Match: 99.56% (fuzzy)
+ * @note Match: 99.86% (fuzzy)
  *
  * The spring-back after a press: the pressed spoke rings at a period set by
  * the holder's weight, its swing dying away over six seconds, the holder
@@ -393,8 +385,8 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
     if (amplitude > 0.0f && holder != NULL) {
         RenderSlotExtraData *holderExtra = holder->extraData;
         MotionSweep *part = holderExtra->sweep;
-        f32 angle;
         f32 speed;
+        f32 angle;
 
         part->sideAccel = 0.0f;
         part->anchor = holderExtra->unkF8;
@@ -433,7 +425,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
 /**
  * @note Address: 0x80085D84
  * @note Size: 0x29C
- * @note Match: 99.46% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Per-frame update of a spiderweb: while pressing, the frog sinks along a
  * cosine until the press time is up, then the web rebounds
@@ -442,6 +434,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * moves them onto their candidate positions when it ends.
  */
 void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
+    Actor *holder;
     SpiderwebExtraData *web = actor->extraData;
     s32 i;
 
@@ -449,8 +442,7 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
     case SPIDERWEB_IDLE:
         break;
     case SPIDERWEB_PRESSING: {
-        Actor *holder = web->holder;
-
+        holder = web->holder;
         web->timer = web->timer + scene->frameDt;
         if (web->timer >= 0.8f) {
             web->timer = 0.0f;

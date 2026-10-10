@@ -23,7 +23,7 @@ typedef struct ConfigState {
 } ConfigState; /* 0x18 bytes */
 
 /* The index the actor states pass, as the ignored argument, to the config word functions. */
-extern u8 g_configStateIndex;
+extern s8 g_configStateIndex;
 
 void ResetConfigThreshold(s32 value);
 

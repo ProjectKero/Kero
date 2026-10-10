@@ -253,11 +253,13 @@ static inline void ShowWorldName(WorldHubState *state) {
 /* The model (other than the player) the player is pointing at: within
  * 1.5 on the ground and within 30 degrees of the player's facing. */
 static inline Actor *FindPointedModel(Actor *player) {
+    Actor *model;
     s32 i;
 
     for (i = 0; i < g_selectScreenState.courseSelect->modelCount; i++) {
-        Actor *model = g_selectScreenState.courseSelect->models[i];
         Vec toModel;
+
+        model = g_selectScreenState.courseSelect->models[i];
 
         if (model != NULL && model != player && !(model->flags & ACTOR_FLAG_DISABLED)) {
             SubVecXZ(&toModel, &model->pos, &player->pos);
@@ -292,8 +294,8 @@ static inline BOOL IsWorldHubSubstepHeld(WorldHubState *state) {
 /* Draws the eight digit glyphs of phase 8's panel, 42 pixels apart;
  * glyph 0 is a blank. */
 static inline void DrawDigitGlyphs(WorldHubState *state) {
-    s32 i;
     s32 dx;
+    s32 i;
 
     for (i = 0, dx = 0; i < 8; i++, dx += 42) {
         s32 glyph = state->digitGlyphIndices[i];
@@ -616,7 +618,7 @@ void ExitWorldHubState(void) {
 /**
  * @note Address: 0x80046A8C
  * @note Size: 0x4B0
- * @note Match: 99.75% (fuzzy)
+ * @note Match: 99.92% (fuzzy)
  *
  * GAME_STATE_WORLD_HUB (3)'s per-frame update. Advances pulsePhase, then
  * once per elapsed frame refreshes the 4 pads and either runs the current
@@ -905,8 +907,7 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
  * seconds. A starts the event of the model the player points at, and
  * ends both characters' idle poses.
  *
- * NonMatching: register numbering only (the posed timer's pose record and
- * the model loop's counter).
+ * NonMatching: register numbering only (the posed timer's pose record).
  */
 s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
@@ -1704,7 +1705,7 @@ s32 HoldWorldHubPhase(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80044F3C
  * @note Size: 0x290
- * @note Match: 99.09% (fuzzy)
+ * @note Match: 99.76% (fuzzy)
  *
  * World hub phase 10: starts the Champion mode course picked on the hub.
  * The first time through (field0x14F clear) it makes the course active:
@@ -1720,8 +1721,8 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
     if (state->field0x14F == 0) {
         if ((s8) state->field0x14E == -1) {
             WorldHubCourse *course = &g_generatedCourse;
-            s32 usedMask;
             s32 i;
+            s32 usedMask;
 
             course->characterId = state->field0x14D;
             course->introMovie = -1;
@@ -1744,9 +1745,13 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
         } else {
             g_activeCourse = &g_worldHubCourses[(s8) state->field0x14E];
         }
-        if (g_activeCourse->introMovie != -1) {
-            PlayWorldHubMovie(g_activeCourse->introMovie);
-            return -1;
+        {
+            s8 movie = g_activeCourse->introMovie;
+
+            if (movie != -1) {
+                PlayWorldHubMovie(movie);
+                return -1;
+            }
         }
     }
     memset(&g_levelTransitionParams, 0, sizeof(g_levelTransitionParams));
