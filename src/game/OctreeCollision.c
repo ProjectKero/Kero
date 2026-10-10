@@ -979,7 +979,7 @@ BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32
 /**
  * @note Address: 0x800C74C8
  * @note Size: 0x574
- * @note Match: 93.04% (fuzzy)
+ * @note Match: 91.59% (fuzzy)
  *
  * For every face of leaf `node` the query's sphere moves toward and ends
  * up penetrating (its end point within `radius` of the face's plane, and
@@ -987,14 +987,16 @@ BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32
  * normal to `query->push`. A quad is tested as triangles (v0,v1,v3) and
  * (v2,v1,v3). Returns the number of faces hit.
  *
- * NonMatching: register numbering, and the second quad triangle's rebase
- * goes through a stored Vec where retail keeps it in registers.
+ * NonMatching: float and integer register numbering in the dot products,
+ * and 8 bytes of scheduling. This version has retail's frame and Vec stack
+ * slots (218 differing instructions down to 158) even though the fuzzy
+ * score is lower than the earlier `u32 i` version's 93.04%.
  */
 s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
     OctreeFace *face;
     s32 hits = 0;
     s32 count;
-    u32 i;
+    s32 i;
 
     count = node->triCount;
     if (count > 0) {
@@ -1005,7 +1007,7 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
             f32 u, v, w;
             OctreeVertex *vertices;
             Vec *v0, *v1, *v2;
-            Vec p, e1, e2;
+            Vec e1, e2, p;
 
             if (approach > 0.0f) {
                 continue;
@@ -1048,7 +1050,7 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
             f32 u, v, w;
             OctreeVertex *vertices;
             Vec *v0, *v1, *v2, *v3;
-            Vec p, e1, e2, rebase;
+            Vec e1, e2, p;
 
             if (approach > 0.0f) {
                 continue;
@@ -1074,9 +1076,12 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
             w = 1.0f - (u + v);
             if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f || w < 0.0f || w > 1.0f) {
                 SubVec(&e1, v1, v2);
+                /* Rebase p onto v2 through e2 before e2 gets its value:
+                 * retail keeps the v0 - v2 offset in registers and never
+                 * gives it a stack slot of its own. */
+                SubVec(&e2, v0, v2);
+                AddVec(&p, &e2, &p);
                 SubVec(&e2, v3, v2);
-                SubVec(&rebase, v0, v2);
-                AddVec(&p, &rebase, &p);
                 GetBarycentric(&p, &e1, &e2, &u, &v);
                 if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f) {
                     continue;
