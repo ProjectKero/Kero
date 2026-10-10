@@ -271,15 +271,15 @@ void ExitJpTitleState(void) {
 /**
  * @note Address: 0x80082AB4
  * @note Size: 0x1F8
- * @note Match: 97.33% (fuzzy)
+ * @note Match: 99.84% (fuzzy)
  *
  * Update handler for game state 12 (the JP title screen) - real 1-arg
  * signature (s32 elapsedFrames), also used directly as this loop's own trip
  * count (once per elapsed frame): advances the state blob's own +0xc timer by
  * a fixed per-frame rate, wrapping it past a threshold; then, once per loop
  * iteration, advances a wraparound counter (+8, wraps at 0x780), refreshes
- * the pad status (UpdatePadSystem/g_padStatus) on the first iteration only,
- * and dispatches through a real 6-entry function-pointer table
+ * the pad status (UpdatePadSystem/g_padStatus) on every iteration after the
+ * first, and dispatches through a real 6-entry function-pointer table
  * (g_jpTitlePhaseHandlers, indexed by the blob's own +0 sub-state byte) - on
  * a real state change, updates +0/+1/+2 (new/old state + a reset byte) and
  * calls UpdateActiveWidgetRecords/UpdateActivePadTriggerPopupRecords with
@@ -323,20 +323,19 @@ void UpdateJpTitleState(s32 elapsedFrames) {
     for (i = 0; i < elapsedFrames; i++) {
         s32 newState;
 
-        blob->wrapCounter += 1;
-        if (blob->wrapCounter >= 0x780) {
+        if (++blob->wrapCounter >= 0x780) {
             blob->wrapCounter = 0;
         }
 
-        if (i == 0) {
+        if (i > 0) {
             g_padStatus = UpdatePadSystem(0);
         }
 
         newState = g_jpTitlePhaseHandlers[blob->phase](blob, g_padStatus, 1.0f / 30.0f);
         if (newState >= 0 && newState != blob->phase) {
             blob->prevPhase = blob->phase;
-            blob->step = 0;
             blob->phase = (u8) newState;
+            blob->step = 0;
         }
 
         UpdateActiveWidgetRecords((s32) g_padStatus->trg, (1.0f / 30.0f));
