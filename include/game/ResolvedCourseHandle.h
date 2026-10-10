@@ -7,9 +7,8 @@
 #include "game/RenderPipeline.h"
 
 /* Per-course "spawn template" record - the shared record type consumed by
- * ResolvedCourseHandle's own `templates` array (+0x180). Confirmed via 3
- * independent per-template spawn loops that all read the SAME 7 sub-fields
- * the SAME way (WorldHubStateInit's carousel-planet spawn loop,
+ * ResolvedCourseHandle's own `templates` array (+0x180). Read the same
+ * way by 3 per-template spawn loops (WorldHubStateInit's carousel-planet spawn loop,
  * LevelStateAttractMode's, LevelStateStrokePlay's scene-entity
  * spawn loops, and ResultsState's character-scene loop, which only
  * consumes the position/angle sub-fields):
@@ -62,8 +61,7 @@ typedef Vec CourseZoneRecord;
  * Results screen, and a wide swath of the aim/turn dispatch-table
  * cluster (UpdateChampionSwingPhase and 10 siblings) that all forward its own
  * `courseEventId` field straight through), not just the course-select
- * carousel screen itself. 18 consuming files total, confirmed via a full
- * project-wide grep-and-inspect audit (2026-09-12).
+ * carousel screen itself. 18 consuming files in total.
  *
  * Field-by-field:
  *  - field50: an `s16` gated `>= 0` and, if so, forwarded verbatim as the

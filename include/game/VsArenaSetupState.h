@@ -73,29 +73,18 @@ typedef struct VsArenaSetupState {
                             * GET READY for players 0-3 respectively (one player's turn per
                             * state value), 10 = all done.
                             *
-                            * CORRECTED 2026-09-18 (was "transition to gameplay"): case 10's own
-                            * real body (UpdateVsArenaSetupState) stores
-                            * `g_nextGameStateIndex = GAME_STATE_PLANET_SELECT` (14), NOT a
-                            * direct-to-gameplay transition and NOT GAME_STATE_HOLE_PREVIEW (19,
-                            * this state's own documented "cancel" target from case 0). This is a
-                            * genuinely new, unresolved wrinkle: GameState.h's own
-                            * GAME_STATE_PLANET_SELECT (14) entry describes that screen as
-                            * Champion mode's own single-player character picker, and its own
-                            * decompiled source (PlanetSelectState) has no read of any
-                            * VS/mode flag gating a skip of its own pick UI - yet here is a
-                            * confirmed call site storing literal 14 from state 20
-                            * (VS_ARENA)'s own "GET READY all done" case, alongside
-                            * UpdateVsSetupWizard's own 2 stores of the same literal 14
-                            * (its state 5's "someone still unassigned" bail, a different trigger).
-                            * Whether the player actually sees Champion's character-select screen
-                            * again after finishing a VS Mode per-hole re-setup, whether case 10 is
-                            * rare/unreachable in normal play, or whether PlanetSelectState has
-                            * an un-modeled early-out this project hasn't decompiled yet, is NOT
-                            * resolved - flagged as an open lead, not guessed at. No exhaustive
-                            * project-wide scan for every other literal-14 store site was performed
-                            * this pass (unlike the literal-19/20 scans already documented in
-                            * UpdateVsSetupWizard), so this may not be the only
-                            * other real entry point into state 14. */
+                            * case 10's body (UpdateVsArenaSetupState) stores
+                            * `g_nextGameStateIndex = GAME_STATE_PLANET_SELECT` (14), not a
+                            * direct-to-gameplay transition and not GAME_STATE_HOLE_PREVIEW (19,
+                            * this state's "cancel" target from case 0). GameState.h describes
+                            * GAME_STATE_PLANET_SELECT (14) as Champion mode's single-player
+                            * character picker, and PlanetSelectState reads no VS/mode flag
+                            * that skips its pick UI, yet this call site stores literal 14 from
+                            * state 20 (VS_ARENA)'s "GET READY all done" case, alongside
+                            * UpdateVsSetupWizard's 2 stores of the same literal (its state 5's
+                            * "someone still unassigned" bail). Whether the player sees the
+                            * character-select screen again after a VS Mode per-hole re-setup
+                            * is unresolved. */
     u8 menuInputLocked;   /* 0x56: "menu input locked" flag, recomputed from the held-bits each state */
     s8 charPickTurn;      /* 0x57: which joined-player slot (index into playerPadSlot[]) is
                             * currently picking a character (states 3/4) */
@@ -143,16 +132,13 @@ typedef struct VsArenaSetupState {
     u8 unk90;             /* 0x90 */
     u8 unk91;             /* 0x91 */
     u8 unk92[4];          /* 0x92: per-player ENTRY-row animation-phase byte, paired with
-                            * unkA0's own per-slot idle timer. CORRECTED 2026-09-18 (was
-                            * wrongly described as a boolean "seated" flag - real usage in
-                            * UpdateVsArenaSetupState's own ENTRY tail contradicts that: values
-                            * seen are 0 (idle default, randomly rolls to 1 or 2 on timeout), 1/2
-                            * (2 idle-blink variants, decay back to 0 via the switch's `default`
-                            * case), 3 (cursor is on this slot - the ONLY value that pauses the
-                            * idle timer, see the `!= 3` decay guard), 4 (just cycled this
-                            * slot's controller/COM assignment - a brief flash that decays back
-                            * to 3). A real small per-slot animation state machine, not a
-                            * boolean. */
+                            * unkA0's own per-slot idle timer. Values: 0 (idle default,
+                            * randomly rolls to 1 or 2 on timeout), 1/2 (2 idle-blink variants,
+                            * decay back to 0 via the switch's `default` case), 3 (cursor is on
+                            * this slot - the only value that pauses the idle timer, see the
+                            * `!= 3` decay guard), 4 (just cycled this slot's controller/COM
+                            * assignment - a brief flash that decays back to 3). A small
+                            * per-slot animation state machine, not a boolean. */
     u8 pad96[0x98 - 0x96];
     f32 unk98;            /* 0x98: idle-animation timer */
     f32 unk9C;            /* 0x9C: idle-animation timer */

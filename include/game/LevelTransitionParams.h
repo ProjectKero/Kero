@@ -127,8 +127,7 @@ typedef struct {
  * InitVsSetupState, and both branches of
  * AdvanceHolePreviewPendingAction.
  *
- * Every field below is confirmed via a full project-wide audit
- * (2026-09-12) of every file that reads/writes a `g_levelTransitionParams`
+ * Fields, from every file that reads/writes a `g_levelTransitionParams`
  * byte offset directly:
  *  - exitReason: the level-exit "reason" code read back by
  *    ExitLevelState (`== 7` selects a simplified copy-out path),

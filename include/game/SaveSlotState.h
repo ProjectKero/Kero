@@ -174,7 +174,7 @@ typedef struct SaveDataBuffer {
  * SaveSlotPhaseReadSaveFile). So this pointer's real identity is "the active player's
  * current save-slot record" - a general player-profile/progress block,
  * NOT anything sound-specific. It genuinely DOES hold a handful of
- * sound-related fields (this session's own +0x3E flags word, +0xB6/+0xB7/
+ * sound-related fields (the +0x3E flags word, +0xB6/+0xB7/
  * +0xC8 bgmVolume/seVolume/controllerType - see game/GameSettings.h),
  * because those are Options-screen settings that get saved per save-file
  * alongside everything else here - but sound settings are only one of
@@ -229,7 +229,7 @@ typedef struct SaveDataBuffer {
  *   +0x78 (now a named field, `playSeconds` below): s32 "seconds played"
  *     counter, ticked once per real second while a second global alias
  *     (g_playTimeSaveSlot, see MainLoop's own extern comment) is non-NULL.
- *     CONFIRMED as the real source of the save-slot-select screen's own
+ *     The source of the save-slot-select screen's own
  *     "Play Time" HH:MM readout by SaveSlotSelectDraw's
  *     DrawSaveSlotBox (`playSeconds/3600` hours : `(playSeconds/60)%60`
  *     minutes, via sprintf format "%3d:%02d", kStr3d02d).
@@ -282,7 +282,7 @@ typedef struct SaveDataBuffer {
  * Shop-side code reads them, so they may back some other (non-Shop)
  * on-screen counter not yet located.
  *
- * CONFIRMED (2026-09): +0x32 is a 50-bit (7-byte, ceil(50/8)) "Bottle Cap"
+ * +0x32 is a 50-bit (7-byte, ceil(50/8)) "Bottle Cap"
  * collectible-unlock bitmask, one bit per Bottle Cap ID (0-based, IDs
  * 0-49 = in-game "#1".."#50" - see game/sweep_data/sweep_data_8024B138.c's
  * top comment for the full identity list and cross-referenced gallery-
@@ -290,8 +290,7 @@ typedef struct SaveDataBuffer {
  * Tested by KeroNatives_80026A30's
  * OpTestBottleCapUnlocked (g_keroNatives entry 429) and the
  * real Bottle Cap gallery screen itself (BottleCapState's
- * InitBottleCapState + DrawBottleCapGalleryPanel, landed
- * 2026-09-05 as a NonMatching first-cut); set by that
+ * InitBottleCapState + DrawBottleCapGalleryPanel); set by that
  * same file's OpUnlockBottleCap (entry 427, the real
  * game-wide "unlock cap N" trigger - purely dispatch-table/actor-event-
  * script driven, zero direct .text callers); cleared by

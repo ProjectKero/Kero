@@ -16,9 +16,7 @@
  * different array (0x24-byte stride, +0x14 field offset) - the message
  * texture cache indexed via `&g_renderState+0x1168` (see MessageTextureCache/
  * BindTextRenderState/FlushMessageTextureCacheEntry.c, all of which
- * previously called this as an opaque extern). Confirmed via retail disasm
- * (build/GKREB2/asm/auto_01_8012D4A0_text.s) and byte-diffed IDENTICAL
- * against retail (rawdiff, 2026-09-22).
+ * previously called this as an opaque extern).
  */
 DrawItemList *GetTextureCacheSlot(TexBindingCache *cache, s32 index) {
     return &cache->entries[index];

@@ -17,10 +17,7 @@
  * OSInitThreadQueue+OSCreateAlarm per card slot at the same struct offsets
  * 0x8c/0xe0, then __CARDSetDiskID(OSPhysicalToCached(0)), then
  * OSRegisterResetFunction) - was fn_800E3650, real address 0x800E3650.
- * Independently landed 2026-09-10 (dolphin/card/CARDBios.c's own body,
- * NonMatching - see that function's own doc comment for the 1-instruction
- * residual); referenced here by real name/address only - declared via
- * dolphin/card.h (above), not a local extern. */
+ * Defined in dolphin/card/CARDBios.c; declared via dolphin/card.h. */
 
 /* InitPadSystem: landed true, see GameSystem_2. The `4` GameInit
  * passes here is dead: the incoming r3 is overwritten immediately and never

@@ -46,9 +46,8 @@ typedef struct {
  * offset (confirmed via DrawHolePreviewModeSelector,
  * DrawBottleCapGalleryPanel, UpdateHolePreviewState,
  * ScorecardStateUpdate, DrawAttractModeThrowMarkerBoard) and each slot's own
- * real string content (read directly from the retail DOL, 2026-09-11 -
- * dtk's own generic `void*` guess undersold it, every one of the 24 is a
- * genuine string) show 24 mostly-unrelated UI strings sharing one
+ * real string content (read directly from the retail DOL - every one
+ * of the 24 is a string) show 24 mostly-unrelated UI strings sharing one
  * language-selected table for compactness - Options-menu descriptions,
  * VS-mode ruleset blurbs, inventory messages - alongside 2 small real
  * runs (a 5-entry item action-kind prompt selected by `kind` 0-4, and a

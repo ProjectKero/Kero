@@ -233,14 +233,10 @@ void InitJpTitleState(void) {
 
 /* Real 1-arg signature confirmed via this call site (called with the
  * state's own +0x10 field); not yet independently landed. */
-/* Real 0-arg signature CONFIRMED (2026-09-11 correction, superseding
- * this comment's own earlier "1-arg, r3=state" guess): retail disasm shows
- * the branch target for the guarding `if` lands directly on `bl
- * FreeAllWidgetRecords` with no register load anywhere before either this
- * call or the following `bl ReleaseAllPadTriggerPopupRecords` - genuinely
- * 0-arg, not a coincidental r3=state carryover from the preceding `stw`.
- * Matches ExitSaveScreenState's own already-corrected declaration for the
- * same 2 functions. */
+/* 0-arg: the branch target for the guarding `if` lands directly on
+ * `bl FreeAllWidgetRecords` with no register load before either this call
+ * or the following `bl ReleaseAllPadTriggerPopupRecords`. Matches
+ * ExitSaveScreenState's declaration for the same 2 functions. */
 
 /**
  * @note Address: 0x80082CAC

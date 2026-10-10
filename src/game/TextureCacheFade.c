@@ -89,27 +89,12 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
  * dereference each time it's used as a pointer (never cached in a
  * local).
  *
- * REAL SIGNATURE IS 4-ARG, not 3 - resolved 2026-09-18 after
- * cross-referencing all 11 real callers (previously only
- * game/Message.c's FlushTextRingSegment1/FlushTextRingSegment2 were
- * checked, both of which never touch r3 at all - their own `entry`
- * parameter forwards straight through unmodified, exactly the
- * "hidden register forward" idiom already established for ArcSinPoly's
- * float case, just via an integer register here). `size` (r5) is a
- * real value every one of the 11 callers computes and passes, but this
- * function's own body never reads it - a genuine wider-caller/
- * narrower-callee dead argument, not evidence of a 3-arg ABI. The previously-tried "dummy 3rd
- * parameter to shift flags into r6" fix was on the right track but
- * incomplete (didn't also fix FlushTextRingSegment1/2's own dropped
- * `entry` forward) - see that function's own updated comment. Fixing
- * this closed FlushTextRingSegment1/2 to TRUE 100% each (the old "6/14,
- * register-number-shift-by-one tie-break" framing was entirely caused
- * by the dropped argument, not a real register-allocation plateau).
- * Also fixed the final 4-store block's own `entry->0x20` field to
- * re-fetch fresh before each store instead of caching in a local
- * (matches the SAME re-fetch convention this file's first usage block
- * already followed) - closed a length mismatch this signature fix
- * exposed.
+ * Four-argument signature, per all 11 real callers. `size` (r5) is computed
+ * and passed by every one of them but this function's body never reads it - a
+ * wider-caller/narrower-callee dead argument. `entry` (r3) is forwarded
+ * unmodified by FlushTextRingSegment1/2 (see their comments). The final
+ * 4-store block re-fetches `entry->0x20` before each store instead of
+ * caching it in a local, as the file's first usage block does.
  */
 void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
     RenderState *rs;

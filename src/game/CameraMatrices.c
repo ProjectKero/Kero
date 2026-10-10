@@ -280,10 +280,9 @@ void *RotZToMtx44(Mtx44 dst, f32 angle) {
     return dst;
 }
 
-/* FUSED 2026-09-10: absorbed AxisAngleToMtx44 (AxisAngleToMtx44 +
- * InverseAffineMtx44 below) - real address ranges are exactly contiguous
- * (0x80141FA0-0x80142474-0x80142768), so this whole file, plus those 2
- * functions, were almost certainly one retail translation unit.. */
+/* AxisAngleToMtx44 and InverseAffineMtx44 below are address-contiguous
+ * (0x80141FA0-0x80142474-0x80142768) with this file, so they were one retail
+ * translation unit. */
 
 /**
  * @note Address: 0x80141FA0

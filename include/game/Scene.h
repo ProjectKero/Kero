@@ -244,16 +244,12 @@ typedef struct Scene {
     /* +0x14: head of a THIRD, DISTINCT `Actor *` linked list (own
      * `next`/`flags`/`shapeIndex`/`extentMin`/`extentMax`/`pos` fields all
      * confirmed via full instruction cross-check), separate from field0x18
-     * below - walked by both FindSurfacesAboveAndBelow (landed 2026-09-17, once
-     * field0x18's own list is exhausted) and FindFirstGroundHit (a
-     * point-vs-footprint/height-band classifier). An earlier pass had
-     * mistyped this as a plain `s32 field0x14`; its only other real use,
-     * LoadStateScene's own per-course/state loader, just zeroes it
-     * alongside field0x18/spawnQueueBHead/spawnQueueAHead at load time
-     * (harmless for a null pointer either way), so the scalar-vs-pointer
-     * distinction never showed up there. Real purpose of the node LIST
-     * itself (who links onto it) still unconfirmed - only the shape of
-     * its own nodes is. */
+     * below - walked by both FindSurfacesAboveAndBelow (once field0x18's own
+     * list is exhausted) and FindFirstGroundHit (a point-vs-footprint/
+     * height-band classifier). LoadStateScene's per-course/state loader
+     * zeroes it alongside field0x18/spawnQueueBHead/spawnQueueAHead at load
+     * time. Who links onto the list is unconfirmed - only the shape of its
+     * nodes is. */
     Actor *field0x14;
     /* +0x18: head of a second `Actor *` list: DetachFlaggedSceneNodes
      * (game/Scene.c) moves flag-0x8 nodes here and flag-0x800 nodes onto

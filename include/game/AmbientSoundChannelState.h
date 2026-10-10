@@ -3,12 +3,9 @@
 
 #include <dolphin/types.h>
 
-/* RESOLVED 2026-09-04 (was previously flagged "not reconciled" in both
- * game/AmbientSoundChannel.c and game/AmbientSoundChannel_2.c): this is a
- * genuine array of 8 real per-hardware-sound-channel entries, stride 8
- * bytes (0x40 / 8 = 8, exact - no leftover bytes), NOT a single 3-flag-
- * byte struct. Confirmed via direct disasm of every landed function that
- * touches it:
+/* An array of 8 per-hardware-sound-channel entries, stride 8 bytes
+ * (0x40 / 8 = 8, exact), not a single 3-flag-byte struct. From disasm of
+ * every function that touches it:
  *
  *   - PlayAmbientTrack (retail 0x800CC690): `slwi r7,channel,3;
  *     add r30/r31, base, r7` - real index math is channel*8, applied to

@@ -36,9 +36,8 @@ typedef enum ScreenFadeOverlayEasing {
  * fill in GameBoot). The mechanism is SetScreenFadeOverlayThresholds ->
  * DrawScreenFadeOverlay -> LerpScreenFadeOverlay.
  *
- * Every field below is confirmed via a full project-wide audit (2026-09-12)
- * of every file that reads/writes a `g_screenFadeOverlay` byte offset -
- * no other offset is ever accessed anywhere in the project:
+ * Fields, from every file that reads/writes a `g_screenFadeOverlay` byte
+ * offset (no other offset is accessed anywhere in the project):
  *  - kind: mode/active-kind byte, real values in ScreenFadeOverlayKind above.
  *    Set by SetScreenFadeOverlayThresholds's own `kind` parameter (stored as
  *    `(s8) kind`); checked via `!= 0` (active) / `== 1` (specific mode) by

@@ -191,50 +191,28 @@ f32 g_attractShakeX = 1.0f;
  * register, activePad NULL when no pad slot is assigned) - NOT champion's
  * 4-arg `(ctx, activePad, table, dt)` shape.
  *
- * RESOLVED 2026-09-05: ground-truth disasm of all 10 real targets
- * (SetupBallisticPowerTurnState/800966BC/80096540/80095BFC/80095B94/80095194/80094F40/
- * 80069BE0/TryClaimFlaggedSlot2/80094BFC, defined at the top of this
- * file) answers the
- * standing "does real hole-by-hole scoring hide here" question: NO. This
- * is the SAME generic per-"kind" claim/aim/resolve mini state machine
- * already independently found elsewhere in this codebase (the
- * `g_strokePlayPhaseHandlers`/`g_resultsCostumes` table family, confirmed shared with
- * Champion mode's own per-item dispatch) - slot 8 (the already-landed
- * `TryClaimFlaggedSlot2`) is the generic "claim this target" step;
- * slot 7 (real name `UpdateSuddenDeathThrowResult`, was `fn_80069BE0`,
- * by far the largest entry at 0x1494 bytes - see game/
- * UpdateSuddenDeathThrowResult's own top comment for the full
- * writeup) computes a per-throw outcome/proximity code (4-17, read from
- * the active player's own throw-record array, NOT a character selector)
- * and picks one of only 4 shared SFX ids via 2 identical internal jump
- * tables - real per-throw feedback, not a match-level win check. The
- * actual on-screen CAPTION text is not composed there either: its own
- * `UseStockedItem` callee just re-points the live caption Actor at one of 14
- * pre-existing, pre-composed per-outcome caption Actors
- * (`g_actorTable[code+0x12A]`) - the literal caption strings could not be
- * recovered from static analysis alone (see UseStockedItem's own comment
- * for the full mechanism and why). Slot 9 (0x80094BFC) waits for the
- * throw to land then picks the next per-kind table via the shared
- * `g_attractZoneEntries` row/col remap; slot 4 (0x80095B94) re-invokes
- * `StartNewGameSetup` and on failure sets the real global transition bits
- * (`g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`, `g_nextGameStateIndex = GAME_STATE_FRONT_END`)
- * to bail back to the loading screen - the mechanism that lets this
- * "preview" scene auto-cycle to another random course with zero player
- * input, reinforcing the "skippable bumper screen" conclusion in
- * include/game/GameState.h's own enum comment rather than undermining it.
- * No per-player win counter, no "first to N" comparison, and no call into
- * the results/scorecard states was found in any of the 10 entries.
- * UPDATED (stale-claim fix): 7 of the other 8 slots (0/SetupBallisticPowerTurnState,
- * 1/SetupAimTurnState, 2/UpdateAttractModePowerPhase, 3/DispatchAttractModeAimReaction, 4/UpdateAttractModeRetryPhase,
- * 5/UpdateAttractModeDialogPhase, 6/UpdateAttractModeCameraPhase) already have real, independently
- * decompiled `.c` files with their own detailed per-function writeups
- * (generic per-"kind" aim/throw-setup mechanics, per this table family's
- * shared shape) - only slot 9 (0x80094BFC) is still a genuinely raw,
- * undecompiled `fn_`-addressed gap. None of those 7 have an independently
- * confirmed semantic ROLE distinguishing them from their siblings (which
- * "kind" each represents), so they're kept `fn_`-addressed rather than
- * guessed - out of scope for the question this investigation was
- * answering, matching this table family's existing documented convention.
+ * This is the generic per-"kind" claim/aim/resolve mini state machine shared
+ * with the `g_strokePlayPhaseHandlers`/`g_resultsCostumes` table family and
+ * Champion mode's per-item dispatch; no hole-by-hole scoring happens here.
+ * Slot 8 (`TryClaimFlaggedSlot2`) is the generic "claim this target" step.
+ * Slot 7 (`UpdateSuddenDeathThrowResult`, the largest entry at 0x1494 bytes)
+ * computes a per-throw outcome/proximity code (4-17, read from the active
+ * player's throw-record array) and picks one of 4 shared SFX ids via 2
+ * identical jump tables; its `UseStockedItem` callee re-points the live
+ * caption Actor at one of 14 pre-composed per-outcome caption Actors
+ * (`g_actorTable[code+0x12A]`). Slot 9 (0x80094BFC) waits for the throw to
+ * land, then picks the next per-kind table via the shared
+ * `g_attractZoneEntries` row/col remap. Slot 4 (0x80095B94) re-invokes
+ * `StartNewGameSetup` and on failure sets the global transition bits
+ * (`g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`,
+ * `g_nextGameStateIndex = GAME_STATE_FRONT_END`), which is how the scene
+ * auto-cycles to another random course with no player input. None of the 10
+ * entries keeps a per-player win counter or calls into the results/scorecard
+ * states. Slots 0-6 (SetupBallisticPowerTurnState, SetupAimTurnState,
+ * UpdateAttractModePowerPhase, DispatchAttractModeAimReaction,
+ * UpdateAttractModeRetryPhase, UpdateAttractModeDialogPhase,
+ * UpdateAttractModeCameraPhase) have their own files; slot 9 is still
+ * `fn_`-addressed.
  *
  * `AttractSubstate` below names `g_levelData[0]`'s own 0-9 slot index per
  * this project's BootStage precedent (include/game/GameBoot.h): the 4 slots
@@ -441,9 +419,9 @@ s32 StartNewGameSetup(void) {
  *    `g_attractCharacterPicks[g_levelTransitionParams[finisherIndex+4]]` to a
  *    `g_sfxBanks` entry and loads it via `LoadAndPlayAmbientTrackFromDvd`
  *    unless `FindAmbientTrackChannel` finds it loaded - not present in Champion's own
- *    init at all. CONFIRMED 2026-09-10: in this state's
- *    only real caller chain (`StartNewGameSetup`, see NewGameSetup's
- *    own top comment), `g_levelTransitionParams[4]` was never set by a real
+ *    init at all. In this state's only real caller chain
+ *    (`StartNewGameSetup`, see NewGameSetup's own top comment),
+ *    `g_levelTransitionParams[4]` is never set by a real
  *    character-select screen - it holds a randomly-seeded "starting hole"
  *    value reused as a character index instead, explaining the "random-
  *    looking" attract-mode character the user remembers.
@@ -797,23 +775,14 @@ void ExitLevelStateAttractMode(void) {
  * `g_attractShakeX` pair), bound to the texture of the render slot's
  * shape (its first primitive's).
  *
- * CONFIRMED 2026-09-10: this quad IS the pulsing "DEMO" watermark the user
- * remembers seeing in-game (see include/game/GameState.h's own updated
- * enum comment for the full behavioral writeup). 3 independent lines of
- * evidence: it has NO Champion-mode equivalent; its pulsing half-size
- * below (`shake`) is computed as `1.0f - shakeScale * fabsf(oscillator)`
- * every frame, exactly the `base + constant*abs(sin(timer))` pulse shape
- * the user independently described BEFORE being told this formula; and its
- * fixed screen position, reconstructed from the real retail float
- * constants (150/370 center, 32/128 max pulse half-extents), works out to screen X~22-278 and
- * Y~338-402 (assuming 640x480 - roughly the left 3-43% across, 70-84% down)
- * - the user independently confirmed (before being told these numbers)
- * that the watermark sits "on the left side of the screen near the
- * bottom", an exact match. The bound texture's own pixel content still
- * can't be read from static analysis (DVD asset data), so the literal
- * "DEMO" text itself remains unverified pixel-for-pixel, but the draw
- * mechanism/position/pulse match is conclusive enough to treat this as
- * closed rather than a candidate.
+ * This quad is the pulsing "DEMO" watermark: it has no Champion-mode
+ * equivalent, its pulsing half-size (`shake`) is
+ * `1.0f - shakeScale * fabsf(oscillator)` every frame (a
+ * `base + constant*abs(sin(timer))` pulse), and its fixed screen position,
+ * from the retail float constants (150/370 center, 32/128 max pulse
+ * half-extents), works out to screen X~22-278 and Y~338-402 at 640x480 -
+ * the left side of the screen near the bottom. The bound texture's own
+ * pixel content is DVD asset data and has not been read.
  *
  * `0.1f`/`0.3f`/`1.0f` are hoisted into local variables
  * (`accumStep`/`shakeScale`/`kOne`) read once at function entry: retail
@@ -906,21 +875,15 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
         /* The SinPoly result feeds a real
          * scalar "shake" computation (`kOne - shakeScale *
-         * fabsf(result)`) stored into both `g_attractShakeX`/`g_attractShakeY` -
-         * confirmed via disasm (`ps_abs`/`fnmsubs` on the scalar return,
-         * NOT the paired-single quantize-store class this project usually
-         * hand-transcribes as an asm island; plain C reproduces it here).
+         * fabsf(result)`) stored into both `g_attractShakeX`/`g_attractShakeY`
+         * (`ps_abs`/`fnmsubs` on the scalar return; plain C reproduces it).
          * This SAME pair directly drives the pulsing quad drawn near the
-         * end of this function (CONFIRMED 2026-09-10 to be the "DEMO"
-         * watermark - see this file's own top comment) via
+         * end of this function (the "DEMO" watermark - see this
+         * file's own top comment) via
          * `dx = 32.0f * g_attractShakeX;
          * dy = 128.0f * g_attractShakeY;` - i.e. `shake` here is the
          * literal per-frame pulse scale, `base - constant*abs(sin(timer))`
-         * shaped, matching the user's own independently-observed pulse
-         * formula. Kept the name "shake" (matches the disasm idiom and an
-         * older, still-plausible theory that this same pair also feeds a
-         * screen-shake effect elsewhere) rather than renaming to a
-         * DEMO-specific name pending texture-content confirmation. */
+         * shaped. The name "shake" matches the disasm idiom. */
         {
             f32 result = fabsf(SinPoly(g_attractModeTime));
             f32 shake = kOne - shakeScale * result;
@@ -1048,10 +1011,9 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     }
 
     {
-        /* CONFIRMED (2026-09-10) to be the pulsing "DEMO" watermark - see
-         * this function's own top comment for the position/pulse-formula
-         * match. `slotRec`'s own real struct isn't confirmed; raw offset
-         * casts flagged honestly rather than guessed field names.
+        /* The pulsing "DEMO" watermark - see this function's own top
+         * comment for the position/pulse-formula match. `slotRec` is
+         * accessed through raw offset casts.
          *
          * NOTE the `entry` computation below takes the ADDRESS of
          * g_scene's own shapeTable FIELD (`&...->shapeTable`, i.e.

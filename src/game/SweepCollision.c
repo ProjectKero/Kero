@@ -1610,12 +1610,9 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  *     `*other` on commit (feeding the NEXT retry's `+0x34...` reseed)
  *
  * Nodes with EITHER flag bit 0x8 or 0x400000 set are skipped outright
- * (CORRECTED - retail disasm's `and.`+`bne` branches away to the loop's
- * advance-to-next-node tail on a NONZERO AND result; an earlier pass had this
- * inverted before the outer retry loop above was known about, which is what
- * actually explains it: 0x400000 marks "already won an earlier retry pass",
- * so a real node must be excluded from being re-tested on a later pass, not
- * required to already carry it). Remaining nodes are dispatched 3 ways by
+ * (`and.`+`bne` branches to the loop's advance-to-next-node tail on a
+ * nonzero AND result; 0x400000 marks "already won an earlier retry pass", so a
+ * node is excluded from being re-tested on a later pass). Remaining nodes are dispatched 3 ways by
  * their own flags (matching this cluster's other flag/type conventions):
  *   - bit 0x80 set: a face/polygon candidate. Resolves its face-list via
  *     the same `g_scene->0x4c[node->0x14+1]` table-entry trick as
@@ -1730,16 +1727,12 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
         Actor *node = (Actor *) list;
         u32 flags = node->flags;
 
-        /* CORRECTED - a real logic-inversion bug, not a tie-break: ground-
-         * truth disasm's `and.`+`bne` (branches to the loop's advance-to-
-         * next-node tail when the AND result is NONZERO) skips a node
-         * when EITHER bit is SET, not when both are clear as the previous
-         * `if (!(flags & mask))` form claimed. Makes sense once the outer
-         * retry loop (this function's own doc comment) is accounted for:
-         * 0x400000 is the same "already won a previous retry pass" mark
-         * this function itself sets on commit, so a real node that won
-         * pass N must be skipped on pass N+1 rather than re-tested against
-         * the (now moved) `other` position. */
+        /* `and.`+`bne` branches to the loop's advance-to-next-node tail when
+         * the AND result is nonzero, so a node is skipped when either bit is
+         * set. 0x400000 is the "already won a previous retry pass" mark this
+         * function sets on commit, so a node that won pass N is skipped on
+         * pass N+1 rather than re-tested against the (now moved) `other`
+         * position. */
         if (flags & skipMask) {
             continue;
         }
@@ -2089,15 +2082,9 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
  * 2. Looks up `self`'s shape (`g_scene->shapeTable->entries[self->
  *    shapeIndex].shape`) and tests the ground-plane
  *    (Y=0) delta from `self` to `other`'s current position against it via
- *    the now-landed ComputeDistanceHelpers's ComputeXZDistance,
- *    compared directly against the shape's own radius field
- *    (`shape->radius`) plus `farg0` (`threshold`) at THIS call site -
- *    CORRECTED a real bug found while landing that dependency: an earlier
- *    pass's guess had passed the shape as a 2nd argument (as if the
- *    radius gating happened INSIDE the callee); ground-truth disasm of
- *    ComputeXZDistance's own body proves it's a real 1-arg pure length
- *    function (r4 never read) - the radius comparison has always
- *    genuinely happened here, at the call site, not inside the callee.
+ *    ComputeDistanceHelpers's ComputeXZDistance (a 1-arg pure length
+ *    function; r4 is never read), compared at this call site against the
+ *    shape's own radius field (`shape->radius`) plus `farg0` (`threshold`).
  * 3. If `canStepUp` is set and `self`'s flags have bit 0x100 (a "steppable"
  *    flag, matching the same bit tested by other functions in this
  *    cluster), and `other` is close enough to `self`'s top to step onto
@@ -2609,31 +2596,17 @@ s32 TestSweepVsFacePlaneAndPolygonAlt(SweepQueryContext *ctx, u16 *face, Vec *ve
  * into `ctx->delta` - the same real `SweepQueryContext` (see
  * include/game/SweepQueryContext.h) every other consumer in this
  * cluster shares; `a` here is built the same way by an as-yet-
- * unidentified caller. Matching (verified via elfutil.py rawdiff: obj vs
- * src IDENTICAL) - converting the raw offset casts to real
- * `SweepQueryContext*` field access reproduces the exact same bytes,
- * confirmed 2026-09-19, PROVIDED the parameter itself is retyped
- * directly (`SweepQueryContext *ctx`) rather than kept as `void*` with a
- * separate `u8*` alias local - the alias costs a real extra `mr`
- * register copy retail doesn't have (see the register-tiebreak skill's
- * own parameter-vs-local retype lever). Fixed 2026-09-04 from a genuine 36-diff/4-byte-short
- * residual (target 264 bytes, base 260) via two real source-shape
- * changes, not a register-tie-break perturbation: (1) `faceNormal`/`face` are
- * computed from one shared `tmp = vertices + vertexCount` temporary
- * (`faceNormal = tmp; face = tmp + normalCount;`) instead of `face` being
- * computed from `faceNormal` directly - retail keeps the pre-`faceNormal` sum
- * alive in its own register and copies it into `faceNormal`'s register with an extra `mr`,
- * which is exactly the missing instruction/4 bytes; (2) the loop is a
- * `while` with `i++` written as its own statement between `faceNormal++`
- * and `face += ...` (not a `for`'s implicit increment), matching
- * retail's real relative order of those two independent updates.
- * Once the codegen shape matched, the remaining register-permutation
- * diffs (shape/i/face/faceNormal all sharing r26-r30 in a different order)
- * resolved by reordering the local declarations to `faceNormal, face,
- * vertices, i` - MWCC assigns saved registers r26-r31 by first-use scan
- * order over that list, and this ordering happens to reproduce retail's
- * exact assignment (vertices=r28 was already stable across every
- * permutation tried; shape/i/face/faceNormal were not).
+ * unidentified caller. `ctx` is typed `SweepQueryContext *` directly: keeping
+ * it as `void*` with a separate `u8*` alias local costs an extra `mr` copy
+ * retail doesn't have. `faceNormal`/`face` are computed from one shared
+ * `tmp = vertices + vertexCount` temporary (`faceNormal = tmp; face = tmp +
+ * normalCount;`): retail keeps the pre-`faceNormal` sum in its own register
+ * and copies it into `faceNormal`'s register with an extra `mr`. The loop is
+ * a `while` with `i++` as its own statement between `faceNormal++` and
+ * `face += ...`, matching retail's relative order of those updates. The local
+ * declaration order `faceNormal, face, vertices, i` reproduces retail's
+ * register assignment (MWCC assigns saved registers r26-r31 by first-use scan
+ * order over that list).
  */
 s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *b, ShapeRecord *shape) {
     Vec *faceNormal;

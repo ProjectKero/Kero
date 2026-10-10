@@ -17,25 +17,16 @@
 DvdStreamStatusCallback g_dvdStreamStatusCallback;
 u8 g_streamBufferMask;
 
-/* TRUE 100% (raw_bytes_match: IDENTICAL). Landed via 3 stacked real fixes
- * on top of the 2026-09-04 DVDReadAsyncPrio 6th-arg/offset-reuse fix:
- * (1) single-trailing-return restructure - retail funnels every non-error
- * exit through ONE shared tail (`mr r3, r30` + epilogue), not a separate
- * `return total;` at each early-out, so the early-outs became nested
- * `if (total < size) { ... if (remaining > 0) { ... } }` guards instead;
- * (2) a genuine logic gap - on a negative DVD status, retail returns the
- * raw status code directly (`if (status < 0) return status;`), not
- * `total`; the update-and-fold-into-total step only runs for status >= 0;
- * (3) the sync/async branch selects on `!g_useAsyncDvdRead` (see its own
- * extern comment above for the confirmed polarity) - fixed via
- * `if (!g_useAsyncDvdRead)`;
- * (4) the async status-polling loop's DVD_STATE_END check needed an
- * if/else shape (`if (status != DVD_STATE_END) { ...range-check... } else
- * { status = remaining; break; }`, not a leading `if (status ==
- * DVD_STATE_END) { ...; break; }`) to match retail's block layout, and the
- * `status < 0 || status >= 0xC` OR needed splitting into 2 separate `if`s
- * to close the final 2-word branch-polarity diff (register-tiebreak
- * playbook's positive-condition-nesting/OR-split lever). */
+/* Every non-error exit funnels through one shared tail (`mr r3, r30` +
+ * epilogue) rather than a `return total;` at each early-out, so the
+ * early-outs are nested `if (total < size) { ... if (remaining > 0) { ... } }`
+ * guards. On a negative DVD status the raw status code is returned directly
+ * (`if (status < 0) return status;`); the update-and-fold-into-total step only
+ * runs for status >= 0. The sync/async branch selects on
+ * `!g_useAsyncDvdRead`. The async status-polling loop checks
+ * `status != DVD_STATE_END` as an if/else (`{ ...range-check... } else {
+ * status = remaining; break; }`), and `status < 0 || status >= 0xC` is split
+ * into 2 separate `if`s. */
 /**
  * @note Address: 0x8012E5A0
  * @note Size: 0x16C

@@ -36,7 +36,7 @@ typedef struct PlanetSelectSlot {
  * Only fields touched by Init/Update/Exit are named here; most of the
  * 0x230 bytes remain unconfirmed padding. */
 typedef struct PlanetSelectState {
-    u8 phase;      /* 0x00: dispatch index into the real 2-entry phase-handler table g_planetSelectPhaseHandlers (PlanetSelectPickPhase = phase 0, the main selection screen; PlanetSelectConfirmPhase = phase 1, the shared ScreenFadeOverlay "confirm and transition to GAME_STATE_NOW_LOADING" completion gate - both landed 2026-09-05, see their own comments) */
+    u8 phase;      /* 0x00: dispatch index into the real 2-entry phase-handler table g_planetSelectPhaseHandlers (PlanetSelectPickPhase = phase 0, the main selection screen; PlanetSelectConfirmPhase = phase 1, the shared ScreenFadeOverlay "confirm and transition to GAME_STATE_NOW_LOADING" completion gate - see their own comments) */
     u8 prevPhase;  /* 0x01: previous phase, latched whenever phase changes */
     u8 unk2;       /* 0x02: "first tick since a phase change" flag, cleared alongside phase/prevPhase on a phase change - each phase handler uses it to gate its own once-per-phase-entry setup (PlanetSelectPickPhase: allocate+configure the name/portrait widget; PlanetSelectConfirmPhase: kick off the shared ScreenFadeOverlay non-visual completion timer) */
     u8 pad3[8 - 3]; /* 0x03: unconfirmed */

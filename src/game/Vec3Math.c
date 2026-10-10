@@ -195,12 +195,10 @@ f32 ComputeDistance3D(register f32 *delta) {
  * rather than normalizing a vector in place. Gekko paired-single SIMD,
  * hand-transcribed from disasm.
  *
- * CORRECTED a stale doc-comment claim in OpDispatchLevelDataField (this
- * session, before landing): retail disasm confirms this does NOT add a "+1"
- * bias to the sum-of-squares - the `ps_sum0.` instruction's real semantics
- * (`frD.ps0 = frA.ps0 + frB.ps1`) discard the leftover `1.0*1.0` filler term
- * from the W=1 single-element `psq_l` load entirely. Plain unbiased XZ-plane
- * Euclidean distance.
+ * Retail does not add a "+1" bias to the sum-of-squares: the `ps_sum0.`
+ * instruction's semantics (`frD.ps0 = frA.ps0 + frB.ps1`) discard the leftover
+ * `1.0*1.0` filler term from the W=1 single-element `psq_l` load. Plain
+ * unbiased XZ-plane Euclidean distance.
  *
  * 4 of 8 real call sites in OpDispatchLevelDataField's own
  * "delta + distance helper" cluster (cases 9/12/15/27).

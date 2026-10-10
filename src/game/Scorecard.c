@@ -354,21 +354,15 @@ void InitScorecardState(void) {
     default: ctx->viewMode = 0; break;
     }
 
-    /* CORRECTED 2026-09-06: ground-truth disasm shows this whole block is
-     * fully unrolled straight-line code with `slot->courseHole` (the current
-     * hole index) re-read fresh before EVERY store, never cached into a
-     * local - the previous pass's `holeIndex`/`result` locals and the
-     * 2 `for(i<4)` loops were a logically-equivalent but structurally
-     * very different (and non-byte-matching) rewrite. The 3-way
-     * compare below is written as a direct if/else-if/else chain
-     * (not a ternary collapsed into a signed result) specifically so
-     * MWCC reuses ONE `cmplw` for both the `==` and the following `<=`
-     * test, matching retail's real single-comparison shape. Also,
-     * retail never materializes p0Hist/p1Hist as separate base
-     * pointers - every access is a fresh `g_levelTransitionParams[fixed
-     * offset]` (reset block) or `g_levelTransitionParams[slot->courseHole +
-     * fixed offset]` (comparison-result block, index computed fresh
-     * each time, not cached either) directly off the ONE shared array. */
+    /* Fully unrolled straight-line code with `slot->courseHole` (the current
+     * hole index) re-read before every store, never cached into a local. The
+     * 3-way compare below is a direct if/else-if/else chain (not a ternary
+     * collapsed into a signed result) so MWCC reuses one `cmplw` for both the
+     * `==` and the following `<=` test. Retail never materializes
+     * p0Hist/p1Hist as separate base pointers: every access is a fresh
+     * `g_levelTransitionParams[fixed offset]` (reset block) or
+     * `g_levelTransitionParams[slot->courseHole + fixed offset]`
+     * (comparison-result block) directly off the one shared array. */
     if (ctx->viewMode != 0) {
         SaveSlotData *slot = g_currentSaveSlot;
         u8 *snd = (u8 *) slot;

@@ -1115,19 +1115,14 @@ s32 CollectSweepHits(MotionSweep *sweep) {
  * @note Size: 0x468
  * @note Match: 92.01% (fuzzy)
  *
- * User-confirmed visual identity (2026-09-06): this draws the rainbow
- * shot-AIMING preview ribbon - visible only while actively aiming a shot,
- * and no longer rendered once the frog/ball is launched. This matches the
- * call-site gate at `*(ctx+4) & 0x40000000` (LevelStateUpdate.c:438 and
+ * Draws the rainbow shot-aiming preview ribbon, visible only while actively
+ * aiming a shot and not rendered once the frog/ball is launched. This matches
+ * the call-site gate at `*(ctx+4) & 0x40000000` (LevelStateUpdate.c:438 and
  * its StrokePlay/AttractMode siblings), which builds up the underlying
- * `trail` IndexedElementArray (ctx+0x480) frame-by-frame while set and
- * resets it to empty the instant it clears - i.e. that bit is very likely
- * "IsAiming", not "shot in flight" as an earlier draft of this comment
- * assumed. Where that bit actually gets set/cleared (which per-state
- * handler enters/exits the aiming sub-state) is NOT yet located - grep
- * for LevelPhaseHandler table entries touching `ctx + 4` for the
- * next lead. If confirmed, this function (and the ctx+4 field itself)
- * should be renamed accordingly instead of kept as DrawChampionAimRibbon.
+ * `trail` IndexedElementArray (ctx+0x480) frame-by-frame while set and resets
+ * it to empty the instant it clears - that bit is very likely "IsAiming".
+ * Where it is set/cleared (which per-state handler enters/exits the aiming
+ * sub-state) is not yet located.
  *
  * Champion mode's fading motion-trail RIBBON draw helper, called once per
  * frame from all 3 mode updates (LevelStateUpdate.c/LevelStateUpdateStrokePlay.c/

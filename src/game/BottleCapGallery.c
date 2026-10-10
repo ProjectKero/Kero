@@ -84,10 +84,9 @@ BottleCapGallery *g_bottleCapState;
  * own top comment for the full 50-entry identification writeup. Only
  * the first 2 fields (name/tagline) are read here. */
 
-/* real shape CONFIRMED 2026-09-11 via direct string-content reads, see
- * include/game/LanguageStringTables.h's own top comment - `itemGalleryHeaderPrompt`
- * ([12], "Select/OK/Return") is read here. Same table
- * ScorecardStateUpdate reads its own `modeDescription[2]` field from. */
+/* See include/game/LanguageStringTables.h: `itemGalleryHeaderPrompt` ([12],
+ * "Select/OK/Return") is read here. Same table ScorecardStateUpdate reads its
+ * `modeDescription[2]` field from. */
 
 
 /* -5.0f threshold shared with UpdateBottleCapGallery */

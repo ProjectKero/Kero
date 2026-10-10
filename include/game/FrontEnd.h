@@ -116,28 +116,16 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  * base-pointer table at .data:0x80169B4C, selected by the current language
  * returned from GetLanguage).
  *
- * CORRECTION 2026-09-05: an earlier pass of this same investigation
- * mis-identified `.text:0x8009AA44` (the single `bl` target at
- * .text:0x8009D6EC) as this Memory Card Manager widget's own "open"
- * function, based on its address falling immediately after
- * `sweep_8009AA3C.c`'s own table-entry-7 stub rather than on decompiled
- * content. Ground-truth decompile (SaveSlotSelectDraw's
- * DrawSaveSlotSelectScreen, formerly fn_8009AA44) shows this is
- * unrelated: it's the save-slot-select SCREEN's own draw routine, called
- * once per elapsed-frame batch by UpdateSaveSlotSelectState, and it
+ * `.text:0x8009AA44` (the single `bl` target at .text:0x8009D6EC) is not
+ * this Memory Card Manager widget's "open" function: it is the save-slot-select
+ * screen's own draw routine (SaveSlotSelectDraw's DrawSaveSlotSelectScreen),
+ * called once per elapsed-frame batch by UpdateSaveSlotSelectState, and it
  * never calls into the `MemoryCardConfigHandler` table or any of its 13
- * entries anywhere in its body. The real connection between
- * UpdateSaveSlotSelectState and the Memory Card Manager widget almost
- * certainly runs through UpdateSaveSlotSelectState's OWN separate
- * per-`phase`-byte dispatch table instead (`g_saveSlotSelectPhaseHandlers`, 18 real
- * `void*` entries - see include/game/SaveSlotSelectState.h's own top
- * comment) - not yet independently confirmed since neither
- * UpdateSaveSlotSelectState nor that table's own 18 callees are
- * decompiled yet. So the "ONLY direct caller found" claim below is now
- * retracted specifically for 0x8009AA44 (which is NOT a caller of this
- * widget at all); whether some OTHER, still-unfound caller reaches the
- * widget directly remains exactly as open a question as it was before this
- * correction.
+ * entries. The link between UpdateSaveSlotSelectState and the widget likely
+ * runs through UpdateSaveSlotSelectState's own per-`phase`-byte dispatch
+ * table (`g_saveSlotSelectPhaseHandlers`, 18 `void*` entries - see
+ * include/game/SaveSlotSelectState.h's top comment). No direct caller of the
+ * widget has been found.
  *
  * As far as this investigation could trace via both `bl`-caller
  * and raw-pointer-table scans - the "Erase Ribbit King save data?" screen

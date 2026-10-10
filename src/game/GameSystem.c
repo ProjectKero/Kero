@@ -31,30 +31,22 @@ u32 g_connectedPadMask;
  * @note Size: 0x21C
  * @note Match: 100% (fuzzy)
  *
- * 99.3% (3 raw diffs, down from 7) - combines one frame's raw PADStatus
- * into the richer PadSlot state: synthesizes 8 extra "stick tilted past
- * threshold" bits into the same bitmask as the raw 16 hardware button
- * bits (`held`), computes newly-pressed bits (`trg`) against the
- * previous frame, tracks per-axis stick deltas, and runs a
- * button-repeat state machine gated by `repeatEnabled`/`repeatMask`/
- * `repeatDelay`/`repeatInterval`. Fixed a real bug (2026-09-03):
- * `PAD_SYNTH_SUBSTICK_LEFT`/`RIGHT` (game/GameSystem.h) had their values
- * transcribed swapped, breaking the otherwise-consistent UP/DOWN/LEFT/
- * RIGHT bit-ordering pattern the sibling STICK_* constants follow -
- * confirmed via disasm (retail's substickX-branch `oris` immediates
- * didn't match this file's own dirBits logic until fixed). Closed 4 of
- * the old 7 diffs (2026-09-03): retail computes `held` as an IN-PLACE
- * update of the same register `dirBits` already accumulated the synth
- * bits into (`or r6,r6,r5` reusing r6), not a fresh register - rewriting
- * `held = dirBits | status->button;` as `dirBits |= status->button; held
- * = dirBits;` reproduces this exactly. Remaining 3 diffs are a load/
- * store-scheduling difference on the trailing rawButton/rawSubstickX
- * raw-word copies (retail groups both loads before both stores); tried
- * reordering the 2 source statements (both directions) and grouping them
- * into explicit temps first - every variant made it worse (4-6 diffs).
- * Also ran the permuter (single-function extracted base.c, ~24000
- * iterations, base score 7670, never improved) - a genuine -O4
- * scheduling plateau, not chased further.
+ * Combines one frame's raw PADStatus into the richer PadSlot state:
+ * synthesizes 8 extra "stick tilted past threshold" bits into the same
+ * bitmask as the raw 16 hardware button bits (`held`), computes
+ * newly-pressed bits (`trg`) against the previous frame, tracks per-axis
+ * stick deltas, and runs a button-repeat state machine gated by
+ * `repeatEnabled`/`repeatMask`/`repeatDelay`/`repeatInterval`.
+ * `PAD_SYNTH_SUBSTICK_LEFT`/`RIGHT` (game/GameSystem.h) follow the same
+ * UP/DOWN/LEFT/RIGHT bit ordering as the sibling STICK_* constants. Retail
+ * computes `held` as an in-place update of the register `dirBits` already
+ * accumulated the synth bits into (`or r6,r6,r5` reusing r6), so
+ * `dirBits |= status->button; held = dirBits;` reproduces it. The remaining
+ * 3 diffs are a load/store-scheduling difference on the trailing
+ * rawButton/rawSubstickX raw-word copies (retail groups both loads before
+ * both stores); reordering the 2 source statements and grouping them into
+ * explicit temps made it worse (4-6 diffs), and a ~24000-iteration permuter
+ * run never improved on the base score.
  */
 void UpdatePadSlot(PADStatus *status, PadSlot *slot) {
     u32 held;

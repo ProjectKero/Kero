@@ -524,36 +524,22 @@ static inline void DrawOptionsBackground(FrontEndState *item) {
 
 /* Phase 5 (FrontEndAwaitSaveSlotSelectLoad) draw case - the
  * ScreenFadeOverlay non-visual completion gate's own draw case (see that
- * function's own comment). RENAMED 2026-09-17 (was `DrawMovieWaitBackground`,
- * a stale pre-2026-09-05 "plays a movie" framing): FrontEndPhases's
- * own phase-5 identification (RESOLVED 2026-09-05) confirmed the real
- * destination this gate leads to is the save-slot-select screen, not a
- * movie - this is the background shown while waiting for the
+ * function's own comment): the background shown while waiting for the
  * ScreenFadeOverlay completion timer that gates entry into
  * GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE (see
- * FrontEndPhases's own phase-5 writeup and SaveSlotSelectDraw
- * for the real save-slot-select screen's own draw routines, called only
- * once this gate's timer completes and the state transition actually
- * happens). The `prevPhase == 0xa` (10) early-out below is
- * CONFIRMED DEAD CODE, not an unidentified byte use: `FrontEndState.prevPhase`
- * has exactly one write site anywhere in the game (this same file's
- * UpdateFrontEndState, `item->prevPhase = (u8) phase` immediately
- * before every real phase transition), and only ever copies a PRIOR value of
- * `FrontEndState.phase`. `phase` itself has exactly one other write site
- * (`item->phase = (u8) result`, same function, gated on `result != phase`),
- * where `result` is one of the 10 real g_frontEndPhaseHandlers entries'
- * return value. Every one of those 10 handlers' literal return values was
- * enumerated directly (including phase 0/RunFrontEndLoadSequence,
- * re-disassembled from retail bytes for this check since it isn't ported to
- * C yet - its own internal 15-entry jump table converges to exactly 2 `li r3`
- * sites, -1 and 2, no others): the complete set ever returned anywhere is
- * {-1, 0, 2, 3, 4, 5, 7} - 0xa is not among them, so neither `phase` nor
- * `prevPhase` can ever numerically become 10. A raw .text scan for every
- * reference to the front-end state pointer (`g_frontEndState`, 9 hits total:
- * 7 loads + the alloc-time seed store + the exit-time clear store) confirms
- * no other function anywhere in the DOL reads or writes these 2 fields, so
- * this isn't just "no write site found yet" - it's a closed, exhaustively-
- * checked enumeration.
+ * FrontEndPhases's phase-5 writeup and SaveSlotSelectDraw for the
+ * save-slot-select screen's draw routines, called only once this gate's
+ * timer completes). The `prevPhase == 0xa` (10) early-out below is dead
+ * code: `FrontEndState.prevPhase` has exactly one write site
+ * (UpdateFrontEndState's `item->prevPhase = (u8) phase` before every phase
+ * transition) and only copies a prior value of `FrontEndState.phase`;
+ * `phase` has one other write site (`item->phase = (u8) result`, gated on
+ * `result != phase`), and the complete set of values the 10
+ * g_frontEndPhaseHandlers entries ever return is {-1, 0, 2, 3, 4, 5, 7}
+ * (phase 0's internal 15-entry jump table converges to exactly 2 `li r3`
+ * sites, -1 and 2). A scan of every reference to `g_frontEndState` (9 hits:
+ * 7 loads, the alloc-time seed store and the exit-time clear store) finds no
+ * other reader or writer of these 2 fields.
  *
  * The `prevPhase == 2` split right below is ALSO dead in practice, for the
  * same reason: the only confirmed edge INTO phase 5 anywhere in the 10
@@ -1159,19 +1145,14 @@ s32 FrontEndForwardToTitleScreen(FrontEndState *item, PadSlot *pad, f32 elapsedS
  * wait for START or a 30s timeout" behavior, so one function correctly
  * covers both call sites without any special-casing.
  *
- * CONFIRMED 2026-09-10: this really is THE attract-mode trigger, not just
- * an analogous mechanism - `StartNewGameSetup` is the ONLY function in the
- * whole game that sets `g_pendingPlayMode = 1`, the byte game/NowLoadingState.c's own
- * router switches on to reach `GAME_STATE_ATTRACT_MODE` (formerly named
- * `GAME_STATE_SUDDEN_DEATH`, renamed once the user confirmed from having
- * played retail Ribbit King that this is really its single-player,
- * unmotivated-random-shots "DEMO"-watermarked attract loop - see
- * include/game/GameState.h's own updated enum comment for the full
- * writeup). PAD_BUTTON_A on the main menu's "Start a game"/"Delete a saved
- * game" items never reaches this branch at all (see game/FrontEndState.h's
- * own writeup) - so THIS 30-second idle timeout, and the PAD_BUTTON_B
- * quick-start shortcut that funnels into it, are the only 2 ways attract
- * mode is ever entered.
+ * This is the attract-mode trigger: `StartNewGameSetup` is the only function
+ * that sets `g_pendingPlayMode = 1`, the byte game/NowLoadingState.c's router
+ * switches on to reach `GAME_STATE_ATTRACT_MODE`, the single-player,
+ * random-shots "DEMO"-watermarked attract loop (see include/game/GameState.h's
+ * enum comment). PAD_BUTTON_A on the main menu's "Start a game"/"Delete a
+ * saved game" items never reaches this branch (see game/FrontEndState.h), so
+ * this 30-second idle timeout and the PAD_BUTTON_B quick-start shortcut that
+ * funnels into it are the only 2 ways attract mode is entered.
  */
 s32 UpdateTitleScreenState(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     if (item->initialized == 0) {
@@ -1646,13 +1627,8 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
  *
  * FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD of g_frontEndPhaseHandlers - see
  * FrontEndPhases's own top comment for the full phases 1/4/5
- * identification writeup. CONFIRMED reachable (corrected 2026-09-12 - an
- * earlier pass here and in FrontEndPhases had this as "no confirmed
- * entry point found yet"): game/FrontEnd.c's own exhaustive
- * return-value enumeration across all 10 g_frontEndPhaseHandlers entries
- * found `UpdateMainMenuState`'s own `(cursor < 2) ? 5 : 4` return
- * (UpdateMainMenuState) is the sole real producer of
- * this phase. Arms g_screenFadeOverlay as a non-visual timer
+ * identification writeup. Reachable: `UpdateMainMenuState`'s
+ * `(cursor < 2) ? 5 : 4` return is the sole producer of this phase. Arms g_screenFadeOverlay as a non-visual timer
  * (SCREEN_FADE_OVERLAY_KIND_TIMER), the same setup as
  * OptionsLanguageSetting's phase 8, then waits for that elapsed/duration timer to complete before
  * queuing a transition to
@@ -2023,58 +1999,48 @@ s32 FrontEndFirstBoot(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
  * screen" (see the TITLE SCREEN note below - this may be the same
  * screen).
  *
- * CORRECTED 2026-09-10 (an earlier pass here had this backwards): phase 2
- * (`UpdateTitleScreenState`, TitleScreenState, .text:0x8002478C) is
- * NOT reached by confirming "Start a game"/"Delete a saved game" - per
- * MainMenuState's own confirmed writeup, PAD_BUTTON_A on cursor 0/1
- * goes to phase 5 (the save-slot-select loading gate) instead, a totally
- * separate path. Phase 2 is reached only 2 ways: the fresh-boot "press
- * START to continue" title gate (phase 0's loading-complete hand-off), and
- * `UpdateMainMenuState`'s own PAD_BUTTON_B "quick start" shortcut
- * (cursor-independent). Phase 2 itself never unconditionally starts a
- * game - it waits for PAD_BUTTON_START (-> phase 3, the interactive main
- * menu) and only calls `SeedNewGameRandomOrder`+`StartNewGameSetup`
- * (.text:0x800987B8/0x800985CC, not yet ported) once `g_titlePromptTimeoutSeconds`
- * (30.0f) of real time pass with NO press - a classic attract-mode idle
- * timeout, not a "confirm" action. `StartNewGameSetup` picks a random
- * entry from the 40-entry course/level table (`g_levelTable`, stride
- * 0x2C, index drawn from a 4-slot pre-shuffled buffer `SeedNewGameRandomOrder`
- * sets up), writes the picked entry's fields into `g_levelTransitionParams`
- * (player count HARDCODED to 1, course index = `g_pendingStageIndex`,
- * `g_pendingPlayMode` = 1), sets `g_gameStateFlags`'s pending-transition bit,
- * and sets `g_nextGameStateIndex = GAME_STATE_NOW_LOADING` - transitioning THROUGH state 1
- * (`LogoState`/the router in game/NowLoadingState.c), which then reads back the
- * exact `g_pendingStageIndex`/`g_pendingPlayMode` this function just wrote to pick the
- * real destination. `g_pendingPlayMode = 1` is set in EXACTLY this one place in
- * the whole game, so `UpdateNowLoadingState`'s own switch routing to state
- * 0x10 (`GAME_STATE_ATTRACT_MODE`) happens ONLY when the idle-timeout/
- * quick-start chain above ran - never from a deliberate "Start a game".
+ * Phase 2 (`UpdateTitleScreenState`, TitleScreenState, .text:0x8002478C) is
+ * not reached by confirming "Start a game"/"Delete a saved game" (per
+ * MainMenuState's writeup, PAD_BUTTON_A on cursor 0/1 goes to phase 5, the
+ * save-slot-select loading gate). Phase 2 is reached only 2 ways: the
+ * fresh-boot "press START to continue" title gate (phase 0's loading-complete
+ * hand-off), and `UpdateMainMenuState`'s PAD_BUTTON_B "quick start" shortcut
+ * (cursor-independent). Phase 2 never unconditionally starts a game - it waits
+ * for PAD_BUTTON_START (-> phase 3, the interactive main menu) and only calls
+ * `SeedNewGameRandomOrder`+`StartNewGameSetup` (.text:0x800987B8/0x800985CC,
+ * not yet ported) once `g_titlePromptTimeoutSeconds` (30.0f) of real time pass
+ * with no press - an attract-mode idle timeout, not a "confirm" action.
+ * `StartNewGameSetup` picks a random entry from the 40-entry course/level
+ * table (`g_levelTable`, stride 0x2C, index drawn from a 4-slot pre-shuffled
+ * buffer `SeedNewGameRandomOrder` sets up), writes the picked entry's fields
+ * into `g_levelTransitionParams` (player count hardcoded to 1, course index =
+ * `g_pendingStageIndex`, `g_pendingPlayMode` = 1), sets `g_gameStateFlags`'s
+ * pending-transition bit, and sets `g_nextGameStateIndex =
+ * GAME_STATE_NOW_LOADING`, transitioning through state 1 (`LogoState`, the
+ * router in game/NowLoadingState.c), which reads back
+ * `g_pendingStageIndex`/`g_pendingPlayMode` to pick the real destination.
+ * `g_pendingPlayMode = 1` is set in exactly this one place, so
+ * `UpdateNowLoadingState`'s switch routing to state 0x10
+ * (`GAME_STATE_ATTRACT_MODE`) happens only when the idle-timeout/quick-start
+ * chain ran - never from a deliberate "Start a game".
  *
- * RESOLVED 2026-09-05, RENAMED+CONFIRMED 2026-09-10 (decompiled
- * InitLevelStateAttractMode, UpdateLevelStateAttractMode,
- * ExitLevelStateAttractMode - see LevelStateAttractMode/
+ * State 0x10 (see InitLevelStateAttractMode, UpdateLevelStateAttractMode,
+ * ExitLevelStateAttractMode - LevelStateAttractMode/
  * LevelStateUpdateAttractMode.c/LevelStateExitAttractMode.c, and
- * include/game/GameState.h's own updated enum comment for the full writeup,
- * now including the user's own 2026-09-10 confirmation from having played
- * retail Ribbit King): state 0x10 is a genuine Attract Mode demo loop, not a
- * competitive ruleset variant of any kind. Its `update` adds one mechanism
- * Champion mode has nothing like - every elapsed frame, on ANY of the 4 pad
- * slots, ANY of A/B/X/Y/START/Z/R/L newly pressed INSTANTLY queues an
- * unconditional transition back to GAME_STATE_FRONT_END - a real player can
- * skip the demo with almost any press, exactly like a classic GameCube
- * attract loop.
+ * include/game/GameState.h's enum comment) is an Attract Mode demo loop, not
+ * a competitive ruleset variant. Its `update` adds one mechanism Champion
+ * mode lacks: every elapsed frame, on any of the 4 pad slots, any of
+ * A/B/X/Y/START/Z/R/L newly pressed instantly queues an unconditional
+ * transition back to GAME_STATE_FRONT_END - the demo can be skipped with
+ * almost any press.
  *
- * CAVEAT RESOLVED 2026-09-05: state 0x10's own separate 10-entry per-state
- * dispatch table (`g_attractModePhaseHandlers`) has now been decoded enough
- * (retail disasm of all 10 real targets - see include/game/GameState.h's own
- * updated enum comment for the full per-slot writeup) to confirm it does NOT
- * hide real hole-by-hole scoring: every entry is the same generic "claim a
- * lily-pad target, aim, resolve the throw's score/combo, show a caption+SFX
- * pair" mini state machine already independently characterized elsewhere in
- * this codebase (the `g_strokePlayPhaseHandlers` table family in StrokePlay.c
- * and AttractMode.c, shared with Champion mode's own per-item dispatch), not
- * anything Attract-Mode-specific or match-level. This conclusion is now
- * closed, not just the best-supported reading. */
+ * State 0x10's own 10-entry per-state dispatch table
+ * (`g_attractModePhaseHandlers`, see include/game/GameState.h's enum comment
+ * for the per-slot writeup) holds no hole-by-hole scoring: every entry is the
+ * generic "claim a lily-pad target, aim, resolve the throw's score/combo, show
+ * a caption+SFX pair" mini state machine shared with the
+ * `g_strokePlayPhaseHandlers` table family in StrokePlay.c and AttractMode.c
+ * and with Champion mode's per-item dispatch. */
 
 /* Phase 0 (`RunFrontEndLoadSequence`, .text:0x80024858, not yet
  * ported - the phase entered on a genuine first boot, per
@@ -2155,9 +2121,9 @@ s32 FrontEndFirstBoot(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
  * both indices hold byte-identical init/update/exit function pointers -
  * `InitSaveSlotSelectState`/`UpdateSaveSlotSelectState`/`ExitSaveSlotSelectState`,
  * confirmed via a raw dump of the g_gameStates table itself, not a name
- * coincidence) - RESOLVED 2026-09-05: this phase's real job is "show the
- * PLAY WHICH GAME? save-slot-select screen after this load finishes", not
- * playing a movie - see SaveSlotSelectDraw's own top comment
+ * coincidence) - this phase's job is to show the
+ * PLAY WHICH GAME? save-slot-select screen after this load finishes, not to
+ * play a movie - see SaveSlotSelectDraw's own top comment
  * (DrawSaveSlotSelectScreen/DrawSaveSlotBox, the real draw
  * routines this state's own update function calls) and include/game/
  * SaveSlotSelectState.h for the full writeup. Not a title screen either
@@ -2165,14 +2131,10 @@ s32 FrontEndFirstBoot(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
  * completion timer, using the same setup call as
  * OptionsLanguageSetting's phase 8).
  *
- * CORRECTED 2026-09-12 (this paragraph's own "no confirmed entry point"
- * claim, below, was stale): game/FrontEnd.c's own later,
- * exhaustive return-value enumeration across all 10 g_frontEndPhaseHandlers
- * entries found phase 5 IS real - reached exclusively via
- * `UpdateMainMenuState`'s own `(cursor < 2) ? 5 : 4` return
- * (UpdateMainMenuState) - so this phase is confirmed
- * reachable, unlike phase 1 (see include/game/FrontEndPhase.h's FrontEndPhase
- * enum for the current status of every phase). */
+ * Phase 5 is reached exclusively via `UpdateMainMenuState`'s
+ * `(cursor < 2) ? 5 : 4` return, unlike phase 1 (see
+ * include/game/FrontEndPhase.h's FrontEndPhase enum for the status of every
+ * phase). */
 
 /**
  * @note Address: 0x80022DB0

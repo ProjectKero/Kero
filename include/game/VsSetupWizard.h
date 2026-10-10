@@ -63,7 +63,7 @@ void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
  *     "You have 99 of these items and can't hold anymore." purchase-
  *     limit strings it's built around (kNeedMoreCoinsMsgEn/kInventoryFullMsgEn).
  *
- * RELATIONSHIP TO UpdateVsArenaSetupState RESOLVED 2026-09-05: this is a
+ * RELATIONSHIP TO UpdateVsArenaSetupState: this is a
  * DIFFERENT implementation from the already-landed UpdateVsArenaSetupState
  * (0x800C09CC, GAME_STATE_VS_ARENA state 20's own UpdateVsArenaState),
  * which covers what looks like the same Entry/Assign/Character+Frog/Get
@@ -87,7 +87,7 @@ void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
  *   - The literal store `g_nextGameStateIndex = 20` (`li r0,0x14` @
  *     0x800C6320 into 0x8029C028) exists in exactly ONE place in the ENTIRE
  *     retail binary: inside `UpdateHolePreviewLogic` (was `fn_800C6080`,
- *     now DECOMPILED 2026-09-05, 91.1% fuzzy - see
+ *     see
  *     UpdateHolePreviewLogic), a per-catch-up-tick loop that
  *     reads pad state and a per-tick "mode" byte at its own state's +0x22,
  *     dispatching mode 1 -> nextState 20 (VS_ARENA), mode 2 -> nextState 0
@@ -96,7 +96,7 @@ void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
  *     3/COURSE_SELECT), mode 3 -> no-op. `find_bl_callers` shows this
  *     function is called from exactly one place: 0x800C5AF4, inside
  *     UpdateHolePreviewState (0x800C5ABC, GAME_STATE_HOLE_PREVIEW = 19's
- *     own real per-frame update, now ALSO decompiled, 97.5% fuzzy - see
+ *     own real per-frame update - see
  *     UpdateHolePreviewState). So the REAL forward trigger into
  *     GAME_STATE_VS_ARENA is GAME_STATE_HOLE_PREVIEW, not GAME_STATE_VS_SETUP
  *     directly.
@@ -112,9 +112,8 @@ void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
  *
  * Real flow (per this evidence): SELECT MODE "VS Mode" -> GAME_STATE_VS_SETUP
  * (13, this wizard: ruleset picker + one-time initial Assign/Character+Frog/
- * Get Ready) -> GAME_STATE_PLANET_SELECT (14, now DECOMPILED 2026-09-05 -
- * see PlanetSelectState/include/game/PlanetSelectState.h,
- * VS mode's planet picker) ->
+ * Get Ready) -> GAME_STATE_PLANET_SELECT (14, VS mode's planet picker - see
+ * PlanetSelectState/include/game/PlanetSelectState.h) ->
  * eventually GAME_STATE_HOLE_PREVIEW (19, shown between holes for multiple
  * modes per its own enum comment) -> when that hole's per-tick "mode" byte
  * says VS, GAME_STATE_VS_ARENA (20, UpdateVsArenaSetupState's OWN
