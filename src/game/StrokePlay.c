@@ -746,7 +746,7 @@ void ExitLevelStateStrokePlay(void) {
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 93.90% (fuzzy)
+ * @note Match: 93.91% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
@@ -991,7 +991,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             }
         } else {
             t = level->fadeTime;
-            if (t > 0.0f) {
+            if (0.0f < t) {
                 t -= 0.033333335f;
                 if (t < 0.0f) {
                     t = 0.0f;

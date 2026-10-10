@@ -1810,7 +1810,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 96.28% (fuzzy)
+ * @note Match: 96.38% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with game/UpdateTrajectoryGroundNormalMovementState.c (same
@@ -1886,7 +1886,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
         MotionSweep *track = arg1->sweep;
         IndexedElementArray *trackDesc = track->path;
         u16 cursor = track->pathCursor;
-        s32 count = trackDesc->count;
+        u32 count = trackDesc->count;
         Vec *nodeArr = (Vec *) trackDesc->data;
 
         if ((s32) cursor >= count) {
@@ -4861,7 +4861,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 99.25% (fuzzy)
+ * @note Match: 99.50% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -5168,7 +5168,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             case 0x15:
             case 0x16:
             case 0x17: {
-                s8 state = arg1->pose;
+                u8 state = arg1->pose;
                 if (state != 8 && state != 7 && arg0->pos.y < -0.95f) {
                     IncrementStickyErrorCounter();
                 }

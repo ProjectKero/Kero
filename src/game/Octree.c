@@ -886,7 +886,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 /**
  * @note Address: 0x800A8390
  * @note Size: 0xAD4
- * @note Match: 97.85% (fuzzy)
+ * @note Match: 98.16% (fuzzy)
  *
  * Tries to make `node` a render node over the given faces: its vertex pool
  * is the build vertices they use (in the root's vertexPool, remapped to
@@ -966,7 +966,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
                     u8 *face = PushIndexedElement(root->slotTriPool);
 
                     faceCount++;
-                    face[0] = (u8) root->vertexRemap[tri->vtxIndex[0]] - 1;
+                    face[0] = (s8) root->vertexRemap[tri->vtxIndex[0]] - 1;
                     face[1] = (u8) root->vertexRemap[tri->vtxIndex[1]] - 1;
                     face[2] = (u8) root->vertexRemap[tri->vtxIndex[2]] - 1;
                 }
@@ -1001,7 +1001,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
 /**
  * @note Address: 0x800A7CF8
  * @note Size: 0x698
- * @note Match: 97.87% (fuzzy)
+ * @note Match: 97.89% (fuzzy)
  *
  * Builds the render level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads. A node (other than the root) with fewer
@@ -1136,7 +1136,7 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
                 return FALSE;
             }
             node->slotMask |= child->slotMask;
-            if (min.x > child->min.x) {
+            if (child->min.x < min.x) {
                 min.x = child->min.x;
             }
             if (min.y > child->min.y) {

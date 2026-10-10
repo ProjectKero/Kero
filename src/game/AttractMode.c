@@ -743,7 +743,7 @@ void ExitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 93.77% (fuzzy)
+ * @note Match: 93.79% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * game/LevelStateUpdate.c's UpdateLevelState (same `g_levelData`
@@ -988,15 +988,14 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         f32 t;
 
         if (trail == NULL) {
-            trail = CreateIndexedElementArray(4, 0x200, 0x100);
-            level->aimTrail = trail;
+            trail = (level->aimTrail = CreateIndexedElementArray(4, 0x200, 0x100));
         } else {
             ((IndexedElementArray *) trail)->count = 0;
         }
 
         if (level->flags & 3) {
             t = level->fadeTime;
-            if (t < kOne) {
+            if (kOne > t) {
                 t += (1.0f / 30.0f);
                 if (t > kOne) {
                     t = kOne;
@@ -1880,7 +1879,7 @@ s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80095534
  * @note Size: 0x660
- * @note Match: 93.44% (fuzzy)
+ * @note Match: 93.47% (fuzzy)
  *
  * Attract Mode's per-frame aim input, the same code as ApplyChampionAimInput
  * and ApplyStrokePlayAimInput (without the click sounds); called from
@@ -2014,7 +2013,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
             } else if (next < -cap) {
                 next = -cap;
             }
-            if (next != cur) {
+            if (cur != next) {
                 ctx_->sweep.sideAccel = next;
                 anyDelta = TRUE;
             }
