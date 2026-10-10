@@ -329,10 +329,14 @@ reference `extern const <type> <name>;`.
 
 - **Hoisting loop invariants** that retail clearly hoists can make a
   register-heavy nested loop worse.
-- **Auto-vectorization plateau.** Scalar delta-plus-dot-product code over a
-  small `f32[3]` gets vectorized into `psq_l`/`ps_sub`/`ps_madd` where
-  retail stays scalar; removing alignment hints doesn't stop it. Untested
-  next step: use three separately named scalars instead of an array.
+- **There is no auto-vectorization.** With the game's flags MWCC 1.3.2
+  emits no paired-single instruction from plain C (verified: Vec add,
+  scale-add, dot product and distance, `f32` arrays, counted loops), and
+  it has no paired-single intrinsics (`__psq_l`, `__ps_abs`, ... are
+  unknown; only scalar ones like `__frsqrte`, `__fres`, `__fsel`,
+  `__fmadds` exist). `psq_l`/`ps_*` in our output means an inlined asm
+  helper (PsVec.h and friends); if retail is scalar there, call scalar
+  code instead of the helper.
 - **Argument-load scheduling order** that matches neither left-to-right nor
   right-to-left evaluation has no known C-level lever.
 - **Exhausted orderings.** If `PERM_LINESWAP` over all init statements finds
