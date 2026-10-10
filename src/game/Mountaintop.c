@@ -131,7 +131,7 @@ s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *c
 /**
  * @note Address: 0x80073AFC
  * @note Size: 0x290
- * @note Match: 99.32% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Moves the owner of a type 0x29 actor along its path for `dt` seconds:
  * copies the owner's position into its data (+0xEC), then, by the flags,
@@ -143,14 +143,11 @@ s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *c
  * the speed (+0xA4) is above 1e-07f. Returns 1 while still going.
  *
  * NonMatching: the int-to-float bias constant is this compile's own copy
- * (retail's shared @425), and retail walks pathB's segment times
- * with a pointer into the data itself (`p = extra + segment * 4`, offset
- * 0x1D8 in each load) where this compile adds 0x1D8 once.
+ * (retail's shared @425).
  */
 s32 MoveMountaintopOwner(Scene *scene, Actor *actor, MountaintopExtraData *extra, f32 dt) {
     s32 segment;
     RenderSlotExtraData *ownerData = extra->owner->extraData;
-    f32 *segmentTime;
     AlignedMtx44 basis;
     Vec drift;
     Vec pathBDir;
@@ -160,11 +157,9 @@ s32 MoveMountaintopOwner(Scene *scene, Actor *actor, MountaintopExtraData *extra
     extra->time += dt;
     segment = extra->index;
     if (extra->flags & 4) {
-        segmentTime = &extra->timesB[segment];
-        while (*segmentTime < extra->time) {
-            extra->time -= *segmentTime;
+        while (extra->timesB[segment] < extra->time) {
+            extra->time -= extra->timesB[segment];
             segment++;
-            segmentTime++;
             if (segment >= extra->countBSegments + 2) {
                 extra->index = 0;
                 return 0;
