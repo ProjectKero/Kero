@@ -119,7 +119,7 @@ void DrawPadTriggerPopup(PadTriggerPopupRecord *record, s32 texture, f32 opennes
 
 void DrawTextCenteredInBox(u32 colorInt, f32 x, f32 y, f32 depth, char *text, s32 boxWidth, s32 boxHeight, s32 unused);
 
-void DrawTextGlyphs(u32 colorInt, f32 x, f32 y, f32 scale, char *text, s32 styleId);
+void DrawTextGlyphs(f32 x, f32 y, f32 scale, u32 colorInt, char *text, s32 styleId);
 
 void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s32 colorInt, GlyphMetric *glyphs, s32 count, f32 x, f32 y, f32 depth);
 

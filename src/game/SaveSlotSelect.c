@@ -1931,8 +1931,11 @@ void BindTextRenderState(void) {
  * NonMatching: the stack layout - retail puts the quad at 0x10 and the
  * glyph params at 0x20, ours has the params first; no declaration order
  * or quad type changes it.
+ *
+ * The floats come first, as for DrawText: retail's callers evaluate them
+ * before the other arguments (the registers are the same in either order).
  */
-void DrawTextScaledAbout(f32 *pivot, char *text, s32 colorArg, f32 scale, f32 x, f32 y, f32 unused) {
+void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *text, s32 colorArg) {
     union {
         s32 i;
         u8 b[4];

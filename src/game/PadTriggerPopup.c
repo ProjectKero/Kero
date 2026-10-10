@@ -633,8 +633,11 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
  * out `text` via LayoutText, then delegates the actual glyph emission
  * to DrawGlyphQuadsForAtlas below. `styleId` is unused; every caller
  * passes 0x12.
+ *
+ * The floats come first, as for DrawText: retail's callers evaluate them
+ * before the other arguments (the registers are the same in either order).
  */
-void DrawTextGlyphs(u32 colorInt, f32 x, f32 y, f32 scale, char *text, s32 styleId) {
+void DrawTextGlyphs(f32 x, f32 y, f32 scale, u32 colorInt, char *text, s32 styleId) {
     GlyphMetric glyphs[256];
     DrawGlyphParams params;
     FontAtlasContext *atlas = g_activeFontAtlas;

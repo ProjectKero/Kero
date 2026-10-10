@@ -309,14 +309,14 @@ static inline void DrawIntroCharacterName(int id, f32 *weights) {
     pivot[0] = g_characterNameplateHalfWidths[id][0] + g_characterNameplateHalfWidths[id][1];
     pivot[1] = 428.0f;
     names = g_characterNameTable[GetLanguage()];
-    DrawTextScaledAbout(pivot, names[id], -1,
-                        1.2f * weights[0], g_characterNameplateHalfWidths[id][0], 418.0f, 18.0f);
+    DrawTextScaledAbout(1.2f * weights[0], g_characterNameplateHalfWidths[id][0], 418.0f, 18.0f,
+                        pivot, names[id], -1);
 }
 
 /**
  * @note Address: 0x800A0318
  * @note Size: 0x444
- * @note Match: 96.90% (fuzzy)
+ * @note Match: 99.83% (fuzzy)
  *
  * Champion state 8's draw (UpdateChampionCourseIntro): the course intro
  * shown while the course loads on its first hole. Nothing is drawn until
