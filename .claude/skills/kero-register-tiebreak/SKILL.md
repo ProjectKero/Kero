@@ -167,6 +167,16 @@ description: Use when a Kero decomp function is "logic correct, only register al
   through its abs, abs the call directly: `f32 r = fabsf(SinPoly(t));`.
   Closed TickClod and UpdateActorWalker. Grep near-miss diffs for
   `ps_abs fN, fN <> ps_abs fM, fN` to find more.
+- **Halve by dividing.** `k / 2.0f * x` compiles to the same `fmuls` by
+  0.5 as `k * 0.5f * x`, but loads `k` before the pooled 0.5 (retail's
+  order); closed UpdateSceneViewDuel. Try it whenever a `* 0.5f` product
+  has its two loads swapped.
+- **`a += expr` vs `a = expr + a`** changes which register holds the reload
+  of `a`; closed the duel distance spring.
+- **100% fuzzy is not byte-identical.** Two SDA loads with swapped targets
+  score 100% (the instructions differ only by relocation). Before flipping a
+  unit, rawdiff every function and read each `relocation differs` whose two
+  sides are both real names; then check the DOL.
 
 ## Types and instruction form
 
