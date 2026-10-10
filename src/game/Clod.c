@@ -271,7 +271,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
 /**
  * @note Address: 0x800628AC
  * @note Size: 0x234
- * @note Match: 95.69% (fuzzy)
+ * @note Match: 99.93% (fuzzy)
  *
  * The tick of a Clod (actor code 0x21, Bottle Cap #40; fire3 places 2), dispatched on extraData+0x24: 0 and 1
  * run TickClodWaitForFrog and TickClodCrush. 2 runs the trigger's event 0xA (when it
@@ -291,8 +291,8 @@ void TickClod(Scene *scene, Actor *actor) {
     Actor *carried;
     RenderSlotExtraData *carriedExtra;
     Actor *trigger;
-    f32 speed;
     f32 speedAbs;
+    f32 speed;
 
     switch (extra->state) {
     case 0:
@@ -303,8 +303,8 @@ void TickClod(Scene *scene, Actor *actor) {
         break;
     case 2:
         trigger = extra->trigger;
-        if (trigger->flags & ACTOR_FLAG_HAS_EVENT) {
-            extra->event = StartKeroEvent(g_scene->vm, trigger->unk18, trigger, 0xA);
+        if (extra->trigger->flags & ACTOR_FLAG_HAS_EVENT) {
+            extra->event = StartKeroEvent(g_scene->vm, extra->trigger->unk18, trigger, 0xA);
         }
         extra->state = 3;
         break;
@@ -329,8 +329,7 @@ void TickClod(Scene *scene, Actor *actor) {
             extra->state = 6;
         } else {
             AdvanceAnimTimerAndEvaluate(carried, scene->frameDt);
-            speed = carriedExtra->rootDelta.z;
-            speedAbs = speed;
+            speedAbs = speed = carriedExtra->rootDelta.z;
             speedAbs = fabsf(speedAbs);
             if (speedAbs > 1e-07f) {
                 ScaleAddVec(&carried->pos, (Vec *) &carried->rot[1], speed, &carried->pos);

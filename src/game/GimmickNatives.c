@@ -4800,7 +4800,7 @@ void OpStartNewGameSetup(KeroFiber *dest, void *stack) {
 /**
  * @note Address: 0x8002A3EC
  * @note Size: 0x284
- * @note Match: 97.80% (fuzzy)
+ * @note Match: 99.35% (fuzzy)
  *
  * Starts tutorial preset stack[-1] (stored in g_strokePlaySelected): sets
  * up a two-player g_levelTransitionParams on course 0x1D (the tutorial)
@@ -4826,72 +4826,70 @@ void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
 
     g_pendingPlayMode = (g_strokePlaySelected != 0) ? 2 : 0;
 
-    if (g_strokePlaySelected <= 10) {
-        switch (g_strokePlaySelected) {
-        case 0:
-            flag = 1;
-            g_levelTransitionParams.mode1 = 2;
-            g_levelTransitionParams.mode0 = 0;
-            break;
-        case 1:
-            flag = 1;
-            g_levelTransitionParams.mode1 = 2;
-            g_levelTransitionParams.mode0 = 0;
-            break;
-        case 2:
-            flag = 1;
-            g_levelTransitionParams.mode1 = 2;
-            g_levelTransitionParams.mode0 = 0;
-            break;
-        case 3:
-            flag = 1;
-            g_levelTransitionParams.mode1 = 2;
-            g_levelTransitionParams.mode0 = 0;
-            break;
-        case 4:
-            flag = 1;
-            g_levelTransitionParams.mode1 = 2;
-            g_levelTransitionParams.mode0 = 1;
-            break;
-        case 5:
-            flag = 1;
-            g_levelTransitionParams.mode1 = 2;
-            g_levelTransitionParams.mode0 = 0;
-            break;
-        case 6:
-            flag = 1;
-            g_levelTransitionParams.mode1 = 2;
-            g_levelTransitionParams.mode0 = 0;
-            break;
-        case 7:
-            flag = 1;
-            g_levelTransitionParams.mode1 = 2;
-            g_levelTransitionParams.mode0 = 0;
-            break;
-        case 8:
-            flag = 0;
-            g_levelTransitionParams.mode1 = 2;
-            g_levelTransitionParams.mode0 = 0;
-            break;
-        case 9:
-            flag = 0;
-            g_levelTransitionParams.mode1 = 2;
-            g_levelTransitionParams.mode0 = 1;
-            break;
-        case 10:
-            flag = 0;
-            g_levelTransitionParams.mode1 = 2;
-            g_levelTransitionParams.mode0 = 0;
-            break;
-        }
+    switch (g_strokePlaySelected) {
+    case 0:
+        flag = 1;
+        g_levelTransitionParams.mode1 = 2;
+        g_levelTransitionParams.mode0 = 0;
+        break;
+    case 1:
+        flag = 1;
+        g_levelTransitionParams.mode1 = 2;
+        g_levelTransitionParams.mode0 = 0;
+        break;
+    case 2:
+        flag = 1;
+        g_levelTransitionParams.mode1 = 2;
+        g_levelTransitionParams.mode0 = 0;
+        break;
+    case 3:
+        flag = 1;
+        g_levelTransitionParams.mode1 = 2;
+        g_levelTransitionParams.mode0 = 0;
+        break;
+    case 4:
+        flag = 1;
+        g_levelTransitionParams.mode1 = 2;
+        g_levelTransitionParams.mode0 = 1;
+        break;
+    case 5:
+        flag = 1;
+        g_levelTransitionParams.mode1 = 2;
+        g_levelTransitionParams.mode0 = 0;
+        break;
+    case 6:
+        flag = 1;
+        g_levelTransitionParams.mode1 = 2;
+        g_levelTransitionParams.mode0 = 0;
+        break;
+    case 7:
+        flag = 1;
+        g_levelTransitionParams.mode1 = 2;
+        g_levelTransitionParams.mode0 = 0;
+        break;
+    case 8:
+        flag = 0;
+        g_levelTransitionParams.mode1 = 2;
+        g_levelTransitionParams.mode0 = 0;
+        break;
+    case 9:
+        flag = 0;
+        g_levelTransitionParams.mode1 = 2;
+        g_levelTransitionParams.mode0 = 1;
+        break;
+    case 10:
+        flag = 0;
+        g_levelTransitionParams.mode1 = 2;
+        g_levelTransitionParams.mode0 = 0;
+        break;
     }
 
     {
         /* players[flag ^ 1] is the computer opponent, players[flag] the player on pad 0. */
-        g_pendingStageIndex = 0x1D;
         g_levelTransitionParams.players[flag ^ 1].id = 1;
         g_levelTransitionParams.players[flag ^ 1].field2 = 1;
         g_levelTransitionParams.players[flag ^ 1].padSlot = -1;
+        g_pendingStageIndex = 0x1D;
         g_levelTransitionParams.players[flag ^ 1].stockedItems[0] = 1;
         g_levelTransitionParams.players[flag ^ 1].stockedItems[1] = 5;
         g_levelTransitionParams.players[flag].id = 0;
