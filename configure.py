@@ -957,7 +957,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(NonMatching, "game/DinoBird.c"),
-            Object(NonMatching, "game/Unused0F.c"),
+            Object(Matching, "game/Unused0F.c"),
             Object(Matching, "game/GetActorExtraDataIntField0x24.c"),
             Object(Matching, "game/DrawQuadBatchNode.c"),
             Object(Matching, "game/SetActorExtraDataVec3Field0x54.c"),
