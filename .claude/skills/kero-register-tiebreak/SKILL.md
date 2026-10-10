@@ -160,6 +160,13 @@ description: Use when a Kero decomp function is "logic correct, only register al
 - **A constant held in a local.** `f32 frameDt = 1.0f / 30.0f;` used at
   every site (instead of the literal) recolors the constant against the
   int-to-float bias; closed UpdateWorldHubState.
+- **`fabsf` written in place.** When retail shows `fmr fA, fB` then
+  `ps_abs fA, fA` and ours puts the abs in a fresh register (`ps_abs f1,
+  fA`), take the abs of an assignment: `speedAbs = fabsf(speed =
+  extra->rootDelta.z);`, with `speed` used afterwards. For a value used only
+  through its abs, abs the call directly: `f32 r = fabsf(SinPoly(t));`.
+  Closed TickClod and UpdateActorWalker. Grep near-miss diffs for
+  `ps_abs fN, fN <> ps_abs fM, fN` to find more.
 
 ## Types and instruction form
 
