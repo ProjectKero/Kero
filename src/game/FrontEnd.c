@@ -688,25 +688,19 @@ void ExitFrontEndState(void) {
  * any currently-decompiled code, but confirmed (via the front end's own
  * not-yet-ported exit function) to be Z_Free'd on teardown.
  *
- * There is no separate g_gameStates entry or front-end phase that itself
- * IS a "title screen" - instead, this one-time entry phase preloads a shared
- * decoration/background texture set from title%s.cat (retail's DVD image
- * ships title_en.cat/title_sp.cat, 362KB/368KB) into the SAME front-end
- * `item` every later phase reuses. SoundOptionsMenuDraw (phase 4's own
- * draw routine, landed separately) reads item+0x90's own +8 sub-field
- * (item+0x98) as a plain texture-cache index fed into BindTextTexture for its
- * OWN background - i.e. at least one of these 5 cached title%s.cat images is
- * reused by the Options menu too, not exclusive to a single "title screen".
- * These 5 slots are better understood as a shared decoration/background
- * texture set used across MULTIPLE front-end phase screens (loading, main menu,
- * Options...), loaded once here rather than per-phase - which still explains
- * why no separate title-screen state/phase was ever found (its background is
- * just one particular use of this shared, already-loaded pool), but does NOT
- * independently confirm a still-unfound main-menu draw routine uses
- * these SPECIFIC slots for a "PRESS START"/Help-overlay graphic - that
- * remains unconfirmed. The real title-screen DRAW routine (whatever shows the
- * background the user remembers, live behind UpdateMainMenuState's cursor) is
- * still not independently found.
+ * There is no separate g_gameStates entry or front-end phase that is itself a
+ * "title screen": this one-time entry phase preloads a shared
+ * decoration/background texture set from title%s.cat (retail's DVD image ships
+ * title_en.cat/title_sp.cat, 362KB/368KB) into the same front-end `item` every
+ * later phase reuses. SoundOptionsMenuDraw (phase 4's draw routine) reads
+ * item+0x90's +8 sub-field (item+0x98) as a texture-cache index fed into
+ * BindTextTexture for its own background, so at least one of these 5 cached
+ * images is reused by the Options menu too. The 5 slots are a shared
+ * background texture set used across multiple front-end phase screens
+ * (loading, main menu, Options...), loaded once here rather than per-phase.
+ * Whether a main-menu draw routine uses these specific slots for a "PRESS
+ * START"/Help-overlay graphic, and which routine draws the title-screen
+ * background behind UpdateMainMenuState's cursor, are not yet found.
  *
  * After the load, picks the next phase by `g_prevGameStateIndex`: -1 (first
  * boot) -> phase 0 (the loading sequence), 0x10 (Attract Mode) -> phase 2
@@ -754,12 +748,9 @@ s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
 
 /* Real 1-arg signature confirmed via this call site (called with the
  * state's own +0xa4 field). Possibly the same function
- * include/game/GameState.h's own UpdateFrontEndState writeup calls
- * "SetupHelpPopupWidget" at this identical address (a lazily-
- * allocated help-overlay handle, gated on a flag) - that identification
- * was made in a different investigation context and not independently
- * re-confirmed here, so kept as ReleasePadTriggerPopupRecord rather than asserting the
- * name. Not yet independently landed. */
+ * include/game/GameState.h's UpdateFrontEndState writeup calls
+ * "SetupHelpPopupWidget" at this address (a lazily-allocated help-overlay
+ * handle, gated on a flag). */
 
 /**
  * @note Address: 0x80024D28

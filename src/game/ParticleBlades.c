@@ -211,7 +211,7 @@ void GetInverseViewRotation(void *arg0, void *arg1, Mtx44 mtx) {
  * calls (codes 0x1B/0x13/0x14/0xE/0xF/0x19/0x18 - the 0xE case reads a bit
  * out of ctx's own +0x18 field). `GetRenderOption(0x1C, &tmp)` at the top
  * looks like a "read the current value of RenderOptionCode 0x1C" query
- * (conditionally resets it to 0 if nonzero) - not independently confirmed.
+ * (conditionally resets it to 0 if nonzero).
  */
 s32 SetActorTexturedBlendState(void *ctx) {
     s32 tmp;

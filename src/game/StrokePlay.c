@@ -2174,8 +2174,8 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
  * The same code as Champion mode's ApplyChampionAimInput with stroke play's own
  * constants.
  *
- * NonMatching: a first cut; the control flow and every call follow
- * retail, the scheduling around the stick reads does not yet.
+ * NonMatching: the control flow and every call follow retail; the
+ * scheduling around the stick reads does not.
  */
 void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
     f32 pitchDelta = 0.0f;

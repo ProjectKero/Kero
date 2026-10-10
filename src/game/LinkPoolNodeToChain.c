@@ -7,7 +7,7 @@
  * @note Size: 0x44
  * @note Match: 100% (fuzzy)
  *
- * First-time decompile of a previously fully-unclaimed gap. Real
+ * Real
  * signature `(void *base, s32 idx1, s32 idx2)` returning `void *` -
  * The sole caller, KeroNatives_80026630's OpFlagsToChain, dereferences the
  * returned pointer's +0xC byte.

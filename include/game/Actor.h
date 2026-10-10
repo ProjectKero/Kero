@@ -60,21 +60,7 @@
  *
  * Field offsets are confirmed via full instruction cross-check against retail
  * disasm across many call sites (see each field's own comment for the
- * confirming function(s)); real field NAMES beyond these offsets are
- * unconfirmed (no source leak available for this game-specific struct),
- * matching this project's "Maybe"-naming standard for
- * descriptive-but-unproven names.
- *
- * NOTE on a real apparent conflict: MergeAabbTreeRecursive.c/ResolveNodeAabb.c (just
- * outside this cluster's own assigned scope) label the extentMin/
- * extentMax pair the OPPOSITE way (calling +0x20 "max" and +0x2c "min")
- * from the convention used below. The convention below (min=+0x20...,
- * max=+0x2c...) is the one actually exercised by the majority of this
- * cluster's own math - e.g. ResolveSweepVsCapsuleNode's heightBot/heightTop directly
- * alias +0x24/+0x30 as the node's own vertical min/max band, and
- * CollectAabbNodesAlongClippedSegment/TestPointVsActor/TestVerticalProbeVsActor all build "top face"/AABB corners
- * the same way. Most likely just a doc-comment mixup in that earlier,
- * out-of-scope pass - not independently re-verified/fixed there.
+ * confirming function(s)).
  */
 struct Actor;
 

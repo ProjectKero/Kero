@@ -1799,8 +1799,8 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
  * random course preview (or give up and return to the loading/hub screen)
  * entirely on its own, with no player input, confirmed in
  * include/game/GameState.h's own `GAME_STATE_ATTRACT_MODE` enum comment.
- * On success, just sets a flag bit (`ctx->4 |= 0x10000000`) - real meaning
- * of that specific bit not independently confirmed.
+ * On success, just sets a flag bit (`ctx->4 |= 0x10000000`); the meaning of
+ * that bit is unknown.
  *
  * Always returns 0; the success path returns from inside its else branch,
  * the bail-out path falls through to the final return.

@@ -663,7 +663,7 @@ s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f3
  * tilted by g_worldHubPlanetTilts about the axis perpendicular to its
  * position. Unlike the world hub's, the centre model does not spin here.
  *
- * NonMatching first cut.
+ * NonMatching.
  */
 void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt) {
     SceneView *view;

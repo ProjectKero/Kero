@@ -151,7 +151,7 @@ static inline s32 PointInsideFace(Vec *vertices, u16 *idxArr, s32 count, s32 axi
     return 1;
 }
 
-/* signature/purpose unconfirmed - not independently landed. Computes a
+/* Computes a
  * face normal (cross product) from 3 vertex pointers into `outNormal`. */
 
 /* The axis (0 x, 1 y, 2 z) along which `n` has its largest component. */

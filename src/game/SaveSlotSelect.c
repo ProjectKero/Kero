@@ -230,10 +230,9 @@ static inline void PlaceFloatUvRect(FloatUvRect *dst, FloatUvRect *src, f32 x, f
  * byte range inside the loaded blob. Finally stores the raw loaded-blob
  * pointer into `ctx->dvdAssetList` (+0x50) so ExitSaveSlotSelectState
  * can free it later. Sole caller: InitSaveSlotSelectState below,
- * passed `&g_loadTexCatPath` (a real but still-unclaimed 4-byte .sdata symbol -
+ * passed `&g_loadTexCatPath` (a 4-byte .sdata symbol -
  * likely a DVD asset-table id/format-string slot, same role
- * LoadDvdAssetEntry's own header documents for its `tableEntry` argument;
- * not independently confirmed here).
+ * LoadDvdAssetEntry's header documents for its `tableEntry` argument).
  *
  * NonMatching: register numbering only through the loop.
  */

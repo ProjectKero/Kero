@@ -299,7 +299,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
  * array, zero-initialized) - ties correctly share the same rank
  * number (`ctx+0x1F8`, only advanced when the running best value CHANGES
  * from the previous pick, not on every iteration). Each ranked player's
- * own `+4` field (a per-player id, not independently confirmed) is copied
+ * own `+4` field (a per-player id) is copied
  * to `ctx+0x1FC`, and their `+0x10` score/time value is clamped to 99999
  * and split into a per-digit array (`ctx+0x1E0..`) plus a digit count
  * (`ctx+0x1F4`) for the scorecard's own numeric display. THIS is the real

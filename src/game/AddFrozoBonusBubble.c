@@ -54,8 +54,6 @@ Actor *SpawnFrozo(Actor *a) {
  *
  * The slot table is indexed from a base with its offset added,
  * `((u32 *) (extra + 0x28))[index]`, with `index` declared first.
- *
- * First-time decompile of a previously fully-unclaimed gap.
  */
 void AddFrozoBonusBubble(s32 a, s32 b) {
     s32 index = 0;

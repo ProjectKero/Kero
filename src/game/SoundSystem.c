@@ -12,12 +12,8 @@
  * @note Match: 100% (fuzzy)
  *
  * Transparent forwarder to the real musyx sndCheckEmitter(SND_EMITTER*)
- * (src/musyx/runtime/snd3d.c) - a previous investigation pass wrongly
- * attributed this to a nonexistent GetMarkerStateBit file with a fabricated
- * (void*)->s32 signature; retail disasm confirms the real `bl` target is
- * musyx's own sndCheckEmitter at 0x801196F8. r3 is simply forwarded through
- * untouched from this function's own entry (this thunk's own real caller/em
- * pointer not independently confirmed). */
+ * (src/musyx/runtime/snd3d.c) at 0x801196F8. r3 is simply forwarded through
+ * untouched from this function's own entry. */
 #include <dolphin/types.h>
 #include "doom/z_zone.h"
 #include "game/SongBank.h"
@@ -390,9 +386,7 @@ void PreloadMusicFile(s32 value) {
  * @note Size: 0x68
  * @note Match: 95.19% (fuzzy)
  *
- * First-time decompile of a previously fully-unclaimed gap, address-
- * contiguous with the already-landed RequestMusicStreamStart
- * (0x800CDA2C) - sets a new music-stream volume-ramp target. Converts
+ * Address-contiguous with RequestMusicStreamStart (0x800CDA2C) - sets a new music-stream volume-ramp target. Converts
  * `durationMs` to a frame count at 30 fps (`durationMs * 30 / 1000`);
  * if that's 0, jumps the ramp's own +0xE "current" field straight to
  * `targetVolume` (scaled to the same Q8 0-0x7F00 fixed-point range
@@ -790,7 +784,7 @@ void StartSfxEmitter(s32 fxId, SND_EMITTER *emitter, Vec *pos, s32 volume, f32 m
  * game's emitter compensation and the parameters `para`; `maxDis` is its
  * range. Returns the voice id.
  *
- * NonMatching: first cut; retail interleaves the two vectors' stores and the
+ * NonMatching: retail interleaves the two vectors' stores and the
  * argument setup differently.
  */
 SND_VOICEID AddEmitterWithParams(s32 fxid, SND_EMITTER *emitter, Vec *pos, s32 maxVol, SND_PARAMETER_INFO *para, f32 maxDis) {

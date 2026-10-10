@@ -400,7 +400,7 @@ s32 StepBubbleTowerSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
  * launches it. Then the ring and the held actor are turned as in
  * StepBubbleTowerSpin. Returns 1 when the state is over.
  *
- * NonMatching first cut.
+ * NonMatching.
  */
 s32 StepBubbleTowerSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     AlignedMtx44 orbit;

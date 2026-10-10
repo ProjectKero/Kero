@@ -35,11 +35,9 @@ typedef struct {
                * own per-player costume read; DrawChampionCourseIntro's
                * own "1st/2nd place player index" read; ExitVsArenaState's
                * own `holeInfo[0x6c]` copy; ResultsStateExit.c's own "does this
-               * finisher's own +4 byte read 1" scan). ONE outlier site
+               * finisher's own +4 byte read 1" scan). One outlier site
                * (ScorecardStateInit, `*(s16*)(rec+bestIdx*0x24+4)`)
-               * reads this same address as a full s16 (its own comment
-               * already flags the value as "not independently confirmed") -
-               * kept `u8` to match every other confirmed site; that one read
+               * reads this same address as a full s16 - kept `u8` to match every other confirmed site; that one read
                * simply also pulls in `unk1` below as its low byte. */
     u8 unk1;  /* +0x1 - zeroed alongside `id`/`field2` by every per-player
                * reset site found (PlanetSelectState.c, NewGameSetup.c,

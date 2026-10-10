@@ -123,12 +123,12 @@
  * function (0x80071E98, size 0x7F8) - forwards `state`/this function's own
  * `arg` unchanged. Very likely the Gashapon screen's own substate machine
  * (drives the +0x10 result-code field this function's own 2 switches
- * dispatch on below) - not independently decompiled yet. */
+ * dispatch on below). */
 
 GashaponState *g_gashaponState;
 
 /* Both still-unclaimed 1-arg siblings, called only with `state` from the
- * 2 switches below - real bodies not independently decompiled yet. */
+ * 2 switches below. */
 
 TexturedRect g_gashaponPanelRects[6] = {
     { 0, 0, 248, 184, 8192, 0, 16128, 5888 },
@@ -337,11 +337,8 @@ u8 PickGashaponPrize(SaveSlotData *save) {
  * 6 real float fields (+0x38/+0x40/+0x44/+0x4C/+0x5C/+0x64 - from a fixed
  * set of .sdata2 constants, `-0.25f` reused for both +0x44 and
  * +0x64), and ORs 0xC0000000 into `*(s32*)(child->0x74)` (a further
- * nested pointer this function only ever reaches through `child`, not
- * independently identified). Real field NAMES beyond this usage are
- * unconfirmed - kept as raw offset casts with this comment as the only
- * documentation, matching this project's established honest-first-cut
- * convention (see e.g. ShopState's own InitShopState).
+ * nested pointer reached only through `child`). Field names beyond this usage
+ * are unknown; kept as raw offset casts.
  *
  * Lays out the state's catalog display in mode 3; ExitGashaponState
  * releases it.

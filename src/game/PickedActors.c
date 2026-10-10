@@ -614,7 +614,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  * @note Size: 0x4D0
  * @note Match: 91.73% (fuzzy)
  *
- * First-time decompile of a previously fully-unclaimed gap. Real
+ * Real
  * signature confirmed via both real argument registers (r3=texId, f1=
  * scale) and result register (r3) - matches
  * InitActorCollisionShapeAndLevelExitCallback's own
@@ -645,9 +645,8 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  *  - builds 2 small trailing index-ish tables at +0x36c (8 "fan" triples,
  *    6 bytes each) and +0x39c (12 "quad" groups, 0x10 bytes each,
  *    2 QuadIndexEntry apiece) - both write real confirmed VALUES (see
- *    the FanIndexEntry/QuadIndexEntry writers below) but their deeper
- *    semantic role (display-list connectivity for the ring fan, almost
- *    certainly) is not independently confirmed,
+ *    the FanIndexEntry/QuadIndexEntry writers below) but their role
+ *    is almost certainly display-list connectivity for the ring fan,
  *  - flushes the whole record from cache (DCFlushRange) and appends it
  *    to `g_scene->shapeTable` via game/AppendTableEntry8.c,
  *    returning ITS return value (the new shape's own index)

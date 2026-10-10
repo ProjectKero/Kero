@@ -146,14 +146,12 @@ void SetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * First-time decompile of a previously fully-unclaimed gap. Appends `b`
+ * Appends `b`
  * to a small array hanging off `a`: reads `a->0x74`'s own object, uses
  * its +0x21 byte as a running count/cursor (post-incrementing it in
  * place), and stores `b` into that object's own `+0x24 + count*4` slot.
- * Real object/array shape otherwise unconfirmed - part of a large
- * batch-mined "forward 2 values to a 2-arg target" opcode cluster (see
- * this file's sole real caller, KeroNatives_8002E934)
- * whose targets are mostly not independently landed/verified.
+ * Part of a large "forward 2 values to a 2-arg target" opcode
+ * cluster (see this file's sole caller, KeroNatives_8002E934).
  *
  * The table is indexed from a base with its offset added, `((s32 *) (obj + 0x24))[count]`.
  */

@@ -1231,8 +1231,8 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
  * rotation axis as the cross product of 2 opaque outputs, and if
  * its dot with the trajectory delta clears `1e-07f`, builds a
  * rotation matrix from that axis (AxisAngleToMtx44) and applies it to
- * `self->0x44` (TransformAndNormalizeVectors) - real purpose of this
- * cross-product/rotation step not independently confirmed.
+ * `self->0x44` (TransformAndNormalizeVectors) - the purpose of this
+ * cross-product/rotation step is unknown.
  *
  *
  * Once `obj->0xb8 >= 0x50c` (the track-following branch) it also calls

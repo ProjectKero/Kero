@@ -1286,8 +1286,7 @@ void ExitSaveScreenState(void) {
  * After the loop, if `g_frameUpdateSuspended` is 0: runs the shared
  * text-window/render-state reset (ResetRenderState/
  * SetTextRenderState), draws the movie's current frame via
- * DrawMovieFrame(state->movie) if set, calls DrawSaveScreenTextCrawl(state) (real per-
- * frame movie UI work, not independently decompiled), conditionally
+ * DrawMovieFrame(state->movie) if set, calls DrawSaveScreenTextCrawl(state), conditionally
  * ticks `DrawTypewriterText(state->typewriter)` when `state->phase==0`, then runs the
  * exact same "flush render queue" tail every sibling hub-state update
  * shares: DrawActiveWidgetRecords(); DrawActivePadTriggerPopupRecords(); draw g_screenFadeOverlay/

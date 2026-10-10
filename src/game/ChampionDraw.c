@@ -1431,9 +1431,7 @@ void SlideShotHud(ShotMeter *meter, s32 show) {
  * the current hole.
  *
  * Every slid draw and score digit is at depth 1, and the power fill widens
- * only its u1 texture coordinate (the first cut passed the slide offset or
- * the digit's x as the depth, and stored the fill's whole second UV word,
- * clobbering v1).
+ * only its u1 texture coordinate.
  *
  * NonMatching: register numbering in the score loops and the banner cases,
  * scheduling in the scaled icon quads, and the frog texture's offset is

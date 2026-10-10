@@ -169,7 +169,7 @@ void SetLaunchPadRange(Actor *pad, f32 range) {
  * yaw and pitch, the player is put just under the launch pad along it, and the
  * state becomes 1. Returns 1.
  *
- * NonMatching: first cut.
+ * NonMatching.
  */
 static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     Actor *player = g_levelData->player;
@@ -240,7 +240,7 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
  * with the held actor and has a zero counter byte hits it (HitBonusBubble).
  * Returns 0.
  *
- * NonMatching: first cut.
+ * NonMatching.
  */
 static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     PlainMtx44 yaw;
@@ -324,7 +324,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
  * player to be gone, runs event 8 and goes to 7; 7 resets the launch pad, sets the
  * parts flag 0x20000040 and goes back to 0.
  *
- * NonMatching: first cut.
+ * NonMatching.
  */
 void TickLaunchPad(Scene *scene, Actor *actor) {
     LaunchPadExtraData *ctx = actor->extraData;

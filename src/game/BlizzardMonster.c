@@ -991,7 +991,7 @@ s32 RotateParticleAboutEmitter(ParticleTask *task, TaskParticle *particle, f32 d
  * @note Size: 0x1C
  * @note Match: 100% (fuzzy)
  *
- * First-time decompile of a previously fully-unclaimed gap. Looks up an
+ * Looks up an
  * entry in a table of pointers at `a + 0x68` (real table/field shape
  * unconfirmed) and stores `&RotateParticleAboutEmitter`'s own
  * address into that entry's own +0x14 field - a callback-pointer

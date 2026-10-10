@@ -80,9 +80,7 @@ static inline BOOL IsNearCompareActor(MammothEventExtraData *sub, Actor *target)
  * clears `extraData->0x1e`, and if `+0x20` is set, stores 8 into
  * `g_levelData`'s own current-target extraData `+0x7a`.
  *
- * First-time decompile of a previously fully-unclaimed gap. NonMatching, honest first cut: control
- * flow/callees/constants confirmed against disasm, exact register/
- * branch shape not chased given the function's size.
+ * NonMatching.
  */
 s32 TickMammothEvent(void *a, Actor *self) {
     Scene *scene = a;
