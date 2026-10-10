@@ -130,7 +130,7 @@ void ResumeCloud(Actor *actor) {
 /**
  * @note Address: 0x800432E4
  * @note Size: 0x5A0
- * @note Match: 92.07% (fuzzy)
+ * @note Match: 92.92% (fuzzy)
  *
  * Tick callback of a Cloud (actor code 9, Bottle Cap #36), which takes the level player and
  * sends it along a track. While `busy` is set nothing runs. Phase 0 waits for
@@ -162,9 +162,9 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                     if (IsLevelPlayerFlatNear(actor, 3.0f) && player != NULL) {
                         RenderSlotExtraData *grabbed = player->extraData;
 
-                        extra->held = 1;
-                        extra->phase = 3;
                         grabbed->pose = 7;
+                        extra->phase = 3;
+                        extra->held = 1;
                         if (extra->order == 2) {
                             SwitchAnimChannel(player, 0x16);
                             grabbed->flags |= 0x40000000;
@@ -172,8 +172,8 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                         StartKeroFiberAt(g_scene->vm, extra->eventCode, actor, (void *) 1);
                     }
                 } else if (IsLevelPlayerWithin(actor, 0.8f)) {
-                    ((RenderSlotExtraData *) player->extraData)->pose = 7;
                     extra->phase = 1;
+                    ((RenderSlotExtraData *) player->extraData)->pose = 7;
                     SwitchAnimChannel(player, 0x10);
                     extra->held = 1;
                     if (extra->order == 2) {
@@ -216,8 +216,8 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                 if (IsLevelPlayerFlatNear(actor, 3.0f) && player != NULL) {
                     RenderSlotExtraData *grabbed = player->extraData;
 
-                    extra->phase = 3;
                     grabbed->pose = 7;
+                    extra->phase = 3;
                     extra->held = 1;
                     if (extra->order == 2) {
                         SwitchAnimChannel(player, 0x16);
