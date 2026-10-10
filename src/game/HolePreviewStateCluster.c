@@ -103,7 +103,7 @@ TexturedRect g_holePreviewMapRects[18] = {
 /**
  * @note Address: 0x800C6708
  * @note Size: 0x180
- * @note Match: 97.92% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Init handler for game state 19 (hole preview) - allocates+zeroes this
  * state's own 0x40-byte context (Z_Malloc, stored to g_holePreviewState,
@@ -121,19 +121,14 @@ TexturedRect g_holePreviewMapRects[18] = {
  * g_currentSaveSlot's real SaveSlotData fields, matching game/
  * OptionsMenu.c's own "back button" resync) and resets the ambient
  * sound channel.
- *
- * NonMatching: every confirmed-named callee/global matches disasm
- * exactly; ConfigurePadRepeatState's own real role is unconfirmed (kept opaque, same
- * class of gap this project already accepts for the sibling
- * InitSoundTestState) - not chased further.
  */
 void InitHolePreviewState(void) {
     Scene *scene = g_scene;
-    void *ctx = Z_Malloc(0x40);
+    HolePreviewState *ctx = Z_Malloc(0x40);
 
-    memset(ctx, 0, 0x40);
-    ((HolePreviewState *) ctx)->timer = 20.0f;
     g_holePreviewState = ctx;
+    memset(ctx, 0, 0x40);
+    ctx->timer = 20.0f;
 
     ResetScene(scene);
     ResetFontAtlases();
@@ -418,9 +413,9 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
 /**
  * @note Address: 0x800C5E5C
  * @note Size: 0x224
- * @note Match: 99.99% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * AdvanceHolePreviewPendingAction (was fn_800C5E5C) - the "not ready yet" one-shot deferred-action
+ * AdvanceHolePreviewPendingAction - the "not ready yet" one-shot deferred-action
  * state machine UpdateHolePreviewState (game/UpdateHolePreviewState.c)
  * runs once per catch-up tick while state->pendingAction is nonzero,
  * instead of the normal per-frame draw path.
@@ -457,11 +452,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  *
  * `pad`/`dt` are read by neither confirmed call site (always
  * `g_padStatus`/the fixed 1/30s tick constant) - real per-tick purpose
- * unconfirmed, flagged honestly rather than dropped from the signature.
- * Decompiled via m2c + ground-truth disasm cross-check.
- *
- * NonMatching: retail computes msgSet in a scratch register and copies it
- * into r30, and places argList 4 bytes higher in the frame.
+ * unconfirmed.
  */
 s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 dt) {
     int msgSet;
@@ -508,11 +499,12 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
             *((u8 *) g_currentSaveSlot + 0x41) = 0;
 
             if (state->pendingAction == 1) {
-                s32 argList[2];
+                // Script-style arg stack: the op reads stack[-1] and is handed the top slot.
+                s32 argList[3];
                 memset(&g_levelTransitionParams, 0, sizeof(g_levelTransitionParams));
                 argList[1] = 1;
-                argList[0] = 1;
-                OpStartChampionOrStrokePlayPreset(NULL, &argList[1]);
+                argList[2] = 1;
+                OpStartChampionOrStrokePlayPreset(NULL, &argList[2]);
             } else {
                 memset(&g_levelTransitionParams, 0, sizeof(g_levelTransitionParams));
                 g_currentSaveSlot->championFlags |= 0x40;

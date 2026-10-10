@@ -1071,7 +1071,7 @@ config.libs = [
             Object(Matching, "game/DrawPadTriggerPopupNone.c"),
             Object(Matching, "game/UpdateSceneViewIdle.c"),
             Object(Matching, "game/OverlayFade.c"),
-            Object(NonMatching, "game/HolePreviewStateCluster.c"),
+            Object(Matching, "game/HolePreviewStateCluster.c"),
             Object(Matching, "game/ForwardToSetMusicStreamVolumeRamp.c"),
             Object(Matching, "game/UpdateAmbientSoundChannelAndMusicStream.c"),
             Object(Matching, "game/PlayUISound.c"),
