@@ -91,9 +91,6 @@ typedef struct {
 
 static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *web);
 
-
-static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *web);
-
 /**
  * @note Address: 0x80086658
  * @note Size: 0x158
@@ -337,7 +334,7 @@ s32 IsSpiderwebPicked(Actor *actor) {
 /**
  * @note Address: 0x80086020
  * @note Size: 0x358
- * @note Match: 99.56% (fuzzy)
+ * @note Match: 99.86% (fuzzy)
  *
  * The spring-back after a press: the pressed spoke rings at a period set by
  * the holder's weight, its swing dying away over six seconds, the holder
@@ -388,8 +385,8 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
     if (amplitude > 0.0f && holder != NULL) {
         RenderSlotExtraData *holderExtra = holder->extraData;
         MotionSweep *part = holderExtra->sweep;
-        f32 angle;
         f32 speed;
+        f32 angle;
 
         part->sideAccel = 0.0f;
         part->anchor = holderExtra->unkF8;
