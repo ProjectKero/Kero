@@ -1419,7 +1419,7 @@ static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *ow
 /**
  * @note Address: 0x80032EF8
  * @note Size: 0x480
- * @note Match: 99.93% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * g_particleItemDrawFns[14]: draws a filled BurstPool as textured quads,
  * one per live particle (age >= 0), in the particle's own color (quantized
@@ -1429,8 +1429,6 @@ static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *ow
  * `flags` has bit 0x20. The texture is the one at +0xA4 of the extra data
  * of the node's grandparent. Fog is switched off while drawing and back on
  * afterwards if it was on.
- *
- * NonMatching: fogWasOn and the corner array's address swap r29 and r30.
  */
 void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
     BurstPool *pool = item;
@@ -1519,7 +1517,7 @@ void DrawParticleTexturedQuads(SceneView *view, Actor *node, void *item) {
                 GXEnd();
             }
         }
-        if (fogWasOn != 0) {
+        if (fogWasOn) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
         }
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
