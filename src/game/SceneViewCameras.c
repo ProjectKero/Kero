@@ -412,16 +412,13 @@ void UpdateSceneViewFacingUp(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x800BDFC0
  * @note Size: 0xC8
- * @note Match: 72% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Camera mode 8 (entry 8 of the status table): looks at the followed actor's
- * position plus the view's target offset from `sideDistance` along
- * `sideAxis` turned by the actor's level heading basis, Y axis up. Unlike
- * its neighbours it does not check that there is a followed actor.
- *
- * NonMatching: retail's AddVec/ScaleAddVec pair keeps the look point in
- * registers between the two (it stores it to the stack only afterwards);
- * AddVec + ScaleAddVec here store it and load it back.
+ * Camera mode 8 (entry 8 of the status table): puts the eye `sideDistance`
+ * along `sideAxis` (turned by the actor's level heading basis) from the
+ * followed actor's position plus the view's target offset, and looks at the
+ * actor's position itself, Y axis up. Unlike its neighbours it does not
+ * check that there is a followed actor.
  */
 void UpdateSceneViewSideOrbit(SceneView *view, f32 dt) {
     Actor *target = view->followTarget;
@@ -433,7 +430,7 @@ void UpdateSceneViewSideOrbit(SceneView *view, f32 dt) {
     RotatePoint(&side, &view->sideAxis, basis.m);
     AddVec(&look, &target->pos, &view->targetOffset);
     ScaleAddVec(&view->camera.eye, &side, view->sideDistance, &look);
-    SetSceneCameraLookAt(&view->camera, &view->camera.eye, &look, &g_unitAxes[1]);
+    SetSceneCameraLookAt(&view->camera, &view->camera.eye, &target->pos, &g_unitAxes[1]);
 }
 
 /**
