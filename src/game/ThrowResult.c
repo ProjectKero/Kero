@@ -1098,7 +1098,6 @@ void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
  * If `arg0`'s +0x93C alpha field (as a 0-255 byte) is nonzero, sets the
  * TEV preset then draws a fixed white quad with that alpha, offset by
  * `arg1`'s position (+0/+0x10) plus `arg0`'s +0x888/+0x898 offsets.
- * Real struct/field names unconfirmed; no caller found yet.
  */
 void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f32 depth) {
     s32 dx, dy;

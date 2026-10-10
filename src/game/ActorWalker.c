@@ -406,12 +406,9 @@ void SetTargetIdAndFlag(void *ctx, s8 id) {
  * AdvanceAnimTimerAndEvaluate's own real 2-arg canonical signature
  * (f32(void *ctx, f32 delta)) - ground-truth disasm confirms no f1
  * setup happens anywhere in THIS function before that call, meaning
- * `delta` is whatever UpdateWalkerPose's OWN caller already left in f1 at
- * entry. UpdateWalkerPose itself has no known caller anywhere in the
- * project yet, so its own 3rd (float) parameter added here to make
- * that forwarding explicit is a best-effort placeholder name/position,
- * not independently confirmed against a real caller - revisit once one
- * turns up. `b` is genuinely unread in the case-1 path.
+ * `delta` is whatever UpdateWalkerPose's caller (UpdateModelActor) left in
+ * f1 at entry, so its 3rd (float) parameter makes that forwarding explicit.
+ * `b` is unread in the case-1 path.
  */
 void UpdateWalkerPose(Actor *actor, RenderSlotExtraData *extra, f32 delta) {
     switch (extra->pose) {

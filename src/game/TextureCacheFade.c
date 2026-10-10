@@ -24,7 +24,7 @@
  * `(s8)(255.0f*(1.0f-alpha))` shape as FlushMessageTextureCacheEntry,
  * and stores that byte as the alpha of defaultChanColor and color0C plus
  * sets unk04 to -1. Always returns 1. Real struct/field
- * names and function name unconfirmed; no caller found yet.
+ * names and function name unconfirmed.
  *
  * `unused` (r5) is a genuine dead 3rd parameter - never referenced in the
  * body, but its register slot must still exist in the signature or every

@@ -71,7 +71,7 @@ void AddDepthSortedDraw(DepthSortedDrawList *list, void *owner, void *item, void
  * @note Address: 0x8012DFA8
  * @note Size: 0x70
  *
- * AddDepthSortedDraw with the depth passed first. No caller found.
+ * AddDepthSortedDraw with the depth passed first.
  */
 void AddDepthSortedDrawDepthFirst(DepthSortedDrawList *list, f32 depth, void *owner, void *item, void *vertices) {
     DepthSortedDraw *draw = &list->entries[list->count++];

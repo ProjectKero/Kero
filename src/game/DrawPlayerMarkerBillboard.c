@@ -70,8 +70,7 @@ ParticleTaskKind g_particleTaskKinds[10] = {
  *
  * Allocates a task of particle preset `kind` (g_particleTaskKinds) with `count`
  * particles starting at `initPos`, attaches it to `bounds`, and runs the
- * preset's configure hook on it. No caller has been found (a table or
- * indirect call not yet identified, or dead code).
+ * preset's configure hook on it.
  */
 ParticleTask *AllocParticleTask(Actor *unused, s32 kind, s32 count, Vec *initPos, Actor *bounds) {
     ParticleTask *task = AllocTask(count, initPos, g_particleTaskKinds[kind].tick, g_particleTaskKinds[kind].userData, 0x70);

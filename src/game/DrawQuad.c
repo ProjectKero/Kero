@@ -108,7 +108,7 @@ void DrawQuadOffsetX(TexturedRect *rect, s16 depth, s32 dx) {
  * @note Match: 100% (fuzzy)
  *
  * DrawQuad with x0/x1 shifted by dx and u0/u1 shifted by du; y/v are
- * untouched. Works on a stack copy of the rect. No caller found yet.
+ * untouched. Works on a stack copy of the rect.
  */
 void DrawQuadOffsetXU(TexturedRect *rect, s16 depth, s32 dx, s32 du) {
     TexturedRect r = *rect;
@@ -201,7 +201,7 @@ void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy) {
  * @note Match: 100% (fuzzy)
  *
  * DrawQuad with the position shifted by (dx, dy) and u shifted by du; v is
- * untouched. Works on a stack copy of the rect. No caller found yet.
+ * untouched. Works on a stack copy of the rect.
  */
 void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s32 du) {
     TexturedRect r = *rect;
@@ -234,7 +234,7 @@ void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s32 du) {
  * @note Match: 100% (fuzzy)
  *
  * DrawColoredQuad with the rect's position shifted by (dx, dy); u/v are
- * untouched. Works on a stack copy of the rect. No caller found yet.
+ * untouched. Works on a stack copy of the rect.
  * `color` is a packed 0xRRGGBBAA word, read back byte by byte from its
  * stack slot. The color locals are declared alpha-first: declared red-first,
  * MWCC hands out the saved registers in the opposite order from retail.
