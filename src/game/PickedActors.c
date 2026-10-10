@@ -336,7 +336,7 @@ s32 IsSpiderwebPicked(Actor *actor) {
 /**
  * @note Address: 0x80086020
  * @note Size: 0x358
- * @note Match: 99.86% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * The spring-back after a press: the pressed spoke rings at a period set by
  * the holder's weight, its swing dying away over six seconds, the holder
@@ -374,7 +374,8 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
         return 1;
     }
     remaining = remaining / 6.0f;
-    amplitude = web->amplitude * CosPoly(web->timer * FastSqrt(20.0f / web->mass)) * remaining;
+    amplitude = web->amplitude * CosPoly(web->timer * FastSqrt(20.0f / web->mass));
+    amplitude *= remaining;
     SetSpiderwebSpokeDepth(web, g_scene->shapeTable->entries[actor->param2].shape, web->spoke, amplitude);
     if (holder != NULL) {
         holder->pos.y = actor->scale.y * GetShapeVertexHeight(actor, web->spoke) + actor->pos.y;
@@ -387,8 +388,8 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
     if (amplitude > 0.0f && holder != NULL) {
         RenderSlotExtraData *holderExtra = holder->extraData;
         MotionSweep *part = holderExtra->sweep;
-        f32 speed;
         f32 angle;
+        f32 speed;
 
         part->sideAccel = 0.0f;
         part->anchor = holderExtra->unkF8;

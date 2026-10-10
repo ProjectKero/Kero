@@ -138,6 +138,12 @@ description: Use when a Kero decomp function is "logic correct, only register al
   `dx = a.x; dx -= b.x; dz = a.z; dz -= b.z; dx *= dx; dx += dz * dz;
   if (dx < r2)`. Closed HitSwitch, TryPickUpItem, HitSpinSwitch,
   HitSpinSwitchBase and TickUfo at once.
+- **Stacked: compound product plus a later declaration swap.**
+  StepSpiderwebRebound needed `amplitude = a * b; amplitude *= remaining;`
+  (fixes the product's register) AND `angle` declared before `speed` in a
+  later block (fixes the swap the first change causes there). Each alone
+  scored lower than the original; when a lever fixes its own spot but
+  breaks a later block, try a declaration swap in that block next.
 - **Work on the parameter itself.** When retail's delta lands in the
   register the subtrahend was loaded into, and a parameter feeds it,
   subtract into the parameter (`x -= monster->pos.x; ... x *= inv;`)
