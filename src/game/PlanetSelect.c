@@ -186,7 +186,7 @@ void InitPlanetSelectState(void) {
  * a 2nd time out of true memory order corrupted every subsequent field's
  * computed offset, including dvdAssetEntry (+8 too high). Retyping those
  * 2 fields as TextureCacheEntry and reading `.boundIndex` fixed the real
- * layout everywhere at once. rawdiff IDENTICAL.
+ * layout everywhere at once.
  */
 void ExitPlanetSelectState(void) {
     SetAmbientSoundChannel(0, 0);

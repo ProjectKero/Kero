@@ -12,9 +12,7 @@
  *    bit 0 there if OSGetSoundMode() is non-default - real, not
  *    guessed (both fields independently confirmed via disasm). Typed
  *    `u16` (not `s16`) because InitSoundEngineState.c's own read uses a
- *    zero-extending `lhz`, not a sign-extending `lha` - confirmed via
- *    raw_bytes_match once the field read stopped going through a
- *    `*(u16*)&` cast; MainLoop.c's own write side always goes through an
+ *    zero-extending `lhz`, not a sign-extending `lha`; MainLoop.c's own write side always goes through an
  *    explicit `*(s16*)&`/local-s16 cast already, so retyping the field
  *    itself doesn't change that store's codegen (stores don't
  *    sign/zero-extend). UPDATE: bit 0 of this SAME field IS now confirmed

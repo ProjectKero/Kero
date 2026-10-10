@@ -19,20 +19,15 @@ typedef struct TimingCountdown {
 
 /* Real body (src/game/GetTimingPressError.c) never reads any argument - it's a
  * pure getter of global state (g_timingCountdown). Declared with a real s32
- * parameter anyway, not void(void): its sole real caller (game/
- * KeroNatives_8002AC68.c's OpGetTimingPressError,
- * part of the batch-mined ForwardValueToDestField0x10_N cluster that
- * always forwards its argSlot) is TRUE 100% with a real r3 argument set
- * up before the `bl` - same "dead-but-real parameter" pattern as
+ * parameter anyway, not void(void): its sole real caller (OpGetTimingPressError, which always
+ * forwards its argSlot) sets a real r3 argument up before the `bl` - same "dead-but-real parameter" pattern as
  * ResetConfigStateByte/StopTimingCountdown in the same file. */
 s32 GetTimingPressError(s32 arg);
 
 /* Real body (src/game/GetTimingPressError.c) never reads its argument, but the
- * real caller (game/KeroNatives_8002AC68.c's
- * OpStopTimingCountdown, part of the batch-mined byte-for-byte
- * OpAssignResultsPlaceBanners-shaped cluster that always forwards its
- * argSlot regardless of the target) is TRUE 100% with a real r3 argument
- * set up before the `bl` - same "dead-but-real parameter" pattern as
+ * real caller (OpStopTimingCountdown, which forwards its
+ * argSlot regardless of the target) sets a real r3 argument up before the
+ * `bl` - same "dead-but-real parameter" pattern as
  * ResetConfigStateByte (game/SetConfigStateWord.h) just next door. */
 void StopTimingCountdown(s32 value);
 

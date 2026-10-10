@@ -824,11 +824,6 @@ void ExitLevelStateAttractMode(void) {
  * mechanism/position/pulse match is conclusive enough to treat this as
  * closed rather than a candidate.
  *
- * NOT YET raw_bytes_match-verified byte-exact (large function, several
- * still-unnamed `fn_` callees) - real control flow/field offsets/call
- * shapes above are all confirmed via m2c + ground-truth disasm
- * cross-check, not guessed.
- *
  * `0.1f`/`0.3f`/`1.0f` are hoisted into local
  * variables (`accumStep`/`shakeScale`/`kOne`) read once at function
  * entry: ground-truth disasm of retail's own prologue shows all 3

@@ -118,8 +118,7 @@ extern u8 g_tevAlphaInputRemap[8];
  * SetTextRenderState's own `Mtx44 box` local (matches retail's real
  * dynamic stack-realignment prologue, same fix as BindDrawItemTexture's/
  * OpAxisAngleToSceneRotation's `Mtx44`/`color[16]`
- * locals elsewhere in this project), closed SetTextRenderState from
- * 53 raw diffs to TRUE 100%. */
+ * locals elsewhere in this project), fixed SetTextRenderState. */
 static u8 sSkipFrameCopy;
 /* one-shot "screen un-black is pending" flag - real setter is
  * RenderEngine_init (src/game/RenderEngine.c), which sets it to 1 at boot

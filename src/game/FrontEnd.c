@@ -1252,11 +1252,8 @@ s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSecon
          * both enumerators being plain `int` per the C standard), which
          * disables the adjacent-integer-values optimization retail's own
          * compile uses here (`subi/srwi/addi` computing 4+(cursor<2) directly)
-         * in favor of a bulkier branch-based li/cmplwi/bge/li sequence -
-         * confirmed via a real rebuild + raw_bytes_match regression (13 extra
-         * mismatching bytes) the first time this was written without the
-         * casts. Casting each branch back to `s32` restores the exact
-         * original byte-identical codegen. */
+         * in favor of a bulkier branch-based li/cmplwi/bge/li sequence;
+         * casting each branch back to `s32` restores retail's codegen. */
         return (menuState->cursor < 2) ? (s32) FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD : (s32) FRONT_END_PHASE_OPTIONS_MENU;
     }
 

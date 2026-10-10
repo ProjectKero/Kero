@@ -32,8 +32,7 @@
 /* Real signature confirmed via disasm: a 4-float "approach" integrator
  * (current@0, target@4, rate@8, threshold@0xC) - if |target-current| is
  * still past the threshold, nudges current toward target by rate and
- * returns TRUE; otherwise snaps current to target and returns FALSE.
- * Independently landed, TRUE 100%, at game/TickApproachIntegratorWidget.c. */
+ * returns TRUE; otherwise snaps current to target and returns FALSE. */
 
 
 TexturedRect g_throwMarkerBoardRect = { 0, 0, 640, 480, 0, 0, 16384, -4096 };

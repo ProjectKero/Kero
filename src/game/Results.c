@@ -1783,17 +1783,13 @@ s32 IsResultsMessageFinished(void) {
  * which takes the pointer being freed. Retail's real disasm keeps the
  * loaded pointer in r3 (shared between the null-check and the call
  * argument); our stale no-arg call forced the null-check into r0
- * instead, a real 2-word diff. Passing the pointer through
- * closed
- * it exactly, confirmed via rawdiff (6 -> 4 word diffs).
+ * instead. Passing the pointer through closes
+ * it.
  *
  * Residual: retail interleaves the ptr-reload for the `|= 0x400` flags
  * update AROUND the float-constant load/copy in a specific order
  * (reload, lfs, reload again, fmr, THEN the flags read/modify/write)
- * that no source statement ordering tried here reproduces exactly -
- * every variant either matches this exactly (this one) or regresses.
- * raw_bytes_match: 4/56 words differ, confined to that one interleaved
- * region; everything before and after is byte-identical.
+ * that no source statement ordering reproduces exactly.
  */
 
 void CreateResultsWidget(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {

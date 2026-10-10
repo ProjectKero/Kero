@@ -35,8 +35,7 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx);
 void SetTexObjCache(TexObjCache *cache);
 void SetTexBindingCacheBase(void *base);
 
-/* GX-mirroring TevStageRecord/TexCoordGenRecord setters, all TRUE 100% -
- * see src/game/TevStageSetters.c/SetTevSwapModeTable.c for the real
+/* GX-mirroring TevStageRecord/TexCoordGenRecord setters; see src/game/TevStageSetters.c/SetTevSwapModeTable.c for the real
  * field layout and dirty-bit mechanism each one drives. */
 void SetTexCoordGenCount(s32 count);
 

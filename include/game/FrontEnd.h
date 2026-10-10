@@ -159,10 +159,6 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  * canceled via PAD_BUTTON_START which routes back to phase 3 here) - i.e. a
  * global "quick start a new game" shortcut independent of the highlighted
  * item, confirmed structurally (no cursor check gates this path at all).
- *
- * TRUE 100% - confirmed via raw_bytes_match against retail (ported from a
- * from-scratch disasm read, compiled byte-for-byte identical on the first
- * try, no manual tuning needed).
  */
 s32 UpdateMainMenuState(struct FrontEndState *menuState, PadSlot *pad, f32 elapsedSeconds);
 

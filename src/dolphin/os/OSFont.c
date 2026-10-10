@@ -278,7 +278,7 @@ static u16 g_fontEncode = 0xFFFF;
  * static local (g_fontEncode, initialized to 0xFFFF so the first real
  * call always recomputes) - NTSC consults the VI hardware's own
  * DTV_STAT bit to distinguish SJIS vs ANSI, every other TV mode is
- * unconditionally ANSI. TRUE 100% (raw_bytes_match: IDENTICAL) - the
+ * unconditionally ANSI. The
  * real switch needs ALL of pikmin2's own case labels written out
  * (VI_PAL/VI_MPAL/VI_DEBUG/VI_DEBUG_PAL/VI_EURGB60 falling through to
  * default), not collapsed to a plain if/else or a 2-case switch -
@@ -313,8 +313,7 @@ u16 OSGetFontEncode(void) {
  * Real verbatim port of pikmin2's own dolphin/os/OSFont.c ReadROM
  * (same exact size) - reads `len` bytes from the font ROM at `offset`
  * into `string`, chunked to a max of 0x100 bytes per real
- * __OSReadROM call, retrying each chunk until it succeeds. TRUE 100%
- * (raw_bytes_match: IDENTICAL).
+ * __OSReadROM call, retrying each chunk until it succeeds.
  */
 static void ReadROM(void *string, int len, int offset) {
     int inc;
