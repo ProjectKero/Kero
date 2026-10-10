@@ -669,7 +669,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
 /**
  * @note Address: 0x80071E98
  * @note Size: 0x7F8
- * @note Match: 97.58% (fuzzy)
+ * @note Match: 98.80% (fuzzy)
  *
  * The Gashapon screen update, run `frames` times. Each step refreshes the four
  * pads and runs the machine for the current phase: wait for A (B leaves, and
@@ -787,13 +787,14 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
             }
             break;
         case GASHAPON_PHASE_FALL: {
+            Actor *capsule = g_actorTable[19];
             f32 floor;
 
             state->capsuleSpeed -= 0.002f;
-            g_actorTable[19]->pos.y += state->capsuleSpeed;
+            capsule->pos.y += state->capsuleSpeed;
             floor = 0.18f + state->machine->pos.y;
-            if (g_actorTable[19]->pos.y <= floor) {
-                g_actorTable[19]->pos.y = floor;
+            if (capsule->pos.y <= floor) {
+                capsule->pos.y = floor;
                 state->capsuleSpeed = 0.8f * -state->capsuleSpeed;
                 state->phase = GASHAPON_PHASE_BOUNCE;
             }
@@ -847,10 +848,14 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 state->popupScale = 0.3f;
                 state->phase = GASHAPON_PHASE_PRIZE;
                 PlayUISound(0x45);
-                if (g_currentSaveSlot->prizeCount < 0x32U) {
-                    g_currentSaveSlot->prizeCount += 1;
-                    if (g_currentSaveSlot->prizeCount >= 0x32U) {
-                        UnlockBottleCap(0x30);
+                {
+                    SaveSlotData *slot = g_currentSaveSlot;
+
+                    if (slot->prizeCount < 0x32U) {
+                        slot->prizeCount += 1;
+                        if (slot->prizeCount >= 0x32U) {
+                            UnlockBottleCap(0x30);
+                        }
                     }
                 }
             }
@@ -889,6 +894,8 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 state->popupY = 0.3f * (state->popupGoalY - state->popupY) + state->popupY;
                 state->popupScale = 0.3f * (1.0f - state->popupScale) + state->popupScale;
             }
+            break;
+        case GASHAPON_PHASE_LEAVE:
             break;
         default:
             if (GASHAPON_ANIM_DONE(state)) {
