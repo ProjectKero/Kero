@@ -63,6 +63,7 @@ static inline u8 GetMusicStreamVolume(void) {
 /**
  * @note Address: 0x800CDEB8
  * @note Size: 0x238
+ * @note Match: 90.08% (fuzzy)
  *
  * Starts the sound system, called once at boot with (Z_Malloc,
  * Z_Free): initializes AR/ARQ/AI and MusyX, applies the console's
@@ -71,8 +72,9 @@ static inline u8 GetMusicStreamVolume(void) {
  * mode and volume setters above are inlined here, each rematerializing
  * g_songBankState's address.
  *
- * NonMatching: retail keeps g_songBankState's address in r31 across the
- * whole function and saves four registers; ours saves six.
+ * NonMatching: register numbering only: retail keeps g_songBankState's
+ * address in r31 from the first instruction; ours starts it in r0 and moves
+ * it to r28 (both save the same four registers).
  */
 void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
     memset(&g_songBankState, 0, sizeof(g_songBankState));
@@ -116,8 +118,10 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
 
     sndAuxCallbackPrepareReverbSTD(&g_songBankState.reverb);
     sndAuxCallbackPrepareChorus(&g_songBankState.chorus);
-    sndSetAuxProcessingCallbacks(0, sndAuxCallbackReverbSTD, &g_songBankState.reverb, 0xFF, 0,
-                                 sndAuxCallbackChorus, &g_songBankState.chorus, 0xFF, 0);
+    // The two effect blocks are re-addressed from the bank here instead of reusing the
+    // pointers of the Prepare calls above; that is what keeps retail's four saved GPRs.
+    sndSetAuxProcessingCallbacks(0, sndAuxCallbackReverbSTD, (void *) ((u8 *) &g_songBankState + offsetof(SoundBankState, reverb)), 0xFF, 0,
+                                 sndAuxCallbackChorus, (void *) ((u8 *) &g_songBankState + offsetof(SoundBankState, chorus)), 0xFF, 0);
 
     sndVolume(0x7F, 0x64, 0xFF);
     FadeBgmMasterVolume(0x7F, 0x1F4);
