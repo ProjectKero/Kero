@@ -104,8 +104,9 @@ u8 g_tevAlphaPresets[27][4] = {
     {0x07, 0x04, 0x00, 0x01},
     {0x00, 0x04, 0x01, 0x07},
 };
-extern u8 g_tevColorInputRemap[8];
-extern u8 g_tevAlphaInputRemap[8];
+/* The TEV color/alpha input each `param & 0xF` really selects. */
+u8 g_tevColorInputRemap[8] = {0x0A, 0x00, 0x08, 0x02, 0x0A, 0x04, 0x00, 0x00};
+u8 g_tevAlphaInputRemap[8] = {0x05, 0x00, 0x04, 0x01, 0x05, 0x02, 0x00, 0x00};
 
 /* BuildOrthoMtx44's near/far-clip values (0.0f/10000.0f, confirmed via the
  * retail DOL's own .sdata2 constant pool) - was previously modeled as
