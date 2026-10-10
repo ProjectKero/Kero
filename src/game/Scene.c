@@ -110,25 +110,7 @@ static inline void DrawShapeTreeNode(Scene *mgr, Actor *node, s32 state) {
 
 /* A reset view looks at the origin with +Y up. */
 
-/* Resets `view` to the default full-screen camera. */
-static inline void InitSceneView(SceneView *view) {
-    Vec up = {0.0f, 1.0f, 0.0f};
-    Vec target = {0.0f, 0.0f, 0.0f};
-    ViewportRect rect;
-
-    memset(view, 0, sizeof(*view));
-
-    GetViewportRect(&rect);
-    SetSceneViewViewport(view, (s32) rect.width, (s32) rect.height,
-        (s32) (rect.width / 2.0f), (s32) (rect.height / 2.0f), DEG_TO_RAD(50.0f));
-    SetSceneViewDepthRange(view, 0, 0x00FFFFFF, 0.01f, 1000.0f);
-    ResetSceneViewCameraAxes(view);
-    SetVecXYZ((f32 *) view, 0.0f, 0.0f, -5.0f);
-    UpdateSceneViewProjection(view);
-    SetSceneCameraLookAt(&view->camera, &view->camera.eye, &target, &up);
-    BuildCameraViewMtx(&view->camera, view->viewMtx);
-    ResetSceneViewOrbit(view);
-}
+static void InitSceneView(SceneView *view);
 
 /* This function's own struct/field names are unconfirmed throughout, same
  * convention as game/ResetScene.c (the g_scene teardown
@@ -320,7 +302,7 @@ void ResetScene(void *scene) {
 /**
  * @note Address: 0x800AD458
  * @note Size: 0x284
- * @note Match: 99.84% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Loads a state's scene from `path` (a g_stateAssetTable entry):
  * 1) Clears the scene's spawn queues and resolves the course data into
@@ -335,9 +317,6 @@ void ResetScene(void *scene) {
  *    releasing all but the first node; otherwise clears `octree`.
  * 6) Detaches flagged nodes, then resets the active view's fog-style
  *    parameters from the course data and invalidates the GX caches.
- *
- * NonMatching: the SetSceneViewDepthRange call builds 0xFFFFFF in r4 instead of r5
- * (a register tiebreak, 5 instructions).
  */
 void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoaded)(void)) {
     s32 i;
@@ -416,11 +395,34 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
         DetachFlaggedSceneNodes(scene, scene->poolNodeListHead);
     }
     RecomputePoolBounds(scene->actorPool);
-    SetSceneViewDepthRange(scene->activeView, 0, 0xFFFFFF, g_resolvedCourseHandle.field148,
-                g_resolvedCourseHandle.field14C);
+    SetSceneViewDepthRange(g_resolvedCourseHandle.field148, g_resolvedCourseHandle.field14C, scene->activeView, 0,
+                           0xFFFFFF);
     UpdateSceneViewProjection(scene->activeView);
     GXInvalidateVtxCache();
     GXInvalidateTexAll();
+}
+
+/* Resets `view` to the default full-screen camera. Defined here, after
+ * LoadStateScene, though InitScene and ResetScene above inline it: the
+ * definition's position sets where its constants land in this TU's .sdata2
+ * pool, and retail's pool has them here. */
+static void InitSceneView(SceneView *view) {
+    Vec up = {0.0f, 1.0f, 0.0f};
+    Vec target = {0.0f, 0.0f, 0.0f};
+    ViewportRect rect;
+
+    memset(view, 0, sizeof(*view));
+
+    GetViewportRect(&rect);
+    SetSceneViewViewport(DEG_TO_RAD(50.0f), view, (s32) rect.width, (s32) rect.height, (s32) (rect.width / 2.0f),
+                         (s32) (rect.height / 2.0f));
+    SetSceneViewDepthRange(0.01f, 1000.0f, view, 0, 0x00FFFFFF);
+    ResetSceneViewCameraAxes(view);
+    SetVecXYZ((f32 *) view, 0.0f, 0.0f, -5.0f);
+    UpdateSceneViewProjection(view);
+    SetSceneCameraLookAt(&view->camera, &view->camera.eye, &target, &up);
+    BuildCameraViewMtx(&view->camera, view->viewMtx);
+    ResetSceneViewOrbit(view);
 }
 
 /**

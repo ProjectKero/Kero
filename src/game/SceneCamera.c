@@ -30,7 +30,7 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f);
  * Sets `view`'s viewport size, its scaled size, its aspect ratio
  * (height / width) and its vertical field of view `fovY`.
  */
-void SetSceneViewViewport(SceneView *view, s32 width, s32 height, s32 scaledWidth, s32 scaledHeight, f32 fovY) {
+void SetSceneViewViewport(f32 fovY, SceneView *view, s32 width, s32 height, s32 scaledWidth, s32 scaledHeight) {
     view->fovY = fovY;
     view->aspect = (f32) height / (f32) width;
     view->viewportWidth = width;
@@ -46,7 +46,7 @@ void SetSceneViewViewport(SceneView *view, s32 width, s32 height, s32 scaledWidt
  *
  * Sets `view`'s near/far clip distances and its depth range.
  */
-void SetSceneViewDepthRange(SceneView *view, u32 zMin, u32 zMax, f32 nearZ, f32 farZ) {
+void SetSceneViewDepthRange(f32 nearZ, f32 farZ, SceneView *view, u32 zMin, u32 zMax) {
     view->nearZ = nearZ;
     view->farZ = farZ;
     view->zMin = zMin;

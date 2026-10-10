@@ -1051,7 +1051,7 @@ config.libs = [
             Object(Matching, "game/DrawEmptyParticleItem.c"),
             Object(NonMatching, "game/ParticleBlades.c"),
             Object(Matching, "game/GetSkyDomePosition.c"),
-            Object(NonMatching, "game/Scene.c"),  # one retail TU: the scene functions share one .sdata2 pool
+            Object(Matching, "game/Scene.c"),  # one retail TU: the scene functions share one .sdata2 pool
             Object(NonMatching, "game/ActorMarkerQueue.c"),
             Object(Matching, "game/QueueActorMarkerNode.c"),
             Object(Matching, "game/ClearActorMarkerQueue.c"),

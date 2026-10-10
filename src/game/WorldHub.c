@@ -2090,8 +2090,8 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
     state->overrideTextureId = -1;
     view = ActivateSceneViewSlot1(scene);
     memset(view, 0, sizeof(SceneView));
-    SetSceneViewViewport(view, 0x200, 0x200, 0x100, 0x100, DEG_TO_RAD(50.0f));
-    SetSceneViewDepthRange(view, 0, 0xFFFFFF, 0.1f, 2e+02f);
+    SetSceneViewViewport(DEG_TO_RAD(50.0f), view, 0x200, 0x200, 0x100, 0x100);
+    SetSceneViewDepthRange(0.1f, 2e+02f, view, 0, 0xFFFFFF);
     ResetSceneViewCameraAxes(view);
     SetVecXYZ(&view->camera.eye.x, 0.0f, 0.0f, -4e+01f);
     UpdateSceneViewProjection(view);
