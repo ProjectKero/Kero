@@ -340,7 +340,7 @@ typedef struct RenderState {
      * bit: bits 0-2 changing calls GXSetColorUpdate, bit 3 changing calls
      * GXSetAlphaUpdate. */
     u8 colorAlphaUpdate;
-    u8 ditherEnable; /* RenderOptionCode 26 (0x1A) - confirmed real via its own direct GXSetDither call */
+    u8 ditherEnable; /* RenderOptionCode 26 (0x1A) - confirmed via its own direct GXSetDither call */
     u8 vtxDescDirtyMask;   /* +0x6E3: bit n -> vtxDescs[n] needs reprogramming */
     u8 tevStageDirtyMask;  /* +0x6E4 */
     u8 numTevStages;       /* +0x6E5: last value passed to GXSetNumTevStages */
@@ -370,7 +370,7 @@ typedef struct RenderState {
      * call sites, not guessed. */
     GXColor tevColorCache[4];
     /* RenderOptionCode range [0x10B,0x10F) indexes this by (arg0-0x10B).
-     * CONFIRMED real TEV KColor cache via FlushChannelState's own
+     * CONFIRMED TEV KColor cache via FlushChannelState's own
      * GXSetTevKColor calls (pendingRenderFlags bits 0x2000/0x4000/0x8000/
      * 0x10000) - here index DOES match the GX_KCOLOR0-3 register id
      * directly, no rotation. */
@@ -453,7 +453,7 @@ typedef enum RenderOptionCode {
     RENDER_OPTION_Z_COMPARE_FUNC = 0x17,    /* GXSetZMode's GXCompare function */
     RENDER_OPTION_ALPHA_COMPARE_REF0 = 0x18,  /* GXSetAlphaCompare's ref0 param */
     RENDER_OPTION_ALPHA_COMPARE_COMP0 = 0x19, /* GXSetAlphaCompare's comp0 param */
-    RENDER_OPTION_DITHER_ENABLE = 0x1A,     /* confirmed real via its own direct GXSetDither call */
+    RENDER_OPTION_DITHER_ENABLE = 0x1A,     /* confirmed via its own direct GXSetDither call */
     RENDER_OPTION_BLEND_ENABLE = 0x1B,      /* GXSetBlendMode's enable flag */
     RENDER_OPTION_FOG_ENABLE_ALIAS = 0x1C,  /* direct shorthand for RENDER_OPTION_FOG_ENABLE - writes fogEnable; confirmed identical body to 0x30's case in SetRenderOption's own switch */
     RENDER_OPTION_0x1D = 0x1D,              /* the only code that always writes, no "if changed" dedup check */

@@ -1115,7 +1115,7 @@ s32 CollectSweepHits(MotionSweep *sweep) {
  * @note Size: 0x468
  * @note Match: 92.01% (fuzzy)
  *
- * User-confirmed real visual identity (2026-09-06): this draws the rainbow
+ * User-confirmed visual identity (2026-09-06): this draws the rainbow
  * shot-AIMING preview ribbon - visible only while actively aiming a shot,
  * and no longer rendered once the frog/ball is launched. This matches the
  * call-site gate at `*(ctx+4) & 0x40000000` (LevelStateUpdate.c:438 and

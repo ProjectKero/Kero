@@ -244,7 +244,7 @@ f32 g_attractShakeX = 1.0f;
  *
  * `AttractSubstate` below names `g_levelData[0]`'s own 0-9 slot index per
  * this project's BootStage precedent (include/game/GameBoot.h): the 4
- * slots with an independently confirmed real role (a real function name,
+ * slots with an independently confirmed role (a real function name,
  * or prose behavior confirmed via ground-truth disasm per this comment
  * above) are named; the other 6 (all real, distinct, decompiled-or-not
  * slots) are UNKNOWN_N rather than guessed, per this project's standing
@@ -415,7 +415,7 @@ s32 StartNewGameSetup(void) {
  * mode byte), and sets up the same shared screen-fade overlay
  * (`g_screenFadeOverlay`) via `SetScreenFadeOverlayThresholds`.
  *
- * 3 confirmed real structural differences from Champion's own init:
+ * 3 confirmed structural differences from Champion's own init:
  *
  * 1) NO DVD-asset-streaming state machine at all: unlike Champion's init
  *    (which sets `level->subState` to 8 or 9 and calls `LoadDvdAssetEntry`/
@@ -2176,8 +2176,8 @@ void PickAttractModeKinds(void) {
     }
 }
 
-/* real signature confirmed via game/DrawableQuadSetters.c's own definition */
-/* real signature confirmed via game/DrawableQuadSetters.c's own definition */
+/* signature confirmed via game/DrawableQuadSetters.c's own definition */
+/* signature confirmed via game/DrawableQuadSetters.c's own definition */
 /* Real ground-truth disasm at this file's own call site shows NO explicit
  * argument setup at all (r3/r4/r5 all untouched before the `bl`) - a
  * genuine 0-arg call here, confirmed matching AllocPadTriggerPopupRecord's

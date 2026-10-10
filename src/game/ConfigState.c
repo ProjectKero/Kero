@@ -55,7 +55,7 @@ void ResetConfigState(s32 a, s32 b) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Pure getter for g_configState.threshold. Real signature has an s32 argument
+ * Pure getter for g_configState.threshold. The signature has an s32 argument
  * (see game/GetConfigStateWord0x4.h) even though this body never reads it -
  * the real caller sets up a genuine r3 argument before the `bl`. 2 direct bl
  * callers found, neither yet identified.
@@ -90,7 +90,7 @@ s32 CompareConfigStateWords(s32 arg) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Confirmed real signature has an s32 argument (see game/
+ * Confirmed signature has an s32 argument (see game/
  * SetConfigStateWord.h) even though this body never reads it - both real
  * callers set up a genuine r3 argument before the `bl`. Resets
  * g_configState.active to 0. 2 direct bl callers found, neither yet
@@ -106,7 +106,7 @@ void ResetConfigStateByte(s32 value) {
  * @note Match: 100% (fuzzy)
  *
  * Pure getter for g_configState.word10, pairing with SetConfigStateWord
- * (game/SetConfigStateWord.c). Real signature has an s32 argument (see
+ * (game/SetConfigStateWord.c). The signature has an s32 argument (see
  * game/SetConfigStateWord.h) even though this body never reads it. Sole bl
  * caller at 0x8002ADC0 (OpGetConfigStateWord, game/
  * KeroNatives_8002AD5C.c).

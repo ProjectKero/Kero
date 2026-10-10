@@ -203,7 +203,7 @@ typedef enum GameStateIndex {
                                        * CONFIRMING this is the user-identified "PLAY WHICH GAME?" 4-save-slot
                                        * picker screen. Its own init/update/exit trio (Init/Update/
                                        * ExitSaveSlotSelectState, game/SaveSlotSelectState.c) is reached from at least 3
-                                       * confirmed real call sites: UpdateMainMenuState's "Start a game" confirm
+                                       * confirmed call sites: UpdateMainMenuState's "Start a game" confirm
                                        * (via g_frontEndPhaseHandlers phase 5, game/FrontEndAwaitSaveSlotSelectLoad.c),
                                        * UpdateHolePreviewLogic's own B-button "quit this round" path (game/
                                        * UpdateHolePreviewLogic.c), and UpdateCourseSelectTransitionOut's
@@ -254,7 +254,7 @@ typedef enum GameStateIndex {
                                        * case 10 ("GET READY all done", GAME_STATE_VS_ARENA's per-hole
                                        * re-setup, see include/game/UpdateVsArenaSetupState.h's unk55
                                        * field comment) ALSO stores this same literal 14 into
-                                       * g_nextGameStateIndex - a 3rd confirmed real call site beyond
+                                       * g_nextGameStateIndex - a 3rd confirmed call site beyond
                                        * the wizard's 2 (state 5's "someone still unassigned" bail).
                                        * PlanetSelectState.c's own decompiled source has no
                                        * VS-mode-aware branch that would skip its own Champion-style
@@ -348,7 +348,7 @@ typedef enum GameStateIndex {
                                        *    conclusive enough to treat this as closed. Checked the actual retail
                                        *    ISO data too (`orig/GKREB2/files/demo0-22.cat`, the real per-course
                                        *    attract-mode DVD assets `LoadStateScene` streams): each is a 6-entry
-                                       *    zlib archive (matches this project's already-confirmed real zlib 1.1.3
+                                       *    zlib archive (matches this project's already-confirmed zlib 1.1.3
                                        *    decompressor), and 2 of the 6 sub-assets are BYTE-IDENTICAL across
                                        *    every `demo*.cat` checked (course-independent, unlike the other 4) -
                                        *    consistent with a shared, persistent overlay asset rather than
@@ -582,7 +582,7 @@ typedef enum GameStateIndex {
                                        * better name here.
                                        *
                                        * Real behavior: `init` (game/LevelStateStrokePlay.c) is a near-verbatim
-                                       * sibling of Attract Mode's own init, with 5 confirmed real differences
+                                       * sibling of Attract Mode's own init, with 5 confirmed differences
                                        * (a UI-rect setup call, `WriteS16RecordFields`, that is its ONLY call site in the
                                        * entire retail binary; an extra ambient-sound-channel 7..4 reset that runs
                                        * at INIT time, not just exit; a `g_currentSaveSlot->0xC8` propagation into

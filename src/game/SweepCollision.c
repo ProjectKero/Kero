@@ -151,7 +151,7 @@ static inline s32 PointInsideFace(Vec *vertices, u16 *idxArr, s32 count, s32 axi
     return 1;
 }
 
-/* real signature/purpose unconfirmed - not independently landed. Computes a
+/* signature/purpose unconfirmed - not independently landed. Computes a
  * face normal (cross product) from 3 vertex pointers into `outNormal`. */
 
 /* The axis (0 x, 1 y, 2 z) along which `n` has its largest component. */
@@ -387,7 +387,7 @@ static inline s32 SegmentHitsFace(SweepQueryContext *rec, Vec *vertices, u16 *fa
 }
 
  /* half-width scale factor multiplied against `threshold` to pad the octree range
-                           * query box on every axis - unconfirmed real value. */
+                           * query box on every axis - unconfirmed value. */
 
 /* Whether the sweep's end (rec->transformedPoints[1], in `node`'s local
  * space) lies within rec->threshold of `node`'s box. */

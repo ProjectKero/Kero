@@ -172,7 +172,7 @@ void Mtx33ToMtx44(Mtx44 dst, Vec src[3]) {
     dst[3][3] = 1.0f;
 }
 
-/* NormalizeVec3's real signature confirmed in
+/* NormalizeVec3's signature confirmed in
                                      * game/Vec3MathUtils.c's own
                                      * definition. */
 

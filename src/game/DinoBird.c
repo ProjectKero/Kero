@@ -186,7 +186,7 @@ Actor *InitDinoBird(Actor *source, Actor *target) {
  * to the value at the previous slot (+0xB4 relative to the current
  * entry). Finally increments the +0x22 counter. Was previously
  * unclaimed; sole real caller (game/KeroNatives_8002E934.c)
- * already used the pre-existing header's real signature.
+ * already used the pre-existing header's signature.
  */
 void AppendDinoBirdPathPoint(s32 a, Vec *b, f32 c) {
     DinoBirdExtraData *extraData = ((Actor *) a)->extraData;
@@ -221,7 +221,7 @@ void AppendDinoBirdPathPoint(s32 a, Vec *b, f32 c) {
  * slot); otherwise stores `c` directly. Finally increments the +0x21
  * counter. Was previously
  * unclaimed; sole real caller (game/KeroNatives_8002E934.c)
- * already used the pre-existing header's real signature.
+ * already used the pre-existing header's signature.
  *
  * NonMatching: one instruction. The else arm's index is `(u8) idx << 2`
  * (`clrlslwi`) in retail; this build drops the mask.

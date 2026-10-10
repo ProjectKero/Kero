@@ -216,7 +216,7 @@ typedef struct ShapeTable {
 typedef struct Scene {
     f32 elapsedTime;  /* +0x00: frame deltas accumulated by TickChampionSceneFrame */
     f32 frameDt;      /* +0x04: this frame's delta, set by TickChampionSceneFrame */
-    /* +0x08: confirmed real scalar (u32-width) - game/LoadStateScene.c (the
+    /* +0x08: confirmed scalar (u32-width) - game/LoadStateScene.c (the
      * per-course/state actor-data loader) sets it from
      * g_resolvedCourseHandle's own field6C; game/UpdateBottleCapGallery.c
      * reads it back, passing it straight through as
@@ -362,7 +362,7 @@ void TickChampionSceneFrame(Scene *scene, f32 dt);
 void DetachFlaggedSceneNodes(Scene *scene, Actor *node);
 void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoaded)(void));
 
-/* Real signature confirmed by its own definition (src/game/
+/* The signature confirmed by its own definition (src/game/
  * ResetScene.c): void*, not s32 - this declaration was simply
  * stale. */
 void ResetScene(void *scene);

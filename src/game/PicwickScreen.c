@@ -56,7 +56,7 @@
  * indexed by a per-tab list cursor - same access shape as
  * InitPicwickState's own "table-driven overrides" section. */
 
-/* ForwardOneArgToSetSoundModeByte's real signature is void(void) (game/StereoMonoModeThunk.c,
+/* ForwardOneArgToSetSoundModeByte's signature is void(void) (game/StereoMonoModeThunk.c,
  * byte-exact) - every real caller's own r3 setup is dead, confirmed at this
  * function's own 2 call sites (li r3,0/1 then bl, matching
  * game/OptionsMenu.c's own identical documented case). Declared locally

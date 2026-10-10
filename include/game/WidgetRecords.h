@@ -39,7 +39,7 @@ void ToggleRecordFlagAndTeardown(WidgetRecord *record);
 
 void FreeRecordHeapBuffers(WidgetRecord *record);
 
-/* Real signature confirmed via ground-truth disasm - real return type is
+/* The signature confirmed via ground-truth disasm - real return type is
  * a pointer (the new record), and all 4 params are read/used as full s32
  * (only `cols` is internally truncated, and only for one derived byte
  * field) - see game/AllocWidgetRecord.c's own doc comment. */

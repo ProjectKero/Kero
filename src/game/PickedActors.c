@@ -65,7 +65,7 @@ s32 g_pickedActorsSettled;
  * anonymous-vs-named pooled constant note. */
 
 
-/* A per-point "fan" index triple - unconfirmed real purpose beyond the
+/* A per-point "fan" index triple - unconfirmed purpose beyond the
  * write pattern itself (see this file's own top comment). */
 typedef struct {
     u16 unk0;
@@ -76,7 +76,7 @@ typedef struct {
  /* 6 bytes */
 
 /* A 4-short "quad" index group, written 2-per-iteration by the trailing
- * ring-to-ring connectivity table below - unconfirmed real purpose. */
+ * ring-to-ring connectivity table below - unconfirmed purpose. */
 typedef struct {
     u16 unk0;
     u16 unk2;
@@ -98,7 +98,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * @note Size: 0x158
  * @note Match: 100% (fuzzy)
  *
- * Real signature (see
+ * The signature (see
  * include/game/InitActorCollisionShapeAndLevelExitCallback.h and the
  * arity-discrepancy note below): `actor` (r3), `b` (f1), `c` (f2). `actor` is
  * treated as a `Actor *` for its own

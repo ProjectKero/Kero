@@ -6,7 +6,7 @@
 
 void UpdateShopState(s32 elapsedFrames);
 
-/* Real signature confirmed from its own body (game/ShopMenuGrid.c) AND
+/* The signature confirmed from its own body (game/ShopMenuGrid.c) AND
  * independently from its one real caller, UpdateShopState
  * (game/ShopStateUpdate.c): `UpdateShopMenuGrid(g_shopState, arg)`,
  * where `arg` is UpdateShopState's own incoming parameter forwarded

@@ -90,7 +90,7 @@ typedef s32 (*SaveScreenStateHandler)(SaveSlotSelectState *state, PadSlot *pad, 
 
 
 
-/* Real signature is the 4-register shape (entry/srcPtr/size/flags) - see
+/* The signature is the 4-register shape (entry/srcPtr/size/flags) - see
  * game/FlushMessageTextureCacheEntry.h's own comment and
  * game/FrontEndEntry.c's identical local shadow. */
 
@@ -1243,7 +1243,7 @@ void ExitSaveScreenState(void) {
  * @note Match: 100.00% (fuzzy)
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real per-frame update handler - see
- * game/GameStates.c's own dispatch table. Real signature is
+ * game/GameStates.c's own dispatch table. The signature is
  * `(s32 elapsedFrames)` (NOT the stale 0-arg prototype
  * include/game/UpdateSaveScreenState.h previously had - fixed alongside
  * this file), same "elapsed-frame catch-up loop" convention already
@@ -2522,7 +2522,7 @@ s32 SaveScreenPhase14(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * ground-truth disasm - the whole function matches byte-for-byte except
  * one small residual, see below). m2c's raw guess mis-attributed
  * `BindTextRenderState`'s call as taking a `&g_gameSettings` argument
- * (its real signature is 0-arg, confirmed via game/BindTextRenderState.c's
+ * (its signature is 0-arg, confirmed via game/BindTextRenderState.c's
  * own header) and modeled 2 of the `DrawQuad` calls as taking 6 scalar
  * args instead of 1 `TexturedRect *` (DrawQuad's real 2-arg signature,
  * include/game/DrawQuad.h) built from a local struct copy - both re-derived

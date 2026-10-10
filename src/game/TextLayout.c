@@ -68,7 +68,7 @@ s32 LayoutText(const char *text, GlyphMetric *glyphs, DrawGlyphParams *outParams
  * (same printable-ASCII/extended-Latin-1 range check and
  * glyphTable/base/stride shape as LayoutTextLine, but skips glyphs whose
  * advance byte is exactly 0). Returns 0 immediately if there is no active
- * font atlas. Real signature/return-as-pixel-width usage already confirmed
+ * font atlas. signature/return-as-pixel-width usage already confirmed
  * via game/DrawPicwickFrogsTab.c's own real caller
  * (`ComputeTextLineWidth(namePtr) + 0x55`, positioning a bio string after a
  * name's own measured width). Real function name unconfirmed.

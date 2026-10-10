@@ -118,7 +118,7 @@ static void InitSceneView(SceneView *view);
  * field-by-field cross-reference in this function's own comment below). */
 
 
-/* Real signature confirmed via this function's own call site: `*poolPtr =
+/* The signature confirmed via this function's own call site: `*poolPtr =
  * wordArrayPtr` - links the 0x400-slot/0x80-byte-stride actor pool
  * (allocated as AllocCounted128ByteArray(0x400) a few lines below,
  * the same object game/ActorTree.c pulls slots from and
@@ -163,7 +163,7 @@ static void InitSceneView(SceneView *view);
  * byte-identical to that one, just operating on a freshly allocated
  * `sub` instead of a reset one). */
 
-/* Real signature/purpose unconfirmed - only ever referenced here by its
+/* signature/purpose unconfirmed - only ever referenced here by its
  * address (never called), to register as a callback via
  * SetPoolNodeReleaseHook below. */
 
@@ -229,7 +229,7 @@ Scene *InitScene(void) {
     return am;
 }
 
-/* Real signatures unconfirmed for most of these - each one's arg count/types
+/* The signatures unconfirmed for most of these - each one's arg count/types
  * are derived directly from this function's own call sites (freshly-loaded
  * registers right before each `bl`, not leftover values from a prior call's
  * return), same convention as every other first-time-decompile file in this

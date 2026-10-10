@@ -1268,7 +1268,7 @@ char *g_scoreboardTitleTexts[6] = {
  * game/LanguageSelectMenuDraw.c's own writeup: `extern u8
  * *g_languagePreviewStrings[5]`, read as `g_languagePreviewStrings[cursor]`
  * and passed to DrawText). Confirmed address .data:0x8016A340. Every
- * entry is a CONFIRMED real R_PPC_ADDR32 relocation (extracted via
+ * entry is an R_PPC_ADDR32 relocation (extracted via
  * tools/elfutil.py's read_relocations() against the auto-generated
  * reference object for this span, not guessed) pointing at one of the 5
  * real EFIGS preview-sentence strings already landed as `char[]` globals
@@ -1294,7 +1294,7 @@ char *g_languagePreviewStrings[5] = {
  * Every relocation entry here (`void*` array elements pointing at a
  * real named function or data symbol, with a real byte addend where
  * the target is a switch-statement jump table landing mid-function)
- * is a CONFIRMED real R_PPC_ADDR32 relocation extracted directly
+ * is an R_PPC_ADDR32 relocation extracted directly
  * from decomp-toolkit's own auto-generated reference object for this
  * span (tools/elfutil.py's read_relocations()) - not guessed. Words with
  * NO relocation are plain data (verified: not a pointer at that

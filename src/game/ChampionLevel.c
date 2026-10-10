@@ -171,7 +171,7 @@ static const Color4f kFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
 
 /* fn_800A0C2C/fn_800A0BF0 are now IDENTIFIED (game/WorkerThread.c:
- * CreateWorkerThread/ResumeWorkerThread) - real signatures are
+ * CreateWorkerThread/ResumeWorkerThread) - signatures are
  * `void *CreateWorkerThread(s32 arg)` and
  * `s32 ResumeWorkerThread(void *ctx)`, declared via the real shared
  * game/WorkerThread.h header (included above) rather than a local extern.
@@ -3441,7 +3441,7 @@ void DrawLevelSlotHighlights(LevelData *level, Scene *scene) {
  * (`(w|h)*0.5f + x|y`), converts the 4 screen-space rect corners
  * (`a`=left, `b`=top, `c`=right, `d`=bottom) into 4 3D points (constant
  * `z` = `-1e-05f`), transforms them by the channel matrix
- * (`TransformPoints` - its real signature only takes `(mtx, dst, src,
+ * (`TransformPoints` - its signature only takes `(mtx, dst, src,
  * count)`; m2c's own guess wrongly kept 6 trailing floats that are just
  * leftover live FPU registers from the preceding computation, the same
  * "extra call argument" m2c bug class already documented elsewhere in

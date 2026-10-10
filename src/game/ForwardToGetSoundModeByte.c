@@ -13,7 +13,7 @@
  * identically either way - but its confirmed caller
  * (game/LevelStateUpdate.c) really does set up r3=0 before this exact
  * `bl` (matching retail's own bytes at the CALLER's call site), so the
- * real signature does take an argument; matched here to agree with
+ * signature does take an argument; matched here to agree with
  * that caller's own local `s32`-arg extern.
  */
 void OnLevelMessageClosed(s32 arg0) {

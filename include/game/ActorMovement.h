@@ -34,7 +34,7 @@ s32 FindGroundHeightFromActorPos(struct Actor *actor, struct RenderSlotExtraData
 
 s32 FindGroundHeightWithOctree(struct Actor *actor, struct RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut);
 
-/* Real signature derived from the richest of its 3 real callers
+/* The signature derived from the richest of its 3 real callers
  * (game/UpdateHoleCompletionMovementState.c, which genuinely reads back a written `void *`
  * through this 3rd out-param - case 3 of its own switch on the return
  * value stores it to `obj+8`). game/UpdateTrajectoryGroundNormalMovementState.c/game/UpdateTrajectoryFallbackSearchMovementState.c
@@ -51,7 +51,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
  * whether there is one. */
 s32 FindSteppableNodeAhead(Actor *actor, f32 reach);
 
-/* Real signature derived from the richer of its 2 real callers
+/* The signature derived from the richer of its 2 real callers
  * (game/DispatchActorMovementState.c, which genuinely reads back a written `void *`
  * through this 5th out-param - `hitOut != NULL` / `hitOut->0x10` are both
  * read after the call). game/UpdateTrajectoryFallbackSearchMovementState.c always passes literal 0 for

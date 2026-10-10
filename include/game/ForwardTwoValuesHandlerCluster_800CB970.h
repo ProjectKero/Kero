@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <musyx/musyx.h>
 
-/* Real signature is 2-arg, not 0 ("ZeroArg" in the name is a stale
+/* The signature is 2-arg, not 0 ("ZeroArg" in the name is a stale
  * misnomer from before a real caller was found) - confirmed via
  * game/KeroNatives_8002AE94.c, which already calls these
  * with 2 real argSlot values (stack[-2]/stack[-1]). Each one silently

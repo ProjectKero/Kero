@@ -137,7 +137,7 @@
  * left as evidenced externs rather than chased transitively. Signatures
  * below are inferred strictly from THIS function's own real disasm at
  * each call site (registers actually populated immediately before each
- * `bl`), matching the already-confirmed real signatures used by
+ * `bl`), matching the already-confirmed signatures used by
  * game/UpdateBounceTrajectoryMovementState.c's own sibling movement-state handler where the same
  * callees are shared. */
 
@@ -5550,7 +5550,7 @@ sel2_unrecognized: {
  * @note Match: 100% (fuzzy)
  *
  * Ground/ledge-probe search helper - see include/game/ProbePathGroundAhead.h's own
- * comment for the real signature derivation. `obj->0x110` owns the same
+ * comment for the signature derivation. `obj->0x110` owns the same
  * `track` descriptor documented across this cluster's siblings (`track->
  * 0x78` an indexed Vec3 array context passed to `GetIndexedElement`,
  * `track->0x7e` the current cursor, `track->0x80` its count, `track->0x94`
@@ -5875,7 +5875,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
  * @note Size: 0x228
  * @note Match: 100% (fuzzy)
  *
- * Real signature derived from its own richest caller
+ * The signature derived from its own richest caller
  * (game/UpdateHoleCompletionMovementState.c) - see include/game/FindGroundHeight.h's own comment.
  *
  * A ground/ledge-probe classifier: tries a handful of already-existing

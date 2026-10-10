@@ -10,7 +10,7 @@
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Clears g_timingCountdown.enabled. Real signature has an s32 argument (see
+ * Clears g_timingCountdown.enabled. The signature has an s32 argument (see
  * game/StopTimingCountdown.h) even though this body never reads it.
  */
 void StopTimingCountdown(s32 value) {
@@ -25,7 +25,7 @@ void StopTimingCountdown(s32 value) {
  * Returns 0 while g_gameStateIndex == GAME_STATE_ATTRACT_MODE, else 0x7fff if
  * g_timingCountdown's own +0x2 byte is 0, else the clamped (to +/-0x7fff) absolute
  * difference between g_timingCountdown's own +0xc and +0x8 s32 fields. Same
- * g_timingCountdown global as StopTimingCountdown below. Real signature has an
+ * g_timingCountdown global as StopTimingCountdown below. The signature has an
  * s32 argument (see game/GetTimingPressError.h) even though this body never reads it.
  */
 s32 GetTimingPressError(s32 arg) {

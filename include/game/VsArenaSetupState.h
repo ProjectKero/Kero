@@ -8,7 +8,7 @@
 
 /* One entry of the ~197-slot generic animated-value array that starts at
  * VsArenaSetupState+0x11C. This is the SAME struct TickApproachIntegratorWidget already has
- * a confirmed real signature for (see game/TickChannelApproachValues.c:
+ * a confirmed signature for (see game/TickChannelApproachValues.c:
  * `s32 TickApproachIntegratorWidget(f32 *approach)`, a 4-float current/target/rate/threshold
  * approach-integrator) - independently re-confirmed here via 2 more pieces
  * of evidence: (1) the function's own per-frame "tick everything" loop
@@ -83,7 +83,7 @@ typedef struct VsArenaSetupState {
                             * Champion mode's own single-player character picker, and its own
                             * decompiled source (game/PlanetSelectState.c) has no read of any
                             * VS/mode flag gating a skip of its own pick UI - yet here is a
-                            * confirmed real call site storing literal 14 from state 20
+                            * confirmed call site storing literal 14 from state 20
                             * (VS_ARENA)'s own "GET READY all done" case, alongside
                             * UpdateVsSetupWizard.c's own 2 stores of the same literal 14
                             * (its state 5's "someone still unassigned" bail, a different trigger).

@@ -178,7 +178,7 @@ LevelPhaseHandler g_strokePlayPhaseHandlers[10] = {
  * = 4 rows exactly. That looked-up byte is then shifted left 2 and used to
  * index yet another table before being forwarded into
  * game/KeroVM.c's `GetKeroResource(s32 a, s32 b)` -
- * this project's confirmed real relative-offset-table resolver, consistent with the pre-existing
+ * this project's confirmed relative-offset-table resolver, consistent with the pre-existing
  * finding here. g_attractZoneEntries later in this file is the SAME code shape
  * (shared cluster, different kind's own row contents). */
 u8 g_strokePlayZoneEntries[4][3] = {
@@ -374,7 +374,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * the project that GAME_STATE_STROKE_PLAY is a real, intentionally
  * implemented alternate ruleset, not leftover/misassigned content.
  *
- * 5 confirmed real structural differences from Attract Mode's own init
+ * 5 confirmed structural differences from Attract Mode's own init
  * (itself already a documented sibling of Champion's, see that file's own
  * top comment for the shared baseline):
  *

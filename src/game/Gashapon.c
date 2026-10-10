@@ -959,7 +959,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
  * objdiff-cli, raw_bytes_match confirms - build/GKREB2/asm/
  * auto_01_80071B94_text.s). 2 real m2c call-site misattributions found
  * and fixed by hand, both already-documented classes project-wide:
- * `EnableBlendingB` guessed a bogus 2-arg call (real signature is 0-arg,
+ * `EnableBlendingB` guessed a bogus 2-arg call (signature is 0-arg,
  * TRUE 100% elsewhere - see game/SetTevPresetA.c/game/
  * DrawHolePreviewModeSelector.c's own comment, the 2 registers m2c
  * grabbed only compute BindTextTexture's own real argument);

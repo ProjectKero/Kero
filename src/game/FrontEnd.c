@@ -928,7 +928,7 @@ void UpdateFrontEndState(s32 tickCount) {
     }
 }
 
-/* FlushTextureCacheEntry's real signature is the 3-arg
+/* FlushTextureCacheEntry's signature is the 3-arg
  * (void *entry, s32 value, s32 flags) form (game/FlushMessageTextureCacheEntry.h)
  * - this file's own calls pass 4 distinct pieces (entry, srcPtr, size,
  * flags) instead, a 3rd inconsistent calling convention on top of the

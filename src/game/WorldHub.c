@@ -1264,7 +1264,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
  * dispatch below is skipped that frame, real retail dead-looking but
  * reproduced as-is): 0 -> GAME_STATE_NOW_LOADING, 1 -> GAME_STATE_SAVE_SLOT_SELECT,
  * 2 -> GAME_STATE_SAVE_SCREEN, 5 -> GAME_STATE_BOTTLE_CAP, any other value
- * (including the one CONFIRMED real caller, 4) -> GAME_STATE_FRONT_END -
+ * (including the one CONFIRMED caller, 4) -> GAME_STATE_FRONT_END -
  * each sets `g_nextGameStateIndex` and ORs `g_gameStateFlags`'s real 0x1000
  * "transition pending" bit (see include/game/GameState.h's own writeup).
  * `state->pendingTransitionKind` is only ever confirmed SET to 4 within

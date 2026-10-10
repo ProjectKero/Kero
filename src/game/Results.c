@@ -44,7 +44,7 @@
  * (defined below), alongside UpdateResultsLeavePhase/
  * ResultsIdlePhase (game/sweep/sweep_80070E3C.c, already landed as a real
  * no-op stub)/fn_80070D68/fn_80070978/fn_80070740/fn_80070340/
- * fn_80070068 - a per-state dispatch table, real signature here is
+ * fn_80070068 - a per-state dispatch table, signature here is
  * (void *state, f32 deltaTime): an accumulator at state+0x8 advances by
  * deltaTime each call, and once it reaches >=2.0f a value at state+0x13D8
  * is snapped to state+0x13E0, otherwise state+0x13D8 is linearly
@@ -460,7 +460,7 @@ void InitResultsState(void) {
  *    `+4` byte reads 1, and for that finisher only, sets a bit of a
  *    SEPARATE 5-bit field at `g_currentSaveSlot+0x42` the same course-group
  *    way as the reason-0 branch above (firing achievement 1 once all 5
- *    bits are set) - CONFIRMED real retail control flow via direct disasm
+ *    bits are set) - CONFIRMED retail control flow via direct disasm
  *    (`b`/`bdnz` targets): the moment a match is found it jumps straight
  *    past the loop's own increment/counted-branch to the code after the
  *    loop, i.e. it's a real `break` after the first hit, NOT "for every
@@ -585,7 +585,7 @@ void ExitResultsState(void) {
             if (g_levelTransitionParams.exitReason == 1) {
                 /* Real disasm loads the finisher count straight into `ctr`
                  * and walks a raw incrementing pointer with `bdnz`, and -
-                 * confirmed real bug/quirk, not a naming gap - jumps
+                 * confirmed bug/quirk, not a naming gap - jumps
                  * straight past the rest of the finishers (and the
                  * loop's own increment) the moment ONE finisher's own `+4`
                  * byte reads 1, rather than continuing to check the rest:

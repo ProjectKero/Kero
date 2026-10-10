@@ -1,7 +1,7 @@
 /* Real definition of g_gameStates[23] (see include/game/GameState.h for the
    full identification writeup and the GameStateIndex enum this table is
    indexed by). This is the top-level MainLoop game-state dispatch table -
-   every entry below is a CONFIRMED real relocation, extracted directly from
+   every entry below is a CONFIRMED relocation, extracted directly from
    decomp-toolkit's own relocation-table analysis of the retail DOL (the
    auto-generated reference object for this span carries a full symbol
    table + relocation entries for every word here - see tools/elfutil.py's
@@ -14,7 +14,7 @@
 
    Most of the 64 distinct init/update/exit targets referenced here are NOT
    yet independently ported to C (still full auto-.text-blob addresses,
-   confirmed real names via config/GKREB2/symbols.txt manual renames) - each
+   confirmed names via config/GKREB2/symbols.txt manual renames) - each
    gets its own local `extern void Name(void);` forward declaration in this
    file only (never included elsewhere), since only its ADDRESS is used
    here, matching this project's own established convention for this exact
@@ -131,7 +131,7 @@ GameStateEntry g_gameStates[23] = {
  * Every relocation entry here (`void*` array elements pointing at a
  * real named function or data symbol, with a real byte addend where
  * the target is a switch-statement jump table landing mid-function)
- * is a CONFIRMED real R_PPC_ADDR32 relocation extracted directly
+ * is an R_PPC_ADDR32 relocation extracted directly
  * from decomp-toolkit's own auto-generated reference object for this
  * span (tools/elfutil.py's read_relocations()) - not guessed. Words with
  * NO relocation are plain data (verified: not a pointer at that
