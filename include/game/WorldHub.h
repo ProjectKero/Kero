@@ -55,12 +55,12 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt);
 
 /* Real substep 1/2/3 handlers (phases 1-3) - a 3-tier hint/
  * tutorial menu tree reachable from this screen (exact real trigger/on-
- * screen text not identified - only the widget plumbing, dispatch values,
- * and shared state fields are confirmed via ground-truth disasm). See
- * each function's own file for the full writeup. All 3 share
- * UpdateCourseSelectSelection's own real 3-arg substep signature,
- * even though `pad` goes unused by all 3 (same "real shared function-
- * pointer-table signature" convention as that sibling). */
+ * screen text not identified - only the widget plumbing, dispatch values, and
+ * shared state fields are confirmed via retail disasm). See each function's
+ * own file for the full writeup. All 3 share UpdateCourseSelectSelection's
+ * own real 3-arg substep signature, even though `pad` goes unused by all 3
+ * (same "real shared function- pointer-table signature" convention as that
+ * sibling). */
 s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt);
 
 s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt);

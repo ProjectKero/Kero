@@ -497,10 +497,9 @@ static void BindMessageChannelTexture(s32 slotIdx) {
  * @note Match: 98.47% (fuzzy)
  *
  * The Bottle Cap gallery screen's (game state 15, see BottleCapState)
- * top-level per-frame update+draw routine - called from
- * UpdateBottleCapState (BottleCapState_2) whenever frame
- * updates aren't suspended. Ground-truth disasm confirmed
- * (build/GKREB2/asm/auto_01_8008AF9C_text.s):
+ * top-level per-frame update+draw routine - called from UpdateBottleCapState
+ * (BottleCapState_2) whenever frame updates aren't suspended. retail disasm
+ * confirmed (build/GKREB2/asm/auto_01_8008AF9C_text.s):
  *
  *  1. Resets text-window/render state, then calls DrawBottleCapGalleryPanel (game/
  *     DrawBottleCapGalleryPanel) to draw the screen's background/chrome (backdrop,

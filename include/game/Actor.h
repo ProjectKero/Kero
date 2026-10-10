@@ -58,12 +58,12 @@
  *      function in this cluster via `flags`/`shapeIndex`/the AABB
  *      extents/`pos`/the orientation basis/`scale`.
  *
- * Field offsets are confirmed via full instruction cross-check against
- * ground-truth disasm across many call sites (see each field's own
- * comment for the confirming function(s)); real field NAMES beyond
- * these offsets are unconfirmed (no source leak available for this
- * game-specific struct), matching this project's "Maybe"-naming
- * standard for descriptive-but-unproven names.
+ * Field offsets are confirmed via full instruction cross-check against retail
+ * disasm across many call sites (see each field's own comment for the
+ * confirming function(s)); real field NAMES beyond these offsets are
+ * unconfirmed (no source leak available for this game-specific struct),
+ * matching this project's "Maybe"-naming standard for
+ * descriptive-but-unproven names.
  *
  * NOTE on a real apparent conflict: MergeAabbTreeRecursive.c/ResolveNodeAabb.c (just
  * outside this cluster's own assigned scope) label the extentMin/

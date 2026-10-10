@@ -186,10 +186,10 @@ f32 g_attractShakeX = 1.0f;
 /* Attract Mode's own 10-entry per-state substate dispatch table
  * (.data:0x8016E77C, size 0x28 = 10 * 4), keyed by g_levelData[0] exactly
  * like Champion mode's own `g_championStateHandlers` table - but a SEPARATE,
- * smaller table, and a SIMPLER call shape: confirmed via ground-truth
- * disasm that every entry is called with just `(ctx, activePad, dt)` (2
- * GPRs + 1 float register, activePad NULL when no pad slot is assigned) -
- * NOT champion's 4-arg `(ctx, activePad, table, dt)` shape.
+ * smaller table, and a SIMPLER call shape: confirmed via retail disasm that
+ * every entry is called with just `(ctx, activePad, dt)` (2 GPRs + 1 float
+ * register, activePad NULL when no pad slot is assigned) - NOT champion's
+ * 4-arg `(ctx, activePad, table, dt)` shape.
  *
  * RESOLVED 2026-09-05: ground-truth disasm of all 10 real targets
  * (SetupBallisticPowerTurnState/800966BC/80096540/80095BFC/80095B94/80095194/80094F40/
@@ -237,17 +237,17 @@ f32 g_attractShakeX = 1.0f;
  * answering, matching this table family's existing documented convention.
  *
  * `AttractSubstate` below names `g_levelData[0]`'s own 0-9 slot index per
- * this project's BootStage precedent (include/game/GameBoot.h): the 4
- * slots with an independently confirmed role (a real function name,
- * or prose behavior confirmed via ground-truth disasm per this comment
- * above) are named; the other 6 (all real, distinct, decompiled-or-not
- * slots) are UNKNOWN_N rather than guessed, per this project's standing
- * rule against inventing plausible-sounding but unverified names. Storage
- * stays plain `u8` (`g_levelData[0]`'s real memory layout, shared with
- * many other unrelated byte fields in the same huge blob) - this enum is
- * for naming the literal slot values compared, not for retyping the
- * storage itself (see include/game/FrontEndPhase.h's own FrontEndPhase
- * precedent for the same convention). */
+ * this project's BootStage precedent (include/game/GameBoot.h): the 4 slots
+ * with an independently confirmed role (a real function name, or prose
+ * behavior confirmed via retail disasm per this comment above) are named; the
+ * other 6 (all real, distinct, decompiled-or-not slots) are UNKNOWN_N rather
+ * than guessed, per this project's standing rule against inventing
+ * plausible-sounding but unverified names. Storage stays plain `u8`
+ * (`g_levelData[0]`'s real memory layout, shared with many other unrelated
+ * byte fields in the same huge blob) - this enum is for naming the literal
+ * slot values compared, not for retyping the storage itself (see
+ * include/game/FrontEndPhase.h's own FrontEndPhase precedent for the same
+ * convention). */
 typedef enum AttractSubstate {
     ATTRACT_SUBSTATE_UNKNOWN_0 = 0,      /* SetupBallisticPowerTurnState - per-turn aim/throw setup, sibling shape to slot 1/StrokePlay's own g_strokePlayPhaseHandlers[1] (SetupStrokePlayAimTurnState) */
     ATTRACT_SUBSTATE_UNKNOWN_1 = 1,      /* SetupAimTurnState - per-turn aim/throw setup, delegates power-charge logic to ApplyAttractAimInput */
@@ -471,13 +471,13 @@ void InitLevelStateAttractMode(void) {
     s32 i;
 
     /* Cache g_scene into a local, matching retail's own register
-     * allocation: ground-truth disasm shows it read ONCE (into r28) right at
+     * allocation: retail disasm shows it read ONCE (into r28) right at
      * function entry and reused across ResetScene/LoadStateScene/
-     * InitCatalogDisplay/SpawnSceneModel/the 2 ->0xC field reads below,
-     * while the 2 ->0x44 field reads (StartKeroEvent's arg) and the
-     * FindNearestNodeAndStoreResult call's own 1st arg re-read the raw global fresh - kept as
-     * literal g_scene reads at those 3 sites, same shape as the
-     * confirmed sibling fix in LevelStateStrokePlay. */
+     * InitCatalogDisplay/SpawnSceneModel/the 2 ->0xC field reads below, while
+     * the 2 ->0x44 field reads (StartKeroEvent's arg) and the
+     * FindNearestNodeAndStoreResult call's own 1st arg re-read the raw global
+     * fresh - kept as literal g_scene reads at those 3 sites, same shape as
+     * the confirmed sibling fix in LevelStateStrokePlay. */
     scene = g_scene;
 
     ResetScene(scene);
@@ -774,12 +774,11 @@ void ExitLevelStateAttractMode(void) {
  *    enum comment and FrontEndPhases's own top comment for the full
  *    writeup this finding feeds into.
  *
- * The live-gameplay tick (scene ticks, per-level timer, "state 6"
- * countdown, shadow-quantization) is otherwise structurally identical to
- * Champion's own (see LevelStateUpdate's own top comment for the
- * shared mechanics) - `UpdateActiveWidgetRecords`/`UpdateActivePadTriggerPopupRecords` are called with pad
- * slot 0's own `trg` directly (confirmed via disasm - NOT an OR across
- * all active players' pads like Champion's own equivalent block).
+ * The live-gameplay tick (scene ticks, per-level timer, "state 6" countdown,
+ * shadow-quantization) is otherwise structurally identical to Champion's own
+ * (see LevelStateUpdate's own top comment for the shared mechanics) -
+ * `UpdateActiveWidgetRecords`/`UpdateActivePadTriggerPopupRecords` are called
+ * with pad slot 0's own `trg` directly.
  *
  * The draw path runs unconditionally every call (no state 8/9 loading/
  * movie sub-dispatch like Champion has): the same trail-quantization
@@ -816,19 +815,18 @@ void ExitLevelStateAttractMode(void) {
  * mechanism/position/pulse match is conclusive enough to treat this as
  * closed rather than a candidate.
  *
- * `0.1f`/`0.3f`/`1.0f` are hoisted into local
- * variables (`accumStep`/`shakeScale`/`kOne`) read once at function
- * entry: ground-truth disasm of retail's own prologue shows all 3
- * pre-loaded into callee-saved float registers (f28/f29/f30) before the
- * per-elapsed-frame loop even starts - reading the bare globals lets
- * MWCC decide for itself whether to keep them resident, which it
- * wasn't doing. The 3 constants now appear correctly hoisted into
- * callee-saved float registers on both sides, just under different
- * physical register numbers (f31/f30/f29 here vs f28/f29/f30 in
- * retail) - a remaining register-tiebreak, not a missing hoist.
- * Retail's prologue still saves one more float register than this
- * compile does (real size 1636 vs this compile's 1604 bytes) - a
- * genuine, still-open, small register-count gap.
+ * `0.1f`/`0.3f`/`1.0f` are hoisted into local variables
+ * (`accumStep`/`shakeScale`/`kOne`) read once at function entry: retail
+ * disasm of retail's own prologue shows all 3 pre-loaded into callee-saved
+ * float registers (f28/f29/f30) before the per-elapsed-frame loop even starts
+ * - reading the bare globals lets MWCC decide for itself whether to keep them
+ * resident, which it wasn't doing. The 3 constants now appear correctly
+ * hoisted into callee-saved float registers on both sides, just under
+ * different physical register numbers (f31/f30/f29 here vs f28/f29/f30 in
+ * retail) - a remaining register-tiebreak, not a missing hoist. Retail's
+ * prologue still saves one more float register than this compile does (real
+ * size 1636 vs this compile's 1604 bytes) - a genuine, still-open, small
+ * register-count gap.
  */
 void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     LevelData *level = g_levelData;

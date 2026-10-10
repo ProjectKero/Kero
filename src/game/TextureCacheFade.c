@@ -119,12 +119,10 @@ void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
     LoadTextureCacheEntry(entry, 1, flags | 0x100);
 
     /* rs is materialized here, AFTER the LoadTextureCacheEntry call above - matching
-     * retail's own real instruction order (confirmed via disasm: retail's
-     * lis/addi pair for g_renderState's address sits right before this
-     * function's first real use of it, not hoisted to function entry).
-     * Declaring it up front at function scope instead made MWCC hoist the
-     * address materialization ahead of the LoadTextureCacheEntry call, a real
-     * regression caught via raw_bytes_match. */
+     * retail's own real instruction order. Declaring it up front at function
+     * scope instead made MWCC hoist the address materialization ahead of the
+     * LoadTextureCacheEntry call, a real regression caught via
+     * raw_bytes_match. */
     rs = &g_renderState;
     slot = GetTextureCacheSlot(rs->texBindingCache, ((TextureCacheEntry *) entry)->boundIndex);
     if (slot != NULL && slot->items != NULL) {

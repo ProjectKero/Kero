@@ -234,13 +234,13 @@ void InitJpTitleState(void) {
 /* Real 1-arg signature confirmed via this call site (called with the
  * state's own +0x10 field); not yet independently landed. */
 /* Real 0-arg signature CONFIRMED (2026-09-11 correction, superseding
- * this comment's own earlier "1-arg, r3=state" guess): ground-truth
- * disasm shows the branch target for the guarding `if` lands directly
- * on `bl FreeAllWidgetRecords` with no register load anywhere before either
- * this call or the following `bl ReleaseAllPadTriggerPopupRecords` - genuinely 0-arg, not a
- * coincidental r3=state carryover from the preceding `stw`. Matches
- * ExitSaveScreenState's own already-corrected declaration for
- * the same 2 functions. */
+ * this comment's own earlier "1-arg, r3=state" guess): retail disasm shows
+ * the branch target for the guarding `if` lands directly on `bl
+ * FreeAllWidgetRecords` with no register load anywhere before either this
+ * call or the following `bl ReleaseAllPadTriggerPopupRecords` - genuinely
+ * 0-arg, not a coincidental r3=state carryover from the preceding `stw`.
+ * Matches ExitSaveScreenState's own already-corrected declaration for the
+ * same 2 functions. */
 
 /**
  * @note Address: 0x80082CAC
@@ -277,42 +277,37 @@ void ExitJpTitleState(void) {
  * @note Size: 0x1F8
  * @note Match: 97.33% (fuzzy)
  *
- * Update handler for game state 12 (the JP title screen) - real 1-arg signature
- * (s32 elapsedFrames), also used directly as this loop's own trip count
- * (once per elapsed frame): advances the state blob's own +0xc timer
- * by a fixed per-frame rate, wrapping it past a threshold; then, once per
- * loop iteration, advances a wraparound counter (+8, wraps at 0x780),
- * refreshes the pad status (UpdatePadSystem/g_padStatus) on the first
- * iteration only, and dispatches through a real 6-entry function-pointer
- * table (g_jpTitlePhaseHandlers, indexed by the blob's own +0 sub-state byte) -
- * on a real state change, updates +0/+1/+2 (new/old state + a reset
- * byte) and calls UpdateActiveWidgetRecords/UpdateActivePadTriggerPopupRecords with
+ * Update handler for game state 12 (the JP title screen) - real 1-arg
+ * signature (s32 elapsedFrames), also used directly as this loop's own trip
+ * count (once per elapsed frame): advances the state blob's own +0xc timer by
+ * a fixed per-frame rate, wrapping it past a threshold; then, once per loop
+ * iteration, advances a wraparound counter (+8, wraps at 0x780), refreshes
+ * the pad status (UpdatePadSystem/g_padStatus) on the first iteration only,
+ * and dispatches through a real 6-entry function-pointer table
+ * (g_jpTitlePhaseHandlers, indexed by the blob's own +0 sub-state byte) - on
+ * a real state change, updates +0/+1/+2 (new/old state + a reset byte) and
+ * calls UpdateActiveWidgetRecords/UpdateActivePadTriggerPopupRecords with
  * `(g_padStatus->trg, 0.033333335f)` - the same real named 1/30 pooled
  * constant and fixed-dt convention every other real caller of these 2
- * functions uses (confirmed via ground-truth disasm; this call site
- * previously had a stale wrong 1-arg prototype passing
- * `&g_padStatus->trg` instead of its value and dropping `dt` entirely -
- * fixed now that UpdateActiveWidgetRecords's real 2-arg signature is confirmed).
- * Advances the shared g_screenFadeOverlay/g_fadeState fade timers
- * (AdvanceScreenFadeOverlay/UpdateFadeState, both already-landed)
- * once per iteration - same 0.033333335f constant.
+ * functions uses. Advances the shared g_screenFadeOverlay/g_fadeState fade
+ * timers (AdvanceScreenFadeOverlay/UpdateFadeState, both already-landed) once
+ * per iteration - same 0.033333335f constant.
  *
  * After the loop, unless frame updates are globally suspended
- * (g_frameUpdateSuspended): resets text windows/render state, dispatches
- * on the blob's own current state byte (2 or 3: draw the movie at +0x18,
- * if any, with DrawMovieFrame; default: DrawJpTitleState),
- * unconditionally calls DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords, draws the shared
+ * (g_frameUpdateSuspended): resets text windows/render state, dispatches on
+ * the blob's own current state byte (2 or 3: draw the movie at +0x18, if any,
+ * with DrawMovieFrame; default: DrawJpTitleState), unconditionally calls
+ * DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords, draws the shared
  * g_screenFadeOverlay/g_fadeState overlays (same dirty-byte-gated
- * DrawScreenFadeOverlay pattern this project's own already-landed
- * functions establish), restores render state/finishes the frame copy,
- * and, gated by that same +0x18 field, calls the now-landed
- * MovieDrawDone passing that field's own pointer value as its real
- * arg0 (confirmed via ground-truth disasm - retail leaves r3 resident
- * from the preceding `lwz`/`cmplwi` gate rather than reloading it; a
- * previous pass here dropped this argument entirely, calling
- * MovieDrawDone() with zero args against a stale local extern -
- * fixed now that MovieDrawDone's real 1-arg signature is confirmed
- * via its own landed body, 83.73% -> 85.87%).
+ * DrawScreenFadeOverlay pattern this project's own already-landed functions
+ * establish), restores render state/finishes the frame copy, and, gated by
+ * that same +0x18 field, calls the now-landed MovieDrawDone passing that
+ * field's own pointer value as its real arg0 (confirmed via retail disasm -
+ * retail leaves r3 resident from the preceding `lwz`/`cmplwi` gate rather
+ * than reloading it; a previous pass here dropped this argument entirely,
+ * calling MovieDrawDone() with zero args against a stale local extern - fixed
+ * now that MovieDrawDone's real 1-arg signature is confirmed via its own
+ * landed body, 83.73% -> 85.87%).
  *
  * NonMatching: every confirmed-named callee/global/branch matches disasm
  * exactly; DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords

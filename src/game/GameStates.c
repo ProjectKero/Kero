@@ -273,17 +273,16 @@ static const LanguageCodePair sLanguageCodes = {{1, 2}};
  * then calls the old state's `exit`, advances g_gameStateIndex to
  * g_nextGameStateIndex, and calls the new state's `init`.
  *
- * OPEN QUESTION: the real transition-dispatch guard is
- * `(g_gameStateFlags & 0xF000) && (g_gameStateFlags & 0x1000)` (confirmed
- * via disasm, not a simplification) - the outer 0xF000 mask covers bits
+ * OPEN QUESTION: the real transition-dispatch guard is `(g_gameStateFlags &
+ * 0xF000) && (g_gameStateFlags & 0x1000)` - the outer 0xF000 mask covers bits
  * 0x1000/0x2000/0x4000/0x8000, but nothing anywhere in the project's
  * decompiled source ever sets 0x2000/0x4000/0x8000 (grepped project-wide,
  * zero hits). Either those 3 bits are set by a still-undecompiled function,
  * or the 0xF000 check reflects some other real higher-level condition this
- * project hasn't identified yet. Don't assume they're dead/meaningless -
- * this is a real, confirmed-present check in retail's own compiled code,
- * just not yet explained. Revisit if a future decompile turns up a write
- * to any of those 3 bits.
+ * project hasn't identified yet. Don't assume they're dead/meaningless - this
+ * is a real, confirmed-present check in retail's own compiled code, just not
+ * yet explained. Revisit if a future decompile turns up a write to any of
+ * those 3 bits.
  *
  * Play time: the save slot's playSeconds advances once per 60 retraces
  * through a subtract loop, which MWCC compiles to a divwu trip count and an

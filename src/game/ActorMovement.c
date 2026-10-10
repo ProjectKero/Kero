@@ -1234,9 +1234,6 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
  * `self->0x44` (TransformAndNormalizeVectors) - real purpose of this
  * cross-product/rotation step not independently confirmed.
  *
- * NonMatching first pass: control flow/field offsets/call arguments
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_80020874_text.s).
  *
  * Once `obj->0xb8 >= 0x50c` (the track-following branch) it also calls
  * `SetMovementPose(self, 0xc)` past 0x580, then always
@@ -1352,10 +1349,6 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
  * struct shape isn't independently confirmed and a named split would
  * either lose or fabricate that aliasing.
  *
- * NonMatching first pass: every field offset, branch, and call argument
- * (including the register-resident float args to FindNodeHitBySweep/
- * PushSweepEndOutOfNode) cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_800114F4_text.s).
  */
 void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 st[0x40];
@@ -2261,12 +2254,10 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
  * spawns a "type 0x14F" companion actor via SpawnSfxEmitterActor the first time
  * `+0x120` is still zero.
  *
- * NonMatching: every field offset, branch and call argument is
- * cross-checked against ground-truth disasm. The control flow follows
- * retail's block order: the ledge search sits right after the drop test
- * and is also entered directly when the found node is too steep; the
- * "no ground found" 0x8000 assignment is the else of the found test. The
- * retail int-to-float magic-constant conversions are plain C casts.
+ * The control flow follows retail's block order: the ledge search sits right
+ * after the drop test and is also entered directly when the found node is too
+ * steep; the "no ground found" 0x8000 assignment is the else of the found
+ * test. The retail int-to-float magic-constant conversions are plain C casts.
  * Remaining gap: retail keeps three saved GPRs (actor, record, node) and
  * reads the conversion bias from a shared pool symbol.
  */
@@ -2621,9 +2612,6 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
  * negate-if-wrong-way mirroring and swing-counter position-nudge blocks
  * as UpdateSwingRotationMovementState.
  *
- * NonMatching first pass: control flow/field offsets/call arguments
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_8001B718_text.s).
  *
  * Match improved 70.05% -> 71.76% (byte length 3028 -> 3000, closer to
  * retail's real 3232) purely from being fused into the same TU as its 3
@@ -3046,9 +3034,6 @@ steered:
  * to UpdateLaunchTrajectoryMovementState's own GetAttachPointPositions-derived one, applied to `self->0x44`
  * when the dot product clears `0.9961947f`.
  *
- * NonMatching first pass: control flow/field offsets/call arguments
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_800114F4_text.s).
  */
 void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     s32 noRotate;
@@ -3601,13 +3586,12 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
 /* FindFirstGroundHit's own real body (0x800AFFB4-0x800B0380, still
- * undecompiled, out of this pass's scope) immediately overwrites its
- * incoming r4 with g_scene without ever reading it - confirmed
- * via this project's own ground-truth disasm of FindFirstGroundHit itself,
- * not just inferred from a call site. Real canonical signature is
- * 3-arg (FindFirstGroundHit); this file's 2 call sites are 2-arg-only
- * (no 3rd register confirmed live), so the middle unused param is
- * filled with 0. */
+ * undecompiled, out of this pass's scope) immediately overwrites its incoming
+ * r4 with g_scene without ever reading it - confirmed via this project's own
+ * retail disasm of FindFirstGroundHit itself, not just inferred from a call
+ * site. Real canonical signature is 3-arg (FindFirstGroundHit); this file's 2
+ * call sites are 2-arg-only (no 3rd register confirmed live), so the middle
+ * unused param is filled with 0. */
 
 /**
  * @note Address: 0x80018320
@@ -4749,9 +4733,6 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
  * to flag a sticky-error counter; finally releases `obj->0x120`'s pool
  * node once the state leaves 0x18/0x19.
  *
- * NonMatching first pass: control flow/field offsets/call arguments
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_800114F4_text.s) and the switch table.
  */
 void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;

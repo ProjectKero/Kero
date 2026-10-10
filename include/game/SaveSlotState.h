@@ -243,22 +243,18 @@ typedef struct SaveDataBuffer {
  *     have already been shown - a "hint already seen" record, tested
  *     bit-by-bit across >=30 distinct hint lines.
  *
- * +0x1D..0x22 (confirmed via direct disasm of
- * KeroNatives_8002A9B4.c's OpAddItemToInventory/
- * OpGivePlayerItem, entries
- * 334/351 of g_keroNatives): a base+1-indexed array of (at
- * least) 5 independent per-category byte counters at +0x1E, +0x1F, +0x20,
- * +0x21, +0x22 (index = one-based `categoryId`, byte = `+0x1D+categoryId`),
- * each incremented by 1 (capped at 99 via `GetItemPurchaseCount(state,
- * categoryId-1) < 0x63` before the store) whenever an in-level
- * "category `categoryId` item collected" actor event fires. NOT part of
- * the +0x70 money/points total (that's a separate, already-confirmed
- * field - see ShopMenuGrid's own comment). `GetItemPurchaseCount(state,
- * idx)` (0-based idx, idx = categoryId-1) is the real read-side accessor
- * for these same counters - confirmed by ShopMenuGrid/
- * ShopState literally calling `GetItemPurchaseCount(saveSlot, 0)`,
- * `GetItemPurchaseCount(saveSlot, 1)`, `GetItemPurchaseCount(saveSlot, 2)` to test all
- * 3 of the first 3 categories for "maxed out" (>=99).
+ * +0x1D..0x22: a base+1-indexed array of (at least) 5 independent
+ * per-category byte counters at +0x1E, +0x1F, +0x20, +0x21, +0x22 (index =
+ * one-based `categoryId`, byte = `+0x1D+categoryId`), each incremented by 1
+ * (capped at 99 via `GetItemPurchaseCount(state, categoryId-1) < 0x63` before
+ * the store) whenever an in-level "category `categoryId` item collected"
+ * actor event fires. NOT part of the +0x70 money/points total (that's a
+ * separate, already-confirmed field - see ShopMenuGrid's own comment).
+ * `GetItemPurchaseCount(state, idx)` (0-based idx, idx = categoryId-1) is the
+ * real read-side accessor for these same counters - confirmed by
+ * ShopMenuGrid/ ShopState literally calling `GetItemPurchaseCount(saveSlot,
+ * 0)`, `GetItemPurchaseCount(saveSlot, 1)`, `GetItemPurchaseCount(saveSlot,
+ * 2)` to test all 3 of the first 3 categories for "maxed out" (>=99).
  *
  * The Shop screen (game state 5) surfaces only the first 3 of these
  * counters (+0x1E/+0x1F/+0x20, i.e. categoryId 1/2/3) project-wide:

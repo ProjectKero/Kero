@@ -4585,12 +4585,12 @@ void OpSetFrogGrowth3(KeroFiber *record, void *stack) {
  * @note Size: 0x134
  * @note Match: 100.00% (fuzzy)
  *
- * Entry 457 of the 508-entry g_keroNatives dispatch table
- * (.data:0x80166C58, see game/KeroVM.h) - confirmed via
- * ground-truth disasm. `record`/`stack` are dead. Counts the save slot's
- * party frogs, then grows each of its 15 frogs a stage (1 becomes 2,
- * 2 becomes 3) and counts the fully grown ones. Twelve or more unlocks
- * bottle cap 0x2D. The 15-frog loop is unrolled by three by MWCC.
+ * Entry 457 of the 508-entry g_keroNatives dispatch table (.data:0x80166C58,
+ * see game/KeroVM.h) - confirmed via retail disasm. `record`/`stack` are
+ * dead. Counts the save slot's party frogs, then grows each of its 15 frogs a
+ * stage (1 becomes 2, 2 becomes 3) and counts the fully grown ones. Twelve or
+ * more unlocks bottle cap 0x2D. The 15-frog loop is unrolled by three by
+ * MWCC.
  */
 void OpGrowFrogs(KeroFiber *record, void *stack) {
     s32 i;

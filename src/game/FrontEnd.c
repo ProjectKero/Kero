@@ -2054,27 +2054,27 @@ s32 FrontEndFirstBoot(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
  * InitLevelStateAttractMode, UpdateLevelStateAttractMode,
  * ExitLevelStateAttractMode - see LevelStateAttractMode/
  * LevelStateUpdateAttractMode.c/LevelStateExitAttractMode.c, and
- * include/game/GameState.h's own updated enum comment for the full
- * writeup, now including the user's own 2026-09-10 confirmation from
- * having played retail Ribbit King): state 0x10 is a genuine Attract Mode
- * demo loop, not a competitive ruleset variant of any kind. Its `update` adds one
- * mechanism Champion mode has nothing like - every elapsed frame, on ANY
- * of the 4 pad slots, ANY of A/B/X/Y/START/Z/R/L newly pressed INSTANTLY
- * queues an unconditional transition back to GAME_STATE_FRONT_END (confirmed
- * via ground-truth disasm) - a real player can skip the demo with almost
- * any press, exactly like a classic GameCube attract loop.
+ * include/game/GameState.h's own updated enum comment for the full writeup,
+ * now including the user's own 2026-09-10 confirmation from having played
+ * retail Ribbit King): state 0x10 is a genuine Attract Mode demo loop, not a
+ * competitive ruleset variant of any kind. Its `update` adds one mechanism
+ * Champion mode has nothing like - every elapsed frame, on ANY of the 4 pad
+ * slots, ANY of A/B/X/Y/START/Z/R/L newly pressed INSTANTLY queues an
+ * unconditional transition back to GAME_STATE_FRONT_END - a real player can
+ * skip the demo with almost any press, exactly like a classic GameCube
+ * attract loop.
  *
  * CAVEAT RESOLVED 2026-09-05: state 0x10's own separate 10-entry per-state
- * dispatch table (`g_attractModePhaseHandlers`) has now been decoded enough (ground-truth
- * disasm of all 10 real targets - see include/game/GameState.h's own
- * updated enum comment for the full per-slot writeup) to confirm it does
- * NOT hide real hole-by-hole scoring: every entry is the same generic
- * "claim a lily-pad target, aim, resolve the throw's score/combo, show a
- * caption+SFX pair" mini state machine already independently characterized
- * elsewhere in this codebase (the `g_strokePlayPhaseHandlers` table family in
- * StrokePlay.c and AttractMode.c, shared with Champion mode's own per-item
- * dispatch), not anything Attract-Mode-specific or match-level. This
- * conclusion is now closed, not just the best-supported reading. */
+ * dispatch table (`g_attractModePhaseHandlers`) has now been decoded enough
+ * (retail disasm of all 10 real targets - see include/game/GameState.h's own
+ * updated enum comment for the full per-slot writeup) to confirm it does NOT
+ * hide real hole-by-hole scoring: every entry is the same generic "claim a
+ * lily-pad target, aim, resolve the throw's score/combo, show a caption+SFX
+ * pair" mini state machine already independently characterized elsewhere in
+ * this codebase (the `g_strokePlayPhaseHandlers` table family in StrokePlay.c
+ * and AttractMode.c, shared with Champion mode's own per-item dispatch), not
+ * anything Attract-Mode-specific or match-level. This conclusion is now
+ * closed, not just the best-supported reading. */
 
 /* Phase 0 (`RunFrontEndLoadSequence`, .text:0x80024858, not yet
  * ported - the phase entered on a genuine first boot, per

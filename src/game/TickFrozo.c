@@ -160,20 +160,17 @@ static inline s32 TryFrozoGrab(Actor *frozo, Actor *target) {
  * only used to fetch `extra` at the very top, never read again directly.
  *
  * State 0 (idle/wait): accumulates `extra->0x20` by delta time; once it
- * passes `1.0f` (1.0f), sets bit `0x4` on the owner's
- * (`extra->0x50`) own flags if not already set, then - if a global
- * "current target" (`g_levelData->0x294`) exists and is in state 6
- * (`extraData->0x7a`) and its own `extraData->0x0` bit `0x80000000` is
- * clear and `g_levelData->0x4` doesn't have bits `0x820` set and the
- * squared XZ distance between the target and `extra->0x54/0x5c` (a
- * cached position) is at most `56.25f` (56.25, i.e. within 7.5
- * units) - plays SFX `0xea`, switches the owner's anim channel to 4,
- * caches the target into `extra->0x1c`, and advances to state 2. ONLY
- * on that successful-hit path: forwards event 1 to the owner (if its
- * own flags bit `0x800000` is set), calls
- * `GrabFrog(target, -1, 1)`, and resets `extra->0x20`
- * to 0 (confirmed via disasm - the whole tail is gated on the hit
- * actually landing, not merely on a target existing).
+ * passes `1.0f` (1.0f), sets bit `0x4` on the owner's (`extra->0x50`) own
+ * flags if not already set, then - if a global "current target"
+ * (`g_levelData->0x294`) exists and is in state 6 (`extraData->0x7a`) and its
+ * own `extraData->0x0` bit `0x80000000` is clear and `g_levelData->0x4`
+ * doesn't have bits `0x820` set and the squared XZ distance between the
+ * target and `extra->0x54/0x5c` (a cached position) is at most `56.25f`
+ * (56.25, i.e. within 7.5 units) - plays SFX `0xea`, switches the owner's
+ * anim channel to 4, caches the target into `extra->0x1c`, and advances to
+ * state 2. ONLY on that successful-hit path: forwards event 1 to the owner
+ * (if its own flags bit `0x800000` is set), calls `GrabFrog(target, -1, 1)`,
+ * and resets `extra->0x20` to 0.
  *
  * State 1 (windup): zeroes `extra->0x1c`'s own target extraData `+0xc0`
  * field and clears its own bit-field-shaped `+0x0` word's low 2 bits
@@ -214,9 +211,6 @@ static inline s32 TryFrozoGrab(Actor *frozo, Actor *target) {
  * Every path ends with the shared tail:
  * `AdvanceAnimTimerAndEvaluate(extra->0x50, a->0x4)`.
  *
- * NonMatching first pass: control flow/field offsets/call arguments
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_80066F40_text.s).
  */
 void TickFrozo(void *a, Actor *self) {
     FrozoExtraData *extra = self->extraData;

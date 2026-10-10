@@ -139,11 +139,8 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
  * Finishes by advancing `extra->0x20` by `a->0x4` (delta time) unless
  * the early-exit (timer threshold) path already returned.
  *
- * NonMatching first pass: control flow/field offsets/call arguments
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_80053970_text.s). Written as plain scalar C
- * (retail's own real body here is ordinary scalar float math, no
- * paired-single SIMD).
+ * Written as plain scalar C (retail's own real body here is ordinary scalar
+ * float math, no paired-single SIMD).
  */
 s32 TickLilyPadWobble(void *a, Actor *self, void *extra) {
     LilyPadExtraData *rec = extra;

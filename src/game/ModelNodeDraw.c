@@ -239,10 +239,9 @@ void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
  * carried its own separate untyped `extern void BuildNodeWorldToLocalMtx(void*, void*);`
  * - now consolidated onto this one real header.
  *
- * NonMatching first pass: control flow and every field offset confirmed
- * via full instruction cross-check against ground-truth disasm (both
- * branches, the scale tail-call's real 2-arg shape); not yet chased to
- * byte parity.
+ * NonMatching first pass: control flow and every field offset confirmed via
+ * full instruction cross-check against retail disasm (both branches, the
+ * scale tail-call's real 2-arg shape); not yet chased to byte parity.
  */
 void BuildNodeWorldToLocalMtx(Mtx44 out, Actor *n) {
 

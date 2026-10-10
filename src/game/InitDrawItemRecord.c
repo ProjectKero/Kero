@@ -11,15 +11,14 @@
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Tiny slot-pointer helper: returns `base + index*0x24 + 0x14` - same
- * shape as GetTexCacheEntryPtr's own 0x40-byte-stride/+8-offset
- * helper, but a different array (0x24-byte stride, +0x14 field
- * offset) - the message texture cache indexed via
- * `&g_renderState+0x1168` (see MessageTextureCache/
+ * Tiny slot-pointer helper: returns `base + index*0x24 + 0x14` - same shape
+ * as GetTexCacheEntryPtr's own 0x40-byte-stride/+8-offset helper, but a
+ * different array (0x24-byte stride, +0x14 field offset) - the message
+ * texture cache indexed via `&g_renderState+0x1168` (see MessageTextureCache/
  * BindTextRenderState/FlushMessageTextureCacheEntry.c, all of which
- * previously called this as an opaque extern). Confirmed via
- * ground-truth disasm (build/GKREB2/asm/auto_01_8012D4A0_text.s) and
- * byte-diffed IDENTICAL against retail (rawdiff, 2026-09-22).
+ * previously called this as an opaque extern). Confirmed via retail disasm
+ * (build/GKREB2/asm/auto_01_8012D4A0_text.s) and byte-diffed IDENTICAL
+ * against retail (rawdiff, 2026-09-22).
  */
 DrawItemList *GetTextureCacheSlot(TexBindingCache *cache, s32 index) {
     return &cache->entries[index];

@@ -432,16 +432,16 @@ typedef struct BoxDims {
 } BoxDims;
 
 /* Every known real RenderOptionCode value SetRenderOption dispatches
- * on, derived case-by-case from its own ground-truth disasm (see that
- * function's own top comment for the full pivot trace). Values with only
- * a hex-suffixed name write a RenderState field whose real GX purpose
- * isn't independently confirmed yet (no matching direct SDK call site
- * found); the others are confirmed via an adjacent real GXSetCullMode/
- * GXSetDither/GXSetColorUpdate+GXSetAlphaUpdate/GXSetTevColor-shaped call
- * or write pattern in that same function. Every value NOT listed here
- * (the vast majority of the 0-0x10E range) is genuinely unhandled -
- * SetRenderOption silently no-ops for it, confirmed via disasm, not
- * an omission in this enum. */
+ * on, derived case-by-case from its own retail disasm (see that function's
+ * own top comment for the full pivot trace). Values with only a hex-suffixed
+ * name write a RenderState field whose real GX purpose isn't independently
+ * confirmed yet (no matching direct SDK call site found); the others are
+ * confirmed via an adjacent real GXSetCullMode/
+ * GXSetDither/GXSetColorUpdate+GXSetAlphaUpdate/GXSetTevColor-shaped call or
+ * write pattern in that same function. Every value NOT listed here (the vast
+ * majority of the 0-0x10E range) is genuinely unhandled - SetRenderOption
+ * silently no-ops for it, confirmed via disasm, not an omission in this enum.
+ * */
 typedef enum RenderOptionCode {
     RENDER_OPTION_Z_COMPARE_ENABLE = 7,     /* GXSetZMode's compare-enable flag - see FinishFrameCopy's own GXSetZMode call */
     RENDER_OPTION_Z_UPDATE_ENABLE = 0xE,    /* GXSetZMode's update-enable flag */

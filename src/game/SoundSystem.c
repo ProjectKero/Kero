@@ -13,11 +13,11 @@
  *
  * Transparent forwarder to the real musyx sndCheckEmitter(SND_EMITTER*)
  * (src/musyx/runtime/snd3d.c) - a previous investigation pass wrongly
- * attributed this to a nonexistent GetMarkerStateBit file with a
- * fabricated (void*)->s32 signature; ground-truth disasm confirms the
- * real `bl` target is musyx's own sndCheckEmitter at 0x801196F8. r3 is
- * simply forwarded through untouched from this function's own entry
- * (this thunk's own real caller/em pointer not independently confirmed). */
+ * attributed this to a nonexistent GetMarkerStateBit file with a fabricated
+ * (void*)->s32 signature; retail disasm confirms the real `bl` target is
+ * musyx's own sndCheckEmitter at 0x801196F8. r3 is simply forwarded through
+ * untouched from this function's own entry (this thunk's own real caller/em
+ * pointer not independently confirmed). */
 #include <dolphin/types.h>
 #include "doom/z_zone.h"
 #include "game/SongBank.h"

@@ -26,11 +26,14 @@ typedef struct DrawItemRecord {
     u8 minFilt;    /* +0x10 */
     u8 unk11;      /* +0x11 - 1 by default */
     u8 maxAniso;   /* +0x12 - GXInitTexObjLOD's real maxAniso arg. Was mislabeled `lodBias` - BindDrawItemTexture's
-                    * GXInitTexObjLOD call site had swapped this field with `lodBias` below (args 4-6 vs
-                    * 7-9 were passed as two whole swapped groups) - a real bug, confirmed and fixed via
-                    * ground-truth disasm at the real call site (0x801315a0-0x801315b8): retail loads
-                    * `lfs f1,0x14(item)`/`lfs f2,0x18(tex)`.../`lbz r8,0x12(item)` in that exact order,
-                    * not the field order this file previously used. */
+                    * GXInitTexObjLOD call site had swapped this field with
+                    * `lodBias` below (args 4-6 vs 7-9 were passed as two
+                    * whole swapped groups) - a real bug, confirmed and fixed
+                    * via retail disasm at the real call site
+                    * (0x801315a0-0x801315b8): retail loads `lfs
+                    * f1,0x14(item)`/`lfs f2,0x18(tex)`.../`lbz r8,0x12(item)`
+                    * in that exact order, not the field order this file
+                    * previously used. */
     u8 pad13;
     f32 lodBias;   /* +0x14 - GXInitTexObjLOD's real (float) lodBias arg. Was mislabeled `lodParam` - see
                     * `maxAniso` above for the real call-site evidence. */

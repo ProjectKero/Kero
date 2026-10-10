@@ -34,13 +34,13 @@
  * the DONE flag. If the shape has vertices, a skinned vertex buffer (0x14 or 0x18 bytes a
  * vertex) is allocated and stored in whichever frame block `ctx` now points at.
  *
- * Single-argument signature via ground-truth disasm of
- * the function's own body: the incoming r4 (a second argument some
- * real callers - InitWaterSplash, passing a literal 2 - set up) is
- * NEVER read here - r4 is overwritten (forwarded into AllocActor's own
- * 2nd arg slot as a copy of r3/ctx, not the incoming r4) before any
- * possible use. This is a genuine dead trailing argument some callers
- * happen to pass and others correctly omit, not a dropped-argument bug
+ * Single-argument signature via retail disasm of the function's own body: the
+ * incoming r4 (a second argument some real callers - InitWaterSplash, passing
+ * a literal 2 - set up) is NEVER read here - r4 is overwritten (forwarded
+ * into AllocActor's own 2nd arg slot as a copy of r3/ctx, not the incoming
+ * r4) before any possible use. This is a genuine dead trailing argument some
+ * callers happen to pass and others correctly omit, not a dropped-argument
+ * bug
  * - cross-checked against all 6 real call sites project-wide via
  * find_bl_callers against the retail DOL
  * (KeroNatives_8002C040,

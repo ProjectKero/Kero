@@ -1893,9 +1893,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
     }
 
     /* GET READY item shop: 4 fully unrolled near-identical panels, one per
-     * player slot (confirmed via disasm - NOT a compiled loop, each panel
-     * is its own straight-line block, unlike the shared 17-item inner loop
-     * each one contains). */
+     * player slot. */
     if (wizard->playerPanelX[0].current < 640.0f && wizard->playerPanelX[0].current > -640.0f) {
         f32 base = wizard->playerPanelX[0].current;
         int i;

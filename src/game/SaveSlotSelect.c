@@ -268,9 +268,7 @@ void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
  * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].init`
  * (include/game/GameState.h) - the real "PLAY WHICH GAME?"/"Delete a saved
  * game" 4-save-slot picker screen's init entry point. Takes NO real
- * arguments (confirmed via disasm: the dynamic-stack-alignment prologue
- * never reads r3/r4 before overwriting them), same convention as
- * InitShopState/InitLevelState.
+ * arguments, same convention as InitShopState/InitLevelState.
  *
  * Allocates+zeroes a CONFIRMED 0x2E39E0-byte block (`g_saveSlotSelectState`, the
  * real symbol this whole file's own SaveSlotSelectState struct describes -

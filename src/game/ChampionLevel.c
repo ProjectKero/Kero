@@ -108,15 +108,14 @@
 #include "game/GetSkyDomePosition.h"
 
 /* StartSceneViewOverhead's real 4-arg (marker, refPos, dirVec, height) shape was
- * first independently re-derived at THIS call site (ground-truth disasm
- * showed a live r3 - the marker actor just returned by
- * `ActivateSceneView(scene, 1)` immediately above - as a genuine
- * leading argument), later fully confirmed once StartSceneViewOverhead itself was
- * decompiled (StartSceneViewOverhead) - that file's own top comment has the
- * complete register-role writeup. SetupAimTurnState's own sibling
- * call site was missing this same leading argument (an uncorrected
- * first-pass transcription, not a genuine shape difference) and has
- * since been fixed to match. */
+ * first independently re-derived at THIS call site (retail disasm showed a
+ * live r3 - the marker actor just returned by `ActivateSceneView(scene, 1)`
+ * immediately above - as a genuine leading argument), later fully confirmed
+ * once StartSceneViewOverhead itself was decompiled (StartSceneViewOverhead)
+ * - that file's own top comment has the complete register-role writeup.
+ * SetupAimTurnState's own sibling call site was missing this same leading
+ * argument (an uncorrected first-pass transcription, not a genuine shape
+ * difference) and has since been fixed to match. */
 
 #include "game/PickNextUnfinishedPlayer.h"
 #include "game/InitDrawItemRecord.h"
@@ -3877,13 +3876,11 @@ s32 UseStockedItem(s32 kind) {
                 level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
                 level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
                 /* Re-read `level->activeItem` fresh here rather than reusing
-                 * `pending` - r0 (which holds `pending` across the
-                 * switch dispatch above) is caller-saved and doesn't
-                 * survive the `CalcProjectileSpeed` call, so keeping this as
-                 * the SAME named local forces the compiler to spill it
-                 * into an extra callee-saved register (confirmed via
-                 * ground-truth disasm: retail reloads via a fresh `lwz`
-                 * here instead). */
+                 * `pending` - r0 (which holds `pending` across the switch
+                 * dispatch above) is caller-saved and doesn't survive the
+                 * `CalcProjectileSpeed` call, so keeping this as the SAME
+                 * named local forces the compiler to spill it into an extra
+                 * callee-saved register. */
                 if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
                     level->sweep.speed *= 1.3f;
                 }

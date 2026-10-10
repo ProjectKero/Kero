@@ -89,14 +89,13 @@ void PlaySfxAtPositionB(s32 fxId, Vec *pos, f32 maxDistance) {
  * float before the int argument; the registers are the same either way.
  *
  * `extraFloat` is a real, deliberately-loaded argument at every real `bl`
- * call site to this function (ground-truth disasm: `lfs f1,
- * <sda2-offset>(r2)` immediately before the `bl`, never garbage) - this
- * function's own compiled body has zero floating-point instructions because
- * f1 simply survives untouched across the tail call, not because the value is
- * discarded. It threads unchanged through PlaySfxAtPosition/sndAddEmitter
- * down to AddEmitter's own first float parameter (confirmed via that
- * function's own prologue: `fmr f30,f1`, stored to +0x2C of the record it
- * builds).
+ * call site to this function (retail disasm: `lfs f1, <sda2-offset>(r2)`
+ * immediately before the `bl`, never garbage) - this function's own compiled
+ * body has zero floating-point instructions because f1 simply survives
+ * untouched across the tail call, not because the value is discarded. It
+ * threads unchanged through PlaySfxAtPosition/sndAddEmitter down to
+ * AddEmitter's own first float parameter (confirmed via that function's own
+ * prologue: `fmr f30,f1`, stored to +0x2C of the record it builds).
  */
 void PlaySfxAtPositionA(s32 fxId, Vec *pos, f32 maxDistance, s32 unused) {
     PlaySfxAtPosition(fxId, pos, 0x7F, maxDistance);

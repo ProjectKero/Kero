@@ -27,8 +27,8 @@
  * 3 differently-sized regions, not 3 unrelated designs.
  *
  * Every field below is confirmed via a project-wide audit (2026-09-16) of
- * every file that reads/writes a `g_motionTrailBuffer` byte offset directly, PLUS
- * ground-truth disasm of `OpAppendMotionTrailHistoryEntries` (0x8002EDF4),
+ * every file that reads/writes a `g_motionTrailBuffer` byte offset directly,
+ * PLUS retail disasm of `OpAppendMotionTrailHistoryEntries` (0x8002EDF4),
  * `OpAppendTrailBufferEntry` (0x8002EFD0), and `TickFrogLauncher`'s own case
  * 0/case 7 blocks (0x8004C60C-0x8004C650, 0x8004C464-0x8004C4B0):
  *

@@ -6,15 +6,14 @@
 
 /* The signature is 2-arg, not 0 ("ZeroArg" in the name is a stale
  * misnomer from before a real caller was found) - confirmed via
- * KeroNatives_8002AE94, which already calls these
- * with 2 real argSlot values (stack[-2]/stack[-1]). Each one silently
- * forwards both straight through to its own real 2-arg
- * LevelExitSoundCategoryThunks.h target via register residency -
- * receiving them as real named parameters and passing them through
- * compiles identically (a value already in the right register costs
- * nothing to "forward"), so this is the honest canonical shape, not
- * just the 0-arg tail-call shape ground-truth disasm ALSO shows for
- * these specific functions' own bodies in isolation. */
+ * KeroNatives_8002AE94, which already calls these with 2 real argSlot values
+ * (stack[-2]/stack[-1]). Each one silently forwards both straight through to
+ * its own real 2-arg LevelExitSoundCategoryThunks.h target via register
+ * residency - receiving them as real named parameters and passing them
+ * through compiles identically (a value already in the right register costs
+ * nothing to "forward"), so this is the honest canonical shape, not just the
+ * 0-arg tail-call shape retail disasm ALSO shows for these specific
+ * functions' own bodies in isolation. */
 void ForwardTwoArgsToSndFXChorus(SND_VOICEID vid, s32 value);
 void ForwardTwoArgsToSndFXReverb(SND_VOICEID vid, s32 value);
 void ForwardTwoArgsToSndFXModulation(SND_VOICEID vid, s32 value);

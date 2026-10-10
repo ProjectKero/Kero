@@ -1548,18 +1548,18 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
 }
 
 /* This cluster's real paired-single delta idiom (same family as
- * OpDispatchLevelDataField's own ComputeVec4Delta): the x/y
- * pair uses a real W=0 paired psq_l/psq_st (both lanes are real, live
- * data), while the z lane uses W=1 (a single-element load/store, leaving
- * the lane after z untouched rather than reading/writing real memory
- * there). Deliberately NOT factored into one shared helper function here -
- * ground-truth disasm shows this file's 3 real occurrences each get a
- * DIFFERENT instruction schedule (load/op order, and interleaving with a
- * neighboring call's own argument setup at the 3rd site) even though the
- * operation itself is identical, so each is transcribed directly inline
- * at its own call site instead (see [[dont_macro_single_call_site]] - a
- * shared function forces one fixed instruction order at every call site,
- * which would only match one of the 3 real occurrences). */
+ * OpDispatchLevelDataField's own ComputeVec4Delta): the x/y pair uses a real
+ * W=0 paired psq_l/psq_st (both lanes are real, live data), while the z lane
+ * uses W=1 (a single-element load/store, leaving the lane after z untouched
+ * rather than reading/writing real memory there). Deliberately NOT factored
+ * into one shared helper function here - retail disasm shows this file's 3
+ * real occurrences each get a DIFFERENT instruction schedule (load/op order,
+ * and interleaving with a neighboring call's own argument setup at the 3rd
+ * site) even though the operation itself is identical, so each is transcribed
+ * directly inline at its own call site instead (see
+ * [[dont_macro_single_call_site]] - a shared function forces one fixed
+ * instruction order at every call site, which would only match one of the 3
+ * real occurrences). */
 
 /* BuildNodeWorldAabbCorners(out, node, scratch) - fills `out` with `node`'s
  * own 8 world-space AABB corners (see game/BuildNodeWorldAabbCorners.c's
@@ -1576,17 +1576,17 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  * octree ONCE for every node overlapping `self`'s own AABB (`self`'s position
  * @0x38/0x3c/0x40 expanded by its own per-axis extents @0x20/0x24/0x28
  * (min) and @0x2c/0x30/0x34 (max), padded outward by `kCollisionQueryPad`,
- * mask 4), then walks the returned node list against a single shared
- * "sweep" record (local, referenced below by offset from its own base)
- * REPEATEDLY - confirmed via ground-truth disasm to be a real do/while
- * retry loop around the whole list walk, not a single pass: whenever any
- * node updates the record's `+0x08` "winner" field during a pass, the
- * driver re-walks the SAME cached node list again (re-reading `*other`'s
- * now-possibly-moved position to reseed `+0x34.../+0x10...`), and only
- * returns once a full pass touches zero nodes. The one-time-only setup
- * (octree query, dead `BuildNodeWorldAabbCorners` scratch call, `self`'s
- * own position cache) sits outside this retry loop; only the "other"
- * position/delta reseed and the `+0x08`/`+0x0c` reset are per-retry:
+ * mask 4), then walks the returned node list against a single shared "sweep"
+ * record (local, referenced below by offset from its own base) REPEATEDLY -
+ * confirmed via retail disasm to be a real do/while retry loop around the
+ * whole list walk, not a single pass: whenever any node updates the record's
+ * `+0x08` "winner" field during a pass, the driver re-walks the SAME cached
+ * node list again (re-reading `*other`'s now-possibly-moved position to
+ * reseed `+0x34.../+0x10...`), and only returns once a full pass touches zero
+ * nodes. The one-time-only setup (octree query, dead
+ * `BuildNodeWorldAabbCorners` scratch call, `self`'s own position cache) sits
+ * outside this retry loop; only the "other" position/delta reseed and the
+ * `+0x08`/`+0x0c` reset are per-retry:
  *   - `+0x00` = `self` (set once)
  *   - `+0x08` = winner candidate node (NULL until a hit improves) - also
  *     the exact field ResolveSweepVsCapsuleNode writes as its own `sweep->8`
@@ -1610,14 +1610,13 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  *     `*other` on commit (feeding the NEXT retry's `+0x34...` reseed)
  *
  * Nodes with EITHER flag bit 0x8 or 0x400000 set are skipped outright
- * (CORRECTED - ground-truth disasm's `and.`+`bne` branches away to the
- * loop's advance-to-next-node tail on a NONZERO AND result; an earlier
- * pass had this inverted before the outer retry loop above was known
- * about, which is what actually explains it: 0x400000 marks "already won
- * an earlier retry pass", so a real node must be excluded from being
- * re-tested on a later pass, not required to already carry it).
- * Remaining nodes are dispatched 3 ways by their own flags (matching this
- * cluster's other flag/type conventions):
+ * (CORRECTED - retail disasm's `and.`+`bne` branches away to the loop's
+ * advance-to-next-node tail on a NONZERO AND result; an earlier pass had this
+ * inverted before the outer retry loop above was known about, which is what
+ * actually explains it: 0x400000 marks "already won an earlier retry pass",
+ * so a real node must be excluded from being re-tested on a later pass, not
+ * required to already carry it). Remaining nodes are dispatched 3 ways by
+ * their own flags (matching this cluster's other flag/type conventions):
  *   - bit 0x80 set: a face/polygon candidate. Resolves its face-list via
  *     the same `g_scene->0x4c[node->0x14+1]` table-entry trick as
  *     TestSweepVsFaceMesh, builds `node`'s orientation matrix
@@ -1695,13 +1694,10 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
 
     /* dead/vestigial at this call site - retail passes a slice of the
      * shared `sweep` buffer itself (sweep+0x40) as this dead `out` output,
-     * not a separately-allocated local - reproduced here the same way so
-     * the stack layout matches (confirmed via ground-truth disasm: this
-     * call's `out` arg lands exactly at sweep's own base + 0x40, entirely
-     * unread before sweep's own real fields there get written later).
-     * `initScratch` stays a genuinely separate local - it doesn't alias
-     * sweep. See game/BuildNodeWorldAabbCorners.c's own doc comment for
-     * why both outputs are dead at this particular call site. */
+     * not a separately-allocated local - reproduced here the same way so the
+     * stack layout matches. `initScratch` stays a genuinely separate local -
+     * it doesn't alias sweep. See game/BuildNodeWorldAabbCorners.c's own doc
+     * comment for why both outputs are dead at this particular call site. */
     BuildNodeWorldAabbCorners(sweep.unk40, self, initScratch);
 
     /* retail caches the sentinel in a saved FP register (f29) once here,
