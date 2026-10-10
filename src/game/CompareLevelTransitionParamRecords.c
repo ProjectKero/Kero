@@ -8,6 +8,7 @@
 /**
  * @note Address: 0x800850E0
  * @note Size: 0xD8
+ * @note Match: 100.00% (fuzzy)
  *
  * Sets up the level transition for hole `hole` of Champion mode course
  * `course`: Scooter as player 0 carrying `score`, and the course's rival
@@ -38,8 +39,8 @@ void SetupChampionCourseHole(WorldHubCourse *course, s32 hole, s32 score) {
     rival = course->characterId;
     if (rival != 0) {
         params->playerCount = 2;
-        params->players[1].id = rival;
-        params->players[1].field2 = g_rivalPresetIds[rival];
+        params->players[1].id = course->characterId;
+        params->players[1].field2 = g_rivalPresetIds[course->characterId];
         params->players[1].unk1 = 0;
         params->players[1].unk9 = 0;
         params->players[1].padSlot = -1;
