@@ -336,7 +336,7 @@ s32 TickNumberPopup(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80052168
  * @note Size: 0x630
- * @note Match: 95.72% (fuzzy)
+ * @note Match: 96.03% (fuzzy)
  *
  * The depth-sorted draw QueueCallbackNodeDraw queues for a number popup:
  * a quad per glyph, facing the camera at the parent node's position (scaled
@@ -355,7 +355,7 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     f32 out[12][12];
     u8 colors[12][4];
     f32 scaled[4];
-    s32 fog;
+    u32 fog;
     s32 count;
     s32 i;
     FadeSequenceEntry *entry;
@@ -373,7 +373,7 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
         mtx.m[3][1] = parent->pos.y;
         mtx.m[3][2] = parent->pos.z;
     }
-    GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fog);
+    GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, (s32 *) &fog);
     if (fog != 0) {
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     }

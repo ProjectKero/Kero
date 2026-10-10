@@ -750,7 +750,7 @@ void AddPerpendicularXZ(void *a, void *b, void *out) {
 /**
  * @note Address: 0x80050B00
  * @note Size: 0x45C
- * @note Match: 98.37% (fuzzy)
+ * @note Match: 98.19% (fuzzy)
  *
  * Draw callback of a ParticleTask whose particles are plain camera-facing quads
  * in their own color and no texture: `size` either side of the particle's
@@ -768,14 +768,14 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
     u32 packed;
     f32 sinA;
     f32 cosA;
-    s32 fogWasOn;
+    u32 fogWasOn;
     u8 color[4];
     s32 i;
     TaskParticle *p;
 
     if (((ParticleTask *) item)->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
-        GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
+        GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, (s32 *) &fogWasOn);
         if (fogWasOn != 0) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
         }
