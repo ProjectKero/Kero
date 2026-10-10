@@ -75,11 +75,11 @@ static inline f32 PlaceNumberPopupGlyph(Actor *actor, FadeSequenceExtraData *pop
 
     entry->column = column;
     entry->color[0] = entry->color[1] = entry->color[2] = entry->fade = 1.0f;
-    entry->glyph = glyph;
     width = g_numberPopupGlyphWidth[sizeKind];
     halfHeight = g_numberPopupGlyphHalfHeight[sizeKind];
     entry->x0 = cursor;
     entry->x1 = cursor + width;
+    entry->glyph = glyph;
     entry->y0 = -halfHeight;
     entry->y1 = halfHeight;
     if (actor->vecA.x > entry->x0) {
@@ -130,7 +130,7 @@ void SetNumberPopupMode(s32 a, s32 b, f32 c, f32 d) {
 /**
  * @note Address: 0x800529E4
  * @note Size: 0x4EC
- * @note Match: 91.60% (fuzzy)
+ * @note Match: 94.38% (fuzzy)
  *
  * Spawns a number popup (an actor of type 10 whose extra data holds one
  * quad per glyph): `value` as decimal digits, at least `minDigits` of them
@@ -206,32 +206,26 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
     }
     cursor = 0.5f * (f32) (total - 2) * glyphWidth;
     /* Negative and other numbers pick their digit glyphs separately; both
-     * start at glyph 0 (retail still selects, branch-free). */
-    if (signFlags & 1) {
-        glyphBase = 0;
-    } else {
-        glyphBase = 0;
-    }
+     * start at glyph 0 in this build, but retail still selects. */
+    glyphBase = (signFlags & 1) ? 0 : 0;
     {
         rest = value;
         while (rest != 0) {
-            total--;
-            cursor = PlaceNumberPopupGlyph(actor, popup, entry++, sizeKind, total, glyphBase + rest % 10, cursor);
+            cursor = PlaceNumberPopupGlyph(actor, popup, entry++, sizeKind, --total, glyphBase + rest % 10, cursor);
             digits--;
             rest /= 10;
         }
     }
     if (value == 0) {
-        total--;
-        cursor = PlaceNumberPopupGlyph(actor, popup, entry++, sizeKind, total, glyphBase, cursor);
+        cursor = PlaceNumberPopupGlyph(actor, popup, entry++, sizeKind, --total, glyphBase, cursor);
         digits--;
     }
     cursor -= (f32) digits;
     total -= digits;
     if (signFlags & 1) {
-        PlaceNumberPopupGlyph(actor, popup, entry, sizeKind, total - 1, 11, cursor);
+        PlaceNumberPopupGlyph(actor, popup, entry, sizeKind, --total, 11, cursor);
     } else if (signFlags & 2) {
-        PlaceNumberPopupGlyph(actor, popup, entry, sizeKind, total - 1, 10, cursor);
+        PlaceNumberPopupGlyph(actor, popup, entry, sizeKind, --total, 10, cursor);
     }
     popup->signFlags = signFlags;
     return actor;
