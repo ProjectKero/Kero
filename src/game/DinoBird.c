@@ -675,7 +675,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
 /**
  * @note Address: 0x8004869C
  * @note Size: 0x454
- * @note Match: 95.23% (fuzzy)
+ * @note Match: 97.09% (fuzzy)
  *
  * Tick callback of a Dino-Bird (actor code 0x0D, Bottle Cap #22), which carries an actor along a
  * looping spline; its extra data is the DinoBirdExtraData the state
@@ -699,7 +699,7 @@ void TickDinoBird(Scene *scene, Actor *actor) {
     f32 t;
     f32 time;
     s32 wrapped;
-    u32 count;
+    s32 count;
     s32 i;
     Vec spline;
     Vec diff;
@@ -789,7 +789,9 @@ void TickDinoBird(Scene *scene, Actor *actor) {
             }
         }
     }
-    ctx->prevPos = ctx->carrier->pos;
+    ctx->prevPos.x = ctx->carrier->pos.x;
+    ctx->prevPos.y = ctx->carrier->pos.y;
+    ctx->prevPos.z = ctx->carrier->pos.z;
 }
 
 /**
