@@ -27,7 +27,7 @@ u32 g_actorCode0FRotation[16] = {
 /**
  * @note Address: 0x8004A3CC
  * @note Size: 0x2CC
- * @note Match: 99.94% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Makes a code 0xF actor of kind `kind` (child of `pos`): it takes the
  * position of `pos` and the other fields, flags 0x18000000 and shape of
@@ -87,7 +87,6 @@ Actor *SpawnUnused0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
             u32 r = MTRandom();
             s32 n = r & 0x7FFF;
             f32 step;
-            f32 delta;
 
             if (r & 0x4000) {
                 n &= 0x3FFF;
@@ -101,8 +100,8 @@ Actor *SpawnUnused0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
                     step = 0.4f;
                 }
             }
-            delta = step * (6.103888e-05f * (f32) n);
-            walk += delta;
+            step = step * (6.103888e-05f * (f32) n);
+            walk += step;
             body->curve[i] = walk;
             body->curveRate[i] = 0.0f;
         }

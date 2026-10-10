@@ -21,7 +21,7 @@ TargetBoxes g_targetBoxes[1];
 /**
  * @note Address: 0x80074548
  * @note Size: 0x2B4
- * @note Match: 92.54% (fuzzy)
+ * @note Match: 93.24% (fuzzy)
  *
  * State 0 of a Target: with the level's player on the ground (state
  * 6), not locked out and not flagged 0x80, finds the innermost ring or box of

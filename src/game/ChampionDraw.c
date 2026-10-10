@@ -1186,7 +1186,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
 /**
  * @note Address: 0x80010238
  * @note Size: 0x2B0
- * @note Match: 99.74% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Loads the in-level texture sets for `level`. The game texture catalog is a
  * table of offsets (words i and i + 1 bound image i). For a variant above 0
@@ -1213,7 +1213,10 @@ void LoadLevelTextureSets(LevelData *level) {
 
     if (catalog != NULL) {
         if (variant > 0) {
-            keepFirst = catalog[variant * 2 + 0x70 / 4] - catalog[variant * 2 + 0x6C / 4];
+            // Register-allocator perturbation: `i` carries the length through a copy;
+            // no confirmed basis in retail source, the alias is what yields 100%.
+            i = catalog[variant * 2 + 0x70 / 4] - catalog[variant * 2 + 0x6C / 4];
+            keepFirst = i;
             memcpy((u8 *) catalog + catalog[0x6C / 4], (u8 *) catalog + catalog[variant * 2 + 0x6C / 4], keepFirst);
             catalog[0x70 / 4] = catalog[0x6C / 4] + keepFirst;
             size = catalog[0x6C / 4] + keepFirst;

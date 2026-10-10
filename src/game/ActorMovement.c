@@ -3527,7 +3527,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
 /**
  * @note Address: 0x80018EF0
  * @note Size: 0x2E4
- * @note Match: 95.64% (fuzzy)
+ * @note Match: 97.16% (fuzzy)
  *
  * The ball's state while it rolls along a surface that carries a texture
  * animation. On entry (flag 0x800) it settles onto the node it touches,
@@ -3579,7 +3579,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
             PlayerKindPreset *owner;
 
             slot->preset.color = slot->nextColor;
-            PlaySfxAtPositionB(0x131 + ((u32) slot->nextColor > 3U), &arg0->pos, 100.0f);
+            PlaySfxAtPositionB(((u32) slot->nextColor <= 3U ? 0x131 : 0x132), &arg0->pos, 100.0f);
             owner = arg1->preset;
             if (owner != NULL) {
                 ApplyMovementTextureFrame(arg1, owner);
