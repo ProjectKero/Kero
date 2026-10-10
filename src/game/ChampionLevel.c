@@ -1409,7 +1409,7 @@ void OnLevelPadTick(PadSlot *pad) {
 /**
  * @note Address: 0x8000AC44
  * @note Size: 0xA34
- * @note Match: 99.82% (fuzzy)
+ * @note Match: 99.89% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 1 - Champion mode's real "AIM" phase:
  * the state that resets the throw-power meter and lets the active
@@ -1617,7 +1617,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         tiltY = pad->prevSubstickY;
     }
 
-    if ((marker == &((Scene *) scene)->views[0]) && ((tiltX != 0.0f) || (tiltY != 0.0f))) {
+    if ((marker == &((Scene *) scene)->views[0]) && ((tiltX) || (tiltY))) {
         memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
         marker = ActivateSceneView(scene, 2);
         StartArcChaseCamera(marker, &level->sweep, 0);
@@ -1626,7 +1626,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     if ((u8) marker->status == 3) {
-        if (tiltY != 0.0f) {
+        if (tiltY) {
             marker->arcProgress = (f32) (marker->arcProgress + ((2.0f * (tiltY * dt)) / 74.0f));
             if (marker->arcProgress > 1.0f) {
                 marker->arcProgress = (f32) 1.0f;
@@ -1645,11 +1645,11 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         candidate.z = 0.0f;
 
         /* Pan the camera along its up and right axes by the tilt. */
-        if (tiltY != 0.0f) {
+        if (tiltY) {
             ScaleAddVec(&candidate, &marker->camera.up, (2.0f * (10.0f * (tiltY * dt))) / 74.0f, &candidate);
             anyTilt = TRUE;
         }
-        if (tiltX != 0.0f) {
+        if (tiltX) {
             ScaleAddVec(&candidate, &marker->camera.right, (2.0f * (10.0f * (tiltX * dt))) / 74.0f, &candidate);
             anyTilt = TRUE;
         }

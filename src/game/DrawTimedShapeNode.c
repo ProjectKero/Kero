@@ -76,7 +76,7 @@ s32 DrawTimedShapeNode(SceneView *view, Actor *node, ShapeTable *table, f32 time
 /**
  * @note Address: 0x80063330
  * @note Size: 0x430
- * @note Match: 98.13% (fuzzy)
+ * @note Match: 98.81% (fuzzy)
  *
  * Draws `prim` with `node`'s texture animation at `time`: the texgens in
  * the animation's texGenMask get a texture matrix whose u and v scales
@@ -106,19 +106,19 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
     BindTextTexture(prim->textureId);
     Mtx44Identity(texMtx.m);
     value = anim->waveAmp[0];
-    if (value != 0.0f) {
+    if (value) {
         texMtx.m[0][0] = value * SinPoly(time * anim->waveFreq[0] + anim->wavePhase[0]) + (1.0f - value);
     }
     value = anim->scrollRate[0];
-    if (value != 0.0f) {
+    if (value) {
         texMtx.m[2][0] = SplitFloatToInt(&i, time * value);
     }
     value = anim->waveAmp[1];
-    if (value != 0.0f) {
+    if (value) {
         texMtx.m[1][1] = value * SinPoly(time * anim->waveFreq[1] + anim->wavePhase[1]) + (1.0f - value);
     }
     value = anim->scrollRate[1];
-    if (value != 0.0f) {
+    if (value) {
         texMtx.m[2][1] = SplitFloatToInt(&i, time * value);
     }
     for (i = 0, texGenMask = anim->texGenMask; texGenMask != 0; texGenMask >>= 1, i++) {
@@ -152,7 +152,7 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
     uvs = (s16 *) stream;
     uvCount = prim->uvCount * uvSetCount;
     stream += uvCount * 2;
-    if (anim->noiseAmp[0] != 0.0f || anim->noiseAmp[1] != 0.0f) {
+    if (anim->noiseAmp[0] || anim->noiseAmp[1]) {
         u32 size = uvCount * 4;
         s16 *dst;
         PsPair freq;

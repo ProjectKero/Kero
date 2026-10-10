@@ -186,7 +186,7 @@ void AddPerpendicularXZ3C(void *a, void *b, void *out) {
 /**
  * @note Address: 0x8008F4C8
  * @note Size: 0x460
- * @note Match: 95.41% (fuzzy)
+ * @note Match: 95.44% (fuzzy)
  *
  * Draw callback of a ParticleTask whose particles are drawn as plain white
  * quads that face the camera: `size` either side of the particle's position,
@@ -244,7 +244,7 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
                 u32 packed = 0xFFFFFFFF;
                 u8 *color = (u8 *) &packed;
 
-                if (p->roll != 0.0f) {
+                if (p->roll) {
                     f32 sinA;
                     f32 cosA;
                     f32 a;

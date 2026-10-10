@@ -738,7 +738,7 @@ void AddPerpendicularXZ(void *a, void *b, void *out) {
 /**
  * @note Address: 0x80050B00
  * @note Size: 0x45C
- * @note Match: 98.33% (fuzzy)
+ * @note Match: 98.37% (fuzzy)
  *
  * Draw callback of a ParticleTask whose particles are plain camera-facing quads
  * in their own color and no texture: `size` either side of the particle's
@@ -803,7 +803,7 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
             if (p->age >= 0.0f) {
                 QuantizeColor4f(color, p->color);
                 packed = *(u32 *) color;
-                if (p->roll != 0.0f) {
+                if (p->roll) {
                     f32 a;
                     f32 b;
 

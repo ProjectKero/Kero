@@ -248,7 +248,7 @@ s32 SetActorTexturedBlendState(void *ctx) {
 /**
  * @note Address: 0x800AB738
  * @note Size: 0x4D8
- * @note Match: 99.56% (fuzzy)
+ * @note Match: 99.60% (fuzzy)
  *
  * Draw callback of a ParticleTask whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position,
@@ -325,7 +325,7 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
                 QuantizeColor4f((u8 *) &color, p->color);
                 packed = color;
                 c = &packed;
-                if (p->roll != 0.0f) {
+                if (p->roll) {
                     f32 a;
                     f32 b;
 

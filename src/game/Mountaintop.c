@@ -45,7 +45,7 @@ u16 g_actorCode29AttachPoints[3] = {0, 1, 2};
 /**
  * @note Address: 0x80073D8C
  * @note Size: 0x3B8
- * @note Match: 98.95% (fuzzy)
+ * @note Match: 98.99% (fuzzy)
  *
  * A state handler (returns 1 when the state is over) of a gadget that waits
  * for the level player. When the player is standing (pose 6), not in state
@@ -117,7 +117,7 @@ s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *c
     }
     timer = ctx->soundTimer + scene->frameDt;
     ctx->soundTimer = timer;
-    if (timer != 0.0f) {
+    if (timer) {
         if (ctx->soundTimer >= 10.0f) {
             if (MTRandomSmall() & 1) {
                 PlaySfxAtPositionB(0xED, &ctx->owner->pos, 40.0f);

@@ -283,7 +283,7 @@ void AddDinoBirdBonusBubble(Actor *actor, s32 value) {
 /**
  * @note Address: 0x800497D4
  * @note Size: 0x5AC
- * @note Match: 97.75% (fuzzy)
+ * @note Match: 97.78% (fuzzy)
  *
  * The Dino-Bird's catching state. It waits for the level player,
  * standing (pose 6) and not in state 0x80, with a rise of at least 0.03f
@@ -363,7 +363,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
     }
     soundTimer = ctx->soundTimer + scene->frameDt;
     ctx->soundTimer = soundTimer;
-    if (soundTimer != 0.0f) {
+    if (soundTimer) {
         if (ctx->soundTimer >= 10.0f) {
             PlaySfxAtPositionB(0x11F, &ctx->carrier->pos, 40.0f);
             ctx->soundTimer = 0.0f;
