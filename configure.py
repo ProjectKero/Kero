@@ -829,7 +829,7 @@ config.libs = [
             Object(Matching, "game/AttractCourseTable.c"),
             Object(Matching, "game/ReadSearchTableWord.c"),
             Object(Matching, "game/NextTableSearchHit.c"),
-            Object(NonMatching, "game/StartTableSearch.c"),
+            Object(Matching, "game/StartTableSearch.c"),
             Object(Matching, "game/GetActiveWidgetRecordMask.c"),
             Object(NonMatching, "game/StrokePlayHudDraw.c"),
             Object(NonMatching, "game/SaveScreen.c"),
