@@ -836,7 +836,7 @@ config.libs = [
             Object(NonMatching, "game/Ending.c"),
             Object(NonMatching, "game/ChampionIntro.c"),
             Object(Matching, "game/WorkerThread.c"),
-            Object(NonMatching, "game/LoadLevelThread.c"),
+            Object(Matching, "game/LoadLevelThread.c"),
             Object(Matching, "game/LoadDvdAssetEntry.c"),
             Object(Matching, "game/Crc32.c"),
             Object(Matching, "game/ReleaseObjectPoolNodes.c"),

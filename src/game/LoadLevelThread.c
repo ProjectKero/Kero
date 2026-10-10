@@ -35,7 +35,7 @@
 /**
  * @note Address: 0x800A0CBC
  * @note Size: 0x3A4
- * @note Match: 97.79% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * The thread CreateWorkerThread starts to build a level (`arg` is its
  * LevelData): sets up the fast-cast registers, loads the level's textures and
@@ -77,8 +77,6 @@ void *LoadLevelThread(void *arg) {
 
         printf("SCENELoadFigure:monsters[np->who-1].name\n");
         if (model != NULL) {
-            RenderSlotExtraData *extra;
-
             model->subtype = entry->actorField0x17;
             model->flags |= entry->actorFlags;
             model->eventIndex = entry->actorField0x18;
@@ -91,9 +89,8 @@ void *LoadLevelThread(void *arg) {
                     g_actorTable[entry->packedSlot - 1] = model;
                 }
             }
-            extra = model->extraData;
-            extra->scale = 1.0f;
-            extra->modelKind = entry->kind;
+            ((RenderSlotExtraData *) model->extraData)->scale = 1.0f;
+            ((RenderSlotExtraData *) model->extraData)->modelKind = entry->kind;
             RotYToMtx44(rotation.m, entry->yRotation);
             model->rot[0].x = rotation.m[0][0];
             model->rot[0].y = rotation.m[0][1];
