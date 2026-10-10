@@ -77,9 +77,9 @@ static inline f32 PlaceNumberPopupGlyph(Actor *actor, FadeSequenceExtraData *pop
     entry->color[0] = entry->color[1] = entry->color[2] = entry->fade = 1.0f;
     width = g_numberPopupGlyphWidth[sizeKind];
     halfHeight = g_numberPopupGlyphHalfHeight[sizeKind];
+    entry->glyph = glyph;
     entry->x0 = cursor;
     entry->x1 = cursor + width;
-    entry->glyph = glyph;
     entry->y0 = -halfHeight;
     entry->y1 = halfHeight;
     if (actor->vecA.x > entry->x0) {
@@ -130,7 +130,7 @@ void SetNumberPopupMode(s32 a, s32 b, f32 c, f32 d) {
 /**
  * @note Address: 0x800529E4
  * @note Size: 0x4EC
- * @note Match: 94.38% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Spawns a number popup (an actor of type 10 whose extra data holds one
  * quad per glyph): `value` as decimal digits, at least `minDigits` of them
@@ -138,8 +138,6 @@ void SetNumberPopupMode(s32 a, s32 b, f32 c, f32 d) {
  * has bit 0 (a negative value flips that bit) or a plus when it has bit 1.
  * The glyphs run right to left from the number's centre, the first drawn
  * being the lowest digit; `sizeKind` picks the glyph size (0 or 1).
- *
- * NonMatching: register numbering and the order of the local arrays (see the diff against retail).
  */
 Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s32 value, u32 initData) {
     f32 glyphWidth = g_numberPopupGlyphWidth[sizeKind];
