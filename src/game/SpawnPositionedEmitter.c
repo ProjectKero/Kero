@@ -20,7 +20,7 @@ Actor *SpawnPositionedEmitter(Actor *parent, f32 x, f32 y, f32 z) {
     MotionNodeState *sub = (MotionNodeState *) obj->extraData;
     MotionFollow *extra = &sub->u.follow;
 
-    sub->kind = 0x1D;
+    sub->kind = MOTION_KIND_FOLLOW;
     memset(extra, 0, 0x24);
     extra->offset.x = x;
     extra->offset.y = y;

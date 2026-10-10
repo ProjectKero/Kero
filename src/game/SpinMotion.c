@@ -36,7 +36,7 @@ Actor *AttachType8ControllerActor(Actor *owner, s32 kind) {
     MotionNodeState *extra = actor->extraData;
     union MotionNodeData *owned;
 
-    extra->kind = 0x15;
+    extra->kind = MOTION_KIND_MATRIX_SPIN;
     owned = &extra->u;
     extra->u.spinner.running = (u8) kind;
     extra->u.spinner.timer = 0.0f;

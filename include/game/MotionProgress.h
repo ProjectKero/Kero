@@ -42,21 +42,21 @@ static inline f32 StepMotionProgress(MotionNodeState *state, f32 dt) {
 
     switch (state->easing) {
     default:
-    case 0:
+    case MOTION_EASING_LINEAR:
         if (progress > 1.0f) {
             progress = 2.0f - progress;
         }
         break;
-    case 1:
+    case MOTION_EASING_SMOOTHSTEP:
         if (progress > 1.0f) {
             progress = 2.0f - progress;
         }
         progress = (3.0f - 2.0f * progress) * (progress * progress);
         break;
-    case 2:
+    case MOTION_EASING_EASE_OUT:
         progress = SinPoly(3.14159274f * progress / 2.0f);
         break;
-    case 3:
+    case MOTION_EASING_EASE_IN:
         progress = 1.0f - CosPoly(3.14159274f * progress / 2.0f);
         break;
     }

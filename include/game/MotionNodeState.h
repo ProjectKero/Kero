@@ -16,6 +16,44 @@
 #include "game/TexBindingCacheAlloc.h"
 #include "game/ShapeRecord.h"
 
+/* MotionNodeState::kind: what a motion node does each frame (UpdateMotionNode switches on it).
+ * Kinds 2, 7, 10, 12, 13, 25 and 28 are not used by any script or allocator found so far. */
+enum MotionKind {
+    MOTION_KIND_TRACKS = 0,            /* position and rotation keyframe tracks of a target */
+    MOTION_KIND_TRANSITION = 1,        /* the camera transition: slide, turn and field of view together */
+    MOTION_KIND_FOV = 3,               /* field of view */
+    MOTION_KIND_SWAY = 4,
+    MOTION_KIND_SLIDE = 5,
+    MOTION_KIND_TURN = 6,
+    MOTION_KIND_SNAP_TO_TRIANGLE = 8,  /* the parent's basis onto a triangle of its own vertices */
+    MOTION_KIND_PLACE = 9,             /* a point in the parent's frame */
+    MOTION_KIND_PLACE_ROTATED = 11,    /* the same, and the target's basis rotated from three rows */
+    MOTION_KIND_CURVE = 14,            /* a curve of position and angles */
+    MOTION_KIND_SCROLL = 15,           /* a shape's texture coordinates scroll */
+    MOTION_KIND_KEYFRAME_TIMER = 16,
+    MOTION_KIND_TEXTURE_KEYFRAMES = 17,
+    MOTION_KIND_FRAMES = 18,           /* a frame sequence (MotionFrames) */
+    MOTION_KIND_SEQUENCE = 19,         /* the next entry of a sequence of timer runs */
+    MOTION_KIND_YAW_SPIN = 20,
+    MOTION_KIND_MATRIX_SPIN = 21,      /* a texture-matrix spinner */
+    MOTION_KIND_SPIN = 22,             /* a spin about an axis */
+    MOTION_KIND_TREE_SCROLL = 23,
+    MOTION_KIND_SCROLL_SURFACE = 24,   /* a scrolling surface (OpInitScrollSurfaceMotion) */
+    MOTION_KIND_CALLBACK = 26,         /* calls a function each frame */
+    MOTION_KIND_FADE = 27,
+    MOTION_KIND_FOLLOW = 29,           /* the parent's position plus an offset */
+    MOTION_KIND_UV_ROTATE = 30         /* turns a texture matrix */
+};
+
+/* MotionNodeState::easing: the curve that turns timer progress into eased progress
+ * (MotionProgress.h). Linear and smoothstep ping-pong past 1. */
+enum MotionEasing {
+    MOTION_EASING_LINEAR = 0,
+    MOTION_EASING_SMOOTHSTEP = 1,
+    MOTION_EASING_EASE_OUT = 2,
+    MOTION_EASING_EASE_IN = 3
+};
+
 /* MotionNodeState::target of a node that moves the scene's active camera
  * instead of a node. */
 #define MOTION_TARGET_VIEW ((void *) -1)
@@ -155,15 +193,16 @@ typedef struct MotionDecalData {
     Actor *next;         /* 0x58: the decal it hands over to */
 } MotionDecalData;
 
-/* A node's extraData when its treeState is 8 (a scripted motion): what the
- * motion drives, which kind of motion it is, and that kind's own data.
- * Every kind but the first few runs on the shared timer (time/duration). */
+/* A motion node: the extraData of a type 8 actor (treeState 8), an invisible helper that
+ * moves or animates something else over time. Scripts create one with an allocator op and
+ * fill in its target, kind (enum MotionKind), easing and timing; UpdateMotionNode (Motion.c)
+ * then steps it every frame by its kind and the node ends itself (MOTION_FLAG_DONE) or loops.
+ * `u` holds the kind's own data, overlaid on the same bytes for every kind. Every kind but
+ * the first few runs on the shared timer (time/duration). */
 typedef struct MotionNodeState {
     void *target;    /* 0x00: the Actor it moves, MOTION_TARGET_VIEW, or a LocalMotionTarget */
-    u8 kind;         /* 0x04: 0 tracks, 3 field of view, 4 sway, 5 slide, 6 turn, 8 snap to a
-                      * triangle, 9/11 place from the parent, 14 curve, 19 next entry, 22 spin,
-                      * 27 fade, 30 texture rotation; the rest go to their own updaters */
-    u8 easing;       /* 0x05: 0 linear, 1 smoothstep, 2 ease out, 3 ease in (ping-pongs at 0 and 1) */
+    u8 kind;         /* 0x04: enum MotionKind */
+    u8 easing;       /* 0x05: enum MotionEasing */
     u16 flags;       /* 0x06: MOTION_FLAG_* */
     f32 time;        /* 0x08: seconds */
     f32 duration;    /* 0x0C: seconds */

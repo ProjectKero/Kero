@@ -363,7 +363,7 @@ void PoolNodeReleaseHook(u8 *node) {
         MotionNodeState *sub = (MotionNodeState *) actor->extraData;
         u32 kind = sub->kind;
 
-        if (kind == 0x12 || kind == 0x13) {
+        if (kind == MOTION_KIND_FRAMES || kind == MOTION_KIND_SEQUENCE) {
             if (sub->u.frames.vertexBuffer != NULL) {
                 Z_Free(sub->u.frames.vertexBuffer);
             }

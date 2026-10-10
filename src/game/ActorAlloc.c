@@ -81,7 +81,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
 
     sum = 0;
     orMask = 0;
-    newExtra->kind = 0x12;
+    newExtra->kind = MOTION_KIND_FRAMES;
     newExtra->u.frames.onFrame = NULL;
     newExtra->u.frames.onFrameArg = NULL;
     {
@@ -101,7 +101,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
 
         {
             MotionNodeState *newExtra2 = (MotionNodeState *) actor->extraData;
-            newExtra2->easing = 0;
+            newExtra2->easing = MOTION_EASING_LINEAR;
             newExtra2->time = constA;
             newExtra2->duration = 1.0f;
             newExtra2->flags = MOTION_FLAG_DONE;
@@ -242,11 +242,11 @@ Actor *AllocMotionFrames(s32 initData) {
     f32 a, b;
 
     extra = (MotionNodeState *) actor->extraData;
-    extra->kind = 0x12;
+    extra->kind = MOTION_KIND_FRAMES;
     a = 0.0f;
     b = 1.0f;
     extra = (MotionNodeState *) actor->extraData;
-    extra->easing = 0;
+    extra->easing = MOTION_EASING_LINEAR;
     extra->time = a;
     extra->duration = b;
     extra->flags = MOTION_FLAG_DONE;

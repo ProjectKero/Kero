@@ -23,7 +23,7 @@ Actor *AttachActorEffect(Actor *a, void *callback) {
     MotionNodeState *sub = (MotionNodeState *) obj->extraData;
     MotionCallback *extra = &sub->u.call;
 
-    sub->kind = 0x1a;
+    sub->kind = MOTION_KIND_CALLBACK;
     memset(extra, 0, 0x48);
     extra->callback = (MotionCallbackFn) callback;
 

@@ -739,10 +739,10 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
     MotionNodeState *state = (MotionNodeState *) node->extraData;
 
     switch (state->kind) {
-    case 1:
+    case MOTION_KIND_TRANSITION:
         UpdateTransitionMotion(node, state, scene->frameDt);
         break;
-    case 0: {
+    case MOTION_KIND_TRACKS: {
         f32 dt = scene->frameDt;
         u32 tick;
         Actor *target = (Actor *) state->target;
@@ -807,7 +807,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
         }
         break;
     }
-    case 3: {
+    case MOTION_KIND_FOV: {
         f32 dt = scene->frameDt;
         void *target = state->target;
 
@@ -836,7 +836,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
         }
         break;
     }
-    case 4: {
+    case MOTION_KIND_SWAY: {
         f32 dt = scene->frameDt;
         RenderSlotExtraData *slot;
         Actor *parent = node->parent;
@@ -861,7 +861,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
         }
         break;
     }
-    case 5: {
+    case MOTION_KIND_SLIDE: {
         f32 dt = scene->frameDt;
 
         if (node->parent != NULL && MOTION_IS_RUNNING(state)) {
@@ -880,7 +880,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
         }
         break;
     }
-    case 6: {
+    case MOTION_KIND_TURN: {
         f32 dt = scene->frameDt;
 
         if (node->parent != NULL && MOTION_IS_RUNNING(state)) {
@@ -905,7 +905,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
         }
         break;
     }
-    case 22: {
+    case MOTION_KIND_SPIN: {
         f32 dt = scene->frameDt;
         f32 progress = StepMotionProgress(state, dt);
         AxisAngle axisAngle;
@@ -932,7 +932,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
         }
         break;
     }
-    case 8: {
+    case MOTION_KIND_SNAP_TO_TRIANGLE: {
         Actor *target = (Actor *) state->target;
         Actor *parent = node->parent;
 
@@ -951,7 +951,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
         }
         break;
     }
-    case 9: {
+    case MOTION_KIND_PLACE: {
         Actor *target = (Actor *) state->target;
         Actor *parent = node->parent;
 
@@ -963,7 +963,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
         }
         break;
     }
-    case 11: {
+    case MOTION_KIND_PLACE_ROTATED: {
         Actor *target = (Actor *) state->target;
         Actor *parent = node->parent;
 
@@ -992,7 +992,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
         }
         break;
     }
-    case 14: {
+    case MOTION_KIND_CURVE: {
         f32 dt = scene->frameDt;
         Actor *target = (Actor *) state->target;
 
@@ -1044,13 +1044,13 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
         }
         break;
     }
-    case 15:
+    case MOTION_KIND_SCROLL:
         UpdateScrollMotion(node, state, scene->frameDt);
         break;
-    case 18:
+    case MOTION_KIND_FRAMES:
         UpdateFrameSequenceMotion(node, state, scene->frameDt);
         break;
-    case 19: {
+    case MOTION_KIND_SEQUENCE: {
         MotionSequence *seq = &state->u.sequence;
 
         if (seq->count != 0 && (state->flags & MOTION_FLAG_DONE) && (seq->index != 0 || seq->repeatsLeft != 0)
@@ -1065,31 +1065,31 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
         }
         break;
     }
-    case 16:
+    case MOTION_KIND_KEYFRAME_TIMER:
         StepKeyframeTimerMotion(node, state, scene->frameDt);
         break;
-    case 17:
+    case MOTION_KIND_TEXTURE_KEYFRAMES:
         StepTextureKeyframeMotion(node, state, scene->frameDt);
         break;
-    case 20:
+    case MOTION_KIND_YAW_SPIN:
         UpdateYawSpinMotion(node, state, scene->frameDt);
         break;
-    case 21:
+    case MOTION_KIND_MATRIX_SPIN:
         UpdateMatrixSpinMotion(node, state, scene->frameDt);
         break;
-    case 23:
+    case MOTION_KIND_TREE_SCROLL:
         UpdateTreeScrollMotion(node, state, scene->frameDt);
         break;
-    case 26:
+    case MOTION_KIND_CALLBACK:
         InvokeOptionalFieldCallback(node, state, scene->frameDt);
         break;
-    case 27:
+    case MOTION_KIND_FADE:
         UpdateFadeMotion(node, state, scene->frameDt);
         break;
-    case 29:
+    case MOTION_KIND_FOLLOW:
         UpdateFollowMotion(node, state, scene->frameDt);
         break;
-    case 30: {
+    case MOTION_KIND_UV_ROTATE: {
         f32 dt = scene->frameDt;
         if (state->u.uv.texture != NULL) {
             f32 cosA;

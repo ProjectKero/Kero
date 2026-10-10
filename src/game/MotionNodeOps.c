@@ -488,7 +488,7 @@ BOOL FadeTargetDrawCallback(Actor *root, void *arg) {
 
         if (node != NULL) {
             state = (MotionNodeState *) node->extraData;
-            if (state->kind == 0x1B) {
+            if (state->kind == MOTION_KIND_FADE) {
                 break;
             }
         } else {

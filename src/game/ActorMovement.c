@@ -241,7 +241,7 @@ static inline BOOL SampleScrollSurface(Actor *actor, RenderSlotExtraData *obj, f
 
     ScaleAddVec(&pos, &obj->unkF8, reach, &actor->pos);
     if (FindGroundHeightForActor(actor, obj, &pos, &hit) == 1 && (holder = hit->extraData) != NULL && holder->type == 8
-        && (link = holder->extraData)->kind == 24) {
+        && (link = holder->extraData)->kind == MOTION_KIND_SCROLL_SURFACE) {
         probe.node = hit;
         probe.pos = pos;
         if (ProbeNodeGroundHeight(&probe) != 0 && GetScrollSurfaceVelocity(hit, link, &probe.local, probe.faceIndex, &local) != 0) {
@@ -4231,7 +4231,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
         MotionNodeState *link;
 
         holder = ground->extraData;
-        if (holder != NULL && holder->type == 8 && (link = holder->extraData)->kind == 24) {
+        if (holder != NULL && holder->type == 8 && (link = holder->extraData)->kind == MOTION_KIND_SCROLL_SURFACE) {
             GroundProbe probe;
             s32 retried = 0;
 
@@ -4261,7 +4261,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
                 }
                 retried = 1;
                 if (FindGroundHeightFromActorPos(actor, obj, &cosine, &ground) == 1 && (holder = ground->extraData) != NULL
-                    && holder->type == 8 && ground != obj->groundNode && (link = holder->extraData)->kind == 24) {
+                    && holder->type == 8 && ground != obj->groundNode && (link = holder->extraData)->kind == MOTION_KIND_SCROLL_SURFACE) {
                     obj->groundNode = ground;
                     continue;
                 }
