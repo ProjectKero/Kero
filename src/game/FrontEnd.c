@@ -1779,7 +1779,7 @@ void DrawBootSplashBackground(TextureCacheEntry *cache) {
 /**
  * @note Address: 0x80023504
  * @note Size: 0x2E4
- * @note Match: 97.70% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Draws the language-select menu (see UpdateLanguageSelectMenu): each
  * choice's panel and label faded in by its highlight scale, each choice's
@@ -1847,7 +1847,7 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
     if (cursor != -1) {
         SetFontAtlas(0);
         BindTextRenderState();
-        DrawText(g_languagePreviewStrings[cursor], 0xFFFF, 1.0f, 320.0f, 400.0f);
+        DrawText(1.0f, 320.0f, 400.0f, g_languagePreviewStrings[cursor], 0xFFFF);
     }
 }
 

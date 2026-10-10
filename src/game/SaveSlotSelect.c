@@ -1706,16 +1706,16 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
             u32 minutes = slot->playSeconds / 60;
 
             labelY = 75.0f + frame->y0;
-            DrawText(g_saveSlotLabels[language][0], 0x7DFFFF, scale, pivot[0], labelY);
+            DrawText(scale, pivot[0], labelY, g_saveSlotLabels[language][0], 0x7DFFFF);
             sprintf(buf, "%3d:%02d", minutes / 60, minutes % 60);
-            DrawText(buf, 0x7DFFFF, scale, pivot[0], 25.0f + labelY);
+            DrawText(scale, pivot[0], 25.0f + labelY, buf, 0x7DFFFF);
 
             labelY = 1.3e+02f + frame->y0;
-            DrawText(g_saveSlotLabels[language][1], 0x7DFFFF, scale, pivot[0], labelY);
+            DrawText(scale, pivot[0], labelY, g_saveSlotLabels[language][1], 0x7DFFFF);
             sprintf(buf, "%6d", slot->money);
-            DrawText(buf, 0x7DFFFF, scale, pivot[0], 25.0f + labelY);
+            DrawText(scale, pivot[0], 25.0f + labelY, buf, 0x7DFFFF);
         } else {
-            DrawText(g_saveSlotEmptyLabels[language], 0x7DFFFF, scale, pivot[0], 75.0f + frame->y0);
+            DrawText(scale, pivot[0], 75.0f + frame->y0, g_saveSlotEmptyLabels[language], 0x7DFFFF);
         }
     }
 }
@@ -2015,8 +2015,11 @@ void DrawTextScaledAbout(f32 *pivot, char *text, s32 colorArg, f32 scale, f32 x,
  * NonMatching only because its .sdata2 constants (1.0f and the
  * int-to-float magic double) belong to a pool this file doesn't own; the
  * code is byte-identical.
+ *
+ * The floats come first: retail's callers evaluate them before the text
+ * and colour (the registers are the same in either order).
  */
-void DrawText(char *text, s32 colorArg, f32 scale, f32 centerX, f32 y) {
+void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg) {
     s32 width;
     union {
         s32 i;

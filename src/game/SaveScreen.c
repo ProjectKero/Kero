@@ -2495,7 +2495,7 @@ s32 SaveScreenPhase14(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009DBB0
  * @note Size: 0x2C4
- * @note Match: 90.51% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own per-frame UI/text-crawl draw helper -
  * called directly (NOT through the `g_saveScreenStateHandlers` dispatch table)
@@ -2592,15 +2592,11 @@ void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {
         BindTextRenderState();
 
         if (state->cursor != 0) {
-            DrawText(g_saveCrawlLines[language].line0, 0xFFFF,
-                     1.0f, 564.0f, 349.0f);
-            DrawText(g_saveCrawlLines[language].line1, 0xFFFF,
-                     1.5f, 564.0f, 384.0f);
+            DrawText(1.0f, 564.0f, 349.0f, g_saveCrawlLines[language].line0, 0xFFFF);
+            DrawText(1.5f, 564.0f, 384.0f, g_saveCrawlLines[language].line1, 0xFFFF);
         } else {
-            DrawText(g_saveCrawlLines[language].line0, 0xFFFF,
-                     1.5f, 564.0f, 349.0f);
-            DrawText(g_saveCrawlLines[language].line1, 0xFFFF,
-                     1.0f, 564.0f, 384.0f);
+            DrawText(1.5f, 564.0f, 349.0f, g_saveCrawlLines[language].line0, 0xFFFF);
+            DrawText(1.0f, 564.0f, 384.0f, g_saveCrawlLines[language].line1, 0xFFFF);
         }
     }
 }

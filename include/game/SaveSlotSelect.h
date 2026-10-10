@@ -25,7 +25,7 @@
 
 PadTriggerPopupRecord *OpenMemoryCardConfirmPopupAt(s16 x, s16 y, s32 selected);
 s32 MemoryCardConfirmPopupCallback(PadTriggerPopupRecord *record, s32 op, s32 arg);
-void DrawText(char *text, s32 colorArg, f32 scale, f32 centerX, f32 y);
+void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg);
 void DrawTextScaledAbout(f32 *pivot, char *text, s32 colorArg, f32 scale, f32 x, f32 y, f32 unused);
 void BindTextRenderState(void);
 void InitSoundEngineState(void);

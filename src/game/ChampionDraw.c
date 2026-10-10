@@ -1925,6 +1925,7 @@ void DrawIndexedLevelBox(u32 a, s32 b) {
 /**
  * @note Address: 0x8000D988
  * @note Size: 0xE4
+ * @note Match: 92.54% (fuzzy)
  *
  * Real params are `s32 a, s32 b` (not `u8 a, s8 b`): retail's `b < 0`
  * check reads the raw incoming register with no `extsb`, and its
@@ -1937,10 +1938,13 @@ void DrawIndexedLevelBox(u32 a, s32 b) {
  * then draws the current language's fixed line-1/line-2 text
  * (`g_levelMessageFormats[lang*3+1]`/`[lang*3+2]`) - the line-2 draw is skipped
  * when that language's own line-2 string is empty (first byte 0). The
- * 2nd `DrawText` arg (`0xF2F264FF`, an integer packed-color value, same
+ * colour argument (`0xF2F264FF`, an integer packed-color value, same
  * at all 3 call sites) is loaded into a GPR, not an FPU register -
- * confirmed via disasm that `DrawText`'s real signature has a plain
- * `s32 colorArg` 2nd parameter, not a float.
+ * `DrawText`'s `colorArg` is a plain `s32`, not a float.
+ *
+ * NonMatching: the second DrawText call. Retail computes the line pointer
+ * before the last float argument; with DrawText's floats-first prototype
+ * (which its other callers need) ours loads the float first.
  */
 void DrawFormattedLevelMessage(s32 a, s32 b) {
     char buf[0x100];
@@ -1954,10 +1958,10 @@ void DrawFormattedLevelMessage(s32 a, s32 b) {
     BindTextRenderState();
 
     sprintf(buf, g_levelMessageFormats[lang * 3 + 0], g_playerNumberStrings[b]);
-    DrawText(buf, 0xF2F264FF, 1.0f, 320.0f, 140.0f);
-    DrawText(g_levelMessageFormats[lang * 3 + 1], 0xF2F264FF, 1.0f, 320.0f, 160.0f);
+    DrawText(1.0f, 320.0f, 140.0f, buf, 0xF2F264FF);
+    DrawText(1.0f, 320.0f, 160.0f, g_levelMessageFormats[lang * 3 + 1], 0xF2F264FF);
     if (g_levelMessageFormats[lang * 3 + 2][0] != 0) {
-        DrawText(g_levelMessageFormats[lang * 3 + 2], 0xF2F264FF, 1.0f, 320.0f, 180.0f);
+        DrawText(1.0f, 320.0f, 180.0f, g_levelMessageFormats[lang * 3 + 2], 0xF2F264FF);
     }
 }
 
