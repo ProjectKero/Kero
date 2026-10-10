@@ -742,7 +742,7 @@ void ExitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 94.83% (fuzzy)
+ * @note Match: 95.15% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * game/LevelStateUpdate.c's UpdateLevelState (same `g_levelData`
@@ -1041,7 +1041,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
                 packed = -1;
             }
 
-            DrawChampionTrailMarkerDecal(trail, &level->aimFrom, &level->sweep.landing, &level->sweep.landingNormal, packed, kOne);
+            DrawChampionTrailMarkerDecal(level->aimTrail, &level->aimFrom, &level->sweep.landing, &level->sweep.landingNormal, packed, kOne);
         }
         DrawChampionAimRibbon(&level->sweep, (level->flags >> 1) & 1);
     }

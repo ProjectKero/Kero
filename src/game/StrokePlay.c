@@ -746,7 +746,7 @@ void ExitLevelStateStrokePlay(void) {
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 93.91% (fuzzy)
+ * @note Match: 95.35% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
@@ -910,9 +910,8 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
             TickChannelApproachValues(&level->throwResult, 0.033333335f);
             {
-                s32 trg0 = (level->pads[0])->trg;
-                UpdateActiveWidgetRecords(trg0, 0.033333335f);
-                UpdateActivePadTriggerPopupRecords(0.033333335f, trg0);
+                UpdateActiveWidgetRecords((level->pads[0])->trg, 0.033333335f);
+                UpdateActivePadTriggerPopupRecords(0.033333335f, (level->pads[0])->trg);
             }
         } else {
             DismissLevelMessageOnStart(ctx, level->pads[activeSlot]);
@@ -940,7 +939,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         {
             s32 intPart;
             f32 shadow = g_scene->elapsedTime * level->windSpeed;
-            level->windPhase = -SplitFloatToInt(&intPart, shadow);
+            g_levelData->windPhase = -SplitFloatToInt(&intPart, shadow);
         }
     }
 
@@ -1018,7 +1017,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 packed = -1;
             }
 
-            DrawChampionTrailMarkerDecal(trail, &level->aimFrom, &level->sweep.landing, &level->sweep.landingNormal, packed, 1.0f);
+            DrawChampionTrailMarkerDecal(level->aimTrail, &level->aimFrom, &level->sweep.landing, &level->sweep.landingNormal, packed, 1.0f);
         }
         DrawChampionAimRibbon(&level->sweep, (level->flags >> 1) & 1);
     }
