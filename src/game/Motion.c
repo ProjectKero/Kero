@@ -396,7 +396,7 @@ void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt) {
                 seq->blend = seq->hold;
             }
 
-            if ((s32) node->parent->treeState == 12) {
+            if ((s32) node->parent->treeState == ACTOR_TYPE_ANIM_BLEND) {
                 AnimBlendState *shown = node->parent->extraData;
 
                 shown->fromShape = seq->frame;
@@ -444,7 +444,7 @@ void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
         }
 
         for (child = target->child; child != NULL; child = child->next) {
-            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->treeState == 3) {
+            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->treeState == ACTOR_TYPE_CODED) {
                 ShapeRecord *shape = shapes->entries[child->shapeIndex].shape;
                 ShapePrimitive *primitive = &shape->firstPrimitive;
                 s32 i;
@@ -498,7 +498,7 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
         Actor *child = target->child;
 
         for (; child != NULL; child = child->next) {
-            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->treeState == 3) {
+            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->treeState == ACTOR_TYPE_CODED) {
                 ShapeRecord *shape = shapes->entries[child->shapeIndex].shape;
                 ShapePrimitive *primitive = &shape->firstPrimitive;
                 f32 scale = 1024.0f;

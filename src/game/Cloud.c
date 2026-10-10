@@ -326,14 +326,14 @@ void StepFlickerTexture(void *owner, FlickerTextureMotion *rec, f32 dt) {
  * @note Size: 0x1C0
  * @note Match: 100% (fuzzy)
  *
- * Makes a type 3 actor that copies `source`'s vectors, scaled by
+ * Makes a coded actor that copies `source`'s vectors, scaled by
  * 1.9499999f, flagged (0x10100000, plus bit 0x08000000 of `b`'s flags) and
  * with `b`'s param2. Gives it an effect (AttachActorEffect with StepFlickerTexture as the
  * callback) and fills that effect's eight texture ids from the render slots
  * `slotIds` lists. Returns the actor.
  */
 Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds) {
-    Actor *copy = AllocActor(3, (u32) source, -1);
+    Actor *copy = AllocActor(ACTOR_TYPE_CODED, (u32) source, -1);
     Actor *effect;
     s16 *ids;
     s32 i;

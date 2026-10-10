@@ -193,7 +193,7 @@ typedef struct MotionDecalData {
     Actor *next;         /* 0x58: the decal it hands over to */
 } MotionDecalData;
 
-/* A motion node: the extraData of a type 8 actor (treeState 8), an invisible helper that
+/* A motion node: the extraData of an ACTOR_TYPE_MOTION actor, an invisible helper that
  * moves or animates something else over time. Scripts create one with an allocator op and
  * fill in its target, kind (enum MotionKind), easing and timing; UpdateMotionNode (Motion.c)
  * then steps it every frame by its kind and the node ends itself (MOTION_FLAG_DONE) or loops.

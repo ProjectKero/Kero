@@ -1,7 +1,7 @@
 #ifndef GAME_ACTORCODE_H
 #define GAME_ACTORCODE_H
 
-/* The code of a type 12 actor: its subtype (Actor::subtype, +0x17), set by
+/* The code of an anim-blend actor: its subtype (Actor::subtype, +0x17), set by
  * InitCtxSubtypeAndAllocExtraData(actor, code) and used to pick its extra data size, tick
  * and touch handler. A bare hex name is a code nobody has identified yet; rename it here,
  * once, when it is (docs/actor_codes.md lists what each one does and is generated from

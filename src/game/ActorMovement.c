@@ -181,7 +181,7 @@ static inline BOOL SampleScrollSurface(Actor *actor, RenderSlotExtraData *obj, f
     Vec local;
 
     ScaleAddVec(&pos, &obj->unkF8, reach, &actor->pos);
-    if (FindGroundHeightForActor(actor, obj, &pos, &hit) == 1 && (holder = hit->extraData) != NULL && holder->type == 8
+    if (FindGroundHeightForActor(actor, obj, &pos, &hit) == 1 && (holder = hit->extraData) != NULL && holder->type == ACTOR_TYPE_MOTION
         && (link = holder->extraData)->kind == MOTION_KIND_SCROLL_SURFACE) {
         probe.node = hit;
         probe.pos = pos;
@@ -541,7 +541,7 @@ void SetMovementPose(Actor *actor, s32 b) {
     case 8:
     case 0x1E: {
         Actor *node = sub->supportNode;
-        if (node != NULL && node->type == 0xC &&
+        if (node != NULL && node->type == ACTOR_TYPE_ANIM_BLEND &&
             node->subtype == 3) {
             ReleaseFly(node);
         }
@@ -1611,7 +1611,7 @@ void UpdateJumpToFlyMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 fa
             hitNode = SweepProbeAt(arg0, arg1, &nodePos);
             if (hitNode != NULL) {
                 if (!IsStoppedPose(arg1) && hitNode == arg1->supportNode
-                    && hitNode->type == 0xC
+                    && hitNode->type == ACTOR_TYPE_ANIM_BLEND
                     && hitNode->subtype == 3) {
 finish_hit_reaction:
                     PlaySfxAtPositionB(0x159, &hitNode->pos, 100.0f);
@@ -1712,7 +1712,7 @@ finish_hit_reaction:
 
     if (arg1->pose != 0x1F && !(arg1->flags & 0x10)
         && cachedHit != NULL
-        && (s32) cachedHit->type == 0xC
+        && (s32) cachedHit->type == ACTOR_TYPE_ANIM_BLEND
         && cachedHit->subtype == 3) {
         ReleaseFly(cachedHit);
     }
@@ -3488,7 +3488,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
         {
             Actor *hit = arg1->contact;
 
-            if (hit != NULL && (s32) hit->type == 0xC) {
+            if (hit != NULL && (s32) hit->type == ACTOR_TYPE_ANIM_BLEND) {
                 DispatchActorHit(hit, arg0, &arg0->pos);
             }
         }
@@ -4166,7 +4166,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
         MotionNodeState *link;
 
         holder = ground->extraData;
-        if (holder != NULL && holder->type == 8 && (link = holder->extraData)->kind == MOTION_KIND_SCROLL_SURFACE) {
+        if (holder != NULL && holder->type == ACTOR_TYPE_MOTION && (link = holder->extraData)->kind == MOTION_KIND_SCROLL_SURFACE) {
             GroundProbe probe;
             s32 retried = 0;
 
@@ -4196,7 +4196,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
                 }
                 retried = 1;
                 if (FindGroundHeightFromActorPos(actor, obj, &cosine, &ground) == 1 && (holder = ground->extraData) != NULL
-                    && holder->type == 8 && ground != obj->groundNode && (link = holder->extraData)->kind == MOTION_KIND_SCROLL_SURFACE) {
+                    && holder->type == ACTOR_TYPE_MOTION && ground != obj->groundNode && (link = holder->extraData)->kind == MOTION_KIND_SCROLL_SURFACE) {
                     obj->groundNode = ground;
                     continue;
                 }
@@ -5354,7 +5354,7 @@ void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec
  * 0x20 already set it just fires event 6.
  *
  * Standing on a ground node whose owner (groundNode->extraData) is a
- * type 8 actor, it fires event 0x18 when that owner's kind byte is 0x18.
+ * motion node, it fires event 0x18 when that owner's kind byte is 0x18.
  * With no ground node it fires event 6 when there is a contact, else
  * dispatches on the high byte of the probe result (unk114):
  *  - 0x700/0x400/0x300 pick events 0x1D/0x1C/0x1A (event 6 when the actor
@@ -5387,7 +5387,7 @@ void AbandonGroundMovement(Actor *actor, RenderSlotExtraData *obj) {
         if (ground != NULL) {
             Actor *owner = ground->extraData;
 
-            if (owner != NULL && owner->type == 8) {
+            if (owner != NULL && owner->type == ACTOR_TYPE_MOTION) {
                 u8 *ownerExtra = owner->extraData;
 
                 if (ownerExtra[4] == 0x18) {

@@ -155,7 +155,7 @@ void RecomputePoolBounds(void *pool) {
 
     node = base->slots;
     for (i = 0; i < base->highWater; i++, node++) {
-        if (node->treeState == 2 && node->parent == NULL && node->child != NULL) {
+        if (node->treeState == ACTOR_TYPE_BRANCH && node->parent == NULL && node->child != NULL) {
             MergeAabbTreeRecursive(node, node->child);
         }
     }
@@ -561,7 +561,7 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
  */
 void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
     AddVecInPlace(&node->pos, offset);
-    if (node->treeState != 9 && node->child != NULL) {
+    if (node->treeState != ACTOR_TYPE_COLLISION_STOP && node->child != NULL) {
         TranslateCollisionTree(node->child, offset, TRUE);
     }
     if (withSiblings && node->next != NULL) {
@@ -579,7 +579,7 @@ void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
 void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings) {
     RotateVectors(rot, &node->basisRow0, &node->basisRow0, 3);
     node->flags |= ACTOR_FLAG_ROTATED;
-    if (node->treeState != 9 && node->child != NULL) {
+    if (node->treeState != ACTOR_TYPE_COLLISION_STOP && node->child != NULL) {
         RotateCollisionTree(node->child, rot, TRUE);
     }
     if (withSiblings && node->next != NULL) {

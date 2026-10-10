@@ -425,7 +425,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * non-zero - m2c mis-renders this call by dropping the 2nd argument, the
  * SAME known "wrong call argument" class this project has hit before;
  * ground-truth disasm at 0x80094A0C-0x80094A1C confirms all 4 real
- * arguments), the `ResetScene`/`AllocActor(3,0,-1)`/
+ * arguments), the `ResetScene`/`AllocActor(ACTOR_TYPE_CODED,0,-1)`/
  * `TurnSlot7ToRandomHeading`/`InitThrowResultScreen`/`SetSceneViewFollowTarget`/`AllocTextBanner`/
  * `SetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
  * (`g_screenFadeOverlay`) setup. One real ORDERING difference from Attract Mode:
@@ -604,7 +604,7 @@ void InitLevelStateStrokePlay(void) {
         void *actorObj;
         s32 flags;
 
-        actorObj = AllocActor(3, 0, -1);
+        actorObj = AllocActor(ACTOR_TYPE_CODED, 0, -1);
         level->itemIcon = actorObj;
         flags = ((Actor *) actorObj)->flags | 0x20000000 | 0x40;
         ((Actor *) actorObj)->flags = flags;

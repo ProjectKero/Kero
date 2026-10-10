@@ -449,7 +449,7 @@ Actor *QueryCollisionTreeRange(Actor *node, f32 *boxMin, f32 *boxMax, s32 mask) 
     while (node != NULL) {
         if (IsActorCollisionEnabled(node) && (!mask || (node->flags & mask)) &&
             TestActorAabbOverlap(node, boxMin, boxMax)) {
-            if (node->treeState == 2) {
+            if (node->treeState == ACTOR_TYPE_BRANCH) {
                 Actor *sub = QueryCollisionTreeRange(node->child, boxMin, boxMax, mask);
                 Actor *head;
                 Actor *tail;
@@ -574,7 +574,7 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
         if (node == self) {
             continue;
         }
-        if (node->treeState == 4 && (((RenderSlotExtraData *) node->extraData)->link->flags & 1)) {
+        if (node->treeState == ACTOR_TYPE_RENDER_SLOT && (((RenderSlotExtraData *) node->extraData)->link->flags & 1)) {
             if (TestSweepVsStaticMeshEntry(&sweep, node, ((RenderSlotExtraData *) node->extraData)->link)) {
                 *hitNode = node;
                 return 1;
@@ -2806,7 +2806,7 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *self, Vec *from, Vec *to, f32 rad
     ctx.winnerNode = NULL;
     ctx.bestFraction = kCollisionFltMax;
     ctx.delta0.z = ctx.delta0.y = ctx.delta0.x = kSegmentIntersectZero;
-    if (node->treeState == 4 && (((RenderSlotExtraData *) node->extraData)->link->flags & 1)) {
+    if (node->treeState == ACTOR_TYPE_RENDER_SLOT && (((RenderSlotExtraData *) node->extraData)->link->flags & 1)) {
         hit = TestSweepVsSkinnedMeshEntry(&ctx, node, ((RenderSlotExtraData *) node->extraData)->link);
     } else if (node->flags & ACTOR_FLAG_FACE) {
         hit = TestSweepVsFaceMesh(&ctx, node, NULL);

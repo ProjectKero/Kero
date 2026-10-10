@@ -10,7 +10,7 @@
  * @note Size: 0xA0
  * @note Match: 100% (fuzzy)
  *
- * Allocates a type-8 actor (`AllocActor(8, a, -1)`), sets its
+ * Allocates a motion node (`AllocActor(ACTOR_TYPE_MOTION, a, -1)`), sets its
  * extraData's own `kind` field to 0x1A, zeroes its own kind-0x1A data
  * (embedded at extraData+0x10, 0x48 bytes), then stores `callback` into that
  * data's own +0x24 field. Also mutates `a` itself: replaces the low 6
@@ -19,7 +19,7 @@
  * motion node) into `a`'s own +0x74 field. Returns the new actor.
  */
 Actor *AttachActorEffect(Actor *a, void *callback) {
-    Actor *obj = AllocActor(8, (u32) a, -1);
+    Actor *obj = AllocActor(ACTOR_TYPE_MOTION, (u32) a, -1);
     MotionNodeState *sub = (MotionNodeState *) obj->extraData;
     MotionCallback *extra = &sub->u.call;
 

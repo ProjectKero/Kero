@@ -68,7 +68,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
  * r31; the extra-local version swapped them). Retyping the parameter
  * itself instead reproduces retail's exact r30/r31 assignment - TRUE
  * 100% confirmed. Sets bits
- * 0x08000000/0x104 in parent's own flags, allocates a type-3 actor,
+ * 0x08000000/0x104 in parent's own flags, allocates a coded actor,
  * dispatches InitCtxSubtypeAndAllocExtraData(child, ACTOR_CODE_SALAMANDER), then copies parent's position and
  * rotation 3rd row into the child's own extra-data sub-struct at
  * {0x5C,0x60,0x64} and {0x68,0x6C,0x70} respectively, along with a
@@ -87,7 +87,7 @@ Actor *SpawnSalamanderController(Actor *parent) {
     RenderSlotExtraData *parentSub;
 
     parent->flags |= ACTOR_FLAG_ROTATED | 0x104;
-    child = AllocActor(3, (s32) parent, -1);
+    child = AllocActor(ACTOR_TYPE_CODED, (s32) parent, -1);
     InitCtxSubtypeAndAllocExtraData(child, ACTOR_CODE_SALAMANDER);
     sub = child->extraData;
     sub->owner = parent;

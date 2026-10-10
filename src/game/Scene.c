@@ -368,7 +368,7 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
         while (node != NULL) {
             nextNode = node->next;
 
-            if (node->treeState == 3 && !(node->flags & ACTOR_FLAG_DISABLED)) {
+            if (node->treeState == ACTOR_TYPE_CODED && !(node->flags & ACTOR_FLAG_DISABLED)) {
                 if (owner == NULL) {
                     owner = AllocOctreeRoot();
                     node->extraData = owner;
@@ -567,7 +567,7 @@ void DrawChampionSceneFrame(Scene *scene) {
     if (node != NULL) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
         do {
-            if (node->treeState == 3 && !(node->flags & 0xC0)) {
+            if (node->treeState == ACTOR_TYPE_CODED && !(node->flags & 0xC0)) {
                 DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
             }
             node = node->next;
@@ -580,7 +580,7 @@ void DrawChampionSceneFrame(Scene *scene) {
     if (node != NULL) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
         do {
-            if (node->treeState == 3 && !(node->flags & 0xC0)) {
+            if (node->treeState == ACTOR_TYPE_CODED && !(node->flags & 0xC0)) {
                 DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
             }
             node = node->next;
@@ -639,7 +639,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
     if (node != NULL) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
         do {
-            if (node->treeState == 3 && !(node->flags & 0xC0)) {
+            if (node->treeState == ACTOR_TYPE_CODED && !(node->flags & 0xC0)) {
                 DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
             }
             node = node->next;
@@ -652,7 +652,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
     if (node != NULL) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
         do {
-            if (node->treeState == 3 && !(node->flags & 0xC0)) {
+            if (node->treeState == ACTOR_TYPE_CODED && !(node->flags & 0xC0)) {
                 DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
             }
             node = node->next;

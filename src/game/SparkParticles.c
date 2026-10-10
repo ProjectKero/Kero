@@ -87,7 +87,7 @@ static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node);
  * @note Size: 0x378
  * @note Match: 100% (fuzzy)
  *
- * Builds the sparkle node: a type-5 actor whose four particle items (its
+ * Builds the sparkle node: a particle actor whose four particle items (its
  * `particleTasks`) are pools allocated as tasks. The first is a light pool
  * of 0x20 particles (kind 7) ticked by StepSparkPoolParticles, each particle starting
  * out unused (its age set to -1.0f). The other three are glow pools
@@ -97,7 +97,7 @@ static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node);
  * flagged (bit 0x40000 set, bits 0x20000040 cleared) and returned.
  */
 Actor *SpawnSparkleNode(void) {
-    Actor *node = (Actor *) AllocActor(5, 0, -1);
+    Actor *node = (Actor *) AllocActor(ACTOR_TYPE_PARTICLE, 0, -1);
     SparkleLightPool *light;
     SparkleGlowPool *glow;
 

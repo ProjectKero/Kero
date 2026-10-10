@@ -4676,7 +4676,7 @@ void RequestVsSetupTransition(KeroFiber *record, void *stack) {
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  *
- * Spawns a type-8 kind-0x1D actor under stack[-4] at (stack[-3],
+ * Spawns a motion node kind-0x1D actor under stack[-4] at (stack[-3],
  * stack[-2], stack[-1]) (SpawnPositionedEmitter); the result is the new
  * actor.
  */

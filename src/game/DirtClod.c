@@ -39,7 +39,7 @@
  * Tick of a Dirt Clod. State 0 waits for a level player and picks state 2 if
  * it is near, else 1. State 1 returns to 0 when the player is gone; when it
  * comes near the clod puffs dust: it spawns a sound-emitter actor at the origin of its
- * space (SpawnPositionedEmitter) with a type-5 actor carrying a task (AllocParticleTask, table
+ * space (SpawnPositionedEmitter) with a particle actor carrying a task (AllocParticleTask, table
  * entry 6, or 8 when `kind` is not -1) whose callbacks StopDirtClodDust and
  * IsDirtClodDustDone are registered by StartFollowLimitTimer, plays sound 0x129 and
  * goes to 2. State 2 returns to 0 when the player is gone and to 1 when it
@@ -71,7 +71,7 @@ s32 TickDirtClod(Scene *scene, Actor *actor) {
             emitter = SpawnPositionedEmitter(actor, 0.0f, 0.5f, 0.0f);
             emitter->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
             emitter->flags |= ACTOR_FLAG_DYNAMIC;
-            carrier = AllocActor(5, (u32) emitter, -1);
+            carrier = AllocActor(ACTOR_TYPE_PARTICLE, (u32) emitter, -1);
             if (self->kind == -1) {
                 carrier->particleTasks[0] = AllocParticleTask(carrier, 6, 6, &emitter->pos, emitter);
             } else {

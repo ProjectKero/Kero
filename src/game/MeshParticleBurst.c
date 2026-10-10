@@ -96,7 +96,7 @@ static inline MeshBurstParticle *NextMeshBurstParticle(MeshBurstGroup *group, Me
  * @note Size: 0x16F0
  * @note Match: 97.81% (fuzzy)
  *
- * Shatters `source`'s shape: allocates a type-3 actor copying its extents,
+ * Shatters `source`'s shape: allocates a coded actor copying its extents,
  * position and basis, with a MeshBurstExtraData holding one
  * MeshBurstGroup per primitive. Every triangle of a primitive (each quad
  * as two) becomes a particle with the triangle's corners, launched along
@@ -121,7 +121,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
     if (primitiveCount == 0) {
         return 0;
     }
-    burst = AllocActor(3, (u32) source, -1);
+    burst = AllocActor(ACTOR_TYPE_CODED, (u32) source, -1);
     burst->param2 = source->shapeIndex;
     InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_UNUSED_01);
     extra = burst->extraData;

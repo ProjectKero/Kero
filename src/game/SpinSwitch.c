@@ -56,7 +56,7 @@ SpinSwitchConfig g_spinSwitchConfig;
  *    actor's own +0x78 callback slot - the `_2` (double-indirection)
  *    variant on `b`, the plain `_1` variant on `c` - then ORs 0x20 into
  *    each actor's own +0x10 flag word.
- *  - Allocates 2 new type-8 actors via AllocActorWithBytes (one parented
+ *  - Allocates 2 new motion node via AllocActorWithBytes (one parented
  *    to `b`, one to `c`), runs each through AddTextureKeyframe, and configures
  *    each via 2 (for the `b`-child) or 3 (for the `c`-child)
  *    AppendTextureKeyframe(actor, kind, scale, 0) calls whose `kind`/`scale` args

@@ -23,7 +23,7 @@ void *FindChildActorByType(void *owner, s32 kind) {
     Actor *node = ((Actor *) owner)->child;
 
     while (node != NULL) {
-        if (node->treeState == 8) {
+        if (node->treeState == ACTOR_TYPE_MOTION) {
             MotionNodeState *sub = node->extraData;
             if (sub->kind == kind) {
                 return node;

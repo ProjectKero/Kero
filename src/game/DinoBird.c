@@ -147,13 +147,13 @@ DirectionBasis *TurnBasisToward(DirectionBasis *basis, Vec *from, Vec *a, Vec *b
  * @note Size: 0x1A4
  * @note Match: 100% (fuzzy)
  *
- * Makes a type 3 actor for `source` (flagging `source` 0x08000000) with extra
+ * Makes a coded actor for `source` (flagging `source` 0x08000000) with extra
  * data code 0xD: a polyline that starts with two points, remembering `target`
  * and `source`. Returns the actor. The points are added by AppendPoint,
  * which leaves their coordinates unset.
  */
 Actor *InitDinoBird(Actor *source, Actor *target) {
-    Actor *actor = AllocActor(3, (u32) source, -1);
+    Actor *actor = AllocActor(ACTOR_TYPE_CODED, (u32) source, -1);
     DinoBirdExtraData *extra;
 
     source->flags |= ACTOR_FLAG_ROTATED;

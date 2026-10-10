@@ -823,7 +823,7 @@ void OpSetActorFieldsIfType2(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *obj = ((Actor *) stack[-1])->parent;
 
-    if (obj != NULL && obj->treeState == 2) {
+    if (obj != NULL && obj->treeState == ACTOR_TYPE_BRANCH) {
         f32 a = FLT_MAX;
         f32 b = -FLT_MAX;
 
@@ -842,7 +842,7 @@ void OpSetActorFieldsIfType2(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Makes actor stack[-2] a type 0xC actor with code (subtype) stack[-1] and
+ * Makes actor stack[-2] an anim-blend actor with code (subtype) stack[-1] and
  * allocates that code's extra data (InitCtxSubtypeAndAllocExtraData).
  */
 void OpInitCtxSubtypeAndAllocExtraData(KeroFiber *dest, void *stackRaw) {
@@ -1135,7 +1135,7 @@ void OpGetActorSubtype(KeroFiber *dest, void *stackRaw) {
  * re-reads extraData for each store.
  */
 void OpAllocRenderSlotEntry(KeroFiber *ctx, void *src) {
-    Actor *slot = AllocActor(8, *(s32 *) ((u8 *) src - 0xC), -1);
+    Actor *slot = AllocActor(ACTOR_TYPE_MOTION, *(s32 *) ((u8 *) src - 0xC), -1);
 
     if (slot != NULL) {
         ((MotionNodeState *) slot->extraData)->kind = *(s32 *) ((u8 *) src - 8);
@@ -3462,14 +3462,14 @@ void OpGetResultsCharacterPart(KeroFiber *record, void *stack) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Returns the modelKind of actor stack[-1] if it is a type 4 actor, else -1.
+ * Returns the modelKind of actor stack[-1] if it is a render-slot actor, else -1.
  */
 void OpConditionalExtraDataField0x78(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
 
     dest->result = -1;
-    if ((s32) actor->type == 4) {
+    if ((s32) actor->type == ACTOR_TYPE_RENDER_SLOT) {
         RenderSlotExtraData *extraData = actor->extraData;
         dest->result = extraData->modelKind;
     }

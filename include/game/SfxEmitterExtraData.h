@@ -5,7 +5,7 @@
 #include <dolphin/mtx.h>
 #include "musyx/musyx.h"
 
-/* Actor.extraData for a type-13 actor: a positioned sound effect's MusyX
+/* Actor.extraData for a sound-emitter actor: a positioned sound effect's MusyX
  * emitter (see SpawnSfxEmitterActor). */
 typedef struct SfxEmitterExtraData {
     s32 unk0;             /* 0x00 */

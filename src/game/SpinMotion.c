@@ -23,7 +23,7 @@ typedef struct Mtx44Block {
  * @note Size: 0x110
  * @note Match: 100% (fuzzy)
  *
- * Allocates a type 8 actor for `owner` and gives it the state 0x15 and
+ * Allocates a motion node for `owner` and gives it the state 0x15 and
  * `kind` (bytes +4 and +0x14 of its extra data) with a block of fixed
  * floats (+0x1C to +0x5C). `owner` becomes draw kind 4 with flag
  * 0x80000000 and its extraData is pointed into the new actor's (at +0x10).
@@ -32,7 +32,7 @@ typedef struct Mtx44Block {
  * MotionNodeState's kind 21 spinner.
  */
 Actor *AttachMatrixSpinMotion(Actor *owner, s32 kind) {
-    Actor *actor = AllocActor(8, (u32) owner, -1);
+    Actor *actor = AllocActor(ACTOR_TYPE_MOTION, (u32) owner, -1);
     MotionNodeState *extra = actor->extraData;
     union MotionNodeData *owned;
 

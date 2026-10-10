@@ -26,7 +26,7 @@ s32 RandomSign(void) {
  * bytes 4/5. Returns the actor pointer.
  */
 Actor *AllocActorWithBytes(Actor *parent, s8 a, s8 b) {
-    Actor *actor = AllocActor(8, (u32) parent, -1);
+    Actor *actor = AllocActor(ACTOR_TYPE_MOTION, (u32) parent, -1);
 
     if (actor != NULL) {
         ((s8 *) actor->extraData)[4] = a;

@@ -21,7 +21,7 @@ void QueueCallbackNodeDraw(SceneView *view, Actor *node) {
     Vec corners[8];
     s32 i;
 
-    if (node->treeState != 10) {
+    if (node->treeState != ACTOR_TYPE_CALLBACK_DRAW) {
         return;
     }
     corners[0].x = node->extentMin.x;

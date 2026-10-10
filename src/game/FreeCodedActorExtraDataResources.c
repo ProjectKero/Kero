@@ -82,7 +82,7 @@ void FreeCodedActorExtraDataResources(void *actor) {
     Actor *node = actor;
 
     do {
-        if (node->type == 3 && !(node->flags & 0xC0)) {
+        if (node->type == ACTOR_TYPE_CODED && !(node->flags & 0xC0)) {
             /* the +0x34 heap pointer of whichever extra data the node has */
             void *extraData = node->extraData;
             if (*(u32 *) ((u8 *) extraData + 0x34) != 0) {

@@ -11,14 +11,14 @@
  * @note Size: 0x158
  * @note Match: 100% (fuzzy)
  *
- * Makes a type 3 actor that copies `source`'s vectors (position, basis
+ * Makes a coded actor that copies `source`'s vectors (position, basis
  * rows, scale and the two unnamed ones), its param2, and flags it as a copy
  * (bit 0x40, low six bits of byte 0x1B cleared). `source` gets
  * flag bit 0x08000000. The copy's extra data (code 0xA) remembers `source`
  * and the two values `b` and `c`. Returns the copy.
  */
 Actor *SpawnActorCopy(Actor *source, s32 b, s32 c) {
-    Actor *copy = AllocActor(3, (u32) source, -1);
+    Actor *copy = AllocActor(ACTOR_TYPE_CODED, (u32) source, -1);
     MammothEventExtraData *extra;
 
     copy->vecA = source->vecA;

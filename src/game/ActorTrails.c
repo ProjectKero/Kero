@@ -188,7 +188,7 @@ s32 TickActorTrailPools(Scene *scene, Actor *actor) {
         }
     }
     for (sibling = actor->parent; sibling != NULL; sibling = sibling->parent) {
-        if (sibling->type == 2) {
+        if (sibling->type == ACTOR_TYPE_BRANCH) {
             if ((void *) sibling != scene->poolNodeListHead) {
                 sibling->flags |= ACTOR_FLAG_BOUNDS_DIRTY;
             }

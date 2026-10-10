@@ -31,7 +31,7 @@
  * @note Size: 0x204
  * @note Match: 100% (fuzzy)
  *
- * Makes a type 3 actor for `source` with extra data code 0x21: it keeps
+ * Makes a coded actor for `source` with extra data code 0x21: it keeps
  * the three vectors `from`, `to` and `toEnd`, a timer setup, and the
  * unit direction from `from` to `toEnd` crossed with Y (its
  * basis is built from that), and lays `source`'s own basis out the same
@@ -39,7 +39,7 @@
  * product. Returns the new actor.
  */
 Actor *InitClod(Actor *source, Vec *from, Vec *to, Vec *toEnd) {
-    Actor *actor = AllocActor(3, (u32) source, -1);
+    Actor *actor = AllocActor(ACTOR_TYPE_CODED, (u32) source, -1);
     ClodExtraData *extra;
     Vec dir;
     Vec delta;

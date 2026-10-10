@@ -17,7 +17,7 @@
  * places and starts it.
  */
 Actor *SpawnGlowRingNode(void) {
-    Actor *node = AllocActor(5, 0, -1);
+    Actor *node = AllocActor(ACTOR_TYPE_PARTICLE, 0, -1);
 
     if (node != NULL) {
         ParticleTask *task = AllocTask(0x40, 0, TickFadeOutCountdown, 0, 0x70);

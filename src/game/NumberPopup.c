@@ -150,7 +150,7 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
     s32 glyphBase;
     s32 rest;
 
-    actor = AllocActor(0xA, initData, -1);
+    actor = AllocActor(ACTOR_TYPE_CALLBACK_DRAW, initData, -1);
     actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED);
     actor->vecA.x = actor->vecB.x = 0.0f;
     actor->vecA.y = actor->vecB.y = 0.0f;

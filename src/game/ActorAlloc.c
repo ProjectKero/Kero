@@ -26,7 +26,7 @@
  * @note Size: 0x2B0
  * @note Match: 93.83% (fuzzy)
  *
- * Allocates a type 8 actor under `ctx` (a frame-sequence motion node, kind 0x12) that
+ * Allocates a motion node under `ctx` (a frame-sequence node, MOTION_KIND_FRAMES) that
  * animates `ctx`'s shape. For a tree state 0xC actor, `ctx`'s extra data starts with an
  * AnimBlendState, which this fills in and points at the new shape child; otherwise `ctx`
  * borrows the new node's frame block (extraData + 0x10) as its own extra data. The new node
@@ -55,7 +55,7 @@
  * fuzzy score is lower than with a u8 local, but no instruction is.
  */
 Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
-    Actor *actor = AllocActor(8, (u32) arg, -1);
+    Actor *actor = AllocActor(ACTOR_TYPE_MOTION, (u32) arg, -1);
     s32 kind = arg->treeState;
     MotionNodeState *newExtra = (MotionNodeState *) actor->extraData;
     ShapeRecord *shape;
@@ -155,7 +155,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
 void ReleaseActorPoolNode(void **nodeRef) {
     Actor *actor = *(Actor **) nodeRef;
 
-    if ((s8) actor->type == 0xC) {
+    if ((s8) actor->type == ACTOR_TYPE_ANIM_BLEND) {
         actor->flags &= ~ACTOR_FLAG_ANIM_BLEND;
     } else {
         actor->extraData = NULL;
@@ -233,11 +233,11 @@ void *SetMotionFramesRepeats(Actor *actor, s32 value) {
  * @note Size: 0x68
  * @note Match: 100.00% (fuzzy)
  *
- * Allocates a type 8 actor from `initData` and fills its extra data as
+ * Allocates a motion node from `initData` and fills its extra data as
  * kind 0x12; returns the actor (its script op stores it as the result).
  */
 Actor *AllocMotionFrames(s32 initData) {
-    Actor *actor = AllocActor(8, initData, -1);
+    Actor *actor = AllocActor(ACTOR_TYPE_MOTION, initData, -1);
     MotionNodeState *extra;
     f32 a, b;
 

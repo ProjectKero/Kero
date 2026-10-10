@@ -108,13 +108,13 @@ void PlaySfxAtPositionA(s32 fxId, Vec *pos, f32 maxDistance, s32 unused) {
  * @note Size: 0xFC
  * @note Match: 100% (fuzzy)
  *
- * Allocates a type-0xD actor (`arg1` is its init data) and starts sound
+ * Allocates a sound-emitter actor (`arg1` is its init data) and starts sound
  * effect `arg0` on its emitter at full volume, with `farg0` as the maximum
  * distance. The emitter sits at the actor's position, offset by its
  * linked node's position when it has one.
  */
 Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0) {
-    Actor *temp = AllocActor(0xD, (s32) arg1, -1);
+    Actor *temp = AllocActor(ACTOR_TYPE_SOUND_EMITTER, (s32) arg1, -1);
     Actor *actor;
     Actor *node;
     SfxEmitterExtraData *marker;
@@ -152,7 +152,7 @@ Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0) {
  * @note Size: 0x10C
  * @note Match: 100% (fuzzy)
  *
- * SpawnSfxEmitterActor with a position: allocates a type 0xD actor for
+ * SpawnSfxEmitterActor with a position: allocates a sound-emitter actor for
  * `parent`, puts it at (x, y, z) and starts sound effect `fxid` on its
  * emitter at full volume with `range` as the maximum distance. The
  * emitter sits at the actor's position, offset by its linked node's
@@ -160,7 +160,7 @@ Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0) {
  * allocated.
  */
 Actor *SpawnPositionedSfxEmitterActor(s32 fxid, s32 parent, f32 x, f32 y, f32 z, f32 range) {
-    Actor *temp = AllocActor(0xD, parent, -1);
+    Actor *temp = AllocActor(ACTOR_TYPE_SOUND_EMITTER, parent, -1);
     Actor *actor;
     Actor *node;
     SfxEmitterExtraData *marker;
@@ -198,7 +198,7 @@ Actor *SpawnPositionedSfxEmitterActor(s32 fxid, s32 parent, f32 x, f32 y, f32 z,
  * @note Size: 0xF0
  * @note Match: 100% (fuzzy)
  *
- * Spawns a type 0xD actor for `parent` that plays sound effect `fxid` from a
+ * Spawns a sound-emitter actor for `parent` that plays sound effect `fxid` from a
  * position: the parent's plus the new actor's own, or just the new actor's
  * when it has no parent. Its extra data keeps 100 times `range` as an
  * integer (+0x0), the volume (+0x60) and `tag` (+0x5E), and holds the
@@ -208,7 +208,7 @@ Actor *SpawnPositionedSfxEmitterActor(s32 fxid, s32 parent, f32 x, f32 y, f32 z,
  * offset casts.
  */
 Actor *SpawnSfxActor(s32 fxid, Actor *parent, f32 range, s32 maxVol, s32 tag) {
-    Actor *temp = AllocActor(0xD, (u32) parent, -1);
+    Actor *temp = AllocActor(ACTOR_TYPE_SOUND_EMITTER, (u32) parent, -1);
     Actor *actor;
     Actor *node;
     SfxEmitterExtraData *marker;
@@ -244,7 +244,7 @@ Actor *SpawnSfxActor(s32 fxid, Actor *parent, f32 range, s32 maxVol, s32 tag) {
  * @note Size: 0x160
  * @note Match: 100% (fuzzy)
  *
- * SpawnSfxActor with a position: spawns a type 0xD actor for `parent`, puts it
+ * SpawnSfxActor with a position: spawns a sound-emitter actor for `parent`, puts it
  * at (x, y, z) and plays sound effect `fxid` from it at volume `maxVol`,
  * with `range` as the maximum distance and `tag` recorded in the extra data.
  * The emitter sits at the actor's position, offset by its linked node's
@@ -252,7 +252,7 @@ Actor *SpawnSfxActor(s32 fxid, Actor *parent, f32 range, s32 maxVol, s32 tag) {
  * allocated.
  */
 Actor *SpawnPositionedSfxActor(s32 fxid, Actor *parent, f32 x, f32 y, f32 z, f32 range, s32 maxVol, s32 tag) {
-    Actor *temp = AllocActor(0xD, (u32) parent, -1);
+    Actor *temp = AllocActor(ACTOR_TYPE_SOUND_EMITTER, (u32) parent, -1);
     Actor *actor;
     Actor *node;
     SfxEmitterExtraData *marker;

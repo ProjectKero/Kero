@@ -40,7 +40,7 @@
  * random directions.
  * Retail has this body in both branches of TickPieceBurstWait. */
 static inline void SpawnGrassBurst(Actor *target, s32 value) {
-    Actor *burst = AllocActor(3, (u32) target, -1);
+    Actor *burst = AllocActor(ACTOR_TYPE_CODED, (u32) target, -1);
     GrassBurstExtraData *burstExtra;
     BurstPiece *piece;
     s32 i;
@@ -207,7 +207,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
     PlaySfxAtPositionB(0x16F, &target->pos, 20.0f);
     state->state = 2;
     value = state->burstValue;
-    burst = AllocActor(3, (u32) target, -1);
+    burst = AllocActor(ACTOR_TYPE_CODED, (u32) target, -1);
     burst->extentMin = target->extentMin;
     burst->extentMax = target->extentMax;
     burst->pos = target->pos;

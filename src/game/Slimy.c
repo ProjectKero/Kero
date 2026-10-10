@@ -248,7 +248,7 @@ static inline s32 IsPlayerInHoldReach(Actor *player, Actor *actor) {
  * shape indices and texture id the actor cycles through. `param` is kept.
  */
 Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 param) {
-    Actor *copy = AllocActor(3, (u32) owner, -1);
+    Actor *copy = AllocActor(ACTOR_TYPE_CODED, (u32) owner, -1);
     Actor *child;
     SlimyExtraData *extra;
     SlimyBody *body;

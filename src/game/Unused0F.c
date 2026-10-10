@@ -39,7 +39,7 @@ u32 g_actorCode0FRotation[16] = {
  * NonMatching: float register numbering in the walk.
  */
 Actor *SpawnUnused0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
-    Actor *actor = AllocActor(3, (u32) pos, -1);
+    Actor *actor = AllocActor(ACTOR_TYPE_CODED, (u32) pos, -1);
     Unused0FExtraData *extra;
     Unused0FBody *body;
 

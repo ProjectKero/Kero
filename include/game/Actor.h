@@ -82,6 +82,21 @@ struct Actor;
  * the primitive (`item`); drawing goes ahead when it returns TRUE. */
 typedef BOOL (*ActorDrawHook)(struct Actor *node, void *item);
 
+/* Actor::type / treeState: what kind of node an actor is. AllocActor accepts 3, 4, 5, 6, 8, 10 and 13;
+ * the others are states set on tree nodes elsewhere. */
+enum ActorType {
+    ACTOR_TYPE_BRANCH = 2,          /* a collision-tree branch: its child list is valid */
+    ACTOR_TYPE_CODED = 3,           /* a gameplay object driven by an actor code (subtype) */
+    ACTOR_TYPE_RENDER_SLOT = 4,     /* a model drawn from a render slot (RenderSlotExtraData) */
+    ACTOR_TYPE_PARTICLE = 5,        /* a particle node carrying up to four particle tasks */
+    ACTOR_TYPE_PARTICLE_POOL = 6,   /* allocated like type 5 (position floats zeroed) */
+    ACTOR_TYPE_MOTION = 8,          /* a motion node (MotionNodeState) */
+    ACTOR_TYPE_COLLISION_STOP = 9,  /* tree traversal does not descend below it */
+    ACTOR_TYPE_CALLBACK_DRAW = 10,  /* drawn through a callback (DrawNumberPopup) */
+    ACTOR_TYPE_ANIM_BLEND = 12,     /* extra data starts with an AnimBlendState */
+    ACTOR_TYPE_SOUND_EMITTER = 13   /* a positioned sound emitter (SfxEmitterExtraData) */
+};
+
 typedef struct Actor {
     struct Actor *parent;     /* 0x00 - owning node, NULL at the root (LoadPoolNodeTree); a child's position is offset by it (QueueCallbackNodeDraw) */
     struct Actor *next;       /* 0x04 - sibling/walk-next link: CollectAabbNodesAlongClippedSegment walks it, QueryCollisionTreeRange follows the octree sibling chain */
