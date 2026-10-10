@@ -4861,7 +4861,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 98.49% (fuzzy)
+ * @note Match: 99.01% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -5150,7 +5150,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         if (g_levelData->playerStates[g_levelData->activePlayer].frog == arg0) {
             Actor *partner = g_levelData->itemIcon;
             s32 nudge = 0;
-            u8 diff;
+            s8 diff;
 
             if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
                 SnapToAttachPoints(arg0, partner);
@@ -5159,7 +5159,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             diff = g_levelData->courseIndex;
             switch (diff) {
             case 0x14: {
-                u8 state = arg1->pose;
+                s8 state = arg1->pose;
                 if (state != 8 && state != 7 && arg0->pos.y < 0.05f) {
                     IncrementStickyErrorCounter();
                 }
@@ -5168,7 +5168,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             case 0x15:
             case 0x16:
             case 0x17: {
-                u8 state = arg1->pose;
+                s8 state = arg1->pose;
                 if (state != 8 && state != 7 && arg0->pos.y < -0.95f) {
                     IncrementStickyErrorCounter();
                 }

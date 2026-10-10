@@ -475,6 +475,7 @@ void FreeAllWidgetRecords(void) {
 /**
  * @note Address: 0x800BB0F4
  * @note Size: 0x16C
+ * @note Match: 100.00% (fuzzy)
  *
  * Allocates and initializes one "widget"/"record" from the shared
  * widget record manager `g_widgetRecordManager` - the real callee behind every
@@ -495,8 +496,6 @@ void FreeAllWidgetRecords(void) {
  * The `if (!maskedCols && !maskedCols) {}` below is a confirmed-necessary but
  * semantically-empty register-allocation perturbation - removing it regresses
  * the match; no real basis for it in retail's own source is claimed.
- *
- * NonMatching: register numbering only.
  */
 WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
     WidgetRecordManager *mgr = g_widgetRecordManager;
@@ -510,7 +509,7 @@ WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
             s32 cols2;
             s32 maskedCols;
             s32 cellCount;
-            s32 bufSize;
+            u32 bufSize;
             s32 tmp;
 
             mgr->activeMask |= (1 << i);

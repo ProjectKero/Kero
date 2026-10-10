@@ -1107,7 +1107,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 99.10% (fuzzy)
+ * @note Match: 99.11% (fuzzy)
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (game/SetupStrokePlayTurnState.c). It has no
@@ -1166,7 +1166,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             {
                 PlayerState *rec = &lv->playerStates[lv->activePlayer];
-                s8 countdown;
+                u8 countdown;
 
                 level->combo = 0;
                 countdown = rec->pendingItem;

@@ -631,7 +631,7 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
 /**
  * @note Address: 0x800C3E7C
  * @note Size: 0xA94
- * @note Match: 97.87% (fuzzy)
+ * @note Match: 98.56% (fuzzy)
  *
  * Draws the GET READY item shop for one player (UpdateVsArenaSetupState's
  * states 6-9), faded by that player's tab glow (tabGlow[4 + playerIndex]).
@@ -750,8 +750,8 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
         for (i = 0; i < 3; i++) {
             s32 y2;
-            s32 topY;
-            s32 bottomY;
+            u32 topY;
+            u32 bottomY;
 
             DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_DONE_ROW], 1, rightColor, 0x1C, y);
             y2 = y + 0x50;

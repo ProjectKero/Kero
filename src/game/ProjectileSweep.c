@@ -934,7 +934,7 @@ BOOL NarrowSortedRange(KeyedElement *elements, s32 *lo, s32 *hi, f32 a, f32 b) {
 /**
  * @note Address: 0x8003F13C
  * @note Size: 0x10B8
- * @note Match: 98.50% (fuzzy)
+ * @note Match: 98.69% (fuzzy)
  *
  * The contacts of the sweep along the `count` points of `path` with `node`, a
  * collision face mesh, written to `out` (one per leg that crosses it, at
@@ -964,7 +964,7 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int coun
     s32 first;
     s32 last;
     s32 found;
-    s32 i;
+    u32 i;
 
     BuildNodeLocalToWorldMtx(nodeToWorld.m, node);
     ConcatMtx44(mtx.m, nodeToWorld.m, query->toLocal);

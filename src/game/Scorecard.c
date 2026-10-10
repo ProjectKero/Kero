@@ -250,7 +250,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
 /**
  * @note Address: 0x80075FB0
  * @note Size: 0x808
- * @note Match: 98.95% (fuzzy)
+ * @note Match: 99.33% (fuzzy)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
  * context blob (`g_scorecardContext`, the same global `game/ScorecardState.c`'s
@@ -464,7 +464,7 @@ void InitScorecardState(void) {
 
             for (p = bestIdx = bestVal = 0; p < playerCount; p++) {
                 if (!used[p]) {
-                    u32 val = *(u32 *) &g_levelTransitionParams.players[p].score;
+                    s32 val = *(u32 *) &g_levelTransitionParams.players[p].score;
 
                     if (val >= bestVal) {
                         bestVal = val;

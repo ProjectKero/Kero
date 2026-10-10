@@ -76,7 +76,7 @@ static inline s32 GetStrokePlayHudTextureId(void) {
 /**
  * @note Address: 0x80099170
  * @note Size: 0x5D4
- * @note Match: 99.68% (fuzzy)
+ * @note Match: 99.75% (fuzzy)
  *
  * The draw function of Stroke Play popup kind 0 (g_strokePlayPopupDrawFns):
  * like DrawPadTriggerPopup it lays the visible items out as rows `lineHeight`
@@ -159,7 +159,7 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
         top = y - 6.5f;
         SetTevPresetB(1);
         if (highlighted) {
-            s32 topInt = (s32) top;
+            u32 topInt = (s32) top;
             s32 capX;
 
             DrawQuadOffsetXY(&g_strokePlayHudRects[6], 1, (s32) left, topInt);
