@@ -357,7 +357,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80053664
  * @note Size: 0x30C
- * @note Match: 96.59% (fuzzy)
+ * @note Match: 97.38% (fuzzy)
  *
  * A frog lands on a Lily Pad (code 0x04); `moverPos` is unused.
  *
@@ -395,6 +395,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
 s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
     RenderSlotExtraData *moverExtra = mover->extraData;
     LilyPadExtraData *targetExtra;
+    f32 zero;
 
     if (moverExtra->flags & 0x80) {
         return 0;
@@ -427,11 +428,12 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
         targetExtra->axis.x = axis.x;
         targetExtra->axis.y = axis.y;
         targetExtra->axis.z = axis.z;
+        zero = 0.0f;
 
         heading.x = target->rot[0].x;
         heading.y = target->rot[0].y;
         heading.z = target->rot[0].z;
-        if (0.0f + DotVec(&diff, &heading) > 0.0f) {
+        if (zero + DotVec(&diff, &heading) > zero) {
             baseAngle = -(PI_F / 2.0f);
         } else {
             baseAngle = (PI_F / 2.0f);
@@ -455,7 +457,7 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
     targetExtra->riderRot[1] = mover->rot[1];
     targetExtra->riderRot[2] = mover->rot[2];
 
-    targetExtra->timer = 0.0f;
+    targetExtra->timer = zero;
     targetExtra->flags |= 1;
     targetExtra->rider = mover;
     targetExtra->state = 1;
