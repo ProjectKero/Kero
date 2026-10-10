@@ -742,7 +742,7 @@ void ExitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 93.81% (fuzzy)
+ * @note Match: 94.83% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * game/LevelStateUpdate.c's UpdateLevelState (same `g_levelData`
@@ -909,9 +909,8 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             /* Real disasm: BOTH calls read pad slot 0's own `trg` field
              * directly - NOT an OR across every active player's pad like
              * game/LevelStateUpdate.c's own equivalent block. */
-            s32 trg0 = (level->pads[0])->trg;
-            UpdateActiveWidgetRecords(trg0, (1.0f / 30.0f));
-            UpdateActivePadTriggerPopupRecords(1.0f / 30.0f, trg0);
+            UpdateActiveWidgetRecords((level->pads[0])->trg, (1.0f / 30.0f));
+            UpdateActivePadTriggerPopupRecords(1.0f / 30.0f, (level->pads[0])->trg);
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
@@ -948,7 +947,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         {
             s32 intPart;
             f32 shadow = g_scene->elapsedTime * level->windSpeed;
-            level->windPhase = -SplitFloatToInt(&intPart, shadow);
+            g_levelData->windPhase = -SplitFloatToInt(&intPart, shadow);
         }
 
         {
@@ -969,7 +968,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
     DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
 
-    if ((u32) level->subState < 5 && (s32) level->subState >= 1) {
+    if (level->subState < 5 && level->subState >= 1) {
         PlayerState *player = &level->playerStates[level->activePlayer];
         g_scene->focusNode = player->frog;
     } else {
