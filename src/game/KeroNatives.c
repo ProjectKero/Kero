@@ -464,7 +464,7 @@ void OpEndBlockingEvent(KeroFiber *dest, void *stack) {
 /**
  * @note Address: 0x80029F14
  * @note Size: 0x50
- * @note Match: 93.75% (fuzzy)
+ * @note Match: 95.00% (fuzzy)
  *
  * As OpGetMappedHeldButtonValue, for the newly pressed buttons
  * (g_padStatus->trg).
@@ -472,9 +472,13 @@ void OpEndBlockingEvent(KeroFiber *dest, void *stack) {
  * NonMatching: register allocation only.
  */
 void OpGetMappedPressedButtonValue(KeroFiber *record, void *stack) {
-    s32 result = 0;
-    s32 i = 0;
-    s32 trg = (s32) g_padStatus->trg;
+    s32 i;
+    s32 trg;
+    s32 result;
+
+    result = 0;
+    i = 0;
+    trg = (s32) g_padStatus->trg;
 
     while (trg != 0 && i < 12) {
         if (trg & 1) {
@@ -490,7 +494,7 @@ void OpGetMappedPressedButtonValue(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x80029EC4
  * @note Size: 0x50
- * @note Match: 93.75% (fuzzy)
+ * @note Match: 95.00% (fuzzy)
  *
  * Returns the held pad buttons as script button bits: g_scriptButtonMasks[i]
  * for each set bit i of g_padStatus->held, up to 12.
@@ -498,9 +502,13 @@ void OpGetMappedPressedButtonValue(KeroFiber *record, void *stack) {
  * NonMatching: register allocation only.
  */
 void OpGetMappedHeldButtonValue(KeroFiber *record, void *stack) {
-    s32 result = 0;
-    s32 i = 0;
-    s32 held = (s32) g_padStatus->held;
+    s32 i;
+    s32 held;
+    s32 result;
+
+    result = 0;
+    i = 0;
+    held = (s32) g_padStatus->held;
 
     while (held != 0 && i < 12) {
         if (held & 1) {
