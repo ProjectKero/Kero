@@ -190,11 +190,6 @@ static TexturedRect kConfirmPopupRowRects[6] = {
     { 136, 0, 160, 48, 10752, 0, 12288, 6144 },
 };
 
-static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s32 unused0, BOOL isSelected, SaveSlotData *slot);
-
-
- /* "%3d:%02d" */
-
 /* DrawSaveSlotBox follows DrawSaveSlotSelectScreen in the binary. */
 static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s32 unused0, BOOL isSelected,
                             SaveSlotData *slot);
@@ -1629,6 +1624,7 @@ s32 SaveSlotPhaseHold17(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009AFFC
  * @note Size: 0x510
+ * @note Match: 100.00% (fuzzy)
  *
  * Draws one save slot: the shared slot backdrop and `plate`, both placed
  * relative to `frame`, and `frame` itself. The selected slot draws at full
@@ -1636,9 +1632,6 @@ s32 SaveSlotPhaseHold17(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * tinted. An occupied slot then shows its localized "Play Time" label
  * with an H:MM readout and its "Money" label with the amount; an empty one
  * shows the localized "NEW" label. `unused0` is never read.
- *
- * NonMatching: register numbering and scheduling only (the pivot's float
- * registers, and the order of two loads before the DrawText calls).
  */
 static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s32 unused0, BOOL isSelected,
                             SaveSlotData *slot) {
@@ -1702,7 +1695,7 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
         SetChannelParams(0, 9, 0, 1);
         SetChannelParams(2, 9, 0, 1);
 
-        if ((s32) slot->kdMagic == 0x4B44) {
+        if (slot->kdMagic == 0x4B44) {
             u32 minutes = slot->playSeconds / 60;
 
             labelY = 75.0f + frame->y0;
