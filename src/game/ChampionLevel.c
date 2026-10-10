@@ -2922,7 +2922,7 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800086E4
  * @note Size: 0x3A8
- * @note Match: 99.83% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `g_championStateHandlers` state 10, the course intro fly-over. Every
  * phase ends early when any player's pad holds a 0xF00 button.
@@ -3036,7 +3036,8 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
 
         level->phaseTime += dt;
         table = level->field85FC;
-        scaledTimer = 30.0f * level->phaseTime;
+        scaledTimer = level->phaseTime;
+        scaledTimer = 30.0f * scaledTimer;
 
         /* table: a word count (11 words per key), then the keys */
         channel.keyCount = (u32) (s16) *table / 11;
