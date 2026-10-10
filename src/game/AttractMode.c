@@ -1817,7 +1817,7 @@ s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80095534
  * @note Size: 0x660
- * @note Match: 93.47% (fuzzy)
+ * @note Match: 99.58% (fuzzy)
  *
  * Attract Mode's per-frame aim input, the same code as ApplyChampionAimInput
  * and ApplyStrokePlayAimInput (without the click sounds); called from
@@ -1839,9 +1839,11 @@ s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt) {
 void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
     s32 padBits;
     BOOL anyDelta = FALSE;
-    f32 angleDelta = 0.0f;
-    f32 powerDelta = 0.0f;
-    f32 stickDelta = 0.0f;
+    f32 angleDelta;
+    f32 powerDelta;
+    f32 stickDelta;
+
+    angleDelta = powerDelta = stickDelta = 0.0f;
 
     view->unk2F1 &= ~2;
 
@@ -1857,35 +1859,31 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
         mag = ComputeDistance3D(stick);
 
         if (mag > 0.0f) {
-            f32 power = ctx_->sweep.speed;
-            f32 charge = ctx_->aimCharge;
-            f32 maxPower = ctx_->sweep.maxSpeed;
             f32 scaledCharge;
 
-            if (charge < 1.0f) {
-                charge += (2.0f * (0.25f * mag * dt));
-                if (charge > 1.0f) {
-                    charge = 1.0f;
+            if (ctx_->aimCharge < 1.0f) {
+                ctx_->aimCharge += (2.0f * (0.25f * mag * dt));
+                if (ctx_->aimCharge > 1.0f) {
+                    ctx_->aimCharge = 1.0f;
                 }
-                ctx_->aimCharge = charge;
             }
 
-            scaledCharge = charge * dt;
-            powerDelta = (2.0f * (0.5f * (scaledCharge * stick[2]))) + power;
+            scaledCharge = ctx_->aimCharge * dt;
+            powerDelta = (2.0f * (0.5f * (scaledCharge * stick[2]))) + ctx_->sweep.speed;
 
-            if (powerDelta >= maxPower) {
-                if (power <= maxPower) {
-                    ctx_->sweep.speed = maxPower;
+            if (powerDelta >= ctx_->sweep.maxSpeed) {
+                if (ctx_->sweep.speed <= ctx_->sweep.maxSpeed) {
+                    ctx_->sweep.speed = ctx_->sweep.maxSpeed;
                     powerDelta = 0.0f;
-                } else if (powerDelta >= power) {
+                } else if (powerDelta >= ctx_->sweep.speed) {
                     powerDelta = 0.0f;
                 } else {
-                    powerDelta -= power;
+                    powerDelta -= ctx_->sweep.speed;
                 }
             } else if (powerDelta < 1.0f) {
-                powerDelta = 1.0f - power;
+                powerDelta = 1.0f - ctx_->sweep.speed;
             } else {
-                powerDelta -= power;
+                powerDelta -= ctx_->sweep.speed;
             }
 
             stickDelta = 2.0f * (PI_F * (scaledCharge * stick[0]) / 8.0f);
@@ -1930,10 +1928,9 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
             delta += 0.2f * dt;
         }
         if (0.0f != delta) {
-            PlayerState *player = &ctx_->playerStates[ctx_->activePlayer];
-            f32 cap = player->aimCap;
+            f32 cap = ctx_->playerStates[ctx_->activePlayer].aimCap;
             s32 activeItemId;
-            f32 cur = ctx_->sweep.sideAccel;
+            f32 cur;
             f32 next;
 
             if (g_levelData->flags & 0x08000000) {
@@ -1945,6 +1942,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
                 cap = 1.5f;
             }
 
+            cur = ctx_->sweep.sideAccel;
             next = cur + delta;
             if (next > cap) {
                 next = cap;
