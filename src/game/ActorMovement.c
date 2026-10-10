@@ -75,10 +75,6 @@
 #include "game/TryCollectMotionSweep.h"
 #include "game/SceneViewCameras.h"
 
-/* Still-undecompiled callees OUTSIDE this pass's own scope - signatures
- * inferred strictly from THIS function's own real disasm at each call
- * site (registers actually populated immediately before each `bl`), not
- * independently confirmed against their own bodies. */
 #include "game/GetActorWorldBounds.h"
 #include "game/GroundPlane.h"
 #include "game/LaunchLedgeMarker.h"
@@ -88,75 +84,20 @@
 #include "game/AlignToTrackSegment.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/ActorGroundFrame.h"
-
-/* Still-undecompiled callees OUTSIDE this pass's own scope - signatures
- * inferred strictly from THIS function's own real disasm at each call
- * site, not independently confirmed against their own bodies. */
-/* SetVec3/SetSceneViewFollowTarget.h - real headers, used directly (was flagged
- * by a scattered-extern scan: local externs here disagreed with both on
- * type AND arg count - see the SetSceneViewFollowTarget call site's own comment for the
- * real bug this uncovered). */
 #include "game/SceneCamera.h"
-/* StartKeroEvent - real header (confirmed via other real callers
- * EatFly/ObjectTriggerCheck.c). Ground-truth disasm at both
- * of this file's own call sites (0x80017178/0x800174d0) confirms retail
- * really does pass the `g_resolvedCourseHandle.hazardSoundSlot` s16 value already being read
- * for the surrounding `!= 0` gate as the real 2nd argument, plus a 3rd
- * `(void *) 2` and a 4th `0` - this file's local extern/call sites were
- * missing that 2nd argument entirely (dropping the gate value on the
- * floor instead of forwarding it), a real bug now fixed. */
-/* Real 6-arg signature (game/InitRumbleChannelPattern.h) - this file's own
- * local extern/call sites were missing the real 2nd argument (the channel
- * index, `(s8) *(slot+0x91)` - already being read for the surrounding
- * `>= 0` gate but dropped on the floor instead of forwarded), confirmed
- * via ground-truth disasm at both of this file's own call sites
- * (0x800171e0/0x8001766c: r4 stays live from the `lbz`/`extsb.` gate
- * check straight through to the `bl`), same class of bug as the
- * StartKeroEvent call sites above. Fixed. */
 #include "game/InitRumbleChannelPattern.h"
 #include "game/GroundProbeAsm.h"
 #include "game/GroundHeightAbove.h"
 #include "game/FloorBoundAt.h"
 
-/* FindGroundReachFraction/FindSteppableNodeAhead/StepRootMotionOnGround/UpdateSwingTrajectoryMovementState sit inside this pass's
- * own 0x80011000-0x80021000 span but are not among its 11 assigned
- * targets - left as evidenced externs, not decompiled here. */
-
-/* FindFirstGroundHit/StepRootMotionOnGround: both now canonicalized to their real widest-
- * evidence signatures (FindFirstGroundHit, StepRootMotionOnGround). MWCC hard-
- * errors on a block-scope extern that redeclares a visible file-scope one
- * with a different type, so none of these stay at file scope here - each
- * function below carries its own function-local extern (same fix class
- * as this project's DebugMarkerEventUtils.c fusion). */
-
 #include "game/NormalizeVec2InPlace.h"
 #include "game/KeroNatives.h"
 #include "game/Fly.h"
 
-/* Still-undecompiled callees OUTSIDE this pass's assigned address range -
- * left as evidenced externs rather than chased transitively. Signatures
- * below are inferred strictly from THIS function's own real disasm at
- * each call site (registers actually populated immediately before each
- * `bl`), matching the already-confirmed signatures used by
- * UpdateBounceTrajectoryMovementState's own sibling movement-state handler where the same
- * callees are shared. */
-
-/* Still-undecompiled callees outside this pass's own scope - signatures
- * inferred from THIS function's own real disasm at each call site. */
 /* returns a small player/mode index used both as a bool and as a table column selector */
 /* real out-param shape confirmed at 3 call sites (a 3-word position plus a trailing s32) */
 
-/* Still-undecompiled callees outside this pass's own scope - signatures
- * inferred from THIS function's own real disasm at each call site. */
 #include "game/SaveSlotState.h"
-
-/* Still-undecompiled callees OUTSIDE this pass's assigned address range
- * (all well below 0x80011000) - left as evidenced externs rather than
- * chased transitively, per this pass's own scope. Signatures below are
- * inferred strictly from THIS function's own real disasm at each call
- * site (registers actually populated immediately before each `bl`), not
- * independently confirmed against FindFirstGroundHit/FindNodeHitBySweep/PushSweepEndOutOfNode's
- * own bodies. */
 
 /* FindFirstGroundHit: `out` is a pointer into the MIDDLE of a caller-
  * owned scratch record - confirmed via disasm because the SAME physical
