@@ -56,6 +56,7 @@ NoiseGradient2 g_noiseGradient2[0x101] = {0};
 f32 noise3(f32 x, f32 y, f32 z) {
     s32 ix, iy, iz, bx0, i, j, by0, by1, b00, b10, b01, b11;
     f32 tx, ty, tz, rx0, rx1, ry0, ry1, rz0, rz1, sx, sy, sz, a, b, c, d, u, v;
+    f32 rxSq;
     u16 *p;
     Vec A, V;
 
@@ -77,10 +78,11 @@ f32 noise3(f32 x, f32 y, f32 z) {
     b00 = (iz + p[by0]) & BM;
     b10 = (iz + p[by1]) & BM;
     b01 = (iz + p[by0 + 1]) & BM;
+    rxSq = rx0;
     b11 = (iz + p[by1 + 1]) & BM;
     sy = s_curve(ry0);
     rx1 = rx0 - 1.0f;
-    sx = s_curve(rx0);
+    sx = (3.0f - 2.0f * rxSq) * (rx0 * rxSq);
     sz = s_curve(rz0);
 
     A.x = rx0; A.y = ry0; A.z = rz0; V.x = rx1; V.y = ry0; V.z = rz0;
@@ -89,19 +91,19 @@ f32 noise3(f32 x, f32 y, f32 z) {
     a = lerp(sx, u, v);
 
     ry1 = ry0 - 1.0f;
-    V.y = ry1; A.y = ry1;
+    V.y = ry0 - 1.0f; A.y = ry1;
     u = DotVec(&A, &g_noiseGradient3[b01].dir);
     v = DotVec(&V, &g_noiseGradient3[b11].dir);
     b = lerp(sx, u, v);
     c = lerp(sy, a, b);
 
-    rz1 = rz0 - 1.0f;
-    A.y = ry0; A.z = rz1; V.y = ry0; V.z = rz1;
+    rz1 = A.z = rz0 - 1.0f;
+    A.y = ry0; V.y = ry0; V.z = rz1;
     u = DotVec(&A, &g_noiseGradient3[b00 + 1].dir);
     v = DotVec(&V, &g_noiseGradient3[b10 + 1].dir);
     a = lerp(sx, u, v);
 
-    A.y = ry1; V.y = ry1;
+    A.y = ry0 - 1.0f; V.y = ry0 - 1.0f;
     u = DotVec(&A, &g_noiseGradient3[b01 + 1].dir);
     v = DotVec(&V, &g_noiseGradient3[b11 + 1].dir);
     b = lerp(sx, u, v);
@@ -109,6 +111,7 @@ f32 noise3(f32 x, f32 y, f32 z) {
     d = lerp(sy, a, b);
     return lerp(sz, c, d);
 }
+
 /**
  * @note Address: 0x801373C4
  * @note Size: 0x15C
