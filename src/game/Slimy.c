@@ -297,12 +297,10 @@ Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 param) {
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Sibling of DecrementActorCounterByte0x1D_1 above
- * (retail-contiguous, immediately following it): increments the same
- * actor extra-data +0x1D byte counter by 1 instead. Reached only through
- * g_keroNatives via KeroNatives_8002BE8C.
+ * Increments the actor's extra-data +0x1D pause counter. Pairs with ResumeSlimy;
+ * reached through g_keroNatives.
  */
-void IncrementActorCounterByte0x1D_1(Actor *actor) {
+void PauseSlimy(Actor *actor) {
     SlimyExtraData *extraData = actor->extraData;
     extraData->body.field01 += 1;
 }
@@ -312,17 +310,10 @@ void IncrementActorCounterByte0x1D_1(Actor *actor) {
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Decrements the byte counter at actor's own extra-data buffer
- * (`actor->extraData`, same buffer game/AllocExtraBuffer.c manages)
- * +0x1D by 1. Reached only through g_keroNatives via
- * KeroNatives_8002BE8C (0x80166C58, 508 entries) - that
- * caller's own `s32 value` extern is ABI-equivalent to this function's
- * real `Actor *actor` parameter (both single-register). Real meaning of
- * the counter is unconfirmed; sibling of
- * IncrementActorCounterByte0x1D_1 below (same file, immediately
- * following it in retail).
+ * Decrements the actor's extra-data +0x1D pause counter. Pairs with PauseSlimy;
+ * reached through g_keroNatives.
  */
-void DecrementActorCounterByte0x1D_1(Actor *actor) {
+void ResumeSlimy(Actor *actor) {
     SlimyExtraData *extraData = actor->extraData;
     extraData->body.field01 -= 1;
 }

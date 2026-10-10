@@ -14,8 +14,8 @@ s32 AreEmitterTasksIdle(void *arg0);
 
 s32 PauseEmitterTasks(void *arg0);
 s32 TickSmushy(Scene *scene, Actor *actor);
-void DecrementActorCounterByte0x1D_2(Actor *actor);
-void IncrementActorCounterByte0x1D_2(Actor *actor);
+void ResumeSmushy(Actor *actor);
+void PauseSmushy(Actor *actor);
 Actor *InitSmushy(Actor *actor, s32 *slotIds, s32 c);
 
 #endif

@@ -37,8 +37,8 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body);
 void LiftFrogOntoSlimy(MotionFrames *seq, void *arg);
 void OnSlimyFirstPoseReached(struct MotionFrames *seq, void *a);
 void OnSlimySecondPoseReached(struct MotionFrames *seq, void *a);
-void DecrementActorCounterByte0x1D_1(Actor *actor);
-void IncrementActorCounterByte0x1D_1(Actor *actor);
+void ResumeSlimy(Actor *actor);
+void PauseSlimy(Actor *actor);
 Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 param);
 
 #endif

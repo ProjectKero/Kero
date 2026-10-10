@@ -21,7 +21,7 @@
  * loop that breaks on a type match, not a compound `&&` condition, is
  * what's needed to match retail's real branch layout). If no such child
  * exists, returns 0. If found: returns
- * `ResetActorCounterByte0x1EToOne_1(node)` when the node's own
+ * `MarkMammothEventTouched(node)` when the node's own
  * `subtype` (+0x17) is `0xA` (10), otherwise returns 0 without calling
  * it.
  */
@@ -38,7 +38,7 @@ s32 TouchMammothEventChild(void *target, void *mover, void *moverPos) {
     }
     switch ((s8) node->subtype) {
     case 0xA:
-        return ResetActorCounterByte0x1EToOne_1(node);
+        return MarkMammothEventTouched(node);
     }
 
     return 0;

@@ -8,14 +8,9 @@
  * @note Size: 0x14
  * @note Match: 100.00% (fuzzy)
  *
- * Byte-for-byte identical shape to
- * ResetActorCounterByte0x1D's
- * HitCloud, at the actor extra-data byte
- * offset the ActorCounterByte0x1E_1 and _2.c dec/inc pairs
- * operate on: sets the actor's own extra-data +0x1E byte counter to
- * 1, then returns the new value.
+ * Sets the actor's extra-data +0x1E byte to 1 and returns it.
  */
-s32 ResetActorCounterByte0x1EToOne_1(Actor *actor) {
+s32 MarkMammothEventTouched(Actor *actor) {
     u8 *extraData = actor->extraData;
     extraData[0x1E] = 1;
     return extraData[0x1E];
@@ -32,7 +27,7 @@ s32 ResetActorCounterByte0x1EToOne_1(Actor *actor) {
  * (LevelStateExit). Real per-global meaning unconfirmed. True
  * 100%. Graduated out of the sweep pile (split from the former
  * sweep_8004DB48.c - its unrelated sibling
- * ResetActorCounterByte0x1EToOne_1 below already landed separately
+ * MarkMammothEventTouched below already landed separately
  * before being re-fused here on address-contiguity grounds).
  */
 void ResetFlyKindCounts(void) {

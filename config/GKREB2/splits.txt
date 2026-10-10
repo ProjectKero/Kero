@@ -229,7 +229,7 @@ game/TickMammothEvent.c:
 	.data       start:0x80168968 end:0x80168990
 	.sdata2     start:0x8029D588 end:0x8029D5A8
 
-game/ActorCounterByte0x1D_4.c:
+game/MammothEventPause.c:
 	.text       start:0x8004E15C end:0x8004E184
 
 game/SpawnActorCopy.c:

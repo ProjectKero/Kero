@@ -29,9 +29,9 @@ void UpdateWobbleSpring(Scene *scene, Actor *actor, BlizzardMonsterBody *body);
 
 void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *body);
 
-void DecrementActorCounterByte0x1D_5(Actor *actor);
+void ResumeBlizzardMonster(Actor *actor);
 
-void IncrementActorCounterByte0x1D_5(Actor *actor);
+void PauseBlizzardMonster(Actor *actor);
 
 Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 param);
 

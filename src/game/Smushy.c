@@ -92,12 +92,10 @@ Actor *InitSmushy(Actor *actor, s32 *slotIds, s32 c) {
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Sibling of DecrementActorCounterByte0x1D_2 above
- * (retail-contiguous, immediately following it): increments the same
- * byte counter instead. Reached only through g_keroNatives
- * via KeroNatives_8002B998.
+ * Increments the actor's extra-data +0x1D pause counter. Pairs with ResumeSmushy;
+ * reached through g_keroNatives.
  */
-void IncrementActorCounterByte0x1D_2(Actor *actor) {
+void PauseSmushy(Actor *actor) {
     u8 *extraData = actor->extraData;
     extraData[0x1D] += 1;
 }
@@ -107,13 +105,10 @@ void IncrementActorCounterByte0x1D_2(Actor *actor) {
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical shape to
- * ActorCounterByte0x1D_1's DecrementActorCounterByte0x1D_1
- * at a different address: decrements the actor's own extra-data +0x1D
- * byte counter by 1. Reached only through g_keroNatives via
- * KeroNatives_8002B998.
+ * Decrements the actor's extra-data +0x1D pause counter. Pairs with PauseSmushy;
+ * reached through g_keroNatives.
  */
-void DecrementActorCounterByte0x1D_2(Actor *actor) {
+void ResumeSmushy(Actor *actor) {
     u8 *extraData = actor->extraData;
     extraData[0x1D] -= 1;
 }

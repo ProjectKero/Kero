@@ -136,28 +136,28 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpInitCtxSubtypeAndAllocExtraData, /* 0x179 */
     OpCopyActorShapeIndex, /* 0x17A */
     OpSetYawSpinRate, /* 0x17B */
-    OpIncrementActorCounterByte0x1D_4, /* 0x17C */
-    OpDecrementActorCounterByte0x1D_4, /* 0x17D */
-    OpIncrementActorCounterByte0x1D_3, /* 0x17E */
-    OpDecrementActorCounterByte0x1D_3, /* 0x17F */
+    OpPauseMammothEvent, /* 0x17C */
+    OpResumeMammothEvent, /* 0x17D */
+    OpPauseSnake, /* 0x17E */
+    OpResumeSnake, /* 0x17F */
     OpShowFormattedEventMessage, /* 0x180 */
     OpConfigurePadRepeatOrClear, /* 0x181 */
     OpBuildCenteredResolvedArrayDisplayObject, /* 0x182 */
-    OpIncrementActorCounterByte0x32, /* 0x183 */
-    OpDecrementActorCounterByte0x32, /* 0x184 */
+    OpPauseTinyTee, /* 0x183 */
+    OpResumeTinyTee, /* 0x184 */
     OpGetActorUnk08, /* 0x185 */
     OpGetExtraDataSecondWord, /* 0x186 */
     OpSetAnimChannelNodeFlag, /* 0x187 */
     OpRequestGameStateTransition, /* 0x188 */
-    OpIncrementActorCounterByte0x1E_1, /* 0x189 */
-    OpDecrementActorCounterByte0x1E_1, /* 0x18A */
+    OpPauseCloud, /* 0x189 */
+    OpResumeCloud, /* 0x18A */
     ForwardVoidCallToRecordPlayerTurn, /* 0x18B */
     OpAllocTaskAndApplySpawnTemplate, /* 0x18C */
     OpGetResolvedOffsetArrayElementPlusOne, /* 0x18D */
     OpReleaseActorTree, /* 0x18E */
     OpInitFrogTeleporter, /* 0x18F */
-    OpIncrementActorCounterByte0x1E_2, /* 0x190 */
-    OpDecrementActorCounterByte0x1E_2, /* 0x191 */
+    OpPauseFrogTeleporter, /* 0x190 */
+    OpResumeFrogTeleporter, /* 0x191 */
     OpRemoveSoundListener, /* 0x192 */
     OpAppendDinoBirdSecondPathPoint, /* 0x193 */
     OpAddDinoBirdLastSegmentChoice, /* 0x194 */
@@ -241,13 +241,13 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpClassifySlotHeight, /* 0x1E2 */
     OpInitElectricBall, /* 0x1E3 */
     OpLinkRenderSlot, /* 0x1E4 */
-    OpIncrementActorCounterByte0x1D_1, /* 0x1E5 */
-    OpDecrementActorCounterByte0x1D_1, /* 0x1E6 */
-    OpIncrementActorCounterByte0x1D_2, /* 0x1E7 */
-    OpDecrementActorCounterByte0x1D_2, /* 0x1E8 */
+    OpPauseSlimy, /* 0x1E5 */
+    OpResumeSlimy, /* 0x1E6 */
+    OpPauseSmushy, /* 0x1E7 */
+    OpResumeSmushy, /* 0x1E8 */
     OpInitBlizzardMonster, /* 0x1E9 */
-    OpIncrementActorCounterByte0x1D_5, /* 0x1EA */
-    OpDecrementActorCounterByte0x1D_5, /* 0x1EB */
+    OpPauseBlizzardMonster, /* 0x1EA */
+    OpResumeBlizzardMonster, /* 0x1EB */
     OpSpawnScaledActorCopy, /* 0x1EC */
     OpSpawnUnused0FWithTextures, /* 0x1ED */
     OpInitEventBonusBubble, /* 0x1EE */

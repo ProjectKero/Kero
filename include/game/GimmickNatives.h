@@ -102,35 +102,35 @@ void OpSetFrogTeleporterLaunchSpread(KeroFiber *dest, void *stackRaw);
 void OpHitFrogTeleporter(KeroFiber *dest, void *stackRaw);
 void OpSetFrogTeleporterOrbitRadius(KeroFiber *record, void *stack);
 void OpSetFrogTeleporterLaunch(KeroFiber *dest, void *stackRaw);
-void OpDecrementActorCounterByte0x1E_2(KeroFiber *unused, void *ctx);
-void OpIncrementActorCounterByte0x1E_2(KeroFiber *unused, void *ctx);
+void OpResumeFrogTeleporter(KeroFiber *unused, void *ctx);
+void OpPauseFrogTeleporter(KeroFiber *unused, void *ctx);
 void OpInitFrogTeleporter(KeroFiber *dest, void *stackRaw);
 void OpReleaseActorTree(KeroFiber *dest, void *stackRaw);
 void OpSetNumberPopupMode(KeroFiber *dest, void *stackRaw);
 void OpSpawnNumberPopup(KeroFiber *dest, void *stackRaw);
 void OpSpawnUnused0F(KeroFiber *dest, void *stackRaw);
 void OpSetSnakeLaunch(KeroFiber *dest, void *stackRaw);
-void OpDecrementActorCounterByte0x1D_3(KeroFiber *unused, void *ctx);
-void OpIncrementActorCounterByte0x1D_3(KeroFiber *unused, void *ctx);
+void OpResumeSnake(KeroFiber *unused, void *ctx);
+void OpPauseSnake(KeroFiber *unused, void *ctx);
 void OpInitSnake(KeroFiber *dest, void *stackRaw);
 
 void OpEmpty374(KeroFiber *record, void *stack);
 void OpEmpty373(KeroFiber *record, void *stack);
 void OpEmpty368(KeroFiber *record, void *stack);
 
-void OpDecrementActorCounterByte0x1D_4(KeroFiber *unused, void *ctx);
-void OpIncrementActorCounterByte0x1D_4(KeroFiber *unused, void *ctx);
+void OpResumeMammothEvent(KeroFiber *unused, void *ctx);
+void OpPauseMammothEvent(KeroFiber *unused, void *ctx);
 void OpSpawnActorCopy(KeroFiber *dest, void *stackRaw);
 void OpSpawnUnused0FWithTextures(KeroFiber *dest, void *stackRaw);
 void OpSpawnScaledActorCopy(KeroFiber *dest, void *stackRaw);
-void OpDecrementActorCounterByte0x1E_1(KeroFiber *unused, void *ctx);
-void OpIncrementActorCounterByte0x1E_1(KeroFiber *unused, void *ctx);
+void OpResumeCloud(KeroFiber *unused, void *ctx);
+void OpPauseCloud(KeroFiber *unused, void *ctx);
 void OpInitCloud(KeroFiber *dest, void *stackRaw);
 void OpSetSmushySpread(KeroFiber *dest, void *stackRaw);
 void OpSetProjectileVelocity(KeroFiber *dest, void *stackRaw);
 void OpSpawnSmushyEmitter(KeroFiber *dest, void *stackRaw);
-void OpDecrementActorCounterByte0x1D_2(KeroFiber *unused, void *ctx);
-void OpIncrementActorCounterByte0x1D_2(KeroFiber *unused, void *ctx);
+void OpResumeSmushy(KeroFiber *unused, void *ctx);
+void OpPauseSmushy(KeroFiber *unused, void *ctx);
 void OpInitSmushy(KeroFiber *dest, void *stackRaw);
 
 void OpCopyActorShapeIndex(KeroFiber *unused, void *endRaw);
@@ -141,8 +141,8 @@ void OpSetBlizzardMonsterLaunchSpread(KeroFiber *dest, void *stackRaw);
 
 void OpAddBlizzardMonsterLaunch(KeroFiber *unused, void *endRaw);
 
-void OpDecrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx);
-void OpIncrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx);
+void OpResumeBlizzardMonster(KeroFiber *unused, void *ctx);
+void OpPauseBlizzardMonster(KeroFiber *unused, void *ctx);
 void OpInitBlizzardMonster(KeroFiber *dest, void *stackRaw);
 void OpSetSlimyBounceSpeed(KeroFiber *record, void *stack);
 
@@ -151,16 +151,16 @@ void OpSetSlimyLaunchParams(KeroFiber *unused, void *ctx);
 void OpIsSlimyInSecondPose(KeroFiber *dest, void *stackRaw);
 void OpAnimateSlimyToSecondPose(KeroFiber *unused, void *ctx);
 void OpAnimateSlimyToFirstPose(KeroFiber *unused, void *ctx);
-void OpDecrementActorCounterByte0x1D_1(KeroFiber *unused, void *ctx);
-void OpIncrementActorCounterByte0x1D_1(KeroFiber *unused, void *ctx);
+void OpResumeSlimy(KeroFiber *unused, void *ctx);
+void OpPauseSlimy(KeroFiber *unused, void *ctx);
 void OpInitSlimy(KeroFiber *dest, void *stackRaw);
 void OpCountActorChainLength(KeroFiber *dest, void *stackRaw);
 void OpSetTinyTeeLaunchSpread(KeroFiber *dest, void *stackRaw);
 
 void OpAimTinyTeeLaunch(KeroFiber *unused, void *endRaw);
 
-void OpDecrementActorCounterByte0x32(KeroFiber *unused, void *ctx);
-void OpIncrementActorCounterByte0x32(KeroFiber *unused, void *ctx);
+void OpResumeTinyTee(KeroFiber *unused, void *ctx);
+void OpPauseTinyTee(KeroFiber *unused, void *ctx);
 void OpInitTinyTee(KeroFiber *record, void *stack);
 void OpSetTaskField0C(KeroFiber *dest, void *stackRaw);
 void OpReleasePoolNodeFromScene(KeroFiber *unused, void *ctx);

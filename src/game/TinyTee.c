@@ -161,12 +161,10 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, u16 shap
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Sibling of DecrementActorCounterByte0x32 above
- * (retail-contiguous, immediately following it): increments the same
- * byte counter instead. Reached only through g_keroNatives
- * via KeroNatives_8002C040.
+ * Increments the actor's extra-data +0x32 pause counter. Pairs with ResumeTinyTee;
+ * reached through g_keroNatives.
  */
-void IncrementActorCounterByte0x32(Actor *actor) {
+void PauseTinyTee(Actor *actor) {
     u8 *extraData = actor->extraData;
     extraData[0x32] += 1;
 }
@@ -176,14 +174,10 @@ void IncrementActorCounterByte0x32(Actor *actor) {
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical shape to
- * ActorCounterByte0x1D_1's DecrementActorCounterByte0x1D_1,
- * at a different actor extra-data byte offset (+0x32 instead of
- * +0x1D): decrements the actor's own extra-data +0x32 byte counter
- * by 1. Reached only through g_keroNatives via
- * KeroNatives_8002C040.
+ * Decrements the actor's extra-data +0x32 pause counter. Pairs with PauseTinyTee;
+ * reached through g_keroNatives.
  */
-void DecrementActorCounterByte0x32(Actor *actor) {
+void ResumeTinyTee(Actor *actor) {
     u8 *extraData = actor->extraData;
     extraData[0x32] -= 1;
 }

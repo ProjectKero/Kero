@@ -104,12 +104,10 @@ Actor *InitFrogTeleporter(Actor *actor, Actor *a, s32 b, f32 c, f32 d) {
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Sibling of DecrementActorCounterByte0x1E_2 above
- * (retail-contiguous, immediately following it): increments the same
- * byte counter instead. Reached only through g_keroNatives
- * via KeroNatives_8002B608.
+ * Increments the actor's extra-data +0x1E pause counter. Pairs with ResumeFrogTeleporter;
+ * reached through g_keroNatives.
  */
-void IncrementActorCounterByte0x1E_2(Actor *actor) {
+void PauseFrogTeleporter(Actor *actor) {
     u8 *extraData = actor->extraData;
     extraData[0x1E] += 1;
 }
@@ -119,13 +117,10 @@ void IncrementActorCounterByte0x1E_2(Actor *actor) {
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical shape to
- * ActorCounterByte0x1E_1's DecrementActorCounterByte0x1E_1,
- * at a different address: decrements the actor's own extra-data +0x1E
- * byte counter by 1. Reached only through g_keroNatives via
- * KeroNatives_8002B608.
+ * Decrements the actor's extra-data +0x1E pause counter. Pairs with PauseFrogTeleporter;
+ * reached through g_keroNatives.
  */
-void DecrementActorCounterByte0x1E_2(Actor *actor) {
+void ResumeFrogTeleporter(Actor *actor) {
     u8 *extraData = actor->extraData;
     extraData[0x1E] -= 1;
 }

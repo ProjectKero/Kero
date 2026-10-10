@@ -762,7 +762,7 @@ config.libs = [
             Object(NonMatching, "game/Fly.c"),
             Object(Matching, "game/ResetLevelExitGlobalsGroupB.c"),
             Object(NonMatching, "game/TickMammothEvent.c"),
-            Object(Matching, "game/ActorCounterByte0x1D_4.c"),
+            Object(Matching, "game/MammothEventPause.c"),
             Object(Matching, "game/SpawnActorCopy.c"),
             Object(NonMatching, "game/DecalDraws.c"),
             Object(Matching, "game/SpinSwitch.c"),

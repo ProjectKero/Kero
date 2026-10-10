@@ -131,12 +131,10 @@ void *InitSnake(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Sibling of DecrementActorCounterByte0x1D_3 above
- * (retail-contiguous, immediately following it): increments the same
- * byte counter instead. Reached only through g_keroNatives
- * via KeroNatives_8002B608.
+ * Increments the actor's extra-data +0x1D pause counter. Pairs with ResumeSnake;
+ * reached through g_keroNatives.
  */
-void IncrementActorCounterByte0x1D_3(Actor *actor) {
+void PauseSnake(Actor *actor) {
     SnakeExtraData *extraData = actor->extraData;
     extraData->state.field01 += 1;
 }
@@ -146,13 +144,10 @@ void IncrementActorCounterByte0x1D_3(Actor *actor) {
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical shape to
- * ActorCounterByte0x1D_1's DecrementActorCounterByte0x1D_1
- * at a different address: decrements the actor's own extra-data +0x1D
- * byte counter by 1. Reached only through g_keroNatives via
- * KeroNatives_8002B608.
+ * Decrements the actor's extra-data +0x1D pause counter. Pairs with PauseSnake;
+ * reached through g_keroNatives.
  */
-void DecrementActorCounterByte0x1D_3(Actor *actor) {
+void ResumeSnake(Actor *actor) {
     SnakeExtraData *extraData = actor->extraData;
     extraData->state.field01 -= 1;
 }

@@ -17,9 +17,9 @@ s32 TickTinyTee(Scene *scene, Actor *actor);
 
 void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body);
 
-void DecrementActorCounterByte0x32(Actor *actor);
+void ResumeTinyTee(Actor *actor);
 
-void IncrementActorCounterByte0x32(Actor *actor);
+void PauseTinyTee(Actor *actor);
 
 Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, u16 shapeA, u16 shapeB, u16 shapeC,
                        u16 shapeD, u16 shapeE, u16 shapeF, u16 shapeG);

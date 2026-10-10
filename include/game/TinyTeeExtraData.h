@@ -16,7 +16,7 @@ typedef struct TinyTeeBody {
     s32 event;                    /* 0x10: the event index the actor starts at each phase */
     u8 state;                     /* 0x14: which phase TickTinyTee is in */
     u8 unk15;
-    u8 paused;                    /* 0x16: nonzero freezes the phases (Increment/DecrementActorCounterByte0x32) */
+    u8 paused;                    /* 0x16: nonzero freezes the phases (Increment/ResumeTinyTee) */
     u8 armed;                     /* 0x17 */
     u8 used;                      /* 0x18 */
     u8 pad19[3];

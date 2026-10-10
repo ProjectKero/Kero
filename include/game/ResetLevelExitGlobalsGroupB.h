@@ -6,6 +6,6 @@
 
 void ResetFlyKindCounts(void);
 
-s32 ResetActorCounterByte0x1EToOne_1(Actor *actor);
+s32 MarkMammothEventTouched(Actor *actor);
 
 #endif

@@ -106,12 +106,10 @@ Actor *InitCloud(Actor *actor, s32 b, s32 order, u16 first, u16 second, u16 thir
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Sibling of DecrementActorCounterByte0x1E_1 above
- * (retail-contiguous, immediately following it): increments the same
- * byte counter instead. Reached only through g_keroNatives
- * via KeroNatives_8002B998.
+ * Increments the actor's extra-data +0x1E pause counter. Pairs with ResumeCloud;
+ * reached through g_keroNatives.
  */
-void IncrementActorCounterByte0x1E_1(Actor *actor) {
+void PauseCloud(Actor *actor) {
     u8 *extraData = actor->extraData;
     extraData[0x1E] += 1;
 }
@@ -121,14 +119,10 @@ void IncrementActorCounterByte0x1E_1(Actor *actor) {
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Byte-for-byte identical shape to
- * ActorCounterByte0x1D_1's DecrementActorCounterByte0x1D_1,
- * at a different actor extra-data byte offset (+0x1E instead of
- * +0x1D): decrements the actor's own extra-data +0x1E byte counter
- * by 1. Reached only through g_keroNatives via
- * KeroNatives_8002B998.
+ * Decrements the actor's extra-data +0x1E pause counter. Pairs with PauseCloud;
+ * reached through g_keroNatives.
  */
-void DecrementActorCounterByte0x1E_1(Actor *actor) {
+void ResumeCloud(Actor *actor) {
     u8 *extraData = actor->extraData;
     extraData[0x1E] -= 1;
 }

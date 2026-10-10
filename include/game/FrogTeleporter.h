@@ -29,8 +29,8 @@ s32 HitFrogTeleporter(Actor *target, Actor *mover, Vec *moverPos);
 s32 TickFrogTeleporter(Scene *scene, Actor *actor);
 void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *state);
 void TickFrogTeleporterSpiral(Scene *scene, Actor *anchor, FrogTeleporterState *state);
-void DecrementActorCounterByte0x1E_2(Actor *actor);
-void IncrementActorCounterByte0x1E_2(Actor *actor);
+void ResumeFrogTeleporter(Actor *actor);
+void PauseFrogTeleporter(Actor *actor);
 Actor *InitFrogTeleporter(Actor *actor, Actor *a, s32 b, f32 c, f32 d);
 
 #endif

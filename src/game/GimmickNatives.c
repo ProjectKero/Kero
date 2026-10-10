@@ -96,7 +96,7 @@
 #include "game/CountActorChainLength.h"
 #include "game/MeshParticleBurst.h"
 #include "game/Smushy.h"
-#include "game/ActorCounterByte0x1D_4.h"
+#include "game/MammothEventPause.h"
 #include "game/Cloud.h"
 #include "game/SpawnActorCopy.h"
 #include "game/SceneCamera.h"
@@ -3006,10 +3006,10 @@ void OpInitTinyTee(KeroFiber *record, void *stack) {
  * @note Match: 100.00% (fuzzy)
  *
  * Increments the stack[-1] actor's counter byte
- * (IncrementActorCounterByte0x32).
+ * (PauseTinyTee).
  */
-void OpIncrementActorCounterByte0x32(KeroFiber *unused, void *ctx) {
-    IncrementActorCounterByte0x32(*(Actor **) ((u8 *) ctx - 4));
+void OpPauseTinyTee(KeroFiber *unused, void *ctx) {
+    PauseTinyTee(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -3018,10 +3018,10 @@ void OpIncrementActorCounterByte0x32(KeroFiber *unused, void *ctx) {
  * @note Match: 100.00% (fuzzy)
  *
  * Decrements the stack[-1] actor's counter byte
- * (DecrementActorCounterByte0x32).
+ * (ResumeTinyTee).
  */
-void OpDecrementActorCounterByte0x32(KeroFiber *unused, void *ctx) {
-    DecrementActorCounterByte0x32(*(Actor **) ((u8 *) ctx - 4));
+void OpResumeTinyTee(KeroFiber *unused, void *ctx) {
+    ResumeTinyTee(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -3087,8 +3087,8 @@ void OpInitSlimy(KeroFiber *dest, void *stackRaw) {
  *
  * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
-void OpIncrementActorCounterByte0x1D_1(KeroFiber *unused, void *ctx) {
-    IncrementActorCounterByte0x1D_1(*(Actor **) ((u8 *) ctx - 4));
+void OpPauseSlimy(KeroFiber *unused, void *ctx) {
+    PauseSlimy(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -3098,8 +3098,8 @@ void OpIncrementActorCounterByte0x1D_1(KeroFiber *unused, void *ctx) {
  *
  * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
-void OpDecrementActorCounterByte0x1D_1(KeroFiber *unused, void *ctx) {
-    DecrementActorCounterByte0x1D_1(*(Actor **) ((u8 *) ctx - 4));
+void OpResumeSlimy(KeroFiber *unused, void *ctx) {
+    ResumeSlimy(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -3197,8 +3197,8 @@ void OpInitBlizzardMonster(KeroFiber *dest, void *stackRaw) {
  *
  * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
-void OpIncrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx) {
-    IncrementActorCounterByte0x1D_5(*(Actor **) ((u8 *) ctx - 4));
+void OpPauseBlizzardMonster(KeroFiber *unused, void *ctx) {
+    PauseBlizzardMonster(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -3208,8 +3208,8 @@ void OpIncrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx) {
  *
  * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
-void OpDecrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx) {
-    DecrementActorCounterByte0x1D_5(*(Actor **) ((u8 *) ctx - 4));
+void OpResumeBlizzardMonster(KeroFiber *unused, void *ctx) {
+    ResumeBlizzardMonster(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -3303,8 +3303,8 @@ void OpInitSmushy(KeroFiber *dest, void *stackRaw) {
  *
  * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
-void OpIncrementActorCounterByte0x1D_2(KeroFiber *unused, void *ctx) {
-    IncrementActorCounterByte0x1D_2(*(Actor **) ((u8 *) ctx - 4));
+void OpPauseSmushy(KeroFiber *unused, void *ctx) {
+    PauseSmushy(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -3314,8 +3314,8 @@ void OpIncrementActorCounterByte0x1D_2(KeroFiber *unused, void *ctx) {
  *
  * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
-void OpDecrementActorCounterByte0x1D_2(KeroFiber *unused, void *ctx) {
-    DecrementActorCounterByte0x1D_2(*(Actor **) ((u8 *) ctx - 4));
+void OpResumeSmushy(KeroFiber *unused, void *ctx) {
+    ResumeSmushy(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -3381,8 +3381,8 @@ void OpInitCloud(KeroFiber *dest, void *stackRaw) {
  *
  * Increments the byte at actor stack[-1]'s extraData + 0x1E.
  */
-void OpIncrementActorCounterByte0x1E_1(KeroFiber *unused, void *ctx) {
-    IncrementActorCounterByte0x1E_1(*(Actor **) ((u8 *) ctx - 4));
+void OpPauseCloud(KeroFiber *unused, void *ctx) {
+    PauseCloud(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -3392,8 +3392,8 @@ void OpIncrementActorCounterByte0x1E_1(KeroFiber *unused, void *ctx) {
  *
  * Decrements the byte at actor stack[-1]'s extraData + 0x1E.
  */
-void OpDecrementActorCounterByte0x1E_1(KeroFiber *unused, void *ctx) {
-    DecrementActorCounterByte0x1E_1(*(Actor **) ((u8 *) ctx - 4));
+void OpResumeCloud(KeroFiber *unused, void *ctx) {
+    ResumeCloud(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -3444,8 +3444,8 @@ void OpSpawnActorCopy(KeroFiber *dest, void *stackRaw) {
  *
  * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
-void OpIncrementActorCounterByte0x1D_4(KeroFiber *unused, void *ctx) {
-    IncrementActorCounterByte0x1D_4(*(Actor **) ((u8 *) ctx - 4));
+void OpPauseMammothEvent(KeroFiber *unused, void *ctx) {
+    PauseMammothEvent(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -3455,8 +3455,8 @@ void OpIncrementActorCounterByte0x1D_4(KeroFiber *unused, void *ctx) {
  *
  * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
-void OpDecrementActorCounterByte0x1D_4(KeroFiber *unused, void *ctx) {
-    DecrementActorCounterByte0x1D_4(*(Actor **) ((u8 *) ctx - 4));
+void OpResumeMammothEvent(KeroFiber *unused, void *ctx) {
+    ResumeMammothEvent(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -3511,8 +3511,8 @@ void OpInitSnake(KeroFiber *dest, void *stackRaw) {
  *
  * Increments the byte at actor stack[-1]'s extraData + 0x1D.
  */
-void OpIncrementActorCounterByte0x1D_3(KeroFiber *unused, void *ctx) {
-    IncrementActorCounterByte0x1D_3(*(Actor **) ((u8 *) ctx - 4));
+void OpPauseSnake(KeroFiber *unused, void *ctx) {
+    PauseSnake(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -3522,8 +3522,8 @@ void OpIncrementActorCounterByte0x1D_3(KeroFiber *unused, void *ctx) {
  *
  * Decrements the byte at actor stack[-1]'s extraData + 0x1D.
  */
-void OpDecrementActorCounterByte0x1D_3(KeroFiber *unused, void *ctx) {
-    DecrementActorCounterByte0x1D_3(*(Actor **) ((u8 *) ctx - 4));
+void OpResumeSnake(KeroFiber *unused, void *ctx) {
+    ResumeSnake(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -3617,8 +3617,8 @@ void OpInitFrogTeleporter(KeroFiber *dest, void *stackRaw) {
  *
  * Increments the byte at actor stack[-1]'s extraData + 0x1E.
  */
-void OpIncrementActorCounterByte0x1E_2(KeroFiber *unused, void *ctx) {
-    IncrementActorCounterByte0x1E_2(*(Actor **) ((u8 *) ctx - 4));
+void OpPauseFrogTeleporter(KeroFiber *unused, void *ctx) {
+    PauseFrogTeleporter(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -3628,8 +3628,8 @@ void OpIncrementActorCounterByte0x1E_2(KeroFiber *unused, void *ctx) {
  *
  * Decrements the byte at actor stack[-1]'s extraData + 0x1E.
  */
-void OpDecrementActorCounterByte0x1E_2(KeroFiber *unused, void *ctx) {
-    DecrementActorCounterByte0x1E_2(*(Actor **) ((u8 *) ctx - 4));
+void OpResumeFrogTeleporter(KeroFiber *unused, void *ctx) {
+    ResumeFrogTeleporter(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
