@@ -41,16 +41,14 @@ static inline f32 ApproachZero(f32 speed, f32 amount) {
 }
 
 /* A factor within 10% of 1. */
-static inline f32 MeshBurstJitter(void) {
-    return 6.1035157e-06f * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000) + 1.0f;
-}
+#define MESH_BURST_JITTER() (6.1035157e-06f * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000) + 1.0f)
 
 /* Launches `p` along the average of its corners' normals at `speed`, each
  * axis jittered. */
 static inline void LaunchMeshBurstParticle(MeshBurstParticle *p, f32 speed) {
-    p->velocity.x = speed * (0.33333334f * (f32) (p->corners[0].normal[0] + p->corners[1].normal[0] + p->corners[2].normal[0])) * MeshBurstJitter();
-    p->velocity.y = speed * (0.33333334f * (f32) (p->corners[0].normal[1] + p->corners[1].normal[1] + p->corners[2].normal[1])) * MeshBurstJitter();
-    p->velocity.z = speed * (0.33333334f * (f32) (p->corners[0].normal[2] + p->corners[1].normal[2] + p->corners[2].normal[2])) * MeshBurstJitter();
+    p->velocity.x = speed * (0.33333334f * (f32) (p->corners[0].normal[0] + p->corners[1].normal[0] + p->corners[2].normal[0])) * MESH_BURST_JITTER();
+    p->velocity.y = speed * (0.33333334f * (f32) (p->corners[0].normal[1] + p->corners[1].normal[1] + p->corners[2].normal[1])) * MESH_BURST_JITTER();
+    p->velocity.z = speed * (0.33333334f * (f32) (p->corners[0].normal[2] + p->corners[1].normal[2] + p->corners[2].normal[2])) * MESH_BURST_JITTER();
 }
 
 static inline void CopyMeshBurstSkinCorner(MeshBurstCorner *dst, ShapeSkinVertex *src) {
