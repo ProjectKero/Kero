@@ -248,7 +248,7 @@ s32 SetActorTexturedBlendState(void *ctx) {
 /**
  * @note Address: 0x800AB738
  * @note Size: 0x4D8
- * @note Match: 99.60% (fuzzy)
+ * @note Match: 99.92% (fuzzy)
  *
  * Draw callback of a ParticleTask whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position,
@@ -260,8 +260,7 @@ s32 SetActorTexturedBlendState(void *ctx) {
  * PARTICLE_TASK_Z_WRITE and the alpha test keeps what is not fully clear.
  *
  * NonMatching: retail keeps the fog flag in r31 and the camera matrix pointer in
- * r30 (this swaps them), and reads the four color bytes into registers in the
- * opposite order.
+ * r30 (this swaps them).
  */
 void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
@@ -273,7 +272,6 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
     f32 cosA;
     s32 fogWasOn;
     GXColor color;
-    GXColor *c;
     s32 fogRestore;
     s32 i;
     TaskParticle *p;
@@ -324,7 +322,6 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
             if (p->age >= 0.0f) {
                 QuantizeColor4f((u8 *) &color, p->color);
                 packed = color;
-                c = &packed;
                 if (p->roll) {
                     f32 a;
                     f32 b;
@@ -370,16 +367,16 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
                 TransformPoints(cameraMtx.m, out, in, 4);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(out[0][0], out[0][1], out[0][2]);
-                GXColor4u8(c->r, c->g, c->b, c->a);
+                GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXWGFifo.u8 = 0;
                 GXPosition3f32(out[1][0], out[1][1], out[1][2]);
-                GXColor4u8(c->r, c->g, c->b, c->a);
+                GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXWGFifo.u8 = 2;
                 GXPosition3f32(out[2][0], out[2][1], out[2][2]);
-                GXColor4u8(c->r, c->g, c->b, c->a);
+                GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXWGFifo.u8 = 3;
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
-                GXColor4u8(c->r, c->g, c->b, c->a);
+                GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXWGFifo.u8 = 1;
             }
         }
