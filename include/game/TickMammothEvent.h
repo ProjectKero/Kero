@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void TickMammothEvent(void *a, Actor *self);
+s32 TickMammothEvent(void *a, Actor *self);
 
 #endif

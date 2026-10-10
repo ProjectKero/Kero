@@ -24,19 +24,25 @@ static inline BOOL IsNearCompareActor(MammothEventExtraData *sub, Actor *target)
     Actor *cmp = sub->nearActor;
     f32 dz, dx, distSq;
 
-    if (target == NULL || cmp == NULL) {
+    if (target == NULL) {
         return FALSE;
     }
-    dz = target->pos.z - cmp->pos.z;
+    if (cmp == NULL) {
+        return FALSE;
+    }
     dx = target->pos.x - cmp->pos.x;
-    distSq = dz * dz + dx * dx;
-    return FastSqrt(distSq) < 6.0f;
+    dz = target->pos.z - cmp->pos.z;
+    distSq = dx * dx + dz * dz;
+    if (FastSqrt(distSq) < 6.0f) {
+        return TRUE;
+    }
+    return FALSE;
 }
 
 /**
  * @note Address: 0x8004DB6C
  * @note Size: 0x5F0
- * @note Match: 95.25% (fuzzy)
+ * @note Match: 98.84% (fuzzy)
  *
  * A real 2-argument `(a, self)` state machine, dispatched on `self`'s
  * own `extraData->0x1c` state byte (0-9). No-ops entirely if `extraData->0x1d`
@@ -78,7 +84,7 @@ static inline BOOL IsNearCompareActor(MammothEventExtraData *sub, Actor *target)
  * flow/callees/constants confirmed against disasm, exact register/
  * branch shape not chased given the function's size.
  */
-void TickMammothEvent(void *a, Actor *self) {
+s32 TickMammothEvent(void *a, Actor *self) {
     Scene *scene = a;
     MammothEventExtraData *sub = self->extraData;
 
@@ -143,7 +149,7 @@ void TickMammothEvent(void *a, Actor *self) {
             RenderSlotExtraData *ownerExtra = owner->extraData;
 
             ownerExtra->flags |= 0x40000000;
-            SwitchAnimChannel(owner, 0);
+            SwitchAnimChannel(owner, 1);
             sub->sfxPlayed = 0;
             sub->state = 4;
             StartKeroFiberAt(g_scene->vm, sub->eventIndex, self, (void *) 3);
@@ -203,9 +209,9 @@ void TickMammothEvent(void *a, Actor *self) {
             f32 distSq;
 
             sub->state = 9;
-            dz = target->pos.z - owner->pos.z;
             dx = target->pos.x - owner->pos.x;
-            distSq = dz * dz + dx * dx;
+            dz = target->pos.z - owner->pos.z;
+            distSq = dx * dx + dz * dz;
             if (distSq != 0.0f) {
                 f32 inv = FastInvSqrt(distSq);
 
@@ -220,16 +226,15 @@ void TickMammothEvent(void *a, Actor *self) {
             break;
         }
         case 9: {
+            Actor *owner = sub->source;
             Actor *target = g_levelData->player;
-            Actor *owner;
             RenderSlotExtraData *ownerExtra;
 
             if (target != NULL) {
                 break;
             }
-            owner = sub->source;
             ownerExtra = owner->extraData;
-            if (ownerExtra->flags & 1) {
+            if (ownerExtra->flags & 0x80000000) {
                 ownerExtra->flags &= ~0x40000000;
                 SwitchAnimChannel(owner, 0);
             }
@@ -249,4 +254,5 @@ void TickMammothEvent(void *a, Actor *self) {
     if (sub->holdPlayer != 0) {
         ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 8;
     }
+    return 0;
 }
