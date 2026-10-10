@@ -2044,10 +2044,15 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
 
 #pragma inline_depth(5)
 
+/* Activates scene view slot 1; SetupWorldHubScene reaches it through an inline. */
+static inline SceneView *ActivateSceneViewSlot1(Scene *scene) {
+    return ActivateSceneView(scene, 1);
+}
+
 /**
  * @note Address: 0x80043F9C
  * @note Size: 0x4A0
- * @note Match: 99.71% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sets up the world hub's 3D scene: scene view 1 as a 512x512 camera
  * looking at the carousel, a camera light, the five planets spaced 72
@@ -2085,7 +2090,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
     }
 
     state->overrideTextureId = -1;
-    view = ActivateSceneView(scene, 1);
+    view = ActivateSceneViewSlot1(scene);
     memset(view, 0, sizeof(SceneView));
     SetSceneViewViewport(view, 0x200, 0x200, 0x100, 0x100, DEG_TO_RAD(50.0f));
     SetSceneViewDepthRange(view, 0, 0xFFFFFF, 0.1f, 2e+02f);
