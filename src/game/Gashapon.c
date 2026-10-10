@@ -910,7 +910,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
 /**
  * @note Address: 0x80071B94
  * @note Size: 0x304
- * @note Match: 98.96% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * GAME_STATE_GASHAPON (8)'s real `update` handler - see game/GameStates.c's
  * own dispatch-table entry. First forwards (state, arg) to the still-
@@ -1044,6 +1044,9 @@ void UpdateGashaponState(s32 arg) {
         switch (resultCode) {
         case 4:
             break;
+        case 0:
+        case 1:
+        case 2:
         case 5:
             DrawGashaponPanelAndCoins(state);
             break;

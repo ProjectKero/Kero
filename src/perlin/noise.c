@@ -39,19 +39,17 @@ NoiseGradient2 g_noiseGradient2[0x101] = {0};
 /**
  * @note Address: 0x801370B8
  * @note Size: 0x30C
- * @note Match: 73.85% (fuzzy)
+ * @note Match: 99.69% (fuzzy)
  *
  * Perlin gradient noise at (`x`, `y`, `z`): Ken Perlin's noise3 over the
  * game's permutation and gradient tables, each corner's at3 done as a
  * paired-single dot of a stack offset Vec with the gradient. Perlin's own
  * order: for each z and y row, the two x corners, then the lerps.
  *
- * NonMatching: instruction scheduling and the register numbering that
- * follows it. MWCC schedules before it allocates, so the statement
- * positions here (sy before the first corner, ry1/rz1 between
- * corners, separate declarations, both Vecs stored before a row's dots)
- * are the ones that bring the schedule closest to retail: 86 of 195
- * instructions sit in their exact retail slot.
+ * NonMatching: two of the s_curve multiplies take f9 and f12 in swapped
+ * order. `rxSq` is a copy of rx0 that only steers the scheduler (found by
+ * the permuter; no basis in Perlin's reference), as is recomputing
+ * ry0 - 1.0f for the second Vec instead of reusing ry1.
  */
 f32 noise3(f32 x, f32 y, f32 z) {
     s32 ix, iy, iz, bx0, i, j, by0, by1, b00, b10, b01, b11;
