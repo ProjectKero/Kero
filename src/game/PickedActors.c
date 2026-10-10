@@ -612,7 +612,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
- * @note Match: 91.64% (fuzzy)
+ * @note Match: 91.73% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Real
  * signature confirmed via both real argument registers (r3=texId, f1=
@@ -691,7 +691,7 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     extentMax->z = diag;
 
     extentMin->x = -diag;
-    extentMin->y = -diag * 0.5f;
+    extentMin->y = -diag / 2.0f;
     extentMin->z = -diag;
 
     entry->firstPrimitive.flags = 5;
@@ -741,8 +741,8 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
             vtx->normal.y = 0x4000;
             vtx->normal.z = 0;
             vtx->pad12 = 0;
-            vtx->u = (s16) (1024.0f * ((c * ringFactor) + 1.0f) * 0.5f);
-            vtx->v = (s16) (1024.0f * ((s * ringFactor) + 1.0f) * 0.5f);
+            vtx->u = (s16) (1024.0f * ((c * ringFactor) + 1.0f) / 2.0f);
+            vtx->v = (s16) (1024.0f * ((s * ringFactor) + 1.0f) / 2.0f);
             vtx++;
         }
     }

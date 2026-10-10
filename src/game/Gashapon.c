@@ -669,7 +669,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
 /**
  * @note Address: 0x80071E98
  * @note Size: 0x7F8
- * @note Match: 98.80% (fuzzy)
+ * @note Match: 99.05% (fuzzy)
  *
  * The Gashapon screen update, run `frames` times. Each step refreshes the four
  * pads and runs the machine for the current phase: wait for A (B leaves, and
@@ -880,8 +880,8 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 }
                 state->phase = GASHAPON_PHASE_IDLE;
             } else {
-                state->popupX = 0.3f * (state->popupGoalX - state->popupX) + state->popupX;
-                state->popupY = 0.3f * (state->popupGoalY - state->popupY) + state->popupY;
+                state->popupX += 0.3f * (state->popupGoalX - state->popupX);
+                state->popupY += 0.3f * (state->popupGoalY - state->popupY);
                 state->popupScale = 0.3f * (1.0f - state->popupScale) + state->popupScale;
             }
             break;
@@ -890,8 +890,8 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 PlayUISound(0x181);
                 state->phase = GASHAPON_PHASE_IDLE;
             } else {
-                state->popupX = 0.3f * (state->popupGoalX - state->popupX) + state->popupX;
-                state->popupY = 0.3f * (state->popupGoalY - state->popupY) + state->popupY;
+                state->popupX += 0.3f * (state->popupGoalX - state->popupX);
+                state->popupY += 0.3f * (state->popupGoalY - state->popupY);
                 state->popupScale = 0.3f * (1.0f - state->popupScale) + state->popupScale;
             }
             break;

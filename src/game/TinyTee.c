@@ -191,7 +191,7 @@ void DecrementActorCounterByte0x32(Actor *actor) {
 /**
  * @note Address: 0x80037710
  * @note Size: 0x38C
- * @note Match: 96.41% (fuzzy)
+ * @note Match: 97.53% (fuzzy)
  *
  * State 1 of a code 7 actor: the player is held (its state 7) and eased
  * towards the actor (or, while the actor's child is in its state 3, towards
@@ -219,13 +219,13 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
                 g_actorCode07Sfx = SpawnSfxEmitterActor(0x124, player, 20.0f);
             }
         } else if (((u8 *) body->child->extraData)[0x24] != 3) {
-            player->pos.x = dt * (6.0f * (actor->pos.x - player->pos.x)) + player->pos.x;
-            player->pos.z = dt * (6.0f * (actor->pos.z - player->pos.z)) + player->pos.z;
-            player->pos.y = dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y)) + player->pos.y;
+            player->pos.x += dt * (6.0f * (actor->pos.x - player->pos.x));
+            player->pos.z += dt * (6.0f * (actor->pos.z - player->pos.z));
+            player->pos.y += dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y));
         } else {
-            player->pos.x = dt * (6.0f * (next->pos.x - player->pos.x)) + player->pos.x;
-            player->pos.z = dt * (6.0f * (next->pos.z - player->pos.z)) + player->pos.z;
-            player->pos.y = dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y)) + player->pos.y;
+            player->pos.x += dt * (6.0f * (next->pos.x - player->pos.x));
+            player->pos.z += dt * (6.0f * (next->pos.z - player->pos.z));
+            player->pos.y += dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y));
         }
         AdvanceAnimTimerAndEvaluate(player, scene->frameDt);
     } else {
@@ -234,8 +234,8 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
 
         if (FastSqrt(dx * dx + dz * dz) > 0.1f) {
             player->pos.x = dt * (6.0f * dx) + player->pos.x;
-            player->pos.z = dt * (6.0f * (actor->pos.z - player->pos.z)) + player->pos.z;
-            player->pos.y = dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y)) + player->pos.y;
+            player->pos.z += dt * (6.0f * (actor->pos.z - player->pos.z));
+            player->pos.y += dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y));
             return;
         }
         body->state = 2;

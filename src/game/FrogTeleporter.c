@@ -265,7 +265,7 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
 /**
  * @note Address: 0x800512D0
  * @note Size: 0x554
- * @note Match: 94.21% (fuzzy)
+ * @note Match: 94.45% (fuzzy)
  *
  * Per-frame update of a Frog Teleporter (ACTOR_CODE_FROG_TELEPORTER). Its
  * state (FrogTeleporterState.mode) runs: wait for the frog to land on it
@@ -388,7 +388,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
                 state->dirZ = z * cosine - x * sine;
                 player->pos.x = state->dirX * state->orbitRadius + actor->pos.x;
                 player->pos.z = state->dirZ * state->orbitRadius + actor->pos.z;
-                player->pos.y = 0.2f * (actor->pos.y - player->pos.y) + player->pos.y;
+                player->pos.y += 0.2f * (actor->pos.y - player->pos.y);
             }
             break;
         case FROG_TELEPORTER_SPIRAL:

@@ -3279,7 +3279,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 99.28% (fuzzy)
+ * @note Match: 99.34% (fuzzy)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -3328,7 +3328,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
 
             p2 = arg1->link->recordTable[0];
             MidpointVec(&mid, &p2->min, &p2->max);
-            mid.z = (mid.z + p2->max.z) * 0.5f;
+            mid.z = (mid.z + p2->max.z) / 2.0f;
 
             {
                 Mtx44 mtx;
@@ -3460,7 +3460,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
                     s32 index;
 
                     /* keep half the stored velocity's component along the facing */
-                    ScaleVec(&arg1->moveVelocity, &arg0->rot[2], DotVec(&arg0->rot[2], &arg1->velocity) * 0.5f);
+                    ScaleVec(&arg1->moveVelocity, &arg0->rot[2], DotVec(&arg0->rot[2], &arg1->velocity) / 2.0f);
                     arg1->moveAccel.x = 0.0f;
                     arg1->moveAccel.y = 0.0f;
                     arg1->walkRequest = 0.0f;
@@ -5767,7 +5767,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
 /**
  * @note Address: 0x80011DD0
  * @note Size: 0x34C
- * @note Match: 97.73% (fuzzy)
+ * @note Match: 97.84% (fuzzy)
  *
  * How far along the actor's facing (rot[2]) the ground stays under it, as a
  * fraction of `reach`: the distance runs from its movement kind's distance
@@ -5805,7 +5805,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
             step = 0.5f;
             fraction = step;
             for (i = 0; i < 4; i++) {
-                step = step * 0.5f;
+                step = step / 2.0f;
                 distance = fraction * reach + limit;
                 ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
                 if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) != 0) {
@@ -5823,7 +5823,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
             step = 0.5f;
             fraction = step;
             for (i = 0; i < 4; i++) {
-                step = step * 0.5f;
+                step = step / 2.0f;
                 distance = fraction * reach + limit;
                 ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
                 if (FindSurfacesAboveAndBelow(&probe) & 2) {
@@ -5862,7 +5862,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
         step = 0.5f;
         fraction = step;
         for (i = 0; i < 4; i++) {
-            step = step * 0.5f;
+            step = step / 2.0f;
             distance = fraction * reach + limit;
             ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
             if (FindFirstGroundHit(&probe) != 0) {
