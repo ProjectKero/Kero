@@ -3902,7 +3902,7 @@ void OpPlaySfxAtActorB(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002B2FC
  * @note Size: 0x88
- * @note Match: 94.12% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Script arguments (sound, actor, max distance, unused): plays the sound
  * at the actor's world position (its position plus its parents'), through
@@ -3918,7 +3918,7 @@ void OpPlaySfxAtActorA(KeroFiber *record, void *stack) {
         actor = actor->parent;
     }
 
-    PlaySfxAtPositionA(argStack[-4], &pos, argStack[-1], *(f32 *) &argStack[-2]);
+    PlaySfxAtPositionA(argStack[-4], &pos, *(f32 *) &argStack[-2], argStack[-1]);
 }
 
 /**
@@ -3950,7 +3950,7 @@ void OpPlaySfxAtActorOffsetB(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002B200
  * @note Size: 0x80
- * @note Match: 93.28% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Script arguments (sound, actor, offset x/y/z, max distance, unused):
  * plays the sound at `offset` from the actor (its position plus its
@@ -3973,7 +3973,7 @@ void OpPlaySfxAtActorOffsetA(KeroFiber *record, void *stack) {
         actor = actor->parent;
     }
 
-    PlaySfxAtPositionA(argStack[-7], &pos, argStack[-1], *(f32 *) &argStack[-2]);
+    PlaySfxAtPositionA(argStack[-7], &pos, *(f32 *) &argStack[-2], argStack[-1]);
 }
 
 /**

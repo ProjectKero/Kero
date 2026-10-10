@@ -13,7 +13,7 @@ Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0);
 
 /* PlaySfxAtPosition at full volume. A's third argument is unused; callers
  * still pass a real value. */
-void PlaySfxAtPositionA(s32 fxId, Vec *pos, s32 unused, f32 maxDistance);
+void PlaySfxAtPositionA(s32 fxId, Vec *pos, f32 maxDistance, s32 unused);
 
 void PlaySfxAtPositionB(s32 fxId, Vec *pos, f32 maxDistance);
 void TickPositionedSoundEmitter(Scene *scene, Actor *actor);

@@ -85,6 +85,9 @@ void PlaySfxAtPositionB(s32 fxId, Vec *pos, f32 maxDistance) {
  * parameter here (not u16) - retail never re-masks it before
  * forwarding to PlaySfxAtPosition's own s32 parameter.
  *
+ * `maxDistance` comes before `unused` because retail's callers load the
+ * float before the int argument; the registers are the same either way.
+ *
  * `extraFloat` is a real, deliberately-loaded argument at every real
  * `bl` call site to this function (ground-truth disasm: `lfs f1,
  * <sda2-offset>(r2)` immediately before the `bl`, never garbage) - this
@@ -96,7 +99,7 @@ void PlaySfxAtPositionB(s32 fxId, Vec *pos, f32 maxDistance) {
  * `fmr f30,f1`, stored to +0x2C of the record it builds). Its exact
  * semantic purpose is unconfirmed.
  */
-void PlaySfxAtPositionA(s32 fxId, Vec *pos, s32 unused, f32 maxDistance) {
+void PlaySfxAtPositionA(s32 fxId, Vec *pos, f32 maxDistance, s32 unused) {
     PlaySfxAtPosition(fxId, pos, 0x7F, maxDistance);
 }
 

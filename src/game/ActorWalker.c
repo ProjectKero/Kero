@@ -361,7 +361,7 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
         AdvanceAnimTimerAndEvaluate(actor, dt);
         if (actor->subtype != 14 && extra->markerSfx != 0xFFFF && extra->animTime >= extra->markerTime) {
             if (extra->modelKind == 0xF || extra->modelKind == 0x10) {
-                PlaySfxAtPositionA(extra->markerSfx, &actor->pos, 0x78, 100.0f);
+                PlaySfxAtPositionA(extra->markerSfx, &actor->pos, 100.0f, 0x78);
             } else {
                 PlaySfxAtPositionB(extra->markerSfx, &actor->pos, 100.0f);
             }
@@ -379,7 +379,7 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
         AdvanceAnimTimerAndEvaluate(actor, dt);
         if (actor->subtype != 14 && extra->markerSfx != 0xFFFF && extra->animTime >= extra->markerTime) {
             if (extra->modelKind == 0xF || extra->modelKind == 0x10) {
-                PlaySfxAtPositionA(extra->markerSfx, &actor->pos, 0x78, 100.0f);
+                PlaySfxAtPositionA(extra->markerSfx, &actor->pos, 100.0f, 0x78);
             } else {
                 PlaySfxAtPositionB(extra->markerSfx, &actor->pos, 100.0f);
             }
