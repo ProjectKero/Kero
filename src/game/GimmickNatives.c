@@ -1180,15 +1180,17 @@ void OpAppendTimedEventLogEntry(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002DEB8
  * @note Size: 0x124
- * @note Match: 89.90% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sets up the bubble tower (InitBubbleTower) from the actors in slots
- * stack[-17..-1], passing slot stack[-15] before slot stack[-16].
+ * stack[-17..-1], passing slot stack[-15] before slot stack[-16]. Only the
+ * first slot goes through ActorInSlot; with the helper on every slot the
+ * loads schedule differently from retail.
  */
 void OpInitBubbleTower(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    InitBubbleTower(g_actorTable[argStack[-0x11] - 1], g_actorTable[argStack[-0xF] - 1], g_actorTable[argStack[-0x10] - 1],
+    InitBubbleTower(ActorInSlot(argStack[-0x11]), g_actorTable[argStack[-0xF] - 1], g_actorTable[argStack[-0x10] - 1],
                 g_actorTable[argStack[-0xE] - 1], g_actorTable[argStack[-0xD] - 1], g_actorTable[argStack[-0xC] - 1],
                 g_actorTable[argStack[-0xB] - 1], g_actorTable[argStack[-0xA] - 1], g_actorTable[argStack[-9] - 1],
                 g_actorTable[argStack[-8] - 1], g_actorTable[argStack[-7] - 1], g_actorTable[argStack[-6] - 1],
