@@ -130,7 +130,7 @@ void SetNumberPopupMode(s32 a, s32 b, f32 c, f32 d) {
 /**
  * @note Address: 0x800529E4
  * @note Size: 0x4EC
- * @note Match: 88.78% (fuzzy)
+ * @note Match: 89.58% (fuzzy)
  *
  * Spawns a number popup (an actor of type 10 whose extra data holds one
  * quad per glyph): `value` as decimal digits, at least `minDigits` of them
@@ -151,6 +151,7 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
     s32 total;
     f32 cursor;
     s32 glyphBase;
+    s32 rest;
 
     actor = AllocActor(0xA, initData, -1);
     actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED);
@@ -190,8 +191,7 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
     }
     digits = minDigits;
     if (minDigits == 0) {
-        s32 rest = value;
-
+        rest = value;
         digits = 0;
         while (rest != 0) {
             digits++;
@@ -215,20 +215,17 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
         glyphBase = 0;
     }
     {
-        s32 rest = value;
-
+        rest = value;
         while (rest != 0) {
             total--;
-            cursor = PlaceNumberPopupGlyph(actor, popup, entry, sizeKind, total, glyphBase + rest % 10, cursor);
-            entry++;
+            cursor = PlaceNumberPopupGlyph(actor, popup, entry++, sizeKind, total, glyphBase + rest % 10, cursor);
             remaining--;
             rest /= 10;
         }
     }
     if (value == 0) {
         total--;
-        cursor = PlaceNumberPopupGlyph(actor, popup, entry, sizeKind, total, glyphBase, cursor);
-        entry++;
+        cursor = PlaceNumberPopupGlyph(actor, popup, entry++, sizeKind, total, glyphBase, cursor);
         remaining--;
     }
     cursor -= (f32) remaining;
