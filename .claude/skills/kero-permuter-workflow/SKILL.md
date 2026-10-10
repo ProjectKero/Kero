@@ -35,6 +35,25 @@ python tools/permuter_run.py tools/permuter_work/<func> -j 16 --best-only --stop
   the permuter's parser can't handle `asm {}`. A single-function `base.c`
   scores in the tens; a whole multi-function file scores in the tens of
   thousands and never improves meaningfully.
+- Build `base.c` from the real source, then reduce it:
+  `permuter_new.py ... --base src/<path>.c`, then
+  `python tools/permuter_reduce.py tools/permuter_work/<func>`.
+  `permuter_new.py` wraps every MWCC `asm {}` block in `PERM_IGNORE(...)`
+  (the parser cannot read them; the real text is spliced back for MWCC).
+  `permuter_reduce.py` turns the unit's other functions into prototypes and
+  wraps the remaining MWCC-only syntax the same way, as
+  `PERM_IGNORE(real) PERM_PRETEND(plain)`: `__declspec(...)`,
+  `AT_ADDRESS(...)` (expanded, since the compiled candidate has no
+  #defines), and statements carrying `__attribute__` (the parser drops
+  attributes when printing, which loses the 16-byte alignment and the
+  realigning prologue). Never preprocess without `__MWERKS__` to get C
+  fallbacks instead: the GX FIFO and other fixed-address registers then
+  compile differently. Check with
+  `python tools/permuter/permuter.py tools/permuter_work/<func> --debug`
+  and compare `./debug_compiled_object.o` against the real `.o` (only `@N`
+  label numbers may differ) before starting a run.
+- Off Windows, pass `--no-genetic` (the vendored `permuter.py` has no
+  `--genetic`) and keep `-j` below the core count.
 - Always launch through `permuter_run.py`, never `permuter.py` directly.
   It adds `--genetic` by default (opt out with `--no-genetic` or an
   explicit `--population-size`), takes a per-directory lock, polls every
