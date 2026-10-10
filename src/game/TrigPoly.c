@@ -56,6 +56,10 @@ __declspec(section ".sdata2") const f32 kArcSinZero = 0.0f;
  * @note Match: 100% (fuzzy)
  *
  * sin(a); the result takes a's sign.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). Its loads and
+ * stores convert through GQR 3, which only psq_l/psq_st can do.
  */
 f32 SinPoly(register f32 a) {
     register f32 ps0, ps2, ps3, ps4;
@@ -116,6 +120,10 @@ f32 SinPoly(register f32 a) {
  * @note Match: 100% (fuzzy)
  *
  * cos(a).
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). Its loads and
+ * stores convert through GQR 3, which only psq_l/psq_st can do.
  */
 f32 CosPoly(register f32 a) {
     register f32 ps0, ps2, ps3, ps4;
@@ -170,6 +178,10 @@ f32 CosPoly(register f32 a) {
  * sin(angle) to *outSin and cos(angle) to *outCos, from one paired-single
  * evaluation of both polynomials. The quadrant (the rounded count, XORed
  * with the sign of `angle`) picks the sign pair from g_sinCosPolyTable.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). Its loads and
+ * stores convert through GQR 3, which only psq_l/psq_st can do.
  */
 void SinCosPoly(register f32 *outSin, register f32 *outCos, register f32 angle) {
     register f32 ps0, ps1, ps2, ps3, ps4, ps5, ps6, ps7;
@@ -236,6 +248,10 @@ void SinCosPoly(register f32 *outSin, register f32 *outCos, register f32 angle) 
  * tan(a) = r + r^3 * Q(r^2) on the reduced angle r. In the odd pi/4
  * slices it returns -1 / that (tan(x + pi/2) = -1 / tan(x)), and it takes
  * the sign of a.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). Its loads and
+ * stores convert through GQR 3, which only psq_l/psq_st can do.
  */
 f32 TanPoly(register f32 a) {
     register f32 ps0, ps2, ps3, ps4, ps5, ps6;
@@ -307,6 +323,9 @@ f32 TanPoly(register f32 a) {
  *
  * atan(x) = r + r^3 * Q(r^2) with r = |x|, or pi/2 minus that on 1/|x|
  * when |x| > 1; the result takes x's sign.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 f32 ArcTanPoly(register f32 x) {
     register f32 ps0, ps2, ps3, ps4, ps5, ps6, ps7;
@@ -423,6 +442,10 @@ f32 Atan2Poly(f32 y, f32 x) {
  * with x's sign, the square root from ps_rsqrte and one Newton-Raphson
  * step. coeffs3 is the fourth coefficient pair, kept apart from the
  * constants reusing its register.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). It takes the
+ * ps_rsqrte estimate.
  */
 f32 ArcSinPoly(register f32 x) {
     register f32 coeffs3, ps0, ps2, ps3, ps4, ps5, ps6, ps7, ps8, ps9;

@@ -264,6 +264,9 @@ BOOL SetSceneCameraLookAt(SceneCamera *camera, Vec *eye, Vec *target, Vec *up) {
  * {x,y} pair plus a single-element {z,1.0} pair, and `planes[i]` as
  * {nx,ny} + {nz,d} pairs, with the implicit 1.0 multiplying against
  * `d` to fold the plane's constant term into the dot product.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 s32 ComputePointPlaneOutcode(f32 *point, s32 planeCount, Plane *planes) {
     s32 bit;

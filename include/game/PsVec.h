@@ -21,7 +21,13 @@
  * on register variables, so MWCC allocates their registers freely and
  * schedules them together with the surrounding code, as retail's inlined
  * math is. Elsewhere they call the SDK's portable C_VEC* functions (e.g.
- * libPorpoise's), or plain C where the SDK has no equivalent. */
+ * libPorpoise's), or plain C where the SDK has no equivalent.
+ *
+ * Asm is the only form that matches: MWCC has no C form for paired-single
+ * instructions (it has no paired-single intrinsics and never emits them
+ * from C), the quantized loads and stores through non-default GQRs exist
+ * only as psq_l/psq_st, and the GQRs themselves (SetGQR6, SetGQR7) are
+ * special-purpose registers that only mtspr can write. */
 
 /* A pair of floats in one paired-single register (ps0, ps1). */
 #ifdef __MWERKS__

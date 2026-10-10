@@ -400,6 +400,10 @@ s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos) {
  * The degrees-to-radians factor is a C register variable holding the
  * literal, so it shares SetTinyTeeLaunchSpread's pool slot and the
  * compiler schedules its load (and the coefficient address) as retail did.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). It takes the
+ * ps_rsqrte estimate.
  */
 void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 targetZ, register f32 value, register f32 angleDeg) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;

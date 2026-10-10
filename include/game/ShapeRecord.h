@@ -112,7 +112,9 @@ typedef struct ShapeRecord {
 } ShapeRecord;
 
 /* Sets GQR6 to the quantization of a skinned vertex's normal: s16 with 14
- * fraction bits. */
+ * fraction bits.
+ * Asm: it writes a GQR (GQR6), a special-purpose register that C cannot
+ * reach. */
 static inline void SetShapeNormalGQR(void) {
 #ifdef __MWERKS__ // clang-format off
     register u32 gqr = 0x0E070E07;

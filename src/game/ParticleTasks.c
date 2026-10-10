@@ -224,6 +224,9 @@ void ResolveTaskManagerTexture(void *ctx, s32 slot) {
  * The bounds fold is paired-single min/max (ps_sel), which has no C
  * spelling; it is one asm block on the loop's register variables, as in
  * SkinShapePrimitive.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 s32 StepParticleTask(ParticleTask *task, f32 dt) {
     register Actor *bounds;

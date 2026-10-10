@@ -32,6 +32,9 @@
  * function only ever reads r3-r5; the site's other 2 "args" were just
  * m2c overcounting nearby-live registers, same class of bug documented
  * elsewhere in this project for GXSetViewport).
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 void TransformPoint(register void *dst, register void *pt, register void *mtx) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5;
@@ -78,6 +81,9 @@ void TransformPoint(register void *dst, register void *pt, register void *mtx) {
  * game/TransformAndNormalizeVectors.c/game/TransformPoint.c/
  * game/RotatePoint.c. Real name/param types unconfirmed beyond the
  * disasm-confirmed (mtx, dst, src, count) shape.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 void RotateVectors(register void *mtx, register void *dst, register void *src, register s32 count) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9;
@@ -131,6 +137,10 @@ void RotateVectors(register void *mtx, register void *dst, register void *src, r
  * to re-normalize 3 in-place vectors after building a rotation matrix.
  * Real name/param types otherwise unconfirmed beyond the disasm-
  * confirmed (mtx, dst, src, count) shape.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). It takes the
+ * ps_rsqrte estimate.
  */
 void TransformAndNormalizeVectors(register void *mtx, register void *dst, register void *src, register s32 count) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11, ps_12, ps_13, ps_c;
@@ -201,6 +211,9 @@ void TransformAndNormalizeVectors(register void *mtx, register void *dst, regist
  * 5 all already landed and already declared this exact signature as an
  * extern). A generic "transform N points by a 4x4 matrix" utility reused
  * throughout collision/culling/rendering code - real name unconfirmed.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 void TransformPoints(register void *mtx, register void *dst, register void *src, register s32 count) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11;

@@ -26,6 +26,9 @@
  * game/RandomAndFloatSplitUtils.c's own ScaleVec4 (a sibling scale-
  * only variant landed earlier this session). No real caller
  * independently confirmed.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 void AddScaledVec4(register f32 *dest4, register f32 *src4, register f32 scale) {
 #ifdef __MWERKS__ // clang-format off
@@ -60,6 +63,9 @@ void AddScaledVec4(register f32 *dest4, register f32 *src4, register f32 scale) 
  * Real paired-single RGBA lerp: `out4 = in4 + (end4 - in4) * t`, computed
  * as 2 lots of `ps_sub`/`ps_madds0` (each paired-single op covers 2
  * floats, 4 floats total). `t` is a genuine 4th argument passed in `f1`.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 void LerpScreenFadeOverlay(register f32 *out4, register f32 *in4, register f32 *end4, register f32 t) {
 #ifdef __MWERKS__ // clang-format off
@@ -94,6 +100,9 @@ void LerpScreenFadeOverlay(register f32 *out4, register f32 *in4, register f32 *
  * Component-wise multiplies a 4-float vector (2 paired-single pairs)
  * into `dst` in place: `dst[0..3] *= other[0..3]`. Real Gekko
  * paired-single SIMD, hand-transcribed directly from disasm.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 void MulVec4InPlace(register f32 *dst, register const f32 *other) {
 #ifdef __MWERKS__ // clang-format off
@@ -133,6 +142,10 @@ void MulVec4InPlace(register f32 *dst, register const f32 *other) {
  * "delta + distance helper" cluster (cases 10/13/16/28) - previously
  * misattributed there to `fn_801410a0` (no other real caller
  * project-wide).
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). It takes the
+ * ps_rsqrte estimate.
  */
 f32 ComputeDistance3D(register f32 *delta) {
 #ifdef __MWERKS__ // clang-format off
@@ -195,6 +208,10 @@ f32 ComputeDistance3D(register f32 *delta) {
  * misattributed there to `fn_80141060` (no other real caller
  * project-wide), a pure m2c misattribution fixed in an earlier pass;
  * this pass supplies the real body for the correctly-identified callee.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). It takes the
+ * ps_rsqrte estimate.
  */
 f32 ComputeXZDistance(register f32 *delta) {
 #ifdef __MWERKS__ // clang-format off
@@ -238,6 +255,10 @@ f32 ComputeXZDistance(register f32 *delta) {
  * `1 / sqrt(delta[0]^2 + delta[2]^2)` - the reciprocal of the
  * horizontal/XZ-plane distance (`delta[1]`/y is never read). Real
  * Gekko paired-single SIMD, hand-transcribed directly from disasm.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). It takes the
+ * ps_rsqrte estimate.
  */
 f32 ComputeXZInverseDistance(register f32 *delta) {
 #ifdef __MWERKS__ // clang-format off

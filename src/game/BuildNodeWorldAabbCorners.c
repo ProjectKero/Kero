@@ -44,6 +44,9 @@
  * NonMatching first pass: both branches' control flow and every field
  * offset confirmed via full instruction cross-check against ground-truth
  * disasm; not yet chased to byte parity.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 void BuildNodeWorldAabbCorners(register void *out, register void *node, register void *scratch) {
     Actor *n = (Actor *) node;

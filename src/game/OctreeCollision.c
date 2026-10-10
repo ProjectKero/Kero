@@ -713,6 +713,9 @@ Plane *FindNearestFaceInLeaves(OctreeRoot *root, OctreeNode *leaves, void *point
  *
  * Sets GQR6, then culls the octree. The asm block names r7 for the scratch
  * value, as retail does.
+ *
+ * Asm: it writes a GQR (GQR6), a special-purpose register that C cannot
+ * reach.
  */
 void SetGqr6AndCullOctree(OctreeRoot *root, s32 planeCount, Plane *planes, IndexedElementArray *out) {
     asm {

@@ -21,7 +21,10 @@
 #include <float.h>
 
 /* Stores `value` into `*out` as an s16 with 10 fraction bits, through the
- * GQR6 format GenerateDomeConeMesh programs (OSFastCast.h's technique). */
+ * GQR6 format GenerateDomeConeMesh programs (OSFastCast.h's technique).
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). Its loads and
+ * stores convert through GQR 6, which only psq_l/psq_st can do. */
 static inline void StoreTexCoord(register f32 value, register s16 *out) {
     asm { psq_st value, 0(out), 1, 6 }
 }
@@ -261,6 +264,9 @@ void SetSkyDomeVisible(SkyDome *dome, BOOL visible) {
  * `idx` taken at the start of the ring; both advance together.
  *
  * NonMatching: register numbering only.
+ *
+ * Asm: it writes a GQR (GQR6), a special-purpose register that C cannot
+ * reach.
  */
 BOOL GenerateDomeConeMesh(SkyDome *dome) {
     u16 *idx;

@@ -76,6 +76,9 @@ f32 g_markerDecalCorners[20] = {
  * literal copy of the real instructions. Matches once the vertex list is
  * re-read through `ctx->vertices` and the count bumped in place, as
  * retail does.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 s32 ProjectActorDecal(void *arg0, void *arg1, f32 farg0) {
     OctreeRoot *a0 = (OctreeRoot *) arg0;

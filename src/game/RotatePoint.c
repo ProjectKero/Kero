@@ -25,6 +25,9 @@
  * 0x8014038C-0x80140570 as game/TransformPoints.c/
  * game/TransformAndNormalizeVectors.c/game/RotateVectors.c/
  * game/TransformPoint.c.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 void RotatePoint(register void *dst, register void *src, register void *mtx) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5;

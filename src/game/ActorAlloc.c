@@ -313,6 +313,10 @@ void ReleasePoolNodeFromScene(s32 arg0) {
  * which moves only ps0 and would drop the y lanes. The loop is written out
  * once per vertex layout, as in retail. Other compilers take the scalar
  * version below.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). Its loads and
+ * stores convert through GQR 6, which only psq_l/psq_st can do.
  */
 #ifdef __MWERKS__ // clang-format off
 void *BlendShapePrimitiveVertices(register void *dst, register ShapePrimitive *from, register ShapePrimitive *to,

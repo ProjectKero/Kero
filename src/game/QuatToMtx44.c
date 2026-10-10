@@ -20,6 +20,9 @@
  * cos(angle / 2)}. Returns dst.
  * The paired-single tail is hand-written: as a PsVec inline, MWCC keeps
  * the sine and cosine in saved registers.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 Quaternion *AxisAngleToQuat(register Quaternion *dst, register AxisAngle *axisAngle) {
     f32 sinHalf;

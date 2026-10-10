@@ -27,6 +27,9 @@
  * memory), not derived - `register f32 ps_N` locals let MWCC's own
  * allocator pick the physical f-regs, matching the project's existing
  * asm-block idiom (dolphin/gx/GXTransform.c).
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 void TransposeMtx44(register Mtx44 dst, register void *src) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9;

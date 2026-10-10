@@ -23,6 +23,9 @@
  * when building its world-to-local transform) and game/
  * UpdateBottleCapGallery.c. Hand-transcribed as a real asm island,
  * same convention as ScaleMtx44Rows3 above.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 void ScaleMtx44ByAxisVec(register void *outMtx, register void *scale) {
 #ifdef __MWERKS__ // clang-format off
@@ -73,6 +76,9 @@ void ScaleMtx44ByAxisVec(register void *outMtx, register void *scale) {
  * Was previously unclaimed; called by game/BuildNodeWorldToLocalMtx.c's
  * own 3 functions whenever a Actor's own
  * ACTOR_FLAG_SCALED bit is set.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 void ScaleMtx44Rows3(register void *outMtx, register void *scale) {
 #ifdef __MWERKS__ // clang-format off

@@ -22,6 +22,9 @@ const f32 g_zeroFloat;
  * different instruction pattern); this is a distinct game-specific
  * Mtx44 writer. Real Gekko paired-single SIMD, hand-transcribed
  * directly from disasm.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 void Mtx44Identity(register Mtx44 dst) {
     register f32 ps_0, ps_1, ps_2;

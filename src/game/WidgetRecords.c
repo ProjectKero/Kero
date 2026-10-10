@@ -997,6 +997,10 @@ void DrawWidgetGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u
  *
  * NonMatching: the scratch registers of the glyph's advance/u/v
  * computation differ (r0/r3/r4 assignment).
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). Its loads and
+ * stores convert through GQR 2, which only psq_l/psq_st can do.
  */
 void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
     GlyphQuadCursor cursor;

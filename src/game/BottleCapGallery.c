@@ -690,7 +690,9 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
  * - see kero_ps_math_asm_blocks memory); `register f32` locals let
  * MWCC's own allocator pick the physical f-regs, matching this project's
  * established asm-block idiom.
- */
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). It takes the
+ * ps_rsqrte estimate. */
 static f32 RsqrtNewtonRaphson3(register f32 x) {
     register f32 y0, y1, coef;
     register const f32 *pNRCoef = kRsqrtNRCoeffs;

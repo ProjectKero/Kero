@@ -184,6 +184,10 @@ void PoseActorSkeleton(Actor *node, BOOL skipRootAdjust) {
  *
  * The paired-single arithmetic has no C spelling; each loop body is one
  * asm block on the loop's register variables.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). Its loads and
+ * stores convert through GQR 6, which only psq_l/psq_st can do.
  */
 ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData *slot, ShapePrimitive *prim, Vec *bounds) {
     register u16 *stream;
@@ -327,6 +331,10 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
  *
  * The weighted paired-single sum has no C spelling; it is one asm block on
  * the loop's register variables.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). Its loads and
+ * stores convert through GQR 6, which only psq_l/psq_st can do.
  */
 s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOOL skipRootAdjust) {
     RenderSlotExtraData *slot = actor->extraData;

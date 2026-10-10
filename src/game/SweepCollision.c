@@ -1332,6 +1332,9 @@ s32 TestPointWithinScaledRadiusOfAabb(Actor *a1, Vec *b, Mtx44 c) {
  * point goes to `hit` when that is not NULL. Retail's asm is one block per
  * constant that is read after a branch, to keep MWCC from hoisting a later
  * constant's address across an earlier branch - keep them separate.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *delta, register Vec *hit) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
@@ -2426,7 +2429,9 @@ void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, void *self, vo
     }
 }
 
-/* point.xz = candXZ + delta.xz * scale (point.y left untouched) */
+/* point.xz = candXZ + delta.xz * scale (point.y left untouched)
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). */
 static void ApplyPushXZ(register void *point, register void *delta, register f32 scale, register void *candXZ) {
     register f32 py;
 #ifdef __MWERKS__ // clang-format off
@@ -2449,7 +2454,9 @@ static void ApplyPushXZ(register void *point, register void *delta, register f32
 
 /* delta = a - b (paired-single, x/y then z/pad - same idiom as
  * ComputeVec4Delta in game/fn_80025F50.c). Caller passes a
- * pre-offset pointer for `b` so both reads line up at +0/+8. */
+ * pre-offset pointer for `b` so both reads line up at +0/+8.
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). */
 static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b) {
 #ifdef __MWERKS__ // clang-format off
     ASM {

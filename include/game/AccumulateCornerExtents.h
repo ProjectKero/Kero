@@ -14,7 +14,9 @@
  * minimum `pMin` and maximum `pMax` (each a Vec the caller seeds), a pair
  * of lanes at a time with the ps_sub / ps_sel idiom. The odd 3-float stride
  * against the 2-wide pairs means each value is visited twice, which min/max
- * tolerates. */
+ * tolerates.
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). */
 PSVEC_INLINE void AccumulateCornerExtents(register f32 *pCorners, register f32 *pMin, register f32 *pMax) {
     register s32 loopCount = 2;
     register f32 ps_7, ps_6, ps_5, ps_4, ps_3, ps_2, ps_1, ps_0;

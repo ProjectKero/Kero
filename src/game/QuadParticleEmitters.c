@@ -383,6 +383,9 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
  * direction, alpha, size, gravity pull and angle advance by their rates and,
  * for table 3, the animation frame moves on. The task's bounds are grown to
  * hold each particle. Returns how many were stepped.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
     register Actor *bounds;

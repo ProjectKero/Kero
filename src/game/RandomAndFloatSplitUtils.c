@@ -243,6 +243,9 @@ f32 MTRandomFloat(void) {
  * contiguous right before this file's own MTRandomFloat; sole real
  * caller (fn_80052168, itself still fully unclaimed) not yet
  * independently landed.
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 void ScaleVec4(register f32 *dest, register f32 *src, register f32 scale) {
 #ifdef __MWERKS__ // clang-format off

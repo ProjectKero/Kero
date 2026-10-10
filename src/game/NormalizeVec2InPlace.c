@@ -21,6 +21,9 @@ const f32 kNormalizeVec2Epsilon = 1e-7f;
  * for i=0..2 (a real Vec3, not 4 floats - the `+0x8` loads/stores use
  * quantized-load "single" mode, loading/storing only one real float each
  * with a hardware-supplied dummy `1.0` in the unused paired lane).
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C).
  */
 void LerpVec3(void *dest, void *a, void *b, f32 t) {
     register void *d = dest;
@@ -58,6 +61,10 @@ void LerpVec3(void *dest, void *a, void *b, f32 t) {
  * before this file's own LerpVec3; sole real caller at 0x80137648,
  * itself still fully unclaimed. Real Gekko paired-single SIMD, hand-
  * transcribed directly from disasm (m2c cannot decode any of it).
+ *
+ * Asm: MWCC has no C form for paired-single instructions (it has no
+ * paired-single intrinsics and never emits them from C). It takes the
+ * ps_rsqrte estimate.
  */
 void NormalizeVec2InPlace(register f32 *v) {
     register f32 ps0, ps1, ps2, ps3, ps4, ps5;
