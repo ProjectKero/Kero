@@ -1,7 +1,6 @@
 #include <math.h>
 
-// Ported from pikmin2's src/Dolphin/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_copysign.c
-// (fdlibm, Sun Microsystems). Needed by ldexp (see ldexp.c).
+// fdlibm s_copysign.c (Sun Microsystems). Needed by ldexp (see ldexp.c).
 //
 // copysign(f64 x, f64 y)
 // copysign(x,y) returns a value with the magnitude of x and

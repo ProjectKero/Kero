@@ -319,8 +319,7 @@ lab1:
  * @note Size: 0xCC
  * @note Match: 100% (fuzzy)
  *
- * Real verbatim MSL/Dolphin SDK runtime helper, ported directly from
- * pikmin2's src/Dolphin/Runtime/runtime.c.
+ * MSL/Dolphin SDK runtime helper.
  */
 ASM void __cvt_dbl_usll(void) {
 #ifdef __MWERKS__ // clang-format off

@@ -4,8 +4,7 @@
 #include <dolphin/hw_regs.h>
 #include "OdemuExi2/DebuggerDriver.h"
 
-/* The TRK/MW debugger's EXI2 driver, one translation unit (same SDK build as
- * pikmin2's src/Dolphin/OdemuExi2/DebuggerDriver.c). MWCC emits this unit's
+/* The TRK/MW debugger's EXI2 driver, one translation unit. MWCC emits this unit's
  * functions in reverse definition order: DBGEXIImm is defined first and
  * sits last at 0x800FF1D8; DBClose is defined last and sits at 0x800FE9F0.
  * DBGReadStatus is the out-of-line dont_inline wrapper around the inline

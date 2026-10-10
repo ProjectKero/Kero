@@ -11,9 +11,8 @@
 #include "game/RenderPipeline.h"
 
 
-/* CARDInit: real Dolphin SDK function (dolphin/card/CARDBios.c), confirmed
- * via disasm cross-check against pikmin2's real CARDInit (structurally
- * identical call sequence: the __CARDBlock[0/1].diskID guard, then
+/* CARDInit: Dolphin SDK function (dolphin/card/CARDBios.c); the call
+ * sequence is the __CARDBlock[0/1].diskID guard, then
  * OSRegisterVersion/DSPInit/OSInitAlarm, a for(channel<2) loop calling
  * OSInitThreadQueue+OSCreateAlarm per card slot at the same struct offsets
  * 0x8c/0xe0, then __CARDSetDiskID(OSPhysicalToCached(0)), then

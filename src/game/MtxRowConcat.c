@@ -17,8 +17,7 @@
  * paired-single rows) is combined with each row of `rowSrc` (r4, read 4
  * floats per output row) via the standard row-vector*matrix
  * multiply-accumulate idiom (ps_muls0/ps_madds0/ps_madds1), writing 4
- * output rows to `dst` (r3). NOT the SDK's own PSMTXConcat (checked
- * against pikmin2's real src/Dolphin/mtx/mtx.c - that one operates on
+ * output rows to `dst` (r3). NOT the SDK's own PSMTXConcat (that one operates on
  * 3x4 Mtx (0x30 bytes) with an interleaved/scheduled instruction order
  * and a `Unit01` constant; this one is unscheduled/sequential and
  * operates on 4x4 (0x40-byte) matrices, e.g. Mtx44) - likely a

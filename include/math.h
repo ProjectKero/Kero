@@ -7,7 +7,7 @@
 #define NAN       (*(float*) __float_nan)
 #define HUGE_VALF (*(float*) __float_huge)
 
-// Trimmed down from pikmin2's stl/fdlibm.h + PowerPC_EABI_Support/MSL_C/MSL_Common/math_api.h.
+// Trimmed down from MSL's fdlibm.h and math_api.h.
 // Only what ansi_fp.c/printf.c actually need is declared here - GameCube/Broadway
 // is big-endian, so the fdlibm __HI/__LO macros only need the big-endian half.
 #define __HI(x)  (*(int*) &(x))
@@ -18,7 +18,7 @@
 #define SIGNBIT(x) ((int) (__HI(x) & 0x80000000))
 
 // int __fpclassifyd(f64): fdlibm-style classification (1=NaN, 2=Inf, 3=zero,
-// 4=normal, 5=subnormal), from pikmin2's math_api.h.
+// 4=normal, 5=subnormal).
 static inline int __fpclassifyd(double x)
 {
     switch (__HI(x) & 0x7ff00000) {
@@ -49,8 +49,7 @@ static inline float floorf(float x) { return floor(x); }
 
 #define PI 3.1415927f
 
-/* real MWCC PowerPC intrinsic (reciprocal sqrt estimate), confirmed via
- * pikmin2's own include/stl/math.h declaration `f64 __frsqrte(f64);` */
+/* MWCC PowerPC intrinsic (reciprocal sqrt estimate) */
 extern f64 __frsqrte(f64);
 
 /* MSL's inline sqrtf: three Newton-Raphson refinements of __frsqrte. */
@@ -95,8 +94,7 @@ static inline float fmodf(float x, float y) { return fmod(x, y); }
 double cos(double x);
 f32 cosf(f32 x);
 
-/* real MWCC PowerPC intrinsic (fabs.d), confirmed via pikmin2's own
- * include/stl/math.h declaration `f64 __fabs(f64);`. */
+/* MWCC PowerPC intrinsic (fabs.d) */
 extern f64 __fabs(f64);
 #define fabs(x) __fabs(x)
 

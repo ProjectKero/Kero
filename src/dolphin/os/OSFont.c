@@ -127,10 +127,8 @@ u16 ZenkakuToCode[1224] = {
     0x0314, 0x0315, 0x0316, 0x0317, 0x0318, 0x0319, 0x031A, 0x031B, 0x0000, 0x0000, 0x0000, 0x0000,
 };
 
-/* Real verbatim port of pikmin2's own dolphin/os/OSFont.c
- * IsSjisTrailByte - no standalone address of its own (fully inlined
- * into GetFontCode by -inline auto, same "static helper with no real
- * address" class as dolphin/dvd/dvdlow.c's own SetTimeoutAlarm). */
+/* IsSjisTrailByte has no standalone address of its own (fully inlined into
+ * GetFontCode by -inline auto, like dolphin/dvd/dvdlow.c's SetTimeoutAlarm). */
 static BOOL IsSjisTrailByte(u8 letter) {
     return letter >= 0x40 && letter <= 0xFC && letter != 0x7F;
 }
@@ -140,11 +138,8 @@ static BOOL IsSjisTrailByte(u8 letter) {
  * @note Size: 0x19C
  * @note Match: 100% (fuzzy)
  *
- * Real verbatim port of pikmin2's own dolphin/os/OSFont.c GetFontCode -
- * maps a raw character code to its real position in the font sheet,
- * via OSGetFontEncode's own real SJIS/ANSI switch. Not static (unlike
- * pikmin2's own source) - OSLoadFont/OSGetFontTexel
- * reference it by name too.
+ * Maps a raw character code to its real position in the font sheet, via
+ * OSGetFontEncode's own SJIS/ANSI switch.
  */
 static int GetFontCode(u16 code) {
     int preCode;
@@ -198,10 +193,8 @@ static int GetFontCode(u16 code) {
  * @note Size: 0x174
  * @note Match: 100% (fuzzy)
  *
- * Real verbatim port of pikmin2's own dolphin/os/OSFont.c Decode - a
- * real LZ-style decompressor for the font sheet data (mask-bit-driven
- * literal-vs-back-reference chunk stream). Not static (unlike
- * pikmin2's own source). The link-length computation (`count`) needs
+ * An LZ-style decompressor for the font sheet data (mask-bit-driven
+ * literal-vs-back-reference chunk stream). The link-length computation (`count`) needs
  * a genuinely separate temp local (computed in each if/else branch,
  * then assigned to `count` once after) rather than assigning `count`
  * directly in each branch - required to match retail's register
@@ -265,7 +258,7 @@ static void Decode(u8 *src, u8 *dst) {
 
 
 
-/* pikmin2's function-static `fontEncode`. 0xFFFF means not yet computed. */
+/* OSGetFontEncode's cached result. 0xFFFF means not yet computed. */
 static u16 g_fontEncode = 0xFFFF;
 
 /**
@@ -273,13 +266,11 @@ static u16 g_fontEncode = 0xFFFF;
  * @note Size: 0x58
  * @note Match: 100% (fuzzy)
  *
- * Real verbatim port of pikmin2's own dolphin/os/OSFont.c
- * OSGetFontEncode (same exact size). Caches the result in a real
- * static local (g_fontEncode, initialized to 0xFFFF so the first real
+ * Caches the result in g_fontEncode (initialized to 0xFFFF so the first
  * call always recomputes) - NTSC consults the VI hardware's own
  * DTV_STAT bit to distinguish SJIS vs ANSI, every other TV mode is
  * unconditionally ANSI. The
- * real switch needs ALL of pikmin2's own case labels written out
+ * switch needs ALL of its case labels written out
  * (VI_PAL/VI_MPAL/VI_DEBUG/VI_DEBUG_PAL/VI_EURGB60 falling through to
  * default), not collapsed to a plain if/else or a 2-case switch -
  * MWCC's switch-lowering shape for the non-NTSC branch depends on the
@@ -310,8 +301,7 @@ u16 OSGetFontEncode(void) {
  * @note Size: 0x8C
  * @note Match: 100% (fuzzy)
  *
- * Real verbatim port of pikmin2's own dolphin/os/OSFont.c ReadROM
- * (same exact size) - reads `len` bytes from the font ROM at `offset`
+ * Reads `len` bytes from the font ROM at `offset`
  * into `string`, chunked to a max of 0x100 bytes per real
  * __OSReadROM call, retrying each chunk until it succeeds.
  */
@@ -337,8 +327,7 @@ static s32 CharsInSheet;
  * @note Address: N/A
  * @note Size: 0x38
  *
- * Real verbatim port of pikmin2's own dolphin/os/OSFont.c GetFontSize -
- * the font ROM image starts with a 3-byte "Yay" magic followed by a
+ * The font ROM image starts with a 3-byte "Yay" magic followed by a
  * u32 size field; returns 0 (a real decode failure code, not a "no
  * font" edge case) if the magic doesn't match. Fully inlined into
  * OSLoadFont below by -inline auto (single call site).
@@ -355,8 +344,7 @@ static u32 GetFontSize(u8 *in) {
  * @note Address: N/A
  * @note Size: 0x16C
  *
- * Real verbatim port of pikmin2's own dolphin/os/OSFont.c ReadFont -
- * reads the SJIS or ANSI font ROM image into `img` depending on
+ * Reads the SJIS or ANSI font ROM image into `img` depending on
  * OSGetFontEncode() vs the caller-supplied `encode`, then returns
  * GetFontSize(img). Fully inlined into OSLoadFont below by -inline
  * auto (single call site, always called with fontInfo=NULL and
@@ -380,16 +368,11 @@ static u32 ReadFont(void *img, u16 encode, void *fontInfo) {
  * @note Size: 0x334
  * @note Match: 100.00% (fuzzy)
  *
- * Real verbatim port of pikmin2's own dolphin/os/OSFont.c OSLoadFont
- * (same exact size). Reads the SJIS font ROM image into `temp` (via
+ * Reads the SJIS font ROM image into `temp` (via
  * the inlined ReadFont/GetFontSize helpers above), decompresses it
  * into `fontInfo` (Decode), then - SJIS only
  * - patches 4 texels of the 'T' glyph's texture sheet with a fixed
- * 0x2ABE/0x003D/0x003D/0x003D pattern. Real pikmin2 comment ("what is
- * this even doing") kept verbatim; not otherwise understood, but this
- * project's own established policy (comments_facts_not_process) is to
- * port real retail behavior even when its purpose is opaque, not to
- * paraphrase around it.
+ * 0x2ABE/0x003D/0x003D/0x003D pattern; its purpose is not understood.
  */
 u32 OSLoadFont(OSFontHeader *fontInfo, void *temp) {
     u8 *image;
@@ -437,11 +420,7 @@ u32 OSLoadFont(OSFontHeader *fontInfo, void *temp) {
  * @note Address: N/A
  * @note Size: 0x58
  *
- * Real verbatim port of pikmin2's own dolphin/os/OSFont.c IsSjisLeadByte
- * (marked "UNUSED FUNCTION" there, but genuinely called below - this
- * game's own OSGetFontTexel uses it where pikmin2's identical
- * OSGetFontTexture/OSGetFontWidth call sites apparently got compiled
- * out or never linked). Fully inlined into OSGetFontTexel
+ * Fully inlined into OSGetFontTexel
  * below by -inline auto (single call site).
  */
 static BOOL IsSjisLeadByte(u8 letter) {

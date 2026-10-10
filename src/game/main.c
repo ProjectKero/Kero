@@ -66,8 +66,7 @@ static inline void DrawDiscErrorScreen(s32 code) {
 
 /* actual object is a 0x4328-byte DVD driver state block; only index[1] is
  * touched here (the active DVD_STATE_* code, dolphin/dvd.h) - not a
- * confirmed real SDK global (no match in pikmin2/tww/ac-decomp), so left
- * local rather than moved to dvd.h. */
+ * confirmed SDK global, so left local rather than moved to dvd.h. */
 
 
 /**

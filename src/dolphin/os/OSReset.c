@@ -15,7 +15,7 @@ static u32 bootThisDol;
 
 static void Reset(register s32 resetCode);
 
-/* real SDK name/body, verbatim (projectPiki/pikmin2 src/Dolphin/os/OSReset.c) */
+/* SDK function */
 void OSRegisterResetFunction(OSResetFunctionInfo* info) {
     OSResetFunctionInfo* tmp;
     OSResetFunctionInfo* iter;

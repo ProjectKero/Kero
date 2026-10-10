@@ -2,7 +2,7 @@
 #include <math.h>
 #include <float.h>
 
-// MSL_C ansi_fp.c (the ac-decomp/tww revision; pikmin2's is older). Only the
+// MSL_C ansi_fp.c. Only the
 // decimal<-double (print) direction is linked into Kero - see
 // include/MSL/ansi_fp.h.
 
@@ -247,7 +247,7 @@ void __str2dec(decimal* d, const char* s, short exp)
     }
     d->sig.length = i;
 
-    // NOTE: pikmin2's source has an extra `if (*s > 5) goto round;` line here
+    // NOTE: the stock source has an extra `if (*s > 5) goto round;` line here
     // (between the "<5 return" and the trailing-digit scan) that Kero's
     // retail binary does not - confirmed by disassembling __str2dec directly
     // (build/GKREB2/obj/MSL/ansi_fp.o): after `bltlr` (*s<5 return), it falls
@@ -412,9 +412,8 @@ void __num2dec_internal(decimal* d, double x)
     {
         int exp;
         double frac = frexp(x, &exp);
-        // short, not int/s32 like pikmin2 - confirmed via disasm: retail has
-        // a separate `extsh r29,r3` sign-extension after the subtract, which
-        // int wouldn't need (kero_mwcc_typedef_register_alloc-class quirk).
+        // short, not int/s32: retail has a separate `extsh r29,r3`
+        // sign-extension after the subtract, which int wouldn't need.
         short num_bits_extract = DBL_MANT_DIG - __count_trailing_zero(frac);
         double integer;
         decimal int_d, pow2_d;

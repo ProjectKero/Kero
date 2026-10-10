@@ -2,9 +2,8 @@
 #include <MSL/uart_console_io.h>
 #include "PowerPC_EABI_Support/MetroTRK/trk.h"
 
-/* MSL's UART console writer (ac-decomp's uart_console_io.c). Unlike
- * pikmin2's uart_console_io_gcn.c, this build has no OSGetConsoleType()
- * guard around the body. */
+/* MSL's UART console writer. This build has no OSGetConsoleType() guard
+ * around the body. */
 static inline int __init_uart_console(void);
 
 int __write_console(__file_handle handle, unsigned char* buffer, size_t* count, __idle_proc idle_proc) {

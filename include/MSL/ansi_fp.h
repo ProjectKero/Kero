@@ -1,21 +1,11 @@
 #ifndef _MSL_ANSI_FP
 #define _MSL_ANSI_FP
 
-// Ported from pikmin2's PowerPC_EABI_Support/MSL_C/MSL_Common/ansi_fp.h. Note
-// this is a DIFFERENT MSL cluster than the rest of src/MSL/ - per
-// kero_pikmin2_sdk_match, Kero's own MSL/Runtime.PPCEABI.H links match
-// ac-decomp/tww's compiled sizes, NOT pikmin2's (pikmin2 links an older/
-// different MSL revision there, confirmed via multi-hundred-byte size
-// divergences including __two_exp and __num2dec_internal, both declared
-// below) - do not cite that memory as confirmation for this file. The
-// `decimal`/`decform` struct layouts ARE independently verified: they're
-// the exact types double2hex/float2str (src/MSL/printf.c, TRUE 100%) pass
-// to __num2dec, and that call site's own real argument marshaling matches
-// retail byte-for-byte. The other 5 prototypes below (__ull2dec/__timesdec/
-// __str2dec/__two_exp/__num2dec_internal) are NOT independently verified -
-// nothing currently landed in Kero calls them; treat them as speculative
-// forward declarations only, and check ac-decomp/tww first (not pikmin2)
-// once one of them is actually being decompiled.
+// MSL_C ansi_fp.h. The `decimal`/`decform` struct layouts are the exact types
+// double2hex/float2str (src/MSL/printf.c) pass to __num2dec, and that call site's
+// argument marshaling matches retail. The other 5 prototypes below (__ull2dec/
+// __timesdec/__str2dec/__two_exp/__num2dec_internal) are forward declarations
+// only: nothing currently landed in Kero calls them.
 // Only the subset actually linked into Kero's retail binary is declared here:
 // __equals_dec/__less_dec/__minus_dec/__dec2num (the decimal->double direction,
 // used by strtod/atof) have no address anywhere near this cluster in Kero's

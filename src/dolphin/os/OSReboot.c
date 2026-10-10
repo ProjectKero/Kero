@@ -12,33 +12,27 @@
 #endif
 
 
-/* real SDK value, verbatim (pikmin2 include/Dolphin/OS/OSBootInfo.h) */
+/* SDK value */
 #define OS_BOOTROM_ADDR 0x81300000
 
-/* The OS-side "reboot in progress" latch - real SDK addresses,
- * verbatim (projectPiki/pikmin2 src/Dolphin/os/OSReboot.c). OS_REBOOT_BOOL is
- * a real u8 (confirmed via disasm - stb at 0x800d43fc, not a guess). */
+/* The OS-side "reboot in progress" latch - SDK addresses.
+ * OS_REBOOT_BOOL is a u8 (stb at 0x800d43fc). */
 extern u32 OS_RESET_CODE AT_ADDRESS(0x800030F0);
 extern u8 OS_REBOOT_BOOL AT_ADDRESS(0x800030E2);
 
-/* Real SDK dependency confirmed (real name + address cross-referenced
- * against pikmin2's literal source, via disasm of this function's own call
- * site) but not independently landed yet - DVDCancelStreamAsync has real
- * branching logic of its own, out of scope for landing __OSReboot itself,
- * see kero_pikmin2_port_worklist memory for the tracked worklist entries.
- * DVDResume, DVDCheckDisk, and __DVDPrepareResetAsync are landed (dvd_1.c,
+/* DVDCancelStreamAsync has real branching logic of its own and is not landed
+ * yet. DVDResume, DVDCheckDisk, and __DVDPrepareResetAsync are landed (dvd_1.c,
  * dvd_10.c) and called by their real names below via dolphin/dvd.h. */
 
 /* Landed this pass as tiny dependencies (their own files, see
  * dolphin/ai/ai_800DFA50.c / ai_800DFA7C.c / game/sweep/sweep_800DAE88.c). */
-extern BOOL __OSIsGcam; /* pikmin2's real type (include/Dolphin/OS/OSReset.h); OS.c's own local extern for this same global uses u32 instead, but that produces the wrong (signed) cmpwi here vs real's cmplwi - confirmed via rebuild+diff, not guessed */
+extern BOOL __OSIsGcam; /* OS.c's own local extern for this global uses u32, which produces a signed cmpwi here where retail has cmplwi */
 
 static void* SaveStart = NULL;
 static void* SaveEnd   = NULL;
 static BOOL Prepared;
 
-/* Struct for Apploader header (size 0x20), real SDK layout, verbatim
- * (pikmin2 src/Dolphin/os/OSReboot.c). */
+/* Apploader header (size 0x20), SDK layout. */
 typedef struct ApploaderHeader {
     char date[16];  /* _00 */
     u32 entry;      /* _10 */
@@ -77,9 +71,8 @@ static void Callback(void)
 }
 
 /**
- * @note Address: N/A (inlined at every wait-loop call site below - matches
- * pikmin2's own "Address: N/A" annotation for this function; confirmed via
- * disasm, the loop bodies are full duplicated expansions, not real calls)
+ * @note Address: N/A (inlined at every wait-loop call site below; the loop
+ * bodies are full duplicated expansions, not real calls)
  * @note Size: 0xD8
  */
 void ReadApploader(OSTime time1)
@@ -90,8 +83,7 @@ void ReadApploader(OSTime time1)
 }
 
 /**
- * @note Address: N/A (inlined at its single call site below - matches
- * pikmin2's own "Address: N/A" annotation; confirmed via disasm, the
+ * @note Address: N/A (inlined at its single call site below; the
  * DVDGetCurrentDiskID()->streaming check is inlined directly)
  * @note Size: 0x38
  */

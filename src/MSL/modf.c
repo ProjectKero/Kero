@@ -1,7 +1,6 @@
 #include <math.h>
 
-// Ported from pikmin2's src/Dolphin/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_modf.c
-// (fdlibm, Sun Microsystems). Needed by __num2dec_internal (see ansi_fp.c).
+// fdlibm s_modf.c (Sun Microsystems). Needed by __num2dec_internal (see ansi_fp.c).
 //
 // modf(f64 x, f64 *iptr)
 // return fraction part of x, and return x's integral part in *iptr.

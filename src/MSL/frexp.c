@@ -1,7 +1,6 @@
 #include <math.h>
 
-// Ported from pikmin2's src/Dolphin/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_frexp.c
-// (fdlibm, Sun Microsystems). Needed by __num2dec_internal (see ansi_fp.c).
+// fdlibm s_frexp.c (Sun Microsystems). Needed by __num2dec_internal (see ansi_fp.c).
 //
 // for non-zero x
 //   x = frexp(arg,&exp);

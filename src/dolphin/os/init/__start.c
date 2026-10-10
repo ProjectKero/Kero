@@ -17,7 +17,7 @@
 SECTION_INIT extern char _SDA_BASE_[];
 SECTION_INIT extern char _SDA2_BASE_[];
 
-/* real SDK global, verbatim (projectPiki/pikmin2 include/Dolphin/__start.h) */
+/* SDK global */
 extern u16 Pad3Button AT_ADDRESS(0x800030E4);
 static u8 Debug_BBA = 0;
 
@@ -29,7 +29,7 @@ extern void __init_user(void);
 SECTION_INIT ASM void __init_registers(void);
 SECTION_INIT void __init_data(void);
 
-/* real SDK name/body, verbatim (pikmin2 __start.c) */
+/* SDK function */
 SECTION_INIT void __check_pad3(void) {
     if ((Pad3Button & 0x0eef) == 0x0eef) {
         OSResetSystem(OS_RESET_RESTART, 0, FALSE);

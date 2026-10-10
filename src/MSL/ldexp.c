@@ -1,7 +1,6 @@
 #include <math.h>
 
-// Ported from pikmin2's src/Dolphin/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_ldexp.c
-// (fdlibm, Sun Microsystems). Needed by __num2dec_internal (see ansi_fp.c).
+// fdlibm s_ldexp.c (Sun Microsystems). Needed by __num2dec_internal (see ansi_fp.c).
 
 static const double two54 = 1.80143985094819840000e+16; /* 0x43500000, 0x00000000 */
 static const double twom54 = 5.55111512312578270212e-17; /* 0x3C900000, 0x00000000 */
