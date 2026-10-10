@@ -20,15 +20,15 @@ def unit_scores(unit):
     if subprocess.run(['ninja', 'build/GKREB2/src/%s.o' % unit], capture_output=True).returncode:
         return None
     out = 'build/GKREB2/_proto_interleave.json'
-    subprocess.run(['build/tools/objdiff-cli', 'diff', '-1', 'build/GKREB2/obj/%s.o' % unit,
+    subprocess.run([os.path.abspath('build/tools/objdiff-cli.exe') if os.path.exists('build/tools/objdiff-cli.exe') else 'build/tools/objdiff-cli', 'diff', '-1', 'build/GKREB2/obj/%s.o' % unit,
                     '-2', 'build/GKREB2/src/%s.o' % unit, '-o', out, '--format', 'json'], capture_output=True)
     d = json.load(open(out))
     return {s['name']: s.get('match_percent') for s in d['right']['symbols']
             if 'match_percent' in s and not s['name'].startswith('@')}
 
 func, header, deffile = sys.argv[1:4]
-files = subprocess.run(['grep','-rl',r'\b%s('%func,'src','include'],capture_output=True,text=True).stdout.split()
-orig = {f: open(f).read() for f in files}
+files = [f.replace('\\','/') for f in subprocess.run(['grep','-rlF','%s('%func,'src','include'],capture_output=True,text=True).stdout.split()]
+orig = {f: open(f,newline='',encoding='latin-1').read() for f in files}
 def split_args(s):
     out=[];d=0;cur=''
     for ch in s:
@@ -59,7 +59,7 @@ for pos in itertools.combinations(range(n),len(ints)):
     perm=[None]*n; ii=iter(ints); ff=iter(flts)
     for k in range(n): perm[k]= next(ii) if k in pos else next(ff)
     if perm==list(range(n)): continue
-    for f in files: open(f,'w').write(rewrite(orig[f],perm))
+    for f in files: open(f,'w',newline='',encoding='latin-1').write(rewrite(orig[f],perm))
     lines=[]
     for u in units:
         cur = unit_scores(u)
@@ -68,4 +68,4 @@ for pos in itertools.combinations(range(n),len(ints)):
             if (base[u] or {}).get(k) != cur.get(k):
                 lines.append('%s %s -> %s' % (k, (base[u] or {}).get(k), cur.get(k)))
     print(perm, ' | '.join(lines) or '(no change)', flush=True)
-for f in files: open(f,'w').write(orig[f])
+for f in files: open(f,'w',newline='',encoding='latin-1').write(orig[f])
