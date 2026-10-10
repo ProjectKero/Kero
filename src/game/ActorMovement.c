@@ -3624,7 +3624,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 97.10% (fuzzy)
+ * @note Match: 98.37% (fuzzy)
  *
  * The movement state that walks the trajectory towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
@@ -3663,12 +3663,12 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
     }
 
     {
-        MotionSweep *track = arg1->sweep;
         Actor *found = FindSolidNodeAlongPathAhead(arg0, arg1, 8);
 
         if (found != NULL) {
             if (found->flags & ACTOR_FLAG_STEPPABLE) {
-                u32 next = track->pathCursor + 8;
+                u32 next = arg1->sweep->pathCursor + 8;
+                MotionSweep *track = arg1->sweep;
                 void *candidate;
                 Vec point;
                 Vec out;
