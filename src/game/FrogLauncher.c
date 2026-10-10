@@ -56,7 +56,7 @@ u8 g_flyFrameCycle[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0 };
 /**
  * @note Address: 0x8004CF58
  * @note Size: 0x2FC
- * @note Match: 97.41% (fuzzy)
+ * @note Match: 97.54% (fuzzy)
  *
  * Sets up the aiming curve on `curve`: makes it an ACTOR_CODE_FROG_LAUNCHER
  * actor, gives it and `landing` their history carriers, puts `landing` a
@@ -73,6 +73,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     Actor *rainbow;
     Actor *targetDecal;
     ShapeRecord *shape;
+    s32 j;
     ShapePrimitive *prim;
     ActorType8Kind12Data *trailExtra;
     Vec offset;
@@ -128,8 +129,8 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     ((ActorType8DecalData *) rainbow->extraData)->next = targetDecal;
     aim->targetDecal = targetDecal;
     AddTextureKeyframe(targetDecal);
-    for (i = 0; i < g_motionTrailBuffer.entryCount2; i++) {
-        g_motionTrailBuffer.trackedKinds[i] = AppendTextureKeyframe(targetDecal, g_motionTrailBuffer.entryKinds2[i], g_motionTrailBuffer.entryTimes2[i], 4);
+    for (j = 0; j < g_motionTrailBuffer.entryCount2; j++) {
+        g_motionTrailBuffer.trackedKinds[j] = AppendTextureKeyframe(targetDecal, g_motionTrailBuffer.entryKinds2[j], g_motionTrailBuffer.entryTimes2[j], 4);
     }
     shape = g_scene->shapeTable->entries[curve->param2].shape;
     prim = &shape->firstPrimitive;

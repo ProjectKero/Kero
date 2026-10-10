@@ -5767,7 +5767,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
 /**
  * @note Address: 0x80011DD0
  * @note Size: 0x34C
- * @note Match: 97.51% (fuzzy)
+ * @note Match: 97.73% (fuzzy)
  *
  * How far along the actor's facing (rot[2]) the ground stays under it, as a
  * fraction of `reach`: the distance runs from its movement kind's distance
@@ -5781,6 +5781,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
 s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, f32 reach) {
     f32 distance;
     s32 found;
+    s32 j;
     f32 step;
     f32 nearest;
     OctreeRoot *root;
@@ -5835,7 +5836,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
         } else {
             found = 0;
             fraction = 0.75f;
-            for (i = 0; i < 3; i++) {
+            for (j = 0; j < 3; j++) {
                 distance = fraction * span;
                 ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], distance, &actor->pos);
                 if (!(FindSurfacesAboveAndBelow(&probe) & 4)) {

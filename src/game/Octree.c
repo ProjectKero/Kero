@@ -376,7 +376,7 @@ void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
 /**
  * @note Address: 0x800A9E1C
  * @note Size: 0x614
- * @note Match: 96.34% (fuzzy)
+ * @note Match: 96.81% (fuzzy)
  *
  * Adds the mesh of `node`'s shape to the one `root` gathers for
  * BuildOctree, creating the build pools on first use. Each primitive's
@@ -403,6 +403,7 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
     u16 triCount;
     u16 quadCount;
     u32 firstVertex;
+    s32 k;
     s32 slot;
     s32 i;
     s32 j;
@@ -507,7 +508,7 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
                 AddVecInPlace(&tri->center, &v2->pos);
                 ScaleVec(&tri->center, &tri->center, 0.33333334f);
             }
-            for (j = 0; j < quadCount; faces += 4, j++) {
+            for (k = 0; k < quadCount; faces += 4, k++) {
                 u16 i3 = faces[3];
                 u16 i2 = faces[2];
                 u16 i1 = faces[1];
@@ -884,7 +885,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 /**
  * @note Address: 0x800A8390
  * @note Size: 0xAD4
- * @note Match: 98.16% (fuzzy)
+ * @note Match: 98.43% (fuzzy)
  *
  * Tries to make `node` a render node over the given faces: its vertex pool
  * is the build vertices they use (in the root's vertexPool, remapped to
@@ -901,6 +902,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                                 OctreeBuildQuad *quads) {
     OctreeBuildQuad *quad = quads;
+    s32 j;
     OctreeBuildTri *tri = tris;
     OctreeVertex *vertices;
     u32 *remap = root->vertexRemap;
@@ -972,7 +974,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
             node->slotTriCount[slot] = faceCount;
 
             node->slotQuads[slot] = (OctreeFace *) root->slotQuadPool->count;
-            for (i = 0, faceCount = 0, quad = quads; i < quadCount; quad++, i++) {
+            for (j = 0, faceCount = 0, quad = quads; j < quadCount; quad++, j++) {
                 if (slot == quad->slot) {
                     u8 *face = PushIndexedElement(root->slotQuadPool);
 

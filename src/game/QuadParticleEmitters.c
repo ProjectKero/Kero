@@ -97,7 +97,7 @@ s32 UpdateEmitterParticles(ParticleEmitter *emitter, f32 dt) {
 /**
  * @note Address: 0x80039784
  * @note Size: 0x430
- * @note Match: 98.85% (fuzzy)
+ * @note Match: 99.21% (fuzzy)
  *
  * The emitter callback of a delayed emitter: counts `delay` down by `dt` and,
  * while it is still above zero, does nothing. After that it steps its live
@@ -110,6 +110,7 @@ s32 UpdateEmitterParticles(ParticleEmitter *emitter, f32 dt) {
  */
 s32 UpdateDelayedEmitter(void *arg0, f32 dt) {
     ParticleEmitter *emitter = (ParticleEmitter *) arg0;
+    s32 j;
     EmitterParticle *p;
     Vec emitVel;
     f32 owed;
@@ -125,7 +126,7 @@ s32 UpdateDelayedEmitter(void *arg0, f32 dt) {
     }
     p = emitter->particles;
     spawn = 0;
-    for (i = spawn; i < emitter->count; i++, p++) {
+    for (j = spawn; j < emitter->count; j++, p++) {
         if (p->age < 0.0f) {
             continue;
         }

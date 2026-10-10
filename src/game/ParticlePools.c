@@ -110,7 +110,7 @@ s32 StepNoisePool(void *arg0, f32 dt) {
 /**
  * @note Address: 0x8003DC4C
  * @note Size: 0x570
- * @note Match: 98.60% (fuzzy)
+ * @note Match: 98.95% (fuzzy)
  *
  * Draw callback of a NoisePool: a triangle strip with a pair of vertices per
  * particle, one on the ground at its position and one `height` above it, each
@@ -128,6 +128,7 @@ s32 StepNoisePool(void *arg0, f32 dt) {
  */
 void DrawNoisePool(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 worldMtx;
+    s32 j;
     AlignedMtx44 spinMtx;
     s16 *row;
     s32 i;
@@ -170,12 +171,12 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
         if (((NoisePool *) item)->mode == 4) {
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (((NoisePool *) item)->active + 1) * 2);
             corner = 0;
-            for (i = 0; i < ((NoisePool *) item)->count; i++) {
-                GXPosition3f32(((NoisePool *) item)->particles[i].pos.x, ((NoisePool *) item)->particles[i].pos.y, ((NoisePool *) item)->particles[i].pos.z);
+            for (j = 0; j < ((NoisePool *) item)->count; j++) {
+                GXPosition3f32(((NoisePool *) item)->particles[j].pos.x, ((NoisePool *) item)->particles[j].pos.y, ((NoisePool *) item)->particles[j].pos.z);
                 GXColor4u8(((NoisePool *) item)->color.r, ((NoisePool *) item)->color.g,
                            ((NoisePool *) item)->color.b, ((NoisePool *) item)->color.a);
                 GXTexCoord2s16(row[corner * 2 + 2], row[corner * 2 + 3]);
-                GXPosition3f32(((NoisePool *) item)->particles[i].pos.x, ((NoisePool *) item)->particles[i].pos.y + ((NoisePool *) item)->particles[i].height, ((NoisePool *) item)->particles[i].pos.z);
+                GXPosition3f32(((NoisePool *) item)->particles[j].pos.x, ((NoisePool *) item)->particles[j].pos.y + ((NoisePool *) item)->particles[j].height, ((NoisePool *) item)->particles[j].pos.z);
                 GXColor4u8(((NoisePool *) item)->color.r, ((NoisePool *) item)->color.g,
                            ((NoisePool *) item)->color.b, ((NoisePool *) item)->color.a);
                 GXTexCoord2s16(row[corner * 2], row[corner * 2 + 1]);
@@ -332,7 +333,7 @@ void BuildNoisePool(Actor *owner, s32 index, void *params) {
 /**
  * @note Address: 0x8003D300
  * @note Size: 0x4C4
- * @note Match: 98.34% (fuzzy)
+ * @note Match: 98.64% (fuzzy)
  *
  * The task callback of a RibbonPool. Every live ribbon ages by `dt` (a ribbon
  * past its lifetime is freed), grows by its length and width rates and has its
@@ -353,6 +354,7 @@ s32 UpdateRibbonPool(void *arg0, f32 dt) {
     s32 spawn;
     s32 i;
     s32 live;
+    s32 j;
     f32 owed;
     f32 age;
 
@@ -413,7 +415,7 @@ s32 UpdateRibbonPool(void *arg0, f32 dt) {
     }
 
     p = particles;
-    for (i = 0; spawn > 0 && i < pool->count; i++, p++) {
+    for (j = 0; spawn > 0 && j < pool->count; j++, p++) {
         f32 invLife;
         f32 azimuth;
         f32 elevationSin;
@@ -934,7 +936,7 @@ s32 StepWavePool(void *arg0, f32 dt) {
 /**
  * @note Address: 0x8003BC88
  * @note Size: 0x580
- * @note Match: 98.62% (fuzzy)
+ * @note Match: 98.96% (fuzzy)
  *
  * Draw callback of a WavePool: a triangle strip with a pair of vertices per
  * particle, one on the ground at its position and one `height` above it, each
@@ -951,6 +953,7 @@ s32 StepWavePool(void *arg0, f32 dt) {
  */
 void DrawWavePool(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 worldMtx;
+    s32 j;
     AlignedMtx44 spinMtx;
     s16 *row;
     s32 i;
@@ -994,12 +997,12 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
         if ((((WavePool *) item)->mode & 7) == 4) {
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (((WavePool *) item)->active + 1) * 2);
             corner = 0;
-            for (i = 0; i < ((WavePool *) item)->count; i++) {
-                GXPosition3f32(((WavePool *) item)->particles[i].pos.x, ((WavePool *) item)->particles[i].pos.y, ((WavePool *) item)->particles[i].pos.z);
+            for (j = 0; j < ((WavePool *) item)->count; j++) {
+                GXPosition3f32(((WavePool *) item)->particles[j].pos.x, ((WavePool *) item)->particles[j].pos.y, ((WavePool *) item)->particles[j].pos.z);
                 GXColor4u8(((WavePool *) item)->color.r, ((WavePool *) item)->color.g,
                            ((WavePool *) item)->color.b, ((WavePool *) item)->color.a);
                 GXTexCoord2s16(row[corner * 2 + 2], row[corner * 2 + 3]);
-                GXPosition3f32(((WavePool *) item)->particles[i].pos.x, ((WavePool *) item)->particles[i].pos.y + ((WavePool *) item)->particles[i].height, ((WavePool *) item)->particles[i].pos.z);
+                GXPosition3f32(((WavePool *) item)->particles[j].pos.x, ((WavePool *) item)->particles[j].pos.y + ((WavePool *) item)->particles[j].height, ((WavePool *) item)->particles[j].pos.z);
                 GXColor4u8(((WavePool *) item)->color.r, ((WavePool *) item)->color.g,
                            ((WavePool *) item)->color.b, ((WavePool *) item)->color.a);
                 GXTexCoord2s16(row[corner * 2], row[corner * 2 + 1]);
