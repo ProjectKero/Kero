@@ -1410,7 +1410,7 @@ void OnLevelPadTick(PadSlot *pad) {
 /**
  * @note Address: 0x8000AC44
  * @note Size: 0xA34
- * @note Match: 99.69% (fuzzy)
+ * @note Match: 99.82% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 1 - Champion mode's real "AIM" phase:
  * the state that resets the throw-power meter and lets the active

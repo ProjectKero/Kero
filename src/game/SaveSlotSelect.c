@@ -222,7 +222,7 @@ static inline void PlaceFloatUvRect(FloatUvRect *dst, FloatUvRect *src, f32 x, f
 /**
  * @note Address: 0x8009DA84
  * @note Size: 0x80
- * @note Match: 97.97% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Loads the save-slot-select screen's own small DVD sub-asset group via
  * LoadDvdAssetEntry(&g_loadTexCatPath, &size) - a "LZ"-tagged blob whose own

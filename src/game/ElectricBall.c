@@ -211,7 +211,7 @@ void LinkRenderSlot(void *ctx, void *link, f32 scale) {
 /**
  * @note Address: 0x80056FC4
  * @note Size: 0x18C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 96.50% (fuzzy)
  *
  * Per-frame update of an electric ball (code 0x18), the crackling ball
  * around the frog; it runs in state 1. Counts its timer up by the frame time;

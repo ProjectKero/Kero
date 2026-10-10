@@ -370,7 +370,7 @@ void ExitShopState(void) {
 /**
  * @note Address: 0x8006631C
  * @note Size: 0x1CC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 99.53% (fuzzy)
  *
  * Draws the shop's badges from render slot 4's sheet: the cursor's item at
  * (cursorX, cursorY), the badge of each of the three things for sale that the

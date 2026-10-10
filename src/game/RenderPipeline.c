@@ -419,7 +419,7 @@ static inline void FreeFrameBuffers(void) {
 /**
  * @note Address: 0x80134584
  * @note Size: 0x544
- * @note Match: 99.30% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * One-shot GX/VI video init (name and file from its own OSPanic string,
  * "render.c"/"RenderEngine_init: invalid TV format"), guarded by
