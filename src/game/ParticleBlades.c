@@ -131,8 +131,8 @@ s16 g_ringUvRows[38][4] = {
 
 NodeItemDrawFn g_nodeItemDrawFns[32] = {
     DrawShapePrimitive, DrawShapePrimitiveFlagged,
-    DrawPulledShapePrimitive, (NodeItemDrawFn) DrawPulledShapePrimitiveFlagged,
-    DrawDentedShapePrimitive, (NodeItemDrawFn) DrawDentedShapePrimitiveFlagged,
+    (NodeItemDrawFn) DrawPulledShapePrimitive, (NodeItemDrawFn) DrawPulledShapePrimitiveFlagged,
+    (NodeItemDrawFn) DrawDentedShapePrimitive, (NodeItemDrawFn) DrawDentedShapePrimitiveFlagged,
     DrawFlySprite, NULL,
     DrawWeightBlendedActor, NULL,
     DrawJitteredShapePrimitive, NULL,

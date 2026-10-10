@@ -1037,7 +1037,7 @@ void SetSlimyBounceSpeed(Actor *actor, f32 value) {
 /**
  * @note Address: 0x800343F8
  * @note Size: 0xFD4
- * @note Match: 96.47% (fuzzy)
+ * @note Match: 96.57% (fuzzy)
  *
  * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
  * primitive of a Slimy's (code 6) model, dented where the player stands on
@@ -1045,7 +1045,7 @@ void SetSlimyBounceSpeed(Actor *actor, f32 value) {
  * position (pullX, pullZ), `pull` deep at the middle. Drawn like
  * DrawPulledShapePrimitive otherwise.
  */
-void DrawDentedShapePrimitive(Actor *node, void *item) {
+s32 DrawDentedShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;
     SlimyBody *body = &((SlimyExtraData *) node->extraData)->body;
     f32 centerZ = body->pullZ;
@@ -1196,6 +1196,7 @@ void DrawDentedShapePrimitive(Actor *node, void *item) {
             GXEnd();
         }
     }
+    return 0;
 }
 
 s32 DrawDentedShapePrimitiveFlagged(Actor *node, void *item) {
@@ -1207,7 +1208,7 @@ s32 DrawDentedShapePrimitiveFlagged(Actor *node, void *item) {
 /**
  * @note Address: 0x80033380
  * @note Size: 0x1070
- * @note Match: 96.17% (fuzzy)
+ * @note Match: 96.26% (fuzzy)
  *
  * DrawDepthSortedDraws' handler for render kind 1: draws `item`, a
  * primitive of a Slimy's (code 6) model, bent toward the player who is
@@ -1217,7 +1218,7 @@ s32 DrawDentedShapePrimitiveFlagged(Actor *node, void *item) {
  * texture coordinates are drawn indexed from the primitive's arrays, with
  * the same three vertex layouts as DrawShapePrimitive.
  */
-void DrawPulledShapePrimitive(Actor *node, void *item) {
+s32 DrawPulledShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;
     SlimyBody *body = &((SlimyExtraData *) node->extraData)->body;
     f32 amount = body->pull;
@@ -1370,6 +1371,7 @@ void DrawPulledShapePrimitive(Actor *node, void *item) {
             GXEnd();
         }
     }
+    return 0;
 }
 
 s32 DrawPulledShapePrimitiveFlagged(Actor *node, void *item) {

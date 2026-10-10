@@ -17,13 +17,13 @@ s32 DrawPulledShapePrimitiveFlagged(Actor *node, void *item);
 
 /* DrawDepthSortedDraws' render-kind 1 handler: a code-6 actor's primitive,
  * bent toward the player pulling it. */
-void DrawPulledShapePrimitive(Actor *node, void *item);
+s32 DrawPulledShapePrimitive(Actor *node, void *item);
 
 s32 DrawDentedShapePrimitiveFlagged(Actor *node, void *item);
 
 /* DrawDepthSortedDraws' render-kind 2 handler: a code-6 actor's primitive,
  * dented where the player stands on it. */
-void DrawDentedShapePrimitive(Actor *node, void *item);
+s32 DrawDentedShapePrimitive(Actor *node, void *item);
 
 void SetSlimyBounceSpeed(Actor *actor, f32 value);
 void SetSlimyLaunchParams(s32 id, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g);
