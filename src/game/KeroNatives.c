@@ -479,7 +479,7 @@ static inline void SetMappedButtonResult(KeroFiber *record, s32 buttons) {
 /**
  * @note Address: 0x80029F14
  * @note Size: 0x50
- * @note Match: 95.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * As OpGetMappedHeldButtonValue, for the newly pressed buttons
  * (g_padStatus->trg).
@@ -491,7 +491,7 @@ void OpGetMappedPressedButtonValue(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x80029EC4
  * @note Size: 0x50
- * @note Match: 95.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Returns the held pad buttons as script button bits: g_scriptButtonMasks[i]
  * for each set bit i of g_padStatus->held, up to 12.

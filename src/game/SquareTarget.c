@@ -76,7 +76,7 @@ void SetSquareTargetBubble(Actor *actor, Actor *bubble) {
 /**
  * @note Address: 0x80099944
  * @note Size: 0x300
- * @note Match: 99.79% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Tick of a square target (code 0x41). State 0 waits for the level player,
  * standing (frog state 6) and not in state 0x80, to be within its height
@@ -86,8 +86,6 @@ void SetSquareTargetBubble(Actor *actor, Actor *bubble) {
  * and goes to 2, without one it lets the frog go (state 3). State 2 raises
  * the bubble through the frog over 2.5 seconds, then pops it for the frog
  * and lets it go. State 3 waits for the player to be gone and 4 resets.
- *
- * NonMatching: instruction scheduling and register numbering only.
  */
 void TickSquareTarget(Scene *scene, Actor *actor) {
     SquareTargetExtraData *extra = actor->extraData;
@@ -121,9 +119,11 @@ void TickSquareTarget(Scene *scene, Actor *actor) {
         }
         if (extra->event->waitFlags & 0x80) {
             if (extra->bubble != NULL) {
-                Actor *held = extra->held;
-                BonusBubbleExtraData *bubbleExtra = extra->bubble->extraData;
+                BonusBubbleExtraData *bubbleExtra;
+                Actor *held;
 
+                held = extra->held;
+                bubbleExtra = extra->bubble->extraData;
                 ResetBonusBubble(extra->bubble);
                 bubbleExtra->base.x = held->pos.x;
                 bubbleExtra->base.y = held->pos.y - extra->bubble->vecB.y * extra->bubble->scale.y;

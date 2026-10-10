@@ -1032,7 +1032,7 @@ config.libs = [
             Object(Matching, "game/DrawPlayerMarkerBillboard.c"),
             Object(NonMatching, "game/IsInLocalBox.c"),
             Object(Matching, "game/IsInLocalRadius.c"),
-            Object(NonMatching, "game/SquareTarget.c"),
+            Object(Matching, "game/SquareTarget.c"),
             Object(Matching, "game/DrawTiledScrollBackground.c"),
             Object(Matching, "game/EvaluatePackedCurve.c"),
             Object(NonMatching, "game/DrawMultilineText.c"),
