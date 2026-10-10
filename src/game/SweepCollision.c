@@ -1024,7 +1024,7 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
 /**
  * @note Address: 0x800B60C8
  * @note Size: 0x618
- * @note Match: 99.73% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Fills `query->hits` with the nodes of the scene that touch the query's
  * oriented box (the extent `frameMin`..`frameMax` in the frame of `axes` at
@@ -1036,14 +1036,10 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
  * (TestAabbAgainstFrustum, and the mesh version), a capsule against the
  * corners (TestSphereVsOrientedBoxNode), a sphere by the distance from its
  * position in the query frame to the box (TestPointWithinScaledRadiusOfAabb).
- *
- * NonMatching: the sphere test's clamped-distance sum takes f1 where retail
- * has f2 (the same register residual as TestPointWithinScaledRadiusOfAabb).
  */
 s32 CollectSweepQueryNodes(SweepQuery *query) {
     Actor *node;
     Actor *hit;
-    Actor *next;
     ShapeRecord *mesh;
     f32 (*toWorld)[4] = query->toWorld;
     f32 (*axes)[3] = query->axes;
@@ -1113,12 +1109,11 @@ s32 CollectSweepQueryNodes(SweepQuery *query) {
                 }
             }
         }
-        next = node->resultNext;
+        node = node->resultNext;
         if (hit != NULL) {
             hit->resultNext = query->hits;
             query->hits = hit;
         }
-        node = next;
     }
     return query->hits != NULL;
 }
