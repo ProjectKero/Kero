@@ -144,6 +144,15 @@ description: Use when a Kero decomp function is "logic correct, only register al
   later block (fixes the swap the first change causes there). Each alone
   scored lower than the original; when a lever fixes its own spot but
   breaks a later block, try a declaration swap in that block next.
+- **Interleave a callee's float and int parameters.** When a caller's
+  only residual is argument loads in a different order before a `bl`,
+  reorder the callee's prototype (definition and every call site too) so
+  floats move past ints or back: the registers do not change, only the
+  evaluation order. `python tools/proto_interleave.py <func> <header>
+  <def.c>` tries every interleaving and reports each caller's change.
+  The text drawers all want floats first (DrawText, DrawTextGlyphs,
+  DrawTextScaledAbout), as does PlaySfxAtPositionA; weigh every caller,
+  since one prototype serves them all.
 - **Work on the parameter itself.** When retail's delta lands in the
   register the subtrahend was loaded into, and a parameter feeds it,
   subtract into the parameter (`x -= monster->pos.x; ... x *= inv;`)
