@@ -1574,7 +1574,7 @@ s32 GetResultsValue(s32 arg) {
 /**
  * @note Address: 0x8006FA00
  * @note Size: 0x168
- * @note Match: 96.53% (fuzzy)
+ * @note Match: 98.37% (fuzzy)
  *
  * Finds the player with the best (largest) time among the level's players,
  * stores it in the results screen (`bestTimePlayer`) and returns it, or returns -1
@@ -1583,8 +1583,7 @@ s32 GetResultsValue(s32 arg) {
  * the four step/choice slots at vm+0x14..+0x20.
  *
  * NonMatching: register allocation only - retail keeps the sort's counters
- * in r30/r31 and shares one zero register between order[0] and the outer
- * counter, saving one instruction.
+ * in r30/r31 and the best-time scan's count/flag in r0/r9 the other way round.
  */
 s32 FindBestTimePlayer(void) {
     KeroVM *records;
@@ -1618,10 +1617,10 @@ s32 FindBestTimePlayer(void) {
     }
     g_resultsScreenContext->bestTimePlayer = best;
     order[1] = 1;
-    order[0] = 0;
+    order[0] = a = 0;
     order[2] = 2;
     order[3] = 3;
-    for (a = 0; a < g_levelTransitionParams.playerCount; a++) {
+    for (; a < g_levelTransitionParams.playerCount; a++) {
         for (b = a + 1; b < g_levelTransitionParams.playerCount; b++) {
             s32 x = order[a];
             s32 y = order[b];
