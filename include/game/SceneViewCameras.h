@@ -7,7 +7,7 @@
 #include "game/MotionSweep.h"
 #include "game/Actor.h"
 
-void StartSceneViewTransition(SceneView *view, Vec *eye, f32 duration, Vec *target);
+void StartSceneViewTransition(SceneView *view, f32 duration, Vec *eye, Vec *target);
 void StartSceneViewCloseOrbit(struct SceneView *view, struct Actor *target);
 void StartSceneViewFollow(SceneView *view, Actor *target, BOOL atTarget);
 void StartSceneViewRebound(SceneView *view, Actor *target);

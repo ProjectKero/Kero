@@ -1023,7 +1023,7 @@ void StartSceneViewCloseOrbit(SceneView *view, Actor *target) {
     view->status = 0x11;
 }
 
-void StartSceneViewTransition(SceneView *view, Vec *eye, f32 duration, Vec *target) {
+void StartSceneViewTransition(SceneView *view, f32 duration, Vec *eye, Vec *target) {
     DirectionBasis look;
 
     view->unk350 = *eye;
