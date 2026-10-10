@@ -3,15 +3,12 @@
 
 #include <dolphin/types.h>
 
-/* Real 0x18-byte config-state blob (`g_configState`), confirmed field-by-
- * field via disasm across CompareConfigStateWords/
- * GetConfigStateWord0x4/SetConfigStateWord.c/DrawLevelTickQuad.c/
- * ResetConfigState. `threshold`/`baseline` are compared `>=` by
- * CompareConfigStateWords when `active` is nonzero; `flags`' own bits
- * 3-4 select a 2-bit preset in DrawLevelTickQuad.c; `word10` is a plain
- * get/set value with no other confirmed consumer yet. Real struct/
- * field names otherwise unconfirmed; +0x14-+0x17 unconfirmed padding
- * (declared size 0x18, last confirmed field ends at +0x14). */
+/* The 0x18-byte config-state blob (`g_configState`), used by CompareConfigStateWords,
+ * GetConfigStateWord0x4, SetConfigStateWord, DrawLevelTickQuad and ResetConfigState.
+ * `threshold`/`baseline` are compared `>=` by CompareConfigStateWords when `active` is
+ * nonzero; `flags`' bits 3-4 select a 2-bit preset in DrawLevelTickQuad; `word10` is a
+ * plain get/set value with no other known consumer. +0x14-+0x17 is padding (declared
+ * size 0x18, the last known field ends at +0x14). */
 typedef struct ConfigState {
     u8 active;     /* +0x0 */
     u8 pad1[3];    /* +0x1 - unconfirmed */
