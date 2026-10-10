@@ -648,7 +648,7 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
 /**
  * @note Address: 0x800B6FE0
  * @note Size: 0x348
- * @note Match: 99.88% (fuzzy)
+ * @note Match: 99.9% (fuzzy)
  *
  * Collects every `Actor` within `threshold` of the segment from
  * `actor`'s own cached position (`actor+0x38`, the same AABB-shaped
@@ -767,11 +767,10 @@ Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
                     }
                 }
             }
-        }
-
-        if (hit) {
-            node->resultNext = result;
-            result = node;
+            if (hit) {
+                node->resultNext = result;
+                result = node;
+            }
         }
         node = next;
     }
