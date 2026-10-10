@@ -256,7 +256,7 @@ s32 SetMessageBlendState(void *ctx) {
 /**
  * @note Address: 0x800391DC
  * @note Size: 0x39C
- * @note Match: 99.52% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Draw callback of a ParticleTask whose particles are camera-facing quads in
  * their own color, `size` either side of the particle's position (turned by
@@ -275,7 +275,6 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
     f32 sinA;
     f32 cosA;
     GXColor color;
-    GXColor *c;
     s32 fogWasOn;
     s32 i;
     TaskParticle *p;
@@ -301,8 +300,7 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
             if (p->age >= 0.0f) {
                 QuantizeColor4f((u8 *) &color, p->color);
                 packed = color;
-                c = &packed;
-                if (p->roll != 0.0f) {
+                if (p->roll) {
                     f32 a;
                     f32 b;
 
@@ -347,16 +345,16 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
                 TransformPoints(cameraMtx.m, out, in, 4);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(out[0][0], out[0][1], out[0][2]);
-                GXColor4u8(c->r, c->g, c->b, c->a);
+                GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXWGFifo.u8 = 0;
                 GXPosition3f32(out[1][0], out[1][1], out[1][2]);
-                GXColor4u8(c->r, c->g, c->b, c->a);
+                GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXWGFifo.u8 = 2;
                 GXPosition3f32(out[2][0], out[2][1], out[2][2]);
-                GXColor4u8(c->r, c->g, c->b, c->a);
+                GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXWGFifo.u8 = 3;
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
-                GXColor4u8(c->r, c->g, c->b, c->a);
+                GXColor4u8(packed.r, packed.g, packed.b, packed.a);
                 GXWGFifo.u8 = 1;
             }
         }
@@ -630,7 +628,7 @@ s32 UpdateQuadParticleEmitter(void *arg0, f32 dt) {
 /**
  * @note Address: 0x8003851C
  * @note Size: 0x3F4
- * @note Match: 98.79% (fuzzy)
+ * @note Match: 99.78% (fuzzy)
  *
  * Draw callback of a QuadParticleTask: every live particle is a quad facing
  * the camera, `size` either side of its position (turned by `angle` when that
@@ -643,7 +641,8 @@ s32 UpdateQuadParticleEmitter(void *arg0, f32 dt) {
  * `item` is typed (retail's prologue saves one register fewer than with a
  * `void *` cast at each use), so the draw-function table casts it.
  *
- * NonMatching: register numbering in the size branch and the colour bytes.
+ * NonMatching: register numbering in the size branch only (0.0f and -size
+ * swap f0/f2).
  */
 void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
     AlignedMtx44 cameraMtx;
@@ -651,7 +650,7 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
     f32 in[4][3];
     f32 out[4][3];
     s32 i;
-    u32 packed;
+    GXColor color;
     s32 fogWasOn;
     QuadParticle *p;
 
@@ -674,10 +673,8 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
         p = item->particles;
         for (i = 0; i < item->count; i++, p++) {
             if (p->age >= 0.0f) {
-                u8 *c = (u8 *) &packed;
-
-                packed = (u8) (u32) (255.0f * p->alpha) | 0xFFFFFF00;
-                if (p->angle != 0.0f) {
+                *(u32 *) &color = (u8) (u32) (255.0f * p->alpha) | 0xFFFFFF00;
+                if (p->angle) {
                     f32 sinA;
                     f32 cosA;
                     f32 a;
@@ -700,18 +697,19 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
                     in[3][2] = 0.0f;
                 } else {
                     f32 s = p->size;
+                    f32 neg = -s;
 
-                    in[0][0] = -s;
+                    in[0][0] = neg;
                     in[0][1] = s;
                     in[0][2] = 0.0f;
                     in[1][0] = s;
                     in[1][1] = s;
                     in[1][2] = 0.0f;
                     in[2][0] = s;
-                    in[2][1] = -s;
+                    in[2][1] = neg;
                     in[2][2] = 0.0f;
-                    in[3][0] = -s;
-                    in[3][1] = -s;
+                    in[3][0] = neg;
+                    in[3][1] = neg;
                     in[3][2] = 0.0f;
                 }
                 if (item->flags & 0x20) {
@@ -732,16 +730,16 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
                 TransformPoints(cameraMtx.m, out, in, 4);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(out[0][0], out[0][1], out[0][2]);
-                GXColor4u8(c[0], c[1], c[2], c[3]);
+                GXColor4u8(color.r, color.g, color.b, color.a);
                 GXWGFifo.u8 = (p->frame * 4) & 0xFC;
                 GXPosition3f32(out[1][0], out[1][1], out[1][2]);
-                GXColor4u8(c[0], c[1], c[2], c[3]);
+                GXColor4u8(color.r, color.g, color.b, color.a);
                 GXWGFifo.u8 = p->frame * 4 + 2;
                 GXPosition3f32(out[2][0], out[2][1], out[2][2]);
-                GXColor4u8(c[0], c[1], c[2], c[3]);
+                GXColor4u8(color.r, color.g, color.b, color.a);
                 GXWGFifo.u8 = p->frame * 4 + 3;
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
-                GXColor4u8(c[0], c[1], c[2], c[3]);
+                GXColor4u8(color.r, color.g, color.b, color.a);
                 GXWGFifo.u8 = p->frame * 4 + 1;
             }
         }
