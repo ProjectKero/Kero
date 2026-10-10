@@ -173,6 +173,20 @@ description: Use when a Kero decomp function is "logic correct, only register al
   has its two loads swapped.
 - **`a += expr` vs `a = expr + a`** changes which register holds the reload
   of `a`; closed the duel distance spring.
+- **Color bytes through a `GXColor` value.** When retail loads the four
+  `GXColor4u8` bytes into descending registers (c[0] in r7 ... c[3] in r4)
+  and ours ascend, read the fields of a `GXColor` local
+  (`GXColor4u8(color.r, color.g, color.b, color.a)`) instead of indexing a
+  `u8 *` or going through a `GXColor *`. Closed DrawParticleTaskQuads.
+- **Bare float test.** `if (p->roll)` instead of `if (p->roll != 0.0f)`
+  loads the value before the 0.0f constant (fixes swapped `fcmpu`
+  operands, which `0.0f != x` does not).
+- **Own counter per loop.** A later loop that reuses `i` can take its own
+  `j`; where it is declared picks the registers (BuildOctreeCollisionLeaf).
+- **Post-increment inside the subscript.** `hits[found++] = v;` keeps a
+  byte-offset induction with an indexed store where `hits[found] = v;
+  found++;` folds the base into a pointer (StartTableSearch); likewise
+  `return hits[cursor++];` over a cursor local.
 - **100% fuzzy is not byte-identical.** Two SDA loads with swapped targets
   score 100% (the instructions differ only by relocation). Before flipping a
   unit, rawdiff every function and read each `relocation differs` whose two
