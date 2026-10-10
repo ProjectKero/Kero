@@ -455,7 +455,7 @@ void TickUfo(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80078C4C
  * @note Size: 0x1C4
- * @note Match: 98.72% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * A frog touches the UFO (the dome, code 0x28, or the saucer, code 0x2C,
  * which points at the dome). The first touch rewinds the frog (snapshot 10)
@@ -495,10 +495,11 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
     }
     if (extra->state == 0 && !(flags & 1)) {
         Actor *button = extra->model;
+        RenderSlotExtraData *buttonExtra = button->extraData;
         Actor *part;
 
         extra->flags = flags | 1;
-        ((RenderSlotExtraData *) button->extraData)->pendingAnim = 4;
+        buttonExtra->pendingAnim = 4;
         extra->state = 7;
         extra->dome->flags &= ~4;
         extra->saucer->flags &= ~4;
