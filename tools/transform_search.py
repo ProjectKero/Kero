@@ -72,7 +72,7 @@ for unit, fn in funcs:
             if a and b and b.group(2) == a.group(2):
                 emit(k, lines[:k] + ['%s%s = (%s = %s);' % (a.group(1), a.group(2), b.group(1).strip(), a.group(3))] + lines[k + 2:], 'chain', l.strip())
         if 'compound' in TRANSFORMS:
-            m1 = re.match(r'^(\s+)([\w\.\->\[\]]+) =  ' + ops + r' (.+);$', l)
+            m1 = re.match(r'^(\s+)([\w\.\->\[\]]+) = \2 ' + ops + r' (.+);$', l)
             if m1:
                 emit(k, lines[:k] + ['%s%s %s= %s;' % (m1.group(1), m1.group(2), m1.group(3), m1.group(4))] + lines[k + 1:], 'tocompound', l.strip())
             m2 = re.match(r'^(\s+)([\w\.\->\[\]]+) ' + ops + r'= (.+);$', l)
@@ -125,7 +125,7 @@ for unit, fn in funcs:
             if m8: emit(k, lines[:k] + ['%s%s += 1;' % (m8.group(1), m8.group(2))] + lines[k + 1:], 'incexpand', l.strip())
         if 'assoc' in TRANSFORMS:
             atom = r'[A-Za-z_][\w\.]*(?:->[\w\.]+)*(?:\[[\w\.\+\- ]+\])*|\d+\.?\d*f?'
-            for cm in re.finditer(r'(?<![\w\)\]\*])(' + atom + r') ([\*\+]) (' + atom + r')  (' + atom + r')(?![\w\(\.\[])', l):
+            for cm in re.finditer(r'(?<![\w\)\]\*])(' + atom + r') ([\*\+]) (' + atom + r') \2 (' + atom + r')(?![\w\(\.\[])', l):
                 a1, op, a2, a3 = cm.group(1), cm.group(2), cm.group(3), cm.group(4)
                 emit(k, lines[:k] + [l[:cm.start()] + '%s %s (%s %s %s)' % (a1, op, a2, op, a3) + l[cm.end():]] + lines[k + 1:], 'assocR%d' % cm.start(), l.strip())
                 emit(k, lines[:k] + [l[:cm.start()] + '(%s %s %s) %s %s' % (a1, op, a2, op, a3) + l[cm.end():]] + lines[k + 1:], 'assocL%d' % cm.start(), l.strip())
