@@ -3753,66 +3753,49 @@ void OpAssignResultsPlaceBanners(KeroFiber *unused, void *ctx) {
 /**
  * @note Address: 0x80026864
  * @note Size: 0x1A8
- * @note Match: 82.34% (fuzzy)
+ * @note Match: 94.76% (fuzzy)
  *
  * Loads the LevelTransitionScript resource stack[-1] into
  * g_levelTransitionParams (exit reason, course, player count and each player's
  * record), sorts the four players by score, highest first, and fills rank with
  * their ids and time with their scores.
  *
- * NonMatching: register allocation and addressing; retail keeps the source
- * pointer and stride offsets in separate registers with indexed loads.
+ * NonMatching: the copy loop only. Retail walks a copy of `src` for the
+ * integer fields (offsets 0x14..0x2C off it) and reads the two floats with
+ * their own index registers (`lfsx`); here `cur` starts at the players and
+ * the floats fold into the plain `src` walk.
  */
 void OpSelectLevelTransitionCandidates(KeroFiber *record, void *stack) {
     s32 *listI = (s32 *) stack;
     LevelTransitionScript *src = GetKeroResource(record->vm, listI[-1]);
-    LevelTransitionParams *base = &g_levelTransitionParams;
-    LevelTransitionScriptPlayer *cur = src->players;
-    u8 *entry = (u8 *) base;
-    s32 strideA = 0x1C;
-    s32 strideB = 0x20;
     s32 i;
+    s32 j;
     u8 order[4];
-    u8 *readPtr;
-    s32 *dstB;
-    s8 *dstA;
+    LevelTransitionScriptPlayer *cur;
 
-    base->exitReason = src->exitReason;
-    base->courseIndex = src->courseIndex;
-    base->playerCount = src->playerCount;
-    base->field3 = src->field3;
-
-    for (i = 0; i < base->playerCount; i++) {
-        LevelTransitionPlayerRecord *rec = (LevelTransitionPlayerRecord *) (entry + 4);
-
-        rec->id = cur->id;
-        rec->score = cur->score;
-        rec->floatB = *(f32 *) ((u8 *) src + strideA);
-        strideA += 0x1C;
-        rec->floatA = *(f32 *) ((u8 *) src + strideB);
-        strideB += 0x1C;
-        rec->shortA = cur->shortA;
-        rec->shortB = cur->shortB;
-        rec->shortC = cur->shortC;
+    g_levelTransitionParams.exitReason = src->exitReason;
+    g_levelTransitionParams.courseIndex = src->courseIndex;
+    g_levelTransitionParams.playerCount = src->playerCount;
+    g_levelTransitionParams.field3 = src->field3;
+    cur = src->players;
+    for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
+        g_levelTransitionParams.players[i].id = cur->id;
+        g_levelTransitionParams.players[i].score = cur->score;
+        g_levelTransitionParams.players[i].floatB = src->players[i].floatB;
+        g_levelTransitionParams.players[i].floatA = src->players[i].floatA;
+        g_levelTransitionParams.players[i].shortA = cur->shortA;
+        g_levelTransitionParams.players[i].shortB = cur->shortB;
+        g_levelTransitionParams.players[i].shortC = cur->shortC;
         cur++;
-        entry += 0x24;
     }
 
     order[0] = 0;
     order[1] = 1;
     order[2] = 2;
     order[3] = 3;
-
     for (i = 0; i < 4; i++) {
-        s32 j;
-
         for (j = i + 1; j < 4; j++) {
-            LevelTransitionPlayerRecord *entryI = &base->players[order[i]];
-            u32 weightI = entryI->score;
-            LevelTransitionPlayerRecord *entryJ = &base->players[order[j]];
-            u32 weightJ = entryJ->score;
-
-            if (weightI < weightJ) {
+            if ((u32) g_levelTransitionParams.players[order[i]].score < (u32) g_levelTransitionParams.players[order[j]].score) {
                 u8 tmp = order[i];
 
                 order[i] = order[j];
@@ -3821,18 +3804,9 @@ void OpSelectLevelTransitionCandidates(KeroFiber *record, void *stack) {
         }
     }
 
-    dstA = base->rank;
-    dstB = base->time;
-    readPtr = order;
-
-    for (i = 0; i < base->playerCount; i++) {
-        LevelTransitionPlayerRecord *entryK = (LevelTransitionPlayerRecord *) ((u8 *) base->players + *readPtr * 0x24);
-
-        readPtr++;
-        *dstA = entryK->id;
-        dstA++;
-        *dstB = entryK->score;
-        dstB++;
+    for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
+        g_levelTransitionParams.rank[i] = g_levelTransitionParams.players[order[i]].id;
+        g_levelTransitionParams.time[i] = g_levelTransitionParams.players[order[i]].score;
     }
 }
 
