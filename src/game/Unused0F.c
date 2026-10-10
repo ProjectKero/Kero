@@ -114,7 +114,7 @@ Actor *SpawnUnused0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
 /**
  * @note Address: 0x8004A284
  * @note Size: 0x148
- * @note Match: 99.49% (fuzzy)
+ * @note Match: 99.70% (fuzzy)
  *
  * A tick callback of a timed effect actor (`tick`'s +4 is the frame time):
  * counts its timer (extraData+0x24) down and releases it at 0. Otherwise by
@@ -142,7 +142,10 @@ s32 TickUnused0F(Scene *scene, Actor *actor) {
             f32 scale = actor->scale.x;
 
             actor->scale.x = 0.03f * (target - scale) + scale;
-            actor->scale.z = actor->scale.y = actor->scale.x;
+            // Register-allocator perturbation: `target` doubles as the temporary
+            // for the fan-out of the new scale; no confirmed basis in retail.
+            target = actor->scale.y = actor->scale.x;
+            actor->scale.z = target;
             break;
         }
         case 1:
