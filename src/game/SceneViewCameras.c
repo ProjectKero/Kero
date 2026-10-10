@@ -724,7 +724,7 @@ void StartArcChaseCamera(SceneView *view, MotionSweep *sweep, s32 keepEye) {
 /**
  * @note Address: 0x800BD6A8
  * @note Size: 0x94
- * @note Match: 97.84% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Moves the arc chase's goals along the arc: `t` = arcApexTime *
  * arcProgress seconds in, the eye goal is unk350 plus arcDir scaled by
@@ -736,11 +736,13 @@ void SetArcChaseGoals(SceneView *view, MotionSweep *sweep) {
     Vec goal;
     f32 along;
     f32 t;
+    f32 height;
 
     t = view->arcApexTime * view->arcProgress;
+    height = t * (9.81f * -kHalf * t + view->arcRise) + view->unk350.y;
     along = view->arcDistance * t;
     ScaleAddVec(&goal, &view->arcDir, along, &view->unk350);
-    goal.y = t * (9.81f * -kHalf * t + view->arcRise) + view->unk350.y;
+    goal.y = height;
     view->eyeGoal = goal;
     view->lookGoal = sweep->landing;
 }
