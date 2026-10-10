@@ -375,7 +375,7 @@ void OpAppendMotionTrailActor(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002EDF4
  * @note Size: 0x130
- * @note Match: 93.42% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Appends to g_motionTrailBuffer. If stack[-3] >= 0, writes the color
  * (stack[-6], stack[-5], stack[-4], 0xFF) and stack[-3] frames in seconds
@@ -383,20 +383,18 @@ void OpAppendMotionTrailActor(KeroFiber *dest, void *stackRaw) {
  * prevCounter, and increments ringCounter without wrapping. If stack[-1] >=
  * 0, appends the param2 of the actor in slot stack[-2] and stack[-1] frames
  * in seconds to entryKinds2/entryTimes2.
- *
- * NonMatching: retail clamps the previous index (ringCounter - 1, at least
- * 0) with an addc/subfe idiom.
  */
 void OpAppendMotionTrailHistoryEntries(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     if (argStack[-3] >= 0) {
-        u16 counter = g_motionTrailBuffer.ringCounter;
+        s32 counter = g_motionTrailBuffer.ringCounter;
         u32 color = ((argStack[-6] & 0xFF) << 24) | ((argStack[-5] & 0xFF) << 16) | ((argStack[-4] & 0xFF) << 8) | 0xFF;
-        s32 prevIdx = (counter > 0) ? counter - 1 : 0;
+        s32 prevIdx;
 
         g_motionTrailBuffer.ring[counter].color = color;
         g_motionTrailBuffer.ring[counter].time = (1.0f / 30.0f) * (f32) argStack[-3];
+        prevIdx = (counter >= 1) ? counter - 1 : 0;
         g_motionTrailBuffer.ring[prevIdx].prevCounter = counter;
         g_motionTrailBuffer.ringCounter++;
     }
