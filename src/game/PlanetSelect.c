@@ -99,7 +99,7 @@ static inline void GrowPlanet(PlanetSelectState *state, s32 index) {
 /**
  * @note Address: 0x80084E30
  * @note Size: 0x224
- * @note Match: 97.73% (fuzzy)
+ * @note Match: 99.60% (fuzzy)
  *
  * See game/PlanetSelectState.h for the real Init/Update/Exit writeup
  * and the PlanetSelectState struct's own field-by-field evidence.
@@ -134,8 +134,9 @@ void InitPlanetSelectState(void) {
     scene->activeView->status = 0;
     {
         Actor *slot0 = g_actorTable[0];
-        Actor *slot2 = g_actorTable[2];
+        Actor *slot2;
         slot0->flags |= ACTOR_FLAG_DISABLED | 0x40;
+        slot2 = g_actorTable[2];
         slot2->rot[0].x = -1.0f;
         slot2->rot[0].y = 0.0f;
         slot2->rot[0].z = 0.0f;
@@ -652,6 +653,7 @@ s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f3
 /**
  * @note Address: 0x80083E94
  * @note Size: 0x3CC
+ * @note Match: 99.57% (fuzzy)
  *
  * Draws this screen's 3D scene through scene view 1, DrawWorldHubScene's
  * twin (the two screens share their planet carousel): the selected planet
@@ -665,19 +667,17 @@ s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f3
  */
 void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt) {
     SceneView *view;
-    s32 current;
     s32 i;
     Actor *slot;
-    Vec dir;
     Vec axis;
     AlignedMtx44 rot;
     AlignedMtx44 tilt;
 
     view = ActivateSceneView(scene, 1);
 
-    current = state->selectedIndex;
-    GrowPlanet(state, current);
-    if (current != state->targetIndex) {
+    i = state->selectedIndex;
+    GrowPlanet(state, i);
+    if (i != state->targetIndex) {
         GrowPlanet(state, state->targetIndex);
     }
 
@@ -727,8 +727,8 @@ void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt) {
                 state->slots[i].spinAngle += (2.0f * PI_F);
             }
             RotYToMtx44(rot.m, state->slots[i].spinAngle);
-            NormalizeVec3Into(&dir, &slot->pos);
-            CrossVec(&g_unitAxes[1], &dir, &axis);
+            NormalizeVec3Into(&axis, &slot->pos);
+            CrossVec(&g_unitAxes[1], &axis, &axis);
             NormalizeVec3(&axis);
             AxisAngleToMtx44(tilt.m, &axis, g_worldHubPlanetTilts[i]);
             ConcatMtx44(rot.m, rot.m, tilt.m);
