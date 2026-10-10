@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8006E3DC
  * @note Size: 0x64
- * @note Match: 98.80% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Previously fully-unclaimed. Several real call sites project-wide,
  * always as `GetItemPurchaseCount(g_currentSaveSlot, itemId - 1)` (or an
@@ -28,32 +28,16 @@
  * including any of this item's own type currently held in the 5
  * reservation slots but not yet confirmed into the main per-item
  * counter.
- *
- * Remaining 6-instruction residual is a register-role swap on the first
- * comparison of each unrolled iteration (retail keeps the loaded slot
- * byte in r5 and the computed `target` in r0; this compiles with the
- * two swapped) - a pure register-allocation tiebreak, not chased
- * further given the size.
+
  */
 s32 GetItemPurchaseCount(SaveSlotData *save, s32 item) {
-    s32 target = item + 1;
     s32 count = save->itemCounts[item];
+    s32 i;
 
-    if (target == save->stockedItems[0]) {
-        count++;
+    for (i = 0; i < 5; i++) {
+        if (save->stockedItems[i] == item + 1) {
+            count++;
+        }
     }
-    if (target == save->stockedItems[1]) {
-        count++;
-    }
-    if (target == save->stockedItems[2]) {
-        count++;
-    }
-    if (target == save->stockedItems[3]) {
-        count++;
-    }
-    if (target == save->stockedItems[4]) {
-        count++;
-    }
-
     return count;
 }

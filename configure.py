@@ -700,7 +700,7 @@ config.libs = [
             Object(NonMatching, "game/ParticlePools.c"),
             Object(Matching, "game/TouchMammothEventChild.c"),
             Object(Matching, "game/DispatchActorHit.c"),
-            Object(NonMatching, "game/GetItemPurchaseCount.c"),  # previously fully-unclaimed, first-time decompile. ~16 real call sites - shop/inventory per-item quantity + reservation-slot counter. See file's own top comment.
+            Object(Matching, "game/GetItemPurchaseCount.c"),
             Object(Matching, "game/StreamBuffer.c"),
             Object(Matching, "game/ServiceLargeStreamBuffer.c"),
             Object(Matching, "game/OpenAndReadDvdAudioStream.c"),
