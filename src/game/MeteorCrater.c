@@ -350,7 +350,7 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
 /**
  * @note Address: 0x80077B4C
  * @note Size: 0x370
- * @note Match: 96.27% (fuzzy)
+ * @note Match: 99.05% (fuzzy)
  *
  * Tick callback of a code 0x33 actor, an effect that swells, holds and fades
  * (the actor and its `linked` node). The state byte picks the stage. In 0 the
@@ -396,16 +396,20 @@ void TickExplosion(Scene *scene, Actor *actor) {
         }
         break;
     }
-    case 1:
+    case 1: {
+        f32 angle;
+
         extra->unk1C += scene->frameDt;
         if (extra->unk1C >= extra->v[3]) {
             extra->unk1C = 0.0f;
             extra->unk24 = 2;
             break;
         }
+        angle = 3.1415927f * (extra->unk1C / extra->v[3]);
         extra->color = *(GXColor *) &extra->words[2];
-        SinPoly(3.1415927f * (extra->unk1C / extra->v[3]) / 2.0f);
+        SinPoly(angle / 2.0f);
         break;
+    }
     case 2: {
         f32 t;
 
