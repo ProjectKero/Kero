@@ -18,12 +18,18 @@
  * points unkF8 at the point when it is far enough away in the XZ plane,
  * and sets the velocity to reach the point from prevPos in `dt` seconds. */
 static inline Vec *AdvanceTrackCursor(Actor *actor, RenderSlotExtraData *obj, f32 dt, s32 *atEnd) {
-    MotionSweep *track = obj->sweep;
-    IndexedElementArray *desc = track->path;
-    s32 count = desc->count;
-    Vec *nodes = (Vec *) desc->data;
-    u16 cursor = track->pathCursor;
+    u16 cursor;
+    s32 count;
+    Vec *nodes;
+    IndexedElementArray *desc;
+    MotionSweep *track;
     Vec *node;
+
+    track = obj->sweep;
+    desc = track->path;
+    count = desc->count;
+    nodes = (Vec *) desc->data;
+    cursor = track->pathCursor;
     *atEnd = 0;
     if ((s32) cursor >= count) {
         *atEnd = 1;

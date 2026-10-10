@@ -484,6 +484,37 @@ static inline void SettleOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt
     }
 }
 
+/* Moves the track cursor, four path points at a time from where it is, to
+ * the first point at or above the actor's height. When the path ends first
+ * the cursor goes to the highest point found below the actor instead. */
+static inline void SeekTrackCursorToActorHeight(Actor *actor, RenderSlotExtraData *obj) {
+    MotionSweep *track = obj->sweep;
+    IndexedElementArray *trackDesc = track->path;
+    s32 idx = track->pathCursor;
+    Vec *node = (Vec *) trackDesc->data + idx;
+    f32 y = actor->pos.y;
+    s32 bestIdx = -1;
+    f32 bestDist = -FLT_MAX;
+    f32 bound;
+
+    while ((bound = node->y - y) < 0.0f) {
+        if (bound >= bestDist) {
+            bestIdx = idx;
+            bestDist = bound;
+        }
+        idx += 4;
+        node += 4;
+        if (idx >= track->pathCount) {
+            if (bestIdx < 0) {
+                return;
+            }
+            idx = bestIdx;
+            break;
+        }
+    }
+    track->pathCursor = (u16) idx;
+}
+
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
 /**
@@ -1147,7 +1178,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 /**
  * @note Address: 0x80020F78
  * @note Size: 0x6A8
- * @note Match: 97.30% (fuzzy)
+ * @note Match: 99.43% (fuzzy)
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateThrowTrajectoryMovementState without the entry sound. Past the threshold it
@@ -1168,32 +1199,8 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
 
     if ((u32) arg1->animTime >= 0xD8U) {
         if ((s32) arg1->flags & 0x800) {
-            MotionSweep *track = arg1->sweep;
-            IndexedElementArray *trackDesc = track->path;
-            s32 idx = track->pathCursor;
-            Vec *node = (Vec *) trackDesc->data + idx;
-            s32 bestIdx = -1;
-            f32 bestDist = -FLT_MAX;
-            f32 y = arg0->pos.y;
-            f32 bound;
-
             arg1->flags &= ~0x800;
-
-            while ((bound = node->y - y) < 0.0f) {
-                if (bound >= bestDist) {
-                    bestIdx = idx;
-                    bestDist = bound;
-                }
-                idx += 4;
-                node += 4;
-                if (idx >= track->pathCount) {
-                    if (bestIdx >= 0) {
-                        idx = bestIdx;
-                    }
-                    break;
-                }
-            }
-            track->pathCursor = (u16) idx;
+            SeekTrackCursorToActorHeight(arg0, arg1);
         }
 
         {
@@ -1241,8 +1248,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
                 best = distSq;
             }
 
-            idx--;
-            if (idx > track->pathCursor) {
+            if (--idx > track->pathCursor) {
                 track->pathCursor = (u16) idx;
             }
         }
@@ -1258,7 +1264,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 97.39% (fuzzy)
+ * @note Match: 99.44% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState (same "follow a trajectory of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -1311,32 +1317,8 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 
     if (arg1->animTime >= 0x50CU) {
         if (arg1->flags & 0x800) {
-            MotionSweep *track = arg1->sweep;
-            IndexedElementArray *trackDesc = track->path;
-            s32 idx = track->pathCursor;
-            Vec *node = (Vec *) trackDesc->data + idx;
-            s32 bestIdx = -1;
-            f32 bestDist = -FLT_MAX;
-            f32 y = arg0->pos.y;
-            f32 bound;
-
             arg1->flags &= ~0x800;
-
-            while ((bound = node->y - y) < 0.0f) {
-                if (bound >= bestDist) {
-                    bestIdx = idx;
-                    bestDist = bound;
-                }
-                idx += 4;
-                node += 4;
-                if (idx >= track->pathCount) {
-                    if (bestIdx >= 0) {
-                        idx = bestIdx;
-                    }
-                    break;
-                }
-            }
-            track->pathCursor = (u16) idx;
+            SeekTrackCursorToActorHeight(arg0, arg1);
         }
 
         {
@@ -1392,8 +1374,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
             best = distSq;
         }
 
-        idx--;
-        if (idx > track->pathCursor) {
+        if (--idx > track->pathCursor) {
             track->pathCursor = (u16) idx;
         }
     }
@@ -1409,7 +1390,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 98.71% (fuzzy)
+ * @note Match: 98.80% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a trajectory of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -1552,7 +1533,7 @@ steered:
 /**
  * @note Address: 0x8001FA6C
  * @note Size: 0x6C8
- * @note Match: 96.89% (fuzzy)
+ * @note Match: 99.44% (fuzzy)
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (0x14A/0x14B,
@@ -1574,32 +1555,8 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
 
     if ((u32) arg1->animTime >= 0xD8U) {
         if ((s32) arg1->flags & 0x800) {
-            MotionSweep *track = arg1->sweep;
-            IndexedElementArray *trackDesc = track->path;
-            s32 idx = track->pathCursor;
-            Vec *node = (Vec *) trackDesc->data + idx;
-            s32 bestIdx = -1;
-            f32 bestDist = -FLT_MAX;
-            f32 y = arg0->pos.y;
-            f32 bound;
-
             arg1->flags &= ~0x800;
-
-            while ((bound = node->y - y) < 0.0f) {
-                if (bound >= bestDist) {
-                    bestIdx = idx;
-                    bestDist = bound;
-                }
-                idx += 4;
-                node += 4;
-                if (idx >= track->pathCount) {
-                    if (bestIdx >= 0) {
-                        idx = bestIdx;
-                    }
-                    break;
-                }
-            }
-            track->pathCursor = (u16) idx;
+            SeekTrackCursorToActorHeight(arg0, arg1);
 
             PlaySfxAtPositionB((arg1->modelKind == 7) + 0x14A, &arg0->pos, 100.0f);
         }
@@ -1649,8 +1606,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
                 best = distSq;
             }
 
-            idx--;
-            if (idx > track->pathCursor) {
+            if (--idx > track->pathCursor) {
                 track->pathCursor = (u16) idx;
             }
         }
@@ -1666,7 +1622,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 98.03% (fuzzy)
+ * @note Match: 98.14% (fuzzy)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -2163,7 +2119,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 98.50% (fuzzy)
+ * @note Match: 98.54% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -3348,7 +3304,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 98.62% (fuzzy)
+ * @note Match: 98.68% (fuzzy)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -3694,7 +3650,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 97.01% (fuzzy)
+ * @note Match: 97.10% (fuzzy)
  *
  * The movement state that walks the trajectory towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
@@ -3938,7 +3894,7 @@ steered:
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 99.91% (fuzzy)
+ * @note Match: 99.96% (fuzzy)
  *
  * The movement state of a ball dropping into the hole. On its first frame
  * (flag 0x800) it zeroes the slide and walk velocities, sets gravity, and in
@@ -4187,7 +4143,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 /**
  * @note Address: 0x80016468
  * @note Size: 0x674
- * @note Match: 97.35% (fuzzy)
+ * @note Match: 99.54% (fuzzy)
  *
  * The movement state that follows the trajectory while the frame counter
  * (obj->0xB8) is past 0x1D2, a sibling of UpdateLaunchTrajectoryMovementState.
@@ -4205,34 +4161,11 @@ void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
 
     if ((u32) arg1->animTime >= 0x1D2U) {
         if ((s32) arg1->flags & 0x800) {
-            MotionSweep *track = arg1->sweep;
-            IndexedElementArray *trackDesc = track->path;
-            s32 idx = track->pathCursor;
-            Vec *node = (Vec *) trackDesc->data + idx;
-            s32 bestIdx = -1;
-            f32 bestDist = -FLT_MAX;
-            f32 y = arg0->pos.y;
-            f32 bound;
             s32 modeFlags;
             s32 sfx;
 
             arg1->flags &= ~0x800;
-
-            while ((bound = node->y - y) < 0.0f) {
-                if (bound >= bestDist) {
-                    bestIdx = idx;
-                    bestDist = bound;
-                }
-                idx += 4;
-                node += 4;
-                if (idx >= track->pathCount) {
-                    if (bestIdx >= 0) {
-                        idx = bestIdx;
-                    }
-                    break;
-                }
-            }
-            track->pathCursor = (u16) idx;
+            SeekTrackCursorToActorHeight(arg0, arg1);
 
             modeFlags = (s32) g_levelData->flags;
             if (modeFlags & 0x80) {
@@ -4278,8 +4211,7 @@ void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
                 best = distSq;
             }
 
-            idx--;
-            if (idx > track->pathCursor) {
+            if (--idx > track->pathCursor) {
                 track->pathCursor = (u16) idx;
             }
         }
@@ -4929,7 +4861,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 98.44% (fuzzy)
+ * @note Match: 98.49% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
