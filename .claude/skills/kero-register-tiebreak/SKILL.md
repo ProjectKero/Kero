@@ -305,6 +305,12 @@ reference `extern const <type> <name>;`.
   (`static inline s32 *Alloc(s32 n) { return GameHeapAlloc(n); }`) can fix
   an r30/r31 tie across sibling functions. Match the wrapper's return type
   to the destination local's type, or an extra `mr` appears.
+- **`asm` functions are emitted in definition order; deferred C functions
+  come after them.** If a unit's C function must sit ahead of its `asm`
+  siblings, or its asm blocks show register reuse a compiler would not
+  pick (an `andi.` into a dead pointer register), it was a whole `asm`
+  function: transcribe it with `nofralloc` like the siblings
+  (SinCosPoly).
 - **`offsetof` is a last resort**, only once disasm proves the walking
   pointer starts at the struct's own base, for a loop over consecutive
   same-typed fields where retail adds the offset in every load:
