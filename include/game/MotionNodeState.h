@@ -97,6 +97,11 @@ typedef struct MotionFrames {
     f32 pause;       /* 0xB4: seconds to wait before the next entry starts */
     MotionFrameFn onFrame; /* 0xB8 */
     void *onFrameArg; /* 0xBC */
+    union {
+        Actor *decal;    /* 0xC0: the decal actor InitFrogLauncher hangs on the marker's carrier */
+        void *backLink;  /* 0xC0: InitBlackHolePair and InitBubbleGhost point their shape child
+                          * back at themselves here (the actor, the extra data) */
+    };
 } MotionFrames;
 
 /* The block of the texture keyframes (kind 17) at MotionNodeState + 0x10: the
@@ -139,6 +144,16 @@ typedef struct MotionSequence {
     u8 pad1C[0x44];
     f32 durations[1]; /* 0x60, indexed */
 } MotionSequence;
+
+/* The data of a decal motion (kinds 16 and 17), as InitFrogLauncher fills it,
+ * seen from the start of the node's extraData. */
+typedef struct MotionDecalData {
+    u8 pad00[0x52];
+    u16 textureId;       /* 0x52: the texture a kind 16 decal binds */
+    u8 pad54[2];
+    u16 flags;           /* 0x56 */
+    Actor *next;         /* 0x58: the decal it hands over to */
+} MotionDecalData;
 
 /* A node's extraData when its treeState is 8 (a scripted motion): what the
  * motion drives, which kind of motion it is, and that kind's own data.

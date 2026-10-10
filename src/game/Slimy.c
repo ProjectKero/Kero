@@ -47,7 +47,7 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/SlimyExtraData.h"
 #include "game/ShapeSkinning.h"
-#include "game/ActorType8ExtraData.h"
+#include "game/MotionNodeState.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/FastSqrt.h"
@@ -136,10 +136,10 @@ static inline void WriteDentedPosition(Vec *pos, f32 centerX, f32 centerZ, f32 d
 /* Shows `actor` in place of its copy and drops the callbacks of its child. */
 static inline void ShowSlimyBody(Actor *actor, SlimyBody *body) {
     Actor *copy = body->copy;
-    ActorType8Kind12Data *childExtra = (ActorType8Kind12Data *) body->child->extraData;
+    MotionNodeState *childExtra = (MotionNodeState *) body->child->extraData;
 
-    childExtra->callback = NULL;
-    childExtra->callbackArg = NULL;
+    childExtra->u.frames.onFrame = NULL;
+    childExtra->u.frames.onFrameArg = NULL;
     actor->flags &= ~ACTOR_FLAG_HIDDEN;
     copy->flags |= ACTOR_FLAG_HIDDEN;
 }
@@ -342,11 +342,11 @@ void OnSlimySecondPoseReached(MotionFrames *seq, void *a) {
     SlimyExtraData *sub = aB->extraData;
     Actor *child = sub->body.child;
     Actor *other = sub->body.copy;
-    ActorType8Kind12Data *inner;
+    MotionNodeState *inner;
 
     inner = child->extraData;
-    inner->callback = NULL;
-    inner->callbackArg = NULL;
+    inner->u.frames.onFrame = NULL;
+    inner->u.frames.onFrameArg = NULL;
 
     aB->flags &= ~0x40;
     other->flags |= 0x40;
@@ -369,11 +369,11 @@ void OnSlimySecondPoseReached(MotionFrames *seq, void *a) {
 void OnSlimyFirstPoseReached(MotionFrames *seq, void *a) {
     Actor *actor = (Actor *) a;
     SlimyBody *body = &((SlimyExtraData *) actor->extraData)->body;
-    ActorType8Kind12Data *childExtra = (ActorType8Kind12Data *) body->child->extraData;
+    MotionNodeState *childExtra = (MotionNodeState *) body->child->extraData;
     Actor *copy = body->copy;
 
-    childExtra->callback = NULL;
-    childExtra->callbackArg = NULL;
+    childExtra->u.frames.onFrame = NULL;
+    childExtra->u.frames.onFrameArg = NULL;
 
     actor->flags &= ~0x40;
     copy->flags |= 0x40;
@@ -399,7 +399,7 @@ void LiftFrogOntoSlimy(MotionFrames *seq, void *arg) {
     SlimyExtraData *extra;
     Actor *player;
     Actor *first;
-    ActorType8Kind12Data *secondExtra;
+    MotionNodeState *secondExtra;
     Actor *second;
     Actor *actor = arg;
 
@@ -424,7 +424,7 @@ void LiftFrogOntoSlimy(MotionFrames *seq, void *arg) {
     AppendMotionFrame(second, extra->body.frames[1][5], 0.23333333f, 3);
     AppendMotionFrame(second, extra->body.frames[1][5], 0.4f, 3);
     AppendMotionFrame(second, extra->body.frames[0][2], 0.0f, 3);
-    secondExtra->callback = NULL;
+    secondExtra->u.frames.onFrame = NULL;
     SetActorExtraDataShortField0x28(second, 1);
 }
 
@@ -645,7 +645,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
     MotionSweep *sweep2;
     SlimyBody *body;
     Actor *child3;
-    ActorType8Kind12Data *extraData2;
+    MotionNodeState *extraData2;
     Actor *child2;
     RenderSlotExtraData *extraData7;
     Actor *copy2;
@@ -773,8 +773,8 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             ResetMotionPlayback(child2);
             AppendMotionFrame(child2, body->frames[0][2], (1.0f / 30.0f), 3);
             AppendMotionFrame(child2, body->frames[0][2], 0.0f, 3);
-            extraData2->callback = LiftFrogOntoSlimy;
-            extraData2->callbackArg = actor;
+            extraData2->u.frames.onFrame = LiftFrogOntoSlimy;
+            extraData2->u.frames.onFrameArg = actor;
             SetActorExtraDataShortField0x28(child2, 1);
             break;
         case 13: {
@@ -921,7 +921,7 @@ void AnimateSlimyToSecondPose(Actor *actor) {
     SlimyExtraData *extra = actor->extraData;
 
     if (extra->body.state != 7) {
-        ActorType8Kind12Data *otherExtra;
+        MotionNodeState *otherExtra;
         Actor *other = extra->body.child;
         Actor *first = extra->body.copy;
 
@@ -934,8 +934,8 @@ void AnimateSlimyToSecondPose(Actor *actor) {
         AppendMotionFrame(other, extra->body.frames[0][0], 0.33333334f, 3);
         AppendMotionFrame(other, extra->body.frames[0][1], 0.16666667f, 3);
         AppendMotionFrame(other, extra->body.frames[0][2], 0.0f, 3);
-        otherExtra->callback = OnSlimySecondPoseReached;
-        otherExtra->callbackArg = actor;
+        otherExtra->u.frames.onFrame = OnSlimySecondPoseReached;
+        otherExtra->u.frames.onFrameArg = actor;
         SetActorExtraDataShortField0x28(other, 1);
     }
 }
@@ -956,7 +956,7 @@ void AnimateSlimyToFirstPose(Actor *actor) {
     SlimyExtraData *extra = actor->extraData;
 
     if (extra->body.state != 0) {
-        ActorType8Kind12Data *otherExtra;
+        MotionNodeState *otherExtra;
         Actor *other = extra->body.child;
         Actor *first = extra->body.copy;
 
@@ -969,8 +969,8 @@ void AnimateSlimyToFirstPose(Actor *actor) {
         AppendMotionFrame(other, extra->body.frames[0][2], 0.16666667f, 3);
         AppendMotionFrame(other, extra->body.frames[0][1], 0.33333334f, 3);
         AppendMotionFrame(other, extra->body.frames[0][0], 0.0f, 3);
-        otherExtra->callback = OnSlimyFirstPoseReached;
-        otherExtra->callbackArg = actor;
+        otherExtra->u.frames.onFrame = OnSlimyFirstPoseReached;
+        otherExtra->u.frames.onFrameArg = actor;
         SetActorExtraDataShortField0x28(other, 1);
     }
 }

@@ -34,7 +34,7 @@
 #include "game/ShapeRecord.h"
 #include "game/TrailDecalFade.h"
 #include "game/ActorCode.h"
-#include "game/ActorType8ExtraData.h"
+#include "game/MotionNodeState.h"
 #include "game/AlignedMtx44.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/PsVec.h"
@@ -75,7 +75,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     ShapeRecord *shape;
     s32 j;
     ShapePrimitive *prim;
-    ActorType8Kind12Data *trailExtra;
+    MotionNodeState *trailExtra;
     Vec offset;
     AlignedMtx44 basis;
     s32 i;
@@ -109,7 +109,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     trailExtra = aim->anim.shapeChild->extraData;
     rainbow = AllocActorWithBytes(curve, 0x10, 0);
     aim->rainbow = rainbow;
-    trailExtra->decal = rainbow;
+    trailExtra->u.frames.decal = rainbow;
     ResetActorSubStateAt0x10(rainbow);
     for (i = 0; i < g_motionTrailBuffer.ringCounter; i++) {
         AppendColorKeyframe(rainbow, g_motionTrailBuffer.ring[i].color, g_motionTrailBuffer.ring[i].time);
@@ -119,14 +119,14 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     for (i = 0; i < shape->primitiveCount; i++) {
         GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
         if (i == 1) {
-            ((ActorType8DecalData *) rainbow->extraData)->textureId = prim->textureId;
+            ((MotionDecalData *) rainbow->extraData)->textureId = prim->textureId;
             break;
         }
         prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
     }
 
     targetDecal = AllocActorWithBytes(curve, 0x11, 0);
-    ((ActorType8DecalData *) rainbow->extraData)->next = targetDecal;
+    ((MotionDecalData *) rainbow->extraData)->next = targetDecal;
     aim->targetDecal = targetDecal;
     AddTextureKeyframe(targetDecal);
     for (j = 0; j < g_motionTrailBuffer.entryCount2; j++) {
@@ -338,7 +338,7 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
         }
 
         if (TryLauncherGrab(arg1, actor)) {
-            ActorType8DecalData *actorLink;
+            MotionDecalData *actorLink;
             MotionNodeState *actorLink2;
 
             mark->phase = 1U;

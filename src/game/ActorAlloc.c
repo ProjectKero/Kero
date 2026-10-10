@@ -17,7 +17,6 @@
 #include "game/ActorTreeOps.h"
 #include "game/Actor.h"
 #include "game/AnimBlendState.h"
-#include "game/ActorType8ExtraData.h"
 #include "doom/z_zone.h"
 #include "game/PsVec.h"
 #include "game/macros.h"
@@ -27,44 +26,13 @@
  * @note Size: 0x2B0
  * @note Match: 93.83% (fuzzy)
  *
- * Allocates a new 8-byte actor via AllocActor(8, ctx, -1) (the same
- * "linked helper actor" shape as game/AllocActorType8Kind12.c/
- * game/AllocActorWithBytes.c). If `ctx`'s own +0x16 byte reads 0xC,
- * links the new actor into ctx's OWN existing extra-data sub-struct
- * (ctx+0x74) at +0x18 (a child-actor back-pointer), copies ctx's own
- * +0x14 index into it twice (+0/+2), plus a couple of fixed defaults
- * (+4/+0xc/+0x10), and sets bit 0x04000000 in ctx's own +0x10 flags
- * word. Otherwise, redirects ctx's OWN +0x74 extra-data pointer to
- * point 0x10 bytes into the NEW actor's own extra-data instead (ctx
- * "borrows" a slice of the new actor's own sub-struct as its own extra-
- * data from now on), and sets bits 0x84000000 in ctx's +0x10 flags word
- * instead.
- *
- * Either way, then stamps the new actor's own extra-data sub-struct
- * (newActor+0x74) with a fixed batch of fields (a "type 0x12" tag at
- * +4, zeroed +0xc8/+0xcc, a repeated float constant at +0xc4, ctx's own
- * +0x14 index copied to +0x10/+0x12, zeroed +0x1c/+0x20), then re-reads
- * the SAME sub-struct pointer fresh (this project's established
- * re-fetch idiom - never cache a re-read pointer field even when the
- * value can't have changed, see AllocActorType8Kind12.c's own doc comment) to
- * stamp a second batch of fields (+5/+8/+0xc/+6/+0x28/+0x25/+0x24/+0x14).
- *
- * Looks up ctx's shape (its +0x14 index into g_scene->shapeTable), sums
- * its primitives' vertex counts and ORs their flags (masked to just bit
- * 0x2) (retail auto-unrolls this as an 8-wide loop; reproduced
- * here as a plain `for`). If the sum is positive, allocates
- * `sum * (24 or 20)` bytes via Z_Malloc (24 if the OR'd mask has
- * bit 0x2 set, else 20) and stores the buffer pointer into whichever
- * sub-struct is NOW at ctx's own +0x74 (re-read fresh, so this targets
- * the redirected sub-struct in the "else" branch above) at +0xC, plus
- * the element size at +0x10 if the allocation succeeded. Returns the
- * newly allocated actor pointer.
- *
- * The new actor's own kind-0x12 extra-data sub-struct is now real
- * `ActorType8Kind12Data` field access (`include/game/ActorType8ExtraData.h`,
- * cross-referenced against sibling consumer game/AllocActorType8Kind12.c).
- * For a tree state 0xC actor, the extra data starts with an AnimBlendState,
- * which this fills in and points at the new shape child.
+ * Allocates a type 8 actor under `ctx` (a frame-sequence motion node, kind 0x12) that
+ * animates `ctx`'s shape. For a tree state 0xC actor, `ctx`'s extra data starts with an
+ * AnimBlendState, which this fills in and points at the new shape child; otherwise `ctx`
+ * borrows the new node's frame block (extraData + 0x10) as its own extra data. The new node
+ * is zeroed except for its frame, nextFrame (both `ctx`'s shape index), a 1.0 duration and
+ * the DONE flag. If the shape has vertices, a skinned vertex buffer (0x14 or 0x18 bytes a
+ * vertex) is allocated and stored in whichever frame block `ctx` now points at.
  *
  * Confirmed real single-argument signature via ground-truth disasm of
  * the function's own body: the incoming r4 (a second argument some
@@ -89,7 +57,7 @@
 Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
     Actor *actor = AllocActor(8, (u32) arg, -1);
     s32 kind = arg->treeState;
-    ActorType8Kind12Data *newExtra = (ActorType8Kind12Data *) actor->extraData;
+    MotionNodeState *newExtra = (MotionNodeState *) actor->extraData;
     ShapeRecord *shape;
     ShapePrimitive *prim;
     u16 count;
@@ -114,8 +82,8 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
     sum = 0;
     orMask = 0;
     newExtra->kind = 0x12;
-    newExtra->callback = NULL;
-    newExtra->callbackArg = NULL;
+    newExtra->u.frames.onFrame = NULL;
+    newExtra->u.frames.onFrameArg = NULL;
     {
         /* Loaded once here and reused for every later same-value store in
          * this straight-line common section (matches retail's own f1
@@ -125,22 +93,22 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
         f32 constA = 0.0f;
         u16 idx2;
 
-        newExtra->unkC4 = constA;
+        newExtra->u.frames.pause = constA;
         idx2 = arg->shapeIndex;
-        newExtra->unk10 = newExtra->unk12 = idx2;
-        newExtra->unk1C = 0;
-        newExtra->unk20 = 0;
+        newExtra->u.frames.frame = newExtra->u.frames.nextFrame = idx2;
+        newExtra->u.frames.vertexBuffer = NULL;
+        newExtra->u.frames.vertexStride = 0;
 
         {
-            ActorType8Kind12Data *newExtra2 = (ActorType8Kind12Data *) actor->extraData;
-            newExtra2->unk5 = 0;
-            newExtra2->unk8 = constA;
-            newExtra2->unkC = 1.0f;
-            newExtra2->unk6 = 0x2000;
-            newExtra2->unk28 = 0;
-            newExtra2->unk25 = 0;
-            newExtra2->unk24 = 0;
-            newExtra2->unk14 = constA;
+            MotionNodeState *newExtra2 = (MotionNodeState *) actor->extraData;
+            newExtra2->easing = 0;
+            newExtra2->time = constA;
+            newExtra2->duration = 1.0f;
+            newExtra2->flags = MOTION_FLAG_DONE;
+            newExtra2->u.frames.repeatsLeft = 0;
+            newExtra2->u.frames.count = 0;
+            newExtra2->u.frames.index = 0;
+            newExtra2->u.frames.blend = constA;
         }
     }
 
@@ -270,20 +238,20 @@ void *SetActorExtraDataShortField0x28(Actor *actor, s32 value) {
  */
 Actor *AllocActorType8Kind12(s32 initData) {
     Actor *actor = AllocActor(8, initData, -1);
-    ActorType8Kind12Data *extra;
+    MotionNodeState *extra;
     f32 a, b;
 
-    extra = (ActorType8Kind12Data *) actor->extraData;
+    extra = (MotionNodeState *) actor->extraData;
     extra->kind = 0x12;
     a = 0.0f;
     b = 1.0f;
-    extra = (ActorType8Kind12Data *) actor->extraData;
-    extra->unk5 = 0;
-    extra->unk8 = a;
-    extra->unkC = b;
-    extra->unk6 = 0x2000;
-    extra->unk2A = 0;
-    extra->unk28Hi = extra->unk29 = 0;
+    extra = (MotionNodeState *) actor->extraData;
+    extra->easing = 0;
+    extra->time = a;
+    extra->duration = b;
+    extra->flags = MOTION_FLAG_DONE;
+    extra->u.sequence.repeatsLeft = 0;
+    extra->u.sequence.index = extra->u.sequence.count = 0;
     return actor;
 }
 

@@ -24,7 +24,7 @@
 #include "game/ActorMovement.h"
 #include "game/SceneCamera.h"
 #include "game/KeroVM.h"
-#include "game/ActorType8ExtraData.h"
+#include "game/MotionNodeState.h"
 #include "game/ActorTreeOps.h"
 #include "game/ActorAlloc.h"
 #include "game/DolphinRuntimeState.h"
@@ -35,7 +35,7 @@
 static inline void StartBlizzardMonsterPart(Actor *owner, BlizzardMonsterBody *body, BlizzardMonsterPart *part, u16 shape,
                                         MotionFrameFn tick) {
     Actor *copy = AllocActor(3, (u32) owner, -1);
-    ActorType8Kind12Data *childExtra;
+    MotionNodeState *childExtra;
 
     copy->param2 = owner->param2;
     copy->vecA = owner->vecA;
@@ -51,13 +51,13 @@ static inline void StartBlizzardMonsterPart(Actor *owner, BlizzardMonsterBody *b
     part->copy->flags |= 0x18100000;
     part->child = AllocChildActorWithShapeRecordBuffer(part->copy);
     part->child->flags |= 0x100000;
-    childExtra = (ActorType8Kind12Data *) part->child->extraData;
+    childExtra = (MotionNodeState *) part->child->extraData;
     part->copy->param2 = shape;
     part->body = body;
     part->shape = shape;
     part->step = 0;
-    childExtra->callback = tick;
-    childExtra->callbackArg = part;
+    childExtra->u.frames.onFrame = tick;
+    childExtra->u.frames.onFrameArg = part;
     tick((MotionFrames *) ((u8 *) childExtra + 0x10), part);
 }
 

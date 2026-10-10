@@ -86,7 +86,6 @@
 #include "game/NormalizeQuat.h"
 #include "game/QuatToMtx44.h"
 #include "game/ActorTreeOps.h"
-#include "game/ActorType8ExtraData.h"
 #include "game/GimmickNatives.h"
 #include "game/ShapeSkinning.h"
 #include "game/MergeAabbTreeRecursive.h"
@@ -1138,8 +1137,8 @@ void OpAllocRenderSlotEntry(KeroFiber *ctx, void *src) {
     Actor *slot = AllocActor(8, *(s32 *) ((u8 *) src - 0xC), -1);
 
     if (slot != NULL) {
-        ((ActorType8ExtraData *) slot->extraData)->kind = *(s32 *) ((u8 *) src - 8);
-        ((ActorType8ExtraData *) slot->extraData)->unk5 = *(s32 *) ((u8 *) src - 4);
+        ((MotionNodeState *) slot->extraData)->kind = *(s32 *) ((u8 *) src - 8);
+        ((MotionNodeState *) slot->extraData)->easing = *(s32 *) ((u8 *) src - 4);
     }
     ctx->result = (s32) slot;
 }

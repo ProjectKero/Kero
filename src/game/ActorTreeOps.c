@@ -34,7 +34,6 @@
 #include "game/AnimSkeleton.h"
 #include "game/PersistentGameState.h"
 #include "game/RenderSlotExtraData.h"
-#include "game/ActorType8ExtraData.h"
 #include "game/AllocShapeVertexBuffer.h"
 #include "game/ShapeSkinning.h"
 #include "game/LoadDvdAssetEntry.h"
@@ -361,12 +360,12 @@ void PoolNodeReleaseHook(u8 *node) {
         break;
     }
     case 8: {
-        ActorType8ExtraData *sub = (ActorType8ExtraData *) actor->extraData;
+        MotionNodeState *sub = (MotionNodeState *) actor->extraData;
         u32 kind = sub->kind;
 
         if (kind == 0x12 || kind == 0x13) {
-            if (sub->subBuffer != NULL) {
-                Z_Free(sub->subBuffer);
+            if (sub->u.frames.vertexBuffer != NULL) {
+                Z_Free(sub->u.frames.vertexBuffer);
             }
         }
         break;

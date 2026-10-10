@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/BubbleGhostExtraData.h"
-#include "game/ActorType8ExtraData.h"
+#include "game/MotionNodeState.h"
 #include "game/KeroVM.h"
 #include "game/ActorExtraDataGroup.h"
 #include "game/ActorAlloc.h"
@@ -93,7 +93,7 @@ s16 kBubbleGhostPointTable[2][4] = {
  */
 Actor *InitBubbleGhost(Actor *actor, Actor *partner) {
     BubbleGhostExtraData *extra;
-    ActorType8Kind12Data *linkedExtra;
+    MotionNodeState *linkedExtra;
     BubbleGhostPartnerExtraData *partnerExtra;
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_BUBBLE_GHOST);
@@ -108,7 +108,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *partner) {
     extra->pointColumn = 0;
     extra->tier = 0;
     SetBonusBubblePoints(extra->partner, kBubbleGhostPointTable[extra->tier][0]);
-    linkedExtra->backLink = extra;
+    linkedExtra->u.frames.backLink = extra;
     actor->unk1B_lo = 1;
     partner->flags |= ACTOR_FLAG_HIDDEN;
     extra->launchYaw = 0;

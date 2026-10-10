@@ -27,7 +27,7 @@
 #include "game/TrigPoly.h"
 #include "game/KeroVM.h"
 #include "game/ActorCode.h"
-#include "game/ActorType8ExtraData.h"
+#include "game/MotionNodeState.h"
 #include "game/ActorAlloc.h"
 #include "game/ActorTreeOps.h"
 #include "game/OctreeCollision.h"
@@ -93,7 +93,7 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, u16 shap
                        u16 shapeD, u16 shapeE, u16 shapeF, u16 shapeG) {
     f32 groundY;
     TinyTeeBody *body;
-    ActorType8Kind12Data *childExtra;
+    MotionNodeState *childExtra;
     Actor *child;
 
     FindNearestNodeAndStoreResult(g_scene->octree, &actor->pos, &groundY);
@@ -106,7 +106,7 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, u16 shap
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_TINY_TEE);
     child = AllocChildActorWithShapeRecordBuffer(actor);
     body = &((TinyTeeExtraData *) actor->extraData)->body;
-    childExtra = (ActorType8Kind12Data *) child->extraData;
+    childExtra = (MotionNodeState *) child->extraData;
     body->unk24 = 0.0f;
     FlagAncestorGroups(actor, 4);
     body->child = child;
@@ -150,9 +150,9 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, u16 shap
     AppendMotionFrame(child, shapeF, 0.36666667f, 3);
     AppendMotionFrame(child, shapeG, 0.23333333f, 3);
     SetActorExtraDataShortField0x28(child, -1);
-    childExtra->callbackArg = actor;
-    childExtra->unkC4 = 0.0f;
-    childExtra->unk24 = (u8) childKind;
+    childExtra->u.frames.onFrameArg = actor;
+    childExtra->u.frames.pause = 0.0f;
+    childExtra->u.frames.index = (u8) childKind;
     return actor;
 }
 

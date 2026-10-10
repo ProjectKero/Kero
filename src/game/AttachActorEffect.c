@@ -3,7 +3,7 @@
 #include "game/AttachActorEffect.h"
 #include "game/Actor.h"
 #include "game/ActorTreeOps.h"
-#include "game/ActorType8ExtraData.h"
+#include "game/MotionNodeState.h"
 
 /**
  * @note Address: 0x8005A3CC
@@ -15,13 +15,13 @@
  * (embedded at extraData+0x10, 0x48 bytes), then stores `callback` into that
  * data's own +0x24 field. Also mutates `a` itself: replaces the low 6
  * bits of `a`'s own +0x1B byte with 7, sets bit 0x80000000 of `a`'s own
- * +0x10 flags word, and stores extraData+0x10 (the kind-data payload, see
- * ActorType8ExtraData.h) into `a`'s own +0x74 field. Returns the new actor.
+ * +0x10 flags word, and stores extraData+0x10 (the callback block of the new
+ * motion node) into `a`'s own +0x74 field. Returns the new actor.
  */
 Actor *AttachActorEffect(Actor *a, void *callback) {
     Actor *obj = AllocActor(8, (u32) a, -1);
-    ActorType8ExtraData *sub = (ActorType8ExtraData *) obj->extraData;
-    MotionCallback *extra = &((MotionNodeState *) sub)->u.call;
+    MotionNodeState *sub = (MotionNodeState *) obj->extraData;
+    MotionCallback *extra = &sub->u.call;
 
     sub->kind = 0x1a;
     memset(extra, 0, 0x48);

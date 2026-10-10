@@ -7,7 +7,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/BlackHole.h"
 #include "game/BlackHoleExtraData.h"
-#include "game/ActorType8ExtraData.h"
+#include "game/MotionNodeState.h"
 #include <stddef.h>
 #include <string.h>
 #include "game/PairedTimedEventLogs.h"
@@ -53,8 +53,8 @@ PairedTimedEventLogs g_pairedTimedEventLogs;
 void InitBlackHolePair(Actor *first, Actor *firstAux, Actor *firstTag, Actor *second, Actor *secondAux, Actor *secondTag) {
     BlackHoleExtraData *firstExtra;
     BlackHoleExtraData *secondExtra;
-    ActorType8Kind12Data *firstLinked;
-    ActorType8Kind12Data *secondLinked;
+    MotionNodeState *firstLinked;
+    MotionNodeState *secondLinked;
     BlackHoleTagExtraData *firstTagExtra;
     BlackHoleTagExtraData *secondTagExtra;
 
@@ -78,8 +78,8 @@ void InitBlackHolePair(Actor *first, Actor *firstAux, Actor *firstTag, Actor *se
     secondExtra->partC = secondTag;
     secondLinked = (secondExtra->anim.shapeChild)->extraData;
     firstLinked = (firstExtra->anim.shapeChild)->extraData;
-    firstLinked->backLink = first;
-    secondLinked->backLink = second;
+    firstLinked->u.frames.backLink = first;
+    secondLinked->u.frames.backLink = second;
     firstExtra->next = second;
     secondExtra->next = first;
     firstExtra->state = 8;
