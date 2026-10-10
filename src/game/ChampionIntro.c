@@ -316,7 +316,7 @@ static inline void DrawIntroCharacterName(int id, f32 *weights) {
 /**
  * @note Address: 0x800A0318
  * @note Size: 0x444
- * @note Match: 96.81% (fuzzy)
+ * @note Match: 96.90% (fuzzy)
  *
  * Champion state 8's draw (UpdateChampionCourseIntro): the course intro
  * shown while the course loads on its first hole. Nothing is drawn until
@@ -383,10 +383,9 @@ void DrawChampionCourseIntro(LevelData *level) {
 
     if (IsTextBannerActive(level->banner) != 0) {
         s32 planet = GetCoursePlanetIndex();
-        u8 quadCount = g_nameBannerQuadCounts[GetLanguage()][planet];
 
         DrawTextBanner(level->banner, &widget->textures[3],
-                       g_nameBannerUvRects[GetLanguage()][planet], quadCount, 1.0f);
+                       g_nameBannerUvRects[GetLanguage()][planet], g_nameBannerQuadCounts[GetLanguage()][planet], 1.0f);
     }
 }
 

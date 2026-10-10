@@ -59,7 +59,7 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
 /**
  * @note Address: 0x80022B8C
  * @note Size: 0x130
- * @note Match: 86.64% (fuzzy)
+ * @note Match: 87.34% (fuzzy)
  *
  * The per-frame callback of render-slot nodes (treeState 4, entry 3 of the
  * table TickCollisionTreeSiblings dispatches through): the node's pose byte (subtype)
@@ -77,18 +77,19 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
 s32 UpdateModelActor(Scene *scene, Actor *actor) {
     RenderSlotExtraData *extra = (RenderSlotExtraData *) actor->extraData;
     BOOL advanceTimer = FALSE;
+    f32 dt = scene->frameDt;
 
     switch (actor->subtype) {
     case 1:
     case 14:
-        UpdateActorWalker(actor, extra, scene->frameDt);
+        UpdateActorWalker(actor, extra, dt);
         break;
     case 13:
     case 15:
-        UpdateFollowerActor(actor, extra, scene->frameDt);
+        UpdateFollowerActor(actor, extra, dt);
         break;
     case 2:
-        DispatchActorMovementState(actor, extra, scene->frameDt);
+        DispatchActorMovementState(actor, extra, dt);
         break;
     case 3:
     case 5:
@@ -101,23 +102,23 @@ s32 UpdateModelActor(Scene *scene, Actor *actor) {
         advanceTimer = TRUE;
         break;
     case 8:
-        UpdateHubPosedCharacter(actor, extra, scene->frameDt);
+        UpdateHubPosedCharacter(actor, extra, dt);
         break;
     case 9:
-        UpdateHubFollower(actor, extra, scene->frameDt);
+        UpdateHubFollower(actor, extra, dt);
         break;
     case 10:
-        UpdatePosedActor(actor, extra, scene->frameDt);
+        UpdatePosedActor(actor, extra, dt);
         break;
     case 11:
-        UpdateIdleModelActor(actor, extra, scene->frameDt);
+        UpdateIdleModelActor(actor, extra, dt);
         break;
     case 12:
-        UpdateWalkerPose(actor, extra, scene->frameDt);
+        UpdateWalkerPose(actor, extra, dt);
         break;
     }
     if (advanceTimer) {
-        AdvanceAnimTimerAndEvaluate(actor, scene->frameDt);
+        AdvanceAnimTimerAndEvaluate(actor, dt);
     }
     return 0;
 }

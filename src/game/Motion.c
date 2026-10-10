@@ -478,7 +478,7 @@ void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
 /**
  * @note Address: 0x80031980
  * @note Size: 0x1A4
- * @note Match: 98.90% (fuzzy)
+ * @note Match: 99.52% (fuzzy)
  *
  * Shifts the texture coordinates of every shape under the target of the
  * scroll motion held by `motionNode` (the same children UpdateTreeScrollMotion
@@ -504,8 +504,8 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
                 s32 i;
 
                 for (i = 0; i < shape->primitiveCount; i++) {
-                    u16 count = primitive->uvCount;
                     s16 *pair = (s16 *) ((u8 *) primitive->vertices + primitive->vertexCount * 0x14);
+                    u16 count = primitive->uvCount;
                     s16 shiftU = (s16) (scale * (rangeU * MTRandomFloat()));
                     f32 shiftVValue = rangeV * MTRandomFloat();
                     s32 k;
