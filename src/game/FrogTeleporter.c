@@ -55,7 +55,7 @@
 /**
  * @note Address: 0x80051DF4
  * @note Size: 0x148
- * @note Match: 93.50% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sets up a type 0x12 actor: allocates its extra data, clears its counters,
  * stores the two ints and two floats it is given and starts its fade
@@ -87,14 +87,28 @@ Actor *InitFrogTeleporter(Actor *actor, Actor *a, s32 b, f32 c, f32 d) {
     extra->state.speedSpread = 0.0f;
     extra->state.angleSpread = 0.0f;
     course = g_levelTransitionParams.courseIndex;
-    if (course >= 12 && course < 16) {
+    switch (course) {
+    case 12:
+    case 13:
+    case 14:
+    case 15:
         extra->state.courseGroup = 1;
-    } else if (course >= 20 && course < 24) {
+        break;
+    case 20:
+    case 21:
+    case 22:
+    case 23:
         extra->state.courseGroup = 2;
-    } else if (course >= 24 && course < 28) {
+        break;
+    case 24:
+    case 25:
+    case 26:
+    case 27:
         extra->state.courseGroup = 3;
-    } else {
+        break;
+    default:
         extra->state.courseGroup = 0;
+        break;
     }
     return actor;
 }
