@@ -742,7 +742,7 @@ void ExitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 93.79% (fuzzy)
+ * @note Match: 93.81% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * game/LevelStateUpdate.c's UpdateLevelState (same `g_levelData`
@@ -939,8 +939,8 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
          * screen-shake effect elsewhere) rather than renaming to a
          * DEMO-specific name pending texture-content confirmation. */
         {
-            f32 result = SinPoly(g_attractModeTime);
-            f32 shake = kOne - shakeScale * fabsf(result);
+            f32 result = fabsf(SinPoly(g_attractModeTime));
+            f32 shake = kOne - shakeScale * result;
             g_attractShakeX = shake;
             g_attractShakeY = shake;
         }

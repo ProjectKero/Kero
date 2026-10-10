@@ -145,9 +145,6 @@ void SetActorExtraDataFields0x114And0x7E(void *actor, s16 field0x114, s16 field0
  * probe result. With any candidate found, pos->y takes the probe's octree
  * height when it is within 1.0 and closer than the candidate, otherwise the
  * candidate; with none, it takes the octree height when within 1.0.
- *
- * NonMatching: register numbering only (the steppable height and the 1.0
- * constant swap f2/f3).
  */
 void SettleYOnGround(Actor *actor, Vec *pos) {
     GroundProbe probe;
@@ -269,7 +266,7 @@ s32 IsModelAnimPastMarker(Actor *actor) {
 /**
  * @note Address: 0x8001071C
  * @note Size: 0x470
- * @note Match: 96.57% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * The per-frame step of a render-slot character that walks (UpdateModelActor
  * subtypes 1 and 14), by the pose in its extra data. Pose 0 swaps between the
@@ -281,9 +278,6 @@ s32 IsModelAnimPastMarker(Actor *actor) {
  * made at the first marker, and at the second the lights are restored and fade
  * back in. Any other pose holds the animation at its end. Poses 3 and the
  * others play `markerSfx` once the animation reaches `markerTime`.
- *
- * NonMatching: the walking step keeps the forward distance in a float register
- * across the ground settle in retail.
  */
 void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     switch (extra->pose) {
@@ -311,9 +305,10 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
         }
         AdvanceAnimTimerAndEvaluate(actor, dt);
         {
-            f32 forward = extra->rootDelta.y;
+            f32 forward;
+            f32 forwardAbs = fabsf(forward = extra->rootDelta.y);
 
-            if (fabsf(forward) > 1e-07f) {
+            if (forwardAbs > 1e-07f) {
                 Vec moved;
 
                 ScaleAddVec(&moved, &actor->rot[2], forward, &actor->pos);
@@ -369,9 +364,6 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
         }
         break;
     }
-    case 6:
-        AdvanceAnimTimerAndEvaluate(actor, dt);
-        break;
     case 2:
     case 4:
     case 5:
@@ -385,6 +377,9 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
             }
             extra->markerSfx = 0xFFFF;
         }
+        break;
+    case 6:
+        AdvanceAnimTimerAndEvaluate(actor, dt);
         break;
     }
 }
