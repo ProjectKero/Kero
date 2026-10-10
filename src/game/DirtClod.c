@@ -12,7 +12,6 @@
 #include "game/ParticleTasks.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
-#include "game/RenderSlotExtraData.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
@@ -207,7 +206,7 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
     s32 i;
 
     if (((ParticleTask *) item)->liveCount > 0) {
-        RenderSlotExtraData *ownerExtra;
+        DirtClodExtraData *ownerExtra;
 
         GetInverseViewRotation(item, node, cameraMtx.m);
         ownerExtra = owner->extraData;
@@ -216,7 +215,7 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
         }
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-        BindTextTexture(*(s16 *) ((u8 *) ownerExtra + 0x1C));
+        BindTextTexture(ownerExtra->kind);
         SetChannelParams(0, 0xF, 0, 0, 0, 1);
         SetChannelParams(2, 0xF, 0, 0, 0, 1);
         DisableTexCoordGen(0, 0, 4, 0x3C);
