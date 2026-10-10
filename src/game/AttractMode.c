@@ -1501,7 +1501,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80096540
  * @note Size: 0x17C
- * @note Match: 97.79% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `g_attractModePhaseHandlers[2]`, attract mode's power phase and the twin of stroke
  * play's UpdateStrokePlayPowerPhase (game/UpdateStrokePlayPowerPhase.c): the
@@ -1512,9 +1512,6 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
  * 0.02, and the phase ends with 3. With a pad it ends with 1 on the cancel
  * bit and with 3 on the confirm bit, snapping the meter to 1.0 first when
  * the 0x40 button is held.
- *
- * NonMatching: retail tests the step byte as `u8` with two sign extensions
- * and leaves the raw byte in the record pointer when the step is 4 or more.
  */
 s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
@@ -1537,12 +1534,7 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         AttractCourse *entry;
         f32 target;
 
-        if (g_attractCourseStep < 0 || (s8) (s32) g_attractCourseStep >= 4) {
-            entry = NULL;
-        } else {
-            entry = &g_levelTable[g_attractCourseOrder[(s8) g_attractCourseStep]];
-        }
-
+        entry = GetAttractCourseEntry(g_attractCourseStep);
         target = entry->power;
         if (level->shot.power > (target - 0.02f)) {
             level->shot.power = target;
