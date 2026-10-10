@@ -885,7 +885,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 /**
  * @note Address: 0x800A8390
  * @note Size: 0xAD4
- * @note Match: 98.43% (fuzzy)
+ * @note Match: 98.51% (fuzzy)
  *
  * Tries to make `node` a render node over the given faces: its vertex pool
  * is the build vertices they use (in the root's vertexPool, remapped to
@@ -907,7 +907,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
     OctreeVertex *vertices;
     u32 *remap = root->vertexRemap;
     u64 slotMask;
-    u32 vertexCount;
+    s32 vertexCount;
     s32 slot;
     s32 faceCount;
     s32 i;
