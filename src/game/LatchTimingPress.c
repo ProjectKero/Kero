@@ -12,7 +12,7 @@
 /**
  * @note Address: 0x8006E1CC
  * @note Size: 0xBC
- * @note Match: 98.62% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Called as `LatchTimingPress(0, 1, level)` right after
  * `AccumulateLevelTickAndCStickDelta(0, 1, level)` by the three per-frame
@@ -43,8 +43,7 @@ void LatchTimingPress(s32 a, s32 b, LevelData *level) {
     if (p->enabled == 0) {
         return;
     }
-    accum = p->ticks + b;
-    p->ticks = accum;
+    accum = (p->ticks = p->ticks + b);
 
     idx = level->playerStates[level->activePlayer].padSlotIndex;
     if (idx < 0) {
