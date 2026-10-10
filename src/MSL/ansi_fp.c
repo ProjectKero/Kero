@@ -373,8 +373,7 @@ void __two_exp(decimal* result, short exp)
 }
 
 /* Dead (only the print direction is linked), but its string must sit first
- * in the "-str pool" string base ahead of __two_exp's case strings; tww keeps
- * the same stub. */
+ * in the "-str pool" string base ahead of __two_exp's case strings. */
 void dummy(decimal* result, short exp)
 {
     __str2dec(result, "179769313486231580793729011405303420", 308);

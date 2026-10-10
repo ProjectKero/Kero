@@ -1,6 +1,6 @@
 #include <math.h>
 
-// Ported from tww's PowerPC_EABI_Support/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_rem_pio2.c
+// fdlibm e_rem_pio2.c
 // (fdlibm, Sun Microsystems). Returns x mod pi/2 in y[0]+y[1].
 
 static const int two_over_pi[] = {

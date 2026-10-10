@@ -1,6 +1,6 @@
 #include <math.h>
 
-// Ported from tww's PowerPC_EABI_Support/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_rem_pio2.c
+// fdlibm k_rem_pio2.c
 // (fdlibm, Sun Microsystems). Precise (2/pi)*x mod-8 argument reduction for
 // the large-magnitude path of __ieee754_rem_pio2.
 

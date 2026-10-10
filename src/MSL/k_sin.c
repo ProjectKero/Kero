@@ -1,6 +1,6 @@
 #include <math.h>
 
-// Ported from tww's PowerPC_EABI_Support/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_sin.c
+// fdlibm k_sin.c
 // (fdlibm, Sun Microsystems). Kernel sine on [-pi/4, pi/4].
 
 static const double half = 5.00000000000000000000e-01;

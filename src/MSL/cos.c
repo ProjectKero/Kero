@@ -1,6 +1,6 @@
 #include <math.h>
 
-// Ported from tww's PowerPC_EABI_Support/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_cos.c
+// fdlibm s_cos.c
 // (fdlibm, Sun Microsystems).
 
 /**

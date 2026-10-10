@@ -1,6 +1,6 @@
 #include <math.h>
 
-// Ported from tww's PowerPC_EABI_Support/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_cos.c
+// fdlibm k_cos.c
 // (fdlibm, Sun Microsystems). Kernel cosine on [-pi/4, pi/4].
 
 static const double one = 1.00000000000000000000e+00;

@@ -98,8 +98,7 @@ f32 cosf(f32 x);
 extern f64 __fabs(f64);
 #define fabs(x) __fabs(x)
 
-/* fdlibm kernel functions (Sun Microsystems fdlibm, ported from tww's
- * MSL_Common_Embedded/Math/Double_precision), needed by cos()'s real
+/* fdlibm kernel functions (Sun Microsystems fdlibm), needed by cos()'s
  * argument-reduction chain. */
 double __kernel_cos(double x, double y);
 double __kernel_sin(double x, double y, int iy);
