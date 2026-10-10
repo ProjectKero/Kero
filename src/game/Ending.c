@@ -135,7 +135,7 @@ u16 g_endingSizes1[18][2] = {
 /**
  * @note Address: 0x800A0044
  * @note Size: 0x23C
- * @note Match: 96.25% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Init handler for game state 18 (ending) - allocates+zeroes a 0x70-byte
  * context (Z_Malloc, stored to g_endingState, freed by
@@ -154,8 +154,6 @@ u16 g_endingSizes1[18][2] = {
  * kind=1 {0,0,0,1}->{0,0,0,0} pattern, e=1.0/f=0.5), and resets the
  * ambient sound channel (channel 2 if the blob's own variant byte is
  * nonzero, else 0xd).
- *
- * NonMatching: instruction scheduling and register numbering only.
  */
 void InitEndingState(void) {
     Scene *scene = g_scene;
@@ -165,11 +163,11 @@ void InitEndingState(void) {
     g_endingState = blob;
     memset(blob, 0, 0x70);
 
-    blob->variant = g_endingVariant;
-    blob->finished = 0;
     blob->time = -2.0f;
+    blob->variant = g_endingVariant;
     blob->bannerAlpha = 0.0f;
     blob->overlayAlpha = 0.0f;
+    blob->finished = 0;
     blob->itemY[0] = 480.0f;
     blob->itemY[1] = 480.0f;
     blob->itemY[2] = 480.0f;
