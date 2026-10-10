@@ -712,7 +712,7 @@ void ExitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 95.71% (fuzzy)
+ * @note Match: 96.71% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * LevelStateUpdate's UpdateLevelState (same `g_levelData`
@@ -937,7 +937,6 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
     if (level->flags & 0x40000000) {
         void *trail = level->aimTrail;
-        f32 t;
 
         if (trail == NULL) {
             trail = (level->aimTrail = CreateIndexedElementArray(4, 0x200, 0x100));
@@ -946,13 +945,11 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         }
 
         if (level->flags & 3) {
-            t = level->fadeTime;
-            if (kOne > t) {
-                t += (1.0f / 30.0f);
-                if (t > kOne) {
-                    t = kOne;
+            if (kOne > level->fadeTime) {
+                level->fadeTime += (1.0f / 30.0f);
+                if (level->fadeTime > kOne) {
+                    level->fadeTime = kOne;
                 }
-                level->fadeTime = t;
             }
 
             if (level->flags & 2) {
@@ -967,13 +964,11 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
                 level->fadeColor[3] = kOne;
             }
         } else {
-            t = level->fadeTime;
-            if (t > 0.0f) {
-                t -= (1.0f / 30.0f);
-                if (t < 0.0f) {
-                    t = 0.0f;
+            if (level->fadeTime > 0.0f) {
+                level->fadeTime -= (1.0f / 30.0f);
+                if (level->fadeTime < 0.0f) {
+                    level->fadeTime = 0.0f;
                 }
-                level->fadeTime = t;
             }
         }
 
@@ -988,7 +983,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
                 in4[1] = kOne;
                 in4[2] = kOne;
                 in4[3] = kOne;
-                LerpScreenFadeOverlay(out4, in4, level->fadeColor, t);
+                LerpScreenFadeOverlay(out4, in4, level->fadeColor, level->fadeTime);
 
                 QuantizeColor4f((u8 *) &packed, out4);
             } else {

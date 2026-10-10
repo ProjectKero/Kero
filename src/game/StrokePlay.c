@@ -720,7 +720,7 @@ void ExitLevelStateStrokePlay(void) {
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 95.35% (fuzzy)
+ * @note Match: 96.38% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
@@ -924,7 +924,6 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     if (level->flags & 0x40000000) {
         void *trail = level->aimTrail;
-        f32 t;
 
         if (trail == NULL) {
             trail = (level->aimTrail = CreateIndexedElementArray(4, 0x200, 0x100));
@@ -933,13 +932,11 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         }
 
         if (level->flags & 3) {
-            t = level->fadeTime;
-            if (1.0f > t) {
-                t += 0.033333335f;
-                if (t > 1.0f) {
-                    t = 1.0f;
+            if (1.0f > level->fadeTime) {
+                level->fadeTime += 0.033333335f;
+                if (level->fadeTime > 1.0f) {
+                    level->fadeTime = 1.0f;
                 }
-                level->fadeTime = t;
             }
 
             if (level->flags & 2) {
@@ -954,13 +951,11 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 level->fadeColor[3] = 1.0f;
             }
         } else {
-            t = level->fadeTime;
-            if (0.0f < t) {
-                t -= 0.033333335f;
-                if (t < 0.0f) {
-                    t = 0.0f;
+            if (0.0f < level->fadeTime) {
+                level->fadeTime -= 0.033333335f;
+                if (level->fadeTime < 0.0f) {
+                    level->fadeTime = 0.0f;
                 }
-                level->fadeTime = t;
             }
         }
 
@@ -975,7 +970,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 in4[1] = 1.0f;
                 in4[2] = 1.0f;
                 in4[3] = 1.0f;
-                LerpScreenFadeOverlay(out4, in4, level->fadeColor, t);
+                LerpScreenFadeOverlay(out4, in4, level->fadeColor, level->fadeTime);
 
                 QuantizeColor4f((u8 *) &packed, out4);
             } else {
