@@ -528,7 +528,7 @@ void ExitGashaponState(void) {
 /**
  * @note Address: 0x80072974
  * @note Size: 0x39C
- * @note Match: 88.58% (fuzzy)
+ * @note Match: 90.46% (fuzzy)
  *
  * Draws the Gashapon prize popup scaled by the state float at +0x24 and
  * centred on (+0x18, +0x1C): a backdrop quad, a panel quad and the prize
@@ -536,11 +536,13 @@ void ExitGashaponState(void) {
  * channel matrix carrying the same scale and position, the prize name and
  * its description. The channel matrix goes back to a unit scale at the end.
  *
- * NonMatching: retail adds the field offset (0x60) and the index separately
- * from the base register; the float registers are numbered differently.
+ * NonMatching: retail forms each quad's rect address in two steps (base
+ * register, then the field offset) where this compile folds them into one
+ * addi; the float registers are numbered differently.
  */
 void DrawGashaponPrizePopup(GashaponState *state) {
     GashaponRectSet *rects = (GashaponRectSet *) g_gashaponPanelRects;
+    TexturedRect *atlas = rects->atlas;
     AlignedMtx44 mtx;
     ShapeRecord *shape;
     f32 scale;
@@ -574,7 +576,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     posY = state->popupY;
     posX = state->popupX;
     scale = state->popupScale;
-    DrawQuadAtCorners(&rects->atlas[0x13 + state->prize], 1, (s32) (-24.0f * scale + (f32) (s32) posX),
+    DrawQuadAtCorners(&atlas[0x13] + state->prize, 1, (s32) (-24.0f * scale + (f32) (s32) posX),
                       (s32) (-74.0f * scale + (f32) (s32) posY), (s32) (24.0f * scale + posX),
                       (s32) (-26.0f * scale + posY));
 
