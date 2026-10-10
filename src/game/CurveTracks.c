@@ -434,7 +434,7 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
 /**
  * @note Address: 0x80138024
  * @note Size: 0xB0C
- * @note Match: 94.17% (fuzzy)
+ * @note Match: 94.45% (fuzzy)
  *
  * First-time decompile via m2c + ground-truth disasm cross-check. A
  * struct-repacking allocator: given a source array `arg2` of `arg0`
@@ -476,12 +476,13 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
     switch (kind) {
     case 1: {
         void *dst = Z_Malloc(count * sizeof(VecKey1));
-        VecKey1 *d = dst;
+        VecKey1 *d;
         s32 i;
 
         if (dst == NULL) {
             return dst;
         }
+        d = dst;
         for (i = 0; i < count; i++) {
             d->frame = ((VecKey1 *) src)->frame;
             d->value.x = ((VecKey1 *) src)->value.x;
@@ -495,12 +496,13 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
 
     case 4: {
         void *dst = Z_Malloc(count * sizeof(QuatKey4));
-        QuatKey4 *d = dst;
+        QuatKey4 *d;
         s32 i;
 
         if (dst == NULL) {
             return dst;
         }
+        d = dst;
         for (i = 0; i < count; i++) {
             d->frame = ((QuatKey4 *) src)->frame;
             d->rot.axis.x = ((QuatKey4 *) src)->rot.axis.x;
@@ -538,12 +540,13 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
 
     case 5: {
         void *dst = Z_Malloc(count * sizeof(QuatKey4));
-        QuatKey4 *d = dst;
+        QuatKey4 *d;
         s32 i;
 
         if (dst == NULL) {
             return dst;
         }
+        d = dst;
         for (i = 0; i < count; i++) {
             d->frame = ((QuatKey4 *) src)->frame;
             d->rot.axis.x = ((QuatKey4 *) src)->rot.axis.x;
@@ -558,12 +561,13 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
 
     case 3: {
         void *dst = Z_Malloc(count * sizeof(VecKey3));
-        VecKey3 *d = dst;
+        VecKey3 *d;
         s32 i;
 
         if (dst == NULL) {
             return dst;
         }
+        d = dst;
         for (i = 0; i < count; i++) {
             d->frame = ((VecKey3File *) src)->frame;
             d->value.x = ((VecKey3File *) src)->value.x;
