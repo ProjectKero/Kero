@@ -1279,7 +1279,7 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 99.78% (fuzzy)
+ * @note Match: 99.83% (fuzzy)
  *
  * GAME_STATE_VS_ARENA's update, run by UpdateVsArenaState for each frame to
  * catch up: VS Mode's per-hole setup, reached from the hole preview
@@ -1300,9 +1300,9 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     s32 slotIndex;
     u32 playerInput[5];
     u32 playerHeld[5];
-    s32 playerIndex;
-    u32 anyInput;
     u32 anyHeld;
+    u32 anyInput;
+    s32 playerIndex;
     s32 readyCount;
     PadSlot *pad;
     u32 randBit;
