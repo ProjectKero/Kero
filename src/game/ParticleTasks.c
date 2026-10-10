@@ -24,9 +24,6 @@
 #include "game/TrigPoly.h"
 #include "game/fabsf.h"
 
-
-
-
 TaskManager *g_taskManager;
 
 Vec g_particleGravity[2] = { { 0.0f, -9.8f, 0.0f }, { 0.0f, 0.0f, 0.0f } };

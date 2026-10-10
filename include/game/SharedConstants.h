@@ -4,13 +4,6 @@
 #include <dolphin/types.h>
 #include "game/MathConstants.h"
 
-
-
-
-
-
-
-
 /* stroke play's copies of attract mode's 0.5f and 0.1f (StrokePlayLevelState,
  * UpdateStrokePlayDialogPhase) */
 /* stroke play's own 0.0f and 1.0f (StrokePlayLevelState, ApplyStrokePlayAimInput) */

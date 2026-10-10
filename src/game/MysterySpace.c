@@ -38,25 +38,6 @@
 #include "game/LevelEffectActors.h"
 #include "perlin/noise.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* One corner of the string's ribbon as it is staged before being sent. */
 typedef struct BalloonStringVertex {
     Vec pos;           /* 0x00 */
@@ -66,43 +47,13 @@ typedef struct BalloonStringVertex {
     s16 v;             /* 0x16 */
 } BalloonStringVertex;
 
-
-
 /* The texture coordinates of the corners of a Mystery Space's balloon string
  * (DrawBalloonString); the fourth corner reads the entry of the third twice. */
 s16 kBalloonStringUv[8] = {
     0x300, 0x000, 0x400, 0x000, 0x400, 0x400, 0x300, 0x400,
 };
 
-
-
-
-
 /* The turn lasts this many seconds, and ends a quarter turn round. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 Vec kGimmickModelOffsets[18] = {
     { 0.0f, -0.2f, 0.0f },

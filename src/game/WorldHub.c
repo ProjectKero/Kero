@@ -117,11 +117,7 @@ extern u8 g_fuvConflicts[][4];
 
 Vec g_worldHubCameraRestPos = {0.0f, 1.2f, -4.5f};
 
-
-
 Vec g_worldHubCameraTiltPos = {1.65f, 1.69f, -0.39f};
-
-
 
 static WorldHubSubstepFn sWorldHubSubsteps[12] = {
     UpdateCourseSelectIdle,
@@ -138,13 +134,9 @@ static WorldHubSubstepFn sWorldHubSubsteps[12] = {
     UpdateWorldHubUnlockNotices,
 };
 
-
-
 f32 g_worldHubCarouselAngles[6] = {
     PI_F, DEG_TO_RAD(108.0f), DEG_TO_RAD(36.0f), -DEG_TO_RAD(36.0f), -DEG_TO_RAD(108.0f), -PI_F,
 };
-
-
 
 /* PAD_BUTTON_A, Y, B, X, then the D-pad right, left, down, up; no reader
  * found. */
@@ -152,18 +144,12 @@ u16 g_worldHubButtonOrder[8] = {
     0x0100, 0x0800, 0x0200, 0x0400, 0x0002, 0x0001, 0x0004, 0x0008,
 };
 
-
-
 /* pi/12, -pi/6, pi/12, -pi/9, pi/9; also read by DrawPlanetSelectScene. */
 f32 g_worldHubPlanetTilts[5] = {
     DEG_TO_RAD(15.0f), -DEG_TO_RAD(30.0f), DEG_TO_RAD(15.0f), -0.34906587f, 0.34906587f,
 };
 
-
-
 TexturedRect g_worldHubCourseListPromptRect = {0x51, 0x3B, 0xB5, 0x5B, 0x0000, 0x3000, 0x3200, 0x4000};
-
-
 
 TexturedRect g_worldHubCourseListRects[5] = {
     {0x177, 0x30, 0x277, 0x60, 0x0000, 0x1800, 0x2000, 0x2400},
@@ -173,12 +159,8 @@ TexturedRect g_worldHubCourseListRects[5] = {
     {0x149, 0x31, 0x179, 0x69, 0x0A00, 0x2400, 0x1000, 0x3200},
 };
 
-
-
 /* Phase 5's scrolling background tile. */
 static TexturedRect sScrollTileRect = {0, 0, 0x80, 0x80, 0x0000, 0x0000, 0x4000, 0x4000};
-
-
 
 /* Six float-positioned rects (x, y, w, h as f32, then u0, v0, u1, v1);
  * no reader found. */
@@ -190,8 +172,6 @@ u32 g_worldHubUnusedFloatRects[36] = {
     0x00000000, 0x00000000, 0x41000000, 0x42400000, 0x28000000, 0x2A001800,
     0x00000000, 0x00000000, 0x41C00000, 0x42400000, 0x2A000000, 0x30001800,
 };
-
-
 
 /* Phase 8's panel ([0]) and its 8 glyphs, indexed by digitGlyphIndices. */
 static TexturedRect sGlyphRects[9] = {
@@ -205,8 +185,6 @@ static TexturedRect sGlyphRects[9] = {
     {0x143, 0x121, 0x16B, 0x149, 0x1900, 0x1C00, 0x1E00, 0x3000},
     {0x143, 0x121, 0x16B, 0x149, 0x1400, 0x1C00, 0x1900, 0x3000},
 };
-
-
 
 /* Five more TexturedRects, then a zero word; no reader found. */
 u32 g_worldHubUnusedRects[21] = {

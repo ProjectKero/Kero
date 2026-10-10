@@ -13,12 +13,8 @@
 
 typedef struct { u32 a, b; } RawButtonPair;
 
-
-
 /* The PADReset bit of each controller. */
 u32 g_padResetMasks[6] = {PAD_CHAN0_BIT, PAD_CHAN1_BIT, PAD_CHAN2_BIT, PAD_CHAN3_BIT, 0, 0};
-
-
 
 /* The controllers connected this frame (PADStatus.err is PAD_ERR_NONE or
  * PAD_ERR_TRANSFER), as a bitmask and a count. Defined last-first: MWCC

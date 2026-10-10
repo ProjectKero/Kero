@@ -37,22 +37,16 @@
 s32 g_flyKind1Count;
 s32 g_flyKind2Count;
 
-
-
 /* A fly sprite cell's texture rectangle: one wing-beat frame. */
 typedef struct SpriteUvRow {
     s16 uv[4][2]; /* (u, v) corners: (u0, v0), (u0, v1), (u1, v0), (u1, v1) */
 } SpriteUvRow;
-
-
 
 /* How far each fly kind moves the texture rectangle (its own sprite row). */
 typedef struct SpriteFrameOffset {
     s16 du;
     s16 dv;
 } SpriteFrameOffset;
-
-
 
 SpriteUvRow g_flyFrameUvs[8] = {
     { { { 0x0000, 0x0000 }, { 0x0000, 0x0100 }, { 0x0080, 0x0000 }, { 0x0080, 0x0100 } } },
@@ -65,16 +59,12 @@ SpriteUvRow g_flyFrameUvs[8] = {
     { { { 0x0380, 0x0000 }, { 0x0380, 0x0100 }, { 0x0400, 0x0000 }, { 0x0400, 0x0100 } } },
 };
 
-
-
 SpriteFrameOffset g_flyKindUvOffsets[4] = {
     { 0x0000, 0x0000 },
     { 0x0000, 0x0100 },
     { 0x0000, 0x0200 },
     { 0x0000, 0x0000 },
 };
-
-
 
 typedef struct { u32 a; u32 b; } U32Pair;
 

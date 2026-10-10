@@ -55,14 +55,6 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
  * `entry` param) is never overwritten before this call, so it is the 1st
  * argument. */
 
-
-
-
-
-
-
-
-
 /**
  * @note Address: 0x800B98D8
  * @note Size: 0xEC

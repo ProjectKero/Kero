@@ -22,8 +22,6 @@ f32 g_markerDecalCorners[20] = {
     0.0f, -1.0f, 0.0f, 0.0f,
 };
 
-
-
 /**
  * @note Address: 0x800C6F68
  * @note Size: 0x1B4

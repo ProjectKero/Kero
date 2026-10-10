@@ -95,8 +95,6 @@ u8 g_picwickFromShop;
 
 PicwickScreen *g_picwickState;
 
-
-
 /* Widget-highlight animation rate/position constants - same shared-constant
  * idiom as PicwickState/game/UpdateVsArenaSetupState.c (a small pool
  * of f32 statics reused across many widgets' rate/threshold fields). */
@@ -131,8 +129,6 @@ u8 g_picwickControllerIcons[3][6] = {
     { 4, 5, 3, 1, 0, 2 },
     { 5, 4, 9, 8, 0, 2 },
 };
-
-
 
 TexturedRect g_picwickFrameRects[102] = {
     {28, 79, 540, 167, 0, 0, 16384, 2816},
@@ -239,8 +235,6 @@ TexturedRect g_picwickFrameRects[102] = {
     {0, 0, 32, 24, 15360, 7680, 16384, 8448},
 };
 
-
-
 TexturedRect g_picwickTabRects[45] = {
     {540, 79, 620, 439, 0, 0, 2560, 11520},
     {29, 30, 229, 78, 2560, 0, 8960, 1536},
@@ -288,8 +282,6 @@ TexturedRect g_picwickTabRects[45] = {
     {146, 285, 298, 317, 7936, 11776, 12800, 12800},
     {0, 0, 48, 40, 1536, 11776, 3072, 13056},
 };
-
-
 
 TexturedRect g_picwickBadgeRects[18] = {
     { 0, 0, 32, 56, 0, 0, 4096, 7168 },

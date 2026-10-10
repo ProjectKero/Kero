@@ -50,15 +50,6 @@
 #include "game/AnimBlendState.h"
 #include "game/ActorSlots.h"
 
-
-
-
-
-
-
-
-
-
 /* One quad of a model's face stream: four corners, each a vertex index and a
  * texture coordinate row index. */
 typedef struct ScrollQuad {

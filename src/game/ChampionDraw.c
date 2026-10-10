@@ -86,8 +86,6 @@
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/ChampionIntro.h"
 
-
-
 /* Texture entry k of the level context (0xC bytes each from +0x488). */
 #define LEVEL_TEX(k) (&level->textures[k])
 
@@ -97,28 +95,6 @@ extern u32 g_playerRingColors[8];
 /* A small per-`b` (0/1) sprintf argument table (.sdata). Declared without
  * a size: retail forms its address with lis/addi, as MWCC does only when it
  * can't assume the object is small data. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* The Champion HUD's layout, all reached from one pooled base in
  * DrawChampionOverlay: the shot meter (frame, power fill and cursor; the

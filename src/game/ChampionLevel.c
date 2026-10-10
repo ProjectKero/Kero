@@ -177,9 +177,6 @@ static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
  * SetDvdReadMode/SetSyncDvdRead are likewise declared via game/game.h
  * (also included above) rather than local externs. */
 
-
-
-
 /* Register-tiebreak struct-copy helpers -
  * not a claim about the real field semantics of the ranges they cover. */
 typedef struct { u32 a, b; } WordPair;
@@ -187,52 +184,13 @@ typedef struct { u32 a, b; } WordPair;
 
 typedef struct { u32 a, b, c; } WordTriple;
 
-
-
-
 /* writes a camera Mtx44 */
 /* Mtx44 affine-invert, AxisAngleToMtx44 */
-
-
-
-
-
-
-
-
-
 
 /* EvaluateCurveChannel's real 4-arg call shape confirmed via this function's own
  * single call site below (kind literal 6 matches DrawChampionCourseIntro's
  * own established 4-arg EvaluateCurveChannel(table, kind, out2, param) call, same
  * literal `6` "kind"). */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 u8 g_characterVoiceBanks[20] = {
     0x08, 0x09, 0x13, 0x0A, 0x0A, 0x0B, 0x0B, 0x0E, 0x0E, 0x0C,

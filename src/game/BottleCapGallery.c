@@ -63,11 +63,6 @@
 
 BottleCapGallery *g_bottleCapState;
 
-
-
-
-
-
 /* Real values confirmed via direct retail .sdata2 byte reads (see this
  * file's own landing notes) - left as anonymous pooled constants, same
  * convention as every other undedicated float literal in this project. */
@@ -236,8 +231,6 @@ TexturedRect g_bottleCapGalleryDetailRects[0x12] = {
     { 0, 0, 32, 24, 12288, 0, 16384, 3072 },
     { 0, 0, 96, 32, 0, 12288, 12288, 16384 },
 };
-
-
 
 static f32 RsqrtNewtonRaphson3(register f32 x);
 

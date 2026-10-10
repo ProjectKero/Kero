@@ -13,10 +13,6 @@
 #include "game/main.h"
 #include "game/TevSlotOption.h"
 
-
-
-
-
 /* Real pooled easing-curve constants for the switch below - confirmed via
  * direct DOL float read at their real _SDA2_BASE_-relative addresses
  * (0x802A48A0 confirmed elsewhere, e.g. GameBoot's own
@@ -29,20 +25,6 @@
  * (case 1); 3.1415927f / 2.0f = PI/2 feeds the case-2/case-3
  * helpers' shared phase scale; 1.0f (1.0f) is case 3's own
  * `1.0 - helper(...)` complement. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* Still-unclaimed sibling helpers, real f32(f32) trig-shaped easing curves
  * living directly after SinCosPoly (0x801409B0/0x80140A30) - not

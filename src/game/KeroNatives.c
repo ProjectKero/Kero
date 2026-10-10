@@ -113,14 +113,10 @@
  * message, counted back from the end of its arguments. */
 s8 g_resultsListLanguageOffset[5] = {-5, -4, -3, -2, -1};
 
-
-
 typedef struct {
     u16 high10 : 10;
     u16 low6 : 6;
 } PackedField1A;
-
-
 
 /**
  * @note Address: 0x80029E5C
@@ -136,8 +132,6 @@ typedef struct {
     s32 field0x104;
     u8 pad1[0x42C - 0x104 - 4];
 } OwnerArrayElement;
-
-
 
 extern u8 g_scriptCounter;
 

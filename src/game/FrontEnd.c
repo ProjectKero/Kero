@@ -56,8 +56,6 @@
 
 FrontEndState *g_frontEndState;
 
-
-
 FrontEndPhaseHandler g_frontEndPhaseHandlers[10] = {
     RunFrontEndLoadSequence, /* FRONT_END_PHASE_LOAD_SEQUENCE */
     FrontEndForwardToTitleScreen, /* FRONT_END_PHASE_FORWARD_TO_TITLE_SCREEN */
@@ -71,11 +69,7 @@ FrontEndPhaseHandler g_frontEndPhaseHandlers[10] = {
     FrontEndIdle, /* FRONT_END_PHASE_IDLE */
 };
 
-
-
 TexturedRect g_frontEndBackgroundRect = {0, 0, 512, 480, 0, 0, 16384, 15360};
-
-
 
 TexturedRect g_frontEndMenuRects[10] = {
     {512, 0, 640, 480, 0, 0, 4096, 15360},
@@ -90,25 +84,17 @@ TexturedRect g_frontEndMenuRects[10] = {
     {35, 419, 299, 451, 4096, 7680, 12544, 8704},
 };
 
-
-
 FloatUvRect g_frontEndTitleBox = {27.0f, 378.0f, 307.0f, 418.0f, {{0x1000, 0x2200, 0x3300, 0x2700}}};
-
-
 
 TexturedRect g_frontEndLoadingRectEarly = {192, 144, 448, 336, 0, 0, 16384, 16384};
 
 
 TexturedRect g_frontEndLoadingRectLate = {192, 112, 448, 368, 0, 0, 16384, 16384};
 
-
-
 TexturedRect g_languageSelectBgRects[2] = {
     {202, 46, 442, 94, 0, 0, 7680, 3072},
     {202, 46, 442, 94, 7680, 3072, 15360, 6144},
 };
-
-
 
 TexturedRect g_languageSelectCursorRects[4] = {
     {250, 180, 410, 220, 0, 6144, 5120, 8704},
@@ -117,14 +103,10 @@ TexturedRect g_languageSelectCursorRects[4] = {
     {244, 258, 404, 298, 5120, 13824, 10240, 16384},
 };
 
-
-
 TexturedRect g_languageSelectChoiceRects[2] = {
     {-203, -176, -139, -136, 14336, 13824, 16384, 16384},
     {-203, -266, -139, -226, 12288, 13824, 14336, 16384},
 };
-
-
 
 TexturedRect g_languageSelectDecorRects[4] = {
     {64, 385, 88, 449, 15360, 0, 16128, 4096},
@@ -133,11 +115,7 @@ TexturedRect g_languageSelectDecorRects[4] = {
     {10, 10, 74, 50, 16128, 0, 16384, 4096},
 };
 
-
-
 TexturedRect g_bootSplashRect = {192, 208, 448, 272, 0, 0, 16384, 16384};
-
-
 
 TexturedRect g_soundOptionsRects[49] = {
     {0, 0, 128, 64, 12288, 11520, 16384, 13568},
@@ -191,8 +169,6 @@ TexturedRect g_soundOptionsRects[49] = {
     {462, 358, 574, 406, 8960, 9728, 12544, 11264},
 };
 
-
-
 TexturedRect g_controllerIconRects[8] = {
     {0, 0, 32, 24, 13824, 1536, 14848, 2304},
     {0, 0, 32, 24, 13824, 2304, 14848, 3072},
@@ -204,15 +180,11 @@ TexturedRect g_controllerIconRects[8] = {
     {0, 0, 32, 24, 14848, 3840, 15872, 4608},
 };
 
-
-
 u8 g_controllerIconIndices[3][6] = {
     {3, 0, 5, 2, 1, 4},
     {2, 0, 5, 3, 1, 4},
     {3, 6, 5, 2, 7, 4},
 };
-
-
 
 s16 g_controllerIconPositions[6][2] = {
     {70, 358}, {250, 358}, {430, 358}, {70, 380}, {250, 380}, {430, 380},

@@ -12,8 +12,6 @@
 #include "game/PsVec.h"
 #include "game/NormalizeVec2InPlace.h"
 
-
-
 #include "game/AlignedMtx44.h"
 #include "game/Actor.h"
 #include "game/CurveKey.h"
@@ -38,15 +36,6 @@
 #include "game/ActorTreeOps.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/SparkleNodePools.h"
-
-
-
-
-
-
-
-
-
 
 /* Accessor search done: real callers found (disasm) - SetActorTexturedBlendState,
  * Mtx44Identity, SetChannelMtx, DrawRingStrip, EvaluatePackedCurve - the same real-

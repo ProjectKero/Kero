@@ -25,8 +25,6 @@
 #include "game/MathConstants.h"
 #include "game/AlignedMtx44.h"
 
-
-
 /**
  * @note Address: 0x8006E440
  * @note Size: 0x4BC

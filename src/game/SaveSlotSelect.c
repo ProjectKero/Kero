@@ -84,9 +84,6 @@ const Color4f kSaveSlotSelectFadeInColorEnd = {0.0f, 0.0f, 0.0f, 0.0f};
 const Color4f kSaveSlotSelectFadeOutColorStart = {0.0f, 0.0f, 0.0f, 0.0f};
 const Color4f kSaveSlotSelectFadeOutColorEnd = {0.0f, 0.0f, 0.0f, 1.0f};
 
-
-
-
 /* The phase handlers, indexed by SaveSlotSelectState.phase
  * (UpdateSaveSlotSelectState). */
 static SaveSlotSelectPhaseHandler g_saveSlotSelectPhaseHandlers[18] = {

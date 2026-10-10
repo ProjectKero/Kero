@@ -20,12 +20,6 @@
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
 
-
-
-
-
-
-
 /* Classifies the 8 box corners against the view's 6 planes: 1 if all are
  * inside, -1 if all are outside one plane, else 0. */
 /* The vertex decoders AddShapeToOctreeMesh reads shape primitives with. */

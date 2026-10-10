@@ -60,26 +60,6 @@ static const f32 kSceneViewGoalSnapDistSq = 0.01f;
  * (UpdateSceneViewTransition runs it).
  */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* The camera modes' per-frame updates, by SceneView::status. */
 SceneViewUpdateFn g_sceneViewUpdaters[19] = {
     UpdateSceneViewIdle,

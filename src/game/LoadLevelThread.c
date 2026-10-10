@@ -31,8 +31,6 @@
 #include "game/StopAmbientTrack.h"
 #include "game/ActorSlots.h"
 
-
-
 /**
  * @note Address: 0x800A0CBC
  * @note Size: 0x3A4

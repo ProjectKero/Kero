@@ -803,8 +803,6 @@ PSVEC_INLINE void UnpackColor4fK(register f32 *dst, register u8 *src, register P
 #endif
 }
 
-
-
 /* dst[0..3] = color[0..3] * 255 as u8, through GQR2 (set up for u8 stores
  * by the game at boot), which saturates. */
 PSVEC_INLINE void QuantizeColor4f(register u8 *dst, register f32 *color) {

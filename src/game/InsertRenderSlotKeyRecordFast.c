@@ -7,8 +7,6 @@
 #include "game/ResetRenderSlotLookupTable.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 
-
-
 /**
  * @note Address: 0x8013B968
  * @note Size: 0x114

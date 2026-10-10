@@ -58,8 +58,6 @@
 #include "game/CardWorkerThread.h"
 #include "game/TextureCacheFade.h"
 
-
-
 /* Shared sda2 float-constant-pool entries (confirmed via direct DOL byte read: 1.0f/564.0f/349.0f/1.5f/
  * 384.0f respectively) - WaitAndFadeSaveScreenTransition's own extern comment already references 2 nearby siblings
  * (1.0f/0.1f) for an unrelated purpose there; these are generic reused pool constants, not
@@ -69,9 +67,6 @@
 extern void *g_saveFileComments[6]; /* real .data object, size 0x18 = 6 pointers - a per-language table indexed by
                                 * GetLanguage()'s return value, same convention as the already-confirmed
                                 * g_saveMessageTexts[6] (UpdateSaveScreenState's own extern comment). */
-
-
-
 
 /* 15-entry function-pointer dispatch table indexed by `state->phase`
  * (14 DISTINCT entries - slots 3/4 both point at WaitAndFadeSaveScreenTransition, a real
@@ -87,8 +82,6 @@ extern void *g_saveFileComments[6]; /* real .data object, size 0x18 = 6 pointers
 
 
 typedef s32 (*SaveScreenStateHandler)(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
-
-
 
 /* The signature is the 4-register shape (entry/srcPtr/size/flags) - see
  * FlushMessageTextureCacheEntry's own comment and
@@ -108,9 +101,6 @@ const Color4f kSaveScreenFadeColorStart = {0.0f, 0.0f, 0.0f, 0.0f};
 
 
 const Color4f kSaveScreenFadeColorEnd = {0.0f, 0.0f, 0.0f, 1.0f};
-
-
-
 
 /* The banner and icon images InitSaveScreenState copies into the save file. */
 u8 g_saveBannerIcons[0x3800] = {
@@ -1012,8 +1002,6 @@ u8 g_saveBannerIcons[0x3800] = {
     0x08, 0x88, 0x08, 0x88, 0x08, 0x88, 0x08, 0x88, 0x08, 0x88, 0x08, 0x88, 0x08, 0x88, 0x08, 0x88,
 };
 
-
-
 /* The save screen's phases, by SaveSlotSelectState::phase. */
 SaveScreenStateHandler g_saveScreenStateHandlers[15] = {
     UpdateSaveScreenActorState,
@@ -1032,8 +1020,6 @@ SaveScreenStateHandler g_saveScreenStateHandlers[15] = {
     ReprobeCardAfterUnmount,
     SaveScreenPhase14,
 };
-
-
 
 TexturedRect g_saveCrawlRects[13] = {
     { 0, 0, 512, 480, 0, 0, 16384, 10240 },

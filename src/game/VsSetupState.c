@@ -4,8 +4,6 @@
 #include "game/VsSetupWizard.h"
 #include "game/VsSetupState.h"
 
-
-
 /**
  * @note Address: 0x8007D6CC
  * @note Size: 0x4C

@@ -54,17 +54,6 @@
 #include "game/SparkParticles.h"
 #include "game/Ufo.h"
 
-
-
-
-
-
-
-
-
-
-
-
 /**
  * @note Address: 0x800ABD74
  * @note Size: 0x60
@@ -78,14 +67,6 @@
  * retail's real codegen - 3 separate per-field reloads would not. arg0/arg1
  * are unused; only arg2 is read (in r5).
  */
-
-
-
-
-
-
-
-
 
 s16 g_ringUvRows[38][4] = {
     {0x0000, 0x0000, 0x0000, 0x1000},

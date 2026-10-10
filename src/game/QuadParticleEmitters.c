@@ -32,19 +32,13 @@
 #include "game/TevSlotOption.h"
 #include "game/ParticleEmitter.h"
 
-
-
 /* Gravity on the particles. */
 Vec g_quadParticleGravity = { 0.0f, -9.8f, 0.0f };
-
-
 
 /* Texture coordinates (u, v) of the whole texture and of its 4x2 grid of cells. */
 s16 g_quadParticleFullUvs[4][2] = {
     { 0x0000, 0x0000 }, { 0x0000, 0x4000 }, { 0x4000, 0x0000 }, { 0x4000, 0x4000 },
 };
-
-
 
 s16 g_quadParticleCellUvs[32][2] = {
     { 0x0000, 0x0000 }, { 0x0000, 0x2000 }, { 0x1000, 0x0000 }, { 0x1000, 0x2000 },

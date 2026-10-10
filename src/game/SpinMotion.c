@@ -12,8 +12,6 @@
 #include "game/Actor.h"
 #include "game/ActorTreeOps.h"
 
-
-
 typedef struct Mtx44Block {
     Mtx44 m;
 } Mtx44Block;
