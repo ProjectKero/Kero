@@ -307,8 +307,8 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
                     if (state->courseGroup == 1) {
                         PlaySfxAtPositionB(0x14E, &actor->pos, 20.0f);
                     }
-                    playerExtra->pose = 8;
                     state->mode = FROG_TELEPORTER_SETTLE;
+                    playerExtra->pose = 8;
                     state->launched = 1;
                 }
             }

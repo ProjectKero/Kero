@@ -56,7 +56,7 @@ u8 g_flyFrameCycle[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0 };
 /**
  * @note Address: 0x8004CF58
  * @note Size: 0x2FC
- * @note Match: 97.54% (fuzzy)
+ * @note Match: 97.55% (fuzzy)
  *
  * Sets up the aiming curve on `curve`: makes it an ACTOR_CODE_FROG_LAUNCHER
  * actor, gives it and `landing` their history carriers, puts `landing` a
@@ -108,8 +108,8 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
 
     trailExtra = aim->anim.shapeChild->extraData;
     rainbow = AllocActorWithBytes(curve, 0x10, 0);
-    trailExtra->decal = rainbow;
     aim->rainbow = rainbow;
+    trailExtra->decal = rainbow;
     ResetActorSubStateAt0x10(rainbow);
     for (i = 0; i < g_motionTrailBuffer.ringCounter; i++) {
         AppendColorKeyframe(rainbow, g_motionTrailBuffer.ring[i].color, g_motionTrailBuffer.ring[i].time);

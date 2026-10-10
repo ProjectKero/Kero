@@ -2715,7 +2715,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 98.17% (fuzzy)
+ * @note Match: 98.40% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/
@@ -2878,8 +2878,8 @@ steered:
                             marker->angle = -1.0471976f;
                             marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, arg1->scale);
                             marker->anchor = arg1->unkF8;
-                            marker->origin = pos;
                             marker->sideAccel = 0.0f;
+                            marker->origin = pos;
 
                             {
                                 if (TryCollectMotionSweep(marker)) {

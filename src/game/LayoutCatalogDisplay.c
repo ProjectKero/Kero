@@ -30,7 +30,7 @@
 /**
  * @note Address: 0x8006E440
  * @note Size: 0x4BC
- * @note Match: 95.58% (fuzzy)
+ * @note Match: 95.78% (fuzzy)
  *
  * Sets up a CatalogDisplay for one screen layout (`mode`, 0-4):
  * 1) Resets the scene's fourth view to an eye at (0, 0.5, -1.4) with an
@@ -57,6 +57,7 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
 
     view = &g_scene->views[3];
     SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
+    view->status = 0;
     view->camera.right.x = 1.0f;
     view->camera.right.y = 0.0f;
     view->camera.right.z = 0.0f;
@@ -66,7 +67,6 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
     view->camera.forward.x = 0.0f;
     view->camera.forward.y = 0.0f;
     view->camera.forward.z = 1.0f;
-    view->status = 0;
     RotYXZToMtx44(rotate.m, -0.5f, PI_F, 0.0f);
 
     for (i = 0; i < 15; i++) {

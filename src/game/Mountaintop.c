@@ -194,7 +194,7 @@ s32 MoveMountaintopOwner(Scene *scene, Actor *actor, MountaintopExtraData *extra
 /**
  * @note Address: 0x80073530
  * @note Size: 0x5CC
- * @note Match: 96.54% (fuzzy)
+ * @note Match: 96.77% (fuzzy)
  *
  * Per-frame update of the Mountaintop (code 0x29, InitMountaintop), which waits for the
  * level's player, catches it and flings it out. 0: waiting for the player
@@ -301,10 +301,10 @@ void TickMountaintop(Scene *scene, Actor *actor) {
         MountaintopExtraData *self = actor->extraData;
 
         extra->index = 0;
-        extra->timer = 0.0f;
         extra->time = 0.0f;
         extra->state = 0;
         extra->flags = 2;
+        extra->timer = 0.0f;
         for (i = 0; i < self->colliderCount; i++) {
             ResetBonusBubble(self->colliders[i]);
         }
