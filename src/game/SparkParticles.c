@@ -452,7 +452,7 @@ s32 TickSparkleFlash(void *a, f32 b) {
 /**
  * @note Address: 0x8004FC60
  * @note Size: 0x218
- * @note Match: 96.60% (fuzzy)
+ * @note Match: 97.43% (fuzzy)
  *
  * Draws a ring as a two-pass (both faces) triangle strip of 17 segments:
  * `a` picks the texture rectangle row of g_ringUvRows, `color` is the RGB
@@ -477,7 +477,7 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
     s16 u;
     s16 step;
 
-    rgba[3] = (s32) (255.0f * (1.0f - fade));
+    rgba[3] = 255.0f * (1.0f - fade);
     for (pass = 0; pass < 2; pass++) {
         cull = 2;
         if (pass == 0) {
