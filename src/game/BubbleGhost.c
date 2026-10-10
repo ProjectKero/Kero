@@ -169,9 +169,8 @@ void SetBubbleGhostTimes(f32 x, f32 y, f32 z) {
  * Initializes `a->0x74`'s own +0x2c/+0x2e u16 fields to `c`/`d` and +0x34 to
  * `x`. Computes +0x30 as `y`, unless `y - x` is below a threshold
  * (1e-07f), in which case +0x30 becomes `0.5f + x` instead - a
- * minimum-gap clamp between the two float values. Real struct/field names
- * unconfirmed; sole confirmed caller OpSetBubbleGhostLaunch
- * (KeroNatives_8002DC24).
+ * minimum-gap clamp between the two float values. Sole caller:
+ * OpSetBubbleGhostLaunch (KeroNatives_8002DC24).
  *
  * The `if ((!x) && (!x) && (!x)) { }` guard below (with no body and no side
  * effect) is a confirmed-necessary but semantically-empty register-allocation

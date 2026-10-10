@@ -24,11 +24,7 @@ s32 MarkMammothEventTouched(Actor *actor) {
  * Resets 2 s32 globals (g_flyKind1Count/g_flyKind2Count) to 0. Sole
  * confirmed caller is ResetLevelExitState (game/ResetLevelExitGlobals.c),
  * called unconditionally as the first step of ExitLevelState
- * (LevelStateExit). Real per-global meaning unconfirmed. True
- * 100%. Graduated out of the sweep pile (split from the former
- * sweep_8004DB48.c - its unrelated sibling
- * MarkMammothEventTouched below already landed separately
- * before being re-fused here on address-contiguity grounds).
+ * (LevelStateExit).
  */
 void ResetFlyKindCounts(void) {
     g_flyKind1Count = 0;

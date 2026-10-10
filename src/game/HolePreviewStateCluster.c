@@ -449,8 +449,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  *     to clear pendingAction once it detects this).
  *
  * `pad`/`dt` are read by neither confirmed call site (always
- * `g_padStatus`/the fixed 1/30s tick constant) - real per-tick purpose
- * unconfirmed.
+ * `g_padStatus`/the fixed 1/30s tick constant).
  */
 s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 dt) {
     int msgSet;

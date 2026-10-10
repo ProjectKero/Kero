@@ -244,8 +244,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x);
 
 static void BindMessageChannelTexture(s32 slotIdx);
 
-/* Real pooled .sdata2 float constants. Real per-constant purpose
- * unconfirmed beyond their one use site each below. */
+/* Pooled .sdata2 float constants. */
 
 /**
  * @note Address: 0x8008C3C0

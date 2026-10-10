@@ -58,7 +58,7 @@ void GetHermiteBasis(f32 *out, f32 t) {
  * still-undecompiled functions (0x8004443C/0x8004484C/0x800451D4/
  * 0x8004588C/0x800459BC/0x80083E94), consistent with a small generic
  * math utility used throughout gameplay/eased-motion code, not a
- * one-off. Real name unconfirmed beyond the math itself.
+ * one-off.
  */
 f32 GetHermiteWeight01(f32 t) {
 

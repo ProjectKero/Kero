@@ -71,8 +71,7 @@ void TransformPoint(register void *dst, register void *pt, register void *mtx) {
  * No confirmed callers yet. Part of the same small matrix-transform
  * utility cluster at 0x8014038C-0x80140570 as game/TransformPoints.c/
  * TransformAndNormalizeVectors, TransformPoint/
- * game/RotatePoint.c. Real name/param types unconfirmed beyond the
- * disasm-confirmed (mtx, dst, src, count) shape.
+ * game/RotatePoint.c.
  *
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C).
@@ -125,8 +124,6 @@ void RotateVectors(register void *mtx, register void *dst, register void *src, r
  *
  * Real caller confirmed: UpdateYawSpinMotion calls this with `count`=3
  * to re-normalize 3 in-place vectors after building a rotation matrix.
- * Real name/param types otherwise unconfirmed beyond the disasm-
- * confirmed (mtx, dst, src, count) shape.
  *
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C). It takes the
@@ -199,7 +196,7 @@ void TransformAndNormalizeVectors(register void *mtx, register void *dst, regist
  * TestSweepVsStaticMeshEntry, TestSweepVsFaceMesh, TestAabbAgainstFrustum - the first
  * 5 all already landed and already declared this exact signature as an
  * extern). A generic "transform N points by a 4x4 matrix" utility reused
- * throughout collision/culling/rendering code - real name unconfirmed.
+ * throughout collision/culling/rendering code.
  *
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C).

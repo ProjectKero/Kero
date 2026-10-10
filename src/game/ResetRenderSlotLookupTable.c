@@ -46,8 +46,7 @@
  * second time (same address as the very first store - literal retail
  * shape, not a copy/paste mistake on this side).
  *
- * Real struct/field names unconfirmed throughout (raw offset casts),
- * same convention as every other first-time decompile in this cluster.
+ * Raw offset casts throughout.
  *
  * NonMatching, 98.36% fuzzy: raw_bytes_match reports 13/55 real
  * instruction diffs, every one a straight r30/r31 register swap between

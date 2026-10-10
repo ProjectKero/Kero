@@ -684,8 +684,7 @@ s32 IsChainedFieldClear(void *ctx) {
  * a rate scaled by `farg0`) from 2 fixed presets, selected by whether
  * `arg0`'s own +0x74 substruct's +0x1F byte equals 1. Both presets
  * subtract a shared `0.2f * MTRandomFloat()` jitter term from the first 3
- * thresholds. Real struct/field names and function name unconfirmed; no
- * caller found yet.
+ * thresholds. No caller found yet.
  */
 void SetSplashParticleFade(void *arg0, void *arg1, f32 farg0) {
     FrogTeleporterExtraData *sub = ((Actor *) arg0)->extraData;

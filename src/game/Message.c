@@ -129,7 +129,7 @@ void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
  * DrawGlyphQuads at (x,y) with `colorInt`. `size` (0x12 at every
  * call site) is converted to
  * float and forwarded as DrawGlyphQuads's `fc` argument, which that
- * function's own body never reads - real purpose (if any) unconfirmed.
+ * function's own body never reads.
  *
  * NonMatching by 1 real relocation: the s32->f32 casts on x/y/size all
  * share MWCC's standard int-to-double bias constant, which retail

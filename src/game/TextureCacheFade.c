@@ -73,8 +73,8 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
  * (the same RenderState.texBindingCache, +0x1168 - include/game/
  * RenderPipelineState.h - texture-array lookup used by game/
  * MessageTextureCache.c). Calls LoadTextureCacheEntry(entry, 1, flags|0x100)
- * up front (real purpose unconfirmed - a mode/state setter of some
- * kind, not yet independently landed). If the slot (a DrawItemList) exists
+ * up front (a mode/state setter of some
+ * kind). If the slot (a DrawItemList) exists
  * and has items: resets `transparency` to 0.0f, clears the first item's
  * wrapS/wrapT, computes an alpha byte via
  * `(s8)(255.0f * (1.0f - transparency))` and stores it as the alpha of

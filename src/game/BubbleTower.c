@@ -148,8 +148,6 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
  *
  * Stores the 5 float arguments into the real .data global g_bubbleTowerParams, in a
  * disasm-confirmed non-sequential order: [0]=a, [1]=c, [2]=d, [3]=e, [4]=b.
- * Real per-field meaning unconfirmed - no other consumer of this global found
- * yet.
  */
 void SetBubbleTowerParams(f32 a, f32 b, f32 c, f32 d, f32 e) {
     g_bubbleTowerParams[0] = a;

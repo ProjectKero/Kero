@@ -352,7 +352,7 @@ u8 PickGashaponPrize(SaveSlotData *save) {
  * computed fade-progress byte (`(s8)(255.0f * (1.0f -
  * cacheSlot->0x14))`, stored to both +3 and +0xF) plus an OR-mask on the
  * slot's own +0x1C halfword and a byte write through its own +0x20
- * pointer field - all raw offsets, real struct unconfirmed.
+ * pointer field - all raw offsets.
  *
  * Sets `state->0x10 = 1` (the Gashapon "purchase result" code this
  * cluster's own UpdateGashaponState later switches on - starts at
@@ -360,8 +360,7 @@ u8 PickGashaponPrize(SaveSlotData *save) {
  * pitch/offset accumulator UpdateGashaponState's own tiled-
  * background loop reads). ORs 0x18000040 into
  * `((s32*)g_actorTable[0x13])->0x10` - a 2nd, DIFFERENT render slot
- * (index 0x13/19) than the one just bound above; real purpose
- * unconfirmed.
+ * (index 0x13/19) than the one just bound above.
  *
  * The remainder initializes the real "game context" pointer
  * (`*(void**)(g_scene + 0xC)`, the SAME base game/

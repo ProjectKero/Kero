@@ -102,23 +102,21 @@ s32 GetMeteorCraterMeteor(Actor *actor) {
     return (s32) extraData->meteor;
 }
 
-/* Real .sdata2 float constant, value 9.0f - threshold unconfirmed. */
+/* .sdata2 float constant, value 9.0f. */
 
 /**
  * @note Address: 0x800785E4
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * `ctx` is a real `Actor *`, not an unconfirmed "slot" pointer as an earlier
- * pass here guessed: its sole caller (game/
+ * `ctx` is a real `Actor *`: its sole caller (game/
  * KeroNatives_8002D488.c's `OpClassifySlotHeight`,
  * 0x8002D7E8) passes the exact same VM-stack `stack[-1]` value its
  * immediately-adjacent sibling `OpGetMeteorCraterMeteor` (identical
  * shape) passes to `GetMeteorCraterMeteor` below - an
  * independently-confirmed `Actor *` consumer. Reaches into the actor's own
  * extra-data buffer and returns 1 if its float field at +0x2C is <= 9.0f,
- * else 2. Real extraData field meaning and the 9.0f threshold's significance
- * are unconfirmed.
+ * else 2.
  */
 s32 ClassifySlotHeight(Actor *ctx) {
     MeteorCraterExtraData *extraData = ctx->extraData;

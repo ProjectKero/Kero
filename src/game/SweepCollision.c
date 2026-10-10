@@ -2340,7 +2340,6 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *ver
  * SegmentHitsPlane/TestPointWithinScaledRadiusOfAabb/TestAabbAgainstFrustum's own ground-plane
  * convention). `x`/`y` are per-call tuning values (push-radius grow and
  * Y-band grow respectively). Void - no return value in the real disasm.
- * Real struct/field names beyond the confirmed offsets are unconfirmed.
  * NonMatching, 17/312 bytes: real logic and control flow fully match
  * (confirmed via full instruction diff, including branch shapes for
  * every comparison) - the sole residual is `x`/`y` landing in f29/f30

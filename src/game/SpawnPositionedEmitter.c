@@ -12,8 +12,7 @@
  *
  * Allocates a follow motion (motion node, kind 0x1D) under `parent` that places
  * its target at the parent's position plus (x, y, z). Its script op is the
- * OpSpawnPositionedEmitter of the sound-forwarding family; the real function name is
- * unconfirmed.
+ * OpSpawnPositionedEmitter of the sound-forwarding family.
  */
 Actor *SpawnPositionedEmitter(Actor *parent, f32 x, f32 y, f32 z) {
     Actor *obj = AllocActor(ACTOR_TYPE_MOTION, (u32) parent, -1);

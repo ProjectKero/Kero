@@ -384,8 +384,7 @@ s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos) {
  * into +0x54. Gekko paired-single SIMD, hand-transcribed from disasm. `ctx`'s
  * real type is a pointer despite the `s32`-typed bytecode word it's unpacked
  * from at the call site (same "raw-offset-cast" convention as this cluster's
- * other `SetActorSubState*` siblings); real struct/field names beyond the
- * offsets this function itself touches are unconfirmed.
+ * other `SetActorSubState*` siblings).
  *
  * The degrees-to-radians factor is a C register variable holding the
  * literal, so it shares SetTinyTeeLaunchSpread's pool slot and the

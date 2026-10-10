@@ -109,8 +109,7 @@ void RestoreActorScaleAndFlags(Actor *actor) {
  * @note Match: 100% (fuzzy)
  *
  * Clears bit 0x2 of a u16 field at the actor's own extra-data buffer
- * +0x22. No decompiled `bl` caller found yet - real field meaning
- * unconfirmed beyond the offset/width.
+ * +0x22. No decompiled `bl` caller found yet.
  */
 void ClearActorExtraDataFlag0x2At0x22(Actor *actor) {
     BombExtraData *extra = actor->extraData;

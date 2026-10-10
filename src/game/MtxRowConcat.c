@@ -21,7 +21,7 @@
  * 3x4 Mtx (0x30 bytes) with an interleaved/scheduled instruction order
  * and a `Unit01` constant; this one is unscheduled/sequential and
  * operates on 4x4 (0x40-byte) matrices, e.g. Mtx44) - likely a
- * game-specific utility, real name unconfirmed. Called from game/
+ * game-specific utility. Called from game/
  * DrawEngineFlush.c and DrawItemListSetup as
  * `ConcatMtx44(dst, rowSrc, heldMtx)` (their own `base`/`src` parameter
  * names refer to rowSrc/heldMtx respectively - kept for call-site

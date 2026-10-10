@@ -75,9 +75,8 @@
  * fields (+0x30/+0x34/+0x38) to the same constant (0.0f, real
  * value 0.0f) before calling TransposeMtx44InPlace(arg2). A single local `val`,
  * assigned once right after the 3 calls and reused for all 3 stores, matches
- * retail's real codegen - 3 separate per-field reloads would not. Real
- * struct/field names and arg0/arg1 (both unused - only arg2 is ever
- * physically read, in r5) unconfirmed.
+ * retail's real codegen - 3 separate per-field reloads would not. arg0/arg1
+ * are unused; only arg2 is read (in r5).
  */
 
 

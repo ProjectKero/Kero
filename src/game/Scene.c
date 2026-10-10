@@ -137,8 +137,7 @@ static void InitSceneView(SceneView *view);
  * formula). Stored at g_scene+0x50 below; its release counterpart
  * (already independently landed, see game/sweep/sweep_8012D744.c) only
  * clears its own +4/+0xC fields back to 0, never frees the backing
- * buffer itself - a reset-in-place, not a teardown. Real struct/field
- * names/purpose of the 2 sub-arrays unconfirmed. */
+ * buffer itself - a reset-in-place, not a teardown. */
 
 /* Allocates a `count*4+0x58`-byte object and stamps it with a fixed set
  * of small constant fields (+0/+1/+2 = 2/2/1, +4/+5/+6 = 4/2/3, +8 (s16)
@@ -153,8 +152,7 @@ static void InitSceneView(SceneView *view);
  * NULL from the initial memset until first use), matching
  * ResetActorMarkerQueue's job of being able to reset an
  * already-in-use slot back to this same freshly-allocated baseline.
- * Stored at g_scene+0x64 below. Real struct/field names/meaning
- * of the small constants unconfirmed. */
+ * Stored at g_scene+0x64 below. */
 
 
 /* Real, confirmed shared (0,0,0)/(0,1,0) constants - see

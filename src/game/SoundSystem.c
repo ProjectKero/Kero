@@ -399,8 +399,7 @@ void PreloadMusicFile(s32 value) {
  * target of OpSetMusicStreamVolumeRamp, an actor-event opcode) forwards its
  * own 2 argSlot values here unchanged - an earlier pass had
  * mischaracterized both as dead/ignored (see that file's own doc
- * comment for the correction). Real struct/field names beyond what's
- * cited above are unconfirmed.
+ * comment for the correction).
  *
  * NonMatching: register numbering only (which register holds the cached
  * `g_musicStreamState` base and which `frames`). The step's delta uses

@@ -430,7 +430,6 @@ static void InitSparkleFlashPool(SparkleGlowPool *glow, Actor *node) {
  * `0.0f`. Always returns 1. Was previously unclaimed; no real
  * caller (direct `bl` or function-pointer table) found via static
  * analysis - may be reached via a still-unidentified indirect call.
- * Real struct/field names unconfirmed - kept as raw offsets.
  */
 s32 TickSparkleFlash(void *a, f32 b) {
     ParticleTask *aB = a;

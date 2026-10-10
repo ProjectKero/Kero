@@ -75,8 +75,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
  * back-pointer to parent at +0x58. Links the child into
  * parent->extraData->0x4, ORs bit 0x04000000 into parent->extraData->0,
  * clears bit 4 from parent's own flags, and initializes the child
- * sub-struct's +0x4C timer to 0.0f and +0x20 state byte to 9. Real
- * extra-data field names unconfirmed. Called from game/
+ * sub-struct's +0x4C timer to 0.0f and +0x20 state byte to 9. Called from game/
  * KeroNatives_8002E934.c (0x8002EB40, part of the
  * g_keroNatives dispatch table) as a 1-arg getter whose return
  * value becomes dest->result.
@@ -120,8 +119,8 @@ Actor *SpawnSalamanderController(Actor *parent) {
  * different (non-matching) layout for this one, unlike some other 2-way
  * dispatchers in this project. Only one direct `bl` caller found:
  * `OpSlotGroundPosition` (KeroNatives_8002E934,
- * 0x8002EAF8), which calls this at 0x8002EB2C. Real extra-data field names
- * and which slot means "position" vs "scale"/"rotation" unconfirmed.
+ * 0x8002EAF8), which calls this at 0x8002EB2C. Which slot means
+ * "position" vs "scale"/"rotation" is unconfirmed.
  */
 void SetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
     SalamanderExtraData *dst = ctx->extraData;

@@ -3147,9 +3147,8 @@ void OpIsSlimyInSecondPose(KeroFiber *dest, void *stackRaw) {
  * Forwards 8 fields located immediately BEFORE `ctx` (an s32 at -0x20
  * followed by 7 floats spanning -0x1C..-4, i.e. the 0x20 bytes right before
  * this pointer) to SetSlimyLaunchParams (still auto-blob passthrough, not
- * independently landed) - same pattern as OpActivateView. Real
- * struct/field names unconfirmed - shape (id + 7 floats) suggests a
- * spawn/transform parameter block.
+ * independently landed) - same pattern as OpActivateView. The shape
+ * (id + 7 floats) suggests a spawn/transform parameter block.
  */
 void OpSetSlimyLaunchParams(KeroFiber *unused, void *ctx) {
     SetSlimyLaunchParams(*(s32 *) ((u8 *) ctx - 0x20),

@@ -132,8 +132,7 @@ Actor *InitChomp(Actor *ctx) {
  * actor's own extra-data buffer. Reached only through
  * g_keroNatives via KeroNatives_8002E2AC's
  * merged OpSetChompLaunch half, which forwards 3 raw
- * stack values plus a trailing float - real field meaning
- * unconfirmed beyond offsets/widths.
+ * stack values plus a trailing float.
  */
 void SetChompLaunch(void *actor, s32 a, s32 b, f32 c) {
     ChompExtraData *extraData = ((Actor *) actor)->extraData;

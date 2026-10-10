@@ -115,8 +115,7 @@ Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch) {
  * extraData `+ idx*2 + 0x4c` (idx is a running signed-byte counter at `a`'s
  * own extraData+0x64, incremented at the end). Was previously unclaimed,
  * address-contiguous right after this file's own function; confirmed 1 real
- * caller (game/ KeroNatives_8002C040.c's OpAddLaunchPadPart). Real
- * struct/field names unconfirmed - kept as raw offsets.
+ * caller (game/ KeroNatives_8002C040.c's OpAddLaunchPadPart).
  *
  * NonMatching: the scheduler swaps two of the paired-single loads (f2 and f0)
  * of ScaleAddVec (the same swap occurred with the loads written out in an

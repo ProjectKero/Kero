@@ -295,9 +295,7 @@ void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
  *    the jump table is even indexed): no-op.
  * `node` is a real `Actor*` (game/Actor.h); type-4's own +0xD0 sub-buffer
  * is the confirmed `RenderSlotExtraData.link` field (game/
- * RenderSlotExtraData.h). Other real struct/field names largely
- * unconfirmed past what's documented above and in the sibling
- * pool-node-release files.
+ * RenderSlotExtraData.h).
  *
  * NonMatching (19 real diffs, raw_bytes_match, down from 21 once the
  * jump table's own relocation name resolved - see above): every case

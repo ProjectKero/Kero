@@ -2147,7 +2147,7 @@ s32 BuildOrRepairSaveRecord(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  *    `messageKind`) for a result of 0 or -3, 0xC (setting it to 0xE) for any
  *    other result, or nothing (falls through, returns -1) for -1.
  * Returns -1 unless a terminal condition above set a different value.
- * Entry 10 of g_saveScreenStateHandlers; function name unconfirmed.
+ * Entry 10 of g_saveScreenStateHandlers.
  */
 s32 RunSaveConfirmPopup(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;

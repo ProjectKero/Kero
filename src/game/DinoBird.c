@@ -251,8 +251,7 @@ void AppendDinoBirdSecondPathPoint(s32 a, Vec *b, f32 c) {
  *
  * Writes `value` to the actor's own extra-data +0x25 byte, then also
  * appends it to a byte array at +0x28, indexed by the byte counter at
- * +0x27 (which is incremented afterward). Real extra-data struct/field
- * names unconfirmed.
+ * +0x27 (which is incremented afterward).
  */
 void AddDinoBirdLastSegmentChoice(Actor *actor, s32 value) {
     u8 *extraData = actor->extraData;

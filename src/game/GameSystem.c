@@ -249,7 +249,7 @@ DvdStreamStatusCallback SetDvdStreamStatusCallback(DvdStreamStatusCallback newCa
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Clears g_streamBufferMask to 0 (real meaning unconfirmed - a startup/boot
+ * Clears g_streamBufferMask to 0 (a startup/boot
  * flag byte). Always returns 0; the unnamed int parameter is unused.
  */
 int ClearStartupFlag(int)

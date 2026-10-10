@@ -228,8 +228,7 @@ s32 ResetPickedActorsSettled(void) {
  * g_pickedActorsSettled/g_currentSpiderweb/g_pickedCount/g_pickedLoadCount to 0. Confirmed
  * caller is ResetLevelExitState (game/ResetLevelExitGlobals.c), called
  * unconditionally as the first step of ExitLevelState
- * (LevelStateExit). Real per-global meaning unconfirmed. True
- * 100%. Graduated out of the sweep pile.
+ * (LevelStateExit).
  */
 void ResetPickedActorGlobals(void) {
     g_ringShapeIndex = -1;

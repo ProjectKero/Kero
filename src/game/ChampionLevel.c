@@ -3513,7 +3513,7 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f3
  * SetChannelMtx. Sets bit 0x1 of g_renderState's own +0x6EB byte (part of the
  * shared message/UI GX-state blob, field not otherwise documented). Sets
  * texcoord-gen slot 0 to value 0x1E via SetTexCoordGenValue. Always returns
- * 1. Real field names beyond the confirmed offsets are unconfirmed.
+ * 1.
  */
 BOOL InstallChannel6ScrollMtx(Actor *node, void *item) {
     AlignedMtx44 mtx;

@@ -761,8 +761,7 @@ void ExitLevelStateStrokePlay(void) {
  *    mode) - a real, confirmed alternate actor-tick path not present in
  *    Attract Mode's or Champion's own update at all. `g_strokePlayRampUp` gates
  *    which direction `g_strokePlayRamp` ramps (toward `1.0f`=1.0 via
- *    `0.1f`, or toward 0 via `0.05f`) - real purpose
- *    unconfirmed (kept as a raw ramp, no guessed semantic name).
+ *    `0.1f`, or toward 0 via `0.05f`).
  *
  * The live-gameplay tick (per-level timer at `ctx+0x384`, "state 6"
  * countdown at `ctx+0x778`/`ctx+0x8604`, `TickChannelApproachValues`,
