@@ -21,7 +21,7 @@
  * StopCardWorkerThread.
  *
  * `result`, `jobSize`, `freeBytes`, `freeBlockCount` and `sectorSize` are
- * the same 5 fields this project's existing game/GetConfigField0x30.c,
+ * the same 5 fields this project's existing GetConfigField0x30,
  * game/GetConfigField0x44.c and game/GetConfigFields0x38To0x64.c getters
  * already read by raw offset into this struct. Those getters are left
  * unrenamed for now - dozens of existing call sites depend on their

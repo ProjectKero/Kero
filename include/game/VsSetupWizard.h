@@ -114,7 +114,7 @@ void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
  * Real flow (per this evidence): SELECT MODE "VS Mode" -> GAME_STATE_VS_SETUP
  * (13, this wizard: ruleset picker + one-time initial Assign/Character+Frog/
  * Get Ready) -> GAME_STATE_PLANET_SELECT (14, now DECOMPILED 2026-09-05 -
- * see game/PlanetSelectState.c/include/game/PlanetSelectState.h,
+ * see PlanetSelectState/include/game/PlanetSelectState.h,
  * VS mode's planet picker) ->
  * eventually GAME_STATE_HOLE_PREVIEW (19, shown between holes for multiple
  * modes per its own enum comment) -> when that hole's per-tick "mode" byte
@@ -131,18 +131,18 @@ void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
  *
  * The 14->1(LOGO) edge itself is now CONFIRMED, not just inferred - both of
  * PlanetSelectState's own per-tick phase handlers are landed
- * (game/PlanetSelectState.c's PlanetSelectPickPhase, 0x80084370,
+ * (PlanetSelectState's PlanetSelectPickPhase, 0x80084370,
  * and PlanetSelectConfirmPhase, 0x80084260). PlanetSelectConfirmPhase
  * IS the exact store an earlier exhaustive
  * `sth ...,g_nextGameStateIndex@sda21` scan of this whole auto-blob had
  * already found (nextState = 1 = GAME_STATE_NOW_LOADING, gated on the same shared
  * `g_screenFadeOverlay` elapsed/duration completion check used project-wide,
- * e.g. game/GameBoot.c's own loading-bar fill) - confirmed via real disasm,
+ * e.g. GameBoot's own loading-bar fill) - confirmed via real disasm,
  * not just address-proximity. The remaining 14->19 (HOLE_PREVIEW) link is
  * STILL INFERRED, not directly observed: this project has already
  * independently established that starting a Champion/Stroke-Play/tutorial
  * run routes THROUGH GAME_STATE_NOW_LOADING's own central router first (see
- * game/KeroNatives_8002A358.c's own
+ * KeroNatives_8002A358's own
  * `OpStartChampionOrStrokePlayPreset` comment and game/NowLoadingState.c) rather
  * than jumping directly to gameplay - so PLANET_SELECT's own confirmed
  * "done picking, continue" edge into LOGO (1) most plausibly ALSO continues
@@ -152,7 +152,7 @@ void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
  * LOGO-router-continuation step for THIS entry path has not been separately
  * traced. Also newly confirmed by decompiling PlanetSelectPickPhase:
  * the screen's own selection index doubles as a course-GROUP selector
- * (0-4), matching game/ResultsStateExit.c's own 5-group course layout - so
+ * (0-4), matching ResultsStateExit's own 5-group course layout - so
  * the planet picked is which of the 5 course groups the round will draw its 4 (randomly order-shuffled)
  * courses from.
  */

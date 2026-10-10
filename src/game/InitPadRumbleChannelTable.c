@@ -15,7 +15,7 @@
  * seeding
  * each channel's own +0x0 "mode/slot" byte to its own index (0-3) - the
  * array itself starts 5 bytes into the buffer (buffer+5, +0x29, +0x4D,
- * +0x71). Returns the buffer (later cached by game/GameBoot.c's own
+ * +0x71). Returns the buffer (later cached by GameBoot's own
  * caller into `g_padRumbleChannels`, the array-base global every
  * InitRumbleChannelPattern/DriveRumbleMotor/AdvanceRumbleWaveforms/SetIndirectWord/StepPadRumbleChannels call site
  * project-wide already uses). Also zeroes a local 4-word command buffer

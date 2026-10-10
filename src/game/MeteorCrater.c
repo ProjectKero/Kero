@@ -94,7 +94,7 @@ void SetMeteorCraterLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
  *
  * Reads a s32 from the actor's own extra-data buffer at +0x28.
  * Confirmed caller is OpGetMeteorCraterMeteor
- * (game/KeroNatives_8002D488.c), reached only through
+ * (KeroNatives_8002D488), reached only through
  * g_keroNatives.
  */
 s32 GetMeteorCraterMeteor(Actor *actor) {

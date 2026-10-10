@@ -29,7 +29,7 @@ void ReleaseUfoPlayer(Actor *actor);
  * truncates identically via `sth` no matter how wide the incoming
  * parameter is declared - so widening it to the caller's own actual
  * s32 costs the callee nothing, while letting the sole real caller
- * (game/KeroNatives_8002D9D4.c's OpSetUfoLaunch, which
+ * (KeroNatives_8002D9D4's OpSetUfoLaunch, which
  * forwards a raw un-narrowed argSlot word) use this header directly
  * instead of a local s32-typed override. Verified both ends stay
  * 100%/100% fuzzy-matched after this change. */

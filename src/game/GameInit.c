@@ -22,7 +22,7 @@
  * residual); referenced here by real name/address only - declared via
  * dolphin/card.h (above), not a local extern. */
 
-/* InitPadSystem: landed true, see game/GameSystem_2.c. The `4` GameInit
+/* InitPadSystem: landed true, see GameSystem_2. The `4` GameInit
  * passes here is DEAD - confirmed via disasm the incoming r3 is
  * overwritten immediately and never read again, an m2c-style leftover-
  * live-register artifact in the ORIGINAL extern (same class as the

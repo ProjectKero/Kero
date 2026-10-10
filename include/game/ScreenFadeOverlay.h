@@ -8,7 +8,7 @@
  * own `kind` parameter. VISUAL is by far the more common call-site value
  * (drawn every frame by DrawScreenFadeOverlay); TIMER is used where the
  * overlay is reused purely as a non-visual elapsed/duration completion gate
- * (e.g. StartBootFinalLoadFade, game/PlanetSelectState.c's own
+ * (e.g. StartBootFinalLoadFade, PlanetSelectState's own
  * comment already names this "kind 2 = non-visual completion" usage). */
 typedef enum ScreenFadeOverlayKind {
     SCREEN_FADE_OVERLAY_KIND_INACTIVE = 0,
@@ -32,8 +32,8 @@ typedef enum ScreenFadeOverlayEasing {
  * before that). Used both for its visual role (a fullscreen fade-to/from-
  * color quad, see DrawScreenFadeOverlay) and, project-wide, as a
  * generic non-visual elapsed/duration completion timer ("GrowState" - see
- * game/AdvanceGrowState.c) for unrelated progress gates (e.g. a load-bar
- * fill in game/GameBoot.c). The mechanism is SetScreenFadeOverlayThresholds ->
+ * AdvanceGrowState) for unrelated progress gates (e.g. a load-bar
+ * fill in GameBoot). The mechanism is SetScreenFadeOverlayThresholds ->
  * DrawScreenFadeOverlay -> LerpScreenFadeOverlay.
  *
  * Every field below is confirmed via a full project-wide audit (2026-09-12)
@@ -44,7 +44,7 @@ typedef enum ScreenFadeOverlayEasing {
  *    `(s8) kind`); checked via `!= 0` (active) / `== 1` (specific mode) by
  *    nearly every consumer; cleared to 0 by several *StateInit-style reset
  *    functions and by 2 dispatch-table opcode handlers
- *    (game/KeroNatives_80029FFC.c).
+ *    (KeroNatives_80029FFC).
  *  - easingType: a ScreenFadeOverlayEasing curve applied to elapsed/duration
  *    in DrawScreenFadeOverlay; set by SetScreenFadeOverlayEasingType
  *    (SetScreenFadeOverlayEasingType), reset to 0 by
@@ -58,7 +58,7 @@ typedef enum ScreenFadeOverlayEasing {
  *    elapsed always starts at the confirmed-0.0 global kScreenFadeOverlayZero
  *    (SetScreenFadeOverlayThresholds's own store); duration is the caller-
  *    supplied fade length. These are also the exact fields AdvanceScreenFadeOverlay
- *    (game/AdvanceGrowState.c) grows/clamps every frame while kind is 1 or 2.
+ *    (AdvanceGrowState) grows/clamps every frame while kind is 1 or 2.
  *  - colorStart/colorEnd: the lerped RGBA color's start (t=0) and end (t=1)
  *    endpoints (see Color4f above).
  *  - z: the Z/depth value used for all 4 vertices of DrawScreenFadeOverlay's

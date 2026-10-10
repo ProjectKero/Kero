@@ -12,8 +12,8 @@
  *
  * `b`/`c` feed InitActorCollisionShapeAndLevelExitCallback's real
  * collision-scale/polynomial logic there, not dead. `actor->subtype` is
- * the same byte game/ActorTree.c zero-initializes and
- * game/ForwardActorFields0x16And0x17.c/ForwardSwapActorField0x17.c
+ * the same byte ActorTree zero-initializes and
+ * ForwardActorFields0x16And0x17/ForwardSwapActorField0x17.c
  * read/write; `extraData` is the actor's extra-data record.
  */
 void InitSpiderweb(void *actorArg, f32 b, f32 c) {

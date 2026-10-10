@@ -36,7 +36,7 @@
  * runtime-indexed by soundTestState->0x1c */
 
 /* per-tick delta fed to AdvanceScreenFadeOverlay, same role as every other
- * landed *State's own copy of this constant (game/GameBoot.c etc) - real
+ * landed *State's own copy of this constant (GameBoot etc) - real
  * value unconfirmed. */
 
 #include "game/InvokeMarkerCallbackE.h"

@@ -11,7 +11,7 @@
  * signature `(void *base, s32 idx1, s32 idx2)` returning `void *` -
  * matches the existing include/game/fn_8012A4B4.h guess (m2c's own raw
  * translation showed no explicit `return`, but the sole real caller,
- * game/KeroNatives_80026630.c's OpFlagsToChain,
+ * KeroNatives_80026630's OpFlagsToChain,
  * genuinely dereferences the returned pointer's own +0xC byte - the
  * same "leftover live register at return" idiom this project has
  * confirmed multiple times elsewhere for functions m2c mis-typed void).

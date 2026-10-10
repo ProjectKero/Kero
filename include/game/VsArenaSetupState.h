@@ -81,7 +81,7 @@ typedef struct VsArenaSetupState {
                             * genuinely new, unresolved wrinkle: GameState.h's own
                             * GAME_STATE_PLANET_SELECT (14) entry describes that screen as
                             * Champion mode's own single-player character picker, and its own
-                            * decompiled source (game/PlanetSelectState.c) has no read of any
+                            * decompiled source (PlanetSelectState) has no read of any
                             * VS/mode flag gating a skip of its own pick UI - yet here is a
                             * confirmed call site storing literal 14 from state 20
                             * (VS_ARENA)'s own "GET READY all done" case, alongside

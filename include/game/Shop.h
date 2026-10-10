@@ -6,18 +6,18 @@
 
 void UpdateShopState(s32 elapsedFrames);
 
-/* The signature confirmed from its own body (game/ShopMenuGrid.c) AND
+/* The signature confirmed from its own body (ShopMenuGrid) AND
  * independently from its one real caller, UpdateShopState
- * (game/ShopStateUpdate.c): `UpdateShopMenuGrid(g_shopState, arg)`,
+ * (ShopStateUpdate): `UpdateShopMenuGrid(g_shopState, arg)`,
  * where `arg` is UpdateShopState's own incoming parameter forwarded
  * unchanged (per-active-controller count). */
 void UpdateShopMenuGrid(struct ShopState *shop, s32 frames);
 
 /*
  * The Shop screen's (game state 5) second per-frame draw helper, called
- * from UpdateShopState (game/ShopStateUpdate.c) as `DrawShopGlowPanelsAndReadouts(ctx)`
+ * from UpdateShopState (ShopStateUpdate) as `DrawShopGlowPanelsAndReadouts(ctx)`
  * where `ctx` is the SAME shop state block (g_shopState) that function
- * and game/ShopMenuGrid.c's UpdateShopMenuGrid both already use - see
+ * and ShopMenuGrid's UpdateShopMenuGrid both already use - see
  * DrawShopGlowPanelsAndReadouts's own top comment for the full structural writeup
  * (background pattern + 2 highlight-glow panels + 2 numeric HUD
  * readouts). Left as `DrawShopGlowPanelsAndReadouts` rather than a real name: the function
@@ -28,10 +28,10 @@ void UpdateShopMenuGrid(struct ShopState *shop, s32 frames);
 void DrawShopGlowPanelsAndReadouts(struct ShopState *ctx);
 
 /* The Shop screen's (game state 5) third per-frame draw helper - called
- * from UpdateShopState (game/ShopStateUpdate.c) as
+ * from UpdateShopState (ShopStateUpdate) as
  * `DrawShopGridBadges(ctx)` right after DrawShopGlowPanelsAndReadouts (game/
  * DrawShopGlowPanelsAndReadouts), `ctx` being the same shop state block (g_shopState)
- * used throughout this subsystem. See game/ShopGridBadgeDraw.c's own top
+ * used throughout this subsystem. See ShopGridBadgeDraw's own top
  * comment for the full writeup. */
 void DrawShopGridBadges(struct ShopState *ctx);
 

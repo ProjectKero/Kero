@@ -141,7 +141,7 @@ extern u8 g_pendingUnblack; /* sign never observable: only ever set to 1 (Render
  *                                        via this function's own disasm
  *                                        and reconciled against that
  *                                        struct's other confirming files
- *                                        (game/RenderPipelineState.c's
+ *                                        (RenderPipelineState's
  *                                        SwapFrameBuffer in
  *                                        particular - this function's
  *                                        own earlier-pass names
@@ -1284,7 +1284,7 @@ void SetTevSwapModeTable(s32 index, s32 red, s32 green, s32 blue, s32 alpha) {
  * offset - see that function's own disasm, `r31 = &g_renderState`,
  * `r3 = r31 + (stageIndex<<6) + 0x6F4`, matching
  * game/RenderPipeline.c's own TevStageRecord array shape exactly).
- * Unlike every SetTev* setter in game/TevStageSetters.c, writes
+ * Unlike every SetTev* setter in TevStageSetters, writes
  * unconditionally (no old-value check) and does NOT touch `unk6E4`/
  * the record's own `dirty` field itself - confirmed via disasm that
  * SetSlotOption's caller does that uniformly after every case,
@@ -1478,11 +1478,11 @@ void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
  * via disasm not an if-chain) selects which sub-field(s) of the
  * `stageIndex`th TevStageRecord to update from `param`; most `code`
  * values (7-10, 12-25) are real no-ops in retail. Every implemented case
- * follows the same dirty-check shape as game/TevStageSetters.c's own
+ * follows the same dirty-check shape as TevStageSetters's own
  * setters (skip the write entirely if the value's already current) and,
  * when it does write, ORs tevStageDirtyMask's own `1<<stageIndex` bit afterward -
  * confirmed via disasm this is done by THIS function uniformly per case,
- * not by game/TevStagePresets.c's two preset installers it calls (cases
+ * not by TevStagePresets's two preset installers it calls (cases
  * 1/4 call those directly, passing `param` through as `presetId`).
  *
  * Cases 1/4 also stash `param` itself into `terminator`/`pad0A`
@@ -1847,7 +1847,7 @@ void SetTevAlphaIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
  * shape exactly; `0xFF` for texMap is the SDK's real GX_TEXMAP_NULL
  * sentinel, confirming the match), dirtying tevStageDirtyMask bit
  * `1<<stage` plus the record's own `dirty` bit 0x10 only when a field
- * actually changes. Called from game/DrawGradientQuad.c,
+ * actually changes. Called from DrawGradientQuad,
  * thp/THPDraw.c (4x), and SetTexturedBlendState.
  */
 void SetTevOrder(s32 stage, s32 texCoord, s32 texMap, s32 channel) {
@@ -1938,7 +1938,7 @@ void SetTexCoordGenValue(s32 slot, s32 value) {
  *
  * Sets the active TexCoordGen count (numTexGens, fed to GXSetNumTexGens by
  * FlushChannelState), dirtying RENDER_DIRTY_TEX_COORD_GEN only when the
- * value actually changes. Called from game/DrawGradientQuad.c,
+ * value actually changes. Called from DrawGradientQuad,
  * thp/THPDraw.c, and SetTexturedBlendState.
  */
 void SetTexCoordGenCount(s32 count) {

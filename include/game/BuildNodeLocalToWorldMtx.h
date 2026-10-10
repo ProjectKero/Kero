@@ -7,7 +7,7 @@
 #include "game/ScaleMtx44Rows3.h"
 
 /* The bodies of the two builders above, which the model draw functions
- * (game/DrawModelNodes.c) have inlined. */
+ * (DrawModelNodes) have inlined. */
 static inline void NodeLocalToWorldMtx(Mtx44 m, Actor *node) {
     m[0][0] = node->basisRow0.x;
     m[0][1] = node->basisRow0.y;

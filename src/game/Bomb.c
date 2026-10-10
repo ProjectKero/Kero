@@ -41,7 +41,7 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *ex
  * installs SetActorExtraDataByteAsTevColor0 as ctx's own callback
  * (+0x78), and ORs flag bit 0x20 into ctx's own flags word.
  *
- * Only confirmed caller: game/KeroNatives_8002C040.c (forwards
+ * Only confirmed caller: KeroNatives_8002C040 (forwards
  * an actor-event's stack[-2]/stack[-1]-as-float pair).
  */
 void InitBomb(s32 a, f32 b) {

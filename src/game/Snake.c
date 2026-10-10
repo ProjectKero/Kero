@@ -134,7 +134,7 @@ void *InitSnake(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
  * Sibling of DecrementActorCounterByte0x1D_3 above
  * (retail-contiguous, immediately following it): increments the same
  * byte counter instead. Reached only through g_keroNatives
- * via game/KeroNatives_8002B608.c.
+ * via KeroNatives_8002B608.
  */
 void IncrementActorCounterByte0x1D_3(Actor *actor) {
     SnakeExtraData *extraData = actor->extraData;
@@ -147,10 +147,10 @@ void IncrementActorCounterByte0x1D_3(Actor *actor) {
  * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to
- * game/ActorCounterByte0x1D_1.c's DecrementActorCounterByte0x1D_1
+ * ActorCounterByte0x1D_1's DecrementActorCounterByte0x1D_1
  * at a different address: decrements the actor's own extra-data +0x1D
  * byte counter by 1. Reached only through g_keroNatives via
- * game/KeroNatives_8002B608.c.
+ * KeroNatives_8002B608.
  */
 void DecrementActorCounterByte0x1D_3(Actor *actor) {
     SnakeExtraData *extraData = actor->extraData;
@@ -164,7 +164,7 @@ void DecrementActorCounterByte0x1D_3(Actor *actor) {
  *
  * Stores two raw floats into the actor's own extra-data buffer at
  * +0x3C/+0x40. Reached only through g_keroNatives via
- * game/ForwardScaledAngleParams1.c, which forwards a raw stack value
+ * ForwardScaledAngleParams1, which forwards a raw stack value
  * and a degrees-to-radians-converted stack float as the 2nd/3rd
  * args.
  */

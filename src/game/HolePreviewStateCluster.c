@@ -115,7 +115,7 @@ TexturedRect g_holePreviewMapRects[18] = {
  * comment already documents), sets up the shared g_screenFadeOverlay
  * fade-in (same SetScreenFadeOverlayThresholds kind=1
  * {0,0,0,1}->{0,0,0,0} pattern as the newly-landed
- * game/SoundTestState.c's own InitSoundTestState), then re-syncs
+ * SoundTestState's own InitSoundTestState), then re-syncs
  * live audio to the current save slot's own saved settings
  * (ForwardOneArgToSetSoundModeByte/SetBgmVolume/SetSeVolume from
  * g_currentSaveSlot's real SaveSlotData fields, matching game/
@@ -560,7 +560,7 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
             if (state->xHeld != 0) {
                 /* The active player's portrait: render slot 7, the camera
                  * target slot Champion mode and
-                 * game/LevelStateUpdateAttractMode.c also use. */
+                 * LevelStateUpdateAttractMode also use. */
                 Actor *slot = g_actorTable[7];
 
                 shape = g_scene->shapeTable->entries[slot->param2].shape;

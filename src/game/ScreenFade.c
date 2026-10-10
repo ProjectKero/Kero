@@ -19,7 +19,7 @@
 
 /* Real pooled easing-curve constants for the switch below - confirmed via
  * direct DOL float read at their real _SDA2_BASE_-relative addresses
- * (0x802A48A0 confirmed elsewhere, e.g. game/GameBoot.c's own
+ * (0x802A48A0 confirmed elsewhere, e.g. GameBoot's own
  * kVsyncTicksPerSecond cross-check). Named for their real role in this
  * easing switch, not their bare value, since plain names like "kTwo"/
  * "kPi" are already claimed by other, differently-addressed .sdata2

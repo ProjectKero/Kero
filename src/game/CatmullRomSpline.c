@@ -84,7 +84,7 @@ f32 GetHermiteWeight01(f32 t) {
  * `count` duplicates index 0), matching why `i1`/`i2` never need to
  * subtract `count` themselves. Blends the 4 points by the standard
  * Catmull-Rom basis weights (confirmed via the real -0.5/0.5/1/2.5/
- * 1.5/2 retail literal-pool constants, shared with game/HermiteBasis.c's
+ * 1.5/2 retail literal-pool constants, shared with HermiteBasis's
  * own 1.0f/2.0f):
  *   b0 = -0.5t^3 +   t^2 - 0.5t
  *   b1 =  1.5t^3 - 2.5t^2 + 1

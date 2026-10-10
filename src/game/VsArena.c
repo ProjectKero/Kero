@@ -2162,7 +2162,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
  *
  * The remaining per-frame DRAW only runs when g_frameUpdateSuspended is
  * zero - same "hide/suppress this frame's own draw" gate every other
- * GAME_STATE_*'s own `update` checks (see game/ShopStateUpdate.c's own
+ * GAME_STATE_*'s own `update` checks (see ShopStateUpdate's own
  * comment). Draws a solid fullscreen gradient overlay quad, rebinds the
  * active player's own render-slot portrait texture (g_actorTable[5], the
  * same table[idx+1].a addressing idiom as DrawVsArenaItemShop's own

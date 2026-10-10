@@ -45,13 +45,13 @@
 #include "game/VsArenaIcon.h"
 
 
-/* set by game/ShopMenuGrid.c when leaving the Shop into Picwick via
+/* set by ShopMenuGrid when leaving the Shop into Picwick via
  * PAD_BUTTON_X - gates which state PAD_BUTTON_B returns to below (back to
  * the Shop vs back to the course/hub screen). */
 
-/* Real 0xC4-byte table (u16[0x62]) - see game/PicwickState.c's own
+/* Real 0xC4-byte table (u16[0x62]) - see PicwickState's own
  * InitPicwickState, which already independently confirmed this
- * type/size via game/PicwickState.c's own real disasm. Read here as
+ * type/size via PicwickState's own real disasm. Read here as
  * several small parallel {x, y} u16 pairs at fixed byte offsets, each
  * indexed by a per-tab list cursor - same access shape as
  * InitPicwickState's own "table-driven overrides" section. */
@@ -59,12 +59,12 @@
 /* ForwardOneArgToSetSoundModeByte's signature is void(void) (game/StereoMonoModeThunk.c,
  * byte-exact) - every real caller's own r3 setup is dead, confirmed at this
  * function's own 2 call sites (li r3,0/1 then bl, matching
- * game/OptionsMenu.c's own identical documented case). Declared locally
+ * OptionsMenu's own identical documented case). Declared locally
  * with the dead 1-arg shape to match retail's real bytes at the call site. */
 #include "game/StereoMonoModeThunk.h"
 
 
-/* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
+/* Shared 640-entry render-slot-handle array - see LevelStateUpdate's
  * own extern comment for the full identity writeup. */
 
 /* Opaque atlas-rect-ish tables - real callers/shapes already surveyed in
@@ -98,7 +98,7 @@ PicwickScreen *g_picwickState;
 
 
 /* Widget-highlight animation rate/position constants - same shared-constant
- * idiom as game/PicwickState.c/game/UpdateVsArenaSetupState.c (a small pool
+ * idiom as PicwickState/game/UpdateVsArenaSetupState.c (a small pool
  * of f32 statics reused across many widgets' rate/threshold fields). */
 
 
@@ -117,7 +117,7 @@ PicwickScreen *g_picwickState;
  * fix, never accept" anonymous-vs-named pooled constant rule). */
 
 /* Shared f32 constant pool - same "small pool of statics reused across
- * many widgets' rate/threshold fields" idiom game/PicwickMenuGrid.c's own
+ * many widgets' rate/threshold fields" idiom PicwickMenuGrid's own
  * top comment already documents for this exact state block. */
 
 /* The Picwick screen's layout tables (see game/PicwickScreenData.h). */
@@ -2010,7 +2010,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
  * screen shown by the hub-world companion character "Basket-kun" (English
  * localization: Picwick, whose avatar appears in the screen's own corner),
  * confirmed via a real screenshot of the menu. Sibling of ExitPicwickState
- * (game/PicwickState.c), split into this file since the 2 real addresses
+ * (PicwickState), split into this file since the 2 real addresses
  * aren't contiguous. Same shape as UpdateVsSetupState/UpdateBottleCapState:
  * forwards to a real update function with the mode's own state-ID global
  * (g_picwickState) plus the caller's arg, then - only while

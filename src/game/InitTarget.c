@@ -35,7 +35,7 @@ void InitTarget(Actor *ctx) {
  * @note Match: 100.00% (fuzzy)
  *
  * Stores a byte into the actor's own extra-data buffer at +0x27.
- * Confirmed caller is OpSetTargetTable (game/ForwardTwoValues33.c),
+ * Confirmed caller is OpSetTargetTable (ForwardTwoValues33),
  * reached only through g_keroNatives.
  */
 void SetTargetTable(Actor *actor, s32 value) {

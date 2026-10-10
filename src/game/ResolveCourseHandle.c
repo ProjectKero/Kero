@@ -19,7 +19,7 @@
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/DolphinRuntimeState.h"
 
-/* the shared 640-entry render-slot-handle array, see game/LevelStateUpdate.c's own extern comment */
+/* the shared 640-entry render-slot-handle array, see LevelStateUpdate's own extern comment */
 
 /**
  * @note Address: 0x800A150C

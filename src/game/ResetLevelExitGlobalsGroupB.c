@@ -9,9 +9,9 @@
  * @note Match: 100.00% (fuzzy)
  *
  * Byte-for-byte identical shape to
- * game/ResetActorCounterByte0x1D.c's
+ * ResetActorCounterByte0x1D's
  * HitCloud, at the actor extra-data byte
- * offset the game/ActorCounterByte0x1E_1.c and _2.c dec/inc pairs
+ * offset the ActorCounterByte0x1E_1 and _2.c dec/inc pairs
  * operate on: sets the actor's own extra-data +0x1E byte counter to
  * 1, then returns the new value.
  */
@@ -29,7 +29,7 @@ s32 ResetActorCounterByte0x1EToOne_1(Actor *actor) {
  * Resets 2 s32 globals (g_flyKind1Count/g_flyKind2Count) to 0. Sole
  * confirmed caller is ResetLevelExitState (game/ResetLevelExitGlobals.c),
  * called unconditionally as the first step of ExitLevelState
- * (game/LevelStateExit.c). Real per-global meaning unconfirmed. True
+ * (LevelStateExit). Real per-global meaning unconfirmed. True
  * 100%. Graduated out of the sweep pile (split from the former
  * sweep_8004DB48.c - its unrelated sibling
  * ResetActorCounterByte0x1EToOne_1 below already landed separately

@@ -11,11 +11,11 @@
 
 /*
  * The REAL, complete type of the single shared front-end state block every
- * g_frontEndPhaseHandlers phase (game/FrontEndPhases.c) reinterprets - what
+ * g_frontEndPhaseHandlers phase (FrontEndPhases) reinterprets - what
  * every phase's own code just calls `item`. This is the type of the value
  * held in `g_frontEndState`.
  *
- * REAL ALLOCATION (ground truth, not inferred): game/FrontEndPhases.c's
+ * REAL ALLOCATION (ground truth, not inferred): FrontEndPhases's
  * `InitFrontEndState` (.text:0x80025A30, not yet ported to C)
  * calls `Z_Malloc(0x500)` (`li r3,0x500` / `bl Z_Malloc` at
  * 0x80025A70/0x80025A74), stores the result into r31, sets `phase = 7`
@@ -34,7 +34,7 @@
  * REAL SHAPE - one linear struct, NOT a tagged union: every offset checked
  * below was cross-referenced against every file that touches the shared
  * `item` pointer (game/FrontEnd.c, FrontEndEntry,
- * game/OptionsLanguageSetting.c, plus game/FrontEndState.h/game/OptionsMenu.h's
+ * OptionsLanguageSetting, plus game/FrontEndState.h/game/OptionsMenu.h's
  * own already-confirmed per-phase private fields) and NO byte range was
  * found where two different phases assign genuinely INCOMPATIBLE meanings
  * to the same offset. What looked like "reinterpreted 20 different ways"
@@ -79,13 +79,13 @@ typedef struct FrontEndState {
     u8 phase;             /* 0x00 - a FrontEndPhase value (game/FrontEndPhase.h); see game/FrontEndState.h */
     u8 prevPhase;         /* 0x01 - a FrontEndPhase value (game/FrontEndPhase.h); see game/FrontEndState.h */
     u8 initialized;       /* 0x02 - see game/FrontEndState.h; also reused by
-                            * game/OptionsLanguageSetting.c's own phase 8 as
+                            * OptionsLanguageSetting's own phase 8 as
                             * a 0/1/2 sub-step counter, same "own byte 2"
                             * convention every phase reuses. */
     u8 cursor;            /* 0x03 - see game/FrontEndState.h */
     f32 promptScale;      /* 0x04 - see game/FrontEndState.h; ALSO written
                             * (to g_menuCursorScaleMin, never read back) by
-                            * game/OptionsLanguageSetting.c's own phase 8 on
+                            * OptionsLanguageSetting's own phase 8 on
                             * entry - i.e. this is really a generic
                             * "whichever phase is active gets a scratch
                             * float here" slot, not exclusively the title-
@@ -102,7 +102,7 @@ typedef struct FrontEndState {
                             * ALSO read/reset generically by the dispatcher
                             * itself (UpdateFrontEndState) to gate
                             * the helpOverlayHandle grow-widget below, and
-                            * reset to 0 by game/OptionsLanguageSetting.c's
+                            * reset to 0 by OptionsLanguageSetting's
                             * own phase 8 on entry - genuinely one shared
                             * "X held" byte with the same meaning everywhere,
                             * not a conflict. */
@@ -198,8 +198,8 @@ typedef struct FrontEndState {
                             * traced. */
     LanguageMenuState languageMenu; /* 0x4D8-0x4F3 - phase 8's own private
                             * UpdateLanguageSelectMenu/DrawLanguageSelectMenu
-                            * widget instance (game/OptionsLanguageSetting.c),
-                            * the same reusable widget game/GameBoot.c's
+                            * widget instance (OptionsLanguageSetting),
+                            * the same reusable widget GameBoot's
                             * separate boot-time scratch buffer also embeds
                             * (a DIFFERENT allocation, not this one - see
                             * that file's own `scratch` local). */

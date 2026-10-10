@@ -49,7 +49,7 @@ typedef struct PlanetSelectState {
     u8 pad48[0xA0 - 0x48]; /* 0x48: unconfirmed */
     f32 transitionBlend; /* 0xA0: PlanetSelectPickPhase's own cursor-move easing scalar - 0.0 when idle (selectedIndex == targetIndex), eases by +=/-= dt toward +-1.0 while a move is in progress, snaps back to 0.0 and commits the move (selectedIndex = targetIndex) the tick it reaches/passes +-1.0. */
     s8 targetIndex; /* 0xA4: the index the cursor is easing toward via transitionBlend; equals selectedIndex whenever idle. */
-    s8 selectedIndex; /* 0xA5: the committed selection index, 0-4 (wraps both directions over exactly 5 entries - see PlanetSelectPickPhase's own comment). Also reused directly as this pick's "course group" (group*4+8..+11) once confirmed - the SAME 5-group course layout game/ResultsStateExit.c's own comment already documents from the opposite (reward-time) side. */
+    s8 selectedIndex; /* 0xA5: the committed selection index, 0-4 (wraps both directions over exactly 5 entries - see PlanetSelectPickPhase's own comment). Also reused directly as this pick's "course group" (group*4+8..+11) once confirmed - the SAME 5-group course layout ResultsStateExit's own comment already documents from the opposite (reward-time) side. */
     u8 pad_A6[0xA8 - 0xA6]; /* 0xA6: unconfirmed */
     PlanetSelectSlot slots[5]; /* 0xA8..0x148: per-index highlight-crossfade records, see PlanetSelectSlot's own comment. Ends at 0x148 - does NOT reach/overlap unk154 below (a separate, independently-confirmed field at 0x154). */
     u8 pad148[0x154 - 0x148]; /* 0x148: unconfirmed gap before unk154 */

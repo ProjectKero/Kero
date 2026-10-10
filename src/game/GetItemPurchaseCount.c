@@ -10,8 +10,8 @@
  * Previously fully-unclaimed. Several real call sites project-wide,
  * always as `GetItemPurchaseCount(g_currentSaveSlot, itemId - 1)` (or an
  * equivalent 0-based `index`), checking the result against the
- * purchase cap `0x63` (99) - see game/ShopMenuGrid.c and
- * game/KeroNatives_8002A9B4.c's own OpAddItemToInventory
+ * purchase cap `0x63` (99) - see ShopMenuGrid and
+ * KeroNatives_8002A9B4's own OpAddItemToInventory
  * (whose own doc comment already independently confirms
  * `state[index+0x1D]++` is the SAME physical byte this function reads
  * as its own base counter at `state[index+0x1E]` - the off-by-one

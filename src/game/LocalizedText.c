@@ -1265,7 +1265,7 @@ char *g_scoreboardTitleTexts[6] = {
 
 /* Real definition of g_languagePreviewStrings - the language-select
  * screen's per-language preview-sentence pointer table (see
- * game/LanguageSelectMenuDraw.c's own writeup: `extern u8
+ * LanguageSelectMenuDraw's own writeup: `extern u8
  * *g_languagePreviewStrings[5]`, read as `g_languagePreviewStrings[cursor]`
  * and passed to DrawText). Confirmed address .data:0x8016A340. Every
  * entry is an R_PPC_ADDR32 relocation (extracted via

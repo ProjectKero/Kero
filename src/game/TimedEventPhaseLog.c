@@ -73,7 +73,7 @@ void AppendTimedEventPhase1(Actor *id, f32 time) {
 
 /* One function per log of g_timedEventPhaseLogs: each appends (id, time) at
  * the log's counter and, for logs 0-2, adds time to the log's duration. Sole
- * caller game/KeroNatives_8002E2AC.c. */
+ * caller KeroNatives_8002E2AC. */
 
 /**
  * @note Address: 0x8005ACE4

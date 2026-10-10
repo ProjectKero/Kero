@@ -20,8 +20,8 @@ VsSetupStringTable *g_activeVsSetupStringTable = &g_vsSetupStringTableJapanese;
  * a no-op (leaves all 4 selectors unchanged). Leaf function, no callees.
  *
  * Real callers pass either `g_gameSettings.language` (SetGameLanguage,
- * game/OptionsLanguageSetting.c) or the literal `1` (English) as a hard
- * fallback (GetLanguage, game/FrontEndPhases.c) - see those files' own
+ * OptionsLanguageSetting) or the literal `1` (English) as a hard
+ * fallback (GetLanguage, FrontEndPhases) - see those files' own
  * comments.
  *
  * A plain `switch` reproduces retail's real compare-cascade dispatch,

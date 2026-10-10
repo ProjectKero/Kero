@@ -119,7 +119,7 @@ Actor *SpawnSalamanderController(Actor *parent) {
  * branch chain and case-body layout order - an if/else chain compiles to a
  * different (non-matching) layout for this one, unlike some other 2-way
  * dispatchers in this project. Only one direct `bl` caller found:
- * `OpSlotGroundPosition` (game/KeroNatives_8002E934.c,
+ * `OpSlotGroundPosition` (KeroNatives_8002E934,
  * 0x8002EAF8), which calls this at 0x8002EB2C. Real extra-data field names
  * and which slot means "position" vs "scale"/"rotation" unconfirmed.
  */
@@ -152,7 +152,7 @@ void SetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
  * place), and stores `b` into that object's own `+0x24 + count*4` slot.
  * Real object/array shape otherwise unconfirmed - part of a large
  * batch-mined "forward 2 values to a 2-arg target" opcode cluster (see
- * this file's sole real caller, game/KeroNatives_8002E934.c)
+ * this file's sole real caller, KeroNatives_8002E934)
  * whose targets are mostly not independently landed/verified.
  *
  * The table is indexed from a base with its offset added, `((s32 *) (obj + 0x24))[count]`.

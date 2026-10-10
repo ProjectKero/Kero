@@ -22,7 +22,7 @@
  * and a `Unit01` constant; this one is unscheduled/sequential and
  * operates on 4x4 (0x40-byte) matrices, e.g. Mtx44) - likely a
  * game-specific utility, real name unconfirmed. Called from game/
- * DrawEngineFlush.c and game/DrawItemListSetup.c as
+ * DrawEngineFlush.c and DrawItemListSetup as
  * `ConcatMtx44(dst, rowSrc, heldMtx)` (their own `base`/`src` parameter
  * names refer to rowSrc/heldMtx respectively - kept for call-site
  * consistency, not renamed here). `register f32 ps_N`

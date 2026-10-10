@@ -140,7 +140,7 @@ u8 g_useEventTick;
  * via both of this function's own call sites. */
 
 /* Shared per-throw aim/resolve micro-state byte, see
- * game/StateByte8029C142Cluster.c - independent of `ctx[0]`, the outer
+ * StateByte8029C142Cluster - independent of `ctx[0]`, the outer
  * per-frame `g_strokePlayPhaseHandlers`-table dispatch selector read by
  * UpdateLevelStateStrokePlay. */
 
@@ -342,7 +342,7 @@ s32 GetStrokePlayGrade(s32 kind) {
 
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
- /* per-player character/costume selection lookup, see game/LevelStateAttractMode.c's own comment */
+ /* per-player character/costume selection lookup, see LevelStateAttractMode's own comment */
 
 /**
  * @note Address: 0x800945BC
@@ -350,7 +350,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * @note Match: 96.28% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
- * sibling of game/LevelStateAttractMode.c's own InitLevelStateAttractMode
+ * sibling of LevelStateAttractMode's own InitLevelStateAttractMode
  * (itself a sibling of Champion mode's InitLevelState): allocates and
  * zeroes the same 0x86B0-byte `g_levelData` blob, copies the same
  * course/mode byte pair out of `g_levelTransitionParams` (`+0x85F0`=course
@@ -365,7 +365,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * mode - NOT an accident of course-index arithmetic the way Attract Mode is.
  * `game/NowLoadingState.c`'s own real `UpdateNowLoadingState` switches on
  * `g_pendingPlayMode` (0 = Champion, 1 = Attract Mode, 2 = Stroke Play) to pick
- * `g_nextGameStateIndex`, and `game/KeroNatives_8002A358.c`'s
+ * `g_nextGameStateIndex`, and `KeroNatives_8002A358`'s
  * own `fn_8002A3EC` (a real, already-decompiled entry of the
  * `g_keroNatives` 508-entry table) explicitly sets
  * `g_pendingPlayMode = (g_strokePlaySelected != 0) ? 2 : 0` - i.e. some real, scripted
@@ -399,7 +399,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * 2) Resets ambient sound channels 7 down to 4 (inclusive) at INIT time
  *    (`do { StopAmbientTrack(i); } while (i-- >= 4)`, i starting at 7) -
  *    confirmed via disasm. Attract Mode (and Champion) only run this exact
- *    sweep at EXIT time (see game/LevelStateExitAttractMode.c's own top
+ *    sweep at EXIT time (see LevelStateExitAttractMode's own top
  *    comment) - StrokePlay's init runs it a SECOND time, immediately after
  *    copying the course/mode byte pair, before touching DVD state at all.
  *
@@ -462,11 +462,11 @@ s32 GetStrokePlayGrade(s32 kind) {
  *    computed rotation, a genuine gameplay-visible spawn-orientation bug.
  *    `RotYToMtx44`'s real, project-wide-confirmed signature is `void *
  *    RotYToMtx44(Mtx44 dst, f32 farg0)` (a Y-axis rotation-matrix builder,
- *    see game/BuildRotationMatrices.h) - the real call builds a LOCAL Mtx44
+ *    see BuildRotationMatrices) - the real call builds a LOCAL Mtx44
  *    from the per-course carousel angle at `tmpl+0x14`, then copies its 3x3
  *    upper-left submatrix into the object's own `+0x44` field, exactly
  *    matching the already-confirmed sibling spawn loop in
- *    game/WorldHubStateInit.c. `sub` (obj->0x74) is NOT one of
+ *    WorldHubStateInit. `sub` (obj->0x74) is NOT one of
  *    RotYToMtx44's arguments at all - the 2 `sub->` stores right before the
  *    call are unrelated, separate field writes.
  *
@@ -750,7 +750,7 @@ void ExitLevelStateStrokePlay(void) {
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
- * `UpdateLevelState` (game/LevelStateUpdate.c), not a simplified
+ * `UpdateLevelState` (LevelStateUpdate), not a simplified
  * "bumper screen" clone like Attract Mode's own update:
  *
  * 1) Has the SAME "message pending" branch Champion's own update has

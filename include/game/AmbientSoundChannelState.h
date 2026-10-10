@@ -15,9 +15,9 @@
  *     the SAME base address as this global.
  *   - StopAmbientTrack (retail 0x800CC804, called as
  *     `for (j = 7; j >= 2; j--) StopAmbientTrack(j);` from
- *     game/LevelStateExit.c): identical `slwi r0,channelIndex,3` index
+ *     LevelStateExit): identical `slwi r0,channelIndex,3` index
  *     math, confirming indices up to 7 are real (not just 0/1).
- *   - game/GameBoot.c calls `PlayAmbientTrack(0, 0x14)` and
+ *   - GameBoot calls `PlayAmbientTrack(0, 0x14)` and
  *     `PlayAmbientTrack(1, 0)` right after the language-select
  *     confirm - so indices 0 and 1 are exercised too. Combined with the
  *     0-7 sweep above, all 8 slots (0x40/8) are genuinely live.

@@ -43,7 +43,7 @@
  * happen to pass and others correctly omit, not a dropped-argument bug
  * - cross-checked against all 6 real call sites project-wide via
  * find_bl_callers against the retail DOL
- * (game/KeroNatives_8002C040.c,
+ * (KeroNatives_8002C040,
  * InitChomp (InitChomp),
  * InitWaterSplash, plus 3 more real single-argument call sites at
  * 0x80036fb8/0x80037b6c/0x800425dc/0x8004cf8c/0x8004cf98/0x800592d4/
@@ -219,7 +219,7 @@ void AppendMotionFrame(void *actor, u16 frame, f32 duration, s32 mode) {
  * @note Match: 100.00% (fuzzy)
  *
  * Stores a s16 into the actor's own extra-data buffer at +0x28. Reached
- * only through g_keroNatives via game/ForwardTwoValues2.c,
+ * only through g_keroNatives via ForwardTwoValues2,
  * which forwards 2 raw stack values as (actor, value).
  */
 void *SetMotionFramesRepeats(Actor *actor, s32 value) {

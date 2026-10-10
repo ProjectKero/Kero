@@ -195,8 +195,8 @@ typedef struct RenderState {
     u32 clearColor; /* packed GXColor, read via *(GXColor*)&sp8 by FinishFrameCopy's GXSetCopyClear call */
     u32 clearZValue; /* GXSetCopyClear's 2nd arg */
     u8 xfbCount; /* real element count of xfbList[] above */
-    u8 xfbIndex; /* current index into xfbList[], wraps at xfbCount - CONFIRMED via game/RenderPipelineState.c's own SwapFrameBuffer; game/RenderEngine.c's own top comment previously called this same offset "framebuffersReady" (a boolean guess made before SwapFrameBuffer's real cycling logic was understood) - RenderEngine_init's own 0/1/1 write sequence to it is consistent with a plain index, not a separate flag. */
-    /* CONFIRMED via game/RenderEngine.c's own RenderEngine_init disasm
+    u8 xfbIndex; /* current index into xfbList[], wraps at xfbCount - CONFIRMED via RenderPipelineState's own SwapFrameBuffer; RenderEngine's own top comment previously called this same offset "framebuffersReady" (a boolean guess made before SwapFrameBuffer's real cycling logic was understood) - RenderEngine_init's own 0/1/1 write sequence to it is consistent with a plain index, not a separate flag. */
+    /* CONFIRMED via RenderEngine's own RenderEngine_init disasm
      * (`if (*(u8*)(base+0x1A6))`, gating a widescreen-specific viewport/
      * GXSetDispCopyYScale re-adjust pass) - checked there, never set
      * (real setter unconfirmed). */
@@ -240,7 +240,7 @@ typedef struct RenderState {
      * argument - CONFIRMED via both real call sites. */
     u8 clearMode;
     /* "currently bound text-cache texture ID" cache, CONFIRMED via
-     * game/MessageTextureCache.c's own BindTextTexture (which owns this
+     * MessageTextureCache's own BindTextTexture (which owns this
      * field under the local name `cachedId`: compares texId against it up
      * front and returns early on a hit) cross-referenced against game/
      * DrawEngineFlush.c's SetDrawItemList, which invalidates the SAME offset
@@ -251,7 +251,7 @@ typedef struct RenderState {
      * "forces a text-window re-layout" reading in an earlier pass's
      * comment undersold it. */
     u16 cachedTextureId;
-    struct DrawItemList *drawItemList; /* game/DrawItemListSetup.c */
+    struct DrawItemList *drawItemList; /* DrawItemListSetup */
     /* Lighting-flush cluster (mechanism CONFIRMED via
      * FlushChannelState, game/RenderPipeline.c): when lightingEnabled
      * is set, FlushChannelState computes

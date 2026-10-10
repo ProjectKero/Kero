@@ -1148,7 +1148,7 @@ s32 CollectSweepHits(MotionSweep *sweep) {
  * 0.0f}`, only `t` varies - a scrolling phase that decrements by 0.005f
  * every vertex and wraps +1.0f below 0), quantizes it to RGB bytes via the
  * same `g_colorQuantizeScale255`+GQR2 idiom as
- * game/KeroNatives_8002866C.c's `OpStoreQuantizedColorByFlag`,
+ * KeroNatives_8002866C's `OpStoreQuantizedColorByFlag`,
  * then OVERWRITES the alpha byte with a separate fade value
  * (`255.0f * fadeFraction`, `fadeFraction` starting at 0.25f and stepping
  * by `0.25f/count` each vertex - a real precomputed-once-per-call step, not
@@ -1185,7 +1185,7 @@ s32 CollectSweepHits(MotionSweep *sweep) {
  * confirmed field-for-field via disasm; not yet raw_bytes_match-verified
  * given the size, and the register/stack-slot allocation around the
  * GXPosition3f32/GXColor4u8 FIFO-write tails is not expected to land exact
- * on a first pass (same class of residual as game/DrawOffsetQuad.c's own
+ * on a first pass (same class of residual as DrawOffsetQuad's own
  * documented siblings).
  *
  * Asm: MWCC has no C form for paired-single instructions (it has no
@@ -1276,7 +1276,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
 
                 /* Quantize color4*{255,255} to bytes via GQR2 - same
                  * established idiom as
-                 * game/KeroNatives_8002866C.c's
+                 * KeroNatives_8002866C's
                  * OpStoreQuantizedColorByFlag, just fed directly from a
                  * real 4-float array instead of 3 loose floats + a padded
                  * 4th. */

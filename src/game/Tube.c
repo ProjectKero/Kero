@@ -112,7 +112,7 @@ void BuildShapePathExtraData(Actor *actor) {
  *
  * Stores the path's radius, speed and pull (PathExtraData, built just before
  * by BuildShapePathExtraData). Confirmed caller is
- * OpConfigureActorFromCtx (game/ConfigureRenderSlotFromCtx.c),
+ * OpConfigureActorFromCtx (ConfigureRenderSlotFromCtx),
  * forwarding 3 floats read from immediately before its own `ctx`
  * argument. `extraData` is re-read fresh for each store (not cached into a local)
  * - matches retail's own re-fetch shape, load-bearing for the match.

@@ -2163,7 +2163,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * as a signed index into `ctx+0x2BC..0x2C8`, skipped when negative/
  * unassigned) - the SAME "OR across all active players' pads" pattern
  * already documented for Champion mode's own main update loop (see
- * game/LevelStateUpdate.c's own top comment).
+ * LevelStateUpdate's own top comment).
  *
  * Advances only when that mask is non-zero, OR a flag bit is set on
  * `ctx->4` (`0x800`), OR a per-turn idle counter (`rec->2`) exceeds 0x5A
@@ -3102,7 +3102,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
  * Phase 0 (first frame in this sub-state): appends the active player to
  * the finish order and marks them finished, so the per-frame draw loop
  * stops drawing them. Also writes the literal 4 to `ctx+0x778` (a scratch field
- * game/LevelStateUpdate.c separately reads back against the literal 6
+ * LevelStateUpdate separately reads back against the literal 6
  * while sub-state 6 is active). Rebuilds record-type 4's ~0x88-byte
  * curve/range descriptor into this level's already-allocated "resolved
  * course handle" (`*(TextBanner**)(ctx+0x85F4)`, see game/TextBanner.h)
@@ -3161,11 +3161,11 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
  * +0x0. This is a DIFFERENT field than the main game state machine's own
  * g_gameStateIndex/g_nextGameStateIndex/g_prevGameStateIndex (see
  * game/GameState.h) - it lives inside the level-session blob
- * (g_levelData) that game/LevelState.c's InitLevelState allocates and
+ * (g_levelData) that LevelState's InitLevelState allocates and
  * directly seeds with the literal values 8/9 (bypassing this setter for
  * that initial entry, consistent with there being no "previous
  * sub-state"/timer to reset yet). Called (at least) with the literal
- * states 4 and 6 - see game/EnterLevelSubStateThunks.c's
+ * states 4 and 6 - see EnterLevelSubStateThunks's
  * OpSetLevelSubState4/OpSetLevelSubState6.
  */
 void SetLevelSubState(s32 newState) {
@@ -4427,7 +4427,7 @@ s32 GetCoursePlanetIndex(void) {
  * @note Match: 100.00% (fuzzy)
  *
  * Fades `g_screenFadeOverlay` from `g_messageDimColor` to `g_messageDimClearColor`
- * (Champion mode's fade colors, same pair game/StrokePlayLevelState.c's
+ * (Champion mode's fade colors, same pair StrokePlayLevelState's
  * own DismissLevelMessageOnStart uses), kind 2, over a duration/
  * depth pair of pooled constants, then sets its easing type to 2. Was
  * previously unclaimed, address-contiguous right before this file's
@@ -4448,7 +4448,7 @@ void StartChampionFade(void) {
  * has no pad slot, if that pad holds the reset combo START+X+B (which also
  * sets g_resetButtonPressed), or if the substate `ctx[0]` is one of the
  * terminal states 5, 7, 8, 9 or 0xA; otherwise returns the message-pending
- * byte `ctx[0x8618]`. game/LevelStateUpdate.c has the same checks inlined
+ * byte `ctx[0x8618]`. LevelStateUpdate has the same checks inlined
  * rather than calling this.
  */
 s32 IsLevelMessageHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {

@@ -25,7 +25,7 @@ extern s8 g_configStateIndex;
 void ResetConfigThreshold(s32 value);
 
 /* Real body (SetConfigStateWord) never reads its argument, but
- * the real caller (game/KeroNatives_8002AD5C.c's
+ * the real caller (KeroNatives_8002AD5C's
  * OpGetConfigStateWord, part of the batch-mined
  * ForwardValueToDestField0x10_N cluster's own documented "1-arg
  * getter" shape) is disasm-confirmed to set up a real r3 argument before
@@ -52,7 +52,7 @@ void SetConfigStateWord(s32 unused, s32 value);
 s32 CompareConfigStateWords(s32 arg);
 
 /* Real body (GetConfigStateWord0x4) never reads its argument,
- * but both real callers (game/KeroNatives_8002AD5C.c, part of
+ * but both real callers (KeroNatives_8002AD5C, part of
  * the batch-mined ForwardValueToDestField0x10_N cluster's own
  * documented "1-arg getter" shape) are disasm-confirmed to set up a real
  * r3 argument before the `bl` - same "dead-but-real parameter" pattern as

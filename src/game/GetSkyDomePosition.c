@@ -9,7 +9,7 @@
  *
  * Copies the sky dome's position into `out` and returns TRUE, or returns
  * FALSE and leaves `out` alone when the scene has no sky dome. Getter
- * counterpart to OpSetSkyDomePosition (game/KeroNatives_80025B9C.c).
+ * counterpart to OpSetSkyDomePosition (KeroNatives_80025B9C).
  */
 BOOL GetSkyDomePosition(Vec *out) {
     SkyDome *dome = g_scene->skyDome;

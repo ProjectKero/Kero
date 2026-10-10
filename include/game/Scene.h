@@ -46,7 +46,7 @@
  * wrong - include/game/PoolNodeList.h's own disasm-confirmed comment
  * (double-indirection via the separate g_poolNodeListHead global) proves
  * +0x10 is really the intrusive owner/next-sibling/child-head Actor list
- * root (the same list game/ActorTree.c links new actors onto and
+ * root (the same list ActorTree links new actors onto and
  * ReleaseActorPoolNode unlinks them from) - PoolNodeList.h's
  * comment is the most disasm-grounded source and wins. Kept as
  * `poolNodeListHead` below; every call site that merely PASSES this
@@ -267,7 +267,7 @@ typedef struct Scene {
     struct OctreeRoot *octree;
     /* +0x20: singly-linked spawn-queue list head ("B") - nodes pushed via
      * `node->4 = head; head = node` after UnlinkPoolNode (see
-     * game/KeroNatives_80028B24.c's OpQueueActorSpawnB).
+     * KeroNatives_80028B24's OpQueueActorSpawnB).
      * DISTINCT from spawnQueueAHead below (same push shape, different
      * offset/queue). Released (FreeType3ActorExtraDataResources) and zeroed by
      * ResetScene. */
@@ -281,7 +281,7 @@ typedef struct Scene {
      * aims the active view's focus data at its bounds. */
     Actor *focusNode;
     /* +0x2C: base of an inline pointer array (NOT a separate allocation -
-     * game/KeroNatives_80028B24.c's
+     * KeroNatives_80028B24's
      * OpSetSceneCollisionActor indexes this FIELD LOCATION
      * itself as `((void**)(g_scene+0x2c))[slot] = actor`, storing
      * directly into the struct rather than through a pointed-to array).
@@ -301,7 +301,7 @@ typedef struct Scene {
     /* +0x48: the global actor pool array - 0x400 slots, 0x80-byte stride
      * (AllocCounted128ByteArray(0x400) in InitScene,
      * released via ReleaseAllPoolNodesInArray in
-     * ResetScene). game/ActorTree.c/
+     * ResetScene). ActorTree/
      * game/AllocActorSlot.c pull slots from this exact array. */
     ActorPool *actorPool;
     /* +0x4C: allocated via AllocCountedWordArray(0x200) in

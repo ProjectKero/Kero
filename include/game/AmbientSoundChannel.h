@@ -16,7 +16,7 @@ void SetAmbientSoundChannelVolume(s32 unused, s32 volume, s32 fadeMs);
 void SetAmbientSoundChannel(s32 unused, s32 channelPlusOne);
 
 /* The real song-bank boot-time loader - see this header's own top
- * comment for the full writeup. Sole known caller: game/GameBoot.c's
+ * comment for the full writeup. Sole known caller: GameBoot's
  * boot-sequence switch, case 6.
  */
 void LoadSongBank(void);

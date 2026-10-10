@@ -27,7 +27,7 @@ void UpdateSceneSoundListener(Scene *scene) {
  * mechanism (see include/game/KeroVM.h) as second-hop targets -
  * i.e. these are what a first-hop table-entry forwarder calls, not
  * necessarily direct table entries themselves:
- *  - RemoveSoundListenerThunk is called by game/ForwardVoidCallToThunk800CBD38.c's
+ *  - RemoveSoundListenerThunk is called by ForwardVoidCallToThunk800CBD38's
  *    OpRemoveSoundListener, itself "sandwiched between OpKeyOffSfxVoice
  *    and OpAttachType8ControllerActor in retail's own layout" (that file's
  *    own comment).

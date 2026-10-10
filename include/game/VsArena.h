@@ -58,7 +58,7 @@ s32 GetPrevPadSlot(VsArenaSetupState *state, s32 padSlot);
  * sentinel, returns NULL directly) and `state->pads[padIndex]` must be
  * non-NULL with PADStatus.err != PAD_ERR_NO_CONTROLLER (dolphin/pad.h) -
  * that err byte survives into PadSlot::rawAnalogPair's own raw copy of
- * PADStatus (analogA/analogB/err/pad, see game/GameSystem_2.c's own
+ * PADStatus (analogA/analogB/err/pad, see GameSystem_2's own
  * UpdatePadSlot), landing at PadSlot+0x22.
  */
 PadSlot *GetConnectedPadSlot(VsArenaSetupState *state, s32 padIndex);

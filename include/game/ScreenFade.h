@@ -5,7 +5,7 @@
 #include "game/Color4f.h"
 #include "game/ScreenFadeOverlay.h"
 
-/* Both defined in game/ScreenFadeOverlay.c (address-contiguous:
+/* Both defined in ScreenFadeOverlay (address-contiguous:
  * DrawScreenFadeOverlay 0x8013FD1C-0x8014003C, AdvanceScreenFadeOverlay
  * 0x8014003C-0x80140098 - fused into one file/header for that reason). */
 /* Real 1-arg signature - flushes the shared screen-fade overlay
@@ -16,7 +16,7 @@
 void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay);
 
 /* Grows overlay->elapsed toward overlay->duration by delta while
- * overlay->kind is 1 or 2 - see game/ScreenFadeOverlay.c's own doc
+ * overlay->kind is 1 or 2 - see ScreenFadeOverlay's own doc
  * comment. Every real call site project-wide passes &g_screenFadeOverlay. */
 void AdvanceScreenFadeOverlay(ScreenFadeOverlay *overlay, f32 delta);
 

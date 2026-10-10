@@ -46,7 +46,7 @@ void *DecompressLzBuffer(void *src, s32 srcSize, s32 *sizeOut) {
  * First-time decompile (was a bare `extern` in every caller, no Object()
  * of its own - a real, previously-unexamined gap: the generic "load a DVD
  * asset-table entry and decompress it" step used throughout the project's
- * top-level game-state `init` routines, e.g. game/LevelState.c,
+ * top-level game-state `init` routines, e.g. LevelState,
  * FrontEndEntry, AllocActorFromKey).
  *
  * Loads the raw file via `OpenAndReadDvdAudioStream(tableEntry, sizeOut)` (the shared

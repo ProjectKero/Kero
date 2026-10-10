@@ -10,7 +10,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Returns the Mystery Space actor's radius (MysterySpaceExtraData +0x2C). Reached
- * only through g_keroNatives via game/KeroNatives_8002D488.c.
+ * only through g_keroNatives via KeroNatives_8002D488.
  */
 f32 GetMysterySpaceRadius(Actor *actor) {
     MysterySpaceExtraData *extraData = actor->extraData;

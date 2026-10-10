@@ -178,7 +178,7 @@
 /* UpdateTrajectoryFallbackSearchMovementState now has a real confirmed header
  * (UpdateTrajectoryFallbackSearchMovementState, f32 return - the
  * function itself has since been landed in
- * game/GroundProbeAndHitReactionMovementStates.c) - was a stale local
+ * GroundProbeAndHitReactionMovementStates) - was a stale local
  * void-return extern here, harmless since both call sites below discard
  * the result, now uses the real header instead. */
 
@@ -1815,7 +1815,7 @@ finish_hit_reaction:
  * scanner: `AxisAngleToMtx44(mtx, attachAxis)` was
  * missing its real 3rd argument entirely (`angle`) - `GetReflectionAngle()`'s
  * own f32 RETURN value IS that argument, the same established pattern
- * already fixed in game/DrawItemListSetup.c's own BindDrawItemTexture. Fixed
+ * already fixed in DrawItemListSetup's own BindDrawItemTexture. Fixed
  * to capture and forward it explicitly. Real logic correctness fix, not
  * a byte-tuning improvement (this function isn't byte-tuned yet).
  *
@@ -1827,7 +1827,7 @@ finish_hit_reaction:
  * caller of `GetReflectionAngle` project-wide already uses.
  *
  * 2026-09-10 (extern-cleanup sweep): GetIndexedElement now via
- * the real game/GetIndexedElementPtr.h (u32 index, was locally s32) -
+ * the real GetIndexedElementPtr (u32 index, was locally s32) -
  * 76.1% -> 76.45% fuzzy (a register-allocation shift elsewhere in this
  * function, not a logic difference; UpdateJumpToFlyMovementState's own sibling
  * call site regressed slightly when tried the same way, so it was kept

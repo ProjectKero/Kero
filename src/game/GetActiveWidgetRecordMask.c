@@ -9,7 +9,7 @@
  * @note Match: 100.00% (fuzzy)
  *
  * Returns g_widgetRecordManager's own +1 byte field if g_widgetRecordManager is non-NULL, else
- * 0. Sole caller: game/StrokePlayLevelState.c's UpdateLevelStateStrokePlay.
+ * 0. Sole caller: StrokePlayLevelState's UpdateLevelStateStrokePlay.
  */
 s32 GetActiveWidgetRecordMask(void) {
     if (g_widgetRecordManager != NULL) {

@@ -5,13 +5,13 @@
 #include "game/GameSystem.h"
 
 /* Real per-instance state for the 2-way language-toggle widget, shared
- * between UpdateLanguageSelectMenu (game/LanguageSelectMenu.c) and its
+ * between UpdateLanguageSelectMenu (LanguageSelectMenu) and its
  * matching draw routine DrawLanguageSelectMenu (real address
- * 0x80023504, game/LanguageSelectMenuDraw.c) - both confirmed via m2c to
+ * 0x80023504, LanguageSelectMenuDraw) - both confirmed via m2c to
  * read/write the exact same offsets. */
 typedef struct LanguageMenuState {
     u8 state;              /* 0x00 - 0 = not yet started, 1 = interactive loop, 2 = confirmed */
-    s8 cursor;               /* 0x01 - 0 or 1 once the widget owns it; game/GameBoot.c
+    s8 cursor;               /* 0x01 - 0 or 1 once the widget owns it; GameBoot
                               * writes a -1 "not yet set" sentinel before the first update */
     s16 unk_02;              /* 0x02 - written once to 0, never read again by UpdateLanguageSelectMenu itself */
     f32 choiceScales[2];     /* 0x04 - each choice's animated highlight scale */

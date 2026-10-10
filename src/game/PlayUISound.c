@@ -11,9 +11,9 @@
  * (0x7F, 0x40) constants as PlaySfx (game/InvokeMarkerCallbackE.c),
  * just under its own real name - PlayUISound's 1-arg `s32 soundId`
  * signature is already confirmed project-wide via its many callers
- * (game/MainMenuState.c, game/OptionsMenu.c, game/TitleScreenState.c,
+ * (MainMenuState, OptionsMenu, TitleScreenState,
  * OpPlayUISound,
- * game/KeroNatives_80026F00.c's
+ * KeroNatives_80026F00's
  * OpPlayUISoundAndShowLocalizedMessage).
  * ForwardToSndFXStartEx's own
  * first parameter is therefore confirmed s32-wide - no clrlwi/extsb

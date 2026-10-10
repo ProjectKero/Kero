@@ -18,10 +18,10 @@
  * via disasm: r3/`entry` is simply never re-set between function entry and
  * the `bl`, so it's still live from the caller). Looks up the shared
  * message-texture-cache slot for `entry->boundIndex` (same
- * g_renderState.texBindingCache as game/WorldHubStateInit.c) and, if the
+ * g_renderState.texBindingCache as WorldHubStateInit) and, if the
  * slot exists and has items, stores `alpha` into its `transparency`,
  * writes `r`/`g` into the first item's wrapS/wrapT bytes, converts `alpha` to a byte via the same
- * `(s8)(255.0f*(1.0f-alpha))` shape as game/FlushMessageTextureCacheEntry.c,
+ * `(s8)(255.0f*(1.0f-alpha))` shape as FlushMessageTextureCacheEntry,
  * and stores that byte as the alpha of defaultChanColor and color0C plus
  * sets unk04 to -1. Always returns 1. Real struct/field
  * names and function name unconfirmed; no caller found yet.

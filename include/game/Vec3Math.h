@@ -26,7 +26,7 @@ f32 NormalizeVec3(Vec *v);
 f32 ComputeXZInverseDistance(f32 *delta);
 
 /* sqrt(delta[0]^2 + delta[2]^2) - horizontal/XZ-plane distance, y ignored.
- * See game/ComputeDistanceHelpers.c's own doc comment. Real 1-arg
+ * See ComputeDistanceHelpers's own doc comment. Real 1-arg
  * signature confirmed via ground-truth disasm (r4 is never read) - 2
  * separate earlier-pass callers (ResolveSweepVsCapsuleNode,
  * OpDispatchLevelDataField) had each guessed a different, wrong
@@ -35,7 +35,7 @@ f32 ComputeXZInverseDistance(f32 *delta);
 f32 ComputeXZDistance(f32 *delta);
 
 /* sqrt(delta[0]^2 + delta[1]^2 + delta[2]^2) - full 3D Euclidean
- * distance. See game/ComputeDistanceHelpers.c's own doc comment. */
+ * distance. See ComputeDistanceHelpers's own doc comment. */
 f32 ComputeDistance3D(f32 *delta);
 
 void MulVec4InPlace(register f32 *dst, register const f32 *other);

@@ -2068,7 +2068,7 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
     return 0;
 }
 
-/* already landed as Vec3NormalizeH (game/Vec3NormalizeH.c): normalizes a
+/* already landed as Vec3NormalizeH (Vec3NormalizeH): normalizes a
  * Vec3 in place, void return - but every caller in this cluster (see also
  * OpSpawnActorFromDirectionVector) reuses the pre-normalize magnitude retail leaves
  * sitting in f1 right before the real `blr`, hence the `f32`-returning
@@ -2100,7 +2100,7 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
  * 2. Looks up `self`'s shape (`g_scene->shapeTable->entries[self->
  *    shapeIndex].shape`) and tests the ground-plane
  *    (Y=0) delta from `self` to `other`'s current position against it via
- *    the now-landed game/ComputeDistanceHelpers.c's ComputeXZDistance,
+ *    the now-landed ComputeDistanceHelpers's ComputeXZDistance,
  *    compared directly against the shape's own radius field
  *    (`shape->radius`) plus `farg0` (`threshold`) at THIS call site -
  *    CORRECTED a real bug found while landing that dependency: an earlier
@@ -2204,7 +2204,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
 }
 
 /* Shared 3x3-identity-style axis table, also used elsewhere (e.g.
- * game/KeroNatives_80028B24.c) for axis-angle rotation as
+ * KeroNatives_80028B24) for axis-angle rotation as
  * {Xaxis, Yaxis, Zaxis} = {1,0,0},{0,1,0},{0,0,1}. Confirmed via direct
  * byte read of orig/GKREB2/sys/main.dol @ 0x80166450:
  * 3f800000 00000000 00000000 | 00000000 3f800000 00000000 | 00000000 00000000 3f800000. */
@@ -2453,7 +2453,7 @@ static void ApplyPushXZ(register void *point, register void *delta, register f32
  /* still undecompiled: 3D distance sqrt(x^2+y^2+z^2) via rsqrte+Newton-Raphson refine, then *lenSq to recover sqrt */
 
 /* delta = a - b (paired-single, x/y then z/pad - same idiom as
- * ComputeVec4Delta in game/fn_80025F50.c). Caller passes a
+ * ComputeVec4Delta in fn_80025F50). Caller passes a
  * pre-offset pointer for `b` so both reads line up at +0/+8.
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C). */

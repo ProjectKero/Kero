@@ -8,7 +8,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Retail-contiguous sibling of AlsoForwardToSndFXKeyOff above: forwards to
- * ForwardToSndFXStartEx (game/LevelExitSoundCategoryThunks.c) with its last
+ * ForwardToSndFXStartEx (LevelExitSoundCategoryThunks) with its last
  * two arguments swapped.
  */
 s32 ForwardSwappedToInvokeSoundFnWithCriticalSection(s32 arg0, s32 argA, s32 argB) {
@@ -34,8 +34,8 @@ BOOL AlsoForwardToSndFXKeyOff(SND_VOICEID vid) {
  * @note Match: 100% (fuzzy)
  *
  * Transparent void(void) forwarder to CancelMusicStream.
- * Callers are ExitLevelState (game/LevelStateExit.c) and
- * game/SoundTestState.c.
+ * Callers are ExitLevelState (LevelStateExit) and
+ * SoundTestState.
  */
 void ForwardToSetDebugFlagByte0x4(void) {
     CancelMusicStream();

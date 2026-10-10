@@ -4393,7 +4393,7 @@ void OpPlayStreamTrack(KeroFiber *record, void *stack) {
  * pointer at .data:0x80167180 (part of a large run of void(void)-shaped
  * .text addresses spanning roughly 0x80166C58-0x80167448, itself
  * immediately followed by the confirmed g_stateAssetTable at
- * .data:0x80167448 - see game/LevelState.c). That run is NOT one single
+ * .data:0x80167448 - see LevelState). That run is NOT one single
  * uniform table: it contains multiple internally-NULL-terminated
  * sub-runs (e.g. a 7-entry group at 0x80166C58-0x80166C74 matching the
  * OpRandom/OpSetEventFlag/

@@ -23,7 +23,7 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra);
 void SetActorExtraDataByteField0x25(Actor *actor, s32 value);
 
 /* 3rd param confirmed genuinely dead - the function's sole real caller
- * (game/KeroNatives_8002E2AC.c's OpSetClodLinkedActor) sets
+ * (KeroNatives_8002E2AC's OpSetClodLinkedActor) sets
  * it up as a real (if unread) float argument, the widest available
  * evidence for this function's true historical signature. */
 void SetClodLinkedActor(Actor *actor, s32 value, f32 unused);

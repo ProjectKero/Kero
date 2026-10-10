@@ -8,14 +8,14 @@
  * various consumers) used throughout the large collision-sweep cluster -
  * cross-confirmed field-by-field across TestSweepVsFaceMesh/
  * TestSweepVsFaceWithComputedNormal, TestSweepVsSkinnedMeshEntry/
- * TestSweepVsStaticMeshEntry, game/TestNodeCollisionCluster.c
+ * TestSweepVsStaticMeshEntry, TestNodeCollisionCluster
  * (TestPointVsActor's own local scratch build of it) and
  * ResolveActorSweepCollision's own extensively-documented driver
  * (real confirmed total size 0x160, from that file's own doc comment -
  * see it for the full per-field derivation, not repeated here). Real
  * total size is now confirmed; fields beyond the ones below are still
  * unconfirmed - kept as `unkNN` padding. `TestSweepVsFacePlaneAndPolygonAlt`/
- * game/fn_800B3D4C.c's own hand-transcribed-asm sibling accesses the
+ * fn_800B3D4C's own hand-transcribed-asm sibling accesses the
  * same fields (`+0x4`/`+0xb8`/`+0xc0`/`+0xa0`) but bakes the offsets
  * directly into inline PPC asm text rather than C-level pointer
  * arithmetic - not converted to use this struct, since there is no

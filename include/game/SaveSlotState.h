@@ -53,7 +53,7 @@ typedef struct SaveSlotData {
                   * their WorldHubCourse.requiredProgress */
     u8 clearedCourses[3]; /* +0x3B - bit per g_worldHubCourses entry */
     u16 flags; /* +0x3E - bit 2 gates in-level sound-effect playback (see
-                * game/LevelStateUpdate.c and its StrokePlay/AttractMode
+                * LevelStateUpdate and its StrokePlay/AttractMode
                 * siblings); seeded from GameSettings.soundModeOffset at
                 * fresh-slot creation (game/sweep/sweep_8009C48C.c). */
     u8 worldMask; /* +0x40 - worlds shown on the world hub even without an
@@ -77,7 +77,7 @@ typedef struct SaveSlotData {
     u8 bottleCapNotice; /* +0x6E - show the world hub's "New BottleCap!" popup */
     u8 unlocksNotice;   /* +0x6F - show it for `pendingUnlocks`, then apply them */
     s32 money; /* +0x70 - money/points total, seeded to 0x7D0 (2000) at
-                * fresh-slot creation; see game/ShopMenuGrid.c's own
+                * fresh-slot creation; see ShopMenuGrid's own
                 * comment. */
     u32 soloWorldMask : 8; /* +0x74 - a bit per course group finished without a rival;
                             * all five unlock Bottle Cap 0x2E */
@@ -86,11 +86,11 @@ typedef struct SaveSlotData {
     u32 playSeconds; /* +0x78 - "seconds played"-style counter (see this
                 * struct's own top comment); confirmed as the real source of
                 * the save-slot-select screen's "Play Time" HH:MM readout by
-                * game/SaveSlotSelectDraw.c's DrawSaveSlotBox
+                * SaveSlotSelectDraw's DrawSaveSlotBox
                 * (`playSeconds/3600 : (playSeconds/60)%60`, sprintf format
                 * "%3d:%02d", kStr3d02d). */
     s32 unlockMask; /* +0x7C - OR-accumulated unlock-mask; see
-                      * game/GetSoundEngineField.c/game/ApplyUnlockMask.c.
+                      * GetSoundEngineField/game/ApplyUnlockMask.c.
                       * Bits 0x10/0x20 also fire
                       * SetUnlockFlag(8)/(7). */
     u16 prizeCount; /* +0x80 - Gashapon prizes won, counted up to 50; the 50th unlocks UnlockBottleCap(0x30) */
@@ -112,9 +112,9 @@ typedef struct SaveSlotData {
                           * Cap - index 2 bits 0-3: #24 Salamander, index 10 == 3: #22 Dino-Bird */
     u8 bgmVolume; /* +0xB6 - see include/game/GameSettings.h; also read as
                     * a bitmask/nonzero-boolean by a couple of actor-event
-                    * handlers (game/KeroNatives_80029FFC.c's
+                    * handlers (KeroNatives_80029FFC's
                     * OpAmbientSoundChannelIfEnabled,
-                    * game/KeroNatives_8002A358.c's
+                    * KeroNatives_8002A358's
                     * OpCheckMusicEnabled) - same physical
                     * field, just bit-tested instead of compared as a
                     * level. */
@@ -138,7 +138,7 @@ typedef struct SaveSlotData {
                                    * so far" milestone counter, capped at
                                    * 30; crossing 10/20/30 fires
                                    * SetUnlockFlag(1)/(4)/(6). See
-                                   * game/KeroNatives_80026A30.c. */
+                                   * KeroNatives_80026A30. */
     u8 padFA[0x100 - 0xFA];
 } SaveSlotData;
 
@@ -192,50 +192,50 @@ typedef struct SaveDataBuffer {
  *     real per-slot "this slot is populated" tag validated by
  *     SaveSlotPhaseReadSaveFile's own slot-scan loop.
  *   +0x4/+0x6: 2 small bytes set at fresh-slot creation (0/1) and
- *     decremented/read back in game/PicwickState.c's exit handler - real
+ *     decremented/read back in PicwickState's exit handler - real
  *     meaning unconfirmed.
- *   +0x6/+0x7/+0x8 (game/KeroNatives_8002A9B4.c's
+ *   +0x6/+0x7/+0x8 (KeroNatives_8002A9B4's
  *     OpGrowFrogs /
  *     OpCheckSoundEngineKeyCache): a 3-slot "recently used key" cache.
- *   +0x9..+0x17 (15 bytes, same file, plus game/SetUnlockRecordFlag3.c's
+ *   +0x9..+0x17 (15 bytes, same file, plus SetUnlockRecordFlag3's
  *     OpSetFrogGrowth3/OpSetFrogGrowth1): a per-key
  *     byte table, dynamically indexed - likely bumped 1->2->3 as some
  *     per-key state advances (OpGrowFrogs
  *     counts how many of these exceed 2 and fires UnlockBottleCap(0x2D) at
  *     12).
- *   +0x3B/+0x3C/+0x3D (game/KeroNatives_80026630.c's
+ *   +0x3B/+0x3C/+0x3D (KeroNatives_80026630's
  *     OpReadSoundEngineField, case 1): 3 bytes packed little-endian-style
  *     into one value.
  *   +0x3E (flags word), +0xB6/+0xB7/+0xC8 (see game/GameSettings.h's
- *     bgmVolume/seVolume/controllerType), +0x41 (game/LevelState.c),
- *     +0x7C (game/GetSoundEngineField.c/game/ApplyUnlockMask.c: an
+ *     bgmVolume/seVolume/controllerType), +0x41 (LevelState),
+ *     +0x7C (GetSoundEngineField/game/ApplyUnlockMask.c: an
  *     OR-accumulated unlock-mask s32; bits 0x10/0x20 also fire
  *     SetUnlockFlag(8)/(7)).
- *   +0x4E/+0x5C (game/PlanetSelectState.c's own
+ *   +0x4E/+0x5C (PlanetSelectState's own
  *     PlanetSelectPickPhase): 2 u16 unlock-gate flags, tested only
  *     when the pick being confirmed is index 4/2 respectively (nonzero =
- *     unlocked); +0x41 (see above, game/LevelState.c) is zeroed by that
+ *     unlocked); +0x41 (see above, LevelState) is zeroed by that
  *     same function on every confirmed pick, real meaning still
  *     unconfirmed beyond "written at pick-confirm time".
- *   +0x46 (game/KeroNatives_80026630.c's
+ *   +0x46 (KeroNatives_80026630's
  *     OpGetIndirectU16ArrayField0x46): element of a u16-stride array
  *     indexed by `list[-1]+35`.
- *   +0x6E (game/KeroNatives_80026A30.c's
+ *   +0x6E (KeroNatives_80026A30's
  *     OpUnlockBottleCap): a byte set to 1 whenever a
  *     new Bottle Cap unlocks - likely a "profile needs saving" dirty
  *     flag, unconfirmed.
- *   +0x70: s32 money/points total - see game/ShopMenuGrid.c's own
+ *   +0x70: s32 money/points total - see ShopMenuGrid's own
  *     comment; seeded to 0x7D0 (2000) at fresh-slot creation.
  *   +0x78 (now a named field, `playSeconds` below): s32 "seconds played"
  *     counter, ticked once per real second while a second global alias
  *     (g_playTimeSaveSlot, see MainLoop's own extern comment) is non-NULL.
  *     CONFIRMED as the real source of the save-slot-select screen's own
- *     "Play Time" HH:MM readout by game/SaveSlotSelectDraw.c's
+ *     "Play Time" HH:MM readout by SaveSlotSelectDraw's
  *     DrawSaveSlotBox (`playSeconds/3600` hours : `(playSeconds/60)%60`
  *     minutes, via sprintf format "%3d:%02d", kStr3d02d).
- *   +0x8A (game/ShopMenuGrid.c): u16 counter capped at 0x32 (50),
+ *   +0x8A (ShopMenuGrid): u16 counter capped at 0x32 (50),
  *     firing UnlockBottleCap(0x2F) on reaching the cap.
- *   +0x94 (game/KeroNatives_80026A30.c's
+ *   +0x94 (KeroNatives_80026A30's
  *     OpGetGimmickSeenBits/OpSetGimmickSeenBits): element of
  *     the SAME u16-stride array as +0x46, indexed by `index+74`.
  *   +0xB8/+0xBC (game/SetupHelpPopupWidget.c): one 64-bit bitmask (hi word at
@@ -253,16 +253,16 @@ typedef struct SaveDataBuffer {
  * categoryId-1) < 0x63` before the store) whenever an in-level
  * "category `categoryId` item collected" actor event fires. NOT part of
  * the +0x70 money/points total (that's a separate, already-confirmed
- * field - see game/ShopMenuGrid.c's own comment). `GetItemPurchaseCount(state,
+ * field - see ShopMenuGrid's own comment). `GetItemPurchaseCount(state,
  * idx)` (0-based idx, idx = categoryId-1) is the real read-side accessor
- * for these same counters - confirmed by game/ShopMenuGrid.c/
- * game/ShopState.c literally calling `GetItemPurchaseCount(saveSlot, 0)`,
+ * for these same counters - confirmed by ShopMenuGrid/
+ * ShopState literally calling `GetItemPurchaseCount(saveSlot, 0)`,
  * `GetItemPurchaseCount(saveSlot, 1)`, `GetItemPurchaseCount(saveSlot, 2)` to test all
  * 3 of the first 3 categories for "maxed out" (>=99).
  *
  * The Shop screen (game state 5) surfaces only the first 3 of these
  * counters (+0x1E/+0x1F/+0x20, i.e. categoryId 1/2/3) project-wide:
- *   - game/ShopState.c / game/ShopMenuGrid.c copy them into 3 identical
+ *   - ShopState / ShopMenuGrid copy them into 3 identical
  *     8-byte "counter widget" records (mode byte + target-value byte +
  *     s16 duration, e.g. 0x3E8/0x1F4/0x12C ms) alongside the +0x70 money
  *     total - i.e. these drive an animated count-up UI widget, the same
@@ -271,10 +271,10 @@ typedef struct SaveDataBuffer {
  *     2-digit decimal numbers (confirming they really are numeric counts,
  *     not just flags - the money readout uses the exact same digit-icon
  *     mechanism).
- *   - game/ShopGridBadgeDraw.c re-reads the same 3 bytes as plain
+ *   - ShopGridBadgeDraw re-reads the same 3 bytes as plain
  *     booleans (nonzero -> draw a small notification-badge quad on that
  *     category's tab) - a boolean reuse of the same physical counters.
- *   - game/ShopMenuGrid.c/game/ShopState.c gate per-item purchase
+ *   - ShopMenuGrid/game/ShopState.c gate per-item purchase
  *     availability: an item's own "category" byte (`item->0`) is looked
  *     up via `GetItemPurchaseCount(saveSlot, item->0)` - if >=99 the item is
  *     marked "maxed" (state 2); if all of categories 0/1/2 are >=99 the
@@ -291,9 +291,9 @@ typedef struct SaveDataBuffer {
  * 0-49 = in-game "#1".."#50" - see game/sweep_data/sweep_data_8024B138.c's
  * top comment for the full identity list and cross-referenced gallery-
  * screen/string-table evidence). Bit `id & 7` of byte `(id >> 3) + 0x32`.
- * Tested by game/KeroNatives_80026A30.c's
+ * Tested by KeroNatives_80026A30's
  * OpTestBottleCapUnlocked (g_keroNatives entry 429) and the
- * real Bottle Cap gallery screen itself (game/BottleCapState.c's
+ * real Bottle Cap gallery screen itself (BottleCapState's
  * InitBottleCapState + DrawBottleCapGalleryPanel, landed
  * 2026-09-05 as a NonMatching first-cut); set by that
  * same file's OpUnlockBottleCap (entry 427, the real

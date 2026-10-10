@@ -13,7 +13,7 @@ void SetCurrentActorContext(Actor *actor);
  * function only STORES it into a 16-bit field, truncating identically
  * via `sth` regardless of the passed-in width) or, for the
  * Flag0x26 sibling, never reads it at all (transparent register
- * forward). Widening lets game/KeroNatives_8002D9D4.c's
+ * forward). Widening lets KeroNatives_8002D9D4's
  * real callers (which forward raw un-narrowed argSlot words) use this
  * header directly. Verified 100%/100%/100% fuzzy-matched (both real
  * bodies plus the caller) after this change. */

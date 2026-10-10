@@ -45,7 +45,7 @@ typedef struct PadSlot {
 /* Synthesized "stick/substick tilted past threshold" bits UpdatePadSlot
  * OR's into PadSlot's `held`/`trg` alongside the real 16 hardware
  * PAD_BUTTON_x/PAD_TRIGGER_x bits - confirmed via UpdatePadSlot's own
- * `status->stickX < -0x20` etc checks (game/GameSystem_2.c). Not real SDK
+ * `status->stickX < -0x20` etc checks (GameSystem_2). Not real SDK
  * constants - Kero-specific. */
 typedef enum PadSynthDirBits {
     PAD_SYNTH_SUBSTICK_UP = 0x10000,
@@ -75,7 +75,7 @@ int ClearStartupFlag(int);
  * (not on the DVD_STATE_END success exit). The default installed
  * callback (main.c's PollForResetOrDiscError) draws disc-error UI for
  * exactly the DVD_STATE_* codes that mean "waiting on the user" -
- * confirmed via game/DiscErrorMessage.c's own comment, which
+ * confirmed via DiscErrorMessage's own comment, which
  * independently corroborates this call path. */
 typedef void (*DvdStreamStatusCallback)(s32 dvdState);
 

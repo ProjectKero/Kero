@@ -19,7 +19,7 @@
  * the new translation row as -(t . R^-1). Plain scalar FPU code (a
  * real fdivs), NOT the SDK's PSMTXInverse. Called from
  * game/RenderPipeline.c's FlushChannelState to build the camera
- * view matrix, and from game/LevelStateUpdate.c's UpdateLevelState for
+ * view matrix, and from LevelStateUpdate's UpdateLevelState for
  * its billboard-camera-rect block.
  */
 void InverseAffineMtx44(Mtx44 dst, Mtx44 src) {

@@ -65,8 +65,8 @@ Vec g_shopTabCameraTargets[3] = {
 };
 
 /* TexturedRect[0x35]: REAL, independently confirmed via already-decompiled
- * project source - DrawShopGlowPanelsAndReadouts, game/ShopGridBadgeDraw.c and
- * game/ShopStateUpdate.c all declare
+ * project source - DrawShopGlowPanelsAndReadouts, ShopGridBadgeDraw and
+ * ShopStateUpdate all declare
  * `extern TexturedRect g_shopRects[0x35];` and index it directly
  * (`&g_shopRects[i]`) as a shop-screen icon/digit atlas table. Not a
  * disasm re-derivation - this is the real, already-landed type.

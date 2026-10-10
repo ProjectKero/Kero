@@ -109,7 +109,7 @@ Actor *InitCloud(Actor *actor, s32 b, s32 order, u16 first, u16 second, u16 thir
  * Sibling of DecrementActorCounterByte0x1E_1 above
  * (retail-contiguous, immediately following it): increments the same
  * byte counter instead. Reached only through g_keroNatives
- * via game/KeroNatives_8002B998.c.
+ * via KeroNatives_8002B998.
  */
 void IncrementActorCounterByte0x1E_1(Actor *actor) {
     u8 *extraData = actor->extraData;
@@ -122,11 +122,11 @@ void IncrementActorCounterByte0x1E_1(Actor *actor) {
  * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to
- * game/ActorCounterByte0x1D_1.c's DecrementActorCounterByte0x1D_1,
+ * ActorCounterByte0x1D_1's DecrementActorCounterByte0x1D_1,
  * at a different actor extra-data byte offset (+0x1E instead of
  * +0x1D): decrements the actor's own extra-data +0x1E byte counter
  * by 1. Reached only through g_keroNatives via
- * game/KeroNatives_8002B998.c.
+ * KeroNatives_8002B998.
  */
 void DecrementActorCounterByte0x1E_1(Actor *actor) {
     u8 *extraData = actor->extraData;

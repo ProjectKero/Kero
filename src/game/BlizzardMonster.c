@@ -530,7 +530,7 @@ Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 param)
  * Sibling of DecrementActorCounterByte0x1D_5 above
  * (retail-contiguous, immediately following it): increments the same
  * byte counter instead. Reached only through g_keroNatives
- * via game/KeroNatives_8002BD84.c.
+ * via KeroNatives_8002BD84.
  */
 void IncrementActorCounterByte0x1D_5(Actor *actor) {
     u8 *extraData = actor->extraData;
@@ -543,10 +543,10 @@ void IncrementActorCounterByte0x1D_5(Actor *actor) {
  * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to
- * game/ActorCounterByte0x1D_1.c's DecrementActorCounterByte0x1D_1
+ * ActorCounterByte0x1D_1's DecrementActorCounterByte0x1D_1
  * at a different address: decrements the actor's own extra-data +0x1D
  * byte counter by 1. Reached only through g_keroNatives via
- * game/KeroNatives_8002BD84.c.
+ * KeroNatives_8002BD84.
  */
 void DecrementActorCounterByte0x1D_5(Actor *actor) {
     u8 *extraData = actor->extraData;
@@ -1063,7 +1063,7 @@ void AddBlizzardMonsterLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angle
  *
  * Byte-identical shape to SetFrogTeleporterLaunchSpread,
  * offset group +0x80/+0x84/+0x88 instead. Called from
- * game/KeroNatives_8002BCB4.c's OpSetActorSubStateAnglesAt0x80.
+ * KeroNatives_8002BCB4's OpSetActorSubStateAnglesAt0x80.
  */
 void SetActorSubStateAnglesAt0x80(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     BlizzardMonsterExtraData *sub = ctx->extraData;

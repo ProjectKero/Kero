@@ -1062,7 +1062,7 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  * this same hint-menu family at substep 1.
  *
  * `g_resolvedCourseHandle` is declared here as its real `u8[0x3C0]` array type (see
- * game/WorldHubStateInit.c's own extern comment), not a bare `void
+ * WorldHubStateInit's own extern comment), not a bare `void
  * *g_resolvedCourseHandle;` scalar - a scalar declaration is SDA-eligible and makes
  * MWCC address `&g_resolvedCourseHandle` via `li r3, g_resolvedCourseHandle@sda21` instead of
  * retail's real `lis`/`addi` full-address pair.
@@ -1355,7 +1355,7 @@ s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) 
  * genuinely entering the hint flow. Real struct/field names for
  * `g_pendingStageIndex`, `g_currentSaveSlot`'s own +0x41 byte, and this
  * function's own 2nd parameter meaning are unconfirmed. Called from
- * `OpRequestCourseSelectTransitionOut` (game/KeroNatives_80027300.c,
+ * `OpRequestCourseSelectTransitionOut` (KeroNatives_80027300,
  * 0x80027378) as a 2-value forwarder reached through
  * `g_keroNatives`'s own actor-init dispatch - `kind`/`ctxOrId`
  * come straight from that dispatcher's own stack, so which real
@@ -1382,7 +1382,7 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
 
 /* Still-unclaimed neighbors - real arities confirmed via this file's own
  * call sites only; none independently decompiled yet. */
-/* applies a slerped quaternion to a render-slot/actor rotation field - called here on the SAME +0x44 3x3-submatrix range game/BuildRotationMatrices.c's RotYToMtx44 and UpdateCourseSelectSelection's own hand-rebuilt cos/sin matrix both already touch, strongly suggesting a real "QuatToMtx44-and-store" helper */
+/* applies a slerped quaternion to a render-slot/actor rotation field - called here on the SAME +0x44 3x3-submatrix range BuildRotationMatrices's RotYToMtx44 and UpdateCourseSelectSelection's own hand-rebuilt cos/sin matrix both already touch, strongly suggesting a real "QuatToMtx44-and-store" helper */
 
 /**
  * @note Address: 0x800459BC
@@ -2263,7 +2263,7 @@ void PlayWorldHubMovie(s32 movieIndex) {
  * @note Match: 100.00% (fuzzy)
  *
  * Returns g_selectScreenState's own +0x1C field if g_selectScreenState is non-NULL, else
- * NULL. Sole caller is CheckObjectTrigger (game/ObjectTriggerCheck.c),
+ * NULL. Sole caller is CheckObjectTrigger (ObjectTriggerCheck),
  * which uses the result as a target object pointer when g_gameStateIndex is
  * GAME_STATE_WORLD_HUB (3).
  */

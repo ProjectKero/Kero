@@ -326,7 +326,7 @@ u8 PickGashaponPrize(SaveSlotData *save) {
  * InitVsSetupState's own top comments for the establishe
  * pattern), then `LoadStateScene(g_scene, &g_stateAssetTable[3], 0, 0)` -
  * the SAME shared "populate scene from template list" helper game/
- * PicwickState.c ([2]) and game/ShopState.c ([2]) call with their own
+ * PicwickState.c ([2]) and ShopState ([2]) call with their own
  * index into `g_stateAssetTable` (real name `g_stateAssetTable`) - Gashapon's
  * own real index here is 3 (`+0xC` == `[3]`).
  *
@@ -341,7 +341,7 @@ u8 PickGashaponPrize(SaveSlotData *save) {
  * independently identified). Real field NAMES beyond this usage are
  * unconfirmed - kept as raw offset casts with this comment as the only
  * documentation, matching this project's established honest-first-cut
- * convention (see e.g. game/ShopState.c's own InitShopState).
+ * convention (see e.g. ShopState's own InitShopState).
  *
  * Lays out the state's catalog display in mode 3; ExitGashaponState
  * releases it.
@@ -382,7 +382,7 @@ u8 PickGashaponPrize(SaveSlotData *save) {
  *
  * Finishes with `SetSyncDvdRead()`, a fade from opaque to transparent
  * black on g_screenFadeOverlay (colors from `kGashaponStateRodata`, see
- * game/GashaponStateRodata.h),
+ * GashaponStateRodata),
  * clears `g_fadeState[0]`, and finally
  * `SetAmbientSoundChannel(0, 5)` (ExitGashaponState's
  * own already-confirmed 2-arg signature).
@@ -927,7 +927,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
  * see that extern's own comment), unconditionally. The remaining per-
  * frame DRAW only runs when g_frameUpdateSuspended is zero - same "hide/
  * suppress this frame's own draw" gate every other GAME_STATE_*'s own
- * `update` checks (see game/ShopStateUpdate.c's own comment).
+ * `update` checks (see ShopStateUpdate's own comment).
  *
  * The draw itself: resets/binds text render state, paints a solid
  * fullscreen overlay quad, rebinds the active player's own render-slot
@@ -952,7 +952,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
  * DrawGashaponPrizePopup(state) call for case 4 (case 11 only calls DrawGashaponPrizePopup).
  * Finishes with the same shared "flush the screen-fade overlay/fade-state
  * struct, then finish the frame" tail every other GAME_STATE_*'s own `update` uses
- * verbatim (see game/ShopStateUpdate.c's own comment for the identical
+ * verbatim (see ShopStateUpdate's own comment for the identical
  * sequence).
  *
  * NonMatching, 85% match (29/194 real instruction mismatches per
@@ -965,7 +965,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
  * grabbed only compute BindTextTexture's own real argument);
  * `DrawQuadOffsetXY` guessed 2 bogus trailing float args (real
  * signature is the established 4-arg (rect, depth, dx, dy) shape, TRUE
- * 100% elsewhere - see game/DrawOffsetQuad.c - f1/f2 at that call site
+ * 100% elsewhere - see DrawOffsetQuad - f1/f2 at that call site
  * are dead leftover register contents, same class as the
  * EnableBlendingB fix). Also fixed 2 real structural bugs found via
  * elfutil.py diff --full against ground-truth disasm: (1) the render-

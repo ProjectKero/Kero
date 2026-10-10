@@ -123,7 +123,7 @@ Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
  * (retail-contiguous, immediately following it): stores 2 values into
  * the actor's own extra-data buffer at once - a s16 at +0x22 and a
  * f32 at +0x60. Confirmed caller is OpSetUfoLaunch
- * (game/KeroNatives_8002D9D4.c).
+ * (KeroNatives_8002D9D4).
  */
 void SetUfoLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
     UfoExtraData *extraData = actor->extraData;
@@ -138,7 +138,7 @@ void SetUfoLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
  *
  * Sets bit 0x2 of a u8 field at the actor's own extra-data buffer +0x21.
  * Confirmed caller is OpReleaseUfoPlayer
- * (game/KeroNatives_8002D9D4.c).
+ * (KeroNatives_8002D9D4).
  */
 void ReleaseUfoPlayer(Actor *actor) {
     UfoExtraData *extraData = actor->extraData;

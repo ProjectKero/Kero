@@ -11,7 +11,7 @@
  * @note Match: 100.00% (fuzzy)
  *
  * The fixed-size actor pool's own raw slot allocator - what
- * game/ActorTree.c's `AllocActor` calls (via g_scene+0x48) to get
+ * ActorTree's `AllocActor` calls (via g_scene+0x48) to get
  * a fresh, zeroed `Actor` (game/Actor.h, 0x80 bytes) slot. `pool` layout:
  * +0x4 = capacity, +0x8 = high-water mark (slots ever bump-allocated),
  * +0xC = free-list head (freed slots relink via their OWN

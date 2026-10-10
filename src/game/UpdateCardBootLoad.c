@@ -21,7 +21,7 @@
  * (this game's own fixed save-file name - see game/ CardWorkerJobs.c's
  * cluster and game/sweep/sweep_8009C960.c's identical search elsewhere), and
  * reads that file's contents in if found. `cardState->saveLoaded` (checked by
- * game/GameBoot.c's own caller right after this returns) records whether that
+ * GameBoot's own caller right after this returns) records whether that
  * read actually completed - GameBoot.c only runs its own language-reset
  * fallback when it didn't, implying a successfully-read RibbitKing file
  * carries its own language preference. `cardState->done` is the overall "this
@@ -32,7 +32,7 @@
  *
  * Takes a real `BootCardState*` (game/GameBoot.h), now a real struct all the
  * way through its full sizeof (== 0x2E39A0, confirmed via a real compile-time
- * check - see game/GameBoot.c's own Z_Malloc call): `records`
+ * check - see GameBoot's own Z_Malloc call): `records`
  * (CardFileRecord[CARD_MAX_FILE] at +0xC0) - the scanned directory
  * (game/CardFileRecordScan.c). Case 4's own
  * `cardState->records[i].fileNo`/`.stat` access is what closed this

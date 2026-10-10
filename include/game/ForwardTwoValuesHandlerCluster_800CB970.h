@@ -6,7 +6,7 @@
 
 /* The signature is 2-arg, not 0 ("ZeroArg" in the name is a stale
  * misnomer from before a real caller was found) - confirmed via
- * game/KeroNatives_8002AE94.c, which already calls these
+ * KeroNatives_8002AE94, which already calls these
  * with 2 real argSlot values (stack[-2]/stack[-1]). Each one silently
  * forwards both straight through to its own real 2-arg
  * LevelExitSoundCategoryThunks.h target via register residency -
@@ -25,7 +25,7 @@ void ForwardTwoArgsToSndFXVolume(SND_VOICEID vid, s32 value);
 
 /* ConfigureSpawnedSfxActor: real canonical signature is 2-arg (void*, f32) - the
  * function is a total no-op regardless, but its widest real caller
- * (game/KeroNatives_8002AE94.c) sets up both args as
+ * (KeroNatives_8002AE94) sets up both args as
  * real, deliberately-loaded values. */
 void ConfigureSpawnedSfxActor(void *a, f32 b);
 

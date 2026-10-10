@@ -23,7 +23,7 @@ u8 g_ambientSoundFadeTimer;
  * @note Match: 100% (fuzzy)
  *
  * The music/song-bank loader. See game/SongBank.h for the full writeup. Sole
- * known caller: game/GameBoot.c's boot-sequence switch, case 6 (run once at
+ * known caller: GameBoot's boot-sequence switch, case 6 (run once at
  * boot).
  */
 void LoadSongBank(void) {

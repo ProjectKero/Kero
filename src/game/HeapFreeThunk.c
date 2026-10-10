@@ -14,7 +14,7 @@
  * Z_Free's other 8 real call sites, all "Z_Free(ptr); ptr=0;") -
  * genuinely takes a dead pass-through parameter, same class as
  * game/AmbientSoundChannel.c's SetAmbientSoundChannelVolume and
- * game/GameBoot.c's FlushTextRingSegment1/2 elsewhere in this project. Real
+ * GameBoot's FlushTextRingSegment1/2 elsewhere in this project. Real
  * caller not yet found (likely referenced by address via a function-pointer
  * table, no direct `bl` site in the whole DOL). Graduated out of
  * game/sweep/sweep_800CEBF4.c once named.

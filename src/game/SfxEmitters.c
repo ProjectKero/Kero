@@ -79,7 +79,7 @@ void PlaySfxAtPositionB(s32 fxId, Vec *pos, f32 maxDistance) {
  *
  * A transparent forwarding wrapper: `flags16`/`pos` pass straight
  * through untouched, with a fixed flags8 value of 0x7F added as the
- * 3rd argument to PlaySfxAtPosition (game/InvokeMarker.c) - a
+ * 3rd argument to PlaySfxAtPosition (InvokeMarker) - a
  * debug/marker-visualization call gated behind a runtime flag,
  * disabled by default in this shipped build. `flags16` is a plain s32
  * parameter here (not u16) - retail never re-masks it before

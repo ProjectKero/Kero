@@ -51,7 +51,7 @@
 
 
 
-   /* still undecompiled; real 2-arg signature confirmed in game/LevelState.c/FrontEndEntry.c */
+   /* still undecompiled; real 2-arg signature confirmed in LevelState/FrontEndEntry.c */
   
 /* raw bulk-copy chunks - see AccumulateRecordOutput/`b`'s own copy
  * in AccumulateSweepAgainstFaceRecordList for the same "struct assignment produces
@@ -379,8 +379,8 @@ void PoolNodeReleaseHook(u8 *node) {
  * @note Match: 100.00% (fuzzy)
  *
  * Ground-snap step run as the last part of "finalize a freshly spawned
- * actor" (called by game/WorldHubStateInit.c, game/LevelStateAttractMode.c,
- * game/LevelStateStrokePlay.c, SpawnCharacterActor, always right
+ * actor" (called by WorldHubStateInit, LevelStateAttractMode,
+ * LevelStateStrokePlay, SpawnCharacterActor, always right
  * after the actor's own position/scale fields are set up) - picks a
  * candidate ground Y for `entity` from up to 2 independent height sources
  * and, if it clears a sentinel floor, writes it into `entity`'s own
@@ -471,7 +471,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
  * @note Size: 0x13C
  * @note Match: 100% (fuzzy)
  *
- * The actor system's generic allocator (see game/ActorSpawnQueue.c for
+ * The actor system's generic allocator (see ActorSpawnQueue for
  * the same g_scene "scene" global - this pulls from its
  * +0x48 pool via AllocActorSlot). A switch on `type`
  * (3-13; anything else returns NULL immediately) decides a per-type "extra data" size to attach
@@ -489,7 +489,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
  * bit 0x80000000; type 8 just clears a byte at +0x17; every other
  * reachable type leaves the pool allocation's own zeroed/prior contents
  * untouched past that point. Called from game/SpawnGlowRingNode.c
- * (type 5), game/AllocRenderSlotEntry.c (type 8), and
+ * (type 5), AllocRenderSlotEntry (type 8), and
  * game/sweep/sweep_800299D0.c (type from caller).
  */
 Actor *AllocActor(s32 type, u32 initData, s32 param2) {

@@ -107,7 +107,7 @@ Actor *InitFrogTeleporter(Actor *actor, Actor *a, s32 b, f32 c, f32 d) {
  * Sibling of DecrementActorCounterByte0x1E_2 above
  * (retail-contiguous, immediately following it): increments the same
  * byte counter instead. Reached only through g_keroNatives
- * via game/KeroNatives_8002B608.c.
+ * via KeroNatives_8002B608.
  */
 void IncrementActorCounterByte0x1E_2(Actor *actor) {
     u8 *extraData = actor->extraData;
@@ -120,10 +120,10 @@ void IncrementActorCounterByte0x1E_2(Actor *actor) {
  * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to
- * game/ActorCounterByte0x1E_1.c's DecrementActorCounterByte0x1E_1,
+ * ActorCounterByte0x1E_1's DecrementActorCounterByte0x1E_1,
  * at a different address: decrements the actor's own extra-data +0x1E
  * byte counter by 1. Reached only through g_keroNatives via
- * game/KeroNatives_8002B608.c.
+ * KeroNatives_8002B608.
  */
 void DecrementActorCounterByte0x1E_2(Actor *actor) {
     u8 *extraData = actor->extraData;
@@ -464,7 +464,7 @@ void SetFrogTeleporterLaunch(Actor *actor, f32 speed, f32 angle) {
  * relocation gap. Writes ctx's own extra-data buffer at +0x6C/+0x70/+0x74:
  * pitch (degrees->radians), a value stored verbatim, and yaw
  * (degrees->radians). Called from
- * game/ForwardIntThreeFloats1.c's OpSetFrogTeleporterLaunchSpread, one of 4
+ * ForwardIntThreeFloats1's OpSetFrogTeleporterLaunchSpread, one of 4
  * byte-identical-shape target functions (see SetTinyTeeLaunchSpread,
  * SetActorSubStateAnglesAt0x44, SetActorSubStateAnglesAt0x80
  * for the others). Real struct/field names unconfirmed.

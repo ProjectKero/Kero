@@ -8,7 +8,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Transparent void(void) forwarder to InitMusicStreamState. Confirmed
- * caller is game/GameBoot.c's boot-sequence dispatch table (case 7).
+ * caller is GameBoot's boot-sequence dispatch table (case 7).
  */
 void InitMusicStreamStateThunk(void) {
     InitMusicStreamState();

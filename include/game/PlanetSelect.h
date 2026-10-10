@@ -16,9 +16,9 @@ void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt);
 s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 
 /* g_planetSelectPhaseHandlers's own 2-entry phase-handler table - see each function's own
- * comment (in game/PlanetSelectState.c) for the full behavior writeup.
+ * comment (in PlanetSelectState) for the full behavior writeup.
  * Both share the PlanetSelectPhaseFn signature (state, trg-OR, held-OR,
- * dt) that game/PlanetSelectState.c's own typedef already documents. */
+ * dt) that PlanetSelectState's own typedef already documents. */
 s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 
 void UpdatePlanetSelectState(s32 elapsedFrames);

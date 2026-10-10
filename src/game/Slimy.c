@@ -300,7 +300,7 @@ Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 param) {
  * Sibling of DecrementActorCounterByte0x1D_1 above
  * (retail-contiguous, immediately following it): increments the same
  * actor extra-data +0x1D byte counter by 1 instead. Reached only through
- * g_keroNatives via game/KeroNatives_8002BE8C.c.
+ * g_keroNatives via KeroNatives_8002BE8C.
  */
 void IncrementActorCounterByte0x1D_1(Actor *actor) {
     SlimyExtraData *extraData = actor->extraData;
@@ -315,7 +315,7 @@ void IncrementActorCounterByte0x1D_1(Actor *actor) {
  * Decrements the byte counter at actor's own extra-data buffer
  * (`actor->extraData`, same buffer game/AllocExtraBuffer.c manages)
  * +0x1D by 1. Reached only through g_keroNatives via
- * game/KeroNatives_8002BE8C.c (0x80166C58, 508 entries) - that
+ * KeroNatives_8002BE8C (0x80166C58, 508 entries) - that
  * caller's own `s32 value` extern is ABI-equivalent to this function's
  * real `Actor *actor` parameter (both single-register). Real meaning of
  * the counter is unconfirmed; sibling of

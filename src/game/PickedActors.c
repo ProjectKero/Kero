@@ -107,7 +107,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * generic actor for its `+0x74` extraData pointer / `+0x78` callback slot
  * (same convention as game/InitSpiderweb.c).
  *
- * Arity discrepancy resolution: game/KeroNatives_8002F1E8.c's
+ * Arity discrepancy resolution: KeroNatives_8002F1E8's
  * OpInitActorCollisionShapeAndLevelExitCallback (0x8002F210) passes all 3 real args
  * explicitly. game/InitSpiderweb.c (0x80053624)
  * calls it with 0 C-level args, but its own real disasm shows this is a
@@ -119,7 +119,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * instructions retail's own compiled bytes never have and regress that
  * caller's own verified match.
  *
- * Installs ResetPickedActorsSettled (game/ResetLevelExitGlobalsGroupA.c's own sibling,
+ * Installs ResetPickedActorsSettled (ResetLevelExitGlobalsGroupA's own sibling,
  * which resets g_pickedActorsSettled and returns 1) as `actor`'s own `+0x78` callback,
  * then dispatches `InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SPIDERWEB_TRAMPOLINE)`. Re-fetches the actor's `+0x74`
  * extraData pointer afterward and sets its own `+0x28`/`+0x44` floats to
@@ -228,7 +228,7 @@ s32 ResetPickedActorsSettled(void) {
  * g_pickedActorsSettled/g_currentSpiderweb/g_pickedCount/g_pickedLoadCount to 0. Confirmed
  * caller is ResetLevelExitState (game/ResetLevelExitGlobals.c), called
  * unconditionally as the first step of ExitLevelState
- * (game/LevelStateExit.c). Real per-global meaning unconfirmed. True
+ * (LevelStateExit). Real per-global meaning unconfirmed. True
  * 100%. Graduated out of the sweep pile.
  */
 void ResetPickedActorGlobals(void) {
@@ -325,7 +325,7 @@ void PlaceActorsAtRandomCandidates(s32 count) {
  *
  * Reads a u16 from the actor's own extra-data buffer at +0x2E. Confirmed
  * caller is OpIsSpiderwebPicked
- * (game/KeroNatives_8002E934.c), reached only through
+ * (KeroNatives_8002E934), reached only through
  * g_keroNatives.
  */
 s32 IsSpiderwebPicked(Actor *actor) {

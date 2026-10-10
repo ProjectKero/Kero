@@ -329,7 +329,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
     FinishFrameCopy();
 }
 
-/* see game/DrawableQuadSetters.c's own real definition */
+/* see DrawableQuadSetters's own real definition */
 /* see game/sweep/sweep_800BA768.c - return type unconfirmed (M2C_UNK there), used here as void */
 /* real 3-arg signature confirmed via this call site only - no other known caller yet */
 
@@ -346,7 +346,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
  * On phase 0's own first tick (state->unk2==0, reset by any phase change
  * into here) it one-time-allocates a UI widget (state->widget,
  * AllocWidgetRecord), configures it via the same +0x1C/+0x1D/+0x20/+0x38 fields
- * game/DrawableQuadSetters.c/game/CreateResultsWidget.c's own identical widgets use,
+ * DrawableQuadSetters/game/CreateResultsWidget.c's own identical widgets use,
  * fetches the current language via GetLanguage and shows planet 0's
  * name and description (g_selectionDescriptions[lang][0]) in it via
  * SetWidgetRecordText, resets selectedIndex/targetIndex to 0, and seeds
@@ -374,14 +374,14 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
  * +0x5C gate as above), plays an error sound (0x17C) and returns -1
  * (stays). Otherwise: frees state->widget, then builds a real "pending
  * round setup" descriptor at the shared `g_generatedCourse` blob (the exact same
- * one game/ResultsStateExit.c's own g_activeCourse alias reads back after the
+ * one ResultsStateExit's own g_activeCourse alias reads back after the
  * round to grant rewards) - byte 3's top 3 bits latch selectedIndex itself
  * (the "unlock group" ResultsStateExit.c's comment already documents from
  * the read side), then 4 loop iterations assign each of up to 4
  * opponents/holes a DISTINCT randomly-shuffled course index in the range
  * `selectedIndex*4+8 .. +11` (bytes 4/6/8/0xA) plus an independent
  * MTRandomSmall()%6 byte (bytes 5/7/9/0xB) each - the SAME
- * `(courseIndex-8)/4` course-group-of-4 layout game/ResultsStateExit.c's own
+ * `(courseIndex-8)/4` course-group-of-4 layout ResultsStateExit's own
  * comment already documents from the opposite (reward-time) side. This
  * CONFIRMS selectedIndex doubles as a course-group selector (0-4, one of
  * the 5 groups ResultsStateExit.c already names): it is the planet whose
@@ -405,7 +405,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
  * independently of any move: `trgOr & (PAD_SYNTH_STICK_UP|PAD_BUTTON_UP)`
  * clears bit 0 of `g_levelTransitionParams[0x96]`, `trgOr &
  * (PAD_SYNTH_STICK_DOWN|PAD_BUTTON_DOWN)` sets it - this is the SAME flag
- * bit game/PlanetSelectState.c's own UpdatePlanetSelectState
+ * bit PlanetSelectState's own UpdatePlanetSelectState
  * already reads to pick which of the 2 highlight-pulse quad pairs
  * (g_planetSelectRects[0]/[3] vs [1]/[2]) to draw, i.e. an UP/DOWN tab toggle for
  * a second on-screen panel. Either the tab toggle OR a just-started move

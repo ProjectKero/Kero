@@ -12,18 +12,18 @@
  * cross-checked via game/SortLevelTransitionPlayers.c's qsort call (`qsort(&params[4],
  * params[2], 0x24, CompareLevelTransitionParamRecords)` with comparator `arg0[3] - arg1[3]`, i.e.
  * comparing the s32 at record-relative +0xC = absolute +0x10 - the exact
- * same absolute address game/ScorecardStateInit.c/game/PlanetSelectState.c
+ * same absolute address ScorecardStateInit/game/PlanetSelectState.c
  * independently treat as player 0's own running score/hole-win-count
  * field).
  *
  * This same 0x24-byte region is genuinely multi-purpose across the game's
  * lifecycle - written as a "candidate" scratch array by
- * OpSelectLevelTransitionCandidates (game/KeroNatives_80026630.c)
- * and OpStartChampionOrStrokePlayPreset (game/KeroNatives_8002A358.c)
+ * OpSelectLevelTransitionCandidates (KeroNatives_80026630)
+ * and OpStartChampionOrStrokePlayPreset (KeroNatives_8002A358)
  * BEFORE a level starts, then overwritten as a per-player RESULT record by
  * ExitLevelState/ExitLevelStateAttractMode/ExitLevelStateStrokePlay/
  * ExitVsArenaState when a level ENDS, then read back by
- * game/ScorecardStateInit.c/ScorecardStateUpdate.c/ResultsState.c/
+ * ScorecardStateInit/ScorecardStateUpdate.c/ResultsState.c/
  * ResultsStateExit.c/DrawChampionCourseIntro.c for scoring/display -
  * several fields below are named for their most-confirmed/most-semantic use,
  * with other confirmed uses noted in each field's own comment.
@@ -36,7 +36,7 @@ typedef struct {
                * own "1st/2nd place player index" read; ExitVsArenaState's
                * own `holeInfo[0x6c]` copy; ResultsStateExit.c's own "does this
                * finisher's own +4 byte read 1" scan). ONE outlier site
-               * (game/ScorecardStateInit.c, `*(s16*)(rec+bestIdx*0x24+4)`)
+               * (ScorecardStateInit, `*(s16*)(rec+bestIdx*0x24+4)`)
                * reads this same address as a full s16 (its own comment
                * already flags the value as "not independently confirmed") -
                * kept `u8` to match every other confirmed site; that one read
@@ -67,7 +67,7 @@ typedef struct {
     s32 score; /* +0xC (record-relative), absolute +0x10 for player 0 - THE
                * real multi-purpose "score/time" field: ExitLevelState
                * copies the live PlayerState.score here at
-               * level-exit; game/ScorecardStateInit.c's own `init` BOTH
+               * level-exit; ScorecardStateInit's own `init` BOTH
                * reads it (Stroke Play: a descending selection-sort ranking
                * by this value; Match Play: compared against player 1's own
                * copy for an ahead/tied/behind determination) AND
@@ -80,7 +80,7 @@ typedef struct {
                * OpSelectLevelTransitionCandidates ranks candidates by. */
     s8 holeResults[4]; /* +0x10..+0x13 (record-relative), absolute
                * +0x14..+0x17 for player 0 / +0x38..+0x3B for player 1 -
-               * CONFIRMED (game/ScorecardStateInit.c's own doc comment) as a
+               * CONFIRMED (ScorecardStateInit's own doc comment) as a
                * persistent per-hole win/lose/tie history for a 2-player
                * Match Play round: each hole's slot (indexed by
                * `g_currentSaveSlot+0x41`, the current 0-based hole) is
@@ -132,10 +132,10 @@ typedef struct {
  * byte offset directly:
  *  - exitReason: the level-exit "reason" code read back by
  *    ExitLevelState (`== 7` selects a simplified copy-out path),
- *    game/ScorecardStateInit.c (switch on 4/5 for Match Play), and
- *    game/ResultsStateExit.c (switch on 0/1/7 for reward bookkeeping) -
+ *    ScorecardStateInit (switch on 4/5 for Match Play), and
+ *    ResultsStateExit (switch on 0/1/7 for reward bookkeeping) -
  *    also doubles as a plain "mode" byte copied into g_levelData+0x85F1 by
- *    every InitLevelState* variant (game/LevelState.c/LevelStateAttractMode.c/
+ *    every InitLevelState* variant (LevelState/LevelStateAttractMode.c/
  *    LevelStateStrokePlay.c). Confirmed literal values: 1 (Champion, via
  *    UpdateChampionCameraPhase), 6 (Attract Mode auto-start, NewGameSetup.c), 7
  *    (tutorial preset / "use the simplified exit path",
@@ -145,19 +145,19 @@ typedef struct {
  *  - courseIndex: the selected course/state index, copied into
  *    g_levelData+0x85F0 by every InitLevelState* variant and fed to
  *    `g_stateAssetTable`/course-group lookups by
- *    game/ScorecardStateInit.c/game/ResultsStateExit.c (`(courseIndex-8)/4`
+ *    ScorecardStateInit/game/ResultsStateExit.c (`(courseIndex-8)/4`
  *    special-cased for 28/29). 0xFF is used as a sentinel by
  *    RequestCourseSelectTransitionOut.
  *  - playerCount: active player count (1-4), read by
- *    game/ScorecardStateInit.c/game/InitResultsState (character slot layout)
+ *    ScorecardStateInit/game/InitResultsState (character slot layout)
  *    and OpSelectLevelTransitionCandidates as a copy-out bound; doubles as
  *    a small ring-buffer cursor (0-4) for
  *    OpRecordLevelTransitionValueSlot/OpSelectLevelTransitionCandidates
- *    (game/KeroNatives_80026F00.c/_80026630.c) during
+ *    (KeroNatives_80026F00/_80026630.c) during
  *    pre-level candidate selection - same byte, disjoint lifecycle phases.
  *  - field3: written from a candidate source's own +0x10 field by
  *    OpSelectLevelTransitionCandidates; read back into a results-context
- *    byte by game/ResultsState.c (`ctx[3] = g_levelTransitionParams[3]`).
+ *    byte by ResultsState (`ctx[3] = g_levelTransitionParams[3]`).
  *    Real semantic meaning unconfirmed.
  *  - players: the 4-entry per-player candidate/result record array - see
  *    LevelTransitionPlayerRecord above. Real absolute base +0x4, CONFIRMED
@@ -167,32 +167,32 @@ typedef struct {
  *    ForwardLevelTransitionFields0x94.c (from an actor-event `list[-1]`/
  *    `list[-2]` pair) and by game/SortLevelTransitionPlayers.c (from a `g_holeModePairs`
  *    lookup table indexed by a save-slot-derived value); reset to -1/-1
- *    (none) by game/WorldHubStateInit.c and game/PlanetSelectState.c.
+ *    (none) by WorldHubStateInit and PlanetSelectState.
  *    Read by PickAttractModeKinds (game/AttractMode.c), which treats a
  *    negative value as unset.
  *  - flags: a big-endian u16 flags field; bit 0 is a "started"/cursor-state
- *    flag toggled by game/PlanetSelectState.c's own D-pad up/down
+ *    flag toggled by PlanetSelectState's own D-pad up/down
  *    handling; bit 0x4 is OR'd in by
- *    game/KeroNatives_80026F00.c's own
- *    OpSetLevelTransitionByte; game/ForwardLevelTransitionFlagBits.c ORs an
+ *    KeroNatives_80026F00's own
+ *    OpSetLevelTransitionByte; ForwardLevelTransitionFlagBits ORs an
  *    arbitrary actor-event-supplied mask in. Set to a plain `1` (not OR'd)
  *    by OpStartChampionOrStrokePlayPreset/NewGameSetup.c; cleared by
- *    game/WorldHubStateInit.c.
+ *    WorldHubStateInit.
  *  - time: per-player s32 time/score copy-out array, written by
  *    ExitLevelState/ExitLevelStateAttractMode (both branches) and
  *    ExitVsArenaState (indirectly, via the shared
  *    `dest = &players[...]` records - NOT this array; see note below),
- *    read back by game/ResultsState.c (exit reasons 4/5 only, matched by
+ *    read back by ResultsState (exit reasons 4/5 only, matched by
  *    rank against `players[j].id`).
  *  - rank: per-player placement/rank byte array (`s8`, sentinel -1 = "no
  *    rank"), written by ExitLevelState/ExitLevelStateAttractMode/
  *    LevelStateExitStrokePlay.c (from the live PlayerState.character
- *    field) and by game/KeroNatives_80026F00.c's own
- *    OpRecordLevelTransitionValueSlot, game/KeroNatives_80026630.c's
+ *    field) and by KeroNatives_80026F00's own
+ *    OpRecordLevelTransitionValueSlot, KeroNatives_80026630's
  *    own OpSelectLevelTransitionCandidates (pre-level candidate selection -
  *    same bytes, disjoint lifecycle phase from the post-level "rank" use);
  *    read by game/InitResultsState (which spawns it as a character id) and
- *    game/ResultsStateExit.c (`== 0` "placed 1st" check for reward payout).
+ *    ResultsStateExit (`== 0` "placed 1st" check for reward payout).
  *
  * NOTE: `time`/`rank` are logically indexed together with `players` (i.e.
  * "player i's time/rank" lives at `time[i]`/`rank[i]`, NOT inside

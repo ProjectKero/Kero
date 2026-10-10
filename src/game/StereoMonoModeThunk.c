@@ -13,8 +13,8 @@
  * between, so this function's own argument passes straight through to
  * the callee (the classic hidden-register-forward idiom, same class as
  * ArcSinPoly's float case). Every real caller already passes a value -
- * game/OptionsMenu.c's Stereo/Mono options row, game/PicwickMenuGrid.c,
- * game/SaveSlotSelectState.c, game/HolePreviewStateCluster.c - each via
+ * OptionsMenu's Stereo/Mono options row, PicwickMenuGrid,
+ * SaveSlotSelectState, game/HolePreviewStateCluster.c - each via
  * its own local 1-arg extern.
  */
 void ForwardOneArgToSetSoundModeByte(s32 arg0) {

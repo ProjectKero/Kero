@@ -410,7 +410,7 @@ s32 StartNewGameSetup(void) {
  * @note Match: 95.10% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
- * game/LevelState.c's InitLevelState: allocates and zeroes the SAME
+ * LevelState's InitLevelState: allocates and zeroes the SAME
  * 0x86B0-byte `g_levelData` blob, copies the same course/mode byte pair
  * out of `g_levelTransitionParams` (`+0x85F0`=course index, `+0x85F1`=
  * mode byte), and sets up the same shared screen-fade overlay
@@ -423,7 +423,7 @@ s32 StartNewGameSetup(void) {
  *    `SetAsyncDvdRead` to stream a new course archive off the disc), this
  *    function leaves `level->subState` at its zeroed value (state 0) and instead
  *    calls the SAME shared "populate the 3D scene from a template list"
- *    helper (`LoadStateScene`) that game/PicwickState.c/game/ShopState.c's
+ *    helper (`LoadStateScene`) that PicwickState/game/ShopState.c's
  *    own UI-screen inits already use - passed the SAME per-course
  *    `g_stateAssetTable` entry (`g_stateAssetTable[courseIndex]`) Champion
  *    mode's own DVD-loading table references, but used directly and
@@ -449,7 +449,7 @@ s32 StartNewGameSetup(void) {
  *    `g_sfxBanks` entry and loads it via `LoadAndPlayAmbientTrackFromDvd`
  *    unless `FindAmbientTrackChannel` finds it loaded - not present in Champion's own
  *    init at all. CONFIRMED 2026-09-10: in this state's
- *    only real caller chain (`StartNewGameSetup`, see game/NewGameSetup.c's
+ *    only real caller chain (`StartNewGameSetup`, see NewGameSetup's
  *    own top comment), `g_levelTransitionParams[4]` was never set by a real
  *    character-select screen - it holds a randomly-seeded "starting hole"
  *    value reused as a character index instead, explaining the "random-
@@ -486,7 +486,7 @@ void InitLevelStateAttractMode(void) {
      * while the 2 ->0x44 field reads (StartKeroEvent's arg) and the
      * FindNearestNodeAndStoreResult call's own 1st arg re-read the raw global fresh - kept as
      * literal g_scene reads at those 3 sites, same shape as the
-     * confirmed sibling fix in game/LevelStateStrokePlay.c. */
+     * confirmed sibling fix in LevelStateStrokePlay. */
     scene = g_scene;
 
     ResetScene(scene);
@@ -746,7 +746,7 @@ void ExitLevelStateAttractMode(void) {
  * @note Match: 95.71% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
- * game/LevelStateUpdate.c's UpdateLevelState (same `g_levelData`
+ * LevelStateUpdate's UpdateLevelState (same `g_levelData`
  * blob, same per-elapsed-frame pad-polling/scene-tick/draw
  * structure), but substantially SIMPLER and structurally different in 3
  * confirmed ways:
@@ -780,12 +780,12 @@ void ExitLevelStateAttractMode(void) {
  *    an immediate state transition. This is the single strongest piece
  *    of evidence that this state is a skippable Attract Mode demo loop,
  *    not real competitive gameplay - see include/game/GameState.h's own
- *    enum comment and game/FrontEndPhases.c's own top comment for the full
+ *    enum comment and FrontEndPhases's own top comment for the full
  *    writeup this finding feeds into.
  *
  * The live-gameplay tick (scene ticks, per-level timer, "state 6"
  * countdown, shadow-quantization) is otherwise structurally identical to
- * Champion's own (see game/LevelStateUpdate.c's own top comment for the
+ * Champion's own (see LevelStateUpdate's own top comment for the
  * shared mechanics) - `UpdateActiveWidgetRecords`/`UpdateActivePadTriggerPopupRecords` are called with pad
  * slot 0's own `trg` directly (confirmed via disasm - NOT an OR across
  * all active players' pads like Champion's own equivalent block).
@@ -800,7 +800,7 @@ void ExitLevelStateAttractMode(void) {
  * shape) and a conditional quad draw (binds a texture via
  * `EnableBlendingB`/`BindTextTexture` off a render-slot handle read from
  * `g_actorTable[0x256]` - the SAME 640-entry render-slot-handle array
- * Champion's own code and game/ShopMenuGrid.c already use, just a
+ * Champion's own code and ShopMenuGrid already use, just a
  * different fixed index than Champion's own `[7]` "camera target" slot -
  * then draws a screen-space quad at corners derived from
  * its 32/128/150/370 constants and the "shake"-style `g_attractShakeY`/
@@ -903,7 +903,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         {
             /* Real disasm: BOTH calls read pad slot 0's own `trg` field
              * directly - NOT an OR across every active player's pad like
-             * game/LevelStateUpdate.c's own equivalent block. */
+             * LevelStateUpdate's own equivalent block. */
             UpdateActiveWidgetRecords((level->pads[0])->trg, (1.0f / 30.0f));
             UpdateActivePadTriggerPopupRecords(1.0f / 30.0f, (level->pads[0])->trg);
         }
@@ -1833,12 +1833,12 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Match: 100.00% (fuzzy)
  *
  * `g_attractModePhaseHandlers[4]` - Attract Mode's own dispatch-table slot 4, called as
- * `(ctx, pad, dt)` like every sibling entry (see game/LevelStateUpdateAttractMode.c's
+ * `(ctx, pad, dt)` like every sibling entry (see LevelStateUpdateAttractMode's
  * own typedef comment) though only `ctx` is actually read here.
  *
  * Real behavior: re-invokes `StartNewGameSetup` (the SAME "auto-start a
- * random attract-mode session" entry point `game/TitleScreenState.c`'s own
- * 30-second idle timeout and `game/NewGameSetup.c`'s own top comment
+ * random attract-mode session" entry point `TitleScreenState`'s own
+ * 30-second idle timeout and `NewGameSetup`'s own top comment
  * document) from INSIDE this already-running state. If it fails (returns
  * 0 - all 4 of its own per-tick stages already ran, nothing left to do),
  * bails all the way back to `GAME_STATE_FRONT_END` by directly setting the
@@ -2177,8 +2177,8 @@ void PickAttractModeKinds(void) {
     }
 }
 
-/* signature confirmed via game/DrawableQuadSetters.c's own definition */
-/* signature confirmed via game/DrawableQuadSetters.c's own definition */
+/* signature confirmed via DrawableQuadSetters's own definition */
+/* signature confirmed via DrawableQuadSetters's own definition */
 /* Real ground-truth disasm at this file's own call site shows NO explicit
  * argument setup at all (r3/r4/r5 all untouched before the `bl`) - a
  * genuine 0-arg call here, confirmed matching AllocPadTriggerPopupRecord's

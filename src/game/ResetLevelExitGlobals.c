@@ -126,7 +126,7 @@ MtxPtr BuildBasisFromDirection(Vec *dir, Mtx44 out) {
  * (each dest Vec3 packed with no padding at +0xc stride, but each
  * source Vec3 has a 4-byte pad after it at +0x10 stride), then
  * normalizes each of the 3 copied Vec3s in place via NormalizeVec3
- * (game/Vec3MathUtils.c), discarding its own real magnitude return
+ * (Vec3MathUtils), discarding its own real magnitude return
  * value each time. Returns `dst` - retail's own body always sets it
  * (leftover r3), even though both real callers discard it. Was
  * previously unclaimed; 2 real call sites confirmed (game/
@@ -173,7 +173,7 @@ void Mtx33ToMtx44(Mtx44 dst, Vec src[3]) {
 }
 
 /* NormalizeVec3's signature confirmed in
-                                     * game/Vec3MathUtils.c's own
+                                     * Vec3MathUtils's own
                                      * definition. */
 
 
@@ -182,10 +182,10 @@ void Mtx33ToMtx44(Mtx44 dst, Vec src[3]) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Calls ResetPickedActorGlobals (game/ResetLevelExitGlobalsGroupA.c, resets 6 s32
+ * Calls ResetPickedActorGlobals (ResetLevelExitGlobalsGroupA, resets 6 s32
  * globals) then ResetFlyKindCounts (game/ResetLevelExitGlobalsGroupB.c,
  * resets 2 more). Sole caller is ExitLevelState
- * (game/LevelStateExit.c), called unconditionally as its very first
+ * (LevelStateExit), called unconditionally as its very first
  * step.
  */
 void ResetLevelExitState(void) {

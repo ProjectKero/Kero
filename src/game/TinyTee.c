@@ -164,7 +164,7 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, u16 shap
  * Sibling of DecrementActorCounterByte0x32 above
  * (retail-contiguous, immediately following it): increments the same
  * byte counter instead. Reached only through g_keroNatives
- * via game/KeroNatives_8002C040.c.
+ * via KeroNatives_8002C040.
  */
 void IncrementActorCounterByte0x32(Actor *actor) {
     u8 *extraData = actor->extraData;
@@ -177,11 +177,11 @@ void IncrementActorCounterByte0x32(Actor *actor) {
  * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to
- * game/ActorCounterByte0x1D_1.c's DecrementActorCounterByte0x1D_1,
+ * ActorCounterByte0x1D_1's DecrementActorCounterByte0x1D_1,
  * at a different actor extra-data byte offset (+0x32 instead of
  * +0x1D): decrements the actor's own extra-data +0x32 byte counter
  * by 1. Reached only through g_keroNatives via
- * game/KeroNatives_8002C040.c.
+ * KeroNatives_8002C040.
  */
 void DecrementActorCounterByte0x32(Actor *actor) {
     u8 *extraData = actor->extraData;
@@ -453,7 +453,7 @@ void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 tar
  *
  * Byte-identical shape to SetFrogTeleporterLaunchSpread,
  * offset group +0x58/+0x5C/+0x60 instead. Called from
- * game/KeroNatives_8002BE8C.c's OpSetTinyTeeLaunchSpread.
+ * KeroNatives_8002BE8C's OpSetTinyTeeLaunchSpread.
  */
 void SetTinyTeeLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     TinyTeeExtraData *sub = ctx->extraData;

@@ -23,9 +23,9 @@
  * project's existing asm-block idiom.
  *
  * Confirmed 3-arg (dst, pt, mtx) signature via every one of its call sites
- * (game/DrawItemListSetup.c, TestPointWithinScaledRadiusOfAabb, TestPointInsideConvexFaceRegion,
+ * (DrawItemListSetup, TestPointWithinScaledRadiusOfAabb, TestPointInsideConvexFaceRegion,
  * game/RenderSlotItems.c - all already landed and declaring this exact
- * signature as an extern). game/LevelStateUpdate.c used to declare a
+ * signature as an extern). LevelStateUpdate used to declare a
  * stale local extern `fn_801404E0(f32*,f32*,f32*,f32,f32)` (5 args) for
  * the same symbol name - confirmed via real disasm and fixed to call the
  * real 3-arg `TransformPoint` through this shared header instead (this

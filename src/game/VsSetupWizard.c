@@ -11,15 +11,15 @@
 #include "game/FadeState.h"
 
 
-/* Real 640-entry render-slot-handle array, see game/LevelStateUpdateAttractMode.c's
+/* Real 640-entry render-slot-handle array, see LevelStateUpdateAttractMode's
  * own comment ("the SAME 640-entry render-slot-handle array Champion's own
- * code and game/ShopMenuGrid.c already use"). Each element is itself a
+ * code and ShopMenuGrid already use"). Each element is itself a
  * pointer to some actor/slot record, cast to s32 like every other user of
  * this array in the project. */
 
 /* Shared screen-fade overlay/fade-state pair drawn at the tail of many state
- * draw functions (game/ResultsStateUpdate.c/game/ScorecardStateUpdate.c/
- * game/LevelStateUpdate.c all share this exact idiom - see those files'
+ * draw functions (ResultsStateUpdate/game/ScorecardStateUpdate.c/
+ * LevelStateUpdate all share this exact idiom - see those files'
  * own comments). */
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"

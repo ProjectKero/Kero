@@ -16,7 +16,7 @@
  * RequestVsSetupTransition, the ActorEvent-op-369 handler fired when "VS
  * Mode" is confirmed on the SELECT MODE screen, sets g_nextGameStateIndex to
  * this same state). Same shape as UpdatePicwickState/UpdateBottleCapState -
- * see game/PicwickState_2.c's own comment. The matching exit handler for this
+ * see PicwickState_2's own comment. The matching exit handler for this
  * state hasn't been found/landed yet, so unlike its 2 siblings this file has
  * no existing counterpart (though a InitVsSetupState is referenced by
  * game/AmbientSoundChannel.c's own comment - not yet cross-checked against

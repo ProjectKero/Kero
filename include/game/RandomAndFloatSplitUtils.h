@@ -24,7 +24,7 @@ u32 MTRandom(void);
 
 /* Real explicit seed-setter (was fn_80141634) - called exactly once, from
  * MainLoop, with a hardcoded literal seed. Not time-randomized by
- * itself; see SeedNewGameRandomOrder (game/NewGameSetup.c) for the
+ * itself; see SeedNewGameRandomOrder (NewGameSetup) for the
  * real "spin forward using OSGetTime" entropy technique used elsewhere. */
 void MTSeed(u32 seed);
 

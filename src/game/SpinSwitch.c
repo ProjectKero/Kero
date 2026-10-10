@@ -52,7 +52,7 @@ SpinSwitchConfig g_spinSwitchConfig;
  *    `d` into `extraData`+0x84/+0x88.
  *  - Links `c`'s own field 0 to `b` (`*(s32*)c = b`), and installs the
  *    per-actor "bind texture from nested extra-data field 0x32" pointer
- *    (game/BindTextureFromNestedActorExtraDataField0x32.c) into each
+ *    (BindTextureFromNestedActorExtraDataField0x32) into each
  *    actor's own +0x78 callback slot - the `_2` (double-indirection)
  *    variant on `b`, the plain `_1` variant on `c` - then ORs 0x20 into
  *    each actor's own +0x10 flag word.

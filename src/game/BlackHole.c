@@ -132,7 +132,7 @@ void AddBlackHoleIdleFramePair(Actor *idA, Actor *idB, f32 time) {
 
 /* One function per log of g_pairedTimedEventLogs: each appends
  * (idA, idB, time) at the log's counter. Sole caller
- * game/KeroNatives_8002D488.c. */
+ * KeroNatives_8002D488. */
 
 /**
  * @note Address: 0x8007764C

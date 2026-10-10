@@ -14,7 +14,7 @@
  * Gives the Mystery Space actor `a` gimmick model `b - 1` of the shared
  * g_gimmickModelActors table (MysterySpaceExtraData.model) and stores `b` as
  * its kind. Sole real caller: an opcode forwarder in
- * game/KeroNatives_8002D488.c.
+ * KeroNatives_8002D488.
  */
 void SetMysterySpacePrize(s32 a, s32 b) {
     MysterySpaceExtraData *obj = ((Actor *) a)->extraData;

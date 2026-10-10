@@ -107,7 +107,7 @@ static inline f32 PlaceNumberPopupGlyph(Actor *actor, FadeSequenceExtraData *pop
  * (`c`) and unk08 (`d`). When kind == 1, additionally zeroes the actor's
  * scale and the extra data's phase and sets bit 0x10000000 in its flags. Part of the SpawnParamsN family (see
  * game/ForwardSpawnParams1-6.c) - sole caller:
- * game/KeroNatives_8002B608.c's OpSetNumberPopupMode.
+ * KeroNatives_8002B608's OpSetNumberPopupMode.
  */
 void SetNumberPopupMode(s32 a, s32 b, f32 c, f32 d) {
     Actor *ctx = (Actor *) a;
@@ -315,7 +315,7 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *sub
  * If `b`'s own +0x74 substruct's own +0 byte equals 1, forwards to
  * TickNumberPopupPulse with `a`, `b`, that same
  * substruct, and `a`'s own +4 float field. Always returns 0. Not directly called anywhere - only stored as
- * a function-pointer table entry (game/GameStates_2.c's own
+ * a function-pointer table entry (GameStates_2's own
  * g_actorTypeCallbacks), so its real 2-arg signature (widest evidence: the
  * body itself, since no direct caller exists to disagree) is safe to
  * declare even though the table casts it to `void*`.

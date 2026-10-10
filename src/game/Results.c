@@ -256,8 +256,8 @@ static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
  * @note Match: 99.77% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
- * 0x14D8-byte context blob (`g_resultsScreenContext`, see `game/ResultsStateUpdate.c`/
- * `game/ResultsStateExit.c` for this same global's other confirmed
+ * 0x14D8-byte context blob (`g_resultsScreenContext`, see `ResultsStateUpdate`/
+ * `ResultsStateExit` for this same global's other confirmed
  * fields), resets the scene/font atlases/UI machinery, and opens
  * this state's typewriter message box (`ctx+0x13CC`, via `CreateTypewriterText`)
  * before synchronously streaming the current course's own asset table
@@ -447,7 +447,7 @@ void InitResultsState(void) {
  *    from `FindBestTimePlayer()`) has a stored rank of 0 (i.e. they placed 1st -
  *    `g_levelTransitionParams[0xA8+playerIdx]`), adds this round's earned-
  *    points delta (`g_resultsScreenContext+0x13E0` - see
- *    `game/KeroNatives_80026A30.c`'s own comment for how that
+ *    `KeroNatives_80026A30`'s own comment for how that
  *    delta itself is computed) into the persistent points/money total at
  *    `g_currentSaveSlot+0x70`, clamped to 999999. If `g_activeCourse` is
  *    non-NULL and the exit reason is exactly 1, ORs a per-group unlock bit
@@ -482,7 +482,7 @@ void InitResultsState(void) {
  * therefore the real persistent "tutorial completed" save flag; no code
  * found this pass reads it back. `case 29: group = 0` immediately below
  * (and its reason-1-branch twin) is the SAME course-index special case
- * as game/LevelState.c's own `courseIndex == 0x1D` background-asset
+ * as LevelState's own `courseIndex == 0x1D` background-asset
  * branch - tutorial rounds are folded into course-group 0 (the "green
  * world" slot) for achievement/unlock bookkeeping purposes, reusing that
  * slot rather than getting a dedicated 6th group bit.
@@ -500,7 +500,7 @@ void InitResultsState(void) {
  * no comparison of one player's total against another's anywhere in this
  * function - every rank/placement byte it reads (`g_levelTransitionParams`'s
  * own `[0xA8+i]`/`[4+i*0x24]` fields) was already computed before the
- * Results state was ever entered (see `game/LevelStateExit.c`'s own
+ * Results state was ever entered (see `LevelStateExit`'s own
  * per-player copy-out, which likewise only COPIES a `field0x17` value it
  * never computes itself). This function's own real job is converting an
  * already-known outcome into persistent save-file rewards (currency,
@@ -690,11 +690,11 @@ void ExitResultsState(void) {
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `update`. `ctx` is the results
  * screen's own Z_Malloc'd 0x14D8-byte context blob (see
- * game/ResultsState.c's own `InitResultsState` for the allocation and
+ * ResultsState's own `InitResultsState` for the allocation and
  * most of this struct's other confirmed fields) - held in the file-scope
  * global `g_resultsScreenContext` (already referenced by name, as a raw `void*`, by
  * 10+ other already-landed files in this project; e.g.
- * game/ForwardActorResultFromGameStateResults.c reads its own `+0x13CC`
+ * ForwardActorResultFromGameStateResults reads its own `+0x13CC`
  * typewriter message box field).
  *
  * For each of `elapsedFrames` ticks: refreshes this frame's 4 `PadSlot*`
@@ -733,7 +733,7 @@ void ExitResultsState(void) {
  * screen UI tick (pad input routed to a substate dispatch table, widget
  * animation, message box housekeeping). Whatever computed each player's
  * displayed rank/score already happened before this state was ever
- * entered (see `game/ResultsState.c`'s own `InitResultsState`, which
+ * entered (see `ResultsState`'s own `InitResultsState`, which
  * only ever READS the already-populated `g_levelTransitionParams` rank/
  * score fields, never computes them).
  *
@@ -865,7 +865,7 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  * also registers into `g_actorTable[characterCount]`.
  *
  * Every spawned part gets the same field setup already confirmed by
- * `game/WorldHubStateInit.c`'s own sibling spawn call (flags/eventIndex
+ * `WorldHubStateInit`'s own sibling spawn call (flags/eventIndex
  * reset, render-slot scale/modelKind/modelScale/height init, position
  * zeroed, rotation basis set to a Y-axis half turn,
  * `SnapActorToGroundHeight` finalize) plus a subtype byte (1 for the first/primary
@@ -1744,7 +1744,7 @@ s32 AwardRandomBonus(void) {
  * @note Match: 100.00% (fuzzy)
  *
  * Confirmed caller is OpSetActorResultFromGameStateThunk
- * (game/SetActorResultFromGameStateThunk.c), invoked for
+ * (SetActorResultFromGameStateThunk), invoked for
  * GAME_STATE_RESULTS. Tail-forwards IsTypewriterTextFinished's return value,
  * passing the field at `g_resultsScreenContext+0x13CC` - genuinely a pointer
  * (IsTypewriterTextFinished dereferences it once more), cast at this one use
@@ -1886,7 +1886,7 @@ s32 TickResultsQuadWidget(void *self, s32 mode, u32 dtBits) {
  * If the results screen has a widget, moves its typewriter cursor to
  * (`col`, `row`), clears flags bit 0x200 and gives it `text`. Called from
  * OpSetResultsWidgetText
- * (game/KeroNatives_80025B9C.c). Retail re-reads `context->widget`
+ * (KeroNatives_80025B9C). Retail re-reads `context->widget`
  * for every access.
  */
 void SetResultsWidgetText(s32 col, s32 row, char *text) {

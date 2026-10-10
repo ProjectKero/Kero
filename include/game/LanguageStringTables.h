@@ -7,7 +7,7 @@
  * (0x800CE0F0) selects, each declared as a real array of a shared entry
  * struct - confirmed via every real consumer's own fixed-stride indexed
  * access (see each typedef's own comment for the evidence), not assumed. */
-/* Stride 8 bytes (2 pointers) - confirmed via game/ShopStateUpdate.c's own
+/* Stride 8 bytes (2 pointers) - confirmed via ShopStateUpdate's own
  * `g_activeStockedItemTable + itemTabByte*8` and DrawVsArenaItemShop's, DrawAttractModeThrowMarkerBoard's
  * own `+ itemId*8` accesses. 20 real entries: the 18 real STOCKED items
  * (#1 Frog-Fuel .. #18 Big 10 Bang) followed by 2 frog-character bios
@@ -45,7 +45,7 @@ typedef struct {
  * repeating per-entry record: every real consumer's own fixed byte
  * offset (confirmed via DrawHolePreviewModeSelector,
  * DrawBottleCapGalleryPanel, UpdateHolePreviewState,
- * game/ScorecardStateUpdate.c, DrawAttractModeThrowMarkerBoard) and each slot's own
+ * ScorecardStateUpdate, DrawAttractModeThrowMarkerBoard) and each slot's own
  * real string content (read directly from the retail DOL, 2026-09-11 -
  * dtk's own generic `void*` guess undersold it, every one of the 24 is a
  * genuine string) show 24 mostly-unrelated UI strings sharing one

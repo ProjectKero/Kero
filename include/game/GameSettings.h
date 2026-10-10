@@ -17,8 +17,8 @@
  *    itself doesn't change that store's codegen (stores don't
  *    sign/zero-extend). UPDATE: bit 0 of this SAME field IS now confirmed
  *    to be the real Options menu's own editable Sound toggle after all -
- *    game/OptionsMenu.c's `UpdateSoundOptionsMenu` (phase 4 of
- *    g_frontEndPhaseHandlers, see game/FrontEndPhases.c) reads/writes
+ *    OptionsMenu's `UpdateSoundOptionsMenu` (phase 4 of
+ *    g_frontEndPhaseHandlers, see FrontEndPhases) reads/writes
  *    exactly `soundModeOffset & 1` as one of its 5 rows. A SECOND,
  *    previously-unknown single-bit toggle also lives in this field, at
  *    bit 2 - see pad6's own note below, its likely real home.
@@ -33,23 +33,23 @@
  *  - bgmVolume/seVolume: MainLoop always seeds both to 3;
  *    InitSoundEngineState copies them into the active save
  *    slot's own +0xB6/+0xB7 fields respectively. Now independently confirmed
- *    (not just a screenshot-shape match) via game/OptionsMenu.c's own
+ *    (not just a screenshot-shape match) via OptionsMenu's own
  *    Options-menu rows 1/2, which read/write these exact fields 0-3 and
  *    push each change live via SetBgmVolume/SetSeVolume respectively.
  *  - controllerType: MainLoop seeds it to 0; copied into the active
  *    save slot's own +0xC8 field by InitSoundEngineState (which is
  *    a little odd for a "controller type" value living inside sound
  *    init - not fully reconciled). Now independently confirmed the same
- *    way as bgmVolume/seVolume above, via game/OptionsMenu.c's row 4
+ *    way as bgmVolume/seVolume above, via OptionsMenu's row 4
  *    (values 0-2, matching the screenshot's "Controller Type: A/B/C").
  *  - language: the active language index, used extensively
- *    (game/LanguageSelectMenu.c's cursor seed, game/GameBoot.c's own
- *    boot-time language menu, game/OptionsLanguageSetting.c's setter,
- *    game/FrontEndPhases.c resets it to 1, GetLanguage's
+ *    (LanguageSelectMenu's cursor seed, GameBoot's own
+ *    boot-time language menu, OptionsLanguageSetting's setter,
+ *    FrontEndPhases resets it to 1, GetLanguage's
  *    GetLanguage is a trivial "return this field" accessor).
  *  - pad6: still never read or written anywhere in the project. Formerly
  *    hypothesized to hold the Options screen's "Vibration" toggle -
- *    superseded now that game/OptionsMenu.c has shown that toggle is
+ *    superseded now that OptionsMenu has shown that toggle is
  *    actually packed into soundModeOffset's own bit 2 instead (see
  *    above); left as genuinely unconfirmed padding. */
 typedef struct GameSettings {
@@ -65,7 +65,7 @@ extern GameSettings g_gameSettings;
 
 /* Real active values of GameSettings.language, confirmed via every real
  * setter's own validate-or-fallback-to-1 check (SetGameLanguage,
- * game/OptionsLanguageSetting.c). g_languagePreviewStrings also defines
+ * OptionsLanguageSetting). g_languagePreviewStrings also defines
  * French/German/Italian string data (values 3-5), but the shipped
  * selector hardcodes a 2-way English/Spanish toggle - no confirmed real
  * code path ever sets/compares against 3-5, so no named constants for

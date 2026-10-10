@@ -171,7 +171,7 @@ void SetBubbleGhostTimes(f32 x, f32 y, f32 z) {
  * (1e-07f), in which case +0x30 becomes `0.5f + x` instead - a
  * minimum-gap clamp between the two float values. Real struct/field names
  * unconfirmed; sole confirmed caller OpSetBubbleGhostLaunch
- * (game/KeroNatives_8002DC24.c).
+ * (KeroNatives_8002DC24).
  *
  * The `if ((!x) && (!x) && (!x)) { }` guard below (with no body and no side
  * effect) is a confirmed-necessary but semantically-empty register-allocation
@@ -395,7 +395,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
  * ConfigureActorSubStateEffect(tr->0x44, a, 2, 1.0f), then
  * StartFadeMotion(tr->0x44, 2, NULL), then plays sound 0xFF at `a`. Increments `tr`'s own +0x27 counter byte; sets
  * `tr`'s own +0x26 byte to 8 if the counter is still < 4, else 9. Real
- * caller confirmed (game/KeroNatives_8002DC24.c).
+ * caller confirmed (KeroNatives_8002DC24).
  */
 void TriggerBubbleGhostEffect(Actor *a) {
     BubbleGhostExtraData *tr = a->extraData;

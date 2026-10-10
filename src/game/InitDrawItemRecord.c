@@ -15,7 +15,7 @@
  * shape as GetTexCacheEntryPtr's own 0x40-byte-stride/+8-offset
  * helper, but a different array (0x24-byte stride, +0x14 field
  * offset) - the message texture cache indexed via
- * `&g_renderState+0x1168` (see game/MessageTextureCache.c/
+ * `&g_renderState+0x1168` (see MessageTextureCache/
  * BindTextRenderState/FlushMessageTextureCacheEntry.c, all of which
  * previously called this as an opaque extern). Confirmed via
  * ground-truth disasm (build/GKREB2/asm/auto_01_8012D4A0_text.s) and

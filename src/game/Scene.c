@@ -121,7 +121,7 @@ static void InitSceneView(SceneView *view);
 /* The signature confirmed via this function's own call site: `*poolPtr =
  * wordArrayPtr` - links the 0x400-slot/0x80-byte-stride actor pool
  * (allocated as AllocCounted128ByteArray(0x400) a few lines below,
- * the same object game/ActorTree.c pulls slots from and
+ * the same object ActorTree pulls slots from and
  * game/ReleaseAllPoolNodesInArray.c bulk-releases) to a companion 0x200-
  * entry word array by storing the word array's own pointer into the
  * pool's own +0 field - previously undocumented (that field's role was
@@ -148,7 +148,7 @@ static void InitSceneView(SceneView *view);
  * a plain counted array. The `+8 == -1` (s16) field matches
  * game/ResetActorMarkerQueue.c's own ResetActorMarkerQueue, which
  * resets that same object's +8 back to -1 and +0x50 to 0, and frees an
- * IndexedElementArray (game/GetIndexedElementPtr.c's struct family) held
+ * IndexedElementArray (GetIndexedElementPtr's struct family) held
  * at its own +0x4C if present - that array isn't allocated here (still
  * NULL from the initial memset until first use), matching
  * ResetActorMarkerQueue's job of being able to reset an

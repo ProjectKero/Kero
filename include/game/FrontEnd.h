@@ -31,7 +31,7 @@ void ResetLanguageToDefault(void);
 s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
 
 /* Real per-instance state for the interactive Options menu (phase 4 of
- * g_frontEndPhaseHandlers, see game/FrontEndPhases.c's own top comment),
+ * g_frontEndPhaseHandlers, see FrontEndPhases's own top comment),
  * carved out of the same 10-entry hub "item" blob every other phase
  * handler reuses for its own private scratch - only the fields this
  * menu's fields are FrontEndState's (stereoMono..controllerTypeScale,
@@ -46,7 +46,7 @@ s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elaps
  * live in its unconfirmed `pad6` bytes - it doesn't, it's this bit). */
 /* Real Options-menu update handler (phase 4 of g_frontEndPhaseHandlers,
  * .text:0x80023A8C, size 0x780) - paired with the already-landed draw
- * routine DrawSoundOptionsMenu (game/SoundOptionsMenuDraw.c-to-be,
+ * routine DrawSoundOptionsMenu (SoundOptionsMenuDraw-to-be,
  * currently still fn_-named at .text:0x80022DEC). Reachable 2 ways,
  * both confirmed by this function's own exit logic: (1) from the real
  * main menu (UpdateMainMenuState, phase 3) pressing the back button with
@@ -62,9 +62,9 @@ s32 UpdateSoundOptionsMenu(struct FrontEndState *menuState, PadSlot *pad, f32 el
 
 s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds);
 
-/* Real interactive 2-way language-toggle widget (game/LanguageSelectMenu.c)
- * - reused by both the one-time boot prompt (game/GameBoot.c) and a
- * second, not-yet-confirmed-reachable screen (game/OptionsLanguageSetting.c).
+/* Real interactive 2-way language-toggle widget (LanguageSelectMenu)
+ * - reused by both the one-time boot prompt (GameBoot) and a
+ * second, not-yet-confirmed-reachable screen (OptionsLanguageSetting).
  * Returns 0 while running, 1 once confirmed. */
 s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 elapsedSeconds);
 
@@ -121,7 +121,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  * .text:0x8009D6EC) as this Memory Card Manager widget's own "open"
  * function, based on its address falling immediately after
  * `sweep_8009AA3C.c`'s own table-entry-7 stub rather than on decompiled
- * content. Ground-truth decompile (game/SaveSlotSelectDraw.c's
+ * content. Ground-truth decompile (SaveSlotSelectDraw's
  * DrawSaveSlotSelectScreen, formerly fn_8009AA44) shows this is
  * unrelated: it's the save-slot-select SCREEN's own draw routine, called
  * once per elapsed-frame batch by UpdateSaveSlotSelectState, and it

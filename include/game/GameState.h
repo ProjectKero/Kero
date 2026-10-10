@@ -87,8 +87,8 @@ typedef enum GameStateIndex {
                                        * machine, not a staffed shop. */
     GAME_STATE_SOUND_TEST = 6,        /* Sound Test debug menu (confirmed via "SFX %3d:%s"/"VOX %3d:%s" strings) */
     GAME_STATE_RESULTS = 7,           /* RECONCILED 2026-09-05 (decompiled Init/Update/ExitResultsState,
-                                       * see game/ResultsState.c/game/ResultsStateUpdate.c/
-                                       * game/ResultsStateExit.c): results/ranking screen, but NOT where the
+                                       * see ResultsState/game/ResultsStateUpdate.c/
+                                       * ResultsStateExit): results/ranking screen, but NOT where the
                                        * real hole-by-hole win-condition logic lives - all 3 confirmed real,
                                        * NonMatching landings (71%/88%/67% fuzzy match).
                                        *
@@ -112,9 +112,9 @@ typedef enum GameStateIndex {
                                        * DISPLAY screen. */
     GAME_STATE_GASHAPON = 8,          /* Gashapon capsule-toy minigame (loads gashpong%s.db) */
     GAME_STATE_SCORECARD = 9,         /* RESOLVED 2026-09-05 (decompiled UpdateScorecardState/
-                                       * InitScorecardState, see game/ScorecardStateUpdate.c/
-                                       * game/ScorecardStateInit.c - ExitScorecardState was already landed
-                                       * in game/ScorecardState.c): golf scorecard/round-summary (9-row x
+                                       * InitScorecardState, see ScorecardStateUpdate/
+                                       * ScorecardStateInit - ExitScorecardState was already landed
+                                       * in ScorecardState): golf scorecard/round-summary (9-row x
                                        * 6-column tile grid, confirmed via `update`'s own draw loop) - THIS IS
                                        * WHERE THE REAL HOLE-BY-HOLE WIN-CONDITION LOGIC LIVES, for BOTH
                                        * remaining string-table rulesets. Both functions are real, honest
@@ -131,7 +131,7 @@ typedef enum GameStateIndex {
                                        * - STROKE PLAY ranking ("highest total after 4 holes wins",
                                        *   `kVsRuleTotalScoreDescEn`): the normal-round path runs a real descending
                                        *   SELECTION SORT of every player by their own `+0x10` field (the same
-                                       *   `field0x7C` "score/time value" `game/LevelStateExit.c`'s own
+                                       *   `field0x7C` "score/time value" `LevelStateExit`'s own
                                        *   per-player copy-out already writes), correctly giving tied scores the
                                        *   SAME rank number (only advancing the rank counter when the running
                                        *   best value actually changes between picks) - a genuine "who has the
@@ -160,7 +160,7 @@ typedef enum GameStateIndex {
                                        * LevelStateStrokePlay/ResultsState function) where 2 players' own
                                        * totals are read back and compared against EACH OTHER.
                                        *
-                                       * Both computations consume values `game/LevelStateExit.c`'s own
+                                       * Both computations consume values `LevelStateExit`'s own
                                        * per-player copy-out already produces (`field0x7C`) - neither is a NEW
                                        * raw-throw-scoring computation - but this is where those values are
                                        * actually turned into a WIN DETERMINATION (a sorted placement, or a
@@ -196,13 +196,13 @@ typedef enum GameStateIndex {
                                        * was never based on decompiled content, just a guessed label for "the
                                        * other half of a byte-identical function-pointer pair" (see
                                        * GAME_STATE_SAVE_SLOT_DELETE below). Ground-truth disasm of this whole
-                                       * cluster (game/SaveSlotSelectDraw.c's DrawSaveSlotSelectScreen/
+                                       * cluster (SaveSlotSelectDraw's DrawSaveSlotSelectScreen/
                                        * DrawSaveSlotBox, was fn_8009AA44/fn_8009AFFC) shows no movie/FMV
                                        * playback anywhere - it reads g_saveDataBuffer's 4 real save-slot records
                                        * directly and draws each one's localized "Play Time"/"Money"/"NEW" labels,
                                        * CONFIRMING this is the user-identified "PLAY WHICH GAME?" 4-save-slot
                                        * picker screen. Its own init/update/exit trio (Init/Update/
-                                       * ExitSaveSlotSelectState, game/SaveSlotSelectState.c) is reached from at least 3
+                                       * ExitSaveSlotSelectState, SaveSlotSelectState) is reached from at least 3
                                        * confirmed call sites: UpdateMainMenuState's "Start a game" confirm
                                        * (via g_frontEndPhaseHandlers phase 5, FrontEndAwaitSaveSlotSelectLoad),
                                        * UpdateHolePreviewLogic's own B-button "quit this round" path (game/
@@ -263,7 +263,7 @@ typedef enum GameStateIndex {
                                        * per-hole re-setup completes, whether this case is rare/
                                        * unreachable in normal play, or whether there's an un-modeled
                                        * early-out - flagged as an open lead, not guessed at. */
-    GAME_STATE_BOTTLE_CAP = 15,        /* RESOLVED 2026-09-05: the real Bottle Cap collectible gallery (internal DVD asset/state name "bocap", loads bocap%s.db) - user identified the in-game name from a screenshot session; confirmed in code via g_currentSaveSlot+0x32's 50-bit unlock bitmask and the real OpUnlockBottleCap/OpTestBottleCapUnlocked/OpClearBottleCapUnlocked trigger functions (game/KeroNatives_80026A30.c), plus the full #1-50 name/description string table (game/sweep_data/sweep_data_8024B138.c). See game/BottleCapState.c/BottleCapState_2.c for the state's init/exit/per-frame-dispatch shell, and UpdateBottleCapGallery (was fn_8008BA30, NonMatching first-cut - hover-rotation/flash/cursor-pulse/reveal-sparkle orchestrator) + DrawBottleCapGalleryPanel (was fn_8008BEFC, NonMatching first-cut - background chrome/highlight/name-or-tagline-label/detail-panel draw pass) for the gallery screen's own real draw/logic, confirming the unlocked-name-vs-locked-tagline display mechanism exactly. */
+    GAME_STATE_BOTTLE_CAP = 15,        /* RESOLVED 2026-09-05: the real Bottle Cap collectible gallery (internal DVD asset/state name "bocap", loads bocap%s.db) - user identified the in-game name from a screenshot session; confirmed in code via g_currentSaveSlot+0x32's 50-bit unlock bitmask and the real OpUnlockBottleCap/OpTestBottleCapUnlocked/OpClearBottleCapUnlocked trigger functions (KeroNatives_80026A30), plus the full #1-50 name/description string table (game/sweep_data/sweep_data_8024B138.c). See BottleCapState/BottleCapState_2.c for the state's init/exit/per-frame-dispatch shell, and UpdateBottleCapGallery (was fn_8008BA30, NonMatching first-cut - hover-rotation/flash/cursor-pulse/reveal-sparkle orchestrator) + DrawBottleCapGalleryPanel (was fn_8008BEFC, NonMatching first-cut - background chrome/highlight/name-or-tagline-label/detail-panel draw pass) for the gallery screen's own real draw/logic, confirming the unlocked-name-vs-locked-tagline display mechanism exactly. */
     GAME_STATE_ATTRACT_MODE = 16,     /* RENAMED 2026-09-10 from GAME_STATE_SUDDEN_DEATH: CONFIRMED by the user
                                        * (own memory of playing retail Ribbit King, 2026-09-10) that what this
                                        * cluster had been calling "Attract Mode" is really the game's Attract
@@ -274,22 +274,22 @@ typedef enum GameStateIndex {
                                        * claims now has a concrete mechanism in the decompiled code (see below).
                                        *
                                        * REAL TRIGGER MECHANISM (2026-09-10, was previously unresolved - see the
-                                       * now-corrected game/FrontEndPhases.c top comment): `g_pendingPlayMode` (the
+                                       * now-corrected FrontEndPhases top comment): `g_pendingPlayMode` (the
                                        * byte game/NowLoadingState.c's own router switches on to pick this state vs
                                        * GAME_STATE_CHAMPION/GAME_STATE_STROKE_PLAY) is set to 1 in EXACTLY ONE
-                                       * place in the whole game - `StartNewGameSetup` (game/NewGameSetup.c). That
+                                       * place in the whole game - `StartNewGameSetup` (NewGameSetup). That
                                        * function is reachable ONLY 2 ways, both classic attract-mode idioms, NOT
                                        * through the real "Start a game"/"Delete a saved game" menu items (cursor
                                        * 0/1 + A on the main menu goes to phase 5, the save-slot-select loading
                                        * gate, an entirely different path that never touches `StartNewGameSetup`
                                        * at all):
-                                       *   1) `UpdateTitleScreenState` (game/TitleScreenState.c, phase 2 of
+                                       *   1) `UpdateTitleScreenState` (TitleScreenState, phase 2 of
                                        *      `g_frontEndPhaseHandlers`) auto-calls `SeedNewGameRandomOrder`+
                                        *      `StartNewGameSetup` itself once `g_titlePromptTimeoutSeconds`
                                        *      (30.0f) of real time elapse with no PAD_BUTTON_START press - the
                                        *      literal 30-second idle-timeout attract-mode fallback.
                                        *   2) `UpdateMainMenuState`'s own PAD_BUTTON_B "quick start" shortcut
-                                       *      (cursor-independent, see game/MainMenuState.h) forwards to the SAME
+                                       *      (cursor-independent, see MainMenuState) forwards to the SAME
                                        *      phase 2 gate, which reaches the SAME 30-second timeout path if
                                        *      START still isn't pressed (or immediately re-triggers it on a
                                        *      repeat B/idle cycle).
@@ -316,7 +316,7 @@ typedef enum GameStateIndex {
                                        *    demo character picker.
                                        *  - Always Hole 1/Turn 1, never advancing: nothing in this state's own
                                        *    update loop or its 10-entry `g_attractModePhaseHandlers` dispatch table (see
-                                       *    game/LevelStateUpdateAttractMode.c's own extern comment) increments a
+                                       *    LevelStateUpdateAttractMode's own extern comment) increments a
                                        *    hole/turn counter. The table's own slot 4 (`UpdateAttractModeRetryPhase`) "advances"
                                        *    by calling `StartNewGameSetup` AGAIN and re-entering this whole state
                                        *    from scratch (or bailing to `GAME_STATE_FRONT_END` on failure) - i.e.
@@ -361,7 +361,7 @@ typedef enum GameStateIndex {
                                        *    structurally simpler per-frame path than Champion's (no "message
                                        *    pending" gate at all - `AccumulateLevelTickAndCStickDelta`/`LatchTimingPress` and the per-state
                                        *    dispatch always take Champion's "no message pending" fast path, see
-                                       *    game/LevelStateUpdateAttractMode.c's own top comment) - a real,
+                                       *    LevelStateUpdateAttractMode's own top comment) - a real,
                                        *    already-documented mechanism that plausibly contributes to the
                                        *    quicker pacing the user noticed, though no specific SKIPPED state has
                                        *    been pinned down yet; open lead for a future pass.
@@ -486,7 +486,7 @@ typedef enum GameStateIndex {
                                        *
                                        * Also found in passing: `StartNewGameSetup` stores its "auto-started"
                                        * marker as `g_levelTransitionParams[0x96] = 1` - a plain BYTE store, but
-                                       * every other site (game/PlanetSelectState.c, game/
+                                       * every other site (PlanetSelectState, game/
                                        * ForwardLevelTransitionFlagBits.c, etc.) treats offset 0x96 as a big-
                                        * endian `u16` flags field and only ever touches its bit 0 (mask 1). A
                                        * byte store to the field's first byte therefore sets bit 8 (0x100) of
@@ -499,7 +499,7 @@ typedef enum GameStateIndex {
                                        *
                                        * Aside from the trigger/framing correction above, this state's `init`/
                                        * `exit` remain near-verbatim siblings of Champion mode's own
-                                       * (game/LevelState.c/LevelStateExit.c) - same g_levelData blob, same
+                                       * (LevelState/LevelStateExit.c) - same g_levelData blob, same
                                        * per-player copy-out on exit, keyed to the SAME 40-course pool (its own
                                        * background color is picked via the identical "0x1D/0x1C special-case,
                                        * else (courseIndex-8)/4" mapping Champion's DVD-asset-table indexing
@@ -549,29 +549,29 @@ typedef enum GameStateIndex {
                                        * counter, no comparison against a small cap (e.g. "first to 1", "up to
                                        * 4"), and no call into anything resembling the results/scorecard states
                                        * (7/9) was found anywhere in this table. Also checked and ruled out as
-                                       * alternate homes for the real hole-scoring text: game/LevelStateAttractMode.c's
-                                       * own `init` (no win-tracking setup) and game/LevelStateExitAttractMode.c's
+                                       * alternate homes for the real hole-scoring text: LevelStateAttractMode's
+                                       * own `init` (no win-tracking setup) and LevelStateExitAttractMode's
                                        * own `exit` (a pure per-player placement/score COPY-OUT into
                                        * `g_levelTransitionParams`, structurally identical to Champion's own exit
                                        * - no player-vs-player comparison), and game/NowLoadingState.c's own routing
                                        * into this state (a random course-index check only, no win-count read).
                                        * GAME_STATE_STROKE_PLAY (17) - the one other state sharing this same
                                        * "kind" dispatch-table family - has now ALSO been decompiled (2026-09-05,
-                                       * see game/LevelStateStrokePlay.c/LevelStateUpdateStrokePlay.c/
+                                       * see LevelStateStrokePlay/LevelStateUpdateStrokePlay.c/
                                        * LevelStateExitStrokePlay.c). "Genuine Attract Mode demo loop, not real
                                        * competitive gameplay" is the CLOSED conclusion for THIS state (0x10),
                                        * user-confirmed 2026-09-10; state 17's own, separate conclusion is
                                        * written on its own enum entry below. */
     GAME_STATE_STROKE_PLAY = 17,      /* RESOLVED 2026-09-05 (decompiled InitLevelStateStrokePlay,
                                        * UpdateLevelStateStrokePlay, ExitLevelStateStrokePlay,
-                                       * see game/LevelStateStrokePlay.c/LevelStateUpdateStrokePlay.c/
+                                       * see LevelStateStrokePlay/LevelStateUpdateStrokePlay.c/
                                        * LevelStateExitStrokePlay.c): the enum name "Stroke Play" is CONFIRMED
                                        * correct, not "Match Play" - real, strong evidence this is a deliberately
                                        * selectable alternate mode, not misassigned/cut content:
                                        * game/NowLoadingState.c's own real `UpdateNowLoadingState` explicitly
                                        * `switch`es on `g_pendingPlayMode` (0 = Champion, 1 = Attract Mode, 2 = Stroke
                                        * Play) to pick `g_nextGameStateIndex`, and
-                                       * game/KeroNatives_8002A358.c's own already-decompiled
+                                       * KeroNatives_8002A358's own already-decompiled
                                        * `fn_8002A3EC` (a real `g_keroNatives` entry, i.e. genuine
                                        * scripted in-game trigger content, not test/debug code) explicitly sets
                                        * `g_pendingPlayMode = (g_strokePlaySelected != 0) ? 2 : 0` - choosing between starting a
@@ -581,7 +581,7 @@ typedef enum GameStateIndex {
                                        * "Match Play" (`kVsRuleMostHolesDescEn`'s own 2-player-only wording) being the
                                        * better name here.
                                        *
-                                       * Real behavior: `init` (game/LevelStateStrokePlay.c) is a near-verbatim
+                                       * Real behavior: `init` (LevelStateStrokePlay) is a near-verbatim
                                        * sibling of Attract Mode's own init, with 5 confirmed differences
                                        * (a UI-rect setup call, `WriteS16RecordFields`, that is its ONLY call site in the
                                        * entire retail binary; an extra ambient-sound-channel 7..4 reset that runs
@@ -590,7 +590,7 @@ typedef enum GameStateIndex {
                                        * "already-shuffled round-data" special case; and a `SpawnGlowRingNode()`
                                        * registration) - see that file's own top comment for the full writeup.
                                        *
-                                       * `update` (game/LevelStateUpdateStrokePlay.c) is structurally the CLOSEST
+                                       * `update` (LevelStateUpdateStrokePlay) is structurally the CLOSEST
                                        * match anywhere in the project to Champion mode's own real
                                        * `UpdateLevelState` - it has the SAME "message pending" branch
                                        * Champion has (Attract Mode's own update has none at all), and the
@@ -609,7 +609,7 @@ typedef enum GameStateIndex {
                                        * actual per-throw gameplay tick is the SAME shared mechanic every mode
                                        * uses, not something StrokePlay-specific.
                                        *
-                                       * `exit` (game/LevelStateExitStrokePlay.c) is EVEN MORE stripped down than
+                                       * `exit` (LevelStateExitStrokePlay) is EVEN MORE stripped down than
                                        * Attract Mode's own exit: it has NO finisher-list-driven rank copy at all
                                        * (no read of `ctx[0xD]`/`ctx[0x10+j]` anywhere) -
                                        * only the generic "same address every retry" fallback loop, bounded by the
@@ -629,11 +629,11 @@ typedef enum GameStateIndex {
                                        * generic per-throw scoring/feedback mini state machine, not match-level
                                        * bookkeeping. Best-supported conclusion: whatever real per-hole win/total
                                        * tallying exists for ANY mode (Champion included - Champion's own exit,
-                                       * game/LevelStateExit.c, has real finisher-list copy-out but likewise no
+                                       * LevelStateExit, has real finisher-list copy-out but likewise no
                                        * cross-hole total/comparison logic) most plausibly lives in shared,
                                        * outside-the-3-functions bookkeeping - the prime remaining candidates being
                                        * GAME_STATE_RESULTS (7) and GAME_STATE_SCORECARD (9), both still
-                                       * substantially undecompiled (only game/ScorecardState.c's tiny exit handler
+                                       * substantially undecompiled (only ScorecardState's tiny exit handler
                                        * is landed for state 9; state 7 has no decompiled functions at all) - a
                                        * good next target for whoever picks this up, not pursued further here per
                                        * this investigation's own scope/time budget.

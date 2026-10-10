@@ -9,9 +9,9 @@
 /* Per-course "spawn template" record - the shared record type consumed by
  * ResolvedCourseHandle's own `templates` array (+0x180). Confirmed via 3
  * independent per-template spawn loops that all read the SAME 7 sub-fields
- * the SAME way (game/WorldHubStateInit.c's carousel-planet spawn loop,
- * game/LevelStateAttractMode.c's, game/LevelStateStrokePlay.c's scene-entity
- * spawn loops, and game/ResultsState.c's character-scene loop, which only
+ * the SAME way (WorldHubStateInit's carousel-planet spawn loop,
+ * LevelStateAttractMode's, LevelStateStrokePlay's scene-entity
+ * spawn loops, and ResultsState's character-scene loop, which only
  * consumes the position/angle sub-fields):
  *  - kind: selects which per-course-kind descriptor row (g_courseSelectModels-style
  *    tables) to spawn from.
@@ -28,7 +28,7 @@
  *  - x/y/z: the actor's fixed carousel/scene position, copied into the
  *    actor's own +0x38/+0x3c/+0x40 fields.
  *  - yRotation: this entry's fixed Y-axis carousel rotation angle, fed to
- *    game/BuildRotationMatrices.c's own `RotYToMtx44` (Mtx44Identity +
+ *    BuildRotationMatrices's own `RotYToMtx44` (Mtx44Identity +
  *    SinCosPoly) to build the actor's own render-transform submatrix.
  *
  * 0x18 (24) bytes/entry - confirmed via every consumer's own `i * 0x18`
@@ -56,7 +56,7 @@ typedef Vec CourseZoneRecord;
  * game/DolphinRuntimeState.c, .bss, 0x3C0 = 960 bytes; was an opaque
  * `u8 g_resolvedCourseHandle[0x3C0]` byte array). Holds the CURRENTLY SELECTED
  * course's resolved gameplay/scenery/fog parameters - populated by
- * GAME_STATE_WORLD_HUB's own init (game/WorldHubStateInit.c) and
+ * GAME_STATE_WORLD_HUB's own init (WorldHubStateInit) and
  * consumed throughout actual gameplay by every level-state family (Champion
  * Mode's DrawChampionSceneFrame/LoadStateScene.c, Attract Mode, Stroke Play, the
  * Results screen, and a wide swath of the aim/turn dispatch-table
@@ -82,7 +82,7 @@ typedef Vec CourseZoneRecord;
  *    11 files (the aim/turn dispatch cluster, Attract Mode, Stroke Play,
  *    and both course-select hint-menu substeps) - the SAME "event/hit-
  *    reaction id" shape `StartKeroEvent` already documents for
- *    EatFly, game/ObjectTriggerCheck.c's own `trigger`-id
+ *    EatFly, ObjectTriggerCheck's own `trigger`-id
  *    argument. Named from DispatchActorMovementState's own already-landed doc
  *    comment, which explicitly calls this "the level's hazard sound slot"
  *    (`g_resolvedCourseHandle.0x6A`) and gates a hazard-collision accumulator on it

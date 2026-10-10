@@ -87,7 +87,7 @@ BottleCapGallery *g_bottleCapState;
 /* real shape CONFIRMED 2026-09-11 via direct string-content reads, see
  * include/game/LanguageStringTables.h's own top comment - `itemGalleryHeaderPrompt`
  * ([12], "Select/OK/Return") is read here. Same table
- * game/ScorecardStateUpdate.c reads its own `modeDescription[2]` field from. */
+ * ScorecardStateUpdate reads its own `modeDescription[2]` field from. */
 
 
 /* -5.0f threshold shared with UpdateBottleCapGallery */
@@ -478,7 +478,7 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
  * `g_actorTable[slotIdx]` (a "count" index into `g_scene`'s own
  * +0x4C array of 8-byte records, whose own +0x8 field is the textured
  * object bound below) - the SAME `g_actorTable[N]->0x14`-count-indexed
- * `g_scene->0x4C` lookup game/ShopGridBadgeDraw.c's own
+ * `g_scene->0x4C` lookup ShopGridBadgeDraw's own
  * DrawShopGridBadges already confirmed real. Factored into a helper
  * purely for readability (this exact 6-instruction sequence repeats 5
  * times in the real function with only the slot index changing) - not
@@ -496,9 +496,9 @@ static void BindMessageChannelTexture(s32 slotIdx) {
  * @note Size: 0x4CC
  * @note Match: 98.47% (fuzzy)
  *
- * The Bottle Cap gallery screen's (game state 15, see game/BottleCapState.c)
+ * The Bottle Cap gallery screen's (game state 15, see BottleCapState)
  * top-level per-frame update+draw routine - called from
- * UpdateBottleCapState (game/BottleCapState_2.c) whenever frame
+ * UpdateBottleCapState (BottleCapState_2) whenever frame
  * updates aren't suspended. Ground-truth disasm confirmed
  * (build/GKREB2/asm/auto_01_8008AF9C_text.s):
  *
@@ -680,7 +680,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
 
 /*
  * 3-iteration Newton-Raphson refined reciprocal square root - the same
- * classic Gekko paired-single idiom as game/Vec3NormalizeH.c's
+ * classic Gekko paired-single idiom as Vec3NormalizeH's
  * NormalizeVec3 (y1 = y0 * 0.5*(3 - x*y0^2)), but chained 3 times instead
  * of once for extra precision. `register f32` locals let MWCC's own allocator
  * pick the physical f-regs, matching this project's asm-block idiom.
@@ -1063,7 +1063,7 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
  * @note Match: 100% (fuzzy)
  *
  * Per-frame update for game state 15 (bocap) - sibling of
- * ExitBottleCapState (game/BottleCapState.c). Same shape as
+ * ExitBottleCapState (BottleCapState). Same shape as
  * UpdatePicwickState/UpdateVsSetupState.
  */
 void UpdateBottleCapState(s32 arg) {

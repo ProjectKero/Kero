@@ -130,7 +130,7 @@ Actor *InitChomp(Actor *ctx) {
  *
  * Writes 2 s16 fields (+0x38/+0x3A) and 1 f32 field (+0x50) into the
  * actor's own extra-data buffer. Reached only through
- * g_keroNatives via game/KeroNatives_8002E2AC.c's
+ * g_keroNatives via KeroNatives_8002E2AC's
  * merged OpSetChompLaunch half, which forwards 3 raw
  * stack values plus a trailing float - real field meaning
  * unconfirmed beyond offsets/widths.

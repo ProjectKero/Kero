@@ -90,7 +90,7 @@ void SetClodLinkedActor(Actor *actor, s32 value, f32 unused) {
  * @note Match: 100% (fuzzy)
  *
  * Stores a byte into the actor's own extra-data buffer at +0x25.
- * Confirmed caller is OpSetActorExtraDataByteField0x25 (game/ForwardTwoValues25.c),
+ * Confirmed caller is OpSetActorExtraDataByteField0x25 (ForwardTwoValues25),
  * reached only through g_keroNatives.
  */
 void SetActorExtraDataByteField0x25(Actor *actor, s32 value) {

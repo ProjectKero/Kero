@@ -91,7 +91,7 @@ typedef s32 (*SaveScreenStateHandler)(SaveSlotSelectState *state, PadSlot *pad, 
 
 
 /* The signature is the 4-register shape (entry/srcPtr/size/flags) - see
- * game/FlushMessageTextureCacheEntry.h's own comment and
+ * FlushMessageTextureCacheEntry's own comment and
  * FrontEndEntry's identical local shadow. */
 
 
@@ -1074,7 +1074,7 @@ TexturedRect g_saveCrawlRects[13] = {
  * loaded sub-asset's own `[start,end)` byte ranges into a
  * `state->textures[i]` via
  * `FlushTextureCacheEntry` (4-arg local shape, same
- * convention as FrontEndEntry, game/ResultsState.c) and
+ * convention as FrontEndEntry, ResultsState) and
  * stashing the raw loaded buffer into `state->dvdAssetList`.
  *
  * Allocates the shared hint/message widget via `AllocWidgetRecord(0x20, 0xE0,
@@ -1247,16 +1247,16 @@ void ExitSaveScreenState(void) {
  * `(s32 elapsedFrames)` (NOT the stale 0-arg prototype
  * UpdateSaveScreenState previously had - fixed alongside
  * this file), same "elapsed-frame catch-up loop" convention already
- * confirmed for game/SaveSlotSelectState.c's own
+ * confirmed for SaveSlotSelectState's own
  * UpdateSaveSlotSelectState - this function is in fact
  * near-byte-identical in shape to that one (same field offsets for
  * `widget`/+0x10, `movie`/+0x54, `prevMessageKind`/+0x6D,
  * `messageKind`/+0x72, same shared g_screenFadeOverlay/g_fadeState/
  * g_saveMessageTexts globals, same tail housekeeping sequence), strongly
  * suggesting this is a shared "hub state" update idiom reused across
- * several game states (also seen in game/PlanetSelectState.c,
- * game/WorldHubStateUpdate.c, game/FrontEnd.c,
- * game/LevelStateUpdate.c).
+ * several game states (also seen in PlanetSelectState,
+ * WorldHubStateUpdate, game/FrontEnd.c,
+ * LevelStateUpdate).
  *
  * First advances `state->pulsePhase` (a continuously-running phase
  * accumulator, same role/wrap-at-`12*pi` idiom as
@@ -1310,7 +1310,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
     /* Real disasm computes handlers', g_screenFadeOverlay's and
      * g_fadeState's own base addresses together right here
      * (immediately before the loop), not at function entry - same
-     * placement game/SaveSlotSelectState.c's own UpdateSaveSlotSelectState
+     * placement SaveSlotSelectState's own UpdateSaveSlotSelectState
      * documents for its identical g_saveSlotSelectPhaseHandlers/g_screenFadeOverlay/
      * g_fadeState triple. */
     handlers = g_saveScreenStateHandlers;
@@ -1657,7 +1657,7 @@ s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * full card-worker-thread cluster): unmount channel 0's memory card and
  * tell the background card-job worker thread to exit. Reused verbatim
  * at every other g_screenFadeOverlay-completion site in the project
- * (game/GameBoot.c, InitConfigDependentState,
+ * (GameBoot, InitConfigDependentState,
  * SaveSlotPhaseInit, ReprobeCardAfterUnmount) - a generic shared "leaving
  * a card-using screen" cleanup pair, not something specific to Movie
  * state. */
@@ -2619,7 +2619,7 @@ void SetSaveScreenMessageText(const char *text) {
  * @note Match: 100.00% (fuzzy)
  *
  * Confirmed caller is OpSetActorResultFromGameStateThunk
- * (game/SetActorResultFromGameStateThunk.c), invoked for
+ * (SetActorResultFromGameStateThunk), invoked for
  * GAME_STATE_SAVE_SCREEN. Returns whether the Save screen's typewriter
  * box (`g_saveSlotSelectState->typewriter`) has finished its text.
  */

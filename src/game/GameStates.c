@@ -205,7 +205,7 @@ GameStateEntry g_gameStates[23] = {
  * suffix): "_en"/"_sp"/"_fr"/"_ge"/"_it", almost certainly appended to a
  * base filename to pick a per-language DVD asset (matches this project's
  * other confirmed EN/ES/FR/DE/IT localization tables, e.g.
- * g_sysMessageStringTable in game/MessageStrings.c). Entry 0 is a real
+ * g_sysMessageStringTable in MessageStrings). Entry 0 is a real
  * 4-byte NUL run, not a language code - likely a "no suffix"/default slot.
  * CONFIRMED as this exact address+content by game/FormatLangSuffixedFilename.c
  * (an independently m2c-derived TRUE 100% function that reads this same
@@ -440,7 +440,7 @@ void MainLoop(void) {
  * is the ONE-TIME, non-state-machine "language menu right after the boot
  * splash" the user remembers; it is NOT anywhere in
  * the reusable g_gameStates machine, which is why earlier searches through
- * that table (see game/NowLoadingState.c / game/FrontEndPhases.c's own comments)
+ * that table (see game/NowLoadingState.c / FrontEndPhases's own comments)
  * never found it). All 11 stages now have real names and confirmed
  * behavior - see include/game/GameBoot.h's own BootStage enum.
  *

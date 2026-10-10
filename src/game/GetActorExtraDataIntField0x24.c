@@ -8,7 +8,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Reads a s32 from the actor's own extra-data buffer at +0x24. Reached
- * only through g_keroNatives via game/KeroNatives_8002C040.c.
+ * only through g_keroNatives via KeroNatives_8002C040.
  */
 s32 GetActorExtraDataIntField0x24(Actor *actor) {
     void *extraData = actor->extraData;
