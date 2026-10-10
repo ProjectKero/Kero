@@ -213,7 +213,17 @@ def serialize_path(input: Optional[NinjaPath]) -> str:
         return ""
     # Forward slashes on every host: Windows tools and ninja accept them, and
     # one spelling keeps build.ninja greppable the same way everywhere.
-    return str(input).replace("\\", "/")
+    # Except a program path: ninja launches commands through `cmd /c` on
+    # Windows, which cannot start `build/tools/release/dtk.exe` (it reads
+    # `build` as a command), so executables keep the native separator.
+    s = str(input).replace("\\", "/")
+    if os.name == "nt":
+        s = re.sub(
+            r"(?<![\w./-])((?:[\w.-]+/)+[\w.-]+\.exe)(?![\w.-])",
+            lambda m: m.group(1).replace("/", "\\"),
+            s,
+        )
+    return s
 
 
 def serialize_paths(input: Optional[NinjaPathOrPaths]) -> List[str]:
