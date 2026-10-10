@@ -11,13 +11,13 @@ void UpdatePicwickState(s32 elapsedFrames);
 
 /* The Picwick screen's (game state 4) real outer per-catch-up-frame loop
  * - called once per frame from game/PicwickState_2.c's UpdatePicwickState
- * as `UpdatePicwickScreenFrame(g_picwickState, arg)`. See src/game/UpdatePicwickScreenFrame.c for the
+ * as `UpdatePicwickScreenFrame(g_picwickState, arg)`. See UpdatePicwickScreenFrame for the
  * full writeup. */
 void UpdatePicwickScreenFrame(struct PicwickScreen *state, s32 frames);
 
 /* The Picwick screen's (game state 4, see GAME_STATE_PICWICK) real
  * per-catch-up-frame state-machine body - called once per frame from
- * UpdatePicwickScreenFrame (game/UpdatePicwickScreenFrame.c, now decompiled - game/PicwickState_2.c's
+ * UpdatePicwickScreenFrame (UpdatePicwickScreenFrame, now decompiled - game/PicwickState_2.c's
  * UpdatePicwickState forwards to this via UpdatePicwickScreenFrame, the outer
  * pad-polling loop) as `fn_8005B898(state, state->pad0)`, i.e.
  * `UpdatePicwickMenuGrid(state, state's own cached PadSlot *)`. See
@@ -26,15 +26,15 @@ void UpdatePicwickMenuGrid(struct PicwickScreen *state, PadSlot *pad);
 
 /* Picwick's own (game state 4) real top-level per-frame draw dispatcher -
  * called once per frame from game/PicwickState_2.c's UpdatePicwickState.
- * See src/game/DrawPicwickScreenFrame.c for the full writeup. */
+ * See DrawPicwickScreenFrame for the full writeup. */
 void DrawPicwickScreenFrame(struct PicwickScreen *state);
 
 void DrawPicwickScreenBackdrop(struct PicwickScreen *state);
 
 void DrawPicwickItemsTab(struct PicwickScreen *state);
 
-/* Picwick's own FROGS-tab draw half - see src/game/DrawPicwickFrogsTab.c
- * for the full writeup. Called from DrawPicwickScreenFrame (game/DrawPicwickScreenFrame.c, now
+/* Picwick's own FROGS-tab draw half - see DrawPicwickFrogsTab
+ * for the full writeup. Called from DrawPicwickScreenFrame (DrawPicwickScreenFrame, now
  * decompiled - game/PicwickState_2.c's UpdatePicwickState -> DrawPicwickScreenFrame)
  * only while the tab's own crossfade byte at `state+0x20` is nonzero, the
  * SAME gate byte this function reads again internally to build its own

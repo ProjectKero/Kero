@@ -28,7 +28,7 @@
  * a fresh rawdiff. If it regresses, don't just give up and revert to
  * raw casts - dig into the actual instruction diff first
  * (`elfutil.py diff ... --full`) to find the real cause; it is
- * sometimes fixable. Confirmed real case: game/SetSlotVec3Field.c's
+ * sometimes fixable. Confirmed real case: SetSlotVec3Field's
  * SpawnSalamanderController regressed from TRUE 100% to 47 real diffs
  * when first converted via an added `Actor *parent = (Actor *) arg;`
  * local - the instruction diff showed retail keeping `parent` in r30/
@@ -121,7 +121,7 @@ typedef struct Actor {
         struct Actor *resultNext; /* 0x1C - result-list splice link, DISTINCT from `next`: FindNearestSteppableNodeY/ResolveActorSweepCollision/CollectAabbNodesAlongClippedSegment/QueryCollisionTreeRange walk and write a query RESULT list through it while `next` stays the tree's own sibling link */
     };
     union {
-        Vec vecA;               /* 0x20 - real Vec3 (confirmed via game/AllocActorFromKey.c's own 3-word block store) */
+        Vec vecA;               /* 0x20 - real Vec3 (confirmed via AllocActorFromKey's own 3-word block store) */
         Vec extentMin;          /* 0x20 - local-space AABB min (TestVerticalProbeVsActor/ResolveSweepVsCapsuleNode/CollectAabbNodesAlongClippedSegment/TestPointVsActor) */
     };
     union {
@@ -174,7 +174,7 @@ typedef struct Actor {
                                           * bounds (FlagParentGroup sets it) */
 #define ACTOR_FLAG_ANIM_BLEND 0x04000000 /* drawn with DrawAnimBlendShapeNode instead of DrawShapeNode */
 #define ACTOR_FLAG_ROTATED 0x08000000 /* has a non-identity orientation basis - BuildNodeWorldToLocalMtx/CollectAabbNodesAlongClippedSegment */
-#define ACTOR_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - game/BuildNodeWorldToLocalMtx.c (applies 1/scale)/game/BuildNodeLocalToWorldMtx.c (applies scale directly)/game/BuildNodeWorldAabbCorners.c */
+#define ACTOR_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - BuildNodeWorldToLocalMtx (applies 1/scale)/game/BuildNodeLocalToWorldMtx.c (applies scale directly)/game/BuildNodeWorldAabbCorners.c */
 #define ACTOR_FLAG_DISABLED 0x20000000 /* skip during octree traversal (QueryCollisionTreeRange) */
 #define ACTOR_FLAG_HIDDEN_TREE 0x40000000 /* DrawRenderTree skips the node and everything under it */
 

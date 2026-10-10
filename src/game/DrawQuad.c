@@ -308,7 +308,7 @@ void EnableBlendingA(void) {
  * render-state setup helper. Turns on blending (`SetRenderOption(0x1B, 1)`,
  * RenderOptionCode 0x1B = `blendEnable`), then installs TEV stage presets on
  * 2 stages via `SetSlotOption` (now independently landed, see
- * game/SetSlotOption.c) - stage 0: color preset 2
+ * SetSlotOption) - stage 0: color preset 2
  * (`ApplyTevColorPreset` presetId 2, code 1) then a colorIn
  * correction-table remap (code 2, table index 0), same pair for alpha (codes
  * 4/5, presetId 2/table index 0); stage 1: color preset 1 then its own
@@ -386,7 +386,7 @@ void SetTevPresetA(s32 flush) {
  *
  * Draws an explicit screen-space box (x0, y0)-(x1, y1) using `uvRect`'s
  * texture coordinates only: a stack copy of `uvRect` gets its position
- * replaced by the 4 corner arguments. Its callers (game/DrawShopGlowPanelsAndReadouts.c)
+ * replaced by the 4 corner arguments. Its callers (DrawShopGlowPanelsAndReadouts)
  * pass 4 literal corners and `depth` 1.
  */
 void DrawQuadAtCorners(TexturedRect *uvRect, s16 depth, s32 x0, s32 y0, s32 x1, s32 y1) {

@@ -26,8 +26,8 @@ s32 GetConfigField0x64(void) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Retail-contiguous with game/GetConfigField0x38.c above and
- * game/GetConfigField0x64.c below - same g_cardWorkerState struct, same
+ * Retail-contiguous with GetConfigField0x38 above and
+ * GetConfigField0x64 below - same g_cardWorkerState struct, same
  * "no argument used" pure-getter shape. Divides `freeBytes` (+0x34) by
  * `sectorSize` (+0x3c) - both transient CARDFreeBlocks()/
  * CARDGetSectorSize() out-params cached by a MOUNT job (see

@@ -89,7 +89,7 @@ void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
  *     0x800C6320 into 0x8029C028) exists in exactly ONE place in the ENTIRE
  *     retail binary: inside `UpdateHolePreviewLogic` (was `fn_800C6080`,
  *     now DECOMPILED 2026-09-05, 91.1% fuzzy - see
- *     game/UpdateHolePreviewLogic.c), a per-catch-up-tick loop that
+ *     UpdateHolePreviewLogic), a per-catch-up-tick loop that
  *     reads pad state and a per-tick "mode" byte at its own state's +0x22,
  *     dispatching mode 1 -> nextState 20 (VS_ARENA), mode 2 -> nextState 0
  *     (LOADING), mode 0 -> (nested checks against the active save slot's
@@ -98,13 +98,13 @@ void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
  *     function is called from exactly one place: 0x800C5AF4, inside
  *     UpdateHolePreviewState (0x800C5ABC, GAME_STATE_HOLE_PREVIEW = 19's
  *     own real per-frame update, now ALSO decompiled, 97.5% fuzzy - see
- *     game/UpdateHolePreviewState.c). So the REAL forward trigger into
+ *     UpdateHolePreviewState). So the REAL forward trigger into
  *     GAME_STATE_VS_ARENA is GAME_STATE_HOLE_PREVIEW, not GAME_STATE_VS_SETUP
  *     directly.
  *
  *   - This is independently confirmed from the OTHER direction by code
  *     already landed: UpdateVsArenaSetupState's own ENTRY state (case 0,
- *     game/UpdateVsArenaSetupState.c) sets
+ *     UpdateVsArenaSetupState) sets
  *     `g_nextGameStateIndex = GAME_STATE_HOLE_PREVIEW` when the player backs
  *     out (B pressed) - i.e. state 20's own real "cancel" target is exactly
  *     the same state (19) that fn_800C6080 forward-transitions FROM. Forward

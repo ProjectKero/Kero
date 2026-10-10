@@ -194,7 +194,7 @@ void FadeSeMasterVolume(s32 volume, s32 fadeMs) {
  * @note Match: 100% (fuzzy)
  *
  * Real DVDCBCallback (matches its type exactly) - this project's sole real
- * caller (game/UpdateMusicStreamState.c) passes it directly to
+ * caller (UpdateMusicStreamState) passes it directly to
  * DVDPrepareStreamAsync. On success (`result == 0`): starts playback
  * (AISetStreamPlayState(1)), and if g_musicStreamState's own +1 rate-select
  * flag is CLEAR (0), immediately requests an end-of-stream stop
@@ -221,7 +221,7 @@ void OnMusicStreamPrepared(s32 result, DVDFileInfo *info) {
  * @note Match: 100% (fuzzy)
  *
  * Real DVDCBCallback (matches its type exactly) - this project's sole real
- * caller (game/UpdateMusicStreamState.c) passes it directly to
+ * caller (UpdateMusicStreamState) passes it directly to
  * DVDCancelStreamAsync. Sets g_musicStreamState's own +0 dispatch-case field
  * to 6 if the cancel succeeded (`result == 0`), or 5 otherwise -
  * transitioning the music-stream state machine once the cancel command
@@ -379,7 +379,7 @@ void RequestMusicStreamStart(void *filename, s32 flags) {
  * @note Match: 100% (fuzzy)
  *
  * Real no-op stub. Real canonical signature is 1-arg - the function is
- * a total no-op regardless, but its sole real caller (game/PreloadMusicTrack.c)
+ * a total no-op regardless, but its sole real caller (PreloadMusicTrack)
  * genuinely sets up 1 real argument before calling it.
  */
 void PreloadMusicFile(s32 value) {
@@ -391,7 +391,7 @@ void PreloadMusicFile(s32 value) {
  * @note Match: 95.19% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap, address-
- * contiguous with the already-landed game/RequestMusicStreamStart.c
+ * contiguous with the already-landed RequestMusicStreamStart
  * (0x800CDA2C) - sets a new music-stream volume-ramp target. Converts
  * `durationMs` to a frame count at 30 fps (`durationMs * 30 / 1000`);
  * if that's 0, jumps the ramp's own +0xE "current" field straight to
@@ -714,11 +714,11 @@ bool ForwardToSndFXChorus(SND_VOICEID vid, s32 chorus) {
  * @note Size: 0x30
  * @note Match: 100.00% (fuzzy)
  *
- * Retail-contiguous with game/ForwardToSndFXKeyOff.c's
+ * Retail-contiguous with ForwardToSndFXKeyOff's
  * ForwardToSndFXKeyOff (ends exactly where this starts) -
  * same level-exit sound-cleanup thunk cluster. Masks its args and
  * forwards to `sndFXStartEx`
- * (game/sndFXStartEx.c, now landed) with a
+ * (sndFXStartEx, now landed) with a
  * hardcoded 4th argument of 0. Kept on a local narrower (u16, u8, u8,
  * s32) extern rather than the real header's plain s32 signature -
  * switching to the shared header regresses this call site to 7 real

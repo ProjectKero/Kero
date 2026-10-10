@@ -11,7 +11,7 @@
  * despite living right next to fn_800CD31C (PlaySfxAtPosition's real
  * address), this instead calls ForwardToSndFXStartEx
  * (game/LevelExitSoundCategoryThunks.h; its own real body forwards to
- * sndFXStartEx, game/sndFXStartEx.c), a much simpler function that
+ * sndFXStartEx, sndFXStartEx), a much simpler function that
  * just masks its 3 arguments to u16/u8/u8 and forwards them plus a
  * fixed 0 to sndFXStartEx - no position/float handling at all, unlike
  * the PlaySfxAtPosition family. This is genuinely NOT part of that

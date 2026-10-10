@@ -1159,7 +1159,7 @@ s32 CollectSweepHits(MotionSweep *sweep) {
  * `cross(YAxis, delta)` where `delta = point[i-1] - point[i]` and `YAxis`
  * is row[1] of the shared `g_unitAxes` identity-matrix constant - the
  * SAME real Gekko paired-single cross-product shuffle idiom as
- * game/ComputeTriangleNormal.c (`ps_merge10`/`ps_msub`/`ps_merge11`/
+ * ComputeTriangleNormal (`ps_merge10`/`ps_msub`/`ps_merge11`/
  * `ps_merge01`/`ps_neg`, hand-transcribed directly from disasm, m2c cannot
  * decode it) - then normalizes it in place via the already-landed
  * `NormalizeVec3`. On the LAST point, `perp` is genuinely left as whatever
@@ -1302,7 +1302,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
                      * this backward walk), perp = cross(YAxis, delta),
                      * normalized in place below - real Gekko paired-single
                      * cross-product shuffle, SAME idiom as
-                     * game/ComputeTriangleNormal.c's own (ps_merge10/
+                     * ComputeTriangleNormal's own (ps_merge10/
                      * ps_msub/ps_merge11/ps_merge01/ps_neg), m2c cannot
                      * decode it. */
                     Vec delta_scratch; /* real retail spill/reload-broadcast slot for delta.z */

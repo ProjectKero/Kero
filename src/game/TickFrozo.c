@@ -189,7 +189,7 @@ static inline s32 TryFrozoGrab(Actor *frozo, Actor *target) {
  * `0x80000000`) is clear - forwards event 2 to the owner (same flags-bit
  * `0x100` gate) and clears the target's own low 2-bit sub-field, sets
  * `extra->0xc0` to `0x5`, and advances to state 3 (releases into
- * game/TickFrozoSwing.c's own launch logic on the next frame's state-3
+ * TickFrozoSwing's own launch logic on the next frame's state-3
  * dispatch).
  *
  * State 3: tail-calls `TickFrozoSwing(a, self, extra)` (this file's own

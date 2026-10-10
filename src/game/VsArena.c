@@ -2165,7 +2165,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
  * GAME_STATE_*'s own `update` checks (see game/ShopStateUpdate.c's own
  * comment). Draws a solid fullscreen gradient overlay quad, rebinds the
  * active player's own render-slot portrait texture (g_actorTable[5], the
- * same table[idx+1].a addressing idiom as game/DrawVsArenaItemShop.c's own
+ * same table[idx+1].a addressing idiom as DrawVsArenaItemShop's own
  * GetRenderSlotIcon/game/UpdateGashaponState.c - here using slot
  * index 5, not Gashapon's 4), then a 9-row x 6-column scrolling tiled
  * background (54 quads from a single source tile, g_vsArenaRects[VS_RECT_BACKGROUND],
@@ -2184,7 +2184,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
  * DrawVsArenaItemShop.c).
  *
  * Finishes with the same shared "flush the screen-fade overlay/fade-state
- * struct" tail game/UpdateGashaponState.c's own tail uses (g_screenFadeOverlay/
+ * struct" tail UpdateGashaponState's own tail uses (g_screenFadeOverlay/
  * g_fadeState's own dirty-byte-gated DrawScreenFadeOverlay/DrawFadeState calls),
  * though notably WITHOUT that function's own leading SetRenderOption(
  * Z_COMPARE_ENABLE)/SetTextRenderState() pair first - confirmed via

@@ -22,7 +22,7 @@ void BuildNodeWorldToLocalMtx(Mtx44 out, struct Actor *node);
 void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node);
 
 /* Builds a Actor's own local-to-world (forward) transform Mtx44 -
- * see game/BuildNodeWorldToLocalMtx.c's doc comment. */
+ * see BuildNodeWorldToLocalMtx's doc comment. */
 void BuildNodeLocalToWorldMtx(void *outMtx, void *node);
 
 #endif

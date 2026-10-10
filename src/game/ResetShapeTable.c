@@ -8,7 +8,7 @@
  * @note Match: 100.00% (fuzzy)
  *
  * Empties the scene's shape table (the sole confirmed caller,
- * game/ResetScene.c, passes `base->shapeTable`): frees every
+ * ResetScene, passes `base->shapeTable`): frees every
  * SHAPE_RECORD_HEAP_OWNED shape, clears every entry, and resets the count.
  */
 void ResetShapeTable(ShapeTable *table) {

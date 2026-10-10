@@ -56,7 +56,7 @@ void ResetConfigState(s32 a, s32 b) {
  * @note Match: 100% (fuzzy)
  *
  * Pure getter for g_configState.threshold. The signature has an s32 argument
- * (see game/GetConfigStateWord0x4.h) even though this body never reads it -
+ * (see GetConfigStateWord0x4) even though this body never reads it -
  * the real caller sets up a genuine r3 argument before the `bl`. 2 direct bl
  * callers found, neither yet identified.
  */
@@ -106,8 +106,8 @@ void ResetConfigStateByte(s32 value) {
  * @note Match: 100% (fuzzy)
  *
  * Pure getter for g_configState.word10, pairing with SetConfigStateWord
- * (game/SetConfigStateWord.c). The signature has an s32 argument (see
- * game/SetConfigStateWord.h) even though this body never reads it. Sole bl
+ * (SetConfigStateWord). The signature has an s32 argument (see
+ * SetConfigStateWord) even though this body never reads it. Sole bl
  * caller at 0x8002ADC0 (OpGetConfigStateWord, game/
  * KeroNatives_8002AD5C.c).
  */
@@ -135,8 +135,8 @@ void SetConfigStateWord(s32 unused, s32 value) {
  * @note Match: 100% (fuzzy)
  *
  * If g_configState's own offset-0 flag is set, copies its +0x8 s32 field
- * into its +0x4 field - the same +0x4 field game/GetConfigStateWord0x4.c's
- * GetConfigStateWord0x4 reads and game/SetConfigStateWord.c's sibling
+ * into its +0x4 field - the same +0x4 field GetConfigStateWord0x4's
+ * GetConfigStateWord0x4 reads and SetConfigStateWord's sibling
  * setter writes. No confirmed caller found yet.
  */
 void ResetConfigThreshold(s32 value) {

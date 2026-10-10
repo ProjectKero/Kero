@@ -11,7 +11,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Clears g_timingCountdown.enabled. The signature has an s32 argument (see
- * game/StopTimingCountdown.h) even though this body never reads it.
+ * StopTimingCountdown) even though this body never reads it.
  */
 void StopTimingCountdown(s32 value) {
     g_timingCountdown.enabled = 0;

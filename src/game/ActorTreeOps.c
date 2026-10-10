@@ -54,7 +54,7 @@
    /* still undecompiled; real 2-arg signature confirmed in game/LevelState.c/FrontEndEntry.c */
   
 /* raw bulk-copy chunks - see AccumulateRecordOutput/`b`'s own copy
- * in game/AccumulateSweepAgainstFaceRecordList.c for the same "struct assignment produces
+ * in AccumulateSweepAgainstFaceRecordList for the same "struct assignment produces
  * retail's real load/store pairing" idiom used here. */
 typedef struct {
     u32 w[8];
@@ -262,14 +262,14 @@ void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
  * @note Match: 96.05% (fuzzy)
  *
  * The shared pool-node release hook: registered via
- * game/InitScene.c's `SetPoolNodeReleaseHook((PoolNodeReleaseFunc) PoolNodeReleaseHook)`,
+ * InitScene's `SetPoolNodeReleaseHook((PoolNodeReleaseFunc) PoolNodeReleaseHook)`,
  * and invoked as `g_poolNodeReleaseHook(n)` from
  * game/ReleasePoolNode.c's own `ReleasePoolNode` right before it
  * frees `n`'s own generic +0x74 extra-data buffer - confirming the real
  * signature takes the released node itself (NOT `void(void)`, the stale
  * placeholder this file's header previously declared). Switches on the
  * node's own +0x16 "actor type" byte (the SAME byte
- * game/ReleaseActorPoolNode.c and game/ReleasePoolNode.c's own
+ * ReleaseActorPoolNode and game/ReleasePoolNode.c's own
  * ReleasePoolNode already inspect) to run per-actor-kind teardown of
  * whatever sub-resources that kind owns, before the generic +0x74 free:
  *  - type 3 or 0xC: if flag bit 0x04000000 of +0x10 is set, frees (and
@@ -380,7 +380,7 @@ void PoolNodeReleaseHook(u8 *node) {
  *
  * Ground-snap step run as the last part of "finalize a freshly spawned
  * actor" (called by game/WorldHubStateInit.c, game/LevelStateAttractMode.c,
- * game/LevelStateStrokePlay.c, game/SpawnCharacterActor.c, always right
+ * game/LevelStateStrokePlay.c, SpawnCharacterActor, always right
  * after the actor's own position/scale fields are set up) - picks a
  * candidate ground Y for `entity` from up to 2 independent height sources
  * and, if it clears a sentinel floor, writes it into `entity`'s own

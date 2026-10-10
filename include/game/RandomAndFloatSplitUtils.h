@@ -17,7 +17,7 @@ s32 MTRandomSmall(void);
 /* Standard Mersenne Twister (MT19937), bundled directly into the game's
  * own code - confirmed via disasm, and confirmed NOT to be MSL's real
  * `rand()`/`srand()` (checked against the reference decomps' actual
- * MSL_C/MSL_Common/rand.c, a trivial LCG). See src/game/MTRandom.c for the
+ * MSL_C/MSL_Common/rand.c, a trivial LCG). See MTRandom for the
  * full implementation and citation. */
 /* Real 32-bit output (was fn_80141454, ~97 call sites project-wide). */
 u32 MTRandom(void);

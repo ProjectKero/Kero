@@ -19,7 +19,7 @@ void UpdateHolePreviewState(s32 elapsedFrames);
 /* Real address 0x800C5E5C, size 0x224 - the "not ready yet" one-shot
  * deferred-action state machine UpdateHolePreviewState runs once
  * per catch-up tick while state->pendingAction is nonzero, instead of
- * the normal per-frame draw path. See game/AdvanceHolePreviewPendingAction.c's
+ * the normal per-frame draw path. See AdvanceHolePreviewPendingAction's
  * own header comment for the full phase-by-phase writeup. `pad`/`dt` are
  * read by neither of this project's confirmed call sites (always
  * `g_padStatus`/the fixed 1/30s tick constant) - real per-tick purpose
@@ -70,7 +70,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames);
 /* Real address 0x800C64B8, size 0x214 - GAME_STATE_HOLE_PREVIEW (19)'s
  * "mode panel" content draw, called every normal-path frame by
  * UpdateHolePreviewState once frame updates aren't suspended. See
- * game/DrawHolePreviewModeSelector.c's own header comment for the full
+ * DrawHolePreviewModeSelector's own header comment for the full
  * draw-order writeup. */
 void DrawHolePreviewModeSelector(HolePreviewState *state);
 

@@ -507,7 +507,7 @@ void UpdateSceneViewTransition(SceneView *view, f32 dt) {
  * @note Match: 100% (fuzzy)
  *
  * Iterates `scene`'s own 4 player-slot widget sub-records
- * (`+0x70`, stride 0x3A0 - the same layout game/InitScene.c's
+ * (`+0x70`, stride 0x3A0 - the same layout InitScene's
  * own top comment establishes), dispatching each one's own `+0x2F0`
  * "type" byte through the shared g_sceneViewUpdaters table (same table game/
  * StepSceneViewFrames.c uses), passing the sub-record and a shared float from

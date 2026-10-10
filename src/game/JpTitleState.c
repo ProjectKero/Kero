@@ -161,7 +161,7 @@ static inline void OpenJpTitleMenuWidget(JpTitleState *ctx, s32 y) {
  *
  * Init handler for game state 12 (the JP title screen) - allocates+zeroes a
  * 0x38-byte context (Z_Malloc, stored to g_jpTitleState, freed by
- * game/ExitJpTitleState.c's own ExitJpTitleState above),
+ * ExitJpTitleState's own ExitJpTitleState above),
  * resets the scene/font atlases, unconditionally calls the same
  * 0-arg FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords pair that function's own exit path also
  * calls, forces synchronous DVD reads while loading the state's own
@@ -239,7 +239,7 @@ void InitJpTitleState(void) {
  * on `bl FreeAllWidgetRecords` with no register load anywhere before either
  * this call or the following `bl ReleaseAllPadTriggerPopupRecords` - genuinely 0-arg, not a
  * coincidental r3=state carryover from the preceding `stw`. Matches
- * game/ExitSaveScreenState.c's own already-corrected declaration for
+ * ExitSaveScreenState's own already-corrected declaration for
  * the same 2 functions. */
 
 /**

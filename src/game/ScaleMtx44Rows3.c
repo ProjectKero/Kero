@@ -18,7 +18,7 @@
  * col3 *= v[3]) - confirmed via ground-truth disasm (a real Gekko
  * paired-single ps_mul sequence applied identically to all 4 rows, no
  * branches). Was previously unclaimed, address-contiguous right after
- * ScaleMtx44Rows3 above; called by game/BuildNodeWorldToLocalMtx.c (with an
+ * ScaleMtx44Rows3 above; called by BuildNodeWorldToLocalMtx (with an
  * inverse-scale vector, to undo a Actor's own per-axis scale
  * when building its world-to-local transform) and game/
  * UpdateBottleCapGallery.c. Hand-transcribed as a real asm island,
@@ -73,7 +73,7 @@ void ScaleMtx44ByAxisVec(register void *outMtx, register void *scale) {
  * convention) rather than plain scalar C, since MWCC's own
  * auto-vectorizer did not reproduce retail's exact paired-single form
  * from a straightforward scalar rewrite (0xC4 vs retail's 0x54 bytes).
- * Was previously unclaimed; called by game/BuildNodeWorldToLocalMtx.c's
+ * Was previously unclaimed; called by BuildNodeWorldToLocalMtx's
  * own 3 functions whenever a Actor's own
  * ACTOR_FLAG_SCALED bit is set.
  *

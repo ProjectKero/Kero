@@ -10,7 +10,7 @@
  *
  * Sets the global g_poolNodeListHead to arg0 (see game/PoolNodeList.h
  * for its real type/address/confirmed identity - the root-Actor list
- * head). Sole caller is game/InitScene.c, passing
+ * head). Sole caller is InitScene, passing
  * `g_scene+0x10`.
  */
 void SetPoolNodeListHead(s32 arg0) {

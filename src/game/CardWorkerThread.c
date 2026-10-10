@@ -207,7 +207,7 @@ void *CardWorkerThreadMain(void *arg) {
  * Initializes g_cardWorkerState's 2 mutexes and its cond, then creates
  * and resumes the background card-job worker thread (g_cardWorkerThread,
  * running CardWorkerThreadMain below). Real callers:
- * game/InitSaveScreenState.c and game/SaveSlotSelectState.c both
+ * InitSaveScreenState and game/SaveSlotSelectState.c both
  * start it on the top of SaveSlotSelectState.workerStack (0x1000 bytes,
  * priority 0x12) right after the save-screen state's own post-memset
  * block init.

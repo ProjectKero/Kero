@@ -23,7 +23,7 @@
  *
  * - If `ACTOR_FLAG_ROTATED` is set: generates the 8 corners as
  *   plain scalar assignments (the same min/max permutation pattern as
- *   the already-landed game/BuildAabbCorners.c, but NOT a call to it -
+ *   the already-landed BuildAabbCorners, but NOT a call to it -
  *   ground-truth disasm confirms retail inlines this copy directly, no
  *   `bl`), then transforms all 8 through `scratch` via TransformPoints.
  * - Otherwise (axis-aligned node): takes a faster real Gekko paired-
@@ -33,7 +33,7 @@
  *   Produces the IDENTICAL 8 corners as the rotated path would if the
  *   node's basis were the identity matrix.
  *
- * Sole confirmed caller: game/ResolveActorSweepCollision.c's face branch
+ * Sole confirmed caller: ResolveActorSweepCollision's face branch
  * (`BuildNodeWorldAabbCorners(initOut, self, initScratch)`) - that file's own doc
  * comment previously flagged this call's output/purpose as "unclear";
  * now confirmed to be this AABB-corners buffer. `scratch` (the matrix)

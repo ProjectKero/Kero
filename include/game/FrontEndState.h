@@ -33,7 +33,7 @@
  *
  * REAL SHAPE - one linear struct, NOT a tagged union: every offset checked
  * below was cross-referenced against every file that touches the shared
- * `item` pointer (game/FrontEnd.c, game/FrontEndEntry.c,
+ * `item` pointer (game/FrontEnd.c, FrontEndEntry,
  * game/OptionsLanguageSetting.c, plus game/FrontEndState.h/game/OptionsMenu.h's
  * own already-confirmed per-phase private fields) and NO byte range was
  * found where two different phases assign genuinely INCOMPATIBLE meanings

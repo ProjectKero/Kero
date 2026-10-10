@@ -112,8 +112,8 @@
  * showed a live r3 - the marker actor just returned by
  * `ActivateSceneView(scene, 1)` immediately above - as a genuine
  * leading argument), later fully confirmed once StartSceneViewOverhead itself was
- * decompiled (game/StartSceneViewOverhead.c) - that file's own top comment has the
- * complete register-role writeup. game/SetupAimTurnState.c's own sibling
+ * decompiled (StartSceneViewOverhead) - that file's own top comment has the
+ * complete register-role writeup. SetupAimTurnState's own sibling
  * call site was missing this same leading argument (an uncorrected
  * first-pass transcription, not a genuine shape difference) and has
  * since been fixed to match. */
@@ -154,7 +154,7 @@
  * hazardSoundSlot field, left over from the preceding `StartKeroEvent` block
  * above), not a
  * freshly-computed real parameter; passed as 0 here (known non-byte-
- * exact residual). See game/UpdateWobbleSpring.c for this same
+ * exact residual). See UpdateWobbleSpring for this same
  * callee's other established 4-arg call shape. */
 #include "game/GameStates_3.h"
 #include "game/FastSqrt.h"
@@ -192,7 +192,7 @@ typedef struct { u32 a, b, c; } WordTriple;
 
 
 /* writes a camera Mtx44 */
-/* Mtx44 affine-invert, game/AxisAngleToMtx44.c */
+/* Mtx44 affine-invert, AxisAngleToMtx44 */
 
 
 
@@ -204,7 +204,7 @@ typedef struct { u32 a, b, c; } WordTriple;
 
 
 /* EvaluateCurveChannel's real 4-arg call shape confirmed via this function's own
- * single call site below (kind literal 6 matches game/DrawChampionCourseIntro.c's
+ * single call site below (kind literal 6 matches DrawChampionCourseIntro's
  * own established 4-arg EvaluateCurveChannel(table, kind, out2, param) call, same
  * literal `6` "kind"). */
 
@@ -1266,7 +1266,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * -0.6 to get a "near" point (and, only for character 7/8, nudges it
  * further along row 2 by +0.2), then calls
  * `SettleYOnGround(primary, &near)` (a ground-height/steppable-node snap
- * utility - see game/FindNearestSteppableNodeY.c's own top comment,
+ * utility - see FindNearestSteppableNodeY's own top comment,
  * which documents that function's real internal helper) to snap `near`
  * in place. If the snapped `near.y` ends up within 0.25 of `child`'s own
  * Y, `near` is used as `primary`'s final position outright. Otherwise, a
@@ -1282,7 +1282,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * Finally, re-fetches `parts[0]` and snaps its own (now-final) position
  * in place via one more `SettleYOnGround(primary, &primary->pos)` call
  * (the same generic "snap my own position" idiom used standalone
- * elsewhere in this project, e.g. game/SetupAimTurnState.c's own
+ * elsewhere in this project, e.g. SetupAimTurnState's own
  * `SettleYOnGround(slotBuf, (u8*)slotBuf + 0x38)`), then propagates
  * `primary`'s complete position+rotation (12 words, +0x38..+0x68) to
  * `parts[1]` and `parts[2]` if they're set.
@@ -1413,7 +1413,7 @@ void OnLevelPadTick(PadSlot *pad) {
  * `g_championStateHandlers`'s own state 1 - Champion mode's real "AIM" phase:
  * the state that resets the throw-power meter and lets the active
  * player steer the aim reticle before arming the meter (state 2,
- * `UpdateChampionPowerPhase`, game/UpdateChampionPowerPhase.c) and finally freezing it (state 3,
+ * `UpdateChampionPowerPhase`, UpdateChampionPowerPhase) and finally freezing it (state 3,
  * `UpdateChampionSwingPhase`) - see include/game/GameState.h's own
  * `GAME_STATE_ATTRACT_MODE` enum comment for the full cross-state
  * writeup.
@@ -1421,10 +1421,10 @@ void OnLevelPadTick(PadSlot *pad) {
  * On the first call for this state (`ctx->2 == 0`): same first-frame
  * targeting-reticle/aim-trail setup this whole aim/turn subsystem
  * shares (`PlaceAimTurnChildActors`/`SetTargetIdAndFlag`/`SetMovementPose`/
- * `SetAnimChannelNodeFlag` - matching game/SetupLevelStateTurn.c's own identical claim/
+ * `SetAnimChannelNodeFlag` - matching SetupLevelStateTurn's own identical claim/
  * dismiss block, including its `rec->3 == 0xA` extra reticle-kind
  * toggle - and `ActivateSceneView`/`SetSceneViewFollowTarget`/`OrbitSceneViewCamera` for the aim
- * trail, matching game/SetupAimTurnState.c's own shape), THE REAL "RESET THE
+ * trail, matching SetupAimTurnState's own shape), THE REAL "RESET THE
  * METER" WRITE - `ctx->468 = 0.0f` (the same live 0.0-1.0 power-bar
  * position `UpdateShotMeter`'s own `case 3` oscillates every frame,
  * independent of this state's own logic) - and fades the meter widget
@@ -1450,7 +1450,7 @@ void OnLevelPadTick(PadSlot *pad) {
  *
  * After the mask dispatch: reads the active player's own raw D-pad
  * tilt bytes (control-scheme 1 uses `pad->prevStickX/Y`, else
- * `pad->prevSubstickX/Y` - same convention as game/SetupStrokePlayAimTurnState.c's own
+ * `pad->prevSubstickX/Y` - same convention as SetupStrokePlayAimTurnState's own
  * `dx`/`dy` selection), releases the reticle back to the "drag" marker
  * if the hover marker was tilted, then either updates a rotation angle
  * (`marker->2F0 == 3`, same `marker->374` clamp idiom as every sibling
@@ -1463,7 +1463,7 @@ void OnLevelPadTick(PadSlot *pad) {
  * from that reference point stays under a threshold (`100.0f`);
  * with no reference point, the new position always commits. This
  * distance gate (clamping the steered position against the real
- * target) is genuinely different from game/SetupStrokePlayAimTurnState.c's own
+ * target) is genuinely different from SetupStrokePlayAimTurnState's own
  * analogous tail block (which adds the reference point INTO the
  * accumulator rather than gating a separately-computed current-
  * position candidate against it) - not reconciled with that file,
@@ -1716,13 +1716,13 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
  *
  * On the first call for this state (`ctx->2 == 0`): same first-frame
  * aim-preview render-state setup this whole aim/turn subsystem shares
- * (`ActivateSceneView`/`OrbitSceneViewCamera`, matching game/UpdateAttractModePowerPhase.c's own
+ * (`ActivateSceneView`/`OrbitSceneViewCamera`, matching UpdateAttractModePowerPhase's own
  * identical call shape - `ActivateSceneView`'s own return value is passed
  * straight through as `OrbitSceneViewCamera`'s 1st arg, never stored), sets a flag
  * bit on `ctx->4`, frees/clears `ctx->378` if allocated, copies the
  * active player's own `+0x58` field into `ctx->470`, and - the real "arm
  * the meter" call - `StartShotMeterCharge(ctx->460, ctx->300)` (the same already-
- * landed helper game/UpdateAttractModePowerPhase.c's own first-frame block also calls;
+ * landed helper UpdateAttractModePowerPhase's own first-frame block also calls;
  * see include/game/GameState.h's own `GAME_STATE_ATTRACT_MODE` enum
  * comment for the full writeup on how this arms the real oscillating
  * meter (LevelData.shot), driven every frame by the already-landed
@@ -2106,7 +2106,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                     if (!(flags6 & 8)) {
                         level->flags = (s32) ((flags6 & 0xFFFFFFFB) | 8);
                         StartSceneViewRebound(view, frog);
-                        /* NOT present in game/DispatchAttractModeAimReaction.c's own
+                        /* NOT present in DispatchAttractModeAimReaction's own
                          * analogous case - a real, confirmed extra flag
                          * pair set on up to 4 related record pointers'
                          * own `+0x10` field. */
@@ -2742,14 +2742,14 @@ s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
  *
  * `g_championStateHandlers`'s own state 5 - Champion mode's per-turn UI-dialog
  * setup/poll/teardown state (called `(ctx)`, no `pad`/`dt`). Same overall
- * shape as game/UpdateAttractModeDialogPhase.c's own Attract Mode sibling (`g_attractModePhaseHandlers[
+ * shape as UpdateAttractModeDialogPhase's own Attract Mode sibling (`g_attractModePhaseHandlers[
  * 5]`), reusing several of the same callees.
  *
  * On the first call for this state (`ctx->2 == 0`): allocates a widget
  * (`AllocPadTriggerPopupRecord`, stored at `ctx->708`) and, if it succeeded, feeds it 2
  * fields from a per-language table (`g_pauseMenuPrompts`, indexed by
  * `GetLanguage() * 8`) via 2 `AddPadTriggerPopupItem` calls (flags `0`/`8` -
- * NOTE the opposite flags order from game/UpdateAttractModeDialogPhase.c's own identical-
+ * NOTE the opposite flags order from UpdateAttractModeDialogPhase's own identical-
  * looking pair, confirmed via disasm, not a transcription slip).
  * Positions it via `SetPadTriggerPopupPos`/`SetPadTriggerPopupSlidePos`, clears 3 bits of its
  * flags (`~0x4005`), registers a callback
@@ -2836,7 +2836,7 @@ s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Match: 100% (fuzzy)
  *
  * `g_championStateHandlers`'s own state 6 - Champion mode's OWN version of
- * game/UpdateAttractModeCameraPhase.c's own Attract Mode sibling (same overall shape: state 0
+ * UpdateAttractModeCameraPhase's own Attract Mode sibling (same overall shape: state 0
  * releases the active player's own held-child render flags then seeds
  * `ctx->778`/`77C`; state 1 waits for the active actor's own link- chain to
  * reach a specific value; states 2/3 accumulate elapsed time; state 4+
@@ -2948,7 +2948,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
         s8 slot = level->playerStates[i].padSlotIndex;
         if (slot != -1) {
             /* BUG FIX: unlike the structurally-identical loop in
-             * game/AdvanceChampionTurn.c (which ORs `->trg`, confirmed via that
+             * AdvanceChampionTurn (which ORs `->trg`, confirmed via that
              * file's own disasm at offset 0x8), retail's disasm HERE reads
              * offset 0x4 (`held`), not 0x8 (`trg`) - confirmed via
              * tools/elfutil.py diff (`lwz r0, 0x4(r3)` vs the sibling's

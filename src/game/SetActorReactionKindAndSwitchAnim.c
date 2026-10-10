@@ -11,10 +11,10 @@
  *
  * Dispatches on `kind` (0-6, anything else no-ops) in a switch. Always caches `kind` into
  * `actor->extraData`'s own +0x7A "state byte" (see
- * game/OpGetActorPose.c) and sets bit 0x800 on its own +0
+ * OpGetActorPose) and sets bit 0x800 on its own +0
  * flags word first. Cases 0/1 clear bit 0x40000000 of that same +0
  * flags word; cases 2-5 instead set the +0x114 halfword to -1 (NOT via
- * the combined game/SetActorExtraDataFields0x114And0x7E.c setter - that
+ * the combined SetActorExtraDataFields0x114And0x7E setter - that
  * one also touches the neighboring +0x7E byte, which this function
  * never does). Case 6 is a deliberate no-op. Every case with a real body
  * other than 6 ends by calling `SwitchAnimChannel(actor, channelIndex)`

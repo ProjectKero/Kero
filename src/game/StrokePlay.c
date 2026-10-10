@@ -135,7 +135,7 @@ u8 g_useEventTick;
 /* stroke play's own copies of the aim constants */
 
 /* Not yet decompiled sibling function living in this same auto blob
- * (0x800907C0, between game/TryClaimFlaggedSlot.c and this file's own
+ * (0x800907C0, between TryClaimFlaggedSlot and this file's own
  * address range) - real 4-arg (ctx, actor, buf, dt) call shape confirmed
  * via both of this function's own call sites. */
 
@@ -386,8 +386,8 @@ s32 GetStrokePlayGrade(s32 kind) {
  *    (0x80134AC8, size 0x20) writes 4 s16 values into a stride-8 record at
  *    `base + index*8 + 0x4EC` - `g_scene->0x44` is the SAME
  *    per-scene sub-struct `StartKeroEvent`/`StartKeroFiberAt`'s own dispatch
- *    shape already reads elsewhere (see game/EatFly.c/
- *    game/UpdateWobbleSpring.c), allocated via
+ *    shape already reads elsewhere (see EatFly/
+ *    UpdateWobbleSpring), allocated via
  *    game/KeroVM.c's own 0x530-byte header + N*0x42C
  *    per-actor records - so this writes into a small fixed slot table
  *    inside that sub-struct's OWN header (index 0 of a `+0x4EC` array,
@@ -760,7 +760,7 @@ void ExitLevelStateStrokePlay(void) {
  *
  * 2) The "should dispatch run this frame" decision (Champion's own
  *    inlined reset-combo/terminal-state check) is factored out into a real
- *    shared helper, `IsLevelMessageHoldingDispatch` (game/DismissLevelMessageOnStart.c) -
+ *    shared helper, `IsLevelMessageHoldingDispatch` (DismissLevelMessageOnStart) -
  *    same reset-combo mask (0x1600), same 5 terminal states (5/7/8/9/0xA).
  *
  * 3) Dispatches through `g_strokePlayPhaseHandlers`, the SAME generic per-"kind"

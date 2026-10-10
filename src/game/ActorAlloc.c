@@ -44,7 +44,7 @@
  * - cross-checked against all 6 real call sites project-wide via
  * find_bl_callers against the retail DOL
  * (game/KeroNatives_8002C040.c,
- * game/InitChomp.c (InitChomp),
+ * InitChomp (InitChomp),
  * InitWaterSplash, plus 3 more real single-argument call sites at
  * 0x80036fb8/0x80037b6c/0x800425dc/0x8004cf8c/0x8004cf98/0x800592d4/
  * 0x80059454/0x800595d4/0x8005ac4c/0x80060c20/0x80077770/0x8007777c/

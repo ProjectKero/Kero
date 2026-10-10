@@ -6,7 +6,7 @@
 /* Small persistent settings blob (g_gameSettings). Field layout confirmed via
  * every real reader/writer across the project:
  *  - soundModeOffset: MainLoop.c seeds it as `(OSGetSoundMode()!=0)+4`
- *    (so 4 or 5); game/InitSoundEngineState.c copies it verbatim into
+ *    (so 4 or 5); InitSoundEngineState copies it verbatim into
  *    the active save slot's own +0x3E flags word (g_currentSaveSlot,
  *    see include/game/SaveSlotState.h), then separately ORs in
  *    bit 0 there if OSGetSoundMode() is non-default - real, not
@@ -31,13 +31,13 @@
  *    which was this project's earlier (now superseded) guess for where
  *    that toggle lived.
  *  - bgmVolume/seVolume: MainLoop.c always seeds both to 3;
- *    game/InitSoundEngineState.c copies them into the active save
+ *    InitSoundEngineState copies them into the active save
  *    slot's own +0xB6/+0xB7 fields respectively. Now independently confirmed
  *    (not just a screenshot-shape match) via game/OptionsMenu.c's own
  *    Options-menu rows 1/2, which read/write these exact fields 0-3 and
  *    push each change live via SetBgmVolume/SetSeVolume respectively.
  *  - controllerType: MainLoop.c seeds it to 0; copied into the active
- *    save slot's own +0xC8 field by game/InitSoundEngineState.c (which is
+ *    save slot's own +0xC8 field by InitSoundEngineState (which is
  *    a little odd for a "controller type" value living inside sound
  *    init - not fully reconciled). Now independently confirmed the same
  *    way as bgmVolume/seVolume above, via game/OptionsMenu.c's row 4
@@ -45,7 +45,7 @@
  *  - language: the active language index, used extensively
  *    (game/LanguageSelectMenu.c's cursor seed, game/GameBoot.c's own
  *    boot-time language menu, game/OptionsLanguageSetting.c's setter,
- *    game/FrontEndPhases.c resets it to 1, game/GetLanguage.c's
+ *    game/FrontEndPhases.c resets it to 1, GetLanguage's
  *    GetLanguage is a trivial "return this field" accessor).
  *  - pad6: still never read or written anywhere in the project. Formerly
  *    hypothesized to hold the Options screen's "Vibration" toggle -
@@ -64,7 +64,7 @@ typedef struct GameSettings {
 extern GameSettings g_gameSettings;
 
 /* Real active values of GameSettings.language, confirmed via every real
- * setter's own validate-or-fallback-to-1 check (game/SetGameLanguage.c,
+ * setter's own validate-or-fallback-to-1 check (SetGameLanguage,
  * game/OptionsLanguageSetting.c). g_languagePreviewStrings also defines
  * French/German/Italian string data (values 3-5), but the shipped
  * selector hardcodes a 2-way English/Spanish toggle - no confirmed real

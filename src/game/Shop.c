@@ -65,7 +65,7 @@ Vec g_shopTabCameraTargets[3] = {
 };
 
 /* TexturedRect[0x35]: REAL, independently confirmed via already-decompiled
- * project source - game/DrawShopGlowPanelsAndReadouts.c, game/ShopGridBadgeDraw.c and
+ * project source - DrawShopGlowPanelsAndReadouts, game/ShopGridBadgeDraw.c and
  * game/ShopStateUpdate.c all declare
  * `extern TexturedRect g_shopRects[0x35];` and index it directly
  * (`&g_shopRects[i]`) as a shop-screen icon/digit atlas table. Not a
@@ -128,7 +128,7 @@ TexturedRect g_shopRects[0x35] = {
 };
 
 /* TexturedRect[0x12]: REAL, independently confirmed via already-decompiled
- * project source - game/DrawShopGlowPanelsAndReadouts.c declares
+ * project source - DrawShopGlowPanelsAndReadouts declares
  * `extern TexturedRect g_shopGlowPanelRects[0x12];` and indexes it directly
  * (`&g_shopGlowPanelRects[i]`) for the shop screen's panel/border quads.
  */

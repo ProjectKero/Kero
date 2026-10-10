@@ -34,7 +34,7 @@ f32 g_markerDecalCorners[20] = {
  * `shapeIndex` in the root's shapeTable, and the shape's first primitive's
  * textureId seeds the new decal's textureId. Allocates an
  * IndexedElementArray via CreateIndexedElementArray(4, 0x200, 0x100) -
- * same allocator/args as game/FlushActorMarkerQueue.c's own
+ * same allocator/args as FlushActorMarkerQueue's own
  * `trail` local - into the decal's `vertices`.
  *
  * If that allocation succeeds, computes 5 "corner delta" values into
@@ -63,7 +63,7 @@ f32 g_markerDecalCorners[20] = {
  * its own thing, sharing only
  * SetGqr6AndCullOctree/the "kind + 0x14-byte vertex records" convention with the
  * project's separate Champion-mode actor-marker-decal cluster
- * (game/DrawActorMarkerGeometry.c and neighbors) - reinforcing
+ * (DrawActorMarkerGeometry and neighbors) - reinforcing
  * that this whole gap is NOT related to the neighboring sound-test menu
  * cluster it happens to sit next to in address space.
  *

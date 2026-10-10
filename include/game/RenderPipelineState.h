@@ -201,7 +201,7 @@ typedef struct RenderState {
      * GXSetDispCopyYScale re-adjust pass) - checked there, never set
      * (real setter unconfirmed). */
     u8 wideScreen;
-    /* CONFIRMED via game/SetChannelMtx.c's own SetChannelMtx/
+    /* CONFIRMED via SetChannelMtx's own SetChannelMtx/
      * SetChannelMtxMirrored (cleared to 0 for every chan==0 position-matrix
      * write, or set to 1 by SetChannelMtxMirrored when its own `mirrored`
      * arg is set) cross-referenced against game/RenderPipeline.c's own
@@ -398,7 +398,7 @@ typedef struct RenderState {
     u8 windingFlipped;
     u8 pad1165[3];
     /* Message-texture-cache array base pointer (0x24-byte stride entries,
-     * see game/GetTextureCacheSlot.c's own GetTextureCacheSlot
+     * see GetTextureCacheSlot's own GetTextureCacheSlot
      * helper) - CONFIRMED via standalone setter
      * SetTexBindingCacheBase (game/
      * SetTexBindingCacheBase.c) and read by game/

@@ -378,7 +378,7 @@ s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos) {
  *
  * Address-contiguous with SetTinyTeeLaunchSpread (same degrees to
  * radians constant, same +0x74 "sub" sub-object
- * pattern). Called by game/OpAimTinyTeeLaunch.c's own
+ * pattern). Called by OpAimTinyTeeLaunch's own
  * `OpAimTinyTeeLaunch` (actor-event opcode 264), which unpacks
  * `ctx`/`targetX`/`targetZ`/`value`/`angleDeg` from its own bytecode
  * request block. Computes a 2D delta `(dx,dz) = (targetX-ctx->0x38,
@@ -451,7 +451,7 @@ void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 tar
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Byte-identical shape to game/SetFrogTeleporterLaunchSpread.c,
+ * Byte-identical shape to SetFrogTeleporterLaunchSpread,
  * offset group +0x58/+0x5C/+0x60 instead. Called from
  * game/KeroNatives_8002BE8C.c's OpSetTinyTeeLaunchSpread.
  */

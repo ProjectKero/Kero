@@ -38,7 +38,7 @@ void ResetPickedActorGlobals(void);
 s32 ResetPickedActorsSettled(void);
 
 /* The signature (see
- * game/InitActorCollisionShapeAndLevelExitCallback.c's own top comment). r3 is an actor pointer treated as a
+ * InitActorCollisionShapeAndLevelExitCallback's own top comment). r3 is an actor pointer treated as a
  * Actor* for its own flags/shapeIndex/extentMin/extentMax
  * fields, f1/f2 are the 2 float args. See game/
  * InitSpiderweb.c for a verified-matching

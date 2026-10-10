@@ -12,7 +12,7 @@
  * @note Size: 0x44
  * @note Match: 100% (fuzzy)
  *
- * Single-vector (non-looping) version of game/RotateVectors.c's per-point
+ * Single-vector (non-looping) version of RotateVectors's per-point
  * math: rotates one packed vec3 direction vector (`src`) by the 3x3 part
  * of `mtx` only (3 row-pairs reloaded fresh, no loop to amortize them
  * across), with no translation added, writing the result to `dst`. Real
@@ -23,8 +23,8 @@
  * OpSpawnActorFromDirectionVector.c, already landed, declaring this exact signature as an
  * extern). Part of the same small matrix-transform utility cluster at
  * 0x8014038C-0x80140570 as game/TransformPoints.c/
- * game/TransformAndNormalizeVectors.c/game/RotateVectors.c/
- * game/TransformPoint.c.
+ * TransformAndNormalizeVectors/game/RotateVectors.c/
+ * TransformPoint.
  *
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C).

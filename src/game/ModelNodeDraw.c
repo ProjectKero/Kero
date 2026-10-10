@@ -205,7 +205,7 @@ void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
 /* still-undecompiled orientation helper - ground-truth disasm confirms a
  * real 2-arg call (r3=outMtx untouched throughout this function, r4=&invScale),
  * NOT the 1-arg K&R-truncated signature m2c infers from this call site alone.
- * Sibling of ScaleMtx44Rows3 (game/BuildNodeLocalToWorldMtx.c), which applies
+ * Sibling of ScaleMtx44Rows3 (BuildNodeLocalToWorldMtx), which applies
  * `scale` directly instead of its reciprocal. */
 
 /**
@@ -231,12 +231,12 @@ void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
  * ScaleMtx44ByAxisVec(out, invScale) with a 3-float per-axis
  * RECIPROCAL scale vector (1/scale.x, 1/scale.y, 1/scale.z) - consistent
  * with this being the INVERSE-transform direction (the forward transform,
- * game/BuildNodeLocalToWorldMtx.c, applies `scale` directly instead).
+ * BuildNodeLocalToWorldMtx, applies `scale` directly instead).
  *
- * 8 real callers project-wide (game/ResolveActorSweepCollision.c,
- * game/TestPointVsActor.c, game/TestSphereVsOrientedBoxNode.c,
- * game/TestPointInsideConvexFaceRegion.c, game/TestSegmentVsCapsuleNode.c,
- * game/TestSegmentVsFaceNode.c, and 2 more), each of which previously
+ * 8 real callers project-wide (ResolveActorSweepCollision,
+ * TestPointVsActor, TestSphereVsOrientedBoxNode,
+ * TestPointInsideConvexFaceRegion, TestSegmentVsCapsuleNode,
+ * TestSegmentVsFaceNode, and 2 more), each of which previously
  * carried its own separate untyped `extern void BuildNodeWorldToLocalMtx(void*, void*);`
  * - now consolidated onto this one real header.
  *

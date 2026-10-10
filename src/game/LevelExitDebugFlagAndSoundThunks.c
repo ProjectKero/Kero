@@ -22,7 +22,7 @@ s32 ForwardSwappedToInvokeSoundFnWithCriticalSection(s32 arg0, s32 argA, s32 arg
  *
  * Retail-contiguous sibling of ForwardToSetDebugFlagByte0x4 above: transparent
  * void(void) forwarder to ForwardToSndFXKeyOff
- * (game/ForwardToSndFXKeyOff.c).
+ * (ForwardToSndFXKeyOff).
  */
 BOOL AlsoForwardToSndFXKeyOff(SND_VOICEID vid) {
     return ForwardToSndFXKeyOff(vid);

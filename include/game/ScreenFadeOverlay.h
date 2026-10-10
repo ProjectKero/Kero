@@ -8,7 +8,7 @@
  * own `kind` parameter. VISUAL is by far the more common call-site value
  * (drawn every frame by DrawScreenFadeOverlay); TIMER is used where the
  * overlay is reused purely as a non-visual elapsed/duration completion gate
- * (e.g. game/StartBootFinalLoadFade.c, game/PlanetSelectState.c's own
+ * (e.g. StartBootFinalLoadFade, game/PlanetSelectState.c's own
  * comment already names this "kind 2 = non-visual completion" usage). */
 typedef enum ScreenFadeOverlayKind {
     SCREEN_FADE_OVERLAY_KIND_INACTIVE = 0,
@@ -30,7 +30,7 @@ typedef enum ScreenFadeOverlayEasing {
  * game/DolphinRuntimeState.c, .bss, 0xA0 = 160 bytes; was an opaque
  * `u8 g_screenFadeOverlay[0xA0]` byte array, and briefly `g_colorFadeWidget`
  * before that). Used both for its visual role (a fullscreen fade-to/from-
- * color quad, see game/DrawScreenFadeOverlay.c) and, project-wide, as a
+ * color quad, see DrawScreenFadeOverlay) and, project-wide, as a
  * generic non-visual elapsed/duration completion timer ("GrowState" - see
  * game/AdvanceGrowState.c) for unrelated progress gates (e.g. a load-bar
  * fill in game/GameBoot.c). The mechanism is SetScreenFadeOverlayThresholds ->
@@ -47,7 +47,7 @@ typedef enum ScreenFadeOverlayEasing {
  *    (game/KeroNatives_80029FFC.c).
  *  - easingType: a ScreenFadeOverlayEasing curve applied to elapsed/duration
  *    in DrawScreenFadeOverlay; set by SetScreenFadeOverlayEasingType
- *    (game/SetScreenFadeOverlayEasingType.c), reset to 0 by
+ *    (SetScreenFadeOverlayEasingType), reset to 0 by
  *    SetScreenFadeOverlayThresholds.
  *  - unk2: always written as the literal 2 by SetScreenFadeOverlayThresholds;
  *    no confirmed read site found anywhere in the project - real purpose

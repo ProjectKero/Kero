@@ -10,12 +10,12 @@
  * confirmed via disasm (`lwz r4, g_poolNodeListHead@sda21` followed by a
  * SEPARATE `lwz r4, 0x0(r4)`): the global itself holds the ADDRESS of a
  * location whose contents are the real list-head pointer. That location
- * is `g_scene+0x10` (see game/InitScene.c, which sets it
+ * is `g_scene+0x10` (see InitScene, which sets it
  * via SetPoolNodeListHead), making this the head of the intrusive
  * owner/next-sibling/child-head list (own fields at +0/+4/+8) of
  * currently-active, ownerless ("root") Actor objects - the same Actor
  * struct game/ActorTree.c allocates and links via LinkPoolNode below,
- * and game/ReleaseActorPoolNode.c releases; confirmed by ActorTree.c's
+ * and ReleaseActorPoolNode releases; confirmed by ActorTree.c's
  * own comment ("LinkPoolNode... treating initData as an optional owner
  * node") and ReleaseActorPoolNode.c's own comment ("*nodeRef is the
  * actor object itself"). */

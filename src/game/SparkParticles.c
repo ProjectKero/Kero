@@ -424,7 +424,7 @@ static void InitSparkleFlashPool(SparkleGlowPool *glow, Actor *node) {
  * accepted as an honest scheduling tiebreak.
  *
  * If `a`'s own +0x44 float field is `> 0.0f` (the same pooled
- * constant game/StartSparkleFlash.c's own sub-object family uses), subtracts
+ * constant StartSparkleFlash's own sub-object family uses), subtracts
  * `b` from it; if the result is then `<= 0.0f`, sets bit 0x4
  * of `a`'s own +0x18 flags word and clamps +0x44 back to
  * `0.0f`. Always returns 1. Was previously unclaimed; no real
@@ -697,7 +697,7 @@ s32 PullSparkleGlowParticles(void *unused, void *a, f32 t) {
  * @note Match: 100.00% (fuzzy)
  *
  * Same the level's sparkNode "maybe absent" pointer idiom and same +0x70
- * sub-object as game/StartSparkleGlow.c. If present, copies `pos`'s own 3
+ * sub-object as StartSparkleGlow. If present, copies `pos`'s own 3
  * leading words into the sub-object's +0x88/+0x8C/+0x90 fields, stores
  * `farg0` and 2 pooled float constants into its own
  * +0x44/+0x48/+0x4C/+0x68/+0x70 fields, and clears bit 0x4 of its own
@@ -798,7 +798,7 @@ void StopSparkleGlow(void) {
  *
  * Same the level's sparkNode "maybe absent" pointer idiom as the
  * StopSparkleBurst/StartSparkleBurst/StopSparkleGlow/IsSparkleGlowActive cluster
- * (game/StartSparkleBurst.c, game/StopSparkleGlow.c), reading its sub-object from
+ * (StartSparkleBurst, StopSparkleGlow), reading its sub-object from
  * +0x70 (same sub-object StopSparkleGlow.c operates on). If present, copies
  * `actor`'s own 3 leading words (its own +0x38/+0x3C/+0x40 fields) into
  * the sub-object's +0x88/+0x8C/+0x90 fields, stores `farg0` and 3 pooled
@@ -971,7 +971,7 @@ s32 StartSparkleBurst(void *arg0, s32 arg1, f32 farg0) {
  * @note Match: 100% (fuzzy)
  *
  * If the level's sparkNode (a "maybe absent" pointer, same idiom as
- * game/IsSparkleGlowActive.c) is non-NULL, sets bit 0x4 of that pointer's own
+ * IsSparkleGlowActive) is non-NULL, sets bit 0x4 of that pointer's own
  * +0x74's +0x18 field, unless it is already set. Real struct/field
  * names unconfirmed. Address-contiguous with StartSparkleBurst below, fused
  * into this file.

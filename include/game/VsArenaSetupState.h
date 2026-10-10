@@ -8,7 +8,7 @@
 
 /* One entry of the ~197-slot generic animated-value array that starts at
  * VsArenaSetupState+0x11C. This is the SAME struct TickApproachIntegratorWidget already has
- * a confirmed signature for (see game/TickChannelApproachValues.c:
+ * a confirmed signature for (see TickChannelApproachValues:
  * `s32 TickApproachIntegratorWidget(f32 *approach)`, a 4-float current/target/rate/threshold
  * approach-integrator) - independently re-confirmed here via 2 more pieces
  * of evidence: (1) the function's own per-frame "tick everything" loop
@@ -40,7 +40,7 @@ typedef ApproachValue VsArenaWidget;
  * gameplay. This directly corrects an earlier pass's wrongly-guessed
  * "champion/move select screen" framing with a "2-stage category/move
  * picker", which was never seen in the actual game. Landed against exactly
- * ONE function (UpdateVsArenaSetupState, game/UpdateVsArenaSetupState.c)
+ * ONE function (UpdateVsArenaSetupState, UpdateVsArenaSetupState)
  * so far - most of the tail is still raw padding. Field names are generic
  * unkXX offsets where semantics aren't confirmed, following this project's
  * established convention for partially-understood state blobs (see game/
@@ -64,7 +64,7 @@ typedef struct VsArenaSetupState {
                                   * Decremented as the current player picks an item (state 6-9, sub-
                                   * state 0), incremented back if they un-pick it (sub-state 1). */
     u8 bgScrollCounter;   /* 0x54: incremented once per catch-up-frame iteration; drives the
-                            * scrolling-tile background offset in game/UpdateVsArenaState.c's
+                            * scrolling-tile background offset in UpdateVsArenaState's
                             * own draw pass (confirmed there via disasm) */
     u8 unk55;             /* 0x55: main screen state - see UpdateVsArenaSetupState's switch:
                             * 0/1 = ENTRY (controller-vs-COM assignment), 2 = ASSIGN PLAYERS
@@ -74,7 +74,7 @@ typedef struct VsArenaSetupState {
                             * state value), 10 = all done.
                             *
                             * CORRECTED 2026-09-18 (was "transition to gameplay"): case 10's own
-                            * real body (game/UpdateVsArenaSetupState.c) stores
+                            * real body (UpdateVsArenaSetupState) stores
                             * `g_nextGameStateIndex = GAME_STATE_PLANET_SELECT` (14), NOT a
                             * direct-to-gameplay transition and NOT GAME_STATE_HOLE_PREVIEW (19,
                             * this state's own documented "cancel" target from case 0). This is a
@@ -94,7 +94,7 @@ typedef struct VsArenaSetupState {
                             * resolved - flagged as an open lead, not guessed at. No exhaustive
                             * project-wide scan for every other literal-14 store site was performed
                             * this pass (unlike the literal-19/20 scans already documented in
-                            * include/game/UpdateVsSetupWizard.h), so this may not be the only
+                            * UpdateVsSetupWizard), so this may not be the only
                             * other real entry point into state 14. */
     u8 menuInputLocked;   /* 0x56: "menu input locked" flag, recomputed from the held-bits each state */
     s8 charPickTurn;      /* 0x57: which joined-player slot (index into playerPadSlot[]) is

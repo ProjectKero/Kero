@@ -7,7 +7,7 @@
  * One per-player "candidate/result" record inside g_levelTransitionParams'
  * own 4-entry array (see LevelTransitionParams below). 0x24 bytes, real
  * absolute base +0x4 (i.e. `players[0]` is g_levelTransitionParams+0x4) -
- * CONFIRMED via game/ExitVsSetupState.c's own extern comment ("own
+ * CONFIRMED via ExitVsSetupState's own extern comment ("own
  * stride-0x24 per-player array starts at +4") and independently
  * cross-checked via game/SortLevelTransitionPlayers.c's qsort call (`qsort(&params[4],
  * params[2], 0x24, CompareLevelTransitionParamRecords)` with comparator `arg0[3] - arg1[3]`, i.e.
@@ -22,7 +22,7 @@
  * and OpStartChampionOrStrokePlayPreset (game/KeroNatives_8002A358.c)
  * BEFORE a level starts, then overwritten as a per-player RESULT record by
  * ExitLevelState/ExitLevelStateAttractMode/ExitLevelStateStrokePlay/
- * game/ExitVsArenaState.c when a level ENDS, then read back by
+ * ExitVsArenaState when a level ENDS, then read back by
  * game/ScorecardStateInit.c/ScorecardStateUpdate.c/ResultsState.c/
  * ResultsStateExit.c/DrawChampionCourseIntro.c for scoring/display -
  * several fields below are named for their most-confirmed/most-semantic use,
@@ -61,7 +61,7 @@ typedef struct {
     u8 unk9;   /* +0x9 - zeroed alongside `padSlot` at the same reset sites;
                 * no confirmed reader. */
     u8 fieldA; /* +0xA - CONFIRMED written (`holeInfo[0x74]`) by
-                * game/ExitVsArenaState.c; no confirmed reader found. */
+                * ExitVsArenaState; no confirmed reader found. */
     u8 pad0B;  /* +0xB - unconfirmed; no consuming file anywhere in the
                 * project accesses this offset. */
     s32 score; /* +0xC (record-relative), absolute +0x10 for player 0 - THE
@@ -123,9 +123,9 @@ typedef struct {
  * win condition - see include/game/GameState.h's own GAME_STATE_SCORECARD
  * (9) enum comment for the full traced win-condition mechanism. Cleared
  * wholesale (`memset(&g_levelTransitionParams, 0, 0xAC)`) by
- * game/MainLoop.c (boot), game/InitFrontEndState.c,
- * game/InitVsSetupState.c, and both branches of
- * game/AdvanceHolePreviewPendingAction.c.
+ * MainLoop (boot), InitFrontEndState,
+ * InitVsSetupState, and both branches of
+ * AdvanceHolePreviewPendingAction.
  *
  * Every field below is confirmed via a full project-wide audit
  * (2026-09-12) of every file that reads/writes a `g_levelTransitionParams`
@@ -147,7 +147,7 @@ typedef struct {
  *    `g_stateAssetTable`/course-group lookups by
  *    game/ScorecardStateInit.c/game/ResultsStateExit.c (`(courseIndex-8)/4`
  *    special-cased for 28/29). 0xFF is used as a sentinel by
- *    game/RequestCourseSelectTransitionOut.c.
+ *    RequestCourseSelectTransitionOut.
  *  - playerCount: active player count (1-4), read by
  *    game/ScorecardStateInit.c/game/InitResultsState (character slot layout)
  *    and OpSelectLevelTransitionCandidates as a copy-out bound; doubles as
@@ -161,7 +161,7 @@ typedef struct {
  *    Real semantic meaning unconfirmed.
  *  - players: the 4-entry per-player candidate/result record array - see
  *    LevelTransitionPlayerRecord above. Real absolute base +0x4, CONFIRMED
- *    via game/ExitVsSetupState.c's own extern comment.
+ *    via ExitVsSetupState's own extern comment.
  *  - mode0/mode1: a small {icon?,name?} or similar pair, written directly
  *    by OpStartChampionOrStrokePlayPreset/NewGameSetup.c/
  *    ForwardLevelTransitionFields0x94.c (from an actor-event `list[-1]`/
@@ -180,7 +180,7 @@ typedef struct {
  *    game/WorldHubStateInit.c.
  *  - time: per-player s32 time/score copy-out array, written by
  *    ExitLevelState/ExitLevelStateAttractMode (both branches) and
- *    game/ExitVsArenaState.c (indirectly, via the shared
+ *    ExitVsArenaState (indirectly, via the shared
  *    `dest = &players[...]` records - NOT this array; see note below),
  *    read back by game/ResultsState.c (exit reasons 4/5 only, matched by
  *    rank against `players[j].id`).

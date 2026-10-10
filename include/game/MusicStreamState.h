@@ -8,7 +8,7 @@
  * Real per-frame music-stream (background audio) state machine's
  * persistent state blob (real backing storage: game/DolphinRuntimeState.c,
  * .bss, 0x70 bytes; was an opaque `u8 g_musicStreamState[0x70]` byte
- * array). Driven every frame by game/UpdateMusicStreamState.c's own
+ * array). Driven every frame by UpdateMusicStreamState's own
  * jump table over `phase`.
  *
  * Every field below is confirmed via a project-wide audit of every file
@@ -41,7 +41,7 @@
  *    also used directly as a weighting multiplier in case 4's own volume
  *    computation.
  *  - current/target/step: a u16 "ramp toward target" triplet (same idiom
- *    as game/UpdateVsArenaState.c's own tab-highlight fields),
+ *    as UpdateVsArenaState's own tab-highlight fields),
  *    ticked unconditionally once per UpdateMusicStreamState call
  *    before the dispatch switch. Q8 fixed-point (0-0x7F00 range seen at
  *    every confirmed writer). `current` also feeds cases 3/4's own

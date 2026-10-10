@@ -1044,7 +1044,7 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  *
  * GAME_STATE_WORLD_HUB (3)'s substep-2 handler (phase 2).
  * Near-identical shape to this file's own sibling
- * game/UpdateCourseSelectHintMenu.c (substep 1), reached from THAT
+ * UpdateCourseSelectHintMenu (substep 1), reached from THAT
  * substep's own "line 3" choice. One-time phase-entry setup opens a 3-line
  * hint/message box widget via `SetupHelpPopupWidget(8, 0,
  * GetResourceSlot(9))` (kind 8: see game/SetupHelpPopupWidget.c's own
@@ -1058,7 +1058,7 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  * confirmed literal argument, unlike the sibling substep's own
  * coincidentally-live case - see that file's comment); line 1 -> sets
  * `state->pendingTransitionKind = 4` and advances to substep 4
- * (game/UpdateCourseSelectTransitionOut.c); any other line -> stays in
+ * (UpdateCourseSelectTransitionOut); any other line -> stays in
  * this same hint-menu family at substep 1.
  *
  * `g_resolvedCourseHandle` is declared here as its real `u8[0x3C0]` array type (see
@@ -1112,7 +1112,7 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  * @note Match: 100.00% (fuzzy)
  *
  * GAME_STATE_WORLD_HUB (3)'s substep-3 handler (phase 3) -
- * was fn_80046140. Reached from game/UpdateCourseSelectHintMenu.c's
+ * was fn_80046140. Reached from UpdateCourseSelectHintMenu's
  * (substep 1) own "line 2" choice; the 3rd and deepest tier of this
  * hint-menu family. Has its OWN internal `phaseStep` sub-state machine
  * (0/1/2, distinct from the substep-index itself):
@@ -1252,7 +1252,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
  *
  * GAME_STATE_WORLD_HUB (3)'s substep-4 handler (phase 4) -
  * was fn_80045E18. THE REAL TRANSITION-OUT STEP for this screen's own
- * hint-menu family (game/UpdateCourseSelectHintMenu.c and its 2
+ * hint-menu family (UpdateCourseSelectHintMenu and its 2
  * siblings): one-time phase-entry setup starts the shared fade-state struct
  * (`g_fadeState`, same global PlanetSelectState/UpdateFrontEndState/etc
  * all share) via `InitFadeState(g_fadeState, 2, ...)` then
@@ -1269,7 +1269,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
  * each sets `g_nextGameStateIndex` and ORs `g_gameStateFlags`'s real 0x1000
  * "transition pending" bit (see include/game/GameState.h's own writeup).
  * `state->pendingTransitionKind` is only ever confirmed SET to 4 within
- * this hint-menu cluster (by game/UpdateCourseSelectHintSubmenu.c's
+ * this hint-menu cluster (by UpdateCourseSelectHintSubmenu's
  * own "line 1" choice, which not coincidentally also picks substep 4 as
  * the next phase) - the other real values (0/1/2/5) must come from
  * whichever caller/trigger enters this flow in the first place, not found
@@ -1382,7 +1382,7 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
 
 /* Still-unclaimed neighbors - real arities confirmed via this file's own
  * call sites only; none independently decompiled yet. */
-/* applies a slerped quaternion to a render-slot/actor rotation field - called here on the SAME +0x44 3x3-submatrix range game/BuildRotationMatrices.c's RotYToMtx44 and game/UpdateCourseSelectSelection.c's own hand-rebuilt cos/sin matrix both already touch, strongly suggesting a real "QuatToMtx44-and-store" helper */
+/* applies a slerped quaternion to a render-slot/actor rotation field - called here on the SAME +0x44 3x3-submatrix range game/BuildRotationMatrices.c's RotYToMtx44 and UpdateCourseSelectSelection's own hand-rebuilt cos/sin matrix both already touch, strongly suggesting a real "QuatToMtx44-and-store" helper */
 
 /**
  * @note Address: 0x800459BC

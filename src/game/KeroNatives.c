@@ -4438,7 +4438,7 @@ void OpFireActorMovementEvent(KeroFiber *dest, void *stackRaw) {
  * Reached only through g_keroNatives - `dest`/`stack` are
  * the real record/stack pair. Reads `stack[-1]`'s own extra-data
  * buffer (`+0x74`, same field game/AllocExtraBuffer.c manages) and
- * forwards its `+0x7A` byte (the same offset game/SetTargetIdAndFlag.c
+ * forwards its `+0x7A` byte (the same offset SetTargetIdAndFlag
  * writes) into `dest->result`.
  */
 void OpGetActorPose(KeroFiber *dest, void *stackRaw) {

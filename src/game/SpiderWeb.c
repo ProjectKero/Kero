@@ -25,7 +25,7 @@
  * @note Size: 0x314
  * @note Match: 94.77% (fuzzy)
  *
- * game/TickSpiderWeb.c's own state-3 delegate for the "attached
+ * TickSpiderWeb's own state-3 delegate for the "attached
  * projectile" record (`sub`): accumulates `sub->0x20` by `delta`
  * against a fixed 2.0-unit window.
  *

@@ -62,7 +62,7 @@ extern u16 g_pendingStageIndex;
  * by InitPadRumbleChannelTable. */
 extern PadRumbleTable *g_padRumbleChannels;
 
-/* Frame pacing and reset state driven by MainLoop (game/MainLoop.c). */
+/* Frame pacing and reset state driven by MainLoop (MainLoop). */
 extern u32 g_retraceCount;            /* VI retrace counter at the current frame */
 
 extern u32 g_frameStartRetraceCount;  /* retrace count when the frame began */

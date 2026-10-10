@@ -433,7 +433,7 @@ s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
  * RenderPipelineState.h's own documented field), and calls
  * SetTexCoordGenValue(0, 0x1e). Always returns 1. Was previously
  * unclaimed; no real caller found via static analysis. New dedicated
- * file - NOT address-contiguous with game/UpdateRotatingTexMatrix.c despite being
+ * file - NOT address-contiguous with UpdateRotatingTexMatrix despite being
  * nearby: a real, still-unclaimed function (HitBonusBubble, size 0x110)
  * occupies the gap between them.
  */

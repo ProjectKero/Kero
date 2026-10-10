@@ -146,7 +146,7 @@ u16 g_endingSizes1[18][2] = {
  * reads while loading a per-variant g_stateAssetTable entry (index
  * `(blob[0]+0x26)*4`), sets up a g_scene+0xc substructure (same
  * hand-inlined SetVec3 (now a real, landed Vec3 setter - see
- * game/SetVec3.c) call and hand-inlined 3x3-identity-matrix
+ * SetVec3) call and hand-inlined 3x3-identity-matrix
  * float fill this project's newly-landed InitSoundTestState/
  * InitHolePreviewState already establish, plus one extra field at
  * +0x164 and a call to still-undecompiled UpdateSceneViewProjection), sets up the

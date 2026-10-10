@@ -678,7 +678,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
  * counters to 0, re-seeds 0xA4/0xA8 from 0x54/0x58) and dispatches
  * StartKeroFiberAt(g_scene->0x44, arg2->0xF8, arg1, 2) - the same
  * g_scene->0x44 first-argument shape as StartKeroEvent's dispatch calls
- * (see game/StartHitReaction.c), and exactly adjacent to it in.text
+ * (see StartHitReaction), and exactly adjacent to it in.text
  * (0x80134C74..0x80134D70), suggesting a sibling dispatch function - not
  * independently identified. Real struct/field names and arg0/arg1/arg2's true
  * roles unconfirmed; game context (a disc-flinging game) makes a disc
@@ -1061,7 +1061,7 @@ void AddBlizzardMonsterLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angle
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Byte-identical shape to game/SetFrogTeleporterLaunchSpread.c,
+ * Byte-identical shape to SetFrogTeleporterLaunchSpread,
  * offset group +0x80/+0x84/+0x88 instead. Called from
  * game/KeroNatives_8002BCB4.c's OpSetActorSubStateAnglesAt0x80.
  */

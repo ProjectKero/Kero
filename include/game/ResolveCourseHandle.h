@@ -10,7 +10,7 @@
  * pointer, e.g. `g_stateAssetTable + N`) - the previous 0-arg placeholder
  * silently dropped both real arguments (`scene` was still live in
  * r3 "for free" at the sole real call site, and `tableEntry` was a
- * genuine dropped argument, not dead - see game/LoadStateScene.c's own
+ * genuine dropped argument, not dead - see LoadStateScene's own
  * corrected doc comment). */
 s32 ResolveCourseHandle(Scene *scene, char **path);
 

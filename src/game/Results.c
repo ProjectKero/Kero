@@ -294,7 +294,7 @@ static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
  * it already loaded.
  *
  * Finally allocates the 4 per-player `TextBanner*` widgets
- * (`ctx+0x13BC..0x13C8`, see `game/FreeTextBanner.c`'s own
+ * (`ctx+0x13BC..0x13C8`, see `FreeTextBanner`'s own
  * `AllocTextBanner`) and configures the shared fade-state struct
  * (`g_fadeState`) for the results screen's own fade-in.
  *
@@ -710,7 +710,7 @@ void ExitResultsState(void) {
  * via `SetupHelpPopupWidget`/`ReleasePadTriggerPopupRecord` gated on `ctx+0x13E4`'s own flag byte,
  * accumulates elapsed time into each of the (up to 4) per-player
  * `TextBanner*` widgets at `ctx+0x13BC..0x13C8` (see
- * `game/FreeTextBanner.c`'s own `AllocTextBanner`) while
+ * `FreeTextBanner`'s own `AllocTextBanner`) while
  * `IsTextBannerActive`/`IsTextBannerFinished` say that widget is both active and not yet
  * finished, then ticks the results screen's typewriter message box
  * (`ctx+0x13CC`) and its port-0 "newly pressed" input handlers
@@ -1779,7 +1779,7 @@ s32 IsResultsMessageFinished(void) {
  * Fix 3 (2026-09-10): the cleanup call was still a stale K&R-style
  * `fn_800BB074()` extern, called with ZERO arguments - but that
  * function was already identified and landed elsewhere as
- * `FreeRecordHeapBuffers(void *arg0)` (game/FreeRecordHeapBuffers.c),
+ * `FreeRecordHeapBuffers(void *arg0)` (FreeRecordHeapBuffers),
  * which takes the pointer being freed. Retail's real disasm keeps the
  * loaded pointer in r3 (shared between the null-check and the call
  * argument); our stale no-arg call forced the null-check into r0
@@ -1830,7 +1830,7 @@ void CreateResultsWidget(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
  * Same plateau shared by the address-contiguous CreateResultsWidget (game/
  * CreateResultsWidget.c)'s own opening block. If g_resultsScreenContext+0xC holds a
  * record pointer, releases its heap-owned resources via
- * FreeRecordHeapBuffers (game/FreeRecordHeapBuffers.c, formerly
+ * FreeRecordHeapBuffers (FreeRecordHeapBuffers, formerly
  * fn_800BB074, confirmed true 100% - this is its only known caller)
  * and clears that field to NULL. Real struct/field names unconfirmed.
  */

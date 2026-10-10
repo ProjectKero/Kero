@@ -47,13 +47,13 @@
 #include "game/SceneCamera.h"
 
 /* The Bottle Cap gallery screen's own private 0x7C0-byte TexturedRect
- * layout table - see game/DrawBottleCapGalleryPanel.c's own comment (confirmed size,
+ * layout table - see DrawBottleCapGalleryPanel's own comment (confirmed size,
  * confirmed private to these 2 files). */
 
 /* Pointer to the currently-selected-language Bottle Cap gallery table -
- * see game/DrawBottleCapGalleryPanel.c's own comment for the full identification. */
+ * see DrawBottleCapGalleryPanel's own comment for the full identification. */
 
-/* game/DrawBottleCapGalleryPanel.c, the gallery's background/chrome draw pass */
+/* DrawBottleCapGalleryPanel, the gallery's background/chrome draw pass */
 
 #include "game/ScaleMtx44Rows3.h"
 #include "game/ClearDepthSortedDrawList.h"

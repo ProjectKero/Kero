@@ -332,7 +332,7 @@ static inline s32 TestCornersAgainstBounds(Actor *node, Vec *corners, Vec *min, 
 
 /* kCollisionFltMax is read as 2 different roles by 2 different callers in this
  * cluster: TestPointVsActor's own "large 'no hit yet' sentinel"
- * (see game/FindNearestSteppableNodeY.c) and CollectActorsAlongSweep's own "no
+ * (see FindNearestSteppableNodeY) and CollectActorsAlongSweep's own "no
  * candidate yet"/init sentinel (same value AccumulateSweepAgainstFaceRecordList.c
  * writes into its own record's +0xc field; unread by CollectActorsAlongSweep's own body
  * but kept for parity with the shared "record" scratch layout this whole
@@ -478,7 +478,7 @@ Actor *QueryCollisionTreeRange(Actor *node, f32 *boxMin, f32 *boxMax, s32 mask) 
     return result;
 }
 
- /* was fn_801404E0, now landed - see game/TransformPoint.c */
+ /* was fn_801404E0, now landed - see TransformPoint */
 
 /**
  * @note Address: 0x800B76C8
@@ -933,12 +933,12 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
  * @note Match: 96.91% (fuzzy)
  *
  * Tests a segment (`record`'s own cached `self`/`other` positions,
- * `posA`/`posB` - see game/ResolveActorSweepCollision.c's own doc
+ * `posA`/`posB` - see ResolveActorSweepCollision's own doc
  * comment for this shared `record`/`sweep` layout) against `node`'s own
  * capsule shape (a vertical cylinder with 2 flat disk caps at local
  * Y=`extentMax.y` (top) and Y=`extentMin.y` (bottom), radius from the
  * same `g_scene->0x4c` shape table lookup used throughout this
- * cluster). Dispatched from game/TestPointVsActor.c's own
+ * cluster). Dispatched from TestPointVsActor's own
  * type-3 (capsule) case.
  *
  * Builds `node`'s world-to-local matrix (BuildNodeWorldToLocalMtx) and transforms the
@@ -1427,7 +1427,7 @@ done:
  * @note Size: 0x420
  * @note Match: 97.58% (fuzzy)
  *
- * Right after game/ResolveActorSweepCollision.c's own driver. Walks a singly-linked list
+ * Right after ResolveActorSweepCollision's own driver. Walks a singly-linked list
  * of shape nodes (`arg1`, each via its own `+4` "next" field), and for
  * every node whose world AABB overlaps `outList`'s own query box
  * (`outList->0x10/0x14/0x18` min, `outList->0x1c/0x20/0x24` max) AND
@@ -1443,7 +1443,7 @@ done:
  *    Otherwise builds the same 8 corners directly from
  *    `node->0x20.../0x2c...` (min/max) offset by `node->0x38/0x3c/0x40`
  *    (position) with no rotation - confirmed identical corner-ordering
- *    math to game/BuildAabbCorners.c, just inlined without the matrix.
+ *    math to BuildAabbCorners, just inlined without the matrix.
  * 2. Reduces the 8 corners to a min/max box (AccumulateCornerExtents, the
  *    paired-single ps_sel running min/max shared with ResolveNodeAabb), seeded
  *    from `kCollisionFltMax`/`kCollisionNegFltMax`. Skips the node outright if this
@@ -1551,7 +1551,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
 }
 
 /* This cluster's real paired-single delta idiom (same family as
- * game/OpDispatchLevelDataField.c's own ComputeVec4Delta): the x/y
+ * OpDispatchLevelDataField's own ComputeVec4Delta): the x/y
  * pair uses a real W=0 paired psq_l/psq_st (both lanes are real, live
  * data), while the z lane uses W=1 (a single-element load/store, leaving
  * the lane after z untouched rather than reading/writing real memory
@@ -1575,7 +1575,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  * @note Size: 0x40C
  * @note Match: 93.92% (fuzzy)
  *
- * The per-actor collision-resolution driver: queries game/QueryCollisionTreeRange.c's
+ * The per-actor collision-resolution driver: queries QueryCollisionTreeRange's
  * octree ONCE for every node overlapping `self`'s own AABB (`self`'s position
  * @0x38/0x3c/0x40 expanded by its own per-axis extents @0x20/0x24/0x28
  * (min) and @0x2c/0x30/0x34 (max), padded outward by `kCollisionQueryPad`,
@@ -1592,12 +1592,12 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  * position/delta reseed and the `+0x08`/`+0x0c` reset are per-retry:
  *   - `+0x00` = `self` (set once)
  *   - `+0x08` = winner candidate node (NULL until a hit improves) - also
- *     the exact field game/ResolveSweepVsCapsuleNode.c writes as its own `sweep->8`
+ *     the exact field ResolveSweepVsCapsuleNode writes as its own `sweep->8`
  *     "hit node" output when passed this same record as its `sweep` arg;
  *     ALSO doubles as this driver's own retry condition (reset to NULL
  *     each pass, retry while non-NULL after a pass)
  *   - `+0x0c` = running best time-of-impact fraction (seeded from
- *     `kCollisionFltMax`, the sentinel game/FindNearestSteppableNodeY.c also uses) - same
+ *     `kCollisionFltMax`, the sentinel FindNearestSteppableNodeY also uses) - same
  *     dual role, doubling as ResolveSweepVsCapsuleNode.c's own `sweep->0xc`
  *   - `+0x10/0x14/0x18` = cached `other - self` delta, matching
  *     ResolveSweepVsCapsuleNode.c's `sweep->0x10/0x14/0x18` direction field -
@@ -1607,8 +1607,8 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  *     RE-READ every retry pass (it can move between passes via the commit
  *     below) - matching ResolveSweepVsCapsuleNode.c's `sweep->0x28.../
  *     0x34...` prevPos/curPos fields
- *   - `+0xb8/0xc4` = posA/posB, the exact fields game/TestSweepVsFacePlaneAndPolygonWithThreshold.c and
- *     game/TestSweepVsFaceMesh.c read/write
+ *   - `+0xb8/0xc4` = posA/posB, the exact fields TestSweepVsFacePlaneAndPolygonWithThreshold and
+ *     TestSweepVsFaceMesh read/write
  *   - `+0x154/0x158/0x15c` = final contact-point output, copied to
  *     `*other` on commit (feeding the NEXT retry's `+0x34...` reseed)
  *
@@ -1623,23 +1623,23 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  * cluster's other flag/type conventions):
  *   - bit 0x80 set: a face/polygon candidate. Resolves its face-list via
  *     the same `g_scene->0x4c[node->0x14+1]` table-entry trick as
- *     game/TestSweepVsFaceMesh.c, builds `node`'s orientation matrix
+ *     TestSweepVsFaceMesh, builds `node`'s orientation matrix
  *     (BuildNodeWorldToLocalMtx) and transforms `self`'s cached position through it
  *     (TransformPoints) into the record's posA field, then calls
- *     game/TestSweepVsFacePlaneAndPolygonWithThreshold.c once per face record (same variable-length
+ *     TestSweepVsFacePlaneAndPolygonWithThreshold once per face record (same variable-length
  *     iteration idiom as TestSweepVsFaceMesh.c/AccumulateSweepAgainstFaceRecordList.c) - it manages the
  *     shared `+0xc`/`+0x08` fields itself. Any face hit immediately
  *     re-derives `node`'s transform (BuildNodeLocalToWorldMtx), nudges posB by the
  *     just-computed remaining-sweep delta, and writes the new contact
  *     point via TransformPoint.
  *   - the node's low 2 flag bits (a 2-bit type field, same convention as
- *     game/RecomputePoolBounds.c) equal 3: a capsule candidate, dispatched to
- *     game/ResolveSweepVsCapsuleNode.c (passed the whole record as its `sweep` arg, so
+ *     RecomputePoolBounds) equal 3: a capsule candidate, dispatched to
+ *     ResolveSweepVsCapsuleNode (passed the whole record as its `sweep` arg, so
  *     it self-manages `+0x08`/`+0x0c`/`+0x154...` on success). Written
  *     as a switch on the 2-bit type, with the quad/box cases first, as
  *     retail's block order has them.
  *   - otherwise (type 0/1/2): a quad/box candidate, dispatched to
- *     game/ResolveSweepVsQuadFootprint.c with throwaway per-call locals (it has no
+ *     ResolveSweepVsQuadFootprint with throwaway per-call locals (it has no
  *     `sweep`-shaped param to self-manage the shared fields through), so
  *     this driver applies `node`'s own step-up escape (mirroring
  *     ResolveSweepVsCapsuleNode.c's internal one: if `canStepUp` and `node`'s flag bit
@@ -1861,7 +1861,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
  * @note Match: 96.44% (fuzzy)
  *
  * Adjacent to the previously-unclaimed 33-function cluster. Queries
- * game/QueryCollisionTreeRange.c's octree AABB range search around `pos` (a `radius`-
+ * QueryCollisionTreeRange's octree AABB range search around `pos` (a `radius`-
  * sized box, with extra `kSteppableQueryPadY` padding on the Y axis only) against
  * `g_scene`'s own root node (`g_scene->poolNodeListHead`,
  * see include/game/Scene.h) with type
@@ -1869,7 +1869,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
  * its own `+0x1C` field) looking for the node whose Y-axis "value"
  * (`node->0x30 + node->0x3c`) is closest to `pos`'s own Y (`arg1[1]`) -
  * same "same-sign: subtract abs, opposite-sign: add abs" idiom already
- * documented in game/ResolveCircleOverlapXZ.c. Only considers nodes with flag bit
+ * documented in ResolveCircleOverlapXZ. Only considers nodes with flag bit
  * 0x100 set; the 2-bit type field masked from that same flags word
  * (`flags & 3`) is always in [0, 4) by construction, so the `type >= 4`
  * branch retail keeps is dead code (kept here anyway to mirror the real
@@ -2070,12 +2070,12 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
 
 /* already landed as Vec3NormalizeH (game/Vec3NormalizeH.c): normalizes a
  * Vec3 in place, void return - but every caller in this cluster (see also
- * game/OpSpawnActorFromDirectionVector.c) reuses the pre-normalize magnitude retail leaves
+ * OpSpawnActorFromDirectionVector) reuses the pre-normalize magnitude retail leaves
  * sitting in f1 right before the real `blr`, hence the `f32`-returning
  * extern here instead of the real `void` signature. */
 
 /* still undecompiled: 3D distance sqrt(x^2+y^2+z^2) via rsqrte+Newton-
- * Raphson refine, then *lenSq to recover sqrt - see game/ResolveCircleOverlapXZ.c. */
+ * Raphson refine, then *lenSq to recover sqrt - see ResolveCircleOverlapXZ. */
 
 /**
  * @note Address: 0x800B4A04
@@ -2083,10 +2083,10 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
  * @note Match: 97.71% (fuzzy)
  *
  * Per-candidate sweep-vs-capsule collision resolve, one of the 3 shape
- * tests game/ResolveActorSweepCollision.c's driver dispatches into (sibling of
- * game/TestSweepVsFacePlaneAndPolygonWithThreshold.c's face/polygon test and game/ResolveSweepVsQuadFootprint.c). `self`
- * is the same octree/shape "node" struct family as game/FindNearestSteppableNodeY.c/
- * game/QueryCollisionTreeRange.c (flags @0x10, shapeIndex @0x14, heightBot @0x24,
+ * tests ResolveActorSweepCollision's driver dispatches into (sibling of
+ * TestSweepVsFacePlaneAndPolygonWithThreshold's face/polygon test and ResolveSweepVsQuadFootprint). `self`
+ * is the same octree/shape "node" struct family as FindNearestSteppableNodeY/
+ * QueryCollisionTreeRange (flags @0x10, shapeIndex @0x14, heightBot @0x24,
  * heightTop @0x30, position Vec3 @0x38/0x3c/0x40); `other` is the moving
  * actor's own sweep record (facing/velocity direction Vec3 @0x10/0x14/
  * 0x18, running best-time-of-impact accumulator @0xc, "which node hit"
@@ -2117,7 +2117,7 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
  *    returns 0 (a "step up instead of colliding" escape).
  * 4. Otherwise, takes the Y-flattened direction `delta0`, normalizes it
  *    (NormalizeVec3 doubles as the pre-normalize magnitude, see
- *    game/OpSpawnActorFromDirectionVector.c), rejects the offset from
+ *    OpSpawnActorFromDirectionVector), rejects the offset from
  *    `other`'s previous position to `self` against it to get the
  *    perpendicular distance, and solves the swept-circle half-chord against
  *    `shape->radius + threshold`. The along-track coordinate for the chord
@@ -2597,7 +2597,7 @@ s32 TestSweepVsFacePlaneAndPolygonAlt(SweepQueryContext *ctx, u16 *face, Vec *ve
     return 0;
 }
 
-/* game/TestSweepVsFacePlaneAndPolygonAlt.c, now decompiled - note its own 2nd/4th params are
+/* TestSweepVsFacePlaneAndPolygonAlt, now decompiled - note its own 2nd/4th params are
  * the face index list and face normal respectively, i.e. `face`/`faceNormal`
  * play SWAPPED roles here versus AccumulateSweepAgainstFaceRecordList.c's call into TestSweepVsFacePlaneAndPolygon. */
 
@@ -2606,7 +2606,7 @@ s32 TestSweepVsFacePlaneAndPolygonAlt(SweepQueryContext *ctx, u16 *face, Vec *ve
  * @note Size: 0x108
  * @note Match: 100% (fuzzy)
  *
- * Sibling of game/AccumulateSweepAgainstFaceRecordList.c - same walk over
+ * Sibling of AccumulateSweepAgainstFaceRecordList - same walk over
  * a collision face mesh's normals and length-prefixed face index lists,
  * but calls TestSweepVsFacePlaneAndPolygonAlt per face instead of
  * TestSweepVsFacePlaneAndPolygon, and returns as soon as any face matches (no

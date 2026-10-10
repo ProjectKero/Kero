@@ -6,7 +6,7 @@
 
 /* Shared struct for the subset of the above fields that are BOTH confirmed
  * AND touched by more than one call site with a single, unambiguous
- * meaning - deliberately NOT the same type as game/InitSoundEngineState.c's
+ * meaning - deliberately NOT the same type as InitSoundEngineState's
  * own local SaveSlotInitFields (that file's own top comment explains why:
  * this struct didn't exist yet when it was written, and that file is
  * already a delicate byte-exact match not worth touching just to switch
@@ -122,7 +122,7 @@ typedef struct SaveSlotData {
     s64 hintSeen; /* +0xB8 - one bit per hint/tutorial line already shown;
                     * see game/SetupHelpPopupWidget.c. */
     u64 fuvObjectsShown; /* +0xC0 - one bit per FUV object; see
-                           * game/UpdateCourseSelectHintCategoryBrowser.c's
+                           * UpdateCourseSelectHintCategoryBrowser's
                            * ToggleFuvObject. */
     u8 controllerType; /* +0xC8 - see include/game/GameSettings.h. */
     u8 pendingUnlocks[0x27]; /* +0xC9 - unlock ids (0 ends the list) the world hub
@@ -160,12 +160,12 @@ typedef struct SaveDataBuffer {
 /* The active save slot: this pointer is
  * `&g_saveDataBuffer + N*0x100 + 0x18` (N = the selected Memory Card save
  * slot, 0-3; defaults to slot 0 at boot before any slot is explicitly
- * picked) - see game/InitSoundEngineState.c's own InitSoundEngineState
+ * picked) - see InitSoundEngineState's own InitSoundEngineState
  * (initial slot-0 point-and-seed) and game/sweep/sweep_8009C48C.c's
  * SaveSlotPhasePickSlot (the real Memory Card slot-picker handler, which repoints
  * this at whichever of the 4 slots the player selects and both creates a
  * fresh slot record or reuses an existing one). g_saveDataBuffer itself
- * (see game/InitSoundEngineState.c's own extern comment) is the real
+ * (see InitSoundEngineState's own extern comment) is the real
  * 0x418-byte "4-slot save-data buffer" - a 0x18-byte shared header (RNG
  * seed state, active language, per-slot valid-bitmask, selected-slot
  * index) followed by 4 of these 0x100-byte per-slot records - and is
@@ -228,7 +228,7 @@ typedef struct SaveDataBuffer {
  *     comment; seeded to 0x7D0 (2000) at fresh-slot creation.
  *   +0x78 (now a named field, `playSeconds` below): s32 "seconds played"
  *     counter, ticked once per real second while a second global alias
- *     (g_playTimeSaveSlot, see game/MainLoop.c's own extern comment) is non-NULL.
+ *     (g_playTimeSaveSlot, see MainLoop's own extern comment) is non-NULL.
  *     CONFIRMED as the real source of the save-slot-select screen's own
  *     "Play Time" HH:MM readout by game/SaveSlotSelectDraw.c's
  *     DrawSaveSlotBox (`playSeconds/3600` hours : `(playSeconds/60)%60`
@@ -267,7 +267,7 @@ typedef struct SaveDataBuffer {
  *     s16 duration, e.g. 0x3E8/0x1F4/0x12C ms) alongside the +0x70 money
  *     total - i.e. these drive an animated count-up UI widget, the same
  *     family as the money readout, not a plain static label.
- *   - game/DrawShopGlowPanelsAndReadouts.c renders them as 3 independent right-aligned
+ *   - DrawShopGlowPanelsAndReadouts renders them as 3 independent right-aligned
  *     2-digit decimal numbers (confirming they really are numeric counts,
  *     not just flags - the money readout uses the exact same digit-icon
  *     mechanism).
@@ -294,7 +294,7 @@ typedef struct SaveDataBuffer {
  * Tested by game/KeroNatives_80026A30.c's
  * OpTestBottleCapUnlocked (g_keroNatives entry 429) and the
  * real Bottle Cap gallery screen itself (game/BottleCapState.c's
- * InitBottleCapState + game/DrawBottleCapGalleryPanel.c, landed
+ * InitBottleCapState + DrawBottleCapGalleryPanel, landed
  * 2026-09-05 as a NonMatching first-cut); set by that
  * same file's OpUnlockBottleCap (entry 427, the real
  * game-wide "unlock cap N" trigger - purely dispatch-table/actor-event-

@@ -18,7 +18,7 @@ void UpdateShopMenuGrid(struct ShopState *shop, s32 frames);
  * from UpdateShopState (game/ShopStateUpdate.c) as `DrawShopGlowPanelsAndReadouts(ctx)`
  * where `ctx` is the SAME shop state block (g_shopState) that function
  * and game/ShopMenuGrid.c's UpdateShopMenuGrid both already use - see
- * game/DrawShopGlowPanelsAndReadouts.c's own top comment for the full structural writeup
+ * DrawShopGlowPanelsAndReadouts's own top comment for the full structural writeup
  * (background pattern + 2 highlight-glow panels + 2 numeric HUD
  * readouts). Left as `DrawShopGlowPanelsAndReadouts` rather than a real name: the function
  * bundles several distinct-looking UI pieces and no single confident name

@@ -11,7 +11,7 @@
  *
  * Inverts the quaternion `q` in place and returns it: the sum of squares of
  * its 4 components (1 if that is exactly 0, the same divide-by-zero guard as
- * game/ComputeNormalizedDelta.c) divides the conjugate: x, y and z are scaled
+ * ComputeNormalizedDelta) divides the conjugate: x, y and z are scaled
  * by `-1 / norm` and w by `1 / norm`. No
  * sqrt, so it inverts a quaternion of any length, not just a unit one.
  * ComputeQuatSplineTangents calls it.

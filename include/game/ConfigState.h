@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* Real 0x18-byte config-state blob (`g_configState`), confirmed field-by-
- * field via disasm across game/CompareConfigStateWords.c/
+ * field via disasm across CompareConfigStateWords/
  * GetConfigStateWord0x4.c/SetConfigStateWord.c/DrawLevelTickQuad.c/
  * ResetConfigState.c. `threshold`/`baseline` are compared `>=` by
  * CompareConfigStateWords when `active` is nonzero; `flags`' own bits
@@ -27,7 +27,7 @@ extern s8 g_configStateIndex;
 
 void ResetConfigThreshold(s32 value);
 
-/* Real body (src/game/SetConfigStateWord.c) never reads its argument, but
+/* Real body (SetConfigStateWord) never reads its argument, but
  * the real caller (game/KeroNatives_8002AD5C.c's
  * OpGetConfigStateWord, part of the batch-mined
  * ForwardValueToDestField0x10_N cluster's own documented "1-arg
@@ -36,7 +36,7 @@ void ResetConfigThreshold(s32 value);
  * ResetConfigStateByte just below. */
 s32 GetConfigStateWord(s32 arg);
 
-/* Real body (src/game/SetConfigStateWord.c) never reads its argument -
+/* Real body (SetConfigStateWord) never reads its argument -
  * confirmed via disasm ("No argument used"). Declared with a real s32
  * parameter anyway, not void(void): both real callers (game/
  * KeroNatives_8002AD5C.c, game/
@@ -54,12 +54,12 @@ void SetConfigStateWord(s32 unused, s32 value);
  * before the call: a dead-but-real parameter, as in SetConfigStateWord. */
 s32 CompareConfigStateWords(s32 arg);
 
-/* Real body (src/game/GetConfigStateWord0x4.c) never reads its argument,
+/* Real body (GetConfigStateWord0x4) never reads its argument,
  * but both real callers (game/KeroNatives_8002AD5C.c, part of
  * the batch-mined ForwardValueToDestField0x10_N cluster's own
  * documented "1-arg getter" shape) are disasm-confirmed to set up a real
  * r3 argument before the `bl` - same "dead-but-real parameter" pattern as
- * ResetConfigStateByte (game/SetConfigStateWord.h) and
+ * ResetConfigStateByte (SetConfigStateWord) and
  * ApplyActorInitValue35 elsewhere in this project. */
 s32 GetConfigStateWord0x4(s32 arg);
 

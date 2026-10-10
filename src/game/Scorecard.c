@@ -169,7 +169,7 @@ ScorecardContext *g_scorecardContext;
 
 
 
-/* game/SetTevPresetA.c, no header export yet */
+/* SetTevPresetA, no header export yet */
 /* one of this state's own not-yet-decompiled per-tab draw helpers */
 /* one of this state's own not-yet-decompiled per-tab draw helpers */
 

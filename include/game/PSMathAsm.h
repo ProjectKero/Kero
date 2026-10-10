@@ -3,9 +3,9 @@
 
 /*
  * Shared paired-single "horizontal dot-fold" idiom, hand-transcribed at
- * several call sites from real Gekko disasm: game/TestSweepVsFacePlaneAndPolygonWithThreshold.c (dotA/dotB, each
- * preceded by its own 2 ps_sub deltas), game/SegmentHitsPlane.c
- * (dotA/dotB, direct dot of 2 already-loaded PS vectors), game/TestSphereVsOrientedBoxNode.c
+ * several call sites from real Gekko disasm: TestSweepVsFacePlaneAndPolygonWithThreshold (dotA/dotB, each
+ * preceded by its own 2 ps_sub deltas), SegmentHitsPlane
+ * (dotA/dotB, direct dot of 2 already-loaded PS vectors), TestSphereVsOrientedBoxNode
  * (direct dot). All 5 call sites share this exact 3-instruction tail:
  *   mul_r  = mul_a * mul_b
  *   madd_r = madd_a * madd_b + mul_r
@@ -37,8 +37,8 @@
  * once the math sits behind an actual call boundary (confirmed empirically -
  * 102 raw instruction-word diffs appeared even though the total diff count
  * coincidentally stayed flat; reverted, see commit a33d0d0 and the doc
- * comments it left on game/TestSweepVsFacePlaneAndPolygonWithThreshold.c/game/FrontEnd.c/
- * game/DrawText.c). A preprocessor macro has no call boundary at all - it's
+ * comments it left on TestSweepVsFacePlaneAndPolygonWithThreshold/game/FrontEnd.c/
+ * DrawText). A preprocessor macro has no call boundary at all - it's
  * pure textual substitution before the compiler ever runs, so the compiler
  * sees exactly the same token stream as hand-copied asm text, which is why
  * this is safe where that wasn't.

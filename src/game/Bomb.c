@@ -31,7 +31,7 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *ex
  * @note Match: 100.00% (fuzzy)
  *
  * Subtype-0x1D init. Allocates the extra-data substruct also used by
- * this file's own siblings (game/ClearActorExtraDataFlag0x2At0x22.c's
+ * this file's own siblings (ClearActorExtraDataFlag0x2At0x22's
  * ClearActorExtraDataFlag0x2At0x22/RestoreActorScaleAndFlags - same +0x20/+0x22/
  * +0x24/+0x28/+0x30-0x38 fields, confirmed by that file's own reset
  * logic being this function's exact inverse): sets +0x40 to `b`, clears
@@ -238,7 +238,7 @@ void TickBomb(Scene *scene, Actor *actor) {
  * @note Match: 100% (fuzzy)
  *
  * `ctx` is a real `Actor *` (game/Actor.h). Plausible counterpart to
- * EatFly (game/EatFly.c): same extra-data
+ * EatFly (EatFly): same extra-data
  * sub-struct, same g_scene->{0x44,0x48} access shape, and the same
  * StartKeroEvent(g_scene->0x44, ctx->unk18, ctx, N) dispatch (N=1 here vs
  * Finish's N=2), suggesting a Start/Finish event pair. Field offsets touched

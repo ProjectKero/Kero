@@ -465,8 +465,8 @@ void SetFrogTeleporterLaunch(Actor *actor, f32 speed, f32 angle) {
  * pitch (degrees->radians), a value stored verbatim, and yaw
  * (degrees->radians). Called from
  * game/ForwardIntThreeFloats1.c's OpSetFrogTeleporterLaunchSpread, one of 4
- * byte-identical-shape target functions (see game/SetTinyTeeLaunchSpread.c,
- * game/SetActorSubStateAnglesAt0x44.c, game/SetActorSubStateAnglesAt0x80.c
+ * byte-identical-shape target functions (see SetTinyTeeLaunchSpread,
+ * SetActorSubStateAnglesAt0x44, SetActorSubStateAnglesAt0x80
  * for the others). Real struct/field names unconfirmed.
  */
 void SetFrogTeleporterLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
@@ -525,7 +525,7 @@ void SetFrogTeleporterTextures(Actor *actor, Actor *owner, s32 *textureSlots) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a small contiguous getter/setter cluster (see
- * game/SetChainedFieldFlag.c's siblings 2/3 and the paired
+ * SetChainedFieldFlag's siblings 2/3 and the paired
  * IsChainedFieldClear/2/3); walks ctx+8 then that+0x68 to reach a
  * sub-object and, if found, ORs bit 0x4 into its +0x18 u16 flags field.
  * Always returns 0. No direct bl callers found - likely
@@ -553,7 +553,7 @@ s32 SetChainedFieldFlag3(void *ctx) {
  *
  * Implements `return field(ctx->8->0x68, +0x38) == 0;` (compiled via a
  * cntlzw/srwi bool-from-zero idiom). Part of a small contiguous getter/setter
- * cluster (see game/IsChainedFieldClear.c's siblings 2/3 and the paired
+ * cluster (see IsChainedFieldClear's siblings 2/3 and the paired
  * SetChainedFieldFlag/2/3); walks ctx+8 then that+0x68 to reach a
  * sub-object, returning TRUE (and TRUE if either pointer is NULL) when its
  * +0x38 flag word is all-clear.
@@ -579,7 +579,7 @@ s32 IsChainedFieldClear3(void *ctx) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a small contiguous getter/setter cluster (see
- * game/SetChainedFieldFlag.c's siblings 2/3 and the paired
+ * SetChainedFieldFlag's siblings 2/3 and the paired
  * IsChainedFieldClear/2/3); walks ctx+8 then that+0x68 to reach a
  * sub-object and, if found, ORs bit 0x4 into its +0x18 u16 flags field.
  * Always returns 0. No direct bl callers found - likely
@@ -607,7 +607,7 @@ s32 SetChainedFieldFlag2(void *ctx) {
  *
  * Implements `return field(ctx->8->0x68, +0x38) == 0;` (compiled via a
  * cntlzw/srwi bool-from-zero idiom). Part of a small contiguous getter/setter
- * cluster (see game/IsChainedFieldClear.c's siblings 2/3 and the paired
+ * cluster (see IsChainedFieldClear's siblings 2/3 and the paired
  * SetChainedFieldFlag/2/3); walks ctx+8 then that+0x68 to reach a
  * sub-object, returning TRUE (and TRUE if either pointer is NULL) when its
  * +0x38 flag word is all-clear.
@@ -633,7 +633,7 @@ s32 IsChainedFieldClear2(void *ctx) {
  * @note Match: 100% (fuzzy)
  *
  * Part of a small contiguous getter/setter cluster (see
- * game/SetChainedFieldFlag.c's siblings 2/3 and the paired
+ * SetChainedFieldFlag's siblings 2/3 and the paired
  * IsChainedFieldClear/2/3); walks ctx+8 then that+0x68 to reach a
  * sub-object and, if found, ORs bit 0x4 into its +0x18 u16 flags field.
  * Always returns 0. No direct bl callers found - likely
@@ -661,7 +661,7 @@ s32 SetChainedFieldFlag(void *ctx) {
  *
  * Implements `return field(ctx->8->0x68, +0x38) == 0;` (compiled via a
  * cntlzw/srwi bool-from-zero idiom). Part of a small contiguous getter/setter
- * cluster (see game/IsChainedFieldClear.c's siblings 2/3 and the paired
+ * cluster (see IsChainedFieldClear's siblings 2/3 and the paired
  * SetChainedFieldFlag/2/3); walks ctx+8 then that+0x68 to reach a
  * sub-object, returning TRUE (and TRUE if either pointer is NULL) when its
  * +0x38 flag word is all-clear.

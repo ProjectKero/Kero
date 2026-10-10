@@ -29,7 +29,7 @@
  * wizard keyed off a single state byte at +0x30.
  *
  * DrawVsSetupWizard (was fn_8007D718, size 0x1234, see its own file
- * game/DrawVsSetupWizard.c) is called right after with the same wizard
+ * DrawVsSetupWizard) is called right after with the same wizard
  * record - CONFIRMED to be this wizard's drawing half (same "per-mode
  * function called only while frame update isn't suspended" shape as
  * UpdatePicwickState's own 2nd call). Every one of its ~8 screen panels is

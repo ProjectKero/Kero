@@ -26,8 +26,8 @@
 #include "game/SceneLight.h"
 
 /* The global scene singleton (`g_scene`, allocated once by
- * game/InitScene.c and torn down/reset by
- * game/ResetScene.c - both files' own ground-truth-disasm
+ * InitScene and torn down/reset by
+ * ResetScene - both files' own ground-truth-disasm
  * comments are this struct's primary evidence source, cross-checked
  * against every one of the 160+ other src/game/ files that touch this
  * global via a raw offset cast). Total size 0xEF0 bytes, confirmed
@@ -47,7 +47,7 @@
  * (double-indirection via the separate g_poolNodeListHead global) proves
  * +0x10 is really the intrusive owner/next-sibling/child-head Actor list
  * root (the same list game/ActorTree.c links new actors onto and
- * game/ReleaseActorPoolNode.c unlinks them from) - PoolNodeList.h's
+ * ReleaseActorPoolNode unlinks them from) - PoolNodeList.h's
  * comment is the most disasm-grounded source and wins. Kept as
  * `poolNodeListHead` below; every call site that merely PASSES this
  * pointer onward to a collision-tree-shaped API is doing so because the
@@ -216,18 +216,18 @@ typedef struct ShapeTable {
 typedef struct Scene {
     f32 elapsedTime;  /* +0x00: frame deltas accumulated by TickChampionSceneFrame */
     f32 frameDt;      /* +0x04: this frame's delta, set by TickChampionSceneFrame */
-    /* +0x08: confirmed scalar (u32-width) - game/LoadStateScene.c (the
+    /* +0x08: confirmed scalar (u32-width) - LoadStateScene (the
      * per-course/state actor-data loader) sets it from
-     * g_resolvedCourseHandle's own field6C; game/UpdateBottleCapGallery.c
+     * g_resolvedCourseHandle's own field6C; UpdateBottleCapGallery
      * reads it back, passing it straight through as
      * SetRenderOption(RENDER_OPTION_0x8B, ...)'s value; zeroed by
-     * game/ResetScene.c's own teardown. Real purpose beyond
+     * ResetScene's own teardown. Real purpose beyond
      * that unconfirmed. */
     u32 field0x08;
     /* +0x0C: pointer to the "currently active" render/UI widget - both
      * InitScene and ResetScene point this at
      * `&views[0]` (self-referential, `am+0x70`) as part of setup/reset;
-     * game/UpdateBottleCapGallery.c reads it back as its own
+     * UpdateBottleCapGallery reads it back as its own
      * "focusActor" for camera-relative math. Same pointer, two different
      * callers' own naming - kept neutral here. */
     SceneView *activeView;
@@ -235,20 +235,20 @@ typedef struct Scene {
      * list (fields +0/+4/+8 on each linked Actor) - see this header's own
      * top comment for the resolved +0x10 naming conflict. Confirmed via
      * include/game/PoolNodeList.h (the authoritative source, double
-     * indirection via g_poolNodeListHead), game/InitScene.c
+     * indirection via g_poolNodeListHead), InitScene
      * (registers this field's ADDRESS as the pool-node list head via
      * SetPoolNodeListHead), and every LinkPoolNode(g_scene->
      * poolNodeListHead, actor) call site (e.g.
-     * game/AllocActorFromKey.c). */
+     * AllocActorFromKey). */
     struct Actor *poolNodeListHead;
     /* +0x14: head of a THIRD, DISTINCT `Actor *` linked list (own
      * `next`/`flags`/`shapeIndex`/`extentMin`/`extentMax`/`pos` fields all
      * confirmed via full instruction cross-check), separate from field0x18
-     * below - walked by both game/FindSurfacesAboveAndBelow.c (landed 2026-09-17, once
-     * field0x18's own list is exhausted) and game/FindFirstGroundHit.c (a
+     * below - walked by both FindSurfacesAboveAndBelow (landed 2026-09-17, once
+     * field0x18's own list is exhausted) and FindFirstGroundHit (a
      * point-vs-footprint/height-band classifier). An earlier pass had
      * mistyped this as a plain `s32 field0x14`; its only other real use,
-     * game/LoadStateScene.c's own per-course/state loader, just zeroes it
+     * LoadStateScene's own per-course/state loader, just zeroes it
      * alongside field0x18/spawnQueueBHead/spawnQueueAHead at load time
      * (harmless for a null pointer either way), so the scalar-vs-pointer
      * distinction never showed up there. Real purpose of the node LIST
@@ -258,7 +258,7 @@ typedef struct Scene {
     /* +0x18: head of a second `Actor *` list: DetachFlaggedSceneNodes
      * (game/Scene.c) moves flag-0x8 nodes here and flag-0x800 nodes onto
      * field0x14. Read by FindLowestNodeBottom and FindSurfacesAboveAndBelow; zeroed by
-     * game/LoadStateScene.c at course load. */
+     * LoadStateScene at course load. */
     Actor *field0x18;
     /* +0x1C: the course's collision mesh octree, passed to
      * FindNearestNodeAndStoreResult/PushSphereOutOfOctree/FindNearestNodeAndCacheResult/SetGqr6AndCullOctree.
@@ -270,11 +270,11 @@ typedef struct Scene {
      * game/KeroNatives_80028B24.c's OpQueueActorSpawnB).
      * DISTINCT from spawnQueueAHead below (same push shape, different
      * offset/queue). Released (FreeType3ActorExtraDataResources) and zeroed by
-     * game/ResetScene.c. */
+     * ResetScene. */
     void *spawnQueueBHead;
     /* +0x24: singly-linked spawn-queue list head ("A") - see
      * OpQueueActorSpawnA in the same file as spawnQueueBHead above.
-     * Released (FreeType3ActorExtraDataResources) and zeroed by game/ResetScene.c. */
+     * Released (FreeType3ActorExtraDataResources) and zeroed by ResetScene. */
     void *spawnQueueAHead;
     /* +0x28: the current player's actor while the player-state update runs
      * (LevelStateUpdate and siblings set and clear it). DrawChampionSceneFrame
@@ -286,7 +286,7 @@ typedef struct Scene {
      * itself as `((void**)(g_scene+0x2c))[slot] = actor`, storing
      * directly into the struct rather than through a pointed-to array).
      * Only index [0] is independently confirmed read back (as "pool" in
-     * game/UpdateGroundProbeMovementState.c, whose own +0x8 field is a real float constant
+     * UpdateGroundProbeMovementState, whose own +0x8 field is a real float constant
      * per GetActorWorldBounds's "g_scene->+0x2C->+0x8"
      * comment - i.e. 2 pointer-hops: this field's slot [0], then that
      * pointee's own +0x8). Real element count N unconfirmed - modeled
@@ -299,14 +299,14 @@ typedef struct Scene {
     SkyDome *skyDome; /* +0x40: game/SkyDome.c; created by InitScene */
     KeroVM *vm;                  /* +0x44: the scene's script machine, with 4 fibers (InitScene) */
     /* +0x48: the global actor pool array - 0x400 slots, 0x80-byte stride
-     * (AllocCounted128ByteArray(0x400) in game/InitScene.c,
+     * (AllocCounted128ByteArray(0x400) in InitScene,
      * released via ReleaseAllPoolNodesInArray in
-     * game/ResetScene.c). game/ActorTree.c/
+     * ResetScene). game/ActorTree.c/
      * game/AllocActorSlot.c pull slots from this exact array. */
     ActorPool *actorPool;
     /* +0x4C: allocated via AllocCountedWordArray(0x200) in
-     * game/InitScene.c, released via ResetShapeTable in
-     * game/ResetScene.c. */
+     * InitScene, released via ResetShapeTable in
+     * ResetScene. */
     ShapeTable *shapeTable;
     /* +0x50: the scene's texture bindings (see SetTexBindingCacheBase) */
     struct TexBindingCache *texBindingCache;
@@ -317,21 +317,21 @@ typedef struct Scene {
     SceneLightTable *lights;
     struct DepthSortedDrawList *drawStream; /* +0x5C: the depth-sorted draw list each view draws from */
     /* +0x60: the render-slot-by-key lookup table - AllocCounted48ByteArray(0x80)
-     * in game/InitScene.c, released via ResetRenderSlotLookupTable in
-     * game/ResetScene.c. Looked up via LookupRenderSlotKeyRecordFast/
-     * LookupRenderSlotKeyRecordSlow/InsertRenderSlotKeyRecordFast/InsertRenderSlotKeyRecordSlow in game/AllocActorFromKey.c. */
+     * in InitScene, released via ResetRenderSlotLookupTable in
+     * ResetScene. Looked up via LookupRenderSlotKeyRecordFast/
+     * LookupRenderSlotKeyRecordSlow/InsertRenderSlotKeyRecordFast/InsertRenderSlotKeyRecordSlow in AllocActorFromKey. */
     RenderSlotKeyTable *renderSlotLookupTable;
     ActorMarkerQueue *markerQueue;   /* +0x64 */
     /* +0x68 / +0x6C: both lazily-allocated pointers, freed via
      * Z_Free (each only if non-NULL, then nulled) by
-     * game/ResetScene.c's own teardown step 4. No allocation
-     * site found in game/InitScene.c itself (both still NULL right
+     * ResetScene's own teardown step 4. No allocation
+     * site found in InitScene itself (both still NULL right
      * after the initial memset) - genuinely set somewhere else,
      * unconfirmed. */
     void *field0x68;
     void *field0x6C;
     /* +0x70: 4 copies of the default full-viewport render/UI widget - one
-     * per player slot (see game/InitScene.c's own comment: "almost
+     * per player slot (see InitScene's own comment: "almost
      * certainly one such widget per player slot in this 4-player game").
      * `activeView` above normally points at `&views[0]`. */
     SceneView views[4];
@@ -341,7 +341,7 @@ typedef struct Scene {
  * include/game/GameState.h's own inline global declarations) so every
  * .c file that includes this header gets it for free, rather than each
  * repeating its own local `extern Scene *g_scene;`. Set
- * once by game/MainLoop.c (`g_scene = InitScene();`). */
+ * once by MainLoop (`g_scene = InitScene();`). */
 extern Scene *g_scene;
 
 f32 FindLowestNodeBottom(void);

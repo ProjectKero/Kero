@@ -48,7 +48,7 @@
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
 
 /* The 32 movie file names ("movie/01_en.thp", ...), defined in
- * game/sweep_data/sweep_data_80167448.c. game/GetGlobalStateField.c's
+ * game/sweep_data/sweep_data_80167448.c. GetGlobalStateField's
  * PlayWorldHubMovie indexes it by a caller-supplied movie number; here the
  * index comes from state->pendingAction (0 for "no course cleared yet",
  * 0x12 for "tutorial not yet done"). The same index picks the subtitles. */
@@ -111,7 +111,7 @@ TexturedRect g_holePreviewMapRects[18] = {
  * atlases, sets a computed float into its own +0x1c field, forces
  * synchronous DVD reads (SetDvdReadMode(1)/LoadStateScene(g_scene,
  * g_stateAssetTable+0xC8, 0, 0)/SetSyncDvdRead - same shared
- * per-state-entry DVD-load pattern game/InitVsArenaState.c's own
+ * per-state-entry DVD-load pattern InitVsArenaState's own
  * comment already documents), sets up the shared g_screenFadeOverlay
  * fade-in (same SetScreenFadeOverlayThresholds kind=1
  * {0,0,0,1}->{0,0,0,0} pattern as the newly-landed
@@ -185,7 +185,7 @@ void ExitHolePreviewState(void) {
  *
  * GAME_STATE_HOLE_PREVIEW (19)'s "mode panel" content draw - was
  * fn_800C64B8. Called every normal-path frame by
- * UpdateHolePreviewState (game/UpdateHolePreviewState.c) once
+ * UpdateHolePreviewState (UpdateHolePreviewState) once
  * frame updates aren't suspended.
  *
  * Draws (in order): the active player's own render-slot portrait texture
@@ -414,7 +414,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  * @note Match: 100.00% (fuzzy)
  *
  * AdvanceHolePreviewPendingAction - the "not ready yet" one-shot deferred-action
- * state machine UpdateHolePreviewState (game/UpdateHolePreviewState.c)
+ * state machine UpdateHolePreviewState (UpdateHolePreviewState)
  * runs once per catch-up tick while state->pendingAction is nonzero,
  * instead of the normal per-frame draw path.
  *
@@ -440,7 +440,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  *     try yet); any other value (==2, "tutorial not yet done") instead
  *     sets the save slot's tutorial-completed bit (g_currentSaveSlot's
  *     own +0x42 & 0x40 - see include/game/SaveSlotState.h/
- *     game/UpdateHolePreviewLogic.c's own comment) and requests
+ *     UpdateHolePreviewLogic's own comment) and requests
  *     GAME_STATE_WORLD_HUB (3). Advances to phase 3 (done) only once
  *     this teardown actually runs (stays at phase 2 while the movie
  *     plays).

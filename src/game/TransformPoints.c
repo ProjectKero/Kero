@@ -23,7 +23,7 @@
  * project's existing asm-block idiom.
  *
  * Confirmed 3-arg (dst, pt, mtx) signature via every one of its call sites
- * (game/DrawItemListSetup.c, game/TestPointWithinScaledRadiusOfAabb.c, game/TestPointInsideConvexFaceRegion.c,
+ * (game/DrawItemListSetup.c, TestPointWithinScaledRadiusOfAabb, TestPointInsideConvexFaceRegion,
  * game/RenderSlotItems.c - all already landed and declaring this exact
  * signature as an extern). game/LevelStateUpdate.c used to declare a
  * stale local extern `fn_801404E0(f32*,f32*,f32*,f32,f32)` (5 args) for
@@ -78,7 +78,7 @@ void TransformPoint(register void *dst, register void *pt, register void *mtx) {
  *
  * No confirmed callers yet. Part of the same small matrix-transform
  * utility cluster at 0x8014038C-0x80140570 as game/TransformPoints.c/
- * game/TransformAndNormalizeVectors.c/game/TransformPoint.c/
+ * TransformAndNormalizeVectors/game/TransformPoint.c/
  * game/RotatePoint.c. Real name/param types unconfirmed beyond the
  * disasm-confirmed (mtx, dst, src, count) shape.
  *
@@ -206,8 +206,8 @@ void TransformAndNormalizeVectors(register void *mtx, register void *dst, regist
  * (game/MtxRowConcat.c, dolphin/gx/GXTransform.c).
  *
  * Confirmed 4-arg (mtx, dst, src, count) signature via every one of its 6
- * call sites (game/BuildAabbCorners.c, game/TestSweepVsSkinnedMeshEntry.c,
- * game/TestSweepVsStaticMeshEntry.c, game/TestSweepVsFaceMesh.c, game/TestAabbAgainstFrustum.c - the first
+ * call sites (BuildAabbCorners, TestSweepVsSkinnedMeshEntry,
+ * TestSweepVsStaticMeshEntry, TestSweepVsFaceMesh, TestAabbAgainstFrustum - the first
  * 5 all already landed and already declared this exact signature as an
  * extern). A generic "transform N points by a 4x4 matrix" utility reused
  * throughout collision/culling/rendering code - real name unconfirmed.

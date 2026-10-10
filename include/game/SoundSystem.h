@@ -52,7 +52,7 @@ void InitSongBankTable(s32 count);
 
 void SetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs);
 
-/* Real no-op stub - see game/PreloadMusicFile.c's own doc comment for why
+/* Real no-op stub - see PreloadMusicFile's own doc comment for why
  * this is 1-arg despite doing nothing. */
 void PreloadMusicFile(s32 value);
 

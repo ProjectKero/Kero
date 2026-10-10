@@ -58,7 +58,7 @@ s32 g_pickedActorsSettled;
 
 
 /* Real names/values confirmed via direct retail .sdata2 byte reads (same
- * method as game/InitActorCollisionShapeAndLevelExitCallback.c's own
+ * method as InitActorCollisionShapeAndLevelExitCallback's own
  * pooled-constant block). Referencing these instead of bare literals
  * closes the relocation-name gap against retail's own real symbols with
  * no byte/instruction change - see kero-register-tiebreak's
@@ -99,11 +99,11 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * @note Match: 100% (fuzzy)
  *
  * The signature (see
- * include/game/InitActorCollisionShapeAndLevelExitCallback.h and the
+ * InitActorCollisionShapeAndLevelExitCallback and the
  * arity-discrepancy note below): `actor` (r3), `b` (f1), `c` (f2). `actor` is
  * treated as a `Actor *` for its own
  * `flags`/`shapeIndex`/`extentMin`/`extentMax` fields (same convention as
- * game/ResolveActorSweepCollision.c's own `self`), and separately as a
+ * ResolveActorSweepCollision's own `self`), and separately as a
  * generic actor for its `+0x74` extraData pointer / `+0x78` callback slot
  * (same convention as game/InitSpiderweb.c).
  *
@@ -143,7 +143,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * call). No return value used at either real call site.
  *
  * CreateActorRingShapeRecord (0x800854B0, size 0x4D0) is now landed - see
- * game/CreateActorRingShapeRecord.c for its own full writeup (a 0x45C-byte
+ * CreateActorRingShapeRecord for its own full writeup (a 0x45C-byte
  * "shape" record holding a 4-ring/32-point circular fan + a fixed AABB-ish
  * box + this file's own `texId`/`scale` args, appended to
  * g_scene->shapeTable). Its (s32, f32) -> s32 calling convention,
@@ -272,7 +272,7 @@ void LoadPickedActors(s32 firstSlot, s32 count) {
  * LoadPickedActors below (both still unclaimed) - all 3 clearly share this
  * same pool (LoadPickedActors resets it to empty, PlaceActorsAtRandomCandidates randomly draws
  * from it, reading each entry's own extra-data +0x2E field the same way
- * game/IsSpiderwebPicked.c does). No confirmed caller found
+ * IsSpiderwebPicked does). No confirmed caller found
  * yet.
  */
 void PushCandidateActor(Actor *actor) {
@@ -617,7 +617,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  * First-time decompile of a previously fully-unclaimed gap. Real
  * signature confirmed via both real argument registers (r3=texId, f1=
  * scale) and result register (r3) - matches
- * game/InitActorCollisionShapeAndLevelExitCallback.c's own
+ * InitActorCollisionShapeAndLevelExitCallback's own
  * placeholder `extern s32 CreateActorRingShapeRecord(s32 texId, f32 scale);`, now
  * backed by this real definition.
  *
@@ -652,7 +652,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  *    to `g_scene->shapeTable` via game/AppendTableEntry8.c,
  *    returning ITS return value (the new shape's own index)
  *    as this function's own result - this is the value
- *    game/InitActorCollisionShapeAndLevelExitCallback.c caches into
+ *    InitActorCollisionShapeAndLevelExitCallback caches into
  *    g_ringShapeIndex/g_ringTargetShapeIndex and writes back into `actor->shapeIndex`.
  *
  * The box half-extent is 4.0f / FastSqrt(2.0f). Residual: retail saves

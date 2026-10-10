@@ -24,7 +24,7 @@
  * shapes are register artifacts of the indirect-call pointer loads and the
  * 30Hz (elapsed+1)/2 division, not real arguments (no entry function reads
  * them) - so MainLoop still casts each pointer to the exact dispatch shape
- * it issues at each call site (see src/game/MainLoop.c). The one table
+ * it issues at each call site (see MainLoop). The one table
  * entry whose stored function doesn't fit its slot's type is the sentinel:
  * all 3 of its slots alias the same `void(void)` no-op stub, so its own
  * update slot keeps a single cast (see src/game/GameStates.c's table). */
@@ -172,7 +172,7 @@ typedef enum GameStateIndex {
                                        * but not the actual screen: user-confirmed (from playing the game) this
                                        * is the SAVE GAME screen - looping FMV + Yes/No "save your progress?"
                                        * prompt, then a 2nd Yes/No "quit to title?" prompt. Also confirms a real
-                                       * secret achievement: `UpdateSaveScreenActorState` (game/UpdateSaveScreenActorState.c, dispatch slot 0)
+                                       * secret achievement: `UpdateSaveScreenActorState` (UpdateSaveScreenActorState, dispatch slot 0)
                                        * increments a u16 counter at `g_currentSaveSlot+0x84` (currently unnamed,
                                        * inside SaveSlotState.h's pad80 gap) every time the player saves, capped
                                        * at 50, firing a shared "game-progress event" notifier (`UnlockBottleCap`)
@@ -183,7 +183,7 @@ typedef enum GameStateIndex {
                                        * a proven link): `InitSaveScreenState` (0x8009F668, not yet landed)
                                        * DOES compute `&g_stateAssetTable[0x1c/4]` (the table slot holding the literal
                                        * string "save.db") and pass it to `LoadStateScene` - but LoadStateScene's own
-                                       * already-landed doc comment (game/LoadStateScene.c) confirms that argument is
+                                       * already-landed doc comment (LoadStateScene) confirms that argument is
                                        * NEVER read by its body, at all. The real DVD load this same function DOES
                                        * perform, via the already-landed `LoadDvdAssetEntry`, is for `savetex.cat`
                                        * (a different, already-known 12-slot texture-catalog table) - the save
@@ -204,7 +204,7 @@ typedef enum GameStateIndex {
                                        * picker screen. Its own init/update/exit trio (Init/Update/
                                        * ExitSaveSlotSelectState, game/SaveSlotSelectState.c) is reached from at least 3
                                        * confirmed call sites: UpdateMainMenuState's "Start a game" confirm
-                                       * (via g_frontEndPhaseHandlers phase 5, game/FrontEndAwaitSaveSlotSelectLoad.c),
+                                       * (via g_frontEndPhaseHandlers phase 5, FrontEndAwaitSaveSlotSelectLoad),
                                        * UpdateHolePreviewLogic's own B-button "quit this round" path (game/
                                        * UpdateHolePreviewLogic.c), and UpdateCourseSelectTransitionOut's
                                        * own post-course "pendingTransitionKind == 1" dispatch (game/
@@ -222,7 +222,7 @@ typedef enum GameStateIndex {
                                        * screen (Stroke vs Match Play), the one screen shown between SELECT MODE's
                                        * "VS Mode" choice and the ENTRY/ASSIGN PLAYERS screens, per a real
                                        * screenshot walkthrough of the shipped game. Loads vsset.db. Reached via
-                                       * RequestVsSetupTransition (game/RequestVsSetupTransition.c,
+                                       * RequestVsSetupTransition (RequestVsSetupTransition,
                                        * 0x8002A7E8), which is wired as ActorEvent opcode 369
                                        * (KeroNativeTable.c) - i.e. fired from the SELECT MODE screen's own
                                        * scripted menu bytecode when "VS Mode" is confirmed, not from a plain C
@@ -247,12 +247,12 @@ typedef enum GameStateIndex {
                                        * run through g_planetSelectPhaseHandlers (pick, then
                                        * confirm, which hands off to GAME_STATE_NOW_LOADING). See
                                        * include/game/PlanetSelectState.h and
-                                       * include/game/UpdateVsSetupWizard.h for the 13->14->19->20
+                                       * UpdateVsSetupWizard for the 13->14->19->20
                                        * chain.
                                        *
                                        * OPEN WRINKLE FOUND 2026-09-18: UpdateVsArenaSetupState's OWN
                                        * case 10 ("GET READY all done", GAME_STATE_VS_ARENA's per-hole
-                                       * re-setup, see include/game/UpdateVsArenaSetupState.h's unk55
+                                       * re-setup, see UpdateVsArenaSetupState's unk55
                                        * field comment) ALSO stores this same literal 14 into
                                        * g_nextGameStateIndex - a 3rd confirmed call site beyond
                                        * the wizard's 2 (state 5's "someone still unassigned" bail).
@@ -263,7 +263,7 @@ typedef enum GameStateIndex {
                                        * per-hole re-setup completes, whether this case is rare/
                                        * unreachable in normal play, or whether there's an un-modeled
                                        * early-out - flagged as an open lead, not guessed at. */
-    GAME_STATE_BOTTLE_CAP = 15,        /* RESOLVED 2026-09-05: the real Bottle Cap collectible gallery (internal DVD asset/state name "bocap", loads bocap%s.db) - user identified the in-game name from a screenshot session; confirmed in code via g_currentSaveSlot+0x32's 50-bit unlock bitmask and the real OpUnlockBottleCap/OpTestBottleCapUnlocked/OpClearBottleCapUnlocked trigger functions (game/KeroNatives_80026A30.c), plus the full #1-50 name/description string table (game/sweep_data/sweep_data_8024B138.c). See game/BottleCapState.c/BottleCapState_2.c for the state's init/exit/per-frame-dispatch shell, and game/UpdateBottleCapGallery.c (was fn_8008BA30, NonMatching first-cut - hover-rotation/flash/cursor-pulse/reveal-sparkle orchestrator) + game/DrawBottleCapGalleryPanel.c (was fn_8008BEFC, NonMatching first-cut - background chrome/highlight/name-or-tagline-label/detail-panel draw pass) for the gallery screen's own real draw/logic, confirming the unlocked-name-vs-locked-tagline display mechanism exactly. */
+    GAME_STATE_BOTTLE_CAP = 15,        /* RESOLVED 2026-09-05: the real Bottle Cap collectible gallery (internal DVD asset/state name "bocap", loads bocap%s.db) - user identified the in-game name from a screenshot session; confirmed in code via g_currentSaveSlot+0x32's 50-bit unlock bitmask and the real OpUnlockBottleCap/OpTestBottleCapUnlocked/OpClearBottleCapUnlocked trigger functions (game/KeroNatives_80026A30.c), plus the full #1-50 name/description string table (game/sweep_data/sweep_data_8024B138.c). See game/BottleCapState.c/BottleCapState_2.c for the state's init/exit/per-frame-dispatch shell, and UpdateBottleCapGallery (was fn_8008BA30, NonMatching first-cut - hover-rotation/flash/cursor-pulse/reveal-sparkle orchestrator) + DrawBottleCapGalleryPanel (was fn_8008BEFC, NonMatching first-cut - background chrome/highlight/name-or-tagline-label/detail-panel draw pass) for the gallery screen's own real draw/logic, confirming the unlocked-name-vs-locked-tagline display mechanism exactly. */
     GAME_STATE_ATTRACT_MODE = 16,     /* RENAMED 2026-09-10 from GAME_STATE_SUDDEN_DEATH: CONFIRMED by the user
                                        * (own memory of playing retail Ribbit King, 2026-09-10) that what this
                                        * cluster had been calling "Attract Mode" is really the game's Attract
@@ -392,17 +392,17 @@ typedef enum GameStateIndex {
                                        *    this dispatch-table cluster, but worth keeping in mind as OTHER real
                                        *    stick/button-timing mechanics exist in this game, should either
                                        *    surface while chasing the real power-bar code. `UpdateAttractModeRetryPhase` (slot 4)
-                                       *    is now landed too (game/UpdateAttractModeRetryPhase.c, 84.4% fuzzy match) - confirms
+                                       *    is now landed too (UpdateAttractModeRetryPhase, 84.4% fuzzy match) - confirms
                                        *    the "auto-cycle to another random preview" mechanism cited above, no
                                        *    new leads on the power bar. `UpdateAttractModePowerPhase` (slot 2) is landed too
-                                       *    (game/UpdateAttractModePowerPhase.c, 87.2% fuzzy match) - a generic sub-state advance
+                                       *    (UpdateAttractModePowerPhase, 87.2% fuzzy match) - a generic sub-state advance
                                        *    gate, also no new power-bar lead. `UpdateAttractModeDialogPhase` (slot 5) is landed too
-                                       *    (game/UpdateAttractModeDialogPhase.c, 94.0% fuzzy match) - a UI dialog setup/poll/
+                                       *    (UpdateAttractModeDialogPhase, 94.0% fuzzy match) - a UI dialog setup/poll/
                                        *    teardown state, no new power-bar lead. `UpdateAttractModeCameraPhase` (slot 6) is
-                                       *    landed too (game/UpdateAttractModeCameraPhase.c, 74.4% fuzzy match) - a small render/
+                                       *    landed too (UpdateAttractModeCameraPhase, 74.4% fuzzy match) - a small render/
                                        *    link-chain sub-state machine, also no new power-bar lead. `DispatchAttractModeAimReaction`
                                        *    (slot 3, by far the largest of this table's 10 entries) is landed too
-                                       *    (game/DispatchAttractModeAimReaction.c, 82.2% fuzzy match) - it hosts its OWN internal
+                                       *    (DispatchAttractModeAimReaction, 82.2% fuzzy match) - it hosts its OWN internal
                                        *    31-entry jump table dispatching on the currently-thrown target's own
                                        *    animation-state byte, i.e. the real per-target-"kind" AIM/FLIGHT-
                                        *    REACTION resolve step (syncing a trailing marker's position/rotation
@@ -420,7 +420,7 @@ typedef enum GameStateIndex {
                                        * DOL byte reads, not a guess): Champion mode's real per-turn dispatch table
                                        * (`g_championStateHandlers`, see game/ChampionLevel.c) has
                                        * states 1->2->3 implementing exactly the mechanic the user described. State
-                                       * 1 (`UpdateChampionAimPhase`, landed 2026-09-10, game/UpdateChampionAimPhase.c, 79.6% fuzzy
+                                       * 1 (`UpdateChampionAimPhase`, landed 2026-09-10, UpdateChampionAimPhase, 79.6% fuzzy
                                        * match) is the AIM phase - confirmed via full ground-truth disasm: resets
                                        * the meter value (`g_levelData+0x468`) to 0.0 and fades the meter widget
                                        * in via the already-landed `SlideShotHud`, then lets the active
@@ -431,13 +431,13 @@ typedef enum GameStateIndex {
                                        * confirm press advances to state 2. Also has a "pause requested" early-out
                                        * (any pad's `trg` bit 0x1000 while `g_levelTransitionParams[0] != 7`
                                        * advances to state 5) not present in any sibling state. State 2
-                                       * (`UpdateChampionPowerPhase`, landed 2026-09-10, game/UpdateChampionPowerPhase.c, 98.4% fuzzy match)
+                                       * (`UpdateChampionPowerPhase`, landed 2026-09-10, UpdateChampionPowerPhase, 98.4% fuzzy match)
                                        * is the POWER phase - arms the meter's oscillation via the already-landed
-                                       * `StartShotMeterCharge` (game/StartShotMeterCharge.c), then either waits for a real confirm
+                                       * `StartShotMeterCharge` (StartShotMeterCharge), then either waits for a real confirm
                                        * button press or (no active pad - the AI/no-controller path) auto-stops
                                        * once the live meter crosses a per-round threshold (`g_levelData+0x710`).
                                        * The oscillator itself is the already-
-                                       * landed `UpdateShotMeter` (game/UpdateShotMeter.c), called unconditionally every
+                                       * landed `UpdateShotMeter` (UpdateShotMeter), called unconditionally every
                                        * frame from `UpdateLevelState` regardless of per-turn state: its own
                                        * `case 3` genuinely ping-pongs `g_levelData+0x468` between confirmed real
                                        * bounds 0.0f and 1.0f, flipping direction
@@ -452,7 +452,7 @@ typedef enum GameStateIndex {
                                        * CONFIRMED 2026-09-10: all 3 turn states (1/AIM, 2/POWER, 3/SWING) are
                                        * now landed as real source, tracing the power-bar mechanic end to end.
                                        * State 3 (`UpdateChampionSwingPhase`, 0x8000A10C, 0xA00 bytes, landed as
-                                       * game/UpdateChampionSwingPhase.c, 84.1% fuzzy match) IS the SWING phase (renamed from
+                                       * UpdateChampionSwingPhase, 84.1% fuzzy match) IS the SWING phase (renamed from
                                        * "RESOLVE" per the user's own naming call - this is the actual throw/
                                        * swing action, not just internal outcome bookkeeping) - on its own
                                        * first entry, it resolves the captured `g_levelData+0x468` power value
@@ -471,15 +471,15 @@ typedef enum GameStateIndex {
                                        *   - otherwise (0.25 <= power < threshold): a real "default/mid-power"
                                        *     outcome - kind 2, sound event 0x12E, `StartWalkerSweepUnscaled`.
                                        * Each kind picks a per-target animation/flag pair from the SAME
-                                       * `g_characterAimReactions` row table game/DispatchAttractModeAimReaction.c's own per-target-"kind"
+                                       * `g_characterAimReactions` row table DispatchAttractModeAimReaction's own per-target-"kind"
                                        * dispatch uses. After this first-frame resolve, the rest of the function
                                        * is a per-frame 31-way switch on the target's own animation-controller
                                        * state byte that is a structural TWIN of
-                                       * game/DispatchAttractModeAimReaction.c's own internal 31-entry dispatch (same case
+                                       * DispatchAttractModeAimReaction's own internal 31-entry dispatch (same case
                                        * groupings, same callees) - the real per-target flight/landing-reaction
                                        * step, confirming this "claim/aim/resolve" shape is shared between
                                        * Champion and Attract Mode, not two separate mechanisms. State 1
-                                       * (`UpdateChampionAimPhase`, 0x8000AC44, 0xA34 bytes, landed as game/UpdateChampionAimPhase.c,
+                                       * (`UpdateChampionAimPhase`, 0x8000AC44, 0xA34 bytes, landed as UpdateChampionAimPhase,
                                        * 79.6% fuzzy match) is the AIM phase, described above. The power-bar
                                        * mechanic itself (arm/oscillate/stop/resolve) is now fully traced end to
                                        * end through real landed source - this investigation is CLOSED.
@@ -657,13 +657,13 @@ typedef enum GameStateIndex {
                                        * before the "Now Loading" screen. DECOMPILED 2026-09-05
                                        * (UpdateHolePreviewState, 0x800C5ABC, 97.5% fuzzy, and its own real
                                        * per-catch-up-tick driver UpdateHolePreviewLogic - was fn_800C6080,
-                                       * 0x800C6080, 91.1% fuzzy - see game/UpdateHolePreviewState.c/
-                                       * game/UpdateHolePreviewLogic.c and include/game/HolePreviewState.h for
+                                       * 0x800C6080, 91.1% fuzzy - see UpdateHolePreviewState/
+                                       * UpdateHolePreviewLogic and include/game/HolePreviewState.h for
                                        * the full struct/mechanism writeup). CONFIRMED as the real trigger into
                                        * GAME_STATE_VS_ARENA (20): UpdateHolePreviewLogic's per-tick "mode"
                                        * byte dispatch is the ONLY place in the whole retail binary that stores
                                        * literal 20 into g_nextGameStateIndex (mode 1's A-button confirm branch) -
-                                       * see include/game/UpdateVsSetupWizard.h's own comment for the full
+                                       * see UpdateVsSetupWizard's own comment for the full
                                        * evidence chain (also confirmed from the reverse direction: state 20's own
                                        * ENTRY screen returns here on cancel). The same "mode" byte is a simple
                                        * 2-choice (0/1) cursor toggled by D-pad/stick up-down: mode 0 is a "Course
@@ -688,12 +688,12 @@ typedef enum GameStateIndex {
                                        * which is currently visible). */
     GAME_STATE_VS_ARENA = 20,         /* VS arena setup: Entry/Assign Players/Character+Frog select/Get Ready
                                        * item-loadout wizard - CONFIRMED 2026-09-05 via real screenshots and a
-                                       * landed decompile (game/UpdateVsArenaSetupState.c, 75.7% fuzzy). Its
+                                       * landed decompile (UpdateVsArenaSetupState, 75.7% fuzzy). Its
                                        * RELATIONSHIP to GAME_STATE_VS_SETUP (13) is RESOLVED: sequential stages
                                        * of one VS Mode session, not duplicates/dead-code/different modes. 13 is
                                        * the one-time initial ruleset+setup wizard run from SELECT MODE; 20 is
                                        * the recurring per-hole re-setup reached only via this state (19)'s own
-                                       * dispatch - see include/game/UpdateVsSetupWizard.h for the evidence. */
+                                       * dispatch - see UpdateVsSetupWizard for the evidence. */
     GAME_STATE_SAVE_SLOT_DELETE = 21, /* RENAMED 2026-09-05 (was "GAME_STATE_MOVIE2_ALIAS") - byte-identical
                                        * init/update/exit pointers to GAME_STATE_SAVE_SLOT_SELECT (11), confirmed
                                        * via a raw g_gameStates table dump; per UpdateMainMenuState's own reachability

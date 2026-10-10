@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* Real codegen for this byte's clear (in game/ComputeVibrationWaveformEntry3.c/RumbleWaveformDecay.c/
+/* Real codegen for this byte's clear (in ComputeVibrationWaveformEntry3/RumbleWaveformDecay.c/
  * ComputeVibrationWaveformEntry1.c/RumbleWaveformRamp.c) uses `rlwimi` with a materialized 0
  * register (an INSERT), not a mask-with-`&=` (`rlwinm`/`clrlwi`) -
  * the tell for a real C bitfield write, not manual bit twiddling. */

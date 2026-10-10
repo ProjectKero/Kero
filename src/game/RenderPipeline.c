@@ -1221,8 +1221,8 @@ BOOL GetRenderOption(RenderOptionCode code, s32 *value) {
     return TRUE;
 }
 
-/* real body at 0x80132290 - see game/SetChannelMtx.c: `colorPtr` is
- * actually a full Mtx44, not a color. Declared in game/SetChannelMtx.h. */
+/* real body at 0x80132290 - see SetChannelMtx: `colorPtr` is
+ * actually a full Mtx44, not a color. Declared in SetChannelMtx. */
 
 /**
  * @note Address: 0x8013338C
@@ -1848,7 +1848,7 @@ void SetTevAlphaIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
  * sentinel, confirming the match), dirtying tevStageDirtyMask bit
  * `1<<stage` plus the record's own `dirty` bit 0x10 only when a field
  * actually changes. Called from game/DrawGradientQuad.c,
- * thp/THPDraw.c (4x), and game/SetTexturedBlendState.c.
+ * thp/THPDraw.c (4x), and SetTexturedBlendState.
  */
 void SetTevOrder(s32 stage, s32 texCoord, s32 texMap, s32 channel) {
     UpdateTevOrder(stage, texCoord, texMap, channel);
@@ -1907,7 +1907,7 @@ void SetTevSwapMode(s32 stage, s32 rasSwap, s32 texSwap) {
  * forcing `mode = 0xFF` - the struct's own documented "disabled"
  * sentinel), dirtying texGenDirtyMask bit `1<<slot` only when any field
  * actually changes. Called from thp/THPDraw.c (twice, slots
- * 0/1) and game/SetTexturedBlendState.c.
+ * 0/1) and SetTexturedBlendState.
  */
 void DisableTexCoordGen(s32 slot, s32 compCode, s32 shapeCode, s32 value) {
     SetTexCoordGenNoPostMtx(slot, compCode, shapeCode, value);
@@ -1939,7 +1939,7 @@ void SetTexCoordGenValue(s32 slot, s32 value) {
  * Sets the active TexCoordGen count (numTexGens, fed to GXSetNumTexGens by
  * FlushChannelState), dirtying RENDER_DIRTY_TEX_COORD_GEN only when the
  * value actually changes. Called from game/DrawGradientQuad.c,
- * thp/THPDraw.c, and game/SetTexturedBlendState.c.
+ * thp/THPDraw.c, and SetTexturedBlendState.
  */
 void SetTexCoordGenCount(s32 count) {
     UpdateTexCoordGenCount(count);

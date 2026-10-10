@@ -25,7 +25,7 @@ void AdvanceScreenFadeOverlay(ScreenFadeOverlay *overlay, f32 delta);
 void SetScreenFadeOverlayEasingType(ScreenFadeOverlay *overlay, s32 easingType);
 
 /* Arms `overlay` to lerp from `colorStart` to `colorEnd` over `duration`,
- * drawn at depth `z` (see game/SetScreenFadeOverlayThresholds.c). Callers
+ * drawn at depth `z` (see SetScreenFadeOverlayThresholds). Callers
  * copy their .rodata color constants into stack-local Color4fs and pass
  * those locals' addresses. */
 void SetScreenFadeOverlayThresholds(ScreenFadeOverlay *overlay, s32 kind, Color4f *colorStart, Color4f *colorEnd, f32 duration, f32 z);

@@ -197,7 +197,7 @@ void GetInverseViewRotation(void *arg0, void *arg1, Mtx44 mtx) {
  *
  * A per-object "set up textured/blended drawing" helper, called from 7
  * real, still-unclaimed sites project-wide - the object-rendering sibling
- * of game/SetTexturedBlendState.c's own shared UI-drawing helper (same
+ * of SetTexturedBlendState's own shared UI-drawing helper (same
  * render-option/TEV-preset shape, different call sites and an extra
  * per-object texture-id fixup this one doesn't have). `ctx+4` is a
  * texture-id-like field: if it's exactly -1 (unbound), calls

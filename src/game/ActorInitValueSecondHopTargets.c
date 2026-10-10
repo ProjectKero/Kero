@@ -31,11 +31,11 @@ void UpdateSceneSoundListener(Scene *scene) {
  *    OpRemoveSoundListener, itself "sandwiched between OpKeyOffSfxVoice
  *    and OpAttachType8ControllerActor in retail's own layout" (that file's
  *    own comment).
- *  - KeyOffSfxVoice is called by game/OpKeyOffSfxVoice.c's
+ *  - KeyOffSfxVoice is called by OpKeyOffSfxVoice's
  *    OpKeyOffSfxVoice, explicitly documented there as
  *    "byte-for-byte identical shape to OpAssignResultsPlaceBanners... [the]
  *    same per-actor-type dispatch table".
- *  - RemoveActorSoundEmitter is called by game/PoolNodeReleaseHook.c's own type-0xD case
+ *  - RemoveActorSoundEmitter is called by PoolNodeReleaseHook's own type-0xD case
  *    (the shared pool-node release hook's per-actor-type dispatch).
  * UpdateSceneSoundListener has no independently-landed caller yet, but sits
  * contiguously between the confirmed ones in retail's own address layout

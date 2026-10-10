@@ -612,7 +612,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
  * PlanetSelectPickPhase (entry 0, below) confirms a pick and returns
  * 1. Real behavior: the exact same SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType
  * ScreenFadeOverlay non-visual completion gate (SCREEN_FADE_OVERLAY_KIND_TIMER)
- * idiom as game/FrontEndAwaitSaveSlotSelectLoad.c's own
+ * idiom as FrontEndAwaitSaveSlotSelectLoad's own
  * FrontEndAwaitSaveSlotSelectLoad (identical g_screenFadeOverlay,
  * identical kind=2 call shape, identical `>=` elapsed/duration completion
  * test). On its own first tick (state->unk2==0, reset by the phase change
@@ -623,7 +623,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
  * MainLoop's own pending-transition mechanism - NOT via this handler's own
  * return value, which always stays -1 (this phase never advances
  * g_planetSelectPhaseHandlers's own index again). This is the exact GAME_STATE_NOW_LOADING
- * transition site include/game/UpdateVsSetupWizard.h's own top comment
+ * transition site UpdateVsSetupWizard's own top comment
  * already found via an exhaustive scan and flagged as consistent-with but
  * not-yet-traced-to the 14->19 chain - CONFIRMED now to be this function.
  */

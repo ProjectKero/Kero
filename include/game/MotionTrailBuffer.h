@@ -9,7 +9,7 @@
  * `u8 g_motionTrailBuffer[0x130]` byte array). Entirely zeroed in one shot by
  * `OpResetTrailBufferAndComputeScale` (game/KeroNatives_8002E934.c)
  * at the start of each Champion-mode ball/marker sub-state sequence
- * (`TickFrogLauncher`'s own phase 0, game/TickFrogLauncher.c) - every counter below
+ * (`TickFrogLauncher`'s own phase 0, TickFrogLauncher) - every counter below
  * starts back at 0 each cycle, so none of them need to survive across
  * cycles.
  *
@@ -18,7 +18,7 @@
  * `g_keroNatives` dispatch handlers in
  * game/KeroNatives_8002E934.c and later drained by
  * `TickFrogLauncher`'s phase 0/7 handlers into `AppendMotionFrame`
- * (game/AppendMotionFrame.c) calls against 2 specific actors
+ * (AppendMotionFrame) calls against 2 specific actors
  * (`temp_r30->0x38`/`temp_r30->0x3C`). Every "time" value across every
  * region is computed the same way at its writer
  * (`kOneThirtieth * (f32) rawValue`) and every "kind" value is read the
@@ -85,7 +85,7 @@
  *    computed distance-normalization divisor, set once by
  *    `OpResetTrailBufferAndComputeScale` right after the memset. Read
  *    back by `TickFrogLauncher`'s case 0 as `ComputeDistance3D(dst) /
- *    distanceScale` (see game/TickFrogLauncher.c's own top comment for a
+ *    distanceScale` (see TickFrogLauncher's own top comment for a
  *    still-open, separately-tracked residual on exactly how retail
  *    computes the numerator this divides).
  *  - ring/ringCounter (+0x7C/+0xC4, 6 entries): a color/time/
@@ -143,7 +143,7 @@
  * (the previously-shared, now-deleted `include/game/fn_8002F544.h`
  * guessed a different, wrong 3rd/4th argument order) was fixed project-
  * wide as part of this same pass - see
- * include/game/AppendMotionFrame.h.
+ * AppendMotionFrame.
  */
 typedef struct MotionTrailBufferEntry {
     u32 color;         /* +0x00 rel - packed RGBA, alpha forced 0xFF */

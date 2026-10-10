@@ -45,7 +45,7 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
                                        f32 dt);
 
 /* Real substep-0 handler (phase 0, was fn_800464E8) - the
- * confirmed "idle/browse" phase (see game/UpdateCourseSelectHintMenu.c's
+ * confirmed "idle/browse" phase (see UpdateCourseSelectHintMenu's
  * own extern comment, which already names substep 0 this way from the
  * hint-menu family's own return-to-idle dispatch). See this function's own
  * file for the full writeup, including the "which model is the player

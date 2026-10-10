@@ -115,7 +115,7 @@ s32 GetTimedEventLogId(StepTracker *log, s32 index) {
  *
  * Confirmed against the real object. Reads a config-state struct's byte field
  * at +0x1 (the same field StepTimedTracker treats as a "current tier" index) and
- * forwards it to ResetConfigStateByte, which (see game/SetConfigStateWord.c)
+ * forwards it to ResetConfigStateByte, which (see SetConfigStateWord)
  * ignores its argument entirely - so this call is just a plain reset, with
  * the struct's own tier byte passed along unused. Declaring the param as s8*
  * (not u8* with an explicit cast) matches retail's register allocation (a

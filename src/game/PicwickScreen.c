@@ -74,7 +74,7 @@
  * EnableBlendingB, fn_800A4CAC = DrawColoredQuadAtCorners). Both are real
  * TexturedRect arrays - see that file's own current definitions. */
 
-/* The real 15-frog name/bio table - see game/DrawAttractModeThrowMarkerBoard.c's own extern
+/* The real 15-frog name/bio table - see DrawAttractModeThrowMarkerBoard's own extern
  * comment for the full identity writeup (8 bytes/entry: {char *name,
  * char *bio}), and game/sweep_data/sweep_data_8024B138.c's own top
  * comment for the parent table's full identity list. This is the
@@ -82,7 +82,7 @@
  * name+bio" screen (a real screenshot of Picwick's FROGS tab shows this
  * exact "STOCKED" grid + name/description readout) - the primary
  * consumer this table was always missing until now (the only other
- * confirmed reader, game/DrawAttractModeThrowMarkerBoard.c's Attract Mode throw-marker
+ * confirmed reader, DrawAttractModeThrowMarkerBoard's Attract Mode throw-marker
  * overlay, is a minor secondary user of the same data). */
 
 
@@ -2015,7 +2015,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
  * forwards to a real update function with the mode's own state-ID global
  * (g_picwickState) plus the caller's arg, then - only while
  * g_frameUpdateSuspended (the project-wide frame-update-suspend flag, see
- * game/MainLoop.c's own comment for the cross-file confirmation of its
+ * MainLoop's own comment for the cross-file confirmation of its
  * effect) is 0 - calls a 2nd per-mode function with the (pre-update) state-ID
  * value.
  */

@@ -123,7 +123,7 @@
  * targets - left as evidenced externs, not decompiled here. */
 
 /* FindFirstGroundHit/StepRootMotionOnGround: both now canonicalized to their real widest-
- * evidence signatures (game/FindFirstGroundHit.h/game/StepRootMotionOnGround.h). MWCC hard-
+ * evidence signatures (FindFirstGroundHit/game/StepRootMotionOnGround.h). MWCC hard-
  * errors on a block-scope extern that redeclares a visible file-scope one
  * with a different type, so none of these stay at file scope here - each
  * function below carries its own function-local extern (same fix class
@@ -138,7 +138,7 @@
  * below are inferred strictly from THIS function's own real disasm at
  * each call site (registers actually populated immediately before each
  * `bl`), matching the already-confirmed signatures used by
- * game/UpdateBounceTrajectoryMovementState.c's own sibling movement-state handler where the same
+ * UpdateBounceTrajectoryMovementState's own sibling movement-state handler where the same
  * callees are shared. */
 
 /* Still-undecompiled callees outside this pass's own scope - signatures
@@ -176,7 +176,7 @@
  * ahead of `self`. */
 
 /* UpdateTrajectoryFallbackSearchMovementState now has a real confirmed header
- * (game/UpdateTrajectoryFallbackSearchMovementState.h, f32 return - the
+ * (UpdateTrajectoryFallbackSearchMovementState, f32 return - the
  * function itself has since been landed in
  * game/GroundProbeAndHitReactionMovementStates.c) - was a stale local
  * void-return extern here, harmless since both call sites below discard
@@ -781,7 +781,7 @@ void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter
  * path array on first use, has SimulateProjectileLanding and CollectSweepHits collect the
  * contacts, clears +0x7E, and finally scales the speed by 0.1. Real struct
  * names past the offsets used here are unconfirmed - kept as raw offset
- * casts like game/ResetWalkerForLaunch.c.
+ * casts like ResetWalkerForLaunch.
  */
 void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
     RenderSlotExtraData *extra = actor->extraData;
@@ -821,7 +821,7 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
  * fires event 10 (9 when `flag` is set) on the actor, cancels pending level
  * event 9 and clears bit 0 of g_levelData's flags word (+0x4). Every caller
  * passes 0 for `flag`. Real struct names past the offsets used here are
- * unconfirmed - kept as raw offset casts like game/SetMovementPose.c.
+ * unconfirmed - kept as raw offset casts like SetMovementPose.
  */
 void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
     RenderSlotExtraData *extra = actor->extraData;
@@ -865,7 +865,7 @@ void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
  * extraData+0x18). Then, as in ResetWalkerForLaunch, the path array is created on
  * first use, SimulateProjectileLanding and CollectSweepHits collect the contacts and +0x7E is
  * cleared. Real struct names past the offsets used here are unconfirmed -
- * kept as raw offset casts like game/ResetWalkerForLaunch.c.
+ * kept as raw offset casts like ResetWalkerForLaunch.
  */
 void StartRandomLob(Actor *actor, MotionSweep *sweep) {
     RenderSlotExtraData *extra = actor->extraData;
@@ -1315,7 +1315,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
  * and surface kind refreshed mid-flight, landing it out of bounds.)
  */
 void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    /* RefineActorGroundY's real confirmed canonical signature (game/RefineActorGroundY.h)
+    /* RefineActorGroundY's real confirmed canonical signature (RefineActorGroundY)
      * is 4-arg - this call site's own posZ/posX extras were a stale,
      * never-disasm-verified over-guess (this project's established
      * m2c live-register over-guessing bug class), dropped here. */
@@ -1402,7 +1402,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
  * array (via its `+0x78` track descriptor's count/array fields) one
  * step per call, using its own `+0x7e` cursor: at the last node, spawns
  * a fade-out "trail marker" record (SimulateProjectileLanding/CollectSweepHits, same
- * record shape as game/DrawChampionAimRibbon.c's own trail-ribbon spawn) and
+ * record shape as DrawChampionAimRibbon's own trail-ribbon spawn) and
  * signals a state advance; otherwise re-derives a "remaining distance"
  * unit vector (NormalizeVec3) and a `1.0f/dt`-scaled delta into
  * `arg1->0xac/0xb0/0xb4`, then dispatches the corresponding collision
@@ -1787,7 +1787,7 @@ finish_hit_reaction:
  * @note Match: 96.53% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
- * handlers. Shares the trajectory-node walk with game/UpdateTrajectoryGroundNormalMovementState.c (same
+ * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
  * `+0x110` track descriptor), but on reaching the LAST node instead
  * commits the position directly, re-derives the actor's own lean/normal
  * fields via CrossVec blended against `g_unitAxes`'s own row 1, and
@@ -1808,7 +1808,7 @@ finish_hit_reaction:
  * (build/GKREB2/asm/game/UpdateTrajectoryFallbackSearchMovementState.s) via m2c plus a full manual
  * disasm read; given the function's size (the largest in this cluster)
  * this pass prioritizes verified structure over byte-tuning - see
- * game/UpdateGroundLedgeProbeMovementState.c's own doc comment for the class of residual
+ * UpdateGroundLedgeProbeMovementState's own doc comment for the class of residual
  * expected.
  *
  * 2026-09-10: fixed a real K&R-short-call bug found via the extern-
@@ -1829,7 +1829,7 @@ finish_hit_reaction:
  * 2026-09-10 (extern-cleanup sweep): GetIndexedElement now via
  * the real game/GetIndexedElementPtr.h (u32 index, was locally s32) -
  * 76.1% -> 76.45% fuzzy (a register-allocation shift elsewhere in this
- * function, not a logic difference; game/UpdateJumpToFlyMovementState.c's own sibling
+ * function, not a logic difference; UpdateJumpToFlyMovementState's own sibling
  * call site regressed slightly when tried the same way, so it was kept
  * on its own local extern instead - see that file's own comment).
  *
@@ -1837,10 +1837,10 @@ finish_hit_reaction:
  * tools/scan_scattered_externs.py's sibling-disagreement report: this
  * file's own `TestVerticalProbeVsActor(...)` call carried 2 extra
  * trailing float args (`probePos.z, probePos.x`) that the real 5-arg
- * function (game/TestVerticalProbeVsActor.c) never reads -
+ * function (TestVerticalProbeVsActor) never reads -
  * confirmed dead-weight by ground-truth disasm at this exact call site
  * (retail only ever sets up r3-r6/f1 before the `bl`, never f2/f3) and by
- * game/FindGroundHeight.c's own already-correct 5-arg call/comment. Dropped
+ * FindGroundHeight's own already-correct 5-arg call/comment. Dropped
  * the 2 extra args, removing 2 real extra instructions (lfs f3/f2) this
  * port was generating that retail never had.
  */
@@ -2090,9 +2090,9 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
  * @note Match: 98.61% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
- * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
+ * the same per-actor movement record as UpdateGroundLedgeProbeMovementState. Unlike that
  * sibling, this one drives its own trajectory-node walk directly (the same
- * `+0x110`-owned track descriptor as game/UpdateBounceTrajectoryMovementState.c's own trajectory
+ * `+0x110`-owned track descriptor as UpdateBounceTrajectoryMovementState's own trajectory
  * cluster) while `+0xB8` stays below 0x4A7, advancing the cursor each
  * tick and re-deriving the actor's own velocity/lean fields from the
  * delta to each node; once `+0xB8` reaches 0x4A7 it instead re-derives
@@ -2101,7 +2101,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
  * At `+0xB8` >= 0x443 it also
  * clamps `+0x3c` to the trajectory node's own Y and runs the same
  * BuildNodeLocalToWorldMtx/RotatePoint + FindNodeHitBySweep collision-probe
- * dance as game/UpdateGroundLedgeProbeMovementState.c's own tail (kept as an independent copy,
+ * dance as UpdateGroundLedgeProbeMovementState's own tail (kept as an independent copy,
  * per this cluster's established branch-duplication pattern) before
  * finally dispatching a `+0x114`-state-keyed marker/sound event and a
  * second state-transition event switch.
@@ -2330,7 +2330,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
- * game/UpdateBounceTrajectoryMovementState.c's own trajectory-follow sibling cluster (flags @0x0,
+ * UpdateBounceTrajectoryMovementState's own trajectory-follow sibling cluster (flags @0x0,
  * cached position @0x38/0x3c/0x40, direction @0x2c/0x30/0x34, target
  * anchor @0xec/0xf0/0xf4, rotated offset @0x104/0x108/0x10c, spawned-
  * marker list head @0x110) - but this cluster ALSO probes the
@@ -2358,14 +2358,14 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
  * either commits the new position directly or (when close enough to the
  * current position) blends a rotated "lean" direction and possibly spawns
  * a fade-out trail marker (same SimulateProjectileLanding/CollectSweepHits shape as
- * game/DrawChampionAimRibbon.c's own trail-ribbon spawn) before dispatching a state
+ * DrawChampionAimRibbon's own trail-ribbon spawn) before dispatching a state
  * transition event. Otherwise (no usable found node initially), builds
  * an AABB from the candidate probe box via CollectLeavesInBox/FindNearestFaceInLeaves to
  * look for a nearby ledge and, if close enough, spawns its own trail
  * marker directly. Both marker-spawn paths converge on the same
  * `+0x114`-keyed event-dispatch switch, then the same
  * BuildNodeLocalToWorldMtx/RotatePoint + FindNodeHitBySweep/PushSweepEndOutOfNode
- * collision-probe tail already established in game/UpdateBounceTrajectoryMovementState.c. Finally lazily
+ * collision-probe tail already established in UpdateBounceTrajectoryMovementState. Finally lazily
  * spawns a "type 0x14F" companion actor via SpawnSfxEmitterActor the first time
  * `+0x120` is still zero.
  *
@@ -2570,7 +2570,7 @@ ledge_search:
 
 collision_tail:
     /* Shared collision-dispatch tail, byte-identical in shape to
-     * game/UpdateBounceTrajectoryMovementState.c's own copy. */
+     * UpdateBounceTrajectoryMovementState's own copy. */
     {
         {
             Actor *hitNode = SweepProbeAt(arg0, arg1, &arg0->pos);
@@ -2722,7 +2722,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
  * `1e-07f`, classifies the blended position against the movement
  * band (FindFirstGroundHit, out of scope) twice (once to decide whether to
  * spawn a trail-marker record when the actor is moving the "wrong way"
- * relative to `obj->0xa8`'s sign, matching game/UpdateBounceTrajectoryMovementState.c's own
+ * relative to `obj->0xa8`'s sign, matching UpdateBounceTrajectoryMovementState's own
  * spawn block; once more - only when NOT spawning - to nudge the
  * blended Y toward one of 3 band-boundary candidates before committing
  * it and calling StepRootMotionOnGround), then runs the same normalized-delta /
@@ -2742,9 +2742,9 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
  */
 void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     /* FindFirstGroundHit's own `out` argument is a pointer into the MIDDLE of a
-     * caller-owned scratch record (see game/UpdateBounceTrajectoryMovementState.c's
+     * caller-owned scratch record (see UpdateBounceTrajectoryMovementState's
      * own doc comment for the full writeup of this cluster-wide idiom).
-     * Real canonical signature is 3-arg (game/FindFirstGroundHit.h) - the 2nd
+     * Real canonical signature is 3-arg (FindFirstGroundHit) - the 2nd
      * param is genuinely unread by the callee, filled with 0 here since
      * no real 3rd register was confirmed live at these specific call
      * sites. */
@@ -3008,7 +3008,7 @@ steered:
  * scaled by `dt`), then classifies the new Y against the movement band
  * (FindFirstGroundHit, out of scope) to pick a boundary. If that boundary
  * exceeds `self->0x3c+self->0x24`, spawns a fade-out trail-marker
- * record (same shape as game/UpdateBounceTrajectoryMovementState.c's own); otherwise
+ * record (same shape as UpdateBounceTrajectoryMovementState's own); otherwise
  * normalizes the self-to-obj delta, mirrors it (negated if pointing
  * the "wrong way") into `arg1->0xf8...`, and runs the same fixed-axis
  * cross-product/rotation step as UpdateSwingRotationMovementState before falling into the
@@ -3713,7 +3713,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
  * incoming r4 with g_scene without ever reading it - confirmed
  * via this project's own ground-truth disasm of FindFirstGroundHit itself,
  * not just inferred from a call site. Real canonical signature is
- * 3-arg (game/FindFirstGroundHit.h); this file's 2 call sites are 2-arg-only
+ * 3-arg (FindFirstGroundHit); this file's 2 call sites are 2-arg-only
  * (no 3rd register confirmed live), so the middle unused param is
  * filled with 0. */
 
@@ -3724,9 +3724,9 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
  *
  * Swing-trajectory cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"
- * helper (game/UpdateGroundLedgeProbeMovementState.c/
- * game/UpdateHoleCompletionMovementState.c/
- * game/UpdateSwingTrajectoryMovementState.c's own real caller). Runs
+ * helper (UpdateGroundLedgeProbeMovementState/
+ * UpdateHoleCompletionMovementState/
+ * UpdateSwingTrajectoryMovementState's own real caller). Runs
  * FindFirstGroundHit (out of scope, still undecompiled) against `self`'s own
  * position to classify it against the level's lean-node graph; if bit
  * 0x2 isn't set in the result, does nothing further and returns 0.
@@ -3746,11 +3746,11 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
  * `RotYToMtx44`/`RotatePoint` re-aim when that fails) before
  * re-deriving a swing-duration bound (FindFirstGroundHit's 2nd, differently-
  * shaped call, same case-1/2/3/default bound select as
- * game/UpdateYWindowMovementState.c's own sibling block) and spawning
+ * UpdateYWindowMovementState's own sibling block) and spawning
  * a splash/impact hit-reaction node into `obj->0x110` (CalcProjectileSpeed
  * duration, SimulateProjectileLanding probe, CollectSweepHits spawn, SetMovementPose event
  * 0xB, InitRumbleChannelPattern) - same shared shape as
- * game/UpdateGroundProbeMovementState.c's own sibling block. Returns 2.
+ * UpdateGroundProbeMovementState's own sibling block. Returns 2.
  *
  * If that whole condition is false, instead fires event 0x13 and hands
  * off entirely to UpdateSwingRotationMovementState, returning 1.
@@ -5217,8 +5217,8 @@ static void TiltTowardUpright(Actor *actor) {
  *
  * Ground-probe "adopt/refine the actor's real Y position at `pos`"
  * helper shared by this whole ground/ledge-probe + swing-trajectory
- * cluster (game/UpdateGroundLedgeProbeMovementState.c/game/DispatchActorMovementState.c/
- * game/UpdateHoleCompletionMovementState.c/game/UpdateSwingTrajectoryMovementState.c all call it as
+ * cluster (UpdateGroundLedgeProbeMovementState/game/DispatchActorMovementState.c/
+ * UpdateHoleCompletionMovementState/game/UpdateSwingTrajectoryMovementState.c all call it as
  * `RefineActorGroundY(actor, obj, pos, weight)`).
  *
  * If `obj->0x8` (a cached collision-node pointer) is set, runs
@@ -5238,7 +5238,7 @@ static void TiltTowardUpright(Actor *actor) {
  * a fixed constant, the probe's floor height, or a
  * per-actor `+0x24`/`+0x30`-derived threshold vs the probe's ceiling
  * height), caching an intermediate word into `obj->0x1C` (the same
- * "hitTrack" slot game/AbandonGroundMovement.c's own doc comment also reads) on 2
+ * "hitTrack" slot AbandonGroundMovement's own doc comment also reads) on 2
  * of those 3 paths; code 3 is not a 4th independent rule - it branches
  * into code 2's or code 1's own shared code, picked by which of the 2
  * output fields is closer to `pos->y`. A final bias check (identical
@@ -5549,7 +5549,7 @@ sel2_unrecognized: {
  * @note Size: 0x27C
  * @note Match: 100% (fuzzy)
  *
- * Ground/ledge-probe search helper - see include/game/ProbePathGroundAhead.h's own
+ * Ground/ledge-probe search helper - see ProbePathGroundAhead's own
  * comment for the signature derivation. `obj->0x110` owns the same
  * `track` descriptor documented across this cluster's siblings (`track->
  * 0x78` an indexed Vec3 array context passed to `GetIndexedElement`,
@@ -5563,7 +5563,7 @@ sel2_unrecognized: {
  * Otherwise fetches path point `pathCursor + kind` into `*pos`, lazily
  * builds a per-node local-to-world transform the first time this object is
  * touched (`obj->0 & 0x2000` guard, same `average 4 corners via kHalf then
- * BuildNodeLocalToWorldMtx/RotatePoint` idiom as game/DispatchActorMovementState.c's
+ * BuildNodeLocalToWorldMtx/RotatePoint` idiom as DispatchActorMovementState's
  * own case 33/UpdateTrajectoryFallbackSearchMovementState.c's sibling copies - independent
  * duplicate per the established branch-duplication pattern, reading the
  * model's first shape record, `link->recordTable[0]`), combines `obj->0x104` (the just-built
@@ -5876,7 +5876,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
  * @note Match: 100% (fuzzy)
  *
  * The signature derived from its own richest caller
- * (game/UpdateHoleCompletionMovementState.c) - see include/game/FindGroundHeight.h's own comment.
+ * (UpdateHoleCompletionMovementState) - see FindGroundHeight's own comment.
  *
  * A ground/ledge-probe classifier: tries a handful of already-existing
  * (still-unclaimed) search helpers against `g_scene->octree`'s

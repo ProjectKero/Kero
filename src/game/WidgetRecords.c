@@ -481,8 +481,8 @@ void FreeAllWidgetRecords(void) {
  * widget record manager `g_widgetRecordManager` - the real callee behind every
  * "AllocWidgetRecord-allocated UI widget" reference already documented
  * project-wide (game/PlanetSelectState.c, game/SaveSlotSelectState.c,
- * game/InitSaveScreenState.c, game/UpdateCourseSelectSelection.c,
- * game/UpdateAttractModeDialogPhase.c, game/CreateResultsWidget.c, and the 2
+ * InitSaveScreenState, UpdateCourseSelectSelection,
+ * UpdateAttractModeDialogPhase, CreateResultsWidget, and the 2
  * table-driven actor-event callers in game/KeroVM.c).
  *
  * Claims the first free record in the manager (NULL if all `count` are

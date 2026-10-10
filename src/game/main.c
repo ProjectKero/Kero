@@ -152,7 +152,7 @@ void OnMovieDestroyed(void) {
  * code yet) and clears `busy`; 1 or 2 polls DVDGetDriveStatus() and
  * reacts to the result; any other value is ignored except 0x63, which
  * returns (thread exit). This is the real setter for
- * `g_frameUpdateSuspended` (game/MainLoop.c): DVD_STATE_NO_DISK/
+ * `g_frameUpdateSuspended` (MainLoop): DVD_STATE_NO_DISK/
  * COVER_OPEN/WRONG_DISK/RETRY/FATAL_ERROR (a real drive-attention
  * condition) sets it to 1 the first time the status changes to one of
  * those; DVD_STATE_END (drive normal) clears it back to 0 the first

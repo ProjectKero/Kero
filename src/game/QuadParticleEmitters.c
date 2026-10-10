@@ -197,7 +197,7 @@ s32 UpdateDelayedEmitter(void *arg0, f32 dt) {
  * @note Match: 100.00% (fuzzy)
  *
  * This function shares SetActorTexturedBlendState's
- * (game/SetActorTexturedBlendState.c) exact opening
+ * (SetActorTexturedBlendState) exact opening
  * (GetRenderOption/SetRenderOption(0x89,0)) and closing (SetRenderOption
  * 0x1B/0x13/0x14/0xE/0xF/0x19/0x18) shape - using the same real
  * SetChannelParams/SetSlotOption/SetRenderOption signatures - but

@@ -58,17 +58,17 @@ typedef Vec CourseZoneRecord;
  * course's resolved gameplay/scenery/fog parameters - populated by
  * GAME_STATE_WORLD_HUB's own init (game/WorldHubStateInit.c) and
  * consumed throughout actual gameplay by every level-state family (Champion
- * Mode's game/DrawChampionSceneFrame.c/LoadStateScene.c, Attract Mode, Stroke Play, the
+ * Mode's DrawChampionSceneFrame/LoadStateScene.c, Attract Mode, Stroke Play, the
  * Results screen, and a wide swath of the aim/turn dispatch-table
- * cluster (game/UpdateChampionSwingPhase.c and 10 siblings) that all forward its own
+ * cluster (UpdateChampionSwingPhase and 10 siblings) that all forward its own
  * `courseEventId` field straight through), not just the course-select
  * carousel screen itself. 18 consuming files total, confirmed via a full
  * project-wide grep-and-inspect audit (2026-09-12).
  *
  * Field-by-field:
  *  - field50: an `s16` gated `>= 0` and, if so, forwarded verbatim as the
- *    already-landed `StartKeroEvent` (game/StartKeroEvent.h)'s own `b` (event/
- *    hit-reaction id) argument - see game/LoadStateScene.c. Real deeper
+ *    already-landed `StartKeroEvent` (StartKeroEvent)'s own `b` (event/
+ *    hit-reaction id) argument - see LoadStateScene. Real deeper
  *    identity beyond "an event id, sometimes -1 meaning none" unconfirmed.
  *  - courseCount: per-currently-selected-world course count - the loop
  *    bound EVERY `templates` consumer uses (richly confirmed, the
@@ -82,8 +82,8 @@ typedef Vec CourseZoneRecord;
  *    11 files (the aim/turn dispatch cluster, Attract Mode, Stroke Play,
  *    and both course-select hint-menu substeps) - the SAME "event/hit-
  *    reaction id" shape `StartKeroEvent` already documents for
- *    game/EatFly.c/game/ObjectTriggerCheck.c's own `trigger`-id
- *    argument. Named from game/DispatchActorMovementState.c's own already-landed doc
+ *    EatFly/game/ObjectTriggerCheck.c's own `trigger`-id
+ *    argument. Named from DispatchActorMovementState's own already-landed doc
  *    comment, which explicitly calls this "the level's hazard sound slot"
  *    (`g_resolvedCourseHandle.0x6A`) and gates a hazard-collision accumulator on it
  *    being set; ANOTHER consumer's own file-local comment independently
@@ -94,15 +94,15 @@ typedef Vec CourseZoneRecord;
  *    fit project-wide (per this project's own "use the richest confirmed
  *    usage" naming convention).
  *  - field6C: an `s32`, copied verbatim into `scene->0x8` by
- *    game/LoadStateScene.c only - pointer/handle-shaped, real identity
+ *    LoadStateScene only - pointer/handle-shaped, real identity
  *    unconfirmed.
  *  - lights: the course's lights (a zero type marks an unused slot),
  *    added to the scene enabled by LoadStateScene.
  *  - field148/field14C: 2 raw `f32`s, forwarded as the last 2 arguments to
  *    the already-landed `SetSceneViewDepthRange` (game/sweep/sweep_8012D48C.c) by
- *    game/LoadStateScene.c only - real meaning unconfirmed.
+ *    LoadStateScene only - real meaning unconfirmed.
  *  - fogStartZ/fogEndZ/fogColor: a global fog-zone descriptor applied once
- *    per Champion-mode draw frame (game/DrawChampionSceneFrame.c) via
+ *    per Champion-mode draw frame (DrawChampionSceneFrame) via
  *    SetRenderOption(RENDER_OPTION_FOG_START_Z/FOG_END_Z/FOG_COLOR) -
  *    fogEndZ doubles as the enable gate (fog is only turned on when
  *    `fogEndZ > 0.0f`).
@@ -121,7 +121,7 @@ typedef Vec CourseZoneRecord;
  * count/offset/size triples, found via game/ResolveCourseHandle.c (the real
  * per-course/state "resolve the raw DVD blob into this struct, then build
  * derived scene-side tables from it" step, invoked by the already-
- * landed game/LoadStateScene.c). Each triple describes one variable-length
+ * landed LoadStateScene). Each triple describes one variable-length
  * trailing section of the SAME raw blob this struct's own first 0x3C0
  * bytes are bulk-copied from (self-describing container format, same
  * general idea as game/ParseResourceBlobAndComputeBounds.c's `blob`

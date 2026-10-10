@@ -152,7 +152,7 @@ SoundTestSfx g_soundTestSfx[1] = {
  * substructure fetched from `g_scene+0xc` (real 0xC-0x2C field
  * layout confirmed via disasm as a hand-inlined 3x3 identity-matrix-shaped
  * float fill, real struct/field names unconfirmed) via SetVec3 (now a
- * real, landed Vec3 setter - see game/SetVec3.c) and
+ * real, landed Vec3 setter - see SetVec3) and
  * still-undecompiled ConfigurePadRepeatState, and finally sets up the shared
  * g_screenFadeOverlay fade-in via the newly-landed
  * SetScreenFadeOverlayThresholds (kind=1, thresholds {0,0,0,1}->
@@ -235,7 +235,7 @@ void ExitSoundTestState(void) {
  * @note Match: 100.00% (fuzzy)
  *
  * The sound-test debug menu's own input/scroll handler - called once per
- * elapsed frame by UpdateSoundTestState (game/UpdateSoundTestState.c)
+ * elapsed frame by UpdateSoundTestState (UpdateSoundTestState)
  * as `UpdateSoundTestSelection(soundTestState, elapsedFrames)`.
  *
  * Each iteration: re-polls all 4 pad slots into the state's own +0x0/+0x4/
@@ -434,7 +434,7 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
  *
  * Forwards straight into UpdateSoundTestSelection(soundTestState,
  * elapsedFrames) (the menu's own input/selection-scrolling logic, see
- * game/UpdateSoundTestSelection.c) unconditionally, then - unless
+ * UpdateSoundTestSelection) unconditionally, then - unless
  * frame updates are globally suspended (g_frameUpdateSuspended) - draws
  * the menu chrome
  * (ResetRenderState/SetTextRenderState/

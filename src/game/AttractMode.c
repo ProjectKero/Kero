@@ -166,7 +166,7 @@ u8 g_attractSlotColors[32] = {
     0xFA, 0x66, 0x40, 0xFF, 0x80, 0xE6, 0xF5, 0xFF, 0xF0, 0xF0, 0x80, 0xFF, 0xE8, 0x80, 0xF0, 0xFF,
 };
 
-/* Real 2-arg (dst, src) signature confirmed via game/StartShotMeterCharge.c's own
+/* Real 2-arg (dst, src) signature confirmed via StartShotMeterCharge's own
  * definition - m2c's own 3-arg guess at this call site wrongly kept a
  * live-but-dead 3rd register (the per-player record pointer, only
  * actually used for the immediately-preceding `->0x58` field read just
@@ -1109,7 +1109,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
  * @note Match: 99.11% (fuzzy)
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
- * SetupStrokePlayTurnState (game/SetupStrokePlayTurnState.c). It has no
+ * SetupStrokePlayTurnState (SetupStrokePlayTurnState). It has no
  * scripted throw kinds: the launch comes from the selected course's record
  * in `g_levelTable` (found through the shuffled course list at
  * `g_attractCourseOrder`, when the new-game step `g_attractCourseStep` is in 0 to 3), which
@@ -1505,7 +1505,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Match: 100.00% (fuzzy)
  *
  * `g_attractModePhaseHandlers[2]`, attract mode's power phase and the twin of stroke
- * play's UpdateStrokePlayPowerPhase (game/UpdateStrokePlayPowerPhase.c): the
+ * play's UpdateStrokePlayPowerPhase (UpdateStrokePlayPowerPhase): the
  * first call arms the oscillating power meter (LevelData.shot). With no pad
  * the meter stops by itself once it passes the selected course's target
  * (`g_levelTable[g_attractCourseOrder[g_attractCourseStep]].power`, read through a NULL
@@ -2191,7 +2191,7 @@ void PickAttractModeKinds(void) {
  *
  * `g_attractModePhaseHandlers[5]` - Attract Mode's own dispatch-table slot 5, called as
  * `(ctx, pad, dt)` like every sibling entry (only `ctx` actually read,
- * matching game/UpdateAttractModeRetryPhase.c's own dead-2nd/3rd-arg shape).
+ * matching UpdateAttractModeRetryPhase's own dead-2nd/3rd-arg shape).
  *
  * On the first call for this sub-state (`ctx->2 == 0`): allocates a UI
  * widget via `AllocWidgetRecord(0, 0, 0x1E, 4)` (stored at `ctx->704`),
@@ -2213,7 +2213,7 @@ void PickAttractModeKinds(void) {
  * pad-slot repeat state (`ClearPadSlotFlags(1)`), and - only if the
  * dismiss result was exactly 1 - bails straight to `GAME_STATE_FRONT_END`
  * by setting the real global transition bits directly (matching
- * game/UpdateAttractModeRetryPhase.c's own identical bail-out shape); either way returns
+ * UpdateAttractModeRetryPhase's own identical bail-out shape); either way returns
  * 0 (done).
  *
  * Confirmed via m2c + full ground-truth disasm cross-check: every callee
@@ -2372,7 +2372,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Match: 100.00% (fuzzy)
  *
  * Byte-for-byte identical shape (and struct-field offsets) to
- * TryClaimFlaggedSlot (0x800901D0, see game/TryClaimFlaggedSlot.c), just
+ * TryClaimFlaggedSlot (0x800901D0, see TryClaimFlaggedSlot), just
  * at a different address, so likely the same source pattern instantiated for
  * a different struct/table rather than a true "sibling" function.
  */
@@ -2392,7 +2392,7 @@ s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt) {
  * @note Match: 100.00% (fuzzy)
  *
  * Attract mode's twin of stroke play's UpdateStrokePlayTransitionPhase
- * (game/UpdateStrokePlayTransitionPhase.c) without the planet tint, and of
+ * (UpdateStrokePlayTransitionPhase) without the planet tint, and of
  * UpdateChampionResultsTransitionPhase: aims the camera at the landed throw,
  * waits, then plays the camera curve picked by the course's kind/sub-kind
  * (g_attractZoneEntries) before handing control back. Any player holding a button

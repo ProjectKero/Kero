@@ -6,15 +6,15 @@
 
 /* The shared segment-sweep query record (`a`/`a1`/`sweep`/`record` in
  * various consumers) used throughout the large collision-sweep cluster -
- * cross-confirmed field-by-field across game/TestSweepVsFaceMesh.c/
- * game/TestSweepVsFaceWithComputedNormal.c/game/TestSweepVsSkinnedMeshEntry.c/
- * game/TestSweepVsStaticMeshEntry.c/game/TestNodeCollisionCluster.c
+ * cross-confirmed field-by-field across TestSweepVsFaceMesh/
+ * TestSweepVsFaceWithComputedNormal/game/TestSweepVsSkinnedMeshEntry.c/
+ * TestSweepVsStaticMeshEntry/game/TestNodeCollisionCluster.c
  * (TestPointVsActor's own local scratch build of it) and
- * game/ResolveActorSweepCollision.c's own extensively-documented driver
+ * ResolveActorSweepCollision's own extensively-documented driver
  * (real confirmed total size 0x160, from that file's own doc comment -
  * see it for the full per-field derivation, not repeated here). Real
  * total size is now confirmed; fields beyond the ones below are still
- * unconfirmed - kept as `unkNN` padding. `game/TestSweepVsFacePlaneAndPolygonAlt.c`/
+ * unconfirmed - kept as `unkNN` padding. `TestSweepVsFacePlaneAndPolygonAlt`/
  * game/fn_800B3D4C.c's own hand-transcribed-asm sibling accesses the
  * same fields (`+0x4`/`+0xb8`/`+0xc0`/`+0xa0`) but bakes the offsets
  * directly into inline PPC asm text rather than C-level pointer
@@ -34,6 +34,6 @@ typedef struct SweepQueryContext {
     Vec transformedPoints[2];                         /* 0xB8 - posA/posB, world-space transformed point pair */
     u8 unkD0[0x154 - 0xd0];
     Vec contactPoint;                                     /* 0x154 - final contact-point output, copied to *other on commit */
-} SweepQueryContext; /* size 0x160, confirmed via game/ResolveActorSweepCollision.c's own doc comment */
+} SweepQueryContext; /* size 0x160, confirmed via ResolveActorSweepCollision's own doc comment */
 
 #endif

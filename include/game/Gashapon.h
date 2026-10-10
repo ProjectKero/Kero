@@ -6,7 +6,7 @@
 #include "game/DrawQuad.h"
 
 /* Real 1-arg signature - `arg` is MainLoop's own per-frame `elapsed`
- * value (game/MainLoop.c: `g_gameStates[i].update` is invoked as
+ * value (MainLoop: `g_gameStates[i].update` is invoked as
  * `(void(*)(s32, void*))update(elapsed, &g_gameStates[i])` in the 30Hz
  * path), confirmed via direct disasm: this function reads r3 at entry
  * and forwards it unchanged as RunGashaponFrames's own 2nd argument. (The

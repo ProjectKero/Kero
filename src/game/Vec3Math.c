@@ -134,11 +134,11 @@ void MulVec4InPlace(register f32 *dst, register const f32 *other) {
  * Sibling of ComputeXZDistance above: `sqrt(delta[0]^2 + delta[1]^2 +
  * delta[2]^2)`, a real full 3D Euclidean distance (all 3 components
  * read, via one paired-single load + one W=1 single load). Same
- * unbiased rsqrt-refine idiom, same correction to game/OpDispatchLevelDataField.c's
+ * unbiased rsqrt-refine idiom, same correction to OpDispatchLevelDataField's
  * stale "+1 bias" doc-comment claim - see ComputeXZDistance's own
  * comment above for the ps_sum0 semantics that debunk it.
  *
- * 4 of 8 real call sites in game/OpDispatchLevelDataField.c's own
+ * 4 of 8 real call sites in OpDispatchLevelDataField's own
  * "delta + distance helper" cluster (cases 10/13/16/28) - previously
  * misattributed there to `fn_801410a0` (no other real caller
  * project-wide).
@@ -196,14 +196,14 @@ f32 ComputeDistance3D(register f32 *delta) {
  * a vector in place. Real Gekko paired-single SIMD, m2c can't decode it -
  * hand-transcribed directly from disasm.
  *
- * CORRECTED a stale doc-comment claim in game/OpDispatchLevelDataField.c
+ * CORRECTED a stale doc-comment claim in OpDispatchLevelDataField
  * (this session, before landing): ground-truth disasm confirms this does
  * NOT add a "+1" bias to the sum-of-squares - the `ps_sum0.` instruction's
  * real semantics (`frD.ps0 = frA.ps0 + frB.ps1`) discard the leftover
  * `1.0*1.0` filler term from the W=1 single-element `psq_l` load entirely.
  * Plain unbiased XZ-plane Euclidean distance.
  *
- * 4 of 8 real call sites in game/OpDispatchLevelDataField.c's own
+ * 4 of 8 real call sites in OpDispatchLevelDataField's own
  * "delta + distance helper" cluster (cases 9/12/15/27) - previously
  * misattributed there to `fn_80141060` (no other real caller
  * project-wide), a pure m2c misattribution fixed in an earlier pass;

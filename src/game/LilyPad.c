@@ -107,7 +107,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
  *
  * One of game/DispatchActorHit.c's own subtype hit-handler family's per-frame
  * state delegates - only caller is this cluster's own state machine
- * (game/TickLilyPad.c, not yet landed), tail-called as
+ * (TickLilyPad, not yet landed), tail-called as
  * `TickLilyPadWobble(a, self, extra)` (same `(a, self, extra)` shape as game/
  * TickFrozoSwing.c's own sibling). `a`'s own `+0x4` is the per-frame delta
  * time.

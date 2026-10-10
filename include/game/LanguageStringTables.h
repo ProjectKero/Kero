@@ -8,7 +8,7 @@
  * struct - confirmed via every real consumer's own fixed-stride indexed
  * access (see each typedef's own comment for the evidence), not assumed. */
 /* Stride 8 bytes (2 pointers) - confirmed via game/ShopStateUpdate.c's own
- * `g_activeStockedItemTable + itemTabByte*8` and game/DrawVsArenaItemShop.c's/game/DrawAttractModeThrowMarkerBoard.c's
+ * `g_activeStockedItemTable + itemTabByte*8` and DrawVsArenaItemShop's/game/DrawAttractModeThrowMarkerBoard.c's
  * own `+ itemId*8` accesses. 20 real entries: the 18 real STOCKED items
  * (#1 Frog-Fuel .. #18 Big 10 Bang) followed by 2 frog-character bios
  * (Sebastian/Slugger) - see game/sweep_data/sweep_data_8024B138.c's own
@@ -18,7 +18,7 @@ typedef struct {
     char *desc;
 } StockedItemEntry;
 
-/* Stride 8 bytes (2 pointers) - confirmed via game/DrawAttractModeThrowMarkerBoard.c's own
+/* Stride 8 bytes (2 pointers) - confirmed via DrawAttractModeThrowMarkerBoard's own
  * `g_activeFrogRosterTable + frogId*8` access, frogId bounds-checked 0-14. 15 real
  * entries: the "select a frog" roster; see
  * game/sweep_data/sweep_data_8024B138.c's own top comment for the full
@@ -43,9 +43,9 @@ typedef struct {
 /* The 4th family SetLanguageStringTables selects, 24 pointers/96
  * bytes per language - UNLIKE the 3 families above, this is NOT a
  * repeating per-entry record: every real consumer's own fixed byte
- * offset (confirmed via game/DrawHolePreviewModeSelector.c,
- * game/DrawBottleCapGalleryPanel.c, game/UpdateHolePreviewState.c,
- * game/ScorecardStateUpdate.c, game/DrawAttractModeThrowMarkerBoard.c) and each slot's own
+ * offset (confirmed via DrawHolePreviewModeSelector,
+ * DrawBottleCapGalleryPanel, UpdateHolePreviewState,
+ * game/ScorecardStateUpdate.c, DrawAttractModeThrowMarkerBoard) and each slot's own
  * real string content (read directly from the retail DOL, 2026-09-11 -
  * dtk's own generic `void*` guess undersold it, every one of the 24 is a
  * genuine string) show 24 mostly-unrelated UI strings sharing one
@@ -72,7 +72,7 @@ typedef struct {
     const char *actionPrompt[7];           /* [13-19] the throw-result board's prompts: item kinds 0-4
                                             * ("Feed frogs"/"Use items"/"Remove from list"/"Swap items"/
                                             * "No item"), then the frog prompts "In use"/"Swap frogs" */
-    const char *modeDescription[3];        /* [20-22] Champion/VS-Arena/Sudden-Death blurbs, indexed by `state->mode` - see game/DrawHolePreviewModeSelector.c */
+    const char *modeDescription[3];        /* [20-22] Champion/VS-Arena/Sudden-Death blurbs, indexed by `state->mode` - see DrawHolePreviewModeSelector */
     const char *holePreviewPrompt;         /* [23] "Select/OK/Return" - own real slot, same text as [8]/[12] */
 } VsSetupStringTable;
 

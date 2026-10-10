@@ -7,7 +7,7 @@
 #include "game/Scene.h"
 
 /* Real canonical signature is 0-arg - confirmed via its own ground-
- * truth disasm (game/StartSparkleBurst.c's own doc comment): the very first
+ * truth disasm (StartSparkleBurst's own doc comment): the very first
  * instruction unconditionally overwrites r3 with its own sda21 global
  * load before ever reading it, so any incoming argument register is
  * discarded. 3 of its 6 real callers already agreed; the other 3

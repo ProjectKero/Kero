@@ -113,7 +113,7 @@ static inline void DrawShapeTreeNode(Scene *mgr, Actor *node, s32 state) {
 static void InitSceneView(SceneView *view);
 
 /* This function's own struct/field names are unconfirmed throughout, same
- * convention as game/ResetScene.c (the g_scene teardown
+ * convention as ResetScene (the g_scene teardown
  * counterpart this function's own alloc/setup pairs with 1:1 - see the
  * field-by-field cross-reference in this function's own comment below). */
 
@@ -158,7 +158,7 @@ static void InitSceneView(SceneView *view);
 
 
 /* Real, confirmed shared (0,0,0)/(0,1,0) constants - see
- * game/ResetScene.c's own comment for the ground-truth-disasm
+ * ResetScene's own comment for the ground-truth-disasm
  * confirmation (this function's own SetSceneCameraLookAt call site is
  * byte-identical to that one, just operating on a freshly allocated
  * `sub` instead of a reset one). */
@@ -863,10 +863,10 @@ void DrawDeferredNodes(Scene *mgr, Actor *node) {
  * @note Match: 100% (fuzzy)
  *
  * Forwards its own 2nd/3rd arguments (`b`, `c`) to AllocActorFromKey(b,
- * c) (game/AllocActorFromKey.c, part of the separate
+ * c) (AllocActorFromKey, part of the separate
  * 0x800B1E40-0x800B7B3C cluster), and on a non-NULL result calls
  * SwitchAnimChannel(result, 0) - the same finishing call used by
- * game/InitActorFromTemplate.c/SetTargetIdAndFlag.c. Own 1st argument is
+ * InitActorFromTemplate/SetTargetIdAndFlag.c. Own 1st argument is
  * dead (never read). Real struct/field names unconfirmed.
  */
 void *SpawnSceneModel(void *unused, char **msfPath, char *name) {

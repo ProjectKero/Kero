@@ -58,7 +58,7 @@ s32 TestAabbAgainstFrustum(Actor *node, Vec *corners);
 s32 CollectSweepQueryNodes(SweepQuery *query);
 
 /* Tests a segment vs a Actor's own capsule shape - see
- * game/TestSegmentVsCapsuleNode.c's own doc comment. */
+ * TestSegmentVsCapsuleNode's own doc comment. */
 s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node);
 
 /* Tests the segment in `rec` against `node`'s face mesh, or against

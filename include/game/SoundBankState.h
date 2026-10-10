@@ -24,8 +24,8 @@ typedef struct SoundGroupRecord {
 typedef struct SoundBankState {
     void *(*allocFn)(u32);    /* +0x000 */
     void (*freeFn)(void *);   /* +0x004 */
-    u8 bgmVolume;              /* +0x008 - see game/FadeBgmMasterVolume.c's own comment */
-    u8 seVolume;               /* +0x009 - see game/FadeSeMasterVolume.c's own comment */
+    u8 bgmVolume;              /* +0x008 - see FadeBgmMasterVolume's own comment */
+    u8 seVolume;               /* +0x009 - see FadeSeMasterVolume's own comment */
     u8 flagA;                  /* +0x00A */
     u8 pad00B[1];
     SND_HOOKS hooks;           /* +0x00C - MusyX's allocator */

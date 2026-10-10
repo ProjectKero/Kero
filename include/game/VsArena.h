@@ -14,7 +14,7 @@
  * own `catchUpFrames` (see that function's own header), confirmed via
  * direct disasm: this function reads r3 at entry and forwards it
  * unchanged as that call's 2nd argument, same as this project's other
- * Update*State siblings (see game/UpdateGashaponState.h's own
+ * Update*State siblings (see UpdateGashaponState's own
  * comment for the shared `GameStateUpdateFunc` per-slot convention). */
 void UpdateVsArenaState(s32 catchUpFrames);
 
@@ -45,7 +45,7 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot);
 
 /*
  * VS Arena ENTRY screen's "cycle to previous controller/COM assignment"
- * helper - the mirror-image decrement counterpart of game/GetNextPadSlot.h's
+ * helper - the mirror-image decrement counterpart of GetNextPadSlot's
  * own next-cycle helper (same cycle 0<-1<-2<-3<-5<-0<-..., same
  * connectivity check).
  */

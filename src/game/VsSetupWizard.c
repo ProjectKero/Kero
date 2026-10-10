@@ -593,7 +593,7 @@ void ExitVsSetupState(void) {
  *
  * Refreshes the GET READY screen's current cursor-highlight widget
  * position within a VS setup wizard record (see
- * game/UpdateVsSetupWizard.c's own struct-layout notes - `wizard`
+ * UpdateVsSetupWizard's own struct-layout notes - `wizard`
  * is the same shared per-wizard record, field +0x38 the sub-state byte).
  * Only sub-states 1 and 2 (the 2 GET READY list layouts) compute a new
  * highlight rect at +0x1BA8/+0x1BAC/+0x1BB8/+0x1BBC (x/w/y/h); any other
@@ -1558,8 +1558,8 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
     }
 }
 
-/* Real opaque wizard record shared with game/DrawVsSetupWizard.c/
- * game/UpdateVsSetupWizard.c - see that file's own comment ("defers
+/* Real opaque wizard record shared with DrawVsSetupWizard/
+ * UpdateVsSetupWizard - see that file's own comment ("defers
  * entirely to the sibling DrawVsSetupWizardItemTrackPanel") and extern declaration. */
 
 

@@ -35,9 +35,9 @@ s32 FindGroundHeightFromActorPos(struct Actor *actor, struct RenderSlotExtraData
 s32 FindGroundHeightWithOctree(struct Actor *actor, struct RenderSlotExtraData *obj, f32 *heightOut, Actor **hitOut);
 
 /* The signature derived from the richest of its 3 real callers
- * (game/UpdateHoleCompletionMovementState.c, which genuinely reads back a written `void *`
+ * (UpdateHoleCompletionMovementState, which genuinely reads back a written `void *`
  * through this 3rd out-param - case 3 of its own switch on the return
- * value stores it to `obj+8`). game/UpdateTrajectoryGroundNormalMovementState.c/game/UpdateTrajectoryFallbackSearchMovementState.c
+ * value stores it to `obj+8`). UpdateTrajectoryGroundNormalMovementState/game/UpdateTrajectoryFallbackSearchMovementState.c
  * both always pass literal 0 for this argument (their own local externs
  * previously typed it `s32 zero`) - compiles identically to a NULL
  * void**, not a real disagreement, just a less precise type at those 2
@@ -52,9 +52,9 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
 s32 FindSteppableNodeAhead(Actor *actor, f32 reach);
 
 /* The signature derived from the richer of its 2 real callers
- * (game/DispatchActorMovementState.c, which genuinely reads back a written `void *`
+ * (DispatchActorMovementState, which genuinely reads back a written `void *`
  * through this 5th out-param - `hitOut != NULL` / `hitOut->0x10` are both
- * read after the call). game/UpdateTrajectoryFallbackSearchMovementState.c always passes literal 0 for
+ * read after the call). UpdateTrajectoryFallbackSearchMovementState always passes literal 0 for
  * this argument (its own local extern previously typed it `s32 zero`) -
  * compiles identically to a NULL void**, not a real disagreement. */
 s32 ProbePathGroundAhead(struct Actor *actor, struct RenderSlotExtraData *obj, s32 kind, Vec *pos, void **hitOut);
@@ -153,7 +153,7 @@ void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter
 
 void GrabFrog(Actor *actor, s32 anim, s32 holdFlag);
 
-/* Real 1st param is Actor* - confirmed via game/AbandonGroundMovement.c's own
+/* Real 1st param is Actor* - confirmed via AbandonGroundMovement's own
  * actor->rot[1]/rot[2]/posX field reads feeding this exact argument,
  * and this function's own actor->extraData/posX field accesses. */
 void SetMovementPose(Actor *actor, s32 b);

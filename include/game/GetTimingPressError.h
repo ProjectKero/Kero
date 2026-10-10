@@ -28,7 +28,7 @@ s32 GetTimingPressError(s32 arg);
  * real caller (OpStopTimingCountdown, which forwards its
  * argSlot regardless of the target) sets a real r3 argument up before the
  * `bl` - same "dead-but-real parameter" pattern as
- * ResetConfigStateByte (game/SetConfigStateWord.h) just next door. */
+ * ResetConfigStateByte (SetConfigStateWord) just next door. */
 void StopTimingCountdown(s32 value);
 
 #endif

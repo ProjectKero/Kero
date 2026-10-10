@@ -22,7 +22,7 @@
  *    describes), a fresh random courseIndex, and a random id for both
  *    players.
  *
- * Only confirmed caller: game/OpRequestScorecardTransition.c.
+ * Only confirmed caller: OpRequestScorecardTransition.
  *
  * @note Match: 100.00% (fuzzy)
  * own `bge`-range compare tree) plus courseIndex-computation placement

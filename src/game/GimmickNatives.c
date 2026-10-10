@@ -3030,7 +3030,7 @@ void OpDecrementActorCounterByte0x32(KeroFiber *unused, void *ctx) {
  * @note Match: 100% (fuzzy)
  *
  * Byte-identical shape to OpAddBlizzardMonsterLaunch
- * (game/OpAddBlizzardMonsterLaunch.c) at a different target function,
+ * (OpAddBlizzardMonsterLaunch) at a different target function,
  * including the dead first arg (r3 unused, real data is in r4).
  * Reached only through g_keroNatives, entry 264 (no direct
  * `bl` callers found anywhere else in the project).
@@ -3220,7 +3220,7 @@ void OpDecrementActorCounterByte0x1D_5(KeroFiber *unused, void *ctx) {
  * Real first arg (r3) is dead - unpacks 5 trailing fields from a
  * stack-relative request block ending at `end` (r4; an s32 at -0x14, then 4
  * f32s at -0x10/-0xC/-8/-4) and forwards them to AddBlizzardMonsterLaunch - same shape as
- * OpSetSlimyLaunchParams (game/OpSetSlimyLaunchParams.c) and
+ * OpSetSlimyLaunchParams (OpSetSlimyLaunchParams) and
  * OpAssignResultsPlaceBanners's cluster. AddBlizzardMonsterLaunch not yet identified.
  */
 void OpAddBlizzardMonsterLaunch(KeroFiber *unused, void *endRaw) {
@@ -4183,7 +4183,7 @@ void RequestPicwickTransition(KeroFiber *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Requests a transition to game state 5. Byte-identical shape to
- * RequestBottleCapTransition (game/RequestBottleCapTransition.c).
+ * RequestBottleCapTransition (RequestBottleCapTransition).
  */
 void RequestShopTransition(KeroFiber *record, void *stack) {
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
@@ -4273,7 +4273,7 @@ void OpResetConfigThreshold(KeroFiber *unused, void *ctx) {
  * @note Match: 100% (fuzzy)
  *
  * Requests a transition to game state 6. Byte-identical shape to
- * RequestBottleCapTransition (game/RequestBottleCapTransition.c).
+ * RequestBottleCapTransition (RequestBottleCapTransition).
  */
 void RequestSoundTestTransition(KeroFiber *record, void *stack) {
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
@@ -4352,7 +4352,7 @@ void OpGetTimingPressError(KeroFiber *dest, void *stackRaw) {
  *
  * Requests a transition to game state 8. Byte-identical
  * shape to RequestBottleCapTransition
- * (game/RequestBottleCapTransition.c).
+ * (RequestBottleCapTransition).
  */
 void RequestGashaponTransition(KeroFiber *record, void *stack) {
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
@@ -4388,7 +4388,7 @@ void OpPlayStreamTrack(KeroFiber *record, void *stack) {
  * (game/LevelExitDebugFlagAndSoundThunks.c), which itself forwards to
  * CancelMusicStream - same "ForwardVoidCallTo<Target>" convention
  * used throughout this project for this shape (see e.g.
- * game/ForwardToSndFXKeyOff.c). No direct `bl` caller exists
+ * ForwardToSndFXKeyOff). No direct `bl` caller exists
  * anywhere in .text; confirmed reached only through a data-held function
  * pointer at .data:0x80167180 (part of a large run of void(void)-shaped
  * .text addresses spanning roughly 0x80166C58-0x80167448, itself
@@ -4632,7 +4632,7 @@ void OpGrowFrogs(KeroFiber *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Requests a transition to game state 9. Byte-identical shape to
- * RequestBottleCapTransition (game/RequestBottleCapTransition.c).
+ * RequestBottleCapTransition (RequestBottleCapTransition).
  */
 void RequestScorecardTransition(KeroFiber *record, void *stack) {
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
@@ -4664,7 +4664,7 @@ void OpRequestScorecardTransition(KeroFiber *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Requests a transition to game state 13. Byte-identical shape to
- * RequestBottleCapTransition (game/RequestBottleCapTransition.c).
+ * RequestBottleCapTransition (RequestBottleCapTransition).
  */
 void RequestVsSetupTransition(KeroFiber *record, void *stack) {
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;

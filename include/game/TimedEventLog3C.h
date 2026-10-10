@@ -4,14 +4,14 @@
 #include <dolphin/types.h>
 #include "game/StepTracker.h"
 
-/* Real 0x3C-byte timed-event log shape, confirmed via game/AppendTimedEventToLog.c's
+/* Real 0x3C-byte timed-event log shape, confirmed via AppendTimedEventToLog's
  * own disasm - 3 parallel arrays (u16/f32/s32) sharing one counter, reset
  * by game/ClearStepTracker.c (zeroes the counter, sets 2 still-unconfirmed
  * sentinel bytes to -1). 2 real instances exist project-wide (g_timedEventPhaseLog,
  * g_timedEventLog - see their own extern comments), each with its own thin
- * AppendTimedEventToLog forwarder (game/AppendTimedEventLogEntry.c for g_timedEventLog,
- * game/AppendTimedEventPhaseLogEntry.c for g_timedEventPhaseLog - both TRUE 100%) plus its own reset
- * call (game/ResetTimedEventPhaseLogs.c for g_timedEventPhaseLog). Per-array element counts
+ * AppendTimedEventToLog forwarder (AppendTimedEventLogEntry for g_timedEventLog,
+ * AppendTimedEventPhaseLogEntry for g_timedEventPhaseLog - both TRUE 100%) plus its own reset
+ * call (ResetTimedEventPhaseLogs for g_timedEventPhaseLog). Per-array element counts
  * (6/5/6) are inferred from the confirmed field offsets/total size, not
  * independently confirmed. */
 typedef StepTracker TimedEventLog3C;

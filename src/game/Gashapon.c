@@ -308,7 +308,7 @@ u8 PickGashaponPrize(SaveSlotData *save) {
     return PickPlainGashaponPrize();
 }
 
-/* Real 2-arg signature confirmed via game/ExitGashaponState.c's own
+/* Real 2-arg signature confirmed via ExitGashaponState's own
  * call site (called with (0, 0)); not yet independently landed. */
 
 /**
@@ -319,11 +319,11 @@ u8 PickGashaponPrize(SaveSlotData *save) {
  * GAME_STATE_GASHAPON (8)'s real `init` handler - see game/GameStates.c's
  * own dispatch-table entry. Allocates the Gashapon state's own 0x788C-byte
  * heap blob (`Z_Malloc`, zeroed via `memset`, stored to `g_gashaponState`
- * - see game/ExitGashaponState.c's own extern comment for the shared
+ * - see ExitGashaponState's own extern comment for the shared
  * global), then runs the SAME generic per-level-entry setup sequence every
  * other Init*State function in this cluster uses (`ResetScene`,
- * `ResetFontAtlases`, `SetDvdReadMode(1)` - see game/InitVsArenaState.c/
- * game/InitVsSetupState.c's own top comments for the establishe
+ * `ResetFontAtlases`, `SetDvdReadMode(1)` - see InitVsArenaState/
+ * InitVsSetupState's own top comments for the establishe
  * pattern), then `LoadStateScene(g_scene, &g_stateAssetTable[3], 0, 0)` -
  * the SAME shared "populate scene from template list" helper game/
  * PicwickState.c ([2]) and game/ShopState.c ([2]) call with their own
@@ -371,7 +371,7 @@ u8 PickGashaponPrize(SaveSlotData *save) {
  * SetGameContextByte0x2F0.c's own `OpSetCameraMode` writes
  * through - confirmed via that file's own extern comment): clears its
  * own +0x2F0 byte, calls the established 4-arg `SetVec3(dst, x, y,
- * z)` (game/SetVec3.h, TRUE 4-arg confirmed via 5+ other real
+ * z)` (SetVec3, TRUE 4-arg confirmed via 5+ other real
  * callers project-wide) with `x` reusing the SAME `0.0f` value
  * just stored to `state->0x38` (a genuine single-value C-level reuse,
  * not a register-allocation artifact - confirmed via disasm: the value
@@ -384,14 +384,14 @@ u8 PickGashaponPrize(SaveSlotData *save) {
  * black on g_screenFadeOverlay (colors from `kGashaponStateRodata`, see
  * game/GashaponStateRodata.h),
  * clears `g_fadeState[0]`, and finally
- * `SetAmbientSoundChannel(0, 5)` (game/ExitGashaponState.c's
+ * `SetAmbientSoundChannel(0, 5)` (ExitGashaponState's
  * own already-confirmed 2-arg signature).
  *
  * Remaining gap: MWCC re-materializes `&kGashaponStateRodata` with a fresh
  * lis/addi at the first SpawnSceneModel call instead of keeping `tbl` live in
  * one saved register for the whole body as retail does, and the
  * message-tex-cache lookup uses indexed instead of immediate-offset
- * addressing (the same open gap as game/DrawHolePreviewModeSelector.c's
+ * addressing (the same open gap as DrawHolePreviewModeSelector's
  * "entry+8").
  */
 void InitGashaponState(void) {
@@ -960,7 +960,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
  * auto_01_80071B94_text.s). 2 real m2c call-site misattributions found
  * and fixed by hand, both already-documented classes project-wide:
  * `EnableBlendingB` guessed a bogus 2-arg call (signature is 0-arg,
- * TRUE 100% elsewhere - see game/SetTevPresetA.c/game/
+ * TRUE 100% elsewhere - see SetTevPresetA/game/
  * DrawHolePreviewModeSelector.c's own comment, the 2 registers m2c
  * grabbed only compute BindTextTexture's own real argument);
  * `DrawQuadOffsetXY` guessed 2 bogus trailing float args (real
@@ -979,7 +979,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
  * branch-duplication class this project has already confirmed
  * elsewhere. The
  * render-slot lookup itself needed the same real `table[idx+1].a`
- * array-indexed addressing game/DrawVsArenaItemShop.c's own GetRenderSlotIcon
+ * array-indexed addressing DrawVsArenaItemShop's own GetRenderSlotIcon
  * uses (not raw `entry+8` pointer arithmetic) to fold the constant into
  * the load's own displacement. Remaining 29-instruction gap is a
  * genuine compiler switch-lowering-shape tie-break (retail's compare

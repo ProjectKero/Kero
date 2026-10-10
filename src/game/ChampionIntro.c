@@ -241,7 +241,7 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
 }
 
 /* Real 4-arg call shape confirmed via this call site's own disasm - same
- * shadowed-header situation game/FrontEndEntry.c's own top comment
+ * shadowed-header situation FrontEndEntry's own top comment
  * already documents for this exact function (the canonical 3-arg header
  * only reflects the callee's own body, which never reads r5; every real
  * caller still passes it). */

@@ -247,7 +247,7 @@ s16 g_controllerIconPositions[6][2] = {
  * game/DrawGradientQuad.h. */
 
 /* Real text-specific render-state prep, landed in
- * game/BindTextRenderState.c - see that file's own comment. */
+ * BindTextRenderState - see that file's own comment. */
 
 /* The g_languageSelect*Rects arrays (game/FrontEndLayout.h) decode as
  * TexturedRects: sane {x0,y0,x1,y1} screen coordinates followed by
@@ -315,7 +315,7 @@ static inline void StepHighlight(f32 *scale, BOOL on, f32 step) {
  * -O4 auto-inline.
  *
  * Both corners are scaled about the center with include/game/PsVec.h's
- * ScalePointAboutPivot, the same helper game/DrawText.c uses to scale its
+ * ScalePointAboutPivot, the same helper DrawText uses to scale its
  * glyph quads.
  */
 static inline void ScaleBoxAboutCenterAndDraw(FloatUvRect *box, f32 scale) {
@@ -363,7 +363,7 @@ static inline void DrawPulsingTitleBox(FrontEndState *item, FloatUvRect *boxSrc)
 
 /* The shared opaque background-quad pair every phase 2/3/4/5 draw case
  * below starts with - 2 of the 5 title%s.cat sub-images FrontEndEntry
- * (game/FrontEndEntry.c) registers into the front-end state's own texture-
+ * (FrontEndEntry) registers into the front-end state's own texture-
  * cache entries at +0x78/+0x84 (their real bound-index sub-fields sit 8
  * bytes further in, +0x80/+0x8c, confirmed via game/SoundOptionsMenuDraw.c's
  * own identical +0x90/+0x98 pattern for the 5th slot) - i.e. THIS is the
@@ -595,13 +595,13 @@ static inline void DrawLanguageSelectBackground(FrontEndState *item) {
  * GAME_STATE_FRONT_END (0)'s real init handler - see game/GameStates.c's
  * own dispatch table. Clears g_levelTransitionParams entirely (the
  * results-screen input data written by several other states'
- * exit handlers - see game/ExitVsArenaState.c/game/
+ * exit handlers - see ExitVsArenaState/game/
  * ExitVsSetupState.c's own comments), resets the scene,
  * calls the 2 still-unclaimed 0-arg siblings FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords
- * (same pair game/ExitSaveScreenState.c/game/ExitJpTitleState.c
+ * (same pair ExitSaveScreenState/game/ExitJpTitleState.c
  * call), then InitSoundEngineState/ResetFontAtlases - the same
- * generic per-level-entry cleanup sequence game/InitGashaponState.c/
- * game/InitVsArenaState.c's own comments already document.
+ * generic per-level-entry cleanup sequence InitGashaponState/
+ * InitVsArenaState's own comments already document.
  *
  * Allocates a 0x500-byte state blob (Z_Malloc, zeroed) - this IS the
  * real FrontEndState (include/game/FrontEndState.h), confirmed via
@@ -609,7 +609,7 @@ static inline void DrawLanguageSelectBackground(FrontEndState *item) {
  * - and seeds its own byte 0 (FrontEndState.phase) to FRONT_END_PHASE_ENTRY, the front end's
  * dispatcher's real first phase (see include/game/FrontEndPhase.h), then
  * stores it into g_frontEndState (this screen's own private blob pointer,
- * read by game/ExitFrontEndState.c but with a completely
+ * read by ExitFrontEndState but with a completely
  * different real struct shape/size accessed there - only a handful of
  * its 0x500 bytes are used by either landed function so far).
  *
@@ -964,7 +964,7 @@ void UpdateFrontEndState(s32 tickCount) {
  * Remaining gap: retail keeps `colorStart`'s first word in callee-saved r31
  * (0x10 larger frame, extra save/restore) and computes both argument
  * addresses before the copy - the same residual as
- * game/InitFrontEndState.c. Swapping the declaration or copy
+ * InitFrontEndState. Swapping the declaration or copy
  * order makes it worse.
  */
 void StartBootSplashExitFade(void) {
@@ -993,7 +993,7 @@ void StartBootSplashExitFade(void) {
  *
  * game/GameBoot.c's BOOT_STAGE_UNKNOWN_9 handler: arms g_screenFadeOverlay
  * as a fade from transparent to opaque black, the same kind-2 setup as
- * game/FrontEndAwaitSaveSlotSelectLoad.c. BOOT_STAGE_FINAL_LOAD then
+ * FrontEndAwaitSaveSlotSelectLoad. BOOT_STAGE_FINAL_LOAD then
  * polls its elapsed/duration timer to end the boot sequence. The fade
  * covers the idle language-select menu, which game/GameBoot.c draws every
  * frame in every stage but BOOT_STAGE_SPLASH.
@@ -1366,7 +1366,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
 }
 
 /* PlayUISound's real 1-arg signature (a sound-id-keyed UI SFX trigger) is
- * already confirmed elsewhere in the project (game/OpPlayUISound.c,
+ * already confirmed elsewhere in the project (OpPlayUISound,
  * also used identically by game/OptionsMenu.c). */
 
 /**
@@ -1632,9 +1632,9 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
     return -1;
 }
 
-/* CONFIRMED via direct DOL byte read - see game/FrontEndAwaitSaveSlotSelectLoad.c's
+/* CONFIRMED via direct DOL byte read - see FrontEndAwaitSaveSlotSelectLoad's
  * own identical-call-site comment for the full byte dump/analysis: {0,0,0,0}. */
-/* CONFIRMED via direct DOL byte read - see game/FrontEndAwaitSaveSlotSelectLoad.c's
+/* CONFIRMED via direct DOL byte read - see FrontEndAwaitSaveSlotSelectLoad's
  * own comment: {0, 0, 0, 1.0f, 5.0f, 5.0f, 5.0f, 0.0f} (first 3 as the s32
  * args read here, rest as f32 - likely read internally by SetScreenFadeOverlayThresholds
  * through the `d` pointer both call sites pass this same array as). */
@@ -1687,7 +1687,7 @@ s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elaps
 }
 
 /* PlayUISound's real 1-arg signature (a sound-id-keyed UI SFX trigger) is
- * already confirmed elsewhere in the project (game/OpPlayUISound.c).
+ * already confirmed elsewhere in the project (OpPlayUISound).
  * SetSeVolume/SetBgmVolume (per-value SE/BGM volume setters, matching this
  * function's own bgmVolume/seVolume row handlers) and ForwardOneArgToSetSoundModeByte (a
  * stereo/mono mode setter) are not yet independently landed - declared
@@ -2119,7 +2119,7 @@ s32 FrontEndFirstBoot(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
  * findable via string search).
  *
  * Phase 1 (`FrontEndForwardToTitleScreen`,
- * game/FrontEndForwardToTitleScreen.c) is a trivial unconditional
+ * FrontEndForwardToTitleScreen) is a trivial unconditional
  * `return 2` - immediately forwards to phase 2 (`ConfirmMainMenuSelection`'s
  * post-confirm delay). Like phase 5, no `return 1` has been found anywhere
  * in phases 0/2/3/6/7/8/9 or the outer `Init/Update/ExitFrontEndState`
@@ -2147,7 +2147,7 @@ s32 FrontEndFirstBoot(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
  * See game/OptionsMenu.h for the full struct/field writeup.
  *
  * Phase 5 (`FrontEndAwaitSaveSlotSelectLoad`,
- * game/FrontEndAwaitSaveSlotSelectLoad.c) is a ScreenFadeOverlay
+ * FrontEndAwaitSaveSlotSelectLoad) is a ScreenFadeOverlay
  * non-visual completion gate (SCREEN_FADE_OVERLAY_KIND_TIMER) - once its
  * elapsed/duration timer completes, it queues a transition to
  * `g_gameStates` index 11 or 21 (`GAME_STATE_SAVE_SLOT_SELECT`/

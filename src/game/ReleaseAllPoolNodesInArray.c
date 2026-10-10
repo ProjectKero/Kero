@@ -22,7 +22,7 @@
  * this bulk-releases every node in the array unconditionally rather than
  * removing one live node from a list. Finishes by zeroing ctx's own +8
  * (count) and +0xC fields. Found via a batch scan of gaps around the
- * AllocCounted*Array cluster. CONFIRMED (via game/InitScene.c/
+ * AllocCounted*Array cluster. CONFIRMED (via InitScene/
  * ResetScene.c) this `ctx` IS game/AllocCounted128ByteArray.c's
  * own returned buffer - specifically g_scene+0x48, the real actor pool
  * game/ActorTree.c pulls slots from - not a different struct: that
