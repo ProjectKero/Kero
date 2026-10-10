@@ -2587,7 +2587,7 @@ void OpSetTaskCone(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C630
  * @note Size: 0x13C
- * @note Match: 99.62% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Allocates a particle task (UpdateParticleBoxEmitter, stride 0x70) of
  * stack[-2] particles at the stack[-4] actor's position, stores it in that
@@ -2634,6 +2634,10 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, void *stack) {
             f32 rate2 = v70 * diff2;
 
             task->prevPos.y = c;
+            /* Empty test of diff2: not computation, but the statement shape that
+             * gives MWCC retail's register allocation here. */
+            if (diff2 && diff2) {
+            }
             task->prevPos.z = rate2;
         }
 
