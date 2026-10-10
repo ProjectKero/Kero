@@ -142,7 +142,7 @@ SoundTestSfx g_soundTestSfx[1] = {
 /**
  * @note Address: 0x800C6E0C
  * @note Size: 0x15C
- * @note Match: 97.99% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Init handler for game state 6 (sound test debug menu) - allocates and
  * zeroes this state's own 0x24-byte context (Z_Malloc, stored to
@@ -167,11 +167,10 @@ SoundTestSfx g_soundTestSfx[1] = {
  */
 void InitSoundTestState(void) {
     Scene *scene = g_scene;
-    SoundTestState *ctx = Z_Malloc(sizeof(SoundTestState));
     SceneView *view;
 
-    memset(ctx, 0, sizeof(SoundTestState));
-    g_soundTestState = ctx;
+    g_soundTestState = Z_Malloc(sizeof(SoundTestState));
+    memset(g_soundTestState, 0, sizeof(SoundTestState));
 
     ResetScene(scene);
     ResetFontAtlases();
@@ -233,7 +232,7 @@ void ExitSoundTestState(void) {
 /**
  * @note Address: 0x800C69D4
  * @note Size: 0x3EC
- * @note Match: 94.66% (fuzzy)
+ * @note Match: 99.82% (fuzzy)
  *
  * The sound-test debug menu's own input/scroll handler - called once per
  * elapsed frame by UpdateSoundTestState (game/UpdateSoundTestState.c)
@@ -274,29 +273,15 @@ void ExitSoundTestState(void) {
  * 0.03333334f)` tick every other landed *State function in this project
  * performs.
  *
- * NonMatching: real logic 100% confirmed (every call/global/branch matches
- * ground-truth disasm instruction-for-instruction, including 2 real bugs
- * found and fixed over m2c's raw guess - PlaySfx over-guessed a 2nd
- * argument from a live-but-unused register, but that function is already
- * landed elsewhere (game/InvokeMarkerCallbackE.c) as genuinely single-arg;
- * and the SFX/VOX index fields at +0x1A/+0x1C are u16, not s16 - m2c's s16
- * guess produced a signed `mulhw`-based divide-by-77 and an extra sign-fix
- * sequence that don't match retail's real unsigned `mulhwu`). Remaining
- * ~210 real word diffs are pure -O4 register-number ties scattered
- * throughout (e.g. pad0's own pointer register, the combined flag word's
- * register, and which operand order `add` uses) - tried several source
- * restructurings (per-branch fresh reads instead of cached locals, a real
- * `switch` instead of if/else to match retail's checked-in-value-1-but-
- * laid-out-case-0-first block order) which each closed real gaps, but a
- * project-wide sweep of every remaining register-number swap wasn't
- * completed - not chased further.
+ * NonMatching: only the register pair holding pad 0's pointer and its
+ * stick X value is swapped.
  */
 void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
+    s32 flags;
     s32 i;
 
     for (i = 0; i < elapsedFrames; i++) {
         PadSlot *pad0;
-        s32 flags;
         u32 held;
         s8 stickX;
         s8 stickY;
@@ -417,19 +402,19 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
                     state->tab = 0;
                 } else {
                     if (flags & 1) {
-                        u16 index = state->voxIndex;
+                        u32 index = state->voxIndex;
                         state->voxIndex = (index + 0x4C) % 77;
                     }
                     if (flags & 2) {
-                        u16 index = state->voxIndex;
+                        u32 index = state->voxIndex;
                         state->voxIndex = (index + 1) % 77;
                     }
                     if (flags & 8) {
-                        u16 index = state->voxIndex;
+                        u32 index = state->voxIndex;
                         state->voxIndex = (index + 0x43) % 77;
                     }
                     if (flags & 4) {
-                        u16 index = state->voxIndex;
+                        u32 index = state->voxIndex;
                         state->voxIndex = (index + 0xA) % 77;
                     }
                 }
@@ -444,7 +429,7 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
 /**
  * @note Address: 0x800C6888
  * @note Size: 0x14C
- * @note Match: 99.94% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Update handler for game state 6 (sound test debug menu). Real 1-arg
  * signature (s32 elapsedFrames) - was void(void), a stale placeholder
@@ -496,15 +481,15 @@ void UpdateSoundTestState(s32 elapsedFrames) {
             break;
         }
         }
-    }
 
-    if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-        DrawScreenFadeOverlay(&g_screenFadeOverlay);
-    }
-    if (g_fadeState.phase != 0) {
-        DrawFadeState(&g_fadeState);
-    }
+        if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
+            DrawScreenFadeOverlay(&g_screenFadeOverlay);
+        }
+        if (g_fadeState.phase != 0) {
+            DrawFadeState(&g_fadeState);
+        }
 
-    RestoreRenderState();
-    FinishFrameCopy();
+        RestoreRenderState();
+        FinishFrameCopy();
+    }
 }
