@@ -193,7 +193,7 @@ void InitSoundTestState(void) {
     {
         AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};
         AlignedColor4f colorEnd = {{0.0f, 0.0f, 0.0f, 0.0f}};
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, -1.4f);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     }
 
     g_screenFadeOverlay.flags |= 1;
@@ -232,7 +232,7 @@ void ExitSoundTestState(void) {
 /**
  * @note Address: 0x800C69D4
  * @note Size: 0x3EC
- * @note Match: 99.82% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * The sound-test debug menu's own input/scroll handler - called once per
  * elapsed frame by UpdateSoundTestState (game/UpdateSoundTestState.c)
@@ -272,9 +272,6 @@ void ExitSoundTestState(void) {
  * Every iteration ends with the same `AdvanceScreenFadeOverlay(&g_screenFadeOverlay,
  * 0.03333334f)` tick every other landed *State function in this project
  * performs.
- *
- * NonMatching: only the register pair holding pad 0's pointer and its
- * stick X value is swapped.
  */
 void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
     s32 flags;
@@ -303,7 +300,7 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
         held = pad0->held;
 
         stickX = pad0->prevStickX;
-        if (stickX < -0x1E) {
+        if (pad0->prevStickX < -0x1E) {
             if (state->horizAccel == 0) {
                 flags |= 1;
             }
