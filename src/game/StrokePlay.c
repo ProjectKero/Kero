@@ -1069,7 +1069,7 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 97.84% (fuzzy)
+ * @note Match: 97.92% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -1144,16 +1144,16 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             {
                 PlayerState *rec = &lv->playerStates[lv->activePlayer];
-                u8 countdown;
+                s32 item;
 
                 level->combo = 0;
-                countdown = rec->pendingItem;
+                item = rec->pendingItem;
 
-                if (countdown > 0) {
+                if (item > 0) {
                     rec->pendingItem = 0;
-                    rec->field76 = countdown;
+                    rec->field76 = item;
                     rec->thrownCount = 6;
-                    UseStockedItem(countdown);
+                    UseStockedItem(item);
                 }
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {

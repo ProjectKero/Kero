@@ -944,7 +944,7 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 97.29% (fuzzy)
+ * @note Match: 97.34% (fuzzy)
  *
  * Champion state 0, the start of a turn. On its first frame (phaseStep 0)
  * it frees the snapshot ring and, once every player has finished, moves on
@@ -1022,12 +1022,12 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             slotRec = &level->playerStates[level->activePlayer];
             level->combo = 0;
             {
-                s8 anim = slotRec->pendingItem;
-                if (anim > 0) {
-                    slotRec->pendingItem = 0U;
-                    slotRec->field76 = anim;
+                s32 item = slotRec->pendingItem;
+                if (item > 0) {
+                    slotRec->pendingItem = 0;
+                    slotRec->field76 = item;
                     slotRec->thrownCount = 6;
-                    UseStockedItem(anim);
+                    UseStockedItem(item);
                 }
             }
             if ((u8) slotRec->field7E != 0) {

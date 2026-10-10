@@ -293,7 +293,7 @@ typedef struct PlayerState {
     u8 field7E;              /* 0x7E */
     u8 cpuAccuracy;          /* 0x7F: a CPU player's timing accuracy in percent (ResetConfigState,
                               * LatchTimingPress); 100 at spawn, set by the AI scripts */
-    u8 pendingItem;          /* 0x80: an item a script grants; used at the start of the next turn */
+    s8 pendingItem;          /* 0x80: an item a script grants (> 0); used at the start of the next turn */
     u8 pad81[3];
     u8 controlScheme;        /* 0x84: 0 default (sub stick tilts); 1 the main stick tilts; 2 the triggers confirm/cancel */
     u8 pad85[3];

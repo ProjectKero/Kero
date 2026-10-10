@@ -4445,7 +4445,7 @@ void OpPreloadMusicTrack(KeroFiber *unused, void *ctx) {
 void OpSetPlayerPendingItem(KeroFiber *owner, void *stack) {
     s32 index = *(s32 *) ((u8 *) stack - 8);
     s32 value = *(s32 *) ((u8 *) stack - 4);
-    g_levelData->playerStates[index].pendingItem = (u8) value;
+    g_levelData->playerStates[index].pendingItem = (s8) value;
 }
 
 /**
