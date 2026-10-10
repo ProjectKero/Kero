@@ -981,7 +981,7 @@ config.libs = [
             Object(Matching, "game/ActorExtraDataGroup.c"),
             Object(Matching, "game/ClearStepTracker.c"),
             Object(Matching, "game/DrawTimingCountdown.c"),
-            Object(NonMatching, "game/LatchTimingPress.c"),
+            Object(Matching, "game/LatchTimingPress.c"),
             Object(Matching, "game/GetTimingPressError.c"),
             Object(Matching, "game/SetTimingCountdownStep.c"),
             Object(Matching, "game/StartTimingCountdown.c"),
