@@ -558,7 +558,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003CC90
  * @note Size: 0x214
- * @note Match: 90.49% (fuzzy)
+ * @note Match: 92.41% (fuzzy)
  *
  * Builds the ribbon pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (UpdateRibbonPool is the callback), links it to
@@ -581,6 +581,7 @@ void BuildRibbonPool(Actor *owner, s32 index, void *params) {
     GXColor packed3;
     GXColor packed4;
     GXColor packed5;
+    PsPair scale;
 
     pool = AllocTask(p->taskCount, NULL, UpdateRibbonPool, 0, 0x80);
     if (pool != NULL) {
@@ -599,17 +600,17 @@ void BuildRibbonPool(Actor *owner, s32 index, void *params) {
         pool->t = p->unk20;
         pool->tSpread = p->unk24;
         packed0 = p->colors[0];
-        UnpackColor4f(pool->color[0], (u8 *) &packed0, g_colorByteScale);
+        scale = UnpackColor4f(pool->color[0], (u8 *) &packed0, g_colorByteScale);
         packed1 = p->colors[1];
-        UnpackColor4f(pool->color[2], (u8 *) &packed1, g_colorByteScale);
+        UnpackColor4fK(pool->color[2], (u8 *) &packed1, scale);
         packed2 = p->colors[2];
-        UnpackColor4f(pool->color[4], (u8 *) &packed2, g_colorByteScale);
+        UnpackColor4fK(pool->color[4], (u8 *) &packed2, scale);
         packed3 = p->colors[3];
-        UnpackColor4f(pool->color[1], (u8 *) &packed3, g_colorByteScale);
+        UnpackColor4fK(pool->color[1], (u8 *) &packed3, scale);
         packed4 = p->colors[4];
-        UnpackColor4f(pool->color[3], (u8 *) &packed4, g_colorByteScale);
+        UnpackColor4fK(pool->color[3], (u8 *) &packed4, scale);
         packed5 = p->colors[5];
-        UnpackColor4f(pool->color[5], (u8 *) &packed5, g_colorByteScale);
+        UnpackColor4fK(pool->color[5], (u8 *) &packed5, scale);
         pool->color[2][0] = 0.0f;
         pool->color[2][1] = 0.0f;
         pool->color[2][2] = 0.0f;
