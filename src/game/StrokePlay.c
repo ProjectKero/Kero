@@ -912,7 +912,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             {
                 s32 trg0 = (level->pads[0])->trg;
                 UpdateActiveWidgetRecords(trg0, 0.033333335f);
-                UpdateActivePadTriggerPopupRecords(trg0, 0.033333335f);
+                UpdateActivePadTriggerPopupRecords(0.033333335f, trg0);
             }
         } else {
             DismissLevelMessageOnStart(ctx, level->pads[activeSlot]);

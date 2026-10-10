@@ -111,7 +111,7 @@ void ReleaseAllPadTriggerPopupRecords(void);
 
 void DrawActivePadTriggerPopupRecords(void);
 
-void UpdateActivePadTriggerPopupRecords(s32 buttons, f32 dt);
+void UpdateActivePadTriggerPopupRecords(f32 dt, s32 buttons);
 
 PadTriggerPopupManager *ResetPadTriggerRecordManager(s32 count);
 

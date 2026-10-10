@@ -680,7 +680,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
             UpdateWorldHubPauseMenu(state, state->pads[0], frameDt);
         }
 
-        UpdateActivePadTriggerPopupRecords((s32) state->pads[0]->trg, frameDt);
+        UpdateActivePadTriggerPopupRecords(frameDt, (s32) state->pads[0]->trg);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, frameDt);

@@ -654,7 +654,7 @@ static inline void UpdateLevelPadTriggerPopups(LevelData *level) {
         if (flags & 0x200) {
             masked |= 0x200;
         }
-        UpdateActivePadTriggerPopupRecords(masked, (1.0f / 30.0f));
+        UpdateActivePadTriggerPopupRecords(1.0f / 30.0f, masked);
     }
 }
 

@@ -349,7 +349,7 @@ void UpdateJpTitleState(s32 elapsedFrames) {
         }
 
         UpdateActiveWidgetRecords((s32) g_padStatus->trg, (1.0f / 30.0f));
-        UpdateActivePadTriggerPopupRecords((s32) g_padStatus->trg, (1.0f / 30.0f));
+        UpdateActivePadTriggerPopupRecords(1.0f / 30.0f, (s32) g_padStatus->trg);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));

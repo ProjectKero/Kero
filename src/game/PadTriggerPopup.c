@@ -148,8 +148,11 @@ PadTriggerPopupManager *ResetPadTriggerRecordManager(s32 count) {
  *
  * Runs one frame of every active popup and retires each one that has
  * finished closing (flags bit 0x10).
+ *
+ * `dt` comes first: retail's callers evaluate it before the buttons (the
+ * registers are the same in either order).
  */
-void UpdateActivePadTriggerPopupRecords(s32 buttons, f32 dt) {
+void UpdateActivePadTriggerPopupRecords(f32 dt, s32 buttons) {
     PadTriggerPopupManager *mgr;
 
     if ((mgr = g_padTriggerPopupManager) != NULL) {

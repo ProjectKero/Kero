@@ -687,7 +687,7 @@ void ExitResultsState(void) {
 /**
  * @note Address: 0x800710A4
  * @note Size: 0x24C
- * @note Match: 98.64% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `update`. `ctx` is the results
  * screen's own Z_Malloc'd 0x14D8-byte context blob (see
@@ -789,7 +789,7 @@ void UpdateResultsState(s32 elapsedFrames) {
 
         trg = ctx->pads[0]->trg;
         UpdateActiveWidgetRecords(trg, (1.0f / 30.0f));
-        UpdateActivePadTriggerPopupRecords(ctx->popupActive != 0 ? 0U : ctx->pads[0]->trg, (1.0f / 30.0f));
+        UpdateActivePadTriggerPopupRecords(1.0f / 30.0f, ctx->popupActive != 0 ? 0U : ctx->pads[0]->trg);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));

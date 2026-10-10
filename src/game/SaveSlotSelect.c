@@ -507,7 +507,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
         }
 
         UpdateActiveWidgetRecords(g_padStatus->trg, dt);
-        UpdateActivePadTriggerPopupRecords((s32) g_padStatus->trg, dt);
+        UpdateActivePadTriggerPopupRecords(dt, (s32) g_padStatus->trg);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, dt);

@@ -911,7 +911,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
              * game/LevelStateUpdate.c's own equivalent block. */
             s32 trg0 = (level->pads[0])->trg;
             UpdateActiveWidgetRecords(trg0, (1.0f / 30.0f));
-            UpdateActivePadTriggerPopupRecords(trg0, (1.0f / 30.0f));
+            UpdateActivePadTriggerPopupRecords(1.0f / 30.0f, trg0);
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));

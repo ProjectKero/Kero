@@ -859,7 +859,7 @@ void UpdateFrontEndState(s32 tickCount) {
         }
 
         UpdateActiveWidgetRecords(g_padStatus->trg, delta);
-        UpdateActivePadTriggerPopupRecords(g_padStatus->trg, delta);
+        UpdateActivePadTriggerPopupRecords(delta, g_padStatus->trg);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, delta);
