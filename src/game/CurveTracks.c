@@ -434,7 +434,7 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
 /**
  * @note Address: 0x80138024
  * @note Size: 0xB0C
- * @note Match: 94.45% (fuzzy)
+ * @note Match: 95.44% (fuzzy)
  *
  * First-time decompile via m2c + ground-truth disasm cross-check. A
  * struct-repacking allocator: given a source array `arg2` of `arg0`
@@ -470,7 +470,9 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
  * rotation layouts alternating); MWCC lays the switch out in source order.
  *
  * NonMatching: register numbering, and cases 1/3/4/5 copy through a
- * separate `d` pointer where retail keeps dst in r3.
+ * separate `d` pointer where retail keeps dst in r3. Case 6 holds the same
+ * values in r27-r31 as retail, assigned differently (retail keeps dst in
+ * r31), which renumbers count and src for the whole function.
  */
 void *BuildTrackKeys(s32 count, s32 kind, void *src) {
     switch (kind) {
@@ -479,17 +481,16 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
         VecKey1 *d;
         s32 i;
 
-        if (dst == NULL) {
-            return dst;
-        }
-        d = dst;
-        for (i = 0; i < count; i++) {
-            d->frame = ((VecKey1 *) src)->frame;
-            d->value.x = ((VecKey1 *) src)->value.x;
-            d->value.y = ((VecKey1 *) src)->value.y;
-            d->value.z = ((VecKey1 *) src)->value.z;
-            src = (VecKey1 *) src + 1;
-            d++;
+        if (dst != NULL) {
+            d = dst;
+            for (i = 0; i < count; i++) {
+                d->frame = ((VecKey1 *) src)->frame;
+                d->value.x = ((VecKey1 *) src)->value.x;
+                d->value.y = ((VecKey1 *) src)->value.y;
+                d->value.z = ((VecKey1 *) src)->value.z;
+                src = (VecKey1 *) src + 1;
+                d++;
+            }
         }
         return dst;
     }
@@ -499,18 +500,17 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
         QuatKey4 *d;
         s32 i;
 
-        if (dst == NULL) {
-            return dst;
-        }
-        d = dst;
-        for (i = 0; i < count; i++) {
-            d->frame = ((QuatKey4 *) src)->frame;
-            d->rot.axis.x = ((QuatKey4 *) src)->rot.axis.x;
-            d->rot.axis.y = ((QuatKey4 *) src)->rot.axis.y;
-            d->rot.axis.z = ((QuatKey4 *) src)->rot.axis.z;
-            d->rot.angle = ((QuatKey4 *) src)->rot.angle;
-            src = (QuatKey4 *) src + 1;
-            d++;
+        if (dst != NULL) {
+            d = dst;
+            for (i = 0; i < count; i++) {
+                d->frame = ((QuatKey4 *) src)->frame;
+                d->rot.axis.x = ((QuatKey4 *) src)->rot.axis.x;
+                d->rot.axis.y = ((QuatKey4 *) src)->rot.axis.y;
+                d->rot.axis.z = ((QuatKey4 *) src)->rot.axis.z;
+                d->rot.angle = ((QuatKey4 *) src)->rot.angle;
+                src = (QuatKey4 *) src + 1;
+                d++;
+            }
         }
         return dst;
     }
@@ -543,18 +543,17 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
         QuatKey4 *d;
         s32 i;
 
-        if (dst == NULL) {
-            return dst;
-        }
-        d = dst;
-        for (i = 0; i < count; i++) {
-            d->frame = ((QuatKey4 *) src)->frame;
-            d->rot.axis.x = ((QuatKey4 *) src)->rot.axis.x;
-            d->rot.axis.y = ((QuatKey4 *) src)->rot.axis.y;
-            d->rot.axis.z = ((QuatKey4 *) src)->rot.axis.z;
-            d->rot.angle = ((QuatKey4 *) src)->rot.angle;
-            src = (QuatKey4 *) src + 1;
-            d++;
+        if (dst != NULL) {
+            d = dst;
+            for (i = 0; i < count; i++) {
+                d->frame = ((QuatKey4 *) src)->frame;
+                d->rot.axis.x = ((QuatKey4 *) src)->rot.axis.x;
+                d->rot.axis.y = ((QuatKey4 *) src)->rot.axis.y;
+                d->rot.axis.z = ((QuatKey4 *) src)->rot.axis.z;
+                d->rot.angle = ((QuatKey4 *) src)->rot.angle;
+                src = (QuatKey4 *) src + 1;
+                d++;
+            }
         }
         return dst;
     }
@@ -564,22 +563,21 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
         VecKey3 *d;
         s32 i;
 
-        if (dst == NULL) {
-            return dst;
-        }
-        d = dst;
-        for (i = 0; i < count; i++) {
-            d->frame = ((VecKey3File *) src)->frame;
-            d->value.x = ((VecKey3File *) src)->value.x;
-            d->value.y = ((VecKey3File *) src)->value.y;
-            d->value.z = ((VecKey3File *) src)->value.z;
-            d->tangent[0] = ((VecKey3File *) src)->tangent[0];
-            d->tangent[1] = ((VecKey3File *) src)->tangent[1];
-            d->tangent[2] = ((VecKey3File *) src)->tangent[2];
-            d->spline[0] = ((VecKey3File *) src)->spline[0];
-            d->spline[1] = ((VecKey3File *) src)->spline[1];
-            src = (VecKey3File *) src + 1;
-            d++;
+        if (dst != NULL) {
+            d = dst;
+            for (i = 0; i < count; i++) {
+                d->frame = ((VecKey3File *) src)->frame;
+                d->value.x = ((VecKey3File *) src)->value.x;
+                d->value.y = ((VecKey3File *) src)->value.y;
+                d->value.z = ((VecKey3File *) src)->value.z;
+                d->tangent[0] = ((VecKey3File *) src)->tangent[0];
+                d->tangent[1] = ((VecKey3File *) src)->tangent[1];
+                d->tangent[2] = ((VecKey3File *) src)->tangent[2];
+                d->spline[0] = ((VecKey3File *) src)->spline[0];
+                d->spline[1] = ((VecKey3File *) src)->spline[1];
+                src = (VecKey3File *) src + 1;
+                d++;
+            }
         }
         return dst;
     }
@@ -611,7 +609,7 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
                 s32 i;
                 AxisAngle axisAngle;
 
-                if ((u32) angle < 0.0f) {
+                if (angle < 0.0f) {
                     dst[0].angle = -angle;
                     dst[0].axis.x = -dst[0].axis.x;
                     dst[0].axis.y = -dst[0].axis.y;
