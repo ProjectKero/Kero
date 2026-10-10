@@ -72,7 +72,7 @@
 #include "game/Tube.h"
 #include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
-#include "game/FreeType3ActorExtraDataResources.h"
+#include "game/FreeCodedActorExtraDataResources.h"
 #include "game/CurveKey.h"
 #include "game/CurveChannel.h"
 #include "game/CurveTracks.h"

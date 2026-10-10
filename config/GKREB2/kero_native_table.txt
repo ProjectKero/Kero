@@ -213,7 +213,7 @@
 198 OpFindNthChildOfType
 199 OpHitFrogTeleporter
 200 OpHitSnake
-201 OpAttachType8ControllerActor
+201 OpAttachMatrixSpinMotion
 202 OpAllocTaskAndApplySpawnTemplateInlineQuantized1
 203 OpSpawnTaskWithResolvedOffset
 204 OpFillBurstPoolFromShape
@@ -406,7 +406,7 @@
 391 OpSpawnPositionedEmitter
 392 OpSetActorExtraDataByteFlag0x10
 393 OpApplyActorInitValue35
-394 OpInitActorSubStateType3
+394 OpStartFollowLimitTimer
 395 OpSpawnSmushyEmitter
 396 OpSetBonusBubblePoints
 397 OpResetSwitchList

@@ -38,7 +38,7 @@
 #include "game/ResolveCourseHandle.h"
 #include "doom/z_zone.h"
 #include "game/RenderEngine.h"
-#include "game/FreeType3ActorExtraDataResources.h"
+#include "game/FreeCodedActorExtraDataResources.h"
 #include "game/ResourceSlotTable.h"
 #include "game/ResetShapeTable.h"
 #include "game/ParticleTasks.h"
@@ -255,10 +255,10 @@ void ResetScene(void *scene) {
         RemoveSoundListenerThunk();
 
         if (base->spawnQueueAHead != NULL) {
-            FreeType3ActorExtraDataResources(base->spawnQueueAHead);
+            FreeCodedActorExtraDataResources(base->spawnQueueAHead);
         }
         if (base->spawnQueueBHead != NULL) {
-            FreeType3ActorExtraDataResources(base->spawnQueueBHead);
+            FreeCodedActorExtraDataResources(base->spawnQueueBHead);
         }
         base->spawnQueueBHead = NULL;
         base->spawnQueueAHead = NULL;

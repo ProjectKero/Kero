@@ -18,7 +18,7 @@ void OpCheckMusicEnabled(KeroFiber *dest, void *stack);
 
 void RequestBottleCapTransition(KeroFiber *record, void *stack);
 
-void OpInitActorSubStateType3(KeroFiber *dest, void *stackRaw);
+void OpStartFollowLimitTimer(KeroFiber *dest, void *stackRaw);
 void OpApplyActorInitValue35(KeroFiber *unused, void *ctx);
 void OpSetActorExtraDataByteFlag0x10(KeroFiber *unused, void *ctx);
 void OpSpawnPositionedEmitter(KeroFiber *dest, void *stackRaw);
@@ -95,7 +95,7 @@ void OpStartSfx(KeroFiber *dest, void *stackRaw);
 void OpPlayUISound(KeroFiber *unused, void *ctx);
 void OpKeyOffSfxVoice(KeroFiber *unused, void *ctx);
 void OpRemoveSoundListener(KeroFiber *record, void *stack);
-void OpAttachType8ControllerActor(KeroFiber *dest, void *stackRaw);
+void OpAttachMatrixSpinMotion(KeroFiber *dest, void *stackRaw);
 void OpHitSnake(KeroFiber *dest, void *stackRaw);
 void OpSetFrogTeleporterTextures(KeroFiber *dest, void *stackRaw);
 void OpSetFrogTeleporterLaunchSpread(KeroFiber *dest, void *stackRaw);

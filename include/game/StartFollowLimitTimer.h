@@ -1,5 +1,5 @@
-#ifndef GAME_INITACTORSUBSTATETYPE3_H
-#define GAME_INITACTORSUBSTATETYPE3_H
+#ifndef GAME_STARTFOLLOWLIMITTIMER_H
+#define GAME_STARTFOLLOWLIMITTIMER_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
@@ -9,7 +9,7 @@
  * whether it has cleared (IsChainedFieldClear*). */
 typedef s32 (*SubStateHook)(void *ctx);
 
-void InitActorSubStateType3(Actor *ctx, f32 value, SubStateHook onStart, SubStateHook isClear);
+void StartFollowLimitTimer(Actor *ctx, f32 value, SubStateHook onStart, SubStateHook isClear);
 
 /* ApplyActorInitValue35(s32 arg): a real no-op that genuinely takes an argument it
  * never reads - NOT a caller/callee arg-count mismatch (a prior pass

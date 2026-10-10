@@ -12,7 +12,7 @@ void AddPerpendicularXZ(void *a, void *b, void *out);
 void SetSplashParticleFade(void *arg0, void *arg1, f32 farg0);
 s32 IsChainedFieldClear(void *ctx);
 
-/* The hook pairs InitActorSubStateType3 is given: the Set* function starts the
+/* The hook pairs StartFollowLimitTimer is given: the Set* function starts the
  * effect on the chained actors, the IsChainedFieldClear* function reports
  * whether it has cleared. */
 s32 SetChainedFieldFlag(void *ctx);

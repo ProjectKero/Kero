@@ -31,7 +31,7 @@ typedef struct Mtx44Block {
  * identity matrices at +0x50 and +0x90. Returns the new actor. The block is
  * MotionNodeState's kind 21 spinner.
  */
-Actor *AttachType8ControllerActor(Actor *owner, s32 kind) {
+Actor *AttachMatrixSpinMotion(Actor *owner, s32 kind) {
     Actor *actor = AllocActor(8, (u32) owner, -1);
     MotionNodeState *extra = actor->extraData;
     union MotionNodeData *owned;

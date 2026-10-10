@@ -5,7 +5,7 @@
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 #include "game/ActorTreeOps.h"
-#include "game/InitActorSubStateType3.h"
+#include "game/StartFollowLimitTimer.h"
 #include "game/Smushy.h"
 #include "game/SpawnPositionedEmitter.h"
 #include "game/DrawPlayerMarkerBillboard.h"
@@ -383,7 +383,7 @@ Actor *SpawnSmushyEmitter(Actor *a, f32 value) {
     shadow->particleTasks[1] = AllocParticleTask(shadow, 1, 0x40, &actor->pos, actor);
     shadow->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     shadow->flags |= ACTOR_FLAG_DYNAMIC;
-    InitActorSubStateType3(actor, value, PauseEmitterTasks, AreEmitterTasksIdle);
+    StartFollowLimitTimer(actor, value, PauseEmitterTasks, AreEmitterTasksIdle);
     return actor;
 }
 #pragma opt_common_subs reset

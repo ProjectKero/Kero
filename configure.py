@@ -787,7 +787,7 @@ config.libs = [
             Object(NonMatching, "game/BillboardNumberActor.c"),  # one retail TU: the billboard number draws and the bonus bubble share one .sdata2 pool (0x8029DC38-0x8029DC68)
             Object(NonMatching, "game/Clod.c"),
             Object(NonMatching, "game/DrawTimedShapeNode.c"),
-            Object(Matching, "game/FreeType3ActorExtraDataResources.c"),
+            Object(Matching, "game/FreeCodedActorExtraDataResources.c"),
             Object(Matching, "game/LayoutGlyphCells.c"),
             Object(Matching, "game/Mtx44Mtx33Convert.c"),
             Object(NonMatching, "game/Shop.c"),  # one retail TU: the shop screens share one .sdata2 pool
@@ -1023,7 +1023,7 @@ config.libs = [
             Object(Matching, "game/CompareLevelTransitionParamRecords.c"),
             Object(NonMatching, "game/Tube.c"),
             Object(Matching, "game/UpdateFollowMotion.c"),
-            Object(Matching, "game/InitActorSubStateType3.c"),
+            Object(Matching, "game/StartFollowLimitTimer.c"),
             Object(Matching, "game/SpawnPositionedEmitter.c"),
             Object(Matching, "game/BindSwitchSecondTexture.c"),
             Object(Matching, "game/BindSwitchFirstTexture.c"),

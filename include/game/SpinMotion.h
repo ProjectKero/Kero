@@ -22,6 +22,6 @@
 #include "game/UpdateFollowMotion.h"
 
 void UpdateMatrixSpinMotion(Actor *node, MotionNodeState *state, f32 dt);
-Actor *AttachType8ControllerActor(Actor *owner, s32 kind);
+Actor *AttachMatrixSpinMotion(Actor *owner, s32 kind);
 
 #endif

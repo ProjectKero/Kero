@@ -277,7 +277,7 @@ typedef struct MotionNodeState {
             s16 frame;       /* 0x18 */
             u8 pad1A[2];
             f32 timer;       /* 0x1C: seconds since the last frame change */
-            Mtx44 unk20;     /* 0x20: AttachType8ControllerActor fills it with a mapping that
+            Mtx44 unk20;     /* 0x20: AttachMatrixSpinMotion fills it with a mapping that
                               * halves x and y (y flipped) and moves them by 0.5 */
             Mtx44 shown;     /* 0x60: the spin re-centered, for drawing */
             Mtx44 spin;      /* 0xA0: the spin so far */

@@ -40,7 +40,7 @@
 #include "game/ActorTreeOps.h"
 #include "game/DrawPlayerMarkerBillboard.h"
 #include "game/FastSqrt.h"
-#include "game/InitActorSubStateType3.h"
+#include "game/StartFollowLimitTimer.h"
 #include "game/SfxEmitters.h"
 #include "game/MTRandom.h"
 #include "game/ShapeSkinning.h"
@@ -254,9 +254,9 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
     carrier->particleTasks[0] = AllocParticleTask(carrier, 3, 0x200, &marker->pos, marker);
     carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     carrier->flags |= ACTOR_FLAG_DYNAMIC;
-    InitActorSubStateType3(marker, 1.0f, SetChainedFieldFlag2, IsChainedFieldClear2);
+    StartFollowLimitTimer(marker, 1.0f, SetChainedFieldFlag2, IsChainedFieldClear2);
     if (state->follower != NULL) {
-        InitActorSubStateType3(state->follower, 1.0f, SetChainedFieldFlag, IsChainedFieldClear);
+        StartFollowLimitTimer(state->follower, 1.0f, SetChainedFieldFlag, IsChainedFieldClear);
         state->follower = NULL;
     }
     state->timer = 2.0f;
@@ -307,7 +307,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
                     carrier->particleTasks[0] = AllocParticleTask(carrier, 2, 0x200, &marker->pos, marker);
                     carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     carrier->flags |= ACTOR_FLAG_DYNAMIC;
-                    InitActorSubStateType3(marker, 1.0f, SetChainedFieldFlag3, IsChainedFieldClear3);
+                    StartFollowLimitTimer(marker, 1.0f, SetChainedFieldFlag3, IsChainedFieldClear3);
                     switch (state->courseGroup) {
                     case 1:
                         PlaySfxAtPositionB(0x14E, &actor->pos, 20.0f);

@@ -269,12 +269,12 @@ typedef struct Scene {
      * `node->4 = head; head = node` after UnlinkPoolNode (see
      * KeroNatives_80028B24's OpQueueActorSpawnB).
      * DISTINCT from spawnQueueAHead below (same push shape, different
-     * offset/queue). Released (FreeType3ActorExtraDataResources) and zeroed by
+     * offset/queue). Released (FreeCodedActorExtraDataResources) and zeroed by
      * ResetScene. */
     void *spawnQueueBHead;
     /* +0x24: singly-linked spawn-queue list head ("A") - see
      * OpQueueActorSpawnA in the same file as spawnQueueBHead above.
-     * Released (FreeType3ActorExtraDataResources) and zeroed by ResetScene. */
+     * Released (FreeCodedActorExtraDataResources) and zeroed by ResetScene. */
     void *spawnQueueAHead;
     /* +0x28: the current player's actor while the player-state update runs
      * (LevelStateUpdate and siblings set and clear it). DrawChampionSceneFrame

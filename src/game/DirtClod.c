@@ -25,7 +25,7 @@
 #include "game/LevelPlayerProximity.h"
 #include "game/GameState.h"
 #include "game/NowLoadingState.h"
-#include "game/InitActorSubStateType3.h"
+#include "game/StartFollowLimitTimer.h"
 #include "game/SfxEmitters.h"
 #include "game/SpawnPositionedEmitter.h"
 #include "game/DrawPlayerMarkerBillboard.h"
@@ -41,7 +41,7 @@
  * comes near the clod puffs dust: it spawns a sound-emitter actor at the origin of its
  * space (SpawnPositionedEmitter) with a type-5 actor carrying a task (AllocParticleTask, table
  * entry 6, or 8 when `kind` is not -1) whose callbacks StopDirtClodDust and
- * IsDirtClodDustDone are registered by InitActorSubStateType3, plays sound 0x129 and
+ * IsDirtClodDustDone are registered by StartFollowLimitTimer, plays sound 0x129 and
  * goes to 2. State 2 returns to 0 when the player is gone and to 1 when it
  * moves away. Returns 0.
  *
@@ -79,7 +79,7 @@ s32 TickDirtClod(Scene *scene, Actor *actor) {
             }
             carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
             carrier->flags |= ACTOR_FLAG_DYNAMIC;
-            InitActorSubStateType3(emitter, 1.0f, StopDirtClodDust, IsDirtClodDustDone);
+            StartFollowLimitTimer(emitter, 1.0f, StopDirtClodDust, IsDirtClodDustDone);
             PlaySfxAtPositionB(0x129, &actor->pos, 20.0f);
         }
         break;

@@ -383,7 +383,7 @@ game/StockedItemTableJapanese.c:
 	.sdata      start:0x8029BD20 end:0x8029BD28
 	.sdata2     start:0x8029DC98 end:0x8029DCC0
 
-game/FreeType3ActorExtraDataResources.c:
+game/FreeCodedActorExtraDataResources.c:
 	.text       start:0x800638D4 end:0x80063A08
 
 game/LayoutGlyphCells.c:
@@ -693,7 +693,7 @@ game/Tube.c:
 game/UpdateFollowMotion.c:
 	.text       start:0x800876C4 end:0x80087844
 
-game/InitActorSubStateType3.c:
+game/StartFollowLimitTimer.c:
 	.text       start:0x80087844 end:0x8008787C
 	.sdata2     start:0x8029E608 end:0x8029E610
 

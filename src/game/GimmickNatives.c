@@ -129,7 +129,7 @@
 #include "game/GetItemPurchaseCount.h"
 #include "game/SaveSlotState.h"
 #include "game/SeedPreviewTransitionParams.h"
-#include "game/InitActorSubStateType3.h"
+#include "game/StartFollowLimitTimer.h"
 #include "game/SpawnPositionedEmitter.h"
 #include "game/AttractMode.h"
 #include "game/StrokePlay.h"
@@ -3717,11 +3717,11 @@ void OpHitSnake(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100.00% (fuzzy)
  *
  * Attaches a kind stack[-1] spinner controller actor to actor stack[-2]
- * (AttachType8ControllerActor); the result is the controller.
+ * (AttachMatrixSpinMotion); the result is the controller.
  */
-void OpAttachType8ControllerActor(KeroFiber *dest, void *stackRaw) {
+void OpAttachMatrixSpinMotion(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) AttachType8ControllerActor((Actor *) stack[-2], stack[-1]);
+    dest->result = (s32) AttachMatrixSpinMotion((Actor *) stack[-2], stack[-1]);
 }
 
 /**
@@ -4715,11 +4715,11 @@ void OpApplyActorInitValue35(KeroFiber *unused, void *ctx) {
  * @note Match: 100% (fuzzy)
  *
  * Puts actor stack[-2]'s motion state in status 3 with limit stack[-1] and
- * no hooks (InitActorSubStateType3).
+ * no hooks (StartFollowLimitTimer).
  */
-void OpInitActorSubStateType3(KeroFiber *dest, void *stackRaw) {
+void OpStartFollowLimitTimer(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    InitActorSubStateType3((Actor *) stack[-2], *(f32 *) &stack[-1], NULL, NULL);
+    StartFollowLimitTimer((Actor *) stack[-2], *(f32 *) &stack[-1], NULL, NULL);
 }
 
 /**

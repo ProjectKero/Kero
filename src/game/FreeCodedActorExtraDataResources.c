@@ -2,7 +2,7 @@
 #include "doom/z_zone.h"
 #include "game/Actor.h"
 #include "game/AllocExtraBuffer.h"
-#include "game/FreeType3ActorExtraDataResources.h"
+#include "game/FreeCodedActorExtraDataResources.h"
 
 /* NOT a transform matrix, despite the old m2c-derived name this function
  * still carries: the destination's 12 floats are written in min,max
@@ -78,7 +78,7 @@ void AllocSpawnRangesFromTemplate(void *node, void *tmpl) {
  * extra-data buffer's (+0x74) own +0x34 resource pointer via
  * Z_Free if non-NULL, then zeroes it.
  */
-void FreeType3ActorExtraDataResources(void *actor) {
+void FreeCodedActorExtraDataResources(void *actor) {
     Actor *node = actor;
 
     do {

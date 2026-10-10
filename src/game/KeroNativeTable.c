@@ -213,7 +213,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpFindNthChildOfType, /* 0x1C6 */
     OpHitFrogTeleporter, /* 0x1C7 */
     OpHitSnake, /* 0x1C8 */
-    OpAttachType8ControllerActor, /* 0x1C9 */
+    OpAttachMatrixSpinMotion, /* 0x1C9 */
     OpAllocTaskAndApplySpawnTemplateInlineQuantized1, /* 0x1CA */
     OpSpawnTaskWithResolvedOffset, /* 0x1CB */
     OpFillBurstPoolFromShape, /* 0x1CC */
@@ -406,7 +406,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSpawnPositionedEmitter, /* 0x287 */
     OpSetActorExtraDataByteFlag0x10, /* 0x288 */
     OpApplyActorInitValue35, /* 0x289 */
-    OpInitActorSubStateType3, /* 0x28A */
+    OpStartFollowLimitTimer, /* 0x28A */
     OpSpawnSmushyEmitter, /* 0x28B */
     OpSetBonusBubblePoints, /* 0x28C */
     OpResetSwitchList, /* 0x28D */

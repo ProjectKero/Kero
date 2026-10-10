@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/InitActorSubStateType3.h"
+#include "game/StartFollowLimitTimer.h"
 #include "game/MotionNodeState.h"
 #include "game/InvokeOptionalFieldCallback.h"
 #include "game/Motion.h"
@@ -55,13 +55,13 @@ void ApplyActorInitValue35(s32 arg) {
  * ctx->0x74 (the established actor sub-state sub-struct, see e.g.
  * SetActorSubStateWord0x0): +0x10 = 3 (a type/state marker byte),
  * +0x14 = 0.0f, +0x18 = value, +0x1C = arg1, +0x20 = arg2. Called from
- * ForwardIntFloatWithZeros1's OpInitActorSubStateType3 (part of
+ * ForwardIntFloatWithZeros1's OpStartFollowLimitTimer (part of
  * g_keroNatives) as fn_80087844(list[-2], *(f32*)&list[-1], 0, 0) -
  * confirms the (ctx, value, arg1, arg2) parameter order via the EABI's
  * separate GPR/FPR argument counting (list[-2] to ctx/r3, the float to f1,
  * the two hardcoded zeros to r4/r5).
  */
-void InitActorSubStateType3(Actor *ctx, f32 value, SubStateHook onStart, SubStateHook isClear) {
+void StartFollowLimitTimer(Actor *ctx, f32 value, SubStateHook onStart, SubStateHook isClear) {
     MotionNodeState *sub = ctx->extraData;
 
     sub->u.follow.status = 3;
