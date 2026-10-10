@@ -180,7 +180,7 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
 /**
  * @note Address: 0x800BF0FC
  * @note Size: 0x850
- * @note Match: 93.95% (fuzzy)
+ * @note Match: 95.40% (fuzzy)
  *
  * The help popup's draw function (its callback's op 3, `arg1` being the
  * popup's texture). Draws the frame for `arg0->style` and each item's
@@ -196,7 +196,6 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
  */
 s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     AlignedMtx44 mtx;
-    s32 lang;
     char **texts;
     s32 textY;
     s32 itemIndex;
@@ -280,8 +279,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawQuadOffsetXY(&g_scoreboardEntryKindRects[1], 1, 0x116, 0x2E);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        lang = GetLanguage();
-        DrawTextGlyphs(0x1E6173FF, (f32) (g_scoreboardInfoTextXOffsets[GetLanguage()] + 0x80), 11.0f, 1.0f, g_scoreboardInfoTexts[lang], 0x12);
+        DrawTextGlyphs(0x1E6173FF, (f32) (g_scoreboardInfoTextXOffsets[GetLanguage()] + 0x80), 11.0f, 1.0f, g_scoreboardInfoTexts[GetLanguage()], 0x12);
         textX = 0x1F;
         textY = 0x30;
         break;
