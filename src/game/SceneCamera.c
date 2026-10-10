@@ -56,15 +56,15 @@ void SetSceneViewDepthRange(f32 nearZ, f32 farZ, SceneView *view, u32 zMin, u32 
 /**
  * @note Address: 0x8012D2B4
  * @note Size: 0x1D8
- * @note Match: 96.31% (fuzzy)
+ * @note Match: 97.71% (fuzzy)
  *
  * Rebuilds `view`'s projection: the six camera-space frustum planes (the
  * top/bottom pair from half of fovY, the left/right pair from the matching
  * horizontal half-angle, then near and far), the perspective matrix, and
  * the fog range, which is the view's near/far distances.
  *
- * NonMatching: retail's inlined BuildPerspectiveMtx44 keeps one more
- * value in a saved FPR (f27-f31 rather than f28-f31).
+ * NonMatching: one `fmr f31, f1` (this build copies the unused sine into
+ * its saved register; retail doesn't) and the 1.0f constant's register.
  */
 void UpdateSceneViewProjection(SceneView *view) {
     f32 s;
@@ -307,16 +307,19 @@ s32 ComputePointPlaneOutcode(f32 *point, s32 planeCount, Plane *planes) {
 /* The perspective counterpart of BuildOrthoMtx44, for a vertical field
  * of view `fovY` (radians). */
 static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f) {
-    f32 halfFov = fovY / 2.0f;
+    f32 sinHalfFov;
     f32 cot;
     f32 depthScale;
 
-    /* Retail calls SinPoly here and never reads the result (f1 is
-     * overwritten by the next call). Whatever used the sine was compiled
-     * out of the release build, most likely a debug check. */
-    SinPoly(halfFov);
+    /* Retail keeps SinPoly's result in a saved register it never reads:
+     * the value was live across the next calls when registers were
+     * assigned, and its only use was then deleted. Storing it into m[1][1],
+     * which `cot` overwrites below, reproduces that; what the original did
+     * with the sine is not known. */
+    sinHalfFov = SinPoly(fovY / 2.0f);
     memset(m, 0, sizeof(Mtx44));
-    cot = 1.0f / TanPoly(halfFov);
+    cot = 1.0f / TanPoly(fovY / 2.0f);
+    m[1][1] = sinHalfFov;
     depthScale = n / (n - f);
     m[0][0] = aspect * cot;
     m[1][1] = cot;
