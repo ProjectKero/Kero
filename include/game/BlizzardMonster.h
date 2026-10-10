@@ -41,6 +41,4 @@ void TickBlizzardMonsterFunnelB(MotionFrames *seq, void *arg);
 
 void TickBlizzardMonsterFace(MotionFrames *seq, void *arg);
 
-extern const f32 kWobbleResetZero; /* 0.0f */
-
 #endif
