@@ -79,7 +79,13 @@ typedef struct ActorType8Kind12Data {
     u8 unk24;   /* 0x24: always 0, AllocChildActorWithShapeRecordBuffer.c only */
     u8 unk25;   /* 0x25: always 0, AllocChildActorWithShapeRecordBuffer.c only */
     u8 pad26[0x2];
-    u16 unk28;  /* 0x28: always 0, confirmed by both callers */
+    union {
+        u16 unk28;  /* 0x28: always 0, confirmed by both callers */
+        struct {
+            u8 unk28Hi; /* 0x28: AllocActorType8Kind12.c clears the two bytes separately */
+            u8 unk29;   /* 0x29 */
+        };
+    };
     u16 unk2A;  /* 0x2A: always 0, AllocActorType8Kind12.c only */
     u8 pad2C[0x98];
     f32 unkC4;  /* 0xC4: same value as unk8, AllocChildActorWithShapeRecordBuffer.c only */

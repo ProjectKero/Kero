@@ -283,8 +283,7 @@ Actor *AllocActorType8Kind12(s32 initData) {
     extra->unkC = b;
     extra->unk6 = 0x2000;
     extra->unk2A = 0;
-    ((u8 *) extra)[0x29] = 0;
-    ((u8 *) extra)[0x28] = 0;
+    extra->unk28Hi = extra->unk29 = 0;
     return actor;
 }
 
