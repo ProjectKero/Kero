@@ -312,6 +312,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
 /**
  * @note Address: 0x8008DF74
  * @note Size: 0x40C
+ * @note Match: 99.40% (fuzzy)
  *
  * Per-frame update of a Launch Pad (code 0x3B), which takes the frog and
  * fires it. The state byte picks the step. 0 waits for the player
@@ -384,9 +385,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
         }
         ctx->dist = 0.0f;
         PlaySfxAtPositionB(0x15E, &actor->pos, 40.0f);
-        held->pos.x = actor->pos.x;
-        held->pos.y = actor->pos.y;
-        held->pos.z = actor->pos.z;
+        held->pos = actor->pos;
         ctx->timer = 0.0f;
         ctx->state = 4;
         break;
