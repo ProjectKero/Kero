@@ -3,7 +3,7 @@
 #include "game/BlizzardMonster.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/ActorType13ExtraData.h"
+#include "game/SfxEmitterExtraData.h"
 
 #include "game/SoundSystem.h"
 #include "game/ActorTreeOps.h"
@@ -27,7 +27,7 @@
  * releases the actor when it runs out; a timer of exactly 0 never expires.
  */
 void TickPositionedSoundEmitter(Scene *scene, Actor *actor) {
-    ActorType13ExtraData *extra = (ActorType13ExtraData *) actor->extraData;
+    SfxEmitterExtraData *extra = (SfxEmitterExtraData *) actor->extraData;
     Vec pos;
     Actor *node;
     f32 zero;
@@ -117,7 +117,7 @@ Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0) {
     Actor *temp = AllocActor(0xD, (s32) arg1, -1);
     Actor *actor;
     Actor *node;
-    ActorType13ExtraData *marker;
+    SfxEmitterExtraData *marker;
     Vec pos;
 
     if (temp != NULL) {
@@ -130,7 +130,7 @@ Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0) {
     }
 
     node = actor->parent;
-    marker = (ActorType13ExtraData *) actor->extraData;
+    marker = (SfxEmitterExtraData *) actor->extraData;
     marker->unk0 = (s32) (100.0f * farg0);
 
     if (node != NULL) {
@@ -163,7 +163,7 @@ Actor *SpawnPositionedSfxEmitterActor(s32 fxid, s32 parent, f32 x, f32 y, f32 z,
     Actor *temp = AllocActor(0xD, parent, -1);
     Actor *actor;
     Actor *node;
-    ActorType13ExtraData *marker;
+    SfxEmitterExtraData *marker;
     Vec pos;
 
     if (temp != NULL) {
@@ -176,7 +176,7 @@ Actor *SpawnPositionedSfxEmitterActor(s32 fxid, s32 parent, f32 x, f32 y, f32 z,
     }
 
     node = actor->parent;
-    marker = (ActorType13ExtraData *) actor->extraData;
+    marker = (SfxEmitterExtraData *) actor->extraData;
     marker->unk0 = (s32) (100.0f * range);
     actor->pos.x = x;
     actor->pos.y = y;
@@ -211,7 +211,7 @@ Actor *SpawnSfxActor(s32 fxid, Actor *parent, f32 range, s32 maxVol, s32 tag) {
     Actor *temp = AllocActor(0xD, (u32) parent, -1);
     Actor *actor;
     Actor *node;
-    ActorType13ExtraData *marker;
+    SfxEmitterExtraData *marker;
     Vec pos;
 
     if (temp != NULL) {
@@ -224,7 +224,7 @@ Actor *SpawnSfxActor(s32 fxid, Actor *parent, f32 range, s32 maxVol, s32 tag) {
     }
 
     node = actor->parent;
-    marker = (ActorType13ExtraData *) actor->extraData;
+    marker = (SfxEmitterExtraData *) actor->extraData;
     marker->unk0 = (s32) (100.0f * range);
     if (node != NULL) {
         AddVec(&pos, &actor->pos, &node->pos);
@@ -255,7 +255,7 @@ Actor *SpawnPositionedSfxActor(s32 fxid, Actor *parent, f32 x, f32 y, f32 z, f32
     Actor *temp = AllocActor(0xD, (u32) parent, -1);
     Actor *actor;
     Actor *node;
-    ActorType13ExtraData *marker;
+    SfxEmitterExtraData *marker;
     Vec pos;
 
     if (temp != NULL) {
@@ -268,7 +268,7 @@ Actor *SpawnPositionedSfxActor(s32 fxid, Actor *parent, f32 x, f32 y, f32 z, f32
     }
 
     node = actor->parent;
-    marker = (ActorType13ExtraData *) actor->extraData;
+    marker = (SfxEmitterExtraData *) actor->extraData;
     marker->unk0 = (s32) (100.0f * range);
     actor->pos.x = x;
     actor->pos.y = y;

@@ -1156,7 +1156,7 @@ game/SetSeVolume.c:
 game/SetBgmVolume.c:
 	.text       start:0x800CC658 end:0x800CC688
 
-game/GetActorType13ExtraDataSize.c:
+game/GetSfxEmitterExtraDataSize.c:
 	.text       start:0x800CC688 end:0x800CC690
 
 game/AmbientSoundChannel_2.c:

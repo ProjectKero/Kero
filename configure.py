@@ -1077,7 +1077,7 @@ config.libs = [
             Object(Matching, "game/StereoMonoModeThunk.c"),
             Object(Matching, "game/SetSeVolume.c"),
             Object(Matching, "game/SetBgmVolume.c"),
-            Object(Matching, "game/GetActorType13ExtraDataSize.c"),
+            Object(Matching, "game/GetSfxEmitterExtraDataSize.c"),
             Object(Matching, "game/InitMusicStreamStateThunk.c"),
             Object(Matching, "game/InitSoundBankAndAmbientChannels.c"),
         ],

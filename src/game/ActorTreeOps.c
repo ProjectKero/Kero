@@ -18,7 +18,7 @@
 #include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/AllocActorSlot.h"
-#include "game/GetActorType13ExtraDataSize.h"
+#include "game/GetSfxEmitterExtraDataSize.h"
 #include "game/Scene.h"
 
 #include "game/GimmickNatives.h"
@@ -476,7 +476,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
  * +0x48 pool via AllocActorSlot). A switch on `type`
  * (3-13; anything else returns NULL immediately) decides a per-type "extra data" size to attach
  * via AllocExtraBuffer: 0 for most types, a fixed 0x120 for type 8, a
- * dynamic value from GetActorType13ExtraDataSize() (always 0x84 in this build) for type
+ * dynamic value from GetSfxEmitterExtraDataSize() (always 0x84 in this build) for type
  * 13, or an outright NULL return for types 7/9/11/12 (valid range, but
  * explicitly rejected). After allocating the base actor and setting its
  * type (+0x16) and `param2` (+0x14), always ORs flag bit 0x40 into
@@ -507,7 +507,7 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
         extraSize = 0x120;
         break;
     case 13:
-        extraSize = GetActorType13ExtraDataSize();
+        extraSize = GetSfxEmitterExtraDataSize();
         break;
     case 7:
     case 9:

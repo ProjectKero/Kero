@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/GetActorType13ExtraDataSize.h"
+#include "game/GetSfxEmitterExtraDataSize.h"
 
 /**
  * @note Address: 0x800CC688
@@ -12,6 +12,6 @@
  * 0x120 for type 8, this dynamic-looking-but-constant value for type
  * 13).
  */
-s32 GetActorType13ExtraDataSize(void) {
+s32 GetSfxEmitterExtraDataSize(void) {
     return 0x84;
 }

@@ -12,7 +12,7 @@
  * common part every actor type shares; per-type polymorphic data lives
  * behind the `extraData` pointer instead (see ActorTree's own
  * per-type `extraSize` dispatch - 0 for most types, a fixed 0x120 for
- * type 8, a dynamic 0x84 for type 13 via GetActorType13ExtraDataSize.c -
+ * type 8, a dynamic 0x84 for type 13 via GetSfxEmitterExtraDataSize.c -
  * confirming extraData is a genuinely per-type-sized, not fixed-layout,
  * allocation, not a struct field this header can enumerate). Several
  * offsets below (unk08/unk18/vecA/vecB) are real - repeatedly

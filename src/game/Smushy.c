@@ -29,7 +29,6 @@
 #include "game/TrigPoly.h"
 #include "game/KeroVM.h"
 #include "game/ActorCode.h"
-#include "game/ActorType8SequenceExtraData.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/DepthSortedDrawList.h"
@@ -50,14 +49,14 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
  * @note Size: 0x180
  * @note Match: 100% (fuzzy)
  *
- * Sets up a type 8 sequence on `actor`: marks it (flag 0x100000 set, 0x60000040
+ * Sets up a smushy gadget (actor code 8) on `actor`: marks it (flag 0x100000 set, 0x60000040
  * cleared, low six bits of byte 0x1B cleared, FlagAncestorGroups with mask 4), gives it extra data with a child actor and the shape indices of the
  * six actors whose render slot ids `slotIds` lists, keeps `c`, starts its
  * timers, and queues history entries on the child for the first, fifth and
  * sixth of them. Returns `actor`.
  */
 Actor *InitSmushy(Actor *actor, s32 *slotIds, s32 c) {
-    ActorType8SequenceExtraData *extra;
+    SmushyExtraData *extra;
     Actor *child;
 
     actor->flags = (actor->flags & ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) | ACTOR_FLAG_DYNAMIC;
@@ -65,25 +64,25 @@ Actor *InitSmushy(Actor *actor, s32 *slotIds, s32 c) {
     FlagAncestorGroups(actor, 4);
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SMUSHY);
     child = AllocChildActorWithShapeRecordBuffer(actor);
-    extra = (ActorType8SequenceExtraData *) actor->extraData;
-    extra->unk1C = 0;
-    extra->child = child;
-    extra->slots[0] = (g_actorTable[slotIds[0] - 1])->param2;
-    extra->slots[1] = (g_actorTable[slotIds[1] - 1])->param2;
-    extra->slots[2] = (g_actorTable[slotIds[2] - 1])->param2;
-    extra->slots[3] = (g_actorTable[slotIds[3] - 1])->param2;
-    extra->slots[4] = (g_actorTable[slotIds[4] - 1])->param2;
-    extra->slots[5] = (g_actorTable[slotIds[5] - 1])->param2;
-    extra->unk38 = c;
-    extra->unk3C = 3.0f;
-    extra->unk40 = -0.8f;
-    extra->unk44 = 0.0f;
-    extra->unk48 = 0.0f;
-    extra->unk4C = 0.0f;
+    extra = (SmushyExtraData *) actor->extraData;
+    extra->state.phase = 0;
+    extra->state.log = child;
+    extra->state.ids[0] = (g_actorTable[slotIds[0] - 1])->param2;
+    extra->state.ids[1] = (g_actorTable[slotIds[1] - 1])->param2;
+    extra->state.ids[2] = (g_actorTable[slotIds[2] - 1])->param2;
+    extra->state.ids[3] = (g_actorTable[slotIds[3] - 1])->param2;
+    extra->state.ids[4] = (g_actorTable[slotIds[4] - 1])->param2;
+    extra->state.ids[5] = (g_actorTable[slotIds[5] - 1])->param2;
+    extra->state.eventCode = c;
+    extra->state.launchSpeed = 3.0f;
+    extra->state.launchAngle = -0.8f;
+    extra->state.spreadDir = 0.0f;
+    extra->state.spreadSpeed = 0.0f;
+    extra->state.spreadAngle = 0.0f;
     ResetMotionPlayback(child);
-    AppendMotionFrame(child, extra->slots[0], 0.5f, 0);
-    AppendMotionFrame(child, extra->slots[4], 0.8333333f, 0);
-    AppendMotionFrame(child, extra->slots[5], 0.6666667f, 0);
+    AppendMotionFrame(child, extra->state.ids[0], 0.5f, 0);
+    AppendMotionFrame(child, extra->state.ids[4], 0.8333333f, 0);
+    AppendMotionFrame(child, extra->state.ids[5], 0.6666667f, 0);
     SetMotionFramesRepeats(child, -1);
     return actor;
 }
