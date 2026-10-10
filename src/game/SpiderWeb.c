@@ -218,7 +218,7 @@ void TickSpiderWeb(void *a, Actor *b) {
 /**
  * @note Address: 0x80052F14
  * @note Size: 0x1C4
- * @note Match: 98.73% (fuzzy)
+ * @note Match: 99.61% (fuzzy)
  *
  * A frog lands on a scripted web (code 0x13): unless the level is locked or
  * the frog is flagged 0x80, it is held on the web's nearest spoke (pose 8),
@@ -260,9 +260,13 @@ s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
 
             half = 2.0f * (targetExtra->radius / 3.0f);
             radiusSq = half * half;
-            dx = target->pos.x - mover->pos.x;
-            dz = target->pos.z - mover->pos.z;
-            distSq = dx * dx + dz * dz;
+            dx = target->pos.x;
+            dx -= mover->pos.x;
+            dz = target->pos.z;
+            dz -= mover->pos.z;
+            dz *= dz;
+            dz += dx * dx;
+            distSq = dz;
 
             if (distSq < radiusSq) {
                 targetExtra->sides |= 1;
