@@ -18,7 +18,6 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/RotatePoint.h"
 #include "game/SceneCamera.h"
-#include "game/SceneViewConstants.h"
 #include "game/ActorMovement.h"
 #include "game/ActorTreeOps.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
@@ -42,6 +41,8 @@
 #include "game/UpdateSceneViewCornerShot.h"
 #include "game/SceneViewModes.h"
 #include "game/SetCornerShotSpread.h"
+
+f32 kSceneViewCatchUpRate = 5.0f;
 
 static const f32 kSceneViewSpringMinDistance = 0.0001f;
 static const f32 kSceneViewEpsilon = 1e-7f;

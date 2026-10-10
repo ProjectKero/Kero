@@ -8,7 +8,6 @@
 #include "game/PsVec.h"
 #include "game/RotatePoint.h"
 #include "game/SceneCamera.h"
-#include "game/SceneViewConstants.h"
 #include "game/UnitAxes.h"
 #include "game/SceneViewModes.h"
 #include "game/Vec3Math.h"
