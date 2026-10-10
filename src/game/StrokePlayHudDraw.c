@@ -24,25 +24,6 @@
 
 static void DrawStrokePlayGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u, s16 v);
 
-
-
-
-static void DrawStrokePlayGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u, s16 v);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* The texture of the HUD shape in render slot 0x126, which every piece of
  * the Stroke Play HUD is drawn from. */
 TexturedRect g_strokePlayHudRects[12] = {

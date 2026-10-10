@@ -46,11 +46,6 @@ static BOOL HasRootMotion(RenderSlotExtraData *extra);
 static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state);
 static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state);
 
-
-static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *state);
-
-static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state);
-
 /**
  * @note Address: 0x8008DDB4
  * @note Size: 0xC8

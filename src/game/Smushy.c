@@ -35,15 +35,6 @@
 
 static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
 
-
-
-
-
-
-
-
-static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
-
 /**
  * @note Address: 0x80042580
  * @note Size: 0x180

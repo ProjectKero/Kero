@@ -20,15 +20,6 @@
 static void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
 static void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
 
-
-
-
-
-static void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
-
-
-static void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
-
 /* The four glow rings' shapes and animation curves. */
 RingEffectData g_glowRings = {
     {
