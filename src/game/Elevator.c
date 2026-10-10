@@ -51,7 +51,7 @@ static inline s32 IsInAirbornePose(Actor *actor) {
 /**
  * @note Address: 0x8008F370
  * @note Size: 0x158
- * @note Match: 99.59% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Makes `actor` an Elevator (code 0x3A) that carries at `speed` and launches
  * at `launchSpeed`, turned by `launchAngle` degrees (a random 0-359 when
@@ -64,10 +64,8 @@ static inline s32 IsInAirbornePose(Actor *actor) {
  */
 Actor *InitElevator(Actor *actor, s32 launchAngle, f32 launchSpeed, f32 speed) {
     ElevatorExtraData *extra;
-    ElevatorExtraData *self;
     ShapeRecord *shape;
     ShapePrimitive *first;
-    s32 n;
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_ELEVATOR);
     extra = (ElevatorExtraData *) actor->extraData;
@@ -84,9 +82,7 @@ Actor *InitElevator(Actor *actor, s32 launchAngle, f32 launchSpeed, f32 speed) {
     } else {
         extra->launchAngle = launchAngle;
     }
-    self = (ElevatorExtraData *) actor->extraData;
-    n = self->count++;
-    self->waypoints[n] = actor->pos;
+    AppendElevatorWaypoint(actor, &actor->pos);
     shape = g_scene->shapeTable->entries[actor->param2].shape;
     first = &shape->firstPrimitive;
     extra->texture0 = first->textureId;
