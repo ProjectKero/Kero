@@ -25,7 +25,7 @@
 /**
  * @note Address: 0x8002F628
  * @note Size: 0x2B0
- * @note Match: 94.29% (fuzzy)
+ * @note Match: 93.83% (fuzzy)
  *
  * Allocates a new 8-byte actor via AllocActor(8, ctx, -1) (the same
  * "linked helper actor" shape as game/AllocActorType8Kind12.c/
@@ -82,10 +82,13 @@
  * 0x80059454/0x800595d4/0x8005ac4c/0x80060c20/0x80077770/0x8007777c/
  * 0x80077788/0x80077794 - every single one of the 17 total real `bl`
  * sites in the retail DOL sets up only r3).
+ *
+ * `kind` is an s32 because retail compares it with a signed cmpwi; the
+ * fuzzy score is lower than with a u8 local, but no instruction is.
  */
 Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
     Actor *actor = AllocActor(8, (u32) arg, -1);
-    u8 kind = arg->treeState;
+    s32 kind = arg->treeState;
     ActorType8Kind12Data *newExtra = (ActorType8Kind12Data *) actor->extraData;
     ShapeRecord *shape;
     ShapePrimitive *prim;

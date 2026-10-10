@@ -742,7 +742,7 @@ void ExitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 95.15% (fuzzy)
+ * @note Match: 95.71% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * game/LevelStateUpdate.c's UpdateLevelState (same `g_levelData`
@@ -968,11 +968,18 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
     DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
 
-    if (level->subState < 5 && level->subState >= 1) {
+    switch (level->subState) {
+    case 1:
+    case 2:
+    case 3:
+    case 4: {
         PlayerState *player = &level->playerStates[level->activePlayer];
         g_scene->focusNode = player->frog;
-    } else {
+        break;
+    }
+    default:
         g_scene->focusNode = NULL;
+        break;
     }
 
     UpdateRotatingTexMatrix();

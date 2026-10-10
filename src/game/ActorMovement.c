@@ -2090,7 +2090,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 98.54% (fuzzy)
+ * @note Match: 98.61% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -2266,7 +2266,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
                 break;
             }
 
-            if (code == 0 && g_levelData->courseIndex == 0x11) {
+            if (code == 0 && (s32) g_levelData->courseIndex == 0x11) {
                 PlaySfxAtPositionB(0x102, &arg0->pos, 100.0f);
             } else if (code >= 0) {
                 int table = g_landingSurfaceSfxIds[code * 5 + GetCoursePlanetIndex()];

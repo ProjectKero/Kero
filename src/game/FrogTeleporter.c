@@ -265,7 +265,7 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
 /**
  * @note Address: 0x800512D0
  * @note Size: 0x554
- * @note Match: 94.45% (fuzzy)
+ * @note Match: 94.04% (fuzzy)
  *
  * Per-frame update of a Frog Teleporter (ACTOR_CODE_FROG_TELEPORTER). Its
  * state (FrogTeleporterState.mode) runs: wait for the frog to land on it
@@ -276,6 +276,9 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
  * (LaunchFromFrogTeleporter); and a short cooldown that ends with its last
  * event. The arming flag is cleared every frame, and the frog is kept held
  * while the teleporter has it. Returns 0.
+ *
+ * The landing sound is a one-case switch, as retail's cmpwi/beq/b is; the
+ * size now matches retail even though the fuzzy score went down.
  */
 s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
     FrogTeleporterExtraData *extra = actor->extraData;
@@ -304,8 +307,10 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
                     carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     carrier->flags |= ACTOR_FLAG_DYNAMIC;
                     InitActorSubStateType3(marker, 1.0f, SetChainedFieldFlag3, IsChainedFieldClear3);
-                    if (state->courseGroup == 1) {
+                    switch (state->courseGroup) {
+                    case 1:
                         PlaySfxAtPositionB(0x14E, &actor->pos, 20.0f);
+                        break;
                     }
                     state->mode = FROG_TELEPORTER_SETTLE;
                     playerExtra->pose = 8;
