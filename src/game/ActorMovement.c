@@ -134,7 +134,9 @@
 
 Vec *g_groundHitPosition;
 
-extern f32 g_groundMoveDamping;
+/* MWCC emits small data in reverse definition order. */
+u16 g_trackSegmentPoints[2] = {3, 4};
+f32 g_groundMoveDamping = 0.975f;
 
 
 
