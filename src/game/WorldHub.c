@@ -294,8 +294,8 @@ static inline BOOL IsWorldHubSubstepHeld(WorldHubState *state) {
 /* Draws the eight digit glyphs of phase 8's panel, 42 pixels apart;
  * glyph 0 is a blank. */
 static inline void DrawDigitGlyphs(WorldHubState *state) {
-    s32 i;
     s32 dx;
+    s32 i;
 
     for (i = 0, dx = 0; i < 8; i++, dx += 42) {
         s32 glyph = state->digitGlyphIndices[i];
@@ -618,7 +618,7 @@ void ExitWorldHubState(void) {
 /**
  * @note Address: 0x80046A8C
  * @note Size: 0x4B0
- * @note Match: 99.75% (fuzzy)
+ * @note Match: 99.92% (fuzzy)
  *
  * GAME_STATE_WORLD_HUB (3)'s per-frame update. Advances pulsePhase, then
  * once per elapsed frame refreshes the 4 pads and either runs the current
