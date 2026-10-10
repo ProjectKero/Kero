@@ -315,6 +315,20 @@ description: Use when a Kero decomp function is "logic correct, only register al
 
 ## Constants and pooled data
 
+**`.sdata2` pool order follows where functions are defined, including inlined
+helpers.** With deferred codegen, functions are compiled in reverse
+definition order and each new constant is placed when its function is
+compiled. A `static` helper that every caller inlines is still compiled at
+its own definition point (and later dead-stripped by the linker), so moving
+its definition moves its constants in the pool. Scene's InitSceneView had to
+be a plain `static` defined after LoadStateScene for the pool (and the DOL)
+to match. Compare the pools with retail's: retail's `@N` label numbers give
+creation order and its addresses give placement order; when the two
+disagree, a helper is defined somewhere other than where it is first used.
+Argument order also sets the order within a function, so a pool that lists
+`fovY` before the `/ 2.0f` constant means the float argument is evaluated
+first (a floats-first prototype).
+
 **Anonymous vs named pooled constant.** A bare float/double literal
 compiles to an anonymous pool label (`@11`) where retail references a real
 named `.sdata`/`.sdata2` symbol. `rawdiff` shows
