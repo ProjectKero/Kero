@@ -114,7 +114,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpReleaseActorPoolNode, /* 0x163 */
     OpAppendMotionFrame, /* 0x164 */
     OpSetActorExtraDataShortField0x28, /* 0x165 */
-    OpAllocActorType8Kind12, /* 0x166 */
+    OpAllocMotionFrames, /* 0x166 */
     OpReleasePoolNodeFromScene, /* 0x167 */
     OpSetTaskField0C, /* 0x168 */
     OpInitTinyTee, /* 0x169 */

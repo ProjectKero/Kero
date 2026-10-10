@@ -70,7 +70,7 @@ static inline void ShowBlizzardMonsterShape(BlizzardMonsterPart *part, u16 oldSh
     ResetMotionPlayback(child);
     AppendMotionFrame(child, oldShape, hold, 0);
     AppendMotionFrame(child, shape, 0.0f, 0);
-    SetActorExtraDataShortField0x28(child, 1);
+    SetMotionFramesRepeats(child, 1);
     part->shape = shape;
 }
 

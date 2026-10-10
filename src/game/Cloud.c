@@ -81,21 +81,21 @@ Actor *InitCloud(Actor *actor, s32 b, s32 order, u16 first, u16 second, u16 thir
         AppendMotionFrame(child, first, 0.5f, 3);
         AppendMotionFrame(child, second, 0.5f, 3);
         AppendMotionFrame(child, third, 0.5f, 3);
-        SetActorExtraDataShortField0x28(child, -1);
+        SetMotionFramesRepeats(child, -1);
         break;
     case 1:
         ResetMotionPlayback(child);
         AppendMotionFrame(child, first, 0.5f, 3);
         AppendMotionFrame(child, third, 0.5f, 3);
         AppendMotionFrame(child, second, 0.5f, 3);
-        SetActorExtraDataShortField0x28(child, -1);
+        SetMotionFramesRepeats(child, -1);
         break;
     case 2:
         ResetMotionPlayback(child);
         AppendMotionFrame(child, first, 0.5f, 3);
         AppendMotionFrame(child, second, 0.23333333f, 3);
         AppendMotionFrame(child, third, 0.43333334f, 3);
-        SetActorExtraDataShortField0x28(child, -1);
+        SetMotionFramesRepeats(child, -1);
         break;
     }
     return actor;

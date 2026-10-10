@@ -647,7 +647,7 @@ void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset) {
         AppendMotionFrame(extra->sequence, extra->frames[i]->param2, scale * (f32) extra->times[i + 1] - scale * (f32) extra->times[i],
                                 0);
     }
-    SetActorExtraDataShortField0x28(extra->sequence, 1);
+    SetMotionFramesRepeats(extra->sequence, 1);
 }
 
 /**

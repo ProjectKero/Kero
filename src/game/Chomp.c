@@ -55,7 +55,7 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor) {
                 AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->param2, g_timedEventPhaseLogs.times1[i],
                                         0);
             }
-            SetActorExtraDataShortField0x28(extra->child, 1);
+            SetMotionFramesRepeats(extra->child, 1);
         } else {
             s32 id;
 
@@ -64,7 +64,7 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor) {
                 AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids2[i]->param2, g_timedEventPhaseLogs.times2[i],
                                         0);
             }
-            SetActorExtraDataShortField0x28(extra->child, 1);
+            SetMotionFramesRepeats(extra->child, 1);
             id = GetTimedEventLogId(&g_timedEventPhaseLog, GetTrackerStep(&g_timedEventPhaseLog));
             if (id != 0) {
                 KeroVM *records = g_scene->vm;
@@ -201,7 +201,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                         AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids0[i]->param2, g_timedEventPhaseLogs.times0[i],
                                                 0);
                     }
-                    SetActorExtraDataShortField0x28(extra->child, 1);
+                    SetMotionFramesRepeats(extra->child, 1);
                     PlaySfxAtPositionB(0xF5, &actor->pos, 100.0f);
                     extra->timer = 0.0f;
                     extra->state = 1;
@@ -222,7 +222,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                     AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->param2, g_timedEventPhaseLogs.times1[i],
                                             0);
                 }
-                SetActorExtraDataShortField0x28(extra->child, 1);
+                SetMotionFramesRepeats(extra->child, 1);
                 StartStepTracker(&g_timedEventPhaseLog, 0);
                 extra->flags |= 2;
                 extra->sfx = SpawnSfxEmitterActor(0xF6, actor, 20.0f);
@@ -251,7 +251,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                     AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->param2, g_timedEventPhaseLogs.times3[i],
                                             0);
                 }
-                SetActorExtraDataShortField0x28(extra->child, -1);
+                SetMotionFramesRepeats(extra->child, -1);
                 extra->state = 4;
                 return;
             }
@@ -307,7 +307,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->param2, g_timedEventPhaseLogs.times3[i],
                                         0);
             }
-            SetActorExtraDataShortField0x28(extra->child, -1);
+            SetMotionFramesRepeats(extra->child, -1);
             extra->timer = 0.0f;
             extra->flags = 0;
             actor->pos = extra->home;

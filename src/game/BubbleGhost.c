@@ -302,7 +302,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
         if (extra->flags & 2) {
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[1].ids, g_timedEventLogSet.logs[1].values,
                                 &g_timedEventLogSet.counts[2]);
-            SetActorExtraDataShortField0x28(extra->child, 1);
+            SetMotionFramesRepeats(extra->child, 1);
             extra->timer = 0.0f;
         } else {
             MotionSweep *part = ((RenderSlotExtraData *) extra->carried->extraData)->sweep;
@@ -348,7 +348,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
             extra->timer = 0.0f;
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[2].ids, g_timedEventLogSet.logs[2].values,
                                 &g_timedEventLogSet.counts[3]);
-            SetActorExtraDataShortField0x28(extra->child, 1);
+            SetMotionFramesRepeats(extra->child, 1);
             extra->state = 6;
             if (extra->sfx != NULL) {
                 ReleasePoolNode(g_scene->actorPool, extra->sfx);
@@ -471,7 +471,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             extra->carried = player;
             extra->timer = 0.0f;
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[0].ids, g_timedEventLogSet.logs[0].values, &g_timedEventLogSet.counts[1]);
-            SetActorExtraDataShortField0x28(extra->child, 1);
+            SetMotionFramesRepeats(extra->child, 1);
             extra->state = 4;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
@@ -529,7 +529,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
         if (extra->timer >= g_timedEventLogSet.sums[1]) {
             extra->timer = 0.0f;
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[1].ids, g_timedEventLogSet.logs[1].values, &g_timedEventLogSet.counts[2]);
-            SetActorExtraDataShortField0x28(extra->child, 1);
+            SetMotionFramesRepeats(extra->child, 1);
             extra->state = 5;
             extra->spinAxis = g_unitAxes[0];
             StartStepTracker(&g_timedEventLog, 0);
@@ -562,7 +562,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
             return;
         }
         ReplayTimedEventLog(extra, g_timedEventLogSet.ids0, g_timedEventLogSet.values0, &g_timedEventLogSet.counts[0]);
-        SetActorExtraDataShortField0x28(extra->child, -1);
+        SetMotionFramesRepeats(extra->child, -1);
         extra->timer = 0.0f;
         extra->state = 0;
         ConfigureActorSubStateEffect(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);

@@ -222,7 +222,7 @@ void AppendMotionFrame(void *actor, u16 frame, f32 duration, s32 mode) {
  * only through g_keroNatives via game/ForwardTwoValues2.c,
  * which forwards 2 raw stack values as (actor, value).
  */
-void *SetActorExtraDataShortField0x28(Actor *actor, s32 value) {
+void *SetMotionFramesRepeats(Actor *actor, s32 value) {
     MotionNodeState *extraData = actor->extraData;
     extraData->u.frames.repeatsLeft = value;
     return extraData;
@@ -236,7 +236,7 @@ void *SetActorExtraDataShortField0x28(Actor *actor, s32 value) {
  * Allocates a type 8 actor from `initData` and fills its extra data as
  * kind 0x12; returns the actor (its script op stores it as the result).
  */
-Actor *AllocActorType8Kind12(s32 initData) {
+Actor *AllocMotionFrames(s32 initData) {
     Actor *actor = AllocActor(8, initData, -1);
     MotionNodeState *extra;
     f32 a, b;

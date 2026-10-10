@@ -164,7 +164,7 @@ void OpIncrementActorCounterByte0x32(KeroFiber *unused, void *ctx);
 void OpInitTinyTee(KeroFiber *record, void *stack);
 void OpSetTaskField0C(KeroFiber *dest, void *stackRaw);
 void OpReleasePoolNodeFromScene(KeroFiber *unused, void *ctx);
-void OpAllocActorType8Kind12(KeroFiber *dest, void *stackRaw);
+void OpAllocMotionFrames(KeroFiber *dest, void *stackRaw);
 void OpSetActorExtraDataShortField0x28(KeroFiber *dest, void *stackRaw);
 void OpAppendMotionFrame(KeroFiber *record, void *stack);
 void OpReleaseActorPoolNode(KeroFiber *unused, void *ctx);

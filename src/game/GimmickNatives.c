@@ -2928,12 +2928,12 @@ void OpAppendMotionFrame(KeroFiber *record, void *stack) {
  * @note Size: 0x28
  * @note Match: 100.00% (fuzzy)
  *
- * Calls SetActorExtraDataShortField0x28 with the stack[-2] actor and
+ * Calls SetMotionFramesRepeats with the stack[-2] actor and
  * stack[-1].
  */
 void OpSetActorExtraDataShortField0x28(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetActorExtraDataShortField0x28((Actor *) stack[-2], stack[-1]);
+    SetMotionFramesRepeats((Actor *) stack[-2], stack[-1]);
 }
 
 /**
@@ -2941,11 +2941,11 @@ void OpSetActorExtraDataShortField0x28(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Returns AllocActorType8Kind12(stack[-1]).
+ * Returns AllocMotionFrames(stack[-1]).
  */
-void OpAllocActorType8Kind12(KeroFiber *dest, void *stackRaw) {
+void OpAllocMotionFrames(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) AllocActorType8Kind12(stack[-1]);
+    dest->result = (s32) AllocMotionFrames(stack[-1]);
 }
 
 /**

@@ -7,10 +7,10 @@
 
 void *BlendShapePrimitiveVertices(void *dst, ShapePrimitive *from, ShapePrimitive *to, f32 t);
 void ReleasePoolNodeFromScene(s32 arg0);
-Actor *AllocActorType8Kind12(s32 initData);
+Actor *AllocMotionFrames(s32 initData);
 
 /* value is s32-wide here, not s16: the real body (game/
- * SetActorExtraDataShortField0x28.c) only ever STORES this into a
+ * SetMotionFramesRepeats.c) only ever STORES this into a
  * 16-bit field (`*(s16 *)(extraData+0x28) = value`), which truncates
  * identically via `sth` no matter how wide the incoming parameter is
  * declared - so widening it lets the sole real caller (game/
@@ -18,7 +18,7 @@ Actor *AllocActorType8Kind12(s32 initData);
  * forwards a raw un-narrowed argSlot word) use this header directly.
  * Verified 100% fuzzy-matched on both this function and its caller
  * after this change. */
-void *SetActorExtraDataShortField0x28(Actor *actor, s32 value);
+void *SetMotionFramesRepeats(Actor *actor, s32 value);
 
 /* Appends `frame`, held for `duration` seconds, with `mode` to the motion
  * frame sequence of `actor` (its MotionNodeState's MotionFrames). */

@@ -149,7 +149,7 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, u16 shap
     AppendMotionFrame(child, shapeE, 0.23333333f, 3);
     AppendMotionFrame(child, shapeF, 0.36666667f, 3);
     AppendMotionFrame(child, shapeG, 0.23333333f, 3);
-    SetActorExtraDataShortField0x28(child, -1);
+    SetMotionFramesRepeats(child, -1);
     childExtra->u.frames.onFrameArg = actor;
     childExtra->u.frames.pause = 0.0f;
     childExtra->u.frames.index = (u8) childKind;

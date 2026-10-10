@@ -310,7 +310,7 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
                 Actor *entry = g_motionTrailBuffer.actorEntries[i];
                 AppendMotionFrame(mark->trailA, entry->param2, g_motionTrailBuffer.floatEntries[i], 0);
             }
-            SetActorExtraDataShortField0x28(mark->trailA, -1);
+            SetMotionFramesRepeats(mark->trailA, -1);
             mark->phase = 8U;
             arg1->flags |= ACTOR_FLAG_SOLID;
         } else {
@@ -353,8 +353,8 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
             AppendMotionFrame(mark->trailB, g_motionTrailBuffer.pairKindA, 0.5f, 0);
             AppendMotionFrame(mark->trailB, g_motionTrailBuffer.pairKindB, 0.5f, 0);
             AppendMotionFrame(mark->trailB, g_motionTrailBuffer.pairKindADup, 0.0f, 0);
-            SetActorExtraDataShortField0x28(mark->trailA, 1);
-            SetActorExtraDataShortField0x28(mark->trailB, 1);
+            SetMotionFramesRepeats(mark->trailA, 1);
+            SetMotionFramesRepeats(mark->trailB, 1);
 
             AimLandingAtFrog(mark, actor);
             SetMovementPose(actor, 8);

@@ -425,7 +425,7 @@ void LiftFrogOntoSlimy(MotionFrames *seq, void *arg) {
     AppendMotionFrame(second, extra->body.frames[1][5], 0.4f, 3);
     AppendMotionFrame(second, extra->body.frames[0][2], 0.0f, 3);
     secondExtra->u.frames.onFrame = NULL;
-    SetActorExtraDataShortField0x28(second, 1);
+    SetMotionFramesRepeats(second, 1);
 }
 
 /**
@@ -677,7 +677,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 AppendMotionFrame(child3, body->frames[0][4], 0.1f, 3);
                 AppendMotionFrame(child3, body->frames[0][3], 0.2f, 3);
                 AppendMotionFrame(child3, body->frames[0][0], 0.0f, 3);
-                SetActorExtraDataShortField0x28(child3, 1);
+                SetMotionFramesRepeats(child3, 1);
                 body->state = 2U;
                 body->unk02 = 0U;
                 StartKeroFiberAt(g_scene->vm, body->param, actor, (void *) 2);
@@ -775,7 +775,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
             AppendMotionFrame(child2, body->frames[0][2], 0.0f, 3);
             extraData2->u.frames.onFrame = LiftFrogOntoSlimy;
             extraData2->u.frames.onFrameArg = actor;
-            SetActorExtraDataShortField0x28(child2, 1);
+            SetMotionFramesRepeats(child2, 1);
             break;
         case 13: {
             f32 dt = scene->frameDt;
@@ -936,7 +936,7 @@ void AnimateSlimyToSecondPose(Actor *actor) {
         AppendMotionFrame(other, extra->body.frames[0][2], 0.0f, 3);
         otherExtra->u.frames.onFrame = OnSlimySecondPoseReached;
         otherExtra->u.frames.onFrameArg = actor;
-        SetActorExtraDataShortField0x28(other, 1);
+        SetMotionFramesRepeats(other, 1);
     }
 }
 
@@ -971,7 +971,7 @@ void AnimateSlimyToFirstPose(Actor *actor) {
         AppendMotionFrame(other, extra->body.frames[0][0], 0.0f, 3);
         otherExtra->u.frames.onFrame = OnSlimyFirstPoseReached;
         otherExtra->u.frames.onFrameArg = actor;
-        SetActorExtraDataShortField0x28(other, 1);
+        SetMotionFramesRepeats(other, 1);
     }
 }
 

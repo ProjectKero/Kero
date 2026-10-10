@@ -114,7 +114,7 @@
 99 OpReleaseActorPoolNode
 100 OpAppendMotionFrame
 101 OpSetActorExtraDataShortField0x28
-102 OpAllocActorType8Kind12
+102 OpAllocMotionFrames
 103 OpReleasePoolNodeFromScene
 104 OpSetTaskField0C
 105 OpInitTinyTee
