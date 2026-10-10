@@ -130,6 +130,18 @@ description: Use when a Kero decomp function is "logic correct, only register al
   fields' loads/stores reordered or split differently than retail,
   before other statement-order guessing - 100% hit rate so far.
 
+- **Squared distance where each value keeps one register.** When retail's
+  `dx*dx + dz*dz` test keeps every value in the register it was loaded
+  into (`lfs f3` ... `fsubs f3,f3,f0` ... `fmuls f3,f3,f3`,
+  `fmadds f3,f2,f2,f3`) and ours lands the sum in a fresh `f1`, write the
+  deltas and the sum in place, with `dz` declared before `dx`:
+  `dx = a.x; dx -= b.x; dz = a.z; dz -= b.z; dx *= dx; dx += dz * dz;
+  if (dx < r2)`. Closed HitSwitch, TryPickUpItem, HitSpinSwitch,
+  HitSpinSwitchBase and TickUfo at once.
+- **A constant held in a local.** `f32 frameDt = 1.0f / 30.0f;` used at
+  every site (instead of the literal) recolors the constant against the
+  int-to-float bias; closed UpdateWorldHubState.
+
 ## Types and instruction form
 
 - **Signedness picks the compare.** `cmpwi` vs `cmplwi` follows the C type

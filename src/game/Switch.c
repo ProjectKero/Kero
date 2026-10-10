@@ -154,7 +154,7 @@ void TickSwitch(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80087B0C
  * @note Size: 0x174
- * @note Match: 99.78% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Variant of TryPickUpItem for a `mover` of kind 6: `target` picks it up when
  * the level allows (flags 0x820 clear), it is not already carrying, `mover`
@@ -163,16 +163,13 @@ void TickSwitch(Scene *scene, Actor *actor) {
  * one, switches `mover` to animation 8, remembers it and plays the pickup
  * sound (a different one on courses 24-27). Returns whether it picked it up.
  * The third argument is dead.
- *
- * NonMatching: register numbering only (f1/f3 in the range test, as in
- * TryPickUpItem).
  */
 BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
     CarriedExtraData *moverExtra = (CarriedExtraData *) mover->extraData;
     CarrierExtraData *carrierExtra;
     Actor *anchor;
-    f32 dx;
     f32 dz;
+    f32 dx;
     f32 anchorY;
     f32 moverY;
     s32 course;
@@ -186,9 +183,13 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
     if (moverExtra->kind == 6) {
         carrierExtra = (CarrierExtraData *) target->extraData;
         anchor = carrierExtra->target;
-        dx = mover->pos.x - anchor->pos.x;
-        dz = mover->pos.z - anchor->pos.z;
-        if (dz * dz + dx * dx <= 2.25f) {
+        dx = mover->pos.x;
+        dx -= anchor->pos.x;
+        dz = mover->pos.z;
+        dz -= anchor->pos.z;
+        dx *= dx;
+        dx += dz * dz;
+        if (dx <= 2.25f) {
             anchorY = anchor->pos.y;
             moverY = mover->pos.y;
             if (anchorY - 1.0f < moverY && moverY < 1.0f + anchorY && carrierExtra->holding == 0) {
@@ -214,7 +215,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x800879C0
  * @note Size: 0x14C
- * @note Match: 99.64% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Has `carrier` pick `item` up when it is not already holding something,
  * `item` allows it, and `item` is within pickup range of the carrier's
@@ -222,8 +223,6 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
  * event when it has one, switches `item` to animation 8, links the two
  * and plays the pickup sound (a different one on courses 24-27).
  * Returns whether it picked the item up.
- *
- * NonMatching: register numbering only (f1/f3 in the range test).
  */
 BOOL TryPickUpItem(Actor *carrier, Actor *item) {
     CarrierExtraData *carrierExtra;
@@ -243,9 +242,13 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
     carrierExtra = (CarrierExtraData *) carrier->extraData;
     if (carrierExtra->holding == 0) {
         target = carrierExtra->target;
-        dx = item->pos.x - target->pos.x;
-        dz = item->pos.z - target->pos.z;
-        if (dz * dz + dx * dx <= 2.25f) {
+        dx = item->pos.x;
+        dx -= target->pos.x;
+        dz = item->pos.z;
+        dz -= target->pos.z;
+        dx *= dx;
+        dx += dz * dz;
+        if (dx <= 2.25f) {
             if (carrier->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartKeroEvent(g_scene->vm, carrier->unk18, carrier, 1);
             }

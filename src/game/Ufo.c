@@ -235,6 +235,7 @@ void PoseUfoSwing(Actor *actor, UfoExtraData *extra, Vec *pos, Scene *scene) {
 /**
  * @note Address: 0x80078E10
  * @note Size: 0x6E0
+ * @note Match: 100% (fuzzy)
  *
  * Per-frame update of the UFO (code 0x28). In state 0 it waits until the
  * player is walking within two units of `home`, then takes hold of it
@@ -244,10 +245,6 @@ void PoseUfoSwing(Actor *actor, UfoExtraData *extra, Vec *pos, Scene *scene) {
  * ResetWalkerForLaunch (6), and goes back to waiting (10, 11). States 7-9
  * leave the swing as it is. Every frame PoseUfoSwing poses the two
  * swing nodes, and the creature's animation advances.
- *
- * NonMatching: the distance test's float registers (retail loads `home.x`
- * straight into f3) and the int-to-float bias constant, which waits on a unit
- * owning that .sdata2 range.
  */
 void TickUfo(Scene *scene, Actor *actor) {
     RenderSlotExtraData *creature;
@@ -264,10 +261,16 @@ void TickUfo(Scene *scene, Actor *actor) {
                 RenderSlotExtraData *playerExtra = player->extraData;
 
                 if (playerExtra->pose == 6 && !(playerExtra->flags & 0x80)) {
-                    f32 dz = extra->home.z - player->pos.z;
-                    f32 dx = extra->home.x - player->pos.x;
+                    f32 dz;
+                    f32 dx;
 
-                    if (dz * dz + dx * dx < 4.0f) {
+                    dz = extra->home.z;
+                    dz -= player->pos.z;
+                    dx = extra->home.x;
+                    dx -= player->pos.x;
+                    dx *= dx;
+                    dx += dz * dz;
+                    if (dx < 4.0f) {
                         FireUfoEvent(actor, 0);
                         GrabFrog(player, -1, 1);
                         extra->held = player;

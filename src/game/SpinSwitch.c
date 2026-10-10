@@ -283,7 +283,7 @@ BOOL BindTextureFromNestedActorExtraDataField0x32_1(Actor *actor, void *item) {
 /**
  * @note Address: 0x8004ED54
  * @note Size: 0x25C
- * @note Match: 99.8% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Hit handler of a subtype 0x11 `target`. Takes the mover in (a kind-14
  * carriable within range on the ground plane, level flags 0x820 clear):
@@ -293,24 +293,25 @@ BOOL BindTextureFromNestedActorExtraDataField0x32_1(Actor *actor, void *item) {
  * runs the target's trigger event, marks it taken (state 1), enables both
  * parts, remembers where the mover was and its basis, and plays a sound.
  * Returns whether it took the mover. `moverPos` is dead.
- *
- * NonMatching: register numbering only (f1/f3 in the range test, as in
- * HitSwitch).
  */
 s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
     SpinSwitchExtraData *extra = (SpinSwitchExtraData *) target->extraData;
     Vec axis;
-    f32 dx;
     f32 dz;
+    f32 dx;
     f32 side;
 
     if (g_levelData->flags & 0x820) {
         return 0;
     }
     if (((CarriedExtraData *) mover->extraData)->kind == 0xE) {
-        dx = target->pos.x - mover->pos.x;
-        dz = target->pos.z - mover->pos.z;
-        if (dz * dz + dx * dx < 4.84f) {
+        dx = target->pos.x;
+        dx -= mover->pos.x;
+        dz = target->pos.z;
+        dz -= mover->pos.z;
+        dx *= dx;
+        dx += dz * dz;
+        if (dx < 4.84f) {
             SetMovementPose(mover, 8);
             extra->hitter = g_levelData->player;
             extra->timer = 0.0f;
@@ -350,6 +351,7 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8004EAE8
  * @note Size: 0x26C
+ * @note Match: 100% (fuzzy)
  *
  * Hit handler of code 0x16, the partner LinkActorPair makes for a code 0x11
  * actor (its parent). A mover in state 14 within 2.2 units of the pair
@@ -372,11 +374,16 @@ s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
             return 0;
         }
         if (moverState == 0xE) {
-            f32 dx = owner->pos.x - mover->pos.x;
-            f32 dz = owner->pos.z - mover->pos.z;
-            f32 distSq = dz * dz + dx * dx;
+            f32 dz;
+            f32 dx;
 
-            if (distSq < 4.84f) {
+            dx = owner->pos.x;
+            dx -= mover->pos.x;
+            dz = owner->pos.z;
+            dz -= mover->pos.z;
+            dx *= dx;
+            dx += dz * dz;
+            if (dx < 4.84f) {
                 Vec heading;
 
                 SetMovementPose(mover, 8);

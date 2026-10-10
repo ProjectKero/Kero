@@ -618,7 +618,7 @@ void ExitWorldHubState(void) {
 /**
  * @note Address: 0x80046A8C
  * @note Size: 0x4B0
- * @note Match: 99.92% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * GAME_STATE_WORLD_HUB (3)'s per-frame update. Advances pulsePhase, then
  * once per elapsed frame refreshes the 4 pads and either runs the current
@@ -631,16 +631,14 @@ void ExitWorldHubState(void) {
  * tile, phase 7's course list or phase 8's digit panel; then widgets,
  * popups, the pause boxes (box 0 for a plain pause, box 1 for the quit
  * Yes/No) and both fades.
- *
- * NonMatching: register numbering only (the pulsePhase float math).
  */
 void UpdateWorldHubState(s32 elapsedFrames) {
     s32 tick;
     WorldHubState *state = g_selectScreenState.courseSelect;
     Scene *scene = g_scene;
-    f32 elapsedDt = (f32) elapsedFrames * (1.0f / 30.0f);
+    f32 frameDt = 1.0f / 30.0f;
 
-    state->pulsePhase += elapsedDt;
+    state->pulsePhase += (f32) elapsedFrames * frameDt;
     if (state->pulsePhase > (12.0f * PI_F)) {
         state->pulsePhase -= (12.0f * PI_F);
     }
@@ -657,7 +655,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
 
         if (state->paused == 0) {
             if (!IsWorldHubSubstepHeld(state)) {
-                s32 newPhase = sWorldHubSubsteps[state->phase](state, state->pads[0], (1.0f / 30.0f));
+                s32 newPhase = sWorldHubSubsteps[state->phase](state, state->pads[0], frameDt);
 
                 if (newPhase >= 0 && newPhase != state->phase) {
                     state->prevPhase = state->phase;
@@ -675,20 +673,20 @@ void UpdateWorldHubState(s32 elapsedFrames) {
                     state->helpOverlayHandle = 0;
                 }
 
-                TickChampionSceneFrame(scene, (1.0f / 30.0f));
-                UpdateActiveWidgetRecords((s32) state->pads[0]->trg, (1.0f / 30.0f));
+                TickChampionSceneFrame(scene, frameDt);
+                UpdateActiveWidgetRecords((s32) state->pads[0]->trg, frameDt);
             }
         } else {
-            UpdateWorldHubPauseMenu(state, state->pads[0], (1.0f / 30.0f));
+            UpdateWorldHubPauseMenu(state, state->pads[0], frameDt);
         }
 
-        UpdateActivePadTriggerPopupRecords((s32) state->pads[0]->trg, (1.0f / 30.0f));
+        UpdateActivePadTriggerPopupRecords((s32) state->pads[0]->trg, frameDt);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, frameDt);
         }
         if (g_fadeState.phase != 0) {
-            UpdateFadeState(&g_fadeState, (1.0f / 30.0f));
+            UpdateFadeState(&g_fadeState, frameDt);
         }
     }
 
@@ -697,7 +695,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
 
         if (state->phase != 9 && state->phase != 8 && state->phase != 10) {
             if (state->phase == 7) {
-                DrawWorldHubScene(state, scene, elapsedDt);
+                DrawWorldHubScene(state, scene, (f32) elapsedFrames * frameDt);
             } else {
                 f32 plane[4];
 
