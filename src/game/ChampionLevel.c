@@ -2251,7 +2251,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80009664
  * @note Size: 0x8C0
- * @note Match: 98.79% (fuzzy)
+ * @note Match: 98.81% (fuzzy)
  *
  * Champion mode's per-frame aim input, called by UpdateChampionAimPhase
  * with the player's pad and the scene view. The active
@@ -2450,7 +2450,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             } else if (newCurve < -limit) {
                 newCurve = -limit;
             }
-            if (newCurve != curve) {
+            if (curve != newCurve) {
                 ctx_->sweep.sideAccel = newCurve;
                 changed = TRUE;
             }

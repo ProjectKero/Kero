@@ -976,7 +976,7 @@ BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32
 /**
  * @note Address: 0x800C74C8
  * @note Size: 0x574
- * @note Match: 92.41% (fuzzy)
+ * @note Match: 93.04% (fuzzy)
  *
  * For every face of leaf `node` the query's sphere moves toward and ends
  * up penetrating (its end point within `radius` of the face's plane, and
@@ -991,7 +991,7 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
     OctreeFace *face;
     s32 hits = 0;
     s32 count;
-    s32 i;
+    u32 i;
 
     count = node->triCount;
     if (count > 0) {

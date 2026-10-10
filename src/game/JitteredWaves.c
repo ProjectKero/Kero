@@ -18,7 +18,7 @@ static inline f32 HashNoise(s32 n) {
 /**
  * @note Address: 0x8013A270
  * @note Size: 0x264
- * @note Match: 92.18% (fuzzy)
+ * @note Match: 92.35% (fuzzy)
  *
  * A square wave alternating between 0 and 1 each unit.
  */
@@ -45,7 +45,7 @@ f32 SampleJitteredSquareWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter) {
         f32 bend = skew * phase;
 
         phase = (phase + bend) / (1.0f + bend);
-    } else if (skew > 0.0f) {
+    } else if (0.0f < skew) {
         phase /= skew * phase + (1.0f - skew);
     }
     if (phase < 0.5f) {

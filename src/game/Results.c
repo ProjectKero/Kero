@@ -1909,7 +1909,7 @@ void SetResultsWidgetText(s32 col, s32 row, char *text) {
 /**
  * @note Address: 0x8006F0D4
  * @note Size: 0x47C
- * @note Match: 94.23% (fuzzy)
+ * @note Match: 94.24% (fuzzy)
  *
  * Draws the results screen's own pieces, each by its phase and the context's
  * `flags` (bit 2: the banner; bit 8: the money counter and the award; bits 1
@@ -2010,7 +2010,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
                                 if (value != 0xFF) {
                                     s32 du = (value << 19) / 512;
 
-                                    quad.u0 = g_resultsRects[rowBase + player].u0 + (s16) du;
+                                    quad.u0 = g_resultsRects[rowBase + player].u0 + du;
                                     quad.u1 = g_resultsRects[rowBase + player].u1 + (s16) du;
                                     if (slide <= 0) {
                                         quad.y0 = g_resultsRects[rowBase + player].y0;

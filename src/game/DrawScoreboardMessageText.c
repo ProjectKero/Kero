@@ -180,7 +180,7 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
 /**
  * @note Address: 0x800BF0FC
  * @note Size: 0x850
- * @note Match: 95.40% (fuzzy)
+ * @note Match: 95.47% (fuzzy)
  *
  * The help popup's draw function (its callback's op 3, `arg1` being the
  * popup's texture). Draws the frame for `arg0->style` and each item's
@@ -202,7 +202,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     s32 textX;
     s32 entryRow;
     s32 barIndex;
-    u8 style2;
+    s8 style2;
     s32 highlightedItem;
 
     Mtx44Identity(mtx.m);

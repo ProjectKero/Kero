@@ -2192,7 +2192,7 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800907C0
  * @note Size: 0x8C0
- * @note Match: 98.31% (fuzzy)
+ * @note Match: 98.33% (fuzzy)
  *
  * Stroke play's per-frame aim input, called by SetupStrokePlayAimTurnState with the
  * player's pad (or a scripted pad record) and the scene view. The active
@@ -2389,7 +2389,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
             } else if (newCurve < -limit) {
                 newCurve = -limit;
             }
-            if (newCurve != curve) {
+            if (curve != newCurve) {
                 ctx_->sweep.sideAccel = newCurve;
                 changed = TRUE;
             }

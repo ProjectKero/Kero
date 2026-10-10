@@ -1710,7 +1710,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007D718
  * @note Size: 0x1234
- * @note Match: 98.39% (fuzzy)
+ * @note Match: 98.52% (fuzzy)
  *
  * Draws the Vs setup wizard. Each panel is drawn only while its slide-in
  * position (`panelX[]`, `playerPanelX[]`) is on screen, within
@@ -1797,7 +1797,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
     /* "VS SETTINGS" ruleset picker page 2. */
     if (wizard->panelX[1].current < 640.0f && wizard->panelX[1].current > -640.0f) {
         f32 base = wizard->panelX[1].current;
-        int i;
+        u32 i;
         int counter;
 
         DrawQuadOffsetXY(&g_vsSetupWizardRects[0x11], 1, (s32) (231.0f + base), 0x1d);

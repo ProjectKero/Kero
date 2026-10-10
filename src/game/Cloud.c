@@ -276,7 +276,7 @@ s32 HitCloud(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x800431C0
  * @note Size: 0xF8
- * @note Match: 94.93% (fuzzy)
+ * @note Match: 95.07% (fuzzy)
  *
  * One step of a flickering texture animation on the record `rec`, whose
  * animation state sits at rec+0x2C: a countdown (+0x14) to the next texture
@@ -310,7 +310,7 @@ void StepFlickerTexture(void *owner, FlickerTextureMotion *rec, f32 dt) {
     }
     zero = 0.0f;
     brightness = anim->brightness;
-    if (zero == brightness) {
+    if (brightness == zero) {
         if ((MTRandom() & 0x3FFF) < 0x200) {
             anim->brightness = 1.0f;
         }

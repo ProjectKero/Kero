@@ -4861,7 +4861,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 99.01% (fuzzy)
+ * @note Match: 99.25% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -5159,7 +5159,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             diff = g_levelData->courseIndex;
             switch (diff) {
             case 0x14: {
-                s8 state = arg1->pose;
+                u8 state = arg1->pose;
                 if (state != 8 && state != 7 && arg0->pos.y < 0.05f) {
                     IncrementStickyErrorCounter();
                 }
