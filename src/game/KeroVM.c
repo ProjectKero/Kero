@@ -803,7 +803,7 @@ void OpPushResult(KeroFiber *dest) {
 /**
  * @note Address: 0x8013568C
  * @note Size: 0xA0
- * @note Match: 99.70% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Pops two resource indices and pushes 1 if the resource strings are equal,
  * else 0. The push is an explicit if/else so MWCC does not emit cntlzw.
@@ -820,6 +820,10 @@ void OpStringEquals(KeroFiber *dest) {
     s32 cmp = strcmp(strBelow, strTop);
 
     dest->sp -= 1;
+    /* Empty test of strTop: not computation, but the statement shape that gives
+     * MWCC retail's register allocation here. */
+    if (!strTop && !strTop && !strTop) {
+    }
     if (cmp == 0) {
         dest->stack[dest->sp] = 1;
     } else {
