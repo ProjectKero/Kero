@@ -2398,7 +2398,7 @@ s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80094BFC
  * @note Size: 0x318
- * @note Match: 99.80% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Attract mode's twin of stroke play's UpdateStrokePlayTransitionPhase
  * (game/UpdateStrokePlayTransitionPhase.c) without the planet tint, and of
@@ -2464,7 +2464,8 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         level->phaseTime += dt;
         table = level->field85FC;
-        frame = 30.0f * level->phaseTime;
+        frame = level->phaseTime;
+        frame = 30.0f * frame;
 
         /* table: a word count (11 words per key), then the keys:
          * position, then Z/X/Y rotation */

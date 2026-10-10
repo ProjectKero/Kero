@@ -2795,7 +2795,7 @@ s32 TryClaimFlaggedSlot(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8008FE64
  * @note Size: 0x36C
- * @note Match: 99.82% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `g_strokePlayPhaseHandlers[9]`, stroke play's twin of attract mode's
  * UpdateAttractModeTransitionPhase: sets the background tint for the
@@ -2872,7 +2872,8 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         level->phaseTime += dt;
         table = level->field85FC;
-        frame = 30.0f * level->phaseTime;
+        frame = level->phaseTime;
+        frame = 30.0f * frame;
 
         /* table: a word count (11 words per key), then the keys:
          * position, then Z/X/Y rotation */
