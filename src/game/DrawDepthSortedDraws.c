@@ -14,17 +14,21 @@
 
 typedef void (*CallbackDrawFn)(SceneView *view, Actor *node);
 
+/* Bit 3 of a draw item's kind picks the second function of each pair in the draw tables. */
+static inline s32 DrawItemKindBit3(u8 kind) {
+    return (kind >> 3) & 1;
+}
+
 /**
  * @note Address: 0x8012DD44
  * @note Size: 0x264
+ * @note Match: 100.00% (fuzzy)
  *
  * Draws a depth-sorted draw tree back to front (farther subtree, this
  * draw, nearer subtree), loading each node's matrix only when it changes.
  *
  * Each handler table is indexed by the owner's draw kind and bit 3 of the
  * item kind's low byte.
- *
- * NonMatching: register numbering only.
  */
 void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
     Actor *node;
@@ -58,7 +62,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
             SetChannelMtx(0, view->modelMtx.m);
         }
         if (draw->vertices != NULL) {
-            g_extraDrawFns[draw->owner->drawKind * 2 + ((((u8) ((DrawItemHeader *) draw->item)->kind) >> 3) & 1)](
+            g_extraDrawFns[draw->owner->drawKind * 2 + DrawItemKindBit3(((DrawItemHeader *) draw->item)->kind)](
                 extra->link, draw->item, draw->vertices);
         } else if (!(((DrawItemHeader *) draw->item)->kind & 8)) {
             DrawShapePrimitive(draw->owner, draw->item);
@@ -79,10 +83,10 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
         }
         node = draw->owner;
         if (node->flags & ACTOR_FLAG_ANIM_BLEND) {
-            g_nodeHandleDrawFns[node->drawKind * 2 + ((((u8) ((DrawItemHeader *) draw->item)->kind) >> 3) & 1)](
+            g_nodeHandleDrawFns[node->drawKind * 2 + DrawItemKindBit3(((DrawItemHeader *) draw->item)->kind)](
                 node, draw->item, draw->vertices);
         } else {
-            g_nodeItemDrawFns[node->drawKind * 2 + ((((u8) ((DrawItemHeader *) draw->item)->kind) >> 3) & 1)](node,
+            g_nodeItemDrawFns[node->drawKind * 2 + DrawItemKindBit3(((DrawItemHeader *) draw->item)->kind)](node,
                                                                                                        draw->item);
         }
         break;
