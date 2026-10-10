@@ -1595,7 +1595,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 98.14% (fuzzy)
+ * @note Match: 98.86% (fuzzy)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -1700,7 +1700,9 @@ finish_hit_reaction:
                 hitNode = FindSolidNodeAlongPathAhead(arg0, arg1, 0x18);
 
                 if (hitNode != NULL) {
-                    if (hitNode != arg1->supportNode && (hitNode->flags & 0x100)) {
+                    u32 hitFlags = hitNode->flags;
+
+                    if (hitNode != arg1->supportNode && (hitFlags & 0x100)) {
                         MotionSweep *track3 = arg1->sweep;
                         u16 cursor3 = track3->pathCursor;
                         u16 count3 = track3->pathCount;
