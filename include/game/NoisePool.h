@@ -5,6 +5,7 @@
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/AlignedVec4.h"
 
 /* One particle of a NoisePool (0x18 bytes): a point on the ground and the
  * noise height above it. */
@@ -37,7 +38,7 @@ typedef struct NoisePool {
     GXColor color;         /* 0x50 */
     GXColor colorB;        /* 0x54 */
     u8 pad58[0x60 - 0x58];
-    f32 hsv[4];            /* 0x60 */
+    AlignedVec4 hsv;            /* 0x60 */
     u8 pad70[0x110 - 0x70];
     NoiseParticle particles[1]; /* 0x110 */
 } NoisePool;

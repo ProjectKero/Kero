@@ -5,6 +5,7 @@
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/AlignedVec4.h"
 #include "game/NoisePool.h"
 
 /* The pool StepWavePool steps: like NoisePool, but the particles' base height
@@ -33,7 +34,7 @@ typedef struct WavePool {
     GXColor color;         /* 0xA4 */
     GXColor colorB;        /* 0xA8 */
     u8 padAC[4];
-    f32 hsv[4];            /* 0xB0 */
+    AlignedVec4 hsv;            /* 0xB0 */
     u8 padC0[0x110 - 0xC0];
     NoiseParticle particles[1]; /* 0x110 */
 } WavePool;

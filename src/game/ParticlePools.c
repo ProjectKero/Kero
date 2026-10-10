@@ -99,8 +99,8 @@ s32 StepNoisePool(void *arg0, f32 dt) {
         pool->spin = spin + 6.2831855f;
     }
     if (pool->mode == 4) {
-        AdvanceHue(pool->hsv, dt / 2.0f);
-        HsvToRgb(rgba.v, pool->hsv);
+        AdvanceHue(pool->hsv.v, dt / 2.0f);
+        HsvToRgb(rgba.v, pool->hsv.v);
         QuantizeColor4f((u8 *) &packed, rgba.v);
         pool->color = packed;
     }
@@ -218,7 +218,7 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003D7C4
  * @note Size: 0x488
- * @note Match: 94.77% (fuzzy)
+ * @note Match: 99.23% (fuzzy)
  *
  * Builds the noise pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (StepNoisePool is the callback), links it to
@@ -272,14 +272,11 @@ void BuildNoisePool(Actor *owner, s32 index, void *params) {
         RgbToHsv(hsvB.v, rgbB.v);
         particle = pool->particles;
         angle = 0.0f;
-        pool->hsv[0] = hsvA.v[0];
-        pool->hsv[1] = hsvA.v[1];
-        pool->hsv[2] = hsvA.v[2];
-        pool->hsv[3] = hsvA.v[3];
+        pool->hsv = hsvA;
         radius = p->radius;
         hueStep = 1.0f / (f32) p->count;
         angleStep = 6.2831855f / (f32) p->count;
-        for (i = 0; i < p->count; i++, particle++) {
+        for (i = 0; i < (s32) p->count; i++, particle++) {
             SinCosPoly(&sinA, &cosA, angle);
             particle->pos.x = radius * cosA;
             particle->pos.y = 0.0f;
@@ -925,8 +922,8 @@ s32 StepWavePool(void *arg0, f32 dt) {
         pool->spin = spin + 6.2831855f;
     }
     if ((pool->mode & 7) == 4) {
-        AdvanceHue(pool->hsv, dt / 2.0f);
-        HsvToRgb(rgba.v, pool->hsv);
+        AdvanceHue(pool->hsv.v, dt / 2.0f);
+        HsvToRgb(rgba.v, pool->hsv.v);
         QuantizeColor4f((u8 *) &packed, rgba.v);
         pool->color = packed;
     }
@@ -1044,7 +1041,7 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003B7EC
  * @note Size: 0x49C
- * @note Match: 94.85% (fuzzy)
+ * @note Match: 99.25% (fuzzy)
  *
  * Builds the wave pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (StepWavePool is the callback), links it to
@@ -1100,14 +1097,11 @@ void BuildWavePool(Actor *owner, s32 index, void *params) {
         RgbToHsv(hsvB.v, rgbB.v);
         particle = pool->particles;
         angle = 0.0f;
-        pool->hsv[0] = hsvA.v[0];
-        pool->hsv[1] = hsvA.v[1];
-        pool->hsv[2] = hsvA.v[2];
-        pool->hsv[3] = hsvA.v[3];
+        pool->hsv = hsvA;
         radius = p->radius;
         hueStep = 1.0f / (f32) p->count;
         angleStep = 6.2831855f / (f32) p->count;
-        for (i = 0; i < p->count; i++, particle++) {
+        for (i = 0; i < (s32) p->count; i++, particle++) {
             SinCosPoly(&sinA, &cosA, angle);
             particle->pos.x = radius * cosA;
             particle->pos.y = 0.0f;
