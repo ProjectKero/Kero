@@ -3277,7 +3277,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 98.68% (fuzzy)
+ * @note Match: 99.28% (fuzzy)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -3351,9 +3351,10 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
 
             {
                 MotionSweep *marker = arg1->sweep;
+                f32 launchRadius = 1.5f * g_frogKindMovementParams[arg1->modelKind].unk04;
 
                 marker->angle = dur;
-                marker->speed = CalcProjectileSpeed(1.5f * g_frogKindMovementParams[arg1->modelKind].unk04, dur, arg1->scale);
+                marker->speed = CalcProjectileSpeed(launchRadius, dur, arg1->scale);
                 marker->anchor = arg1->unkF8;
                 marker->origin = arg0->pos;
                 marker->sideAccel = 0.0f;
@@ -4470,7 +4471,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
 /**
  * @note Address: 0x80014928
  * @note Size: 0x8C0
- * @note Match: 98.18% (fuzzy)
+ * @note Match: 99.00% (fuzzy)
  *
  * The movement state of an actor sliding down a slope (movement kind 27), a
  * sibling of UpdateGroundLedgeProbeMovementState. Each frame it advances the
@@ -4497,7 +4498,8 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 
     AdvanceAnimTimerAndEvaluate(arg0, dt);
 
-    step = 2.0f * dt;
+    damp = 2.0f * dt;
+    step = damp;
     ScaleAddVec(&pos, &arg1->moveVelocity, step, &arg0->pos);
     ScaleAddVec(&arg1->moveVelocity, &arg1->moveAccel, step, &arg1->moveVelocity);
     damp = 0.1f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
