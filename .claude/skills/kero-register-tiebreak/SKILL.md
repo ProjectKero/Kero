@@ -305,12 +305,16 @@ reference `extern const <type> <name>;`.
   (`static inline s32 *Alloc(s32 n) { return GameHeapAlloc(n); }`) can fix
   an r30/r31 tie across sibling functions. Match the wrapper's return type
   to the destination local's type, or an extra `mr` appears.
-- **`asm` functions are emitted in definition order; deferred C functions
-  come after them.** If a unit's C function must sit ahead of its `asm`
-  siblings, or its asm blocks show register reuse a compiler would not
-  pick (an `andi.` into a dead pointer register), it was a whole `asm`
-  function: transcribe it with `nofralloc` like the siblings
-  (SinCosPoly).
+- **Emission order within a unit (verified on a test file): `asm`
+  functions first, in definition order; then deferred C functions, in
+  reverse definition order.** A C function can never land ahead of an
+  `asm` sibling in the same unit. `nofralloc` is rejected inside a C
+  function's asm block, and without it MWCC adds its own frame, so a
+  frameless body (`stwu` mid-function) must be a real `asm` function. A
+  C function sitting between `asm` functions in `.text` (Atan2Poly) means
+  a unit boundary. SinCosPoly is transcribed as `asm`; a C version in its
+  own unit would produce the same bytes, and nothing yet tells the two
+  apart.
 - **`offsetof` is a last resort**, only once disasm proves the walking
   pointer starts at the struct's own base, for a loop over consecutive
   same-typed fields where retail adds the offset in every load:
