@@ -4641,7 +4641,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 98.48% (fuzzy)
+ * @note Match: 98.65% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -4846,7 +4846,9 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
             f32 ax = arg1->moveAccel.x;
             f32 az = arg1->walkRequest;
 
-            if ((az * az + ax * ax < 1e-07f && velSq < 0.01f) ||
+            az *= az;
+            az += ax * ax;
+            if ((az < 1e-07f && velSq < 0.01f) ||
                 ((s8) (u8) arg1->markerSfx == 0x7F)) {
                 AbandonGroundMovement(arg0, arg1);
             }

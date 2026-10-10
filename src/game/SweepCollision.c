@@ -2468,7 +2468,7 @@ static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b
 /**
  * @note Address: 0x800B3F90
  * @note Size: 0x558
- * @note Match: 97.13% (fuzzy)
+ * @note Match: 97.16% (fuzzy)
  *
  * Tests a vertical probe at `pos` against `node` by its shape (the low two
  * flag bits): the probe is a segment from `pos.y + threshold` down to
@@ -2518,7 +2518,9 @@ s32 TestVerticalProbeVsActor(Actor *node, Actor *self, Vec *pos, Vec *out, f32 t
             f32 x = out->x;
             f32 z = out->z;
 
-            hit = z * z + x * x < radius * radius;
+            x *= x;
+            x += z * z;
+            hit = x < radius * radius;
         }
         break;
     case 2:

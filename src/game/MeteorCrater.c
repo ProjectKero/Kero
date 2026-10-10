@@ -132,6 +132,7 @@ s32 ClassifySlotHeight(Actor *ctx) {
 /**
  * @note Address: 0x80078114
  * @note Size: 0x4D0
+ * @note Match: 98.53% (fuzzy)
  *
  * Per-frame update of a Meteor Crater (code 0x2D). State 0 waits for the
  * level player, standing (frog state 6), to come within `radius` of `meteor`: event 0 runs,
@@ -162,7 +163,9 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
                 f32 dx = player->pos.x - center->pos.x;
                 f32 dz = player->pos.z - center->pos.z;
 
-                if (dz * dz + dx * dx < radius * radius) {
+                dx *= dx;
+                dx += dz * dz;
+                if (dx < radius * radius) {
                     if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                         extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
                     }

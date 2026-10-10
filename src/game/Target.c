@@ -21,6 +21,7 @@ TargetBoxes g_targetBoxes[1];
 /**
  * @note Address: 0x80074548
  * @note Size: 0x2B4
+ * @note Match: 92.54% (fuzzy)
  *
  * State 0 of a Target: with the level's player on the ground (state
  * 6), not locked out and not flagged 0x80, finds the innermost ring or box of
@@ -50,7 +51,9 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
                     f32 dx = actor->pos.x - player->pos.x;
                     f32 dz = actor->pos.z - player->pos.z;
 
-                    if (!(dz * dz + dx * dx < rings->radiusSq[i])) {
+                    dx *= dx;
+                    dx += dz * dz;
+                    if (!(dx < rings->radiusSq[i])) {
                         break;
                     }
                     found = i;

@@ -313,7 +313,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 96.54% (fuzzy)
+ * @note Match: 96.61% (fuzzy)
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front
@@ -380,13 +380,15 @@ void TickSalamander(Scene *scene, Actor *actor) {
                 near = FALSE;
             } else {
                 Vec ahead;
-                f32 dx;
                 f32 dz;
+                f32 dx;
                 u8 pose;
 
                 ScaleAddVec(&ahead, &state->owner->rot[2], 1.2f, &state->owner->pos);
-                dz = player->pos.z - ahead.z;
-                dx = player->pos.x - ahead.x;
+                dz = player->pos.z;
+                dz -= ahead.z;
+                dx = player->pos.x;
+                dx -= ahead.x;
                 if (dz * dz + dx * dx < 1.44f && ((pose = ((RenderSlotExtraData *) player->extraData)->pose) == 0x13 || pose == 0x11)) {
                     near = TRUE;
                 } else {
@@ -440,10 +442,14 @@ void TickSalamander(Scene *scene, Actor *actor) {
         f32 dx;
         f32 dz;
 
-        dx = state->target.x - body->pos.x;
-        dz = state->target.z - body->pos.z;
+        dx = state->target.x;
+        dx -= body->pos.x;
+        dz = state->target.z;
+        dz -= body->pos.z;
         bodyExtra = body->extraData;
-        if (dz * dz + dx * dx <= 2.4837759f) {
+        dz *= dz;
+        dz += dx * dx;
+        if (dz <= 2.4837759f) {
             bodyExtra->pendingAnim = 4;
         }
         ComputeNormalizedDelta(&dir, &body->pos, &state->target);
