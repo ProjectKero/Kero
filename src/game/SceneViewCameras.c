@@ -325,6 +325,7 @@ void UpdateSceneViewChaseTarget(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x800BE17C
  * @note Size: 0x21C
+ * @note Match: 100% (fuzzy)
  *
  * Camera mode 5 of the scene view (entry 5 of the status table): a camera
  * that keeps its eye still and turns to follow an actor. The goal is the
@@ -334,10 +335,6 @@ void UpdateSceneViewChaseTarget(SceneView *view, f32 dt) {
  * to it, then scaling by the distance; only x and z are moved). The look
  * target then eases toward the goal at 5 units per second and the camera is
  * re-aimed at it, with the Y axis up.
- *
- * NonMatching: retail computes the first direction with paired-single
- * loads (single-element for the eye, hence the y quirk); the scalar
- * version here is behaviorally the same but compiles larger.
  */
 void UpdateFollowSceneViewCamera(SceneView *view, f32 dt) {
     Actor *follow = view->followTarget;
@@ -347,16 +344,13 @@ void UpdateFollowSceneViewCamera(SceneView *view, f32 dt) {
     Vec axis;
 
     if (follow != NULL) {
-        f32 dist;
-        f32 speed;
         f32 step;
+        f32 dist;
 
         AddVec(&goal, &follow->pos, &view->targetOffset);
-        /* Retail loads the eye's x and z as single elements, so the y
-         * component is measured from 1.0, not from the eye's height. */
-        dir.x = goal.x - view->camera.eye.x;
-        dir.y = goal.y - 1.0f;
-        dir.z = goal.z - view->camera.eye.z;
+        /* The eye's y is not loaded, so dir.y is measured from 1.0, not
+         * from the eye's height. */
+        SubVecSingleXZ(&dir, &goal, &view->camera.eye);
         dist = NormalizeVec3(&dir);
         if (DotVec(&dir, &g_unitAxes[2]) < 0.9659258f) {
             CrossVec(&dir, &g_unitAxes[2], &axis);
@@ -368,8 +362,8 @@ void UpdateFollowSceneViewCamera(SceneView *view, f32 dt) {
             goal.z = axis.z + view->camera.eye.z;
         }
         SubVec(&dir, &goal, &view->lookTarget);
-        speed = kSceneViewCatchUpRate * NormalizeVec3(&dir);
-        step = speed * dt;
+        dist = kSceneViewCatchUpRate * NormalizeVec3(&dir);
+        step = dist * dt;
         ScaleAddVec(&view->lookTarget, &dir, step, &view->lookTarget);
         SetSceneCameraLookAt(&view->camera, &view->camera.eye, &view->lookTarget, &g_unitAxes[1]);
     }

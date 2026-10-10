@@ -275,6 +275,32 @@ PSVEC_INLINE void SubVecXZ(register Vec *dst, register Vec *a, register Vec *b) 
 #endif
 }
 
+/* dst = a - {b.x, 1.0, b.z}: b's x and z are single-element loads, which
+ * fill y with 1.0, so dst.y is a.y - 1.0. */
+PSVEC_INLINE void SubVecSingleXZ(register Vec *dst, register Vec *a, register Vec *b) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 axy;
+    register f32 az;
+    register f32 bx;
+    register f32 bz;
+
+    asm {
+        psq_l  axy, 0(a), 0, 0
+        psq_l  bx, 0(b), 1, 0
+        psq_l  az, 8(a), 1, 0
+        psq_l  bz, 8(b), 1, 0
+        ps_sub axy, axy, bx
+        ps_sub az, az, bz
+        psq_st axy, 0(dst), 0, 0
+        psq_st az, 8(dst), 1, 0
+    }
+#else // clang-format on
+    dst->x = a->x - b->x;
+    dst->y = a->y - 1.0f;
+    dst->z = a->z - b->z;
+#endif
+}
+
 /* dst = (a + b) * 0.5; `bxy` is reused for the 0.5, as retail's register is */
 PSVEC_INLINE void MidpointVec(register Vec *dst, register Vec *a, register Vec *b) {
 #ifdef __MWERKS__ // clang-format off
