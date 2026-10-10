@@ -14,7 +14,7 @@
  * AllocTask (see UpdateParticleEmitter for the usual one). */
 s32 UpdateParticleBoxEmitter(void *task, f32 dt);
 
-void DrawParticleQuads(SceneView *view, Actor *node, void *item);
+void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item);
 
 /* The emitter tick of a QuadParticleTask (see AllocTask). */
 s32 UpdateQuadParticleEmitter(void *task, f32 dt);

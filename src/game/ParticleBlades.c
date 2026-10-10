@@ -165,7 +165,7 @@ ParticleItemDrawFn g_particleItemDrawFns[20] = {
     DrawParticleColorQuads,
     DrawParticleTexturedQuads,
     DrawParticleTaskQuads,
-    DrawParticleQuads,
+    (ParticleItemDrawFn) DrawParticleQuads,
     DrawParticleBillboards,
     DrawWavePool,
     DrawParticleSpinQuads

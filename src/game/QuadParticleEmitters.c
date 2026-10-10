@@ -630,7 +630,7 @@ s32 UpdateQuadParticleEmitter(void *arg0, f32 dt) {
 /**
  * @note Address: 0x8003851C
  * @note Size: 0x3F4
- * @note Match: 97.45% (fuzzy)
+ * @note Match: 98.79% (fuzzy)
  *
  * Draw callback of a QuadParticleTask: every live particle is a quad facing
  * the camera, `size` either side of its position (turned by `angle` when that
@@ -640,22 +640,25 @@ s32 UpdateQuadParticleEmitter(void *arg0, f32 dt) {
  * the node's space when `flags` has bit 0x20. Fog is put back afterwards
  * if SetMessageBlendState had switched it off.
  *
- * NonMatching: register numbering, and where the zero constant is loaded.
+ * `item` is typed (retail's prologue saves one register fewer than with a
+ * `void *` cast at each use), so the draw-function table casts it.
+ *
+ * NonMatching: register numbering in the size branch and the colour bytes.
  */
-void DrawParticleQuads(SceneView *view, Actor *node, void *item) {
+void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
     AlignedMtx44 cameraMtx;
     AlignedMtx44 worldMtx;
     f32 in[4][3];
     f32 out[4][3];
+    s32 i;
     u32 packed;
     s32 fogWasOn;
     QuadParticle *p;
-    s32 i;
 
-    if (((QuadParticleTask *) item)->liveCount > 0) {
+    if (item->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
         fogWasOn = SetMessageBlendState(item);
-        if (((QuadParticleTask *) item)->flags & 0x20) {
+        if (item->flags & 0x20) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -663,13 +666,13 @@ void DrawParticleQuads(SceneView *view, Actor *node, void *item) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
-        if (((QuadParticleTask *) item)->table != 3) {
+        if (item->table != 3) {
             GXSetArray(GX_VA_TEX0, g_quadParticleFullUvs, 4);
         } else {
             GXSetArray(GX_VA_TEX0, g_quadParticleCellUvs, 4);
         }
-        p = ((QuadParticleTask *) item)->particles;
-        for (i = 0; i < ((QuadParticleTask *) item)->count; i++, p++) {
+        p = item->particles;
+        for (i = 0; i < item->count; i++, p++) {
             if (p->age >= 0.0f) {
                 u8 *c = (u8 *) &packed;
 
@@ -711,16 +714,16 @@ void DrawParticleQuads(SceneView *view, Actor *node, void *item) {
                     in[3][1] = -s;
                     in[3][2] = 0.0f;
                 }
-                if (((QuadParticleTask *) item)->flags & 0x20) {
-                    if (((QuadParticleTask *) item)->drawFlags & 2) {
-                        TransformPoint(&cameraMtx.m[3][0], &((QuadParticleTask *) item)->pos, worldMtx.m);
+                if (item->flags & 0x20) {
+                    if (item->drawFlags & 2) {
+                        TransformPoint(&cameraMtx.m[3][0], &item->pos, worldMtx.m);
                     } else {
                         TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
                     }
-                } else if (((QuadParticleTask *) item)->drawFlags & 2) {
-                    cameraMtx.m[3][0] = ((QuadParticleTask *) item)->pos.x;
-                    cameraMtx.m[3][1] = ((QuadParticleTask *) item)->pos.y;
-                    cameraMtx.m[3][2] = ((QuadParticleTask *) item)->pos.z;
+                } else if (item->drawFlags & 2) {
+                    cameraMtx.m[3][0] = item->pos.x;
+                    cameraMtx.m[3][1] = item->pos.y;
+                    cameraMtx.m[3][2] = item->pos.z;
                 } else {
                     cameraMtx.m[3][0] = p->pos.x;
                     cameraMtx.m[3][1] = p->pos.y;
