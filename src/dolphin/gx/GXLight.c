@@ -345,7 +345,19 @@ static inline void PushLight(const register GXLightObj* lt_obj, register void* d
 		psq_st  pz_dx, 0(dest), 0, 0
 		psq_st  dy_dz, 0(dest), 0, 0
 	}
-#endif  // clang-format on
+#else  // clang-format on
+    volatile u32* fifo = dest;
+    const u32* words = (const u32*) lt_obj;
+    int i;
+
+    *fifo = 0;
+    *fifo = 0;
+    *fifo = 0;
+    *fifo = words[3];
+    for (i = 4; i < 16; i++) {
+        *fifo = words[i];
+    }
+#endif
 }
 
 void GXLoadLightObjImm(const GXLightObj* lt_obj, GXLightID light) {

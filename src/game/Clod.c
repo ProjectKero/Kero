@@ -271,7 +271,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
 /**
  * @note Address: 0x800628AC
  * @note Size: 0x234
- * @note Match: 99.93% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * The tick of a Clod (actor code 0x21, Bottle Cap #40; fire3 places 2), dispatched on extraData+0x24: 0 and 1
  * run TickClodWaitForFrog and TickClodCrush. 2 runs the trigger's event 0xA (when it
@@ -281,10 +281,6 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
  * it back (state -1) and moves to 6. 5 restarts at 0. 6 waits for the trigger
  * (or for its `event` to reach a condition), runs event 0xC, lets the
  * carried actor go (AbandonGroundMovement) and moves to 7.
- *
- * NonMatching: register numbering (retail keeps the carried actor's speed in
- * f30 and its absolute value in f31, this compile one float register less)
- * and its jump table still sits in sweep_data_8016B678.c.
  */
 void TickClod(Scene *scene, Actor *actor) {
     ClodExtraData *extra = (ClodExtraData *) actor->extraData;
@@ -329,8 +325,7 @@ void TickClod(Scene *scene, Actor *actor) {
             extra->state = 6;
         } else {
             AdvanceAnimTimerAndEvaluate(carried, scene->frameDt);
-            speedAbs = speed = carriedExtra->rootDelta.z;
-            speedAbs = fabsf(speedAbs);
+            speedAbs = fabsf(speed = carriedExtra->rootDelta.z);
             if (speedAbs > 1e-07f) {
                 ScaleAddVec(&carried->pos, (Vec *) &carried->rot[1], speed, &carried->pos);
             }

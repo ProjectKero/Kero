@@ -11,7 +11,9 @@
 inline f32 fabsf(register f32 x) {
 #ifdef __MWERKS__ // clang-format off
     asm { ps_abs x, x }
-#endif // clang-format on
+#else // clang-format on
+    x = __builtin_fabsf(x);
+#endif
     return x;
 }
 

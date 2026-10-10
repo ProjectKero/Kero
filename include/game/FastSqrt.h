@@ -30,7 +30,9 @@ static inline f32 FastSqrt(register f32 x) {
         fmuls     sq, sq, est
         fmuls     sq, sq, x
     }
-#endif // clang-format on
+#else // clang-format on
+    sq = __builtin_sqrtf(x);
+#endif
     return sq;
 }
 
@@ -58,7 +60,9 @@ static inline f32 FastInvSqrt(register f32 x) {
         fnmsubs   sq, sq, x, coeffs
         fmuls     sq, sq, est
     }
-#endif // clang-format on
+#else // clang-format on
+    sq = 1.0f / __builtin_sqrtf(x);
+#endif
     return sq;
 }
 
