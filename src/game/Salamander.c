@@ -245,7 +245,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
 /**
  * @note Address: 0x8008D69C
  * @note Size: 0x218
- * @note Match: 98.58% (fuzzy)
+ * @note Match: 99.74% (fuzzy)
  *
  * State 6 of ACTOR_CODE_SALAMANDER, the creature putting the player down: keeps the
  * creature's state flag 0x40000000 set; once the creature sets 0x80000000,
@@ -266,6 +266,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
     Actor *player;
     Actor *partner;
     MotionSweep *part;
+    LevelData *level;
 
     ownerExtra->flags |= 0x40000000;
     if (ownerExtra->flags & 0x80000000) {
@@ -288,12 +289,13 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
         child->rot[0] = state->owner->rot[0];
         child->rot[1] = state->owner->rot[1];
         child->rot[2] = state->owner->rot[2];
-        player = g_levelData->player;
-        partner = g_levelData->itemIcon;
+        level = g_levelData;
+        player = level->player;
+        partner = level->itemIcon;
         if (player != NULL) {
             player->flags &= ~ACTOR_FLAG_HIDDEN;
         }
-        if (g_levelData->activeItem != -1) {
+        if (level->activeItem != -1) {
             partner->flags &= ~ACTOR_FLAG_HIDDEN;
         }
         ResetWalkerForLaunch(child, 0, 3.0f, -0.43633232f);
