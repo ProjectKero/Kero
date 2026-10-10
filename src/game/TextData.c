@@ -634,3 +634,6 @@ LzAsset g_textStringIndexBlob = {
     0x65,0x5A,0x00,0x00,0x00,0x00,
     },
 };
+
+__declspec(section ".sdata") s32 g_textStringBlobSize = 34988;
+__declspec(section ".sdata") s32 g_textStringIndexBlobSize = 9656;

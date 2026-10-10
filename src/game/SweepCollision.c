@@ -56,15 +56,9 @@ static const f32 kCollisionQueryPad = 1.5f;
 /* The skinned vertices BlendVertexSkinningWeights writes. */
 Vec g_skinnedVertices[0x100];
 
-extern u8 g_planeAxisPairs[8]; /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c's own comment */
-
-/* per-dominant-axis "other two axes" index table, real bytes confirmed via
- * disasm of .sdata @ 0x8029BDB8: {2,1}, {0,2}, {1,0}, plus 2 trailing pad
- * bytes (size 0x8, only 6 bytes used). Index [axis][0]/[1] give the two
- * axes to project onto once `axis` (the dominant/largest-magnitude
- * component of the face normal) is dropped - standard technique for a 2D
- * point-in-polygon test on an arbitrarily-oriented 3D face. */
-extern u8 g_planeAxisPairs[8];
+/* Per dominant axis of a face normal, the other two axes: [axis][0] and
+ * [axis][1] are the axes a face test projects onto once `axis` is dropped. */
+u8 g_planeAxisPairs[6] = {2, 1, 0, 2, 1, 0};
 
 /* A face vertex projected onto the two axes a face test keeps once the
  * normal's dominant axis is dropped: `b` is the first of the pair, `a` the
@@ -73,10 +67,6 @@ typedef struct AxisPair {
     f32 b;
     f32 a;
 } AxisPair;
-
-/* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c
- * for the confirmed real bytes/layout, reused identically here. */
-extern u8 g_planeAxisPairs[8];
 
 /* the 12 edges of a cube, indexing the 8 transformed corners below */
 typedef struct {

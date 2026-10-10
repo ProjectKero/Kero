@@ -854,6 +854,7 @@ game/ChampionIntro.c:
 
 game/TextData.c:
 	.data       start:0x801733B0 end:0x8017E218
+	.sdata      start:0x8029BDA8 end:0x8029BDB0
 
 game/WorkerThread.c:
 	.text       start:0x800A0B44 end:0x800A0CBC
@@ -919,6 +920,7 @@ game/Octree.c:
 
 game/DrawShapePrimitive.c:
 	.text       start:0x800AA830 end:0x800AB218
+	.sdata      start:0x8029BDB0 end:0x8029BDB8
 
 game/DrawEmptyParticleItem.c:
 	.text       start:0x800AB218 end:0x800AB21C
@@ -1001,6 +1003,7 @@ game/SweepCollision.c:
 	.text       start:0x800B27CC end:0x800B7C14
 	.data       start:0x8024FDA0 end:0x8024FED0
 	.bss        start:0x80268D40 end:0x80269940
+	.sdata      start:0x8029BDB8 end:0x8029BDBE
 	.sdata2     start:0x8029ED58 end:0x8029ED90
 
 game/GetActorWorldBounds.c:
@@ -1033,6 +1036,7 @@ game/DrawPadTriggerPopupNone.c:
 game/PadTriggerPopup.c:
 	.text       start:0x800BB8B8 end:0x800BCB44
 	.data       start:0x802500B0 end:0x802500C0
+	.sdata      start:0x8029BDC0 end:0x8029BDC8
 	.sbss       start:0x8029C190 end:0x8029C198
 	.sdata2     start:0x8029EDE0 end:0x8029EE00
 

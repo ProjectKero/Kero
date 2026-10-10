@@ -20,8 +20,6 @@ RingBuffer *g_fontAtlasData;
 /* Real DVD-asset handles: real address+size confirmed via disasm (see this
  * file's own top comment below). */
 extern u8 g_textStringBlob[];
-extern s32 g_textStringBlobSize;
-extern s32 g_textStringIndexBlobSize;
 
 /* Real storage: game/DolphinRuntimeState.c (not exposed via a header - same
  * local-extern convention game/Message.c itself already uses for these). */

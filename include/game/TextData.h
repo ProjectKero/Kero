@@ -13,4 +13,8 @@ typedef struct {
 
 extern LzAsset g_textStringIndexBlob;
 
+/* The compressed sizes of g_textStringBlob and g_textStringIndexBlob. */
+extern s32 g_textStringBlobSize;
+extern s32 g_textStringIndexBlobSize;
+
 #endif
