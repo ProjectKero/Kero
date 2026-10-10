@@ -1712,7 +1712,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 96.53% (fuzzy)
+ * @note Match: 96.43% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
@@ -1745,10 +1745,10 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
         MotionSweep *track = arg1->sweep;
         IndexedElementArray *trackDesc = track->path;
         u16 cursor = track->pathCursor;
-        u32 count = trackDesc->count;
+        s32 count = trackDesc->count;
         Vec *nodeArr = (Vec *) trackDesc->data;
 
-        if ((s32) cursor >= count) {
+        if (cursor >= count) {
             atEnd = 1;
             node = nodeArr + (count - 1);
         } else {
