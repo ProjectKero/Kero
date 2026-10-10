@@ -425,14 +425,6 @@ void UpdateWalkerPose(Actor *actor, RenderSlotExtraData *extra, f32 delta) {
     }
 }
 
-/* 0.0f, 1.0f and 0.5f, pooled by the rest of this TU (its .sdata2
- * starts at 0x8029CA80 with the unlanded code around 0x80010238 and
- * 0x8001071C); they become literals once that lands.
- *
- * NonMatching: the code matches, but on its own this unit's .sdata2
- * starts 8-aligned, so the int-to-float conversion constant can't sit at
- * retail's 0x8029CAC0 until the whole TU owns 0x8029CA80 onward. */
-
 /**
  * @note Address: 0x800104E8
  * @note Size: 0x1A8
