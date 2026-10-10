@@ -30,7 +30,7 @@
 /**
  * @note Address: 0x8006E440
  * @note Size: 0x4BC
- * @note Match: 95.78% (fuzzy)
+ * @note Match: 98.67% (fuzzy)
  *
  * Sets up a CatalogDisplay for one screen layout (`mode`, 0-4):
  * 1) Resets the scene's fourth view to an eye at (0, 0.5, -1.4) with an
@@ -54,10 +54,11 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
     Vec unitScale = {1.0f, 1.0f, 1.0f};
     AlignedMtx44 rotate;
     s32 i;
+    CatalogEntry *entry;
 
     view = &g_scene->views[3];
-    SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
     view->status = 0;
+    SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
     view->camera.right.x = 1.0f;
     view->camera.right.y = 0.0f;
     view->camera.right.z = 0.0f;
@@ -69,8 +70,7 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
     view->camera.forward.z = 1.0f;
     RotYXZToMtx44(rotate.m, -0.5f, PI_F, 0.0f);
 
-    for (i = 0; i < 15; i++) {
-        CatalogEntry *entry = &catalog->frogs[i];
+    for (i = 0, entry = catalog->frogs; i < 15; i++, entry++) {
 
         switch (mode) {
         case 0:
@@ -99,8 +99,7 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
     g_fontBindingDesc.item.unk8 = GetFontAtlas(0)->fontTexIndex;
     catalog->fontTexSlot = AppendTextureCacheEntryIndex(g_renderState.texBindingCache, &g_fontBindingDesc);
 
-    for (i = 0; i < 20; i++) {
-        CatalogEntry *entry = &catalog->items[i];
+    for (i = 0, entry = catalog->items; i < 20; i++, entry++) {
         Actor *handle = g_actorTable[0x12b + i];
 
         if (handle != 0) {
