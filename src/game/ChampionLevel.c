@@ -2250,7 +2250,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80009664
  * @note Size: 0x8C0
- * @note Match: 98.81% (fuzzy)
+ * @note Match: 99.24% (fuzzy)
  *
  * Champion mode's per-frame aim input, called by UpdateChampionAimPhase
  * with the player's pad and the scene view. The active
@@ -2271,9 +2271,9 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * retail, the scheduling around the stick reads does not yet.
  */
 void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
-    f32 pitchDelta = 0.0f;
-    f32 turnDelta = pitchDelta;
-    f32 powerDelta = turnDelta;
+    f32 pitchDelta;
+    f32 turnDelta;
+    f32 powerDelta;
     BOOL changed = FALSE;
     LevelData *level = ctx_;
     u32 held;
@@ -2281,6 +2281,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
     Vec stick;
     f32 tilt;
 
+    powerDelta = turnDelta = pitchDelta = 0.0f;
     view->unk2F1 &= ~2;
     held = pad->held;
     buttons = held & 0xFF0FFFFF;
