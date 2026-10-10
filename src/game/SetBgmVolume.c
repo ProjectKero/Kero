@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SetBgmVolume.h"
-#include "game/FadeMasterVolume.h"
+#include "game/SetSeVolume.h"
 #include "game/SoundSystem.h"
 
 /**

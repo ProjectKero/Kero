@@ -85,7 +85,6 @@ const Color4f kSaveSlotSelectFadeOutColorStart = {0.0f, 0.0f, 0.0f, 0.0f};
 const Color4f kSaveSlotSelectFadeOutColorEnd = {0.0f, 0.0f, 0.0f, 1.0f};
 
 
-extern FontAtlasContext *g_activeFontAtlas;
 
 
 /* The phase handlers, indexed by SaveSlotSelectState.phase

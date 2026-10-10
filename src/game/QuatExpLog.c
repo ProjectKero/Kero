@@ -6,6 +6,7 @@
 #include "game/MathConstants.h"
 #include "game/QuatExpLog.h"
 #include "game/SharedConstants.h"
+#include "game/Mtx44Identity.h"
 #include "game/BlizzardMonster.h"
 
 /**

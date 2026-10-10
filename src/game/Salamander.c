@@ -37,7 +37,9 @@
 #include "game/SteerHeading.h"
 #include "game/ActorTreeOps.h"
 
-extern u16 kRiderAttachPoints[2];
+/* The attach points a held rider is carried between. */
+u16 kRiderAttachPoints[2] = {0, 1};
+f32 kSteerRate = 5.0f;
 
 static void HoldRider(Scene *scene, Actor *actor, SalamanderExtraData *state, Actor *rider);
 static BOOL HasRootMotion(RenderSlotExtraData *extra);

@@ -6,6 +6,9 @@
 #include <dolphin/mtx.h>
 #include "game/Scene.h"
 
+/* The rate SteerHeadingToward turns a heading at, per unit of difference. */
+extern f32 kSteerRate;
+
 void TickWaterSplash(Scene *scene, Actor *actor);
 void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset);
 void AppendWaterSplashFrame(s32 splash, s32 frame, s32 duration, s32 color);

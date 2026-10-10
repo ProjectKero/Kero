@@ -65,4 +65,7 @@ void UpdateSceneViewOverhead(SceneView *view, f32 dt);
  * distance and pitch, easing toward them. */
 void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt);
 
+/* How fast a camera's look target catches up with its goal, per second. */
+extern f32 kSceneViewCatchUpRate;
+
 #endif

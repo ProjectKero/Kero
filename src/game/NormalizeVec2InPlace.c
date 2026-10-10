@@ -3,13 +3,8 @@
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 
-
-
-extern const f32 kNormalizeVec2Epsilon; /* real .sdata2 constant, size 0x8 - a per-use-case
-                          * "too small to normalize" threshold, distinct
-                          * from kNormalizeEpsilon (a different .sdata2
-                          * address) despite the identical compare/branch
-                          * shape. */
+/* Below this length a vector is too small to normalize. */
+const f32 kNormalizeVec2Epsilon = 1e-7f;
 
 #if defined(__MWERKS__)
 #define ASM asm

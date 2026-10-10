@@ -13,6 +13,7 @@ Sections:
 
 game/DolphinRuntimeState.c:
 	.bss        start:0x802624E0 end:0x802634D8
+	.sbss       start:0x8029C020 end:0x8029C034
 
 game/FormatLangSuffixedFilename.c:
 	.text       start:0x800056C0 end:0x80005724
@@ -36,6 +37,7 @@ game/ChampionLevel.c:
 game/ChampionDraw.c:
 	.text       start:0x8000D4C4 end:0x800104E8
 	.data       start:0x80164988 end:0x80166450
+	.sdata      start:0x8029BC40 end:0x8029BC48
 	.sdata2     start:0x8029C9A8 end:0x8029CA80
 
 game/UnitAxes.c:
@@ -83,6 +85,7 @@ game/AssetTables.c:
 game/KeroNatives.c:
 	.text       start:0x80025B60 end:0x8002A358
 	.data       start:0x80167C90 end:0x80167D18
+	.sdata      start:0x8029BC80 end:0x8029BC88
 	.sdata2     start:0x8029CF98 end:0x8029CFD8
 
 game/GimmickNatives.c:
@@ -184,6 +187,7 @@ game/RenderSlotPose.c:
 game/DinoBird.c:
 	.text       start:0x8004838C end:0x8004A284
 	.data       start:0x801687D8 end:0x80168800
+	.sdata      start:0x8029BC88 end:0x8029BC90
 	.sdata2     start:0x8029D428 end:0x8029D470
 
 game/Unused0F.c:
@@ -552,6 +556,7 @@ game/Scorecard.c:
 	.data       start:0x8016C9B0 end:0x8016CCF0
 	.sbss       start:0x8029C0F0 end:0x8029C0F8
 	.sdata2     start:0x8029E140 end:0x8029E258
+	.sbss2      start:0x802A00C0 end:0x802A00C4
 
 game/SeedPreviewTransitionParams.c:
 	.text       start:0x800767B8 end:0x80076994
@@ -669,6 +674,7 @@ game/CompareLevelTransitionParamRecords.c:
 game/PickedActors.c:
 	.text       start:0x800851B8 end:0x800867B0
 	.bss        start:0x80264148 end:0x802641C0
+	.sdata      start:0x8029BD60 end:0x8029BD68
 	.sbss       start:0x8029C110 end:0x8029C138
 	.sdata2     start:0x8029E578 end:0x8029E5D8
 
@@ -737,11 +743,13 @@ game/DrawShapePrimitiveWithVerticesBlended.c:
 game/Salamander.c:
 	.text       start:0x8008C6C8 end:0x8008DE7C
 	.data       start:0x8016E1E0 end:0x8016E208
+	.sdata      start:0x8029BD68 end:0x8029BD70
 	.sdata2     start:0x8029E7A0 end:0x8029E7F8
 
 game/BottleCapTableJapanese.c:
 	.rodata     start:0x8014AA20 end:0x8014C7E0
 	.data       start:0x8016E208 end:0x8016E460
+	.sdata      start:0x8029BD70 end:0x8029BD74
 
 game/BuildSideBasisFromDirection.c:
 	.text       start:0x8008DE7C end:0x8008DF74
@@ -749,6 +757,7 @@ game/BuildSideBasisFromDirection.c:
 game/LaunchPad.c:
 	.text       start:0x8008DF74 end:0x8008EBAC
 	.data       start:0x8016E460 end:0x8016E480
+	.sdata      start:0x8029BD78 end:0x8029BD80
 	.sdata2     start:0x8029E7F8 end:0x8029E848
 
 game/BindElevatorFace.c:
@@ -777,6 +786,7 @@ game/AttractMode.c:
 	.text       start:0x80094BFC end:0x8009888C
 	.rodata     start:0x8014C810 end:0x8014C840
 	.data       start:0x8016E728 end:0x8016E850
+	.sdata      start:0x8029BD80 end:0x8029BD8C
 	.sbss       start:0x8029C158 end:0x8029C168
 	.sdata2     start:0x8029E9D8 end:0x8029EA90
 
@@ -809,6 +819,7 @@ game/IsInLocalRadius.c:
 
 game/SquareTarget.c:
 	.text       start:0x80099944 end:0x80099CA0
+	.sdata      start:0x8029BD98 end:0x8029BDA0
 	.sdata2     start:0x8029EAD8 end:0x8029EAF0
 
 game/DrawTiledScrollBackground.c:
@@ -843,6 +854,7 @@ game/ChampionIntro.c:
 
 game/TextData.c:
 	.data       start:0x801733B0 end:0x8017E218
+	.sdata      start:0x8029BDA8 end:0x8029BDB0
 
 game/WorkerThread.c:
 	.text       start:0x800A0B44 end:0x800A0CBC
@@ -908,6 +920,7 @@ game/Octree.c:
 
 game/DrawShapePrimitive.c:
 	.text       start:0x800AA830 end:0x800AB218
+	.sdata      start:0x8029BDB0 end:0x8029BDB8
 
 game/DrawEmptyParticleItem.c:
 	.text       start:0x800AB218 end:0x800AB21C
@@ -990,6 +1003,8 @@ game/SweepCollision.c:
 	.text       start:0x800B27CC end:0x800B7C14
 	.data       start:0x8024FDA0 end:0x8024FED0
 	.bss        start:0x80268D40 end:0x80269940
+	.sdata      start:0x8029BDB8 end:0x8029BDBE
+	.sdata2     start:0x8029ED58 end:0x8029ED90
 
 game/GetActorWorldBounds.c:
 	.text       start:0x800B7C14 end:0x800B7C90
@@ -1021,13 +1036,15 @@ game/DrawPadTriggerPopupNone.c:
 game/PadTriggerPopup.c:
 	.text       start:0x800BB8B8 end:0x800BCB44
 	.data       start:0x802500B0 end:0x802500C0
+	.sdata      start:0x8029BDC0 end:0x8029BDC8
 	.sbss       start:0x8029C190 end:0x8029C198
 	.sdata2     start:0x8029EDE0 end:0x8029EE00
 
 game/SceneViewCameras.c:
 	.text       start:0x800BCB44 end:0x800BEB88
 	.data       start:0x802500C0 end:0x80250130
-	.sdata2     start:0x8029EE00 end:0x8029EE70
+	.sdata      start:0x8029BDC8 end:0x8029BDCC
+	.sdata2     start:0x8029EE00 end:0x8029EE88
 
 game/UpdateSceneViewIdle.c:
 	.text       start:0x800BEB88 end:0x800BEB8C
@@ -1134,6 +1151,7 @@ game/StereoMonoModeThunk.c:
 
 game/SetSeVolume.c:
 	.text       start:0x800CC628 end:0x800CC658
+	.sdata      start:0x8029BDE8 end:0x8029BDEC
 
 game/SetBgmVolume.c:
 	.text       start:0x800CC658 end:0x800CC688
@@ -1239,6 +1257,7 @@ game/FrogRosterTableFrench.c:
 
 game/SetLanguageStringTables.c:
 	.text       start:0x800CE0F0 end:0x800CE25C
+	.sdata      start:0x8029BDF0 end:0x8029BDF4
 
 game/Message.c:
 	.text       start:0x800CE25C end:0x800CE7A8
@@ -2098,6 +2117,7 @@ game/ReleasePoolNode.c:
 
 game/SetPoolNodeReleaseHook.c:
 	.text       start:0x8012CB54 end:0x8012CB5C
+	.sbss       start:0x8029C868 end:0x8029C86C
 
 game/AllocActorSlot.c:
 	.text       start:0x8012CB5C end:0x8012CC30
@@ -2147,6 +2167,7 @@ game/DvdReadMode.c:
 
 game/StreamBuffer.c:
 	.text       start:0x8012E55C end:0x8012E70C
+	.sbss       start:0x8029C870 end:0x8029C878
 
 game/OpenAndReadDvdAudioStream.c:
 	.text       start:0x8012E70C end:0x8012E88C
@@ -2169,6 +2190,7 @@ game/OpenDvdAudioStream.c:
 game/GameSystem.c:
 	.text       start:0x8012ECC4 end:0x8012F170
 	.data       start:0x8025EC28 end:0x8025EC40
+	.sbss       start:0x8029C878 end:0x8029C880
 
 game/IndexedElementArray.c:
 	.text       start:0x8012F170 end:0x8012F68C
@@ -2205,6 +2227,7 @@ game/GetGlyphTableEntry.c:
 
 game/TextLayout.c:
 	.text       start:0x80137788 end:0x80137A50
+	.sbss       start:0x8029C890 end:0x8029C894
 	.sdata2     start:0x8029FE58 end:0x8029FE60
 
 game/LookupGlyphCell.c:
@@ -2349,6 +2372,7 @@ game/RotatePoint.c:
 
 game/Mtx44Identity.c:
 	.text       start:0x80140570 end:0x801405A4
+	.sbss       start:0x8029C898 end:0x8029C89C
 
 game/GetReflectionAngle.c:
 	.text       start:0x801405A4 end:0x801405CC
@@ -2376,6 +2400,7 @@ game/SinCosPoly.c:
 
 game/NormalizeVec2InPlace.c:
 	.text       start:0x80140AC8 end:0x80140B4C
+	.sdata2     start:0x802A0048 end:0x802A004C
 
 game/Vec3Math.c:
 	.text       start:0x80140B4C end:0x80141024

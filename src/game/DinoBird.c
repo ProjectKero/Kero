@@ -7,7 +7,7 @@
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/SceneCamera.h"
-#include "game/SceneViewConstants.h"
+#include "game/SceneViewCameras.h"
 #include "game/UnitAxes.h"
 #include "game/DinoBird.h"
 #include "game/Vec3Math.h"
@@ -41,9 +41,7 @@
 #include "game/ActorTreeOps.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
-
-
-
+u16 g_actorCode0DAttachPoints[3] = {0, 1, 2};
 
 
 typedef struct {

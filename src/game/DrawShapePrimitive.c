@@ -8,6 +8,9 @@
 #include "game/ShapeRecord.h"
 #include "game/Actor.h"
 #include "game/DrawPrimitiveStreams.h"
+#include "game/DepthSortedDrawList.h"
+
+ExtraDrawFn g_extraDrawFns[2] = {(ExtraDrawFn) DrawShapePrimitiveIndexed, (ExtraDrawFn) DrawShapePrimitiveIndexed};
 
 #pragma opt_common_subs off
 

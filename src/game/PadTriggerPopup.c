@@ -18,14 +18,17 @@
 #include "game/PlayUISound.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
+#include "game/DrawPadTriggerPopupNone.h"
 
 PadTriggerPopupManager *g_padTriggerPopupManager;
 
-extern FontAtlasContext *g_activeFontAtlas;
 
 /* The popup draw functions, indexed by a record's kind: DrawPadTriggerPopup and
  * DrawPadTriggerPopupNone. */
-extern void (*g_padTriggerPopupDrawFns[2])(PadTriggerPopupRecord *record, s32 texture, f32 openness);
+void (*g_padTriggerPopupDrawFns[2])(PadTriggerPopupRecord *record, s32 texture, f32 openness) = {
+    DrawPadTriggerPopup,
+    DrawPadTriggerPopupNone,
+};
 
 /* One row's frame quad, in `color`. */
 PadTriggerPopupFrame g_padTriggerPopupFrames[1] = {

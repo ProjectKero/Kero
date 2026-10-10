@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/dvd.h>
+#include "game/GameSystem.h"
 
 /* Wraps a DVDCommandBlock with ring-buffer bookkeeping; field roles are
  * understood from disasm (limit/writePos gate how much of the buffer has
@@ -32,6 +33,10 @@ typedef struct StreamBuffer {
 extern StreamBuffer g_streamBuffers[4];
 
 extern u8 g_streamBufferMask;
+
+/* Told of the DVD drive's state while a stream read waits on it
+ * (SetDvdStreamStatusCallback). */
+extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 
 s32 CancelStreamBufferRead(DVDCommandBlock *block);
 

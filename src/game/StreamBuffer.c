@@ -13,7 +13,9 @@
 #include "game/SeekStreamBufferSlot.h"
 #include "game/macros.h"
 
-extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
+/* Small data, defined last-first: MWCC emits it in reverse order. */
+DvdStreamStatusCallback g_dvdStreamStatusCallback;
+u8 g_streamBufferMask;
 
 /* TRUE 100% (raw_bytes_match: IDENTICAL). Landed via 3 stacked real fixes
  * on top of the 2026-09-04 DVDReadAsyncPrio 6th-arg/offset-reuse fix:

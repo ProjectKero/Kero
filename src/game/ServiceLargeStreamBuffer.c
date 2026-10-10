@@ -14,8 +14,6 @@
 #include "game/macros.h"
 #include "game/ServiceLargeStreamBuffer.h"
 
-extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
-
 /**
  * @note Address: 0x8012E88C
  * @note Size: 0x24C

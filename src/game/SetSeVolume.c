@@ -1,7 +1,8 @@
 #include <dolphin/types.h>
 #include "game/SetSeVolume.h"
-#include "game/FadeMasterVolume.h"
 #include "game/SoundSystem.h"
+
+s8 g_volumeLevels[4] = {0, 60, 100, 127};
 
 /**
  * @note Address: 0x800CC628

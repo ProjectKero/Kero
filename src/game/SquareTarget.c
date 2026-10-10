@@ -21,6 +21,8 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/TransformPoints.h"
 
+f32 g_squareTargetHeightRange = 0.5f;
+
 static inline BOOL SquareTargetInBox(f32 x, f32 z, f32 minX, f32 maxX, f32 minZ, f32 maxZ) {
     if (minX <= x && x < maxX && minZ <= z && z < maxZ) {
         return TRUE;

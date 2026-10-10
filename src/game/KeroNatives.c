@@ -109,8 +109,9 @@
 #include <float.h>
 #include "game/ActorMovement.h"
 
-
-extern s8 g_resultsListLanguageOffset[4];
+/* Per language, the results script's argument holding that language's
+ * message, counted back from the end of its arguments. */
+s8 g_resultsListLanguageOffset[5] = {-5, -4, -3, -2, -1};
 
 
 

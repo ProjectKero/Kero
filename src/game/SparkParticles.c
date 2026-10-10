@@ -77,10 +77,15 @@ u8 g_fadingParticleCurves[0x130] = {
     0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 };
 
+static void InitSparkleLightPool(SparkleLightPool *light, Actor *node);
+static void InitSparkleFlashPool(SparkleGlowPool *glow, Actor *node);
+static void InitSparkleGlowPool(SparkleGlowPool *glow, Actor *node);
+static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node);
+
 /**
  * @note Address: 0x80050788
  * @note Size: 0x378
- * @note Match: 99.48% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Builds the sparkle node: a type-5 actor whose four particle items (its
  * `particleTasks`) are pools allocated as tasks. The first is a light pool
@@ -90,129 +95,34 @@ u8 g_fadingParticleCurves[0x130] = {
  * drawn by PullSparkleGlowParticles and FadeSparkleBurstTail), ticked by TickSparkleFlash, TickSparkleGlow
  * and TickSparkleBurst; each gets its own set of start values. The node is
  * flagged (bit 0x40000 set, bits 0x20000040 cleared) and returned.
- *
- * NonMatching: not only numbering - retail counts the light pool's particles
- * in the register that already holds the zero stored to its flags, where this
- * compile loads a second zero (one instruction more).
  */
 Actor *SpawnSparkleNode(void) {
     Actor *node = (Actor *) AllocActor(5, 0, -1);
     SparkleLightPool *light;
     SparkleGlowPool *glow;
-    f32 (*particle)[0x50 / 4];
-    s32 i;
 
     if (node != NULL) {
         light = AllocTask(0x20, NULL, StepSparkPoolParticles, 0, 0x50);
         if (light != NULL) {
-            light->owner = (Actor *) node;
-            light->flags = 0;
-            light->unkA = 1;
-            light->kind = 7;
-            light->unk34 = 0;
-            light->unk38 = 1.0f;
-            light->unk3C = 0.5f;
-            light->unk40 = 0.2f;
-            light->unk44 = 0.1f;
-            light->unk48 = 1.0f;
-            light->unk50 = 0.4f;
-            light->unk54 = 0.4f;
-            light->unk58 = 0.8f;
-            light->unk5C = 0.6f;
-            light->unk60 = 0.8f;
-            light->unk64 = 0.8f;
-            light->unk68 = 0.8f;
-            light->unk6C = 0.1f;
-            particle = light->particleAge;
-            for (i = 0; i < light->count; i++, particle++) {
-                (*particle)[0] = -1.0f;
-            }
+            InitSparkleLightPool(light, node);
         }
         node->particleTasks[0] = (ParticleTask *) light;
 
         glow = AllocTask(0x80, NULL, TickSparkleFlash, 0, 0x70);
         if (glow != NULL) {
-            glow->owner = (Actor *) node;
-            glow->unk34 = 0x20;
-            glow->unk54 = 0.25f;
-            glow->unk58 = 0.1f;
-            glow->unk4C = 0.25f;
-            glow->unk50 = 25.0f;
-            glow->unk3C = 2.0f;
-            glow->unk40 = 0.1f;
-            glow->unk64 = 0.0f;
-            glow->unk5C = 0.0f;
-            glow->unk68 = 0.01f;
-            glow->unk70 = 0.025f;
-            glow->unkE0 = 0.06666667f;
-            glow->unkE4 = 0.21960784f;
-            glow->unkE8 = 1.0f;
-            glow->unkEC = 1.0f;
-            glow->unk100 = 1.0f;
-            glow->unk104 = 1.0f;
-            glow->unk108 = 1.0f;
-            glow->unk10C = 0.5f;
-            glow->unk78 = 0.7853982f;
-            glow->unkA = 0x1E;
-            glow->flags |= 0x44;
-            glow->kind = 0xC;
+            InitSparkleFlashPool(glow, node);
         }
         node->particleTasks[1] = (ParticleTask *) glow;
 
         glow = AllocTask(0x80, NULL, TickSparkleGlow, (s32) PullSparkleGlowParticles, 0x70);
         if (glow != NULL) {
-            glow->owner = (Actor *) node;
-            glow->unk34 = 0x20;
-            glow->unk54 = 0.5f;
-            glow->unk58 = 0.25f;
-            glow->unk4C = 0.5f;
-            glow->unk50 = 90.0f;
-            glow->unk3C = 0.0f;
-            glow->unk40 = 0.0f;
-            glow->unk5C = 0.0f;
-            glow->unk64 = 0.0f;
-            glow->unk68 = 0.5f;
-            glow->unk70 = 2.0f;
-            glow->unkE0 = 0.7137255f;
-            glow->unkE4 = 0.5764706f;
-            glow->unkE8 = 0.3882353f;
-            glow->unkEC = 0.1f;
-            glow->unk100 = 0.90588236f;
-            glow->unk104 = 0.827451f;
-            glow->unk108 = 0.627451f;
-            glow->unk10C = 0.0f;
-            glow->unk78 = 0.7853982f;
-            glow->unkA = 0xD;
-            glow->flags |= 0x44;
+            InitSparkleGlowPool(glow, node);
         }
         node->particleTasks[2] = (ParticleTask *) glow;
 
         glow = AllocTask(0x40, NULL, TickSparkleBurst, (s32) FadeSparkleBurstTail, 0x70);
         if (glow != NULL) {
-            glow->owner = (Actor *) node;
-            glow->unk34 = 8;
-            glow->unk54 = 0.5f;
-            glow->unk58 = 0.25f;
-            glow->unk4C = 0.5f;
-            glow->unk50 = 0.0f;
-            glow->unk3C = 0.0f;
-            glow->unk40 = 0.0f;
-            glow->unk5C = 0.0f;
-            glow->unk64 = -0.05f;
-            glow->unk68 = 0.05f;
-            glow->unk6C = 0.1f;
-            glow->unk70 = 0.5f;
-            glow->unkE0 = 0.78431374f;
-            glow->unkE4 = 0.3372549f;
-            glow->unkE8 = 0.0f;
-            glow->unkEC = 1.0f;
-            glow->unk100 = 0.78431374f;
-            glow->unk104 = 0.78431374f;
-            glow->unk108 = 0.78431374f;
-            glow->unk10C = 1.0f;
-            glow->unk78 = 0.5235988f;
-            glow->unkA = 0x1F;
-            glow->flags |= 0x44;
+            InitSparkleBurstPool(glow, node);
         }
         node->particleTasks[3] = (ParticleTask *) glow;
 
@@ -280,6 +190,35 @@ s32 StepSparkPoolParticles(void *task, f32 dt) {
         pool->liveCount += 1;
     }
     return 0;
+}
+
+/* Sets up the sparkle node's light pool: its start values and every particle unused. */
+static void InitSparkleLightPool(SparkleLightPool *light, Actor *node) {
+    f32 (*particle)[0x50 / 4];
+    s32 i;
+
+    light->owner = node;
+    light->flags = 0;
+    light->unkA = 1;
+    light->kind = 7;
+    light->unk34 = 0;
+    light->unk38 = 1.0f;
+    light->unk3C = 0.5f;
+    light->unk40 = 0.2f;
+    light->unk44 = 0.1f;
+    light->unk48 = 1.0f;
+    light->unk50 = 0.4f;
+    light->unk54 = 0.4f;
+    light->unk58 = 0.8f;
+    light->unk5C = 0.6f;
+    light->unk60 = 0.8f;
+    light->unk64 = 0.8f;
+    light->unk68 = 0.8f;
+    light->unk6C = 0.1f;
+    particle = light->particleAge;
+    for (i = 0; i < light->count; i++, particle++) {
+        (*particle)[0] = -1.0f;
+    }
 }
 
 /**
@@ -443,6 +382,34 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 1);
     }
+}
+
+/* Sets up the sparkle node's flash pool (TickSparkleFlash). */
+static void InitSparkleFlashPool(SparkleGlowPool *glow, Actor *node) {
+    glow->owner = node;
+    glow->unk34 = 0x20;
+    glow->unk54 = 0.25f;
+    glow->unk58 = 0.1f;
+    glow->unk4C = 0.25f;
+    glow->unk50 = 25.0f;
+    glow->unk3C = 2.0f;
+    glow->unk40 = 0.1f;
+    glow->unk64 = 0.0f;
+    glow->unk5C = 0.0f;
+    glow->unk68 = 0.01f;
+    glow->unk70 = 0.025f;
+    glow->unkE0 = 0.06666667f;
+    glow->unkE4 = 0.21960784f;
+    glow->unkE8 = 1.0f;
+    glow->unkEC = 1.0f;
+    glow->unk100 = 1.0f;
+    glow->unk104 = 1.0f;
+    glow->unk108 = 1.0f;
+    glow->unk10C = 0.5f;
+    glow->unk78 = 0.7853982f;
+    glow->unkA = 0x1E;
+    glow->flags |= 0x44;
+    glow->kind = 0xC;
 }
 
 /**
@@ -633,6 +600,33 @@ s32 StartSparkleFlash(Actor *actor) {
     }
 
     return 0;
+}
+
+/* Sets up the sparkle node's glow pool (TickSparkleGlow). */
+static void InitSparkleGlowPool(SparkleGlowPool *glow, Actor *node) {
+    glow->owner = node;
+    glow->unk34 = 0x20;
+    glow->unk54 = 0.5f;
+    glow->unk58 = 0.25f;
+    glow->unk4C = 0.5f;
+    glow->unk50 = 90.0f;
+    glow->unk3C = 0.0f;
+    glow->unk40 = 0.0f;
+    glow->unk5C = 0.0f;
+    glow->unk64 = 0.0f;
+    glow->unk68 = 0.5f;
+    glow->unk70 = 2.0f;
+    glow->unkE0 = 0.7137255f;
+    glow->unkE4 = 0.5764706f;
+    glow->unkE8 = 0.3882353f;
+    glow->unkEC = 0.1f;
+    glow->unk100 = 0.90588236f;
+    glow->unk104 = 0.827451f;
+    glow->unk108 = 0.627451f;
+    glow->unk10C = 0.0f;
+    glow->unk78 = 0.7853982f;
+    glow->unkA = 0xD;
+    glow->flags |= 0x44;
 }
 
 /**
@@ -897,6 +891,34 @@ s32 FadeSparkleBurstTail(void *self, void *data) {
         f->color[3] = (f->lifetime - f->age) / (0.2f * f->lifetime);
     }
     return 1;
+}
+
+/* Sets up the sparkle node's burst pool (TickSparkleBurst). */
+static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node) {
+    glow->owner = node;
+    glow->unk34 = 8;
+    glow->unk54 = 0.5f;
+    glow->unk58 = 0.25f;
+    glow->unk4C = 0.5f;
+    glow->unk50 = 0.0f;
+    glow->unk3C = 0.0f;
+    glow->unk40 = 0.0f;
+    glow->unk5C = 0.0f;
+    glow->unk64 = -0.05f;
+    glow->unk68 = 0.05f;
+    glow->unk6C = 0.1f;
+    glow->unk70 = 0.5f;
+    glow->unkE0 = 0.78431374f;
+    glow->unkE4 = 0.3372549f;
+    glow->unkE8 = 0.0f;
+    glow->unkEC = 1.0f;
+    glow->unk100 = 0.78431374f;
+    glow->unk104 = 0.78431374f;
+    glow->unk108 = 0.78431374f;
+    glow->unk10C = 1.0f;
+    glow->unk78 = 0.5235988f;
+    glow->unkA = 0x1F;
+    glow->flags |= 0x44;
 }
 
 /**

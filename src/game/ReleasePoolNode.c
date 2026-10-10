@@ -4,11 +4,8 @@
 #include "game/ActorPool.h"
 #include "game/SetActorPoolShapeTable.h"
 #include "doom/z_zone.h"
+#include "game/SetPoolNodeReleaseHook.h"
 
-/* Real size 0x8 (symbols.txt) despite holding a single function pointer -
- * same double-indirection-looking layout as g_poolNodeListHead, but here
- * only the pointer itself (not a second level of indirection) is read. */
-extern void (*g_poolNodeReleaseHook)(void *node);
 
 /**
  * @note Address: 0x8012CAB0

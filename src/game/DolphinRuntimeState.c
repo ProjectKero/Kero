@@ -42,6 +42,7 @@
 #include "game/PlaneOutcode.h"
 #include "game/SceneCamera.h"
 #include "game/WeightedRollTable.h"
+#include "game/GameSystem.h"
 
 /* The game's first block of uninitialized globals. Each later file's
  * globals are defined in that file. MWCC emits .bss in reverse declaration
@@ -57,3 +58,12 @@ LevelTransitionParams g_levelTransitionParams;
 WorldHubCourse g_generatedCourse;
 ScreenFadeOverlay g_screenFadeOverlay;
 FadeState g_fadeState;
+
+/* The first small uninitialized globals, also in reverse order: the current
+ * level, the main loop's pad, and the game-state machine's indices and flags. */
+LevelData *g_levelData;
+PadSlot *g_padStatus;
+s16 g_prevGameStateIndex;
+s16 g_nextGameStateIndex;
+s32 g_gameStateFlags;
+s16 g_gameStateIndex;

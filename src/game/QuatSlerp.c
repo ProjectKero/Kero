@@ -2,6 +2,7 @@
 #include "game/SinCosPoly.h"
 #include "game/QuatSlerp.h"
 #include "game/SharedConstants.h"
+#include "game/Mtx44Identity.h"
 #include "game/BlizzardMonster.h"
 #include "game/GetReflectionAngle.h"
 

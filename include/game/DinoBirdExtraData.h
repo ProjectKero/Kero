@@ -48,7 +48,7 @@ typedef struct DinoBirdExtraData {
     u8 pad24C[4];
 } DinoBirdExtraData;
 
-/* The attach point indices of the gadget's carrier (3 of them are used). */
-extern u16 g_actorCode0DAttachPoints[4];
+/* The attach point indices of the gadget's carrier. */
+extern u16 g_actorCode0DAttachPoints[3];
 
 #endif
