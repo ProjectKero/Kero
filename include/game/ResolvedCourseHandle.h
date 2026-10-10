@@ -97,7 +97,7 @@ typedef Vec CourseZoneRecord;
  *  - lights: the course's lights (a zero type marks an unused slot),
  *    added to the scene enabled by LoadStateScene.
  *  - field148/field14C: 2 raw `f32`s, forwarded as the last 2 arguments to
- *    the already-landed `SetSceneViewDepthRange` (game/sweep/sweep_8012D48C.c) by
+ *    the already-landed `SetSceneViewDepthRange` (game/SceneCamera.c) by
  *    LoadStateScene only - real meaning unconfirmed.
  *  - fogStartZ/fogEndZ/fogColor: a global fog-zone descriptor applied once
  *    per Champion-mode draw frame (DrawChampionSceneFrame) via

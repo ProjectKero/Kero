@@ -488,7 +488,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
  * reachable type leaves the pool allocation's own zeroed/prior contents
  * untouched past that point. Called from game/SpawnGlowRingNode.c
  * (type 5), AllocRenderSlotEntry (type 8), and
- * game/sweep/sweep_800299D0.c (type from caller).
+ * game/KeroNatives.c (type from caller).
  */
 Actor *AllocActor(s32 type, u32 initData, s32 param2) {
     Actor *actor;

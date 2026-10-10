@@ -625,8 +625,7 @@ void SetWidgetRecordPosition(WidgetRecord *record, s16 x, s16 y) {
  * @note Address: 0x800BAF1C (4 functions, through 0x800BAFC4)
  * @note Match: 100% (fuzzy)
  *
- * Graduated out of game/sweep/sweep_800BAF1C.c and game/sweep/
- * sweep_800BAF78.c: these 4 setters build up a small callback-driven
+ * These 4 setters build up a small callback-driven
  * drawable object ("newObj" below - real struct/type name unconfirmed).
  * Confirmed via full disasm of this cluster's sole traced caller,
  * still-undecompiled CreateResultsWidget (0x8006F690, size 0xDC):
@@ -674,8 +673,8 @@ void SetWidgetRecordPosition(WidgetRecord *record, s16 x, s16 y) {
  * pointer role it plays on many other structs in this codebase.
  *
  * SetWidgetRecordCellSize's own +0x10/+0x11 ("cell width/height" multiplier bytes)
- * and the aligned stride it computes into +4/+6 are shared with game/
- * sweep/sweep_800BA768.c's ClearWidgetRecordText (same 2 offsets, same roles) -
+ * and the aligned stride it computes into +4/+6 are shared with
+ * ClearWidgetRecordText (same 2 offsets, same roles) -
  * see that file's own comment; ClearWidgetRecordText's callers are a disjoint set
  * from CreateResultsWidget's, so it's not confirmed to be literally the same
  * struct, just very likely a sibling/cousin type using the same layout

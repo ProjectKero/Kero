@@ -38,7 +38,7 @@
  *
  * Slot 8 (last entry) of the 8-entry function-pointer table `g_resultsPhaseHandlers`
  * (defined below), alongside UpdateResultsLeavePhase/
- * ResultsIdlePhase (game/sweep/sweep_80070E3C.c, already landed as a real
+ * ResultsIdlePhase (game/Results.c, already landed as a real
  * no-op stub)/fn_80070D68/fn_80070978/fn_80070740/fn_80070340/
  * fn_80070068 - a per-state dispatch table, signature here is
  * (void *state, f32 deltaTime): an accumulator at state+0x8 advances by

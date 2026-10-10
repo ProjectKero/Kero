@@ -25,7 +25,7 @@
  * an otherwise-Matching function's codegen elsewhere in this codebase. */
 typedef struct SaveSlotData {
     u16 kdMagic; /* +0x0 - "KD" (0x4B44) tag written only at fresh-slot
-                   * creation (game/sweep/sweep_8009C48C.c); the real
+                   * creation (game/SaveSlotSelect.c); the real
                    * per-slot "this slot is populated" test, confirmed by
                    * both SaveSlotPhaseReadSaveFile's own slot-scan loop and the save-
                    * slot-select screen's own occupied/empty check (game/
@@ -55,7 +55,7 @@ typedef struct SaveSlotData {
     u16 flags; /* +0x3E - bit 2 gates in-level sound-effect playback (see
                 * LevelStateUpdate and its StrokePlay/AttractMode
                 * siblings); seeded from GameSettings.soundModeOffset at
-                * fresh-slot creation (game/sweep/sweep_8009C48C.c). */
+                * fresh-slot creation (game/SaveSlotSelect.c). */
     u8 worldMask; /* +0x40 - worlds shown on the world hub even without an
                    * unlocked course */
     u8 courseHole; /* +0x41 - hole of the active course being played */
@@ -161,7 +161,7 @@ typedef struct SaveDataBuffer {
  * `&g_saveDataBuffer + N*0x100 + 0x18` (N = the selected Memory Card save
  * slot, 0-3; defaults to slot 0 at boot before any slot is explicitly
  * picked) - see InitSoundEngineState's own InitSoundEngineState
- * (initial slot-0 point-and-seed) and game/sweep/sweep_8009C48C.c's
+ * (initial slot-0 point-and-seed) and game/SaveSlotSelect.c's
  * SaveSlotPhasePickSlot (the real Memory Card slot-picker handler, which repoints
  * this at whichever of the 4 slots the player selects and both creates a
  * fresh slot record or reuses an existing one). g_saveDataBuffer itself
@@ -170,7 +170,7 @@ typedef struct SaveDataBuffer {
  * seed state, active language, per-slot valid-bitmask, selected-slot
  * index) followed by 4 of these 0x100-byte per-slot records - and is
  * itself copied verbatim to/from the actual Memory Card file's own
- * CRC32-checked 0x414-byte save block (game/sweep/sweep_8009C960.c's
+ * CRC32-checked 0x414-byte save block (game/SaveSlotSelect.c's
  * SaveSlotPhaseReadSaveFile). So this pointer's real identity is "the active player's
  * current save-slot record" - a general player-profile/progress block,
  * NOT anything sound-specific. It genuinely DOES hold a handful of
@@ -188,7 +188,7 @@ typedef struct SaveDataBuffer {
  * engine state. Fields confirmed so far are named in SaveSlotData above;
  * the rest, still reached by raw offset at their sites:
  *   +0x0/+0x2: u16 "KD" magic (0x4B44) / u16 record size (0x104), written
- *     only at fresh-slot creation (game/sweep/sweep_8009C48C.c) - the
+ *     only at fresh-slot creation (game/SaveSlotSelect.c) - the
  *     real per-slot "this slot is populated" tag validated by
  *     SaveSlotPhaseReadSaveFile's own slot-scan loop.
  *   +0x4/+0x6: 2 small bytes set at fresh-slot creation (0/1) and

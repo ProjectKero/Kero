@@ -4401,8 +4401,7 @@ void OpPlayStreamTrack(KeroFiber *record, void *stack) {
  * immediately by an unrelated descending 0x8002Axxx/0x8002 9xxx run) -
  * so this project's real underlying dispatch mechanism for THIS
  * particular table has not been reverse engineered, only the fact that
- * it lives in this data region. Graduated on the strength of the
- * confirmed forwarding target alone.
+ * it lives in this data region.
  */
 void AlsoForwardToCancelMusicStream(KeroFiber *record, void *stack) {
     ForwardToCancelMusicStream();

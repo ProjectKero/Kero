@@ -14,8 +14,7 @@
  * game/AmbientSoundChannel.c's SetAmbientSoundChannelVolume and
  * GameBoot's FlushTextRingSegment1/2 elsewhere in this project. Real
  * caller not yet found (likely referenced by address via a function-pointer
- * table, no direct `bl` site in the whole DOL). Graduated out of
- * game/sweep/sweep_800CEBF4.c once named.
+ * table, no direct `bl` site in the whole DOL).
  */
 void HeapFreeThunk(void *ptr) {
     Z_Free(ptr);

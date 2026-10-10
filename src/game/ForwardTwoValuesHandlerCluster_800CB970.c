@@ -12,8 +12,7 @@
  * A DIFFERENT confirmed caller cluster exists too: game/
  * ForwardSoundParams3.c, ForwardSoundParams4, and game/
  * SpawnActorWithColor.c all call this exact symbol as their own
- * intentional no-op tail (see those files' own doc comments). True
- * 100%. Graduated out of the sweep pile.
+ * intentional no-op tail (see those files' own doc comments).
  */
 void ConfigureSpawnedSfxActor(void *a, f32 b) {
 }

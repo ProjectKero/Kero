@@ -135,7 +135,7 @@ static void InitSceneView(SceneView *view);
  * the header, then a `count`-element, 0xA0-byte-stride array at the
  * pointer stored in +0x10 (0xC4 == 0x24+0xA0, confirmed by the total-size
  * formula). Stored at g_scene+0x50 below; its release counterpart
- * (already independently landed, see game/sweep/sweep_8012D744.c) only
+ * (already independently landed, see game/TexBindingCacheAlloc.c) only
  * clears its own +4/+0xC fields back to 0, never frees the backing
  * buffer itself - a reset-in-place, not a teardown. */
 

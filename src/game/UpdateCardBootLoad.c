@@ -19,7 +19,7 @@
  * scans its directory into `cardState->records` (see the offset table below),
  * searches those records for one whose CARDStat.fileName equals "RibbitKing"
  * (this game's own fixed save-file name - see game/ CardWorkerJobs.c's
- * cluster and game/sweep/sweep_8009C960.c's identical search elsewhere), and
+ * cluster and game/SaveSlotSelect.c's identical search elsewhere), and
  * reads that file's contents in if found. `cardState->saveLoaded` (checked by
  * GameBoot's own caller right after this returns) records whether that
  * read actually completed - GameBoot.c only runs its own language-reset

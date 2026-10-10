@@ -21,7 +21,7 @@ void UpdateSceneSoundListener(Scene *scene) {
  * @note Size: 0xA0 (4 functions)
  * @note Match: 100.00% (fuzzy)
  *
- * Graduated out of game/sweep/sweep_800CBD38.c. 2 of these 4 functions have
+ * 2 of these 4 functions have
  * confirmed callers, already landed elsewhere in the project, that
  * place this whole cluster inside the g_keroNatives dispatch
  * mechanism (see include/game/KeroVM.h) as second-hop targets -

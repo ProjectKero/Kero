@@ -107,7 +107,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  * confirming the shared code branches internally on which of the two it
  * is - state 21 (from "Delete a saved game") is the real entry point into
  * a shared, table-driven, 18-phase Memory Card Manager widget (game/
- * sweep/sweep_8009AA3C.c's own 13-entry `MemoryCardConfigHandler` table at
+ * SaveSlotSelect.c's own 13-entry `MemoryCardConfigHandler` table at
  * .data:0x8016F000, SaveSlotPhaseReadSaveFile/SaveSlotPhasePickSlot/etc). That widget's own phase
  * 12 init (.text:0x8009B638) is what loads and displays the literal string
  * "Erase Ribbit King save data?" (found by a raw DOL string search at
