@@ -336,7 +336,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
 /**
  * @note Address: 0x80084370
  * @note Size: 0x620
- * @note Match: 94.65% (fuzzy)
+ * @note Match: 99.09% (fuzzy)
  *
  * g_planetSelectPhaseHandlers phase-handler table entry 0 - VS mode's
  * planet picker: a 5-entry (0-4, wraps both directions) cursor over the
@@ -415,8 +415,6 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
  * NonMatching, not yet byte-diffed against retail.
  */
 s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
-    WorldHubCourse *course = &g_generatedCourse;
-
     if (state->unk2 == 0) {
         state->widget = AllocWidgetRecord(0x4A, 0x13C, 0xE, 5);
         if (state->widget != NULL) {
@@ -487,6 +485,8 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
         s8 oldTarget = state->targetIndex;
 
         if (trgOr & PAD_BUTTON_A) {
+            WorldHubCourse *course = &g_generatedCourse;
+
             if ((g_currentSaveSlot->rivalWins[11] == 0 && oldTarget == 2) ||
                 (g_currentSaveSlot->rivalWins[4] == 0 && oldTarget == 4)) {
                 PlayUISound(0x17C);
@@ -500,7 +500,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
 
             {
                 s32 i;
-                s32 usedMask = 0;
+                s32 usedMask;
 
                 course->characterId = g_levelTransitionParams.players[0].id;
                 course->introMovie = -1;
@@ -512,7 +512,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
                  * a single-random-source reject-and-retry technique that
                  * collectively assigns a random PERMUTATION of {0,1,2,3}
                  * across the 4 iterations, not 2 independent draws. */
-                for (i = 0; i < 4; i++) {
+                for (i = usedMask = 0; i < 4; i++) {
                     s32 bit;
                     s32 draw;
                     do {
