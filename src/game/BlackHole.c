@@ -297,7 +297,7 @@ s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) 
 /**
  * @note Address: 0x80076B50
  * @note Size: 0x3F8
- * @note Match: 97.64% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Tick callback of a code 0x2E actor, a gadget that takes the level player's
  * ball on to a second gadget (`next`) and then lets it go. The state byte picks
@@ -310,12 +310,9 @@ s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) 
  * gone (state 8); 8 copies the paired event logs onto the two log actors,
  * raises flag 4 on all six parts again, clears flag 2 and the byte at +0x26
  * and goes back to state 0.
- *
- * NonMatching: in state 6 retail loads the timer and 1.0f in a different order.
  */
 void TickBlackHole(Scene *scene, Actor *actor) {
     BlackHoleExtraData *ctx = actor->extraData;
-    PairedTimedEventLogs *logs = &g_pairedTimedEventLogs;
 
     switch (ctx->state) {
     case 1:
@@ -383,10 +380,13 @@ void TickBlackHole(Scene *scene, Actor *actor) {
     case 8: {
         BlackHoleExtraData *next;
         s32 i;
-        PairedTimedEventLog *log = &logs->log0;
+        PairedTimedEventLogs *logs;
+        PairedTimedEventLog *log;
 
         ResetMotionPlayback(ctx->logA);
         ResetMotionPlayback(ctx->logB);
+        logs = &g_pairedTimedEventLogs;
+        log = &logs->log0;
         for (i = 0; i < logs->counts[0]; i++) {
             AppendMotionFrame(ctx->logA, log->idsA[0]->param2, log->times[0], 0);
             AppendMotionFrame(ctx->logB, log->idsB[0]->param2, log->times[0], 0);
