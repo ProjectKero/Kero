@@ -2400,6 +2400,7 @@ game/SinCosPoly.c:
 
 game/NormalizeVec2InPlace.c:
 	.text       start:0x80140AC8 end:0x80140B4C
+	.sdata2     start:0x802A0048 end:0x802A004C
 
 game/Vec3Math.c:
 	.text       start:0x80140B4C end:0x80141024
