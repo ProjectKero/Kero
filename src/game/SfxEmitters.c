@@ -17,7 +17,7 @@
 /**
  * @note Address: 0x800CC2D4
  * @note Size: 0x144
- * @note Match: 99.63% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Tick callback of a positioned sound effect actor (the kind
  * SpawnPositionedSfxEmitterActor makes). Works out the emitter's world position (the actor's
@@ -48,7 +48,7 @@ void TickPositionedSoundEmitter(Scene *scene, Actor *actor) {
     }
     zero = 0.0f;
     if (zero != extra->timer) {
-        extra->timer = extra->timer - scene->frameDt;
+        extra->timer -= scene->frameDt;
         if (extra->timer < zero) {
             ReleasePoolNode(g_scene->actorPool, actor);
         }

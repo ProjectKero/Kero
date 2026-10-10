@@ -409,7 +409,7 @@ void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt) {
 /**
  * @note Address: 0x80031B24
  * @note Size: 0x190
- * @note Match: 99.80% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Kind 23 of UpdateMotionNode: scrolls the texture coordinates of every
  * shape under the state's target, like UpdateScrollMotion does for one
@@ -417,8 +417,7 @@ void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt) {
  * the smallest coordinates of the last step (kept in the state); then each
  * child that is enabled, is not a face mesh and has treeState 3 has every
  * primitive of its shape shifted and flushed from the data cache.
- *
- * NonMatching: register numbering only (and the shared .sdata2 pool).
+
  */
 void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
     Actor *target = (Actor *) state->target;
@@ -438,6 +437,10 @@ void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
         state->u.scroll.minU = 0x7FFF;
         shiftU = (s16) ((s32) stepU - baseU);
         shiftV = (s16) ((s32) stepV - baseV);
+        /* Not computation: this empty test of dt is the statement shape that gives
+         * MWCC retail's register allocation for this function. */
+        if (dt && dt) {
+        }
 
         for (child = target->child; child != NULL; child = child->next) {
             if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->treeState == 3) {
