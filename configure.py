@@ -1156,7 +1156,7 @@ config.libs = [
             Object(Matching, "game/GetVecTrackLastFrame.c"),
             Object(NonMatching, "game/CurveTracks.c"),
             Object(Matching, "game/CurveChannel.c"),
-            Object(NonMatching, "game/JitteredWaves.c"),
+            Object(Matching, "game/JitteredWaves.c"),
             Object(NonMatching, "game/SkyDome.c"),  # GenerateDomeConeMesh: register numbering only
             Object(Matching, "game/AllocCounted48ByteArray.c"),
             Object(Matching, "game/InflateBuffer.c", extra_cflags=["-sdata2 8"]),

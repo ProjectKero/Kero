@@ -18,7 +18,7 @@ static inline f32 HashNoise(s32 n) {
 /**
  * @note Address: 0x8013A270
  * @note Size: 0x264
- * @note Match: 92.35% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * A square wave alternating between 0 and 1 each unit.
  */
@@ -45,7 +45,7 @@ f32 SampleJitteredSquareWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter) {
         f32 bend = skew * phase;
 
         phase = (phase + bend) / (1.0f + bend);
-    } else if (0.0f < skew) {
+    } else if (skew > 0.0f) {
         phase /= skew * phase + (1.0f - skew);
     }
     if (phase < 0.5f) {
@@ -55,9 +55,10 @@ f32 SampleJitteredSquareWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter) {
     }
     if (levelJitter) {
         f32 drop = 0.5f * (levelJitter * HashNoise(next * 97));
-        f32 low = 0.5f * (levelJitter * HashNoise(cell * 97));
 
-        value = value * ((1.0f - low) - drop) + low;
+        /* levelJitter now holds the amount the low level is raised. */
+        levelJitter = 0.5f * (levelJitter * HashNoise(cell * 97));
+        value = value * ((1.0f - levelJitter) - drop) + levelJitter;
     }
     return value;
 }
@@ -65,7 +66,7 @@ f32 SampleJitteredSquareWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter) {
 /**
  * @note Address: 0x80139F54
  * @note Size: 0x31C
- * @note Match: 94.12% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * A triangle wave rising from 0 to 1 and back each two units.
  */
@@ -104,14 +105,15 @@ f32 SampleJitteredTriangleWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter)
         f32 bend = skew * phase;
 
         phase = (phase + bend) / (1.0f + bend);
-    } else if (0.0f < skew) {
+    } else if (skew > 0.0f) {
         phase /= skew * phase + (1.0f - skew);
     }
     if (levelJitter) {
         f32 drop = 0.5f * (levelJitter * HashNoise(next * 97));
-        f32 low = 0.5f * (levelJitter * HashNoise(cell * 97));
 
-        phase = phase * ((1.0f - low) - drop) + low;
+        /* levelJitter now holds the amount the low level is raised. */
+        levelJitter = 0.5f * (levelJitter * HashNoise(cell * 97));
+        phase = phase * ((1.0f - levelJitter) - drop) + levelJitter;
     }
     return phase;
 }
@@ -119,7 +121,7 @@ f32 SampleJitteredTriangleWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter)
 /**
  * @note Address: 0x80139C24
  * @note Size: 0x330
- * @note Match: 94.26% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * A wave easing between 0 and 1 each unit along a smoothstep.
  */
@@ -159,15 +161,16 @@ f32 SampleJitteredSmoothWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter) {
         f32 bend = skew * phase;
 
         phase = (phase + bend) / (1.0f + bend);
-    } else if (0.0f < skew) {
+    } else if (skew > 0.0f) {
         phase /= skew * phase + (1.0f - skew);
     }
     value = phase * (phase * ((3.0f - phase) - phase));
     if (levelJitter) {
         f32 drop = 0.5f * (levelJitter * HashNoise(next * 97));
-        f32 low = 0.5f * (levelJitter * HashNoise(cell * 97));
 
-        value = value * ((1.0f - low) - drop) + low;
+        /* levelJitter now holds the amount the low level is raised. */
+        levelJitter = 0.5f * (levelJitter * HashNoise(cell * 97));
+        value = value * ((1.0f - levelJitter) - drop) + levelJitter;
     }
     return value;
 }
