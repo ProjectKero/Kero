@@ -26,7 +26,6 @@
 #include "game/MusicStreamState.h"
 #include <dolphin/dvd.h>
 #include <dolphin/ai.h>
-#include "game/FadeMasterVolume.h"
 #include <dolphin/os.h>
 #include <dolphin/ar.h>
 #include "dolphin/ai/InitAudioDmaQueue.h"

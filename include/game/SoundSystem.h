@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "musyx/musyx.h"
-#include "game/FadeMasterVolume.h"
 #include <dolphin/dvd.h>
 #include <dolphin/mtx.h>
 #include <musyx/musyx.h>

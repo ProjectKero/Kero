@@ -5,6 +5,8 @@
 #include "game/FrontEnd.h"
 #include "game/SetLanguageStringTables.h"
 
+VsSetupStringTable *g_activeVsSetupStringTable = &g_vsSetupStringTableJapanese;
+
 /**
  * @note Address: 0x800CE0F0
  * @note Size: 0x16C

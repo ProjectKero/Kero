@@ -1151,6 +1151,7 @@ game/StereoMonoModeThunk.c:
 
 game/SetSeVolume.c:
 	.text       start:0x800CC628 end:0x800CC658
+	.sdata      start:0x8029BDE8 end:0x8029BDEC
 
 game/SetBgmVolume.c:
 	.text       start:0x800CC658 end:0x800CC688
@@ -1256,6 +1257,7 @@ game/FrogRosterTableFrench.c:
 
 game/SetLanguageStringTables.c:
 	.text       start:0x800CE0F0 end:0x800CE25C
+	.sdata      start:0x8029BDF0 end:0x8029BDF4
 
 game/Message.c:
 	.text       start:0x800CE25C end:0x800CE7A8
