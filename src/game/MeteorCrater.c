@@ -471,7 +471,7 @@ BOOL ApplyOwnerAlphaToDrawList(Actor *node, void *item) {
 /**
  * @note Address: 0x800779CC
  * @note Size: 0xF4
- * @note Match: 97.88% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * A pre-draw callback of the node draw functions: takes the node's matrix at
  * extraData+0x60 as channel 6's, turns on texture coordinate generation,
@@ -485,11 +485,13 @@ BOOL ApplyOwnerAlphaToDrawList(Actor *node, void *item) {
  */
 BOOL PreDrawExplosion(Actor *node, void *item) {
     ExplosionExtraData *extra = node->extraData;
+    DrawItemList *slot;
 
     SetChannelMtx(6, extra->mtx);
     g_renderState.unk6EB |= 1;
     SetTexCoordGenValue(0, 0x1E);
-    memcpy(&g_scratchDrawItemList, GetTextureCacheSlot(g_renderState.texBindingCache, extra->texture), sizeof(DrawItemList));
+    slot = GetTextureCacheSlot(g_renderState.texBindingCache, extra->texture);
+    memcpy(&g_scratchDrawItemList, slot, sizeof(DrawItemList));
     {
         PackedColor *color = &g_scratchDrawItemList.defaultChanColor;
 
