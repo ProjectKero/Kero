@@ -467,7 +467,8 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             }
 
             dz = actor->pos.z - rec->pos.z;
-            dx = actor->pos.x - rec->pos.x;
+            dx = actor->pos.x;
+            dx -= rec->pos.x;
             dist = FastSqrt(dx * dx + dz * dz);
 
             if (dist <= 1.0f) {
@@ -489,7 +490,8 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 f32 inv;
 
                 dz = actor->pos.z - rec->pos.z;
-                dx = actor->pos.x - rec->pos.x;
+                dx = actor->pos.x;
+                dx -= rec->pos.x;
                 inv = FastInvSqrt(dx * dx + dz * dz);
                 dx *= inv;
                 dz *= inv;

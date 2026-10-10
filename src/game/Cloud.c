@@ -456,7 +456,8 @@ void DrawUnused0FCurveStrip(Actor *node, void *item) {
         f32 in[6];
         f32 out[6];
 
-        stepY = 0.0625f * body->gap;
+        stepY = 0.0625f;
+        stepY *= body->gap;
         y = node->pos.y;
         stepV = 0.015625f * body->gap;
         v = 0.0f;
