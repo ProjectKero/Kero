@@ -203,8 +203,7 @@ void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
 
 #pragma inline_max_size(1000)
 /* still-undecompiled orientation helper - ground-truth disasm confirms a
- * real 2-arg call (r3=outMtx untouched throughout this function, r4=&invScale),
- * NOT the 1-arg K&R-truncated signature m2c infers from this call site alone.
+ * real 2-arg call (r3=outMtx untouched throughout this function, r4=&invScale).
  * Sibling of ScaleMtx44Rows3 (BuildNodeLocalToWorldMtx), which applies
  * `scale` directly instead of its reciprocal. */
 

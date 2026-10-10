@@ -436,14 +436,13 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
  * @note Size: 0xB0C
  * @note Match: 95.44% (fuzzy)
  *
- * First-time decompile via m2c + ground-truth disasm cross-check. A
- * struct-repacking allocator: given a source array `arg2` of `arg0`
+ * A struct-repacking allocator: given a source array `arg2` of `arg0`
  * elements, allocates (via Z_Malloc) and fills a NEW array whose
  * per-element layout depends on `arg1` (a "kind" selector, 1-6), copying
  * fields from each source element into the new element - sometimes
  * straight positional copies (case 1: identical 0x10-byte layout), other
  * times real field permutations (cases 2/3/5/6 reorder several fields
- * relative to the source, confirmed via disasm - not an m2c artifact).
+ * relative to the source).
  * The main copy loops are genuinely unrolled by 8 (cases 1/4/5/6) or 2
  * (cases 2/3) in retail's own disasm - matches this project's known
  * MWCC small-fixed-count auto-unroll transform, reproduced here as real

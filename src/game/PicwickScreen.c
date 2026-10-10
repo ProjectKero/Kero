@@ -109,12 +109,9 @@ PicwickScreen *g_picwickState;
  * (0 real references vs retail's 29) - see this function's own top comment
  * "KNOWN OPEN GAP" section. */
 
-/* Real named .sdata2 pooled constants (confirmed via m2c re-decompile
- * against a fresh disasm of this function) - this file previously used
- * bare `255.0f`/`28.0f`/`24.0f` literals, which compile to an anonymous
- * MWCC pool label at the exact same instruction position rather than a
- * relocation pointing at these real named symbols (the standing "always
- * fix, never accept" anonymous-vs-named pooled constant rule). */
+/* Named .sdata2 pooled constants: bare `255.0f`/`28.0f`/`24.0f` literals
+ * compile to anonymous MWCC pool labels instead of relocations against
+ * these symbols. */
 
 /* Shared f32 constant pool - same "small pool of statics reused across
  * many widgets' rate/threshold fields" idiom PicwickMenuGrid's own

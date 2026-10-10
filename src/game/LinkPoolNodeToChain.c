@@ -9,12 +9,8 @@
  *
  * First-time decompile of a previously fully-unclaimed gap. Real
  * signature `(void *base, s32 idx1, s32 idx2)` returning `void *` -
- * matches the existing include/game/fn_8012A4B4.h guess (m2c's own raw
- * translation showed no explicit `return`, but the sole real caller,
- * KeroNatives_80026630's OpFlagsToChain,
- * genuinely dereferences the returned pointer's own +0xC byte - the
- * same "leftover live register at return" idiom this project has
- * confirmed multiple times elsewhere for functions m2c mis-typed void).
+ * The sole caller, KeroNatives_80026630's OpFlagsToChain, dereferences the
+ * returned pointer's +0xC byte.
  *
  * `base` is a ShapeTable: appends shape `idx2` (entries[idx2].shape) to
  * the end of shape `idx1`'s face mesh chain (entries[idx1].faceMeshes,

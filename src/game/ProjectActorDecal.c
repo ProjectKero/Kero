@@ -43,11 +43,8 @@ f32 g_markerDecalCorners[20] = {
  * footprint/basis, same role as DrawActorMarkerGeometry's own
  * local `corners[10]`), dots the template's xyz against
  * the actor's `pos` and stores `farg0 - dot` back into each group's 4th
- * float. Hands that buffer to SetGqr6AndCullOctree (real 4-arg signature already
- * confirmed elsewhere in this project - m2c guessed a bogus 14-argument
- * call here from live-but-unused registers at this specific call site,
- * a real instance of the over-guessing bug class this project's own
- * playbook warns about) along with the slot's own vertex-record list
+ * float. Hands that buffer to SetGqr6AndCullOctree (4 arguments) along
+ * with the slot's own vertex-record list
  * (`vertices`, freshly allocated above).
  *
  * If that produced any vertex-record words (`vertices->count > 0`), commits
@@ -67,15 +64,10 @@ f32 g_markerDecalCorners[20] = {
  * that this whole gap is NOT related to the neighboring sound-test menu
  * cluster it happens to sit next to in address space.
  *
- * m2c can't decode the
- * paired-single dot-product math (ps_mul/ps_madd/ps_sum0); the
- * straight-line, branch-free block is hand-transcribed as a real asm
- * island instead (matching this project's established ps_math_asm_blocks
- * convention), rather than hand-derived as scalar C, since a wrong
- * transcription there is far more likely to silently miscompute than a
- * literal copy of the real instructions. Matches once the vertex list is
- * re-read through `ctx->vertices` and the count bumped in place, as
- * retail does.
+ * The paired-single dot-product math (ps_mul/ps_madd/ps_sum0) is a
+ * straight-line, branch-free asm island. Matches once the vertex list is
+ * re-read through `ctx->vertices` and the count bumped in place, as retail
+ * does.
  *
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C).

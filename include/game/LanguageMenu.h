@@ -7,7 +7,7 @@
 /* Real per-instance state for the 2-way language-toggle widget, shared
  * between UpdateLanguageSelectMenu (LanguageSelectMenu) and its
  * matching draw routine DrawLanguageSelectMenu (real address
- * 0x80023504, LanguageSelectMenuDraw) - both confirmed via m2c to
+ * 0x80023504, LanguageSelectMenuDraw) - both
  * read/write the exact same offsets. */
 typedef struct LanguageMenuState {
     u8 state;              /* 0x00 - 0 = not yet started, 1 = interactive loop, 2 = confirmed */

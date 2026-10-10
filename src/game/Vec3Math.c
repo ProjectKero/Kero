@@ -203,10 +203,7 @@ f32 ComputeDistance3D(register f32 *delta) {
  * Plain unbiased XZ-plane Euclidean distance.
  *
  * 4 of 8 real call sites in OpDispatchLevelDataField's own
- * "delta + distance helper" cluster (cases 9/12/15/27) - previously
- * misattributed there to `fn_80141060` (no other real caller
- * project-wide), a pure m2c misattribution fixed in an earlier pass;
- * this pass supplies the real body for the correctly-identified callee.
+ * "delta + distance helper" cluster (cases 9/12/15/27).
  *
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C). It takes the

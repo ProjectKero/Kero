@@ -1138,55 +1138,38 @@ s32 CollectSweepHits(MotionSweep *sweep) {
  * arg) is genuinely dead - confirmed via disasm, r4 is clobbered before ever
  * being read.
  *
- * If the point-history record exists and has count > 0 points: sets a
- * fixed additive-blend, no-cull, unlit render state (`Mtx44Identity`/
+ * If the point-history record exists and has count > 0 points: sets a fixed
+ * additive-blend, no-cull, unlit render state (`Mtx44Identity`/
  * `SetChannelMtx(0, ...)`, `BindTextTexture(-1)`, a 1-stage TEV preset via
- * `SetVtxAttr`), then draws ONE `GX_TRIANGLESTRIP` of
- * `count * 2` vertices, walking the point array BACKWARD (from the newest
- * recorded point down to index 0). Per point: samples a gradient color via
- * the still-unnamed `HsvToRgb` (real 4-float input `{t, 1.0f, 1.0f,
- * 0.0f}`, only `t` varies - a scrolling phase that decrements by 0.005f
- * every vertex and wraps +1.0f below 0), quantizes it to RGB bytes via the
- * same `g_colorQuantizeScale255`+GQR2 idiom as
- * KeroNatives_8002866C's `OpStoreQuantizedColorByFlag`,
- * then OVERWRITES the alpha byte with a separate fade value
- * (`255.0f * fadeFraction`, `fadeFraction` starting at 0.25f and stepping
- * by `0.25f/count` each vertex - a real precomputed-once-per-call step, not
- * a per-vertex division: an earlier m2c-only draft mistakenly recomputed
- * `0.25f/count` every iteration). For every point except the very last
- * (array index 0, i.e. when only 1 point remains to process) computes a
- * fresh perpendicular-to-travel-direction vector (`perp`) via
- * `cross(YAxis, delta)` where `delta = point[i-1] - point[i]` and `YAxis`
- * is row[1] of the shared `g_unitAxes` identity-matrix constant - the
- * SAME real Gekko paired-single cross-product shuffle idiom as
- * ComputeTriangleNormal (`ps_merge10`/`ps_msub`/`ps_merge11`/
- * `ps_merge01`/`ps_neg`, hand-transcribed directly from disasm, m2c cannot
- * decode it) - then normalizes it in place via the already-landed
- * `NormalizeVec3`. On the LAST point, `perp` is genuinely left as whatever
- * the PREVIOUS iteration computed (retail simply skips the block; the
- * stack slot is never re-cleared) - a real, confirmed retail quirk
- * reproduced here via a loop-scoped local rather than "fixed", and the
- * corresponding UNINITIALIZED-if-count==1 case is left as-is too (no real
- * caller is known to pass a 1-point trail). Each point then emits 2 strip
- * vertices (`point + perp*outerScale`, `point + perp*innerScale`, real
- * `-0.125f`/`0.125f` constants - i.e. a ribbon `0.25f` units wide centered
- * on the point) via 2 more small `ps_madds0` asm islands, each followed by
- * plain `GXPosition3f32`/`GXColor4u8` calls (the real retail FIFO writes,
- * confirmed identical shape via disasm) sharing the SAME quantized+faded
- * color for both vertices of a point.
+ * `SetVtxAttr`), then draws one `GX_TRIANGLESTRIP` of `count * 2` vertices,
+ * walking the point array backward (newest point down to index 0). Per
+ * point: samples a gradient color via the still-unnamed `HsvToRgb` (4-float
+ * input `{t, 1.0f, 1.0f, 0.0f}`, only `t` varies - a scrolling phase that
+ * decrements by 0.005f every vertex and wraps +1.0f below 0), quantizes it to
+ * RGB bytes via the same `g_colorQuantizeScale255`+GQR2 idiom as
+ * KeroNatives_8002866C's `OpStoreQuantizedColorByFlag`, then overwrites the
+ * alpha byte with a separate fade value (`255.0f * fadeFraction`,
+ * `fadeFraction` starting at 0.25f and stepping by `0.25f/count` each vertex,
+ * computed once per call). For every point except the last (array index 0)
+ * computes a perpendicular-to-travel-direction vector (`perp`) via
+ * `cross(YAxis, delta)` where `delta = point[i-1] - point[i]` and `YAxis` is
+ * row[1] of the shared `g_unitAxes` identity-matrix constant - the same
+ * paired-single cross-product shuffle as ComputeTriangleNormal (`ps_merge10`/
+ * `ps_msub`/`ps_merge11`/`ps_merge01`/`ps_neg`, hand-transcribed from disasm) -
+ * then normalizes it in place via `NormalizeVec3`. On the last point `perp`
+ * keeps the previous iteration's value (retail skips the block and never
+ * re-clears the stack slot), reproduced with a loop-scoped local; the
+ * count==1 case is left uninitialized as in retail. Each point then emits 2
+ * strip vertices (`point + perp*outerScale`, `point + perp*innerScale`, the
+ * `-0.125f`/`0.125f` constants - a ribbon `0.25f` units wide centered on the
+ * point) via 2 small `ps_madds0` asm islands, each followed by plain
+ * `GXPosition3f32`/`GXColor4u8` calls sharing the same quantized+faded color
+ * for both vertices of a point.
  *
- * Confirmed via full ground-truth disasm (build/GKREB2/asm/auto_01_8003B620_text.s
- * covers this address) - m2c itself failed outright (the same
- * `clrlwi`/`subfic`/`stwux` dynamic stack-realignment prologue class
- * documented on game/DrawPlayerMarkerBillboard.c, m2c's parser can't model it; MWCC
- * generates this automatically here too, purely from saving f22-f31 to the
- * stack - no manual prologue asm needed). NonMatching, first cut - real
- * control flow/field offsets/every asm island's instruction sequence
- * confirmed field-for-field via disasm; not yet raw_bytes_match-verified
- * given the size, and the register/stack-slot allocation around the
- * GXPosition3f32/GXColor4u8 FIFO-write tails is not expected to land exact
- * on a first pass (same class of residual as DrawOffsetQuad's own
- * documented siblings).
+ * The dynamic stack-realignment prologue (`clrlwi`/`subfic`/`stwux`, as in
+ * game/DrawPlayerMarkerBillboard.c) is generated automatically from saving
+ * f22-f31 to the stack. Register and stack-slot allocation around the
+ * GXPosition3f32/GXColor4u8 FIFO-write tails does not match retail.
  *
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C). Its loads and
@@ -1300,11 +1283,10 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
                 if (i > 1) {
                     /* delta = point[i-2] - point[i-1] (prevVec - curVec in
                      * this backward walk), perp = cross(YAxis, delta),
-                     * normalized in place below - real Gekko paired-single
-                     * cross-product shuffle, SAME idiom as
+                     * normalized in place below - paired-single
+                     * cross-product shuffle, same idiom as
                      * ComputeTriangleNormal's own (ps_merge10/
-                     * ps_msub/ps_merge11/ps_merge01/ps_neg), m2c cannot
-                     * decode it. */
+                     * ps_msub/ps_merge11/ps_merge01/ps_neg). */
                     Vec delta_scratch; /* real retail spill/reload-broadcast slot for delta.z */
                     register Vec *curv = cur;
                     register Vec *scratch = &delta_scratch;

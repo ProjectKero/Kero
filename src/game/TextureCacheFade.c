@@ -13,10 +13,8 @@
  * @note Match: 100.00% (fuzzy)
  *
  * Stores `image` into `entry`'s own +0 field, then calls
- * LoadTextureCacheEntry(entry, a, b) (m2c's own first-cut guess had dropped
- * this call's leading `entry` argument entirely - a real 3-arg call,
- * confirmed via disasm: r3/`entry` is simply never re-set between function
- * entry and the `bl`, so it's still live from the caller). Looks up the
+ * LoadTextureCacheEntry(entry, a, b) (r3/`entry` is never re-set
+ * between function entry and the `bl`). Looks up the
  * shared message-texture-cache slot for `entry->boundIndex` (same
  * g_renderState.texBindingCache as WorldHubStateInit) and, if the slot exists
  * and has items, stores `alpha` into its `transparency`, writes `r`/`g` into
@@ -54,9 +52,8 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
 }
 
 /* real 4-arg signature confirmed via disasm - r3 (this function's own
- * `entry` param) is never overwritten before this call, so it's still
- * live as the real 1st argument; m2c's own guess of a 2-arg
- * LoadTextureCacheEntry(1, flags|0x100) missed it. */
+ * `entry` param) is never overwritten before this call, so it is the 1st
+ * argument. */
 
 
 
@@ -71,8 +68,6 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
  * @note Size: 0xEC
  * @note Match: 100.00% (fuzzy)
  *
- * Real behavior partially understood - named/landed via disasm+m2c
- * without full confidence in every field's exact role, hence "Maybe".
  * `entry` is a TextureCacheEntry: `image` gets `srcPtr`, and `boundIndex`
  * is the texture-cache index passed to GetTextureCacheSlot
  * (the same RenderState.texBindingCache, +0x1168 - include/game/
@@ -92,9 +87,7 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
  * constant 2 (a state enum value, exact meaning unconfirmed).
  * `slot->items` is deliberately re-read fresh via a real pointer
  * dereference each time it's used as a pointer (never cached in a
- * local) - matches this project's established "always re-fetch a
- * nested pointer field" tell. Confirmed via ground-truth disasm
- * (build/GKREB2/asm/auto_01_800B7C90_text.s).
+ * local).
  *
  * REAL SIGNATURE IS 4-ARG, not 3 - resolved 2026-09-18 after
  * cross-referencing all 11 real callers (previously only

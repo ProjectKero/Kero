@@ -3,13 +3,7 @@
 #include "game/FrontEnd.h"
 #include "game/FormatLangSuffixedFilename.h"
 
-/* Real global table, confirmed at .data:0x80164714 - see
- * game/GameStates.c (independently re-derived via
- * decomp-toolkit's own relocation-confirmed reference object for the
- * unclaimed span this address used to sit in, matching this function's
- * own m2c-derived content exactly). Was a `static` local copy of this
- * file's own guess at the content with no confirmed address; now wired to
- * the one real global instead of duplicating it. */
+/* The language-suffix table at .data:0x80164714, defined in game/GameStates.c. */
 extern char g_langFileSuffixes[6][4];
 
 /**

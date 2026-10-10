@@ -207,10 +207,7 @@ GameStateEntry g_gameStates[23] = {
  * other confirmed EN/ES/FR/DE/IT localization tables, e.g.
  * g_sysMessageStringTable in MessageStrings). Entry 0 is a real
  * 4-byte NUL run, not a language code - likely a "no suffix"/default slot.
- * CONFIRMED as this exact address+content by game/FormatLangSuffixedFilename.c
- * (an independently m2c-derived TRUE 100% function that reads this same
- * 6-entry table by index) - that file now `extern`s this real global
- * instead of duplicating it as an address-less local static. */
+ * Read by index in game/FormatLangSuffixedFilename.c. */
 char g_langFileSuffixes[6][4] = {
     "", "_en", "_sp", "_fr", "_ge", "_it",
 };

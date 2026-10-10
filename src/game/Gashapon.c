@@ -955,44 +955,22 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
  * verbatim (see ShopStateUpdate's own comment for the identical
  * sequence).
  *
- * NonMatching, 85% match (29/194 real instruction mismatches per
- * objdiff-cli, raw_bytes_match confirms - build/GKREB2/asm/
- * auto_01_80071B94_text.s). 2 real m2c call-site misattributions found
- * and fixed by hand, both already-documented classes project-wide:
- * `EnableBlendingB` guessed a bogus 2-arg call (signature is 0-arg,
- * TRUE 100% elsewhere - see SetTevPresetA/game/
- * DrawHolePreviewModeSelector's own comment, the 2 registers m2c
- * grabbed only compute BindTextTexture's own real argument);
- * `DrawQuadOffsetXY` guessed 2 bogus trailing float args (real
- * signature is the established 4-arg (rect, depth, dx, dy) shape, TRUE
- * 100% elsewhere - see DrawOffsetQuad - f1/f2 at that call site
- * are dead leftover register contents, same class as the
- * EnableBlendingB fix). Also fixed 2 real structural bugs found via
- * elfutil.py diff --full against ground-truth disasm: (1) the render-
- * slot texture lookup and the 4 draw calls preceding it were in the
- * WRONG order in the first hand-written pass (retail issues
- * ResetRenderState/SetTextRenderState/
- * DrawFullscreenGradientQuad/SetRenderOption BEFORE computing the
- * texture handle, not after); (2) retail duplicates the
- * `DrawGashaponPanelAndCoins(state)` call into 2 SEPARATE case bodies (case 5 AND
- * case 3) rather than a shared `case 5: case 3:` fallthrough - same
- * branch-duplication class this project has already confirmed
- * elsewhere. The
- * render-slot lookup itself needed the same real `table[idx+1].a`
- * array-indexed addressing DrawVsArenaItemShop's own GetRenderSlotIcon
- * uses (not raw `entry+8` pointer arithmetic) to fold the constant into
- * the load's own displacement. Remaining 29-instruction gap is a
- * genuine compiler switch-lowering-shape tie-break (retail's compare
- * chain for the case{3,4,5} switch includes an extra `cmpwi r0,0` mid-
- * chain bounds check no equivalent-behavior C rewrite reproduced -
- * tried reordering cases and adding an explicit `case 0`, neither
- * closed it, the latter made the compiler switch to a worse per-case
- * `beq` chain instead of the real `bge` range-check shape - reverted)
- * plus the usual float-register-numbering/magic-double-constant-pool
- * tie-break class documented throughout this project. The `state->0x10`
- * switch's own real per-value meaning and RunGashaponFrames/DrawGashaponPanelAndCoins/
- * DrawGashaponPrizePopup's own bodies remain unconfirmed - reasonable next targets
- * for this cluster.
+ * `EnableBlendingB` takes no arguments and `DrawQuadOffsetXY` is the 4-arg
+ * (rect, depth, dx, dy) shape. Retail issues
+ * ResetRenderState/SetTextRenderState/DrawFullscreenGradientQuad/
+ * SetRenderOption before computing the texture handle, and duplicates the
+ * `DrawGashaponPanelAndCoins(state)` call into case 5 and case 3 separately
+ * rather than sharing a `case 5: case 3:` fallthrough. The render-slot lookup
+ * uses `table[idx+1].a` array-indexed addressing so the constant folds into
+ * the load's displacement.
+ *
+ * NonMatching: retail's compare chain for the case{3,4,5} switch includes an
+ * extra `cmpwi r0,0` mid-chain bounds check that no equivalent C rewrite
+ * reproduced (reordering cases and adding an explicit `case 0` both failed),
+ * plus float-register numbering and magic-double constant-pool ordering.
+ * The `state->0x10` switch's per-value meaning and the bodies of
+ * RunGashaponFrames/DrawGashaponPanelAndCoins/DrawGashaponPrizePopup are
+ * not yet understood.
  */
 void UpdateGashaponState(s32 arg) {
     GashaponState *state = g_gashaponState;

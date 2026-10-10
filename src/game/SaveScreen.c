@@ -2503,29 +2503,17 @@ s32 SaveScreenPhase14(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  *
  * `state->phase == 0` gates 6 extra quads, 2 of which are built from a local
  * copy of a `g_saveCrawlRects` record with its own `x1` field shifted by
- * +0x1D0/+0x1E0 respectively (confirmed via disasm - NOT `x0` as first
- * guessed; a real horizontal-offset "second copy of the same template
- * quad" pattern - exact visual purpose unconfirmed).
+ * +0x1D0/+0x1E0 respectively (a horizontal-offset second copy of the same
+ * template quad).
  * `state->flags` bit 1 (0x2) gates 1 more quad; bit 0 (0x1) gates 2 more
  * quads, and (bit 0 again) gates the whole trailing text block: calls
- * `BindTextRenderState()` (confirmed via disasm to be the real 0-arg
- * function BindTextRenderState documents, NOT `g_gameSettings`-
- * argument as m2c's own raw guess mis-attributed), then draws 2 lines of
+ * `BindTextRenderState()` (0-arg), then draws 2 lines of
  * text from `g_saveCrawlLines[g_gameSettings.language]`'s own 2-pointer record,
  * with the draw scale (1.0f vs 1.5f) for each line SWAPPED depending on
  * `state->cursor` - a real "the currently-selected line draws larger" effect
  * for what is very likely a 2-option confirm/cancel prompt.
  *
- * NonMatching: real logic 100% confirmed instruction-for-instruction
- * (every quad offset, field write, and call argument cross-checked against
- * ground-truth disasm - the whole function matches byte-for-byte except
- * one small residual, see below). m2c's raw guess mis-attributed
- * `BindTextRenderState`'s call as taking a `&g_gameSettings` argument
- * (its signature is 0-arg, confirmed via BindTextRenderState's
- * own header) and modeled 2 of the `DrawQuad` calls as taking 6 scalar
- * args instead of 1 `TexturedRect *` (DrawQuad's real 2-arg signature,
- * include/game/DrawQuad.h) built from a local struct copy - both re-derived
- * from ground-truth disasm. Remaining 44/183 real word diffs are ALL one
+ * NonMatching: remaining 44/183 word diffs are ALL one
  * single confirmed register/instruction-selection tie repeated twice (once
  * per `state->cursor` branch): the FIRST of each branch's 2 `DrawText` calls
  * fetches `g_saveCrawlLines[language*8]` via a plain indexed `lwzx` in retail,

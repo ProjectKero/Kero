@@ -4,13 +4,10 @@
 #include "game/AllocExtraBuffer.h"
 #include "game/FreeCodedActorExtraDataResources.h"
 
-/* NOT a transform matrix, despite the old m2c-derived name this function
- * still carries: the destination's 12 floats are written in min,max
- * pairs (dst[2k]/dst[2k+1] for k=0..5), zipped from 2 SEPARATE runs of 6
- * consecutive floats in `template` (+0x4..+0x18, then +0x1C..+0x30) - the
- * shape of a "6 properties, each with a (min,max) range" table, not a
- * row-major matrix (confirmed structurally by the read order itself; the
- * real per-range meaning, e.g. position/rotation, is not confirmed). */
+/* Not a transform matrix: the destination's 12 floats are written in min,max
+ * pairs (dst[2k]/dst[2k+1] for k=0..5), zipped from 2 separate runs of 6
+ * consecutive floats in `template` (+0x4..+0x18, then +0x1C..+0x30) - a
+ * "6 properties, each with a (min,max) range" table. */
 typedef struct MinMaxPair {
     f32 min;
     f32 max;

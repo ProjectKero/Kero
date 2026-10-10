@@ -23,12 +23,8 @@
  * dolphin/card.h (above), not a local extern. */
 
 /* InitPadSystem: landed true, see GameSystem_2. The `4` GameInit
- * passes here is DEAD - confirmed via disasm the incoming r3 is
- * overwritten immediately and never read again, an m2c-style leftover-
- * live-register artifact in the ORIGINAL extern (same class as the
- * GXSetMisc/VIGetTvFormat spurious-arg bugs documented elsewhere this
- * project) - kept as `(int)` here to match the real call site's ABI, not
- * because the value matters. */
+ * passes here is dead: the incoming r3 is overwritten immediately and never
+ * read again. Kept as `(int)` to match the call site's ABI. */
 
 /* RenderEngine_init: real confirmed name (was the placeholder "InitVideo") -
  * an OSPanic call inside it embeds its own real file+function name verbatim

@@ -53,8 +53,8 @@ void *DecompressLzBuffer(void *src, s32 srcSize, s32 *sizeOut) {
  * "open a DVD stream into one of 4 fixed slots and read it entirely into
  * a fresh heap buffer" helper - `tableEntry` is forwarded straight
  * through as its `desc` argument and never itself dereferenced here, a
- * genuine dead-as-far-as-THIS-function's-own-body first argument,
- * confirmed via direct disasm, not an m2c artifact). If that load
+ * genuine dead-as-far-as-THIS-function's-own-body first argument).
+ * If that load
  * succeeds, checks the raw buffer's own first 2 bytes for the "LZ" magic
  * (0x4C 0x5A) - if present, decodes a little-endian u32 decompressed size
  * from bytes 2-5 (NOT big-endian, unlike virtually everything else in

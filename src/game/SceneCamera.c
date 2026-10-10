@@ -116,10 +116,8 @@ void UpdateSceneViewProjection(SceneView *view) {
  * constants (the particle effect presets in game/ParticleEffectPresets.c pool
  * their own copies at another .sdata2 address).
  *
- * Found via m2c_sweep automated scan; the only fix needed was referencing the
- * real named float constants instead of m2c's bare 1.0f/0.0f literals (which
- * compile to anonymous, differently-pooled constants and mismatch the
- * relocation target).
+ * Uses the named float constants; bare 1.0f/0.0f literals compile to
+ * anonymous pool constants that mismatch the relocation target.
  */
 void ResetSceneViewCameraAxes(SceneView *view) {
     view->camera.right.x = 1.0f;

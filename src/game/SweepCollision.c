@@ -950,12 +950,10 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
  * the top cap's own padded Y-band (`extentMax.y - kCapBandSlack`) or
  * entirely below the bottom cap (`extentMin.y`).
  *
- * Two near-identical ray-vs-plane tests follow (real disasm confirms
- * these are algebraically equivalent to a clean closed-form parametric
- * plane intersection, `t = (planeY - posA.y) / segDelta.y`, once
- * `kBottomCapNormalY`'s role as a sign-flip constant is accounted for - the
- * paired-single form m2c can't decode was not chased byte-for-byte,
- * only its closed-form result):
+ * Two near-identical ray-vs-plane tests follow (algebraically
+ * equivalent to a closed-form parametric plane intersection,
+ * `t = (planeY - posA.y) / segDelta.y`, once `kBottomCapNormalY`'s role as a
+ * sign-flip constant is accounted for):
  *   - top cap: only attempted if the segment moves downward
  *     (`segDelta.y <= 0`, i.e. can approach the top disk from above).
  *     Computes `t = (extentMax.y - posA.y) / segDelta.y`; if strictly
@@ -1879,15 +1877,11 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
  * `node` is now a real `Actor *` (see include/game/Actor.h)
  * rather than a raw offset-cast pointer.
  *
- * `self` (r3) is a genuinely dead leading parameter - ground-truth disasm
- * confirms the real function never reads it (immediately overwrites r3
- * with `g_scene` before ever consulting it); the caller (SettleYOnGround,
- * @0x80010D48) passes its own first argument straight through. Confirmed
- * via the real caller's register setup (`mr r3,r26; mr r4,r31(pos);
- * mr r5,...outValue; mr r6,...outNode`) that the true signature has this
- * dead param FIRST, shifting pos/outValue/outNode one register right of
- * what an m2c-inferred 4-argument signature would guess - a live instance
- * of the "dead-first-register K&R shape" pattern.
+ * `self` (r3) is a dead leading parameter: the function overwrites r3 with
+ * `g_scene` before reading it. The caller (SettleYOnGround, @0x80010D48)
+ * passes its own first argument straight through (`mr r3,r26; mr r4,r31(pos);
+ * mr r5,...outValue; mr r6,...outNode`), so pos/outValue/outNode sit one
+ * register right of where a 4-argument signature without it would put them.
  *
  * Each sign test reads the float's raw bit pattern as `s32`
  * (`*(s32 *) &x < 0`), which compiles to retail's integer `cmpwi`.

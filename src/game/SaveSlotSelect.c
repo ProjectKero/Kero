@@ -280,10 +280,7 @@ void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
  * named this pass), resets the scene and font atlases, opens a
  * AllocWidgetRecord-allocated UI widget/"record" (real 4-arg `(6, 0xE0, 0x14, 8)`
  * shape, same allocator PlanetSelectState.widget uses) and configures it
- * via SetWidgetRecordCellSize (real 3-arg `(widget, 0xA, 0x16)` shape - m2c badly
- * over-guessed a 6-arg call here, picking up 3 unrelated leftover live
- * registers already consumed by earlier stores; the real header only takes
- * 2 s16 args besides the widget), switches to async DVD-read mode for its
+ * via SetWidgetRecordCellSize (3-arg `(widget, 0xA, 0x16)`), switches to async DVD-read mode for its
  * own asset load (`SetDvdReadMode(1)`/`SetSyncDvdRead` - see game/
  * DvdReadMode.c's own extern comment for the confirmed polarity), loads the
  * screen's own small DVD sub-asset group via LoadSaveSlotSelectTextureAssets above, and

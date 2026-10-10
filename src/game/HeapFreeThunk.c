@@ -7,9 +7,7 @@
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Real body has exactly ONE bl to Z_Free (a raw m2c `M2C_UNK
- * Z_Free;` K&R-declaration artifact in the original sweep-file output
- * looked like a second call but wasn't). That one real call passes its own
+ * The body has exactly one bl to Z_Free. It passes its own
  * incoming argument straight through with no r3 setup at all (unlike
  * Z_Free's other 8 real call sites, all "Z_Free(ptr); ptr=0;") -
  * genuinely takes a dead pass-through parameter, same class as

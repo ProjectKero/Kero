@@ -330,7 +330,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
 }
 
 /* see DrawableQuadSetters's own real definition */
-/* see game/sweep/sweep_800BA768.c - return type unconfirmed (M2C_UNK there), used here as void */
+/* Return type unconfirmed; used here as void. */
 /* real 3-arg signature confirmed via this call site only - no other known caller yet */
 
 /**

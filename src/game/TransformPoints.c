@@ -21,16 +21,10 @@
  * writing the result to `dst`. Gekko paired-single SIMD, hand-transcribed
  * from disasm.
  *
- * Confirmed 3-arg (dst, pt, mtx) signature via every one of its call sites
- * (DrawItemListSetup, TestPointWithinScaledRadiusOfAabb, TestPointInsideConvexFaceRegion,
- * game/RenderSlotItems.c - all already landed and declaring this exact
- * signature as an extern). LevelStateUpdate used to declare a
- * stale local extern `fn_801404E0(f32*,f32*,f32*,f32,f32)` (5 args) for
- * the same symbol name - confirmed via real disasm and fixed to call the
- * real 3-arg `TransformPoint` through this shared header instead (this
- * function only ever reads r3-r5; the site's other 2 "args" were just
- * m2c overcounting nearby-live registers, same class of bug documented
- * elsewhere in this project for GXSetViewport).
+ * 3-arg (dst, pt, mtx) signature, as declared by every one of its call sites
+ * (DrawItemListSetup, TestPointWithinScaledRadiusOfAabb,
+ * TestPointInsideConvexFaceRegion, game/RenderSlotItems.c). It only reads
+ * r3-r5.
  *
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C).

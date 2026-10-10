@@ -422,10 +422,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * Also confirmed IDENTICAL to Attract Mode's init: the `StartKeroEvent`
  * dispatch call shape (`StartKeroEvent(g_scene->0x44,
  * g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken)`, gated on that same u16 being
- * non-zero - m2c mis-renders this call by dropping the 2nd argument, the
- * SAME known "wrong call argument" class this project has hit before;
- * ground-truth disasm at 0x80094A0C-0x80094A1C confirms all 4 real
- * arguments), the `ResetScene`/`AllocActor(ACTOR_TYPE_CODED,0,-1)`/
+ * non-zero; 4 arguments at 0x80094A0C-0x80094A1C), the `ResetScene`/`AllocActor(ACTOR_TYPE_CODED,0,-1)`/
  * `TurnSlot7ToRandomHeading`/`InitThrowResultScreen`/`SetSceneViewFollowTarget`/`AllocTextBanner`/
  * `SetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
  * (`g_screenFadeOverlay`) setup. One real ORDERING difference from Attract Mode:
@@ -438,37 +435,14 @@ s32 GetStrokePlayGrade(s32 kind) {
  * palette switch anywhere in this function (confirmed: no such call
  * anywhere in the disassembly).
  *
- * NOT YET raw_bytes_match-verified byte-exact (large function, several
- * still-unnamed `fn_` callees) - real control flow/field offsets/call shapes
- * above are all confirmed via m2c + ground-truth disasm cross-check where
- * explicitly noted, not guessed.
- *
- * 3 real bugs found+fixed 2026-09-06 (64.5% -> 72.1% fuzzy), confirmed via
- * ground-truth disasm + relocation cross-check, NOT register tie-breaks:
- * 1) `LoadStateScene`'s 4th arg (asset-load completion callback) was the WRONG
- *    function - `PickAttractModeKinds` (Attract Mode's own distinct callback,
- *    copy-pasted from that sibling file) instead of the real
- *    `PickStrokePlayKinds` (confirmed via the real relocation at this call site's
- *    own `lis`/`addi` pair).
- * 2) `WriteS16RecordFields`'s call was missing a genuine (if dead-in-the-callee) 7th
- *    argument - ground-truth disasm shows `li r9,0` immediately before the
- *    call even though the 0x20-byte callee body never reads r9; the real
- *    signature takes 7 args.
- * 3) The entity-spawn loop's rotation-matrix setup was calling
- *    `RotYToMtx44` with a bogus m2c-guessed 3-arg signature
- *    (`(spawn, sub, s32)`) and then `memcpy`-ing 8 floats straight out of
- *    the per-entity TEMPLATE record into the spawned object's own rotation
- *    field - reading uninitialized/wrong template bytes instead of a real
- *    computed rotation, a genuine gameplay-visible spawn-orientation bug.
- *    `RotYToMtx44`'s real, project-wide-confirmed signature is `void *
- *    RotYToMtx44(Mtx44 dst, f32 farg0)` (a Y-axis rotation-matrix builder,
- *    see BuildRotationMatrices) - the real call builds a LOCAL Mtx44
- *    from the per-course carousel angle at `tmpl+0x14`, then copies its 3x3
- *    upper-left submatrix into the object's own `+0x44` field, exactly
- *    matching the already-confirmed sibling spawn loop in
- *    WorldHubStateInit. `sub` (obj->0x74) is NOT one of
- *    RotYToMtx44's arguments at all - the 2 `sub->` stores right before the
- *    call are unrelated, separate field writes.
+ * Spawn loop notes: `LoadStateScene`'s 4th argument is `PickStrokePlayKinds`.
+ * `WriteS16RecordFields` takes 7 arguments (`li r9,0` precedes the call even
+ * though the 0x20-byte callee never reads r9). The rotation matrix is a local
+ * Mtx44 built by `RotYToMtx44(Mtx44 dst, f32 farg0)` from the per-course
+ * carousel angle at `tmpl+0x14`; its 3x3 upper-left submatrix is copied into
+ * the object's `+0x44` field, as in WorldHubStateInit's spawn loop. `sub`
+ * (obj->0x74) is not one of RotYToMtx44's arguments; the 2 `sub->` stores
+ * right before the call are separate field writes.
  *
  * LevelStateAttractMode.c's own entity-spawn loop has the textually
  * IDENTICAL memcpy-based bug (same wrong RotYToMtx44 signature/call shape)
@@ -766,16 +740,14 @@ void ExitLevelStateStrokePlay(void) {
  * 3) Dispatches through `g_strokePlayPhaseHandlers`, the SAME generic per-"kind"
  *    claim/aim/resolve table Attract Mode's own separate table is a sibling
  *    of (see the typedef comment above) - ALWAYS the same 3-arg
- *    `(ctx, activePad, dt)` `bctrl` shape (confirmed via disasm across all
- *    3 branches). `activeSlot==-1` passes `NULL` for `activePad`.
+ *    `(ctx, activePad, dt)` `bctrl` shape in all 3
+ *    branches. `activeSlot==-1` passes `NULL` for `activePad`.
  *    `GetActiveWidgetRecordMask()!=0` temporarily zeroes the active pad's own
  *    `held`/`trg` fields for the DURATION of the call only (saved before,
- *    restored immediately after - confirmed via disasm, not a 4th/5th
- *    argument the way m2c's own raw output mis-renders it), suppressing
+ *    restored immediately after), suppressing
  *    that one substate handler's view of newly-pressed buttons for this
- *    frame. No universal "any button exits" mechanic anywhere (confirmed:
- *    no `g_nextGameStateIndex`/`g_gameStateFlags` write anywhere in this
- *    function) - unlike Attract Mode, this state does NOT auto-bail to the
+ *    frame. No universal "any button exits" mechanic anywhere (no
+ *    `g_nextGameStateIndex`/`g_gameStateFlags` write in this function) - unlike Attract Mode, this state does NOT auto-bail to the
  *    loading screen on input.
  *
  * 4) `g_useEventTick`/`g_strokePlayRampUp`/`g_strokePlayRamp` are 3 more of this
@@ -809,11 +781,6 @@ void ExitLevelStateStrokePlay(void) {
  * `DrawChampionOverlay`, `DrawLevelTickQuad`, `DrawTimingCountdown`, and the same
  * `DrawFormattedLevelMessage`/`DrawIndexedLevelBox` pending-message formatting tail gated on
  * `ctx[0x8618]`.
- *
- * NOT YET raw_bytes_match-verified byte-exact (large function, several
- * still-unnamed `fn_` callees) - real control flow/field offsets/call
- * shapes above are all confirmed via ground-truth disasm
- * (build/GKREB2/asm/auto_01_800901FC_text.s), not guessed.
  *
  * NonMatching: retail's body is 8 instructions longer and allocates
  * registers differently. As in retail, the active pad is re-read from

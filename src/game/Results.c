@@ -33,12 +33,8 @@
  * @note Size: 0xB4
  * @note Match: 93.70% (fuzzy)
  *
- * m2c_sweep candidate, hand-fixed: m2c emitted an M2C_ERROR for an
- * unhandled "cror eq, gt, eq" instruction, from the real
- * `fcmpo cr0,f2,f0; cror eq,gt,eq; bne` sequence - that's the standard PPC
- * idiom for `>=` (OR the fcmpo "gt" and "eq" bits together, so the branch
- * fires on NOT(gt-or-eq)). Rewriting as `if (temp_f2 >= 2.0f)` reproduces
- * it.
+ * `fcmpo cr0,f2,f0; cror eq,gt,eq; bne` is the PPC idiom for `>=`, so
+ * `if (temp_f2 >= 2.0f)` reproduces it.
  *
  * Slot 8 (last entry) of the 8-entry function-pointer table `g_resultsPhaseHandlers`
  * (defined below), alongside UpdateResultsLeavePhase/
@@ -1765,26 +1761,17 @@ s32 IsResultsMessageFinished(void) {
  * NonMatching: 3 real bugs fixed, 1 residual accepted (needs
  * -use_lmw_stmw on to even get this close - see its Object() entry).
  *
- * Fix 1: `&TickResultsQuadWidget` (a function's address, taken to pass as a
- * callback to SetWidgetRecordTick) was declared `extern M2C_UNK TickResultsQuadWidget;`
- * (data) by m2c, which made MWCC choose sda21 addressing for it - wrong,
- * since function addresses are always far-addressed. Declaring it with
- * its real function signature and taking its address as a function
- * pointer fixes this to match retail's lis/addi exactly.
- * Fix 2: `SetWidgetRecordPivot(ptr, 0.5f, 0.5f)` passes the same
- * global float twice; m2c's inline double-reference reloads it, but
- * MWCC's real codegen loads it once (f1) and copies to the 2nd arg
- * register (f2) via `fmr`. Materializing 2 locals (f1 = the load, f2 =
- * f1) reproduces retail's real fmr instruction instead of a 2nd load.
- * Fix 3 (2026-09-10): the cleanup call was still a stale K&R-style
- * `fn_800BB074()` extern, called with ZERO arguments - but that
- * function was already identified and landed elsewhere as
- * `FreeRecordHeapBuffers(void *arg0)` (FreeRecordHeapBuffers),
- * which takes the pointer being freed. Retail's real disasm keeps the
- * loaded pointer in r3 (shared between the null-check and the call
- * argument); our stale no-arg call forced the null-check into r0
- * instead. Passing the pointer through closes
- * it.
+ * Fix 1: `&TickResultsQuadWidget` (a function's address, passed as a callback
+ * to SetWidgetRecordTick) must be declared with its real function type; as
+ * data MWCC chooses sda21 addressing, but function addresses are always
+ * far-addressed (lis/addi).
+ * Fix 2: `SetWidgetRecordPivot(ptr, 0.5f, 0.5f)` passes the same global float
+ * twice; MWCC loads it once (f1) and copies it to the 2nd arg register (f2)
+ * via `fmr`. Materializing 2 locals (f1 = the load, f2 = f1) reproduces it.
+ * Fix 3: the cleanup call is `FreeRecordHeapBuffers(void *arg0)`, which takes
+ * the pointer being freed; retail keeps the loaded pointer in r3 (shared
+ * between the null-check and the call argument), so passing the pointer
+ * through keeps the null-check in r3.
  *
  * Residual: retail interleaves the ptr-reload for the `|= 0x400` flags
  * update AROUND the float-constant load/copy in a specific order

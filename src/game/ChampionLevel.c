@@ -1455,8 +1455,8 @@ void OnLevelPadTick(PadSlot *pad) {
  * if the hover marker was tilted, then either updates a rotation angle
  * (`marker->2F0 == 3`, same `marker->374` clamp idiom as every sibling
  * in this cluster) or blends a candidate aim-position (real Gekko
- * paired-single `ps_madds0` tilt-blend, hand-transcribed from disasm -
- * m2c cannot decode `ps_madds0`/`ps_add`/`ps_sub`) toward the marker's
+ * paired-single `ps_madds0` tilt-blend, hand-transcribed from disasm)
+ * toward the marker's
  * own 0x18/0x20 and 0xC/0x14 waypoint fields, then adds the marker's
  * CURRENT position and - if a real hole/target reference point exists
  * (`GetSkyDomePosition`) - only commits the new position when its distance
@@ -1477,24 +1477,11 @@ void OnLevelPadTick(PadSlot *pad) {
  * block (with the `rec->3 == 0xA` extra reticle-kind step) run once
  * more whenever that distance crosses `4.0f`/`2.0f`.
  *
- * Confirmed via m2c (build/GKREB2/asm/auto_01_8000AC44_text.s) plus
- * full ground-truth disasm cross-check: fixed 4 call-argument chains
- * m2c's own raw output dropped or undercounted (`SetActorReactionKindAndSwitchAnim`'s real
- * first `s32` argument at all 3 call sites, `SetSceneViewFollowTarget`'s real
- * leading actor-pointer argument, `SetThrowKindTexture`'s real 2nd argument,
- * and `StartSceneViewOverhead`'s real leading marker-pointer argument - the last
- * cross-checked directly against this call site's own register
- * liveness, not copied from a sibling file's own possibly-incomplete
- * guess), and hand-transcribed all 4 real paired-single blocks
- * (2 `ps_madds0` tilt-blend islands, a `ps_add` position-accumulate,
- * a `ps_sub` distance-delta - all sharing the established project
- * idiom of `register f32` locals + a real `asm{}` island, each
- * constant's pointer scoped tightly around its own island per this
- * project's established branch+multi-constant transcription rule).
- * Real struct shapes for the marker
- * actor kept as raw offset casts, matching every other sibling in this
- * cluster - not independently confirmed. NonMatching first pass - not
- * chased to byte parity given this function's size.
+ * The four paired-single blocks (2 `ps_madds0` tilt-blend islands, a `ps_add`
+ * position-accumulate, a `ps_sub` distance-delta) are `register f32` locals
+ * plus an `asm{}` island each, with each constant's pointer scoped tightly
+ * around its own island. The marker actor's struct shape is kept as raw
+ * offset casts, like every other sibling in this cluster.
  */
 s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
     void *scene = g_scene;
@@ -1741,16 +1728,9 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * `LockShotMeterPower` (whatever `ctx->468` currently holds becomes the final
  * captured power) and advances to state 3. Otherwise stays (-1).
  *
- * Confirmed via m2c + full ground-truth disasm cross-check: fixed the 1
- * `cror`-combined float comparison m2c rendered as `==` (real disasm
- * confirms `cror eq,gt,eq` synthesizes a `>=` test, the same idiom this
- * project has hit many times before), the 2 call-argument chains m2c's
- * own raw output dropped (both already cross-checked against this
- * project's own established real headers for these callees), and a real
- * "2 early returns share one epilogue instance" structural gap (an early
- * `return -1` inside the `pad == NULL` branch cost 2 extra instructions
- * vs. falling through to the function's own single trailing `return -1`
- * - closed 37 diffs -> 6 this way).
+ * `cror eq,gt,eq` synthesizes a `>=` float comparison. An early `return -1`
+ * inside the `pad == NULL` branch costs 2 extra instructions versus falling
+ * through to the function's single trailing `return -1`.
  *
  * NonMatching, 3 real word diffs remaining (byte-exact size, 312 bytes) -
  * retail computes the active player's own `+0x58` field address via a
@@ -1878,10 +1858,8 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 threshold = 0.95f;
             }
 
-            /* Real `>=` comparisons - both compile as `fcmpo`+
-             * `cror eq,gt,eq` (confirmed at 0x8000A2E8/0x8000A2F4), m2c's
-             * own raw output mis-renders this combined-bits idiom as
-             * `==`. */
+            /* Both `>=` comparisons compile as `fcmpo` + `cror eq,gt,eq`
+             * (0x8000A2E8/0x8000A2F4). */
             if ((level->sweep.speed >= level->sweep.maxSpeed) &&
                 (level->shot.power >= threshold)) {
                 /* THE REAL "POWERED-UP" POWER THRESHOLD: power >= 0.98
@@ -2185,11 +2163,8 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * (round complete); otherwise sets a flag bit on `ctx->4` (`0x10000000`)
  * and returns 0 (advance to the next state).
  *
- * Confirmed via m2c (clean output, no M2C_ERROR spots) + full ground-
- * truth disasm cross-check - every field offset/branch condition/call
- * shape above matches exactly; `rec`'s own sub-struct shape kept as raw
- * offset casts (real field layout not independently confirmed), matching
- * this cluster's convention.
+ * `rec`'s sub-struct shape is kept as raw offset casts, like the rest of
+ * this cluster.
  *
  * NonMatching, 90.1% fuzzy match, byte-exact size (488 bytes) - almost
  * all of the real gap is the unrolled shift-compact loop noted above
@@ -2767,12 +2742,7 @@ s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
  * `GAME_STATE_WORLD_HUB`, any other mode bails to
  * `GAME_STATE_FRONT_END`. Either way returns 0 (done).
  *
- * Confirmed via m2c (clean output, no M2C_ERROR spots) + full ground-
- * truth disasm cross-check - the only real correction needed was
- * `InitPadTriggerPopupRecord`'s true 4-arg call shape (m2c's own raw
- * output guessed a spurious 5th trailing void* argument from a
- * leftover-live register, r7, reloaded fresh from ctx->708 right before
- * the real call but not actually read by it).
+ * `InitPadTriggerPopupRecord` takes four arguments.
  *
  * The flags-clear stays a wide `s32` computation truncated back to
  * `u16` (a plain `&=` on the `u16` lvalue emits a 16-bit `andi.` where
@@ -3441,11 +3411,7 @@ void DrawLevelSlotHighlights(LevelData *level, Scene *scene) {
  * (`(w|h)*0.5f + x|y`), converts the 4 screen-space rect corners
  * (`a`=left, `b`=top, `c`=right, `d`=bottom) into 4 3D points (constant
  * `z` = `-1e-05f`), transforms them by the channel matrix
- * (`TransformPoints` - its signature only takes `(mtx, dst, src,
- * count)`; m2c's own guess wrongly kept 6 trailing floats that are just
- * leftover live FPU registers from the preceding computation, the same
- * "extra call argument" m2c bug class already documented elsewhere in
- * this project), sets a fixed alpha-blended/Z-tested/untextured render
+ * (`TransformPoints(mtx, dst, src, count)`), sets a fixed alpha-blended/Z-tested/untextured render
  * state, then draws the 4 transformed points as a triangle strip (a
  * quad) with a fixed per-corner color gradient (red/yellow/green/cyan) -
  * a debug or selection-highlight rect, not a normal textured UI element.

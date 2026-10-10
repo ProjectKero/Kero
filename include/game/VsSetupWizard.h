@@ -17,9 +17,8 @@ void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
  * comment). Called once per active player slot (loop 0..b-1) by
  * UpdateVsSetupState (game/VsSetupState.c), which passes the
  * shared wizard-state id as `a` (currently typed s32 for ABI purposes
- * only - real ground-truth disasm/m2c output treats it as a pointer to
- * one large per-wizard record; the true struct type hasn't been landed
- * yet) and the number of active players as `b`.
+ * only - it is a pointer to one large per-wizard record whose struct type
+ * hasn't been landed yet) and the number of active players as `b`.
  *
  * A single state byte at offset +0x30 of `a` drives 6 confirmed
  * sub-states, i.e. this ONE function is the real shared driver for
