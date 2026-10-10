@@ -1246,7 +1246,7 @@ void ExitSaveScreenState(void) {
 /**
  * @note Address: 0x8009F32C
  * @note Size: 0x2A0
- * @note Match: 99.88% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real per-frame update handler - see
  * game/GameStates.c's own dispatch table. Real signature is
@@ -1309,8 +1309,9 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
     s32 i;
     SaveSlotSelectState *state = g_saveSlotSelectState;
     Scene *scene = g_scene;
+    f32 dt = 1.0f / 30.0f;
 
-    state->pulsePhase += (f32) elapsedFrames * (1.0f / 30.0f);
+    state->pulsePhase += (f32) elapsedFrames * dt;
     if (state->pulsePhase > (12.0f * PI_F)) {
         state->pulsePhase -= (12.0f * PI_F);
     }
@@ -1334,7 +1335,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
             g_padStatus = UpdatePadSystem(0);
         }
 
-        result = handlers[state->phase](state, g_padStatus, 1.0f / 30.0f);
+        result = handlers[state->phase](state, g_padStatus, dt);
         if (result >= 0 && result != state->phase) {
             state->prevPhase = state->phase;
             state->phase = (u8) result;
@@ -1352,22 +1353,22 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
             state->prevMessageKind = (u8) state->messageKind;
         }
 
-        TickChampionSceneFrame(scene, 1.0f / 30.0f);
-        UpdateActiveWidgetRecords((s32) g_padStatus->trg, 1.0f / 30.0f);
-        UpdateActivePadTriggerPopupRecords((s32) g_padStatus->trg, 1.0f / 30.0f);
+        TickChampionSceneFrame(scene, dt);
+        UpdateActiveWidgetRecords((s32) g_padStatus->trg, dt);
+        UpdateActivePadTriggerPopupRecords((s32) g_padStatus->trg, dt);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 1.0f / 30.0f);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, dt);
         }
         if (g_fadeState.phase != 0) {
-            UpdateFadeState(&g_fadeState, 1.0f / 30.0f);
+            UpdateFadeState(&g_fadeState, dt);
         }
 
         if (state->movie != NULL) {
-            UpdateMovieState(state->movie, 1.0f / 30.0f);
+            UpdateMovieState(state->movie, dt);
         }
 
-        UpdateTypewriterText(state->typewriter, 1.0f / 30.0f);
+        UpdateTypewriterText(state->typewriter, dt);
     }
 
     if (g_frameUpdateSuspended == 0) {

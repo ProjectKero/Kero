@@ -410,7 +410,7 @@ void ExitSaveSlotSelectState(void) {
 /**
  * @note Address: 0x8009D3E4
  * @note Size: 0x368
- * @note Match: 99.91% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Per-frame update of the save slot select state. Advances `pulsePhase` by
  * the elapsed time (wrapping at 12*pi), then runs one step per elapsed
@@ -429,8 +429,9 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
     SaveSlotSelectPhaseHandler *handlers;
     s32 i;
     SaveSlotSelectState *item = g_saveSlotSelectState;
+    f32 dt = 1.0f / 30.0f;
 
-    item->pulsePhase += (f32) elapsedFrames * (1.0f / 30.0f);
+    item->pulsePhase += (f32) elapsedFrames * dt;
     if (item->pulsePhase > (12.0f * PI_F)) {
         item->pulsePhase -= (12.0f * PI_F);
     }
@@ -455,7 +456,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
         }
 
         phase = item->phase;
-        result = handlers[phase](item, g_padStatus, 1.0f / 30.0f);
+        result = handlers[phase](item, g_padStatus, dt);
         if (result >= 0 && result != item->phase) {
             item->prevPhase = item->phase;
             item->phase = (u8) result;
@@ -507,14 +508,14 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
             item->randTimerB -= 1;
         }
 
-        UpdateActiveWidgetRecords(g_padStatus->trg, 1.0f / 30.0f);
-        UpdateActivePadTriggerPopupRecords((s32) g_padStatus->trg, 1.0f / 30.0f);
+        UpdateActiveWidgetRecords(g_padStatus->trg, dt);
+        UpdateActivePadTriggerPopupRecords((s32) g_padStatus->trg, dt);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 1.0f / 30.0f);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, dt);
         }
         if (g_fadeState.phase != 0) {
-            UpdateFadeState(&g_fadeState, 1.0f / 30.0f);
+            UpdateFadeState(&g_fadeState, dt);
         }
     }
 
