@@ -49,9 +49,6 @@ void StartSceneViewShake(SceneView *view, s32 tag, f32 rightAmp, f32 upAmp, f32 
  * fade runs over `shakeDuration` seconds (up for a negative one, down for a
  * positive one; zero holds it at full) and the shake stops once
  * `shakeElapsed` has passed it.
- *
- * NonMatching: register numbering only (retail holds the duration and the
- * elapsed time in f3 and f2, here it is the other way round).
  */
 void UpdateSceneViewShake(SceneView *view, f32 dt) {
     Scene *scene = g_scene;
@@ -158,7 +155,7 @@ void UpdateSceneViewBlendOrbit(SceneView *view, f32 dt) {
             if (dist > 1e-07f) {
                 dist = -view->distance;
                 if (fabsf(dist) > 1e-07f) {
-                    view->distance = dt * (view->springStiffness * dist) + view->distance;
+                    view->distance += dt * (view->springStiffness * dist);
                 }
                 spring = view->springStiffness * (view->distance - dist) + view->springDamping * DotVec(&w, &step) / dist;
                 ScaleVec(&step, &w, spring * dt);
@@ -241,7 +238,7 @@ void StartSceneViewDuel(SceneView *view, Actor *target, Actor *partner, f32 radi
 /**
  * @note Address: 0x800831D0
  * @note Size: 0x370
- * @note Match: 99.89% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Camera mode 18 (entry 18 of the status table): a camera for two actors
  * facing each other. The follow distance eases toward unk33C, and the eye
@@ -271,7 +268,7 @@ void UpdateSceneViewDuel(SceneView *view, f32 dt) {
 
     dist = view->goalDistance - view->distance;
     if (fabsf(dist) > 1e-07f) {
-        view->distance = dt * (view->springStiffness * dist) + view->distance;
+        view->distance += dt * (view->springStiffness * dist);
     }
     goal = view->eyeGoal;
     SubVec(&w, &view->camera.eye, &goal);
@@ -298,7 +295,7 @@ void UpdateSceneViewDuel(SceneView *view, f32 dt) {
     LerpVec3(&goal, &target->pos, &partner->pos, view->duelBlend);
     goal.y += view->duelLift;
     SubVec(&w, &goal, &view->lookTarget);
-    speed = kSceneViewCatchUpRate * 0.5f * NormalizeVec3(&w);
+    speed = kSceneViewCatchUpRate / 2.0f * NormalizeVec3(&w);
     catchUp = speed * dt;
     ScaleAddVec(&view->lookTarget, &w, catchUp, &view->lookTarget);
     if (view->duelOrbit) {

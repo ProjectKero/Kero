@@ -1017,7 +1017,7 @@ config.libs = [
             Object(Matching, "game/SetCornerShotBase.c"),
             Object(Matching, "game/SetCornerShotCorner.c"),
             Object(Matching, "game/SetCornerShotSpread.c"),
-            Object(NonMatching, "game/SceneViewModes.c"),
+            Object(Matching, "game/SceneViewModes.c"),
             Object(NonMatching, "game/PlanetSelect.c"),
             Object(Matching, "game/SortLevelTransitionPlayers.c"),
             Object(Matching, "game/CompareLevelTransitionParamRecords.c"),
