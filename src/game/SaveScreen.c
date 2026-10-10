@@ -1300,9 +1300,6 @@ void ExitSaveScreenState(void) {
  * g_fadeState if active (DrawScreenFadeOverlay/DrawFadeState);
  * RestoreRenderState(); FinishFrameCopy(); and finally
  * MovieDrawDone(state->movie) if set.
- *
- * NonMatching: register numbering only (the int-to-float constant and
- * 1/30 swap f2/f3 in the pulse update).
  */
 void UpdateSaveScreenState(s32 elapsedFrames) {
     SaveScreenStateHandler *handlers;

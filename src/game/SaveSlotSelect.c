@@ -422,8 +422,6 @@ void ExitSaveSlotSelectState(void) {
  * the two decorative random timers when they run out, and advances the
  * widgets, popups and both fades. Then draws the screen, the widgets,
  * popups and fades, and finishes the frame.
- *
- * NonMatching: register numbering only.
  */
 void UpdateSaveSlotSelectState(s32 elapsedFrames) {
     SaveSlotSelectPhaseHandler *handlers;
