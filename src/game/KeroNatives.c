@@ -4009,7 +4009,7 @@ void OpAimAtAimTarget(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x80025F50
  * @note Size: 0x640
- * @note Match: 94.29% (fuzzy)
+ * @note Match: 95.61% (fuzzy)
  *
  * The shot query: stack[-2] (0-32) picks an operation on the level's shot
  * (LevelData.sweep) and the active player, stack[-1] is its argument, and float
@@ -4027,6 +4027,8 @@ void OpDispatchLevelDataField(KeroFiber *record, void *stack) {
     LevelData *level = g_levelData;
     MotionSweep *sweep = &level->sweep;
     PlayerState *player = &level->playerStates[level->activePlayer];
+    AlignedVec delta;
+    AlignedVec deltaXZ;
 
     switch (code) {
     case 4:
@@ -4087,13 +4089,11 @@ void OpDispatchLevelDataField(KeroFiber *record, void *stack) {
         SetResultF32(record, sweep->speed);
         return;
     case 9: {
-        AlignedVec delta;
         SubVecXZ(&delta, &sweep->origin, &sweep->aimPoint);
         SetResultF32(record, ComputeXZDistance(&delta.x));
         return;
     }
     case 10: {
-        AlignedVec delta;
         SubVec(&delta, &sweep->aimPoint, &player->frog->pos);
         SetResultF32(record, ComputeDistance3D(&delta.x));
         return;
@@ -4102,13 +4102,11 @@ void OpDispatchLevelDataField(KeroFiber *record, void *stack) {
         SetResultF32(record, sweep->aimPoint.y - sweep->origin.y);
         return;
     case 12: {
-        AlignedVec delta;
         SubVecXZ(&delta, &sweep->landing, &sweep->origin);
         SetResultF32(record, ComputeXZDistance(&delta.x));
         return;
     }
     case 13: {
-        AlignedVec delta;
         SubVec(&delta, &sweep->landing, &sweep->origin);
         SetResultF32(record, ComputeDistance3D(&delta.x));
         return;
@@ -4117,13 +4115,11 @@ void OpDispatchLevelDataField(KeroFiber *record, void *stack) {
         SetResultF32(record, sweep->landing.y - sweep->origin.y);
         return;
     case 15: {
-        AlignedVec delta;
         SubVecXZ(&delta, &level->aimTarget, &sweep->origin);
         SetResultF32(record, ComputeXZDistance(&delta.x));
         return;
     }
     case 16: {
-        AlignedVec delta;
         SubVec(&delta, &level->aimTarget, &sweep->origin);
         SetResultF32(record, ComputeDistance3D(&delta.x));
         return;
@@ -4155,8 +4151,6 @@ void OpDispatchLevelDataField(KeroFiber *record, void *stack) {
         /* The aim point's elevation from the origin in degrees: the angle
          * between the delta and its XZ projection, negative when the aim
          * point is above. */
-        AlignedVec delta;
-        AlignedVec deltaXZ;
         f32 dot, angle, ratio, rawDeltaY;
 
         SubVec(&delta, &sweep->aimPoint, &sweep->origin);
@@ -4176,22 +4170,20 @@ void OpDispatchLevelDataField(KeroFiber *record, void *stack) {
         return;
     }
     case 24:
-        *(f32 *) &player->cpuAimPoint = ((f32 *) stack)[-1];
+        player->cpuAimPoint = ((s32 *) stack)[-1];
         return;
     case 25:
-        SetResultF32(record, *(f32 *) &level->playerStates[((s32 *) stack)[-1]].cpuAimPoint);
+        record->result = level->playerStates[((s32 *) stack)[-1]].cpuAimPoint;
         return;
     case 26:
-        SetResultF32(record, *(f32 *) &player->cpuAimPoint);
+        record->result = player->cpuAimPoint;
         return;
     case 27: {
-        AlignedVec delta;
         SubVecXZ(&delta, &level->aimTarget, &sweep->aimPoint);
         SetResultF32(record, ComputeXZDistance(&delta.x));
         return;
     }
     case 28: {
-        AlignedVec delta;
         SubVec(&delta, &level->aimTarget, &sweep->aimPoint);
         SetResultF32(record, ComputeDistance3D(&delta.x));
         return;
@@ -4206,7 +4198,7 @@ void OpDispatchLevelDataField(KeroFiber *record, void *stack) {
         SetResultF32(record, MTRandomFloat());
         return;
     case 32:
-        player->cpuAccuracy = ((s8 *) stack)[-1];
+        player->cpuAccuracy = ((s32 *) stack)[-1];
         return;
     }
 }

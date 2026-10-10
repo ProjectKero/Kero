@@ -1785,7 +1785,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 96.38% (fuzzy)
+ * @note Match: 96.53% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with game/UpdateTrajectoryGroundNormalMovementState.c (same
@@ -2047,11 +2047,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
                         return;
                     }
                     if (found->normal.y < 0.25881904f) {
-                        s32 x = *(s32 *) &found->normal.x;
-                        s32 z = *(s32 *) &found->normal.z;
-                        *(s32 *) &arg1->unk60.x = x;
-                        arg1->unk60.y = found->normal.y;
-                        *(s32 *) &arg1->unk60.z = z;
+                        arg1->unk60 = found->normal;
                         arg1->supportNode = NULL;
                         SetMovementPose(arg0, 0x17);
                         return;
