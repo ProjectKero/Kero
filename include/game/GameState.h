@@ -58,651 +58,161 @@ typedef struct GameStateEntry {
 
 extern GameStateEntry g_gameStates[23];
 
-/* Top-level game-state indices for g_gameStates (0-21 = the 22 real states,
- * 22 = the sentinel entry documented above). States 9/13/15/19/20
- * were confirmed 2026-09-05 via real screenshots and/or decompiled scoring
- * logic (see each state's own comment below) - state 12 is the Japanese release's title/mode-select screen, left
- * unreachable in this build. */
+/* Top-level game-state indices for g_gameStates (0-21 are the 22 states,
+ * 22 is the sentinel entry documented above). State 12 is the Japanese
+ * release's title/mode-select screen and is unreachable in this build. */
 typedef enum GameStateIndex {
-    GAME_STATE_FRONT_END = 0,           /* loading screen / boot screen-fade overlay, shared with GameBoot.c */
-    GAME_STATE_NOW_LOADING = 1,       /* the "NOW LOADING" screen (game/NowLoadingState.c): routes to whatever g_pendingStageIndex/g_pendingPlayMode queued */
-    GAME_STATE_CHAMPION = 2,          /* Champion mode / single-player - InitLevelState, UpdateLevelState, ExitLevelState */
-    GAME_STATE_WORLD_HUB = 3,         /* The hub between courses (its planet carousel also
-                                       * appears in VS mode): a 12-phase state (include/game/WorldHubState.h). It
-                                       * includes the FUV room (the mirrored floor UpdateWorldHubState
-                                       * draws outside phases 7-10), hint menus (phases 1-3) and the
+    GAME_STATE_FRONT_END = 0,         /* loading screen / boot screen-fade overlay, shared with GameBoot */
+    GAME_STATE_NOW_LOADING = 1,       /* the "NOW LOADING" screen: routes to whatever g_pendingStageIndex/g_pendingPlayMode queued */
+    GAME_STATE_CHAMPION = 2,          /* Champion mode / single-player: InitLevelState, UpdateLevelState, ExitLevelState */
+    GAME_STATE_WORLD_HUB = 3,         /* The hub between courses (its planet carousel also appears in VS mode): a 12-phase
+                                       * state (include/game/WorldHubState.h) with the FUV room (the mirrored floor
+                                       * UpdateWorldHubState draws outside phases 7-10), hint menus (phases 1-3) and the
                                        * 5-planet carousel (UpdateCourseSelectSelection, phase 7). */
-    GAME_STATE_PICWICK = 4,         /* 3-tab FROGS/ITEMS/OPTIONS management screen, shown by the hub-world companion character "Basket-kun" (English localization: Picwick, whose avatar appears in the screen's own corner) - loads basket%s.db. NOT a minigame - CORRECTED, was misidentified as "Basketball" from the asset filename alone; confirmed via the user's own game knowledge plus a real screenshot of the menu. */
-    GAME_STATE_SHOP = 5,              /* item Shop (loads shop%s.db) - "Shop" is OUR name inferred from the
-                                       * DVD filename, per this project's usual convention. A real screenshot
-                                       * (PS2 version, not GC-confirmed - but PS2/GC menu screens have matched
-                                       * closely everywhere else checked this session) shows the actual on-screen
-                                       * title/background watermark reads "Vending Machine" instead, with a
-                                       * "Buy an item"/"Stock it"/"Open Picwick" UI - real confirmed item
-                                       * description shown ("Power-Fuel - Doubles the energy frogs get from
-                                       * Frog-Fuel.") matches this session's already-landed item table
-                                       * (sweep_data_8024B138.c's g_stockedItemTableEnglish) word-for-word. Kept the enum
-                                       * name as-is (Shop/vending-machine are the same real concept, unlike the
-                                       * Bocap/Bottle-Cap case), but the real in-universe framing is a vending
-                                       * machine, not a staffed shop. */
-    GAME_STATE_SOUND_TEST = 6,        /* Sound Test debug menu (confirmed via "SFX %3d:%s"/"VOX %3d:%s" strings) */
-    GAME_STATE_RESULTS = 7,           /* RECONCILED 2026-09-05 (decompiled Init/Update/ExitResultsState,
-                                       * see ResultsState/game/ResultsStateUpdate.c/
-                                       * ResultsStateExit): results/ranking screen, but NOT where the
-                                       * real hole-by-hole win-condition logic lives - all 3 confirmed real,
-                                       * NonMatching landings (71%/88%/67% fuzzy match).
-                                       *
-                                       * `init` allocates the results-screen context blob and builds the
-                                       * 3D character scene from the course's own scenery data, positioning
-                                       * per-player UI records via ALREADY-COMPUTED rank/score bytes read
-                                       * straight out of `g_levelTransitionParams` (`[0xA8+i]`/`+4+i*0x24`) -
-                                       * it never computes a ranking itself, only displays one. `update` is a
-                                       * pure per-frame UI tick (pad input routed through this screen's own
-                                       * `g_resultsPhaseHandlers` substate dispatch table, widget animation, shared
-                                       * screen-fade overlay/fade-state ticks) - no score/hole-count field anywhere. `exit`
-                                       * is real post-round REWARD/unlock bookkeeping (course-completion
-                                       * counters, sound-test/gallery unlock flags, a persistent points/money
-                                       * total on `g_currentSaveSlot+0x70`) gated on the already-known rank
-                                       * byte - converts a known outcome into save-file rewards, doesn't
-                                       * determine the outcome.
-                                       *
-                                       * THE REAL ANSWER: see GAME_STATE_SCORECARD (9) below - the actual
-                                       * "highest total wins" / "most holes won" win-condition computations
-                                       * were found there, not here. This state is purely a results/rewards
-                                       * DISPLAY screen. */
+    GAME_STATE_PICWICK = 4,           /* 3-tab FROGS/ITEMS/OPTIONS management screen, shown by the hub-world companion
+                                       * "Basket-kun" (English: Picwick) */
+    GAME_STATE_SHOP = 5,              /* item shop (loads shop%s.db). In game it is a vending machine ("Buy an item" /
+                                       * "Stock it" / "Open Picwick"); the name comes from the DVD filename. */
+    GAME_STATE_SOUND_TEST = 6,        /* Sound Test debug menu ("SFX %3d:%s" / "VOX %3d:%s" strings) */
+    GAME_STATE_RESULTS = 7,           /* results/ranking screen. `init` allocates the results-screen context and builds
+                                       * the 3D character scene from the course's scenery data, placing per-player UI
+                                       * records from rank and score bytes already computed in g_levelTransitionParams
+                                       * (it never ranks players itself). `update` is a per-frame UI tick: pad input
+                                       * through g_resultsPhaseHandlers, widget animation, the shared screen-fade overlay
+                                       * and fade state. `exit` is post-round reward bookkeeping (course-completion
+                                       * counters, sound-test/gallery unlock flags, the persistent points total at
+                                       * g_currentSaveSlot+0x70), gated on the rank byte. The win-condition logic is
+                                       * in GAME_STATE_SCORECARD. */
     GAME_STATE_GASHAPON = 8,          /* Gashapon capsule-toy minigame (loads gashpong%s.db) */
-    GAME_STATE_SCORECARD = 9,         /* RESOLVED 2026-09-05 (decompiled UpdateScorecardState/
-                                       * InitScorecardState, see ScorecardStateUpdate/
-                                       * ScorecardStateInit - ExitScorecardState was already landed
-                                       * in ScorecardState): golf scorecard/round-summary (9-row x
-                                       * 6-column tile grid, confirmed via `update`'s own draw loop) - THIS IS
-                                       * WHERE THE REAL HOLE-BY-HOLE WIN-CONDITION LOGIC LIVES, for BOTH
-                                       * remaining string-table rulesets. Both functions are real, honest
-                                       * NonMatching landings (45%/47% fuzzy match - lower than most of this
-                                       * project's landings; several field names are working guesses, see each
-                                       * file's own comment) but the CONTROL FLOW and every global/field this
-                                       * writeup cites is confirmed via direct disasm, not guessed.
+    GAME_STATE_SCORECARD = 9,         /* golf scorecard / round summary (9-row x 6-column tile grid). This is where the
+                                       * win conditions of both rulesets are computed. `init` branches on the exit
+                                       * reason byte (g_levelTransitionParams[0]):
+                                       *  - Stroke Play ("highest total wins", kVsRuleTotalScoreDescEn): a descending
+                                       *    selection sort of every player by their +0x10 score field, giving tied
+                                       *    scores the same rank (the rank counter only advances when the running best
+                                       *    value changes).
+                                       *  - Match Play ("most holes won", 2 players, kVsRuleMostHolesDescEn; reasons 4
+                                       *    and 5): compares the two players' cumulative hole-win counts
+                                       *    (g_levelTransitionParams[0x10] vs [0x34]) and stamps the current hole
+                                       *    (g_currentSaveSlot+0x41) with a win/lose/tie marker in two 4-byte per-hole
+                                       *    history arrays (+0x14..0x17, +0x38..0x3B), then recomputes the two totals
+                                       *    from that history.
+                                       * `update` checks the two totals for an exact tie and, once the hole reaches 4,
+                                       * draws a highlight quad and the "tied" text banner
+                                       * (DrawMultilineText(0x56, ...)). */
+    GAME_STATE_SAVE_SCREEN = 10,      /* the "save your progress?" screen: a looping background movie with a Yes/No
+                                       * prompt, then a second Yes/No "quit to title?" prompt.
+                                       * UpdateSaveScreenActorState (dispatch slot 0) increments a u16 save counter at
+                                       * g_currentSaveSlot+0x84, capped at 50, and fires UnlockBottleCap when it hits the
+                                       * cap (the unlock of the secret character after 50 saves).
+                                       * InitSaveScreenState passes the "save.db" asset slot to LoadStateScene, which
+                                       * never reads it; the DVD load it does perform is "savetex.cat" (the screen's
+                                       * texture pack). Where save.db itself is loaded is not known. */
+    GAME_STATE_SAVE_SLOT_SELECT = 11, /* the "PLAY WHICH GAME?" 4-save-slot picker: reads the four save-slot records from
+                                       * g_saveDataBuffer and draws each one's localized "Play Time" / "Money" / "NEW"
+                                       * labels (SaveSlotSelectDraw). Reached from UpdateMainMenuState's "Start a game"
+                                       * (via g_frontEndPhaseHandlers phase 5), UpdateHolePreviewLogic's B-button quit
+                                       * path, and UpdateCourseSelectTransitionOut's pendingTransitionKind == 1. See
+                                       * GAME_STATE_SAVE_SLOT_DELETE, which shares this implementation. */
+    GAME_STATE_JP_TITLE = 12,         /* the Japanese release's title/mode-select screen. No code sets the next state to
+                                       * 12. It loads "modesel.cat" (no language suffix; the US disc only has
+                                       * modesel_en.cat), draws the JP menu atlas, plays movies in two phases, and can
+                                       * still leave for VS setup (13), which checks for a previous state of 12. */
+    GAME_STATE_VS_SETUP = 13,         /* the "VS SETTINGS" ruleset picker (Stroke vs Match Play), shown between SELECT
+                                       * MODE's "VS Mode" choice and the ENTRY/ASSIGN PLAYERS screens (loads vsset.db).
+                                       * Reached by RequestVsSetupTransition, which is ActorEvent opcode 369 (fired from
+                                       * the SELECT MODE menu script). Per-frame update is UpdateVsSetupState, which runs
+                                       * UpdateVsSetupWizard for each active player: a state byte at +0x30 drives the
+                                       * ruleset picker (states 1/2) and the rest of the VS setup flow (Assign Players,
+                                       * Character+Frog select, Get Ready item shop: states 3-6). It is the one-time
+                                       * initial setup of a VS session; GAME_STATE_VS_ARENA is the recurring per-hole
+                                       * re-setup. */
+    GAME_STATE_PLANET_SELECT = 14,    /* VS mode's planet picker: the 3D carousel of the five planets, reached from
+                                       * GAME_STATE_VS_SETUP when the wizard finishes (Champion mode shows the same
+                                       * carousel inside the world hub). It only picks a planet, which becomes the
+                                       * round's course group. Phases run through g_planetSelectPhaseHandlers (pick,
+                                       * then confirm, which hands off to GAME_STATE_NOW_LOADING). See
+                                       * include/game/PlanetSelectState.h and UpdateVsSetupWizard for the 13 -> 14 ->
+                                       * 19 -> 20 chain. UpdateVsArenaSetupState's case 10 also stores 14 into
+                                       * g_nextGameStateIndex; whether the player sees this screen again after a
+                                       * per-hole re-setup is not known. */
+    GAME_STATE_BOTTLE_CAP = 15,       /* the Bottle Cap collectible gallery (DVD asset name "bocap", loads bocap%s.db) */
+    GAME_STATE_ATTRACT_MODE = 16,     /* the Attract Mode demo loop: single player, unmotivated shots, a pulsing "DEMO"
+                                       * watermark, always Hole 1 / Turn 1, and a quicker shot-to-shot pace than real
+                                       * play. Any newly pressed button on any pad (mask 0x1F70: A/B/X/Y/START/Z/R/L)
+                                       * queues a transition straight back to GAME_STATE_FRONT_END.
                                        *
-                                       * `init`'s exit-reason byte (`g_levelTransitionParams[0]`) selects one of
-                                       * 2 completely different code paths depending on whether this is a
-                                       * 2-player head-to-head round (reason 4 or 5) or a normal round (Champion
-                                       * or Stroke Play):
+                                       * Entry: g_pendingPlayMode (which NowLoadingState switches on to choose this
+                                       * state, GAME_STATE_CHAMPION or GAME_STATE_STROKE_PLAY) is set to 1 only by
+                                       * StartNewGameSetup, which UpdateTitleScreenState calls after
+                                       * g_titlePromptTimeoutSeconds (30.0f) pass with no START press, and which
+                                       * UpdateMainMenuState's B-button quick start also reaches. Starting a real game
+                                       * never lands here.
                                        *
-                                       * - STROKE PLAY ranking ("highest total after 4 holes wins",
-                                       *   `kVsRuleTotalScoreDescEn`): the normal-round path runs a real descending
-                                       *   SELECTION SORT of every player by their own `+0x10` field (the same
-                                       *   `field0x7C` "score/time value" `LevelStateExit`'s own
-                                       *   per-player copy-out already writes), correctly giving tied scores the
-                                       *   SAME rank number (only advancing the rank counter when the running
-                                       *   best value actually changes between picks) - a genuine "who has the
-                                       *   higher total" computation, not just a display copy.
+                                       * Why it looks like a demo: StartNewGameSetup fixes the player count at 1
+                                       * (g_levelTransitionParams[2]) and seeds g_levelTransitionParams[4] with a
+                                       * weighted-random 0-16 "starting hole" value, which InitLevelStateAttractMode
+                                       * reuses as the costume index into g_attractCharacterPicks (so the character is
+                                       * random). Nothing in the update loop or the 10-entry g_attractModePhaseHandlers
+                                       * table advances a hole or turn counter; slot 4 (UpdateAttractModeRetryPhase)
+                                       * calls StartNewGameSetup again and re-enters the state (or bails to
+                                       * GAME_STATE_FRONT_END on failure), so the loop cycles to a fresh random preview.
+                                       * The "DEMO" watermark is one corner quad drawn by UpdateLevelStateAttractMode
+                                       * (g_actorTable[0x256]), centred at (150, 370) with half-extents pulsing between
+                                       * 32 and 128 as 1.0f - shakeScale * fabsf(SinPoly(timeAccum, dt)). Its update has
+                                       * no "message pending" gate. Shot power uses the same targeting math as Champion
+                                       * (SetupBallisticPowerTurnState). The demo assets are demo0-22.cat (six-entry
+                                       * zlib archives, two sub-assets identical across courses).
                                        *
-                                       * - MATCH PLAY tally ("most holes won, 2-player", `kVsRuleMostHolesDescEn`): the
-                                       *   head-to-head path compares the 2 players' own RUNNING CUMULATIVE
-                                       *   hole-win counts (`g_levelTransitionParams[0x10]` vs `[0x34]` - the
-                                       *   SAME 2 byte offsets, reused for a completely different purpose than
-                                       *   the Stroke Play path above) and stamps the CURRENT hole (indexed by
-                                       *   `g_currentSaveSlot+0x41`, a 0-based current-hole counter) with a
-                                       *   win/lose/tie marker into 2 persistent 4-byte per-hole history arrays
-                                       *   living inside `g_levelTransitionParams` itself (`+0x14..0x17`/
-                                       *   `+0x38..0x3B`). Those same 2 running-total fields are THEN
-                                       *   RECOMPUTED later in the SAME function from that 4-hole history
-                                       *   (counting actual wins so far) - i.e. `InitScorecardState` is
-                                       *   both the reader and the writer of the real cumulative tally, called
-                                       *   once each time the scorecard is shown between holes.
+                                       * g_attractModePhaseHandlers: none of its 10 entries compares players' scores.
+                                       * They are the same generic claim/aim/resolve per-target-kind state machine as
+                                       * g_strokePlayPhaseHandlers (claim a lily-pad target, aim, resolve the throw's
+                                       * score/combo, show a caption and SFX): slot 7 picks one of 14 caption+SFX
+                                       * pairs by outcome kind, slot 8 is TryClaimFlaggedSlot2, slot 9 waits for the
+                                       * throw to land and remaps the next per-kind table (g_attractZoneEntries), slot 3
+                                       * (DispatchAttractModeAimReaction) hosts a 31-entry jump table on the target's
+                                       * animation-state byte.
                                        *
-                                       * `update` independently confirms the SAME 2 fields are live match-state:
-                                       * it checks `g_levelTransitionParams[0x10] == [0x34]` (an exact tie) and,
-                                       * gated on the current hole/round reaching 4, draws a highlight quad and
-                                       * draws a text line (`DrawMultilineText(0x56, ...)`) - a "the match is
-                                       * tied" banner. This is the ONLY place found anywhere in this whole
-                                       * investigation (across every LevelState/LevelStateAttractMode/
-                                       * LevelStateStrokePlay/ResultsState function) where 2 players' own
-                                       * totals are read back and compared against EACH OTHER.
-                                       *
-                                       * Both computations consume values `LevelStateExit`'s own
-                                       * per-player copy-out already produces (`field0x7C`) - neither is a NEW
-                                       * raw-throw-scoring computation - but this is where those values are
-                                       * actually turned into a WIN DETERMINATION (a sorted placement, or a
-                                       * head-to-head ahead/behind/tied comparison), closing the open question
-                                       * both GAME_STATE_ATTRACT_MODE (16) and GAME_STATE_STROKE_PLAY (17)'s own
-                                       * enum comments left open. */
-    GAME_STATE_SAVE_SCREEN = 10,      /* RENAMED 2026-09-11 from "GAME_STATE_MOVIE" - that name described the
-                                       * mechanism (a real short looping background FMV)
-                                       * but not the actual screen: user-confirmed (from playing the game) this
-                                       * is the SAVE GAME screen - looping FMV + Yes/No "save your progress?"
-                                       * prompt, then a 2nd Yes/No "quit to title?" prompt. Also confirms a real
-                                       * secret achievement: `UpdateSaveScreenActorState` (UpdateSaveScreenActorState, dispatch slot 0)
-                                       * increments a u16 counter at `g_currentSaveSlot+0x84` (currently unnamed,
-                                       * inside SaveSlotState.h's pad80 gap) every time the player saves, capped
-                                       * at 50, firing a shared "game-progress event" notifier (`UnlockBottleCap`)
-                                       * once it hits the cap - almost certainly the trigger for the secret
-                                       * bonus playable character the user described unlocking after 50 saves.
-                                       *
-                                       * NOTE on save.db (revised - an earlier version of this comment overclaimed
-                                       * a proven link): `InitSaveScreenState` (0x8009F668, not yet landed)
-                                       * DOES compute `&g_stateAssetTable[0x1c/4]` (the table slot holding the literal
-                                       * string "save.db") and pass it to `LoadStateScene` - but LoadStateScene's own
-                                       * already-landed doc comment (LoadStateScene) confirms that argument is
-                                       * NEVER read by its body, at all. The real DVD load this same function DOES
-                                       * perform, via the already-landed `LoadDvdAssetEntry`, is for `savetex.cat`
-                                       * (a different, already-known 12-slot texture-catalog table) - the save
-                                       * screen's TEXTURE pack, not save.db. Where save.db (the dialogue/message
-                                       * pack) actually gets loaded is NOT yet found - the filename/content match
-                                       * to this screen remains
-                                       * real and strong, but is not proven at the code level. Don't restate the
-                                       * "proven" framing from that memory's own stale first pass. */
-    GAME_STATE_SAVE_SLOT_SELECT = 11, /* RENAMED 2026-09-05 from the historical "GAME_STATE_MOVIE2" - that name
-                                       * was never based on decompiled content, just a guessed label for "the
-                                       * other half of a byte-identical function-pointer pair" (see
-                                       * GAME_STATE_SAVE_SLOT_DELETE below). Ground-truth disasm of this whole
-                                       * cluster (SaveSlotSelectDraw's DrawSaveSlotSelectScreen/
-                                       * DrawSaveSlotBox, was fn_8009AA44/fn_8009AFFC) shows no movie/FMV
-                                       * playback anywhere - it reads g_saveDataBuffer's 4 real save-slot records
-                                       * directly and draws each one's localized "Play Time"/"Money"/"NEW" labels,
-                                       * CONFIRMING this is the user-identified "PLAY WHICH GAME?" 4-save-slot
-                                       * picker screen. Its own init/update/exit trio (Init/Update/
-                                       * ExitSaveSlotSelectState, SaveSlotSelectState) is reached from at least 3
-                                       * confirmed call sites: UpdateMainMenuState's "Start a game" confirm
-                                       * (via g_frontEndPhaseHandlers phase 5, FrontEndAwaitSaveSlotSelectLoad),
-                                       * UpdateHolePreviewLogic's own B-button "quit this round" path (game/
-                                       * UpdateHolePreviewLogic), and UpdateCourseSelectTransitionOut's
-                                       * own post-course "pendingTransitionKind == 1" dispatch (game/
-                                       * UpdateCourseSelectTransitionOut) - all 3 read as genuine "return to
-                                       * the top-level save/profile picker" exits, a coherent single role, not a
-                                       * generic reusable "fade bridge". See GAME_STATE_SAVE_SLOT_DELETE below for
-                                       * the shared-implementation "Delete a saved game" sibling. */
-    GAME_STATE_JP_TITLE = 12,         /* The Japanese release's title/mode-select screen (user-confirmed).
-                                       * Unreachable here: no code sets the next state to 12. It loads
-                                       * "modesel.cat" (no language suffix; the US disc only has
-                                       * modesel_en.cat), draws the JP menu atlas, plays movies in two of
-                                       * its phases, and can still leave for VS setup (13), which checks
-                                       * for a previous state of 12. */
-    GAME_STATE_VS_SETUP = 13,         /* CONFIRMED 2026-09-05 - this IS the real "VS SETTINGS" ruleset-picker
-                                       * screen (Stroke vs Match Play), the one screen shown between SELECT MODE's
-                                       * "VS Mode" choice and the ENTRY/ASSIGN PLAYERS screens, per a real
-                                       * screenshot walkthrough of the shipped game. Loads vsset.db. Reached via
-                                       * RequestVsSetupTransition (RequestVsSetupTransition,
-                                       * 0x8002A7E8), which is wired as ActorEvent opcode 369
-                                       * (KeroNativeTable.c) - i.e. fired from the SELECT MODE screen's own
-                                       * scripted menu bytecode when "VS Mode" is confirmed, not from a plain C
-                                       * call site. Per-frame update is UpdateVsSetupState
-                                       * (game/VsSetupState.c, 0x8007D6CC, true 100%), which for each active
-                                       * player calls UpdateVsSetupWizard (0x8007F544, see that function's
-                                       * own header comment for the full real state-machine breakdown) - a single
-                                       * state byte at +0x30 there drives not just the VS SETTINGS ruleset picker
-                                       * itself (states 1/2, confirmed via the exact real Stroke/Match Play rule
-                                       * description strings kVsRuleTotalScoreDescEn/kVsRuleMostHolesDescEn) but the entire rest of the
-                                       * VS setup flow after it too (Assign Players/Character+Frog select/Get
-                                       * Ready item shop - states 3-6). Not yet decompiled byte-for-byte (real
-                                       * address/size/behavior confirmed via m2c + ground-truth disasm only - an
-                                       * honest partial landing given the function's size, ~7KB with dozens of
-                                       * still-unnamed struct fields). */
-    GAME_STATE_PLANET_SELECT = 14, /* VS mode's planet picker (user-confirmed 2026-10-03):
-                                       * the 3D carousel of the five planets, reached from
-                                       * GAME_STATE_VS_SETUP when the wizard finishes. Champion
-                                       * mode shows the same carousel inside the world hub
-                                       * (state 3) to pick an opponent; this state only picks a
-                                       * planet, which becomes the round's course group. Phases
-                                       * run through g_planetSelectPhaseHandlers (pick, then
-                                       * confirm, which hands off to GAME_STATE_NOW_LOADING). See
-                                       * include/game/PlanetSelectState.h and
-                                       * UpdateVsSetupWizard for the 13->14->19->20
-                                       * chain.
-                                       *
-                                       * OPEN WRINKLE FOUND 2026-09-18: UpdateVsArenaSetupState's OWN
-                                       * case 10 ("GET READY all done", GAME_STATE_VS_ARENA's per-hole
-                                       * re-setup, see UpdateVsArenaSetupState's unk55
-                                       * field comment) ALSO stores this same literal 14 into
-                                       * g_nextGameStateIndex - a 3rd confirmed call site beyond
-                                       * the wizard's 2 (state 5's "someone still unassigned" bail).
-                                       * PlanetSelectState.c's own decompiled source has no
-                                       * VS-mode-aware branch that would skip its own Champion-style
-                                       * pick UI when arriving this way, so it's unresolved whether the
-                                       * player genuinely sees that screen again after a VS Mode
-                                       * per-hole re-setup completes, whether this case is rare/
-                                       * unreachable in normal play, or whether there's an un-modeled
-                                       * early-out - flagged as an open lead, not guessed at. */
-    GAME_STATE_BOTTLE_CAP = 15,        /* RESOLVED 2026-09-05: the real Bottle Cap collectible gallery (internal DVD asset/state name "bocap", loads bocap%s.db) - user identified the in-game name from a screenshot session; confirmed in code via g_currentSaveSlot+0x32's 50-bit unlock bitmask and the real OpUnlockBottleCap/OpTestBottleCapUnlocked/OpClearBottleCapUnlocked trigger functions (KeroNatives_80026A30), plus the full #1-50 name/description string table (game/sweep_data/sweep_data_8024B138.c). See BottleCapState/BottleCapState_2.c for the state's init/exit/per-frame-dispatch shell, and UpdateBottleCapGallery (was fn_8008BA30, NonMatching first-cut - hover-rotation/flash/cursor-pulse/reveal-sparkle orchestrator) + DrawBottleCapGalleryPanel (was fn_8008BEFC, NonMatching first-cut - background chrome/highlight/name-or-tagline-label/detail-panel draw pass) for the gallery screen's own real draw/logic, confirming the unlocked-name-vs-locked-tagline display mechanism exactly. */
-    GAME_STATE_ATTRACT_MODE = 16,     /* RENAMED 2026-09-10 from GAME_STATE_SUDDEN_DEATH: CONFIRMED by the user
-                                       * (own memory of playing retail Ribbit King, 2026-09-10) that what this
-                                       * cluster had been calling "Attract Mode" is really the game's Attract
-                                       * Mode - a single-player, unmotivated-random-shots demo loop with a
-                                       * pulsing "DEMO" watermark, always shown as Hole 1/Turn 1 (the turn
-                                       * counter never advances even across many throws), and a noticeably
-                                       * quicker shot-to-shot pace than real play. Every one of these behavioral
-                                       * claims now has a concrete mechanism in the decompiled code (see below).
-                                       *
-                                       * REAL TRIGGER MECHANISM (2026-09-10, was previously unresolved - see the
-                                       * now-corrected FrontEndPhases top comment): `g_pendingPlayMode` (the
-                                       * byte game/NowLoadingState.c's own router switches on to pick this state vs
-                                       * GAME_STATE_CHAMPION/GAME_STATE_STROKE_PLAY) is set to 1 in EXACTLY ONE
-                                       * place in the whole game - `StartNewGameSetup` (NewGameSetup). That
-                                       * function is reachable ONLY 2 ways, both classic attract-mode idioms, NOT
-                                       * through the real "Start a game"/"Delete a saved game" menu items (cursor
-                                       * 0/1 + A on the main menu goes to phase 5, the save-slot-select loading
-                                       * gate, an entirely different path that never touches `StartNewGameSetup`
-                                       * at all):
-                                       *   1) `UpdateTitleScreenState` (TitleScreenState, phase 2 of
-                                       *      `g_frontEndPhaseHandlers`) auto-calls `SeedNewGameRandomOrder`+
-                                       *      `StartNewGameSetup` itself once `g_titlePromptTimeoutSeconds`
-                                       *      (30.0f) of real time elapse with no PAD_BUTTON_START press - the
-                                       *      literal 30-second idle-timeout attract-mode fallback.
-                                       *   2) `UpdateMainMenuState`'s own PAD_BUTTON_B "quick start" shortcut
-                                       *      (cursor-independent, see MainMenuState) forwards to the SAME
-                                       *      phase 2 gate, which reaches the SAME 30-second timeout path if
-                                       *      START still isn't pressed (or immediately re-triggers it on a
-                                       *      repeat B/idle cycle).
-                                       * So this state is NEVER reached by deliberately starting a real game -
-                                       * it is a genuine, dedicated demo loop, resolving the "ordinary new-game
-                                       * start can randomly land here" mystery the old FrontEndPhases.c comment
-                                       * flagged as unexplained: there is no such thing as an "ordinary" landing
-                                       * here at all.
-                                       *
-                                       * WHY IT LOOKS LIKE A DEMO (2026-09-10, mechanisms behind each user-
-                                       * reported symptom):
-                                       *  - Single player: `StartNewGameSetup` hardcodes
-                                       *    `g_levelTransitionParams[2] = 1` (player count) unconditionally.
-                                       *  - "Random" character: this state's own `InitLevelStateAttractMode`
-                                       *    picks each player's costume via
-                                       *    `g_attractCharacterPicks[g_levelTransitionParams[4 + i]]`. For this path,
-                                       *    `g_levelTransitionParams[4]` was set by `StartNewGameSetup` to a
-                                       *    weighted-random 0-16 "starting hole" value
-                                       *    (`g_attractStartHoles[MTRandomSmall() % 0x1B]`) - a field genuinely meant
-                                       *    as a hole index in Champion's own flow, reused here (there is no
-                                       *    real character-select step anywhere in the auto-start chain) as a
-                                       *    costume lookup index instead. The "randomized" character the user
-                                       *    remembers is this reused, randomly-seeded byte, not a deliberate
-                                       *    demo character picker.
-                                       *  - Always Hole 1/Turn 1, never advancing: nothing in this state's own
-                                       *    update loop or its 10-entry `g_attractModePhaseHandlers` dispatch table (see
-                                       *    LevelStateUpdateAttractMode's own extern comment) increments a
-                                       *    hole/turn counter. The table's own slot 4 (`UpdateAttractModeRetryPhase`) "advances"
-                                       *    by calling `StartNewGameSetup` AGAIN and re-entering this whole state
-                                       *    from scratch (or bailing to `GAME_STATE_FRONT_END` on failure) - i.e.
-                                       *    the demo loop cycles to a brand-new random preview, it never
-                                       *    progresses hole-to-hole within one session, so any on-screen hole/turn
-                                       *    display is left at its zeroed init value forever.
-                                       *  - Pulsing "DEMO" watermark: CONFIRMED 2026-09-10.
-                                       *    `UpdateLevelStateAttractMode`'s own draw path has one quad draw
-                                       *    with NO Champion-mode equivalent at all - a fixed-position corner quad
-                                       *    (the four pool floats at 0x8029EA80..0x8029EA8C) whose half-size pulses every frame as
-                                       *    `pulse = 1.0f - shakeScale * fabsf(SinPoly(timeAccum, dt))`,
-                                       *    i.e. exactly the `base + constant*abs(sin(timer))` pulsing shape the
-                                       *    user independently described watching in-game, BEFORE being told this
-                                       *    formula. `SinPoly` itself isn't decompiled yet, but its 2-float
-                                       *    "phase, delta" signature and monotonically-accumulating 1st argument
-                                       *    (`g_attractModeTime`, ticked every elapsed frame) are consistent with a
-                                       *    sine-style oscillator. The quad's own real screen position, worked out
-                                       *    from the 4 real retail float constants read directly from orig/
-                                       *    GKREB2's DOL (150.0/370.0 center,
-                                       *    32.0/128.0 max pulse half-extents), comes
-                                       *    out to screen X~22-278 / Y~338-402 (assuming 640x480 - left ~3-43%
-                                       *    across, ~70-84% down) - matching the user's own independent
-                                       *    description (given before being told these numbers) of the watermark
-                                       *    sitting "on the left side of the screen near the bottom" exactly. The
-                                       *    quad's own bound texture (`BindTextTexture` off a fixed render-slot
-                                       *    handle, `g_actorTable[0x256]`) is DVD asset data, so the literal
-                                       *    "DEMO" text itself can't be verified pixel-for-pixel by static
-                                       *    analysis alone, but the draw mechanism/position/pulse-formula match is
-                                       *    conclusive enough to treat this as closed. Checked the actual retail
-                                       *    ISO data too (`orig/GKREB2/files/demo0-22.cat`, the real per-course
-                                       *    attract-mode DVD assets `LoadStateScene` streams): each is a 6-entry
-                                       *    zlib archive (matches this project's already-confirmed zlib 1.1.3
-                                       *    decompressor), and 2 of the 6 sub-assets are BYTE-IDENTICAL across
-                                       *    every `demo*.cat` checked (course-independent, unlike the other 4) -
-                                       *    consistent with a shared, persistent overlay asset rather than
-                                       *    per-course level content. Decoding those bytes into an actual image
-                                       *    needs `LoadStateScene`'s own container/texture-header format decompiled
-                                       *    first (not done anywhere in this project yet, no existing GX-texture
-                                       *    tooling to lean on) - flagged as a real follow-up lead, not chased
-                                       *    further this pass.
-                                       *  - Quicker shot-to-shot pacing: this state's `update` already runs a
-                                       *    structurally simpler per-frame path than Champion's (no "message
-                                       *    pending" gate at all - `AccumulateLevelTickAndCStickDelta`/`LatchTimingPress` and the per-state
-                                       *    dispatch always take Champion's "no message pending" fast path, see
-                                       *    LevelStateUpdateAttractMode's own top comment) - a real,
-                                       *    already-documented mechanism that plausibly contributes to the
-                                       *    quicker pacing the user noticed, though no specific SKIPPED state has
-                                       *    been pinned down yet; open lead for a future pass.
-                                       *  - Unmotivated, random-looking shots: PARTIALLY CONFIRMED, PARTIALLY
-                                       *    RETRACTED 2026-09-10. Slot 0 of this table (`SetupBallisticPowerTurnState`) computes
-                                       *    the SAME ballistic "power" value via
-                                       *    `CalcProjectileRange`/`ComputeXZDistance`/`SinCosPoly` that Champion
-                                       *    mode's own per-turn setup (`SetupLevelStateTurn`) uses to aim toward the real
-                                       *    target distance - this part stands: Attract Mode shares the real
-                                       *    smart-targeting math, it doesn't run a randomized one. Slot 1
-                                       *    (`SetupAimTurnState`) delegates further power/aim logic to `ApplyAttractAimInput`
-                                       *    (now landed, 76.4% fuzzy match, same 1632-byte size as retail) - but
-                                       *    an EARLIER PASS of this comment wrongly characterized that function as
-                                       *    a "hold the stick to charge power" mechanic and used it to explain the
-                                       *    unmotivated-shots behavior. THE USER, who has actually played retail
-                                       *    Ribbit King, corrected this: real shot power comes from a bar that
-                                       *    auto-moves left-to-right, stopped by a button press (stop position =
-                                       *    power, with a special powered-up animation at the far right and a
-                                       *    weak "tripping" animation at the far left) - NOT from holding an
-                                       *    analog stick. That auto-moving-bar/stop-button mechanic has NOT been
-                                       *    located in the code yet, so `ApplyAttractAimInput`'s real field semantics (what
-                                       *    `ctx->388`/`padEvent->0xE`/`0xF` actually represent) are open again -
-                                       *    see that file's own corrected top comment. The "unmotivated shots"
-                                       *    explanation is back to an open lead, not a confirmed mechanism. Also
-                                       *    noted by the user: a "shake the stick left/right" minigame triggers
-                                       *    when caught by a snake, and a separate "3-2-1-press" countdown
-                                       *    minigame triggers near an elephant - neither obviously connects to
-                                       *    this dispatch-table cluster, but worth keeping in mind as OTHER real
-                                       *    stick/button-timing mechanics exist in this game, should either
-                                       *    surface while chasing the real power-bar code. `UpdateAttractModeRetryPhase` (slot 4)
-                                       *    is now landed too (UpdateAttractModeRetryPhase, 84.4% fuzzy match) - confirms
-                                       *    the "auto-cycle to another random preview" mechanism cited above, no
-                                       *    new leads on the power bar. `UpdateAttractModePowerPhase` (slot 2) is landed too
-                                       *    (UpdateAttractModePowerPhase, 87.2% fuzzy match) - a generic sub-state advance
-                                       *    gate, also no new power-bar lead. `UpdateAttractModeDialogPhase` (slot 5) is landed too
-                                       *    (UpdateAttractModeDialogPhase, 94.0% fuzzy match) - a UI dialog setup/poll/
-                                       *    teardown state, no new power-bar lead. `UpdateAttractModeCameraPhase` (slot 6) is
-                                       *    landed too (UpdateAttractModeCameraPhase, 74.4% fuzzy match) - a small render/
-                                       *    link-chain sub-state machine, also no new power-bar lead. `DispatchAttractModeAimReaction`
-                                       *    (slot 3, by far the largest of this table's 10 entries) is landed too
-                                       *    (DispatchAttractModeAimReaction, 82.2% fuzzy match) - it hosts its OWN internal
-                                       *    31-entry jump table dispatching on the currently-thrown target's own
-                                       *    animation-state byte, i.e. the real per-target-"kind" AIM/FLIGHT-
-                                       *    REACTION resolve step (syncing a trailing marker's position/rotation
-                                       *    to the target via a real 3D dot-product+cross-product axis-angle
-                                       *    computation as it flies, plus assorted landing/bounce sound-and-VFX
-                                       *    reactions) - confirms this cluster's shared "claim/aim/resolve" shape
-                                       *    yet again, no new power-bar lead (no auto-moving-bar/stop-button logic
-                                       *    anywhere in it either). ALL 10 of `g_attractModePhaseHandlers`'s dispatch slots are
-                                       *    now landed as real source - none of them hide the real power-bar/
-                                       *    stop-button mechanic (see the RETRACTED note above for the "hold the
-                                       *    stick" false lead).
-                                       *
-                                       * REAL POWER-BAR MECHANIC FOUND 2026-09-10 (in Champion mode's own per-turn
-                                       * flow, not this Attract Mode cluster - confirmed via disasm + raw retail
-                                       * DOL byte reads, not a guess): Champion mode's real per-turn dispatch table
-                                       * (`g_championStateHandlers`, see game/ChampionLevel.c) has
-                                       * states 1->2->3 implementing exactly the mechanic the user described. State
-                                       * 1 (`UpdateChampionAimPhase`, landed 2026-09-10, UpdateChampionAimPhase, 79.6% fuzzy
-                                       * match) is the AIM phase - confirmed via full ground-truth disasm: resets
-                                       * the meter value (`g_levelData+0x468`) to 0.0 and fades the meter widget
-                                       * in via the already-landed `SlideShotHud`, then lets the active
-                                       * player steer a real paired-single tilt-blended aim reticle (D-pad/stick
-                                       * tilt -> a `ps_madds0` blend toward the marker's own waypoint fields,
-                                       * clamped so the new position can't cross a real hole/target reference
-                                       * point via `GetSkyDomePosition` + a `ComputeDistance3D` threshold gate) before a
-                                       * confirm press advances to state 2. Also has a "pause requested" early-out
-                                       * (any pad's `trg` bit 0x1000 while `g_levelTransitionParams[0] != 7`
-                                       * advances to state 5) not present in any sibling state. State 2
-                                       * (`UpdateChampionPowerPhase`, landed 2026-09-10, UpdateChampionPowerPhase, 98.4% fuzzy match)
-                                       * is the POWER phase - arms the meter's oscillation via the already-landed
-                                       * `StartShotMeterCharge` (StartShotMeterCharge), then either waits for a real confirm
-                                       * button press or (no active pad - the AI/no-controller path) auto-stops
-                                       * once the live meter crosses a per-round threshold (`g_levelData+0x710`).
-                                       * The oscillator itself is the already-
-                                       * landed `UpdateShotMeter` (UpdateShotMeter), called unconditionally every
-                                       * frame from `UpdateLevelState` regardless of per-turn state: its own
-                                       * `case 3` genuinely ping-pongs `g_levelData+0x468` between confirmed real
-                                       * bounds 0.0f and 1.0f, flipping direction
-                                       * at each bound - a real bounded bidirectional bar, not a one-shot ramp.
-                                       * The stop button freezes it via the already-landed, TRUE-100%-confirmed
-                                       * `LockShotMeterPower` (`src/game/sweep/sweep_80010130.c` - a trivial 3-instruction
-                                       * function, `ctx[0x1D] = 4;`, switching the widget out of its oscillating
-                                       * sub-state). So the bar's live 0.0-1.0 position lives at `g_levelData+
-                                       * 0x468`, matching the user's own description (0.0 = left/"tripping",
-                                       * 1.0 = right/"powered-up") exactly.
-                                       *
-                                       * CONFIRMED 2026-09-10: all 3 turn states (1/AIM, 2/POWER, 3/SWING) are
-                                       * now landed as real source, tracing the power-bar mechanic end to end.
-                                       * State 3 (`UpdateChampionSwingPhase`, 0x8000A10C, 0xA00 bytes, landed as
-                                       * UpdateChampionSwingPhase, 84.1% fuzzy match) IS the SWING phase (renamed from
-                                       * "RESOLVE" per the user's own naming call - this is the actual throw/
-                                       * swing action, not just internal outcome bookkeeping) - on its own
-                                       * first entry, it resolves the captured `g_levelData+0x468` power value
-                                       * into one of 4 real outcome "kinds" via disasm-confirmed thresholds (both
-                                       * compile as `fcmpo`+`cror eq,gt,eq`, i.e. real `>=` tests, cross-checked
-                                       * at 0x8000A2E8/0x8000A2F4):
-                                       *   - power < 0.25: THE REAL "TRIPPING/WEAK" OUTCOME -
-                                       *     kind 4, sound event 0x12F, `StartRandomLob`.
-                                       *   - power >= 0.98 (or >= 0.95 for a
-                                       *     costume variant where `g_levelData+0x29C == 8`) AND a 2nd gate
-                                       *     (`+0x300 >= +0x304`, target already resolved): THE REAL
-                                       *     "POWERED-UP" OUTCOME - kind 0, sound event 0x130, `+0x468` clamped
-                                       *     to 1.0, `StartWalkerSweepUnscaled`.
-                                       *   - a pre-set "full power" flag (`+0x4 & 1`, set by an earlier state):
-                                       *     kind 6, sound event 0x12E, `StartWalkerSweep`.
-                                       *   - otherwise (0.25 <= power < threshold): a real "default/mid-power"
-                                       *     outcome - kind 2, sound event 0x12E, `StartWalkerSweepUnscaled`.
-                                       * Each kind picks a per-target animation/flag pair from the SAME
-                                       * `g_characterAimReactions` row table DispatchAttractModeAimReaction's own per-target-"kind"
-                                       * dispatch uses. After this first-frame resolve, the rest of the function
-                                       * is a per-frame 31-way switch on the target's own animation-controller
-                                       * state byte that is a structural TWIN of
-                                       * DispatchAttractModeAimReaction's own internal 31-entry dispatch (same case
-                                       * groupings, same callees) - the real per-target flight/landing-reaction
-                                       * step, confirming this "claim/aim/resolve" shape is shared between
-                                       * Champion and Attract Mode, not two separate mechanisms. State 1
-                                       * (`UpdateChampionAimPhase`, 0x8000AC44, 0xA34 bytes, landed as UpdateChampionAimPhase,
-                                       * 79.6% fuzzy match) is the AIM phase, described above. The power-bar
-                                       * mechanic itself (arm/oscillate/stop/resolve) is now fully traced end to
-                                       * end through real landed source - this investigation is CLOSED.
-                                       *
-                                       * Also found in passing: `StartNewGameSetup` stores its "auto-started"
-                                       * marker as `g_levelTransitionParams[0x96] = 1` - a plain BYTE store, but
-                                       * every other site (PlanetSelectState, game/
-                                       * ForwardLevelTransitionFlagBits.c, etc.) treats offset 0x96 as a big-
-                                       * endian `u16` flags field and only ever touches its bit 0 (mask 1). A
-                                       * byte store to the field's first byte therefore sets bit 8 (0x100) of
-                                       * that u16, NOT bit 0 - a genuinely distinct flag bit from every other
-                                       * known user of this field. No reader of bit 8 has been found yet (not
-                                       * copied into `g_levelData` by this state's own `init`) - plausibly an
-                                       * "this session was auto-started" marker consumed by one of the
-                                       * still-undecompiled callees above, but unconfirmed; flagged for a future
-                                       * pass rather than guessed at.
-                                       *
-                                       * Aside from the trigger/framing correction above, this state's `init`/
-                                       * `exit` remain near-verbatim siblings of Champion mode's own
-                                       * (LevelState/LevelStateExit.c) - same g_levelData blob, same
-                                       * per-player copy-out on exit, keyed to the SAME 40-course pool (its own
-                                       * background color is picked via the identical "0x1D/0x1C special-case,
-                                       * else (courseIndex-8)/4" mapping Champion's DVD-asset-table indexing
-                                       * uses) - and its `update` still has the universal "any button instantly
-                                       * bails to GAME_STATE_FRONT_END" check documented below, which independently
-                                       * corroborates the attract-mode conclusion (a real player can skip the demo
-                                       * with almost any press, exactly like a classic GameCube attract loop):
-                                       * every single elapsed frame, for ALL 4 pad slots (not just the active
-                                       * player), if that pad has ANY of A/B/X/Y/START/Z/R/L newly pressed
-                                       * (mask 0x1F70 - everything except the D-pad), this INSTANTLY queues an
-                                       * unconditional transition back to GAME_STATE_FRONT_END (state 0) -
-                                       * confirmed via ground-truth disasm, not a guess. Champion's own analogous
-                                       * "reset" check requires a SPECIFIC held combo (START+B+X) by the ACTIVE
-                                       * player only, and even then just sets a flag rather than forcing an
-                                       * immediate exit.
-                                       *
-                                       * CAVEAT RESOLVED 2026-09-05: state 0x10's own separate 10-entry per-state
-                                       * dispatch table (`g_attractModePhaseHandlers`, defined in game/AttractMode.c) is now decoded enough to
-                                       * answer the open question: NONE of its 10 entries implement hole-by-hole
-                                       * win detection or any player-vs-player score comparison. All 10 are the
-                                       * SAME generic "per-target-kind" claim/aim/resolve mini state machine
-                                       * already independently characterized elsewhere in this codebase (the
-                                       * `g_strokePlayPhaseHandlers`/`g_resultsCostumes` table family (StrokePlay.c, AttractMode.c),
-                                       * confirmed reused by Champion mode's own per-item dispatch too) - i.e. the
-                                       * generic "claim a lily-pad target, aim, resolve the throw's score/combo
-                                       * bonus, show a caption+SFX pair, then move on" mechanic every mode shares,
-                                       * not something Attract-Mode-specific. Ground-truth disasm of all 10 real
-                                       * targets (SetupBallisticPowerTurnState/800966BC/80096540/80095BFC/80095B94/80095194/
-                                       * 80094F40/80069BE0/TryClaimFlaggedSlot2/80094BFC) found: slot 8
-                                       * (already-landed `TryClaimFlaggedSlot2`) is the generic slot-claim
-                                       * primitive; slot 7 (0x80069BE0, the largest at 0x1494 bytes) computes a
-                                       * per-throw score/combo value and picks one of 14 caption+SFX pairs via a
-                                       * jump table keyed off a small "outcome kind" byte - real per-throw
-                                       * scoring feedback, not match-level bookkeeping; slot 9 (0x80094BFC) is a
-                                       * "wait for the throw to land, then pick the next per-kind table via the
-                                       * shared `g_attractZoneEntries` row/col remap" step; slot 4 (0x80095B94) is
-                                       * genuinely interesting - it calls `StartNewGameSetup` (the SAME
-                                       * attract-mode auto-start entry point documented above) again from INSIDE
-                                       * this state, and on failure directly sets the
-                                       * real global transition bits (`g_gameStateFlags |= 0x1000`,
-                                       * `g_nextGameStateIndex = GAME_STATE_FRONT_END`, `g_pendingStageIndex = 0`) to bail
-                                       * back to the loading screen - i.e. this is the mechanism that lets the
-                                       * "quick look at your course" scene auto-cycle to another random preview
-                                       * (or bail out) entirely on its own, with no player input, reinforcing
-                                       * (not undermining) the "skippable preview/bumper, not real competitive
-                                       * play" conclusion above. No field resembling a per-player hole-win
-                                       * counter, no comparison against a small cap (e.g. "first to 1", "up to
-                                       * 4"), and no call into anything resembling the results/scorecard states
-                                       * (7/9) was found anywhere in this table. Also checked and ruled out as
-                                       * alternate homes for the real hole-scoring text: LevelStateAttractMode's
-                                       * own `init` (no win-tracking setup) and LevelStateExitAttractMode's
-                                       * own `exit` (a pure per-player placement/score COPY-OUT into
-                                       * `g_levelTransitionParams`, structurally identical to Champion's own exit
-                                       * - no player-vs-player comparison), and game/NowLoadingState.c's own routing
-                                       * into this state (a random course-index check only, no win-count read).
-                                       * GAME_STATE_STROKE_PLAY (17) - the one other state sharing this same
-                                       * "kind" dispatch-table family - has now ALSO been decompiled (2026-09-05,
-                                       * see LevelStateStrokePlay/LevelStateUpdateStrokePlay.c/
-                                       * LevelStateExitStrokePlay.c). "Genuine Attract Mode demo loop, not real
-                                       * competitive gameplay" is the CLOSED conclusion for THIS state (0x10),
-                                       * user-confirmed 2026-09-10; state 17's own, separate conclusion is
-                                       * written on its own enum entry below. */
-    GAME_STATE_STROKE_PLAY = 17,      /* RESOLVED 2026-09-05 (decompiled InitLevelStateStrokePlay,
-                                       * UpdateLevelStateStrokePlay, ExitLevelStateStrokePlay,
-                                       * see LevelStateStrokePlay/LevelStateUpdateStrokePlay.c/
-                                       * LevelStateExitStrokePlay.c): the enum name "Stroke Play" is CONFIRMED
-                                       * correct, not "Match Play" - real, strong evidence this is a deliberately
-                                       * selectable alternate mode, not misassigned/cut content:
-                                       * game/NowLoadingState.c's own real `UpdateNowLoadingState` explicitly
-                                       * `switch`es on `g_pendingPlayMode` (0 = Champion, 1 = Attract Mode, 2 = Stroke
-                                       * Play) to pick `g_nextGameStateIndex`, and
-                                       * KeroNatives_8002A358's own already-decompiled
-                                       * `fn_8002A3EC` (a real `g_keroNatives` entry, i.e. genuine
-                                       * scripted in-game trigger content, not test/debug code) explicitly sets
-                                       * `g_pendingPlayMode = (g_strokePlaySelected != 0) ? 2 : 0` - choosing between starting a
-                                       * Champion run or a Stroke Play run via one parameter. This is a single
-                                       * binary mode selector (Champion vs Stroke Play), not anything requiring a
-                                       * 2-player-only comparison - which is one real piece of evidence against
-                                       * "Match Play" (`kVsRuleMostHolesDescEn`'s own 2-player-only wording) being the
-                                       * better name here.
-                                       *
-                                       * Real behavior: `init` (LevelStateStrokePlay) is a near-verbatim
-                                       * sibling of Attract Mode's own init, with 5 confirmed differences
-                                       * (a UI-rect setup call, `WriteS16RecordFields`, that is its ONLY call site in the
-                                       * entire retail binary; an extra ambient-sound-channel 7..4 reset that runs
-                                       * at INIT time, not just exit; a `g_currentSaveSlot->0xC8` propagation into
-                                       * 2 `g_levelTransitionParams` fields; no
-                                       * "already-shuffled round-data" special case; and a `SpawnGlowRingNode()`
-                                       * registration) - see that file's own top comment for the full writeup.
-                                       *
-                                       * `update` (LevelStateUpdateStrokePlay) is structurally the CLOSEST
-                                       * match anywhere in the project to Champion mode's own real
-                                       * `UpdateLevelState` - it has the SAME "message pending" branch
-                                       * Champion has (Attract Mode's own update has none at all), and the
-                                       * "should this frame's dispatch run" decision (Champion's own inlined
-                                       * reset-combo/terminal-state check) is factored into a real shared helper,
-                                       * `IsLevelMessageHoldingDispatch` (same reset-combo mask 0x1600, same 5 terminal states -
-                                       * now decompiled, in that same file). There is NO universal "any button
-                                       * exits to the loading screen" mechanic anywhere (confirmed: no
-                                       * `g_nextGameStateIndex`/`g_gameStateFlags` write anywhere in this
-                                       * function) - unlike Attract Mode, this state does NOT auto-bail on input,
-                                       * i.e. it runs real, played-out gameplay rather than a skippable preview.
-                                       * The per-frame substate dispatch goes through `g_strokePlayPhaseHandlers`, the SAME
-                                       * generic "claim a lily-pad target, aim, resolve the throw's score/combo,
-                                       * show a caption+SFX pair" mini state machine family Attract Mode's own
-                                       * separate `g_attractModePhaseHandlers` table is a documented sibling of - i.e. the
-                                       * actual per-throw gameplay tick is the SAME shared mechanic every mode
-                                       * uses, not something StrokePlay-specific.
-                                       *
-                                       * `exit` (LevelStateExitStrokePlay) is EVEN MORE stripped down than
-                                       * Attract Mode's own exit: it has NO finisher-list-driven rank copy at all
-                                       * (no read of `ctx[0xD]`/`ctx[0x10+j]` anywhere) -
-                                       * only the generic "same address every retry" fallback loop, bounded by the
-                                       * plain player count. Despite `update` being the closest-to-Champion
-                                       * gameplay tick found anywhere in this investigation, `exit` carries LESS
-                                       * per-hole bookkeeping than even Attract Mode's.
-                                       *
-                                       * THE SPECIFIC QUESTION THIS INVESTIGATION SET OUT TO ANSWER: does state 17
-                                       * implement EITHER remaining unimplemented string-table ruleset - Stroke
-                                       * Play's own "highest total score after 4 holes wins" (`kVsRuleTotalScoreDescEn`) or
-                                       * Match Play's "2-player, most holes won" (`kVsRuleMostHolesDescEn`)? NEITHER was
-                                       * found in these 3 functions: no per-player running-total-score field, no
-                                       * "have we played 4 holes yet" check, no highest-score/most-holes-won
-                                       * comparison, and no 2-player-only gating anywhere in init/update/exit.
-                                       * The per-throw dispatch table (`g_strokePlayPhaseHandlers`) was independently confirmed
-                                       * (same method as Attract Mode's own `g_attractModePhaseHandlers`) to hold only the
-                                       * generic per-throw scoring/feedback mini state machine, not match-level
-                                       * bookkeeping. Best-supported conclusion: whatever real per-hole win/total
-                                       * tallying exists for ANY mode (Champion included - Champion's own exit,
-                                       * LevelStateExit, has real finisher-list copy-out but likewise no
-                                       * cross-hole total/comparison logic) most plausibly lives in shared,
-                                       * outside-the-3-functions bookkeeping - the prime remaining candidates being
-                                       * GAME_STATE_RESULTS (7) and GAME_STATE_SCORECARD (9), both still
-                                       * substantially undecompiled (only ScorecardState's tiny exit handler
-                                       * is landed for state 9; state 7 has no decompiled functions at all) - a
-                                       * good next target for whoever picks this up, not pursued further here per
-                                       * this investigation's own scope/time budget.
-                                       *
-                                       * RESOLVED 2026-09-05: GAME_STATE_RESULTS (7) is a pure results/rewards
-                                       * DISPLAY screen (no win computation - see its own enum comment).
-                                       * GAME_STATE_SCORECARD (9)'s own `init` IS where both remaining rulesets'
-                                       * real win-condition logic lives - a descending selection-sort-by-score
-                                       * for Stroke Play's "highest total wins", and a running cumulative
-                                       * hole-win-count comparison (`g_levelTransitionParams[0x10]` vs `[0x34]`)
-                                       * for Match Play's "most holes won" - see that enum entry's own detailed
-                                       * writeup for the full disasm-confirmed mechanism. The enum name "Stroke Play" is
-                                       * kept (not renamed to "Match Play"): every piece of real evidence found
-                                       * (the single Champion-vs-StrokePlay selector, no 2-player-only logic
-                                       * anywhere) favors it over Match Play, even though neither ruleset's own
-                                       * explicit win-check was located. */
+                                       * StartNewGameSetup stores its auto-started marker as a byte at
+                                       * g_levelTransitionParams[0x96]; every other site treats that offset as a
+                                       * big-endian u16 flags field and touches only bit 0, so the byte store sets bit 8
+                                       * (0x100). No reader of that bit is known. */
+    GAME_STATE_STROKE_PLAY = 17,      /* Stroke Play: a selectable alternate to Champion. NowLoadingState switches on
+                                       * g_pendingPlayMode (0 Champion, 1 Attract Mode, 2 Stroke Play), and a script
+                                       * native sets it to (g_strokePlaySelected != 0) ? 2 : 0. `init`
+                                       * (InitLevelStateStrokePlay) is a near copy of Attract Mode's, with five
+                                       * differences: WriteS16RecordFields (its only call site), an ambient-sound-channel
+                                       * 7..4 reset at init time, g_currentSaveSlot->0xC8 propagated into two
+                                       * g_levelTransitionParams fields, no "already-shuffled round-data" special case,
+                                       * and a SpawnGlowRingNode registration. `update` is the closest match to Champion's
+                                       * UpdateLevelState: it has the same "message pending" branch and factors the
+                                       * "does this frame's dispatch run" decision into IsLevelMessageHoldingDispatch
+                                       * (reset-combo mask 0x1600, five terminal states). It does not exit on input, and
+                                       * dispatches through g_strokePlayPhaseHandlers (the generic per-throw state
+                                       * machine shared with Attract Mode). `exit` has no finisher-list rank copy: only
+                                       * the fallback loop bounded by the player count. The win conditions are computed
+                                       * in GAME_STATE_SCORECARD. */
     GAME_STATE_ENDING = 18,           /* ending sequence (loads ending.db/ending2.db) */
-    GAME_STATE_HOLE_PREVIEW = 19,     /* hole-preview/course-layout transition - CONFIRMED 2026-09-05 via a
-                                       * real screenshot: an aerial course-layout map labeled "<World> / Hole N"
-                                       * (e.g. "Ribbetopia / Hole 1"), shown right after picking a planet/course,
-                                       * before the "Now Loading" screen. DECOMPILED 2026-09-05
-                                       * (UpdateHolePreviewState, 0x800C5ABC, 97.5% fuzzy, and its own real
-                                       * per-catch-up-tick driver UpdateHolePreviewLogic - was fn_800C6080,
-                                       * 0x800C6080, 91.1% fuzzy - see UpdateHolePreviewState/
-                                       * UpdateHolePreviewLogic and include/game/HolePreviewState.h for
-                                       * the full struct/mechanism writeup). CONFIRMED as the real trigger into
-                                       * GAME_STATE_VS_ARENA (20): UpdateHolePreviewLogic's per-tick "mode"
-                                       * byte dispatch is the ONLY place in the whole retail binary that stores
-                                       * literal 20 into g_nextGameStateIndex (mode 1's A-button confirm branch) -
-                                       * see UpdateVsSetupWizard's own comment for the full
-                                       * evidence chain (also confirmed from the reverse direction: state 20's own
-                                       * ENTRY screen returns here on cancel). The same "mode" byte is a simple
-                                       * 2-choice (0/1) cursor toggled by D-pad/stick up-down: mode 0 is a "Course
-                                       * Select" choice (confirm inspects the active save slot's own world-cleared
-                                       * bitmask/tutorial-gate fields before requesting GAME_STATE_WORLD_HUB,
-                                       * or setting an internal one-shot "not ready yet" flag when no world is
-                                       * cleared yet or the tutorial still needs nudging), mode 1 is the "VS Arena"
-                                       * choice (confirms straight to state 20) - i.e. THIS is the real "which mode
-                                       * to enter/continue" chooser between holes, not a VS-only screen; a fresh
-                                       * B press unconditionally requests nextState 11 (GAME_STATE_SAVE_SLOT_SELECT -
-                                       * RESOLVED 2026-09-05: this is the real save-slot-select screen, not a
-                                       * generic transition/fade bridge - see that enum value's own updated
-                                       * comment; a mid-round "quit" naturally returns to the top-level save/
-                                       * profile picker). The aerial
-                                       * map overlay itself is drawn ONLY while PAD_BUTTON_X is held on pad 0 -
-                                       * confirmed via the exact bit this session's disasm decoded (bit 21 MSB-
-                                       * numbering = 0x400 = PAD_BUTTON_X) gating a 15-quad UV atlas draw
-                                       * (`g_holePreviewMapRects`, a real `TexturedRect[18]`) plus the active player's own
-                                       * render-slot portrait texture and a "Hole N" text label - i.e. holding X
-                                       * reveals the map, releasing it shows the mode-choice UI instead (2 crossfade-
-                                       * animated panels, one per mode, ticked every catch-up frame regardless of
-                                       * which is currently visible). */
-    GAME_STATE_VS_ARENA = 20,         /* VS arena setup: Entry/Assign Players/Character+Frog select/Get Ready
-                                       * item-loadout wizard - CONFIRMED 2026-09-05 via real screenshots and a
-                                       * landed decompile (UpdateVsArenaSetupState, 75.7% fuzzy). Its
-                                       * RELATIONSHIP to GAME_STATE_VS_SETUP (13) is RESOLVED: sequential stages
-                                       * of one VS Mode session, not duplicates/dead-code/different modes. 13 is
-                                       * the one-time initial ruleset+setup wizard run from SELECT MODE; 20 is
-                                       * the recurring per-hole re-setup reached only via this state (19)'s own
-                                       * dispatch - see UpdateVsSetupWizard for the evidence. */
-    GAME_STATE_SAVE_SLOT_DELETE = 21, /* RENAMED 2026-09-05 (was "GAME_STATE_MOVIE2_ALIAS") - byte-identical
-                                       * init/update/exit pointers to GAME_STATE_SAVE_SLOT_SELECT (11), confirmed
-                                       * via a raw g_gameStates table dump; per UpdateMainMenuState's own reachability
-                                       * (see include/game/MainMenuState.h), this is the "Delete a saved game" main-
-                                       * menu entry's own destination, reusing the exact same save-slot-select
-                                       * screen/init/update/exit implementation as index 11. InitSaveSlotSelectState
-                                       * sets `SaveSlotSelectState.deleteMode` (include/game/SaveSlotSelectState.h)
-                                       * when entered through this index. */
-    GAME_STATE_COUNT = 22             /* g_gameStates' own sentinel/terminator entry - init/update/exit all alias the same no-op function (0x80006238), never a real transition target */
+    GAME_STATE_HOLE_PREVIEW = 19,     /* hole preview / course-layout screen: an aerial map labelled "<World> / Hole N"
+                                       * shown after picking a planet or course, before "Now Loading"
+                                       * (UpdateHolePreviewState, with UpdateHolePreviewLogic as its per-catch-up-tick
+                                       * driver; include/game/HolePreviewState.h). The map overlay (15 quads of
+                                       * g_holePreviewMapRects, the active player's portrait and a "Hole N" label) is
+                                       * drawn only while X is held on pad 0; otherwise the mode-choice UI shows (two
+                                       * crossfading panels). The "mode" byte is a 2-choice cursor toggled by D-pad
+                                       * up/down: mode 0 "Course Select" (confirm checks the save slot's world-cleared
+                                       * bitmask and tutorial gate before requesting GAME_STATE_WORLD_HUB, or sets a
+                                       * one-shot "not ready" flag), mode 1 "VS Arena" (confirm goes to
+                                       * GAME_STATE_VS_ARENA; this is the only place in the binary that stores 20 into
+                                       * g_nextGameStateIndex). B requests GAME_STATE_SAVE_SLOT_SELECT. */
+    GAME_STATE_VS_ARENA = 20,         /* the recurring per-hole VS re-setup: Entry / Assign Players / Character+Frog
+                                       * select / Get Ready item loadout (UpdateVsArenaSetupState), reached only through
+                                       * GAME_STATE_HOLE_PREVIEW. Its entry screen returns to state 19 on cancel. */
+    GAME_STATE_SAVE_SLOT_DELETE = 21, /* the "Delete a saved game" main-menu destination: its init/update/exit pointers
+                                       * are identical to GAME_STATE_SAVE_SLOT_SELECT's. InitSaveSlotSelectState sets
+                                       * SaveSlotSelectState.deleteMode (include/game/SaveSlotSelectState.h) when entered
+                                       * through this index. */
+    GAME_STATE_COUNT = 22             /* g_gameStates' sentinel entry: init/update/exit all alias the same no-op function (0x80006238), never a transition target */
 } GameStateIndex;
 
 /* MainLoop's own state-transition bookkeeping: g_gameStateFlags'
