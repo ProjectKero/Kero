@@ -1290,19 +1290,17 @@ void SetTevSwapModeTable(s32 index, s32 red, s32 green, s32 blue, s32 alpha) {
  * SetSlotOption's caller does that uniformly after every case,
  * for every preset it installs.
  *
- * `presetId` indexes a 4-byte `g_tevColorPresets` table entry
- * copied into colorInA-D; at `stageIndex == 0` each raw table byte is
- * remapped 0->0xA (GX_CC_RASC)/1->0xB (GX_CC_RASA) instead of copied
- * directly - real behavior, not guessed.
- * `presetId` also drives a small colorBias/colorScale table (matching
- * SetTevColorOp's own bias/scale param shape) and forces colorClamp=1/
- * colorOutReg=0/texCoord=texMap=channel=0xFF, then sets channel=4
- * instead if any of the 4 resolved colorIn fields is GX_CC_RASC/RASA -
- * i.e. this preset also picks which rasterized color channel (if any)
- * the stage reads from. Confirmed via m2c + ground-truth disasm
- * (build/GKREB2/asm/auto_01_801328AC_text.s); table contents
- * (`g_tevColorPresets`) not independently decoded. Not yet independently
- * byte-diffed against retail.
+ * `presetId` indexes a 4-byte `g_tevColorPresets` table entry copied into
+ * colorInA-D; at `stageIndex == 0` each raw table byte is remapped 0->0xA
+ * (GX_CC_RASC)/1->0xB (GX_CC_RASA) instead of copied directly - real
+ * behavior, not guessed. `presetId` also drives a small colorBias/colorScale
+ * table (matching SetTevColorOp's own bias/scale param shape) and forces
+ * colorClamp=1/ colorOutReg=0/texCoord=texMap=channel=0xFF, then sets
+ * channel=4 instead if any of the 4 resolved colorIn fields is
+ * GX_CC_RASC/RASA - i.e. this preset also picks which rasterized color
+ * channel (if any) the stage reads from. Table contents (`g_tevColorPresets`)
+ * are not decoded.
+ * Not yet independently byte-diffed against retail.
  */
 void ApplyTevColorPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
     u8 *entry = g_tevColorPresets[presetId];
@@ -1397,19 +1395,17 @@ void ApplyTevColorPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
  * @note Size: 0x114
  * @note Match: 100% (fuzzy)
  *
- * The alpha-stage sibling of ApplyTevColorPreset immediately
- * above it in retail (called from the same SetSlotOption, right
- * after the color-preset call, same `stage`/`presetId`/`stageIndex`
- * args) - writes alphaInA-D from `g_tevAlphaPresets`'s own 4-byte table
- * entry, alphaOp/alphaBias/alphaScale (same presetId-driven table as
- * the color preset's own colorBias/colorScale), forces alphaClamp=1/
- * alphaOutReg=0. At `stageIndex == 0`, any table byte that's exactly 0
- * is substituted with 5 instead of copied raw - real behavior, not
- * guessed. Does not touch texCoord/texMap/channel (those are the
- * color preset's job). Same "no dirty bits, no old-value check" shape
- * as ApplyTevColorPreset - confirmed via m2c + ground-truth
- * disasm; table contents (`g_tevAlphaPresets`) not independently decoded.
- * Not yet independently byte-diffed against retail.
+ * The alpha-stage sibling of ApplyTevColorPreset immediately above it in
+ * retail (called from the same SetSlotOption, right after the color-preset
+ * call, same `stage`/`presetId`/`stageIndex` args) - writes alphaInA-D from
+ * `g_tevAlphaPresets`'s own 4-byte table entry, alphaOp/alphaBias/alphaScale
+ * (same presetId-driven table as the color preset's own
+ * colorBias/colorScale), forces alphaClamp=1/ alphaOutReg=0. At `stageIndex
+ * == 0`, any table byte that's exactly 0 is substituted with 5 instead of
+ * copied raw - real behavior, not guessed. Does not touch
+ * texCoord/texMap/channel (those are the color preset's job). Same "no dirty
+ * bits, no old-value check" shape as ApplyTevColorPreset; table contents (`g_tevAlphaPresets`)
+ * are not decoded. Not yet independently byte-diffed against retail.
  */
 void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
     u8 *entry = g_tevAlphaPresets[presetId];

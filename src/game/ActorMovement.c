@@ -1251,10 +1251,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
  * and surface kind refreshed mid-flight, landing it out of bounds.)
  */
 void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    /* RefineActorGroundY's real confirmed canonical signature (RefineActorGroundY)
-     * is 4-arg - this call site's own posZ/posX extras were a stale,
-     * never-disasm-verified over-guess (this project's established
-     * m2c live-register over-guessing bug class), dropped here. */
+    /* RefineActorGroundY takes four arguments. */
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
@@ -1738,47 +1735,6 @@ finish_hit_reaction:
  * over nearby track nodes (via TestPointVsActor then
  * TestVerticalProbeVsActor) and finally the ground/ledge search
  * helpers (CollectLeavesInBox/FindNearestFaceInLeaves) as a last resort.
- *
- * NonMatching first pass, 76.1% fuzzy: every field offset, branch, and call argument
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/game/UpdateTrajectoryFallbackSearchMovementState.s) via m2c plus a full manual
- * disasm read; given the function's size (the largest in this cluster)
- * this pass prioritizes verified structure over byte-tuning - see
- * UpdateGroundLedgeProbeMovementState's own doc comment for the class of residual
- * expected.
- *
- * 2026-09-10: fixed a real K&R-short-call bug found via the extern-
- * scanner: `AxisAngleToMtx44(mtx, attachAxis)` was
- * missing its real 3rd argument entirely (`angle`) - `GetReflectionAngle()`'s
- * own f32 RETURN value IS that argument, the same established pattern
- * already fixed in DrawItemListSetup's own BindDrawItemTexture. Fixed
- * to capture and forward it explicitly. Real logic correctness fix, not
- * a byte-tuning improvement (this function isn't byte-tuned yet).
- *
- * 2026-09-18: `GetReflectionAngle` itself was fixed to its real 1-arg
- * signature (game/GetReflectionAngle.c) - the "no C-visible parameters"
- * framing above was wrong; this call site's own `dot` local was already
- * computed and just needed forwarding explicitly (`GetReflectionAngle(dot)`),
- * matching the same real dot-product argument shape every other real
- * caller of `GetReflectionAngle` project-wide already uses.
- *
- * 2026-09-10 (extern-cleanup sweep): GetIndexedElement now via
- * the real GetIndexedElementPtr (u32 index, was locally s32) -
- * 76.1% -> 76.45% fuzzy (a register-allocation shift elsewhere in this
- * function, not a logic difference; UpdateJumpToFlyMovementState's own sibling
- * call site regressed slightly when tried the same way, so it was kept
- * on its own local extern instead - see that file's own comment).
- *
- * 2026-09-18: fixed a real dropped-args bug found via
- * tools/scan_scattered_externs.py's sibling-disagreement report: this
- * file's own `TestVerticalProbeVsActor(...)` call carried 2 extra
- * trailing float args (`probePos.z, probePos.x`) that the real 5-arg
- * function (TestVerticalProbeVsActor) never reads -
- * confirmed dead-weight by ground-truth disasm at this exact call site
- * (retail only ever sets up r3-r6/f1 before the `bl`, never f2/f3) and by
- * FindGroundHeight's own already-correct 5-arg call/comment. Dropped
- * the 2 extra args, removing 2 real extra instructions (lfs f3/f2) this
- * port was generating that retail never had.
  */
 void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *obj = (u8 *) arg1;

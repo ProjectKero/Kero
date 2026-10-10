@@ -12,12 +12,11 @@
  * @note Size: 0x44
  * @note Match: 100% (fuzzy)
  *
- * Single-vector (non-looping) version of RotateVectors's per-point
- * math: rotates one packed vec3 direction vector (`src`) by the 3x3 part
- * of `mtx` only (3 row-pairs reloaded fresh, no loop to amortize them
- * across), with no translation added, writing the result to `dst`. Real
- * Gekko paired-single SIMD (m2c can't decode it), hand-transcribed
- * directly from disasm matching this project's existing asm-block idiom.
+ * Single-vector (non-looping) version of RotateVectors's per-point math:
+ * rotates one packed vec3 direction vector (`src`) by the 3x3 part of `mtx`
+ * only (3 row-pairs reloaded fresh, no loop to amortize them across), with no
+ * translation added, writing the result to `dst`. Gekko paired-single SIMD,
+ * hand-transcribed from disasm.
  *
  * Confirmed 3-arg (dst, src, mtx) signature via its call site (game/
  * OpSpawnActorFromDirectionVector, already landed, declaring this exact signature as an

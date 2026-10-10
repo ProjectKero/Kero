@@ -15,12 +15,11 @@
  * @note Match: 100% (fuzzy)
  *
  * Single-point (non-looping) version of game/TransformPoints.c's per-point
- * math: transforms one packed vec3 point (`pt`) by the 4x3 part of `mtx`
- * (3 row-pairs reloaded fresh rather than kept live, since there's no loop
- * to amortize them across) plus a translation bias (`mtx+0x30`/`mtx+0x38`),
- * writing the result to `dst`. Real Gekko paired-single SIMD (m2c can't
- * decode it), hand-transcribed directly from disasm matching this
- * project's existing asm-block idiom.
+ * math: transforms one packed vec3 point (`pt`) by the 4x3 part of `mtx` (3
+ * row-pairs reloaded fresh rather than kept live, since there's no loop to
+ * amortize them across) plus a translation bias (`mtx+0x30`/`mtx+0x38`),
+ * writing the result to `dst`. Gekko paired-single SIMD, hand-transcribed
+ * from disasm.
  *
  * Confirmed 3-arg (dst, pt, mtx) signature via every one of its call sites
  * (DrawItemListSetup, TestPointWithinScaledRadiusOfAabb, TestPointInsideConvexFaceRegion,
@@ -71,10 +70,9 @@ void TransformPoint(register void *dst, register void *pt, register void *mtx) {
  * Same shape as game/TransformPoints.c's per-point paired-single
  * multiply-accumulate loop, but only reads the first 3 matrix row-pairs
  * (f0-f5, 0x30 bytes) and never adds a translation bias - i.e. rotates
- * `count` packed vec3 direction vectors from `src` into `dst` by the 3x3
- * part of `mtx` only, ignoring any translation row. Real Gekko
- * paired-single SIMD (m2c can't decode it), hand-transcribed directly
- * from disasm matching this project's existing asm-block idiom.
+ * `count` packed vec3 direction vectors from `src` into `dst` by the 3x3 part
+ * of `mtx` only, ignoring any translation row. Gekko paired-single SIMD,
+ * hand-transcribed from disasm.
  *
  * No confirmed callers yet. Part of the same small matrix-transform
  * utility cluster at 0x8014038C-0x80140570 as game/TransformPoints.c/
@@ -123,15 +121,13 @@ void RotateVectors(register void *mtx, register void *dst, register void *src, r
  * Same 4x4-matrix point transform as game/TransformPoints.c (mtx rows in
  * f0-f5, translation bias in f6/f7), but additionally re-normalizes each
  * transformed point afterward via the standard Gekko paired-single
- * fast-inverse-magnitude idiom (`ps_rsqrte` + one Newton-Raphson refine
- * step against the same `kRsqrtNRCoeffs` coefficient pair game/
- * Vec3NormalizeH.c uses - no threshold-skip branch here though, always
- * refines). Needs all 14 volatile float registers (f0-f13) live at once
- * for the matrix rows + per-point accumulators, forcing the loop-invariant
- * NR coefficient into nonvolatile f31 (hence the real stack
- * frame/stfd-f31 save here, absent from TransformPoints.c). Real Gekko
- * paired-single SIMD (m2c can't decode it), hand-transcribed directly
- * from disasm matching this project's existing asm-block idiom.
+ * fast-inverse-magnitude idiom (`ps_rsqrte` + one Newton-Raphson refine step
+ * against the same `kRsqrtNRCoeffs` coefficient pair game/ Vec3NormalizeH.c
+ * uses - no threshold-skip branch here though, always refines). Needs all 14
+ * volatile float registers (f0-f13) live at once for the matrix rows +
+ * per-point accumulators, forcing the loop-invariant NR coefficient into
+ * nonvolatile f31 (hence the real stack frame/stfd-f31 save here, absent from
+ * TransformPoints.c). Gekko paired-single SIMD, hand-transcribed from disasm.
  *
  * Real caller confirmed: UpdateYawSpinMotion calls this with `count`=3
  * to re-normalize 3 in-place vectors after building a rotation matrix.
@@ -192,18 +188,17 @@ void TransformAndNormalizeVectors(register void *mtx, register void *dst, regist
  * @note Match: 100% (fuzzy)
  *
  * Transforms `count` packed vec3 points from `src` into `dst` by the 4x4
- * paired-single matrix `mtx` (8 psq_l pairs = 16 floats: 3 row-pairs used
- * as multiply rows, the 4th row-pair - `mtx+0x30`/`mtx+0x38` - added once
- * per point as a translation bias rather than multiplied, matching a
- * row-vector*matrix convention with the translation stored as the
- * matrix's own last row). Each point is read as (x,y) via a paired load
- * then (z) via a single (W=1) load - the hardware fills the unread second
- * lane with 1.0, though that implicit w is never actually consumed here
- * (the bias is added directly, not multiplied by it). Output is stored
- * the same way: (x,y) paired, (z) single (discarding the padding lane).
- * Real Gekko paired-single SIMD (m2c can't decode it), hand-transcribed
- * directly from disasm matching this project's existing asm-block idiom
- * (game/MtxRowConcat.c, dolphin/gx/GXTransform.c).
+ * paired-single matrix `mtx` (8 psq_l pairs = 16 floats: 3 row-pairs used as
+ * multiply rows, the 4th row-pair - `mtx+0x30`/`mtx+0x38` - added once per
+ * point as a translation bias rather than multiplied, matching a
+ * row-vector*matrix convention with the translation stored as the matrix's
+ * own last row). Each point is read as (x,y) via a paired load then (z) via a
+ * single (W=1) load - the hardware fills the unread second lane with 1.0,
+ * though that implicit w is never actually consumed here (the bias is added
+ * directly, not multiplied by it). Output is stored the same way: (x,y)
+ * paired, (z) single (discarding the padding lane). Gekko paired-single SIMD,
+ * hand-transcribed from disasm (game/MtxRowConcat.c,
+ * dolphin/gx/GXTransform.c).
  *
  * Confirmed 4-arg (mtx, dst, src, count) signature via every one of its 6
  * call sites (BuildAabbCorners, TestSweepVsSkinnedMeshEntry,

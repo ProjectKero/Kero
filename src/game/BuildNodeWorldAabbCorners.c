@@ -24,26 +24,17 @@
  * - If `ACTOR_FLAG_ROTATED` is set: generates the 8 corners as
  *   plain scalar assignments (the same min/max permutation pattern as
  *   the already-landed BuildAabbCorners, but NOT a call to it -
- *   ground-truth disasm confirms retail inlines this copy directly, no
- *   `bl`), then transforms all 8 through `scratch` via TransformPoints.
+ *   retail inlines this copy directly, no `bl`), then transforms all 8 through `scratch` via TransformPoints.
  * - Otherwise (axis-aligned node): takes a faster real Gekko paired-
  *   single path that scales+translates each extent directly (no matrix
  *   multiply needed since the basis is identity) - hand-transcribed
- *   directly from disasm (m2c can't decode the `ps_merge01` shuffles).
+ *   directly from disasm.
  *   Produces the IDENTICAL 8 corners as the rotated path would if the
  *   node's basis were the identity matrix.
  *
- * Sole confirmed caller: ResolveActorSweepCollision's face branch
- * (`BuildNodeWorldAabbCorners(initOut, self, initScratch)`) - that file's own doc
- * comment previously flagged this call's output/purpose as "unclear";
- * now confirmed to be this AABB-corners buffer. `scratch` (the matrix)
- * is otherwise unused by that particular caller once this returns - an
- * apparent dead/vestigial parameter in retail's own code at that call
- * site, not a decompile gap here.
- *
- * NonMatching first pass: both branches' control flow and every field
- * offset confirmed via full instruction cross-check against ground-truth
- * disasm; not yet chased to byte parity.
+ * Sole caller: ResolveActorSweepCollision's face branch
+ * (`BuildNodeWorldAabbCorners(initOut, self, initScratch)`). `scratch` (the
+ * matrix) is otherwise unused by that caller once this returns.
  *
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C).

@@ -370,26 +370,22 @@ s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Size: 0x80
  * @note Match: 100% (fuzzy)
  *
- * Address-contiguous with SetTinyTeeLaunchSpread (same degrees to
- * radians constant, same +0x74 "sub" sub-object
- * pattern). Called by OpAimTinyTeeLaunch's own
- * `OpAimTinyTeeLaunch` (actor-event opcode 264), which unpacks
- * `ctx`/`targetX`/`targetZ`/`value`/`angleDeg` from its own bytecode
- * request block. Computes a 2D delta `(dx,dz) = (targetX-ctx->0x38,
+ * Address-contiguous with SetTinyTeeLaunchSpread (same degrees to radians
+ * constant, same +0x74 "sub" sub-object pattern). Called by
+ * OpAimTinyTeeLaunch's own `OpAimTinyTeeLaunch` (actor-event opcode 264),
+ * which unpacks `ctx`/`targetX`/`targetZ`/`value`/`angleDeg` from its own
+ * bytecode request block. Computes a 2D delta `(dx,dz) = (targetX-ctx->0x38,
  * targetZ-ctx->0x40)`, normalizes it via `kRsqrtNRCoeffs`'s standard
- * Newton-Raphson rsqrt refinement formula applied 3 TIMES in a row
- * (unlike every other rsqrt use in this project, which only refines
- * once - a genuine, confirmed-via-disasm higher-precision variant, not
- * a mistake), and stores the normalized `(dx,dz)` into the sub-
- * object's own +0x48/+0x4C fields, `value` unchanged into +0x50, and
- * `angleDeg` turned to radians and negated into +0x54. Real Gekko paired-single
- * SIMD (m2c can't decode it), hand-transcribed directly from disasm
- * matching this project's existing asm-block idiom. `ctx`'s real type
- * is a pointer despite the `s32`-typed bytecode word it's unpacked
- * from at the call site (same "raw-offset-cast" convention as this
- * cluster's other `SetActorSubState*` siblings); real struct/field
- * names beyond the offsets this function itself touches are
- * unconfirmed.
+ * Newton-Raphson rsqrt refinement formula applied 3 TIMES in a row (unlike
+ * every other rsqrt use in this project, which only refines once - a genuine,
+ * confirmed-via-disasm higher-precision variant, not a mistake), and stores
+ * the normalized `(dx,dz)` into the sub- object's own +0x48/+0x4C fields,
+ * `value` unchanged into +0x50, and `angleDeg` turned to radians and negated
+ * into +0x54. Gekko paired-single SIMD, hand-transcribed from disasm. `ctx`'s
+ * real type is a pointer despite the `s32`-typed bytecode word it's unpacked
+ * from at the call site (same "raw-offset-cast" convention as this cluster's
+ * other `SetActorSubState*` siblings); real struct/field names beyond the
+ * offsets this function itself touches are unconfirmed.
  *
  * The degrees-to-radians factor is a C register variable holding the
  * literal, so it shares SetTinyTeeLaunchSpread's pool slot and the

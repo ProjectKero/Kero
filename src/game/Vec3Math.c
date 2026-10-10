@@ -188,13 +188,12 @@ f32 ComputeDistance3D(register f32 *delta) {
  * @note Match: 100.00% (fuzzy)
  *
  * `sqrt(delta[0]^2 + delta[2]^2)` - a horizontal/XZ-plane distance
- * (`delta[1]`/y is never read). Computed via the same
- * `x * rsqrte(x)`-refined-by-one-Newton-Raphson-step idiom as
- * Vec3NormalizeH (same `kRsqrtNRCoeffs` coefficients, same
- * `g_zeroFloat` skip-if-already-zero gate returning the exact input
- * unchanged), just returning the length itself rather than normalizing
- * a vector in place. Real Gekko paired-single SIMD, m2c can't decode it -
- * hand-transcribed directly from disasm.
+ * (`delta[1]`/y is never read). Computed via the same `x *
+ * rsqrte(x)`-refined-by-one-Newton-Raphson-step idiom as Vec3NormalizeH (same
+ * `kRsqrtNRCoeffs` coefficients, same `g_zeroFloat` skip-if-already-zero gate
+ * returning the exact input unchanged), just returning the length itself
+ * rather than normalizing a vector in place. Gekko paired-single SIMD,
+ * hand-transcribed from disasm.
  *
  * CORRECTED a stale doc-comment claim in OpDispatchLevelDataField
  * (this session, before landing): ground-truth disasm confirms this does

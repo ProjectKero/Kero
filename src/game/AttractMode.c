@@ -166,11 +166,8 @@ u8 g_attractSlotColors[32] = {
     0xFA, 0x66, 0x40, 0xFF, 0x80, 0xE6, 0xF5, 0xFF, 0xF0, 0xF0, 0x80, 0xFF, 0xE8, 0x80, 0xF0, 0xFF,
 };
 
-/* Real 2-arg (dst, src) signature confirmed via StartShotMeterCharge's own
- * definition - m2c's own 3-arg guess at this call site wrongly kept a
- * live-but-dead 3rd register (the per-player record pointer, only
- * actually used for the immediately-preceding `->0x58` field read just
- * above this call, not passed to it). */
+/* Takes (dst, src), as in StartShotMeterCharge's definition; the per-player
+ * record pointer is only used for the `->0x58` read just above. */
 
 /* The attract-mode course sequence: the step StartNewGameSetup is on
  * (-1 before the first) and the g_levelTable indices it plays. */
@@ -178,12 +175,8 @@ s8 g_attractCourseStep = 4;
 extern u16 g_attractCourseOrder[6];
 
 
-/* 0x800A4FA8 is the SAME already-landed DrawQuadAtCorners this call site's
- * own m2c translation mis-rendered with a spurious 7th float argument (a
- * live-but-unused f-register left over from the preceding screen-rect
- * math, the same "wrong call argument" class this project has hit before)
- * - confirmed via ground-truth disasm at this exact call site: only r3-r8
- * (6 GPRs) are set up before the `bl`. */
+/* 0x800A4FA8 is DrawQuadAtCorners; the call sets up only r3-r8 (six integer
+ * arguments). */
 
 /* The shake scale of the attract screen's overlay, vertical and horizontal. */
 f32 g_attractShakeY = 1.0f;
@@ -416,7 +409,7 @@ s32 StartNewGameSetup(void) {
  * mode byte), and sets up the same shared screen-fade overlay
  * (`g_screenFadeOverlay`) via `SetScreenFadeOverlayThresholds`.
  *
- * 3 confirmed structural differences from Champion's own init:
+ * 3 structural differences from Champion's own init:
  *
  * 1) NO DVD-asset-streaming state machine at all: unlike Champion's init
  *    (which sets `level->subState` to 8 or 9 and calls `LoadDvdAssetEntry`/
@@ -463,10 +456,8 @@ s32 StartNewGameSetup(void) {
  * `g_resolvedCourseHandle`'s own `templates` array (bounded by its own
  * `courseCount` field)
  * via the shared `SpawnSceneModel`/`AllocActorFromKey` render-slot
- * allocator - real field offsets confirmed via m2c + disasm cross-check,
- * but several sub-struct layouts (the entity-template record, the
- * per-entity spawn-parameter block) are NOT independently confirmed and
- * are kept as raw offset casts rather than guessed struct types.
+ * allocator. The entity-template record and per-entity spawn-parameter
+ * block are accessed through raw offsets.
  *
  * Remaining gap: this compile keeps one more callee-saved register than
  * retail (r23-r31 vs r24-r31) and a 0x10-larger stack frame, shifting
@@ -2215,16 +2206,6 @@ void PickAttractModeKinds(void) {
  * by setting the real global transition bits directly (matching
  * UpdateAttractModeRetryPhase's own identical bail-out shape); either way returns
  * 0 (done).
- *
- * Confirmed via m2c + full ground-truth disasm cross-check: every callee
- * here already has a real, independently-confirmed header elsewhere in
- * this project (`SetWidgetRecordPivot`/`SetWidgetRecordPosition`/`ToggleRecordFlagAndTeardown`/`GetPadTriggerPopupResult`/
- * `SetPadTriggerPopupSlidePos`/`SetPadTriggerPopupPos`/`AddPadTriggerPopupItem`/`ReleasePadTriggerPopupRecord`/`ConfigurePadRepeatState`/
- * `SetWidgetRecordText`/`ClearPadSlotFlags`), so every argument count/
- * type above is a real cross-check against those, not an m2c guess -
- * only `AllocPadTriggerPopupRecord`'s own real arg count needed resolving (0, not m2c's
- * guessed 0-with-unclear-type or either of the project's 2 existing
- * conflicting extern declarations for other call sites at this address).
  *
  * Retail re-reads `ctx->704`/`ctx->708` at every use; caching them in
  * locals costs an extra callee-saved register.

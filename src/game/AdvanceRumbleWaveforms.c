@@ -11,9 +11,8 @@
  * channels in `a` (game/InitRumbleChannelPattern.c's own array), if a
  * waveform is selected (+0x4 bits 1-7 non-zero), calls the matching table
  * entry with `(channel+4, dt)` - the channel struct's OWN +0x4 origin, one
- * word past the "flags" byte the index itself came from (matches ground-truth
- * disasm: `addi r3, r30, 0x4` computed unconditionally before the `beq` test,
- * not the table-lookup pointer `temp_r4` m2c's own first-cut guessed).
+ * word past the "flags" byte the index itself came from (`addi r3, r30, 0x4`
+ * is computed unconditionally before the `beq` test).
  * `idx` is declared `u8`, not `u32` - even though it's already masked to
  * 0-127 via `& 0x7F` so the VALUE is identical either way, MWCC only emits
  * retail's real `clrlslwi` (clear-then-shift) instead of a plain `slwi` when

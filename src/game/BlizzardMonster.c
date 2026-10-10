@@ -647,18 +647,8 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
  * @note Size: 0x194
  * @note Match: 100% (fuzzy)
  *
- * The pooled float constants (11.0f, 15.5f, 0.0f, 14.0f) are plain literals
- * now that this file owns the pool.
- * The 4th (14.0f) needed a 2nd fix stacked on top of naming it:
- * naming alone flipped a commutative fmuls's operand order (retail: `fmuls
- * f1, f1, f31`; naming-only: `fmuls f1, f31, f1`) - computing `angleScale =
- * 14.0f * arg2->0xB0` as its own named local BEFORE the final
- * multiply (rather than inlining the whole product expression) fixed the
- * operand order too, Needed a wobbleA/wobbleB variable-name swap around the
- * SinCosPoly call to fix a register-allocation tie-break (m2c's own naming
- * didn't match which physical register MWCC picked for which loaded value -
- * swapping the two local variables' names, with no change in program meaning,
- * fixed it byte-for-byte).
+ * `angleScale = 14.0f * arg2->0xB0` is its own local computed before the
+ * final multiply, which fixes the fmuls operand order.
  *
  * Advances a decaying spring/wobble oscillator: arg2->0xBC/0xC0 are a pair of
  * linearly-growing phase accumulators (+11*speed and +15.5*speed per call,
@@ -674,11 +664,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
  * StartKeroFiberAt(g_scene->0x44, arg2->0xF8, arg1, 2) - the same
  * g_scene->0x44 first-argument shape as StartKeroEvent's dispatch calls
  * (see StartHitReaction), and exactly adjacent to it in.text
- * (0x80134C74..0x80134D70), suggesting a sibling dispatch function - not
- * independently identified. Real struct/field names and arg0/arg1/arg2's true
- * roles unconfirmed; game context (a disc-flinging game) makes a disc
- * "wobble" effect plausible but unverified. 1 caller found (0x800584DC),
- * still unclaimed.
+ * (0x80134C74..0x80134D70). The single caller is at 0x800584DC.
  */
 void UpdateWobbleSpring(Scene *arg0, Actor *arg1, BlizzardMonsterBody *arg2) {
     f32 cosAngle;
