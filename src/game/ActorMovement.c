@@ -4154,6 +4154,11 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
  * on, and past 0x258 hands off to event 0xC. Before the threshold it blends
  * the position along the two basis vectors and creeps the cursor forward
  * while the next node is closer. Both paths end in the shared probe sweep.
+ *
+ * NonMatching: moving the nearest-node loop into a static inline helper
+ * (taking the track and the actor's position) matches this function exactly
+ * and lifts its three siblings to 99.87%, but it makes all four small enough
+ * that DispatchActorMovementState inlines them, which retail does not.
  */
 void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
 
