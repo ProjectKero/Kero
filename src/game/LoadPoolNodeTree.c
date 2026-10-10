@@ -11,6 +11,7 @@
 #include "game/OpenDvdAudioStream.h"
 #include "game/SeekStreamBufferSlot.h"
 #include "game/UnitAxes.h"
+#include "game/ActorSlots.h"
 
 /**
  * @note Address: 0x800A1878
@@ -113,7 +114,7 @@ Actor *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count, PoolNo
         if (renderSlot > 0) {
             node->renderSlot = renderSlot;
             if (renderSlot <= 640) {
-                g_actorTable[renderSlot - 1] = (Actor *) node;
+                SetActorInSlot(renderSlot, (Actor *) node);
             }
         }
 

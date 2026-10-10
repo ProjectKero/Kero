@@ -48,6 +48,7 @@
 #include <dolphin/os.h>
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/AnimBlendState.h"
+#include "game/ActorSlots.h"
 
 
 
@@ -562,7 +563,7 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
  * scalars above.
  */
 s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 quadIndex, Vec *out) {
-    Actor *model = g_actorTable[node->renderSlot + link->u.scrollSurface.slotOffset - 1];
+    Actor *model = ActorInSlot(node->renderSlot + link->u.scrollSurface.slotOffset);
     ShapeRecord *shape;
     ShapePrimitive *prim;
     u8 *vertices;

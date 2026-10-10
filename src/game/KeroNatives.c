@@ -78,6 +78,7 @@
 #include "game/CurveTracks.h"
 #include "game/EvaluatePackedCurve.h"
 #include "game/GetVecTrackLastFrame.h"
+#include "game/ActorSlots.h"
 #include "game/FloatSplitUtil.h"
 #include "game/HsvConversion.h"
 #include "game/Actor.h"
@@ -792,7 +793,7 @@ void OpSetActorFieldBitsAndRegisterActor(KeroFiber *record, void *stack) {
         ((PackedField1A *) ((u8 *) (void *) base + 0x1a))->high10 = (u16) val;
 
         if (val <= 0x280) {
-            g_actorTable[val - 1] = (Actor *) argStack[-2];
+            SetActorInSlot(val, (Actor *) argStack[-2]);
         }
     }
 }

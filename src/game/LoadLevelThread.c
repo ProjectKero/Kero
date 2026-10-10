@@ -29,6 +29,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/ActorTreeOps.h"
 #include "game/StopAmbientTrack.h"
+#include "game/ActorSlots.h"
 
 
 
@@ -86,7 +87,7 @@ void *LoadLevelThread(void *arg) {
             if (entry->packedSlot != 0) {
                 model->renderSlot = entry->packedSlot;
                 if (entry->packedSlot <= 0x280) {
-                    g_actorTable[entry->packedSlot - 1] = model;
+                    SetActorInSlot(entry->packedSlot, model);
                 }
             }
             ((RenderSlotExtraData *) model->extraData)->scale = 1.0f;

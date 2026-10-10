@@ -78,6 +78,7 @@
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
 #include "game/ForwardToGetSoundModeByte.h"
+#include "game/ActorSlots.h"
 #include <dolphin/pad.h>
 #include "game/SaveSlotState.h"
 #include "game/ScreenFadeOverlay.h"
@@ -561,7 +562,7 @@ void InitLevelStateStrokePlay(void) {
             if (tmpl->packedSlot != 0) {
                 model->renderSlot = tmpl->packedSlot;
                 if (tmpl->packedSlot <= 0x280) {
-                    g_actorTable[tmpl->packedSlot - 1] = model;
+                    SetActorInSlot(tmpl->packedSlot, model);
                 }
             }
             extra = model->extraData;

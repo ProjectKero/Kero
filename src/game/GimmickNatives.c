@@ -78,6 +78,7 @@
 #include "game/QuadParticleTask.h"
 #include "game/ParticleTask.h"
 #include "game/BonusBubbleExtraData.h"
+#include "game/ActorSlots.h"
 #include <string.h>
 #include "game/InitLilyPad.h"
 #include "game/DinoBird.h"
@@ -228,11 +229,6 @@ void OpPushCandidateActor(KeroFiber *owner, void *stack) {
  */
 void OpPlaceActorsAtRandomCandidates(KeroFiber *owner, void *stack) {
     PlaceActorsAtRandomCandidates(*(s32 *) ((u8 *) stack - 4));
-}
-
-/* The actor in a script's 1-based actor slot. */
-static inline Actor *ActorInSlot(s32 slot) {
-    return g_actorTable[slot - 1];
 }
 
 /* Returns the wantedIndex'th (0-based) child of `parent` whose type is
@@ -1729,7 +1725,7 @@ void OpInitMysterySpace(KeroFiber *dest, void *stackRaw) {
 
     s32 idx1 = stack[-2];
     f32 dead = *(f32 *) &stack[-1];
-    Actor *v1 = g_actorTable[idx1 - 1];
+    Actor *v1 = ActorInSlot(idx1);
 
     if (stack[0] == 2) {
         InitMysterySpaceNoDecal(v1, dead);

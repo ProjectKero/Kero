@@ -60,6 +60,7 @@
 #include "game/ActorTreeOps.h"
 #include "game/GetSceneTextureId.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/ActorSlots.h"
 
 static f32 DecayRelease(f32 t, f32 dt);
 
@@ -275,7 +276,7 @@ Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 param) {
             body->frames[i][j] = g_actorTable[slots->frames[i][j] - 1]->param2;
         }
     }
-    body->texture = GetSceneTextureId(g_actorTable[slots->texture - 1]->param2);
+    body->texture = GetSceneTextureId(ActorInSlot(slots->texture)->param2);
     body->state = 0;
     body->param = param;
     owner->unk1B_lo = 2;

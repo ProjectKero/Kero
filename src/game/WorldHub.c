@@ -78,6 +78,7 @@
 #include "game/ActorWalker.h"
 #include "game/KeroVM.h"
 #include "game/ResolvedCourseHandle.h"
+#include "game/ActorSlots.h"
 #include "game/PlanetSelectState.h"
 #include "game/PlanetSelect.h"
 #include "game/RenderSlotExtraData.h"
@@ -455,7 +456,7 @@ void InitWorldHubState(void) {
             if (tmpl->packedSlot != 0) {
                 node->renderSlot = tmpl->packedSlot;
                 if (tmpl->packedSlot <= 0x280) {
-                    g_actorTable[tmpl->packedSlot - 1] = (Actor *) node;
+                    SetActorInSlot(tmpl->packedSlot, (Actor *) node);
                 }
             }
 
@@ -1220,7 +1221,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
 
             if (slot > 0) {
                 if (id < 0x1A || id >= 0x1D) {
-                    Actor *other = g_actorTable[slot - 1];
+                    Actor *other = ActorInSlot(slot);
 
                     if (other != NULL) {
                         other->flags |= FUV_OBJECT_HIDDEN;

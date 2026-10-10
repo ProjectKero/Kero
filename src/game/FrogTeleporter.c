@@ -50,6 +50,7 @@
 #include "game/LevelTransitionParams.h"
 #include "game/LocalizedText.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/ActorSlots.h"
 
 /**
  * @note Address: 0x80051DF4
@@ -507,7 +508,7 @@ void SetFrogTeleporterTextures(Actor *actor, Actor *owner, s32 *textureSlots) {
     Actor *found;
 
     for (; i < 4; i++, slot++) {
-        Actor *target = g_actorTable[*slot - 1];
+        Actor *target = ActorInSlot(*slot);
         state->textures[i] = GetSceneTextureId(target->param2);
     }
 

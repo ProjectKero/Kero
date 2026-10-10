@@ -78,6 +78,7 @@
 #include "game/HsvConversion.h"
 #include "game/RenderEngine.h"
 #include "game/DrawQuad.h"
+#include "game/ActorSlots.h"
 #include "game/Message.h"
 #include "game/ShotMeter.h"
 #include "game/ChampionDraw.h"
@@ -553,7 +554,7 @@ void InitLevelStateAttractMode(void) {
             if (tmpl->packedSlot != 0) {
                 model->renderSlot = tmpl->packedSlot;
                 if (tmpl->packedSlot <= 0x280) {
-                    g_actorTable[tmpl->packedSlot - 1] = model;
+                    SetActorInSlot(tmpl->packedSlot, model);
                 }
             }
             extra = model->extraData;
