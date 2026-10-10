@@ -138,6 +138,10 @@ description: Use when a Kero decomp function is "logic correct, only register al
   `dx = a.x; dx -= b.x; dz = a.z; dz -= b.z; dx *= dx; dx += dz * dz;
   if (dx < r2)`. Closed HitSwitch, TryPickUpItem, HitSpinSwitch,
   HitSpinSwitchBase and TickUfo at once.
+- **Work on the parameter itself.** When retail's delta lands in the
+  register the subtrahend was loaded into, and a parameter feeds it,
+  subtract into the parameter (`x -= monster->pos.x; ... x *= inv;`)
+  instead of a new `dx` local (AddBlizzardMonsterLaunch, 98.5 -> 100).
 - **A constant held in a local.** `f32 frameDt = 1.0f / 30.0f;` used at
   every site (instead of the literal) recolors the constant against the
   int-to-float bias; closed UpdateWorldHubState.
