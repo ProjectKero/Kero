@@ -392,7 +392,7 @@ void TickCraneArm(Scene *scene, Actor *node) {
 /**
  * @note Address: 0x8007C4D4
  * @note Size: 0x4F4
- * @note Match: 99.92% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Draws a Mystery Space node (the red ? balloon) (kind 11 of the node-item draw table): the
  * balloon's own primitive, then its string, a ribbon turned to face the camera
@@ -404,17 +404,15 @@ void TickCraneArm(Scene *scene, Actor *node) {
  * in a register when the camera is closer than 100.0f. The node's draw item list is copied, given that alpha and set
  * before the ribbon, which is sent as four corners of a position, normal
  * and texture coordinate each.
- *
- * NonMatching: register numbering only.
  */
 void DrawBalloonString(Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
     DrawItemList list;
     BalloonStringVertex corners[4];
-    Vec eye;
-    Vec away;
-    Vec side;
     Vec normal;
+    Vec eye;
+    Vec side;
+    Vec away;
     MysterySpaceExtraData *extra;
     f32 alpha;
     f32 distSq;

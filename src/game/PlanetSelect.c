@@ -209,7 +209,7 @@ void ExitPlanetSelectState(void) {
 /**
  * @note Address: 0x80084990
  * @note Size: 0x424
- * @note Match: 99.92% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * See game/PlanetSelectState.h for the full writeup.
  */
@@ -218,8 +218,9 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
     PlanetSelectState *state = g_selectScreenState.planetSelect;
     Scene *scene = g_scene;
     s32 newPhase;
+    f32 dt = 1.0f / 30.0f;
 
-    state->highlightPulsePhase += (f32) elapsedFrames * (1.0f / 30.0f);
+    state->highlightPulsePhase += (f32) elapsedFrames * dt;
     if (state->highlightPulsePhase > (12.0f * PI_F)) {
         state->highlightPulsePhase -= (12.0f * PI_F);
     }
@@ -252,7 +253,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
 
         /* PlanetSelectPickPhase reads `heldOr` for the help button and
          * the stick/d-pad moves; PlanetSelectConfirmPhase reads neither. */
-        newPhase = g_planetSelectPhaseHandlers[state->phase](state, input, heldOr, (1.0f / 30.0f));
+        newPhase = g_planetSelectPhaseHandlers[state->phase](state, input, heldOr, dt);
         if (newPhase >= 0 && newPhase != state->phase) {
             state->prevPhase = state->phase;
             state->phase = (u8) newPhase;
@@ -269,19 +270,19 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
             state->helpOverlayHandle = 0;
         }
 
-        TickChampionSceneFrame(scene, (1.0f / 30.0f));
-        UpdateActiveWidgetRecords(input, (1.0f / 30.0f));
-        UpdateActivePadTriggerPopupRecords(input, (1.0f / 30.0f));
+        TickChampionSceneFrame(scene, dt);
+        UpdateActiveWidgetRecords(input, dt);
+        UpdateActivePadTriggerPopupRecords(input, dt);
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, dt);
         }
         if (g_fadeState.phase != 0) {
-            UpdateFadeState(&g_fadeState, (1.0f / 30.0f));
+            UpdateFadeState(&g_fadeState, dt);
         }
     }
 
     ResetRenderState();
-    DrawPlanetSelectScene(state, scene, (1.0f / 30.0f));
+    DrawPlanetSelectScene(state, scene, dt);
     SetTextRenderState();
 
     {
