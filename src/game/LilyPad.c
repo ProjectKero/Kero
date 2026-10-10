@@ -354,7 +354,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80053664
  * @note Size: 0x30C
- * @note Match: 97.38% (fuzzy)
+ * @note Match: 99.79% (fuzzy)
  *
  * A frog lands on a Lily Pad (code 0x04); `moverPos` is unused.
  *
@@ -404,60 +404,59 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
     if (targetExtra->state != 0) {
         return 0;
     }
-    if (moverExtra->pose != 6 && moverExtra->pose != 14 && moverExtra->pose != 15) {
-        return 0;
-    }
+    if (moverExtra->pose == 6 || moverExtra->pose == 14 || moverExtra->pose == 15) {
+        SetMovementPose(mover, 8);
 
-    SetMovementPose(mover, 8);
+        {
+            Vec diff;
+            Vec axis;
+            Vec heading;
+            f32 baseAngle;
+            s32 mod5;
+            s32 speed;
+            f32 jitterDeg;
 
-    {
-        Vec diff;
-        Vec axis;
-        Vec heading;
-        f32 baseAngle;
-        s32 mod5;
-        s32 speed;
-        f32 jitterDeg;
+            SubVec(&diff, &mover->pos, &target->pos);
+            CrossVec(&g_unitAxes[1], &diff, &axis);
+            NormalizeVec3(&axis);
+            targetExtra->axis.x = axis.x;
+            targetExtra->axis.y = axis.y;
+            targetExtra->axis.z = axis.z;
+            zero = 0.0f;
 
-        SubVec(&diff, &mover->pos, &target->pos);
-        CrossVec(&g_unitAxes[1], &diff, &axis);
-        NormalizeVec3(&axis);
-        targetExtra->axis.x = axis.x;
-        targetExtra->axis.y = axis.y;
-        targetExtra->axis.z = axis.z;
-        zero = 0.0f;
+            heading.x = target->rot[0].x;
+            heading.y = target->rot[0].y;
+            heading.z = target->rot[0].z;
+            if (zero + DotVec(&heading, &diff) > zero) {
+                baseAngle = -(PI_F / 2.0f);
+            } else {
+                baseAngle = (PI_F / 2.0f);
+            }
 
-        heading.x = target->rot[0].x;
-        heading.y = target->rot[0].y;
-        heading.z = target->rot[0].z;
-        if (zero + DotVec(&diff, &heading) > zero) {
-            baseAngle = -(PI_F / 2.0f);
-        } else {
-            baseAngle = (PI_F / 2.0f);
+            speed = RandomSign();
+            mod5 = MTRandomSmall() % 5;
+            jitterDeg = (f32) (mod5 * speed);
+            targetExtra->turn = baseAngle + jitterDeg * 3.1415927410125732f / 180.0f;
         }
 
-        speed = RandomSign();
-        mod5 = MTRandomSmall() % 5;
-        jitterDeg = (f32) (mod5 * speed);
-        targetExtra->turn = baseAngle + jitterDeg * 3.1415927410125732f / 180.0f;
+        if (target->flags & ACTOR_FLAG_HAS_EVENT) {
+            StartKeroEvent(g_scene->vm, target->unk18, target, 1);
+        }
+
+        targetExtra->riderStartRot[0] = targetExtra->baseRot[0];
+        targetExtra->riderStartRot[1] = targetExtra->baseRot[1];
+        targetExtra->riderStartRot[2] = targetExtra->baseRot[2];
+        targetExtra->riderOffset = mover->pos;
+        targetExtra->riderRot[0] = mover->rot[0];
+        targetExtra->riderRot[1] = mover->rot[1];
+        targetExtra->riderRot[2] = mover->rot[2];
+
+        targetExtra->timer = zero;
+        targetExtra->flags |= 1;
+        targetExtra->rider = mover;
+        targetExtra->state = 1;
+        PlaySfxAtPositionB(0x11c, &target->pos, 20.0f);
+        return 1;
     }
-
-    if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-        StartKeroEvent(g_scene->vm, target->unk18, target, 1);
-    }
-
-    targetExtra->riderStartRot[0] = targetExtra->baseRot[0];
-    targetExtra->riderStartRot[1] = targetExtra->baseRot[1];
-    targetExtra->riderStartRot[2] = targetExtra->baseRot[2];
-    targetExtra->riderOffset = mover->pos;
-    targetExtra->riderRot[0] = mover->rot[0];
-    targetExtra->riderRot[1] = mover->rot[1];
-    targetExtra->riderRot[2] = mover->rot[2];
-
-    targetExtra->timer = zero;
-    targetExtra->flags |= 1;
-    targetExtra->rider = mover;
-    targetExtra->state = 1;
-    PlaySfxAtPositionB(0x11c, &target->pos, 20.0f);
-    return 1;
+    return 0;
 }
