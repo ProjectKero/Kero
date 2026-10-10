@@ -1704,7 +1704,7 @@ s32 HoldWorldHubPhase(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80044F3C
  * @note Size: 0x290
- * @note Match: 99.09% (fuzzy)
+ * @note Match: 99.76% (fuzzy)
  *
  * World hub phase 10: starts the Champion mode course picked on the hub.
  * The first time through (field0x14F clear) it makes the course active:
@@ -1720,8 +1720,8 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
     if (state->field0x14F == 0) {
         if ((s8) state->field0x14E == -1) {
             WorldHubCourse *course = &g_generatedCourse;
-            s32 usedMask;
             s32 i;
+            s32 usedMask;
 
             course->characterId = state->field0x14D;
             course->introMovie = -1;
@@ -1744,9 +1744,13 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
         } else {
             g_activeCourse = &g_worldHubCourses[(s8) state->field0x14E];
         }
-        if (g_activeCourse->introMovie != -1) {
-            PlayWorldHubMovie(g_activeCourse->introMovie);
-            return -1;
+        {
+            s8 movie = g_activeCourse->introMovie;
+
+            if (movie != -1) {
+                PlayWorldHubMovie(movie);
+                return -1;
+            }
         }
     }
     memset(&g_levelTransitionParams, 0, sizeof(g_levelTransitionParams));
