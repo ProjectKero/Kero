@@ -746,7 +746,7 @@ void ExitLevelStateStrokePlay(void) {
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 93.88% (fuzzy)
+ * @note Match: 93.90% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
@@ -963,8 +963,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         f32 t;
 
         if (trail == NULL) {
-            trail = CreateIndexedElementArray(4, 0x200, 0x100);
-            level->aimTrail = trail;
+            trail = (level->aimTrail = CreateIndexedElementArray(4, 0x200, 0x100));
         } else {
             ((IndexedElementArray *) trail)->count = 0;
         }

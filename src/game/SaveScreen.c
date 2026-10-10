@@ -1056,7 +1056,7 @@ TexturedRect g_saveCrawlRects[13] = {
 /**
  * @note Address: 0x8009F668
  * @note Size: 0x2E8
- * @note Match: 99.57% (fuzzy)
+ * @note Match: 99.60% (fuzzy)
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real `init` handler - see
  * game/GameStates.c's own dispatch table. Allocates the state's own
@@ -1116,8 +1116,7 @@ void InitSaveScreenState(void) {
     s32 sizeOut;
 
     g_resetHandled = FALSE;
-    state = Z_Malloc(sizeof(*state));
-    g_saveSlotSelectState = state;
+    state = (g_saveSlotSelectState = Z_Malloc(sizeof(*state)));
     if (state != NULL) {
         void *actor;
 

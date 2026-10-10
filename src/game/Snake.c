@@ -364,7 +364,7 @@ static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 97.93% (fuzzy)
+ * @note Match: 97.96% (fuzzy)
  *
  * Tick callback of the snake (actor code 0xC): it bites a frog that comes
  * near (sounds 0x170/0x171), holds it at its mouth while the player shakes the
@@ -662,8 +662,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 if (*flags & 0x80000000) {
                     u8 count;
                     *flags &= 0x7FFFFFFF;
-                    count = st->counter + 1;
-                    st->counter = count;
+                    count = (st->counter = st->counter + 1);
                     if (count < 3U) {
                         SwitchAnimChannel(rec, 0);
                     } else {
