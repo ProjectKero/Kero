@@ -201,6 +201,30 @@ static void StartHoleCompletionCamera(Actor *arg0, RenderSlotExtraData *arg1);
 static void TiltTowardUpright(Actor *actor);
 static void StandUpright(Actor *actor);
 
+/* Moves the path cursor forward while the next node is closer to `pos`.
+ * The four trajectory states that use it are marked dont_inline so
+ * DispatchActorMovementState keeps calling them, as retail's does. */
+static inline void SeekNearestPathNode(MotionSweep *track, Vec *pos) {
+    u16 cursor = track->pathCursor;
+    u16 count = track->pathCount;
+    u8 *cand = track->path->data;
+    s32 idx;
+    f32 best = 3.4028235e+38f;
+
+    for (idx = cursor; idx < count; idx++) {
+        f32 distSq = SquareDistVec((Vec *) cand, pos);
+
+        if (distSq >= best) {
+            break;
+        }
+        best = distSq;
+    }
+
+    if (--idx > track->pathCursor) {
+        track->pathCursor = (u16) idx;
+    }
+}
+
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
 /* Looks `reach` ahead of `actor` along its aim for a scrolling surface and, if
@@ -1175,10 +1199,11 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
+#pragma dont_inline on
 /**
  * @note Address: 0x80020F78
  * @note Size: 0x6A8
- * @note Match: 99.43% (fuzzy)
+ * @note Match: 99.87% (fuzzy)
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateThrowTrajectoryMovementState without the entry sound. Past the threshold it
@@ -1231,40 +1256,23 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
         ScaleAddVec(&arg0->pos, &arg0->rot[2], arg1->rootDelta.y, &arg0->pos);
         RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
 
-        {
-            MotionSweep *track = arg1->sweep;
-            u16 cursor = track->pathCursor;
-            u16 count = track->pathCount;
-            u8 *cand = track->path->data;
-            s32 idx;
-            f32 best = 3.4028235e+38f;
-
-            for (idx = cursor; idx < count; idx++) {
-                f32 distSq = SquareDistVec((Vec *) cand, &arg0->pos);
-
-                if (distSq >= best) {
-                    break;
-                }
-                best = distSq;
-            }
-
-            if (--idx > track->pathCursor) {
-                track->pathCursor = (u16) idx;
-            }
-        }
+        SeekNearestPathNode(arg1->sweep, &arg0->pos);
     }
 
     ProbeForWall(arg0, arg1);
 }
+#pragma dont_inline reset
+
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
 
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
+#pragma dont_inline on
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 99.44% (fuzzy)
+ * @note Match: 99.86% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState (same "follow a trajectory of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -1357,31 +1365,13 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
      * array's FIRST entry) REPEATEDLY - confirmed via disasm the
      * candidate pointer is never advanced per-iteration, only the counted
      * index is, so this can only ever improve on its first iteration. */
-    {
-        MotionSweep *track = arg1->sweep;
-        u16 cursor = track->pathCursor;
-        u16 count = track->pathCount;
-        u8 *cand = track->path->data;
-        s32 idx;
-        f32 best = 3.4028235e+38f;
-
-        for (idx = cursor; idx < count; idx++) {
-            f32 distSq = SquareDistVec((Vec *) cand, &arg0->pos);
-
-            if (distSq >= best) {
-                break;
-            }
-            best = distSq;
-        }
-
-        if (--idx > track->pathCursor) {
-            track->pathCursor = (u16) idx;
-        }
-    }
+    SeekNearestPathNode(arg1->sweep, &arg0->pos);
     }
 
     ProbeForWall(arg0, arg1);
 }
+#pragma dont_inline reset
+
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
 
@@ -1530,10 +1520,11 @@ steered:
 
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
+#pragma dont_inline on
 /**
  * @note Address: 0x8001FA6C
  * @note Size: 0x6C8
- * @note Match: 99.44% (fuzzy)
+ * @note Match: 99.88% (fuzzy)
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (0x14A/0x14B,
@@ -1589,31 +1580,13 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
         ScaleAddVec(&arg0->pos, &arg0->rot[2], arg1->rootDelta.y, &arg0->pos);
         RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
 
-        {
-            MotionSweep *track = arg1->sweep;
-            u16 cursor = track->pathCursor;
-            u16 count = track->pathCount;
-            u8 *cand = track->path->data;
-            s32 idx;
-            f32 best = 3.4028235e+38f;
-
-            for (idx = cursor; idx < count; idx++) {
-                f32 distSq = SquareDistVec((Vec *) cand, &arg0->pos);
-
-                if (distSq >= best) {
-                    break;
-                }
-                best = distSq;
-            }
-
-            if (--idx > track->pathCursor) {
-                track->pathCursor = (u16) idx;
-            }
-        }
+        SeekNearestPathNode(arg1->sweep, &arg0->pos);
     }
 
     ProbeForWall(arg0, arg1);
 }
+#pragma dont_inline reset
+
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
 
@@ -4140,10 +4113,11 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
+#pragma dont_inline on
 /**
  * @note Address: 0x80016468
  * @note Size: 0x674
- * @note Match: 99.54% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * The movement state that follows the trajectory while the frame counter
  * (obj->0xB8) is past 0x1D2, a sibling of UpdateLaunchTrajectoryMovementState.
@@ -4154,11 +4128,6 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
  * on, and past 0x258 hands off to event 0xC. Before the threshold it blends
  * the position along the two basis vectors and creeps the cursor forward
  * while the next node is closer. Both paths end in the shared probe sweep.
- *
- * NonMatching: moving the nearest-node loop into a static inline helper
- * (taking the track and the actor's position) matches this function exactly
- * and lifts its three siblings to 99.87%, but it makes all four small enough
- * that DispatchActorMovementState inlines them, which retail does not.
  */
 void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
 
@@ -4199,31 +4168,13 @@ void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
         ScaleAddVec(&arg0->pos, &arg0->rot[2], arg1->rootDelta.y, &arg0->pos);
         RefineActorGroundY(arg0, arg1, &arg0->pos, arg1->rootPos.z);
 
-        {
-            MotionSweep *track = arg1->sweep;
-            u16 cursor = track->pathCursor;
-            u16 count = track->pathCount;
-            u8 *cand = track->path->data;
-            s32 idx;
-            f32 best = 3.4028235e+38f;
-
-            for (idx = cursor; idx < count; idx++) {
-                f32 distSq = SquareDistVec((Vec *) cand, &arg0->pos);
-
-                if (distSq >= best) {
-                    break;
-                }
-                best = distSq;
-            }
-
-            if (--idx > track->pathCursor) {
-                track->pathCursor = (u16) idx;
-            }
-        }
+        SeekNearestPathNode(arg1->sweep, &arg0->pos);
     }
 
     ProbeForWall(arg0, arg1);
 }
+#pragma dont_inline reset
+
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
 
