@@ -253,11 +253,13 @@ static inline void ShowWorldName(WorldHubState *state) {
 /* The model (other than the player) the player is pointing at: within
  * 1.5 on the ground and within 30 degrees of the player's facing. */
 static inline Actor *FindPointedModel(Actor *player) {
+    Actor *model;
     s32 i;
 
     for (i = 0; i < g_selectScreenState.courseSelect->modelCount; i++) {
-        Actor *model = g_selectScreenState.courseSelect->models[i];
         Vec toModel;
+
+        model = g_selectScreenState.courseSelect->models[i];
 
         if (model != NULL && model != player && !(model->flags & ACTOR_FLAG_DISABLED)) {
             SubVecXZ(&toModel, &model->pos, &player->pos);
@@ -905,8 +907,7 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
  * seconds. A starts the event of the model the player points at, and
  * ends both characters' idle poses.
  *
- * NonMatching: register numbering only (the posed timer's pose record and
- * the model loop's counter).
+ * NonMatching: register numbering only (the posed timer's pose record).
  */
 s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
