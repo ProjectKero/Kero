@@ -240,8 +240,7 @@ s16 g_controllerIconPositions[6][2] = {
  * is just `sub` left over from the immediately-preceding unrelated
  * `stb r0,5(r4)` write, and the second call doesn't touch r4 at all. What
  * was previously guessed as a real 2nd argument is dead-register noise,
- * the same K&R-dead-register shape this project has hit before (see
- * kero_no_kr_functions memory) - not a real parameter. */
+ * the same K&R-dead-register shape this project has hit before - not a real parameter. */
 
 /* Real render-state-reset-and-draw primitive, landed in
  * game/DrawGradientQuad.c - see that file's own comment. Declared in
@@ -394,8 +393,7 @@ static inline void DrawFrontEndBackground(FrontEndState *item) {
  * retail unrolls all 3 items (and all 3 highlight boxes below) as literal
  * per-index code, each one re-reading `item->cursor` (offset 0x3) FRESH
  * from memory rather than reusing a cached `cursor` value across the 6
- * calls (see kero_branch_duplication_pattern / kero_dont_cache_pointer_fields
- * memories) - this file's own helper functions stay parameterized by
+ * calls - this file's own helper functions stay parameterized by
  * `index` for readability (they still fully inline to the same 3 literal
  * call sites either way), but now take `FrontEndState *item` and read
  * `item->cursor` themselves so each inlined instance re-derives it fresh,
@@ -438,7 +436,7 @@ static inline void DrawLoadingScreenBackground(FrontEndState *item) {
     /* Real disasm re-reads `item->initialized` (the step counter) FRESH
      * from memory at each of these checks rather than caching it into a
      * local - matches the same "never cache" pattern already confirmed
-     * project-wide (see kero_dont_cache_pointer_fields memory).
+     * project-wide.
      *
      * CONFIRMED REAL BUG, traced via exact branch-target address (real's
      * `blt` here jumps straight to the SECOND check's own first
@@ -1110,8 +1108,7 @@ s32 FrontEndForwardToTitleScreen(FrontEndState *item, PadSlot *pad, f32 elapsedS
  * step counter, `item`'s own byte 2, reaching 9) - i.e. THIS is the real
  * "press START to continue" title-screen gate the user remembered seeing
  * right after the boot/loading sequence and before the interactive 3-item
- * main menu, resolving the long-open "where's the title screen" investigation
- * (see kero_mainloop_exoskeleton memory for the full prior trail).
+ * main menu.
  *
  * Reuses the exact same front-end state as UpdateMainMenuState
  * (FrontEndState) - byte 2 (`initialized`) is reset
@@ -2122,8 +2119,7 @@ s32 FrontEndFirstBoot(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
  * first frame, no separate press-start step), or a genuinely separate
  * title screen exists somewhere not yet found. A DOL string-sweep ruled
  * out a plain-text "PRESS START" (likely a texture asset instead, not
- * findable via string search). See kero_mainloop_exoskeleton memory for
- * the full trail.
+ * findable via string search).
  *
  * Phase 1 (`FrontEndForwardToTitleScreen`,
  * game/FrontEndForwardToTitleScreen.c) is a trivial unconditional

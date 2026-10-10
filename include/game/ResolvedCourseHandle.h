@@ -114,7 +114,7 @@ typedef Vec CourseZoneRecord;
  * pad20/pad38/pad52/pad56/pad64 are genuinely unconfirmed byte ranges - no
  * consuming file anywhere in the project accesses any offset inside them -
  * kept as plain byte padding rather than invented fields/names, per this
- * project's own standing rule (kero_data_structure_not_just_bytes): don't
+ * project's own standing rule: don't
  * guess a name/type for bytes with no confirmed access site.
  *
  * +0x00-0x34 (formerly all of unconfirmed `pad0`): 5 confirmed

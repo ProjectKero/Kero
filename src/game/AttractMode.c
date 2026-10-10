@@ -791,8 +791,7 @@ void ExitLevelStateAttractMode(void) {
  *
  * The draw path runs unconditionally every call (no state 8/9 loading/
  * movie sub-dispatch like Champion has): the same trail-quantization
- * block (hand-transcribed `ps_mul` asm island, see
- * kero_ps_math_asm_blocks memory) and the SAME `DrawChampionTrailMarkerDecal`/
+ * block and the SAME `DrawChampionTrailMarkerDecal`/
  * `DrawChampionAimRibbon` calls, but Champion's entire "draw other players"
  * visibility loop and billboard-camera-invert-matrix block are both
  * ABSENT here - replaced by 2 different, Attract-Mode-only calls

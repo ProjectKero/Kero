@@ -210,9 +210,7 @@ void ExitHolePreviewState(void) {
  * give the real "Try to become the Frolf Champion!"/"Select a character
  * and compete." blurbs, see include/game/LanguageStringTables.h).
  *
- * `g_activeVsSetupStringTable` is a real `VsSetupStringTable *`
- * (include/game/LanguageStringTables.h,
- * [[kero_exploded_struct_to_array_pattern]]), indexed as
+ * `g_activeVsSetupStringTable` is a real `VsSetupStringTable *`, indexed as
  * `->modeDescription[state->mode]` - this is why that site matches; an
  * untyped hand-rolled offset there used to produce a real byte diff.
  */

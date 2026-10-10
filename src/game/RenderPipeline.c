@@ -128,9 +128,7 @@ static u8 sSkipFrameCopy;
  * setter lives in a different TU. */
 extern u8 g_pendingUnblack; /* sign never observable: only ever set to 1 (RenderEngine_init), cleared to 0, and compared != 0 - u8/s8 are codegen-identical here, u8 kept */
 
-/* real global, size 0x1420 - shared render/message-channel state blob (see
- * kero_message_channel_params memory: also holds SetChannelParams'
- * per-channel records far past the offsets used here). Layout confirmed by
+/* real global, size 0x1420 - shared render/message-channel state blob. Layout confirmed by
  * this function's own disasm:
  *   0x140  void*  gpFifoBuffer          (Z_Malloc'd, 0x40000 bytes)
  *   0x144  s32    gxFifoObj             (GXInit's return value)

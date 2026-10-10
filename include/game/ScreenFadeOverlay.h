@@ -33,9 +33,8 @@ typedef enum ScreenFadeOverlayEasing {
  * color quad, see game/DrawScreenFadeOverlay.c) and, project-wide, as a
  * generic non-visual elapsed/duration completion timer ("GrowState" - see
  * game/AdvanceGrowState.c) for unrelated progress gates (e.g. a load-bar
- * fill in game/GameBoot.c). See kero_lbl_80262520_grow_widget_mechanism
- * memory for the full traced SetScreenFadeOverlayThresholds ->
- * DrawScreenFadeOverlay -> LerpScreenFadeOverlay mechanism.
+ * fill in game/GameBoot.c). The mechanism is SetScreenFadeOverlayThresholds ->
+ * DrawScreenFadeOverlay -> LerpScreenFadeOverlay.
  *
  * Every field below is confirmed via a full project-wide audit (2026-09-12)
  * of every file that reads/writes a `g_screenFadeOverlay` byte offset -
@@ -69,7 +68,7 @@ typedef enum ScreenFadeOverlayEasing {
  * pad0C/pad30/pad94 are genuinely unconfirmed byte ranges - no consuming
  * file anywhere in the project accesses any offset inside them - kept as
  * plain byte padding rather than invented fields/names, per this project's
- * own standing rule (kero_data_structure_not_just_bytes): don't guess a
+ * own standing rule: don't guess a
  * name/type for bytes with no confirmed access site.
  */
 typedef struct ScreenFadeOverlay {

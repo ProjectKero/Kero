@@ -181,8 +181,7 @@ static const Color4f kFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
 
 
 
-/* Register-tiebreak struct-copy helpers (see kero_register_tiebreak_playbook's
- * "field-to-field assignment can compile as interleaved load-store" lever) -
+/* Register-tiebreak struct-copy helpers -
  * not a claim about the real field semantics of the ranges they cover. */
 typedef struct { u32 a, b; } WordPair;
 
@@ -3537,7 +3536,7 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f3
 }
 
 /* shared message/UI GX-render-state-cache blob - see MessageChannelParams.c
- * (SetChannelParams) and kero_message_channel_params memory. */
+ * (SetChannelParams). */
 
 /**
  * @note Address: 0x80007700
@@ -4358,8 +4357,7 @@ Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
     rec->preset = *preset;
 
     /* Retail physically duplicates the store to +0x67 in both arms
-     * instead of sharing one store after a ternary/merge point (see
-     * kero_branch_duplication_pattern) - real disasm shows lbz+stb in
+     * instead of sharing one store after a ternary/merge point - real disasm shows lbz+stb in
      * one arm and li+stb in the other, not lbz/li converging on one
      * shared stb. */
     if (isKindB) {

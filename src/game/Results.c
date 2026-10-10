@@ -60,8 +60,7 @@
  * fixable: the earlier claim that referencing the real sdata2 globals by
  * name "shifts scheduling" turned out to only apply to the 2.0f constant
  * below (kFloatTwo) - it was tested as bare `extern f32`, not the project's
- * real `extern const f32` convention (see kero_register_tiebreak_playbook's
- * "always fix" rule for pooled constants); re-tested with `const` this
+ * real `extern const f32` convention; re-tested with `const` this
  * session, 0.0f/0.5f close clean with ZERO scheduling change,
  * and closing them ALSO fixed the previously-reported "unfixable" `fmuls`
  * operand-order tie-break as a free side effect (was a downstream symptom

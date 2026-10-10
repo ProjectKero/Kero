@@ -1028,8 +1028,7 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
 
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
-/* Real 3-arg signature (project-wide, see kero_ai_callback_misidentification /
- * this file's own commit history) - a genuine hidden 3rd float argument
+/* Real 3-arg signature - a genuine hidden 3rd float argument
  * some earlier callers still miss. */
 
 /* The active stocked item, or -1 while the level flags hold it back (0x08000000). */
@@ -1813,9 +1812,7 @@ finish_hit_reaction:
  * expected.
  *
  * 2026-09-10: fixed a real K&R-short-call bug found via the extern-
- * scanner (a caller passing fewer real args than the callee takes,
- * silently relying on register-liveness for the rest - see
- * kero_no_kr_functions memory): `AxisAngleToMtx44(mtx, attachAxis)` was
+ * scanner: `AxisAngleToMtx44(mtx, attachAxis)` was
  * missing its real 3rd argument entirely (`angle`) - `GetReflectionAngle()`'s
  * own f32 RETURN value IS that argument, the same established pattern
  * already fixed in game/DrawItemListSetup.c's own BindDrawItemTexture. Fixed
@@ -2368,9 +2365,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
  * marker directly. Both marker-spawn paths converge on the same
  * `+0x114`-keyed event-dispatch switch, then the same
  * BuildNodeLocalToWorldMtx/RotatePoint + FindNodeHitBySweep/PushSweepEndOutOfNode
- * collision-probe tail already established in game/UpdateBounceTrajectoryMovementState.c (this
- * function keeps its own independent copy of that tail rather than
- * sharing one - see [[kero_branch_duplication_pattern]]). Finally lazily
+ * collision-probe tail already established in game/UpdateBounceTrajectoryMovementState.c. Finally lazily
  * spawns a "type 0x14F" companion actor via SpawnSfxEmitterActor the first time
  * `+0x120` is still zero.
  *
@@ -2575,8 +2570,7 @@ ledge_search:
 
 collision_tail:
     /* Shared collision-dispatch tail, byte-identical in shape to
-     * game/UpdateBounceTrajectoryMovementState.c's own copy (kept independent here rather than
-     * shared - see [[kero_branch_duplication_pattern]]). */
+     * game/UpdateBounceTrajectoryMovementState.c's own copy. */
     {
         {
             Actor *hitNode = SweepProbeAt(arg0, arg1, &arg0->pos);

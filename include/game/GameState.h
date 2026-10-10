@@ -59,10 +59,7 @@ typedef struct GameStateEntry {
 extern GameStateEntry g_gameStates[23];
 
 /* Top-level game-state indices for g_gameStates (0-21 = the 22 real states,
- * 22 = the sentinel entry documented above). Full identification writeup
- * (DVD asset string per state's init, the language-string mode-name table,
- * states 11/21's shared function-pointer identity) lives in the
- * kero_mainloop_exoskeleton memory - not repeated here. States 9/13/15/19/20
+ * 22 = the sentinel entry documented above). States 9/13/15/19/20
  * were confirmed 2026-09-05 via real screenshots and/or decompiled scoring
  * logic (see each state's own comment below) - state 12 is the Japanese release's title/mode-select screen, left
  * unreachable in this build. */
@@ -192,7 +189,7 @@ typedef enum GameStateIndex {
                                        * (a different, already-known 12-slot texture-catalog table) - the save
                                        * screen's TEXTURE pack, not save.db. Where save.db (the dialogue/message
                                        * pack) actually gets loaded is NOT yet found - the filename/content match
-                                       * to this screen (see kero_save_screen_bathroom_easter_egg memory) remains
+                                       * to this screen remains
                                        * real and strong, but is not proven at the code level. Don't restate the
                                        * "proven" framing from that memory's own stale first pass. */
     GAME_STATE_SAVE_SLOT_SELECT = 11, /* RENAMED 2026-09-05 from the historical "GAME_STATE_MOVIE2" - that name

@@ -55,7 +55,7 @@
  *  - pad50: genuinely unconfirmed trailing byte range (+0x50-+0x6F) - no
  *    consuming file anywhere in the project accesses any offset inside
  *    it - kept as plain byte padding per this project's own standing
- *    rule (kero_data_structure_not_just_bytes): don't guess a name/type
+ *    rule: don't guess a name/type
  *    for bytes with no confirmed access site.
  */
 typedef struct MusicStreamState {

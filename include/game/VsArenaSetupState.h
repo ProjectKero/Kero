@@ -28,7 +28,7 @@ typedef ApproachValue VsArenaWidget;
  * VS_ARENA's UpdateVsArenaState, game/GameStates.c - that wrapper
  * itself is still undecompiled and presumably just forwards here with a
  * computed catch-up frame count). Confirmed via the user's own real
- * gameplay screenshots (see memory kero_vs_mode_screenshot_walkthrough) to
+ * gameplay screenshots to
  * be the real screen sequence: `ENTRY` (assign each of up to 4 player
  * slots to a controller or COM) -> `ASSIGN PLAYERS` (map which physical
  * controller port drives which player number) -> `SELECT A CHARACTER AND

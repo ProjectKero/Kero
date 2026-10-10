@@ -71,7 +71,7 @@ extern GameSettings g_gameSettings;
  * French/German/Italian string data (values 3-5), but the shipped
  * selector hardcodes a 2-way English/Spanish toggle - no confirmed real
  * code path ever sets/compares against 3-5, so no named constants for
- * them here (see kero_mainloop_exoskeleton memory for the full writeup). */
+ * them here. */
 typedef enum GameLanguage {
     GAME_LANGUAGE_ENGLISH = 1,
     GAME_LANGUAGE_SPANISH = 2

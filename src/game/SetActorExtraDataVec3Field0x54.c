@@ -35,7 +35,7 @@ void SetActorExtraDataVec3Field0x54(Actor *actor, f32 *vec) {
  * writes `actor` into `actorEntries` and `time` into the parallel
  * `floatEntries`, both indexed by the `ptrCount` counter, then
  * increments that counter. Needed both a struct-array-subscript access
- * (see kero_indexed_load_store_plateau) to fix a register tie-break AND
+ * to fix a register tie-break AND
  * widening the loop-local `count` to `s32` (despite the field itself
  * being u16) to avoid MWCC re-masking the shift-by-2 as an explicit
  * 16-bit-source rlwinm. Address-contiguous with

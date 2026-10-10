@@ -178,8 +178,7 @@ LevelPhaseHandler g_strokePlayPhaseHandlers[10] = {
  * = 4 rows exactly. That looked-up byte is then shifted left 2 and used to
  * index yet another table before being forwarded into
  * game/KeroVM.c's `GetKeroResource(s32 a, s32 b)` -
- * this project's confirmed real relative-offset-table resolver (see
- * kero_resolvereloffsetentry memory), consistent with the pre-existing
+ * this project's confirmed real relative-offset-table resolver, consistent with the pre-existing
  * finding here. g_attractZoneEntries later in this file is the SAME code shape
  * (shared cluster, different kind's own row contents). */
 u8 g_strokePlayZoneEntries[4][3] = {
@@ -492,7 +491,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * matching this project's own documented "heavy extern-to-unlanded-function
  * use inflates the score" caveat) and it plateaued without reaching 0 -
  * not chased further this session, a good candidate for a future longer run
- * or a structural lever (see kero_register_tiebreak_playbook).
+ * or a structural lever.
  */
 void InitLevelStateStrokePlay(void) {
     LevelData *level;
@@ -801,8 +800,7 @@ void ExitLevelStateStrokePlay(void) {
  *
  * The draw path is Champion's OWN full draw path, not Attract Mode's
  * reduced one: `DrawChampionSceneFrame`/`DrawLevelEffectActors`/`DrawLevelSlotHighlights`, the same trail-
- * quantization block (hand-transcribed `ps_mul` asm island, see
- * `kero_ps_math_asm_blocks` memory), `SetRenderOption`
+ * quantization block, `SetRenderOption`
  * (`Z_COMPARE_ENABLE`/`Z_UPDATE_ENABLE` toggled off then back on around the
  * draw, exactly bracketing `DrawActiveWidgetRecords`/the `g_strokePlayRamp`-gated
  * `DrawStrokePlayOverlayPanel` call - NOT present in Champion's own update at this exact

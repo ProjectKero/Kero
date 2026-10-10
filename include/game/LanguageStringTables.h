@@ -20,7 +20,7 @@ typedef struct {
 
 /* Stride 8 bytes (2 pointers) - confirmed via game/DrawAttractModeThrowMarkerBoard.c's own
  * `g_activeFrogRosterTable + frogId*8` access, frogId bounds-checked 0-14. 15 real
- * entries: the "select a frog" roster - see [[kero_frog_roster]] memory /
+ * entries: the "select a frog" roster; see
  * game/sweep_data/sweep_data_8024B138.c's own top comment for the full
  * name+bio list. */
 typedef struct {

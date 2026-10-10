@@ -381,8 +381,7 @@ typedef struct RenderState {
      * indirect-tex-order table around +0x1140, a TevSwapModeTable table
      * around +0x1150, and a TexCoordGen table at +0xB14 stride 4) - none
      * of that is modeled here yet since SetRenderOption itself never
-     * touches those ranges; see kero_maybeflushchannelstate memory for
-     * the full field-by-field breakdown before modeling them. */
+     * touches those ranges. */
     TexCoordGenRecord texGens[8];        /* +0xB14 */
     u32 dttMtxDirtyMask;                 /* +0xB34: bit n -> dttMtx[n] needs GXLoadTexMtxImm */
     u8 padB38[8];

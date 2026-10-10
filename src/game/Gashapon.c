@@ -977,7 +977,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
  * `DrawGashaponPanelAndCoins(state)` call into 2 SEPARATE case bodies (case 5 AND
  * case 3) rather than a shared `case 5: case 3:` fallthrough - same
  * branch-duplication class this project has already confirmed
- * elsewhere (see [[kero_branch_duplication_pattern]] memory). The
+ * elsewhere. The
  * render-slot lookup itself needed the same real `table[idx+1].a`
  * array-indexed addressing game/DrawVsArenaItemShop.c's own GetRenderSlotIcon
  * uses (not raw `entry+8` pointer arithmetic) to fold the constant into

@@ -26,9 +26,7 @@
  * DrawEngineFlush.c and game/DrawItemListSetup.c as
  * `ConcatMtx44(dst, rowSrc, heldMtx)` (their own `base`/`src` parameter
  * names refer to rowSrc/heldMtx respectively - kept for call-site
- * consistency, not renamed here). Hand-transcribed directly from disasm
- * (real Gekko paired-single SIMD, m2c can't decode it - see
- * kero_ps_math_asm_blocks memory), not derived - `register f32 ps_N`
+ * consistency, not renamed here). `register f32 ps_N`
  * locals let MWCC's own allocator pick the physical f-regs, matching the
  * project's existing asm-block idiom (dolphin/gx/GXTransform.c).
  *

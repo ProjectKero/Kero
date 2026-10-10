@@ -22,9 +22,7 @@
  * floats at offsets 0x0/0x8/../0x38). Called from game/RenderPipeline.c
  * as `TransposeMtx44(dst, src)` to build camera/texture matrices from
  * g_renderState+0x80/+0x1190/+0xB40-relative source data (itself not yet
- * modeled). Hand-transcribed directly from disasm (real Gekko
- * paired-single SIMD, m2c can't decode it - see kero_ps_math_asm_blocks
- * memory), not derived - `register f32 ps_N` locals let MWCC's own
+ * modeled). Hand-transcribed directly from disasm, not derived - `register f32 ps_N` locals let MWCC's own
  * allocator pick the physical f-regs, matching the project's existing
  * asm-block idiom (dolphin/gx/GXTransform.c).
  *

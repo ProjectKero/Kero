@@ -75,9 +75,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  * Help overlay, the same convention the options menu uses). */
 /* Real main-menu update handler (phase 3 of g_frontEndPhaseHandlers,
  * .text:0x800245C4, size 0x1C4). Decompiled from scratch to settle the
- * "where's the real title screen" investigation (see
- * kero_mainloop_exoskeleton / kero_undecompiled_leads memories for the full
- * prior back-and-forth): this function is immediately, fully interactive
+ * "where's the real title screen" investigation: this function is immediately, fully interactive
  * from its very first frame - `initialized` is a one-time float/cursor
  * setup flag only, never a "waiting for a press-START gate" sub-state, and
  * there is no internal sub-phase before the 3-item cursor becomes live.

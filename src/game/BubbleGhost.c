@@ -37,9 +37,7 @@
  * (.text:0x80032930, size 0x130, still undecompiled) alongside an
  * object pointer (r3) and a small integer (r4, seen as 1 and 2 across
  * the 4 sites) - i.e. `StartFadeMotion(obj, eventOrSlotId, callback)`, a
- * generic event-handler/callback REGISTRATION function (structurally
- * consistent with this project's other KeroFiber-style dispatch
- * tables - see kero_actor_event_record_retrofit memory). OnBubbleGhostPartnerEffectFaded
+ * generic event-handler/callback REGISTRATION function. OnBubbleGhostPartnerEffectFaded
  * sites: 0x800609CC/0x800609D0 and 0x80060B18/0x80060B20. OnBubbleGhostEffectFaded
  * sites: 0x8005FF78/0x8005FF88 and 0x80060324/0x8006032C. Both
  * callbacks clear/set flag bits on a shared nested struct chain

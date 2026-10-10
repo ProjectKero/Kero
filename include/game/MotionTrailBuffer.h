@@ -110,7 +110,7 @@
  *  - pad_0xDC: genuinely unconfirmed byte range (+0xDC-+0xE5) - no
  *    consuming file anywhere in the project accesses any offset inside
  *    it - kept as plain byte padding per this project's own standing
- *    rule (kero_data_structure_not_just_bytes): don't guess a name/type
+ *    rule: don't guess a name/type
  *    for bytes with no confirmed access site. May simply be
  *    `entryTimes2`'s own unused physical tail (its parallel u16 array is
  *    capped at 5 by the `entryCount`/`mode` collision above; nothing

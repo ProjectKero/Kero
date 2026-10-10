@@ -3,8 +3,7 @@
 
 /*
  * Shared paired-single "horizontal dot-fold" idiom, hand-transcribed at
- * several call sites from real Gekko disasm (m2c can't decode ps_* math -
- * see kero_ps_math_asm_blocks memory): game/TestSweepVsFacePlaneAndPolygonWithThreshold.c (dotA/dotB, each
+ * several call sites from real Gekko disasm: game/TestSweepVsFacePlaneAndPolygonWithThreshold.c (dotA/dotB, each
  * preceded by its own 2 ps_sub deltas), game/SegmentHitsPlane.c
  * (dotA/dotB, direct dot of 2 already-loaded PS vectors), game/TestSphereVsOrientedBoxNode.c
  * (direct dot). All 5 call sites share this exact 3-instruction tail:

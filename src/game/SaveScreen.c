@@ -1070,12 +1070,7 @@ TexturedRect g_saveCrawlRects[13] = {
  * game/ExitSaveScreenState.c), creates a typewriter message box into
  * `state->typewriter` via `CreateTypewriterText(0x100)` (same allocator
  * game/WaitAndFadeSaveScreenTransition.c's cluster siblings use elsewhere), then
- * synchronously streams `savetex.cat` (`g_stateAssetTable[7]`'s own
- * neighboring `.sdata:0x8029BC50`-family texture-catalog slot, NOT
- * `g_stateAssetTable` itself - see kero_save_screen_bathroom_easter_egg
- * memory for the full trace of why `g_stateAssetTable[7]`'s own
- * `save.db` slot is computed here but passed to `LoadStateScene` which
- * provably never reads it) via `LoadDvdAssetEntry`, binding each of the
+ * synchronously streams `savetex.cat` via `LoadDvdAssetEntry`, binding each of the
  * loaded sub-asset's own `[start,end)` byte ranges into a
  * `state->textures[i]` via
  * `FlushTextureCacheEntry` (4-arg local shape, same
@@ -1843,8 +1838,7 @@ s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * UpdateSaveScreenState (game/UpdateSaveScreenState.c), entry 7 of its own
  * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
  * `state->phase`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
- * signature consistency with sibling entries per
- * kero_dispatch_table_signature_consistency).
+ * signature consistency with sibling entries).
  *
  * One-time init (guarded by the byte flag at `state->subStep`): scans up to
  * `state->recordCount` entries of `state->records` looking for one whose
@@ -2077,8 +2071,7 @@ void PrepareSaveCardFile(SaveSlotSelectState *state) {
  * UpdateSaveScreenState (game/UpdateSaveScreenState.c), entry 11 of its own
  * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
  * `state->phase`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
- * signature consistency with sibling entries per
- * kero_dispatch_table_signature_consistency).
+ * signature consistency with sibling entries).
  *
  * One-time init (guarded by `subStep`): clears `prevMessageKind`, sets
  * `messageKind` to 0x10, builds the save file with PrepareSaveCardFile (inlined here; the
@@ -2224,8 +2217,7 @@ s32 RunSaveConfirmPopup(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * UpdateSaveScreenState (game/UpdateSaveScreenState.c), entry 9 of its own
  * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
  * `state->phase`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
- * signature consistency with sibling entries per
- * kero_dispatch_table_signature_consistency). Unlike its siblings,
+ * signature consistency with sibling entries). Unlike its siblings,
  * `state->subStep` here is a genuine 4-value sub-phase index (0-3), not just a
  * one-time-init boolean flag:
  *  - phase 0: scans the first `state->recordCount` `state->records` for one
@@ -2247,9 +2239,7 @@ s32 RunSaveConfirmPopup(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  *    the return value is still unset AND the phase just advanced to 1
  *    (i.e. keeps the handle open only while transitioning phase 0->1 with
  *    nothing else to report yet).
- *  - phase 2: the SAME magic-string scan loop as phase 0 (a real retail
- *    code duplication, not a shared helper - see
- *    kero_branch_duplication_pattern memory) - not found sets the return
+ *  - phase 2: the SAME magic-string scan loop as phase 0 - not found sets the return
  *    value to 1; found calls `SubmitCardDeleteJob(0, record->fileNo)` and
  *    advances `state->subStep` to the next phase.
  *  - phase 3: dispatches on `GetCardWorkerResult()`'s result - -1

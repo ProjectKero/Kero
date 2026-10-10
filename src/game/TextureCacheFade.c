@@ -57,8 +57,7 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
 /* real 4-arg signature confirmed via disasm - r3 (this function's own
  * `entry` param) is never overwritten before this call, so it's still
  * live as the real 1st argument; m2c's own guess of a 2-arg
- * LoadTextureCacheEntry(1, flags|0x100) missed it (the classic K&R dead-register
- * trap, see kero_no_kr_functions memory). */
+ * LoadTextureCacheEntry(1, flags|0x100) missed it. */
 
 
 
@@ -95,8 +94,7 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
  * `slot->items` is deliberately re-read fresh via a real pointer
  * dereference each time it's used as a pointer (never cached in a
  * local) - matches this project's established "always re-fetch a
- * nested pointer field" tell (see kero_dont_cache_pointer_fields
- * memory). Confirmed via ground-truth disasm
+ * nested pointer field" tell. Confirmed via ground-truth disasm
  * (build/GKREB2/asm/auto_01_800B7C90_text.s).
  *
  * REAL SIGNATURE IS 4-ARG, not 3 - resolved 2026-09-18 after
@@ -108,8 +106,7 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
  * float case, just via an integer register here). `size` (r5) is a
  * real value every one of the 11 callers computes and passes, but this
  * function's own body never reads it - a genuine wider-caller/
- * narrower-callee dead argument (see kero_wider_caller_type_than_callee_storage
- * memory), not evidence of a 3-arg ABI. The previously-tried "dummy 3rd
+ * narrower-callee dead argument, not evidence of a 3-arg ABI. The previously-tried "dummy 3rd
  * parameter to shift flags into r6" fix was on the right track but
  * incomplete (didn't also fix FlushTextRingSegment1/2's own dropped
  * `entry` forward) - see that function's own updated comment. Fixing
@@ -135,8 +132,7 @@ void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
      * function's first real use of it, not hoisted to function entry).
      * Declaring it up front at function scope instead made MWCC hoist the
      * address materialization ahead of the LoadTextureCacheEntry call, a real
-     * regression caught via raw_bytes_match (see kero_message_channel_params
-     * memory / game/TextLayout.c for the same class of gotcha). */
+     * regression caught via raw_bytes_match. */
     rs = &g_renderState;
     slot = GetTextureCacheSlot(rs->texBindingCache, ((TextureCacheEntry *) entry)->boundIndex);
     if (slot != NULL && slot->items != NULL) {

@@ -245,10 +245,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x);
 
 static void BindMessageChannelTexture(s32 slotIdx);
 
-/* Real pooled .sdata2 float constants (each a real named symbol retail
- * references directly, not an anonymous literal-pool slot - required
- * for the relocation to match, see kero_register_tiebreak_playbook's
- * "anonymous-vs-named pooled constant" rule). Real per-constant purpose
+/* Real pooled .sdata2 float constants. Real per-constant purpose
  * unconfirmed beyond their one use site each below. */
 
 /**
@@ -685,11 +682,8 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
  * 3-iteration Newton-Raphson refined reciprocal square root - the same
  * classic Gekko paired-single idiom as game/Vec3NormalizeH.c's
  * NormalizeVec3 (y1 = y0 * 0.5*(3 - x*y0^2)), but chained 3 times instead
- * of once for extra precision. Hand-transcribed directly from disasm
- * (real `ps_rsqrte`/`ps_muls1` paired-single ops, m2c can't decode either
- * - see kero_ps_math_asm_blocks memory); `register f32` locals let
- * MWCC's own allocator pick the physical f-regs, matching this project's
- * established asm-block idiom.
+ * of once for extra precision. `register f32` locals let MWCC's own allocator
+ * pick the physical f-regs, matching this project's asm-block idiom.
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C). It takes the
  * ps_rsqrte estimate. */

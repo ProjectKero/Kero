@@ -139,7 +139,7 @@ void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
  * differ even though every instruction and every other operand is
  * identical (76/77). report.json's `fuzzy_match_percent` reads 100% for
  * this function - a known false positive for this exact SDA-relocation-
- * placeholder class (see kero_matching_audit_blind_spot memory); do not
+ * placeholder class; do not
  * trust that field alone for functions with int/float casts like this
  * one.
  */

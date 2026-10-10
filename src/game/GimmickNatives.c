@@ -4186,8 +4186,7 @@ void RequestPicwickTransition(KeroFiber *record, void *stack) {
  * @note Size: 0x18
  * @note Match: 100% (fuzzy)
  *
- * Requests a transition to game state 5 (item Shop, per
- * [[kero_mainloop_exoskeleton]] memory). Byte-identical shape to
+ * Requests a transition to game state 5. Byte-identical shape to
  * RequestBottleCapTransition (game/RequestBottleCapTransition.c).
  */
 void RequestShopTransition(KeroFiber *record, void *stack) {
@@ -4277,8 +4276,7 @@ void OpResetConfigThreshold(KeroFiber *unused, void *ctx) {
  * @note Size: 0x18
  * @note Match: 100% (fuzzy)
  *
- * Requests a transition to game state 6 (Sound Test debug menu, per
- * [[kero_mainloop_exoskeleton]] memory). Byte-identical shape to
+ * Requests a transition to game state 6. Byte-identical shape to
  * RequestBottleCapTransition (game/RequestBottleCapTransition.c).
  */
 void RequestSoundTestTransition(KeroFiber *record, void *stack) {
@@ -4356,8 +4354,7 @@ void OpGetTimingPressError(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x18
  * @note Match: 100% (fuzzy)
  *
- * Requests a transition to game state 8 (Gashapon capsule-toy
- * minigame, per [[kero_mainloop_exoskeleton]] memory). Byte-identical
+ * Requests a transition to game state 8. Byte-identical
  * shape to RequestBottleCapTransition
  * (game/RequestBottleCapTransition.c).
  */
@@ -4638,8 +4635,7 @@ void OpGrowFrogs(KeroFiber *record, void *stack) {
  * @note Size: 0x18
  * @note Match: 100% (fuzzy)
  *
- * Requests a transition to game state 9 (golf scorecard/round-summary,
- * per [[kero_mainloop_exoskeleton]] memory). Byte-identical shape to
+ * Requests a transition to game state 9. Byte-identical shape to
  * RequestBottleCapTransition (game/RequestBottleCapTransition.c).
  */
 void RequestScorecardTransition(KeroFiber *record, void *stack) {
@@ -4671,8 +4667,7 @@ void OpRequestScorecardTransition(KeroFiber *record, void *stack) {
  * @note Size: 0x18
  * @note Match: 100% (fuzzy)
  *
- * Requests a transition to game state 13 (VS mode setup, per
- * [[kero_mainloop_exoskeleton]] memory). Byte-identical shape to
+ * Requests a transition to game state 13. Byte-identical shape to
  * RequestBottleCapTransition (game/RequestBottleCapTransition.c).
  */
 void RequestVsSetupTransition(KeroFiber *record, void *stack) {
