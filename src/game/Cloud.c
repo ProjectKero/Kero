@@ -393,6 +393,7 @@ Actor *SpawnUnused0FWithTextures(Actor *owner, s32 *handles) {
 /**
  * @note Address: 0x80042B18
  * @note Size: 0x404
+ * @note Match: 99.44% (fuzzy)
  *
  * Draw callback of a code 0xF actor of kind 2 (the one with `curve`): a
  * hanging strip of 17 steps, unlit and drawn without depth writes. Each step
