@@ -1032,14 +1032,8 @@ void UpdateGashaponState(s32 arg) {
             } while (row < 0xA);
         }
 
-        /* Retail duplicates the DrawGashaponPanelAndCoins(state) call into 2 separate
-         * case bodies (case 5 AND case 3, NOT a shared fallthrough) -
-         * confirmed via elfutil.py diff --full (2 distinct `bl
-         * DrawGashaponPanelAndCoins` sites in the real compare chain). Same
-         * branch-duplication class this project has already confirmed
-         * elsewhere (see [[kero_branch_duplication_pattern]] memory) - a
-         * "cleaner" shared `case 5: case 3:` fallthrough compiles to a
-         * genuinely different (single-site) dispatch chain shape. */
+        /* The panel is drawn in every phase but 4; phase 3 has its own copy of the
+         * call, which keeps the dispatch chain the shape retail has. */
         resultCode = state->phase;
         switch (resultCode) {
         case 4:

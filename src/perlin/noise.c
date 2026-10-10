@@ -39,17 +39,16 @@ NoiseGradient2 g_noiseGradient2[0x101] = {0};
 /**
  * @note Address: 0x801370B8
  * @note Size: 0x30C
- * @note Match: 99.69% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Perlin gradient noise at (`x`, `y`, `z`): Ken Perlin's noise3 over the
  * game's permutation and gradient tables, each corner's at3 done as a
  * paired-single dot of a stack offset Vec with the gradient. Perlin's own
  * order: for each z and y row, the two x corners, then the lerps.
  *
- * NonMatching: two of the s_curve multiplies take f9 and f12 in swapped
- * order. `rxSq` is a copy of rx0 that only steers the scheduler (found by
- * the permuter; no basis in Perlin's reference), as is recomputing
- * ry0 - 1.0f for the second Vec instead of reusing ry1.
+ * `rxSq`, the second `sy = s_curve(ry0)` and recomputing ry0 - 1.0f for
+ * the second Vec do not change what is computed: they are the statement
+ * shapes that bring MWCC's schedule and registers to retail's.
  */
 f32 noise3(f32 x, f32 y, f32 z) {
     s32 ix, iy, iz, bx0, i, j, by0, by1, b00, b10, b01, b11;
@@ -83,7 +82,9 @@ f32 noise3(f32 x, f32 y, f32 z) {
     sx = (3.0f - 2.0f * rxSq) * (rx0 * rxSq);
     sz = s_curve(rz0);
 
-    A.x = rx0; A.y = ry0; A.z = rz0; V.x = rx1; V.y = ry0; V.z = rz0;
+    A.x = rx0;
+    sy = s_curve(ry0);
+    A.y = ry0; A.z = rz0; V.x = rx1; V.y = ry0; V.z = rz0;
     u = DotVec(&A, &g_noiseGradient3[b00].dir);
     v = DotVec(&V, &g_noiseGradient3[b10].dir);
     a = lerp(sx, u, v);
