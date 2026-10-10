@@ -1021,7 +1021,7 @@ config.libs = [
             Object(NonMatching, "game/SceneViewModes.c"),
             Object(NonMatching, "game/PlanetSelect.c"),
             Object(Matching, "game/SortLevelTransitionPlayers.c"),
-            Object(NonMatching, "game/CompareLevelTransitionParamRecords.c"),
+            Object(Matching, "game/CompareLevelTransitionParamRecords.c"),
             Object(NonMatching, "game/Tube.c"),
             Object(Matching, "game/UpdateFollowMotion.c"),
             Object(Matching, "game/InitActorSubStateType3.c"),
