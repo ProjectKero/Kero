@@ -10,7 +10,7 @@
  * ResolvedCourseHandle's own `templates` array (+0x180). Confirmed via 3
  * independent per-template spawn loops that all read the SAME 7 sub-fields
  * the SAME way (game/WorldHubStateInit.c's carousel-planet spawn loop,
- * game/LevelStateAttractMode.c's/game/LevelStateStrokePlay.c's scene-entity
+ * game/LevelStateAttractMode.c's, game/LevelStateStrokePlay.c's scene-entity
  * spawn loops, and game/ResultsState.c's character-scene loop, which only
  * consumes the position/angle sub-fields):
  *  - kind: selects which per-course-kind descriptor row (g_courseSelectModels-style
@@ -82,7 +82,7 @@ typedef Vec CourseZoneRecord;
  *    11 files (the aim/turn dispatch cluster, Attract Mode, Stroke Play,
  *    and both course-select hint-menu substeps) - the SAME "event/hit-
  *    reaction id" shape `StartKeroEvent` already documents for
- *    EatFly/game/ObjectTriggerCheck.c's own `trigger`-id
+ *    EatFly, game/ObjectTriggerCheck.c's own `trigger`-id
  *    argument. Named from DispatchActorMovementState's own already-landed doc
  *    comment, which explicitly calls this "the level's hazard sound slot"
  *    (`g_resolvedCourseHandle.0x6A`) and gates a hazard-collision accumulator on it
@@ -90,7 +90,7 @@ typedef Vec CourseZoneRecord;
  *    guesses "hint seen flag" for the same field, but the shared shape
  *    reused verbatim by 10 gameplay-unrelated call sites (attract mode,
  *    stroke play, the aim/turn cluster) makes the richer, more specific
- *    "hazard sound slot" name from DispatchActorMovementState.c's own analysis the better
+ *    "hazard sound slot" name from DispatchActorMovementState's own analysis the better
  *    fit project-wide (per this project's own "use the richest confirmed
  *    usage" naming convention).
  *  - field6C: an `s32`, copied verbatim into `scene->0x8` by

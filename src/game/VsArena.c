@@ -2166,22 +2166,22 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
  * comment). Draws a solid fullscreen gradient overlay quad, rebinds the
  * active player's own render-slot portrait texture (g_actorTable[5], the
  * same table[idx+1].a addressing idiom as DrawVsArenaItemShop's own
- * GetRenderSlotIcon/game/UpdateGashaponState.c - here using slot
+ * GetRenderSlotIcon, UpdateGashaponState - here using slot
  * index 5, not Gashapon's 4), then a 9-row x 6-column scrolling tiled
  * background (54 quads from a single source tile, g_vsArenaRects[VS_RECT_BACKGROUND],
  * offset by a running per-tile position derived from `state`'s own
  * bgScrollCounter byte - real semantics confirmed via include/game/
- * UpdateVsArenaSetupState.h: "incremented once per catch-up-frame
+ * UpdateVsArenaSetupState: "incremented once per catch-up-frame
  * iteration").
  *
- * Then, per the real per-tab `active` gate byte UpdateVsArenaSetupState.h's
+ * Then, per the real per-tab `active` gate byte UpdateVsArenaSetupState's
  * own tabGlow[8] field documents (see that field's own comment - found
  * and named via THIS function's own disasm), conditionally calls each of
  * the 8 tabs' own per-frame update: tabs 0-3 forward to 4 still-unclaimed
  * 1-arg siblings (fn_800C2FC0/fn_800C3314/fn_800C3668/fn_800C3A08), tabs
  * 4-7 forward to DrawVsArenaItemShop(state, 0..3) - the real per-player GET READY
  * tab updater (DrawVsArenaItemShop's own signature already confirmed via game/
- * DrawVsArenaItemShop.c).
+ * DrawVsArenaItemShop).
  *
  * Finishes with the same shared "flush the screen-fade overlay/fade-state
  * struct" tail UpdateGashaponState's own tail uses (g_screenFadeOverlay/

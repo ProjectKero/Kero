@@ -210,7 +210,7 @@ f32 g_attractShakeX = 1.0f;
  * `TryClaimFlaggedSlot2`) is the generic "claim this target" step;
  * slot 7 (real name `UpdateSuddenDeathThrowResult`, was `fn_80069BE0`,
  * by far the largest entry at 0x1494 bytes - see game/
- * UpdateSuddenDeathThrowResult.c's own top comment for the full
+ * UpdateSuddenDeathThrowResult's own top comment for the full
  * writeup) computes a per-throw outcome/proximity code (4-17, read from
  * the active player's own throw-record array, NOT a character selector)
  * and picks one of only 4 shared SFX ids via 2 identical internal jump
@@ -219,7 +219,7 @@ f32 g_attractShakeX = 1.0f;
  * `UseStockedItem` callee just re-points the live caption Actor at one of 14
  * pre-existing, pre-composed per-outcome caption Actors
  * (`g_actorTable[code+0x12A]`) - the literal caption strings could not be
- * recovered from static analysis alone (see UseStockedItem.c's own comment
+ * recovered from static analysis alone (see UseStockedItem's own comment
  * for the full mechanism and why). Slot 9 (0x80094BFC) waits for the
  * throw to land then picks the next per-kind table via the shared
  * `g_attractZoneEntries` row/col remap; slot 4 (0x80095B94) re-invokes

@@ -30,7 +30,7 @@ s32 ClassifySlotHeight(Actor *ctx);
 s32 GetMeteorCraterMeteor(Actor *actor);
 
 /* shortValue is s32-wide here, not s16: the real body (game/
- * ClassifySlotHeight.c) only ever STORES this into a 16-bit field
+ * ClassifySlotHeight) only ever STORES this into a 16-bit field
  * (`*(s16 *)(extraData+0x34) = shortValue`), which truncates
  * identically via `sth` no matter how wide the incoming parameter is
  * declared - so widening it lets the sole real caller (game/

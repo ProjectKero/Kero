@@ -5,14 +5,14 @@
 
 /* Small persistent settings blob (g_gameSettings). Field layout confirmed via
  * every real reader/writer across the project:
- *  - soundModeOffset: MainLoop.c seeds it as `(OSGetSoundMode()!=0)+4`
+ *  - soundModeOffset: MainLoop seeds it as `(OSGetSoundMode()!=0)+4`
  *    (so 4 or 5); InitSoundEngineState copies it verbatim into
  *    the active save slot's own +0x3E flags word (g_currentSaveSlot,
  *    see include/game/SaveSlotState.h), then separately ORs in
  *    bit 0 there if OSGetSoundMode() is non-default - real, not
  *    guessed (both fields independently confirmed via disasm). Typed
- *    `u16` (not `s16`) because InitSoundEngineState.c's own read uses a
- *    zero-extending `lhz`, not a sign-extending `lha`; MainLoop.c's own write side always goes through an
+ *    `u16` (not `s16`) because InitSoundEngineState's own read uses a
+ *    zero-extending `lhz`, not a sign-extending `lha`; MainLoop's own write side always goes through an
  *    explicit `*(s16*)&`/local-s16 cast already, so retyping the field
  *    itself doesn't change that store's codegen (stores don't
  *    sign/zero-extend). UPDATE: bit 0 of this SAME field IS now confirmed
@@ -30,13 +30,13 @@
  *    this is very likely the "Vibration: On/Off" toggle - see pad6 below,
  *    which was this project's earlier (now superseded) guess for where
  *    that toggle lived.
- *  - bgmVolume/seVolume: MainLoop.c always seeds both to 3;
+ *  - bgmVolume/seVolume: MainLoop always seeds both to 3;
  *    InitSoundEngineState copies them into the active save
  *    slot's own +0xB6/+0xB7 fields respectively. Now independently confirmed
  *    (not just a screenshot-shape match) via game/OptionsMenu.c's own
  *    Options-menu rows 1/2, which read/write these exact fields 0-3 and
  *    push each change live via SetBgmVolume/SetSeVolume respectively.
- *  - controllerType: MainLoop.c seeds it to 0; copied into the active
+ *  - controllerType: MainLoop seeds it to 0; copied into the active
  *    save slot's own +0xC8 field by InitSoundEngineState (which is
  *    a little odd for a "controller type" value living inside sound
  *    init - not fully reconciled). Now independently confirmed the same

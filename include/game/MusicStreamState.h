@@ -13,7 +13,7 @@
  *
  * Every field below is confirmed via a project-wide audit of every file
  * that reads/writes a `g_musicStreamState` byte offset directly:
- *  - phase: dispatch-case byte (0-6, see UpdateMusicStreamState.c's
+ *  - phase: dispatch-case byte (0-6, see UpdateMusicStreamState's
  *    own top comment for the full state machine). Reset to 0 by
  *    InitMusicStreamState (TRUE 100%), then immediately kicked to 1.
  *  - rateFlagLow: bit 0 of the `flags` argument to
@@ -29,7 +29,7 @@
  *    the state machine's case 1 successfully calls DVDOpen. Also gates
  *    case 2/3's own "abort" branch (`requestFlag != 0` there means a NEW
  *    request has arrived mid-stream).
- *  - cancelFlag: set to 1 by CancelMusicStream.c (`SetDebug
+ *  - cancelFlag: set to 1 by CancelMusicStream (`SetDebug
  *    FlagByte0x4`, name unconfirmed - only ever writes this one field);
  *    cleared and consumed by cases 2/3's own abort branch, same as
  *    `requestFlag`.
@@ -51,7 +51,7 @@
  *    driven volume fade, see that file's own doc comment).
  *  - fileInfo: a real `DVDFileInfo` (cBlock/startAddr/length/callback,
  *    0x3C bytes), addressed directly by every DVDOpen/DVDPrepareStreamAsync/
- *    DVDCancelStreamAsync/DVDClose call in UpdateMusicStreamState.c.
+ *    DVDCancelStreamAsync/DVDClose call in UpdateMusicStreamState.
  *  - pad50: genuinely unconfirmed trailing byte range (+0x50-+0x6F) - no
  *    consuming file anywhere in the project accesses any offset inside
  *    it - kept as plain byte padding per this project's own standing

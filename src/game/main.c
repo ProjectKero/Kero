@@ -158,7 +158,7 @@ void OnMovieDestroyed(void) {
  * those; DVD_STATE_END (drive normal) clears it back to 0 the first
  * time status returns to that. Every other status (BUSY/WAITING/
  * COVER_CLOSED/MOTOR_STOPPED/PAUSING/IGNORED/CANCELED) is a no-op poll.
- * This is exactly the mechanism MainLoop.c's own
+ * This is exactly the mechanism MainLoop's own
  * ShowDiscErrorMessage(-1) call depends on.
  */
 void *DvdDriveStatusThreadMain(DvdDriveStatusThreadState *state) {

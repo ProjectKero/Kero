@@ -39,7 +39,7 @@
  * else in this cluster) run through `CosPoly`, scales it by
  * `sub->0x30` and the remaining half-window, and forwards it to the
  * same `SetSpiderwebSpokeDepth` ring press game/
- * TickSpiderWeb.c's own state 2 uses. If the record has an attached
+ * TickSpiderWeb's own state 2 uses. If the record has an attached
  * actor, blends its own position via `GetShapeVertexHeight` (same as state 2);
  * otherwise integrates `sub->0x24` and sets a flag bit on `b` once it
  * crosses 0.5. Then, if there IS an attached actor and the scaled

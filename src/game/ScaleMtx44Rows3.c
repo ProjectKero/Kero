@@ -21,7 +21,7 @@
  * ScaleMtx44Rows3 above; called by BuildNodeWorldToLocalMtx (with an
  * inverse-scale vector, to undo a Actor's own per-axis scale
  * when building its world-to-local transform) and game/
- * UpdateBottleCapGallery.c. Hand-transcribed as a real asm island,
+ * UpdateBottleCapGallery. Hand-transcribed as a real asm island,
  * same convention as ScaleMtx44Rows3 above.
  *
  * Asm: MWCC has no C form for paired-single instructions (it has no

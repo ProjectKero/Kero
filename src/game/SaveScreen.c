@@ -76,7 +76,7 @@ extern void *g_saveFileComments[6]; /* real .data object, size 0x18 = 6 pointers
 /* 15-entry function-pointer dispatch table indexed by `state->phase`
  * (14 DISTINCT entries - slots 3/4 both point at WaitAndFadeSaveScreenTransition, a real
  * shared-handler duplication, not a mistake), shared by
- * WaitAndFadeSaveScreenTransition.c/UpdateSaveScreenActorState.c. All 14 distinct entries are now landed:
+ * WaitAndFadeSaveScreenTransition/UpdateSaveScreenActorState.c. All 14 distinct entries are now landed:
  * UpdateSaveScreenActorState (slot 0), InitConfigDependentState (slot 1), PollCardStatusOrCancel
  * (slot 2), WaitAndFadeSaveScreenTransition (slots 3/4), UpdateSaveCardMountPhase (slot 5), UpdateSaveCardWritePhase
  * (slot 6), ValidateSaveRecordMagicChecksum (slot 7), SaveScreenPhase8 (slot 8), SaveScreenPhase9
@@ -1062,7 +1062,7 @@ TexturedRect g_saveCrawlRects[13] = {
  * game/GameStates.c's own dispatch table. Allocates the state's own
  * 0x2E39E0-byte blob via `Z_Malloc`, zeroes its first 0x2DF9E0
  * bytes via `memset` (leaving the trailing ~0x4A00 bytes, including the
- * save-record scratch area `BuildOrRepairSaveRecord.c`/`ValidateSaveRecordMagicChecksum.c` already
+ * save-record scratch area `BuildOrRepairSaveRecord`/`ValidateSaveRecordMagicChecksum` already
  * established, uninitialized on purpose), and stores it into the
  * shared `g_saveSlotSelectState` pointer. Runs the cluster's shared per-screen
  * setup (`ResetScene`/`ResetFontAtlases`/2 confirmed-0-arg
@@ -1074,7 +1074,7 @@ TexturedRect g_saveCrawlRects[13] = {
  * loaded sub-asset's own `[start,end)` byte ranges into a
  * `state->textures[i]` via
  * `FlushTextureCacheEntry` (4-arg local shape, same
- * convention as FrontEndEntry/game/ResultsState.c) and
+ * convention as FrontEndEntry, game/ResultsState.c) and
  * stashing the raw loaded buffer into `state->dvdAssetList`.
  *
  * Allocates the shared hint/message widget via `AllocWidgetRecord(0x20, 0xE0,
@@ -1089,10 +1089,10 @@ TexturedRect g_saveCrawlRects[13] = {
  * allocates the save screen's movie (`state->movie`) via `CreateMovie`. If that
  * succeeds, sizes it full screen, then opens movie 22 from g_moviePaths
  * (from memory, looping) and plays it. Finally clears `scene->unk44->unk14` (the
- * actor's own internal 21-way sub-phase index `UpdateSaveScreenActorState.c` already
+ * actor's own internal 21-way sub-phase index `UpdateSaveScreenActorState` already
  * established) back to 0.
  *
- * Starts the fade-IN (opposite direction of `WaitAndFadeSaveScreenTransition.c`'s own
+ * Starts the fade-IN (opposite direction of `WaitAndFadeSaveScreenTransition`'s own
  * fade-OUT): `SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1,
  * {0,0,0,1.0f}, {0,0,0,0}, ...)`, sets `g_screenFadeOverlay.flags |= 1`, flushes it via
  * `SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1)`, clears `g_fadeState[0]`,
@@ -1268,7 +1268,7 @@ void ExitSaveScreenState(void) {
  * through `g_saveScreenStateHandlers[state->phase](state, g_padStatus, 1/30)`
  * and applies any non-`-1`/non-same-index result as a phase transition
  * (saving the old index to `state->prevPhase`, resetting `state->subStep`'s
- * own first-tick flag - see WaitAndFadeSaveScreenTransition.c/UpdateSaveScreenActorState.c's own use of
+ * own first-tick flag - see WaitAndFadeSaveScreenTransition/UpdateSaveScreenActorState.c's own use of
  * both), updates the shared hint/message widget at `state->widget`
  * whenever `state->messageKind` (current message kind) differs from
  * `state->prevMessageKind` (the last-applied one) via ClearWidgetRecordText +
@@ -2135,7 +2135,7 @@ s32 BuildOrRepairSaveRecord(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  *  - state 0: calls ShowSaveScreenMessage(state, 2), opens the confirmation
  *    popup via OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1) into `popup`, advances to state 1.
  *  - state 1: polls ProbeCardStatus(state, 0) (same family as the already-
- *    landed PollCardStatusOrCancel/game/PollCardStatusChange.c) - a result outside
+ *    landed PollCardStatusOrCancel, PollCardStatusChange) - a result outside
  *    [0,2) requests an early return of 1. Also polls GetPadTriggerPopupResult(handle,
  *    &result): a 0 result advances the state byte, a nonzero result sets
  *    the return value to 0 and clears `saveResult`. Once either
@@ -2225,11 +2225,11 @@ s32 RunSaveConfirmPopup(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  *    ("RibbitKing\0", see ValidateSaveRecordMagicChecksum's own top comment) - if none
  *    found, returns 1 immediately; on a match, opens/starts something via
  *    `ShowSaveScreenMessage(state, 3)`/`OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1)` (the SAME
- *    "open" pair RunSaveConfirmPopup/game/SaveScreenPhase8.c already use, just
+ *    "open" pair RunSaveConfirmPopup, SaveScreenPhase8 already use, just
  *    different trailing constants), caches the handle into `state->popup`,
  *    and advances to phase 1.
  *  - phase 1: polls `ProbeCardStatus(state, 0)` (same family as
- *    PollCardStatusOrCancel/game/PollCardStatusChange.c/game/RunSaveConfirmPopup.c/
+ *    PollCardStatusOrCancel, PollCardStatusChange/game/RunSaveConfirmPopup.c/
  *    SaveScreenPhase8); a result outside `[0,2)` sets the return value to
  *    1. If still unset, also polls `GetPadTriggerPopupResult(state->popup, &result)`: a
  *    nonzero poll result with a zero `result` advances `state->subStep` to the
@@ -2532,7 +2532,7 @@ s32 SaveScreenPhase14(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * fetches `g_saveCrawlLines[language*8]` via a plain indexed `lwzx` in retail,
  * but ours materializes `g_saveCrawlLines+language*8` into its own register
  * first, then does an immediate-offset `lwz` - same class of tie already
- * documented in ValidateSaveRecordMagicChecksum/game/SaveScreenPhase9.c, resistant to the
+ * documented in ValidateSaveRecordMagicChecksum, SaveScreenPhase9, resistant to the
  * same rephrasing techniques tried there; not chased further.
  */
 void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {

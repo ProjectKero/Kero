@@ -39,7 +39,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames);
  * next value in the cycle 0->1->2->3->5->0->..., skipping any physical
  * port that isn't actually connected this frame (state->pads[i] is
  * NULL, or its PADStatus.err reads PAD_ERR_NO_CONTROLLER) - see game/
- * GetConnectedPadSlot.h's own comment for that connectivity check.
+ * GetConnectedPadSlot's own comment for that connectivity check.
  */
 s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot);
 

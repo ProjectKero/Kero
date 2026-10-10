@@ -799,7 +799,7 @@ void StopSparkleGlow(void) {
  * Same the level's sparkNode "maybe absent" pointer idiom as the
  * StopSparkleBurst/StartSparkleBurst/StopSparkleGlow/IsSparkleGlowActive cluster
  * (StartSparkleBurst, StopSparkleGlow), reading its sub-object from
- * +0x70 (same sub-object StopSparkleGlow.c operates on). If present, copies
+ * +0x70 (same sub-object StopSparkleGlow operates on). If present, copies
  * `actor`'s own 3 leading words (its own +0x38/+0x3C/+0x40 fields) into
  * the sub-object's +0x88/+0x8C/+0x90 fields, stores `farg0` and 3 pooled
  * float constants into its own +0x44/+0x48/+0x4C/+0x50/+0x68/+0x70
@@ -926,9 +926,9 @@ static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node) {
  * @note Size: 0x60
  * @note Match: 100% (fuzzy)
  *
- * Address-contiguous with the already-landed StopSparkleBurst.c/
- * StopSparkleGlow.c/IsSparkleGlowActive.c cluster (same the level's sparkNode
- * "maybe absent" pointer, same +0x74 sub-object StopSparkleBurst.c already
+ * Address-contiguous with the already-landed StopSparkleBurst/
+ * StopSparkleGlow/IsSparkleGlowActive.c cluster (same the level's sparkNode
+ * "maybe absent" pointer, same +0x74 sub-object StopSparkleBurst already
  * operates on). If that sub-object exists, copies `arg0`'s own 3
  * leading words into its own +0x88/+0x8C/+0x90 fields, stores
  * `farg0`/0.0f/180.0f into its own +0x44/+0x48/+0x50

@@ -477,7 +477,7 @@ void MainLoop(void) {
  *              confirm their own analogous ~3MB card-scan buffers hold a
  *              verbatim copy of the real `g_saveDataBuffer` global (0x4-byte
  *              CRC32 checksum, then a 0x414-byte payload whose own +0x10 is
- *              confirmed - BuildOrRepairSaveRecord.c - to be this exact active-language
+ *              confirmed - BuildOrRepairSaveRecord - to be this exact active-language
  *              byte) at a shared absolute `+0x2E3220` (checksum) /
  *              `+0x2E3224` (payload) offset. THIS file's own buffer uses the
  *              identical template, just shifted by a confirmed flat -0x40:

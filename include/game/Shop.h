@@ -30,7 +30,7 @@ void DrawShopGlowPanelsAndReadouts(struct ShopState *ctx);
 /* The Shop screen's (game state 5) third per-frame draw helper - called
  * from UpdateShopState (game/ShopStateUpdate.c) as
  * `DrawShopGridBadges(ctx)` right after DrawShopGlowPanelsAndReadouts (game/
- * DrawShopGlowPanelsAndReadouts.c), `ctx` being the same shop state block (g_shopState)
+ * DrawShopGlowPanelsAndReadouts), `ctx` being the same shop state block (g_shopState)
  * used throughout this subsystem. See game/ShopGridBadgeDraw.c's own top
  * comment for the full writeup. */
 void DrawShopGridBadges(struct ShopState *ctx);

@@ -64,8 +64,8 @@ void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
  *     "You have 99 of these items and can't hold anymore." purchase-
  *     limit strings it's built around (kNeedMoreCoinsMsgEn/kInventoryFullMsgEn).
  *
- * RELATIONSHIP TO UpdateVsArenaSetupState.c RESOLVED 2026-09-05: this is a
- * DIFFERENT implementation from the already-landed UpdateVsArenaSetupState.c
+ * RELATIONSHIP TO UpdateVsArenaSetupState RESOLVED 2026-09-05: this is a
+ * DIFFERENT implementation from the already-landed UpdateVsArenaSetupState
  * (0x800C09CC, GAME_STATE_VS_ARENA state 20's own UpdateVsArenaState),
  * which covers what looks like the same Entry/Assign/Character+Frog/Get
  * Ready screen set through a completely different state byte (+0x55) and

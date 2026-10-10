@@ -8,7 +8,7 @@
 void TickChomp(Scene *scene, Actor *actor);
 
 /* a/b are s32-wide here, not s16: the real body (game/
- * SetChompLaunch.c) only
+ * SetChompLaunch) only
  * ever STORES each into a 16-bit field, which truncates identically
  * via `sth` no matter how wide the incoming parameters are declared -
  * so widening them lets the sole real caller (game/

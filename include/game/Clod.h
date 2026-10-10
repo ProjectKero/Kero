@@ -12,7 +12,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra);
 s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra);
 
 /* value is s32-wide here, not s8: the real body (game/
- * SetActorExtraDataByteField0x25.c) only ever STORES this into an
+ * SetActorExtraDataByteField0x25) only ever STORES this into an
  * 8-bit field (`*(s8 *)(extraData+0x25) = value`), which truncates
  * identically via `stb` no matter how wide the incoming parameter is
  * declared - so widening it lets the sole real caller (game/

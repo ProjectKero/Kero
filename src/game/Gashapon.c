@@ -330,7 +330,7 @@ u8 PickGashaponPrize(SaveSlotData *save) {
  * index into `g_stateAssetTable` (real name `g_stateAssetTable`) - Gashapon's
  * own real index here is 3 (`+0xC` == `[3]`).
  *
- * `state->0x14` ("child", same field/name ExitGashaponState.c's own
+ * `state->0x14` ("child", same field/name ExitGashaponState's own
  * top comment already documents) is set from `SpawnSceneModel(g_scene,
  * &g_gashpongMsfPath, &kGashaponStateRodata[0x2C])`'s return; when non-NULL, a real
  * child-init block runs: clears bits 0x68000040 of `child->0x10`, writes
@@ -350,7 +350,7 @@ u8 PickGashaponPrize(SaveSlotData *save) {
  * that slot's own texture-cache entry via `GetTextureCacheSlot` (base
  * = `g_renderState`'s own +0x1168 field, index = the texture id of the
  * render slot's shape's first primitive - the same lookup
- * DrawHolePreviewModeSelector.c's own `EnableBlendingB`/`BindTextTexture`
+ * DrawHolePreviewModeSelector's own `EnableBlendingB`/`BindTextTexture`
  * pair and this cluster's own UpdateGashaponState use) and writes a
  * computed fade-progress byte (`(s8)(255.0f * (1.0f -
  * cacheSlot->0x14))`, stored to both +3 and +0xF) plus an OR-mask on the
@@ -932,7 +932,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
  * The draw itself: resets/binds text render state, paints a solid
  * fullscreen overlay quad, rebinds the active player's own render-slot
  * portrait texture (g_actorTable[4], the SAME slot/idiom game/
- * DrawHolePreviewModeSelector.c's own `EnableBlendingB`/`BindTextTexture`
+ * DrawHolePreviewModeSelector's own `EnableBlendingB`/`BindTextTexture`
  * pair uses) and a 10-row x 6-column scrolling tiled background (60
  * quads from a single source tile, g_gashaponRects[0x12], offset by a
  * running per-tile position derived from `state`'s own +0x38 float
@@ -961,7 +961,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
  * and fixed by hand, both already-documented classes project-wide:
  * `EnableBlendingB` guessed a bogus 2-arg call (signature is 0-arg,
  * TRUE 100% elsewhere - see SetTevPresetA/game/
- * DrawHolePreviewModeSelector.c's own comment, the 2 registers m2c
+ * DrawHolePreviewModeSelector's own comment, the 2 registers m2c
  * grabbed only compute BindTextTexture's own real argument);
  * `DrawQuadOffsetXY` guessed 2 bogus trailing float args (real
  * signature is the established 4-arg (rect, depth, dx, dy) shape, TRUE

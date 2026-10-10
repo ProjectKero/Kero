@@ -7,8 +7,8 @@
 /* The shared segment-sweep query record (`a`/`a1`/`sweep`/`record` in
  * various consumers) used throughout the large collision-sweep cluster -
  * cross-confirmed field-by-field across TestSweepVsFaceMesh/
- * TestSweepVsFaceWithComputedNormal/game/TestSweepVsSkinnedMeshEntry.c/
- * TestSweepVsStaticMeshEntry/game/TestNodeCollisionCluster.c
+ * TestSweepVsFaceWithComputedNormal, TestSweepVsSkinnedMeshEntry/
+ * TestSweepVsStaticMeshEntry, game/TestNodeCollisionCluster.c
  * (TestPointVsActor's own local scratch build of it) and
  * ResolveActorSweepCollision's own extensively-documented driver
  * (real confirmed total size 0x160, from that file's own doc comment -
@@ -23,7 +23,7 @@
 typedef struct SweepQueryContext {
     void *self;                 /* 0x00 - the querying object (set once) */
     f32 threshold;                 /* 0x04 - margin/band threshold (called "margin" by the TestSweepVs* family) */
-    void *winnerNode;                 /* 0x08 - winning candidate node, NULL until a hit improves; ResolveActorSweepCollision.c's own retry condition */
+    void *winnerNode;                 /* 0x08 - winning candidate node, NULL until a hit improves; ResolveActorSweepCollision's own retry condition */
     f32 bestFraction;                    /* 0x0C - running best time-of-impact fraction, seeded from a large "no hit yet" sentinel (kCollisionFltMax) */
     Vec delta0;                             /* 0x10 - cached raw world-space "other - self" delta, re-derived from other's current position every retry pass */
     u8 unk1C[0x28 - 0x1c];

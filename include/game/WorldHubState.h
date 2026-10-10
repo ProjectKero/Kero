@@ -55,8 +55,8 @@ typedef struct WorldHubWorld {
  * Init/Update/Exit/UpdateCourseSelectSelection are named here; most of
  * the 0x230 bytes remain unconfirmed padding.
  *
- * THE REAL 3D ROTATION MECHANISM (see InitWorldHubState.c and
- * UpdateCourseSelectSelection.c for the full writeup): unlike
+ * THE REAL 3D ROTATION MECHANISM (see InitWorldHubState and
+ * UpdateCourseSelectSelection for the full writeup): unlike
  * PlanetSelectState's own "carousel" field (highlightPulsePhase, later
  * found to only feed a 2D color-tint blend), this screen's rotation is a
  * REAL Mtx44-based transform - InitWorldHubState calls

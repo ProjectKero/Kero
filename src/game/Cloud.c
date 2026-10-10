@@ -158,15 +158,13 @@ void DecrementActorCounterByte0x1E_1(Actor *actor) {
 s32 TickCloud(Scene *scene, Actor *actor) {
     CloudExtraData *extra = actor->extraData;
 
-    if ((s32) extra->busy == 0) {
+    if (extra->busy == 0) {
         switch (extra->phase) {
         case 0: {
             Actor *player = g_levelData->player;
 
             if (player != NULL && !(g_levelData->flags & 0x820)) {
-                RenderSlotExtraData *playerExtra = player->extraData;
-
-                if (playerExtra->pose == 6 && extra->order != 0) {
+                if (((RenderSlotExtraData *) player->extraData)->pose == 6 && extra->order != 0) {
                     if (IsLevelPlayerFlatNear(actor, 3.0f) && player != NULL) {
                         RenderSlotExtraData *grabbed = player->extraData;
 
@@ -180,7 +178,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                         StartKeroFiberAt(g_scene->vm, extra->eventCode, actor, (void *) 1);
                     }
                 } else if (IsLevelPlayerWithin(actor, 0.8f)) {
-                    playerExtra->pose = 7;
+                    ((RenderSlotExtraData *) player->extraData)->pose = 7;
                     extra->phase = 1;
                     SwitchAnimChannel(player, 0x10);
                     extra->held = 1;

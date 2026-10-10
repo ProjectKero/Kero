@@ -596,9 +596,9 @@ static inline void DrawLanguageSelectBackground(FrontEndState *item) {
  * own dispatch table. Clears g_levelTransitionParams entirely (the
  * results-screen input data written by several other states'
  * exit handlers - see ExitVsArenaState/game/
- * ExitVsSetupState.c's own comments), resets the scene,
+ * ExitVsSetupState's own comments), resets the scene,
  * calls the 2 still-unclaimed 0-arg siblings FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords
- * (same pair ExitSaveScreenState/game/ExitJpTitleState.c
+ * (same pair ExitSaveScreenState, ExitJpTitleState
  * call), then InitSoundEngineState/ResetFontAtlases - the same
  * generic per-level-entry cleanup sequence InitGashaponState/
  * InitVsArenaState's own comments already document.
@@ -2094,7 +2094,7 @@ s32 FrontEndFirstBoot(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
  * language-select screen the user remembers is therefore NOT anywhere in
  * this front-end phase machine; it must run even
  * earlier - before `g_gameStates` dispatch starts at all (i.e. somewhere
- * in `GameBoot.c`/`MainLoop.c`'s own boot sequence) - and hasn't been
+ * in `GameBoot.c`/`MainLoop`'s own boot sequence) - and hasn't been
  * located yet. */
 
 /* Phases 1/4/5 identified (full session writeup - see also game/GameBoot.c's

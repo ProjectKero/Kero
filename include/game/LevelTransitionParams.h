@@ -32,8 +32,8 @@ typedef struct {
     u8 id;    /* +0x0 - a per-record "player/rank" identifier: read as a
                * plain byte at nearly every confirmed site (NewGameSetup.c's
                * own `startHole`/costume-index write; PlanetSelectState.c's
-               * own per-player costume read; DrawChampionCourseIntro.c's
-               * own "1st/2nd place player index" read; ExitVsArenaState.c's
+               * own per-player costume read; DrawChampionCourseIntro's
+               * own "1st/2nd place player index" read; ExitVsArenaState's
                * own `holeInfo[0x6c]` copy; ResultsStateExit.c's own "does this
                * finisher's own +4 byte read 1" scan). ONE outlier site
                * (game/ScorecardStateInit.c, `*(s16*)(rec+bestIdx*0x24+4)`)
@@ -46,7 +46,7 @@ typedef struct {
                * OpStartChampionOrStrokePlayPreset); no confirmed reader. */
     u8 field2; /* +0x2 - a real looked-up byte, not just a boolean flag:
                 * NewGameSetup.c writes `g_attractRivalByHole[startHole]` here;
-                * ExitVsSetupState.c/ExitVsArenaState.c both read
+                * ExitVsSetupState/ExitVsArenaState.c both read
                 * it (+1) into g_currentSaveSlot's own "recently used key
                 * cache" (+6). OpStartChampionOrStrokePlayPreset also writes
                 * a plain 0/1 "active slot" marker here - real unified
@@ -137,7 +137,7 @@ typedef struct {
  *    also doubles as a plain "mode" byte copied into g_levelData+0x85F1 by
  *    every InitLevelState* variant (game/LevelState.c/LevelStateAttractMode.c/
  *    LevelStateStrokePlay.c). Confirmed literal values: 1 (Champion, via
- *    UpdateChampionCameraPhase.c), 6 (Attract Mode auto-start, NewGameSetup.c), 7
+ *    UpdateChampionCameraPhase), 6 (Attract Mode auto-start, NewGameSetup.c), 7
  *    (tutorial preset / "use the simplified exit path",
  *    KeroNatives_8002A358.c), plus 0/4/5 handled by
  *    ResultsStateExit.c/ScorecardStateInit.c whose own writers are not
@@ -188,7 +188,7 @@ typedef struct {
  *    rank"), written by ExitLevelState/ExitLevelStateAttractMode/
  *    LevelStateExitStrokePlay.c (from the live PlayerState.character
  *    field) and by game/KeroNatives_80026F00.c's own
- *    OpRecordLevelTransitionValueSlot/game/KeroNatives_80026630.c's
+ *    OpRecordLevelTransitionValueSlot, game/KeroNatives_80026630.c's
  *    own OpSelectLevelTransitionCandidates (pre-level candidate selection -
  *    same bytes, disjoint lifecycle phase from the post-level "rank" use);
  *    read by game/InitResultsState (which spawns it as a character id) and

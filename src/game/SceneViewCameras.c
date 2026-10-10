@@ -510,7 +510,7 @@ void UpdateSceneViewTransition(SceneView *view, f32 dt) {
  * (`+0x70`, stride 0x3A0 - the same layout InitScene's
  * own top comment establishes), dispatching each one's own `+0x2F0`
  * "type" byte through the shared g_sceneViewUpdaters table (same table game/
- * StepSceneViewFrames.c uses), passing the sub-record and a shared float from
+ * StepSceneViewFrames uses), passing the sub-record and a shared float from
  * `scene`'s own `+4` field (loaded once, reused for all 4 calls).
  */
 void UpdateSceneViews(Scene *scene) {

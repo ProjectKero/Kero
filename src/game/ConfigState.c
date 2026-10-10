@@ -91,7 +91,7 @@ s32 CompareConfigStateWords(s32 arg) {
  * @note Match: 100% (fuzzy)
  *
  * Confirmed signature has an s32 argument (see game/
- * SetConfigStateWord.h) even though this body never reads it - both real
+ * SetConfigStateWord) even though this body never reads it - both real
  * callers set up a genuine r3 argument before the `bl`. Resets
  * g_configState.active to 0. 2 direct bl callers found, neither yet
  * identified.
@@ -122,7 +122,7 @@ s32 GetConfigStateWord(s32 arg) {
  *
  * Real first arg (r3) is dead - trivial setter for g_configState.word10. Part
  * of a small cluster of getters/setters into this same struct (see siblings
- * GetConfigStateWord.c/ResetConfigStateByte.c/ GetConfigStateWord0x4.c). 4
+ * GetConfigStateWord/ResetConfigStateByte.c/ GetConfigStateWord0x4). 4
  * direct bl callers found, none yet identified.
  */
 void SetConfigStateWord(s32 unused, s32 value) {

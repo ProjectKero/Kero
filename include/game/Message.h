@@ -39,7 +39,7 @@ typedef struct DrawGlyphParams {
  * size 0x30 (matches both real g_fontAtlas0/g_fontAtlas1 storage globals
  * exactly). Fields confirmed via game/TextLayout.c's own disasm
  * (measureCellWidth/measureCellHeight/glyphTable/atlasCellWidth/unk2A/
- * atlasCellHeight) and game/Message.c's/game/BindTextRenderState.c's
+ * atlasCellHeight) and game/Message.c's, BindTextRenderState's
  * (textureId, read by both as `(s32)atlas->textureId` for BindTextTexture).
  * Previously modeled as 3 separate things: a colliding same-named but
  * unrelated `MessageBuffer` struct local to Message.c (only knew

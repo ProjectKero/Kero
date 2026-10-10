@@ -851,7 +851,7 @@ void DrawPicwickScreenBackdrop(PicwickScreen *state) {
 #pragma dont_inline reset
 
 /* Each texture sheet is found by resolving a render slot to its shape's texture id (the same inline
- * lookup DrawPicwickFrogsTab.c uses); retail inlines it at all four sites here, no shared callee. */
+ * lookup DrawPicwickFrogsTab uses); retail inlines it at all four sites here, no shared callee. */
 
 /**
  * @note Address: 0x8005DD34

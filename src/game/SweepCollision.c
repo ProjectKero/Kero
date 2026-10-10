@@ -333,7 +333,7 @@ static inline s32 TestCornersAgainstBounds(Actor *node, Vec *corners, Vec *min, 
 /* kCollisionFltMax is read as 2 different roles by 2 different callers in this
  * cluster: TestPointVsActor's own "large 'no hit yet' sentinel"
  * (see FindNearestSteppableNodeY) and CollectActorsAlongSweep's own "no
- * candidate yet"/init sentinel (same value AccumulateSweepAgainstFaceRecordList.c
+ * candidate yet"/init sentinel (same value AccumulateSweepAgainstFaceRecordList
  * writes into its own record's +0xc field; unread by CollectActorsAlongSweep's own body
  * but kept for parity with the shared "record" scratch layout this whole
  * cluster reuses) - same global, both real uses. */
@@ -1598,14 +1598,14 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  *     each pass, retry while non-NULL after a pass)
  *   - `+0x0c` = running best time-of-impact fraction (seeded from
  *     `kCollisionFltMax`, the sentinel FindNearestSteppableNodeY also uses) - same
- *     dual role, doubling as ResolveSweepVsCapsuleNode.c's own `sweep->0xc`
+ *     dual role, doubling as ResolveSweepVsCapsuleNode's own `sweep->0xc`
  *   - `+0x10/0x14/0x18` = cached `other - self` delta, matching
- *     ResolveSweepVsCapsuleNode.c's `sweep->0x10/0x14/0x18` direction field -
+ *     ResolveSweepVsCapsuleNode's `sweep->0x10/0x14/0x18` direction field -
  *     re-derived from `*other`'s CURRENT position at the top of every retry
  *   - `+0x28/0x2c/0x30` = `self`'s cached position, set ONCE (self never
  *     moves mid-resolve) / `+0x34/0x38/0x3c` = `other`'s cached position,
  *     RE-READ every retry pass (it can move between passes via the commit
- *     below) - matching ResolveSweepVsCapsuleNode.c's `sweep->0x28.../
+ *     below) - matching ResolveSweepVsCapsuleNode's `sweep->0x28.../
  *     0x34...` prevPos/curPos fields
  *   - `+0xb8/0xc4` = posA/posB, the exact fields TestSweepVsFacePlaneAndPolygonWithThreshold and
  *     TestSweepVsFaceMesh read/write
@@ -1627,7 +1627,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  *     (BuildNodeWorldToLocalMtx) and transforms `self`'s cached position through it
  *     (TransformPoints) into the record's posA field, then calls
  *     TestSweepVsFacePlaneAndPolygonWithThreshold once per face record (same variable-length
- *     iteration idiom as TestSweepVsFaceMesh.c/AccumulateSweepAgainstFaceRecordList.c) - it manages the
+ *     iteration idiom as TestSweepVsFaceMesh/AccumulateSweepAgainstFaceRecordList.c) - it manages the
  *     shared `+0xc`/`+0x08` fields itself. Any face hit immediately
  *     re-derives `node`'s transform (BuildNodeLocalToWorldMtx), nudges posB by the
  *     just-computed remaining-sweep delta, and writes the new contact
@@ -1642,7 +1642,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  *     ResolveSweepVsQuadFootprint with throwaway per-call locals (it has no
  *     `sweep`-shaped param to self-manage the shared fields through), so
  *     this driver applies `node`'s own step-up escape (mirroring
- *     ResolveSweepVsCapsuleNode.c's internal one: if `canStepUp` and `node`'s flag bit
+ *     ResolveSweepVsCapsuleNode's internal one: if `canStepUp` and `node`'s flag bit
  *     0x100 is set and `other`'s Y is close enough under `node`'s top,
  *     nudge `other`'s cached Y up and re-cache the delta instead of
  *     committing a hit) and, absent that, commits the result into the
@@ -1761,7 +1761,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
             s32 i;
 
             BuildNodeWorldToLocalMtx(mtx.m, node);
-            /* count=0xa here vs TestSweepVsFaceMesh.c's count=2 for the same call
+            /* count=0xa here vs TestSweepVsFaceMesh's count=2 for the same call
              * shape - real meaning of a non-2 count for this callee is
              * unconfirmed. */
             TransformPoints(mtx.m, posA, selfPosPtr, 0xa);
@@ -2092,11 +2092,11 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
  * 0x18, running best-time-of-impact accumulator @0xc, "which node hit"
  * pointer @0x8, previous position Vec3 @0x28/0x2c/0x30, current position
  * Vec3 @0x34/0x38/0x3c, contact-point output Vec3 @0x154/0x158/0x15c -
- * same accumulator convention as TestSweepVsFacePlaneAndPolygonWithThreshold.c's `record->0xc`).
+ * same accumulator convention as TestSweepVsFacePlaneAndPolygonWithThreshold's `record->0xc`).
  *
  * 1. Early-out unless `other`'s current Y overlaps `self`'s
  *    [heightBot, heightTop] band (plus `farg1` padding) - same style of
- *    band test as ResolveCircleOverlapXZ.c's Y check.
+ *    band test as ResolveCircleOverlapXZ's Y check.
  * 2. Looks up `self`'s shape (`g_scene->shapeTable->entries[self->
  *    shapeIndex].shape`) and tests the ground-plane
  *    (Y=0) delta from `self` to `other`'s current position against it via
@@ -2599,7 +2599,7 @@ s32 TestSweepVsFacePlaneAndPolygonAlt(SweepQueryContext *ctx, u16 *face, Vec *ve
 
 /* TestSweepVsFacePlaneAndPolygonAlt, now decompiled - note its own 2nd/4th params are
  * the face index list and face normal respectively, i.e. `face`/`faceNormal`
- * play SWAPPED roles here versus AccumulateSweepAgainstFaceRecordList.c's call into TestSweepVsFacePlaneAndPolygon. */
+ * play SWAPPED roles here versus AccumulateSweepAgainstFaceRecordList's call into TestSweepVsFacePlaneAndPolygon. */
 
 /**
  * @note Address: 0x800B3C44

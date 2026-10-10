@@ -37,7 +37,7 @@
  * once the math sits behind an actual call boundary (confirmed empirically -
  * 102 raw instruction-word diffs appeared even though the total diff count
  * coincidentally stayed flat; reverted, see commit a33d0d0 and the doc
- * comments it left on TestSweepVsFacePlaneAndPolygonWithThreshold/game/FrontEnd.c/
+ * comments it left on TestSweepVsFacePlaneAndPolygonWithThreshold, game/FrontEnd.c/
  * DrawText). A preprocessor macro has no call boundary at all - it's
  * pure textual substitution before the compiler ever runs, so the compiler
  * sees exactly the same token stream as hand-copied asm text, which is why

@@ -10,7 +10,7 @@
  * @note Size: 0xF4
  * @note Match: 100% (fuzzy)
  *
- * Called once per frame from MainLoop.c. Drives the SAME single
+ * Called once per frame from MainLoop. Drives the SAME single
  * persistent ambient-channel crossfade state machine as the standalone
  * game/AmbientSoundChannel.c:UpdateAmbientSoundChannel (identical
  * acquire -> fade-out -> release -> re-acquire logic against the same
@@ -21,7 +21,7 @@
  * question ("likely also driven per-frame through a callback table
  * elsewhere, not yet found") - this function is that per-frame driver,
  * just a separate compiled copy, not a call to it. `elapsed` (the
- * frame's VI-retrace tick count) is a genuine dead argument: MainLoop.c's
+ * frame's VI-retrace tick count) is a genuine dead argument: MainLoop's
  * call site passes it (confirmed via disasm - the caller reloads
  * `elapsed` into r3 right before the call, on both of its own call
  * paths), but this function's body never reads it.

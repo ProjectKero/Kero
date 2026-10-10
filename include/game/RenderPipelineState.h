@@ -253,7 +253,7 @@ typedef struct RenderState {
     u16 cachedTextureId;
     struct DrawItemList *drawItemList; /* game/DrawItemListSetup.c */
     /* Lighting-flush cluster (mechanism CONFIRMED via
-     * FlushChannelState/game/RenderPipeline.c): when lightingEnabled
+     * FlushChannelState, game/RenderPipeline.c): when lightingEnabled
      * is set, FlushChannelState computes
      * `lightEnableMask & lightRequestMask` and, only if that differs from
      * appliedLightMask, GXLoadLightObjImm-flushes each changed light bit
@@ -401,9 +401,9 @@ typedef struct RenderState {
      * see GetTextureCacheSlot's own GetTextureCacheSlot
      * helper) - CONFIRMED via standalone setter
      * SetTexBindingCacheBase (game/
-     * SetTexBindingCacheBase.c) and read by game/
+     * SetTexBindingCacheBase) and read by game/
      * MessageTextureCache.c's BindTextTexture, game/
-     * BindTextRenderState.c's BindTextRenderState, and game/
+     * BindTextRenderState's BindTextRenderState, and game/
      * FlushMessageTextureCacheEntry.c's FlushTextureCacheEntry
      * - all 3 pass this same field to GetTextureCacheSlot as `base`.
      * NOT the same array as the `texCacheBase` field below - distinct

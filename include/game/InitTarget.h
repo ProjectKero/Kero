@@ -7,7 +7,7 @@
 void InitTarget(Actor *ctx);
 
 /* value is s32-wide here, not s8: the real body (game/
- * SetTargetTable.c) only ever STORES this into an
+ * SetTargetTable) only ever STORES this into an
  * 8-bit field (`*(s8 *)(extraData+0x27) = value`), which truncates
  * identically via `stb` no matter how wide the incoming parameter is
  * declared - so widening it to the sole real caller's own actual s32

@@ -40,7 +40,7 @@ f32 g_markerDecalCorners[20] = {
  * If that allocation succeeds, computes 5 "corner delta" values into
  * the shared `g_markerDecalCorners` scratch buffer: for each of 5 fixed
  * template corners (real content not confirmed - likely a symmetric
- * footprint/basis, same role as DrawActorMarkerGeometry.c's own
+ * footprint/basis, same role as DrawActorMarkerGeometry's own
  * local `corners[10]`), dots the template's xyz against
  * the actor's `pos` and stores `farg0 - dot` back into each group's 4th
  * float. Hands that buffer to SetGqr6AndCullOctree (real 4-arg signature already

@@ -53,7 +53,7 @@ void LerpVec3(void *dest, void *a, void *b, f32 t) {
  *
  * Normalizes a 2-float pair `v` to unit length IN PLACE, using the
  * same homogeneous fast-inverse-sqrt routine as game/
- * ComputeNormalizedDelta.c/game/Vec3NormalizeH.c (`kRsqrtNRCoeffs`),
+ * ComputeNormalizedDelta/game/Vec3NormalizeH.c (`kRsqrtNRCoeffs`),
  * but for only 2 components (both packed in one `psq_l`/`psq_st`
  * pair) and a distinct "too small" threshold (`kNormalizeVec2Epsilon`, not
  * `kNormalizeEpsilon`). Does nothing if the computed length is below

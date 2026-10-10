@@ -17,7 +17,7 @@
  * struct game/ActorTree.c allocates and links via LinkPoolNode below,
  * and ReleaseActorPoolNode releases; confirmed by ActorTree.c's
  * own comment ("LinkPoolNode... treating initData as an optional owner
- * node") and ReleaseActorPoolNode.c's own comment ("*nodeRef is the
+ * node") and ReleaseActorPoolNode's own comment ("*nodeRef is the
  * actor object itself"). */
 extern void **g_poolNodeListHead;
 

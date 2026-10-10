@@ -24,7 +24,7 @@ void PoseUfoSwing(Actor *actor, UfoExtraData *extra, Vec *pos, Scene *scene);
 void ReleaseUfoPlayer(Actor *actor);
 
 /* shortValue is s32-wide here, not s16: the real body (game/
- * ReleaseUfoPlayer.c) only ever STORES this value into a
+ * ReleaseUfoPlayer) only ever STORES this value into a
  * 16-bit field (`*(s16 *)(extraData+0x22) = shortValue`), which
  * truncates identically via `sth` no matter how wide the incoming
  * parameter is declared - so widening it to the caller's own actual

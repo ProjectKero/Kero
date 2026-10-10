@@ -10,7 +10,7 @@ void ReleasePoolNodeFromScene(s32 arg0);
 Actor *AllocMotionFrames(s32 initData);
 
 /* value is s32-wide here, not s16: the real body (game/
- * SetMotionFramesRepeats.c) only ever STORES this into a
+ * SetMotionFramesRepeats) only ever STORES this into a
  * 16-bit field (`*(s16 *)(extraData+0x28) = value`), which truncates
  * identically via `sth` no matter how wide the incoming parameter is
  * declared - so widening it lets the sole real caller (game/

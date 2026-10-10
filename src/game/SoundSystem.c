@@ -396,7 +396,7 @@ void PreloadMusicFile(s32 value) {
  * `durationMs` to a frame count at 30 fps (`durationMs * 30 / 1000`);
  * if that's 0, jumps the ramp's own +0xE "current" field straight to
  * `targetVolume` (scaled to the same Q8 0-0x7F00 fixed-point range
- * RequestMusicStreamStart.c uses) with a 0 +0x12 "step", otherwise
+ * RequestMusicStreamStart uses) with a 0 +0x12 "step", otherwise
  * leaves +0xE alone and instead computes +0x12 as the per-frame step
  * magnitude needed to reach the target over that many frames
  * (`ceil(abs(targetVolume - current) / frames)`). Either way, +0x10

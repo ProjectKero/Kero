@@ -78,7 +78,7 @@ void TransformPoint(register void *dst, register void *pt, register void *mtx) {
  *
  * No confirmed callers yet. Part of the same small matrix-transform
  * utility cluster at 0x8014038C-0x80140570 as game/TransformPoints.c/
- * TransformAndNormalizeVectors/game/TransformPoint.c/
+ * TransformAndNormalizeVectors, TransformPoint/
  * game/RotatePoint.c. Real name/param types unconfirmed beyond the
  * disasm-confirmed (mtx, dst, src, count) shape.
  *

@@ -4648,7 +4648,7 @@ void RequestScorecardTransition(KeroFiber *record, void *stack) {
  * (.data:0x80166C58, see game/KeroVM.h). `record` is dead.
  * Calls `SeedPreviewTransitionParams(stack[-1])` then requests a transition to
  * `GAME_STATE_SCORECARD` (9), same idiom as
- * OpRequestEndingTransition.c.
+ * OpRequestEndingTransition.
  */
 void OpRequestScorecardTransition(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;

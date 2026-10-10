@@ -49,7 +49,7 @@ typedef void (*GameStateExitFunc)(void);
  * are typed per-slot function pointers (not void*, since object pointer <->
  * function pointer conversion isn't guaranteed by the language even on this
  * ABI), cast to the exact dispatch shape at each call site - same
- * convention as GXInit.h's other dispatch tables. */
+ * convention as GXInit's other dispatch tables. */
 typedef struct GameStateEntry {
     GameStateInitFunc init;
     GameStateUpdateFunc update;
@@ -206,9 +206,9 @@ typedef enum GameStateIndex {
                                        * confirmed call sites: UpdateMainMenuState's "Start a game" confirm
                                        * (via g_frontEndPhaseHandlers phase 5, FrontEndAwaitSaveSlotSelectLoad),
                                        * UpdateHolePreviewLogic's own B-button "quit this round" path (game/
-                                       * UpdateHolePreviewLogic.c), and UpdateCourseSelectTransitionOut's
+                                       * UpdateHolePreviewLogic), and UpdateCourseSelectTransitionOut's
                                        * own post-course "pendingTransitionKind == 1" dispatch (game/
-                                       * UpdateCourseSelectTransitionOut.c) - all 3 read as genuine "return to
+                                       * UpdateCourseSelectTransitionOut) - all 3 read as genuine "return to
                                        * the top-level save/profile picker" exits, a coherent single role, not a
                                        * generic reusable "fade bridge". See GAME_STATE_SAVE_SLOT_DELETE below for
                                        * the shared-implementation "Delete a saved game" sibling. */

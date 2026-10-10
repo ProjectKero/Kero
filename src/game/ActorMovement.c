@@ -92,13 +92,13 @@
 /* Still-undecompiled callees OUTSIDE this pass's own scope - signatures
  * inferred strictly from THIS function's own real disasm at each call
  * site, not independently confirmed against their own bodies. */
-/* SetVec3.h/SetSceneViewFollowTarget.h - real headers, used directly (was flagged
+/* SetVec3/SetSceneViewFollowTarget.h - real headers, used directly (was flagged
  * by a scattered-extern scan: local externs here disagreed with both on
  * type AND arg count - see the SetSceneViewFollowTarget call site's own comment for the
  * real bug this uncovered). */
 #include "game/SceneCamera.h"
-/* StartKeroEvent.h - real header (confirmed via other real callers
- * EatFly.c/ObjectTriggerCheck.c). Ground-truth disasm at both
+/* StartKeroEvent - real header (confirmed via other real callers
+ * EatFly/ObjectTriggerCheck.c). Ground-truth disasm at both
  * of this file's own call sites (0x80017178/0x800174d0) confirms retail
  * really does pass the `g_resolvedCourseHandle.hazardSoundSlot` s16 value already being read
  * for the surrounding `!= 0` gate as the real 2nd argument, plus a 3rd
@@ -123,7 +123,7 @@
  * targets - left as evidenced externs, not decompiled here. */
 
 /* FindFirstGroundHit/StepRootMotionOnGround: both now canonicalized to their real widest-
- * evidence signatures (FindFirstGroundHit/game/StepRootMotionOnGround.h). MWCC hard-
+ * evidence signatures (FindFirstGroundHit, StepRootMotionOnGround). MWCC hard-
  * errors on a block-scope extern that redeclares a visible file-scope one
  * with a different type, so none of these stay at file scope here - each
  * function below carries its own function-local extern (same fix class
@@ -166,7 +166,7 @@
  * several named locals specifically to preserve that real aliasing).
  * Returns a 0-4 band code that the caller uses to pick one of the
  * fields `out` wrote. Real canonical signature is 3-arg (game/
- * FindFirstGroundHit.h); 2nd param genuinely unread, filled with 0 at these
+ * FindFirstGroundHit); 2nd param genuinely unread, filled with 0 at these
  * 2-arg-only call sites. */
 
 /* FindNodeHitBySweep/PushSweepEndOutOfNode: both take 4 pointer args (GPR r3-r6) then one
@@ -4846,7 +4846,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
  * retail duplication, not shared here either). Case 33 blends `self`'s
  * position toward a fixed target using `self->0x50/0x58`/`self->0x5C/
  * 0x64` weights, then runs the exact same collision-dispatch tail as
- * UpdateSwingRotationMovementState.c's own ending. After the switch, if the level has a
+ * UpdateSwingRotationMovementState's own ending. After the switch, if the level has a
  * hazard sound slot (`g_resolvedCourseHandle.hazardSoundSlot`) and the state is one of
  * 0x11/0x13/0x18/0x1E, accumulates farg0 into `obj->0x11C` and fires
  * `StartKeroEvent` once it crosses a threshold; if `obj->0x7A>=7`, checks
@@ -5217,8 +5217,8 @@ static void TiltTowardUpright(Actor *actor) {
  *
  * Ground-probe "adopt/refine the actor's real Y position at `pos`"
  * helper shared by this whole ground/ledge-probe + swing-trajectory
- * cluster (UpdateGroundLedgeProbeMovementState/game/DispatchActorMovementState.c/
- * UpdateHoleCompletionMovementState/game/UpdateSwingTrajectoryMovementState.c all call it as
+ * cluster (UpdateGroundLedgeProbeMovementState, DispatchActorMovementState/
+ * UpdateHoleCompletionMovementState, UpdateSwingTrajectoryMovementState all call it as
  * `RefineActorGroundY(actor, obj, pos, weight)`).
  *
  * If `obj->0x8` (a cached collision-node pointer) is set, runs

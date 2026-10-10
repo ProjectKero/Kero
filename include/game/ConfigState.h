@@ -5,8 +5,8 @@
 
 /* Real 0x18-byte config-state blob (`g_configState`), confirmed field-by-
  * field via disasm across CompareConfigStateWords/
- * GetConfigStateWord0x4.c/SetConfigStateWord.c/DrawLevelTickQuad.c/
- * ResetConfigState.c. `threshold`/`baseline` are compared `>=` by
+ * GetConfigStateWord0x4/SetConfigStateWord.c/DrawLevelTickQuad.c/
+ * ResetConfigState. `threshold`/`baseline` are compared `>=` by
  * CompareConfigStateWords when `active` is nonzero; `flags`' own bits
  * 3-4 select a 2-bit preset in DrawLevelTickQuad.c; `word10` is a plain
  * get/set value with no other confirmed consumer yet. Real struct/
@@ -40,7 +40,7 @@ s32 GetConfigStateWord(s32 arg);
  * confirmed via disasm ("No argument used"). Declared with a real s32
  * parameter anyway, not void(void): both real callers (game/
  * KeroNatives_8002AD5C.c, game/
- * ResetStepTracker.c) are disasm-confirmed to set up a
+ * ResetStepTracker) are disasm-confirmed to set up a
  * real r3 argument before the `bl` - the same "dead-but-real parameter"
  * pattern as ApplyActorInitValue35/ReleasePoolNode/ProjectActorDecal elsewhere in
  * this project. A trivial callee body gives zero evidence about its own

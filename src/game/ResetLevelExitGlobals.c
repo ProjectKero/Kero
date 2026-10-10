@@ -130,7 +130,7 @@ MtxPtr BuildBasisFromDirection(Vec *dir, Mtx44 out) {
  * value each time. Returns `dst` - retail's own body always sets it
  * (leftover r3), even though both real callers discard it. Was
  * previously unclaimed; 2 real call sites confirmed (game/
- * TickFrogLauncher.c).
+ * TickFrogLauncher).
  */
 Vec *CopyMtx34ToVecRows(Vec *dst, Mtx44 src) {
     dst[0] = *(Vec *) src[0];

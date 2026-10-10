@@ -482,7 +482,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
  * type (+0x16) and `param2` (+0x14), always ORs flag bit 0x40 into
  * +0x10 and calls LinkPoolNode(initData, actor) - this is the same
  * intrusive-pool-list link primitive used by game/PoolNodeList.c/
- * InitActorFromTemplate.c, here treating `initData` as an optional
+ * InitActorFromTemplate, here treating `initData` as an optional
  * "owner" node - passed through unless it's the sentinel -1 or a plain
  * NULL, in which case NULL is passed instead. Types 5/6 additionally
  * default 3 floats (+0x68/+0x6C/+0x70) to 0.0f and OR in flag

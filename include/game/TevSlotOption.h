@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* SetSlotOption's own `code` dispatch values (0-0x1E, real compiler-
- * emitted jump table - see SetSlotOption.c's own doc comment for the
+ * emitted jump table - see SetSlotOption's own doc comment for the
  * full mechanism). Every value not named here (0, 7-10, 12-25) is a real,
  * confirmed no-op in retail and deliberately has no constant.
  *

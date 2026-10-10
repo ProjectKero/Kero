@@ -74,8 +74,8 @@ BottleCapGallery *g_bottleCapState;
 
 /* The Bottle Cap gallery screen's own private 0x7C0-byte (0x7C-entry)
  * TexturedRect layout table - confirmed size via symbols.txt, confirmed
- * private to this screen (no reference anywhere outside UpdateBottleCapGallery.c/
- * DrawBottleCapGalleryPanel.c). Indices used here are exact byte-offset/0x10 (all real
+ * private to this screen (no reference anywhere outside UpdateBottleCapGallery/
+ * DrawBottleCapGalleryPanel). Indices used here are exact byte-offset/0x10 (all real
  * byte immediates in the disasm are multiples of sizeof(TexturedRect)). */
 
 /* Pointer to the currently-selected-language Bottle Cap gallery table
@@ -257,13 +257,13 @@ static void BindMessageChannelTexture(s32 slotIdx);
  * own dispatch table. Allocates+zeros a 0x1F90-byte state blob into
  * g_bottleCapState, resets the scene/font atlases, and runs the
  * same SetDvdReadMode(1)/LoadStateScene/SetSyncDvdRead sequence game/
- * InitVsArenaState.c's own comment already documents (here with
+ * InitVsArenaState's own comment already documents (here with
  * `g_stateAssetTable+0x18`, a different sub-field of that shared config
  * table than VS Arena's own `+0xCC`).
  *
  * Builds the state's own 50-entry, 0xA0-byte-stride gallery slot array
  * (state+0x50 - the SAME real "0xA0-byte grid slot record" game/
- * DrawBottleCapGalleryPanel.c/game/UpdateBottleCapGallery.c's
+ * DrawBottleCapGalleryPanel/game/UpdateBottleCapGallery.c's
  * own comments already document reading via `ctx+0x50+i*0xA0`, not yet
  * given real per-field names in either file - kept as raw offset casts
  * here too for consistency): for each of the 50 real Bottle Cap ids,
@@ -503,7 +503,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
  * (build/GKREB2/asm/auto_01_8008AF9C_text.s):
  *
  *  1. Resets text-window/render state, then calls DrawBottleCapGalleryPanel (game/
- *     DrawBottleCapGalleryPanel.c) to draw the screen's background/chrome (backdrop,
+ *     DrawBottleCapGalleryPanel) to draw the screen's background/chrome (backdrop,
  *     selection highlight, name/tagline label, optional detail panel).
  *  2. If `ctx->0x1E` (a byte-range value) is nonzero, flashes the whole
  *     screen with a translucent olive tint (`0x28780A00 | (u8)ctx->0x1E`)

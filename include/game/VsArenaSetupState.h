@@ -85,7 +85,7 @@ typedef struct VsArenaSetupState {
                             * VS/mode flag gating a skip of its own pick UI - yet here is a
                             * confirmed call site storing literal 14 from state 20
                             * (VS_ARENA)'s own "GET READY all done" case, alongside
-                            * UpdateVsSetupWizard.c's own 2 stores of the same literal 14
+                            * UpdateVsSetupWizard's own 2 stores of the same literal 14
                             * (its state 5's "someone still unassigned" bail, a different trigger).
                             * Whether the player actually sees Champion's character-select screen
                             * again after finishing a VS Mode per-hole re-setup, whether case 10 is
@@ -145,7 +145,7 @@ typedef struct VsArenaSetupState {
     u8 unk92[4];          /* 0x92: per-player ENTRY-row animation-phase byte, paired with
                             * unkA0's own per-slot idle timer. CORRECTED 2026-09-18 (was
                             * wrongly described as a boolean "seated" flag - real usage in
-                            * UpdateVsArenaSetupState.c's own ENTRY tail contradicts that: values
+                            * UpdateVsArenaSetupState's own ENTRY tail contradicts that: values
                             * seen are 0 (idle default, randomly rolls to 1 or 2 on timeout), 1/2
                             * (2 idle-blink variants, decay back to 0 via the switch's `default`
                             * case), 3 (cursor is on this slot - the ONLY value that pauses the

@@ -41,8 +41,8 @@
  * NAMING CONFLICT NOTE (resolved): an earlier pass mis-identified +0x10
  * as a "collision tree root" root pointer, based on it being passed to
  * QueryCollisionTreeRange by a handful of collision-adjacent files
- * (AllocActorFromKey.c/FindNearestSteppableNodeY.c/
- * InitActorFromTemplate.c/ResolveActorSweepCollision.c). That is
+ * (AllocActorFromKey/FindNearestSteppableNodeY.c/
+ * InitActorFromTemplate/ResolveActorSweepCollision.c). That is
  * wrong - include/game/PoolNodeList.h's own disasm-confirmed comment
  * (double-indirection via the separate g_poolNodeListHead global) proves
  * +0x10 is really the intrusive owner/next-sibling/child-head Actor list
@@ -363,7 +363,7 @@ void DetachFlaggedSceneNodes(Scene *scene, Actor *node);
 void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoaded)(void));
 
 /* The signature confirmed by its own definition (src/game/
- * ResetScene.c): void*, not s32 - this declaration was simply
+ * ResetScene): void*, not s32 - this declaration was simply
  * stale. */
 void ResetScene(void *scene);
 

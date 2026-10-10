@@ -1828,7 +1828,7 @@ void CreateResultsWidget(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
  * variable, differently-typed comparisons, and inlining the field
  * access directly in the `if` - none changed MWCC's register choice.
  * Same plateau shared by the address-contiguous CreateResultsWidget (game/
- * CreateResultsWidget.c)'s own opening block. If g_resultsScreenContext+0xC holds a
+ * CreateResultsWidget)'s own opening block. If g_resultsScreenContext+0xC holds a
  * record pointer, releases its heap-owned resources via
  * FreeRecordHeapBuffers (FreeRecordHeapBuffers, formerly
  * fn_800BB074, confirmed true 100% - this is its only known caller)

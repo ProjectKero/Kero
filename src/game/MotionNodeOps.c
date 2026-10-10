@@ -67,7 +67,7 @@ typedef struct fn_80032D40_Sub {
  * @note Size: 0x114
  * @note Match: 100% (fuzzy)
  *
- * Sibling of UpdateYawSpinMotion's/game/StepTextureKeyframeMotion.c's own opcode-dispatch
+ * Sibling of UpdateYawSpinMotion's, StepTextureKeyframeMotion's own opcode-dispatch
  * case-body family (UpdateMotionNode, still unclaimed) - `arg1` is that shared
  * context, `farg0` is a per-case operand float from the dispatcher's own
  * case data. Shares StepTextureKeyframeMotion's own `ctx = arg1+0x10` sub-object (same
@@ -102,7 +102,7 @@ typedef struct EntryWalkTimer {
     f32 thresholds[1];   /* +0x4, indexed; same array as StepTextureKeyframeMotion's thresholds[]/
                              AppendColorKeyframe's thresholds1 alias. thresholds[0] is also
                              this function's own write-only fraction-output scratch word. */
-    f32 thresholds1[1];  /* +0x8, indexed; same alias AppendColorKeyframe.c already names
+    f32 thresholds1[1];  /* +0x8, indexed; same alias AppendColorKeyframe already names
                              (thresholds1[i] == thresholds[i+1]) - used here directly
                              by index (no +1) for the loop's own advance check. */
     u8 pad10[0x34];
