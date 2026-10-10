@@ -42,7 +42,7 @@
 #include "game/NormalizeVec2InPlace.h"
 #include "game/OctreeCollision.h"
 #include "game/RotatePoint.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/FastSqrt.h"
 
 SweepQuery g_sweepQuery;

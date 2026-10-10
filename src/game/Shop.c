@@ -11,7 +11,7 @@
 #include "game/GameStates.h"
 #include "game/DrawTiledScrollBackground.h"
 #include "game/DrawQuad.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/FadeState.h"

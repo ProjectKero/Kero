@@ -48,7 +48,7 @@
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 
-#include "game/ArcSinPoly.h"
+#include "game/TrigPoly.h"
 #include "game/AlignedVec4.h"
 #include "game/LinkPoolNodeToChain.h"
 #include "game/RenderPipelineState.h"

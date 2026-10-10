@@ -307,14 +307,18 @@ reference `extern const <type> <name>;`.
   to the destination local's type, or an extra `mr` appears.
 - **Emission order within a unit (verified on a test file): `asm`
   functions first, in definition order; then deferred C functions, in
-  reverse definition order.** A C function can never land ahead of an
-  `asm` sibling in the same unit. `nofralloc` is rejected inside a C
-  function's asm block, and without it MWCC adds its own frame, so a
-  frameless body (`stwu` mid-function) must be a real `asm` function. A
-  C function sitting between `asm` functions in `.text` (Atan2Poly) means
-  a unit boundary. SinCosPoly is transcribed as `asm`; a C version in its
-  own unit would produce the same bytes, and nothing yet tells the two
-  apart.
+  reverse definition order.** A whole-`asm` function is a transcription
+  shortcut, not the goal: retail paired-single code was C with `asm {}`
+  bodies. Leave out `nofralloc`, `stwu`/`addi r1`/`blr` and let the
+  compiler make the frame (it schedules `stwu` mid-body exactly as retail
+  does); use a `f32 slot` local for `8(r1)`, `register` variables for the
+  registers, and a C assignment between asm blocks for a `la` of a table.
+  `lfs fN, sym(r0)` works inside a C function's asm block. The scheduler
+  also reorders asm-block instructions, so when two words come out
+  swapped, split a register's later lifetime into its own variable
+  (TrigPoly's ArcSinPoly). Evidence for unit membership: data sits in
+  definition order while deferred code is reversed (TrigPoly's tables vs
+  its seven functions).
 - **`offsetof` is a last resort**, only once disasm proves the walking
   pointer starts at the struct's own base, for a loop over consecutive
   same-typed fields where retail adds the offset in every load:

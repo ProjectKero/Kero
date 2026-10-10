@@ -37,7 +37,7 @@
 #include "game/KeroVM.h"
 #include "game/SfxEmitters.h"
 #include "game/Mtx44Identity.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/BonusBubbleExtraData.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/FloatSplitUtil.h"

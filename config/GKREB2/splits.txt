@@ -2377,26 +2377,13 @@ game/Mtx44Identity.c:
 game/GetReflectionAngle.c:
 	.text       start:0x801405A4 end:0x801405CC
 
-game/ArcSinPoly.c:
-	.text       start:0x801405CC end:0x80140690
-
-game/Atan2Poly.c:
-	.text       start:0x80140690 end:0x80140790
+game/TrigPoly.c:
+	.text       start:0x801405CC end:0x80140AC8
 	.sdata      start:0x8029BFA8 end:0x8029BFC8
+	.sdata2     start:0x8029FF58 end:0x802A0044
 
 game/MathConstants.c:
 	.sdata      start:0x8029BFC8 end:0x8029C014
-	.sdata2     start:0x8029FF58 end:0x8029FFF8
-
-game/ArcTanPoly.c:
-	.text       start:0x80140790 end:0x8014083C
-	.sdata2     start:0x8029FFF8 end:0x802A0018
-
-game/TanPoly.c:
-	.text       start:0x8014083C end:0x801408F4
-
-game/SinCosPoly.c:
-	.text       start:0x801408F4 end:0x80140AC8
 
 game/NormalizeVec2InPlace.c:
 	.text       start:0x80140AC8 end:0x80140B4C

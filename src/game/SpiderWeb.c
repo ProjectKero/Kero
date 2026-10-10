@@ -13,7 +13,7 @@
 #include "game/KeroVM.h"
 #include "game/SfxEmitters.h"
 #include "game/PickedActors.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/JitteredWaves.h"
 #include "game/SpiderwebExtraData.h"
 #include "game/FastSqrt.h"

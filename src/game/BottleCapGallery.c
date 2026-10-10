@@ -16,7 +16,7 @@
 #include "game/ScreenFade.h"
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawQuad.h"

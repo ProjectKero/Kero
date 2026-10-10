@@ -25,7 +25,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/GroundHeightProbes.h"
 #include "game/AlignedMtx44.h"
-#include "game/Atan2Poly.h"
+#include "game/TrigPoly.h"
 #include "game/CameraMatrices.h"
 #include "game/MathConstants.h"
 #include "game/RotatePoint.h"

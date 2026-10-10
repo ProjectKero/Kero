@@ -39,7 +39,7 @@
 #include "game/Scene.h"
 #include "game/game.h"
 #include "game/main.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/SaveSlotState.h"
 #include "game/MathConstants.h"
 #include "game/JitteredWaves.h"

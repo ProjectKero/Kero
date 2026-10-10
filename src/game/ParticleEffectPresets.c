@@ -9,7 +9,7 @@
 #include "game/PsVec.h"
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/DirtClod.h"
 #include "game/FrogTeleporter.h"
 #include "game/ParticleEffectPresets.h"

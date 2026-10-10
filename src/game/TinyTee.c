@@ -24,7 +24,7 @@
 #include "game/ShapeSkinning.h"
 #include "game/ActorMovement.h"
 #include "game/Scene.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/KeroVM.h"
 #include "game/ActorCode.h"
 #include "game/ActorType8ExtraData.h"

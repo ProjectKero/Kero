@@ -186,7 +186,7 @@
  * scope) - `vecA`/`vecB` below are the Vec slots retail's cross/dot
  * math reads. */
 #include "game/ActorStateContext.h"
-#include "game/Atan2Poly.h"
+#include "game/TrigPoly.h"
 #include "game/FastSqrt.h"
 
 #include "game/SoundSystem.h"

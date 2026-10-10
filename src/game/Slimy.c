@@ -9,7 +9,7 @@
 #include "game/Message.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/TransformPoints.h"
 #include "game/ParticleBlades.h"
 #include "game/Slimy.h"

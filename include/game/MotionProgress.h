@@ -2,7 +2,7 @@
 #define GAME_MOTIONPROGRESS_H
 
 #include <dolphin/types.h>
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/MathConstants.h"
 #include "game/MotionNodeState.h"
 #include "game/InvokeOptionalFieldCallback.h"

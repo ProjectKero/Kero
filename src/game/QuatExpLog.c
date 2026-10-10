@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/Atan2Poly.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/FastSqrt.h"
 #include "game/MathConstants.h"
 #include "game/QuatExpLog.h"

@@ -10,7 +10,7 @@
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
 #include "game/UnitAxes.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/fabsf.h"
 
 /**

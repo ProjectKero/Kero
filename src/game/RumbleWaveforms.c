@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/RumbleWaveforms.h"
 #include "game/VibrationWaveformFlags.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/VibrationWaveformChannel.h"
 
 /* The waveform step of each channel kind (VibrationWaveformFlags.kind - 1). */

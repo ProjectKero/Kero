@@ -14,7 +14,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/RingEffectData.h"
 #include "game/ParticleBlades.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/ParticleTexCoords.h"
 
 static void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);

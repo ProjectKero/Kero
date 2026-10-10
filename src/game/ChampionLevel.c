@@ -100,7 +100,7 @@
 
 
 #include "game/SparkParticles.h"
-#include "game/ArcSinPoly.h"
+#include "game/TrigPoly.h"
 #include "game/InitRumbleChannelPattern.h"
 #include "game/GetReflectionAngle.h"
 #include "game/IndexedElementArray.h"
@@ -119,7 +119,6 @@
  * since been fixed to match. */
 
 #include "game/PickNextUnfinishedPlayer.h"
-#include "game/SinCosPoly.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/SceneCamera.h"
 #include "game/Ending.h"

@@ -74,7 +74,7 @@
 #include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/TexBindingCacheAlloc.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
 #include "game/ForwardToGetSoundModeByte.h"

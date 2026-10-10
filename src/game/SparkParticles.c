@@ -27,7 +27,7 @@
 #include "game/Scene.h"
 #include "game/ParticleBlades.h"
 #include <dolphin/gx.h>
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/ParticleTexCoords.h"
 #include "game/GlintTask.h"
 #include "game/Message.h"

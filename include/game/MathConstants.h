@@ -27,16 +27,4 @@ __declspec(section ".sdata")
 #endif
 extern f32 g_emptyBoundsSeed[4];
 
-/* Cody-Waite range reduction: {pi/2, 2/pi} for sine and cosine, {pi/4, 4/pi} for tangent. */
-__declspec(section ".sdata2") extern const f32 g_sinCosRangeReduction[2];
-__declspec(section ".sdata2") extern const f32 kTanRangeReduction[2];
-/* Minimax coefficients, x^10 down to x^2 then 1.0: sin(x)/x and cos(x). */
-__declspec(section ".sdata2") extern const f32 g_sinPolyCoeffs[6];
-__declspec(section ".sdata2") extern const f32 g_cosPolyCoeffs[6];
-/* The two polynomials interleaved for paired-single evaluation, then the
- * quadrant signs. */
-__declspec(section ".sdata2") extern const f32 g_sinCosPolyTable[9][2];
-/* Minimax coefficients of tan(r) - r on [-pi/4, pi/4]. */
-__declspec(section ".sdata2") extern const f32 g_tanPolyCoeffs[6];
-
 #endif

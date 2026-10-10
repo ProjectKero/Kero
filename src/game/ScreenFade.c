@@ -47,7 +47,7 @@
 /* Still-unclaimed sibling helpers, real f32(f32) trig-shaped easing curves
  * living directly after SinCosPoly (0x801409B0/0x80140A30) - not
  * independently decompiled, out of scope for this landing. */
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/PsVec.h"
 #include "game/MathConstants.h"
 

@@ -24,7 +24,7 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/Mtx44Identity.h"
 #include "game/PsVec.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AlignedMtx44.h"

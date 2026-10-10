@@ -6,7 +6,7 @@
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
 #include "game/Mtx44Identity.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 
 /**
  * @note Address: 0x8014257C

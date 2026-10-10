@@ -4,7 +4,7 @@
 #include "game/SharedConstants.h"
 #include "game/Mtx44Identity.h"
 #include "game/BlizzardMonster.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 
 #if defined(__MWERKS__)
 #define ASM asm

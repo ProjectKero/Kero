@@ -26,7 +26,7 @@
 #include "game/TransformPoints.h"
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/AlignedMtx44.h"
 #include "game/RotatePoint.h"
 

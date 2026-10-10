@@ -43,7 +43,7 @@
 #include "game/SetupHelpPopupWidget.h"
 #include "game/LocalizedText.h"
 #include "game/FadeState.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/DrawQuad.h"
 #include "game/game.h"

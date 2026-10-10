@@ -10,7 +10,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/PickedActors.h"
 #include "game/Vec3Math.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/FastSqrt.h"
 #include "game/ActorMovement.h"
 #include "game/GameState.h"

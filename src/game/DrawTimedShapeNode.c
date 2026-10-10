@@ -20,7 +20,7 @@
 #include "game/GameStates.h"
 #include "game/ShapeRecord.h"
 #include "game/DrawPrimitiveStreams.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 
 /**
  * @note Address: 0x80063760

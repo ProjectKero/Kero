@@ -57,7 +57,7 @@
 #include "game/InitPadRumbleChannelTable.h"
 #include <math.h>
 #include "doom/z_zone.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/SfxEmitters.h"
 #include "game/PlayUISound.h"
 #include "game/ActorMovement.h"
@@ -66,7 +66,6 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/SparkParticles.h"
 #include "game/InitRumbleChannelPattern.h"
-#include "game/ArcSinPoly.h"
 #include "game/IndexedElementArray.h"
 #include "game/ThrowResult.h"
 #include "game/ShapeSkinning.h"

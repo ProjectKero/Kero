@@ -4,7 +4,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/ActorTreeOps.h"
 #include "game/GimmickNatives.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/CurveKey.h"
 #include "game/CurveChannel.h"
 #include "game/CurveTracks.h"

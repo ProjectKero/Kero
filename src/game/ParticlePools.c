@@ -15,7 +15,7 @@
 #include "game/FloatSplitUtil.h"
 #include "game/HsvConversion.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include <dolphin/gx.h>
 #include "game/AlignedMtx44.h"
 #include "game/BuildNodeLocalToWorldMtx.h"

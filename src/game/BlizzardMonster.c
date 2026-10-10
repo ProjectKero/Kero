@@ -19,7 +19,7 @@
 #include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/Scene.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/SfxEmitters.h"
 #include "game/ActorMovement.h"
 #include "game/SceneCamera.h"

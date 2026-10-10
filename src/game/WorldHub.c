@@ -25,7 +25,7 @@
 #include "game/ActorTreeOps.h"
 #include "game/GroundHeightProbes.h"
 #include "game/SceneLight.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/CatmullRomSpline.h"
 #include "game/ClearDepthSortedDrawList.h"

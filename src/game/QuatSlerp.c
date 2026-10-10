@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/QuatSlerp.h"
 #include "game/SharedConstants.h"
 #include "game/Mtx44Identity.h"

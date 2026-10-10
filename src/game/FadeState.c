@@ -11,7 +11,7 @@
 #include "game/Mtx44Identity.h"
 #include "game/AlignedMtx44.h"
 #include "game/FastSqrt.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/MtxRowConcat.h"
 #include "game/CameraMatrices.h"
 #include "game/InitDrawItemRecord.h"

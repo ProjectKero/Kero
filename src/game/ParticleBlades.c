@@ -25,7 +25,7 @@
 #include "game/ModelNodeDraw.h"
 #include "game/TransposeMtx44InPlace.h"
 #include "game/ParticleTask.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/game.h"
 #include "game/main.h"
 #include "game/Cloud.h"

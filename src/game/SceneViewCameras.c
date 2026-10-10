@@ -30,7 +30,7 @@
 #define ASM
 #endif
 #include "game/MotionSweep.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/AlignedQuaternion.h"
 #include "game/NormalizeVec2InPlace.h"
 #include "game/QuatSlerp.h"

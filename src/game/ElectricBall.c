@@ -25,7 +25,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/ElectricBallExtraData.h"
 #include "game/ActorTreeOps.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/GameState.h"
 #include "game/NowLoadingState.h"

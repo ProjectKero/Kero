@@ -13,7 +13,7 @@
 #include "game/Vec3Math.h"
 #include "game/fabsf.h"
 #include <dolphin/mtx.h>
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/Scene.h"
 #include "game/SceneViewCameras.h"
 #include "game/JitteredWaves.h"

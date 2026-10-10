@@ -16,7 +16,7 @@
 #include "game/Mtx44Identity.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/MathConstants.h"
 #include <float.h>
 

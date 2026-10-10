@@ -40,7 +40,7 @@
 #include "game/FadeState.h"
 #include "game/Color4f.h"
 #include "game/TextWindow.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/Movie.h"
 #include "game/SetupHelpPopupWidget.h"

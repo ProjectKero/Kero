@@ -19,7 +19,7 @@
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 #include "game/PsVec.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/TransformPoints.h"
 #include "game/TransposeMtx44InPlace.h"
 #include "game/ParticleTexCoords.h"

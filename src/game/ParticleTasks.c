@@ -21,7 +21,7 @@
 #include "game/TexObjCache.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/RotatePoint.h"
-#include "game/SinCosPoly.h"
+#include "game/TrigPoly.h"
 #include "game/fabsf.h"
 
 
