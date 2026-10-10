@@ -48,10 +48,16 @@ static BOOL IsAboveRingTop(BubbleTowerExtraData *extra, Actor *player);
 
 /* How far apart a and b are on the ground, squared. */
 static inline f32 GroundDistanceSquared(Vec *a, Vec *b) {
-    f32 dx = a->x - b->x;
-    f32 dz = a->z - b->z;
+    f32 dz;
+    f32 dx;
 
-    return dz * dz + dx * dx;
+    dx = a->x;
+    dx -= b->x;
+    dz = a->z;
+    dz -= b->z;
+    dx *= dx;
+    dx += dz * dz;
+    return dx;
 }
 
 /**
@@ -623,7 +629,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
- * @note Match: 85.82% (fuzzy)
+ * @note Match: 87.04% (fuzzy)
  *
  * Hit handler of the actors that make up an orbit ring (code 0x24, see
  * BubbleTowerExtraData.h): `target` is the hub, a ring member or the top
@@ -649,7 +655,7 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
     s32 hit;
     RenderSlotExtraData *moverExtra = mover->extraData;
     Actor *center;
-    Vec point;
+    f32 point[3]; /* an array, not a Vec: retail keeps it in its stack slot */
     s32 i;
 
     if (moverExtra->flags & 0x80) {
@@ -675,12 +681,12 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
         }
         if (eligible) {
             center = ring->center;
-            point.y = 3.8f + center->pos.y;
-            point.z = center->pos.z;
-            point.x = center->pos.x;
-            if (mover->pos.y <= point.y) {
+            point[0] = center->pos.x;
+            point[1] = 3.8f + center->pos.y;
+            point[2] = center->pos.z;
+            if (mover->pos.y <= point[1]) {
                 hit = 0;
-            } else if (GroundDistanceSquared(&point, &mover->pos) < 14.244585f) {
+            } else if (GroundDistanceSquared((Vec *) point, &mover->pos) < 14.244585f) {
                 if (GroundDistanceSquared(&ring->hub->pos, &mover->pos) < 3.61f) {
                     hit = 1;
                 } else {
