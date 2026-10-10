@@ -14,6 +14,7 @@
 /**
  * @note Address: 0x8013B860
  * @note Size: 0x108
+ * @note Match: 99.47% (fuzzy)
  *
  * Heap-copies `data`, takes the table's next node and builds its skeleton
  * from the copy with BuildAnimSkeleton; if that succeeds, links the node
@@ -29,6 +30,7 @@ AnimSkeleton *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const cha
     RenderSlotKeyNode *node;
     void *result;
     s32 hash;
+    s32 bucket;
     u32 count;
 
     if (copy != NULL) {
@@ -42,8 +44,11 @@ AnimSkeleton *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const cha
         node->data = result;
         if (result != NULL) {
             hash = RENDER_SLOT_KEY_HASH(key);
+            // As in InsertRenderSlotKeyRecordFast: the bucket is computed
+            // before the type store.
+            bucket = ((u32) hash >> 3) & 0xF;
             node->type = 2;
-            node->bucketIndex = (u8) (((u32) hash >> 3) & 0xF);
+            node->bucketIndex = (u8) bucket;
             node->key = key;
 
             node->next = table->recordBuckets[node->bucketIndex];
