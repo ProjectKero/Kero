@@ -88,10 +88,9 @@ def lookup_ninja_build(root: str, src_rel_path: str):
     # "  key = value" line) lives on exactly one line, which makes the
     # rest of this trivial to parse without a real ninja parser.
     joined = re.sub(r" \$\n[ \t]*", " ", raw)
-    needle = src_rel_path.replace("/", "\\")
     lines = joined.split("\n")
     for i, line in enumerate(lines):
-        if line.startswith("build ") and ": mwcc" in line and (needle in line or src_rel_path in line):
+        if line.startswith("build ") and ": mwcc" in line and src_rel_path in line:
             fields = {}
             j = i + 1
             while j < len(lines) and lines[j].startswith("  "):

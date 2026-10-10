@@ -51,7 +51,7 @@ def ninja(*targets, jobs):
 def link_edge_inputs():
     """The explicit inputs of build_nm.ninja's main.elf link edge."""
     lines = open('build_nm.ninja', encoding='utf-8').read().split('\n')
-    start = next(i for i, l in enumerate(lines) if l.startswith('build build_nm\\GKREB2\\main.elf'))
+    start = next(i for i, l in enumerate(lines) if l.startswith('build build_nm/GKREB2/main.elf'))
     words = []
     for line in lines[start:]:
         words += line.replace('$', ' ').split()

@@ -211,10 +211,9 @@ class Writer(object):
 def serialize_path(input: Optional[NinjaPath]) -> str:
     if not input:
         return ""
-    if isinstance(input, Path):
-        return str(input).replace("/", os.sep)
-    else:
-        return str(input)
+    # Forward slashes on every host: Windows tools and ninja accept them, and
+    # one spelling keeps build.ninja greppable the same way everywhere.
+    return str(input).replace("\\", "/")
 
 
 def serialize_paths(input: Optional[NinjaPathOrPaths]) -> List[str]:
