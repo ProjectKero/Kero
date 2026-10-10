@@ -3530,7 +3530,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
 /**
  * @note Address: 0x80018EF0
  * @note Size: 0x2E4
- * @note Match: 97.16% (fuzzy)
+ * @note Match: 98.62% (fuzzy)
  *
  * The ball's state while it rolls along a surface that carries a texture
  * animation. On entry (flag 0x800) it settles onto the node it touches,
@@ -3603,7 +3603,11 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
         marker->speed = 0.0f;
         record->unkF8 = marker->anchor;
         record->poseRepeats = 0;
-        record->unk45 = record->preset->unk25 + ((MTRandomSmall() & 1) - 1);
+        {
+            s32 jitter = (MTRandomSmall() & 1) - 1;
+
+            record->unk45 = jitter + record->preset->unk25;
+        }
         record->prevPos = arg0->pos;
 
         if (SimulateProjectileLanding(marker, &marker->landing, 1) != 0) {
