@@ -434,7 +434,7 @@ s32 OnBubbleGhostPartnerEffectFaded(MotionFade *fade) {
 /**
  * @note Address: 0x8005FCD8
  * @note Size: 0x6D0
- * @note Match: 98.31% (fuzzy)
+ * @note Match: 98.55% (fuzzy)
  *
  * Tick of a Bubble Ghost (actor code 0x20, Bottle Cap #32), one of a pair (InitBubbleGhost): it turns to
  * face the camera on the ground plane, then runs its state (extra data +0x26).
@@ -467,7 +467,7 @@ void TickBubbleGhost(Scene *scene, Actor *actor) {
     case 0:
         extra->timer += scene->frameDt;
         player = g_levelData->player;
-        if (IsPlayerInGadgetRange(player, actor)) {
+        if (player != NULL && IsPlayerInGadgetRange(player, actor)) {
             extra->carried = player;
             extra->timer = 0.0f;
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[0].ids, g_timedEventLogSet.logs[0].values, &g_timedEventLogSet.counts[1]);
