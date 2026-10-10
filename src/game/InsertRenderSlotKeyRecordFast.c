@@ -12,6 +12,7 @@
 /**
  * @note Address: 0x8013B968
  * @note Size: 0x114
+ * @note Match: 99.86% (fuzzy)
  *
  * Takes the table's next node, parses `data` into its bounds with
  * ParseResourceBlobAndComputeBounds and, if that succeeds, links it into
@@ -25,6 +26,7 @@ ParsedBlobHeader *InsertRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const
     RenderSlotKeyNode *node;
     void *result;
     s32 hash;
+    s32 bucket;
     u32 count;
 
     count = table->count;
@@ -35,8 +37,11 @@ ParsedBlobHeader *InsertRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const
     node->data = result;
     if (node->data != NULL) {
         hash = RENDER_SLOT_KEY_HASH(key);
+        // The bucket is computed before the type store; the later lookups
+        // re-read node->bucketIndex, as retail does.
+        bucket = ((u32) hash >> 3) & 0xF;
         node->type = 1;
-        node->bucketIndex = (u8) (((u32) hash >> 3) & 0xF);
+        node->bucketIndex = (u8) bucket;
         node->key = key;
 
         node->next = table->linkBuckets[node->bucketIndex];
