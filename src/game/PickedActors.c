@@ -428,7 +428,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
 /**
  * @note Address: 0x80085D84
  * @note Size: 0x29C
- * @note Match: 99.46% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Per-frame update of a spiderweb: while pressing, the frog sinks along a
  * cosine until the press time is up, then the web rebounds
@@ -437,6 +437,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * moves them onto their candidate positions when it ends.
  */
 void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
+    Actor *holder;
     SpiderwebExtraData *web = actor->extraData;
     s32 i;
 
@@ -444,8 +445,7 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
     case SPIDERWEB_IDLE:
         break;
     case SPIDERWEB_PRESSING: {
-        Actor *holder = web->holder;
-
+        holder = web->holder;
         web->timer = web->timer + scene->frameDt;
         if (web->timer >= 0.8f) {
             web->timer = 0.0f;
