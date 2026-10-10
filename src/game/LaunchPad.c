@@ -106,18 +106,16 @@ Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch) {
  * @note Size: 0x68
  * @note Match: 100.00% (fuzzy)
  *
- * Blends `a`'s own extraData substruct's own +0x70/+0x78 paired-float
- * fields with `a`'s own +0x38/+0x40 fields, scaled by `c` and added
- * (`entry->0x70 * c + a->0x38`, `entry->0x78 * c + a->0x40`, paired-
- * single throughout), storing the results into `b`'s own extraData
- * substruct's own +0x20/+0x28 fields. Also stores `b` (the raw int
- * value) at `a`'s own extraData `+ idx*4 + 0x20`, and copies a halfword
- * from `b`'s own extraData+0x1c into `a`'s own extraData
- * `+ idx*2 + 0x4c` (idx is a running signed-byte counter at `a`'s own
- * extraData+0x64, incremented at the end). Confirmed via ground-truth
- * disasm. Was previously unclaimed, address-contiguous right after
- * this file's own function; confirmed 1 real caller (game/
- * KeroNatives_8002C040.c's OpAddLaunchPadPart). Real
+ * Blends `a`'s own extraData substruct's own +0x70/+0x78 paired-float fields
+ * with `a`'s own +0x38/+0x40 fields, scaled by `c` and added (`entry->0x70 *
+ * c + a->0x38`, `entry->0x78 * c + a->0x40`, paired- single throughout),
+ * storing the results into `b`'s own extraData substruct's own +0x20/+0x28
+ * fields. Also stores `b` (the raw int value) at `a`'s own extraData `+ idx*4
+ * + 0x20`, and copies a halfword from `b`'s own extraData+0x1c into `a`'s own
+ * extraData `+ idx*2 + 0x4c` (idx is a running signed-byte counter at `a`'s
+ * own extraData+0x64, incremented at the end). Was previously unclaimed,
+ * address-contiguous right after this file's own function; confirmed 1 real
+ * caller (game/ KeroNatives_8002C040.c's OpAddLaunchPadPart). Real
  * struct/field names unconfirmed - kept as raw offsets.
  *
  * NonMatching: the scheduler swaps two of the paired-single loads (f2 and f0)

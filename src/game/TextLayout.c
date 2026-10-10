@@ -63,15 +63,14 @@ s32 LayoutText(const char *text, GlyphMetric *glyphs, DrawGlyphParams *outParams
  * @note Size: 0x8C
  * @note Match: 100.00% (fuzzy)
  *
- * A width-only sibling of LayoutTextLine: walks a NUL-terminated
- * string, summing each printable character's own glyph-table advance byte
- * (same printable-ASCII/extended-Latin-1 range check and
- * glyphTable/base/stride shape as LayoutTextLine, but skips glyphs whose
- * advance byte is exactly 0). Returns 0 immediately if there is no active
- * font atlas. signature/return-as-pixel-width usage already confirmed
- * via DrawPicwickFrogsTab's own real caller
- * (`ComputeTextLineWidth(namePtr) + 0x55`, positioning a bio string after a
- * name's own measured width). Real function name unconfirmed.
+ * A width-only sibling of LayoutTextLine: walks a NUL-terminated string,
+ * summing each printable character's own glyph-table advance byte (same
+ * printable-ASCII/extended-Latin-1 range check and glyphTable/base/stride
+ * shape as LayoutTextLine, but skips glyphs whose advance byte is exactly 0).
+ * Returns 0 immediately if there is no active font atlas.
+ * signature/return-as-pixel-width usage already confirmed via
+ * DrawPicwickFrogsTab's own real caller (`ComputeTextLineWidth(namePtr) +
+ * 0x55`, positioning a bio string after a name's own measured width).
  */
 s32 ComputeTextLineWidth(const char *str) {
     FontAtlasContext *atlas = g_activeFontAtlas;

@@ -237,16 +237,14 @@ void TickBomb(Scene *scene, Actor *actor) {
  * @note Size: 0x8C
  * @note Match: 100% (fuzzy)
  *
- * `ctx` is a real `Actor *` (game/Actor.h). Plausible counterpart to
- * EatFly (EatFly): same extra-data
- * sub-struct, same g_scene->{0x44,0x48} access shape, and the same
- * StartKeroEvent(g_scene->0x44, ctx->unk18, ctx, N) dispatch (N=1 here vs
- * Finish's N=2), suggesting a Start/Finish event pair. Field offsets touched
- * here (0x1C/0x20/0x22/0x24/0x2C) do not overlap with the ones Finish touches
- * (0x26/0x28/0x40), consistent with a constructor initializing state a
- * destructor doesn't need to clear - but this pairing is a plausible
- * hypothesis, not confirmed. Real extra-data struct/field names and
- * GrabFrog/StartKeroEvent's own semantics are still unconfirmed.
+ * `ctx` is a real `Actor *` (game/Actor.h). Plausible counterpart to EatFly
+ * (EatFly): same extra-data sub-struct, same g_scene->{0x44,0x48} access
+ * shape, and the same StartKeroEvent(g_scene->0x44, ctx->unk18, ctx, N)
+ * dispatch (N=1 here vs Finish's N=2), suggesting a Start/Finish event pair.
+ * Field offsets touched here (0x1C/0x20/0x22/0x24/0x2C) do not overlap with
+ * the ones Finish touches (0x26/0x28/0x40), consistent with a constructor
+ * initializing state a destructor doesn't need to clear - but this pairing is
+ * a plausible hypothesis, not confirmed.
  *
  * Sets sub->0x20 = 1, sub->0x24 = 0.0f. If `ctx->flags` bit 0x800000 is set,
  * dispatches via StartKeroEvent and stores its result into sub->0x2C. Always

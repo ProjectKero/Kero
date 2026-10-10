@@ -16,7 +16,7 @@
  * In-place sibling of game/MtxTranspose44.c (TransposeMtx44) - the exact same
  * paired-single 4x4 transpose shuffle, just with a single `mtx` argument used
  * as both the read source and write destination instead of separate
- * `dst`/`src`. Real name unconfirmed.
+ * `dst`/`src`.
  *
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C).

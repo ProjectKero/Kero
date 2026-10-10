@@ -362,9 +362,7 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds) {
  * render-slot handles from `handles` (their shape indices, +0x14) into its
  * extra data as texture ids (+0x30, +0x32, +0x34), plus a random 0 to 2 at
  * +0x38; the actor takes the first handle's shape index as its own +0x14.
- * Plays sound 0x163 at the owner's position and returns the actor. Real
- * struct names past the offsets used here are unconfirmed - kept as raw
- * offset casts.
+ * Plays sound 0x163 at the owner's position and returns the actor.
  */
 Actor *SpawnUnused0FWithTextures(Actor *owner, s32 *handles) {
     Actor **table;

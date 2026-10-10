@@ -659,12 +659,11 @@ BOOL RefreshDrawItemListField0x18(Actor *a, void *item) {
  * @note Match: 97.66% (fuzzy)
  *
  * Draw callback of a node whose extra data holds two spin angles (+0x1C,
- * +0x20) and a draw counter (+0x25, cleared here). Sets the node's scale
- * and then draws its shape twice per pass, over two passes: first turned by
- * the first angle, then turned by the second and shrunk in X and Y. The first
+ * +0x20) and a draw counter (+0x25, cleared here). Sets the node's scale and
+ * then draws its shape twice per pass, over two passes: first turned by the
+ * first angle, then turned by the second and shrunk in X and Y. The first
  * pass culls back faces and writes depth; the second culls the other side and
- * leaves depth alone. Real struct names are unconfirmed - kept as raw
- * offsets.
+ * leaves depth alone.
  *
  * NonMatching: scheduling only - retail loads the cull-mode option id (0x16)
  * before choosing the mode value.

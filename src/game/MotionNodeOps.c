@@ -77,25 +77,23 @@ typedef struct fn_80032D40_Sub {
  * (`entryIndex` at ctx+0x40, distinct from StepTextureKeyframeMotion's own `index` at
  * ctx+0x26) through the cumulative-duration table AppendColorKeyframe builds.
  *
- * Unless a "paused" flag (ctx+0x46 bit 0) is set, accumulates `farg0`
- * into the shared `timer`, then advances `entryIndex` while `timer`
- * exceeds `thresholds1[entryIndex]` (AppendColorKeyframe's own alias for
- * `thresholds[entryIndex + 1]`): once the last entry is passed, either
- * wraps back to entry 0 (ctx+0x46 bit 1 set - "loop" mode) or marks
- * itself paused and resets `timer`/`entryIndex`/`thresholds[0]` through a
- * fresh `arg0->extraData` pointer dereference (`arg0` is a real
- * `Actor *`; the same extra-data object this function's own `arg1`
- * already is, seen from its caller - retail re-derives it here instead
- * of reusing the parameter). A trailing
- * sanity check snaps `entryIndex` back to 0 if `thresholds[entryIndex]`
- * ever exceeds `timer`. Always finishes by computing a 0-1 interpolation
- * fraction for the current entry - `timer / thresholds[1]` for entry 0
- * (implicitly starting from 0), or `(timer - thresholds[entryIndex]) /
- * (thresholds[entryIndex+1] - thresholds[entryIndex])` otherwise -
- * written back into `thresholds[0]` itself as a write-only scratch
- * output slot, then clears a separate `entryChanged` flag at ctx+0x44.
- * Real struct/field names, function name, and the opcode this belongs to
- * are unconfirmed.
+ * Unless a "paused" flag (ctx+0x46 bit 0) is set, accumulates `farg0` into
+ * the shared `timer`, then advances `entryIndex` while `timer` exceeds
+ * `thresholds1[entryIndex]` (AppendColorKeyframe's own alias for
+ * `thresholds[entryIndex + 1]`): once the last entry is passed, either wraps
+ * back to entry 0 (ctx+0x46 bit 1 set - "loop" mode) or marks itself paused
+ * and resets `timer`/`entryIndex`/`thresholds[0]` through a fresh
+ * `arg0->extraData` pointer dereference (`arg0` is a real `Actor *`; the same
+ * extra-data object this function's own `arg1` already is, seen from its
+ * caller - retail re-derives it here instead of reusing the parameter). A
+ * trailing sanity check snaps `entryIndex` back to 0 if
+ * `thresholds[entryIndex]` ever exceeds `timer`. Always finishes by computing
+ * a 0-1 interpolation fraction for the current entry - `timer /
+ * thresholds[1]` for entry 0 (implicitly starting from 0), or `(timer -
+ * thresholds[entryIndex]) / (thresholds[entryIndex+1] -
+ * thresholds[entryIndex])` otherwise - written back into `thresholds[0]`
+ * itself as a write-only scratch output slot, then clears a separate
+ * `entryChanged` flag at ctx+0x44.
  */
 typedef struct EntryWalkTimer {
     f32 timer;           /* +0x0, same field as StepTextureKeyframeMotion's KeyframeTimer.timer */
@@ -316,13 +314,11 @@ u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primiti
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Converts `degrees` to radians (`degrees * pi / 180`, using the two
- * separate pooled float constants rather than a pre-multiplied
- * `0.017453292f` - same raw computation shape as the many
- * SetActorSubStateAnglesAt0xNN.c siblings, just without a pre-folded
- * constant), clears the actor's own extra-data +0x10 (u16) and +0x12
- * (u8) fields, and stores the radians result at +0x14. Real field
- * names/meaning beyond the offsets unconfirmed.
+ * Converts `degrees` to radians (`degrees * pi / 180`, using the two separate
+ * pooled float constants rather than a pre-multiplied `0.017453292f` - same
+ * raw computation shape as the many SetActorSubStateAnglesAt0xNN.c siblings,
+ * just without a pre-folded constant), clears the actor's own extra-data
+ * +0x10 (u16) and +0x12 (u8) fields, and stores the radians result at +0x14.
  */
 void SetYawSpinRate(Actor *actor, f32 degrees) {
     f32 radians = 3.1415927f * degrees / 180.0f;

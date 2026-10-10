@@ -77,15 +77,14 @@ static inline void SpawnGrassBurst(Actor *target, s32 value) {
  * @note Size: 0x140
  * @note Match: 100% (fuzzy)
  *
- * Calls InitCtxSubtypeAndAllocExtraData(arg1, ACTOR_CODE_SNAKE), then initializes arg1's own +0x74 substruct:
- * clears +0x1C, caches arg0/arg2/farg0/farg1 into +0x24/+0x2C/+0x34/+0x38,
- * sets fixed +0x3C/+0x40 constants (3.0f/-1.0f), copies 3 f32 fields from
- * arg0 (+0x38/+0x3C/+0x40 -> +0x44/+0x48/+0x4C), and sets +0x50 to
- * `10.0f*MTRandomFloat+2.0f`. ORs flag bits into both arg0's and arg1's own
- * +0x10 flags words, then selects a fixed ARGB color constant for +0x30 based
- * on arg0's own +0x74 substruct's own +0x78 u16 field (11/12/15, else a
- * default). Returns arg1. Real struct/field names and function name
- * unconfirmed.
+ * Calls InitCtxSubtypeAndAllocExtraData(arg1, ACTOR_CODE_SNAKE), then
+ * initializes arg1's own +0x74 substruct: clears +0x1C, caches
+ * arg0/arg2/farg0/farg1 into +0x24/+0x2C/+0x34/+0x38, sets fixed +0x3C/+0x40
+ * constants (3.0f/-1.0f), copies 3 f32 fields from arg0 (+0x38/+0x3C/+0x40 ->
+ * +0x44/+0x48/+0x4C), and sets +0x50 to `10.0f*MTRandomFloat+2.0f`. ORs flag
+ * bits into both arg0's and arg1's own +0x10 flags words, then selects a
+ * fixed ARGB color constant for +0x30 based on arg0's own +0x74 substruct's
+ * own +0x78 u16 field (11/12/15, else a default). Returns arg1.
  */
 void *InitSnake(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
     SnakeExtraData *sub;

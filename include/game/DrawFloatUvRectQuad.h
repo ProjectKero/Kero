@@ -6,7 +6,7 @@
 /* A 0x18-byte-stride quad record: f32 screen-space corners (x0,y0)-(x1,y1)
  * plus s16 texture UV corners (u0,v0)-(u1,v1) - the widget/UI system's own
  * float-precision sibling of game/DrawQuad.h's TexturedRect (which is all
- * s16, including position). Real name unconfirmed.
+ * s16, including position).
  *
  * The trailing 8 bytes are the UV corners. DrawChampionOverlay also copies them
  * as two whole words (sometimes through float registers) and adjusts the v

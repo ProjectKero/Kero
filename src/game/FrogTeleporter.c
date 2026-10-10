@@ -454,15 +454,13 @@ void SetFrogTeleporterLaunch(Actor *actor, f32 speed, f32 angle) {
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Named the pooled float constant (0.017453292f, pi/180) instead
- * of a bare 0.017453292f literal, closing the old anonymous-vs-named
- * relocation gap. Writes ctx's own extra-data buffer at +0x6C/+0x70/+0x74:
- * pitch (degrees->radians), a value stored verbatim, and yaw
- * (degrees->radians). Called from
- * ForwardIntThreeFloats1's OpSetFrogTeleporterLaunchSpread, one of 4
- * byte-identical-shape target functions (see SetTinyTeeLaunchSpread,
- * SetSmushySpread, SetBlizzardMonsterLaunchSpread
- * for the others). Real struct/field names unconfirmed.
+ * Named the pooled float constant (0.017453292f, pi/180) instead of a bare
+ * 0.017453292f literal, closing the old anonymous-vs-named relocation gap.
+ * Writes ctx's own extra-data buffer at +0x6C/+0x70/+0x74: pitch
+ * (degrees->radians), a value stored verbatim, and yaw (degrees->radians).
+ * Called from ForwardIntThreeFloats1's OpSetFrogTeleporterLaunchSpread, one
+ * of 4 byte-identical-shape target functions (see SetTinyTeeLaunchSpread,
+ * SetSmushySpread, SetBlizzardMonsterLaunchSpread for the others).
  */
 void SetFrogTeleporterLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     FrogTeleporterExtraData *sub = ctx->extraData;

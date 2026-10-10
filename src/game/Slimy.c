@@ -972,8 +972,8 @@ void AnimateSlimyToFirstPose(Actor *actor) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Reads the actor's own extra-data +0x1C byte and returns 1 if it is
- * >= 7, else 0. Real field meaning unconfirmed.
+ * Reads the actor's own extra-data +0x1C byte and returns 1 if it is >= 7,
+ * else 0.
  */
 s32 IsSlimyInSecondPose(void *actor) {
     SlimyExtraData *extraData = ((Actor *) actor)->extraData;

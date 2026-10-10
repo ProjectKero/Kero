@@ -10,22 +10,19 @@
  * @note Size: 0xD4
  * @note Match: 100.00% (fuzzy)
  *
- * The fixed-size actor pool's own raw slot allocator - what
- * ActorTree's `AllocActor` calls (via g_scene+0x48) to get
- * a fresh, zeroed `Actor` (game/Actor.h, 0x80 bytes) slot. `pool` layout:
- * +0x4 = capacity, +0x8 = high-water mark (slots ever bump-allocated),
- * +0xC = free-list head (freed slots relink via their OWN
- * `Actor.freeListNext` at +0x1C, a different field from
- * `Actor.poolBackLink` at +0xC below), slots start at `pool+0x10` with
- * stride 0x80. Tries the free list first; only bump-allocates a
- * brand-new slot (advancing the high-water mark) once the free list is
- * empty, and only up to `capacity`. On success, zeroes the whole slot
- * then sets: `subtype` to a 0xFF sentinel (the same byte `AllocActor`
- * later clears to 0 for types 5/6/8 - types that DON'T reach that code
- * leave this raw 0xFF sentinel in place), a default IDENTITY 3x3 `rot`
- * matrix, a default (1,1,1)
- * `scaleX/Y/Z`, and `poolBackLink` = `pool` itself. Confirmed via
- * ground-truth disasm.
+ * The fixed-size actor pool's own raw slot allocator - what ActorTree's
+ * `AllocActor` calls (via g_scene+0x48) to get a fresh, zeroed `Actor`
+ * (game/Actor.h, 0x80 bytes) slot. `pool` layout: +0x4 = capacity, +0x8 =
+ * high-water mark (slots ever bump-allocated), +0xC = free-list head (freed
+ * slots relink via their OWN `Actor.freeListNext` at +0x1C, a different field
+ * from `Actor.poolBackLink` at +0xC below), slots start at `pool+0x10` with
+ * stride 0x80. Tries the free list first; only bump-allocates a brand-new
+ * slot (advancing the high-water mark) once the free list is empty, and only
+ * up to `capacity`. On success, zeroes the whole slot then sets: `subtype` to
+ * a 0xFF sentinel (the same byte `AllocActor` later clears to 0 for types
+ * 5/6/8 - types that DON'T reach that code leave this raw 0xFF sentinel in
+ * place), a default IDENTITY 3x3 `rot` matrix, a default (1,1,1)
+ * `scaleX/Y/Z`, and `poolBackLink` = `pool` itself.
  */
 Actor *AllocActorSlot(ActorPool *pool) {
     Actor *slot = NULL;

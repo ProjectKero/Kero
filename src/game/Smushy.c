@@ -331,7 +331,7 @@ s32 PauseEmitterTasks(void *ctx) {
  *
  * Sums how many particles the owner's child's first two tasks (the shadow's
  * two particleTasks) still have live. Returns 1 if there is no child or the
- * total is 0, else 0. No caller found yet.
+ * total is 0, else 0.
  */
 s32 AreEmitterTasksIdle(void *arg0) {
     Actor *emitter = ((Actor *) arg0)->child;

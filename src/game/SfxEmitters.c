@@ -88,16 +88,15 @@ void PlaySfxAtPositionB(s32 fxId, Vec *pos, f32 maxDistance) {
  * `maxDistance` comes before `unused` because retail's callers load the
  * float before the int argument; the registers are the same either way.
  *
- * `extraFloat` is a real, deliberately-loaded argument at every real
- * `bl` call site to this function (ground-truth disasm: `lfs f1,
+ * `extraFloat` is a real, deliberately-loaded argument at every real `bl`
+ * call site to this function (ground-truth disasm: `lfs f1,
  * <sda2-offset>(r2)` immediately before the `bl`, never garbage) - this
- * function's own compiled body has zero floating-point instructions
- * because f1 simply survives untouched across the tail call, not
- * because the value is discarded. It threads unchanged through
- * PlaySfxAtPosition/sndAddEmitter down to AddEmitter's own
- * first float parameter (confirmed via that function's own prologue:
- * `fmr f30,f1`, stored to +0x2C of the record it builds). Its exact
- * semantic purpose is unconfirmed.
+ * function's own compiled body has zero floating-point instructions because
+ * f1 simply survives untouched across the tail call, not because the value is
+ * discarded. It threads unchanged through PlaySfxAtPosition/sndAddEmitter
+ * down to AddEmitter's own first float parameter (confirmed via that
+ * function's own prologue: `fmr f30,f1`, stored to +0x2C of the record it
+ * builds).
  */
 void PlaySfxAtPositionA(s32 fxId, Vec *pos, f32 maxDistance, s32 unused) {
     PlaySfxAtPosition(fxId, pos, 0x7F, maxDistance);
@@ -198,14 +197,12 @@ Actor *SpawnPositionedSfxEmitterActor(s32 fxid, s32 parent, f32 x, f32 y, f32 z,
  * @note Size: 0xF0
  * @note Match: 100% (fuzzy)
  *
- * Spawns a sound-emitter actor for `parent` that plays sound effect `fxid` from a
- * position: the parent's plus the new actor's own, or just the new actor's
- * when it has no parent. Its extra data keeps 100 times `range` as an
- * integer (+0x0), the volume (+0x60) and `tag` (+0x5E), and holds the
- * emitter and its parameter block (+0x4, +0x54) that AddEmitterWithParams
- * fills. Returns the actor, or NULL when none could be allocated. Real
- * struct names past the offsets used here are unconfirmed - kept as raw
- * offset casts.
+ * Spawns a sound-emitter actor for `parent` that plays sound effect `fxid`
+ * from a position: the parent's plus the new actor's own, or just the new
+ * actor's when it has no parent. Its extra data keeps 100 times `range` as an
+ * integer (+0x0), the volume (+0x60) and `tag` (+0x5E), and holds the emitter
+ * and its parameter block (+0x4, +0x54) that AddEmitterWithParams fills.
+ * Returns the actor, or NULL when none could be allocated.
  */
 Actor *SpawnSfxActor(s32 fxid, Actor *parent, f32 range, s32 maxVol, s32 tag) {
     Actor *temp = AllocActor(ACTOR_TYPE_SOUND_EMITTER, (u32) parent, -1);

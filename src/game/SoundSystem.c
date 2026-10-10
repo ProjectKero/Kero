@@ -598,9 +598,7 @@ void ForwardToSndRemoveEmitter(SND_EMITTER *emitter) {
  * Copies 2 Vec3s into local stack buffers with their own Y component negated,
  * then forwards `arg0` unchanged (never touched anywhere in this function's
  * own body - a live-through passthrough) plus those 2 locals, `arg3` masked
- * to a byte, and a literal 0 into the still-unclaimed sndUpdateEmitter. Real
- * struct/field/function names and the Y-negation's real meaning (a
- * coordinate-system flip of some kind) are unconfirmed.
+ * to a byte, and a literal 0 into the still-unclaimed sndUpdateEmitter.
  */
 void UpdateSoundEmitter(void *arg0, f32 *vecA, f32 *vecB, u32 arg3) {
     f32 localA[3];

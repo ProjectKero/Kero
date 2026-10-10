@@ -2546,14 +2546,14 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
  * @note Size: 0x238
  * @note Match: 98.77% (fuzzy)
  *
- * Aims the actor of the level's current player along the sweep's heading: it becomes its
- * third basis row, the first is that crossed with the second and the second
- * the third crossed with the first (both normalized). Places the aim's child
- * actors (with the player's own value unless flag 1 of the level's flags is
- * set), then, by the scene view's camera mode: 1 puts the eye goal on the
- * aim line as far back from the actor as the eye is now, and marks the view
- * (+0x2F1 bit 2); 2 and 3 do the same to the view's second goal, restoring
- * its Y. Real struct names are unconfirmed.
+ * Aims the actor of the level's current player along the sweep's heading: it
+ * becomes its third basis row, the first is that crossed with the second and
+ * the second the third crossed with the first (both normalized). Places the
+ * aim's child actors (with the player's own value unless flag 1 of the
+ * level's flags is set), then, by the scene view's camera mode: 1 puts the
+ * eye goal on the aim line as far back from the actor as the eye is now, and
+ * marks the view (+0x2F1 bit 2); 2 and 3 do the same to the view's second
+ * goal, restoring its Y.
  *
  * NonMatching: register numbering only (retail uses f29-f31 for the cross
  * product temporaries and the eye distance in a different order).
@@ -3894,8 +3894,6 @@ s32 GetStickWorldDirection(Vec *out) {
  * tests (e.g. FrogInFlyReach in Fly.c: FlyDar widens a fly's reach, Fly-Bye
  * turns it off). 4/12 (Jump-Pump, Frocket) also speed the sweep up 1.3 times.
  *
- * Real struct shapes past the fields used are unconfirmed - kept as raw offset
- * casts.
  */
 s32 UseStockedItem(s32 kind) {
     LevelData *level = g_levelData;
@@ -4406,8 +4404,7 @@ void SetActivePlayerField7E(void) {
  * @note Match: 100% (fuzzy)
  *
  * Reads `g_levelData`'s own byte at +0x85f0. Returns 0 if it's exactly 0x1d,
- * 4 if it's exactly 0x1c, otherwise `(byte - 8) / 4` (signed division). Real
- * field name/purpose unconfirmed.
+ * 4 if it's exactly 0x1c, otherwise `(byte - 8) / 4` (signed division).
  */
 s32 GetCoursePlanetIndex(void) {
     s32 byte = g_levelData->courseIndex;

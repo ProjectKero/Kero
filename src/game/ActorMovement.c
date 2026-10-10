@@ -643,12 +643,11 @@ void SetMovementPose(Actor *actor, s32 b) {
  * @note Size: 0x7C
  * @note Match: 100% (fuzzy)
  *
- * `obj = a->0x74`. Sets obj->0x7A to 7, obj->0xC4 to 1.0f, and
- * updates obj's own flags word (obj+0): clears bits 0x60002227, sets
- * bit 0x10000000 always, bit 0x40000000 only if `arg5` is 0, and bit
- * 0x800 always. If `arg4` isn't -1, calls SwitchAnimChannel(a, arg4)
- * and sets obj->0xA0/0xA4/0xA8 all to 0.0f. Real struct/field
- * names beyond the confirmed offsets are unconfirmed.
+ * `obj = a->0x74`. Sets obj->0x7A to 7, obj->0xC4 to 1.0f, and updates obj's
+ * own flags word (obj+0): clears bits 0x60002227, sets bit 0x10000000 always,
+ * bit 0x40000000 only if `arg5` is 0, and bit 0x800 always. If `arg4` isn't
+ * -1, calls SwitchAnimChannel(a, arg4) and sets obj->0xA0/0xA4/0xA8 all to
+ * 0.0f.
  */
 void GrabFrog(Actor *a, s32 arg4, s32 arg5) {
     RenderSlotExtraData *obj = a->extraData;
@@ -719,10 +718,8 @@ void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter
  * extraData+0x110): clears extraData+0x44, sets +0x45 to a random bit, keeps
  * the actor's position at +0xEC and the sweep's direction (`anchor`) at
  * +0xF8, scales the sweep's speed by the float at +8 of `power`, creates the
- * path array on first use, has SimulateProjectileLanding and CollectSweepHits collect the
- * contacts, clears +0x7E, and finally scales the speed by 0.1. Real struct
- * names past the offsets used here are unconfirmed - kept as raw offset
- * casts like ResetWalkerForLaunch.
+ * path array on first use, has SimulateProjectileLanding and CollectSweepHits
+ * collect the contacts, clears +0x7E, and finally scales the speed by 0.1.
  */
 void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
     RenderSlotExtraData *extra = actor->extraData;
@@ -755,14 +752,13 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
  * Resets the walker state at `actor->extraData` for a new launch: clears
  * +0x44, sets +0x45 to the byte at +0x25 of the record at +0x118 plus a
  * random bit, keeps the actor's position at +0xEC and the sub-record's
- * position (+0x24) at +0xF8, then puts the actor's position in the
- * sub-record at +0x110 (+0x18), stores `arg2`/`arg3` in its +0x0/+0xC,
- * clears +0x8C, creates its element array (+0x78) on first use, has it
- * reset by SimulateProjectileLanding (and CollectSweepHits when that succeeds), clears +0x7E,
- * fires event 10 (9 when `flag` is set) on the actor, cancels pending level
- * event 9 and clears bit 0 of g_levelData's flags word (+0x4). Every caller
- * passes 0 for `flag`. Real struct names past the offsets used here are
- * unconfirmed - kept as raw offset casts like SetMovementPose.
+ * position (+0x24) at +0xF8, then puts the actor's position in the sub-record
+ * at +0x110 (+0x18), stores `arg2`/`arg3` in its +0x0/+0xC, clears +0x8C,
+ * creates its element array (+0x78) on first use, has it reset by
+ * SimulateProjectileLanding (and CollectSweepHits when that succeeds), clears
+ * +0x7E, fires event 10 (9 when `flag` is set) on the actor, cancels pending
+ * level event 9 and clears bit 0 of g_levelData's flags word (+0x4). Every
+ * caller passes 0 for `flag`.
  */
 void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
     RenderSlotExtraData *extra = actor->extraData;
@@ -800,13 +796,12 @@ void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
  * Starts a random lob for `actor`: `sweep` becomes the record at
  * extraData+0x110, extraData+0x44/+0x45 are cleared and the actor's position
  * is kept at +0xEC. The sweep's direction (`anchor`) is turned about the Y
- * axis by up to 22.5 degrees either way into extraData+0xF8, its angle is
- * set to a random one between 70 and 80 degrees down and its speed follows
- * from a random range of 1.5 to 2.5 through CalcProjectileSpeed (divisor
- * extraData+0x18). Then, as in ResetWalkerForLaunch, the path array is created on
- * first use, SimulateProjectileLanding and CollectSweepHits collect the contacts and +0x7E is
- * cleared. Real struct names past the offsets used here are unconfirmed -
- * kept as raw offset casts like ResetWalkerForLaunch.
+ * axis by up to 22.5 degrees either way into extraData+0xF8, its angle is set
+ * to a random one between 70 and 80 degrees down and its speed follows from a
+ * random range of 1.5 to 2.5 through CalcProjectileSpeed (divisor
+ * extraData+0x18). Then, as in ResetWalkerForLaunch, the path array is
+ * created on first use, SimulateProjectileLanding and CollectSweepHits
+ * collect the contacts and +0x7E is cleared.
  */
 void StartRandomLob(Actor *actor, MotionSweep *sweep) {
     RenderSlotExtraData *extra = actor->extraData;
@@ -5281,8 +5276,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, Vec *pos, f32 wei
  * when it is closer to `pos` than the current best, a ceiling one when it is
  * within the state's reach (obj+0xF0) or closer too. The winner's normal goes
  * to `outNormal`. Stores the octree's mark in obj+0x114 (0 when a node won),
- * moves pos->y to the best height plus obj+0x9C and returns the winning
- * node. Real struct names are unconfirmed - kept as raw offsets.
+ * moves pos->y to the best height plus obj+0x9C and returns the winning node.
  *
  * The probe's "no surface" result (0) is its own empty case, which gives
  * retail's compare tree.

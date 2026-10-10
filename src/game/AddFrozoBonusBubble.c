@@ -12,10 +12,10 @@
  * @note Size: 0xA0
  * @note Match: 100% (fuzzy)
  *
- * Allocates a coded actor whose extra data (subtype 0x26, state 1)
- * points back at its owner `a`, and records the owner's position plus
- * twice its +0x5C vector at +0x54. Then snaps the owner to the ground and
- * returns the new actor. Field names past the position are unconfirmed.
+ * Allocates a coded actor whose extra data (subtype 0x26, state 1) points
+ * back at its owner `a`, and records the owner's position plus twice its
+ * +0x5C vector at +0x54. Then snaps the owner to the ground and returns the
+ * new actor.
  */
 Actor *SpawnFrozo(Actor *a) {
     Actor *newActor = AllocActor(ACTOR_TYPE_CODED, (u32) a, -1);

@@ -969,7 +969,6 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
  * local origin under `radius + threshold`, AND `posB.y` strictly inside
  * `(extentMin.y, extentMax.y)`.
  *
- * Real struct/field names beyond the confirmed offsets are unconfirmed.
  * The Y bounds of the final containment test are inclusive.
  *
  * NonMatching: retail loads the end point's height before the threshold,

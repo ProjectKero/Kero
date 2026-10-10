@@ -2387,10 +2387,9 @@ s32 PollCardStatusChange(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * SubmitCardUnmountJob(0) if `cardMounted` is set), then a `cardMounted` flag
  * clear/re-arm gated by GetCardWorkerResult, then polls ProbeCardStatus(state,
  * 0) and updates the cached `cardStatus` byte, returning 1 only when the new
- * status is 1 or 2. Function name unconfirmed. The
- * 1/2 range check needs the explicit `case 3: default:` switch arm
- * (not just `case 1: case 2: return 1;` alone) to reproduce retail's real
- * 2-instruction upper-bound check.
+ * status is 1 or 2. The 1/2 range check needs the explicit `case 3: default:`
+ * switch arm (not just `case 1: case 2: return 1;` alone) to reproduce
+ * retail's real 2-instruction upper-bound check.
  */
 s32 ReprobeCardAfterUnmount(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 newState;

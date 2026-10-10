@@ -513,14 +513,13 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
  * @note Size: 0x200
  * @note Match: 93.01% (fuzzy)
  *
- * The draw handler of a particle item that fades out over its last
- * moments: while the item's timer (+0x44) is positive, it takes the elapsed
- * share of the fade, puts an identity matrix at the item's position,
- * switches to the textured blend state and draws two glow layers
- * (DrawRingStrip) whose sizes and tints follow the packed curves in
- * g_fadingParticleCurves. Items with a count in +0x38 go on to DrawParticleChannelQuads. When it
- * changed the render state it puts fog, depth writes, blending and lighting
- * back. Real item struct names are unconfirmed - kept as raw offsets.
+ * The draw handler of a particle item that fades out over its last moments:
+ * while the item's timer (+0x44) is positive, it takes the elapsed share of
+ * the fade, puts an identity matrix at the item's position, switches to the
+ * textured blend state and draws two glow layers (DrawRingStrip) whose sizes
+ * and tints follow the packed curves in g_fadingParticleCurves. Items with a
+ * count in +0x38 go on to DrawParticleChannelQuads. When it changed the
+ * render state it puts fog, depth writes, blending and lighting back.
  *
  * NonMatching: register numbering and scheduling of the curve results (retail
  * keeps them in f30/f31 in a different order and reloads the shared
@@ -697,19 +696,17 @@ s32 PullSparkleGlowParticles(void *unused, void *a, f32 t) {
  * @note Match: 100.00% (fuzzy)
  *
  * Same the level's sparkNode "maybe absent" pointer idiom and same +0x70
- * sub-object as StartSparkleGlow. If present, copies `pos`'s own 3
- * leading words into the sub-object's +0x88/+0x8C/+0x90 fields, stores
- * `farg0` and 2 pooled float constants into its own
- * +0x44/+0x48/+0x4C/+0x68/+0x70 fields, and clears bit 0x4 of its own
- * +0x18 flags field - same as StartSparkleGlow so far. Then branches on
- * `actor`: if non-NULL, stores a 3rd pooled float constant into +0x50
- * and `actor` itself into +0xA0 (same tail as StartSparkleGlow, but `actor`
- * is optional here); if NULL, instead stores a different pooled float
- * constant into +0x50, stores a 4th pooled float constant (as a raw
- * float, not a pointer) into +0xA0, and subtracts a 5th pooled float
- * constant from the sub-object's own +0x8C field in place. Always
- * returns 1 once the sub-object is found, 0 otherwise. Real struct/
- * field names and function name unconfirmed.
+ * sub-object as StartSparkleGlow. If present, copies `pos`'s own 3 leading
+ * words into the sub-object's +0x88/+0x8C/+0x90 fields, stores `farg0` and 2
+ * pooled float constants into its own +0x44/+0x48/+0x4C/+0x68/+0x70 fields,
+ * and clears bit 0x4 of its own +0x18 flags field - same as StartSparkleGlow
+ * so far. Then branches on `actor`: if non-NULL, stores a 3rd pooled float
+ * constant into +0x50 and `actor` itself into +0xA0 (same tail as
+ * StartSparkleGlow, but `actor` is optional here); if NULL, instead stores a
+ * different pooled float constant into +0x50, stores a 4th pooled float
+ * constant (as a raw float, not a pointer) into +0xA0, and subtracts a 5th
+ * pooled float constant from the sub-object's own +0x8C field in place.
+ * Always returns 1 once the sub-object is found, 0 otherwise.
  */
 s32 StartSparkleGlowAt(void *pos, void *actor, f32 farg0) {
     Actor *outer = g_levelData->sparkNode;
@@ -797,17 +794,15 @@ void StopSparkleGlow(void) {
  * @note Match: 100.00% (fuzzy)
  *
  * Same the level's sparkNode "maybe absent" pointer idiom as the
- * StopSparkleBurst/StartSparkleBurst/StopSparkleGlow/IsSparkleGlowActive cluster
- * (StartSparkleBurst, StopSparkleGlow), reading its sub-object from
+ * StopSparkleBurst/StartSparkleBurst/StopSparkleGlow/IsSparkleGlowActive
+ * cluster (StartSparkleBurst, StopSparkleGlow), reading its sub-object from
  * +0x70 (same sub-object StopSparkleGlow operates on). If present, copies
- * `actor`'s own 3 leading words (its own +0x38/+0x3C/+0x40 fields) into
- * the sub-object's +0x88/+0x8C/+0x90 fields, stores `farg0` and 3 pooled
- * float constants into its own +0x44/+0x48/+0x4C/+0x50/+0x68/+0x70
- * fields, clears bit 0x4 of its own +0x18 flags field, stores `actor`
- * itself into its own +0xA0 field, and returns 1; returns 0 if the
- * sub-object is absent. The position copy is a Vec struct copy (retail's
- * two-loads-two-stores shape). Real struct/field names and function name
- * unconfirmed.
+ * `actor`'s own 3 leading words (its own +0x38/+0x3C/+0x40 fields) into the
+ * sub-object's +0x88/+0x8C/+0x90 fields, stores `farg0` and 3 pooled float
+ * constants into its own +0x44/+0x48/+0x4C/+0x50/+0x68/+0x70 fields, clears
+ * bit 0x4 of its own +0x18 flags field, stores `actor` itself into its own
+ * +0xA0 field, and returns 1; returns 0 if the sub-object is absent. The
+ * position copy is a Vec struct copy (retail's two-loads-two-stores shape).
  */
 s32 StartSparkleGlow(void *actor, f32 farg0) {
     Actor *outer = g_levelData->sparkNode;
@@ -879,9 +874,8 @@ s32 TickSparkleBurst(void *a, f32 b) {
  * @note Size: 0x38
  * @note Match: 100% (fuzzy)
  *
- * If `field0 >= 0.8f * field4`, recomputes `field_0x4c`
- * as `(field4 - field0) / (0.2f * field4)`. Always
- * returns 1. Real struct/field names are unconfirmed.
+ * If `field0 >= 0.8f * field4`, recomputes `field_0x4c` as `(field4 - field0)
+ * / (0.2f * field4)`. Always returns 1.
  */
 
 s32 FadeSparkleBurstTail(void *self, void *data) {
@@ -929,13 +923,11 @@ static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node) {
  * Address-contiguous with the already-landed StopSparkleBurst/
  * StopSparkleGlow/IsSparkleGlowActive.c cluster (same the level's sparkNode
  * "maybe absent" pointer, same +0x74 sub-object StopSparkleBurst already
- * operates on). If that sub-object exists, copies `arg0`'s own 3
- * leading words into its own +0x88/+0x8C/+0x90 fields, stores
- * `farg0`/0.0f/180.0f into its own +0x44/+0x48/+0x50
- * float fields, clears bit 0x4 of its own +0x18 flags field, stores
- * `arg1` into its own +0xA0 field, and returns 1; returns 0 if the
- * sub-object is absent. Real struct/field names and function name
- * unconfirmed.
+ * operates on). If that sub-object exists, copies `arg0`'s own 3 leading
+ * words into its own +0x88/+0x8C/+0x90 fields, stores `farg0`/0.0f/180.0f
+ * into its own +0x44/+0x48/+0x50 float fields, clears bit 0x4 of its own
+ * +0x18 flags field, stores `arg1` into its own +0xA0 field, and returns 1;
+ * returns 0 if the sub-object is absent.
  */
 
 s32 StartSparkleBurst(void *arg0, s32 arg1, f32 farg0) {
@@ -972,9 +964,8 @@ s32 StartSparkleBurst(void *arg0, s32 arg1, f32 farg0) {
  *
  * If the level's sparkNode (a "maybe absent" pointer, same idiom as
  * IsSparkleGlowActive) is non-NULL, sets bit 0x4 of that pointer's own
- * +0x74's +0x18 field, unless it is already set. Real struct/field
- * names unconfirmed. Address-contiguous with StartSparkleBurst below, fused
- * into this file.
+ * +0x74's +0x18 field, unless it is already set. Address-contiguous with
+ * StartSparkleBurst below, fused into this file.
  */
 void StopSparkleBurst(void) {
     Actor *temp = g_levelData->sparkNode;
