@@ -35,6 +35,7 @@
 /**
  * @note Address: 0x8008FA00
  * @note Size: 0x3F4
+ * @note Match: 96.72% (fuzzy)
  *
  * Tick of a Dirt Clod. State 0 waits for a level player and picks state 2 if
  * it is near, else 1. State 1 returns to 0 when the player is gone; when it
@@ -48,27 +49,25 @@
  * NonMatching: register numbering only (retail keeps the extra data in r4 and the level player in r3; ours the other way round).
  */
 s32 TickDirtClod(Scene *scene, Actor *actor) {
-    DirtClodExtraData *extra = actor->extraData;
-
-    switch (extra->state) {
+    switch (((DirtClodExtraData *) actor->extraData)->state) {
     case 0:
         if (g_levelData->player != NULL) {
             if (IsLevelPlayerNear(actor, 0.6f, 0.5f)) {
-                extra->state = 2;
+                ((DirtClodExtraData *) actor->extraData)->state = 2;
             } else {
-                extra->state = 1;
+                ((DirtClodExtraData *) actor->extraData)->state = 1;
             }
         }
         break;
     case 1:
         if (g_levelData->player == NULL) {
-            extra->state = 0;
+            ((DirtClodExtraData *) actor->extraData)->state = 0;
         } else if (IsLevelPlayerNear(actor, 0.6f, 0.5f)) {
             DirtClodExtraData *self;
             Actor *emitter;
             Actor *carrier;
 
-            extra->state = 2;
+            ((DirtClodExtraData *) actor->extraData)->state = 2;
             self = actor->extraData;
             emitter = SpawnPositionedEmitter(actor, 0.0f, 0.5f, 0.0f);
             emitter->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
@@ -87,9 +86,9 @@ s32 TickDirtClod(Scene *scene, Actor *actor) {
         break;
     case 2:
         if (g_levelData->player == NULL) {
-            extra->state = 0;
+            ((DirtClodExtraData *) actor->extraData)->state = 0;
         } else if (!IsLevelPlayerNear(actor, 0.6f, 0.5f)) {
-            extra->state = 1;
+            ((DirtClodExtraData *) actor->extraData)->state = 1;
         }
         break;
     }
