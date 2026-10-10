@@ -48,8 +48,8 @@
 #include "game/ActorTreeOps.h"
 
 /* Sets the alpha of a colour, writing the whole packed colour back. */
-static inline void SetGlowAlpha(GXColor *color, u8 alpha) {
-    *(u32 *) color = (color->r << 24) | (color->g << 16) | (color->b << 8) | alpha;
+static inline void SetGlowAlpha(GXColor *color, s32 alpha) {
+    *(u32 *) color = ((u8) color->r << 24) | ((u8) color->g << 16) | ((u8) color->b << 8) | (u8) alpha;
 }
 
 /* Starts event `index` of the actor's script, if it has one. */
@@ -544,7 +544,7 @@ void SetUfoFrontEffect(Actor *actor, s32 value) {
 /**
  * @note Address: 0x800788B4
  * @note Size: 0x38C
- * @note Match: 90.72% (fuzzy)
+ * @note Match: 94.60% (fuzzy)
  *
  * Tick callback of a code 0x3D actor, a coloured glow round the child (+0x30)
  * of the actor it follows. It is drawn at a fixed scale (1.5 by 1.0 by 1.5, the
@@ -556,7 +556,8 @@ void SetUfoFrontEffect(Actor *actor, s32 value) {
  * it has any, has its position moved to 2.7 units from the child away from the
  * camera.
  *
- * NonMatching: retail builds each packed colour with a chain of rlwimi (the colour is written as bit fields); this builds it with shifts and ors.
+ * NonMatching: register numbering around the packed-colour builds (the f32 -> u8
+ * alpha path takes r0 for the 0x43300000 high word), and one extra instruction.
  */
 void TickUfoBeam(Scene *scene, Actor *actor) {
     UfoBeamExtraData *extra = actor->extraData;
@@ -600,6 +601,8 @@ void TickUfoBeam(Scene *scene, Actor *actor) {
             SetGlowAlpha(&extra->colorA, (s32) ((f32) extra->maxAlpha * fraction));
             SetGlowAlpha(&extra->colorB, (s32) ((f32) extra->maxAlpha * fraction));
         }
+        break;
+    case 3:
         break;
     }
     extra->spinA = 0.5235988f * scene->frameDt + extra->spinA;
