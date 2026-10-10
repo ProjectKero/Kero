@@ -658,21 +658,19 @@ BOOL BuildOctree(OctreeRoot *root) {
 /**
  * @note Address: 0x800A94BC
  * @note Size: 0x548
- * @note Match: 99.76% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Makes `node` a collision leaf over the given faces: appends an OctreeFace
  * per face to the root's facePool (vertex indices remapped into the render
  * node's vertex pool, kind copied, plane left for LinkOctreeNode) and fits
  * the node's box to the faces' vertices. The face lists hold facePool
  * indices until LinkOctreeNode resolves them.
- *
- * NonMatching: register numbering only (the quad loop's cursor and counter
- * are swapped).
  */
 void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                               OctreeBuildQuad *quads, OctreeVertex *vertices) {
     OctreeFace *face;
     OctreeBuildQuad *quad;
+    s32 j;
     s32 i;
     OctreeBuildTri *tri;
     u32 *remap = root->vertexRemap;
@@ -702,7 +700,7 @@ void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, 
     }
     if (quadCount > 0) {
         node->quads = (OctreeFace *) root->facePool->count;
-        for (quad = quads, i = 0; i < quadCount; quad++, i++) {
+        for (quad = quads, j = 0; j < quadCount; quad++, j++) {
             face = PushIndexedElement(root->facePool);
             face->vtxIndex[0] = (u8) remap[quad->vtxIndex[0]] - 1;
             face->vtxIndex[1] = (u8) remap[quad->vtxIndex[1]] - 1;
