@@ -434,7 +434,7 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
 /**
  * @note Address: 0x80138024
  * @note Size: 0xB0C
- * @note Match: 95.44% (fuzzy)
+ * @note Match: 96.34% (fuzzy)
  *
  * A struct-repacking allocator: given a source array `arg2` of `arg0`
  * elements, allocates (via Z_Malloc) and fills a NEW array whose
@@ -476,19 +476,16 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
 void *BuildTrackKeys(s32 count, s32 kind, void *src) {
     switch (kind) {
     case 1: {
-        void *dst = Z_Malloc(count * sizeof(VecKey1));
-        VecKey1 *d;
+        VecKey1 *dst = Z_Malloc(count * sizeof(VecKey1));
+        VecKey1 *keys = src;
         s32 i;
 
         if (dst != NULL) {
-            d = dst;
             for (i = 0; i < count; i++) {
-                d->frame = ((VecKey1 *) src)->frame;
-                d->value.x = ((VecKey1 *) src)->value.x;
-                d->value.y = ((VecKey1 *) src)->value.y;
-                d->value.z = ((VecKey1 *) src)->value.z;
-                src = (VecKey1 *) src + 1;
-                d++;
+                dst[i].frame = keys[i].frame;
+                dst[i].value.x = keys[i].value.x;
+                dst[i].value.y = keys[i].value.y;
+                dst[i].value.z = keys[i].value.z;
             }
         }
         return dst;
@@ -583,23 +580,22 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
 
     case 6: {
         QuatSplineKey *dst = Z_Malloc(count * sizeof(QuatSplineKey));
+        QuatSplineKeyFile *keys = src;
+
         if (dst != NULL) {
-            QuatSplineKey *d = dst;
             s32 i;
 
             for (i = 0; i < count; i++) {
-                d->frame = ((QuatSplineKeyFile *) src)->frame;
-                d->axis.x = ((QuatSplineKeyFile *) src)->axis.x;
-                d->axis.y = ((QuatSplineKeyFile *) src)->axis.y;
-                d->axis.z = ((QuatSplineKeyFile *) src)->axis.z;
-                d->angle = ((QuatSplineKeyFile *) src)->angle;
-                d->tension = ((QuatSplineKeyFile *) src)->tension;
-                d->continuity = ((QuatSplineKeyFile *) src)->continuity;
-                d->bias = ((QuatSplineKeyFile *) src)->bias;
-                d->unk50 = ((QuatSplineKeyFile *) src)->unk50;
-                d->unk54 = ((QuatSplineKeyFile *) src)->unk54;
-                src = (QuatSplineKeyFile *) src + 1;
-                d++;
+                dst[i].frame = keys[i].frame;
+                dst[i].axis.x = keys[i].axis.x;
+                dst[i].axis.y = keys[i].axis.y;
+                dst[i].axis.z = keys[i].axis.z;
+                dst[i].angle = keys[i].angle;
+                dst[i].tension = keys[i].tension;
+                dst[i].continuity = keys[i].continuity;
+                dst[i].bias = keys[i].bias;
+                dst[i].unk50 = keys[i].unk50;
+                dst[i].unk54 = keys[i].unk54;
             }
 
             if (count >= 2) {
