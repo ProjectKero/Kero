@@ -2,7 +2,8 @@
 
 - Reduce it to one function: every non-inline top-level function definition
   other than the target becomes a prototype. Inline helpers (including the
-  PERM_IGNORE-wrapped asm ones) stay, since the target may inline them.
+  PERM_IGNORE-wrapped asm ones) and the `static` functions the target calls
+  (directly or through each other) stay, since the target may inline them.
 - Rewrite each declaration that uses MWCC-only syntax (`__declspec(...)`,
   `AT_ADDRESS(...)`) as `PERM_IGNORE(real) PERM_PRETEND(plain)`: the
   parser sees the plain declaration, MWCC compiles the real one. Macros in
@@ -16,9 +17,10 @@ import re
 import sys
 
 
-def reduce(text, target):
-    out = []
-    last = 0
+def top_level_functions(text):
+    """(name, head_start, body_start, body_end, head) for every top-level
+    function definition in `text`."""
+    funcs = []
     depth = 0
     i = 0
     n = len(text)
@@ -45,11 +47,7 @@ def reduce(text, target):
                 head = text[head_start:i]
                 bare = re.sub(r"/\*.*?\*/|//[^\n]*", "", head, flags=re.S)
                 m = re.search(r"(\w+)\s*\((?:[^()]|\([^()]*\))*\)\s*$", bare)
-                name = m.group(1) if m else ""
-                if name and name != target and "inline" not in head:
-                    out.append(text[last:head_start])
-                    out.append(head.rstrip() + ";\n")
-                    last = e + 1
+                funcs.append((m.group(1) if m else "", head_start, i, e, head))
                 i = e + 1
                 continue
             depth += 1
@@ -58,6 +56,31 @@ def reduce(text, target):
         elif c == "}":
             depth -= 1
         i += 1
+    return funcs
+
+
+def reduce(text, target):
+    """Turn every function definition into a prototype except the target,
+    inline helpers, and the `static` functions the target reaches (MWCC
+    inlines a static function into its callers on its own)."""
+    funcs = top_level_functions(text)
+    statics = {f[0]: f for f in funcs if f[0] and re.search(r"\bstatic\b", f[4])}
+    keep = {target}
+    work = [f for f in funcs if f[0] == target]
+    while work:
+        _, _, body_start, body_end, _ = work.pop()
+        body = text[body_start:body_end]
+        for name, f in statics.items():
+            if name not in keep and re.search(r"\b%s\s*\(" % re.escape(name), body):
+                keep.add(name)
+                work.append(f)
+    out = []
+    last = 0
+    for name, head_start, _, body_end, head in funcs:
+        if name and name not in keep and "inline" not in head:
+            out.append(text[last:head_start])
+            out.append(head.rstrip() + ";\n")
+            last = body_end + 1
     out.append(text[last:])
     return "".join(out)
 

@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Project Kero <projectkero@protonmail.com>
+Date: Sun, 11 Oct 2026 00:10:00 +0000
+Subject: [PATCH] Kero-local patch: keep static function definitions
+
+extract_fn turned every function except the target (and inline helpers)
+into a prototype and dropped `static`. MWCC inlines a `static` function
+into its callers on its own (e.g. BuildPerspectiveMtx44 into
+UpdateSceneViewProjection), so stripping its body made every candidate
+call it instead and score against the wrong code. Static definitions now
+stay, with `static` on their prototypes.
+---
+ src/ast_util.py | 15 +++++++++++++--
+ 1 file changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/src/ast_util.py b/src/ast_util.py
+index 2431205..a2c384a 100644
+--- a/src/ast_util.py
++++ b/src/ast_util.py
+@@ -105,14 +105,25 @@ class PatchedCGenerator(c_generator.CGenerator):
+ 
+ def extract_fn(ast: ca.FileAST, fn_name: str) -> Tuple[ca.FuncDef, int]:
+     ret = []
++    # MWCC inlines a `static` function into its callers on its own, so a
++    # static definition stays (and so does `static` on its prototypes).
++    kept_statics = {
++        node.decl.name
++        for node in ast.ext
++        if isinstance(node, ca.FuncDef) and "static" in node.decl.storage
++    }
+     for i, node in enumerate(ast.ext):
+         if isinstance(node, ca.FuncDef):
+             if node.decl.name == fn_name:
+                 ret.append((node, i))
+-            elif "inline" not in node.decl.funcspec:
++            elif "inline" not in node.decl.funcspec and node.decl.name not in kept_statics:
+                 node = node.decl
+                 ast.ext[i] = node
+-        if isinstance(node, ca.Decl) and isinstance(node.type, ca.FuncDecl):
++        if (
++            isinstance(node, ca.Decl)
++            and isinstance(node.type, ca.FuncDecl)
++            and node.name not in kept_statics
++        ):
+             node.storage = [st for st in node.storage if st != "static"]
+     if len(ret) == 0:
+         raise CandidateConstructionFailure(f"Function {fn_name} not found in base.c.")
+-- 
+2.43.0
+

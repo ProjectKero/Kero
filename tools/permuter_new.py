@@ -319,9 +319,11 @@ $MWCC {cflags} -c "$IN" -o "$OUT"
     print(f"compile.sh cflags/version source: {version_note}")
 
     objdump_abs = os.path.join(ROOT, "build", "binutils", "powerpc-eabi-objdump" + EXE).replace("\\", "/")
+    # Score only the target: a `static` helper the target inlines still gets
+    # its own copy in the candidate object, and retail's has none.
     settings = f"""compiler_type = "mwcc"
 func_name = "{args.func_name}"
-objdump_command = "{objdump_abs} -dr -EB -mpowerpc -M broadway"
+objdump_command = "{objdump_abs} -dr -EB -mpowerpc -M broadway --disassemble={args.func_name}"
 """
     with open(os.path.join(args.dest_dir, "settings.toml"), "w", encoding="utf-8") as f:
         f.write(settings)

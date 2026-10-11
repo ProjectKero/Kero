@@ -52,6 +52,12 @@ python tools/permuter_run.py tools/permuter_work/<func> -j 16 --best-only --stop
   `python tools/permuter/permuter.py tools/permuter_work/<func> --debug`
   and compare `./debug_compiled_object.o` against the real `.o` (only `@N`
   label numbers may differ) before starting a run.
+- A target that inlines a `static` helper needs the third local patch
+  (`tools/patches/permuter/0003-keep-static-definitions.patch`, applied by
+  `python tools/apply_permuter_patches.py`); upstream turns every other
+  function into a prototype, so candidates call the helper instead. The
+  helper's own out-of-line copy is not scored: `permuter_new.py` writes
+  `--disassemble=<func>` into settings.toml's objdump command.
 - Off Windows, pass `--no-genetic` (the vendored `permuter.py` has no
   `--genetic`) and keep `-j` below the core count.
 - Always launch through `permuter_run.py`, never `permuter.py` directly.
