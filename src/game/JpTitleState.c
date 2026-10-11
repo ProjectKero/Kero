@@ -157,38 +157,24 @@ static inline void OpenJpTitleMenuWidget(JpTitleState *ctx, s32 y) {
 /**
  * @note Address: 0x80082D30
  * @note Size: 0x19C
- * @note Match: 90.68% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Init handler for game state 12 (the JP title screen) - allocates+zeroes a
- * 0x38-byte context (Z_Malloc, stored to g_jpTitleState, freed by
- * ExitJpTitleState's own ExitJpTitleState above),
- * resets the scene/font atlases, unconditionally calls the same
- * 0-arg FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords pair that function's own exit path also
- * calls, forces synchronous DVD reads while loading the state's own
- * asset via LoadDvdAssetEntry (registering up to 2 sub-images into the
- * message texture cache via FlushTextureCacheEntry if the
- * load succeeded), applies a sound-mode flag (from the current save
- * slot's own SaveSlotData.flags bit 1) via SetIndirectWord, sets up the
- * shared g_screenFadeOverlay fade-in (same SetScreenFadeOverlayThresholds
- * kind=1 {0,0,0,1}->{0,0,0,0} pattern as the newly-landed
- * InitSoundTestState/InitHolePreviewState, this time with
- * e=1.0/f=0.5), and resets the ambient sound channel; finally marks a
- * global "JP title active" byte.
- *
- * NonMatching: every confirmed-named callee/global matches disasm
- * exactly; the DVD-asset blob's own +4/+8/+0xc field layout forwarded to
- * FlushTextureCacheEntry isn't independently understood (same
- * class of opaque-cluster-internal gap already accepted
- * elsewhere) - not chased further.
+ * Init handler for game state 12 (the JP title screen): allocates and
+ * zeroes the 0x38-byte context (g_jpTitleState, freed by ExitJpTitleState),
+ * resets the scene and font atlases and the widget and pad-popup records,
+ * loads the mode-select catalog (two sub-images go into the texture cache),
+ * applies the save slot's rumble flag, starts the fade-in and resets the
+ * ambient sound channel.
  */
 void InitJpTitleState(void) {
+    Scene *scene = g_scene;
     JpTitleState *blob = Z_Malloc(sizeof(JpTitleState));
     s32 assetSize;
     u8 *asset;
 
     g_jpTitleState = blob;
 
-    ResetScene(g_scene);
+    ResetScene(scene);
     ResetFontAtlases();
 
     FreeAllWidgetRecords();
@@ -202,12 +188,9 @@ void InitJpTitleState(void) {
 
     if (asset != NULL) {
         TextureCatalog *catalog = (TextureCatalog *) asset;
-        u32 off1 = catalog->offsets[0];
-        u32 off2 = catalog->offsets[1];
-        u32 off3 = catalog->offsets[2];
 
-        FlushTextureCacheEntry(&blob->tex[0], asset + off1, off2 - off1, 0x430);
-        FlushTextureCacheEntry(&blob->tex[1], asset + off2, off3 - off2, 0x430);
+        FlushTextureCacheEntry(&blob->tex[0], asset + catalog->offsets[0], catalog->offsets[1] - catalog->offsets[0], 0x430);
+        FlushTextureCacheEntry(&blob->tex[1], asset + catalog->offsets[1], catalog->offsets[2] - catalog->offsets[1], 0x430);
     }
     blob->asset = asset;
 
