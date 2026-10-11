@@ -103,7 +103,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
 /**
  * @note Address: 0x80053D78
  * @note Size: 0x268
- * @note Match: 93.32% (fuzzy)
+ * @note Match: 99.38% (fuzzy)
  *
  * One of game/DispatchActorHit.c's own subtype hit-handler family's per-frame
  * state delegates - only caller is this cluster's own state machine
@@ -144,6 +144,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
  */
 s32 TickLilyPadWobble(void *a, Actor *self, void *extra) {
     LilyPadExtraData *rec = extra;
+    Actor *linked;
     f32 threshold = 7.0f * rec->settleDuration;
 
     if (rec->timer > threshold) {
@@ -156,17 +157,16 @@ s32 TickLilyPadWobble(void *a, Actor *self, void *extra) {
         f32 t = rec->timer / rec->settleDuration;
         f32 angle = 3.1415927f * t / 2.0f + 1.5707964f;
 
+        linked = rec->rider;
+
         if (angle > 3.1415927f && (rec->flags & 1) != 0) {
-            Actor *linked = rec->rider;
-            RenderSlotExtraData *linkedExtra;
             MotionSweep *sub;
 
             if (self->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartKeroEvent(g_scene->vm, self->unk18, self, 3);
             }
 
-            linkedExtra = linked->extraData;
-            sub = linkedExtra->sweep;
+            sub = ((RenderSlotExtraData *) rec->rider->extraData)->sweep;
             sub->anchor.x = linked->rot[2].x;
             sub->anchor.y = 0.0f;
             sub->anchor.z = linked->rot[2].z;
@@ -183,7 +183,7 @@ s32 TickLilyPadWobble(void *a, Actor *self, void *extra) {
         f32 s2 = SinPoly(3.1415927f * s1 / 2.0f + 1.5707964f);
         f32 progress = rec->timer / threshold;
         f32 rotAngle = rec->swingAngle
-                       * (2.0f * (s2 - 2.0f))
+                       * (2.0f * (s2 - 0.5f))
                        * (1.0f - progress);
 
         AxisAngleToMtx44(axisMtx.m, &rec->axis, rotAngle);
@@ -194,8 +194,6 @@ s32 TickLilyPadWobble(void *a, Actor *self, void *extra) {
             AlignedMtx44 negTranslate;
             AlignedMtx44 posTranslate;
             AlignedMtx44 combined;
-            Actor *linked = rec->rider;
-
             Mtx44Identity(negTranslate.m);
             Mtx44Identity(posTranslate.m);
             negTranslate.m[3][0] = -self->pos.x;
