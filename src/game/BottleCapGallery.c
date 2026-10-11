@@ -65,7 +65,7 @@ BottleCapGallery *g_bottleCapState;
 
 /* Real values confirmed via direct retail .sdata2 byte reads (see this
  * file's own landing notes) - left as anonymous pooled constants, same
- * convention as every other undedicated float literal in this project. */
+ * convention as every other undedicated float literal. */
 
 /* The Bottle Cap gallery screen's own private 0x7C0-byte (0x7C-entry)
  * TexturedRect layout table - confirmed size via symbols.txt, confirmed
@@ -673,7 +673,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
  * classic Gekko paired-single idiom as Vec3NormalizeH's
  * NormalizeVec3 (y1 = y0 * 0.5*(3 - x*y0^2)), but chained 3 times instead
  * of once for extra precision. `register f32` locals let MWCC's own allocator
- * pick the physical f-regs, matching this project's asm-block idiom.
+ * pick the physical f-regs, matching the asm-block idiom.
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C). It takes the
  * ps_rsqrte estimate. */

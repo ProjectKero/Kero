@@ -668,7 +668,7 @@ void SetWidgetRecordPosition(WidgetRecord *record, s16 x, s16 y) {
  *
  * newObj+0x74 is confirmed to be a CALLBACK function pointer here (a real
  * function's address stored and later called through), not a sub-object
- * pointer - a genuine case of this project's generic "+0x74" offset
+ * pointer - a genuine case of the generic "+0x74" offset
  * meaning something different on this struct than the task/channel
  * pointer role it plays on many other structs in this codebase.
  *

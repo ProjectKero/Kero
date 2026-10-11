@@ -672,7 +672,7 @@ void ExitResultsState(void) {
  * ResultsState's own `InitResultsState` for the allocation and
  * most of this struct's other confirmed fields) - held in the file-scope
  * global `g_resultsScreenContext` (already referenced by name, as a raw `void*`, by
- * 10+ other already-landed files in this project; e.g.
+ * 10+ other already-landed files; e.g.
  * ForwardActorResultFromGameStateResults reads its own `+0x13CC`
  * typewriter message box field).
  *
@@ -685,7 +685,7 @@ void ExitResultsState(void) {
  * that handler returns a new state index different from `ctx[0]`, latches
  * `ctx[1]=oldState`/`ctx[0]=newState` and clears `ctx[2]`/`ctx+0x13E4`
  * (an "just changed substate" reset, same shape as every other per-mode
- * dispatch table in this project). Ticks a "focus overlay" widget in/out
+ * dispatch table). Ticks a "focus overlay" widget in/out
  * via `SetupHelpPopupWidget`/`ReleasePadTriggerPopupRecord` gated on `ctx+0x13E4`'s own flag byte,
  * accumulates elapsed time into each of the (up to 4) per-player
  * `TextBanner*` widgets at `ctx+0x13BC..0x13C8` (see

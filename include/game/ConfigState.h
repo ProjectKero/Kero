@@ -39,8 +39,8 @@ s32 GetConfigStateWord(s32 arg);
  * KeroNatives_8002AD5C.c, game/
  * ResetStepTracker) are disasm-confirmed to set up a
  * real r3 argument before the `bl` - the same "dead-but-real parameter"
- * pattern as ApplyActorInitValue35/ReleasePoolNode/ProjectActorDecal elsewhere in
- * this project. A trivial callee body gives zero evidence about its own
+ * pattern as ApplyActorInitValue35/ReleasePoolNode/ProjectActorDecal elsewhere.
+ * A trivial callee body gives zero evidence about its own
  * real arg count - only the caller's confirmed register setup does. */
 void ResetConfigStateByte(s32 value);
 
@@ -57,7 +57,7 @@ s32 CompareConfigStateWords(s32 arg);
  * documented "1-arg getter" shape) are disasm-confirmed to set up a real
  * r3 argument before the `bl` - same "dead-but-real parameter" pattern as
  * ResetConfigStateByte (SetConfigStateWord) and
- * ApplyActorInitValue35 elsewhere in this project. */
+ * ApplyActorInitValue35 elsewhere. */
 s32 GetConfigThreshold(s32 arg);
 
 void ResetConfigState(s32 a, s32 b);

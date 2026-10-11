@@ -148,7 +148,7 @@ SoundTestSfx g_soundTestSfx[1] = {
  * zeroes this state's own 0x24-byte context (Z_Malloc, stored to
  * g_soundTestState, freed by ExitSoundTestState above), resets the actor
  * manager/font atlases (same shared per-state-entry cleanup every other
- * landed Init*State function in this project does), then sets up a
+ * landed Init*State function does), then sets up a
  * substructure fetched from `g_scene+0xc` (real 0xC-0x2C field
  * layout confirmed via disasm as a hand-inlined 3x3 identity-matrix-shaped
  * float fill, real struct/field names unconfirmed) via SetVec3 (now a
@@ -162,7 +162,7 @@ SoundTestSfx g_soundTestSfx[1] = {
  *
  * NonMatching: every confirmed-named callee/global matches disasm exactly;
  * ConfigurePadRepeatState's own real role is unconfirmed (kept opaque, same class of
- * gap this project already accepts elsewhere for adjacent texture/
+ * gap already accepted elsewhere for adjacent texture/
  * render-setup clusters) - not chased further.
  */
 void InitSoundTestState(void) {
@@ -247,7 +247,7 @@ void ExitSoundTestState(void) {
  * flag (bits 0x1/0x2 for horizontal -/+ , 0x4/0x8 for vertical -/+) once the
  * counter passes a +-0x1F4 threshold (subtracting/adding 0xC8 to keep
  * accelerating rather than resetting to 0) - the same accelerating-cursor
- * idiom used elsewhere in this project's menu code. These overflow flags
+ * idiom used elsewhere in the menu code. These overflow flags
  * are OR'd onto a copy of pad 0's own `trg` (newly-pressed-this-frame)
  * bits, so `PAD_BUTTON_A`/`PAD_BUTTON_B`/`PAD_TRIGGER_R` (real hardware
  * bits) and the 4 synthesized scroll bits share one combined flag word.
@@ -270,7 +270,7 @@ void ExitSoundTestState(void) {
  *    combined flag word).
  *
  * Every iteration ends with the same `AdvanceScreenFadeOverlay(&g_screenFadeOverlay,
- * 0.03333334f)` tick every other landed *State function in this project
+ * 0.03333334f)` tick every other landed *State function
  * performs.
  */
 void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
@@ -444,7 +444,7 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
  * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings, confirmed via direct
  * DOL string reads) and draws it via DrawMultilineText. Finally
  * draws the shared g_screenFadeOverlay/g_fadeState fade overlays
- * (same dirty-byte-gated pattern this project's own already-landed
+ * (same dirty-byte-gated pattern the already-landed
  * DrawScreenFadeOverlay establishes) and calls
  * RestoreRenderState/FinishFrameCopy.
  *

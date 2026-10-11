@@ -49,7 +49,7 @@ Actor *SpawnFrozo(Actor *a) {
  * through `+0x4c` (11 consecutive `s32` slots), defaulting to the LAST
  * slot (`+0x4c`) if all 10 earlier ones are already occupied, and
  * stores `b` into it. Same "append to a fixed-size slot array,
- * clobbering the last slot once full" idiom this project's other
+ * clobbering the last slot once full" idiom the other
  * sibling functions use for small per-owner registries.
  *
  * The slot table is indexed from a base with its offset added,

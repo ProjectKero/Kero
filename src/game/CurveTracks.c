@@ -444,7 +444,7 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
  * times real field permutations (cases 2/3/5/6 reorder several fields
  * relative to the source).
  * The main copy loops are genuinely unrolled by 8 (cases 1/4/5/6) or 2
- * (cases 2/3) in retail's own disasm - matches this project's known
+ * (cases 2/3) in retail's own disasm - matches the known
  * MWCC small-fixed-count auto-unroll transform, reproduced here as real
  * `for`/`do-while` loops of that trip count rather than manually
  * unrolled statements, trusting the compiler to reproduce the same

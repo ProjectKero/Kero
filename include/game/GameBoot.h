@@ -32,12 +32,12 @@ typedef struct BootCardState {
     u8 pad5[3];
     s32 recordCount;
     LanguageMenuState languageMenu;
-    u8 pad28[0xC0 - 0x28]; /* unconfirmed - never read/written anywhere in this project */
+    u8 pad28[0xC0 - 0x28]; /* unconfirmed - never read/written anywhere */
     CardFileRecord records[CARD_MAX_FILE];
     u8 workArea[CARD_WORKAREA_SIZE];
     union {
         struct {
-            u8 pad[0x1000]; /* unconfirmed - never read/written anywhere in this project */
+            u8 pad[0x1000]; /* unconfirmed - never read/written anywhere */
             u8 stack[0x1000]; /* StartCardWorkerThread's own stack */
         } worker;
         struct {

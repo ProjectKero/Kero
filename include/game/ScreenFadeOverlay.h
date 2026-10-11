@@ -66,8 +66,8 @@ typedef enum ScreenFadeOverlayEasing {
  *
  * pad0C/pad30/pad94 are genuinely unconfirmed byte ranges - no consuming
  * file anywhere in the project accesses any offset inside them - kept as
- * plain byte padding rather than invented fields/names, per this project's
- * own standing rule: don't guess a
+ * plain byte padding rather than invented fields/names, per the
+ * standing rule: don't guess a
  * name/type for bytes with no confirmed access site.
  */
 typedef struct ScreenFadeOverlay {

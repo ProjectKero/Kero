@@ -5,7 +5,7 @@
  * src/zlib/+include/zlib/ (verbatim upstream source/headers, never
  * hand-edited - see src/zlib/zutil.c's own top comment). MY_ZCALLOC
  * tells zutil.c's own "#ifndef MY_ZCALLOC" block to skip its stock
- * calloc/free-based zcalloc/zcfree in favor of this project's own (see
+ * calloc/free-based zcalloc/zcfree in favor of its own (see
  * src/zlib/zcalloc.c/zcfree.c - real zcalloc/zcfree text with
  * Z_Malloc/Z_Free substituted for calloc/free). STDC/
  * NO_ERRNO_H are passed as real per-Object cflags instead of set here,

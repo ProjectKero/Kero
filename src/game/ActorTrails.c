@@ -296,7 +296,7 @@ s32 TreeStateCallbackNoop2(Scene *scene, Actor *actor) {
  *
  * A `treeState <= 0xD` node's callback/AABB-reset path is chosen by a
  * SELF-REFERENTIAL jump table (.data at 0x801665DC): each entry is one of 4 addresses INSIDE this same
- * function's own body (this project's GameStates_2 also takes 4
+ * function's own body (the GameStates_2 also takes 4
  * of these exact byte offsets - +0x44/+0x50/+0x5c/+0x94 - as a reusable
  * function-pointer table elsewhere, already landed). Reproduced here
  * as a `switch` with `goto`s into the corresponding basic blocks rather

@@ -55,8 +55,8 @@ void *DecompressLzBuffer(void *src, s32 srcSize, s32 *sizeOut) {
  * If that load
  * succeeds, checks the raw buffer's own first 2 bytes for the "LZ" magic
  * (0x4C 0x5A) - if present, decodes a little-endian u32 decompressed size
- * from bytes 2-5 (NOT big-endian, unlike virtually everything else in
- * this project - confirmed via the raw per-byte shift-and-add sequence in
+ * from bytes 2-5 (NOT big-endian, unlike virtually everything else -
+ * confirmed via the raw per-byte shift-and-add sequence in
  * the disasm: byte[2] | byte[3]<<8 | byte[4]<<16 | byte[5]<<24), allocates
  * a buffer of that size via Z_Malloc, and decompresses the payload
  * (everything past the 6-byte header) into it via `InflateBuffer` - a

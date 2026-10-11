@@ -89,7 +89,7 @@ typedef Vec CourseZoneRecord;
  *    reused verbatim by 10 gameplay-unrelated call sites (attract mode,
  *    stroke play, the aim/turn cluster) makes the richer, more specific
  *    "hazard sound slot" name from DispatchActorMovementState's own analysis the better
- *    fit project-wide (per this project's own "use the richest confirmed
+ *    fit project-wide (per the "use the richest confirmed
  *    usage" naming convention).
  *  - field6C: an `s32`, copied verbatim into `scene->0x8` by
  *    LoadStateScene only - pointer/handle-shaped, real identity
@@ -160,8 +160,7 @@ typedef Vec CourseZoneRecord;
  * ambientTrackSlot2/3 (within the old `pad64` range) are 2 more newly-
  * confirmed u16 fields, each gated `!= 0xFFFF` and, if so, ALSO forwarded
  * as `LoadAndPlayAmbientTrackFromDvd`'s own 2nd argument (the same
- * "value reused as both the gate and the argument" idiom used elsewhere
- * in this project).
+ * "value reused as both the gate and the argument" idiom used elsewhere).
  */
 typedef struct ResolvedCourseHandle {
     u32 poolNodeInitRecordCount;       /* +0x00 */

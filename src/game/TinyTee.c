@@ -377,7 +377,7 @@ s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos) {
  * bytecode request block. Computes a 2D delta `(dx,dz) = (targetX-ctx->0x38,
  * targetZ-ctx->0x40)`, normalizes it via `kRsqrtNRCoeffs`'s standard
  * Newton-Raphson rsqrt refinement formula applied 3 TIMES in a row (unlike
- * every other rsqrt use in this project, which only refines once - a genuine,
+ * every other rsqrt use, which only refines once - a genuine,
  * confirmed-via-disasm higher-precision variant, not a mistake), and stores
  * the normalized `(dx,dz)` into the sub- object's own +0x48/+0x4C fields,
  * `value` unchanged into +0x50, and `angleDeg` turned to radians and negated

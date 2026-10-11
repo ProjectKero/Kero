@@ -4386,7 +4386,7 @@ void OpPlayStreamTrack(KeroFiber *record, void *stack) {
  * Transparent void(void) forwarder to the already-landed ForwardToCancelMusicStream
  * (game/LevelExitDebugFlagAndSoundThunks.c), which itself forwards to
  * CancelMusicStream - same "ForwardVoidCallTo<Target>" convention
- * used throughout this project for this shape (see e.g.
+ * used throughout the code for this shape (see e.g.
  * ForwardToSndFXKeyOff). No direct `bl` caller exists
  * anywhere in .text; confirmed reached only through a data-held function
  * pointer at .data:0x80167180 (part of a large run of void(void)-shaped
@@ -4399,7 +4399,7 @@ void OpPlayStreamTrack(KeroFiber *record, void *stack) {
  * OpClearEventFlag (formerly ClearBitFlagInRecordArray1)
  * cluster's own addresses, followed
  * immediately by an unrelated descending 0x8002Axxx/0x8002 9xxx run) -
- * so this project's real underlying dispatch mechanism for THIS
+ * so the real underlying dispatch mechanism for THIS
  * particular table has not been reverse engineered, only the fact that
  * it lives in this data region.
  */

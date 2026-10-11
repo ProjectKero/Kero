@@ -1237,7 +1237,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
  * `SetFadeStateEasing(g_fadeState, 1)`.
  *
  * Every frame, polls the fade-state struct's own progress (`+4 >= +8`, the same
- * "fade reached its target" test this project's other fade-consumers use)
+ * "fade reached its target" test the other fade-consumers use)
  * and, once true, reads `state->pendingTransitionKind` to pick the real
  * destination game state (value 3 is a genuine no-op here: the entire
  * dispatch below is skipped that frame, real retail dead-looking but

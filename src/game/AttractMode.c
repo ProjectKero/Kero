@@ -215,11 +215,11 @@ f32 g_attractShakeX = 1.0f;
  * `fn_`-addressed.
  *
  * `AttractSubstate` below names `g_levelData[0]`'s own 0-9 slot index per
- * this project's BootStage precedent (include/game/GameBoot.h): the 4 slots
+ * the BootStage precedent (include/game/GameBoot.h): the 4 slots
  * with an independently confirmed role (a real function name, or prose
  * behavior confirmed via retail disasm per this comment above) are named; the
  * other 6 (all real, distinct, decompiled-or-not slots) are UNKNOWN_N rather
- * than guessed, per this project's standing rule against inventing
+ * than guessed, per the standing rule against inventing
  * plausible-sounding but unverified names. Storage stays plain `u8`
  * (`g_levelData[0]`'s real memory layout, shared with many other unrelated
  * byte fields in the same huge blob) - this enum is for naming the literal
@@ -2150,7 +2150,7 @@ void PickAttractModeKinds(void) {
  * sliding open (flags |= 5).
  *
  * Every call thereafter: polls `GetPadTriggerPopupResult(ctx->708, &result)` (the same
- * "has this UI widget been dismissed, and how" pattern this project's own
+ * "has this UI widget been dismissed, and how" pattern the
  * already-confirmed header documents). While still pending, returns -1
  * (stay). Once it resolves, tears down both widgets
  * (`ToggleRecordFlagAndTeardown`/`ReleasePadTriggerPopupRecord`, clearing `ctx->704`/`ctx->708`), clears

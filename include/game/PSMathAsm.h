@@ -32,7 +32,7 @@
  * interleaves) left exactly where the disasm shows it.
  *
  * This is a PLAIN TEXTUAL MACRO, deliberately NOT a real C function: a prior
- * attempt this project made to extract this same math into a real function
+ * attempt to extract this same math into a real function
  * body found MWCC's `-inline auto` does NOT reproduce byte-identical output
  * once the math sits behind an actual call boundary (confirmed empirically -
  * 102 raw instruction-word diffs appeared even though the total diff count

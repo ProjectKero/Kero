@@ -112,7 +112,7 @@ Actor *SpawnSalamanderController(Actor *parent) {
  * (case 2 before case 1) reproduces retail's exact
  * branch chain and case-body layout order - an if/else chain compiles to a
  * different (non-matching) layout for this one, unlike some other 2-way
- * dispatchers in this project. Only one direct `bl` caller found:
+ * dispatchers. Only one direct `bl` caller found:
  * `OpSlotGroundPosition` (KeroNatives_8002E934,
  * 0x8002EAF8), which calls this at 0x8002EB2C. Which slot means
  * "position" vs "scale"/"rotation" is unconfirmed.

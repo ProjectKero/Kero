@@ -137,8 +137,8 @@ void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
  * `g_screenFadeOverlay` elapsed/duration completion check used project-wide,
  * e.g. GameBoot's own loading-bar fill) - confirmed against retail,
  * not just address-proximity. The remaining 14->19 (HOLE_PREVIEW) link is
- * STILL INFERRED, not directly observed: this project has already
- * independently established that starting a Champion/Stroke-Play/tutorial
+ * STILL INFERRED, not directly observed: it is already
+ * established that starting a Champion/Stroke-Play/tutorial
  * run routes THROUGH GAME_STATE_NOW_LOADING's own central router first (see
  * KeroNatives_8002A358's own
  * `OpStartChampionOrStrokePlayPreset` comment and game/NowLoadingState.c) rather

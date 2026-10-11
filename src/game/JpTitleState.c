@@ -178,7 +178,7 @@ static inline void OpenJpTitleMenuWidget(JpTitleState *ctx, s32 y) {
  * NonMatching: every confirmed-named callee/global matches disasm
  * exactly; the DVD-asset blob's own +4/+8/+0xc field layout forwarded to
  * FlushTextureCacheEntry isn't independently understood (same
- * class of opaque-cluster-internal gap this project already accepts
+ * class of opaque-cluster-internal gap already accepted
  * elsewhere) - not chased further.
  */
 void InitJpTitleState(void) {
@@ -295,7 +295,7 @@ void ExitJpTitleState(void) {
  * with DrawMovieFrame; default: DrawJpTitleState), unconditionally calls
  * DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords, draws the shared
  * g_screenFadeOverlay/g_fadeState overlays (same dirty-byte-gated
- * DrawScreenFadeOverlay pattern this project's own already-landed functions
+ * DrawScreenFadeOverlay pattern the already-landed functions
  * establish), restores render state/finishes the frame copy, and, gated by
  * that same +0x18 field, calls the now-landed MovieDrawDone passing that
  * field's own pointer value as its real arg0 (confirmed via retail disasm -
@@ -308,7 +308,7 @@ void ExitJpTitleState(void) {
  * NonMatching: every confirmed-named callee/global/branch matches disasm
  * exactly; DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords
  * and the sub-state table's own callee bodies are still opaque externs
- * (same class of gap this project already accepts for adjacent
+ * (same class of gap already accepted for adjacent
  * state-machine clusters) - not chased further.
  */
 void UpdateJpTitleState(s32 elapsedFrames) {

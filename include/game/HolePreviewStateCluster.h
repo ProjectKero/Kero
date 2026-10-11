@@ -21,7 +21,7 @@ void UpdateHolePreviewState(s32 elapsedFrames);
  * per catch-up tick while state->pendingAction is nonzero, instead of
  * the normal per-frame draw path. See AdvanceHolePreviewPendingAction's
  * own header comment for the full phase-by-phase writeup. `pad`/`dt` are
- * read by neither of this project's confirmed call sites (always
+ * read by neither of the confirmed call sites (always
  * `g_padStatus`/the fixed 1/30s tick constant) - real per-tick purpose
  * unconfirmed, flagged honestly rather than dropped from the signature. */
 s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 dt);
@@ -34,7 +34,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
  * (GAME_STATE_VS_ARENA) into g_nextGameStateIndex (mode 1's confirm
  * branch below), confirming GAME_STATE_HOLE_PREVIEW as the real forward
  * trigger into VS Mode's per-hole re-setup. Runs `catchUpFrames` times
- * (the standard 30Hz-vs-60Hz catch-up idiom this project's other per-
+ * (the standard 30Hz-vs-60Hz catch-up idiom the other per-
  * frame update loops already use - see VsArenaSetupState/
  * PlanetSelectState's own identical `for (i=0;i<elapsedFrames;i++)`
  * pad-poll shape): each tick re-reads all 4 controllers, synthesizes

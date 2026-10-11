@@ -222,7 +222,7 @@ typedef enum GameStateIndex {
  * `exit`, advances g_gameStateIndex to g_nextGameStateIndex (saving the old
  * value into g_prevGameStateIndex first), and calls the new state's
  * `init`. Stay declared `s16` (NOT `GameStateIndex`) despite holding these
- * enum values: this project builds with `-enum int` project-wide
+ * enum values: the build uses `-enum int` project-wide
  * (configure.py's cflags_base), so any enum-TYPED object is 4 bytes
  * regardless of value range - but symbols.txt has these 3 globals packed at
  * real 2-byte width with zero padding (g_gameStateIndex @ 0x8029C020 size 2,

@@ -13,7 +13,7 @@
  * the SAME Z_Malloc allocation - the returned pointer IS both the
  * header and (at +0x60) the copied blob. Field names beyond the confirmed
  * offsets/roles below are unconfirmed; no real struct name found anywhere
- * else in this project. */
+ * else. */
 /* A model resource as loaded; ParseResourceBlobAndComputeBounds copies it
  * right after its ParsedBlobHeader. The offsets are from the resource's
  * start. */

@@ -7,7 +7,7 @@
    table + relocation entries for every word here - see tools/elfutil.py's
    read_relocations()); nothing here is guessed. Entry order/count (23,
    0-21 real states + one sentinel) and every one of these 64 distinct
-   function names were already established by this project's own
+   function names were already established by the
    GameState.h/MainLoop.c investigation - this file just supplies the
    actual byte-exact table storage that was still living in the unclaimed
    auto_05_80164600_data blob.
@@ -17,7 +17,7 @@
    confirmed names via config/GKREB2/symbols.txt manual renames) - each
    gets its own local `extern void Name(void);` forward declaration in this
    file only (never included elsewhere), since only its ADDRESS is used
-   here, matching this project's own established convention for this exact
+   here, matching the established convention for this exact
    situation. Where a
    target already has a real, independently-decompiled signature elsewhere
    in the project (e.g. UpdateFrontEndState(s32) in
@@ -203,7 +203,7 @@ GameStateEntry g_gameStates[23] = {
 /* Real localized-asset-filename language-suffix table (found via this
  * file's own string scan - each entry is a real 4-byte, NUL-padded ASCII
  * suffix): "_en"/"_sp"/"_fr"/"_ge"/"_it", almost certainly appended to a
- * base filename to pick a per-language DVD asset (matches this project's
+ * base filename to pick a per-language DVD asset (matches the
  * other confirmed EN/ES/FR/DE/IT localization tables, e.g.
  * g_sysMessageStringTable in MessageStrings). Entry 0 is a real
  * 4-byte NUL run, not a language code - likely a "no suffix"/default slot.

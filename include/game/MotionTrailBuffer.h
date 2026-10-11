@@ -103,12 +103,12 @@
  *    slack) but NOT enforced: nothing stops `ringCounter` from exceeding
  *    5 within a single cycle and overwriting `ringCounter` itself (and
  *    beyond) with ring data - a genuine latent retail bug/quirk, not a
- *    transcription error on this project's side. No confirmed reader of
+ *    transcription error here. No confirmed reader of
  *    `ring` anywhere in the project (likely a rendering/trail-visual
  *    consumer outside this audit's file set).
  *  - pad_0xDC: genuinely unconfirmed byte range (+0xDC-+0xE5) - no
  *    consuming file anywhere in the project accesses any offset inside
- *    it - kept as plain byte padding per this project's own standing
+ *    it - kept as plain byte padding per the standing
  *    rule: don't guess a name/type
  *    for bytes with no confirmed access site. May simply be
  *    `entryTimes2`'s own unused physical tail (its parallel u16 array is

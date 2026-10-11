@@ -17,10 +17,10 @@ struct ShopState;
  * UNKNOWN_8 -> UNKNOWN_1 -> IDLE), each with its own confirmed field
  * mutations/thresholds/sounds (see the switch's own per-case comments) but
  * without an independently confirmed semantic label - named UNKNOWN_N per
- * this project's BootStage precedent (include/game/GameBoot.h) rather than
- * guessed, matching this project's standing rule against inventing
+ * the BootStage precedent (include/game/GameBoot.h) rather than
+ * guessed, matching the standing rule against inventing
  * plausible-sounding but unverified names. Storage stays plain `u8`
- * (ctx->0's real memory layout, per this project's FrontEndPhase.h precedent:
+ * (ctx->0's real memory layout, per the FrontEndPhase.h precedent:
  * an enum like this is for naming compared/switched literal values, not
  * for retyping the storage itself). */
 typedef enum ShopMenuGridMode {

@@ -189,7 +189,7 @@ void FadeSeMasterVolume(s32 volume, s32 fadeMs) {
  * @note Size: 0x74
  * @note Match: 100% (fuzzy)
  *
- * Real DVDCBCallback (matches its type exactly) - this project's sole real
+ * Real DVDCBCallback (matches its type exactly) - the sole real
  * caller (UpdateMusicStreamState) passes it directly to
  * DVDPrepareStreamAsync. On success (`result == 0`): starts playback
  * (AISetStreamPlayState(1)), and if g_musicStreamState's own +1 rate-select
@@ -216,7 +216,7 @@ void OnMusicStreamPrepared(s32 result, DVDFileInfo *info) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Real DVDCBCallback (matches its type exactly) - this project's sole real
+ * Real DVDCBCallback (matches its type exactly) - the sole real
  * caller (UpdateMusicStreamState) passes it directly to
  * DVDCancelStreamAsync. Sets g_musicStreamState's own +0 dispatch-case field
  * to 6 if the cancel succeeded (`result == 0`), or 5 otherwise -

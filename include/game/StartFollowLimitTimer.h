@@ -18,7 +18,7 @@ void StartFollowLimitTimer(Actor *ctx, f32 value, SubStateHook onStart, SubState
  * declared parameter count). The sole caller's own disasm-confirmed
  * behavior of setting up a real argument is the actual evidence, and it
  * points the other way - same "dead-but-real parameter" pattern as
- * ReleasePoolNode/ProjectActorDecal elsewhere in this project. */
+ * ReleasePoolNode/ProjectActorDecal elsewhere. */
 void ApplyActorInitValue35(s32 arg);
 
 void SetFollowMotionWaiting(void *actor);

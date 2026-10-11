@@ -212,7 +212,7 @@ s16 g_controllerIconPositions[6][2] = {
  * is just `sub` left over from the immediately-preceding unrelated
  * `stb r0,5(r4)` write, and the second call doesn't touch r4 at all. What
  * was previously guessed as a real 2nd argument is dead-register noise,
- * the same K&R-dead-register shape this project has hit before - not a real parameter. */
+ * the same K&R-dead-register shape seen before - not a real parameter. */
 
 /* Real render-state-reset-and-draw primitive, landed in
  * DrawGradientQuad - see that file's own comment. Declared in
@@ -523,7 +523,7 @@ static inline void DrawOptionsBackground(FrontEndState *item) {
  * observed to execute in retail; the still-pulsing-title-box branch is
  * unreachable given the current known transition graph. Kept as-is
  * (matches retail's own compiled logic, dead branches included) rather
- * than simplified, per this project's decompile-exactly convention. */
+ * than simplified, per the decompile-exactly convention. */
 static inline void DrawAwaitSaveSlotSelectLoadBackground(FrontEndState *item, u8 prevPhase) {
     if (prevPhase == 0xa) {
         return;
@@ -643,7 +643,7 @@ void ExitFrontEndState(void) {
  *
  * It loads `title%s.cat` (via the same generic
  * SetDvdReadMode/LoadDvdAssetEntry/SetSyncDvdRead LZ-asset-load sequence used
- * throughout this project) and, if the load succeeds, splits the decompressed
+ * throughout the code) and, if the load succeeds, splits the decompressed
  * archive into 5 sub-images by reading 6 consecutive u32 offsets packed at
  * the start of the buffer (buf[1..6], i.e. a tiny embedded "sub-resource
  * directory" - each image is `buf + offset[i]`..`buf + offset[i+1]`) and

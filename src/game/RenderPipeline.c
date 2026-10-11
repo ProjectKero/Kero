@@ -119,7 +119,7 @@ u8 g_tevAlphaInputRemap[8] = {0x05, 0x00, 0x04, 0x01, 0x05, 0x02, 0x00, 0x00};
  * SetTextRenderState's own `Mtx44 box` local (matches retail's real
  * dynamic stack-realignment prologue, same fix as BindDrawItemTexture's/
  * OpAxisAngleToSceneRotation's `Mtx44`/`color[16]`
- * locals elsewhere in this project), fixed SetTextRenderState. */
+ * locals elsewhere), fixed SetTextRenderState. */
 static u8 sSkipFrameCopy;
 /* one-shot "screen un-black is pending" flag - real setter is
  * RenderEngine_init (src/game/RenderEngine.c), which sets it to 1 at boot
@@ -166,7 +166,7 @@ extern u8 g_pendingUnblack;
  * f32 fields = 24 bytes), not per-field f32 assignments and not a real
  * memcpy() call - confirmed against retail, which moves each field with
  * plain lwz/stw (integer load/store) rather than lfs/stfs (a genuine
- * per-field float assignment) or a `bl memcpy` (this project's compiler
+ * per-field float assignment) or a `bl memcpy` (the compiler
  * config doesn't inline a 24-byte memcpy - it just calls the real libc
  * function, which retail's disasm does not do here). */
 typedef struct ViewportWords {

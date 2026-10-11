@@ -19,7 +19,7 @@
  * kVsyncTicksPerSecond cross-check). Named for their real role in this
  * easing switch, not their bare value, since plain names like "kTwo"/
  * "kPi" are already claimed by other, differently-addressed .sdata2
- * constants elsewhere in this project.
+ * constants elsewhere.
  * 3.0f/Two feed the real
  * `t*t*(3.0f - 2.0f*t)` = `3t^2 - 2t^3` smoothstep curve
  * (case 1); 3.1415927f / 2.0f = PI/2 feeds the case-2/case-3

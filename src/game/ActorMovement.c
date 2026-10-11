@@ -2618,7 +2618,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
  * retail's real 3232) purely from being fused into the same TU as its 3
  * real MovementState siblings above - no source line changed here, only
  * the file's own register-pressure/scheduling context, the same class of
- * effect this project's file-fusion backlog exists to recover (see
+ * effect the file-fusion backlog exists to recover (see
  * kero-file-fusion skill's own "Why bother" section).
  */
 void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
@@ -3588,7 +3588,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
 #pragma inline_max_total_size(100000)
 /* FindFirstGroundHit's own real body (0x800AFFB4-0x800B0380, still
  * undecompiled, out of this pass's scope) immediately overwrites its incoming
- * r4 with g_scene without ever reading it - confirmed via this project's own
+ * r4 with g_scene without ever reading it - confirmed via the
  * retail disasm of FindFirstGroundHit itself, not just inferred from a call
  * site. Real canonical signature is 3-arg (FindFirstGroundHit); this file's 2
  * call sites are 2-arg-only (no 3rd register confirmed live), so the middle

@@ -179,7 +179,7 @@ LevelPhaseHandler g_strokePlayPhaseHandlers[10] = {
  * = 4 rows exactly. That looked-up byte is then shifted left 2 and used to
  * index yet another table before being forwarded into
  * game/KeroVM.c's `GetKeroResource(s32 a, s32 b)` -
- * this project's confirmed relative-offset-table resolver, consistent with the pre-existing
+ * the confirmed relative-offset-table resolver, consistent with the pre-existing
  * finding here. g_attractZoneEntries later in this file is the SAME code shape
  * (shared cluster, different kind's own row contents). */
 u8 g_strokePlayZoneEntries[4][3] = {
@@ -463,7 +463,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * `-j 8 --best-only --stop-on-zero`), base score was anomalously high
  * (11240, not the "tens" a clean single-function base.c should show - this
  * function calls ~25 different `fn_` externs, several still-unlanded,
- * matching this project's own documented "heavy extern-to-unlanded-function
+ * matching the documented "heavy extern-to-unlanded-function
  * use inflates the score" caveat) and it plateaued without reaching 0 -
  * not chased further this session, a good candidate for a future longer run
  * or a structural lever.

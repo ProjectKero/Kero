@@ -28,7 +28,7 @@
  *    Options screenshot (Sound/BGM/SE/Vibration/Controller Type, of
  *    which Sound/BGM/SE/Controller Type are all otherwise accounted for)
  *    this is very likely the "Vibration: On/Off" toggle - see pad6 below,
- *    which was this project's earlier (now superseded) guess for where
+ *    which was the earlier (now superseded) guess for where
  *    that toggle lived.
  *  - bgmVolume/seVolume: MainLoop always seeds both to 3;
  *    InitSoundEngineState copies them into the active save

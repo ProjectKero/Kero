@@ -54,7 +54,7 @@
  *    DVDCancelStreamAsync/DVDClose call in UpdateMusicStreamState.
  *  - pad50: genuinely unconfirmed trailing byte range (+0x50-+0x6F) - no
  *    consuming file anywhere in the project accesses any offset inside
- *    it - kept as plain byte padding per this project's own standing
+ *    it - kept as plain byte padding per the standing
  *    rule: don't guess a name/type
  *    for bytes with no confirmed access site.
  */

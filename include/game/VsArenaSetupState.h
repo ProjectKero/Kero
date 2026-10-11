@@ -42,7 +42,7 @@ typedef ApproachValue VsArenaWidget;
  * picker", which was never seen in the actual game. Landed against exactly
  * ONE function (UpdateVsArenaSetupState, UpdateVsArenaSetupState)
  * so far - most of the tail is still raw padding. Field names are generic
- * unkXX offsets where semantics aren't confirmed, following this project's
+ * unkXX offsets where semantics aren't confirmed, following the
  * established convention for partially-understood state blobs (see game/
  * Message.h's FontAtlasContext). */
 typedef struct VsArenaSetupState {

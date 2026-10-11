@@ -359,7 +359,7 @@ void InitLevelState(void) {
     case 8:
         /* Retail re-reads g_levelData fresh here rather than reusing
          * the local `level` - the "don't cache a nested pointer field" tell
-         * recurring elsewhere in this project. */
+         * recurring elsewhere. */
         courseIndex = g_levelData->courseIndex;
         switch (courseIndex) {
         case 0x1C:
@@ -1239,7 +1239,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * Finally, re-fetches `parts[0]` and snaps its own (now-final) position
  * in place via one more `SettleYOnGround(primary, &primary->pos)` call
  * (the same generic "snap my own position" idiom used standalone
- * elsewhere in this project, e.g. SetupAimTurnState's own
+ * elsewhere, e.g. SetupAimTurnState's own
  * `SettleYOnGround(slotBuf, (u8*)slotBuf + 0x38)`), then propagates
  * `primary`'s complete position+rotation (12 words, +0x38..+0x68) to
  * `parts[1]` and `parts[2]` if they're set.

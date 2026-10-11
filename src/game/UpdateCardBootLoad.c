@@ -54,8 +54,8 @@
  * and the stack with no confirmed access anywhere (`worker.pad`).
  *
  * The "indexed lwzx vs materialized pointer" tie documented here in earlier
- * passes (still real for inpResetChannelDefaults/AppendS32RingBufferEntry elsewhere in
- * this project - AppendTimedEventToLog and SetSceneLightEnabled were the
+ * passes (still real for inpResetChannelDefaults/AppendS32RingBufferEntry elsewhere -
+ * AppendTimedEventToLog and SetSceneLightEnabled were the
  * same class and are now ALSO fixed, see those files' own comments) turned
  * out to be fixable after all once `records` became a real struct field
  * instead of a pointer computed at each use site - not a fundamental compiler
