@@ -378,7 +378,7 @@ s32 StartNewGameSetup(void) {
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
- * @note Match: 95.10% (fuzzy)
+ * @note Match: 99.22% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
  * LevelState's InitLevelState: allocates and zeroes the SAME
@@ -443,6 +443,7 @@ s32 StartNewGameSetup(void) {
  * of the declarations had no effect.
  */
 void InitLevelStateAttractMode(void) {
+    AttractCourse *entry;
     LevelData *level;
     CourseTemplateEntry *tmpl;
     Scene *scene;
@@ -489,8 +490,8 @@ void InitLevelStateAttractMode(void) {
     /* Optional "already-shuffled" round-data feed from NewGameSetup.c's
      * own multi-tick "start a new game" sequence - only live when this
      * level was entered via that exact flow. */
-    if (g_attractCourseStep >= 0 && (s8) g_attractCourseStep < 4) {
-        AttractCourse *entry = &g_levelTable[g_attractCourseOrder[(s8) g_attractCourseStep]];
+    entry = GetAttractCourseEntry(g_attractCourseStep);
+    if (entry != NULL) {
         Actor *frog = level->playerStates[0].frog;
 
         if (frog != NULL) {
@@ -528,7 +529,7 @@ void InitLevelStateAttractMode(void) {
             }
             extra = model->extraData;
             extra->scale = 1.0f;
-            extra->modelKind = tmpl->kind;
+            ((RenderSlotExtraData *) model->extraData)->modelKind = tmpl->kind;
             RotYToMtx44(rotMtx, tmpl->yRotation);
             model->rot[0].x = rotMtx[0][0];
             model->rot[0].y = rotMtx[0][1];
@@ -565,8 +566,8 @@ void InitLevelStateAttractMode(void) {
         void *actorObj;
         s32 flags;
 
-        actorObj = AllocActor(ACTOR_TYPE_CODED, 0, -1);
-        level->itemIcon = actorObj;
+        level->itemIcon = AllocActor(ACTOR_TYPE_CODED, 0, -1);
+        actorObj = level->itemIcon;
         flags = ((Actor *) actorObj)->flags | 0x20000000 | 0x40;
         ((Actor *) actorObj)->flags = flags;
         level->activeItem = -1;
