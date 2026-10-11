@@ -92,7 +92,7 @@ extern OctantBounds g_octantBounds[8];
 /**
  * A node of a mesh octree: the collision mesh whose root g_scene->octree
  * points to, and the static scene mesh BuildOctree builds (drawn by
- * DrawOctreeMesh). A branch uses `children`. A render node (isRenderLeaf)
+ * DrawCourseMesh). A branch uses `children`. A render node (isRenderLeaf)
  * owns a vertex pool and per-draw-slot face lists for its whole subtree; a
  * collision leaf (isLeaf) holds the faces inside its box. Leaves the walks
  * collect are linked through `next`. Nodes other than the root come from

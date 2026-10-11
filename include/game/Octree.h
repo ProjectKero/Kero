@@ -7,7 +7,7 @@
 #include "game/Scene.h"
 
 u64 CollectOctreeLeavesInFrustum(SceneView *view, OctreeNode *node, OctreeNode **listHead);
-void DrawOctreeMesh(OctreeRoot *root, SceneView *view);
+void DrawCourseMesh(OctreeRoot *root, SceneView *view);
 
 BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                      OctreeBuildQuad *quads);

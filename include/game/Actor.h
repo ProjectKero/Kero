@@ -80,7 +80,7 @@ enum ActorType {
                                      * load, the course's first static node repurposed to carry the mesh
                                      * (an OctreeRoot in extraData, also scene->octree - every static
                                      * shape merged into one octree by LoadStateScene). Drawn via
-                                     * DrawOctreeMesh, collision via the Octree find/push probes; the
+                                     * DrawCourseMesh, collision via the Octree find/push probes; the
                                      * other merged statics keep type 3 and are freed, their geometry
                                      * living on in the mesh. Released via FreeOctreeRoot */
     ACTOR_TYPE_MOTION = 8,          /* a motion node (MotionNodeState) */

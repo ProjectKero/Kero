@@ -715,7 +715,7 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
 
                     BuildNodeLocalToWorldMtx(view->modelMtx.m, node);
                     SetChannelMtx(0, view->modelMtx.m);
-                    DrawOctreeMesh(((Actor *) node)->extraData, view);
+                    DrawCourseMesh(((Actor *) node)->extraData, view);
                 }
                 break;
             case ACTOR_TYPE_RENDER_SLOT:

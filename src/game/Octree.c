@@ -1172,7 +1172,7 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
  * NonMatching: register numbering only (retail gives the slot mask r30/r31
  * and `root`/`view` r28/r29).
  */
-void DrawOctreeMesh(OctreeRoot *root, SceneView *view) {
+void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
     u64 slotMask;
     OctreeNode *leaves;
     s32 slot;
