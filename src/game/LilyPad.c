@@ -219,7 +219,7 @@ s32 TickLilyPadWobble(void *a, Actor *self, void *extra) {
 /**
  * @note Address: 0x80053970
  * @note Size: 0x408
- * @note Match: 97.66% (fuzzy)
+ * @note Match: 99.88% (fuzzy)
  *
  * Per-frame update of a Lily Pad (code 0x04): it dips and swings under the
  * frog and flings it, by the state in its extra data. State 1 is TickLilyPadSwingOut (the swing out) and
@@ -316,7 +316,8 @@ void TickLilyPad(Scene *scene, Actor *actor) {
         }
         fade = remaining / 3.0f;
         wave = SinPoly(5.0f * extra->timer);
-        AxisAngleToMtx44(oscillation, &extra->axis, -extra->swingAngle * (fade * wave));
+        fade *= wave;
+        AxisAngleToMtx44(oscillation, &extra->axis, -extra->swingAngle * fade);
         RotateVectors(oscillation, actor->rot, extra->riderStartRot, 3);
         actor->flags |= ACTOR_FLAG_ROTATED;
         return;
