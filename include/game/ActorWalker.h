@@ -23,4 +23,9 @@ void SettleYOnGround(Actor *actor, Vec *pos);
 void SetRenderSlotMarker(void *actor, s16 field0x114, s16 field0x7E);
 void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view);
 
+/* The leader's flags an UpdateFollowerActor follower copies. */
+#define FOLLOWER_COPIED_FLAGS                                                                       \
+    (RENDER_SLOT_PIN_ROOT_HEIGHT | RENDER_SLOT_PIN_ROOT | RENDER_SLOT_CANCEL_ROOT_POSE | RENDER_SLOT_SKIP_CULL | \
+     RENDER_SLOT_MIRRORED)
+
 #endif

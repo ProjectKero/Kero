@@ -430,7 +430,7 @@ void UpdateWalkerPose(Actor *actor, RenderSlotExtraData *extra, f32 delta) {
  * with no leader the actor is hidden (flags |= 0x20000040). Otherwise it
  * takes the leader's position and rotation basis, switches to the
  * leader's animation and pose when they differ, copies the leader's
- * animation flags (0x3D000000), advances its own animation timer by `dt`
+ * FOLLOWER_COPIED_FLAGS (root pinning, skip-cull and mirroring), advances its own animation timer by `dt`
  * and, if that moved its root vertically, applies the root motion.
  */
 void UpdateFollowerActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
@@ -454,8 +454,8 @@ void UpdateFollowerActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
         SwitchAnimChannel(actor, leaderExtra->animIndex);
         extra->pendingAnim = leaderExtra->pendingAnim;
     }
-    extra->flags &= ~0x3D000000;
-    extra->flags |= leaderExtra->flags & 0x3D000000;
+    extra->flags &= ~FOLLOWER_COPIED_FLAGS;
+    extra->flags |= leaderExtra->flags & FOLLOWER_COPIED_FLAGS;
     AdvanceAnimTimerAndEvaluate(actor, dt);
 
     if (fabsf(extra->rootDelta.y) > 1e-07f) {

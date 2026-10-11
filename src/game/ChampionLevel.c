@@ -1229,12 +1229,9 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * Y, `near` is used as `primary`'s final position outright. Otherwise, a
  * SECOND candidate ("far") is built the same way using +0.6 instead of
  * -0.6, also snapped via `SettleYOnGround`; whichever of `near`/`far` ends up
- * with a Y closer to `child`'s own Y wins - if `far` wins, an extra
- * "adjusted position" flag (bit 0x01000000) is OR'd into the +0x74
- * extra-data flags word of `parts[0]`, `parts[1]` (if set), and `parts[2]`
- * (if set); if `near` wins (either on the first try or after losing the
- * comparison to `near` again), that flag is left untouched - a real,
- * confirmed asymmetry in retail's own control flow, not a guess.
+ * with a Y closer to `child`'s own Y wins. All three parts' RENDER_SLOT_MIRRORED
+ * flags are cleared first and set again only if `far` wins, so the frog is
+ * drawn mirrored on that side.
  *
  * Finally, re-fetches `parts[0]` and snaps its own (now-final) position
  * in place via one more `SettleYOnGround(primary, &primary->pos)` call
@@ -1268,20 +1265,19 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
         cand = child->pos;
     }
 
-    /* Clear the "adjusted position pending" flag on all three actor slots
-     * before the near/far height comparison decides whether to set it
-     * again. */
-    *(u32 *) ((u8 *) primary->extraData) &= ~0x01000000;
+    /* The frog is drawn mirrored only when it stands on the far side;
+     * clear the flag on all three parts before deciding. */
+    ((RenderSlotExtraData *) primary->extraData)->flags &= ~RENDER_SLOT_MIRRORED;
     {
         Actor *part1 = player->parts[1];
         Actor *part2;
 
         if (part1 != NULL) {
-            *(u32 *) ((u8 *) part1->extraData) &= ~0x01000000;
+            ((RenderSlotExtraData *) part1->extraData)->flags &= ~RENDER_SLOT_MIRRORED;
         }
         part2 = player->parts[2];
         if (part2 != NULL) {
-            *(u32 *) ((u8 *) part2->extraData) &= ~0x01000000;
+            ((RenderSlotExtraData *) part2->extraData)->flags &= ~RENDER_SLOT_MIRRORED;
         }
     }
 
@@ -1306,14 +1302,14 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
 
             primary->pos = farPos;
 
-            *(u32 *) ((u8 *) primary->extraData) |= 0x01000000;
+            ((RenderSlotExtraData *) primary->extraData)->flags |= RENDER_SLOT_MIRRORED;
             part1 = player->parts[1];
             if (part1 != NULL) {
-                *(u32 *) ((u8 *) part1->extraData) |= 0x01000000;
+                ((RenderSlotExtraData *) part1->extraData)->flags |= RENDER_SLOT_MIRRORED;
             }
             part2 = player->parts[2];
             if (part2 != NULL) {
-                *(u32 *) ((u8 *) part2->extraData) |= 0x01000000;
+                ((RenderSlotExtraData *) part2->extraData)->flags |= RENDER_SLOT_MIRRORED;
             }
         } else {
             primary->pos = nearPos;

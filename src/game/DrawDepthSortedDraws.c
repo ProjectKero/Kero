@@ -53,7 +53,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
 
         if (view->lastDrawnNode != node) {
             view->lastDrawnNode = node;
-            if (extra->flags & 0x01000000) {
+            if (extra->flags & RENDER_SLOT_MIRRORED) {
                 BuildNodeMirroredLocalToWorldMtx(view->modelMtx.m, draw->owner);
                 SetRenderOption(RENDER_OPTION_CULL_MODE, 1);
             } else {
@@ -69,7 +69,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
         } else {
             DrawShapePrimitiveFlagged(draw->owner, draw->item);
         }
-        if (*(u32 *) extra & 0x01000000) {
+        if (extra->flags & RENDER_SLOT_MIRRORED) {
             SetRenderOption(RENDER_OPTION_CULL_MODE, 2);
         }
         break;
