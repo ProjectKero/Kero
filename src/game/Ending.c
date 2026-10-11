@@ -147,7 +147,7 @@ u16 g_endingSizes1[18][2] = {
  * `(blob[0]+0x26)*4`), sets up a g_scene+0xc substructure (same
  * hand-inlined SetVec3 (now a real, landed Vec3 setter - see
  * SetVec3) call and hand-inlined 3x3-identity-matrix
- * float fill the newly-landed InitSoundTestState/
+ * float fill the InitSoundTestState/
  * InitHolePreviewState already establish, plus one extra field at
  * +0x164 and a call to still-undecompiled UpdateSceneViewProjection), sets up the
  * shared g_screenFadeOverlay fade-in (same SetScreenFadeOverlayThresholds

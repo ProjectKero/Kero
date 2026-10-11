@@ -593,7 +593,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
  * `nextOffset - offset`, inserted between `value` and `flags`) that the
  * existing header's other call sites don't pass. Declared locally rather
  * than changing the shared header (which would need re-verifying every
- * other already-landed caller). */
+ * other caller). */
 
 /* Real per-call-site 4-word rodata source pair for
  * PlanetSelectConfirmPhase's own SetScreenFadeOverlayThresholds setup call - CONFIRMED

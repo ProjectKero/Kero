@@ -482,7 +482,7 @@ static inline void DrawMainMenuBackground(FrontEndState *item) {
  * differs from phase 3/main-menu's own entry-frame special case, which
  * DOES show the pulsing box on its first frame - this phase never does);
  * every frame after that defers entirely to the Options menu's own real,
- * already-landed draw routine (DrawSoundOptionsMenu, game/
+ * draw routine (DrawSoundOptionsMenu, game/
  * SoundOptionsMenuDraw.c), which draws its own independent background
  * from the shared pool's 5th slot. */
 static inline void DrawOptionsBackground(FrontEndState *item) {
@@ -539,7 +539,7 @@ static inline void DrawAwaitSaveSlotSelectLoadBackground(FrontEndState *item, u8
 }
 
 /* Phase 8 (UpdateLanguageSettingScreen, OptionsLanguageSetting)
- * draw case - defers entirely to the already-landed, real language-select
+ * draw case - defers entirely to the real language-select
  * widget draw routine. */
 static inline void DrawLanguageSelectBackground(FrontEndState *item) {
     DrawLanguageSelectMenu(&item->languageBgEntry, &item->languageMenu);

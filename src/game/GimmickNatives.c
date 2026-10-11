@@ -4383,7 +4383,7 @@ void OpPlayStreamTrack(KeroFiber *record, void *stack) {
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Transparent void(void) forwarder to the already-landed ForwardToCancelMusicStream
+ * Transparent void(void) forwarder to the ForwardToCancelMusicStream
  * (game/LevelExitDebugFlagAndSoundThunks.c), which itself forwards to
  * CancelMusicStream - same "ForwardVoidCallTo<Target>" convention
  * used throughout the code for this shape (see e.g.

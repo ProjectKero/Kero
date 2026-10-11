@@ -651,7 +651,7 @@ void SetWidgetRecordPosition(WidgetRecord *record, s16 x, s16 y) {
  * traces a complete, real draw sequence that pins down what this object
  * actually is: it loads the persistent manager's own +0x88 field as a
  * texture id and calls `BindTextTexture(texId)` (game/
- * MessageTextureCache.c - the project's own real, already-landed message/
+ * MessageTextureCache.c - the project's own real message/
  * glyph-texture binder), sets `SetRenderOption(RENDER_OPTION_..=0x18,
  * 1)`, resets tev stage 0 (`ClearVtxDesc(0)`), configures 2 tev
  * stages (`SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0)` /

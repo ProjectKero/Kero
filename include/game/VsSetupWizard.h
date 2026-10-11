@@ -64,7 +64,7 @@ void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
  *     limit strings it's built around (kNeedMoreCoinsMsgEn/kInventoryFullMsgEn).
  *
  * RELATIONSHIP TO UpdateVsArenaSetupState: this is a
- * DIFFERENT implementation from the already-landed UpdateVsArenaSetupState
+ * DIFFERENT implementation from the UpdateVsArenaSetupState
  * (0x800C09CC, GAME_STATE_VS_ARENA state 20's own UpdateVsArenaState),
  * which covers what looks like the same Entry/Assign/Character+Frog/Get
  * Ready screen set through a completely different state byte (+0x55) and

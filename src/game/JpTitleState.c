@@ -286,7 +286,7 @@ void ExitJpTitleState(void) {
  * `(g_padStatus->trg, 0.033333335f)` - the same real named 1/30 pooled
  * constant and fixed-dt convention every other real caller of these 2
  * functions uses. Advances the shared g_screenFadeOverlay/g_fadeState fade
- * timers (AdvanceScreenFadeOverlay/UpdateFadeState, both already-landed) once
+ * timers (AdvanceScreenFadeOverlay/UpdateFadeState) once
  * per iteration - same 0.033333335f constant.
  *
  * After the loop, unless frame updates are globally suspended
@@ -295,7 +295,7 @@ void ExitJpTitleState(void) {
  * with DrawMovieFrame; default: DrawJpTitleState), unconditionally calls
  * DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords, draws the shared
  * g_screenFadeOverlay/g_fadeState overlays (same dirty-byte-gated
- * DrawScreenFadeOverlay pattern the already-landed functions
+ * DrawScreenFadeOverlay pattern the functions
  * establish), restores render state/finishes the frame copy, and, gated by
  * that same +0x18 field, calls the now-landed MovieDrawDone passing that
  * field's own pointer value as its real arg0 (confirmed via retail disasm -

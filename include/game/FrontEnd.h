@@ -45,7 +45,7 @@ s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elaps
  * here, is a second on/off toggle GameSettings.h had only guessed might
  * live in its unconfirmed `pad6` bytes - it doesn't, it's this bit). */
 /* Real Options-menu update handler (phase 4 of g_frontEndPhaseHandlers,
- * .text:0x80023A8C, size 0x780) - paired with the already-landed draw
+ * .text:0x80023A8C, size 0x780) - paired with the draw
  * routine DrawSoundOptionsMenu (SoundOptionsMenuDraw-to-be,
  * currently still fn_-named at .text:0x80022DEC). Reachable 2 ways,
  * both confirmed by this function's own exit logic: (1) from the real

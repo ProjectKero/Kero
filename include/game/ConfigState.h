@@ -53,7 +53,7 @@ s32 CompareConfigStateWords(s32 arg);
 
 /* Real body (GetConfigThreshold) never reads its argument,
  * but both real callers (KeroNatives_8002AD5C, part of
- * the batch-mined ForwardValueToDestField0x10_N cluster's own
+ * the ForwardValueToDestField0x10_N cluster's own
  * documented "1-arg getter" shape) are disasm-confirmed to set up a real
  * r3 argument before the `bl` - same "dead-but-real parameter" pattern as
  * ResetConfigStateByte (SetConfigStateWord) and

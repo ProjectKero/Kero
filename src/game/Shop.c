@@ -69,7 +69,7 @@ Vec g_shopTabCameraTargets[3] = {
  * ShopStateUpdate all declare
  * `extern TexturedRect g_shopRects[0x35];` and index it directly
  * (`&g_shopRects[i]`) as a shop-screen icon/digit atlas table. Not a
- * disasm re-derivation - this is the real, already-landed type.
+ * disasm re-derivation - this is the real type.
  */
 TexturedRect g_shopRects[0x35] = {
     { 0, 0, 128, 64, 4352, 9472, 8448, 11520 },

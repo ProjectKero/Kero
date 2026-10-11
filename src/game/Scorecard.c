@@ -129,7 +129,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
  * context blob (`g_scorecardContext`, the same global `ScorecardState`'s
- * own already-landed `ExitScorecardState` frees) and sets its own
+ * own `ExitScorecardState` frees) and sets its own
  * view-mode byte (`ctx+0x18`: exit reason 4 -> 1, reason 5 -> 2, anything
  * else -> 0 - the SAME reason values `ResultsState`'s own
  * `InitResultsState` and `ResultsStateExit`'s own

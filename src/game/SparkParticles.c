@@ -908,7 +908,7 @@ static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node) {
  * @note Size: 0x60
  * @note Match: 100% (fuzzy)
  *
- * Address-contiguous with the already-landed StopSparkleBurst/
+ * Address-contiguous with the StopSparkleBurst/
  * StopSparkleGlow/IsSparkleGlowActive.c cluster (same the level's sparkNode
  * "maybe absent" pointer, same +0x74 sub-object StopSparkleBurst already
  * operates on). If that sub-object exists, copies `arg0`'s own 3 leading

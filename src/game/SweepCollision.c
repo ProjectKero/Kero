@@ -660,7 +660,7 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
  * Builds an axis-aligned query box from `actor`'s own `pos +/- extentMin/
  * extentMax`, padded by `threshold * kSweepTwo` on every axis, and
  * range-queries the world octree (`g_scene->poolNodeListHead`) via
- * the already-landed `QueryCollisionTreeRange` (mask `0x104`). Walks the
+ * the `QueryCollisionTreeRange` (mask `0x104`). Walks the
  * returned candidate chain (NOT the octree's own sibling `next` - the
  * `resultNext` field QueryCollisionTreeRange already spliced), skipping
  * `actor`'s own node (pointer-identity self-exclusion) and any node with

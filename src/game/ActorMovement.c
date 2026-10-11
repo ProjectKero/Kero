@@ -59,7 +59,7 @@
  * carry the switch's own (arg0, arg1, farg0) unchanged) - correlated
  * exactly with which jump-table index is UNIQUE vs SHARED between 2+
  * case labels (shared targets DO get an explicit reload); given the 5
- * already-landed siblings above share this exact (void*, void*, f32)
+ * siblings above share this exact (void*, void*, f32)
  * signature regardless of whether their own call sites here reload,
  * the same signature/argument shape is used uniformly below and MWCC's
  * own codegen is left to decide the reload, matching the fact that
@@ -4702,7 +4702,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
  * `obj->0x7A` to one of ~30 movement-state
- * handlers, including the already-landed siblings UpdateBounceTrajectoryMovementState/
+ * handlers, including the siblings UpdateBounceTrajectoryMovementState/
  * UpdateLaunchTrajectoryMovementState/UpdateYWindowMovementState/UpdateYBlendMovementState/UpdateSwingRotationMovementState/UpdateSwingTrajectoryMovementState/
  * UpdateGroundProbeMovementState/UpdateHoleCompletionMovementState.
  *

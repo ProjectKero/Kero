@@ -672,7 +672,7 @@ void ExitResultsState(void) {
  * ResultsState's own `InitResultsState` for the allocation and
  * most of this struct's other confirmed fields) - held in the file-scope
  * global `g_resultsScreenContext` (already referenced by name, as a raw `void*`, by
- * 10+ other already-landed files; e.g.
+ * 10+ other files; e.g.
  * ForwardActorResultFromGameStateResults reads its own `+0x13CC`
  * typewriter message box field).
  *

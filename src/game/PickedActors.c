@@ -634,7 +634,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  *  - builds a 32-vertex (4 rings * 8 points/ring) circular fan at +0x68:
  *    each ring's radius is `0.25*(ring+1)*scale` (a linear 0.25/0.5/
  *    0.75/1.0 ramp to the caller's own `scale`), each point's angle is
- *    `i * (pi/4)` via the already-landed SinCosPoly (a full 8-point
+ *    `i * (pi/4)` via the SinCosPoly (a full 8-point
  *    octagon per ring), position (x,z) = (cos,sin)*radius with y=0, and
  *    a texture coordinate radially mapped into [0,1024] via the
  *    standard `1024*((cos_or_sin*ringFactor)+1)*0.5` transform (ringFactor

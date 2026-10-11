@@ -273,7 +273,7 @@ void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
  *    clears) +0x74's own +0xC sub-buffer.
  *  - type 4: if the slot's model has a second skeleton's data, frees it
  *    and tears that skeleton down via FreeAnimSkeleton, then always
- *    calls FreeActorVertexBuffer(node) (already-landed: clears +0x74's own +0xD0
+ *    calls FreeActorVertexBuffer(node) (clears +0x74's own +0xD0
  *    and frees its +0xDC if set).
  *  - type 5 or 6: 4 consecutive Task* slots at +0x68/+0x6C/+0x70/+0x74
  *    are each freed via FreeTaskFromPool and cleared if non-NULL (the

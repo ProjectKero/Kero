@@ -65,7 +65,7 @@ typedef Vec CourseZoneRecord;
  *
  * Field-by-field:
  *  - field50: an `s16` gated `>= 0` and, if so, forwarded verbatim as the
- *    already-landed `StartKeroEvent` (StartKeroEvent)'s own `b` (event/
+ *    `StartKeroEvent` (StartKeroEvent)'s own `b` (event/
  *    hit-reaction id) argument - see LoadStateScene. Real deeper
  *    identity beyond "an event id, sometimes -1 meaning none" unconfirmed.
  *  - courseCount: per-currently-selected-world course count - the loop
@@ -81,7 +81,7 @@ typedef Vec CourseZoneRecord;
  *    and both course-select hint-menu substeps) - the SAME "event/hit-
  *    reaction id" shape `StartKeroEvent` already documents for
  *    EatFly, ObjectTriggerCheck's own `trigger`-id
- *    argument. Named from DispatchActorMovementState's own already-landed doc
+ *    argument. Named from DispatchActorMovementState's own doc
  *    comment, which explicitly calls this "the level's hazard sound slot"
  *    (`g_resolvedCourseHandle.0x6A`) and gates a hazard-collision accumulator on it
  *    being set; ANOTHER consumer's own file-local comment independently
@@ -97,7 +97,7 @@ typedef Vec CourseZoneRecord;
  *  - lights: the course's lights (a zero type marks an unused slot),
  *    added to the scene enabled by LoadStateScene.
  *  - field148/field14C: 2 raw `f32`s, forwarded as the last 2 arguments to
- *    the already-landed `SetSceneViewDepthRange` (game/SceneCamera.c) by
+ *    the `SetSceneViewDepthRange` (game/SceneCamera.c) by
  *    LoadStateScene only - real meaning unconfirmed.
  *  - fogStartZ/fogEndZ/fogColor: a global fog-zone descriptor applied once
  *    per Champion-mode draw frame (DrawChampionSceneFrame) via
@@ -133,7 +133,7 @@ typedef Vec CourseZoneRecord;
  *    byte aligned) followed immediately by `count` variable-length shape
  *    records (per-record real size = offsetTable[i+1]-offsetTable[i]);
  *    each record is appended into scene->shapeTable via the
- *    already-landed AppendTableEntry8, then either zeroed at its own
+ *    AppendTableEntry8, then either zeroed at its own
  *    +0x2A/+0x2C or (if a texBindingCache-derived bias is positive) has that
  *    bias added into each of its own variable-count +0x20 sub-array
  *    entries' +0xE u16 field - result cached at scene->field0x68.

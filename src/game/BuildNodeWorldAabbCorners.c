@@ -23,7 +23,7 @@
  *
  * - If `ACTOR_FLAG_ROTATED` is set: generates the 8 corners as
  *   plain scalar assignments (the same min/max permutation pattern as
- *   the already-landed BuildAabbCorners, but NOT a call to it -
+ *   the BuildAabbCorners, but NOT a call to it -
  *   retail inlines this copy directly, no `bl`), then transforms all 8 through `scratch` via TransformPoints.
  * - Otherwise (axis-aligned node): takes a faster real Gekko paired-
  *   single path that scales+translates each extent directly (no matrix

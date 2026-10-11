@@ -94,7 +94,7 @@
  *    scaled value; the entry at `clamp(ringCounter - 1, 0)` gets its OWN
  *    `prevCounter` stamped with the current (pre-increment) `ringCounter`
  *    raw value (ground-truth-confirmed carry-mask clamp idiom at
- *    0x8002EE48-0x8002EE68, matching the already-landed C's plain
+ *    0x8002EE48-0x8002EE68, matching the plain
  *    ternary). `ringCounter` is then incremented with a bare `addi/sth` -
  *    **no mask or wraparound of any kind exists in this function**
  *    (ground-truth-confirmed - the only reset is the full-buffer memset
