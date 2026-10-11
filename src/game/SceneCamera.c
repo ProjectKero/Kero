@@ -56,7 +56,7 @@ void SetSceneViewDepthRange(f32 nearZ, f32 farZ, SceneView *view, u32 zMin, u32 
 /**
  * @note Address: 0x8012D2B4
  * @note Size: 0x1D8
- * @note Match: 97.71% (fuzzy)
+ * @note Match: 98.31% (fuzzy)
  *
  * Rebuilds `view`'s projection: the six camera-space frustum planes (the
  * top/bottom pair from half of fovY, the left/right pair from the matching
@@ -316,8 +316,8 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f) {
      * with the sine is not known. */
     sinHalfFov = SinPoly(fovY / 2.0f);
     memset(m, 0, sizeof(Mtx44));
-    cot = 1.0f / TanPoly(fovY / 2.0f);
     m[1][1] = sinHalfFov;
+    cot = 1.0f / TanPoly(fovY / 2.0f);
     depthScale = n / (n - f);
     m[0][0] = aspect * cot;
     m[1][1] = cot;
