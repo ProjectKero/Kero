@@ -26,96 +26,39 @@
 #include "game/DolphinRuntimeState.h"
 
 
+typedef struct EntryWalkTimer {
+    f32 timer;           /* +0x00 */
+    f32 thresholds[1];   /* +0x04, indexed: cumulative end time of each entry */
+    f32 thresholds1[1];  /* +0x08, the same table seen from entry 1 (thresholds1[i] == thresholds[i + 1]) */
+    u8 pad0c[0x18];
+    u32 entries[1];      /* +0x24, indexed: the packed colors */
+    u8 pad28[0x18];
+    u8 entryIndex;       /* +0x40 */
+    u8 entryCount;       /* +0x41 */
+    u8 pad42[2];
+    u16 entryChanged;    /* +0x44 */
+    u16 flags2;          /* +0x46, bit 0: paused, bit 1: loop */
+} EntryWalkTimer;
+
 /* The header copy FadeTargetDrawCallback edits before installing it. */
+DrawItemList g_drawItemListCopy;
 
-
-typedef struct fn_80032D40_Sub {
-    u8 pad18[0x18];
-    f32 thresholds1[1]; /* +0x18, aliases StepTextureKeyframeMotion's thresholds[i+1], indexed */
-    u8 pad1c[0x18];
-    u32 entries[1]; /* +0x34, indexed: the packed colors */
-} fn_80032D40_Sub;
-
-/**
- * @note Address: 0x80032D40
- * @note Size: 0x54
- * @note Match: 100.00% (fuzzy)
- *
- * Appends one keyframe to an actor's keyframe-timer sub-object at
- * arg0's own +0x74 - the same object StepTextureKeyframeMotion receives as its own
- * `arg1` and reads via `ctx = arg1+0x10`, and that
- * ResetActorSubStateAt0x10 resets before this function is first
- * called for a given actor. Unlike the geographically adjacent
- * UpdateYawSpinMotion/StepTextureKeyframeMotion/StepKeyframeTimerMotion, this is not itself a case handler
- * of the UpdateMotionNode opcode dispatcher - its sole caller is a loop in
- * InitFrogLauncher that runs once per newly-spawned actor, walking a
- * `g_motionTrailBuffer` global table and calling
- * `AppendColorKeyframe(newActor, entry->dataPtr, entry->duration)` once per
- * entry.
- *
- * Stores `arg1` into a per-actor pointer array at +0x34 indexed by a
- * running "entries added so far" counter at +0x51 (reset to 0 by
- * ResetActorSubStateAt0x10, incremented here every call - distinct
- * from StepTextureKeyframeMotion's own `keyCount` at +0x2c). Builds StepTextureKeyframeMotion's
- * cumulative-duration table one entry at a time: the first call writes
- * `farg0` directly to +0x18 (thresholds[1] - thresholds[0] at +0x14
- * stays implicitly 0); every later call instead adds `farg0` onto the
- * previous entry's cumulative total.
- */
 /**
  * @note Address: 0x80032DE4
  * @note Size: 0x114
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Sibling of UpdateYawSpinMotion's, StepTextureKeyframeMotion's own opcode-dispatch
- * case-body family (UpdateMotionNode, still unclaimed) - `arg1` is that shared
- * context, `farg0` is a per-case operand float from the dispatcher's own
- * case data. Shares StepTextureKeyframeMotion's own `ctx = arg1+0x10` sub-object (same
- * `timer`/`thresholds[]` fields at +0x0/+0x4) and AppendColorKeyframe's
- * `entries`/entry-count bookkeeping (ctx+0x41 is the same field as
- * AppendColorKeyframe's own `sub[0x51]`), but drives a separate walk index
- * (`entryIndex` at ctx+0x40, distinct from StepTextureKeyframeMotion's own `index` at
- * ctx+0x26) through the cumulative-duration table AppendColorKeyframe builds.
+ * Steps the color keyframe motion built by AppendColorKeyframe: unless
+ * paused (flags2 bit 0), adds `farg0` seconds to the timer and advances
+ * `entryIndex` while the timer is past that entry's end time. Past the last
+ * entry it either loops back to entry 0 (flags2 bit 1) or pauses and rewinds.
+ * Finishes by storing the 0-1 progress through the current entry in
+ * `thresholds[0]` and clearing `entryChanged`.
  *
- * Unless a "paused" flag (ctx+0x46 bit 0) is set, accumulates `farg0` into
- * the shared `timer`, then advances `entryIndex` while `timer` exceeds
- * `thresholds1[entryIndex]` (AppendColorKeyframe's own alias for
- * `thresholds[entryIndex + 1]`): once the last entry is passed, either wraps
- * back to entry 0 (ctx+0x46 bit 1 set - "loop" mode) or marks itself paused
- * and resets `timer`/`entryIndex`/`thresholds[0]` through a fresh
- * `arg0->extraData` pointer dereference (`arg0` is a real `Actor *`; the same
- * extra-data object this function's own `arg1` already is, seen from its
- * caller - retail re-derives it here instead of reusing the parameter). A
- * trailing sanity check snaps `entryIndex` back to 0 if
- * `thresholds[entryIndex]` ever exceeds `timer`. Always finishes by computing
- * a 0-1 interpolation fraction for the current entry - `timer /
- * thresholds[1]` for entry 0 (implicitly starting from 0), or `(timer -
- * thresholds[entryIndex]) / (thresholds[entryIndex+1] -
- * thresholds[entryIndex])` otherwise - written back into `thresholds[0]`
- * itself as a write-only scratch output slot, then clears a separate
- * `entryChanged` flag at ctx+0x44.
+ * One of the case bodies UpdateMotionNode dispatches to (see
+ * UpdateYawSpinMotion); `arg0` is only used to re-read the extra data on the
+ * pause path, as retail does.
  */
-typedef struct EntryWalkTimer {
-    f32 timer;           /* +0x0, same field as StepTextureKeyframeMotion's KeyframeTimer.timer */
-    f32 thresholds[1];   /* +0x4, indexed; same array as StepTextureKeyframeMotion's thresholds[]/
-                             AppendColorKeyframe's thresholds1 alias. thresholds[0] is also
-                             this function's own write-only fraction-output scratch word. */
-    f32 thresholds1[1];  /* +0x8, indexed; same alias AppendColorKeyframe already names
-                             (thresholds1[i] == thresholds[i+1]) - used here directly
-                             by index (no +1) for the loop's own advance check. */
-    u8 pad10[0x34];
-    u8 entryIndex;        /* +0x40 */
-    u8 entryCount;         /* +0x41, same field as AppendColorKeyframe's own sub[0x51] */
-    u8 pad42[2];
-    u16 entryChanged;       /* +0x44 */
-    u16 flags2;               /* +0x46, bit0: paused, bit1: loop */
-} EntryWalkTimer;
-
-#include <dolphin/types.h>
-#include "game/FrogLauncher.h"
-
-DrawItemList g_drawItemListCopy;
-
 void StepKeyframeTimerMotion(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
     EntryWalkTimer *ctx = (EntryWalkTimer *) &arg1->u;
     u8 index;
@@ -154,61 +97,43 @@ void StepKeyframeTimerMotion(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
     ctx->entryChanged = 0;
 }
 
-/**
- * @note Address: 0x80032DB4
- * @note Size: 0x30
- * @note Match: 100% (fuzzy)
- *
- * Through the actor's extra data (include/game/RenderSlot.h): ORs
- * `flags` into a u16 at slot+0x56; if bit 0 of `flags` is set, also
- * resets the slot's own +0x10/+0x14 floats to 0.0f and
- * clears a byte at +0x50.
- */
-void SetActorModelFlags(Actor *ctx, s32 flags) {
-    EntryWalkTimer *slot = (EntryWalkTimer *) &((MotionNodeState *) ctx->extraData)->u;
-
-    slot->flags2 |= flags;
-    if (flags & 1) {
-        f32 val = 0.0f;
-
-        slot->timer = val;
-        slot->entryIndex = 0;
-        slot->thresholds[0] = val;
-    }
-}
+/* A motion node's extra data seen from its start, as AppendColorKeyframe
+ * writes the color keyframe table that EntryWalkTimer (the same data from
+ * +0x10) reads back. */
+typedef struct ColorKeyframeNode {
+    u8 pad00[0x14];
+    f32 thresholds[1];   /* +0x14, indexed: cumulative end time of each entry */
+    f32 thresholds1[1];  /* +0x18, the same table from entry 1 */
+    u8 pad1c[0x18];
+    u32 entries[1];      /* +0x34, indexed: the packed colors */
+    u8 pad38[0x19];
+    u8 entryCount;       /* +0x51 */
+} ColorKeyframeNode;
 
 /**
- * @note Address: 0x80032D94
- * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Address: 0x80032D40
+ * @note Size: 0x54
+ * @note Match: 100.00% (fuzzy)
  *
- * Clears ctx->0x74's own +0x51 byte, +0x10 float (stored twice - a
- * genuine retail redundancy, not an artifact), and +0x54 s16.
+ * Appends a color keyframe held for `duration` seconds to the actor's
+ * keyframe sub-object (reset by ResetActorSubStateAt0x10): stores `color`,
+ * and extends the cumulative end-time table by `duration`. Called by
+ * InitFrogLauncher once per motion-trail entry.
  */
-void ResetActorSubStateAt0x10(Actor *ctx) {
-    EntryWalkTimer *sub = (EntryWalkTimer *) &((MotionNodeState *) ctx->extraData)->u;
-
-    sub->entryCount = 0;
-    sub->timer = 0.0f;
-    sub->entryChanged = 0;
-    sub->timer = 0.0f;
-}
-
 void AppendColorKeyframe(Actor *arg0, u32 color, f32 duration) {
-    u8 *sub = arg0->extraData;
-    fn_80032D40_Sub *subS = (fn_80032D40_Sub *) sub;
+    ColorKeyframeNode *node = arg0->extraData;
     u8 count;
 
-    subS->entries[sub[0x51]] = color;
+    node->entries[node->entryCount] = color;
 
-    count = sub[0x51];
+    count = node->entryCount;
     if (count == 0) {
-        subS->thresholds1[count] = duration;
+        node->thresholds1[count] = duration;
     } else {
-        *(f32 *) (sub + 0x18 + count * 4) = *(f32 *) (sub + 0x14 + count * 4) + duration;
+        node->thresholds1[count] = node->thresholds[count] + duration;
     }
 
-    sub[0x51] += 1;
+    node->entryCount += 1;
 }
 
 /**
