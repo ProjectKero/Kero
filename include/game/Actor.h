@@ -76,7 +76,12 @@ enum ActorType {
     ACTOR_TYPE_RENDER_SLOT = 4,     /* a model drawn from a render slot (RenderSlotExtraData) */
     ACTOR_TYPE_PARTICLE = 5,        /* a particle node carrying up to four particle tasks */
     ACTOR_TYPE_PARTICLE_POOL = 6,   /* allocated like type 5 (position floats zeroed) */
-    ACTOR_TYPE_OCTREE_HOLDER = 7,   /* the first static coded node holding the merged octree root (Scene's mergeStaticNodes); released via FreeOctreeRoot */
+    ACTOR_TYPE_OCTREE_HOLDER = 7,   /* one per scene: the first static coded node, repurposed to carry the
+                                     * static-mesh tree (an OctreeRoot in extraData - the spatial index
+                                     * mergeStaticNodes bakes all static shapes into) so it can be found
+                                     * and freed with the scene; the other merged statics keep type 3 and
+                                     * are freed, their geometry living on in the tree. Released via
+                                     * FreeOctreeRoot; skipped by normal subtree drawing */
     ACTOR_TYPE_MOTION = 8,          /* a motion node (MotionNodeState) */
     ACTOR_TYPE_COLLISION_STOP = 9,  /* tree traversal does not descend below it */
     ACTOR_TYPE_CALLBACK_DRAW = 10,  /* drawn through a callback (DrawNumberPopup) */
