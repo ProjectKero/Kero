@@ -4202,7 +4202,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x800151E8
  * @note Size: 0xA88
- * @note Match: 97.50% (fuzzy)
+ * @note Match: 97.55% (fuzzy)
  *
  * The slope slide of movement kinds 26 and 29, the same ground follow as
  * UpdateGroundSlideMovementState: advance and damp the velocity, find the
@@ -4265,7 +4265,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
                 if (NormalizeVec3(&pos) >= 1e-07f) {
                     arg0->basisRow2 = pos;
                     arg0->basisRow1 = g_unitAxes[1];
-                    CrossVec(&arg0->rot[2], &arg0->rot[1], &arg0->rot[0]);
+                    CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
                     NormalizeVec3(&arg0->rot[0]);
                 }
                 SetMovementPose(arg0, 0x13);
@@ -4276,9 +4276,9 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
 
         arg0->pos = pos;
         arg0->basisRow1 = plane->normal;
-        CrossVec(&arg0->rot[2], &plane->normal, &arg0->rot[0]);
+        CrossVec(&plane->normal, &arg0->rot[2], &arg0->rot[0]);
         NormalizeVec3(&arg0->rot[0]);
-        CrossVec(&arg0->rot[1], &arg0->rot[0], &arg0->rot[2]);
+        CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
         NormalizeVec3(&arg0->rot[2]);
 
         if (DotVec(&arg0->rot[1], &g_unitAxes[1]) <= 0.8944272f) {
@@ -4349,7 +4349,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
 /**
  * @note Address: 0x80014928
  * @note Size: 0x8C0
- * @note Match: 99.00% (fuzzy)
+ * @note Match: 99.06% (fuzzy)
  *
  * The movement state of an actor sliding down a slope (movement kind 27), a
  * sibling of UpdateGroundLedgeProbeMovementState. Each frame it advances the
@@ -4411,7 +4411,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                 if (NormalizeVec3(&pos) >= 1e-07f) {
                     arg0->basisRow2 = pos;
                     arg0->basisRow1 = g_unitAxes[1];
-                    CrossVec(&arg0->rot[2], &arg0->rot[1], &arg0->rot[0]);
+                    CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
                     NormalizeVec3(&arg0->rot[0]);
                 }
                 SetMovementPose(arg0, 0x13);
@@ -4422,9 +4422,9 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 
         arg0->pos = pos;
         arg0->basisRow1 = plane->normal;
-        CrossVec(&arg0->rot[2], &plane->normal, &arg0->rot[0]);
+        CrossVec(&plane->normal, &arg0->rot[2], &arg0->rot[0]);
         NormalizeVec3(&arg0->rot[0]);
-        CrossVec(&arg0->rot[1], &arg0->rot[0], &arg0->rot[2]);
+        CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
         NormalizeVec3(&arg0->rot[2]);
 
         pos.z = 0.0f;

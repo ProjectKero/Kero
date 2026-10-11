@@ -126,7 +126,7 @@ void SetPathRadiusSpeedPull(Actor *actor, f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x80086D90
  * @note Size: 0x6FC
- * @note Match: 93.46% (fuzzy)
+ * @note Match: 96.78% (fuzzy)
  *
  * One step of the player riding `path` (TickTube): the rider's place on
  * the path (`position`) is carried along the stretch it is on at `speed` and
@@ -238,12 +238,12 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
             if (normal.y < 0.0f) {
                 normal.y = -normal.y;
             }
-            CrossVec(&direction, &normal, &side);
-            CrossVec(&side, &direction, &normal);
+            CrossVec(&normal, &direction, &side);
+            CrossVec(&direction, &side, &normal);
             NormalizeVec3(&normal);
             AverageVec4(&player->rot[2], &player->rot[2], &player->rot[2], &player->rot[2], &direction);
             AverageVec4(&player->rot[1], &player->rot[1], &player->rot[1], &player->rot[1], &normal);
-            CrossVec(&player->rot[2], &player->rot[1], &player->rot[0]);
+            CrossVec(&player->rot[1], &player->rot[2], &player->rot[0]);
             NormalizeVec3(&player->rot[0]);
             NormalizeVec3(&player->rot[1]);
             NormalizeVec3(&player->rot[2]);
