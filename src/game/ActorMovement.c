@@ -2833,7 +2833,7 @@ steered:
 
                     p2 = arg1->link->recordTable[0];
                     MidpointVec(&mid, &p2->min, &p2->max);
-                    mid.z = (mid.z + p2->max.z) * kHalf;
+                    mid.z = (mid.z + p2->max.z) * 0.5f;
 
                     {
                         Mtx44 mtx;
@@ -3123,7 +3123,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 
         p2 = arg1->link->recordTable[0];
         MidpointVec(&mid, &p2->min, &p2->max);
-        mid.z = (mid.z + p2->max.z) * kHalf;
+        mid.z = (mid.z + p2->max.z) * 0.5f;
 
         {
             Mtx44 mtx;
