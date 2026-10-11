@@ -58,7 +58,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
     if (extra->timer >= extra->duration) {
         extra->timer = 0.0f;
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->unk18, actor, 2);
+            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
         }
         RotYToMtx44(turn.m, extra->turn);
         RotateVectors(turn.m, extra->riderStartRot, extra->baseRot, 3);
@@ -163,7 +163,7 @@ s32 TickLilyPadWobble(void *a, Actor *self, void *extra) {
             MotionSweep *sub;
 
             if (self->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, self->unk18, self, 3);
+                StartKeroEvent(g_scene->vm, self->eventIndex, self, 3);
             }
 
             sub = ((RenderSlotExtraData *) rec->rider->extraData)->sweep;
@@ -255,7 +255,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
         extra->timer += scene->frameDt;
         if (extra->timer >= extra->settleDuration) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->unk18, actor, 2);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
             }
             extra->riderStartRot[0].x = actor->rot[0].x;
             extra->riderStartRot[0].y = actor->rot[0].y;
@@ -297,7 +297,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
             MotionSweep *riderRecord;
 
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->unk18, actor, 3);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
             }
             riderRecord = ((RenderSlotExtraData *) extra->rider->extraData)->sweep;
             riderRecord->anchor.x = rider->rot[2].x;
@@ -337,7 +337,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
             extra->timer = 0.0f;
             extra->state = 0;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->unk18, actor, 4);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 4);
                 return;
             }
         } else {
@@ -439,7 +439,7 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
         }
 
         if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, target->unk18, target, 1);
+            StartKeroEvent(g_scene->vm, target->eventIndex, target, 1);
         }
 
         targetExtra->riderStartRot[0] = targetExtra->baseRot[0];

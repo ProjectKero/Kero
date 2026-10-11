@@ -332,8 +332,8 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds) {
     s16 *ids;
     s32 i;
 
-    copy->vecA = source->vecA;
-    copy->vecB = source->vecB;
+    copy->extentMin = source->extentMin;
+    copy->extentMax = source->extentMax;
     copy->pos = source->pos;
     copy->rot[0] = source->rot[0];
     copy->rot[1] = source->rot[1];

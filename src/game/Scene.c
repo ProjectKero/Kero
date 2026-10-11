@@ -366,13 +366,13 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
         while (node != NULL) {
             nextNode = node->next;
 
-            if (node->treeState == ACTOR_TYPE_CODED && !(node->flags & ACTOR_FLAG_DISABLED)) {
+            if (node->type == ACTOR_TYPE_CODED && !(node->flags & ACTOR_FLAG_DISABLED)) {
                 if (owner == NULL) {
                     owner = AllocOctreeRoot();
                     node->extraData = owner;
                     owner->shapeTable = scene->shapeTable;
                     node->flags |= 0x80000000;
-                    node->treeState = 7;
+                    node->type = 7;
                     AddShapeToOctreeMesh(owner, node);
                 } else {
                     AddShapeToOctreeMesh(owner, node);
@@ -434,7 +434,7 @@ static void InitSceneView(SceneView *view) {
  */
 void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
     do {
-        switch (node->treeState) {
+        switch (node->type) {
         case 2:
             if (!(node->flags & ACTOR_FLAG_DISABLED) && node->child != NULL) {
                 DetachFlaggedSceneNodes(scene, node->child);
@@ -565,7 +565,7 @@ void DrawChampionSceneFrame(Scene *scene) {
     if (node != NULL) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
         do {
-            if (node->treeState == ACTOR_TYPE_CODED && !(node->flags & 0xC0)) {
+            if (node->type == ACTOR_TYPE_CODED && !(node->flags & 0xC0)) {
                 DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
             }
             node = node->next;
@@ -578,7 +578,7 @@ void DrawChampionSceneFrame(Scene *scene) {
     if (node != NULL) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
         do {
-            if (node->treeState == ACTOR_TYPE_CODED && !(node->flags & 0xC0)) {
+            if (node->type == ACTOR_TYPE_CODED && !(node->flags & 0xC0)) {
                 DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
             }
             node = node->next;
@@ -637,7 +637,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
     if (node != NULL) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
         do {
-            if (node->treeState == ACTOR_TYPE_CODED && !(node->flags & 0xC0)) {
+            if (node->type == ACTOR_TYPE_CODED && !(node->flags & 0xC0)) {
                 DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
             }
             node = node->next;
@@ -650,7 +650,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
     if (node != NULL) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
         do {
-            if (node->treeState == ACTOR_TYPE_CODED && !(node->flags & 0xC0)) {
+            if (node->type == ACTOR_TYPE_CODED && !(node->flags & 0xC0)) {
                 DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
             }
             node = node->next;
@@ -679,7 +679,7 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
 
     do {
         if (!(node->flags & ACTOR_FLAG_HIDDEN_TREE)) {
-            switch (state = node->treeState) {
+            switch (state = node->type) {
             case 1:
             case 8:
                 if (node->child != NULL) {
@@ -772,7 +772,7 @@ void DrawTransformedSubtree(Scene *mgr, Actor *parent, AlignedMtx44 *parentMtx) 
         if (node->flags & (ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_HIDDEN)) {
             continue;
         }
-        switch (node->treeState) {
+        switch (node->type) {
         case 3:
         case 12:
             if (!(node->flags & 0xC0)) {
@@ -810,7 +810,7 @@ void DrawDeferredNodes(Scene *mgr, Actor *node) {
         u32 flags = node->flags;
 
         if (!(flags & 0x40000000)) {
-            switch (state = node->treeState) {
+            switch (state = node->type) {
             case 3:
             case 12:
                 if (state == 12) {

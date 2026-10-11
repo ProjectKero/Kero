@@ -38,8 +38,8 @@ static inline void StartBlizzardMonsterPart(Actor *owner, BlizzardMonsterBody *b
     MotionNodeState *childExtra;
 
     copy->param2 = owner->param2;
-    copy->vecA = owner->vecA;
-    copy->vecB = owner->vecB;
+    copy->extentMin = owner->extentMin;
+    copy->extentMax = owner->extentMax;
     copy->pos = owner->pos;
     copy->rot[0] = owner->rot[0];
     copy->rot[1] = owner->rot[1];
@@ -507,14 +507,14 @@ Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 param)
         body->shapes[i] = shapeActor->param2;
     }
     StartBlizzardMonsterPart(owner, body, &body->funnelA, body->shapes[14], TickBlizzardMonsterFunnelA);
-    body->funnelA.copy->vecA = shapeActor->vecA;
-    body->funnelA.copy->vecB = shapeActor->vecB;
+    body->funnelA.copy->extentMin = shapeActor->extentMin;
+    body->funnelA.copy->extentMax = shapeActor->extentMax;
     StartBlizzardMonsterPart(owner, body, &body->funnelB, body->shapes[10], TickBlizzardMonsterFunnelB);
-    body->funnelB.copy->vecA = shapeActor->vecA;
-    body->funnelB.copy->vecB = shapeActor->vecB;
+    body->funnelB.copy->extentMin = shapeActor->extentMin;
+    body->funnelB.copy->extentMax = shapeActor->extentMax;
     StartBlizzardMonsterPart(owner, body, &body->face, body->shapes[0], TickBlizzardMonsterFace);
-    body->face.copy->vecA = shapeActor->vecA;
-    body->face.copy->vecB = shapeActor->vecB;
+    body->face.copy->extentMin = shapeActor->extentMin;
+    body->face.copy->extentMax = shapeActor->extentMax;
     body->state = 0;
     body->param = param;
     body->sfx = SpawnSfxEmitterActor(0xE6, owner, 20.0f);

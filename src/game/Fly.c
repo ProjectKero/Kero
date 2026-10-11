@@ -168,12 +168,12 @@ void InitFly(Actor *actor, s32 kind, s32 mirrored) {
     extra->kind = kind;
     extra->mirrored = mirrored;
     extra->state = 0;
-    actor->vecB.x = 0.125f;
-    actor->vecB.y = 0.125f;
-    actor->vecB.z = 0.125f;
-    actor->vecA.x = -0.125f;
-    actor->vecA.y = -0.125f;
-    actor->vecA.z = -0.125f;
+    actor->extentMax.x = 0.125f;
+    actor->extentMax.y = 0.125f;
+    actor->extentMax.z = 0.125f;
+    actor->extentMin.x = -0.125f;
+    actor->extentMin.y = -0.125f;
+    actor->extentMin.z = -0.125f;
     FlagParentGroup(actor);
     if (SnapActorToGroundHeight(actor)) {
         actor->pos.y += 2.5f;
@@ -215,7 +215,7 @@ void EatFly(Actor *ctx) {
     }
     ctx->flags |= ACTOR_FLAG_HIDDEN;
     if (ctx->flags & ACTOR_FLAG_HAS_EVENT) {
-        StartKeroEvent(g_scene->vm, ctx->unk18, ctx, 2);
+        StartKeroEvent(g_scene->vm, ctx->eventIndex, ctx, 2);
     }
     sub->clock = 0.0f;
     sub->state = 2;
@@ -272,7 +272,7 @@ void TickFly(Scene *scene, Actor *actor) {
             }
             extra->home = actor->pos;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->unk18, actor, 1);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
             }
             GrabFrog(frog, -1, 1);
             extra->frog = frog;
@@ -292,7 +292,7 @@ void TickFly(Scene *scene, Actor *actor) {
         extra->clock += scene->frameDt;
         if (extra->clock >= 0.5f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->unk18, actor, 3);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
             }
             actor->flags |= ACTOR_FLAG_DISABLED;
             extra->state = 4;

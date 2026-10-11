@@ -36,7 +36,7 @@ void TickBubblePost(void *a, Actor *self) {
         u8 toggle;
 
         if (self->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, self->unk18, self, 0);
+            StartKeroEvent(g_scene->vm, self->eventIndex, self, 0);
         }
 
         g_bubblePosts.toggle = (u8) (g_bubblePosts.toggle + 1);
@@ -45,9 +45,9 @@ void TickBubblePost(void *a, Actor *self) {
 
         if (self->flags & ACTOR_FLAG_HAS_EVENT) {
             if (toggle != 0) {
-                StartKeroEvent(g_scene->vm, self->unk18, self, 1);
+                StartKeroEvent(g_scene->vm, self->eventIndex, self, 1);
             } else {
-                StartKeroEvent(g_scene->vm, self->unk18, self, 2);
+                StartKeroEvent(g_scene->vm, self->eventIndex, self, 2);
             }
         }
 
@@ -63,7 +63,7 @@ void TickBubblePost(void *a, Actor *self) {
             u32 flags;
 
             if (self->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, self->unk18, self, 3);
+                StartKeroEvent(g_scene->vm, self->eventIndex, self, 3);
             }
             flags = self->flags;
             self->flags = flags | 4;

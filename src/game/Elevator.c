@@ -168,7 +168,7 @@ void TickElevator(Scene *scene, Actor *actor) {
     }
     case 3:
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->unk18, actor, 1);
+            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
         }
         if (extra->voice != SND_ID_ERROR) {
             KeyOffSfxVoice(extra->voice);
@@ -190,7 +190,7 @@ void TickElevator(Scene *scene, Actor *actor) {
             ResetWalkerForLaunch(held, 0, extra->launchSpeed, -0.7853982f);
             extra->held = NULL;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->unk18, actor, 2);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
             }
             extra->timer = 0.0f;
             extra->state = 5;
@@ -198,7 +198,7 @@ void TickElevator(Scene *scene, Actor *actor) {
         break;
     case 5:
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->unk18, actor, 3);
+            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
         }
         extra->timer = 0.0f;
         extra->state = 6;
@@ -288,7 +288,7 @@ s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
         extra->heldBasis[2] = mover->rot[2];
         SubVec(&extra->offset, &mover->pos, &target->pos);
         if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, target->unk18, target, 0);
+            StartKeroEvent(g_scene->vm, target->eventIndex, target, 0);
         }
         return 1;
     }

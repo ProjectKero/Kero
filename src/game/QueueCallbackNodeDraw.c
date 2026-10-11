@@ -11,7 +11,7 @@
  * @note Size: 0x22C
  * @note Match: 100.00% (fuzzy)
  *
- * For a callback-drawn node (treeState 10): if its box, placed at its
+ * For a callback-drawn node (type 10): if its box, placed at its
  * position (plus its parent's), is at least partly in view, queues
  * DrawNumberPopup as its depth-sorted draw at the view depth of its position.
  */
@@ -21,7 +21,7 @@ void QueueCallbackNodeDraw(SceneView *view, Actor *node) {
     Vec corners[8];
     s32 i;
 
-    if (node->treeState != ACTOR_TYPE_CALLBACK_DRAW) {
+    if (node->type != ACTOR_TYPE_CALLBACK_DRAW) {
         return;
     }
     corners[0].x = node->extentMin.x;

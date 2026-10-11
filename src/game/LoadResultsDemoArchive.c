@@ -74,7 +74,7 @@ static inline void LoadPropModel(u8 *archive, s32 index, const char *key, Actor 
 
         if (actor != NULL) {
             Scene *scene = g_scene;
-            ParsedBlobHeader *link = InsertRenderSlotKeyRecordFast(scene->renderSlotLookupTable, key, data, *sizePtr, &actor->vecA, &actor->vecB);
+            ParsedBlobHeader *link = InsertRenderSlotKeyRecordFast(scene->renderSlotLookupTable, key, data, *sizePtr, &actor->extentMin, &actor->extentMax);
 
             Z_Free(data);
             data = InflateArchiveSection(archive, index + 1, sizePtr);

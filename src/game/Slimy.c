@@ -255,8 +255,8 @@ Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 param) {
     s32 i;
     s32 j;
 
-    copy->vecA = owner->vecA;
-    copy->vecB = owner->vecB;
+    copy->extentMin = owner->extentMin;
+    copy->extentMax = owner->extentMax;
     copy->pos = owner->pos;
     copy->rot[0] = owner->rot[0];
     copy->rot[1] = owner->rot[1];

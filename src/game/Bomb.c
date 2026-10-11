@@ -238,7 +238,7 @@ void TickBomb(Scene *scene, Actor *actor) {
  *
  * `ctx` is a real `Actor *` (game/Actor.h). Plausible counterpart to EatFly
  * (EatFly): same extra-data sub-struct, same g_scene->{0x44,0x48} access
- * shape, and the same StartKeroEvent(g_scene->0x44, ctx->unk18, ctx, N)
+ * shape, and the same StartKeroEvent(g_scene->0x44, ctx->eventIndex, ctx, N)
  * dispatch (N=1 here vs Finish's N=2), suggesting a Start/Finish event pair.
  * Field offsets touched here (0x1C/0x20/0x22/0x24/0x2C) do not overlap with
  * the ones Finish touches (0x26/0x28/0x40), consistent with a constructor
@@ -256,7 +256,7 @@ void StartHitReaction(Actor *ctx, Actor *source) {
     sub->state = 1;
     sub->timer = 0.0f;
     if (ctx->flags & ACTOR_FLAG_HAS_EVENT) {
-        sub->event = StartKeroEvent(g_scene->vm, ctx->unk18, ctx, 1);
+        sub->event = StartKeroEvent(g_scene->vm, ctx->eventIndex, ctx, 1);
     }
     sub->target = source;
     GrabFrog(source, -1, 1);

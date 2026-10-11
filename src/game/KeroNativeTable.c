@@ -145,7 +145,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpBuildCenteredResolvedArrayDisplayObject, /* 0x182 */
     OpPauseTinyTee, /* 0x183 */
     OpResumeTinyTee, /* 0x184 */
-    OpGetActorUnk08, /* 0x185 */
+    OpGetActorChild, /* 0x185 */
     OpGetExtraDataSecondWord, /* 0x186 */
     OpSetAnimChannelNodeFlag, /* 0x187 */
     OpRequestGameStateTransition, /* 0x188 */

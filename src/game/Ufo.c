@@ -492,7 +492,7 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
         RewindActorSnapshot(mover, 10);
         extra->flags |= 4;
         if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, owner->unk18, owner, 5);
+            StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 5);
         }
         return FALSE;
     }
@@ -512,7 +512,7 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
         extra->held = mover;
         part = extra->dome;
         if (part->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, part->unk18, part, 6);
+            StartKeroEvent(g_scene->vm, part->eventIndex, part, 6);
         }
         if (extra->idleSfx != NULL) {
             ReleasePoolNode(g_scene->actorPool, extra->idleSfx);

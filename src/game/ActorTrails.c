@@ -31,11 +31,11 @@
 
 typedef s32 (*ActorTypeCallback)(Scene *scene, Actor *node);
 
-/* Indexed by Actor::treeState (0-12; retail's own table is
- * only sized for that range - treeState==13 falls into this same
+/* Indexed by Actor::type (0-12; retail's own table is
+ * only sized for that range - type==13 falls into this same
  * dispatch path in TickCollisionTreeSiblings' switch but would read 1 past the
  * table's own end, an existing retail quirk transcribed as-is, not
- * fixed here). NULL slots mean "no callback for this treeState".
+ * fixed here). NULL slots mean "no callback for this type".
  * TickPositionedSoundEmitter is cast: retail compiled it as void (it
  * falls off the end without setting r3), while the others return 0 and the
  * dispatcher ignores the result. */
@@ -61,14 +61,14 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
  * @note Size: 0x130
  * @note Match: 87.34% (fuzzy)
  *
- * The per-frame callback of render-slot nodes (treeState 4, entry 3 of the
+ * The per-frame callback of render-slot nodes (type 4, entry 3 of the
  * table TickCollisionTreeSiblings dispatches through): the node's pose byte (subtype)
  * picks which updater steps it by the frame time. Poses 1/14 and 13/15
  * share updaters (UpdateActorWalker, UpdateFollowerActor), 2 is the movement state
  * machine, 3/5 switch to animation 0 if one is set, 6/7 only advance the
  * animation timer, and 8-12 are the posed slot's own steps. Poses 0 and 4
  * and any outside 0-15 do nothing. Returns 0 (retail's li r3, 0 before the
- * epilogue), like the other treeState callbacks.
+ * epilogue), like the other type callbacks.
  *
  * NonMatching: retail also saves f31 (unused in the body) and stores the
  * callee-saved GPRs in another order; no source form found that
@@ -142,45 +142,45 @@ s32 TickActorTrailPools(Scene *scene, Actor *actor) {
     Vec oldMin;
     Vec oldMax;
 
-    actor->vecA.x = FLT_MAX;
-    actor->vecA.y = FLT_MAX;
-    actor->vecA.z = FLT_MAX;
-    actor->vecB.x = -FLT_MAX;
-    actor->vecB.y = -FLT_MAX;
-    actor->vecB.z = -FLT_MAX;
+    actor->extentMin.x = FLT_MAX;
+    actor->extentMin.y = FLT_MAX;
+    actor->extentMin.z = FLT_MAX;
+    actor->extentMax.x = -FLT_MAX;
+    actor->extentMax.y = -FLT_MAX;
+    actor->extentMax.z = -FLT_MAX;
     for (i = 0; i < 4; i++) {
         ParticleTask *pool = actor->particleTasks[i];
 
         if (pool != NULL) {
             if (pool->flags & 0x20) {
-                oldMin = actor->vecA;
-                oldMax = actor->vecB;
-                actor->vecA.x = FLT_MAX;
-                actor->vecA.y = FLT_MAX;
-                actor->vecA.z = FLT_MAX;
-                actor->vecB.x = -FLT_MAX;
-                actor->vecB.y = -FLT_MAX;
-                actor->vecB.z = -FLT_MAX;
+                oldMin = actor->extentMin;
+                oldMax = actor->extentMax;
+                actor->extentMin.x = FLT_MAX;
+                actor->extentMin.y = FLT_MAX;
+                actor->extentMin.z = FLT_MAX;
+                actor->extentMax.x = -FLT_MAX;
+                actor->extentMax.y = -FLT_MAX;
+                actor->extentMax.z = -FLT_MAX;
                 UpdateParticleEmitter(pool, scene->frameDt);
-                AddVecInPlace(&actor->vecA, &actor->pos);
-                AddVecInPlace(&actor->vecB, &actor->pos);
-                if (actor->vecA.x > oldMin.x) {
-                    actor->vecA.x = oldMin.x;
+                AddVecInPlace(&actor->extentMin, &actor->pos);
+                AddVecInPlace(&actor->extentMax, &actor->pos);
+                if (actor->extentMin.x > oldMin.x) {
+                    actor->extentMin.x = oldMin.x;
                 }
-                if (actor->vecA.y > oldMin.y) {
-                    actor->vecA.y = oldMin.y;
+                if (actor->extentMin.y > oldMin.y) {
+                    actor->extentMin.y = oldMin.y;
                 }
-                if (actor->vecA.z > oldMin.z) {
-                    actor->vecA.z = oldMin.z;
+                if (actor->extentMin.z > oldMin.z) {
+                    actor->extentMin.z = oldMin.z;
                 }
-                if (actor->vecB.x < oldMax.x) {
-                    actor->vecB.x = oldMax.x;
+                if (actor->extentMax.x < oldMax.x) {
+                    actor->extentMax.x = oldMax.x;
                 }
-                if (actor->vecB.y < oldMax.y) {
-                    actor->vecB.y = oldMax.y;
+                if (actor->extentMax.y < oldMax.y) {
+                    actor->extentMax.y = oldMax.y;
                 }
-                if (actor->vecB.z < oldMax.z) {
-                    actor->vecB.z = oldMax.z;
+                if (actor->extentMax.z < oldMax.z) {
+                    actor->extentMax.z = oldMax.z;
                 }
             } else {
                 UpdateParticleEmitter(pool, scene->frameDt);
@@ -267,7 +267,7 @@ s32 TreeStateCallbackNoop1(Scene *scene, Actor *actor) {
 }
 
 /**
- * Slots 2 and 1 of the treeState callback table above (note the
+ * Slots 2 and 1 of the type callback table above (note the
  * reversed order versus the functions' own address order): those two
  * tree states have nothing to do, so both callbacks just return 0.
  *
@@ -284,17 +284,17 @@ s32 TreeStateCallbackNoop2(Scene *scene, Actor *actor) {
  * @note Match: 100.00% (fuzzy)
  *
  * Walks a collision-tree sibling chain (`node`, then `node->next`),
- * dispatching each node's own callback (`g_actorTypeCallbacks[treeState - 1]`;
+ * dispatching each node's own callback (`g_actorTypeCallbacks[type - 1]`;
  * type 0 has no entry, gated on `unk17 != 0xff` and the
  * `ACTOR_FLAG_DISABLED` bit), then recurses into `node->child`
- * (skipped for a disabled `treeState == 2` node), then - for a
- * `treeState == 2` node with an unconfirmed flag bit 0x01000000 set -
+ * (skipped for a disabled `type == 2` node), then - for a
+ * `type == 2` node with an unconfirmed flag bit 0x01000000 set -
  * resets the node's own AABB to empty (`+FLT_MAX`/`-FLT_MAX`,
  * FLT_MAX and -FLT_MAX) and re-derives it via
  * `MergeAabbTreeRecursive(node, node->child)`, clearing that bit
  * afterward.
  *
- * A `treeState <= 0xD` node's callback/AABB-reset path is chosen by a
+ * A `type <= 0xD` node's callback/AABB-reset path is chosen by a
  * SELF-REFERENTIAL jump table (.data at 0x801665DC): each entry is one of 4 addresses INSIDE this same
  * function's own body (the GameStates_2 also takes 4
  * of these exact byte offsets - +0x44/+0x50/+0x5c/+0x94 - as a reusable
@@ -303,18 +303,18 @@ s32 TreeStateCallbackNoop2(Scene *scene, Actor *actor) {
  * than guessed structured control flow, since the retail binary's own
  * shape (a real self-jump table into mid-function labels) all but
  * requires the source to have used `goto` here too. An unconfirmed
- * `treeState > 0xD` node skips the jump table and enters directly at
+ * `type > 0xD` node skips the jump table and enters directly at
  * the "check unk17" block.
  *
  * The switch has to be a plain `switch` with `default: goto
  * dispatchCallback;` inside a `do {} while` loop, with `type` an `s32`
- * (the `treeState == 2` re-checks are signed compares).
+ * (the `type == 2` re-checks are signed compares).
  *
  * Flag 0x200 has no name yet: a node with it skips its update callback.
  */
 void TickCollisionTreeSiblings(Scene *scene, Actor *node) {
     do {
-        s32 type = node->treeState;
+        s32 type = node->type;
 
         switch (type) {
         case 0:

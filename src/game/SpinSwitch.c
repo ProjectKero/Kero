@@ -327,7 +327,7 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
                 extra->swing = -g_spinSwitchConfig.unk00[MTRandomSmall() & 3];
             }
             if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, target->unk18, target, 1);
+                StartKeroEvent(g_scene->vm, target->eventIndex, target, 1);
             }
             extra->state = 1;
             ((MotionNodeState *) extra->markerB->extraData)->u.keys.flags &= ~1;
@@ -336,7 +336,7 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
             extra->hitPos.y = mover->pos.y;
             extra->hitPos.z = mover->pos.z;
             if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, target->unk18, target, 1);
+                StartKeroEvent(g_scene->vm, target->eventIndex, target, 1);
             }
             PlaySfxAtPositionB(0x109, &target->pos, 40.0f);
             extra->hitBasis[0] = mover->rot[0];

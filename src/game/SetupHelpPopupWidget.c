@@ -54,8 +54,8 @@ static inline void AddHintListItems(PadTriggerPopupRecord *node, char **table, s
  */
 PadTriggerPopupRecord *SetupHelpPopupWidget(u32 flags, s32 focusIndex, TextureCacheEntry *resourceSlot) {
     PadTriggerPopupRecord *node = AllocPadTriggerPopupRecord();
-    s16 boxX;
-    s16 boxY;
+    s32 boxX;
+    s32 boxY;
     char **table;
     s32 lineCount;
     s32 recordCursor;

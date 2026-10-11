@@ -294,7 +294,7 @@ void OpSpawnTaskWithResolvedOffset(KeroFiber *dest, void *stackRaw);
 void InitTaskFromSpawnTemplate(void *task, void *tmpl);
 void OpFindNthChildOfType(KeroFiber *dest, void *stackRaw);
 
-/* The `n`th (from 0) child of `parent` whose treeState is `treeState`, or NULL. */
+/* The `n`th (from 0) child of `parent` whose type is `treeState`, or NULL. */
 Actor *FindNthChildByTreeState(Actor *parent, s32 treeState, s32 n);
 
 void OpInitSpiderweb(KeroFiber *record, void *stack);

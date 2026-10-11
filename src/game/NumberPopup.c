@@ -82,17 +82,17 @@ static inline f32 PlaceNumberPopupGlyph(Actor *actor, FadeSequenceExtraData *pop
     entry->x1 = cursor + width;
     entry->y0 = -halfHeight;
     entry->y1 = halfHeight;
-    if (actor->vecA.x > entry->x0) {
-        actor->vecA.x = entry->x0;
+    if (actor->extentMin.x > entry->x0) {
+        actor->extentMin.x = entry->x0;
     }
-    if (actor->vecB.x < entry->x1) {
-        actor->vecB.x = entry->x1;
+    if (actor->extentMax.x < entry->x1) {
+        actor->extentMax.x = entry->x1;
     }
-    if (actor->vecA.y > entry->y0) {
-        actor->vecA.y = entry->y0;
+    if (actor->extentMin.y > entry->y0) {
+        actor->extentMin.y = entry->y0;
     }
-    if (actor->vecB.y < entry->y1) {
-        actor->vecB.y = entry->y1;
+    if (actor->extentMax.y < entry->y1) {
+        actor->extentMax.y = entry->y1;
     }
     popup->count += 1;
     return cursor - width;
@@ -152,9 +152,9 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
 
     actor = AllocActor(ACTOR_TYPE_CALLBACK_DRAW, initData, -1);
     actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED);
-    actor->vecA.x = actor->vecB.x = 0.0f;
-    actor->vecA.y = actor->vecB.y = 0.0f;
-    actor->vecA.z = actor->vecB.z = 0.0f;
+    actor->extentMin.x = actor->extentMax.x = 0.0f;
+    actor->extentMin.y = actor->extentMax.y = 0.0f;
+    actor->extentMin.z = actor->extentMax.z = 0.0f;
     actor->pos.x = 0.0f;
     actor->pos.y = 0.0f;
     actor->pos.z = 0.0f;

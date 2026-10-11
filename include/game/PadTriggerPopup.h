@@ -91,9 +91,9 @@ extern PadTriggerPopupFrame g_padTriggerPopupFrames[1];
 
 BOOL GetPadTriggerPopupResult(PadTriggerPopupRecord *record, s32 *result);
 
-void SetPadTriggerPopupSlidePos(PadTriggerPopupRecord *record, s16 x, s16 y, s16 z);
+void SetPadTriggerPopupSlidePos(PadTriggerPopupRecord *record, s32 x, s32 y, s32 z);
 
-void SetPadTriggerPopupPos(PadTriggerPopupRecord *record, s16 x, s16 y, s16 z);
+void SetPadTriggerPopupPos(PadTriggerPopupRecord *record, s32 x, s32 y, s32 z);
 
 void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32 dt);
 

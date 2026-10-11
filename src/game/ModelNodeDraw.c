@@ -37,7 +37,7 @@ u8 g_boxFaceCorners[6][4] = {
  * already in world space; any other node's go through its matrix, which is
  * left in the view's modelMtx. */
 static inline void BuildNodeViewCorners(SceneView *view, Actor *node, Vec *corners) {
-    if (node->treeState == ACTOR_TYPE_PARTICLE) {
+    if (node->type == ACTOR_TYPE_PARTICLE) {
         corners[0].x = node->extentMin.x;
         corners[0].y = node->extentMax.y;
         corners[0].z = node->extentMax.z;

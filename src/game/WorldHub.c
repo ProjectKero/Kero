@@ -2054,7 +2054,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
 
     if ((slot = g_actorTable[2]) != NULL) {
         slot->flags |= ACTOR_FLAG_HIDDEN;
-        slot->treeState = 9;
+        slot->type = 9;
     }
     if ((slot = g_actorTable[9]) != NULL) {
         Actor *source = g_actorTable[19];

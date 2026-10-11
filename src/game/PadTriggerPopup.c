@@ -536,7 +536,7 @@ void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32
  * @note Address: 0x800BC158
  * @note Size: 0x10
  */
-void SetPadTriggerPopupPos(PadTriggerPopupRecord *record, s16 x, s16 y, s16 z) {
+void SetPadTriggerPopupPos(PadTriggerPopupRecord *record, s32 x, s32 y, s32 z) {
     record->pos.x = x;
     record->pos.y = y;
     record->pos.z = z;
@@ -546,7 +546,7 @@ void SetPadTriggerPopupPos(PadTriggerPopupRecord *record, s16 x, s16 y, s16 z) {
  * @note Address: 0x800BC148
  * @note Size: 0x10
  */
-void SetPadTriggerPopupSlidePos(PadTriggerPopupRecord *record, s16 x, s16 y, s16 z) {
+void SetPadTriggerPopupSlidePos(PadTriggerPopupRecord *record, s32 x, s32 y, s32 z) {
     record->slidePos.x = x;
     record->slidePos.y = y;
     record->slidePos.z = z;

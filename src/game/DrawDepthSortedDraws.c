@@ -37,7 +37,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
         DrawDepthSortedDraws(view, draw->farther);
     }
     node = draw->owner;
-    switch (node->treeState) {
+    switch (node->type) {
     case 5:
         view->lastDrawnNode = node;
         g_particleItemDrawFns[((DrawItemHeader *) draw->item)->kind](view, draw->owner, draw->item);

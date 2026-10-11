@@ -677,7 +677,7 @@ void OpInitSpiderweb(KeroFiber *record, void *stack) {
  * @note Size: 0x38
  * @note Match: 100% (fuzzy)
  *
- * Returns the wantedIndex'th (0-based) child of `parent` whose treeState is
+ * Returns the wantedIndex'th (0-based) child of `parent` whose type is
  * `treeState`, or NULL if there are fewer.
  */
 Actor *FindNthChildByTreeState(Actor *parent, s32 treeState, s32 wantedIndex) {
@@ -685,7 +685,7 @@ Actor *FindNthChildByTreeState(Actor *parent, s32 treeState, s32 wantedIndex) {
     s32 count = 0;
 
     while (node != NULL) {
-        if (node->treeState == treeState) {
+        if (node->type == treeState) {
             if (wantedIndex == count) {
                 return node;
             }
@@ -2103,7 +2103,7 @@ void OpStartSceneViewDuel(KeroFiber *record, void *stack) {
 void OpGetActorVecBXAsInt(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
-    dest->result = (s32) actor->vecB.x;
+    dest->result = (s32) actor->extentMax.x;
 }
 
 /**

@@ -37,7 +37,7 @@ static inline BOOL SquareTargetContains(Actor *actor, Actor *player) {
 
         BuildNodeWorldToLocalMtx(toLocal.m, actor);
         TransformPoint(&local, &player->pos, toLocal.m);
-        if (SquareTargetInBox(local.x, local.z, actor->vecA.x, actor->vecB.x, actor->vecA.z, actor->vecB.z)) {
+        if (SquareTargetInBox(local.x, local.z, actor->extentMin.x, actor->extentMax.x, actor->extentMin.z, actor->extentMax.z)) {
             return TRUE;
         }
     }
@@ -126,7 +126,7 @@ void TickSquareTarget(Scene *scene, Actor *actor) {
                 bubbleExtra = extra->bubble->extraData;
                 ResetBonusBubble(extra->bubble);
                 bubbleExtra->base.x = held->pos.x;
-                bubbleExtra->base.y = held->pos.y - extra->bubble->vecB.y * extra->bubble->scale.y;
+                bubbleExtra->base.y = held->pos.y - extra->bubble->extentMax.y * extra->bubble->scale.y;
                 bubbleExtra->base.z = held->pos.z;
                 extra->state = 2;
                 return;
@@ -155,8 +155,8 @@ void TickSquareTarget(Scene *scene, Actor *actor) {
 
             bubbleExtra = extra->bubble->extraData;
 
-            bubbleExtra->base.y = held->pos.y - extra->bubble->vecB.y * extra->bubble->scale.y;
-            bubbleExtra->base.y = (2.0f * extra->bubble->vecB.y + 0.6f) * ease + bubbleExtra->base.y;
+            bubbleExtra->base.y = held->pos.y - extra->bubble->extentMax.y * extra->bubble->scale.y;
+            bubbleExtra->base.y = (2.0f * extra->bubble->extentMax.y + 0.6f) * ease + bubbleExtra->base.y;
         }
         return;
     }

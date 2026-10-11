@@ -516,7 +516,7 @@ void OpCheckOwnerArrayElementFieldZero(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029D6C
  * @note Size: 0xF0
- * @note Match: 92.00% (fuzzy)
+ * @note Match: 95.58% (fuzzy)
  *
  * Opens a choice popup with one item per string of the script resource
  * stack[-1] (a count, then the entries), item stack[-2] flagged 8, at x 0xC0
@@ -534,15 +534,10 @@ void OpBuildCenteredResolvedArrayDisplayObject(KeroFiber *record, void *stack) {
     s32 count = resArr[0];
     s32 *p = &resArr[1];
     s32 i;
-    s16 half;
+    s32 half;
 
     for (i = 0; i < count; i++) {
-        s32 val = *p;
-        char *text;
-
-        p++;
-        text = GetKeroResource(record->vm, val);
-        AddPadTriggerPopupItem(obj, i, text, 0);
+        AddPadTriggerPopupItem(obj, i, GetKeroResource(record->vm, *p++), 0);
     }
 
     SetPadTriggerPopupItemFlags(obj, arg2, 8);
@@ -810,14 +805,14 @@ void OpGetActorRenderSlot(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x60
  * @note Match: 100% (fuzzy)
  *
- * If the parent of node stack[-1] is a branch (treeState 2), empties its bounds
+ * If the parent of node stack[-1] is a branch (type 2), empties its bounds
  * and regrows them over its children (MergeAabbTreeRecursive).
  */
 void OpSetActorFieldsIfType2(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *obj = ((Actor *) stack[-1])->parent;
 
-    if (obj != NULL && obj->treeState == ACTOR_TYPE_BRANCH) {
+    if (obj != NULL && obj->type == ACTOR_TYPE_BRANCH) {
         f32 a = FLT_MAX;
         f32 b = -FLT_MAX;
 
@@ -849,12 +844,12 @@ void OpInitCtxSubtypeAndAllocExtraData(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Returns actor stack[-1]'s word at 0x08 (Actor.unk08).
+ * Returns actor stack[-1]'s word at 0x08 (Actor.child).
  */
-void OpGetActorUnk08(KeroFiber *dest, void *stackRaw) {
+void OpGetActorChild(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
-    dest->result = actor->unk08;
+    dest->result = (s32) actor->child;
 }
 
 /**

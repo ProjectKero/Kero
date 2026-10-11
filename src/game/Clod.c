@@ -129,7 +129,7 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
             if (dz * dz + dx * dx < 1.0f) {
                 taken = 1;
                 if (extra->trigger->flags & 0x800000) {
-                    StartKeroEvent(g_scene->vm, extra->trigger->unk18, extra->trigger, 2);
+                    StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, extra->trigger, 2);
                 }
             } else {
                 dx = player->pos.x - extra->endA.x;
@@ -138,7 +138,7 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
                     taken = 1;
                     extra->flags |= 1;
                     if (extra->trigger->flags & 0x800000) {
-                        StartKeroEvent(g_scene->vm, extra->trigger->unk18, extra->trigger, 1);
+                        StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, extra->trigger, 1);
                     }
                 }
             }
@@ -206,7 +206,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
         if (anim->animTime >= 0x421 && !(extra->flags & 0x40)) {
             extra->flags |= 0x40;
             if (extra->trigger->flags & 0x800000) {
-                StartKeroEvent(g_scene->vm, extra->trigger->unk18, extra->trigger, 6);
+                StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, extra->trigger, 6);
             }
             PlaySfxAtPositionB(0x160, &extra->trigger->pos, 60.0f);
             SetMovementPose(carried, 8);
@@ -217,10 +217,10 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
             if (!(extra->flags & 0x100)) {
                 switch (extra->flags & 1) {
                 case 1:
-                    StartKeroEvent(g_scene->vm, extra->trigger->unk18, extra->trigger, 7);
+                    StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, extra->trigger, 7);
                     break;
                 case 0:
-                    StartKeroEvent(g_scene->vm, extra->trigger->unk18, extra->trigger, 8);
+                    StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, extra->trigger, 8);
                     break;
                 }
                 extra->flags |= 0x100;
@@ -228,7 +228,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
         }
         if (anim->animTime >= 0x514 && !(extra->flags & 0x80)) {
             if (extra->trigger->flags & 0x800000) {
-                StartKeroEvent(g_scene->vm, extra->trigger->unk18, extra->trigger, 9);
+                StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, extra->trigger, 9);
             }
             extra->flags |= 0x80;
             PlaySfxAtPositionB(0xFB, &extra->trigger->pos, 60.0f);
@@ -248,17 +248,17 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
     }
     if (!(extra->flags & 0x20)) {
         if (extra->trigger->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, extra->trigger->unk18, extra->trigger, 3);
+            StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, extra->trigger, 3);
         }
         extra->flags |= 0x20;
     } else if (extra->unk20 >= 1.057f && !(extra->flags & 0x10)) {
         if (extra->trigger->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, extra->trigger->unk18, extra->trigger, 4);
+            StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, extra->trigger, 4);
         }
         extra->flags |= 0x10;
     } else if (extra->unk20 >= 2.057f && !(extra->flags & 8)) {
         if (extra->trigger->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, extra->trigger->unk18, extra->trigger, 5);
+            StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, extra->trigger, 5);
         }
         extra->flags |= 8;
         SwitchAnimChannel(extra->trigger, extra->flags & 1);
@@ -300,7 +300,7 @@ void TickClod(Scene *scene, Actor *actor) {
     case 2:
         trigger = extra->trigger;
         if (extra->trigger->flags & ACTOR_FLAG_HAS_EVENT) {
-            extra->event = StartKeroEvent(g_scene->vm, extra->trigger->unk18, trigger, 0xA);
+            extra->event = StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, trigger, 0xA);
         }
         extra->state = 3;
         break;
@@ -309,7 +309,7 @@ void TickClod(Scene *scene, Actor *actor) {
         carried = extra->carried;
         carriedExtra = carried->extraData;
         if (trigger->flags & ACTOR_FLAG_HAS_EVENT) {
-            extra->event = StartKeroEvent(g_scene->vm, trigger->unk18, trigger, 0xB);
+            extra->event = StartKeroEvent(g_scene->vm, trigger->eventIndex, trigger, 0xB);
         }
         SwitchAnimChannel(carried, 0x15);
         carriedExtra->flags &= ~0x10000000;
@@ -335,7 +335,7 @@ void TickClod(Scene *scene, Actor *actor) {
         trigger = extra->trigger;
         if (!(trigger->flags & ACTOR_FLAG_HAS_EVENT) || (((Actor *) extra->event)->param2 & 0x80)) {
             if (trigger->flags & ACTOR_FLAG_HAS_EVENT) {
-                extra->event = StartKeroEvent(g_scene->vm, trigger->unk18, trigger, 0xC);
+                extra->event = StartKeroEvent(g_scene->vm, trigger->eventIndex, trigger, 0xC);
             }
             actor->flags |= ACTOR_FLAG_SOLID;
             AbandonGroundMovement(extra->carried, extra->carried->extraData);

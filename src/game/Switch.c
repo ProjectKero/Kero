@@ -51,7 +51,7 @@ Actor *InitSwitch(Actor *owner, Actor *partner) {
     extra->platform->callback = BindSwitchFirstTexture;
     extra->self->callback = BindSwitchSecondTexture;
     partner->flags |= ACTOR_FLAG_HAS_EVENT;
-    partner->unk18 = owner->unk18;
+    partner->eventIndex = owner->eventIndex;
     owner->flags |= 0x20;
     partner->flags |= 0x20;
     list->actors[list->count] = partner;
@@ -87,9 +87,9 @@ void TickSwitch(Scene *scene, Actor *actor) {
             g_switchList.mode &= 1;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 if (g_switchList.mode != 0) {
-                    StartKeroEvent(g_scene->vm, actor->unk18, actor, 5);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 5);
                 } else {
-                    StartKeroEvent(g_scene->vm, actor->unk18, actor, 6);
+                    StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 6);
                 }
             }
             course = g_levelData->courseIndex;
@@ -112,7 +112,7 @@ void TickSwitch(Scene *scene, Actor *actor) {
             extra->rod->pos.y = 0.02f + extra->baseY;
             extra->state = 3;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                extra->event = StartKeroEvent(g_scene->vm, actor->unk18, actor, 7);
+                extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 7);
             }
             break;
         }
@@ -128,7 +128,7 @@ void TickSwitch(Scene *scene, Actor *actor) {
             Actor *rod;
 
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->unk18, actor, 2);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
             }
             rod = extra->rod;
             ((RenderSlotExtraData *) rod->extraData)->contact = extra->self;
@@ -194,7 +194,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
             moverY = mover->pos.y;
             if (anchorY - 1.0f < moverY && moverY < 1.0f + anchorY && carrierExtra->holding == 0) {
                 if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, target->unk18, target, 1);
+                    StartKeroEvent(g_scene->vm, target->eventIndex, target, 1);
                 }
                 SetMovementPose(mover, 8);
                 carrierExtra->carried = mover;
@@ -250,7 +250,7 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
         dx += dz * dz;
         if (dx <= 2.25f) {
             if (carrier->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, carrier->unk18, carrier, 1);
+                StartKeroEvent(g_scene->vm, carrier->eventIndex, carrier, 1);
             }
             SetMovementPose(item, 8);
             itemExtra->carrier = carrier;

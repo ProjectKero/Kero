@@ -84,7 +84,7 @@ Actor *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count, PoolNo
         if (node->eventIndex >= 0) {
             node->flags |= ACTOR_FLAG_HAS_EVENT;
         }
-        node->treeState = (rec->flags & POOL_NODE_INIT_BRANCH) ? 2 : 3;
+        node->type = (rec->flags & POOL_NODE_INIT_BRANCH) ? 2 : 3;
 
         node->pos.x = rec->pos.x;
         node->pos.y = rec->pos.y;

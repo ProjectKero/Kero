@@ -108,7 +108,7 @@ s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *c
                 ctx->state = 1;
                 visual = ctx->owner;
                 if (visual->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartKeroEvent(g_scene->vm, visual->unk18, visual, 1);
+                    StartKeroEvent(g_scene->vm, visual->eventIndex, visual, 1);
                 }
                 PlaySfxAtPositionB(0xEC, &ctx->owner->pos, 50.0f);
                 return 1;

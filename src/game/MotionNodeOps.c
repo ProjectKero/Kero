@@ -430,7 +430,7 @@ void UpdateFadeMotion(Actor *node, MotionNodeState *state, f32 dt) {
  * @note Match: 100.00% (fuzzy)
  *
  * The draw callback a fade installs on its target node. It finds the
- * fade node under `root` (the first child of treeState 8 whose kind is 27),
+ * fade node under `root` (the first child of type 8 whose kind is 27),
  * calls the draw callback the fade replaced, and then, for a fade in mode
  * 1 or 2, turns on alpha blending and draws the current draw list with its
  * alpha scaled by the fade's `remaining`: a list with no items has its

@@ -99,9 +99,9 @@ typedef struct MsfFile {
  *
  * Recomputes the bounds of every node in the actor pool `pool` (the node
  * count at +8, the 0x80-byte nodes from +0x10, the shape table at +0).
- * A shape node (treeState 3) takes its shape's box; one flagged 0x10 with
- * shape kind 0 also becomes treeState 11 and drops flags 0x800100. A
- * branch (treeState 2) starts empty, then every root branch with a child
+ * A shape node (type 3) takes its shape's box; one flagged 0x10 with
+ * shape kind 0 also becomes type 11 and drops flags 0x800100. A
+ * branch (type 2) starts empty, then every root branch with a child
  * is merged up from its subtree (MergeAabbTreeRecursive).
  *
  * NonMatching: register numbering only (the node pointer and its flags
@@ -114,7 +114,7 @@ void RecomputePoolBounds(void *pool) {
 
     node = base->slots;
     for (i = 0; i < base->highWater; i++, node++) {
-        switch (node->treeState) {
+        switch (node->type) {
         case 3: {
             u32 flags = node->flags;
             ShapeRecord *shape = base->shapeTable->entries[node->shapeIndex].shape;
@@ -122,7 +122,7 @@ void RecomputePoolBounds(void *pool) {
             if (flags & 0x10) {
                 switch (flags & 3) {
                 case 0:
-                    node->treeState = 0xB;
+                    node->type = 0xB;
                     node->flags &= ~(ACTOR_FLAG_HAS_EVENT | ACTOR_FLAG_STEPPABLE);
                     break;
                 }
@@ -152,7 +152,7 @@ void RecomputePoolBounds(void *pool) {
 
     node = base->slots;
     for (i = 0; i < base->highWater; i++, node++) {
-        if (node->treeState == ACTOR_TYPE_BRANCH && node->parent == NULL && node->child != NULL) {
+        if (node->type == ACTOR_TYPE_BRANCH && node->parent == NULL && node->child != NULL) {
             MergeAabbTreeRecursive(node, node->child);
         }
     }
@@ -191,8 +191,8 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
     }
 
     actor = AllocActorSlot(mgr->actorPool);
-    *(RawWords3 *) &actor->vecA.x = vecA;
-    *(RawWords3 *) &actor->vecB.x = vecB;
+    *(RawWords3 *) &actor->extentMin.x = vecA;
+    *(RawWords3 *) &actor->extentMax.x = vecB;
     actor->param2 = 0;
     actor->type = 4;
 
@@ -236,7 +236,7 @@ void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
     f32 scale;
 
     ctx->shapeIndex = 0;
-    ctx->treeState = 4;
+    ctx->type = 4;
     LinkPoolNode(g_scene->poolNodeListHead, ctx);
 
     extraData = (RenderSlotExtraData *) AllocExtraBuffer(ctx, 0x180, 0);
@@ -464,7 +464,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
 /**
  * @note Address: 0x800B19FC
  * @note Size: 0x13C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * The actor system's generic allocator (see ActorSpawnQueue for
  * the same g_scene "scene" global - this pulls from its
@@ -474,7 +474,9 @@ BOOL SnapActorToGroundHeight(void *entity) {
  * dynamic value from GetSfxEmitterExtraDataSize() (always 0x84 in this build) for type
  * 13, or an outright NULL return for types 7/9/11/12 (valid range, but
  * explicitly rejected). After allocating the base actor and setting its
- * type (+0x16) and `param2` (+0x14), always ORs flag bit 0x40 into
+ * type (+0x16) and `param2` (+0x14 - the generic per-type index; most callers
+ * pass -1, SpawnGimmickModels passes the template's own value, OpAllocActor a
+ * VM word), always ORs flag bit 0x40 into
  * +0x10 and calls LinkPoolNode(initData, actor) - this is the same
  * intrusive-pool-list link primitive used by game/PoolNodeList.c/
  * InitActorFromTemplate, here treating `initData` as an optional
@@ -556,7 +558,7 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
  */
 void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
     AddVecInPlace(&node->pos, offset);
-    if (node->treeState != ACTOR_TYPE_COLLISION_STOP && node->child != NULL) {
+    if (node->type != ACTOR_TYPE_COLLISION_STOP && node->child != NULL) {
         TranslateCollisionTree(node->child, offset, TRUE);
     }
     if (withSiblings && node->next != NULL) {
@@ -574,7 +576,7 @@ void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
 void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings) {
     RotateVectors(rot, &node->basisRow0, &node->basisRow0, 3);
     node->flags |= ACTOR_FLAG_ROTATED;
-    if (node->treeState != ACTOR_TYPE_COLLISION_STOP && node->child != NULL) {
+    if (node->type != ACTOR_TYPE_COLLISION_STOP && node->child != NULL) {
         RotateCollisionTree(node->child, rot, TRUE);
     }
     if (withSiblings && node->next != NULL) {
@@ -627,7 +629,7 @@ void FlagAncestorGroups(Actor *actor, u32 mask) {
     Actor *node;
 
     for (node = actor->parent; node != NULL; node = node->parent) {
-        s32 state = node->treeState;
+        s32 state = node->type;
 
         if (state != 2 && state != 9) {
             return;
@@ -651,7 +653,7 @@ void FlagParentGroup(Actor *actor) {
     Actor *node = actor->parent;
 
     if (node != NULL) {
-        s32 state = node->treeState;
+        s32 state = node->type;
         if (state == 2 || state == 9) {
             node->flags |= ACTOR_FLAG_BOUNDS_DIRTY;
         }

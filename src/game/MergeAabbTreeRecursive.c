@@ -18,7 +18,7 @@ void MergeAabbTreeRecursive(Actor *parent, Actor *node) {
     u32 flags;
 
     do {
-        switch (node->treeState) {
+        switch (node->type) {
         case 8:
             break;
         case 2:

@@ -40,8 +40,8 @@ Actor *SpawnUnused0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
     Unused0FExtraData *extra;
     Unused0FBody *body;
 
-    actor->vecA = source->vecA;
-    actor->vecB = source->vecB;
+    actor->extentMin = source->extentMin;
+    actor->extentMax = source->extentMax;
     actor->pos = pos->pos;
     actor->rot[0] = source->rot[0];
     actor->rot[1] = source->rot[1];
@@ -77,7 +77,7 @@ Actor *SpawnUnused0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
         body->unk08 = 0.2f;
         actor->unk1B_lo = 8;
         FindNearestNodeAndStoreResult(g_scene->octree, &actor->pos, &ground);
-        actor->vecA.y = ground - pos->pos.y - 0.5f;
+        actor->extentMin.y = ground - pos->pos.y - 0.5f;
         FlagParentGroup(actor);
         body->gap = actor->pos.y - ground;
         for (i = 0; i < 16; i++) {

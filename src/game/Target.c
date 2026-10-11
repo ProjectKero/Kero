@@ -91,7 +91,7 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
                     StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
                     StartKeroEvent(g_scene->vm, actor->eventIndex, actor, found + 1);
                 }
-                lift = g_currentActor->vecB.y * g_currentActor->scale.y;
+                lift = g_currentActor->extentMax.y * g_currentActor->scale.y;
                 point = actor->pos;
                 point.y -= lift;
                 ResetBonusBubble(g_currentActor);
@@ -145,7 +145,7 @@ void TickTarget(Scene *scene, Actor *actor) {
         }
         g_currentActor->flags &= ~0x40;
         ease = EvaluateEasingCurve(2, extra->timer, 2.5f);
-        height = g_currentActor->vecB.y;
+        height = g_currentActor->extentMax.y;
         lift = height * g_currentActor->scale.y;
         point = actor->pos;
         point.y -= lift;

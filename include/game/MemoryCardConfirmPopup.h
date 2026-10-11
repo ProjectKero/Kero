@@ -12,7 +12,7 @@
  * (0 or 1) highlighted. The popup is already fully open and stays open once
  * answered; MemoryCardConfirmPopupCallback draws it. OpenMemoryCardConfirmPopupAt
  * is its out-of-line copy. */
-static inline PadTriggerPopupRecord *OpenMemoryCardConfirmPopup(s16 x, s16 y, s32 selected) {
+static inline PadTriggerPopupRecord *OpenMemoryCardConfirmPopup(s32 x, s32 y, s32 selected) {
     s32 language = g_gameSettings.language;
     PadTriggerPopupRecord *popup = AllocPadTriggerPopupRecord();
 

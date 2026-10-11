@@ -9,7 +9,7 @@
 #include "game/OpenDvdAudioStream.h"
 #include "game/SeekStreamBufferSlot.h"
 
-/* PoolNodeInitRecord::flags bit: the node is a branch (its treeState becomes
+/* PoolNodeInitRecord::flags bit: the node is a branch (its type becomes
  * 2) rather than a leaf (3). Never copied into the node's own flags. */
 #define POOL_NODE_INIT_BRANCH 0x8000
 

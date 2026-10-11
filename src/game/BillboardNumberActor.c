@@ -313,7 +313,7 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
             }
             {
                 f32 dx = actor->pos.x - player->pos.x;
-                f32 radius = actor->vecB.z * actor->scale.z;
+                f32 radius = actor->extentMax.z * actor->scale.z;
                 f32 dz = actor->pos.z - player->pos.z;
 
                 dx *= dx;
@@ -406,7 +406,7 @@ s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
         actor->flags &= ~ACTOR_FLAG_SOLID;
 
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->unk18, actor, leftover);
+            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, leftover);
         }
 
         sub->mode |= 0x20;

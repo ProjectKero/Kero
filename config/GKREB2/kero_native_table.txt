@@ -145,7 +145,7 @@
 130 OpBuildCenteredResolvedArrayDisplayObject
 131 OpPauseTinyTee
 132 OpResumeTinyTee
-133 OpGetActorUnk08
+133 OpGetActorChild
 134 OpGetExtraDataSecondWord
 135 OpSetAnimChannelNodeFlag
 136 OpRequestGameStateTransition

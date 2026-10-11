@@ -14,11 +14,8 @@
  * per-type `extraSize` dispatch - 0 for most types, a fixed 0x120 for
  * type 8, a dynamic 0x84 for type 13 via GetSfxEmitterExtraDataSize.c -
  * confirming extraData is a genuinely per-type-sized, not fixed-layout,
- * allocation, not a struct field this header can enumerate). Several
- * offsets below (unk08/unk18/vecA/vecB) are real - repeatedly
- * read/written the same way across independent files - but their
- * semantic meaning isn't independently confirmed yet; the `pad`
- * ranges have no confirmed accessor found yet at all. `poolBackLink`
+ * allocation, not a struct field this header can enumerate).
+ * `poolBackLink`
  * (+0x0C) and `freeListNext` (+0x1C) are two DIFFERENT fields, not one
  * dual-purpose one - AllocActorSlot.c reads/writes them at disjoint
  * offsets, so a freed slot's list linkage never overlaps the allocated
@@ -53,7 +50,7 @@
  *
  *  (a) tree-traversal node - walked by the octree range query
  *      (QueryCollisionTreeRange) and the AABB-merge walk (MergeAabbTreeRecursive, just outside
- *      this cluster's own scope) via `next`/`child`/`treeState`.
+ *      this cluster's own scope) via `next`/`child`/`type`.
  *  (b) leaf "shape" descriptor - tested by every point/sweep-vs-node
  *      function in this cluster via `flags`/`shapeIndex`/the AABB
  *      extents/`pos`/the orientation basis/`scale`.
@@ -68,7 +65,7 @@ struct Actor;
  * the primitive (`item`); drawing goes ahead when it returns TRUE. */
 typedef BOOL (*ActorDrawHook)(struct Actor *node, void *item);
 
-/* Actor::type / treeState: what kind of node an actor is. AllocActor accepts 3, 4, 5, 6, 8, 10 and 13;
+/* Actor::type: what kind of node an actor is. AllocActor accepts 3, 4, 5, 6, 8, 10 and 13;
  * the others are states set on tree nodes elsewhere. */
 enum ActorType {
     ACTOR_TYPE_BRANCH = 2,          /* a collision-tree branch: its child list is valid */
@@ -87,26 +84,20 @@ typedef struct Actor {
     struct Actor *parent;     /* 0x00 - owning node, NULL at the root (LoadPoolNodeTree); a child's position is offset by it (QueueCallbackNodeDraw) */
     struct Actor *next;       /* 0x04 - sibling/walk-next link: CollectAabbNodesAlongClippedSegment walks it, QueryCollisionTreeRange follows the octree sibling chain */
     union {
-        struct Actor *child;  /* 0x08 - first-child link of a "branch" tree node (QueryCollisionTreeRange, treeState == 2) */
-        s32 unk08;            /* 0x08 - forwarded as an opaque VM result word at its one confirmed read site (KeroNatives_800295B8's OpGetActorUnk08) - that site does no arithmetic/comparison on it, so it does NOT rule out a pointer interpretation; real type still open, see BindSpinSwitchKeyframeTexture's own actor+8 dereference */
+        struct Actor *child;  /* 0x08 - first-child link of a "branch" tree node (QueryCollisionTreeRange, type == 2) */
     };
     void *poolBackLink;       /* 0x0C - owning pool back-link, set to `pool` on alloc (AllocActorSlot.c) - NOT the free-list link, see freeListNext at +0x1C */
-    u32 flags;                /* 0x10 - flag bits, see ACTOR_FLAG_*; low 2 bits ALSO double as a per-node shape-kind selector (0/1 = box/quad-footprint, 2 = sphere, 3 = capsule) wherever a function masks flags&3 */
+    u32 flags;                /* 0x10 - flag bits, see ACTOR_FLAG_*; low 2 bits identify shape-kind (0/1 = box/quad-footprint, 2 = sphere, 3 = capsule) */
     union {
-        u16 param2;           /* 0x14 - AllocActor's own `param2` argument, stored verbatim */
-        u16 shapeIndex;       /* 0x14 - index into g_scene->0x4c's 8-byte-stride shape table (TestVerticalProbeVsActor/ResolveSweepVsCapsuleNode/TestPointVsActor and others agree on this convention) */
+        u16 param2;           /* 0x14 - generic per-type index: a shape-table index for render-slot actors (TestVerticalProbeVsActor/ResolveSweepVsCapsuleNode/TestPointVsActor), a texture id for GetSceneTextureId/AppendTextureKeyframe users (Cloud/FrogTeleporter/SpinSwitch), a motion id for AppendMotionFrame users (Chomp/BlackHole), or -1 from AllocActor callers */
+        u16 shapeIndex;       /* 0x14 - the shape-table-index view of param2 (g_scene->0x4c's 8-byte-stride shape table) */
     };
-    union {
-        u8 type;              /* 0x16 - actor type (3-13), set by AllocActor */
-        u8 treeState;         /* 0x16 - octree/BSP traversal state byte: QueryCollisionTreeRange tests `== 2` for "branch" (child list is valid); MergeAabbTreeRecursive dispatches {2,3,8} */
-    };
+    u8 type;                /* 0x16 - actor type (see ActorType; 3-13 from AllocActor, 2 for collision-tree branches - QueryCollisionTreeRange tests `== 2`, MergeAabbTreeRecursive dispatches {2,3,8}) */
     u8 subtype;               /* 0x17 - 0xFF sentinel default (AllocActorSlot), cleared/overwritten per-type by AllocActor/CourseSelectStateInit */
+    s16 eventIndex;         /* 0x18 - actor-event script index, negative for none (ACTOR_FLAG_HAS_EVENT) */
+    /* 0x1A: two bit views of the same word - per-byte (unk1B_lo cleared on a copy,
+     * SpawnActorCopy) or packed render-slot/draw-kind. */
     union {
-        s16 unk18;            /* 0x18 - template-derived signed value; >=0 sets flag bit 0x00800000 */
-        s16 eventIndex;       /* 0x18 - actor-event script index, negative for none (ACTOR_FLAG_HAS_EVENT) */
-    };
-    union {
-        u16 renderSlotBits;     /* 0x1A - bits 6-13 pack a render-slot index (`& ~0x3fc0` / `(slot<<6) & 0x3fc0`) */
         struct {
             u8 unk1A;
             u8 unk1B_hi : 2;
@@ -118,42 +109,40 @@ typedef struct Actor {
         };
     };
     union {
-        void *freeListNext;     /* 0x1C - while freed, links to the next free slot (pool's own +0xC head walks this chain); meaning while allocated unconfirmed */
+        void *freeListNext;       /* 0x1C - while freed, links to the next free slot (pool's own +0xC head walks this chain); meaning while allocated unconfirmed */
         struct Actor *resultNext; /* 0x1C - result-list splice link, DISTINCT from `next`: FindNearestSteppableNodeY/ResolveActorSweepCollision/CollectAabbNodesAlongClippedSegment/QueryCollisionTreeRange walk and write a query RESULT list through it while `next` stays the tree's own sibling link */
     };
-    union {
-        Vec vecA;               /* 0x20 - real Vec3 (confirmed via AllocActorFromKey's own 3-word block store) */
-        Vec extentMin;          /* 0x20 - local-space AABB min (TestVerticalProbeVsActor/ResolveSweepVsCapsuleNode/CollectAabbNodesAlongClippedSegment/TestPointVsActor) */
-    };
-    union {
-        Vec vecB;               /* 0x2C - real Vec3, same confirmation source as vecA */
-        Vec extentMax;          /* 0x2C - local-space AABB max */
-    };
+    Vec extentMin;            /* 0x20 - local-space AABB min (TestVerticalProbeVsActor/ResolveSweepVsCapsuleNode/CollectAabbNodesAlongClippedSegment/TestPointVsActor; filled from the shape's own bounds by AllocActorFromKey's 3-word block store) */
+    Vec extentMax;            /* 0x2C - local-space AABB max */
     Vec pos;                    /* 0x38 - world-space position Vec3 */
+    /* Orientation rotation (ACTOR_FLAG_ROTATED): the same nine floats in three
+     * access views - a 3x3 matrix, indexed basis rows, or named basis rows.
+     * rot[2] is the facing direction walkers move along, rot[0] = rot[1] x rot[2];
+     * AllocActorSlot defaults it to identity. */
     union {
         Mtx33 rotMtx;           /* 0x44: the same nine floats as a 3x3 matrix (Mtx44ToMtx33, Mtx33ToMtx44Alt) */
-        Vec rot[3];             /* 0x44..0x64 - rotation basis rows; rot[2] is the facing direction walkers move along, rot[0] = rot[1] x rot[2]; AllocActorSlot defaults it to identity */
+        Vec rot[3];             /* 0x44..0x64 - rotation basis rows */
         struct {
-            Vec basisRow0;      /* 0x44 - orientation basis, row 0 (BuildNodeWorldToLocalMtx builds a world-to-local matrix as its TRANSPOSE, gated by flags&0x08000000) */
+            Vec basisRow0;      /* 0x44 - orientation basis, row 0 (BuildNodeWorldToLocalMtx builds a world-to-local matrix as its TRANSPOSE, gated by ACTOR_FLAG_ROTATED) */
             Vec basisRow1;      /* 0x50 */
             Vec basisRow2;      /* 0x5C */
         };
     };
     union {
         struct {
-            Vec scale;          /* 0x68 - scale, AllocActorSlot defaults to (1,1,1), AllocActor overrides for types 5/6; BuildNodeWorldToLocalMtx applies it when flags&0x10000000 */
+            Vec scale;          /* 0x68 - scale, AllocActorSlot defaults to (1,1,1), AllocActor overrides for types 5/6; BuildNodeWorldToLocalMtx applies it when ACTOR_FLAG_SCALED */
             void *extraData;    /* 0x74 - per-type-sized polymorphic sub-object, see the struct-level comment above */
         };
-        struct ParticleTask *particleTasks[4]; /* 0x68 - a particle node's (treeState 5) tasks, in place of scale and extraData */
+        struct ParticleTask *particleTasks[4]; /* 0x68 - a particle node's (type 5) tasks, in place of scale and extraData */
     };
     ActorDrawHook callback;     /* 0x78 */
-    u8 pad7c[4];                /* 0x7C - real total size is 0x80, no confirmed accessor for this tail yet */
+    u8 unused[4];
 } Actor;
 
-/* Flag bits of Actor.flags (grep-confirmed; see each bearer function's own doc comment for the confirming disasm) */
+/* Flag bits of Actor.flags */
 #define ACTOR_FLAG_SHAPE_KIND_MASK 0x00000003 /* 0/1=box, 2=sphere, 3=capsule (TestVerticalProbeVsActor etc.) */
 #define ACTOR_FLAG_SOLID 0x00000004 /* walkers collide with it: TestPointVsActor candidates, pushed out of by
-                                   * PushSweepEndOutOfNode; gadgets clear it while they hold or launch the player */
+                                     * PushSweepEndOutOfNode; gadgets clear it while they hold or launch the player */
 #define ACTOR_FLAG_TABLE_ENTRY 0x00000008 /* has an array-table entry chain (ResolveActorSweepCollision) */
 #define ACTOR_FLAG_ARRAY_TABLE 0x00000020 /* per-entry: participates in the array-table walk (TestPointVsActor) */
 #define ACTOR_FLAG_HIDDEN 0x00000040 /* not drawn: every draw path of DrawRenderTree/DrawTransformedSubtree skips it */
@@ -165,14 +154,14 @@ typedef struct Actor {
 #define ACTOR_FLAG_MARKER 0x00020000 /* casts a ground marker: queued for QueueActorMarkerNode once drawn */
 #define ACTOR_FLAG_DEFER_DRAW 0x00040000 /* particle node drawn late (DeferNode) instead of queued at once */
 #define ACTOR_FLAG_DYNAMIC 0x00100000 /* set when an actor is spawned or shown at run time; MergeAabbTreeRecursive
-                                     * leaves such nodes out of the static bounds (with DISABLED/HIDDEN) */
-#define ACTOR_FLAG_NOT_WALL 0x00200000 /* from the level data (no code sets it): a solid node the walker's
-                                      * wall handling skips - no push-out, no side probe */
+                                       * leaves such nodes out of the static bounds (with DISABLED/HIDDEN) */
+#define ACTOR_FLAG_NOT_WALL 0x00200000 /* only set from level data: a solid node the walker's
+                                        * wall handling skips - no push-out, no side probe */
 #define ACTOR_FLAG_HIT_MARK 0x00400000 /* set on the winning node after a sweep resolve (ResolveActorSweepCollision);
-                                                  * cleared as a "visited" mark during an octree collect (QueryCollisionTreeRange) */
+                                        * cleared as a "visited" mark during an octree collect (QueryCollisionTreeRange) */
 #define ACTOR_FLAG_HAS_EVENT 0x00800000 /* eventIndex is valid (LoadPoolNodeTree); gates the event dispatch in EatFly */
 #define ACTOR_FLAG_BOUNDS_DIRTY 0x01000000 /* on a branch: a child moved, so TickCollisionTreeSiblings rebuilds its
-                                          * bounds (FlagParentGroup sets it) */
+                                            * bounds (FlagParentGroup sets it) */
 #define ACTOR_FLAG_ANIM_BLEND 0x04000000 /* drawn with DrawAnimBlendShapeNode instead of DrawShapeNode */
 #define ACTOR_FLAG_ROTATED 0x08000000 /* has a non-identity orientation basis - BuildNodeWorldToLocalMtx/CollectAabbNodesAlongClippedSegment */
 #define ACTOR_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - BuildNodeWorldToLocalMtx (applies 1/scale)/game/BuildNodeLocalToWorldMtx.c (applies scale directly)/game/BuildNodeWorldAabbCorners.c */

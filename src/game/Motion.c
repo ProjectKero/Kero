@@ -342,7 +342,7 @@ void UpdateScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
  *
  * Kind 18 of UpdateMotionNode: plays a sequence of frames, each held for
  * its own time, and reports the current frame to the node's parent when
- * that is a treeState 12 node (frame, next frame and the blend between
+ * that is a type 12 node (frame, next frame and the blend between
  * them are copied into its extraData).
  *
  * Once any pause is over, a finished entry starts the next one: the
@@ -387,7 +387,7 @@ void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt) {
                 seq->blend = seq->hold;
             }
 
-            if ((s32) node->parent->treeState == ACTOR_TYPE_ANIM_BLEND) {
+            if ((s32) node->parent->type == ACTOR_TYPE_ANIM_BLEND) {
                 AnimBlendState *shown = node->parent->extraData;
 
                 shown->fromShape = seq->frame;
@@ -407,7 +407,7 @@ void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt) {
  * shape under the state's target, like UpdateScrollMotion does for one
  * shape. The shift is worked out once, from the speeds, the frame time and
  * the smallest coordinates of the last step (kept in the state); then each
- * child that is enabled, is not a face mesh and has treeState 3 has every
+ * child that is enabled, is not a face mesh and has type 3 has every
  * primitive of its shape shifted and flushed from the data cache.
 
  */
@@ -435,7 +435,7 @@ void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
         }
 
         for (child = target->child; child != NULL; child = child->next) {
-            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->treeState == ACTOR_TYPE_CODED) {
+            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->type == ACTOR_TYPE_CODED) {
                 ShapeRecord *shape = shapes->entries[child->shapeIndex].shape;
                 ShapePrimitive *primitive = &shape->firstPrimitive;
                 s32 i;
@@ -489,7 +489,7 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
         Actor *child = target->child;
 
         for (; child != NULL; child = child->next) {
-            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->treeState == ACTOR_TYPE_CODED) {
+            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->type == ACTOR_TYPE_CODED) {
                 ShapeRecord *shape = shapes->entries[child->shapeIndex].shape;
                 ShapePrimitive *primitive = &shape->firstPrimitive;
                 f32 scale = 1024.0f;
@@ -705,7 +705,7 @@ void InitUvRotateMotion(MotionNodeState *state, Actor *node, s32 entry, f32 degr
  * @note Size: 0x108C
  * @note Match: 99.47% (fuzzy)
  *
- * The per-frame callback of scripted-motion nodes (treeState 8, entry 7 of
+ * The per-frame callback of scripted-motion nodes (type 8, entry 7 of
  * the table TickCollisionTreeSiblings dispatches through): the state's kind picks the
  * motion that steps by the frame time (dt) and moves the
  * state's target, or the parent node for kinds that drive it.

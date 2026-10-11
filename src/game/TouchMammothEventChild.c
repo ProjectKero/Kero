@@ -28,7 +28,7 @@
 s32 TouchMammothEventChild(void *target, void *mover, void *moverPos) {
         Actor *node = ((Actor *) target)->child;
     while (node != NULL) {
-        if (node->treeState == ACTOR_TYPE_ANIM_BLEND) {
+        if (node->type == ACTOR_TYPE_ANIM_BLEND) {
             break;
         }
         node = node->next;

@@ -2138,6 +2138,6 @@ s32 MemoryCardConfirmPopupCallback(PadTriggerPopupRecord *record, s32 op, s32 ar
  * (0 or 1) highlighted. The popup is already fully open and stays open once
  * answered; MemoryCardConfirmPopupCallback draws it.
  */
-PadTriggerPopupRecord *OpenMemoryCardConfirmPopupAt(s16 x, s16 y, s32 selected) {
+PadTriggerPopupRecord *OpenMemoryCardConfirmPopupAt(s32 x, s32 y, s32 selected) {
     return OpenMemoryCardConfirmPopup(x, y, selected);
 }

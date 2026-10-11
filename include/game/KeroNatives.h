@@ -175,7 +175,7 @@ void OpGetActorExtraDataField2(KeroFiber *dest, void *stackRaw);
 void OpSetRenderSlotPendingAnim(KeroFiber *dest, void *stackRaw);
 void OpSwitchAnimAndHold(KeroFiber *record, void *stack);
 void OpSwitchAnimAndLoop(KeroFiber *record, void *stack);
-void OpGetActorUnk08(KeroFiber *dest, void *stackRaw);
+void OpGetActorChild(KeroFiber *dest, void *stackRaw);
 void OpInitCtxSubtypeAndAllocExtraData(KeroFiber *dest, void *stackRaw);
 void OpSetActorFieldsIfType2(KeroFiber *dest, void *stackRaw);
 void OpGetActorRenderSlot(KeroFiber *dest, void *stackRaw);

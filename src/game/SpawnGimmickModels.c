@@ -19,7 +19,7 @@ Actor *g_gimmickModelActors[18];
  *
  * Same subtype-0x31 extra-data init as InitMysterySpace above, minus the
  * g_gimmickModelActors[0] template link and the trailing decal spawn - just sets
- * ctx->vecAY (0x24) to the negated y-vs-nearest-node facing delta.
+ * ctx->extentMinY (0x24) to the negated y-vs-nearest-node facing delta.
  *
  * @note Match: 100% (fuzzy)
  */
@@ -38,7 +38,7 @@ void InitMysterySpaceNoDecal(Actor *ctx, f32 b) {
 
     FindNearestNodeAndStoreResult(g_scene->octree, &ctx->pos.x, &extra->groundY);
 
-    ctx->vecA.y = -(ctx->pos.y - extra->groundY);
+    ctx->extentMin.y = -(ctx->pos.y - extra->groundY);
 }
 
 /**
@@ -73,7 +73,7 @@ void InitMysterySpace(Actor *ctx, Actor *link, f32 c) {
     FindNearestNodeAndStoreResult(g_scene->octree, &ctx->pos.x, &extra->groundY);
 
     outDist = extra->groundY;
-    ctx->vecA.y = -(ctx->pos.y - outDist);
+    ctx->extentMin.y = -(ctx->pos.y - outDist);
     ((MysterySpaceExtraData *) ctx->extraData)->link = link;
 
     ProjectActorDecal(g_scene->octree, link, 1.05f * c);

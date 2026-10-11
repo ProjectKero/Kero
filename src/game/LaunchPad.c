@@ -188,7 +188,7 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
                     s16 pitchDeg;
 
                     if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                        ctx->event = StartKeroEvent(g_scene->vm, actor->unk18, actor, 0);
+                        ctx->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
                     }
                     for (i = 0; i < ctx->partCount; i++) {
                         ((BonusBubbleExtraData *) ctx->parts[i]->extraData)->points = ctx->partValues[i];
@@ -250,7 +250,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
     ctx->timer += scene->frameDt;
     if (ctx->flags & 8) {
         if (ctx->timer >= 0.3f && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
-            StartKeroEvent(g_scene->vm, actor->unk18, actor, 6);
+            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 6);
         }
     } else {
         f32 left = ctx->range - ctx->dist;
@@ -281,7 +281,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
             StartWalkerLaunch(held, &fire, 1.5f * length, -(dot * factor));
             ((RenderSlotExtraData *) held->extraData)->sweep->angle = 3.1415927f * (f32) -ctx->pitch / 180.0f;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->unk18, actor, 7);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 7);
             }
             ctx->timer = 0.0f;
             ctx->state = 5;
@@ -295,7 +295,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
     for (i = 0; i < ctx->partCount; i++) {
         Actor *part = ctx->parts[i];
 
-        if (part->pos.y + part->vecA.y <= held->pos.y && IsBonusBubbleUnpopped(part)) {
+        if (part->pos.y + part->extentMin.y <= held->pos.y && IsBonusBubbleUnpopped(part)) {
             HitBonusBubble(part, held, &held->pos);
         }
     }
@@ -348,22 +348,22 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
         ctx->timer += scene->frameDt;
         if (1.0f < ctx->timer && !(ctx->flags & 1)) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->unk18, actor, 1);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 1);
             }
             ctx->flags |= 1;
         } else if (2.0f < ctx->timer && !(ctx->flags & 2)) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->unk18, actor, 2);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
             }
             ctx->flags |= 2;
         } else if (3.0f < ctx->timer && !(ctx->flags & 4)) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->unk18, actor, 3);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 3);
             }
             ctx->flags |= 4;
         } else if (4.0f < ctx->timer) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->unk18, actor, 4);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 4);
             }
             PlaySfxAtPositionB(0x114, &actor->pos, 20.0f);
             ctx->timer = 0.0f;
@@ -374,7 +374,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
         Actor *held = ctx->held;
 
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, actor->unk18, actor, 5);
+            StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 5);
         }
         ctx->dist = 0.0f;
         PlaySfxAtPositionB(0x15E, &actor->pos, 40.0f);
@@ -397,7 +397,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
     case 6:
         if (g_levelData->player == NULL) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartKeroEvent(g_scene->vm, actor->unk18, actor, 8);
+                StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 8);
             }
             ctx->timer = 0.0f;
             ctx->state = 7;

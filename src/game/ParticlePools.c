@@ -69,24 +69,24 @@ s32 StepNoisePool(void *arg0, f32 dt) {
             particle->height = pool->scale * noise3(particle->pos.x, pool->time, particle->pos.z) + pool->base;
             if (owner != NULL) {
                 AddVec(&world, &owner->pos, &particle->pos);
-                if (owner->vecA.x > world.x) {
-                    owner->vecA.x = world.x;
+                if (owner->extentMin.x > world.x) {
+                    owner->extentMin.x = world.x;
                 }
-                if (owner->vecA.y > world.y) {
-                    owner->vecA.y = world.y;
+                if (owner->extentMin.y > world.y) {
+                    owner->extentMin.y = world.y;
                 }
-                if (owner->vecA.z > world.z) {
-                    owner->vecA.z = world.z;
+                if (owner->extentMin.z > world.z) {
+                    owner->extentMin.z = world.z;
                 }
-                if (owner->vecB.x < world.x) {
-                    owner->vecB.x = world.x;
+                if (owner->extentMax.x < world.x) {
+                    owner->extentMax.x = world.x;
                 }
                 top = world.y + particle->height;
-                if (owner->vecB.y < top) {
-                    owner->vecB.y = top;
+                if (owner->extentMax.y < top) {
+                    owner->extentMax.y = top;
                 }
-                if (owner->vecB.z < world.z) {
-                    owner->vecB.z = world.z;
+                if (owner->extentMax.z < world.z) {
+                    owner->extentMax.z = world.z;
                 }
             }
         }
@@ -893,24 +893,24 @@ s32 StepWavePool(void *arg0, f32 dt) {
             particle->height = pool->amplitude * noise3(particle->pos.x, pool->time, particle->pos.z) + shape;
             if (owner != NULL) {
                 AddVec(&world, &owner->pos, &particle->pos);
-                if (owner->vecA.x > world.x) {
-                    owner->vecA.x = world.x;
+                if (owner->extentMin.x > world.x) {
+                    owner->extentMin.x = world.x;
                 }
-                if (owner->vecA.y > world.y) {
-                    owner->vecA.y = world.y;
+                if (owner->extentMin.y > world.y) {
+                    owner->extentMin.y = world.y;
                 }
-                if (owner->vecA.z > world.z) {
-                    owner->vecA.z = world.z;
+                if (owner->extentMin.z > world.z) {
+                    owner->extentMin.z = world.z;
                 }
-                if (owner->vecB.x < world.x) {
-                    owner->vecB.x = world.x;
+                if (owner->extentMax.x < world.x) {
+                    owner->extentMax.x = world.x;
                 }
                 top = world.y + particle->height;
-                if (owner->vecB.y < top) {
-                    owner->vecB.y = top;
+                if (owner->extentMax.y < top) {
+                    owner->extentMax.y = top;
                 }
-                if (owner->vecB.z < world.z) {
-                    owner->vecB.z = world.z;
+                if (owner->extentMax.z < world.z) {
+                    owner->extentMax.z = world.z;
                 }
             }
         }

@@ -344,7 +344,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
         AddVec(&ctx->splineA.points[1], &ctx->splineA.points[1], &ctx->home);
         carrier = ctx->carrier;
         if (carrier->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, carrier->unk18, carrier, 1);
+            StartKeroEvent(g_scene->vm, carrier->eventIndex, carrier, 1);
         }
         PlaySfxAtPositionB(0x11E, &ctx->carrier->pos, 50.0f);
         pick = abs(MTRandomSmall() % 5);
@@ -430,7 +430,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
         ctx->voice = PlaySfx(0x11D);
         carrier = ctx->carrier;
         if (carrier->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, carrier->unk18, carrier, 2);
+            StartKeroEvent(g_scene->vm, carrier->eventIndex, carrier, 2);
         }
     }
     if (owner->flags & 0x80000000) {
@@ -446,7 +446,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
         ctx->segment = 0;
         carrier = ctx->carrier;
         if (carrier->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, carrier->unk18, carrier, 0xB);
+            StartKeroEvent(g_scene->vm, carrier->eventIndex, carrier, 0xB);
         }
         owner->unkC4 = 1.1f;
         ctx->state = 3;
@@ -616,7 +616,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
         }
         PlaySfxAtPositionB(0x154, &ctx->rider->pos, 50.0f);
         if (ctx->carrier->flags & 0x800000) {
-            StartKeroEvent(g_scene->vm, ctx->carrier->unk18, ctx->carrier, 9);
+            StartKeroEvent(g_scene->vm, ctx->carrier->eventIndex, ctx->carrier, 9);
         }
     }
     if (ctx->flags & 2) {
@@ -751,7 +751,7 @@ void TickDinoBird(Scene *scene, Actor *actor) {
             SwitchAnimChannel(ctx->carrier, 0);
             ctx->state = 0;
             if (ctx->carrier->flags & 0x800000) {
-                StartKeroEvent(g_scene->vm, ctx->carrier->unk18, ctx->carrier, 0xA);
+                StartKeroEvent(g_scene->vm, ctx->carrier->eventIndex, ctx->carrier, 0xA);
             }
             ctx->eventTimer = 0.0f;
         } else {
@@ -828,7 +828,7 @@ void UpdateSceneViewPathFollow(SceneView *view, f32 dt) {
     u8 count;
 
     if (view->followTarget != NULL) {
-        path = (CameraPathExtra *) ((Actor *) view->followTarget->unk08)->extraData;
+        path = (CameraPathExtra *) view->followTarget->child->extraData;
         i = path->segment;
         if (path->count > i) {
             t = 1.0f + path->time;
@@ -862,7 +862,7 @@ void UpdateSceneViewPathFollow(SceneView *view, f32 dt) {
             view->camera.eye = view->eyeGoal;
             AddVecInPlace(&view->camera.eye, &view->targetOffset);
             view->lookTargetStart = goal;
-            AddVec(&look, &((CameraPathExtra *) ((Actor *) view->followTarget->unk08)->extraData)->lookAt->pos, &view->targetOffset);
+            AddVec(&look, &((CameraPathExtra *) view->followTarget->child->extraData)->lookAt->pos, &view->targetOffset);
             SubVec(&toLook, &look, &view->lookTarget);
             speed = kSceneViewCatchUpRate * NormalizeVec3(&toLook);
             catchUp = speed * dt;

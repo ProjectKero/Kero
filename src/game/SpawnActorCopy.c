@@ -21,8 +21,8 @@ Actor *SpawnActorCopy(Actor *source, s32 b, s32 c) {
     Actor *copy = AllocActor(ACTOR_TYPE_CODED, (u32) source, -1);
     MammothEventExtraData *extra;
 
-    copy->vecA = source->vecA;
-    copy->vecB = source->vecB;
+    copy->extentMin = source->extentMin;
+    copy->extentMax = source->extentMax;
     copy->pos = source->pos;
     copy->rot[0] = source->rot[0];
     copy->rot[1] = source->rot[1];

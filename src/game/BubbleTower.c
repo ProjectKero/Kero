@@ -494,7 +494,7 @@ s32 StepBubbleTowerSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *ex
 void TickBubbleTower(Scene *scene, Actor *actor) {
     BubbleTowerExtraData *extra = actor->extraData;
     Actor *player = g_levelData->player;
-    f32 reach = extra->bubble[0]->vecB.x * extra->bubble[0]->scale.x;
+    f32 reach = extra->bubble[0]->extentMax.x * extra->bubble[0]->scale.x;
     f32 reachSquared = reach * reach;
     s32 i;
     BubbleTowerExtraData *walk = extra;

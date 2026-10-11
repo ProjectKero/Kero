@@ -131,8 +131,8 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
     prim = &shape->firstPrimitive;
     {
         /* The extents, position and basis: six Vecs in a row. */
-        Vec *dst = &burst->vecA;
-        Vec *src = &source->vecA;
+        Vec *dst = &burst->extentMin;
+        Vec *src = &source->extentMin;
         int i;
 
         for (i = 0; i < 6; i++) {

@@ -56,7 +56,7 @@
  */
 Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
     Actor *actor = AllocActor(ACTOR_TYPE_MOTION, (u32) arg, -1);
-    s32 kind = arg->treeState;
+    s32 kind = arg->type;
     MotionNodeState *newExtra = (MotionNodeState *) actor->extraData;
     ShapeRecord *shape;
     ShapePrimitive *prim;
