@@ -317,7 +317,7 @@ static inline void ScaleBoxAboutCenterAndDraw(FloatUvRect *box, f32 scale) {
  * animating further - see DrawMainMenuBackground below).
  */
 static inline void DrawPulsingTitleBox(FrontEndState *item, FloatUvRect *boxSrc) {
-    /* Real disasm copies this box to a stack-resident local FIRST, before
+    /* Retail copies this box to a stack-resident local FIRST, before
      * even computing the pulse angle/scale - not lazily right before the
      * scale-and-draw math like a naive "copy where it's used" port would.
      * Hoisting the copy to this function's own top (instead of inside
@@ -361,7 +361,7 @@ static inline void DrawFrontEndBackground(FrontEndState *item) {
  * `item->cursor==index`,
  * then shifted down by `index*0x20` to reach that item's own row.
  *
- * Real disasm shows this is NOT a shared runtime-indexed helper at all -
+ * Retail shows this is NOT a shared runtime-indexed helper at all -
  * retail unrolls all 3 items (and all 3 highlight boxes below) as literal
  * per-index code, each one re-reading `item->cursor` (offset 0x3) FRESH
  * from memory rather than reusing a cached `cursor` value across the 6
@@ -405,7 +405,7 @@ static inline void DrawMenuItemList(FrontEndState *item) {
  * advances (FrontEndState.initialized, offset 0x2 - reused here as the
  * loading sequence's own internal step, not an "initialized" flag). */
 static inline void DrawLoadingScreenBackground(FrontEndState *item) {
-    /* Real disasm re-reads `item->initialized` (the step counter) FRESH
+    /* Retail re-reads `item->initialized` (the step counter) FRESH
      * from memory at each of these checks rather than caching it into a
      * local - matches the same "never cache" pattern already confirmed
      * project-wide.
@@ -459,7 +459,7 @@ static inline void DrawTitleScreenBackground(FrontEndState *item) {
  * own 2 screenshots) - they share the exact same background draw AND the
  * same mid-pulse decorative box, the menu just freezes it as-is. */
 static inline void DrawMainMenuBackground(FrontEndState *item) {
-    /* Real disasm reads+reduces `item->initialized` to a plain 0/1 flag
+    /* Retail reads+reduces `item->initialized` to a plain 0/1 flag
      * BEFORE calling DrawFrontEndBackground (kept live across that call
      * in its own saved register), rather than re-reading the raw field at
      * the branch point below - the opposite of this file's usual "never
@@ -781,7 +781,7 @@ void UpdateFrontEndState(s32 tickCount) {
         phase = item->phase;
         result = g_frontEndPhaseHandlers[phase](item, g_padStatus, delta);
 
-        /* Real disasm re-reads `item->phase` fresh for both the comparison
+        /* Retail re-reads `item->phase` fresh for both the comparison
          * AND the prevPhase store below, rather than reusing the `phase`
          * local read above for the handler-table index - same "never
          * cache" pattern as elsewhere in this file. */
@@ -833,7 +833,7 @@ void UpdateFrontEndState(s32 tickCount) {
     case FRONT_END_PHASE_OPTIONS_MENU:
         DrawOptionsBackground(item);
         break;
-    /* Real disasm's jump-table entries resolve to case bodies laid out in
+    /* Retail's jump-table entries resolve to case bodies laid out in
      * this exact order (0, 2, 3, 4, 8, 5) - case 8's tiny body (just an
      * addi/addi/bl) physically sits BETWEEN case 4's and case 5's, not
      * after case 5 in source numeric order - so the switch's own case

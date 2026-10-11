@@ -859,7 +859,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         TickChannelApproachValues(&level->throwResult, (1.0f / 30.0f));
 
         {
-            /* Real disasm: BOTH calls read pad slot 0's own `trg` field
+            /* Retail: BOTH calls read pad slot 0's own `trg` field
              * directly - NOT an OR across every active player's pad like
              * LevelStateUpdate's own equivalent block. */
             UpdateActiveWidgetRecords((level->pads[0])->trg, (1.0f / 30.0f));

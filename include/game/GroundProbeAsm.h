@@ -16,7 +16,7 @@
  * `ra`/`rb` are real per-site scratch FPRs (retail picks whichever
  * caller-saved pair is free at each individual call site - f24/f25,
  * f26/f27, f28/f29, f30/f31 all seen in practice) - callers must pass
- * the literal register names matching their own site's real disasm, the
+ * the literal register names matching their own site's retail code, the
  * same way game/PSMathAsm.h's own macros take register-name arguments.
  *
  * This is a PLAIN TEXTUAL MACRO, not a real C function, for the same

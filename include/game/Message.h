@@ -139,7 +139,7 @@ void DrawTextLineById(s32 x, s32 y, void *textId, s32 colorInt);
 /* Real per-glyph-quad GX emission shared by DrawTextLine/DrawTextLineById
  * AND game/TextWindow.c's own InitTextRenderState -
  * CONFIRMED cross-TU (not just an internal Message.c helper) via that
- * file's own real disasm, a genuine `static`-should-have-been-global bug
+ * file's own retail code, a genuine `static`-should-have-been-global bug
  * fixed alongside it. */
 void DrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32 colorInt, f32 fx, f32 fy, f32 fc);
 

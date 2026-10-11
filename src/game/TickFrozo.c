@@ -297,7 +297,7 @@ void TickFrozo(void *a, Actor *self) {
         RenderSlotExtraData *ownerExtra = owner->extraData;
         u32 msb = ownerExtra->flags & RENDER_SLOT_ANIM_DONE;
 
-        /* Real disasm destructively clobbers ownerExtra->0x0 down to just
+        /* Retail destructively clobbers ownerExtra->0x0 down to just
          * the tested MSB (or 0) - reproduced literally, not a mistake. */
         ownerExtra->flags = msb;
 

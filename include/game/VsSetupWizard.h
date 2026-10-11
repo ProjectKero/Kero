@@ -135,7 +135,7 @@ void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
  * `sth ...,g_nextGameStateIndex@sda21` scan of this whole auto-blob had
  * already found (nextState = 1 = GAME_STATE_NOW_LOADING, gated on the same shared
  * `g_screenFadeOverlay` elapsed/duration completion check used project-wide,
- * e.g. GameBoot's own loading-bar fill) - confirmed via real disasm,
+ * e.g. GameBoot's own loading-bar fill) - confirmed against retail,
  * not just address-proximity. The remaining 14->19 (HOLE_PREVIEW) link is
  * STILL INFERRED, not directly observed: this project has already
  * independently established that starting a Champion/Stroke-Play/tutorial

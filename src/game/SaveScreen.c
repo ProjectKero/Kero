@@ -1292,7 +1292,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
         state->pulsePhase -= (12.0f * PI_F);
     }
 
-    /* Real disasm computes handlers', g_screenFadeOverlay's and
+    /* Retail computes handlers', g_screenFadeOverlay's and
      * g_fadeState's own base addresses together right here
      * (immediately before the loop), not at function entry - same
      * placement SaveSlotSelectState's own UpdateSaveSlotSelectState

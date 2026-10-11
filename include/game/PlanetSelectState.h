@@ -12,7 +12,7 @@
 
 /* Real per-index highlight-crossfade record for
  * PlanetSelectPickPhase's own selection list - CONFIRMED size 0x20
- * bytes/entry (real disasm indexes `(u8 *) state + index*0x20`, then reads
+ * bytes/entry (retail indexes `(u8 *) state + index*0x20`, then reads
  * the SAME +0xB0 field every time (now slots[i].highlight, the slot record starting at 0xA8) - i.e. this is really `&state->slots[0] +
  * index*sizeof(PlanetSelectSlot)`, not raw pointer arithmetic on state
  * itself) and CONFIRMED leading f32 field (the only field either of this

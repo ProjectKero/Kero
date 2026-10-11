@@ -524,7 +524,7 @@ void ExitResultsState(void) {
     } else if (g_levelTransitionParams.exitReason == 1 || g_levelTransitionParams.exitReason == 7) {
         s32 playerIdx = FindBestTimePlayer();
 
-        /* Real disasm reads this rank byte as SIGNED (`extsb.`, not an
+        /* Retail reads this rank byte as SIGNED (`extsb.`, not an
          * unsigned `cmplwi`) - written here as `(s8) ... == 0` to match,
          * while keeping the SAME if/else-if placement as the original
          * (first-place body first, not-first as a later `else if`) -
@@ -562,7 +562,7 @@ void ExitResultsState(void) {
             }
 
             if (g_levelTransitionParams.exitReason == 1) {
-                /* Real disasm loads the finisher count straight into `ctr`
+                /* Retail loads the finisher count straight into `ctr`
                  * and walks a raw incrementing pointer with `bdnz`, and -
                  * confirmed bug/quirk, not a naming gap - jumps
                  * straight past the rest of the finishers (and the
@@ -593,7 +593,7 @@ void ExitResultsState(void) {
                     }
                 }
 
-                /* Real disasm re-reads this field FRESH from memory for
+                /* Retail re-reads this field FRESH from memory for
                  * EACH comparison (never keeps the just-incremented value
                  * in a register across the 2 threshold checks) - written
                  * here with no local, matching that. */
@@ -619,7 +619,7 @@ void ExitResultsState(void) {
             }
         } else if (g_levelTransitionParams.exitReason == 1) {
             /* Same "always re-read fresh, never cache a u16 field in a
-             * local" pattern confirmed above - real disasm reloads this
+             * local" pattern confirmed above - retail reloads this
              * field from memory again for the post-increment check too. */
             if (g_currentSaveSlot->championLosses < 0xA) {
                 g_currentSaveSlot->championLosses += 1;

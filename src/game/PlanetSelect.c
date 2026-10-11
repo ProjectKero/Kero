@@ -507,7 +507,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
                 course->requiredProgress = 0;
                 course->world = state->targetIndex;
 
-                /* CONFIRMED via real disasm: `draw` is reused BOTH as the
+                /* CONFIRMED against retail: `draw` is reused BOTH as the
                  * bit-exclusion test AND as the assigned course offset -
                  * a single-random-source reject-and-retry technique that
                  * collectively assigns a random PERMUTATION of {0,1,2,3}

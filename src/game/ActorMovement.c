@@ -54,7 +54,7 @@
 #include "game/DispatchActorMovementState.h"
 
 /* Still-undecompiled siblings in this dispatch table, OUTSIDE this
- * pass's 4 assigned targets. Real disasm shows several of them invoked
+ * pass's 4 assigned targets. Retail shows several of them invoked
  * with NO explicit register reload before their `bl` (r3/r4/f1 simply
  * carry the switch's own (arg0, arg1, farg0) unchanged) - correlated
  * exactly with which jump-table index is UNIQUE vs SHARED between 2+

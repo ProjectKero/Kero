@@ -308,7 +308,7 @@ void InitSaveSlotSelectState(void) {
 
         ctx->widget = (void *) AllocWidgetRecord(6, 0xE0, 0x14, 8);
         if (ctx->widget != NULL) {
-            /* Real disasm re-reads `ctx->widget` (+0x10) fresh from memory
+            /* Retail re-reads `ctx->widget` (+0x10) fresh from memory
              * before EACH of these field writes/the SetWidgetRecordCellSize call,
              * rather than caching it in one register across the whole
              * block - kept as repeated `ctx->widget` dereferences (not a

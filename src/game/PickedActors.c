@@ -110,7 +110,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
  * Arity discrepancy resolution: KeroNatives_8002F1E8's
  * OpInitActorCollisionShapeAndLevelExitCallback (0x8002F210) passes all 3 real args
  * explicitly. game/InitSpiderweb.c (0x80053624)
- * calls it with 0 C-level args, but its own real disasm shows this is a
+ * calls it with 0 C-level args, but retail shows this is a
  * genuine dead-argument-setup pass-through, NOT a bug: that caller's own
  * single `actor` parameter is already sitting in r3 with no intervening float
  * op, so all 3 real args (actor via r3 reuse, b/c via whatever floats happen

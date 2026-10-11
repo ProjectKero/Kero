@@ -51,7 +51,7 @@
 
 /* Real 0xC4-byte table (u16[0x62]) - see PicwickState's own
  * InitPicwickState, which already independently confirmed this
- * type/size via PicwickState's own real disasm. Read here as
+ * type/size via PicwickState's retail code. Read here as
  * several small parallel {x, y} u16 pairs at fixed byte offsets, each
  * indexed by a per-tab list cursor - same access shape as
  * InitPicwickState's own "table-driven overrides" section. */
@@ -101,7 +101,7 @@ PicwickScreen *g_picwickState;
 
 
 /* NOT confirmed to be a "timer reset value" (an earlier pass's guess) -
- * real disasm shows this loaded via `lfd` immediately before an
+ * retail shows this loaded via `lfd` immediately before an
  * `xoris rX, rX, 0x8000` + `fsubs` sequence, the standard PPC unsigned-
  * int-to-double bias-constant trick; still unused in this file's own body
  * (0 real references vs retail's 29) - see this function's own top comment

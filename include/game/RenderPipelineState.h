@@ -171,7 +171,7 @@ enum {
 };
 
 /* All field names/comments below that cite a SetRenderOption code are
- * confirmed via that function's own real disasm (the offset it writes for
+ * confirmed against that function's retail code (the offset it writes for
  * that RenderOptionCode value) - not guessed. Fields with only an `unkXXXX`
  * name are ones SetRenderOption also touches but whose real GX purpose
  * isn't independently confirmed (no matching direct SDK call site found

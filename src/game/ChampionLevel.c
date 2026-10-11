@@ -357,7 +357,7 @@ void InitLevelState(void) {
 
     switch (level->subState) {
     case 8:
-        /* Real disasm re-reads g_levelData fresh here rather than reusing
+        /* Retail re-reads g_levelData fresh here rather than reusing
          * the local `level` - the "don't cache a nested pointer field" tell
          * recurring elsewhere in this project. */
         courseIndex = g_levelData->courseIndex;
@@ -4276,7 +4276,7 @@ Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
     rec->preset = *preset;
 
     /* Retail physically duplicates the store to +0x67 in both arms
-     * instead of sharing one store after a ternary/merge point - real disasm shows lbz+stb in
+     * instead of sharing one store after a ternary/merge point - retail shows lbz+stb in
      * one arm and li+stb in the other, not lbz/li converging on one
      * shared stb. */
     if (isKindB) {

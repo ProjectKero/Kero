@@ -164,7 +164,7 @@ extern u8 g_pendingUnblack;
 
 /* Both viewport-rect copies below are raw 32-bit word copies (6 contiguous
  * f32 fields = 24 bytes), not per-field f32 assignments and not a real
- * memcpy() call - confirmed via real disasm, which moves each field with
+ * memcpy() call - confirmed against retail, which moves each field with
  * plain lwz/stw (integer load/store) rather than lfs/stfs (a genuine
  * per-field float assignment) or a `bl memcpy` (this project's compiler
  * config doesn't inline a 24-byte memcpy - it just calls the real libc
