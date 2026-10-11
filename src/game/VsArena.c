@@ -1901,9 +1901,9 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                 state->widgets[177 + playerIndex * 5 + slotIndex].target = y0;
                                 state->widgets[177 + playerIndex * 5 + slotIndex].current = y0;
                                 state->widgets[89 + playerIndex * 5 + slotIndex].target = (f32) g_vsSlotPos[17 + slotIndex].x;
-                                state->widgets[89 + playerIndex * 5 + slotIndex].rate = 0.3f;
+                                state->widgets[89 + playerIndex * 5 + slotIndex].rate = 0.4f;
                                 state->widgets[177 + playerIndex * 5 + slotIndex].target = (f32) g_vsSlotPos[17 + slotIndex].y;
-                                state->widgets[177 + playerIndex * 5 + slotIndex].rate = 0.3f;
+                                state->widgets[177 + playerIndex * 5 + slotIndex].rate = 0.4f;
                             }
                             x0 = (f32) g_vsSlotPos[18 + slotIndex].x;
                             state->widgets[89 + playerIndex * 5 + slotIndex].target = x0;
@@ -1925,9 +1925,9 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                 state->widgets[stockY].target = y0;
                                 state->widgets[stockY].current = y0;
                                 state->widgets[stockX].target = (f32) g_vsSlotPos[removedItem].x;
-                                state->widgets[stockX].rate = 0.3f;
+                                state->widgets[stockX].rate = 0.4f;
                                 state->widgets[stockY].target = (f32) g_vsSlotPos[removedItem].y;
-                                state->widgets[stockY].rate = 0.3f;
+                                state->widgets[stockY].rate = 0.4f;
                             } else {
                                 /* The stock icon is still showing: the freed picked slot's
                                  * icon flies to it. */
@@ -1938,9 +1938,9 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                                 state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].target = y0;
                                 state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].current = y0;
                                 state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].target = (f32) g_vsSlotPos[removedItem].x;
-                                state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].rate = 0.3f;
+                                state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].rate = 0.4f;
                                 state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].target = (f32) g_vsSlotPos[removedItem].y;
-                                state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].rate = 0.3f;
+                                state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].rate = 0.4f;
                             }
                             state->stockedItemCounts[removedItem] += 1;
                             if (state->pickedCount[playerIndex] == 0) {
