@@ -271,7 +271,7 @@ void ExitJpTitleState(void) {
 /**
  * @note Address: 0x80082AB4
  * @note Size: 0x1F8
- * @note Match: 99.84% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Update handler for game state 12 (the JP title screen) - real 1-arg
  * signature (s32 elapsedFrames), also used directly as this loop's own trip
@@ -311,9 +311,10 @@ void ExitJpTitleState(void) {
 void UpdateJpTitleState(s32 elapsedFrames) {
     s32 i;
     JpTitleState *blob = g_jpTitleState;
+    f32 secondsPerFrame = 1.0f / 30.0f;
 
-    blob->timer += (f32) elapsedFrames * 0.033333335f; /* real 1/30-per-frame rate, confirmed via direct DOL float read */
-    if (blob->timer > (12.0f * PI_F)) { /* real ~12*pi wrap threshold, confirmed via direct DOL float read */
+    blob->timer += (f32) elapsedFrames * secondsPerFrame;
+    if (blob->timer > (12.0f * PI_F)) {
         blob->timer -= 37.699112f;
     }
 
