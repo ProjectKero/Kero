@@ -66,16 +66,21 @@ struct Actor;
 typedef BOOL (*ActorDrawHook)(struct Actor *node, void *item);
 
 /* Actor::type: what kind of node an actor is. AllocActor accepts 3, 4, 5, 6, 8, 10 and 13;
- * the others are states set on tree nodes elsewhere. */
+ * the others are states set on tree nodes elsewhere (0 by the release functions,
+ * 2 by LoadPoolNodeTree, 7 by the static-mesh merge, 11 by RecomputePoolBounds).
+ * 1 is never assigned or tested anywhere. */
 enum ActorType {
+    ACTOR_TYPE_NONE = 0,            /* freed / unallocated: AllocActorSlot zero-clears the slot, ReleasePoolNode sets this */
     ACTOR_TYPE_BRANCH = 2,          /* a collision-tree branch: its child list is valid */
     ACTOR_TYPE_CODED = 3,           /* a gameplay object driven by an actor code (subtype) */
     ACTOR_TYPE_RENDER_SLOT = 4,     /* a model drawn from a render slot (RenderSlotExtraData) */
     ACTOR_TYPE_PARTICLE = 5,        /* a particle node carrying up to four particle tasks */
     ACTOR_TYPE_PARTICLE_POOL = 6,   /* allocated like type 5 (position floats zeroed) */
+    ACTOR_TYPE_OCTREE_HOLDER = 7,   /* the first static coded node holding the merged octree root (Scene's mergeStaticNodes); released via FreeOctreeRoot */
     ACTOR_TYPE_MOTION = 8,          /* a motion node (MotionNodeState) */
     ACTOR_TYPE_COLLISION_STOP = 9,  /* tree traversal does not descend below it */
     ACTOR_TYPE_CALLBACK_DRAW = 10,  /* drawn through a callback (DrawNumberPopup) */
+    ACTOR_TYPE_BAKED = 11,          /* a coded node converted by RecomputePoolBounds (TABLE_ENTRY flag + box/quad shape): no longer drawn, event/steppable flags cleared */
     ACTOR_TYPE_ANIM_BLEND = 12,     /* extra data starts with an AnimBlendState */
     ACTOR_TYPE_SOUND_EMITTER = 13   /* a positioned sound emitter (SfxEmitterExtraData) */
 };
@@ -92,7 +97,7 @@ typedef struct Actor {
         u16 param2;           /* 0x14 - generic per-type index: a shape-table index for render-slot actors (TestVerticalProbeVsActor/ResolveSweepVsCapsuleNode/TestPointVsActor), a texture id for GetSceneTextureId/AppendTextureKeyframe users (Cloud/FrogTeleporter/SpinSwitch), a motion id for AppendMotionFrame users (Chomp/BlackHole), or -1 from AllocActor callers */
         u16 shapeIndex;       /* 0x14 - the shape-table-index view of param2 (g_scene->0x4c's 8-byte-stride shape table) */
     };
-    u8 type;                /* 0x16 - actor type (see ActorType; 3-13 from AllocActor, 2 for collision-tree branches - QueryCollisionTreeRange tests `== 2`, MergeAabbTreeRecursive dispatches {2,3,8}) */
+    u8 type;                /* 0x16 - actor node kind, see ActorType (0 = freed slot) */
     u8 subtype;               /* 0x17 - 0xFF sentinel default (AllocActorSlot), cleared/overwritten per-type by AllocActor/CourseSelectStateInit */
     s16 eventIndex;         /* 0x18 - actor-event script index, negative for none (ACTOR_FLAG_HAS_EVENT) */
     /* 0x1A: two bit views of the same word - per-byte (unk1B_lo cleared on a copy,

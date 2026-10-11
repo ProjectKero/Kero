@@ -38,17 +38,17 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
     }
     node = draw->owner;
     switch (node->type) {
-    case 5:
+    case ACTOR_TYPE_PARTICLE:
         view->lastDrawnNode = node;
         g_particleItemDrawFns[((DrawItemHeader *) draw->item)->kind](view, draw->owner, draw->item);
         break;
-    case 10:
+    case ACTOR_TYPE_CALLBACK_DRAW:
         if (draw->item != NULL) {
             view->lastDrawnNode = node;
             ((CallbackDrawFn) draw->item)(view, draw->owner);
         }
         break;
-    case 4: {
+    case ACTOR_TYPE_RENDER_SLOT: {
         RenderSlotExtraData *extra = ((Actor *) node)->extraData;
 
         if (view->lastDrawnNode != node) {
@@ -74,7 +74,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
         }
         break;
     }
-    case 3:
+    case ACTOR_TYPE_CODED:
     default:
         if (view->lastDrawnNode != node) {
             view->lastDrawnNode = node;

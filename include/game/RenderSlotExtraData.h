@@ -6,7 +6,7 @@
 #include "game/AnimSkeleton.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 
-/* Actor.extraData's real shape for Actor.type == 4 ("render slot"),
+/* Actor.extraData's real shape for Actor.type == ACTOR_TYPE_RENDER_SLOT,
  * allocated via AllocExtraBuffer(actor, 0x180, 0) in
  * AllocActorFromKey, InitActorFromTemplate (a
  * separate init path from ActorTree.c's own per-type dispatch). Only

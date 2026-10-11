@@ -372,7 +372,7 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
                     node->extraData = owner;
                     owner->shapeTable = scene->shapeTable;
                     node->flags |= 0x80000000;
-                    node->type = 7;
+                    node->type = ACTOR_TYPE_OCTREE_HOLDER;
                     AddShapeToOctreeMesh(owner, node);
                 } else {
                     AddShapeToOctreeMesh(owner, node);
@@ -435,12 +435,12 @@ static void InitSceneView(SceneView *view) {
 void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
     do {
         switch (node->type) {
-        case 2:
+        case ACTOR_TYPE_BRANCH:
             if (!(node->flags & ACTOR_FLAG_DISABLED) && node->child != NULL) {
                 DetachFlaggedSceneNodes(scene, node->child);
             }
             break;
-        case 3:
+        case ACTOR_TYPE_CODED:
             if (node->flags & 0x800) {
                 Actor *next = node->next;
 
@@ -773,8 +773,8 @@ void DrawTransformedSubtree(Scene *mgr, Actor *parent, AlignedMtx44 *parentMtx) 
             continue;
         }
         switch (node->type) {
-        case 3:
-        case 12:
+        case ACTOR_TYPE_CODED:
+        case ACTOR_TYPE_ANIM_BLEND:
             if (!(node->flags & 0xC0)) {
                 if (!(node->flags & ACTOR_FLAG_ANIM_BLEND)) {
                     DrawShapeNode(mgr->activeView, node, mgr->shapeTable, mtx.m);
@@ -783,7 +783,7 @@ void DrawTransformedSubtree(Scene *mgr, Actor *parent, AlignedMtx44 *parentMtx) 
                 }
             }
             break;
-        case 2:
+        case ACTOR_TYPE_BRANCH:
             if (!(node->flags & 0xC0) && node->child != NULL &&
                 ClassifyNodeWorldAabbCorners(mgr->activeView, node, 6, mgr->activeView->planes) != -1) {
                 AlignedMtx44 childMtx;

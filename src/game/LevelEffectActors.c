@@ -26,7 +26,7 @@ Actor *GetLevelEffectActor(s32 idx) {
     if (actor == NULL) {
         actor = AllocActorSlot(g_scene->actorPool);
         g_levelData->effectActors[idx] = actor;
-        actor->type = 5;
+        actor->type = ACTOR_TYPE_PARTICLE;
         actor->particleTasks[3] = NULL;
         actor->particleTasks[2] = NULL;
         actor->particleTasks[1] = NULL;

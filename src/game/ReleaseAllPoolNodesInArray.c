@@ -55,7 +55,7 @@ void ReleaseAllPoolNodesInArray(void *ctx) {
     Actor *node = ((ActorPool *) ctx)->slots;
 
     for (i = 0; i < ((ActorPool *) ctx)->highWater; node++, i++) {
-        if (node->type != 0) {
+        if (node->type != ACTOR_TYPE_NONE) {
             pool = node->poolBackLink;
 
             if (g_poolNodeReleaseHook != NULL) {
@@ -67,7 +67,7 @@ void ReleaseAllPoolNodesInArray(void *ctx) {
                     node->extraData = NULL;
                 }
             }
-            node->type = 0;
+            node->type = ACTOR_TYPE_NONE;
             node->freeListNext = pool->freeList;
             pool->freeList = node;
         }

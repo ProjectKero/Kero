@@ -115,14 +115,14 @@ void RecomputePoolBounds(void *pool) {
     node = base->slots;
     for (i = 0; i < base->highWater; i++, node++) {
         switch (node->type) {
-        case 3: {
+        case ACTOR_TYPE_CODED: {
             u32 flags = node->flags;
             ShapeRecord *shape = base->shapeTable->entries[node->shapeIndex].shape;
 
             if (flags & 0x10) {
-                switch (flags & 3) {
+                switch (flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
                 case 0:
-                    node->type = 0xB;
+                    node->type = ACTOR_TYPE_BAKED;
                     node->flags &= ~(ACTOR_FLAG_HAS_EVENT | ACTOR_FLAG_STEPPABLE);
                     break;
                 }
@@ -135,7 +135,7 @@ void RecomputePoolBounds(void *pool) {
             node->extentMax.z = shape->max.z;
             break;
         }
-        case 2: {
+        case ACTOR_TYPE_BRANCH: {
             f32 emptyMin = 3.4028235e+38f;
             f32 emptyMax = -3.4028235e+38f;
 
@@ -194,7 +194,7 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
     *(RawWords3 *) &actor->extentMin.x = vecA;
     *(RawWords3 *) &actor->extentMax.x = vecB;
     actor->param2 = 0;
-    actor->type = 4;
+    actor->type = ACTOR_TYPE_RENDER_SLOT;
 
     LinkPoolNode(g_scene->poolNodeListHead, actor);
 
@@ -236,7 +236,7 @@ void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
     f32 scale;
 
     ctx->shapeIndex = 0;
-    ctx->type = 4;
+    ctx->type = ACTOR_TYPE_RENDER_SLOT;
     LinkPoolNode(g_scene->poolNodeListHead, ctx);
 
     extraData = (RenderSlotExtraData *) AllocExtraBuffer(ctx, 0x180, 0);
@@ -315,8 +315,8 @@ void PoolNodeReleaseHook(u8 *node) {
     Actor *actor = (Actor *) node;
 
     switch (actor->type) {
-    case 3:
-    case 0xC:
+    case ACTOR_TYPE_CODED:
+    case ACTOR_TYPE_ANIM_BLEND:
         if (actor->flags & ACTOR_FLAG_ANIM_BLEND) {
             if (((MotionFrames *) actor->extraData)->vertexBuffer != NULL) {
                 Z_Free(((MotionFrames *) actor->extraData)->vertexBuffer);
@@ -324,7 +324,7 @@ void PoolNodeReleaseHook(u8 *node) {
             }
         }
         break;
-    case 4: {
+    case ACTOR_TYPE_RENDER_SLOT: {
         RenderSlotExtraData *extraData = (RenderSlotExtraData *) actor->extraData;
         ParsedBlobHeader *model = extraData->link;
 
@@ -335,15 +335,15 @@ void PoolNodeReleaseHook(u8 *node) {
         FreeActorVertexBuffer((Actor *) node);
         break;
     }
-    case 7:
+    case ACTOR_TYPE_OCTREE_HOLDER:
         FreeOctreeRoot(actor->extraData);
         actor->extraData = NULL;
         break;
-    case 0xD:
+    case ACTOR_TYPE_SOUND_EMITTER:
         RemoveActorSoundEmitter(actor);
         break;
-    case 5:
-    case 6: {
+    case ACTOR_TYPE_PARTICLE:
+    case ACTOR_TYPE_PARTICLE_POOL: {
         s32 i;
 
         for (i = 0; i < 4; i++, node += 4) {
@@ -354,7 +354,7 @@ void PoolNodeReleaseHook(u8 *node) {
         }
         break;
     }
-    case 8: {
+    case ACTOR_TYPE_MOTION: {
         MotionNodeState *sub = (MotionNodeState *) actor->extraData;
         u32 kind = sub->kind;
 
@@ -494,22 +494,22 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
     u32 extraSize = 0;
 
     switch (type) {
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 10:
+    case ACTOR_TYPE_CODED:
+    case ACTOR_TYPE_RENDER_SLOT:
+    case ACTOR_TYPE_PARTICLE:
+    case ACTOR_TYPE_PARTICLE_POOL:
+    case ACTOR_TYPE_CALLBACK_DRAW:
         break;
-    case 8:
+    case ACTOR_TYPE_MOTION:
         extraSize = 0x120;
         break;
-    case 13:
+    case ACTOR_TYPE_SOUND_EMITTER:
         extraSize = GetSfxEmitterExtraDataSize();
         break;
-    case 7:
-    case 9:
-    case 11:
-    case 12:
+    case ACTOR_TYPE_OCTREE_HOLDER:
+    case ACTOR_TYPE_COLLISION_STOP:
+    case ACTOR_TYPE_BAKED:
+    case ACTOR_TYPE_ANIM_BLEND:
     default:
         return NULL;
     }

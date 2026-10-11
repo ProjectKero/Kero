@@ -19,13 +19,13 @@ void MergeAabbTreeRecursive(Actor *parent, Actor *node) {
 
     do {
         switch (node->type) {
-        case 8:
+        case ACTOR_TYPE_MOTION:
             break;
-        case 2:
+        case ACTOR_TYPE_BRANCH:
             if (node->child != NULL) {
                 MergeAabbTreeRecursive(node, node->child);
             }
-        case 3:
+        case ACTOR_TYPE_CODED:
         default:
             if (!(node->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_DYNAMIC | ACTOR_FLAG_HIDDEN)) && parent->extentMin.x <= parent->extentMax.x &&
                 parent->extentMin.y <= parent->extentMax.y && parent->extentMin.z <= parent->extentMax.z) {

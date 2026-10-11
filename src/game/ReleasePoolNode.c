@@ -37,7 +37,7 @@ void ReleasePoolNode(void *actorPool, void *node) {
     }
 
     UnlinkPoolNode(n);
-    if (n->type != 0) {
+    if (n->type != ACTOR_TYPE_NONE) {
         pool = n->poolBackLink;
 
         if (g_poolNodeReleaseHook != NULL) {
@@ -49,7 +49,7 @@ void ReleasePoolNode(void *actorPool, void *node) {
                 n->extraData = NULL;
             }
         }
-        n->type = 0;
+        n->type = ACTOR_TYPE_NONE;
         n->freeListNext = pool->freeList;
         pool->freeList = n;
     }

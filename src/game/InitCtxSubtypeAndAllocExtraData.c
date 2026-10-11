@@ -68,7 +68,7 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     u8 *base = (u8 *) ctx;
     u32 size;
 
-    ctx->type = 0xC;
+    ctx->type = ACTOR_TYPE_ANIM_BLEND;
     ctx->subtype = (u8) code;
 
     switch ((u32) code) {
