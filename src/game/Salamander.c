@@ -185,6 +185,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
     state->timer += scene->frameDt;
     state->stride = 1.0f;
     if (ownerExtra->animTime >= 0x2C0 && !(state->flags & 2)) {
+        LevelData *level;
         Actor *player;
         Actor *partner;
 
@@ -192,12 +193,13 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
         state->flags |= 2;
         SwitchAnimChannel(rider, 0);
         SetMovementPose(rider, 8);
-        player = g_levelData->player;
-        partner = g_levelData->itemIcon;
+        level = g_levelData;
+        player = level->player;
+        partner = level->itemIcon;
         if (player != NULL) {
             player->flags |= ACTOR_FLAG_HIDDEN;
         }
-        if (g_levelData->activeItem != -1) {
+        if (level->activeItem != -1) {
             partner->flags |= ACTOR_FLAG_HIDDEN;
         }
         if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
