@@ -4475,7 +4475,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 98.65% (fuzzy)
+ * @note Match: 99.71% (fuzzy)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -4576,16 +4576,18 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                 Vec box[2];
 
                 GetActorWorldBounds(arg0, box, 1.0f);
+                /* Retail copies the position into velAccum here; nothing reads the copy
+                 * before velAccum is next written (the face loop below uses it as scratch). */
+                velAccum = posAccum;
 
                 face = QueryCollisionTreeRange(pool->child, &box[0].x, &box[1].x, 0);
 
                 while (face != NULL) {
                     Vec hitPos;
-                    Vec delta;
 
                     if (AccumulateSweepAgainstFaceRecordList(face, arg0, &posAccum, &hitPos, arg1->modelScale) != 0) {
-                        SubVec(&delta, &hitPos, &posAccum);
-                        AddVecInPlace(&push, &delta);
+                        SubVec(&velAccum, &hitPos, &posAccum);
+                        AddVecInPlace(&push, &velAccum);
                         posAccum = hitPos;
                     }
                     face = face->resultNext;
