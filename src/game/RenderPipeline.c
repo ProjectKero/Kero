@@ -437,7 +437,10 @@ static inline void FreeFrameBuffers(void) {
  * pointer after `mode`'s address and swaps its register with the loop
  * counter's (r25/r27).
  */
-/* xfbHeight is read uninitialised below, as in retail. */
+/* xfbHeight is read uninitialised below, as in retail. With deferred
+ * codegen MWCC checks every function at the end of the file, so this pragma
+ * covers the whole file and is never reset; RenderEngine_init is the only
+ * function in it with an uninitialised read. */
 #pragma warn_uninitializedvar off
 void RenderEngine_init(void) {
     RenderState *rs;
@@ -545,7 +548,6 @@ void RenderEngine_init(void) {
     g_pendingUnblack = 1;
     g_videoInitialized = 1;
 }
-#pragma warn_uninitializedvar reset
 
 /**
  * @note Address: 0x801344FC
