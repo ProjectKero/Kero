@@ -44,7 +44,7 @@ void UpdateWorldHubState(s32 elapsedFrames);
 void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *player, struct SceneView *view, PadSlot *pad,
                                        f32 dt);
 
-/* Real substep-0 handler (phase 0, was fn_800464E8) - the
+/* Real substep-0 handler (phase 0) - the
  * confirmed "idle/browse" phase (see UpdateCourseSelectHintMenu's
  * own extern comment, which already names substep 0 this way from the
  * hint-menu family's own return-to-idle dispatch). See this function's own
@@ -87,7 +87,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt);
 
 void RotateWorldCarousel(s32 from, s32 to, f32 blend);
 
-/* Real substep-7 handler (was fn_800451D4) - the confirmed "look up this
+/* Real substep-7 handler - the confirmed "look up this
  * world's localized name" AND "pad-driven world/course cursor + smoothed
  * carousel rotation" step. See this file's own struct-level comment and
  * this function's own file for the full writeup. Like every substep it is

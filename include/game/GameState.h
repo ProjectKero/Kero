@@ -36,7 +36,7 @@ typedef void (*GameStateExitFunc)(void);
 
 /* Real Dolphin/Kero game-state dispatch table (0x80164600, size 0x114 = 23
  * entries * 0xC bytes), confirmed via disasm of MainLoop/RunBootSequence
- * (the latter formerly fn_800059C0, the two adjacent functions this table
+ * (the two adjacent functions this table
  * was originally identified from): each entry is 3 function pointers
  * (init/update/exit) for one top-level game state (title, menus, gameplay,
  * etc). Entry 22 (the last) is a sentinel whose init/update/exit all point

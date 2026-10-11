@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* Real generic "load one DVD asset-table entry, LZ-decompress it if
- * compressed, return the decompressed buffer" loader (was `fn_800A1044`).
+ * compressed, return the decompressed buffer" loader.
  * See game/LoadDvdAssetEntry.c for the full disasm-confirmed writeup.
  * `tableEntry` is the ADDRESS of a `char*` format-string slot inside one
  * of the game's DVD asset-descriptor tables (e.g. g_stateAssetTable /

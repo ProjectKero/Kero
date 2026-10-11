@@ -264,7 +264,7 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
  * @note Match: 100.00% (fuzzy)
  *
  * See game/HolePreviewState.h for the full writeup of this function's real
- * mode-dispatch/timer/fade mechanism (was fn_800C6080).
+ * mode-dispatch/timer/fade mechanism.
  */
 void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
     int tick;

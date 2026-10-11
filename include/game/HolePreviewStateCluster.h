@@ -27,8 +27,7 @@ void UpdateHolePreviewState(s32 elapsedFrames);
 s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 dt);
 
 /* The real per-catch-up-tick pad/state-machine driver behind
- * UpdateHolePreviewState (was fn_800C6080, real address 0x800C6080,
- * size 0x438) - see that function's own header comment and
+ * UpdateHolePreviewState (size 0x438) - see that function's own header comment and
  * include/game/GameState.h's enum entry for the full evidence trail. This
  * is the ONLY place in the whole retail binary that stores literal 20
  * (GAME_STATE_VS_ARENA) into g_nextGameStateIndex (mode 1's confirm

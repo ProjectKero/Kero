@@ -297,7 +297,7 @@ static inline void SpawnCompanionFrog(Actor **slot, s32 preset) {
  * courses (0x1C/0x1D) plus one fallback slot (index 6), not a plain s32
  * value table. Real per-entry MEANING (what each pointer's target struct
  * represents) still isn't independently confirmed - LoadDvdAssetEntry
- * (was fn_800A1044) itself never dereferences the pointer it's given
+ * itself never dereferences the pointer it's given
  * directly; it just forwards it unread to OpenAndReadDvdAudioStream as that function's
  * own `desc` argument (which DOES dereference it, one level down, to
  * build a filename - see game/LoadDvdAssetEntry.c and game/OpenAndReadDvdAudioStream.c),
