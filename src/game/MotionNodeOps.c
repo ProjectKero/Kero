@@ -97,6 +97,46 @@ void StepKeyframeTimerMotion(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
     ctx->entryChanged = 0;
 }
 
+/**
+ * @note Address: 0x80032DB4
+ * @note Size: 0x30
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Through the actor's extra data (include/game/RenderSlot.h): ORs
+ * `flags` into a u16 at slot+0x56; if bit 0 of `flags` is set, also
+ * resets the slot's own +0x10/+0x14 floats to 0.0f and
+ * clears a byte at +0x50.
+ */
+void SetActorModelFlags(Actor *ctx, s32 flags) {
+    EntryWalkTimer *slot = (EntryWalkTimer *) &((MotionNodeState *) ctx->extraData)->u;
+
+    slot->flags2 |= flags;
+    if (flags & 1) {
+        f32 val = 0.0f;
+
+        slot->timer = val;
+        slot->entryIndex = 0;
+        slot->thresholds[0] = val;
+    }
+}
+
+/**
+ * @note Address: 0x80032D94
+ * @note Size: 0x20
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Clears ctx->0x74's own +0x51 byte, +0x10 float (stored twice - a
+ * genuine retail redundancy, not an artifact), and +0x54 s16.
+ */
+void ResetActorSubStateAt0x10(Actor *ctx) {
+    EntryWalkTimer *sub = (EntryWalkTimer *) &((MotionNodeState *) ctx->extraData)->u;
+
+    sub->entryCount = 0;
+    sub->timer = 0.0f;
+    sub->entryChanged = 0;
+    sub->timer = 0.0f;
+}
+
 /* A motion node's extra data seen from its start, as AppendColorKeyframe
  * writes the color keyframe table that EntryWalkTimer (the same data from
  * +0x10) reads back. */
