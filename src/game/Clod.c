@@ -108,7 +108,7 @@ void SetActorExtraDataByteField0x25(Actor *actor, s32 value) {
  * of an end, the trigger takes the player: the trigger orientation is copied
  * without its translation and applied to the trigger children, the player is
  * made the carried actor and the state moves to 1. Returns after placing the
- * first child (tree state 5) over the end that was taken.
+ * first child (type 5) over the end that was taken.
  *
  * NonMatching: float register numbering in the two distance tests.
  */

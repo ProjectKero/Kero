@@ -27,7 +27,7 @@
  * @note Match: 93.83% (fuzzy)
  *
  * Allocates a motion node under `ctx` (a frame-sequence node, MOTION_KIND_FRAMES) that
- * animates `ctx`'s shape. For a tree state 0xC actor, `ctx`'s extra data starts with an
+ * animates `ctx`'s shape. For a type 0xC (ACTOR_TYPE_ANIM_BLEND) actor, `ctx`'s extra data starts with an
  * AnimBlendState, which this fills in and points at the new shape child; otherwise `ctx`
  * borrows the new node's frame block (extraData + 0x10) as its own extra data. The new node
  * is zeroed except for its frame, nextFrame (both `ctx`'s shape index), a 1.0 duration and

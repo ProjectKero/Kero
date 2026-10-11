@@ -310,9 +310,9 @@ void ResetScene(void *scene) {
  *    only if there are any.
  * 4) Fires the course's start event (field50) if it has one, then
  *    `onLoaded`.
- * 5) With `mergeStaticNodes`, folds every static (tree state 3) root
- *    node into one shared AABB collision object stored in `octree`,
- *    releasing all but the first node; otherwise clears `octree`.
+ * 5) With `mergeStaticNodes`, folds every static (type 3) root node into
+ *    the course's octree (`octree`), releasing all but the first node,
+ *    which becomes the course-mesh node (type 7); otherwise clears `octree`.
  * 6) Detaches flagged nodes, then resets the active view's fog-style
  *    parameters from the course data and invalidates the GX caches.
  */
@@ -372,7 +372,7 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
                     node->extraData = owner;
                     owner->shapeTable = scene->shapeTable;
                     node->flags |= 0x80000000;
-                    node->type = ACTOR_TYPE_OCTREE_HOLDER;
+                    node->type = ACTOR_TYPE_COURSE_MESH;
                     AddShapeToOctreeMesh(owner, node);
                 } else {
                     AddShapeToOctreeMesh(owner, node);
@@ -670,46 +670,46 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
  * @note Size: 0x330
  *
  * Draws the node tree starting at the sibling chain `node`, dispatching on
- * each node's tree state: branches are culled against the view planes
+ * each node's type: branches are culled against the view planes
  * (the root never is), type-9 branches draw through
  * DrawTransformedSubtree, and type-5 nodes flagged 0x40000 are deferred.
  */
 void DrawRenderTree(Scene *mgr, Actor *node) {
-    s32 state;
+    s32 type;
 
     do {
         if (!(node->flags & ACTOR_FLAG_HIDDEN_TREE)) {
-            switch (state = node->type) {
+            switch (type = node->type) {
             case 1:
-            case 8:
+            case ACTOR_TYPE_MOTION:
                 if (node->child != NULL) {
                     DrawRenderTree(mgr, node->child);
                 }
                 break;
-            case 2:
+            case ACTOR_TYPE_BRANCH:
                 if (!(node->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) && node->child != NULL &&
                     (mgr->poolNodeListHead == node ||
                      ClassifyNodeWorldAabbCorners(mgr->activeView, node, 6, mgr->activeView->planes) != -1)) {
                     DrawRenderTree(mgr, node->child);
                 }
                 break;
-            case 9:
+            case ACTOR_TYPE_COLLISION_STOP:
                 if (!(node->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) && node->child != NULL &&
                     (mgr->poolNodeListHead == node ||
                      ClassifyNodeWorldAabbCorners(mgr->activeView, node, 6, mgr->activeView->planes) != -1)) {
                     DrawTransformedSubtree(mgr, node, &mgr->activeView->modelMtx);
                 }
                 break;
-            case 3:
-            case 12:
+            case ACTOR_TYPE_CODED:
+            case ACTOR_TYPE_ANIM_BLEND:
                 if (!(node->flags & 0xC0)) {
-                    DrawShapeTreeNode(mgr, node, state);
+                    DrawShapeTreeNode(mgr, node, type);
                 }
                 if (node->child != NULL) {
                     DrawRenderTree(mgr, node->child);
                 }
                 break;
-            case 7:
+            case ACTOR_TYPE_COURSE_MESH:
                 if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
                     SceneView *view = mgr->activeView;
 
@@ -718,7 +718,7 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
                     DrawOctreeMesh(((Actor *) node)->extraData, view);
                 }
                 break;
-            case 4:
+            case ACTOR_TYPE_RENDER_SLOT:
                 if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
                     if (DrawActorModel(mgr->activeView, node,
                                     node->subtype == 6 || node->subtype == 0xE || node->subtype == 0xF) > 0 &&
@@ -730,7 +730,7 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
                     DrawRenderTree(mgr, node->child);
                 }
                 break;
-            case 5:
+            case ACTOR_TYPE_PARTICLE:
                 if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
                     if (node->flags & ACTOR_FLAG_DEFER_DRAW) {
                         DeferNode(mgr, node);
@@ -742,7 +742,7 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
                     DrawRenderTree(mgr, node->child);
                 }
                 break;
-            case 10:
+            case ACTOR_TYPE_CALLBACK_DRAW:
                 if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
                     QueueCallbackNodeDraw(mgr->activeView, node);
                 }

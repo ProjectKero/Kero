@@ -279,9 +279,8 @@ void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
  *    are each freed via FreeTaskFromPool and cleared if non-NULL (the
  *    SAME task-pool release FreeTaskFromPool's own comment already
  *    names this exact call site as its "sole bl caller").
- *  - type 7: frees +0x74 via FreeOctreeRoot (the render-
- *    slot weight-blend struct's own real teardown helper) and clears
- *    +0x74.
+ *  - type 7 (the course mesh): frees +0x74 via FreeOctreeRoot (the
+ *    OctreeRoot's own teardown helper) and clears +0x74.
  *  - type 8: if +0x74's own +4 byte is 0x12 or 0x13, frees (but does
  *    NOT clear) +0x74's own +0x1C sub-buffer.
  *  - type 9/10/11: no-op (a real jump-table entry pointing at the plain
@@ -335,7 +334,7 @@ void PoolNodeReleaseHook(u8 *node) {
         FreeActorVertexBuffer((Actor *) node);
         break;
     }
-    case ACTOR_TYPE_OCTREE_HOLDER:
+    case ACTOR_TYPE_COURSE_MESH:
         FreeOctreeRoot(actor->extraData);
         actor->extraData = NULL;
         break;
@@ -506,7 +505,7 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
     case ACTOR_TYPE_SOUND_EMITTER:
         extraSize = GetSfxEmitterExtraDataSize();
         break;
-    case ACTOR_TYPE_OCTREE_HOLDER:
+    case ACTOR_TYPE_COURSE_MESH:
     case ACTOR_TYPE_COLLISION_STOP:
     case ACTOR_TYPE_BAKED:
     case ACTOR_TYPE_ANIM_BLEND:
@@ -554,7 +553,7 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
  * @note Size: 0x450
  *
  * Moves each node's position by `offset`. Does not descend below nodes in
- * tree state 9.
+ * type 9.
  */
 void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
     AddVecInPlace(&node->pos, offset);
@@ -571,7 +570,7 @@ void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
  * @note Size: 0x4F4
  *
  * Rotates each node's basis by `rot` and marks it rotated. Does not
- * descend below nodes in tree state 9.
+ * descend below nodes in type 9.
  */
 void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings) {
     RotateVectors(rot, &node->basisRow0, &node->basisRow0, 3);
@@ -621,7 +620,7 @@ void ClearCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
  * @note Size: 0x44
  * @note Match: 100% (fuzzy)
  *
- * Flags the chain of group nodes (tree state 2 or 9) above `actor` with
+ * Flags the chain of group nodes (type 2 or 9) above `actor` with
  * `mask`, nearest first. It stops at the first ancestor that is not a group
  * node or that already has every bit of `mask`.
  */
@@ -646,7 +645,7 @@ void FlagAncestorGroups(Actor *actor, u32 mask) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * If the parent of `actor` is a group node (tree state 2 or 9), flags it
+ * If the parent of `actor` is a group node (type 2 or 9), flags it
  * with 0x01000000.
  */
 void FlagParentGroup(Actor *actor) {

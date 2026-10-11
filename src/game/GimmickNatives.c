@@ -678,14 +678,14 @@ void OpInitSpiderweb(KeroFiber *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Returns the wantedIndex'th (0-based) child of `parent` whose type is
- * `treeState`, or NULL if there are fewer.
+ * `type`, or NULL if there are fewer.
  */
-Actor *FindNthChildByTreeState(Actor *parent, s32 treeState, s32 wantedIndex) {
+Actor *FindNthChildByTreeState(Actor *parent, s32 type, s32 wantedIndex) {
     Actor *node = parent->child;
     s32 count = 0;
 
     while (node != NULL) {
-        if (node->type == treeState) {
+        if (node->type == type) {
             if (wantedIndex == count) {
                 return node;
             }

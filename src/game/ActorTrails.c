@@ -269,7 +269,7 @@ s32 TreeStateCallbackNoop1(Scene *scene, Actor *actor) {
 /**
  * Slots 2 and 1 of the type callback table above (note the
  * reversed order versus the functions' own address order): those two
- * tree states have nothing to do, so both callbacks just return 0.
+ * types have nothing to do, so both callbacks just return 0.
  *
  * @note Address: 0x80022848
  * @note Size: 0x8
