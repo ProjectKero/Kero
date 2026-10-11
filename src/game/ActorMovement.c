@@ -65,7 +65,7 @@
  * own codegen is left to decide the reload, matching the fact that
  * UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateYWindowMovementState/UpdateYBlendMovementState/UpdateSwingRotationMovementState (already
  * confirmed 3-arg) are ALSO among the "no reload" call sites here. */
-/* a DIFFERENT, materially different ground/ledge-probe subsystem per this pass's own scope note - not chased, only called from here */
+/* A different ground/ledge-probe subsystem, only called from here. */
 
 #include "game/TouchMammothEventChild.h"
 #include "game/FloatSplitUtil.h"
@@ -123,8 +123,8 @@
  * void-return extern here, harmless since both call sites below discard
  * the result, now uses the real header instead. */
 
-/* GetAttachPointPositions: real output-struct shape unconfirmed (out of this pass's
- * scope) - `vecA`/`vecB` below are the Vec slots retail's cross/dot
+/* GetAttachPointPositions: real output-struct shape unconfirmed (not
+ * modelled) - `vecA`/`vecB` below are the Vec slots retail's cross/dot
  * math reads. */
 #include "game/ActorStateContext.h"
 #include "game/TrigPoly.h"
@@ -1227,7 +1227,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
  * new cursor; then does the SAME "advance to the next trajectory node,
  * normalize the remaining delta, scale by `1.0f/dt`" step as
  * UpdateBounceTrajectoryMovementState's own trajectory-advance block. Also computes (via
- * GetAttachPointPositions/ComputeNormalizedDelta, both out of this pass's scope) a
+ * GetAttachPointPositions/ComputeNormalizedDelta, both not modelled here) a
  * rotation axis as the cross product of 2 opaque outputs, and if
  * its dot with the trajectory delta clears `1e-07f`, builds a
  * rotation matrix from that axis (AxisAngleToMtx44) and applies it to
@@ -3587,7 +3587,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
 /* FindFirstGroundHit's own real body (0x800AFFB4-0x800B0380, still
- * undecompiled, out of this pass's scope) immediately overwrites its incoming
+ * undecompiled) immediately overwrites its incoming
  * r4 with g_scene without ever reading it - confirmed via the
  * retail disasm of FindFirstGroundHit itself, not just inferred from a call
  * site. Real canonical signature is 3-arg (FindFirstGroundHit); this file's 2

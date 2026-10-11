@@ -17,7 +17,7 @@
  * index*sizeof(PlanetSelectSlot)`, not raw pointer arithmetic on state
  * itself) and CONFIRMED leading f32 field (the only field either of this
  * pass's 2 landed functions touch); the remaining 0x1C bytes of each entry
- * are unconfirmed, not read/written anywhere in this pass. */
+ * are unconfirmed and not read or written. */
 typedef struct PlanetSelectSlot {
     f32 spinAngle; /* 0x00: Y rotation of the slot's planet model, radians */
     f32 spinSpeed; /* 0x04: radians per second */

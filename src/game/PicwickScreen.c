@@ -100,7 +100,7 @@ PicwickScreen *g_picwickState;
  * of f32 statics reused across many widgets' rate/threshold fields). */
 
 
-/* NOT confirmed to be a "timer reset value" (an earlier pass's guess) -
+/* NOT confirmed to be a "timer reset value" -
  * retail shows this loaded via `lfd` immediately before an
  * `xoris rX, rX, 0x8000` + `fsubs` sequence, the standard PPC unsigned-
  * int-to-double bias-constant trick; still unused in this file's own body

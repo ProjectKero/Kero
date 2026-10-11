@@ -105,7 +105,7 @@
  *    beyond) with ring data - a genuine latent retail bug/quirk, not a
  *    transcription error here. No confirmed reader of
  *    `ring` anywhere in the project (likely a rendering/trail-visual
- *    consumer outside this audit's file set).
+ *    consumer outside the decompiled files).
  *  - pad_0xDC: genuinely unconfirmed byte range (+0xDC-+0xE5) - no
  *    consuming file anywhere in the project accesses any offset inside
  *    it - kept as plain byte padding per the standing

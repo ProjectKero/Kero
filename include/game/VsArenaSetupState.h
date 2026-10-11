@@ -37,9 +37,8 @@ typedef ApproachValue VsArenaWidget;
  * players can share a character or a frog) -> `GET READY` (per player, one
  * after another: pick up to 5 items from a shared "STOCKED" pool into a
  * 5-slot loadout, then confirm with "START...Done!") -> transition to
- * gameplay. This directly corrects an earlier pass's wrongly-guessed
- * "champion/move select screen" framing with a "2-stage category/move
- * picker", which was never seen in the actual game. Landed against exactly
+ * gameplay. It is not a "champion/move select screen"
+ * or a "2-stage category/move picker". Landed against exactly
  * ONE function (UpdateVsArenaSetupState, UpdateVsArenaSetupState)
  * so far - most of the tail is still raw padding. Field names are generic
  * unkXX offsets where semantics aren't confirmed, following the
@@ -59,8 +58,7 @@ typedef struct VsArenaSetupState {
                                   * the start of every player's turn (state 5->6, and again each time
                                   * states 6-9 advance to the next player), so this is a per-player-
                                   * turn allotment reset every turn, NOT a pool that depletes across
-                                  * players (an earlier guess, based on the GET READY screenshot alone,
-                                  * assumed it was shared/cross-player - the code shows otherwise).
+                                  * players (it is not shared across players).
                                   * Decremented as the current player picks an item (state 6-9, sub-
                                   * state 0), incremented back if they un-pick it (sub-state 1). */
     u8 bgScrollCounter;   /* 0x54: incremented once per catch-up-frame iteration; drives the

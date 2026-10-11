@@ -247,9 +247,7 @@ typedef struct RenderState {
      * to 0xFFFF (a u16 -1, matching BindTextTexture's own invalidation
      * value exactly) whenever the active draw-item list pointer
      * (drawItemList, below) changes - i.e. one coherent field ("what
-     * texture ID is currently bound"), not two unrelated ones; the
-     * "forces a text-window re-layout" reading in an earlier pass's
-     * comment undersold it. */
+     * texture ID is currently bound"), not two unrelated ones. */
     u16 cachedTextureId;
     struct DrawItemList *drawItemList; /* DrawItemListSetup */
     /* Lighting-flush cluster (mechanism CONFIRMED via

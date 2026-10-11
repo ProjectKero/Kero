@@ -210,9 +210,8 @@ s16 g_controllerIconPositions[6][2] = {
  * `mr r4,r3` itself for its own use - and neither real call site here
  * loads r4 with anything meaningful before the `bl`; the first call's r4
  * is just `sub` left over from the immediately-preceding unrelated
- * `stb r0,5(r4)` write, and the second call doesn't touch r4 at all. What
- * was previously guessed as a real 2nd argument is dead-register noise,
- * the same K&R-dead-register shape seen before - not a real parameter. */
+ * `stb r0,5(r4)` write, and the second call doesn't touch r4 at all. The
+ * apparent 2nd argument is dead-register noise, not a real parameter. */
 
 /* Real render-state-reset-and-draw primitive, landed in
  * DrawGradientQuad - see that file's own comment. Declared in

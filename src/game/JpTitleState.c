@@ -300,10 +300,7 @@ void ExitJpTitleState(void) {
  * that same +0x18 field, calls the now-landed MovieDrawDone passing that
  * field's own pointer value as its real arg0 (confirmed via retail disasm -
  * retail leaves r3 resident from the preceding `lwz`/`cmplwi` gate rather
- * than reloading it; a previous pass here dropped this argument entirely,
- * calling MovieDrawDone() with zero args against a stale local extern - fixed
- * now that MovieDrawDone's real 1-arg signature is confirmed via its own
- * landed body, 83.73% -> 85.87%).
+ * than reloading it).
  *
  * NonMatching: every confirmed-named callee/global/branch matches disasm
  * exactly; DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords

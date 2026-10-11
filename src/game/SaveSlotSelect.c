@@ -271,7 +271,7 @@ void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
  * this is far larger than the currently-modeled struct fields, most of it
  * almost certainly the trailing per-sub-asset TextureCacheEntry[]
  * run LoadSaveSlotSelectTextureAssets populates plus further decoded-texture scratch space not
- * named this pass), resets the scene and font atlases, opens a
+ * not named), resets the scene and font atlases, opens a
  * AllocWidgetRecord-allocated UI widget/"record" (real 4-arg `(6, 0xE0, 0x14, 8)`
  * shape, same allocator PlanetSelectState.widget uses) and configures it
  * via SetWidgetRecordCellSize (3-arg `(widget, 0xA, 0x16)`), switches to async DVD-read mode for its

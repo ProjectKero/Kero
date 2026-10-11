@@ -131,9 +131,8 @@ void DrawVsSetupWizardItemTrackPanel(struct VsSetupWizard *wizard);
  * PlanetSelectState's own per-tick phase handlers are landed
  * (PlanetSelectState's PlanetSelectPickPhase, 0x80084370,
  * and PlanetSelectConfirmPhase, 0x80084260). PlanetSelectConfirmPhase
- * IS the exact store an earlier exhaustive
- * `sth ...,g_nextGameStateIndex@sda21` scan of this whole auto-blob had
- * already found (nextState = 1 = GAME_STATE_NOW_LOADING, gated on the same shared
+ * IS the exact store that an
+ * `sth ...,g_nextGameStateIndex@sda21` scan of this whole blob finds (nextState = 1 = GAME_STATE_NOW_LOADING, gated on the same shared
  * `g_screenFadeOverlay` elapsed/duration completion check used project-wide,
  * e.g. GameBoot's own loading-bar fill) - confirmed against retail,
  * not just address-proximity. The remaining 14->19 (HOLE_PREVIEW) link is

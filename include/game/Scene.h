@@ -38,12 +38,11 @@
  * Field-by-field evidence (see each field's own comment for the specific
  * confirming file(s)); genuinely unconfirmed gaps are named `padN`.
  *
- * NAMING CONFLICT NOTE (resolved): an earlier pass mis-identified +0x10
- * as a "collision tree root" root pointer, based on it being passed to
+ * NOTE: +0x10 is NOT a "collision tree root" pointer, although it is passed to
  * QueryCollisionTreeRange by a handful of collision-adjacent files
  * (AllocActorFromKey/FindNearestSteppableNodeY.c/
- * InitActorFromTemplate/ResolveActorSweepCollision.c). That is
- * wrong - include/game/PoolNodeList.h's own disasm-confirmed comment
+ * InitActorFromTemplate/ResolveActorSweepCollision.c):
+ * include/game/PoolNodeList.h's disasm-confirmed comment
  * (double-indirection via the separate g_poolNodeListHead global) proves
  * +0x10 is really the intrusive owner/next-sibling/child-head Actor list
  * root (the same list ActorTree links new actors onto and

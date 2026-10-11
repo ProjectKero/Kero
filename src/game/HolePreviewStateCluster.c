@@ -523,8 +523,8 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
  * @note Match: 100.00% (fuzzy)
  * GAME_STATE_HOLE_PREVIEW (19)'s real per-frame update - see
  * include/game/GameState.h's own enum comment and
- * include/game/HolePreviewState.h for the full evidence trail this pass
- * confirmed. `elapsedFrames` is the standard `GameStateUpdateFunc` slot
+ * include/game/HolePreviewState.h for the full evidence trail.
+ * `elapsedFrames` is the standard `GameStateUpdateFunc` slot
  * shape's only argument (`&g_gameStates[19]` itself, the 2nd MainLoop
  * argument, is never read here).
  *

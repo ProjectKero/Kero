@@ -459,7 +459,7 @@ void InitResultsState(void) {
  * updated comment). `+0x42` bit 0x80 (separate from that same byte's 5
  * "world cleared" bits, set only in the reason-1 branch below) is
  * therefore the real persistent "tutorial completed" save flag; no code
- * found this pass reads it back. `case 29: group = 0` immediately below
+ * found reads it back. `case 29: group = 0` immediately below
  * (and its reason-1-branch twin) is the SAME course-index special case
  * as LevelState's own `courseIndex == 0x1D` background-asset
  * branch - tutorial rounds are folded into course-group 0 (the "green

@@ -664,7 +664,7 @@ void SetWidgetRecordPosition(WidgetRecord *record, s16 x, s16 y) {
  * id the manager singleton currently has cached - i.e. a generic
  * "drawable panel/quad with a callback" object being set up here to draw
  * a message/text-cache texture (192x80 px), not a render-target/pixel-
- * buffer allocator as an earlier pass's weaker hypothesis suggested.
+ * buffer allocator.
  *
  * newObj+0x74 is confirmed to be a CALLBACK function pointer here (a real
  * function's address stored and later called through), not a sub-object

@@ -190,8 +190,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
  * head-to-head ahead/behind/tied comparison), which is exactly the piece
  * `ResultsState`'s own `InitResultsState` was confirmed to be
  * missing (it only ever READS an already-known `field0x17` rank byte,
- * never a raw score). This closes the open question from this
- * investigation's earlier passes: the real hole-by-hole win-condition
+ * never a raw score). The real hole-by-hole win-condition
  * logic for BOTH remaining rulesets lives here, in
  * `GAME_STATE_SCORECARD`'s own `init`, not in `GAME_STATE_RESULTS`.
  * ============================================================

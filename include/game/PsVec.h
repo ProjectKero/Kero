@@ -780,8 +780,8 @@ PSVEC_INLINE PsPair UnpackColor4f(register f32 *dst, register u8 *src, f32 *scal
 #endif
 }
 
-/* UnpackColor4f with the scale pair already loaded (the one an earlier
- * UnpackColor4f returned). */
+/* UnpackColor4f with the scale pair already loaded (the one UnpackColor4f
+ * returned). */
 PSVEC_INLINE void UnpackColor4fK(register f32 *dst, register u8 *src, register PsPair k) {
 #ifdef __MWERKS__ // clang-format off
     register f32 rg;

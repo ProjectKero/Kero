@@ -78,7 +78,7 @@ f32 EvaluateEasingCurve(s32 type, f32 t, f32 duration) {
  * the NormalizeVec3(&side)/NormalizeVec3(&up) call order (9->14), swapping
  * `up`/`side` declaration order (9->19), and reordering the m[0..3]/
  * m[4..7] store groups (9->23) - all regressed. Confirmed permuter
- * territory, not chased further this pass.
+ * territory.
  */
 MtxPtr BuildBasisFromDirection(Vec *dir, Mtx44 out) {
     f32 *m = &out[0][0];

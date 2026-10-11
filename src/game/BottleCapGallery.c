@@ -63,9 +63,8 @@
 
 BottleCapGallery *g_bottleCapState;
 
-/* Real values confirmed via direct retail .sdata2 byte reads (see this
- * file's own landing notes) - left as anonymous pooled constants, same
- * convention as every other undedicated float literal. */
+/* Values confirmed via direct retail .sdata2 byte reads; left as anonymous
+ * pooled constants like every other undedicated float literal. */
 
 /* The Bottle Cap gallery screen's own private 0x7C0-byte (0x7C-entry)
  * TexturedRect layout table - confirmed size via symbols.txt, confirmed

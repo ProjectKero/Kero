@@ -397,9 +397,7 @@ void PreloadMusicFile(s32 value) {
  * "target" is set to `targetVolume` unconditionally. Real caller
  * confirmed: game/ForwardToSetMusicStreamVolumeRamp.c's ForwardToSetMusicStreamVolumeRamp (the
  * target of OpSetMusicStreamVolumeRamp, an actor-event opcode) forwards its
- * own 2 argSlot values here unchanged - an earlier pass had
- * mischaracterized both as dead/ignored (see that file's own doc
- * comment for the correction).
+ * own 2 argSlot values here unchanged; both are read.
  *
  * NonMatching: register numbering only (which register holds the cached
  * `g_musicStreamState` base and which `frames`). The step's delta uses
