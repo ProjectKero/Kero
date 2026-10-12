@@ -326,6 +326,9 @@ static inline void DrawIntroCharacterName(int id, f32 *weights) {
  * 20; the two character names, scaled by the same bounce curve, once
  * `field60` passes frame 20; and finally the course's name banner while
  * `level->banner` is active, its quads picked by language and planet.
+ *
+ * NonMatching: register numbering only (saved-register rotation); the
+ * free-register set matches retail (pure allocator preference).
  */
 void DrawChampionCourseIntro(LevelData *level) {
     ChampionIntroBanner *widget = level->introBanner;

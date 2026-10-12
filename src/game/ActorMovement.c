@@ -1249,6 +1249,9 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
  * launched by ResetWalkerForLaunch - pose 10, starting at 0x50c, e.g.
  * off a spiderweb - skipped the landing check and had its ground node
  * and surface kind refreshed mid-flight, landing it out of bounds.)
+ *
+ * NonMatching: register numbering only (saved-register rotation); the
+ * free-register set matches retail (pure allocator preference).
  */
 void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     /* RefineActorGroundY takes four arguments. */

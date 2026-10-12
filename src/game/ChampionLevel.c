@@ -636,6 +636,9 @@ static inline void UpdateLevelPadTriggerPopups(LevelData *level) {
  * players' markers, the aim trail and its landing decal (fading in red or
  * green by flags bits 0-1), the camera target billboard and the HUD; then
  * the fade overlay and any level message.
+ *
+ * NonMatching: register numbering only (saved-register rotation); the
+ * free-register set matches retail (pure allocator preference).
  */
 void UpdateLevelState(s32 elapsedFrames) {
     s32 activeSlot;
