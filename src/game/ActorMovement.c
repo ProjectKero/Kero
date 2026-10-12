@@ -1150,6 +1150,9 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
  * threshold it blends the position along the basis vector and creeps the
  * cursor forward while the next node is closer. Both paths end in the shared
  * probe sweep.
+ *
+ * NonMatching: register numbering only - a pointer/index rotates across
+ * registers; the free-register set matches retail (pure allocator preference).
  */
 void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *obj = (u8 *) arg1;
@@ -1462,6 +1465,9 @@ steered:
  * threshold it blends the position along the basis vector and creeps the
  * cursor forward while the next node is closer. Both paths end in the shared
  * probe sweep.
+ *
+ * NonMatching: register numbering only - a pointer/index rotates across
+ * registers; the free-register set matches retail (pure allocator preference).
  */
 void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *obj = (u8 *) arg1;
