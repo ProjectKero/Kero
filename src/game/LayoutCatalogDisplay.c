@@ -25,10 +25,14 @@
 #include "game/MathConstants.h"
 #include "game/AlignedMtx44.h"
 
+static inline Actor *GetStockedItemActor(s32 index) {
+    return g_actorTable[0x12b + index];
+}
+
 /**
  * @note Address: 0x8006E440
  * @note Size: 0x4BC
- * @note Match: 98.67% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sets up a CatalogDisplay for one screen layout (`mode`, 0-4):
  * 1) Resets the scene's fourth view to an eye at (0, 0.5, -1.4) with an
@@ -37,22 +41,20 @@
  *    position and line spacing `mode` picks (mode 2 leaves the frogs
  *    empty).
  * 3) Registers the font texture in the texture cache (fontTexSlot).
- * 4) For each of the 20 stocked items: records its render-slot model
+ * 4) For each of the 20 stocked items: records its render-slot actor
  *    (g_actorTable[0x12B + i]) with its rotation and position, then lays
  *    out its name and description the same way (mode 2 has its own
  *    layout here).
  * 5) Loads the "hand" model at scale 15, clears field3D4-3DC and adds a
  *    disabled white camera light.
- *
- * Retail dispatches `mode` through a compare chain; this switch compiles
- * to a jump table, and an if/else-if chain compiled further from retail.
  */
 void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
     SceneView *view;
     Vec unitScale = {1.0f, 1.0f, 1.0f};
+    Mtx44 tmp44;
     AlignedMtx44 rotate;
-    s32 i;
     CatalogEntry *entry;
+    s32 i;
 
     view = &g_scene->views[3];
     view->status = 0;
@@ -98,10 +100,9 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
     catalog->fontTexSlot = AppendTextureCacheEntryIndex(g_renderState.texBindingCache, &g_fontBindingDesc);
 
     for (i = 0, entry = catalog->items; i < 20; i++, entry++) {
-        Actor *handle = g_actorTable[0x12b + i];
+        Actor *handle = GetStockedItemActor(i);
 
         if (handle != 0) {
-            Mtx44 tmp44;
 
             entry->model = handle;
             Mtx33ToMtx44Alt(tmp44, handle->rotMtx);
@@ -116,13 +117,13 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
             entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeStockedItemTable[i].name, 0x25, 0x36);
             entry->textCellCount = (u8) LayoutGlyphCellsLfLines(entry->textCells, g_activeStockedItemTable[i].desc, 0x25, 0x4b, 0x15);
             break;
-        case 1:
-            entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeStockedItemTable[i].name, 0x3e, 0x18a);
-            entry->textCellCount = (u8) LayoutGlyphCells(entry->textCells, g_activeStockedItemTable[i].desc, 0x40, 0x19f);
-            break;
         case 2:
             entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeStockedItemTable[i].name, 0x36, 0x170);
             entry->textCellCount = (u8) LayoutGlyphCellsLfLines(entry->textCells, g_activeStockedItemTable[i].desc, 0x36, 0x185, 0x15);
+            break;
+        case 1:
+            entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeStockedItemTable[i].name, 0x3e, 0x18a);
+            entry->textCellCount = (u8) LayoutGlyphCells(entry->textCells, g_activeStockedItemTable[i].desc, 0x40, 0x19f);
             break;
         case 3:
             entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeStockedItemTable[i].name, -0x45, -0x11);

@@ -840,7 +840,7 @@ config.libs = [
             Object(Matching, "game/LoadDvdAssetEntry.c"),
             Object(Matching, "game/Crc32.c"),
             Object(Matching, "game/ReleaseObjectPoolNodes.c"),
-            Object(NonMatching, "game/LayoutCatalogDisplay.c"),
+            Object(Matching, "game/LayoutCatalogDisplay.c"),
             Object(NonMatching, "game/ResolveCourseHandle.c"),  # fn_800A150C (0x800A150C, size 0x36C): first-time decompile of a previously fully-unclaimed gap - the real per-course/state "resolve the raw DVD blob into g_resolvedCourseHandle, then build every actorManager-side table derived from it" step, sole caller game/fn_800AD458.c. Real 2-arg signature (actorManager, tableEntry), NOT the previous 0-arg placeholder - both a real dropped-argument-forwarding bug in fn_800AD458.c's own call site (arg1 was wrongly documented as dead) and a genuine dead-arg-forwarding read (actorManager arrives "for free" in r3). Also newly named 15 ResolvedCourseHandle fields (see that header's own top comment) previously all unconfirmed `pad0`/`pad64`. See file's own top comment for the full breakdown.
             Object(Matching, "game/LoadPoolNodeTree.c"),
             Object(Matching, "game/DrawQuad.c"),
