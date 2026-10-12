@@ -26,12 +26,6 @@
 #include "game/LaunchPad.h"
 #include "game/UnitAxes.h"
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
-
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
@@ -112,10 +106,6 @@ Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch) {
  * own extraData+0x64, incremented at the end). Was previously unclaimed,
  * address-contiguous right after this file's own function; confirmed 1 real
  * caller (game/ KeroNatives_8002C040.c's OpAddLaunchPadPart).
- *
- * NonMatching: the scheduler swaps two of the paired-single loads (f2 and f0)
- * of ScaleAddVec (the same swap occurred with the loads written out in an
- * ASM block, in every order of the four loads).
  */
 void AddLaunchPadPart(register s32 a, register s32 b, register f32 c) {
     Actor *aBytes = (Actor *) a;
