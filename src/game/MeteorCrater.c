@@ -348,7 +348,7 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
 /**
  * @note Address: 0x80077B4C
  * @note Size: 0x370
- * @note Match: 99.05% (fuzzy)
+ * @note Match: 99.50% (fuzzy)
  *
  * Tick callback of a code 0x33 actor, an effect that swells, holds and fades
  * (the actor and its `linked` node). The state byte picks the stage. In 0 the
