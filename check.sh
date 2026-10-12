@@ -25,6 +25,9 @@ DIS=$(python tools/scan_scattered_externs.py --disagreements-only 2>/dev/null \
       | sed -n 's/^signature disagreements.*: \([0-9]\+\).*/\1/p')
 DIS=${DIS:-999}
 
+# Loop candidate pool status (see GOAL.md / tools/loop_pick.py)
+python tools/loop_pick.py --status 2>/dev/null || echo "loop_pool: (report missing)"
+
 python - "$DIS" <<'EOF'
 import json, sys
 dis = int(sys.argv[1])
