@@ -828,7 +828,14 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
  * place, the score's digits and the portrait, and the pointer and markers
  * the head to head card also has.
  *
- * NonMatching: register numbering only (the portrait shape).
+ * NonMatching: 2 words (1 fuzzy instruction). The portrait (3rd) shape pointer
+ * is r26 in retail, r24 here; the textureId lhz follows that base. The first
+ * two shape blocks use r24 on both sides, so retail's allocator had r24 busy
+ * entering the 3rd block. Unaffected by: a fresh top-level local, the k/row
+ * loop locals at the top, the explicit dereference chain (picks r22), any of
+ * the 12 top-declaration orders (stack layout pins i-before-sprite), and a
+ * 20k+ iteration permuter run (best = base). Genuine register-allocation
+ * plateau; everything else is byte-identical.
  */
 /* The shape record shown by `actor`. */
 static inline ShapeRecord *GetActorShapeRecord(Actor *actor) {
