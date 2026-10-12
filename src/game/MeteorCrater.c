@@ -363,7 +363,7 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
  * advanced, the bound texture flips every fourth tick, and the actor is
  * shaken about its home by a random amount of its scale on each axis.
  *
- * NonMatching: the float constants are loaded and numbered differently (retail keeps the swell fraction in f31 across the cosine call).
+ * NonMatching: the float constants are loaded and numbered differently (retail keeps the swell fraction in f31 across the cosine call). The bound-texture flip counter is hoisted to a local so the &1 mask reuses the live register instead of reloading; 12 raw-byte diffs remain in the FP constant rotation.
  */
 void TickExplosion(Scene *scene, Actor *actor) {
     ExplosionExtraData *extra = actor->extraData;
@@ -441,8 +441,9 @@ void TickExplosion(Scene *scene, Actor *actor) {
     Mtx44Identity(extra->mtx);
     extra->mtx[2][1] = SplitFloatToFloat(&extra->mtx[2][1], extra->jitterTime);
     if (extra->scrollTicks++ >= 3) {
-        extra->flip += 1;
-        extra->flip &= 1;
+        s32 f = extra->flip + 1;
+        extra->flip = f;
+        extra->flip = f & 1;
         extra->scrollTicks = 0;
     }
     actor->pos.x = 0.5f * (actor->scale.x * (0.1f * MTRandomFloat())) + extra->home.x;
