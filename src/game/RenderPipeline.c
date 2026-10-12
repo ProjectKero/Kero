@@ -2388,6 +2388,7 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
 /**
  * @note Address: 0x80130930
  * @note Size: 0xB5C
+ * @note Match: 99.97% (fuzzy)
  *
  * Configures the lighting channels, TEV stages, texture maps and blend state
  * for a draw-item list; called from SetDrawItemList and BindTextTexture when
@@ -2404,7 +2405,12 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
  * `indStage = regMatChans = 0`, `stage = itemIndex`) hide the loop's start
  * values, so its pointer inductions are set up from those registers.
  *
- * NonMatching: register numbering only.
+ * NonMatching: register numbering only. The zero-init'd maxTexSlot/itemIndex/
+ * regMatChans rotate across r20/r26/r31 (retail r26/r31/r20) while the
+ * free-register set matches retail, so it is a pure allocator preference;
+ * declaration order, s32-vs-int, and init-at-declaration do not move it, and
+ * the permuter's isolated compile re-homes `list` to r31 and diverges, so it
+ * cannot target this.
  */
 void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
     s32 bit;
