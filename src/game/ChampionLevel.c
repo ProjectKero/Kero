@@ -1435,6 +1435,10 @@ void OnLevelPadTick(PadSlot *pad) {
  * plus an `asm{}` island each, with each constant's pointer scoped tightly
  * around its own island. The marker actor's struct shape is kept as raw
  * offset casts, like every other sibling in this cluster.
+ *
+ * NonMatching: register numbering only - a pointer (base + idx*0xa0) rotates
+ * across r4/r5; the free-register set matches retail, so it is a pure
+ * allocator preference.
  */
 s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
     void *scene = g_scene;
