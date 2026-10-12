@@ -363,8 +363,18 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
  * advanced, the bound texture flips every fourth tick, and the actor is
  * shaken about its home by a random amount of its scale on each axis.
  *
- * NonMatching: the float constants are loaded and numbered differently (retail keeps the swell fraction in f31 across the cosine call). The bound-texture flip counter is hoisted to a local so the &1 mask reuses the live register instead of reloading; 12 raw-byte diffs remain in the FP constant rotation.
+ * NonMatching: the bound-texture flip counter is hoisted to a local so the
+ * &1 mask reuses the live register instead of reloading (matches retail's
+ * lwz;addi;stw;clrlwi;stw and closes the 4-byte size delta), and the
+ * ExplosionVArr helper keeps the v-array base live across the pulse block.
+ * Together these shrink the residual from the original 68 to 8 raw-byte diffs,
+ * all in the linked-node pulse block (0x220-0x26c): a MWCC -O4 FP register
+ * rotation (retail accumulates unkCC in f2 / v[4] in f4; ours in f1).
  */
+static inline f32 *ExplosionVArr(ExplosionExtraData *e) {
+    return e->v;
+}
+
 void TickExplosion(Scene *scene, Actor *actor) {
     ExplosionExtraData *extra = actor->extraData;
 
@@ -381,12 +391,12 @@ void TickExplosion(Scene *scene, Actor *actor) {
             extra->unk24 = 1;
             break;
         }
-        t = extra->unk1C / extra->v[2];
+        t = extra->unk1C / ExplosionVArr(extra)[2];
         t = 1.0f - CosPoly(3.1415927f * t / 2.0f);
         extra->alpha = 1.0f;
         LerpColor(&extra->color, (GXColor *) &extra->words[1], (GXColor *) &extra->words[2], t);
         {
-            f32 scale = t * (extra->v[1] - extra->v[0]) + extra->v[0];
+            f32 scale = (t * (extra->v[1] - extra->v[0])) + ExplosionVArr(extra)[0];
 
             actor->scale.z = scale;
             actor->scale.y = scale;
@@ -412,14 +422,14 @@ void TickExplosion(Scene *scene, Actor *actor) {
         f32 t;
 
         extra->unk1C += scene->frameDt;
-        if (extra->unk1C >= extra->v[4]) {
+        if (extra->unk1C >= ExplosionVArr(extra)[4]) {
             extra->unk1C = 0.0f;
             extra->unk24 = 3;
             extra->unkCC = 0.0f;
             extra->owner->flags |= 0x20000040;
             break;
         }
-        t = extra->unk1C / extra->v[4];
+        t = extra->unk1C / ExplosionVArr(extra)[4];
         extra->alpha = 1.0f - t;
         LerpColor(&extra->color, (GXColor *) &extra->words[2], (GXColor *) &extra->words[3], t);
         break;
@@ -433,7 +443,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
         f32 pulse;
 
         extra->unkCC += scene->frameDt;
-        pulse = SinPoly(3.1415927f * (extra->unkCC / (extra->v[4] + (extra->v[2] + extra->v[3]))) / 2.0f);
+        pulse = SinPoly((3.1415927f * (extra->unkCC / (ExplosionVArr(extra)[4] + (extra->v[2] + extra->v[3])))) / 2.0f);
         extra->unkC4 = pulse * -0.48f + 0.5f;
         extra->unkC8 = 1.5f * extra->owner->scale.x * pulse + extra->owner->scale.x;
     }
