@@ -382,11 +382,11 @@ void TickLilyPad(Scene *scene, Actor *actor) {
  * position (`+0x38`) with the fixed extra float `20.0f`, and returns 1.
  *
  * The axis is `g_unitAxes[1] x (mover - target)` (SubVec/CrossVec); the
- * base angle's sign comes from that vector's dot with `target`'s own
- * +0x44 axis.
+ * base angle is +pi/2 when that vector's dot with `target`'s own +0x44 axis
+ * is positive, -pi/2 otherwise.
  *
- * NonMatching: float constants (retail's shared pool names) and the
- * dot-product compare schedule differ.
+ * NonMatching: register allocation in the jitter's int-to-float conversion
+ * (the 176.0 bias / pi / 180.0 constants rotate across f1/f2/f3 vs retail).
  */
 s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
     RenderSlotExtraData *moverExtra = mover->extraData;
@@ -427,9 +427,9 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
             heading.y = target->rot[0].y;
             heading.z = target->rot[0].z;
             if (zero + DotVec(&heading, &diff) > zero) {
-                baseAngle = -(PI_F / 2.0f);
-            } else {
                 baseAngle = (PI_F / 2.0f);
+            } else {
+                baseAngle = -(PI_F / 2.0f);
             }
 
             speed = RandomSign();
