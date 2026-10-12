@@ -3769,6 +3769,11 @@ steered:
  * follows that path with the same sweep and push-out, and at the end of the
  * path settles on the ground. Finally, until it has landed, FindGroundHeight
  * decides whether it rests on the ground (flag 2).
+ *
+ * NonMatching: register numbering only. A 0/1 flag and the path-point pointer
+ * (base + idx*0xc, feeding the paired-single loads) rotate across r28/r29;
+ * the free-register set matches retail, so it is a pure allocator preference.
+ * The many SDA2 pool-label diffs are naming aliases (identical values).
  */
 void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     if (arg1->flags & 0x800) {
