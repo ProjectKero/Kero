@@ -1294,6 +1294,9 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
  * "Done" prompt; once the last player is done it moves on to
  * GAME_STATE_PLANET_SELECT. Widget targets set here animate the cursors and
  * the item icons flying between the grid and the picked row.
+ * @note Match: 99.83% (fuzzy)
+ * Residual: 73 raw diffs (register cascade); permuter best 300/410 is a
+ * phantom of its inlined-include env (inert in the real build, 73=73).
  */
 void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     s32 catchUpIndex;
