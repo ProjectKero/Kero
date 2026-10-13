@@ -1719,7 +1719,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 96.69% (fuzzy) 603 (objcmp) 603 (rawdiff)
+ * @note Match: 96.55% (fuzzy) 881 (objcmp) 881 (rawdiff)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
@@ -1739,7 +1739,8 @@ finish_hit_reaction:
  * helpers (CollectLeavesInBox/FindNearestFaceInLeaves) as a last resort.
  */
 void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    s32 atEnd;
+    u8 *obj = (u8 *) arg1;
+    s32 atEnd = 0;
     Vec *node;
     Vec trajectoryPos;
 
@@ -1750,8 +1751,8 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
     {
         MotionSweep *track = arg1->sweep;
         IndexedElementArray *trackDesc = track->path;
-        s32 count = trackDesc->count;
         u16 cursor = track->pathCursor;
+        s32 count = trackDesc->count;
         Vec *nodeArr = (Vec *) trackDesc->data;
 
         if (cursor >= count) {

@@ -1571,7 +1571,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
 /**
  * @note Address: 0x800B5268
  * @note Size: 0x40C
- * @note Match: 93.92% (fuzzy) 126 (objcmp) 126 (rawdiff)
+ * @note Match: 93.92% (fuzzy) 236 (objcmp) 236 (rawdiff)
  *
  * The per-actor collision-resolution driver: queries QueryCollisionTreeRange's
  * octree ONCE for every node overlapping `self`'s own AABB (`self`'s position
@@ -1667,7 +1667,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     void *head;
     u8 initScratch[0x40];
     AlignedMtx44 mtx;
-    s32 result;
+    s32 result = 0;
     /* retail materializes these 5 addresses (4 sub-fields of `sweep` plus
      * the flag mask constant) exactly ONCE, before the retry loop even
      * starts, and reuses them for the whole function rather than
