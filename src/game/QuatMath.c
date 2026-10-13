@@ -105,7 +105,7 @@ void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
 /**
  * @note Address: 0x80142CB4
  * @note Size: 0x288
- * @note Match: 89.51% (fuzzy) 142 (objcmp) 142 (rawdiff)
+ * @note Match: 89.07% (fuzzy) 120 (objcmp) 120 (rawdiff)
  *
  * The quaternion of the 3x3 rotation `m` (e.g. an actor's basis rows),
  * padded to a 4x4 matrix and converted as Mtx44ToQuat does. Retail writes

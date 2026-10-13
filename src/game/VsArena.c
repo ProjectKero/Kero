@@ -944,7 +944,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3668
  * @note Size: 0x3A0
- * @note Match: 99.96% (fuzzy) 17 (objcmp) 17 (rawdiff)
+ * @note Match: 99.96% (fuzzy) 11 (objcmp) 11 (rawdiff)
  *
  * Draws the player slots of the VS arena setup (tab 2), faded by that tab's
  * glow. The x of each slot comes from g_vsJoinSlotX's row for how many

@@ -1029,7 +1029,7 @@ void SetSlimyBounceSpeed(Actor *actor, f32 value) {
 /**
  * @note Address: 0x800343F8
  * @note Size: 0xFD4
- * @note Match: 96.57% (fuzzy) 452 (objcmp) 452 (rawdiff)
+ * @note Match: 96.57% (fuzzy) 450 (objcmp) 450 (rawdiff)
  *
  * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
  * primitive of a Slimy's (code 6) model, dented where the player stands on

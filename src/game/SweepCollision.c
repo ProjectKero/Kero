@@ -1571,7 +1571,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
 /**
  * @note Address: 0x800B5268
  * @note Size: 0x40C
- * @note Match: 93.92% (fuzzy) 236 (objcmp) 236 (rawdiff)
+ * @note Match: 93.92% (fuzzy) 126 (objcmp) 126 (rawdiff)
  *
  * The per-actor collision-resolution driver: queries QueryCollisionTreeRange's
  * octree ONCE for every node overlapping `self`'s own AABB (`self`'s position
@@ -2825,7 +2825,7 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *self, Vec *from, Vec *to, f32 rad
 /**
  * @note Address: 0x800B30A0
  * @note Size: 0x230
- * @note Match: 100%
+ * @note Match: 98.11% (fuzzy) 64 (objcmp) 64 (rawdiff)
  *
  * Tests the sweep from ctx->srcPoints[0] to [1] against one face of a
  * mesh: `face` is its u16 vertex count followed by indices into
@@ -2888,7 +2888,7 @@ s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *verti
 /**
  * @note Address: 0x800B2F74
  * @note Size: 0x12C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sweeps `actor` from its position to `target` against the faces of
  * `node`'s collision face mesh (ShapeFaceMesh: face normals follow the

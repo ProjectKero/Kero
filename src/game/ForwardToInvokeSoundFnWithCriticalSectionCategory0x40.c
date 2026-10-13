@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x800CC5BC
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * A transparent forwarding wrapper, same shape as PlaySfxAtPositionA/B (both
  * parameters pass straight through untouched), but it calls

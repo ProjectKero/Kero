@@ -798,7 +798,7 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
 /**
  * @note Address: 0x8005E0DC
  * @note Size: 0x164
- * @note Match: 99.05% (fuzzy) 40 (objcmp) 40 (rawdiff)
+ * @note Match: 100%
  *
  * The Picwick screen's backdrop: three texture sheets drawn one after the
  * other. The first sheet (render slot 4) gets the two header quads and the
@@ -848,7 +848,7 @@ void DrawPicwickScreenBackdrop(PicwickScreen *state) {
 /**
  * @note Address: 0x8005DD34
  * @note Size: 0x3A8
- * @note Match: 99.05% (fuzzy)
+ * @note Match: 99.05% (fuzzy) 40 (objcmp) 40 (rawdiff)
  *
  * Draws the Picwick screen: a flat background, the backdrop, each tab
  * panel while it is faded in (FROGS, ITEMS, OPTIONS), the stocked item

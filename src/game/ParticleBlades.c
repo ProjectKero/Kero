@@ -57,7 +57,7 @@
 /**
  * @note Address: 0x800ABD74
  * @note Size: 0x60
- * @note Match: 100%
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Resets a channel matrix (arg2) to identity, clears channel slot 0 via
  * SetChannelMtx, calls GetChannelMtx(1, arg2), then sets 3 consecutive f32
@@ -176,7 +176,7 @@ void GetInverseViewRotation(void *arg0, void *arg1, Mtx44 mtx) {
 /**
  * @note Address: 0x800ABC10
  * @note Size: 0x164
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * A per-object "set up textured/blended drawing" helper, called from 7
  * real, still-unclaimed sites project-wide - the object-rendering sibling

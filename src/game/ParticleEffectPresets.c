@@ -346,7 +346,7 @@ s32 TickOutwardScatterPreset(void *task, f32 dt) {
 /**
  * @note Address: 0x800893C0
  * @note Size: 0x15C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 17 (rawdiff)
  *
  * Sibling of InitOutwardScatterPreset: fills an effect preset record with fixed values
  * (+0x4 to +0xC), a random spin (+0x60 to +0x6C) and a random scatter that
@@ -395,7 +395,7 @@ void InitInwardScatterPreset(void **owner, TaskParticle *record) {
 /**
  * @note Address: 0x80089390
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Preset-init, same shape as ConfigureScatterEffect32: id=0xd (+0xc),
  * +0x34=0x12c, +0x48=0.0f (reusing the same shared zero
@@ -421,7 +421,7 @@ void ConfigureInwardScatterEffect(void *a) {
 /**
  * @note Address: 0x80089068
  * @note Size: 0x328
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 15 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 21 (rawdiff)
  *
  * The tick of the effect task whose particles InitInwardScatterPreset sets up.
  */
@@ -438,7 +438,7 @@ s32 TickInwardScatterPreset(void *task, f32 dt) {
 /**
  * @note Address: 0x80088F08
  * @note Size: 0x160
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 15 (rawdiff)
  *
  * Fills an effect preset record with a random size (+0x4, +0x8), an
  * identity-like block of constants (+0x40 to +0x5C), a random spin (+0x60

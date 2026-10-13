@@ -415,7 +415,7 @@ static inline void FreeFrameBuffers(void) {
 /**
  * @note Address: 0x80134584
  * @note Size: 0x544
- * @note Match: 100%
+ * @note Match: 99.30% (fuzzy) 16 (objcmp) 16 (rawdiff)
  *
  * One-shot GX/VI video init (name and file from its own OSPanic string,
  * "render.c"/"RenderEngine_init: invalid TV format"), guarded by
@@ -555,7 +555,7 @@ void RenderEngine_init(void) {
 /**
  * @note Address: 0x801344FC
  * @note Size: 0x88
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Copies the 6-word `rect` into RenderState's viewport fields. If
  * `apply` is set, immediately applies it via GXSetViewport; otherwise

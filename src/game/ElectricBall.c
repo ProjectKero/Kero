@@ -211,7 +211,7 @@ void LinkRenderSlot(void *ctx, void *link, f32 scale) {
 /**
  * @note Address: 0x80056FC4
  * @note Size: 0x18C
- * @note Match: 96.50% (fuzzy) 177 (objcmp) 177 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
  *
  * Per-frame update of an electric ball (code 0x18), the crackling ball
  * around the frog; it runs in state 1. Counts its timer up by the frame time;
@@ -268,7 +268,7 @@ void TickElectricBall(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800566CC
  * @note Size: 0x8F8
- * @note Match: 96.50% (fuzzy)
+ * @note Match: 96.50% (fuzzy) 177 (objcmp) 177 (rawdiff)
  *
  * Draws a shape primitive that has no vertex colors (kind 6 of the node-item
  * draw table), its triangles and then its quads, with a shimmering alpha: each

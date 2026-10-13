@@ -370,7 +370,7 @@ void ExitShopState(void) {
 /**
  * @note Address: 0x8006631C
  * @note Size: 0x1CC
- * @note Match: 99.53% (fuzzy) 108 (objcmp) 108 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * Draws the shop's badges from render slot 4's sheet: the cursor's item at
  * (cursorX, cursorY), the badge of each of the three things for sale that the
@@ -429,7 +429,7 @@ void DrawShopGridBadges(ShopState *ctx) {
 /**
  * @note Address: 0x80065680
  * @note Size: 0xC9C
- * @note Match: 99.53% (fuzzy)
+ * @note Match: 99.53% (fuzzy) 108 (objcmp) 108 (rawdiff)
  *
  * Draws the shop's panels: a 10 x 6 grid of background tiles scrolled by
  * ctx->scroll (render slot 4's sheet), the first panel's bars and frames
