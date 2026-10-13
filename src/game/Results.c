@@ -232,7 +232,7 @@ static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
 /**
  * @note Address: 0x8007177C
  * @note Size: 0x418
- * @note Match: 17 (objcmp) 17 (rawdiff)
+ * @note Match: 99.77% (fuzzy) 17 (objcmp) 17 (rawdiff)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
  * 0x14D8-byte context blob (`g_resultsScreenContext`, see `ResultsStateUpdate`/
@@ -405,7 +405,7 @@ void InitResultsState(void) {
 /**
  * @note Address: 0x800712F0
  * @note Size: 0x48C
- * @note Match: 10 (objcmp) 10 (rawdiff)
+ * @note Match: 99.74% (fuzzy) 10 (objcmp) 10 (rawdiff)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `exit` - real post-round REWARD/
  * UNLOCK bookkeeping (course-completion counters, sound-test/gallery
@@ -830,7 +830,7 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80070E44
  * @note Size: 0x1DC
- * @note Match: 16 (objcmp) 16 (rawdiff)
+ * @note Match: 99.52% (fuzzy) 16 (objcmp) 16 (rawdiff)
  *
  * Spawns the model actors for `character` into the next slot of the
  * results context's `characterParts`.
@@ -997,7 +997,7 @@ s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) 
 /**
  * @note Address: 0x80070978
  * @note Size: 0x3F0
- * @note Match: 81 (objcmp) 81 (rawdiff)
+ * @note Match: 97.26% (fuzzy) 81 (objcmp) 81 (rawdiff)
  *
  * Results phase 3: reveals each player's time one digit column at a time,
  * every half second (0.5f), each column rolling up from blank to its
@@ -1552,7 +1552,7 @@ s32 GetResultsValue(s32 arg) {
 /**
  * @note Address: 0x8006FA00
  * @note Size: 0x168
- * @note Match: 26 (objcmp) 26 (rawdiff)
+ * @note Match: 98.37% (fuzzy) 26 (objcmp) 26 (rawdiff)
  *
  * Finds the player with the best (largest) time among the level's players,
  * stores it in the results screen (`bestTimePlayer`) and returns it, or returns -1
@@ -1619,7 +1619,7 @@ s32 FindBestTimePlayer(void) {
 /**
  * @note Address: 0x8006F794
  * @note Size: 0x26C
- * @note Match: 56 (objcmp) 56 (rawdiff)
+ * @note Match: 91.23% (fuzzy) 56 (objcmp) 56 (rawdiff)
  *
  * Awards a random bonus. Finds the player leading each of the five
  * per-player stats (two floats and three shorts, strictly greater than the
@@ -1873,7 +1873,7 @@ void SetResultsWidgetText(s32 col, s32 row, char *text) {
 /**
  * @note Address: 0x8006F0D4
  * @note Size: 0x47C
- * @note Match: 96 (objcmp) 96 (rawdiff)
+ * @note Match: 94.24% (fuzzy) 96 (objcmp) 96 (rawdiff)
  *
  * Draws the results screen's own pieces, each by its phase and the context's
  * `flags` (bit 2: the banner; bit 8: the money counter and the award; bits 1
@@ -2016,7 +2016,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
 /**
  * @note Address: 0x8006EF64
  * @note Size: 0x170
- * @note Match: 14 (objcmp) 14 (rawdiff)
+ * @note Match: 94.13% (fuzzy) 14 (objcmp) 14 (rawdiff)
  *
  * The owner hook of the results screen's prompt popup (see
  * UpdateResultsPopupPhase), which takes over the popup's drawing (op 3): one

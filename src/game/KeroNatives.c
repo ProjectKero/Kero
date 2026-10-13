@@ -516,7 +516,7 @@ void OpCheckOwnerArrayElementFieldZero(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029D6C
  * @note Size: 0xF0
- * @note Match: 11 (objcmp) 11 (rawdiff)
+ * @note Match: 95.58% (fuzzy) 11 (objcmp) 11 (rawdiff)
  *
  * Opens a choice popup with one item per string of the script resource
  * stack[-1] (a count, then the entries), item stack[-2] flagged 8, at x 0xC0
@@ -554,7 +554,7 @@ void OpBuildCenteredResolvedArrayDisplayObject(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x80029BA0
  * @note Size: 0x1CC
- * @note Match: 56 (objcmp) 56 (rawdiff)
+ * @note Match: 97.51% (fuzzy) 56 (objcmp) 56 (rawdiff)
  *
  * Shows a formatted message in the event message widget. stack[0] is the
  * argument count n: the format string is the script resource stack[-n], and
@@ -1867,7 +1867,7 @@ void OpSetSceneLightEnabled(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002881C
  * @note Size: 0x238
- * @note Match: 109 (objcmp) 109 (rawdiff)
+ * @note Match: 96.97% (fuzzy) 109 (objcmp) 109 (rawdiff)
  *
  * Adds a scene light built from the script's light resource `stack[-1]`: its
  * type, three RGB colors (made u8 with alpha 0), then the type's own
@@ -3742,7 +3742,7 @@ void OpAssignResultsPlaceBanners(KeroFiber *unused, void *ctx) {
 /**
  * @note Address: 0x80026864
  * @note Size: 0x1A8
- * @note Match: 94 (objcmp) 94 (rawdiff)
+ * @note Match: 94.76% (fuzzy) 94 (objcmp) 94 (rawdiff)
  *
  * Loads the LevelTransitionScript resource stack[-1] into
  * g_levelTransitionParams (exit reason, course, player count and each player's

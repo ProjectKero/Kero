@@ -798,7 +798,7 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
 /**
  * @note Address: 0x8005E0DC
  * @note Size: 0x164
- * @note Match: 40 (objcmp) 40 (rawdiff)
+ * @note Match: 99.05% (fuzzy) 40 (objcmp) 40 (rawdiff)
  *
  * The Picwick screen's backdrop: three texture sheets drawn one after the
  * other. The first sheet (render slot 4) gets the two header quads and the

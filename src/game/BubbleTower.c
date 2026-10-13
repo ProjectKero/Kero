@@ -475,7 +475,7 @@ s32 StepBubbleTowerSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *ex
 /**
  * @note Address: 0x80067A94
  * @note Size: 0x524
- * @note Match: 103 (objcmp) 103 (rawdiff)
+ * @note Match: 97.57% (fuzzy) 103 (objcmp) 103 (rawdiff)
  *
  * Tick callback of a code 0x22 actor, the orbit ring (see OrbitRing.h). First
  * it hits the six bubbles against the level player when the player is above
@@ -623,7 +623,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
- * @note Match: 204 (objcmp) 204 (rawdiff)
+ * @note Match: 87.35% (fuzzy) 204 (objcmp) 204 (rawdiff)
  *
  * Hit handler of the actors that make up an orbit ring (code 0x24, see
  * BubbleTowerExtraData.h): `target` is the hub, a ring member or the top

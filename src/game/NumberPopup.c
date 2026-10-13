@@ -336,7 +336,7 @@ s32 TickNumberPopup(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80052168
  * @note Size: 0x630
- * @note Match: 342 (objcmp) 342 (rawdiff)
+ * @note Match: 96.03% (fuzzy) 342 (objcmp) 342 (rawdiff)
  *
  * The depth-sorted draw QueueCallbackNodeDraw queues for a number popup:
  * a quad per glyph, facing the camera at the parent node's position (scaled

@@ -24,7 +24,7 @@
 /**
  * @note Address: 0x8002F628
  * @note Size: 0x2B0
- * @note Match: 132 (objcmp) 132 (rawdiff)
+ * @note Match: 93.83% (fuzzy) 132 (objcmp) 132 (rawdiff)
  *
  * Allocates a motion node under `ctx` (a frame-sequence node, MOTION_KIND_FRAMES) that
  * animates `ctx`'s shape. For a type 0xC (ACTOR_TYPE_ANIM_BLEND) actor, `ctx`'s extra data starts with an

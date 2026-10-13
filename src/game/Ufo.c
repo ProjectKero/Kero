@@ -544,7 +544,7 @@ void SetUfoFrontEffect(Actor *actor, s32 value) {
 /**
  * @note Address: 0x800788B4
  * @note Size: 0x38C
- * @note Match: 108 (objcmp) 108 (rawdiff)
+ * @note Match: 94.60% (fuzzy) 108 (objcmp) 108 (rawdiff)
  *
  * Tick callback of a code 0x3D actor, a coloured glow round the child (+0x30)
  * of the actor it follows. It is drawn at a fixed scale (1.5 by 1.0 by 1.5, the
@@ -656,7 +656,7 @@ BOOL RefreshDrawItemListField0x18(Actor *a, void *item) {
 /**
  * @note Address: 0x800786C8
  * @note Size: 0x16C
- * @note Match: 7 (objcmp) 7 (rawdiff)
+ * @note Match: 97.66% (fuzzy) 7 (objcmp) 7 (rawdiff)
  *
  * Draw callback of a node whose extra data holds two spin angles (+0x1C,
  * +0x20) and a draw counter (+0x25, cleared here). Sets the node's scale and

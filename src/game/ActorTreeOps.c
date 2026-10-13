@@ -60,7 +60,7 @@ typedef struct {
 /**
  * @note Address: 0x800B1E40
  * @note Size: 0x218
- * @note Match: 25 (objcmp) 25 (rawdiff)
+ * @note Match: 98.51% (fuzzy) 25 (objcmp) 25 (rawdiff)
  *
  * Allocates a render-slot actor identified by `key`. Fast path:
  * LookupRenderSlotKeyRecordFast(mgr->0x60, key, &vecA, &vecB) looks up a live entry; if
@@ -256,7 +256,7 @@ void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
 /**
  * @note Address: 0x800B1C58
  * @note Size: 0x130
- * @note Match: 21 (objcmp) 21 (rawdiff)
+ * @note Match: 96.05% (fuzzy) 21 (objcmp) 21 (rawdiff)
  *
  * The shared pool-node release hook: registered via
  * InitScene's `SetPoolNodeReleaseHook((PoolNodeReleaseFunc) PoolNodeReleaseHook)`,

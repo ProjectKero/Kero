@@ -144,7 +144,7 @@ void SetChompLaunch(void *actor, s32 a, s32 b, f32 c) {
 /**
  * @note Address: 0x8005A46C
  * @note Size: 0x7A4
- * @note Match: 434 (objcmp) 434 (rawdiff)
+ * @note Match: 98.73% (fuzzy) 434 (objcmp) 434 (rawdiff)
  *
  * Tick of Chomp (actor code 0x1E, InitChomp; Bottle Cap #27), a launcher with a state machine
  * over the phase logs. 0: after a rest of 1.0f seconds it takes hold

@@ -347,7 +347,7 @@ s32 GetStrokePlayGrade(s32 kind) {
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
- * @note Match: 201 (objcmp) 201 (rawdiff)
+ * @note Match: 96.28% (fuzzy) 201 (objcmp) 201 (rawdiff)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
  * sibling of LevelStateAttractMode's own InitLevelStateAttractMode
@@ -720,7 +720,7 @@ void ExitLevelStateStrokePlay(void) {
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 349 (objcmp) 349 (rawdiff)
+ * @note Match: 96.38% (fuzzy) 349 (objcmp) 349 (rawdiff)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
@@ -1069,7 +1069,7 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 418 (objcmp) 418 (rawdiff)
+ * @note Match: 97.92% (fuzzy) 418 (objcmp) 418 (rawdiff)
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -2085,7 +2085,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80091080
  * @note Size: 0x3E0
- * @note Match: 39 (objcmp) 39 (rawdiff)
+ * @note Match: 99.17% (fuzzy) 39 (objcmp) 39 (rawdiff)
  *
  * `g_strokePlayPhaseHandlers[4]`, stroke play's "advance to the next turn" phase: the twin
  * of AdvanceChampionTurn. It advances on any pad press, on the 0x800 flag
@@ -2151,7 +2151,7 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800907C0
  * @note Size: 0x8C0
- * @note Match: 93 (objcmp) 93 (rawdiff)
+ * @note Match: 98.33% (fuzzy) 93 (objcmp) 93 (rawdiff)
  *
  * Stroke play's per-frame aim input, called by SetupStrokePlayAimTurnState with the
  * player's pad (or a scripted pad record) and the scene view. The active

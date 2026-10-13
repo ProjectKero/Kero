@@ -91,7 +91,7 @@ s32 UpdateEmitterParticles(ParticleEmitter *emitter, f32 dt) {
 /**
  * @note Address: 0x80039784
  * @note Size: 0x430
- * @note Match: 37 (objcmp) 37 (rawdiff)
+ * @note Match: 99.21% (fuzzy) 37 (objcmp) 37 (rawdiff)
  *
  * The emitter callback of a delayed emitter: counts `delay` down by `dt` and,
  * while it is still above zero, does nothing. After that it steps its live
@@ -365,7 +365,7 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x80038DF8
  * @note Size: 0x3E4
- * @note Match: 104 (objcmp) 104 (rawdiff)
+ * @note Match: 98.86% (fuzzy) 104 (objcmp) 104 (rawdiff)
  *
  * Steps every live particle of a QuadParticleTask by `dt` seconds (AllocTask
  * is given it as userData, and the emitter calls it first). A particle ages
@@ -623,7 +623,7 @@ s32 UpdateQuadParticleEmitter(void *arg0, f32 dt) {
 /**
  * @note Address: 0x8003851C
  * @note Size: 0x3F4
- * @note Match: 14 (objcmp) 14 (rawdiff)
+ * @note Match: 99.78% (fuzzy) 14 (objcmp) 14 (rawdiff)
  *
  * Draw callback of a QuadParticleTask: every live particle is a quad facing
  * the camera, `size` either side of its position (turned by `angle` when that
@@ -750,7 +750,7 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
 /**
  * @note Address: 0x80038044
  * @note Size: 0x4D8
- * @note Match: 309 (objcmp) 309 (rawdiff)
+ * @note Match: 96.74% (fuzzy) 309 (objcmp) 309 (rawdiff)
  *
  * An emitter tick for a ParticleTask (the callback AllocTask gets, no tick of
  * its own to run first): steps the particles (StepParticleTask), then starts

@@ -13,7 +13,7 @@
 /**
  * @note Address: 0x80099744
  * @note Size: 0x134
- * @note Match: 6 (objcmp) 6 (rawdiff)
+ * @note Match: 99.62% (fuzzy) 6 (objcmp) 6 (rawdiff)
  *
  * IsInLocalRadius's box sibling: whether `target`, taken into the local space of
  * `node` and made relative to `center`, lies in the box minX <= x < maxX and

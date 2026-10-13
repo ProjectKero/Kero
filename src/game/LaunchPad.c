@@ -295,7 +295,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
 /**
  * @note Address: 0x8008DF74
  * @note Size: 0x40C
- * @note Match: 69 (objcmp) 69 (rawdiff)
+ * @note Match: 99.40% (fuzzy) 69 (objcmp) 69 (rawdiff)
  *
  * Per-frame update of a Launch Pad (code 0x3B), which takes the frog and
  * fires it. The state byte picks the step. 0 waits for the player

@@ -1042,7 +1042,7 @@ TexturedRect g_saveCrawlRects[13] = {
 /**
  * @note Address: 0x8009F668
  * @note Size: 0x2E8
- * @note Match: 11 (objcmp) 11 (rawdiff)
+ * @note Match: 99.60% (fuzzy) 11 (objcmp) 11 (rawdiff)
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real `init` handler - see
  * game/GameStates.c's own dispatch table. Allocates the state's own

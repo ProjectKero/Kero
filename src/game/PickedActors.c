@@ -503,7 +503,7 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80085AD4
  * @note Size: 0x2B0
- * @note Match: 30 (objcmp) 30 (rawdiff)
+ * @note Match: 99.61% (fuzzy) 30 (objcmp) 30 (rawdiff)
  *
  * The spiderweb's hit handler: a frog that lands within the web's reach
  * sinks into the nearest ring point, which starts the web pressing. The web
@@ -611,7 +611,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
- * @note Match: 156 (objcmp) 156 (rawdiff)
+ * @note Match: 91.73% (fuzzy) 156 (objcmp) 156 (rawdiff)
  *
  * Real
  * signature confirmed via both real argument registers (r3=texId, f1=
@@ -806,7 +806,7 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
 /**
  * @note Address: 0x800851E0
  * @note Size: 0x2D0
- * @note Match: 43 (objcmp) 43 (rawdiff)
+ * @note Match: 98.66% (fuzzy) 43 (objcmp) 43 (rawdiff)
  *
  * Presses the spiderweb's ring point `spoke` down to `depth` and drags the
  * rest of the ring's points with it, each by the share of `depth` that its

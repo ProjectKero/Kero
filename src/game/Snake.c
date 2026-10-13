@@ -171,7 +171,7 @@ void SetSnakeLaunch(Actor *actor, f32 a, f32 b) {
 /**
  * @note Address: 0x8004BEE4
  * @note Size: 0x398
- * @note Match: 114 (objcmp) 114 (rawdiff)
+ * @note Match: 97.69% (fuzzy) 114 (objcmp) 114 (rawdiff)
  *
  * The Snake (sub-state 17) pops up out of the terrain, throwing up a grass
  * burst (ACTOR_CODE_GRASS_BURST):
@@ -252,7 +252,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
 /**
  * @note Address: 0x8004B898
  * @note Size: 0x64C
- * @note Match: 114 (objcmp) 114 (rawdiff)
+ * @note Match: 97.03% (fuzzy) 114 (objcmp) 114 (rawdiff)
  *
  * Sub-state 12 of ACTOR_CODE_SNAKE, waiting for the level to be clear of its
  * player (otherwise back to sub-state 0): counts the state's timer down by
@@ -358,7 +358,7 @@ static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 242 (objcmp) 242 (rawdiff)
+ * @note Match: 98.01% (fuzzy) 242 (objcmp) 242 (rawdiff)
  *
  * Tick callback of the snake (actor code 0xC): it bites a frog that comes
  * near (sounds 0x170/0x171), holds it at its mouth while the player shakes the
@@ -722,7 +722,7 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8004A870
  * @note Size: 0x48C
- * @note Match: 285 (objcmp) 285 (rawdiff)
+ * @note Match: 98.51% (fuzzy) 285 (objcmp) 285 (rawdiff)
  *
  * Per-frame update of a grass burst: 64 blades thrown up from the ground as
  * the Snake pops out of it (the burst takes the Snake's extents, and each

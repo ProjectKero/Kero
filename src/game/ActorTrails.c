@@ -59,7 +59,7 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
 /**
  * @note Address: 0x80022B8C
  * @note Size: 0x130
- * @note Match: 74 (objcmp) 74 (rawdiff)
+ * @note Match: 87.34% (fuzzy) 74 (objcmp) 74 (rawdiff)
  *
  * The per-frame callback of render-slot nodes (type 4, entry 3 of the
  * table TickCollisionTreeSiblings dispatches through): the node's pose byte (subtype)

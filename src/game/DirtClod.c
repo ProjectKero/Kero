@@ -34,7 +34,7 @@
 /**
  * @note Address: 0x8008FA00
  * @note Size: 0x3F4
- * @note Match: 107 (objcmp) 107 (rawdiff)
+ * @note Match: 96.72% (fuzzy) 107 (objcmp) 107 (rawdiff)
  *
  * Tick of a Dirt Clod. State 0 waits for a level player and picks state 2 if
  * it is near, else 1. State 1 returns to 0 when the player is gone; when it
@@ -184,7 +184,7 @@ void AddPerpendicularXZ3C(void *a, void *b, void *out) {
 /**
  * @note Address: 0x8008F4C8
  * @note Size: 0x460
- * @note Match: 249 (objcmp) 249 (rawdiff)
+ * @note Match: 95.44% (fuzzy) 249 (objcmp) 249 (rawdiff)
  *
  * Draw callback of a ParticleTask whose particles are drawn as plain white
  * quads that face the camera: `size` either side of the particle's position,

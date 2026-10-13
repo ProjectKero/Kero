@@ -440,7 +440,7 @@ s32 TickSparkleFlash(void *a, f32 b) {
 /**
  * @note Address: 0x8004FC60
  * @note Size: 0x218
- * @note Match: 12 (objcmp) 12 (rawdiff)
+ * @note Match: 97.43% (fuzzy) 12 (objcmp) 12 (rawdiff)
  *
  * Draws a ring as a two-pass (both faces) triangle strip of 17 segments:
  * `a` picks the texture rectangle row of g_ringUvRows, `color` is the RGB
@@ -499,7 +499,7 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
 /**
  * @note Address: 0x8004FA60
  * @note Size: 0x200
- * @note Match: 108 (objcmp) 108 (rawdiff)
+ * @note Match: 93.01% (fuzzy) 108 (objcmp) 108 (rawdiff)
  *
  * The draw handler of a particle item that fades out over its last moments:
  * while the item's timer (+0x44) is positive, it takes the elapsed share of

@@ -130,7 +130,7 @@ s32 ClassifySlotHeight(Actor *ctx) {
 /**
  * @note Address: 0x80078114
  * @note Size: 0x4D0
- * @note Match: 293 (objcmp) 293 (rawdiff)
+ * @note Match: 98.53% (fuzzy) 293 (objcmp) 293 (rawdiff)
  *
  * Per-frame update of a Meteor Crater (code 0x2D). State 0 waits for the
  * level player, standing (frog state 6), to come within `radius` of `meteor`: event 0 runs,
@@ -352,7 +352,7 @@ static inline f32 *ExplosionVArr(ExplosionExtraData *e) {
 /**
  * @note Address: 0x80077B4C
  * @note Size: 0x370
- * @note Match: 29 (objcmp) 29 (rawdiff)
+ * @note Match: 99.66% (fuzzy) 29 (objcmp) 29 (rawdiff)
  *
  * Tick callback of a code 0x33 actor, an effect that swells, holds and fades
  * (the actor and its `linked` node). The state byte picks the stage. In 0 the

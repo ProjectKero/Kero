@@ -57,7 +57,7 @@ static inline s32 GetStrokePlayHudTextureId(void) {
 /**
  * @note Address: 0x80099170
  * @note Size: 0x5D4
- * @note Match: 34 (objcmp) 34 (rawdiff)
+ * @note Match: 99.75% (fuzzy) 34 (objcmp) 34 (rawdiff)
  *
  * The draw function of Stroke Play popup kind 0 (g_strokePlayPopupDrawFns):
  * like DrawPadTriggerPopup it lays the visible items out as rows `lineHeight`

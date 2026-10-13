@@ -204,7 +204,7 @@ void TickFrogTeleporterSpiral(Scene *scene, Actor *anchor, FrogTeleporterState *
 /**
  * @note Address: 0x80051824
  * @note Size: 0x368
- * @note Match: 121 (objcmp) 121 (rawdiff)
+ * @note Match: 98.90% (fuzzy) 121 (objcmp) 121 (rawdiff)
  *
  * The launch step of the teleporter: puts the frog on the teleporter (a little above it) and
  * flings it toward the target. The throw direction is the flat direction to
@@ -275,7 +275,7 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
 /**
  * @note Address: 0x800512D0
  * @note Size: 0x554
- * @note Match: 104 (objcmp) 104 (rawdiff)
+ * @note Match: 94.04% (fuzzy) 104 (objcmp) 104 (rawdiff)
  *
  * Per-frame update of a Frog Teleporter (ACTOR_CODE_FROG_TELEPORTER). Its
  * state (FrogTeleporterState.mode) runs: wait for the frog to land on it
@@ -750,7 +750,7 @@ void AddPerpendicularXZ(void *a, void *b, void *out) {
 /**
  * @note Address: 0x80050B00
  * @note Size: 0x45C
- * @note Match: 118 (objcmp) 118 (rawdiff)
+ * @note Match: 98.19% (fuzzy) 118 (objcmp) 118 (rawdiff)
  *
  * Draw callback of a ParticleTask whose particles are plain camera-facing quads
  * in their own color and no texture: `size` either side of the particle's

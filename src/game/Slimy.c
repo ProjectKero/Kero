@@ -602,7 +602,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
 /**
  * @note Address: 0x80035650
  * @note Size: 0xD58
- * @note Match: 89 (objcmp) 89 (rawdiff)
+ * @note Match: 99.88% (fuzzy) 89 (objcmp) 89 (rawdiff)
  *
  * Per-frame update of a Slimy (code 6) actor while its pause byte
  * (body.field01) is clear: a switch on its state (0-21). Most states count
@@ -1029,7 +1029,7 @@ void SetSlimyBounceSpeed(Actor *actor, f32 value) {
 /**
  * @note Address: 0x800343F8
  * @note Size: 0xFD4
- * @note Match: 452 (objcmp) 452 (rawdiff)
+ * @note Match: 96.57% (fuzzy) 452 (objcmp) 452 (rawdiff)
  *
  * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
  * primitive of a Slimy's (code 6) model, dented where the player stands on
@@ -1200,7 +1200,7 @@ s32 DrawDentedShapePrimitiveFlagged(Actor *node, void *item) {
 /**
  * @note Address: 0x80033380
  * @note Size: 0x1070
- * @note Match: 502 (objcmp) 502 (rawdiff)
+ * @note Match: 96.26% (fuzzy) 502 (objcmp) 502 (rawdiff)
  *
  * DrawDepthSortedDraws' handler for render kind 1: draws `item`, a
  * primitive of a Slimy's (code 6) model, bent toward the player who is

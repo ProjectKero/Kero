@@ -59,7 +59,7 @@ static inline u8 GetMusicStreamVolume(void) {
 /**
  * @note Address: 0x800CDEB8
  * @note Size: 0x238
- * @note Match: 84 (objcmp) 84 (rawdiff)
+ * @note Match: 90.08% (fuzzy) 84 (objcmp) 84 (rawdiff)
  *
  * Starts the sound system, called once at boot with (Z_Malloc,
  * Z_Free): initializes AR/ARQ/AI and MusyX, applies the console's
@@ -384,7 +384,7 @@ void PreloadMusicFile(s32 value) {
 /**
  * @note Address: 0x800CD9C0
  * @note Size: 0x68
- * @note Match: 15 (objcmp) 15 (rawdiff)
+ * @note Match: 95.19% (fuzzy) 15 (objcmp) 15 (rawdiff)
  *
  * Address-contiguous with RequestMusicStreamStart (0x800CDA2C) - sets a new music-stream volume-ramp target. Converts
  * `durationMs` to a frame count at 30 fps (`durationMs * 30 / 1000`);

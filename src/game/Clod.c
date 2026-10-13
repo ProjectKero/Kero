@@ -101,7 +101,7 @@ void SetActorExtraDataByteField0x25(Actor *actor, s32 value) {
 /**
  * @note Address: 0x80062E58
  * @note Size: 0x2BC
- * @note Match: 139 (objcmp) 139 (rawdiff)
+ * @note Match: 98.02% (fuzzy) 139 (objcmp) 139 (rawdiff)
  *
  * State 0 of a Clod: waits for the level player to come to rest within a unit (on the ground plane) of either end
  * of the trigger while the player stands (state 6, not hurt). Within one unit

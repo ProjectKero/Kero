@@ -436,7 +436,7 @@ s32 SegmentHitsLeafFaces(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *pt
 /**
  * @note Address: 0x800CA310
  * @note Size: 0xBD0
- * @note Match: 158 (objcmp) 158 (rawdiff)
+ * @note Match: 97.86% (fuzzy) 158 (objcmp) 158 (rawdiff)
  *
  * Returns the first face of `leaf` (triangles, then quads) that the
  * segment from `ptA` along `delta` crosses from the front, storing the
@@ -608,7 +608,7 @@ void CollectGroundProbeLeavesInBox(OctreeNode *node, Vec *box, OctreeNode **list
 /**
  * @note Address: 0x800C99F0
  * @note Size: 0x544
- * @note Match: 53 (objcmp) 53 (rawdiff)
+ * @note Match: 99.04% (fuzzy) 53 (objcmp) 53 (rawdiff)
  *
  * Returns the face of `leaf` (triangles, then quads) nearest to `point`
  * whose plane distance beats |*outDist| and whose projection of `point`
@@ -952,7 +952,7 @@ void CullOctreeMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Indexe
 /**
  * @note Address: 0x800C7A3C
  * @note Size: 0xC0
- * @note Match: 4 (objcmp) 4 (rawdiff)
+ * @note Match: 95.50% (fuzzy) 4 (objcmp) 4 (rawdiff)
  *
  * Moves a sphere of `radius` from `pos` by `move` through the octree below
  * `root`. If it ends up penetrating any faces, stores the summed push out
@@ -979,7 +979,7 @@ BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32
 /**
  * @note Address: 0x800C74C8
  * @note Size: 0x574
- * @note Match: 187 (objcmp) 187 (rawdiff)
+ * @note Match: 91.59% (fuzzy) 187 (objcmp) 187 (rawdiff)
  *
  * For every face of leaf `node` the query's sphere moves toward and ends
  * up penetrating (its end point within `radius` of the face's plane, and

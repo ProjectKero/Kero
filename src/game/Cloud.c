@@ -130,7 +130,7 @@ void ResumeCloud(Actor *actor) {
 /**
  * @note Address: 0x800432E4
  * @note Size: 0x5A0
- * @note Match: 226 (objcmp) 226 (rawdiff)
+ * @note Match: 92.92% (fuzzy) 226 (objcmp) 226 (rawdiff)
  *
  * Tick callback of a Cloud (actor code 9, Bottle Cap #36), which takes the level player and
  * sends it along a track. While `busy` is set nothing runs. Phase 0 waits for
@@ -268,7 +268,7 @@ s32 HitCloud(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x800431C0
  * @note Size: 0xF8
- * @note Match: 11 (objcmp) 11 (rawdiff)
+ * @note Match: 95.07% (fuzzy) 11 (objcmp) 11 (rawdiff)
  *
  * One step of a flickering texture animation on the record `rec`, whose
  * animation state sits at rec+0x2C: a countdown (+0x14) to the next texture
@@ -383,7 +383,7 @@ Actor *SpawnUnused0FWithTextures(Actor *owner, s32 *handles) {
 /**
  * @note Address: 0x80042B18
  * @note Size: 0x404
- * @note Match: 18 (objcmp) 18 (rawdiff)
+ * @note Match: 99.44% (fuzzy) 18 (objcmp) 18 (rawdiff)
  *
  * Draw callback of a code 0xF actor of kind 2 (the one with `curve`): a
  * hanging strip of 17 steps, unlit and drawn without depth writes. Each step

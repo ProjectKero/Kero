@@ -56,7 +56,7 @@ void SetSceneViewDepthRange(f32 nearZ, f32 farZ, SceneView *view, u32 zMin, u32 
 /**
  * @note Address: 0x8012D2B4
  * @note Size: 0x1D8
- * @note Match: 46 (objcmp) 46 (rawdiff)
+ * @note Match: 98.31% (fuzzy) 46 (objcmp) 46 (rawdiff)
  *
  * Rebuilds `view`'s projection: the six camera-space frustum planes (the
  * top/bottom pair from half of fovY, the left/right pair from the matching

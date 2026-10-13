@@ -184,7 +184,7 @@ static inline PlayerState *GetActivePlayerState(void) {
 /**
  * @note Address: 0x8006D70C
  * @note Size: 0x4F4
- * @note Match: 230 (objcmp) 230 (rawdiff)
+ * @note Match: 99.37% (fuzzy) 230 (objcmp) 230 (rawdiff)
  *
  * Sets the throw-result board `sub` (ctx+0x808) to its resting layout: the
  * screen positions, scales and fades of its widgets in pairs of a current
@@ -967,7 +967,7 @@ void DrawSplitFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
 /**
  * @note Address: 0x8006C144
  * @note Size: 0x3AC
- * @note Match: 73 (objcmp) 73 (rawdiff)
+ * @note Match: 98.43% (fuzzy) 73 (objcmp) 73 (rawdiff)
  *
  * A byte-identical copy of DrawWindowFrame; the other table entry.
  */
@@ -1016,7 +1016,7 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
 /**
  * @note Address: 0x8006BD98
  * @note Size: 0x3AC
- * @note Match: 73 (objcmp) 73 (rawdiff)
+ * @note Match: 98.43% (fuzzy) 73 (objcmp) 73 (rawdiff)
  *
  * Draws a window's frame at `pos` ((pos[0], pos[4]) is its top left): the nine
  * pieces of g_windowFrameRects (corners, edges and the fill) and, when the window's
@@ -1115,7 +1115,7 @@ void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 72 (objcmp) 72 (rawdiff)
+ * @note Match: 99.50% (fuzzy) 72 (objcmp) 72 (rawdiff)
  *
  * The throw-result board, drawn by UpdateLevelStateAttractMode while the
  * active player's sub-state is 7 (while UpdateSuddenDeathThrowResult takes

@@ -24,7 +24,7 @@
 /**
  * @note Address: 0x800A150C
  * @note Size: 0x36C
- * @note Match: 106 (objcmp) 106 (rawdiff)
+ * @note Match: 96.85% (fuzzy) 106 (objcmp) 106 (rawdiff)
  *
  * Loads the course data at `path` into `scene` (called by LoadStateScene).
  * Frees the tables of a previously loaded course, clears

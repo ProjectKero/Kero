@@ -1468,7 +1468,7 @@ void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
 /**
  * @note Address: 0x801328AC
  * @note Size: 0x76C
- * @note Match: 47 (objcmp) 47 (rawdiff)
+ * @note Match: 99.40% (fuzzy) 47 (objcmp) 47 (rawdiff)
  *
  * A generic "configure one TEV stage's slot option" dispatcher - `code`
  * (0-0x1E, dispatched via a real compiler-emitted jump table, confirmed
@@ -2388,7 +2388,7 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
 /**
  * @note Address: 0x80130930
  * @note Size: 0xB5C
- * @note Match: 7 (objcmp) 7 (rawdiff)
+ * @note Match: 99.97% (fuzzy) 7 (objcmp) 7 (rawdiff)
  *
  * Configures the lighting channels, TEV stages, texture maps and blend state
  * for a draw-item list; called from SetDrawItemList and BindTextTexture when
@@ -2817,7 +2817,7 @@ void ClearVtxDesc(s32 fmt) {
 /**
  * @note Address: 0x8012F734
  * @note Size: 0xD58 (real ~975-instruction function)
- * @note Match: 32 (objcmp) 32 (rawdiff)
+ * @note Match: 99.84% (fuzzy) 32 (objcmp) 32 (rawdiff)
  *
  * The real "apply every pending GX state change" pass - called right
  * before actual draw calls throughout the message/UI rendering path.

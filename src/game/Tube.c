@@ -126,7 +126,7 @@ void SetPathRadiusSpeedPull(Actor *actor, f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x80086D90
  * @note Size: 0x6FC
- * @note Match: 240 (objcmp) 240 (rawdiff)
+ * @note Match: 96.78% (fuzzy) 240 (objcmp) 240 (rawdiff)
  *
  * One step of the player riding `path` (TickTube): the rider's place on
  * the path (`position`) is carried along the stretch it is on at `speed` and
@@ -262,7 +262,7 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
 /**
  * @note Address: 0x80086A24
  * @note Size: 0x36C
- * @note Match: 23 (objcmp) 23 (rawdiff)
+ * @note Match: 99.50% (fuzzy) 23 (objcmp) 23 (rawdiff)
  *
  * The tick of ACTOR_CODE_TUBE, a path (the stretches BuildShapePathExtraData
  * made from its shape) the player can ride. While nobody is on it

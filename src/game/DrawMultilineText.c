@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800A5F68
  * @note Size: 0x140
- * @note Match: 47 (objcmp) 47 (rawdiff)
+ * @note Match: 96.06% (fuzzy) 47 (objcmp) 47 (rawdiff)
  *
  * Draws `text` starting at (`x`, `y` - 4), one DrawTextLine call per
  * segment between line-break characters. Each `\n` (when `breakFlags`

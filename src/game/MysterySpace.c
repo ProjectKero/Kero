@@ -93,7 +93,7 @@ static inline void RestoreSavedTransform(Actor *node) {
 /**
  * @note Address: 0x8007CD00
  * @note Size: 0x5A0
- * @note Match: 48 (objcmp) 48 (rawdiff)
+ * @note Match: 99.42% (fuzzy) 48 (objcmp) 48 (rawdiff)
  *
  * Tick of a Mystery Space (actor code 0x31, the red ? balloon; InitMysterySpace).
  * 0: armed and the level's player (a kind-6 carriable the level lets act)

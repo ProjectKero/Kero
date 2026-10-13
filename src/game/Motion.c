@@ -279,7 +279,7 @@ void InitScrollMotion(Actor *node, f32 speedU, f32 speedV) {
 /**
  * @note Address: 0x80031FD0
  * @note Size: 0x178
- * @note Match: 31 (objcmp) 31 (rawdiff)
+ * @note Match: 97.74% (fuzzy) 31 (objcmp) 31 (rawdiff)
  *
  * Kind 15 of UpdateMotionNode: scrolls the texture coordinates of a shape.
  * Each step shifts every (u, v) pair of the shape's first primitive by the
@@ -470,7 +470,7 @@ void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
 /**
  * @note Address: 0x80031980
  * @note Size: 0x1A4
- * @note Match: 11 (objcmp) 11 (rawdiff)
+ * @note Match: 99.52% (fuzzy) 11 (objcmp) 11 (rawdiff)
  *
  * Shifts the texture coordinates of every shape under the target of the
  * scroll motion held by `motionNode` (the same children UpdateTreeScrollMotion
@@ -529,7 +529,7 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 918 (objcmp) 918 (rawdiff)
+ * @note Match: 93.42% (fuzzy) 918 (objcmp) 918 (rawdiff)
  *
  * How fast a texture-scrolling surface carries a point: `link` is the scroll
  * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
@@ -703,7 +703,7 @@ void InitUvRotateMotion(MotionNodeState *state, Actor *node, s32 entry, f32 degr
 /**
  * @note Address: 0x8002F8D8
  * @note Size: 0x108C
- * @note Match: 90 (objcmp) 90 (rawdiff)
+ * @note Match: 99.47% (fuzzy) 90 (objcmp) 90 (rawdiff)
  *
  * The per-frame callback of scripted-motion nodes (type 8, entry 7 of
  * the table TickCollisionTreeSiblings dispatches through): the state's kind picks the

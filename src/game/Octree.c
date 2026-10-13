@@ -92,7 +92,7 @@ OctreeRoot *AllocOctreeRoot(void) {
 /**
  * @note Address: 0x800AA6A8
  * @note Size: 0x124
- * @note Match: 8 (objcmp) 8 (rawdiff)
+ * @note Match: 99.45% (fuzzy) 8 (objcmp) 8 (rawdiff)
  *
  * Frees a mesh octree root (a type 7 scene node's extra data) with every
  * pool it owns, including the decals' vertex arrays. The root is cleared
@@ -370,7 +370,7 @@ void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
 /**
  * @note Address: 0x800A9E1C
  * @note Size: 0x614
- * @note Match: 338 (objcmp) 338 (rawdiff)
+ * @note Match: 96.81% (fuzzy) 338 (objcmp) 338 (rawdiff)
  *
  * Adds the mesh of `node`'s shape to the one `root` gathers for
  * BuildOctree, creating the build pools on first use. Each primitive's
@@ -718,7 +718,7 @@ void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 /**
  * @note Address: 0x800A8E64
  * @note Size: 0x658
- * @note Match: 162 (objcmp) 162 (rawdiff)
+ * @note Match: 97.43% (fuzzy) 162 (objcmp) 162 (rawdiff)
  *
  * Builds the collision level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads whose vertices are in `vertices`. A node
@@ -879,7 +879,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 /**
  * @note Address: 0x800A8390
  * @note Size: 0xAD4
- * @note Match: 250 (objcmp) 250 (rawdiff)
+ * @note Match: 98.51% (fuzzy) 250 (objcmp) 250 (rawdiff)
  *
  * Tries to make `node` a render node over the given faces: its vertex pool
  * is the build vertices they use (in the root's vertexPool, remapped to
@@ -995,7 +995,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
 /**
  * @note Address: 0x800A7CF8
  * @note Size: 0x698
- * @note Match: 154 (objcmp) 154 (rawdiff)
+ * @note Match: 97.89% (fuzzy) 154 (objcmp) 154 (rawdiff)
  *
  * Builds the render level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads. A node (other than the root) with fewer
@@ -1161,7 +1161,7 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
 /**
  * @note Address: 0x800A7970
  * @note Size: 0x388
- * @note Match: 77 (objcmp) 77 (rawdiff)
+ * @note Match: 97.72% (fuzzy) 77 (objcmp) 77 (rawdiff)
  *
  * Draws the static scene mesh under `root`: collects the render nodes in
  * view, then for each draw slot any of them uses binds the slot's texture,
@@ -1261,7 +1261,7 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
 /**
  * @note Address: 0x800A76FC
  * @note Size: 0x274
- * @note Match: 9 (objcmp) 9 (rawdiff)
+ * @note Match: 99.59% (fuzzy) 9 (objcmp) 9 (rawdiff)
  *
  * Tests `node`'s box against the view's six planes. Fully inside: collects
  * every leaf below it. Partly inside: a leaf is collected directly, a branch

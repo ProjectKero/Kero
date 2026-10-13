@@ -17,7 +17,7 @@ ExtraDrawFn g_extraDrawFns[2] = {(ExtraDrawFn) DrawShapePrimitiveIndexed, (Extra
 /**
  * @note Address: 0x800AAFC0
  * @note Size: 0x258
- * @note Match: 19 (objcmp) 19 (rawdiff)
+ * @note Match: 97.97% (fuzzy) 19 (objcmp) 19 (rawdiff)
  *
  * Sends the primitive's `triangleCount` triangles: positions and normals
  * are indexed from `vertices` (0x14 bytes each) by one shared u16 per
@@ -272,7 +272,7 @@ void DrawShapePrimitiveFlagged(Actor *node, void *item) {
 /**
  * @note Address: 0x800AA834
  * @note Size: 0x2E4
- * @note Match: 13 (objcmp) 13 (rawdiff)
+ * @note Match: 99.59% (fuzzy) 13 (objcmp) 13 (rawdiff)
  *
  * Draws a shape primitive whose positions, normals and colors come from
  * `vertices` (a blended or skinned copy laid out like the primitive's own

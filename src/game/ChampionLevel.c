@@ -617,7 +617,7 @@ static inline void UpdateLevelPadTriggerPopups(LevelData *level) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 48 (objcmp) 48 (rawdiff)
+ * @note Match: 99.87% (fuzzy) 48 (objcmp) 48 (rawdiff)
  *
  * Champion mode's game-state update. For each elapsed frame it refreshes
  * the four pads (pad 0 reuses the frame's g_padStatus on the first
@@ -905,7 +905,7 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 382 (objcmp) 382 (rawdiff)
+ * @note Match: 97.34% (fuzzy) 382 (objcmp) 382 (rawdiff)
  *
  * Champion state 0, the start of a turn. On its first frame (phaseStep 0)
  * it frees the snapshot ring and, once every player has finished, moves on
@@ -1364,7 +1364,7 @@ void OnLevelPadTick(PadSlot *pad) {
 /**
  * @note Address: 0x8000AC44
  * @note Size: 0xA34
- * @note Match: 36 (objcmp) 36 (rawdiff)
+ * @note Match: 99.89% (fuzzy) 36 (objcmp) 36 (rawdiff)
  *
  * `g_championStateHandlers`'s own state 1 - Champion mode's real "AIM" phase:
  * the state that resets the throw-power meter and lets the active
@@ -2184,7 +2184,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80009664
  * @note Size: 0x8C0
- * @note Match: 84 (objcmp) 84 (rawdiff)
+ * @note Match: 99.24% (fuzzy) 84 (objcmp) 84 (rawdiff)
  *
  * Champion mode's per-frame aim input, called by UpdateChampionAimPhase
  * with the player's pad and the scene view. The active
@@ -2479,7 +2479,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
 /**
  * @note Address: 0x8000942C
  * @note Size: 0x238
- * @note Match: 24 (objcmp) 24 (rawdiff)
+ * @note Match: 98.77% (fuzzy) 24 (objcmp) 24 (rawdiff)
  *
  * Aims the actor of the level's current player along the sweep's heading: it
  * becomes its third basis row, the first is that crossed with the second and
@@ -2619,7 +2619,7 @@ void AimPlayerAtTarget(LevelData *level, s32 playerIndex) {
 /**
  * @note Address: 0x80008E08
  * @note Size: 0x1A4
- * @note Match: 27 (objcmp) 27 (rawdiff)
+ * @note Match: 98.49% (fuzzy) 27 (objcmp) 27 (rawdiff)
  *
  * The callback of the popup kind used by the Champion dialog and the world
  * hub pause menu (InitPadTriggerPopupRecord with kind 0x10). Op 2 (update)
@@ -4187,7 +4187,7 @@ void IncrementStickyErrorCounter(void) {
 /**
  * @note Address: 0x800065CC
  * @note Size: 0x284
- * @note Match: 58 (objcmp) 58 (rawdiff)
+ * @note Match: 97.81% (fuzzy) 58 (objcmp) 58 (rawdiff)
  *
  * Points the active player's aim at `target`: the point is kept as
  * `aimPoint` and the flat unit direction to it from `aimFrom` as `aimDir`,

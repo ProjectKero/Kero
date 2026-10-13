@@ -315,7 +315,7 @@ static inline s32 PrevPadSlotCandidate(s32 padSlot) {
 /**
  * @note Address: 0x800C4E48
  * @note Size: 0xBE4
- * @note Match: 468 (objcmp) 468 (rawdiff)
+ * @note Match: 96.51% (fuzzy) 468 (objcmp) 468 (rawdiff)
  *
  * GAME_STATE_VS_ARENA (20)'s init handler. Allocates and zeroes the
  * VsArenaSetupState (g_vsArenaSetupState), then:
@@ -631,7 +631,7 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
 /**
  * @note Address: 0x800C3E7C
  * @note Size: 0xA94
- * @note Match: 110 (objcmp) 110 (rawdiff)
+ * @note Match: 98.56% (fuzzy) 110 (objcmp) 110 (rawdiff)
  *
  * Draws the GET READY item shop for one player (UpdateVsArenaSetupState's
  * states 6-9), faded by that player's tab glow (tabGlow[4 + playerIndex]).
@@ -843,7 +843,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 /**
  * @note Address: 0x800C3A08
  * @note Size: 0x474
- * @note Match: 16 (objcmp) 16 (rawdiff)
+ * @note Match: 99.74% (fuzzy) 16 (objcmp) 16 (rawdiff)
  *
  * Draws the SELECT A CHARACTER AND FROG tab of the VS arena setup (tab 3),
  * faded by that tab's glow. The x of each slot comes from g_vsPickSlotX's
@@ -944,7 +944,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3668
  * @note Size: 0x3A0
- * @note Match: 17 (objcmp) 17 (rawdiff)
+ * @note Match: 99.96% (fuzzy) 17 (objcmp) 17 (rawdiff)
  *
  * Draws the player slots of the VS arena setup (tab 2), faded by that tab's
  * glow. The x of each slot comes from g_vsJoinSlotX's row for how many
@@ -1035,7 +1035,7 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C3314
  * @note Size: 0x354
- * @note Match: 51 (objcmp) 51 (rawdiff)
+ * @note Match: 98.66% (fuzzy) 51 (objcmp) 51 (rawdiff)
  *
  * Draws the player rows of the VS arena setup (tab 1), faded by that
  * tab's glow: the header, then for each of the four rows its label and a
@@ -1279,7 +1279,7 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 198 (objcmp) 198 (rawdiff)
+ * @note Match: 99.83% (fuzzy) 198 (objcmp) 198 (rawdiff)
  *
  * GAME_STATE_VS_ARENA's update, run by UpdateVsArenaState for each frame to
  * catch up: VS Mode's per-hole setup, reached from the hole preview
@@ -2155,7 +2155,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
 /**
  * @note Address: 0x800C07FC
  * @note Size: 0x1D0
- * @note Match: 8 (objcmp) 8 (rawdiff)
+ * @note Match: 95.26% (fuzzy) 8 (objcmp) 8 (rawdiff)
  *
  * GAME_STATE_VS_ARENA (20)'s real `update` handler - see game/
  * GameStates.c's own dispatch-table entry. Forwards (state,

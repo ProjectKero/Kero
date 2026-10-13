@@ -224,7 +224,7 @@ void EatFly(Actor *ctx) {
 /**
  * @note Address: 0x8004D530
  * @note Size: 0x3D8
- * @note Match: 99 (objcmp) 99 (rawdiff)
+ * @note Match: 98.05% (fuzzy) 99 (objcmp) 99 (rawdiff)
  *
  * Tick callback of a fly (actor code 3). Its clock runs on and, until the
  * frog jumps for it, it hovers: the wing-beat frame comes from the clock, its
@@ -332,7 +332,7 @@ void ReleaseFly(void *ctx) {
 /**
  * @note Address: 0x8004D2A0
  * @note Size: 0x218
- * @note Match: 6 (objcmp) 6 (rawdiff)
+ * @note Match: 98.32% (fuzzy) 6 (objcmp) 6 (rawdiff)
  *
  * Draw callback of a fly: a camera-facing sprite at the fly's position. Binds
  * the texture of `item` and draws one textured quad through indexed vertices

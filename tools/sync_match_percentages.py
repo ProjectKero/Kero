@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Whole-project sync of every `@note Match:` doc-comment line to the
-function's real byte-level match status.
-
-Two metrics, measured against the retail .o:
+"""Whole-project sync of every `@note Match:` doc-comment line.
+Three metrics, in the order they appear:
+  - fuzzy: per-function fuzzy_match_percent from report.json (instruction-level,
+    register-renumbered match; cheap triage signal, not a headline number)
   - objcmp: per-function byte differences (code + relocation) from
     `elfutil.py objcmp` on the unit's retail vs source .o files.
   - rawdiff: per-function "real difference" count from
@@ -10,13 +10,9 @@ Two metrics, measured against the retail .o:
 
 Line format after sync:
   - Perfect match:   `@note Match: 100%`
-  - Partial match:   `@note Match: N (objcmp) M (rawdiff)`
+  - Partial match:   `@note Match: 95.67% (fuzzy) 142 (objcmp) 128 (rawdiff)`
 
-where N is the objcmp byte-diff count and M is the rawdiff count.
-For most functions N == M (objcmp code+reloc == rawdiff real), but
-they can differ when objcmp and rawdiff classify a byte differently.
-
-The old `(fuzzy)` format is migrated on first run: any line that is
+The old `(fuzzy)`-only format is migrated on first run: any line that is
 not yet in the new format is rewritten.  `(instrs)`-tagged lines and
 free-text remarks are left alone (different metric, per
 kero-verification-discipline).
@@ -38,6 +34,7 @@ After --apply, `git diff` shows exactly which claims moved.
 """
 import argparse
 import glob
+import json
 import os
 import re
 import subprocess
@@ -52,11 +49,16 @@ CLAIM_RE = re.compile(
     re.S,
 )
 
-# New-format claim: "100%" or "N (objcmp) M (rawdiff)"
+# New-format claim: "100%" or "N% (fuzzy) M (objcmp) K (rawdiff)"
 NEW_FMT_RE = re.compile(
     r'(?P<pct>100%)'
-    r'|(?P<oc>\d+) \(objcmp\) (?P<rd>\d+) \(rawdiff\)'
+    r'|(?P<fz>[\d.]+%) \(fuzzy\) (?P<oc>\d+) \(objcmp\) (?P<rd>\d+) \(rawdiff\)'
+    r'|(?P<oc2>\d+) \(objcmp\) (?P<rd2>\d+) \(rawdiff\)'
 )
+
+# Old-format claims (for migration)
+OLD_FUZZY_RE = re.compile(r'([\d.]+)% \(fuzzy\)')
+OLD_PCT_RE = re.compile(r'([\d.]+)%')
 
 # elfutil objcmp per-function line patterns
 OBJCMP_DIFF_RE = re.compile(r'(\w+): (\d+) code difference\(s\), (\d+) relocation')
@@ -70,10 +72,26 @@ def unit_o_paths(src_path):
     stem = src_path[:-2]  # strip .c
     src_o = os.path.join('build', 'GKREB2', stem + '.o')
     obj_o = src_o.replace(os.sep + 'src' + os.sep, os.sep + 'obj' + os.sep, 1)
-    if os.sep + 'src' + os.sep not in src_o:
-        # src/ is the first path component: build/GKREB2/src/...
-        obj_o = src_o.replace(os.sep + 'src' + os.sep, os.sep + 'obj' + os.sep, 1)
     return obj_o, src_o
+
+
+def load_fuzzy(report_path):
+    """Load {fn_name: fuzzy_match_percent} from report.json."""
+    if not os.path.exists(report_path):
+        return {}
+    r = json.load(open(report_path, encoding='utf-8'))
+    result = {}
+    for u in r.get('units', []):
+        for f in u.get('functions', []):
+            fp = f.get('fuzzy_match_percent')
+            if fp is not None:
+                result.setdefault(f['name'], []).append(fp)
+    # Deduplicate: if a fn appears in multiple units with the same value, keep it
+    out = {}
+    for fn, vals in result.items():
+        if len(set(round(v, 4) for v in vals)) == 1:
+            out[fn] = vals[0]
+    return out
 
 
 def run_objcmp(obj_o, src_o):
@@ -110,7 +128,7 @@ def run_rawdiff(obj_o, src_o, fn):
 
 
 def measure_unit(src_path):
-    """Measure every function in a unit. Returns {fn: (objcmp_total, rawdiff)}."""
+    """Measure every function in a unit. Returns {fn: (objcmp_total, rawdiff)} or None."""
     obj_o, src_o = unit_o_paths(src_path)
     if not os.path.exists(obj_o) or not os.path.exists(src_o):
         return None
@@ -123,39 +141,46 @@ def measure_unit(src_path):
     return result
 
 
-def format_match(objcmp_total, rawdiff):
-    """Format the new @note Match: value."""
+def format_match(fuzzy, objcmp_total, rawdiff):
+    """Format the @note Match: value with all three metrics."""
     if rawdiff is None:
         return None
     if objcmp_total == 0 and rawdiff == 0:
         return '100%'
+    if fuzzy is not None:
+        return f'{fuzzy:.2f}% (fuzzy) {objcmp_total} (objcmp) {rawdiff} (rawdiff)'
     return f'{objcmp_total} (objcmp) {rawdiff} (rawdiff)'
 
 
 def parse_claim(claimed_str):
-    """Parse a claimed Match value. Returns (kind, objcmp, rawdiff) or None.
-    kind is 'new', 'fuzzy', or 'other'."""
+    """Parse a claimed Match value.
+    Returns (kind, fuzzy, objcmp, rawdiff) where kind is 'new', 'new2',
+    'old_fuzzy', 'old_pct', or 'other'."""
     claimed = claimed_str.strip()
     m = NEW_FMT_RE.fullmatch(claimed)
     if m:
         if m.group('pct'):
-            return ('new', 0, 0)
-        return ('new', int(m.group('oc')), int(m.group('rd')))
-    if re.fullmatch(r'[\d.]+% \(fuzzy\)', claimed):
-        return ('fuzzy', None, None)
-    if re.fullmatch(r'[\d.]+%', claimed):
-        return ('fuzzy', None, None)
-    return ('other', None, None)
+            return ('new', 100.0, 0, 0)
+        if m.group('fz'):
+            return ('new', float(m.group('fz').rstrip('%')), int(m.group('oc')), int(m.group('rd')))
+        return ('new2', None, int(m.group('oc2')), int(m.group('rd2')))
+    m = OLD_FUZZY_RE.fullmatch(claimed)
+    if m:
+        return ('old_fuzzy', float(m.group(1)), None, None)
+    m = OLD_PCT_RE.fullmatch(claimed)
+    if m:
+        return ('old_pct', float(m.group(1)), None, None)
+    return ('other', None, None, None)
 
 
-def scan_file(path, measured_cache, threshold):
+def scan_file(path, measured_cache, fuzzy_map, threshold):
     """Find stale @note Match: lines in one .c file."""
     text = open(path, encoding='utf-8', errors='replace').read()
     edits = []
     for m in CLAIM_RE.finditer(text):
         claimed_str = m.group(1)
         fn = m.group(2)
-        kind, c_oc, c_rd = parse_claim(claimed_str)
+        kind, c_fz, c_oc, c_rd = parse_claim(claimed_str)
         if kind == 'other':
             continue  # (instrs) or free-text: leave alone
 
@@ -167,16 +192,19 @@ def scan_file(path, measured_cache, threshold):
         if vals is None:
             continue
         a_oc, a_rd = vals
-        new_str = format_match(a_oc, a_rd)
+        a_fz = fuzzy_map.get(fn)
+        new_str = format_match(a_fz, a_oc, a_rd)
         if new_str is None:
             continue
 
         # Decide if the claim is stale
         if kind == 'new':
-            if c_oc == a_oc and c_rd == a_rd:
-                continue  # already correct
-        else:  # fuzzy or bare %: always migrate to new format
-            pass
+            if c_oc == a_oc and c_rd == a_rd and c_fz is not None and a_fz is not None and abs(c_fz - a_fz) < 0.005:
+                continue  # already correct (all 3 metrics match)
+        elif kind == 'new2':
+            if c_oc == a_oc and c_rd == a_rd and a_fz is None:
+                continue  # 2-part, no fuzzy available: already correct
+        # else: old format or new2-with-fuzzy-available: always migrate
 
         num_start = m.start(1)
         num_end = m.end(1)
@@ -190,12 +218,16 @@ def main():
     ap.add_argument('--threshold', type=float, default=0.0,
                     help='(legacy; ignored in byte-diff mode)')
     ap.add_argument('--root', default='src', help='directory to scan (default: src)')
+    ap.add_argument('--report', default='build/GKREB2/report.json',
+                    help='path to report.json for fuzzy percentages')
     args = ap.parse_args()
 
     c_files = sorted(glob.glob(os.path.join(args.root, '**', '*.c'), recursive=True))
     if not c_files:
         print(f'No .c files found under {args.root}/')
         return 0
+
+    fuzzy_map = load_fuzzy(args.report)
 
     # Measure each unique unit once
     measured_cache = {}
@@ -213,7 +245,7 @@ def main():
 
     all_edits = []
     for path in c_files:
-        all_edits.extend(scan_file(path, measured_cache, args.threshold))
+        all_edits.extend(scan_file(path, measured_cache, fuzzy_map, args.threshold))
 
     if not all_edits:
         print(f'No stale @note Match claims found '

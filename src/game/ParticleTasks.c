@@ -412,7 +412,7 @@ void ResetTaskManager(void) {
 /**
  * @note Address: 0x80136270
  * @note Size: 0x198
- * @note Match: 43 (objcmp) 43 (rawdiff)
+ * @note Match: 97.70% (fuzzy) 43 (objcmp) 43 (rawdiff)
  *
  * Allocates a task with room for `count` elements of `stride` bytes after
  * its 0x110-byte header and registers it in the first free entry of

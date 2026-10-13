@@ -667,7 +667,7 @@ s32 UpdateJpTitleOptionsPhase(void *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80081D94
  * @note Size: 0x41C
- * @note Match: 213 (objcmp) 213 (rawdiff)
+ * @note Match: 96.25% (fuzzy) 213 (objcmp) 213 (rawdiff)
  *
  * Draws the JP title screen over the gradient backdrop with the scrolling
  * tiled background. Phases other than 5 show the main menu: the title banner

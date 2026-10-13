@@ -316,7 +316,7 @@ static inline void DrawIntroCharacterName(int id, f32 *weights) {
 /**
  * @note Address: 0x800A0318
  * @note Size: 0x444
- * @note Match: 75 (objcmp) 75 (rawdiff)
+ * @note Match: 99.83% (fuzzy) 75 (objcmp) 75 (rawdiff)
  *
  * Champion state 8's draw (UpdateChampionCourseIntro): the course intro
  * shown while the course loads on its first hole. Nothing is drawn until

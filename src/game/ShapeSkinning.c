@@ -316,7 +316,7 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
 /**
  * @note Address: 0x8012B7E4
  * @note Size: 0x2F0
- * @note Match: 110 (objcmp) 110 (rawdiff)
+ * @note Match: 93.88% (fuzzy) 110 (objcmp) 110 (rawdiff)
  *
  * Poses the render slot's skeleton at its current animation time and builds
  * the matrix that takes it from model space to the world: a correction that
