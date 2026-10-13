@@ -13,7 +13,7 @@ TimedEventLog3C g_timedEventLog;
 /**
  * @note Address: 0x80060EFC
  * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Clears g_timedEventLogSet (all but unkD8), then resets g_timedEventLog.
  */
@@ -25,7 +25,7 @@ void ResetTimedEventLogSet(void) {
 /**
  * @note Address: 0x80060EC8
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Thin forwarder: passes `b`/`c` plus the fixed `g_timedEventLog` base
  * pointer and `a` straight through to AppendTimedEventToLog.

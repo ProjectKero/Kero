@@ -12,7 +12,7 @@
 /**
  * @note Address: 0x801404E0
  * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Single-point (non-looping) version of game/TransformPoints.c's per-point
  * math: transforms one packed vec3 point (`pt`) by the 4x3 part of `mtx` (3
@@ -59,7 +59,7 @@ void TransformPoint(register void *dst, register void *pt, register void *mtx) {
 /**
  * @note Address: 0x8014048C
  * @note Size: 0x54
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Same shape as game/TransformPoints.c's per-point paired-single
  * multiply-accumulate loop, but only reads the first 3 matrix row-pairs
@@ -109,7 +109,7 @@ void RotateVectors(register void *mtx, register void *dst, register void *src, r
 /**
  * @note Address: 0x801403E8
  * @note Size: 0xA4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Same 4x4-matrix point transform as game/TransformPoints.c (mtx rows in
  * f0-f5, translation bias in f6/f7), but additionally re-normalizes each
@@ -176,7 +176,7 @@ void TransformAndNormalizeVectors(register void *mtx, register void *dst, regist
 /**
  * @note Address: 0x8014038C
  * @note Size: 0x5C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Transforms `count` packed vec3 points from `src` into `dst` by the 4x4
  * paired-single matrix `mtx` (8 psq_l pairs = 16 floats: 3 row-pairs used as

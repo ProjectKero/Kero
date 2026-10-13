@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x800AE6E0
  * @note Size: 0x74
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Starts DvdDriveStatusThreadMain as a background thread on its own stack,
  * after setting its command to 1 (poll DVDGetDriveStatus).

@@ -103,7 +103,7 @@ Actor *SpawnSalamanderController(Actor *parent) {
 /**
  * @note Address: 0x8008DD60
  * @note Size: 0x54
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * `ctx` is a real `Actor *` (game/ Actor.h) - reaches into its own extra-data
  * buffer and copies 3 floats (a Vec3) from `values` into one of 2 possible
@@ -138,7 +138,7 @@ void SetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
 /**
  * @note Address: 0x8008DD40
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Appends `b`
  * to a small array hanging off `a`: reads `a->0x74`'s own object, uses
@@ -162,7 +162,7 @@ void AddSalamanderBonusBubble(s32 a, s32 b) {
 /**
  * @note Address: 0x8008D8B4
  * @note Size: 0x48C
- * @note Match: 99.35% (fuzzy)
+ * @note Match: 34 (objcmp) 34 (rawdiff)
  *
  * State 3 of ACTOR_CODE_SALAMANDER, the carry: the creature faces the rider until
  * its animation reaches tick 0x2C0 and then picks it up (carrying flag; both
@@ -239,7 +239,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
 /**
  * @note Address: 0x8008D69C
  * @note Size: 0x218
- * @note Match: 99.74% (fuzzy)
+ * @note Match: 12 (objcmp) 12 (rawdiff)
  *
  * State 6 of ACTOR_CODE_SALAMANDER, the creature putting the player down: keeps the
  * creature's state flag 0x40000000 set; once the creature sets 0x80000000,
@@ -309,7 +309,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 96.61% (fuzzy)
+ * @note Match: 260 (objcmp) 260 (rawdiff)
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front
@@ -560,7 +560,7 @@ static void HoldRider(Scene *scene, Actor *actor, SalamanderExtraData *state, Ac
 /**
  * @note Address: 0x8008CAB0
  * @note Size: 0x6C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Makes `node` a water splash (code 0x40), hidden until StartWaterSplash,
  * drawn as kind 2, with a child actor to play its frames. Returns `node`.
@@ -582,7 +582,7 @@ Actor *InitWaterSplash(Actor *node) {
 /**
  * @note Address: 0x8008CA48
  * @note Size: 0x68
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Adds model `frame` to `splash` with the colour `color` (0xRRGGBB), shown
  * for `duration` 1/30 s frames after the previous one.
@@ -647,7 +647,7 @@ void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset) {
 /**
  * @note Address: 0x8008C6C8
  * @note Size: 0x1C8
- * @note Match: 97.93% (fuzzy)
+ * @note Match: 10 (objcmp) 10 (rawdiff)
  *
  * Tick of a water splash: steps to the next frame each time the timer passes
  * its end and hides the splash after the last; otherwise blends the frame's

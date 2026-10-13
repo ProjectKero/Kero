@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8012A4AC
  * @note Size: 0x8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets the global g_poolNodeListHead to arg0 (see game/PoolNodeList.h
  * for its real type/address/confirmed identity - the root-Actor list

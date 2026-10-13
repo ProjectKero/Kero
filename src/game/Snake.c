@@ -128,7 +128,7 @@ void *InitSnake(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
 /**
  * @note Address: 0x8004C2A0
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Increments the actor's extra-data +0x1D pause counter. Pairs with ResumeSnake;
  * reached through g_keroNatives.
@@ -141,7 +141,7 @@ void PauseSnake(Actor *actor) {
 /**
  * @note Address: 0x8004C28C
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Decrements the actor's extra-data +0x1D pause counter. Pairs with PauseSnake;
  * reached through g_keroNatives.
@@ -154,7 +154,7 @@ void ResumeSnake(Actor *actor) {
 /**
  * @note Address: 0x8004C27C
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Stores two raw floats into the actor's own extra-data buffer at
  * +0x3C/+0x40. Reached only through g_keroNatives via
@@ -171,7 +171,7 @@ void SetSnakeLaunch(Actor *actor, f32 a, f32 b) {
 /**
  * @note Address: 0x8004BEE4
  * @note Size: 0x398
- * @note Match: 97.69% (fuzzy)
+ * @note Match: 114 (objcmp) 114 (rawdiff)
  *
  * The Snake (sub-state 17) pops up out of the terrain, throwing up a grass
  * burst (ACTOR_CODE_GRASS_BURST):
@@ -252,7 +252,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
 /**
  * @note Address: 0x8004B898
  * @note Size: 0x64C
- * @note Match: 97.03% (fuzzy)
+ * @note Match: 114 (objcmp) 114 (rawdiff)
  *
  * Sub-state 12 of ACTOR_CODE_SNAKE, waiting for the level to be clear of its
  * player (otherwise back to sub-state 0): counts the state's timer down by
@@ -358,7 +358,7 @@ static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 98.01% (fuzzy)
+ * @note Match: 242 (objcmp) 242 (rawdiff)
  *
  * Tick callback of the snake (actor code 0xC): it bites a frog that comes
  * near (sounds 0x170/0x171), holds it at its mouth while the player shakes the
@@ -695,7 +695,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
 /**
  * @note Address: 0x8004AD78
  * @note Size: 0x44
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Touch handler of the snake (DispatchActorHit, code 0xC): when the level's
  * frog is in pose 6, marks the target touched (extra data +0x1F = 1) and
@@ -722,7 +722,7 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8004A870
  * @note Size: 0x48C
- * @note Match: 98.51% (fuzzy)
+ * @note Match: 285 (objcmp) 285 (rawdiff)
  *
  * Per-frame update of a grass burst: 64 blades thrown up from the ground as
  * the Snake pops out of it (the burst takes the Snake's extents, and each

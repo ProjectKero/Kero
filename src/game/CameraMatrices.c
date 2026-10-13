@@ -64,7 +64,7 @@ void InverseAffineMtx44(Mtx44 dst, Mtx44 src) {
 /**
  * @note Address: 0x80142474
  * @note Size: 0x108
- * @note Match: 99.39% (fuzzy)
+ * @note Match: 9 (objcmp) 9 (rawdiff)
  *
  * Builds the rotation of `angle` radians about the unit `axis` (the
  * standard axis-angle matrix) into `dst` and returns `dst`.
@@ -110,7 +110,7 @@ Mtx44Ptr AxisAngleToMtx44(Mtx44 dst, Vec *axis, f32 angle) {
 /**
  * @note Address: 0x80142330
  * @note Size: 0x144
- * @note Match: 98.89% (fuzzy)
+ * @note Match: 13 (objcmp) 13 (rawdiff)
  *
  * Builds the rotation matrix that turns by `yAngle` about Y, then
  * `xAngle` about X, then `zAngle` about Z (row vectors: RotY * RotX *
@@ -153,7 +153,7 @@ void *RotYXZToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
 /**
  * @note Address: 0x801421E8
  * @note Size: 0x148
- * @note Match: 99.09% (fuzzy)
+ * @note Match: 13 (objcmp) 13 (rawdiff)
  *
  * Builds the rotation matrix that turns by `zAngle` about Z, then
  * `xAngle` about X, then `yAngle` about Y (row vectors: RotZ * RotX *
@@ -209,7 +209,7 @@ void *RotZXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
 /**
  * @note Address: 0x80142170
  * @note Size: 0x78
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sibling of RotYToMtx44 above (retail-contiguous, immediately
  * following it): single-axis rotation matrix builder for the standard
@@ -234,7 +234,7 @@ void *RotXToMtx44(Mtx44 dst, f32 angle) {
 /**
  * @note Address: 0x801420F8
  * @note Size: 0x78
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sibling of RotZToMtx44 above (retail-contiguous, immediately
  * following it): single-axis rotation matrix builder for the standard
@@ -259,7 +259,7 @@ void *RotYToMtx44(Mtx44 dst, f32 angle) {
 /**
  * @note Address: 0x80142080
  * @note Size: 0x78
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Single-axis rotation matrix builder: fills the standard Z-axis
  * (XY-plane) rotation submatrix (`dst[0][0]=cos, dst[0][1]=sin,
@@ -287,7 +287,7 @@ void *RotZToMtx44(Mtx44 dst, f32 angle) {
 /**
  * @note Address: 0x80141FA0
  * @note Size: 0xE0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Builds the rotation about X by `xAngle` followed by the rotation about
  * Y by `yAngle` (RotXToMtx44 times RotYToMtx44, row vectors).
@@ -317,7 +317,7 @@ void *RotXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle) {
 /**
  * @note Address: 0x80141CD0
  * @note Size: 0x2D0
- * @note Match: 99.00% (fuzzy)
+ * @note Match: 31 (objcmp) 31 (rawdiff)
  *
  * Builds a view matrix at `eye` facing `target`: the unit forward
  * direction, `up` made perpendicular to it (falling back to the Y axis,

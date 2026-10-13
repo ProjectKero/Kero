@@ -18,7 +18,7 @@
 /**
  * @note Address: 0x800CC690
  * @note Size: 0xE0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Loads sound bank g_sfxBanks[trackIndex] onto ambient channel `channel`
  * and pushes it as a MusyX sound group, unless the channel already has

@@ -42,7 +42,7 @@ void SetSceneViewViewport(f32 fovY, SceneView *view, s32 width, s32 height, s32 
 /**
  * @note Address: 0x8012D48C
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets `view`'s near/far clip distances and its depth range.
  */
@@ -56,7 +56,7 @@ void SetSceneViewDepthRange(f32 nearZ, f32 farZ, SceneView *view, u32 zMin, u32 
 /**
  * @note Address: 0x8012D2B4
  * @note Size: 0x1D8
- * @note Match: 98.31% (fuzzy)
+ * @note Match: 46 (objcmp) 46 (rawdiff)
  *
  * Rebuilds `view`'s projection: the six camera-space frustum planes (the
  * top/bottom pair from half of fovY, the left/right pair from the matching
@@ -134,7 +134,7 @@ void ResetSceneViewCameraAxes(SceneView *view) {
 /**
  * @note Address: 0x8012D274
  * @note Size: 0x18
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Stores 3 floats into `arg0[0]`/`arg0[1]`/`arg0[2]` - a plain Vec3
  * write. Confirmed caller is OpSetVecXYZ

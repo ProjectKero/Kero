@@ -245,7 +245,7 @@ void TickSpinSwitch(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8004EFE8
  * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sibling of BindSpinSwitchKeyframeTexture above
  * (retail-contiguous, immediately following it): same
@@ -266,7 +266,7 @@ BOOL BindSpinSwitchKeyframeTextureViaLink(Actor *actor, void *item) {
 /**
  * @note Address: 0x8004EFB0
  * @note Size: 0x38
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The draw hook LinkActorPair gives the Spin Switch base (code 0x16): binds texture
  * slot 0 to the current item texture (u.keys.out0) of the texture keyframe

@@ -21,7 +21,7 @@ Actor *g_gimmickModelActors[18];
  * g_gimmickModelActors[0] template link and the trailing decal spawn - just sets
  * ctx->extentMinY (0x24) to the negated y-vs-nearest-node facing delta.
  *
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void InitMysterySpaceNoDecal(Actor *ctx, f32 b) {
     MysterySpaceExtraData *extra;

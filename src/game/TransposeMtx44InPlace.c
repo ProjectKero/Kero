@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x80140244
  * @note Size: 0x64
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * In-place sibling of game/MtxTranspose44.c (TransposeMtx44) - the exact same
  * paired-single 4x4 transpose shuffle, just with a single `mtx` argument used

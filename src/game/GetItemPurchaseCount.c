@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8006E3DC
  * @note Size: 0x64
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Previously fully-unclaimed. Several real call sites project-wide,
  * always as `GetItemPurchaseCount(g_currentSaveSlot, itemId - 1)` (or an

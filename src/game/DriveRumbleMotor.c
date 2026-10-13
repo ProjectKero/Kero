@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8013F7B8
  * @note Size: 0xDC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Starts or stops each pad's rumble motor to follow its channel: a channel
  * with a waveform whose output is nonzero starts the motor once (only while

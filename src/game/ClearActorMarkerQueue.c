@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x800AE1AC
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Empties the queue (returning it).
  */

@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x80053624
  * @note Size: 0x40
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * `b`/`c` feed InitActorCollisionShapeAndLevelExitCallback's real
  * collision-scale/polynomial logic there, not dead. `actor->subtype` is

@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x8007487C
  * @note Size: 0x44
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Zeroes the first 0x28 bytes of both g_targetRings (0x2C real bytes)
  * and g_targetBoxes (0x24 real bytes) - a reset for the shared "append

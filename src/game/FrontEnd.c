@@ -603,7 +603,7 @@ void InitFrontEndState(void) {
 /**
  * @note Address: 0x8002599C
  * @note Size: 0x94
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * GAME_STATE_FRONT_END (0)'s real exit handler: clears pad slot 1's
  * flags, mutes the ambient sound channel, conditionally releases the
@@ -634,7 +634,7 @@ void ExitFrontEndState(void) {
 /**
  * @note Address: 0x80025874
  * @note Size: 0x128
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Phase 7 of g_frontEndPhaseHandlers (FrontEndPhases) - the front end's real
  * "entry" phase, seeded as the very first phase by
@@ -1030,7 +1030,7 @@ s32 RunFrontEndLoadSequence(FrontEndState *item, PadSlot *pad, f32 elapsedSecond
 /**
  * @note Address: 0x80024850
  * @note Size: 0x8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * FRONT_END_PHASE_FORWARD_TO_TITLE_SCREEN of g_frontEndPhaseHandlers - see
  * FrontEndPhases's own top comment for the full phases 1/4/5
@@ -1641,7 +1641,7 @@ s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elaps
 /**
  * @note Address: 0x80023928
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Resets the active language to 1 and refreshes the language string
  * tables to match.
@@ -1654,7 +1654,7 @@ void ResetLanguageToDefault(void) {
 /**
  * @note Address: 0x8002391C
  * @note Size: 0xC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Returns the selected text language (`g_gameSettings.language`).
  */
@@ -1665,7 +1665,7 @@ s32 GetLanguage(void) {
 /**
  * @note Address: 0x800238CC
  * @note Size: 0x50
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets `g_gameSettings.language` to `language` if it's 1 or 2 (Japanese/
  * English?), else defaults to 1, then applies it via
@@ -1683,7 +1683,7 @@ void SetGameLanguage(s32 language) {
 /**
  * @note Address: 0x800237E8
  * @note Size: 0xE4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Boot-splash-screen counterpart of DrawLanguageSelectMenu
  * (LanguageSelectMenuDraw) - called from GameBoot's own stage-0
@@ -1918,7 +1918,7 @@ void DrawSoundOptionsMenu(FrontEndState *menuState) {
 /**
  * @note Address: 0x80022DB8
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Phase 6 of g_frontEndPhaseHandlers: runs exactly once on a genuine first
  * boot (`g_prevGameStateIndex == -1`, via `FrontEndEntry`'s
@@ -2101,7 +2101,7 @@ s32 FrontEndFirstBoot(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
 /**
  * @note Address: 0x80022DB0
  * @note Size: 0x8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Phase 9 of g_frontEndPhaseHandlers: an always-idle placeholder ("stay in
  * place", never used as an entry phase by anything found so far).

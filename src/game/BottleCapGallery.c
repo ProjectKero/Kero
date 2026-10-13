@@ -241,7 +241,7 @@ static void BindMessageChannelTexture(s32 slotIdx);
 /**
  * @note Address: 0x8008C3C0
  * @note Size: 0x294
- * @note Match: 99.30% (fuzzy)
+ * @note Match: 29 (objcmp) 29 (rawdiff)
  *
  * GAME_STATE_BOCAP (15)'s real init handler - see game/GameStates.c's
  * own dispatch table. Allocates+zeros a 0x1F90-byte state blob into
@@ -360,7 +360,7 @@ void InitBottleCapState(void) {
 /**
  * @note Address: 0x8008C378
  * @note Size: 0x48
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * GAME_STATE_BOCAP (15)'s real exit handler - see game/GameStates.c's
  * own dispatch table. Mutes the ambient sound channel, clears pad
@@ -378,7 +378,7 @@ void ExitBottleCapState(void) {
 /**
  * @note Address: 0x8008BEFC
  * @note Size: 0x47C
- * @note Match: 99.49% (fuzzy)
+ * @note Match: 26 (objcmp) 26 (rawdiff)
  *
  * Draws the Bottle Cap gallery's background and chrome, once per frame from
  * UpdateBottleCapGallery:
@@ -484,7 +484,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
 /**
  * @note Address: 0x8008BA30
  * @note Size: 0x4CC
- * @note Match: 98.47% (fuzzy)
+ * @note Match: 86 (objcmp) 86 (rawdiff)
  *
  * The Bottle Cap gallery screen's (game state 15, see BottleCapState)
  * top-level per-frame update+draw routine - called from UpdateBottleCapState
@@ -704,7 +704,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
 /**
  * @note Address: 0x8008B248
  * @note Size: 0x7E8
- * @note Match: 99.27% (fuzzy)
+ * @note Match: 110 (objcmp) 110 (rawdiff)
  *
  * The gallery's input for one frame, from `pad`'s newly pressed buttons plus
  * a press made by tilting the left stick past 0x1E and holding it (the
@@ -1049,7 +1049,7 @@ void StepBottleCapGallery(BottleCapGallery *gallery, s32 frames) {
 /**
  * @note Address: 0x8008AF50
  * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Per-frame update for game state 15 (bocap) - sibling of
  * ExitBottleCapState (BottleCapState). Same shape as

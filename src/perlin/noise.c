@@ -81,7 +81,7 @@ void InitNoiseTables(void) {
 /**
  * @note Address: 0x801375C0
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Called once from MainLoop.c with a hardcoded literal seed
  * (0x12B9B0A1) to seed the game's real MT19937 PRNG (see game/MTRandom.c) -

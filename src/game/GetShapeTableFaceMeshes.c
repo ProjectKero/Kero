@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8012A4F8
  * @note Size: 0x10
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Returns the face mesh chain of shape table entry `index`.
  */

@@ -14,7 +14,7 @@
 /**
  * @note Address: 0x8013B860
  * @note Size: 0x108
- * @note Match: 99.47% (fuzzy)
+ * @note Match: 7 (objcmp) 7 (rawdiff)
  *
  * Heap-copies `data`, takes the table's next node and builds its skeleton
  * from the copy with BuildAnimSkeleton; if that succeeds, links the node

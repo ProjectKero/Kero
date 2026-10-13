@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8012E504
  * @note Size: 0x44
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Allocates an empty list, or returns NULL when out of memory.
  */

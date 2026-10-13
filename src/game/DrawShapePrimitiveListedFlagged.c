@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80059F54
  * @note Size: 0x4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Real no-op stub, not an unclaimed function.
  */

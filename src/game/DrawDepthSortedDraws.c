@@ -22,7 +22,7 @@ static inline s32 DrawItemKindBit3(u8 kind) {
 /**
  * @note Address: 0x8012DD44
  * @note Size: 0x264
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Draws a depth-sorted draw tree back to front (farther subtree, this
  * draw, nearer subtree), loading each node's matrix only when it changes.

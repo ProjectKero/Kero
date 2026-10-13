@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8012C3E0
  * @note Size: 0x48
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Drops a render slot's model and frees its vertex buffer, if it has one.
  */

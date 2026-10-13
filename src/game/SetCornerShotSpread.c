@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x8008319C
  * @note Size: 0x34
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Calls SetSceneCameraLookAt with the view and the Y axis as up, where `scratch`
  * is a local, never-initialized 0xc-byte stack buffer. `b`/`c`/`v1`/
@@ -27,7 +27,7 @@ void SetSceneViewLookAt(SceneView *view, s32 b, s32 c, Vec *v1, Vec *v2) {
 /**
  * @note Address: 0x80083198
  * @note Size: 0x4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Real no-op stub, not an unclaimed function.
  */
@@ -37,7 +37,7 @@ void UpdateSceneViewIdle16(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x80083188
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Byte-identical shape to SetCornerShotSpread above, offset +4
  * instead.
@@ -49,7 +49,7 @@ void SetCornerShotField4(f32 value) {
 /**
  * @note Address: 0x80083178
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Setter for g_cornerShot.spread. Sole bl caller at 0x8002DD3C,
  * not yet identified.

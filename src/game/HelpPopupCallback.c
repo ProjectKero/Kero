@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800BF0A8
  * @note Size: 0x54
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The help popup's callback: op 3 draws it with DrawScoreboardMessageText,
  * and op 2 forwards the pad buttons to HandleHelpPopupInput unless flags bits

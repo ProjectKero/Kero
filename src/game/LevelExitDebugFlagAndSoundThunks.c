@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800CC540
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Retail-contiguous sibling of AlsoForwardToSndFXKeyOff above: forwards to
  * ForwardToSndFXStartEx (LevelExitSoundCategoryThunks) with its last
@@ -18,7 +18,7 @@ s32 ForwardSwappedToInvokeSoundFnWithCriticalSection(s32 arg0, s32 argA, s32 arg
 /**
  * @note Address: 0x800CC520
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Retail-contiguous sibling of ForwardToCancelMusicStream above: transparent
  * void(void) forwarder to ForwardToSndFXKeyOff
@@ -31,7 +31,7 @@ BOOL AlsoForwardToSndFXKeyOff(SND_VOICEID vid) {
 /**
  * @note Address: 0x800CC500
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Transparent void(void) forwarder to CancelMusicStream.
  * Callers are ExitLevelState (LevelStateExit) and

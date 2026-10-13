@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800CEC28
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The body has exactly one bl to Z_Free. It passes its own
  * incoming argument straight through with no r3 setup at all (unlike

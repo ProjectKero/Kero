@@ -39,7 +39,7 @@ Actor *SpawnFrozo(Actor *a) {
 /**
  * @note Address: 0x80067514
  * @note Size: 0xB8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Only caller (KeroNatives_8002C040) passes `a` = an owner
  * Actor pointer (cast to `s32`) and `b` = a value to register - both

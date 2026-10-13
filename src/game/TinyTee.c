@@ -80,7 +80,7 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body
 /**
  * @note Address: 0x80037AC4
  * @note Size: 0x290
- * @note Match: 94.57% (fuzzy)
+ * @note Match: 103 (objcmp) 103 (rawdiff)
  *
  * Makes `actor` a code 7 actor: it is dropped on the ground, resized to
  * 1, flagged and given a child with a shape record buffer, linked into the
@@ -159,7 +159,7 @@ Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, u16 shap
 /**
  * @note Address: 0x80037AB0
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Increments the actor's extra-data +0x32 pause counter. Pairs with ResumeTinyTee;
  * reached through g_keroNatives.
@@ -172,7 +172,7 @@ void PauseTinyTee(Actor *actor) {
 /**
  * @note Address: 0x80037A9C
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Decrements the actor's extra-data +0x32 pause counter. Pairs with PauseTinyTee;
  * reached through g_keroNatives.
@@ -185,7 +185,7 @@ void ResumeTinyTee(Actor *actor) {
 /**
  * @note Address: 0x80037710
  * @note Size: 0x38C
- * @note Match: 97.53% (fuzzy)
+ * @note Match: 137 (objcmp) 137 (rawdiff)
  *
  * State 1 of a code 7 actor: the player is held (its state 7) and eased
  * towards the actor (or, while the actor's child is in its state 3, towards
@@ -239,7 +239,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
 /**
  * @note Address: 0x80037240
  * @note Size: 0x4D0
- * @note Match: 97.35% (fuzzy)
+ * @note Match: 215 (objcmp) 215 (rawdiff)
  *
  * Per-frame update of a Tiny Tee (actor code 7, Bottle Cap #26), one of a list of them that hand the
  * player on. `state` runs 0 waiting (the actor swells while the player is
@@ -346,7 +346,7 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80037204
  * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * If the target's extra data byte +0x33 is already set, returns 0 (no-op
  * guard). Otherwise sets it to 1, clears the byte at +0x34, puts the mover

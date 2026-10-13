@@ -415,7 +415,7 @@ static inline void FreeFrameBuffers(void) {
 /**
  * @note Address: 0x80134584
  * @note Size: 0x544
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * One-shot GX/VI video init (name and file from its own OSPanic string,
  * "render.c"/"RenderEngine_init: invalid TV format"), guarded by
@@ -573,7 +573,7 @@ void SetViewportRect(ViewportRect *rect, s32 apply) {
 /**
  * @note Address: 0x801344C0
  * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Copies the 6-word viewport rect (viewportX and the 5 fields
  * immediately following it in RenderState) out to `dst`.
@@ -693,7 +693,7 @@ s32 ResetRenderState(void) {
 /**
  * @note Address: 0x80133FC4
  * @note Size: 0x160
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Finishes a frame's copy-to-XFB: if the pending "clear" bit is set,
  * clears it and applies the cached clear color/depth via
@@ -769,7 +769,7 @@ void SetTextRenderState(void) {
 /**
  * @note Address: 0x80133EA8
  * @note Size: 0x34
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Re-enables Z compare and lighting via SetRenderOption.
  */
@@ -781,7 +781,7 @@ void RestoreRenderState(void) {
 /**
  * @note Address: 0x80133E14
  * @note Size: 0x94
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * A generic frame-buffer swap + vsync wait, not message-box specific.
  * Called once per real frame from MainLoop/RunBootSequence, cycling
@@ -1081,7 +1081,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
 /**
  * @note Address: 0x8013340C
  * @note Size: 0x350
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Reads back the value SetRenderOption last stored for `code` into
  * `value`. Returns TRUE for a code SetRenderOption accepts (some of
@@ -1228,7 +1228,7 @@ BOOL GetRenderOption(RenderOptionCode code, s32 *value) {
 /**
  * @note Address: 0x8013338C
  * @note Size: 0x80
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets the render state's windingFlipped byte to 0 or 1 and, when it
  * changes, re-applies the cull mode so the front/back swap takes effect.
@@ -1252,7 +1252,7 @@ void SetWindingFlipped(s32 flipped) {
 /**
  * @note Address: 0x8013331C
  * @note Size: 0x70
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets one TevSwapModeRecord (`g_renderState+0x1150`, stride 4 - see
  * game/RenderPipeline.c's own TevSwapModeRecord, consumed there by a real
@@ -1277,7 +1277,7 @@ void SetTevSwapModeTable(s32 index, s32 red, s32 green, s32 blue, s32 alpha) {
 /**
  * @note Address: 0x8013312C
  * @note Size: 0x1F0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * A canned "TEV color-stage preset" installer, called from
  * game/sweep's still-unclaimed SetSlotOption (0x801328AC, its own
@@ -1394,7 +1394,7 @@ void ApplyTevColorPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
 /**
  * @note Address: 0x80133018
  * @note Size: 0x114
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The alpha-stage sibling of ApplyTevColorPreset immediately above it in
  * retail (called from the same SetSlotOption, right after the color-preset
@@ -1468,7 +1468,7 @@ void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
 /**
  * @note Address: 0x801328AC
  * @note Size: 0x76C
- * @note Match: 99.40% (fuzzy)
+ * @note Match: 47 (objcmp) 47 (rawdiff)
  *
  * A generic "configure one TEV stage's slot option" dispatcher - `code`
  * (0-0x1E, dispatched via a real compiler-emitted jump table, confirmed
@@ -1732,7 +1732,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 /**
  * @note Address: 0x80132810
  * @note Size: 0x9C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets one TevStageRecord's `colorOp/colorBias/colorScale/
  * colorClamp/colorOutReg` fields (matches the real
@@ -1760,7 +1760,7 @@ void SetTevColorOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg
 /**
  * @note Address: 0x80132798
  * @note Size: 0x78
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets one TevStageRecord's `colorInA/B/C/D` fields (matches the real
  * GXSetTevColorIn(stage, a, b, c, d) API shape exactly), dirtying
@@ -1784,7 +1784,7 @@ void SetTevColorIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
 /**
  * @note Address: 0x801326FC
  * @note Size: 0x9C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets one TevStageRecord's `alphaOp/alphaBias/alphaScale/
  * alphaClamp/alphaOutReg` fields (matches the real
@@ -1813,7 +1813,7 @@ void SetTevAlphaOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg
 /**
  * @note Address: 0x80132684
  * @note Size: 0x78
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets one TevStageRecord's `alphaInA/B/C/D` fields (matches the real
  * GXSetTevAlphaIn(stage, a, b, c, d) API shape exactly), dirtying
@@ -1837,7 +1837,7 @@ void SetTevAlphaIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
 /**
  * @note Address: 0x8013261C
  * @note Size: 0x68
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets one TevStageRecord's `texCoord`/`texMap`/`channel` fields
  * (matches the real GXSetTevOrder(stage, texCoord, texMap, channel) API
@@ -1854,7 +1854,7 @@ void SetTevOrder(s32 stage, s32 texCoord, s32 texMap, s32 channel) {
 /**
  * @note Address: 0x801325D4
  * @note Size: 0x48
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets one TevStageRecord's `channel` field only (the same field
  * SetTevOrder's 4th argument writes), dirtying tevStageDirtyMask bit `1<<stage` plus
@@ -1876,7 +1876,7 @@ void SetTevOrderChannel(s32 stage, s32 channel) {
 /**
  * @note Address: 0x8013257C
  * @note Size: 0x58
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets one TevStageRecord's `rasSwap`/`texSwap` fields (matches the real
  * GXSetTevSwapMode(stage, rasSwap, texSwap) API shape exactly), dirtying
@@ -1898,7 +1898,7 @@ void SetTevSwapMode(s32 stage, s32 rasSwap, s32 texSwap) {
 /**
  * @note Address: 0x80132510
  * @note Size: 0x6C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets a full TexCoordGenRecord (compCode/shapeCode/value, always
  * forcing `mode = 0xFF` - the struct's own documented "disabled"
@@ -1913,7 +1913,7 @@ void DisableTexCoordGen(s32 slot, s32 compCode, s32 shapeCode, s32 value) {
 /**
  * @note Address: 0x801324D4
  * @note Size: 0x3C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets one TexCoordGenRecord's `value` field, dirtying texGenDirtyMask bit
  * `1<<slot` only when the value actually changes.
@@ -1931,7 +1931,7 @@ void SetTexCoordGenValue(s32 slot, s32 value) {
 /**
  * @note Address: 0x801324AC
  * @note Size: 0x28
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets the active TexCoordGen count (numTexGens, fed to GXSetNumTexGens by
  * FlushChannelState), dirtying RENDER_DIRTY_TEX_COORD_GEN only when the
@@ -1945,7 +1945,7 @@ void SetTexCoordGenCount(s32 count) {
 /**
  * @note Address: 0x8013249C
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets g_renderState.texBindingCache, the base of the message-texture cache
  * (0x24-byte entries, see GetTextureCacheSlot).
@@ -1957,7 +1957,7 @@ void SetTexBindingCacheBase(void *base) {
 /**
  * @note Address: 0x8013248C
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets the loaded-texture table SetTexObjByIndex and the draw-item setup
  * look textures up in.
@@ -2178,7 +2178,7 @@ void SetLight(s32 index, LightDesc *desc) {
 /**
  * @note Address: 0x80131B40
  * @note Size: 0xBC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Turns off all 8 hardware lights.
  */
@@ -2210,7 +2210,7 @@ static void UpdateLightView(s32 index) {
 /**
  * @note Address: 0x80131940
  * @note Size: 0x200
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Genuine MWCC varargs function (real __va_arg runtime call, va_list's
  * initial gpr=2 matches the 2 named params). Selectively updates the
@@ -2388,7 +2388,7 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
 /**
  * @note Address: 0x80130930
  * @note Size: 0xB5C
- * @note Match: 99.97% (fuzzy)
+ * @note Match: 7 (objcmp) 7 (rawdiff)
  *
  * Configures the lighting channels, TEV stages, texture maps and blend state
  * for a draw-item list; called from SetDrawItemList and BindTextTexture when
@@ -2667,7 +2667,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
 /**
  * @note Address: 0x801307D0
  * @note Size: 0x160
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Binds text texture `texId` for drawing, unless it's already bound. A
  * negative id unbinds it and restores the untextured slot setup;
@@ -2699,7 +2699,7 @@ void BindTextTexture(s32 texId) {
 
 /**
  * @note Address: 0x8013069C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * A "draw item list changed" handler: when RenderState.drawItemList
  * actually changes, invalidates the cached bound text-texture ID
@@ -2726,7 +2726,7 @@ static void ApplyDepthBias(void) {
 
 /**
  * @note Address: 0x80130614
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Binds texObjCache entry `texCacheIndex` to texture map `slot`, or
  * unbinds the slot for a negative index. Like SetTexObj it returns the
@@ -2753,7 +2753,7 @@ TexObjCacheEntry *SetTexObjByIndex(s32 slot, s32 texCacheIndex) {
 
 /**
  * @note Address: 0x801305D8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Binds `texObj` to texture map `slot` (loaded by FlushChannelState),
  * marking the slot dirty if the binding changed.
@@ -2772,7 +2772,7 @@ TexObjCacheEntry *SetTexObj(s32 slot, TexObjCacheEntry *texObj) {
 
 /**
  * @note Address: 0x80130504
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * The cached GXSetVtxDesc + GXSetVtxAttrFmt: records vertex format
  * `fmt`'s type and format for `attr`, and marks the format dirty for
@@ -2800,7 +2800,7 @@ void SetVtxAttr(s32 fmt, GXAttr attr, GXAttrType type, GXCompCnt compCnt, GXComp
 
 /**
  * @note Address: 0x8013048C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The cached GXClearVtxDesc: disables every attribute of vertex format
  * `fmt` and marks it dirty for FlushChannelState.
@@ -2817,7 +2817,7 @@ void ClearVtxDesc(s32 fmt) {
 /**
  * @note Address: 0x8012F734
  * @note Size: 0xD58 (real ~975-instruction function)
- * @note Match: 99.84% (fuzzy)
+ * @note Match: 32 (objcmp) 32 (rawdiff)
  *
  * The real "apply every pending GX state change" pass - called right
  * before actual draw calls throughout the message/UI rendering path.
@@ -3353,7 +3353,7 @@ void FlushChannelState(void) {
 /**
  * @note Address: 0x8012F710
  * @note Size: 0x24
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets the point DrawItemListSetup's reflection texgen transforms by
  * chanMtx[2] (RenderState.unk1410); DrawShapePrimitive centers it on a

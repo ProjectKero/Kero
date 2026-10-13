@@ -171,7 +171,7 @@ void PoseActorSkeleton(Actor *node, BOOL skipRootAdjust) {
 /**
  * @note Address: 0x8012BAD4
  * @note Size: 0x2EC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Skins the vertices of `prim` (position, then a normal as s16 with 14
  * fraction bits; 0x14 bytes each) into the render slot's vertex buffer at
@@ -316,7 +316,7 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
 /**
  * @note Address: 0x8012B7E4
  * @note Size: 0x2F0
- * @note Match: 93.88% (fuzzy)
+ * @note Match: 110 (objcmp) 110 (rawdiff)
  *
  * Poses the render slot's skeleton at its current animation time and builds
  * the matrix that takes it from model space to the world: a correction that

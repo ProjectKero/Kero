@@ -13,7 +13,7 @@ typedef struct RumbleChannelFlags {
 /**
  * @note Address: 0x8013FC1C
  * @note Size: 0x84
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * No-op if `channels` is NULL. Otherwise walks the 4-entry, 0x24-byte-stride
  * pad-rumble channel array `channels` (g_padRumbleChannels) and, for each channel `i`: if the channel's own

@@ -630,7 +630,7 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
 /**
  * @note Address: 0x800BBE74
  * @note Size: 0x90
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * A float-coordinate sibling of DrawTextLine (game/Message.c): lays
  * out `text` via LayoutText, then delegates the actual glyph emission

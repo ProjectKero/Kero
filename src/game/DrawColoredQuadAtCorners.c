@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800A4CAC
  * @note Size: 0x130
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The colored counterpart of DrawQuadAtCorners's DrawQuadAtCorners:
  * draws an explicit screen-space box with `uvRect`'s texture coordinates

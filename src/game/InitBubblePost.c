@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x800869F8
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Empties g_bubblePosts and clears its toggle, in retail's store order.
  */
@@ -25,7 +25,7 @@ void ClearBubblePosts(void) {
 /**
  * @note Address: 0x8008699C
  * @note Size: 0x5C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Makes `actor` a Bubble Post (code 0x35) and registers it in g_bubblePosts.
  * It starts in state 3, so its first tick arms it.

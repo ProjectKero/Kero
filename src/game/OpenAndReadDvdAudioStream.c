@@ -42,7 +42,7 @@ static inline StreamBuffer *OpenStreamBufferSlot(char *filename) {
 /**
  * @note Address: 0x8012E70C
  * @note Size: 0x180
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Reads the whole language-suffixed file named by `*path` into a new heap
  * buffer through a free stream slot, storing its size in `*out`. Returns

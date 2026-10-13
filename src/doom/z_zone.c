@@ -165,7 +165,7 @@ void *Z_Realloc(void *ptr, s32 newSize) {
 /**
  * @note Address: 0x80128028
  * @note Size: 0x10C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Doom's Z_Malloc (the heap is Doom's zone allocator with its own zone id,
  * ZONEID): allocates `size` bytes rounded up to 32. Like ZMalloc, which
@@ -262,7 +262,7 @@ static inline u8 *I_ZoneBase(s32 *size) {
 /**
  * @note Address: 0x8012822C
  * @note Size: 0xB8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Reserves a chunk of the OS memory arena (from OSGetArenaLo() upward,
  * at most 0x1800000/24MB) for a custom free-list heap, moves the OS's

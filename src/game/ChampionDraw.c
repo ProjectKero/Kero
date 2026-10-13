@@ -1233,7 +1233,7 @@ void LoadLevelTextureSets(LevelData *level) {
 /**
  * @note Address: 0x800101E4
  * @note Size: 0x54
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Frees `obj`'s own `+0x5E4` and `+0x5E8` pointer fields (each only if
  * non-NULL) via Z_Free, then clears both to NULL.
@@ -1277,7 +1277,7 @@ void StartShotMeterCharge(ShotMeter *meter, MotionSweep *sweep) {
 /**
  * @note Address: 0x80010130
  * @note Size: 0xC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Stops the power where it is.
  */
@@ -1365,7 +1365,7 @@ void UpdateShotMeter(ShotMeter *meter, f32 dt) {
 /**
  * @note Address: 0x8000FF00
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Slides the shot HUD in (`show` nonzero) or out.
  */
@@ -1380,7 +1380,7 @@ void SlideShotHud(ShotMeter *meter, s32 show) {
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 95.02% (fuzzy)
+ * @note Match: 438 (objcmp) 438 (rawdiff)
  *
  * The Champion HUD, drawn every frame by the level states. Outside level
  * phases 8 and 10 it draws:
@@ -1715,7 +1715,7 @@ void DrawChampionOverlay(LevelData *level) {
 /**
  * @note Address: 0x8000E18C
  * @note Size: 0x218
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Draws the quads of the level's banner (its animated corners
  * from EvaluateTextBannerCorners) in two runs with `texture` bound: the
@@ -1765,7 +1765,7 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
 /**
  * @note Address: 0x8000DB20
  * @note Size: 0x66C
- * @note Match: 94.83% (fuzzy)
+ * @note Match: 124 (objcmp) 124 (rawdiff)
  *
  * The champion overlay's draw for state 6, the start of a turn (the state
  * SetupLevelStateTurn enters): a banner with the active player's portrait,
@@ -1899,7 +1899,7 @@ void DrawIndexedLevelBox(u32 a, s32 b) {
 /**
  * @note Address: 0x8000D988
  * @note Size: 0xE4
- * @note Match: 92.54% (fuzzy)
+ * @note Match: 15 (objcmp) 15 (rawdiff)
  *
  * Real params are `s32 a, s32 b` (not `u8 a, s8 b`): retail's `b < 0`
  * check reads the raw incoming register with no `extsb`, and its
@@ -1942,7 +1942,7 @@ void DrawFormattedLevelMessage(s32 a, s32 b) {
 /**
  * @note Address: 0x8000D4C4
  * @note Size: 0x4C4
- * @note Match: 95.97% (fuzzy)
+ * @note Match: 80 (objcmp) 80 (rawdiff)
  *
  * Draws three rings, a third of a cycle (`time` over three seconds) apart,
  * each growing and fading as DrawColorRing says, on the left of the screen at

@@ -74,7 +74,7 @@ Actor *InitMeteorCrater(Actor *actor, Actor *target, f32 value) {
 /**
  * @note Address: 0x80078618
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sibling of GetMeteorCraterMeteor above
  * (retail-contiguous, immediately following it): stores 2 values into
@@ -90,7 +90,7 @@ void SetMeteorCraterLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
 /**
  * @note Address: 0x8007860C
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Reads a s32 from the actor's own extra-data buffer at +0x28.
  * Confirmed caller is OpGetMeteorCraterMeteor
@@ -130,7 +130,7 @@ s32 ClassifySlotHeight(Actor *ctx) {
 /**
  * @note Address: 0x80078114
  * @note Size: 0x4D0
- * @note Match: 98.53% (fuzzy)
+ * @note Match: 293 (objcmp) 293 (rawdiff)
  *
  * Per-frame update of a Meteor Crater (code 0x2D). State 0 waits for the
  * level player, standing (frog state 6), to come within `radius` of `meteor`: event 0 runs,
@@ -321,7 +321,7 @@ Actor *InitExplosion(Actor *parent, Actor *actor, ExplosionTemplate *tmpl, Vec *
 /**
  * @note Address: 0x80077EBC
  * @note Size: 0xB0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Makes `follower` a follower of `owner`: gives it extra data if it has
  * none (code 0x3F), stores it at +0xC0 of the owner's extra data, moves it
@@ -352,7 +352,7 @@ static inline f32 *ExplosionVArr(ExplosionExtraData *e) {
 /**
  * @note Address: 0x80077B4C
  * @note Size: 0x370
- * @note Match: 99.66% (fuzzy)
+ * @note Match: 29 (objcmp) 29 (rawdiff)
  *
  * Tick callback of a code 0x33 actor, an effect that swells, holds and fades
  * (the actor and its `linked` node). The state byte picks the stage. In 0 the

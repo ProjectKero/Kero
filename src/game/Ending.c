@@ -232,7 +232,7 @@ void InitEndingState(void) {
 /**
  * @note Address: 0x800A0004
  * @note Size: 0x40
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Exit handler for game state 18 (ending): resets the ambient sound
  * channel and scene, then frees and clears the state blob
@@ -342,7 +342,7 @@ void AdvanceEnding(EndingState *state, s32 frames) {
 /**
  * @note Address: 0x8009F950
  * @note Size: 0x2BC
- * @note Match: 93.83% (fuzzy)
+ * @note Match: 165 (objcmp) 165 (rawdiff)
  *
  * Update handler for game state 18 (ending). Forwards the elapsed frames to
  * AdvanceEnding, then, unless frame updates are suspended, resets the render

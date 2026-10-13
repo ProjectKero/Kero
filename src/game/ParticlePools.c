@@ -39,7 +39,7 @@
 /**
  * @note Address: 0x8003E1BC
  * @note Size: 0x218
- * @note Match: 97.89% (fuzzy)
+ * @note Match: 24 (objcmp) 24 (rawdiff)
  *
  * Steps a noise pool by `dt`: while it is active, advances its noise time
  * and sets each particle's height from the noise at its position, growing
@@ -110,7 +110,7 @@ s32 StepNoisePool(void *arg0, f32 dt) {
 /**
  * @note Address: 0x8003DC4C
  * @note Size: 0x570
- * @note Match: 98.95% (fuzzy)
+ * @note Match: 44 (objcmp) 44 (rawdiff)
  *
  * Draw callback of a NoisePool: a triangle strip with a pair of vertices per
  * particle, one on the ground at its position and one `height` above it, each
@@ -218,7 +218,7 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003D7C4
  * @note Size: 0x488
- * @note Match: 99.23% (fuzzy)
+ * @note Match: 12 (objcmp) 12 (rawdiff)
  *
  * Builds the noise pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (StepNoisePool is the callback), links it to
@@ -330,7 +330,7 @@ void BuildNoisePool(Actor *owner, s32 index, void *params) {
 /**
  * @note Address: 0x8003D300
  * @note Size: 0x4C4
- * @note Match: 98.64% (fuzzy)
+ * @note Match: 196 (objcmp) 196 (rawdiff)
  *
  * The task callback of a RibbonPool. Every live ribbon ages by `dt` (a ribbon
  * past its lifetime is freed), grows by its length and width rates and has its
@@ -457,7 +457,7 @@ s32 UpdateRibbonPool(void *arg0, f32 dt) {
 /**
  * @note Address: 0x8003CEA4
  * @note Size: 0x45C
- * @note Match: 96.17% (fuzzy)
+ * @note Match: 67 (objcmp) 67 (rawdiff)
  *
  * Draw callback of a RibbonPool: every live particle is a ribbon quad along
  * `origin + velocity * t` to `origin + velocity * (t + length)`, as seen
@@ -558,7 +558,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003CC90
  * @note Size: 0x214
- * @note Match: 92.41% (fuzzy)
+ * @note Match: 42 (objcmp) 42 (rawdiff)
  *
  * Builds the ribbon pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (UpdateRibbonPool is the callback), links it to
@@ -856,7 +856,7 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003C208
  * @note Size: 0x298
- * @note Match: 96.97% (fuzzy)
+ * @note Match: 32 (objcmp) 32 (rawdiff)
  *
  * Steps a wave pool by `dt`: while it is active, advances its noise time and
  * sets each particle's height from the noise at its position on top of a
@@ -934,7 +934,7 @@ s32 StepWavePool(void *arg0, f32 dt) {
 /**
  * @note Address: 0x8003BC88
  * @note Size: 0x580
- * @note Match: 98.96% (fuzzy)
+ * @note Match: 44 (objcmp) 44 (rawdiff)
  *
  * Draw callback of a WavePool: a triangle strip with a pair of vertices per
  * particle, one on the ground at its position and one `height` above it, each
@@ -1042,7 +1042,7 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003B7EC
  * @note Size: 0x49C
- * @note Match: 99.25% (fuzzy)
+ * @note Match: 12 (objcmp) 12 (rawdiff)
  *
  * Builds the wave pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (StepWavePool is the callback), links it to
@@ -1156,7 +1156,7 @@ void BuildWavePool(Actor *owner, s32 index, void *params) {
 /**
  * @note Address: 0x8003B620
  * @note Size: 0x1CC
- * @note Match: 96.70% (fuzzy)
+ * @note Match: 44 (objcmp) 44 (rawdiff)
  *
  * Operates on the trail pool `owner`'s table holds at `index` (owner+0x68):
  * mode 0 runs BuildNoisePool, 2 BuildRibbonPool and 4 BuildWavePool on it with

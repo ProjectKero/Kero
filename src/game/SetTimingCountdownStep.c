@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x8006E2F4
  * @note Size: 0x88
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * First arg (`a`) is dead. Sets g_timingCountdown.remaining to `b`; at 0
  * it also records the tick count as refTicks. Then plays one of 4 UI sound effects selected by `b`

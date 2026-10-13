@@ -57,7 +57,7 @@ static inline AnimBone *GetAnimBone(AnimBone *bones, s32 index) {
 /**
  * @note Address: 0x8012B138
  * @note Size: 0x470
- * @note Match: 88.80% (fuzzy)
+ * @note Match: 154 (objcmp) 154 (rawdiff)
  *
  * Poses `bone` and every bone below it for animation `anim` at frame
  * `time`: from `time` = `duration` on, each bone holds its last keyframe
@@ -98,7 +98,7 @@ void SampleAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration) {
 /**
  * @note Address: 0x8012AE94
  * @note Size: 0x2A4
- * @note Match: 98.47% (fuzzy)
+ * @note Match: 20 (objcmp) 20 (rawdiff)
  *
  * Poses `bone` and every bone below it for animation `anim` at frame
  * `time`, like SampleAnimBoneTree, but also applies each bone's
@@ -172,7 +172,7 @@ void PoseAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration, Mtx44Ptr
 /**
  * @note Address: 0x8012AD58
  * @note Size: 0x13C
- * @note Match: 96.18% (fuzzy)
+ * @note Match: 22 (objcmp) 22 (rawdiff)
  *
  * Samples `bone`'s track for animation `anim` at frame `time`: the
  * position lerped and the rotation slerped between the keyframe at or
@@ -211,7 +211,7 @@ void SampleAnimBoneTrack(AnimBone *bone, s32 anim, u32 time, Vec *pos, Quaternio
 /**
  * @note Address: 0x8012AD28
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Returns animation `anim`'s duration in frames, or 0 when `skeleton` has
  * no such animation.
@@ -226,7 +226,7 @@ s32 GetAnimChannelDuration(AnimSkeleton *skeleton, s32 anim) {
 /**
  * @note Address: 0x8012AC68
  * @note Size: 0xC0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Tears down a skeleton BuildAnimSkeleton built: clears every bone and
  * frees the heap-owned bone and track arrays, then zeroes the counts and
@@ -264,7 +264,7 @@ void FreeAnimSkeleton(AnimSkeleton *skeleton) {
 /**
  * @note Address: 0x8012ABA0
  * @note Size: 0xC8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Poses `skeleton`'s bones for animation `anim` at frame `time`, unless
  * that pose is the cached one. Sets up the GQRs the keyframe loads
@@ -300,7 +300,7 @@ void PoseAnimSkeleton(AnimSkeleton *skeleton, s32 anim, u32 time) {
 /**
  * @note Address: 0x8012AB2C
  * @note Size: 0x74
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Returns the position of the root bone's last keyframe at frame 0 of
  * animation `anim` (the loop's start), kept in g_animChannelOrigin.
@@ -317,7 +317,7 @@ Vec *CacheAnimChannelOrigin(AnimSkeleton *skeleton, s32 anim) {
 /**
  * @note Address: 0x8012A8F0
  * @note Size: 0x23C
- * @note Match: 98.20% (fuzzy)
+ * @note Match: 20 (objcmp) 20 (rawdiff)
  *
  * Poses only `skeleton`'s root bone for animation `anim` at frame `time`,
  * unless that pose is the cached one: the same sampling as
@@ -384,7 +384,7 @@ void EvaluateAnimChannel(AnimSkeleton *skeleton, s32 anim, u32 time) {
 /**
  * @note Address: 0x8012A628
  * @note Size: 0x2C8
- * @note Match: 99.21% (fuzzy)
+ * @note Match: 25 (objcmp) 25 (rawdiff)
  *
  * Builds `skeleton` from the skeleton data `data`: allocates its bones and
  * a track per bone per animation (each matrix starting as identity), links

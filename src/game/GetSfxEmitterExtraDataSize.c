@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800CC688
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Always returns the constant 0x84. Confirmed sole caller is
  * ActorTree, which uses this as actor type 13's extra-data

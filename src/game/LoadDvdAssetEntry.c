@@ -30,7 +30,7 @@ static inline void *DecompressLz(u8 *src, s32 srcSize, s32 *sizeOut) {
 /**
  * @note Address: 0x800A112C
  * @note Size: 0xD4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * See DecompressLz.
  */
@@ -41,7 +41,7 @@ void *DecompressLzBuffer(void *src, s32 srcSize, s32 *sizeOut) {
 /**
  * @note Address: 0x800A1044
  * @note Size: 0xE8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * The generic "load a DVD asset-table entry and decompress it" step used
  * throughout the top-level game-state `init` routines, e.g. LevelState,

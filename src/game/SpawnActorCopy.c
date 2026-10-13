@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x8004E184
  * @note Size: 0x158
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Makes a coded actor that copies `source`'s vectors (position, basis
  * rows, scale and the two unnamed ones), its param2, and flags it as a copy

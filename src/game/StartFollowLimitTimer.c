@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x8008786C
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets a byte at the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) +0x10 to 1 - retail-contiguous with
@@ -27,7 +27,7 @@ void SetFollowMotionWaiting(void *actor) {
 /**
  * @note Address: 0x80087868
  * @note Size: 0x4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Real no-op stub - but NOT confirmed void(void). An empty function body
  * compiles to identical bytes regardless of declared parameter count (nothing

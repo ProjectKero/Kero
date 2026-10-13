@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800CC658
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Fades the music to Options volume setting `level` over 20 ms.
  */

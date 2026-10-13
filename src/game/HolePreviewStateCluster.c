@@ -161,7 +161,7 @@ void InitHolePreviewState(void) {
 /**
  * @note Address: 0x800C66CC
  * @note Size: 0x3C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Exit handler for game state 19 (hole preview): clears pad-slot 0x1F's
  * flags, resets the scene, then frees and clears this state's own
@@ -181,7 +181,7 @@ void ExitHolePreviewState(void) {
 /**
  * @note Address: 0x800C64B8
  * @note Size: 0x214
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * GAME_STATE_HOLE_PREVIEW (19)'s "mode panel" content draw - was
  * fn_800C64B8. Called every normal-path frame by
@@ -411,7 +411,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
 /**
  * @note Address: 0x800C5E5C
  * @note Size: 0x224
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * AdvanceHolePreviewPendingAction - the "not ready yet" one-shot deferred-action
  * state machine UpdateHolePreviewState (UpdateHolePreviewState)

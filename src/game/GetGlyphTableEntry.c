@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x80137734
  * @note Size: 0x54
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Returns `charCode`'s entry in `atlas`'s glyph table, or NULL if the
  * character is outside the printable-ASCII (0x20-0x7E) and extended

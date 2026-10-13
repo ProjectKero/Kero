@@ -151,7 +151,7 @@ f32 SplitFloatToInt(s32 *intPart, f32 x) {
 /**
  * @note Address: 0x80141634
  * @note Size: 0x44
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Cokus's MTSeed: seeds the generator from `seed` (MainLoop passes
  * 0x12B9B0A1 at boot). Retail compiles it as its own copy rather than a
@@ -234,7 +234,7 @@ f32 MTRandomFloat(void) {
 /**
  * @note Address: 0x80141024
  * @note Size: 0x20
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Scales a 4-float vector `src` by scalar `scale`, storing the result
  * into `dest` (`dest[i] = src[i] * scale` for i in 0..3) - a real

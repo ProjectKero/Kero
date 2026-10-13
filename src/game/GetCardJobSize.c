@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800AE754
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Trivial getter for g_cardWorkerState's own `jobSize` field (+0x44) -
  * one of a small cluster of pure getters (no argument used) into this

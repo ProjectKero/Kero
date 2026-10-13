@@ -28,7 +28,7 @@ inline BOOL ResetIndexedElementCapacity(IndexedElementArray *array) {
 /**
  * @note Address: 0x8012F588
  * @note Size: 0x104
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Allocates an empty array with room for `initialCapacity` elements of
  * `stride` bytes, growing by `growBy`. Returns NULL if either allocation
@@ -54,7 +54,7 @@ IndexedElementArray *CreateIndexedElementArray(u32 stride, u32 initialCapacity, 
 /**
  * @note Address: 0x8012F548
  * @note Size: 0x40
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  */
 void FreeIndexedElementArray(IndexedElementArray *array) {
     if (array->data != NULL) {
@@ -66,7 +66,7 @@ void FreeIndexedElementArray(IndexedElementArray *array) {
 /**
  * @note Address: 0x8012F520
  * @note Size: 0x28
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Returns element `index`, or NULL past the end. The bound check is
  * `count >= index`, so `index == count` is accepted, as in retail.
@@ -81,7 +81,7 @@ void *GetIndexedElement(IndexedElementArray *array, u32 index) {
 /**
  * @note Address: 0x8012F47C
  * @note Size: 0xA4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Appends one element, growing `data` by `growBy` elements when it is
  * full, and returns the new element (NULL if the allocation fails).
@@ -108,7 +108,7 @@ void *PushIndexedElement(IndexedElementArray *array) {
 /**
  * @note Address: 0x8012F3A4
  * @note Size: 0xD8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Appends `n` elements and returns the first of them (NULL if growing
  * fails).
@@ -125,7 +125,7 @@ void *AppendIndexedElementArray(IndexedElementArray *array, u32 n) {
 /**
  * @note Address: 0x8012F2F4
  * @note Size: 0xB0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Raises `count` to `count` (never lowers it), growing `data` to the next
  * multiple of `growBy` elements if needed. Returns 0 only if the
@@ -160,7 +160,7 @@ s32 GrowIndexedElementArray(IndexedElementArray *array, u32 count) {
 /**
  * @note Address: 0x8012F26C
  * @note Size: 0x88
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Trims `data` down to `count` elements (freeing it when empty). Returns
  * 0 only if the reallocation fails.
@@ -189,7 +189,7 @@ s32 ShrinkIndexedElementArray(IndexedElementArray *array) {
 /**
  * @note Address: 0x8012F23C
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Returns the index of `element` in `array`, or -1 if it isn't one of its
  * elements.
@@ -209,7 +209,7 @@ s32 GetIndexedElementIndex(IndexedElementArray *array, void *element) {
 /**
  * @note Address: 0x8012F170
  * @note Size: 0xCC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Seals `array` once it is filled: an empty array is freed altogether and
  * 0 returned; otherwise its storage is trimmed to `count` elements (as

@@ -202,7 +202,7 @@ void *CardWorkerThreadMain(void *arg) {
 /**
  * @note Address: 0x800AE804
  * @note Size: 0xA0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Initializes g_cardWorkerState's 2 mutexes and its cond, then creates
  * and resumes the background card-job worker thread (g_cardWorkerThread,

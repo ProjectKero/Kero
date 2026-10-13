@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x80074920
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Appends `b` squared to ring set 0 of g_targetRings. `a` is unused.
  * Mode 0 of the OpAddTargetRingRadius script op.
@@ -19,7 +19,7 @@ void AddTargetRingRadius0(s32 a, f32 b) {
 /**
  * @note Address: 0x800748F0
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Appends `b` squared (a ring radius) to ring set 1 of g_targetRings.
  * `a` is unused. Mode 1 of the OpAddTargetRingRadius script op.
@@ -35,7 +35,7 @@ void AddTargetRingRadius1(s32 a, f32 b) {
 /**
  * @note Address: 0x800748C0
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Adds a box of half extents `halfX`/`halfZ` as entry `index` of box set
  * `table` (g_targetBoxes) and counts it. Called by the

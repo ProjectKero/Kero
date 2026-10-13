@@ -32,7 +32,7 @@ TexturedRect g_timingCountdownRects[0x3] = {
 /**
  * @note Address: 0x8006DEA4
  * @note Size: 0x328
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Called once per frame from LevelStateUpdate.c/LevelStateUpdateStrokePlay.c/
  * LevelStateUpdateAttractMode.c's own shared draw-path tail, right after

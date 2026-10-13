@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800CECD4
  * @note Size: 0x120
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets bit `a` of the active save slot's clipUnlocks bits. If the bit is
  * already set this is a no-op; otherwise it sets the bit and raises

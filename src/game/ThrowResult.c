@@ -184,7 +184,7 @@ static inline PlayerState *GetActivePlayerState(void) {
 /**
  * @note Address: 0x8006D70C
  * @note Size: 0x4F4
- * @note Match: 99.37% (fuzzy)
+ * @note Match: 230 (objcmp) 230 (rawdiff)
  *
  * Sets the throw-result board `sub` (ctx+0x808) to its resting layout: the
  * screen positions, scales and fades of its widgets in pairs of a current
@@ -361,7 +361,7 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
 /**
  * @note Address: 0x8006D57C
  * @note Size: 0x190
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets up the throw-result screen's record `sub` (the one at ctx+0x808):
  * lays out the seven action prompts of the language's VS-setup string table
@@ -418,7 +418,7 @@ void InitThrowResultScreen(ThrowResultScreen *sub) {
 /**
  * @note Address: 0x8006D49C
  * @note Size: 0xE0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * When a level is left for reason 0, 1, 3 or 7, copies the customization
  * bytes (+0x71..+0x75) of the first of the four player records (0xA0 bytes
@@ -768,7 +768,7 @@ void TickChannelApproachValues(ThrowResultScreen *ctx, f32 dt) {
 /**
  * @note Address: 0x8006CAF4
  * @note Size: 0x88
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * `a` is dead (retail's own body overwrites r3 before ever reading it).
  * Calls SetTevPresetB(1), then draws both rects of
@@ -788,7 +788,7 @@ void DrawStackedPanel(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
 /**
  * @note Address: 0x8006CA88
  * @note Size: 0x6C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * `a` is dead (retail's own body overwrites r3 before ever reading it).
  * Calls SetTevPresetB(1), then draws `g_stackedPanelTextRect` via
@@ -807,7 +807,7 @@ void DrawStackedPanelText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
 /**
  * @note Address: 0x8006C9C8
  * @note Size: 0xC0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * A three-piece frame (left cap, 0x68-wide strip, right cap) placed one pixel
  * up and left of the truncated x/y in `b[0]`/`b[4]`. `a` is dead.
@@ -830,7 +830,7 @@ void DrawSmallFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
 /**
  * @note Address: 0x8006C8D0
  * @note Size: 0xF8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * The same three-piece frame as DrawFrameWithIconUnlessOne, with an icon that is the first
  * picture when the byte at a[0xB] is 0 and the second otherwise.
@@ -852,7 +852,7 @@ void DrawFrameWithIconWhenSet(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
 /**
  * @note Address: 0x8006C7D4
  * @note Size: 0xFC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * A three-piece frame (left cap, strip, right cap) with an icon on it: the
  * icon is the second picture unless the byte at a[0xB] is 1.
@@ -874,7 +874,7 @@ void DrawFrameWithIconUnlessOne(void *a, f32 *b, f32 boardW, f32 boardH, f32 dep
 /**
  * @note Address: 0x8006C71C
  * @note Size: 0xB8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * A three-piece wide frame (top cap, a 0x170-wide strip, bottom cap) placed
  * from the truncated x/y in `b[0]`/`b[4]`. `a` is dead.
@@ -894,7 +894,7 @@ void DrawWideFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
 /**
  * @note Address: 0x8006C68C
  * @note Size: 0x90
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Byte-shape twin of DrawSplitFrameText:
  * `a` is dead. Calls SetTevPresetB(1), then draws
@@ -915,7 +915,7 @@ void DrawWideFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
 /**
  * @note Address: 0x8006C580
  * @note Size: 0x10C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * A six-piece frame (a 200-wide left half, a 32-wide right cap): left cap,
  * body strip, bottom-left corner, top of the right half, its strip and its
@@ -946,7 +946,7 @@ void DrawSplitFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
 /**
  * @note Address: 0x8006C4F0
  * @note Size: 0x90
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * `a` is dead (retail's own body overwrites r3 before ever reading
  * it). Calls SetTevPresetB(1), then draws `g_splitFrameTextRects[0]` via
@@ -967,7 +967,7 @@ void DrawSplitFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
 /**
  * @note Address: 0x8006C144
  * @note Size: 0x3AC
- * @note Match: 98.43% (fuzzy)
+ * @note Match: 73 (objcmp) 73 (rawdiff)
  *
  * A byte-identical copy of DrawWindowFrame; the other table entry.
  */
@@ -1016,7 +1016,7 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
 /**
  * @note Address: 0x8006BD98
  * @note Size: 0x3AC
- * @note Match: 98.43% (fuzzy)
+ * @note Match: 73 (objcmp) 73 (rawdiff)
  *
  * Draws a window's frame at `pos` ((pos[0], pos[4]) is its top left): the nine
  * pieces of g_windowFrameRects (corners, edges and the fill) and, when the window's
@@ -1072,7 +1072,7 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
 /**
  * @note Address: 0x8006BD1C
  * @note Size: 0x7C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Calls SetTevPresetB(1), then draws `g_offsetQuadRect` via
  * DrawQuadOffsetXY(&g_offsetQuadRect, 1, (s32)(b[0]+a->0x8a8),
@@ -1115,7 +1115,7 @@ void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 99.50% (fuzzy)
+ * @note Match: 72 (objcmp) 72 (rawdiff)
  *
  * The throw-result board, drawn by UpdateLevelStateAttractMode while the
  * active player's sub-state is 7 (while UpdateSuddenDeathThrowResult takes

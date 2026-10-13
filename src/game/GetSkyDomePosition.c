@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800ABDD4
  * @note Size: 0x38
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Copies the sky dome's position into `out` and returns TRUE, or returns
  * FALSE and leaves `out` alone when the scene has no sky dome. Getter

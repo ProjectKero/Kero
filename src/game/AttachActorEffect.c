@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x8005A3CC
  * @note Size: 0xA0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Allocates a motion node (`AllocActor(ACTOR_TYPE_MOTION, a, -1)`), sets its
  * extraData's own `kind` field to 0x1A, zeroes its own kind-0x1A data

@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x8012EAE0
  * @note Size: 0x64
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Closes a DVD audio stream slot: calls the real SDK
  * `DVDClose((DVDFileInfo *)slot)`, then clears the slot's own busy bit

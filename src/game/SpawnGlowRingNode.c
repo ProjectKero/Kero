@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x800698DC
  * @note Size: 0x98
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Builds the level's glow-ring node (LevelData.glowRingNode): a particle
  * node whose one item is a paused task drawn by DrawGlowRings (draw kind

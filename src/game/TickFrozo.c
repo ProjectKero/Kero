@@ -25,7 +25,7 @@ u8 g_actorCode26Picks[8] = {1, 2, 3};
 /**
  * @note Address: 0x800672D8
  * @note Size: 0x23C
- * @note Match: 95.90% (fuzzy)
+ * @note Match: 127 (objcmp) 127 (rawdiff)
  *
  * Only caller is this file's own `TickFrozo`'s state-3 case (tail
  * call, `TickFrozoSwing(a, self, extra)`); `a`/`self` (the first 2 params)
@@ -149,7 +149,7 @@ static inline s32 TryFrozoGrab(Actor *frozo, Actor *target) {
 /**
  * @note Address: 0x80066F40
  * @note Size: 0x398
- * @note Match: 93.04% (fuzzy)
+ * @note Match: 201 (objcmp) 201 (rawdiff)
  *
  * Tick of Frozo (actor code 0x26, Bottle Cap #37; ice4 places 2), whose
  * club swing (TickFrozoSwing) hits its combo targets; the course script runs

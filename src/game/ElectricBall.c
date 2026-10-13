@@ -166,7 +166,7 @@ void InitElectricBall(Actor *owner, Actor *other) {
 /**
  * @note Address: 0x80057150
  * @note Size: 0xC0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Same ctx+0x74 render-slot pattern as InitFrogTeleporter (see
  * include/game/RenderSlot.h). Links the slot to `link` (arg1, may be NULL):
@@ -211,7 +211,7 @@ void LinkRenderSlot(void *ctx, void *link, f32 scale) {
 /**
  * @note Address: 0x80056FC4
  * @note Size: 0x18C
- * @note Match: 96.50% (fuzzy)
+ * @note Match: 177 (objcmp) 177 (rawdiff)
  *
  * Per-frame update of an electric ball (code 0x18), the crackling ball
  * around the frog; it runs in state 1. Counts its timer up by the frame time;
@@ -344,7 +344,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
 /**
  * @note Address: 0x800561B0
  * @note Size: 0x51C
- * @note Match: 98.36% (fuzzy)
+ * @note Match: 69 (objcmp) 69 (rawdiff)
  *
  * Draws a shape primitive that has no vertex colors and one set of separate
  * texture coordinates (DrawShapePrimitive's SHAPE_PRIMITIVE_SEPARATE_UVS path),

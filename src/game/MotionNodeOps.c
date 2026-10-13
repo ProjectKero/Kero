@@ -153,7 +153,7 @@ typedef struct ColorKeyframeNode {
 /**
  * @note Address: 0x80032D40
  * @note Size: 0x54
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Appends a color keyframe held for `duration` seconds to the actor's
  * keyframe sub-object (reset by ResetActorSubStateAt0x10): stores `color`,
@@ -242,7 +242,7 @@ void AddTextureKeyframe(Actor *arg0) {
 /**
  * @note Address: 0x80032B50
  * @note Size: 0xE4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Adds a key to the texture keyframes (kind 17) of the motion node `node`:
  * the texture id of primitive `primitiveIndex` of shape `shapeIndex`, and
@@ -299,7 +299,7 @@ void SetYawSpinRate(Actor *actor, f32 degrees) {
 /**
  * @note Address: 0x80032AC0
  * @note Size: 0x60
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Motion kind 20: turns the node's parent about Y by its rate for this
  * frame's `dt`, re-normalizing the parent's basis rows.
@@ -316,7 +316,7 @@ void UpdateYawSpinMotion(Actor *node, MotionNodeState *state, f32 dt) {
 /**
  * @note Address: 0x80032AA4
  * @note Size: 0x1C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Zeroes the actor's own extraData byte at +0x12, then ORs 0x20000000
  * into the actor's own flags word - the same flags word and bit

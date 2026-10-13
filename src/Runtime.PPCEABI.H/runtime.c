@@ -317,7 +317,7 @@ lab1:
 /**
  * @note Address: 0x800F7C08
  * @note Size: 0xCC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * MSL/Dolphin SDK runtime helper.
  */

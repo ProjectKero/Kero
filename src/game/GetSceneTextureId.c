@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8005A3B0
  * @note Size: 0x1C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Returns the texture id of the first primitive of scene shape `index`.
  */

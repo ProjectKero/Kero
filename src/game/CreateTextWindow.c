@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800CEC48
  * @note Size: 0x8C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Allocates a zeroed subtitle window with the given line positions and
  * widths, playing subtitle script `msgSet` in `language` (NULL if the

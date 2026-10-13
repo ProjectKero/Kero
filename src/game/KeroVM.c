@@ -76,7 +76,7 @@ static inline void *AllocFromGameHeap(s32 size) {
 /**
  * @note Address: 0x8013615C
  * @note Size: 0x4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Does nothing (codes 0 and KERO_SCRIPT_MAGIC).
  */
@@ -86,7 +86,7 @@ void OpNop(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x80136128
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops the top and adds it to the new top. Same operation as OpAdd, written
  * as a pop so it compiles like retail.
@@ -100,7 +100,7 @@ void OpAddAlt(KeroFiber *dest) {
 /**
  * @note Address: 0x801360F4
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops the top and multiplies the new top by it.
  */
@@ -113,7 +113,7 @@ void OpMultiply(KeroFiber *dest) {
 /**
  * @note Address: 0x801360C0
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops the top and subtracts it from the new top.
  */
@@ -126,7 +126,7 @@ void OpSubtract(KeroFiber *dest) {
 /**
  * @note Address: 0x80136068
  * @note Size: 0x58
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops the divisor and divides the new top by it; a zero divisor gives
  * INT_MAX instead.
@@ -144,7 +144,7 @@ void OpDivide(KeroFiber *dest) {
 /**
  * @note Address: 0x80136008
  * @note Size: 0x60
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops the divisor and replaces the new top with the remainder; a zero
  * divisor gives INT_MAX instead.
@@ -162,7 +162,7 @@ void OpModulo(KeroFiber *dest) {
 /**
  * @note Address: 0x80135FDC
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops the top two values and pushes their bitwise OR.
  */
@@ -176,7 +176,7 @@ void OpBitwiseOr(KeroFiber *dest) {
 /**
  * @note Address: 0x80135FB0
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops the top two values and pushes their bitwise AND.
  */
@@ -202,7 +202,7 @@ void OpLogicalNot(KeroFiber *dest) {
 /**
  * @note Address: 0x80135F74
  * @note Size: 0x1C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets bit 31 of the top value.
  */
@@ -213,7 +213,7 @@ void OpSetSignBit(KeroFiber *dest) {
 /**
  * @note Address: 0x80135F34
  * @note Size: 0x40
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops the top two values and pushes 1 if either is nonzero, else 0.
  */
@@ -227,7 +227,7 @@ void OpLogicalOr(KeroFiber *dest) {
 /**
  * @note Address: 0x80135EF4
  * @note Size: 0x40
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops the top two values and pushes 1 if both are nonzero, else 0.
  */
@@ -241,7 +241,7 @@ void OpLogicalAnd(KeroFiber *dest) {
 /**
  * @note Address: 0x80135EC8
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops the top two values and pushes their XOR.
  */
@@ -345,7 +345,7 @@ void OpNotEqual(KeroFiber *dest) {
 /**
  * @note Address: 0x80135D50
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Jumps by the inline offset, counted from the instruction itself (one
  * earlier than OpJumpRelative).
@@ -361,7 +361,7 @@ void OpJumpRelative2(KeroFiber *dest) {
 /**
  * @note Address: 0x80135D00
  * @note Size: 0x50
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops a value and, if zero, jumps by the inline offset (counted from the
  * operand word); otherwise skips the operand.
@@ -385,7 +385,7 @@ void OpJumpRelativeIfZero(KeroFiber *dest) {
 /**
  * @note Address: 0x80135CB0
  * @note Size: 0x50
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops a value and, if nonzero, jumps by the inline offset (counted from the
  * operand word); otherwise skips the operand.
@@ -409,7 +409,7 @@ void OpJumpRelativeIfNonZero(KeroFiber *dest) {
 /**
  * @note Address: 0x80135C90
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Jumps by the inline offset, counted from the operand word.
  */
@@ -422,7 +422,7 @@ void OpJumpRelative(KeroFiber *dest) {
 /**
  * @note Address: 0x80135C40
  * @note Size: 0x50
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pushes the return address (the code after the 32-bit operand) and jumps
  * to the code index in the operand. Jumps set pc one short because RunKeroVM
@@ -446,7 +446,7 @@ void OpCall(KeroFiber *dest) {
 /**
  * @note Address: 0x80135C04
  * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops the return address and continues there. At top level (only the
  * start arguments on the stack) it ends the fiber instead.
@@ -467,7 +467,7 @@ void OpReturn(KeroFiber *dest) {
 /**
  * @note Address: 0x80135BC4
  * @note Size: 0x40
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pushes the sign-extended 16-bit inline operand.
  */
@@ -483,7 +483,7 @@ void OpPushImmediate16(KeroFiber *dest) {
 /**
  * @note Address: 0x80135B74
  * @note Size: 0x50
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pushes the 32-bit immediate in the next two code words, like
  * OpPushImmediate32.
@@ -503,7 +503,7 @@ void OpPushImmediateWord(KeroFiber *dest) {
 /**
  * @note Address: 0x80135B2C
  * @note Size: 0x48
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pushes a ref to local `operand` (fp + operand).
  */
@@ -519,7 +519,7 @@ void OpPushLocalRef(KeroFiber *dest) {
 /**
  * @note Address: 0x80135B1C
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Discards the top value.
  */
@@ -530,7 +530,7 @@ void OpPop(KeroFiber *dest) {
 /**
  * @note Address: 0x80135AF4
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Drops `operand` values from the stack.
  */
@@ -545,7 +545,7 @@ void OpDrop(KeroFiber *dest) {
 /**
  * @note Address: 0x80135AC8
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Swaps the top two values.
  */
@@ -560,7 +560,7 @@ void OpSwapTop2(KeroFiber *dest) {
 /**
  * @note Address: 0x80135A7C
  * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Enters a frame: pushes fp, points fp at that slot, and reserves `operand`
  * slots for locals (stack[fp + k]).
@@ -586,7 +586,7 @@ void OpEnterFrame(KeroFiber *dest) {
 /**
  * @note Address: 0x80135A54
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Leaves the current frame: drops its locals and restores the caller's fp
  * from the slot OpEnterFrame saved it in.
@@ -603,7 +603,7 @@ void OpRestoreFrame(KeroFiber *dest) {
 /**
  * @note Address: 0x80135A04
  * @note Size: 0x50
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops a ref and a value below it, and stores the value in the referenced
  * variable.
@@ -623,7 +623,7 @@ void OpStoreBelowToIndirect(KeroFiber *dest) {
 /**
  * @note Address: 0x801359C4
  * @note Size: 0x40
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Replaces the ref on top of the stack with the variable's value.
  */
@@ -643,7 +643,7 @@ void OpDereferenceTop(KeroFiber *dest) {
 /**
  * @note Address: 0x80135974
  * @note Size: 0x50
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops a value and a ref below it, and stores the value in the referenced
  * variable.
@@ -663,7 +663,7 @@ void OpStoreTopToIndirect(KeroFiber *dest) {
 /**
  * @note Address: 0x80135914
  * @note Size: 0x60
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops a value and a ref below it, and adds the value to the referenced
  * variable.
@@ -683,7 +683,7 @@ void OpAddAssignIndirect(KeroFiber *dest) {
 /**
  * @note Address: 0x801358B4
  * @note Size: 0x60
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops a value and a ref below it, and subtracts the value from the
  * referenced variable.
@@ -703,7 +703,7 @@ void OpSubAssignIndirect(KeroFiber *dest) {
 /**
  * @note Address: 0x80135854
  * @note Size: 0x60
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops a value and a ref below it, and ANDs the value into the referenced
  * variable.
@@ -723,7 +723,7 @@ void OpAndAssignIndirect(KeroFiber *dest) {
 /**
  * @note Address: 0x801357F4
  * @note Size: 0x60
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops a value and a ref below it, and ORs the value into the referenced
  * variable.
@@ -743,7 +743,7 @@ void OpOrAssignIndirect(KeroFiber *dest) {
 /**
  * @note Address: 0x80135794
  * @note Size: 0x60
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops a value and a ref below it, and XORs the value into the referenced
  * variable.
@@ -763,7 +763,7 @@ void OpXorAssignIndirect(KeroFiber *dest) {
 /**
  * @note Address: 0x80135768
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops the top two values and pushes their sum.
  */
@@ -777,7 +777,7 @@ void OpAdd(KeroFiber *dest) {
 /**
  * @note Address: 0x80135750
  * @note Size: 0x18
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets result to the top of the stack, without popping. Indexed off the fiber
  * base so MWCC uses retail's immediate-offset addressing.
@@ -791,7 +791,7 @@ void OpSetResult(KeroFiber *self) {
 /**
  * @note Address: 0x8013572C
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pushes result.
  */
@@ -803,7 +803,7 @@ void OpPushResult(KeroFiber *dest) {
 /**
  * @note Address: 0x8013568C
  * @note Size: 0xA0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Pops two resource indices and pushes 1 if the resource strings are equal,
  * else 0. The push is an explicit if/else so MWCC does not emit cntlzw.
@@ -834,7 +834,7 @@ void OpStringEquals(KeroFiber *dest) {
 /**
  * @note Address: 0x8013567C
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Ends the fiber.
  */
@@ -845,7 +845,7 @@ void OpEnd(KeroFiber *dest) {
 /**
  * @note Address: 0x80135588
  * @note Size: 0xF4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops a resource index and shows that resource in message widget 0, with
  * widget flag 0x8000 clear. The fiber takes the message box (blockFlags 0xC0)
@@ -873,7 +873,7 @@ void OpShowMessage(KeroFiber *dest) {
 /**
  * @note Address: 0x80135538
  * @note Size: 0x50
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pushes the 32-bit immediate in the next two code words (low half first).
  */
@@ -892,7 +892,7 @@ void OpPushImmediate32(KeroFiber *dest) {
 /**
  * @note Address: 0x801354E8
  * @note Size: 0x50
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pushes the global named by the inline operand (a ref from 0x1000 up).
  */
@@ -908,7 +908,7 @@ void OpPushGlobal(KeroFiber *dest) {
 /**
  * @note Address: 0x80135494
  * @note Size: 0x54
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pushes local `operand` (stack[fp + operand]).
  */
@@ -924,7 +924,7 @@ void OpPushLocal(KeroFiber *dest) {
 /**
  * @note Address: 0x80135418
  * @note Size: 0x7C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pushes the variable named by the ref in local `operand` (stack[fp + operand]),
  * a local or global passed by reference.
@@ -948,7 +948,7 @@ void OpPushIndirect(KeroFiber *dest) {
 /**
  * @note Address: 0x801353FC
  * @note Size: 0x1C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Replaces the top with its bitwise complement.
  */
@@ -959,7 +959,7 @@ void OpBitwiseNot(KeroFiber *dest) {
 /**
  * @note Address: 0x801353C8
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops the shift amount and shifts the new top left by it.
  */
@@ -972,7 +972,7 @@ void OpShiftLeft(KeroFiber *dest) {
 /**
  * @note Address: 0x80135394
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops the shift amount and shifts the new top right by it (arithmetic).
  */
@@ -985,7 +985,7 @@ void OpShiftRightArithmetic(KeroFiber *dest) {
 /**
  * @note Address: 0x801352A8
  * @note Size: 0xEC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Native: opens message widget 0 and shows resource stack[-1] in it, with
  * widget flag 0x8000 set. The fiber takes the message box (blockFlags 0xC0)
@@ -1013,7 +1013,7 @@ void OpShowMessageNoWait(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x80135278
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Native: sets result to MTRandomSmall().
  */
@@ -1024,7 +1024,7 @@ void OpRandom(KeroFiber *dest, void *stack) {
 /**
  * @note Address: 0x80135250
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Native: sets result to event flag stack[-1]'s bit (nonzero if set).
  */
@@ -1039,7 +1039,7 @@ void OpTestEventFlag(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x80135220
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Native: sets event flag stack[-1] and sets result to the updated flag
  * byte.
@@ -1058,7 +1058,7 @@ void OpSetEventFlag(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8013521C
  * @note Size: 0x4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Native: does nothing.
  */
@@ -1068,7 +1068,7 @@ void OpEmpty260(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x80135218
  * @note Size: 0x4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Native: does nothing.
  */
@@ -1078,7 +1078,7 @@ void OpEmpty261(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x801351E8
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Native: clears event flag stack[-1] and sets result to the updated flag
  * byte.
@@ -1096,7 +1096,7 @@ void OpClearEventFlag(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x80135184
  * @note Size: 0x64
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Allocates a zeroed KeroVM with `count` fibers.
  */
@@ -1116,7 +1116,7 @@ KeroVM *AllocKeroVM(s32 count) {
 /**
  * @note Address: 0x80135088
  * @note Size: 0xFC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Frees the loaded scripts, clears the code/resource pointers and widget
  * slots, stops every fiber, and resets the widget rects (rect 0 to
@@ -1162,7 +1162,7 @@ void ResetKeroVM(KeroVM *manager) {
 /**
  * @note Address: 0x80135074
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Returns resource `index`: the resource table holds s32 offsets from its own
  * start. Templates and curves begin with a 4-byte header that callers skip.
@@ -1175,7 +1175,7 @@ void *GetKeroResource(void *owner, s32 index) {
 /**
  * @note Address: 0x80134E70
  * @note Size: 0x204
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Runs one frame of the VM. For each live fiber, counts down waitFrames,
  * collects a popup's answer into result, and notices the message box closing;
@@ -1261,7 +1261,7 @@ s32 RunKeroVM(void *owner) {
 /**
  * @note Address: 0x80134D70
  * @note Size: 0x100
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Starts event `eventIndex` in the first free fiber, skipping the leading
  * KERO_SCRIPT_MAGIC (0x1F is not accepted). Pushes `arg0`, `arg1` and the
@@ -1305,7 +1305,7 @@ KeroFiber *StartKeroEvent(KeroVM *owner, s32 eventIndex, void *arg0, s32 arg1) {
 /**
  * @note Address: 0x80134C74
  * @note Size: 0xFC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Starts a fiber in the first free slot at code index `pc`, which must hold
  * KERO_SCRIPT_MAGIC (or 0x1F). Pushes `arg0`, `arg1` and the count 2.
@@ -1377,7 +1377,7 @@ void LoadKeroScripts(KeroVM *manager, u32 *scripts) {
 /**
  * @note Address: 0x80134B2C
  * @note Size: 0x98
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Opens message widget `slot` in the current widget rect if it is not open
  * (calling onWidgetOpen with it), sets widgetActive, and returns the widget.
@@ -1400,7 +1400,7 @@ WidgetRecord *OpenEventMessageWidget(KeroVM *owner, s32 slot) {
 /**
  * @note Address: 0x80134AE8
  * @note Size: 0x44
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Closes and clears message widget `slot`, if one is open.
  */
@@ -1416,7 +1416,7 @@ void CloseEventMessageWidget(KeroVM *owner, s32 slot) {
 /**
  * @note Address: 0x80134AC8
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets widget rect `index` of the KeroVM at `base` to {a, b, c, d}.
  * `unused7` is unread but kept: retail's caller passes it explicitly.

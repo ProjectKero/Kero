@@ -23,7 +23,7 @@
 /**
  * @note Address: 0x80053310
  * @note Size: 0x314
- * @note Match: 94.77% (fuzzy)
+ * @note Match: 56 (objcmp) 56 (rawdiff)
  *
  * TickSpiderWeb's own state-3 delegate for the "attached
  * projectile" record (`sub`): accumulates `sub->0x20` by `delta`
@@ -218,7 +218,7 @@ void TickSpiderWeb(void *a, Actor *b) {
 /**
  * @note Address: 0x80052F14
  * @note Size: 0x1C4
- * @note Match: 99.61% (fuzzy)
+ * @note Match: 14 (objcmp) 14 (rawdiff)
  *
  * A frog lands on a scripted web (code 0x13): unless the level is locked or
  * the frog is flagged 0x80, it is held on the web's nearest spoke (pose 8),

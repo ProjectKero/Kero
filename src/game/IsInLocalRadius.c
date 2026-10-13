@@ -13,7 +13,7 @@
 /**
  * @note Address: 0x8009987C
  * @note Size: 0xC8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Whether `target` lies within `radius` of `center`, where `center` is in
  * the local space of `node`: 0 while the level's flags word has bit 0x20 or

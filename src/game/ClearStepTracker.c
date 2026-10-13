@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8006DE64
  * @note Size: 0x40
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Empties the tracker: no steps, state 0, and config and step -1.
  */

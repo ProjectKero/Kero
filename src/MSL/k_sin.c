@@ -14,7 +14,7 @@ static const double S6 = 1.58969099521155010221e-10;
 /**
  * @note Address: 0x800FE35C
  * @note Size: 0xA0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 double __kernel_sin(double x, double y, int iy) {
     double z, r, v;

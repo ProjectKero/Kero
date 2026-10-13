@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x80037138
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Counts the tiny tees chained after `actor` through their extra data's
  * body.next (TinyTeeExtraData, which sits just after this in retail). The

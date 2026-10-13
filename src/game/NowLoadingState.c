@@ -19,7 +19,7 @@ void InitNowLoadingState(void) {
 /**
  * @note Address: 0x80022DA0
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Resets g_pendingPlayMode (the logo-state routing byte UpdateNowLoadingState
  * reads, see its own comment above) to 0.

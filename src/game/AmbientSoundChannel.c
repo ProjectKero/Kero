@@ -20,7 +20,7 @@ u8 g_ambientSoundFadeTimer;
 /**
  * @note Address: 0x800CBB88
  * @note Size: 0x9C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The music/song-bank loader. See game/SongBank.h for the full writeup. Sole
  * known caller: GameBoot's boot-sequence switch, case 6 (run once at
@@ -49,7 +49,7 @@ void LoadSongBank(void) {
 /**
  * @note Address: 0x800CBB78
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Setter: called with 0 by nearly every game state's exit handler to stop
  * this state's ambient channel request; the first parameter is dead in the
@@ -63,7 +63,7 @@ void SetAmbientSoundChannel(s32 unused, s32 channelPlusOne) {
 /**
  * @note Address: 0x800CBB44
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Fades the ambient channel to `volume` over `fadeMs` (see
  * SetSoundChannelVolume). The first parameter is unused.
@@ -86,7 +86,7 @@ void SetAmbientSoundChannelVolume(s32 unused, s32 volume, s32 fadeMs) {
 /**
  * @note Address: 0x800CBA54
  * @note Size: 0xF0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * One confirmed caller (InitVsSetupState) calls this directly.
  * game/UpdateAmbientSoundChannelAndMusicStream.c (MainLoop's own per-frame

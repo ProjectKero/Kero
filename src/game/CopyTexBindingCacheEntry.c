@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x8005A364
  * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Copies one 0x24-byte message-texture-cache slot (via
  * GetTextureCacheSlot) out into caller-provided `dest`.

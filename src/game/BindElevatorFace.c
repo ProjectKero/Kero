@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x8008EBAC
  * @note Size: 0x44
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Draw callback of an Elevator: binds its waiting face (texture0) in state
  * 0 and its busy face (texture1) otherwise. Always returns 1.

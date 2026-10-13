@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800A6F08
  * @note Size: 0x7F4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Links every leaf at or below `node` onto `*listHead` and returns the OR of
  * their masks. A leaf `node` returns its full mask; below that only the low

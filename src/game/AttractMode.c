@@ -256,7 +256,7 @@ static inline AttractCourse *GetAttractCourseEntry(s8 step) {
 /**
  * @note Address: 0x800987B8
  * @note Size: 0xD4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Prepares the attract-mode demo that StartNewGameSetup then plays: picks
  * one of the five worlds at random (`(seed % 5) * 8`, g_levelTable holding
@@ -378,7 +378,7 @@ s32 StartNewGameSetup(void) {
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
- * @note Match: 99.22% (fuzzy)
+ * @note Match: 140 (objcmp) 140 (rawdiff)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
  * LevelState's InitLevelState: allocates and zeroes the SAME
@@ -623,7 +623,7 @@ void InitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x80097E0C
  * @note Size: 0x20C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `exit`: ExitLevelState's
  * teardown without the stocked-item copy, the exit-reason-7 case or the
@@ -713,7 +713,7 @@ void ExitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 96.71% (fuzzy)
+ * @note Match: 275 (objcmp) 275 (rawdiff)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * LevelStateUpdate's UpdateLevelState (same `g_levelData`
@@ -1053,7 +1053,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 99.22% (fuzzy)
+ * @note Match: 95 (objcmp) 95 (rawdiff)
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (SetupStrokePlayTurnState). It has no
@@ -1777,7 +1777,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80095B94
  * @note Size: 0x68
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * `g_attractModePhaseHandlers[4]` - Attract Mode's own dispatch-table slot 4, called as
  * `(ctx, pad, dt)` like every sibling entry (see LevelStateUpdateAttractMode's
@@ -1818,7 +1818,7 @@ s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80095534
  * @note Size: 0x660
- * @note Match: 99.58% (fuzzy)
+ * @note Match: 55 (objcmp) 55 (rawdiff)
  *
  * Attract Mode's per-frame aim input, the same code as ApplyChampionAimInput
  * and ApplyStrokePlayAimInput (without the click sounds); called from
@@ -2079,7 +2079,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
 /**
  * @note Address: 0x80095334
  * @note Size: 0x200
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Attract mode's scene-load callback (passed to LoadStateScene by
  * InitLevelStateAttractMode). Picks the kind/sub-kind pair at
@@ -2304,7 +2304,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80094F14
  * @note Size: 0x2C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Byte-for-byte identical shape (and struct-field offsets) to
  * TryClaimFlaggedSlot (0x800901D0, see TryClaimFlaggedSlot), just

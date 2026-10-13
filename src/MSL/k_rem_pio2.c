@@ -25,7 +25,7 @@ static const double twon24 = 5.96046447753906250000e-08;
 /**
  * @note Address: 0x800FD508
  * @note Size: 0xE54
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 int __kernel_rem_pio2(double *x, double *y, int e0, int nx, int prec, const int *ipio2) {
     int jz, jx, jv, jp, jk, carry, n, iq[20], i, j, k, m, q0, ih;

@@ -89,7 +89,7 @@ TypewriterText *CreateTypewriterText(s32 maxGlyphs) {
 /**
  * @note Address: 0x8008AEBC
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void DestroyTypewriterText(TypewriterText *tw) {
     if (tw != NULL) {
@@ -125,7 +125,7 @@ void SetTypewriterTextPosition(TypewriterText *tw, f32 x, f32 y) {
 /**
  * @note Address: 0x8008AE28
  * @note Size: 0x54
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Selects font `fontId` and caches its cell size.
  */
@@ -139,7 +139,7 @@ void SetTypewriterTextFont(TypewriterText *tw, s32 fontId) {
 /**
  * @note Address: 0x8008AE20
  * @note Size: 0x8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void SetTypewriterTextUnk26(TypewriterText *tw, u8 value) {
     tw->unk26 = value;
@@ -148,7 +148,7 @@ void SetTypewriterTextUnk26(TypewriterText *tw, u8 value) {
 /**
  * @note Address: 0x8008AE18
  * @note Size: 0x8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void SetTypewriterTextColor(TypewriterText *tw, u32 rgba) {
     *(u32 *) &tw->color = rgba;
@@ -157,7 +157,7 @@ void SetTypewriterTextColor(TypewriterText *tw, u32 rgba) {
 /**
  * @note Address: 0x8008AE10
  * @note Size: 0x8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void SetTypewriterTextCharInterval(TypewriterText *tw, f32 charInterval) {
     tw->charInterval = charInterval;
@@ -166,7 +166,7 @@ void SetTypewriterTextCharInterval(TypewriterText *tw, f32 charInterval) {
 /**
  * @note Address: 0x8008AE08
  * @note Size: 0x8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void SetTypewriterTextFadeSpeed(TypewriterText *tw, f32 fadeSpeed) {
     tw->fadeSpeed = fadeSpeed;
@@ -175,7 +175,7 @@ void SetTypewriterTextFadeSpeed(TypewriterText *tw, f32 fadeSpeed) {
 /**
  * @note Address: 0x8008ADFC
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 BOOL IsTypewriterTextFinished(TypewriterText *tw) {
     return (tw->flags >> 1) & 1;

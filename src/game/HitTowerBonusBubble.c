@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8006766C
  * @note Size: 0x3C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * A hit handler: if the target's height (pos.y) is below the mover's, runs
  * HitBonusBubble with all three arguments and returns TRUE, else returns FALSE.

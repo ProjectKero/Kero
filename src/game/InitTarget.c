@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x80074958
  * @note Size: 0x58
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Calls InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_TARGET), sets 2
  * fields on ctx's own extra-data buffer (`+0x24` = 4, `+0x27` = 0),
@@ -32,7 +32,7 @@ void InitTarget(Actor *ctx) {
 /**
  * @note Address: 0x8007494C
  * @note Size: 0xC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Stores a byte into the actor's own extra-data buffer at +0x27.
  * Confirmed caller is OpSetTargetTable (ForwardTwoValues33),

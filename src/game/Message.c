@@ -19,7 +19,7 @@ void FlushTextRingSegment1(void *entry) {
 /**
  * @note Address: 0x800CE738 (FlushTextRingSegment2), 0x800CE770 (FlushTextRingSegment1)
  * @note Size: 0x38 each
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * A near-identical pair: each flushes one half of the text ring buffer
  * (g_textStringData) - FlushTextRingSegment2 the [unk8,unkC) range,
@@ -36,7 +36,7 @@ void FlushTextRingSegment2(void *entry) {
 /**
  * @note Address: 0x800CE704
  * @note Size: 0x34
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Resets both font atlases (g_fontAtlas0, g_fontAtlas1) via
  * ResetFontAtlas.
@@ -49,7 +49,7 @@ void ResetFontAtlases(void) {
 /**
  * @note Address: 0x800CE6C4
  * @note Size: 0x40
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets g_activeFontAtlas to &g_fontAtlas0/&g_fontAtlas1 for index 0/1
  * respectively (returning that same pointer); leaves g_activeFontAtlas
@@ -68,7 +68,7 @@ FontAtlasContext *SetFontAtlas(s32 a) {
 /**
  * @note Address: 0x800CE68C
  * @note Size: 0x38
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Returns &g_fontAtlas0 for index 0, &g_fontAtlas1 for index 1, NULL
  * otherwise.

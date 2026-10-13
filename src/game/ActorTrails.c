@@ -59,7 +59,7 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
 /**
  * @note Address: 0x80022B8C
  * @note Size: 0x130
- * @note Match: 87.34% (fuzzy)
+ * @note Match: 74 (objcmp) 74 (rawdiff)
  *
  * The per-frame callback of render-slot nodes (type 4, entry 3 of the
  * table TickCollisionTreeSiblings dispatches through): the node's pose byte (subtype)
@@ -220,7 +220,7 @@ s32 StepActorTrailTasks(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80022858
  * @note Size: 0xDC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Checks whether `trigger` (arg1, a s16 id field at +0x18 must be >= 0 to
  * even run) overlaps a target object - the current level's boss/actor at
@@ -260,7 +260,7 @@ s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
 /**
  * @note Address: 0x80022850
  * @note Size: 0x8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 s32 TreeStateCallbackNoop1(Scene *scene, Actor *actor) {
     return 0;

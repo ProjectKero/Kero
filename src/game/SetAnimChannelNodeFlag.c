@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8012C390
  * @note Size: 0x50
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Shows or hides shape `index` of render slot `actor`'s model by clearing
  * or setting its SHAPE_RECORD_HIDDEN flag. Returns the shape, or NULL if

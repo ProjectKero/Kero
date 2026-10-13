@@ -117,7 +117,7 @@ Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
 /**
  * @note Address: 0x800798D0
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sibling of ReleaseUfoPlayer above
  * (retail-contiguous, immediately following it): stores 2 values into
@@ -134,7 +134,7 @@ void SetUfoLaunch(Actor *actor, s32 shortValue, f32 floatValue) {
 /**
  * @note Address: 0x800798BC
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets bit 0x2 of a u8 field at the actor's own extra-data buffer +0x21.
  * Confirmed caller is OpReleaseUfoPlayer
@@ -458,7 +458,7 @@ void TickUfo(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80078C4C
  * @note Size: 0x1C4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * A frog touches the UFO (the dome, code 0x28, or the saucer, code 0x2C,
  * which points at the dome). The first touch rewinds the frog (snapshot 10)
@@ -531,7 +531,7 @@ BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x80078C40
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets the UFO's frontEffect, the actor its beam keeps in front of it
  * (script: SetUfoFrontEffect).
@@ -544,7 +544,7 @@ void SetUfoFrontEffect(Actor *actor, s32 value) {
 /**
  * @note Address: 0x800788B4
  * @note Size: 0x38C
- * @note Match: 94.60% (fuzzy)
+ * @note Match: 108 (objcmp) 108 (rawdiff)
  *
  * Tick callback of a code 0x3D actor, a coloured glow round the child (+0x30)
  * of the actor it follows. It is drawn at a fixed scale (1.5 by 1.0 by 1.5, the
@@ -629,7 +629,7 @@ void TickUfoBeam(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80078834
  * @note Size: 0x80
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Picks one of `a`'s own +0x74 sub-object's +0x30/+0x34 fields (+0x30
  * if its own +0x25 byte is 0 or 1, else +0x34) and writes it into the
@@ -656,7 +656,7 @@ BOOL RefreshDrawItemListField0x18(Actor *a, void *item) {
 /**
  * @note Address: 0x800786C8
  * @note Size: 0x16C
- * @note Match: 97.66% (fuzzy)
+ * @note Match: 7 (objcmp) 7 (rawdiff)
  *
  * Draw callback of a node whose extra data holds two spin angles (+0x1C,
  * +0x20) and a draw counter (+0x25, cleared here). Sets the node's scale and

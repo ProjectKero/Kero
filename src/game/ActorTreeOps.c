@@ -60,7 +60,7 @@ typedef struct {
 /**
  * @note Address: 0x800B1E40
  * @note Size: 0x218
- * @note Match: 98.51% (fuzzy)
+ * @note Match: 25 (objcmp) 25 (rawdiff)
  *
  * Allocates a render-slot actor identified by `key`. Fast path:
  * LookupRenderSlotKeyRecordFast(mgr->0x60, key, &vecA, &vecB) looks up a live entry; if
@@ -256,7 +256,7 @@ void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
 /**
  * @note Address: 0x800B1C58
  * @note Size: 0x130
- * @note Match: 96.05% (fuzzy)
+ * @note Match: 21 (objcmp) 21 (rawdiff)
  *
  * The shared pool-node release hook: registered via
  * InitScene's `SetPoolNodeReleaseHook((PoolNodeReleaseFunc) PoolNodeReleaseHook)`,
@@ -618,7 +618,7 @@ void ClearCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
 /**
  * @note Address: 0x800B0A2C
  * @note Size: 0x44
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Flags the chain of group nodes (type 2 or 9) above `actor` with
  * `mask`, nearest first. It stops at the first ancestor that is not a group
@@ -643,7 +643,7 @@ void FlagAncestorGroups(Actor *actor, u32 mask) {
 /**
  * @note Address: 0x800B09FC
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * If the parent of `actor` is a group node (type 2 or 9), flags it
  * with 0x01000000.

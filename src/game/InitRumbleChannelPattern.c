@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8013F764
  * @note Size: 0x54
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Starts channel `index` of the pad rumble table (g_padRumbleChannels; its
  * channels follow a 4-byte header) on waveform 1, inactive and ramping

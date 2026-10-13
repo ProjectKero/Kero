@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x80066D40
  * @note Size: 0xD8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Called once per frame from `UpdateLevelState` as `AccumulateLevelTickAndCStickDelta(0, 1,
  * g_levelData)` whenever no message is pending. `a` (r3) is dead - real

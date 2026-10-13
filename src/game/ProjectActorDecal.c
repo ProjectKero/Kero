@@ -25,7 +25,7 @@ f32 g_markerDecalCorners[20] = {
 /**
  * @note Address: 0x800C6F68
  * @note Size: 0x1B4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Appends a new decal to the octree root `arg0`'s fixed-capacity (64)
  * `decals` array - a NO-OP if already full. Looks up the actor `arg1`'s

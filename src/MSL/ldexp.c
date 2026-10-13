@@ -10,7 +10,7 @@ static const double tiny = 1.0e-300;
 /**
  * @note Address: 0x800FE6CC
  * @note Size: 0x1C4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 double ldexp(double x, int n)
 {

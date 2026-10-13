@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x8014052C
  * @note Size: 0x44
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Single-vector (non-looping) version of RotateVectors's per-point math:
  * rotates one packed vec3 direction vector (`src`) by the 3x3 part of `mtx`

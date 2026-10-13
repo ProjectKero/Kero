@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800FE424
  * @note Size: 0xD4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 double cos(double x) {
     double y[2], z = 0.0;

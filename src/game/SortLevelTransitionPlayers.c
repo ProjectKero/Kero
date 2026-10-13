@@ -13,7 +13,7 @@
 /**
  * @note Address: 0x80085054
  * @note Size: 0x7C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sorts the transition's players with CompareLevelTransitionParamRecords,
  * then sets mode0/mode1 from g_holeModePairs by the current hole's mode.

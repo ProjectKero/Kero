@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8004E170
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Increments the actor's extra-data +0x1D pause counter. Pairs with ResumeMammothEvent;
  * reached through g_keroNatives.
@@ -18,7 +18,7 @@ void PauseMammothEvent(Actor *actor) {
 /**
  * @note Address: 0x8004E15C
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Decrements the actor's extra-data +0x1D pause counter. Pairs with PauseMammothEvent;
  * reached through g_keroNatives.

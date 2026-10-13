@@ -428,7 +428,7 @@ void InitGashaponState(void) {
 /**
  * @note Address: 0x80072D08
  * @note Size: 0x74
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * GAME_STATE_GASHAPON (8)'s real exit handler: mutes the ambient sound
  * channel, clears pad slot 1's own flags, releases the state's own
@@ -454,7 +454,7 @@ void ExitGashaponState(void) {
 /**
  * @note Address: 0x80072974
  * @note Size: 0x39C
- * @note Match: 90.46% (fuzzy)
+ * @note Match: 199 (objcmp) 199 (rawdiff)
  *
  * Draws the Gashapon prize popup scaled by the state float at +0x24 and
  * centred on (+0x18, +0x1C): a backdrop quad, a panel quad and the prize
@@ -525,7 +525,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
 /**
  * @note Address: 0x80072690
  * @note Size: 0x2E4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Draws the Gashapon panel twice, once with the texture of the actor in
  * g_actorTable[5] and once with the one in [4]; the second pass skips the
@@ -597,7 +597,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
 /**
  * @note Address: 0x80071E98
  * @note Size: 0x7F8
- * @note Match: 99.05% (fuzzy)
+ * @note Match: 89 (objcmp) 89 (rawdiff)
  *
  * The Gashapon screen update, run `frames` times. Each step refreshes the four
  * pads and runs the machine for the current phase: wait for A (B leaves, and

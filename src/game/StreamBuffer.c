@@ -30,7 +30,7 @@ u8 g_streamBufferMask;
 /**
  * @note Address: 0x8012E5A0
  * @note Size: 0x16C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Services a read request against a StreamBuffer: first drains any bytes
  * already cached in the buffer, then, if more are still needed, issues a
@@ -108,7 +108,7 @@ int ServiceStreamBuffer(StreamBuffer* self, void* dst, u32 size)
 /**
  * @note Address: 0x8012E58C
  * @note Size: 0x14
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Drops the bytes cached from the last read, so the next
  * ServiceStreamBuffer reads straight from the disc.
@@ -122,7 +122,7 @@ void ResetStreamBufferCache(StreamBuffer *self) {
 /**
  * @note Address: 0x8012E55C
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  */
 s32 CancelStreamBufferRead(DVDCommandBlock *block) {
     if (block != NULL) {

@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x8005426C
  * @note Size: 0xF0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Makes `ctx` a Lily Pad (ACTOR_CODE_LILY_PAD): its motionA/motionC/motionD/
  * motionB take a/c/d/b (in that order), unk34 is cleared, the actor is

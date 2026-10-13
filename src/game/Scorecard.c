@@ -125,7 +125,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
 /**
  * @note Address: 0x80075FB0
  * @note Size: 0x808
- * @note Match: 99.33% (fuzzy)
+ * @note Match: 119 (objcmp) 119 (rawdiff)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
  * context blob (`g_scorecardContext`, the same global `ScorecardState`'s
@@ -450,7 +450,7 @@ void InitScorecardState(void) {
 /**
  * @note Address: 0x80075F70
  * @note Size: 0x40
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Exit handler for game state 9 (scorecard). See
  * ScorecardStateInit (InitScorecardState) and
@@ -738,7 +738,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
 /**
  * @note Address: 0x80075208
  * @note Size: 0x630
- * @note Match: 99.90% (fuzzy)
+ * @note Match: 41 (objcmp) 41 (rawdiff)
  *
  * Draws the head to head scorecard (the view modes other than 0): the
  * panel, the pointer for the card being shown (a different one in mode 2),
@@ -915,7 +915,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
 /**
  * @note Address: 0x800749B0
  * @note Size: 0x2C8
- * @note Match: 97.05% (fuzzy)
+ * @note Match: 22 (objcmp) 22 (rawdiff)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `update`. Runs the screen's ticks
  * (TickScorecardState), then, unless frame updates are suspended, draws the

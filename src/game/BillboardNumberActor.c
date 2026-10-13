@@ -179,7 +179,7 @@ static inline void DrawGlyphQuad(u8 *quad, GlyphUVRect *rect) {
 /**
  * @note Address: 0x80062804
  * @note Size: 0xA8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Fills a new bonus bubble's extra data: random points (0 to 70 in tens),
  * the position and scale it wobbles around, waiting state; then gives the
@@ -223,7 +223,7 @@ void ResetBonusBubble(Actor *actor) {
 /**
  * @note Address: 0x800627B0
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets what the bonus bubble awards (OpSetBonusBubblePoints).
  */
@@ -237,7 +237,7 @@ void SetBonusBubblePoints(Actor *actor, s32 value) {
 /**
  * @note Address: 0x8006279C
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Whether the bonus bubble is still waiting to be popped.
  */
@@ -251,7 +251,7 @@ BOOL IsBonusBubbleUnpopped(Actor *actor) {
 /**
  * @note Address: 0x800624E0
  * @note Size: 0x2BC
- * @note Match: 99.54% (fuzzy)
+ * @note Match: 23 (objcmp) 23 (rawdiff)
  *
  * The tick of a bonus bubble. While it waits (state 0) it wobbles: unless
  * mode bit 8 is set the position, and always the scale, follow noise2 of the
@@ -425,7 +425,7 @@ s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x80062300
  * @note Size: 0x50
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Calls SetChannelMtx(6, g_rotatingTexMtx) (whatever that shared matrix
  * currently holds), marks bit 0 of the shared render-state global's
@@ -552,7 +552,7 @@ void DrawBonusBubble(Actor *node, void *item) {
 /**
  * @note Address: 0x80061DAC
  * @note Size: 0x25C
- * @note Match: 99.04% (fuzzy)
+ * @note Match: 27 (objcmp) 27 (rawdiff)
  *
  * Draws the shape primitive `item` of `node` with separate texture
  * coordinate arrays and no vertex colors (the layout of DrawShapePrimitive's
@@ -704,7 +704,7 @@ void DrawBillboardNodePrimitive(Actor *node, void *item) {
 /**
  * @note Address: 0x80061338
  * @note Size: 0x6C4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Draws a billboard number node's value as glyph quads. With
  * BILLBOARD_NUMBER_GLYPH it is a single glyph after a tilted plus sign (a

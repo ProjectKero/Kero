@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x8006E3AC
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Zeroes all 0x10 real bytes of g_timingCountdown.
  */

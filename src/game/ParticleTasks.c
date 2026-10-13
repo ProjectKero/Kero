@@ -177,7 +177,7 @@ done:
 /**
  * @note Address: 0x8013689C
  * @note Size: 0x7C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Writes the texture-cache handle of the task manager's texture slot
  * `slot` into `ctx`+4, loading the texture (unbound) first if needed; -1
@@ -353,7 +353,7 @@ s32 StepParticleTask(ParticleTask *task, f32 dt) {
 /**
  * @note Address: 0x801364B8
  * @note Size: 0x8C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Allocates a zeroed task manager with room for `count` tasks, clears its
  * texture slots and installs it as g_taskManager (NULL on allocation
@@ -382,7 +382,7 @@ TaskManager *AllocTaskManager(s32 count) {
 /**
  * @note Address: 0x80136408
  * @note Size: 0xB0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Empties g_taskManager for the next scene: frees every pooled task and
  * unloads and clears every texture slot. Called from ResetScene.
@@ -412,7 +412,7 @@ void ResetTaskManager(void) {
 /**
  * @note Address: 0x80136270
  * @note Size: 0x198
- * @note Match: 97.70% (fuzzy)
+ * @note Match: 43 (objcmp) 43 (rawdiff)
  *
  * Allocates a task with room for `count` elements of `stride` bytes after
  * its 0x110-byte header and registers it in the first free entry of

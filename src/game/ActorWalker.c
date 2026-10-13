@@ -113,7 +113,7 @@ void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
 /**
  * @note Address: 0x80010F80
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Takes the actor pointer directly (not an KeroFiber/list[-N]
  * indirection like the g_keroNatives-siblings in this same family -
@@ -239,7 +239,7 @@ void SettleYOnGround(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x80010B8C
  * @note Size: 0xC8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * For animations 3 to 6 of the actor's render slot, whether its animation
  * time has reached the marker time (marker[0] to marker[3]) that its model
@@ -387,7 +387,7 @@ void UpdateActorWalker(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 /**
  * @note Address: 0x800106E4
  * @note Size: 0x38
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  */
 void SetTargetIdAndFlag(void *ctx, s8 id) {
     RenderSlotExtraData *sub = ((Actor *) ctx)->extraData;
@@ -400,7 +400,7 @@ void SetTargetIdAndFlag(void *ctx, s8 id) {
 /**
  * @note Address: 0x80010690
  * @note Size: 0x54
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * `b`'s +0x7A byte is a state selector. The case-1 path calls
  * AdvanceAnimTimerAndEvaluate's own real 2-arg canonical signature (f32(void

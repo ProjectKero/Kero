@@ -14,7 +14,7 @@
 /**
  * @note Address: 0x80137D8C
  * @note Size: 0xA0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Clears `atlas` and sets it up for the font texture `image` (`size`
  * bytes) with `cellWidth` x `cellHeight` glyph cells; sizingMode gets bit
@@ -42,7 +42,7 @@ BOOL InitFontAtlas(FontAtlasContext *atlas, TexImageDesc *image, s32 size, s32 c
 /**
  * @note Address: 0x80137D7C
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets `atlas`'s glyph table and the two words after it.
  */
@@ -55,7 +55,7 @@ void SetFontAtlasGlyphTable(FontAtlasContext *atlas, GlyphTableEntry *glyphTable
 /**
  * @note Address: 0x80137C70
  * @note Size: 0x10C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Loads a font atlas's texture into the texture cache, binds it as a
  * one-item draw list, and recomputes the atlas's cell UV scales. Returns

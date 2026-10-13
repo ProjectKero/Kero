@@ -99,7 +99,7 @@ static inline void GrowPlanet(PlanetSelectState *state, s32 index) {
 /**
  * @note Address: 0x80084E30
  * @note Size: 0x224
- * @note Match: 99.60% (fuzzy)
+ * @note Match: 13 (objcmp) 13 (rawdiff)
  *
  * See game/PlanetSelectState.h for the real Init/Update/Exit writeup
  * and the PlanetSelectState struct's own field-by-field evidence.
@@ -171,7 +171,7 @@ void InitPlanetSelectState(void) {
 /**
  * @note Address: 0x80084DB4
  * @note Size: 0x7C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * See game/PlanetSelectState.h for the full writeup. Retail re-reads
  * `g_selectScreenState` fresh at each field access rather than caching it in a
@@ -336,7 +336,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
 /**
  * @note Address: 0x80084370
  * @note Size: 0x620
- * @note Match: 99.09% (fuzzy)
+ * @note Match: 196 (objcmp) 196 (rawdiff)
  *
  * g_planetSelectPhaseHandlers phase-handler table entry 0 - VS mode's
  * planet picker: a 5-entry (0-4, wraps both directions) cursor over the
@@ -653,7 +653,7 @@ s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f3
 /**
  * @note Address: 0x80083E94
  * @note Size: 0x3CC
- * @note Match: 99.57% (fuzzy)
+ * @note Match: 24 (objcmp) 24 (rawdiff)
  *
  * Draws this screen's 3D scene through scene view 1, DrawWorldHubScene's
  * twin (the two screens share their planet carousel): the selected planet

@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800CBC24
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Target of ForwardTwoValues35's OpSetMusicStreamVolumeRamp -
  * forwards both incoming argSlot values unchanged into

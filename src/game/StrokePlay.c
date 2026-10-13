@@ -250,7 +250,7 @@ static inline void SetStrokePlayScriptedShot(LevelData *level, Actor *anim, f32 
 /**
  * @note Address: 0x80094BF4
  * @note Size: 0xC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets the gate byte that picks the direction of the g_strokePlayRamp ramp in
  * StrokePlayLevelState (unrelated to the throw kind).
@@ -286,7 +286,7 @@ void SetStrokePlayThrowKind(s32 arg0) {
 /**
  * @note Address: 0x80094BD0
  * @note Size: 0xC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Reads the pending stroke-play throw kind (the value the throw result and
  * the auto-advance switch on); reached from the actor event VM.
@@ -347,7 +347,7 @@ s32 GetStrokePlayGrade(s32 kind) {
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
- * @note Match: 96.28% (fuzzy)
+ * @note Match: 201 (objcmp) 201 (rawdiff)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
  * sibling of LevelStateAttractMode's own InitLevelStateAttractMode
@@ -625,7 +625,7 @@ void InitLevelStateStrokePlay(void) {
 /**
  * @note Address: 0x800943F0
  * @note Size: 0x1CC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `exit`. Copies each
  * player's score and result fields into g_levelTransitionParams.players,
@@ -720,7 +720,7 @@ void ExitLevelStateStrokePlay(void) {
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 96.38% (fuzzy)
+ * @note Match: 349 (objcmp) 349 (rawdiff)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
@@ -1025,7 +1025,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 /**
  * @note Address: 0x80093C88
  * @note Size: 0xD8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * `g_strokePlayPhaseHandlers[7]`, stroke play's throw result phase. With a pad it just
  * runs UpdateSuddenDeathThrowResult. Without one it runs it on a zeroed pad
@@ -1069,7 +1069,7 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 97.92% (fuzzy)
+ * @note Match: 418 (objcmp) 418 (rawdiff)
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -2085,7 +2085,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80091080
  * @note Size: 0x3E0
- * @note Match: 99.17% (fuzzy)
+ * @note Match: 39 (objcmp) 39 (rawdiff)
  *
  * `g_strokePlayPhaseHandlers[4]`, stroke play's "advance to the next turn" phase: the twin
  * of AdvanceChampionTurn. It advances on any pad press, on the 0x800 flag
@@ -2151,7 +2151,7 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800907C0
  * @note Size: 0x8C0
- * @note Match: 98.33% (fuzzy)
+ * @note Match: 93 (objcmp) 93 (rawdiff)
  *
  * Stroke play's per-frame aim input, called by SetupStrokePlayAimTurnState with the
  * player's pad (or a scripted pad record) and the scene view. The active
@@ -2528,7 +2528,7 @@ static void TurnPlayerTowardTarget(LevelData *level, s32 playerIndex) {
 /**
  * @note Address: 0x800905C0
  * @note Size: 0x200
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Stroke play's scene-load callback (passed to LoadStateScene by its level
  * state). The same code as attract mode's PickAttractModeKinds
@@ -2730,7 +2730,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800901D0
  * @note Size: 0x2C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * One-shot "claim" helper: if the byte flag at +2 is still 0, sets it to 1,
  * clears the byte at +0xE, and returns 0xA (claimed); otherwise returns -1

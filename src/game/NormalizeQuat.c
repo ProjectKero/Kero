@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x801429CC
  * @note Size: 0xC8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Writes `src` scaled to unit length to `dst`: the length is the fast
  * square root of the sum of the four squares, and a quaternion of length

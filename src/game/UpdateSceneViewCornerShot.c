@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x80082ECC
  * @note Size: 0x1DC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Camera mode 11 (entry 11 of the status table): puts the eye at the corner
  * shot's base point, raised by its spread when the corner index is below 4

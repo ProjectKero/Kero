@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800CEBF4
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets `window`'s font to font atlas `fontId`.
  */

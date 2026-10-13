@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x80137FA0
  * @note Size: 0x84
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Replaces the rotation track of `tracks` with `src` converted by
  * BuildTrackKeys, freeing the old keys; a NULL `src` leaves the track empty.
@@ -33,7 +33,7 @@ void SetMotionRotTrack(MotionTracks *tracks, TrackFile *src) {
 /**
  * @note Address: 0x80137F1C
  * @note Size: 0x84
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Replaces the position track of `tracks` with `src` converted by
  * BuildTrackKeys, freeing the old keys; a NULL `src` leaves the track empty.

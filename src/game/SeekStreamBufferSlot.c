@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x8012EB44
  * @note Size: 0x90
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * `fseek`-shaped stream repositioning for one of the StreamBuffer
  * slots: `whence` 0/1/2 match the standard SEEK_SET/SEEK_CUR/SEEK_END

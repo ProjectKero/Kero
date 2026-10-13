@@ -30,7 +30,7 @@ TexturedRect g_levelTickQuadRects[3] = {
 /**
  * @note Address: 0x80066AFC
  * @note Size: 0x244
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Called once per frame from `UpdateLevelState` with no arguments. A
  * no-op unless `g_levelData` is set and `g_configState.active` is

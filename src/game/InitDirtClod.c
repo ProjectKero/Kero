@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x8008FDF4
  * @note Size: 0x70
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Makes `ctx` a Dirt Clod (code 0x3C), waiting for the player. Its dust is
  * picked by the texture of `dustSource`, or the plain preset with none.

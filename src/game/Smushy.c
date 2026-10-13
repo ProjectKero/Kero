@@ -81,7 +81,7 @@ Actor *InitSmushy(Actor *actor, s32 *slotIds, s32 c) {
 /**
  * @note Address: 0x8004256C
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Increments the actor's extra-data +0x1D pause counter. Pairs with ResumeSmushy;
  * reached through g_keroNatives.
@@ -94,7 +94,7 @@ void PauseSmushy(Actor *actor) {
 /**
  * @note Address: 0x80042558
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Decrements the actor's extra-data +0x1D pause counter. Pairs with PauseSmushy;
  * reached through g_keroNatives.
@@ -293,7 +293,7 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80041C88
  * @note Size: 0x4C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Pauses the owner's child's first two particle tasks (PARTICLE_TASK_PAUSED).
  */
@@ -318,7 +318,7 @@ s32 PauseEmitterTasks(void *ctx) {
 /**
  * @note Address: 0x80041C40
  * @note Size: 0x48
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sums how many particles the owner's child's first two tasks (the shadow's
  * two particleTasks) still have live. Returns 1 if there is no child or the

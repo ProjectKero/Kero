@@ -12,7 +12,7 @@
 /**
  * @note Address: 0x8004A6A4
  * @note Size: 0x1CC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Draw callback of a node whose extra data holds 64 quads (see
  * QuadBatchExtraData): binds the texture of `item`, sets up position and

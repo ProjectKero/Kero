@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x800A0C2C
  * @note Size: 0x144
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Allocates a single WorkerThreadBlock (see game/WorkerThread.h) used as both
  * the new OSThread's 0x4000-byte stack (growing down from &block->thread) and
@@ -38,7 +38,7 @@ WorkerThreadBlock *CreateWorkerThread(LevelData *level) {
 /**
  * @note Address: 0x800A0BF0
  * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Starts the level's loader thread, if it has one; InitLevelState calls it
  * right after CreateWorkerThread. Returns whether there was one.
@@ -57,7 +57,7 @@ s32 ResumeWorkerThread(LevelData *level) {
 /**
  * @note Address: 0x800A0BB4
  * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Whether the loader thread in `block` is still running (FALSE for no
  * block). UpdateChampionCourseIntro and UpdateChampionLoadingScreen poll it before finishing the level load.
@@ -72,7 +72,7 @@ BOOL IsWorkerThreadRunning(WorkerThreadBlock *block) {
 /**
  * @note Address: 0x800A0B44
  * @note Size: 0x70
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Waits for the level's loader thread to finish, then frees its block and
  * clears LevelData.workerThread. Does nothing if there is none.

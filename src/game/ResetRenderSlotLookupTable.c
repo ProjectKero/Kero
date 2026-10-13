@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x8013BA7C
  * @note Size: 0xDC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Teardown/reset counterpart of game/AllocCounted48ByteArray.c's own
  * `AllocCounted48ByteArray(count)` - that allocator builds a single

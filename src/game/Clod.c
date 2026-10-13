@@ -73,7 +73,7 @@ Actor *InitClod(Actor *source, Vec *from, Vec *to, Vec *toEnd) {
 /**
  * @note Address: 0x80063120
  * @note Size: 0xC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sibling of SetActorExtraDataByteField0x25 above
  * (retail-contiguous, immediately following it): same
@@ -87,7 +87,7 @@ void SetClodLinkedActor(Actor *actor, s32 value, f32 unused) {
 /**
  * @note Address: 0x80063114
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Stores a byte into the actor's own extra-data buffer at +0x25.
  * Confirmed caller is OpSetActorExtraDataByteField0x25 (ForwardTwoValues25),
@@ -101,7 +101,7 @@ void SetActorExtraDataByteField0x25(Actor *actor, s32 value) {
 /**
  * @note Address: 0x80062E58
  * @note Size: 0x2BC
- * @note Match: 98.02% (fuzzy)
+ * @note Match: 139 (objcmp) 139 (rawdiff)
  *
  * State 0 of a Clod: waits for the level player to come to rest within a unit (on the ground plane) of either end
  * of the trigger while the player stands (state 6, not hurt). Within one unit

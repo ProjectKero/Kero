@@ -15,7 +15,7 @@ const f32 kNormalizeVec2Epsilon = 1e-7f;
 /**
  * @note Address: 0x80140B1C
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Paired-single (Gekko SIMD) lerp: `dest[i] = a[i] + t * (b[i] - a[i])`
  * for i=0..2 (a real Vec3, not 4 floats - the `+0x8` loads/stores use
@@ -49,7 +49,7 @@ void LerpVec3(void *dest, void *a, void *b, f32 t) {
 /**
  * @note Address: 0x80140AC8
  * @note Size: 0x54
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Normalizes a 2-float pair `v` to unit length IN PLACE, using the same
  * homogeneous fast-inverse-sqrt routine as game/

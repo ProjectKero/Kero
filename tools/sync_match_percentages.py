@@ -1,50 +1,50 @@
 #!/usr/bin/env python3
-"""Whole-project sync of every `@note Match:` doc-comment line to
-`N% (fuzzy)` from build/GKREB2/report.json's per-function fuzzy_match_percent.
-Lines in any other form (bare percentages, instruction counts, `NonMatching`,
-trailing remarks) are rewritten to that form too.
+"""Whole-project sync of every `@note Match:` doc-comment line to the
+function's real byte-level match status.
 
-This is the project-wide counterpart to update_match_note.py (which takes an
-explicit function-name list): scans every src/**/*.c file, finds every doc
-comment block of the form `@note Match: N% (fuzzy)` immediately followed by
-a function definition, looks up that function's real current percentage,
-and (with --apply) rewrites just the numeric literal in place whenever it
-differs at the 2-decimal precision the notes are written in (or by more
-than --threshold, if one is given).
+Two metrics, measured against the retail .o:
+  - objcmp: per-function byte differences (code + relocation) from
+    `elfutil.py objcmp` on the unit's retail vs source .o files.
+  - rawdiff: per-function "real difference" count from
+    `elfutil.py rawdiff` (code + relocation, same total).
 
-Deliberately conservative about what it touches:
-  - Only `(fuzzy)`-tagged claims are compared against fuzzy_match_percent -
-    an `(instrs)` tag or a free-text "(N of M instructions differ)" is a
-    DIFFERENT metric (see kero-verification-discipline skill) and is left
-    alone entirely, never "corrected" against the wrong metric.
-  - The function-name match uses the same regex shape as the project's own
-    manual audits this session: comment block closes with `*/`, then an
-    optional `static`/`inline`, a return type, and `name(args) {` - if a
-    file's own structure doesn't cleanly parse this way it's skipped, not
-    guessed at.
-  - Never invents a report.json entry for a function report.json doesn't
-    know about (e.g. a function report.json still calls None) - those are
-    silently skipped, not zeroed out.
+Line format after sync:
+  - Perfect match:   `@note Match: 100%`
+  - Partial match:   `@note Match: N (objcmp) M (rawdiff)`
 
-Run `ninja build/GKREB2/report.json` first so the report is fresh.
+where N is the objcmp byte-diff count and M is the rawdiff count.
+For most functions N == M (objcmp code+reloc == rawdiff real), but
+they can differ when objcmp and rawdiff classify a byte differently.
+
+The old `(fuzzy)` format is migrated on first run: any line that is
+not yet in the new format is rewritten.  `(instrs)`-tagged lines and
+free-text remarks are left alone (different metric, per
+kero-verification-discipline).
+
+Deliberately conservative:
+  - The function-name match uses the same regex shape as the project's
+    manual audits: comment block closes with `*/`, then an optional
+    `static`/`inline`, a return type, and `name(args) {`.
+  - Never invents a count for a function the .o files don't contain.
+  - Requires both .o files to exist; skips the unit if either is
+    missing (run `ninja` first).
 
 Usage:
-    python tools/sync_match_percentages.py              # dry run, prints diffs
-    python tools/sync_match_percentages.py --apply       # writes changes
-    python tools/sync_match_percentages.py --apply --threshold 0.5   # ignore small moves
+    python tools/sync_match_percentages.py              # dry run
+    python tools/sync_match_percentages.py --apply       # write changes
     python tools/sync_match_percentages.py --root src/game
 
-After --apply, `git diff` shows exactly which percentages moved and by how
-much - review that diff (a large swing warrants checking WHY, per
-kero-verification-discipline, not just trusting the number) before
-committing.
+After --apply, `git diff` shows exactly which claims moved.
 """
 import argparse
 import glob
-import json
+import os
 import re
+import subprocess
 import sys
 
+# Matches a doc-comment `@note Match: <anything>` immediately followed by
+# a function definition.  Group 1 = the claimed text, group 2 = fn name.
 CLAIM_RE = re.compile(
     r'@note Match: ?([^\n]*)'
     r'.*?\*/\s*\n'
@@ -52,91 +52,192 @@ CLAIM_RE = re.compile(
     re.S,
 )
 
+# New-format claim: "100%" or "N (objcmp) M (rawdiff)"
+NEW_FMT_RE = re.compile(
+    r'(?P<pct>100%)'
+    r'|(?P<oc>\d+) \(objcmp\) (?P<rd>\d+) \(rawdiff\)'
+)
 
-def load_actual(report_path='build/GKREB2/report.json'):
-    r = json.load(open(report_path, encoding='utf-8'))
-    actual = {}
-    for u in r.get('units', []):
-        for f in u.get('functions', []):
-            fp = f.get('fuzzy_match_percent')
-            if fp is not None:
-                actual.setdefault(f['name'], []).append(fp)
-    return actual
+# elfutil objcmp per-function line patterns
+OBJCMP_DIFF_RE = re.compile(r'(\w+): (\d+) code difference\(s\), (\d+) relocation')
+OBJCMP_ID_RE = re.compile(r'(\w+): IDENTICAL')
+RAWDIFF_DIFF_RE = re.compile(r'(\d+) real difference')
+RAWDIFF_ID_RE = re.compile(r'IDENTICAL')
 
 
-def scan_file(path, actual, threshold):
+def unit_o_paths(src_path):
+    """Map a source .c path to (retail_o, source_o) under build/GKREB2/."""
+    stem = src_path[:-2]  # strip .c
+    src_o = os.path.join('build', 'GKREB2', stem + '.o')
+    obj_o = src_o.replace(os.sep + 'src' + os.sep, os.sep + 'obj' + os.sep, 1)
+    if os.sep + 'src' + os.sep not in src_o:
+        # src/ is the first path component: build/GKREB2/src/...
+        obj_o = src_o.replace(os.sep + 'src' + os.sep, os.sep + 'obj' + os.sep, 1)
+    return obj_o, src_o
+
+
+def run_objcmp(obj_o, src_o):
+    """Return {fn: (code_diffs, reloc_diffs)} for every function in the unit."""
+    r = subprocess.run(
+        ['python', 'tools/elfutil.py', 'objcmp', obj_o, src_o],
+        capture_output=True, text=True,
+    )
+    result = {}
+    for line in r.stdout.splitlines():
+        m = OBJCMP_DIFF_RE.match(line)
+        if m:
+            result[m.group(1)] = (int(m.group(2)), int(m.group(3)))
+            continue
+        m = OBJCMP_ID_RE.match(line)
+        if m:
+            result[m.group(1)] = (0, 0)
+    return result
+
+
+def run_rawdiff(obj_o, src_o, fn):
+    """Return the rawdiff real-diff count for one function, or None."""
+    r = subprocess.run(
+        ['python', 'tools/elfutil.py', 'rawdiff', obj_o, src_o, fn],
+        capture_output=True, text=True,
+    )
+    first = r.stdout.splitlines()[0] if r.stdout else ''
+    if RAWDIFF_ID_RE.search(first):
+        return 0
+    m = RAWDIFF_DIFF_RE.search(first)
+    if m:
+        return int(m.group(1))
+    return None
+
+
+def measure_unit(src_path):
+    """Measure every function in a unit. Returns {fn: (objcmp_total, rawdiff)}."""
+    obj_o, src_o = unit_o_paths(src_path)
+    if not os.path.exists(obj_o) or not os.path.exists(src_o):
+        return None
+    objcmp = run_objcmp(obj_o, src_o)
+    result = {}
+    for fn, (code, reloc) in objcmp.items():
+        total = code + reloc
+        rd = run_rawdiff(obj_o, src_o, fn)
+        result[fn] = (total, rd)
+    return result
+
+
+def format_match(objcmp_total, rawdiff):
+    """Format the new @note Match: value."""
+    if rawdiff is None:
+        return None
+    if objcmp_total == 0 and rawdiff == 0:
+        return '100%'
+    return f'{objcmp_total} (objcmp) {rawdiff} (rawdiff)'
+
+
+def parse_claim(claimed_str):
+    """Parse a claimed Match value. Returns (kind, objcmp, rawdiff) or None.
+    kind is 'new', 'fuzzy', or 'other'."""
+    claimed = claimed_str.strip()
+    m = NEW_FMT_RE.fullmatch(claimed)
+    if m:
+        if m.group('pct'):
+            return ('new', 0, 0)
+        return ('new', int(m.group('oc')), int(m.group('rd')))
+    if re.fullmatch(r'[\d.]+% \(fuzzy\)', claimed):
+        return ('fuzzy', None, None)
+    if re.fullmatch(r'[\d.]+%', claimed):
+        return ('fuzzy', None, None)
+    return ('other', None, None)
+
+
+def scan_file(path, measured_cache, threshold):
+    """Find stale @note Match: lines in one .c file."""
     text = open(path, encoding='utf-8', errors='replace').read()
-    edits = []  # (claimed_str, claimed_val, fn, actual_val, match_span_of_number)
+    edits = []
     for m in CLAIM_RE.finditer(text):
         claimed_str = m.group(1)
-        num = re.fullmatch(r'([\d.]+)% \(fuzzy\)', claimed_str)
-        claimed_val = float(num.group(1)) if num else None
         fn = m.group(2)
-        vals = actual.get(fn)
-        if not vals:
+        kind, c_oc, c_rd = parse_claim(claimed_str)
+        if kind == 'other':
+            continue  # (instrs) or free-text: leave alone
+
+        # Look up measured values
+        measured = measured_cache.get(path)
+        if measured is None:
             continue
-        # A function can appear more than once in report.json only if
-        # something is genuinely ambiguous (shouldn't happen for a real
-        # symbol) - if so, skip rather than guess.
-        if len(set(round(v, 4) for v in vals)) != 1:
+        vals = measured.get(fn)
+        if vals is None:
             continue
-        real = vals[0]
-        if claimed_val is None or abs(round(real, 2) - claimed_val) > threshold:
-            # locate the exact numeric literal's span for a minimal edit
-            num_start = m.start(1)
-            num_end = m.end(1)
-            edits.append((path, fn, claimed_val, real, num_start, num_end))
+        a_oc, a_rd = vals
+        new_str = format_match(a_oc, a_rd)
+        if new_str is None:
+            continue
+
+        # Decide if the claim is stale
+        if kind == 'new':
+            if c_oc == a_oc and c_rd == a_rd:
+                continue  # already correct
+        else:  # fuzzy or bare %: always migrate to new format
+            pass
+
+        num_start = m.start(1)
+        num_end = m.end(1)
+        edits.append((path, fn, claimed_str, new_str, num_start, num_end))
     return edits
-
-
-def format_pct(v):
-    # Match the project's own convention: 2 decimals, trim trailing zeros
-    # only down to whole numbers (matches existing hand-written style
-    # closely enough; doesn't need to be perfect since this is a number,
-    # not prose).
-    s = f'{v:.2f}'
-    return s
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--apply', action='store_true', help='write changes (default: dry run)')
-    ap.add_argument('--threshold', type=float, default=0.0)
+    ap.add_argument('--threshold', type=float, default=0.0,
+                    help='(legacy; ignored in byte-diff mode)')
     ap.add_argument('--root', default='src', help='directory to scan (default: src)')
-    ap.add_argument('--report', default='build/GKREB2/report.json')
     args = ap.parse_args()
 
-    actual = load_actual(args.report)
-
-    all_edits = []
-    for path in glob.glob(f'{args.root}/**/*.c', recursive=True):
-        edits = scan_file(path, actual, args.threshold)
-        all_edits.extend(edits)
-
-    if not all_edits:
-        print('No stale @note Match (fuzzy) claims found.')
+    c_files = sorted(glob.glob(os.path.join(args.root, '**', '*.c'), recursive=True))
+    if not c_files:
+        print(f'No .c files found under {args.root}/')
         return 0
 
-    # Group by file so we can apply back-to-front (offsets stay valid)
+    # Measure each unique unit once
+    measured_cache = {}
+    units_measured = 0
+    units_missing = 0
+    for path in c_files:
+        if path in measured_cache:
+            continue
+        m = measure_unit(path)
+        measured_cache[path] = m
+        if m is not None:
+            units_measured += 1
+        else:
+            units_missing += 1
+
+    all_edits = []
+    for path in c_files:
+        all_edits.extend(scan_file(path, measured_cache, args.threshold))
+
+    if not all_edits:
+        print(f'No stale @note Match claims found '
+              f'({units_measured} units measured, {units_missing} missing .o).')
+        return 0
+
     by_file = {}
-    for path, fn, claimed, real, s, e in all_edits:
-        by_file.setdefault(path, []).append((fn, claimed, real, s, e))
+    for path, fn, claimed, new, s, e in all_edits:
+        by_file.setdefault(path, []).append((fn, claimed, new, s, e))
 
     total = 0
-    for path, items in by_file.items():
+    for path, items in sorted(by_file.items()):
         print(f'{path}:')
-        for fn, claimed, real, s, e in sorted(items, key=lambda x: x[3]):
-            was = f'{claimed:.2f}%' if claimed is not None else 'non-numeric'
-            print(f'  {fn}: claimed {was} -> actual {real:.2f}%')
+        for fn, claimed, new, s, e in sorted(items, key=lambda x: x[3]):
+            print(f'  {fn}: "{claimed}" -> "{new}"')
             total += 1
         if args.apply:
             text = open(path, encoding='utf-8').read()
-            # apply back-to-front so earlier spans stay valid
-            for fn, claimed, real, s, e in sorted(items, key=lambda x: -x[3]):
-                text = text[:s] + format_pct(real) + '% (fuzzy)' + text[e:]
+            for fn, claimed, new, s, e in sorted(items, key=lambda x: -x[3]):
+                text = text[:s] + new + text[e:]
             open(path, 'w', encoding='utf-8').write(text)
 
-    print(f'\n{total} stale claim(s) found across {len(by_file)} file(s).')
+    print(f'\n{total} stale claim(s) across {len(by_file)} file(s) '
+          f'({units_measured} units measured, {units_missing} missing .o).')
     if not args.apply:
         print('Dry run only - rerun with --apply to write changes, then `git diff` to review.')
     else:

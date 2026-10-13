@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8012C4F0
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Adds `firstTexBindingIndex` to the texture id of each of `shape`'s
  * primitives, rebasing a loaded model's ids onto the texBindingCache

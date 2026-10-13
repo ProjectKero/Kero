@@ -450,7 +450,7 @@ void InitPicwickState(void) {
 /**
  * @note Address: 0x8005F1A0
  * @note Size: 0x60
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Exit handler for game state 4, a 3-tab FROGS/ITEMS/OPTIONS management
  * screen shown by the hub-world companion character "Basket-kun"
@@ -475,7 +475,7 @@ void ExitPicwickState(void) {
 /**
  * @note Address: 0x8005EE90
  * @note Size: 0x310
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Draws the Picwick screen's small selection window (render slot 6's
  * sheet): the nine-piece frame at (150, 150) to (482, 294), the title bar and
@@ -798,7 +798,7 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
 /**
  * @note Address: 0x8005E0DC
  * @note Size: 0x164
- * @note Match: 99.05% (fuzzy)
+ * @note Match: 40 (objcmp) 40 (rawdiff)
  *
  * The Picwick screen's backdrop: three texture sheets drawn one after the
  * other. The first sheet (render slot 4) gets the two header quads and the
@@ -1993,7 +1993,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
 /**
  * @note Address: 0x8005B45C
  * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Per-frame update for game state 4, a 3-tab FROGS/ITEMS/OPTIONS management
  * screen shown by the hub-world companion character "Basket-kun" (English

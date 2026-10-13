@@ -13,7 +13,7 @@ s8 g_configStateIndex = -1;
 /**
  * @note Address: 0x80066F10
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Zeroes the first 0x14 of `g_configState`'s 0x18 real bytes, leaving its
  * own `+0x14` field untouched.
@@ -25,7 +25,7 @@ void ClearConfigStateHead(void) {
 /**
  * @note Address: 0x80066EA8
  * @note Size: 0x68
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * First arg (`a`) is dead. Resets the shared `g_configState`
  * config-state blob to `{ active=1, threshold=0, baseline=b, flags=0,
@@ -53,7 +53,7 @@ void ResetConfigState(s32 a, s32 b) {
 /**
  * @note Address: 0x80066E98
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pure getter for g_configState.threshold. The signature has an s32 argument
  * (see GetConfigThreshold) even though this body never reads it -
@@ -67,7 +67,7 @@ s32 GetConfigThreshold(s32 arg) {
 /**
  * @note Address: 0x80066E64
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * If `g_configState.active` is clear, returns 0. Otherwise returns
  * `g_configState.threshold >= g_configState.baseline` (a plain signed
@@ -88,7 +88,7 @@ s32 CompareConfigStateWords(s32 arg) {
 /**
  * @note Address: 0x80066E54
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Confirmed signature has an s32 argument (see game/
  * SetConfigStateWord) even though this body never reads it - both real
@@ -103,7 +103,7 @@ void ResetConfigStateByte(s32 value) {
 /**
  * @note Address: 0x80066E44
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pure getter for g_configState.word10, pairing with SetConfigStateWord
  * (SetConfigStateWord). The signature has an s32 argument (see
@@ -118,7 +118,7 @@ s32 GetConfigStateWord(s32 arg) {
 /**
  * @note Address: 0x80066E34
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Real first arg (r3) is dead - trivial setter for g_configState.word10. Part
  * of a small cluster of getters/setters into this same struct (see siblings
@@ -132,7 +132,7 @@ void SetConfigStateWord(s32 unused, s32 value) {
 /**
  * @note Address: 0x80066E18
  * @note Size: 0x1C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * If g_configState's own offset-0 flag is set, copies its +0x8 s32 field
  * into its +0x4 field - the same +0x4 field GetConfigThreshold's

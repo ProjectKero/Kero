@@ -26,7 +26,7 @@
 /**
  * @note Address: 0x8013935C
  * @note Size: 0x364
- * @note Match: 96.06% (fuzzy)
+ * @note Match: 36 (objcmp) 36 (rawdiff)
  *
  * Writes `track`'s value at `frame` to `out`: a lerp between the keys
  * either side of `frame`, holding the first and last keys outside their
@@ -325,7 +325,7 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
 /**
  * @note Address: 0x80138B30
  * @note Size: 0x430
- * @note Match: 92.64% (fuzzy)
+ * @note Match: 258 (objcmp) 258 (rawdiff)
  *
  * Fills in the tangents of a rotation spline key, Kochanek-Bartels style but on
  * quaternions. The logs of the rotation from the key to its previous and to its
@@ -434,7 +434,7 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
 /**
  * @note Address: 0x80138024
  * @note Size: 0xB0C
- * @note Match: 96.34% (fuzzy)
+ * @note Match: 573 (objcmp) 573 (rawdiff)
  *
  * A struct-repacking allocator: given a source array `arg2` of `arg0`
  * elements, allocates (via Z_Malloc) and fills a NEW array whose

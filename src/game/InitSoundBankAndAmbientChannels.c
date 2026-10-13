@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x800CCF94
  * @note Size: 0x70
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Called once from MainLoop, at boot. Registers Z_Malloc/
  * Z_Free as the heap-allocator callbacks for InitSoundBankState

@@ -327,7 +327,7 @@ static inline void FreeWidgetRecordManager(void) {
 /**
  * @note Address: 0x800BB788
  * @note Size: 0x12C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Frees the current widget record manager, if any (FreeWidgetRecordManager),
  * then allocates a zeroed manager with room for `count` records, gives it
@@ -448,7 +448,7 @@ void DrawActiveWidgetRecords(void) {
 /**
  * @note Address: 0x800BB260
  * @note Size: 0xCC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Releases every active widget record (as FreeRecordHeapBuffers does
  * for one) and unloads the manager's resource slot, keeping the manager
@@ -567,7 +567,7 @@ WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
 /**
  * @note Address: 0x800BB074
  * @note Size: 0x80
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Releases one record (ReleaseWidgetRecord).
  */
@@ -623,7 +623,7 @@ void SetWidgetRecordPosition(WidgetRecord *record, s16 x, s16 y) {
 
 /**
  * @note Address: 0x800BAF1C (4 functions, through 0x800BAFC4)
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * These 4 setters build up a small callback-driven
  * drawable object ("newObj" below - real struct/type name unconfirmed).
@@ -688,7 +688,7 @@ void SetWidgetRecordPivot(WidgetRecord *record, f32 pivotX, f32 pivotY) {
 /**
  * @note Address: 0x800BAE60
  * @note Size: 0xBC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Moves `record`'s typewriter cursor to the start of a new line (see
  * StartNewTextLine).
@@ -832,7 +832,7 @@ done:
 /**
  * @note Address: 0x800BA818
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Gives `record` new text to reveal. If it is still revealing text, the new
  * text is queued in `savedText` and follows once the current text ends.
@@ -850,7 +850,7 @@ void SetWidgetRecordText(WidgetRecord *record, char *text) {
 /**
  * @note Address: 0x800BA7E8
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * SetWidgetRecordText with the arguments for the text's format codes.
  */
@@ -868,7 +868,7 @@ void SetWidgetRecordFormattedText(WidgetRecord *record, char *text, WidgetFormat
 /**
  * @note Address: 0x800BA768
  * @note Size: 0x80
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Empties `record`'s text: clears the glyph grid, puts the cursor at the
  * start of the first line and drops the current and queued text.
@@ -888,7 +888,7 @@ void ClearWidgetRecordText(WidgetRecord *record) {
 /**
  * @note Address: 0x800BA164
  * @note Size: 0x604
- * @note Match: 97.55% (fuzzy)
+ * @note Match: 147 (objcmp) 147 (rawdiff)
  *
  * Draws `record`'s box background as a 9-slice mesh of 32x32 quads
  * covering boxWidth x boxHeight (rounded up to 16-pixel cells, so an odd
@@ -983,7 +983,7 @@ void DrawWidgetGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u
 /**
  * @note Address: 0x800B9C2C
  * @note Size: 0x37C
- * @note Match: 99.60% (fuzzy)
+ * @note Match: 17 (objcmp) 17 (rawdiff)
  *
  * Draws `record`'s glyph grid with font `atlas` (slot 0 of
  * g_widgetGlyphDrawFns).

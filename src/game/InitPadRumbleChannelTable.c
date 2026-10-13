@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x8013FCA0
  * @note Size: 0x7C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Allocates and zeroes a 0x250-byte buffer holding 4 "pad-rumble
  * channel" records (0x24-byte stride, see game/InitRumbleChannelPattern.h),

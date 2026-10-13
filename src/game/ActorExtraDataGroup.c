@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x8006DE18
  * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Appends one entry to the timed-event log at `ctx` (see
  * game/TimedEventLog3C.h): `ctx->count` indexes 3 parallel arrays
@@ -53,7 +53,7 @@ void StartStepTracker(StepTracker *tracker, s32 arg) {
 /**
  * @note Address: 0x8006DC78
  * @note Size: 0xF8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Advances a running tracker (state 1) by `dt`: each step whose end time the
  * timer has passed is left behind (the config word for the tracker is set
@@ -89,7 +89,7 @@ s32 StepTimedTracker(StepTracker *tracker, f32 dt) {
 /**
  * @note Address: 0x8006DC6C
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Returns the tracker's step.
  */
@@ -100,7 +100,7 @@ s32 GetTrackerStep(StepTracker *tracker) {
 /**
  * @note Address: 0x8006DC5C
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Returns the id of entry `index` of a timed event log (its `longs`).
  */
@@ -111,7 +111,7 @@ s32 GetTimedEventLogId(StepTracker *log, s32 index) {
 /**
  * @note Address: 0x8006DC34
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Confirmed against the real object. Reads a config-state struct's byte field
  * at +0x1 (the same field StepTimedTracker treats as a "current tier" index) and

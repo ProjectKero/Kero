@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800CD024
  * @note Size: 0x4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Retail-contiguous sibling of ForwardToGetSoundModeByte above: a real
  * no-op stub (a bare `blr`). Its own body can't prove whether it takes
@@ -22,7 +22,7 @@ void OnLevelMessageClosed(s32 arg0) {
 /**
  * @note Address: 0x800CD004
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Real u8 passthrough forwarder to the confirmed GetSoundModeByte
  * (SoundModeByte) - this function's own disasm can't distinguish

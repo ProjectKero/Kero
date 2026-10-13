@@ -525,7 +525,7 @@ Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 param)
 /**
  * @note Address: 0x8005907C
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Increments the actor's extra-data +0x1D pause counter. Pairs with ResumeBlizzardMonster;
  * reached through g_keroNatives.
@@ -538,7 +538,7 @@ void PauseBlizzardMonster(Actor *actor) {
 /**
  * @note Address: 0x80059068
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Decrements the actor's extra-data +0x1D pause counter. Pairs with PauseBlizzardMonster;
  * reached through g_keroNatives.
@@ -551,7 +551,7 @@ void ResumeBlizzardMonster(Actor *actor) {
 /**
  * @note Address: 0x80058D90
  * @note Size: 0x2D8
- * @note Match: 97.01% (fuzzy)
+ * @note Match: 82 (objcmp) 82 (rawdiff)
  *
  * State 0 of the Blizzard Monster: waits for the player (in one of its
  * states 9-29) to come within a cone that widens with the player's height
@@ -800,7 +800,7 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
 /**
  * @note Address: 0x80058454
  * @note Size: 0x45C
- * @note Match: 97.38% (fuzzy)
+ * @note Match: 88 (objcmp) 88 (rawdiff)
  *
  * Per-frame update of the Blizzard Monster (actor code 0x1C). Its state
  * byte picks what it is doing: 0 waits for the player (TickBlizzardMonsterIdle),
@@ -948,7 +948,7 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80058440
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Touch handler of the Blizzard Monster (DispatchActorHit, code 0x1C): marks
  * it touched (extra data +0x1E = 1) and returns 1.
@@ -989,7 +989,7 @@ s32 RotateParticleAboutEmitter(ParticleTask *task, TaskParticle *particle, f32 d
 /**
  * @note Address: 0x800583C0
  * @note Size: 0x1C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Looks up an
  * entry in a table of pointers at `a + 0x68` (real table/field shape

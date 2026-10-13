@@ -224,7 +224,7 @@ void InitJpTitleState(void) {
 /**
  * @note Address: 0x80082CAC
  * @note Size: 0x84
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * GAME_STATE_JP_TITLE (12)'s real exit handler: if the state's own
  * +0x10 field is non-NULL, releases it via ToggleRecordFlagAndTeardown and clears it;
@@ -367,7 +367,7 @@ void UpdateJpTitleState(s32 elapsedFrames) {
 /**
  * @note Address: 0x80082840
  * @note Size: 0x274
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Phase 0: the title screen's main menu, three rows (continue/new game,
  * the VS entry, options). Up/down move the highlight with wrap-around and
@@ -486,7 +486,7 @@ s32 UpdateJpTitleFadeToHubPhase(void *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80082584
  * @note Size: 0x1AC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Phases 2 and 3: plays a full-screen movie. Step 0 only advances; step 1
  * creates the movie, silences the ambient channel, opens the movie for the
@@ -575,7 +575,7 @@ s32 UpdateJpTitleFadeToVsSetupPhase(void *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800821B0
  * @note Size: 0x2C4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * The title screen's options menu (phase 5): three on/off rows. On entry it
  * opens the text panel, seeds the three toggles from the save slot's sound
@@ -667,7 +667,7 @@ s32 UpdateJpTitleOptionsPhase(void *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80081D94
  * @note Size: 0x41C
- * @note Match: 96.25% (fuzzy)
+ * @note Match: 213 (objcmp) 213 (rawdiff)
  *
  * Draws the JP title screen over the gradient backdrop with the scrolling
  * tiled background. Phases other than 5 show the main menu: the title banner

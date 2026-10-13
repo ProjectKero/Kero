@@ -59,7 +59,7 @@ static inline u8 GetMusicStreamVolume(void) {
 /**
  * @note Address: 0x800CDEB8
  * @note Size: 0x238
- * @note Match: 90.08% (fuzzy)
+ * @note Match: 84 (objcmp) 84 (rawdiff)
  *
  * Starts the sound system, called once at boot with (Z_Malloc,
  * Z_Free): initializes AR/ARQ/AI and MusyX, applies the console's
@@ -187,7 +187,7 @@ void FadeSeMasterVolume(s32 volume, s32 fadeMs) {
 /**
  * @note Address: 0x800CDD30
  * @note Size: 0x74
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Real DVDCBCallback (matches its type exactly) - the sole real
  * caller (UpdateMusicStreamState) passes it directly to
@@ -214,7 +214,7 @@ void OnMusicStreamPrepared(s32 result, DVDFileInfo *info) {
 /**
  * @note Address: 0x800CDD08
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Real DVDCBCallback (matches its type exactly) - the sole real
  * caller (UpdateMusicStreamState) passes it directly to
@@ -338,7 +338,7 @@ void UpdateMusicStreamState(void) {
 /**
  * @note Address: 0x800CDA60
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * No argument used - sets g_musicStreamState's own +4 byte field to the
  * constant 1.
@@ -350,7 +350,7 @@ void CancelMusicStream(void) {
 /**
  * @note Address: 0x800CDA2C
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Requests a new music stream: stores `filename` into the music-stream
  * state's own +8 filename pointer, splits `flags`' own low 2 bits
@@ -372,7 +372,7 @@ void RequestMusicStreamStart(void *filename, s32 flags) {
 /**
  * @note Address: 0x800CDA28
  * @note Size: 0x4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Real no-op stub. Real canonical signature is 1-arg - the function is
  * a total no-op regardless, but its sole real caller (PreloadMusicTrack)
@@ -384,7 +384,7 @@ void PreloadMusicFile(s32 value) {
 /**
  * @note Address: 0x800CD9C0
  * @note Size: 0x68
- * @note Match: 95.19% (fuzzy)
+ * @note Match: 15 (objcmp) 15 (rawdiff)
  *
  * Address-contiguous with RequestMusicStreamStart (0x800CDA2C) - sets a new music-stream volume-ramp target. Converts
  * `durationMs` to a frame count at 30 fps (`durationMs * 30 / 1000`);
@@ -423,7 +423,7 @@ void SetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs) {
 /**
  * @note Address: 0x800CD884
  * @note Size: 0x13C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Allocates the song table with room for `count` entries, once, and marks
  * every entry as having no sequence (SND_SEQ_ERROR_ID). The size is
@@ -445,7 +445,7 @@ void InitSongBankTable(s32 count) {
 /**
  * @note Address: 0x800CD860
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The music/song-bank table. See game/SongBank.h for the full writeup.
  */
@@ -477,7 +477,7 @@ void SetSoundChannelVolume(s32 channel, s32 volume, s32 fadeMs) {
 /**
  * @note Address: 0x800CD798
  * @note Size: 0x54
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Releases SongBankEntry[channel]'s sound object (if currently allocated)
  * and resets its handle back to the "not allocated" sentinel.
@@ -497,7 +497,7 @@ void ReleaseSoundChannel(s32 channel) {
 /**
  * @note Address: 0x800CD71C
  * @note Size: 0x7C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Lazily allocates a sound object for SongBankEntry[channel] if it isn't
  * already playing, then returns the entry's
@@ -583,7 +583,7 @@ void ForwardToSndRemoveEmitter(SND_EMITTER *emitter) {
 /**
  * @note Address: 0x800CD54C
  * @note Size: 0x68
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Copies 2 Vec3s into local stack buffers with their own Y component negated,
  * then forwards `arg0` unchanged (never touched anywhere in this function's
@@ -613,7 +613,7 @@ BOOL ForwardToGetMarkerStateBit(SND_EMITTER *em) {
 /**
  * @note Address: 0x800CD500
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0x7 and an 8-bit masked 2nd argument.
@@ -625,7 +625,7 @@ bool ForwardToSndFXVolume(SND_VOICEID vid, s32 volume) {
 /**
  * @note Address: 0x800CD4D4
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0xA and an 8-bit masked 2nd argument.
@@ -637,7 +637,7 @@ bool ForwardToSndFXPanning(SND_VOICEID vid, s32 panning) {
 /**
  * @note Address: 0x800CD4A8
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0x83 and an 8-bit masked 2nd argument.
@@ -649,7 +649,7 @@ bool ForwardToSndFXSurroundPanning(SND_VOICEID vid, s32 surroundPanning) {
 /**
  * @note Address: 0x800CD47C
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Forwards to sndFXCtrl14 with a hardcoded category id of
  * 0x80 and a 16-bit masked 2nd argument.
@@ -661,7 +661,7 @@ bool ForwardToSndFXPitchBend(SND_VOICEID vid, s32 pitchBend) {
 /**
  * @note Address: 0x800CD450
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Forwards to sndFXCtrl14 with a hardcoded category id of
  * 0x1 and a 16-bit masked 2nd argument.
@@ -673,7 +673,7 @@ bool ForwardToSndFXModulation(SND_VOICEID vid, s32 modulation) {
 /**
  * @note Address: 0x800CD424
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0x5B.
@@ -685,7 +685,7 @@ bool ForwardToSndFXReverb(SND_VOICEID vid, s32 reverb) {
 /**
  * @note Address: 0x800CD3F8
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0x5D.
@@ -700,7 +700,7 @@ bool ForwardToSndFXChorus(SND_VOICEID vid, s32 chorus) {
 /**
  * @note Address: 0x800CD3C8
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Retail-contiguous with ForwardToSndFXKeyOff's
  * ForwardToSndFXKeyOff (ends exactly where this starts) -
@@ -724,7 +724,7 @@ s32 ForwardToSndFXStartEx(s32 arg0, s32 arg1, s32 arg2) {
 /**
  * @note Address: 0x800CD3A8
  * @note Size: 0x1C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Forwards to MusyX sndFXKeyOff.
  */
@@ -849,7 +849,7 @@ void UpdateSoundListener(void *owner, Vec *pos, Vec *heading, Vec *up, f32 dt) {
 /**
  * @note Address: 0x800CD028
  * @note Size: 0x40
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Removes the game's 3D sound listener from MusyX, if it was added.
  */

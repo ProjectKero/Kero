@@ -244,7 +244,7 @@ static const LanguageCodePair sLanguageCodes = {{1, 2}};
 /**
  * @note Address: 0x80005DFC
  * @note Size: 0x43C
- * @note Match: 99.26% (fuzzy)
+ * @note Match: 6 (objcmp) 6 (rawdiff)
  *
  * Real per-frame game loop, called once from main() after GameInit(). Drives
  * the top-level game-state machine (g_gameStates, see GameState.h): each

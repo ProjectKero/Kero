@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8006E37C
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Argument (`value`) is dead. Starts g_timingCountdown: enabled, 4
  * remaining, unmarked, all tick counts 0.

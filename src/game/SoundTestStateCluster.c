@@ -205,7 +205,7 @@ void InitSoundTestState(void) {
 /**
  * @note Address: 0x800C6DC0
  * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Exit handler for game state 6 (sound test debug menu, confirmed via
  * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings): silences ambient

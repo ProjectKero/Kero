@@ -61,7 +61,7 @@ s32 LayoutText(const char *text, GlyphMetric *glyphs, DrawGlyphParams *outParams
 /**
  * @note Address: 0x801378AC
  * @note Size: 0x8C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * A width-only sibling of LayoutTextLine: walks a NUL-terminated string,
  * summing each printable character's own glyph-table advance byte (same

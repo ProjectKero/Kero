@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x800A5A48
  * @note Size: 0xD8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Same as DrawColoredQuad but with no color output; relies on the
  * caller's channel/material color.
@@ -41,7 +41,7 @@ void DrawQuad(TexturedRect *rect, s32 depth) {
 /**
  * @note Address: 0x800A5924
  * @note Size: 0x124
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Draws `rect` as one textured, colored quad (TL/TR/BR/BL, POS3s16 +
  * COLOR4u8 + TEXCOORD2s16 per vertex) at `depth`. `color` is a packed
@@ -76,7 +76,7 @@ void DrawColoredQuad(TexturedRect *rect, s16 depth, u32 color) {
 /**
  * @note Address: 0x800A5840
  * @note Size: 0xE4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * DrawQuad with x0/x1 shifted by dx; y/u/v are untouched. Works on a stack
  * copy of the rect.
@@ -105,7 +105,7 @@ void DrawQuadOffsetX(TexturedRect *rect, s16 depth, s32 dx) {
 /**
  * @note Address: 0x800A5744
  * @note Size: 0xFC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * DrawQuad with x0/x1 shifted by dx and u0/u1 shifted by du; y/v are
  * untouched. Works on a stack copy of the rect.
@@ -136,7 +136,7 @@ void DrawQuadOffsetXU(TexturedRect *rect, s16 depth, s32 dx, s32 du) {
 /**
  * @note Address: 0x800A5660
  * @note Size: 0xE4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * DrawQuad with y0/y1 shifted by dy; x/u/v are untouched. Works on a stack
  * copy of the rect. Called from game/FrontEnd.c's main-menu icon row and
@@ -166,7 +166,7 @@ void DrawQuadOffsetY(TexturedRect *rect, s16 depth, s32 dy) {
 /**
  * @note Address: 0x800A5564
  * @note Size: 0xFC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * DrawQuad with the position shifted by (dx, dy); u/v are untouched. Works
  * on a stack copy of the rect. Called from SoundOptionsMenuDraw's
@@ -198,7 +198,7 @@ void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy) {
 /**
  * @note Address: 0x800A5450
  * @note Size: 0x114
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * DrawQuad with the position shifted by (dx, dy) and u shifted by du; v is
  * untouched. Works on a stack copy of the rect.
@@ -231,7 +231,7 @@ void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s32 du) {
 /**
  * @note Address: 0x800A5300
  * @note Size: 0x150
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * DrawColoredQuad with the rect's position shifted by (dx, dy); u/v are
  * untouched. Works on a stack copy of the rect.
@@ -276,7 +276,7 @@ void DrawColoredQuadOffset(TexturedRect *rect, s16 depth, u32 color, s32 dx, s32
 /**
  * @note Address: 0x800A52D8
  * @note Size: 0x28
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Identical body to `EnableBlendingA` - a real duplicate (2 distinct
  * call sites presumably wanted their own separate symbol), not a
@@ -289,7 +289,7 @@ void EnableBlendingB(void) {
 /**
  * @note Address: 0x800A52B0
  * @note Size: 0x28
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * A real, tiny wrapper - just enables blending
  * (`SetRenderOption(0x1B, 1)`) without any of
@@ -302,7 +302,7 @@ void EnableBlendingA(void) {
 /**
  * @note Address: 0x800A51F0
  * @note Size: 0xC0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Called from 12 real, still-unclaimed sites project-wide - a shared
  * render-state setup helper. Turns on blending (`SetRenderOption(0x1B, 1)`,
@@ -339,7 +339,7 @@ void SetTexturedBlendState(void) {
 /**
  * @note Address: 0x800A5148
  * @note Size: 0xA8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Same shape as SetTevPresetA above, but only 2 Tev stages and
  * channel params (0, 0) instead of (1, 1).
@@ -359,7 +359,7 @@ void SetTevPresetB(s32 flush) {
 /**
  * @note Address: 0x800A5084
  * @note Size: 0xC4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Same render-state Tev-preset shape as DrawLanguageSelectMenu's
  * own inline setup (LanguageSelectMenuDraw) and
@@ -382,7 +382,7 @@ void SetTevPresetA(s32 flush) {
 /**
  * @note Address: 0x800A4FA8
  * @note Size: 0xDC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Draws an explicit screen-space box (x0, y0)-(x1, y1) using `uvRect`'s
  * texture coordinates only: a stack copy of `uvRect` gets its position
@@ -415,7 +415,7 @@ void DrawQuadAtCorners(TexturedRect *uvRect, s16 depth, s32 x0, s32 y0, s32 x1, 
 /**
  * @note Address: 0x800A4ED8
  * @note Size: 0xD0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Draws a quad with four arbitrary corner points and `uvRect`'s texture
  * coordinates. The vertices go out as (x0, y0), (x1, y1), (x3, y3),
@@ -441,7 +441,7 @@ void DrawQuadAtPoints(TexturedRect *uvRect, s16 depth, s32 x0, s32 y0, s32 x1, s
 /**
  * @note Address: 0x800A4DDC
  * @note Size: 0xFC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Draws a quad with four arbitrary corner points and `uvRect`'s texture
  * coordinates, DrawQuadAtPoints with a float depth (truncated to s16).

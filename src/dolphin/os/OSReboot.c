@@ -46,7 +46,7 @@ static ApploaderHeader Header __attribute__((aligned(32)));
 /**
  * @note Address: 0x800D43A4
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 ASM static void Run(register u32 addr)
 {
@@ -63,7 +63,7 @@ ASM static void Run(register u32 addr)
 /**
  * @note Address: 0x800D43B4
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 static void Callback(void)
 {
@@ -98,7 +98,7 @@ BOOL IsStreamEnabled(void)
 /**
  * @note Address: 0x800D43C0
  * @note Size: 0x330
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void __OSReboot(u32 resetCode, u32 bootDol)
 {

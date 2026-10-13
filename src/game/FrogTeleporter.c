@@ -116,7 +116,7 @@ Actor *InitFrogTeleporter(Actor *actor, Actor *a, s32 b, f32 c, f32 d) {
 /**
  * @note Address: 0x80051DE0
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Increments the actor's extra-data +0x1E pause counter. Pairs with ResumeFrogTeleporter;
  * reached through g_keroNatives.
@@ -129,7 +129,7 @@ void PauseFrogTeleporter(Actor *actor) {
 /**
  * @note Address: 0x80051DCC
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Decrements the actor's extra-data +0x1E pause counter. Pairs with PauseFrogTeleporter;
  * reached through g_keroNatives.
@@ -204,7 +204,7 @@ void TickFrogTeleporterSpiral(Scene *scene, Actor *anchor, FrogTeleporterState *
 /**
  * @note Address: 0x80051824
  * @note Size: 0x368
- * @note Match: 98.90% (fuzzy)
+ * @note Match: 121 (objcmp) 121 (rawdiff)
  *
  * The launch step of the teleporter: puts the frog on the teleporter (a little above it) and
  * flings it toward the target. The throw direction is the flat direction to
@@ -275,7 +275,7 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
 /**
  * @note Address: 0x800512D0
  * @note Size: 0x554
- * @note Match: 94.04% (fuzzy)
+ * @note Match: 104 (objcmp) 104 (rawdiff)
  *
  * Per-frame update of a Frog Teleporter (ACTOR_CODE_FROG_TELEPORTER). Its
  * state (FrogTeleporterState.mode) runs: wait for the frog to land on it
@@ -431,7 +431,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800512A8
  * @note Size: 0x28
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * The Frog Teleporter's hit handler (DispatchActorHit; it reads only the target, so
  * OpHitFrogTeleporter calls it with no mover): arms the teleporter (TickFrogTeleporter takes the
@@ -487,7 +487,7 @@ void SetFrogTeleporterLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawD
 /**
  * @note Address: 0x80051260
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Stores a f32 into the actor's own extra-data buffer at +0x68. Same
  * single-field-setter shape as the many confirmed
@@ -501,7 +501,7 @@ void SetFrogTeleporterOrbitRadius(Actor *actor, f32 value) {
 /**
  * @note Address: 0x800511C8
  * @note Size: 0x98
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Gives the Frog Teleporter `actor` four scene textures, from the g_actorTable
  * entries (1-based) in `textureSlots`, and records `owner`. If `owner` has
@@ -529,7 +529,7 @@ void SetFrogTeleporterTextures(Actor *actor, Actor *owner, s32 *textureSlots) {
 /**
  * @note Address: 0x80051194
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Part of a small contiguous getter/setter cluster (see
  * SetChainedFieldFlag's siblings 2/3 and the paired
@@ -556,7 +556,7 @@ s32 SetChainedFieldFlag3(void *ctx) {
 /**
  * @note Address: 0x8005115C
  * @note Size: 0x38
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Implements `return field(ctx->8->0x68, +0x38) == 0;` (compiled via a
  * cntlzw/srwi bool-from-zero idiom). Part of a small contiguous getter/setter
@@ -583,7 +583,7 @@ s32 IsChainedFieldClear3(void *ctx) {
 /**
  * @note Address: 0x80051128
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Part of a small contiguous getter/setter cluster (see
  * SetChainedFieldFlag's siblings 2/3 and the paired
@@ -610,7 +610,7 @@ s32 SetChainedFieldFlag2(void *ctx) {
 /**
  * @note Address: 0x800510F0
  * @note Size: 0x38
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Implements `return field(ctx->8->0x68, +0x38) == 0;` (compiled via a
  * cntlzw/srwi bool-from-zero idiom). Part of a small contiguous getter/setter
@@ -637,7 +637,7 @@ s32 IsChainedFieldClear2(void *ctx) {
 /**
  * @note Address: 0x800510BC
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Part of a small contiguous getter/setter cluster (see
  * SetChainedFieldFlag's siblings 2/3 and the paired
@@ -664,7 +664,7 @@ s32 SetChainedFieldFlag(void *ctx) {
 /**
  * @note Address: 0x80051084
  * @note Size: 0x38
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Implements `return field(ctx->8->0x68, +0x38) == 0;` (compiled via a
  * cntlzw/srwi bool-from-zero idiom). Part of a small contiguous getter/setter
@@ -729,7 +729,7 @@ void SetSplashParticleFade(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x80050F5C
  * @note Size: 0x34
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Accumulates a 2D delta from `a`'s own +0x38/+0x40 (an x/z-style
  * position pair) against `b`'s own +0x0/+0x8 fields into `out`'s own
@@ -750,7 +750,7 @@ void AddPerpendicularXZ(void *a, void *b, void *out) {
 /**
  * @note Address: 0x80050B00
  * @note Size: 0x45C
- * @note Match: 98.19% (fuzzy)
+ * @note Match: 118 (objcmp) 118 (rawdiff)
  *
  * Draw callback of a ParticleTask whose particles are plain camera-facing quads
  * in their own color and no texture: `size` either side of the particle's

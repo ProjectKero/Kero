@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x8007D334
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Gives the Mystery Space actor `a` gimmick model `b - 1` of the shared
  * g_gimmickModelActors table (MysterySpaceExtraData.model) and stores `b` as

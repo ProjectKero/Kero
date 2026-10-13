@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x80069974
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Walks a singly-linked list starting at `owner`'s own +0x8 field (next link
  * at each node's own +0x4), searching for a node whose own +0x16 byte equals

@@ -15,7 +15,7 @@
 /**
  * @note Address: 0x8008A7D0
  * @note Size: 0x70
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Effect actor `idx`, made on first use: a type-5 particle node with no
  * items yet.
@@ -38,7 +38,7 @@ Actor *GetLevelEffectActor(s32 idx) {
 /**
  * @note Address: 0x8008A758
  * @note Size: 0x78
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Ticks the trail pools of each enabled effect actor.
  */
@@ -56,7 +56,7 @@ void TickLevelEffectActorTrails(LevelData *level, Scene *scene) {
 /**
  * @note Address: 0x8008A620
  * @note Size: 0x138
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Draws the particle items of each effect actor that is not hidden (flag
  * 0x40) through the particle item draw table.
@@ -98,7 +98,7 @@ void DrawLevelEffectActors(LevelData *level, Scene *scene) {
 /**
  * @note Address: 0x8008A5BC
  * @note Size: 0x64
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Gives each effect actor back to the scene's actor pool.
  */

@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800AF1C4
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Returns g_cardWorkerState.result: the CARD_RESULT_* code of the last
  * completed card-worker job, or -1 while a job is still outstanding.

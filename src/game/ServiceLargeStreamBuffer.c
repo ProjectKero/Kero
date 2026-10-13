@@ -17,7 +17,7 @@
 /**
  * @note Address: 0x8012E88C
  * @note Size: 0x24C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * A bigger-transfer sibling of game/StreamBuffer.c's own ServiceStreamBuffer,
  * over the same kind of stream-buffer struct (extended here with its own real

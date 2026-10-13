@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800988C4
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pops the next record StartTableSearch found (searchHits at
  * searchCursor), or returns 0 once all searchHitCount of them are used.

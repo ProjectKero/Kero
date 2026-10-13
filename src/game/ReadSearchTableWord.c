@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8009888C
  * @note Size: 0x38
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Reads word `word` of record `record` of the level's search table (each
  * record searchStride words, after the table's size word), or returns -1

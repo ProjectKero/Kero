@@ -524,7 +524,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
 /**
  * @note Address: 0x8009D334
  * @note Size: 0xB0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * The out-of-line copy of ClassifyCardProbe. Written out rather than as a
  * call to the inline, which puts memSize and sectorSize in the opposite
@@ -556,7 +556,7 @@ s32 ProbeCardStatus(SaveSlotSelectState *state, s32 channel) {
 /**
  * @note Address: 0x8009D238
  * @note Size: 0xFC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * First-time init (`subStep` guard byte): masks `flags` with 0xFFF0FFC0,
  * resets the card/slot bookkeeping bytes and `foundFileLength`, zeros a s16
@@ -615,7 +615,7 @@ s32 SaveSlotPhaseInit(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009D064
  * @note Size: 0x1D4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Phase 1 of the save slot picker (g_saveSlotSelectPhaseHandlers): moves the slot cursor
  * (wrapping over the 4 slots), leaves through phase 3 on B, and otherwise
@@ -1093,7 +1093,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009C40C
  * @note Size: 0x80
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Shows save-screen message `code` (1-based) in the state's widget right
  * away. Called by several `g_saveScreenStateHandlers` entries
@@ -1707,7 +1707,7 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
 /**
  * @note Address: 0x8009AA44
  * @note Size: 0x5B8
- * @note Match: 99.34% (fuzzy)
+ * @note Match: 46 (objcmp) 46 (rawdiff)
  *
  * Draws the save slot select screen: a vertical gradient over the whole
  * screen, the scrolling tiled background, the four slots
@@ -1847,7 +1847,7 @@ s32 SaveSlotPhaseHold11(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009A9A8
  * @note Size: 0x94
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Boot-time save-slot init: clears g_saveDataBuffer, points
  * g_currentSaveSlot at the slot 0x18 bytes into it, and seeds its flags
@@ -1873,7 +1873,7 @@ void InitSoundEngineState(void) {
 /**
  * @note Address: 0x8009A8D8
  * @note Size: 0xD0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The text-specific render-state prep called right before DrawText in
  * DrawLanguageSelectMenu: looks up a cache slot via
@@ -2081,7 +2081,7 @@ void DrawText(f32 scale, f32 centerX, f32 y, char *text, s32 colorArg) {
 /**
  * @note Address: 0x8009A02C
  * @note Size: 0x1C8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * The confirmation popup's owner hook (PadTriggerPopupCallback). It lets the
  * popup handle its input (op 2) and draws it in place of the kind's draw

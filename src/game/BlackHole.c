@@ -39,7 +39,7 @@ PairedTimedEventLogs g_pairedTimedEventLogs;
 /**
  * @note Address: 0x800776E8
  * @note Size: 0x130
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets up a pair of linked Black Holes (Bottle Cap #28), two mirrored sides: `first` (with helper `firstAux` and
  * the actor `firstTag`) and `second` (with `secondAux` and `secondTag`).
@@ -97,7 +97,7 @@ void InitBlackHolePair(Actor *first, Actor *firstAux, Actor *firstTag, Actor *se
 /**
  * @note Address: 0x800776DC
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets the launch speed of the handoff gadget `gadget` (InitBlackHolePair
  * starts it at 2.0).
@@ -109,7 +109,7 @@ void SetBlackHoleLaunchSpeed(Actor *gadget, f32 speed) {
 /**
  * @note Address: 0x800776AC
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Clears g_pairedTimedEventLogs (all but unk84).
  */
@@ -297,7 +297,7 @@ s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) 
 /**
  * @note Address: 0x80076B50
  * @note Size: 0x3F8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Tick callback of a code 0x2E actor, a gadget that takes the level player's
  * ball on to a second gadget (`next`) and then lets it go. The state byte picks
@@ -443,7 +443,7 @@ s32 HitBlackHole(Actor *target, Actor *mover, Vec *moverPos) {
  *
  * Only confirmed caller: game/DispatchActorHit.c (subtype 0x2F dispatch).
  *
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  */
 s32 HitBlackHoleTag(Actor *target, Actor *mover, Vec *moverPos) {
     BlackHoleTagExtraData *targetExtra = target->extraData;

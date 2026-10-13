@@ -133,7 +133,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *partner) {
 /**
  * @note Address: 0x80060BAC
  * @note Size: 0x40
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Stores `index` into the actor extraData's +0x28 byte and forwards row
  * `index`'s first value from kBubbleGhostPointTable (150 or 200) to
@@ -149,7 +149,7 @@ void SetBubbleGhostPointTier(void *actor, s32 index) {
 /**
  * @note Address: 0x80060B94
  * @note Size: 0x18
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Stores a vector into g_timedEventLogSet.vec. Only known caller
  * (OpSetBubbleGhostTimes) reads its 3 floats from 0xC bytes before another
@@ -202,7 +202,7 @@ void SetBubbleGhostLaunch(void *a, s32 c, s32 d, f32 x, f32 y) {
 /**
  * @note Address: 0x80060908
  * @note Size: 0x25C
- * @note Match: 99.8% (fuzzy)
+ * @note Match: 12 (objcmp) 12 (rawdiff)
  *
  * Tick of a gadget paired with a partner (see InitBubbleGhost). Its timer
  * (extra data +0x20) counts up, and by its state byte (+0x26) it moves on
@@ -431,7 +431,7 @@ s32 OnBubbleGhostPartnerEffectFaded(MotionFade *fade) {
 /**
  * @note Address: 0x8005FCD8
  * @note Size: 0x6D0
- * @note Match: 98.65% (fuzzy)
+ * @note Match: 101 (objcmp) 101 (rawdiff)
  *
  * Tick of a Bubble Ghost (actor code 0x20, Bottle Cap #32), one of a pair (InitBubbleGhost): it turns to
  * face the camera on the ground plane, then runs its state (extra data +0x26).

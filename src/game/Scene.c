@@ -858,7 +858,7 @@ void DrawDeferredNodes(Scene *mgr, Actor *node) {
 /**
  * @note Address: 0x800ABFE0
  * @note Size: 0x44
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Forwards its own 2nd/3rd arguments (`b`, `c`) to AllocActorFromKey(b, c)
  * (AllocActorFromKey, part of the separate 0x800B1E40-0x800B7B3C cluster),
@@ -878,7 +878,7 @@ void *SpawnSceneModel(void *unused, char **msfPath, char *name) {
 /**
  * @note Address: 0x800ABF8C
  * @note Size: 0x54
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Resets Scene widget slot `index` (the 0x3A0-byte widgets[] array
  * at +0x70): sets the widget's +0x2F2 u16 to 0xFFFF, calls
@@ -894,7 +894,7 @@ SceneView *ActivateSceneView(Scene *scene, s32 index) {
 /**
  * @note Address: 0x800ABF1C
  * @note Size: 0x70
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Starts scene view `index` for the actor `owner`: the view remembers the
  * actor's render slot, takes a copy of the active view's camera (or, when
@@ -914,7 +914,7 @@ SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera)
 /**
  * @note Address: 0x800ABE98
  * @note Size: 0x84
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * If the active view belongs to `actor` (its remembered render slot is the
  * actor's), hands it over to view `index`, copying the camera across first
@@ -937,7 +937,7 @@ SceneView *HandOverSceneView(Scene *scene, Actor *actor, s32 index, s32 copyCame
 /**
  * @note Address: 0x800ABE58
  * @note Size: 0x40
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Copies scene view `srcSlot` over scene view `destSlot`.
  */

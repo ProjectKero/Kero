@@ -7710,7 +7710,7 @@ void InitTextRenderState(TextWindowState *window) {
 /**
  * @note Address: 0x800CE7A8
  * @note Size: 0xF8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The real boot-time initializer for 2 compressed font/text-atlas
  * assets embedded directly in the DOL's .data/.rodata:

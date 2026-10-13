@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8012E4DC
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Empties the list.
  */

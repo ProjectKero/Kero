@@ -249,7 +249,7 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800A075C
  * @note Size: 0x114
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * State 9 of g_championStateHandlers, the loading screen, entered when the
  * course doesn't start with its intro (InitLevelState). Phase 0 allocates
@@ -316,7 +316,7 @@ static inline void DrawIntroCharacterName(int id, f32 *weights) {
 /**
  * @note Address: 0x800A0318
  * @note Size: 0x444
- * @note Match: 99.83% (fuzzy)
+ * @note Match: 75 (objcmp) 75 (rawdiff)
  *
  * Champion state 8's draw (UpdateChampionCourseIntro): the course intro
  * shown while the course loads on its first hole. Nothing is drawn until
@@ -395,7 +395,7 @@ void DrawChampionCourseIntro(LevelData *level) {
 /**
  * @note Address: 0x800A029C
  * @note Size: 0x7C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Champion state 9's draw (UpdateChampionLoadingScreen): binds the loading
  * screen's texture (image 0 of n_intro.cat, `level->introBanner`'s
@@ -417,7 +417,7 @@ void DrawChampionLoadingScreen(LevelData *level) {
 /**
  * @note Address: 0x800A0280
  * @note Size: 0x1C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Returns g_endingState's own +1 byte field if non-NULL, else 0.
  */

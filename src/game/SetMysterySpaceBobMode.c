@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8007D300
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Part of the Mystery Space cluster (between
  * game/GetMysterySpaceRadius.c and game/GetMysterySpaceKind.c).

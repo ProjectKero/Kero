@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800830A8
  * @note Size: 0x24
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets the corner shot's base to `actor`'s position.
  */

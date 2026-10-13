@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8004DB58
  * @note Size: 0x14
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets the actor's extra-data +0x1E byte to 1 and returns it.
  */
@@ -19,7 +19,7 @@ s32 MarkMammothEventTouched(Actor *actor) {
 /**
  * @note Address: 0x8004DB48
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Resets 2 s32 globals (g_flyKind1Count/g_flyKind2Count) to 0. Sole
  * confirmed caller is ResetLevelExitState (game/ResetLevelExitGlobals.c),

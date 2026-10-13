@@ -168,7 +168,7 @@ s32 ScanCardFileRecords(int channel, CardFileRecord *records) {
 /**
  * @note Address: 0x800AF1D4
  * @note Size: 0x518
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Card worker job 8: writes `data` to the file named `fileStat->fileName`
  * without ever leaving a truncated file behind. The data goes to a

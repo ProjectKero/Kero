@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x80142860
  * @note Size: 0xF0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * log of a unit quaternion: the vector part scaled by atan2(len, w) / len,
  * where `len` is its length (left unscaled by 0 when `len` is not
@@ -34,7 +34,7 @@ Quaternion *QuatLog(Quaternion *dst, Quaternion *q) {
 /**
  * @note Address: 0x80142768
  * @note Size: 0xF8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * exp of the pure quaternion whose vector part is `q`'s x/y/z (its w is
  * ignored): with `len` the length of that vector, the result is

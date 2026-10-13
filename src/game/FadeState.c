@@ -47,7 +47,7 @@ void InitFadeState(FadeState *fadeState, s32 phase, f32 duration, f32 level, f32
 /**
  * @note Address: 0x8013F710
  * @note Size: 0x8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void SetFadeStateEasing(FadeState *fadeState, s8 easing) {
     fadeState->easing = easing;
@@ -56,7 +56,7 @@ void SetFadeStateEasing(FadeState *fadeState, s8 easing) {
 /**
  * @note Address: 0x8013F684
  * @note Size: 0x8C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets the wipe texture and marks its message-texture-cache slot in use.
  */
@@ -82,7 +82,7 @@ void AttachMessageTextureCacheEntry(FadeState *fadeState, TextureCacheEntry *ent
 /**
  * @note Address: 0x8013F618
  * @note Size: 0x6C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Runs while phase is 1 or 2: advances posAccum by rate * dt and elapsed
  * toward duration; on reaching it, clears phase if flags bit 0 is set.

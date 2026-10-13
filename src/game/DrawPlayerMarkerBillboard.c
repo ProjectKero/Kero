@@ -66,7 +66,7 @@ ParticleTaskKind g_particleTaskKinds[10] = {
 /**
  * @note Address: 0x80088300
  * @note Size: 0x88
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Allocates a task of particle preset `kind` (g_particleTaskKinds) with `count`
  * particles starting at `initPos`, attaches it to `bounds`, and runs the

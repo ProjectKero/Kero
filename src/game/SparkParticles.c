@@ -440,7 +440,7 @@ s32 TickSparkleFlash(void *a, f32 b) {
 /**
  * @note Address: 0x8004FC60
  * @note Size: 0x218
- * @note Match: 97.43% (fuzzy)
+ * @note Match: 12 (objcmp) 12 (rawdiff)
  *
  * Draws a ring as a two-pass (both faces) triangle strip of 17 segments:
  * `a` picks the texture rectangle row of g_ringUvRows, `color` is the RGB
@@ -499,7 +499,7 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
 /**
  * @note Address: 0x8004FA60
  * @note Size: 0x200
- * @note Match: 93.01% (fuzzy)
+ * @note Match: 108 (objcmp) 108 (rawdiff)
  *
  * The draw handler of a particle item that fades out over its last moments:
  * while the item's timer (+0x44) is positive, it takes the elapsed share of
@@ -740,7 +740,7 @@ s32 StartSparkleGlowAt(void *pos, void *actor, f32 farg0) {
 /**
  * @note Address: 0x8004F884
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Whether the level spark node's glow (its third particle item) is still
  * running.
@@ -758,7 +758,7 @@ s32 IsSparkleGlowActive(void) {
 /**
  * @note Address: 0x8004F858
  * @note Size: 0x2C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Stops the level spark node's glow (its third particle item), unless it is
  * already stopped.
@@ -948,7 +948,7 @@ s32 StartSparkleBurst(void *arg0, s32 arg1, f32 farg0) {
 /**
  * @note Address: 0x8004F678
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * If the level's sparkNode (a "maybe absent" pointer, same idiom as
  * IsSparkleGlowActive) is non-NULL, sets bit 0x4 of that pointer's own

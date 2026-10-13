@@ -53,7 +53,7 @@ u8 g_flyFrameCycle[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0 };
 /**
  * @note Address: 0x8004CF58
  * @note Size: 0x2FC
- * @note Match: 97.55% (fuzzy)
+ * @note Match: 81 (objcmp) 81 (rawdiff)
  *
  * Sets up the aiming curve on `curve`: makes it an ACTOR_CODE_FROG_LAUNCHER
  * actor, gives it and `landing` their history carriers, puts `landing` a
@@ -148,7 +148,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
 /**
  * @note Address: 0x8004CC7C
  * @note Size: 0x2DC
- * @note Match: 92.92% (fuzzy)
+ * @note Match: 28 (objcmp) 28 (rawdiff)
  *
  * A pre-draw hook of a trail decal node's primitives. The decal's fade state
  * is reached through three links of extra data. For the primitive whose
@@ -275,7 +275,7 @@ static inline void RunCurveEvent(Actor *curve, s32 kind) {
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 98.64% (fuzzy)
+ * @note Match: 63 (objcmp) 63 (rawdiff)
  *
  * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its
  * aiming curve (a rainbow spline that ends in a target decal where the frog

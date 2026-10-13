@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x80074248
  * @note Size: 0xA4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Allocates a Mountaintop's extra data (code 0x29) for `owner` (the actor it
  * draws and moves, which is flagged 0x8000000), sets it at `pos` and at its

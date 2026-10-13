@@ -329,7 +329,7 @@ static inline void ApplyPendingUnlocks(WorldHubState *state) {
 /**
  * @note Address: 0x80047698
  * @note Size: 0x4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Model-actor update mode 11 (UpdateModelActor): leaves the actor as it is.
  */
@@ -345,7 +345,7 @@ void UpdateIdleModelActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 /**
  * @note Address: 0x80047010
  * @note Size: 0x688
- * @note Match: 99.72% (fuzzy)
+ * @note Match: 34 (objcmp) 34 (rawdiff)
  *
  * GAME_STATE_WORLD_HUB (3)'s init. Allocates and zeroes the WorldHubState,
  * resets the scene and font atlases, preloads the state's asset table
@@ -554,7 +554,7 @@ void InitWorldHubState(void) {
 /**
  * @note Address: 0x80046F3C
  * @note Size: 0xD4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * GAME_STATE_WORLD_HUB (3)'s real teardown: frees 5 heap-allocated
  * per-planet-icon handles (state->iconSlots, offset 0x1FC), then runs
@@ -1018,7 +1018,7 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800462B0
  * @note Size: 0x124
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * GAME_STATE_WORLD_HUB (3)'s substep-2 handler (phase 2).
  * Near-identical shape to this file's own sibling
@@ -1087,7 +1087,7 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80046140
  * @note Size: 0x170
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * GAME_STATE_WORLD_HUB (3)'s substep-3 handler (phase 3) -
  * was fn_80046140. Reached from UpdateCourseSelectHintMenu's
@@ -1315,7 +1315,7 @@ s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) 
 /**
  * @note Address: 0x80045D9C
  * @note Size: 0x7C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The real external trigger for WorldHubState entering its own
  * onboarding/hint flow - WorldHubState's own `pendingTransitionKind`
@@ -1682,7 +1682,7 @@ s32 HoldWorldHubPhase(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80044F3C
  * @note Size: 0x290
- * @note Match: 99.76% (fuzzy)
+ * @note Match: 8 (objcmp) 8 (rawdiff)
  *
  * World hub phase 10: starts the Champion mode course picked on the hub.
  * The first time through (field0x14F clear) it makes the course active:
@@ -1842,7 +1842,7 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8004484C
  * @note Size: 0x328
- * @note Match: 99.90% (fuzzy)
+ * @note Match: 8 (objcmp) 8 (rawdiff)
  *
  * Draws the displayed world's course list (switching to the target world
  * halfway through a carousel turn), slid in from the right as the planet
@@ -1921,7 +1921,7 @@ void DrawWorldHubCourseList(WorldHubState *state) {
 /**
  * @note Address: 0x8004443C
  * @note Size: 0x410
- * @note Match: 99.25% (fuzzy)
+ * @note Match: 42 (objcmp) 42 (rawdiff)
  *
  * Draws the world hub's 3D scene through scene view 1, lit by scene light
  * 3 instead of light 0: the displayed planet (and the one the carousel is
@@ -2191,7 +2191,7 @@ s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80043D68
  * @note Size: 0x14C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Plays movie `movieIndex` (with its subtitles) on the world hub, which
  * enters phase 9 to show it; does nothing if that movie slot is empty or
@@ -2238,7 +2238,7 @@ void PlayWorldHubMovie(s32 movieIndex) {
 /**
  * @note Address: 0x80043D4C
  * @note Size: 0x1C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Returns g_selectScreenState's own +0x1C field if g_selectScreenState is non-NULL, else
  * NULL. Sole caller is CheckObjectTrigger (ObjectTriggerCheck),
@@ -2257,7 +2257,7 @@ void *GetGlobalStateField(void) {
 /**
  * @note Address: 0x80043A74
  * @note Size: 0x2D8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * The world hub's pause menu, run instead of the phase handlers while
  * `state->paused` is set. Step 0 is the plain pause screen, which START

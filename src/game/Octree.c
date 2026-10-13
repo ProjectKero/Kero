@@ -92,7 +92,7 @@ OctreeRoot *AllocOctreeRoot(void) {
 /**
  * @note Address: 0x800AA6A8
  * @note Size: 0x124
- * @note Match: 99.45% (fuzzy)
+ * @note Match: 8 (objcmp) 8 (rawdiff)
  *
  * Frees a mesh octree root (a type 7 scene node's extra data) with every
  * pool it owns, including the decals' vertex arrays. The root is cleared
@@ -155,7 +155,7 @@ void FreeOctreeRoot(OctreeRoot *root) {
 /**
  * @note Address: 0x800AA65C
  * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
@@ -185,7 +185,7 @@ void *DecodeOctreeVertexUv0(void *dest, void *src) {
 /**
  * @note Address: 0x800AA610
  * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
@@ -214,7 +214,7 @@ void *DecodeOctreeVertexUv1(void *dest, void *src) {
 /**
  * @note Address: 0x800AA5C4
  * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
@@ -242,7 +242,7 @@ void *DecodeOctreeVertexUv2(void *dest, void *src) {
 /**
  * @note Address: 0x800AA57C
  * @note Size: 0x48
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
@@ -268,7 +268,7 @@ void *DecodeOctreeVertexUv3(void *dest, void *src) {
 /**
  * @note Address: 0x800AA528
  * @note Size: 0x54
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
@@ -295,7 +295,7 @@ void *DecodeOctreeVertexColorUv0(void *dest, void *src) {
 /**
  * @note Address: 0x800AA4D4
  * @note Size: 0x54
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
@@ -321,7 +321,7 @@ void *DecodeOctreeVertexColorUv1(void *dest, void *src) {
 /**
  * @note Address: 0x800AA480
  * @note Size: 0x54
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sibling of DecodeOctreeVertexColorUv3 (see that function's own comment for the shared
  * dispatch-table context). Copies
@@ -346,7 +346,7 @@ void *DecodeOctreeVertexColorUv2(void *dest, void *src) {
 /**
  * @note Address: 0x800AA430
  * @note Size: 0x50
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * One of 8 real per-record-shape deserializer handlers reachable only
  * through game/sweep_data/sweep_data_8024B138.c's own `g_octreeVertexDecoders`
@@ -370,7 +370,7 @@ void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
 /**
  * @note Address: 0x800A9E1C
  * @note Size: 0x614
- * @note Match: 96.81% (fuzzy)
+ * @note Match: 338 (objcmp) 338 (rawdiff)
  *
  * Adds the mesh of `node`'s shape to the one `root` gathers for
  * BuildOctree, creating the build pools on first use. Each primitive's
@@ -613,7 +613,7 @@ void LinkOctreeNode(OctreeRoot *root, OctreeNode *node, OctreeVertex *vertices) 
 /**
  * @note Address: 0x800A9A04
  * @note Size: 0x144
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Builds the octree under `root` from the mesh AddShapeToOctreeMesh
  * gathered, frees that mesh, shrinks the pools to fit and links the nodes.
@@ -718,7 +718,7 @@ void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 /**
  * @note Address: 0x800A8E64
  * @note Size: 0x658
- * @note Match: 97.43% (fuzzy)
+ * @note Match: 162 (objcmp) 162 (rawdiff)
  *
  * Builds the collision level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads whose vertices are in `vertices`. A node
@@ -879,7 +879,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 /**
  * @note Address: 0x800A8390
  * @note Size: 0xAD4
- * @note Match: 98.51% (fuzzy)
+ * @note Match: 250 (objcmp) 250 (rawdiff)
  *
  * Tries to make `node` a render node over the given faces: its vertex pool
  * is the build vertices they use (in the root's vertexPool, remapped to
@@ -995,7 +995,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
 /**
  * @note Address: 0x800A7CF8
  * @note Size: 0x698
- * @note Match: 97.89% (fuzzy)
+ * @note Match: 154 (objcmp) 154 (rawdiff)
  *
  * Builds the render level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads. A node (other than the root) with fewer
@@ -1161,7 +1161,7 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
 /**
  * @note Address: 0x800A7970
  * @note Size: 0x388
- * @note Match: 97.72% (fuzzy)
+ * @note Match: 77 (objcmp) 77 (rawdiff)
  *
  * Draws the static scene mesh under `root`: collects the render nodes in
  * view, then for each draw slot any of them uses binds the slot's texture,
@@ -1261,7 +1261,7 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
 /**
  * @note Address: 0x800A76FC
  * @note Size: 0x274
- * @note Match: 99.59% (fuzzy)
+ * @note Match: 9 (objcmp) 9 (rawdiff)
  *
  * Tests `node`'s box against the view's six planes. Fully inside: collects
  * every leaf below it. Partly inside: a leaf is collected directly, a branch

@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8012DD0C
  * @note Size: 0x38
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Draws `list` into `view` unless it is empty, starting with no model
  * matrix loaded.

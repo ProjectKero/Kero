@@ -94,7 +94,7 @@ static inline MeshBurstParticle *NextMeshBurstParticle(MeshBurstGroup *group, Me
 /**
  * @note Address: 0x80039F0C
  * @note Size: 0x16F0
- * @note Match: 97.81% (fuzzy)
+ * @note Match: 556 (objcmp) 556 (rawdiff)
  *
  * Shatters `source`'s shape: allocates a coded actor copying its extents,
  * position and basis, with a MeshBurstExtraData holding one
@@ -278,7 +278,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
 /**
  * @note Address: 0x80039CD8
  * @note Size: 0x234
- * @note Match: 96.84% (fuzzy)
+ * @note Match: 97 (objcmp) 97 (rawdiff)
  *
  * Tick of a mesh particle burst: counts its timer up and releases the actor
  * once it reaches the duration. Otherwise, for every particle of every group,
@@ -352,7 +352,7 @@ s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80039CD0
  * @note Size: 0x8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * A burst actor's draw callback: returns FALSE so the shape is not drawn.
  */

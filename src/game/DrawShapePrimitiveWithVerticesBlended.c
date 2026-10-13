@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x8008C654
  * @note Size: 0x74
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Draws `item` through DrawShapePrimitiveWithVertices with depth writes off and blending
  * on, then turns depth writes back on.

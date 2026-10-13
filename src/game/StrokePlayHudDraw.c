@@ -57,7 +57,7 @@ static inline s32 GetStrokePlayHudTextureId(void) {
 /**
  * @note Address: 0x80099170
  * @note Size: 0x5D4
- * @note Match: 99.75% (fuzzy)
+ * @note Match: 34 (objcmp) 34 (rawdiff)
  *
  * The draw function of Stroke Play popup kind 0 (g_strokePlayPopupDrawFns):
  * like DrawPadTriggerPopup it lays the visible items out as rows `lineHeight`
@@ -171,7 +171,7 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
 /**
  * @note Address: 0x8009916C
  * @note Size: 0x4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Draws nothing: popup kind 1's entry in g_strokePlayPopupDrawFns.
  */
@@ -324,7 +324,7 @@ void DrawStrokePlayWidgetText(WidgetRecord *record, FontAtlasContext *atlas) {
 /**
  * @note Address: 0x80098A78
  * @note Size: 0x148
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * What DrawActiveWidgetRecords draws instead in Stroke Play: every active
  * record with a glyph buffer and without flags bit 0x4 gets the Stroke

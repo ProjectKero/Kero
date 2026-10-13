@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800CC594
  * @note Size: 0x28
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Plays sound effect `sfxId` at full volume, centered, and returns its
  * voice (ForwardToSndFXStartEx).

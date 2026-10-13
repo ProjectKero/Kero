@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800CC4C8
  * @note Size: 0x38
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Starts music track `track` with its table flags unchanged.
  */
@@ -19,7 +19,7 @@ void PlayStreamTrack(s32 track) {
 /**
  * @note Address: 0x800CC488
  * @note Size: 0x40
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Starts music track `track` with its table flags' bit 0 plus bit 1.
  */
@@ -32,7 +32,7 @@ void PlayStreamTrackAsBgm(s32 track) {
 /**
  * @note Address: 0x800CC44C
  * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Starts music track `track` with only its table flags' bit 0.
  */
@@ -45,7 +45,7 @@ void PlayStreamTrackAsSe(s32 track) {
 /**
  * @note Address: 0x800CC418
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Looks up `g_musicTracks[value]`'s own `filename` field (the 76-track
  * music table, see game/AssetTables.c) and forwards it to

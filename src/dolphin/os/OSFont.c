@@ -136,7 +136,7 @@ static BOOL IsSjisTrailByte(u8 letter) {
 /**
  * @note Address: 0x800D28B8
  * @note Size: 0x19C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Maps a raw character code to its real position in the font sheet, via
  * OSGetFontEncode's own SJIS/ANSI switch.
@@ -191,7 +191,7 @@ static int GetFontCode(u16 code) {
 /**
  * @note Address: 0x800D2A54
  * @note Size: 0x174
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * An LZ-style decompressor for the font sheet data (mask-bit-driven
  * literal-vs-back-reference chunk stream). The link-length computation (`count`) needs
@@ -264,7 +264,7 @@ static u16 g_fontEncode = 0xFFFF;
 /**
  * @note Address: 0x800D2BC8
  * @note Size: 0x58
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Caches the result in g_fontEncode (initialized to 0xFFFF so the first
  * call always recomputes) - NTSC consults the VI hardware's own
@@ -299,7 +299,7 @@ u16 OSGetFontEncode(void) {
 /**
  * @note Address: 0x800D2C20
  * @note Size: 0x8C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Reads `len` bytes from the font ROM at `offset`
  * into `string`, chunked to a max of 0x100 bytes per real
@@ -366,7 +366,7 @@ static u32 ReadFont(void *img, u16 encode, void *fontInfo) {
 /**
  * @note Address: 0x800D2CAC
  * @note Size: 0x334
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Reads the SJIS font ROM image into `temp` (via
  * the inlined ReadFont/GetFontSize helpers above), decompresses it
@@ -430,7 +430,7 @@ static BOOL IsSjisLeadByte(u8 letter) {
 /**
  * @note Address: 0x800D2FE0
  * @note Size: 0x304
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The SDK's OSGetFontTexel (dolsdk2004 src/os/OSFont.c) in its 2003 form:
  * the character is read inline here, where dolsdk2004 calls ParseString.

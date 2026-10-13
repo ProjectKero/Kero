@@ -17,7 +17,7 @@
 /**
  * @note Address: 0x80140FF4
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Real paired-single 4-float multiply-accumulate: `dest4 += src4 *
  * scale` (each paired-single op covers 2 floats, 4 floats total), via
@@ -58,7 +58,7 @@ void AddScaledVec4(register f32 *dest4, register f32 *src4, register f32 scale) 
 /**
  * @note Address: 0x80140FC4
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Real paired-single RGBA lerp: `out4 = in4 + (end4 - in4) * t`, computed
  * as 2 lots of `ps_sub`/`ps_madds0` (each paired-single op covers 2
@@ -95,7 +95,7 @@ void LerpScreenFadeOverlay(register f32 *out4, register f32 *in4, register f32 *
 /**
  * @note Address: 0x80140FA0
  * @note Size: 0x24
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Component-wise multiplies a 4-float vector (2 paired-single pairs)
  * into `dst` in place: `dst[0..3] *= other[0..3]`. Real Gekko
@@ -129,7 +129,7 @@ void MulVec4InPlace(register f32 *dst, register const f32 *other) {
 /**
  * @note Address: 0x80140F5C
  * @note Size: 0x44
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sibling of ComputeXZDistance above: `sqrt(delta[0]^2 + delta[1]^2 +
  * delta[2]^2)`, a real full 3D Euclidean distance (all 3 components
@@ -185,7 +185,7 @@ f32 ComputeDistance3D(register f32 *delta) {
 /**
  * @note Address: 0x80140F1C
  * @note Size: 0x40
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * `sqrt(delta[0]^2 + delta[2]^2)` - a horizontal/XZ-plane distance
  * (`delta[1]`/y is never read). Computed via the same `x *
@@ -244,7 +244,7 @@ f32 ComputeXZDistance(register f32 *delta) {
 /**
  * @note Address: 0x80140EE0
  * @note Size: 0x3C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * `1 / sqrt(delta[0]^2 + delta[2]^2)` - the reciprocal of the
  * horizontal/XZ-plane distance (`delta[1]`/y is never read). Real
@@ -310,7 +310,7 @@ f32 NormalizeVec3(Vec *v) {
 /**
  * @note Address: 0x80140DE4
  * @note Size: 0x88
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Writes `src` scaled to unit length into `dest` and returns its length.
  * The threshold is a bit-pattern test on the length (0x3089705F, about
@@ -375,7 +375,7 @@ f32 ComputeNormalizedXZDelta(Vec *dir, Vec *from, Vec *to) {
 /**
  * @note Address: 0x80140C38
  * @note Size: 0x7C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The cross product of triangle p0,p1,p2's consecutive edges, p1-p0 and
  * p2-p1, into `dst` (ComputeTriangleNormal without the normalize).

@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800830CC
  * @note Size: 0xAC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets `g_cornerShot.corner`: `a == -1` picks a random value
  * in [0,4); `a == -2` picks a random value in [4,8); `a == -3` picks a

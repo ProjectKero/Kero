@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8013FC14
  * @note Size: 0x8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Stores `arg1` into `*arg0`. Confirmed caller is
  * PicwickState's ExitPicwickState, which passes

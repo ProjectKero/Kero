@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x801361E8
  * @note Size: 0x88
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The release counterpart to AllocTask: finds `task` in the task
  * manager's pool, frees it and clears its entry, returning TRUE. Returns
@@ -36,7 +36,7 @@ BOOL FreeTaskFromPool(void *task) {
 /**
  * @note Address: 0x8013617C
  * @note Size: 0x6C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Returns the texture-cache handle of the task manager's texture slot
  * `slot`, loading the texture (unbound) first if needed. Returns -1 if the
@@ -62,7 +62,7 @@ s32 GetTaskManagerSlotId(s32 slot) {
 /**
  * @note Address: 0x80136160
  * @note Size: 0x1C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Stores `texture` in the task manager's texture slot `slot`. A no-op if
  * the manager hasn't been allocated yet. Every game state's init passes

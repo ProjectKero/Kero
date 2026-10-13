@@ -307,7 +307,7 @@ void TickNumberPopupPulse(Scene *scene, Actor *actor, FadeSequenceExtraData *sub
 /**
  * @note Address: 0x80052798
  * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The one-case switch on the kind byte (a signed char) is what makes retail
  * branch to the call and then jump over it.
@@ -336,7 +336,7 @@ s32 TickNumberPopup(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80052168
  * @note Size: 0x630
- * @note Match: 96.03% (fuzzy)
+ * @note Match: 342 (objcmp) 342 (rawdiff)
  *
  * The depth-sorted draw QueueCallbackNodeDraw queues for a number popup:
  * a quad per glyph, facing the camera at the parent node's position (scaled

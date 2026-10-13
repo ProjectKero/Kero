@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x80142950
  * @note Size: 0x7C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Inverts the quaternion `q` in place and returns it: the sum of squares of
  * its 4 components (1 if that is exactly 0, the same divide-by-zero guard as

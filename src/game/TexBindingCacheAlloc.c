@@ -14,7 +14,7 @@ static inline TexBindingCache *HeapAllocTexBindingCache(s32 size) {
 /**
  * @note Address: 0x8012D7D0
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Marks `slot` as not loaded and not bound, so the next use reloads it.
  */
@@ -26,7 +26,7 @@ void ResetResourceSlotToUnloaded(TextureCacheEntry *slot) {
 /**
  * @note Address: 0x8012D754
  * @note Size: 0x7C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Allocates an empty, zeroed cache with room for `capacity` entries and
  * a pool of four draw-item records per entry, placed after the entries.
@@ -47,7 +47,7 @@ TexBindingCache *AllocTexBindingCache(s32 capacity) {
 /**
  * @note Address: 0x8012D744
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Empties `cache`: no entries and no records handed out.
  */

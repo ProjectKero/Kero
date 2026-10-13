@@ -123,7 +123,7 @@ void ShowDiscErrorMessage(s32 code) {
 /**
  * @note Address: 0x800AE5B0
  * @note Size: 0x4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sibling of OnMovieDestroyed above (retail-contiguous, immediately
  * following it): another real no-op stub.
@@ -134,7 +134,7 @@ void OnMoviePrepared(void) {
 /**
  * @note Address: 0x800AE5AC
  * @note Size: 0x4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Real no-op stub, not an unclaimed function.
  */
@@ -144,7 +144,7 @@ void OnMovieDestroyed(void) {
 /**
  * @note Address: 0x800AE4CC
  * @note Size: 0xE0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Background thread entry point started by StartDvdDriveStatusThread. Loops forever
  * on its own `command` field: 0 suspends itself (via OSSuspendThread -

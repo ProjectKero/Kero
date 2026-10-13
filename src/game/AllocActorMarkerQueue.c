@@ -14,7 +14,7 @@ static inline ActorMarkerQueue *HeapAllocActorMarkerQueue(s32 size) {
 /**
  * @note Address: 0x800AE208
  * @note Size: 0xCC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Allocates an empty queue for up to `capacity` markers, with its draw
  * list set up for untextured, blended marker drawing.

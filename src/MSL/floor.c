@@ -7,7 +7,7 @@ static const double huge = 1.0e300;
 /**
  * @note Address: 0x800FE4F8
  * @note Size: 0x148
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 double floor(double x) {
     int i0, i1, j0;

@@ -34378,7 +34378,7 @@ TextBanner *AllocTextBanner(void) {
 /**
  * @note Address: 0x800A4AB0
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void FreeTextBanner(TextBanner *banner) {
     if (banner != NULL) {
@@ -35428,7 +35428,7 @@ void SetTextBannerAnim(TextBanner *banner, s32 anim, s32 vs) {
 /**
  * @note Address: 0x800A210C
  * @note Size: 0x8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 s32 GetTextBannerAnim(TextBanner *banner) {
     return banner->anim;
@@ -35437,7 +35437,7 @@ s32 GetTextBannerAnim(TextBanner *banner) {
 /**
  * @note Address: 0x800A20D8
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Appends a glyph (5 curve channels) while there is room.
  */
@@ -35456,7 +35456,7 @@ BOOL AddTextBannerGlyph(TextBanner *banner, CurveChannel *glyph) {
 /**
  * @note Address: 0x800A20CC
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void SetTextBannerAnchor(TextBanner *banner, f32 x, f32 y) {
     banner->x = x;
@@ -35466,7 +35466,7 @@ void SetTextBannerAnchor(TextBanner *banner, f32 x, f32 y) {
 /**
  * @note Address: 0x800A20B4
  * @note Size: 0x18
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Advances the banner's clock by `dt` seconds.
  */
@@ -35548,7 +35548,7 @@ s32 IsTextBannerFinished(TextBanner *banner) {
 /**
  * @note Address: 0x800A1E6C
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * TRUE when the banner has an animation with glyphs.
  */

@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x8008787C
  * @note Size: 0x94
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Allocates a follow motion (motion node, kind 0x1D) under `parent` that places
  * its target at the parent's position plus (x, y, z). Its script op is the

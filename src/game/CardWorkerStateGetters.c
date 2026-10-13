@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800AFC40
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Trivial getter for g_cardWorkerState's own `recordCount` field (+0x64)
  * - the number of valid entries in the 0x5B40-stride save-record array
@@ -24,7 +24,7 @@ s32 GetCardRecordCount(void) {
 /**
  * @note Address: 0x800AFC18
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Retail-contiguous with GetCardFreeBlockCount above and
  * GetCardRecordCount below - same g_cardWorkerState struct, same
@@ -46,7 +46,7 @@ s32 GetCardFreeSectorCount(void) {
 /**
  * @note Address: 0x800AFC08
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Trivial getter for g_cardWorkerState's own `freeBlockCount` field
  * (+0x38) - the transient CARDFreeBlocks() block-count out-param cached

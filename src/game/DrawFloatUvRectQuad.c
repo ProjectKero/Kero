@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800A5E64
  * @note Size: 0xE0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The widget/UI system's core screen-space quad primitive (~44 call
  * sites): draws `rect` as one GX_QUADS quad, TL/TR/BR/BL, with
@@ -31,7 +31,7 @@ void DrawFloatUvRectQuad(FloatUvRect *rect, f32 depth) {
 /**
  * @note Address: 0x800A5D30
  * @note Size: 0x134
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * DrawFloatUvRectQuad with a per-vertex color (`color` is RGBA).
  */
@@ -61,7 +61,7 @@ void DrawColoredFloatUvRectQuad(FloatUvRect *rect, u32 color, f32 depth) {
 /**
  * @note Address: 0x800A5C34
  * @note Size: 0xFC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * DrawFloatUvRectQuad with the corners shifted by dx along x only.
  */
@@ -86,7 +86,7 @@ void DrawFloatUvRectQuadOffsetX(FloatUvRect *rect, f32 depth, f32 dx) {
 /**
  * @note Address: 0x800A5B20
  * @note Size: 0x114
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * DrawFloatUvRectQuad with the corners shifted by (dx, dy); u/v are
  * untouched. Works on a stack copy of the rect.

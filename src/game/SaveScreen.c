@@ -1042,7 +1042,7 @@ TexturedRect g_saveCrawlRects[13] = {
 /**
  * @note Address: 0x8009F668
  * @note Size: 0x2E8
- * @note Match: 99.60% (fuzzy)
+ * @note Match: 11 (objcmp) 11 (rawdiff)
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real `init` handler - see
  * game/GameStates.c's own dispatch table. Allocates the state's own
@@ -1183,7 +1183,7 @@ void InitSaveScreenState(void) {
 /**
  * @note Address: 0x8009F5CC
  * @note Size: 0x9C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real exit handler: mutes the ambient
  * sound channel; conditionally releases the state's widget
@@ -1226,7 +1226,7 @@ void ExitSaveScreenState(void) {
 /**
  * @note Address: 0x8009F32C
  * @note Size: 0x2A0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real per-frame update handler - see
  * game/GameStates.c's own dispatch table. The signature is
@@ -1583,7 +1583,7 @@ s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f3
 /**
  * @note Address: 0x8009EE6C
  * @note Size: 0xDC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * First-time init of a state block (`subStep` guard): resets
  * several flag/counter bytes and clears bits 16..19 of `flags`, then
@@ -1650,7 +1650,7 @@ s32 InitConfigDependentState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009ED88
  * @note Size: 0xE4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * One-time-init clears `recordCount`, `unk69` and `cardStatus` (guarded
  * by `subStep`). If `pad->trg` has
@@ -1702,7 +1702,7 @@ s32 PollCardStatusOrCancel(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009EC90
  * @note Size: 0xF8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
  * real caller: UpdateSaveScreenState (UpdateSaveScreenState),
@@ -1761,7 +1761,7 @@ s32 UpdateSaveCardMountPhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009EBB4
  * @note Size: 0xDC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
  * real caller: UpdateSaveScreenState (UpdateSaveScreenState),
@@ -1817,7 +1817,7 @@ s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009E96C
  * @note Size: 0x248
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
  * UpdateSaveScreenState (UpdateSaveScreenState), entry 7 of its own
@@ -1936,7 +1936,7 @@ s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f3
 /**
  * @note Address: 0x8009E868
  * @note Size: 0x104
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
  * real caller: UpdateSaveScreenState (UpdateSaveScreenState),
@@ -2113,7 +2113,7 @@ s32 BuildOrRepairSaveRecord(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009E2E8
  * @note Size: 0x184
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * A 4-state (`subStep`) start/poll/finish state machine, run once
  * per tick:
@@ -2196,7 +2196,7 @@ s32 RunSaveConfirmPopup(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009E0C4
  * @note Size: 0x224
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
  * UpdateSaveScreenState (UpdateSaveScreenState), entry 9 of its own
@@ -2330,7 +2330,7 @@ s32 SaveScreenPhase9(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009E03C
  * @note Size: 0x88
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * If `pad->trg` has either of bits 0x200/0x100 set,
  * clears `messageKind`, sets `saveResult` to 2, and
@@ -2366,7 +2366,7 @@ s32 PollCardStatusChange(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009DF78
  * @note Size: 0xC4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * First-time-init of state's own `subStep` guard byte (calls
  * SubmitCardUnmountJob(0) if `cardMounted` is set), then a `cardMounted` flag
@@ -2410,7 +2410,7 @@ s32 ReprobeCardAfterUnmount(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009DE74
  * @note Size: 0x104
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
  * real caller: UpdateSaveScreenState (UpdateSaveScreenState),
@@ -2469,7 +2469,7 @@ s32 SaveScreenPhase14(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009DBB0
  * @note Size: 0x2C4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own per-frame UI/text-crawl draw helper -
  * called directly (NOT through the `g_saveScreenStateHandlers` dispatch table)
@@ -2566,7 +2566,7 @@ void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {
 /**
  * @note Address: 0x8009DB2C
  * @note Size: 0x84
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The Save screen's counterpart of SetResultsMessageText: shows `text`
  * (or clears the box for NULL) in the typewriter box
@@ -2588,7 +2588,7 @@ void SetSaveScreenMessageText(const char *text) {
 /**
  * @note Address: 0x8009DB04
  * @note Size: 0x28
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Confirmed caller is OpSetActorResultFromGameStateThunk
  * (SetActorResultFromGameStateThunk), invoked for

@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x800850E0
  * @note Size: 0xD8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets up the level transition for hole `hole` of Champion mode course
  * `course`: Scooter as player 0 carrying `score`, and the course's rival
@@ -54,7 +54,7 @@ void SetupChampionCourseHole(WorldHubCourse *course, s32 hole, s32 score) {
 /**
  * @note Address: 0x800850D0
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Qsort comparator (see the sole real caller, game/SortLevelTransitionPlayers.c:
  * `qsort(g_levelTransitionParams + 4, g_levelTransitionParams[2], 0x24,

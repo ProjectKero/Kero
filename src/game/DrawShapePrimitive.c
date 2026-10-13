@@ -17,7 +17,7 @@ ExtraDrawFn g_extraDrawFns[2] = {(ExtraDrawFn) DrawShapePrimitiveIndexed, (Extra
 /**
  * @note Address: 0x800AAFC0
  * @note Size: 0x258
- * @note Match: 97.97% (fuzzy)
+ * @note Match: 19 (objcmp) 19 (rawdiff)
  *
  * Sends the primitive's `triangleCount` triangles: positions and normals
  * are indexed from `vertices` (0x14 bytes each) by one shared u16 per
@@ -258,7 +258,7 @@ void DrawShapePrimitive(Actor *node, void *item) {
 /**
  * @note Address: 0x800AAB18
  * @note Size: 0x4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Real no-op stub, not an unclaimed function.
  */
@@ -272,7 +272,7 @@ void DrawShapePrimitiveFlagged(Actor *node, void *item) {
 /**
  * @note Address: 0x800AA834
  * @note Size: 0x2E4
- * @note Match: 99.59% (fuzzy)
+ * @note Match: 13 (objcmp) 13 (rawdiff)
  *
  * Draws a shape primitive whose positions, normals and colors come from
  * `vertices` (a blended or skinned copy laid out like the primitive's own
@@ -371,7 +371,7 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
 /**
  * @note Address: 0x800AA830
  * @note Size: 0x4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Real no-op stub. Confirmed caller is game/RenderSlotItems.c, which
  * calls this (with 3 arguments, all discarded) when a record's flags

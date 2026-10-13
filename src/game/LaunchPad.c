@@ -94,7 +94,7 @@ Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch) {
 /**
  * @note Address: 0x8008EA04
  * @note Size: 0x68
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Blends `a`'s own extraData substruct's own +0x70/+0x78 paired-float fields
  * with `a`'s own +0x38/+0x40 fields, scaled by `c` and added (`entry->0x70 *
@@ -295,7 +295,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
 /**
  * @note Address: 0x8008DF74
  * @note Size: 0x40C
- * @note Match: 99.40% (fuzzy)
+ * @note Match: 69 (objcmp) 69 (rawdiff)
  *
  * Per-frame update of a Launch Pad (code 0x3B), which takes the frog and
  * fires it. The state byte picks the step. 0 waits for the player

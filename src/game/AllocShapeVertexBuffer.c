@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8012C428
  * @note Size: 0xC8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Allocates a zeroed buffer of 0x14 bytes per vertex of every
  * SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER primitive in `model`'s enabled

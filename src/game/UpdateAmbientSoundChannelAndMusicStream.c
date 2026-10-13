@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x800CBC44
  * @note Size: 0xF4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Called once per frame from MainLoop. Drives the SAME single persistent
  * ambient-channel crossfade state machine as the standalone

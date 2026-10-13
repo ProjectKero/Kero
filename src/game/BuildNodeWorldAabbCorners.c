@@ -14,7 +14,7 @@
 /**
  * @note Address: 0x8012C8F4
  * @note Size: 0x1BC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Produces the 8 world-space corners of a `Actor`'s own local
  * AABB (`extentMin`/`extentMax`) into a 0x60-byte output buffer (8 *

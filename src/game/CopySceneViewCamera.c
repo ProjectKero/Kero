@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x800BEB8C
  * @note Size: 0xC4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Gives `dst` the camera (eye and axes) and the look target of `src`, starts
  * its follow point (lookTargetStart) at `src`'s eye, and re-aims the camera

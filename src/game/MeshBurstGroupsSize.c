@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x8003B5FC
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Returns the bytes of MeshBurstGroups a mesh burst of `source`'s shape
  * needs: one per primitive. InitCtxSubtypeAndAllocExtraData adds the

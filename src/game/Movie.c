@@ -13,7 +13,7 @@
 /**
  * @note Address: 0x800BF040
  * @note Size: 0x68
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Allocates a closed movie with its own player, drawn full screen.
  */
@@ -33,7 +33,7 @@ Movie *CreateMovie(void) {
 /**
  * @note Address: 0x800BEF70
  * @note Size: 0xD0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Retail really closes the movie twice before quitting the player.
  */
@@ -94,7 +94,7 @@ BOOL OpenMovie(Movie *movie, char **path, BOOL onMemory, BOOL loop) {
 /**
  * @note Address: 0x800BED98
  * @note Size: 0x40
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void PlayMovie(Movie *movie) {
     if (THPPlayerPlay(movie->player)) {
@@ -105,7 +105,7 @@ void PlayMovie(Movie *movie) {
 /**
  * @note Address: 0x800BED28
  * @note Size: 0x70
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Stops and closes the movie file and frees the player's work memory. The
  * player itself stays allocated for the next OpenMovie.
@@ -132,7 +132,7 @@ void CloseMovie(Movie *movie) {
 /**
  * @note Address: 0x800BECD8
  * @note Size: 0x50
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * While the movie is playing, follows the player: back to MOVIE_PREPARED
  * when it is preparing again, MOVIE_ENDED once it has played to the end,
@@ -160,7 +160,7 @@ void UpdateMovieState(Movie *movie, f32 dt) {
 /**
  * @note Address: 0x800BEC88
  * @note Size: 0x50
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void DrawMovieFrame(Movie *movie) {
     movie->frame = THPPlayerDrawCurrentFrame(movie->player, &g_renderState.renderMode, movie->x, movie->y,
@@ -170,7 +170,7 @@ void DrawMovieFrame(Movie *movie) {
 /**
  * @note Address: 0x800BEC64
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Called once the frame's GX work is done, to recycle the texture sets the
  * frame drew.
@@ -182,7 +182,7 @@ void MovieDrawDone(Movie *movie) {
 /**
  * @note Address: 0x800BEC50
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void SetMovieDrawRect(Movie *movie, s32 x, s32 y, s32 width, s32 height) {
     movie->x = x;

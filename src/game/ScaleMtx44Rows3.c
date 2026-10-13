@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x80140174
  * @note Size: 0x6C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Scales every one of a Mtx44's own 4 rows, all 4 columns, element-wise by a
  * shared per-axis vector (col0 *= v.x, col1 *= v.y, col2 *= v.z, col3 *=
@@ -62,7 +62,7 @@ void ScaleMtx44ByAxisVec(register void *outMtx, register void *scale) {
 /**
  * @note Address: 0x80140120
  * @note Size: 0x54
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Scales a Mtx44's own first 3 rows in place by a per-axis scale vector (row0
  * *= scale.x, row1 *= scale.y, row2 *= scale.z, row3 untouched) - confirmed

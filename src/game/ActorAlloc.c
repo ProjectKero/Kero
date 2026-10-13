@@ -24,7 +24,7 @@
 /**
  * @note Address: 0x8002F628
  * @note Size: 0x2B0
- * @note Match: 93.83% (fuzzy)
+ * @note Match: 132 (objcmp) 132 (rawdiff)
  *
  * Allocates a motion node under `ctx` (a frame-sequence node, MOTION_KIND_FRAMES) that
  * animates `ctx`'s shape. For a type 0xC (ACTOR_TYPE_ANIM_BLEND) actor, `ctx`'s extra data starts with an
@@ -141,7 +141,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
 /**
  * @note Address: 0x8002F5C0
  * @note Size: 0x68
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Per-actor pool-node teardown: `*nodeRef` is the actor object itself
  * (`+0x74` is the extra-data buffer pointer, `+0x10`'s bit
@@ -197,7 +197,7 @@ void ResetMotionPlayback(void *arg0) {
 /**
  * @note Address: 0x8002F544
  * @note Size: 0x44
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Appends `frame`, held for `duration` seconds, with `mode` to the frame
  * sequence of `actor`'s motion node. Retail reads the first index through
@@ -216,7 +216,7 @@ void AppendMotionFrame(void *actor, u16 frame, f32 duration, s32 mode) {
 /**
  * @note Address: 0x8002F538
  * @note Size: 0xC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Stores a s16 into the actor's own extra-data buffer at +0x28. Reached
  * only through g_keroNatives via ForwardTwoValues2,
@@ -258,7 +258,7 @@ Actor *AllocMotionFrames(s32 initData) {
 /**
  * @note Address: 0x8002F4A4
  * @note Size: 0x28
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sole caller is OpReleasePoolNodeFromScene, one of the per-actor-type
  * dispatch table's forwarding wrappers.

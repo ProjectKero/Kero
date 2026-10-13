@@ -19,7 +19,7 @@
 /**
  * @note Address: 0x8007ACA0
  * @note Size: 0x38
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Puts back the TEV color register THPGXYuv2RgbSetup overwrote. The
  * sample resets the whole GX state it changed; the game only restores

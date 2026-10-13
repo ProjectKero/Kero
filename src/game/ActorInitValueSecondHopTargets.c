@@ -19,7 +19,7 @@ void UpdateSceneSoundListener(Scene *scene) {
 /**
  * @note Address: 0x800CBD38
  * @note Size: 0xA0 (4 functions)
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * 2 of these 4 functions have
  * confirmed callers, already landed elsewhere in the project, that

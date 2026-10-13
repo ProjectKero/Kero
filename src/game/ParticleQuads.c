@@ -154,7 +154,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x80055CF8
  * @note Size: 0x40
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * The pool's callback (FillBurstPoolFromShape installs it): gives the pool's owner
  * the bounds of the shape the pool was filled from. Always returns 0.

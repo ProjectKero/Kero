@@ -12,7 +12,7 @@
 /**
  * @note Address: 0x8006E1CC
  * @note Size: 0xBC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Called as `LatchTimingPress(0, 1, level)` right after
  * `AccumulateLevelTickAndCStickDelta(0, 1, level)` by the three per-frame

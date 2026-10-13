@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8007D2F4
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Returns the Mystery Space actor's radius (MysterySpaceExtraData +0x2C). Reached
  * only through g_keroNatives via KeroNatives_8002D488.
@@ -20,7 +20,7 @@ f32 GetMysterySpaceRadius(Actor *actor) {
 /**
  * @note Address: 0x8007D2A0
  * @note Size: 0x54
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Moves `dest` to a position built from the Mystery Space `source`'s extra
  * data: x and z from its home, y from groundY plus `lift`. Nothing happens if either actor is

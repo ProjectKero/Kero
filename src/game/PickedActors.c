@@ -209,7 +209,7 @@ void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
 /**
  * @note Address: 0x80086648
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Retail-contiguous sibling of ResetPickedActorGlobals above: resets just
  * g_pickedActorsSettled (one of the 6 globals above) to 0 and returns 1.
@@ -222,7 +222,7 @@ s32 ResetPickedActorsSettled(void) {
 /**
  * @note Address: 0x80086624
  * @note Size: 0x54
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Resets 6 s32 globals: g_ringShapeIndex/g_ringTargetShapeIndex to -1,
  * g_pickedActorsSettled/g_currentSpiderweb/g_pickedCount/g_pickedLoadCount to 0. Confirmed
@@ -242,7 +242,7 @@ void ResetPickedActorGlobals(void) {
 /**
  * @note Address: 0x8008647C
  * @note Size: 0x1A8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Empties the candidate pool of PushCandidateActor and loads g_pickedActors with the
  * actors of the `count` render slot handles that start at 1-based slot
@@ -264,7 +264,7 @@ void LoadPickedActors(s32 firstSlot, s32 count) {
 /**
  * @note Address: 0x8008645C
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pushes arg0 onto the end of g_candidateActors's pool and bumps its count
  * (g_candidateCount). Retail-contiguous with PlaceActorsAtRandomCandidates above and
@@ -281,7 +281,7 @@ void PushCandidateActor(Actor *actor) {
 /**
  * @note Address: 0x80086384
  * @note Size: 0xD8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Draws `count` distinct random candidates from g_candidateActors (one
  * whose short flag at extraData+0x2E is not yet 1), records the drawn index
@@ -320,7 +320,7 @@ void PlaceActorsAtRandomCandidates(s32 count) {
 /**
  * @note Address: 0x80086378
  * @note Size: 0xC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Reads a u16 from the actor's own extra-data buffer at +0x2E. Confirmed
  * caller is OpIsSpiderwebPicked
@@ -503,7 +503,7 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80085AD4
  * @note Size: 0x2B0
- * @note Match: 99.61% (fuzzy)
+ * @note Match: 30 (objcmp) 30 (rawdiff)
  *
  * The spiderweb's hit handler: a frog that lands within the web's reach
  * sinks into the nearest ring point, which starts the web pressing. The web
@@ -611,7 +611,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
- * @note Match: 91.73% (fuzzy)
+ * @note Match: 156 (objcmp) 156 (rawdiff)
  *
  * Real
  * signature confirmed via both real argument registers (r3=texId, f1=
@@ -806,7 +806,7 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
 /**
  * @note Address: 0x800851E0
  * @note Size: 0x2D0
- * @note Match: 98.66% (fuzzy)
+ * @note Match: 43 (objcmp) 43 (rawdiff)
  *
  * Presses the spiderweb's ring point `spoke` down to `depth` and drags the
  * rest of the ring's points with it, each by the share of `depth` that its
@@ -914,7 +914,7 @@ void SetSpiderwebSpokeDepth(SpiderwebExtraData *web, ShapeRecord *shape, s32 spo
 /**
  * @note Address: 0x800851B8
  * @note Size: 0x28
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Returns the height of vertex `index` of the first primitive of `actor`'s
  * shape.

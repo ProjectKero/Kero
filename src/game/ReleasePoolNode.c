@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x8012CAB0
  * @note Size: 0xA4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Every caller passes the scene's actor pool as `actorPool`, which is
  * never read: the node's own +0xC back-link names its pool. Unlinks `node` via UnlinkPoolNode, and if

@@ -126,7 +126,7 @@ Actor *InitChomp(Actor *ctx) {
 /**
  * @note Address: 0x8005AC10
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Writes 2 s16 fields (+0x38/+0x3A) and 1 f32 field (+0x50) into the
  * actor's own extra-data buffer. Reached only through
@@ -144,7 +144,7 @@ void SetChompLaunch(void *actor, s32 a, s32 b, f32 c) {
 /**
  * @note Address: 0x8005A46C
  * @note Size: 0x7A4
- * @note Match: 98.73% (fuzzy)
+ * @note Match: 434 (objcmp) 434 (rawdiff)
  *
  * Tick of Chomp (actor code 0x1E, InitChomp; Bottle Cap #27), a launcher with a state machine
  * over the phase logs. 0: after a rest of 1.0f seconds it takes hold

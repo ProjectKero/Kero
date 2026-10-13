@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x80087910
  * @note Size: 0x58
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * A 2-case switch on `g_switchList`'s own +0x2 mode byte (`u8`, not
  * `s8`), binding a texture via BindTextTexture from either its own

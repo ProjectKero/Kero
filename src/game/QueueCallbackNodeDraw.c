@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x80051F3C
  * @note Size: 0x22C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * For a callback-drawn node (type 10): if its box, placed at its
  * position (plus its parent's), is at least partly in view, queues

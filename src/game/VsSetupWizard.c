@@ -230,7 +230,7 @@ void ResetVsWizardItemScales(VsSetupWizard *wizard, s32 playerIndex) {
 /**
  * @note Address: 0x800815F4
  * @note Size: 0x754
- * @note Match: 97.24% (fuzzy)
+ * @note Match: 36 (objcmp) 36 (rawdiff)
  *
  * Init handler of GAME_STATE_VS_SETUP (13). Allocates and zeroes the
  * wizard (g_vsSetupState) and g_levelTransitionParams, loads the state's
@@ -554,7 +554,7 @@ void InitVsSetupState(void) {
 /**
  * @note Address: 0x8008150C
  * @note Size: 0xE8
- * @note Match: 97.24% (fuzzy)
+ * @note Match: 31 (objcmp) 31 (rawdiff)
  *
  * Exit handler of GAME_STATE_VS_SETUP (13). Copies each player's stocked
  * items and frog into g_currentSaveSlot (stockedItems, partyFrogs); every
@@ -623,7 +623,7 @@ void UpdateVsWizardCursorWidgetPos(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x80081290
  * @note Size: 0x184
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Turns pad `slot`'s stick tilt into phantom d-pad bits (1 left, 2 right,
  * 4 down, 8 up), the same accumulate-past-a-threshold idiom as the hole
@@ -690,7 +690,7 @@ s32 StickToDpad(VsSetupWizard *wizard, s32 slot) {
 /**
  * @note Address: 0x800811C8
  * @note Size: 0xC8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Gives a COM player its items: 1, 2, 3, then two different random ones
  * from 4-17, never 15.
@@ -718,7 +718,7 @@ void FillVsPickList(LevelTransitionPlayerRecord *player) {
 /**
  * @note Address: 0x800810F0
  * @note Size: 0xD8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Builds the Vs setup wizard's player order at `wizard+0x3C`: the index of
  * every pad slot (`wizard+0`, 4 PadSlot pointers) with a controller
@@ -743,7 +743,7 @@ void BuildVsPlayerOrder(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 99.86% (fuzzy)
+ * @note Match: 198 (objcmp) 198 (rawdiff)
  *
  * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
  * state 13): runs `b` catch-up ticks of the phase machine (`phase`: the
@@ -1566,7 +1566,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
 /**
  * @note Address: 0x8007E94C
  * @note Size: 0xBF8
- * @note Match: 99.51% (fuzzy)
+ * @note Match: 128 (objcmp) 128 (rawdiff)
  *
  * Draws the player-order page of the Vs setup wizard, slid by
  * panelX[2]: an optional frame (while fieldB1B is set), the title, then
@@ -1710,7 +1710,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007D718
  * @note Size: 0x1234
- * @note Match: 98.39% (fuzzy)
+ * @note Match: 232 (objcmp) 232 (rawdiff)
  *
  * Draws the Vs setup wizard. Each panel is drawn only while its slide-in
  * position (`panelX[]`, `playerPanelX[]`) is on screen, within

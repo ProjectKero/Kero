@@ -295,7 +295,7 @@ Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 param) {
 /**
  * @note Address: 0x80036EAC
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Increments the actor's extra-data +0x1D pause counter. Pairs with ResumeSlimy;
  * reached through g_keroNatives.
@@ -308,7 +308,7 @@ void PauseSlimy(Actor *actor) {
 /**
  * @note Address: 0x80036E98
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Decrements the actor's extra-data +0x1D pause counter. Pairs with PauseSlimy;
  * reached through g_keroNatives.
@@ -321,7 +321,7 @@ void ResumeSlimy(Actor *actor) {
 /**
  * @note Address: 0x80036E50
  * @note Size: 0x48
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * The MotionFrames callback AnimateSlimyToSecondPose installs on the child
  * (onFrameArg is the Slimy actor): clears the child's callback, clears
@@ -350,7 +350,7 @@ void OnSlimySecondPoseReached(MotionFrames *seq, void *a) {
 /**
  * @note Address: 0x80036DFC
  * @note Size: 0x54
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The MotionFrames callback AnimateSlimyToFirstPose installs on the child
  * (onFrameArg is the Slimy actor): clears the child's callback, clears flag
@@ -602,7 +602,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
 /**
  * @note Address: 0x80035650
  * @note Size: 0xD58
- * @note Match: 99.88% (fuzzy)
+ * @note Match: 89 (objcmp) 89 (rawdiff)
  *
  * Per-frame update of a Slimy (code 6) actor while its pause byte
  * (body.field01) is clear: a switch on its state (0-21). Most states count
@@ -970,7 +970,7 @@ void AnimateSlimyToFirstPose(Actor *actor) {
 /**
  * @note Address: 0x80035474
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Reads the actor's own extra-data +0x1C byte and returns 1 if it is >= 7,
  * else 0.
@@ -1015,7 +1015,7 @@ static f32 DecayRelease(f32 t, f32 dt) {
 /**
  * @note Address: 0x800353CC
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Stores a f32 into the actor's own extra-data buffer at +0x78. Same
  * single-field-setter shape as the many confirmed
@@ -1029,7 +1029,7 @@ void SetSlimyBounceSpeed(Actor *actor, f32 value) {
 /**
  * @note Address: 0x800343F8
  * @note Size: 0xFD4
- * @note Match: 96.57% (fuzzy)
+ * @note Match: 452 (objcmp) 452 (rawdiff)
  *
  * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
  * primitive of a Slimy's (code 6) model, dented where the player stands on
@@ -1200,7 +1200,7 @@ s32 DrawDentedShapePrimitiveFlagged(Actor *node, void *item) {
 /**
  * @note Address: 0x80033380
  * @note Size: 0x1070
- * @note Match: 96.26% (fuzzy)
+ * @note Match: 502 (objcmp) 502 (rawdiff)
  *
  * DrawDepthSortedDraws' handler for render kind 1: draws `item`, a
  * primitive of a Slimy's (code 6) model, bent toward the player who is

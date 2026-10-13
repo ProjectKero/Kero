@@ -233,7 +233,7 @@ void ReleaseSkyDome(SkyDome *dome) {
 /**
  * @note Address: 0x8013AFCC
  * @note Size: 0x8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void SetSkyDomeVisible(SkyDome *dome, BOOL visible) {
     dome->visible = visible;
@@ -562,7 +562,7 @@ void DrawSkyDome(struct SceneView *view, SkyDome *dome) {
 /**
  * @note Address: 0x8013A4D4
  * @note Size: 0xE4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Assigns a texture to one of the dome's six texture slots: index 5 is
  * `unk68`, 0-4 are `texCacheSlots`. An assigned slot just has its

@@ -13,7 +13,7 @@ void **g_poolNodeListHead;
 /**
  * @note Address: 0x8012A418
  * @note Size: 0x94
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Intrusive-linked-list link: the append counterpart to
  * UnlinkPoolNode above. If `owner` is non-NULL: sets `node`'s own
@@ -66,7 +66,7 @@ void LinkPoolNode(void *owner, void *node) {
 /**
  * @note Address: 0x8012A378
  * @note Size: 0xA0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Intrusive-linked-list unlink: `node`'s own fields are +0
  * (owner/parent, NULL for a root node), +4 (next sibling). If `node`

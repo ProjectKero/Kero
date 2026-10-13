@@ -12,7 +12,7 @@
 /**
  * @note Address: 0x80099D54
  * @note Size: 0x1D8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * A general render-state-reset-and-draw primitive, not language-select
  * specific: unbinds the current text texture, resets a handful of render/
@@ -57,7 +57,7 @@ void DrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
 /**
  * @note Address: 0x80099CA0
  * @note Size: 0xB4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Draws a scrolling tiled grid of quads covering the full 640x480
  * screen: `uv`'s texture coords are shared by every tile (only

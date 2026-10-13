@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800CC608
  * @note Size: 0x20
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * 1-arg thunk, not 0-arg - confirmed via retail disasm
  * (0x800CC608-0x800CC627): a plain stwu/mflr/stw 0x10-frame around a single

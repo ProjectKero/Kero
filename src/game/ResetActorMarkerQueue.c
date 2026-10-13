@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x800AE1B8
  * @note Size: 0x50
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Frees the queue's vertex array and forgets its cached texture and
  * queued markers.

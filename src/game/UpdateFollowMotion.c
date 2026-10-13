@@ -12,7 +12,7 @@
 /**
  * @note Address: 0x800876C4
  * @note Size: 0x180
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Kind 29 of UpdateMotionNode: puts the node at its parent's position plus
  * the state's offset (or at the offset alone with no parent), then acts on

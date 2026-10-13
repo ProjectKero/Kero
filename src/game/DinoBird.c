@@ -103,7 +103,7 @@ static inline void AppendPoint(Actor *actor) {
 /**
  * @note Address: 0x8004A074
  * @note Size: 0x210
- * @note Match: 99.05% (fuzzy)
+ * @note Match: 17 (objcmp) 17 (rawdiff)
  *
  * Turns `basis` toward the direction from `b` to `a`: does nothing (returns
  * `basis`) when they are closer than 1e-07f. Otherwise `basis->dir`
@@ -172,7 +172,7 @@ Actor *InitDinoBird(Actor *source, Actor *target) {
 /**
  * @note Address: 0x80049E48
  * @note Size: 0x88
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Byte-shape-related twin of this file's own AppendDinoBirdSecondPathPoint, but uses a
  * single shared counter at +0x22 for both arrays: appends `b` (a Vec3)
@@ -208,7 +208,7 @@ void AppendDinoBirdPathPoint(s32 a, Vec *b, f32 c) {
 /**
  * @note Address: 0x80049DC0
  * @note Size: 0x88
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Appends `b` (a Vec3) into a 0xc-byte-stride array at `a`'s own
  * extra-data buffer +0xEC, indexed by the byte counter at +0x21. Then,
@@ -244,7 +244,7 @@ void AppendDinoBirdSecondPathPoint(s32 a, Vec *b, f32 c) {
 /**
  * @note Address: 0x80049DA0
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Writes `value` to the actor's own extra-data +0x25 byte, then also
  * appends it to a byte array at +0x28, indexed by the byte counter at
@@ -263,7 +263,7 @@ void AddDinoBirdLastSegmentChoice(Actor *actor, s32 value) {
 /**
  * @note Address: 0x80049D80
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Appends `value` to a u32 array at the actor's own extra-data buffer
  * +0x22C, indexed by the byte counter at +0x26, then increments that
@@ -279,7 +279,7 @@ void AddDinoBirdBonusBubble(Actor *actor, s32 value) {
 /**
  * @note Address: 0x800497D4
  * @note Size: 0x5AC
- * @note Match: 97.78% (fuzzy)
+ * @note Match: 160 (objcmp) 160 (rawdiff)
  *
  * The Dino-Bird's catching state. It waits for the level player,
  * standing (pose 6) and not in state 0x80, with a rise of at least 0.03f
@@ -480,7 +480,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
 /**
  * @note Address: 0x80048FF4
  * @note Size: 0x4B0
- * @note Match: 96.92% (fuzzy)
+ * @note Match: 235 (objcmp) 235 (rawdiff)
  *
  * The other state handler of the Dino-Bird: while it has a rider and
  * the course has a hazard event slot, it counts 2.0f seconds at a time
@@ -571,7 +571,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
 /**
  * @note Address: 0x80048AF0
  * @note Size: 0x504
- * @note Match: 97.90% (fuzzy)
+ * @note Match: 157 (objcmp) 157 (rawdiff)
  *
  * A state handler (returns 1 when the state is over) of a gadget that carries
  * an actor along a looping spline. It advances the spline time; when the
@@ -671,7 +671,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
 /**
  * @note Address: 0x8004869C
  * @note Size: 0x454
- * @note Match: 97.09% (fuzzy)
+ * @note Match: 223 (objcmp) 223 (rawdiff)
  *
  * Tick callback of a Dino-Bird (actor code 0x0D, Bottle Cap #22), which carries an actor along a
  * looping spline; its extra data is the DinoBirdExtraData the state
@@ -793,7 +793,7 @@ void TickDinoBird(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8004838C
  * @note Size: 0x310
- * @note Match: 96.86% (fuzzy)
+ * @note Match: 172 (objcmp) 172 (rawdiff)
  *
  * Camera mode 6 (entry 6 of the status table): the followed actor's +8 is
  * a path actor (see CameraPathExtra). While its segment is below its point

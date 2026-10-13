@@ -473,7 +473,7 @@ void FinishChampionLevelLoad(LevelData *level) {
 /**
  * @note Address: 0x8000CDA8
  * @note Size: 0x2A8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Game state 2 (Champion mode)'s `exit`. Copies each player's score,
  * distances, counts and stocked items into g_levelTransitionParams.players,
@@ -617,7 +617,7 @@ static inline void UpdateLevelPadTriggerPopups(LevelData *level) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 99.87% (fuzzy)
+ * @note Match: 48 (objcmp) 48 (rawdiff)
  *
  * Champion mode's game-state update. For each elapsed frame it refreshes
  * the four pads (pad 0 reuses the frame's g_padStatus on the first
@@ -905,7 +905,7 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 97.34% (fuzzy)
+ * @note Match: 382 (objcmp) 382 (rawdiff)
  *
  * Champion state 0, the start of a turn. On its first frame (phaseStep 0)
  * it frees the snapshot ring and, once every player has finished, moves on
@@ -1342,7 +1342,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
 /**
  * @note Address: 0x8000B67C
  * @note Size: 0x4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Empty hook UpdateLevelStateStrokePlay calls for each pad right after
  * reading it.
@@ -1353,7 +1353,7 @@ void OnLevelPadRead(PadSlot *pad) {
 /**
  * @note Address: 0x8000B678
  * @note Size: 0x4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Empty hook UpdateLevelStateStrokePlay calls for each player's pad every
  * level tick.
@@ -1364,7 +1364,7 @@ void OnLevelPadTick(PadSlot *pad) {
 /**
  * @note Address: 0x8000AC44
  * @note Size: 0xA34
- * @note Match: 99.89% (fuzzy)
+ * @note Match: 36 (objcmp) 36 (rawdiff)
  *
  * `g_championStateHandlers`'s own state 1 - Champion mode's real "AIM" phase:
  * the state that resets the throw-power meter and lets the active
@@ -1653,7 +1653,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000AB0C
  * @note Size: 0x138
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * `g_championStateHandlers`'s own state 2 - Champion mode's real "POWER" phase:
  * this is the state that arms the throw-power meter the user described
@@ -2090,7 +2090,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80009F24
  * @note Size: 0x1E8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * `g_championStateHandlers`'s own state 4 - Champion mode's per-turn "advance
  * to next turn" gate (called `(ctx, pad)`, no `dt`).
@@ -2184,7 +2184,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80009664
  * @note Size: 0x8C0
- * @note Match: 99.24% (fuzzy)
+ * @note Match: 84 (objcmp) 84 (rawdiff)
  *
  * Champion mode's per-frame aim input, called by UpdateChampionAimPhase
  * with the player's pad and the scene view. The active
@@ -2479,7 +2479,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
 /**
  * @note Address: 0x8000942C
  * @note Size: 0x238
- * @note Match: 98.77% (fuzzy)
+ * @note Match: 24 (objcmp) 24 (rawdiff)
  *
  * Aims the actor of the level's current player along the sweep's heading: it
  * becomes its third basis row, the first is that crossed with the second and
@@ -2536,7 +2536,7 @@ void AimLevelPlayerAlongDirection(LevelData *level, MotionSweep *sweep) {
 /**
  * @note Address: 0x8000922C
  * @note Size: 0x200
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The scene-load callback of the course level state: the same pick as
  * PickAttractModeKinds (game/AttractMode.c) - the kind and sub-kind at
@@ -2619,7 +2619,7 @@ void AimPlayerAtTarget(LevelData *level, s32 playerIndex) {
 /**
  * @note Address: 0x80008E08
  * @note Size: 0x1A4
- * @note Match: 98.49% (fuzzy)
+ * @note Match: 27 (objcmp) 27 (rawdiff)
  *
  * The callback of the popup kind used by the Champion dialog and the world
  * hub pause menu (InitPadTriggerPopupRecord with kind 0x10). Op 2 (update)
@@ -2673,7 +2673,7 @@ s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
 /**
  * @note Address: 0x80008C5C
  * @note Size: 0x1AC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * `g_championStateHandlers`'s own state 5 - Champion mode's per-turn UI-dialog
  * setup/poll/teardown state (called `(ctx)`, no `pad`/`dt`). Same overall
@@ -3319,7 +3319,7 @@ void TurnSlot7ToRandomHeading(void *ctx, s32 a, s32 flags, void *actorObj) {
 /**
  * @note Address: 0x80007B88
  * @note Size: 0x98
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Draws a marker billboard over every other player still in play (active,
  * not finished, frog flag 0x40 set). `scene` is not read.
@@ -3467,7 +3467,7 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f3
 /**
  * @note Address: 0x80007700
  * @note Size: 0x74
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Builds an identity matrix, overwrites its [2][0] element with a float read
  * from g_levelData+0x860C, and installs it as channel 6's matrix via
@@ -3539,7 +3539,7 @@ void DrawCameraTargetBillboard(LevelData *level, Scene *scene) {
 /**
  * @note Address: 0x80007564
  * @note Size: 0x38
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Marks the active player finished and appends them to the finish order.
  */
@@ -3643,7 +3643,7 @@ void SaveActorSnapshot(ActorSnapshot *snapshot, Actor *actor, RenderSlotExtraDat
 /**
  * @note Address: 0x800071FC
  * @note Size: 0x114
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Puts the actor back as `snapshot` recorded it: the render slot's pose,
  * animation, flags and root motion (posing the skeleton at the restored
@@ -3676,7 +3676,7 @@ void RestoreActorSnapshot(ActorSnapshot *snapshot, Actor *actor, RenderSlotExtra
 /**
  * @note Address: 0x800071AC
  * @note Size: 0x50
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Moves the snapshot ring's tail to `a` entries (at most snapshotCount)
  * behind its head, so AllocSnapshotRingSlot gives back the pose from `a`
@@ -4013,7 +4013,7 @@ s32 UseStockedItem(s32 kind) {
 /**
  * @note Address: 0x80006A7C
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Ends stocked item `id` if it is the active one (g_levelData->activeItem,
  * set by UseStockedItem): sets it to -1 and returns 1; otherwise returns 0.
@@ -4030,7 +4030,7 @@ s32 CancelActiveItem(s32 id) {
 /**
  * @note Address: 0x80006A30
  * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Adds `delta` to the active player's counts[index], unless the sum
  * would pass 0xFFFF; an index outside [0, 3) does nothing.
@@ -4056,7 +4056,7 @@ void AddPlayerSlotCounterDelta(s32 index, s32 delta) {
 /**
  * @note Address: 0x800069F4
  * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Adds `delta` to the active player's distances[index]; an index outside
  * [0, 2) does nothing.
@@ -4155,7 +4155,7 @@ s32 GetLevelDataValue(s32 kind, s32 player) {
 /**
  * @note Address: 0x8000684C
  * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * If g_levelData's own `+4` flags word already has bit 0x800 OR bit
  * 0x20 set, returns immediately (already flagged, nothing to do).
@@ -4187,7 +4187,7 @@ void IncrementStickyErrorCounter(void) {
 /**
  * @note Address: 0x800065CC
  * @note Size: 0x284
- * @note Match: 97.81% (fuzzy)
+ * @note Match: 58 (objcmp) 58 (rawdiff)
  *
  * Points the active player's aim at `target`: the point is kept as
  * `aimPoint` and the flat unit direction to it from `aimFrom` as `aimDir`,
@@ -4313,7 +4313,7 @@ Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
 /**
  * @note Address: 0x800063F8
  * @note Size: 0x1C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Sets the active player's field7E (LevelData +0x92) to 1.
  */
@@ -4325,7 +4325,7 @@ void SetActivePlayerField7E(void) {
 /**
  * @note Address: 0x800063B4
  * @note Size: 0x44
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Reads `g_levelData`'s own byte at +0x85f0. Returns 0 if it's exactly 0x1d,
  * 4 if it's exactly 0x1c, otherwise `(byte - 8) / 4` (signed division).
@@ -4362,7 +4362,7 @@ void StartChampionFade(void) {
 /**
  * @note Address: 0x800062DC
  * @note Size: 0x84
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Whether this frame's per-substate dispatch should wait on the level
  * message: returns 0 (run the dispatch) if the active player (`ctx[0xE]`)

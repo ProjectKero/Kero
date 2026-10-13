@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x8004D280
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Writes 3 consecutive f32 fields (+0x54/+0x58/+0x5C, likely a Vec3)
  * into the actor's own extra-data buffer from a caller-supplied 3-float
@@ -29,7 +29,7 @@ void SetActorExtraDataVec3Field0x54(Actor *actor, f32 *vec) {
 /**
  * @note Address: 0x8004D254
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Appends to g_motionTrailBuffer (see include/game/MotionTrailBuffer.h):
  * writes `actor` into `actorEntries` and `time` into the parallel

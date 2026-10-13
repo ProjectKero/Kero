@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800CC5E0
  * @note Size: 0x28
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Same ForwardToSndFXStartEx target and same fixed
  * (0x7F, 0x40) constants as PlaySfx (game/InvokeMarkerCallbackE.c),

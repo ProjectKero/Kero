@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x8006E2E4
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Clears g_timingCountdown.enabled. The signature has an s32 argument (see
  * StopTimingCountdown) even though this body never reads it.
@@ -20,7 +20,7 @@ void StopTimingCountdown(s32 value) {
 /**
  * @note Address: 0x8006E288
  * @note Size: 0x5C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Returns 0 while g_gameStateIndex == GAME_STATE_ATTRACT_MODE, else 0x7fff if
  * g_timingCountdown's own +0x2 byte is 0, else the clamped (to +/-0x7fff) absolute

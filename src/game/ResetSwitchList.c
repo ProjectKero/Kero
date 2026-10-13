@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x80088098
  * @note Size: 0x108
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Empties g_switchList and sets its four textures from the first
  * primitive of the shapes the four nodes use: `a` and `c` are what

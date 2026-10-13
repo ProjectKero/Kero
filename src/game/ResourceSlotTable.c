@@ -14,7 +14,7 @@ void *g_resourceSlotBlob;
 /**
  * @note Address: 0x800B9B84
  * @note Size: 0x9C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Loads the common texture catalogue (g_commTexCatPath) and builds
  * g_resourceSlotTable from it: one entry per image, pointing into the
@@ -56,7 +56,7 @@ void InitResourceSlotTable(void) {
 /**
  * @note Address: 0x800B9B20
  * @note Size: 0x64
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Unloads every resource slot, if the table has been built.
  */
@@ -73,7 +73,7 @@ void ResetResourceSlots(void) {
 /**
  * @note Address: 0x800B9B10
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Returns resource slot `index` of g_resourceSlotTable.
  */
@@ -84,7 +84,7 @@ TextureCacheEntry *GetResourceSlot(s32 index) {
 /**
  * @note Address: 0x800B9AEC
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Returns whether resource slot `slot` has been loaded.
  */
@@ -97,7 +97,7 @@ BOOL IsResourceSlotLoaded(s32 slot) {
 /**
  * @note Address: 0x800B9AAC
  * @note Size: 0x40
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Loads and binds resource slot `slot` if it isn't loaded yet.
  */
@@ -112,7 +112,7 @@ void LoadResourceSlot(s32 slot) {
 /**
  * @note Address: 0x800B9A98
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Returns resource slot `index`'s text-texture binding.
  */

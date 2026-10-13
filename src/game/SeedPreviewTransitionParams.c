@@ -24,7 +24,7 @@
  *
  * Only confirmed caller: OpRequestScorecardTransition.
  *
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  * own `bge`-range compare tree) plus courseIndex-computation placement
  * closed the dispatch-shape and most scheduling gaps found on first
  * landing (was 80.12%). 15/121 insns remain: a register-role swap

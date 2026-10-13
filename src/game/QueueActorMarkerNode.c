@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x800AE184
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Bounded array-append: pushes `node` onto `queue`'s own +0x58
  * pointer array at index +0x50 (current count) if it's still below

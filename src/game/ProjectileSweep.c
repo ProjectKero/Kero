@@ -252,7 +252,7 @@ f32 CalcProjectileRange(f32 speed, f32 angle, f32 divisor) {
 /**
  * @note Address: 0x80041610
  * @note Size: 0x388
- * @note Match: 99.25% (fuzzy)
+ * @note Match: 124 (objcmp) 124 (rawdiff)
  *
  * The arc starts at the sweep's origin with the heading tipped up by `angle`
  * (about the horizontal axis across it) at `speed`. Each step moves it by
@@ -365,7 +365,7 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
 /**
  * @note Address: 0x80040FEC
  * @note Size: 0x624
- * @note Match: 99.06% (fuzzy)
+ * @note Match: 196 (objcmp) 196 (rawdiff)
  *
  * Launches the arc as FindProjectileGroundHits does (heading tipped up by
  * `angle`, `speed`, gravity and the sideways acceleration), plus the extra
@@ -552,7 +552,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
 /**
  * @note Address: 0x80040A14
  * @note Size: 0x5D8
- * @note Match: 97.47% (fuzzy)
+ * @note Match: 105 (objcmp) 105 (rawdiff)
  *
  * Whether `node` touches the part of the swept path that lies beside it. The
  * node's box corners are taken into the query's frame (the node's
@@ -673,7 +673,7 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
 /**
  * @note Address: 0x80040644
  * @note Size: 0x3D0
- * @note Match: 97.75% (fuzzy)
+ * @note Match: 29 (objcmp) 29 (rawdiff)
  *
  * Builds g_sweepQuery for the part of `path` from `first`: its frame has the
  * horizontal direction from the first point to the last as axes[2], up as
@@ -768,7 +768,7 @@ s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
 /**
  * @note Address: 0x800403BC
  * @note Size: 0x288
- * @note Match: 96.66% (fuzzy)
+ * @note Match: 26 (objcmp) 26 (rawdiff)
  *
  * Intersects the segment with the polygon's plane: it must head into the
  * front (a segment that is parallel, or leaves the front, misses) and reach
@@ -859,7 +859,7 @@ s32 SegmentHitsPolygon(Segment *segment, s32 count, Vec *vertices, Vec *normal) 
 /**
  * @note Address: 0x800401F4
  * @note Size: 0x1C8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Narrows the range [*lo, *hi] of `elements` (sorted by key) to the part
  * whose keys reach between `a` and `b` (a <= b). When the first key is below
@@ -934,7 +934,7 @@ BOOL NarrowSortedRange(KeyedElement *elements, s32 *lo, s32 *hi, f32 a, f32 b) {
 /**
  * @note Address: 0x8003F13C
  * @note Size: 0x10B8
- * @note Match: 98.98% (fuzzy)
+ * @note Match: 610 (objcmp) 610 (rawdiff)
  *
  * The contacts of the sweep along the `count` points of `path` with `node`, a
  * collision face mesh, written to `out` (one per leg that crosses it, at
@@ -1037,7 +1037,7 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int coun
 /**
  * @note Address: 0x8003F12C
  * @note Size: 0x10
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * qsort comparator for the contacts of a motion sweep (CollectSweepHits): orders
  * them by their first field.
@@ -1113,7 +1113,7 @@ s32 CollectSweepHits(MotionSweep *sweep) {
 /**
  * @note Address: 0x8003E8FC
  * @note Size: 0x468
- * @note Match: 92.01% (fuzzy)
+ * @note Match: 180 (objcmp) 180 (rawdiff)
  *
  * Draws the rainbow shot-aiming preview ribbon, visible only while actively
  * aiming a shot and not rendered once the frog/ball is launched. This matches

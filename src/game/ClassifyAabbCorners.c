@@ -43,7 +43,7 @@ s32 ClassifyAabbCorners(Vec *corners, s32 planeCount, Plane *planes) {
 /**
  * @note Address: 0x8012C780
  * @note Size: 0xF4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Writes the 8 corners of the axis-aligned box spanned by minVec/maxVec
  * into dest (24 floats, 0x60 bytes = 8 * vec3), picking minVec or maxVec
@@ -94,7 +94,7 @@ void BuildAabbCorners(void *dest, f32 *minVec, f32 *maxVec, void *mtx) {
 /**
  * @note Address: 0x8012C5C4
  * @note Size: 0x1BC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Grows the running bounds (*outMin, *outMax) by `node`'s local box in
  * world space: builds the node's local-to-world matrix

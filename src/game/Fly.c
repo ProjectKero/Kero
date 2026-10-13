@@ -186,7 +186,7 @@ void InitFly(Actor *actor, s32 kind, s32 mirrored) {
 /**
  * @note Address: 0x8004D99C
  * @note Size: 0xC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * The fly's kind (0-2), for the event scripts (OpGetFlyKind).
  */
@@ -224,7 +224,7 @@ void EatFly(Actor *ctx) {
 /**
  * @note Address: 0x8004D530
  * @note Size: 0x3D8
- * @note Match: 98.05% (fuzzy)
+ * @note Match: 99 (objcmp) 99 (rawdiff)
  *
  * Tick callback of a fly (actor code 3). Its clock runs on and, until the
  * frog jumps for it, it hovers: the wing-beat frame comes from the clock, its
@@ -306,7 +306,7 @@ void TickFly(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8004D4B8
  * @note Size: 0x78
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * The frog lost the fly it was jumping for (its movement event 8/0x1E, or
  * UpdateJumpToFlyMovementState leaving pose 0x1F without eating it): stops
@@ -332,7 +332,7 @@ void ReleaseFly(void *ctx) {
 /**
  * @note Address: 0x8004D2A0
  * @note Size: 0x218
- * @note Match: 98.32% (fuzzy)
+ * @note Match: 6 (objcmp) 6 (rawdiff)
  *
  * Draw callback of a fly: a camera-facing sprite at the fly's position. Binds
  * the texture of `item` and draws one textured quad through indexed vertices

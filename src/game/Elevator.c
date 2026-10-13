@@ -93,7 +93,7 @@ Actor *InitElevator(Actor *actor, s32 launchAngle, f32 launchSpeed, f32 speed) {
 /**
  * @note Address: 0x8008F338
  * @note Size: 0x38
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Adds `pos` as the elevator's next waypoint.
  */

@@ -15,7 +15,7 @@
 /**
  * @note Address: 0x8005FBEC
  * @note Size: 0xEC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * A NodeHandleDrawFn (entry 0 of g_nodeHandleDrawFns): before the node's own
  * primitive is drawn, an extra-data kind other than 0 or 5 whose flag bits 0

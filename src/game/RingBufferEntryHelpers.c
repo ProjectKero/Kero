@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x800741E8
  * @note Size: 0x60
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Appends point `b` to the gadget's pathA, with time `c`.
  */
@@ -26,7 +26,7 @@ void AppendTimedPoint(s32 a, Vec *b, f32 c) {
 /**
  * @note Address: 0x80074188
  * @note Size: 0x60
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Appends point `b` to the gadget's pathB, and `c` as the time of the
  * segment that ends at it (retail stores it one slot before the point's
@@ -46,7 +46,7 @@ void AppendSecondTimedPoint(s32 a, Vec *b, f32 c) {
 /**
  * @note Address: 0x80074164
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Stores `c`
  * into the shared g_mountaintopTierRadii float table at index `b`, and stores
@@ -66,7 +66,7 @@ void SetMountaintopTier(s32 a, s32 b, f32 c, s32 d) {
 /**
  * @note Address: 0x80074144
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Appends `b` to the actor's `colliders` (indexed by the byte counter
  * `colliderCount`), then advances the counter.

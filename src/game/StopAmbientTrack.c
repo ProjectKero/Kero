@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x800CCEAC
  * @note Size: 0xC8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Which of the 8 ambient channels has `trackId` loaded, or -1.
  */
@@ -28,7 +28,7 @@ s32 FindChannelForTrack(s32 trackId) {
 /**
  * @note Address: 0x800CCDE4
  * @note Size: 0xC8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Which ambient channel has `trackId` loaded, or -1 if none; callers load
  * the track when it isn't.
@@ -42,7 +42,7 @@ s32 FindAmbientTrackChannel(s32 trackId) {
 /**
  * @note Address: 0x800CC850
  * @note Size: 0x594
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Unloads ambient track `trackId`: first any track whose sound group was
  * pushed on top of it (recursively), then its own group, then frees its
@@ -69,7 +69,7 @@ void ReleaseAmbientTrack(s32 trackId) {
 /**
  * @note Address: 0x800CC804
  * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Unloads whatever ambient track channel `channelIndex` has loaded.
  */

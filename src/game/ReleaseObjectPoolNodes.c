@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x800A14D4
  * @note Size: 0x38
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Clears the catalog's two buffers and lays it out for `mode`; always
  * returns 1. `scene` is never read.
@@ -25,7 +25,7 @@ s32 InitCatalogDisplay(Scene *scene, CatalogDisplay *catalog, s32 mode) {
 /**
  * @note Address: 0x800A145C
  * @note Size: 0x78
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Releases the catalog's pool node tree to g_scene's actor pool and frees
  * its two buffers. `scene` is never read; the pool comes from g_scene.

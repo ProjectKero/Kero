@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x8012D54C
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Tiny slot-pointer helper: returns `base + index*0x24 + 0x14` - same shape
  * as GetTexCacheEntryPtr's own 0x40-byte-stride/+8-offset helper, but a
@@ -25,7 +25,7 @@ DrawItemList *GetTextureCacheSlot(TexBindingCache *cache, s32 index) {
 /**
  * @note Address: 0x8012D4F8
  * @note Size: 0x54
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets up a draw item with default sampling: clamped, linear filtering.
  */

@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8012A4B4
  * @note Size: 0x44
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Real
  * signature `(void *base, s32 idx1, s32 idx2)` returning `void *` -

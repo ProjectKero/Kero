@@ -11,7 +11,7 @@ static const double one = 1.0;
 /**
  * @note Address: 0x800FE890
  * @note Size: 0xFC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 double modf(double x, double* iptr)
 {

@@ -62,7 +62,7 @@ f32 EvaluateEasingCurve(s32 type, f32 t, f32 duration) {
 /**
  * @note Address: 0x8004281C
  * @note Size: 0x170
- * @note Match: 99.18% (fuzzy)
+ * @note Match: 12 (objcmp) 12 (rawdiff)
  *
  * Builds an orthonormal basis looking along `dir` into the 4x4 matrix
  * `out`: row 2 is the normalized direction, row 0 is the up axis crossed
@@ -118,7 +118,7 @@ MtxPtr BuildBasisFromDirection(Vec *dir, Mtx44 out) {
 /**
  * @note Address: 0x80042794
  * @note Size: 0x88
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Copies the 3 rows of a 3x4 matrix `src` into the 3 packed Vecs at
  * `dst` (Vec struct copies): `dst[0..8]=src[0..8]`,
@@ -180,7 +180,7 @@ void Mtx33ToMtx44(Mtx44 dst, Vec src[3]) {
 /**
  * @note Address: 0x80042700
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Calls ResetPickedActorGlobals (ResetLevelExitGlobalsGroupA, resets 6 s32
  * globals) then ResetFlyKindCounts (game/ResetLevelExitGlobalsGroupB.c,

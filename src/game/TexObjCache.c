@@ -82,7 +82,7 @@ static inline TexObjCache *HeapAllocTexObjCache(s32 size) {
 /**
  * @note Address: 0x8012DCA8
  * @note Size: 0x64
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Allocates an empty, zeroed cache with room for `capacity` entries.
  */
@@ -100,7 +100,7 @@ TexObjCache *AllocTexObjCache(s32 capacity) {
 /**
  * @note Address: 0x8012DC34
  * @note Size: 0x74
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Empties `cache`, freeing the image data of every entry that owns it
  * (flags bit 0x80).
@@ -130,7 +130,7 @@ s32 AddTexObjCacheEntry(TexObjCache *cache, void *data, TexImageDesc *desc) {
 /**
  * @note Address: 0x8012DA30
  * @note Size: 0x14
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 TexObjCacheEntry *GetTexCacheEntryPtr(TexObjCache *cache, s32 index) {
     return &cache->entries[index];

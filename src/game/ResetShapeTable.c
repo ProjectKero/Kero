@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8012A53C
  * @note Size: 0x88
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Empties the scene's shape table (the sole confirmed caller,
  * ResetScene, passes `base->shapeTable`): frees every

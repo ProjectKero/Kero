@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8004A698
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Reads a s32 from the actor's own extra-data buffer at +0x24. Reached
  * only through g_keroNatives via KeroNatives_8002C040.

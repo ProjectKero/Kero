@@ -351,7 +351,7 @@ void InitShopState(void) {
 /**
  * @note Address: 0x800664E8
  * @note Size: 0x58
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100%
  *
  * Exit handler for game state 5 (shop). Tears down the same pool node
  * (`ctx+0x334`) InitShopState's own InitCatalogDisplay call
@@ -370,7 +370,7 @@ void ExitShopState(void) {
 /**
  * @note Address: 0x8006631C
  * @note Size: 0x1CC
- * @note Match: 99.53% (fuzzy)
+ * @note Match: 108 (objcmp) 108 (rawdiff)
  *
  * Draws the shop's badges from render slot 4's sheet: the cursor's item at
  * (cursorX, cursorY), the badge of each of the three things for sale that the
