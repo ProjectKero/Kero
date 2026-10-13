@@ -5,6 +5,23 @@ description: Use before trusting ANY "Matching"/"TRUE 100%"/"byte-identical" cla
 
 # Verification discipline (Kero decomp)
 
+## NonMatching files: DOL proves nothing about your source
+
+`Object(NonMatching, ...)` files link their **retail `obj/` bytes** into the
+DOL (dtk passthrough). Your compiled `src/` object is **never linked** — it
+exists only for `rawdiff` comparison. Consequences:
+
+- `ninja build/GKREB2/ok` passing tells you **nothing** about a NonMatching
+  file's source correctness. The DOL is byte-identical regardless of what
+  your `src/` code does (even if it doesn't compile).
+- **`rawdiff` is the only metric** that measures your source quality for
+  NonMatching files. A NonMatching file with 0 rawdiffs is functionally
+  identical to retail; one with 500 rawdiffs is not — but the DOL looks
+  the same either way.
+- Never use "DOL is OK" as a safety check when editing NonMatching source.
+  Use `rawdiff` before and after every change.
+
+
 ## The commands (paste these verbatim into any dispatch prompt)
 
 ```
