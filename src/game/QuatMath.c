@@ -109,8 +109,8 @@ void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
  * the conversion out here instead of sharing Mtx44ToQuat's: it indexes the
  * local matrix directly, recomputing its stack address at each access.
  *
- * NonMatching: the scheduling of the float constants (kFloatOne and the
- * FastSqrt constant pair) in the diagonal-pivot branch.
+ * NonMatching: 120 raw diffs remain (FPR numbering in the diagonal-pivot
+ * branch + 4-instruction length difference, target=648, base=644).
  */
 void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
     union {
@@ -118,6 +118,8 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
         f32 e[16];
     } full __attribute__((aligned(16)));
     f32 trace;
+
+    trace = m[0][0] + m[1][1] + m[2][2];
 
     full.m[0][0] = m[0][0];
     full.m[0][1] = m[0][1];
@@ -136,14 +138,13 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
     full.m[3][2] = g_zeroFloat;
     full.m[3][3] = kFloatOne;
 
-    trace = full.m[0][0] + full.m[1][1] + full.m[2][2];
     if (trace > g_zeroFloat) {
         f32 t = full.m[3][3] + trace;
         f32 s = kHalf * FastInvSqrt(t);
 
-        dst->x = s * (full.m[1][2] - full.m[2][1]);
-        dst->y = s * (full.m[2][0] - full.m[0][2]);
-        dst->z = s * (full.m[0][1] - full.m[1][0]);
+        dst->x = s * (full.e[6] - full.e[9]);
+        dst->y = s * (full.e[8] - full.e[2]);
+        dst->z = s * (full.e[1] - full.e[4]);
         dst->w = s * t;
     } else {
         f32 q[4];
