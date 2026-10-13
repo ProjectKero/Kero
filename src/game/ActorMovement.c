@@ -1739,7 +1739,8 @@ finish_hit_reaction:
  * helpers (CollectLeavesInBox/FindNearestFaceInLeaves) as a last resort.
  */
 void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    s32 atEnd;
+    s32 atEnd; /* RETAIL UB: no init; else-branch never sets it. MWCC zeros the reg
+                 * as a side effect of the NULL stores below. Matches retail source. */
     Vec *node;
     Vec trajectoryPos;
 
