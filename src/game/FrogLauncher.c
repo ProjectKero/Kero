@@ -289,13 +289,15 @@ static inline void RunCurveEvent(Actor *curve, s32 kind) {
  * the motion trail buffer and wait for the player to leave. Phase changes
  * run the curve actor's event script, if it has one (RunCurveEvent).
  *
- * NonMatching: callee-saved registers are assigned in a different order
- * (`mark` and the player swap r30/r31, the loop counters shift), and the
- * launch's speed and random sign swap f30/f31.
+ * NonMatching: 63 raw diffs remain (callee-saved GPR/FPR allocation in the
+ * trail-rebuild loop + launch sequence; retail uses r30 for `mark` and r31
+ * for the player, ours swaps them).
  */
 void TickFrogLauncher(Scene *arg0, Actor *arg1) {
-    FrogLauncherExtraData *mark = arg1->extraData;
+    Actor *actor;
+    FrogLauncherExtraData *mark;
 
+    mark = arg1->extraData;
     mark->timer += arg0->frameDt;
     switch (mark->phase) {
     case 7: {
@@ -325,7 +327,6 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
     default:
         break;
     case 0: {
-        Actor *actor;
 
         mark->timer = 0.0f;
         actor = g_levelData->player;
