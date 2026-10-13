@@ -1739,7 +1739,6 @@ finish_hit_reaction:
  * helpers (CollectLeavesInBox/FindNearestFaceInLeaves) as a last resort.
  */
 void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *obj = (u8 *) arg1;
     s32 atEnd = 0;
     Vec *node;
     Vec trajectoryPos;
@@ -2002,7 +2001,6 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
  * second state-transition event switch.
  */
 void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
     Vec spos;
     Vec normal; /* FindGroundUnderActor's surface normal */
@@ -2638,7 +2636,6 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
      * param is genuinely unread by the callee, filled with 0 here since
      * no real 3rd register was confirmed live at these specific call
      * sites. */
-    u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
 
     if (arg1->flags & 0x80000000U) {
@@ -4239,7 +4236,6 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
     GroundPlane *plane;
     f32 damp;
     u8 kind;
-    u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
 
     AdvanceAnimTimerAndEvaluate(arg0, dt);
@@ -4379,7 +4375,6 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
  * or falls back to AbandonGroundMovement, and the shared probe sweep closes the frame.
  */
 void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 dt) {
-    u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
     Vec pos;
     Vec delta;
