@@ -526,23 +526,22 @@ s32 AcquireSoundChannel(s32 channel) {
  * then shrinks `data` to end where the samples begin (MusyX has copied
  * them out). Returns the new record's stack index.
  *
- * NonMatching: retail computes the (u16) group id before the register saves
- * and moves it into r4 afterwards; ours computes it straight into r4.
+ * NonMatching: 15 raw diffs remain (register allocation in the sndPushGroup
+ * call setup + 4-instruction length difference, target=188, base=192).
  */
 s32 PushSoundGroup(s32 trackId, void *data) {
     SoundGroupData *header = data;
     SoundGroupRecord *record;
-    u8 index = g_songBankState.groupStackDepth;
-
+    u16 groupId = (u16) trackId;
+    int index = g_songBankState.groupStackDepth;
     record = &g_songBankState.groupStack[index];
-    g_songBankState.groupStackDepth++;
-
-    record->groupId = trackId;
+    record->samples = (u8 *) header + header->samplesOffset;
+    record->groupId = groupId;
     record->project = (u8 *) header + header->projectOffset;
     record->sampleDir = (u8 *) header + header->sampleDirOffset;
     record->pool = (u8 *) header + header->poolOffset;
-    record->samples = (u8 *) header + header->samplesOffset;
-    sndPushGroup(record->project, trackId, record->samples, record->sampleDir, record->pool);
+    g_songBankState.groupStackDepth++;
+    sndPushGroup(record->project, groupId, record->samples, record->sampleDir, record->pool);
     record->data = Z_Realloc(data, header->samplesOffset);
     return index;
 }
