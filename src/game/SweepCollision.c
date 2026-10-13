@@ -1667,7 +1667,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     void *head;
     u8 initScratch[0x40];
     AlignedMtx44 mtx;
-    s32 result = 0;
+    s32 result;
     /* retail materializes these 5 addresses (4 sub-fields of `sweep` plus
      * the flag mask constant) exactly ONCE, before the retry loop even
      * starts, and reuses them for the whole function rather than

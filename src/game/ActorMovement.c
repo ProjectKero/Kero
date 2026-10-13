@@ -1739,7 +1739,7 @@ finish_hit_reaction:
  * helpers (CollectLeavesInBox/FindNearestFaceInLeaves) as a last resort.
  */
 void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    s32 atEnd;
+    s32 atEnd = 0;
     Vec *node;
     Vec trajectoryPos;
 
