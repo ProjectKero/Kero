@@ -157,6 +157,9 @@ NodeHandleDrawFn g_nodeHandleDrawFns[6] = {
     DrawShapePrimitiveWithVerticesBlended, NULL,
 };
 
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ */
 void GetInverseViewRotation(void *arg0, void *arg1, Mtx44 mtx) {
     f32 val;
 

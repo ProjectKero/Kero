@@ -357,6 +357,9 @@ s32 TickOutwardScatterPreset(void *task, f32 dt) {
  * common subexpression elimination.
  */
 #pragma opt_common_subs off
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 17 (rawdiff)
+ */
 void InitInwardScatterPreset(void **owner, TaskParticle *record) {
     f32 cosine;
     f32 sine;
@@ -423,6 +426,9 @@ void ConfigureInwardScatterEffect(void *a) {
  * The tick of the effect task whose particles InitInwardScatterPreset sets up.
  */
 #pragma opt_common_subs off
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 21 (rawdiff)
+ */
 s32 TickInwardScatterPreset(void *task, f32 dt) {
     return TickPresetEmitter(task, dt, InitInwardScatterPreset);
 }

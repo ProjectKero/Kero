@@ -965,6 +965,7 @@ void StartBootFinalLoadFade(void) {
  * hold for waits[cursor] seconds (Start skips once a save is loaded),
  * fade out, then fade back in for the next round; after the ninth step it
  * hands over to the title screen.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
  */
 s32 RunFrontEndLoadSequence(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     f32 waits[3] = {5.0f, 5.0f, 5.0f};
@@ -1150,6 +1151,7 @@ s32 UpdateTitleScreenState(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds
  *
  * NonMatching: register numbering only (the highlight loop's index and
  * item pointer swap r3/r4).
+ * @note Match: 99.25% (fuzzy) 16 (objcmp) 16 (rawdiff)
  */
 s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSeconds) {
 
@@ -1377,6 +1379,7 @@ s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSe
  *
  * NonMatching: register numbering only (the highlight loop's index and
  * row pointer swap r3/r4).
+ * @note Match: 99.88% (fuzzy) 19 (objcmp) 19 (rawdiff)
  */
 s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSeconds) {
 
@@ -1798,6 +1801,7 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
  * selected/unselected pair), and then either the chosen controller
  * type's six button icons (cursor on row 4) or the row's help text in
  * the current language.
+ * @note Match: 100%
  */
 void DrawSoundOptionsMenu(FrontEndState *menuState) {
     s32 i;

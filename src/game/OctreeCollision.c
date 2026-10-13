@@ -741,6 +741,9 @@ void SetGqr6AndCullOctree(OctreeRoot *root, s32 planeCount, Plane *planes, Index
  */
 /* Retail calls this out of line. */
 #pragma dont_inline on
+/**
+ * @note Match: 95.24% (fuzzy) 37 (objcmp) 37 (rawdiff)
+ */
 s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex *out) {
     ClipVertex *cur = &in[count - 1];
     f32 dist = DotVec(&cur->pos, &plane->normal);
@@ -793,6 +796,7 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
  * saved register; it is not otherwise needed.
  *
  * NonMatching: register numbering only.
+ * @note Match: 98.78% (fuzzy) 65 (objcmp) 65 (rawdiff)
  */
 void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, IndexedElementArray *out) {
     ClipVertex bufB[16];

@@ -66,6 +66,7 @@ Actor *InitSquareTarget(Actor *actor, s32 param) {
  * @note Size: 0xC
  *
  * Gives the square target the bonus bubble it raises for a caught frog.
+ * @note Match: 100%
  */
 void SetSquareTargetBubble(Actor *actor, Actor *bubble) {
     SquareTargetExtraData *extra = actor->extraData;

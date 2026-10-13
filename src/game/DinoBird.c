@@ -417,6 +417,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
  * handlers. Returns 0.
  *
  * Byte-identical to retail; the unit stays NonMatching with its two siblings.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
  */
 s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     Actor *carrier;

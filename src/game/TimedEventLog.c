@@ -37,6 +37,7 @@ void AppendTimedEventLogEntry(f32 a, s32 b, s32 c) {
 /**
  * @note Address: 0x80060E90
  * @note Size: 0x38
+ * @note Match: 100%
  */
 void AppendTimedEventLog0(Actor *id, f32 value) {
     int n = g_timedEventLogSet.counts[0];
@@ -50,6 +51,7 @@ void AppendTimedEventLog0(Actor *id, f32 value) {
 /**
  * @note Address: 0x80060E58
  * @note Size: 0x38
+ * @note Match: 100%
  */
 void AppendTimedEventLog1(Actor *id, f32 value) {
     int n = g_timedEventLogSet.counts[1];
@@ -63,6 +65,7 @@ void AppendTimedEventLog1(Actor *id, f32 value) {
 /**
  * @note Address: 0x80060E20
  * @note Size: 0x38
+ * @note Match: 100%
  */
 void AppendTimedEventLog2(Actor *id, f32 value) {
     int n = g_timedEventLogSet.counts[2];
@@ -80,6 +83,7 @@ void AppendTimedEventLog2(Actor *id, f32 value) {
 /**
  * @note Address: 0x80060DE8
  * @note Size: 0x38
+ * @note Match: 100%
  */
 void AppendTimedEventLog3(Actor *id, f32 value) {
     int n = g_timedEventLogSet.counts[3];

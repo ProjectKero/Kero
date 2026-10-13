@@ -798,6 +798,7 @@ Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
  *   - 2 (sphere): `|node->pos - pos|^2 < (radius * node->scale.x +
  *     threshold)^2`, with `radius` the node's shape's.
  *   - 3 (capsule): `TestSegmentVsCapsuleNode((SweepQueryContext *) record, node)`.
+ * @note Match: 100%
  */
 s32 TestPointVsActor(void *self, void *node, Vec *pos, f32 threshold) {
     Actor *n = (Actor *) node;
@@ -2839,6 +2840,9 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *self, Vec *from, Vec *to, f32 rad
  * caller, AccumulateSweepAgainstFaceRecordList.
  */
 #pragma dont_inline on
+/**
+ * @note Match: 98.11% (fuzzy) 64 (objcmp) 64 (rawdiff)
+ */
 s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal) {
     s32 count = face[0];
     u16 *idxArr = face + 1;

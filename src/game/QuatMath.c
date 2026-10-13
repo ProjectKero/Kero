@@ -63,6 +63,7 @@ static inline void Mtx44ToQuatInline(Quaternion *dst, Mtx44 m) {
  *
  * NonMatching: register numbering only (`one` and `two` swap f7/f8, as
  * in QuatToMtx44).
+ * @note Match: 98.87% (fuzzy) 11 (objcmp) 11 (rawdiff)
  */
 void QuatToMtx33(Mtx33 dst, Quaternion *q) {
     f32 x = q->x;
@@ -95,6 +96,7 @@ void QuatToMtx33(Mtx33 dst, Quaternion *q) {
  * The quaternion of the rotation in `m`.
  *
  * NonMatching: register numbering only.
+ * @note Match: 96.55% (fuzzy) 62 (objcmp) 62 (rawdiff)
  */
 void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
     Mtx44ToQuatInline(dst, m);
@@ -179,6 +181,7 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
  * @note Size: 0xA8
  *
  * dst = a * b (dst may be either operand).
+ * @note Match: 100%
  */
 void QuatMultiply(Quaternion *dst, Quaternion *a, Quaternion *b) {
     AlignedQuaternion product;

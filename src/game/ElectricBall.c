@@ -224,6 +224,9 @@ void LinkRenderSlot(void *ctx, void *link, f32 scale) {
  * subexpression elimination.
  */
 #pragma opt_common_subs off
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
+ */
 void TickElectricBall(Scene *scene, Actor *actor) {
     ElectricBallExtraData *extra = (ElectricBallExtraData *) actor->extraData;
     Actor *player;

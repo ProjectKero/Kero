@@ -778,6 +778,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
  * (SetHubCharacterPose pose 1, phase 4) for 10-15 seconds; phase 4 then closes
  * it (phase 5). Phases 1 and 5 wait until the player is back in pose 0
  * playing animation 0, then re-arm a 7.5-22.5 second wait.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 11 (rawdiff)
  */
 void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *player, SceneView *view, PadSlot *pad,
                                        f32 dt) {
@@ -885,6 +886,7 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
  * ends both characters' idle poses.
  *
  * NonMatching: register numbering only (the posed timer's pose record).
+ * @note Match: 99.90% (fuzzy) 14 (objcmp) 14 (rawdiff)
  */
 s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
@@ -976,6 +978,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
  * phase 3 (UpdateCourseSelectHintCategoryBrowser), and any other line
  * returns to phase 0, first starting the course's hazard sound event
  * with the chosen line.
+ * @note Match: 100%
  */
 s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -1173,6 +1176,7 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
  * g_actorTable[0x32]) whose hidden flag follows its bit.
  * Switching an object on also switches off every object its
  * g_fuvConflicts entry lists.
+ * @note Match: 100%
  */
 void ToggleFuvObject(WorldHubState *state, s32 id) {
     u64 bit = (u64) 1 << id;
@@ -1383,6 +1387,7 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
  * the blend back to 0, then returns phase 0.
  *
  * Past half-way, the texture binding field0x4C fades in.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 16 (rawdiff)
  */
 s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
     SceneView *view = &g_scene->views[0];
@@ -1501,6 +1506,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
  * (sin a, 0, cos a) for an angle between the two worlds'
  * g_worldHubCarouselAngles, taking the short way between the last world
  * (4) and the first (slot 5 repeats world 0 a full turn on).
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  */
 void RotateWorldCarousel(s32 from, s32 to, f32 blend) {
     Actor *planet = g_actorTable[2];
@@ -1549,6 +1555,7 @@ void RotateWorldCarousel(s32 from, s32 to, f32 blend) {
  * up/down move the cursor, wrapping; left/right start turning to the
  * next/previous world (wrapping over five), which also refreshes the
  * widget. Moves play 0x177.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
  */
 s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
     WorldHubWorld *world;
@@ -1670,6 +1677,7 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
  * @note Size: 0x8
  *
  * World hub phase 8: stays in phase 8 (something else moves the hub on).
+ * @note Match: 100%
  */
 s32 HoldWorldHubPhase(WorldHubState *state, PadSlot *pad, f32 dt) {
     return -1;
@@ -1754,6 +1762,7 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
  * `pendingUnlocks`, and "Got a new clip!" for `clipNotice`, one popup at a
  * time; confirming one clears its flag. Returns to the idle phase once
  * none is left.
+ * @note Match: 100%
  */
 s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -2162,6 +2171,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
  * pressed on a movie already watched, closes it, frees the subtitles,
  * marks the movie watched in the save slot and returns to the phase the
  * hub came from.
+ * @note Match: 100%
  */
 s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt) {
     UpdateMovieState(state->movie, dt);

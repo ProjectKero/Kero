@@ -192,6 +192,7 @@ void OpBitwiseAnd(KeroFiber *dest) {
  * @note Size: 0x20
  *
  * Replaces the top with its logical not.
+ * @note Match: 100%
  */
 void OpLogicalNot(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -257,6 +258,7 @@ void OpXor(KeroFiber *dest) {
  * @note Size: 0x3C
  *
  * Pops `b` and replaces `a` below it with `a > b` (signed).
+ * @note Match: 100%
  */
 void OpGreaterThan(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -272,6 +274,7 @@ void OpGreaterThan(KeroFiber *dest) {
  * @note Size: 0x38
  *
  * Pops `b` and replaces `a` below it with `a >= b` (signed).
+ * @note Match: 100%
  */
 void OpGreaterOrEqual(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -287,6 +290,7 @@ void OpGreaterOrEqual(KeroFiber *dest) {
  * @note Size: 0x3C
  *
  * Pops `b` and replaces `a` below it with `a < b` (signed).
+ * @note Match: 100%
  */
 void OpLessThan(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -302,6 +306,7 @@ void OpLessThan(KeroFiber *dest) {
  * @note Size: 0x38
  *
  * Pops `b` and replaces `a` below it with `a <= b` (signed).
+ * @note Match: 100%
  */
 void OpLessOrEqual(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -317,6 +322,7 @@ void OpLessOrEqual(KeroFiber *dest) {
  * @note Size: 0x34
  *
  * Pops `b` and replaces `a` below it with `a == b`.
+ * @note Match: 100%
  */
 void OpEqual(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -332,6 +338,7 @@ void OpEqual(KeroFiber *dest) {
  * @note Size: 0x38
  *
  * Pops `b` and replaces `a` below it with `a != b`.
+ * @note Match: 100%
  */
 void OpNotEqual(KeroFiber *dest) {
     s32 idx = dest->sp;
@@ -1354,6 +1361,7 @@ s32 StartKeroFiberAt(void *owner, s32 pc, void *arg0, void *arg1) {
  * Installs a script container, freeing the previous one. Layout: u32 entryCount,
  * u32 entryOffsets[entryCount], u32 codeCount, s16 codes[codeCount] padded to
  * 4 bytes, a u32, then the resource table. Stops every fiber.
+ * @note Match: 100%
  */
 void LoadKeroScripts(KeroVM *manager, u32 *scripts) {
     s32 i;

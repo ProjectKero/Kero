@@ -16,6 +16,7 @@
  *
  * zlib's make_crc_table(): builds the 256-entry CRC-32 lookup table into
  * `table`, deriving the polynomial 0xEDB88320 from its list of terms.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  */
 void MakeCrc32Table(u32 *table) {
     u32 c;
@@ -47,6 +48,7 @@ void MakeCrc32Table(u32 *table) {
  * bytes at `buf`, continuing from `crc`, using a table built by
  * MakeCrc32Table. Returns 0 for a NULL buffer. The save code checksums its
  * 0x414-byte save block with a starting crc of 0.
+ * @note Match: 100%
  */
 u32 Crc32(const u32 *table, u32 crc, const u8 *buf, s32 len) {
     if (buf == NULL) {

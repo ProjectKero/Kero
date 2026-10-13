@@ -300,6 +300,7 @@ void OpRequestEndingTransition(KeroFiber *record, void *stack) {
  * @note Size: 0x30
  *
  * Returns GetEndingStateByte() (g_endingState's second byte, 0 without one).
+ * @note Match: 100%
  */
 void OpGetEndingStateByte(KeroFiber *dest, void *stack) {
     dest->result = GetEndingStateByte();
@@ -507,6 +508,9 @@ void OpStartScript(KeroFiber *dest, void *stackRaw) {
     dest->result = StartKeroFiberAt(dest->vm, stack[-3], (void *) (s32) stack[-2], (void *) (s32) stack[-1]);
 }
 
+/**
+ * @note Match: 100%
+ */
 void OpCheckOwnerArrayElementFieldZero(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     OwnerArrayElement *elements = (OwnerArrayElement *) dest->vm;
@@ -2332,36 +2336,57 @@ void OpSetSceneRotationFromEulerAngles(KeroFiber *record, void *stack) {
     rot->camera.basis[2][2] = mtx.m[2][2];
 }
 
+/**
+ * @note Match: 100%
+ */
 void OpIntAdd(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = stack[-2] + stack[-1];
 }
 
+/**
+ * @note Match: 100%
+ */
 void OpIntSub(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = stack[-2] - stack[-1];
 }
 
+/**
+ * @note Match: 100%
+ */
 void OpFloatAdd(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     *(f32 *) &dest->result = *(f32 *) &stack[-2] + *(f32 *) &stack[-1];
 }
 
+/**
+ * @note Match: 100%
+ */
 void OpFloatSub(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     *(f32 *) &dest->result = *(f32 *) &stack[-2] - *(f32 *) &stack[-1];
 }
 
+/**
+ * @note Match: 100%
+ */
 void OpIntMul(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = stack[-2] * stack[-1];
 }
 
+/**
+ * @note Match: 100%
+ */
 void OpIntDiv(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = stack[-2] / stack[-1];
 }
 
+/**
+ * @note Match: 100%
+ */
 void OpFloatMul(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     *(f32 *) &dest->result = *(f32 *) &stack[-2] * *(f32 *) &stack[-1];
@@ -2543,6 +2568,7 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(KeroFiber *record, void *s
  * @note Size: 0xB0
  *
  * Sets flag bits stack[-1] on the selected tasks.
+ * @note Match: 100%
  */
 void OpSetTaskFlags(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -2566,6 +2592,7 @@ void OpSetTaskFlags(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0xB0
  *
  * Clears flag bits stack[-1] on the selected tasks.
+ * @note Match: 100%
  */
 void OpClearTaskFlags(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -2589,6 +2616,7 @@ void OpClearTaskFlags(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0xB8
  *
  * Clears PARTICLE_TASK_PAUSED on the selected tasks and zeroes their emitAccum.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  */
 void OpResumeTaskEmission(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -2621,6 +2649,7 @@ void OpResumeTaskEmission(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x78
  *
  * Sets the selected tasks' radius to stack[-1].
+ * @note Match: 100%
  */
 void OpSetTaskRadius(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -2645,6 +2674,7 @@ void OpSetTaskRadius(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x78
  *
  * Sets the selected tasks' gravitySpread to stack[-1].
+ * @note Match: 100%
  */
 void OpSetTaskGravitySpread(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -2669,6 +2699,7 @@ void OpSetTaskGravitySpread(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x100
  *
  * Sets the selected tasks' colorSpread to stack[-4..-1].
+ * @note Match: 100%
  */
 void OpSetTaskColorSpread(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -2703,6 +2734,7 @@ void OpSetTaskColorSpread(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x78
  *
  * Sets the selected tasks' sizeSpread to stack[-1].
+ * @note Match: 100%
  */
 void OpSetTaskSizeSpread(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -2727,6 +2759,7 @@ void OpSetTaskSizeSpread(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x78
  *
  * Sets the selected tasks' speedSpread to stack[-1].
+ * @note Match: 100%
  */
 void OpSetTaskSpeedSpread(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -2751,6 +2784,7 @@ void OpSetTaskSpeedSpread(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x78
  *
  * Sets the selected tasks' lifeSpread to stack[-1].
+ * @note Match: 100%
  */
 void OpSetTaskLifeSpread(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -2891,6 +2925,9 @@ void ForwardVoidCallToRecordPlayerTurn(KeroFiber *record, void *stack) {
     RecordPlayerTurn();
 }
 
+/**
+ * @note Match: 100%
+ */
 void OpAddToLevelTally(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     s32 val = stack[-1];
@@ -2923,6 +2960,9 @@ void OpAddToLevelTally(KeroFiber *dest, void *stackRaw) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 void OpSetLevelSubState6(KeroFiber *record, void *stack) {
     SetLevelSubState(6);
 }
@@ -3233,6 +3273,7 @@ void OpSpawnCharacterActor(KeroFiber *dest, void *stackRaw) {
  * rank[playerCount] (at most rank[3]), advances playerCount below 4 and returns
  * the index used. A negative stack[-1] resets the ranks to -1 and playerCount
  * to 0 and returns -1.
+ * @note Match: 100%
  */
 void OpRecordLevelTransitionValueSlot(KeroFiber *record, void *stack) {
     s32 *listI = (s32 *) stack;

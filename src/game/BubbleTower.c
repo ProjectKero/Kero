@@ -239,6 +239,7 @@ void TurnBubbleTower(BubbleTowerExtraData *extra, f32 angle) {
  * instead once the level player has dropped below the hub.
  *
  * NonMatching: the cross product of the spin axis is scheduled differently.
+ * @note Match: 97.57% (fuzzy) 14 (objcmp) 14 (rawdiff)
  */
 s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     PlainMtx44 base;
@@ -327,6 +328,7 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
  * and so is the held actor, which takes the turned `heldPos` and `heldBasis`. Returns 1 when the state is over.
  *
  * NonMatching: retail reads g_bubbleTowerParams[1] before the matrix setup, this build after it.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
  */
 s32 StepBubbleTowerSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     AlignedMtx44 orbit;
@@ -399,6 +401,7 @@ s32 StepBubbleTowerSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
  * StepBubbleTowerSpin. Returns 1 when the state is over.
  *
  * NonMatching.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 10 (rawdiff)
  */
 s32 StepBubbleTowerSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     AlignedMtx44 orbit;

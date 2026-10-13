@@ -598,6 +598,9 @@ void ToggleRecordFlagAndTeardown(WidgetRecord *record) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 void SetWidgetRecordTick(WidgetRecord *record, s32 (*tickFn)(void *self, s32 mode, u32 dtBits), u32 flags,
                          s32 buffer) {
     record->tickFn = tickFn;
@@ -609,6 +612,9 @@ void SetWidgetRecordTick(WidgetRecord *record, s32 (*tickFn)(void *self, s32 mod
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 void SetWidgetRecordCellSize(WidgetRecord *record, s16 cellWidth, s16 cellHeight) {
     record->measureCellWidth = cellWidth;
     record->measureCellHeight = cellHeight;
@@ -616,6 +622,9 @@ void SetWidgetRecordCellSize(WidgetRecord *record, s16 cellWidth, s16 cellHeight
     record->boxHeight = ((record->rows * record->measureCellHeight + 0xF) & ~0xF) + 0x20;
 }
 
+/**
+ * @note Match: 100%
+ */
 void SetWidgetRecordPosition(WidgetRecord *record, s16 x, s16 y) {
     record->x = x;
     record->y = y;

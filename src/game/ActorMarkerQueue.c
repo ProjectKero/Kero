@@ -54,6 +54,7 @@
  *      uninitialized for a leading entry of that kind too).
  *    then draws the node via DrawActorMarkerGeometry(vertexArray, node,
  *    scale).
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  */
 void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
     f32 scale;

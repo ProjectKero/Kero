@@ -106,6 +106,7 @@ typedef struct MsfFile {
  *
  * NonMatching: register numbering only (the node pointer and its flags
  * swap r5/r7).
+ * @note Match: 98.51% (fuzzy) 25 (objcmp) 25 (rawdiff)
  */
 void RecomputePoolBounds(void *pool) {
     ActorPool *base = pool;
@@ -554,6 +555,7 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
  *
  * Moves each node's position by `offset`. Does not descend below nodes in
  * type 9.
+ * @note Match: 100%
  */
 void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
     AddVecInPlace(&node->pos, offset);
@@ -571,6 +573,7 @@ void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
  *
  * Rotates each node's basis by `rot` and marks it rotated. Does not
  * descend below nodes in type 9.
+ * @note Match: 100%
  */
 void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings) {
     RotateVectors(rot, &node->basisRow0, &node->basisRow0, 3);
@@ -586,6 +589,7 @@ void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings) {
 /**
  * @note Address: 0x800B0D84
  * @note Size: 0x310
+ * @note Match: 100%
  */
 void SetCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
     node->flags |= flags;
@@ -604,6 +608,7 @@ void SetCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
 /**
  * @note Address: 0x800B0A70
  * @note Size: 0x314
+ * @note Match: 100%
  */
 void ClearCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
     node->flags &= ~flags;

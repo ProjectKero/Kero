@@ -209,6 +209,7 @@ static inline u8 PickPlainGashaponPrize(void) {
  * kind: the common prizes, the rare ones or the plain ones, with the
  * common and rare shares shifting as the save's `progress` grows (below 6,
  * below 12, then beyond).
+ * @note Match: 100%
  */
 u8 PickGashaponPrize(SaveSlotData *save) {
     u16 roll = MTRandom();

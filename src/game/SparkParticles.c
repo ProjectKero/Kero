@@ -866,6 +866,9 @@ s32 TickSparkleBurst(void *a, f32 b) {
  * / (0.2f * field4)`. Always returns 1.
  */
 
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ */
 s32 FadeSparkleBurstTail(void *self, void *data) {
     TaskParticle *f = data;
 
@@ -918,6 +921,9 @@ static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node) {
  * returns 0 if the sub-object is absent.
  */
 
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ */
 s32 StartSparkleBurst(void *arg0, s32 arg1, f32 farg0) {
     Actor *outer;
     ParticleTask *inner;

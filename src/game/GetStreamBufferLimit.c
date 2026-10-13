@@ -7,6 +7,7 @@
  *
  * How many bytes of the file a stream slot's reads may reach: the whole
  * file size, used to size the buffer that holds it.
+ * @note Match: 100%
  */
 u32 GetStreamBufferLimit(StreamBuffer *slot) {
     return slot->limit;

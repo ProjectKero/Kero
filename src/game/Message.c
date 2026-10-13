@@ -10,6 +10,9 @@
 extern FontAtlasContext g_fontAtlas1; /* real storage in game/DolphinRuntimeState.c */
 extern FontAtlasContext g_fontAtlas0; /* real storage in game/DolphinRuntimeState.c */
 
+/**
+ * @note Match: 100%
+ */
 void FlushTextRingSegment1(void *entry) {
     RingBuffer* buf = g_textStringData;
     s32 start = buf->unk4;

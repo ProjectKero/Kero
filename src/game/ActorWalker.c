@@ -41,6 +41,7 @@
  * less below that, once the turn is at least a degree. The deflection
  * becomes its walkRequest (0 with the stick centred), which is
  * what walks the world hub's player (UpdateHubCharacterWalkPose).
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 16 (rawdiff)
  */
 void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
     Vec stick;
@@ -432,6 +433,7 @@ void UpdateWalkerPose(Actor *actor, RenderSlotExtraData *extra, f32 delta) {
  * leader's animation and pose when they differ, copies the leader's
  * FOLLOWER_COPIED_FLAGS (root pinning, skip-cull and mirroring), advances its own animation timer by `dt`
  * and, if that moved its root vertically, applies the root motion.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  */
 void UpdateFollowerActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     Actor *leader = actor->parent;

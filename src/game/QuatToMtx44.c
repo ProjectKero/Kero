@@ -65,6 +65,7 @@ Quaternion *AxisAngleToQuat(register Quaternion *dst, register AxisAngle *axisAn
  * 1, 2 and 0 come from the shared .sdata math constants.
  *
  * NonMatching: register numbering only (`one` and `two` swap f8/f9).
+ * @note Match: 99.00% (fuzzy) 12 (objcmp) 12 (rawdiff)
  */
 void QuatToMtx44(Mtx44 dst, Quaternion *quat) {
     f32 x = quat->x;

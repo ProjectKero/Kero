@@ -176,6 +176,7 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
  *
  * NonMatching: like EvaluateVecTrack, retail starts the key search with
  * the index and the two key pointers copied from one zero register.
+ * @note Match: 96.62% (fuzzy) 45 (objcmp) 45 (rawdiff)
  */
 void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
     AlignedQuaternion from;

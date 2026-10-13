@@ -6121,6 +6121,7 @@ s32 GetSweepPathApexPoint(Actor *a, Vec *dest) {
  * fallbackSnapshot, rewinds the snapshot ring, and restores the pose it
  * gives back, marking the extra data with flag 0x80. The path cursor is
  * read into a u32 so the shift stays unsigned (srwi, as retail).
+ * @note Match: 100%
  */
 void RewindActorSnapshot(Actor *anim, s32 rank) {
     RenderSlotExtraData *extraData = anim->extraData;

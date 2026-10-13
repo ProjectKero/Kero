@@ -28,6 +28,7 @@
  * Starts animation `animIndex` on a render slot from time 0: picks the
  * skeleton (bit 0x8000 selects the model's second one), reads the
  * animation's length, poses the skeleton and records the root position.
+ * @note Match: 100%
  */
 void SwitchAnimChannel(Actor *actor, s32 animIndex) {
     RenderSlotExtraData *slot = actor->extraData;
@@ -57,6 +58,7 @@ void SwitchAnimChannel(Actor *actor, s32 animIndex) {
  * @note Size: 0x130
  *
  * SwitchAnimChannel, then jumps to `time` and poses the skeleton there.
+ * @note Match: 100%
  */
 void SeekAnimChannel(Actor *actor, s32 animIndex, u32 time) {
     RenderSlotExtraData *slot = actor->extraData;
@@ -78,6 +80,7 @@ void SeekAnimChannel(Actor *actor, s32 animIndex, u32 time) {
  * it holds (RENDER_SLOT_ANIM_HOLD), starts the pending animation, or loops
  * from the start. Then it poses the skeleton and stores how far the root
  * moved this frame in rootDelta, scaled by the node's scale if it has one.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  */
 void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta) {
     RenderSlotExtraData *slot = actor->extraData;
@@ -121,6 +124,7 @@ void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta) {
  * `skipRootAdjust`, keeps the root in place per the slot's
  * RENDER_SLOT_CANCEL_ROOT_POSE / PIN_ROOT / PIN_ROOT_HEIGHT flags. Then
  * rewinds the slot's skinned-vertex cursor for SkinShapePrimitive.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
  */
 void PoseActorSkeleton(Actor *node, BOOL skipRootAdjust) {
     RenderSlotExtraData *slot = node->extraData;

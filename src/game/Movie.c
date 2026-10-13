@@ -55,6 +55,7 @@ void DestroyMovie(Movie *movie) {
  * already open), allocates the player's buffer, picks the audio track (at
  * random when there are several), and prepares playback, looping if
  * `loop`. Returns FALSE if the player is missing or any step fails.
+ * @note Match: 100%
  */
 BOOL OpenMovie(Movie *movie, char **path, BOOL onMemory, BOOL loop) {
     THPAudioInfo *audioInfo;

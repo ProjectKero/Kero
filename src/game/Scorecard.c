@@ -842,6 +842,9 @@ static inline ShapeRecord *GetActorShapeRecord(Actor *actor) {
     return g_scene->shapeTable->entries[actor->param2].shape;
 }
 
+/**
+ * @note Match: 99.97% (fuzzy) 22 (objcmp) 22 (rawdiff)
+ */
 void DrawScorecardRanking(ScorecardContext *ctx) {
     ShapeRecord *shape;
     s32 i;

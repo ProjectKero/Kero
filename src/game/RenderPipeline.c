@@ -442,6 +442,9 @@ static inline void FreeFrameBuffers(void) {
  * covers the whole file and is never reset; RenderEngine_init is the only
  * function in it with an uninitialised read. */
 #pragma warn_uninitializedvar off
+/**
+ * @note Match: 99.30% (fuzzy) 16 (objcmp) 16 (rawdiff)
+ */
 void RenderEngine_init(void) {
     RenderState *rs;
     GXRenderModeObj *srcMode;
@@ -2084,6 +2087,7 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
  * @note Size: 0x144
  *
  * Copies channel `chan`'s current matrix (see SetChannelMtx) into `out`.
+ * @note Match: 100%
  */
 void GetChannelMtx(s32 chan, Mtx44 out) {
     Mtx44 *src = NULL;

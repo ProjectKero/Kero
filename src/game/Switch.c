@@ -72,6 +72,7 @@ Actor *InitSwitch(Actor *owner, Actor *partner) {
  * waits for that event, then runs event 2, gives the rod its value, turns
  * the rod to face along the ground and lets go of it (AbandonGroundMovement), state 4.
  * State 4 waits for the level player to be gone and resets to 0.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
  */
 void TickSwitch(Scene *scene, Actor *actor) {
     SwitchExtraData *extra = actor->extraData;

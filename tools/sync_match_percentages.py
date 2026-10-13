@@ -49,6 +49,15 @@ CLAIM_RE = re.compile(
     re.S,
 )
 
+# Function definition: return_type name(args) {
+FN_DEF_RE = re.compile(
+    r'^(?:static\s+)?(?:inline\s+)?(?:void|s?8|s?16|s?32|u8|u16|u32|f32|f64|'
+    r'[A-Z]\w*|[a-z]\w*)\s+(\w+)\s*\([^;]*\)\s*\{',
+    re.MULTILINE
+)
+NON_FN = {'if', 'for', 'while', 'switch', 'return', 'sizeof', 'else', 'do',
+          'struct', 'union', 'enum', 'typedef', 'goto', 'break', 'continue'}
+
 # New-format claim: "100%" or "N% (fuzzy) M (objcmp) K (rawdiff)"
 NEW_FMT_RE = re.compile(
     r'(?P<pct>100%)'
@@ -222,6 +231,85 @@ def scan_file(path, measured_cache, fuzzy_map, threshold):
     return edits
 
 
+def find_missing_match(path, measured_cache, fuzzy_map):
+    """Find function defs in one .c file that lack a @note Match: line."""
+    text = open(path, encoding='utf-8', errors='replace').read()
+    lines = text.split('\n')
+    additions = []
+
+    for m in FN_DEF_RE.finditer(text):
+        fn = m.group(1)
+        if fn in NON_FN:
+            continue
+        line_no = text[:m.start()].count('\n')  # 0-based
+
+        # Walk back through the immediately-preceding comment block
+        has_match = False
+        has_comment = False
+        j = line_no - 1
+        while j >= 0:
+            stripped = lines[j].strip()
+            if stripped.startswith(('*', '/*', '*/')):
+                has_comment = True
+                if '@note Match:' in lines[j]:
+                    has_match = True
+                j -= 1
+            elif stripped == '':
+                if has_comment:
+                    j -= 1
+                else:
+                    break
+            else:
+                break
+
+        if has_match:
+            continue
+
+        # Look up measured values
+        measured = measured_cache.get(path)
+        if measured is None:
+            continue
+        vals = measured.get(fn)
+        if vals is None:
+            continue
+        a_oc, a_rd = vals
+        a_fz = fuzzy_map.get(fn)
+        new_str = format_match(a_fz, a_oc, a_rd)
+        if new_str is None:
+            continue
+
+        additions.append((path, fn, new_str, line_no, has_comment))
+    return additions
+
+
+def apply_additions(path, additions):
+    """Insert @note Match: lines for functions that lack them."""
+    text = open(path, encoding='utf-8').read()
+    lines = text.split('\n')
+
+    # Apply back-to-front so line numbers stay valid
+    for fn, new_str, line_no, has_comment in sorted(additions, key=lambda x: -x[2]):
+        if has_comment:
+            # Find the */ line (end of comment block) and insert before it
+            j = line_no - 1
+            while j >= 0:
+                stripped = lines[j].strip()
+                if stripped == '*/':
+                    lines.insert(j, f' * @note Match: {new_str}')
+                    break
+                if stripped.startswith(('*', '/*')):
+                    j -= 1
+                elif stripped == '':
+                    j -= 1
+                else:
+                    break
+        else:
+            # No comment block: insert a new one before the function def
+            lines.insert(line_no, f'/**\n * @note Match: {new_str}\n */')
+
+    open(path, 'w', encoding='utf-8').write('\n'.join(lines))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--apply', action='store_true', help='write changes (default: dry run)')
@@ -254,11 +342,13 @@ def main():
             units_missing += 1
 
     all_edits = []
+    all_additions = []
     for path in c_files:
         all_edits.extend(scan_file(path, measured_cache, fuzzy_map, args.threshold))
+        all_additions.extend(find_missing_match(path, measured_cache, fuzzy_map))
 
-    if not all_edits:
-        print(f'No stale @note Match claims found '
+    if not all_edits and not all_additions:
+        print(f'No stale or missing @note Match claims found '
               f'({units_measured} units measured, {units_missing} missing .o).')
         return 0
 
@@ -266,19 +356,34 @@ def main():
     for path, fn, claimed, new, s, e in all_edits:
         by_file.setdefault(path, []).append((fn, claimed, new, s, e))
 
-    total = 0
+    add_by_file = {}
+    for path, fn, new, line_no, has_comment in all_additions:
+        add_by_file.setdefault(path, []).append((fn, new, line_no, has_comment))
+
+    total_edits = 0
     for path, items in sorted(by_file.items()):
         print(f'{path}:')
         for fn, claimed, new, s, e in sorted(items, key=lambda x: x[3]):
             print(f'  {fn}: "{claimed}" -> "{new}"')
-            total += 1
+            total_edits += 1
         if args.apply:
             text = open(path, encoding='utf-8').read()
             for fn, claimed, new, s, e in sorted(items, key=lambda x: -x[3]):
                 text = text[:s] + new + text[e:]
             open(path, 'w', encoding='utf-8').write(text)
 
-    print(f'\n{total} stale claim(s) across {len(by_file)} file(s) '
+    total_adds = 0
+    for path, items in sorted(add_by_file.items()):
+        print(f'{path}:')
+        for fn, new, line_no, has_comment in sorted(items, key=lambda x: x[2]):
+            tag = 'comment' if has_comment else 'new'
+            print(f'  {fn}: + "@note Match: {new}" ({tag})')
+            total_adds += 1
+        if args.apply:
+            apply_additions(path, items)
+
+    print(f'\n{total_edits} stale claim(s) + {total_adds} missing line(s) '
+          f'across {len(by_file) + len(add_by_file)} file(s) '
           f'({units_measured} units measured, {units_missing} missing .o).')
     if not args.apply:
         print('Dry run only - rerun with --apply to write changes, then `git diff` to review.')

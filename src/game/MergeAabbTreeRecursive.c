@@ -13,6 +13,7 @@
  * before and after the merge. `node` is never NULL: every caller checks the
  * child pointer first. MWCC inlines the recursion two levels deep, so
  * retail's body holds seven copies of the loop and eight real calls.
+ * @note Match: 100%
  */
 void MergeAabbTreeRecursive(Actor *parent, Actor *node) {
     u32 flags;

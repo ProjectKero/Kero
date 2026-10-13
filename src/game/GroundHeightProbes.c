@@ -61,6 +61,7 @@ static inline BOOL ProjectOntoFace(Vec *point, Vec *vtxTable, Vec *plane, u16 *f
  * The texture binding of the `index`-th primitive of `node`'s shape, or -1
  * if the node has no shape or the shape has fewer primitives. The world hub
  * uses it to find which texture a placed hub object's primitive shows.
+ * @note Match: 100%
  */
 s32 GetNodePrimitiveTextureId(Actor *node, s32 index) {
     ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
@@ -93,6 +94,7 @@ s32 GetNodePrimitiveTextureId(Actor *node, s32 index) {
  * ceiling and bit 2 for a platform, writing each height into `probe`.
  *
  * NonMatching: register numbering only (inside ProjectOntoFace).
+ * @note Match: 99.55% (fuzzy) 32 (objcmp) 32 (rawdiff)
  */
 s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
     f32 hitY;
@@ -244,6 +246,7 @@ s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
  * overwritten before any use); some callers still load both registers.
  *
  * NonMatching: register numbering only (inside ProjectOntoFace).
+ * @note Match: 99.41% (fuzzy) 30 (objcmp) 30 (rawdiff)
  */
 s32 FindFirstGroundHit(GroundProbe *probe) {
     f32 hitY;
@@ -339,6 +342,7 @@ found:
  * returns 2. Returns 0 when nothing is hit.
  *
  * NonMatching: register numbering only (inside ProjectOntoFace).
+ * @note Match: 99.56% (fuzzy) 15 (objcmp) 15 (rawdiff)
  */
 s32 ProbeNodeGroundHeight(GroundProbe *probe) {
     Actor *node = probe->node;

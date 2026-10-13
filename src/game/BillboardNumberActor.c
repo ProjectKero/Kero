@@ -632,6 +632,7 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
  * node's own matrix is put back if it was WORLD_ORIENTED, and unless
  * `number->hidden` is set the node's shape primitive is drawn with culling
  * set to the back faces.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
  */
 void DrawBillboardNodePrimitive(Actor *node, void *item) {
     AlignedMtx44 mtx3;
@@ -811,6 +812,7 @@ void DrawBillboardNumber(BillboardNumber *number) {
  * sign from glyph 21, which is past the 12 glyphs of the table (retail reads
  * the small position rows there), so only non-negative values are ever drawn
  * that way.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  */
 void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha) {
     GlyphUVRect *rects[4];

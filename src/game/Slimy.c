@@ -1191,6 +1191,9 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
     return 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 DrawDentedShapePrimitiveFlagged(Actor *node, void *item) {
 
     return 0;
@@ -1366,6 +1369,9 @@ s32 DrawPulledShapePrimitive(Actor *node, void *item) {
     return 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 DrawPulledShapePrimitiveFlagged(Actor *node, void *item) {
 
     return 0;

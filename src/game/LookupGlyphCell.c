@@ -51,6 +51,7 @@ static inline s32 LookupSingleByteGlyph(FontAtlasContext *atlas, u16 mode, s32 c
  * (continuing the same numbering), and single-byte codes through the glyph
  * table, where mode bits 1/2/4/8/0x10 enable digits, capitals, lowercase,
  * other ASCII and half-width katakana; a disabled class draws glyph 0.
+ * @note Match: 100%
  */
 void LookupGlyphCell(FontAtlasContext *atlas, s32 code, s16 *cell) {
     u16 mode = atlas->sizingMode;

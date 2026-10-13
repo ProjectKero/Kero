@@ -2587,6 +2587,7 @@ void PickCourseKinds(void) {
  * the player's targetDistance is updated; the character (parts[0])
  * and its two attached parts, when present, get the same rotation and step
  * half a unit along their own x axis.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  */
 void AimPlayerAtTarget(LevelData *level, s32 playerIndex) {
     Actor *frog = level->playerStates[playerIndex].frog;
@@ -3050,6 +3051,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
  * completion signal lives in the `ctx+4` flag bit rather than the return
  * value, which never itself drives a sub-state transition (per
  * `UpdateLevelState`'s own dispatch rules).
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  */
 s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
 
@@ -4418,6 +4420,7 @@ void DismissLevelMessageOnStart(LevelData *level, PadSlot *activePad) {
  *
  * The init/update/exit target of g_gameStates' sentinel entry
  * (GAME_STATE_COUNT, see include/game/GameState.h) - all three slots.
+ * @note Match: 100%
  */
 void NoStateHandler(void) {
 }

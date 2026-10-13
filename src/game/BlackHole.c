@@ -120,6 +120,7 @@ void ResetTimedEventLog(void) {
 /**
  * @note Address: 0x8007767C
  * @note Size: 0x30
+ * @note Match: 100%
  */
 void AddBlackHoleIdleFramePair(Actor *idA, Actor *idB, f32 time) {
     int n = g_pairedTimedEventLogs.counts[0];
@@ -137,6 +138,7 @@ void AddBlackHoleIdleFramePair(Actor *idA, Actor *idB, f32 time) {
 /**
  * @note Address: 0x8007764C
  * @note Size: 0x30
+ * @note Match: 100%
  */
 void AppendPairedTimedEvent1(Actor *idA, Actor *idB, f32 time) {
     int n = g_pairedTimedEventLogs.counts[1];
@@ -163,6 +165,7 @@ void AppendPairedTimedEvent1(Actor *idA, Actor *idB, f32 time) {
  * runs, once. Returns 0 until the handoff.
  *
  * NonMatching: retail keeps six callee-saved registers here (the tick and the actor in r26/r27, the basis pointers in r28/r29, the context in r30 and the object in r31) and ours five, so the saved-register numbering and the frame size differ.
+ * @note Match: 97.66% (fuzzy) 169 (objcmp) 169 (rawdiff)
  */
 s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) {
     AlignedMtx44 settle;
@@ -239,6 +242,7 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
  * re-orthogonalised. Returns 0 until then.
  *
  * Byte-identical to retail; the unit stays NonMatching with UpdateBlackHoleTransfer.
+ * @note Match: 100%
  */
 s32 UpdateBlackHoleRelease(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) {
     AlignedMtx44 turn;
@@ -410,6 +414,9 @@ void TickBlackHole(Scene *scene, Actor *actor) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 HitBlackHole(Actor *target, Actor *mover, Vec *moverPos) {
 
     return 0;

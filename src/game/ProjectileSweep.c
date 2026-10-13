@@ -211,6 +211,7 @@ static inline BOOL LegHitsFaceMesh(Vec *start, Vec *end, Mtx44Ptr toMesh, ShapeF
  * projectile `range` at `angle`, `sqrt(g * range * divisor / sin(2 * -angle))`.
  * Returns 1.0f for (near-)horizontal or vertical angles, where no speed
  * works.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  */
 f32 CalcProjectileSpeed(f32 range, f32 angle, f32 divisor) {
     f32 sinValue;

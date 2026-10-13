@@ -155,6 +155,7 @@ void SetLaunchPadRange(Actor *pad, f32 range) {
  * state becomes 1. Returns 1.
  *
  * NonMatching.
+ * @note Match: 98.44% (fuzzy) 20 (objcmp) 20 (rawdiff)
  */
 static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     Actor *player = g_levelData->player;
@@ -226,6 +227,7 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
  * Returns 0.
  *
  * NonMatching.
+ * @note Match: 95.65% (fuzzy) 82 (objcmp) 82 (rawdiff)
  */
 static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     PlainMtx44 yaw;

@@ -1415,6 +1415,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
  * NonMatching: the code matches, but its jump table belongs to the save
  * screen TU's .data (0x80172BC0 onward, with g_saveScreenStateHandlers),
  * which a unit on its own can't reach at the 4-aligned 0x80172CCC.
+ * @note Match: 100%
  */
 s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     KeroVM *events = g_scene->vm;
@@ -1531,6 +1532,7 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
  * job. Once the fade is done and the card worker is idle it leaves the
  * save screen: to state 0 if the scripts' dialogue answer was yes, else
  * back to the previous state. `pad` and `dt` are unused.
+ * @note Match: 100%
  */
 s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     KeroVM *events = g_scene->vm;
@@ -2016,6 +2018,7 @@ s32 SaveScreenPhase8(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * in `state->cardFile`: this language's comment, the banner/icon images, and
  * the save data. Called by SaveSlotPhaseWriteSaveFile, and inlined into
  * BuildOrRepairSaveRecord, before each writes the file.
+ * @note Match: 100%
  */
 void PrepareSaveCardFile(SaveSlotSelectState *state) {
     memset(&state->cardStat, 0, sizeof(CARDStat));
@@ -2070,6 +2073,7 @@ void PrepareSaveCardFile(SaveSlotSelectState *state) {
  * returns 0xC. Result -1 returns -1 unchanged. Anything else clears
  * `g_resetHandled`, sets `saveResult` to 2 and `messageKind` to 0xB,
  * returns 0xC.
+ * @note Match: 100%
  */
 s32 BuildOrRepairSaveRecord(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;

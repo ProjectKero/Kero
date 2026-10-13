@@ -379,6 +379,9 @@ void ExitShopState(void) {
  */
 /* Retail calls this out of line. */
 #pragma dont_inline on
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ */
 void DrawShopGridBadges(ShopState *ctx) {
 
     SaveSlotData *save = g_currentSaveSlot;

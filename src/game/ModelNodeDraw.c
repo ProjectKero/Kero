@@ -636,6 +636,7 @@ void DrawParticleNode(SceneView *view, Actor *node, s32 unused) {
  * (NULL at the top level) applied after the node's own matrix, a
  * translucent one queued depth-sorted at its centre. Returns the number of
  * primitives drawn.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  */
 s32 DrawShapeNodeUnculled(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx) {
     ShapeRecord *shape = shapeTable->entries[node->shapeIndex].shape;

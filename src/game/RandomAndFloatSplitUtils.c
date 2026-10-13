@@ -176,6 +176,7 @@ void MTSeed(u32 seed) {
  * @note Size: 0x1E0
  *
  * A random 32-bit word.
+ * @note Match: 100%
  */
 u32 MTRandom(void) {
     u32 y;
@@ -196,6 +197,7 @@ u32 MTRandom(void) {
  * @note Size: 0x1F0
  *
  * A random number in [0, 0x7FFF].
+ * @note Match: 100%
  */
 s32 MTRandomSmall(void) {
     u32 y;
@@ -216,6 +218,7 @@ s32 MTRandomSmall(void) {
  * @note Size: 0x228
  *
  * A random float in [0, 1).
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  */
 f32 MTRandomFloat(void) {
     u32 y;

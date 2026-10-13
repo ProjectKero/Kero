@@ -135,6 +135,7 @@ Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
  * back while the player is launched along its own facing (a walker launch)
  * and 4 it turns back to its starting basis. The durations come from
  * g_spinSwitchConfig and the actor's event is started at the end of each phase.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
  */
 void TickSpinSwitch(Scene *scene, Actor *actor) {
     Mtx44 turnOut;

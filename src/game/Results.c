@@ -1762,6 +1762,9 @@ s32 IsResultsMessageFinished(void) {
  * that no source statement ordering reproduces exactly.
  */
 
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ */
 void CreateResultsWidget(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     ResultsScreenContext *resultsScreenContext;
     WidgetRecord *widget2;
@@ -1805,6 +1808,9 @@ void CreateResultsWidget(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
  * to NULL.
  */
 
+/**
+ * @note Match: 100%
+ */
 void FreeResultsWidget(void) {
     ResultsScreenContext *resultsScreenContext;
 

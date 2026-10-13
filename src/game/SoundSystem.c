@@ -133,6 +133,7 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
  *
  * Resets the music stream state and starts its state machine at phase 1
  * (open the stream file).
+ * @note Match: 100%
  */
 void InitMusicStreamState(void) {
     memset(&g_musicStreamState, 0, sizeof(g_musicStreamState));
@@ -145,6 +146,7 @@ void InitMusicStreamState(void) {
  *
  * Applies sound mode `arg0` (0 stereo, 1 mono) to the mirror byte, the
  * OS (whose polarity is inverted) and MusyX's output mode.
+ * @note Match: 100%
  */
 void SetSoundModeByte(s32 arg0) {
     g_songBankState.soundMode = (u8) arg0;
@@ -157,6 +159,7 @@ void SetSoundModeByte(s32 arg0) {
  * @note Size: 0x10
  *
  * Returns the applied sound mode (0 stereo, 1 mono).
+ * @note Match: 100%
  */
 s32 GetSoundModeByte(void) {
     return g_songBankState.soundMode;
@@ -167,6 +170,7 @@ s32 GetSoundModeByte(void) {
  * @note Size: 0x40
  *
  * Fades the music master volume to `volume` over `fadeMs` milliseconds.
+ * @note Match: 100%
  */
 void FadeBgmMasterVolume(s32 volume, s32 fadeMs) {
     g_songBankState.bgmVolume = volume;
@@ -178,6 +182,7 @@ void FadeBgmMasterVolume(s32 volume, s32 fadeMs) {
  * @note Size: 0x40
  *
  * Fades the sound effects master volume to `volume` over `fadeMs` milliseconds.
+ * @note Match: 100%
  */
 void FadeSeMasterVolume(s32 volume, s32 fadeMs) {
     g_songBankState.seVolume = volume;
@@ -464,6 +469,7 @@ void SetSongBankEntry(s32 index, s32 groupId, s32 songId, void *arrangement) {
  *
  * Fades song `channel` to `volume` (0-256) over `fadeMs` milliseconds, if
  * it is playing; fading to 0 pauses it.
+ * @note Match: 100%
  */
 void SetSoundChannelVolume(s32 channel, s32 volume, s32 fadeMs) {
     SongBankEntry *entry = &g_songBankState.songTable[channel];
@@ -528,6 +534,7 @@ s32 AcquireSoundChannel(s32 channel) {
  *
  * NonMatching: 15 raw diffs remain (register allocation in the sndPushGroup
  * call setup + 4-instruction length difference, target=188, base=192).
+ * @note Match: 48.38% (fuzzy) 15 (objcmp) 15 (rawdiff)
  */
 s32 PushSoundGroup(s32 trackId, void *data) {
     SoundGroupData *header = data;
@@ -551,6 +558,7 @@ s32 PushSoundGroup(s32 trackId, void *data) {
  * @note Size: 0x60
  *
  * Pops the top sound group and frees its data.
+ * @note Match: 100%
  */
 void PopSoundGroup(s32 groupId) {
     SoundGroupRecord *record = &g_songBankState.groupStack[g_songBankState.groupStackDepth - 1];
@@ -566,6 +574,7 @@ void PopSoundGroup(s32 groupId) {
  * @note Size: 0x2C
  *
  * The group id on top of the sound group stack, or -1 when it is empty.
+ * @note Match: 100%
  */
 s32 GetTopSoundGroup(void) {
     SoundBankState *state = &g_songBankState;
@@ -576,6 +585,9 @@ s32 GetTopSoundGroup(void) {
     return -1;
 }
 
+/**
+ * @note Match: 100%
+ */
 void ForwardToSndRemoveEmitter(SND_EMITTER *emitter) {
     sndRemoveEmitter(emitter);
 }
@@ -606,6 +618,9 @@ void UpdateSoundEmitter(void *arg0, f32 *vecA, f32 *vecB, u32 arg3) {
     sndUpdateEmitter((SND_EMITTER *) arg0, (SND_FVECTOR *) localA, (SND_FVECTOR *) localB, clean, NULL);
 }
 
+/**
+ * @note Match: 100%
+ */
 BOOL ForwardToGetMarkerStateBit(SND_EMITTER *em) {
     return sndCheckEmitter(em);
 }
@@ -782,6 +797,7 @@ void StartSfxEmitter(s32 fxId, SND_EMITTER *emitter, Vec *pos, s32 volume, f32 m
  *
  * NonMatching: retail interleaves the two vectors' stores and the
  * argument setup differently.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  */
 SND_VOICEID AddEmitterWithParams(s32 fxid, SND_EMITTER *emitter, Vec *pos, s32 maxVol, SND_PARAMETER_INFO *para, f32 maxDis) {
     SND_FVECTOR position;

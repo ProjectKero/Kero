@@ -36,6 +36,7 @@ void ResetTimedEventPhaseLogs(void) {
 /**
  * @note Address: 0x8005AD8C
  * @note Size: 0x2C
+ * @note Match: 100%
  */
 void AppendTimedEventPhase3(Actor *id, f32 time) {
     int n = g_timedEventPhaseLogs.count3;
@@ -48,6 +49,7 @@ void AppendTimedEventPhase3(Actor *id, f32 time) {
 /**
  * @note Address: 0x8005AD54
  * @note Size: 0x38
+ * @note Match: 100%
  */
 void AppendTimedEventPhase0(Actor *id, f32 time) {
     int n = g_timedEventPhaseLogs.counts[0];
@@ -61,6 +63,7 @@ void AppendTimedEventPhase0(Actor *id, f32 time) {
 /**
  * @note Address: 0x8005AD1C
  * @note Size: 0x38
+ * @note Match: 100%
  */
 void AppendTimedEventPhase1(Actor *id, f32 time) {
     int n = g_timedEventPhaseLogs.counts[1];
@@ -78,6 +81,7 @@ void AppendTimedEventPhase1(Actor *id, f32 time) {
 /**
  * @note Address: 0x8005ACE4
  * @note Size: 0x38
+ * @note Match: 100%
  */
 void AppendTimedEventPhase2(Actor *id, f32 time) {
     int n = g_timedEventPhaseLogs.counts[2];

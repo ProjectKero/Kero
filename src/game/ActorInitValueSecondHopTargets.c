@@ -2,14 +2,23 @@
 #include "game/SoundSystem.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 
+/**
+ * @note Match: 100%
+ */
 void KeyOffSfxVoice(SND_VOICEID vid) {
     ForwardToSndFXKeyOff(vid);
 }
 
+/**
+ * @note Match: 100%
+ */
 void RemoveActorSoundEmitter(Actor *actor) {
     ForwardToSndRemoveEmitter((SND_EMITTER *) ((u8 *) actor->extraData + 4));
 }
 
+/**
+ * @note Match: 100%
+ */
 void UpdateSceneSoundListener(Scene *scene) {
     SceneView *view = scene->activeView;
 

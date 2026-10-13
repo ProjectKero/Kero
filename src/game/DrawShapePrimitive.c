@@ -109,6 +109,7 @@ void DrawIndexedTriangles(Actor *node, void *item, void *vertices) {
  * SHAPE_PRIMITIVE_REFLECTION_CENTERED the reflection texgen is first
  * centered on the bounding box, then the vertices are flushed and the
  * texture bound.
+ * @note Match: 100%
  */
 void DrawShapePrimitiveIndexed(Actor *node, void *item, void *vertices) {
     ShapePrimitive *prim = item;
@@ -153,6 +154,7 @@ static inline void SetColoredVertexUvArrays(u8 *vertices, s32 uvSetCount, s32 st
  * from the tail of each vertex.
  *
  * NonMatching: register numbering only.
+ * @note Match: 99.18% (fuzzy) 38 (objcmp) 38 (rawdiff)
  */
 void DrawShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;

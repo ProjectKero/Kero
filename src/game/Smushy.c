@@ -118,6 +118,7 @@ void ResumeSmushy(Actor *actor) {
  * script event 6 runs.
  *
  * NonMatching: float register numbering (retail keeps three values in f29 to f31) and the shared-pool conversion constant.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 16 (rawdiff)
  */
 static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
     Actor *log = sub->log;
@@ -181,6 +182,7 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
  * `grabbed` is set the player is kept in pose 8. Returns 0.
  *
  * NonMatching: register numbering only.
+ * @note Match: 99.18% (fuzzy) 64 (objcmp) 64 (rawdiff)
  */
 s32 TickSmushy(Scene *scene, Actor *actor) {
     SmushyExtraData *extra = actor->extraData;

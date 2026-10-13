@@ -412,6 +412,9 @@ void TriggerBubbleGhostEffect(Actor *a) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 OnBubbleGhostEffectFaded(MotionFade *fade) {
     Actor *other = ((BubbleGhostExtraData *) fade->target->extraData)->partner;
 
@@ -419,6 +422,9 @@ s32 OnBubbleGhostEffectFaded(MotionFade *fade) {
     return 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 OnBubbleGhostPartnerEffectFaded(MotionFade *fade) {
     Actor *other;
 

@@ -47,6 +47,7 @@ static inline void SetViewNodeMtx(SceneView *view, AlignedMtx44 *model, AlignedM
  * restored afterwards. `node`'s box is reset to empty first; the draws
  * refit it. The depth passed to the draws is the view-space depth of the
  * box centre.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  */
 s32 BuildAndFlushActorChildren(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44Ptr parentMtx) {
     AnimBlendChildSlots *slots = node->extraData;

@@ -35,6 +35,7 @@ static inline void SetColoredVertexUvArrays(u8 *vertices, s32 uvSetCount, s32 st
  * primitive's own vertices the same way, through the hook in `Actor.callback`.
  *
  * NonMatching: register numbering only (as in DrawShapePrimitive); a declaration-order sweep did not move it.
+ * @note Match: 99.22% (fuzzy) 34 (objcmp) 34 (rawdiff)
  */
 void DrawShapePrimitiveListed(Actor *node, void *item) {
     ShapePrimitive *prim = item;

@@ -229,6 +229,9 @@ void SetTextureKeyframeFlags(Actor *actor, s32 flags) {
     }
 }
 
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ */
 void AddTextureKeyframe(Actor *arg0) {
     MotionKeyframes *keys = &((MotionNodeState *) arg0->extraData)->u.keys;
 
@@ -342,6 +345,7 @@ void SetActorFlag0x20000000AndClearExtraDataByte0x12(void *actor) {
  * case +0x14 is left untouched instead of being overwritten with that
  * callback. Also sets bit 0x20000000 in `actor`'s own +0x10
  * flags word and always returns 1.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  */
 s32 ConfigureActorSubStateEffect(void *actor, void *ctx, s8 kind, f32 duration) {
     ActorDrawHook callback = ((Actor *) ctx)->callback;
@@ -367,6 +371,7 @@ s32 ConfigureActorSubStateEffect(void *actor, void *ctx, s8 kind, f32 duration) 
  * target node and `onDone` as the completion callback, then runs one step
  * of the fade with a zero frame time (finishing it at once if the timer is
  * already up). Always returns 1.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  */
 s32 StartFadeMotion(Actor *node, u8 mode, FadeDoneFn onDone) {
     MotionNodeState *state = (MotionNodeState *) node->extraData;
@@ -392,6 +397,7 @@ s32 StartFadeMotion(Actor *node, u8 mode, FadeDoneFn onDone) {
  * if any, is called with the fade block.
  *
  * The empty `case 0` is what gives retail's dispatch tree.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  */
 void UpdateFadeMotion(Actor *node, MotionNodeState *state, f32 dt) {
     MotionFade *fade = &state->u.fade;

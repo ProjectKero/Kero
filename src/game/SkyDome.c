@@ -267,6 +267,7 @@ void SetSkyDomeVisible(SkyDome *dome, BOOL visible) {
  *
  * Asm: it writes a GQR (GQR6), a special-purpose register that C cannot
  * reach.
+ * @note Match: 99.67% (fuzzy) 33 (objcmp) 33 (rawdiff)
  */
 BOOL GenerateDomeConeMesh(SkyDome *dome) {
     u16 *idx;

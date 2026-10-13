@@ -240,6 +240,9 @@ void PollForResetOrDiscError(s32 dvdState)
     g_retraceCount = VIGetRetraceCount();
 }
 
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ */
 void main(void)
 {
     ClearStartupFlag(0);

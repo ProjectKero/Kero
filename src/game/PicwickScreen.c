@@ -809,6 +809,9 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
 /* Retail calls this out of line. */
 #pragma dont_inline on
 
+/**
+ * @note Match: 100%
+ */
 void DrawPicwickScreenBackdrop(PicwickScreen *state) {
     ShapeRecord *shape;
     s32 i;

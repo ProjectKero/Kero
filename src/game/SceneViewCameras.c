@@ -454,6 +454,7 @@ void UpdateSceneViewSideLook(SceneView *view, f32 dt) {
  * start and goal and the orientation between its start and goal rotations.
  * The rotation's matrix rows become the camera's right, up and forward
  * vectors.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  */
 void UpdateSceneViewTransition(SceneView *view, f32 dt) {
     f32 progress;
@@ -565,6 +566,7 @@ void SetVec3(Vec *dst, f32 x, f32 y, f32 z) {
  * `direction` tilted by the view's pitch (unk334), at the follow distance
  * (unk344, or 0.3 of unk33C when `zoomed`), and resets the look target to
  * the actor.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  */
 void OrbitSceneViewCamera(SceneView *view, Vec *direction, BOOL zoomed) {
     Vec dir;
@@ -781,6 +783,7 @@ void PlaceFollowViewEye(SceneView *view, f32 yaw, f32 pitch, f32 distance) {
  * (0x8025010C, in sweep_data_8024B138_2) starts on a 4-byte boundary, so it
  * shared a .data section with the data before it in retail; MWCC 8-aligns a
  * file's .data, and alone it links 4 bytes late.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 29 (rawdiff)
  */
 void StartSceneViewReactionShot(SceneView *view, Actor *target, Vec *pos, s32 shot) {
     Vec nodeDir;
@@ -892,6 +895,7 @@ void StartSceneViewReactionShot(SceneView *view, Actor *target, Vec *pos, s32 sh
  * least half a unit, else its stored direction reversed. The eye is lifted
  * above the ground there, the target saves a position snapshot and the
  * camera looks at it from there.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
  */
 void StartSceneViewRebound(SceneView *view, Actor *target) {
     AlignedMtx44 turn;
@@ -938,6 +942,7 @@ void StartSceneViewRebound(SceneView *view, Actor *target) {
  * Unless `view` is already following (status 1), points it at `target`:
  * the look target sits 0.2f above the target's position, or on
  * it when `atTarget` is set. Also resets the follow tuning fields.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
  */
 void StartSceneViewFollow(SceneView *view, Actor *target, BOOL atTarget) {
     if (view->status == 1) {
@@ -994,6 +999,9 @@ void StartSceneViewCloseOrbit(SceneView *view, Actor *target) {
     view->status = 0x11;
 }
 
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ */
 void StartSceneViewTransition(SceneView *view, f32 duration, Vec *eye, Vec *target) {
     DirectionBasis look;
 

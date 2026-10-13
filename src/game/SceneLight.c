@@ -33,6 +33,7 @@ SceneLightTable *AllocSceneLightTable(s32 capacity) {
 /**
  * @note Address: 0x800A636C
  * @note Size: 0xC
+ * @note Match: 100%
  */
 void RemoveAllSceneLights(SceneLightTable *table) {
     table->count = 0;
@@ -69,6 +70,7 @@ SceneLight *GetSceneLight(SceneLightTable *table, s32 index) {
 /**
  * @note Address: 0x800A62B4
  * @note Size: 0x38
+ * @note Match: 100%
  */
 void SetSceneLightEnabled(SceneLightTable *table, s32 index, BOOL enabled) {
     if (enabled) {
@@ -85,6 +87,7 @@ void SetSceneLightEnabled(SceneLightTable *table, s32 index, BOOL enabled) {
  * Loads the first 8 enabled lights into GX (skipping ones faded out to
  * nothing). A camera light shines along `view`'s forward direction, as a
  * directional light.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  */
 void SubmitSceneLights(SceneLightTable *table, struct SceneView *view) {
     s32 i;
@@ -123,6 +126,7 @@ void SubmitSceneLights(SceneLightTable *table, struct SceneView *view) {
  * Advances every enabled, fading light by `dt`: its intensity moves
  * linearly from fadeFrom to fadeTo and scales its color. A fade that ends
  * at full intensity stops being a fade.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  */
 void UpdateSceneLightFades(SceneLightTable *table, f32 dt) {
     s32 i;
@@ -153,6 +157,7 @@ void UpdateSceneLightFades(SceneLightTable *table, f32 dt) {
  * Fades light `index`'s intensity from `from` to `to` over `duration`
  * (see UpdateSceneLightFades), keeping its current color as the
  * full-intensity one.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  */
 void StartSceneLightFade(SceneLightTable *table, s32 index, f32 from, f32 to, f32 duration) {
     SceneLight *light = &table->lights[index];
@@ -182,6 +187,7 @@ static void EndFinishedFade(SceneLight *light, f32 t) {
  *
  * Puts light `index`'s full-intensity color back (a running fade still
  * rescales it on its next update).
+ * @note Match: 100%
  */
 void RestoreSceneLightColor(SceneLightTable *table, s32 index) {
     SceneLight *light = &table->lights[index];

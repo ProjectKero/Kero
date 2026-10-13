@@ -18,6 +18,7 @@
  * Classifies a box's 8 corners against `planeCount` planes: 1 if every
  * corner is inside all of them, -1 if every corner is outside one same
  * plane, 0 if the box straddles.
+ * @note Match: 100%
  */
 s32 ClassifyAabbCorners(Vec *corners, s32 planeCount, Plane *planes) {
     s32 i;
@@ -149,6 +150,7 @@ void ResolveNodeAabb(Actor *node, Vec *outMin, Vec *outMax) {
  *
  * Classifies `node`'s world-space box (built with arg0's +0xD0 matrix)
  * against `planeCount` planes, as ClassifyAabbCorners (inlined here).
+ * @note Match: 100%
  */
 s32 ClassifyNodeWorldAabbCorners(void *arg0, void *node, s32 planeCount, Plane *planes) {
     Vec corners[8];

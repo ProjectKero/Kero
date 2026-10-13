@@ -471,6 +471,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
  * with it (after resetting the list). Always returns 1.
  *
  * NonMatching only in the 255.0f, which sits in the shared .sdata2 pool.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  */
 BOOL ApplyOwnerAlphaToDrawList(Actor *node, void *item) {
     Actor *owner = ((MeteorSmokeExtraData *) node->extraData)->owner;
