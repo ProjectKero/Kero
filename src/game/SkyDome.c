@@ -38,7 +38,7 @@ static inline void SetSkyDomeVertex(SkyDomeVertex *vtx, Vec *pos, f32 s, f32 t) 
 /**
  * @note Address: 0x8013B24C
  * @note Size: 0x1C4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Allocates and initializes a dome; InitScene stores it into
  * Scene.skyDome. The buffer frees and the slot scan are dead on a zeroed
@@ -114,7 +114,7 @@ SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unk10, f32 cente
 /**
  * @note Address: 0x8013B0A4
  * @note Size: 0x1A8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Re-initializes an existing dome with a new shape: CreateSkyDome's body,
  * including its dead buffer frees and slot scan, without the allocation.
@@ -184,7 +184,7 @@ void ResetSkyDome(SkyDome *dome, s32 rings, s32 segments, f32 radius, f32 unk10,
 /**
  * @note Address: 0x8013AFD4
  * @note Size: 0xD0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Frees the mesh and empties every texture slot. The slot scan that
  * would release each slot's binding runs after the slots were already
@@ -473,7 +473,7 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
 /**
  * @note Address: 0x8013A5B8
  * @note Size: 0x304
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Draws the dome unlit with depth writes off, building its mesh on first
  * use. Each textured quarter is drawn as quads, rotated a further 90

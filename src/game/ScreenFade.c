@@ -36,7 +36,7 @@
 /**
  * @note Address: 0x801400A0
  * @note Size: 0x80
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Arms the screen-fade overlay: stores `kind`, the start/end RGBA colors,
  * the fade `duration`, and the quad depth `z` (clamped up to a small
@@ -108,7 +108,7 @@ void AdvanceScreenFadeOverlay(ScreenFadeOverlay *overlay, f32 delta) {
 /**
  * @note Address: 0x8013FD1C
  * @note Size: 0x320
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 11 (rawdiff)
  *
  * Draws a screen-fade overlay: eases t = elapsed/duration by the
  * overlay's ScreenFadeOverlayEasing curve, lerps colorStart->colorEnd by

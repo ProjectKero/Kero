@@ -34,7 +34,7 @@
 /**
  * @note Address: 0x800A0CBC
  * @note Size: 0x3A4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * The thread CreateWorkerThread starts to build a level (`arg` is its
  * LevelData): sets up the fast-cast registers, loads the level's textures and

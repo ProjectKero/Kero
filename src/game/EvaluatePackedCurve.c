@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x800A4B30
  * @note Size: 0x17C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Evaluates a single-value curve given as up to 16 packed keys `seconds`
  * into its animation, expanding the keys into a CurveChannel on the stack

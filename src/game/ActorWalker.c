@@ -132,7 +132,7 @@ void SetRenderSlotMarker(void *actor, s16 field0x114, s16 field0x7E) {
 /**
  * @note Address: 0x80010C58
  * @note Size: 0x328
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
  *
  * Settles `pos->y` (the actor's own position, or where it wants to go) onto
  * the ground under it. It looks for the ground height under `pos` in the
@@ -266,7 +266,7 @@ s32 IsModelAnimPastMarker(Actor *actor) {
 /**
  * @note Address: 0x8001071C
  * @note Size: 0x470
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 26 (rawdiff)
  *
  * The per-frame step of a render-slot character that walks (UpdateModelActor
  * subtypes 1 and 14), by the pose in its extra data. Pose 0 swaps between the

@@ -38,7 +38,7 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
 /**
  * @note Address: 0x80042580
  * @note Size: 0x180
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
  *
  * Sets up a smushy gadget (actor code 8) on `actor`: marks it (flag 0x100000 set, 0x60000040
  * cleared, low six bits of byte 0x1B cleared, FlagAncestorGroups with mask 4), gives it extra data with a child actor and the shape indices of the
@@ -347,7 +347,7 @@ s32 AreEmitterTasksIdle(void *arg0) {
 /**
  * @note Address: 0x80041B44
  * @note Size: 0x120
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Creates the actor SpawnPositionedEmitter makes from `a` at (0, 1, 0), clears its
  * 0x20000040 flags and sets 0x100000, gives it a particle actor whose two
@@ -393,7 +393,7 @@ void SetProjectileVelocity(Actor *actor, f32 horizontalSpeed, f32 verticalSpeed)
 /**
  * @note Address: 0x80041B08
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Sets actor's extra-data buffer's own +0x44/+0x48/+0x4C fields to
  * `pitchDeg*0.017453292f`, `value`, and `yawDeg*0.017453292f` respectively.

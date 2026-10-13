@@ -55,7 +55,7 @@
 /**
  * @note Address: 0x80051DF4
  * @note Size: 0x148
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * Sets up a type 0x12 actor: allocates its extra data, clears its counters,
  * stores the two ints and two floats it is given and starts its fade
@@ -142,7 +142,7 @@ void ResumeFrogTeleporter(Actor *actor) {
 /**
  * @note Address: 0x80051B8C
  * @note Size: 0x240
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
  *
  * One tick of the Frog Teleporter's inward spiral around `anchor`. Advances the
  * spiral's progress (+0x38) by an eased step; when it reaches its limit the
@@ -450,7 +450,7 @@ s32 HitFrogTeleporter(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8005128C
  * @note Size: 0x1C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Sets the Frog Teleporter's launch speed and launch angle; the angle is given in
  * degrees and stored negated, in radians.
@@ -466,7 +466,7 @@ void SetFrogTeleporterLaunch(Actor *actor, f32 speed, f32 angle) {
 /**
  * @note Address: 0x8005126C
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Named the pooled float constant (0.017453292f, pi/180) instead of a bare
  * 0.017453292f literal, closing the old anonymous-vs-named relocation gap.
@@ -691,7 +691,7 @@ s32 IsChainedFieldClear(void *ctx) {
 /**
  * @note Address: 0x80050F90
  * @note Size: 0xF4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
  *
  * Fills `arg1`'s own 8 f32 fields (+0x40/+0x44/+0x48/+0x4C = 3 fade
  * thresholds + a fixed "hold" level, +0x50/+0x54/+0x58/+0x5C = 3 zeros +

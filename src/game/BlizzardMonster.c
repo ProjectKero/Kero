@@ -475,7 +475,7 @@ void TickBlizzardMonsterFunnelA(MotionFrames *seq, void *arg) {
 /**
  * @note Address: 0x80059090
  * @note Size: 0x614
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Makes `owner` a Blizzard Monster: the Blizzard Monster of the ice stage
  * (the only stage using it is ice2): a tornado with one big eye and a
@@ -645,7 +645,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
 /**
  * @note Address: 0x80058BFC
  * @note Size: 0x194
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * `angleScale = 14.0f * arg2->0xB0` is its own local computed before the
  * final multiply, which fixes the fmuls operand order.
@@ -719,7 +719,7 @@ void UpdateWobbleSpring(Scene *arg0, Actor *arg1, BlizzardMonsterBody *arg2) {
 /**
  * @note Address: 0x800588B0
  * @note Size: 0x34C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 21 (rawdiff)
  *
  * State 2 of the Blizzard Monster: swirls the player around itself while
  * lifting it, pulling its distance towards 1 and turning its direction by
@@ -962,7 +962,7 @@ s32 HitBlizzardMonster(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x800583DC
  * @note Size: 0x64
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * A particle task's per-particle hook (installed by SetParticleRotateHook):
  * turns the particle about the task's position in the XZ plane by a fixed
@@ -1013,7 +1013,7 @@ void SetParticleRotateHook(Actor *node, s32 index) {
 /**
  * @note Address: 0x80058320
  * @note Size: 0xA0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Adds a launch row to the Blizzard Monster (event op OpAddBlizzardMonsterLaunch):
  * the unit direction from the monster to (x, z) turned a quarter (as
@@ -1040,7 +1040,7 @@ void AddBlizzardMonsterLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angle
 /**
  * @note Address: 0x80058300
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Byte-identical shape to SetFrogTeleporterLaunchSpread,
  * offset group +0x80/+0x84/+0x88 instead. Called from

@@ -63,6 +63,7 @@ OLD_PCT_RE = re.compile(r'([\d.]+)%')
 # elfutil objcmp per-function line patterns
 OBJCMP_DIFF_RE = re.compile(r'(\w+): (\d+) code difference\(s\), (\d+) relocation')
 OBJCMP_ID_RE = re.compile(r'(\w+): IDENTICAL')
+OBJCMP_CODEID_RE = re.compile(r'(\w+): code identical')
 RAWDIFF_DIFF_RE = re.compile(r'(\d+) real difference')
 RAWDIFF_ID_RE = re.compile(r'IDENTICAL')
 
@@ -71,7 +72,10 @@ def unit_o_paths(src_path):
     """Map a source .c path to (retail_o, source_o) under build/GKREB2/."""
     stem = src_path[:-2]  # strip .c
     src_o = os.path.join('build', 'GKREB2', stem + '.o')
-    obj_o = src_o.replace(os.sep + 'src' + os.sep, os.sep + 'obj' + os.sep, 1)
+    # Normalize to forward slashes for reliable string replacement
+    src_o_norm = src_o.replace(os.sep, '/')
+    obj_o_norm = src_o_norm.replace('/src/', '/obj/', 1)
+    obj_o = obj_o_norm.replace('/', os.sep)
     return obj_o, src_o
 
 
@@ -108,6 +112,11 @@ def run_objcmp(obj_o, src_o):
             continue
         m = OBJCMP_ID_RE.match(line)
         if m:
+            result[m.group(1)] = (0, 0)
+            continue
+        m = OBJCMP_CODEID_RE.match(line)
+        if m:
+            # Code is identical; relocation name differences don't affect bytes
             result[m.group(1)] = (0, 0)
     return result
 
@@ -197,10 +206,11 @@ def scan_file(path, measured_cache, fuzzy_map, threshold):
         if new_str is None:
             continue
 
-        # Decide if the claim is stale
+        # Decide if the claim is stale by comparing byte counts.
+        # The fuzzy % is a derived value; the byte counts are ground truth.
         if kind == 'new':
-            if c_oc == a_oc and c_rd == a_rd and c_fz is not None and a_fz is not None and abs(c_fz - a_fz) < 0.005:
-                continue  # already correct (all 3 metrics match)
+            if c_oc == a_oc and c_rd == a_rd:
+                continue  # byte counts unchanged (fuzzy may differ, but bytes are truth)
         elif kind == 'new2':
             if c_oc == a_oc and c_rd == a_rd and a_fz is None:
                 continue  # 2-part, no fuzzy available: already correct

@@ -94,7 +94,7 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8005AC24
  * @note Size: 0xC0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Sets `ctx` up as a code 0x1E launcher (ChompExtraData): the actor
  * that records its phase logs, the actor itself and its position as home,

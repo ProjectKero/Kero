@@ -587,7 +587,7 @@ void GetViewportRect(ViewportRect *dst) {
 /**
  * @note Address: 0x8013443C
  * @note Size: 0x84
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Updates g_renderState's clearMode/clearColor/clearZValue fields
  * (clearMode gets bit 0x80 OR'd in) if any of the 3 computed values
@@ -607,7 +607,7 @@ void SetCopyClearParams(u32 clearMode, s32 color, f32 depth) {
 /**
  * @note Address: 0x80134124
  * @note Size: 0x318
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Resets g_renderState to the per-frame defaults every game state starts
  * drawing from: Z compare/update on, back-face culling, blending and alpha
@@ -744,7 +744,7 @@ void FinishFrameCopy(void) {
 /**
  * @note Address: 0x80133EDC
  * @note Size: 0xE8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Pure render-state setup (lighting channels, blend/Z render options, and
  * the orthographic projection matrix for the message box's viewport)
@@ -811,7 +811,7 @@ void SwapFrameBuffer(void) {
 /**
  * @note Address: 0x8013375C
  * @note Size: 0x6B8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Stores render option `code` = `value` in g_renderState, marking the
  * matching pendingRenderFlags / dirtyChannelMask bits only when the value
@@ -1969,7 +1969,7 @@ void SetTexObjCache(TexObjCache *cache) {
 /**
  * @note Address: 0x80132290
  * @note Size: 0x1FC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Stores `mtx` into channel `chan` if it differs from the current matrix,
  * marks the channel in dirtyChannelMask for FlushChannelState, and
@@ -2025,7 +2025,7 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
 /**
  * @note Address: 0x80132090
  * @note Size: 0x200
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * SetChannelMtx for objects that can render mirrored: the position
  * matrix (chan 0) also sets RenderState.mirrorReflection from
@@ -2115,7 +2115,7 @@ void GetChannelMtx(s32 chan, Mtx44 out) {
 /**
  * @note Address: 0x80131BFC
  * @note Size: 0x350
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 11 (rawdiff)
  *
  * Loads light `index` from `desc` and turns it on. Point lights get
  * GX distance attenuation from `range`, spot lights `desc`'s attenuation
@@ -2286,7 +2286,7 @@ void SetChannelParams(s32 chan, u32 fieldMask, ...) {
 /**
  * @note Address: 0x8013148C
  * @note Size: 0x4B4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
  *
  * Binds draw item `item`'s texture to texture map `texSlot`: refreshes the
  * cached texture object's wrap/LOD settings and marks the slot dirty when

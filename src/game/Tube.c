@@ -49,7 +49,7 @@ static inline BOOL IsPlayerInGrabPose(Actor *player) {
 /**
  * @note Address: 0x800874A8
  * @note Size: 0x21C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Builds the path extra data of `actor` from its shape (the shape table
  * entry its param2 picks): one stretch per point list of the shape, each

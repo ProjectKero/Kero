@@ -33,7 +33,7 @@
 /**
  * @note Address: 0x80053FE0
  * @note Size: 0x28C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * The Lily Pad's swing out (see HitLilyPad): the pad turns its
  * `rider` about `extra->axis` and Y by the eased fraction of the swing's

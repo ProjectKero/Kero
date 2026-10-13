@@ -28,7 +28,7 @@ SwitchList g_switchList;
 /**
  * @note Address: 0x80087FC0
  * @note Size: 0xD8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Makes a Switch of `owner` and `partner` (which gets code 0x37): the
  * partner's extra data keeps a float, `owner`'s height (+0x24), the value 4
@@ -154,7 +154,7 @@ void TickSwitch(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80087B0C
  * @note Size: 0x174
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * Variant of TryPickUpItem for a `mover` of kind 6: `target` picks it up when
  * the level allows (flags 0x820 clear), it is not already carrying, `mover`
@@ -215,7 +215,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x800879C0
  * @note Size: 0x14C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Has `carrier` pick `item` up when it is not already holding something,
  * `item` allows it, and `item` is within pickup range of the carrier's

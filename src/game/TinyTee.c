@@ -368,7 +368,7 @@ s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x80037184
  * @note Size: 0x80
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Address-contiguous with SetTinyTeeLaunchSpread (same degrees to radians
  * constant, same +0x74 "sub" sub-object pattern). Called by
@@ -438,7 +438,7 @@ void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 tar
 /**
  * @note Address: 0x80037164
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Byte-identical shape to SetFrogTeleporterLaunchSpread,
  * offset group +0x58/+0x5C/+0x60 instead. Called from

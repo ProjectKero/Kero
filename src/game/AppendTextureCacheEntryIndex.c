@@ -46,7 +46,7 @@ static inline DrawItemList *AppendBinding(TexBindingCache *cache, DrawItemListDe
 /**
  * @note Address: 0x8012D658
  * @note Size: 0xEC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * AppendTextureCacheEntryIndex returning the new DrawItemList itself.
  */
@@ -57,7 +57,7 @@ DrawItemList *AppendTextureCacheEntry(TexBindingCache *cache, DrawItemListDesc *
 /**
  * @note Address: 0x8012D560
  * @note Size: 0xF8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Adds binding `desc` to `cache`; returns its index, or -1 if the table
  * is full.

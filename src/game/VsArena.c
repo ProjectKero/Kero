@@ -1115,7 +1115,7 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
 /**
  * @note Address: 0x800C2FC0
  * @note Size: 0x354
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Draws the ruleset page of the VS arena setup (tab 0), faded by that tab's
  * glow: the frame of the panel from the first icon sheet, then, from the
@@ -1197,7 +1197,7 @@ PadSlot *GetConnectedPadSlot(VsArenaSetupState *state, s32 padIndex) {
 /**
  * @note Address: 0x800C2F00
  * @note Size: 0x80
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * VS Arena ENTRY screen's "previous controller/COM assignment" cursor
  * cycler - the decrement counterpart of GetNextPadSlot above. Cycles
@@ -1233,7 +1233,7 @@ s32 GetPrevPadSlot(VsArenaSetupState *state, s32 padSlot) {
 /**
  * @note Address: 0x800C2E80
  * @note Size: 0x80
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * VS Arena ENTRY screen's "next controller/COM assignment" cursor
  * cycler. Advances `padSlot` through 0->1->2->3->5->0->... (skipping the

@@ -9,7 +9,7 @@ FontAtlasContext *g_activeFontAtlas;
 /**
  * @note Address: 0x80137938
  * @note Size: 0x118
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * The message-box text pipeline's glyph-layout pass (LayoutTextLine above
  * is the plain boot-screen-label variant). Walks `text` as a
@@ -103,7 +103,7 @@ s32 ComputeTextLineWidth(const char *str) {
 /**
  * @note Address: 0x80137788
  * @note Size: 0x124
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Glyph-layout pass for a plain NUL-terminated string, used by DrawText
  * for the boot-screen UI labels (LayoutText below is the

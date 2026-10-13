@@ -30,7 +30,7 @@ void AppendTimedEventToLog(TimedEventLog3C *ctx, s32 b, s32 c, f32 a) {
 /**
  * @note Address: 0x8006DD84
  * @note Size: 0x94
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Starts a tracker: leaves a run that was in progress behind (step -1 reset
  * as ResetStepTracker does), begins at step 0, running, tracking the config
@@ -129,7 +129,7 @@ void ResetTrackerConfig(StepTracker *tracker) {
 /**
  * @note Address: 0x8006DC00
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Guarded reset: if the tracker has left step -1 behind, puts it back to idle:
  * config -1, timer 0, step 0, state 4.

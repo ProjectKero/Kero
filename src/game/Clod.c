@@ -29,7 +29,7 @@
 /**
  * @note Address: 0x8006312C
  * @note Size: 0x204
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Makes a coded actor for `source` with extra data code 0x21: it keeps
  * the three vectors `from`, `to` and `toEnd`, a timer setup, and the
@@ -179,7 +179,7 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
 /**
  * @note Address: 0x80062AE0
  * @note Size: 0x378
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
  *
  * State 1 of a Clod: the frog is held while the Clod model (the trigger) jumps and crushes it. Runs the
  * trigger animation (its extra data counts frames at +0xB8) and starts the
@@ -271,7 +271,7 @@ s32 TickClodCrush(Scene *scene, Actor *actor, ClodExtraData *extra) {
 /**
  * @note Address: 0x800628AC
  * @note Size: 0x234
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * The tick of a Clod (actor code 0x21, Bottle Cap #40; fire3 places 2), dispatched on extraData+0x24: 0 and 1
  * run TickClodWaitForFrog and TickClodCrush. 2 runs the trigger's event 0xA (when it

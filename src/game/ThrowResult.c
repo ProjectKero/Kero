@@ -456,7 +456,7 @@ void CopyPlayerCustomization(ThrowResultScreen *screen) {
 /**
  * @note Address: 0x8006D15C
  * @note Size: 0x340
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 35 (rawdiff)
  *
  * Opens the throw-result board's stocked item list (phase 1, layout kind
  * 1): slides the board widgets to their item-list positions, lays the
@@ -542,7 +542,7 @@ void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
 /**
  * @note Address: 0x8006CE34
  * @note Size: 0x328
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 55 (rawdiff)
  *
  * Opens the throw-result board's frog list (phase 2, layout kind 2):
  * slides the board widgets to their frog-list positions, lays the three
@@ -631,7 +631,7 @@ void ResetThrowResultLayoutPhase2(ThrowResultScreen *sub) {
 /**
  * @note Address: 0x8006CCF0
  * @note Size: 0x144
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 12 (rawdiff)
  *
  * Starts the throw-result screen on the record `sub` (ctx+0x808 of the
  * attract/level state): clears its +0xB..+0xD bytes, has ResetThrowResultBoardLayout set up
@@ -683,7 +683,7 @@ void StartThrowResultScreen(ThrowResultScreen *sub) {
 /**
  * @note Address: 0x8006CB7C
  * @note Size: 0x174
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
  *
  * Steps 3 independent accumulators forward by `dt` in fixed
  * `0.033333335f` (~1/30s) increments, each running until its own
@@ -1093,7 +1093,7 @@ void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
 /**
  * @note Address: 0x8006BC50
  * @note Size: 0xCC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * If `arg0`'s +0x93C alpha field (as a 0-255 byte) is nonzero, sets the
  * TEV preset then draws a fixed white quad with that alpha, offset by
@@ -1380,7 +1380,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
 /**
  * @note Address: 0x80069BE0
  * @note Size: 0x1494
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 172 (rawdiff)
  *
  * Input handler of the throw-result board (`ctx->throwResult`) while it is
  * on screen; returns 0 once the board has faded out after being dismissed

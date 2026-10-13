@@ -202,7 +202,7 @@ void InitBonusBubble(Actor *node) {
 /**
  * @note Address: 0x800627BC
  * @note Size: 0x48
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Brings a popped bonus bubble back (waiting, visible and solid again),
  * unless it is a one-shot bubble that has been popped (mode 0x30).
@@ -339,7 +339,7 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80062460
  * @note Size: 0x80
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Called once per frame from UpdateLevelState: rebuilds g_rotatingTexMtx as a
  * Z rotation by 0.2 * g_scene->elapsedTime.
@@ -365,7 +365,7 @@ void UpdateRotatingTexMatrix(void) {
 /**
  * @note Address: 0x80062350
  * @note Size: 0x110
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Pops a bonus bubble that is still waiting. A multiplier bubble raises the
  * level's combo to (combo + 1) * points - 1 (at most 3) and scores nothing;
@@ -452,7 +452,7 @@ BOOL ApplySharedTexMtxTexGen(Actor *node, void *item) {
 /**
  * @note Address: 0x80062174
  * @note Size: 0x18C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Unless level flag 0x800 is set, and only when `node`'s box is at least
  * partly in view: queues the first primitive of `node`'s shape for depth
@@ -502,7 +502,7 @@ void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
 /**
  * @note Address: 0x80062008
  * @note Size: 0x16C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Draw callback of a bonus bubble: loads the node's model matrix (position, plus its scale when it has one) and, unless
  * its `state` is 1, draws it through DrawShapePrimitiveSeparateUvs. When

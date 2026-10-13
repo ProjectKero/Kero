@@ -24,7 +24,7 @@ u32 g_actorCode0FRotation[16] = {
 /**
  * @note Address: 0x8004A3CC
  * @note Size: 0x2CC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
  *
  * Makes a code 0xF actor of kind `kind` (child of `pos`): it takes the
  * position of `pos` and the other fields, flags 0x18000000 and shape of
@@ -111,7 +111,7 @@ Actor *SpawnUnused0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
 /**
  * @note Address: 0x8004A284
  * @note Size: 0x148
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * A tick callback of a timed effect actor (`tick`'s +4 is the frame time):
  * counts its timer (extraData+0x24) down and releases it at 0. Otherwise by

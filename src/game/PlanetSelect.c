@@ -210,7 +210,7 @@ void ExitPlanetSelectState(void) {
 /**
  * @note Address: 0x80084990
  * @note Size: 0x424
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
  *
  * See game/PlanetSelectState.h for the full writeup.
  */
@@ -606,7 +606,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
 /**
  * @note Address: 0x80084260
  * @note Size: 0x110
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * g_planetSelectPhaseHandlers phase-handler table entry 1 - runs once
  * PlanetSelectPickPhase (entry 0, below) confirms a pick and returns

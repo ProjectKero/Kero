@@ -96,7 +96,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
 /**
  * @note Address: 0x80086658
  * @note Size: 0x158
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
  *
  * The signature (see
  * InitActorCollisionShapeAndLevelExitCallback and the
@@ -335,7 +335,7 @@ s32 IsSpiderwebPicked(Actor *actor) {
 /**
  * @note Address: 0x80086020
  * @note Size: 0x358
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 12 (rawdiff)
  *
  * The spring-back after a press: the pressed spoke rings at a period set by
  * the holder's weight, its swing dying away over six seconds, the holder
@@ -427,7 +427,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
 /**
  * @note Address: 0x80085D84
  * @note Size: 0x29C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Per-frame update of a spiderweb: while pressing, the frog sinks along a
  * cosine until the press time is up, then the web rebounds
@@ -566,7 +566,7 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x80085980
  * @note Size: 0x154
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Finds the point of the actor's shape (the shape table entry its param2
  * picks) nearest to `pos`, comparing on the ground plane after scaling

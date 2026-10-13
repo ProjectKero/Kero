@@ -77,7 +77,7 @@ static inline u32 ReloadMT(void) {
 /**
  * @note Address: 0x80141700
  * @note Size: 0x40
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * This is fmodf: `q - trunc(q)` is frac(x/y), so `y * (q - trunc(q))` is
  * exactly `x - y*trunc(x/y)`, the standard fmod identity - not a guess, the
@@ -119,7 +119,7 @@ f32 Fmodf(f32 x, f32 y) {
 /**
  * @note Address: 0x801416B4
  * @note Size: 0x4C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Same as SplitFloatToInt but stores the truncated integer part back as
  * a float (through `intPart`) rather than an int. Same shared pooled-constant
@@ -134,7 +134,7 @@ f32 SplitFloatToFloat(f32 *intPart, f32 x) {
 /**
  * @note Address: 0x80141678
  * @note Size: 0x3C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Splits `x` into its truncated-toward-zero integer part (stored through
  * `intPart`) and returns the signed fractional remainder - modf's split, not

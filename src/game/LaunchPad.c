@@ -55,7 +55,7 @@ static inline s32 IsInAirbornePose(Actor *actor) {
 /**
  * @note Address: 0x8008EA6C
  * @note Size: 0x108
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
  *
  * Makes `actor` a Launch Pad (code 0x3B) with the 0x20 flag, and fills its
  * extra data: `value` (+0x6C), zeroes (+0x68, +0x7C, +0x64), 7 at +0x65 and
@@ -128,7 +128,7 @@ void AddLaunchPadPart(register s32 a, register s32 b, register f32 c) {
 /**
  * @note Address: 0x8008E9C0
  * @note Size: 0x44
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Gives the launch pad a new aim turn distance (`range`) and clears its
  * aim-done flag, with a sound (0x160).

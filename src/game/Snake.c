@@ -75,7 +75,7 @@ static inline void SpawnGrassBurst(Actor *target, s32 value) {
 /**
  * @note Address: 0x8004C2B4
  * @note Size: 0x140
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * Calls InitCtxSubtypeAndAllocExtraData(arg1, ACTOR_CODE_SNAKE), then
  * initializes arg1's own +0x74 substruct: clears +0x1C, caches

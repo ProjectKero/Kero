@@ -31,7 +31,7 @@ Vec g_particleGravity[2] = { { 0.0f, -9.8f, 0.0f }, { 0.0f, 0.0f, 0.0f } };
 /**
  * @note Address: 0x80137018
  * @note Size: 0xA0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Draws a value around `value`: unless `rate` is exactly zero, adds `rate *
  * MTRandomFloat()`, then clamps the result to [min, max]. Everything that
@@ -54,7 +54,7 @@ f32 IntegrateClampedValue(f32 value, f32 rate, f32 min, f32 max) {
 /**
  * @note Address: 0x80136918
  * @note Size: 0x700
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 41 (rawdiff)
  *
  * Runs a ParticleTask as an emitter. Its own tick, if it has one, goes first
  * (a negative result ends the task and returns 0, zero skips the rest);
@@ -204,7 +204,7 @@ void ResolveTaskManagerTexture(void *ctx, s32 slot) {
 /**
  * @note Address: 0x80136544
  * @note Size: 0x358
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
  *
  * Steps every live particle of `task` (age not negative) by `dt` seconds. A
  * particle that has reached its lifetime is retired (age -1). Otherwise its

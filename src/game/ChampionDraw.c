@@ -1162,7 +1162,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
 /**
  * @note Address: 0x80010238
  * @note Size: 0x2B0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
  *
  * Loads the in-level texture sets for `level`. The game texture catalog is a
  * table of offsets (words i and i + 1 bound image i). For a variant above 0
@@ -1253,7 +1253,7 @@ void FreeLevelTextureSets(LevelData *level) {
 /**
  * @note Address: 0x8001013C
  * @note Size: 0xA8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
  *
  * Starts charging: the power bounces up from 0 at a fill rate that falls as
  * the sweep's speed passes its maxSpeed (the ratio is kept), with the HUD
@@ -1288,7 +1288,7 @@ void LockShotMeterPower(ShotMeter *meter) {
 /**
  * @note Address: 0x8000FF20
  * @note Size: 0x210
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 14 (rawdiff)
  *
  * Steps the shot meter by `dt`: while charging, bounces the power between
  * 0 and 1 at fillRate (wavering with Jump-Pump (item 4) active or flags bit 21, slower
@@ -1867,7 +1867,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
 /**
  * @note Address: 0x8000DA6C
  * @note Size: 0xB4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Every caller passes `b` (the level states a byte of their context, the
  * world hub -1), but it is never read.

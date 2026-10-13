@@ -72,7 +72,7 @@ static inline void SplatVec(Vec *v, f32 value) {
 /**
  * @note Address: 0x800AA7CC
  * @note Size: 0x64
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Allocates an empty mesh octree root: zeroed, with an inside-out box
  * (min at FLT_MAX, max at -FLT_MAX) for the mesh to grow it. Returns NULL
@@ -529,7 +529,7 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
 /**
  * @note Address: 0x800A9B48
  * @note Size: 0x2D4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Turns a loaded octree node's element indices into pointers into
  * `root`'s pools, recursively. A leaf takes `vertices` as its vertex pool
@@ -653,7 +653,7 @@ BOOL BuildOctree(OctreeRoot *root) {
 /**
  * @note Address: 0x800A94BC
  * @note Size: 0x548
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Makes `node` a collision leaf over the given faces: appends an OctreeFace
  * per face to the root's facePool (vertex indices remapped into the render

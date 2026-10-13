@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800111F4
  * @note Size: 0xD8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Dispatches on `kind` (0-6, anything else no-ops) in a switch. Always caches `kind` into
  * `actor->extraData`'s own +0x7A "state byte" (see

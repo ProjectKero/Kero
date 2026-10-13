@@ -470,7 +470,7 @@ void ExitScorecardState(void) {
 /**
  * @note Address: 0x80075838
  * @note Size: 0x738
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 46 (rawdiff)
  *
  * Runs `elapsedFrames` ticks of the scorecard screen (game state 9). Each tick
  * reads the four pads (any button pressed counts, and the screen moves on by

@@ -237,7 +237,7 @@ void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
 /**
  * @note Address: 0x800690C0
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Task tick callback for the fade-out countdown task
  * (game/SpawnGlowRingNode.c's SpawnGlowRingNode). While `self`'s timer is above the floor value 0.0f,
@@ -265,7 +265,7 @@ s32 TickFadeOutCountdown(void *self, f32 delta) {
 /**
  * @note Address: 0x80069084
  * @note Size: 0x3C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * If the level has a glow-ring node, moves its task to `pos` and gives it
  * two seconds to show. Always returns 0. Called by UpdateActorWalker.

@@ -49,7 +49,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
 /**
  * @note Address: 0x8008DDB4
  * @note Size: 0xC8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * `parent` is a real `Actor *` (game/Actor.h) - confirmed by this
  * function's own field reads, which land exactly on Actor's already-
@@ -605,7 +605,7 @@ void AppendWaterSplashFrame(s32 splash, s32 frame, s32 duration, s32 color) {
 /**
  * @note Address: 0x8008C890
  * @note Size: 0x1B8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Plays the water splash `actor` at `offset` from `parent`: shows it, puts
  * it there with the parent's orientation, and queues each frame's model on

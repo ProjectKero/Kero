@@ -244,7 +244,7 @@ u8 PickGashaponPrize(SaveSlotData *save) {
 /**
  * @note Address: 0x80072D7C
  * @note Size: 0x2F4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 22 (rawdiff)
  *
  * GAME_STATE_GASHAPON (8)'s real `init` handler - see game/GameStates.c's
  * own dispatch-table entry. Allocates the Gashapon state's own 0x788C-byte
@@ -845,7 +845,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
 /**
  * @note Address: 0x80071B94
  * @note Size: 0x304
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * GAME_STATE_GASHAPON (8)'s real `update` handler - see game/GameStates.c's
  * own dispatch-table entry. First forwards (state, arg) to the still-

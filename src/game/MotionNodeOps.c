@@ -46,7 +46,7 @@ DrawItemList g_drawItemListCopy;
 /**
  * @note Address: 0x80032DE4
  * @note Size: 0x114
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Steps the color keyframe motion built by AppendColorKeyframe: unless
  * paused (flags2 bit 0), adds `farg0` seconds to the timer and advances
@@ -100,7 +100,7 @@ void StepKeyframeTimerMotion(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
 /**
  * @note Address: 0x80032DB4
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Through the actor's extra data (include/game/RenderSlot.h): ORs
  * `flags` into a u16 at slot+0x56; if bit 0 of `flags` is set, also
@@ -123,7 +123,7 @@ void SetActorModelFlags(Actor *ctx, s32 flags) {
 /**
  * @note Address: 0x80032D94
  * @note Size: 0x20
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Clears ctx->0x74's own +0x51 byte, +0x10 float (stored twice - a
  * genuine retail redundancy, not an artifact), and +0x54 s16.
@@ -179,7 +179,7 @@ void AppendColorKeyframe(Actor *arg0, u32 color, f32 duration) {
 /**
  * @note Address: 0x80032CA0
  * @note Size: 0xA0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Steps the texture-keyframe motion (kind 17): unless bit 0 of its flags
  * pauses it, adds `farg0` seconds to the timer and moves the key index
@@ -212,7 +212,7 @@ void StepTextureKeyframeMotion(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
 /**
  * @note Address: 0x80032C58
  * @note Size: 0x48
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Sets `flags` on the actor's texture keyframes (kind 17). Setting bit 0
  * (pause) also rewinds them to their first key.
@@ -277,7 +277,7 @@ u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primiti
 /**
  * @note Address: 0x80032B20
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Converts `degrees` to radians (`degrees * pi / 180`, using the two separate
  * pooled float constants rather than a pre-multiplied `0.017453292f` - same
@@ -427,7 +427,7 @@ void UpdateFadeMotion(Actor *node, MotionNodeState *state, f32 dt) {
 /**
  * @note Address: 0x8003268C
  * @note Size: 0x1B4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * The draw callback a fade installs on its target node. It finds the
  * fade node under `root` (the first child of type 8 whose kind is 27),

@@ -343,7 +343,7 @@ void TickCraneArm(Scene *scene, Actor *node) {
 /**
  * @note Address: 0x8007C4D4
  * @note Size: 0x4F4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
  *
  * Draws a Mystery Space node (the red ? balloon) (kind 11 of the node-item draw table): the
  * balloon's own primitive, then its string, a ribbon turned to face the camera

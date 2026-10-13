@@ -140,7 +140,7 @@ s32 IsDirtClodDustDone(void *ctx) {
 /**
  * @note Address: 0x8008F95C
  * @note Size: 0x38
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
  *
  * Colours a dust particle dirt brown (0.61, 0.32, 0.11), with no colour
  * change over its life. `owner` and `scale` are not read.

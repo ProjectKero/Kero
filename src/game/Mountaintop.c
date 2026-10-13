@@ -131,7 +131,7 @@ s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *c
 /**
  * @note Address: 0x80073AFC
  * @note Size: 0x290
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Moves the owner of a type 0x29 actor along its path for `dt` seconds:
  * copies the owner's position into its data (+0xEC), then, by the flags,

@@ -631,7 +631,7 @@ void BuildRibbonPool(Actor *owner, s32 index, void *params) {
 /**
  * @note Address: 0x8003CAE0
  * @note Size: 0x1B0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Steps every particle of `pool` whose age is not negative by `dt` seconds:
  * ages it (retiring it once it reaches its lifetime), advances its `t`
@@ -700,7 +700,7 @@ s32 StepParticlePool(TrailPool *pool, f32 dt) {
 /**
  * @note Address: 0x8003C7E0
  * @note Size: 0x300
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 23 (rawdiff)
  *
  * The task callback of a TrailPool: steps the particles (StepParticlePool),
  * works out how many to start this frame from emitRate and the unspent
@@ -772,7 +772,7 @@ s32 UpdateTrailPoolEmitter(void *arg0, f32 dt) {
 /**
  * @note Address: 0x8003C4A0
  * @note Size: 0x340
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Draw callback of a TrailPool: every live particle is a quad facing the
  * camera, `size` either side of the point `origin + velocity * t`, in its

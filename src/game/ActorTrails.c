@@ -126,7 +126,7 @@ s32 UpdateModelActor(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8002299C
  * @note Size: 0x1F0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * Steps the four trail pools an actor keeps (the table at actor+0x68, see
  * StepTrailPool) by the scene's frame time. The actor's extents (vecA/vecB)
@@ -281,7 +281,7 @@ s32 TreeStateCallbackNoop2(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80022718
  * @note Size: 0x130
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Walks a collision-tree sibling chain (`node`, then `node->next`),
  * dispatching each node's own callback (`g_actorTypeCallbacks[type - 1]`;

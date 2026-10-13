@@ -51,7 +51,7 @@ static inline s32 IsInAirbornePose(Actor *actor) {
 /**
  * @note Address: 0x8008F370
  * @note Size: 0x158
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Makes `actor` an Elevator (code 0x3A) that carries at `speed` and launches
  * at `launchSpeed`, turned by `launchAngle` degrees (a random 0-359 when

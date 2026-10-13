@@ -307,7 +307,7 @@ static inline void SpawnCompanionFrog(Actor **slot, s32 preset) {
 /**
  * @note Address: 0x8000D284
  * @note Size: 0x240
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Game state 2 (Champion mode)'s `init`: resets per-level state, allocates
  * and zeroes the 0x86B0-byte `g_levelData` blob, copies the course index
@@ -400,7 +400,7 @@ void InitLevelState(void) {
 /**
  * @note Address: 0x8000D050
  * @note Size: 0x234
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
  *
  * The champion level state's setup once its scene has loaded (called by the
  * results banner sequencer when the load thread finishes): builds the
@@ -1203,7 +1203,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000B680
  * @note Size: 0x47C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
  *
  * Champion aim/turn-state child-actor placement helper - ~29 real call
  * sites project-wide, always as `PlaceAimTurnChildActors(rec, childA, childB)` where
@@ -1759,7 +1759,7 @@ static inline void UpdateTargetDistance(LevelData *level, Vec *pos) {
 /**
  * @note Address: 0x8000A10C
  * @note Size: 0xA00
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 44 (rawdiff)
  *
  * Champion state 3, the throw. On its first frame it saves the frog's
  * pose (swingStartPos/Rot), follows the frog with the camera and resolves
@@ -2763,7 +2763,7 @@ s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80008A8C
  * @note Size: 0x1D0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * `g_championStateHandlers`'s own state 6 - Champion mode's OWN version of
  * UpdateAttractModeCameraPhase's own Attract Mode sibling (same overall shape: state 0
@@ -2851,7 +2851,7 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800086E4
  * @note Size: 0x3A8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
  *
  * `g_championStateHandlers` state 10, the course intro fly-over. Every
  * phase ends early when any player's pad holds a 0xF00 button.
@@ -3020,7 +3020,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
 /**
  * @note Address: 0x800085E0
  * @note Size: 0x104
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  g_championStateHandlers[6], reached only through UpdateLevelState's
  * dispatch, so it has the LevelPhaseHandler signature; it reads only the
@@ -3081,7 +3081,7 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800085AC
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Transitions g_levelData's own leading state byte (+0x0) to `newState`:
  * no-op if `newState` is negative, and no-op if it already equals the
@@ -3117,7 +3117,7 @@ void SetLevelSubState(s32 newState) {
 /**
  * @note Address: 0x80008058
  * @note Size: 0x554
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 10 (rawdiff)
  *
  * Sets up player `playerIndex` of a golf level from its transition-params
  * entry: copies the character's stats and the frog preset into the
@@ -3275,7 +3275,7 @@ Actor *SpawnAttachedGimmickModels(GimmickPartOwner *owner, s32 kind) {
 /**
  * @note Address: 0x80007C20
  * @note Size: 0x130
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
  *
  * Turns the level's slot-7 render slot to a random heading: a turn about Y
  * of up to half a circle either way (pi * (2 * random - 1)). The third row
@@ -3350,7 +3350,7 @@ void DrawLevelSlotHighlights(LevelData *level, Scene *scene) {
 /**
  * @note Address: 0x80007774
  * @note Size: 0x414
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * Called from `UpdateLevelState`'s draw path as part of the camera-
  * relative UI billboard rect group (`GetViewportRect`/
@@ -3492,7 +3492,7 @@ BOOL InstallChannel6ScrollMtx(Actor *node, void *item) {
 /**
  * @note Address: 0x8000759C
  * @note Size: 0x164
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
  *
  * Draws the camera-target actor (render slot 8) as a small billboard in the
  * corner of the screen once `ctx->0x2F4` has reached 0.1. It places the actor
@@ -3554,7 +3554,7 @@ void RecordPlayerTurn(void) {
 /**
  * @note Address: 0x80007420
  * @note Size: 0x144
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Adds the pose of `actor` to the level's snapshot ring (64 entries) when it
  * is the level's player: SaveActorSnapshot's body written into the entry at
@@ -3606,7 +3606,7 @@ void PushActorSnapshot(Actor *actor, RenderSlotExtraData *extra) {
 /**
  * @note Address: 0x80007310
  * @note Size: 0x110
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Records the actor's pose in `snapshot`; RestoreActorSnapshot's inverse. The
  * basis goes through a matrix whose columns are the actor's basis rows.
@@ -3728,7 +3728,7 @@ ActorSnapshot *AllocSnapshotRingSlot(void) {
 /**
  * @note Address: 0x80006F3C
  * @note Size: 0x204
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 10 (rawdiff)
  *
  * The direction the active player's stick points in the world, flat on the
  * ground: takes the player's pad slot (the one that player record's
@@ -3803,7 +3803,7 @@ s32 GetStickWorldDirection(Vec *out) {
 /**
  * @note Address: 0x80006AA4
  * @note Size: 0x498
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 11 (rawdiff)
  *
  * Uses stocked item `kind` (1-18, the g_stockedItemTable* order: 1 Frog-Fuel
  * ... 6 FlyDar, 11 Fly-Bye ...) on the active player's frog; returns 1 when it
@@ -4077,7 +4077,7 @@ void AddPlayerSlotFloatDelta(s32 index, f32 delta) {
 /**
  * @note Address: 0x80006888
  * @note Size: 0x16C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * A getter over the level data for the event scripts: `kind` picks the
  * value (0-19) and `player` is the player index some of them read.
@@ -4249,7 +4249,7 @@ void PointAimAt(Vec *target) {
 /**
  * @note Address: 0x80006414
  * @note Size: 0x1B8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Swaps `newFrog` in as the active player's frog and returns the old one.
  * The new frog takes the old one's position and orientation, and the
@@ -4345,7 +4345,7 @@ s32 GetCoursePlanetIndex(void) {
 /**
  * @note Address: 0x80006360
  * @note Size: 0x54
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Fades `g_screenFadeOverlay` from `g_messageDimColor` to `g_messageDimClearColor`
  * (Champion mode's fade colors, same pair StrokePlayLevelState's
@@ -4390,7 +4390,7 @@ s32 IsLevelMessageHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000623C
  * @note Size: 0xA0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * If the level message hasn't been shown yet (`ctx[0x8619]` clear) and
  * START was just pressed, clears the message-pending flag `ctx[0x8618]` and

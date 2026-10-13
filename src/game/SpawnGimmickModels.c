@@ -54,7 +54,7 @@ void InitMysterySpaceNoDecal(Actor *ctx, f32 b) {
  * negated) into ctx->0x24, links `b` into extra->0x48, and finally spawns
  * a marker decal slot on the scene.
  *
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  */
 void InitMysterySpace(Actor *ctx, Actor *link, f32 c) {
     MysterySpaceExtraData *extra;
@@ -91,7 +91,7 @@ void InitMysterySpace(Actor *ctx, Actor *link, f32 c) {
  * g_gimmickModelActors table (see game/SetMysterySpacePrize.c), gives each a
  * (9,9,9) scale, and OR's in flags 0x30000040.
  *
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  */
 void SpawnGimmickModels(void) {
     s32 i;

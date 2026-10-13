@@ -17,7 +17,7 @@
 /**
  * @note Address: 0x800CC2D4
  * @note Size: 0x144
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Tick callback of a positioned sound effect actor (the kind
  * SpawnPositionedSfxEmitterActor makes). Works out the emitter's world position (the actor's
@@ -104,7 +104,7 @@ void PlaySfxAtPositionA(s32 fxId, Vec *pos, f32 maxDistance, s32 unused) {
 /**
  * @note Address: 0x800CC190
  * @note Size: 0xFC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Allocates a sound-emitter actor (`arg1` is its init data) and starts sound
  * effect `arg0` on its emitter at full volume, with `farg0` as the maximum
@@ -148,7 +148,7 @@ Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x800CC04C
  * @note Size: 0x10C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * SpawnSfxEmitterActor with a position: allocates a sound-emitter actor for
  * `parent`, puts it at (x, y, z) and starts sound effect `fxid` on its
@@ -194,7 +194,7 @@ Actor *SpawnPositionedSfxEmitterActor(s32 fxid, s32 parent, f32 x, f32 y, f32 z,
 /**
  * @note Address: 0x800CBF34
  * @note Size: 0xF0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Spawns a sound-emitter actor for `parent` that plays sound effect `fxid`
  * from a position: the parent's plus the new actor's own, or just the new
@@ -238,7 +238,7 @@ Actor *SpawnSfxActor(s32 fxid, Actor *parent, f32 range, s32 maxVol, s32 tag) {
 /**
  * @note Address: 0x800CBDD4
  * @note Size: 0x160
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * SpawnSfxActor with a position: spawns a sound-emitter actor for `parent`, puts it
  * at (x, y, z) and plays sound effect `fxid` from it at volume `maxVol`,

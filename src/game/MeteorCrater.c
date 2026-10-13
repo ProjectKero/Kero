@@ -107,7 +107,7 @@ s32 GetMeteorCraterMeteor(Actor *actor) {
 /**
  * @note Address: 0x800785E4
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * `ctx` is a real `Actor *`: its sole caller (game/
  * KeroNatives_8002D488.c's `OpClassifySlotHeight`,
@@ -269,7 +269,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80077F6C
  * @note Size: 0x1A8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Sets up `actor` as a type 0x33 actor drawn by PreDrawExplosion (its callback):
  * allocates its extra data if it has none, flags it (0x10040000 set,
@@ -487,7 +487,7 @@ BOOL ApplyOwnerAlphaToDrawList(Actor *node, void *item) {
 /**
  * @note Address: 0x800779CC
  * @note Size: 0xF4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * A pre-draw callback of the node draw functions: takes the node's matrix at
  * extraData+0x60 as channel 6's, turns on texture coordinate generation,
@@ -522,7 +522,7 @@ BOOL PreDrawExplosion(Actor *node, void *item) {
 /**
  * @note Address: 0x80077818
  * @note Size: 0x1B4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Draw callback of a type 0x33 actor (see InitExplosion): draws the node with
  * its own matrix, depth writes off, then, if it has a linked node, gives

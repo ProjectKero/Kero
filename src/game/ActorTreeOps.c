@@ -219,7 +219,7 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
 /**
  * @note Address: 0x800B1D88
  * @note Size: 0xB8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Initializes `ctx`'s own +0x14/+0x16 fields, registers it via
  * LinkPoolNode(g_scene->poolNodeListHead, ctx), then allocates a
@@ -370,7 +370,7 @@ void PoolNodeReleaseHook(u8 *node) {
 /**
  * @note Address: 0x800B1B38
  * @note Size: 0x120
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Ground-snap step run as the last part of "finalize a freshly spawned
  * actor" (called by WorldHubStateInit, LevelStateAttractMode,
@@ -463,7 +463,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
 /**
  * @note Address: 0x800B19FC
  * @note Size: 0x13C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * The actor system's generic allocator (see ActorSpawnQueue for
  * the same g_scene "scene" global - this pulls from its
@@ -662,7 +662,7 @@ void FlagParentGroup(Actor *actor) {
 /**
  * @note Address: 0x800B08E8
  * @note Size: 0x114
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * Row 2 is the horizontal part of whichever of the actor's second and third
  * basis rows points less up (so it is never nearly vertical), normalised;

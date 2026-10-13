@@ -35,7 +35,7 @@ u8 g_flipbookTexCoordIndex[8] = {12, 22, 23, 23};
 /**
  * @note Address: 0x80055D38
  * @note Size: 0x478
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 10 (rawdiff)
  *
  * Draw callback of a ParticleTask whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position and
@@ -168,7 +168,7 @@ s32 SetBurstPoolOwnerExtents(BurstPool *pool) {
 /**
  * @note Address: 0x80055B60
  * @note Size: 0x198
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
  *
  * Fills the pool `table[index]` (a BurstPool) from the shape of `actor` (its
  * shape table entry), when that shape has bit 0 of its flags set: one
@@ -224,7 +224,7 @@ void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
 /**
  * @note Address: 0x800556EC
  * @note Size: 0x474
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
  *
  * Draw callback of a ParticleTask whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position and
@@ -338,7 +338,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x80055290
  * @note Size: 0x45C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
  *
  * Draw callback of a ParticleTask whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position and

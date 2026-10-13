@@ -25,7 +25,7 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f);
 /**
  * @note Address: 0x8012D4A0
  * @note Size: 0x58
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Sets `view`'s viewport size, its scaled size, its aspect ratio
  * (height / width) and its vertical field of view `fovY`.
@@ -108,7 +108,7 @@ void UpdateSceneViewProjection(SceneView *view) {
 /**
  * @note Address: 0x8012D284
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Resets a 3x3 float block at +0xC..+0x2C to identity (1.0 on the diagonal at
  * +0xC/+0x1C/+0x2C, 0.0 elsewhere) - likely an orientation or basis-matrix
@@ -204,7 +204,7 @@ void UpdateSceneViewPlanes(SceneView *view) {
 /**
  * @note Address: 0x8012CEC0
  * @note Size: 0x218
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
  *
  * Points `camera` from `eye` at `target`: forward is the direction between
  * them, up is `up` with its forward component removed, and right is
@@ -252,7 +252,7 @@ BOOL SetSceneCameraLookAt(SceneCamera *camera, Vec *eye, Vec *target, Vec *up) {
 /**
  * @note Address: 0x8012CE6C
  * @note Size: 0x54
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Computes a point-vs-N-planes "outcode" bitmask: bit `i` (1<<i) is
  * set when `point` is on the reject side (`dot < 0.0f`) of `planes[i]`

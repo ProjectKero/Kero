@@ -128,7 +128,7 @@ static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *e
 /**
  * @note Address: 0x80057210
  * @note Size: 0x110
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Makes an electric ball of `owner` (code 0x18, draw kind 5) and its shell
  * `other`, both hidden until it runs. Its

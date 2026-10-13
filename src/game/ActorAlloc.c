@@ -168,7 +168,7 @@ void ReleaseActorPoolNode(void **nodeRef) {
 /**
  * @note Address: 0x8002F588
  * @note Size: 0x38
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Initializes a record pointed to by arg0's own +0x74 field: clears
  * its +5 byte, sets +8/+0xC f32 fields to 0.0f/1.0f (and
@@ -231,7 +231,7 @@ void *SetMotionFramesRepeats(Actor *actor, s32 value) {
 /**
  * @note Address: 0x8002F4D0
  * @note Size: 0x68
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Allocates a motion node from `initData` and fills its extra data as
  * kind 0x12; returns the actor (its script op stores it as the result).

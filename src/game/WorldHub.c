@@ -597,7 +597,7 @@ void ExitWorldHubState(void) {
 /**
  * @note Address: 0x80046A8C
  * @note Size: 0x4B0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 12 (rawdiff)
  *
  * GAME_STATE_WORLD_HUB (3)'s per-frame update. Advances pulsePhase, then
  * once per elapsed frame refreshes the 4 pads and either runs the current
@@ -1226,7 +1226,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
 /**
  * @note Address: 0x80045E18
  * @note Size: 0x138
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * GAME_STATE_WORLD_HUB (3)'s substep-4 handler (phase 4) -
  * was fn_80045E18. THE REAL TRANSITION-OUT STEP for this screen's own
@@ -2029,7 +2029,7 @@ static inline SceneView *ActivateSceneViewSlot1(Scene *scene) {
 /**
  * @note Address: 0x80043F9C
  * @note Size: 0x4A0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 24 (rawdiff)
  *
  * Sets up the world hub's 3D scene: scene view 1 as a 512x512 camera
  * looking at the carousel, a camera light, the five planets spaced 72

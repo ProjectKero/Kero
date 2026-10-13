@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x800B99C4
  * @note Size: 0xD4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Stores `image` into `entry`'s own +0 field, then calls
  * LoadTextureCacheEntry(entry, a, b) (r3/`entry` is never re-set
@@ -58,7 +58,7 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
 /**
  * @note Address: 0x800B98D8
  * @note Size: 0xEC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * `entry` is a TextureCacheEntry: `image` gets `srcPtr`, and `boundIndex`
  * is the texture-cache index passed to GetTextureCacheSlot

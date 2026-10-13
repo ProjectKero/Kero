@@ -307,7 +307,7 @@ TexturedRect g_picwickBadgeRects[18] = {
 /**
  * @note Address: 0x8005F200
  * @note Size: 0x9EC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 29 (rawdiff)
  *
  * Init handler for game state 4 (GAME_STATE_PICWICK): allocates and clears
  * the PicwickScreen, opens on the ITEMS tab, counts the stocked items
@@ -527,7 +527,7 @@ void DrawPicwickSelectionWindow(PicwickScreen *state) {
 /**
  * @note Address: 0x8005EA24
  * @note Size: 0x46C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Draws the Picwick screen's OPTIONS tab, faded by its accumulator at
  * state + 0x2C: the tab's header quads (the tab strip sheet), three framed
@@ -626,7 +626,7 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
 /**
  * @note Address: 0x8005E73C
  * @note Size: 0x2E8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Draws the Picwick screen's FROGS tab, faded by its panel level: the tab's
  * two header quads, one icon per grown frog (its growth picks the icon row),
@@ -696,7 +696,7 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
 /**
  * @note Address: 0x8005E240
  * @note Size: 0x4FC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Draws the Picwick screen's ITEMS tab, faded by its accumulator at
  * state + 0x24: the tab's two header quads, then one icon per stocked item
@@ -950,7 +950,7 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
 /**
  * @note Address: 0x8005B898
  * @note Size: 0x249C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 118 (rawdiff)
  *
  * The Picwick screen's per-frame input handling (game state 4), called by
  * UpdatePicwickScreenFrame with player 0's pad. The stick repeats as
@@ -1855,7 +1855,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
 /**
  * @note Address: 0x8005B4A8
  * @note Size: 0x3F0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 36 (rawdiff)
  *
  * The Picwick screen's per-frame update, run `frames` times. Each frame
  * refreshes the four pads (pad 0 is the cached g_padStatus on the first

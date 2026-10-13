@@ -72,7 +72,7 @@ static inline void DrawDiscErrorScreen(s32 code) {
 /**
  * @note Address: 0x800AE5B4
  * @note Size: 0x12C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Draws the disc-error screen for DVD state `code` (the driver's own when
  * -1), for MainLoop and the boot sequence while the drive needs attention.
@@ -206,7 +206,7 @@ void *DvdDriveStatusThreadMain(DvdDriveStatusThreadState *state) {
 /**
  * @note Address: 0x800AE32C
  * @note Size: 0x1A0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Per-frame reset and disc check: on a released reset button (after it was
  * seen pressed) blanks the screen and resets the console unless a reset is

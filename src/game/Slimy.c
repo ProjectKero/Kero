@@ -240,7 +240,7 @@ static inline s32 IsPlayerInHoldReach(Actor *player, Actor *actor) {
 /**
  * @note Address: 0x80036EC0
  * @note Size: 0x278
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * Makes `owner` a Slimy (actor code 6, Bottle Cap #30). It gets a copy of itself (flagged 0x40, the
  * 0x60000000 flags cleared) and a child with a shape record buffer, and `slots` (two
@@ -378,7 +378,7 @@ void OnSlimyFirstPoseReached(MotionFrames *seq, void *a) {
 /**
  * @note Address: 0x80036C98
  * @note Size: 0x164
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 10 (rawdiff)
  *
  * A MotionFrames callback (onFrameArg is the Slimy actor): raises the
  * level's player by a fixed amount above `actor`, starts the actor's event
@@ -423,7 +423,7 @@ void LiftFrogOntoSlimy(MotionFrames *seq, void *arg) {
 /**
  * @note Address: 0x80036A24
  * @note Size: 0x274
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
  *
  * State handler of TickSlimy for its state 0: the same reach test as
  * TickSlimyTryGrabInPose6, but a player in reach is grabbed at once (state 4 when the
@@ -481,7 +481,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
 /**
  * @note Address: 0x800367B4
  * @note Size: 0x270
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
  *
  * State handler of TickSlimy for its state 3: with no player the actor
  * goes back to state 0 and the callbacks of its child are dropped; otherwise
@@ -538,7 +538,7 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
 /**
  * @note Address: 0x800363A8
  * @note Size: 0x40C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 25 (rawdiff)
  *
  * State handler of TickSlimy: while the level has a player and no
  * input lock, tests whether the player is within a flat radius that depends
@@ -902,7 +902,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80035574
  * @note Size: 0xDC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * AnimateSlimyToFirstPose's twin for the other state (byte extraData+0x1C not 7): the
  * same hand-over with the history entries in the opposite order (ids from
@@ -935,7 +935,7 @@ void AnimateSlimyToSecondPose(Actor *actor) {
 /**
  * @note Address: 0x80035498
  * @note Size: 0xDC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * When the actor's state byte (extraData+0x1C) is not 0: sets it to 0x15,
  * drops the 0x40 flag of the actor at +0x80 and sets it on this one,
@@ -984,7 +984,7 @@ s32 IsSlimyInSecondPose(void *actor) {
 /**
  * @note Address: 0x800353D8
  * @note Size: 0x9C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Sets up the launch of a Slimy toward (farg0, farg1) in x and z: the unit
  * direction from `outer` to that point, and the launch's speed, angles
@@ -1411,7 +1411,7 @@ static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *ow
 /**
  * @note Address: 0x80032EF8
  * @note Size: 0x480
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 10 (rawdiff)
  *
  * g_particleItemDrawFns[14]: draws a filled BurstPool as textured quads,
  * one per live particle (age >= 0), in the particle's own color (quantized

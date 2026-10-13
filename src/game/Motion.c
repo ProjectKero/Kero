@@ -159,7 +159,7 @@ static inline void CornerTangents(Vec *uTan, Vec *vTan, Vec *tmp, Vec *p, s16 *u
 /**
  * @note Address: 0x8003254C
  * @note Size: 0x140
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
  *
  * The out-of-line copy of StepMotionProgress the motion updaters after it
  * call (UpdateMotionNode inlines its own): steps the state's timer by `dt`
@@ -172,7 +172,7 @@ f32 AdvanceMotionProgress(MotionNodeState *state, f32 dt) {
 /**
  * @note Address: 0x800321B0
  * @note Size: 0x39C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
  *
  * Kind 1 of UpdateMotionNode: a transition that moves the target (a node,
  * the scene's active camera, or a local target) by any combination of a
@@ -338,7 +338,7 @@ void UpdateScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
 /**
  * @note Address: 0x80031CB4
  * @note Size: 0x31C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 18 (rawdiff)
  *
  * Kind 18 of UpdateMotionNode: plays a sequence of frames, each held for
  * its own time, and reports the current frame to the node's parent when
@@ -401,7 +401,7 @@ void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt) {
 /**
  * @note Address: 0x80031B24
  * @note Size: 0x190
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Kind 23 of UpdateMotionNode: scrolls the texture coordinates of every
  * shape under the state's target, like UpdateScrollMotion does for one
@@ -680,7 +680,7 @@ combine:
 /**
  * @note Address: 0x80030964
  * @note Size: 0xDC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Sets up kind 30 of UpdateMotionNode (a texture-matrix rotation) on
  * `state`: the texture is the one `node`'s shape uses, the item is

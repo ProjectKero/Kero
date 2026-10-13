@@ -125,7 +125,7 @@ static inline s32 FrogInFlyReach(Actor *actor) {
 /**
  * @note Address: 0x8004D9A8
  * @note Size: 0x1A0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * Sets up `actor` as a fly (actor code 3): flags 0x20020 set, the low six
  * bits of byte 0x1B set to 3. `kind` 3 asks for a random kind: 0 gives 2
@@ -198,7 +198,7 @@ s32 GetFlyKind(Actor *actor) {
 /**
  * @note Address: 0x8004D908
  * @note Size: 0x94
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * The frog has reached the fly and eats it (UpdateJumpToFlyMovementState,
  * after sound 0x159; that caller also counts flies eaten toward Bottle Cap

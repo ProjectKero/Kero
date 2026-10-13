@@ -155,7 +155,7 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *trail, Vec *from, Vec *la
 /**
  * @note Address: 0x8004E2DC
  * @note Size: 0x298
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Draws the faces the decal's clip collected (MeshFaceRecords: a vertex
  * count, then the vertices) with the decal's texture, mapping the square

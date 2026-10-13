@@ -49,7 +49,7 @@
 /**
  * @note Address: 0x800438AC
  * @note Size: 0x1C8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
  *
  * Sets up `actor` with extra data code 9: flags 0x100000 set and 0x60000044
  * cleared, the low six bits of byte 0x1B cleared, and a child actor (with
@@ -318,7 +318,7 @@ void StepFlickerTexture(void *owner, FlickerTextureMotion *rec, f32 dt) {
 /**
  * @note Address: 0x80043000
  * @note Size: 0x1C0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Makes a coded actor that copies `source`'s vectors, scaled by
  * 1.9499999f, flagged (0x10100000, plus bit 0x08000000 of `b`'s flags) and
@@ -356,7 +356,7 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds) {
 /**
  * @note Address: 0x80042F1C
  * @note Size: 0xE4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Makes the actor SpawnUnused0F(2, ...) builds for `owner` and reads three
  * render-slot handles from `handles` (their shape indices, +0x14) into its

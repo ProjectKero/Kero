@@ -119,7 +119,7 @@ void ClearTexObjCache(TexObjCache *cache) {
 /**
  * @note Address: 0x8012DA44
  * @note Size: 0x1F0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * See AddTexImage.
  */

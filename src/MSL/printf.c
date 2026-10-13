@@ -403,7 +403,7 @@ static char* long2str(s32 num, char* buff, print_format format) {
 /**
  * @note Address: 0x800FB540
  * @note Size: 0x2DC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  */
 static char* longlong2str(s64 num, char* pBuf, print_format fmt) {
     u64 unsigned_num, base;

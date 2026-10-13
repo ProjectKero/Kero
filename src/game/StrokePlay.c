@@ -266,7 +266,7 @@ void SetStrokePlayRampGate(s32 arg0) {
 /**
  * @note Address: 0x80094BD8
  * @note Size: 0x38
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Sets the pending stroke-play throw kind and resets the neighbouring
  * g_strokePlayCameraStarted/g_strokePlayAngleVariant flags and the g_strokePlayPhaseTime timer.
@@ -302,7 +302,7 @@ s32 GetStrokePlayThrowKind(void) {
 /**
  * @note Address: 0x80094AD0
  * @note Size: 0xF8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
  *
  * Picks a result code 0 to 3 for the case `kind` (0 to 2, else 0), each
  * falling through to "1 unless g_strokePlayFrozenPower is below 0.25": kind 0 gives 2
@@ -1348,7 +1348,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092000
  * @note Size: 0xEF0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 35 (rawdiff)
  *
  * `g_strokePlayPhaseHandlers[1]`, stroke play's aim phase and the twin of attract mode's
  * SetupAimTurnState (game/AttractMode.c). `g_strokePlayThrowKind` is the
@@ -1699,7 +1699,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80091E3C
  * @note Size: 0x1C4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 12 (rawdiff)
  *
  * `g_strokePlayPhaseHandlers[2]`, stroke play's POWER phase: the same state as
  * UpdateChampionPowerPhase and attract mode's UpdateAttractModePowerPhase. The first call
@@ -1797,7 +1797,7 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80091460
  * @note Size: 0x9DC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 44 (rawdiff)
  *
  * `g_strokePlayPhaseHandlers[3]`, stroke play's twin of attract mode's
  * DispatchAttractModeAimReaction: the per-frame reaction to where the
@@ -2578,7 +2578,7 @@ void PickStrokePlayKinds(void) {
 /**
  * @note Address: 0x80090420
  * @note Size: 0x1A0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * Stroke play's "Quit?" dialog phase: the same code as attract mode's
  * UpdateAttractModeDialogPhase (game/AttractMode.c) with stroke play's own
@@ -2642,7 +2642,7 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800901FC
  * @note Size: 0x224
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
  *
  * `g_strokePlayPhaseHandlers[6]`, a stroke play phase that frames the active player with
  * a scene view camera: the same code as attract mode's UpdateAttractModeCameraPhase. State 0
@@ -2753,7 +2753,7 @@ s32 TryClaimFlaggedSlot(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8008FE64
  * @note Size: 0x36C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
  *
  * `g_strokePlayPhaseHandlers[9]`, stroke play's twin of attract mode's
  * UpdateAttractModeTransitionPhase: sets the background tint for the

@@ -231,7 +231,7 @@ f32 CalcProjectileSpeed(f32 range, f32 angle, f32 divisor) {
 /**
  * @note Address: 0x80041998
  * @note Size: 0x7C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * The classic projectile range formula `R = v^2 * sin(2*theta) / g`
  * (here expressed as `2*v^2*sin(-theta)*cos(-theta) / (g*divisor)`,
@@ -1049,7 +1049,7 @@ int CompareSweepContacts(const void *a, const void *b) {
 /**
  * @note Address: 0x8003ED64
  * @note Size: 0x3C8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * Collects what the sweep along `sweep->path` hits. Clears the contact mark
  * (0x80000) on every live pool node of type above 2, has CollectSweepPathNodes find

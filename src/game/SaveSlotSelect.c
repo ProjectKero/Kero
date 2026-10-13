@@ -214,7 +214,7 @@ static inline void PlaceFloatUvRect(FloatUvRect *dst, FloatUvRect *src, f32 x, f
 /**
  * @note Address: 0x8009DA84
  * @note Size: 0x80
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Loads the save-slot-select screen's own small DVD sub-asset group via
  * LoadDvdAssetEntry(&g_loadTexCatPath, &size) - a "LZ"-tagged blob whose own
@@ -396,7 +396,7 @@ void ExitSaveSlotSelectState(void) {
 /**
  * @note Address: 0x8009D3E4
  * @note Size: 0x368
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
  *
  * Per-frame update of the save slot select state. Advances `pulsePhase` by
  * the elapsed time (wrapping at 12*pi), then runs one step per elapsed
@@ -692,7 +692,7 @@ s32 ProbeSaveSlotSelectCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapse
 /**
  * @note Address: 0x8009CEDC
  * @note Size: 0x188
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Phases 2 and 3 of the save slot picker (g_saveSlotSelectPhaseHandlers): fades to black,
  * unmounts the Memory Card (or just stops the card worker thread if none is
@@ -1346,7 +1346,7 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
 /**
  * @note Address: 0x8009B8C4
  * @note Size: 0x3BC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
  *
  * Save slot select phase 8: asks whether to delete the card's
  * "RibbitKing" save file. Step 0 finds the file (phase 0 if it's gone),
@@ -1615,7 +1615,7 @@ s32 SaveSlotPhaseHold17(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009AFFC
  * @note Size: 0x510
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 15 (rawdiff)
  *
  * Draws one save slot: the shared slot backdrop and `plate`, both placed
  * relative to `frame`, and `frame` itself. The selected slot draws at full
@@ -1985,7 +1985,7 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
 /**
  * @note Address: 0x8009A1F4
  * @note Size: 0x3A8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 11 (rawdiff)
  *
  * Draws one line of `text` centered horizontally on `centerX`, with its top
  * edge at `y`: lays it out with LayoutTextLine, then emits one textured,
@@ -2131,7 +2131,7 @@ s32 MemoryCardConfirmPopupCallback(PadTriggerPopupRecord *record, s32 op, s32 ar
 /**
  * @note Address: 0x80099F2C
  * @note Size: 0x100
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Opens the Memory Card Manager's two-item confirmation popup (g_confirmPrompts's
  * line pair for the current language) at (`x`, `y`), with item `selected`

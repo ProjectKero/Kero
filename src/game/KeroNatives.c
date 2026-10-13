@@ -321,7 +321,7 @@ void OpWait(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002A110
  * @note Size: 0xB4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Arms g_screenFadeOverlay with kind stack[-4], start and end colors unpacked
  * from the RGBA8 words stack[-3] and stack[-2], and duration stack[-1]
@@ -350,7 +350,7 @@ void OpSetScreenFadeOverlayColors(KeroFiber *record, void *stackRaw) {
 /**
  * @note Address: 0x8002A078
  * @note Size: 0x98
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * Cancels g_screenFadeOverlay and starts g_fadeState in phase stack[-1] with
  * the texture of resource slot 5: duration 1.5, level 0.01, scale 0 to 2.5,
@@ -803,7 +803,7 @@ void OpGetActorRenderSlot(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x800298F0
  * @note Size: 0x60
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * If the parent of node stack[-1] is a branch (type 2), empties its bounds
  * and regrows them over its children (MergeAabbTreeRecursive).
@@ -855,7 +855,7 @@ void OpGetActorChild(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029868
  * @note Size: 0x50
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * As OpSwitchAnimAndHold, but clears RENDER_SLOT_ANIM_HOLD so the animation loops.
  */
@@ -878,7 +878,7 @@ void OpSwitchAnimAndLoop(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x80029818
  * @note Size: 0x50
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Switches render slot actor stack[-2] to animation stack[-1]
  * (SwitchAnimChannel) at speed 1 with no pending animation, holding at the end
@@ -1070,7 +1070,7 @@ void OpClearCollisionTreeFlags(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x800295D8
  * @note Size: 0x88
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Turns node stack[-3]'s basis stack[-1] degrees about unit axis stack[-2]
  * (TransformAndNormalizeVectors) and sets its flag 0x08000000.
@@ -1136,7 +1136,7 @@ void OpAllocRenderSlotEntry(KeroFiber *ctx, void *src) {
 /**
  * @note Address: 0x800294B4
  * @note Size: 0x9C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Gives motion node stack[-3] the position track at script entry stack[-2] and
  * the rotation track at entry stack[-1] (an entry of 0 or less clears the
@@ -1181,7 +1181,7 @@ void OpSetMotionTarget(KeroFiber *unused, void *endRaw) {
 /**
  * @note Address: 0x80029454
  * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Sets field-of-view motion node stack[-5] to go from stack[-3] at tick
  * stack[-4] to stack[-1] at tick stack[-2], both scaled by the active view's
@@ -1218,7 +1218,7 @@ void OpRelinkActorPoolNode(KeroFiber *owner, void *stack) {
 /**
  * @note Address: 0x80029390
  * @note Size: 0x70
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Starts a slide on motion node stack[-5] from its parent's position (also
  * stored as `current`) to stack[-3..-1] over stack[-4] seconds. Does nothing
@@ -1248,7 +1248,7 @@ void OpInitActorExtraDataPositionFields(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x800292A8
  * @note Size: 0xE8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Starts a turn on motion node stack[-4], from its parent's current rotation to
  * that rotation turned stack[-1] degrees about unit axis stack[-2], over
@@ -1287,7 +1287,7 @@ void OpRotateAndSetActorExtraDataOrientationFields(KeroFiber *record, void *stac
 /**
  * @note Address: 0x800291F4
  * @note Size: 0xB4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Starts a turn on motion node stack[-6], from its parent's current rotation
  * (also stored as `last`) to the rotation about the axis stack[-4..-2], over
@@ -1522,7 +1522,7 @@ void OpSetNodeSceneLight(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x80028F94
  * @note Size: 0x28
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Sets motion node stack[-2]'s duration to stack[-1], restarts its timer and
  * clears MOTION_FLAG_DONE.
@@ -1540,7 +1540,7 @@ void OpSetMotionDuration(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x80028EE0
  * @note Size: 0xB4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Fills place motion node stack[-3]'s basis with a rotation of stack[-1]
  * degrees about unit axis stack[-2] (transposed).
@@ -1608,7 +1608,7 @@ void OpIsMotionDone(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x80028E24
  * @note Size: 0x60
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Loads curve motion node stack[-2]'s channel from the script resource
  * stack[-1], past its first word (none for an entry of 0 or less), and restarts
@@ -1633,7 +1633,7 @@ void OpLoadCurveChannel(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x80028DB0
  * @note Size: 0x74
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Sets spin motion node stack[-5]'s axis to the normalized stack[-4..-2] and its
  * full turn to stack[-1] degrees.
@@ -1955,7 +1955,7 @@ void OpAddSceneLight(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002868C
  * @note Size: 0x190
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Quantizes the RGB color stack[-3..-1] (alpha 0) and stores it in light
  * description stack[-5]'s unk0C, color and unk08 for bits 1, 2 and 4 of
@@ -2189,7 +2189,7 @@ void OpRefreshCameraLookAt(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002840C
  * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Makes the active view follow node stack[-2] with the target offset
  * (0, stack[-1], 0) (SetSceneViewFollowTarget).
@@ -2205,7 +2205,7 @@ void OpSetCameraFollowTarget(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x800283E0
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Returns the active view's field of view in OpSetCameraFov's units,
  * 360 * fovY / (PI * aspect), as float bits.
@@ -2221,7 +2221,7 @@ void OpAspectRatio(KeroFiber *dest, void *stack) {
 /**
  * @note Address: 0x80028398
  * @note Size: 0x48
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Sets the active view's fovY to stack[-1] * aspect * PI / 360 and updates its
  * projection.
@@ -2267,7 +2267,7 @@ void OpCopySceneSlotView(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x800282F4
  * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Places the active view's follow eye at yaw stack[-3] and pitch stack[-2]
  * (degrees) and distance stack[-1] (PlaceFollowViewEye).
@@ -2308,7 +2308,7 @@ void OpStartCameraTransition(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x800281D8
  * @note Size: 0xB8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Sets the active view's camera basis from the Euler angles stack[-3..-1] in
  * degrees (RotZXYToMtx44, transposed).
@@ -2383,7 +2383,7 @@ void OpFloatDiv(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x80028108
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Returns stack[-1] converted to a float, as its bits. The remaining difference
  * is where the int-to-float bias constant is pooled.
@@ -3982,7 +3982,7 @@ void OpAimAt(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x80026590
  * @note Size: 0x48
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Aims the active player at the level's aimTarget, one unit lower (PointAimAt).
  */
@@ -3998,7 +3998,7 @@ void OpAimAtAimTarget(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x80025F50
  * @note Size: 0x640
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 19 (rawdiff)
  *
  * The shot query: stack[-2] (0-32) picks an operation on the level's shot
  * (LevelData.sweep) and the active player, stack[-1] is its argument, and float
@@ -4218,7 +4218,7 @@ void OpDispatchLevelDataField(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x80025EE4
  * @note Size: 0x6C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Starts a table search (StartTableSearch) over the script resource stack[-4]
  * with stride stack[-3], angle stack[-2] in degrees and range stack[-1], and
@@ -4370,7 +4370,7 @@ void OpSetActorAnimChannelNodeFlag(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x80025B9C
  * @note Size: 0x19C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
  *
  * Moves the script camera (view 2, copied from view 0) beside actor stack[-2]:
  * 0.5 out along its flat facing turned 30 degrees either way at random, raised

@@ -960,7 +960,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
 /**
  * @note Address: 0x8008AF9C
  * @note Size: 0x2AC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 20 (rawdiff)
  *
  * Steps the Bottle Cap gallery `frames` times. The spin counter moves on once
  * per call and the selection is remembered. Each frame it reads the four

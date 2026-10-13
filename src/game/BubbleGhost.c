@@ -73,7 +73,7 @@ s16 kBubbleGhostPointTable[2][4] = {
 /**
  * @note Address: 0x80060BEC
  * @note Size: 0x1FC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * Sets up `actor` with extra data code 0x20 as a pairing with `partner`:
  * a child actor, the actor's position as its home, the partner and the
@@ -164,7 +164,7 @@ void SetBubbleGhostTimes(f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x80060B64
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Initializes `a->0x74`'s own +0x2c/+0x2e u16 fields to `c`/`d` and +0x34 to
  * `x`. Computes +0x30 as `y`, unless `y - x` is below a threshold
@@ -268,7 +268,7 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
 /**
  * @note Address: 0x80060490
  * @note Size: 0x478
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
  *
  * State 5 of a code 0x20 gadget: the carried player is turned round the gadget
  * about `spinAxis` (a growing angle, `liftY` above it) while the timer runs.
@@ -384,7 +384,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
 /**
  * @note Address: 0x800603FC
  * @note Size: 0x94
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * NonMatching: bge-vs-blt redundant branch condition MWCC quirk
  * (1/37-instruction residual, same class as UpdateHubFollower), accepted

@@ -423,7 +423,7 @@ void MainLoop(void) {
 /**
  * @note Address: 0x800059C0
  * @note Size: 0x43C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
  *
  * Real game boot/loading state machine, called once from MainLoop before its
  * own real per-frame loop starts. Allocates the game heap (8MB) and a second

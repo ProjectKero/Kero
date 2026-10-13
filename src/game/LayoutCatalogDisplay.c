@@ -32,7 +32,7 @@ static inline Actor *GetStockedItemActor(s32 index) {
 /**
  * @note Address: 0x8006E440
  * @note Size: 0x4BC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 12 (rawdiff)
  *
  * Sets up a CatalogDisplay for one screen layout (`mode`, 0-4):
  * 1) Resets the scene's fourth view to an eye at (0, 0.5, -1.4) with an

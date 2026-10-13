@@ -121,7 +121,7 @@ static inline void DrawBouncedBannerBox(ChampionIntroBanner *widget, f32 progres
 /**
  * @note Address: 0x800A0870
  * @note Size: 0x2D4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 11 (rawdiff)
  *
  * State 8 of g_championStateHandlers, the course intro, entered when a
  * course starts on its first hole (InitLevelState): plays while the

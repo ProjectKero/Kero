@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x8014257C
  * @note Size: 0x1EC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Inverts an affine row-vector transform matrix (rotation/scale in rows
  * 0-2, translation in row 3, implicit column 3 = (0,0,0,1)): computes
@@ -386,7 +386,7 @@ BOOL BuildLookAtMtx44(Mtx44 m, Vec *eye, Vec *target, Vec *up) {
 /**
  * @note Address: 0x80141AB8
  * @note Size: 0x218
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
  *
  * SetSceneCameraLookAt's twin for a DirectionBasis: `basis->dir` becomes
  * the unit direction from `eye` to `target`, `basis->up` the part of `up`
@@ -434,7 +434,7 @@ BOOL SetDirectionBasisLookAt(DirectionBasis *basis, Vec *eye, Vec *target, Vec *
 /**
  * @note Address: 0x801419A8
  * @note Size: 0x110
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Builds the matrix reflecting points through `plane` (a unit normal and
  * d): I - 2 n n^T in the upper 3x3, -2 d n in the translation row.

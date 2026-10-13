@@ -145,7 +145,7 @@ s32 TickSpiderWebLaunch(void *a, Actor *b, SpiderwebExtraData *sub) {
 /**
  * @note Address: 0x800530D8
  * @note Size: 0x238
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 15 (rawdiff)
  *
  * Per-frame update of a scripted web (code 0x13): state 1 waits for the
  * landing, 2 presses the spoke down along a cosine for 0.8 s carrying the

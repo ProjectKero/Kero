@@ -168,7 +168,7 @@ static void InitSceneView(SceneView *view);
 /**
  * @note Address: 0x800AD8F8
  * @note Size: 0x26C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 14 (rawdiff)
  *
  * The scene's constructor (MainLoop stores the result in g_scene). Each
  * owned table it allocates is the one ResetScene empties:
@@ -237,7 +237,7 @@ Scene *InitScene(void) {
 /**
  * @note Address: 0x800AD6DC
  * @note Size: 0x21C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 10 (rawdiff)
  *
  * Returns `scene` to a clean baseline; every top-level game state's exit
  * routine calls it on g_scene. Frees the queued spawn lists' resources,
@@ -300,7 +300,7 @@ void ResetScene(void *scene) {
 /**
  * @note Address: 0x800AD458
  * @note Size: 0x284
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * Loads a state's scene from `path` (a g_stateAssetTable entry):
  * 1) Clears the scene's spawn queues and resolves the course data into
@@ -948,7 +948,7 @@ void CopySceneSlotView(Scene *scene, s32 destSlot, s32 srcSlot) {
 /**
  * @note Address: 0x800ABE0C
  * @note Size: 0x4C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * The lowest bottom (pos.y + extentMin.y) of the actors on the
  * `g_scene->field0x18` list and of the collision tree root

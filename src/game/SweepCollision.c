@@ -530,7 +530,7 @@ s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
 /**
  * @note Address: 0x800B7328
  * @note Size: 0x3A0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Whether a sweep from `from` to `to`, `radius` thick, touches any node near
  * `self`. The nodes whose bounds overlap `self`'s own box (padded by
@@ -1020,7 +1020,7 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
 /**
  * @note Address: 0x800B60C8
  * @note Size: 0x618
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Fills `query->hits` with the nodes of the scene that touch the query's
  * oriented box (the extent `frameMin`..`frameMax` in the frame of `axes` at
@@ -1321,7 +1321,7 @@ s32 TestPointWithinScaledRadiusOfAabb(Actor *a1, Vec *b, Mtx44 c) {
 /**
  * @note Address: 0x800B5A94
  * @note Size: 0xC0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Whether the segment from `start` by `delta` crosses `plane` from its front:
  * `delta` must head into the plane (its dot with the normal is negative and

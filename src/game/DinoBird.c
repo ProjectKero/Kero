@@ -142,7 +142,7 @@ DirectionBasis *TurnBasisToward(DirectionBasis *basis, Vec *from, Vec *a, Vec *b
 /**
  * @note Address: 0x80049ED0
  * @note Size: 0x1A4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * Makes a coded actor for `source` (flagging `source` 0x08000000) with extra
  * data code 0xD: a polyline that starts with two points, remembering `target`

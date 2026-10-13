@@ -157,7 +157,7 @@ static inline void OpenJpTitleMenuWidget(JpTitleState *ctx, s32 y) {
 /**
  * @note Address: 0x80082D30
  * @note Size: 0x19C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Init handler for game state 12 (the JP title screen): allocates and
  * zeroes the 0x38-byte context (g_jpTitleState, freed by ExitJpTitleState),
@@ -254,7 +254,7 @@ void ExitJpTitleState(void) {
 /**
  * @note Address: 0x80082AB4
  * @note Size: 0x1F8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
  *
  * Update handler for game state 12 (the JP title screen) - real 1-arg
  * signature (s32 elapsedFrames), also used directly as this loop's own trip
@@ -457,7 +457,7 @@ s32 UpdateJpTitleMenuPhase(void *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80082730
  * @note Size: 0x110
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Phase 1: the same fade-out as phase 4 (UpdateJpTitleFadeToVsSetupPhase), ending in the world
  * hub.
@@ -546,7 +546,7 @@ s32 UpdateJpTitleMoviePhase(void *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80082474
  * @note Size: 0x110
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Phase 4: fades the screen out (the shared overlay used as a timer from
  * clear to opaque black) and then switches to the VS setup state.

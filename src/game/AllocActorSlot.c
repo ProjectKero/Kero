@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x8012CB5C
  * @note Size: 0xD4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * The fixed-size actor pool's own raw slot allocator - what ActorTree's
  * `AllocActor` calls (via g_scene+0x48) to get a fresh, zeroed `Actor`

@@ -547,7 +547,7 @@ static inline void DrawLanguageSelectBackground(FrontEndState *item) {
 /**
  * @note Address: 0x80025A30
  * @note Size: 0x130
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * GAME_STATE_FRONT_END (0)'s real init handler - see game/GameStates.c's
  * own dispatch table. Clears g_levelTransitionParams entirely (the
@@ -726,7 +726,7 @@ s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
 /**
  * @note Address: 0x80024D28
  * @note Size: 0xB4C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
  *
  * State 0 (GAME_STATE_FRONT_END)'s update. Runs the current phase's
  * handler from g_frontEndPhaseHandlers (FrontEndPhases) `tickCount`
@@ -903,7 +903,7 @@ void UpdateFrontEndState(s32 tickCount) {
 /**
  * @note Address: 0x80024C5C
  * @note Size: 0xCC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * GameBoot's BOOT_STAGE_SPLASH_EXIT handler: starts the
  * full-screen fade from opaque to transparent black on g_screenFadeOverlay
@@ -937,7 +937,7 @@ void StartBootSplashExitFade(void) {
 /**
  * @note Address: 0x80024BA0
  * @note Size: 0xBC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * GameBoot's BOOT_STAGE_UNKNOWN_9 handler: arms g_screenFadeOverlay
  * as a fade from transparent to opaque black, the same kind-2 setup as
@@ -1045,7 +1045,7 @@ s32 FrontEndForwardToTitleScreen(FrontEndState *item, PadSlot *pad, f32 elapsedS
 /**
  * @note Address: 0x8002478C
  * @note Size: 0xC4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Phase 2 of g_frontEndPhaseHandlers (FrontEndPhases) - was named
  * "ConfirmMainMenuSelection" from an earlier, incomplete reading (only its
@@ -1235,7 +1235,7 @@ s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSecon
 /**
  * @note Address: 0x800243EC
  * @note Size: 0x1D8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * The interactive language-select menu shown right after the boot splash:
  * a 2-way toggle seeded from the current language through the code table
@@ -1585,7 +1585,7 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
 /**
  * @note Address: 0x80023958
  * @note Size: 0x134
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD of g_frontEndPhaseHandlers - see
  * FrontEndPhases's own top comment for the full phases 1/4/5
@@ -1711,7 +1711,7 @@ void DrawBootSplashBackground(TextureCacheEntry *cache) {
 /**
  * @note Address: 0x80023504
  * @note Size: 0x2E4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
  *
  * Draws the language-select menu (see UpdateLanguageSelectMenu): each
  * choice's panel and label faded in by its highlight scale, each choice's

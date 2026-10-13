@@ -16,7 +16,7 @@
 /**
  * @note Address: 0x8004298C
  * @note Size: 0xFC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
  *
  * Maps time `t` in a `duration`-long ease onto 0..1 with curve `type`:
  * 0 (and unknown types) linear, 1 smoothstep (3t^2 - 2t^3), 2 sine
@@ -147,7 +147,7 @@ Vec *CopyMtx34ToVecRows(Vec *dst, Mtx44 src) {
 /**
  * @note Address: 0x80042724
  * @note Size: 0x70
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Expands a 3x3 rotation matrix into a 4x4 homogeneous matrix: copies
  * src's 3x3 block into dst's upper-left 3x3, zeroes dst's last column

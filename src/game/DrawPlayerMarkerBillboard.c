@@ -87,7 +87,7 @@ ParticleTask *AllocParticleTask(Actor *unused, s32 kind, s32 count, Vec *initPos
 /**
  * @note Address: 0x80088198
  * @note Size: 0x168
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Called from LevelStateUpdate.c's own per-other-player visibility loop
  * as `DrawPlayerMarkerBillboard(ctx, player->field0x24, j)` - once per OTHER

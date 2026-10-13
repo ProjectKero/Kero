@@ -179,7 +179,7 @@ static inline f32 EdgeCrossXZ(Vec *pt, Vec *a, Vec *b) {
 /**
  * @note Address: 0x800CB8D8
  * @note Size: 0x98
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Finds the ground plane under `point` (FindNearestOctreeNode). On
  * success, stores its height at `point` in `*outDist`, caches the plane
@@ -205,7 +205,7 @@ s32 FindNearestNodeAndStoreResult(OctreeRoot *root, void *point, f32 *outDist) {
 /**
  * @note Address: 0x800CB860
  * @note Size: 0x78
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Finds the ground plane under `point` (FindNearestOctreeNode). On
  * success, copies it into the shared `g_octreeHitPlane` plane, caches its kind
@@ -232,7 +232,7 @@ Plane *FindNearestNodeAndCacheResult(OctreeRoot *root, void *point) {
 /**
  * @note Address: 0x800CB750
  * @note Size: 0x110
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Finds, among the leaves listed from `leaves`, the ground plane whose
  * height at `ptA` (FindLeafGroundHeight) is closest to `ptA->y`. On
@@ -275,7 +275,7 @@ s32 FindClosestGroundPlane(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, f32 *
 /**
  * @note Address: 0x800CB3FC
  * @note Size: 0x354
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * Ground height under `point` within octree leaf `leaf`: finds the first
  * upward-facing triangle (then quad) of the leaf whose XZ projection
@@ -670,7 +670,7 @@ OctreeFace *FindNearestFaceInLeaf(OctreeNode *leaf, Vec *point, f32 *outDist) {
 /**
  * @note Address: 0x800C98EC
  * @note Size: 0x104
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Finds the face nearest to `point` among the leaves listed from `leaves`
  * (FindNearestFaceInLeaf per leaf, smallest |distance| wins). Caches the winner's

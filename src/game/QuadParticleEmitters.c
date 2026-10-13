@@ -54,7 +54,7 @@ s16 g_quadParticleCellUvs[32][2] = {
 /**
  * @note Address: 0x80039BAC
  * @note Size: 0x124
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Steps every particle whose age is not negative: adds `dt` to its age and,
  * once that has reached its lifetime, retires it (age -1); otherwise
@@ -251,7 +251,7 @@ s32 SetMessageBlendState(void *ctx) {
 /**
  * @note Address: 0x800391DC
  * @note Size: 0x39C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Draw callback of a ParticleTask whose particles are camera-facing quads in
  * their own color, `size` either side of the particle's position (turned by
@@ -517,7 +517,7 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
 /**
  * @note Address: 0x80038910
  * @note Size: 0x4E8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 26 (rawdiff)
  *
  * The emitter tick of a QuadParticleTask: steps the particles
  * (StepQuadParticles), then starts the ones owed this frame (emitRate and the

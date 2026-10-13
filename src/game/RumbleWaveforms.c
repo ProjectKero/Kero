@@ -15,7 +15,7 @@ void (*g_rumbleWaveformSteps[4])(VibrationWaveformChannel *channel, f32 dt) = {
 /**
  * @note Address: 0x8013FB74
  * @note Size: 0xA0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Vibration-waveform table entry 0 of 4 (g_rumbleWaveformSteps[0]). Ramps +0x10
  * toward a bound: if the "direction" flag (+0x2) is clear, ramps up by
@@ -46,7 +46,7 @@ void RumbleWaveformRamp(VibrationWaveformChannel *arg0, f32 farg0) {
 /**
  * @note Address: 0x8013FAC8
  * @note Size: 0xAC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Vibration-waveform table entry 1 of 4 (g_rumbleWaveformSteps[1]). Ramps +0x10
  * down by rate +0x18 each call; once it drops to/below zero, clears
@@ -91,7 +91,7 @@ void ComputeVibrationWaveformEntry1(VibrationWaveformChannel *arg0, f32 farg0) {
 /**
  * @note Address: 0x8013F9E8
  * @note Size: 0xE0
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Vibration-waveform table entry 2 of 4 (g_rumbleWaveformSteps[2] - see
  * game/AdvanceRumbleWaveforms.c's own doc comment for the table). Decrements the
@@ -138,7 +138,7 @@ void RumbleWaveformDecay(VibrationWaveformChannel *arg0, f32 farg0) {
 /**
  * @note Address: 0x8013F924
  * @note Size: 0xC4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * Vibration-waveform table entry 3 of 4 (g_rumbleWaveformSteps[3]). Advances the
  * channel's own smoothed level (+0x4, rate +0x14) and a 2nd tracked

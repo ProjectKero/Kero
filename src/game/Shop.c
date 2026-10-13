@@ -191,7 +191,7 @@ static inline void StockShopItems(ShopState *ctx, SaveSlotData *slot) {
 /**
  * @note Address: 0x80066540
  * @note Size: 0x5BC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 23 (rawdiff)
  *
  * Init handler for game state 5 (the shop). Allocates and clears the
  * ShopState, loads the shop scene, sets up the catalog display and its
@@ -608,7 +608,7 @@ static inline void UpdateShopItemBlock(ShopState *ctx, ShopItem *item, SaveSlotD
 /**
  * @note Address: 0x80063F84
  * @note Size: 0x16FC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 176 (rawdiff)
  *
  * The shop's per-frame update, run once per catch-up frame (`arg1`
  * frames). Each frame refreshes the four pads (pad 0 is the cached
@@ -1129,7 +1129,7 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
 /**
  * @note Address: 0x80063D0C
  * @note Size: 0x278
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * Update handler for game state 5 (the shop): runs UpdateShopMenuGrid, then,
  * unless frame updates are suspended, draws the shop: a flat background, the

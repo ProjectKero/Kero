@@ -62,7 +62,7 @@ static inline void FireUfoEvent(Actor *actor, s32 index) {
 /**
  * @note Address: 0x800798E0
  * @note Size: 0x1C4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Builds a UFO: `dome` gets code 0x28, `saucer` code 0x2C pointing back at
  * the dome, and `model` is its animated creature. The
@@ -148,7 +148,7 @@ void ReleaseUfoPlayer(Actor *actor) {
 /**
  * @note Address: 0x800794F0
  * @note Size: 0x3CC
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 26 (rawdiff)
  *
  * Poses code 0x28's two swing nodes about `pos`. Most states shake the first
  * node by noise and tilt it from the same noise; state 5 swings it by a
@@ -235,7 +235,7 @@ void PoseUfoSwing(Actor *actor, UfoExtraData *extra, Vec *pos, Scene *scene) {
 /**
  * @note Address: 0x80078E10
  * @note Size: 0x6E0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 25 (rawdiff)
  *
  * Per-frame update of the UFO (code 0x28). In state 0 it waits until the
  * player is walking within two units of `home`, then takes hold of it

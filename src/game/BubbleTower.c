@@ -59,7 +59,7 @@ static inline f32 GroundDistanceSquared(Vec *a, Vec *b) {
 /**
  * @note Address: 0x80068DC0
  * @note Size: 0x2C4
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
  *
  * Sets up a Bubble Tower (Bottle Cap #35) on `actor` (extra data code 0x22). The hub, the six
  * ring actors and the top actor get extra data code 0x24 that says which part
@@ -160,7 +160,7 @@ void SetBubbleTowerParams(f32 a, f32 b, f32 c, f32 d, f32 e) {
 /**
  * @note Address: 0x80068A20
  * @note Size: 0x384
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 12 (rawdiff)
  *
  * Turns the orbit ring of `extra` by `angle`. The hub and the spare take the
  * centre position raised by 3.8f (the spare by 0.48f more) and

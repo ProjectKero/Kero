@@ -202,7 +202,7 @@ static void BindSlotMessageTexture(s32 slotIndex);
 /**
  * @note Address: 0x80081D48
  * @note Size: 0x4C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Snaps the scale of each of the player's 17 item icons to 1 if the item
  * is enabled, else 0. The row index is unsigned, which keeps retail's
@@ -589,7 +589,7 @@ void ExitVsSetupState(void) {
 /**
  * @note Address: 0x80081414
  * @note Size: 0xF8
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
  *
  * Refreshes the GET READY screen's current cursor-highlight widget
  * position within a VS setup wizard record (see
