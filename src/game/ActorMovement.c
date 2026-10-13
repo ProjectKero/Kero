@@ -1739,8 +1739,7 @@ finish_hit_reaction:
  * helpers (CollectLeavesInBox/FindNearestFaceInLeaves) as a last resort.
  */
 void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *obj = (u8 *) arg1;
-    s32 atEnd = 0;
+    s32 atEnd;
     Vec *node;
     Vec trajectoryPos;
 
@@ -1751,8 +1750,8 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
     {
         MotionSweep *track = arg1->sweep;
         IndexedElementArray *trackDesc = track->path;
-        u16 cursor = track->pathCursor;
         s32 count = trackDesc->count;
+        u16 cursor = track->pathCursor;
         Vec *nodeArr = (Vec *) trackDesc->data;
 
         if (cursor >= count) {
