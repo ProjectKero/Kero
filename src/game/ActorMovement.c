@@ -1138,7 +1138,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 /**
  * @note Address: 0x80020F78
  * @note Size: 0x6A8
- * @note Match: 99.87% (fuzzy) 54 (objcmp) 54 (rawdiff)
+ * @note Match: 100%
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateThrowTrajectoryMovementState without the entry sound. Past the threshold it
@@ -1150,10 +1150,6 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
  * threshold it blends the position along the basis vector and creeps the
  * cursor forward while the next node is closer. Both paths end in the shared
  * probe sweep.
- *
- * NonMatching: the instructions match retail one for one; about 100 differ
- * only in register numbers. Not yet checked for swapped operands, which
- * would look the same.
  */
 void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *obj = (u8 *) arg1;
@@ -1180,15 +1176,15 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
         }
 
         {
-            f32 hit[3];
-            s32 result = FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, hit, NULL);
+            f32 height;
+            s32 result = FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, &height, NULL);
 
             if (result == 5) {
                 arg1->unk60 = *g_groundHitPosition;
                 ((RenderSlotExtraData *) obj)->supportNode = NULL;
                 SetMovementPose(arg0, 0x17);
             } else if (result >= 0) {
-                arg0->pos.y = hit[0] + arg1->rootPos.z;
+                arg0->pos.y = height + arg1->rootPos.z;
             }
         }
     } else {
@@ -1211,7 +1207,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 99.86% (fuzzy) 33 (objcmp) 33 (rawdiff)
+ * @note Match: 99.92% (fuzzy) 7 (objcmp) 7 (rawdiff)
  *
  * Sibling of UpdateBounceTrajectoryMovementState (same "follow a trajectory of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -1275,20 +1271,20 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
         }
 
         {
-            f32 hit[3];
+            f32 height;
             s32 result;
 
             if (arg1->animTime >= 0x580U) {
                 SetMovementPose(arg0, 0xc);
             }
-            result = FindGroundHeightWithOctree(arg0, arg1, hit, NULL);
+            result = FindGroundHeightWithOctree(arg0, arg1, &height, NULL);
 
             if (result == 5) {
                 arg1->unk60 = *g_groundHitPosition;
                 arg1->supportNode = 0;
                 SetMovementPose(arg0, 0x17);
             } else if (result >= 0) {
-                arg0->pos.y = hit[0] + arg1->rootPos.z;
+                arg0->pos.y = height + arg1->rootPos.z;
             }
         }
     } else {
@@ -1456,7 +1452,7 @@ steered:
 /**
  * @note Address: 0x8001FA6C
  * @note Size: 0x6C8
- * @note Match: 99.88% (fuzzy) 54 (objcmp) 54 (rawdiff)
+ * @note Match: 100%
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (0x14A/0x14B,
@@ -1469,10 +1465,6 @@ steered:
  * threshold it blends the position along the basis vector and creeps the
  * cursor forward while the next node is closer. Both paths end in the shared
  * probe sweep.
- *
- * NonMatching: the instructions match retail one for one; about 100 differ
- * only in register numbers. Not yet checked for swapped operands, which
- * would look the same.
  */
 void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *obj = (u8 *) arg1;
@@ -1501,15 +1493,15 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
         }
 
         {
-            f32 hit[3];
-            s32 result = FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, hit, NULL);
+            f32 height;
+            s32 result = FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, &height, NULL);
 
             if (result == 5) {
                 arg1->unk60 = *g_groundHitPosition;
                 ((RenderSlotExtraData *) obj)->supportNode = NULL;
                 SetMovementPose(arg0, 0x17);
             } else if (result >= 0) {
-                arg0->pos.y = hit[0] + arg1->rootPos.z;
+                arg0->pos.y = height + arg1->rootPos.z;
             }
         }
     } else {
