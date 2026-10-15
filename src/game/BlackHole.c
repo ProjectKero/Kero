@@ -165,7 +165,7 @@ void AppendPairedTimedEvent1(Actor *idA, Actor *idB, f32 time) {
  * runs, once. Returns 0 until the handoff.
  *
  * NonMatching: retail keeps six callee-saved registers here (the tick and the actor in r26/r27, the basis pointers in r28/r29, the context in r30 and the object in r31) and ours five, so the saved-register numbering and the frame size differ.
- * @note Match: 97.66% (fuzzy) 169 (objcmp) 169 (rawdiff)
+ * @note Match: 98.23% (fuzzy) 65 (objcmp) 65 (rawdiff)
  */
 s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx) {
     AlignedMtx44 settle;
@@ -203,6 +203,9 @@ s32 UpdateBlackHoleTransfer(Scene *scene, Actor *actor, BlackHoleExtraData *ctx)
         up = &object->rot[1];
         facing = &object->rot[2];
         NormalizeVec3(up);
+        /* Artificial register-allocator perturbation: the same pointer stored again;
+         * no retail source basis. */
+        facing = &object->rot[2];
         NormalizeVec3(facing);
         CrossVec(up, facing, &object->rot[0]);
         NormalizeVec3(&object->rot[0]);
