@@ -1151,8 +1151,9 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
  * cursor forward while the next node is closer. Both paths end in the shared
  * probe sweep.
  *
- * NonMatching: register numbering only - a pointer/index rotates across
- * registers; the free-register set matches retail (pure allocator preference).
+ * NonMatching: the instructions match retail one for one; about 100 differ
+ * only in register numbers. Not yet checked for swapped operands, which
+ * would look the same.
  */
 void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *obj = (u8 *) arg1;
@@ -1469,8 +1470,9 @@ steered:
  * cursor forward while the next node is closer. Both paths end in the shared
  * probe sweep.
  *
- * NonMatching: register numbering only - a pointer/index rotates across
- * registers; the free-register set matches retail (pure allocator preference).
+ * NonMatching: the instructions match retail one for one; about 100 differ
+ * only in register numbers. Not yet checked for swapped operands, which
+ * would look the same.
  */
 void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *obj = (u8 *) arg1;
