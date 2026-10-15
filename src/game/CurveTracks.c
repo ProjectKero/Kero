@@ -326,7 +326,7 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
 /**
  * @note Address: 0x80138B30
  * @note Size: 0x430
- * @note Match: 92.64% (fuzzy) 258 (objcmp) 258 (rawdiff)
+ * @note Match: 95.64% (fuzzy) 34 (objcmp) 34 (rawdiff)
  *
  * Fills in the tangents of a rotation spline key, Kochanek-Bartels style but on
  * quaternions. The logs of the rotation from the key to its previous and to its
@@ -338,16 +338,17 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
  * Each mix goes through QuatExp and is multiplied onto the key's rotation to
  * make `tangentOut` and `tangentIn`.
  *
- * NonMatching: float register numbering, and the weights are combined with one
- * float register more than retail uses.
+ * NonMatching: float register numbering in the weights (retail divides
+ * straight into prevScale's register), and retail copies `to` from `next` with
+ * all four words loaded before any is stored.
  */
 void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSplineKey *next) {
-    AlignedQuaternion tangentInMix;
-    AlignedQuaternion tangentOutMix;
-    Quaternion nearer;
-    Quaternion keyRotation;
-    AlignedQuaternion nextLog;
     AlignedQuaternion prevLog;
+    AlignedQuaternion nextLog;
+    Quaternion from;
+    Quaternion to;
+    AlignedQuaternion tangentOutMix;
+    AlignedQuaternion tangentInMix;
     f32 prevScale;
     f32 oneMinusContinuity;
     f32 nextScale;
@@ -357,14 +358,14 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
             VecToQuatW1(&prevLog, &key->axis);
             QuatLog(&prevLog, &prevLog);
         } else {
-            nearer = prev->rotation;
-            if (DotQuat(&nearer, &key->rotation) < 0.0f) {
-                nearer.x = -nearer.x;
-                nearer.y = -nearer.y;
-                nearer.z = -nearer.z;
-                nearer.w = -nearer.w;
+            from = prev->rotation;
+            if (DotQuat(&from, &key->rotation) < 0.0f) {
+                from.x = -from.x;
+                from.y = -from.y;
+                from.z = -from.z;
+                from.w = -from.w;
             }
-            QuatMultiply(&prevLog, QuatInvert(&nearer), &key->rotation);
+            QuatMultiply(&prevLog, QuatInvert(&from), &key->rotation);
             QuatLog(&prevLog, &prevLog);
         }
     }
@@ -373,15 +374,15 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
             VecToQuatW1(&nextLog, &next->axis);
             QuatLog(&nextLog, &nextLog);
         } else {
-            nearer = next->rotation;
-            if (DotQuat(&nearer, &key->rotation) < 0.0f) {
-                nearer.x = -nearer.x;
-                nearer.y = -nearer.y;
-                nearer.z = -nearer.z;
-                nearer.w = -nearer.w;
+            to = next->rotation;
+            if (DotQuat(&to, &key->rotation) < 0.0f) {
+                to.x = -to.x;
+                to.y = -to.y;
+                to.z = -to.z;
+                to.w = -to.w;
             }
-            keyRotation = key->rotation;
-            QuatMultiply(&nextLog, QuatInvert(&keyRotation), &nearer);
+            from = key->rotation;
+            QuatMultiply(&nextLog, QuatInvert(&from), &to);
             QuatLog(&nextLog, &nextLog);
         }
     }
@@ -412,19 +413,19 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
         f32 inBase = halfTension * (2.0f - oneMinusContinuity);
         f32 outBase = halfTension * oneMinusContinuity;
         f32 onePlusBias = 2.0f - oneMinusBias;
-        f32 nextWeightOut = ((nextScale * (outBase * oneMinusBias)) - 1.0f) / 2.0f;
-        f32 prevWeightIn = prevScale * (-inBase * oneMinusBias) / 2.0f;
         f32 prevWeightOut = -((prevScale * (outBase * onePlusBias)) - 1.0f) / 2.0f;
+        f32 nextWeightOut = ((nextScale * (outBase * oneMinusBias)) - 1.0f) / 2.0f;
         f32 nextWeightIn = nextScale * (inBase * onePlusBias) / 2.0f;
+        f32 prevWeightIn = prevScale * (-inBase * oneMinusBias) / 2.0f;
 
-        tangentInMix.x = prevWeightOut * prevLog.x + prevWeightIn * nextLog.x;
-        tangentInMix.y = prevWeightOut * prevLog.y + prevWeightIn * nextLog.y;
-        tangentInMix.z = prevWeightOut * prevLog.z + prevWeightIn * nextLog.z;
-        tangentInMix.w = prevWeightOut * prevLog.w + prevWeightIn * nextLog.w;
         tangentOutMix.x = nextWeightIn * prevLog.x + nextWeightOut * nextLog.x;
         tangentOutMix.y = nextWeightIn * prevLog.y + nextWeightOut * nextLog.y;
         tangentOutMix.z = nextWeightIn * prevLog.z + nextWeightOut * nextLog.z;
         tangentOutMix.w = nextWeightIn * prevLog.w + nextWeightOut * nextLog.w;
+        tangentInMix.x = prevWeightOut * prevLog.x + prevWeightIn * nextLog.x;
+        tangentInMix.y = prevWeightOut * prevLog.y + prevWeightIn * nextLog.y;
+        tangentInMix.z = prevWeightOut * prevLog.z + prevWeightIn * nextLog.z;
+        tangentInMix.w = prevWeightOut * prevLog.w + prevWeightIn * nextLog.w;
     }
     QuatExp(&tangentOutMix, &tangentOutMix);
     QuatExp(&tangentInMix, &tangentInMix);
