@@ -68,7 +68,7 @@ f32 GetHermiteWeight01(f32 t) {
 /**
  * @note Address: 0x801433B4
  * @note Size: 0x1A4
- * @note Match: 94.04% (fuzzy) 74 (objcmp) 74 (rawdiff)
+ * @note Match: 98.14% (fuzzy) 25 (objcmp) 25 (rawdiff)
  *
  * A real 4-argument `(count, points, out, t) -> out` looping
  * Catmull-Rom spline sample: splits `t` into a whole segment index and
@@ -78,11 +78,10 @@ f32 GetHermiteWeight01(f32 t) {
  * 0xc) with the classic looping-spline index math:
  *   i1 = whole                                  (current segment)
  *   i0 = (whole > 0 ? whole : count) - 1         (previous, wraps 0->count-1)
- *   i2 = (whole < count) ? whole + 1 : 0         (next, wraps count->0)
+ *   i2 = (whole < count - 1) ? whole + 1 : 0     (next, wraps count-1->0)
  *   i3 = (whole < count - 2) ? whole + 2 : whole + 2 - count   (next-next)
- * `points` itself must therefore hold `count + 1` entries (index
- * `count` duplicates index 0), matching why `i1`/`i2` never need to
- * subtract `count` themselves. Blends the 4 points by the standard
+ * When `t` lands exactly on `count` (which the wrap leaves alone), `i1`
+ * is `count`, so `points` needs `count + 1` entries. Blends the 4 points by the standard
  * Catmull-Rom basis weights (confirmed via the real -0.5/0.5/1/2.5/
  * 1.5/2 retail literal-pool constants, shared with HermiteBasis's
  * own 1.0f/2.0f):
@@ -96,8 +95,7 @@ f32 GetHermiteWeight01(f32 t) {
  * keeps the wrapped segment in a register (`segment`), since `whole`'s
  * address is taken.
  *
- * NonMatching: retail reads two of the weights from shared named pool
- * constants (kHermiteOne/kHermiteTwo), which also shifts the scheduling.
+ * NonMatching: float register numbering in the basis weights.
  */
 Vec *EvaluateLoopingCatmullRomSpline(s32 count, Vec *points, Vec *out, f32 t) {
     s32 whole;
@@ -116,7 +114,7 @@ Vec *EvaluateLoopingCatmullRomSpline(s32 count, Vec *points, Vec *out, f32 t) {
 
     p0 = &points[((segment > 0) ? segment : count) - 1];
     p1 = &points[segment];
-    p2 = &points[(segment < count) ? (segment + 1) : 0];
+    p2 = &points[(segment < count - 1) ? (segment + 1) : 0];
     if (segment < count - 2) {
         i3 = segment + 2;
     } else {
