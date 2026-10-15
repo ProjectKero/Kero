@@ -1150,12 +1150,12 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
     rect.y1 += yShift;
     hy = 0.5f * (rect.y1 - rect.y0) * scale;
     hx = 0.5f * (rect.x1 - rect.x0) * scale;
-    cy = 0.5f * (rect.y0 + rect.y1);
     cx = 0.5f * (rect.x0 + rect.x1);
+    cy = 0.5f * (rect.y0 + rect.y1);
     grey = (s32) (255.0f * scale);
-    rect.y0 = cy - hy;
     rect.x0 = cx - hx;
     rect.x1 = cx + hx;
+    rect.y0 = cy - hy;
     rect.y1 = cy + hy;
     DrawColoredFloatUvRectQuad(&rect, (grey << 24) | ((grey & 0xFF) << 16) | ((grey & 0xFF) << 8) | 0xFF, 1.0f);
 }
@@ -1381,7 +1381,7 @@ void SlideShotHud(ShotMeter *meter, s32 show) {
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 95.06% (fuzzy) 373 (objcmp) 373 (rawdiff)
+ * @note Match: 95.92% (fuzzy) 347 (objcmp) 347 (rawdiff)
  *
  * The Champion HUD, drawn every frame by the level states. Outside level
  * phases 8 and 10 it draws:
