@@ -4217,7 +4217,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x800151E8
  * @note Size: 0xA88
- * @note Match: 97.55% (fuzzy) 668 (objcmp) 668 (rawdiff)
+ * @note Match: 98.96% (fuzzy) 49 (objcmp) 49 (rawdiff)
  *
  * The slope slide of movement kinds 26 and 29, the same ground follow as
  * UpdateGroundSlideMovementState: advance and damp the velocity, find the
@@ -4238,7 +4238,6 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
     f32 step;
     Vec pos;
     GroundPlane *plane;
-    f32 damp;
     u8 kind;
     u8 *obj = (u8 *) arg1;
 
@@ -4248,8 +4247,8 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
     ScaleAddVec(&pos, &arg1->moveVelocity, step, &arg0->pos);
     step = step / arg1->scale;
     ScaleAddVec(&arg1->moveVelocity, &arg1->moveAccel, step, &arg1->moveVelocity);
-    damp = 0.1f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
-    ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, damp);
+    step = 0.1f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
+    ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, step);
 
     found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &pos);
     arg1->moveAccel.x = 0.0f;
@@ -4299,9 +4298,10 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
             /* Dead scratch - retail stores the projection but never reads it back. */
             Vec proj;
 
+            step = -9.81f * arg1->scale;
             pos.z = 0.0f;
             pos.x = 0.0f;
-            pos.y = -9.81f * arg1->scale;
+            pos.y = step;
             RejectVec(&arg1->moveAccel, &proj, &pos, &arg0->rot[1]);
         }
 
