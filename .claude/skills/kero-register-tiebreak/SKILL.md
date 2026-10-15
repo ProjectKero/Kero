@@ -388,6 +388,21 @@ reference `extern const <type> <name>;`.
   int-to-float bias constant from a `(f32)` cast - not fixable. Read all 8
   bytes before judging.
 
+**Pool order (.sdata2) differs from retail.** Compare the two objects'
+`.sdata2` word by word; when the values match but the order doesn't, pin
+the order with uncalled statics. The file compiles bottom-up, so a static
+at the very end is compiled first and creates its literals first. Within
+one function, float literals are created before an int-to-float
+conversion constant, so to get the conversion constant ahead of some
+literals, put those literals in a second static placed just above the
+first (WorldHub's PoolHubFirst/PoolHubSigns). To slot a literal between
+two functions' constants, place the static between those functions in the
+source (VsSetupWizard's PoolCursorY). A `static inline` does not work: it
+has to be emitted. Mark each `@note Match: not in retail (the linker strips
+it)`. Also check `.rodata`/`.data` the same way. A pool slot that matches
+but a load that picks the other slot can be a real bug (Shop's swapped
+-100/8400 start values), not scheduling: read the stores that follow.
+
 ## Structural
 
 - **16-byte-aligned local for a realigning prologue.** If the prologue is
