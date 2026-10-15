@@ -2016,7 +2016,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
 /**
  * @note Address: 0x8006EF64
  * @note Size: 0x170
- * @note Match: 94.13% (fuzzy) 14 (objcmp) 14 (rawdiff)
+ * @note Match: 94.22% (fuzzy) 12 (objcmp) 12 (rawdiff)
  *
  * The owner hook of the results screen's prompt popup (see
  * UpdateResultsPopupPhase), which takes over the popup's drawing (op 3): one
@@ -2030,7 +2030,6 @@ s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg) {
     case 2:
         return 0;
     case 3: {
-        s32 y;
         s32 i;
 
         BindTextTexture(g_resultsScreenContext->texCache[0].boundIndex);
@@ -2039,11 +2038,11 @@ s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg) {
         SetVtxAttr(0, 9, 1, 1, 3, 0);
         SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
         FlushChannelState();
-        for (y = i = 0; i < record->itemCount; y += 0x28, i++) {
+        for (i = 0; i < record->itemCount; i++) {
             if (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
-                DrawQuadOffsetY(&g_resultsRects[3], 3, y);
+                DrawQuadOffsetY(&g_resultsRects[3], 3, i * 0x28);
             } else {
-                DrawQuadOffsetY(&g_resultsRects[4], 3, y);
+                DrawQuadOffsetY(&g_resultsRects[4], 3, i * 0x28);
             }
         }
         SetFontAtlas(0);
