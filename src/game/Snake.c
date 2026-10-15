@@ -35,47 +35,12 @@
 #include "game/FastSqrt.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
-/* Makes a grass burst (ACTOR_CODE_GRASS_BURST) on the Snake `target`'s
- * extents, position and scale, carrying `value`, its 64 blades started in
- * random directions.
- * Retail has this body in both branches of TickPieceBurstWait. */
-static inline void SpawnGrassBurst(Actor *target, s32 value) {
-    Actor *burst = AllocActor(ACTOR_TYPE_CODED, (u32) target, -1);
-    GrassBurstExtraData *burstExtra;
-    BurstPiece *piece;
-    s32 i;
-
-    burst->extentMin = target->extentMin;
-    burst->extentMax = target->extentMax;
-    burst->pos = target->pos;
-    burst->scale = target->scale;
-    burst->drawKind = 12;
-    burst->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    burst->flags |= ACTOR_FLAG_DYNAMIC;
-    burst->param2 = g_actorTable[296]->param2;
-    InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_GRASS_BURST);
-    burstExtra = burst->extraData;
-    burstExtra->burst.value = value;
-    burstExtra->burst.timer = 3.0f;
-    piece = burstExtra->burst.pieces;
-    for (i = 0; i < BURST_PIECE_COUNT; i++, piece++) {
-        SinCosPoly(&piece->headingSin, &piece->headingCos, 6.2831855f * MTRandomFloat());
-        SinCosPoly(&piece->tumbleSin, &piece->tumbleCos, 6.2831855f * MTRandomFloat());
-        SinCosPoly(&piece->pitchSin, &piece->pitchCos, 0.5236f * MTRandomFloat() + 1.04f);
-        SinCosPoly(&piece->spinSin, &piece->spinCos, 2.0f * (MTRandomFloat() - 0.5f));
-        piece->pos.x = 0.5f * piece->headingCos;
-        piece->pos.y = 0.0f;
-        piece->pos.z = 0.5f * piece->headingSin;
-        piece->length = 0.05f * MTRandomFloat() + 0.05f;
-        piece->width = 0.01f * MTRandomFloat() + 0.01f;
-        piece->speed = 3.0f * MTRandomFloat() + 3.0f;
-    }
-}
+static void SpawnGrassBurst(Actor *target, s32 value);
 
 /**
  * @note Address: 0x8004C2B4
  * @note Size: 0x140
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Calls InitCtxSubtypeAndAllocExtraData(arg1, ACTOR_CODE_SNAKE), then
  * initializes arg1's own +0x74 substruct: clears +0x1C, caches
@@ -171,7 +136,7 @@ void SetSnakeLaunch(Actor *actor, f32 a, f32 b) {
 /**
  * @note Address: 0x8004BEE4
  * @note Size: 0x398
- * @note Match: 97.69% (fuzzy) 111 (objcmp) 111 (rawdiff)
+ * @note Match: 97.69% (fuzzy) 101 (objcmp) 101 (rawdiff)
  *
  * The Snake (sub-state 17) pops up out of the terrain, throwing up a grass
  * burst (ACTOR_CODE_GRASS_BURST):
@@ -252,7 +217,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
 /**
  * @note Address: 0x8004B898
  * @note Size: 0x64C
- * @note Match: 97.03% (fuzzy) 107 (objcmp) 107 (rawdiff)
+ * @note Match: 97.03% (fuzzy) 88 (objcmp) 88 (rawdiff)
  *
  * Sub-state 12 of ACTOR_CODE_SNAKE, waiting for the level to be clear of its
  * player (otherwise back to sub-state 0): counts the state's timer down by
@@ -358,7 +323,7 @@ static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 98.01% (fuzzy) 236 (objcmp) 236 (rawdiff)
+ * @note Match: 98.01% (fuzzy) 229 (objcmp) 229 (rawdiff)
  *
  * Tick callback of the snake (actor code 0xC): it bites a frog that comes
  * near (sounds 0x170/0x171), holds it at its mouth while the player shakes the
@@ -692,6 +657,46 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
     return 0;
 }
 
+/* Makes a grass burst (ACTOR_CODE_GRASS_BURST) on the Snake `target`'s
+ * extents, position and scale, carrying `value`, its 64 blades started in
+ * random directions.
+ * Retail has this body in both branches of TickPieceBurstWait. A plain
+ * static defined here, as retail's pool shows: MWCC compiles it between
+ * HitSnake and TickSnake (deferred functions go in reverse), pooling its
+ * constants there, and inlines it; the linker strips the unused copy. */
+static void SpawnGrassBurst(Actor *target, s32 value) {
+    Actor *burst = AllocActor(ACTOR_TYPE_CODED, (u32) target, -1);
+    GrassBurstExtraData *burstExtra;
+    BurstPiece *piece;
+    s32 i;
+
+    burst->extentMin = target->extentMin;
+    burst->extentMax = target->extentMax;
+    burst->pos = target->pos;
+    burst->scale = target->scale;
+    burst->drawKind = 12;
+    burst->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    burst->flags |= ACTOR_FLAG_DYNAMIC;
+    burst->param2 = g_actorTable[296]->param2;
+    InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_GRASS_BURST);
+    burstExtra = burst->extraData;
+    burstExtra->burst.value = value;
+    burstExtra->burst.timer = 3.0f;
+    piece = burstExtra->burst.pieces;
+    for (i = 0; i < BURST_PIECE_COUNT; i++, piece++) {
+        SinCosPoly(&piece->headingSin, &piece->headingCos, 6.2831855f * MTRandomFloat());
+        SinCosPoly(&piece->tumbleSin, &piece->tumbleCos, 6.2831855f * MTRandomFloat());
+        SinCosPoly(&piece->pitchSin, &piece->pitchCos, 0.5236f * MTRandomFloat() + 1.04f);
+        SinCosPoly(&piece->spinSin, &piece->spinCos, 2.0f * (MTRandomFloat() - 0.5f));
+        piece->pos.x = 0.5f * piece->headingCos;
+        piece->pos.y = 0.0f;
+        piece->pos.z = 0.5f * piece->headingSin;
+        piece->length = 0.05f * MTRandomFloat() + 0.05f;
+        piece->width = 0.01f * MTRandomFloat() + 0.01f;
+        piece->speed = 3.0f * MTRandomFloat() + 3.0f;
+    }
+}
+
 /**
  * @note Address: 0x8004AD78
  * @note Size: 0x44
@@ -722,7 +727,7 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8004A870
  * @note Size: 0x48C
- * @note Match: 98.51% (fuzzy) 278 (objcmp) 278 (rawdiff)
+ * @note Match: 98.48% (fuzzy) 278 (objcmp) 278 (rawdiff)
  *
  * Per-frame update of a grass burst: 64 blades thrown up from the ground as
  * the Snake pops out of it (the burst takes the Snake's extents, and each
@@ -746,9 +751,9 @@ s32 TickGrassBurst(Scene *scene, Actor *actor) {
     f32 cosine;
     f32 sine;
     f32 dt = scene->frameDt;
+    f32 bend = -5.0f * dt;
     f32 bendSteep = -1.5f * dt;
     f32 slow = 0.7f * dt;
-    f32 bend = -5.0f * dt;
     BurstPiece *piece = burst->pieces;
     s32 i;
 
