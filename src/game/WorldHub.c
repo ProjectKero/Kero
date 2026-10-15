@@ -326,7 +326,7 @@ void UpdateIdleModelActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 /**
  * @note Address: 0x80047010
  * @note Size: 0x688
- * @note Match: 99.72% (fuzzy) 27 (objcmp) 27 (rawdiff)
+ * @note Match: 99.72% (fuzzy) 18 (objcmp) 18 (rawdiff)
  *
  * GAME_STATE_WORLD_HUB (3)'s init. Allocates and zeroes the WorldHubState,
  * resets the scene and font atlases, preloads the state's asset table
@@ -578,7 +578,7 @@ void ExitWorldHubState(void) {
 /**
  * @note Address: 0x80046A8C
  * @note Size: 0x4B0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * GAME_STATE_WORLD_HUB (3)'s per-frame update. Advances pulsePhase, then
  * once per elapsed frame refreshes the 4 pads and either runs the current
@@ -759,7 +759,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
  * (SetHubCharacterPose pose 1, phase 4) for 10-15 seconds; phase 4 then closes
  * it (phase 5). Phases 1 and 5 wait until the player is back in pose 0
  * playing animation 0, then re-arm a 7.5-22.5 second wait.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
+ * @note Match: 100%
  */
 void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *player, SceneView *view, PadSlot *pad,
                                        f32 dt) {
@@ -867,7 +867,7 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
  * ends both characters' idle poses.
  *
  * NonMatching: register numbering only (the posed timer's pose record).
- * @note Match: 99.90% (fuzzy) 10 (objcmp) 10 (rawdiff)
+ * @note Match: 99.90% (fuzzy) 4 (objcmp) 4 (rawdiff)
  */
 s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
@@ -1211,7 +1211,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
 /**
  * @note Address: 0x80045E18
  * @note Size: 0x138
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * GAME_STATE_WORLD_HUB (3)'s substep-4 handler (phase 4) -
  * was fn_80045E18. THE REAL TRANSITION-OUT STEP for this screen's own
@@ -1368,7 +1368,7 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
  * the blend back to 0, then returns phase 0.
  *
  * Past half-way, the texture binding field0x4C fades in.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 15 (rawdiff)
+ * @note Match: 100%
  */
 s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
     SceneView *view = &g_scene->views[0];
@@ -1487,7 +1487,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
  * (sin a, 0, cos a) for an angle between the two worlds'
  * g_worldHubCarouselAngles, taking the short way between the last world
  * (4) and the first (slot 5 repeats world 0 a full turn on).
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  */
 void RotateWorldCarousel(s32 from, s32 to, f32 blend) {
     Actor *planet = g_actorTable[2];
@@ -1536,7 +1536,7 @@ void RotateWorldCarousel(s32 from, s32 to, f32 blend) {
  * up/down move the cursor, wrapping; left/right start turning to the
  * next/previous world (wrapping over five), which also refreshes the
  * widget. Moves play 0x177.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
+ * @note Match: 100%
  */
 s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
     WorldHubWorld *world;
@@ -1832,7 +1832,7 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8004484C
  * @note Size: 0x328
- * @note Match: 99.90% (fuzzy) 8 (objcmp) 8 (rawdiff)
+ * @note Match: 99.90% (fuzzy) 2 (objcmp) 2 (rawdiff)
  *
  * Draws the displayed world's course list (switching to the target world
  * halfway through a carousel turn), slid in from the right as the planet
@@ -1911,7 +1911,7 @@ void DrawWorldHubCourseList(WorldHubState *state) {
 /**
  * @note Address: 0x8004443C
  * @note Size: 0x410
- * @note Match: 99.25% (fuzzy) 42 (objcmp) 42 (rawdiff)
+ * @note Match: 99.25% (fuzzy) 36 (objcmp) 36 (rawdiff)
  *
  * Draws the world hub's 3D scene through scene view 1, lit by scene light
  * 3 instead of light 0: the displayed planet (and the one the carousel is
@@ -2019,7 +2019,7 @@ static inline SceneView *ActivateSceneViewSlot1(Scene *scene) {
 /**
  * @note Address: 0x80043F9C
  * @note Size: 0x4A0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 24 (rawdiff)
+ * @note Match: 100%
  *
  * Sets up the world hub's 3D scene: scene view 1 as a 512x512 camera
  * looking at the carousel, a camera light, the five planets spaced 72
@@ -2341,4 +2341,39 @@ static Actor *FindPointedModel(Actor *player) {
         }
     }
     return NULL;
+}
+
+/**
+ * @note Match: not in retail (the linker strips it)
+ *
+ * Never called. Compiled second (the file compiles bottom-up), after
+ * PoolHubFirst: creates the 0.0f and -1.0f pool entries next, ahead of
+ * FindPointedModel's 0.8660254f, the order retail's .sdata2 shows. An
+ * artificial placement with no confirmed basis in retail source.
+ */
+static f32 PoolHubSigns(s32 n) {
+    if (n == 0) {
+        return 0.0f;
+    }
+    return -1.0f;
+}
+
+/**
+ * @note Match: not in retail (the linker strips it)
+ *
+ * Never called. The last function in the file, so compiled first: creates
+ * the unit's first pool entries in retail's .sdata2 order: FindPointedModel's
+ * 1.5f, then 1.0f and the int-to-float conversion constant. The
+ * conversion constant comes after a function's float literals, so 0.0f and
+ * -1.0f go in PoolHubSigns. An artificial placement with no confirmed
+ * basis in retail source.
+ */
+static f32 PoolHubFirst(s32 n) {
+    if (n == 0) {
+        return 1.5f;
+    }
+    if (n == 1) {
+        return 1.0f;
+    }
+    return (f32) n;
 }
