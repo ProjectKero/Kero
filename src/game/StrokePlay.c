@@ -1073,7 +1073,7 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 97.92% (fuzzy) 349 (objcmp) 349 (rawdiff)
+ * @note Match: 98.86% (fuzzy) 178 (objcmp) 178 (rawdiff)
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -1087,10 +1087,9 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
  * Afterwards, while the active player's pad is live, the pad stick steers
  * the frog.
  *
- * NonMatching: register numbering only. The instruction stream is
- * identical to retail's (it saves the same r19 to r31), but retail keeps the
- * scene in r31, the pad in r30 and the context in r29, and numbers the
- * texture loop's pointers from r19 up; declaration order does not move them.
+ * NonMatching: register numbering, in the turn-reset player loop and the
+ * texture/shot setup block. Retail keeps the scene in r31 although it only
+ * reads it once; the local at the SteerActorWithStick call reproduces that.
  */
 s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
@@ -1107,8 +1106,8 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             level->snapshots = NULL;
         }
         if (lv->finishedCount == lv->playerCount) {
-            g_nextGameStateIndex = GAME_STATE_SCORECARD;
             g_gameStateFlags |= 0x1000;
+            g_nextGameStateIndex = GAME_STATE_SCORECARD;
             return -1;
         }
 
@@ -1198,6 +1197,9 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         {
+            s32 j;
+            ShapeRecord *shape;
+            ShapePrimitive *prim;
             PlayerState *rec = &lv->playerStates[lv->activePlayer];
             Actor *anim;
             Actor *child1;
@@ -1212,9 +1214,8 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             slot = level->field803;
             if (g_actorTable[6] != NULL) {
-                ShapeRecord *shape = g_scene->shapeTable->entries[g_actorTable[6]->shapeIndex].shape;
-                ShapePrimitive *prim = &shape->firstPrimitive;
-                s32 j;
+                shape = g_scene->shapeTable->entries[g_actorTable[6]->shapeIndex].shape;
+                prim = &shape->firstPrimitive;
 
                 if (slot > 7) {
                     slot = 7;
@@ -1340,7 +1341,9 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         } else {
             magX = magY = 0;
         }
-        SteerActorWithStick(lv->playerStates[lv->activePlayer].parts[0], magX, magY, g_scene->activeView);
+        /* Retail reloads g_scene here; reading the local instead is an
+         * artificial perturbation that gives retail's register numbering. */
+        SteerActorWithStick(lv->playerStates[lv->activePlayer].parts[0], magX, magY, scene->activeView);
     }
     return -1;
 }
