@@ -253,7 +253,7 @@ f32 CalcProjectileRange(f32 speed, f32 angle, f32 divisor) {
 /**
  * @note Address: 0x80041610
  * @note Size: 0x388
- * @note Match: 99.25% (fuzzy) 120 (objcmp) 120 (rawdiff)
+ * @note Match: 99.71% (fuzzy) 11 (objcmp) 11 (rawdiff)
  *
  * The arc starts at the sweep's origin with the heading tipped up by `angle`
  * (about the horizontal axis across it) at `speed`. Each step moves it by
@@ -265,8 +265,7 @@ f32 CalcProjectileRange(f32 speed, f32 angle, f32 divisor) {
  * step's start. A step below the world's floor ends it with a negative
  * count.
  *
- * NonMatching: float register numbering (the sideways acceleration and the
- * fall limit sit one register apart) and the hit count's register.
+ * NonMatching: the hit count and its index swap r29 and r30.
  */
 s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
     Vec vel;
@@ -316,7 +315,9 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
     sweep->touchedNodes = NULL;
     step = 0;
     zero = 0.0f;
-    sweep->pathCount = sweep->landed = sweep->contactCount = 0;
+    sweep->contactCount = 0;
+    sweep->landed = 0;
+    sweep->pathCount = 0;
     while (TRUE) {
         if (sweep->path != NULL) {
             Vec *slot;
