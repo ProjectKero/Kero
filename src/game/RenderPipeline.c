@@ -108,7 +108,6 @@ u8 g_tevAlphaPresets[27][4] = {
 u8 g_tevColorInputRemap[8] = {0x0A, 0x00, 0x08, 0x02, 0x0A, 0x04, 0x00, 0x00};
 u8 g_tevAlphaInputRemap[8] = {0x05, 0x00, 0x04, 0x01, 0x05, 0x02, 0x00, 0x00};
 
-extern u8 g_pendingUnblack; /* sign never observable: only ever set to 1 (RenderEngine_init), cleared to 0, and compared != 0 - u8/s8 are codegen-identical here, u8 kept */
 
 /* real global, size 0x1420 - shared render/message-channel state blob. Layout confirmed by
  * this function's own disasm:
@@ -606,7 +605,7 @@ s32 ResetRenderState(void) {
     RenderState *rs = &g_renderState;
     s32 i;
 
-    if ((s8) sSkipFrameCopy != 0) {
+    if ((s8) g_skipFrameCopy != 0) {
         GXSetDrawSync(0xFEEB);
         GXClearGPMetric();
     }
@@ -693,7 +692,7 @@ s32 ResetRenderState(void) {
 void FinishFrameCopy(void) {
     BoxDims* box;
 
-    if ((s8) sSkipFrameCopy != 0) {
+    if ((s8) g_skipFrameCopy != 0) {
         return;
     }
 

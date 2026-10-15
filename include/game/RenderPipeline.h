@@ -67,6 +67,6 @@ void RenderEngine_init(void);
 
 /* Set at boot so the first frame copy is skipped; read and cleared by
  * FinishFrameCopy and ResetRenderState. Defined outside this unit. */
-extern u8 sSkipFrameCopy;
+extern u8 g_skipFrameCopy;
 
 #endif
