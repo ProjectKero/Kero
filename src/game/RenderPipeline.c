@@ -104,52 +104,16 @@ u8 g_tevAlphaPresets[27][4] = {
     {0x07, 0x04, 0x00, 0x01},
     {0x00, 0x04, 0x01, 0x07},
 };
-/* The TEV color/alpha input each `param & 0xF` really selects. */
+/* The TEV color/alpha input each `param & 0xF` selects. */
 u8 g_tevColorInputRemap[8] = {0x0A, 0x00, 0x08, 0x02, 0x0A, 0x04, 0x00, 0x00};
 u8 g_tevAlphaInputRemap[8] = {0x05, 0x00, 0x04, 0x01, 0x05, 0x02, 0x00, 0x00};
 
-
-/* real global, size 0x1420 - shared render/message-channel state blob. Layout confirmed by
- * this function's own disasm:
- *   0x140  void*  gpFifoBuffer          (Z_Malloc'd, 0x40000 bytes)
- *   0x144  s32    gxFifoObj             (GXInit's return value)
- *   0x148  GXRenderModeObj          (real render-mode data, adjusted
- *                                        for overscan - 0x3C bytes)
- *   0x184  onward                       RenderState (include/game/
- *                                        RenderPipelineState.h) - xfbList/
- *                                        curXfb/xfbCount/xfbIndex/
- *                                        wideScreen/viewport fields/
- *                                        dirtyChannelMask, all confirmed
- *                                        via this function's own disasm
- *                                        and reconciled against that
- *                                        struct's other confirming files
- *                                        (RenderPipelineState's
- *                                        SwapFrameBuffer in
- *                                        particular - this function's
- *                                        own earlier-pass names
- *                                        "activeFramebuffer"/
- *                                        "framebuffersReady" for the
- *                                        same 2 fields are stale, kept
- *                                        only in history/commit logs).
- * The 0x140-0x184 span (GP FIFO / GXInit / render-mode data) stays a raw
- * offset cast - genuinely separate GX-init-only data, never touched by
- * RenderState's other confirming files, so not part of that struct. */
-
-/* render-mode data objects: same real globals GXInit.c's __GXInitGX selects
- * between (see its own comment for how the names/addresses were confirmed).
- * Declared in GXFrameBuf.h. */
 
 extern s8 g_videoInitialized;
 extern u8 g_pendingUnblack;
 
 
-/* Both viewport-rect copies below are raw 32-bit word copies (6 contiguous
- * f32 fields = 24 bytes), not per-field f32 assignments and not a real
- * memcpy() call - confirmed against retail, which moves each field with
- * plain lwz/stw (integer load/store) rather than lfs/stfs (a genuine
- * per-field float assignment) or a `bl memcpy` (the compiler
- * config doesn't inline a 24-byte memcpy - it just calls the real libc
- * function, which retail's disasm does not do here). */
+/* The viewport rect (6 f32 fields) is copied as six raw 32-bit words. */
 typedef struct ViewportWords {
     u32 w[6];
 } ViewportWords;
@@ -377,8 +341,7 @@ static inline s32 RemapAlphaSel(u32 param, s32 stageIndex) {
 }
 
 /* Frees every allocated XFB and resets the XFB cycle. Inlined into
- * RenderEngine_init (its own `rs` local is what retail's register use
- * shows there). */
+ * RenderEngine_init, with its own `rs` local. */
 static inline void FreeFrameBuffers(void) {
     RenderState *rs = &g_renderState;
     s32 i;
@@ -398,29 +361,25 @@ static inline void FreeFrameBuffers(void) {
  * @note Size: 0x544
  * @note Match: 99.30% (fuzzy) 7 (objcmp) 7 (rawdiff)
  *
- * One-shot GX/VI video init (name and file from its own OSPanic string,
- * "render.c"/"RenderEngine_init: invalid TV format"), guarded by
- * g_videoInitialized. Allocates the GP FIFO, picks the SDK render mode for
+ * One-shot GX/VI video init, guarded by g_videoInitialized. Allocates the GP FIFO, picks the SDK render mode for
  * the TV format (PAL/EURGB60 use a copy of GXPal528IntDf cut to a 480-line
  * EFB), adjusts it for overscan, reallocates two XFBs, sets up the
  * viewport, scissor and display copy, shows the first frame, and resets
  * the TEV-stage/texgen caches and copy-clear state.
  *
- * Two retail quirks kept as-is: an unknown TV format only panics and then
- * falls through with srcMode unset, and GXSetDispCopyDst's height is an
- * uninitialized local (retail passes a never-written callee-saved
- * register; the SDK demo pattern would set it from GXSetDispCopyYScale).
- * `rm` and `mode` both point at g_renderState.renderMode: retail forms the
- * address once from the global (overscan adjust, the final viTVmode test)
- * and once from `rs` (VIConfigure).
+ * Two quirks: an unknown TV format only panics and then falls through
+ * with srcMode unset, and GXSetDispCopyDst's height is an uninitialized
+ * local. `rm` and `mode` both point at g_renderState.renderMode: one is
+ * formed from the global (overscan adjust, the final viTVmode test) and
+ * one from `rs` (VIConfigure).
  *
  * NonMatching: in the XFB allocation loop retail sets up the xfbList
  * pointer after `mode`'s address and swaps its register with the loop
  * counter's (r25/r27).
  */
-/* xfbHeight is read uninitialised below, as in retail. With deferred
- * codegen MWCC checks every function at the end of the file, so this pragma
- * covers the whole file and is never reset; RenderEngine_init is the only
+/* RenderEngine_init reads xfbHeight uninitialised. With deferred codegen
+ * MWCC checks every function at the end of the file, so this pragma covers
+ * the whole file and is never reset; RenderEngine_init is the only
  * function in it with an uninitialised read. */
 #pragma warn_uninitializedvar off
 /**
@@ -490,7 +449,7 @@ void RenderEngine_init(void) {
     GXSetScissor(0, 0, rs->renderMode.fbWidth, rs->renderMode.efbHeight);
     GXGetYScaleFactor(rs->renderMode.efbHeight, rs->renderMode.xfbHeight);
     GXSetDispCopySrc(0, 0, rs->renderMode.fbWidth, rs->renderMode.efbHeight);
-    /* xfbHeight is uninitialised, as in retail (see above); FinishFrameCopy's
+    /* xfbHeight is uninitialised (see above); FinishFrameCopy's
      * GXSetDispCopyYScale sets the real copy height every frame. */
     GXSetDispCopyDst(rs->renderMode.fbWidth, xfbHeight);
     GXSetCopyFilter(rs->renderMode.aa, rs->renderMode.sample_pattern, GX_TRUE, rs->renderMode.vfilter);
@@ -576,8 +535,7 @@ void GetViewportRect(ViewportRect *dst) {
  * Updates g_renderState's clearMode/clearColor/clearZValue fields
  * (clearMode gets bit 0x80 OR'd in) if any of the 3 computed values
  * differ from what's already cached - `clearZValue` is `16777215.0f * depth`
- * truncated to u32. MainLoop's argument evaluation order shows the color
- * comes before the depth.
+ * truncated to u32.
  */
 void SetCopyClearParams(u32 clearMode, s32 color, f32 depth) {
     u32 scaled = (u32) (16777215.0f * depth);
@@ -730,11 +688,9 @@ void FinishFrameCopy(void) {
  * @note Size: 0xE8
  * @note Match: 100%
  *
- * Pure render-state setup (lighting channels, blend/Z render options, and
- * the orthographic projection matrix for the message box's viewport)
- * called right before the real per-line drawing (DrawTextLine) in
- * main.c - issues zero GX draw calls itself (no GXBegin/End, no vertex
- * writes).
+ * Render-state setup (lighting channels, blend/Z render options, and the
+ * orthographic projection matrix for the message box's viewport), called
+ * right before DrawTextLine in main.c. Issues no GX draw calls itself.
  */
 void SetTextRenderState(void) {
     AlignedMtx44 box;
@@ -768,7 +724,7 @@ void RestoreRenderState(void) {
  * @note Match: 100%
  *
  * A generic frame-buffer swap + vsync wait, not message-box specific.
- * Called once per real frame from MainLoop/RunBootSequence, cycling
+ * Called once per frame from MainLoop/RunBootSequence, cycling
  * xfbList[]/xfbCount/xfbIndex/curXfb (see their own struct comments).
  */
 void SwapFrameBuffer(void) {
@@ -804,11 +760,10 @@ void SwapFrameBuffer(void) {
  * Always returns 0.
  *
  * The empty cases (0x15, 0x80-0x87, 0x98, 0xA1, 0xA2) are the ones
- * GetRenderOption accepts too; they shape retail's compare tree.
+ * GetRenderOption also accepts.
  */
 s32 SetRenderOption(RenderOptionCode code, u32 value) {
-    /* Materialized once and kept live across every case, as retail does;
-     * re-deriving `&g_renderState` per access re-emits lis/addi per case. */
+    /* Formed once and kept live across every case. */
     RenderState *rs = &g_renderState;
     s32 colorAlphaChanged; /* RENDER_OPTION_COLOR_ALPHA_UPDATE's old^new changed-bits mask */
     s32 tevColorIndex;     /* RENDER_OPTION_TEV_COLOR0..3's (arg0 - 0x104) */
@@ -1206,9 +1161,6 @@ BOOL GetRenderOption(RenderOptionCode code, s32 *value) {
     return TRUE;
 }
 
-/* real body at 0x80132290 - see SetChannelMtx: `colorPtr` is
- * actually a full Mtx44, not a color. Declared in SetChannelMtx. */
-
 /**
  * @note Address: 0x8013338C
  * @note Size: 0x80
@@ -1238,13 +1190,10 @@ void SetWindingFlipped(s32 flipped) {
  * @note Size: 0x70
  * @note Match: 100%
  *
- * Sets one TevSwapModeRecord (`g_renderState+0x1150`, stride 4 - see
- * game/RenderPipeline.c's own TevSwapModeRecord, consumed there by a real
- * `GXSetTevSwapModeTable(i, p->red, p->green, p->blue, p->alpha)` flush loop
- * over 4 slots), matches GXSetTevSwapModeTable(index, red, green, blue,
- * alpha)'s own argument shape exactly, dirtying pendingRenderFlags bit
- * `0x4000000 << index` (one of the 4 bits in the documented 0x3C000000 range)
- * only when a field actually changes. Called from thp/THPDraw.c.
+ * Sets one TevSwapModeRecord (`g_renderState+0x1150`, stride 4), the cached
+ * GXSetTevSwapModeTable(index, red, green, blue, alpha), dirtying
+ * pendingRenderFlags bit `0x4000000 << index` (one of the 4 bits in the
+ * 0x3C000000 range) only when a field changes. Called from thp/THPDraw.c.
  */
 void SetTevSwapModeTable(s32 index, s32 red, s32 green, s32 blue, s32 alpha) {
     TevSwapModeRecord *p = &g_renderState.tevSwapTables[index];
@@ -1263,29 +1212,18 @@ void SetTevSwapModeTable(s32 index, s32 red, s32 green, s32 blue, s32 alpha) {
  * @note Size: 0x1F0
  * @note Match: 100%
  *
- * A canned "TEV color-stage preset" installer, called from
- * game/sweep's still-unclaimed SetSlotOption (0x801328AC, its own
- * caller-computed `stage` pointer already includes the stage-index
- * offset - see that function's own disasm, `r31 = &g_renderState`,
- * `r3 = r31 + (stageIndex<<6) + 0x6F4`, matching
- * game/RenderPipeline.c's own TevStageRecord array shape exactly).
- * Unlike every SetTev* setter in TevStageSetters, writes
- * unconditionally (no old-value check) and does NOT touch `unk6E4`/
- * the record's own `dirty` field itself - confirmed via disasm that
- * SetSlotOption's caller does that uniformly after every case,
- * for every preset it installs.
+ * A TEV color-stage preset installer, called from SetSlotOption with
+ * `stage` already pointing at the stageIndex'th TevStageRecord. Unlike the
+ * SetTev* setters, it writes unconditionally and does not touch `unk6E4`
+ * or the record's `dirty` field; SetSlotOption does that after every case.
  *
- * `presetId` indexes a 4-byte `g_tevColorPresets` table entry copied into
- * colorInA-D; at `stageIndex == 0` each raw table byte is remapped 0->0xA
- * (GX_CC_RASC)/1->0xB (GX_CC_RASA) instead of copied directly - real
- * behavior, not guessed. `presetId` also drives a small colorBias/colorScale
- * table (matching SetTevColorOp's own bias/scale param shape) and forces
- * colorClamp=1/ colorOutReg=0/texCoord=texMap=channel=0xFF, then sets
- * channel=4 instead if any of the 4 resolved colorIn fields is
- * GX_CC_RASC/RASA - i.e. this preset also picks which rasterized color
- * channel (if any) the stage reads from. Table contents (`g_tevColorPresets`)
- * are not decoded.
- * Not yet independently byte-diffed against retail.
+ * `presetId` indexes a 4-byte `g_tevColorPresets` entry copied into
+ * colorInA-D; at `stageIndex == 0` each byte is remapped 0->0xA
+ * (GX_CC_RASC)/1->0xB (GX_CC_RASA). `presetId` also drives a small
+ * colorBias/colorScale table and forces colorClamp=1/colorOutReg=0/
+ * texCoord=texMap=channel=0xFF, then sets channel=4 if any resolved colorIn
+ * field is GX_CC_RASC/RASA, so the preset also picks which rasterized color
+ * channel (if any) the stage reads. Table contents are not decoded.
  */
 void ApplyTevColorPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
     u8 *entry = g_tevColorPresets[presetId];
@@ -1380,17 +1318,14 @@ void ApplyTevColorPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
  * @note Size: 0x114
  * @note Match: 100%
  *
- * The alpha-stage sibling of ApplyTevColorPreset immediately above it in
- * retail (called from the same SetSlotOption, right after the color-preset
- * call, same `stage`/`presetId`/`stageIndex` args) - writes alphaInA-D from
- * `g_tevAlphaPresets`'s own 4-byte table entry, alphaOp/alphaBias/alphaScale
- * (same presetId-driven table as the color preset's own
- * colorBias/colorScale), forces alphaClamp=1/ alphaOutReg=0. At `stageIndex
- * == 0`, any table byte that's exactly 0 is substituted with 5 instead of
- * copied raw - real behavior, not guessed. Does not touch
- * texCoord/texMap/channel (those are the color preset's job). Same "no dirty
- * bits, no old-value check" shape as ApplyTevColorPreset; table contents (`g_tevAlphaPresets`)
- * are not decoded. Not yet independently byte-diffed against retail.
+ * The alpha-stage sibling of ApplyTevColorPreset, called from SetSlotOption
+ * with the same `stage`/`presetId`/`stageIndex` args. Writes alphaInA-D from
+ * a 4-byte `g_tevAlphaPresets` entry, alphaOp/alphaBias/alphaScale from the
+ * same presetId-driven table as the color preset's colorBias/colorScale, and
+ * forces alphaClamp=1/alphaOutReg=0. At `stageIndex == 0` a table byte of 0
+ * becomes 5. Does not touch texCoord/texMap/channel. Like
+ * ApplyTevColorPreset it sets no dirty bits and does no old-value check.
+ * Table contents are not decoded.
  */
 void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
     u8 *entry = g_tevAlphaPresets[presetId];
@@ -1454,44 +1389,26 @@ void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
  * @note Size: 0x76C
  * @note Match: 99.40% (fuzzy) 45 (objcmp) 45 (rawdiff)
  *
- * A generic "configure one TEV stage's slot option" dispatcher - `code`
- * (0-0x1E, dispatched via a real compiler-emitted jump table, confirmed
- * via disasm not an if-chain) selects which sub-field(s) of the
- * `stageIndex`th TevStageRecord to update from `param`; most `code`
- * values (7-10, 12-25) are real no-ops in retail. Every implemented case
- * follows the same dirty-check shape as TevStageSetters's own
- * setters (skip the write entirely if the value's already current) and,
- * when it does write, ORs tevStageDirtyMask's own `1<<stageIndex` bit afterward -
- * confirmed via disasm this is done by THIS function uniformly per case,
- * not by TevStagePresets's two preset installers it calls (cases
- * 1/4 call those directly, passing `param` through as `presetId`).
+ * Configures one TEV stage's slot option: `code` (0-0x1E, a jump table)
+ * selects which sub-field(s) of the `stageIndex`th TevStageRecord to update
+ * from `param`; codes 7-10 and 12-25 are no-ops. Each implemented case
+ * skips the write if the value is already current and otherwise ORs
+ * tevStageDirtyMask's `1<<stageIndex` bit afterward. Cases 1/4 call the two
+ * preset installers, passing `param` as `presetId`.
  *
- * Cases 1/4 also stash `param` itself into `terminator`/`pad0A`
- * respectively - a real, confirmed (not guessed) secondary use of those
- * two fields as a "last installed color/alpha presetId" scratch slot,
- * independent of `terminator`'s other documented role (stage-active
- * flag, see game/RenderPipeline.c) and `pad0A`'s (always forced to 0 by
- * SetTevAlphaOp specifically - a different call path touching the same
- * byte for a different reason). Cases 2/3/0x1A and 5/6/0x1B later read
- * that stashed value back to remap already-installed colorIn/alphaIn
- * fields matching one specific encoded category (colorIn: masked-to-
- * 8/0/2 i.e. TEXC-TEXA/CPREV-APREV/C0-A0; alphaIn: exactly 4/0/1)
- * through a small `g_tevColorInputRemap`/`g_tevAlphaInputRemap`-indexed correction
- * table - retail duplicates the whole remap loop 3x (once per category)
- * rather than parameterizing it, so this does too, to keep the source
- * shape close to what -O4 actually emitted.
+ * Cases 1/4 also stash `param` in `terminator`/`pad0A` as the last
+ * installed color/alpha presetId. Cases 2/3/0x1A and 5/6/0x1B read it back
+ * to remap already-installed colorIn/alphaIn fields of one category
+ * (colorIn: masked-to-8/0/2 i.e. TEXC-TEXA/CPREV-APREV/C0-A0; alphaIn:
+ * exactly 4/0/1) through `g_tevColorInputRemap`/`g_tevAlphaInputRemap`.
+ * The remap loop is written out once per category.
  *
- * Case bodies are in retail's jump-table order (1,2,3,4,5,6,0x1A,0x1B,
- * 0x1C,0xB,0x1D,0x1E), since MWCC emits them in source order. `param` is
- * u32 (every compare is unsigned); case 0xB masks it with 0xFFFF rather
- * than casting, to keep that compare unsigned. The alpha cases compare
- * `(s32) entry[k]`, which gives retail's signed compare without an extsb.
- * The remap loops' `for (i = rascMask = 0; ...)` start hides the start
- * value from the unroller, which gives retail's counted ctr loop instead
- * of a 2x unroll.
+ * Case bodies are in jump-table order (1,2,3,4,5,6,0x1A,0x1B,0x1C,0xB,
+ * 0x1D,0x1E). `param` is u32; case 0xB masks it with 0xFFFF. The alpha
+ * cases compare `(s32) entry[k]`. The remap loops start with
+ * `for (i = rascMask = 0; ...)`, which gives a counted ctr loop.
  *
- * The alpha cases get their remap value from the RemapAlphaSel inline,
- * which schedules the stageIndex test after the table loads as retail does.
+ * The alpha cases get their remap value from the RemapAlphaSel inline.
  *
  * NonMatching: register allocation only. In the color loop cases
  * `param & 0xF` and `i` have swapped registers, and so do `rascMask` and
@@ -1719,8 +1636,8 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
  * @note Match: 100%
  *
  * Sets one TevStageRecord's `colorOp/colorBias/colorScale/
- * colorClamp/colorOutReg` fields (matches the real
- * GXSetTevColorOp(stage, op, bias, scale, clamp, outReg) API shape exactly),
+ * colorClamp/colorOutReg` fields (mirrors
+ * GXSetTevColorOp(stage, op, bias, scale, clamp, outReg)),
  * always forcing `terminator` to 0 as part of the write - i.e. this call is
  * what marks a TEV stage "active" in the flush loop's own terminator scan.
  * Dirties tevStageDirtyMask bit `1<<stage` plus the record's own `dirty` bit 1.
@@ -1746,8 +1663,8 @@ void SetTevColorOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg
  * @note Size: 0x78
  * @note Match: 100%
  *
- * Sets one TevStageRecord's `colorInA/B/C/D` fields (matches the real
- * GXSetTevColorIn(stage, a, b, c, d) API shape exactly), dirtying
+ * Sets one TevStageRecord's `colorInA/B/C/D` fields (mirrors
+ * GXSetTevColorIn(stage, a, b, c, d)), dirtying
  * tevStageDirtyMask bit `1<<stage` plus the record's own
  * `dirty` bit 2 only when a field actually changes.
  */
@@ -1771,10 +1688,9 @@ void SetTevColorIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
  * @note Match: 100%
  *
  * Sets one TevStageRecord's `alphaOp/alphaBias/alphaScale/
- * alphaClamp/alphaOutReg` fields (matches the real
- * GXSetTevAlphaOp(stage, op, bias, scale, clamp, outReg) API shape exactly),
- * always forcing `pad0A` to 0 as part of the write (not pure padding: it's
- * read as a real "needs init" check here and explicitly cleared).
+ * alphaClamp/alphaOutReg` fields (mirrors
+ * GXSetTevAlphaOp(stage, op, bias, scale, clamp, outReg)),
+ * always forcing `pad0A` to 0 as part of the write.
  * Dirties tevStageDirtyMask bit `1<<stage` plus the record's
  * own `dirty` bit 4.
  */
@@ -1799,8 +1715,8 @@ void SetTevAlphaOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg
  * @note Size: 0x78
  * @note Match: 100%
  *
- * Sets one TevStageRecord's `alphaInA/B/C/D` fields (matches the real
- * GXSetTevAlphaIn(stage, a, b, c, d) API shape exactly), dirtying
+ * Sets one TevStageRecord's `alphaInA/B/C/D` fields (mirrors
+ * GXSetTevAlphaIn(stage, a, b, c, d)), dirtying
  * tevStageDirtyMask bit `1<<stage` plus the record's own
  * `dirty` bit 8 only when a field actually changes.
  */
@@ -1824,9 +1740,8 @@ void SetTevAlphaIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
  * @note Match: 100%
  *
  * Sets one TevStageRecord's `texCoord`/`texMap`/`channel` fields
- * (matches the real GXSetTevOrder(stage, texCoord, texMap, channel) API
- * shape exactly; `0xFF` for texMap is the SDK's real GX_TEXMAP_NULL
- * sentinel, confirming the match), dirtying tevStageDirtyMask bit
+ * (mirrors GXSetTevOrder(stage, texCoord, texMap, channel); `0xFF` for
+ * texMap is GX_TEXMAP_NULL), dirtying tevStageDirtyMask bit
  * `1<<stage` plus the record's own `dirty` bit 0x10 only when a field
  * actually changes. Called from DrawGradientQuad,
  * thp/THPDraw.c (4x), and SetTexturedBlendState.
@@ -1844,7 +1759,7 @@ void SetTevOrder(s32 stage, s32 texCoord, s32 texMap, s32 channel) {
  * SetTevOrder's 4th argument writes), dirtying tevStageDirtyMask bit `1<<stage` plus
  * the record's own `dirty` bit 0x10 (same dirty bit as SetTevOrder) only when
  * the value actually changes. A single-field fast path, always called
- * immediately before FlushChannelState in its 3 real call sites.
+ * immediately before FlushChannelState at its 3 call sites.
  */
 void SetTevOrderChannel(s32 stage, s32 channel) {
     RenderState *rs = &g_renderState;
@@ -1862,8 +1777,8 @@ void SetTevOrderChannel(s32 stage, s32 channel) {
  * @note Size: 0x58
  * @note Match: 100%
  *
- * Sets one TevStageRecord's `rasSwap`/`texSwap` fields (matches the real
- * GXSetTevSwapMode(stage, rasSwap, texSwap) API shape exactly), dirtying
+ * Sets one TevStageRecord's `rasSwap`/`texSwap` fields (mirrors
+ * GXSetTevSwapMode(stage, rasSwap, texSwap)), dirtying
  * tevStageDirtyMask bit `1<<stage` plus the record's
  * own `dirty` bit 0x80 only when a field actually changes.
  */
@@ -1885,8 +1800,7 @@ void SetTevSwapMode(s32 stage, s32 rasSwap, s32 texSwap) {
  * @note Match: 100%
  *
  * Sets a full TexCoordGenRecord (compCode/shapeCode/value, always
- * forcing `mode = 0xFF` - the struct's own documented "disabled"
- * sentinel), dirtying texGenDirtyMask bit `1<<slot` only when any field
+ * forcing `mode = 0xFF` - the "disabled" sentinel), dirtying texGenDirtyMask bit `1<<slot` only when any field
  * actually changes. Called from thp/THPDraw.c (twice, slots
  * 0/1) and SetTexturedBlendState.
  */
@@ -1961,7 +1875,7 @@ void SetTexObjCache(TexObjCache *cache) {
  * mirrorReflection), 1 normal, 2 projection (caches mtx[2][2] in unk1C4
  * for the depth bias), 3 chanMtx[4], 6-15 texMtx, 0x10-0x23 dttMtx (which
  * also sets its bit in dttMtxDirtyMask and share dirty bit 0x10). Other
- * channels leave `dst` NULL, as in retail.
+ * channels leave `dst` NULL.
  */
 s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
     f32 *dst = NULL;
@@ -2189,16 +2103,12 @@ static void UpdateLightView(s32 index) {
     rs->appliedLightMask &= ~bit;
 }
 
-/* real global, size 0x1420, confirmed via disasm (g_renderState) - shared by
- * BindTextTexture (0x801307D0) too, not yet independently landed */
-
 /**
  * @note Address: 0x80131940
  * @note Size: 0x200
  * @note Match: 100%
  *
- * Genuine MWCC varargs function (real __va_arg runtime call, va_list's
- * initial gpr=2 matches the 2 named params). Selectively updates the
+ * A varargs function. Selectively updates the
  * per-channel record for `chan` (a 13-byte-stride entry at
  * g_renderState+0x4D8+chan*0xD: 5 packed bytes at offsets 0-4, then 2
  * unaligned u32 words at offsets 5 and 9) - `fieldMask` bit N (N=0..6)
@@ -2385,17 +2295,13 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
  * next item uses. Texture maps past the last used slot are unbound.
  *
  * The cached-setter inlines above (UpdateTevOrder, UpdateTevIndirect, ...)
- * are what retail inlined here: their int params give the signed compares.
+ * are inlined here; their int params give the signed compares.
  * The chained zero assignments (`rs->indStageMask = itemIndex = maxTexSlot = 0`,
  * `indStage = regMatChans = 0`, `stage = itemIndex`) hide the loop's start
  * values, so its pointer inductions are set up from those registers.
  *
  * NonMatching: register numbering only. The zero-init'd maxTexSlot/itemIndex/
- * regMatChans rotate across r20/r26/r31 (retail r26/r31/r20) while the
- * free-register set matches retail, so it is a pure allocator preference;
- * declaration order, s32-vs-int, and init-at-declaration do not move it, and
- * the permuter's isolated compile re-homes `list` to r31 and diverges, so it
- * cannot target this.
+ * regMatChans rotate across r20/r26/r31 (retail r26/r31/r20).
  */
 void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
     s32 bit;
@@ -2715,10 +2621,8 @@ static void ApplyDepthBias(void) {
  *
  * Binds texObjCache entry `texCacheIndex` to texture map `slot`, or
  * unbinds the slot for a negative index. Like SetTexObj it returns the
- * bound entry, but the unbind path has no return statement (an oversight
- * in the original; no caller reads the result). Retail's codegen shows
- * both: it keeps r3 free for a return value through the unbind path, and
- * `return texObj` costs nothing because the entry is already in r3.
+ * bound entry, but the unbind path has no return statement (no caller
+ * reads the result).
  */
 TexObjCacheEntry *SetTexObjByIndex(s32 slot, s32 texCacheIndex) {
     RenderState *rs = &g_renderState;
@@ -2804,11 +2708,11 @@ void ClearVtxDesc(s32 fmt) {
  * @note Size: 0xD58 (real ~975-instruction function)
  * @note Match: 99.84% (fuzzy) 27 (objcmp) 27 (rawdiff)
  *
- * The real "apply every pending GX state change" pass - called right
- * before actual draw calls throughout the message/UI rendering path.
+ * Applies every pending GX state change; called right
+ * before draw calls throughout the message/UI rendering path.
  * Walks every dirty mask SetRenderOption/SetChannelParams/
  * SetVtxAttr/ClearVtxDesc queue up and issues the
- * matching real GX call, clearing each dirty bit as it's consumed:
+ * matching GX call, clearing each dirty bit as it's consumed:
  *
  *  - dirtyChannelMask: bits 1-2 -> position/normal matrix reload (with a
  *    mirror-reflection variant gated by mirrorReflection); bit 4 ->
@@ -2834,12 +2738,9 @@ void ClearVtxDesc(s32 fmt) {
  *    GXSetNumTevStages only when numTevStages changes.
  *  - vtxDescDirtyMask -> the vtxDescs[] table.
  *
- * Takes no arguments, confirmed via every real call site.
- *
  * Most loops keep their own block-scoped counter; `i` (texture matrices,
  * texture objects, vertex formats), `bits` (the texture-matrix bit, then
- * pendingRenderFlags) and texObjMask are function-scope, which is what
- * retail's register assignment shows.
+ * pendingRenderFlags) and texObjMask are function-scope.
  *
  * NonMatching: register allocation only (chanFlags swaps registers with
  * stageCount and the swap-table bit).
@@ -3244,10 +3145,9 @@ void FlushChannelState(void) {
             GXSetNumTevStages((u8) stageCount);
         }
 
-        /* Real literal values, not rationalized into "clean" per-channel
-         * IDs: GXSetChanCtrl only ever targets GX_COLOR0(0) for records
-         * 0/1 and GX_ALPHA0(2) for records 2/3, while GXSetChanAmbColor/
-         * MatColor use channel ids 0,1,2,3 for records 0,1,2,3. */
+        /* GXSetChanCtrl targets GX_COLOR0(0) for records 0/1 and GX_ALPHA0(2)
+         * for records 2/3, while GXSetChanAmbColor/MatColor use channel
+         * ids 0,1,2,3 for records 0,1,2,3. */
         if (chanFlags != 0) {
             if (chanFlags & 0x10) {
                 ChannelCtrlRecord *rec = &rs->channelCtrl[0];
@@ -3325,15 +3225,6 @@ void FlushChannelState(void) {
         rs->vtxDescDirtyMask = 0;
     }
 }
-
-/* FlushChannelState (the real "apply everything SetRenderOption
- * queued up" pass, called right before real GX draw calls throughout the
- * message/UI rendering path - see its own top comment) plus its setters:
- * ClearVtxDesc/SetVtxAttr (vtxDescs), SetTexObj/
- * SetTexObjByIndex (texObjs) and SetDrawItemList (drawItemList). */
-
-/* Fog-off defaults, confirmed via FlushChannelState's own real
- * GXSetFog fallback call. */
 
 /**
  * @note Address: 0x8012F710
