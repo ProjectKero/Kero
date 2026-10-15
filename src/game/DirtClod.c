@@ -31,10 +31,12 @@
 #include "game/DrawPlayerMarkerBillboard.h"
 #include "game/DepthSortedDrawList.h"
 
+static void PuffDirtClodDust(Actor *actor);
+
 /**
  * @note Address: 0x8008FA00
  * @note Size: 0x3F4
- * @note Match: 96.72% (fuzzy) 106 (objcmp) 106 (rawdiff)
+ * @note Match: 96.72% (fuzzy) 101 (objcmp) 101 (rawdiff)
  *
  * Tick of a Dirt Clod. State 0 waits for a level player and picks state 2 if
  * it is near, else 1. State 1 returns to 0 when the player is gone; when it
@@ -62,24 +64,8 @@ s32 TickDirtClod(Scene *scene, Actor *actor) {
         if (g_levelData->player == NULL) {
             ((DirtClodExtraData *) actor->extraData)->state = 0;
         } else if (IsLevelPlayerNear(actor, 0.6f, 0.5f)) {
-            DirtClodExtraData *self;
-            Actor *emitter;
-            Actor *carrier;
-
             ((DirtClodExtraData *) actor->extraData)->state = 2;
-            self = actor->extraData;
-            emitter = SpawnPositionedEmitter(actor, 0.0f, 0.5f, 0.0f);
-            emitter->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-            emitter->flags |= ACTOR_FLAG_DYNAMIC;
-            carrier = AllocActor(ACTOR_TYPE_PARTICLE, (u32) emitter, -1);
-            if (self->kind == -1) {
-                carrier->particleTasks[0] = AllocParticleTask(carrier, 6, 6, &emitter->pos, emitter);
-            } else {
-                carrier->particleTasks[0] = AllocParticleTask(carrier, 8, 6, &emitter->pos, emitter);
-            }
-            carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-            carrier->flags |= ACTOR_FLAG_DYNAMIC;
-            StartFollowLimitTimer(emitter, 1.0f, StopDirtClodDust, IsDirtClodDustDone);
+            PuffDirtClodDust(actor);
             PlaySfxAtPositionB(0x129, &actor->pos, 20.0f);
         }
         break;
@@ -140,7 +126,7 @@ s32 IsDirtClodDustDone(void *ctx) {
 /**
  * @note Address: 0x8008F95C
  * @note Size: 0x38
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Colours a dust particle dirt brown (0.61, 0.32, 0.11), with no colour
  * change over its life. `owner` and `scale` are not read.
@@ -179,6 +165,31 @@ void AddPerpendicularXZ3C(void *a, void *b, void *out) {
 
     outB->x += bB->z - aB->pos.z;
     outB->z -= dz;
+}
+
+/* Spawns a dust emitter at `actor`'s space origin (half a unit up) with
+ * a particle actor carrying its task, stopped by StopDirtClodDust and
+ * IsDirtClodDustDone. A plain static here, as retail's pool shows: compiled
+ * between DrawParticleBillboards and SetDirtClodDustColor (deferred
+ * functions go in reverse), then inlined into TickDirtClod; the linker
+ * strips the unused copy. */
+static void PuffDirtClodDust(Actor *actor) {
+    DirtClodExtraData *self = actor->extraData;
+    Actor *emitter;
+    Actor *carrier;
+
+    emitter = SpawnPositionedEmitter(actor, 0.0f, 0.5f, 0.0f);
+    emitter->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    emitter->flags |= ACTOR_FLAG_DYNAMIC;
+    carrier = AllocActor(ACTOR_TYPE_PARTICLE, (u32) emitter, -1);
+    if (self->kind == -1) {
+        carrier->particleTasks[0] = AllocParticleTask(carrier, 6, 6, &emitter->pos, emitter);
+    } else {
+        carrier->particleTasks[0] = AllocParticleTask(carrier, 8, 6, &emitter->pos, emitter);
+    }
+    carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    carrier->flags |= ACTOR_FLAG_DYNAMIC;
+    StartFollowLimitTimer(emitter, 1.0f, StopDirtClodDust, IsDirtClodDustDone);
 }
 
 /* Sets the alpha-tested, blended, unlit state the billboards draw with,
