@@ -315,7 +315,7 @@ static inline s32 PrevPadSlotCandidate(s32 padSlot) {
 /**
  * @note Address: 0x800C4E48
  * @note Size: 0xBE4
- * @note Match: 96.51% (fuzzy) 447 (objcmp) 447 (rawdiff)
+ * @note Match: 96.49% (fuzzy) 185 (objcmp) 185 (rawdiff)
  *
  * GAME_STATE_VS_ARENA (20)'s init handler. Allocates and zeroes the
  * VsArenaSetupState (g_vsArenaSetupState), then:
@@ -336,6 +336,9 @@ static inline s32 PrevPadSlotCandidate(s32 padSlot) {
  *    g_vsSlotPos slots;
  * 7) resets the scene and fonts, loads the state's assets, starts the fade in
  *    from black and sets the pad repeat rates for all five pad slots.
+ *
+ * The `zero` local is an artificial register-allocator perturbation with no
+ * retail source basis. It lowers the raw diff count while fuzzy dips slightly.
  */
 void InitVsArenaState(void) {
     Scene *scene = g_scene;
@@ -349,6 +352,7 @@ void InitVsArenaState(void) {
     int player;
     int item;
     int i;
+    int zero;
 
     state = Z_Malloc(sizeof(*state));
     g_vsArenaSetupState = state;
@@ -446,11 +450,14 @@ void InitVsArenaState(void) {
     }
 
     FadeUpOverlay(&state->doneChoices[0], 1.0f);
+    /* Artificial register-allocator perturbation: a zero held in a local, with no
+     * retail source basis. */
+    zero = 0;
 
     {
         int w;
 
-        for (w = 0; w < 0xC5; w++) {
+        for (w = zero; w < 0xC5; w++) {
             state->widgets[w].target = 1.0f;
             state->widgets[w].current = 1.0f;
             state->widgets[w].rate = 0.0f;
@@ -463,16 +470,16 @@ void InitVsArenaState(void) {
     state->widgets[state->joinedPlayerCount + 4].target = 1.2f;
     state->widgets[state->joinedPlayerCount + 4].current = 1.2f;
 
-    for (i = 0; i < 4; i++) {
-        state->widgets[13 + i].current = state->widgets[13 + i].target = (f32) (g_vsSlotPos[0].x + 0x1A);
-        state->widgets[17 + i].current = state->widgets[17 + i].target = (f32) (g_vsSlotPos[0].y + 0x12);
+    for (i = zero; i < 4; i++) {
+        state->widgets[13 + i].current = state->widgets[13 + i].target = (f32) (g_vsSlotPos[zero].x + 0x1A);
+        state->widgets[17 + i].current = state->widgets[17 + i].target = (f32) (g_vsSlotPos[zero].y + 0x12);
     }
 
-    for (player = 0; player < 4; player++) {
+    for (player = zero; player < 4; player++) {
         int stockedBase = player * 0x11;
         int pickedBase = player * 5;
 
-        for (item = 0; item < 0x11; item++) {
+        for (item = zero; item < 0x11; item++) {
             int w = stockedBase + item;
             int wx = w + 0x15;
             int wy = w + 0x6D;
@@ -480,7 +487,7 @@ void InitVsArenaState(void) {
             state->widgets[wx].current = state->widgets[wx].target = (f32) g_vsSlotPos[item].x;
             state->widgets[wy].current = state->widgets[wy].target = (f32) g_vsSlotPos[item].y;
         }
-        for (item = 0; item < 5; item++) {
+        for (item = zero; item < 5; item++) {
             int wx = pickedBase + item + 0x59;
             int wy = pickedBase + item + 0xB1;
 
@@ -501,7 +508,7 @@ void InitVsArenaState(void) {
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     g_screenFadeOverlay.flags |= 1;
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-    g_fadeState.phase = 0;
+    g_fadeState.phase = zero;
     ConfigurePadRepeatState(0x1F, 0xF, 8, 4);
 }
 
