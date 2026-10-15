@@ -274,7 +274,7 @@ s32 HitCloud(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x800431C0
  * @note Size: 0xF8
- * @note Match: 95.07% (fuzzy) 7 (objcmp) 7 (rawdiff)
+ * @note Match: 99.49% (fuzzy) 6 (objcmp) 6 (rawdiff)
  *
  * One step of a flickering texture animation on the record `rec`, whose
  * animation state sits at rec+0x2C: a countdown (+0x14) to the next texture
@@ -286,14 +286,12 @@ s32 HitCloud(Actor *target, Actor *mover, Vec *moverPos) {
  * record's alpha (+0x18). `owner` is not read.
  *
  * NonMatching: register numbering only (the zero constant and the brightness
- * swap f1/f2, the cursor temporaries r0/r3).
+ * swap f1/f2).
  */
 void StepFlickerTexture(void *owner, FlickerTextureMotion *rec, f32 dt) {
     FlickerAnim *anim = &rec->anim;
-    f32 duration = rec->anim.countdown;
+    f32 duration = anim->countdown;
     u8 next;
-    f32 zero;
-    f32 brightness;
 
     if (duration > dt) {
         anim->countdown = duration - dt;
@@ -306,16 +304,14 @@ void StepFlickerTexture(void *owner, FlickerTextureMotion *rec, f32 dt) {
             anim->cursor = 0;
         }
     }
-    zero = 0.0f;
-    brightness = anim->brightness;
-    if (brightness == zero) {
+    if (anim->brightness == 0.0f) {
         if ((MTRandom() & 0x3FFF) < 0x200) {
             anim->brightness = 1.0f;
         }
     } else {
-        anim->brightness = brightness - 3.0f * dt;
-        if (anim->brightness < zero) {
-            anim->brightness = zero;
+        anim->brightness = anim->brightness - 3.0f * dt;
+        if (anim->brightness < 0.0f) {
+            anim->brightness = 0.0f;
         }
     }
     rec->texture.unk18 = (s32) (255.0f * anim->brightness);
