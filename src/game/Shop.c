@@ -191,7 +191,7 @@ static inline void StockShopItems(ShopState *ctx, SaveSlotData *slot) {
 /**
  * @note Address: 0x80066540
  * @note Size: 0x5BC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Init handler for game state 5 (the shop). Allocates and clears the
  * ShopState, loads the shop scene, sets up the catalog display and its
@@ -308,10 +308,10 @@ void InitShopState(void) {
 
     ctx->stickRepeatY = 0;
     ctx->stickRepeatX = 0;
-    ctx->dropY = 8400.0f;
-    ctx->cursorY = 8400.0f;
-    ctx->cursorX = 8400.0f;
-    ctx->field0B4 = -100.0f;
+    ctx->dropY = -100.0f;
+    ctx->cursorY = -100.0f;
+    ctx->cursorX = -100.0f;
+    ctx->field0B4 = 8400.0f;
 
     ctx->money = g_currentSaveSlot->money;
     StockShopItems(ctx, g_currentSaveSlot);

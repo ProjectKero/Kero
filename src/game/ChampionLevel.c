@@ -3049,7 +3049,7 @@ static s32 FlyChampionIntroCurve(LevelData *level, SceneView *view) {
  * completion signal lives in the `ctx+4` flag bit rather than the return
  * value, which never itself drives a sub-state transition (per
  * `UpdateLevelState`'s own dispatch rules).
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  */
 s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
 

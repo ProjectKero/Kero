@@ -202,7 +202,7 @@ static void BindSlotMessageTexture(s32 slotIndex);
 /**
  * @note Address: 0x80081D48
  * @note Size: 0x4C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Snaps the scale of each of the player's 17 item icons to 1 if the item
  * is enabled, else 0. The row index is unsigned, which keeps retail's
@@ -230,7 +230,7 @@ void ResetVsWizardItemScales(VsSetupWizard *wizard, s32 playerIndex) {
 /**
  * @note Address: 0x800815F4
  * @note Size: 0x754
- * @note Match: 97.24% (fuzzy) 33 (objcmp) 33 (rawdiff)
+ * @note Match: 97.24% (fuzzy) 15 (objcmp) 15 (rawdiff)
  *
  * Init handler of GAME_STATE_VS_SETUP (13). Allocates and zeroes the
  * wizard (g_vsSetupState) and g_levelTransitionParams, loads the state's
@@ -589,7 +589,7 @@ void ExitVsSetupState(void) {
 /**
  * @note Address: 0x80081414
  * @note Size: 0xF8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Refreshes the GET READY screen's current cursor-highlight widget
  * position within a VS setup wizard record (see
@@ -743,7 +743,7 @@ void BuildVsPlayerOrder(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 99.86% (fuzzy) 177 (objcmp) 177 (rawdiff)
+ * @note Match: 99.86% (fuzzy) 48 (objcmp) 48 (rawdiff)
  *
  * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
  * state 13): runs `b` catch-up ticks of the phase machine (`phase`: the
@@ -1562,6 +1562,18 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
  * UpdateVsSetupWizard - see that file's own comment ("defers
  * entirely to the sibling DrawVsSetupWizardItemTrackPanel") and extern declaration. */
 
+
+
+/**
+ * @note Match: not in retail (the linker strips it)
+ *
+ * Never called. The file compiles bottom-up, so this compiles between
+ * DrawVsSetupWizardItemTrackPanel and UpdateVsSetupWizard and creates the
+ * 170.0f pool entry (UpdateVsWizardCursorWidgetPos's cursor row) where
+ * retail's .sdata2 has it. An artificial placement with no confirmed basis
+ * in retail source.
+ */
+static f32 PoolCursorY(void) { return 170.0f; }
 
 /**
  * @note Address: 0x8007E94C
