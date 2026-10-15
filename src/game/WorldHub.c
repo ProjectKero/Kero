@@ -229,26 +229,7 @@ static inline void ShowWorldName(WorldHubState *state) {
 
 #pragma inline_depth(5)
 
-/* The model (other than the player) the player is pointing at: within
- * 1.5 on the ground and within 30 degrees of the player's facing. */
-static inline Actor *FindPointedModel(Actor *player) {
-    Actor *model;
-    s32 i;
-
-    for (i = 0; i < g_selectScreenState.courseSelect->modelCount; i++) {
-        Vec toModel;
-
-        model = g_selectScreenState.courseSelect->models[i];
-
-        if (model != NULL && model != player && !(model->flags & ACTOR_FLAG_DISABLED)) {
-            SubVecXZ(&toModel, &model->pos, &player->pos);
-            if (NormalizeVec3(&toModel) <= 1.5f && DotVec(&toModel, &player->basisRow2) > 0.8660254f) {
-                return model;
-            }
-        }
-    }
-    return NULL;
-}
+static Actor *FindPointedModel(Actor *player);
 
 #pragma inline_depth reset
 
@@ -345,7 +326,7 @@ void UpdateIdleModelActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 /**
  * @note Address: 0x80047010
  * @note Size: 0x688
- * @note Match: 99.72% (fuzzy) 31 (objcmp) 31 (rawdiff)
+ * @note Match: 99.72% (fuzzy) 27 (objcmp) 27 (rawdiff)
  *
  * GAME_STATE_WORLD_HUB (3)'s init. Allocates and zeroes the WorldHubState,
  * resets the scene and font atlases, preloads the state's asset table
@@ -778,7 +759,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
  * (SetHubCharacterPose pose 1, phase 4) for 10-15 seconds; phase 4 then closes
  * it (phase 5). Phases 1 and 5 wait until the player is back in pose 0
  * playing animation 0, then re-arm a 7.5-22.5 second wait.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 10 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
  */
 void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *player, SceneView *view, PadSlot *pad,
                                        f32 dt) {
@@ -886,7 +867,7 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
  * ends both characters' idle poses.
  *
  * NonMatching: register numbering only (the posed timer's pose record).
- * @note Match: 99.90% (fuzzy) 14 (objcmp) 14 (rawdiff)
+ * @note Match: 99.90% (fuzzy) 10 (objcmp) 10 (rawdiff)
  */
 s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
@@ -1230,7 +1211,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
 /**
  * @note Address: 0x80045E18
  * @note Size: 0x138
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * GAME_STATE_WORLD_HUB (3)'s substep-4 handler (phase 4) -
  * was fn_80045E18. THE REAL TRANSITION-OUT STEP for this screen's own
@@ -1387,7 +1368,7 @@ void RequestCourseSelectTransitionOut(s32 kind, s32 ctxOrId) {
  * the blend back to 0, then returns phase 0.
  *
  * Past half-way, the texture binding field0x4C fades in.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 16 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 15 (rawdiff)
  */
 s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
     SceneView *view = &g_scene->views[0];
@@ -2336,4 +2317,28 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     if (!state->paused) {
         OnLevelMessageClosed(0);
     }
+}
+
+/* The model (other than the player) the player is pointing at: within
+ * 1.5 on the ground and within 30 degrees of the player's facing. A plain
+ * static at the end of the file, as retail's pool shows (its 1.5f is the
+ * unit's first constant): compiled first, then inlined into
+ * UpdateCourseSelectIdle; the linker strips the unused copy. */
+static Actor *FindPointedModel(Actor *player) {
+    Actor *model;
+    s32 i;
+
+    for (i = 0; i < g_selectScreenState.courseSelect->modelCount; i++) {
+        Vec toModel;
+
+        model = g_selectScreenState.courseSelect->models[i];
+
+        if (model != NULL && model != player && !(model->flags & ACTOR_FLAG_DISABLED)) {
+            SubVecXZ(&toModel, &model->pos, &player->pos);
+            if (NormalizeVec3(&toModel) <= 1.5f && DotVec(&toModel, &player->basisRow2) > 0.8660254f) {
+                return model;
+            }
+        }
+    }
+    return NULL;
 }
