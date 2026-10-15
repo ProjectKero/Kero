@@ -727,7 +727,7 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8004A870
  * @note Size: 0x48C
- * @note Match: 98.48% (fuzzy) 278 (objcmp) 278 (rawdiff)
+ * @note Match: 99.75% (fuzzy) 16 (objcmp) 16 (rawdiff)
  *
  * Per-frame update of a grass burst: 64 blades thrown up from the ground as
  * the Snake pops out of it (the burst takes the Snake's extents, and each
@@ -737,8 +737,8 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
  * rebuilt from the three turning angles and the piece's position. The burst
  * is released once its timer has run out. Returns 0.
  *
- * NonMatching: retail holds -1.0f in a float register across the loop and
- * schedules the first constant loads differently.
+ * NonMatching: float register numbering of the pitch and heading
+ * temporaries (retail f23, ours f27) and of dt (f22 against f23).
  */
 s32 TickGrassBurst(Scene *scene, Actor *actor) {
     GrassBurst *burst = &((GrassBurstExtraData *) actor->extraData)->burst;
@@ -750,23 +750,28 @@ s32 TickGrassBurst(Scene *scene, Actor *actor) {
     Vec point;
     f32 cosine;
     f32 sine;
-    f32 dt = scene->frameDt;
-    f32 bend = -5.0f * dt;
-    f32 bendSteep = -1.5f * dt;
-    f32 slow = 0.7f * dt;
+    f32 bend;
+    f32 bendSteep;
+    f32 slow;
+    f32 dt;
     BurstPiece *piece = burst->pieces;
     s32 i;
 
-    actor->extentMin = actor->parent->extentMin;
-    actor->extentMax = actor->parent->extentMax;
-    for (i = 0; i < BURST_PIECE_COUNT; i++, piece++) {
-        f32 distance;
+    dt = scene->frameDt;
+    bend = -5.0f * dt;
+    bendSteep = -1.5f * dt;
+    slow = 0.7f * dt;
+    {
+        Actor *parent = actor->parent;
 
+        actor->extentMin = parent->extentMin;
+        actor->extentMax = parent->extentMax;
+    }
+    for (i = 0; i < BURST_PIECE_COUNT; i++, piece++) {
         point.x = piece->pitchCos * piece->headingCos;
         point.y = piece->pitchSin;
         point.z = piece->pitchCos * piece->headingSin;
-        distance = piece->speed * dt;
-        ScaleVec(&point, &point, distance);
+        ScaleVec(&point, &point, piece->speed * dt);
         AddVecInPlace(&piece->pos, &point);
         if (piece->pitchSin > 0.0f) {
             f32 c = piece->pitchCos;
