@@ -53,7 +53,7 @@ u8 g_flyFrameCycle[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0 };
 /**
  * @note Address: 0x8004CF58
  * @note Size: 0x2FC
- * @note Match: 97.55% (fuzzy) 79 (objcmp) 79 (rawdiff)
+ * @note Match: 97.55% (fuzzy) 78 (objcmp) 78 (rawdiff)
  *
  * Sets up the aiming curve on `curve`: makes it an ACTOR_CODE_FROG_LAUNCHER
  * actor, gives it and `landing` their history carriers, puts `landing` a
@@ -272,10 +272,12 @@ static inline void RunCurveEvent(Actor *curve, s32 kind) {
     }
 }
 
+static void BuildAimTrails(FrogLauncherExtraData *mark);
+
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 99.57% (fuzzy) 49 (objcmp) 49 (rawdiff)
+ * @note Match: 99.73% (fuzzy) 27 (objcmp) 27 (rawdiff)
  *
  * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its
  * aiming curve (a rainbow spline that ends in a target decal where the frog
@@ -289,9 +291,9 @@ static inline void RunCurveEvent(Actor *curve, s32 kind) {
  * the motion trail buffer and wait for the player to leave. Phase changes
  * run the curve actor's event script, if it has one (RunCurveEvent).
  *
- * NonMatching: 63 raw diffs remain (callee-saved GPR/FPR allocation in the
- * trail-rebuild loop + launch sequence; retail uses r30 for `mark` and r31
- * for the player, ours swaps them).
+ * NonMatching: callee-saved register allocation in the trail-rebuild loop
+ * and the launch sequence (retail uses r30 for `mark` and r31 for the
+ * player, ours swaps them).
  */
 void TickFrogLauncher(Scene *arg0, Actor *arg1) {
     Actor *actor;
@@ -340,19 +342,7 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
             MotionNodeState *actorLink2;
 
             mark->phase = 1U;
-            ResetMotionPlayback(mark->trailA);
-            ResetMotionPlayback(mark->trailB);
-            {
-                s32 i;
-                for (i = 0; i < (s32) g_motionTrailBuffer.entryCount; i++) {
-                    AppendMotionFrame(mark->trailA, g_motionTrailBuffer.entryKinds[i], g_motionTrailBuffer.entryTimes[i], 0);
-                }
-            }
-            AppendMotionFrame(mark->trailB, g_motionTrailBuffer.pairKindA, 0.5f, 0);
-            AppendMotionFrame(mark->trailB, g_motionTrailBuffer.pairKindB, 0.5f, 0);
-            AppendMotionFrame(mark->trailB, g_motionTrailBuffer.pairKindADup, 0.0f, 0);
-            SetMotionFramesRepeats(mark->trailA, 1);
-            SetMotionFramesRepeats(mark->trailB, 1);
+            BuildAimTrails(mark);
 
             AimLandingAtFrog(mark, actor);
             SetMovementPose(actor, 8);
@@ -467,4 +457,25 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
         break;
     }
     }
+}
+
+
+/* Refills both trail carriers from the motion trail buffer for one pass:
+ * trailA with the buffer's entries, trailB with the half-second pair the
+ * curve eases along. A plain static after TickFrogLauncher, as retail's
+ * pool shows: compiled first (deferred functions go in reverse), then
+ * inlined; the linker strips the unused copy. */
+static void BuildAimTrails(FrogLauncherExtraData *mark) {
+    s32 i;
+
+    ResetMotionPlayback(mark->trailA);
+    ResetMotionPlayback(mark->trailB);
+    for (i = 0; i < (s32) g_motionTrailBuffer.entryCount; i++) {
+        AppendMotionFrame(mark->trailA, g_motionTrailBuffer.entryKinds[i], g_motionTrailBuffer.entryTimes[i], 0);
+    }
+    AppendMotionFrame(mark->trailB, g_motionTrailBuffer.pairKindA, 0.5f, 0);
+    AppendMotionFrame(mark->trailB, g_motionTrailBuffer.pairKindB, 0.5f, 0);
+    AppendMotionFrame(mark->trailB, g_motionTrailBuffer.pairKindADup, 0.0f, 0);
+    SetMotionFramesRepeats(mark->trailA, 1);
+    SetMotionFramesRepeats(mark->trailB, 1);
 }
