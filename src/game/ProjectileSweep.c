@@ -935,7 +935,7 @@ BOOL NarrowSortedRange(KeyedElement *elements, s32 *lo, s32 *hi, f32 a, f32 b) {
 /**
  * @note Address: 0x8003F13C
  * @note Size: 0x10B8
- * @note Match: 98.50% (fuzzy) 467 (objcmp) 467 (rawdiff)
+ * @note Match: 98.89% (fuzzy) 273 (objcmp) 273 (rawdiff)
  *
  * The contacts of the sweep along the `count` points of `path` with `node`, a
  * collision face mesh, written to `out` (one per leg that crosses it, at
@@ -1025,7 +1025,8 @@ s32 CollectNodeSweepContacts(SweepQuery *query, Actor *node, Vec *path, int coun
         return 1;
     }
     for (i = first; i < last; i++) {
-        if (LegHitsFaceMesh(&path[i], &path[i + 1], mtx.m, &shape->faceMesh, &hit)) {
+        ShapeFaceMesh *faceMesh = &shape->faceMesh;
+        if (LegHitsFaceMesh(&path[i], &path[i + 1], mtx.m, faceMesh, &hit)) {
             TransformPoint(&out->position, &hit, nodeToWorld.m);
             out->key = i;
             out->node = node;
