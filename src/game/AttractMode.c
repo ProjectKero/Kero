@@ -378,7 +378,7 @@ s32 StartNewGameSetup(void) {
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
- * @note Match: 99.22% (fuzzy) 137 (objcmp) 137 (rawdiff)
+ * @note Match: 99.52% (fuzzy) 31 (objcmp) 31 (rawdiff)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
  * LevelState's InitLevelState: allocates and zeroes the SAME
@@ -562,19 +562,12 @@ void InitLevelStateAttractMode(void) {
     level->sparkNode = SpawnSparkleNode();
     level->glowRingNode = SpawnGlowRingNode();
 
-    {
-        void *actorObj;
-        s32 flags;
-
-        level->itemIcon = AllocActor(ACTOR_TYPE_CODED, 0, -1);
-        actorObj = level->itemIcon;
-        flags = ((Actor *) actorObj)->flags | 0x20000000 | 0x40;
-        ((Actor *) actorObj)->flags = flags;
-        level->activeItem = -1;
-        level->finishedCount = 0;
-        level->activePlayer = 0;
-        TurnSlot7ToRandomHeading(level, -1, flags, actorObj);
-    }
+    level->itemIcon = AllocActor(ACTOR_TYPE_CODED, 0, -1);
+    level->itemIcon->flags |= 0x20000000 | 0x40;
+    level->activeItem = -1;
+    level->finishedCount = 0;
+    level->activePlayer = 0;
+    TurnSlot7ToRandomHeading(level);
 
     level->finishBonus = 0x5DC;
     InitThrowResultScreen(&level->throwResult);

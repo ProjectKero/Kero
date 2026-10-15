@@ -3282,10 +3282,8 @@ Actor *SpawnAttachedGimmickModels(GimmickPartOwner *owner, s32 kind) {
  * its basis, is flagged (0x20000040), re-checked and given InstallChannel6ScrollMtx as its
  * callback. `level->windSpeed` becomes 0 when the level flags say so (bit 0 of
  * the transition flags, or `playMode` being 1), otherwise a random 0 to 2.5.
- * `a`, `flags` and `actorObj` are dead.
  */
-void TurnSlot7ToRandomHeading(void *ctx, s32 a, s32 flags, void *actorObj) {
-    LevelData *level = ctx;
+void TurnSlot7ToRandomHeading(LevelData *level) {
     AlignedMtx44 turn;
     Actor *slot;
 

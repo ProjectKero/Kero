@@ -347,7 +347,7 @@ s32 GetStrokePlayGrade(s32 kind) {
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
- * @note Match: 96.28% (fuzzy) 201 (objcmp) 201 (rawdiff)
+ * @note Match: 96.98% (fuzzy) 114 (objcmp) 114 (rawdiff)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
  * sibling of LevelStateAttractMode's own InitLevelStateAttractMode
@@ -574,19 +574,12 @@ void InitLevelStateStrokePlay(void) {
     level->sparkNode = SpawnSparkleNode();
     level->glowRingNode = SpawnGlowRingNode();
 
-    {
-        void *actorObj;
-        s32 flags;
-
-        actorObj = AllocActor(ACTOR_TYPE_CODED, 0, -1);
-        level->itemIcon = actorObj;
-        flags = ((Actor *) actorObj)->flags | 0x20000000 | 0x40;
-        ((Actor *) actorObj)->flags = flags;
-        level->activeItem = -1;
-        level->finishedCount = 0;
-        level->activePlayer = 0;
-        TurnSlot7ToRandomHeading(level, -1, flags, actorObj);
-    }
+    level->itemIcon = AllocActor(ACTOR_TYPE_CODED, 0, -1);
+    level->itemIcon->flags |= 0x20000000 | 0x40;
+    level->activeItem = -1;
+    level->finishedCount = 0;
+    level->activePlayer = 0;
+    TurnSlot7ToRandomHeading(level);
 
     level->finishBonus = 0x5DC;
     InitThrowResultScreen(&level->throwResult);

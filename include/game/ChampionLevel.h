@@ -80,7 +80,7 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f3
 /* `scene` is not read. */
 void DrawLevelSlotHighlights(struct LevelData *level, struct Scene *scene);
 
-void TurnSlot7ToRandomHeading(void *ctx, s32 a, s32 flags, void *actorObj);
+void TurnSlot7ToRandomHeading(struct LevelData *level);
 
 Actor *SpawnAttachedGimmickModels(GimmickPartOwner *owner, s32 kind);
 
