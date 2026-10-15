@@ -566,9 +566,8 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
  * the ranges at +0x48/+0x50 and +0x54/+0x5C), unpacks the six colors to
  * floats, clears two of the color slots and marks every particle unused.
  *
- * NonMatching: register numbering and scheduling - retail loads the color
- * scale pair once for all six unpacks where each UnpackColor4f loads it
- * itself.
+ * NonMatching: register numbering of the color unpacks (retail keeps the
+ * scale pair in f1 and each color's second half in f0).
  */
 void BuildRibbonPool(Actor *owner, s32 index, void *params) {
     RibbonPoolParams *p = (RibbonPoolParams *) params;

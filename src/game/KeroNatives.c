@@ -2512,9 +2512,6 @@ void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, void *stack) {
  * resource stack[-2]: rates, life, speed, gravity, size and roll with their
  * spreads, the three packed colors unpacked to floats, and the vertex array.
  * Then sets the owner as its bounds and stack[-1] as its kind.
- *
- * NonMatching: retail loads the g_colorByteScale pair once for all three
- * colors; UnpackColor4f reloads it for the second and third.
  */
 void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(KeroFiber *record, void *stack) {
     s32 *listI = (s32 *) stack;
