@@ -148,7 +148,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
 /**
  * @note Address: 0x8004CC7C
  * @note Size: 0x2DC
- * @note Match: 92.17% (fuzzy) 27 (objcmp) 27 (rawdiff)
+ * @note Match: 99.73% (fuzzy) 8 (objcmp) 8 (rawdiff)
  *
  * A pre-draw hook of a trail decal node's primitives. The decal's fade state
  * is reached through three links of extra data. For the primitive whose
@@ -161,8 +161,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
  * The packed color is read through its address, which keeps the draw list's
  * copy of the blend from reusing the first one's conversions, as in retail.
  *
- * NonMatching: the first channel's difference and the blend conversions are
- * scheduled a few instructions differently and take other scratch registers.
+ * NonMatching: the first conversions' scratch registers.
  */
 BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
     ShapePrimitive *prim = item;
@@ -187,7 +186,10 @@ BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
         mixed.rgba.b = from.b + (u8) (s32) (fade->blend * (f32) (to.b - from.b));
         list.defaultChanColor.rgba.a = from.a + (u8) (s32) (fade->blend * (f32) (to.a - from.a));
         list.defaultChanColor.rgba.r = from.r + (u8) (s32) (fade->blend * (f32) (to.r - from.r));
-        list.defaultChanColor.rgba.g = from.g + (u8) (s32) (fade->blend * (f32) (to.g - from.g));
+        /* Holding to.g in `i` (free until the loop below) is what gives
+         * retail's conversion order; found by the permuter. */
+        i = to.g;
+        list.defaultChanColor.rgba.g = from.g + (u8) (s32) (fade->blend * (f32) (i - from.g));
         list.defaultChanColor.rgba.b = from.b + (u8) (s32) (fade->blend * (f32) (to.b - from.b));
         GXSetChanMatColor(GX_COLOR0, mixed.rgba);
         SetChannelParams(0, 0x18, 0, *(u32 *) &mixed);
