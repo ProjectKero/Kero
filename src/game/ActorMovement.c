@@ -1531,7 +1531,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 98.86% (fuzzy) 424 (objcmp) 424 (rawdiff)
+ * @note Match: 98.34% (fuzzy) 248 (objcmp) 248 (rawdiff)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -1636,17 +1636,19 @@ finish_hit_reaction:
                 hitNode = FindSolidNodeAlongPathAhead(arg0, arg1, 0x18);
 
                 if (hitNode != NULL) {
-                    u32 hitFlags = hitNode->flags;
-
-                    if (hitNode != arg1->supportNode && (hitFlags & 0x100)) {
+                    if (hitNode != arg1->supportNode && (hitNode->flags & 0x100)) {
                         MotionSweep *track3 = arg1->sweep;
                         u16 cursor3 = track3->pathCursor;
                         u16 count3 = track3->pathCount;
+                        IndexedElementArray *path = track3->path;
                         s32 idx = cursor3 + 0x18;
                         void *candidate2;
                         s32 probeResult;
 
-                        candidate2 = GetIndexedElement(track3->path, idx >= (s32) count3 ? count3 - 1 : idx);
+                        if (idx >= (s32) count3) {
+                            idx = count3 - 1;
+                        }
+                        candidate2 = GetIndexedElement(path, idx);
 
                         EnsureProbeOffset(arg0, arg1);
                         {
