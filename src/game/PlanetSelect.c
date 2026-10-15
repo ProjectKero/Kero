@@ -99,7 +99,7 @@ static inline void GrowPlanet(PlanetSelectState *state, s32 index) {
 /**
  * @note Address: 0x80084E30
  * @note Size: 0x224
- * @note Match: 99.60% (fuzzy) 13 (objcmp) 13 (rawdiff)
+ * @note Match: 99.60% (fuzzy) 8 (objcmp) 8 (rawdiff)
  *
  * See game/PlanetSelectState.h for the real Init/Update/Exit writeup
  * and the PlanetSelectState struct's own field-by-field evidence.
@@ -207,10 +207,12 @@ void ExitPlanetSelectState(void) {
     g_selectScreenState.planetSelect = NULL;
 }
 
+static void DrawPlanetSelectPrompt(PlanetSelectState *state);
+
 /**
  * @note Address: 0x80084990
  * @note Size: 0x424
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 12 (rawdiff)
+ * @note Match: 100%
  *
  * See game/PlanetSelectState.h for the full writeup.
  */
@@ -286,29 +288,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
     DrawPlanetSelectScene(state, scene, dt);
     SetTextRenderState();
 
-    {
-        f32 blend = (0.5f * SinPoly(8.0f * state->highlightPulsePhase)) + 0.5f;
-        u32 tint;
-
-        BindTextTexture((s32) state->texCacheEntry16C.boundIndex);
-        ClearVtxDesc(0);
-        SetVtxAttr(0, 9, 1, 1, 3, 0);
-        SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
-        SetVtxAttr(0, 0xB, 1, 1, 5, 0);
-        SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
-        SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
-        SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 0);
-        FlushChannelState();
-
-        tint = ((u32) (s32) (255.0f * blend) & 0xFF) | 0xFFFFFF00;
-        if (!(g_levelTransitionParams.flags & 1)) {
-            DrawColoredQuad(&g_planetSelectRects[0], 1, (u32) -1);
-            DrawColoredQuad(&g_planetSelectRects[3], 1, tint);
-        } else {
-            DrawColoredQuad(&g_planetSelectRects[1], 1, (u32) -1);
-            DrawColoredQuad(&g_planetSelectRects[2], 1, tint);
-        }
-    }
+    DrawPlanetSelectPrompt(state);
 
     BindTextTexture((s32) state->texCacheEntry178.boundIndex);
     ClearVtxDesc(0);
@@ -336,7 +316,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
 /**
  * @note Address: 0x80084370
  * @note Size: 0x620
- * @note Match: 99.09% (fuzzy) 196 (objcmp) 196 (rawdiff)
+ * @note Match: 99.09% (fuzzy) 189 (objcmp) 189 (rawdiff)
  *
  * g_planetSelectPhaseHandlers phase-handler table entry 0 - VS mode's
  * planet picker: a 5-entry (0-4, wraps both directions) cursor over the
@@ -606,7 +586,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
 /**
  * @note Address: 0x80084260
  * @note Size: 0x110
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * g_planetSelectPhaseHandlers phase-handler table entry 1 - runs once
  * PlanetSelectPickPhase (entry 0, below) confirms a pick and returns
@@ -653,7 +633,7 @@ s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f3
 /**
  * @note Address: 0x80083E94
  * @note Size: 0x3CC
- * @note Match: 99.57% (fuzzy) 24 (objcmp) 24 (rawdiff)
+ * @note Match: 99.57% (fuzzy) 18 (objcmp) 18 (rawdiff)
  *
  * Draws this screen's 3D scene through scene view 1, DrawWorldHubScene's
  * twin (the two screens share their planet carousel): the selected planet
@@ -736,5 +716,35 @@ void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt) {
             slot->basisRow1 = *(Vec *) rot.m[1];
             slot->basisRow2 = *(Vec *) rot.m[2];
         }
+    }
+}
+
+/* The prompt over the planets: one pair of its quads (which pair depends
+ * on bit 0 of the transition flags), the second pulsing in alpha with
+ * highlightPulsePhase. A plain static after DrawPlanetSelectScene, as
+ * retail's pool shows: compiled first (deferred functions go in reverse),
+ * then inlined into UpdatePlanetSelectState; the linker strips the unused
+ * copy. */
+static void DrawPlanetSelectPrompt(PlanetSelectState *state) {
+    f32 blend = (0.5f * SinPoly(8.0f * state->highlightPulsePhase)) + 0.5f;
+    u32 tint;
+
+    BindTextTexture((s32) state->texCacheEntry16C.boundIndex);
+    ClearVtxDesc(0);
+    SetVtxAttr(0, 9, 1, 1, 3, 0);
+    SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
+    SetVtxAttr(0, 0xB, 1, 1, 5, 0);
+    SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 0);
+    FlushChannelState();
+
+    tint = ((u32) (s32) (255.0f * blend) & 0xFF) | 0xFFFFFF00;
+    if (!(g_levelTransitionParams.flags & 1)) {
+        DrawColoredQuad(&g_planetSelectRects[0], 1, (u32) -1);
+        DrawColoredQuad(&g_planetSelectRects[3], 1, tint);
+    } else {
+        DrawColoredQuad(&g_planetSelectRects[1], 1, (u32) -1);
+        DrawColoredQuad(&g_planetSelectRects[2], 1, tint);
     }
 }
