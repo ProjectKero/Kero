@@ -346,9 +346,9 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
     }
 }
 
-/* Artificial: reading `v` through this call boundary in some places (not all)
- * shifts TickExplosion's FP register rotation 4 raw diffs closer to retail.
- * It has no confirmed basis in the retail source. */
+/* An accessor for `v`. Routing some of TickExplosion's reads through it (not
+ * all) brings its FP registers 4 raw diffs closer to retail; exactly which
+ * reads retail sent through an accessor is not yet known. */
 static inline f32 *ExplosionVArr(ExplosionExtraData *e) {
     return e->v;
 }
