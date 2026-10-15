@@ -551,7 +551,13 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
  * another such variable, so every edge's dt takes its own register, the
  * function runs out of floating-point registers and spills (79.97% with it).
  * The rest is register numbering, which follows the declaration order of the
- * scalars above.
+ * scalars above. No MWCC version from 1.0 to 3.0a5.2 emits ps_abs for
+ * __fabsf or a C absolute value. An asm abs pins each inlined instance's
+ * input to its own callee-saved register (f16, f17, ...), however it is
+ * written: in place, with a separate result, directly in the edge helpers,
+ * or on the expression without a dt local. Retail feeds every ps_abs from a
+ * volatile register. Respelling the slot lookup (signed or unsigned, direct
+ * table index) or the quad pointer does not change the code.
  */
 s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 quadIndex, Vec *out) {
     Actor *model = ActorInSlot(node->renderSlot + link->u.scrollSurface.slotOffset);
