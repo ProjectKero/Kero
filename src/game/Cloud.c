@@ -130,7 +130,7 @@ void ResumeCloud(Actor *actor) {
 /**
  * @note Address: 0x800432E4
  * @note Size: 0x5A0
- * @note Match: 92.92% (fuzzy) 222 (objcmp) 222 (rawdiff)
+ * @note Match: 99.12% (fuzzy) 47 (objcmp) 47 (rawdiff)
  *
  * Tick callback of a Cloud (actor code 9, Bottle Cap #36), which takes the level player and
  * sends it along a track. While `busy` is set nothing runs. Phase 0 waits for
@@ -147,7 +147,7 @@ void ResumeCloud(Actor *actor) {
  * the player to be gone. While `held` is set the player is kept in pose 7.
  * Returns 0.
  *
- * NonMatching: retail reloads the player's extra data after the proximity test (ours reuses the earlier load) and numbers its saved registers differently.
+ * NonMatching: float register numbering inside the inlined proximity tests.
  */
 s32 TickCloud(Scene *scene, Actor *actor) {
     CloudExtraData *extra = actor->extraData;
@@ -158,9 +158,11 @@ s32 TickCloud(Scene *scene, Actor *actor) {
             Actor *player = g_levelData->player;
 
             if (player != NULL && !(g_levelData->flags & 0x820)) {
-                if (((RenderSlotExtraData *) player->extraData)->pose == 6 && extra->order != 0) {
+                RenderSlotExtraData *anim = player->extraData;
+
+                if (anim->pose == 6 && extra->order != 0) {
                     if (IsLevelPlayerFlatNear(actor, 3.0f) && player != NULL) {
-                        RenderSlotExtraData *grabbed = player->extraData;
+                        RenderSlotExtraData *grabbed = g_levelData->player->extraData;
 
                         grabbed->pose = 7;
                         extra->phase = 3;
@@ -173,7 +175,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                     }
                 } else if (IsLevelPlayerWithin(actor, 0.8f)) {
                     extra->phase = 1;
-                    ((RenderSlotExtraData *) player->extraData)->pose = 7;
+                    anim->pose = 7;
                     SwitchAnimChannel(player, 0x10);
                     extra->held = 1;
                     if (extra->order == 2) {
@@ -189,16 +191,20 @@ s32 TickCloud(Scene *scene, Actor *actor) {
         case 1: {
             Actor *player = g_levelData->player;
             MotionSweep *walker = ((RenderSlotExtraData *) player->extraData)->sweep;
-            Vec *segment = &((Vec *) walker->path->data)[walker->pathCursor];
+            Vec *segment;
             Vec dir;
-            f32 dy = segment[1].y - segment[0].y;
-            f32 dx = segment[1].x - segment[0].x;
-            f32 dz = segment[1].z - segment[0].z;
+            f32 dy;
+            f32 dx;
+            f32 dz;
             f32 length;
 
             dir.x = -player->rot[2].x;
-            dir.z = -player->rot[2].z;
             dir.y = 0.0f;
+            dir.z = -player->rot[2].z;
+            segment = &((Vec *) walker->path->data)[walker->pathCursor];
+            dy = segment[1].y - segment[0].y;
+            dx = segment[1].x - segment[0].x;
+            dz = segment[1].z - segment[0].z;
             length = FastSqrt(dz * dz + (dx * dx + dy * dy));
             StartWalkerLaunch(player, &dir, 20.0f * length, -0.1f);
             extra->phase = 2;
@@ -214,7 +220,7 @@ s32 TickCloud(Scene *scene, Actor *actor) {
                 extra->phase = 0;
             } else if (((RenderSlotExtraData *) player->extraData)->pose == 6 && extra->order != 0) {
                 if (IsLevelPlayerFlatNear(actor, 3.0f) && player != NULL) {
-                    RenderSlotExtraData *grabbed = player->extraData;
+                    RenderSlotExtraData *grabbed = g_levelData->player->extraData;
 
                     grabbed->pose = 7;
                     extra->phase = 3;
