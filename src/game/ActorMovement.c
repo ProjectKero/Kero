@@ -1721,7 +1721,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 96.55% (fuzzy) 881 (objcmp) 881 (rawdiff)
+ * @note Match: 96.55% (fuzzy) 605 (objcmp) 605 (rawdiff)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
@@ -1741,16 +1741,13 @@ finish_hit_reaction:
  * helpers (CollectLeavesInBox/FindNearestFaceInLeaves) as a last resort.
  */
 void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    /* Retail zeroes this up front (`li r28, 0`, the same register that feeds the
-     * three NULL stores). Leaving it uninitialized scores ~600 rawdiff instead of
-     * ~880, but reads garbage on the else path, so the correct form stays. */
-    s32 atEnd = 0;
+    s32 atEnd;
     Vec *node;
     Vec trajectoryPos;
 
-    arg1->groundNode = NULL;
-    arg1->contact = NULL;
-    arg1->supportNode = NULL;
+    /* One chained assignment: retail evaluates the 0 once, into atEnd's
+     * register, and stores that register into all three fields. */
+    arg1->supportNode = arg1->contact = arg1->groundNode = (Actor *) (atEnd = 0);
 
     {
         MotionSweep *track = arg1->sweep;
