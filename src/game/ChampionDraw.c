@@ -1163,7 +1163,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
 /**
  * @note Address: 0x80010238
  * @note Size: 0x2B0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
+ * @note Match: 100%
  *
  * Loads the in-level texture sets for `level`. The game texture catalog is a
  * table of offsets (words i and i + 1 bound image i). For a variant above 0
@@ -1174,9 +1174,6 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
  * next nine, 12 from the next, 13-27 from fifteen more, and entries 0 and 1
  * from the trimmed slices. The variant's own catalog (variantCatalog) gives
  * entry 28. Finally the HUD slide and highlight fields are reset.
- *
- * NonMatching: retail gives the second slice length and the first loop's
- * cursor different callee-saved registers.
  */
 void LoadLevelTextureSets(LevelData *level) {
     s32 size;
@@ -1254,7 +1251,7 @@ void FreeLevelTextureSets(LevelData *level) {
 /**
  * @note Address: 0x8001013C
  * @note Size: 0xA8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Starts charging: the power bounces up from 0 at a fill rate that falls as
  * the sweep's speed passes its maxSpeed (the ratio is kept), with the HUD
@@ -1289,7 +1286,7 @@ void LockShotMeterPower(ShotMeter *meter) {
 /**
  * @note Address: 0x8000FF20
  * @note Size: 0x210
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
+ * @note Match: 100%
  *
  * Steps the shot meter by `dt`: while charging, bounces the power between
  * 0 and 1 at fillRate (wavering with Jump-Pump (item 4) active or flags bit 21, slower
@@ -1378,10 +1375,12 @@ void SlideShotHud(ShotMeter *meter, s32 show) {
     meter->mode = SHOT_METER_SLIDE_OUT;
 }
 
+static void DrawChampionBlink(LevelData *level);
+
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 95.92% (fuzzy) 346 (objcmp) 346 (rawdiff)
+ * @note Match: 95.92% (fuzzy) 297 (objcmp) 297 (rawdiff)
  *
  * The Champion HUD, drawn every frame by the level states. Outside level
  * phases 8 and 10 it draws:
@@ -1411,14 +1410,7 @@ void SlideShotHud(ShotMeter *meter, s32 show) {
  * only its u1 texture coordinate.
  *
  * NonMatching: register numbering in the score loops and the banner cases,
- * and scheduling in the scaled icon quads. Retail's .sdata2 also has the
- * blink block's 2.0f, 522.0f and 185.0f right after DrawPlayerColorRings'
- * constants, ahead of DrawFormattedLevelMessage's, as if a function between
- * the two in the source created them; this build pools them with the rest
- * of this function, shifting the pool offsets of every function emitted in
- * between. Moving the block into a static helper there gives retail's layout
- * (UpdateShotMeter then matches) but MWCC emits the helper out of line, even
- * a one-statement one, and a static const folds back into a literal.
+ * and scheduling in the scaled icon quads.
  */
 void DrawChampionOverlay(LevelData *level) {
     PlayerState *player = &level->playerStates[level->activePlayer];
@@ -1637,29 +1629,7 @@ void DrawChampionOverlay(LevelData *level) {
         }
 
         if (level->flags & 0x04000000) {
-            s32 blink = (s32) (2.0f * g_scene->elapsedTime);
-
-            BindLevelTexture(level, 11);
-            SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-            SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-            SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-            SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
-            SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
-            ClearVtxDesc(GX_VTXFMT0);
-            SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
-            SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-            FlushChannelState();
-            DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[0], 1.0f, 522.0f, 185.0f);
-            DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[1], 1.0f, 522.0f, 185.0f);
-            DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[2], 1.0f, 522.0f, 185.0f);
-            DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[3], 1.0f, 522.0f, 185.0f);
-            DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[4], 1.0f, 522.0f, 185.0f);
-            if (blink & 1) {
-                DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[5], 1.0f, 522.0f, 185.0f);
-                DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[6], 1.0f, 522.0f, 185.0f);
-                DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[7], 1.0f, 522.0f, 185.0f);
-                DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[8], 1.0f, 522.0f, 185.0f);
-            }
+            DrawChampionBlink(level);
         }
     }
 
@@ -1772,7 +1742,7 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
 /**
  * @note Address: 0x8000DB20
  * @note Size: 0x66C
- * @note Match: 94.24% (fuzzy) 95 (objcmp) 95 (rawdiff)
+ * @note Match: 94.24% (fuzzy) 86 (objcmp) 86 (rawdiff)
  *
  * The champion overlay's draw for state 6, the start of a turn (the state
  * SetupLevelStateTurn enters): a banner with the active player's portrait,
@@ -1906,7 +1876,7 @@ void DrawIndexedLevelBox(u32 a, s32 b) {
 /**
  * @note Address: 0x8000D988
  * @note Size: 0xE4
- * @note Match: 92.54% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 92.54% (fuzzy) 7 (objcmp) 7 (rawdiff)
  *
  * Real params are `s32 a, s32 b` (not `u8 a, s8 b`): retail's `b < 0`
  * check reads the raw incoming register with no `extsb`, and its
@@ -1925,8 +1895,7 @@ void DrawIndexedLevelBox(u32 a, s32 b) {
  *
  * NonMatching: the second DrawText call. Retail computes the line pointer
  * before the last float argument; with DrawText's floats-first prototype
- * (which its other callers need) ours loads the float first. The float
- * constants' pool offsets also differ (see DrawChampionOverlay).
+ * (which its other callers need) ours loads the float first.
  */
 void DrawFormattedLevelMessage(s32 a, s32 b) {
     char buf[0x100];
@@ -1944,6 +1913,37 @@ void DrawFormattedLevelMessage(s32 a, s32 b) {
     DrawText(1.0f, 320.0f, 160.0f, g_levelMessageFormats[lang][1], 0xF2F264FF);
     if (g_levelMessageFormats[lang][2][0] != 0) {
         DrawText(1.0f, 320.0f, 180.0f, g_levelMessageFormats[lang][2], 0xF2F264FF);
+    }
+}
+
+/* The blinking cursor of the champion HUD: five rects always, four more on
+ * odd half-seconds. A plain static defined here, as retail's pool shows:
+ * deferred codegen compiles it between DrawPlayerColorRings and
+ * DrawFormattedLevelMessage, which pools its constants there, and inlines
+ * it into DrawChampionOverlay; the linker strips the unused copy. */
+static void DrawChampionBlink(LevelData *level) {
+    s32 blink = (s32) (2.0f * g_scene->elapsedTime);
+
+    BindLevelTexture(level, 11);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
+    ClearVtxDesc(GX_VTXFMT0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    FlushChannelState();
+    DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[0], 1.0f, 522.0f, 185.0f);
+    DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[1], 1.0f, 522.0f, 185.0f);
+    DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[2], 1.0f, 522.0f, 185.0f);
+    DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[3], 1.0f, 522.0f, 185.0f);
+    DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[4], 1.0f, 522.0f, 185.0f);
+    if (blink & 1) {
+        DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[5], 1.0f, 522.0f, 185.0f);
+        DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[6], 1.0f, 522.0f, 185.0f);
+        DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[7], 1.0f, 522.0f, 185.0f);
+        DrawFloatUvRectQuadOffsetXY(&g_championBlinkRects[8], 1.0f, 522.0f, 185.0f);
     }
 }
 
