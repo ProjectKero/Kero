@@ -227,7 +227,7 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
  * Returns 0.
  *
  * NonMatching.
- * @note Match: 95.65% (fuzzy) 66 (objcmp) 66 (rawdiff)
+ * @note Match: 99.80% (fuzzy) 7 (objcmp) 7 (rawdiff)
  */
 static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     PlainMtx44 yaw;
@@ -235,11 +235,12 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
     PlainMtx44 turn;
     Vec fire;
     Vec step;
-    Actor *held = ctx->held;
     f32 scale = g_launchPadPitchScale;
+    Actor *held;
     s32 i;
 
     ctx->timer += scene->frameDt;
+    held = ctx->held;
     if (ctx->flags & 8) {
         if (ctx->timer >= 0.3f && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
             StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 6);
@@ -249,13 +250,15 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
 
         if (left <= g_launchPadAimEaseRange) {
             f32 frac = left / g_launchPadAimEaseRange;
+            s32 yawDeg;
 
             if (frac < 0.0f) {
                 frac = 0.0f;
             }
             scale = scale * (frac / 2.0f) + 0.5f * scale;
+            yawDeg = ctx->yaw;
             RotXToMtx44(pitch.m, 3.1415927f * (f32) (s32) ((f32) -ctx->pitch * frac) / 180.0f);
-            RotYToMtx44(yaw.m, 3.1415927f * (f32) ctx->yaw / 180.0f);
+            RotYToMtx44(yaw.m, 3.1415927f * (f32) yawDeg / 180.0f);
             ConcatMtx44(turn.m, pitch.m, yaw.m);
             RotatePoint(&ctx->aim, &g_unitAxes[2], turn.m);
             BuildSideBasisFromDirection((DirectionBasis *) &held->rot[0], &ctx->aim);
@@ -270,7 +273,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
             fire.z = ctx->aim.z;
             length = factor * ComputeDistance3D(&fire.x);
             NormalizeVec3(&fire);
-            StartWalkerLaunch(held, &fire, 1.5f * length, -(dot * factor));
+            StartWalkerLaunch(held, &fire, 1.5f * length, -(factor * dot));
             ((RenderSlotExtraData *) held->extraData)->sweep->angle = 3.1415927f * (f32) -ctx->pitch / 180.0f;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 7);
@@ -280,15 +283,12 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
             return 0;
         }
     }
-    scale = scale * scene->frameDt;
-    ScaleAddVec(&held->pos, &ctx->aim, scale, &held->pos);
+    ScaleAddVec(&held->pos, &ctx->aim, scale * scene->frameDt, &held->pos);
     SubVec(&step, &held->pos, &actor->pos);
     ctx->dist = ComputeDistance3D(&step.x);
     for (i = 0; i < ctx->partCount; i++) {
-        Actor *part = ctx->parts[i];
-
-        if (part->pos.y + part->extentMin.y <= held->pos.y && IsBonusBubbleUnpopped(part)) {
-            HitBonusBubble(part, held, &held->pos);
+        if (ctx->parts[i]->pos.y + ctx->parts[i]->extentMin.y <= held->pos.y && IsBonusBubbleUnpopped(ctx->parts[i])) {
+            HitBonusBubble(ctx->parts[i], held, &held->pos);
         }
     }
     return 0;
