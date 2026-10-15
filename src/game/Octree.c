@@ -370,7 +370,7 @@ void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
 /**
  * @note Address: 0x800A9E1C
  * @note Size: 0x614
- * @note Match: 96.81% (fuzzy) 338 (objcmp) 338 (rawdiff)
+ * @note Match: 97.08% (fuzzy) 197 (objcmp) 197 (rawdiff)
  *
  * Adds the mesh of `node`'s shape to the one `root` gathers for
  * BuildOctree, creating the build pools on first use. Each primitive's
@@ -379,8 +379,7 @@ void *DecodeOctreeVertexColorUv3(void *dest, void *src) {
  * its triangles and quads are appended with their slot, kind and center.
  * Returns TRUE.
  *
- * NonMatching: register numbering, and retail loads the vertex count into
- * r4 and copies it to firstVertex where this build loads it directly.
+ * NonMatching: register numbering only.
  */
 BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
     ShapeRecord *shape = root->shapeTable->entries[node->shapeIndex].shape;
@@ -431,7 +430,7 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
         }
 
         firstVertex = root->buildVertices->count;
-        GrowIndexedElementArray(root->buildVertices, firstVertex + prim->vertexCount);
+        GrowIndexedElementArray(root->buildVertices, root->buildVertices->count + prim->vertexCount);
         decode = g_octreeVertexDecoders[prim->uvSetCount + ((prim->flags & SHAPE_PRIMITIVE_HAS_COLOR) ? 4 : 0)];
         vertex = GetIndexedElement(root->buildVertices, firstVertex);
         for (j = 0; j < prim->vertexCount; vertex++, j++) {
