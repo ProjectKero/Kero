@@ -91,10 +91,9 @@ static inline f32 PullBend(f32 height, f32 peak, f32 amount) {
 
 /* Writes `pos` bent along (pullX, pullZ) by PullBend. */
 static inline void WritePulledPosition(Vec *pos, f32 peak, f32 amount, f32 pullX, f32 pullZ) {
-    f32 height = pos->y;
-    f32 bend = PullBend(height, peak, amount);
+    f32 bend = PullBend(pos->y, peak, amount);
 
-    GXPosition3f32(pullX * bend + pos->x, height, pullZ * bend + pos->z);
+    GXPosition3f32(pullX * bend + pos->x, pos->y, pullZ * bend + pos->z);
 }
 
 /* Writes `pos` sunk into the dent around (centerX, centerZ): `depth` at its
@@ -1203,7 +1202,7 @@ s32 DrawDentedShapePrimitiveFlagged(Actor *node, void *item) {
 /**
  * @note Address: 0x80033380
  * @note Size: 0x1070
- * @note Match: 96.26% (fuzzy) 499 (objcmp) 499 (rawdiff)
+ * @note Match: 97.19% (fuzzy) 436 (objcmp) 436 (rawdiff)
  *
  * DrawDepthSortedDraws' handler for render kind 1: draws `item`, a
  * primitive of a Slimy's (code 6) model, bent toward the player who is
