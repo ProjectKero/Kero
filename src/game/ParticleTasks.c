@@ -67,9 +67,6 @@ f32 IntegrateClampedValue(f32 value, f32 rate, f32 min, f32 max) {
  * point of the way the emitter moved since last time (jittered by `radius`),
  * and a velocity picked inside the spawn cone and scaled by a drawn speed.
  * Returns 0 if the task's tick ended it, 1 otherwise.
- *
- * NonMatching: one fused multiply-add, in rollRate, has its operands the other
- * way round (retail multiplies the spread by 0.5f with the spread first).
  */
 s32 UpdateParticleEmitter(ParticleTask *task, f32 dt) {
     s32 spawn;

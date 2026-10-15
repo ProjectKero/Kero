@@ -1548,9 +1548,6 @@ void OpSetMotionDuration(KeroFiber *dest, void *stackRaw) {
  *
  * Fills place motion node stack[-3]'s basis with a rotation of stack[-1]
  * degrees about unit axis stack[-2] (transposed).
- *
- * NonMatching: scheduling only; retail loads PI_F before forming the address
- * of g_unitAxes.
  */
 void OpSetMotionPlaceRotation(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -2229,8 +2226,6 @@ void OpAspectRatio(KeroFiber *dest, void *stack) {
  *
  * Sets the active view's fovY to stack[-1] * aspect * PI / 360 and updates its
  * projection.
- *
- * NonMatching: scheduling only; retail loads 360.0f before reading g_scene.
  */
 void OpSetCameraFov(KeroFiber *record, void *stack) {
     f32 *listF = (f32 *) stack;
@@ -3615,9 +3610,6 @@ void OpClearBottleCapUnlocked(KeroFiber *record, void *stack) {
  *
  * Returns 1 if Bottle Cap stack[-1] is collected (its bottleCaps bit is set),
  * else 0; 0 without a save slot.
- *
- * NonMatching: retail branches `beq; b` around the zero store where MWCC emits
- * a single `bne`.
  */
 void OpTestBottleCapUnlocked(KeroFiber *record, void *stack) {
     s32 *listI = (s32 *) stack;

@@ -842,9 +842,6 @@ s32 SaveSlotPhaseScanCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
  * clear lose their KD magic; then phase 7 with a message about the free
  * space. A bad file goes to phase 8 (message 3), a missing one starts a new
  * save file in phase 7, and card errors go to phases 9, 7 or 0.
- *
- * NonMatching: register numbering only.
- * @note Match: 100%
  */
 s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 i;
@@ -1365,9 +1362,6 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
  * pages for the file) or none. Step 2 submits the delete job; step 3
  * waits for it: phase 0 when done or failed, phase 10 with message 13
  * on error -5.
- *
- * NonMatching: register numbering only (the widget pointer and the loop
- * index).
  */
 s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 answer;
@@ -2013,10 +2007,6 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
  * unswitches into the two loops seen in the disassembly. The color bytes
  * live in s32 locals: as u8 locals MWCC reloads red from the stack after
  * the GX calls instead of keeping all three in saved registers.
- *
- * NonMatching only because its .sdata2 constants (1.0f and the
- * int-to-float magic double) belong to a pool this file doesn't own; the
- * code is byte-identical.
  *
  * The floats come first: retail's callers evaluate them before the text
  * and colour (the registers are the same in either order).

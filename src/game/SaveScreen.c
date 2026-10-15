@@ -1411,11 +1411,6 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
  * and advance the step; 5 and 6 go to phases 3 and 4; 10 shows the save
  * result; 20 counts the save (the 50th unlocks King Hippity-Hop,
  * UnlockBottleCap 0x29) and returns phase 1.
- *
- * NonMatching: the code matches, but its jump table belongs to the save
- * screen TU's .data (0x80172BC0 onward, with g_saveScreenStateHandlers),
- * which a unit on its own can't reach at the 4-aligned 0x80172CCC.
- * @note Match: 100%
  */
 s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     KeroVM *events = g_scene->vm;
@@ -2501,15 +2496,6 @@ s32 SaveScreenPhase14(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * with the draw scale (1.0f vs 1.5f) for each line SWAPPED depending on
  * `state->cursor` - a real "the currently-selected line draws larger" effect
  * for what is very likely a 2-option confirm/cancel prompt.
- *
- * NonMatching: remaining 44/183 word diffs are ALL one
- * single confirmed register/instruction-selection tie repeated twice (once
- * per `state->cursor` branch): the FIRST of each branch's 2 `DrawText` calls
- * fetches `g_saveCrawlLines[language*8]` via a plain indexed `lwzx` in retail,
- * but ours materializes `g_saveCrawlLines+language*8` into its own register
- * first, then does an immediate-offset `lwz` - same class of tie already
- * documented in ValidateSaveRecordMagicChecksum, SaveScreenPhase9, resistant to the
- * same rephrasing techniques tried there; not chased further.
  */
 void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {
     TexturedRect rect;

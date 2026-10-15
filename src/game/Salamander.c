@@ -610,10 +610,6 @@ void AppendWaterSplashFrame(s32 splash, s32 frame, s32 duration, s32 color) {
  * Plays the water splash `actor` at `offset` from `parent`: shows it, puts
  * it there with the parent's orientation, and queues each frame's model on
  * its player child for that frame's time.
- *
- * NonMatching: byte-identical code; the only difference is the relocation
- * of the int-to-float bias constant (retail's shared @228 vs this
- * compile's own local copy).
  */
 void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset) {
     WaterSplashExtraData *extra;

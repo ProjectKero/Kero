@@ -16,9 +16,6 @@ FontAtlasContext *g_activeFontAtlas;
  * byte string with the same printable-range test as LayoutTextLine
  * (0x20-0x7E or 0xA0-0xFE, via 2 glyph-table banks), but it accumulates no
  * width, NULL-checks `outParams`, and skips glyphs whose advance is 0.
- *
- * NonMatching only because its .sdata2 int-to-float constant belongs to a
- * pool this file doesn't own; the code is byte-identical.
  */
 s32 LayoutText(const char *text, GlyphMetric *glyphs, DrawGlyphParams *outParams) {
     FontAtlasContext *atlas = g_activeFontAtlas;
@@ -112,9 +109,6 @@ s32 ComputeTextLineWidth(const char *str) {
  * with each character's {u, v, advance} and `params` with the atlas cell
  * size, writes the total advance width to `*widthOut`, and returns the
  * glyph count.
- *
- * NonMatching only because its .sdata2 int-to-float constant belongs to a
- * pool this file doesn't own; the code is byte-identical.
  */
 s32 LayoutTextLine(char *text, GlyphMetric *glyphs, DrawGlyphParams *params, s32 *widthOut) {
     FontAtlasContext *atlas = g_activeFontAtlas;

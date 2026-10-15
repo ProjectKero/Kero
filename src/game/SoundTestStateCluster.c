@@ -159,11 +159,6 @@ SoundTestSfx g_soundTestSfx[1] = {
  * {0,0,0,0} - opaque-black-to-transparent, same real pooled constants
  * confirmed via direct DOL float read) and
  * SetScreenFadeOverlayEasingType(overlay, 1).
- *
- * NonMatching: every confirmed-named callee/global matches disasm exactly;
- * ConfigurePadRepeatState's own real role is unconfirmed (kept opaque, same class of
- * gap already accepted elsewhere for adjacent texture/
- * render-setup clusters) - not chased further.
  */
 void InitSoundTestState(void) {
     Scene *scene = g_scene;
@@ -447,8 +442,6 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
  * (same dirty-byte-gated pattern the already-landed
  * DrawScreenFadeOverlay establishes) and calls
  * RestoreRenderState/FinishFrameCopy.
- *
- * NonMatching: only the two format strings' pool symbols.
  */
 void UpdateSoundTestState(s32 elapsedFrames) {
     SoundTestState *soundTestState = g_soundTestState;

@@ -359,9 +359,6 @@ void UpdateFollowSceneViewCamera(SceneView *view, f32 dt) {
  * `sideDistance`, then looks at the actor's position with a horizontal
  * up vector: the actor's second row when its facing is not nearly parallel
  * to the world up axis, its facing row otherwise.
- *
- * NonMatching only for the 0.9999999 literal, which lives in another
- * translation unit's .sdata2 pool in retail.
  */
 void UpdateSceneViewFacingUp(SceneView *view, f32 dt) {
     Actor *target = view->followTarget;
@@ -729,9 +726,6 @@ void SetArcChaseGoals(SceneView *view, MotionSweep *sweep) {
  * actor's position plus the view's target offset, in the direction given by
  * the two angles (RotXYToMtx44's third row) turned into the actor's own
  * frame (its three basis rows, which reuse the angles' matrix). Does nothing without a followed actor.
- *
- * NonMatching: register numbering only (f1/f2 swapped around the copy of the
- * direction and the zero padding).
  */
 void PlaceFollowViewEye(SceneView *view, f32 yaw, f32 pitch, f32 distance) {
     Actor *actor = view->followTarget;

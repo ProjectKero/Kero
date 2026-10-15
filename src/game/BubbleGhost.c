@@ -84,10 +84,6 @@ s16 kBubbleGhostPointTable[2][4] = {
  * reads the extra data's +0x18 pointer (`anim.shapeChild`) before anything here sets
  * it, and stores the extra data pointer into that actor's data at +0xD0.
  * Returns `actor`.
- *
- * NonMatching: byte-identical code; the only difference is the relocation of
- * the int-to-float bias constant (retail's shared @368 vs this
- * compile's own local copy).
  */
 Actor *InitBubbleGhost(Actor *actor, Actor *partner) {
     BubbleGhostExtraData *extra;
@@ -280,10 +276,6 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
  * reaches the gadget's range, plus a random part of the spread. The events and
  * logs of the throw are run, the sound emitter released and state 6 entered
  * (returning 1). Returns 0 while it is still spinning.
- *
- * NonMatching: the launch speed lands in a different float register, and the
- * int-to-float bias constant is this compile's own copy (retail shares
- * @368).
  */
 s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extra) {
     AlignedMtx44 yawMtx;
@@ -385,10 +377,6 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
  * @note Address: 0x800603FC
  * @note Size: 0x94
  * @note Match: 100%
- *
- * NonMatching: bge-vs-blt redundant branch condition MWCC quirk
- * (1/37-instruction residual, same class as UpdateHubFollower), accepted
- * as honest.
  *
  * Given `a`'s own +0x74 substruct (`tr`): calls
  * ConfigureActorSubStateEffect(tr->0x44, a, 2, 1.0f), then

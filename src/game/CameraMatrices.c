@@ -394,8 +394,6 @@ BOOL BuildLookAtMtx44(Mtx44 m, Vec *eye, Vec *target, Vec *up) {
  * axis, when `up` is parallel to it), and `basis->right` their cross
  * product. Returns FALSE and leaves `basis` alone when `eye` and `target`
  * coincide or no perpendicular is found.
- *
- * NonMatching: register numbering only (in the third fallback's temporaries).
  */
 BOOL SetDirectionBasisLookAt(DirectionBasis *basis, Vec *eye, Vec *target, Vec *up) {
     Vec forward;
@@ -438,9 +436,6 @@ BOOL SetDirectionBasisLookAt(DirectionBasis *basis, Vec *eye, Vec *target, Vec *
  *
  * Builds the matrix reflecting points through `plane` (a unit normal and
  * d): I - 2 n n^T in the upper 3x3, -2 d n in the translation row.
- *
- * NonMatching: register numbering only (retail loads each product's first
- * factor into f3 and the second into f2; ours swaps them).
  */
 void BuildReflectionMtx(AlignedMtx44 *out, f32 *plane) {
     out->m[0][0] = 1.0f + -2.0f * plane[0] * plane[0];

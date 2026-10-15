@@ -32,8 +32,6 @@ u32 g_actorCode0FRotation[16] = {
  * its scale to zero, kind 1 flags it 0x08000000, and kind 2 puts it
  * at the ground below it (found in the level octree), remembers how far it
  * stood above that and fills `curve` with a random walk.
- *
- * NonMatching: float register numbering in the walk.
  */
 Actor *SpawnUnused0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
     Actor *actor = AllocActor(ACTOR_TYPE_CODED, (u32) pos, -1);

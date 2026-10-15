@@ -47,20 +47,6 @@
  * shape, not a copy/paste mistake on this side).
  *
  * Raw offset casts throughout.
- *
- * NonMatching, 98.36% fuzzy: raw_bytes_match reports 13/55 real
- * instruction diffs, every one a straight r30/r31 register swap between
- * the outer bucket-cursor pointer (retail: r31) and the inner node-walk
- * pointer (retail: r30) - identical opcodes/operands/branch targets on
- * both sides, only the saved-register NUMBER differs. Tried and did not
- * change the result: swapping declaration order, block-scoping `node`
- * inside the outer loop (its true live range), and factoring the
- * repeated "free node's own +8 value" logic into a `static inline`
- * helper (fully inlined, zero byte-size change, same swap). A
- * genetic-mode decomp-permuter run (13,510 iterations, `-j 18`,
- * `--stop-on-zero`, stalled after 480s with no improving candidate)
- * never beat the base score - not chased further, treated as a real
- * -O4 register-coloring tie for this compiler/flag combination.
  */
 void ResetRenderSlotLookupTable(RenderSlotKeyTable *table) {
     s32 i;

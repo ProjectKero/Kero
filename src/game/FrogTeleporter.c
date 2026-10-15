@@ -61,9 +61,6 @@
  * stores the two ints and two floats it is given and starts its fade
  * values. Its group (extraData+0x1F) follows the current course: 1 for
  * courses 12-15, 2 for 20-23, 3 for 24-27 and 0 otherwise. Returns the actor.
- *
- * NonMatching: only the branch layout of the course test differs (retail puts
- * the group 1-3 stores before the shared 0 store).
  */
 Actor *InitFrogTeleporter(Actor *actor, Actor *a, s32 b, f32 c, f32 d) {
     FrogTeleporterExtraData *extra;
@@ -152,9 +149,6 @@ void ResumeFrogTeleporter(Actor *actor) {
  * distance, lowers the player and turns its three basis rows by a second
  * angle that accumulates in +0x48, then hands the follower actor, if any,
  * the player's offset from `anchor`.
- *
- * NonMatching: register numbering only (the early loads and the eased step
- * use f2-f4 in a different order).
  */
 void TickFrogTeleporterSpiral(Scene *scene, Actor *anchor, FrogTeleporterState *state) {
     Actor *player = g_levelData->player;

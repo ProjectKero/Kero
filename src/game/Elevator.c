@@ -59,8 +59,6 @@ static inline s32 IsInAirbornePose(Actor *actor) {
  * second), its two face textures are those of its shape's first two
  * primitives, and BindElevatorFace draws the face. It starts in state 7, so
  * its first tick puts it at its first waypoint. Returns `actor`.
- *
- * NonMatching: register numbering and the placement of one address add.
  */
 Actor *InitElevator(Actor *actor, s32 launchAngle, f32 launchSpeed, f32 speed) {
     ElevatorExtraData *extra;

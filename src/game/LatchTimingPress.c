@@ -23,12 +23,6 @@
  * computer player (no pad) records cpuAccuracy percent of 90 ticks as the
  * mark; for a human player records the current tick count the first frame
  * the pad holds A.
- *
- * NonMatching: the signed `/ 100` must be done in int before the u32
- * store (dividing as u32 gives mulhwu/srwi), `g_timingCountdown` is
- * materialised after the NULL check, and the two early returns are
- * separate `if`s. What remains is register numbering: retail keeps the
- * tick state in r7 and the new count in r6, the reverse of ours.
  */
 void LatchTimingPress(s32 a, s32 b, LevelData *level) {
     u32 accum;

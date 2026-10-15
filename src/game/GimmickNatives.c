@@ -2594,9 +2594,6 @@ void OpSetTaskCone(KeroFiber *dest, void *stackRaw) {
  * sets the task's prevPos to (scale.x * X extent, 1.0, scale.z * Z extent)
  * of that actor (even when the allocation failed) and copies its pos and
  * rot to the stack[-4] actor.
- *
- * NonMatching: scheduling of the extent math around the 1.0f load, and the
- * rot copy's load/store pairing.
  */
 void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -2653,8 +2650,6 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, void *stack) {
  *
  * Calls ProjectActorDecal with the scene's octree, stack[-2] and the float
  * stack[-1].
- *
- * NonMatching: 4 bytes longer than retail; not investigated.
  */
 void OpProjectActorDecal(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -3960,9 +3955,6 @@ void OpPlaySfxAtActorOffsetB(KeroFiber *record, void *stack) {
  * Script arguments (sound, actor, offset x/y/z, max distance, unused):
  * plays the sound at `offset` from the actor (its position plus its
  * parents'), through PlaySfxAtPositionA.
- *
- * NonMatching: retail keeps the saved `stack` copy in r5 (ours r6) and
- * loads the final stack[-2]/stack[-1] pair in the opposite order.
  */
 void OpPlaySfxAtActorOffsetA(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;

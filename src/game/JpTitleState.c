@@ -284,12 +284,6 @@ void ExitJpTitleState(void) {
  * field's own pointer value as its real arg0 (confirmed via retail disasm -
  * retail leaves r3 resident from the preceding `lwz`/`cmplwi` gate rather
  * than reloading it).
- *
- * NonMatching: every confirmed-named callee/global/branch matches disasm
- * exactly; DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords
- * and the sub-state table's own callee bodies are still opaque externs
- * (same class of gap already accepted for adjacent
- * state-machine clusters) - not chased further.
  */
 void UpdateJpTitleState(s32 elapsedFrames) {
     s32 i;

@@ -814,8 +814,6 @@ void OpPushResult(KeroFiber *dest) {
  *
  * Pops two resource indices and pushes 1 if the resource strings are equal,
  * else 0. The push is an explicit if/else so MWCC does not emit cntlzw.
- *
- * NonMatching: load order only; retail reads stack[sp] before stack[sp - 1].
  */
 void OpStringEquals(KeroFiber *dest) {
     KeroVM *owner = dest->vm;
@@ -1128,9 +1126,6 @@ KeroVM *AllocKeroVM(s32 count) {
  * Frees the loaded scripts, clears the code/resource pointers and widget
  * slots, stops every fiber, and resets the widget rects (rect 0 to
  * {0x40, 0x140, 0x1A, 4}) and onWidgetOpen.
- *
- * NonMatching: addressing only; retail reaches widgets[] through vm + 8 with
- * a 0x4D8 displacement.
  */
 void ResetKeroVM(KeroVM *manager) {
     s32 i;
@@ -1189,8 +1184,6 @@ void *GetKeroResource(void *owner, s32 index) {
  * then runs instructions and natives until waitFlags is set. A fiber that ends
  * is freed, closing the message box if it held it; widgetActive is cleared once
  * no live fiber holds it. Returns the number of live fibers.
- *
- * NonMatching: register numbering only.
  */
 s32 RunKeroVM(void *owner) {
     KeroVM *mgr;

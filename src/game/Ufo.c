@@ -157,8 +157,6 @@ void ReleaseUfoPlayer(Actor *actor) {
  * the first, with the tilt turned about the vertical by `spin`, which
  * advances 1.05 radians a second and wraps at a full turn. `actor` is not
  * read; the caller passes it so `extra` lands in r4.
- *
- * NonMatching: the int-to-float bias constant (see TickUfo).
  */
 void PoseUfoSwing(Actor *actor, UfoExtraData *extra, Vec *pos, Scene *scene) {
     AlignedMtx44 turn;
@@ -468,9 +466,6 @@ void TickUfo(Scene *scene, Actor *actor) {
  * and front effect are released and a sound plays. Returns whether it blew
  * up. For any other subtype the UFO is read from an unset local, as in
  * retail.
- *
- * NonMatching: scheduling only - retail loads the model and computes the
- * flags before storing the state.
  */
 BOOL HitUfo(Actor *target, Actor *mover, Vec *moverPos) {
     Actor *owner;

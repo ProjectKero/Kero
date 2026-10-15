@@ -473,9 +473,6 @@ void TickExplosion(Scene *scene, Actor *actor) {
  * `node`'s extra data, takes the primitive's draw list, replaces the alpha
  * of its color `unk18` with the owner's +0xC4 float times 255, and draws
  * with it (after resetting the list). Always returns 1.
- *
- * NonMatching only in the 255.0f, which sits in the shared .sdata2 pool.
- * @note Match: 100%
  */
 BOOL ApplyOwnerAlphaToDrawList(Actor *node, void *item) {
     Actor *owner = ((MeteorSmokeExtraData *) node->extraData)->owner;
@@ -501,8 +498,6 @@ BOOL ApplyOwnerAlphaToDrawList(Actor *node, void *item) {
  * scaled to 255 and its +0x18 word from extraData+0xBC, binds the texture
  * extraData+0xA4[extraData+0xAC] to slot 1 and selects the scratch list.
  * Always returns 1.
- *
- * NonMatching: register numbering only.
  */
 BOOL PreDrawExplosion(Actor *node, void *item) {
     ExplosionExtraData *extra = node->extraData;

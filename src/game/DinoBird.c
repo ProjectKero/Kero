@@ -186,9 +186,6 @@ void AppendDinoBirdPathPoint(s32 a, Vec *b, f32 c) {
  * counter. Was previously
  * unclaimed; sole real caller (KeroNatives_8002E934)
  * already used the pre-existing header's signature.
- *
- * NonMatching: one instruction. The else arm's index is `(u8) idx << 2`
- * (`clrlslwi`) in retail; this build drops the mask.
  */
 void AppendDinoBirdSecondPathPoint(s32 a, Vec *b, f32 c) {
     DinoBirdExtraData *extraData = ((Actor *) a)->extraData;

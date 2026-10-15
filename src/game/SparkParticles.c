@@ -220,8 +220,6 @@ static void InitSparkleLightPool(SparkleLightPool *light, Actor *node) {
  * gives it a random value, two values integrated from the pool's ranges and
  * a velocity that carries its start values to the pool's end values, and two
  * random small fields (+0x40, +0x42). Returns whether a slot was free.
- *
- * NonMatching: a swapped register pair in the age test.
  */
 BOOL SpawnSpark(f32 *v) {
     Actor *node = g_levelData->sparkNode;
@@ -405,12 +403,6 @@ static void InitSparkleFlashPool(SparkleGlowPool *glow, Actor *node) {
  * @note Address: 0x8004FE78
  * @note Size: 0x40
  * @note Match: 100%
- *
- * NonMatching: MWCC's own -O4 scheduler picks the opposite order for
- * the first pair of independent scalar loads (a->0x44 vs the pooled
- * constant) regardless of C source statement order (tried both
- * orderings, both compiled identically) - 2/16-instruction residual,
- * accepted as an honest scheduling tiebreak.
  *
  * If `a`'s own +0x44 float field is `> 0.0f` (the same pooled
  * constant StartSparkleFlash's own sub-object family uses), subtracts

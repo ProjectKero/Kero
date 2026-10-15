@@ -57,10 +57,6 @@ static inline BOOL IsPlayerInGrabPose(Actor *player) {
  * each stretch but the last, works out the distance to the next centre and
  * the point halfway between them. The shape is read as a ShapeFaceMesh: its
  * faces' index lists (after the vertices and normals) give the stretches.
- *
- * NonMatching: byte-identical code; the only difference is the relocation of
- * the int-to-float bias constant (retail's shared @590 vs this
- * compile's own local copy).
  */
 void BuildShapePathExtraData(Actor *actor) {
     s32 size;

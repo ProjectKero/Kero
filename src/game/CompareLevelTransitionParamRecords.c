@@ -14,8 +14,6 @@
  * `course`: Scooter as player 0 carrying `score`, and the course's rival
  * as player 1 with the hole's rules. The stage comes from g_activeCourse.
  * A course without a rival leaves exitReason 0.
- *
- * NonMatching: register numbering only.
  */
 void SetupChampionCourseHole(WorldHubCourse *course, s32 hole, s32 score) {
     LevelTransitionParams *params = &g_levelTransitionParams;

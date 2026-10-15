@@ -715,9 +715,6 @@ void ExitResultsState(void) {
  * entered (see `ResultsState`'s own `InitResultsState`, which
  * only ever READS the already-populated `g_levelTransitionParams` rank/
  * score fields, never computes them).
- *
- * NonMatching: retail loads the tick length for the popup update before
- * picking the buttons to pass; this compile loads it after.
  */
 void UpdateResultsState(s32 elapsedFrames) {
     s32 i;
@@ -1741,9 +1738,6 @@ s32 IsResultsMessageFinished(void) {
  * @note Size: 0xDC
  * @note Match: 100%
  *
- * NonMatching: 3 real bugs fixed, 1 residual accepted (needs
- * -use_lmw_stmw on to even get this close - see its Object() entry).
- *
  * Fix 1: `&TickResultsQuadWidget` (a function's address, passed as a callback
  * to SetWidgetRecordTick) must be declared with its real function type; as
  * data MWCC chooses sda21 addressing, but function addresses are always
@@ -1790,19 +1784,6 @@ void CreateResultsWidget(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
  * @note Address: 0x8006F650
  * @note Size: 0x40
  * @note Match: 100%
- *
- * NonMatching, accepted - a 2-instruction r0-vs-r3 register tie-break
- * (raw_bytes_match: 2/16 words differ, both in the initial load+compare of
- * g_resultsScreenContext+0xC - retail picks r3, this compile picks r0 for a
- * value that's otherwise dead after the branch). Tried a separate local
- * variable, differently-typed comparisons, and inlining the field access
- * directly in the `if` - none changed MWCC's register choice. Same plateau
- * shared by the address-contiguous CreateResultsWidget (game/
- * CreateResultsWidget)'s own opening block. If g_resultsScreenContext+0xC
- * holds a record pointer, releases its heap-owned resources via
- * FreeRecordHeapBuffers (FreeRecordHeapBuffers, formerly fn_800BB074,
- * confirmed true 100% - this is its only known caller) and clears that field
- * to NULL.
  */
 
 void FreeResultsWidget(void) {

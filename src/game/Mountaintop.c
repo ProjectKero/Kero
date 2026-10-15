@@ -141,9 +141,6 @@ s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *c
  * direction (TurnBasisToward). With neither flag it just drifts the owner
  * along its velocity (+0x94/+0x98/+0x9C, turned to its direction) while
  * the speed (+0xA4) is above 1e-07f. Returns 1 while still going.
- *
- * NonMatching: the int-to-float bias constant is this compile's own copy
- * (retail's shared @425).
  */
 s32 MoveMountaintopOwner(Scene *scene, Actor *actor, MountaintopExtraData *extra, f32 dt) {
     s32 segment;

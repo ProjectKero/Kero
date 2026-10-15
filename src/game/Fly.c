@@ -134,10 +134,6 @@ static inline s32 FrogInFlyReach(Actor *actor) {
  * g_flyKind2Count. Stores the kind, `mirrored` and a random clock of 0-3,
  * sets a 0.25f bounding box, snaps it to the ground (lifting it a little if
  * that found any) and keeps its position as its home.
- *
- * NonMatching: byte-identical code; the only difference is the relocation
- * of the int-to-float bias constant (retail's shared @374 vs this
- * compile's own local copy).
  */
 void InitFly(Actor *actor, s32 kind, s32 mirrored) {
     FlyExtraData *extra;

@@ -96,11 +96,6 @@ FontAtlasContext *GetFontAtlas(s32 a) {
  * (LayoutText's ID-based overload) instead of a raw string, and forwards
  * `params.cellWidth` (LayoutText's own output) as DrawGlyphQuads's unused
  * `fc` argument instead of a caller-supplied value.
- *
- * NonMatching by the exact same 1-relocation int-to-double-bias-constant
- * residual as DrawTextLine above (see that function's own comment) -
- * report.json's `fuzzy_match_percent` also reads a false-positive 100%
- * here.
  */
 void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
     GlyphMetric glyphs[256];
@@ -133,18 +128,6 @@ void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
  * call site) is converted to
  * float and forwarded as DrawGlyphQuads's `fc` argument, which that
  * function's own body never reads.
- *
- * NonMatching by 1 real relocation: the s32->f32 casts on x/y/size all
- * share MWCC's standard int-to-double bias constant, which retail
- * references as a named .sdata2 symbol (`@209`) but this compile
- * instead pools as its own local anonymous literal (`@75`) - same bit
- * pattern, different symbol/address, so the raw bytes at that one `lfd`
- * differ even though every instruction and every other operand is
- * identical (76/77). report.json's `fuzzy_match_percent` reads 100% for
- * this function - a known false positive for this exact SDA-relocation-
- * placeholder class; do not
- * trust that field alone for functions with int/float casts like this
- * one.
  */
 void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt) {
     GlyphMetric glyphs[256];

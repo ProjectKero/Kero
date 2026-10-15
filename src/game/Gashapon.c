@@ -890,14 +890,6 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
  * rather than sharing a `case 5: case 3:` fallthrough. The render-slot lookup
  * uses `table[idx+1].a` array-indexed addressing so the constant folds into
  * the load's displacement.
- *
- * NonMatching: retail's compare chain for the case{3,4,5} switch includes an
- * extra `cmpwi r0,0` mid-chain bounds check that no equivalent C rewrite
- * reproduced (reordering cases and adding an explicit `case 0` both failed),
- * plus float-register numbering and magic-double constant-pool ordering.
- * The `state->0x10` switch's per-value meaning and the bodies of
- * RunGashaponFrames/DrawGashaponPanelAndCoins/DrawGashaponPrizePopup are
- * not yet understood.
  */
 void UpdateGashaponState(s32 arg) {
     GashaponState *state = g_gashaponState;

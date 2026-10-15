@@ -236,8 +236,6 @@ void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
  * TestSegmentVsFaceNode, and 2 more), each of which previously
  * carried its own separate untyped `extern void BuildNodeWorldToLocalMtx(void*, void*);`
  * - now consolidated onto this one real header.
- *
- * NonMatching: not yet at byte parity.
  */
 void BuildNodeWorldToLocalMtx(Mtx44 out, Actor *n) {
 
@@ -688,10 +686,6 @@ s32 DrawShapeNodeUnculled(SceneView *view, Actor *node, ShapeTable *shapeTable, 
  *
  * The second clip, meant to move the segment's start, tests the start's
  * side twice and never runs.
- *
- * NonMatching: register numbering only (retail keeps the corner test's
- * 0.0f in f0 and the corner dot products in f1/f5; this build shifts those
- * floats up a register or two).
  */
 s32 ClipFocusSegmentToBox(Vec *corners, s32 focusActive, SceneViewFocus *focus) {
     Vec start;

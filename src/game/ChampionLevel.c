@@ -1656,15 +1656,6 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * `cror eq,gt,eq` synthesizes a `>=` float comparison. An early `return -1`
  * inside the `pad == NULL` branch costs 2 extra instructions versus falling
  * through to the function's single trailing `return -1`.
- *
- * NonMatching, 3 real word diffs remaining (byte-exact size, 312 bytes) -
- * retail computes the active player's own `+0x58` field address via a
- * plain constant-offset `lfs f0, 0x58(r5)`, our compile via an indexed
- * `lfsx` off a separately-computed `+0x58` pointer. Tried inlining the
- * pointer arithmetic, a local-variable split, an explicit `u8 *player =
- * ctx + ctx[0xE]*0xA0;` pointer local, and an array-subscript form
- * (`&ctx[ctx[0xE]*0xA0]`) - all compile byte-identical to the current
- * form. A pure instruction-selection tie-break, not chased further.
  */
 s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
@@ -2090,11 +2081,6 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
  *
  * `rec`'s sub-struct shape is kept as raw offset casts, like the rest of
  * this cluster.
- *
- * NonMatching, 90.1% fuzzy match, byte-exact size (488 bytes) - almost
- * all of the real gap is the unrolled shift-compact loop noted above
- * (retail's 8-way Duff's device vs. our plain loop); not chased further
- * given it's a genuine compiler-unrolling artifact, not a logic gap.
  */
 s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
     s32 mask = 0;
@@ -3141,8 +3127,6 @@ void SetLevelSubState(s32 newState) {
  * some animation channels), the frog, and for character 0 in modes 0, 1
  * and 3 the save slot's two companion frogs, and finally the catapult, all
  * at the level's start position and snapped to the ground.
- *
- * NonMatching: register numbering only.
  */
 void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRecord *entry) {
     PlayerState *rec = &level->playerStates[playerIndex];
@@ -3574,9 +3558,6 @@ void RecordPlayerTurn(void) {
  * Adds the pose of `actor` to the level's snapshot ring (64 entries) when it
  * is the level's player: SaveActorSnapshot's body written into the entry at
  * snapshotHead.
- *
- * NonMatching: register numbering only (the level pointer and the ring swap
- * r6/r7).
  */
 void PushActorSnapshot(Actor *actor, RenderSlotExtraData *extra) {
     LevelData *level = g_levelData;
@@ -3755,9 +3736,6 @@ ActorSnapshot *AllocSnapshotRingSlot(void) {
  * stick vector (x, y, 0), each axis over 74, by the active view's camera
  * axes, zeroes the result's y and normalises it into `out`, returning 1
  * when that has a length. Returns 0 when neither stick is tilted.
- *
- * NonMatching only for the int-to-float bias double (@597), which
- * lives in a pool shared with the neighbouring functions.
  */
 s32 GetStickWorldDirection(Vec *out) {
     SceneView *view = g_scene->activeView;
