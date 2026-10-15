@@ -25,7 +25,7 @@ static inline void WriteVtxAttrPair(u16 *first, u16 *rep, s32 count) {
 /**
  * @note Address: 0x8005435C
  * @note Size: 0xCB4
- * @note Match: 96.78% (fuzzy) 548 (objcmp) 548 (rawdiff)
+ * @note Match: 97.16% (fuzzy) 360 (objcmp) 360 (rawdiff)
  *
  * `slot` is the node's WeightBlendedDrawData and `w` the ShapePrimitive
  * `item`. Binds a texture: `slot->textureOverride` when `slot->texMode` is
@@ -138,15 +138,16 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
         } else {
             u8 *arrays = (u8 *) w->vertices;
             int stride = weightCount * 4 + 0x14;
+            int off;
             u16 *vtx;
             u16 triCount, quadCount;
             int i;
 
             GXSetArray(9, arrays, stride);
             GXSetArray(0xA, arrays + 0xC, stride);
-            for (i = 0; i < weightCount; i++) {
+            for (i = off = 0; i < weightCount; i++, off += 4) {
                 SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-                GXSetArray(i + 0xD, &arrays[i * 4 + 0x14], stride);
+                GXSetArray(i + 0xD, &arrays[off + 0x14], stride);
             }
 
             FlushChannelState();
