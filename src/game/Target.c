@@ -29,6 +29,9 @@ TargetBoxes g_targetBoxes[1];
  * set when it is) that holds the player. If one does, the actor's event is
  * started twice (0 and ring number + 1), the carried actor is moved to the
  * actor, the player gets movement event 8 and the actor goes to state 1.
+ *
+ * NonMatching: float register numbering, and the box loop's offset counter
+ * starts as a copy of the index in retail.
  */
 s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
     s32 found;
