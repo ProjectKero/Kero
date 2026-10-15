@@ -253,84 +253,11 @@ static inline void ShrinkHighlight(f32 *scale, f32 step) {
     }
 }
 
-/* Moves an options row's highlight `*scale` toward 1 if `on`, else toward 0. */
-static inline void StepHighlight(f32 *scale, BOOL on, f32 step) {
-    f32 v = *scale;
+static void StepHighlight(f32 *scale, BOOL on, f32 step);
 
-    if (on) {
-        if (v < 1.0f) {
-            v += step;
-            if (v > 1.0f) {
-                v = 1.0f;
-            }
-            *scale = v;
-        }
-    } else if (v > 0.0f) {
-        v -= step;
-        if (v < 0.0f) {
-            v = 0.0f;
-        }
-        *scale = v;
-    }
-}
+static void ScaleBoxAboutCenterAndDraw(FloatUvRect *box, f32 scale);
 
-/**
- * Scales `srcBox` about its own center by `scale` (a copy - `srcBox` itself
- * is left untouched, matching retail's own stack-copy-then-mutate pattern)
- * and submits it as a single quad via DrawFloatUvRectQuad. Shared by exactly 3 real
- * call sites (phase 2/title-prompt, phase 3/main-menu's one-shot entry
- * pose, phase 5/save-slot-select-await's "came from the title screen" case) - all 3
- * are byte-identical in retail's own disasm (down to the stack-slot
- * offsets differing only by frame layout), strongly indicating retail
- * itself had this as one small helper, inlined at each call site under
- * -O4 auto-inline.
- *
- * Both corners are scaled about the center with include/game/PsVec.h's
- * ScalePointAboutPivot, the same helper DrawText uses to scale its
- * glyph quads.
- */
-static inline void ScaleBoxAboutCenterAndDraw(FloatUvRect *box, f32 scale) {
-    f32 centerX = 0.5f * (box->x0 + box->x1);
-    f32 centerY = 0.5f * (box->y0 + box->y1);
-    f32 center[2];
-
-    center[0] = centerX;
-    center[1] = centerY;
-
-    ScalePointAboutPivot(&box->x0, center, scale);
-    ScalePointAboutPivot(&box->x1, center, scale);
-
-    DrawFloatUvRectQuad(box, 1.0f);
-}
-
-/**
- * THE real "Press Start" pulse: `promptScale` (FrontEndState.promptScale,
- * grown every frame by TitleScreenState's own UpdateTitleScreenState
- * while phase 2 is showing) drives a continuous
- * `0.05*sin(2*promptScale)+1.0f` scale, applied to `box`
- * about its own center - confirmed via direct disasm at 3 real call sites
- * (below), unconditional every frame at 2 of them (phase 2's own title-
- * prompt background, phase 5's "came from the title screen" case) and
- * one-shot only at the 3rd (phase 3/main-menu's own entry frame, which
- * picks up and freezes whatever pulse phase was left over rather than
- * animating further - see DrawMainMenuBackground below).
- */
-static inline void DrawPulsingTitleBox(FrontEndState *item, FloatUvRect *boxSrc) {
-    /* Retail copies this box to a stack-resident local FIRST, before
-     * even computing the pulse angle/scale - not lazily right before the
-     * scale-and-draw math like a naive "copy where it's used" port would.
-     * Hoisting the copy to this function's own top (instead of inside
-     * ScaleBoxAboutCenterAndDraw) matches that real instruction order. */
-    FloatUvRect box = *boxSrc;
-    f32 angle = 2.0f * item->promptScale;
-    f32 scale = 0.05f * SinPoly(angle) + 1.0f;
-
-    ClearVtxDesc(0);
-    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0); /* blend mode 4 - alpha-blended, unlike the opaque backgrounds below (always mode 3) */
-    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    FlushChannelState();
-    ScaleBoxAboutCenterAndDraw(&box, scale);
-}
+static void DrawPulsingTitleBox(FrontEndState *item, FloatUvRect *boxSrc);
 
 /* The shared opaque background-quad pair every phase 2/3/4/5 draw case
  * below starts with - 2 of the 5 title%s.cat sub-images FrontEndEntry
@@ -547,7 +474,7 @@ static inline void DrawLanguageSelectBackground(FrontEndState *item) {
 /**
  * @note Address: 0x80025A30
  * @note Size: 0x130
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * GAME_STATE_FRONT_END (0)'s real init handler - see game/GameStates.c's
  * own dispatch table. Clears g_levelTransitionParams entirely (the
@@ -726,7 +653,7 @@ s32 FrontEndEntry(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
 /**
  * @note Address: 0x80024D28
  * @note Size: 0xB4C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
+ * @note Match: 100%
  *
  * State 0 (GAME_STATE_FRONT_END)'s update. Runs the current phase's
  * handler from g_frontEndPhaseHandlers (FrontEndPhases) `tickCount`
@@ -903,7 +830,7 @@ void UpdateFrontEndState(s32 tickCount) {
 /**
  * @note Address: 0x80024C5C
  * @note Size: 0xCC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * GameBoot's BOOT_STAGE_SPLASH_EXIT handler: starts the
  * full-screen fade from opaque to transparent black on g_screenFadeOverlay
@@ -937,7 +864,7 @@ void StartBootSplashExitFade(void) {
 /**
  * @note Address: 0x80024BA0
  * @note Size: 0xBC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * GameBoot's BOOT_STAGE_UNKNOWN_9 handler: arms g_screenFadeOverlay
  * as a fade from transparent to opaque black, the same kind-2 setup as
@@ -965,7 +892,7 @@ void StartBootFinalLoadFade(void) {
  * hold for waits[cursor] seconds (Start skips once a save is loaded),
  * fade out, then fade back in for the next round; after the ninth step it
  * hands over to the title screen.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
+ * @note Match: 100%
  */
 s32 RunFrontEndLoadSequence(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     f32 waits[3] = {5.0f, 5.0f, 5.0f};
@@ -1046,7 +973,7 @@ s32 FrontEndForwardToTitleScreen(FrontEndState *item, PadSlot *pad, f32 elapsedS
 /**
  * @note Address: 0x8002478C
  * @note Size: 0xC4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Phase 2 of g_frontEndPhaseHandlers (FrontEndPhases) - was named
  * "ConfirmMainMenuSelection" from an earlier, incomplete reading (only its
@@ -1151,7 +1078,7 @@ s32 UpdateTitleScreenState(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds
  *
  * NonMatching: register numbering only (the highlight loop's index and
  * item pointer swap r3/r4).
- * @note Match: 99.25% (fuzzy) 16 (objcmp) 16 (rawdiff)
+ * @note Match: 99.25% (fuzzy) 13 (objcmp) 13 (rawdiff)
  */
 s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSeconds) {
 
@@ -1237,7 +1164,7 @@ s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSecon
 /**
  * @note Address: 0x800243EC
  * @note Size: 0x1D8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * The interactive language-select menu shown right after the boot splash:
  * a 2-way toggle seeded from the current language through the code table
@@ -1332,7 +1259,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  * phase 7 (the shared idle/entry phase). The `initialized` field doubles as
  * the phase-8-local sub-state (0=first entry, 1=selecting, 2=applying);
  * dispatch on it is an if/else-if chain with one shared `return -1`.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  */
 s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     u8 codes[2] = {1, 2};
@@ -1381,7 +1308,7 @@ s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSe
  *
  * NonMatching: register numbering only (the highlight loop's index and
  * row pointer swap r3/r4).
- * @note Match: 99.88% (fuzzy) 19 (objcmp) 19 (rawdiff)
+ * @note Match: 99.88% (fuzzy) 10 (objcmp) 10 (rawdiff)
  */
 s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSeconds) {
 
@@ -1590,7 +1517,7 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
 /**
  * @note Address: 0x80023958
  * @note Size: 0x134
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD of g_frontEndPhaseHandlers - see
  * FrontEndPhases's own top comment for the full phases 1/4/5
@@ -1713,10 +1640,44 @@ void DrawBootSplashBackground(TextureCacheEntry *cache) {
     DrawQuad(&g_bootSplashRect, 0x64);
 }
 
+/* The helpers here are plain statics defined at this point, as retail's
+ * literal pool shows: deferred functions compile in reverse, so this pools
+ * their constants between their neighbours'; MWCC still inlines them and
+ * the linker strips the unused copies. */
+
+/**
+ * THE real "Press Start" pulse: `promptScale` (FrontEndState.promptScale,
+ * grown every frame by TitleScreenState's own UpdateTitleScreenState
+ * while phase 2 is showing) drives a continuous
+ * `0.05*sin(2*promptScale)+1.0f` scale, applied to `box`
+ * about its own center - confirmed via direct disasm at 3 real call sites
+ * (below), unconditional every frame at 2 of them (phase 2's own title-
+ * prompt background, phase 5's "came from the title screen" case) and
+ * one-shot only at the 3rd (phase 3/main-menu's own entry frame, which
+ * picks up and freezes whatever pulse phase was left over rather than
+ * animating further - see DrawMainMenuBackground below).
+ */
+static void DrawPulsingTitleBox(FrontEndState *item, FloatUvRect *boxSrc) {
+    /* Retail copies this box to a stack-resident local FIRST, before
+     * even computing the pulse angle/scale - not lazily right before the
+     * scale-and-draw math like a naive "copy where it's used" port would.
+     * Hoisting the copy to this function's own top (instead of inside
+     * ScaleBoxAboutCenterAndDraw) matches that real instruction order. */
+    FloatUvRect box = *boxSrc;
+    f32 angle = 2.0f * item->promptScale;
+    f32 scale = 0.05f * SinPoly(angle) + 1.0f;
+
+    ClearVtxDesc(0);
+    SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0); /* blend mode 4 - alpha-blended, unlike the opaque backgrounds below (always mode 3) */
+    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
+    FlushChannelState();
+    ScaleBoxAboutCenterAndDraw(&box, scale);
+}
+
 /**
  * @note Address: 0x80023504
  * @note Size: 0x2E4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Draws the language-select menu (see UpdateLanguageSelectMenu): each
  * choice's panel and label faded in by its highlight scale, each choice's
@@ -1724,11 +1685,6 @@ void DrawBootSplashBackground(TextureCacheEntry *cache) {
  * plain while `cursor` is the -1 "not yet set" sentinel), three decoration
  * quads and, once a choice is highlighted, that language's preview
  * sentence from g_languagePreviewStrings.
- *
- * NonMatching: retail loads DrawText's last float and builds the 0xFFFF
- * color before it loads the string pointer (arguments evaluated last to
- * first); none of the spellings tried (locals, order) changes that here.
- * The constants are retail's shared pool entries, declared extern const.
  */
 void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuState) {
     s32 i;
@@ -1791,6 +1747,61 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
 /* Real size 0x3CC (symbols.txt) - much bigger than one TexturedRect (16
  * bytes), so this is only the first entry of a larger table; the rest is
  * unconfirmed/unused by this function. */
+
+/* The helpers here are plain statics defined at this point, as retail's
+ * literal pool shows: deferred functions compile in reverse, so this pools
+ * their constants between their neighbours'; MWCC still inlines them and
+ * the linker strips the unused copies. */
+
+/**
+ * Scales `srcBox` about its own center by `scale` (a copy - `srcBox` itself
+ * is left untouched, matching retail's own stack-copy-then-mutate pattern)
+ * and submits it as a single quad via DrawFloatUvRectQuad. Shared by exactly 3 real
+ * call sites (phase 2/title-prompt, phase 3/main-menu's one-shot entry
+ * pose, phase 5/save-slot-select-await's "came from the title screen" case) - all 3
+ * are byte-identical in retail's own disasm (down to the stack-slot
+ * offsets differing only by frame layout), strongly indicating retail
+ * itself had this as one small helper, inlined at each call site under
+ * -O4 auto-inline.
+ *
+ * Both corners are scaled about the center with include/game/PsVec.h's
+ * ScalePointAboutPivot, the same helper DrawText uses to scale its
+ * glyph quads.
+ */
+static void ScaleBoxAboutCenterAndDraw(FloatUvRect *box, f32 scale) {
+    f32 centerX = 0.5f * (box->x0 + box->x1);
+    f32 centerY = 0.5f * (box->y0 + box->y1);
+    f32 center[2];
+
+    center[0] = centerX;
+    center[1] = centerY;
+
+    ScalePointAboutPivot(&box->x0, center, scale);
+    ScalePointAboutPivot(&box->x1, center, scale);
+
+    DrawFloatUvRectQuad(box, 1.0f);
+}
+
+/* Moves an options row's highlight `*scale` toward 1 if `on`, else toward 0. */
+static void StepHighlight(f32 *scale, BOOL on, f32 step) {
+    f32 v = *scale;
+
+    if (on) {
+        if (v < 1.0f) {
+            v += step;
+            if (v > 1.0f) {
+                v = 1.0f;
+            }
+            *scale = v;
+        }
+    } else if (v > 0.0f) {
+        v -= step;
+        if (v < 0.0f) {
+            v = 0.0f;
+        }
+        *scale = v;
+    }
+}
 
 /**
  * @note Address: 0x80022DEC
