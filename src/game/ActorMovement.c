@@ -3163,7 +3163,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 99.34% (fuzzy) 514 (objcmp) 514 (rawdiff)
+ * @note Match: 99.42% (fuzzy) 169 (objcmp) 169 (rawdiff)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -3353,7 +3353,10 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
                     } else if (hi == 0x700) {
                         index = 0x1D;
                     } else {
-                        index = (hi == 0x400) ? 0x1C : 0x19;
+                        index = 0x19;
+                        if (hi == 0x400) {
+                            index = 0x1C;
+                        }
                     }
                     SetMovementPose(arg0, index);
                     return;
