@@ -23,7 +23,7 @@
 /**
  * @note Address: 0x80053310
  * @note Size: 0x314
- * @note Match: 94.77% (fuzzy) 48 (objcmp) 48 (rawdiff)
+ * @note Match: 98.07% (fuzzy) 43 (objcmp) 43 (rawdiff)
  *
  * TickSpiderWeb's own state-3 delegate for the "attached
  * projectile" record (`sub`): accumulates `sub->0x20` by `delta`
@@ -76,13 +76,19 @@ s32 TickSpiderWebLaunch(void *a, Actor *b, SpiderwebExtraData *sub) {
     }
 
     {
-        f32 halfRemaining = remaining / 2.0f;
-        f32 ratio = 20.0f / sub->mass;
-        f32 sqrtRatio = FastSqrt(ratio);
-        f32 cosVal = CosPoly(sub->mass * sqrtRatio);
-        f32 scaled = sub->amplitude * cosVal * halfRemaining;
-        void *tableEntry = g_scene->shapeTable->entries[b->param2].shape;
+        f32 ratio;
+        f32 sqrtRatio;
+        f32 cosVal;
+        f32 scaled;
+        void *tableEntry;
         Actor *attached;
+
+        remaining /= 2.0f;
+        ratio = 20.0f / sub->mass;
+        sqrtRatio = FastSqrt(ratio);
+        cosVal = CosPoly(sub->mass * sqrtRatio);
+        scaled = sub->amplitude * cosVal * remaining;
+        tableEntry = g_scene->shapeTable->entries[b->param2].shape;
 
         SetSpiderwebSpokeDepth(sub, tableEntry, sub->spoke, scaled);
 
