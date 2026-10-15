@@ -532,23 +532,29 @@ s32 AcquireSoundChannel(s32 channel) {
  * then shrinks `data` to end where the samples begin (MusyX has copied
  * them out). Returns the new record's stack index.
  *
- * NonMatching: 15 raw diffs remain (register allocation in the sndPushGroup
- * call setup + 4-instruction length difference, target=188, base=192).
- * @note Match: 48.38% (fuzzy) 15 (objcmp) 15 (rawdiff)
+ * NonMatching: one instruction short. Retail converts trackId to u16 into r0
+ * before `data` leaves r4, then copies it into r4 for sndPushGroup; ours
+ * converts straight into r4. FadeSeMasterVolume shows the same idiom (a
+ * narrow store plus a narrow argument) and matches; no form of this body
+ * found so far reproduces it. The missing instruction shifts every later
+ * word, so the raw-diff count overstates the gap: a reordered body scored
+ * 15 raw diffs by coincidental alignment while matching retail far worse.
+ * @note Match: 80.74% (fuzzy) 42 (objcmp) 42 (rawdiff)
  */
 s32 PushSoundGroup(s32 trackId, void *data) {
     SoundGroupData *header = data;
     SoundGroupRecord *record;
-    u16 groupId = (u16) trackId;
-    int index = g_songBankState.groupStackDepth;
+    u8 index = g_songBankState.groupStackDepth;
+
     record = &g_songBankState.groupStack[index];
-    record->samples = (u8 *) header + header->samplesOffset;
-    record->groupId = groupId;
+    g_songBankState.groupStackDepth++;
+
+    record->groupId = trackId;
     record->project = (u8 *) header + header->projectOffset;
     record->sampleDir = (u8 *) header + header->sampleDirOffset;
     record->pool = (u8 *) header + header->poolOffset;
-    g_songBankState.groupStackDepth++;
-    sndPushGroup(record->project, groupId, record->samples, record->sampleDir, record->pool);
+    record->samples = (u8 *) header + header->samplesOffset;
+    sndPushGroup(record->project, trackId, record->samples, record->sampleDir, record->pool);
     record->data = Z_Realloc(data, header->samplesOffset);
     return index;
 }
