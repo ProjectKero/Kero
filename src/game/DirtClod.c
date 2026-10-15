@@ -181,10 +181,37 @@ void AddPerpendicularXZ3C(void *a, void *b, void *out) {
     outB->z -= dz;
 }
 
+/* Sets the alpha-tested, blended, unlit state the billboards draw with,
+ * bound to the owner's texture, with depth writes per the task's flag 0x2000.
+ * Returns whether fog was on (it is switched off). */
+static inline s32 SetBillboardBlendState(ParticleTask *task, DirtClodExtraData *owner) {
+    s32 fogWasOn;
+
+    GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
+    if (fogWasOn != 0) {
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+    }
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    BindTextTexture(owner->kind);
+    SetChannelParams(0, 0xF, 0, 0, 0, 1);
+    SetChannelParams(2, 0xF, 0, 0, 0, 1);
+    DisableTexCoordGen(0, 0, 4, 0x3C);
+    SetTevOrder(0, 0, 0, 4);
+    SetTexCoordGenCount(1);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (task->flags >> 0xD) & 1);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+    return fogWasOn;
+}
+
 /**
  * @note Address: 0x8008F4C8
  * @note Size: 0x460
- * @note Match: 95.44% (fuzzy) 247 (objcmp) 247 (rawdiff)
+ * @note Match: 99.20% (fuzzy) 42 (objcmp) 42 (rawdiff)
  *
  * Draw callback of a ParticleTask whose particles are drawn as plain white
  * quads that face the camera: `size` either side of the particle's position,
@@ -193,11 +220,11 @@ void AddPerpendicularXZ3C(void *a, void *b, void *out) {
  * pointers up). Fog and lighting are off and the blend is the usual source
  * alpha one while it draws; Z is written when the task is PARTICLE_TASK_Z_WRITE.
  *
- * NonMatching: retail reloads the texture coordinate constants at every vertex and saves five registers with stmw.
+ * NonMatching: saved-register numbering (owner, node and the fog flag).
  */
 void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
-    AlignedMtx44 worldMtx;
     AlignedMtx44 cameraMtx;
+    AlignedMtx44 worldMtx;
     f32 in[4][3];
     f32 out[4][3];
     s32 fogWasOn;
@@ -210,24 +237,7 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
 
         GetInverseViewRotation(item, node, cameraMtx.m);
         ownerExtra = owner->extraData;
-        GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
-        if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-        }
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-        BindTextTexture(ownerExtra->kind);
-        SetChannelParams(0, 0xF, 0, 0, 0, 1);
-        SetChannelParams(2, 0xF, 0, 0, 0, 1);
-        DisableTexCoordGen(0, 0, 4, 0x3C);
-        SetTevOrder(0, 0, 0, 4);
-        SetTexCoordGenCount(1);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (((ParticleTask *) item)->flags >> 0xD) & 1);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+        fogWasOn = SetBillboardBlendState(item, ownerExtra);
         if (((ParticleTask *) item)->flags & 0x20) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
