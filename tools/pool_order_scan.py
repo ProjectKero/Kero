@@ -7,8 +7,11 @@ out of order, which shifts every later pool relocation in the unit (see the
 kero-register-tiebreak skill, "Anonymous pool order is creation order").
 Differences confined to the last word (alignment padding) are skipped.
 
-Usage: python tools/pool_order_scan.py [--all]
-  --all  also list units whose pools hold different literals
+Usage: python tools/pool_order_scan.py [--reordered-only]
+  Lists both kinds: "reordered" (same literals, different order) and
+  "different" (a literal missing or extra). Check both before calling a
+  pool fixed: a change can trade a reordered pool for a different one.
+  --reordered-only  list only reordered pools
 """
 import glob
 import os
@@ -28,7 +31,7 @@ def fmt(ws):
 
 
 def main():
-    show_all = "--all" in sys.argv
+    show_all = "--reordered-only" not in sys.argv
     for target in sorted(glob.glob("build/GKREB2/obj/**/*.o", recursive=True)):
         base = target.replace("build/GKREB2/obj/", "build/GKREB2/src/")
         if not os.path.exists(base):

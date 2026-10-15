@@ -45,40 +45,7 @@ typedef struct {
     s32 value;
 } IntElem;
 
-/* Takes the level player as the rider if it is standing (pose 6), not in state 0x80 and
- * rising enough, and close enough to the anchor: its position becomes the home position.
- * A player that is not there at all clears the rider; one that is there but not catchable
- * leaves it. */
-static inline s32 CatchLevelPlayer(DinoBirdExtraData *self) {
-    Actor *player = g_levelData->player;
-
-    if (player != NULL) {
-        RenderSlotExtraData *playerExtra = player->extraData;
-
-        if (playerExtra->flags & 0x80) {
-            return 0;
-        }
-        if (playerExtra->pose == 6) {
-            if (playerExtra->unk10 < 0.03f) {
-                return 0;
-            }
-            {
-                f32 dx = self->anchor->pos.x - player->pos.x;
-                f32 dz = self->anchor->pos.z - player->pos.z;
-
-                if (dz * dz + dx * dx < 4.0f) {
-                    self->home.x = player->pos.x;
-                    self->home.y = player->pos.y;
-                    self->home.z = player->pos.z;
-                    self->rider = player;
-                    return 1;
-                }
-            }
-        }
-    }
-    self->rider = NULL;
-    return 0;
-}
+static s32 CatchLevelPlayer(DinoBirdExtraData *self);
 
 /* Adds a point to the polyline of `actor`, and the length up to it. The
  * point's coordinates are never set: retail stores whatever its float
@@ -142,7 +109,7 @@ DirectionBasis *TurnBasisToward(DirectionBasis *basis, Vec *from, Vec *a, Vec *b
 /**
  * @note Address: 0x80049ED0
  * @note Size: 0x1A4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Makes a coded actor for `source` (flagging `source` 0x08000000) with extra
  * data code 0xD: a polyline that starts with two points, remembering `target`
@@ -279,7 +246,7 @@ void AddDinoBirdBonusBubble(Actor *actor, s32 value) {
 /**
  * @note Address: 0x800497D4
  * @note Size: 0x5AC
- * @note Match: 97.78% (fuzzy) 156 (objcmp) 156 (rawdiff)
+ * @note Match: 97.78% (fuzzy) 149 (objcmp) 149 (rawdiff)
  *
  * The Dino-Bird's catching state. It waits for the level player,
  * standing (pose 6) and not in state 0x80, with a rise of at least 0.03f
@@ -417,7 +384,7 @@ s32 UpdateDinoBirdCatchState(Scene *scene, Actor *actor, DinoBirdExtraData *ctx,
  * handlers. Returns 0.
  *
  * Byte-identical to retail; the unit stays NonMatching with its two siblings.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  */
 s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     Actor *carrier;
@@ -481,7 +448,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
 /**
  * @note Address: 0x80048FF4
  * @note Size: 0x4B0
- * @note Match: 96.92% (fuzzy) 235 (objcmp) 235 (rawdiff)
+ * @note Match: 96.92% (fuzzy) 233 (objcmp) 233 (rawdiff)
  *
  * The other state handler of the Dino-Bird: while it has a rider and
  * the course has a hazard event slot, it counts 2.0f seconds at a time
@@ -572,7 +539,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
 /**
  * @note Address: 0x80048AF0
  * @note Size: 0x504
- * @note Match: 97.90% (fuzzy) 156 (objcmp) 156 (rawdiff)
+ * @note Match: 97.90% (fuzzy) 149 (objcmp) 149 (rawdiff)
  *
  * A state handler (returns 1 when the state is over) of a gadget that carries
  * an actor along a looping spline. It advances the spline time; when the
@@ -789,6 +756,43 @@ void TickDinoBird(Scene *scene, Actor *actor) {
     ctx->prevPos.x = ctx->carrier->pos.x;
     ctx->prevPos.y = ctx->carrier->pos.y;
     ctx->prevPos.z = ctx->carrier->pos.z;
+}
+
+/* Takes the level player as the rider if it is standing (pose 6), not in state 0x80 and
+ * rising enough, and close enough to the anchor: its position becomes the home position.
+ * A player that is not there at all clears the rider; one that is there but not catchable
+ * leaves it. A plain static here, as retail's pool shows: compiled between
+ * UpdateSceneViewPathFollow and TickDinoBird (deferred functions go in
+ * reverse), then inlined; the linker strips the unused copy. */
+static s32 CatchLevelPlayer(DinoBirdExtraData *self) {
+    Actor *player = g_levelData->player;
+
+    if (player != NULL) {
+        RenderSlotExtraData *playerExtra = player->extraData;
+
+        if (playerExtra->flags & 0x80) {
+            return 0;
+        }
+        if (playerExtra->pose == 6) {
+            if (playerExtra->unk10 < 0.03f) {
+                return 0;
+            }
+            {
+                f32 dx = self->anchor->pos.x - player->pos.x;
+                f32 dz = self->anchor->pos.z - player->pos.z;
+
+                if (dz * dz + dx * dx < 4.0f) {
+                    self->home.x = player->pos.x;
+                    self->home.y = player->pos.y;
+                    self->home.z = player->pos.z;
+                    self->rider = player;
+                    return 1;
+                }
+            }
+        }
+    }
+    self->rider = NULL;
+    return 0;
 }
 
 /**

@@ -811,6 +811,11 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
  * below), 3 keeps the sound going and blows until the player leaves its
  * range and 4 rests. Every frame the funnel layers then spin by turning
  * their basis, and the monster is turned to face the camera.
+ *
+ * NonMatching: register numbering, and the unit's float pool order: retail
+ * creates the reach test's 1.0f / 14.0f ahead of its 4.5f and 4.0f (the
+ * code is the same; MWCC canonicalises every spelling of the expression
+ * tried, and `/ 14.0f` gives an fdivs retail doesn't have).
  */
 s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
     f32 sinA;
