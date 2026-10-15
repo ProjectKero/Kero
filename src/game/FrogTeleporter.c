@@ -201,6 +201,8 @@ void TickFrogTeleporterSpiral(Scene *scene, Actor *anchor, FrogTeleporterState *
     }
 }
 
+static Actor *SpawnTeleportMarker(Actor *actor, Actor *player, s32 kind);
+
 /**
  * @note Address: 0x80051824
  * @note Size: 0x368
@@ -218,7 +220,6 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
     Actor *self = state->self;
     MotionSweep *part = ((RenderSlotExtraData *) player->extraData)->sweep;
     Actor *marker;
-    Actor *carrier;
     f32 dx;
     f32 dz;
     f32 inv;
@@ -256,13 +257,7 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
         PlaySfxAtPositionB(0x11B, &self->pos, 20.0f);
         break;
     }
-    marker = SpawnPositionedEmitter(self, player->pos.x - self->pos.x, 5.0f, player->pos.z - self->pos.z);
-    marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    marker->flags |= ACTOR_FLAG_DYNAMIC;
-    carrier = AllocActor(ACTOR_TYPE_PARTICLE, (u32) marker, -1);
-    carrier->particleTasks[0] = AllocParticleTask(carrier, 3, 0x200, &marker->pos, marker);
-    carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-    carrier->flags |= ACTOR_FLAG_DYNAMIC;
+    marker = SpawnTeleportMarker(self, player, 3);
     StartFollowLimitTimer(marker, 1.0f, SetChainedFieldFlag2, IsChainedFieldClear2);
     if (state->follower != NULL) {
         StartFollowLimitTimer(state->follower, 1.0f, SetChainedFieldFlag, IsChainedFieldClear);
@@ -275,7 +270,7 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
 /**
  * @note Address: 0x800512D0
  * @note Size: 0x554
- * @note Match: 98.91% (fuzzy) 70 (objcmp) 70 (rawdiff)
+ * @note Match: 98.91% (fuzzy) 68 (objcmp) 68 (rawdiff)
  *
  * Per-frame update of a Frog Teleporter (ACTOR_CODE_FROG_TELEPORTER). Its
  * state (FrogTeleporterState.mode) runs: wait for the frog to land on it
@@ -455,7 +450,7 @@ s32 HitFrogTeleporter(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8005128C
  * @note Size: 0x1C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Sets the Frog Teleporter's launch speed and launch angle; the angle is given in
  * degrees and stored negated, in radians.
@@ -471,7 +466,7 @@ void SetFrogTeleporterLaunch(Actor *actor, f32 speed, f32 angle) {
 /**
  * @note Address: 0x8005126C
  * @note Size: 0x20
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Named the pooled float constant (0.017453292f, pi/180) instead of a bare
  * 0.017453292f literal, closing the old anonymous-vs-named relocation gap.
@@ -487,6 +482,25 @@ void SetFrogTeleporterLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawD
     sub->state.aimSpread = 0.017453292f * pitchDeg;
     sub->state.speedSpread = value;
     sub->state.angleSpread = 0.017453292f * yawDeg;
+}
+
+/* Spawns a marker emitter at the player's x/z, five units up, relative to
+ * `actor`, with a particle actor carrying task `kind`. A plain static
+ * here, as retail's pool shows: compiled just before
+ * SetFrogTeleporterLaunchSpread (deferred functions go in reverse), then
+ * inlined into LaunchFromFrogTeleporter; the linker strips the unused
+ * copy. */
+static Actor *SpawnTeleportMarker(Actor *actor, Actor *player, s32 kind) {
+    Actor *marker = SpawnPositionedEmitter(actor, player->pos.x - actor->pos.x, 5.0f, player->pos.z - actor->pos.z);
+    Actor *carrier;
+
+    marker->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    marker->flags |= ACTOR_FLAG_DYNAMIC;
+    carrier = AllocActor(ACTOR_TYPE_PARTICLE, (u32) marker, -1);
+    carrier->particleTasks[0] = AllocParticleTask(carrier, kind, 0x200, &marker->pos, marker);
+    carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    carrier->flags |= ACTOR_FLAG_DYNAMIC;
+    return marker;
 }
 
 /**
