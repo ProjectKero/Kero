@@ -56,9 +56,11 @@ build/GKREB2/src/<unit>.o <Func> --full`.
   QuatToMtx33 in game/QuatMath).** Retail reloads `kFloatOne` in the
   else branch where ours reuses the first load. The literal 1.0f, a
   stack read or a volatile read reproduce the scheduling but read the wrong
-  object. Untried: `#pragma opt_common_subs off` around the else branch,
-  a `register` local. A matrix-filling inline helper (stores through a
-  pointer) does not change it.
+  object. Retail also keeps m[0][0], m[1][1] and m[2][2] in registers from
+  the fill into the else branch, where ours reloads m[2][2]'s copy. No
+  effect or worse: opt_common_subs, opt_propagation, opt_lifetimes and
+  opt_dead_assignments off for the function; a matrix-filling inline helper;
+  comparing against `m` instead of the copy.
 - **Unfolded `addi rX, rY, 0` (DrawGlowRings in game/GlowRings,
   DrawFadingParticleItem in game/SparkParticles).** Retail forms each shape
   pointer as base + 0 in a new register, then copies and adds 0x10 for the
