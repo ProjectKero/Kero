@@ -28,10 +28,10 @@ REMINDER = (
     "relying on this wakeup to continue work: run ListAgents now - if "
     "nothing is actually running, don't just wait, do real work "
     "directly this turn instead of sleeping. The real standing backlog "
-    "is the kero_undecompiled_leads memory (single hub for every open "
-    "decompilation lead, 24KB+) - load/check it before assuming "
-    "there's nothing to do, not just whatever narrower sweep prompted "
-    "the last few commits."
+    "is the laptop permuter queue in handoffs/laptop-permuter-requests.md "
+    "(its section 3 queue, and section 5 for rows still without results) "
+    "- check it before assuming there's nothing to do, not just whatever "
+    "narrower sweep prompted the last few commits."
 )
 
 
