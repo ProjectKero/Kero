@@ -17,14 +17,16 @@ static ARQRequest* __ARQRequestQueueHi;
 static ARQRequest* __ARQRequestTailHi;
 static ARQRequest* __ARQRequestQueueLo;
 static ARQRequest* __ARQRequestTailLo;
-static ARQRequest* __ARQRequestQueueTemp;
-static ARQRequest* __ARQRequestTailTemp;
 static ARQRequest* __ARQRequestPendingHi;
 static ARQRequest* __ARQRequestPendingLo;
 static ARQCallback __ARQCallbackHi;
 static ARQCallback __ARQCallbackLo;
 static u32 __ARQChunkSize;
 static BOOL __ARQ_init_flag;
+/* Only the request-removal functions use these, and the linker strips them;
+ * defined last so the kept variables sit where retail's do. */
+static ARQRequest* __ARQRequestQueueTemp;
+static ARQRequest* __ARQRequestTailTemp;
 
 void __ARQPopTaskQueueHi(void) {
     if (__ARQRequestQueueHi) {
@@ -40,7 +42,7 @@ void __ARQPopTaskQueueHi(void) {
 }
 
 /**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 12 (rawdiff)
+ * @note Match: 100%
  */
 void __ARQServiceQueueLo(void) {
     if (__ARQRequestPendingLo == 0 && __ARQRequestQueueLo) {
@@ -74,7 +76,7 @@ void __ARQServiceQueueLo(void) {
 void __ARQCallbackHack(u32 unused) {}
 
 /**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 11 (rawdiff)
+ * @note Match: 100%
  */
 void __ARQInterruptServiceRoutine() {
     if (__ARQCallbackHi) {
@@ -110,7 +112,7 @@ void __ARQPushTempQueue(ARQRequest* task) {
 }
 
 /**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
+ * @note Match: 100%
  */
 void ARQInit(void) {
     if (__ARQ_init_flag != TRUE) {
@@ -132,7 +134,7 @@ void ARQReset(void) {
 }
 
 /**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  */
 void ARQPostRequest(ARQRequest* request, u32 owner, u32 type, u32 priority, u32 source, u32 dest, u32 length, ARQCallback callback) {
     BOOL level;
