@@ -389,6 +389,51 @@ reference `extern const <type> <name>;`.
   `p = (u8 *)base; ... *(T *)(p + offsetof(Type, field))`. Name one real
   field; never compose or subtract offsets (see "missed nested type").
 
+## Paired-single asm and helpers
+
+- **Hand-copied asm islands are usually inlined PsVec helpers.** A function
+  with its own `asm {}` blocks for a cross product, a scale-add or a
+  subtract (often with a "scratch" Vec it stores and reloads) almost always
+  inlined SubVec/CrossVec/ScaleAddVec/QuantizeColor4f. Replace the islands
+  with the helpers first; DrawChampionAimRibbon went 179 -> 21.
+- **An asm store cannot vanish.** If retail computes `a - b + c` entirely
+  in paired-single registers and stores only the result, it called one
+  helper doing all of it (SubAddVec), not SubVec then AddVec.
+- **Stack matrix addressed off r1 means a helper parameter.** When retail's
+  asm reads a local matrix as `psq_l fX, 0x90(r1)`, the asm sat in an
+  inline helper whose matrix parameter folded to the stack address. In-place
+  asm with a `register f32 *m = &mtx.m[0][0]` local keeps `m` in a saved
+  register instead (GetAttachPointPositions).
+- **Load the scale where retail does.** A one-time `psq_l` of a constant
+  pair that retail places after a call (GXBegin) is a register-variable load
+  written at that point, not before it.
+
+## Values, copies and reloads
+
+- **A `fmr` copy retail keeps is CSE output.** `distSq = edgeLenSq;` is
+  copy-propagated away; `distSq = LengthSqXZ(same args);` evaluated a second
+  time becomes the copy retail has (ResolveSweepVsQuadFootprint).
+- **Narrow through a typed local.** PushSoundGroup matched with
+  `short groupId; groupId = trackId & 0xFFFF;` then storing `groupId`.
+- **Re-evaluate a global table expression instead of caching a pointer.**
+  Retail's `lfsx` from a fixed base plus a byte-offset counter came from
+  writing `g_table[idx].field[i]` in the loop; a `T *rows = &g_table[idx]`
+  local strength-reduces to a walking pointer (TickTargetIdle 138 -> 21).
+- **A reload after a call or store marks a fresh read in the source.** When
+  retail reloads `x->extraData` where ours reuses it, write the second read
+  out again (or through a different path, e.g. `g_levelData->player`).
+- **Check which pointer a helper really gets.** TickFrozo passed
+  `extra->model` to a helper that reads `->extraData` as the Frozo's own
+  data; retail passes `self`. A wrong argument shows up as a long register
+  cascade, not as an obviously wrong instruction.
+- **`const` globals with initializers fold into pool literals** anywhere in
+  the unit (MWCC compiles functions after parsing the whole file), so a
+  retail reference to a named `.sdata2` constant defined in the same unit
+  cannot be reproduced with `const f32 k = ...;`.
+- **One variable for two values.** When two results share a saved register
+  in retail (the first curve and `sizeB`; `rise` replacing apexHeight), they
+  were one local reused.
+
 ## Known negative results
 
 - **Hoisting loop invariants** that retail clearly hoists can make a
