@@ -149,7 +149,7 @@ static inline s32 TryFrozoGrab(Actor *frozo, Actor *target) {
 /**
  * @note Address: 0x80066F40
  * @note Size: 0x398
- * @note Match: 93.04% (fuzzy) 201 (objcmp) 201 (rawdiff)
+ * @note Match: 98.78% (fuzzy) 17 (objcmp) 17 (rawdiff)
  *
  * Tick of Frozo (actor code 0x26, Bottle Cap #37; ice4 places 2), whose
  * club swing (TickFrozoSwing) hits its combo targets; the course script runs
@@ -211,6 +211,7 @@ static inline s32 TryFrozoGrab(Actor *frozo, Actor *target) {
  * Every path ends with the shared tail:
  * `AdvanceAnimTimerAndEvaluate(extra->0x50, a->0x4)`.
  *
+ * NonMatching: `a` and the player take each other's saved registers.
  */
 void TickFrozo(void *a, Actor *self) {
     FrozoExtraData *extra = self->extraData;
@@ -218,15 +219,18 @@ void TickFrozo(void *a, Actor *self) {
 
     switch (state) {
     case 0: {
+        RenderSlotExtraData *ownerExtra;
         Actor *target;
+
         extra->timer += ((Scene *) a)->frameDt;
         if (extra->timer > 1.0f) {
             extra->model->flags |= ACTOR_FLAG_SOLID;
         }
 
         target = g_levelData->player;
+        ownerExtra = extra->model->extraData;
         if (target != NULL) {
-            s32 result = TryFrozoGrab(extra->model, target);
+            s32 result = TryFrozoGrab(self, target);
 
             if (result != 0) {
                 if (extra->model->flags & 0x800000) {
@@ -236,8 +240,6 @@ void TickFrozo(void *a, Actor *self) {
                 extra->timer = 0.0f;
             }
         } else if (extra->timer > 8.0f) {
-            RenderSlotExtraData *ownerExtra = extra->model->extraData;
-
             /* Retail stores the masked flags back, clearing every bit but
              * 0x80000000. */
             if (ownerExtra->flags &= RENDER_SLOT_ANIM_DONE) {
@@ -283,11 +285,8 @@ void TickFrozo(void *a, Actor *self) {
         break;
     case 4: {
         if (g_levelData->player == NULL) {
-            Actor *owner = extra->model;
-            RenderSlotExtraData *ownerExtra = owner->extraData;
-
-            ownerExtra->pendingAnim = 0;
-            ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
+            ((RenderSlotExtraData *) extra->model->extraData)->pendingAnim = 0;
+            ((RenderSlotExtraData *) extra->model->extraData)->flags &= ~RENDER_SLOT_ANIM_HOLD;
             extra->state = 1;
         }
         break;
@@ -306,13 +305,13 @@ void TickFrozo(void *a, Actor *self) {
             ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
             ownerExtra->pendingAnim = 0;
             extra->state = 0;
-        } else if (g_levelData->player == NULL) {
-            ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
-        } else {
-            SwitchAnimChannel(owner, 0);
+        } else if (g_levelData->player != NULL) {
+            SwitchAnimChannel(extra->model, 0);
             extra->timer = 0.0f;
             ownerExtra->flags &= ~RENDER_SLOT_ANIM_HOLD;
             extra->state = 0;
+        } else {
+            ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
         }
         break;
     }
