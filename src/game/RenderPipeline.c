@@ -108,24 +108,6 @@ u8 g_tevAlphaPresets[27][4] = {
 u8 g_tevColorInputRemap[8] = {0x0A, 0x00, 0x08, 0x02, 0x0A, 0x04, 0x00, 0x00};
 u8 g_tevAlphaInputRemap[8] = {0x05, 0x00, 0x04, 0x01, 0x05, 0x02, 0x00, 0x00};
 
-/* BuildOrthoMtx44's near/far-clip values (0.0f/10000.0f, confirmed via the
- * retail DOL's own .sdata2 constant pool) - was previously modeled as
- * private `static f32` locals (silently defaulting to 0.0f/0.0f, wrong
- * for the far value and only "working" for near by accident), when
- * retail actually references the same real shared 0.0f constant
- * (0.0f, already used this way by DrawEngineFlush.c/
- * DrawItemListSetup.c/RenderEngine.c) and a 10000.0f far-clip
- * constant. Fixing this, combined with `__attribute__((aligned(16)))` on
- * SetTextRenderState's own `Mtx44 box` local (matches retail's real
- * dynamic stack-realignment prologue, same fix as BindDrawItemTexture's/
- * OpAxisAngleToSceneRotation's `Mtx44`/`color[16]`
- * locals elsewhere), fixed SetTextRenderState. */
-static u8 sSkipFrameCopy;
-/* one-shot "screen un-black is pending" flag - real setter is
- * RenderEngine_init (src/game/RenderEngine.c), which sets it to 1 at boot
- * alongside g_videoInitialized (a separate, permanent init-done guard byte).
- * Consumed (read-and-cleared) below. Can't be `static` since the real
- * setter lives in a different TU. */
 extern u8 g_pendingUnblack; /* sign never observable: only ever set to 1 (RenderEngine_init), cleared to 0, and compared != 0 - u8/s8 are codegen-identical here, u8 kept */
 
 /* real global, size 0x1420 - shared render/message-channel state blob. Layout confirmed by
@@ -610,7 +592,7 @@ void SetCopyClearParams(u32 clearMode, s32 color, f32 depth) {
 /**
  * @note Address: 0x80134124
  * @note Size: 0x318
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Resets g_renderState to the per-frame defaults every game state starts
  * drawing from: Z compare/update on, back-face culling, blending and alpha
@@ -696,7 +678,7 @@ s32 ResetRenderState(void) {
 /**
  * @note Address: 0x80133FC4
  * @note Size: 0x160
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Finishes a frame's copy-to-XFB: if the pending "clear" bit is set,
  * clears it and applies the cached clear color/depth via

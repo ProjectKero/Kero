@@ -65,4 +65,8 @@ void GetViewportRect(ViewportRect *dst);
 void SetViewportRect(ViewportRect *rect, s32 apply);
 void RenderEngine_init(void);
 
+/* Set at boot so the first frame copy is skipped; read and cleared by
+ * FinishFrameCopy and ResetRenderState. Defined outside this unit. */
+extern u8 sSkipFrameCopy;
+
 #endif
