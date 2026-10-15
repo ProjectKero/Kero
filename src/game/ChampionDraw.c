@@ -1911,9 +1911,9 @@ void DrawIndexedLevelBox(u32 a, s32 b) {
  * `UpdateLevelState` as `DrawFormattedLevelMessage(ctx[
  * 0x861B], (s8) ctx[0x861A])`. A no-op unless `b >= 0`. Formats a
  * message string via `sprintf` using the current language's format
- * string (`g_levelMessageFormats[lang*3+0]`) and `g_playerNumberStrings[b]`, draws it,
+ * string (`g_levelMessageFormats[lang][0]`) and `g_playerNumberStrings[b]`, draws it,
  * then draws the current language's fixed line-1/line-2 text
- * (`g_levelMessageFormats[lang*3+1]`/`[lang*3+2]`) - the line-2 draw is skipped
+ * (`g_levelMessageFormats[lang][1]`/`[2]`) - the line-2 draw is skipped
  * when that language's own line-2 string is empty (first byte 0). The
  * colour argument (`0xF2F264FF`, an integer packed-color value, same
  * at all 3 call sites) is loaded into a GPR, not an FPU register -
@@ -1934,11 +1934,11 @@ void DrawFormattedLevelMessage(s32 a, s32 b) {
     lang = GetLanguage();
     BindTextRenderState();
 
-    sprintf(buf, g_levelMessageFormats[lang * 3 + 0], g_playerNumberStrings[b]);
+    sprintf(buf, g_levelMessageFormats[lang][0], g_playerNumberStrings[b]);
     DrawText(1.0f, 320.0f, 140.0f, buf, 0xF2F264FF);
-    DrawText(1.0f, 320.0f, 160.0f, g_levelMessageFormats[lang * 3 + 1], 0xF2F264FF);
-    if (g_levelMessageFormats[lang * 3 + 2][0] != 0) {
-        DrawText(1.0f, 320.0f, 180.0f, g_levelMessageFormats[lang * 3 + 2], 0xF2F264FF);
+    DrawText(1.0f, 320.0f, 160.0f, g_levelMessageFormats[lang][1], 0xF2F264FF);
+    if (g_levelMessageFormats[lang][2][0] != 0) {
+        DrawText(1.0f, 320.0f, 180.0f, g_levelMessageFormats[lang][2], 0xF2F264FF);
     }
 }
 

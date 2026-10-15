@@ -1119,25 +1119,37 @@ char *g_saveSlotEmptyLabels[6] = {
 
 char *g_playerNumberStrings[2] = { "1", "2" };
 
-char *g_levelMessageFormats[18] = {
-    "",
-    "",
-    "",
-    "The analog controller in controller port %s is",
-    "not detected. Please insert an analog controller",
-    "and press the START button to continue.",
-    "El mando del puerto de mando %s ha sido extraido.",
-    "Inserta de nuevo el mando y pulsa el bot\363n START",
-    "para continuar.",
-    "La manette dans le port de manette N\260%s a \351t\351 retir\351e. ",
-    "R\351ins\351rer la manette et appuyer sur START pour continuer.",
-    "",
-    "Der Controller in Controller-Steckplatz %s wurde entfernt.",
-    "Bitte Controller wieder einstecken und START-Taste dr\374cken,",
-    "um fortzufahren.",
-    "Il controller nell'ingresso controller %s e' stato rimosso.",
-    "Ricollega il controller e premi il tasto START per continuare.",
-    "",
+char *g_levelMessageFormats[6][3] = {
+    {
+        "",
+        "",
+        "",
+    },
+    {
+        "The analog controller in controller port %s is",
+        "not detected. Please insert an analog controller",
+        "and press the START button to continue.",
+    },
+    {
+        "El mando del puerto de mando %s ha sido extraido.",
+        "Inserta de nuevo el mando y pulsa el bot\363n START",
+        "para continuar.",
+    },
+    {
+        "La manette dans le port de manette N\260%s a \351t\351 retir\351e. ",
+        "R\351ins\351rer la manette et appuyer sur START pour continuer.",
+        "",
+    },
+    {
+        "Der Controller in Controller-Steckplatz %s wurde entfernt.",
+        "Bitte Controller wieder einstecken und START-Taste dr\374cken,",
+        "um fortzufahren.",
+    },
+    {
+        "Il controller nell'ingresso controller %s e' stato rimosso.",
+        "Ricollega il controller e premi il tasto START per continuare.",
+        "",
+    },
 };
 
 VsSetupStringTable g_vsSetupStringTableJapanese = {

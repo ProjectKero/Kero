@@ -53,7 +53,8 @@ extern s16 g_characterAimReactions[20][8];
  * 20-entry `char *` table (game/sweep_data/sweep_data_80167448_3.c). */
 extern void *g_characterNameTable[6];
 
-extern char *g_levelMessageFormats[18];
+/* The three lines of the controller-removed message, per language. */
+extern char *g_levelMessageFormats[6][3];
 
 /* The scoreboard caption in each language. */
 extern char *g_scoreboardTitleTexts[6];
