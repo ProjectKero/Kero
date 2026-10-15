@@ -520,7 +520,7 @@ void OpCheckOwnerArrayElementFieldZero(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x80029D6C
  * @note Size: 0xF0
- * @note Match: 95.58% (fuzzy) 11 (objcmp) 11 (rawdiff)
+ * @note Match: 99.67% (fuzzy) 4 (objcmp) 4 (rawdiff)
  *
  * Opens a choice popup with one item per string of the script resource
  * stack[-1] (a count, then the entries), item stack[-2] flagged 8, at x 0xC0
@@ -535,9 +535,9 @@ void OpBuildCenteredResolvedArrayDisplayObject(KeroFiber *record, void *stack) {
     u8 *res = GetKeroResource(record->vm, argStack[-1]);
     PadTriggerPopupRecord *obj = AllocPadTriggerPopupRecord();
     s32 *resArr = (s32 *) res;
-    s32 count = resArr[0];
-    s32 *p = &resArr[1];
     s32 i;
+    s32 *p = &resArr[1];
+    s32 count = resArr[0];
     s32 half;
 
     for (i = 0; i < count; i++) {
