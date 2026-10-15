@@ -80,6 +80,13 @@ build/GKREB2/src/<unit>.o <Func> --full`.
   stop it inlining into itself past one level. Best partial: `inline`
   SampleAnimBoneTrack with macros there (76 mismatches vs 86), not landed
   because PoseAnimBoneTree/EvaluateAnimChannel got worse.
+- **InitTinyTee (game/TinyTee) reads its stack parameters as words.**
+  Retail loads shapeE-shapeG with `lwz` (32-bit parameters) yet passes
+  every shape to AppendMotionFrame(u16 frame) with no `clrlwi`. Declaring
+  the shapes `s32` gives the `lwz` but adds seven `clrlwi`s; making
+  AppendMotionFrame's frame `s32` breaks InitCloud and three
+  BlizzardMonster ticks, which do narrow. Retail's TinyTee unit probably
+  saw a different (or no) prototype for AppendMotionFrame.
 - **HitBubbleTowerPart (game/BubbleTower).** The ring test as two passes of
   three with a `goto` out of both loops matches retail's loop. The same
   loops in an inline helper that returns early are worse (structural 8 vs
