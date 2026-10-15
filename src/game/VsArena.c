@@ -1203,6 +1203,11 @@ PadSlot *GetConnectedPadSlot(VsArenaSetupState *state, s32 padIndex) {
  * cycler - the decrement counterpart of GetNextPadSlot above. Cycles
  * 0<-1<-2<-3<-5<-0<-... (same skipped index 4), with the same
  * connectivity-retry logic.
+ *
+ * The one raw difference left is the retry branch back to the entry:
+ * retail's split object records it as a relocation against this
+ * function's own symbol, which a branch inside one compiled function
+ * never carries. The code is the same.
  */
 s32 GetPrevPadSlot(VsArenaSetupState *state, s32 padSlot) {
     s32 candidate = padSlot;
@@ -1242,6 +1247,11 @@ s32 GetPrevPadSlot(VsArenaSetupState *state, s32 padSlot) {
  * (NULL `state->pads[]` entry, or a disconnected PADStatus.err) by
  * retrying with the next candidate in the same cycle. Candidate 5
  * ("COM") is always accepted without a `state->pads[]` lookup.
+ *
+ * The one raw difference left is the retry branch back to the entry:
+ * retail's split object records it as a relocation against this
+ * function's own symbol, which a branch inside one compiled function
+ * never carries. The code is the same.
  */
 s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
     s32 candidate = padSlot;
