@@ -392,7 +392,7 @@ void UpdateActiveWidgetRecords(s32 flags, f32 dt) {
 /**
  * @note Address: 0x800BB32C
  * @note Size: 0x268
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Draws every active widget record (DrawWidgetRecord); called once per frame after
  * UpdateActiveWidgetRecords by most state update functions. In Stroke
@@ -475,7 +475,7 @@ void FreeAllWidgetRecords(void) {
 /**
  * @note Address: 0x800BB0F4
  * @note Size: 0x16C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Allocates and initializes one "widget"/"record" from the shared
  * widget record manager `g_widgetRecordManager` - the real callee behind every
@@ -578,7 +578,7 @@ void FreeRecordHeapBuffers(WidgetRecord *record) {
 /**
  * @note Address: 0x800BAFC4
  * @note Size: 0xB0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * With flags bit 0x20 set, releases the record like
  * FreeRecordHeapBuffers. Otherwise starts its closing animation: sets
@@ -925,9 +925,9 @@ void DrawWidgetBoxMesh(WidgetRecord *record) {
 
     GXBegin(GX_QUADS, GX_VTXFMT0, ((rows + 1) / 2) * ((cols + 1) / 2) * 4);
 
+    z = 0.1f + record->z;
     y = 0.0f;
     tile = g_widgetBoxMeshTiles;
-    z = 0.1f + record->z;
     DRAW_BOX_MESH_ROW(tile, cols, y, y + 32.0f, z, 0x1000);
     y += 32.0f;
 
