@@ -323,7 +323,7 @@ static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 98.01% (fuzzy) 229 (objcmp) 229 (rawdiff)
+ * @note Match: 94.88% (fuzzy) 179 (objcmp) 179 (rawdiff)
  *
  * Tick callback of the snake (actor code 0xC): it bites a frog that comes
  * near (sounds 0x170/0x171), holds it at its mouth while the player shakes the
@@ -345,18 +345,19 @@ static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
  * `frameDt` and clearing `st->field03`; while `st->field05` is set the
  * player is held in pose 8.
  *
- * NonMatching: `st` and the per-state `rec` take r30/r31 the other way
- * round throughout, and state 6's configuration index is loaded one
- * instruction later than in retail.
+ * NonMatching: scratch-register numbering (the player and level pointers
+ * in r3/r4, the inverse-square-root temporaries), and state 6's
+ * configuration index is loaded one instruction later than in retail.
  */
 s32 TickSnake(Scene *arg0, Actor *arg1) {
     SnakeExtraData *sub = arg1->extraData;
     SnakeState *st = &sub->state;
+    Actor *rec;
 
     if (st->field01 == 0) {
         switch (st->state) {
         case 0: {
-            Actor *rec = st->target;
+            rec = st->target;
             if (g_levelData->player == NULL) {
                 rec->pos = arg1->pos;
                 {
@@ -372,8 +373,10 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             break;
         }
         case 1: {
-            Actor *rec = st->target;
             Actor *actor = g_levelData->player;
+
+            rec = st->target;
+
             if ((actor == NULL) || (g_levelData->flags & 0x820)) {
                 st->state = 0U;
             } else {
@@ -395,8 +398,11 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             SpawnPieceBurst(arg0, arg1, st);
             break;
         case 2: {
-            Actor *rec = st->target;
-            RenderSlotExtraData *obj = rec->extraData;
+            RenderSlotExtraData *obj;
+
+            rec = st->target;
+            obj = rec->extraData;
+
             if (obj->flags & RENDER_SLOT_ANIM_DONE) {
                 SwitchAnimChannel(rec, 0);
                 obj->flags &= ~RENDER_SLOT_ANIM_HOLD;
@@ -406,12 +412,13 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             break;
         }
         case 3: {
-            Actor *rec = st->target;
             f32 dt = arg0->frameDt;
             Actor *actor = g_levelData->player;
             f32 dx;
             f32 dz;
             f32 dist;
+
+            rec = st->target;
 
             rec->pos.x = (f32) ((rec->rot[2].x * dt) + rec->pos.x);
             {
@@ -441,8 +448,10 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             break;
         }
         case 4: {
-            Actor *rec = st->target;
             Actor *actor = g_levelData->player;
+
+            rec = st->target;
+
             if (((RenderSlotExtraData *) rec->extraData)->animTime >= 0x258U) {
                 f32 dx;
                 f32 dz;
@@ -474,10 +483,12 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             break;
         }
         case 5: {
-            Actor *rec = st->target;
             Actor *actor = g_levelData->player;
             u16 idx = 0;
             Vec pos;
+
+            rec = st->target;
+
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
             actor->pos = pos;
             if (*(s32 *) rec->extraData & 0x80000000) {
@@ -490,11 +501,13 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             break;
         }
         case 6: {
-            Actor *rec = st->target;
             Actor *actor = g_levelData->player;
             u16 idx = 0;
             Vec pos;
             RenderSlotExtraData *obj;
+
+            rec = st->target;
+
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
             actor->pos = pos;
             obj = rec->extraData;
@@ -524,10 +537,12 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             break;
         }
         case 9: {
-            Actor *rec = st->target;
             Actor *actor = g_levelData->player;
             u16 idx = 0;
             Vec pos;
+
+            rec = st->target;
+
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
             actor->pos = pos;
             if (((RenderSlotExtraData *) rec->extraData)->animTime >= 0xFAU) {
@@ -562,10 +577,12 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             break;
         }
         case 10: {
-            Actor *rec = st->target;
             Actor *actor = g_levelData->player;
             u16 idx = 0;
             Vec pos;
+
+            rec = st->target;
+
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
             actor->pos = pos;
             if (*(s32 *) rec->extraData & 0x80000000) {
@@ -576,8 +593,11 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             break;
         }
         case 11: {
-            Actor *rec = st->target;
-            RenderSlotExtraData *obj = rec->extraData;
+            RenderSlotExtraData *obj;
+
+            rec = st->target;
+            obj = rec->extraData;
+
             if ((g_levelData->player == NULL) && (obj->flags & RENDER_SLOT_ANIM_DONE)) {
                 HideTargetAtHome(rec, st);
             }
@@ -587,8 +607,11 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             TickPieceBurstWait(arg0, arg1, st);
             break;
         case 13: {
-            Actor *rec = st->target;
-            RenderSlotExtraData *obj = rec->extraData;
+            RenderSlotExtraData *obj;
+
+            rec = st->target;
+            obj = rec->extraData;
+
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
                 HideTargetAtHome(rec, st);
             } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
@@ -599,8 +622,11 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             break;
         }
         case 14: {
-            Actor *rec = st->target;
-            RenderSlotExtraData *obj = rec->extraData;
+            RenderSlotExtraData *obj;
+
+            rec = st->target;
+            obj = rec->extraData;
+
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
                 HideTargetAtHome(rec, st);
             } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
@@ -611,9 +637,12 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             break;
         }
         case 15: {
-            Actor *rec = st->target;
-            s32 *flags = (s32 *) rec->extraData;
+            s32 *flags;
             f32 dt = arg0->frameDt;
+
+            rec = st->target;
+            flags = (s32 *) rec->extraData;
+
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
                 HideTargetAtHome(rec, st);
             } else {
@@ -635,8 +664,11 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             break;
         }
         case 16: {
-            Actor *rec = st->target;
-            RenderSlotExtraData *obj = rec->extraData;
+            RenderSlotExtraData *obj;
+
+            rec = st->target;
+            obj = rec->extraData;
+
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
                 HideTargetAtHome(rec, st);
             } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
