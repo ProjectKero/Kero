@@ -1074,7 +1074,10 @@ static inline void SetDigitUv(FloatUvUvCorners *uv, s32 d) {
         uv->u0 = DIGIT_CELL_U0(column);
         uv->u1 = DIGIT_CELL_U1(column);
     } else {
-        s32 column = 0x40 & -(d == 0);
+        /* Retail materializes the 0x40 and ANDs it (`li 0x40; and`); this
+         * form gives that and the function's size. Fuzzy scores it lower than
+         * the folded mask, but it is fewer real differences. */
+        s32 column = (d == 0) ? 0x40 : 0;
 
         uv->v0 = 0x2924;
         uv->v1 = 0x3DB6;
@@ -1765,7 +1768,7 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
 /**
  * @note Address: 0x8000DB20
  * @note Size: 0x66C
- * @note Match: 94.83% (fuzzy) 117 (objcmp) 117 (rawdiff)
+ * @note Match: 94.24% (fuzzy) 95 (objcmp) 95 (rawdiff)
  *
  * The champion overlay's draw for state 6, the start of a turn (the state
  * SetupLevelStateTurn enters): a banner with the active player's portrait,
