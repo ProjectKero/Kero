@@ -2611,7 +2611,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 98.40% (fuzzy) 129 (objcmp) 129 (rawdiff)
+ * @note Match: 98.46% (fuzzy) 77 (objcmp) 77 (rawdiff)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/
@@ -2654,7 +2654,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
     u8 *obj = (u8 *) arg1;
 
     if (arg1->flags & 0x80000000U) {
-        arg1->flags = ((s32) arg1->flags & ~0x4211) | 0x20;
+        arg1->flags = ((s32) arg1->flags & ~0x4210) | 0x20;
         g_levelData->flags &= 0xFBFFFFFF;
         StopSparkleBurst();
         if ((s32) arg1->flags & 0x1000) {
@@ -2668,7 +2668,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
     }
 
     if ((s32) arg1->flags & 0x800) {
-        arg1->flags &= ~0x811;
+        arg1->flags &= ~0x810;
         NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8);
 
         CrossVec(&g_unitAxes[1], &arg0->rot[2], &arg0->rot[0]);
@@ -2718,10 +2718,12 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
 
                     if (zone != 0xA) {
                         s32 band2;
-                        probe.pos = arg0->pos;
-                        band2 = FindFirstGroundHit(&probe);
+                        GroundProbe hitProbe;
 
-                        if (band2 != 0 && (probe.platformNode->flags & 0x1000)) {
+                        hitProbe.pos = arg0->pos;
+                        band2 = FindFirstGroundHit(&hitProbe);
+
+                        if (band2 != 0 && (hitProbe.platformNode->flags & 0x1000)) {
                             /* A lava bounce. The fifth one ends the run (sound 0x118, pose 0xE);
                              * earlier ones play the bounce sounds, start the sparkle trail and
                              * steer along the stick. Without a stick direction (and always after
@@ -2799,27 +2801,29 @@ steered:
              * 2nd band-boundary classification before committing it */
             if ((u32) arg1->animTime >= 0x31FU) {
                 s32 band3;
-                probe.pos = pos;
-                band3 = FindFirstGroundHit(&probe);
+                GroundProbe bandProbe;
+
+                bandProbe.pos = pos;
+                band3 = FindFirstGroundHit(&bandProbe);
                 switch (band3) {
                 case 1:
-                    if ((pos.y - probe.floorY) > 1e-07f) {
-                        pos.y += (probe.floorY - pos.y) * 0.25f;
+                    if ((pos.y - bandProbe.floorY) > 1e-07f) {
+                        pos.y += (bandProbe.floorY - pos.y) * 0.25f;
                     }
                     break;
                 case 2: {
-                    f32 d = probe.ceilY - pos.y;
+                    f32 d = bandProbe.ceilY - pos.y;
                     if (d > 1e-07f) {
                         pos.y += d * 0.25f;
                     }
                     break;
                 }
                 case 3: {
-                    f32 d = probe.ceilY - pos.y;
+                    f32 d = bandProbe.ceilY - pos.y;
                     if (d < 0.6f) {
                         pos.y += d * 0.25f;
                     } else {
-                        pos.y += (probe.floorY - pos.y) * 0.25f;
+                        pos.y += (bandProbe.floorY - pos.y) * 0.25f;
                     }
                     break;
                 }
@@ -2849,6 +2853,7 @@ steered:
                     ShapeRecord *p2;
                     Vec mid;
                     f32 bound2;
+                    GroundProbe midProbe;
 
                     arg1->unk47 -= 1;
 
@@ -2862,7 +2867,7 @@ steered:
                         TransformPoint(&mid, &mid, mtx);
                     }
 
-                    bound2 = FloorBoundAt(&probe, &mid);
+                    bound2 = FloorBoundAt(&midProbe, &mid);
                     mid.y = bound2;
                     SpawnSpark(&mid.x);
                 }
