@@ -94,7 +94,7 @@ static inline MeshBurstParticle *NextMeshBurstParticle(MeshBurstGroup *group, Me
 /**
  * @note Address: 0x80039F0C
  * @note Size: 0x16F0
- * @note Match: 97.81% (fuzzy) 533 (objcmp) 533 (rawdiff)
+ * @note Match: 97.88% (fuzzy) 521 (objcmp) 521 (rawdiff)
  *
  * Shatters `source`'s shape: allocates a coded actor copying its extents,
  * position and basis, with a MeshBurstExtraData holding one
@@ -205,7 +205,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
                 }
             } else {
                 /* No texture coordinates. */
-                u16 *idx = (u16 *) afterVerts;
+                u16 *idx = (u16 *) (verts + prim->vertexCount);
                 u16 triangleCount = idx[0];
                 u16 quadCount = idx[1];
 
