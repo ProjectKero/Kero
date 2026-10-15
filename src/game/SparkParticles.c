@@ -499,7 +499,7 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
 /**
  * @note Address: 0x8004FA60
  * @note Size: 0x200
- * @note Match: 93.01% (fuzzy) 107 (objcmp) 107 (rawdiff)
+ * @note Match: 96.91% (fuzzy) 111 (objcmp) 111 (rawdiff)
  *
  * The draw handler of a particle item that fades out over its last moments:
  * while the item's timer (+0x44) is positive, it takes the elapsed share of
@@ -509,9 +509,11 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
  * count in +0x38 go on to DrawParticleChannelQuads. When it changed the
  * render state it puts fog, depth writes, blending and lighting back.
  *
- * NonMatching: register numbering and scheduling of the curve results (retail
- * keeps them in f30/f31 in a different order and reloads the shared
- * constants).
+ * NonMatching: fade and widthLo take each other's saved registers, and
+ * retail forms the first curve's address as `addi rX, curves, 0` (see the
+ * kero-backlog skill's unfolded-addi entry). Retail also reads 0.2f and 0.8f
+ * from the named globals kPointTwo and kPointEight; defining them here as
+ * `const` lets MWCC fold them into pool literals.
  */
 void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
     ParticleTask *itemBytes = item;
@@ -523,7 +525,7 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
     f32 sizeB;
     f32 widthLo;
     s32 drawn = 0;
-    s32 blend = 0;
+    s32 blend;
 
     if (itemBytes->timer > 0.0f) {
         fade = 2.0f * (0.75f - itemBytes->timer);
@@ -534,8 +536,8 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
         SetChannelMtx(0, mtx.m);
         blend = SetActorTexturedBlendState(item);
         drawn = 1;
-        curve = EvaluatePackedCurve((PackedCurveKey *) curves, 3, fade);
-        DrawRingStrip(0x21, -0x100, 0.25f, 0.25f, 0.5f * curve,
+        sizeB = EvaluatePackedCurve((PackedCurveKey *) curves, 3, fade);
+        DrawRingStrip(0x21, -0x100, 0.25f, 0.25f, 0.5f * sizeB,
                     EvaluatePackedCurve((PackedCurveKey *) (curves + 0x3C), 4, fade));
         sizeB = EvaluatePackedCurve((PackedCurveKey *) (curves + 0x8C), 2, fade);
         widthLo = EvaluatePackedCurve((PackedCurveKey *) (curves + 0x104), 2, fade);
