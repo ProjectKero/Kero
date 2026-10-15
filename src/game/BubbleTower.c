@@ -626,7 +626,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
- * @note Match: 87.35% (fuzzy) 203 (objcmp) 203 (rawdiff)
+ * @note Match: 96.08% (fuzzy) 223 (objcmp) 223 (rawdiff)
  *
  * Hit handler of the actors that make up an orbit ring (code 0x24, see
  * BubbleTowerExtraData.h): `target` is the hub, a ring member or the top
@@ -643,8 +643,10 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
  * flag 4 is set) unless it is already close to a ring member, when event 6
  * runs instead. Returns 1.
  *
- * NonMatching: retail keeps the centre point on the stack and unrolls the ring
- * member loop three at a time with a count register.
+ * NonMatching: the ring loop now has retail's shape (two counted passes of
+ * three tests). Retail still keeps the extra-data base with 0x40 as each
+ * load's displacement, re-reads the mover's position on each pass, and
+ * carries a dead counter stepping by 2; the rest is register numbering.
  */
 s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
     BubbleTowerExtraData *ring = ((BubbleTowerPartExtraData *) target->extraData)->ring;
@@ -687,11 +689,21 @@ s32 HitBubbleTowerPart(Actor *target, Actor *mover, Vec *moverPos) {
                 if (GroundDistanceSquared(&ring->hub->pos, &mover->pos) < 3.61f) {
                     hit = 1;
                 } else {
-                    for (i = hit = 0; i < 6; i++) {
-                        if (GroundDistanceSquared(&ring->ring[i]->pos, &mover->pos) < 1.44f) {
-                            hit = 1;
-                            break;
+                    /* Retail walks the six ring actors as two rows of three: a
+                     * two-pass counted loop with the three tests unrolled. */
+                    {
+                        s32 j;
+
+                        hit = 0;
+                        for (i = 0; i < 2; i++) {
+                            for (j = 0; j < 3; j++) {
+                                if (GroundDistanceSquared(&((Actor *(*)[3]) ring->ring)[i][j]->pos, &mover->pos) < 1.44f) {
+                                    hit = 1;
+                                    goto ring_done;
+                                }
+                            }
                         }
+                    ring_done:;
                     }
                 }
             } else {
