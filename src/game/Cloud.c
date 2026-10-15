@@ -130,7 +130,7 @@ void ResumeCloud(Actor *actor) {
 /**
  * @note Address: 0x800432E4
  * @note Size: 0x5A0
- * @note Match: 99.12% (fuzzy) 47 (objcmp) 47 (rawdiff)
+ * @note Match: 99.78% (fuzzy) 12 (objcmp) 12 (rawdiff)
  *
  * Tick callback of a Cloud (actor code 9, Bottle Cap #36), which takes the level player and
  * sends it along a track. While `busy` is set nothing runs. Phase 0 waits for

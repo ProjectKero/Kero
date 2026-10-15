@@ -18,8 +18,8 @@ static inline s32 IsLevelPlayerFlatNear(Actor *actor, f32 reach) {
         return 0;
     }
     {
-        f32 dz = player->pos.z - actor->pos.z;
         f32 dx = player->pos.x - actor->pos.x;
+        f32 dz = player->pos.z - actor->pos.z;
 
         if (FastSqrt(dx * dx + dz * dz) < reach) {
             return 1;
@@ -64,8 +64,8 @@ static inline s32 IsLevelPlayerWithin(Actor *actor, f32 reach) {
         return 0;
     }
     {
-        f32 dy = player->pos.y - actor->pos.y;
         f32 dx = player->pos.x - actor->pos.x;
+        f32 dy = player->pos.y - actor->pos.y;
         f32 dz = player->pos.z - actor->pos.z;
 
         if (FastSqrt(dz * dz + (dx * dx + dy * dy)) < reach) {
