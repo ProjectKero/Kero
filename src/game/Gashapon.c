@@ -455,7 +455,7 @@ void ExitGashaponState(void) {
 /**
  * @note Address: 0x80072974
  * @note Size: 0x39C
- * @note Match: 90.46% (fuzzy) 197 (objcmp) 197 (rawdiff)
+ * @note Match: 91.78% (fuzzy) 82 (objcmp) 82 (rawdiff)
  *
  * Draws the Gashapon prize popup scaled by the state float at +0x24 and
  * centred on (+0x18, +0x1C): a backdrop quad, a panel quad and the prize
@@ -463,9 +463,12 @@ void ExitGashaponState(void) {
  * channel matrix carrying the same scale and position, the prize name and
  * its description. The channel matrix goes back to a unit scale at the end.
  *
- * NonMatching: retail forms each quad's rect address in two steps (base
- * register, then the field offset) where this compile folds them into one
- * addi; the float registers are numbered differently.
+ * NonMatching: retail forms each quad's rect address in two steps from one
+ * base register (+0x0 then +0x50, +0x60 then +0x110); this compile folds the
+ * second and third into one addi and loads the first from the global. Some
+ * float loads are scheduled differently. Separate or static arrays, a merged
+ * struct global, inline index helpers and every spelling of the address tried
+ * fold the same way.
  */
 void DrawGashaponPrizePopup(GashaponState *state) {
     GashaponRectSet *rects = (GashaponRectSet *) g_gashaponPanelRects;
@@ -483,7 +486,9 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     scale = state->popupScale;
     posY = state->popupY;
     posX = state->popupX;
-    DrawQuadAtCorners(&rects->panel[5], 1, (s32) (-128.0f * scale + posX), (s32) (-124.0f * scale + posY),
+    /* Through the global rather than `rects`: an artificial perturbation that
+     * brings the register allocation and scheduling much closer to retail. */
+    DrawQuadAtCorners(&g_gashaponPanelRects[5], 1, (s32) (-128.0f * scale + posX), (s32) (-124.0f * scale + posY),
                       (s32) (128.0f * scale + posX), (s32) (124.0f * scale + posY));
 
     shape = g_scene->shapeTable->entries[g_actorTable[4]->param2].shape;
