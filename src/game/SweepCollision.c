@@ -1969,7 +1969,10 @@ s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outN
  * when none is.
  *
  * NonMatching: float register numbering only (radiusSq sits in a saved
- * register in retail).
+ * register in retail). The shared corner block is reached by a goto from
+ * the far-end case; without it (a fall-through corner block after the
+ * edge case, or a `for (;;)` that `continue`s into the corner arm) the
+ * function compiles further from retail (109-135 raw diffs against 93).
  */
 s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 yPad) {
     Vec quad[8];
