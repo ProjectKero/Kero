@@ -1114,58 +1114,24 @@ s32 CollectSweepHits(MotionSweep *sweep) {
 /**
  * @note Address: 0x8003E8FC
  * @note Size: 0x468
- * @note Match: 92.01% (fuzzy) 179 (objcmp) 179 (rawdiff)
+ * @note Match: 99.49% (fuzzy) 21 (objcmp) 21 (rawdiff)
  *
- * Draws the rainbow shot-aiming preview ribbon, visible only while actively
- * aiming a shot and not rendered once the frog/ball is launched. This matches
- * the call-site gate at `*(ctx+4) & 0x40000000` (LevelStateUpdate.c:438 and
- * its StrokePlay/AttractMode siblings), which builds up the underlying
- * `trail` IndexedElementArray (ctx+0x480) frame-by-frame while set and resets
- * it to empty the instant it clears - that bit is very likely "IsAiming".
- * Where it is set/cleared (which per-state handler enters/exits the aiming
- * sub-state) is not yet located.
+ * Draws the rainbow shot-aiming preview ribbon through the points of
+ * `sweep->path`, called each frame by the three level-state updates while
+ * the shot is being aimed. `flag` is unused.
  *
- * Champion mode's fading motion-trail RIBBON draw helper, called once per
- * frame from all 3 mode updates (LevelStateUpdate.c/LevelStateUpdateStrokePlay.c/
- * LevelStateUpdateAttractMode.c) as `DrawChampionAimRibbon(ctx + 0x300, ...)` - a
- * DIFFERENT sub-record than the `trail` IndexedElementArray passed to the
- * sibling DrawChampionTrailMarkerDecal right before it (this one reads its own point-history
- * array via `widget->0x78->0x14`, count via `widget->0x78->8`). `flag` (2nd
- * arg) is genuinely dead - confirmed via disasm, r4 is clobbered before ever
- * being read.
+ * With an unlit, unculled additive-blend render state it draws one
+ * triangle strip of two vertices per point, walking the points from the
+ * newest back to the first. Each point's color is HsvToRgb of
+ * {hue, 1, 1, 0} quantized to bytes through GQR 2, with an alpha of
+ * 255 * fade; the hue starts at `sweep->ribbonHue` and drops by 0.005 per
+ * point (wrapping below 0), and the fade climbs from 0.25 by 0.25 / count.
+ * The ribbon's sideways direction is the normalized cross product of the Y
+ * axis with the step back to the older point; point 0, drawn last, reuses
+ * point 1's direction (and with a single point it is never set, as in
+ * retail). The two vertices sit 0.125 to either side.
  *
- * If the point-history record exists and has count > 0 points: sets a fixed
- * additive-blend, no-cull, unlit render state (`Mtx44Identity`/
- * `SetChannelMtx(0, ...)`, `BindTextTexture(-1)`, a 1-stage TEV preset via
- * `SetVtxAttr`), then draws one `GX_TRIANGLESTRIP` of `count * 2` vertices,
- * walking the point array backward (newest point down to index 0). Per
- * point: samples a gradient color via the still-unnamed `HsvToRgb` (4-float
- * input `{t, 1.0f, 1.0f, 0.0f}`, only `t` varies - a scrolling phase that
- * decrements by 0.005f every vertex and wraps +1.0f below 0), quantizes it to
- * RGB bytes via the same `g_colorQuantizeScale255`+GQR2 idiom as
- * KeroNatives_8002866C's `OpStoreQuantizedColorByFlag`, then overwrites the
- * alpha byte with a separate fade value (`255.0f * fadeFraction`,
- * `fadeFraction` starting at 0.25f and stepping by `0.25f/count` each vertex,
- * computed once per call). For every point except the last (array index 0)
- * computes a perpendicular-to-travel-direction vector (`perp`) via
- * `cross(YAxis, delta)` where `delta = point[i-1] - point[i]` and `YAxis` is
- * row[1] of the shared `g_unitAxes` identity-matrix constant - the same
- * paired-single cross-product shuffle as ComputeTriangleNormal (`ps_merge10`/
- * `ps_msub`/`ps_merge11`/`ps_merge01`/`ps_neg`, hand-transcribed from disasm) -
- * then normalizes it in place via `NormalizeVec3`. On the last point `perp`
- * keeps the previous iteration's value (retail skips the block and never
- * re-clears the stack slot), reproduced with a loop-scoped local; the
- * count==1 case is left uninitialized as in retail. Each point then emits 2
- * strip vertices (`point + perp*outerScale`, `point + perp*innerScale`, the
- * `-0.125f`/`0.125f` constants - a ribbon `0.25f` units wide centered on the
- * point) via 2 small `ps_madds0` asm islands, each followed by plain
- * `GXPosition3f32`/`GXColor4u8` calls sharing the same quantized+faded color
- * for both vertices of a point.
- *
- * The dynamic stack-realignment prologue (`clrlwi`/`subfic`/`stwux`, as in
- * game/DrawPlayerMarkerBillboard.c) is generated automatically from saving
- * f22-f31 to the stack. Register and stack-slot allocation around the
- * GXPosition3f32/GXColor4u8 FIFO-write tails does not match retail.
+ * NonMatching: float register numbering.
  *
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C). Its loads and
@@ -1179,27 +1145,22 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
 
         if (count > 0) {
             Vec *points = (Vec *) rec->data;
-            Vec *cur = &points[count - 1];
+            Vec *cur = points + count - 1;
             Mtx44 mtx;
-            AlignedVec4 params; /* real 2nd arg to HsvToRgb - only params.v[0] varies per vertex */
-            f32 fadeFrac;
+            f32 color4[4];
+            AlignedVec4 params;
+            Vec pos;
+            Vec perp;
+            u8 finalColor[4];
+            u8 rgba[4];
             f32 fadeStep;
-            Vec perp; /* deliberately left uninitialized across the LAST vertex - see top comment */
+            f32 fadeFrac;
             s32 i;
-            register f32 quantScale; /* g_colorQuantizeScale255, a real psq_l PAIR (both lanes 255.0f, but loaded as one instruction, not a broadcast) */
-            register f32 alphaScale; /* 255.0f */
-            register f32 tStep; /* 0.005f */
-            register f32 zero; /* 0.0f */
-            register Vec *axes = g_unitAxes; /* the cross product below picks axes[1] (Y) by displacement */
+            register f32 quantScale;
+            register f32 alphaScale;
+            register f32 tStep;
+            register f32 zero;
 
-            /* Real retail statement order (confirmed via disasm/objdiff):
-             * the point-array pointer is computed FIRST, then this whole
-             * render-state setup block runs, and ONLY AFTER IT RETURNS does
-             * retail compute fadeStep/params.v/nverts - not before, as an
-             * earlier draft of this file had it (that ordering compiled but
-             * scheduled the whole fade-step float block ahead of the setup
-             * calls instead of after, a real, avoidable statement-order
-             * mismatch, not just a register tiebreak). */
             Mtx44Identity(mtx);
             SetChannelMtx(0, mtx);
             SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0U);
@@ -1221,152 +1182,63 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             SetTevOrder(0, 0xFF, 0xFF, 4);
             FlushChannelState();
 
-            params.v[1] = 1.0f;
             params.v[2] = 1.0f;
+            params.v[1] = 1.0f;
             params.v[0] = sweep->ribbonHue;
             params.v[3] = 0.0f;
-            fadeStep = 0.25f / (f32) count; /* real single fdivs, computed once after the setup calls */
             fadeFrac = 0.25f;
+            fadeStep = 0.25f / (f32) count;
             alphaScale = 255.0f;
             tStep = 0.005f;
             zero = 0.0f;
 
-            /* These 4 constants are read on EVERY vertex but never change -
-             * retail loads each ONCE here (persisting in a callee-saved FPR
-             * across the whole loop, safe across the HsvToRgb/
-             * NormalizeVec3 calls inside it) rather than reloading every
-             * iteration; matched here via `register` locals declared
-             * outside the loop and referenced (not reloaded) inside it. */
+            GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, count * 2);
+
             {
                 register f32 *scalep = g_colorQuantizeScale255;
+
                 asm {
                     psq_l quantScale, 0(scalep), 0, 0
                 }
             }
 
-            GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, count * 2);
-
-            for (i = count; i > 0; i--) {
-                f32 color4[4];
-                u8 rgba[4];
-                u8 finalColor[4];
-
+            for (i = count; i > 0; i--, cur--) {
                 HsvToRgb(color4, params.v);
-
-                /* Quantize color4*{255,255} to bytes via GQR2 - same
-                 * established idiom as
-                 * KeroNatives_8002866C's
-                 * OpStoreQuantizedColorByFlag, just fed directly from a
-                 * real 4-float array instead of 3 loose floats + a padded
-                 * 4th. */
                 {
-                    register f32 ps0, ps1;
-                    register f32 *outp = color4;
+                    register f32 rg, ba;
+                    register f32 *src = color4;
                     register u8 *dst = rgba;
+
                     asm {
-                        psq_l ps0, 0(outp), 0, 0
-                        psq_l ps1, 8(outp), 0, 0
-                        ps_mul ps0, ps0, quantScale
-                        ps_mul ps1, ps1, quantScale
-                        psq_st ps0, 0(dst), 0, 2
-                        psq_st ps1, 2(dst), 0, 2
+                        psq_l rg, 0(src), 0, 0
+                        psq_l ba, 8(src), 0, 0
+                        ps_mul rg, rg, quantScale
+                        ps_mul ba, ba, quantScale
+                        psq_st rg, 0(dst), 0, 2
+                        psq_st ba, 2(dst), 0, 2
                     }
                 }
-
                 *(u32 *) finalColor = *(u32 *) rgba;
-                finalColor[3] = (u8) (s32) (alphaScale * fadeFrac); /* alpha = 255.0f * fadeFrac */
+                finalColor[3] = (u8) (s32) (alphaScale * fadeFrac);
 
                 if (i > 1) {
-                    /* delta = point[i-2] - point[i-1] (prevVec - curVec in
-                     * this backward walk), perp = cross(YAxis, delta),
-                     * normalized in place below - paired-single
-                     * cross-product shuffle, same idiom as
-                     * ComputeTriangleNormal's own (ps_merge10/
-                     * ps_msub/ps_merge11/ps_merge01/ps_neg). */
-                    Vec delta_scratch; /* real retail spill/reload-broadcast slot for delta.z */
-                    register Vec *curv = cur;
-                    register Vec *scratch = &delta_scratch;
-                    register Vec *perpOut = &perp;
-                    register f32 ps0, ps1, ps2, ps3, ps4, ps5;
-                    asm {
-                        psq_l ps2, -4(curv), 1, 0
-                        psq_l ps0, 8(curv), 1, 0
-                        psq_l ps3, -0xc(curv), 0, 0
-                        psq_l ps1, 0(curv), 0, 0
-                        ps_sub ps2, ps2, ps0
-                        lfs ps4, 0x14(axes)
-                        ps_sub ps3, ps3, ps1
-                        psq_l ps5, 0xc(axes), 0, 0
-                        psq_st ps2, 8(scratch), 1, 0
-                        ps_merge10 ps0, ps3, ps3
-                        lfs ps2, 8(scratch)
-                        ps_mul ps4, ps3, ps4
-                        psq_st ps3, 0(scratch), 0, 0
-                        ps_muls0 ps1, ps3, ps5
-                        ps_msub ps4, ps5, ps2, ps4
-                        ps_msub ps5, ps5, ps0, ps1
-                        ps_merge11 ps1, ps4, ps4
-                        ps_merge01 ps5, ps4, ps5
-                        psq_st ps1, 0(perpOut), 1, 0
-                        ps_neg ps5, ps5
-                        psq_st ps5, 4(perpOut), 0, 0
-                    }
+                    SubVec(&pos, cur - 1, cur);
+                    CrossVec(&g_unitAxes[1], &pos, &perp);
                     NormalizeVec3(&perp);
                 }
 
-                {
-                    /* outer strip vertex: point + perp*outerScale */
-                    register Vec *curv = cur;
-                    register Vec *perpv = &perp;
-                    register f32 outerScale = -0.125f;
-                    register f32 ps0, ps1, ps2;
-                    Vec outerPos;
-                    register f32 *outp = (f32 *) &outerPos;
-                    asm {
-                        psq_l ps2, 0(perpv), 0, 0
-                        psq_l ps0, 0(curv), 0, 0
-                        psq_l ps1, 8(perpv), 1, 0
-                        ps_madds0 ps2, ps2, outerScale, ps0
-                        psq_l ps0, 8(curv), 1, 0
-                        ps_madds0 ps1, ps1, outerScale, ps0
-                        psq_st ps2, 0(outp), 0, 0
-                        psq_st ps1, 8(outp), 1, 0
-                    }
-                    GXPosition3f32(outerPos.x, outerPos.y, outerPos.z);
-                    GXColor4u8(finalColor[0], finalColor[1], finalColor[2], finalColor[3]);
-                }
+                ScaleAddVec(&pos, &perp, -0.125f, cur);
+                GXPosition3f32(pos.x, pos.y, pos.z);
+                GXColor4u8(finalColor[0], finalColor[1], finalColor[2], finalColor[3]);
+                ScaleAddVec(&pos, &perp, 0.125f, cur);
+                GXPosition3f32(pos.x, pos.y, pos.z);
+                GXColor4u8(finalColor[0], finalColor[1], finalColor[2], finalColor[3]);
 
-                {
-                    /* inner strip vertex: point + perp*innerScale */
-                    register Vec *curv = cur;
-                    register Vec *perpv = &perp;
-                    register f32 innerScale = 0.125f;
-                    register f32 ps0, ps1, ps2;
-                    Vec innerPos;
-                    register f32 *innp = (f32 *) &innerPos;
-                    asm {
-                        psq_l ps2, 0(perpv), 0, 0
-                        psq_l ps0, 0(curv), 0, 0
-                        psq_l ps1, 8(perpv), 1, 0
-                        ps_madds0 ps2, ps2, innerScale, ps0
-                        psq_l ps0, 8(curv), 1, 0
-                        ps_madds0 ps1, ps1, innerScale, ps0
-                        psq_st ps2, 0(innp), 0, 0
-                        psq_st ps1, 8(innp), 1, 0
-                    }
-                    GXPosition3f32(innerPos.x, innerPos.y, innerPos.z);
-                    GXColor4u8(finalColor[0], finalColor[1], finalColor[2], finalColor[3]);
-                }
-
-                {
-                    f32 t = params.v[0] - tStep;
-                    if (t < zero) {
-                        t += 1.0f;
-                    }
-                    params.v[0] = t;
+                params.v[0] -= tStep;
+                if (params.v[0] < zero) {
+                    params.v[0] += 1.0f;
                 }
                 fadeFrac += fadeStep;
-                cur--;
             }
             GXEnd();
 
