@@ -2,6 +2,7 @@
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
+#include "game/AlignedVec4.h"
 #include "game/ActorTreeOps.h"
 #include "game/AllocExtraBuffer.h"
 #include "game/Actor.h"
@@ -336,7 +337,7 @@ s32 TickNumberPopup(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80052168
  * @note Size: 0x630
- * @note Match: 96.03% (fuzzy) 341 (objcmp) 341 (rawdiff)
+ * @note Match: 99.57% (fuzzy) 31 (objcmp) 31 (rawdiff)
  *
  * The depth-sorted draw QueueCallbackNodeDraw queues for a number popup:
  * a quad per glyph, facing the camera at the parent node's position (scaled
@@ -345,7 +346,7 @@ s32 TickNumberPopup(Scene *scene, Actor *actor) {
  * from the glyph atlas. The texture is one of the level data's text
  * textures, the plus/minus one's when `signFlags` has bit 0.
  *
- * NonMatching: register numbering and the order of the local arrays (see the diff against retail).
+ * NonMatching: saved-register numbering.
  */
 void DrawNumberPopup(SceneView *view, Actor *node) {
     Actor *parent = *(Actor **) node;
@@ -354,11 +355,14 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     f32 in[12][12];
     f32 out[12][12];
     u8 colors[12][4];
-    f32 scaled[4];
-    u32 fog;
-    s32 count;
-    s32 i;
+    AlignedVec4 scaled;
     FadeSequenceEntry *entry;
+    s32 i;
+    s32 count;
+    u32 fog;
+    u8 *color;
+    f32 *quadIn;
+    f32 *quadOut;
 
     Mtx44Identity(mtx.m);
     SetChannelMtx(0, mtx.m);
@@ -378,7 +382,12 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     }
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    BindTextTexture(g_levelData->textures[(popup->signFlags & 1) + 3].boundIndex);
+    {
+        s32 tex = (popup->signFlags & 1) + 3;
+        TextureCacheEntry *texture = &g_levelData->textures[tex];
+
+        BindTextTexture(texture->boundIndex);
+    }
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
@@ -401,15 +410,15 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
     FlushChannelState();
     count = popup->count;
+    color = colors[0];
+    quadIn = in[0];
+    quadOut = out[0];
     GXBegin(GX_QUADS, GX_VTXFMT0, (count * 4) & 0xFFFC);
     entry = popup->entries;
-    for (i = 0; i < count; i++, entry++) {
+    for (i = 0; i < count; i++, entry++, quadIn += 12, quadOut += 12, color += 4) {
         TexturedRect *glyph = &g_numberPopupGlyphs[entry->glyph];
-        f32 *quadIn = in[i];
-        f32 *quadOut = out[i];
-        u8 *color = colors[i];
 
-        ScaleVec4(scaled, entry->color, 255.0f);
+        ScaleVec4(scaled.v, entry->color, 255.0f);
         quadIn[0] = entry->x0;
         quadIn[1] = entry->y1;
         quadIn[2] = 0.0f;
@@ -426,10 +435,10 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
         AddVec((Vec *) &quadIn[3], (Vec *) &quadIn[3], &node->pos);
         AddVec((Vec *) &quadIn[6], (Vec *) &quadIn[6], &node->pos);
         AddVec((Vec *) &quadIn[9], (Vec *) &quadIn[9], &node->pos);
-        color[0] = (s32) scaled[0];
-        color[1] = (s32) scaled[1];
-        color[2] = (s32) scaled[2];
-        color[3] = (s32) scaled[3];
+        color[0] = (s32) scaled.v[0];
+        color[1] = (s32) scaled.v[1];
+        color[2] = (s32) scaled.v[2];
+        color[3] = (s32) scaled.v[3];
         TransformPoints(mtx.m, quadOut, quadIn, 4);
         GXPosition3f32(quadOut[0], quadOut[1], quadOut[2]);
         GXColor4u8(color[0], color[1], color[2], color[3]);
