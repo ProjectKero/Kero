@@ -388,7 +388,13 @@ reference `extern const <type> <name>;`.
   int-to-float bias constant from a `(f32)` cast - not fixable. Read all 8
   bytes before judging.
 
-**Pool order (.sdata2) differs from retail.** Compare the two objects'
+**Pool order (.sdata2) differs from retail.** `python tools/pool_order_scan.py`
+lists the units whose pools differ. A retail slot that no instruction
+references (no label in the asm) is a constant the compiler created and
+then folded away: it still took its slot at creation time. Find the
+function whose constants surround it and create that literal first
+(ParticlePools: retail's unlabelled 0.0f ahead of StepTrailPool's 0.05f).
+Compare the two objects'
 `.sdata2` word by word; when the values match but the order doesn't, pin
 the order with uncalled statics. The file compiles bottom-up, so a static
 at the very end is compiled first and creates its literals first. Within

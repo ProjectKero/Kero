@@ -43,15 +43,17 @@ build/GKREB2/src/<unit>.o <Func> --full`.
   `count` inside the if. Untried: a loop with a second entry (goto or
   fall-in), `continue`, the loop inside a switch case.
 - **A saved FPR the body never uses (UpdateModelActor in game/ActorTrails,
-  UpdateSceneViewProjection in game/SceneCamera).** The mechanism: a float
-  is live across a call when registers are assigned, then its only use is
-  deleted (MWCC removes a store that a later store to the same address
-  overwrites). In BuildPerspectiveMtx44 a dead `m[1][1] = s` store that
-  `cot` overwrites reproduces it to within two instructions.
-  UpdateModelActor has no stores at all, so its vanished use is unknown.
-  Ruled out there: dead, `register`, `const` and `f64` dt locals, pointer
-  and aliased-Scene forms, an inline frame-dt getter, the switch in an
-  inline helper.
+  UpdateSceneViewProjection in game/SceneCamera).** Retail was built with
+  this compiler, so some source produces it; it is open, not impossible.
+  Likely mechanism: a float is live across a call when registers are
+  assigned, then its only use is deleted after allocation. In
+  BuildPerspectiveMtx44 a dead `m[1][1] = s` store that `cot` overwrites
+  gets within two instructions, but this build never deletes that store,
+  even with it moved after TanPoly (no call in between) or aimed at
+  m[0][0], m[2][2], m[2][3] or m[3][2]; so retail's deleted use was some
+  other construct. UpdateModelActor has no stores at all. Ruled out there:
+  dead, `register`, `const` and `f64` dt locals, pointer and aliased-Scene
+  forms, an inline frame-dt getter, the switch in an inline helper.
 - **Re-reading a non-const global after a branch (Mtx33ToQuat and
   QuatToMtx33 in game/QuatMath).** Retail reloads `kFloatOne` in the
   else branch where ours reuses the first load. The literal 1.0f, a
