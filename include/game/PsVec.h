@@ -76,8 +76,8 @@ PSVEC_INLINE void AddVec(register Vec *dst, register Vec *a, register Vec *b) {
 
     asm {
         psq_l  axy, 0(a), 0, 0
-        psq_l  bxy, 0(b), 0, 0
         psq_l  az, 8(a), 1, 0
+        psq_l  bxy, 0(b), 0, 0
         psq_l  bz, 8(b), 1, 0
         ps_add axy, axy, bxy
         ps_add az, az, bz

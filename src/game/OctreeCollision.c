@@ -956,14 +956,11 @@ void CullOctreeMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Indexe
 /**
  * @note Address: 0x800C7A3C
  * @note Size: 0xC0
- * @note Match: 95.50% (fuzzy) 3 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Moves a sphere of `radius` from `pos` by `move` through the octree below
  * `root`. If it ends up penetrating any faces, stores the summed push out
  * of them in `push` and returns TRUE.
- *
- * NonMatching: retail schedules both of `pos`'s AddVec loads before
- * `move`'s.
  */
 BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32 radius) {
     SphereSweep query;
