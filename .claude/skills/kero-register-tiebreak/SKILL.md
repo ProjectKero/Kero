@@ -357,11 +357,18 @@ reference `extern const <type> <name>;`.
   first; writing `55.0f - 48.0f * phase` creates 55 first
   (DrawPlayerColorRings 55 -> 34). Retail's `@N` names in symbols.txt are
   not creation numbers; ignore them.
-- **Literals pooled in an unexpected function's slot** (ChampionDraw's
-  blink 2/522/185) suggest a helper compiled at that source position. A
-  `static` helper there reproduces the layout, but this unit never
-  auto-inlines it, even a one-statement body, so it stays out of line;
-  `static const` floats fold back into literals. Unsolved.
+- **Literals pooled in an unexpected function's slot mean a plain
+  `static` helper defined there.** Deferred codegen compiles a plain
+  `static` (not `static inline`) function at its own source position,
+  pooling its literals, then still auto-inlines it into the caller; the
+  `.o` keeps an unused out-of-line copy that mwld dead-strips, and
+  report.json ignores it. A `static inline` is only compiled at its call
+  sites. So when a block's literals sit after a LATER-defined function's,
+  move the block into a plain `static` helper defined right there, with a
+  prototype before the caller. ChampionDraw's blink cursor (three
+  functions to 100%, pool byte-identical) and TickFrozo's TryFrozoGrab.
+  `python` scan: compare each unit's `.sdata2` words (same multiset,
+  different order) to find candidates.
 - An 8-byte hit of `0x4330000000000000`/`0x4330000080000000` is MWCC's
   int-to-float bias constant from a `(f32)` cast - not fixable. Read all 8
   bytes before judging.
