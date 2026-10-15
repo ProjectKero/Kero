@@ -131,6 +131,38 @@ PSVEC_INLINE void SubVec(register Vec *dst, register Vec *a, register Vec *b) {
 #endif
 }
 
+/* dst = a - b + c */
+PSVEC_INLINE void SubAddVec(register Vec *dst, register Vec *a, register Vec *b, register Vec *c) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 axy;
+    register f32 az;
+    register f32 bxy;
+    register f32 bz;
+    register f32 cxy;
+    register f32 cz;
+
+    asm {
+        psq_l  axy, 0(a), 0, 0
+        psq_l  bxy, 0(b), 0, 0
+        psq_l  az, 8(a), 1, 0
+        psq_l  bz, 8(b), 1, 0
+        ps_sub axy, axy, bxy
+        ps_sub az, az, bz
+        psq_l  cxy, 0(c), 0, 0
+        psq_l  cz, 8(c), 1, 0
+        ps_add axy, axy, cxy
+        ps_add az, az, cz
+        psq_st axy, 0(dst), 0, 0
+        psq_st az, 8(dst), 1, 0
+    }
+#else // clang-format on
+    Vec diff;
+
+    C_VECSubtract(a, b, &diff);
+    C_VECAdd(&diff, c, dst);
+#endif
+}
+
 /* dst = a * b, component by component */
 PSVEC_INLINE void MulVec(register Vec *dst, register Vec *a, register Vec *b) {
 #ifdef __MWERKS__ // clang-format off

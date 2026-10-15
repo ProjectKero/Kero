@@ -34,12 +34,12 @@ typedef struct MeshFaceRecord {
 /* Barycentric coordinates of `p` along the triangle edges `e1` and `e2`,
  * all three relative to the triangle's first vertex. */
 static inline void GetBarycentric(Vec *p, Vec *e1, Vec *e2, f32 *u, f32 *v) {
-    f32 d11 = DotVec(e1, e1);
-    f32 d22 = DotVec(e2, e2);
     f32 d12 = DotVec(e1, e2);
+    f32 d22 = DotVec(e2, e2);
+    f32 d11 = DotVec(e1, e1);
     f32 inv = 1.0f / (d12 * d12 - d11 * d22);
-    f32 dp1 = DotVec(p, e1);
     f32 dp2 = DotVec(p, e2);
+    f32 dp1 = DotVec(p, e1);
 
     *u = inv * (d12 * dp2 - d22 * dp1);
     *v = inv * (d12 * dp1 - d11 * dp2);
@@ -983,7 +983,7 @@ BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32
 /**
  * @note Address: 0x800C74C8
  * @note Size: 0x574
- * @note Match: 91.59% (fuzzy) 181 (objcmp) 181 (rawdiff)
+ * @note Match: 97.98% (fuzzy) 104 (objcmp) 104 (rawdiff)
  *
  * For every face of leaf `node` the query's sphere moves toward and ends
  * up penetrating (its end point within `radius` of the face's plane, and
@@ -991,10 +991,7 @@ BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32
  * normal to `query->push`. A quad is tested as triangles (v0,v1,v3) and
  * (v2,v1,v3). Returns the number of faces hit.
  *
- * NonMatching: float and integer register numbering in the dot products,
- * and 8 bytes of scheduling. This version has retail's frame and Vec stack
- * slots (218 differing instructions down to 158) even though the fuzzy
- * score is lower than the earlier `u32 i` version's 93.04%.
+ * NonMatching: float and integer register numbering in the dot products.
  */
 s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
     OctreeFace *face;
@@ -1080,12 +1077,8 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
             w = 1.0f - (u + v);
             if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f || w < 0.0f || w > 1.0f) {
                 SubVec(&e1, v1, v2);
-                /* Rebase p onto v2 through e2 before e2 gets its value:
-                 * retail keeps the v0 - v2 offset in registers and never
-                 * gives it a stack slot of its own. */
-                SubVec(&e2, v0, v2);
-                AddVec(&p, &e2, &p);
                 SubVec(&e2, v3, v2);
+                SubAddVec(&p, v0, v2, &p);
                 GetBarycentric(&p, &e1, &e2, &u, &v);
                 if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f) {
                     continue;

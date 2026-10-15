@@ -67,7 +67,10 @@ build/GKREB2/src/<unit>.o <Func> --full`.
   pair's second shape, and puts `&g_glowRings` straight into r30. About 30
   spellings tried (index forms, pair and accessor helpers, typed pointers,
   `&x[0][0]`, `+ 0`, a 2-D shape type, global access); none changes the
-  code. These are the only two such functions found.
+  code. DrawGashaponPrizePopup (game/Gashapon) shows the same thing for its
+  rects: `addi rX, base, 0x60` then `addi rX, rX, 0x110` where ours folds to
+  0x170. Passing the table and index through an inline
+  `RectAt(table, index)` helper changes nothing.
 - **SampleAnimBoneTree (game/AnimSkeleton).** Retail has no out-of-line
   copies of LerpAnimKeyPos, GetAnimKeyPos or GetAnimKeyRot, so it never
   called them at any inline depth: the paired-single code was probably
