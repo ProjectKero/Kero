@@ -50,7 +50,7 @@ u8 GXTexTlutIds[8] = { 0x98, 0x99, 0x9A, 0x9B, 0xB8, 0xB9, 0xBA, 0xBB };
 static u8 GX2HWFiltConv[6] = { 0x00, 0x04, 0x01, 0x05, 0x02, 0x06 };
 static u8 HW2GXFiltConv[8] = { 0x00, 0x02, 0x04, 0x00, 0x01, 0x03, 0x05, 0x00 };
 
-static void __GXGetTexTileShift(GXTexFmt fmt, u32* rowTileS, u32* colTileS) {
+static inline void __GXGetTexTileShift(GXTexFmt fmt, u32* rowTileS, u32* colTileS) {
     switch (fmt) {
     case GX_TF_I4:
     case 0x8:
@@ -95,53 +95,9 @@ static void __GXGetTexTileShift(GXTexFmt fmt, u32* rowTileS, u32* colTileS) {
     }
 }
 
-u32 GXGetTexBufferSize(u16 width, u16 height, u32 format, GXBool mipmap, u8 max_lod) {
-    u32 tileShiftX;
-    u32 tileShiftY;
-    u32 tileBytes;
-    u32 bufferSize;
-    u32 nx;
-    u32 ny;
-    u32 level;
-
-    ASSERTMSGLINEV(460, width <= 1024, "%s: width too large", "GXGetTexBufferSize");
-    ASSERTMSGLINEV(461, height <= 1024, "%s: height too large", "GXGetTexBufferSize");
-
-    __GXGetTexTileShift(format, &tileShiftX, &tileShiftY);
-    if (format == GX_TF_RGBA8 || format == GX_TF_Z24X8) {
-        tileBytes = 64;
-    } else {
-        tileBytes = 32;
-    }
-
-    if (mipmap == GX_TRUE) {
-        nx = 1 << (31 - __cntlzw(width));
-        ASSERTMSGLINEV(479, width == nx, "%s: width must be a power of 2", "GXGetTexBufferSize");
-        ny = 1 << (31 - __cntlzw(height));
-        ASSERTMSGLINEV(482, height == ny, "%s: height must be a power of 2", "GXGetTexBufferSize");
-
-        bufferSize = 0;
-        for (level = 0; level < max_lod; level++) {
-            nx = (width + (1 << tileShiftX) - 1) >> tileShiftX;
-            ny = (height + (1 << tileShiftY) - 1) >> tileShiftY;
-            bufferSize += tileBytes * (nx * ny);
-            if (width == 1 && height == 1) {
-                break;
-            }
-            width = (width > 1) ? width >> 1 : 1;
-            height = (height > 1) ? height >> 1 : 1;
-        }
-    } else {
-        nx = (width + (1 << tileShiftX) - 1) >> tileShiftX;
-        ny = (height + (1 << tileShiftY) - 1) >> tileShiftY;
-        bufferSize = nx * ny * tileBytes;
-    }
-
-    return bufferSize;
-}
 
 /**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  */
 void __GetImageTileCount(GXTexFmt fmt, u16 wd, u16 ht, u32* rowTiles, u32* colTiles, u32* cmpTiles) {
     u32 texRowShift;
@@ -165,7 +121,7 @@ void __GetImageTileCount(GXTexFmt fmt, u16 wd, u16 ht, u32* rowTiles, u32* colTi
 	} while (0);
 
 /**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  */
 void GXInitTexObj(GXTexObj* obj, void* image_ptr, u16 width, u16 height, GXTexFmt format, GXTexWrapMode wrap_s, GXTexWrapMode wrap_t, GXBool mipmap) {
     u32 imageBase;
@@ -835,50 +791,6 @@ void GXInitTexPreLoadRegion(GXTexRegion* region, u32 tmem_even, u32 size_even, u
     t->sizeOdd = (u16)(size_odd >> 5);
 }
 
-void GXGetTexRegionAll(const GXTexRegion* region, u8* is_cached, u8* is_32b_mipmap, u32* tmem_even, u32* size_even, u32* tmem_odd, u32* size_odd) {
-    const __GXTexRegionInt* t = (const __GXTexRegionInt *)region;
-
-    ASSERTMSGLINE(1601, region, "TexRegion Object Pointer is null");
-    *tmem_even = GET_REG_FIELD(t->image1, 15, 0) << 5;
-    *tmem_odd = GET_REG_FIELD(t->image2, 15, 0) << 5;
-    if (t->isCached) {
-        switch (GET_REG_FIELD(t->image1, 3, 15)) {
-        case 3:
-            *size_even = 0x8000;
-            break;
-        case 4:
-            *size_even = 0x20000;
-            break;
-        case 5:
-            *size_even = 0x80000;
-            break;
-        default:
-            *size_even = 0;
-            break;
-        }
-
-        switch (GET_REG_FIELD(t->image2, 3, 15)) {
-        case 3:
-            *size_odd = 0x8000;
-            break;
-        case 4:
-            *size_odd = 0x20000;
-            break;
-        case 5:
-            *size_odd = 0x80000;
-            break;
-        default:
-            *size_odd = 0;
-            break;
-        }
-    } else {
-        *size_even = t->sizeEven << 5;
-        *size_odd = t->sizeOdd << 5;
-    }
-
-    *is_32b_mipmap = t->is32bMipmap;
-    *is_cached = t->isCached;
-}
 
 /**
  * @note Match: 100%
@@ -1363,4 +1275,97 @@ void __GXSetTmemConfig(u32 config) {
 
         break;
     }
+}
+
+/* The game never calls the functions below, so the linker strips them;
+ * defined last so their jump tables follow the kept ones, as retail's .data
+ * shows. */
+u32 GXGetTexBufferSize(u16 width, u16 height, u32 format, GXBool mipmap, u8 max_lod) {
+    u32 tileShiftX;
+    u32 tileShiftY;
+    u32 tileBytes;
+    u32 bufferSize;
+    u32 nx;
+    u32 ny;
+    u32 level;
+
+    ASSERTMSGLINEV(460, width <= 1024, "%s: width too large", "GXGetTexBufferSize");
+    ASSERTMSGLINEV(461, height <= 1024, "%s: height too large", "GXGetTexBufferSize");
+
+    __GXGetTexTileShift(format, &tileShiftX, &tileShiftY);
+    if (format == GX_TF_RGBA8 || format == GX_TF_Z24X8) {
+        tileBytes = 64;
+    } else {
+        tileBytes = 32;
+    }
+
+    if (mipmap == GX_TRUE) {
+        nx = 1 << (31 - __cntlzw(width));
+        ASSERTMSGLINEV(479, width == nx, "%s: width must be a power of 2", "GXGetTexBufferSize");
+        ny = 1 << (31 - __cntlzw(height));
+        ASSERTMSGLINEV(482, height == ny, "%s: height must be a power of 2", "GXGetTexBufferSize");
+
+        bufferSize = 0;
+        for (level = 0; level < max_lod; level++) {
+            nx = (width + (1 << tileShiftX) - 1) >> tileShiftX;
+            ny = (height + (1 << tileShiftY) - 1) >> tileShiftY;
+            bufferSize += tileBytes * (nx * ny);
+            if (width == 1 && height == 1) {
+                break;
+            }
+            width = (width > 1) ? width >> 1 : 1;
+            height = (height > 1) ? height >> 1 : 1;
+        }
+    } else {
+        nx = (width + (1 << tileShiftX) - 1) >> tileShiftX;
+        ny = (height + (1 << tileShiftY) - 1) >> tileShiftY;
+        bufferSize = nx * ny * tileBytes;
+    }
+
+    return bufferSize;
+}
+
+void GXGetTexRegionAll(const GXTexRegion* region, u8* is_cached, u8* is_32b_mipmap, u32* tmem_even, u32* size_even, u32* tmem_odd, u32* size_odd) {
+    const __GXTexRegionInt* t = (const __GXTexRegionInt *)region;
+
+    ASSERTMSGLINE(1601, region, "TexRegion Object Pointer is null");
+    *tmem_even = GET_REG_FIELD(t->image1, 15, 0) << 5;
+    *tmem_odd = GET_REG_FIELD(t->image2, 15, 0) << 5;
+    if (t->isCached) {
+        switch (GET_REG_FIELD(t->image1, 3, 15)) {
+        case 3:
+            *size_even = 0x8000;
+            break;
+        case 4:
+            *size_even = 0x20000;
+            break;
+        case 5:
+            *size_even = 0x80000;
+            break;
+        default:
+            *size_even = 0;
+            break;
+        }
+
+        switch (GET_REG_FIELD(t->image2, 3, 15)) {
+        case 3:
+            *size_odd = 0x8000;
+            break;
+        case 4:
+            *size_odd = 0x20000;
+            break;
+        case 5:
+            *size_odd = 0x80000;
+            break;
+        default:
+            *size_odd = 0;
+            break;
+        }
+    } else {
+        *size_even = t->sizeEven << 5;
+        *size_odd = t->sizeOdd << 5;
+    }
+
+    *is_32b_mipmap = t->is32bMipmap;
+    *is_cached = t->isCached;
 }
