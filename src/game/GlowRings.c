@@ -49,7 +49,7 @@ RingEffectData g_glowRings = {
 /**
  * @note Address: 0x80069678
  * @note Size: 0x264
- * @note Match: 96.22% (fuzzy) 49 (objcmp) 49 (rawdiff)
+ * @note Match: 96.86% (fuzzy) 41 (objcmp) 41 (rawdiff)
  *
  * Draws a flat ring as a two-pass (both faces) triangle strip of 13 points,
  * with the same arguments as DrawFadingTube: the outer edge sits at the top
@@ -59,13 +59,12 @@ RingEffectData g_glowRings = {
  * NonMatching: register numbering only.
  */
 void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
-    s16 *row = g_ringUvRows[a];
     u8 *top = (u8 *) &colorA;
     u8 *bottom = (u8 *) &colorB;
-    f32 topY = from[0] + blend * (to[0] - from[0]);
-    f32 bottomY = from[2] + blend * (to[2] - from[2]);
-    f32 outer = from[1] + blend * (to[1] - from[1]);
-    f32 inner = from[3] + blend * (to[3] - from[3]);
+    f32 topY;
+    f32 bottomY;
+    f32 outer;
+    f32 inner;
     f32 angle;
     f32 sine;
     f32 cosine;
@@ -74,13 +73,16 @@ void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend
     u32 cull;
     s32 pass;
     s32 segment;
+    s16 *row;
 
+    topY = from[0] + blend * (to[0] - from[0]);
+    outer = from[1] + blend * (to[1] - from[1]);
+    bottomY = from[2] + blend * (to[2] - from[2]);
+    inner = from[3] + blend * (to[3] - from[3]);
+    row = g_ringUvRows[a];
     bottom[3] = top[3] = (s32) (255.0f * (1.0f - fade));
     for (pass = 0; pass < 2; pass++) {
-        cull = 2;
-        if (pass == 0) {
-            cull = 1;
-        }
+        cull = (pass == 0) ? 1 : 2;
         SetRenderOption(RENDER_OPTION_CULL_MODE, cull);
         ClearVtxDesc(0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
@@ -93,7 +95,6 @@ void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend
         for (segment = 0; segment <= 12; segment++) {
             SinCosPoly(&sine, &cosine, angle);
             uv = row + col * 2;
-            angle += 0.5235988f;
             col ^= 2;
             GXPosition3f32(outer * sine, topY, outer * cosine);
             GXColor4u8(top[0], top[1], top[2], top[3]);
@@ -101,6 +102,7 @@ void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend
             GXPosition3f32(inner * sine, bottomY, inner * cosine);
             GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3]);
             GXTexCoord2s16(uv[2], uv[3]);
+            angle += 0.5235988f;
         }
         GXEnd();
     }
@@ -109,30 +111,32 @@ void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend
 /**
  * @note Address: 0x80069340
  * @note Size: 0x338
- * @note Match: 92.81% (fuzzy) 42 (objcmp) 42 (rawdiff)
+ * @note Match: 100%
  *
  * Draws a four-sided open tube of quads (both faces) turned 90 degrees per
  * side: `from` and `to` are {top height, outer radius, bottom height, inner
  * radius} shapes mixed by `blend`, `colorA` colors the top edge and `colorB`
  * the bottom, `fade` (0 to 1) sets the alpha byte, and `a` picks the texture
  * rectangle row of g_ringUvRows.
- *
- * NonMatching: register numbering and the order the four shape values are
- * mixed and the vertex math scheduled.
  */
 void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
-    s16 *row = g_ringUvRows[a];
     u8 *top = (u8 *) &colorA;
     u8 *bottom = (u8 *) &colorB;
-    f32 topY = from[0] + blend * (to[0] - from[0]);
-    f32 bottomY = from[2] + blend * (to[2] - from[2]);
-    f32 outer = from[1] + blend * (to[1] - from[1]);
-    f32 inner = from[3] + blend * (to[3] - from[3]);
+    f32 topY;
+    f32 bottomY;
+    f32 outer;
+    f32 inner;
     f32 angle;
     f32 sine;
     f32 cosine;
     s32 side;
+    s16 *row;
 
+    topY = from[0] + blend * (to[0] - from[0]);
+    outer = from[1] + blend * (to[1] - from[1]);
+    bottomY = from[2] + blend * (to[2] - from[2]);
+    inner = from[3] + blend * (to[3] - from[3]);
+    row = g_ringUvRows[a];
     bottom[3] = top[3] = (s32) (255.0f * (1.0f - fade));
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
@@ -142,32 +146,41 @@ void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend
     angle = 0.7853982f;
     GXBegin(GX_QUADS, GX_VTXFMT0, 0x20);
     for (side = 0; side < 4; side++) {
+        f32 outerSin;
+        f32 outerCos;
+        f32 innerSin;
+        f32 innerCos;
+
         SinCosPoly(&sine, &cosine, angle);
+        outerSin = outer * sine;
+        outerCos = outer * cosine;
+        innerSin = inner * sine;
+        innerCos = inner * cosine;
+        GXPosition3f32(outerSin, topY, outerCos);
+        GXColor4u8(top[0], top[1], top[2], top[3]);
+        GXTexCoord2s16(row[4], row[5]);
+        GXPosition3f32(innerSin, topY, innerCos);
+        GXColor4u8(top[0], top[1], top[2], top[3]);
+        GXTexCoord2s16(row[0], row[1]);
+        GXPosition3f32(innerSin, bottomY, innerCos);
+        GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3]);
+        GXTexCoord2s16(row[2], row[3]);
+        GXPosition3f32(outerSin, bottomY, outerCos);
+        GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3]);
+        GXTexCoord2s16(row[6], row[7]);
+        GXPosition3f32(innerSin, topY, innerCos);
+        GXColor4u8(top[0], top[1], top[2], top[3]);
+        GXTexCoord2s16(row[0], row[1]);
+        GXPosition3f32(outerSin, topY, outerCos);
+        GXColor4u8(top[0], top[1], top[2], top[3]);
+        GXTexCoord2s16(row[4], row[5]);
+        GXPosition3f32(outerSin, bottomY, outerCos);
+        GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3]);
+        GXTexCoord2s16(row[6], row[7]);
+        GXPosition3f32(innerSin, bottomY, innerCos);
+        GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3]);
+        GXTexCoord2s16(row[2], row[3]);
         angle += 1.5707964f;
-        GXPosition3f32(outer * sine, topY, outer * cosine);
-        GXColor4u8(top[0], top[1], top[2], top[3]);
-        GXTexCoord2s16(row[4], row[5]);
-        GXPosition3f32(sine * inner, topY, inner * cosine);
-        GXColor4u8(top[0], top[1], top[2], top[3]);
-        GXTexCoord2s16(row[0], row[1]);
-        GXPosition3f32(inner * sine, bottomY, inner * cosine);
-        GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3]);
-        GXTexCoord2s16(row[2], row[3]);
-        GXPosition3f32(outer * sine, bottomY, outer * cosine);
-        GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3]);
-        GXTexCoord2s16(row[6], row[7]);
-        GXPosition3f32(inner * sine, topY, inner * cosine);
-        GXColor4u8(top[0], top[1], top[2], top[3]);
-        GXTexCoord2s16(row[0], row[1]);
-        GXPosition3f32(outer * sine, topY, outer * cosine);
-        GXColor4u8(top[0], top[1], top[2], top[3]);
-        GXTexCoord2s16(row[4], row[5]);
-        GXPosition3f32(outer * sine, bottomY, outer * cosine);
-        GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3]);
-        GXTexCoord2s16(row[6], row[7]);
-        GXPosition3f32(inner * sine, bottomY, inner * cosine);
-        GXColor4u8(bottom[0], bottom[1], bottom[2], bottom[3]);
-        GXTexCoord2s16(row[2], row[3]);
     }
     GXEnd();
 }
