@@ -473,6 +473,17 @@ reference `extern const <type> <name>;`.
   frees a saved register retail keeps), cast the index at the later use
   (`pads[(s8) activeSlot]` where the slot comes from an s8 field).
   UpdateLevelStateStrokePlay 345 -> 0 with this plus small statement fixes.
+- **Dead trailing parameters that mimic leftover registers.** If a
+  callee's last parameters are never read and every caller passes values
+  that only reproduce what retail happened to leave in r4-r6, drop them
+  from the signature: the callers then stop building those arguments and
+  their own code matches (TurnSlot7ToRandomHeading: two level inits
+  137 -> 31 and 201 -> 114). Keep them when the function is called
+  through a table with a fixed signature.
+- **A separate `return` where retail shares one.** When ours sets the
+  return value before branching to the exit and retail jumps to a shared
+  return, end the branch with `else` so it falls through to the function's
+  single `return` (PlanetSelectPickPhase 189 -> 4).
 - **A pool slot ahead of its label.** When retail's first `.sdata2` slot has
   a later `@N` label than the slots after it, the constant was created by
   something compiled earlier that kept no reference. An uncalled `static`
