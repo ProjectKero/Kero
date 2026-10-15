@@ -122,7 +122,7 @@ void SetPathRadiusSpeedPull(Actor *actor, f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x80086D90
  * @note Size: 0x6FC
- * @note Match: 96.78% (fuzzy) 235 (objcmp) 235 (rawdiff)
+ * @note Match: 98.98% (fuzzy) 112 (objcmp) 112 (rawdiff)
  *
  * One step of the player riding `path` (TickTube): the rider's place on
  * the path (`position`) is carried along the stretch it is on at `speed` and
@@ -136,9 +136,8 @@ void SetPathRadiusSpeedPull(Actor *actor, f32 x, f32 y, f32 z) {
  * step) when that is more than a few degrees off. The velocity is kept in the
  * player's extra data, and the sliding sound stops with the ride.
  *
- * NonMatching: this keeps one more float saved (the step along the stretch
- * is divided out later than in retail) and the paired-single orientation
- * maths is scheduled differently.
+ * NonMatching: register numbering, and the second inlined AverageVec4
+ * reloads kQuarter where retail still has it in f1.
  */
 void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
     s32 index = path->index;
@@ -155,8 +154,6 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
     Vec normal;
     Vec side;
     f32 whole;
-    Vec *out;
-    PathStretch *walk;
     s32 k;
     s32 i;
 
@@ -187,35 +184,25 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
         SubVec(&offset, &path->position, start);
         progress = DotVec(&offset, &direction);
     }
+    ScaleVec(&velocity, &direction, path->speed);
     along = fabsf(progress);
     progress /= length;
-    ScaleVec(&velocity, &direction, path->speed);
     ScaleVec(&anchor, &direction, along);
     SubVec(&anchor, &anchor, &offset);
     ScaleAddVec(&velocity, &anchor, path->pull, &velocity);
     ScaleAddVec(&path->position, &velocity, scene->frameDt, &path->position);
     playerExtra->velocity = velocity;
     k = path->index - 1;
-    walk = &path->stretches[k];
-    out = points;
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 4; i++) {
+        Vec *dst = &points[i];
+
         if (k < 0) {
-            out[0] = path->stretches[0].center;
+            *dst = path->stretches[0].center;
         } else if (k >= path->count - 1) {
-            out[0] = path->stretches[path->count - 1].center;
+            *dst = path->stretches[path->count - 1].center;
         } else {
-            out[0] = walk[0].center;
+            *dst = path->stretches[k].center;
         }
-        k++;
-        if (k < 0) {
-            out[1] = path->stretches[0].center;
-        } else if (k >= path->count - 1) {
-            out[1] = path->stretches[path->count - 1].center;
-        } else {
-            out[1] = walk[1].center;
-        }
-        walk += 2;
-        out += 2;
         k++;
     }
     points[4] = points[0];
