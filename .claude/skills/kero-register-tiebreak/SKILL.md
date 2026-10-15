@@ -74,6 +74,12 @@ description: Use when a Kero decomp function is "logic correct, only register al
 - **A local's position relative to a large array** can shift the array's
   stack offset even when unrelated. Match the reference source's
   declaration order when one exists.
+- **Inlined helpers' locals take slots in inline order, before the
+  caller's own arrays.** A caller-scope array declared first still lands
+  above them. To reorder slots, move the block into its own inline helper.
+  Two inlined copies of a helper that share one slot in retail mean the
+  buffer was declared once in the caller and passed in (ChampionIntro's
+  `pivot`).
 - **Rescope a local to its tightest live-range block** (inside the `if` or
   loop that uses it) instead of function-top.
 - **Exact typedef matters.** `s32` vs `int` can pick a different saved
