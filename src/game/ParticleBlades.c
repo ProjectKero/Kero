@@ -372,10 +372,42 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
     }
 }
 
+/* Sets the additive, alpha-tested, unlit state the blades draw with, bound
+ * to the task's texture (resolved first if need be), writing depth per the
+ * task's flag 0x2000. Returns whether fog was on (it is switched off). */
+static inline s32 SetBladeBlendState(BladeTask *task) {
+    s32 fogWasOn;
+
+    GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
+    if (fogWasOn != 0) {
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+    }
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    if (task->texture == -1U) {
+        ResolveTaskManagerTexture(task, task->textureName);
+    }
+    BindTextTexture(-1);
+    SetTexObjByIndex(0, task->texture);
+    SetChannelParams(0, 0xF, 0, 0, 0, 1);
+    SetChannelParams(2, 0xF, 0, 0, 0, 1);
+    DisableTexCoordGen(0, 0, 4, 0x3C);
+    SetTevOrder(0, 0, 0, 4);
+    SetTexCoordGenCount(1);
+    SetSlotOption(0, 4, 5);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (task->flags >> 0xD) & 1);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+    return fogWasOn;
+}
+
 /**
  * @note Address: 0x800AB21C
  * @note Size: 0x51C
- * @note Match: 97.37% (fuzzy) 161 (objcmp) 161 (rawdiff)
+ * @note Match: 99.72% (fuzzy) 21 (objcmp) 21 (rawdiff)
  *
  * Draw callback of a BladeTask: each live particle is a flat blade (a quad
  * `width` wide and `length` long) standing `radius` from the emitter on a ring
@@ -385,7 +417,10 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
  * far end, textured from the task's texture (found first if it has not been)
  * and the `vertexArray` row. Culling is off while it draws, fog and lighting
  * are off, the blend adds to what is there and Z is written when the task is
- * PARTICLE_TASK_Z_WRITE.
+ * PARTICLE_TASK_Z_WRITE. The loop test's count is the one the next blade's
+ * angle uses, as in retail.
+ *
+ * NonMatching: the fog flag's stack slot and saved-register numbering.
  */
 void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
@@ -397,38 +432,15 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
     GXColor packedA;
     GXColor packedB;
     s32 fogWasOn;
-    GXColor colorA;
-    GXColor colorB;
     BladeParticle *p;
     s32 i;
+    s32 count;
 
     if (((BladeTask *) item)->liveCount > 0) {
         SetRenderOption(RENDER_OPTION_CULL_MODE, 0);
         Mtx44Identity(cameraMtx.m);
         SetChannelMtx(0, cameraMtx.m);
-        GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
-        if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-        }
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-        if (((BladeTask *) item)->texture == -1U) {
-            ResolveTaskManagerTexture(item, ((BladeTask *) item)->textureName);
-        }
-        BindTextTexture(-1);
-        SetTexObjByIndex(0, ((BladeTask *) item)->texture);
-        SetChannelParams(0, 0xF, 0, 0, 0, 1);
-        SetChannelParams(2, 0xF, 0, 0, 0, 1);
-        DisableTexCoordGen(0, 0, 4, 0x3C);
-        SetTevOrder(0, 0, 0, 4);
-        SetTexCoordGenCount(1);
-        SetSlotOption(0, 4, 5);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (((BladeTask *) item)->flags >> 0xD) & 1);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+        fogWasOn = SetBladeBlendState(item);
         ClearVtxDesc(GX_VTXFMT0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
@@ -436,8 +448,10 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
         FlushChannelState();
         GXSetArray(GX_VA_TEX0, g_ringUvRows[((BladeTask *) item)->vertexArray], 4);
         p = ((BladeTask *) item)->particles;
-        for (i = 0; i < ((BladeTask *) item)->count; i++, p++) {
+        for (i = 0; i < (count = ((BladeTask *) item)->count); i++, p++) {
             if (p->age >= 0.0f) {
+                GXColor colorB;
+                GXColor colorA;
                 f32 half;
 
                 QuantizeColor4f((u8 *) &colorA, p->colorA);
@@ -458,7 +472,7 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
                 in[3][1] = 0.0f;
                 in[3][2] = -half;
                 RotZToMtx44(rollMtx.m, p->roll);
-                RotYToMtx44(cameraMtx.m, 3.1415927f * (360.0f / (f32) ((BladeTask *) item)->count) / 180.0f * (f32) i);
+                RotYToMtx44(cameraMtx.m, 3.1415927f * (360.0f / (f32) count) / 180.0f * (f32) i);
                 offset.x = p->radius;
                 offset.y = 0.0f;
                 offset.z = 0.0f;
