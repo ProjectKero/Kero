@@ -1985,7 +1985,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 98.61% (fuzzy) 190 (objcmp) 190 (rawdiff)
+ * @note Match: 99.00% (fuzzy) 128 (objcmp) 128 (rawdiff)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as UpdateGroundLedgeProbeMovementState. Unlike that
@@ -2163,7 +2163,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
             if (code == 0 && (s32) g_levelData->courseIndex == 0x11) {
                 PlaySfxAtPositionB(0x102, &arg0->pos, 100.0f);
             } else if (code >= 0) {
-                int table = g_landingSurfaceSfxIds[code * 5 + GetCoursePlanetIndex()];
+                int table = g_landingSurfaceSfxIds[code][GetCoursePlanetIndex()];
                 if (table >= 0) {
                     PlaySfxAtPositionB(table, &arg0->pos, 100.0f);
                 }
@@ -2197,7 +2197,10 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
                     } else if (sel2 == 0x700) {
                         evt = 0x1D;
                     } else {
-                        evt = (sel2 == 0x400) ? 0x1C : 0x19;
+                        evt = 0x19;
+                        if (sel2 == 0x400) {
+                            evt = 0x1C;
+                        }
                     }
                     SetMovementPose(arg0, evt);
                 } else {
