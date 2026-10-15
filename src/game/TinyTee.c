@@ -239,7 +239,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
 /**
  * @note Address: 0x80037240
  * @note Size: 0x4D0
- * @note Match: 97.35% (fuzzy) 202 (objcmp) 202 (rawdiff)
+ * @note Match: 98.05% (fuzzy) 80 (objcmp) 80 (rawdiff)
  *
  * Per-frame update of a Tiny Tee (actor code 7, Bottle Cap #26), one of a list of them that hand the
  * player on. `state` runs 0 waiting (the actor swells while the player is
@@ -292,9 +292,14 @@ s32 TickTinyTee(Scene *scene, Actor *actor) {
                 body->unk24 = body->unk24 - 2.0f * scene->frameDt;
             }
             SinCosPoly(&sinV, &cosV, RANDOM_SPREAD(body->aimSpread));
-            sweep->anchor.x = body->dirX * cosV - body->dirZ * sinV;
-            sweep->anchor.y = 0.0f;
-            sweep->anchor.z = body->dirZ * cosV + body->dirX * sinV;
+            {
+                f32 dirX = body->dirX;
+                f32 dirZ = body->dirZ;
+
+                sweep->anchor.x = dirX * cosV - dirZ * sinV;
+                sweep->anchor.y = 0.0f;
+                sweep->anchor.z = dirZ * cosV + dirX * sinV;
+            }
             spreadA = RANDOM_SPREAD(body->speedSpread);
             spreadB = RANDOM_SPREAD(body->angleSpread);
             ResetWalkerForLaunch(player, 0, body->launchSpeed + spreadA, body->launchAngle + spreadB);
