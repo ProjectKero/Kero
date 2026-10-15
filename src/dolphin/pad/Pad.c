@@ -77,7 +77,6 @@ BOOL __PADDisableRumble(BOOL disable);
 typedef void (*SPECCallback)(s32, PADStatus*, u32*);
 static SPECCallback MakeStatus = SPEC2_MakeStatus;
 
-static u32 CmdTypeAndStatus;
 static u32 CmdReadOrigin = 0x41000000;
 static u32 CmdCalibrate = 0x42000000;
 static u32 CmdProbeDevice[4];
@@ -384,7 +383,7 @@ BOOL PADRecalibrate(u32 mask) {
 }
 
 /**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 BOOL PADInit() {
     s32 chan;
@@ -578,7 +577,7 @@ void PADControlMotor(s32 chan, u32 command) {
 }
 
 /**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 void PADSetSpec(u32 spec) {
     ASSERTLINE(1282, !Initialized);
@@ -802,7 +801,7 @@ void PADSetAnalogMode(u32 mode) {
 static void (*SamplingCallback)();
 
 /**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  */
 static BOOL OnReset(BOOL final) {
     BOOL sync;
@@ -829,7 +828,7 @@ void __PADDisableXPatch(void) {
 }
 
 /**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  */
 static void SamplingHandler(__OSInterrupt interrupt, OSContext* context) {
     OSContext exceptionContext;
@@ -844,7 +843,7 @@ static void SamplingHandler(__OSInterrupt interrupt, OSContext* context) {
 }
 
 /**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  */
 PADSamplingCallback PADSetSamplingCallback(PADSamplingCallback callback) {
     PADSamplingCallback prev;
