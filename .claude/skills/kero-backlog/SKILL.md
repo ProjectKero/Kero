@@ -71,6 +71,12 @@ build/GKREB2/src/<unit>.o <Func> --full`.
   rects: `addi rX, base, 0x60` then `addi rX, rX, 0x110` where ours folds to
   0x170. Passing the table and index through an inline
   `RectAt(table, index)` helper changes nothing.
+  DrawFadingParticleItem's other symptom (the table address built in r0 and
+  moved into its saved register) went away with a named pointer to the first
+  table, `PackedCurveKey *innerSize = (PackedCurveKey *) curves;` (raw
+  111 -> 13). The same alias in DrawGlowRings (`data->shapes[0]`,
+  `data->rings[0].fade`) gets its own saved register instead, and inline
+  shape helpers fold away; the `addi 0` itself is still unexplained.
 - **SampleAnimBoneTree (game/AnimSkeleton).** Retail has no out-of-line
   copies of LerpAnimKeyPos, GetAnimKeyPos or GetAnimKeyRot, so it never
   called them at any inline depth: the paired-single code was probably
