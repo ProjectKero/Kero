@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800111F4
  * @note Size: 0xD8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Dispatches on `kind` (0-6, anything else no-ops) in a switch. Always caches `kind` into
  * `actor->extraData`'s own +0x7A "state byte" (see
@@ -65,8 +65,3 @@ void SetActorReactionKindAndSwitchAnim(Actor *actor, u32 kind) {
         SwitchAnimChannel(actor, channelIndex);
     }
 }
-
-/* Alignment padding after the .data of the unit before it. */
-__declspec(section ".data") u32 gap_05_80166494_data[1] = {
-    0x00000000,
-};
