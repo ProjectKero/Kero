@@ -95,10 +95,10 @@ TexturedRect g_loadingScreenRect = { 64, 176, 576, 304, 0, 0, 16384, 16384 };
 /* Draws the intro banner's box, scaled about its centre by the bounce
  * curve until frame 33; nothing while the curve has it at zero size. */
 static inline void DrawBouncedBannerBox(ChampionIntroBanner *widget, f32 progress) {
+    f32 weights[6];
     FloatUvRect box = g_resultsBannerBoxRects[0];
 
     if (progress < 33.0f) {
-        f32 weights[2];
         f32 x0, midY, midX;
 
         EvaluateCurveChannel(&g_championBannerCurve, 6, weights, progress);
@@ -302,8 +302,7 @@ s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt) {
 
 /* Draws a player's character name in the intro banner, scaled by the
  * bounce curve's weight about the nameplate's text anchor. */
-static inline void DrawIntroCharacterName(int id, f32 *weights) {
-    f32 pivot[2];
+static inline void DrawIntroCharacterName(int id, f32 *weights, f32 *pivot) {
     char **names;
 
     pivot[0] = g_characterNameplateHalfWidths[id][0] + g_characterNameplateHalfWidths[id][1];
@@ -313,10 +312,23 @@ static inline void DrawIntroCharacterName(int id, f32 *weights) {
                         pivot, names[id], -1);
 }
 
+/* Draws both players' character names, scaled by the bounce curve. */
+static inline void DrawIntroCharacterNames(LevelTransitionParams *params, f32 progress) {
+    int first = params->players[0].id;
+    f32 pivot[2];
+    f32 weights[6];
+
+    SetFontAtlas(0);
+    BindTextRenderState();
+    EvaluateCurveChannel(&g_championBannerCurve, 6, weights, progress);
+    DrawIntroCharacterName(first, weights, pivot);
+    DrawIntroCharacterName(params->players[1].id, weights, pivot);
+}
+
 /**
  * @note Address: 0x800A0318
  * @note Size: 0x444
- * @note Match: 99.83% (fuzzy) 46 (objcmp) 46 (rawdiff)
+ * @note Match: 100%
  *
  * Champion state 8's draw (UpdateChampionCourseIntro): the course intro
  * shown while the course loads on its first hole. Nothing is drawn until
@@ -327,8 +339,9 @@ static inline void DrawIntroCharacterName(int id, f32 *weights) {
  * `field60` passes frame 20; and finally the course's name banner while
  * `level->banner` is active, its quads picked by language and planet.
  *
- * NonMatching: register numbering only (saved-register rotation); the
- * free-register set matches retail (pure allocator preference).
+ * The stack layout (one pivot shared by both names, then the names'
+ * weights, the box's weights and the box) is why the helpers are
+ * shaped and their locals declared as they are.
  */
 void DrawChampionCourseIntro(LevelData *level) {
     ChampionIntroBanner *widget = level->introBanner;
@@ -374,14 +387,7 @@ void DrawChampionCourseIntro(LevelData *level) {
 
     progress = 30.0f * widget->field60;
     if (progress > 20.0f) {
-        int first = params->players[0].id;
-        f32 weights[2];
-
-        SetFontAtlas(0);
-        BindTextRenderState();
-        EvaluateCurveChannel(&g_championBannerCurve, 6, weights, progress);
-        DrawIntroCharacterName(first, weights);
-        DrawIntroCharacterName(params->players[1].id, weights);
+        DrawIntroCharacterNames(params, progress);
     }
 
     if (IsTextBannerActive(level->banner) != 0) {

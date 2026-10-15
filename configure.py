@@ -834,7 +834,7 @@ config.libs = [
             Object(NonMatching, "game/StrokePlayHudDraw.c"),
             Object(NonMatching, "game/SaveScreen.c"),
             Object(NonMatching, "game/Ending.c"),
-            Object(NonMatching, "game/ChampionIntro.c"),
+            Object(Matching, "game/ChampionIntro.c"),
             Object(Matching, "game/WorkerThread.c"),
             Object(Matching, "game/LoadLevelThread.c"),
             Object(Matching, "game/LoadDvdAssetEntry.c"),
