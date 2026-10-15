@@ -905,7 +905,7 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 97.34% (fuzzy) 378 (objcmp) 378 (rawdiff)
+ * @note Match: 97.66% (fuzzy) 320 (objcmp) 320 (rawdiff)
  *
  * Champion state 0, the start of a turn. On its first frame (phaseStep 0)
  * it frees the snapshot ring and, once every player has finished, moves on
@@ -929,7 +929,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
     f32 cosTmp;
     int activePlayer;
     s32 landingBlocked;
-    u8 field803Value;
+    s32 slot5;
     PlayerState *playerCursor;
     s32 playerIndex;
     s32 primitiveIndex;
@@ -1048,11 +1048,10 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             }
             ((RenderSlotExtraData *) anim->extraData)->preset = &rec->preset;
 
-            field803Value = level->field803;
+            slot5 = level->field803;
             if (g_actorTable[6] != NULL) {
                 Actor *entry = g_actorTable[6];
                 ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
-                s32 slot5 = field803Value;
 
                 prim = &shape->firstPrimitive;
                 if (slot5 > 7) {
@@ -1126,7 +1125,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                         {
                             s32 mode = level->activeItem;
                             if ((mode == 0xC) || (mode == 4) || (level->flags & 0x200000)) {
-                                level->sweep.speed = (f32) (level->sweep.speed * 1.3f);
+                                level->sweep.speed *= 1.3f;
                             }
                         }
                         level->sweep.maxSpeed = (f32) level->sweep.speed;
