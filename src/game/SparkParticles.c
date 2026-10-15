@@ -499,7 +499,7 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
 /**
  * @note Address: 0x8004FA60
  * @note Size: 0x200
- * @note Match: 96.91% (fuzzy) 111 (objcmp) 111 (rawdiff)
+ * @note Match: 96.05% (fuzzy) 13 (objcmp) 13 (rawdiff)
  *
  * The draw handler of a particle item that fades out over its last moments:
  * while the item's timer (+0x44) is positive, it takes the elapsed share of
@@ -511,7 +511,10 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
  *
  * NonMatching: fade and widthLo take each other's saved registers, and
  * retail forms the first curve's address as `addi rX, curves, 0` (see the
- * kero-backlog skill's unfolded-addi entry). Retail also reads 0.2f and 0.8f
+ * kero-backlog skill's unfolded-addi entry). The `innerSize` pointer cuts
+ * the differing words from 111 to 13 (the table's address goes straight
+ * into its saved register, as in retail) although the fuzzy score drops
+ * from 96.91% to 96.05%. Retail also reads 0.2f and 0.8f
  * from the named globals kPointTwo and kPointEight; defining them here as
  * `const` lets MWCC fold them into pool literals.
  */
@@ -519,6 +522,7 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
     ParticleTask *itemBytes = item;
     AlignedMtx44 mtx;
     u8 *curves = g_fadingParticleCurves;
+    PackedCurveKey *innerSize = (PackedCurveKey *) curves;
     f32 fade;
     f32 curve;
     f32 sizeA;
@@ -536,7 +540,7 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
         SetChannelMtx(0, mtx.m);
         blend = SetActorTexturedBlendState(item);
         drawn = 1;
-        sizeB = EvaluatePackedCurve((PackedCurveKey *) curves, 3, fade);
+        sizeB = EvaluatePackedCurve(innerSize, 3, fade);
         DrawRingStrip(0x21, -0x100, 0.25f, 0.25f, 0.5f * sizeB,
                     EvaluatePackedCurve((PackedCurveKey *) (curves + 0x3C), 4, fade));
         sizeB = EvaluatePackedCurve((PackedCurveKey *) (curves + 0x8C), 2, fade);
