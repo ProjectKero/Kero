@@ -342,7 +342,7 @@ void AdvanceEnding(EndingState *state, s32 frames) {
 /**
  * @note Address: 0x8009F950
  * @note Size: 0x2BC
- * @note Match: 93.83% (fuzzy) 165 (objcmp) 165 (rawdiff)
+ * @note Match: 99.29% (fuzzy) 21 (objcmp) 21 (rawdiff)
  *
  * Update handler for game state 18 (ending). Forwards the elapsed frames to
  * AdvanceEnding, then, unless frame updates are suspended, resets the render
@@ -352,12 +352,14 @@ void AdvanceEnding(EndingState *state, s32 frames) {
  * overlays whose alpha comes from the state (a centred strip and a full
  * screen quad), then the shared screen fade overlay and fade state, and
  * restores the render state.
+ *
+ * NonMatching: saved-register numbering in the banner loop.
  */
 void UpdateEndingState(s32 elapsedFrames) {
     EndingState *blob = (EndingState *) g_endingState;
     s32 i;
 
-    AdvanceEnding(blob, elapsedFrames);
+    AdvanceEnding(g_endingState, elapsedFrames);
 
     if (!g_frameUpdateSuspended) {
         ResetRenderState();
@@ -389,15 +391,17 @@ void UpdateEndingState(s32 elapsedFrames) {
         if (!(blob->bannerAlpha < 0.003921569f)) {
             Actor *entry = g_actorTable[4];
             ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
+            TexturedRect *rect;
             u16 *size;
             s32 half;
 
             EnableBlendingB();
             BindTextTexture(shape->firstPrimitive.textureId);
             SetTevPresetA(1);
+            rect = (blob->variant != 0) ? &g_endingRects1[17] : &g_endingRects0[14];
             size = (blob->variant != 0) ? g_endingSizes1[17] : g_endingSizes0[14];
             half = size[1] >> 1;
-            DrawColoredQuadAtCorners((blob->variant != 0) ? &g_endingRects1[17] : &g_endingRects0[14], 1,
+            DrawColoredQuadAtCorners(rect, 1,
                                      (u8) (s32) (255.0f * blob->bannerAlpha) | 0xFFFFFF00, 0x40, 0xf0 - half, 0x240, half + 0xf0);
         }
 
