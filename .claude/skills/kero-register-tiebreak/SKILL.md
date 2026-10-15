@@ -347,6 +347,21 @@ reference `extern const <type> <name>;`.
   anonymous-`@N` relocation gaps.
 - Only for standalone scalars referenced directly; multi-element local
   array initializers are not worth chasing this way.
+- **Anonymous pool order is creation order.** This build lays `.sdata2`
+  literals out in the order MWCC creates them: functions in reverse
+  definition order (deferred), and within a function in expression-tree
+  order. When `<.sdata2+N>` relocations are off by a constant across a
+  unit, find the first slot that differs (`section_by_name` in
+  `tools/elfutil.py`) and the literal that is created out of order. A
+  local like `half = 48.0f * phase;` before `55.0f - half` creates 48
+  first; writing `55.0f - 48.0f * phase` creates 55 first
+  (DrawPlayerColorRings 55 -> 34). Retail's `@N` names in symbols.txt are
+  not creation numbers; ignore them.
+- **Literals pooled in an unexpected function's slot** (ChampionDraw's
+  blink 2/522/185) suggest a helper compiled at that source position. A
+  `static` helper there reproduces the layout, but this unit never
+  auto-inlines it, even a one-statement body, so it stays out of line;
+  `static const` floats fold back into literals. Unsolved.
 - An 8-byte hit of `0x4330000000000000`/`0x4330000080000000` is MWCC's
   int-to-float bias constant from a `(f32)` cast - not fixable. Read all 8
   bytes before judging.
