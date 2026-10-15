@@ -1156,7 +1156,7 @@ void BuildWavePool(Actor *owner, s32 index, void *params) {
 /**
  * @note Address: 0x8003B620
  * @note Size: 0x1CC
- * @note Match: 96.70% (fuzzy) 44 (objcmp) 44 (rawdiff)
+ * @note Match: 98.96% (fuzzy) 32 (objcmp) 32 (rawdiff)
  *
  * Operates on the trail pool `owner`'s table holds at `index` (owner+0x68):
  * mode 0 runs BuildNoisePool, 2 BuildRibbonPool and 4 BuildWavePool on it with
@@ -1166,9 +1166,8 @@ void BuildWavePool(Actor *owner, s32 index, void *params) {
  * +0x6C worked out from +0x68/+0x70) and marks every particle unused. Other
  * modes do nothing.
  *
- * NonMatching: register numbering and instruction scheduling, and retail loads
- * the color scale pair once for all three unpacks where each UnpackColor4f
- * loads it itself.
+ * NonMatching: register numbering and instruction scheduling, and the
+ * unit's pool order (retail creates 0.0f ahead of this function's 0.05f).
  */
 void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
     TrailPoolParams *p = (TrailPoolParams *) params;
@@ -1178,6 +1177,7 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
     GXColor packedA;
     GXColor packedB;
     GXColor packedC;
+    PsPair scale;
 
     switch (mode) {
     case 0:
@@ -1207,11 +1207,11 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
             pool->sizeEnd = p->unk28;
             pool->sizeSpread = 0.05f * (pool->sizeEnd - pool->size);
             packedA = p->colorA;
-            UnpackColor4f(pool->colorStart, (u8 *) &packedA, g_colorByteScale);
+            scale = UnpackColor4f(pool->colorStart, (u8 *) &packedA, g_colorByteScale);
             packedB = p->colorB;
-            UnpackColor4f(pool->colorEnd, (u8 *) &packedB, g_colorByteScale);
+            UnpackColor4fK(pool->colorEnd, (u8 *) &packedB, scale);
             packedC = p->colorC;
-            UnpackColor4f(pool->colorSpread, (u8 *) &packedC, g_colorByteScale);
+            UnpackColor4fK(pool->colorSpread, (u8 *) &packedC, scale);
             pool->vertexArray = p->unk38;
             pool->state = 6;
             particle = pool->particles;
