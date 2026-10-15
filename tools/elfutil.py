@@ -200,12 +200,36 @@ def section_by_name(data: bytes, wanted: str):
     return None
 
 
+_FILE_CACHE = {}
+
+
+def _read_cached(path: str) -> bytes:
+    """The bytes of `path`, read once per process unless the file changed."""
+    key = (path, os.stat(path).st_mtime_ns)
+    if key not in _FILE_CACHE:
+        _FILE_CACHE[key] = open(path, "rb").read()
+    return _FILE_CACHE[key]
+
+
+_SYMBOLS_CACHE = {}
+
+
 def list_symbols(path: str, name_filter: str = None) -> list:
     """Returns [(name, value, size, info, shndx, section_name), ...] for every
     symbol in path's .symtab. info's low nibble is the ELF STT_* type (2=FUNC,
     1=OBJECT). section_name is the resolved section name for shndx, or "" for
     SHN_UNDEF(0)/special indices this file doesn't bother resolving."""
-    data = open(path, "rb").read()
+    data = _read_cached(path)
+    key = (path, id(data))
+    if key not in _SYMBOLS_CACHE:
+        _SYMBOLS_CACHE[key] = _parse_symbols(data)
+    out = _SYMBOLS_CACHE[key]
+    if name_filter is not None:
+        out = [sym for sym in out if name_filter in sym[0]]
+    return out
+
+
+def _parse_symbols(data: bytes) -> list:
     sections, shstrtab_off = read_elf_sections(data)
     out = []
     for s in sections:
@@ -218,8 +242,6 @@ def list_symbols(path: str, name_filter: str = None) -> list:
                     ">IIIBBH", data[off : off + 16]
                 )
                 symname = get_str(data, name, strtab_off) if name else ""
-                if name_filter is not None and name_filter not in symname:
-                    continue
                 secname = ""
                 if 0 < shndx < len(sections):
                     secname = get_str(data, sections[shndx][0], shstrtab_off)
@@ -529,7 +551,7 @@ def raw_symbol_bytes(path: str, symbol: str):
     """Returns (bytes, sec_shndx, sym_value) for `symbol` in a relocatable
     .o's own section (found via list_symbols' (value, size, shndx)),
     independent of objdiff-cli. Raises if the symbol isn't found."""
-    data = open(path, "rb").read()
+    data = _read_cached(path)
     sections, shstrtab_off = read_elf_sections(data)
     for name, value, size, info, shndx, secname in list_symbols(path, symbol):
         if name == symbol and 0 < shndx < len(sections):
@@ -538,7 +560,18 @@ def raw_symbol_bytes(path: str, symbol: str):
     raise ValueError(f"symbol {symbol!r} not found in {path}")
 
 
+_RELOC_CACHE = {}
+
+
 def read_relocations(path: str, target_shndx: int, locate_data: bool = False):
+    data = _read_cached(path)
+    key = (path, id(data), target_shndx, locate_data)
+    if key not in _RELOC_CACHE:
+        _RELOC_CACHE[key] = _read_relocations(data, target_shndx, locate_data)
+    return _RELOC_CACHE[key]
+
+
+def _read_relocations(data: bytes, target_shndx: int, locate_data: bool):
     """Returns {r_offset: (sym_name, r_type, r_addend)} for every RELA entry
     in whichever .rela<section> targets section index target_shndx (PPC EABI
     .o files use SHT_RELA, 12-byte entries: r_offset/r_info/r_addend).
@@ -550,7 +583,6 @@ def read_relocations(path: str, target_shndx: int, locate_data: bool = False):
     dtk names some of retail's (`kPointTwo` where we have `@406`) and can
     duplicate them, and MWCC sometimes refers to the section symbol plus an
     offset (`...data.0`). Where it lives is what matters."""
-    data = open(path, "rb").read()
     sections, shstrtab_off = read_elf_sections(data)
     symtab_off = symtab_size = strtab_off = None
     for name_off, typ, off, size, link, addr in sections:

@@ -9,9 +9,8 @@ Usage:
     python tools/update_match_note.py <FunctionName> [<FunctionName> ...]
     python tools/update_match_note.py < names.txt
 
-For each function name: looks up its real fuzzy_match_percent (and,
-via a companion elfutil.diff_symbol-style instruction count when
-available, the "N of M instructions differ" detail), greps src/ for a
+For each function name: looks up its real fuzzy_match_percent, measures
+its byte differences from the unit's retail and source objects, greps src/ for a
 doc comment block containing `@note Match:` immediately followed
 (within a few lines) by a function definition line naming that
 symbol, and rewrites that one line in place - or, for a freshly landed
@@ -27,6 +26,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import elfutil  # noqa: E402
+import sync_match_percentages as sync  # noqa: E402
+
 
 def load_fn_table(report_path='build/GKREB2/report.json'):
     d = json.load(open(report_path, encoding='utf-8'))
@@ -38,14 +41,18 @@ def load_fn_table(report_path='build/GKREB2/report.json'):
     return fn_pct
 
 
-def format_note(pct):
-    """Per the kero-verification-discipline skill's own strict format
-    rule: ALWAYS `N% (fuzzy)`, tag mandatory even at 100% - never the
-    free-text 'TRUE 100%'/'byte-identical'/etc phrasing the skill
-    explicitly forbids as non-greppable."""
+def format_note(pct, path, name):
+    """The same `@note Match:` format sync_match_percentages.py writes:
+    `100%`, or `N% (fuzzy) X (objcmp) Y (rawdiff)` measured from the unit's
+    retail and source objects."""
     if pct is None:
         return None
-    return f'{pct:.2f}% (fuzzy)'
+    obj_o, src_o = sync.unit_o_paths(path)
+    if not (Path(obj_o).exists() and Path(src_o).exists()):
+        return f'{pct:.2f}% (fuzzy)'
+    _identical, diffs = elfutil.raw_bytes_match(obj_o, src_o, name)
+    code = [d for d in diffs if not d[1].startswith('relocation differs')]
+    return sync.format_match(pct, len(diffs) if code else 0, len(diffs))
 
 
 def find_doc_comment_files(name):
@@ -125,11 +132,11 @@ def main():
             print(f'{name}: NOT FOUND in report.json')
             continue
         pct, unit, size = entry
-        note = format_note(pct)
         files = find_doc_comment_files(name)
         if len(files) != 1:
             print(f'{name}: {pct:.2f}% - ambiguous/ no single defining file found ({files}), not editing')
             continue
+        note = format_note(pct, files[0], name)
         ok, msg = update_file(files[0], name, note)
         status = 'OK' if ok else 'SKIP'
         print(f'{name}: {pct:.2f}% [{status}] {files[0]}: {msg}')

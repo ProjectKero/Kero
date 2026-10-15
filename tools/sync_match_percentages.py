@@ -37,8 +37,11 @@ import glob
 import json
 import os
 import re
-import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import elfutil  # noqa: E402
 
 # Matches a doc-comment `@note Match: <anything>` immediately followed by
 # a function definition.  Group 1 = the claimed text, group 2 = fn name.
@@ -75,12 +78,6 @@ NEW_FMT_RE = re.compile(
 OLD_FUZZY_RE = re.compile(r'([\d.]+)% \(fuzzy\)')
 OLD_PCT_RE = re.compile(r'([\d.]+)%')
 
-# elfutil objcmp per-function line patterns
-OBJCMP_DIFF_RE = re.compile(r'(\w+): (\d+) code difference\(s\), (\d+) relocation')
-OBJCMP_ID_RE = re.compile(r'(\w+): IDENTICAL')
-OBJCMP_CODEID_RE = re.compile(r'(\w+): code identical')
-RAWDIFF_DIFF_RE = re.compile(r'(\d+) real difference')
-RAWDIFF_ID_RE = re.compile(r'IDENTICAL')
 
 
 def unit_o_paths(src_path):
@@ -113,56 +110,30 @@ def load_fuzzy(report_path):
     return out
 
 
-def run_objcmp(obj_o, src_o):
-    """Return {fn: (code_diffs, reloc_diffs)} for every function in the unit."""
-    r = subprocess.run(
-        ['python', 'tools/elfutil.py', 'objcmp', obj_o, src_o],
-        capture_output=True, text=True,
-    )
-    result = {}
-    for line in r.stdout.splitlines():
-        m = OBJCMP_DIFF_RE.match(line)
-        if m:
-            result[m.group(1)] = (int(m.group(2)), int(m.group(3)))
-            continue
-        m = OBJCMP_ID_RE.match(line)
-        if m:
-            result[m.group(1)] = (0, 0)
-            continue
-        m = OBJCMP_CODEID_RE.match(line)
-        if m:
-            # Code is identical; relocation name differences don't affect bytes
-            result[m.group(1)] = (0, 0)
-    return result
-
-
-def run_rawdiff(obj_o, src_o, fn):
-    """Return the rawdiff real-diff count for one function, or None."""
-    r = subprocess.run(
-        ['python', 'tools/elfutil.py', 'rawdiff', obj_o, src_o, fn],
-        capture_output=True, text=True,
-    )
-    first = r.stdout.splitlines()[0] if r.stdout else ''
-    if RAWDIFF_ID_RE.search(first):
-        return 0
-    m = RAWDIFF_DIFF_RE.search(first)
-    if m:
-        return int(m.group(1))
-    return None
-
-
 def measure_unit(src_path):
-    """Measure every function in a unit. Returns {fn: (objcmp_total, rawdiff)} or None."""
+    """Measure every function in a unit. Returns {fn: (objcmp_total, rawdiff)} or None.
+    Both counts come from one elfutil.raw_bytes_match call per function."""
     obj_o, src_o = unit_o_paths(src_path)
     if not os.path.exists(obj_o) or not os.path.exists(src_o):
         return None
-    objcmp = run_objcmp(obj_o, src_o)
+    src_names = {sym[0] for sym in elfutil.list_symbols(src_o)}
     result = {}
-    for fn, (code, reloc) in objcmp.items():
-        total = code + reloc
-        rd = run_rawdiff(obj_o, src_o, fn)
-        result[fn] = (total, rd)
+    for name, value, size, info, shndx, secname in elfutil.list_symbols(obj_o):
+        if info & 0xF != 2 or size == 0 or name not in src_names:
+            continue
+        try:
+            _identical, diffs = elfutil.raw_bytes_match(obj_o, src_o, name)
+        except ValueError:
+            continue
+        # objcmp ignores a function whose only differences are relocation
+        # names (a pooled constant the unit doesn't own yet); rawdiff counts them.
+        code = [d for d in diffs if not d[1].startswith("relocation differs")]
+        result[name] = (len(diffs) if code else 0, len(diffs))
     return result
+
+
+def _measure_entry(path):
+    return path, measure_unit(path)
 
 
 def format_match(fuzzy, objcmp_total, rawdiff):
@@ -326,6 +297,8 @@ def main():
     ap.add_argument('--threshold', type=float, default=0.0,
                     help='(legacy; ignored in byte-diff mode)')
     ap.add_argument('--root', default='src', help='directory to scan (default: src)')
+    ap.add_argument('-j', '--jobs', type=int, default=os.cpu_count(),
+                    help='units measured in parallel (default: all cores)')
     ap.add_argument('--report', default='build/GKREB2/report.json',
                     help='path to report.json for fuzzy percentages')
     args = ap.parse_args()
@@ -341,15 +314,13 @@ def main():
     measured_cache = {}
     units_measured = 0
     units_missing = 0
-    for path in c_files:
-        if path in measured_cache:
-            continue
-        m = measure_unit(path)
-        measured_cache[path] = m
-        if m is not None:
-            units_measured += 1
-        else:
-            units_missing += 1
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        for path, m in pool.map(_measure_entry, c_files, chunksize=8):
+            measured_cache[path] = m
+            if m is not None:
+                units_measured += 1
+            else:
+                units_missing += 1
 
     all_edits = []
     all_additions = []
