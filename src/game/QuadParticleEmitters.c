@@ -751,7 +751,7 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
 /**
  * @note Address: 0x80038044
  * @note Size: 0x4D8
- * @note Match: 96.74% (fuzzy) 309 (objcmp) 309 (rawdiff)
+ * @note Match: 100%
  *
  * An emitter tick for a ParticleTask (the callback AllocTask gets, no tick of
  * its own to run first): steps the particles (StepParticleTask), then starts
@@ -761,9 +761,6 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
  * moved a random amount inside the box `prevPos.x` by `prevPos.z` (the task
  * keeps the box's sides there), not along the way the emitter moved. Always
  * returns 0.
- *
- * NonMatching: retail keeps one float fewer live across the loop (saves f25-f31,
- * this compile f24-f31), and the register numbering follows.
  */
 s32 UpdateParticleBoxEmitter(void *arg0, f32 dt) {
     ParticleTask *task = (ParticleTask *) arg0;
@@ -787,7 +784,7 @@ s32 UpdateParticleBoxEmitter(void *arg0, f32 dt) {
 
     p = task->particles;
     for (i = 0; spawn > 0 && i < task->count; i++, p++) {
-        f32 invLife;
+        f32 scale; /* 1 / lifetime, then the launch speed */
         f32 azimuth;
         f32 elevation;
         f32 elevationSin;
@@ -800,22 +797,27 @@ s32 UpdateParticleBoxEmitter(void *arg0, f32 dt) {
         }
         p->age = 0.0f;
         p->lifetime = IntegrateClampedValue(task->life, task->lifeSpread, 0.01f, 10.0f);
-        invLife = 1.0f / p->lifetime;
+        scale = 1.0f / p->lifetime;
         p->color[0] = IntegrateClampedValue(task->colorStart[0], task->colorSpread[0], 0.0f, 1.0f);
         p->color[1] = IntegrateClampedValue(task->colorStart[1], task->colorSpread[1], 0.0f, 1.0f);
         p->color[2] = IntegrateClampedValue(task->colorStart[2], task->colorSpread[2], 0.0f, 1.0f);
         p->color[3] = IntegrateClampedValue(task->colorStart[3], task->colorSpread[3], 0.0f, 1.0f);
-        SubScaleFloat4(p->colorStep, task->colorEnd, p->color, invLife);
+        SubScaleFloat4(p->colorStep, task->colorEnd, p->color, scale);
         p->size = IntegrateClampedValue(task->size, task->sizeSpread, 0.001f, 10.0f);
-        p->sizeRate = invLife * (task->sizeEnd - p->size);
+        p->sizeRate = scale * (task->sizeEnd - p->size);
         p->gravityScale = 9.8f * IntegrateClampedValue(task->gravity, task->gravitySpread, -5.0f, 5.0f);
-        p->gravityRate = invLife * (9.8f * task->gravityEnd - p->gravityScale);
+        p->gravityRate = scale * (9.8f * task->gravityEnd - p->gravityScale);
         p->roll = IntegrateClampedValue(task->roll, task->rollSpread, -3.1415927f, 3.1415927f);
         p->rollRate = task->rollSpread / 2.0f + task->rollSpread * MTRandomFloat();
 
-        p->pos.x = task->prevPos.x * (MTRandomFloat() - 0.5f);
-        p->pos.y = 0.0f;
-        p->pos.z = task->prevPos.z * (MTRandomFloat() - 0.5f);
+        {
+            f32 halfX = task->prevPos.x;
+            f32 halfZ = task->prevPos.z;
+
+            p->pos.x = halfX * (MTRandomFloat() - 0.5f);
+            p->pos.y = 0.0f;
+            p->pos.z = halfZ * (MTRandomFloat() - 0.5f);
+        }
         p->prevPos = task->pos;
 
         azimuth = 2.0f * (3.1415927f * MTRandomFloat());
@@ -847,7 +849,8 @@ s32 UpdateParticleBoxEmitter(void *arg0, f32 dt) {
             RotatePoint(&p->velocity, &p->velocity, task->transform);
         }
 
-        ScaleVec(&p->velocity, &p->velocity, IntegrateClampedValue(task->speed, task->speedSpread, 0.0f, 250.0f));
+        scale = IntegrateClampedValue(task->speed, task->speedSpread, 0.0f, 250.0f);
+        ScaleVec(&p->velocity, &p->velocity, scale);
         spawn--;
         task->liveCount++;
     }
