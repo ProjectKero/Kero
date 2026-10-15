@@ -75,8 +75,8 @@ typedef struct {
 
  /* 6 bytes */
 
-/* A 4-short "quad" index group, written 2-per-iteration by the trailing
- * ring-to-ring connectivity table below - unconfirmed purpose. */
+/* A 4-short "quad" index group of the trailing ring-to-ring connectivity
+ * table below - unconfirmed purpose. */
 typedef struct {
     u16 unk0;
     u16 unk2;
@@ -85,11 +85,6 @@ typedef struct {
 } QuadIndexEntry;
 
  /* 8 bytes */
-
-typedef struct {
-    QuadIndexEntry a;
-    QuadIndexEntry b;
-} QuadIndexPair;
 
 static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *web);
 
@@ -611,7 +606,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
- * @note Match: 91.73% (fuzzy) 149 (objcmp) 149 (rawdiff)
+ * @note Match: 96.46% (fuzzy) 85 (objcmp) 85 (rawdiff)
  *
  * Real
  * signature confirmed via both real argument registers (r3=texId, f1=
@@ -642,8 +637,8 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  *    i.e. a radial gradient UV, consistent with a bullseye/target-ring
  *    texture,
  *  - builds 2 small trailing index-ish tables at +0x36c (8 "fan" triples,
- *    6 bytes each) and +0x39c (12 "quad" groups, 0x10 bytes each,
- *    2 QuadIndexEntry apiece) - both write real confirmed VALUES (see
+ *    6 bytes each) and +0x39c (24 "quad" groups, 8 bytes each) - both
+ *    write real confirmed VALUES (see
  *    the FanIndexEntry/QuadIndexEntry writers below) but their role
  *    is almost certainly display-list connectivity for the ring fan,
  *  - flushes the whole record from cache (DCFlushRange) and appends it
@@ -653,8 +648,9 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  *    InitActorCollisionShapeAndLevelExitCallback caches into
  *    g_ringShapeIndex/g_ringTargetShapeIndex and writes back into `actor->shapeIndex`.
  *
- * The box half-extent is 4.0f / FastSqrt(2.0f). Residual: retail saves
- * only 7 callee-saved GPRs (r25-r31) where this compile needs 9 (r23-r31).
+ * The box half-extent is 4.0f / FastSqrt(2.0f).
+ *
+ * NonMatching: register numbering.
  */
 s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     void *raw = Z_Malloc(0x45C);
@@ -666,16 +662,15 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     Vec *zeroVec = &entry->firstPrimitive.vertices[0].pos;
     ShapeVertex *vtx;
     FanIndexEntry *fan;
-    QuadIndexPair *quad;
+    QuadIndexEntry *quad;
     f32 diag;
     s32 ring, i;
-    s32 idx;
 
     memset(raw, 0xFF, 0x45C);
 
     /* After the 33 vertices: the triangle and quad counts, then their index streams. */
     fan = (FanIndexEntry *) ((u16 *) &entry->firstPrimitive.vertices[33] + 2);
-    quad = (QuadIndexPair *) (fan + 8);
+    quad = (QuadIndexEntry *) (fan + 8);
 
     diag = 4.0f / FastSqrt(2.0f);
 
@@ -745,57 +740,36 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
         }
     }
 
-    idx = 0;
-    for (i = 0; i < 2; i++) {
-        s32 j;
-
-        for (j = 0; j < 4; j++) {
-            fan->unk4 = 0;
-            fan->unk2 = (u16) (idx + 1);
-            fan->unk0 = (idx != 7) ? (idx + 2) : 1;
-            fan++;
-            idx++;
-        }
+    for (i = 0; i < 8; i++) {
+        fan->unk4 = 0;
+        fan->unk2 = (u16) (i + 1);
+        fan->unk0 = (i != 7) ? (i + 2) : 1;
+        fan++;
     }
 
     {
-        s32 hi = 8;
         s32 gap;
-        s32 lo = 0;
 
         for (gap = 0; gap < 3; gap++) {
-            for (i = 0; i < 4; i++) {
-                s32 v0 = i * 2;
+            s32 lo = gap * 8;
+            s32 hi = (gap + 1) * 8;
+            s32 first = gap * 8 + 1;
+            s32 next = hi + 1;
 
-                if (v0 == 7) {
-                    quad->a.unk0 = (u16) (lo + 1);
-                    quad->a.unk2 = (u16) (hi + 1);
-                    quad->a.unk4 = (u16) (hi + 8);
-                    quad->a.unk6 = (u16) (lo + 8);
+            for (i = 0; i < 8; i++) {
+                if (i == 7) {
+                    quad->unk0 = (u16) first;
+                    quad->unk2 = (u16) next;
+                    quad->unk4 = (u16) (i + 1 + hi);
+                    quad->unk6 = (u16) (i + 1 + lo);
                 } else {
-                    quad->a.unk0 = (u16) (v0 + lo + 2);
-                    quad->a.unk2 = (u16) (v0 + hi + 2);
-                    quad->a.unk4 = (u16) (v0 + hi + 1);
-                    quad->a.unk6 = (u16) (v0 + lo + 1);
+                    quad->unk0 = (u16) (i + 2 + lo);
+                    quad->unk2 = (u16) (i + 2 + hi);
+                    quad->unk4 = (u16) (i + 1 + hi);
+                    quad->unk6 = (u16) (i + 1 + lo);
                 }
-
-                if ((v0 + 1) == 7) {
-                    quad->b.unk0 = (u16) (lo + 1);
-                    quad->b.unk2 = (u16) (hi + 1);
-                    quad->b.unk4 = (u16) (hi + 8);
-                    quad->b.unk6 = (u16) (lo + 8);
-                } else {
-                    quad->b.unk0 = (u16) ((v0 + 1) + lo + 2);
-                    quad->b.unk2 = (u16) ((v0 + 1) + hi + 2);
-                    quad->b.unk4 = (u16) ((v0 + 1) + hi + 1);
-                    quad->b.unk6 = (u16) ((v0 + 1) + lo + 1);
-                }
-
                 quad++;
             }
-
-            lo += 8;
-            hi += 8;
         }
     }
 
