@@ -25,6 +25,9 @@ u8 voiceFxRunning = 0;
 u8 voiceListInsert = 0;
 u8 voiceListRoot = 0;
 
+/**
+ * @note Match: 100%
+ */
 void vidInit() {
   int i;
   VID_LIST* lvl;
@@ -86,6 +89,9 @@ static void vidRemove(VID_LIST** vidList) {
   *vidList = NULL;
 }
 
+/**
+ * @note Match: 100%
+ */
 void vidRemoveVoiceReferences(SYNTH_VOICE* svoice) {
   if (svoice->id == 0xFFFFFFFF) {
     return;
@@ -122,11 +128,17 @@ void vidRemoveVoiceReferences(SYNTH_VOICE* svoice) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 vidMakeRoot(SYNTH_VOICE* svoice) {
   svoice->vidMasterList = svoice->vidList;
   return svoice->vidList->vid;
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 vidMakeNew(SYNTH_VOICE* svoice, u32 isMaster) {
   u32 vid;       // r29
   VID_LIST* nvl; // r30
@@ -186,6 +198,9 @@ retry:
   return isMaster ? vid : svoice->id;
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 vidGetInternalId(u32 vid) {
   VID_LIST* vl;
 
@@ -263,6 +278,9 @@ void voiceRemovePriority(SYNTH_VOICE* svoice) {
   vps->user = 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 void voiceSetPriority(SYNTH_VOICE* svoice, u8 prio) {
   u16 li;               // r25
   SYNTH_VOICELIST* vps; // r27
@@ -440,6 +458,9 @@ static u32 voiceAllocateDo(s32 voice, u8 fxFlag) {
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 u32 voiceAllocate(u8 priority, u8 maxVoices,
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
                   u32 allocId,
@@ -636,6 +657,9 @@ int voiceAllocatePeek(u8 priority, u8 maxVoices, u32 allocId, u8 fxFlag, u32* cu
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 void voiceFree(SYNTH_VOICE* svoice) {
   u32 i;                // r29
   SYNTH_VOICELIST* sfv; // r30
@@ -683,6 +707,9 @@ static void voiceInitFreeList() {
   voiceListInsert = synthInfo.voiceNum - 1;
 }
 
+/**
+ * @note Match: 100%
+ */
 void synthInitAllocationAids() {
   voiceInitFreeList();
   voiceInitPrioSort();
@@ -723,6 +750,9 @@ u32 voiceBlock(u8 prio) {
   return voice;
 }
 
+/**
+ * @note Match: 100%
+ */
 void voiceUnblock(u32 voice) {
   if (voice == 0xFFFFFFFF) {
     return;
@@ -737,6 +767,9 @@ void voiceUnblock(u32 voice) {
   synthVoice[voice].block = 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 void voiceKill(u32 vi) {
   SYNTH_VOICE* sv = &synthVoice[vi]; // r31
   if (sv->addr != NULL) {
@@ -753,6 +786,9 @@ void voiceKill(u32 vi) {
   hwBreak(vi);
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 voiceKillSound(u32 voiceid) {
   s32 ret = -1;     // r29
   u32 next_voiceid; // r28
@@ -785,6 +821,9 @@ void synthKillAllVoices(unsigned char musiconly) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void synthKillVoicesByMacroReferences(u16* ref) {
   u32 i;  // r31
   u16 id; // r29
@@ -850,6 +889,9 @@ void synthKillVoicesBySampleReferences(u16* ref) {
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 u32 voiceIsLastStarted(SYNTH_VOICE* svoice) {
   u32 i; // r31
 
@@ -867,6 +909,9 @@ u32 voiceIsLastStarted(SYNTH_VOICE* svoice) {
   return FALSE;
 }
 
+/**
+ * @note Match: 100%
+ */
 void voiceSetLastStarted(SYNTH_VOICE* svoice) {
   u32 i; // r31
 
@@ -880,6 +925,9 @@ void voiceSetLastStarted(SYNTH_VOICE* svoice) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void voiceResetLastStarted(struct SYNTH_VOICE* svoice) {
   u32 i;
 
@@ -895,6 +943,9 @@ void voiceResetLastStarted(struct SYNTH_VOICE* svoice) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void voiceInitLastStarted() {
   u32 i;
   u32 j;

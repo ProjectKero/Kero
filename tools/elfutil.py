@@ -538,10 +538,18 @@ def raw_symbol_bytes(path: str, symbol: str):
     raise ValueError(f"symbol {symbol!r} not found in {path}")
 
 
-def read_relocations(path: str, target_shndx: int):
+def read_relocations(path: str, target_shndx: int, locate_data: bool = False):
     """Returns {r_offset: (sym_name, r_type, r_addend)} for every RELA entry
     in whichever .rela<section> targets section index target_shndx (PPC EABI
-    .o files use SHT_RELA, 12-byte entries: r_offset/r_info/r_addend)."""
+    .o files use SHT_RELA, 12-byte entries: r_offset/r_info/r_addend).
+
+    With `locate_data`, a target defined in one of the object's own data
+    sections is reported as `<section+offset>` with the addend folded in,
+    instead of by name. The name of such a target says nothing about the
+    linked bytes: MWCC numbers its labels per compile (`@238`, `lens$59`),
+    dtk names some of retail's (`kPointTwo` where we have `@406`) and can
+    duplicate them, and MWCC sometimes refers to the section symbol plus an
+    offset (`...data.0`). Where it lives is what matters."""
     data = open(path, "rb").read()
     sections, shstrtab_off = read_elf_sections(data)
     symtab_off = symtab_size = strtab_off = None
@@ -567,8 +575,19 @@ def read_relocations(path: str, target_shndx: int):
             sym_base = symtab_off + sym_idx * 16
             sname_off = struct.unpack_from(">I", data, sym_base)[0]
             sym_name = get_str(data, sname_off, strtab_off) if sname_off else ""
+            if locate_data:
+                st_value = struct.unpack_from(">I", data, sym_base + 4)[0]
+                st_shndx = struct.unpack_from(">H", data, sym_base + 14)[0]
+                if 0 < st_shndx < len(sections):
+                    secname = get_str(data, sections[st_shndx][0], shstrtab_off)
+                    if secname in _DATA_SECTIONS:
+                        out[r_offset] = (f"<{secname}+{st_value + r_addend:#x}>", r_type, 0)
+                        continue
             out[r_offset] = (sym_name, r_type, r_addend)
     return out
+
+
+_DATA_SECTIONS = {".data", ".sdata", ".sdata2", ".rodata", ".bss", ".sbss", ".sbss2"}
 
 
 _SYMBOLS_TXT_ADDR_CACHE = None
@@ -838,8 +857,8 @@ def raw_bytes_match(target_path: str, base_path: str, symbol: str):
 
     t, t_shndx, t_val = raw_symbol_bytes(target_path, symbol)
     b, b_shndx, b_val = raw_symbol_bytes(base_path, symbol)
-    t_relocs = read_relocations(target_path, t_shndx)
-    b_relocs = read_relocations(base_path, b_shndx)
+    t_relocs = read_relocations(target_path, t_shndx, locate_data=True)
+    b_relocs = read_relocations(base_path, b_shndx, locate_data=True)
     def relocs_in_word(relocs, sym_val, i):
         # PPC ADDR16_HA/LO relocations target the half-word *within* an
         # instruction (offset+2), not the instruction's own word-aligned

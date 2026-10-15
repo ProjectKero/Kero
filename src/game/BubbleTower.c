@@ -59,7 +59,7 @@ static inline f32 GroundDistanceSquared(Vec *a, Vec *b) {
 /**
  * @note Address: 0x80068DC0
  * @note Size: 0x2C4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Sets up a Bubble Tower (Bottle Cap #35) on `actor` (extra data code 0x22). The hub, the six
  * ring actors and the top actor get extra data code 0x24 that says which part
@@ -160,7 +160,7 @@ void SetBubbleTowerParams(f32 a, f32 b, f32 c, f32 d, f32 e) {
 /**
  * @note Address: 0x80068A20
  * @note Size: 0x384
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 12 (rawdiff)
+ * @note Match: 100%
  *
  * Turns the orbit ring of `extra` by `angle`. The hub and the spare take the
  * centre position raised by 3.8f (the spare by 0.48f more) and
@@ -239,7 +239,7 @@ void TurnBubbleTower(BubbleTowerExtraData *extra, f32 angle) {
  * instead once the level player has dropped below the hub.
  *
  * NonMatching: the cross product of the spin axis is scheduled differently.
- * @note Match: 97.57% (fuzzy) 14 (objcmp) 14 (rawdiff)
+ * @note Match: 97.57% (fuzzy) 9 (objcmp) 9 (rawdiff)
  */
 s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     PlainMtx44 base;
@@ -328,7 +328,7 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
  * and so is the held actor, which takes the turned `heldPos` and `heldBasis`. Returns 1 when the state is over.
  *
  * NonMatching: retail reads g_bubbleTowerParams[1] before the matrix setup, this build after it.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
+ * @note Match: 100%
  */
 s32 StepBubbleTowerSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     AlignedMtx44 orbit;
@@ -401,7 +401,7 @@ s32 StepBubbleTowerSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
  * StepBubbleTowerSpin. Returns 1 when the state is over.
  *
  * NonMatching.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 10 (rawdiff)
+ * @note Match: 100%
  */
 s32 StepBubbleTowerSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     AlignedMtx44 orbit;
@@ -478,7 +478,7 @@ s32 StepBubbleTowerSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *ex
 /**
  * @note Address: 0x80067A94
  * @note Size: 0x524
- * @note Match: 97.57% (fuzzy) 103 (objcmp) 103 (rawdiff)
+ * @note Match: 97.57% (fuzzy) 93 (objcmp) 93 (rawdiff)
  *
  * Tick callback of a code 0x22 actor, the orbit ring (see OrbitRing.h). First
  * it hits the six bubbles against the level player when the player is above
@@ -626,7 +626,7 @@ void TickBubbleTower(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800676A8
  * @note Size: 0x3EC
- * @note Match: 87.35% (fuzzy) 204 (objcmp) 204 (rawdiff)
+ * @note Match: 87.35% (fuzzy) 203 (objcmp) 203 (rawdiff)
  *
  * Hit handler of the actors that make up an orbit ring (code 0x24, see
  * BubbleTowerExtraData.h): `target` is the hub, a ring member or the top

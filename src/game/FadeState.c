@@ -21,7 +21,7 @@
 /**
  * @note Address: 0x8013F718
  * @note Size: 0x4C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * `level` <= 0 falls back to 0.001.
  */
@@ -115,7 +115,7 @@ void UpdateFadeState(FadeState *fadeState, f32 dt) {
 /**
  * @note Address: 0x8013F0F0
  * @note Size: 0x528
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 20 (rawdiff)
+ * @note Match: 100%
  *
  * Draws g_fadeState's textured wipe: a full-screen quad whose texture
  * coordinates are scaled, rotated by posAccum and offset along a circle,

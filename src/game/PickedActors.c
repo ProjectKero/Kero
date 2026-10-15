@@ -96,7 +96,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
 /**
  * @note Address: 0x80086658
  * @note Size: 0x158
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
+ * @note Match: 100%
  *
  * The signature (see
  * InitActorCollisionShapeAndLevelExitCallback and the
@@ -335,7 +335,7 @@ s32 IsSpiderwebPicked(Actor *actor) {
 /**
  * @note Address: 0x80086020
  * @note Size: 0x358
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 12 (rawdiff)
+ * @note Match: 100%
  *
  * The spring-back after a press: the pressed spoke rings at a period set by
  * the holder's weight, its swing dying away over six seconds, the holder
@@ -427,7 +427,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
 /**
  * @note Address: 0x80085D84
  * @note Size: 0x29C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Per-frame update of a spiderweb: while pressing, the frog sinks along a
  * cosine until the press time is up, then the web rebounds
@@ -503,7 +503,7 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80085AD4
  * @note Size: 0x2B0
- * @note Match: 99.61% (fuzzy) 30 (objcmp) 30 (rawdiff)
+ * @note Match: 99.61% (fuzzy) 21 (objcmp) 21 (rawdiff)
  *
  * The spiderweb's hit handler: a frog that lands within the web's reach
  * sinks into the nearest ring point, which starts the web pressing. The web
@@ -566,7 +566,7 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x80085980
  * @note Size: 0x154
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Finds the point of the actor's shape (the shape table entry its param2
  * picks) nearest to `pos`, comparing on the ground plane after scaling
@@ -611,7 +611,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
- * @note Match: 91.73% (fuzzy) 156 (objcmp) 156 (rawdiff)
+ * @note Match: 91.73% (fuzzy) 149 (objcmp) 149 (rawdiff)
  *
  * Real
  * signature confirmed via both real argument registers (r3=texId, f1=

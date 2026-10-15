@@ -302,7 +302,7 @@ s32 GetStrokePlayThrowKind(void) {
 /**
  * @note Address: 0x80094AD0
  * @note Size: 0xF8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Picks a result code 0 to 3 for the case `kind` (0 to 2, else 0), each
  * falling through to "1 unless g_strokePlayFrozenPower is below 0.25": kind 0 gives 2
@@ -720,7 +720,7 @@ void ExitLevelStateStrokePlay(void) {
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 96.38% (fuzzy) 349 (objcmp) 349 (rawdiff)
+ * @note Match: 96.38% (fuzzy) 345 (objcmp) 345 (rawdiff)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
@@ -1069,7 +1069,7 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 97.92% (fuzzy) 418 (objcmp) 418 (rawdiff)
+ * @note Match: 97.92% (fuzzy) 361 (objcmp) 361 (rawdiff)
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -1348,7 +1348,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092000
  * @note Size: 0xEF0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 35 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 10 (rawdiff)
  *
  * `g_strokePlayPhaseHandlers[1]`, stroke play's aim phase and the twin of attract mode's
  * SetupAimTurnState (game/AttractMode.c). `g_strokePlayThrowKind` is the
@@ -1699,7 +1699,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80091E3C
  * @note Size: 0x1C4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 12 (rawdiff)
+ * @note Match: 100%
  *
  * `g_strokePlayPhaseHandlers[2]`, stroke play's POWER phase: the same state as
  * UpdateChampionPowerPhase and attract mode's UpdateAttractModePowerPhase. The first call
@@ -1797,7 +1797,7 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80091460
  * @note Size: 0x9DC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 44 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
  *
  * `g_strokePlayPhaseHandlers[3]`, stroke play's twin of attract mode's
  * DispatchAttractModeAimReaction: the per-frame reaction to where the
@@ -2085,7 +2085,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80091080
  * @note Size: 0x3E0
- * @note Match: 99.17% (fuzzy) 39 (objcmp) 39 (rawdiff)
+ * @note Match: 99.17% (fuzzy) 37 (objcmp) 37 (rawdiff)
  *
  * `g_strokePlayPhaseHandlers[4]`, stroke play's "advance to the next turn" phase: the twin
  * of AdvanceChampionTurn. It advances on any pad press, on the 0x800 flag
@@ -2151,7 +2151,7 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800907C0
  * @note Size: 0x8C0
- * @note Match: 98.33% (fuzzy) 93 (objcmp) 93 (rawdiff)
+ * @note Match: 98.33% (fuzzy) 74 (objcmp) 74 (rawdiff)
  *
  * Stroke play's per-frame aim input, called by SetupStrokePlayAimTurnState with the
  * player's pad (or a scripted pad record) and the scene view. The active
@@ -2578,7 +2578,7 @@ void PickStrokePlayKinds(void) {
 /**
  * @note Address: 0x80090420
  * @note Size: 0x1A0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Stroke play's "Quit?" dialog phase: the same code as attract mode's
  * UpdateAttractModeDialogPhase (game/AttractMode.c) with stroke play's own
@@ -2642,7 +2642,7 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800901FC
  * @note Size: 0x224
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * `g_strokePlayPhaseHandlers[6]`, a stroke play phase that frames the active player with
  * a scene view camera: the same code as attract mode's UpdateAttractModeCameraPhase. State 0
@@ -2753,7 +2753,7 @@ s32 TryClaimFlaggedSlot(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8008FE64
  * @note Size: 0x36C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
  *
  * `g_strokePlayPhaseHandlers[9]`, stroke play's twin of attract mode's
  * UpdateAttractModeTransitionPhase: sets the background tint for the

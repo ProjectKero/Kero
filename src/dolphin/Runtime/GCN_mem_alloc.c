@@ -22,6 +22,9 @@ inline static void InitDefaultHeap(void) {
     OSSetArenaLo(arenaLo = arenaHi);
 }
 
+/**
+ * @note Match: 100%
+ */
 void __sys_free(void* ptr) {
     if (__OSCurrHeap == -1) {
         InitDefaultHeap();

@@ -72,6 +72,9 @@ void* __memrchr(const void* ptr, int ch, size_t count)
     return 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 int memcmp(const void* lhs, const void* rhs, size_t count)
 {
     const unsigned char* p1;

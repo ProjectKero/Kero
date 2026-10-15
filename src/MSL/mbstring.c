@@ -8,6 +8,9 @@
 int wctomb(char* s, wchar_t wchar);
 
 #pragma dont_inline on
+/**
+ * @note Match: 100%
+ */
 int wctomb(char* s, wchar_t wchar)
 {
     int number_of_bytes;
@@ -43,6 +46,9 @@ int wctomb(char* s, wchar_t wchar)
 }
 #pragma dont_inline reset
 
+/**
+ * @note Match: 100%
+ */
 size_t wcstombs(char* s, const wchar_t* pwcs, size_t n)
 {
     int chars_written = 0;

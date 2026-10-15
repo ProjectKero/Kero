@@ -16,7 +16,7 @@
 /**
  * @note Address: 0x8004298C
  * @note Size: 0xFC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
+ * @note Match: 100%
  *
  * Maps time `t` in a `duration`-long ease onto 0..1 with curve `type`:
  * 0 (and unknown types) linear, 1 smoothstep (3t^2 - 2t^3), 2 sine
@@ -62,7 +62,7 @@ f32 EvaluateEasingCurve(s32 type, f32 t, f32 duration) {
 /**
  * @note Address: 0x8004281C
  * @note Size: 0x170
- * @note Match: 99.18% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 99.18% (fuzzy) 9 (objcmp) 9 (rawdiff)
  *
  * Builds an orthonormal basis looking along `dir` into the 4x4 matrix
  * `out`: row 2 is the normalized direction, row 0 is the up axis crossed
@@ -147,7 +147,7 @@ Vec *CopyMtx34ToVecRows(Vec *dst, Mtx44 src) {
 /**
  * @note Address: 0x80042724
  * @note Size: 0x70
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Expands a 3x3 rotation matrix into a 4x4 homogeneous matrix: copies
  * src's 3x3 block into dst's upper-left 3x3, zeroes dst's last column

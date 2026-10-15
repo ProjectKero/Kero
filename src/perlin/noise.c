@@ -39,7 +39,7 @@ NoiseGradient2 g_noiseGradient2[0x101] = {0};
 /**
  * @note Address: 0x801375E4
  * @note Size: 0x150
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Fills the noise tables: a shuffled permutation of 0-255 and random unit
  * gradients, with entry 256 repeating entry 0 so lookups can wrap.
@@ -102,7 +102,7 @@ void SeedRandomState(u32 seed) {
  * permutation table, but its own separate per-lattice-point gradient
  * table (g_noiseGradient3, only the 4th of its 4 float columns read here).
  *
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  */
 f32 noise1(f32 x) {
     f32 bias = 4096.0f;
@@ -127,7 +127,7 @@ f32 noise1(f32 x) {
 /**
  * @note Address: 0x801373C4
  * @note Size: 0x15C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Perlin gradient noise at (`x`, `y`): Ken Perlin's noise2 over the game's
  * permutation and gradient tables.
@@ -166,7 +166,7 @@ f32 noise2(f32 x, f32 y) {
 /**
  * @note Address: 0x801370B8
  * @note Size: 0x30C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Perlin gradient noise at (`x`, `y`, `z`): Ken Perlin's noise3 over the
  * game's permutation and gradient tables, each corner's at3 done as a

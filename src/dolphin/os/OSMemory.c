@@ -36,6 +36,9 @@ u32 OSGetConsoleSimulatedMemSize(void) {
 #endif
 }
 
+/**
+ * @note Match: 100%
+ */
 static BOOL OnReset(BOOL final) {
     if (final != FALSE) {
         __MEMRegs[8] = 0xFF;
@@ -46,6 +49,9 @@ static BOOL OnReset(BOOL final) {
 
 void (*__OSErrorTable[])(u16, OSContext*, ...);
 
+/**
+ * @note Match: 100%
+ */
 static void MEMIntrruptHandler(__OSInterrupt interrupt, OSContext* context) {
     u32 addr;
     u32 cause;
@@ -190,6 +196,9 @@ static asm void RealMode(register u32 addr) {
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 void __OSInitMemoryProtection(void) {
 #ifndef DEBUG
     u32 padding[9];

@@ -179,7 +179,7 @@ static inline f32 EdgeCrossXZ(Vec *pt, Vec *a, Vec *b) {
 /**
  * @note Address: 0x800CB8D8
  * @note Size: 0x98
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Finds the ground plane under `point` (FindNearestOctreeNode). On
  * success, stores its height at `point` in `*outDist`, caches the plane
@@ -205,7 +205,7 @@ s32 FindNearestNodeAndStoreResult(OctreeRoot *root, void *point, f32 *outDist) {
 /**
  * @note Address: 0x800CB860
  * @note Size: 0x78
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Finds the ground plane under `point` (FindNearestOctreeNode). On
  * success, copies it into the shared `g_octreeHitPlane` plane, caches its kind
@@ -232,7 +232,7 @@ Plane *FindNearestNodeAndCacheResult(OctreeRoot *root, void *point) {
 /**
  * @note Address: 0x800CB750
  * @note Size: 0x110
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Finds, among the leaves listed from `leaves`, the ground plane whose
  * height at `ptA` (FindLeafGroundHeight) is closest to `ptA->y`. On
@@ -275,7 +275,7 @@ s32 FindClosestGroundPlane(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, f32 *
 /**
  * @note Address: 0x800CB3FC
  * @note Size: 0x354
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Ground height under `point` within octree leaf `leaf`: finds the first
  * upward-facing triangle (then quad) of the leaf whose XZ projection
@@ -436,7 +436,7 @@ s32 SegmentHitsLeafFaces(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *pt
 /**
  * @note Address: 0x800CA310
  * @note Size: 0xBD0
- * @note Match: 97.86% (fuzzy) 158 (objcmp) 158 (rawdiff)
+ * @note Match: 97.86% (fuzzy) 134 (objcmp) 134 (rawdiff)
  *
  * Returns the first face of `leaf` (triangles, then quads) that the
  * segment from `ptA` along `delta` crosses from the front, storing the
@@ -608,7 +608,7 @@ void CollectGroundProbeLeavesInBox(OctreeNode *node, Vec *box, OctreeNode **list
 /**
  * @note Address: 0x800C99F0
  * @note Size: 0x544
- * @note Match: 99.04% (fuzzy) 53 (objcmp) 53 (rawdiff)
+ * @note Match: 99.04% (fuzzy) 49 (objcmp) 49 (rawdiff)
  *
  * Returns the face of `leaf` (triangles, then quads) nearest to `point`
  * whose plane distance beats |*outDist| and whose projection of `point`
@@ -670,7 +670,7 @@ OctreeFace *FindNearestFaceInLeaf(OctreeNode *leaf, Vec *point, f32 *outDist) {
 /**
  * @note Address: 0x800C98EC
  * @note Size: 0x104
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Finds the face nearest to `point` among the leaves listed from `leaves`
  * (FindNearestFaceInLeaf per leaf, smallest |distance| wins). Caches the winner's
@@ -796,7 +796,7 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
  * saved register; it is not otherwise needed.
  *
  * NonMatching: register numbering only.
- * @note Match: 98.78% (fuzzy) 65 (objcmp) 65 (rawdiff)
+ * @note Match: 98.78% (fuzzy) 61 (objcmp) 61 (rawdiff)
  */
 void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, IndexedElementArray *out) {
     ClipVertex bufB[16];
@@ -956,7 +956,7 @@ void CullOctreeMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Indexe
 /**
  * @note Address: 0x800C7A3C
  * @note Size: 0xC0
- * @note Match: 95.50% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 95.50% (fuzzy) 3 (objcmp) 3 (rawdiff)
  *
  * Moves a sphere of `radius` from `pos` by `move` through the octree below
  * `root`. If it ends up penetrating any faces, stores the summed push out
@@ -983,7 +983,7 @@ BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32
 /**
  * @note Address: 0x800C74C8
  * @note Size: 0x574
- * @note Match: 91.59% (fuzzy) 187 (objcmp) 187 (rawdiff)
+ * @note Match: 91.59% (fuzzy) 181 (objcmp) 181 (rawdiff)
  *
  * For every face of leaf `node` the query's sphere moves toward and ends
  * up penetrating (its end point within `radius` of the face's plane, and

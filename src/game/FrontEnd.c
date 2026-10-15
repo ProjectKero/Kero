@@ -1331,7 +1331,9 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
  * transition (phase 2), then waits for it to finish before returning to
  * phase 7 (the shared idle/entry phase). The `initialized` field doubles as
  * the phase-8-local sub-state (0=first entry, 1=selecting, 2=applying);
- * dispatch on it is an if/else-if chain with one shared `return -1`. */
+ * dispatch on it is an if/else-if chain with one shared `return -1`.
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ */
 s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     u8 codes[2] = {1, 2};
 

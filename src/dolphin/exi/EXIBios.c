@@ -40,6 +40,9 @@ extern void __OSEnableBarnacle(s32 chan, u32 dev);
 u32 EXIClearInterrupts(s32 chan, int exi, int tc, int ext);
 static int __EXIProbe(s32 chan);
 
+/**
+ * @note Match: 100%
+ */
 static void SetExiInterruptMask(s32 chan, EXIControl* exi) {
     EXIControl* exi2;
     exi2 = &Ecb[2];
@@ -93,6 +96,9 @@ static void CompleteTransfer(s32 chan) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 int EXIImm(s32 chan, void* buf, s32 len, u32 type, EXICallback callback) {
     EXIControl* exi;
     BOOL enabled;
@@ -133,6 +139,9 @@ int EXIImm(s32 chan, void* buf, s32 len, u32 type, EXICallback callback) {
     return 1;
 }
 
+/**
+ * @note Match: 100%
+ */
 int EXIImmEx(s32 chan, void* buf, s32 len, u32 mode) {
     s32 xLen;
 
@@ -151,6 +160,9 @@ int EXIImmEx(s32 chan, void* buf, s32 len, u32 mode) {
     return 1;
 }
 
+/**
+ * @note Match: 100%
+ */
 int EXIDma(s32 chan, void* buf, s32 len, u32 type, EXICallback callback) {
     EXIControl* exi;
     BOOL enabled;
@@ -184,6 +196,9 @@ int EXIDma(s32 chan, void* buf, s32 len, u32 type, EXICallback callback) {
     return 1;
 }
 
+/**
+ * @note Match: 100%
+ */
 int EXISync(s32 chan) {
     EXIControl* exi;
     int rc;
@@ -211,6 +226,9 @@ int EXISync(s32 chan) {
     return rc;
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 EXIClearInterrupts(s32 chan, int exi, int tc, int ext) {
     u32 cpr;
     u32 prev;
@@ -236,6 +254,9 @@ u32 EXIClearInterrupts(s32 chan, int exi, int tc, int ext) {
     return cpr;
 }
 
+/**
+ * @note Match: 100%
+ */
 EXICallback EXISetExiCallback(s32 chan, EXICallback exiCallback) {
     EXIControl* exi;
     EXICallback prev;
@@ -264,6 +285,9 @@ void EXIProbeReset() {
     __EXIProbe(1);
 }
 
+/**
+ * @note Match: 100%
+ */
 static int __EXIProbe(s32 chan) {
     EXIControl* exi;
     BOOL enabled;
@@ -310,6 +334,9 @@ static int __EXIProbe(s32 chan) {
     return rc;
 }
 
+/**
+ * @note Match: 100%
+ */
 int EXIProbe(s32 chan) {
     EXIControl* exi = &Ecb[chan];
     int rc;
@@ -323,6 +350,9 @@ int EXIProbe(s32 chan) {
     return rc;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 EXIProbeEx(s32 chan) {
     if (EXIProbe(chan)) {
         return 1;
@@ -357,6 +387,9 @@ static int __EXIAttach(s32 chan, EXICallback extCallback) {
     return 1;
 }
 
+/**
+ * @note Match: 100%
+ */
 int EXIAttach(s32 chan, EXICallback extCallback) {
     EXIControl* exi;
     BOOL enabled;
@@ -377,6 +410,9 @@ int EXIAttach(s32 chan, EXICallback extCallback) {
     return rc;
 }
 
+/**
+ * @note Match: 100%
+ */
 int EXIDetach(s32 chan) {
     EXIControl* exi;
     BOOL enabled;
@@ -441,6 +477,9 @@ int EXISelectSD(s32 chan, u32 dev, u32 freq) {
     return 1;
 }
 
+/**
+ * @note Match: 100%
+ */
 int EXISelect(s32 chan, u32 dev, u32 freq) {
     EXIControl* exi;
     u32 cpr;
@@ -480,6 +519,9 @@ int EXISelect(s32 chan, u32 dev, u32 freq) {
     return 1;
 }
 
+/**
+ * @note Match: 100%
+ */
 int EXIDeselect(s32 chan) {
     EXIControl* exi;
     u32 cpr;
@@ -521,6 +563,9 @@ int EXIDeselect(s32 chan) {
     return 1;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void EXIIntrruptHandler(__OSInterrupt interrupt, OSContext* context) {
     s32 chan;
     EXIControl* exi;
@@ -544,6 +589,9 @@ static void EXIIntrruptHandler(__OSInterrupt interrupt, OSContext* context) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 static void TCIntrruptHandler(__OSInterrupt interrupt, OSContext* context) {
     s32 chan;
     EXIControl* exi;
@@ -571,6 +619,9 @@ static void TCIntrruptHandler(__OSInterrupt interrupt, OSContext* context) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 static void EXTIntrruptHandler(__OSInterrupt interrupt, OSContext* context) {
     s32 chan;
     EXIControl* exi;
@@ -596,6 +647,9 @@ static void EXTIntrruptHandler(__OSInterrupt interrupt, OSContext* context) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 void EXIInit() {
     u32 id;
 
@@ -628,6 +682,9 @@ void EXIInit() {
     OSRegisterVersion(__EXIVersion);
 }
 
+/**
+ * @note Match: 100%
+ */
 int EXILock(s32 chan, u32 dev, EXICallback unlockedCallback) {
     EXIControl* exi;
     BOOL enabled;
@@ -663,6 +720,9 @@ int EXILock(s32 chan, u32 dev, EXICallback unlockedCallback) {
     return 1;
 }
 
+/**
+ * @note Match: 100%
+ */
 int EXIUnlock(s32 chan) {
     EXIControl* exi;
     BOOL enabled;
@@ -691,6 +751,9 @@ int EXIUnlock(s32 chan) {
     return 1;
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 EXIGetState(s32 chan) {
     EXIControl* exi;
 
@@ -699,11 +762,17 @@ u32 EXIGetState(s32 chan) {
     return exi->state;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void UnlockedHandler(s32 chan, OSContext* context) {
     u32 id;
     EXIGetID(chan, 0, &id);
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 EXIGetID(s32 chan, u32 dev, u32* id) {
     EXIControl* exi = &Ecb[chan];
     int err;

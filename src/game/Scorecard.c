@@ -125,7 +125,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
 /**
  * @note Address: 0x80075FB0
  * @note Size: 0x808
- * @note Match: 99.33% (fuzzy) 119 (objcmp) 119 (rawdiff)
+ * @note Match: 99.33% (fuzzy) 97 (objcmp) 97 (rawdiff)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
  * context blob (`g_scorecardContext`, the same global `ScorecardState`'s
@@ -470,7 +470,7 @@ void ExitScorecardState(void) {
 /**
  * @note Address: 0x80075838
  * @note Size: 0x738
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 46 (rawdiff)
+ * @note Match: 100%
  *
  * Runs `elapsedFrames` ticks of the scorecard screen (game state 9). Each tick
  * reads the four pads (any button pressed counts, and the screen moves on by
@@ -738,7 +738,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
 /**
  * @note Address: 0x80075208
  * @note Size: 0x630
- * @note Match: 99.90% (fuzzy) 41 (objcmp) 41 (rawdiff)
+ * @note Match: 99.90% (fuzzy) 6 (objcmp) 6 (rawdiff)
  *
  * Draws the head to head scorecard (the view modes other than 0): the
  * panel, the pointer for the card being shown (a different one in mode 2),
@@ -843,7 +843,7 @@ static inline ShapeRecord *GetActorShapeRecord(Actor *actor) {
 }
 
 /**
- * @note Match: 99.97% (fuzzy) 22 (objcmp) 22 (rawdiff)
+ * @note Match: 99.97% (fuzzy) 2 (objcmp) 2 (rawdiff)
  */
 void DrawScorecardRanking(ScorecardContext *ctx) {
     ShapeRecord *shape;

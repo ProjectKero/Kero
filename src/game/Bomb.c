@@ -28,7 +28,7 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *ex
 /**
  * @note Address: 0x8005B3BC
  * @note Size: 0xA0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Subtype-0x1D init. Allocates the extra-data substruct also used by
  * this file's own siblings (ClearActorExtraDataFlag0x2At0x22's
@@ -67,7 +67,7 @@ void InitBomb(s32 a, f32 b) {
 /**
  * @note Address: 0x8005B354
  * @note Size: 0x68
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Resets `a`'s own extraData substruct: clears its own +0x20 byte,
  * copies its own +0x30/+0x34/+0x38 cached-scale words into `a`'s own
@@ -119,7 +119,7 @@ void ClearActorExtraDataFlag0x2At0x22(Actor *actor) {
 /**
  * @note Address: 0x8005AEE8
  * @note Size: 0x458
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 14 (rawdiff)
+ * @note Match: 100%
  *
  * Tick of a Bomb (actor code 0x1D, Bottle Cap #39; InitBomb; the course script runs the timing countdown around it): it takes hold of the level's player
  * when the player gets close (state 0: runs event 1, shows its linked actor,
@@ -234,7 +234,7 @@ void TickBomb(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8005AE5C
  * @note Size: 0x8C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * `ctx` is a real `Actor *` (game/Actor.h). Plausible counterpart to EatFly
  * (EatFly): same extra-data sub-struct, same g_scene->{0x44,0x48} access

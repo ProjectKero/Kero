@@ -168,7 +168,7 @@ static void InitSceneView(SceneView *view);
 /**
  * @note Address: 0x800AD8F8
  * @note Size: 0x26C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 14 (rawdiff)
+ * @note Match: 100%
  *
  * The scene's constructor (MainLoop stores the result in g_scene). Each
  * owned table it allocates is the one ResetScene empties:
@@ -237,7 +237,7 @@ Scene *InitScene(void) {
 /**
  * @note Address: 0x800AD6DC
  * @note Size: 0x21C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 10 (rawdiff)
+ * @note Match: 100%
  *
  * Returns `scene` to a clean baseline; every top-level game state's exit
  * routine calls it on g_scene. Frees the queued spawn lists' resources,
@@ -300,7 +300,7 @@ void ResetScene(void *scene) {
 /**
  * @note Address: 0x800AD458
  * @note Size: 0x284
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Loads a state's scene from `path` (a g_stateAssetTable entry):
  * 1) Clears the scene's spawn queues and resolves the course data into
@@ -498,7 +498,7 @@ void TickChampionSceneFrame(Scene *scene, f32 dt) {
  * data at the box centre: direction from the eye, the eye itself, the
  * reverse direction, and the offset of a plane facing the eye just past the
  * centre.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  */
 void DrawChampionSceneFrame(Scene *scene) {
     SceneView *view = scene->activeView;
@@ -602,7 +602,7 @@ void DrawChampionSceneFrame(Scene *scene) {
  * the view matrix with the reflection applied and flips the winding, draws
  * the node tree, both sprite lists, the marker queue, the draw stream and
  * the deferred nodes, then restores the view's camera.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
     SceneView *view = scene->activeView;
@@ -677,7 +677,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
  * each node's type: branches are culled against the view planes
  * (the root never is), type-9 branches draw through
  * DrawTransformedSubtree, and type-5 nodes flagged 0x40000 are deferred.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  */
 void DrawRenderTree(Scene *mgr, Actor *node) {
     s32 type;
@@ -808,7 +808,7 @@ void DrawTransformedSubtree(Scene *mgr, Actor *parent, AlignedMtx44 *parentMtx) 
  *
  * Draws the nodes DrawRenderTree deferred (the list starting at `node`,
  * linked through resultNext).
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  */
 void DrawDeferredNodes(Scene *mgr, Actor *node) {
     s32 state;
@@ -955,7 +955,7 @@ void CopySceneSlotView(Scene *scene, s32 destSlot, s32 srcSlot) {
 /**
  * @note Address: 0x800ABE0C
  * @note Size: 0x4C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * The lowest bottom (pos.y + extentMin.y) of the actors on the
  * `g_scene->field0x18` list and of the collision tree root

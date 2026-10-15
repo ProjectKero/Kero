@@ -104,6 +104,9 @@ static inline SubBlock* SubBlock_merge_prev(SubBlock* ths, SubBlock** start)
     return ths;
 }
 
+/**
+ * @note Match: 100%
+ */
 void Block_link(Block* ths, SubBlock* sb)
 {
     SubBlock** st;
@@ -127,6 +130,9 @@ void Block_link(Block* ths, SubBlock* sb)
         ths->max_size = SubBlock_size(*st);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void SubBlock_merge_next(SubBlock* pBlock, SubBlock** pStart)
 {
     SubBlock* next_sub_block;
@@ -215,6 +221,9 @@ static inline __mem_pool* get_malloc_pool(void)
     return &protopool;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void deallocate_from_fixed_pools(__mem_pool_obj* pool_obj, void* ptr, unsigned long size)
 {
     unsigned long i = 0;
@@ -291,6 +300,9 @@ static inline void __pool_free(__mem_pool* pool, void* ptr)
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 void free(void* ptr)
 {
     __pool_free(get_malloc_pool(), ptr);

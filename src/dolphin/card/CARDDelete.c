@@ -5,6 +5,9 @@
 // prototypes
 static void DeleteCallback(s32 chan, s32 result);
 
+/**
+ * @note Match: 100%
+ */
 static void DeleteCallback(s32 chan, s32 result) {
     CARDControl* card;
     CARDCallback callback;
@@ -27,6 +30,9 @@ error:
         callback(chan, result);
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 CARDFastDeleteAsync(s32 chan, s32 fileNo, CARDCallback callback) {
     CARDControl* card;
     CARDDir* dir;
@@ -62,6 +68,9 @@ s32 CARDFastDeleteAsync(s32 chan, s32 fileNo, CARDCallback callback) {
     return result;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 CARDFastDelete(s32 chan, s32 fileNo) {
     s32 result = CARDFastDeleteAsync(chan, fileNo, __CARDSyncCallback);
     if (result < 0) {

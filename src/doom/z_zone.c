@@ -220,7 +220,7 @@ void *Z_Malloc(u32 size) {
 /**
  * @note Address: 0x80128134
  * @note Size: 0xF8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Real name: Z_Free, though real retail source calls it Z_Free
  * (per the embedded corruption string "Z_Free: freed a pointer (%08X)

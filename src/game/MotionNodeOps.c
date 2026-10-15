@@ -46,7 +46,7 @@ DrawItemList g_drawItemListCopy;
 /**
  * @note Address: 0x80032DE4
  * @note Size: 0x114
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Steps the color keyframe motion built by AppendColorKeyframe: unless
  * paused (flags2 bit 0), adds `farg0` seconds to the timer and advances
@@ -100,7 +100,7 @@ void StepKeyframeTimerMotion(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
 /**
  * @note Address: 0x80032DB4
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Through the actor's extra data (include/game/RenderSlot.h): ORs
  * `flags` into a u16 at slot+0x56; if bit 0 of `flags` is set, also
@@ -123,7 +123,7 @@ void SetActorModelFlags(Actor *ctx, s32 flags) {
 /**
  * @note Address: 0x80032D94
  * @note Size: 0x20
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Clears ctx->0x74's own +0x51 byte, +0x10 float (stored twice - a
  * genuine retail redundancy, not an artifact), and +0x54 s16.
@@ -179,7 +179,7 @@ void AppendColorKeyframe(Actor *arg0, u32 color, f32 duration) {
 /**
  * @note Address: 0x80032CA0
  * @note Size: 0xA0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Steps the texture-keyframe motion (kind 17): unless bit 0 of its flags
  * pauses it, adds `farg0` seconds to the timer and moves the key index
@@ -212,7 +212,7 @@ void StepTextureKeyframeMotion(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
 /**
  * @note Address: 0x80032C58
  * @note Size: 0x48
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Sets `flags` on the actor's texture keyframes (kind 17). Setting bit 0
  * (pause) also rewinds them to their first key.
@@ -230,7 +230,7 @@ void SetTextureKeyframeFlags(Actor *actor, s32 flags) {
 }
 
 /**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 void AddTextureKeyframe(Actor *arg0) {
     MotionKeyframes *keys = &((MotionNodeState *) arg0->extraData)->u.keys;
@@ -280,7 +280,7 @@ u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primiti
 /**
  * @note Address: 0x80032B20
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Converts `degrees` to radians (`degrees * pi / 180`, using the two separate
  * pooled float constants rather than a pre-multiplied `0.017453292f` - same
@@ -345,7 +345,7 @@ void SetActorFlag0x20000000AndClearExtraDataByte0x12(void *actor) {
  * case +0x14 is left untouched instead of being overwritten with that
  * callback. Also sets bit 0x20000000 in `actor`'s own +0x10
  * flags word and always returns 1.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 s32 ConfigureActorSubStateEffect(void *actor, void *ctx, s8 kind, f32 duration) {
     ActorDrawHook callback = ((Actor *) ctx)->callback;
@@ -371,7 +371,7 @@ s32 ConfigureActorSubStateEffect(void *actor, void *ctx, s8 kind, f32 duration) 
  * target node and `onDone` as the completion callback, then runs one step
  * of the fade with a zero frame time (finishing it at once if the timer is
  * already up). Always returns 1.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  */
 s32 StartFadeMotion(Actor *node, u8 mode, FadeDoneFn onDone) {
     MotionNodeState *state = (MotionNodeState *) node->extraData;
@@ -397,7 +397,7 @@ s32 StartFadeMotion(Actor *node, u8 mode, FadeDoneFn onDone) {
  * if any, is called with the fade block.
  *
  * The empty `case 0` is what gives retail's dispatch tree.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  */
 void UpdateFadeMotion(Actor *node, MotionNodeState *state, f32 dt) {
     MotionFade *fade = &state->u.fade;
@@ -433,7 +433,7 @@ void UpdateFadeMotion(Actor *node, MotionNodeState *state, f32 dt) {
 /**
  * @note Address: 0x8003268C
  * @note Size: 0x1B4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * The draw callback a fade installs on its target node. It finds the
  * fade node under `root` (the first child of type 8 whose kind is 27),

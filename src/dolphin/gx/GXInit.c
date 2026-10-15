@@ -137,6 +137,9 @@ static void __GXDefaultVerifyCallback(GXWarningLevel level, u32 id, const char* 
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 static int __GXShutdown(BOOL final) {
     u32 reg;
     static u32 peCount;
@@ -417,6 +420,9 @@ GXFifoObj* GXInit(void* base, u32 size) {
     return &FifoObj;
 }
 
+/**
+ * @note Match: 100%
+ */
 void __GXInitGX(void) {
     GXRenderModeObj* rmode;
     GXTexObj tex_obj;

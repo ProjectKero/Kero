@@ -19,10 +19,16 @@ void* OSGetArenaLo(void) {
     return __OSArenaLo;
 }
 
+/**
+ * @note Match: 100%
+ */
 void OSSetArenaHi(void* newHi) {
     __OSArenaHi = newHi;
 }
 
+/**
+ * @note Match: 100%
+ */
 void OSSetArenaLo(void* newLo) {
     __OSArenaLo = newLo;
 }

@@ -91,6 +91,9 @@ static int CheckThreadQueue(OSThreadQueue* queue);
 static int IsMember(OSThreadQueue* queue, OSThread* thread);
 static void OSSetCurrentThread(OSThread* thread);
 
+/**
+ * @note Match: 100%
+ */
 static void DefaultSwitchThreadCallback(OSThread* from, OSThread* to) {}
 static OSSwitchThreadCallback SwitchThreadCallback = DefaultSwitchThreadCallback;
 
@@ -116,6 +119,9 @@ static inline void OSSetCurrentThread(OSThread* thread) {
     __OSCurrentThread = thread;
 }
 
+/**
+ * @note Match: 100%
+ */
 void __OSThreadInit() {
     OSThread* thread = &DefaultThread;
     OSPriority prio;
@@ -164,6 +170,9 @@ static void OSInitMutexQueue(OSMutexQueue* queue) {
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 void OSInitThreadQueue(OSThreadQueue* queue) {
     queue->head = queue->tail = 0;
 }
@@ -185,6 +194,9 @@ BOOL OSIsThreadSuspended(OSThread* thread) {
     return FALSE;
 }
 
+/**
+ * @note Match: 100%
+ */
 BOOL OSIsThreadTerminated(OSThread* thread) {
     return (thread->state == OS_THREAD_STATE_MORIBUND || thread->state == 0) ? TRUE : FALSE;
 }
@@ -204,6 +216,9 @@ static BOOL __OSIsThreadActive(OSThread* thread) {
     return FALSE;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 OSDisableScheduler(void) {
     register BOOL enabled;
     s32 count;
@@ -215,6 +230,9 @@ s32 OSDisableScheduler(void) {
     return count;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 OSEnableScheduler(void) {
     register BOOL enabled;
     s32 count;
@@ -240,6 +258,9 @@ static void SetRun(OSThread* thread) {
     RunQueueHint = 1;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void UnsetRun(OSThread* thread) {
     OSThreadQueue* queue;
 
@@ -258,6 +279,9 @@ static void UnsetRun(OSThread* thread) {
     thread->queue = NULL;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 __OSGetEffectivePriority(OSThread* thread) {
     s32 priority = thread->base;
     OSMutex* mutex;
@@ -317,6 +341,9 @@ static void UpdatePriority(OSThread* thread) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 void __OSPromoteThread(OSThread* thread, s32 priority) {
     while (1) {
         if (thread->suspend > 0 || thread->priority <= priority) {
@@ -394,6 +421,9 @@ static OSThread* SelectThread(int yield) {
     return nextThread;
 }
 
+/**
+ * @note Match: 100%
+ */
 void __OSReschedule(void) {
     if (RunQueueHint != 0) {
         SelectThread(0);
@@ -407,6 +437,9 @@ void OSYieldThread(void) {
     OSRestoreInterrupts(enabled);
 }
 
+/**
+ * @note Match: 100%
+ */
 int OSCreateThread(OSThread* thread, void* (*func)(void*), void* param, void* stack, u32 stackSize, OSPriority priority, u16 attr) {
     BOOL enabled;
     u32 sp;
@@ -467,6 +500,9 @@ int OSCreateThread(OSThread* thread, void* (*func)(void*), void* param, void* st
     return 1;
 }
 
+/**
+ * @note Match: 100%
+ */
 void OSExitThread(void* val) {
     BOOL enabled = OSDisableInterrupts();
     OSThread* currentThread = OSGetCurrentThread();
@@ -499,6 +535,9 @@ void OSExitThread(void* val) {
     OSRestoreInterrupts(enabled);
 }
 
+/**
+ * @note Match: 100%
+ */
 void OSCancelThread(OSThread* thread) {
     BOOL enabled = OSDisableInterrupts();
 
@@ -578,6 +617,9 @@ void OSDetachThread(OSThread* thread) {
     OSRestoreInterrupts(enabled);
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 OSResumeThread(OSThread* thread) {
     BOOL enabled = OSDisableInterrupts();
     s32 suspendCount;
@@ -609,6 +651,9 @@ s32 OSResumeThread(OSThread* thread) {
     return suspendCount;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 OSSuspendThread(OSThread* thread) {
     BOOL enabled = OSDisableInterrupts();
     s32 suspendCount;
@@ -642,6 +687,9 @@ s32 OSSuspendThread(OSThread* thread) {
     return suspendCount;
 }
 
+/**
+ * @note Match: 100%
+ */
 void OSSleepThread(OSThreadQueue* queue) {
     BOOL enabled = OSDisableInterrupts();
     OSThread* currentThread = OSGetCurrentThread();
@@ -659,6 +707,9 @@ void OSSleepThread(OSThreadQueue* queue) {
     OSRestoreInterrupts(enabled);
 }
 
+/**
+ * @note Match: 100%
+ */
 void OSWakeupThread(OSThreadQueue* queue) {
     BOOL enabled = OSDisableInterrupts();
 
@@ -835,6 +886,9 @@ s32 OSCheckActiveThreads(void) {
     return cThread;
 }
 
+/**
+ * @note Match: 100%
+ */
 void OSClearStack(u8 val) {
     register u32 sp;
     register u32* p;

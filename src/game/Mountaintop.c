@@ -45,7 +45,7 @@ u16 g_actorCode29AttachPoints[3] = {0, 1, 2};
 /**
  * @note Address: 0x80073D8C
  * @note Size: 0x3B8
- * @note Match: 98.99% (fuzzy) 35 (objcmp) 35 (rawdiff)
+ * @note Match: 98.99% (fuzzy) 28 (objcmp) 28 (rawdiff)
  *
  * A state handler (returns 1 when the state is over) of a gadget that waits
  * for the level player. When the player is standing (pose 6), not in state
@@ -131,7 +131,7 @@ s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *c
 /**
  * @note Address: 0x80073AFC
  * @note Size: 0x290
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Moves the owner of a type 0x29 actor along its path for `dt` seconds:
  * copies the owner's position into its data (+0xEC), then, by the flags,
@@ -194,7 +194,7 @@ s32 MoveMountaintopOwner(Scene *scene, Actor *actor, MountaintopExtraData *extra
 /**
  * @note Address: 0x80073530
  * @note Size: 0x5CC
- * @note Match: 96.77% (fuzzy) 109 (objcmp) 109 (rawdiff)
+ * @note Match: 96.77% (fuzzy) 102 (objcmp) 102 (rawdiff)
  *
  * Per-frame update of the Mountaintop (code 0x29, InitMountaintop), which waits for the
  * level's player, catches it and flings it out. 0: waiting for the player

@@ -83,6 +83,9 @@ static void GXBreakPointHandler(__OSInterrupt interrupt, OSContext* context) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 static void GXCPInterruptHandler(__OSInterrupt interrupt, OSContext* context) {
     __GXData->cpStatus = GX_GET_CP_REG(0);
     if (GET_REG_FIELD(__GXData->cpEnable, 1, 3) && GET_REG_FIELD(__GXData->cpStatus, 1, 1)) {
@@ -96,6 +99,9 @@ static void GXCPInterruptHandler(__OSInterrupt interrupt, OSContext* context) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 void GXInitFifoBase(GXFifoObj* fifo, void* base, u32 size) {
     __GXFifoObj* realFifo = (__GXFifoObj*)fifo;
 
@@ -114,6 +120,9 @@ void GXInitFifoBase(GXFifoObj* fifo, void* base, u32 size) {
     GXInitFifoPtrs(fifo, base, base);
 }
 
+/**
+ * @note Match: 100%
+ */
 void GXInitFifoPtrs(GXFifoObj* fifo, void* readPtr, void* writePtr) {
     __GXFifoObj* realFifo = (__GXFifoObj *)fifo;
     BOOL enabled;
@@ -135,6 +144,9 @@ void GXInitFifoPtrs(GXFifoObj* fifo, void* readPtr, void* writePtr) {
     OSRestoreInterrupts(enabled);
 }
 
+/**
+ * @note Match: 100%
+ */
 void GXInitFifoLimits(GXFifoObj* fifo, u32 hiWatermark, u32 loWatermark) {
     __GXFifoObj* realFifo = (__GXFifoObj*)fifo;
 
@@ -151,6 +163,9 @@ void GXInitFifoLimits(GXFifoObj* fifo, u32 hiWatermark, u32 loWatermark) {
 #define GX_SET_PI_REG(offset, val) (*(volatile u32*)((volatile u32*)(__piReg) + (offset)) = val)
 
 // NONMATCHING DEBUG
+/**
+ * @note Match: 100%
+ */
 void GXSetCPUFifo(GXFifoObj* fifo) {
     __GXFifoObj* realFifo = (__GXFifoObj*)fifo;
     BOOL enabled = OSDisableInterrupts();
@@ -192,6 +207,9 @@ void GXSetCPUFifo(GXFifoObj* fifo) {
     OSRestoreInterrupts(enabled);
 }
 
+/**
+ * @note Match: 100%
+ */
 void GXSetGPFifo(GXFifoObj* fifo) {
     __GXFifoObj* realFifo = (__GXFifoObj*)fifo;
     BOOL enabled = OSDisableInterrupts();
@@ -415,6 +433,9 @@ void GXGetFifoLimits(const GXFifoObj* fifo, u32* hi, u32* lo) {
     *lo = realFifo->loWatermark;
 }
 
+/**
+ * @note Match: 100%
+ */
 GXBreakPtCallback GXSetBreakPtCallback(GXBreakPtCallback cb) {
     GXBreakPtCallback oldcb = BreakPointCB;
     BOOL enabled = OSDisableInterrupts();
@@ -455,6 +476,9 @@ void GXDisableBreakPt(void) {
     OSRestoreInterrupts(enabled);
 }
 
+/**
+ * @note Match: 100%
+ */
 void __GXFifoInit(void) {
     __OSSetInterruptHandler(0x11, GXCPInterruptHandler);
     __OSUnmaskInterrupts(0x4000);
@@ -464,27 +488,42 @@ void __GXFifoInit(void) {
     GPFifo = NULL;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void __GXFifoReadEnable(void) {
     SET_REG_FIELD(0, __GXData->cpEnable, 1, 0, 1);
     GX_SET_CP_REG(1, __GXData->cpEnable);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void __GXFifoReadDisable(void) {
     SET_REG_FIELD(0, __GXData->cpEnable, 1, 0, 0);
     GX_SET_CP_REG(1, __GXData->cpEnable);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void __GXFifoLink(u8 en) {
     SET_REG_FIELD(LINE(1242, 1242, 1299), __GXData->cpEnable, 1, 4, (en != 0) ? 1 : 0);
     GX_SET_CP_REG(1, __GXData->cpEnable);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void __GXWriteFifoIntEnable(u8 hiWatermarkEn, u8 loWatermarkEn) {
     SET_REG_FIELD(LINE(1264, 1264, 1321), __GXData->cpEnable, 1, 2, hiWatermarkEn);
     SET_REG_FIELD(LINE(1265, 1265, 1322), __GXData->cpEnable, 1, 3, loWatermarkEn);
     GX_SET_CP_REG(1, __GXData->cpEnable);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void __GXWriteFifoIntReset(u8 hiWatermarkClr, u8 loWatermarkClr) {
     SET_REG_FIELD(LINE(1288, 1288, 1345), __GXData->cpClr, 1, 0, hiWatermarkClr);
     SET_REG_FIELD(LINE(1289, 1289, 1346), __GXData->cpClr, 1, 1, loWatermarkClr);
@@ -499,6 +538,9 @@ void __GXInsaneWatermark(void) {
     GX_SET_CP_REG(21, (realFifo->hiWatermark & 0x3FFFFFFF) >> 16);
 }
 
+/**
+ * @note Match: 100%
+ */
 void __GXCleanGPFifo(void) {
     GXFifoObj dummyFifo;
     GXFifoObj* gpFifo;

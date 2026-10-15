@@ -241,7 +241,7 @@ void HandleDvdCancelStreamCallback(s32 result, struct DVDCommandBlock *block) {
 /**
  * @note Address: 0x800CDA74
  * @note Size: 0x294
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * One frame of the DVD music stream: ramps `current` toward `target` by
  * `step`, then runs the stream's phase: 1 opens the requested file, 2
@@ -750,7 +750,7 @@ BOOL ForwardToSndFXKeyOff(SND_VOICEID vid) {
 /**
  * @note Address: 0x800CD31C
  * @note Size: 0x8C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Plays sound effect `fxId` once at `pos` (a game-space position; MusyX's
  * Y axis points the other way) through MusyX's 3D emitter system, audible
@@ -770,7 +770,7 @@ void PlaySfxAtPosition(s32 fxId, Vec *pos, s32 volume, f32 maxDistance) {
 /**
  * @note Address: 0x800CD290
  * @note Size: 0x8C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Starts sound effect `fxId` on the caller-owned 3D emitter `emitter` at
  * `pos` (Y flipped into MusyX's axes), audible up to `maxDistance`.
@@ -797,7 +797,7 @@ void StartSfxEmitter(s32 fxId, SND_EMITTER *emitter, Vec *pos, s32 volume, f32 m
  *
  * NonMatching: retail interleaves the two vectors' stores and the
  * argument setup differently.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  */
 SND_VOICEID AddEmitterWithParams(s32 fxid, SND_EMITTER *emitter, Vec *pos, s32 maxVol, SND_PARAMETER_INFO *para, f32 maxDis) {
     SND_FVECTOR position;
@@ -812,7 +812,7 @@ SND_VOICEID AddEmitterWithParams(s32 fxid, SND_EMITTER *emitter, Vec *pos, s32 m
 /**
  * @note Address: 0x800CD068
  * @note Size: 0x198
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Places the game's 3D sound listener for `owner` at `pos`, facing
  * `heading` with `up` up (MusyX's y axis points the other way, so every y

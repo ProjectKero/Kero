@@ -390,7 +390,7 @@ f32 ArcTanPoly(register f32 x) {
 /**
  * @note Address: 0x80140690
  * @note Size: 0x100
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * atan2(y, x): ArcTanPoly of the smaller of |y| and |x| over the larger,
  * then the fixup for the octant given by the two signs and the swap.

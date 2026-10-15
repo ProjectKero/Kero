@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x800675CC
  * @note Size: 0xA0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Allocates a coded actor whose extra data (subtype 0x26, state 1) points
  * back at its owner `a`, and records the owner's position plus twice its

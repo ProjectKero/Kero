@@ -125,7 +125,7 @@ static inline s32 FrogInFlyReach(Actor *actor) {
 /**
  * @note Address: 0x8004D9A8
  * @note Size: 0x1A0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Sets up `actor` as a fly (actor code 3): flags 0x20020 set, the low six
  * bits of byte 0x1B set to 3. `kind` 3 asks for a random kind: 0 gives 2
@@ -198,7 +198,7 @@ s32 GetFlyKind(Actor *actor) {
 /**
  * @note Address: 0x8004D908
  * @note Size: 0x94
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * The frog has reached the fly and eats it (UpdateJumpToFlyMovementState,
  * after sound 0x159; that caller also counts flies eaten toward Bottle Cap
@@ -224,7 +224,7 @@ void EatFly(Actor *ctx) {
 /**
  * @note Address: 0x8004D530
  * @note Size: 0x3D8
- * @note Match: 98.05% (fuzzy) 99 (objcmp) 99 (rawdiff)
+ * @note Match: 98.05% (fuzzy) 84 (objcmp) 84 (rawdiff)
  *
  * Tick callback of a fly (actor code 3). Its clock runs on and, until the
  * frog jumps for it, it hovers: the wing-beat frame comes from the clock, its
@@ -332,7 +332,7 @@ void ReleaseFly(void *ctx) {
 /**
  * @note Address: 0x8004D2A0
  * @note Size: 0x218
- * @note Match: 98.32% (fuzzy) 6 (objcmp) 6 (rawdiff)
+ * @note Match: 98.32% (fuzzy) 5 (objcmp) 5 (rawdiff)
  *
  * Draw callback of a fly: a camera-facing sprite at the fly's position. Binds
  * the texture of `item` and draws one textured quad through indexed vertices

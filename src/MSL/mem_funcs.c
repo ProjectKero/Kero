@@ -6,6 +6,9 @@
 #define lpd ((unsigned long*) dst)
 #define deref_auto_inc(p) *++(p)
 
+/**
+ * @note Match: 100%
+ */
 void __copy_longs_aligned(void* dst, const void* src, size_t n)
 {
     unsigned long i;
@@ -60,6 +63,9 @@ void __copy_longs_aligned(void* dst, const void* src, size_t n)
     return;
 }
 
+/**
+ * @note Match: 100%
+ */
 void __copy_longs_rev_aligned(void* dst, const void* src, size_t n)
 {
     unsigned long i;
@@ -108,6 +114,9 @@ void __copy_longs_rev_aligned(void* dst, const void* src, size_t n)
     return;
 }
 
+/**
+ * @note Match: 100%
+ */
 void __copy_longs_unaligned(void* dst, const void* src, size_t n)
 {
     unsigned long i, v1, v2;
@@ -167,6 +176,9 @@ void __copy_longs_unaligned(void* dst, const void* src, size_t n)
     return;
 }
 
+/**
+ * @note Match: 100%
+ */
 void __copy_longs_rev_unaligned(void* dst, const void* src, size_t n)
 {
     unsigned long i, v1, v2;

@@ -56,6 +56,9 @@ static inline void callUserCallback() {
   salLogicActive = 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void salCallback() {
   salAIBufferIndex = (salAIBufferIndex + 1) % 4;
   AIInitDMA(OSCachedToPhysical(salAIBufferBase) + (salAIBufferIndex * DMA_BUFFER_LEN),
@@ -70,11 +73,17 @@ static void salCallback() {
 }
 
 
+/**
+ * @note Match: 100%
+ */
 static void dspInitCallback() {
   salDspIsDone = TRUE;
   salDspInitIsDone = TRUE;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void dspResumeCallback() {
   salDspIsDone = TRUE;
   if (salLogicIsWaiting) {
@@ -93,6 +102,9 @@ static void dspDoneCallback() { OSWakeupThread(&salWaitForDSPThreadQueue); }
 #define SAL_MALLOC salMallocPhysical
 #endif
 
+/**
+ * @note Match: 100%
+ */
 u32 salInitAi(SND_SOME_CALLBACK callback, u32 unk, u32* outFreq) {
   if ((salAIBufferBase = SAL_MALLOC(DMA_BUFFER_LEN * 4)) != NULL) {
     memset(salAIBufferBase, 0, DMA_BUFFER_LEN * 4);
@@ -113,6 +125,9 @@ u32 salInitAi(SND_SOME_CALLBACK callback, u32 unk, u32* outFreq) {
   return FALSE;
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 salStartAi() { AIStartDMA(); }
 
 u32 salExitAi() {
@@ -128,6 +143,9 @@ void* salAiGetDest() {
   return (void*)((u8*)salAIBufferBase + index * DMA_BUFFER_LEN);
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 salInitDsp() {
   u8 _[8];
   dsp_task.iram_mmem_addr = (u16*)dspSlave;
@@ -191,13 +209,22 @@ static void salStartDsp(u16* cmdList) {
     ;
 }
 
+/**
+ * @note Match: 100%
+ */
 void salCtrlDsp(s16* dest) {
   salBuildCommandList(dest, salGetStartDelay());
   salStartDsp(dspCmdList);
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 salGetStartDelay() { return OSTicksToMicroseconds(OSGetTick() - salLastTick); }
 
+/**
+ * @note Match: 100%
+ */
 void hwInitIrq() {
   oldState = OSDisableInterrupts();
   hwIrqLevel = 1;
@@ -211,14 +238,23 @@ void hwEnableIrq() {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void hwDisableIrq() {
   if ((hwIrqLevel++) == 0) {
     oldState = OSDisableInterrupts();
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void hwIRQEnterCritical() { OSDisableInterrupts(); }
 
+/**
+ * @note Match: 100%
+ */
 void hwIRQLeaveCritical() { OSEnableInterrupts(); }
 
 #if MUSY_VERSION != MUSY_VERSION_CHECK(2, 0, 3) //

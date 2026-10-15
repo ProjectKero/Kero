@@ -72,7 +72,7 @@ static inline void SplatVec(Vec *v, f32 value) {
 /**
  * @note Address: 0x800AA7CC
  * @note Size: 0x64
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Allocates an empty mesh octree root: zeroed, with an inside-out box
  * (min at FLT_MAX, max at -FLT_MAX) for the mesh to grow it. Returns NULL
@@ -92,7 +92,7 @@ OctreeRoot *AllocOctreeRoot(void) {
 /**
  * @note Address: 0x800AA6A8
  * @note Size: 0x124
- * @note Match: 99.45% (fuzzy) 8 (objcmp) 8 (rawdiff)
+ * @note Match: 99.45% (fuzzy) 6 (objcmp) 6 (rawdiff)
  *
  * Frees a mesh octree root (a type 7 scene node's extra data) with every
  * pool it owns, including the decals' vertex arrays. The root is cleared
@@ -529,7 +529,7 @@ BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
 /**
  * @note Address: 0x800A9B48
  * @note Size: 0x2D4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Turns a loaded octree node's element indices into pointers into
  * `root`'s pools, recursively. A leaf takes `vertices` as its vertex pool
@@ -653,7 +653,7 @@ BOOL BuildOctree(OctreeRoot *root) {
 /**
  * @note Address: 0x800A94BC
  * @note Size: 0x548
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Makes `node` a collision leaf over the given faces: appends an OctreeFace
  * per face to the root's facePool (vertex indices remapped into the render
@@ -718,7 +718,7 @@ void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 /**
  * @note Address: 0x800A8E64
  * @note Size: 0x658
- * @note Match: 97.43% (fuzzy) 162 (objcmp) 162 (rawdiff)
+ * @note Match: 97.43% (fuzzy) 160 (objcmp) 160 (rawdiff)
  *
  * Builds the collision level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads whose vertices are in `vertices`. A node
@@ -879,7 +879,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 /**
  * @note Address: 0x800A8390
  * @note Size: 0xAD4
- * @note Match: 98.51% (fuzzy) 250 (objcmp) 250 (rawdiff)
+ * @note Match: 98.51% (fuzzy) 248 (objcmp) 248 (rawdiff)
  *
  * Tries to make `node` a render node over the given faces: its vertex pool
  * is the build vertices they use (in the root's vertexPool, remapped to
@@ -995,7 +995,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
 /**
  * @note Address: 0x800A7CF8
  * @note Size: 0x698
- * @note Match: 97.89% (fuzzy) 154 (objcmp) 154 (rawdiff)
+ * @note Match: 97.89% (fuzzy) 152 (objcmp) 152 (rawdiff)
  *
  * Builds the render level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads. A node (other than the root) with fewer

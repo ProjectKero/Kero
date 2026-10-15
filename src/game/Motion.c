@@ -159,7 +159,7 @@ static inline void CornerTangents(Vec *uTan, Vec *vTan, Vec *tmp, Vec *p, s16 *u
 /**
  * @note Address: 0x8003254C
  * @note Size: 0x140
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
+ * @note Match: 100%
  *
  * The out-of-line copy of StepMotionProgress the motion updaters after it
  * call (UpdateMotionNode inlines its own): steps the state's timer by `dt`
@@ -172,7 +172,7 @@ f32 AdvanceMotionProgress(MotionNodeState *state, f32 dt) {
 /**
  * @note Address: 0x800321B0
  * @note Size: 0x39C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
+ * @note Match: 100%
  *
  * Kind 1 of UpdateMotionNode: a transition that moves the target (a node,
  * the scene's active camera, or a local target) by any combination of a
@@ -279,7 +279,7 @@ void InitScrollMotion(Actor *node, f32 speedU, f32 speedV) {
 /**
  * @note Address: 0x80031FD0
  * @note Size: 0x178
- * @note Match: 97.74% (fuzzy) 31 (objcmp) 31 (rawdiff)
+ * @note Match: 97.74% (fuzzy) 30 (objcmp) 30 (rawdiff)
  *
  * Kind 15 of UpdateMotionNode: scrolls the texture coordinates of a shape.
  * Each step shifts every (u, v) pair of the shape's first primitive by the
@@ -338,7 +338,7 @@ void UpdateScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
 /**
  * @note Address: 0x80031CB4
  * @note Size: 0x31C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 18 (rawdiff)
+ * @note Match: 100%
  *
  * Kind 18 of UpdateMotionNode: plays a sequence of frames, each held for
  * its own time, and reports the current frame to the node's parent when
@@ -401,7 +401,7 @@ void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt) {
 /**
  * @note Address: 0x80031B24
  * @note Size: 0x190
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Kind 23 of UpdateMotionNode: scrolls the texture coordinates of every
  * shape under the state's target, like UpdateScrollMotion does for one
@@ -470,7 +470,7 @@ void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
 /**
  * @note Address: 0x80031980
  * @note Size: 0x1A4
- * @note Match: 99.52% (fuzzy) 11 (objcmp) 11 (rawdiff)
+ * @note Match: 99.52% (fuzzy) 10 (objcmp) 10 (rawdiff)
  *
  * Shifts the texture coordinates of every shape under the target of the
  * scroll motion held by `motionNode` (the same children UpdateTreeScrollMotion
@@ -529,7 +529,7 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 93.42% (fuzzy) 550 (objcmp) 550 (rawdiff)
+ * @note Match: 93.42% (fuzzy) 514 (objcmp) 514 (rawdiff)
  *
  * How fast a texture-scrolling surface carries a point: `link` is the scroll
  * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
@@ -680,7 +680,7 @@ combine:
 /**
  * @note Address: 0x80030964
  * @note Size: 0xDC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Sets up kind 30 of UpdateMotionNode (a texture-matrix rotation) on
  * `state`: the texture is the one `node`'s shape uses, the item is
@@ -703,7 +703,7 @@ void InitUvRotateMotion(MotionNodeState *state, Actor *node, s32 entry, f32 degr
 /**
  * @note Address: 0x8002F8D8
  * @note Size: 0x108C
- * @note Match: 99.47% (fuzzy) 90 (objcmp) 90 (rawdiff)
+ * @note Match: 99.47% (fuzzy) 30 (objcmp) 30 (rawdiff)
  *
  * The per-frame callback of scripted-motion nodes (type 8, entry 7 of
  * the table TickCollisionTreeSiblings dispatches through): the state's kind picks the

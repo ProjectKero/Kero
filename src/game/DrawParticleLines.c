@@ -27,7 +27,7 @@
  * shows each live particle as a vertical line: from its position down by its
  * size, in its colour. Fog and lighting are switched off and additive-style
  * blending on while it draws.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 void DrawParticleLines(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 channelMtx;

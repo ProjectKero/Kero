@@ -68,6 +68,9 @@ static void CheckHWEventTrap(SYNTH_VOICE* svoice) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 static u32 mcmdWait(SYNTH_VOICE* svoice, MSTEP* cstep) {
   u32 w;  // r1+0x10
   u32 ms; // r29
@@ -227,6 +230,9 @@ static u32 mcmdGoto(SYNTH_VOICE* svoice, MSTEP* cstep) {
   return mcmdEndOfMacro(svoice);
 }
 
+/**
+ * @note Match: 100%
+ */
 static u32 mcmdGosub(SYNTH_VOICE* svoice, MSTEP* cstep) {
   MSTEP* addr; // r30
   if ((addr = (MSTEP*)dataGetMacro((u16)(cstep->para[0] >> 0x10))) != NULL) {
@@ -272,6 +278,9 @@ static void mcmdUntrapEvent(SYNTH_VOICE* svoice, MSTEP* cstep) {
   svoice->trapEventAny = 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdLoop(SYNTH_VOICE* svoice, MSTEP* cstep) {
 
   if (svoice->loop == 0) {
@@ -304,6 +313,9 @@ skip:
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdPlayMacro(SYNTH_VOICE* svoice, MSTEP* cstep) {
   s32 key;       // r29
   u32 new_child; // r30
@@ -423,6 +435,9 @@ static u32 mcmdSetKey(SYNTH_VOICE* svoice, MSTEP* cstep) {
   return mcmdWait(svoice, cstep);
 }
 
+/**
+ * @note Match: 100%
+ */
 static u32 mcmdAddKey(SYNTH_VOICE* svoice, MSTEP* cstep) {
   if ((u8)(cstep->para[0] >> 0x18) == 0) {
     svoice->curNote += (s8)(u8)(cstep->para[0] >> 8);
@@ -452,6 +467,9 @@ static u32 mcmdLastKey(SYNTH_VOICE* svoice, MSTEP* cstep) {
   return mcmdWait(svoice, cstep);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdStartSample(SYNTH_VOICE* svoice, MSTEP* cstep) {
   static SAMPLE_INFO newsmp;
   u16 smp; // r28
@@ -512,6 +530,9 @@ static void mcmdSetMod2Vibrato(SYNTH_VOICE* svoice, MSTEP* cstep) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdVibrato(SYNTH_VOICE* svoice, MSTEP* cstep) {
   u32 time; // r1+0x10
   s8 kr;    // r29
@@ -583,6 +604,9 @@ static void mcmdSetupLFO(SYNTH_VOICE* svoice, MSTEP* cstep) {
   svoice->lfo[n].period = time;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void DoSetPitch(SYNTH_VOICE* svoice) {
   u32 f;    // r29
   u32 of;   // r26
@@ -659,6 +683,9 @@ static void mcmdSetPitch(SYNTH_VOICE* svoice, MSTEP* cstep) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdSetADSR(SYNTH_VOICE* svoice, MSTEP* cstep) {
   ADSR_INFO adsr;      // r1+0x8
   ADSR_INFO* adsr_ptr; // r31
@@ -722,6 +749,9 @@ static s32 midi2TimeTab[128] = {
     150000, 155000, 160000, 165000, 170000, 175000, 180000, 0,
 };
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdSetADSRFromCtrl(SYNTH_VOICE* svoice, MSTEP* cstep) {
   // Local variables
   f32 sScale;     // f31
@@ -741,6 +771,9 @@ static void mcmdSetADSRFromCtrl(SYNTH_VOICE* svoice, MSTEP* cstep) {
   svoice->cFlags |= 0x100;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdSetPitchADSR(SYNTH_VOICE* svoice, MSTEP* cstep) {
   ADSR_INFO adsr;      // r1+0x10
   ADSR_INFO* adsr_ptr; // r31
@@ -828,8 +861,14 @@ static void DoPanningSetup(SYNTH_VOICE* svoice, MSTEP* cstep, u8 pi) {
   svoice->cFlags |= 0x200000000000;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdSetPanning(SYNTH_VOICE* svoice, MSTEP* cstep) { DoPanningSetup(svoice, cstep, 0); }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdSetSurroundPanning(SYNTH_VOICE* svoice, MSTEP* cstep) {
   DoPanningSetup(svoice, cstep, 1);
 }
@@ -873,6 +912,9 @@ static u32 TranslateVolume(u32 volume, u16 curve) {
   return volume;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdScaleVolume(SYNTH_VOICE* svoice, MSTEP* cstep) {
   u16 curve; // r29
   u16 scale; // r28
@@ -947,13 +989,22 @@ static void DoEnvelopeCalculation(SYNTH_VOICE* svoice, MSTEP* cstep, s32 start_v
   svoice->cFlags |= 0x8000;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdEnvelope(SYNTH_VOICE* svoice, MSTEP* cstep) {
   DoEnvelopeCalculation(svoice, cstep, svoice->volume);
 }
+/**
+ * @note Match: 100%
+ */
 static void mcmdFadeIn(SYNTH_VOICE* svoice, MSTEP* cstep) {
   DoEnvelopeCalculation(svoice, cstep, 0);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdRandomKey(SYNTH_VOICE* svoice /* r28 */, MSTEP* cstep /* r31 */) {
   u8 k1;     // r30
   u8 k2;     // r29
@@ -1022,54 +1073,93 @@ static void SelectSource(SYNTH_VOICE* svoice, CTRL_DEST* dest, MSTEP* cstep, u64
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdVolumeSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   SelectSource(svoice, &svoice->inpVolume, cstep, 0x80000, 1);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdPanningSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   SelectSource(svoice, &svoice->inpPanning, cstep, 0x100000, 2);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdPitchWheelSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   SelectSource(svoice, &svoice->inpPitchBend, cstep, 0x200000, 8);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdModWheelSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   SelectSource(svoice, &svoice->inpModulation, cstep, 0x400000, 0x20);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdPedalSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   SelectSource(svoice, &svoice->inpPedal, cstep, 0x2000000, 0x40);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdPortamentoSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   SelectSource(svoice, &svoice->inpPortamento, cstep, 0x1000000, 0x80);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdReverbSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   SelectSource(svoice, &svoice->inpReverb, cstep, 0x800000, 0x200);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdPreAuxASelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   SelectSource(svoice, &svoice->inpPreAuxA, cstep, 0x20000000, 0x100);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdPreAuxBSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   SelectSource(svoice, &svoice->inpPreAuxB, cstep, 0x40000000, 0x400);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdPostAuxBSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   SelectSource(svoice, &svoice->inpPostAuxB, cstep, 0x80000000, 0x800);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdSurroundPanningSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   SelectSource(svoice, &svoice->inpSurroundPanning, cstep, 0x4000000, 4);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdDopplerSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   SelectSource(svoice, &svoice->inpDoppler, cstep, 0x8000000, 0x10);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdTremoloSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   SelectSource(svoice, &svoice->inpTremolo, cstep, 0x10000000, 0x1000);
 }
@@ -1084,6 +1174,9 @@ static void mcmdFilterParameterSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdAuxAFXSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   u32 i;                                                                     // r31
   static u64 mask[4] = {0x100000000, 0x200000000, 0x400000000, 0x800000000}; // size: 0x20
@@ -1092,6 +1185,9 @@ static void mcmdAuxAFXSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   SelectSource(svoice, &inpAuxA[svoice->studio][i], cstep, mask[i], dirty[i]);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdAuxBFXSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   u32 i;                                                                         // r31
   static u64 mask[4] = {0x1000000000, 0x2000000000, 0x4000000000, 0x8000000000}; // size: 0x20
@@ -1100,6 +1196,9 @@ static void mcmdAuxBFXSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   SelectSource(svoice, &inpAuxB[svoice->studio][i], cstep, mask[i], dirty[i]);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdPortamento(SYNTH_VOICE* svoice, MSTEP* cstep) {
   u32 time; // r1+0x10
   svoice->portType = cstep->para[0] >> 16;
@@ -1147,6 +1246,9 @@ s32 varGet32(SYNTH_VOICE* svoice, u32 ctrl, u8 index) {
   return index < 16 ? svoice->local_vars[index] : synthGlobalVariable[index - 16];
 }
 
+/**
+ * @note Match: 100%
+ */
 s16 varGet(SYNTH_VOICE* svoice, u32 ctrl, u8 index) { return varGet32(svoice, ctrl, index); }
 
 void varSet32(SYNTH_VOICE* svoice, u32 ctrl, u8 index, s32 v) {
@@ -1165,6 +1267,9 @@ void varSet32(SYNTH_VOICE* svoice, u32 ctrl, u8 index, s32 v) {
 }
 void varSet(SYNTH_VOICE* svoice, u32 ctrl, u8 index, s16 v) { varSet32(svoice, ctrl, index, v); }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdVarCalculation(SYNTH_VOICE* svoice, MSTEP* cstep, u8 op) {
   s16 s1; // r28
   s16 s2; // r31
@@ -1202,6 +1307,9 @@ static void mcmdSetVarImmediate(SYNTH_VOICE* svoice, MSTEP* cstep) {
   varSet(svoice, (u8)(cstep->para[0] >> 8), (u8)(cstep->para[0] >> 0x10), (s16)cstep->para[1]);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdIfVarCompare(SYNTH_VOICE* svoice, MSTEP* cstep, u8 cmp) {
   s32 a;     // r28
   s32 b;     // r27
@@ -1238,6 +1346,9 @@ bool macPostMessage(u32 vid, s32 mesg) {
 
   return 0;
 }
+/**
+ * @note Match: 100%
+ */
 static void mcmdSendMessage(SYNTH_VOICE* svoice, MSTEP* cstep) {
   u8 i;      // r31
   s32 mesg;  // r30
@@ -1272,6 +1383,9 @@ static void mcmdGetMessage(SYNTH_VOICE* svoice, MSTEP* cstep) {
   varSet32(svoice, 0, (u8)(cstep->para[0] >> 8), mesg);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void mcmdGetVID(SYNTH_VOICE* svoice, MSTEP* cstep) {
   if ((u8)(cstep->para[0] >> 0x10) == 0) {
     varSet32(svoice, 0, (u8)(cstep->para[0] >> 8), svoice->vidList->vid);
@@ -1288,6 +1402,9 @@ static void mcmdSRCModeSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   hwSetPolyPhaseFilter(svoice->id & 0xff, (u8)(cstep->para[0] >> 0x10));
   svoice->cFlags |= 0x80000000000;
 }
+/**
+ * @note Match: 100%
+ */
 static void mcmdSetKeyGroup(SYNTH_VOICE* svoice, MSTEP* cstep) {
   u32 i;    // r31
   u8 kg;    // r30
@@ -1317,6 +1434,9 @@ static void mcmdSetupTremolo(SYNTH_VOICE* svoice, MSTEP* cstep) {
   svoice->treCurScale = 1.f;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void macHandleActive(SYNTH_VOICE* svoice) {
   u8 i;                              // r29
   u8 lastNote;                       // r27
@@ -1674,6 +1794,9 @@ static void macHandleActive(SYNTH_VOICE* svoice) {
   } while (!ex);
 }
 
+/**
+ * @note Match: 100%
+ */
 void macHandle(u32 deltaTime) {
   SYNTH_VOICE* sv;     // r31
   SYNTH_VOICE* nextSv; // r30
@@ -1698,6 +1821,9 @@ void macHandle(u32 deltaTime) {
   macRealTime += deltaTime;
 }
 
+/**
+ * @note Match: 100%
+ */
 void macSampleEndNotify(SYNTH_VOICE* sv) {
   if (sv->macState != MAC_STATE_YIELDED) {
     return;
@@ -1710,6 +1836,9 @@ void macSampleEndNotify(SYNTH_VOICE* sv) {
     macMakeActive(sv);
   }
 }
+/**
+ * @note Match: 100%
+ */
 void macSetExternalKeyoff(SYNTH_VOICE* sv) {
   sv->cFlags |= 8;
   if (!sv->addr) {
@@ -1725,6 +1854,9 @@ void macSetExternalKeyoff(SYNTH_VOICE* sv) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void macSetPedalState(SYNTH_VOICE* svoice, u32 state) {
   if (state != 0) {
     svoice->cFlags |= 0x10000000000;
@@ -1739,6 +1871,9 @@ void macSetPedalState(SYNTH_VOICE* svoice, u32 state) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 static void TimeQueueAdd(SYNTH_VOICE* svoice) {
   SYNTH_VOICE* sv;     // r31
   SYNTH_VOICE* lastSv; // r30
@@ -1792,6 +1927,9 @@ static void UnYieldMacro(SYNTH_VOICE* svoice, bool disableUpdate) {
     svoice->cFlags &= ~0x40004;
   }
 }
+/**
+ * @note Match: 100%
+ */
 void macMakeActive(SYNTH_VOICE* sv) {
   if (sv->macState == MAC_STATE_RUNNABLE) {
     return;
@@ -1808,6 +1946,9 @@ void macMakeActive(SYNTH_VOICE* sv) {
   sv->macState = MAC_STATE_RUNNABLE;
 }
 
+/**
+ * @note Match: 100%
+ */
 void macMakeInactive(SYNTH_VOICE* svoice, MAC_STATE newState) {
   if (svoice->macState == newState) {
     return;
@@ -1834,6 +1975,9 @@ void macMakeInactive(SYNTH_VOICE* svoice, MAC_STATE newState) {
   svoice->macState = newState;
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 macStart(u16 macid, u8 priority, u8 maxVoices,
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
              u32 allocId,
@@ -1920,6 +2064,9 @@ u32 macStart(u16 macid, u8 priority, u8 maxVoices,
   return -1;
 }
 
+/**
+ * @note Match: 100%
+ */
 void macInit() {
   u32 i; // r31
 

@@ -202,7 +202,7 @@ void InitBonusBubble(Actor *node) {
 /**
  * @note Address: 0x800627BC
  * @note Size: 0x48
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Brings a popped bonus bubble back (waiting, visible and solid again),
  * unless it is a one-shot bubble that has been popped (mode 0x30).
@@ -251,7 +251,7 @@ BOOL IsBonusBubbleUnpopped(Actor *actor) {
 /**
  * @note Address: 0x800624E0
  * @note Size: 0x2BC
- * @note Match: 99.54% (fuzzy) 23 (objcmp) 23 (rawdiff)
+ * @note Match: 99.54% (fuzzy) 10 (objcmp) 10 (rawdiff)
  *
  * The tick of a bonus bubble. While it waits (state 0) it wobbles: unless
  * mode bit 8 is set the position, and always the scale, follow noise2 of the
@@ -339,7 +339,7 @@ void TickBonusBubble(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80062460
  * @note Size: 0x80
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Called once per frame from UpdateLevelState: rebuilds g_rotatingTexMtx as a
  * Z rotation by 0.2 * g_scene->elapsedTime.
@@ -365,7 +365,7 @@ void UpdateRotatingTexMatrix(void) {
 /**
  * @note Address: 0x80062350
  * @note Size: 0x110
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Pops a bonus bubble that is still waiting. A multiplier bubble raises the
  * level's combo to (combo + 1) * points - 1 (at most 3) and scores nothing;
@@ -452,7 +452,7 @@ BOOL ApplySharedTexMtxTexGen(Actor *node, void *item) {
 /**
  * @note Address: 0x80062174
  * @note Size: 0x18C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Unless level flag 0x800 is set, and only when `node`'s box is at least
  * partly in view: queues the first primitive of `node`'s shape for depth
@@ -502,7 +502,7 @@ void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
 /**
  * @note Address: 0x80062008
  * @note Size: 0x16C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Draw callback of a bonus bubble: loads the node's model matrix (position, plus its scale when it has one) and, unless
  * its `state` is 1, draws it through DrawShapePrimitiveSeparateUvs. When
@@ -552,7 +552,7 @@ void DrawBonusBubble(Actor *node, void *item) {
 /**
  * @note Address: 0x80061DAC
  * @note Size: 0x25C
- * @note Match: 99.04% (fuzzy) 27 (objcmp) 27 (rawdiff)
+ * @note Match: 99.04% (fuzzy) 26 (objcmp) 26 (rawdiff)
  *
  * Draws the shape primitive `item` of `node` with separate texture
  * coordinate arrays and no vertex colors (the layout of DrawShapePrimitive's
@@ -632,7 +632,7 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
  * node's own matrix is put back if it was WORLD_ORIENTED, and unless
  * `number->hidden` is set the node's shape primitive is drawn with culling
  * set to the back faces.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  */
 void DrawBillboardNodePrimitive(Actor *node, void *item) {
     AlignedMtx44 mtx3;
@@ -812,7 +812,7 @@ void DrawBillboardNumber(BillboardNumber *number) {
  * sign from glyph 21, which is past the 12 glyphs of the table (retail reads
  * the small position rows there), so only non-negative values are ever drawn
  * that way.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  */
 void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha) {
     GlyphUVRect *rects[4];

@@ -18,9 +18,6 @@
 #include "game/SoundSystem.h"
 #include "game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.h"
 
-/**
- * @note Match: 100%
- */
 void ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(s32 a, s32 b) {
     ForwardToSndFXStartEx(a, b, 0x40);
 }

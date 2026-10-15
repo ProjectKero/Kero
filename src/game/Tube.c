@@ -49,7 +49,7 @@ static inline BOOL IsPlayerInGrabPose(Actor *player) {
 /**
  * @note Address: 0x800874A8
  * @note Size: 0x21C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Builds the path extra data of `actor` from its shape (the shape table
  * entry its param2 picks): one stretch per point list of the shape, each
@@ -126,7 +126,7 @@ void SetPathRadiusSpeedPull(Actor *actor, f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x80086D90
  * @note Size: 0x6FC
- * @note Match: 96.78% (fuzzy) 240 (objcmp) 240 (rawdiff)
+ * @note Match: 96.78% (fuzzy) 235 (objcmp) 235 (rawdiff)
  *
  * One step of the player riding `path` (TickTube): the rider's place on
  * the path (`position`) is carried along the stretch it is on at `speed` and
@@ -262,7 +262,7 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
 /**
  * @note Address: 0x80086A24
  * @note Size: 0x36C
- * @note Match: 99.50% (fuzzy) 23 (objcmp) 23 (rawdiff)
+ * @note Match: 99.50% (fuzzy) 20 (objcmp) 20 (rawdiff)
  *
  * The tick of ACTOR_CODE_TUBE, a path (the stretches BuildShapePathExtraData
  * made from its shape) the player can ride. While nobody is on it

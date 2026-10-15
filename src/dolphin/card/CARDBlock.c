@@ -11,6 +11,9 @@ void* __CARDGetFatBlock(CARDControl* card) {
     return card->currentFat;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void WriteCallback(s32 chan, s32 result) {
     CARDControl* card;
     CARDCallback callback;
@@ -44,6 +47,9 @@ static void WriteCallback(s32 chan, s32 result) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 static void EraseCallback(s32 chan, s32 result) {
     CARDControl* card = &__CARDBlock[chan];
     CARDCallback callback;
@@ -72,6 +78,9 @@ error:
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 __CARDAllocBlock(s32 chan, u32 cBlock, CARDCallback callback) {
     CARDControl* card;
     u16* fat;
@@ -119,6 +128,9 @@ s32 __CARDAllocBlock(s32 chan, u32 cBlock, CARDCallback callback) {
     return __CARDUpdateFatBlock(chan, fat, callback);
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 __CARDFreeBlock(s32 chan, u16 nBlock, CARDCallback callback) {
     CARDControl* card;
     u16* fat;
@@ -144,6 +156,9 @@ s32 __CARDFreeBlock(s32 chan, u16 nBlock, CARDCallback callback) {
     return __CARDUpdateFatBlock(chan, fat, callback);
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 __CARDUpdateFatBlock(s32 chan, u16* fat, CARDCallback callback) {
     CARDControl* card;
     u32 addr;

@@ -4,6 +4,9 @@
 
 int fflush(FILE* file);
 
+/**
+ * @note Match: 100%
+ */
 int fclose(FILE* file)
 {
     int flush_result, close_result;
@@ -25,6 +28,9 @@ int fclose(FILE* file)
     return ((flush_result || close_result) ? -1 : 0);
 }
 
+/**
+ * @note Match: 100%
+ */
 int fflush(FILE* file)
 {
     unsigned long pos;

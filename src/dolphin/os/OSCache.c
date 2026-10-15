@@ -348,6 +348,9 @@ _lockloop:
     blr
 }
 
+/**
+ * @note Match: 100%
+ */
 void LCEnable(void) {
     BOOL enabled;
 
@@ -479,6 +482,9 @@ u32 LCLoadData(void* destAddr, void* srcAddr, u32 nBytes) {
     return numTransactions;
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 LCStoreData(void* destAddr, void* srcAddr, u32 nBytes) {
     u32 numBlocks = (nBytes + 31) / 32;
     u32 numTransactions = (numBlocks + 128 - 1) / 128;
@@ -560,6 +566,9 @@ void L2Disable(void) {
     __sync();
 }
 
+/**
+ * @note Match: 100%
+ */
 void L2GlobalInvalidate(void) {
     L2Disable();
     PPCMtl2cr(PPCMfl2cr() | 0x00200000);
@@ -587,6 +596,9 @@ void L2SetWriteThrough(BOOL writeThrough) {
     PPCMtl2cr(PPCMfl2cr() & 0xFFF7FFFF);
 }
 
+/**
+ * @note Match: 100%
+ */
 void DMAErrorHandler(OSError error, OSContext* context, ...) {
     u32 hid2 = PPCMfhid2();
 
@@ -621,6 +633,9 @@ void DMAErrorHandler(OSError error, OSContext* context, ...) {
     PPCMthid2(hid2);
 }
 
+/**
+ * @note Match: 100%
+ */
 void __OSCacheInit() {
     if (!(PPCMfhid0() & HID0_ICE)) {
         ICEnable();

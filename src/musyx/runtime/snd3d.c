@@ -44,6 +44,9 @@ static void UpdateRoomDistances() {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 static void CheckRoomStatus() {
   SND_LISTENER* li;   // r30
   SND_EMITTER* em;    // r28
@@ -403,6 +406,9 @@ static u8 runListNum;                   // size: 0x1
 static SND_S3D_OCCLUSION_CALLBACK s3dOcclusionCallback; // size: 0x4
 #endif
 
+/**
+ * @note Match: 100%
+ */
 static void CalcEmitter(SND_EMITTER* em, f32* vol, f32* doppler, f32* xPan, f32* yPan, f32* zPan
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1) //
                         ,
@@ -688,6 +694,9 @@ static void EmitterShutdown(SND_EMITTER* em) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 bool sndUpdateEmitter(SND_EMITTER* em, SND_FVECTOR* pos, SND_FVECTOR* dir, u8 maxVol,
                       SND_ROOM* room) {
   u32 id; // r29
@@ -725,6 +734,9 @@ bool sndUpdateEmitter(SND_EMITTER* em, SND_FVECTOR* pos, SND_FVECTOR* dir, u8 ma
   return FALSE;
 }
 
+/**
+ * @note Match: 100%
+ */
 bool sndCheckEmitter(SND_EMITTER* em) {
   if (sndActive) {
     return (em->flags & 0x10000) != 0;
@@ -732,6 +744,9 @@ bool sndCheckEmitter(SND_EMITTER* em) {
   return FALSE;
 }
 
+/**
+ * @note Match: 100%
+ */
 static SND_VOICEID AddEmitter(SND_EMITTER* em_buffer, SND_FVECTOR* pos, SND_FVECTOR* dir,
                               f32 maxDis, f32 comp, u32 flags, u16 fxid, u32 groupid, u8 maxVol,
                               u8 minVol, SND_ROOM* room, SND_PARAMETER_INFO* para, u8 studio) {
@@ -817,6 +832,9 @@ static SND_VOICEID AddEmitter(SND_EMITTER* em_buffer, SND_FVECTOR* pos, SND_FVEC
   return -1;
 }
 
+/**
+ * @note Match: 100%
+ */
 SND_VOICEID sndAddEmitter(SND_EMITTER* em_buffer, SND_FVECTOR* pos, SND_FVECTOR* dir, f32 maxDis,
                           f32 comp, u32 flags, SND_FXID fxid, u8 maxVol, u8 minVol,
                           SND_ROOM* room) {
@@ -839,6 +857,9 @@ SND_VOICEID sndAddEmitterEx(SND_EMITTER* em_buffer, SND_FVECTOR* pos, SND_FVECTO
   return -1;
 }
 
+/**
+ * @note Match: 100%
+ */
 SND_VOICEID sndAddEmitterPara(SND_EMITTER* em_buffer, struct SND_FVECTOR* pos, SND_FVECTOR* dir,
                               f32 maxDis, f32 comp, u32 flags, SND_FXID fxid, u8 maxVol, u8 minVol,
                               SND_ROOM* room, struct SND_PARAMETER_INFO* para) {
@@ -900,6 +921,9 @@ SND_VOICEID sndAddEmitter2StudioParaEx(SND_EMITTER* em_buffer, SND_FVECTOR* pos,
   return -1;
 }
 
+/**
+ * @note Match: 100%
+ */
 bool sndRemoveEmitter(SND_EMITTER* em) {
   if (sndActive) {
     hwDisableIrq();
@@ -940,6 +964,9 @@ void s3dKillAllEmitter() {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void s3dKillEmitterByFXID(FX_TAB* fxTab, unsigned long num) {
   struct SND_EMITTER* em;  // r31
   struct SND_EMITTER* nem; // r29
@@ -974,6 +1001,9 @@ static void MakeListenerMatrix(SND_LISTENER* li) {
   salInvertMatrix(&li->mat, &mat);
 }
 
+/**
+ * @note Match: 100%
+ */
 bool sndUpdateListener(SND_LISTENER* li, SND_FVECTOR* pos, SND_FVECTOR* dir, SND_FVECTOR* heading,
                        SND_FVECTOR* up, u8 vol, SND_ROOM* room) {
   if (sndActive) {
@@ -1006,6 +1036,9 @@ bool sndUpdateListener(SND_LISTENER* li, SND_FVECTOR* pos, SND_FVECTOR* dir, SND
   return FALSE;
 }
 
+/**
+ * @note Match: 100%
+ */
 bool sndAddListenerEx(SND_LISTENER* li, SND_FVECTOR* pos, SND_FVECTOR* dir, SND_FVECTOR* heading,
                       SND_FVECTOR* up, f32 front_sur, f32 back_sur, f32 soundSpeed,
                       f32 volPosOffset, u32 flags, u8 vol,
@@ -1073,6 +1106,9 @@ bool sndAddListener(SND_LISTENER* li, SND_FVECTOR* pos, SND_FVECTOR* dir, SND_FV
   );
 }
 
+/**
+ * @note Match: 100%
+ */
 bool sndRemoveListener(SND_LISTENER* li) {
   if (sndActive) {
 
@@ -1152,6 +1188,9 @@ void AddRunningEmitter(SND_EMITTER* em, f32 vol) {
   runList[runListNum++].vol = vol;
 }
 
+/**
+ * @note Match: 100%
+ */
 bool AddStartingEmitter(SND_EMITTER* em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 pitch
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1) //
                         ,
@@ -1211,6 +1250,9 @@ bool AddStartingEmitter(SND_EMITTER* em, f32 vol, f32 xPan, f32 yPan, f32 zPan, 
   return TRUE;
 }
 
+/**
+ * @note Match: 100%
+ */
 void StartContinousEmitters() {
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
   if (s3dUseLegacyLogic != 0) {
@@ -1358,6 +1400,9 @@ void StartContinousEmitters() {
 #endif
 }
 
+/**
+ * @note Match: 100%
+ */
 void s3dHandle() {
   SND_EMITTER* em;  // r31
   SND_EMITTER* nem; // r30
@@ -1547,6 +1592,9 @@ void sndGet3DParameters(SND_3DINFO* info, SND_FVECTOR* pos, SND_FVECTOR* dir, f3
   hwEnableIrq();
 }
 
+/**
+ * @note Match: 100%
+ */
 void s3dInit(u32 flags) {
   s3dEmitterRoot = NULL;
   s3dListenerRoot = NULL;

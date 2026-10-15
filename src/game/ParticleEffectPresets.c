@@ -64,7 +64,7 @@ static inline s32 TickPresetEmitter(ParticleTask *task, f32 dt, void (*preset)(v
 /**
  * @note Address: 0x8008A4F8
  * @note Size: 0xC4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 12 (rawdiff)
+ * @note Match: 100%
  *
  * Fills an effect preset record with fixed values (+0x4 to +0x6C, in the
  * words below) and a random heading scaled by 2.0f: +0x28 is
@@ -98,7 +98,7 @@ void InitRandomHeadingPresetB(void **owner, TaskParticle *record) {
 /**
  * @note Address: 0x8008A4CC
  * @note Size: 0x2C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Preset-init: id=0xd (+0xa, u16), +0x34=0x1e (s32), +0x48=5.0f,
  * +0x3c=2.0f, +0x40=-0.5571429f.
@@ -116,7 +116,7 @@ void ConfigureRandomHeadingEffectB(void *arg0) {
 /**
  * @note Address: 0x8008A218
  * @note Size: 0x2B4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 16 (rawdiff)
+ * @note Match: 100%
  *
  * The tick of the effect task whose particles InitRandomHeadingPresetB sets up.
  */
@@ -127,7 +127,7 @@ s32 TickRandomHeadingPresetB(void *task, f32 dt) {
 /**
  * @note Address: 0x8008A15C
  * @note Size: 0xBC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 12 (rawdiff)
+ * @note Match: 100%
  *
  * Fills an effect preset record with fixed values (+0x4 to +0x68, in the
  * words below) and a random heading: +0x28 is the cosine and +0x30 the sine
@@ -163,7 +163,7 @@ void InitRandomHeadingPreset(void **owner, TaskParticle *record) {
 /**
  * @note Address: 0x8008A130
  * @note Size: 0x2C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Preset-init: id=0xd (+0xa, u16), +0x34=0x3c (s32), +0x48=5.0f,
  * +0x3c=1.0f, +0x40=-0.28285715f.
@@ -181,7 +181,7 @@ void ConfigureRandomHeadingEffect(void *arg0) {
 /**
  * @note Address: 0x80089E84
  * @note Size: 0x2AC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 16 (rawdiff)
+ * @note Match: 100%
  *
  * The tick of the effect task whose particles InitRandomHeadingPreset sets up.
  */
@@ -192,7 +192,7 @@ s32 TickRandomHeadingPreset(void *task, f32 dt) {
 /**
  * @note Address: 0x80089D24
  * @note Size: 0x160
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 18 (rawdiff)
+ * @note Match: 100%
  *
  * Another member of the InitOutwardScatterPreset / InitInwardScatterPreset family of scatter effect
  * presets: fixed values (+0x4 to +0xC), a random spin (+0x60 to +0x6C), a
@@ -234,7 +234,7 @@ void InitInwardHalfScatterPreset(void **owner, TaskParticle *record) {
 /**
  * @note Address: 0x80089CF4
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Byte-identical duplicate of ConfigureOutwardScatterEffect - see
  * its own comment for the full field-shape writeup.
@@ -257,7 +257,7 @@ void ConfigureInwardHalfScatterEffect(void *a) {
 /**
  * @note Address: 0x800899C8
  * @note Size: 0x32C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 22 (rawdiff)
+ * @note Match: 100%
  *
  * The tick of the effect task whose particles InitInwardHalfScatterPreset sets up.
  */
@@ -268,7 +268,7 @@ s32 TickInwardHalfScatterPreset(void *task, f32 dt) {
 /**
  * @note Address: 0x80089870
  * @note Size: 0x158
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 18 (rawdiff)
+ * @note Match: 100%
  *
  * Sibling of InitScatterPreset: fills an effect preset record with fixed
  * values (+0x4 to +0xC), a random spin (+0x60 to +0x6C) and a random
@@ -310,7 +310,7 @@ void InitOutwardScatterPreset(void **owner, TaskParticle *record) {
 /**
  * @note Address: 0x80089840
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Preset-init, same shape as ConfigureScatterEffect32: id=0xd (+0xc),
  * +0x48=512.0f. The 3 float temps `t2, t1, t0` must
@@ -335,7 +335,7 @@ void ConfigureOutwardScatterEffect(void *a) {
 /**
  * @note Address: 0x8008951C
  * @note Size: 0x324
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 22 (rawdiff)
+ * @note Match: 100%
  *
  * The tick of the effect task whose particles InitOutwardScatterPreset sets up.
  */
@@ -346,7 +346,7 @@ s32 TickOutwardScatterPreset(void *task, f32 dt) {
 /**
  * @note Address: 0x800893C0
  * @note Size: 0x15C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 17 (rawdiff)
+ * @note Match: 100%
  *
  * Sibling of InitOutwardScatterPreset: fills an effect preset record with fixed values
  * (+0x4 to +0xC), a random spin (+0x60 to +0x6C) and a random scatter that
@@ -357,9 +357,6 @@ s32 TickOutwardScatterPreset(void *task, f32 dt) {
  * common subexpression elimination.
  */
 #pragma opt_common_subs off
-/**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 17 (rawdiff)
- */
 void InitInwardScatterPreset(void **owner, TaskParticle *record) {
     f32 cosine;
     f32 sine;
@@ -395,7 +392,7 @@ void InitInwardScatterPreset(void **owner, TaskParticle *record) {
 /**
  * @note Address: 0x80089390
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Preset-init, same shape as ConfigureScatterEffect32: id=0xd (+0xc),
  * +0x34=0x12c, +0x48=0.0f (reusing the same shared zero
@@ -421,14 +418,11 @@ void ConfigureInwardScatterEffect(void *a) {
 /**
  * @note Address: 0x80089068
  * @note Size: 0x328
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 21 (rawdiff)
+ * @note Match: 100%
  *
  * The tick of the effect task whose particles InitInwardScatterPreset sets up.
  */
 #pragma opt_common_subs off
-/**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 21 (rawdiff)
- */
 s32 TickInwardScatterPreset(void *task, f32 dt) {
     return TickPresetEmitter(task, dt, InitInwardScatterPreset);
 }
@@ -438,7 +432,7 @@ s32 TickInwardScatterPreset(void *task, f32 dt) {
 /**
  * @note Address: 0x80088F08
  * @note Size: 0x160
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 15 (rawdiff)
+ * @note Match: 100%
  *
  * Fills an effect preset record with a random size (+0x4, +0x8), an
  * identity-like block of constants (+0x40 to +0x5C), a random spin (+0x60
@@ -502,7 +496,7 @@ void InitPlayerChasePreset(void **owner, TaskParticle *record) {
 /**
  * @note Address: 0x80088ED8
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Preset-init, same shape as ConfigureScatterEffect32: id=0xe (+0xc),
  * +0x34=0x82, +0x48=0.0f (reusing the same shared zero
@@ -528,7 +522,7 @@ void ConfigurePlayerChaseEffect(void *a) {
 /**
  * @note Address: 0x80088C90
  * @note Size: 0x248
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * The tick of the effect task whose particles InitPlayerChasePreset sets up. It puts
  * the emitter's node on the level's player first.
@@ -541,7 +535,7 @@ s32 TickPlayerChasePreset(void *task, f32 dt) {
 /**
  * @note Address: 0x80088B64
  * @note Size: 0x12C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
+ * @note Match: 100%
  *
  * Fills an effect preset record with fixed values (+0x4 to +0xC), a random
  * spin (+0x60 to +0x6C) and a random scatter: a direction at a random angle
@@ -582,7 +576,7 @@ void InitScatterPresetCopy(void **owner, TaskParticle *record) {
 /**
  * @note Address: 0x80088B34
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Byte-identical duplicate of ConfigureScatterEffect128 - see
  * its own comment for the full field-shape writeup.
@@ -605,7 +599,7 @@ void ConfigureScatterEffect128Copy(void *a) {
 /**
  * @note Address: 0x80088B04
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Byte-identical duplicate of ConfigureScatterEffect32 - see
  * its own comment for the full field-shape writeup.
@@ -628,7 +622,7 @@ void ConfigureScatterEffect32Copy(void *a) {
 /**
  * @note Address: 0x8008880C
  * @note Size: 0x2F8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 17 (rawdiff)
+ * @note Match: 100%
  *
  * The tick of the effect task whose particles InitScatterPresetCopy sets up.
  */
@@ -639,7 +633,7 @@ s32 TickScatterPresetCopy(void *task, f32 dt) {
 /**
  * @note Address: 0x800886E0
  * @note Size: 0x12C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
+ * @note Match: 100%
  *
  * Fills an effect preset record with fixed values (+0x4 to +0xC), a random
  * spin (+0x60 to +0x6C) and a random scatter: a direction at a random angle
@@ -679,7 +673,7 @@ void InitScatterPreset(void **owner, TaskParticle *record) {
 /**
  * @note Address: 0x800886B0
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Preset-init, same shape as ConfigureScatterEffect32 above: id=0xd (+0xc),
  * +0x48=128.0f.
@@ -702,7 +696,7 @@ void ConfigureScatterEffect128(void *a) {
 /**
  * @note Address: 0x80088680
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Preset-init: sets +0xa=0, +0xc=0x11 (both u16), +0x34=0 (s32), +0x3c/+0x40
  * to shared constants 1.0f/0.0f, and +0x48 to
@@ -728,7 +722,7 @@ void ConfigureScatterEffect32(void *a) {
 /**
  * @note Address: 0x80088388
  * @note Size: 0x2F8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 17 (rawdiff)
+ * @note Match: 100%
  *
  * The tick of the effect task whose particles InitScatterPreset sets up.
  */

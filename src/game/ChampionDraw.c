@@ -1162,7 +1162,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
 /**
  * @note Address: 0x80010238
  * @note Size: 0x2B0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
  *
  * Loads the in-level texture sets for `level`. The game texture catalog is a
  * table of offsets (words i and i + 1 bound image i). For a variant above 0
@@ -1253,7 +1253,7 @@ void FreeLevelTextureSets(LevelData *level) {
 /**
  * @note Address: 0x8001013C
  * @note Size: 0xA8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Starts charging: the power bounces up from 0 at a fill rate that falls as
  * the sweep's speed passes its maxSpeed (the ratio is kept), with the HUD
@@ -1288,7 +1288,7 @@ void LockShotMeterPower(ShotMeter *meter) {
 /**
  * @note Address: 0x8000FF20
  * @note Size: 0x210
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 14 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
  *
  * Steps the shot meter by `dt`: while charging, bounces the power between
  * 0 and 1 at fillRate (wavering with Jump-Pump (item 4) active or flags bit 21, slower
@@ -1380,7 +1380,7 @@ void SlideShotHud(ShotMeter *meter, s32 show) {
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 95.02% (fuzzy) 438 (objcmp) 438 (rawdiff)
+ * @note Match: 95.02% (fuzzy) 376 (objcmp) 376 (rawdiff)
  *
  * The Champion HUD, drawn every frame by the level states. Outside level
  * phases 8 and 10 it draws:
@@ -1765,7 +1765,7 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
 /**
  * @note Address: 0x8000DB20
  * @note Size: 0x66C
- * @note Match: 94.83% (fuzzy) 124 (objcmp) 124 (rawdiff)
+ * @note Match: 94.83% (fuzzy) 117 (objcmp) 117 (rawdiff)
  *
  * The champion overlay's draw for state 6, the start of a turn (the state
  * SetupLevelStateTurn enters): a banner with the active player's portrait,
@@ -1867,7 +1867,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
 /**
  * @note Address: 0x8000DA6C
  * @note Size: 0xB4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Every caller passes `b` (the level states a byte of their context, the
  * world hub -1), but it is never read.
@@ -1899,7 +1899,7 @@ void DrawIndexedLevelBox(u32 a, s32 b) {
 /**
  * @note Address: 0x8000D988
  * @note Size: 0xE4
- * @note Match: 92.54% (fuzzy) 15 (objcmp) 15 (rawdiff)
+ * @note Match: 92.54% (fuzzy) 12 (objcmp) 12 (rawdiff)
  *
  * Real params are `s32 a, s32 b` (not `u8 a, s8 b`): retail's `b < 0`
  * check reads the raw incoming register with no `extsb`, and its
@@ -1942,7 +1942,7 @@ void DrawFormattedLevelMessage(s32 a, s32 b) {
 /**
  * @note Address: 0x8000D4C4
  * @note Size: 0x4C4
- * @note Match: 95.97% (fuzzy) 80 (objcmp) 80 (rawdiff)
+ * @note Match: 95.97% (fuzzy) 55 (objcmp) 55 (rawdiff)
  *
  * Draws three rings, a third of a cycle (`time` over three seconds) apart,
  * each growing and fading as DrawColorRing says, on the left of the screen at

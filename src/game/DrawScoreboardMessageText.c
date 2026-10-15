@@ -65,7 +65,7 @@ TexturedRect g_scoreboardRowRects[5] = {
 /**
  * @note Address: 0x800BF94C
  * @note Size: 0x2C8
- * @note Match: 98.09% (fuzzy) 48 (objcmp) 48 (rawdiff)
+ * @note Match: 98.09% (fuzzy) 46 (objcmp) 46 (rawdiff)
  *
  * The help popup's pad handler (its callback's op 2), in place of
  * UpdatePadTriggerPopupRecord's own handling. Wraps `elapsed` into
@@ -180,7 +180,7 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
 /**
  * @note Address: 0x800BF0FC
  * @note Size: 0x850
- * @note Match: 98.62% (fuzzy) 109 (objcmp) 109 (rawdiff)
+ * @note Match: 98.62% (fuzzy) 86 (objcmp) 86 (rawdiff)
  *
  * The help popup's draw function (its callback's op 3, `arg1` being the
  * popup's texture). Draws the frame for `arg0->style` and each item's

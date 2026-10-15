@@ -54,7 +54,7 @@
  *      uninitialized for a leading entry of that kind too).
  *    then draws the node via DrawActorMarkerGeometry(vertexArray, node,
  *    scale).
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
     f32 scale;
@@ -128,7 +128,7 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
 /**
  * @note Address: 0x800ADB64
  * @note Size: 0x460
- * @note Match: 99.59% (fuzzy) 28 (objcmp) 28 (rawdiff)
+ * @note Match: 99.59% (fuzzy) 21 (objcmp) 21 (rawdiff)
  *
  * Draws `node`'s ground marker: the octree mesh faces within `scale` of
  * the node, clipped and textured as a decal. Does nothing without a scene

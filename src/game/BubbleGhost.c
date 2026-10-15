@@ -73,7 +73,7 @@ s16 kBubbleGhostPointTable[2][4] = {
 /**
  * @note Address: 0x80060BEC
  * @note Size: 0x1FC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Sets up `actor` with extra data code 0x20 as a pairing with `partner`:
  * a child actor, the actor's position as its home, the partner and the
@@ -164,7 +164,7 @@ void SetBubbleGhostTimes(f32 x, f32 y, f32 z) {
 /**
  * @note Address: 0x80060B64
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Initializes `a->0x74`'s own +0x2c/+0x2e u16 fields to `c`/`d` and +0x34 to
  * `x`. Computes +0x30 as `y`, unless `y - x` is below a threshold
@@ -202,7 +202,7 @@ void SetBubbleGhostLaunch(void *a, s32 c, s32 d, f32 x, f32 y) {
 /**
  * @note Address: 0x80060908
  * @note Size: 0x25C
- * @note Match: 99.80% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 99.80% (fuzzy) 5 (objcmp) 5 (rawdiff)
  *
  * Tick of a gadget paired with a partner (see InitBubbleGhost). Its timer
  * (extra data +0x20) counts up, and by its state byte (+0x26) it moves on
@@ -268,7 +268,7 @@ s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *e
 /**
  * @note Address: 0x80060490
  * @note Size: 0x478
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
+ * @note Match: 100%
  *
  * State 5 of a code 0x20 gadget: the carried player is turned round the gadget
  * about `spinAxis` (a growing angle, `liftY` above it) while the timer runs.
@@ -384,7 +384,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
 /**
  * @note Address: 0x800603FC
  * @note Size: 0x94
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * NonMatching: bge-vs-blt redundant branch condition MWCC quirk
  * (1/37-instruction residual, same class as UpdateHubFollower), accepted
@@ -437,7 +437,7 @@ s32 OnBubbleGhostPartnerEffectFaded(MotionFade *fade) {
 /**
  * @note Address: 0x8005FCD8
  * @note Size: 0x6D0
- * @note Match: 98.65% (fuzzy) 101 (objcmp) 101 (rawdiff)
+ * @note Match: 98.65% (fuzzy) 89 (objcmp) 89 (rawdiff)
  *
  * Tick of a Bubble Ghost (actor code 0x20, Bottle Cap #32), one of a pair (InitBubbleGhost): it turns to
  * face the camera on the ground plane, then runs its state (extra data +0x26).

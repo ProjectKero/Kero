@@ -26,7 +26,7 @@
 /**
  * @note Address: 0x8013935C
  * @note Size: 0x364
- * @note Match: 96.06% (fuzzy) 36 (objcmp) 36 (rawdiff)
+ * @note Match: 96.06% (fuzzy) 24 (objcmp) 24 (rawdiff)
  *
  * Writes `track`'s value at `frame` to `out`: a lerp between the keys
  * either side of `frame`, holding the first and last keys outside their
@@ -176,7 +176,7 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
  *
  * NonMatching: like EvaluateVecTrack, retail starts the key search with
  * the index and the two key pointers copied from one zero register.
- * @note Match: 96.62% (fuzzy) 45 (objcmp) 45 (rawdiff)
+ * @note Match: 96.62% (fuzzy) 30 (objcmp) 30 (rawdiff)
  */
 void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
     AlignedQuaternion from;
@@ -435,7 +435,7 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
 /**
  * @note Address: 0x80138024
  * @note Size: 0xB0C
- * @note Match: 96.34% (fuzzy) 573 (objcmp) 573 (rawdiff)
+ * @note Match: 96.34% (fuzzy) 571 (objcmp) 571 (rawdiff)
  *
  * A struct-repacking allocator: given a source array `arg2` of `arg0`
  * elements, allocates (via Z_Malloc) and fills a NEW array whose

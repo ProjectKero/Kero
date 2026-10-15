@@ -54,7 +54,7 @@ s16 g_quadParticleCellUvs[32][2] = {
 /**
  * @note Address: 0x80039BAC
  * @note Size: 0x124
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Steps every particle whose age is not negative: adds `dt` to its age and,
  * once that has reached its lifetime, retires it (age -1); otherwise
@@ -91,7 +91,7 @@ s32 UpdateEmitterParticles(ParticleEmitter *emitter, f32 dt) {
 /**
  * @note Address: 0x80039784
  * @note Size: 0x430
- * @note Match: 99.21% (fuzzy) 37 (objcmp) 37 (rawdiff)
+ * @note Match: 99.21% (fuzzy) 7 (objcmp) 7 (rawdiff)
  *
  * The emitter callback of a delayed emitter: counts `delay` down by `dt` and,
  * while it is still above zero, does nothing. After that it steps its live
@@ -251,7 +251,7 @@ s32 SetMessageBlendState(void *ctx) {
 /**
  * @note Address: 0x800391DC
  * @note Size: 0x39C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Draw callback of a ParticleTask whose particles are camera-facing quads in
  * their own color, `size` either side of the particle's position (turned by
@@ -365,7 +365,7 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x80038DF8
  * @note Size: 0x3E4
- * @note Match: 98.86% (fuzzy) 104 (objcmp) 104 (rawdiff)
+ * @note Match: 98.86% (fuzzy) 98 (objcmp) 98 (rawdiff)
  *
  * Steps every live particle of a QuadParticleTask by `dt` seconds (AllocTask
  * is given it as userData, and the emitter calls it first). A particle ages
@@ -517,7 +517,7 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
 /**
  * @note Address: 0x80038910
  * @note Size: 0x4E8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 26 (rawdiff)
+ * @note Match: 100%
  *
  * The emitter tick of a QuadParticleTask: steps the particles
  * (StepQuadParticles), then starts the ones owed this frame (emitRate and the
@@ -623,7 +623,7 @@ s32 UpdateQuadParticleEmitter(void *arg0, f32 dt) {
 /**
  * @note Address: 0x8003851C
  * @note Size: 0x3F4
- * @note Match: 99.78% (fuzzy) 14 (objcmp) 14 (rawdiff)
+ * @note Match: 99.78% (fuzzy) 11 (objcmp) 11 (rawdiff)
  *
  * Draw callback of a QuadParticleTask: every live particle is a quad facing
  * the camera, `size` either side of its position (turned by `angle` when that

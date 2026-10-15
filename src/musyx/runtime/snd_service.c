@@ -97,11 +97,17 @@ s16 sndSintab[1024] = {
 
 u32 last_rnd = 1;
 
+/**
+ * @note Match: 100%
+ */
 u16 sndRand(void) {
   last_rnd *= 2822053219;
   return last_rnd >> 6;
 }
 
+/**
+ * @note Match: 100%
+ */
 s16 sndSin(u16 angle) {
   angle &= 0xFFF;
   if (angle < 1024) {
@@ -264,12 +270,21 @@ float sndCos(float x) { return cos(x); }
 #endif // MUSY_TARGET == MUSY_TARGET_PC
 #endif // MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
 
+/**
+ * @note Match: 100%
+ */
 void sndConvertMs(u32* time) { *time = *time * 256; }
 
+/**
+ * @note Match: 100%
+ */
 void sndConvertTicks(u32* out, SYNTH_VOICE* svoice) {
   *out = (((*out << 16) / synthGetTicksPerSecond(svoice)) * 1000) / 32;
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 sndConvert2Ms(u32 time) { return time / 256; }
 
 #ifdef __cplusplus

@@ -18,6 +18,9 @@ do { \
 } while (0)
 #endif
 
+/**
+ * @note Match: 100%
+ */
 void GXSetTevIndirect(GXTevStageID tev_stage, GXIndTexStageID ind_stage, GXIndTexFormat format, GXIndTexBiasSel bias_sel, GXIndTexMtxID matrix_sel, GXIndTexWrap wrap_s, GXIndTexWrap wrap_t, GXBool add_prev, GXBool utc_lod, GXIndTexAlphaSel alpha_sel) {
     u32 reg;
 
@@ -37,6 +40,9 @@ void GXSetTevIndirect(GXTevStageID tev_stage, GXIndTexStageID ind_stage, GXIndTe
     __GXData->bpSentNot = 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 void GXSetIndTexMtx(GXIndTexMtxID mtx_id, const f32 offset[2][3], s8 scale_exp) {
     s32 mtx[6];
     u32 reg;
@@ -96,6 +102,9 @@ void GXSetIndTexMtx(GXIndTexMtxID mtx_id, const f32 offset[2][3], s8 scale_exp) 
     __GXData->bpSentNot = 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 void GXSetIndTexCoordScale(GXIndTexStageID ind_state, GXIndTexScale scale_s, GXIndTexScale scale_t) {
     CHECK_GXBEGIN(249, "GXSetIndTexScale");
 
@@ -131,6 +140,9 @@ void GXSetIndTexCoordScale(GXIndTexStageID ind_state, GXIndTexScale scale_s, GXI
     __GXData->bpSentNot = 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 void GXSetIndTexOrder(GXIndTexStageID ind_stage, GXTexCoordID tex_coord, GXTexMapID tex_map) {
     CHECK_GXBEGIN(302, "GXSetIndTexOrder");
 
@@ -171,6 +183,9 @@ void GXSetIndTexOrder(GXIndTexStageID ind_stage, GXTexCoordID tex_coord, GXTexMa
     __GXData->bpSentNot = 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 void GXSetNumIndStages(u8 nIndStages) {
     CHECK_GXBEGIN(353, "GXSetNumIndStages");
     ASSERTMSGLINE(355, nIndStages <= 4, "GXSetNumIndStages: Exceeds max. number of indirect texture stages");
@@ -178,6 +193,9 @@ void GXSetNumIndStages(u8 nIndStages) {
     __GXData->dirtyState |= 6;
 }
 
+/**
+ * @note Match: 100%
+ */
 void GXSetTevDirect(GXTevStageID tev_stage) {
     CHECK_GXBEGIN(373, "GXSetTevDirect");
     GXSetTevIndirect(tev_stage, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_NONE, GX_ITM_OFF, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE, GX_FALSE, GX_ITBA_OFF);
@@ -295,6 +313,9 @@ void GXSetTevIndRepeat(GXTevStageID tev_stage) {
     GXSetTevIndirect(tev_stage, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_NONE, GX_ITM_OFF, GX_ITW_0, GX_ITW_0, GX_TRUE, GX_FALSE, GX_ITBA_OFF);
 }
 
+/**
+ * @note Match: 100%
+ */
 void __GXUpdateBPMask(void) {}
 
 void __GXSetIndirectMask(u32 mask) {
@@ -304,6 +325,9 @@ void __GXSetIndirectMask(u32 mask) {
     __GXData->bpSentNot = 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 void __GXFlushTextureState(void) {
     GX_WRITE_SOME_REG5(GX_LOAD_BP_REG, __GXData->bpMask);
     __GXData->bpSentNot = 0;

@@ -242,6 +242,9 @@ lbl_8037149C:
 #endif // clang-format on
 }
 
+/**
+ * @note Match: 100%
+ */
 u8 TRKTargetCPUMinorType(void)
 {
 	return 0x54;

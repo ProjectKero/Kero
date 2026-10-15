@@ -20,6 +20,9 @@ void TRKIdle()
 	}
 }
 
+/**
+ * @note Match: 100%
+ */
 void TRKNubMainLoop(void)
 {
 	TRKEvent event;

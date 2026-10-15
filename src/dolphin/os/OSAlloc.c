@@ -321,6 +321,9 @@ void* OSAllocFixed(void* rstart, void* rend) {
     return (void*)*(u32*)rstart;
 }
 
+/**
+ * @note Match: 100%
+ */
 void OSFreeToHeap(int heap, void* ptr) {
     HeapDesc* hd;
     Cell* cell;
@@ -343,6 +346,9 @@ void OSFreeToHeap(int heap, void* ptr) {
     hd->free = DLInsert(hd->free, cell);
 }
 
+/**
+ * @note Match: 100%
+ */
 int OSSetCurrentHeap(int heap) {
     int prev;
 
@@ -383,6 +389,9 @@ void* OSInitAlloc(void* arenaStart, void* arenaEnd, int maxHeaps) {
     return arenaStart;
 }
 
+/**
+ * @note Match: 100%
+ */
 int OSCreateHeap(void* start, void* end) {
     int heap;
     HeapDesc* hd;

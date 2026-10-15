@@ -235,9 +235,6 @@ static inline void PlaceFloatUvRect(FloatUvRect *dst, FloatUvRect *src, f32 x, f
  */
 /* Retail calls this out of line. */
 #pragma dont_inline on
-/**
- * @note Match: 97.97% (fuzzy) 10 (objcmp) 10 (rawdiff)
- */
 void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
     s32 i;
     s32 size;
@@ -262,7 +259,7 @@ void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
 /**
  * @note Address: 0x8009D864
  * @note Size: 0x220
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].init`
  * (include/game/GameState.h) - the real "PLAY WHICH GAME?"/"Delete a saved
@@ -400,7 +397,7 @@ void ExitSaveSlotSelectState(void) {
 /**
  * @note Address: 0x8009D3E4
  * @note Size: 0x368
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
+ * @note Match: 100%
  *
  * Per-frame update of the save slot select state. Advances `pulsePhase` by
  * the elapsed time (wrapping at 12*pi), then runs one step per elapsed
@@ -696,7 +693,7 @@ s32 ProbeSaveSlotSelectCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapse
 /**
  * @note Address: 0x8009CEDC
  * @note Size: 0x188
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Phases 2 and 3 of the save slot picker (g_saveSlotSelectPhaseHandlers): fades to black,
  * unmounts the Memory Card (or just stops the card worker thread if none is
@@ -847,7 +844,7 @@ s32 SaveSlotPhaseScanCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
  * save file in phase 7, and card errors go to phases 9, 7 or 0.
  *
  * NonMatching: register numbering only.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  */
 s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 i;
@@ -1134,7 +1131,7 @@ void ShowSaveScreenMessage(SaveSlotSelectState *state, s32 code) {
  * default) while watching the card - no card sets message 1 and, like a
  * wrong device, returns phase 0. Once answered: no goes to phase 13, yes
  * to phase 15 with any of flags 0x1F0000 set, else phase 2.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 answer;
@@ -1186,7 +1183,7 @@ s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  *
  * Save slot select phase 15: asks (message 9) whether to go on; yes goes
  * to phase 2, no - or a card that changed - to phase 0.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 popupAnswer;
@@ -1259,7 +1256,7 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt
  * Save slot select phase 9: asks (message 2) whether to format the card;
  * yes formats it (message 8) and returns phase 0, or phase 10 with
  * message 14 on failure; no goes to phase 7 with flag 0x20000.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 popupAnswer;
@@ -1357,7 +1354,7 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
 /**
  * @note Address: 0x8009B8C4
  * @note Size: 0x3BC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Save slot select phase 8: asks whether to delete the card's
  * "RibbitKing" save file. Step 0 finds the file (phase 0 if it's gone),
@@ -1483,7 +1480,7 @@ s32 SaveSlotPhaseWaitForButton(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
  * Save slot select phase 12: asks (message 12) whether to erase the slot
  * under the cursor; yes clears its used bit and KD magic and goes to
  * phase 13 to write the file, no (or a missing card) to phase 0.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 popupAnswer;
@@ -1631,7 +1628,7 @@ s32 SaveSlotPhaseHold17(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8009AFFC
  * @note Size: 0x510
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 15 (rawdiff)
+ * @note Match: 100%
  *
  * Draws one save slot: the shared slot backdrop and `plate`, both placed
  * relative to `frame`, and `frame` itself. The selected slot draws at full
@@ -1723,7 +1720,7 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
 /**
  * @note Address: 0x8009AA44
  * @note Size: 0x5B8
- * @note Match: 99.34% (fuzzy) 46 (objcmp) 46 (rawdiff)
+ * @note Match: 99.34% (fuzzy) 42 (objcmp) 42 (rawdiff)
  *
  * Draws the save slot select screen: a vertical gradient over the whole
  * screen, the scrolling tiled background, the four slots
@@ -1935,7 +1932,7 @@ void BindTextRenderState(void) {
  *
  * The floats come first, as for DrawText: retail's callers evaluate them
  * before the other arguments (the registers are the same in either order).
- * @note Match: 97.20% (fuzzy) 63 (objcmp) 63 (rawdiff)
+ * @note Match: 97.20% (fuzzy) 53 (objcmp) 53 (rawdiff)
  */
 void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *text, s32 colorArg) {
     union {
@@ -2003,7 +2000,7 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
 /**
  * @note Address: 0x8009A1F4
  * @note Size: 0x3A8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 11 (rawdiff)
+ * @note Match: 100%
  *
  * Draws one line of `text` centered horizontally on `centerX`, with its top
  * edge at `y`: lays it out with LayoutTextLine, then emits one textured,
@@ -2149,7 +2146,7 @@ s32 MemoryCardConfirmPopupCallback(PadTriggerPopupRecord *record, s32 op, s32 ar
 /**
  * @note Address: 0x80099F2C
  * @note Size: 0x100
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Opens the Memory Card Manager's two-item confirmation popup (g_confirmPrompts's
  * line pair for the current language) at (`x`, `y`), with item `selected`

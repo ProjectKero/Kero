@@ -128,7 +128,7 @@ static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *e
 /**
  * @note Address: 0x80057210
  * @note Size: 0x110
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Makes an electric ball of `owner` (code 0x18, draw kind 5) and its shell
  * `other`, both hidden until it runs. Its
@@ -211,7 +211,7 @@ void LinkRenderSlot(void *ctx, void *link, f32 scale) {
 /**
  * @note Address: 0x80056FC4
  * @note Size: 0x18C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
+ * @note Match: 100%
  *
  * Per-frame update of an electric ball (code 0x18), the crackling ball
  * around the frog; it runs in state 1. Counts its timer up by the frame time;
@@ -224,9 +224,6 @@ void LinkRenderSlot(void *ctx, void *link, f32 scale) {
  * subexpression elimination.
  */
 #pragma opt_common_subs off
-/**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
- */
 void TickElectricBall(Scene *scene, Actor *actor) {
     ElectricBallExtraData *extra = (ElectricBallExtraData *) actor->extraData;
     Actor *player;
@@ -268,7 +265,7 @@ void TickElectricBall(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x800566CC
  * @note Size: 0x8F8
- * @note Match: 96.50% (fuzzy) 177 (objcmp) 177 (rawdiff)
+ * @note Match: 96.50% (fuzzy) 156 (objcmp) 156 (rawdiff)
  *
  * Draws a shape primitive that has no vertex colors (kind 6 of the node-item
  * draw table), its triangles and then its quads, with a shimmering alpha: each
@@ -347,7 +344,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
 /**
  * @note Address: 0x800561B0
  * @note Size: 0x51C
- * @note Match: 98.36% (fuzzy) 69 (objcmp) 69 (rawdiff)
+ * @note Match: 98.36% (fuzzy) 41 (objcmp) 41 (rawdiff)
  *
  * Draws a shape primitive that has no vertex colors and one set of separate
  * texture coordinates (DrawShapePrimitive's SHAPE_PRIMITIVE_SEPARATE_UVS path),

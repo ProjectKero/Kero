@@ -107,7 +107,7 @@ s32 GetMeteorCraterMeteor(Actor *actor) {
 /**
  * @note Address: 0x800785E4
  * @note Size: 0x28
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * `ctx` is a real `Actor *`: its sole caller (game/
  * KeroNatives_8002D488.c's `OpClassifySlotHeight`,
@@ -269,7 +269,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80077F6C
  * @note Size: 0x1A8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Sets up `actor` as a type 0x33 actor drawn by PreDrawExplosion (its callback):
  * allocates its extra data if it has none, flags it (0x10040000 set,
@@ -352,7 +352,7 @@ static inline f32 *ExplosionVArr(ExplosionExtraData *e) {
 /**
  * @note Address: 0x80077B4C
  * @note Size: 0x370
- * @note Match: 99.66% (fuzzy) 29 (objcmp) 29 (rawdiff)
+ * @note Match: 99.66% (fuzzy) 9 (objcmp) 9 (rawdiff)
  *
  * Tick callback of a code 0x33 actor, an effect that swells, holds and fades
  * (the actor and its `linked` node). The state byte picks the stage. In 0 the
@@ -471,7 +471,7 @@ void TickExplosion(Scene *scene, Actor *actor) {
  * with it (after resetting the list). Always returns 1.
  *
  * NonMatching only in the 255.0f, which sits in the shared .sdata2 pool.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 BOOL ApplyOwnerAlphaToDrawList(Actor *node, void *item) {
     Actor *owner = ((MeteorSmokeExtraData *) node->extraData)->owner;
@@ -488,7 +488,7 @@ BOOL ApplyOwnerAlphaToDrawList(Actor *node, void *item) {
 /**
  * @note Address: 0x800779CC
  * @note Size: 0xF4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * A pre-draw callback of the node draw functions: takes the node's matrix at
  * extraData+0x60 as channel 6's, turns on texture coordinate generation,
@@ -523,7 +523,7 @@ BOOL PreDrawExplosion(Actor *node, void *item) {
 /**
  * @note Address: 0x80077818
  * @note Size: 0x1B4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Draw callback of a type 0x33 actor (see InitExplosion): draws the node with
  * its own matrix, depth writes off, then, if it has a linked node, gives

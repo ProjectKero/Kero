@@ -45,6 +45,9 @@ import sys
 CLAIM_RE = re.compile(
     r'@note Match: ?([^\n]*)'
     r'.*?\*/\s*\n'
+    # A doc comment can be separated from its function by preprocessor
+    # lines (`#pragma opt_common_subs off`) and one-line comments.
+    r'(?:[ \t]*(?:#[^\n]*|/\*[^\n]*\*/)?[ \t]*\n)*'
     r'(?:static\s+)?(?:inline\s+)?[A-Za-z_][\w \*]*?\b(\w+)\s*\([^;]*?\)\s*\{',
     re.S,
 )
@@ -55,6 +58,9 @@ FN_DEF_RE = re.compile(
     r'[A-Z]\w*|[a-z]\w*)\s+(\w+)\s*\([^;]*\)\s*\{',
     re.MULTILINE
 )
+# `/* clang-format off */` and similar are not doc comments.
+CLANG_FORMAT_RE = re.compile(r'^/\*\s*clang-format (on|off)\s*\*/$')
+
 NON_FN = {'if', 'for', 'while', 'switch', 'return', 'sizeof', 'else', 'do',
           'struct', 'union', 'enum', 'typedef', 'goto', 'break', 'continue'}
 
@@ -249,16 +255,18 @@ def find_missing_match(path, measured_cache, fuzzy_map):
         j = line_no - 1
         while j >= 0:
             stripped = lines[j].strip()
+            if CLANG_FORMAT_RE.match(stripped):
+                j -= 1
+                continue
             if stripped.startswith(('*', '/*', '*/')):
                 has_comment = True
                 if '@note Match:' in lines[j]:
                     has_match = True
                 j -= 1
-            elif stripped == '':
-                if has_comment:
-                    j -= 1
-                else:
-                    break
+            elif stripped == '' or stripped.startswith('#'):
+                # Blank and preprocessor lines (`#pragma ...`) can sit
+                # between a doc comment and its function.
+                j -= 1
             else:
                 break
 
@@ -290,19 +298,21 @@ def apply_additions(path, additions):
     # Apply back-to-front so line numbers stay valid
     for fn, new_str, line_no, has_comment in sorted(additions, key=lambda x: -x[2]):
         if has_comment:
-            # Find the */ line (end of comment block) and insert before it
+            # Find the end of the comment block and add the line before it.
             j = line_no - 1
             while j >= 0:
                 stripped = lines[j].strip()
+                if CLANG_FORMAT_RE.match(stripped) or stripped == '' or stripped.startswith('#'):
+                    j -= 1
+                    continue
                 if stripped == '*/':
                     lines.insert(j, f' * @note Match: {new_str}')
-                    break
-                if stripped.startswith(('*', '/*')):
-                    j -= 1
-                elif stripped == '':
-                    j -= 1
-                else:
-                    break
+                elif stripped.endswith('*/'):
+                    # The comment closes on a line with text: end that line
+                    # without the terminator and close after the new line.
+                    lines[j] = lines[j].rstrip()[:-2].rstrip()
+                    lines[j + 1:j + 1] = [f' * @note Match: {new_str}', ' */']
+                break
         else:
             # No comment block: insert a new one before the function def
             lines.insert(line_no, f'/**\n * @note Match: {new_str}\n */')

@@ -62,7 +62,7 @@ static inline void FireUfoEvent(Actor *actor, s32 index) {
 /**
  * @note Address: 0x800798E0
  * @note Size: 0x1C4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Builds a UFO: `dome` gets code 0x28, `saucer` code 0x2C pointing back at
  * the dome, and `model` is its animated creature. The
@@ -148,7 +148,7 @@ void ReleaseUfoPlayer(Actor *actor) {
 /**
  * @note Address: 0x800794F0
  * @note Size: 0x3CC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 26 (rawdiff)
+ * @note Match: 100%
  *
  * Poses code 0x28's two swing nodes about `pos`. Most states shake the first
  * node by noise and tilt it from the same noise; state 5 swings it by a
@@ -235,7 +235,7 @@ void PoseUfoSwing(Actor *actor, UfoExtraData *extra, Vec *pos, Scene *scene) {
 /**
  * @note Address: 0x80078E10
  * @note Size: 0x6E0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 25 (rawdiff)
+ * @note Match: 100%
  *
  * Per-frame update of the UFO (code 0x28). In state 0 it waits until the
  * player is walking within two units of `home`, then takes hold of it
@@ -544,7 +544,7 @@ void SetUfoFrontEffect(Actor *actor, s32 value) {
 /**
  * @note Address: 0x800788B4
  * @note Size: 0x38C
- * @note Match: 94.60% (fuzzy) 108 (objcmp) 108 (rawdiff)
+ * @note Match: 94.60% (fuzzy) 98 (objcmp) 98 (rawdiff)
  *
  * Tick callback of a code 0x3D actor, a coloured glow round the child (+0x30)
  * of the actor it follows. It is drawn at a fixed scale (1.5 by 1.0 by 1.5, the
@@ -656,7 +656,7 @@ BOOL RefreshDrawItemListField0x18(Actor *a, void *item) {
 /**
  * @note Address: 0x800786C8
  * @note Size: 0x16C
- * @note Match: 97.66% (fuzzy) 7 (objcmp) 7 (rawdiff)
+ * @note Match: 97.66% (fuzzy) 4 (objcmp) 4 (rawdiff)
  *
  * Draw callback of a node whose extra data holds two spin angles (+0x1C,
  * +0x20) and a draw counter (+0x25, cleared here). Sets the node's scale and

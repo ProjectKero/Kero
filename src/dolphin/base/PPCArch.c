@@ -193,6 +193,9 @@ asm void PPCMtsia(register u32 newSia) {
     blr
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 PPCMffpscr() {
     union FpscrUnion m;
 
@@ -204,6 +207,9 @@ u32 PPCMffpscr() {
     return m.u.fpscr; 
 }
 
+/**
+ * @note Match: 100%
+ */
 void PPCMtfpscr(register u32 newFPSCR) {
     union FpscrUnion m;
 
@@ -275,6 +281,9 @@ void PPCEnableSpeculation(void) {
     PPCMthid0(PPCMfhid0() & ~HID0_SPD);
 }
 
+/**
+ * @note Match: 100%
+ */
 void PPCDisableSpeculation(void) {
     PPCMthid0(PPCMfhid0() | HID0_SPD);
 }

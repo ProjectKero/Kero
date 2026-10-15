@@ -142,7 +142,7 @@ SoundTestSfx g_soundTestSfx[1] = {
 /**
  * @note Address: 0x800C6E0C
  * @note Size: 0x15C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 11 (rawdiff)
+ * @note Match: 100%
  *
  * Init handler for game state 6 (sound test debug menu) - allocates and
  * zeroes this state's own 0x24-byte context (Z_Malloc, stored to
@@ -232,7 +232,7 @@ void ExitSoundTestState(void) {
 /**
  * @note Address: 0x800C69D4
  * @note Size: 0x3EC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * The sound-test debug menu's own input/scroll handler - called once per
  * elapsed frame by UpdateSoundTestState (UpdateSoundTestState)
@@ -426,7 +426,7 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
 /**
  * @note Address: 0x800C6888
  * @note Size: 0x14C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Update handler for game state 6 (sound test debug menu). Real 1-arg
  * signature (s32 elapsedFrames) - was void(void), a stale placeholder

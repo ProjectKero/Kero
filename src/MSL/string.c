@@ -93,6 +93,9 @@ char* strncpy(char* dst, const char* src, unsigned long n)
     return dst;
 }
 
+/**
+ * @note Match: 100%
+ */
 int strcmp(const char* str1, const char* str2)
 {
     register unsigned char* left = (unsigned char*) str1;
@@ -172,6 +175,9 @@ bytecopy:
     } while (1);
 }
 
+/**
+ * @note Match: 100%
+ */
 int strncmp(const char* str1, const char* str2, unsigned long n)
 {
     const unsigned char* p1 = (unsigned char*) str1 - 1;

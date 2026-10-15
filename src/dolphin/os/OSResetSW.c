@@ -9,6 +9,9 @@ static BOOL LastState;
 static OSTime HoldUp;
 static OSTime HoldDown;
 
+/**
+ * @note Match: 100%
+ */
 void __OSResetSWInterruptHandler(s16 exception, OSContext* context) {
     OSResetCallback callback;
 
@@ -47,6 +50,9 @@ OSResetCallback OSSetResetCallback(OSResetCallback callback) {
     return prevCallback;
 }
 
+/**
+ * @note Match: 100%
+ */
 BOOL OSGetResetButtonState(void) {
     BOOL enabled = OSDisableInterrupts();
     int state;

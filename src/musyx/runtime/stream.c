@@ -26,6 +26,9 @@ static u8 streamCallDelay = 0;
 static u8 streamCallCnt = 0;
 #endif
 
+/**
+ * @note Match: 100%
+ */
 void streamInit() {
   s32 i;
   streamCallCnt = 0;
@@ -47,6 +50,9 @@ static void SetHWMix(const STREAM_INFO* si) {
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 void streamHandle() {
   u32 i;              // r25
   u32 cpos;           // r30
@@ -282,6 +288,9 @@ void streamHandle() {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void streamCorrectLoops() {}
 
 void streamKill(u32 voice) {
@@ -524,6 +533,9 @@ static void SetupVolumeAndPan(STREAM_INFO* si, u8 vol, u8 pan, u8 span, u8 auxa,
 #endif
 
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(1, 5, 4)
+/**
+ * @note Match: 100%
+ */
 void streamOutputModeChanged() {
   u32 i;
 

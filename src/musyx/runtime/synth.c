@@ -41,6 +41,9 @@ u8 synthTrackVolume[64]; // size: 0x40
 
 static void synthAddJob(SYNTH_VOICE* svoice, SYNTH_JOBTYPE jobType, u32 deltaTime);
 
+/**
+ * @note Match: 100%
+ */
 void synthSetBpm(u32 bpm, u8 set, u8 section) {
   if (set == 0xFF) {
     set = 8;
@@ -48,6 +51,9 @@ void synthSetBpm(u32 bpm, u8 set, u8 section) {
   synthTicksPerSecond[set][section] = ((bpm << 3) * 1536) / 240;
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 synthGetTicksPerSecond(SYNTH_VOICE* svoice) {
   return synthTicksPerSecond[svoice->midiSet == 0xFF ? 8 : svoice->midiSet][svoice->section];
 }
@@ -72,6 +78,9 @@ static u32 apply_portamento(SYNTH_VOICE* svoice, u32 ccents, u32 deltaTime) {
   return ccents;
 }
 
+/**
+ * @note Match: 100%
+ */
 void synthInitPortamento(SYNTH_VOICE* svoice) {
   if (svoice->cFlags & 0x20000) {
     return;
@@ -90,6 +99,9 @@ void synthInitPortamento(SYNTH_VOICE* svoice) {
   svoice->portCurPitch = svoice->lastNote << 16;
 }
 
+/**
+ * @note Match: 100%
+ */
 static u32 do_voice_portamento(u8 key, u8 midi, u8 midiSet, u32 isMaster, u32* rejected) {
   u32 i;                      // r30
   u32 vid;                    // r29
@@ -169,6 +181,9 @@ static u32 StartKeymap(u16 keymapID, s16 prio, u8 maxVoices,
                        u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet, u8 section, u16 step,
                        u16 trackid, u32 vidFlag, u8 vGroup, u8 studio, u32 itd);
 
+/**
+ * @note Match: 100%
+ */
 static u32 StartLayer(u16 layerID, s16 prio, u8 maxVoices,
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
                       u32 allocId,
@@ -277,6 +292,9 @@ end:
   return vid;
 }
 
+/**
+ * @note Match: 100%
+ */
 static u32 StartKeymap(u16 keymapID, s16 prio, u8 maxVoices,
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
                        u32 allocId,
@@ -346,6 +364,9 @@ static void unblockAllAllocatedVoices(u32 vid) {
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 u32 synthStartSound(u16 id, u8 prio, u8 max,
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
                     u32 sourceID,
@@ -440,6 +461,9 @@ static void UpdateTimeMIDICtrl(SYNTH_VOICE* sv) {
 #endif
 }
 
+/**
+ * @note Match: 100%
+ */
 static void LowPrecisionHandler(u32 i) {
   u32 j;            // r30
   s32 pbend;        // r29
@@ -616,6 +640,9 @@ end:
   UpdateTimeMIDICtrl(sv);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void ZeroOffsetHandler(u32 i) {
   SYNTH_VOICE* sv;  // r31
   u32 lowDeltaTime; // r26
@@ -803,6 +830,9 @@ static void synthInitJobQueue() {
   synthJobTableIndex = 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void synthAddJob(SYNTH_VOICE* svoice, SYNTH_JOBTYPE jobType, u32 deltaTime) {
   SYNTH_QUEUE* newJq;   // r31
   SYNTH_QUEUE** root;   // r30
@@ -866,6 +896,9 @@ static void synthAddJob(SYNTH_VOICE* svoice, SYNTH_JOBTYPE jobType, u32 deltaTim
   *root = newJq;
 }
 
+/**
+ * @note Match: 100%
+ */
 void synthStartSynthJobHandling(SYNTH_VOICE* svoice) {
   svoice->lastLowCallTime = synthRealTime;
   svoice->lastZeroCallTime = synthRealTime;
@@ -873,11 +906,17 @@ void synthStartSynthJobHandling(SYNTH_VOICE* svoice) {
   synthAddJob(svoice, SYNTH_JOBTYPE_ZERO, 0);
 }
 
+/**
+ * @note Match: 100%
+ */
 void synthForceLowPrecisionUpdate(SYNTH_VOICE* svoice) {
   synthAddJob(svoice, SYNTH_JOBTYPE_LOW, 0);
   synthAddJob(svoice, SYNTH_JOBTYPE_ZERO, 0);
 }
 
+/**
+ * @note Match: 100%
+ */
 void synthKeyStateUpdate(SYNTH_VOICE* svoice) { synthAddJob(svoice, SYNTH_JOBTYPE_EVENT, 0); }
 
 static void HandleJobQueue(SYNTH_QUEUE** queueRoot, void (*handler)(u32)) {
@@ -919,6 +958,9 @@ static void HandleFaderTermination(SYNTHMasterFader* smf) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void synthHandle(u32 deltaTime) {
   u32 i;                 // r29
   u32 s;                 // r30
@@ -985,6 +1027,9 @@ void synthHandle(u32 deltaTime) {
   synthRealTime += deltaTime;
 }
 
+/**
+ * @note Match: 100%
+ */
 u8 synthFXGetMaxVoices(u16 fid) {
   FX_TAB* fx;
   if ((fx = dataGetFX(fid)) != NULL) {
@@ -994,6 +1039,9 @@ u8 synthFXGetMaxVoices(u16 fid) {
   return 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 synthFXStart(u16 fid,
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
                  u8 key,
@@ -1051,6 +1099,9 @@ int synthCheckFXRealloc(unsigned short fid) {
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 bool synthFXSetCtrl(u32 vid, u8 ctrl, u8 value) {
   u32 i;   // r31
   u32 ret; // r29
@@ -1077,6 +1128,9 @@ bool synthFXSetCtrl(u32 vid, u8 ctrl, u8 value) {
   return ret;
 }
 
+/**
+ * @note Match: 100%
+ */
 bool synthFXSetCtrl14(u32 vid, u8 ctrl, u16 value) {
   u32 i;   // r31
   u32 ret; // r29
@@ -1103,6 +1157,9 @@ bool synthFXSetCtrl14(u32 vid, u8 ctrl, u16 value) {
   return ret;
 }
 
+/**
+ * @note Match: 100%
+ */
 void synthFXCloneMidiSetup(SYNTH_VOICE* dest, SYNTH_VOICE* src) {
   inpFXCopyCtrl(SND_MIDICTRL_VOLUME, dest, src);
   inpFXCopyCtrl(SND_MIDICTRL_PANNING, dest, src);
@@ -1137,6 +1194,9 @@ static bool synthFXVolume(u32 vid, u8 vol) {
   return ret;
 }
 
+/**
+ * @note Match: 100%
+ */
 bool synthSendKeyOff(u32 voiceid) {
   u32 i;    // r30
   bool ret; // r29
@@ -1191,6 +1251,9 @@ static void SetupFader(SYNTHMasterFader* smf, u8 volume, u32 time, u8 seqMode, u
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId) {
   u32 ltime;             // r1+0x14
   u32 i;                 // r30
@@ -1252,6 +1315,9 @@ void synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 bool synthIsFadeOutActive(u8 vGroup) {
   if (synthMasterFader[vGroup].type != 4 && (synthMasterFaderActiveFlags & (1 << vGroup)) != 0 &&
       synthMasterFader[vGroup].start > synthMasterFader[vGroup].target) {
@@ -1352,12 +1418,18 @@ void synthPauseVolume(u8 volume, u16 time, u8 vGroup) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void synthSetMusicVolumeType(u8 vGroup, u8 type) {
   if (sndActive) {
     synthMasterFader[vGroup].type = type;
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 static u32 synthHWMessageHandler(u32 mesg, u32 voiceID) {
   u32 ret; // r30
 
@@ -1395,6 +1467,9 @@ static u32 synthHWMessageHandler(u32 mesg, u32 voiceID) {
   return ret;
 }
 
+/**
+ * @note Match: 100%
+ */
 void synthInit(u32 mixFrq, u32 numVoices) {
   u32 i; // r31
 

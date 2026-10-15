@@ -47,7 +47,7 @@
 /**
  * @note Address: 0x8003E518
  * @note Size: 0x1A0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * The per-frame counterpart of DispatchActorHit: runs the tick handler of `actor`
  * by its subtype through a 67-slot jump table (most slots do nothing), passing
@@ -198,7 +198,7 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8003E43C
  * @note Size: 0xDC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Runs the hit handler for `target`, a node a moving actor (`mover`) ran
  * into; `moverPos` is the mover's position (its +0x38) or a probe

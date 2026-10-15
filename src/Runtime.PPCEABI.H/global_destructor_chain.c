@@ -14,6 +14,9 @@ typedef struct DestructorChain {
 } DestructorChain;
 DestructorChain* __global_destructor_chain;
 
+/**
+ * @note Match: 100%
+ */
 void __destroy_global_chain(void)
 {
     while (__global_destructor_chain) {

@@ -67,6 +67,9 @@ unsigned char __upper_map[256] = {
     // clang-format on
 };
 
+/**
+ * @note Match: 100%
+ */
 int tolower(int __c) {
     if (__c == -1)
         return -1;

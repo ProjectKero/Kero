@@ -232,7 +232,7 @@ static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
 /**
  * @note Address: 0x8007177C
  * @note Size: 0x418
- * @note Match: 99.77% (fuzzy) 17 (objcmp) 17 (rawdiff)
+ * @note Match: 99.77% (fuzzy) 10 (objcmp) 10 (rawdiff)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
  * 0x14D8-byte context blob (`g_resultsScreenContext`, see `ResultsStateUpdate`/
@@ -665,7 +665,7 @@ void ExitResultsState(void) {
 /**
  * @note Address: 0x800710A4
  * @note Size: 0x24C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
+ * @note Match: 100%
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `update`. `ctx` is the results
  * screen's own Z_Malloc'd 0x14D8-byte context blob (see
@@ -830,7 +830,7 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80070E44
  * @note Size: 0x1DC
- * @note Match: 99.52% (fuzzy) 16 (objcmp) 16 (rawdiff)
+ * @note Match: 99.52% (fuzzy) 12 (objcmp) 12 (rawdiff)
  *
  * Spawns the model actors for `character` into the next slot of the
  * results context's `characterParts`.
@@ -964,7 +964,7 @@ s32 ResultsIdlePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80070D68
  * @note Size: 0xD4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Results phase 2: fades the screen out and leaves the results state: back to
  * the front end after exit reasons 2, 4 and 5, to the world hub otherwise.
@@ -997,7 +997,7 @@ s32 UpdateResultsFadeOutPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) 
 /**
  * @note Address: 0x80070978
  * @note Size: 0x3F0
- * @note Match: 97.26% (fuzzy) 81 (objcmp) 81 (rawdiff)
+ * @note Match: 97.26% (fuzzy) 73 (objcmp) 73 (rawdiff)
  *
  * Results phase 3: reveals each player's time one digit column at a time,
  * every half second (0.5f), each column rolling up from blank to its
@@ -1091,7 +1091,7 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
 /**
  * @note Address: 0x80070740
  * @note Size: 0x238
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
+ * @note Match: 100%
  *
  * Results phase 4: rolls each player's score-bonus digits from their old to
  * their new values (the same roll as the tally, with a plain 0-9 wrap), over
@@ -1164,7 +1164,7 @@ s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt)
 /**
  * @note Address: 0x80070340
  * @note Size: 0x400
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
+ * @note Match: 100%
  *
  * Results phase 5: the score tally. Step 0 hands every other player's time to
  * the winner (capped at 999999), turns each player's time into the digits to
@@ -1282,7 +1282,7 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80070068
  * @note Size: 0x2D8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Results phase 6: the screen's prompt. Step 0 resets the characters'
  * extras (character 0 gets the draw-flag bits, characters 1, 2 and 5 a reset
@@ -1374,7 +1374,7 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
 
 /**
  * @note Address: 0x8006FFB4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * g_resultsPhaseHandlers[7]: counts moneyCounter up from moneyStart to
  * moneyClamped over two seconds, then holds it there.
@@ -1420,7 +1420,7 @@ void ShiftAndStoreHistoryByte(s32 value) {
 /**
  * @note Address: 0x8006FEE4
  * @note Size: 0xB4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Shows `text` in the Results screen's typewriter box, or clears it when
  * `text` is NULL, and sets or clears the context's message-shown flag
@@ -1509,7 +1509,7 @@ void AssignResultsPlaceBanners(s32 show) {
 /**
  * @note Address: 0x8006FB68
  * @note Size: 0xD0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Query the results screen's event scripts use: `arg` picks a value out of
  * the results context or the level transition parameters. 0 is the
@@ -1619,7 +1619,7 @@ s32 FindBestTimePlayer(void) {
 /**
  * @note Address: 0x8006F794
  * @note Size: 0x26C
- * @note Match: 91.23% (fuzzy) 56 (objcmp) 56 (rawdiff)
+ * @note Match: 91.23% (fuzzy) 55 (objcmp) 55 (rawdiff)
  *
  * Awards a random bonus. Finds the player leading each of the five
  * per-player stats (two floats and three shorts, strictly greater than the
@@ -1739,7 +1739,7 @@ s32 IsResultsMessageFinished(void) {
 /**
  * @note Address: 0x8006F690
  * @note Size: 0xDC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * NonMatching: 3 real bugs fixed, 1 residual accepted (needs
  * -use_lmw_stmw on to even get this close - see its Object() entry).
@@ -1762,9 +1762,6 @@ s32 IsResultsMessageFinished(void) {
  * that no source statement ordering reproduces exactly.
  */
 
-/**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
- */
 void CreateResultsWidget(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     ResultsScreenContext *resultsScreenContext;
     WidgetRecord *widget2;
@@ -1808,9 +1805,6 @@ void CreateResultsWidget(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
  * to NULL.
  */
 
-/**
- * @note Match: 100%
- */
 void FreeResultsWidget(void) {
     ResultsScreenContext *resultsScreenContext;
 
@@ -1879,7 +1873,7 @@ void SetResultsWidgetText(s32 col, s32 row, char *text) {
 /**
  * @note Address: 0x8006F0D4
  * @note Size: 0x47C
- * @note Match: 94.24% (fuzzy) 96 (objcmp) 96 (rawdiff)
+ * @note Match: 94.24% (fuzzy) 93 (objcmp) 93 (rawdiff)
  *
  * Draws the results screen's own pieces, each by its phase and the context's
  * `flags` (bit 2: the banner; bit 8: the money counter and the award; bits 1

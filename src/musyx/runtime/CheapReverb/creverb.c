@@ -34,6 +34,9 @@ static void DLcreate(_SND_REVSTD_DELAYLINE* dl, s32 len) {
 
 static void DLdelete(_SND_REVSTD_DELAYLINE* dl) { salFree(dl->inputs); }
 
+/**
+ * @note Match: 100%
+ */
 bool ReverbSTDCreate(_SND_REVSTD_WORK* rv, float coloration, float time, float mix, float damping,
                      float predelay) {
   static u32 lens[4] = {1789, 1999, 433, 149};
@@ -417,6 +420,9 @@ lbl_803B599C:
 }
 #else
 /* clang-format on */
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
+ */
 static void HandleReverb(s32* sptr, struct _SND_REVSTD_WORK* rv) {
   // TODO: Reimplement this in C
 }

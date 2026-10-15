@@ -87,7 +87,7 @@ void SetSceneLightEnabled(SceneLightTable *table, s32 index, BOOL enabled) {
  * Loads the first 8 enabled lights into GX (skipping ones faded out to
  * nothing). A camera light shines along `view`'s forward direction, as a
  * directional light.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 void SubmitSceneLights(SceneLightTable *table, struct SceneView *view) {
     s32 i;
@@ -126,7 +126,7 @@ void SubmitSceneLights(SceneLightTable *table, struct SceneView *view) {
  * Advances every enabled, fading light by `dt`: its intensity moves
  * linearly from fadeFrom to fadeTo and scales its color. A fade that ends
  * at full intensity stops being a fade.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 void UpdateSceneLightFades(SceneLightTable *table, f32 dt) {
     s32 i;
@@ -157,7 +157,7 @@ void UpdateSceneLightFades(SceneLightTable *table, f32 dt) {
  * Fades light `index`'s intensity from `from` to `to` over `duration`
  * (see UpdateSceneLightFades), keeping its current color as the
  * full-intensity one.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 void StartSceneLightFade(SceneLightTable *table, s32 index, f32 from, f32 to, f32 duration) {
     SceneLight *light = &table->lights[index];

@@ -80,7 +80,7 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body
 /**
  * @note Address: 0x80037AC4
  * @note Size: 0x290
- * @note Match: 94.57% (fuzzy) 103 (objcmp) 103 (rawdiff)
+ * @note Match: 94.57% (fuzzy) 89 (objcmp) 89 (rawdiff)
  *
  * Makes `actor` a code 7 actor: it is dropped on the ground, resized to
  * 1, flagged and given a child with a shape record buffer, linked into the
@@ -185,7 +185,7 @@ void ResumeTinyTee(Actor *actor) {
 /**
  * @note Address: 0x80037710
  * @note Size: 0x38C
- * @note Match: 97.53% (fuzzy) 137 (objcmp) 137 (rawdiff)
+ * @note Match: 97.53% (fuzzy) 130 (objcmp) 130 (rawdiff)
  *
  * State 1 of a code 7 actor: the player is held (its state 7) and eased
  * towards the actor (or, while the actor's child is in its state 3, towards
@@ -239,7 +239,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
 /**
  * @note Address: 0x80037240
  * @note Size: 0x4D0
- * @note Match: 97.35% (fuzzy) 215 (objcmp) 215 (rawdiff)
+ * @note Match: 97.35% (fuzzy) 202 (objcmp) 202 (rawdiff)
  *
  * Per-frame update of a Tiny Tee (actor code 7, Bottle Cap #26), one of a list of them that hand the
  * player on. `state` runs 0 waiting (the actor swells while the player is
@@ -368,7 +368,7 @@ s32 HitTinyTee(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x80037184
  * @note Size: 0x80
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Address-contiguous with SetTinyTeeLaunchSpread (same degrees to radians
  * constant, same +0x74 "sub" sub-object pattern). Called by
@@ -438,7 +438,7 @@ void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 tar
 /**
  * @note Address: 0x80037164
  * @note Size: 0x20
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Byte-identical shape to SetFrogTeleporterLaunchSpread,
  * offset group +0x58/+0x5C/+0x60 instead. Called from

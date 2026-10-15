@@ -430,7 +430,7 @@ BOOL SetPadTriggerPopupItemFlags(PadTriggerPopupRecord *record, s32 index, u32 f
  * confirm (0x100), playing the matching UI sound. Input is only taken
  * while neither flags bit 0x8000 (answered) nor 0x1000 is set; retail's
  * `beq; b` there is a switch on those bits.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  */
 void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32 dt) {
     s32 sound;
@@ -589,7 +589,7 @@ BOOL GetPadTriggerPopupResult(PadTriggerPopupRecord *record, s32 *result) {
 /**
  * @note Address: 0x800BBF04
  * @note Size: 0x208
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * The explicit-atlas sibling of game/Message.c's DrawGlyphQuads (called
  * by DrawTextGlyphs and DrawTextCenteredInBox above): the
@@ -665,7 +665,7 @@ void DrawTextGlyphs(f32 x, f32 y, f32 scale, u32 colorInt, char *text, s32 style
 /**
  * @note Address: 0x800BBD58
  * @note Size: 0x11C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Draws `text` as one line centred in a `boxWidth` x `boxHeight` box whose
  * top-left corner is (`x`, `y`): lays it out with LayoutTextLine, then
@@ -690,7 +690,7 @@ void DrawTextCenteredInBox(u32 colorInt, f32 x, f32 y, f32 depth, char *text, s3
 /**
  * @note Address: 0x800BB8B8
  * @note Size: 0x4A0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
+ * @note Match: 100%
  *
  * The draw function of popup kind 0 (g_padTriggerPopupDrawFns): draws the record's items
  * as rows of its style's frame, `lineHeight` apart, with each item's text

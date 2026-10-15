@@ -240,7 +240,7 @@ static inline s32 IsPlayerInHoldReach(Actor *player, Actor *actor) {
 /**
  * @note Address: 0x80036EC0
  * @note Size: 0x278
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Makes `owner` a Slimy (actor code 6, Bottle Cap #30). It gets a copy of itself (flagged 0x40, the
  * 0x60000000 flags cleared) and a child with a shape record buffer, and `slots` (two
@@ -378,7 +378,7 @@ void OnSlimyFirstPoseReached(MotionFrames *seq, void *a) {
 /**
  * @note Address: 0x80036C98
  * @note Size: 0x164
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 10 (rawdiff)
+ * @note Match: 100%
  *
  * A MotionFrames callback (onFrameArg is the Slimy actor): raises the
  * level's player by a fixed amount above `actor`, starts the actor's event
@@ -423,7 +423,7 @@ void LiftFrogOntoSlimy(MotionFrames *seq, void *arg) {
 /**
  * @note Address: 0x80036A24
  * @note Size: 0x274
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
+ * @note Match: 100%
  *
  * State handler of TickSlimy for its state 0: the same reach test as
  * TickSlimyTryGrabInPose6, but a player in reach is grabbed at once (state 4 when the
@@ -481,7 +481,7 @@ void TickSlimyTryGrab(Scene *scene, Actor *actor, SlimyBody *body) {
 /**
  * @note Address: 0x800367B4
  * @note Size: 0x270
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
+ * @note Match: 100%
  *
  * State handler of TickSlimy for its state 3: with no player the actor
  * goes back to state 0 and the callbacks of its child are dropped; otherwise
@@ -538,7 +538,7 @@ void TickSlimyTryGrabInPose6(Scene *scene, Actor *actor, SlimyBody *body) {
 /**
  * @note Address: 0x800363A8
  * @note Size: 0x40C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 25 (rawdiff)
+ * @note Match: 100%
  *
  * State handler of TickSlimy: while the level has a player and no
  * input lock, tests whether the player is within a flat radius that depends
@@ -602,7 +602,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
 /**
  * @note Address: 0x80035650
  * @note Size: 0xD58
- * @note Match: 99.88% (fuzzy) 89 (objcmp) 89 (rawdiff)
+ * @note Match: 99.88% (fuzzy) 20 (objcmp) 20 (rawdiff)
  *
  * Per-frame update of a Slimy (code 6) actor while its pause byte
  * (body.field01) is clear: a switch on its state (0-21). Most states count
@@ -902,7 +902,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80035574
  * @note Size: 0xDC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * AnimateSlimyToFirstPose's twin for the other state (byte extraData+0x1C not 7): the
  * same hand-over with the history entries in the opposite order (ids from
@@ -935,7 +935,7 @@ void AnimateSlimyToSecondPose(Actor *actor) {
 /**
  * @note Address: 0x80035498
  * @note Size: 0xDC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * When the actor's state byte (extraData+0x1C) is not 0: sets it to 0x15,
  * drops the 0x40 flag of the actor at +0x80 and sets it on this one,
@@ -984,7 +984,7 @@ s32 IsSlimyInSecondPose(void *actor) {
 /**
  * @note Address: 0x800353D8
  * @note Size: 0x9C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Sets up the launch of a Slimy toward (farg0, farg1) in x and z: the unit
  * direction from `outer` to that point, and the launch's speed, angles
@@ -1029,7 +1029,7 @@ void SetSlimyBounceSpeed(Actor *actor, f32 value) {
 /**
  * @note Address: 0x800343F8
  * @note Size: 0xFD4
- * @note Match: 96.57% (fuzzy) 450 (objcmp) 450 (rawdiff)
+ * @note Match: 96.58% (fuzzy) 432 (objcmp) 432 (rawdiff)
  *
  * DrawDepthSortedDraws' handler for render kind 2: draws `item`, a
  * primitive of a Slimy's (code 6) model, dented where the player stands on
@@ -1203,7 +1203,7 @@ s32 DrawDentedShapePrimitiveFlagged(Actor *node, void *item) {
 /**
  * @note Address: 0x80033380
  * @note Size: 0x1070
- * @note Match: 96.26% (fuzzy) 502 (objcmp) 502 (rawdiff)
+ * @note Match: 96.26% (fuzzy) 499 (objcmp) 499 (rawdiff)
  *
  * DrawDepthSortedDraws' handler for render kind 1: draws `item`, a
  * primitive of a Slimy's (code 6) model, bent toward the player who is
@@ -1417,7 +1417,7 @@ static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *ow
 /**
  * @note Address: 0x80032EF8
  * @note Size: 0x480
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 10 (rawdiff)
+ * @note Match: 100%
  *
  * g_particleItemDrawFns[14]: draws a filled BurstPool as textured quads,
  * one per live particle (age >= 0), in the particle's own color (quantized

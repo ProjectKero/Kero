@@ -123,6 +123,7 @@ void sndSeqPause(SND_SEQID seqId) {
 
 
 
+ * @note Match: 100%
 */
 void sndSeqStop(SND_SEQID seqid) {
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
@@ -199,6 +200,7 @@ bool sndSeqLoopEx(SND_SEQID seqId, u8 track, bool on) {
 
 
 
+ * @note Match: 100%
 */
 void sndSeqSpeed(u32 seqId, u16 speed) {
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
@@ -211,6 +213,7 @@ void sndSeqSpeed(u32 seqId, u16 speed) {
 
 
 
+ * @note Match: 100%
 */
 void sndSeqContinue(SND_SEQID seqId) {
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
@@ -223,6 +226,7 @@ void sndSeqContinue(SND_SEQID seqId) {
 
 
 
+ * @note Match: 100%
 */
 void sndSeqMute(SND_SEQID seqId, u32 mask1, u32 mask2) {
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
@@ -234,6 +238,7 @@ void sndSeqMute(SND_SEQID seqId, u32 mask1, u32 mask2) {
 /*
 
 
+ * @note Match: 100%
 */
 void sndSeqVolume(u8 volume, u16 time, u32 seqId, u8 mode) {
   MUSY_ASSERT_MSG(sndActive, "Sound system is not initialized.");
@@ -354,6 +359,9 @@ bool sndSeqSetMidiCtrl14(SND_SEQID seqId, u8 channel, u8 ctrl, u16 value) {
   return ret;
 }
 
+/**
+ * @note Match: 100%
+ */
 u16 seqGetMIDIPriority(u8 set, u8 channel) { return seqMIDIPriority[set][channel]; }
 
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)

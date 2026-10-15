@@ -16,6 +16,9 @@ static u8 DSPInitCode[128] = {
 
 #define __DSPWorkBuffer (void*)0x81000000
 
+/**
+ * @note Match: 100%
+ */
 void __OSInitAudioSystem(void) {
     u8 errFlag;
     u16 reg16;
@@ -86,6 +89,9 @@ void __OSInitAudioSystem(void) {
     memcpy(__DSPWorkBuffer, (void*)((u32)OSGetArenaHi() - 0x80), sizeof(DSPInitCode));
 }
 
+/**
+ * @note Match: 100%
+ */
 void __OSStopAudioSystem(void) {
     u16 reg16;
     u32 start_tick;

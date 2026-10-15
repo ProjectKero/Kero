@@ -87,7 +87,7 @@ static inline void CycleBlizzardMonsterStep(BlizzardMonsterPart *part, u16 count
  *
  * The tick of the face: steps through its ten poses (shapes[0..9]) for the
  * body's current mode.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 31 (rawdiff)
+ * @note Match: 100%
  */
 void TickBlizzardMonsterFace(MotionFrames *seq, void *arg) {
     BlizzardMonsterPart *part = arg;
@@ -235,7 +235,7 @@ void TickBlizzardMonsterFace(MotionFrames *seq, void *arg) {
  *
  * The tick of the second funnel layer: the first one's sizes and timing,
  * without the size bookkeeping.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 19 (rawdiff)
+ * @note Match: 100%
  */
 void TickBlizzardMonsterFunnelB(MotionFrames *seq, void *arg) {
     BlizzardMonsterPart *part = arg;
@@ -344,7 +344,7 @@ void TickBlizzardMonsterFunnelB(MotionFrames *seq, void *arg) {
  * (shapes[10..13]). Which it shows next depends on the body's mode and the
  * step it has reached, and it records which size that is (body->pose, with
  * the one before in body->prevPose).
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 19 (rawdiff)
+ * @note Match: 100%
  */
 void TickBlizzardMonsterFunnelA(MotionFrames *seq, void *arg) {
     BlizzardMonsterPart *part = arg;
@@ -478,7 +478,7 @@ void TickBlizzardMonsterFunnelA(MotionFrames *seq, void *arg) {
 /**
  * @note Address: 0x80059090
  * @note Size: 0x614
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Makes `owner` a Blizzard Monster: the Blizzard Monster of the ice stage
  * (the only stage using it is ice2): a tornado with one big eye and a
@@ -554,7 +554,7 @@ void ResumeBlizzardMonster(Actor *actor) {
 /**
  * @note Address: 0x80058D90
  * @note Size: 0x2D8
- * @note Match: 97.01% (fuzzy) 82 (objcmp) 82 (rawdiff)
+ * @note Match: 97.01% (fuzzy) 75 (objcmp) 75 (rawdiff)
  *
  * State 0 of the Blizzard Monster: waits for the player (in one of its
  * states 9-29) to come within a cone that widens with the player's height
@@ -648,7 +648,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
 /**
  * @note Address: 0x80058BFC
  * @note Size: 0x194
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * `angleScale = 14.0f * arg2->0xB0` is its own local computed before the
  * final multiply, which fixes the fmuls operand order.
@@ -722,7 +722,7 @@ void UpdateWobbleSpring(Scene *arg0, Actor *arg1, BlizzardMonsterBody *arg2) {
 /**
  * @note Address: 0x800588B0
  * @note Size: 0x34C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 21 (rawdiff)
+ * @note Match: 100%
  *
  * State 2 of the Blizzard Monster: swirls the player around itself while
  * lifting it, pulling its distance towards 1 and turning its direction by
@@ -803,7 +803,7 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
 /**
  * @note Address: 0x80058454
  * @note Size: 0x45C
- * @note Match: 97.38% (fuzzy) 88 (objcmp) 88 (rawdiff)
+ * @note Match: 97.38% (fuzzy) 76 (objcmp) 76 (rawdiff)
  *
  * Per-frame update of the Blizzard Monster (actor code 0x1C). Its state
  * byte picks what it is doing: 0 waits for the player (TickBlizzardMonsterIdle),
@@ -965,7 +965,7 @@ s32 HitBlizzardMonster(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x800583DC
  * @note Size: 0x64
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * A particle task's per-particle hook (installed by SetParticleRotateHook):
  * turns the particle about the task's position in the XZ plane by a fixed
@@ -1016,7 +1016,7 @@ void SetParticleRotateHook(Actor *node, s32 index) {
 /**
  * @note Address: 0x80058320
  * @note Size: 0xA0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Adds a launch row to the Blizzard Monster (event op OpAddBlizzardMonsterLaunch):
  * the unit direction from the monster to (x, z) turned a quarter (as
@@ -1043,7 +1043,7 @@ void AddBlizzardMonsterLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angle
 /**
  * @note Address: 0x80058300
  * @note Size: 0x20
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Byte-identical shape to SetFrogTeleporterLaunchSpread,
  * offset group +0x80/+0x84/+0x88 instead. Called from

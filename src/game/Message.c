@@ -90,7 +90,7 @@ FontAtlasContext *GetFontAtlas(s32 a) {
 /**
  * @note Address: 0x800CE554
  * @note Size: 0x138
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Same as DrawTextLine above but looks up its text via `textId`
  * (LayoutText's ID-based overload) instead of a raw string, and forwards
@@ -123,7 +123,7 @@ void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
 /**
  * @note Address: 0x800CE420
  * @note Size: 0x134
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Lays out `line` via LayoutText into up to 256 glyphs, then - if any
  * glyphs resulted - binds the active font atlas's texture, sets up the
@@ -167,7 +167,7 @@ void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt) {
 /**
  * @note Address: 0x800CE25C
  * @note Size: 0x1C4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Emits one GX_QUADS textured, colored quad per glyph, starting at
  * (fx, fy) and advancing fx by each glyph's `advance`. Called from

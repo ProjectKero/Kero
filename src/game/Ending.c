@@ -135,7 +135,7 @@ u16 g_endingSizes1[18][2] = {
 /**
  * @note Address: 0x800A0044
  * @note Size: 0x23C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 14 (rawdiff)
+ * @note Match: 100%
  *
  * Init handler for game state 18 (ending) - allocates+zeroes a 0x70-byte
  * context (Z_Malloc, stored to g_endingState, freed by
@@ -253,7 +253,7 @@ void ExitEndingState(void) {
 /**
  * @note Address: 0x8009FC0C
  * @note Size: 0x3F8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 43 (rawdiff)
+ * @note Match: 100%
  *
  * Steps the ending (credits) sequence by `frames` frames of 1/30 s: the time
  * advances; every banner whose start time has passed scrolls up by one

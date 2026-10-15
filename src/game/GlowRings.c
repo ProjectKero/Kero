@@ -51,7 +51,7 @@ RingEffectData g_glowRings = {
 /**
  * @note Address: 0x80069678
  * @note Size: 0x264
- * @note Match: 96.22% (fuzzy) 52 (objcmp) 52 (rawdiff)
+ * @note Match: 96.22% (fuzzy) 49 (objcmp) 49 (rawdiff)
  *
  * Draws a flat ring as a two-pass (both faces) triangle strip of 13 points,
  * with the same arguments as DrawFadingTube: the outer edge sits at the top
@@ -111,7 +111,7 @@ static void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
 /**
  * @note Address: 0x80069340
  * @note Size: 0x338
- * @note Match: 92.81% (fuzzy) 45 (objcmp) 45 (rawdiff)
+ * @note Match: 92.81% (fuzzy) 42 (objcmp) 42 (rawdiff)
  *
  * Draws a four-sided open tube of quads (both faces) turned 90 degrees per
  * side: `from` and `to` are {top height, outer radius, bottom height, inner
@@ -177,7 +177,7 @@ static void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
 /**
  * @note Address: 0x800690F0
  * @note Size: 0x250
- * @note Match: 85.11% (fuzzy) 113 (objcmp) 113 (rawdiff)
+ * @note Match: 85.11% (fuzzy) 111 (objcmp) 111 (rawdiff)
  *
  * Draws a particle item's four glow rings while its timer (+0x44) is above
  * zero: the timer sets how far each ring's animation has run, and each ring
@@ -237,7 +237,7 @@ void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
 /**
  * @note Address: 0x800690C0
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Task tick callback for the fade-out countdown task
  * (game/SpawnGlowRingNode.c's SpawnGlowRingNode). While `self`'s timer is above the floor value 0.0f,
@@ -265,7 +265,7 @@ s32 TickFadeOutCountdown(void *self, f32 delta) {
 /**
  * @note Address: 0x80069084
  * @note Size: 0x3C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * If the level has a glow-ring node, moves its task to `pos` and gives it
  * two seconds to show. Always returns 0. Called by UpdateActorWalker.

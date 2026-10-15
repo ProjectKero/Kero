@@ -356,7 +356,7 @@ WidgetRecordManager *ResetResourceRecordManager(s32 count) {
 /**
  * @note Address: 0x800BB594
  * @note Size: 0x1F4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Ticks every active widget record by `dt`:
  *   - with flags2 bit 0x8, `tickFn(record, 2, dt bits)` may take over
@@ -392,7 +392,7 @@ void UpdateActiveWidgetRecords(s32 flags, f32 dt) {
 /**
  * @note Address: 0x800BB32C
  * @note Size: 0x268
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Draws every active widget record (DrawWidgetRecord); called once per frame after
  * UpdateActiveWidgetRecords by most state update functions. In Stroke
@@ -475,7 +475,7 @@ void FreeAllWidgetRecords(void) {
 /**
  * @note Address: 0x800BB0F4
  * @note Size: 0x16C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Allocates and initializes one "widget"/"record" from the shared
  * widget record manager `g_widgetRecordManager` - the real callee behind every
@@ -709,7 +709,7 @@ void NewWidgetTextLine(WidgetRecord *record) {
 /**
  * @note Address: 0x800BA844
  * @note Size: 0x61C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
  *
  * One typewriter step for `record`: reveals up to `charsPerTick`
  * characters of `text` into the glyph grid (UpdateActiveWidgetRecords
@@ -897,7 +897,7 @@ void ClearWidgetRecordText(WidgetRecord *record) {
 /**
  * @note Address: 0x800BA164
  * @note Size: 0x604
- * @note Match: 97.55% (fuzzy) 147 (objcmp) 147 (rawdiff)
+ * @note Match: 97.55% (fuzzy) 145 (objcmp) 145 (rawdiff)
  *
  * Draws `record`'s box background as a 9-slice mesh of 32x32 quads
  * covering boxWidth x boxHeight (rounded up to 16-pixel cells, so an odd
@@ -951,7 +951,7 @@ void DrawWidgetBoxMesh(WidgetRecord *record) {
 /**
  * @note Address: 0x800B9FA8
  * @note Size: 0x1BC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Emits one glyph quad of DrawWidgetGlyphGrid's grid (twice per cell
  * with the shadow). `duU`, the glyph's texture-space
@@ -992,7 +992,7 @@ void DrawWidgetGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u
 /**
  * @note Address: 0x800B9C2C
  * @note Size: 0x37C
- * @note Match: 99.60% (fuzzy) 17 (objcmp) 17 (rawdiff)
+ * @note Match: 99.60% (fuzzy) 13 (objcmp) 13 (rawdiff)
  *
  * Draws `record`'s glyph grid with font `atlas` (slot 0 of
  * g_widgetGlyphDrawFns).

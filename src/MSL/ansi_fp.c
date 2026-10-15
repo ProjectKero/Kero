@@ -281,7 +281,7 @@ void __str2dec(decimal* d, const char* s, short exp)
 /**
  * @note Address: 0x800F88A8
  * @note Size: 0x340
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  */
 void __two_exp(decimal* result, short exp)
 {

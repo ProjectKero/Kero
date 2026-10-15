@@ -7,6 +7,9 @@ static void TRKSetBufferUsed(TRKBuffer* msg, BOOL state)
 	msg->isInUse = state;
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError TRKInitializeMessageBuffers(void)
 {
 	int i;
@@ -20,6 +23,9 @@ DSError TRKInitializeMessageBuffers(void)
 	return DS_NoError;
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError TRKGetFreeBuffer(int* msgID, TRKBuffer** outMsg)
 {
 	DSError error = DS_NoMessageBufferAvailable;
@@ -58,6 +64,9 @@ void* TRKGetBuffer(int idx)
 	return buf;
 }
 
+/**
+ * @note Match: 100%
+ */
 void TRKReleaseBuffer(int idx)
 {
 	TRKBuffer* msg;
@@ -69,6 +78,9 @@ void TRKReleaseBuffer(int idx)
 	}
 }
 
+/**
+ * @note Match: 100%
+ */
 void TRKResetBuffer(TRKBuffer* msg, u8 keepData)
 {
 	msg->length   = 0;
@@ -79,6 +91,9 @@ void TRKResetBuffer(TRKBuffer* msg, u8 keepData)
 	}
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError TRKSetBufferPosition(TRKBuffer* msg, u32 pos)
 {
 	DSError error = DS_NoError;
@@ -98,6 +113,9 @@ DSError TRKSetBufferPosition(TRKBuffer* msg, u32 pos)
 }
 
 #pragma dont_inline on
+/**
+ * @note Match: 100%
+ */
 DSError TRKAppendBuffer(TRKBuffer* msg, const void* data, size_t length)
 {
 	DSError error = DS_NoError; // r31
@@ -133,6 +151,9 @@ DSError TRKAppendBuffer(TRKBuffer* msg, const void* data, size_t length)
 }
 #pragma dont_inline reset
 
+/**
+ * @note Match: 100%
+ */
 DSError TRKReadBuffer(TRKBuffer* msg, void* data, size_t length)
 {
 	DSError error = DS_NoError;
@@ -157,6 +178,9 @@ DSError TRKReadBuffer(TRKBuffer* msg, void* data, size_t length)
 	return error;
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError TRKAppendBuffer1_ui16(TRKBuffer* buffer, const u16 data)
 {
 	u8* bigEndianData;
@@ -176,6 +200,9 @@ DSError TRKAppendBuffer1_ui16(TRKBuffer* buffer, const u16 data)
 	return TRKAppendBuffer(buffer, (const void*)bigEndianData, sizeof(data));
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError TRKAppendBuffer1_ui32(TRKBuffer* buffer, const u32 data)
 {
 	u8* bigEndianData;
@@ -196,6 +223,9 @@ DSError TRKAppendBuffer1_ui32(TRKBuffer* buffer, const u32 data)
 
 	return TRKAppendBuffer(buffer, (const void*)bigEndianData, sizeof(data));
 }
+/**
+ * @note Match: 100%
+ */
 DSError TRKAppendBuffer1_ui64(TRKBuffer* buffer, const u64 data)
 {
 	u8* bigEndianData;
@@ -269,6 +299,9 @@ DSError TRKReadBuffer1_ui8(TRKBuffer* buffer, u8* data)
 	return TRKReadBuffer(buffer, (void*)data, 1);
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError TRKReadBuffer1_ui16(TRKBuffer* buffer, u16* data)
 {
 	DSError err;
@@ -295,6 +328,9 @@ DSError TRKReadBuffer1_ui16(TRKBuffer* buffer, u16* data)
 	return err;
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError TRKReadBuffer1_ui32(TRKBuffer* buffer, u32* data)
 {
 	DSError err;
@@ -323,6 +359,9 @@ DSError TRKReadBuffer1_ui32(TRKBuffer* buffer, u32* data)
 	return err;
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError TRKReadBuffer1_ui64(TRKBuffer* buffer, u64* data)
 {
 	DSError err;

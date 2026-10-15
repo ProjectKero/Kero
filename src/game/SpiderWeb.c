@@ -23,7 +23,7 @@
 /**
  * @note Address: 0x80053310
  * @note Size: 0x314
- * @note Match: 94.77% (fuzzy) 56 (objcmp) 56 (rawdiff)
+ * @note Match: 94.77% (fuzzy) 48 (objcmp) 48 (rawdiff)
  *
  * TickSpiderWeb's own state-3 delegate for the "attached
  * projectile" record (`sub`): accumulates `sub->0x20` by `delta`
@@ -145,7 +145,7 @@ s32 TickSpiderWebLaunch(void *a, Actor *b, SpiderwebExtraData *sub) {
 /**
  * @note Address: 0x800530D8
  * @note Size: 0x238
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 15 (rawdiff)
+ * @note Match: 100%
  *
  * Per-frame update of a scripted web (code 0x13): state 1 waits for the
  * landing, 2 presses the spoke down along a cosine for 0.8 s carrying the
@@ -218,7 +218,7 @@ void TickSpiderWeb(void *a, Actor *b) {
 /**
  * @note Address: 0x80052F14
  * @note Size: 0x1C4
- * @note Match: 99.61% (fuzzy) 14 (objcmp) 14 (rawdiff)
+ * @note Match: 99.61% (fuzzy) 10 (objcmp) 10 (rawdiff)
  *
  * A frog lands on a scripted web (code 0x13): unless the level is locked or
  * the frog is flagged 0x80, it is held on the web's nearest spoke (pose 8),

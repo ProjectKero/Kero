@@ -14,6 +14,9 @@
 
 VS vs;
 
+/**
+ * @note Match: 100%
+ */
 void vsInit() {
   u32 i;
   vs.numBuffers = 0;
@@ -60,6 +63,9 @@ void vsFreeBuffer(u8 bufferIndex) {
   vs.voices[vs.streamBuffer[bufferIndex].voice] = 0xFF;
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 vsSampleStartNotify(
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 2)
     u32 voiceID
@@ -147,6 +153,9 @@ u32 vsSampleStartNotify(
   return 0xFFFFFFFF;
 }
 
+/**
+ * @note Match: 100%
+ */
 void vsSampleEndNotify(u32 pubID) {
   u8 sb;
   u8 voice;
@@ -165,6 +174,9 @@ void vsSampleEndNotify(u32 pubID) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void vsUpdateBuffer(struct VS_BUFFER* sb, unsigned long cpos) {
   u32 len;
   if (sb->last == cpos) {
@@ -256,6 +268,9 @@ void vsUpdateBuffer(struct VS_BUFFER* sb, unsigned long cpos) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void vsSampleUpdates() {
   u32 i;           // r29
   u32 cpos;        // r27

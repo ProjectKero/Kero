@@ -6,6 +6,9 @@ DSIOResult __write_file(u32 handle, u8* buffer, size_t* count, void* ref_con);
 DSIOResult __close_file(u32 handle, u8* buffer, size_t* count, void* ref_con);
 DSIOResult __access_file(u32 handle, u8* buffer, size_t* count, void* ref_con, MessageCommandID cmd);
 
+/**
+ * @note Match: 100%
+ */
 DSIOResult __read_console(u32 handle, u8* buffer, size_t* count, void* ref_con)
 {
 	if (GetUseSerialIO() == 0) {
@@ -14,6 +17,9 @@ DSIOResult __read_console(u32 handle, u8* buffer, size_t* count, void* ref_con)
 	return __read_file(DS_Stdin, buffer, count, ref_con);
 }
 
+/**
+ * @note Match: 100%
+ */
 DSIOResult __TRK_write_console(u32 handle, u8* buffer, size_t* count, void* ref_con)
 {
 	if (GetUseSerialIO() == 0) {
@@ -22,6 +28,9 @@ DSIOResult __TRK_write_console(u32 handle, u8* buffer, size_t* count, void* ref_
 	return __write_file(DS_Stdout, buffer, count, ref_con);
 }
 
+/**
+ * @note Match: 100%
+ */
 DSIOResult __close_console(u32 handle, u8* buffer, size_t* count, void* ref_con)
 {
 	return __close_file(handle, buffer, count, ref_con);

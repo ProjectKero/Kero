@@ -2,6 +2,9 @@
 
 #include "__card.h"
 
+/**
+ * @note Match: 100%
+ */
 static void UpdateIconOffsets(CARDDir* ent, CARDStat* stat) {
     u32 offset;
     BOOL iconTlut;
@@ -60,6 +63,9 @@ static void UpdateIconOffsets(CARDDir* ent, CARDStat* stat) {
     stat->offsetData = offset;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 CARDGetStatus(s32 chan, s32 fileNo, CARDStat* stat) {
     CARDControl* card;
     CARDDir* dir;
@@ -99,6 +105,9 @@ s32 CARDGetStatus(s32 chan, s32 fileNo, CARDStat* stat) {
     return __CARDPutControlBlock(card, result);
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 CARDSetStatusAsync(s32 chan, s32 fileNo, CARDStat* stat, CARDCallback callback) {
     CARDControl* card;
     CARDDir* dir;
@@ -146,6 +155,9 @@ s32 CARDSetStatusAsync(s32 chan, s32 fileNo, CARDStat* stat, CARDCallback callba
     return result;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 CARDSetStatus(s32 chan, s32 fileNo, CARDStat* stat) {
     s32 result = CARDSetStatusAsync(chan, fileNo, stat, __CARDSyncCallback);
     if (result < 0) {

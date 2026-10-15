@@ -6,6 +6,9 @@
  * around the body. */
 static inline int __init_uart_console(void);
 
+/**
+ * @note Match: 100%
+ */
 int __write_console(__file_handle handle, unsigned char* buffer, size_t* count, __idle_proc idle_proc) {
     if (__init_uart_console() != 0) {
         return 1;

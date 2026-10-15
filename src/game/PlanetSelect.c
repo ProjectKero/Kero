@@ -210,7 +210,7 @@ void ExitPlanetSelectState(void) {
 /**
  * @note Address: 0x80084990
  * @note Size: 0x424
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 12 (rawdiff)
  *
  * See game/PlanetSelectState.h for the full writeup.
  */

@@ -49,7 +49,7 @@
 /**
  * @note Address: 0x800438AC
  * @note Size: 0x1C8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
+ * @note Match: 100%
  *
  * Sets up `actor` with extra data code 9: flags 0x100000 set and 0x60000044
  * cleared, the low six bits of byte 0x1B cleared, and a child actor (with
@@ -130,7 +130,7 @@ void ResumeCloud(Actor *actor) {
 /**
  * @note Address: 0x800432E4
  * @note Size: 0x5A0
- * @note Match: 92.92% (fuzzy) 226 (objcmp) 226 (rawdiff)
+ * @note Match: 92.92% (fuzzy) 222 (objcmp) 222 (rawdiff)
  *
  * Tick callback of a Cloud (actor code 9, Bottle Cap #36), which takes the level player and
  * sends it along a track. While `busy` is set nothing runs. Phase 0 waits for
@@ -268,7 +268,7 @@ s32 HitCloud(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x800431C0
  * @note Size: 0xF8
- * @note Match: 95.07% (fuzzy) 11 (objcmp) 11 (rawdiff)
+ * @note Match: 95.07% (fuzzy) 7 (objcmp) 7 (rawdiff)
  *
  * One step of a flickering texture animation on the record `rec`, whose
  * animation state sits at rec+0x2C: a countdown (+0x14) to the next texture
@@ -318,7 +318,7 @@ void StepFlickerTexture(void *owner, FlickerTextureMotion *rec, f32 dt) {
 /**
  * @note Address: 0x80043000
  * @note Size: 0x1C0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Makes a coded actor that copies `source`'s vectors, scaled by
  * 1.9499999f, flagged (0x10100000, plus bit 0x08000000 of `b`'s flags) and
@@ -356,7 +356,7 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds) {
 /**
  * @note Address: 0x80042F1C
  * @note Size: 0xE4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Makes the actor SpawnUnused0F(2, ...) builds for `owner` and reads three
  * render-slot handles from `handles` (their shape indices, +0x14) into its
@@ -383,7 +383,7 @@ Actor *SpawnUnused0FWithTextures(Actor *owner, s32 *handles) {
 /**
  * @note Address: 0x80042B18
  * @note Size: 0x404
- * @note Match: 99.44% (fuzzy) 18 (objcmp) 18 (rawdiff)
+ * @note Match: 99.44% (fuzzy) 6 (objcmp) 6 (rawdiff)
  *
  * Draw callback of a code 0xF actor of kind 2 (the one with `curve`): a
  * hanging strip of 17 steps, unlit and drawn without depth writes. Each step

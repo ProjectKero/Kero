@@ -171,7 +171,7 @@ static inline void SubmitShapePrimitive(SceneView *view, Actor *node, ShapePrimi
 /**
  * @note Address: 0x8012A244
  * @note Size: 0xA8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Builds the forward (local-to-world) Mtx44 of a Actor: the
  * orientation basis rows copied straight across, the translation row the
@@ -188,7 +188,7 @@ void BuildNodeLocalToWorldMtx(void *outMtx, void *node) {
 /**
  * @note Address: 0x8012A190
  * @note Size: 0xB4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * BuildNodeLocalToWorldMtx with the node's first basis row negated: the
  * node drawn mirrored (DrawDepthSortedDraws uses it for render slots
@@ -208,7 +208,7 @@ void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
 /**
  * @note Address: 0x8012A03C
  * @note Size: 0x154
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Builds a `Actor`'s own world-to-local INVERSE-transform Mtx44:
  * the upper-left 3x3 is the TRANSPOSE of the node's own orientation basis
@@ -280,7 +280,7 @@ void BuildNodeWorldToLocalMtx(Mtx44 out, Actor *n) {
 /**
  * @note Address: 0x80129A10
  * @note Size: 0x62C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
+ * @note Match: 100%
  *
  * Draws a shape node with `parentMtx` (NULL at the top level) applied
  * after its own matrix: every primitive not hidden, culled one by one when
@@ -370,7 +370,7 @@ s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 pa
 /**
  * @note Address: 0x80129364
  * @note Size: 0x6AC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 10 (rawdiff)
+ * @note Match: 100%
  *
  * Draws a render slot node (tree state 4): every primitive of every shape
  * of its model not hidden, a skinned one after skinning it into the slot's
@@ -496,7 +496,7 @@ s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull) {
 /**
  * @note Address: 0x80128E40
  * @note Size: 0x524
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Draws a blended shape node (see AnimBlendState) with `parentMtx`
  * (NULL at the top level) applied after its own matrix: every primitive
@@ -565,7 +565,7 @@ s32 DrawAnimBlendShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable,
 /**
  * @note Address: 0x80128990
  * @note Size: 0x4B0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 12 (rawdiff)
+ * @note Match: 100%
  *
  * DrawParticleNode's deferred form: queues the node's items on the view's
  * depth-sorted draws instead of drawing them.
@@ -593,7 +593,7 @@ void QueueParticleNodeDraws(SceneView *view, Actor *node, s32 unused) {
 /**
  * @note Address: 0x80128750
  * @note Size: 0x240
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Draws the items of the particle node `node` straight away, when its box
  * is not wholly outside the view: each live item through its kind's
@@ -636,7 +636,7 @@ void DrawParticleNode(SceneView *view, Actor *node, s32 unused) {
  * (NULL at the top level) applied after the node's own matrix, a
  * translucent one queued depth-sorted at its centre. Returns the number of
  * primitives drawn.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  */
 s32 DrawShapeNodeUnculled(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx) {
     ShapeRecord *shape = shapeTable->entries[node->shapeIndex].shape;
@@ -677,7 +677,7 @@ s32 DrawShapeNodeUnculled(SceneView *view, Actor *node, ShapeTable *shapeTable, 
 /**
  * @note Address: 0x801282E4
  * @note Size: 0x284
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Tests whether the box with the 8 corners `corners` hides the view's
  * focus node: returns 0 when part of the eye-to-focus segment lies inside

@@ -244,7 +244,7 @@ static const LanguageCodePair sLanguageCodes = {{1, 2}};
 /**
  * @note Address: 0x80005DFC
  * @note Size: 0x43C
- * @note Match: 99.26% (fuzzy) 6 (objcmp) 6 (rawdiff)
+ * @note Match: 99.26% (fuzzy) 5 (objcmp) 5 (rawdiff)
  *
  * Real per-frame game loop, called once from main() after GameInit(). Drives
  * the top-level game-state machine (g_gameStates, see GameState.h): each
@@ -423,7 +423,7 @@ void MainLoop(void) {
 /**
  * @note Address: 0x800059C0
  * @note Size: 0x43C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
+ * @note Match: 100%
  *
  * Real game boot/loading state machine, called once from MainLoop before its
  * own real per-frame loop starts. Allocates the game heap (8MB) and a second

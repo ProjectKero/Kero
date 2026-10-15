@@ -101,7 +101,7 @@ static inline f32 PlaceNumberPopupGlyph(Actor *actor, FadeSequenceExtraData *pop
 /**
  * @note Address: 0x80052ED0
  * @note Size: 0x44
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Writes the actor's FadeSequenceExtraData kind (`b`), state (0), timer
  * (`c`) and unk08 (`d`). When kind == 1, additionally zeroes the actor's
@@ -130,7 +130,7 @@ void SetNumberPopupMode(s32 a, s32 b, f32 c, f32 d) {
 /**
  * @note Address: 0x800529E4
  * @note Size: 0x4EC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 10 (rawdiff)
+ * @note Match: 100%
  *
  * Spawns a number popup (an actor of type 10 whose extra data holds one
  * quad per glyph): `value` as decimal digits, at least `minDigits` of them
@@ -232,7 +232,7 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
 /**
  * @note Address: 0x800527D4
  * @note Size: 0x210
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 11 (rawdiff)
+ * @note Match: 100%
  *
  * Steps the sequence in `sub` (actor's extraData, kind 1) by `dt`. States 0
  * and 1 ease the actor's scale toward 1.2f (state 0) or
@@ -336,7 +336,7 @@ s32 TickNumberPopup(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80052168
  * @note Size: 0x630
- * @note Match: 96.03% (fuzzy) 342 (objcmp) 342 (rawdiff)
+ * @note Match: 96.03% (fuzzy) 341 (objcmp) 341 (rawdiff)
  *
  * The depth-sorted draw QueueCallbackNodeDraw queues for a number popup:
  * a quad per glyph, facing the camera at the parent node's position (scaled

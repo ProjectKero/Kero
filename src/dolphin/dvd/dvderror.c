@@ -28,6 +28,9 @@ static u32 ErrorTable[18] = {
 
 #define DIDNT_MATCH 29
 
+/**
+ * @note Match: 100%
+ */
 static u8 ErrorCode2Num(u32 errorCode) {
 	u32 i;
 
@@ -66,6 +69,9 @@ static u8 Convert(u32 error) {
     return statusCode * 30 + errorNum;
 }
 
+/**
+ * @note Match: 100%
+ */
 void __DVDStoreErrorCode(u32 error) {
 	OSSramEx* sram;
     u8 num;

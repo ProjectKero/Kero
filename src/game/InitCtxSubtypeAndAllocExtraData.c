@@ -54,7 +54,7 @@
 /**
  * @note Address: 0x8003E6B8
  * @note Size: 0x244
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Makes `ctx` an actor of the given code (type 12, subtype `code`) and
  * allocates its extra data; a new bonus bubble is also filled in. Each

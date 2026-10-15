@@ -14,6 +14,9 @@ inline DSError TRKDoNotifyStopped_Inline(TRKBuffer* msg, MessageCommandID cmd) {
     return err;
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError TRKDoNotifyStopped(MessageCommandID cmd)
 {
 	DSError err;

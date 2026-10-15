@@ -1,7 +1,7 @@
 /**
  * @note Address: 0x800FBF40
  * @note Size: 0x170
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Real MSL C runtime qsort() - actually an in-place heapsort, not a
  * partition-based quicksort. Sorts `num_members` elements of
@@ -26,6 +26,9 @@
         }                                                          \
     } while (0)
 
+/**
+ * @note Match: 100%
+ */
 void qsort(void *table_base, size_t num_members, size_t member_size, _compare_function compare_members) {
     size_t l, r, j;
     char *lp;

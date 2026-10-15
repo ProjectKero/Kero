@@ -76,6 +76,9 @@ void __GXSetProjection(void) {
 #endif
 }
 
+/**
+ * @note Match: 100%
+ */
 void GXSetProjection(const Mtx44 mtx, GXProjectionType type) {
     CHECK_GXBEGIN(295, "GXSetProjection");
 
@@ -96,6 +99,9 @@ void GXSetProjection(const Mtx44 mtx, GXProjectionType type) {
     __GXData->bpSentNot = 1;
 }
 
+/**
+ * @note Match: 100%
+ */
 void GXSetProjectionv(const f32* ptr) {
     CHECK_GXBEGIN(339, "GXSetProjectionv");
 
@@ -229,6 +235,9 @@ do { \
     VERIF_MTXLIGHT((addr), *(u32 *)&xfData); \
 } while (0)
 
+/**
+ * @note Match: 100%
+ */
 void GXLoadPosMtxImm(const Mtx mtx, u32 id) {
     u32 reg;
     u32 addr;
@@ -275,6 +284,9 @@ void GXLoadPosMtxIndx(u16 mtx_indx, u32 id) {
 #endif
 }
 
+/**
+ * @note Match: 100%
+ */
 void GXLoadNrmMtxImm(const Mtx mtx, u32 id) {
     u32 reg;
     u32 addr;
@@ -344,12 +356,18 @@ void GXLoadNrmMtxIndx3x3(u16 mtx_indx, u32 id) {
 #endif
 }
 
+/**
+ * @note Match: 100%
+ */
 void GXSetCurrentMtx(u32 id) {
     CHECK_GXBEGIN(708, "GXSetCurrentMtx");
     SET_REG_FIELD(712, __GXData->matIdxA, 6, 0, id);
     __GXSetMatrixIndex(GX_VA_PNMTXIDX);
 }
 
+/**
+ * @note Match: 100%
+ */
 void GXLoadTexMtxImm(const f32 mtx[][4], u32 id, GXTexMtxType type) {
     u32 reg;
     u32 addr;
@@ -418,6 +436,9 @@ void GXLoadTexMtxIndx(u16 mtx_indx, u32 id, GXTexMtxType type) {
 #endif
 }
 
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ */
 void __GXSetViewport(void) {
     f32 sx;
     f32 sy;
@@ -451,6 +472,9 @@ void __GXSetViewport(void) {
     GX_WRITE_XF_REG_F(31, oz);
 }
 
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ */
 void GXSetViewportJitter(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz, u32 field) {
     CHECK_GXBEGIN(903, "GXSetViewport");  // not the correct function name
 
@@ -469,6 +493,9 @@ void GXSetViewportJitter(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz,
     __GXData->bpSentNot = 1;
 }
 
+/**
+ * @note Match: 100%
+ */
 void GXSetViewport(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz) {
     GXSetViewportJitter(left, top, wd, ht, nearz, farz, 1);
 }
@@ -524,6 +551,9 @@ void GXSetZScaleOffset(f32 scale, f32 offset) {
     __GXData->bpSentNot = 1;
 }
 
+/**
+ * @note Match: 100%
+ */
 void GXSetScissor(u32 left, u32 top, u32 wd, u32 ht) {
     u32 tp;
     u32 lf;
@@ -570,6 +600,9 @@ void GXGetScissor(u32* left, u32* top, u32* wd, u32* ht) {
     *ht = bm - tp + 1;
 }
 
+/**
+ * @note Match: 100%
+ */
 void GXSetScissorBoxOffset(s32 x_off, s32 y_off) {
     u32 reg = 0;
     u32 hx;
@@ -590,12 +623,18 @@ void GXSetScissorBoxOffset(s32 x_off, s32 y_off) {
     __GXData->bpSentNot = 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 void GXSetClipMode(GXClipMode mode) {
     CHECK_GXBEGIN(1151, "GXSetClipMode");
     GX_WRITE_XF_REG(5, mode);
     __GXData->bpSentNot = 1;
 }
 
+/**
+ * @note Match: 100%
+ */
 void __GXSetMatrixIndex(GXAttr matIdxAttr) {
     if (matIdxAttr < GX_VA_TEX4MTXIDX) {
         GX_WRITE_SOME_REG4(8, 0x30, __GXData->matIdxA, -12);

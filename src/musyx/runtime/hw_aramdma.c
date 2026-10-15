@@ -60,6 +60,9 @@ static void aramQueueInit() {
   aramQueueHi.write = aramQueueHi.valid = 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void aramQueueCallback(unsigned long ptr) {
   u32 i;                        // r31
   ARQRequest* arq;              // r29
@@ -81,6 +84,9 @@ static void aramQueueCallback(unsigned long ptr) {
   --aramQueue->valid;
 }
 
+/**
+ * @note Match: 100%
+ */
 void aramUploadData(void* mram, u32 aram, u32 len, u32 highPrio, void (*callback)(size_t),
                     u32 user) {
   ARAMTransferQueue* aramQueue; // r31
@@ -117,6 +123,9 @@ void aramUploadData(void* mram, u32 aram, u32 len, u32 highPrio, void (*callback
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void aramSyncTransferQueue() {
   while (aramQueueLo.valid != 0) {
   }
@@ -251,6 +260,9 @@ void* aramStoreData(void* src, unsigned long len
   return (void*)addr;
 }
 
+/**
+ * @note Match: 100%
+ */
 void aramRemoveData(void* aram, unsigned long len
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
                     ,
@@ -264,6 +276,9 @@ void aramRemoveData(void* aram, unsigned long len
                   "Current ARAM address does not match originally allocated one");
 }
 
+/**
+ * @note Match: 100%
+ */
 static void InitStreamBuffers() {
   unsigned long i; // r31
   aramUsedStreamBuffers = NULL;
@@ -468,12 +483,18 @@ void aramSetUploadCallback(ARAMUploadCallback callback,
 
 void* aramStoreData(void* src, unsigned long len) { return NULL;}
 
+/**
+ * @note Match: 100%
+ */
 void aramRemoveData(void* aram, unsigned long len) {}
 
 static void InitStreamBuffers() {}
 
 unsigned char aramAllocateStreamBuffer(u32 len) { return 0; }
 
+/**
+ * @note Match: 100%
+ */
 size_t aramGetStreamBufferAddress(u8 id, size_t* len) {
   MUSY_ASSERT_MSG(id != 0xFF, "Stream buffer ID is invalid");
   return 0;

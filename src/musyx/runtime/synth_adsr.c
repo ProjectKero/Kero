@@ -13,8 +13,14 @@ static u32 adsrGetIndex(ADSR_VARS* adsr) {
   return i < 0 ? 0 : i;
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 adsrConvertTimeCents(s32 tc) { return 1000.f * powf(2.f, 1.2715658e-08f * tc); }
 
+/**
+ * @note Match: 100%
+ */
 u32 salChangeADSRState(ADSR_VARS* adsr) {
   u32 VoiceDone; // r30
   VoiceDone = FALSE;
@@ -105,11 +111,17 @@ done:
   return VoiceDone;
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 adsrSetup(ADSR_VARS* adsr) {
   adsr->state = 0;
   return salChangeADSRState(adsr);
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 adsrStartRelease(ADSR_VARS* adsr, u32 rtime) {
   switch (adsr->mode) {
   case 0:
@@ -142,6 +154,9 @@ u32 adsrStartRelease(ADSR_VARS* adsr, u32 rtime) {
   return 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 bool adsrRelease(ADSR_VARS* adsr) {
   switch (adsr->mode) {
   case 0:
@@ -152,6 +167,9 @@ bool adsrRelease(ADSR_VARS* adsr) {
   return FALSE;
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 adsrHandle(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta) {
   s32 old_volume; // r29
   bool VoiceDone; // r28
@@ -208,6 +226,9 @@ u32 adsrHandle(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta) {
 
   return VoiceDone;
 }
+/**
+ * @note Match: 100%
+ */
 u32 adsrHandleLowPrecision(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta) {
   u8 i; // r31
 

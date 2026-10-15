@@ -266,7 +266,7 @@ void OpIsSpiderwebPicked(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002F114
  * @note Size: 0x58
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Calls InitLilyPad for the actor in slot stack[-5] with the floats
  * stack[-4..-1], converting stack[-3] from degrees to radians.
@@ -281,7 +281,7 @@ void OpInitLilyPad(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002F0A4
  * @note Size: 0x70
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Sets up a frog launcher (InitFrogLauncher) from the marker in slot
  * stack[-4] and the landing in slot stack[-3], then sets its extra data
@@ -302,7 +302,7 @@ void OpInitFrogLauncher(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002F050
  * @note Size: 0x54
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Zeroes g_motionTrailBuffer and sets its distanceScale to 0.4575 /
  * SinPoly(Atan2Poly(0.4575, 3.2)).
@@ -315,7 +315,7 @@ void OpResetTrailBufferAndComputeScale(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002EFD0
  * @note Size: 0x80
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Appends an entry to g_motionTrailBuffer: the param2 of the actor in slot
  * stack[-2] as its kind and stack[-1] frames in seconds (1/30 s) as its
@@ -358,7 +358,7 @@ void OpSetTrailBufferPairKindsAndMode(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002EF24
  * @note Size: 0x60
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Calls AppendMotionTrailActor with the actor in slot stack[-2] and
  * stack[-1] frames in seconds (1/30 s).
@@ -373,7 +373,7 @@ void OpAppendMotionTrailActor(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002EDF4
  * @note Size: 0x130
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Appends to g_motionTrailBuffer. If stack[-3] >= 0, writes the color
  * (stack[-6], stack[-5], stack[-4], 0xFF) and stack[-3] frames in seconds
@@ -578,7 +578,7 @@ void OpSpawnSalamanderController(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002EAF8
  * @note Size: 0x48
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Calls SetSlotVec3Field on the stack[-4] actor with the point (stack[-2],
  * 0, stack[-1]) and mode stack[-3].
@@ -719,7 +719,7 @@ void OpFindNthChildOfType(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E708
  * @note Size: 0x1A8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Fills emitter task `task` from EmitterTemplate `tmpl`: kind 2, stride
  * 0x70, the template's rates, lifetimes, channels and colors (channel 3's
@@ -873,7 +873,7 @@ void OpResetTimedEventPhaseLogs(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002E568
  * @note Size: 0x60
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Calls AppendTimedEventPhase3 with the actor in slot stack[-2] and
  * stack[-1] frames in seconds (1/30 s).
@@ -888,7 +888,7 @@ void OpAppendTimedEventPhase3(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E508
  * @note Size: 0x60
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Calls AppendTimedEventPhase0 with the actor in slot stack[-2] and
  * stack[-1] frames in seconds (1/30 s).
@@ -903,7 +903,7 @@ void OpAppendTimedEventPhase0(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E4A8
  * @note Size: 0x60
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Calls AppendTimedEventPhase1 with the actor in slot stack[-2] and
  * stack[-1] frames in seconds (1/30 s).
@@ -918,7 +918,7 @@ void OpAppendTimedEventPhase1(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E448
  * @note Size: 0x60
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Calls AppendTimedEventPhase2 with the actor in slot stack[-2] and
  * stack[-1] frames in seconds (1/30 s).
@@ -1039,7 +1039,7 @@ void OpResetTimedEventLogSet(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002E22C
  * @note Size: 0x60
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Calls AppendTimedEventLog0 with the actor in slot stack[-2] and stack[-1]
  * frames in seconds (1/30 s).
@@ -1054,7 +1054,7 @@ void OpAppendTimedEventLog0(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E1CC
  * @note Size: 0x60
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Calls AppendTimedEventLog1 with the actor in slot stack[-2] and stack[-1]
  * frames in seconds (1/30 s).
@@ -1069,7 +1069,7 @@ void OpAppendTimedEventLog1(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E16C
  * @note Size: 0x60
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Calls AppendTimedEventLog2 with the actor in slot stack[-2] and stack[-1]
  * frames in seconds (1/30 s).
@@ -1084,7 +1084,7 @@ void OpAppendTimedEventLog2(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002E10C
  * @note Size: 0x60
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Calls AppendTimedEventLog3 with the actor in slot stack[-2] and stack[-1]
  * frames in seconds (1/30 s).
@@ -1197,7 +1197,7 @@ void OpInitBubbleTower(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002DE6C
  * @note Size: 0x4C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Calls SetBubbleTowerParams with the floats stack[-5..-1], converting
  * stack[-5] and stack[-3] from degrees to radians.
@@ -1535,7 +1535,7 @@ void ForwardVoidCallToResetTimedEventLog(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002D948
  * @note Size: 0x6C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Calls AddBlackHoleIdleFramePair with the actors in slots stack[-3] and
  * stack[-2] and stack[-1] frames in seconds (1/30 s).
@@ -1552,7 +1552,7 @@ void OpAddBlackHoleIdleFramePair(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002D8DC
  * @note Size: 0x6C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Calls AppendPairedTimedEvent1 with the actors in slots stack[-3] and
  * stack[-2] and stack[-1] frames in seconds (1/30 s).
@@ -1935,7 +1935,7 @@ void OpTryPickUpItem(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D350
  * @note Size: 0x4C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Gives the stack[-3] actor's particle task stack[-2] a spin of stack[-1]
  * degrees (stored in rollSpread as radians) and the SpinParticleEaseOut
@@ -1978,7 +1978,7 @@ void OpInstallEasedValueInterpolator(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D034
  * @note Size: 0x2F8
- * @note Match: 97.55% (fuzzy) 147 (objcmp) 147 (rawdiff)
+ * @note Match: 97.55% (fuzzy) 141 (objcmp) 141 (rawdiff)
  *
  * Turns the spawn velocities of the stack[-6] actor's particle task
  * stack[-4] (-1: all four) by the angles stack[-3..-1] in degrees, and sets
@@ -2360,7 +2360,7 @@ void OpAllocTaskAndApplySpawnTemplate(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002CA48
  * @note Size: 0x154
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * If the stack[-1] actor is non-NULL, allocates a quad particle task
  * (UpdateQuadParticleEmitter, StepQuadParticles, stride 0x5C) of stack[-3]
@@ -2481,7 +2481,7 @@ void OpSetTaskDrawFlags(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C82C
  * @note Size: 0x164
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * If the stack[-1] actor is non-NULL, allocates a quad particle task
  * (UpdateQuadParticleEmitter, StepQuadParticles, stride 0x5C) of stack[-3]
@@ -2585,7 +2585,7 @@ void OpSetTaskCone(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C630
  * @note Size: 0x13C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Allocates a particle task (UpdateParticleBoxEmitter, stride 0x70) of
  * stack[-2] particles at the stack[-4] actor's position, stores it in that
@@ -2746,7 +2746,7 @@ void OpInitSquareTarget(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C454
  * @note Size: 0x5C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Returns whether the stack[-1] actor is within radius stack[-2] of
  * (stack[-4], 0, stack[-3]) in the stack[-5] node's local space.
@@ -2769,7 +2769,7 @@ void OpIsInLocalRadius(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002C3EC
  * @note Size: 0x68
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Returns whether the stack[-1] actor is in the XZ box (min/max X, min/max
  * Z: stack[-5..-2]) around (stack[-7], 0, stack[-6]) in the stack[-8]
@@ -3531,7 +3531,7 @@ void OpResumeSnake(KeroFiber *unused, void *ctx) {
 /**
  * @note Address: 0x8002B8C8
  * @note Size: 0x34
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Sets snake stack[-3]'s launchSpeed to stack[-2] and its launchLift to
  * stack[-1] degrees, in radians (SetSnakeLaunch).
@@ -3885,7 +3885,7 @@ void OpSetSfxChorus(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002B384
  * @note Size: 0x84
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Script arguments (sound, actor, max distance): plays the sound at the
  * actor's world position (its position plus its parents'), through
@@ -3907,7 +3907,7 @@ void OpPlaySfxAtActorB(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002B2FC
  * @note Size: 0x88
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Script arguments (sound, actor, max distance, unused): plays the sound
  * at the actor's world position (its position plus its parents'), through
@@ -4119,7 +4119,7 @@ void OpSpawnActorExtended1(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002AE94
  * @note Size: 0xCC
- * @note Match: 99.41% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 99.41% (fuzzy) 4 (objcmp) 4 (rawdiff)
  *
  * Sets g_scene->activeView to actor stack[-4]'s position plus its
  * horizontal vector (rot[2].z, rot[2].x) rotated by stack[-3] degrees and
@@ -4802,7 +4802,7 @@ void OpStartNewGameSetup(KeroFiber *dest, void *stack) {
 /**
  * @note Address: 0x8002A3EC
  * @note Size: 0x284
- * @note Match: 99.35% (fuzzy) 22 (objcmp) 22 (rawdiff)
+ * @note Match: 99.35% (fuzzy) 20 (objcmp) 20 (rawdiff)
  *
  * Starts tutorial preset stack[-1] (stored in g_strokePlaySelected): sets
  * up a two-player g_levelTransitionParams on course 0x1D (the tutorial)

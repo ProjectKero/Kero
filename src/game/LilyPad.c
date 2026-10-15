@@ -33,7 +33,7 @@
 /**
  * @note Address: 0x80053FE0
  * @note Size: 0x28C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * The Lily Pad's swing out (see HitLilyPad): the pad turns its
  * `rider` about `extra->axis` and Y by the eased fraction of the swing's
@@ -103,7 +103,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
 /**
  * @note Address: 0x80053D78
  * @note Size: 0x268
- * @note Match: 99.38% (fuzzy) 22 (objcmp) 22 (rawdiff)
+ * @note Match: 99.38% (fuzzy) 12 (objcmp) 12 (rawdiff)
  *
  * One of game/DispatchActorHit.c's own subtype hit-handler family's per-frame
  * state delegates - only caller is this cluster's own state machine
@@ -219,7 +219,7 @@ s32 TickLilyPadWobble(void *a, Actor *self, void *extra) {
 /**
  * @note Address: 0x80053970
  * @note Size: 0x408
- * @note Match: 99.88% (fuzzy) 14 (objcmp) 14 (rawdiff)
+ * @note Match: 99.88% (fuzzy) 5 (objcmp) 5 (rawdiff)
  *
  * Per-frame update of a Lily Pad (code 0x04): it dips and swings under the
  * frog and flings it, by the state in its extra data. State 1 is TickLilyPadSwingOut (the swing out) and
@@ -353,7 +353,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80053664
  * @note Size: 0x30C
- * @note Match: 99.79% (fuzzy) 11 (objcmp) 11 (rawdiff)
+ * @note Match: 99.79% (fuzzy) 5 (objcmp) 5 (rawdiff)
  *
  * A frog lands on a Lily Pad (code 0x04); `moverPos` is unused.
  *

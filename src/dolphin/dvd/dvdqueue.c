@@ -11,6 +11,9 @@ static struct {
 // prototypes
 static DVDCommandBlock* PopWaitingQueuePrio(s32 prio);
 
+/**
+ * @note Match: 100%
+ */
 void __DVDClearWaitingQueue(void) {
     u32 i;
     DVDCommandBlock* q;
@@ -22,6 +25,9 @@ void __DVDClearWaitingQueue(void) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 int __DVDPushWaitingQueue(s32 prio, DVDCommandBlock* block) {
     BOOL enabled = OSDisableInterrupts();
     DVDCommandBlock* q = (DVDCommandBlock*)&WaitingQueue[prio];
@@ -70,6 +76,9 @@ DVDCommandBlock* __DVDPopWaitingQueue(void) {
     return NULL;
 }
 
+/**
+ * @note Match: 100%
+ */
 int __DVDCheckWaitingQueue(void) {
     u32 i;
     BOOL enabled;
@@ -88,6 +97,9 @@ int __DVDCheckWaitingQueue(void) {
     return 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 int __DVDDequeueWaitingQueue(DVDCommandBlock* block) {
     BOOL enabled;
     DVDCommandBlock* prev;

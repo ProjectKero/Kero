@@ -32,6 +32,9 @@ static BOOL OnReset(BOOL f);
 
 static OSResetFunctionInfo ResetFunctionInfo = {OnReset, 127};
 
+/**
+ * @note Match: 100%
+ */
 void __CARDDefaultApiCallback(s32 chan, s32 result) {}
 
 void __CARDSyncCallback(s32 chan, s32 result) {
@@ -40,6 +43,9 @@ void __CARDSyncCallback(s32 chan, s32 result) {
     OSWakeupThread(&card->threadQueue);
 }
 
+/**
+ * @note Match: 100%
+ */
 void __CARDExtHandler(s32 chan, OSContext* context) {
     CARDControl* card;
     CARDCallback callback;
@@ -71,6 +77,9 @@ void __CARDExtHandler(s32 chan, OSContext* context) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 void __CARDExiHandler(s32 chan, OSContext* context) {
     CARDControl* card;
     CARDCallback callback;
@@ -117,6 +126,9 @@ fatal:
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 void __CARDTxHandler(s32 chan, OSContext* context) {
     CARDControl* card;
     CARDCallback callback;
@@ -134,6 +146,9 @@ void __CARDTxHandler(s32 chan, OSContext* context) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 void __CARDUnlockedHandler(s32 chan, OSContext* context) {
     CARDControl* card;
     CARDCallback callback;
@@ -148,6 +163,9 @@ void __CARDUnlockedHandler(s32 chan, OSContext* context) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 __CARDEnableInterrupt(s32 chan, BOOL enable) {
     BOOL err;
     u32 cmd;
@@ -166,6 +184,9 @@ s32 __CARDEnableInterrupt(s32 chan, BOOL enable) {
     return err ? CARD_RESULT_NOCARD : CARD_RESULT_READY;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 __CARDReadStatus(s32 chan, u8* status) {
     BOOL err;
     u32 cmd;
@@ -205,6 +226,9 @@ int __CARDReadVendorID(s32 chan, u16* id) {
     return err ? CARD_RESULT_NOCARD : CARD_RESULT_READY;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 __CARDClearStatus(s32 chan) {
     BOOL err;
     u32 cmd;
@@ -265,6 +289,9 @@ s32 __CARDWakeup(s32 chan) {
     return CARD_RESULT_READY;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void TimeoutHandler(OSAlarm* alarm, OSContext* context) {
     s32 chan;
     CARDControl* card;
@@ -314,6 +341,9 @@ static void SetupTimeoutAlarm(CARDControl* card) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 static s32 Retry(s32 chan) {
     CARDControl* card;
 
@@ -362,6 +392,9 @@ static s32 Retry(s32 chan) {
     return CARD_RESULT_READY;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void UnlockedCallback(s32 chan, s32 result) {
     CARDCallback callback;
     CARDControl* card;
@@ -401,6 +434,9 @@ static void UnlockedCallback(s32 chan, s32 result) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 static s32 __CARDStart(s32 chan, CARDCallback txCallback, CARDCallback exiCallback) {
     BOOL enabled;
     CARDControl* card;
@@ -449,6 +485,9 @@ static s32 __CARDStart(s32 chan, CARDCallback txCallback, CARDCallback exiCallba
 #define AD3(x) ((u8)(((x) >> 7) & 0x03))
 #define BA(x) ((u8)((x)&0x7f))
 
+/**
+ * @note Match: 100%
+ */
 s32 __CARDReadSegment(s32 chan, CARDCallback callback) {
     CARDControl* card;
     s32 result;
@@ -489,6 +528,9 @@ s32 __CARDReadSegment(s32 chan, CARDCallback callback) {
     return result;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 __CARDWritePage(s32 chan, CARDCallback callback) {
     CARDControl* card;
     s32 result;
@@ -571,6 +613,9 @@ s32 __CARDErase(s32 chan, CARDCallback callback) {
     return result;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 __CARDEraseSector(s32 chan, u32 addr, CARDCallback callback) {
     CARDControl* card;
     s32 result;
@@ -615,6 +660,9 @@ s32 __CARDEraseSector(s32 chan, u32 addr, CARDCallback callback) {
     return result;
 }
 
+/**
+ * @note Match: 100%
+ */
 void CARDInit(void) {
     int chan;
 
@@ -641,6 +689,9 @@ void CARDInit(void) {
     OSRegisterResetFunction(&ResetFunctionInfo);
 }
 
+/**
+ * @note Match: 100%
+ */
 u16 __CARDGetFontEncode(void) {
     return __CARDEncode;
 }
@@ -658,6 +709,9 @@ u16 __CARDSetFontEncode(u16 encode) {
     return prev;
 }
 
+/**
+ * @note Match: 100%
+ */
 void __CARDSetDiskID(const DVDDiskID* id) {
     __CARDBlock[0].diskID = id ? id : &__CARDDiskNone;
     __CARDBlock[1].diskID = id ? id : &__CARDDiskNone;
@@ -686,6 +740,9 @@ s32 CARDSetDiskID(s32 chan, const DVDDiskID* diskID) {
     return 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 __CARDGetControlBlock(s32 chan, CARDControl** pcard) {
     BOOL enabled;
     s32 result;
@@ -714,6 +771,9 @@ s32 __CARDGetControlBlock(s32 chan, CARDControl** pcard) {
     return result;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 __CARDPutControlBlock(CARDControl* card, s32 result) {
     BOOL enabled;
 
@@ -742,6 +802,9 @@ s32 CARDGetResultCode(s32 chan) {
     return card->result;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 CARDFreeBlocks(s32 chan, s32* byteNotUsed, s32* filesNotUsed) {
     CARDControl* card;
     s32 result;
@@ -806,6 +869,9 @@ s32 CARDGetMemSize(s32 chan, u16* size) {
     return __CARDPutControlBlock(card, CARD_RESULT_READY);
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 CARDGetSectorSize(s32 chan, u32* size) {
     CARDControl* card;
     s32 result;
@@ -819,6 +885,9 @@ s32 CARDGetSectorSize(s32 chan, u32* size) {
     return __CARDPutControlBlock(card, CARD_RESULT_READY);
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 __CARDSync(s32 chan) {
     CARDControl* block;
     s32 result;
@@ -834,6 +903,9 @@ s32 __CARDSync(s32 chan) {
     return result;
 }
 
+/**
+ * @note Match: 100%
+ */
 static BOOL OnReset(BOOL final) {
     if (!final) {
         if (CARDUnmount(0) == CARD_RESULT_BUSY || CARDUnmount(1) == CARD_RESULT_BUSY) {

@@ -25,7 +25,7 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f);
 /**
  * @note Address: 0x8012D4A0
  * @note Size: 0x58
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Sets `view`'s viewport size, its scaled size, its aspect ratio
  * (height / width) and its vertical field of view `fovY`.
@@ -56,7 +56,7 @@ void SetSceneViewDepthRange(f32 nearZ, f32 farZ, SceneView *view, u32 zMin, u32 
 /**
  * @note Address: 0x8012D2B4
  * @note Size: 0x1D8
- * @note Match: 98.31% (fuzzy) 46 (objcmp) 46 (rawdiff)
+ * @note Match: 98.31% (fuzzy) 40 (objcmp) 40 (rawdiff)
  *
  * Rebuilds `view`'s projection: the six camera-space frustum planes (the
  * top/bottom pair from half of fovY, the left/right pair from the matching
@@ -108,7 +108,7 @@ void UpdateSceneViewProjection(SceneView *view) {
 /**
  * @note Address: 0x8012D284
  * @note Size: 0x30
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Resets a 3x3 float block at +0xC..+0x2C to identity (1.0 on the diagonal at
  * +0xC/+0x1C/+0x2C, 0.0 elsewhere) - likely an orientation or basis-matrix
@@ -154,7 +154,7 @@ void SetVecXYZ(f32 *arg0, f32 x, f32 y, f32 z) {
  *
  * Writes the camera's view matrix (world to camera space, columns right,
  * up and forward) into `out` and returns it.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  */
 MtxPtr BuildCameraViewMtx(SceneCamera *camera, Mtx44 out) {
     out[0][0] = camera->right.x;
@@ -206,7 +206,7 @@ void UpdateSceneViewPlanes(SceneView *view) {
 /**
  * @note Address: 0x8012CEC0
  * @note Size: 0x218
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
+ * @note Match: 100%
  *
  * Points `camera` from `eye` at `target`: forward is the direction between
  * them, up is `up` with its forward component removed, and right is
@@ -254,7 +254,7 @@ BOOL SetSceneCameraLookAt(SceneCamera *camera, Vec *eye, Vec *target, Vec *up) {
 /**
  * @note Address: 0x8012CE6C
  * @note Size: 0x54
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Computes a point-vs-N-planes "outcode" bitmask: bit `i` (1<<i) is
  * set when `point` is on the reject side (`dot < 0.0f`) of `planes[i]`
@@ -339,7 +339,7 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f) {
  *
  * NonMatching: only the order of the prologue's parameter copies differs
  * (retail saves n and f before t, b, l and r; same registers).
- * @note Match: 99.10% (fuzzy) 8 (objcmp) 8 (rawdiff)
+ * @note Match: 99.10% (fuzzy) 6 (objcmp) 6 (rawdiff)
  */
 void BuildOrthoMtx44(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
     f32 invDepth;

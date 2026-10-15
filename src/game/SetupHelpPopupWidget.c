@@ -30,7 +30,7 @@ static inline void AddHintListItems(PadTriggerPopupRecord *node, char **table, s
 /**
  * @note Address: 0x800BFC14
  * @note Size: 0x680
- * @note Match: 99.48% (fuzzy) 34 (objcmp) 34 (rawdiff)
+ * @note Match: 99.48% (fuzzy) 32 (objcmp) 32 (rawdiff)
  *
  * Allocates a help popup (AllocPadTriggerPopupRecord) and fills it for
  * `flags` (0-16): each kind picks a screen position, a style and a

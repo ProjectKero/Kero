@@ -55,7 +55,7 @@ static inline s32 IsInAirbornePose(Actor *actor) {
 /**
  * @note Address: 0x8008EA6C
  * @note Size: 0x108
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
+ * @note Match: 100%
  *
  * Makes `actor` a Launch Pad (code 0x3B) with the 0x20 flag, and fills its
  * extra data: `value` (+0x6C), zeroes (+0x68, +0x7C, +0x64), 7 at +0x65 and
@@ -128,7 +128,7 @@ void AddLaunchPadPart(register s32 a, register s32 b, register f32 c) {
 /**
  * @note Address: 0x8008E9C0
  * @note Size: 0x44
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Gives the launch pad a new aim turn distance (`range`) and clears its
  * aim-done flag, with a sound (0x160).
@@ -155,7 +155,7 @@ void SetLaunchPadRange(Actor *pad, f32 range) {
  * state becomes 1. Returns 1.
  *
  * NonMatching.
- * @note Match: 98.44% (fuzzy) 20 (objcmp) 20 (rawdiff)
+ * @note Match: 98.44% (fuzzy) 10 (objcmp) 10 (rawdiff)
  */
 static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     Actor *player = g_levelData->player;
@@ -227,7 +227,7 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
  * Returns 0.
  *
  * NonMatching.
- * @note Match: 95.65% (fuzzy) 82 (objcmp) 82 (rawdiff)
+ * @note Match: 95.65% (fuzzy) 66 (objcmp) 66 (rawdiff)
  */
 static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     PlainMtx44 yaw;
@@ -297,7 +297,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
 /**
  * @note Address: 0x8008DF74
  * @note Size: 0x40C
- * @note Match: 99.40% (fuzzy) 69 (objcmp) 69 (rawdiff)
+ * @note Match: 99.40% (fuzzy) 50 (objcmp) 50 (rawdiff)
  *
  * Per-frame update of a Launch Pad (code 0x3B), which takes the frog and
  * fires it. The state byte picks the step. 0 waits for the player

@@ -16,7 +16,7 @@
  *
  * zlib's make_crc_table(): builds the 256-entry CRC-32 lookup table into
  * `table`, deriving the polynomial 0xEDB88320 from its list of terms.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  */
 void MakeCrc32Table(u32 *table) {
     u32 c;

@@ -74,7 +74,7 @@ static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node);
 /**
  * @note Address: 0x80050788
  * @note Size: 0x378
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 43 (rawdiff)
+ * @note Match: 100%
  *
  * Builds the sparkle node: a particle actor whose four particle items (its
  * `particleTasks`) are pools allocated as tasks. The first is a light pool
@@ -124,7 +124,7 @@ Actor *SpawnSparkleNode(void) {
 /**
  * @note Address: 0x800505F4
  * @note Size: 0x194
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Steps every live particle of `pool` (age not negative) by `dt` seconds:
  * ages it (retiring it with age -1 once it reaches its lifetime), grows its
@@ -213,7 +213,7 @@ static void InitSparkleLightPool(SparkleLightPool *light, Actor *node) {
 /**
  * @note Address: 0x80050470
  * @note Size: 0x184
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
+ * @note Match: 100%
  *
  * Spawns a spark at the position `v` points to: finds the first free slot of
  * the level's particle pool (age below the starting age), starts it there,
@@ -257,7 +257,7 @@ BOOL SpawnSpark(f32 *v) {
 /**
  * @note Address: 0x8004FEB8
  * @note Size: 0x5B8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Draw callback of a GlintTask: each live particle is a quad in its own color,
  * `size` either side of its position, lying flat in the world (turned by
@@ -404,7 +404,7 @@ static void InitSparkleFlashPool(SparkleGlowPool *glow, Actor *node) {
 /**
  * @note Address: 0x8004FE78
  * @note Size: 0x40
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * NonMatching: MWCC's own -O4 scheduler picks the opposite order for
  * the first pair of independent scalar loads (a->0x44 vs the pooled
@@ -440,7 +440,7 @@ s32 TickSparkleFlash(void *a, f32 b) {
 /**
  * @note Address: 0x8004FC60
  * @note Size: 0x218
- * @note Match: 97.43% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 97.43% (fuzzy) 8 (objcmp) 8 (rawdiff)
  *
  * Draws a ring as a two-pass (both faces) triangle strip of 17 segments:
  * `a` picks the texture rectangle row of g_ringUvRows, `color` is the RGB
@@ -499,7 +499,7 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
 /**
  * @note Address: 0x8004FA60
  * @note Size: 0x200
- * @note Match: 93.01% (fuzzy) 108 (objcmp) 108 (rawdiff)
+ * @note Match: 93.01% (fuzzy) 107 (objcmp) 107 (rawdiff)
  *
  * The draw handler of a particle item that fades out over its last moments:
  * while the item's timer (+0x44) is positive, it takes the elapsed share of
@@ -565,7 +565,7 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8004FA08
  * @note Size: 0x58
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * If the level's sparkNode (the "maybe absent" pointer StopSparkleBurst
  * documents) is set, copies `actor`'s position to +0x88 of its +0x6C
@@ -619,7 +619,7 @@ static void InitSparkleGlowPool(SparkleGlowPool *glow, Actor *node) {
 /**
  * @note Address: 0x8004F99C
  * @note Size: 0x6C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Tick of the sparkle node's third glow task (`a`, `b` the frame time).
  * While its countdown at +0x44 runs (an effect start such as
@@ -658,7 +658,7 @@ s32 TickSparkleGlow(void *a, f32 b) {
 /**
  * @note Address: 0x8004F950
  * @note Size: 0x4C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Scales `a`'s own +0x28 Vec3 by the pooled constant 0.25f into
  * a local buffer, then calls LerpVec3 to lerp `a`'s own +0x28 Vec3
@@ -681,7 +681,7 @@ s32 PullSparkleGlowParticles(void *unused, void *a, f32 t) {
 /**
  * @note Address: 0x8004F8B4
  * @note Size: 0x9C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
+ * @note Match: 100%
  *
  * Same the level's sparkNode "maybe absent" pointer idiom and same +0x70
  * sub-object as StartSparkleGlow. If present, copies `pos`'s own 3 leading
@@ -779,7 +779,7 @@ void StopSparkleGlow(void) {
 /**
  * @note Address: 0x8004F7E4
  * @note Size: 0x74
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Same the level's sparkNode "maybe absent" pointer idiom as the
  * StopSparkleBurst/StartSparkleBurst/StopSparkleGlow/IsSparkleGlowActive
@@ -827,7 +827,7 @@ s32 StartSparkleGlow(void *actor, f32 farg0) {
 /**
  * @note Address: 0x8004F73C
  * @note Size: 0xA8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Tick of the sparkle node's fourth glow task: like TickSparkleGlow, and while
  * the countdown runs it also picks a random angle (0 to 2 pi) at +0x74.
@@ -860,15 +860,12 @@ s32 TickSparkleBurst(void *a, f32 b) {
 /**
  * @note Address: 0x8004F704
  * @note Size: 0x38
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * If `field0 >= 0.8f * field4`, recomputes `field_0x4c` as `(field4 - field0)
  * / (0.2f * field4)`. Always returns 1.
  */
 
-/**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
- */
 s32 FadeSparkleBurstTail(void *self, void *data) {
     TaskParticle *f = data;
 
@@ -909,7 +906,7 @@ static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node) {
 /**
  * @note Address: 0x8004F6A4
  * @note Size: 0x60
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Address-contiguous with the StopSparkleBurst/
  * StopSparkleGlow/IsSparkleGlowActive.c cluster (same the level's sparkNode
@@ -921,9 +918,6 @@ static void InitSparkleBurstPool(SparkleGlowPool *glow, Actor *node) {
  * returns 0 if the sub-object is absent.
  */
 
-/**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
- */
 s32 StartSparkleBurst(void *arg0, s32 arg1, f32 farg0) {
     Actor *outer;
     ParticleTask *inner;

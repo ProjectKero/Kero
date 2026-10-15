@@ -3,6 +3,9 @@
 
 #include "__gx.h"
 
+/**
+ * @note Match: 100%
+ */
 void GXSetGPMetric(GXPerf0 perf0, GXPerf1 perf1) {
     u32 reg;
 
@@ -285,6 +288,9 @@ void GXReadGPMetric(u32* cnt0, u32* cnt1) {
 }
 #pragma scheduling reset
 
+/**
+ * @note Match: 100%
+ */
 void GXClearGPMetric(void) {
     u32 reg;
 

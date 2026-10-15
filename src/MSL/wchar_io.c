@@ -1,5 +1,8 @@
 #include <MSL/ansi_files.h>
 
+/**
+ * @note Match: 100%
+ */
 int fwide(FILE* file, int mode)
 {
     if (file == 0 || file->mode.file_kind == __closed_file) {

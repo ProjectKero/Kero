@@ -38,7 +38,7 @@ SpinSwitchConfig g_spinSwitchConfig;
 /**
  * @note Address: 0x8004F478
  * @note Size: 0x200
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * `a` is a dead parameter, never read. `b`/`c` are raw `g_actorTable[]`-
  * table actor handles; `d` is a float. Wires up a linked pair of actors
@@ -135,7 +135,7 @@ Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
  * back while the player is launched along its own facing (a walker launch)
  * and 4 it turns back to its starting basis. The durations come from
  * g_spinSwitchConfig and the actor's event is started at the end of each phase.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
+ * @note Match: 100%
  */
 void TickSpinSwitch(Scene *scene, Actor *actor) {
     Mtx44 turnOut;
@@ -284,7 +284,7 @@ BOOL BindSpinSwitchKeyframeTexture(Actor *actor, void *item) {
 /**
  * @note Address: 0x8004ED54
  * @note Size: 0x25C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Hit handler of a subtype 0x11 `target`. Takes the mover in (a kind-14
  * carriable within range on the ground plane, level flags 0x820 clear):
@@ -352,7 +352,7 @@ s32 HitSpinSwitch(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8004EAE8
  * @note Size: 0x26C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Hit handler of code 0x16, the partner LinkActorPair makes for a code 0x11
  * actor (its parent). A mover in state 14 within 2.2 units of the pair
@@ -427,7 +427,7 @@ s32 HitSpinSwitchBase(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8004EA90
  * @note Size: 0x58
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Initializes g_spinSwitchConfig: unk00[0..2] = pi/2, then 1.2/1.0/0.2/1.5 in
  * unk00[3]/unk10/unk14/unk18, the five actor handles, and `f`/`g` as

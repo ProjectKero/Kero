@@ -119,7 +119,7 @@ void ClearTexObjCache(TexObjCache *cache) {
 /**
  * @note Address: 0x8012DA44
  * @note Size: 0x1F0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * See AddTexImage.
  */
@@ -145,7 +145,7 @@ TexObjCacheEntry *GetTexCacheEntryPtr(TexObjCache *cache, s32 index) {
  *
  * NonMatching: register numbering only (the inlined AddTexImage's cache
  * and data pointers swap r31 and r29).
- * @note Match: 99.66% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 99.66% (fuzzy) 10 (objcmp) 10 (rawdiff)
  */
 void LoadTextureCacheEntry(TextureCacheEntry *tex, s32 bind, s32 bindFlags) {
     tex->handle = AddRenderTexImage(tex->image + 1, tex->image);

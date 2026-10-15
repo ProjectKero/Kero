@@ -21,7 +21,7 @@
 /**
  * @note Address: 0x80083E58
  * @note Size: 0x3C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Sets up the camera shake of mode 12 (UpdateSceneViewShake) on `view`:
  * the shake is centred on the active view's current eye, swings `rightAmp`
@@ -40,7 +40,7 @@ void StartSceneViewShake(SceneView *view, s32 tag, f32 rightAmp, f32 upAmp, f32 
 /**
  * @note Address: 0x80083CC0
  * @note Size: 0x198
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
+ * @note Match: 100%
  *
  * Camera mode 12 (entry 12 of the status table): looks at the look target
  * from the fixed eye in unk350, moved along the camera's right and up axes
@@ -90,7 +90,7 @@ void UpdateSceneViewIdle13(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x80083B50
  * @note Size: 0x16C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Starts camera mode 15 (a timed blend between two eyes) on `view`, which
  * follows `target`: takes the direction from `from` to `target`, turns it
@@ -121,7 +121,7 @@ void StartCameraBlendBetweenEyes(SceneView *view, Actor *from, Actor *target, f3
 /**
  * @note Address: 0x80083794
  * @note Size: 0x3BC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Camera mode 15 (entry 15 of the status table): for `blendDuration`
  * seconds, an orbit camera like UpdateSceneViewOrbitFollow (with the pitch
@@ -189,7 +189,7 @@ void UpdateSceneViewBlendOrbit(SceneView *view, f32 dt) {
 /**
  * @note Address: 0x80083540
  * @note Size: 0x254
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Starts a view's two-actor framing camera (status 18, see
  * UpdateSceneViewDuel) on `target` and `partner`: stores the orbit
@@ -238,7 +238,7 @@ void StartSceneViewDuel(SceneView *view, Actor *target, Actor *partner, f32 radi
 /**
  * @note Address: 0x800831D0
  * @note Size: 0x370
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
+ * @note Match: 100%
  *
  * Camera mode 18 (entry 18 of the status table): a camera for two actors
  * facing each other. The follow distance eases toward unk33C, and the eye

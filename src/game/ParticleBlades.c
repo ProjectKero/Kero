@@ -57,7 +57,7 @@
 /**
  * @note Address: 0x800ABD74
  * @note Size: 0x60
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Resets a channel matrix (arg2) to identity, clears channel slot 0 via
  * SetChannelMtx, calls GetChannelMtx(1, arg2), then sets 3 consecutive f32
@@ -231,7 +231,7 @@ s32 SetActorTexturedBlendState(void *ctx) {
 /**
  * @note Address: 0x800AB738
  * @note Size: 0x4D8
- * @note Match: 99.92% (fuzzy) 8 (objcmp) 8 (rawdiff)
+ * @note Match: 99.92% (fuzzy) 5 (objcmp) 5 (rawdiff)
  *
  * Draw callback of a ParticleTask whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position,
@@ -375,7 +375,7 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x800AB21C
  * @note Size: 0x51C
- * @note Match: 97.37% (fuzzy) 166 (objcmp) 166 (rawdiff)
+ * @note Match: 97.37% (fuzzy) 161 (objcmp) 161 (rawdiff)
  *
  * Draw callback of a BladeTask: each live particle is a flat blade (a quad
  * `width` wide and `length` long) standing `radius` from the emitter on a ring

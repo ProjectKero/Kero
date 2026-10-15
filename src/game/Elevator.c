@@ -51,7 +51,7 @@ static inline s32 IsInAirbornePose(Actor *actor) {
 /**
  * @note Address: 0x8008F370
  * @note Size: 0x158
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Makes `actor` an Elevator (code 0x3A) that carries at `speed` and launches
  * at `launchSpeed`, turned by `launchAngle` degrees (a random 0-359 when
@@ -124,7 +124,7 @@ void AppendElevatorWaypoint(Actor *actor, Vec *pos) {
  * waypoint back before the first (state 7); 7 steps `cur` and `next` along
  * the waypoints (wrapping), works out the carry time from the distance, moves
  * the elevator to the waypoint and goes back to state 0.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 18 (rawdiff)
+ * @note Match: 100%
  */
 void TickElevator(Scene *scene, Actor *actor) {
     PlainMtx44 turn;
@@ -248,7 +248,7 @@ void TickElevator(Scene *scene, Actor *actor) {
  * mover is held by GrabFrog, put level with the elevator and
  * turned to face along the ground, its new basis is noted too and event 0
  * runs. Returns 1 when it took the mover.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  */
 s32 HitElevator(Actor *target, Actor *mover, Vec *moverPos) {
     RenderSlotExtraData *moverExtra = mover->extraData;

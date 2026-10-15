@@ -1,5 +1,8 @@
 #include "PowerPC_EABI_Support/MetroTRK/trk.h"
 
+/**
+ * @note Match: 100%
+ */
 DSError TRKSuppAccessFile(u32 file_handle, u8* data, size_t* count,
                           u8* io_result, BOOL need_reply, BOOL read)
 {
@@ -96,6 +99,9 @@ DSError TRKSuppAccessFile(u32 file_handle, u8* data, size_t* count,
 	return error;
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError TRKRequestSend(TRKBuffer* msgBuf, int* bufferId, u32 p1, u32 p2, int p3)
 {
 	int error = DS_NoError;
@@ -170,6 +176,9 @@ DSError TRKRequestSend(TRKBuffer* msgBuf, int* bufferId, u32 p1, u32 p2, int p3)
 	return error;
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError HandleOpenFileSupportRequest(const char* path, u8 replyError, u32* param_3, u8* ioResult) {
     int sp10;
     int spC;
@@ -210,6 +219,9 @@ DSError HandleOpenFileSupportRequest(const char* path, u8 replyError, u32* param
     return var_r26;
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError HandleCloseFileSupportRequest(int replyError, u8* ioResult) {
     int sp10;
     int spC;
@@ -240,6 +252,9 @@ DSError HandleCloseFileSupportRequest(int replyError, u8* ioResult) {
     return var_r31;
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError HandlePositionFileSupportRequest(u32 replyErr, u32* param_2, u8 param_3, u8* ioResult) {
     int sp10;
     int spC;

@@ -241,7 +241,7 @@ static void BindMessageChannelTexture(s32 slotIdx);
 /**
  * @note Address: 0x8008C3C0
  * @note Size: 0x294
- * @note Match: 99.30% (fuzzy) 29 (objcmp) 29 (rawdiff)
+ * @note Match: 99.30% (fuzzy) 19 (objcmp) 19 (rawdiff)
  *
  * GAME_STATE_BOCAP (15)'s real init handler - see game/GameStates.c's
  * own dispatch table. Allocates+zeros a 0x1F90-byte state blob into
@@ -484,7 +484,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
 /**
  * @note Address: 0x8008BA30
  * @note Size: 0x4CC
- * @note Match: 98.47% (fuzzy) 86 (objcmp) 86 (rawdiff)
+ * @note Match: 98.47% (fuzzy) 67 (objcmp) 67 (rawdiff)
  *
  * The Bottle Cap gallery screen's (game state 15, see BottleCapState)
  * top-level per-frame update+draw routine - called from UpdateBottleCapState
@@ -704,7 +704,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
 /**
  * @note Address: 0x8008B248
  * @note Size: 0x7E8
- * @note Match: 99.27% (fuzzy) 110 (objcmp) 110 (rawdiff)
+ * @note Match: 99.27% (fuzzy) 86 (objcmp) 86 (rawdiff)
  *
  * The gallery's input for one frame, from `pad`'s newly pressed buttons plus
  * a press made by tilting the left stick past 0x1E and holding it (the
@@ -960,7 +960,7 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
 /**
  * @note Address: 0x8008AF9C
  * @note Size: 0x2AC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 20 (rawdiff)
+ * @note Match: 100%
  *
  * Steps the Bottle Cap gallery `frames` times. The spin counter moves on once
  * per call and the selection is remembered. Each frame it reads the four

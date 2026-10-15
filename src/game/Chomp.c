@@ -94,7 +94,7 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x8005AC24
  * @note Size: 0xC0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Sets `ctx` up as a code 0x1E launcher (ChompExtraData): the actor
  * that records its phase logs, the actor itself and its position as home,
@@ -144,7 +144,7 @@ void SetChompLaunch(void *actor, s32 a, s32 b, f32 c) {
 /**
  * @note Address: 0x8005A46C
  * @note Size: 0x7A4
- * @note Match: 98.73% (fuzzy) 434 (objcmp) 434 (rawdiff)
+ * @note Match: 98.73% (fuzzy) 432 (objcmp) 432 (rawdiff)
  *
  * Tick of Chomp (actor code 0x1E, InitChomp; Bottle Cap #27), a launcher with a state machine
  * over the phase logs. 0: after a rest of 1.0f seconds it takes hold

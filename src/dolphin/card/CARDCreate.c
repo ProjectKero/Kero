@@ -5,6 +5,9 @@
 // prototypes
 static void CreateCallbackFat(s32 chan, s32 result);
 
+/**
+ * @note Match: 100%
+ */
 static void CreateCallbackFat(s32 chan, s32 result) {
     CARDControl* card;
     CARDDir* dir;
@@ -48,6 +51,9 @@ after:;
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 CARDCreateAsync(s32 chan, const char* fileName, u32 size, CARDFileInfo* fileInfo, CARDCallback callback) {
     CARDControl* card;
     CARDDir* dir;
@@ -116,6 +122,9 @@ s32 CARDCreateAsync(s32 chan, const char* fileName, u32 size, CARDFileInfo* file
     return result;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 CARDCreate(s32 chan, const char* fileName, u32 size, CARDFileInfo* fileInfo) {
     s32 result = CARDCreateAsync(chan, fileName, size, fileInfo, __CARDSyncCallback);
     if (result < 0) {

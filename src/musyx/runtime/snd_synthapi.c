@@ -41,6 +41,7 @@
 
 
 
+ * @note Match: 100%
 */
 bool sndFXCtrl(SND_VOICEID vid, u8 ctrl, u8 value) {
   bool ret;
@@ -56,6 +57,7 @@ bool sndFXCtrl(SND_VOICEID vid, u8 ctrl, u8 value) {
 
 
 
+ * @note Match: 100%
 */
 bool sndFXCtrl14(SND_VOICEID vid, u8 ctrl, u16 value) {
   bool ret;
@@ -71,6 +73,7 @@ bool sndFXCtrl14(SND_VOICEID vid, u8 ctrl, u16 value) {
 
 
 
+ * @note Match: 100%
 */
 bool sndFXKeyOff(SND_VOICEID vid) {
   bool ret;
@@ -86,6 +89,7 @@ bool sndFXKeyOff(SND_VOICEID vid) {
 
 
 
+ * @note Match: 100%
 */
 SND_VOICEID sndFXStartEx(SND_FXID fid, u8 vol, u8 pan, u8 studio) {
   SND_VOICEID v;
@@ -241,6 +245,7 @@ SND_VOICEID sndFXStartParaInfo(SND_FXID fid, u8 vol, u8 pan, u8 studio,
 
 
 
+ * @note Match: 100%
 */
 SND_VOICEID sndFXCheck(SND_VOICEID vid) {
   MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
@@ -435,6 +440,7 @@ void sndPauseVolume(u8 volume, u16 time, u8 vGroup) {
 
 
 
+ * @note Match: 100%
 */
 void sndVolume(u8 volume, u16 time, u8 volgroup) {
   MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
@@ -447,6 +453,7 @@ void sndVolume(u8 volume, u16 time, u8 volgroup) {
 /*
 
 
+ * @note Match: 100%
 */
 void sndMasterVolume(u8 volume, u16 time, u8 music, u8 fx) {
   MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
@@ -462,6 +469,7 @@ void sndMasterVolume(u8 volume, u16 time, u8 music, u8 fx) {
 /*
 
 
+ * @note Match: 100%
 */
 void sndOutputMode(SND_OUTPUTMODE output) {
   u32 i;
@@ -523,6 +531,9 @@ void sndCompressorDisable() { hwDisableCompressor(); }
 
 */
 // clang-format off
+/**
+ * @note Match: 100%
+ */
 void sndSetAuxProcessingCallbacks(u8 studio,
                                   SND_AUX_CALLBACK auxA, void* userA, u8 midiA, SND_SEQID seqIDA,
                                   SND_AUX_CALLBACK auxB, void* userB, u8 midiB, SND_SEQID seqIDB) {
@@ -610,6 +621,7 @@ void sndSetITDDefault(u8 studio, bool musicITD, bool sfxITD) {
 /*
 
 
+ * @note Match: 100%
 */
 void synthActivateStudio(u8 studio, u32 isMaster, SND_STUDIO_TYPE type) {
   MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");
@@ -648,6 +660,7 @@ void sndActivateStudioEx(u8 studio, bool isMaster, SND_STUDIO_TYPE type) {
 
 
 
+ * @note Match: 100%
 */
 void synthDeactivateStudio(u8 studio) {
   u32 i;
@@ -725,6 +738,7 @@ void sndChangeStudioMasterMix(u8 studio, bool isMaster) {
 
 
 
+ * @note Match: 100%
 */
 bool synthAddStudioInput(u8 studio, SND_STUDIO_INPUT* in_desc) {
 
@@ -746,6 +760,7 @@ bool sndAddStudioInput(u8 studio, SND_STUDIO_INPUT* in_desc) {
 
 /*
 
+ * @note Match: 100%
 */
 bool synthRemoveStudioInput(u8 studio, SND_STUDIO_INPUT* in_desc) {
   MUSY_ASSERT_MSG(sndActive != FALSE, "Sound system is not initialized.");

@@ -49,12 +49,18 @@ int __OSCheckMutex(OSMutex* mutex);
 int __OSCheckDeadLock(OSThread* thread);
 int __OSCheckMutexes(OSThread* thread);
 
+/**
+ * @note Match: 100%
+ */
 void OSInitMutex(OSMutex* mutex) {
     OSInitThreadQueue(&mutex->queue);
     mutex->thread = 0;
     mutex->count = 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 void OSLockMutex(OSMutex* mutex) {
     BOOL enabled = OSDisableInterrupts();
     OSThread* currentThread = OSGetCurrentThread();
@@ -83,6 +89,9 @@ void OSLockMutex(OSMutex* mutex) {
     OSRestoreInterrupts(enabled);
 }
 
+/**
+ * @note Match: 100%
+ */
 void OSUnlockMutex(OSMutex* mutex) {
     BOOL enabled = OSDisableInterrupts();
     OSThread* currentThread = OSGetCurrentThread();
@@ -105,6 +114,9 @@ void OSUnlockMutex(OSMutex* mutex) {
     OSRestoreInterrupts(enabled);
 }
 
+/**
+ * @note Match: 100%
+ */
 void __OSUnlockAllMutex(OSThread* thread) {
     OSMutex* mutex;
 
@@ -141,10 +153,16 @@ BOOL OSTryLockMutex(OSMutex* mutex) {
     return locked;
 }
 
+/**
+ * @note Match: 100%
+ */
 void OSInitCond(OSCond* cond) {
     OSInitThreadQueue(&cond->queue);
 }
 
+/**
+ * @note Match: 100%
+ */
 void OSWaitCond(OSCond* cond, OSMutex* mutex) {
     BOOL enabled = OSDisableInterrupts();
     OSThread* currentThread = OSGetCurrentThread();
@@ -171,6 +189,9 @@ void OSWaitCond(OSCond* cond, OSMutex* mutex) {
     OSRestoreInterrupts(enabled);
 }
 
+/**
+ * @note Match: 100%
+ */
 void OSSignalCond(OSCond* cond) {
     OSWakeupThread(&cond->queue);
 }

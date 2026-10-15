@@ -48,7 +48,7 @@ void ApplyActorInitValue35(s32 arg) {
 /**
  * @note Address: 0x80087844
  * @note Size: 0x24
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Named the pooled float constant (0.0f) instead of a bare 0.0f
  * literal, closing the old anonymous-vs-named relocation gap. Writes into

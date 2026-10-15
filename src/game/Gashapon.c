@@ -245,7 +245,7 @@ u8 PickGashaponPrize(SaveSlotData *save) {
 /**
  * @note Address: 0x80072D7C
  * @note Size: 0x2F4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 22 (rawdiff)
+ * @note Match: 100%
  *
  * GAME_STATE_GASHAPON (8)'s real `init` handler - see game/GameStates.c's
  * own dispatch-table entry. Allocates the Gashapon state's own 0x788C-byte
@@ -455,7 +455,7 @@ void ExitGashaponState(void) {
 /**
  * @note Address: 0x80072974
  * @note Size: 0x39C
- * @note Match: 90.46% (fuzzy) 199 (objcmp) 199 (rawdiff)
+ * @note Match: 90.46% (fuzzy) 197 (objcmp) 197 (rawdiff)
  *
  * Draws the Gashapon prize popup scaled by the state float at +0x24 and
  * centred on (+0x18, +0x1C): a backdrop quad, a panel quad and the prize
@@ -598,7 +598,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
 /**
  * @note Address: 0x80071E98
  * @note Size: 0x7F8
- * @note Match: 99.05% (fuzzy) 89 (objcmp) 89 (rawdiff)
+ * @note Match: 99.05% (fuzzy) 46 (objcmp) 46 (rawdiff)
  *
  * The Gashapon screen update, run `frames` times. Each step refreshes the four
  * pads and runs the machine for the current phase: wait for A (B leaves, and
@@ -846,7 +846,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
 /**
  * @note Address: 0x80071B94
  * @note Size: 0x304
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * GAME_STATE_GASHAPON (8)'s real `update` handler - see game/GameStates.c's
  * own dispatch-table entry. First forwards (state, arg) to the still-

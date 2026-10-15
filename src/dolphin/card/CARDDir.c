@@ -11,6 +11,9 @@ CARDDir* __CARDGetDirBlock(CARDControl* card) {
     return card->currentDir;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void WriteCallback(s32 chan, s32 result) {
     CARDControl* card = &__CARDBlock[chan];
     CARDCallback callback;
@@ -41,6 +44,9 @@ static void WriteCallback(s32 chan, s32 result) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 static void EraseCallback(s32 chan, s32 result) {
     CARDControl* card = &__CARDBlock[chan];
     CARDCallback callback;
@@ -65,6 +71,9 @@ static void EraseCallback(s32 chan, s32 result) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 __CARDUpdateDir(s32 chan, CARDCallback callback) {
     CARDControl* card;
     CARDDirCheck* check;

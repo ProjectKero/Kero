@@ -48,8 +48,14 @@ static float tonedown_tab[128] = {
 
 };
 
+/**
+ * @note Match: 100%
+ */
 s32 sndPitchUpOne(u16 note) { return note * 1.0594631f; }
 
+/**
+ * @note Match: 100%
+ */
 u32 sndGetPitch(u8 key, u32 sInfo) {
   u8 okey;   // r31
   float frq; // r63

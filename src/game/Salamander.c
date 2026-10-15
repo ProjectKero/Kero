@@ -49,7 +49,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
 /**
  * @note Address: 0x8008DDB4
  * @note Size: 0xC8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * `parent` is a real `Actor *` (game/Actor.h) - confirmed by this
  * function's own field reads, which land exactly on Actor's already-
@@ -162,7 +162,7 @@ void AddSalamanderBonusBubble(s32 a, s32 b) {
 /**
  * @note Address: 0x8008D8B4
  * @note Size: 0x48C
- * @note Match: 99.35% (fuzzy) 34 (objcmp) 34 (rawdiff)
+ * @note Match: 99.35% (fuzzy) 27 (objcmp) 27 (rawdiff)
  *
  * State 3 of ACTOR_CODE_SALAMANDER, the carry: the creature faces the rider until
  * its animation reaches tick 0x2C0 and then picks it up (carrying flag; both
@@ -239,7 +239,7 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
 /**
  * @note Address: 0x8008D69C
  * @note Size: 0x218
- * @note Match: 99.74% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 99.74% (fuzzy) 6 (objcmp) 6 (rawdiff)
  *
  * State 6 of ACTOR_CODE_SALAMANDER, the creature putting the player down: keeps the
  * creature's state flag 0x40000000 set; once the creature sets 0x80000000,
@@ -309,7 +309,7 @@ static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *
 /**
  * @note Address: 0x8008CB1C
  * @note Size: 0xB80
- * @note Match: 96.61% (fuzzy) 260 (objcmp) 260 (rawdiff)
+ * @note Match: 96.61% (fuzzy) 244 (objcmp) 244 (rawdiff)
  *
  * The tick of a Salamander (actor code 0x39, Bottle Cap #24), the controller of a creature that picks the
  * player up. State 0 waits for the player to come within 1.2 units in front
@@ -605,7 +605,7 @@ void AppendWaterSplashFrame(s32 splash, s32 frame, s32 duration, s32 color) {
 /**
  * @note Address: 0x8008C890
  * @note Size: 0x1B8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Plays the water splash `actor` at `offset` from `parent`: shows it, puts
  * it there with the parent's orientation, and queues each frame's model on
@@ -647,7 +647,7 @@ void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset) {
 /**
  * @note Address: 0x8008C6C8
  * @note Size: 0x1C8
- * @note Match: 97.93% (fuzzy) 10 (objcmp) 10 (rawdiff)
+ * @note Match: 97.93% (fuzzy) 7 (objcmp) 7 (rawdiff)
  *
  * Tick of a water splash: steps to the next frame each time the timer passes
  * its end and hides the splash after the last; otherwise blends the frame's

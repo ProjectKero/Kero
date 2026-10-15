@@ -53,7 +53,7 @@ static inline s32 *SendMarkerFace(s32 *cursor, GXPrimitive prim, s32 count, Vec 
 /**
  * @note Address: 0x8004E574
  * @note Size: 0x51C
- * @note Match: 99.72% (fuzzy) 17 (objcmp) 17 (rawdiff)
+ * @note Match: 99.72% (fuzzy) 14 (objcmp) 14 (rawdiff)
  *
  * Draws Champion mode's landing marker: the trail texture projected onto
  * the level geometry around `landing`.
@@ -155,7 +155,7 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *trail, Vec *from, Vec *la
 /**
  * @note Address: 0x8004E2DC
  * @note Size: 0x298
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Draws the faces the decal's clip collected (MeshFaceRecords: a vertex
  * count, then the vertices) with the decal's texture, mapping the square

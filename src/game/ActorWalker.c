@@ -41,7 +41,7 @@
  * less below that, once the turn is at least a degree. The deflection
  * becomes its walkRequest (0 with the stick centred), which is
  * what walks the world hub's player (UpdateHubCharacterWalkPose).
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 16 (rawdiff)
+ * @note Match: 100%
  */
 void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
     Vec stick;
@@ -133,7 +133,7 @@ void SetRenderSlotMarker(void *actor, s16 field0x114, s16 field0x7E) {
 /**
  * @note Address: 0x80010C58
  * @note Size: 0x328
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
+ * @note Match: 100%
  *
  * Settles `pos->y` (the actor's own position, or where it wants to go) onto
  * the ground under it. It looks for the ground height under `pos` in the
@@ -267,7 +267,7 @@ s32 IsModelAnimPastMarker(Actor *actor) {
 /**
  * @note Address: 0x8001071C
  * @note Size: 0x470
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 26 (rawdiff)
+ * @note Match: 100%
  *
  * The per-frame step of a render-slot character that walks (UpdateModelActor
  * subtypes 1 and 14), by the pose in its extra data. Pose 0 swaps between the
@@ -433,7 +433,7 @@ void UpdateWalkerPose(Actor *actor, RenderSlotExtraData *extra, f32 delta) {
  * leader's animation and pose when they differ, copies the leader's
  * FOLLOWER_COPIED_FLAGS (root pinning, skip-cull and mirroring), advances its own animation timer by `dt`
  * and, if that moved its root vertically, applies the root motion.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 void UpdateFollowerActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     Actor *leader = actor->parent;

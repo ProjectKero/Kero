@@ -378,7 +378,7 @@ s32 StartNewGameSetup(void) {
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
- * @note Match: 99.22% (fuzzy) 140 (objcmp) 140 (rawdiff)
+ * @note Match: 99.22% (fuzzy) 139 (objcmp) 139 (rawdiff)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
  * LevelState's InitLevelState: allocates and zeroes the SAME
@@ -713,7 +713,7 @@ void ExitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 96.71% (fuzzy) 275 (objcmp) 275 (rawdiff)
+ * @note Match: 96.71% (fuzzy) 264 (objcmp) 264 (rawdiff)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * LevelStateUpdate's UpdateLevelState (same `g_levelData`
@@ -1053,7 +1053,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 99.22% (fuzzy) 95 (objcmp) 95 (rawdiff)
+ * @note Match: 99.22% (fuzzy) 87 (objcmp) 87 (rawdiff)
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (SetupStrokePlayTurnState). It has no
@@ -1297,7 +1297,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800966BC
  * @note Size: 0x828
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 20 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
  *
  * `g_attractModePhaseHandlers[1]`, attract mode's aim phase and the twin of stroke play's
  * SetupStrokePlayAimTurnState (game/StrokePlay.c), without
@@ -1449,7 +1449,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80096540
  * @note Size: 0x17C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * `g_attractModePhaseHandlers[2]`, attract mode's power phase and the twin of stroke
  * play's UpdateStrokePlayPowerPhase (UpdateStrokePlayPowerPhase): the
@@ -1508,7 +1508,7 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80095BFC
  * @note Size: 0x944
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 43 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
  *
  * `g_attractModePhaseHandlers[3]`, attract mode's twin of stroke play's
  * DispatchStrokePlayAimReaction (game/StrokePlay.c): the
@@ -1818,7 +1818,7 @@ s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80095534
  * @note Size: 0x660
- * @note Match: 99.58% (fuzzy) 55 (objcmp) 55 (rawdiff)
+ * @note Match: 99.58% (fuzzy) 40 (objcmp) 40 (rawdiff)
  *
  * Attract Mode's per-frame aim input, the same code as ApplyChampionAimInput
  * and ApplyStrokePlayAimInput (without the click sounds); called from
@@ -2132,7 +2132,7 @@ void PickAttractModeKinds(void) {
 /**
  * @note Address: 0x80095194
  * @note Size: 0x1A0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * `g_attractModePhaseHandlers[5]` - Attract Mode's own dispatch-table slot 5, called as
  * `(ctx, pad, dt)` like every sibling entry (only `ctx` actually read,
@@ -2212,7 +2212,7 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80094F40
  * @note Size: 0x254
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * `g_attractModePhaseHandlers[6]`, attract mode's scene view camera phase: the same code
  * as stroke play's UpdateStrokePlayCameraPhase (game/StrokePlay.c)
@@ -2324,7 +2324,7 @@ s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80094BFC
  * @note Size: 0x318
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
  *
  * Attract mode's twin of stroke play's UpdateStrokePlayTransitionPhase
  * (UpdateStrokePlayTransitionPhase) without the planet tint, and of

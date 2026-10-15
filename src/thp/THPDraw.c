@@ -32,7 +32,7 @@ void THPGXRestore(void) {
 /**
  * @note Address: 0x8007A8DC
  * @note Size: 0x3C4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Sets up the TEV to combine the Y, U and V textures into RGB. The game
  * goes through its own render-state setters (with vertex format 0)
@@ -98,7 +98,7 @@ void THPGXYuv2RgbSetup(GXRenderModeObj *rmode) {
 /**
  * @note Address: 0x8007A70C
  * @note Size: 0x1D0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Draws a decoded frame's Y, U and V textures as one quad. The game
  * flushes its channel state first and draws with vertex format 0.

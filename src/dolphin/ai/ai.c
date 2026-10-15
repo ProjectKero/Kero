@@ -50,6 +50,9 @@ static void __AISHandler(__OSInterrupt interrupt, OSContext* context);
 static void __AICallbackStackSwitch(void* cb);
 static void __AI_SRC_INIT(void);
 
+/**
+ * @note Match: 100%
+ */
 AIDCallback AIRegisterDMACallback(AIDCallback callback) {
     AIDCallback old_callback;
     BOOL old;
@@ -61,6 +64,9 @@ AIDCallback AIRegisterDMACallback(AIDCallback callback) {
     return old_callback;
 }
 
+/**
+ * @note Match: 100%
+ */
 void AIInitDMA(u32 start_addr, u32 length) {
     BOOL old;
 
@@ -76,6 +82,9 @@ BOOL AIGetDMAEnableFlag(void) {
     return (__DSPRegs[27] & (1 << 15)) >> 15;
 }
 
+/**
+ * @note Match: 100%
+ */
 void AIStartDMA(void) {
     __DSPRegs[27] = __DSPRegs[27] | 0x8000;
 }
@@ -88,6 +97,9 @@ u32 AIGetDMABytesLeft(void) {
     return (__DSPRegs[29] & 0x7FFF) << 5;
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 AIGetDMAStartAddr(void) {
     return ((__DSPRegs[24] << 16) & 0x03FF0000) |  (__DSPRegs[25] & 0xFFE0);
 }
@@ -127,6 +139,9 @@ u32 AIGetStreamTrigger(void) {
     return __AIRegs[3];
 }
 
+/**
+ * @note Match: 100%
+ */
 void AISetStreamPlayState(u32 state) {
     BOOL old;
     u8 vol_left;
@@ -151,10 +166,16 @@ void AISetStreamPlayState(u32 state) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 AIGetStreamPlayState(void) {
     return __AIRegs[0] & 1;
 }
 
+/**
+ * @note Match: 100%
+ */
 void AISetDSPSampleRate(u32 rate) {
     BOOL old;
     u32 play_state;
@@ -184,6 +205,9 @@ void AISetDSPSampleRate(u32 rate) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 AIGetDSPSampleRate(void) {
     return GET_REG_FIELD(__AIRegs[0], 1, 6) ^ 1;
 }
@@ -202,6 +226,9 @@ void __AI_DEBUG_set_stream_sample_rate(u32 rate) {
     __AI_set_stream_sample_rate(rate);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void __AI_set_stream_sample_rate(u32 rate) {
     BOOL old;
     u32 play_state;
@@ -229,27 +256,45 @@ static void __AI_set_stream_sample_rate(u32 rate) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 AIGetStreamSampleRate(void) {
     return GET_REG_FIELD(__AIRegs[0], 1, 1);
 }
 
+/**
+ * @note Match: 100%
+ */
 void AISetStreamVolLeft(u8 vol) {
     OLD_SET_REG_FIELD(945, __AIRegs[1], 8, 0, vol);
 }
 
+/**
+ * @note Match: 100%
+ */
 u8 AIGetStreamVolLeft(void) {
     return GET_REG_FIELD(__AIRegs[1], 8, 0);
 }
 
+/**
+ * @note Match: 100%
+ */
 void AISetStreamVolRight(u8 vol) {
     OLD_SET_REG_FIELD(986, __AIRegs[1], 8, 8, vol);
 }
 
+/**
+ * @note Match: 100%
+ */
 u8 AIGetStreamVolRight(void)
 {
     return (__AIRegs[1] & (0xFF << 8)) >> 8;
 }
 
+/**
+ * @note Match: 100%
+ */
 void AIInit(u8* stack) {
     if (__AI_init_flag != TRUE) {
         OSRegisterVersion(__AIVersion);
@@ -286,6 +331,9 @@ void AIReset(void) {
     __AI_init_flag = FALSE;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void __AISHandler(__OSInterrupt interrupt, OSContext* context) {
     OSContext exceptionContext;
 
@@ -299,6 +347,9 @@ static void __AISHandler(__OSInterrupt interrupt, OSContext* context) {
     OSSetCurrentContext(context);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void __AIDHandler(__OSInterrupt interrupt, OSContext* context) {
     OSContext exceptionContext;
     u16 tmp;
@@ -347,6 +398,9 @@ static asm void __AICallbackStackSwitch(register void* cb) {
     blr
 }
 
+/**
+ * @note Match: 100%
+ */
 void __AI_SRC_INIT(void) {
     OSTime rising_32khz = 0;
     OSTime rising_48khz = 0;

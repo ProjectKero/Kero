@@ -7617,7 +7617,7 @@ SubtitleScriptTable g_subtitleScripts = {
 /**
  * @note Address: 0x800CEA6C
  * @note Size: 0x188
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Advances `window`'s subtitle script to `movie`'s last drawn frame:
  * before the current entry's start (or at the end marker) nothing is shown; past its end the script moves to the
@@ -7673,7 +7673,7 @@ void UpdateTextScrollTimer(TextWindowState *window, Movie *movie) {
 /**
  * @note Address: 0x800CE8A0
  * @note Size: 0x1CC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Draws `window`'s laid-out subtitle lines at depth 10 with its font,
  * which also becomes the active font atlas.

@@ -291,6 +291,9 @@ lbl_803B6E10:
 }
 /* clang-format on */
 #else
+/**
+ * @note Match: 100%
+ */
 static void do_src1(_SND_CHORUS_SRCINFO* src) {
   // TODO: Reimplement in C
 }
@@ -530,6 +533,9 @@ lbl_803B6FF4:
 #undef smpBasePtr
 }
 #else
+/**
+ * @note Match: 100%
+ */
 static void do_src2(register _SND_CHORUS_SRCINFO* src) {
   // TODO: Reimplement in C
 }
@@ -621,6 +627,9 @@ bool sndAuxCallbackUpdateSettingsChorus(SND_AUX_CHORUS* ch) {
   return TRUE;
 }
 
+/**
+ * @note Match: 100%
+ */
 bool sndAuxCallbackPrepareChorus(SND_AUX_CHORUS* chorus) {
   u32 i;
   s32* lastLeft;

@@ -415,7 +415,7 @@ static inline void FreeFrameBuffers(void) {
 /**
  * @note Address: 0x80134584
  * @note Size: 0x544
- * @note Match: 99.30% (fuzzy) 16 (objcmp) 16 (rawdiff)
+ * @note Match: 99.30% (fuzzy) 7 (objcmp) 7 (rawdiff)
  *
  * One-shot GX/VI video init (name and file from its own OSPanic string,
  * "render.c"/"RenderEngine_init: invalid TV format"), guarded by
@@ -590,7 +590,7 @@ void GetViewportRect(ViewportRect *dst) {
 /**
  * @note Address: 0x8013443C
  * @note Size: 0x84
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Updates g_renderState's clearMode/clearColor/clearZValue fields
  * (clearMode gets bit 0x80 OR'd in) if any of the 3 computed values
@@ -696,7 +696,7 @@ s32 ResetRenderState(void) {
 /**
  * @note Address: 0x80133FC4
  * @note Size: 0x160
- * @note Match: 100%
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * Finishes a frame's copy-to-XFB: if the pending "clear" bit is set,
  * clears it and applies the cached clear color/depth via
@@ -747,7 +747,7 @@ void FinishFrameCopy(void) {
 /**
  * @note Address: 0x80133EDC
  * @note Size: 0xE8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Pure render-state setup (lighting channels, blend/Z render options, and
  * the orthographic projection matrix for the message box's viewport)
@@ -814,7 +814,7 @@ void SwapFrameBuffer(void) {
 /**
  * @note Address: 0x8013375C
  * @note Size: 0x6B8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Stores render option `code` = `value` in g_renderState, marking the
  * matching pendingRenderFlags / dirtyChannelMask bits only when the value
@@ -1471,7 +1471,7 @@ void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
 /**
  * @note Address: 0x801328AC
  * @note Size: 0x76C
- * @note Match: 99.40% (fuzzy) 47 (objcmp) 47 (rawdiff)
+ * @note Match: 99.40% (fuzzy) 45 (objcmp) 45 (rawdiff)
  *
  * A generic "configure one TEV stage's slot option" dispatcher - `code`
  * (0-0x1E, dispatched via a real compiler-emitted jump table, confirmed
@@ -1972,7 +1972,7 @@ void SetTexObjCache(TexObjCache *cache) {
 /**
  * @note Address: 0x80132290
  * @note Size: 0x1FC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Stores `mtx` into channel `chan` if it differs from the current matrix,
  * marks the channel in dirtyChannelMask for FlushChannelState, and
@@ -2028,7 +2028,7 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
 /**
  * @note Address: 0x80132090
  * @note Size: 0x200
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * SetChannelMtx for objects that can render mirrored: the position
  * matrix (chan 0) also sets RenderState.mirrorReflection from
@@ -2119,7 +2119,7 @@ void GetChannelMtx(s32 chan, Mtx44 out) {
 /**
  * @note Address: 0x80131BFC
  * @note Size: 0x350
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 11 (rawdiff)
+ * @note Match: 100%
  *
  * Loads light `index` from `desc` and turns it on. Point lights get
  * GX distance attenuation from `range`, spot lights `desc`'s attenuation
@@ -2290,7 +2290,7 @@ void SetChannelParams(s32 chan, u32 fieldMask, ...) {
 /**
  * @note Address: 0x8013148C
  * @note Size: 0x4B4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Binds draw item `item`'s texture to texture map `texSlot`: refreshes the
  * cached texture object's wrap/LOD settings and marks the slot dirty when
@@ -2392,7 +2392,7 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
 /**
  * @note Address: 0x80130930
  * @note Size: 0xB5C
- * @note Match: 99.97% (fuzzy) 7 (objcmp) 7 (rawdiff)
+ * @note Match: 99.97% (fuzzy) 5 (objcmp) 5 (rawdiff)
  *
  * Configures the lighting channels, TEV stages, texture maps and blend state
  * for a draw-item list; called from SetDrawItemList and BindTextTexture when
@@ -2821,7 +2821,7 @@ void ClearVtxDesc(s32 fmt) {
 /**
  * @note Address: 0x8012F734
  * @note Size: 0xD58 (real ~975-instruction function)
- * @note Match: 99.84% (fuzzy) 32 (objcmp) 32 (rawdiff)
+ * @note Match: 99.84% (fuzzy) 27 (objcmp) 27 (rawdiff)
  *
  * The real "apply every pending GX state change" pass - called right
  * before actual draw calls throughout the message/UI rendering path.

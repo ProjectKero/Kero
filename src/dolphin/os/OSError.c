@@ -9,6 +9,9 @@ OSErrorHandler __OSErrorTable[17];
 #define FPSCR_ENABLE (FPSCR_VE | FPSCR_OE | FPSCR_UE | FPSCR_ZE | FPSCR_XE)
 u32 __OSFpscrEnableBits = FPSCR_ENABLE;
 
+/**
+ * @note Match: 100%
+ */
 void OSReport(const char* msg, ...) {
     va_list marker;
     va_start(marker, msg);
@@ -20,6 +23,9 @@ void OSVReport(const char* msg, va_list list) {
     vprintf(msg, list);
 }
 
+/**
+ * @note Match: 100%
+ */
 void OSPanic(const char* file, int line, const char* msg, ...) {
     va_list marker;
     u32 i;
@@ -39,6 +45,9 @@ void OSPanic(const char* file, int line, const char* msg, ...) {
     PPCHalt();
 }
 
+/**
+ * @note Match: 100%
+ */
 OSErrorHandler OSSetErrorHandler(OSError error, OSErrorHandler handler) {
     OSErrorHandler oldHandler;
     int enabled;
@@ -108,6 +117,9 @@ OSErrorHandler OSSetErrorHandler(OSError error, OSErrorHandler handler) {
 
 volatile OSContext* __OSFPUContext AT_ADDRESS(OS_BASE_CACHED | 0x00D8);
 
+/**
+ * @note Match: 100%
+ */
 void __OSUnhandledException(__OSException exception, OSContext* context, u32 dsisr, u32 dar) {
     OSTime now;
     u32 fpscr;

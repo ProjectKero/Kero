@@ -39,6 +39,9 @@ void __ARQPopTaskQueueHi(void) {
     }
 }
 
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 12 (rawdiff)
+ */
 void __ARQServiceQueueLo(void) {
     if (__ARQRequestPendingLo == 0 && __ARQRequestQueueLo) {
         __ARQRequestPendingLo = __ARQRequestQueueLo;
@@ -65,6 +68,9 @@ void __ARQServiceQueueLo(void) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 void __ARQCallbackHack(u32 unused) {}
 
 void __ARQInterruptServiceRoutine() {
@@ -100,6 +106,9 @@ void __ARQPushTempQueue(ARQRequest* task) {
     }
 }
 
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
+ */
 void ARQInit(void) {
     if (__ARQ_init_flag != TRUE) {
         OSRegisterVersion(__ARQVersion);
@@ -119,6 +128,9 @@ void ARQReset(void) {
     __ARQ_init_flag = FALSE;
 }
 
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ */
 void ARQPostRequest(ARQRequest* request, u32 owner, u32 type, u32 priority, u32 source, u32 dest, u32 length, ARQCallback callback) {
     BOOL level;
 

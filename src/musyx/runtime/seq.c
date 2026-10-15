@@ -265,6 +265,9 @@ static u32 GetPublicId(u32 seqId) {
   return pub_id;
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 seqGetPrivateId(u32 seqId) {
   SEQ_INSTANCE* si; // r31
   for (si = seqActiveRoot; si != NULL; si = si->next) {
@@ -325,6 +328,9 @@ static void BuildTransTab(u8* tab, PAGE* page) {
 static void StartPause(SEQ_INSTANCE* si);
 static void InitTrackEvents();
 
+/**
+ * @note Match: 100%
+ */
 u32 seqStartPlay(PAGE* norm, PAGE* drum, MIDISETUP* midiSetup, u32* song, SND_PLAYPARA* para,
                  u8 studio, u16 sgid) {
   ARR* arr;              // r27
@@ -535,6 +541,9 @@ static void RewindMTrack(u8 secIndex, u32 deltaTime) {
   SetTickDelta(cseq->section + secIndex, deltaTime);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void StartPause(SEQ_INSTANCE* si) {
   if (si->prev != NULL) {
     si->prev->next = si->next;
@@ -555,6 +564,9 @@ static void StartPause(SEQ_INSTANCE* si) {
   si->state = 2;
 }
 
+/**
+ * @note Match: 100%
+ */
 void seqPause(u32 seqId) {
   SEQ_INSTANCE* si; // r31
   seqId = seqGetPrivateId(seqId);
@@ -578,6 +590,9 @@ void seqPause(u32 seqId) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void seqStop(u32 seqId) {
   SEQ_INSTANCE* si; // r31
 
@@ -636,6 +651,9 @@ void seqKillAllInstances() {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void seqKillInstancesByGroupID(u16 sgid) {
   SEQ_INSTANCE* si; // r31
 
@@ -651,6 +669,9 @@ void seqKillInstancesByGroupID(u16 sgid) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void seqSpeed(u32 seqId, u16 speed) {
   u32 i; // r30
 
@@ -668,6 +689,9 @@ void seqSpeed(u32 seqId, u16 speed) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void seqContinue(u32 seqId) {
   struct SEQ_INSTANCE* si; // r31
 
@@ -701,6 +725,9 @@ void seqContinue(u32 seqId) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void seqMute(u32 seqId, u32 mask1, u32 mask2) {
   seqId = seqGetPrivateId(seqId);
   if (seqId == SND_SEQ_ERROR_ID) {
@@ -718,6 +745,9 @@ void seqMute(u32 seqId, u32 mask1, u32 mask2) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void seqVolume(u8 volume, u16 time, u32 seqId, u8 mode) {
   u32 i;      // r29
   u32 pub_id; // r27
@@ -760,6 +790,9 @@ void seqVolume(u8 volume, u16 time, u32 seqId, u8 mode) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void seqCrossFade(SND_CROSSFADE* ci, u32* new_seqId, bool8 irq_call) {
   SND_PLAYPARA pp; // r1+0x14
   u32 seqId;       // r29
@@ -1209,6 +1242,9 @@ static SEQ_EVENT* HandleEvent(SEQ_EVENT* event, u8 secIndex, bool* loopFlag) {
   return GenerateNextTrackEvent(event->trackId);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void InitTrackEvents() {
   u32 i;         // r31
   SEQ_EVENT* ev; // r30
@@ -1247,6 +1283,9 @@ static void InitTrackEventsSection(u8 secIndex) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 static bool HandleTrackEvents(u8 secIndex, u32 deltaTime) {
   SEQ_EVENT* ev;        // r29
   bool loopFlag;        // r1+0x10
@@ -1279,6 +1318,9 @@ static bool HandleTrackEvents(u8 secIndex, u32 deltaTime) {
   return TRUE;
 }
 
+/**
+ * @note Match: 100%
+ */
 void seqHandle(u32 deltaTime) {
   u32 x;                // r29
   u32 i;                // r31
@@ -1358,6 +1400,9 @@ void seqHandle(u32 deltaTime) {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void seqInit() {
   u32 i; // r31
   u32 j; // r29

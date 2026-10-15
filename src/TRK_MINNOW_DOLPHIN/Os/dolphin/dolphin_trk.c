@@ -76,11 +76,17 @@ initCommTableSuccess:
 #endif // clang-format on
 }
 
+/**
+ * @note Match: 100%
+ */
 void EnableMetroTRKInterrupts(void)
 {
     EnableEXI2Interrupts();
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 TRKTargetTranslate(u32 param_0)
 {
     if (param_0 >= lc_base) {
@@ -113,6 +119,9 @@ static inline void __TRK_copy_vectors(void)
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError TRKInitializeTarget(void)
 {
     gTRKState.isStopped = TRUE;

@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x80143570
  * @note Size: 0x3C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Computes all 4 cubic Hermite spline basis weights for parameter t,
  * confirmed via the retail literal-pool constants (1.0f = 1.0f,
@@ -44,7 +44,7 @@ void GetHermiteBasis(f32 *out, f32 t) {
 /**
  * @note Address: 0x80143558
  * @note Size: 0x18
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Real math confirmed via the retail literal-pool constants: 2.0f
  * = 2.0f and 3.0f = 3.0f (extracted directly from the DOL's

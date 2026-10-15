@@ -103,7 +103,7 @@ TexturedRect g_holePreviewMapRects[18] = {
 /**
  * @note Address: 0x800C6708
  * @note Size: 0x180
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Init handler for game state 19 (hole preview) - allocates+zeroes this
  * state's own 0x40-byte context (Z_Malloc, stored to g_holePreviewState,
@@ -261,7 +261,7 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
 /**
  * @note Address: 0x800C6080
  * @note Size: 0x438
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 12 (rawdiff)
+ * @note Match: 100%
  *
  * See game/HolePreviewState.h for the full writeup of this function's real
  * mode-dispatch/timer/fade mechanism.
@@ -520,7 +520,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
 /**
  * @note Address: 0x800C5ABC
  * @note Size: 0x3A0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  * GAME_STATE_HOLE_PREVIEW (19)'s real per-frame update - see
  * include/game/GameState.h's own enum comment and
  * include/game/HolePreviewState.h for the full evidence trail.

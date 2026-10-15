@@ -6,6 +6,9 @@
 static void BlockReadCallback(s32 chan, s32 result);
 static void BlockWriteCallback(s32 chan, s32 result);
 
+/**
+ * @note Match: 100%
+ */
 static void BlockReadCallback(s32 chan, s32 result) {
     CARDControl* card;
     CARDCallback callback;
@@ -36,6 +39,9 @@ static void BlockReadCallback(s32 chan, s32 result) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 __CARDRead(s32 chan, u32 addr, s32 length, void* dst, CARDCallback callback) {
     CARDControl* card;
 
@@ -53,6 +59,9 @@ s32 __CARDRead(s32 chan, u32 addr, s32 length, void* dst, CARDCallback callback)
     return __CARDReadSegment(chan, BlockReadCallback);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void BlockWriteCallback(s32 chan, s32 result) {
     CARDControl* card;
     CARDCallback callback;
@@ -88,6 +97,9 @@ static void BlockWriteCallback(s32 chan, s32 result) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 __CARDWrite(s32 chan, u32 addr, s32 length, void* dst, CARDCallback callback) {
     CARDControl* card;
     card = &__CARDBlock[chan];

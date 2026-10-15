@@ -77,7 +77,7 @@ void SetSquareTargetBubble(Actor *actor, Actor *bubble) {
 /**
  * @note Address: 0x80099944
  * @note Size: 0x300
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Tick of a square target (code 0x41). State 0 waits for the level player,
  * standing (frog state 6) and not in state 0x80, to be within its height

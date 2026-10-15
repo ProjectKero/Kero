@@ -15,7 +15,7 @@ BubblePostList g_bubblePosts;
 /**
  * @note Address: 0x8008681C
  * @note Size: 0x180
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Tick of a Bubble Post. State 1 runs event 0 (the script swings the camera
  * to the frog and recolours it), flips the posts' shared toggle and runs
@@ -85,7 +85,7 @@ void TickBubblePost(void *a, Actor *self) {
 /**
  * @note Address: 0x800867B0
  * @note Size: 0x6C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Hit handler of a Bubble Post: unless a round is ending (level flags 0x820)
  * or the post is busy, notes the mover, plays sound 0xD8 at it and starts

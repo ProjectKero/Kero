@@ -96,7 +96,7 @@ static inline void SetFaceFrame(RenderSlotExtraData *extra, s32 frame) {
  * starts the idle animation 0, or, from pose 1, queues its closing
  * animation 8 unless 0 or 8 is already playing. Either way the walk
  * request is cleared, and an animation already playing isn't restarted.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 void SetHubCharacterPose(Actor *actor, s32 pose) {
     s32 anim = -1;
@@ -136,7 +136,7 @@ void SetHubCharacterPose(Actor *actor, s32 pose) {
  * returns to zero, ending the walk with 3 or 4. The walk plays footstep
  * sounds 0x18D and 0x18E, flags 0x1000 and 0x2000 marking which step was
  * played.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  */
 void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     RenderSlotExtraData *self = actor->extraData;
@@ -203,7 +203,7 @@ void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt
  *
  * NonMatching: register numbering only (`frame` and the model pointer
  * swap r28/r29).
- * @note Match: 99.70% (fuzzy) 11 (objcmp) 11 (rawdiff)
+ * @note Match: 99.70% (fuzzy) 8 (objcmp) 8 (rawdiff)
  */
 void UpdateHubPosedCharacter(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     s32 frame;
@@ -273,7 +273,7 @@ void UpdateHubPosedCharacter(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  *
  * NonMatching: register numbering only (the distance temporaries, and
  * the step and its absolute value swap f28/f29).
- * @note Match: 99.55% (fuzzy) 23 (objcmp) 23 (rawdiff)
+ * @note Match: 99.55% (fuzzy) 16 (objcmp) 16 (rawdiff)
  */
 void FollowCourseSelectModel(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     Vec toLeader;
@@ -350,7 +350,7 @@ void UpdateHubFollower(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  * Sets `actor`'s pose, queueing the animation it starts with (and, for
  * the idle variations, a random loop count); poses 10 and 11 switch
  * animation at once and hold it.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  */
 void SetActorPose(Actor *actor, s32 pose) {
     s32 anim = -1;
@@ -398,7 +398,7 @@ void SetActorPose(Actor *actor, s32 pose) {
  * Idle poses 6-9: each idle variation (animations 8-15) runs its
  * start, loops `poseRepeats` times and ends, then the slot returns to the
  * plain idle loop (animation 0, pose 0).
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  */
 void UpdatePoseIdleLoops(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     if (extra->pendingAnim == -1) {

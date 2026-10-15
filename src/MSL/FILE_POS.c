@@ -4,6 +4,9 @@
 int _fseek(FILE* file, unsigned long offset, int whence);
 long ftell(FILE* stream);
 
+/**
+ * @note Match: 100%
+ */
 long ftell(FILE* stream)
 {
     int charsInUndoBuffer = 0;
@@ -28,6 +31,9 @@ long ftell(FILE* stream)
     return (position);
 }
 
+/**
+ * @note Match: 100%
+ */
 int _fseek(FILE* file, unsigned long offset, int whence)
 {
     if (file->mode.file_kind != 1 || file->state.error != 0) {
@@ -79,6 +85,9 @@ int _fseek(FILE* file, unsigned long offset, int whence)
     return 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 int fseek(FILE* stream, unsigned long offset, int whence)
 {
     int code;

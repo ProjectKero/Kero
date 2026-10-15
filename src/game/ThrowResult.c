@@ -184,7 +184,7 @@ static inline PlayerState *GetActivePlayerState(void) {
 /**
  * @note Address: 0x8006D70C
  * @note Size: 0x4F4
- * @note Match: 99.37% (fuzzy) 230 (objcmp) 230 (rawdiff)
+ * @note Match: 99.37% (fuzzy) 209 (objcmp) 209 (rawdiff)
  *
  * Sets the throw-result board `sub` (ctx+0x808) to its resting layout: the
  * screen positions, scales and fades of its widgets in pairs of a current
@@ -456,7 +456,7 @@ void CopyPlayerCustomization(ThrowResultScreen *screen) {
 /**
  * @note Address: 0x8006D15C
  * @note Size: 0x340
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 35 (rawdiff)
+ * @note Match: 100%
  *
  * Opens the throw-result board's stocked item list (phase 1, layout kind
  * 1): slides the board widgets to their item-list positions, lays the
@@ -542,7 +542,7 @@ void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
 /**
  * @note Address: 0x8006CE34
  * @note Size: 0x328
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 55 (rawdiff)
+ * @note Match: 100%
  *
  * Opens the throw-result board's frog list (phase 2, layout kind 2):
  * slides the board widgets to their frog-list positions, lays the three
@@ -631,7 +631,7 @@ void ResetThrowResultLayoutPhase2(ThrowResultScreen *sub) {
 /**
  * @note Address: 0x8006CCF0
  * @note Size: 0x144
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 12 (rawdiff)
+ * @note Match: 100%
  *
  * Starts the throw-result screen on the record `sub` (ctx+0x808 of the
  * attract/level state): clears its +0xB..+0xD bytes, has ResetThrowResultBoardLayout set up
@@ -683,7 +683,7 @@ void StartThrowResultScreen(ThrowResultScreen *sub) {
 /**
  * @note Address: 0x8006CB7C
  * @note Size: 0x174
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
+ * @note Match: 100%
  *
  * Steps 3 independent accumulators forward by `dt` in fixed
  * `0.033333335f` (~1/30s) increments, each running until its own
@@ -967,7 +967,7 @@ void DrawSplitFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
 /**
  * @note Address: 0x8006C144
  * @note Size: 0x3AC
- * @note Match: 98.43% (fuzzy) 73 (objcmp) 73 (rawdiff)
+ * @note Match: 98.43% (fuzzy) 62 (objcmp) 62 (rawdiff)
  *
  * A byte-identical copy of DrawWindowFrame; the other table entry.
  */
@@ -1016,7 +1016,7 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
 /**
  * @note Address: 0x8006BD98
  * @note Size: 0x3AC
- * @note Match: 98.43% (fuzzy) 73 (objcmp) 73 (rawdiff)
+ * @note Match: 98.43% (fuzzy) 62 (objcmp) 62 (rawdiff)
  *
  * Draws a window's frame at `pos` ((pos[0], pos[4]) is its top left): the nine
  * pieces of g_windowFrameRects (corners, edges and the fill) and, when the window's
@@ -1093,7 +1093,7 @@ void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
 /**
  * @note Address: 0x8006BC50
  * @note Size: 0xCC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * If `arg0`'s +0x93C alpha field (as a 0-255 byte) is nonzero, sets the
  * TEV preset then draws a fixed white quad with that alpha, offset by
@@ -1115,7 +1115,7 @@ void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 99.50% (fuzzy) 72 (objcmp) 72 (rawdiff)
+ * @note Match: 99.50% (fuzzy) 61 (objcmp) 61 (rawdiff)
  *
  * The throw-result board, drawn by UpdateLevelStateAttractMode while the
  * active player's sub-state is 7 (while UpdateSuddenDeathThrowResult takes
@@ -1380,7 +1380,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
 /**
  * @note Address: 0x80069BE0
  * @note Size: 0x1494
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 172 (rawdiff)
+ * @note Match: 100%
  *
  * Input handler of the throw-result board (`ctx->throwResult`) while it is
  * on screen; returns 0 once the board has faded out after being dismissed

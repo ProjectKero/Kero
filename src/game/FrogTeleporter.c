@@ -55,7 +55,7 @@
 /**
  * @note Address: 0x80051DF4
  * @note Size: 0x148
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Sets up a type 0x12 actor: allocates its extra data, clears its counters,
  * stores the two ints and two floats it is given and starts its fade
@@ -142,7 +142,7 @@ void ResumeFrogTeleporter(Actor *actor) {
 /**
  * @note Address: 0x80051B8C
  * @note Size: 0x240
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
+ * @note Match: 100%
  *
  * One tick of the Frog Teleporter's inward spiral around `anchor`. Advances the
  * spiral's progress (+0x38) by an eased step; when it reaches its limit the
@@ -204,7 +204,7 @@ void TickFrogTeleporterSpiral(Scene *scene, Actor *anchor, FrogTeleporterState *
 /**
  * @note Address: 0x80051824
  * @note Size: 0x368
- * @note Match: 98.90% (fuzzy) 121 (objcmp) 121 (rawdiff)
+ * @note Match: 98.90% (fuzzy) 113 (objcmp) 113 (rawdiff)
  *
  * The launch step of the teleporter: puts the frog on the teleporter (a little above it) and
  * flings it toward the target. The throw direction is the flat direction to
@@ -275,7 +275,7 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
 /**
  * @note Address: 0x800512D0
  * @note Size: 0x554
- * @note Match: 94.04% (fuzzy) 104 (objcmp) 104 (rawdiff)
+ * @note Match: 94.04% (fuzzy) 93 (objcmp) 93 (rawdiff)
  *
  * Per-frame update of a Frog Teleporter (ACTOR_CODE_FROG_TELEPORTER). Its
  * state (FrogTeleporterState.mode) runs: wait for the frog to land on it
@@ -691,7 +691,7 @@ s32 IsChainedFieldClear(void *ctx) {
 /**
  * @note Address: 0x80050F90
  * @note Size: 0xF4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 13 (rawdiff)
+ * @note Match: 100%
  *
  * Fills `arg1`'s own 8 f32 fields (+0x40/+0x44/+0x48/+0x4C = 3 fade
  * thresholds + a fixed "hold" level, +0x50/+0x54/+0x58/+0x5C = 3 zeros +
@@ -750,7 +750,7 @@ void AddPerpendicularXZ(void *a, void *b, void *out) {
 /**
  * @note Address: 0x80050B00
  * @note Size: 0x45C
- * @note Match: 98.19% (fuzzy) 118 (objcmp) 118 (rawdiff)
+ * @note Match: 98.19% (fuzzy) 117 (objcmp) 117 (rawdiff)
  *
  * Draw callback of a ParticleTask whose particles are plain camera-facing quads
  * in their own color and no texture: `size` either side of the particle's

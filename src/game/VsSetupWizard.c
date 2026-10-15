@@ -230,7 +230,7 @@ void ResetVsWizardItemScales(VsSetupWizard *wizard, s32 playerIndex) {
 /**
  * @note Address: 0x800815F4
  * @note Size: 0x754
- * @note Match: 97.24% (fuzzy) 36 (objcmp) 36 (rawdiff)
+ * @note Match: 97.24% (fuzzy) 33 (objcmp) 33 (rawdiff)
  *
  * Init handler of GAME_STATE_VS_SETUP (13). Allocates and zeroes the
  * wizard (g_vsSetupState) and g_levelTransitionParams, loads the state's
@@ -589,7 +589,7 @@ void ExitVsSetupState(void) {
 /**
  * @note Address: 0x80081414
  * @note Size: 0xF8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
  *
  * Refreshes the GET READY screen's current cursor-highlight widget
  * position within a VS setup wizard record (see
@@ -743,7 +743,7 @@ void BuildVsPlayerOrder(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 99.86% (fuzzy) 198 (objcmp) 198 (rawdiff)
+ * @note Match: 99.86% (fuzzy) 177 (objcmp) 177 (rawdiff)
  *
  * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
  * state 13): runs `b` catch-up ticks of the phase machine (`phase`: the
@@ -1566,7 +1566,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
 /**
  * @note Address: 0x8007E94C
  * @note Size: 0xBF8
- * @note Match: 99.51% (fuzzy) 128 (objcmp) 128 (rawdiff)
+ * @note Match: 99.51% (fuzzy) 66 (objcmp) 66 (rawdiff)
  *
  * Draws the player-order page of the Vs setup wizard, slid by
  * panelX[2]: an optional frame (while fieldB1B is set), the title, then
@@ -1710,7 +1710,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007D718
  * @note Size: 0x1234
- * @note Match: 98.39% (fuzzy) 232 (objcmp) 232 (rawdiff)
+ * @note Match: 98.39% (fuzzy) 144 (objcmp) 144 (rawdiff)
  *
  * Draws the Vs setup wizard. Each panel is drawn only while its slide-in
  * position (`panelX[]`, `playerPanelX[]`) is on screen, within

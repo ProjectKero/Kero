@@ -43,6 +43,9 @@ static void dataInitStackInstance(GSTACK_INST* inst, unsigned long id, unsigned 
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 void dataInitStack(
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
     unsigned long aramBase, unsigned long aramSize
@@ -89,6 +92,9 @@ static MEM_DATA* GetLayerAddr(u16 id, POOL_DATA* pool) {
   return pool == NULL ? NULL : GetPoolAddr(id, (MEM_DATA*)((u8*)pool + pool->layerOff));
 }
 
+/**
+ * @note Match: 100%
+ */
 static void InsertData(u16 id, void* data, u8 dataType, u32 remove) {
   MEM_DATA* m; // r30
 
@@ -244,6 +250,9 @@ void sndSetSampleDataUploadCallback(void* (*callback)(u32, u32), u32 chunckSize)
   hwSetSaveSampleCallback(callback, chunckSize);
 }
 
+/**
+ * @note Match: 100%
+ */
 bool sndPushGroup(void* prj_data, u16 gid, void* samples, void* sdir, void* pool) {
   GROUP_DATA* g; // r31
   MUSY_ASSERT_MSG(prj_data != NULL, "Project data pointer is NULL");
@@ -289,6 +298,7 @@ bool sndPushGroup(void* prj_data, u16 gid, void* samples, void* sdir, void* pool
 
 
 
+ * @note Match: 100%
 */
 bool sndPopGroup() {
   GROUP_DATA* g;
@@ -434,6 +444,9 @@ u32 sndStackGetAvailableSampleMemory(unsigned long id) {
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 u32 seqPlaySong(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 irq_call, u8 studio) {
   int i;
   GROUP_DATA* g;
@@ -575,6 +588,9 @@ inline u32 _seqPlaySong(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8
 #endif
 
 
+/**
+ * @note Match: 100%
+ */
 u32 sndSeqPlayEx(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 studio) {
 #if MUSY_VERSION == MUSY_VERSION_CHECK(2, 0, 3)
   return _seqPlaySong(sgid, sid, arrfile, para, 0, studio);

@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x8013EF9C
  * @note Size: 0xD0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * A single-shot zlib `inflate` wrapper: decompresses one whole buffer
  * in a single `inflate(&strm, Z_FINISH)` call, assuming the caller has

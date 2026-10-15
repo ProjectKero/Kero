@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x801397D0
  * @note Size: 0x454
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Writes `channel`'s first `valueCount` values at `frame` to `out`,
  * holding the first and last keys outside their range. Between two keys

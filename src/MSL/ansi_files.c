@@ -69,6 +69,9 @@ files __files = {
     },
 };
 
+/**
+ * @note Match: 100%
+ */
 void __close_all(void)
 {
     FILE* file = &__files._stdin;

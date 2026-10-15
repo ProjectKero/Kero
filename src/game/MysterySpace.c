@@ -93,7 +93,7 @@ static inline void RestoreSavedTransform(Actor *node) {
 /**
  * @note Address: 0x8007CD00
  * @note Size: 0x5A0
- * @note Match: 99.42% (fuzzy) 48 (objcmp) 48 (rawdiff)
+ * @note Match: 99.42% (fuzzy) 25 (objcmp) 25 (rawdiff)
  *
  * Tick of a Mystery Space (actor code 0x31, the red ? balloon; InitMysterySpace).
  * 0: armed and the level's player (a kind-6 carriable the level lets act)
@@ -263,7 +263,7 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
  * Makes `node` a crane arm (code 0x32), saves its
  * orientation and position in it, and resets it to them (which also clears
  * the elapsed time and the mode).
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 void InitCraneArm(Actor *node) {
     CraneArmExtraData *state;
@@ -283,7 +283,7 @@ void InitCraneArm(Actor *node) {
  *
  * Puts `node` back to the orientation and position it saved and stops
  * its turn (mode 0). Does nothing for NULL. StartCraneArm inlines it.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 void ResetCraneArm(Actor *node) {
     RestoreSavedTransform(node);
@@ -295,7 +295,7 @@ void ResetCraneArm(Actor *node) {
  *
  * Restores the saved orientation and position, starts `node` turning
  * (mode 1) and plays its sound. Does nothing for NULL.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  */
 void StartCraneArm(Actor *node) {
     if (node != NULL) {
@@ -317,7 +317,7 @@ void StartCraneArm(Actor *node) {
  * plays; before that the node's three basis vectors are the saved ones
  * rotated about the first saved vector by the eased fraction of a
  * quarter turn.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  */
 void TickCraneArm(Scene *scene, Actor *node) {
     CraneArmExtraData *state = (CraneArmExtraData *) node->extraData;
@@ -347,7 +347,7 @@ void TickCraneArm(Scene *scene, Actor *node) {
 /**
  * @note Address: 0x8007C4D4
  * @note Size: 0x4F4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Draws a Mystery Space node (the red ? balloon) (kind 11 of the node-item draw table): the
  * balloon's own primitive, then its string, a ribbon turned to face the camera

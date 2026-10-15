@@ -485,7 +485,7 @@ static inline void SeekTrackCursorToActorHeight(Actor *actor, RenderSlotExtraDat
 /**
  * @note Address: 0x800224DC
  * @note Size: 0x23C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
+ * @note Match: 100%
  *
  * The movement-state cluster's shared "fire event `b` on `actor`"
  * dispatcher - reached from 70+ call sites project-wide. Shifts
@@ -641,7 +641,7 @@ void SetMovementPose(Actor *actor, s32 b) {
 /**
  * @note Address: 0x80022460
  * @note Size: 0x7C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * `obj = a->0x74`. Sets obj->0x7A to 7, obj->0xC4 to 1.0f, and updates obj's
  * own flags word (obj+0): clears bits 0x60002227, sets bit 0x10000000 always,
@@ -712,7 +712,7 @@ void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter
 /**
  * @note Address: 0x8002226C
  * @note Size: 0xFC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Starts a sweep for `actor` with the record `sweep` (kept at
  * extraData+0x110): clears extraData+0x44, sets +0x45 to a random bit, keeps
@@ -747,7 +747,7 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
 /**
  * @note Address: 0x80022108
  * @note Size: 0x164
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Resets the walker state at `actor->extraData` for a new launch: clears
  * +0x44, sets +0x45 to the byte at +0x25 of the record at +0x118 plus a
@@ -791,7 +791,7 @@ void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
 /**
  * @note Address: 0x80021FE8
  * @note Size: 0x120
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
+ * @note Match: 100%
  *
  * Starts a random lob for `actor`: `sweep` becomes the record at
  * extraData+0x110, extraData+0x44/+0x45 are cleared and the actor's position
@@ -864,7 +864,7 @@ static inline s32 GroundFrameUnder(Actor *actor, RenderSlotExtraData *extra, Vec
 /**
  * @note Address: 0x80021B30
  * @note Size: 0x4B8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 14 (rawdiff)
+ * @note Match: 100%
  *
  * Starts an actor on a jump toward `target`. The actor's basis is re-seated
  * on the ground it stands on (the cached ground record, or the nearest node
@@ -928,7 +928,7 @@ void StartJumpToFly(Actor *actor, Actor *target) {
 /**
  * @note Address: 0x80021A18
  * @note Size: 0x118
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Sets up the walker sweep record at extraData+0x110 for a launch along
  * `dir`: clears its angle and +0x8C, stores the normalised direction in
@@ -975,7 +975,7 @@ static inline s32 GetActiveItem(u32 levelFlags) {
 /**
  * @note Address: 0x80021620
  * @note Size: 0x3F8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Tries to bounce `actor` off the ground it just landed on; `state114` is
  * the surface state (only its upper byte is used). Returns 1 when it
@@ -1138,7 +1138,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 /**
  * @note Address: 0x80020F78
  * @note Size: 0x6A8
- * @note Match: 99.87% (fuzzy) 60 (objcmp) 60 (rawdiff)
+ * @note Match: 99.87% (fuzzy) 55 (objcmp) 55 (rawdiff)
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateThrowTrajectoryMovementState without the entry sound. Past the threshold it
@@ -1210,7 +1210,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 99.86% (fuzzy) 39 (objcmp) 39 (rawdiff)
+ * @note Match: 99.86% (fuzzy) 34 (objcmp) 34 (rawdiff)
  *
  * Sibling of UpdateBounceTrajectoryMovementState (same "follow a trajectory of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -1315,7 +1315,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 98.80% (fuzzy) 133 (objcmp) 133 (rawdiff)
+ * @note Match: 98.80% (fuzzy) 116 (objcmp) 116 (rawdiff)
  *
  * One of a cluster of near-identical per-actor "follow a trajectory of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -1455,7 +1455,7 @@ steered:
 /**
  * @note Address: 0x8001FA6C
  * @note Size: 0x6C8
- * @note Match: 99.88% (fuzzy) 61 (objcmp) 61 (rawdiff)
+ * @note Match: 99.88% (fuzzy) 55 (objcmp) 55 (rawdiff)
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (0x14A/0x14B,
@@ -1529,7 +1529,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 98.86% (fuzzy) 427 (objcmp) 427 (rawdiff)
+ * @note Match: 98.86% (fuzzy) 424 (objcmp) 424 (rawdiff)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -1719,7 +1719,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 96.55% (fuzzy) 881 (objcmp) 881 (rawdiff)
+ * @note Match: 96.65% (fuzzy) 605 (objcmp) 605 (rawdiff)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
@@ -1982,7 +1982,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 98.61% (fuzzy) 206 (objcmp) 206 (rawdiff)
+ * @note Match: 98.61% (fuzzy) 190 (objcmp) 190 (rawdiff)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as UpdateGroundLedgeProbeMovementState. Unlike that
@@ -2220,7 +2220,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 98.58% (fuzzy) 597 (objcmp) 597 (rawdiff)
+ * @note Match: 98.58% (fuzzy) 589 (objcmp) 589 (rawdiff)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -2503,7 +2503,7 @@ collision_tail:
 /**
  * @note Address: 0x8001C3B8
  * @note Size: 0x410
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 15 (rawdiff)
+ * @note Match: 100%
  *
  * Moves an actor along its facing by the forward distance its animation's root
  * bone covered this frame (`rootDelta.y` scaled by `unk10`) and settles it on
@@ -2597,7 +2597,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 98.40% (fuzzy) 160 (objcmp) 160 (rawdiff)
+ * @note Match: 98.40% (fuzzy) 129 (objcmp) 129 (rawdiff)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/
@@ -2878,7 +2878,7 @@ steered:
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 20 (rawdiff)
+ * @note Match: 100%
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -3013,7 +3013,7 @@ steered:
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 98.86% (fuzzy) 32 (objcmp) 32 (rawdiff)
+ * @note Match: 98.86% (fuzzy) 22 (objcmp) 22 (rawdiff)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -3157,7 +3157,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 99.34% (fuzzy) 534 (objcmp) 534 (rawdiff)
+ * @note Match: 99.34% (fuzzy) 514 (objcmp) 514 (rawdiff)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -3408,7 +3408,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
 /**
  * @note Address: 0x80018EF0
  * @note Size: 0x2E4
- * @note Match: 98.62% (fuzzy) 52 (objcmp) 52 (rawdiff)
+ * @note Match: 98.62% (fuzzy) 48 (objcmp) 48 (rawdiff)
  *
  * The ball's state while it rolls along a surface that carries a texture
  * animation. On entry (flag 0x800) it settles onto the node it touches,
@@ -3508,7 +3508,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 98.98% (fuzzy) 65 (objcmp) 65 (rawdiff)
+ * @note Match: 98.98% (fuzzy) 60 (objcmp) 60 (rawdiff)
  *
  * The movement state that walks the trajectory towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
@@ -3606,7 +3606,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
- * @note Match: 99.67% (fuzzy) 30 (objcmp) 30 (rawdiff)
+ * @note Match: 99.67% (fuzzy) 15 (objcmp) 15 (rawdiff)
  *
  * Swing-trajectory cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"
@@ -3753,7 +3753,7 @@ steered:
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 99.96% (fuzzy) 47 (objcmp) 47 (rawdiff)
+ * @note Match: 99.96% (fuzzy) 13 (objcmp) 13 (rawdiff)
  *
  * The movement state of a ball dropping into the hole. On its first frame
  * (flag 0x800) it zeroes the slide and walk velocities, sets gravity, and in
@@ -4008,7 +4008,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 /**
  * @note Address: 0x80016468
  * @note Size: 0x674
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
  *
  * The movement state that follows the trajectory while the frame counter
  * (obj->0xB8) is past 0x1D2, a sibling of UpdateLaunchTrajectoryMovementState.
@@ -4074,7 +4074,7 @@ void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
 /**
  * @note Address: 0x80015C70
  * @note Size: 0x7F8
- * @note Match: 99.53% (fuzzy) 127 (objcmp) 127 (rawdiff)
+ * @note Match: 99.53% (fuzzy) 111 (objcmp) 111 (rawdiff)
  *
  * A movement state for an actor standing on a texture-scrolling surface (a
  * conveyor): the surface carries it. The node it stands on (`groundNode`, found
@@ -4214,7 +4214,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x800151E8
  * @note Size: 0xA88
- * @note Match: 97.55% (fuzzy) 669 (objcmp) 669 (rawdiff)
+ * @note Match: 97.55% (fuzzy) 668 (objcmp) 668 (rawdiff)
  *
  * The slope slide of movement kinds 26 and 29, the same ground follow as
  * UpdateGroundSlideMovementState: advance and damp the velocity, find the
@@ -4360,7 +4360,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
 /**
  * @note Address: 0x80014928
  * @note Size: 0x8C0
- * @note Match: 99.06% (fuzzy) 88 (objcmp) 88 (rawdiff)
+ * @note Match: 99.06% (fuzzy) 70 (objcmp) 70 (rawdiff)
  *
  * The movement state of an actor sliding down a slope (movement kind 27), a
  * sibling of UpdateGroundLedgeProbeMovementState. Each frame it advances the
@@ -4487,7 +4487,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 99.71% (fuzzy) 28 (objcmp) 28 (rawdiff)
+ * @note Match: 99.71% (fuzzy) 5 (objcmp) 5 (rawdiff)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -4711,7 +4711,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 99.50% (fuzzy) 187 (objcmp) 187 (rawdiff)
+ * @note Match: 99.50% (fuzzy) 179 (objcmp) 179 (rawdiff)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -5101,7 +5101,7 @@ static void TiltTowardUpright(Actor *actor) {
 /**
  * @note Address: 0x80012E04
  * @note Size: 0x220
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Ground-probe "adopt/refine the actor's real Y position at `pos`"
  * helper shared by this whole ground/ledge-probe + swing-trajectory
@@ -5216,7 +5216,7 @@ s32 RefineActorGroundY(Actor *actor, RenderSlotExtraData *obj, Vec *pos, f32 wei
 /**
  * @note Address: 0x80012BD4
  * @note Size: 0x230
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * The ground lookup of the trajectory movement states. If the state (`obj`)
  * still tracks a node (obj+8) and it holds, uses it: `outNormal` is the
@@ -5293,7 +5293,7 @@ void *FindGroundUnderActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, Vec
 /**
  * @note Address: 0x800128F8
  * @note Size: 0x2DC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 7 (rawdiff)
+ * @note Match: 100%
  *
  * The movement states' shared fallback when the actor loses its footing:
  * clears the level's 0x04000000 bit and calls StopSparkleBurst; with level flag
@@ -5434,7 +5434,7 @@ sel2_unrecognized: {
 /**
  * @note Address: 0x8001267C
  * @note Size: 0x27C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Ground/ledge-probe search helper - see ProbePathGroundAhead's own
  * comment for the signature derivation. `obj->0x110` owns the same
@@ -5545,7 +5545,7 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
 /**
  * @note Address: 0x8001211C
  * @note Size: 0x560
- * @note Match: 99.79% (fuzzy) 18 (objcmp) 18 (rawdiff)
+ * @note Match: 99.79% (fuzzy) 12 (objcmp) 12 (rawdiff)
  *
  * Looks for a steppable collision node ahead of `actor`: the box of its extents
  * grown `reach` along its facing (rot[2]) is made the frame of a SweepQuery
@@ -5760,7 +5760,7 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
 /**
  * @note Address: 0x80011BA8
  * @note Size: 0x228
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * The signature derived from its own richest caller
  * (UpdateHoleCompletionMovementState) - see FindGroundHeight's own comment.
@@ -5872,7 +5872,7 @@ s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
 /**
  * @note Address: 0x80011944
  * @note Size: 0x264
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Ground lookup for `actor` that also reports a hit on the octree's own
  * surface (code 5) and stays inside the state `obj`'s reach: the octree gives
@@ -5965,7 +5965,7 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
 /**
  * @note Address: 0x800117AC
  * @note Size: 0x198
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Sibling of FindGroundHeightForActor that probes from `actor`'s own position and takes
  * the floor, ceiling and platform surfaces of the ground probe when they lie
@@ -6024,7 +6024,7 @@ s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *he
 /**
  * @note Address: 0x80011624
  * @note Size: 0x188
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Sibling of FindGroundHeight: the height of the ground under `pos` for `actor`
  * (`obj` holds its reach: +0x80 for the node search, +0xF0 as the highest a
@@ -6229,7 +6229,7 @@ static void StartHoleCompletionCamera(Actor *arg0, RenderSlotExtraData *arg1) {
 /**
  * @note Address: 0x800112CC
  * @note Size: 0x14C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * The out-of-line copy of SnapToAttachPoints. Returns whether host's
  * attach points were available.

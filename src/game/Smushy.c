@@ -38,7 +38,7 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
 /**
  * @note Address: 0x80042580
  * @note Size: 0x180
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
+ * @note Match: 100%
  *
  * Sets up a smushy gadget (actor code 8) on `actor`: marks it (flag 0x100000 set, 0x60000040
  * cleared, low six bits of byte 0x1B cleared, FlagAncestorGroups with mask 4), gives it extra data with a child actor and the shape indices of the
@@ -118,7 +118,7 @@ void ResumeSmushy(Actor *actor) {
  * script event 6 runs.
  *
  * NonMatching: float register numbering (retail keeps three values in f29 to f31) and the shared-pool conversion constant.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 16 (rawdiff)
+ * @note Match: 100%
  */
 static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
     Actor *log = sub->log;
@@ -182,7 +182,7 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
  * `grabbed` is set the player is kept in pose 8. Returns 0.
  *
  * NonMatching: register numbering only.
- * @note Match: 99.18% (fuzzy) 64 (objcmp) 64 (rawdiff)
+ * @note Match: 99.18% (fuzzy) 42 (objcmp) 42 (rawdiff)
  */
 s32 TickSmushy(Scene *scene, Actor *actor) {
     SmushyExtraData *extra = actor->extraData;
@@ -349,7 +349,7 @@ s32 AreEmitterTasksIdle(void *arg0) {
 /**
  * @note Address: 0x80041B44
  * @note Size: 0x120
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Creates the actor SpawnPositionedEmitter makes from `a` at (0, 1, 0), clears its
  * 0x20000040 flags and sets 0x100000, gives it a particle actor whose two
@@ -379,7 +379,7 @@ Actor *SpawnSmushyEmitter(Actor *a, f32 value) {
 /**
  * @note Address: 0x80041B28
  * @note Size: 0x1C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets actor's extra-data buffer's own +0x3C field to `horizontalSpeed`
  * and +0x40 to `-verticalSpeed * 0.017453292f`.
@@ -395,7 +395,7 @@ void SetProjectileVelocity(Actor *actor, f32 horizontalSpeed, f32 verticalSpeed)
 /**
  * @note Address: 0x80041B08
  * @note Size: 0x20
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Sets actor's extra-data buffer's own +0x44/+0x48/+0x4C fields to
  * `pitchDeg*0.017453292f`, `value`, and `yawDeg*0.017453292f` respectively.

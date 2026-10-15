@@ -372,6 +372,9 @@ asm int OSSwitchFiber(register u32 pc, register u32 newsp) {
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 void OSClearContext(register OSContext* context) {
     context->mode = 0;
     context->state = 0;
@@ -439,6 +442,9 @@ asm void OSInitContext(register OSContext* context, register u32 pc, register u3
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 void OSDumpContext(OSContext* context) {
     u32 i;
     u32* p;
@@ -531,6 +537,9 @@ _restoreAndExit:
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 void __OSContextInit(void) {
     __OSSetExceptionHandler(__OS_EXCEPTION_FLOATING_POINT, OSSwitchFPUContext);
     __OSFPUContext = NULL;

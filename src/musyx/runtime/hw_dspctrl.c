@@ -369,6 +369,9 @@ SND_MESSAGE_CALLBACK salMessageCallback = NULL;
 #define SAL_MALLOC salMallocPhysical
 #endif
 
+/**
+ * @note Match: 100%
+ */
 bool salInitDspCtrl(u8 numVoices, u8 numStudios, u32 defaultStudioDPL2) {
   u32 i;         // r31
   u32 j;         // r27
@@ -477,6 +480,9 @@ bool salInitDspCtrl(u8 numVoices, u8 numStudios, u32 defaultStudioDPL2) {
   return FALSE;
 }
 
+/**
+ * @note Match: 100%
+ */
 void salInitHRTFBuffer() {
   memset(dspHrtfHistoryBuffer, 0, 0x100);
 #if MUSY_TARGET == MUSY_TARGET_DOLPHIN
@@ -505,6 +511,9 @@ bool salExitDspCtrl() {
   return TRUE;
 }
 
+/**
+ * @note Match: 100%
+ */
 void salActivateStudio(u8 studio, u32 isMaster, SND_STUDIO_TYPE type) {
   memset(dspStudio[studio].main[0], 0, 0x3c00);
 #if MUSY_TARGET == MUSY_TARGET_DOLPHIN
@@ -561,9 +570,15 @@ static const u16 dspMixerCyclesAux[32] = {
 #endif
 
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 2) // dropped in the SMS 2.0.3 fork (unused; kept for upstream <= 2.0.2)
+/**
+ * @note Match: 100%
+ */
 void salDeactivateStudio(u8 studio) { dspStudio[studio].state = 0; }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 static u32 salCheckVolErrorAndResetDelta(u16* dsp_vol, u16* dsp_delta, u16* last_vol, u16 targetVol,
                                          u16* resetFlags, u16 resetMask) {
   s16 d; // r31
@@ -601,11 +616,17 @@ static u32 salCheckVolErrorAndResetDelta(u16* dsp_vol, u16* dsp_delta, u16* last
   return 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void sal_setup_dspvol(u16* dsp_delta, u16* last_vol, u16 vol) {
   *dsp_delta = ((s16)vol - (s16)*last_vol) / 160;
   *last_vol += (s16)*dsp_delta * 160;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void sal_update_hostplayinfo(DSPvoice* dsp_vptr) {
   u32 old_lo; // r30
   u32 pitch;  // r31
@@ -639,6 +660,9 @@ static void AddDpop(s32* sum, s16 delta) {
   *sum = (*sum > 0x7fffff) ? 0x7fffff : (*sum < -0x7fffff ? -0x7fffff : *sum);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void DoDepopFade(long* dspStart, s16* dspDelta, long* hostSum) {
   if (*hostSum <= -160) {
     *dspDelta = (*hostSum <= -3200) ? 0x14 : (s16)(-*hostSum / 160);
@@ -652,6 +676,9 @@ static void DoDepopFade(long* dspStart, s16* dspDelta, long* hostSum) {
   *hostSum += *dspDelta * 160;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void HandleDepopVoice(DSPstudioinfo* stp, DSPvoice* dsp_vptr) {
   _PB* pb; // r31
   dsp_vptr->postBreak = 0;
@@ -714,6 +741,9 @@ static void HandleDepopVoice(DSPstudioinfo* stp, DSPvoice* dsp_vptr) {
 #endif
 }
 
+/**
+ * @note Match: 100%
+ */
 static void SortVoices(DSPvoice** voices, long l, long r) {
   long i;        // r28
   long last;     // r29
@@ -745,6 +775,9 @@ static void SortVoices(DSPvoice** voices, long l, long r) {
   SortVoices(voices, last + 1, r);
 }
 
+/**
+ * @note Match: 100%
+ */
 void salBuildCommandList(s16* dest, u32 nsDelay) {
 #if MUSY_TARGET == MUSY_TARGET_DOLPHIN
   static const u16 pbOffsets[9] = {10, 12, 24, 14, 16, 26, 18, 20, 22};
@@ -2022,11 +2055,17 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
 #endif
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 salSynthSendMessage(DSPvoice* dsp_vptr, u32 mesg) {
   return salMessageCallback == NULL ? FALSE
                                     : salMessageCallback(mesg, dsp_vptr->mesgCallBackUserValue);
 }
 
+/**
+ * @note Match: 100%
+ */
 void salActivateVoice(DSPvoice* dsp_vptr, u8 studio) {
   if (dsp_vptr->state != 0) {
     salDeactivateVoice(dsp_vptr);
@@ -2045,6 +2084,9 @@ void salActivateVoice(DSPvoice* dsp_vptr, u8 studio) {
   dsp_vptr->studio = studio;
 }
 
+/**
+ * @note Match: 100%
+ */
 void salDeactivateVoice(DSPvoice* dsp_vptr) {
   if (dsp_vptr->state == 0) {
     return;
@@ -2064,6 +2106,9 @@ void salDeactivateVoice(DSPvoice* dsp_vptr) {
 }
 
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 2) // dropped in the SMS 2.0.3 fork (unused; kept for upstream <= 2.0.2)
+/**
+ * @note Match: 100%
+ */
 void salReconnectVoice(DSPvoice* dsp_vptr, u8 studio) {
   if (dsp_vptr->state != 0) {
     if (dsp_vptr->prev != NULL) {
@@ -2091,6 +2136,9 @@ void salReconnectVoice(DSPvoice* dsp_vptr, u8 studio) {
   dsp_vptr->studio = studio;
 }
 
+/**
+ * @note Match: 100%
+ */
 bool salAddStudioInput(DSPstudioinfo* stp, SND_STUDIO_INPUT* desc) {
   if (stp->numInputs < 7) {
     stp->in[stp->numInputs].studio = desc->srcStudio;
@@ -2105,6 +2153,9 @@ bool salAddStudioInput(DSPstudioinfo* stp, SND_STUDIO_INPUT* desc) {
   return 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 bool salRemoveStudioInput(DSPstudioinfo* stp, SND_STUDIO_INPUT* desc) {
   long i; // r31
 
@@ -2122,6 +2173,9 @@ bool salRemoveStudioInput(DSPstudioinfo* stp, SND_STUDIO_INPUT* desc) {
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 void salHandleAuxProcessing() {
   DSPstudioinfo* r28;
   u8 st;             // r29

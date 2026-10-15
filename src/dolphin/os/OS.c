@@ -201,6 +201,9 @@ static void DisableWriteGatherPipe(void) {
     PPCMthid2(hid2);
 }
 
+/**
+ * @note Match: 100%
+ */
 u32 OSGetConsoleType(void) {
     if (!BootInfo || BootInfo->consoleType == 0) {
         return OS_CONSOLE_ARTHUR;
@@ -212,6 +215,9 @@ u32 OSGetConsoleType(void) {
 #undef NULL
 #define NULL 0
 
+/**
+ * @note Match: 100%
+ */
 void ClearArena(void)
 {
     if (OSGetResetCode() != 0x80000000) {
@@ -242,6 +248,9 @@ void ClearArena(void)
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 static void InquiryCallback(s32, DVDCommandBlock* block) {
     switch (block->state) {
     case 0:
@@ -253,6 +262,9 @@ static void InquiryCallback(s32, DVDCommandBlock* block) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 void OSInit(void) {
     BI2Debug *DebugInfo;
     void *debugArenaLo;
@@ -411,6 +423,9 @@ char * __OSExceptionNames[17] = {
 };
 #endif
 
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ */
 static void OSExceptionInit(void) {
     __OSException exception;
     void* destAddr;
@@ -631,6 +646,9 @@ asm void OSDefaultExceptionHandler(register __OSException exception, register OS
 #endif
 
 #ifdef __GEKKO__
+/**
+ * @note Match: 100%
+ */
 void __OSPSInit(void) {
 	PPCMthid2(PPCMfhid2() | 0x80000000 | 0x20000000);
 	ICFlashInvalidate();
@@ -651,10 +669,16 @@ void __OSPSInit(void) {
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 u32 __OSGetDIConfig(void) {
     return (__DIRegs[9] & 0xFF);
 }
 
+/**
+ * @note Match: 100%
+ */
 void OSRegisterVersion(const char* id) {
     OSReport("%s\n", id);
 }

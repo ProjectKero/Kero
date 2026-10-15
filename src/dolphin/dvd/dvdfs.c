@@ -30,6 +30,9 @@ static void cbForSeekSync(s32 result, DVDCommandBlock* block);
 static void cbForPrepareStreamAsync(s32 result, DVDCommandBlock* block);
 static void cbForPrepareStreamSync(s32 result, DVDCommandBlock* block);
 
+/**
+ * @note Match: 100%
+ */
 void __DVDFSInit(void) {
     BootInfo = (void*)OSPhysicalToCached(0);
     FstStart = BootInfo->FSTLocation;
@@ -61,6 +64,9 @@ static BOOL isSame(const char* path, const char* string) {
     return FALSE;
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 DVDConvertPathToEntrynum(const char* pathPtr) {
     const char* ptr;
     char* stringPtr;
@@ -178,6 +184,9 @@ BOOL DVDFastOpen(s32 entrynum, DVDFileInfo* fileInfo) {
     return TRUE;
 }
 
+/**
+ * @note Match: 100%
+ */
 BOOL DVDOpen(const char* fileName, DVDFileInfo* fileInfo) {
     s32 entry;
     char currentDir[128];
@@ -206,6 +215,9 @@ BOOL DVDOpen(const char* fileName, DVDFileInfo* fileInfo) {
     return TRUE;
 }
 
+/**
+ * @note Match: 100%
+ */
 BOOL DVDClose(DVDFileInfo* fileInfo) {
     ASSERTMSGLINE(530, fileInfo, "DVDClose(): null pointer is specified to file info address  ");
     DVDCancel(&(fileInfo->cb));
@@ -223,6 +235,9 @@ static u32 myStrncpy(char* dest, char* src, u32 maxlen) {
     return (maxlen - i);
 }
 
+/**
+ * @note Match: 100%
+ */
 static u32 entryToPath(u32 entry, char* path, u32 maxlen) {
     char* name;
     u32 loc;
@@ -273,6 +288,9 @@ static BOOL DVDConvertEntrynumToPath(s32 entrynum, char* path, u32 maxlen) {
     return TRUE;
 }
 
+/**
+ * @note Match: 100%
+ */
 BOOL DVDGetCurrentDir(char* path, u32 maxlen) {
     ASSERTMSG1LINE(671, (maxlen > 1), "DVDGetCurrentDir: maxlen should be more than 1 (%d is specified)", maxlen);
     return DVDConvertEntrynumToPath((s32)currentDirectory, path, maxlen);
@@ -296,6 +314,9 @@ BOOL DVDChangeDir(const char* dirName) {
     return TRUE;
 }
 
+/**
+ * @note Match: 100%
+ */
 BOOL DVDReadAsyncPrio(DVDFileInfo* fileInfo, void* addr, s32 length, s32 offset, DVDCallback callback, s32 prio) {
     ASSERTMSGLINE(736, fileInfo, "DVDReadAsync(): null pointer is specified to file info address  ");
     ASSERTMSGLINE(737, addr, "DVDReadAsync(): null pointer is specified to addr  ");
@@ -317,6 +338,9 @@ BOOL DVDReadAsyncPrio(DVDFileInfo* fileInfo, void* addr, s32 length, s32 offset,
 #define offsetof(type, memb) ((u32) & ((type*)0)->memb)
 #endif
 
+/**
+ * @note Match: 100%
+ */
 static void cbForReadAsync(s32 result, DVDCommandBlock* block) {
     DVDFileInfo* fileInfo;
 
@@ -327,6 +351,9 @@ static void cbForReadAsync(s32 result, DVDCommandBlock* block) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 s32 DVDReadPrio(DVDFileInfo* fileInfo, void* addr, s32 length, s32 offset, s32 prio) {
     int result;
     DVDCommandBlock* block;
@@ -369,6 +396,9 @@ s32 DVDReadPrio(DVDFileInfo* fileInfo, void* addr, s32 length, s32 offset, s32 p
     return retVal;
 }
 
+/**
+ * @note Match: 100%
+ */
 static void cbForReadSync(s32 result, DVDCommandBlock* block) {
     OSWakeupThread(&__DVDThreadQueue);
 }
@@ -508,6 +538,9 @@ void* DVDGetFSTLocation(void) {
 #define RoundUp32KB(x) (((u32)(x) + 32 * 1024 - 1) & ~(32 * 1024 - 1))
 #define Is32KBAligned(x) (((u32)(x) & (32 * 1024 - 1)) == 0)
 
+/**
+ * @note Match: 100%
+ */
 BOOL DVDPrepareStreamAsync(DVDFileInfo* fileInfo, u32 length, u32 offset, DVDCallback callback) {
     u32 start;
     
@@ -528,6 +561,9 @@ BOOL DVDPrepareStreamAsync(DVDFileInfo* fileInfo, u32 length, u32 offset, DVDCal
     return DVDPrepareStreamAbsAsync(&(fileInfo->cb), length, fileInfo->startAddr + offset, cbForPrepareStreamAsync);
 }
 
+/**
+ * @note Match: 100%
+ */
 static void cbForPrepareStreamAsync(s32 result, DVDCommandBlock* block) {
     DVDFileInfo* fileInfo;
     

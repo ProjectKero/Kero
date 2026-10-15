@@ -8,7 +8,7 @@
  * @note Size: 0x118
  *
  * Converts RGBA to `hsva` (each 0..1); the inverse of HsvToRgb.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
+ * @note Match: 100%
  */
 void RgbToHsv(f32 *hsva, f32 *rgba) {
     f32 min = rgba[0];
@@ -57,7 +57,7 @@ void RgbToHsv(f32 *hsva, f32 *rgba) {
  * @note Size: 0x150
  *
  * Converts `hsva` (hue, saturation, value and alpha, each 0..1) to RGBA.
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  */
 void HsvToRgb(f32 *rgba, f32 *hsva) {
     s32 sector;

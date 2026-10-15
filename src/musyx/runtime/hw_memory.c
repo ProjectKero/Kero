@@ -6,4 +6,7 @@ void* salMalloc(size_t len) { return salHooks.malloc(len); }
 void* salMallocPhysical(size_t len) { return salHooks.mallocPhysical(len); }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 void salFree(void* addr) { salHooks.free(addr); }

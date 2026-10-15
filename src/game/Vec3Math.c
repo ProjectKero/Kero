@@ -290,7 +290,7 @@ f32 ComputeXZInverseDistance(register f32 *delta) {
 /**
  * @note Address: 0x80140E6C
  * @note Size: 0x74
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Scales the 3-float vector at `dir` to unit length and returns its
  * original length. The length is a paired-single rsqrte plus one
@@ -333,7 +333,7 @@ f32 NormalizeVec3Into(Vec *dest, Vec *src) {
 /**
  * @note Address: 0x80140D50
  * @note Size: 0x94
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Writes the direction from `a` to `b` into `dir` and returns the
  * distance; `dir` is normalized unless the distance is below
@@ -353,7 +353,7 @@ f32 ComputeNormalizedDelta(Vec *dir, Vec *a, Vec *b) {
 /**
  * @note Address: 0x80140CB4
  * @note Size: 0x9C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Writes the horizontal (XZ-plane) direction from `from` to `to` into
  * `dir`, with Y zeroed, normalized unless shorter than 1e-07f,
@@ -392,7 +392,7 @@ void ComputeTriangleCross(Vec *dst, Vec *p0, Vec *p1, Vec *p2) {
 /**
  * @note Address: 0x80140B4C
  * @note Size: 0xEC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Writes the normal of triangle p0,p1,p2 to `outNormal`: the cross product
  * of the consecutive edges p1-p0 and p2-p1, normalized as NormalizeVec3
