@@ -902,10 +902,12 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
     }
 }
 
+static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos);
+
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 97.66% (fuzzy) 320 (objcmp) 320 (rawdiff)
+ * @note Match: 97.77% (fuzzy) 307 (objcmp) 307 (rawdiff)
  *
  * Champion state 0, the start of a turn. On its first frame (phaseStep 0)
  * it frees the snapshot ring and, once every player has finished, moves on
@@ -923,12 +925,8 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
  */
 s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
-    u16 hitSteps;
     Vec aimDelta;
-    f32 sinTmp;
-    f32 cosTmp;
     int activePlayer;
-    s32 landingBlocked;
     s32 slot5;
     PlayerState *playerCursor;
     s32 playerIndex;
@@ -1142,39 +1140,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                             level->flags &= 0xFFFFFFFE;
                         }
 
-                        do {
-                            landingBlocked = 1;
-                            if (CalcProjectileRange(level->sweep.speed, level->sweep.angle, level->sweep.gravityScale) > dist) {
-                                f32 dz, cosVal, sinVal, gate;
-
-                                dz = level->aimTarget.y - level->aimFrom.y;
-                                SinCosPoly(&sinTmp, &cosTmp, -level->sweep.angle);
-                                cosVal = cosTmp;
-                                sinVal = sinTmp;
-                                gate = 2.0f * ((cosVal * (dist * sinVal)) - (cosVal * (dz * cosVal)));
-
-                                if (gate > 0.0f) {
-                                    f32 num = (9.81f * level->sweep.gravityScale);
-                                    f32 dz2 = dist * FastSqrt(num / gate);
-
-                                    level->sweep.speed = dz2;
-
-                                    if (!(level->flags & 1)) {
-                                        if (level->sweep.speed > level->sweep.maxSpeed) {
-                                            level->sweep.speed = level->sweep.maxSpeed;
-                                        } else if (level->sweep.angle < -1.4835298f) {
-                                            if (level->sweep.path == NULL) {
-                                                level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
-                                            }
-                                            if ((FindProjectileGroundHits(&level->sweep, &level->sweep.landing, &hitSteps) > 0) && ((s32) hitSteps < (s16) level->sweep.apexStep)) {
-                                                landingBlocked = 0;
-                                                level->sweep.angle = (f32) (level->sweep.angle - 0.17453294f);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        } while (landingBlocked == 0);
+                        FitShotToTarget(level, dist, (u8 *) &level->sweep.landing);
 
                         if (level->sweep.path != NULL) {
                             FreeIndexedElementArray(level->sweep.path);
@@ -1202,7 +1168,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8000B680
  * @note Size: 0x47C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Champion aim/turn-state child-actor placement helper - ~29 real call
  * sites project-wide, always as `PlaceAimTurnChildActors(rec, childA, childB)` where
@@ -1363,7 +1329,7 @@ void OnLevelPadTick(PadSlot *pad) {
 /**
  * @note Address: 0x8000AC44
  * @note Size: 0xA34
- * @note Match: 99.89% (fuzzy) 15 (objcmp) 15 (rawdiff)
+ * @note Match: 99.89% (fuzzy) 12 (objcmp) 12 (rawdiff)
  *
  * `g_championStateHandlers`'s own state 1 - Champion mode's real "AIM" phase:
  * the state that resets the throw-power meter and lets the active
@@ -1758,7 +1724,7 @@ static inline void UpdateTargetDistance(LevelData *level, Vec *pos) {
 /**
  * @note Address: 0x8000A10C
  * @note Size: 0xA00
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 27 (rawdiff)
+ * @note Match: 100%
  *
  * Champion state 3, the throw. On its first frame it saves the frog's
  * pose (swingStartPos/Rot), follows the frog with the camera and resolves
@@ -2183,7 +2149,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80009664
  * @note Size: 0x8C0
- * @note Match: 99.24% (fuzzy) 61 (objcmp) 61 (rawdiff)
+ * @note Match: 99.24% (fuzzy) 54 (objcmp) 54 (rawdiff)
  *
  * Champion mode's per-frame aim input, called by UpdateChampionAimPhase
  * with the player's pad and the scene view. The active
@@ -2846,6 +2812,52 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     return -1;
+}
+
+/* Lowers the shot until its arc reaches `dist`: the speed that lands it
+ * there, capped at the maximum; a steep shot that would hit the ground
+ * before its apex is flattened by ten degrees and solved again. A plain
+ * static here, as retail's pool shows: compiled right after
+ * UpdateChampionResultsTransitionPhase, then inlined into
+ * SetupLevelStateTurn; the linker strips the unused copy. */
+static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
+    for (;;) {
+        s32 done = 1;
+
+        if (CalcProjectileRange(level->sweep.speed, level->sweep.angle, level->sweep.gravityScale) > dist) {
+            f32 sinV;
+            f32 cosV;
+            f32 dz;
+            f32 gate;
+
+            dz = level->aimTarget.y - level->aimFrom.y;
+            SinCosPoly(&sinV, &cosV, -level->sweep.angle);
+            gate = 2.0f * (cosV * (dist * sinV) - cosV * (dz * cosV));
+            if (gate > 0.0f) {
+                f32 quotient = (9.81f * level->sweep.gravityScale) / gate;
+
+                level->sweep.speed = dist * FastSqrt(quotient);
+                if (!(level->flags & 1)) {
+                    if (level->sweep.speed > level->sweep.maxSpeed) {
+                        level->sweep.speed = level->sweep.maxSpeed;
+                    } else if (level->sweep.angle < -1.4835298f) {
+                        u16 hitSteps[16];
+
+                        if (level->sweep.path == NULL) {
+                            level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
+                        }
+                        if (FindProjectileGroundHits(&level->sweep, teePos, hitSteps) > 0 && hitSteps[0] < level->sweep.apexStep) {
+                            done = 0;
+                            level->sweep.angle -= 0.17453294f;
+                        }
+                    }
+                }
+            }
+        }
+        if (done) {
+            break;
+        }
+    }
 }
 
 static s32 FlyChampionIntroCurve(LevelData *level, SceneView *view);
