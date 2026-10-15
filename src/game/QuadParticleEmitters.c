@@ -365,7 +365,7 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x80038DF8
  * @note Size: 0x3E4
- * @note Match: 98.86% (fuzzy) 98 (objcmp) 98 (rawdiff)
+ * @note Match: 100%
  *
  * Steps every live particle of a QuadParticleTask by `dt` seconds (AllocTask
  * is given it as userData, and the emitter calls it first). A particle ages
@@ -381,6 +381,10 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
  * paired-single intrinsics and never emits them from C).
  */
 s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
+    f32 age;
+    f32 pull;
+    f32 gravityPull;
+    f32 base;
     register Actor *bounds;
     register f32 minXY;
     register f32 minZ;
@@ -411,11 +415,6 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
 
     p = task->particles;
     for (i = 0; i < task->count; i++, p++) {
-        f32 age;
-        f32 pull;
-        f32 gravityPull;
-        f32 base;
-
         if (p->age < 0.0f) {
             continue;
         }
@@ -458,7 +457,8 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
         p->size = p->sizeRate * dt + p->size;
         p->gravityScale = p->gravityRate * dt + p->gravityScale;
         p->angle = p->angleRate * dt + p->angle;
-        if (task->table == 3) {
+        switch (task->table) {
+        case 3:
             p->tick++;
             if (p->tick >= task->frameDelay) {
                 p->tick = 0;
@@ -467,6 +467,7 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
                     p->frame = 0;
                 }
             }
+            break;
         }
 
         {
