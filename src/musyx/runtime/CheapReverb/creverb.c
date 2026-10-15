@@ -428,6 +428,9 @@ static void HandleReverb(s32* sptr, struct _SND_REVSTD_WORK* rv) {
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 void ReverbSTDCallback(s32* left, s32* right, s32* surround, _SND_REVSTD_WORK* rv) {
   HandleReverb(left, rv);
 }

@@ -18,6 +18,9 @@ static inline void *AllocFromGameHeap(s32 size) {
     return Z_Malloc(size);
 }
 
+/**
+ * @note Match: 100%
+ */
 void *AllocCounted128ByteArray(s32 count) {
     s32 size = (count << 7) + 0x10;
     void *buf = AllocFromGameHeap(size);

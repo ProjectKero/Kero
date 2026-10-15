@@ -15,6 +15,7 @@
  * Finds `key` in the table's 16 bounds buckets (RENDER_SLOT_KEY_HASH);
  * on a match copies the node's two bounds vectors to `outVecA`/`outVecB`
  * and returns its data, else returns NULL.
+ * @note Match: 100%
  */
 ParsedBlobHeader *LookupRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const char *key, void *outVecA, void *outVecB) {
     s32 hash = RENDER_SLOT_KEY_HASH(key);

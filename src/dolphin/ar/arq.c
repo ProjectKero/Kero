@@ -73,6 +73,9 @@ void __ARQServiceQueueLo(void) {
  */
 void __ARQCallbackHack(u32 unused) {}
 
+/**
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 11 (rawdiff)
+ */
 void __ARQInterruptServiceRoutine() {
     if (__ARQCallbackHi) {
         __ARQCallbackHi((u32)__ARQRequestPendingHi);

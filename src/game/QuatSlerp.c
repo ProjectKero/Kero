@@ -15,6 +15,7 @@
  * shorter arc by negating `toQuat`'s weight; nearly equal quaternions
  * (1 - dot <= 0.001) blend linearly instead of dividing by a sine near 0.
  * `ratio` itself becomes `toQuat`'s weight.
+ * @note Match: 100%
  */
 Quaternion *QuatSlerp(Quaternion *outQuat, Quaternion *fromQuat, Quaternion *toQuat, f32 ratio) {
     f32 dot = fromQuat->x * toQuat->x + fromQuat->y * toQuat->y +

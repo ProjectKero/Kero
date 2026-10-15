@@ -50,6 +50,7 @@ static inline BOOL SquareTargetContains(Actor *actor, Actor *player) {
  *
  * Makes `actor` a square target (code 0x41): stores `param` and starts it in
  * state 4, so its first tick resets it. Returns `actor`.
+ * @note Match: 100%
  */
 Actor *InitSquareTarget(Actor *actor, s32 param) {
     SquareTargetExtraData *extra;

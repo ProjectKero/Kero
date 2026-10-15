@@ -42,7 +42,8 @@ typedef struct PsPair {
 #endif
 
 /* 0x800B19D8: TranslateCollisionTree (ActorTree) needs the out-of-line
- * copy, which MWCC emits right after it. */
+ * copy, which MWCC emits right after it.
+ * @note Match: 100% */
 PSVEC_INLINE void AddVecInPlace(register Vec *a, register Vec *b) {
 #ifdef __MWERKS__ // clang-format off
     register f32 axy;

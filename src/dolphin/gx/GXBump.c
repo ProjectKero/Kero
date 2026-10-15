@@ -318,6 +318,9 @@ void GXSetTevIndRepeat(GXTevStageID tev_stage) {
  */
 void __GXUpdateBPMask(void) {}
 
+/**
+ * @note Match: 100%
+ */
 void __GXSetIndirectMask(u32 mask) {
     SET_REG_FIELD(664, __GXData->bpMask, 8, ~0xFF, mask);
 

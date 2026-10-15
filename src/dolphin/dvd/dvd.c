@@ -77,6 +77,9 @@ static void defaultOptionalCommandChecker(DVDCommandBlock* block, DVDLowCallback
 {
 }
 
+/**
+ * @note Match: 100%
+ */
 void DVDInit()
 {
 	if (DVDInitialized) {
@@ -1447,6 +1450,9 @@ static BOOL DVDCancelAllAsync(DVDCBCallback callback)
 	return retVal;
 }
 
+/**
+ * @note Match: 100%
+ */
 DVDDiskID* DVDGetCurrentDiskID()
 {
 	return (DVDDiskID*)OSPhysicalToCached(0);

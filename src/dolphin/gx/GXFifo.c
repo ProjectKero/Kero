@@ -583,10 +583,16 @@ OSThread* GXGetCurrentGXThread(void) {
     return __GXCurrentThread;
 }
 
+/**
+ * @note Match: 100%
+ */
 GXFifoObj* GXGetCPUFifo(void) {
     return (GXFifoObj*)CPUFifo;
 }
 
+/**
+ * @note Match: 100%
+ */
 GXFifoObj* GXGetGPFifo(void) {
     return (GXFifoObj*)GPFifo;
 }

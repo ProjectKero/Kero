@@ -57,8 +57,8 @@ CLAIM_RE = re.compile(
 
 # Function definition: return_type name(args) {
 FN_DEF_RE = re.compile(
-    r'^(?:static\s+)?(?:inline\s+)?(?:void|s?8|s?16|s?32|u8|u16|u32|f32|f64|'
-    r'[A-Z]\w*|[a-z]\w*)\s+(\w+)\s*\([^;]*\)\s*\{',
+    r'^(?:static\s+)?(?:inline\s+)?(?:const\s+)?(?:struct\s+|unsigned\s+)?'
+    r'\w+[\s*]+(\w+)\s*\([^;{]*\)\s*\{',
     re.MULTILINE
 )
 # `/* clang-format off */` and similar are not doc comments.
@@ -220,26 +220,31 @@ def find_missing_match(path, measured_cache, fuzzy_map):
             continue
         line_no = text[:m.start()].count('\n')  # 0-based
 
-        # Walk back through the immediately-preceding comment block
+        # Walk back over blank lines, preprocessor lines and one-line
+        # comments to the doc comment directly above, and read only that one
+        # block (never an earlier function's).
         has_match = False
         has_comment = False
         j = line_no - 1
         while j >= 0:
             stripped = lines[j].strip()
-            if CLANG_FORMAT_RE.match(stripped):
+            if stripped == '' or stripped.startswith('#') or CLANG_FORMAT_RE.match(stripped):
                 j -= 1
                 continue
-            if stripped.startswith(('*', '/*', '*/')):
+            if stripped.startswith('/*') and stripped.endswith('*/'):
                 has_comment = True
-                if '@note Match:' in lines[j]:
-                    has_match = True
+                has_match = has_match or '@note Match:' in stripped
                 j -= 1
-            elif stripped == '' or stripped.startswith('#'):
-                # Blank and preprocessor lines (`#pragma ...`) can sit
-                # between a doc comment and its function.
-                j -= 1
-            else:
-                break
+                continue
+            if stripped.endswith('*/'):
+                has_comment = True
+                while j >= 0:
+                    if '@note Match:' in lines[j]:
+                        has_match = True
+                    if '/*' in lines[j]:
+                        break
+                    j -= 1
+            break
 
         if has_match:
             continue

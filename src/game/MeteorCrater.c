@@ -54,6 +54,7 @@ DrawItemList g_scratchDrawItemList;
  * Makes `actor` a type-0x2D actor tied to `target`: stores itself, the
  * target, `value` and a copy of its own position in its extra data, with
  * the +0x20/+0x34/+0x38 defaults, and returns it.
+ * @note Match: 100%
  */
 Actor *InitMeteorCrater(Actor *actor, Actor *target, f32 value) {
     MeteorCraterExtraData *ext;

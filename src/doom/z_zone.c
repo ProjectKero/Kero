@@ -109,6 +109,7 @@ static inline void ZFree(void *ptr) {
  * NonMatching: the block pointer and ZMalloc's result trade registers
  * (r30/r31), and retail builds the result in r3 and copies it where this
  * build computes it in place (3 instructions).
+ * @note Match: 97.21% (fuzzy) 54 (objcmp) 54 (rawdiff)
  */
 void *Z_Realloc(void *ptr, s32 newSize) {
     memblock_t *block = (memblock_t *) ((u8 *) ptr - sizeof(memblock_t));

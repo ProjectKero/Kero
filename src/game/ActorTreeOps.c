@@ -159,6 +159,9 @@ void RecomputePoolBounds(void *pool) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 Actor *AllocActorFromKey(char **msfPath, char *key) {
     Scene *mgr = g_scene;
     ParsedBlobHeader *link;

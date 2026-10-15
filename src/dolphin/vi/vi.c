@@ -289,6 +289,9 @@ VIRetraceCallback VISetPostRetraceCallback(VIRetraceCallback callback)
 	return oldCallback;
 }
 
+/**
+ * @note Match: 100%
+ */
 static VITimingInfo* getTiming(VITVMode mode)
 {
 	switch (mode) {

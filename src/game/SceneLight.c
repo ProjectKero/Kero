@@ -18,6 +18,7 @@ static inline SceneLightTable *HeapAllocSceneLightTable(s32 size) {
  * @note Size: 0x64
  *
  * An empty table with room for `capacity` lights, or NULL.
+ * @note Match: 100%
  */
 SceneLightTable *AllocSceneLightTable(s32 capacity) {
     s32 size = capacity * sizeof(SceneLight) + offsetof(SceneLightTable, lights);
@@ -44,6 +45,7 @@ void RemoveAllSceneLights(SceneLightTable *table) {
  * @note Size: 0x50
  *
  * Appends a zeroed (so disabled) light. Doesn't check the capacity.
+ * @note Match: 100%
  */
 SceneLight *AddSceneLight(SceneLightTable *table) {
     SceneLight *light = &table->lights[table->count++];
@@ -59,6 +61,7 @@ SceneLight *AddSceneLight(SceneLightTable *table) {
  * Light `index`, or NULL if there's no such light. (A third argument the
  * decompilation passed was a leftover register: without it both callers
  * compile identically.)
+ * @note Match: 100%
  */
 SceneLight *GetSceneLight(SceneLightTable *table, s32 index) {
     if (index < 0 || index >= table->count) {

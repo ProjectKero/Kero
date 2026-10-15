@@ -98,6 +98,9 @@ static void DisableWriteGatherPipe(void) {
     PPCMthid2(hid2);
 }
 
+/**
+ * @note Match: 100%
+ */
 static GXTexRegion*__GXDefaultTexRegionCallback(const GXTexObj* t_obj, GXTexMapID id) {
     GXTexFmt fmt;
     u8 mm;
@@ -124,6 +127,9 @@ static GXTexRegion*__GXDefaultTexRegionCallback(const GXTexObj* t_obj, GXTexMapI
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 static GXTlutRegion* __GXDefaultTlutRegionCallback(u32 idx) {
     if (idx >= 20) {
         return NULL;
@@ -248,6 +254,9 @@ void __GXInitRevisionBits(void) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 GXFifoObj* GXInit(void* base, u32 size) {
     static u32 resetFuncRegistered = 0;
     u32 i;

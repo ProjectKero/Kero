@@ -177,6 +177,9 @@ void OSInitThreadQueue(OSThreadQueue* queue) {
     queue->head = queue->tail = 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 OSThread* OSGetCurrentThread() {
     return __OSCurrentThread;
 }
@@ -295,6 +298,9 @@ s32 __OSGetEffectivePriority(OSThread* thread) {
     return priority;
 }
 
+/**
+ * @note Match: 100%
+ */
 static OSThread* SetEffectivePriority(OSThread* thread, s32 priority) {
     ASSERTLINE(LINE(614, 632, 632), !IsSuspended(thread->suspend));
 
@@ -356,6 +362,9 @@ void __OSPromoteThread(OSThread* thread, s32 priority) {
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 static OSThread* SelectThread(int yield) {
     OSContext* currentContext;
     OSThread* currentThread;

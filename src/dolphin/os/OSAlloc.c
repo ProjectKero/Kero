@@ -80,6 +80,9 @@ static Cell* DLExtract(Cell* list, Cell* cell) {
     return list;
 }
 
+/**
+ * @note Match: 100%
+ */
 static Cell* DLInsert(Cell* list, Cell* cell) {
     Cell* prev;
     Cell* next;
@@ -360,6 +363,9 @@ int OSSetCurrentHeap(int heap) {
     return prev;
 }
 
+/**
+ * @note Match: 100%
+ */
 void* OSInitAlloc(void* arenaStart, void* arenaEnd, int maxHeaps) {
     u32 arraySize;
     int i;

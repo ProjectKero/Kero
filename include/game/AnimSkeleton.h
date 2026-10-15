@@ -120,18 +120,21 @@ void SampleAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration);
 
 #endif
 
-/* Out-of-line copy at 0x8012B5A8. */
+/* Out-of-line copy at 0x8012B5A8.
+ * @note Match: 100% */
 ANIM_INLINE s32 GetAnimBoneChildCount(AnimBone *bone) {
     return bone->childCount;
 }
 
-/* Out-of-line copy at 0x8012B5B0. */
+/* Out-of-line copy at 0x8012B5B0.
+ * @note Match: 100% */
 ANIM_INLINE AnimBone *GetAnimBoneChild(AnimBone *bone, s32 index) {
     return bone->children[index];
 }
 
 /* The last keyframe of `track` at or before `time`, else the first.
- * Out-of-line copy at 0x8012B5C0. */
+ * Out-of-line copy at 0x8012B5C0.
+ * @note Match: 100% */
 ANIM_INLINE AnimKeyframe *FindAnimKeyframe(AnimBoneTrack *track, u32 time) {
     s32 i;
 

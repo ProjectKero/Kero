@@ -606,6 +606,9 @@ void hwExitStream(u8 id) {
   aramFreeStreamBuffer(id);
 }
 
+/**
+ * @note Match: 100%
+ */
 void* hwGetStreamPlayBuffer(u8 hwStreamHandle) {
   // TODO: Platform specific audio memory handling
   return (void*)aramGetStreamBufferAddress(hwStreamHandle, NULL);
@@ -618,6 +621,9 @@ u32 hwGetStreamARAMAddr(u8 hwStreamHandle) {
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 void* hwTransAddr(void* samples) { return samples; }
 
 /**
@@ -724,6 +730,9 @@ void hwSyncSampleMem() { aramSyncTransferQueue(); }
  */
 void hwFrameDone() {}
 
+/**
+ * @note Match: 100%
+ */
 void sndSetHooks(SND_HOOKS* hooks) {
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 1)
   salHooks = *hooks;

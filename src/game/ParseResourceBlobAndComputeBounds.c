@@ -31,6 +31,7 @@
  * allocation fails.
  *
  * NonMatching: register numbering only.
+ * @note Match: 96.65% (fuzzy) 86 (objcmp) 86 (rawdiff)
  */
 ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, void *outVecA, void *outVecB) {
     TexObjCache *texObjCache;

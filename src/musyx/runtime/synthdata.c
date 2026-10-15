@@ -645,6 +645,9 @@ bool dataRemoveMacro(u16 mid) {
  */
 static s32 maccmp(void* p1, void* p2) { return ((MAC_SUBTAB*)p1)->id - ((MAC_SUBTAB*)p2)->id; }
 
+/**
+ * @note Match: 100%
+ */
 MSTEP* dataGetMacro(u16 mid) {
   static s32 base;
   static s32 main;
@@ -715,6 +718,9 @@ s32 dataGetSample(u16 sid, SAMPLE_INFO* newsmp) {
  */
 static s32 curvecmp(void* p1, void* p2) { return ((DATA_TAB*)p1)->id - ((DATA_TAB*)p2)->id; }
 
+/**
+ * @note Match: 100%
+ */
 void* dataGetCurve(u16 cid) {
   static DATA_TAB key;
   static DATA_TAB* result;
@@ -727,6 +733,9 @@ void* dataGetCurve(u16 cid) {
   return NULL;
 }
 
+/**
+ * @note Match: 100%
+ */
 void* dataGetKeymap(u16 cid) {
   static DATA_TAB key;
   static DATA_TAB* result;
@@ -744,6 +753,9 @@ void* dataGetKeymap(u16 cid) {
  */
 static s32 layercmp(void* p1, void* p2) { return ((LAYER_TAB*)p1)->id - ((LAYER_TAB*)p2)->id; }
 
+/**
+ * @note Match: 100%
+ */
 void* dataGetLayer(u16 cid, u16* n) {
   static LAYER_TAB key;
   static LAYER_TAB* result;
@@ -762,6 +774,9 @@ void* dataGetLayer(u16 cid, u16* n) {
  */
 static s32 fxcmp(void* p1, void* p2) { return ((FX_TAB*)p1)->id - ((FX_TAB*)p2)->id; }
 
+/**
+ * @note Match: 100%
+ */
 struct FX_TAB* dataGetFX(u16 fid) {
   static FX_TAB key;
   FX_TAB* ret; // r29

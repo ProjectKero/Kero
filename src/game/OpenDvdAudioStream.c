@@ -17,6 +17,7 @@
  * free stream buffer and resets its read state, for reading as it plays
  * (THP movies). Returns the buffer, or NULL if none is free or the open
  * fails. OpenAndReadDvdAudioStream is the read-it-all counterpart.
+ * @note Match: 100%
  */
 StreamBuffer *OpenDvdAudioStream(char **path, char *mode) {
 

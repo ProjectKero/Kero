@@ -972,6 +972,9 @@ static u16 HandleStream(SEQ_STREAM* stream) {
   return stream->value;
 }
 
+/**
+ * @note Match: 100%
+ */
 static SEQ_EVENT* GenerateNextTrackEvent(u8 trackId) {
   TRACK* track;    // r29
   CPAT* pattern;   // r31
@@ -1117,6 +1120,9 @@ static SEQ_EVENT* GetGlobalEvent(SEQ_SECTION* section) {
   return ev;
 }
 
+/**
+ * @note Match: 100%
+ */
 static SEQ_EVENT* HandleEvent(SEQ_EVENT* event, u8 secIndex, bool* loopFlag) {
   CPAT* pa;          // r26
   NOTE_DATA* pe;     // r24

@@ -23,6 +23,7 @@
  *
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C).
+ * @note Match: 100%
  */
 Quaternion *AxisAngleToQuat(register Quaternion *dst, register AxisAngle *axisAngle) {
     f32 sinHalf;

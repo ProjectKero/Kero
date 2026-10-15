@@ -229,6 +229,9 @@ _disableFPU:
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 OSContext* OSGetCurrentContext(void) {
     return (OSContext*)__OSCurrentContext;
 }

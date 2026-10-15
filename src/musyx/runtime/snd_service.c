@@ -122,6 +122,9 @@ s16 sndSin(u16 angle) {
   return -sndSintab[SINTAB_ELEMENT_COUNT - (angle & SINTAB_ELEMENT_COUNT)];
 }
 
+/**
+ * @note Match: 100%
+ */
 void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp) {
   long l;    // r31
   long r;    // r30

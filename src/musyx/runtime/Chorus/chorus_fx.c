@@ -541,6 +541,9 @@ static void do_src2(register _SND_CHORUS_SRCINFO* src) {
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 void sndAuxCallbackChorus(u8 reason, SND_AUX_INFO* info, void* user) {
   SND_AUX_CHORUS* c;
   s32 *leftD, *rightD, *surD, *leftS, *rightS, *surS;

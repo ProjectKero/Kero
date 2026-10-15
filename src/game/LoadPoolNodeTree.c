@@ -26,6 +26,7 @@
  * the scene's shape table). A node whose basis is not the identity is
  * marked rotated, one with a non-unit scale is marked scaled, and one with
  * a render slot is published in g_actorTable.
+ * @note Match: 100%
  */
 Actor *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count, PoolNodeInitRecord *records, u32 size, u32 shapeIndexBias) {
     PoolNodeInitRecord *rec;

@@ -6,6 +6,9 @@
 static void WriteCallback(s32 chan, s32 result);
 static void EraseCallback(s32 chan, s32 result);
 
+/**
+ * @note Match: 100%
+ */
 CARDDir* __CARDGetDirBlock(CARDControl* card) {
     ASSERTLINE(54, card->currentDir);
     return card->currentDir;

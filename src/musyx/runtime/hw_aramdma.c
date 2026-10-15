@@ -131,6 +131,9 @@ void aramSyncTransferQueue() {
   }
 }
 
+/**
+ * @note Match: 100%
+ */
 void aramInit(unsigned long length) {
   signed short* tmpMem;   // r30
   unsigned long i;        // r29
@@ -172,6 +175,9 @@ void aramInit(unsigned long length) {
 
 void aramExit() {}
 
+/**
+ * @note Match: 100%
+ */
 unsigned long aramGetZeroBuffer() { return ARGetBaseAddress(); }
 
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
@@ -202,6 +208,9 @@ u32 aramGetAvailableBytes(ARAMInfo* ai) {
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 void* aramStoreData(void* src, unsigned long len
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
                     ,
@@ -351,6 +360,9 @@ unsigned char aramAllocateStreamBuffer(unsigned long len) {
   return (oSb - aramStreamBuffers);
 }
 
+/**
+ * @note Match: 100%
+ */
 unsigned long aramGetStreamBufferAddress(unsigned char id, unsigned long* len) {
 #line 467
   MUSY_ASSERT_MSG(id != 0xFF, "Stream buffer ID is invalid");
@@ -465,22 +477,40 @@ static void InitStreamBuffers();
 
 static void aramQueueInit() {}
 
+/**
+ * @note Match: 100%
+ */
 static void aramQueueCallback(unsigned long ptr) {}
 
+/**
+ * @note Match: 100%
+ */
 void aramUploadData(void* mram, u32 aram, u32 len, u32 highPrio, void (*callback)(size_t),
                     u32 user) {}
 
+/**
+ * @note Match: 100%
+ */
 void aramSyncTransferQueue() {}
 
+/**
+ * @note Match: 100%
+ */
 void aramInit(unsigned long length) {}
 
 void aramExit() {}
 
+/**
+ * @note Match: 100%
+ */
 unsigned long aramGetZeroBuffer() { return 0; }
 
 void aramSetUploadCallback(ARAMUploadCallback callback,
                            unsigned long chunckSize) {}
 
+/**
+ * @note Match: 100%
+ */
 void* aramStoreData(void* src, unsigned long len) { return NULL;}
 
 /**
@@ -488,6 +518,9 @@ void* aramStoreData(void* src, unsigned long len) { return NULL;}
  */
 void aramRemoveData(void* aram, unsigned long len) {}
 
+/**
+ * @note Match: 100%
+ */
 static void InitStreamBuffers() {}
 
 unsigned char aramAllocateStreamBuffer(u32 len) { return 0; }

@@ -411,6 +411,9 @@ void *BlendShapePrimitiveVertices(register void *dst, register ShapePrimitive *f
     return dst;
 }
 #else // clang-format on
+/**
+ * @note Match: 100%
+ */
 void *BlendShapePrimitiveVertices(void *dst, ShapePrimitive *from, ShapePrimitive *to, f32 t) {
     BOOL hasColor = (from->flags & SHAPE_PRIMITIVE_HAS_COLOR) != 0;
     s32 stride = hasColor ? sizeof(ShapeColorVertex) : sizeof(ShapeSkinVertex);

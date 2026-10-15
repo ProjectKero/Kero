@@ -3234,6 +3234,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
  * 13/14: g_poch, 20: g_tanr in the second slot) at the owner actor's
  * position, then spawns whatever attaches to that one in turn. Returns the
  * first model spawned, or NULL. MWCC inlines the recursion two levels deep.
+ * @note Match: 100%
  */
 Actor *SpawnAttachedGimmickModels(GimmickPartOwner *owner, s32 kind) {
     s32 part;
@@ -3709,6 +3710,9 @@ s32 RewindSnapshotRing(s32 a) {
     return 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 ActorSnapshot *AllocSnapshotRingSlot(void) {
     LevelData *level;
     ActorSnapshot *ring = LoadRingBufferArray();

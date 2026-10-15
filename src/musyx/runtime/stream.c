@@ -293,6 +293,9 @@ void streamHandle() {
  */
 void streamCorrectLoops() {}
 
+/**
+ * @note Match: 100%
+ */
 void streamKill(u32 voice) {
   STREAM_INFO* si;
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(2, 0, 2)

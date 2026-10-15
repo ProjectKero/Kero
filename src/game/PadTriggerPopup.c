@@ -122,6 +122,7 @@ static inline void FreePopupManager(PadTriggerPopupManager *mgr) {
  * Releases every popup and the old manager, then allocates a zeroed
  * manager for `count` records. Retail tests the old manager three times,
  * once per nesting level of the two inlined helpers.
+ * @note Match: 100%
  */
 PadTriggerPopupManager *ResetPadTriggerRecordManager(s32 count) {
     PadTriggerPopupManager *mgr = g_padTriggerPopupManager;
@@ -259,6 +260,7 @@ void ReleaseAllPadTriggerPopupRecords(void) {
  * Claims a free popup record and sets its defaults: closed, opening at
  * rate 2, default colors, and the shared resource slot 0. Returns NULL
  * when the manager doesn't exist yet or every record is in use.
+ * @note Match: 100%
  */
 PadTriggerPopupRecord *AllocPadTriggerPopupRecord(void) {
     PadTriggerPopupManager *mgr = g_padTriggerPopupManager;

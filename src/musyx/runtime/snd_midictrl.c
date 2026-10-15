@@ -508,6 +508,9 @@ u16 inpGetMidiCtrl(u8 ctrl, u8 channel, u8 set) {
   return 0;
 }
 
+/**
+ * @note Match: 100%
+ */
 CHANNEL_DEFAULTS* inpGetChannelDefaults(u8 midi, u8 midiSet) {
   if (midiSet == 0xFF) {
     return &inpFXChannelDefaults[midi];

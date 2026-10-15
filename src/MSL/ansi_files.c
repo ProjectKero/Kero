@@ -96,6 +96,9 @@ void __close_all(void)
     }
 }
 
+/**
+ * @note Match: 100%
+ */
 unsigned int __flush_all(void)
 {
     unsigned int ret = 0;

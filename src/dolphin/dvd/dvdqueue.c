@@ -58,6 +58,9 @@ static DVDCommandBlock* PopWaitingQueuePrio(s32 prio) {
     return tmp;
 }
 
+/**
+ * @note Match: 100%
+ */
 DVDCommandBlock* __DVDPopWaitingQueue(void) {
     u32 i;
     BOOL enabled;

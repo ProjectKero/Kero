@@ -532,6 +532,9 @@ entry __OSDBJUMPEND
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 __OSExceptionHandler __OSSetExceptionHandler(__OSException exception, __OSExceptionHandler handler) {
     __OSExceptionHandler oldHandler;
     
@@ -542,6 +545,9 @@ __OSExceptionHandler __OSSetExceptionHandler(__OSException exception, __OSExcept
     return oldHandler;
 }
 
+/**
+ * @note Match: 100%
+ */
 __OSExceptionHandler __OSGetExceptionHandler(__OSException exception) {
     ASSERTMSGLINE(1228, exception < __OS_EXCEPTION_MAX, "__OSGetExceptionHandler(): unknown exception.");
     return OSExceptionTable[exception];

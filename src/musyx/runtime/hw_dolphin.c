@@ -137,6 +137,9 @@ u32 salExitAi() {
   return TRUE;
 }
 
+/**
+ * @note Match: 100%
+ */
 void* salAiGetDest() {
   u8 index; // r31
   index = (salAIBufferIndex + 2) % 4;
@@ -232,6 +235,9 @@ void hwInitIrq() {
 
 void hwExitIrq() {}
 
+/**
+ * @note Match: 100%
+ */
 void hwEnableIrq() {
   if (--hwIrqLevel == 0) {
     OSRestoreInterrupts(oldState);

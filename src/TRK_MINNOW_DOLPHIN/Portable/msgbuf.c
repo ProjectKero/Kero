@@ -54,6 +54,9 @@ DSError TRKGetFreeBuffer(int* msgID, TRKBuffer** outMsg)
 	return error;
 }
 
+/**
+ * @note Match: 100%
+ */
 void* TRKGetBuffer(int idx)
 {
 	TRKBuffer* buf = NULL;
@@ -255,6 +258,9 @@ void TRKAppendBuffer1_ui128(void)
 	// UNUSED FUNCTION
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError TRKAppendBuffer_ui8(TRKBuffer* buffer, const u8* data, int count)
 {
 	DSError err;
@@ -272,6 +278,9 @@ void TRKAppendBuffer_ui16(void)
 	// UNUSED FUNCTION
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError TRKAppendBuffer_ui32(TRKBuffer* buffer, const u32* data, int count)
 {
 	DSError err;
@@ -294,6 +303,9 @@ void TRKAppendBuffer_ui128(void)
 	// UNUSED FUNCTION
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError TRKReadBuffer1_ui8(TRKBuffer* buffer, u8* data)
 {
 	return TRKReadBuffer(buffer, (void*)data, 1);
@@ -399,6 +411,9 @@ void TRKReadBuffer1_ui128(void)
 	// UNUSED FUNCTION
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError TRKReadBuffer_ui8(TRKBuffer* buffer, u8* data, int count)
 {
 	DSError err;
@@ -416,6 +431,9 @@ void TRKReadBuffer_ui16(void)
 	// UNUSED FUNCTION
 }
 
+/**
+ * @note Match: 100%
+ */
 DSError TRKReadBuffer_ui32(TRKBuffer* buffer, u32* data, int count)
 {
 	DSError err;

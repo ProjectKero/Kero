@@ -6,6 +6,9 @@
 static void WriteCallback(s32 chan, s32 result);
 static void EraseCallback(s32 chan, s32 result);
 
+/**
+ * @note Match: 100%
+ */
 void* __CARDGetFatBlock(CARDControl* card) {
     ASSERTLINE(57, card->currentFat);
     return card->currentFat;

@@ -147,6 +147,9 @@ u32 DSPGetDMAStatus(void) {
     return (__DSPRegs[5] & (1 << 9));
 }
 
+/**
+ * @note Match: 100%
+ */
 DSPTaskInfo* DSPAddTask(DSPTaskInfo* task) {
     BOOL old;
 

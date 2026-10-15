@@ -37,6 +37,9 @@ static OSResetFunctionInfo ResetFunctionInfo = {OnReset, 127};
  */
 void __CARDDefaultApiCallback(s32 chan, s32 result) {}
 
+/**
+ * @note Match: 100%
+ */
 void __CARDSyncCallback(s32 chan, s32 result) {
     CARDControl* card;
     card = &__CARDBlock[chan];

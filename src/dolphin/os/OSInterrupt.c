@@ -120,6 +120,9 @@ _restore:
 }
 #endif
 
+/**
+ * @note Match: 100%
+ */
 __OSInterruptHandler __OSSetInterruptHandler(__OSInterrupt interrupt, __OSInterruptHandler handler) {
     __OSInterruptHandler oldHandler;
  
@@ -131,6 +134,9 @@ __OSInterruptHandler __OSSetInterruptHandler(__OSInterrupt interrupt, __OSInterr
     return oldHandler;
 }
 
+/**
+ * @note Match: 100%
+ */
 __OSInterruptHandler __OSGetInterruptHandler(__OSInterrupt interrupt) {
     ASSERTMSGLINE(433, InterruptHandlerTable, "__OSGetInterruptHandler(): OSInit() must be called in advance.");
     ASSERTMSGLINE(435, interrupt < 0x20, "__OSGetInterruptHandler(): unknown interrupt.");

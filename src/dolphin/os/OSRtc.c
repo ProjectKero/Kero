@@ -166,10 +166,16 @@ static void* LockSram(u32 offset) {
     return &Scb.sram[offset];
 }
 
+/**
+ * @note Match: 100%
+ */
 OSSram* __OSLockSram(void) {
     return (OSSram*)LockSram(0);
 }
 
+/**
+ * @note Match: 100%
+ */
 OSSramEx* __OSLockSramEx(void) {
     return (OSSramEx*)LockSram(sizeof(OSSram));
 }
