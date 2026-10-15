@@ -2223,7 +2223,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 98.58% (fuzzy) 589 (objcmp) 589 (rawdiff)
+ * @note Match: 99.59% (fuzzy) 62 (objcmp) 62 (rawdiff)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -2344,16 +2344,19 @@ void UpdateGroundLedgeProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 ledge_search:
                 {
                     Vec boxMin, boxMax;
+                    void *actorNode = g_scene->octree;
 
                     AddVec(&boxMin, &arg0->pos, &arg0->extentMin);
                     AddVec(&boxMax, &arg0->pos, &arg0->extentMax);
 
                     {
-                        void *actorNode = g_scene->octree;
                         OctreeNode *boxList = CollectLeavesInBox(actorNode, &boxMin, &boxMax);
                         if (boxList != NULL) {
                             f32 ledgeDist;
                             Plane *ledge = FindNearestFaceInLeaves(actorNode, boxList, &arg0->pos, &ledgeDist);
+                            /* Retail tests ledge against NULL twice: two beq on one
+                             * compare. The outer test is redundant but in the binary. */
+                            if (ledge != NULL)
                             if (ledge != NULL
                                 && ledge->normal.y <= 0.70710677f
                                 && ledgeDist < 0.5f) {
