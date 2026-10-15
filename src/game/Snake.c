@@ -348,6 +348,8 @@ static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
  * NonMatching: scratch-register numbering (the player and level pointers
  * in r3/r4, the inverse-square-root temporaries), and state 6's
  * configuration index is loaded one instruction later than in retail.
+ * The fuzzy score reads lower than with a `rec` per state (98.01%) although
+ * the raw byte count is lower (179 against 229).
  */
 s32 TickSnake(Scene *arg0, Actor *arg1) {
     SnakeExtraData *sub = arg1->extraData;
