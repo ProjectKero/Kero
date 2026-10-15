@@ -1028,18 +1028,15 @@ u32 g_playerRingColors[8] = {
  * caller has set) grows with `phase` around (55, centreY) and fades out over
  * the last quarter. */
 static inline void DrawColorRing(FloatUvRect *rect, u32 *packed, f32 phase, f32 centreY, f32 depth) {
-    f32 half;
-
     if (phase < 0.75f) {
         ((u8 *) packed)[3] = 0xFF;
     } else {
         ((u8 *) packed)[3] = (s32) (255.0f * (4.0f * (1.0f - phase)));
     }
-    half = 48.0f * phase;
-    rect->x0 = 55.0f - half;
-    rect->y0 = centreY - half;
-    rect->x1 = 55.0f + half;
-    rect->y1 = centreY + half;
+    rect->x0 = 55.0f - 48.0f * phase;
+    rect->y0 = centreY - 48.0f * phase;
+    rect->x1 = 55.0f + 48.0f * phase;
+    rect->y1 = centreY + 48.0f * phase;
     DrawColoredFloatUvRectQuad(rect, *packed, depth);
 }
 
@@ -1384,7 +1381,7 @@ void SlideShotHud(ShotMeter *meter, s32 show) {
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 95.92% (fuzzy) 347 (objcmp) 347 (rawdiff)
+ * @note Match: 95.92% (fuzzy) 346 (objcmp) 346 (rawdiff)
  *
  * The Champion HUD, drawn every frame by the level states. Outside level
  * phases 8 and 10 it draws:
@@ -1414,7 +1411,14 @@ void SlideShotHud(ShotMeter *meter, s32 show) {
  * only its u1 texture coordinate.
  *
  * NonMatching: register numbering in the score loops and the banner cases,
- * and scheduling in the scaled icon quads.
+ * and scheduling in the scaled icon quads. Retail's .sdata2 also has the
+ * blink block's 2.0f, 522.0f and 185.0f right after DrawPlayerColorRings'
+ * constants, ahead of DrawFormattedLevelMessage's, as if a function between
+ * the two in the source created them; this build pools them with the rest
+ * of this function, shifting the pool offsets of every function emitted in
+ * between. Moving the block into a static helper there gives retail's layout
+ * (UpdateShotMeter then matches) but MWCC emits the helper out of line, even
+ * a one-statement one, and a static const folds back into a literal.
  */
 void DrawChampionOverlay(LevelData *level) {
     PlayerState *player = &level->playerStates[level->activePlayer];
@@ -1921,7 +1925,8 @@ void DrawIndexedLevelBox(u32 a, s32 b) {
  *
  * NonMatching: the second DrawText call. Retail computes the line pointer
  * before the last float argument; with DrawText's floats-first prototype
- * (which its other callers need) ours loads the float first.
+ * (which its other callers need) ours loads the float first. The float
+ * constants' pool offsets also differ (see DrawChampionOverlay).
  */
 void DrawFormattedLevelMessage(s32 a, s32 b) {
     char buf[0x100];
@@ -1945,7 +1950,7 @@ void DrawFormattedLevelMessage(s32 a, s32 b) {
 /**
  * @note Address: 0x8000D4C4
  * @note Size: 0x4C4
- * @note Match: 95.97% (fuzzy) 55 (objcmp) 55 (rawdiff)
+ * @note Match: 96.46% (fuzzy) 34 (objcmp) 34 (rawdiff)
  *
  * Draws three rings, a third of a cycle (`time` over three seconds) apart,
  * each growing and fading as DrawColorRing says, on the left of the screen at
