@@ -369,6 +369,15 @@ reference `extern const <type> <name>;`.
   functions to 100%, pool byte-identical) and TickFrozo's TryFrozoGrab.
   `python` scan: compare each unit's `.sdata2` words (same multiset,
   different order) to find candidates.
+- **An asm block reading a file `static const` through its address**
+  (`register const f32 *p = &kConst;` then `lfs fN, 0(p)`) makes MWCC emit
+  a second, named copy of the constant at the end of `.sdata2`, while C uses
+  of the same constant fold to the shared pool entry. If retail's pool has
+  no such copy, assign the value in C to the asm block's register variable
+  (`ps_0 = kConst;`) just before the block: SegmentHitsPlane matched.
+- **Objdiff's fuzzy and matched-code numbers ignore pool slots.** Fixing the
+  pool order makes functions byte-identical (rawdiff) but rarely moves the
+  fuzzy percentage; only functions below 100% fuzzy move matched-code.
 - An 8-byte hit of `0x4330000000000000`/`0x4330000080000000` is MWCC's
   int-to-float bias constant from a `(f32)` cast - not fixable. Read all 8
   bytes before judging.
