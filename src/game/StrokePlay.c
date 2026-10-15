@@ -720,7 +720,7 @@ void ExitLevelStateStrokePlay(void) {
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 96.38% (fuzzy) 345 (objcmp) 345 (rawdiff)
+ * @note Match: 100%
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real
@@ -780,16 +780,11 @@ void ExitLevelStateStrokePlay(void) {
  * `DrawChampionOverlay`, `DrawLevelTickQuad`, `DrawTimingCountdown`, and the same
  * `DrawFormattedLevelMessage`/`DrawIndexedLevelBox` pending-message formatting tail gated on
  * `ctx[0x8618]`.
- *
- * NonMatching: retail's body is 8 instructions longer and allocates
- * registers differently. As in retail, the active pad is re-read from
- * pads[activeSlot] at each use and the phase handler table is indexed
- * directly.
  */
 void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
+    s32 i;
     LevelData *level = g_levelData;
     LevelData *ctx = level;
-    s32 i;
 
     for (i = 0; i < elapsedFrames; i++) {
         s32 activeSlot;
@@ -831,8 +826,11 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                     level->pads[activeSlot]->held = 0;
                     newState = g_strokePlayPhaseHandlers[level->subState](ctx, level->pads[activeSlot], 0.033333335f);
 
-                    level->pads[activeSlot]->held = savedHeld;
-                    level->pads[activeSlot]->trg = savedTrg;
+                    /* The (s8) changes no value (the slot comes from an s8
+                     * field); it stops MWCC reusing the pads[activeSlot] offset
+                     * from before the call, which retail recomputes. */
+                    level->pads[(s8) activeSlot]->held = savedHeld;
+                    level->pads[(s8) activeSlot]->trg = savedTrg;
                 } else {
                     newState = g_strokePlayPhaseHandlers[level->subState](ctx, level->pads[activeSlot], 0.033333335f);
                 }
@@ -850,7 +848,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                     f32 t = level->field384 - 0.02f;
                     level->field384 = t;
                     if (t < 0.0f) {
-                        level->field384 = t + 1.0f;
+                        level->field384 += 1.0f;
                     }
                 }
 
@@ -879,7 +877,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 UpdateActivePadTriggerPopupRecords(0.033333335f, (level->pads[0])->trg);
             }
         } else {
-            DismissLevelMessageOnStart(ctx, level->pads[activeSlot]);
+            DismissLevelMessageOnStart(ctx, level->pads[activeSlot], 0.033333335f);
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
@@ -888,9 +886,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         AdvanceRumbleWaveforms(g_padRumbleChannels, 0.033333335f);
 
         if (g_strokePlayRampUp != 0) {
-            f32 t = g_strokePlayRamp + 0.1f;
-            g_strokePlayRamp = t;
-            if (t > 1.0f) {
+            if ((g_strokePlayRamp += 0.1f) > 1.0f) {
                 g_strokePlayRamp = 1.0f;
             }
         } else {
@@ -910,10 +906,16 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
 
-    if ((s32) level->subState < 5 && (s32) level->subState >= 1) {
+    switch (level->subState) {
+    case 1:
+    case 2:
+    case 3:
+    case 4:
         g_scene->focusNode = level->playerStates[level->activePlayer].frog;
-    } else {
+        break;
+    default:
         g_scene->focusNode = NULL;
+        break;
     }
 
     UpdateRotatingTexMatrix();
@@ -932,7 +934,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         }
 
         if (level->flags & 3) {
-            if (1.0f > level->fadeTime) {
+            if (level->fadeTime < 1.0f) {
                 level->fadeTime += 0.033333335f;
                 if (level->fadeTime > 1.0f) {
                     level->fadeTime = 1.0f;
@@ -951,7 +953,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 level->fadeColor[3] = 1.0f;
             }
         } else {
-            if (0.0f < level->fadeTime) {
+            if (level->fadeTime > 0.0f) {
                 level->fadeTime -= 0.033333335f;
                 if (level->fadeTime < 0.0f) {
                     level->fadeTime = 0.0f;
@@ -965,6 +967,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             if (level->fadeTime > 0.0f) {
                 f32 in4[4];
                 f32 out4[4];
+                s32 quantized;
 
                 in4[0] = 1.0f;
                 in4[1] = 1.0f;
@@ -972,7 +975,8 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 in4[3] = 1.0f;
                 LerpScreenFadeOverlay(out4, in4, level->fadeColor, level->fadeTime);
 
-                QuantizeColor4f((u8 *) &packed, out4);
+                QuantizeColor4f((u8 *) &quantized, out4);
+                packed = quantized;
             } else {
                 packed = -1;
             }

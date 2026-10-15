@@ -27,7 +27,7 @@ struct LevelData;
 
 void NoStateHandler(void);
 
-void DismissLevelMessageOnStart(struct LevelData *level, PadSlot *activePad);
+void DismissLevelMessageOnStart(struct LevelData *level, PadSlot *activePad, f32 dt);
 
 s32 IsLevelMessageHoldingDispatch(struct LevelData *level, PadSlot *pad, f32 dt);
 

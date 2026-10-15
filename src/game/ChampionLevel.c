@@ -4392,8 +4392,9 @@ s32 IsLevelMessageHoldingDispatch(LevelData *level, PadSlot *pad, f32 dt) {
  * START was just pressed, clears the message-pending flag `ctx[0x8618]` and
  * fades g_screenFadeOverlay out from the message dim (30% black)
  * to clear (g_messageDimColor -> g_messageDimClearColor, kind 2, easing type 2).
+ * `dt` is unused; the caller passes the frame time in f1, as retail's does.
  */
-void DismissLevelMessageOnStart(LevelData *level, PadSlot *activePad) {
+void DismissLevelMessageOnStart(LevelData *level, PadSlot *activePad, f32 dt) {
     GetLanguage();
 
     switch (level->messageKind) {
