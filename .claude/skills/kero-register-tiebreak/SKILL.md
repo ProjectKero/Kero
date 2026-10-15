@@ -463,7 +463,21 @@ reference `extern const <type> <name>;`.
   cannot be reproduced with `const f32 k = ...;`.
 - **One variable for two values.** When two results share a saved register
   in retail (the first curve and `sizeB`; `rise` replacing apexHeight), they
-  were one local reused.
+  were one local reused. The tell: ours saves one more f/r register than
+  retail and every numbering below it is shifted by one. Find the two
+  disjoint live ranges that retail puts in the same register and assign the
+  second value to the first's variable (UpdateParticleBoxEmitter: `1 /
+  lifetime`, then the launch speed, 309 -> 0).
+- **A no-op cast breaks a CSE retail did not do.** When retail recomputes
+  `slot * 4 + off` after a call where ours reuses the earlier value (and so
+  frees a saved register retail keeps), cast the index at the later use
+  (`pads[(s8) activeSlot]` where the slot comes from an s8 field).
+  UpdateLevelStateStrokePlay 345 -> 0 with this plus small statement fixes.
+- **A pool slot ahead of its label.** When retail's first `.sdata2` slot has
+  a later `@N` label than the slots after it, the constant was created by
+  something compiled earlier that kept no reference. An uncalled `static`
+  returning it, defined last in the file (it compiles first and mwld strips
+  it), puts it in slot 0 (ParticlePools' 0.0f).
 
 ## Known negative results
 
