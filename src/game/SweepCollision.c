@@ -648,7 +648,7 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
 /**
  * @note Address: 0x800B6FE0
  * @note Size: 0x348
- * @note Match: 99.90% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 99.95% (fuzzy) 2 (objcmp) 2 (rawdiff)
  *
  * Collects every `Actor` within `threshold` of the segment from
  * `actor`'s own cached position (`actor+0x38`, the same AABB-shaped
@@ -707,6 +707,9 @@ Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
     SweepQueryContext record;
 
     box[0][0] = actor->pos.x + actor->extentMin.x - pad;
+    /* Self-assignment: an artificial register-allocator perturbation from the
+     * permuter, no retail source basis. threshold is not volatile, so it is a no-op. */
+    record.threshold = record.threshold;
     box[0][1] = actor->pos.y + actor->extentMin.y - pad;
     box[0][2] = actor->pos.z + actor->extentMin.z - pad;
     box[1][0] = actor->pos.x + actor->extentMax.x + pad;
