@@ -1955,7 +1955,7 @@ s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outN
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
- * @note Match: 92.03% (fuzzy) 140 (objcmp) 140 (rawdiff)
+ * @note Match: 94.29% (fuzzy) 93 (objcmp) 93 (rawdiff)
  *
  * Pushes the circle of `radius` at `pos` (in XZ) out of the box node
  * `node`'s footprint, seen from `ref`'s position. Nothing happens unless
@@ -1968,9 +1968,8 @@ s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outN
  * `pos` at which the circle met the edge's line and returns 1; returns 0
  * when none is.
  *
- * NonMatching: retail keeps the squared length used for the interior case
- * in its own register (an fmr from the edge's), which also moves the
- * radius-padding value to f27 and grows the frame by one saved register.
+ * NonMatching: float register numbering only (radiusSq sits in a saved
+ * register in retail).
  */
 s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, f32 radius, f32 yPad) {
     Vec quad[8];
@@ -2015,8 +2014,11 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
         dX = p->x - cur->x;
         proj = edgeZ * dZ;
         proj = edgeX * dX + proj;
-        distSq = edgeLenSq;
-        if (proj < kSegmentIntersectZero || (proj > distSq && (dX = p->x - next->x, dZ = p->z - next->z, TRUE))) {
+        /* Recomputed rather than copied: retail's fmr is CSE turning a
+         * second evaluation into a copy, which a plain copy never survives. */
+        distSq = LengthSqXZ(edgeZ, edgeX);
+        if (proj < kSegmentIntersectZero) {
+        corner:
             distSq = LengthSqXZ(dZ, dX);
             if (distSq < radiusSq) {
                 f32 invLen = FastInvSqrt(edgeLenSq);
@@ -2032,6 +2034,10 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
                 p->z += dZ * pushScale;
                 return 1;
             }
+        } else if (proj > distSq) {
+            dX = p->x - next->x;
+            dZ = p->z - next->z;
+            goto corner;
         } else {
             f32 invLen = FastInvSqrt(distSq);
             f32 nZ = edgeX * invLen;
