@@ -90,47 +90,15 @@ bool ReverbSTDCreate(_SND_REVSTD_WORK* rv, float coloration, float time, float m
   return TRUE;
 }
 
-bool ReverbSTDModify(_SND_REVSTD_WORK* rv, float coloration, float time, float mix, float damping,
-                     float predelay) {
-  unsigned char i; // r31
-
-  if ((coloration < 0.f || coloration > 1.f) || (time < .01f || time > 10.f) ||
-      (mix < 0.f || mix > 1.f) || (damping < 0.f || damping > 1.f) ||
-      (predelay < 0.f || predelay > 100.f)) {
-    return FALSE;
-  }
-
-  rv->allPassCoeff = coloration;
-  rv->level = mix;
-  rv->damping = damping;
-  if (rv->damping < 0.05f) {
-    rv->damping = 0.05;
-  }
-
-  rv->damping = 1.f - (rv->damping * 0.8f + 0.05f);
-
-  for (i = 0; i < 6; ++i) {
-    DLdelete(&rv->AP[i]);
-  }
-
-  for (i = 0; i < 6; ++i) {
-    DLdelete(&rv->C[i]);
-  }
-
-  if (rv->preDelayTime != 0) {
-    for (i = 0; i < 3; ++i) {
-      salFree(rv->preDelayLine[i]);
-    }
-  }
-
-  return ReverbSTDCreate(rv, coloration, time, mix, damping, predelay);
-}
 
 #ifdef __MWERKS__
 static const float value0_3 = 0.3f;
 static const float value0_6 = 0.6f;
 static const double i2fMagic = 4.503601774854144E15;
 /* clang-format off */
+/**
+ * @note Match: 100%
+ */
 static asm void HandleReverb(long* sptr, struct _SND_REVSTD_WORK* rv) {
 #if 1
   nofralloc
@@ -420,9 +388,6 @@ lbl_803B599C:
 }
 #else
 /* clang-format on */
-/**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
- */
 static void HandleReverb(s32* sptr, struct _SND_REVSTD_WORK* rv) {
   // TODO: Reimplement this in C
 }
@@ -448,4 +413,42 @@ void ReverbSTDFree(_SND_REVSTD_WORK* rv) {
       salFree(rv->preDelayLine[i]);
     }
   }
+}
+
+/* Never called by the game, so the linker strips it; defined last so its
+ * constant pools after the kept functions' ones, as retail's .sdata2 shows. */
+bool ReverbSTDModify(_SND_REVSTD_WORK* rv, float coloration, float time, float mix, float damping,
+                     float predelay) {
+  unsigned char i; // r31
+
+  if ((coloration < 0.f || coloration > 1.f) || (time < .01f || time > 10.f) ||
+      (mix < 0.f || mix > 1.f) || (damping < 0.f || damping > 1.f) ||
+      (predelay < 0.f || predelay > 100.f)) {
+    return FALSE;
+  }
+
+  rv->allPassCoeff = coloration;
+  rv->level = mix;
+  rv->damping = damping;
+  if (rv->damping < 0.05f) {
+    rv->damping = 0.05;
+  }
+
+  rv->damping = 1.f - (rv->damping * 0.8f + 0.05f);
+
+  for (i = 0; i < 6; ++i) {
+    DLdelete(&rv->AP[i]);
+  }
+
+  for (i = 0; i < 6; ++i) {
+    DLdelete(&rv->C[i]);
+  }
+
+  if (rv->preDelayTime != 0) {
+    for (i = 0; i < 3; ++i) {
+      salFree(rv->preDelayLine[i]);
+    }
+  }
+
+  return ReverbSTDCreate(rv, coloration, time, mix, damping, predelay);
 }
