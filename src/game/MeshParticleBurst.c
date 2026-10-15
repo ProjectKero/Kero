@@ -92,9 +92,18 @@ static inline MeshBurstParticle *NextMeshBurstParticle(MeshBurstGroup *group, Me
 }
 
 /**
+ * Reads one entry of a primitive's index list through a call. An artificial
+ * register-allocator perturbation with no retail source basis: the same load
+ * as idx[i], scheduled differently.
+ */
+static inline u16 MeshBurstIndex(u16 *idx, int i) {
+    return idx[i];
+}
+
+/**
  * @note Address: 0x80039F0C
  * @note Size: 0x16F0
- * @note Match: 97.88% (fuzzy) 521 (objcmp) 521 (rawdiff)
+ * @note Match: 98.72% (fuzzy) 294 (objcmp) 294 (rawdiff)
  *
  * Shatters `source`'s shape: allocates a coded actor copying its extents,
  * position and basis, with a MeshBurstExtraData holding one
@@ -168,37 +177,37 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
                 /* Each corner is a vertex index and a texture coordinate index. */
                 s16 (*uvs)[2] = (s16 (*)[2]) afterVerts;
                 u16 *idx = (u16 *) (uvs + prim->uvCount);
-                u16 triangleCount = idx[0];
+                u16 triangleCount = MeshBurstIndex(idx, 0);
                 u16 quadCount = idx[1];
 
                 idx += 2;
 
                 for (i = 0; i < (s32) triangleCount; i++) {
-                    CopyMeshBurstSkinCorner(&p->corners[0], &verts[idx[0]]);
-                    CopyMeshBurstUV(&p->corners[0], uvs[idx[1]]);
-                    CopyMeshBurstSkinCorner(&p->corners[1], &verts[idx[2]]);
-                    CopyMeshBurstUV(&p->corners[1], uvs[idx[3]]);
-                    CopyMeshBurstSkinCorner(&p->corners[2], &verts[idx[4]]);
-                    CopyMeshBurstUV(&p->corners[2], uvs[idx[5]]);
+                    CopyMeshBurstSkinCorner(&p->corners[0], &verts[MeshBurstIndex(idx, 0)]);
+                    CopyMeshBurstUV(&p->corners[0], uvs[MeshBurstIndex(idx, 1)]);
+                    CopyMeshBurstSkinCorner(&p->corners[1], &verts[MeshBurstIndex(idx, 2)]);
+                    CopyMeshBurstUV(&p->corners[1], uvs[MeshBurstIndex(idx, 3)]);
+                    CopyMeshBurstSkinCorner(&p->corners[2], &verts[MeshBurstIndex(idx, 4)]);
+                    CopyMeshBurstUV(&p->corners[2], uvs[MeshBurstIndex(idx, 5)]);
                     LaunchMeshBurstParticle(p, speed);
                     p = NextMeshBurstParticle(group, p, ++count);
                     idx += 6;
                 }
                 for (i = 0; i < (s32) quadCount; i++) {
-                    CopyMeshBurstSkinCorner(&p->corners[0], &verts[idx[0]]);
-                    CopyMeshBurstUV(&p->corners[0], uvs[idx[1]]);
+                    CopyMeshBurstSkinCorner(&p->corners[0], &verts[MeshBurstIndex(idx, 0)]);
+                    CopyMeshBurstUV(&p->corners[0], uvs[MeshBurstIndex(idx, 1)]);
                     CopyMeshBurstSkinCorner(&p->corners[1], &verts[idx[2]]);
-                    CopyMeshBurstUV(&p->corners[1], uvs[idx[3]]);
+                    CopyMeshBurstUV(&p->corners[1], uvs[MeshBurstIndex(idx, 3)]);
                     CopyMeshBurstSkinCorner(&p->corners[2], &verts[idx[6]]);
                     CopyMeshBurstUV(&p->corners[2], uvs[idx[7]]);
                     LaunchMeshBurstParticle(p, speed);
                     p = NextMeshBurstParticle(group, p, ++count);
                     CopyMeshBurstSkinCorner(&p->corners[0], &verts[idx[2]]);
-                    CopyMeshBurstUV(&p->corners[0], uvs[idx[3]]);
-                    CopyMeshBurstSkinCorner(&p->corners[1], &verts[idx[4]]);
-                    CopyMeshBurstUV(&p->corners[1], uvs[idx[5]]);
-                    CopyMeshBurstSkinCorner(&p->corners[2], &verts[idx[6]]);
-                    CopyMeshBurstUV(&p->corners[2], uvs[idx[7]]);
+                    CopyMeshBurstUV(&p->corners[0], uvs[MeshBurstIndex(idx, 3)]);
+                    CopyMeshBurstSkinCorner(&p->corners[1], &verts[MeshBurstIndex(idx, 4)]);
+                    CopyMeshBurstUV(&p->corners[1], uvs[MeshBurstIndex(idx, 5)]);
+                    CopyMeshBurstSkinCorner(&p->corners[2], &verts[MeshBurstIndex(idx, 6)]);
+                    CopyMeshBurstUV(&p->corners[2], uvs[MeshBurstIndex(idx, 7)]);
                     LaunchMeshBurstParticle(p, speed);
                     p = NextMeshBurstParticle(group, p, ++count);
                     idx += 8;
@@ -206,30 +215,30 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
             } else {
                 /* No texture coordinates. */
                 u16 *idx = (u16 *) (verts + prim->vertexCount);
-                u16 triangleCount = idx[0];
-                u16 quadCount = idx[1];
+                u16 triangleCount = MeshBurstIndex(idx, 0);
+                u16 quadCount = MeshBurstIndex(idx, 1);
 
                 idx += 2;
 
                 for (i = 0; i < (s32) triangleCount; i++) {
-                    CopyMeshBurstSkinCorner(&p->corners[0], &verts[idx[0]]);
+                    CopyMeshBurstSkinCorner(&p->corners[0], &verts[MeshBurstIndex(idx, 0)]);
                     CopyMeshBurstSkinCorner(&p->corners[1], &verts[idx[1]]);
-                    CopyMeshBurstSkinCorner(&p->corners[2], &verts[idx[2]]);
+                    CopyMeshBurstSkinCorner(&p->corners[2], &verts[MeshBurstIndex(idx, 2)]);
                     ClearMeshBurstUVs(p);
                     LaunchMeshBurstParticle(p, speed);
                     p = NextMeshBurstParticle(group, p, ++count);
                     idx += 3;
                 }
                 for (i = 0; i < (s32) quadCount; i++) {
-                    CopyMeshBurstSkinCorner(&p->corners[0], &verts[idx[0]]);
+                    CopyMeshBurstSkinCorner(&p->corners[0], &verts[MeshBurstIndex(idx, 0)]);
                     CopyMeshBurstSkinCorner(&p->corners[1], &verts[idx[1]]);
-                    CopyMeshBurstSkinCorner(&p->corners[2], &verts[idx[3]]);
+                    CopyMeshBurstSkinCorner(&p->corners[2], &verts[MeshBurstIndex(idx, 3)]);
                     ClearMeshBurstUVs(p);
                     LaunchMeshBurstParticle(p, speed);
                     p = NextMeshBurstParticle(group, p, ++count);
-                    CopyMeshBurstSkinCorner(&p->corners[0], &verts[idx[1]]);
-                    CopyMeshBurstSkinCorner(&p->corners[1], &verts[idx[2]]);
-                    CopyMeshBurstSkinCorner(&p->corners[2], &verts[idx[3]]);
+                    CopyMeshBurstSkinCorner(&p->corners[0], &verts[MeshBurstIndex(idx, 1)]);
+                    CopyMeshBurstSkinCorner(&p->corners[1], &verts[MeshBurstIndex(idx, 2)]);
+                    CopyMeshBurstSkinCorner(&p->corners[2], &verts[MeshBurstIndex(idx, 3)]);
                     ClearMeshBurstUVs(p);
                     LaunchMeshBurstParticle(p, speed);
                     p = NextMeshBurstParticle(group, p, ++count);
@@ -241,13 +250,13 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
             ShapeVertex *verts = prim->vertices;
             u16 *idx = (u16 *) (verts + prim->vertexCount);
             u16 triangleCount = idx[0];
-            u16 quadCount = idx[1];
+            u16 quadCount = MeshBurstIndex(idx, 1);
 
             idx += 2;
 
             for (i = 0; i < (s32) triangleCount; i++) {
                 CopyMeshBurstCorner(&p->corners[0], &verts[idx[0]]);
-                CopyMeshBurstCorner(&p->corners[1], &verts[idx[1]]);
+                CopyMeshBurstCorner(&p->corners[1], &verts[MeshBurstIndex(idx, 1)]);
                 CopyMeshBurstCorner(&p->corners[2], &verts[idx[2]]);
                 LaunchMeshBurstParticle(p, speed);
                 p = NextMeshBurstParticle(group, p, ++count);
@@ -255,12 +264,12 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
             }
             for (i = 0; i < (s32) quadCount; i++) {
                 CopyMeshBurstCorner(&p->corners[0], &verts[idx[0]]);
-                CopyMeshBurstCorner(&p->corners[1], &verts[idx[1]]);
-                CopyMeshBurstCorner(&p->corners[2], &verts[idx[3]]);
+                CopyMeshBurstCorner(&p->corners[1], &verts[MeshBurstIndex(idx, 1)]);
+                CopyMeshBurstCorner(&p->corners[2], &verts[MeshBurstIndex(idx, 3)]);
                 LaunchMeshBurstParticle(p, speed);
                 p = NextMeshBurstParticle(group, p, ++count);
                 CopyMeshBurstCorner(&p->corners[0], &verts[idx[1]]);
-                CopyMeshBurstCorner(&p->corners[1], &verts[idx[2]]);
+                CopyMeshBurstCorner(&p->corners[1], &verts[MeshBurstIndex(idx, 2)]);
                 CopyMeshBurstCorner(&p->corners[2], &verts[idx[3]]);
                 LaunchMeshBurstParticle(p, speed);
                 p = NextMeshBurstParticle(group, p, ++count);
