@@ -1619,7 +1619,7 @@ s32 FindBestTimePlayer(void) {
 /**
  * @note Address: 0x8006F794
  * @note Size: 0x26C
- * @note Match: 91.23% (fuzzy) 55 (objcmp) 55 (rawdiff)
+ * @note Match: 95.42% (fuzzy) 23 (objcmp) 23 (rawdiff)
  *
  * Awards a random bonus. Finds the player leading each of the five
  * per-player stats (two floats and three shorts, strictly greater than the
@@ -1630,7 +1630,9 @@ s32 FindBestTimePlayer(void) {
  * (leader << 16) + category, or 0 when no category has a leader.
  *
  * NonMatching: the first loop's counters and running bests take different
- * volatile registers than retail's.
+ * volatile registers than retail's; retail keeps `bestC` as a copy of
+ * `bestD`'s zero (mr) where this build loads 0 into each, whichever way
+ * the zeroing is chained.
  */
 s32 AwardRandomBonus(void) {
     s32 leader[5];
@@ -1638,13 +1640,12 @@ s32 AwardRandomBonus(void) {
     f32 bestB;
     s32 bestC;
     s32 bestD;
-    s32 bestE;
     s32 i;
     s32 found;
+    s32 bestE;
     s32 j;
     s32 category;
     s32 winner;
-    s32 bonus;
     u8 *digit;
     s32 value;
 
@@ -1694,12 +1695,11 @@ s32 AwardRandomBonus(void) {
                 if (g_levelTransitionParams.rank[j] != g_levelTransitionParams.players[winner].id) {
                     continue;
                 }
-                bonus = g_resultsBonusPoints[category];
-                g_levelTransitionParams.players[winner].score += bonus;
+                g_levelTransitionParams.players[winner].score += g_resultsBonusPoints[category];
                 if ((u32) g_levelTransitionParams.players[winner].score > MAX_SCORE) {
                     g_levelTransitionParams.players[winner].score = MAX_SCORE;
                 }
-                g_levelTransitionParams.time[j] += bonus;
+                g_levelTransitionParams.time[j] += g_resultsBonusPoints[category];
                 if ((u32) g_levelTransitionParams.time[j] > MAX_SCORE) {
                     g_levelTransitionParams.time[j] = MAX_SCORE;
                 }
