@@ -113,7 +113,12 @@ void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
  * local matrix directly, recomputing its stack address at each access.
  *
  * NonMatching: 120 raw diffs remain (FPR numbering in the diagonal-pivot
- * branch + 4-instruction length difference, target=648, base=644).
+ * branch + 4-instruction length difference, target=648, base=644). In
+ * that branch retail reloads kFloatOne and keeps m[2][2] in a register,
+ * where this build keeps kFloatOne from the fill and reloads full.e[10].
+ * Tried without gain: filling through an `f32 *` or an inline
+ * Mtx33ToMtx44, `full.e[15]` in place of kFloatOne under the root, the
+ * trace after the fill, and sharing Mtx44ToQuatInline (142).
  */
 void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
     union {
