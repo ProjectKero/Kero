@@ -4,33 +4,6 @@
 
 #include "__gx.h"
 
-void GXProject(f32 x, f32 y, f32 z, const Mtx mtx, const f32* pm, const f32* vp, f32* sx, f32* sy, f32* sz) {
-    Vec peye;
-    f32 xc;
-    f32 yc;
-    f32 zc;
-    f32 wc;
-
-    ASSERTMSGLINE(168, pm && vp && sx && sy && sz, "GXGet*: invalid null pointer");
-
-    peye.x = mtx[0][3] + ((mtx[0][2] * z) + ((mtx[0][0] * x) + (mtx[0][1] * y)));
-    peye.y = mtx[1][3] + ((mtx[1][2] * z) + ((mtx[1][0] * x) + (mtx[1][1] * y)));
-    peye.z = mtx[2][3] + ((mtx[2][2] * z) + ((mtx[2][0] * x) + (mtx[2][1] * y)));
-    if (pm[0] == 0.0f) {
-        xc = (peye.x * pm[1]) + (peye.z * pm[2]);
-        yc = (peye.y * pm[3]) + (peye.z * pm[4]);
-        zc = pm[6] + (peye.z * pm[5]);
-        wc = 1.0f / -peye.z;
-    } else {
-        xc = pm[2] + (peye.x * pm[1]);
-        yc = pm[4] + (peye.y * pm[3]);
-        zc = pm[6] + (peye.z * pm[5]);
-        wc = 1.0f;
-    }
-    *sx = (vp[2] / 2.0f) + (vp[0] + (wc * (xc * vp[2] / 2.0f)));
-    *sy = (vp[3] / 2.0f) + (vp[1] + (wc * (-yc * vp[3] / 2.0f)));
-    *sz = vp[5] + (wc * (zc * (vp[5] - vp[4])));
-}
 
 static void WriteProjPS(const register f32 proj[6], register volatile void* dest) {
     register f32 p01, p23, p45;
@@ -124,22 +97,6 @@ void GXSetProjectionv(const f32* ptr) {
 
 #define qr0 0
 
-void GXGetProjectionv(f32* ptr) {
-    ASSERTMSGLINE(370, ptr, "GXGet*: invalid null pointer");
-
-    ptr[0] = (u32)__GXData->projType != GX_PERSPECTIVE ? 1.0f : 0.0f;
-
-#if DEBUG
-    ptr[1] = __GXData->projMtx[0];
-    ptr[2] = __GXData->projMtx[1];
-    ptr[3] = __GXData->projMtx[2];
-    ptr[4] = __GXData->projMtx[3];
-    ptr[5] = __GXData->projMtx[4];
-    ptr[6] = __GXData->projMtx[5];
-#else
-    Copy6Floats(__GXData->projMtx, &ptr[1]);
-#endif
-}
 
 static void WriteMTXPS4x3(const register f32 mtx[3][4], register volatile f32* dest) {
     register f32 a00_a01;
@@ -437,7 +394,7 @@ void GXLoadTexMtxIndx(u16 mtx_indx, u32 id, GXTexMtxType type) {
 }
 
 /**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  */
 void __GXSetViewport(void) {
     f32 sx;
@@ -473,7 +430,7 @@ void __GXSetViewport(void) {
 }
 
 /**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 void GXSetViewportJitter(f32 left, f32 top, f32 wd, f32 ht, f32 nearz, f32 farz, u32 field) {
     CHECK_GXBEGIN(903, "GXSetViewport");  // not the correct function name
@@ -526,30 +483,6 @@ do { \
     } \
 } while (0)
 
-void GXSetZScaleOffset(f32 scale, f32 offset) {
-    f32 sz;
-    f32 oz;
-    f32 zmin;
-    f32 zmax;
-
-    CHECK_GXBEGIN(996, "GXSetZScaleOffset");
-
-    oz = offset * 1.6777215e7f;
-    __GXData->zOffset = oz;
-
-    sz = (scale * 1.6777215e7f) + 1.0f;
-    __GXData->zScale = sz;
-
-    zmin = __GXData->vpNearz * sz;
-    zmax = __GXData->vpFarz * sz;
-    sz = zmax - zmin;
-    oz = oz + zmax;
-
-    GX_WRITE_XF_REG_F_(0x1C, sz);
-    GX_WRITE_XF_REG_F_(0x1F, oz);
-
-    __GXData->bpSentNot = 1;
-}
 
 /**
  * @note Match: 100%
@@ -643,5 +576,78 @@ void __GXSetMatrixIndex(GXAttr matIdxAttr) {
         GX_WRITE_SOME_REG4(8, 0x40, __GXData->matIdxB, -12);
         GX_WRITE_XF_REG(25, __GXData->matIdxB);
     }
+    __GXData->bpSentNot = 1;
+}
+
+/* The game never calls the functions below, so the linker strips them;
+ * defined last so their constants pool after the kept ones, as retail's
+ * .sdata2 shows. */
+void GXProject(f32 x, f32 y, f32 z, const Mtx mtx, const f32* pm, const f32* vp, f32* sx, f32* sy, f32* sz) {
+    Vec peye;
+    f32 xc;
+    f32 yc;
+    f32 zc;
+    f32 wc;
+
+    ASSERTMSGLINE(168, pm && vp && sx && sy && sz, "GXGet*: invalid null pointer");
+
+    peye.x = mtx[0][3] + ((mtx[0][2] * z) + ((mtx[0][0] * x) + (mtx[0][1] * y)));
+    peye.y = mtx[1][3] + ((mtx[1][2] * z) + ((mtx[1][0] * x) + (mtx[1][1] * y)));
+    peye.z = mtx[2][3] + ((mtx[2][2] * z) + ((mtx[2][0] * x) + (mtx[2][1] * y)));
+    if (pm[0] == 0.0f) {
+        xc = (peye.x * pm[1]) + (peye.z * pm[2]);
+        yc = (peye.y * pm[3]) + (peye.z * pm[4]);
+        zc = pm[6] + (peye.z * pm[5]);
+        wc = 1.0f / -peye.z;
+    } else {
+        xc = pm[2] + (peye.x * pm[1]);
+        yc = pm[4] + (peye.y * pm[3]);
+        zc = pm[6] + (peye.z * pm[5]);
+        wc = 1.0f;
+    }
+    *sx = (vp[2] / 2.0f) + (vp[0] + (wc * (xc * vp[2] / 2.0f)));
+    *sy = (vp[3] / 2.0f) + (vp[1] + (wc * (-yc * vp[3] / 2.0f)));
+    *sz = vp[5] + (wc * (zc * (vp[5] - vp[4])));
+}
+
+void GXGetProjectionv(f32* ptr) {
+    ASSERTMSGLINE(370, ptr, "GXGet*: invalid null pointer");
+
+    ptr[0] = (u32)__GXData->projType != GX_PERSPECTIVE ? 1.0f : 0.0f;
+
+#if DEBUG
+    ptr[1] = __GXData->projMtx[0];
+    ptr[2] = __GXData->projMtx[1];
+    ptr[3] = __GXData->projMtx[2];
+    ptr[4] = __GXData->projMtx[3];
+    ptr[5] = __GXData->projMtx[4];
+    ptr[6] = __GXData->projMtx[5];
+#else
+    Copy6Floats(__GXData->projMtx, &ptr[1]);
+#endif
+}
+
+void GXSetZScaleOffset(f32 scale, f32 offset) {
+    f32 sz;
+    f32 oz;
+    f32 zmin;
+    f32 zmax;
+
+    CHECK_GXBEGIN(996, "GXSetZScaleOffset");
+
+    oz = offset * 1.6777215e7f;
+    __GXData->zOffset = oz;
+
+    sz = (scale * 1.6777215e7f) + 1.0f;
+    __GXData->zScale = sz;
+
+    zmin = __GXData->vpNearz * sz;
+    zmax = __GXData->vpFarz * sz;
+    sz = zmax - zmin;
+    oz = oz + zmax;
+
+    GX_WRITE_XF_REG_F_(0x1C, sz);
+    GX_WRITE_XF_REG_F_(0x1F, oz);
+
     __GXData->bpSentNot = 1;
 }
