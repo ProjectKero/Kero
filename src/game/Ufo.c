@@ -544,7 +544,7 @@ void SetUfoFrontEffect(Actor *actor, s32 value) {
 /**
  * @note Address: 0x800788B4
  * @note Size: 0x38C
- * @note Match: 94.60% (fuzzy) 98 (objcmp) 98 (rawdiff)
+ * @note Match: 97.05% (fuzzy) 48 (objcmp) 48 (rawdiff)
  *
  * Tick callback of a code 0x3D actor, a coloured glow round the child (+0x30)
  * of the actor it follows. It is drawn at a fixed scale (1.5 by 1.0 by 1.5, the
@@ -557,7 +557,7 @@ void SetUfoFrontEffect(Actor *actor, s32 value) {
  * camera.
  *
  * NonMatching: register numbering around the packed-colour builds (the f32 -> u8
- * alpha path takes r0 for the 0x43300000 high word), and one extra instruction.
+ * alpha path takes r0 for the 0x43300000 high word).
  */
 void TickUfoBeam(Scene *scene, Actor *actor) {
     UfoBeamExtraData *extra = actor->extraData;
@@ -605,24 +605,28 @@ void TickUfoBeam(Scene *scene, Actor *actor) {
     case 3:
         break;
     }
-    extra->spinA = 0.5235988f * scene->frameDt + extra->spinA;
-    if (extra->spinA > 6.2831855f) {
-        extra->spinA = 0.0f;
-    }
-    extra->spinB = 0.7853982f * scene->frameDt + extra->spinB;
-    if (extra->spinB > 6.2831855f) {
-        extra->spinB = 0.0f;
+    {
+        f32 dt = scene->frameDt;
+
+        extra->spinA = 0.5235988f * dt + extra->spinA;
+        if (extra->spinA > 6.2831855f) {
+            extra->spinA = 0.0f;
+        }
+        extra->spinB = 0.7853982f * dt + extra->spinB;
+        if (extra->spinB > 6.2831855f) {
+            extra->spinB = 0.0f;
+        }
     }
     actor->pos.x = extra->owner->dome->pos.x;
     actor->pos.y = extra->owner->dome->pos.y;
     actor->pos.z = extra->owner->dome->pos.z;
     anchor = extra->owner;
-    if (anchor->frontEffect != NULL) {
+    child = anchor->frontEffect;
+    if (child != NULL) {
         Vec toCamera;
 
-        child = anchor->dome;
-        ComputeNormalizedDelta(&toCamera, &g_scene->activeView->camera.eye, &child->pos);
-        ScaleAddVec(&anchor->frontEffect->pos, &toCamera, -2.7f, &child->pos);
+        ComputeNormalizedDelta(&toCamera, &g_scene->activeView->camera.eye, &anchor->dome->pos);
+        ScaleAddVec(&child->pos, &toCamera, -2.7f, &anchor->dome->pos);
     }
 }
 
