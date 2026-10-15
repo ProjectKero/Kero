@@ -1723,7 +1723,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 97.58% (fuzzy) 392 (objcmp) 392 (rawdiff)
+ * @note Match: 97.68% (fuzzy) 312 (objcmp) 312 (rawdiff)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
@@ -1743,13 +1743,15 @@ finish_hit_reaction:
  * helpers (CollectLeavesInBox/FindNearestFaceInLeaves) as a last resort.
  *
  * NonMatching: arg0 and arg1 take r31/r30 where retail has r30/r31, and that
- * cascades through every callee-saved register in the body. Otherwise the
- * instructions match retail one for one. Declaration order does not move it.
+ * cascades through every callee-saved register in the body; the two inlined
+ * matrices also take each other's stack slots. Declaration order does not
+ * move either.
  */
 void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     s32 atEnd;
     Vec *node;
     Vec trajectoryPos;
+    Vec start;
 
     /* One chained assignment: retail evaluates the 0 once, into atEnd's
      * register, and stores that register into all three fields. */
@@ -1850,7 +1852,16 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
                     return;
                 }
                 if (ACTOR_IS_WALL(hitNode->flags)) {
-                    StopAgainstWall(arg0, arg1, hitNode);
+                    /* StopAgainstWall, with trajectoryPos (dead from here on)
+                     * as the sweep end, as retail's stack slots show. */
+                    arg1->supportNode = hitNode;
+                    EnsureProbeOffset(arg0, arg1);
+                    AddVec(&trajectoryPos, &arg1->probeOffset, &arg0->pos);
+                    AddVec(&start, &arg1->prevPos, &arg1->probeOffset);
+                    if (PushSweepEndOutOfNode(hitNode, arg0, &start, &trajectoryPos, arg1->modelScale) != 0) {
+                        SubVec(&arg0->pos, &trajectoryPos, &arg1->probeOffset);
+                    }
+                    SetMovementPose(arg0, 0x17);
                     return;
                 }
             } else {
