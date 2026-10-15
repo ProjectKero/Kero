@@ -435,7 +435,7 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
 /**
  * @note Address: 0x80138024
  * @note Size: 0xB0C
- * @note Match: 96.34% (fuzzy) 571 (objcmp) 571 (rawdiff)
+ * @note Match: 99.87% (fuzzy) 17 (objcmp) 17 (rawdiff)
  *
  * A struct-repacking allocator: given a source array `arg2` of `arg0`
  * elements, allocates (via Z_Malloc) and fills a NEW array whose
@@ -469,24 +469,26 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
  * The cases are in retail's order (1, 4, 2, 5, 3, 6: position and
  * rotation layouts alternating); MWCC lays the switch out in source order.
  *
- * NonMatching: register numbering, and cases 1/3/4/5 copy through a
- * separate `d` pointer where retail keeps dst in r3. Case 6 holds the same
- * values in r27-r31 as retail, assigned differently (retail keeps dst in
- * r31), which renumbers count and src for the whole function.
+ * Cases 1, 2, 4, 5 and 6 index the destination and advance `src` itself,
+ * as retail does (it keeps the source in its argument register and
+ * recomputes the destination from the index after the unrolled part).
+ *
+ * NonMatching: register numbering of cur, i and prev in case 6's
+ * accumulation loop.
  */
 void *BuildTrackKeys(s32 count, s32 kind, void *src) {
     switch (kind) {
     case 1: {
         VecKey1 *dst = Z_Malloc(count * sizeof(VecKey1));
-        VecKey1 *keys = src;
         s32 i;
 
         if (dst != NULL) {
             for (i = 0; i < count; i++) {
-                dst[i].frame = keys[i].frame;
-                dst[i].value.x = keys[i].value.x;
-                dst[i].value.y = keys[i].value.y;
-                dst[i].value.z = keys[i].value.z;
+                dst[i].frame = ((VecKey1 *) src)->frame;
+                dst[i].value.x = ((VecKey1 *) src)->value.x;
+                dst[i].value.y = ((VecKey1 *) src)->value.y;
+                dst[i].value.z = ((VecKey1 *) src)->value.z;
+                src = (VecKey1 *) src + 1;
             }
         }
         return dst;
@@ -500,13 +502,12 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
         if (dst != NULL) {
             d = dst;
             for (i = 0; i < count; i++) {
-                d->frame = ((QuatKey4 *) src)->frame;
-                d->rot.axis.x = ((QuatKey4 *) src)->rot.axis.x;
-                d->rot.axis.y = ((QuatKey4 *) src)->rot.axis.y;
-                d->rot.axis.z = ((QuatKey4 *) src)->rot.axis.z;
-                d->rot.angle = ((QuatKey4 *) src)->rot.angle;
+                d[i].frame = ((QuatKey4 *) src)->frame;
+                d[i].rot.axis.x = ((QuatKey4 *) src)->rot.axis.x;
+                d[i].rot.axis.y = ((QuatKey4 *) src)->rot.axis.y;
+                d[i].rot.axis.z = ((QuatKey4 *) src)->rot.axis.z;
+                d[i].rot.angle = ((QuatKey4 *) src)->rot.angle;
                 src = (QuatKey4 *) src + 1;
-                d++;
             }
         }
         return dst;
@@ -514,22 +515,22 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
 
     case 2: {
         VecKey2 *dst = Z_Malloc(count * sizeof(VecKey2));
-        VecKey2File *keys = src;
         s32 i;
 
         if (dst != NULL) {
             for (i = 0; i < count; i++) {
-                dst[i].frame = keys[i].frame;
-                dst[i].value.x = keys[i].value.x;
-                dst[i].value.y = keys[i].value.y;
-                dst[i].value.z = keys[i].value.z;
-                dst[i].spline[0] = keys[i].spline[0];
-                dst[i].spline[1] = keys[i].spline[1];
-                dst[i].spline[2] = keys[i].spline[2];
-                dst[i].spline[3] = keys[i].spline[3];
-                dst[i].spline[4] = keys[i].spline[4];
-                dst[i].spline[5] = keys[i].spline[5];
-                dst[i].flags = keys[i].flags;
+                dst[i].frame = ((VecKey2File *) src)->frame;
+                dst[i].value.x = ((VecKey2File *) src)->value.x;
+                dst[i].value.y = ((VecKey2File *) src)->value.y;
+                dst[i].value.z = ((VecKey2File *) src)->value.z;
+                dst[i].spline[0] = ((VecKey2File *) src)->spline[0];
+                dst[i].spline[1] = ((VecKey2File *) src)->spline[1];
+                dst[i].spline[2] = ((VecKey2File *) src)->spline[2];
+                dst[i].spline[3] = ((VecKey2File *) src)->spline[3];
+                dst[i].spline[4] = ((VecKey2File *) src)->spline[4];
+                dst[i].spline[5] = ((VecKey2File *) src)->spline[5];
+                dst[i].flags = ((VecKey2File *) src)->flags;
+                src = (VecKey2File *) src + 1;
             }
         }
         return dst;
@@ -543,13 +544,12 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
         if (dst != NULL) {
             d = dst;
             for (i = 0; i < count; i++) {
-                d->frame = ((QuatKey4 *) src)->frame;
-                d->rot.axis.x = ((QuatKey4 *) src)->rot.axis.x;
-                d->rot.axis.y = ((QuatKey4 *) src)->rot.axis.y;
-                d->rot.axis.z = ((QuatKey4 *) src)->rot.axis.z;
-                d->rot.angle = ((QuatKey4 *) src)->rot.angle;
+                d[i].frame = ((QuatKey4 *) src)->frame;
+                d[i].rot.axis.x = ((QuatKey4 *) src)->rot.axis.x;
+                d[i].rot.axis.y = ((QuatKey4 *) src)->rot.axis.y;
+                d[i].rot.axis.z = ((QuatKey4 *) src)->rot.axis.z;
+                d[i].rot.angle = ((QuatKey4 *) src)->rot.angle;
                 src = (QuatKey4 *) src + 1;
-                d++;
             }
         }
         return dst;
@@ -581,28 +581,28 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
 
     case 6: {
         QuatSplineKey *dst = Z_Malloc(count * sizeof(QuatSplineKey));
-        QuatSplineKeyFile *keys = src;
 
         if (dst != NULL) {
             s32 i;
 
             for (i = 0; i < count; i++) {
-                dst[i].frame = keys[i].frame;
-                dst[i].axis.x = keys[i].axis.x;
-                dst[i].axis.y = keys[i].axis.y;
-                dst[i].axis.z = keys[i].axis.z;
-                dst[i].angle = keys[i].angle;
-                dst[i].tension = keys[i].tension;
-                dst[i].continuity = keys[i].continuity;
-                dst[i].bias = keys[i].bias;
-                dst[i].unk50 = keys[i].unk50;
-                dst[i].unk54 = keys[i].unk54;
+                dst[i].frame = ((QuatSplineKeyFile *) src)->frame;
+                dst[i].axis.x = ((QuatSplineKeyFile *) src)->axis.x;
+                dst[i].axis.y = ((QuatSplineKeyFile *) src)->axis.y;
+                dst[i].axis.z = ((QuatSplineKeyFile *) src)->axis.z;
+                dst[i].angle = ((QuatSplineKeyFile *) src)->angle;
+                dst[i].tension = ((QuatSplineKeyFile *) src)->tension;
+                dst[i].continuity = ((QuatSplineKeyFile *) src)->continuity;
+                dst[i].bias = ((QuatSplineKeyFile *) src)->bias;
+                dst[i].unk50 = ((QuatSplineKeyFile *) src)->unk50;
+                dst[i].unk54 = ((QuatSplineKeyFile *) src)->unk54;
+                src = (QuatSplineKeyFile *) src + 1;
             }
 
             if (count >= 2) {
                 f32 angle = dst[0].angle;
-                QuatSplineKey *cur;
                 s32 i;
+                QuatSplineKey *cur;
                 AxisAngle axisAngle;
 
                 if (angle < 0.0f) {
