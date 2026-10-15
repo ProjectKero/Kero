@@ -218,7 +218,7 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003D7C4
  * @note Size: 0x488
- * @note Match: 99.23% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 99.23% (fuzzy) 3 (objcmp) 3 (rawdiff)
  *
  * Builds the noise pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (StepNoisePool is the callback), links it to
@@ -330,7 +330,7 @@ void BuildNoisePool(Actor *owner, s32 index, void *params) {
 /**
  * @note Address: 0x8003D300
  * @note Size: 0x4C4
- * @note Match: 98.64% (fuzzy) 194 (objcmp) 194 (rawdiff)
+ * @note Match: 98.64% (fuzzy) 191 (objcmp) 191 (rawdiff)
  *
  * The task callback of a RibbonPool. Every live ribbon ages by `dt` (a ribbon
  * past its lifetime is freed), grows by its length and width rates and has its
@@ -457,7 +457,7 @@ s32 UpdateRibbonPool(void *arg0, f32 dt) {
 /**
  * @note Address: 0x8003CEA4
  * @note Size: 0x45C
- * @note Match: 96.17% (fuzzy) 67 (objcmp) 67 (rawdiff)
+ * @note Match: 96.17% (fuzzy) 65 (objcmp) 65 (rawdiff)
  *
  * Draw callback of a RibbonPool: every live particle is a ribbon quad along
  * `origin + velocity * t` to `origin + velocity * (t + length)`, as seen
@@ -630,7 +630,7 @@ void BuildRibbonPool(Actor *owner, s32 index, void *params) {
 /**
  * @note Address: 0x8003CAE0
  * @note Size: 0x1B0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Steps every particle of `pool` whose age is not negative by `dt` seconds:
  * ages it (retiring it once it reaches its lifetime), advances its `t`
@@ -699,7 +699,7 @@ s32 StepParticlePool(TrailPool *pool, f32 dt) {
 /**
  * @note Address: 0x8003C7E0
  * @note Size: 0x300
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
+ * @note Match: 100%
  *
  * The task callback of a TrailPool: steps the particles (StepParticlePool),
  * works out how many to start this frame from emitRate and the unspent
@@ -771,7 +771,7 @@ s32 UpdateTrailPoolEmitter(void *arg0, f32 dt) {
 /**
  * @note Address: 0x8003C4A0
  * @note Size: 0x340
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Draw callback of a TrailPool: every live particle is a quad facing the
  * camera, `size` either side of the point `origin + velocity * t`, in its
@@ -1041,7 +1041,7 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003B7EC
  * @note Size: 0x49C
- * @note Match: 99.25% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 99.25% (fuzzy) 3 (objcmp) 3 (rawdiff)
  *
  * Builds the wave pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (StepWavePool is the callback), links it to
@@ -1155,7 +1155,7 @@ void BuildWavePool(Actor *owner, s32 index, void *params) {
 /**
  * @note Address: 0x8003B620
  * @note Size: 0x1CC
- * @note Match: 98.96% (fuzzy) 32 (objcmp) 32 (rawdiff)
+ * @note Match: 98.96% (fuzzy) 31 (objcmp) 31 (rawdiff)
  *
  * Operates on the trail pool `owner`'s table holds at `index` (owner+0x68):
  * mode 0 runs BuildNoisePool, 2 BuildRibbonPool and 4 BuildWavePool on it with
@@ -1165,8 +1165,7 @@ void BuildWavePool(Actor *owner, s32 index, void *params) {
  * +0x6C worked out from +0x68/+0x70) and marks every particle unused. Other
  * modes do nothing.
  *
- * NonMatching: register numbering and instruction scheduling, and the
- * unit's pool order (retail creates 0.0f ahead of this function's 0.05f).
+ * NonMatching: register numbering and instruction scheduling.
  */
 void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
     TrailPoolParams *p = (TrailPoolParams *) params;
@@ -1221,3 +1220,13 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
         break;
     }
 }
+
+/**
+ * @note Match: not in retail (the linker strips it)
+ *
+ * Never called. The file compiles bottom-up, so this compiles first and
+ * creates the 0.0f pool entry ahead of StepTrailPool's constants, the slot
+ * order retail's .sdata2 shows. An artificial placement with no confirmed
+ * basis in retail source.
+ */
+static f32 PoolZeroFirst(void) { return 0.0f; }

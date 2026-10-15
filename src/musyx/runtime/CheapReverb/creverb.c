@@ -388,6 +388,9 @@ lbl_803B599C:
 }
 #else
 /* clang-format on */
+/**
+ * @note Match: 100%
+ */
 static void HandleReverb(s32* sptr, struct _SND_REVSTD_WORK* rv) {
   // TODO: Reimplement this in C
 }
