@@ -25,6 +25,9 @@
 #include "game/MathConstants.h"
 #include "game/AlignedMtx44.h"
 
+/* The call boundary is load-bearing: indexing g_actorTable directly in
+ * LayoutCatalogDisplay costs 12 raw diffs. Retail may or may not have had
+ * such an accessor. */
 static inline Actor *GetStockedItemActor(s32 index) {
     return g_actorTable[0x12b + index];
 }

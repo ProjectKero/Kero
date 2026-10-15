@@ -345,6 +345,9 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
     }
 }
 
+/* Artificial: reading `v` through this call boundary in some places (not all)
+ * shifts TickExplosion's FP register rotation 4 raw diffs closer to retail.
+ * It has no confirmed basis in the retail source. */
 static inline f32 *ExplosionVArr(ExplosionExtraData *e) {
     return e->v;
 }
@@ -451,9 +454,9 @@ void TickExplosion(Scene *scene, Actor *actor) {
     Mtx44Identity(extra->mtx);
     extra->mtx[2][1] = SplitFloatToFloat(&extra->mtx[2][1], extra->jitterTime);
     if (extra->scrollTicks++ >= 3) {
-        s32 f = extra->flip + 1;
-        extra->flip = f;
-        extra->flip = f & 1;
+        s32 nextFlip = extra->flip + 1;
+        extra->flip = nextFlip;
+        extra->flip = nextFlip & 1;
         extra->scrollTicks = 0;
     }
     actor->pos.x = 0.5f * (actor->scale.x * (0.1f * MTRandomFloat())) + extra->home.x;
