@@ -71,7 +71,13 @@ static inline AnimBone *GetAnimBone(AnimBone *bones, s32 index) {
  * GetAnimKeyRot) while calling FindAnimKeyframe, SampleAnimBoneTrack and
  * the child accessors; this build calls all of them there, since it
  * counts the helpers against MWCC's inline depth. The `from` store and the
- * rotation registers differ as in EvaluateAnimChannel.
+ * rotation registers differ as in EvaluateAnimChannel. No inline pragma
+ * fixes it: inline_depth (3-255), always_inline and inline_max_total_size
+ * change nothing, and inline_max_size only moves whole levels (548, 1104 or
+ * 1588+ bytes; retail is 1136). Retail also folds `&from` straight into the
+ * inlined psq_st (0x20(r1)), which an asm helper cannot do, since MWCC asm
+ * needs its pointer operands in `register` parameters. So retail's
+ * keyframe loads may not have been these helpers at all.
  */
 void SampleAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration) {
     Vec pos;
