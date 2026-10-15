@@ -143,7 +143,7 @@ void SetChompLaunch(void *actor, s32 a, s32 b, f32 c) {
 /**
  * @note Address: 0x8005A46C
  * @note Size: 0x7A4
- * @note Match: 97.46% (fuzzy) 250 (objcmp) 250 (rawdiff)
+ * @note Match: 97.48% (fuzzy) 248 (objcmp) 248 (rawdiff)
  *
  * Tick of Chomp (actor code 0x1E, InitChomp; Bottle Cap #27), a launcher with a state machine
  * over the phase logs. 0: after a rest of 1.0f seconds it takes hold
@@ -270,7 +270,10 @@ void TickChomp(Scene *scene, Actor *actor) {
                 reach = CalcProjectileSpeed(1.2f * g_chompGrabRadius, -45.0f, part->gravityScale);
                 spread = extra->maxSpeed - reach;
                 random = MTRandomFloat();
-                speed = reach + Fmodf(random, spread);
+                /* Split from one expression: an artificial register-allocator
+                 * perturbation from the permuter, with no retail source basis. */
+                speed = Fmodf(random, spread);
+                speed = reach + speed;
                 jitter = MTRandomSmall() % extra->yawSpread;
                 if (MTRandomSmall() & 1) {
                     jitter *= -1;
