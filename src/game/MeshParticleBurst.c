@@ -103,7 +103,7 @@ static inline u16 MeshBurstIndex(u16 *idx, int i) {
 /**
  * @note Address: 0x80039F0C
  * @note Size: 0x16F0
- * @note Match: 98.72% (fuzzy) 294 (objcmp) 294 (rawdiff)
+ * @note Match: 98.86% (fuzzy) 257 (objcmp) 257 (rawdiff)
  *
  * Shatters `source`'s shape: allocates a coded actor copying its extents,
  * position and basis, with a MeshBurstExtraData holding one
@@ -119,14 +119,16 @@ static inline u16 MeshBurstIndex(u16 *idx, int i) {
  * Spawned by the event script (OpSpawnMeshParticleBurstActor).
  */
 Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 drag, f32 gravity) {
-    ShapeRecord *shape = g_scene->shapeTable->entries[source->shapeIndex].shape;
-    int primitiveCount = shape->primitiveCount;
+    int primitiveCount;
+    ShapeRecord *shape;
     MeshBurstExtraData *extra;
     int groupsLeft;
-    ShapePrimitive *prim;
-    MeshBurstGroup *group;
     Actor *burst;
+    MeshBurstGroup *group;
+    ShapePrimitive *prim;
 
+    shape = g_scene->shapeTable->entries[source->shapeIndex].shape;
+    primitiveCount = shape->primitiveCount;
     if (primitiveCount == 0) {
         return 0;
     }
@@ -176,10 +178,13 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
             if (flags & SHAPE_PRIMITIVE_INDEXED_UVS) {
                 /* Each corner is a vertex index and a texture coordinate index. */
                 s16 (*uvs)[2] = (s16 (*)[2]) afterVerts;
-                u16 *idx = (u16 *) (uvs + prim->uvCount);
-                u16 triangleCount = MeshBurstIndex(idx, 0);
-                u16 quadCount = idx[1];
+                u16 triangleCount;
+                u16 quadCount;
+                u16 *idx;
 
+                idx = (u16 *) (uvs + prim->uvCount);
+                triangleCount = MeshBurstIndex(idx, 0);
+                quadCount = idx[1];
                 idx += 2;
 
                 for (i = 0; i < (s32) triangleCount; i++) {
