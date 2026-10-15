@@ -1531,7 +1531,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 98.34% (fuzzy) 248 (objcmp) 248 (rawdiff)
+ * @note Match: 99.35% (fuzzy) 107 (objcmp) 107 (rawdiff)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -1677,7 +1677,7 @@ finish_hit_reaction:
                 } else {
                     AlignActorToMotion(arg0, arg1);
 
-                    if (nodePos.y < arg1->prevPos.y) {
+                    if (node->y < arg1->prevPos.y) {
                         hitNode = arg1->supportNode;
                         if (hitNode != NULL) {
                             goto finish_hit_reaction;
