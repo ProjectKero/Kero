@@ -116,6 +116,7 @@ void ResumeSmushy(Actor *actor) {
  * walker, and the player is launched with `launchSpeed` and `launchAngle`
  * plus random fractions of their spreads. Then `grabbed` is cleared and
  * script event 6 runs.
+ * @note Match: 100%
  */
 static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
     Actor *log = sub->log;

@@ -799,6 +799,7 @@ void StartSfxEmitter(s32 fxId, SND_EMITTER *emitter, Vec *pos, s32 volume, f32 m
  * facing (an all-zero direction), all flags set (0xF), volume `maxVol`, the
  * game's emitter compensation and the parameters `para`; `maxDis` is its
  * range. Returns the voice id.
+ * @note Match: 100%
  */
 SND_VOICEID AddEmitterWithParams(s32 fxid, SND_EMITTER *emitter, Vec *pos, s32 maxVol, SND_PARAMETER_INFO *para, f32 maxDis) {
     SND_FVECTOR position;

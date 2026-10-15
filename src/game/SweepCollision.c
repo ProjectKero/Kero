@@ -1322,14 +1322,15 @@ s32 TestPointWithinScaledRadiusOfAabb(Actor *a1, Vec *b, Mtx44 c) {
 /**
  * @note Address: 0x800B5A94
  * @note Size: 0xC0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 3 (rawdiff)
+ * @note Match: 100%
  *
  * Whether the segment from `start` by `delta` crosses `plane` from its front:
  * `delta` must head into the plane (its dot with the normal is negative and
  * not within the epsilon of zero) and reach it before its end. The crossing
- * point goes to `hit` when that is not NULL. Retail's asm is one block per
- * constant that is read after a branch, to keep MWCC from hoisting a later
- * constant's address across an earlier branch - keep them separate.
+ * point goes to `hit` when that is not NULL. Each threshold is assigned in
+ * C to the asm block's register just before the block that compares with
+ * it, so MWCC loads it from the shared literal pool as retail does (taking
+ * the constant's address instead emits a second copy of it).
  *
  * Asm: MWCC has no C form for paired-single instructions (it has no
  * paired-single intrinsics and never emits them from C).
@@ -1339,7 +1340,7 @@ s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *d
     register s32 result;
 
     {
-        register const f32 *pThresh1 = &kSegmentIntersectEpsilon;
+        ps_0 = kSegmentIntersectEpsilon;
 #ifdef __MWERKS__ // clang-format off
         ASM {
             psq_l    ps_4, 0(delta), 0, 0
@@ -1347,7 +1348,6 @@ s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *d
             psq_l    ps_1, 8(delta), 1, 0
             ps_mul   ps_4, ps_4, ps_3
             psq_l    ps_2, 8(plane), 1, 0
-            lfs      ps_0, 0(pThresh1)
             PS_DOT_MADD_SUM0(ps_4, ps_1, ps_4, ps_1, ps_2)
             ps_abs   ps_1, ps_4
             fcmpo    cr0, ps_1, ps_0
@@ -1361,10 +1361,9 @@ s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *d
     }
 
     {
-        register const f32 *pThresh2 = &kSegmentIntersectZero;
+        ps_1 = kSegmentIntersectZero;
 #ifdef __MWERKS__ // clang-format off
         ASM {
-            lfs      ps_1, 0(pThresh2)
             fcmpo    cr0, ps_4, ps_1
             ble      pass_upper_bound
             li       r3, 0
@@ -1387,10 +1386,9 @@ s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *d
     }
 
     {
-        register const f32 *pThresh3 = &kSegmentIntersectOne;
+        ps_0 = kSegmentIntersectOne;
 #ifdef __MWERKS__ // clang-format off
         ASM {
-            lfs      ps_0, 0(pThresh3)
             fcmpo    cr0, ps_7, ps_0
             cror     2, 1, 2
             bne      have_ratio

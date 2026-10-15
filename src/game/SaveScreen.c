@@ -1411,6 +1411,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
  * and advance the step; 5 and 6 go to phases 3 and 4; 10 shows the save
  * result; 20 counts the save (the 50th unlocks King Hippity-Hop,
  * UnlockBottleCap 0x29) and returns phase 1.
+ * @note Match: 100%
  */
 s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     KeroVM *events = g_scene->vm;

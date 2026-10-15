@@ -326,6 +326,7 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
  * the ring goes to state 4). The ring, the hub, the bubbles and the spare are
  * moved by the matrix of that turn about the centre (lifted by 3.8f),
  * and so is the held actor, which takes the turned `heldPos` and `heldBasis`. Returns 1 when the state is over.
+ * @note Match: 100%
  */
 s32 StepBubbleTowerSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     AlignedMtx44 orbit;
@@ -396,6 +397,7 @@ s32 StepBubbleTowerSpin(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
  * relative to the centre (flat), normalised, and ResetWalkerForLaunch
  * launches it. Then the ring and the held actor are turned as in
  * StepBubbleTowerSpin. Returns 1 when the state is over.
+ * @note Match: 100%
  */
 s32 StepBubbleTowerSpinDown(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     AlignedMtx44 orbit;
