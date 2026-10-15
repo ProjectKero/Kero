@@ -47,14 +47,8 @@ typedef struct BalloonStringVertex {
     s16 v;             /* 0x16 */
 } BalloonStringVertex;
 
-/* The texture coordinates of the corners of a Mystery Space's balloon string
- * (DrawBalloonString); the fourth corner reads the entry of the third twice. */
-s16 kBalloonStringUv[8] = {
-    0x300, 0x000, 0x400, 0x000, 0x400, 0x400, 0x300, 0x400,
-};
-
-/* The turn lasts this many seconds, and ends a quarter turn round. */
-
+/* The model offset of each gimmick kind from its Mystery Space (indexed by
+ * kind - 1). */
 Vec kGimmickModelOffsets[18] = {
     { 0.0f, -0.2f, 0.0f },
     { 0.0f, -0.2f, 0.0f },
@@ -76,6 +70,12 @@ Vec kGimmickModelOffsets[18] = {
     { 0.0f, -0.4f, 0.0f },
 };
 
+/* The texture coordinates of the corners of a Mystery Space's balloon string
+ * (DrawBalloonString); the fourth corner reads the entry of the third twice. */
+s16 kBalloonStringUv[8] = {
+    0x300, 0x000, 0x400, 0x000, 0x400, 0x400, 0x300, 0x400,
+};
+
 /* Puts `node` back to the orientation and position it saved and stops its turn. */
 static inline void RestoreSavedTransform(Actor *node) {
     if (node != NULL) {
@@ -93,7 +93,7 @@ static inline void RestoreSavedTransform(Actor *node) {
 /**
  * @note Address: 0x8007CD00
  * @note Size: 0x5A0
- * @note Match: 99.42% (fuzzy) 25 (objcmp) 25 (rawdiff)
+ * @note Match: 99.42% (fuzzy) 23 (objcmp) 23 (rawdiff)
  *
  * Tick of a Mystery Space (actor code 0x31, the red ? balloon; InitMysterySpace).
  * 0: armed and the level's player (a kind-6 carriable the level lets act)
@@ -347,7 +347,7 @@ void TickCraneArm(Scene *scene, Actor *node) {
 /**
  * @note Address: 0x8007C4D4
  * @note Size: 0x4F4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Draws a Mystery Space node (the red ? balloon) (kind 11 of the node-item draw table): the
  * balloon's own primitive, then its string, a ribbon turned to face the camera
