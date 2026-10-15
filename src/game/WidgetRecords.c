@@ -270,48 +270,7 @@ static inline void DrawWidgetRecord(WidgetRecord *record, s32 texId) {
     g_widgetGlyphDrawFns[(record->flags >> 3) & 3](record, SetFontAtlas(record->fontId));
 }
 
-/* Ticks one widget record (see UpdateActiveWidgetRecords). */
-static inline void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 revealAll) {
-    u16 recordFlags;
-
-    if (record->flags2 & 0x8) {
-        if (record->tickFn(record, 2, *(u32 *) &dt) != 0) {
-            return;
-        }
-    }
-
-    if (record->glyphs == NULL) {
-        return;
-    }
-
-    recordFlags = record->flags;
-
-    if (recordFlags & 0x3000) {
-        record->phase = 2.0f * (record->rate * dt) + record->phase;
-
-        if (g_gameStateIndex == GAME_STATE_STROKE_PLAY) {
-            record->phase = 1.0f;
-        }
-
-        if (record->phase >= 1.0f) {
-            if (record->flags & 0x1000) {
-                ReleaseWidgetRecord(record);
-                return;
-            }
-            record->flags &= ~0x3000;
-        }
-        record->typewriterDelay = 0;
-    } else if (record->typewriterDelay != 0) {
-        if (--record->typewriterDelay < 0) {
-            record->typewriterDelay = 0;
-        }
-    } else if (record->text != NULL || record->savedText != NULL) {
-        if (!(recordFlags & 0x4000) && revealAll != 0) {
-            record->flags |= 0x2;
-        }
-        AdvanceMessageTypewriter(record, flags, dt);
-    }
-}
+static void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 revealAll);
 
 /* Releases every record, then frees the manager itself. */
 static inline void FreeWidgetRecordManager(void) {
@@ -356,7 +315,7 @@ WidgetRecordManager *ResetResourceRecordManager(s32 count) {
 /**
  * @note Address: 0x800BB594
  * @note Size: 0x1F4
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Ticks every active widget record by `dt`:
  *   - with flags2 bit 0x8, `tickFn(record, 2, dt bits)` may take over
@@ -475,7 +434,7 @@ void FreeAllWidgetRecords(void) {
 /**
  * @note Address: 0x800BB0F4
  * @note Size: 0x16C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Allocates and initializes one "widget"/"record" from the shared
  * widget record manager `g_widgetRecordManager` - the real callee behind every
@@ -578,7 +537,7 @@ void FreeRecordHeapBuffers(WidgetRecord *record) {
 /**
  * @note Address: 0x800BAFC4
  * @note Size: 0xB0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * With flags bit 0x20 set, releases the record like
  * FreeRecordHeapBuffers. Otherwise starts its closing animation: sets
@@ -709,7 +668,7 @@ void NewWidgetTextLine(WidgetRecord *record) {
 /**
  * @note Address: 0x800BA844
  * @note Size: 0x61C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * One typewriter step for `record`: reveals up to `charsPerTick`
  * characters of `text` into the glyph grid (UpdateActiveWidgetRecords
@@ -892,6 +851,52 @@ void ClearWidgetRecordText(WidgetRecord *record) {
     record->text = NULL;
     record->savedTextPos = 0;
     record->textPos = 0;
+}
+
+/* Ticks one widget record (see UpdateActiveWidgetRecords). A plain static
+ * here, as retail's pool shows: compiled between
+ * DrawWidgetBoxMesh and AdvanceMessageTypewriter (deferred functions go in
+ * reverse), then inlined; the linker strips the unused copy. */
+static void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u32 revealAll) {
+    u16 recordFlags;
+
+    if (record->flags2 & 0x8) {
+        if (record->tickFn(record, 2, *(u32 *) &dt) != 0) {
+            return;
+        }
+    }
+
+    if (record->glyphs == NULL) {
+        return;
+    }
+
+    recordFlags = record->flags;
+
+    if (recordFlags & 0x3000) {
+        record->phase = 2.0f * (record->rate * dt) + record->phase;
+
+        if (g_gameStateIndex == GAME_STATE_STROKE_PLAY) {
+            record->phase = 1.0f;
+        }
+
+        if (record->phase >= 1.0f) {
+            if (record->flags & 0x1000) {
+                ReleaseWidgetRecord(record);
+                return;
+            }
+            record->flags &= ~0x3000;
+        }
+        record->typewriterDelay = 0;
+    } else if (record->typewriterDelay != 0) {
+        if (--record->typewriterDelay < 0) {
+            record->typewriterDelay = 0;
+        }
+    } else if (record->text != NULL || record->savedText != NULL) {
+        if (!(recordFlags & 0x4000) && revealAll != 0) {
+            record->flags |= 0x2;
+        }
+        AdvanceMessageTypewriter(record, flags, dt);
+    }
 }
 
 /**
