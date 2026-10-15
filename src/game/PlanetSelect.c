@@ -316,7 +316,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
 /**
  * @note Address: 0x80084370
  * @note Size: 0x620
- * @note Match: 99.09% (fuzzy) 189 (objcmp) 189 (rawdiff)
+ * @note Match: 99.46% (fuzzy) 4 (objcmp) 4 (rawdiff)
  *
  * g_planetSelectPhaseHandlers phase-handler table entry 0 - VS mode's
  * planet picker: a 5-entry (0-4, wraps both directions) cursor over the
@@ -392,7 +392,8 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
  * plays UI sound 0x177 (ClearWidgetRecordText(state->widget) also runs on a
  * just-started move, real purpose unconfirmed).
  *
- * NonMatching, not yet byte-diffed against retail.
+ * NonMatching: one table address is formed with the index offset added
+ * after the base where retail adds the field offset first.
  */
 s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
     if (state->unk2 == 0) {
@@ -457,10 +458,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
                 state->slots[state->targetIndex].highlight += dt;
             }
         }
-        return -1;
-    }
-
-    {
+    } else {
         s32 soundId = -1;
         s8 oldTarget = state->targetIndex;
 
