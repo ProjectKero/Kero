@@ -275,7 +275,7 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
 /**
  * @note Address: 0x800512D0
  * @note Size: 0x554
- * @note Match: 94.04% (fuzzy) 93 (objcmp) 93 (rawdiff)
+ * @note Match: 98.91% (fuzzy) 70 (objcmp) 70 (rawdiff)
  *
  * Per-frame update of a Frog Teleporter (ACTOR_CODE_FROG_TELEPORTER). Its
  * state (FrogTeleporterState.mode) runs: wait for the frog to land on it
@@ -287,8 +287,10 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
  * event. The arming flag is cleared every frame, and the frog is kept held
  * while the teleporter has it. Returns 0.
  *
- * The landing sound is a one-case switch, as retail's cmpwi/beq/b is; the
- * size now matches retail even though the fuzzy score went down.
+ * The landing sound is a one-case switch, as retail's cmpwi/beq/b is.
+ *
+ * NonMatching: `state` and the player's extra data take each other's saved
+ * registers, and float register numbering in the orbit setup.
  */
 s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
     FrogTeleporterExtraData *extra = actor->extraData;
@@ -322,8 +324,8 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
                         PlaySfxAtPositionB(0x14E, &actor->pos, 20.0f);
                         break;
                     }
-                    state->mode = FROG_TELEPORTER_SETTLE;
                     playerExtra->pose = 8;
+                    state->mode = FROG_TELEPORTER_SETTLE;
                     state->launched = 1;
                 }
             }
@@ -332,11 +334,13 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
             player = g_levelData->player;
             limit = actor->pos.y - 0.5f;
             if (player->pos.y <= limit) {
-                f32 dx = actor->pos.x - player->pos.x;
-                f32 dz = actor->pos.z - player->pos.z;
+                f32 dx;
+                f32 dz;
                 f32 inv;
 
                 player->pos.y = limit;
+                dx = actor->pos.x - player->pos.x;
+                dz = actor->pos.z - player->pos.z;
                 inv = FastInvSqrt(dx * dx + dz * dz);
                 dx *= inv;
                 dz *= inv;
@@ -413,8 +417,9 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
             LaunchFromFrogTeleporter(scene, actor, state);
             break;
         case FROG_TELEPORTER_COOLDOWN:
+            player = g_levelData->player;
             state->timer = state->timer - scene->frameDt;
-            if (g_levelData->player == NULL || state->timer < 0.0f) {
+            if (player == NULL || state->timer < 0.0f) {
                 state->mode = FROG_TELEPORTER_WAIT;
                 StartKeroFiberAt(g_scene->vm, state->eventIndex, actor, (void *) 3);
             }
