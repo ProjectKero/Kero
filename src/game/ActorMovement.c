@@ -1721,7 +1721,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 96.55% (fuzzy) 605 (objcmp) 605 (rawdiff)
+ * @note Match: 97.58% (fuzzy) 393 (objcmp) 393 (rawdiff)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
@@ -1739,6 +1739,10 @@ finish_hit_reaction:
  * over nearby track nodes (via TestPointVsActor then
  * TestVerticalProbeVsActor) and finally the ground/ledge search
  * helpers (CollectLeavesInBox/FindNearestFaceInLeaves) as a last resort.
+ *
+ * NonMatching: arg0 and arg1 take r31/r30 where retail has r30/r31, and that
+ * cascades through every callee-saved register in the body. Otherwise the
+ * instructions match retail one for one. Declaration order does not move it.
  */
 void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     s32 atEnd;
@@ -1856,11 +1860,15 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
                         MotionSweep *track = arg1->sweep;
                         u16 cursor = track->pathCursor;
                         u16 count = track->pathCount;
+                        IndexedElementArray *path = track->path;
                         s32 idx = cursor + 0x18;
                         void *candidate;
                         s32 probeResult;
 
-                        candidate = GetIndexedElement(track->path, idx >= (s32) count ? count - 1 : idx);
+                        if (idx >= (s32) count) {
+                            idx = count - 1;
+                        }
+                        candidate = GetIndexedElement(path, idx);
 
                         EnsureProbeOffset(arg0, arg1);
 
@@ -1888,25 +1896,22 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
                             SetMovementPose(arg0, 0xE); return;
                         }
 
-                        {
-                            s32 r = ProbePathGroundAhead(arg0, arg1, 0x18, &trajectoryPos, 0);
-                            if (r != 2) {
-                                return;
-                            }
-                            SetMovementPose(arg0, 0x10); return;
+                        switch (ProbePathGroundAhead(arg0, arg1, 0x18, &trajectoryPos, 0)) {
+                        case 2:
+                            SetMovementPose(arg0, 0x10);
+                            break;
                         }
+                        return;
                     }
 
                     if (ACTOR_IS_PROBED_SOLID(((Actor *) hitNode)->flags)) {
                         switch (ProbePathGroundAhead(arg0, arg1, 0x18, &trajectoryPos, 0)) {
                         case 1:
                             SetMovementPose(arg0, 0xE);
-                            return;
+                            break;
                         case 2:
                             SetMovementPose(arg0, 0x10);
-                            return;
-                        default:
-                            return;
+                            break;
                         }
                     }
                     return;
@@ -1921,7 +1926,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
             case 3: {
                 f32 best;
                 OctreeRoot *actorNode;
-                Plane *found = NULL;
+                Plane *found;
                 OctreeNode *list;
 
                 if (GroundHeightAbove(&trajectoryPos, &best) && best < arg0->pos.y) {
@@ -1929,6 +1934,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
                 }
 
                 actorNode = g_scene->octree;
+                found = NULL;
                 list = CollectLeavesInBox(actorNode, &arg0->pos, (Vec *) &trajectoryPos);
                 if (list != NULL) {
                     found = FindNearestFaceInLeaves(actorNode, list, &trajectoryPos, NULL);
@@ -1945,16 +1951,9 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
                         return;
                     }
                 }
-                break;
             }
-            case 1:
-                break;
-            case 0:
-            default:
-                return;
-            }
-
-            {
+            /* fallthrough */
+            case 1: {
                 f32 dot3 = DotVec(&g_unitAxes[1], &arg0->rot[2]);
                 if (dot3 > 0.9f) {
                     arg0->basisRow2.x = -arg0->basisRow1.x;
@@ -1969,7 +1968,10 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
                 CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
                 NormalizeVec3(&arg0->rot[2]);
                 SetMovementPose(arg0, 0xE);
-                return;
+                break;
+            }
+            case 0:
+                break;
             }
         }
         }
