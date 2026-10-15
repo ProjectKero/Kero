@@ -752,10 +752,44 @@ void AddPerpendicularXZ(void *a, void *b, void *out) {
     outB->z -= dz;
 }
 
+/* Sets the untextured, alpha-tested, blended, unlit state the colour quads
+ * draw with, writing depth per the task's flag 0x2000. Returns whether fog
+ * was on (it is switched off). */
+static inline s32 SetColorQuadBlendState(ParticleTask *task) {
+    u32 fogWasOn;
+
+    GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, (s32 *) &fogWasOn);
+    if (fogWasOn != 0) {
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+    }
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    BindTextTexture(-1);
+    SetTexObjByIndex(0, -1);
+    SetChannelParams(0, 0xF, 0, 0, 0, 1);
+    SetChannelParams(2, 0xF, 0, 0, 0, 1);
+    DisableTexCoordGen(0, 0, 4, 0x3C);
+    SetTevOrder(0, 0, 0, 4);
+    SetTexCoordGenCount(0);
+    SetSlotOption(0, 1, 3);
+    SetSlotOption(0, 4, 3);
+    SetSlotOption(1, 1, 1);
+    SetSlotOption(1, 4, 1);
+    SetSlotOption(0, 3, 0);
+    SetSlotOption(0, 6, 0);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (task->flags >> 0xD) & 1);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+    return fogWasOn;
+}
+
 /**
  * @note Address: 0x80050B00
  * @note Size: 0x45C
- * @note Match: 98.19% (fuzzy) 117 (objcmp) 117 (rawdiff)
+ * @note Match: 99.89% (fuzzy) 10 (objcmp) 10 (rawdiff)
  *
  * Draw callback of a ParticleTask whose particles are plain camera-facing quads
  * in their own color and no texture: `size` either side of the particle's
@@ -764,47 +798,26 @@ void AddPerpendicularXZ(void *a, void *b, void *out) {
  * written when the task's flag 0x2000 is set; the alpha test keeps what is not
  * fully clear. The camera matrix is moved to each particle, in the node's
  * space when `flags` has bit 0x20.
+ *
+ * NonMatching: the fog flag and the quantized colour take each other's stack
+ * slots, and saved-register numbering.
  */
 void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
     AlignedMtx44 worldMtx;
     f32 in[4][3];
     f32 out[4][3];
-    u32 packed;
+    GXColor packed;
     f32 sinA;
     f32 cosA;
-    u32 fogWasOn;
+    s32 fogWasOn;
     u8 color[4];
     s32 i;
     TaskParticle *p;
 
     if (((ParticleTask *) item)->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
-        GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, (s32 *) &fogWasOn);
-        if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-        }
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-        BindTextTexture(-1);
-        SetTexObjByIndex(0, -1);
-        SetChannelParams(0, 0xF, 0, 0, 0, 1);
-        SetChannelParams(2, 0xF, 0, 0, 0, 1);
-        DisableTexCoordGen(0, 0, 4, 0x3C);
-        SetTevOrder(0, 0, 0, 4);
-        SetTexCoordGenCount(0);
-        SetSlotOption(0, 1, 3);
-        SetSlotOption(0, 4, 3);
-        SetSlotOption(1, 1, 1);
-        SetSlotOption(1, 4, 1);
-        SetSlotOption(0, 3, 0);
-        SetSlotOption(0, 6, 0);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (((ParticleTask *) item)->flags >> 0xD) & 1);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+        fogWasOn = SetColorQuadBlendState(item);
         if (fogWasOn != 0) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
         }
@@ -819,7 +832,7 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
         for (i = 0; i < ((ParticleTask *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
                 QuantizeColor4f(color, p->color);
-                packed = *(u32 *) color;
+                packed = *(GXColor *) color;
                 if (p->roll) {
                     f32 a;
                     f32 b;
@@ -845,14 +858,14 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
                     in[0][0] = -s;
                     in[0][1] = s;
                     in[0][2] = 0.0f;
-                    in[1][1] = s;
                     in[1][0] = s;
+                    in[1][1] = s;
                     in[1][2] = 0.0f;
                     in[2][0] = s;
                     in[2][1] = -s;
                     in[2][2] = 0.0f;
-                    in[3][1] = -s;
                     in[3][0] = -s;
+                    in[3][1] = -s;
                     in[3][2] = 0.0f;
                 }
                 if (((ParticleTask *) item)->flags & 0x20) {
@@ -865,13 +878,13 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
                 TransformPoints(cameraMtx.m, out, in, 4);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(out[0][0], out[0][1], out[0][2]);
-                GXWGFifo.u32 = packed;
+                GXWGFifo.u32 = *(u32 *) &packed;
                 GXPosition3f32(out[1][0], out[1][1], out[1][2]);
-                GXWGFifo.u32 = packed;
+                GXWGFifo.u32 = *(u32 *) &packed;
                 GXPosition3f32(out[2][0], out[2][1], out[2][2]);
-                GXWGFifo.u32 = packed;
+                GXWGFifo.u32 = *(u32 *) &packed;
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
-                GXWGFifo.u32 = packed;
+                GXWGFifo.u32 = *(u32 *) &packed;
             }
         }
         if (fogWasOn != 0) {
