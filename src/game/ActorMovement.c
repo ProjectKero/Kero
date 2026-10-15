@@ -135,8 +135,8 @@
 Vec *g_groundHitPosition;
 
 /* MWCC emits small data in reverse definition order. */
-u16 g_trackSegmentPoints[2] = {3, 4};
 f32 g_groundMoveDamping = 0.975f;
+u16 g_trackSegmentPoints[2] = {3, 4};
 
 static void StartHoleCompletionCamera(Actor *arg0, RenderSlotExtraData *arg1);
 static void TiltTowardUpright(Actor *actor);
@@ -1138,7 +1138,7 @@ s32 TryLandingBounce(Actor *actor, RenderSlotExtraData *obj, u16 state114) {
 /**
  * @note Address: 0x80020F78
  * @note Size: 0x6A8
- * @note Match: 99.87% (fuzzy) 55 (objcmp) 55 (rawdiff)
+ * @note Match: 99.87% (fuzzy) 54 (objcmp) 54 (rawdiff)
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateThrowTrajectoryMovementState without the entry sound. Past the threshold it
@@ -1211,7 +1211,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 99.86% (fuzzy) 34 (objcmp) 34 (rawdiff)
+ * @note Match: 99.86% (fuzzy) 33 (objcmp) 33 (rawdiff)
  *
  * Sibling of UpdateBounceTrajectoryMovementState (same "follow a trajectory of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -1456,7 +1456,7 @@ steered:
 /**
  * @note Address: 0x8001FA6C
  * @note Size: 0x6C8
- * @note Match: 99.88% (fuzzy) 55 (objcmp) 55 (rawdiff)
+ * @note Match: 99.88% (fuzzy) 54 (objcmp) 54 (rawdiff)
  *
  * The trajectory-follow movement state used past frame 0xD8 (obj->0xB8), the
  * sibling of UpdateLockedLaunchTrajectoryMovementState that plays one of two entry sounds (0x14A/0x14B,
@@ -1531,7 +1531,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 99.35% (fuzzy) 107 (objcmp) 107 (rawdiff)
+ * @note Match: 99.35% (fuzzy) 105 (objcmp) 105 (rawdiff)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -1723,7 +1723,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 97.58% (fuzzy) 393 (objcmp) 393 (rawdiff)
+ * @note Match: 97.58% (fuzzy) 392 (objcmp) 392 (rawdiff)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same
@@ -3168,7 +3168,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 99.42% (fuzzy) 169 (objcmp) 169 (rawdiff)
+ * @note Match: 99.42% (fuzzy) 167 (objcmp) 167 (rawdiff)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -4022,7 +4022,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
 /**
  * @note Address: 0x80016468
  * @note Size: 0x674
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * The movement state that follows the trajectory while the frame counter
  * (obj->0xB8) is past 0x1D2, a sibling of UpdateLaunchTrajectoryMovementState.
@@ -4501,7 +4501,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 99.71% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 99.71% (fuzzy) 4 (objcmp) 4 (rawdiff)
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -4725,7 +4725,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 99.50% (fuzzy) 179 (objcmp) 179 (rawdiff)
+ * @note Match: 99.50% (fuzzy) 177 (objcmp) 177 (rawdiff)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
