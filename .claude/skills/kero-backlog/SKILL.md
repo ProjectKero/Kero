@@ -42,12 +42,6 @@ build/GKREB2/src/<unit>.o <Func> --full`.
   `for (;;) { if (!cond) break; }`, `if (cond) do {} while (cond)`, reading
   `count` inside the if. Untried: a loop with a second entry (goto or
   fall-in), `continue`, the loop inside a switch case.
-- **DrawChampionTurnIntro's digit column (game/ChampionDraw).**
-  `s32 column = (d == 0) ? 0x40 : 0;` reproduces retail's `li 0x40; and`
-  and the function's size (which also realigns every later function in the
-  unit), but the halfword stores around it then interleave differently and
-  fuzzy drops 94.83 -> 94.24. Under the real-delta rule it may be worth
-  landing; check its raw diff first.
 - **A saved FPR the body never uses (UpdateModelActor in game/ActorTrails,
   UpdateSceneViewProjection in game/SceneCamera).** The mechanism: a float
   is live across a call when registers are assigned, then its only use is
