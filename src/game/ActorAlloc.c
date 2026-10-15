@@ -24,7 +24,7 @@
 /**
  * @note Address: 0x8002F628
  * @note Size: 0x2B0
- * @note Match: 93.83% (fuzzy) 130 (objcmp) 130 (rawdiff)
+ * @note Match: 96.47% (fuzzy) 144 (objcmp) 144 (rawdiff)
  *
  * Allocates a motion node under `ctx` (a frame-sequence node, MOTION_KIND_FRAMES) that
  * animates `ctx`'s shape. For a type 0xC (ACTOR_TYPE_ANIM_BLEND) actor, `ctx`'s extra data starts with an
@@ -53,6 +53,12 @@
  *
  * `kind` is an s32 because retail compares it with a signed cmpwi; the
  * fuzzy score is lower than with a u8 local, but no instruction is.
+ *
+ * NonMatching: retail's loop counter shares the zero register of the NULL
+ * stores, which renumbers every register after it. The shape index read
+ * after the shapeChild store, the shared sum/orMask zero and the reread of
+ * `arg->extraData` at the end follow retail's instructions even though
+ * they raise the differing-word count.
  */
 Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
     Actor *actor = AllocActor(ACTOR_TYPE_MOTION, (u32) arg, -1);
@@ -65,9 +71,11 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
     s32 orMask;
 
     if (kind == 0xC) {
-        u16 idx = arg->shapeIndex;
         AnimBlendState *ctxExtra = arg->extraData;
+        u16 idx;
+
         ctxExtra->shapeChild = actor;
+        idx = arg->shapeIndex;
         ctxExtra->toShape = idx;
         ctxExtra->fromShape = idx;
         ctxExtra->weight = 0.0f;
@@ -79,8 +87,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
         arg->flags |= 0x84000000;
     }
 
-    sum = 0;
-    orMask = 0;
+    orMask = sum = 0;
     newExtra->kind = MOTION_KIND_FRAMES;
     newExtra->u.frames.onFrame = NULL;
     newExtra->u.frames.onFrameArg = NULL;
@@ -128,10 +135,9 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
     if (sum > 0) {
         s32 elemSize = (orMask & 2) ? 0x18 : 0x14;
         void *buf = Z_Malloc(sum * elemSize);
-        MotionFrames *dstExtra = arg->extraData;
-        dstExtra->vertexBuffer = buf;
+        ((MotionFrames *) arg->extraData)->vertexBuffer = buf;
         if (buf != NULL) {
-            dstExtra->vertexStride = elemSize;
+            ((MotionFrames *) arg->extraData)->vertexStride = elemSize;
         }
     }
 
