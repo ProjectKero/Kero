@@ -1091,7 +1091,8 @@ static inline u16 GetModelKind(Actor *actor) {
 
 /* Binds the level's HUD texture `index`. */
 static inline void BindLevelTexture(LevelData *level, s32 index) {
-    BindTextTexture(level->textures[index].boundIndex);
+    TextureCacheEntry *entry = &level->textures[index];
+    BindTextTexture(entry->boundIndex);
 }
 
 /* Draws rects[index], or while the shot HUD slides in or out (`slide` below
@@ -1380,7 +1381,7 @@ void SlideShotHud(ShotMeter *meter, s32 show) {
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 95.02% (fuzzy) 376 (objcmp) 376 (rawdiff)
+ * @note Match: 95.06% (fuzzy) 373 (objcmp) 373 (rawdiff)
  *
  * The Champion HUD, drawn every frame by the level states. Outside level
  * phases 8 and 10 it draws:
@@ -1410,8 +1411,7 @@ void SlideShotHud(ShotMeter *meter, s32 show) {
  * only its u1 texture coordinate.
  *
  * NonMatching: register numbering in the score loops and the banner cases,
- * scheduling in the scaled icon quads, and the frog texture's offset is
- * added to the level pointer instead of indexed (lwzx).
+ * and scheduling in the scaled icon quads.
  */
 void DrawChampionOverlay(LevelData *level) {
     PlayerState *player = &level->playerStates[level->activePlayer];
