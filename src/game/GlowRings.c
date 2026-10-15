@@ -17,8 +17,6 @@
 #include "game/TrigPoly.h"
 #include "game/ParticleTexCoords.h"
 
-static void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
-static void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
 
 /* The four glow rings' shapes and animation curves. */
 RingEffectData g_glowRings = {
@@ -60,7 +58,7 @@ RingEffectData g_glowRings = {
  *
  * NonMatching: register numbering only.
  */
-static void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
+void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
     s16 *row = g_ringUvRows[a];
     u8 *top = (u8 *) &colorA;
     u8 *bottom = (u8 *) &colorB;
@@ -122,7 +120,7 @@ static void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
  * NonMatching: register numbering and the order the four shape values are
  * mixed and the vertex math scheduled.
  */
-static void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
+void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
     s16 *row = g_ringUvRows[a];
     u8 *top = (u8 *) &colorA;
     u8 *bottom = (u8 *) &colorB;
