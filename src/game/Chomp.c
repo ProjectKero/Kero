@@ -42,8 +42,7 @@ f32 g_chompGrabRadius = 2.0f;
  * tracker runs it is stepped, and stopped once it reports steps 2-3.
  * Returns TRUE when it moved to state 3.
  */
-static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor) {
-    ChompExtraData *extra = actor->extraData;
+static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor, ChompExtraData *extra) {
     s32 i;
 
     extra->timer += scene->frameDt;
@@ -144,7 +143,7 @@ void SetChompLaunch(void *actor, s32 a, s32 b, f32 c) {
 /**
  * @note Address: 0x8005A46C
  * @note Size: 0x7A4
- * @note Match: 98.73% (fuzzy) 432 (objcmp) 432 (rawdiff)
+ * @note Match: 97.46% (fuzzy) 250 (objcmp) 250 (rawdiff)
  *
  * Tick of Chomp (actor code 0x1E, InitChomp; Bottle Cap #27), a launcher with a state machine
  * over the phase logs. 0: after a rest of 1.0f seconds it takes hold
@@ -160,9 +159,9 @@ void SetChompLaunch(void *actor, s32 a, s32 b, f32 c) {
  * ResetWalkerForLaunch) and event 2 runs. 4: rests 1.0f seconds. 5:
  * plays the fourth log, puts the actor back at its home and goes to 0.
  *
- * NonMatching: retail keeps a second copy of the actor pointer (r28) and
- * reuses the extra data pointer in state 2, where this reloads it from the
- * actor; the rest differs only in register numbering.
+ * NonMatching: retail keeps a second copy of the actor pointer (r28),
+ * hoisted out of the loop, and branches straight out of state 0 where this
+ * build adds a dead branch. The rest differs only in register numbering.
  */
 void TickChomp(Scene *scene, Actor *actor) {
     ChompExtraData *extra = actor->extraData;
@@ -230,7 +229,7 @@ void TickChomp(Scene *scene, Actor *actor) {
             break;
         }
         case 2:
-            if (!UpdateChompTrackedPhase(scene, actor)) {
+            if (!UpdateChompTrackedPhase(scene, actor, extra)) {
                 return;
             }
             continue;
