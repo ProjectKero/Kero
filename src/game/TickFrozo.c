@@ -121,35 +121,12 @@ s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
     return 0;
 }
 
-/* Grabs the frog if it is standing still within reach of the gadget. */
-static inline s32 TryFrozoGrab(Actor *frozo, Actor *target) {
-    FrozoExtraData *extra = frozo->extraData;
-    RenderSlotExtraData *targetExtra = target->extraData;
-    f32 dz;
-
-    if (targetExtra->flags & 0x80) {
-        return 0;
-    }
-    if (g_levelData->flags & 0x820) {
-        return 0;
-    }
-    if (targetExtra->pose == 6) {
-        dz = target->pos.z - extra->grabPoint.z;
-        if ((target->pos.x - extra->grabPoint.x) * (target->pos.x - extra->grabPoint.x) + dz * dz <= 56.25f) {
-            PlayUISound(0xea);
-            SwitchAnimChannel(extra->model, 4);
-            extra->target = target;
-            extra->state = 2;
-            return 1;
-        }
-    }
-    return 0;
-}
+static s32 TryFrozoGrab(Actor *frozo, Actor *target);
 
 /**
  * @note Address: 0x80066F40
  * @note Size: 0x398
- * @note Match: 98.78% (fuzzy) 17 (objcmp) 17 (rawdiff)
+ * @note Match: 98.78% (fuzzy) 15 (objcmp) 15 (rawdiff)
  *
  * Tick of Frozo (actor code 0x26, Bottle Cap #37; ice4 places 2), whose
  * club swing (TickFrozoSwing) hits its combo targets; the course script runs
@@ -320,4 +297,33 @@ void TickFrozo(void *a, Actor *self) {
     }
 
     AdvanceAnimTimerAndEvaluate(extra->model, ((Scene *) a)->frameDt);
+}
+
+/* Grabs the frog if it is standing still within reach of the gadget.
+ * A plain static defined after TickFrozo, as retail's pool shows: MWCC
+ * compiles it before TickFrozo (deferred functions go in reverse), so
+ * 56.25f is pooled ahead of TickFrozo's 1.0f, then inlines it into
+ * TickFrozo; the linker strips the unused out-of-line copy. */
+static s32 TryFrozoGrab(Actor *frozo, Actor *target) {
+    FrozoExtraData *extra = frozo->extraData;
+    RenderSlotExtraData *targetExtra = target->extraData;
+    f32 dz;
+
+    if (targetExtra->flags & 0x80) {
+        return 0;
+    }
+    if (g_levelData->flags & 0x820) {
+        return 0;
+    }
+    if (targetExtra->pose == 6) {
+        dz = target->pos.z - extra->grabPoint.z;
+        if ((target->pos.x - extra->grabPoint.x) * (target->pos.x - extra->grabPoint.x) + dz * dz <= 56.25f) {
+            PlayUISound(0xea);
+            SwitchAnimChannel(extra->model, 4);
+            extra->target = target;
+            extra->state = 2;
+            return 1;
+        }
+    }
+    return 0;
 }
