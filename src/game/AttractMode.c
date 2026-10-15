@@ -706,7 +706,7 @@ void ExitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 96.71% (fuzzy) 262 (objcmp) 262 (rawdiff)
+ * @note Match: 99.98% (fuzzy) 2 (objcmp) 2 (rawdiff)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * LevelStateUpdate's UpdateLevelState (same `g_levelData`
@@ -790,11 +790,13 @@ void ExitLevelStateAttractMode(void) {
  * prologue still saves one more float register than this compile does (real
  * size 1636 vs this compile's 1604 bytes) - a genuine, still-open, small
  * register-count gap.
+ *
+ * NonMatching: the slot shape pointer takes r27 where retail reuses r29.
  */
 void UpdateLevelStateAttractMode(s32 elapsedFrames) {
+    s32 i;
     LevelData *level = g_levelData;
     LevelData *ctx = level;
-    s32 i;
     f32 accumStep = 0.1f;
     f32 shakeScale = 0.3f;
     f32 kOne = 1.0f;
@@ -838,7 +840,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             f32 t = level->field384 - 0.02f;
             level->field384 = t;
             if (t < 0.0f) {
-                level->field384 = t + kOne;
+                level->field384 += kOne;
             }
         }
 
@@ -913,11 +915,9 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     case 1:
     case 2:
     case 3:
-    case 4: {
-        PlayerState *player = &level->playerStates[level->activePlayer];
-        g_scene->focusNode = player->frog;
+    case 4:
+        g_scene->focusNode = level->playerStates[level->activePlayer].frog;
         break;
-    }
     default:
         g_scene->focusNode = NULL;
         break;
@@ -939,7 +939,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         }
 
         if (level->flags & 3) {
-            if (kOne > level->fadeTime) {
+            if (level->fadeTime < kOne) {
                 level->fadeTime += (1.0f / 30.0f);
                 if (level->fadeTime > kOne) {
                     level->fadeTime = kOne;
@@ -972,6 +972,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             if (level->fadeTime > 0.0f) {
                 f32 in4[4];
                 f32 out4[4];
+                s32 quantized;
 
                 in4[0] = kOne;
                 in4[1] = kOne;
@@ -979,7 +980,8 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
                 in4[3] = kOne;
                 LerpScreenFadeOverlay(out4, in4, level->fadeColor, level->fadeTime);
 
-                QuantizeColor4f((u8 *) &packed, out4);
+                QuantizeColor4f((u8 *) &quantized, out4);
+                packed = quantized;
             } else {
                 packed = -1;
             }
