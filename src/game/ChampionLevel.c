@@ -400,7 +400,7 @@ void InitLevelState(void) {
 /**
  * @note Address: 0x8000D050
  * @note Size: 0x234
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * The champion level state's setup once its scene has loaded (called by the
  * results banner sequencer when the load thread finishes): builds the
@@ -2848,10 +2848,12 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
     return -1;
 }
 
+static s32 FlyChampionIntroCurve(LevelData *level, SceneView *view);
+
 /**
  * @note Address: 0x800086E4
  * @note Size: 0x3A8
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * `g_championStateHandlers` state 10, the course intro fly-over. Every
  * phase ends early when any player's pad holds a 0xF00 button.
@@ -2865,8 +2867,6 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
  *  - 3: holds for 10 seconds.
  *  - 4: sets field778 to 6, clears field8604 and returns 0.
  * Every other pass returns -1.
- *
- * NonMatching: float register numbering in phase 2's timer update.
  */
 s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
     SceneView *view = g_scene->activeView;
@@ -2955,51 +2955,16 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
         break;
     }
 
-    case 2: {
-        s32 *table;
-        CurveChannel channel;
-        f32 out[6];
-        Mtx44 mtx;
-        f32 scaledTimer;
-        s32 truncated;
-
+    case 2:
         level->phaseTime += dt;
-        table = level->field85FC;
-        scaledTimer = level->phaseTime;
-        scaledTimer = 30.0f * scaledTimer;
-
-        /* table: a word count (11 words per key), then the keys */
-        channel.keyCount = (u32) (s16) *table / 11;
-        channel.keys = (CurveKey *) (table + 1);
-        channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
-
-        EvaluateCurveChannel(&channel, 6, out, scaledTimer);
-
-        view->camera.eye.x = out[0];
-        view->camera.eye.y = out[1];
-        view->camera.eye.z = out[2];
-
-        RotZXYToMtx44(mtx, out[3], out[4], out[5]);
-
-        /* BUG FIX: retail copies these 9 rotation-submatrix words as raw
-         * u32 (lwz/stw), not f32 (lfs/stfs) - confirmed via disasm (no
-         * float-pipe instructions at all for this whole block). A pure
-         * bit-pattern copy, not floating-point motion. */
-        view->camera.right = *(Vec *) mtx[0];
-        view->camera.up = *(Vec *) mtx[1];
-        view->camera.forward = *(Vec *) mtx[2];
-
-        truncated = (s32) scaledTimer;
-        if (truncated > channel.lastFrame) {
+        if (FlyChampionIntroCurve(level, view)) {
             level->phaseTime = 0.0f;
             level->phaseStep = 3;
         }
-
         if (mask & 0xF00) {
             level->phaseStep = 4;
         }
         break;
-    }
 
     case 3:
         level->phaseTime += dt;
@@ -3015,6 +2980,42 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
     }
 
     return -1;
+}
+
+/* Puts the camera at frame 30 * phaseTime of the level's intro curve
+ * (field85FC); nonzero once that frame is past the curve's last key.
+ * A plain static after its caller, as retail's pool shows: compiled
+ * first (deferred functions go in reverse), then inlined; the linker
+ * strips the unused copy. */
+static s32 FlyChampionIntroCurve(LevelData *level, SceneView *view) {
+    s32 *table;
+    CurveChannel channel;
+    f32 out[6];
+    Mtx44 mtx;
+    f32 frame;
+
+    table = level->field85FC;
+    frame = level->phaseTime;
+    frame = 30.0f * frame;
+
+    /* table: a word count (11 words per key), then the keys:
+     * position, then Z/X/Y rotation */
+    channel.keyCount = (u32) (s16) *table / 11;
+    channel.keys = (CurveKey *) (table + 1);
+    channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
+
+    EvaluateCurveChannel(&channel, 6, out, frame);
+
+    view->camera.eye.x = out[0];
+    view->camera.eye.y = out[1];
+    view->camera.eye.z = out[2];
+
+    RotZXYToMtx44(mtx, out[3], out[4], out[5]);
+
+    view->camera.right = *(Vec *) mtx[0];
+    view->camera.up = *(Vec *) mtx[1];
+    view->camera.forward = *(Vec *) mtx[2];
+    return (s32) frame > channel.lastFrame;
 }
 
 /**

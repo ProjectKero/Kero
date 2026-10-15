@@ -266,7 +266,7 @@ void SetStrokePlayRampGate(s32 arg0) {
 /**
  * @note Address: 0x80094BD8
  * @note Size: 0x38
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Sets the pending stroke-play throw kind and resets the neighbouring
  * g_strokePlayCameraStarted/g_strokePlayAngleVariant flags and the g_strokePlayPhaseTime timer.
@@ -1069,7 +1069,7 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 97.92% (fuzzy) 361 (objcmp) 361 (rawdiff)
+ * @note Match: 97.92% (fuzzy) 349 (objcmp) 349 (rawdiff)
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -1348,7 +1348,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092000
  * @note Size: 0xEF0
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 10 (rawdiff)
+ * @note Match: 100%
  *
  * `g_strokePlayPhaseHandlers[1]`, stroke play's aim phase and the twin of attract mode's
  * SetupAimTurnState (game/AttractMode.c). `g_strokePlayThrowKind` is the
@@ -1797,7 +1797,7 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80091460
  * @note Size: 0x9DC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
+ * @note Match: 100%
  *
  * `g_strokePlayPhaseHandlers[3]`, stroke play's twin of attract mode's
  * DispatchAttractModeAimReaction: the per-frame reaction to where the
@@ -2151,7 +2151,7 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800907C0
  * @note Size: 0x8C0
- * @note Match: 98.33% (fuzzy) 74 (objcmp) 74 (rawdiff)
+ * @note Match: 98.33% (fuzzy) 63 (objcmp) 63 (rawdiff)
  *
  * Stroke play's per-frame aim input, called by SetupStrokePlayAimTurnState with the
  * player's pad (or a scripted pad record) and the scene view. The active
@@ -2642,7 +2642,7 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800901FC
  * @note Size: 0x224
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * `g_strokePlayPhaseHandlers[6]`, a stroke play phase that frames the active player with
  * a scene view camera: the same code as attract mode's UpdateAttractModeCameraPhase. State 0
@@ -2750,10 +2750,12 @@ s32 TryClaimFlaggedSlot(LevelData *ctx, PadSlot *pad, f32 dt) {
 
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
+static s32 FlyStrokePlayIntroCurve(LevelData *level, SceneView *view);
+
 /**
  * @note Address: 0x8008FE64
  * @note Size: 0x36C
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
+ * @note Match: 100%
  *
  * `g_strokePlayPhaseHandlers[9]`, stroke play's twin of attract mode's
  * UpdateAttractModeTransitionPhase: sets the background tint for the
@@ -2761,9 +2763,6 @@ s32 TryClaimFlaggedSlot(LevelData *ctx, PadSlot *pad, f32 dt) {
  * the camera curve picked by the course's kind/sub-kind (g_strokePlayZoneEntries)
  * before handing control back. Any player holding a button in 0xF00
  * skips straight to the end.
- *
- * NonMatching: float register numbering in phase 2's timer update (as in
- * UpdateChampionResultsTransitionPhase).
  */
 s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
     SceneView *view = g_scene->activeView;
@@ -2821,37 +2820,9 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
         break;
 
-    case 2: {
-        s32 *table;
-        CurveChannel channel;
-        f32 out[6];
-        Mtx44 mtx;
-        f32 frame;
-
+    case 2:
         level->phaseTime += dt;
-        table = level->field85FC;
-        frame = level->phaseTime;
-        frame = 30.0f * frame;
-
-        /* table: a word count (11 words per key), then the keys:
-         * position, then Z/X/Y rotation */
-        channel.keyCount = (u32) (s16) *table / 11;
-        channel.keys = (CurveKey *) (table + 1);
-        channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
-
-        EvaluateCurveChannel(&channel, 6, out, frame);
-
-        view->camera.eye.x = out[0];
-        view->camera.eye.y = out[1];
-        view->camera.eye.z = out[2];
-
-        RotZXYToMtx44(mtx, out[3], out[4], out[5]);
-
-        view->camera.right = *(Vec *) mtx[0];
-        view->camera.up = *(Vec *) mtx[1];
-        view->camera.forward = *(Vec *) mtx[2];
-
-        if ((s32) frame > channel.lastFrame) {
+        if (FlyStrokePlayIntroCurve(level, view)) {
             level->phaseTime = 0.0f;
             level->phaseStep = 3;
         }
@@ -2859,7 +2830,6 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->phaseStep = 4;
         }
         break;
-    }
 
     case 3:
         level->phaseTime += dt;
@@ -2875,6 +2845,42 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     return -1;
+}
+
+/* Puts the camera at frame 30 * phaseTime of the level's intro curve
+ * (field85FC); nonzero once that frame is past the curve's last key.
+ * A plain static after its caller, as retail's pool shows: compiled
+ * first (deferred functions go in reverse), then inlined; the linker
+ * strips the unused copy. */
+static s32 FlyStrokePlayIntroCurve(LevelData *level, SceneView *view) {
+    s32 *table;
+    CurveChannel channel;
+    f32 out[6];
+    Mtx44 mtx;
+    f32 frame;
+
+    table = level->field85FC;
+    frame = level->phaseTime;
+    frame = 30.0f * frame;
+
+    /* table: a word count (11 words per key), then the keys:
+     * position, then Z/X/Y rotation */
+    channel.keyCount = (u32) (s16) *table / 11;
+    channel.keys = (CurveKey *) (table + 1);
+    channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
+
+    EvaluateCurveChannel(&channel, 6, out, frame);
+
+    view->camera.eye.x = out[0];
+    view->camera.eye.y = out[1];
+    view->camera.eye.z = out[2];
+
+    RotZXYToMtx44(mtx, out[3], out[4], out[5]);
+
+    view->camera.right = *(Vec *) mtx[0];
+    view->camera.up = *(Vec *) mtx[1];
+    view->camera.forward = *(Vec *) mtx[2];
+    return (s32) frame > channel.lastFrame;
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset

@@ -300,7 +300,7 @@ void SeedNewGameRandomOrder(void) {
 /**
  * @note Address: 0x800985CC
  * @note Size: 0x1EC
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * Starts attract mode, one step per call; returns 0 once all four steps
  * are done. Step 0 sets up g_levelTransitionParams for a one-player game
@@ -378,7 +378,7 @@ s32 StartNewGameSetup(void) {
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
- * @note Match: 99.22% (fuzzy) 139 (objcmp) 139 (rawdiff)
+ * @note Match: 99.22% (fuzzy) 137 (objcmp) 137 (rawdiff)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
  * LevelState's InitLevelState: allocates and zeroes the SAME
@@ -713,7 +713,7 @@ void ExitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 96.71% (fuzzy) 264 (objcmp) 264 (rawdiff)
+ * @note Match: 96.71% (fuzzy) 262 (objcmp) 262 (rawdiff)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * LevelStateUpdate's UpdateLevelState (same `g_levelData`
@@ -1053,7 +1053,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 99.22% (fuzzy) 87 (objcmp) 87 (rawdiff)
+ * @note Match: 99.22% (fuzzy) 79 (objcmp) 79 (rawdiff)
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (SetupStrokePlayTurnState). It has no
@@ -1297,7 +1297,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800966BC
  * @note Size: 0x828
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 8 (rawdiff)
+ * @note Match: 100%
  *
  * `g_attractModePhaseHandlers[1]`, attract mode's aim phase and the twin of stroke play's
  * SetupStrokePlayAimTurnState (game/StrokePlay.c), without
@@ -1508,7 +1508,7 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80095BFC
  * @note Size: 0x944
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 9 (rawdiff)
+ * @note Match: 100%
  *
  * `g_attractModePhaseHandlers[3]`, attract mode's twin of stroke play's
  * DispatchStrokePlayAimReaction (game/StrokePlay.c): the
@@ -1818,7 +1818,7 @@ s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80095534
  * @note Size: 0x660
- * @note Match: 99.58% (fuzzy) 40 (objcmp) 40 (rawdiff)
+ * @note Match: 99.58% (fuzzy) 28 (objcmp) 28 (rawdiff)
  *
  * Attract Mode's per-frame aim input, the same code as ApplyChampionAimInput
  * and ApplyStrokePlayAimInput (without the click sounds); called from
@@ -2212,7 +2212,7 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80094F40
  * @note Size: 0x254
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * `g_attractModePhaseHandlers[6]`, attract mode's scene view camera phase: the same code
  * as stroke play's UpdateStrokePlayCameraPhase (game/StrokePlay.c)
@@ -2321,10 +2321,12 @@ s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt) {
     return -1;
 }
 
+static s32 FlyAttractIntroCurve(LevelData *level, SceneView *view);
+
 /**
  * @note Address: 0x80094BFC
  * @note Size: 0x318
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 6 (rawdiff)
+ * @note Match: 100%
  *
  * Attract mode's twin of stroke play's UpdateStrokePlayTransitionPhase
  * (UpdateStrokePlayTransitionPhase) without the planet tint, and of
@@ -2332,9 +2334,6 @@ s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt) {
  * waits, then plays the camera curve picked by the course's kind/sub-kind
  * (g_attractZoneEntries) before handing control back. Any player holding a button
  * in 0xF00 skips straight to the end.
- *
- * NonMatching: float register numbering in phase 2's timer update (as in
- * UpdateChampionResultsTransitionPhase).
  */
 s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
     SceneView *view = g_scene->activeView;
@@ -2381,37 +2380,9 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
         }
         break;
 
-    case 2: {
-        s32 *table;
-        CurveChannel channel;
-        f32 out[6];
-        Mtx44 mtx;
-        f32 frame;
-
+    case 2:
         level->phaseTime += dt;
-        table = level->field85FC;
-        frame = level->phaseTime;
-        frame = 30.0f * frame;
-
-        /* table: a word count (11 words per key), then the keys:
-         * position, then Z/X/Y rotation */
-        channel.keyCount = (u32) (s16) *table / 11;
-        channel.keys = (CurveKey *) (table + 1);
-        channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
-
-        EvaluateCurveChannel(&channel, 6, out, frame);
-
-        view->camera.eye.x = out[0];
-        view->camera.eye.y = out[1];
-        view->camera.eye.z = out[2];
-
-        RotZXYToMtx44(mtx, out[3], out[4], out[5]);
-
-        view->camera.right = *(Vec *) mtx[0];
-        view->camera.up = *(Vec *) mtx[1];
-        view->camera.forward = *(Vec *) mtx[2];
-
-        if ((s32) frame > channel.lastFrame) {
+        if (FlyAttractIntroCurve(level, view)) {
             level->phaseTime = 0.0f;
             level->phaseStep = 3;
         }
@@ -2419,7 +2390,6 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
             level->phaseStep = 4;
         }
         break;
-    }
 
     case 3:
         level->phaseTime += dt;
@@ -2437,9 +2407,41 @@ s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
     return -1;
 }
 
-/* This unit's shared float constants, defined at the end of the file:
- * each function compiles against these declarations, loading the constant
- * from .sdata2 as retail does instead of folding the value in. */
+/* Puts the camera at frame 30 * phaseTime of the level's intro curve
+ * (field85FC); nonzero once that frame is past the curve's last key.
+ * A plain static after its caller, as retail's pool shows: compiled
+ * first (deferred functions go in reverse), then inlined; the linker
+ * strips the unused copy. */
+static s32 FlyAttractIntroCurve(LevelData *level, SceneView *view) {
+    s32 *table;
+    CurveChannel channel;
+    f32 out[6];
+    Mtx44 mtx;
+    f32 frame;
+
+    table = level->field85FC;
+    frame = level->phaseTime;
+    frame = 30.0f * frame;
+
+    /* table: a word count (11 words per key), then the keys:
+     * position, then Z/X/Y rotation */
+    channel.keyCount = (u32) (s16) *table / 11;
+    channel.keys = (CurveKey *) (table + 1);
+    channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
+
+    EvaluateCurveChannel(&channel, 6, out, frame);
+
+    view->camera.eye.x = out[0];
+    view->camera.eye.y = out[1];
+    view->camera.eye.z = out[2];
+
+    RotZXYToMtx44(mtx, out[3], out[4], out[5]);
+
+    view->camera.right = *(Vec *) mtx[0];
+    view->camera.up = *(Vec *) mtx[1];
+    view->camera.forward = *(Vec *) mtx[2];
+    return (s32) frame > channel.lastFrame;
+}
 
 /* The speed of a throw at the sweep's angle with the player's power. */
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec) {
