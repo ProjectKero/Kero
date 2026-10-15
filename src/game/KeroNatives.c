@@ -1868,14 +1868,13 @@ void OpSetSceneLightEnabled(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002881C
  * @note Size: 0x238
- * @note Match: 96.97% (fuzzy) 108 (objcmp) 108 (rawdiff)
+ * @note Match: 98.59% (fuzzy) 5 (objcmp) 5 (rawdiff)
  *
  * Adds a scene light built from the script's light resource `stack[-1]`: its
  * type, three RGB colors (made u8 with alpha 0), then the type's own
  * parameters. Returns the light (NULL if none).
  *
- * NonMatching: retail loads the quantize scale once, before the first
- * color; QuantizeColor4f reloads it for each.
+ * NonMatching: retail loads the quantize scale one instruction earlier.
  */
 void OpAddSceneLight(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -1887,28 +1886,30 @@ void OpAddSceneLight(KeroFiber *record, void *stack) {
         GXColor color;
         GXColor unk08;
         s32 unk0C;
+        PsPair scale;
 
         light->desc.type = res->type;
+        scale = PsLoadPair(g_colorQuantizeScale255);
 
         in4.v[0] = res->color[0];
         in4.v[1] = res->color[1];
         in4.v[2] = res->color[2];
         in4.v[3] = 0.0f;
-        QuantizeColor4f((u8 *) &color, in4.v);
+        QuantizeColor4fK((u8 *) &color, in4.v, scale);
         light->desc.color = color;
 
         in4.v[0] = res->unk08[0];
         in4.v[1] = res->unk08[1];
         in4.v[2] = res->unk08[2];
         in4.v[3] = 0.0f;
-        QuantizeColor4f((u8 *) &unk08, in4.v);
+        QuantizeColor4fK((u8 *) &unk08, in4.v, scale);
         light->desc.unk08 = unk08;
 
         in4.v[0] = res->unk0C[0];
         in4.v[1] = res->unk0C[1];
         in4.v[2] = res->unk0C[2];
         in4.v[3] = 0.0f;
-        QuantizeColor4f((u8 *) &unk0C, in4.v);
+        QuantizeColor4fK((u8 *) &unk0C, in4.v, scale);
         light->desc.unk0C = unk0C;
 
         switch (res->type) {

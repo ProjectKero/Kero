@@ -865,6 +865,32 @@ PSVEC_INLINE void QuantizeColor4f(register u8 *dst, register f32 *color) {
 #endif
 }
 
+/* QuantizeColor4f with the scale pair already loaded (PsLoadPair of
+ * g_colorQuantizeScale255). */
+PSVEC_INLINE void QuantizeColor4fK(register u8 *dst, register f32 *color, register PsPair scale) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 rg;
+    register f32 ba;
+
+    asm {
+        psq_l  rg, 0(color), 0, 0
+        psq_l  ba, 8(color), 0, 0
+        ps_mul rg, rg, scale
+        ps_mul ba, ba, scale
+        psq_st rg, 0(dst), 0, 2
+        psq_st ba, 2(dst), 0, 2
+    }
+#else // clang-format on
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        f32 v = color[i] * (i & 1 ? scale.ps1 : scale.ps0);
+
+        dst[i] = v <= 0.0f ? 0 : v >= 255.0f ? 255 : (u8) v;
+    }
+#endif
+}
+
 /* |v|: rsqrte plus one Newton-Raphson step, times the squared length
  * (a zero vector gives 0). `w` holds z, then the zero gate, then the
  * reciprocal root, as retail's register does. */
