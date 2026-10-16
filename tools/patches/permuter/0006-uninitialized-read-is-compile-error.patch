@@ -1,0 +1,141 @@
+From 22d517124463c9c896a460bcef3d24e1cb9d390b Mon Sep 17 00:00:00 2001
+From: Project Kero <projectkero@protonmail.com>
+Date: Fri, 16 Oct 2026 00:30:29 +0000
+Subject: [PATCH] Kero-local patch: score a candidate that adds an
+ uninitialized read as a compile error
+
+---
+ src/main.py     | 27 +--------------------------
+ src/permuter.py | 17 +++++++++++++++++
+ src/uninit.py   | 24 ------------------------
+ 3 files changed, 18 insertions(+), 50 deletions(-)
+
+diff --git a/src/main.py b/src/main.py
+index 41a851b..08ecbe7 100644
+--- a/src/main.py
++++ b/src/main.py
+@@ -37,7 +37,6 @@ from .helpers import (
+     trim_source,
+ )
+ 
+-from .uninit import maybe_uninitialized_in_source
+ from .permuter import (
+     EvalError,
+     EvalResult,
+@@ -212,23 +211,6 @@ def _update_population(
+     del pop[cap:]
+ 
+ 
+-def _adds_uninitialized_read(permuter: Permuter, result: EvalResult) -> bool:
+-    """True if the candidate reads a local that may be unassigned and the base
+-    doesn't. Checked only for candidates about to be written out, so it costs
+-    nothing per iteration. Such a candidate can never be landed."""
+-    source = getattr(result, "source", None)
+-    if source is None:
+-        return False
+-    base = getattr(permuter, "_uninit_base", "unset")
+-    if base == "unset":
+-        base = maybe_uninitialized_in_source(permuter.base_source, permuter.fn_name)
+-        permuter._uninit_base = base  # type: ignore
+-    if base is None:
+-        return False
+-    found = maybe_uninitialized_in_source(source, permuter.fn_name)
+-    return found is not None and not found <= base
+-
+-
+ def post_score(
+     context: EvalContext,
+     permuter: Permuter,
+@@ -283,14 +265,7 @@ def post_score(
+     if context.options.show_timings:
+         status_line += "  \t" + context.overall_profiler.get_str_stats()
+ 
+-    if permuter.should_output(result) and _adds_uninitialized_read(permuter, result):
+-        context.printer.print(
+-            "dropped a candidate that reads a local before assigning it",
+-            permuter,
+-            who,
+-            keep_progress=True,
+-        )
+-    elif permuter.should_output(result):
++    if permuter.should_output(result):
+         former_best = permuter.best_score
+         permuter.record_result(result)
+         if score_value < former_best:
+diff --git a/src/permuter.py b/src/permuter.py
+index 8528436..3820be6 100644
+--- a/src/permuter.py
++++ b/src/permuter.py
+@@ -16,6 +16,8 @@ from typing import (
+ )
+ 
+ from .candidate import Candidate, CandidateResult
++from . import ast_util
++from .uninit import maybe_uninitialized
+ from .compiler import Compiler
+ from .error import CandidateConstructionFailure
+ from .perm.perm import EvalState
+@@ -172,6 +174,9 @@ class Permuter:
+             raise CandidateConstructionFailure(f"Unable to compile {self.source_file}")
+         base_result = base_cand.score(self.scorer, o_file)
+         assert base_result.hash is not None
++        self._uninit_base = maybe_uninitialized(
++            ast_util.extract_fn(base_cand.ast, self.fn_name)[0]
++        )
+         return base_result.score, base_result.hash, base_cand.get_source()
+ 
+     def reseed_from_source(self, source: Optional[str]) -> None:
+@@ -250,6 +255,18 @@ class Permuter:
+             result = self._cur_cand.score(self.scorer, o_file)
+             profiler.add_stat(Profiler.StatType.score, timer.tick())
+ 
++            # A candidate good enough to be output is checked for a local
++            # read before it is assigned; one that adds such a read can never
++            # be landed, so it scores as a compile error. Only these rare
++            # candidates pay for the check.
++            if result.score <= self.base_score and not (
++                maybe_uninitialized(
++                    ast_util.extract_fn(self._cur_cand.ast, self.fn_name)[0]
++                )
++                <= self._uninit_base
++            ):
++                result.score = self.scorer.PENALTY_INF
++
+             if len(self._score_for_source) < 100000:  # prevent unbounded memory usage
+                 self._score_for_source[source_hash] = result.score
+ 
+diff --git a/src/uninit.py b/src/uninit.py
+index c6fcd4c..4c74bb8 100644
+--- a/src/uninit.py
++++ b/src/uninit.py
+@@ -216,27 +216,3 @@ def maybe_uninitialized(fn: ca.FuncDef) -> Set[str]:
+     checker.stmt(fn.body, state)
+     return checker.flagged
+ 
+-
+-_ASM_BLOCK = None
+-
+-
+-def maybe_uninitialized_in_source(source: str, fn_name: str) -> Optional[Set[str]]:
+-    """maybe_uninitialized for `fn_name` in C source text, or None when the
+-    source can't be parsed. `asm` blocks (restored PERM_IGNORE content in
+-    an output candidate) are blanked first, since the C parser can't read
+-    them."""
+-    import re
+-
+-    from . import ast_util
+-
+-    global _ASM_BLOCK
+-    if _ASM_BLOCK is None:
+-        _ASM_BLOCK = re.compile(r"\basm\s*\{[^{}]*\}")
+-    text = re.sub(r"\basm\b([^;{}]*\))\s*\{[^{}]*\}", r"\1 {}", source)
+-    text = _ASM_BLOCK.sub("{}", text)
+-    try:
+-        ast = ast_util.parse_c(text)
+-        fn = ast_util.extract_fn(ast, fn_name)[0]
+-    except BaseException:
+-        return None
+-    return maybe_uninitialized(fn)
+-- 
+2.43.0
+
