@@ -69,8 +69,15 @@ static inline AnimBone *GetAnimBone(AnimBone *bones, s32 index) {
  * NonMatching: at the second inlined level retail still inlines the
  * paired-single keyframe helpers (LerpAnimKeyPos, GetAnimKeyPos,
  * GetAnimKeyRot) while calling FindAnimKeyframe, SampleAnimBoneTrack and
- * the child accessors; this build calls all of them there, since it
- * counts the helpers against MWCC's inline depth. The `from` store and the
+ * the child accessors; this build calls all of them there. Statement count
+ * is not the cause: the inliner runs at most four passes over a function
+ * (rounds after the first take only inline functions of at most 10, 7 and
+ * 3 statements), and even a one-statement GetAnimKeyRot stays a call at
+ * that level, because its call only appears in the last pass. Writing the
+ * three helpers as asm macros in this function puts the loads inline at
+ * every level as in retail, but the same macros in SampleAnimBoneTrack stop
+ * it being inlined here, and without them its inlined copy still calls the
+ * helpers (raw 161). The `from` store and the
  * rotation registers differ as in EvaluateAnimChannel. No inline pragma
  * fixes it: inline_depth (3-255), always_inline and inline_max_total_size
  * change nothing, and inline_max_size only moves whole levels (548, 1104 or
