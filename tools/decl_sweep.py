@@ -5,9 +5,10 @@ MWCC numbers registers partly by declaration order. For every function
 below 100% in report.json, each run of two or more uninitialized local
 declarations (`f32 a;` lines, or one `s32 a, b, c;` list) is tried in
 every order when it has at most four entries, and otherwise reversed and
-with each adjacent pair swapped; the change is kept when that function's raw diff against retail
-improves and no other function in the unit gets worse. Kept changes build
-on each other.
+with each adjacent pair swapped; in runs of up to twelve lines each line
+is also moved to every other position. A change is kept when that
+function's raw diff against retail improves and no other function in the
+unit gets worse. Kept changes build on each other.
 
     python tools/decl_sweep.py [unit ...] [--dry-run]
 
@@ -99,6 +100,15 @@ def candidates(text, lo, hi):
                     for perm in itertools.permutations(group):
                         if list(perm) != group:
                             out.append((offs[i], offs[j - 1] + len(lines[j - 1]), '\n'.join(perm)))
+                # each line moved to every other position in the run
+                if len(group) <= 12:
+                    for k in range(len(group)):
+                        for t in range(len(group)):
+                            if t == k or t == k + 1:
+                                continue
+                            moved = group[:k] + group[k + 1:]
+                            moved.insert(t if t < k else t - 1, group[k])
+                            out.append((offs[i], offs[j - 1] + len(lines[j - 1]), '\n'.join(moved)))
                 # each run of same-type lines reversed
                 k = 0
                 while k < len(group):
@@ -158,7 +168,7 @@ def main():
                         break
                     improved = False
                     for start, end, rep in candidates(text, *br):
-                        key = (func, text[start:end])
+                        key = (func, text[start:end], rep)
                         if key in tried:
                             continue
                         tried.add(key)
@@ -168,7 +178,7 @@ def main():
                         if sc and sc.get(func, 1 << 30) < base[func] and all(sc.get(k, 1 << 30) <= v for k, v in base.items()):
                             print(f'{unit} {func}: {base[func]} -> {sc[func]}  [{text[start:end].strip()} => {rep.strip()}]', flush=True)
                             text, base = cand, sc
-                            tried.add((func, rep))
+                            tried.add((func, rep, text[start:end]))
                             improved = True
                             break
                     if not improved:
