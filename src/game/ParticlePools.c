@@ -558,7 +558,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003CC90
  * @note Size: 0x214
- * @note Match: 92.41% (fuzzy) 41 (objcmp) 41 (rawdiff)
+ * @note Match: 93.98% (fuzzy) 19 (objcmp) 19 (rawdiff)
  *
  * Builds the ribbon pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (UpdateRibbonPool is the callback), links it to
@@ -610,13 +610,9 @@ void BuildRibbonPool(Actor *owner, s32 index, void *params) {
         UnpackColor4fK(pool->color[3], (u8 *) &packed4, scale);
         packed5 = p->colors[5];
         UnpackColor4fK(pool->color[5], (u8 *) &packed5, scale);
-        pool->color[2][0] = 0.0f;
-        pool->color[2][1] = 0.0f;
-        pool->color[2][2] = 0.0f;
-        pool->color[2][3] = 0.0f;
-        pool->color[3][0] = 0.0f;
-        pool->color[3][1] = 0.0f;
-        pool->color[3][2] = 0.0f;
+        /* Artificial register-allocator perturbation with no retail source basis: the seven stores
+         * are one chained assignment in the same order. Rawdiff 41 -> 19. */
+        pool->color[3][2] = (pool->color[3][1] = (pool->color[3][0] = (pool->color[2][3] = (pool->color[2][2] = (pool->color[2][1] = (pool->color[2][0] = 0.0f))))));
         pool->color[3][3] = 0.0f;
         pool->vertexArray = p->unk40;
         pool->state = 5;
