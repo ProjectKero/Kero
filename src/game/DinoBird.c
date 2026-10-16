@@ -703,7 +703,7 @@ void TickDinoBird(Scene *scene, Actor *actor) {
     case 6:
         wrapped = 0;
         ctx->time += (0, scene->frameDt);
-        t = GetCarrierSplineParamWrapped(ctx, &ctx->splineA, ctx->countA + -2, ctx->time, &wrapped);
+        t = GetCarrierSplineParamWrapped(ctx, &ctx->splineA, -2 + ctx->countA, ctx->time, &wrapped);
         if (wrapped) {
             ctx->rider = NULL;
             ctx->time = 0.0f;
