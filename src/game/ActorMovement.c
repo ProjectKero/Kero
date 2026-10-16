@@ -1312,7 +1312,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 98.85% (fuzzy) 113 (objcmp) 113 (rawdiff)
+ * @note Match: 99.91% (fuzzy) 15 (objcmp) 15 (rawdiff)
  *
  * One of a cluster of near-identical per-actor "follow a trajectory of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -1370,8 +1370,9 @@ void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 
         if (bound >= arg0->pos.y) {
             s32 atEnd;
-            Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
+            Vec *node;
 
+            atEnd = AdvanceTrackCursorAt(arg0, arg1, farg0, &node);
             arg0->pos = *node;
 
             if (atEnd) {
@@ -3519,7 +3520,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x8001884C
  * @note Size: 0x6A4
- * @note Match: 98.98% (fuzzy) 60 (objcmp) 60 (rawdiff)
+ * @note Match: 99.24% (fuzzy) 40 (objcmp) 40 (rawdiff)
  *
  * The movement state that walks the trajectory towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
@@ -3544,7 +3545,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
         arg1->flags = flags & ~0x4800;
     }
 
-    node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
+    atEnd = AdvanceTrackCursorAt(arg0, arg1, farg0, &node);
     pos = *node;
     arg0->pos = pos;
 
@@ -3764,7 +3765,7 @@ steered:
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 99.96% (fuzzy) 13 (objcmp) 13 (rawdiff)
+ * @note Match: 100%
  *
  * The movement state of a ball dropping into the hole. On its first frame
  * (flag 0x800) it zeroes the slide and walk velocities, sets gravity, and in
@@ -3945,7 +3946,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             Vec *node;
             s32 atEnd;
 
-            node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
+            atEnd = AdvanceTrackCursorAt(arg0, arg1, farg0, &node);
 
             pos = *node;
 

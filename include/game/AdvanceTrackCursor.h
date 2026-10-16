@@ -54,6 +54,46 @@ static inline Vec *AdvanceTrackCursor(Actor *actor, RenderSlotExtraData *obj, f3
     return node;
 }
 
+/* AdvanceTrackCursor with the roles of its results swapped: returns whether
+ * the cursor was already past the last point and stores the point in
+ * `*nodeOut`. Retail inlines both forms; the register each result gets
+ * follows which one is returned. */
+static inline s32 AdvanceTrackCursorAt(Actor *actor, RenderSlotExtraData *obj, f32 dt, Vec **nodeOut) {
+    u16 cursor;
+    s32 count;
+    Vec *nodes;
+    IndexedElementArray *desc;
+    MotionSweep *track;
+    s32 atEnd;
+
+    track = obj->sweep;
+    desc = track->path;
+    count = desc->count;
+    nodes = (Vec *) desc->data;
+    cursor = track->pathCursor;
+    atEnd = 0;
+    if ((s32) cursor >= count) {
+        atEnd = 1;
+        *nodeOut = &nodes[count - 1];
+    } else {
+        track->pathCursor = cursor + 8;
+        *nodeOut = &nodes[cursor];
+        if (obj->flags & RENDER_SLOT_RISING) {
+            if ((*nodeOut)->y <= actor->pos.y) {
+                obj->flags = (obj->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
+            }
+        }
+        {
+            Vec delta;
+            SubVecXZ(&delta, *nodeOut, &obj->prevPos);
+            if (NormalizeVec3(&delta) > 1e-07f) {
+                obj->unkF8 = delta;
+            }
+        }
+        SubScaleVec(&obj->velocity, *nodeOut, &obj->prevPos, 1.0f / dt);
+    }
+    return atEnd;
+}
 
 /* The direction of the track segment the cursor is on: from the previous
  * node to the node at the cursor (the first segment while the cursor is
