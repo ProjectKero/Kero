@@ -24,7 +24,7 @@
 /**
  * @note Address: 0x800A150C
  * @note Size: 0x36C
- * @note Match: 96.85% (fuzzy) 106 (objcmp) 106 (rawdiff)
+ * @note Match: 97.74% (fuzzy) 80 (objcmp) 80 (rawdiff)
  *
  * Loads the course data at `path` into `scene` (called by LoadStateScene).
  * Frees the tables of a previously loaded course, clears
@@ -48,15 +48,15 @@
  * NonMatching: register numbering only.
  */
 s32 ResolveCourseHandle(Scene *scene, char **path) {
+    s32 rawSize;
+    void *raw;
+    u32 bindingIndexBias;
+    u32 indexBias;
     /* Kept live in a register across the whole function (same as retail's
      * own r31) - referencing the global directly at every use site instead
      * would make MWCC recompute the `lis/addi g_resolvedCourseHandle@ha/@l`
      * address pair fresh each time instead of caching it once. */
     ResolvedCourseHandle *ch = &g_resolvedCourseHandle;
-    s32 rawSize;
-    void *raw;
-    u32 bindingIndexBias;
-    u32 indexBias;
     u32 shapeTableGeneration;
     s32 i;
 
