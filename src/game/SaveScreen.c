@@ -1039,10 +1039,32 @@ TexturedRect g_saveCrawlRects[13] = {
 
 #pragma inline_depth(5)
 
+/* Loads the texture catalogue at `path` into `ctx->textures` (one entry per
+ * sub-asset) and keeps the loaded blob in `ctx->dvdAssetList`. Same body as
+ * SaveSlotSelect's out-of-line LoadSaveSlotSelectTextureAssets. */
+static inline void LoadSaveScreenTextureAssets(char **path, SaveSlotSelectState *ctx) {
+    TextureCatalog *list;
+    s32 i;
+    s32 size;
+
+    list = LoadDvdAssetEntry(path, &size);
+    if (list != NULL) {
+        s32 count = list->count;
+
+        for (i = 0; i < count; i++) {
+            s32 start = list->offsets[i];
+            s32 end = list->offsets[i + 1];
+
+            FlushTextureCacheEntry(&ctx->textures[i], (u8 *) list + start, end - start, 0x530);
+        }
+    }
+    ctx->dvdAssetList = list;
+}
+
 /**
  * @note Address: 0x8009F668
  * @note Size: 0x2E8
- * @note Match: 99.60% (fuzzy) 11 (objcmp) 11 (rawdiff)
+ * @note Match: 100%
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real `init` handler - see
  * game/GameStates.c's own dispatch table. Allocates the state's own
@@ -1086,15 +1108,10 @@ TexturedRect g_saveCrawlRects[13] = {
  * ambient loop channel - same helper ExitSaveScreenState's
  * own `SetAmbientSoundChannel(0, 0)` mutes on exit). Sets
  * `g_frameTimeNeedsReset` to 1.
- *
- * NonMatching: register numbering only (`scene` and `state` swap r30/r31,
- * and the sub-asset copy loop's cursors are numbered differently).
  */
 void InitSaveScreenState(void) {
     SaveSlotSelectState *state;
     Scene *scene = g_scene;
-    void *buffer;
-    s32 sizeOut;
 
     g_resetHandled = FALSE;
     state = (g_saveSlotSelectState = Z_Malloc(sizeof(*state)));
@@ -1111,23 +1128,7 @@ void InitSaveScreenState(void) {
         SetDvdReadMode(1);
         LoadStateScene(scene, &g_stateAssetTable[7], FALSE, NULL);
 
-        buffer = LoadDvdAssetEntry(&g_saveTexCatPath, &sizeOut);
-        if (buffer != NULL) {
-            s32 count = ((TextureCatalog *) buffer)->count;
-            s32 i;
-
-            for (i = 0; i < count; i++) {
-                u32 start = ((TextureCatalog *) buffer)->offsets[i];
-                u32 end = ((TextureCatalog *) buffer)->offsets[i + 1];
-
-                FlushTextureCacheEntry(
-                    &state->textures[i],
-                    (u8 *) buffer + start,
-                    end - start,
-                    0x530);
-            }
-        }
-        state->dvdAssetList = buffer;
+        LoadSaveScreenTextureAssets(&g_saveTexCatPath, state);
         SetSyncDvdRead();
 
         state->widget = AllocWidgetRecord(0x20, 0xE0, 0x14, 8);

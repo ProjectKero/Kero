@@ -832,7 +832,7 @@ config.libs = [
             Object(Matching, "game/StartTableSearch.c"),
             Object(Matching, "game/GetActiveWidgetRecordMask.c"),
             Object(NonMatching, "game/StrokePlayHudDraw.c"),
-            Object(NonMatching, "game/SaveScreen.c"),
+            Object(Matching, "game/SaveScreen.c"),
             Object(NonMatching, "game/Ending.c"),
             Object(Matching, "game/ChampionIntro.c"),
             Object(Matching, "game/WorkerThread.c"),
