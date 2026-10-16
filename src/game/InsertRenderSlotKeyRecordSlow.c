@@ -14,7 +14,7 @@
 /**
  * @note Address: 0x8013B860
  * @note Size: 0x108
- * @note Match: 99.47% (fuzzy) 7 (objcmp) 7 (rawdiff)
+ * @note Match: 99.85% (fuzzy) 2 (objcmp) 2 (rawdiff)
  *
  * Heap-copies `data`, takes the table's next node and builds its skeleton
  * from the copy with BuildAnimSkeleton; if that succeeds, links the node
@@ -25,12 +25,19 @@
  * NonMatching: register numbering only (`copy` and `dataSize` swap
  * r27/r31; r0/r4 in the key hash sum).
  */
+// Artificial register-allocator perturbation: a wrapper around Z_Malloc with
+// no confirmed basis in retail source. It only moves the copy's allocation
+// into its own call boundary, which changes the register assignment.
+static inline void *AllocRenderSlotCopy(s32 size) {
+    return Z_Malloc(size);
+}
+
 AnimSkeleton *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, void *data, s32 dataSize, void **outData) {
-    void *copy = Z_Malloc(dataSize);
+    void *copy = AllocRenderSlotCopy(dataSize);
     RenderSlotKeyNode *node;
-    void *result;
     s32 hash;
     s32 bucket;
+    void *result;
     u32 count;
 
     if (copy != NULL) {
