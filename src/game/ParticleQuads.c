@@ -101,7 +101,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
             }
             fade = facing * facing;
             fade *= fade;
-            *(u32 *) color = (((u8) (u32) (255.0f * (p->color[0] * fade))) << 24) | (((u8) (u32) (255.0f * (p->color[1] * fade))) << 16)
+            *(u32 *) color = (((u32) (255.0f * (p->color[0] * fade))) << 24) | (((u8) (u32) (255.0f * (p->color[1] * fade))) << 16)
                 | (((u8) (u32) (255.0f * (p->color[2] * fade))) << 8) | ((u8) (u32) (255.0f * (p->color[3] * fade)));
             SinCosPoly(&sinA, &cosA, 2.0f * (3.1415927f * (p->roll + facing)));
             size = p->size * fade;
@@ -286,7 +286,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
             facing = DotVec(&toEmitter, &eyeDelta);
             fade = facing * facing;
             fade *= fade;
-            *(u32 *) color = (((u8) (u32) (255.0f * (p->color[0] * fade))) << 24) | (((u8) (u32) (255.0f * (p->color[1] * fade))) << 16)
+            *(u32 *) color = (((u32) (255.0f * (p->color[0] * fade))) << 24) | (((u8) (u32) (255.0f * (p->color[1] * fade))) << 16)
                 | (((u8) (u32) (255.0f * (p->color[2] * fade))) << 8) | ((u8) (u32) (255.0f * (p->color[3] * fade)));
             SinCosPoly(&sinA, &cosA, 2.0f * (3.1415927f * (p->roll + facing)));
             size = p->size * fade;
@@ -398,7 +398,7 @@ void DrawParticleSpinQuads(SceneView *view, Actor *node, void *item) {
             facing = 1.0f;
             fade = facing * facing;
             fade *= fade;
-            *(u32 *) color = (((u8) (u32) (255.0f * (p->color[0] * fade))) << 24) | (((u8) (u32) (255.0f * (p->color[1] * fade))) << 16)
+            *(u32 *) color = (((u32) (255.0f * (p->color[0] * fade))) << 24) | (((u8) (u32) (255.0f * (p->color[1] * fade))) << 16)
                 | (((u8) (u32) (255.0f * (p->color[2] * fade))) << 8) | ((u8) (u32) (255.0f * (p->color[3] * fade)));
             SinCosPoly(&sinA, &cosA, 2.0f * (3.1415927f * (p->roll + facing)));
             size = p->size * fade;

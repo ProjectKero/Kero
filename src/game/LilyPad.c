@@ -359,7 +359,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
  *
  * Fails (returns 0) if `mover`'s own `extraData->0x0` bit `0x80` is
  * set, or `g_levelData->0x4` has bits `0x820` set, or `target`'s own
- * `extraData->0x34` (u16) is already non-zero, or `mover`'s own
+ * `extraData->0x34` is already non-zero, or `mover`'s own
  * `extraData->0x7a` state isn't 6, 14, or 15. Otherwise:
  * `SetMovementPose(mover, 8)`, computes a normalized rotation axis (a real
  * Gekko paired-single cross-product shuffle between `mover`'s and
@@ -428,7 +428,7 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
                 baseAngle = -(PI_F / 2.0f);
             }
 
-            jitterDeg = (f32) ((MTRandomSmall() % 5) * RandomSign());
+            jitterDeg = ((MTRandomSmall() % 5) * RandomSign());
             targetExtra->turn = baseAngle + jitterDeg * 3.1415927410125732f / 180.0f;
         }
 

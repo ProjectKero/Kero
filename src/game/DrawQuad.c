@@ -392,10 +392,10 @@ void SetColoredTexturedQuadState(s32 flush) {
 void DrawQuadAtCorners(TexturedRect *uvRect, s16 depth, s32 x0, s32 y0, s32 x1, s32 y1) {
     TexturedRect r = *uvRect;
 
-    r.x0 = (s16) x0;
-    r.x1 = (s16) x1;
-    r.y0 = (s16) y0;
-    r.y1 = (s16) y1;
+    r.x0 = x0;
+    r.x1 = x1;
+    r.y0 = y0;
+    r.y1 = y1;
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3s16(r.x0, r.y0, depth);
@@ -450,16 +450,16 @@ void DrawQuadAtPoints(TexturedRect *uvRect, s16 depth, s32 x0, s32 y0, s32 x1, s
  */
 void DrawQuadAtPointsF(TexturedRect *uvRect, s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2, s32 x3, s32 y3, f32 depth) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3s16(x0, y0, (s16) depth);
+    GXPosition3s16(x0, y0, depth);
     GXTexCoord2s16(uvRect->u0, uvRect->v0);
 
-    GXPosition3s16(x1, y1, (s16) depth);
+    GXPosition3s16(x1, y1, depth);
     GXTexCoord2s16(uvRect->u1, uvRect->v0);
 
-    GXPosition3s16(x3, y3, (s16) depth);
+    GXPosition3s16(x3, y3, depth);
     GXTexCoord2s16(uvRect->u1, uvRect->v1);
 
-    GXPosition3s16(x2, y2, (s16) depth);
+    GXPosition3s16(x2, y2, depth);
     GXTexCoord2s16(uvRect->u0, uvRect->v1);
     GXEnd();
 }

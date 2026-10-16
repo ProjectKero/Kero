@@ -1288,7 +1288,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
     Scene *scene = g_scene;
     f32 dt = 1.0f / 30.0f;
 
-    state->pulsePhase += (f32) elapsedFrames * dt;
+    state->pulsePhase += elapsedFrames * dt;
     if (state->pulsePhase > (12.0f * PI_F)) {
         state->pulsePhase -= (12.0f * PI_F);
     }
@@ -1315,7 +1315,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
         result = handlers[state->phase](state, g_padStatus, dt);
         if (result >= 0 && result != state->phase) {
             state->prevPhase = state->phase;
-            state->phase = (u8) result;
+            state->phase = result;
             state->subStep = 0;
         }
 
@@ -1327,12 +1327,12 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
             } else {
                 state->widget->flags |= 4;
             }
-            state->prevMessageKind = (u8) state->messageKind;
+            state->prevMessageKind = state->messageKind;
         }
 
         TickChampionSceneFrame(scene, dt);
-        UpdateActiveWidgetRecords((s32) g_padStatus->trg, dt);
-        UpdateActivePadTriggerPopupRecords(dt, (s32) g_padStatus->trg);
+        UpdateActiveWidgetRecords(g_padStatus->trg, dt);
+        UpdateActivePadTriggerPopupRecords(dt, g_padStatus->trg);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, dt);
@@ -1677,7 +1677,7 @@ s32 PollCardStatusOrCancel(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     }
     newState = ProbeCardStatus(state, 0);
     if (state->cardStatus != newState) {
-        state->cardStatus = (u8) newState;
+        state->cardStatus = newState;
         switch (newState) {
         case 1:
             result = 5;
@@ -2395,7 +2395,7 @@ s32 ReprobeCardAfterUnmount(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     }
     newState = ProbeCardStatus(state, 0);
     if (newState != 0 && state->cardStatus != newState) {
-        state->cardStatus = (u8) newState;
+        state->cardStatus = newState;
         switch (newState) {
         case 3:
         default:

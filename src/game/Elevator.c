@@ -184,7 +184,7 @@ void TickElevator(Scene *scene, Actor *actor) {
 
             part = ((RenderSlotExtraData *) held->extraData)->sweep;
 
-            RotYToMtx44(launch.m, 3.1415927f * (f32) extra->launchAngle / 180.0f);
+            RotYToMtx44(launch.m, 3.1415927f * extra->launchAngle / 180.0f);
             RotatePoint(&part->anchor, &g_unitAxes[2], launch.m);
             ResetWalkerForLaunch(held, 0, extra->launchSpeed, -0.7853982f);
             extra->held = NULL;

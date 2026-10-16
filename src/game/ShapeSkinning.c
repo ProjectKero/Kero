@@ -89,7 +89,7 @@ void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta) {
     s32 pending;
 
     slot->animTime += (s32) (1000.0f * (slot->animSpeed * delta));
-    if (slot->animTime > (u32) slot->animDuration) {
+    if (slot->animTime > slot->animDuration) {
         if (slot->flags & RENDER_SLOT_ANIM_HOLD) {
             slot->animTime = slot->animDuration;
             slot->flags |= RENDER_SLOT_ANIM_DONE;

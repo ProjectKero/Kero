@@ -124,7 +124,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
                 s32 j;
 
                 for (j = 0; j < shape->primitiveCount; j++) {
-                    prim->textureId = (u16) (prim->textureId + bindingIndexBias);
+                    prim->textureId = (prim->textureId + bindingIndexBias);
                     prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
                 }
             }
@@ -162,7 +162,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
 
     Z_Free(raw);
 
-    for (i = 0; i < (s32) ch->slotCount; i++) {
+    for (i = 0; i < ch->slotCount; i++) {
         ch->slotIds[i] += indexBias;
     }
 

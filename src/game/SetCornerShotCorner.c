@@ -16,12 +16,12 @@
  */
 void SetCornerShotCorner(s32 a) {
     if (a == -1) {
-        g_cornerShot.corner = (u8) (MTRandomSmall() % 4);
+        g_cornerShot.corner = (MTRandomSmall() % 4);
     } else if (a == -2) {
-        g_cornerShot.corner = (u8) ((MTRandomSmall() % 4) + 4);
+        g_cornerShot.corner = ((MTRandomSmall() % 4) + 4);
     } else if (a == -3) {
-        g_cornerShot.corner = (u8) (MTRandomSmall() % 8);
+        g_cornerShot.corner = (MTRandomSmall() % 8);
     } else {
-        g_cornerShot.corner = (u8) a;
+        g_cornerShot.corner = a;
     }
 }

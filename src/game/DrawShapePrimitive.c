@@ -58,7 +58,7 @@ void DrawIndexedTriangles(Actor *node, void *item, void *vertices) {
         GXSetArray(GX_VA_POS, vertices, 0x14);
         GXSetArray(GX_VA_NRM, (u8 *) vertices + 0xC, 0x14);
         GXSetArray(GX_VA_TEX0, uvs, 4);
-        GXBegin(GX_TRIANGLES, GX_VTXFMT0, (u16) (prim->triangleCount * 3));
+        GXBegin(GX_TRIANGLES, GX_VTXFMT0, (prim->triangleCount * 3));
         for (i = 0; i < prim->triangleCount; i++) {
             GXWGFifo.u16 = indices[0];
             GXWGFifo.u16 = indices[0];
@@ -81,7 +81,7 @@ void DrawIndexedTriangles(Actor *node, void *item, void *vertices) {
         FlushChannelState();
         GXSetArray(GX_VA_POS, vertices, 0x14);
         GXSetArray(GX_VA_NRM, (u8 *) vertices + 0xC, 0x14);
-        GXBegin(GX_TRIANGLES, GX_VTXFMT0, (u16) (prim->triangleCount * 3));
+        GXBegin(GX_TRIANGLES, GX_VTXFMT0, (prim->triangleCount * 3));
         for (i = 0; i < prim->triangleCount; i++) {
             GXWGFifo.u16 = indices[0];
             GXWGFifo.u16 = indices[0];

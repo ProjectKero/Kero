@@ -519,8 +519,8 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
 
     actor = AllocActorSlot(g_scene->actorPool);
     if (actor != NULL) {
-        actor->type = (u8) type;
-        actor->shapeIndex = (u16) param2;
+        actor->type = type;
+        actor->shapeIndex = param2;
 
         if (extraSize != 0) {
             void *extra = AllocExtraBuffer(actor, extraSize, 0);

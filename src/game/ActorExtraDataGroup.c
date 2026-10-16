@@ -21,7 +21,7 @@ void AppendTimedEventToLog(StepTracker *ctx, s32 b, s32 c, f32 a) {
 
     ctx->times[idx] = a;
     idx = ctx->count;
-    ctx->thresholds[idx] = (u16) b;
+    ctx->thresholds[idx] = b;
     idx = ctx->count;
     ctx->ids[idx] = c;
     ctx->count += 1;

@@ -290,7 +290,7 @@ void UpdateJpTitleState(s32 elapsedFrames) {
     JpTitleState *blob = g_jpTitleState;
     f32 secondsPerFrame = 1.0f / 30.0f;
 
-    blob->timer += (f32) elapsedFrames * secondsPerFrame;
+    blob->timer += elapsedFrames * secondsPerFrame;
     if (blob->timer > (12.0f * PI_F)) {
         blob->timer -= 37.699112f;
     }
@@ -309,12 +309,12 @@ void UpdateJpTitleState(s32 elapsedFrames) {
         newState = g_jpTitlePhaseHandlers[blob->phase](blob, g_padStatus, 1.0f / 30.0f);
         if (newState >= 0 && newState != blob->phase) {
             blob->prevPhase = blob->phase;
-            blob->phase = (u8) newState;
+            blob->phase = newState;
             blob->step = 0;
         }
 
-        UpdateActiveWidgetRecords((s32) g_padStatus->trg, (1.0f / 30.0f));
-        UpdateActivePadTriggerPopupRecords(1.0f / 30.0f, (s32) g_padStatus->trg);
+        UpdateActiveWidgetRecords(g_padStatus->trg, (1.0f / 30.0f));
+        UpdateActivePadTriggerPopupRecords(1.0f / 30.0f, g_padStatus->trg);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
@@ -694,13 +694,13 @@ void DrawJpTitleState(JpTitleState *ctx) {
             if (i == ctx->menuIndex) {
                 TexturedRect *lit = &row[5];
                 TexturedRect pulsed;
-                f32 centerX = 0.5f * (f32) (lit->x1 + lit->x0);
-                f32 centerY = 0.5f * (f32) (lit->y1 + lit->y0);
+                f32 centerX = 0.5f * (lit->x1 + lit->x0);
+                f32 centerY = 0.5f * (lit->y1 + lit->y0);
 
-                pulsed.x0 = (s16) (1.2f * ((f32) lit->x0 - centerX) + centerX);
-                pulsed.x1 = (s16) (1.2f * ((f32) lit->x1 - centerX) + centerX);
-                pulsed.y0 = (s16) (1.2f * ((f32) lit->y0 - centerY) + centerY);
-                pulsed.y1 = (s16) (1.2f * ((f32) lit->y1 - centerY) + centerY);
+                pulsed.x0 = (1.2f * (lit->x0 - centerX) + centerX);
+                pulsed.x1 = (1.2f * (lit->x1 - centerX) + centerX);
+                pulsed.y0 = (1.2f * (lit->y0 - centerY) + centerY);
+                pulsed.y1 = (1.2f * (lit->y1 - centerY) + centerY);
                 pulsed.u0 = lit->u0;
                 pulsed.v0 = lit->v0;
                 pulsed.u1 = lit->u1;

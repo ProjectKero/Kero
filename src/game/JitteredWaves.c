@@ -12,7 +12,7 @@
 /* The classic integer noise hash, mapped to [0, 1). */
 static inline f32 HashNoise(s32 n) {
     n = (n << 13) ^ n;
-    return (f32) ((n * (n * n * 15731 + 789221) + 1376312589) & 0x7FFFFFFF) / 2147483648.0f;
+    return ((n * (n * n * 15731 + 789221) + 1376312589) & 0x7FFFFFFF) / 2147483648.0f;
 }
 
 /**

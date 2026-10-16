@@ -671,7 +671,7 @@ void StartArcChaseCamera(SceneView *view, MotionSweep *sweep, s32 keepEye) {
         view->springDamping = 0.5f;
     }
 
-    apexTime = 0.008333334f * (f32) sweep->apexStep;
+    apexTime = 0.008333334f * sweep->apexStep;
     launchDrop = sweep->speed * -SinPoly(sweep->angle);
     climb = (9.81f * -kHalf) * sweep->gravityScale;
     climb = apexTime * climb + launchDrop;

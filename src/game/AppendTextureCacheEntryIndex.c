@@ -34,7 +34,7 @@ static inline DrawItemList *AppendBinding(TexBindingCache *cache, DrawItemListDe
         }
 
         {
-            u8 alpha = (u8) (s32) ((1.0f - list->transparency) * 255.0f);
+            u8 alpha = ((1.0f - list->transparency) * 255.0f);
 
             list->defaultChanColor.rgba.a = alpha;
             list->color0C.rgba.a = alpha;
@@ -87,7 +87,7 @@ s32 AppendTextureCacheEntryIndex(TexBindingCache *cache, DrawItemListDesc *desc)
         }
 
         {
-            u8 alpha = (u8) (s32) ((1.0f - list->transparency) * 255.0f);
+            u8 alpha = ((1.0f - list->transparency) * 255.0f);
 
             list->defaultChanColor.rgba.a = alpha;
             list->color0C.rgba.a = alpha;

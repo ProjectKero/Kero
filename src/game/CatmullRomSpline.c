@@ -35,9 +35,9 @@ void GetHermiteBasis(f32 *out, f32 t) {
     t3 = t * t2;
     h11 = t3 - t2;
     h01 = ((3.0f * t2) - t3) - t3;
-    out[0] = (f32) (1.0f - h01);
+    out[0] = (1.0f - h01);
     out[1] = h01;
-    out[2] = (f32) (t + (h11 - t2));
+    out[2] = (t + (h11 - t2));
     out[3] = h11;
 }
 

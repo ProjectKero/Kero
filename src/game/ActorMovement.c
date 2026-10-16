@@ -162,7 +162,7 @@ static inline void SeekNearestPathNode(MotionSweep *track, Vec *pos) {
     }
 
     if (--idx > track->pathCursor) {
-        track->pathCursor = (u16) idx;
+        track->pathCursor = idx;
     }
 }
 
@@ -238,7 +238,7 @@ static inline void ApplyMovementTextureFrame(RenderSlotExtraData *obj, PlayerKin
     DrawItemList *tex = GetTextureCacheSlot(g_renderState.texBindingCache, obj->link->recordTable[2]->firstPrimitive.textureId);
 
     if (tex != NULL && tex->itemCount != 0) {
-        tex->items->unk8 = (u16) (owner->color + obj->unkE0);
+        tex->items->unk8 = (owner->color + obj->unkE0);
     }
 }
 #pragma inline_max_size reset
@@ -477,7 +477,7 @@ static inline void SeekTrackCursorToActorHeight(Actor *actor, RenderSlotExtraDat
             break;
         }
     }
-    track->pathCursor = (u16) idx;
+    track->pathCursor = idx;
 }
 
 #pragma inline_max_size(10000)
@@ -511,7 +511,7 @@ void SetMovementPose(Actor *actor, s32 b) {
     s32 newPhase = -1;
 
     sub->unk7B = sub->pose;
-    sub->pose = (u8) b;
+    sub->pose = b;
     sub->animSpeed = 1.0f;
     flags = sub->flags & 0x9FFFDFF8;
     flags |= 0x10000000;
@@ -1157,8 +1157,8 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
-    if ((u32) arg1->animTime >= 0xD8U) {
-        if ((s32) arg1->flags & 0x800) {
+    if (arg1->animTime >= 0xD8U) {
+        if (arg1->flags & 0x800) {
             arg1->flags &= ~0x800;
             SeekTrackCursorToActorHeight(arg0, arg1);
         }
@@ -1171,7 +1171,7 @@ void UpdateLockedLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData 
             AlignActorToMotion(arg0, arg1);
         }
 
-        if ((u32) arg1->animTime >= 0x14DU) {
+        if (arg1->animTime >= 0x14DU) {
             SetMovementPose(arg0, 0xC);
         }
 
@@ -1472,8 +1472,8 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
-    if ((u32) arg1->animTime >= 0xD8U) {
-        if ((s32) arg1->flags & 0x800) {
+    if (arg1->animTime >= 0xD8U) {
+        if (arg1->flags & 0x800) {
             arg1->flags &= ~0x800;
             SeekTrackCursorToActorHeight(arg0, arg1);
 
@@ -1488,7 +1488,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
             AlignActorToMotion(arg0, arg1);
         }
 
-        if ((u32) arg1->animTime >= 0xE9U) {
+        if (arg1->animTime >= 0xE9U) {
             SetMovementPose(arg0, 0xC);
         }
 
@@ -1607,7 +1607,7 @@ finish_hit_reaction:
                     {
                         u16 count4 = g_currentSaveSlot->fliesEaten;
                         if (count4 < 0x32U) {
-                            g_currentSaveSlot->fliesEaten = (u16) (count4 + 1);
+                            g_currentSaveSlot->fliesEaten = (count4 + 1);
                             if (g_currentSaveSlot->fliesEaten >= 0x32U) {
                                 UnlockBottleCap(0x12);
                             }
@@ -1760,12 +1760,12 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
             atEnd = 1;
             node = nodeArr + (count - 1);
         } else {
-            track->pathCursor = (u16) (cursor + 8);
+            track->pathCursor = (cursor + 8);
             node = nodeArr + cursor;
 
-            if ((s32) arg1->flags & RENDER_SLOT_RISING) {
+            if (arg1->flags & RENDER_SLOT_RISING) {
                 if (node->y <= arg0->pos.y) {
-                    arg1->flags = ((s32) arg1->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
+                    arg1->flags = (arg1->flags & ~RENDER_SLOT_RISING) | RENDER_SLOT_FALLING;
                 }
             }
 
@@ -1807,7 +1807,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
     }
 
     {
-        s32 flags = (s32) arg1->flags;
+        s32 flags = arg1->flags;
         if (flags & 4) {
             MotionSweep *track = arg1->sweep;
             if (track->pathCursor >= track->apexStep) {
@@ -2015,7 +2015,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
     Vec spos;
 
     {
-        s32 flags = (s32) arg1->flags;
+        s32 flags = arg1->flags;
         if (flags & 0x800) {
             arg1->flags = flags & ~0x810;
             if (arg1->lavaBounces <= 4U) {
@@ -2099,7 +2099,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
             }
 
             {
-                s32 flags3 = (s32) arg1->flags;
+                s32 flags3 = arg1->flags;
                 if (!(flags3 & 0x10)) {
                     arg1->flags = flags3 | 0x10;
                     PlaySfxAtPositionB((arg1->modelKind == 7) ? 0x149 : 0x148, &arg0->pos, 100.0f);
@@ -2290,7 +2290,7 @@ void UpdateGroundLedgeProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1,
     f32 result = 0.0f;
 
     {
-        s32 flags = (s32) arg1->flags;
+        s32 flags = arg1->flags;
         if (flags & 0x800) {
             arg1->flags = flags & ~0x800;
         }
@@ -2308,10 +2308,10 @@ void UpdateGroundLedgeProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1,
     case 0x200:
     case 0x800:
     case 0xA00:
-        scale = 0.2f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.8f;
+        scale = 0.2f * ((-(s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.8f;
         break;
     default:
-        scale = 0.1f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
+        scale = 0.1f * ((-(s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
         break;
     }
     ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, scale);
@@ -2654,10 +2654,10 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
     u8 *obj = (u8 *) arg1;
 
     if (arg1->flags & 0x80000000U) {
-        arg1->flags = ((s32) arg1->flags & ~0x4210) | 0x20;
+        arg1->flags = (arg1->flags & ~0x4210) | 0x20;
         g_levelData->flags &= 0xFBFFFFFF;
         StopSparkleBurst();
-        if ((s32) arg1->flags & 0x1000) {
+        if (arg1->flags & 0x1000) {
             SetMovementPose(arg0, 0x14);
             UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
             return;
@@ -2667,7 +2667,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
         return;
     }
 
-    if ((s32) arg1->flags & 0x800) {
+    if (arg1->flags & 0x800) {
         arg1->flags &= ~0x810;
         NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8);
 
@@ -2679,8 +2679,8 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
             arg1->flags |= 0x1000;
         }
 
-        arg1->unk47 = (u8) ((MTRandomSmall() & 3) + 3);
-        if (!((s32) arg1->flags & 0x10)) {
+        arg1->unk47 = ((MTRandomSmall() & 3) + 3);
+        if (!(arg1->flags & 0x10)) {
             arg1->flags |= 0x10;
             StartSparkleFlash(arg0);
             PlaySfxAtPositionB(0x150, &arg0->pos, 100.0f);
@@ -2710,7 +2710,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                 (stepB < 0.0f && bound > pos.y)) {
                 if (!(arg1->preset->unk26 & 2)) {
                     s32 zone;
-                    if ((s32) g_levelData->flags & 0x08000000) {
+                    if (g_levelData->flags & 0x08000000) {
                         zone = -1;
                     } else {
                         zone = g_levelData->activeItem;
@@ -2799,7 +2799,7 @@ steered:
 
             /* not spawning this frame - nudge the blended Y toward a
              * 2nd band-boundary classification before committing it */
-            if ((u32) arg1->animTime >= 0x31FU) {
+            if (arg1->animTime >= 0x31FU) {
                 s32 band3;
                 GroundProbe bandProbe;
 
@@ -2877,8 +2877,8 @@ steered:
                 }
             }
 
-            if ((u32) arg1->animTime >= 0x3E7U) {
-                if ((s32) arg1->flags & 0x1000) {
+            if (arg1->animTime >= 0x3E7U) {
+                if (arg1->flags & 0x1000) {
                     SetMovementPose(arg0, 0x15);
                 } else {
                     arg1->animSpeed = 1.5f;
@@ -2924,7 +2924,7 @@ steered:
 void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
 
-    if ((s32) arg1->flags & 0x800) {
+    if (arg1->flags & 0x800) {
         arg1->flags &= ~0x800;
         NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8);
 
@@ -3067,7 +3067,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
     u8 *self = (u8 *) arg0;
 
     if (arg1->flags & 0x80000000U) {
-        if ((s32) arg1->flags & 0x1000) {
+        if (arg1->flags & 0x1000) {
             SetMovementPose(arg0, 0x14);
             UpdateSwingTrajectoryMovementState(arg0, arg1, farg0);
             return;
@@ -3076,7 +3076,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
         PlaySfxAtPositionB((arg1->modelKind == 4) + 0x152, &arg0->pos, 100.0f);
     }
 
-    if ((s32) arg1->flags & 0x800) {
+    if (arg1->flags & 0x800) {
         arg1->flags &= ~0x800;
 
         if (FindGroundReachFraction(arg0, arg1, &arg1->unk10, g_frogKindMovementParams[arg1->modelKind].unk04) != 0) {
@@ -3125,15 +3125,15 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 
         switch (stage) {
         case 0:
-            if ((u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk0C) {
+            if (arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk0C) {
                 arg1->unk46 = stage + 1;
-                arg1->unk47 = (u8) ((MTRandomSmall() & 7) + 4);
+                arg1->unk47 = ((MTRandomSmall() & 7) + 4);
             }
             break;
         case 1:
-            if ((u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk0E) {
+            if (arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk0E) {
                 arg1->unk46 = stage + 1;
-                arg1->unk47 = (u8) ((MTRandomSmall() & 7) + arg1->unk47 + 4);
+                arg1->unk47 = ((MTRandomSmall() & 7) + arg1->unk47 + 4);
             }
             break;
         }
@@ -3208,7 +3208,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
             u8 stage = arg1->unk46;
 
             if (stage == 0) {
-                if ((u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk10) {
+                if (arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk10) {
                     arg1->unk46 = stage + 1;
                     arg1->unk47 = 3;
                 }
@@ -3238,7 +3238,7 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
             SpawnSpark(&mid.x);
         }
 
-        if ((u32) arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk12) {
+        if (arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk12) {
             f32 dur;
 
             if (arg1->flags & 0x1000) {
@@ -3483,7 +3483,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
             PlayerKindPreset *owner;
 
             slot->preset.color = slot->nextColor;
-            PlaySfxAtPositionB(((u32) slot->nextColor <= 3U ? 0x131 : 0x132), &arg0->pos, 100.0f);
+            PlaySfxAtPositionB((slot->nextColor <= 3U ? 0x131 : 0x132), &arg0->pos, 100.0f);
             owner = arg1->preset;
             if (owner != NULL) {
                 ApplyMovementTextureFrame(arg1, owner);
@@ -3903,7 +3903,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
         arg0->pos = pos0;
     }
 
-    if ((u32) arg1->animTime < 0x425U) {
+    if (arg1->animTime < 0x425U) {
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
         if (!(arg1->flags & 0x10)) {
@@ -3960,9 +3960,9 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             if (!atEnd) {
                 Actor *hitNode;
 
-                if ((u32) arg1->animTime < 0x960U) {
+                if (arg1->animTime < 0x960U) {
                     AdvanceAnimTimerAndEvaluate(arg0, farg0);
-                    if ((u32) arg1->animTime > 0x960U) {
+                    if (arg1->animTime > 0x960U) {
                         arg1->animTime = 0x960;
                     }
                 }
@@ -4043,15 +4043,15 @@ void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
-    if ((u32) arg1->animTime >= 0x1D2U) {
-        if ((s32) arg1->flags & 0x800) {
+    if (arg1->animTime >= 0x1D2U) {
+        if (arg1->flags & 0x800) {
             s32 modeFlags;
             s32 sfx;
 
             arg1->flags &= ~0x800;
             SeekTrackCursorToActorHeight(arg0, arg1);
 
-            modeFlags = (s32) g_levelData->flags;
+            modeFlags = g_levelData->flags;
             if (modeFlags & 0x80) {
                 sfx = 0x146;
             } else {
@@ -4071,7 +4071,7 @@ void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
             AlignActorToMotion(arg0, arg1);
         }
 
-        if ((u32) arg1->animTime >= 0x258U) {
+        if (arg1->animTime >= 0x258U) {
             SetMovementPose(arg0, 0xC);
         }
     } else {
@@ -4182,7 +4182,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
             AddVecInPlace(&total, &velocity);
         }
         if (count > 0) {
-            ScaleAddVec(&actor->pos, &total, dt / (f32) count, &actor->pos);
+            ScaleAddVec(&actor->pos, &total, dt / count, &actor->pos);
             NormalizeVec3(&total);
             cosine = DotVec(&actor->rot[2], &total);
             if (cosine < 0.99939084f) {
@@ -4263,7 +4263,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
     ScaleAddVec(&pos, &arg1->moveVelocity, step, &arg0->pos);
     step = step / arg1->scale;
     ScaleAddVec(&arg1->moveVelocity, &arg1->moveAccel, step, &arg1->moveVelocity);
-    step = 0.1f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
+    step = 0.1f * ((-(s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
     ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, step);
 
     found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &pos);
@@ -4409,7 +4409,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
     step = damp;
     ScaleAddVec(&pos, &arg1->moveVelocity, step, &arg0->pos);
     ScaleAddVec(&arg1->moveVelocity, &arg1->moveAccel, step, &arg1->moveVelocity);
-    damp = 0.1f * ((f32) (-(s32) (s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
+    damp = 0.1f * ((-(s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
     ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, damp);
 
     found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &pos);
@@ -4991,13 +4991,13 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                         idx = 0xA;
                     }
                 }
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) whole);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, whole);
             }
             arg1->stateTime = accum;
         }
     }
 
-    if ((u8) arg1->pose >= 7U) {
+    if (arg1->pose >= 7U) {
         Vec delta;
         f32 dist;
 
@@ -5006,7 +5006,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
         if (dist > kFloatEpsilon) {
             AddPlayerSlotFloatDelta(0, dist);
-            if ((u8) arg1->pose == 0x13) {
+            if (arg1->pose == 0x13) {
                 AddPlayerSlotFloatDelta(1, dist);
             }
         }
@@ -5487,18 +5487,18 @@ s32 ProbePathGroundAhead(Actor *actor, RenderSlotExtraData *obj, s32 kind, Vec *
     MotionSweep *track = obj->sweep;
     u16 cursor = track->pathCursor;
     u16 count = track->pathCount;
-    s32 nextIdx = (s32) cursor + kind;
+    s32 nextIdx = cursor + kind;
 
     if (nextIdx >= (s32) count) {
         void *ctx = track->path;
-        *pos = *(Vec *) GetIndexedElement(ctx, (u32) (count - 1));
+        *pos = *(Vec *) GetIndexedElement(ctx, (count - 1));
         return 3;
     }
 
     if (track->contactCount > 0) {
         {
             void *ctx = track->path;
-            *pos = *(Vec *) GetIndexedElement(ctx, (u32) nextIdx);
+            *pos = *(Vec *) GetIndexedElement(ctx, nextIdx);
         }
 
         EnsureProbeOffset(actor, obj);
@@ -6143,7 +6143,7 @@ s32 GetSweepPathApexPoint(Actor *a, Vec *dest) {
 void RewindActorSnapshot(Actor *anim, s32 rank) {
     RenderSlotExtraData *extraData = anim->extraData;
     u32 raw = extraData->sweep->pathCursor;
-    s32 maxRank = (s32) (raw >> 3) - 1;
+    s32 maxRank = (raw >> 3) - 1;
     ActorSnapshot *slot;
 
     if (maxRank < 0) {
@@ -6186,10 +6186,10 @@ s32 PickRewindRank(Actor *actor, s32 rank) {
     if ((max < 0) || (max <= want)) {
         return -1;
     }
-    if ((s32) (sweep->pathCount - cursor) < 0x78) {
+    if ((sweep->pathCount - cursor) < 0x78) {
         return -1;
     }
-    if ((s32) (max - want) < 0xF) {
+    if ((max - want) < 0xF) {
         want = max - 0xF;
     }
     return want;
@@ -6212,7 +6212,7 @@ void SetThrowKindTexture(Actor *actor, RenderSlotExtraData *obj) {
         DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, texId);
 
         if (slot != NULL && slot->itemCount != 0) {
-            slot->items->unk8 = (u16) (preset->color + obj->unkE0);
+            slot->items->unk8 = (preset->color + obj->unkE0);
         }
     }
 }

@@ -80,13 +80,13 @@ BOOL ResetFontAtlas(FontAtlasContext *atlas) {
     atlas->textureId = AppendTextureCacheEntryIndex(renderState->texBindingCache, &desc);
 
     if (!(atlas->sizingMode & 0x80)) {
-        atlas->atlasCellWidth = (s16) (((s32) atlas->measureCellWidth << 14) / atlas->textureWidth);
+        atlas->atlasCellWidth = ((atlas->measureCellWidth << 14) / atlas->textureWidth);
     } else {
-        atlas->atlasCellWidth = (s16) (0x4000 / atlas->textureWidth);
+        atlas->atlasCellWidth = (0x4000 / atlas->textureWidth);
     }
 
-    atlas->unk2A = (s16) (((s32) atlas->measureCellHeight << 14) / atlas->textureHeight);
-    atlas->atlasCellHeight = (s16) (0x4000 / atlas->textureHeight);
+    atlas->unk2A = ((atlas->measureCellHeight << 14) / atlas->textureHeight);
+    atlas->atlasCellHeight = (0x4000 / atlas->textureHeight);
 
     return atlas->fontTexIndex >= 0;
 }

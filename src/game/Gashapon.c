@@ -280,7 +280,7 @@ u8 PickGashaponPrize(SaveSlotData *save) {
  * render slot's shape's first primitive - the same lookup
  * DrawHolePreviewModeSelector's own `EnableBlendingB`/`BindTexture`
  * pair and this cluster's own UpdateGashaponState use) and writes a
- * computed fade-progress byte (`(s8)(255.0f * (1.0f -
+ * computed fade-progress byte (`(255.0f * (1.0f -
  * cacheSlot->0x14))`, stored to both +3 and +0xF) plus an OR-mask on the
  * slot's own +0x1C halfword and a byte write through its own +0x20
  * pointer field - all raw offsets.
@@ -370,7 +370,7 @@ void InitGashaponState(void) {
         s8 fadeByte;
 
         ((DrawItemList *) cacheSlot)->transparency = progress;
-        fadeByte = (s8) (255.0f * (1.0f - ((DrawItemList *) cacheSlot)->transparency));
+        fadeByte = (255.0f * (1.0f - ((DrawItemList *) cacheSlot)->transparency));
         ((DrawItemList *) cacheSlot)->defaultChanColor.rgba.a = fadeByte;
         ((DrawItemList *) cacheSlot)->color0C.rgba.a = fadeByte;
         ((DrawItemList *) cacheSlot)->unk1C |= 0x10;
@@ -488,8 +488,8 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     posX = state->popupX;
     /* Through the global rather than `rects`: an artificial perturbation that
      * brings the register allocation and scheduling much closer to retail. */
-    DrawQuadAtCorners(&g_gashaponPanelRects[5], 1, (s32) (-128.0f * scale + posX), (s32) (-124.0f * scale + posY),
-                      (s32) (128.0f * scale + posX), (s32) (124.0f * scale + posY));
+    DrawQuadAtCorners(&g_gashaponPanelRects[5], 1, (-128.0f * scale + posX), (-124.0f * scale + posY),
+                      (128.0f * scale + posX), (124.0f * scale + posY));
 
     shape = g_scene->shapeTable->entries[g_actorTable[4]->shapeIndex].shape;
     EnableBlendingB();
@@ -498,8 +498,8 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     posY = state->popupY;
     posX = state->popupX;
     scale = state->popupScale;
-    DrawQuadAtCorners(&rects->atlas[0x11], 1, (s32) (-124.0f * scale + (f32) (s32) posX), (s32) (-120.0f * scale + (f32) (s32) posY),
-                      (s32) (124.0f * scale + posX), (s32) (120.0f * scale + posY));
+    DrawQuadAtCorners(&rects->atlas[0x11], 1, (-124.0f * scale + (s32) posX), (-120.0f * scale + (s32) posY),
+                      (124.0f * scale + posX), (120.0f * scale + posY));
 
     shape = g_scene->shapeTable->entries[g_actorTable[7]->shapeIndex].shape;
     EnableBlendingB();
@@ -508,9 +508,9 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     posY = state->popupY;
     posX = state->popupX;
     scale = state->popupScale;
-    DrawQuadAtCorners(&atlas[0x13] + state->prize, 1, (s32) (-24.0f * scale + (f32) (s32) posX),
-                      (s32) (-74.0f * scale + (f32) (s32) posY), (s32) (24.0f * scale + posX),
-                      (s32) (-26.0f * scale + posY));
+    DrawQuadAtCorners(&atlas[0x13] + state->prize, 1, (-24.0f * scale + (s32) posX),
+                      (-74.0f * scale + (s32) posY), (24.0f * scale + posX),
+                      (-26.0f * scale + posY));
 
     Mtx44Identity(mtx.m);
     mtx.m[0][0] = state->popupScale;
@@ -641,7 +641,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                 g_gameStateFlags |= 0x1000;
                 state->phase = GASHAPON_PHASE_LEAVE;
-            } else if ((u32) g_currentSaveSlot->money < 0x7D0U) {
+            } else if (g_currentSaveSlot->money < 0x7D0U) {
                 state->phase = GASHAPON_PHASE_NO_MONEY;
             } else if (pad->trg & 0x100) {
                 PlayUISound(0x42);
@@ -933,10 +933,10 @@ void UpdateGashaponState(s32 arg) {
                 col = 0;
                 do {
                     colOffset = pitchX * state->scroll;
-                    rowStart = (pitchX * (f32) col) + colOffset;
+                    rowStart = (pitchX * col) + colOffset;
                     DrawQuadOffsetXY(rect, 1,
-                                      (s32) (rowStart - pitchX),
-                                      (s32) ((pitchY * (f32) row) - colOffset));
+                                      (rowStart - pitchX),
+                                      ((pitchY * row) - colOffset));
                     col += 1;
                 } while (col < 6);
                 row += 1;

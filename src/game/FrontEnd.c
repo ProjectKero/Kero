@@ -429,9 +429,9 @@ static inline void DrawOptionsBackground(FrontEndState *item) {
  * save-slot-select screen's draw routines, called only once this gate's
  * timer completes). The `prevPhase == 0xa` (10) early-out below is dead
  * code: `FrontEndState.prevPhase` has exactly one write site
- * (UpdateFrontEndState's `item->prevPhase = (u8) phase` before every phase
+ * (UpdateFrontEndState's `item->prevPhase = phase` before every phase
  * transition) and only copies a prior value of `FrontEndState.phase`;
- * `phase` has one other write site (`item->phase = (u8) result`, gated on
+ * `phase` has one other write site (`item->phase = result`, gated on
  * `result != phase`), and the complete set of values the 10
  * g_frontEndPhaseHandlers entries ever return is {-1, 0, 2, 3, 4, 5, 7}
  * (phase 0's internal 15-entry jump table converges to exactly 2 `li r3`
@@ -713,7 +713,7 @@ void UpdateFrontEndState(s32 tickCount) {
          * cache" pattern as elsewhere in this file. */
         if (result >= 0 && result != item->phase) {
             item->prevPhase = item->phase;
-            item->phase = (u8) result;
+            item->phase = result;
             item->initialized = 0;
             item->xHeld = 0;
         }
@@ -1129,7 +1129,7 @@ s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSecon
     if (pad->trg & PAD_BUTTON_A) {
         /* confirm the highlighted item. */
         PlayUISound(0x179);
-        /* The (s32) casts on both branches are load-bearing, not decoration:
+        /* The casts on both branches are load-bearing, not decoration:
          * MWCC computes an un-cast `cond ? FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD
          * : FRONT_END_PHASE_OPTIONS_MENU` as having FrontEndPhase's own enum type (despite
          * both enumerators being plain `int` per the C standard), which
@@ -1137,7 +1137,7 @@ s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSecon
          * compile uses here (`subi/srwi/addi` computing 4+(cursor<2) directly)
          * in favor of a bulkier branch-based li/cmplwi/bge/li sequence;
          * casting each branch back to `s32` restores retail's codegen. */
-        return (menuState->cursor < 2) ? (s32) FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD : (s32) FRONT_END_PHASE_OPTIONS_MENU;
+        return (menuState->cursor < 2) ? FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD : (s32) FRONT_END_PHASE_OPTIONS_MENU;
     }
 
     if (pad->trg & (PAD_SYNTH_STICK_UP | PAD_BUTTON_UP)) {
@@ -1150,7 +1150,7 @@ s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSecon
     if (cursorDelta != 0) {
         cursorDelta += menuState->cursor;
         if (cursorDelta >= 0 && cursorDelta < 3) {
-            menuState->cursor = (u8) cursorDelta;
+            menuState->cursor = cursorDelta;
             PlayUISound(0x177);
         }
     }
@@ -1323,8 +1323,8 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
         menuState->xHeld = 0;
         menuState->itemScale[0] = 1.0f;
         menuState->itemScale[1] = menuState->itemScale[2] = menuState->itemScale[3] = menuState->itemScale[4] = 0.0f;
-        menuState->stereoMono = (u8) (g_gameSettings.optionFlags & 1);
-        menuState->rumble = (u8) ((g_gameSettings.optionFlags >> 2) & 1);
+        menuState->stereoMono = (g_gameSettings.optionFlags & 1);
+        menuState->rumble = ((g_gameSettings.optionFlags >> 2) & 1);
         menuState->bgmVolume = g_gameSettings.bgmVolume;
         menuState->seVolume = g_gameSettings.seVolume;
         menuState->controllerType = g_gameSettings.controllerType;
@@ -1599,7 +1599,7 @@ s32 GetLanguage(void) {
  */
 void SetGameLanguage(s32 language) {
     if (language == GAME_LANGUAGE_ENGLISH || language == GAME_LANGUAGE_SPANISH) {
-        g_gameSettings.language = (u8) language;
+        g_gameSettings.language = language;
     } else {
         g_gameSettings.language = GAME_LANGUAGE_ENGLISH;
     }
@@ -1715,10 +1715,10 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
         for (i = 0; i < 2; i++) {
             u32 highlight;
 
-            DrawColoredQuad(&bgRects[i], 0x64, (u8) (s32) (255.0f * menuState->choiceScales[i]) | 0xFFFFFF00u);
-            DrawColoredQuad(&choiceRects[i], 0x64, (u8) (s32) (127.0f * menuState->choiceScales[i] + 128.0f) | 0xFFFFFF00u);
+            DrawColoredQuad(&bgRects[i], 0x64, (u8) (255.0f * menuState->choiceScales[i]) | 0xFFFFFF00u);
+            DrawColoredQuad(&choiceRects[i], 0x64, (u8) (127.0f * menuState->choiceScales[i] + 128.0f) | 0xFFFFFF00u);
 
-            highlight = (u8) (s32) (255.0f * menuState->highlightScale) | 0xFFFFFF00u;
+            highlight = (u8) (255.0f * menuState->highlightScale) | 0xFFFFFF00u;
             if (cursor == -1) {
                 DrawColoredQuad(&g_languageSelectCursorRects[i * 2 + 1], 1, 0xFFFFFFFFu);
             } else {

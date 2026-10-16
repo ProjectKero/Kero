@@ -84,7 +84,7 @@ static inline void SendShimmerCorner(ShapeSkinVertex *vertices, u16 *entry, Shap
     GXWGFifo.u8 = tint[0];
     GXWGFifo.u8 = tint[1];
     GXWGFifo.u8 = tint[2];
-    GXWGFifo.u8 = (u8) (u32) (255.0f * alpha);
+    GXWGFifo.u8 = (u32) (255.0f * alpha);
 }
 
 /* SendShimmerCorner as retail has it for the third corner of each quad: the
@@ -122,7 +122,7 @@ static inline void SendShimmerCornerPlusHeight(ShapeSkinVertex *vertices, u16 *e
     GXWGFifo.u8 = tint[0];
     GXWGFifo.u8 = tint[1];
     GXWGFifo.u8 = tint[2];
-    GXWGFifo.u8 = (u8) (vertex->pos.y + (f32) (u32) (255.0f * alpha));
+    GXWGFifo.u8 = (vertex->pos.y + (u32) (255.0f * alpha));
 }
 
 /**
@@ -311,8 +311,8 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGB, GX_RGBA8, 0);
     vertices = (u8 *) prim->vertices;
     stride = prim->uvSetCount * 4 + 0x14;
-    GXSetArray(GX_VA_POS, vertices, (u8) stride);
-    GXSetArray(GX_VA_NRM, vertices + 0xC, (u8) stride);
+    GXSetArray(GX_VA_POS, vertices, stride);
+    GXSetArray(GX_VA_NRM, vertices + 0xC, stride);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);
     FlushChannelState();
     stream = (u16 *) (vertices + stride * prim->vertexCount);
@@ -320,7 +320,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
     quadCount = stream[1];
     stream += 2;
     if (triangleCount > 0) {
-        GXBegin(GX_TRIANGLES, GX_VTXFMT0, (u16) (triangleCount * 3));
+        GXBegin(GX_TRIANGLES, GX_VTXFMT0, (triangleCount * 3));
         for (i = 0; i < triangleCount; i++) {
             SendShimmerCorner((ShapeSkinVertex *) vertices, &stream[0], state, &eye, (u8 *) &tint);
             SendShimmerCorner((ShapeSkinVertex *) vertices, &stream[1], state, &eye, (u8 *) &tint);
@@ -386,7 +386,7 @@ void DrawJitteredShapePrimitive(Actor *node, void *item) {
     quadCount = stream[1];
     stream += 2;
     if (triangleCount > 0) {
-        GXBegin(GX_TRIANGLES, GX_VTXFMT0, (u16) (triangleCount * 3));
+        GXBegin(GX_TRIANGLES, GX_VTXFMT0, (triangleCount * 3));
         for (i = 0; i < triangleCount; i++) {
             GXWGFifo.u16 = stream[0];
             GXWGFifo.u16 = stream[0];

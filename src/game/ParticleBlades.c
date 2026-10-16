@@ -205,7 +205,7 @@ s32 SetActorTexturedBlendState(void *ctx) {
     }
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
 
-    if ((u32) (((ParticleTask *) ctx)->texture + 0x10000) == 0xFFFF) {
+    if ((((ParticleTask *) ctx)->texture + 0x10000) == 0xFFFF) {
         ResolveTaskManagerTexture(ctx, ((ParticleTask *) ctx)->textureName);
     }
 
@@ -464,7 +464,7 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
                 in[3][1] = 0.0f;
                 in[3][2] = -half;
                 RotZToMtx44(rollMtx.m, p->roll);
-                RotYToMtx44(cameraMtx.m, 3.1415927f * (360.0f / (f32) count) / 180.0f * (f32) i);
+                RotYToMtx44(cameraMtx.m, 3.1415927f * (360.0f / count) / 180.0f * i);
                 offset.x = p->radius;
                 offset.y = 0.0f;
                 offset.z = 0.0f;

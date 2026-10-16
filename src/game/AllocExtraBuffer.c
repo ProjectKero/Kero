@@ -27,7 +27,7 @@ void *AllocExtraBuffer(void *ctx, s32 size, s32 flags) {
     ((Actor *) ctx)->extraData = Z_Malloc(size);
     memset(((Actor *) ctx)->extraData, 0, size);
 
-    ((Actor *) ctx)->flags = (((Actor *) ctx)->flags & 0x7FFFFFFF) | (u32) flags;
+    ((Actor *) ctx)->flags = (((Actor *) ctx)->flags & 0x7FFFFFFF) | flags;
 
     return ((Actor *) ctx)->extraData;
 }

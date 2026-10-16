@@ -337,7 +337,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
             state->stickYAccum -= 200;
         }
 
-        state->xHeld = (u8) ((held & PAD_BUTTON_X) != 0);
+        state->xHeld = ((held & PAD_BUTTON_X) != 0);
         if (state->xHeld == 0) {
             if (input & PAD_BUTTON_B) {
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
@@ -398,7 +398,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
                 state->useRandomRetarget = 0;
                 state->timer = (10.0f * MTRandomFloat()) + 15.0f;
             } else {
-                state->useRandomRetarget = (u8) ((MTRandomSmall() & 1) + 1);
+                state->useRandomRetarget = ((MTRandomSmall() & 1) + 1);
                 state->timer = (4.0f * MTRandomFloat()) + 2.0f;
             }
         }

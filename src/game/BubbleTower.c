@@ -199,7 +199,7 @@ void TurnBubbleTower(BubbleTowerExtraData *extra, f32 angle) {
         shift.m[3][0] = -extra->center->pos.x;
         shift.m[3][1] = 3.8f - extra->center->pos.y;
         shift.m[3][2] = 2.364f - extra->center->pos.z;
-        RotYToMtx44(turn.m, 1.0471976f * (f32) i + angle);
+        RotYToMtx44(turn.m, 1.0471976f * i + angle);
         base.m[3][0] = extra->center->pos.x;
         base.m[3][1] = extra->center->pos.y;
         base.m[3][2] = extra->center->pos.z;
@@ -213,7 +213,7 @@ void TurnBubbleTower(BubbleTowerExtraData *extra, f32 angle) {
         RotateVectors(turn.m, &extra->ring[i]->rot[0], g_unitAxes, 3);
         extra->ring[i]->flags |= ACTOR_FLAG_ROTATED;
         if (!(extra->bubble[i]->flags & 0x20000000)) {
-            RotYToMtx44(tilt.m, 3.1415927f * (60.0f * (f32) i + 180.0f) / 180.0f);
+            RotYToMtx44(tilt.m, 3.1415927f * (60.0f * i + 180.0f) / 180.0f);
             RotateVectors(tilt.m, basis, g_unitAxes, 3);
             TransformPoint(&extra->bubble[i]->pos, &point, orbit.m);
             extra->bubble[i]->pos.y += 0.48f;

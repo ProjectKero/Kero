@@ -47,5 +47,5 @@ void ArmCurrentBonusBubble(Actor *dest, s32 value) {
     void *extraData = dest->extraData;
 
     SetBonusBubblePoints(g_currentActor, value);
-    *(u8 *) ((u8 *) extraData + 0x26) = (u8) (*(u8 *) ((u8 *) extraData + 0x26) | 2);
+    *(u8 *) ((u8 *) extraData + 0x26) = (*(u8 *) ((u8 *) extraData + 0x26) | 2);
 }

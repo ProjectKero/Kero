@@ -85,7 +85,7 @@ static inline s32 PathIndexBefore(SweepQuery *query, Vec *path, s32 count, f32 z
     if (z > query->frameMax.z) {
         return count - 1;
     }
-    i = (s32) (((f32) count * z) / query->frameMax.z);
+    i = ((count * z) / query->frameMax.z);
     walk = path + i;
     SubVec(&rel, walk, path);
     along = DotVec((Vec *) query->axes[2], &rel);
@@ -132,7 +132,7 @@ static inline s32 PathIndexAfter(SweepQuery *query, Vec *path, s32 count, f32 z)
     if (z < 0.0f) {
         return 0;
     }
-    i = (s32) (((f32) count * z) / query->frameMax.z);
+    i = ((count * z) / query->frameMax.z);
     walk = path + i;
     SubVec(&rel, walk, path);
     along = DotVec((Vec *) query->axes[2], &rel);
@@ -1187,7 +1187,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             params.v[0] = sweep->ribbonHue;
             params.v[3] = 0.0f;
             fadeFrac = 0.25f;
-            fadeStep = 0.25f / (f32) count;
+            fadeStep = 0.25f / count;
             alphaScale = 255.0f;
             tStep = 0.005f;
             zero = 0.0f;
@@ -1219,7 +1219,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
                     }
                 }
                 *(u32 *) finalColor = *(u32 *) rgba;
-                finalColor[3] = (u8) (s32) (alphaScale * fadeFrac);
+                finalColor[3] = (alphaScale * fadeFrac);
 
                 if (i > 1) {
                     SubVec(&pos, cur - 1, cur);

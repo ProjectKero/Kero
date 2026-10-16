@@ -327,7 +327,7 @@ void InitResultsState(void) {
         }
     }
 
-    switch ((s32) g_levelTransitionParams.playerCount) {
+    switch (g_levelTransitionParams.playerCount) {
     case 1: layoutBase = 9; break;
     case 2: layoutBase = 0; break;
     case 3: layoutBase = 2; break;
@@ -507,15 +507,15 @@ void ExitResultsState(void) {
             }
         }
 
-        switch ((s32) g_levelTransitionParams.courseIndex) {
+        switch (g_levelTransitionParams.courseIndex) {
         case 28: group = 4; break;
         case 29: group = 0; break;
         default:
-            group = (s32) g_levelTransitionParams.courseIndex;
+            group = g_levelTransitionParams.courseIndex;
             group = (group - 8) / 4;
             break;
         }
-        g_currentSaveSlot->soloWorldMask = (u8) (g_currentSaveSlot->soloWorldMask | (1 << group));
+        g_currentSaveSlot->soloWorldMask = (g_currentSaveSlot->soloWorldMask | (1 << group));
         if ((g_currentSaveSlot->soloWorldMask & 0x1F) == 0x1F) {
             UnlockBottleCap(0x2E);
         }
@@ -574,12 +574,12 @@ void ExitResultsState(void) {
                         if (rec[4] == 1) {
                             s32 group;
 
-                            switch ((s32) g_levelTransitionParams.courseIndex) {
+                            switch (g_levelTransitionParams.courseIndex) {
                             case 28: group = 4; break;
                             case 29: group = 0; break;
-                            default: group = ((s32) g_levelTransitionParams.courseIndex - 8) / 4; break;
+                            default: group = (g_levelTransitionParams.courseIndex - 8) / 4; break;
                             }
-                            g_currentSaveSlot->championFlags = (u8) (g_currentSaveSlot->championFlags | (1 << group));
+                            g_currentSaveSlot->championFlags = (g_currentSaveSlot->championFlags | (1 << group));
                             if ((g_currentSaveSlot->championFlags & 0x1F) == 0x1F) {
                                 UnlockBottleCap(1);
                             }
@@ -734,9 +734,9 @@ void UpdateResultsState(s32 elapsedFrames) {
         newState = g_resultsPhaseHandlers[ctx->phase](ctx, ctx->pads[0], (1.0f / 30.0f));
         if (newState >= 0) {
             oldState = ctx->phase;
-            if (newState != (s32) oldState) {
+            if (newState != oldState) {
                 ctx->prevPhase = oldState;
-                ctx->phase = (u8) newState;
+                ctx->phase = newState;
                 ctx->phaseStep = 0;
                 ctx->popupActive = FALSE;
             }
@@ -895,7 +895,7 @@ void *SpawnCharacterActor(Character character) {
                     SetAnimChannelNodeFlag((Actor *) rec, 6, FALSE);
                 }
 
-                a->subtype = (u8) ((j == 0) ? 1 : 0xf);
+                a->subtype = ((j == 0) ? 1 : 0xf);
 
                 a->flags = 0;
                 a->eventIndex = 0;
@@ -903,7 +903,7 @@ void *SpawnCharacterActor(Character character) {
                 /* `a->extraData` is re-read before EACH of these 4 writes
                  * (retail: 4 separate `lwz r4, 0x74(r27)`), not cached. */
                 ((RenderSlotExtraData *) a->extraData)->scale = 1.0f;
-                ((RenderSlotExtraData *) a->extraData)->modelKind = (u16) character;
+                ((RenderSlotExtraData *) a->extraData)->modelKind = character;
                 ((RenderSlotExtraData *) a->extraData)->modelScale = 0.5f;
                 ((RenderSlotExtraData *) a->extraData)->height = a->extentMax.y - a->extentMin.y;
 
@@ -1061,9 +1061,9 @@ s32 UpdateResultsDigitRevealPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 d
 
             if (digit->from != 0xFF) {
                 f32 sweep = 10.0f * progress;
-                s32 whole = (s32) sweep;
+                s32 whole = sweep;
 
-                digit->roll = sweep - (f32) whole;
+                digit->roll = sweep - whole;
                 digit->cur = digit->from + whole;
                 if (digit->cur > 9) {
                     digit->cur -= 10;
@@ -1128,9 +1128,9 @@ s32 UpdateResultsDigitRollPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt)
                 if (steps < 0) {
                     steps += 10;
                 }
-                rolled = progress * (f32) steps;
-                whole = (s32) rolled;
-                digit->roll = rolled - (f32) whole;
+                rolled = progress * steps;
+                whole = rolled;
+                digit->roll = rolled - whole;
                 if (whole == 0) {
                     cur = digit->from;
                 } else {
@@ -1182,11 +1182,11 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
                 g_levelTransitionParams.time[p] = 0;
             }
         }
-        if ((u32) g_levelTransitionParams.time[winner] > 999999U) {
+        if (g_levelTransitionParams.time[winner] > 999999U) {
             g_levelTransitionParams.time[winner] = 999999;
         }
         for (p = 0; p < g_levelTransitionParams.playerCount; p++) {
-            if (g_levelTransitionParams.players[p].id == (s8) g_levelTransitionParams.rank[winner]) {
+            if (g_levelTransitionParams.players[p].id == g_levelTransitionParams.rank[winner]) {
                 g_levelTransitionParams.players[p].score = g_levelTransitionParams.time[winner];
                 ctx->moneyCounter = g_levelTransitionParams.players[p].score;
             } else {
@@ -1234,9 +1234,9 @@ s32 UpdateResultsTallyPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
                 if (steps < 0) {
                     steps += 10;
                 }
-                rolled = progress * (f32) steps;
-                whole = (s32) rolled;
-                digit->roll = rolled - (f32) whole;
+                rolled = progress * steps;
+                whole = rolled;
+                digit->roll = rolled - whole;
                 {
                     s32 cur = whole + (s8) digit->from;
 
@@ -1349,7 +1349,7 @@ s32 UpdateResultsPopupPhase(ResultsScreenContext *ctx_, PadSlot *pad, f32 dt) {
                 ctx->timer -= 25.132742f;
             }
             if (GetPadTriggerPopupResult(ctx->popup, &i) != 0) {
-                ctx->winner = (s16) i;
+                ctx->winner = i;
                 ctx->phaseStep = 6;
                 ReleasePadTriggerPopupRecord(ctx->popup);
                 ctx->popup = NULL;
@@ -1388,7 +1388,7 @@ s32 UpdateResultsMoneyCountPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt
         ctx->moneyCounter = ctx->moneyClamped;
     } else {
         start = ctx->moneyStart;
-        ctx->moneyCounter = start + (s32) (t / 2.0f * (f32) (ctx->moneyClamped - start));
+        ctx->moneyCounter = start + (s32) (t / 2.0f * (ctx->moneyClamped - start));
     }
     return -1;
 }
@@ -1406,7 +1406,7 @@ void SetResultsPhase(s32 value) {
     ResultsScreenContext *ctx = g_resultsScreenContext;
 
     ctx->prevPhase = ctx->phase;
-    ctx->phase = (u8) value;
+    ctx->phase = value;
     ctx->phaseStep = 0;
 }
 
@@ -1469,7 +1469,7 @@ void AssignResultsPlaceBanners(s32 show) {
             for (j = i + 1; j < g_levelTransitionParams.playerCount; j++) {
                 a = order[i];
                 b = order[j];
-                if ((u32) g_levelTransitionParams.time[a] < (u32) g_levelTransitionParams.time[b]) {
+                if (g_levelTransitionParams.time[a] < (u32) g_levelTransitionParams.time[b]) {
                     order[i] = b;
                     order[j] = a;
                 }
@@ -1598,7 +1598,7 @@ s32 FindBestTimePlayer(void) {
             s32 x = order[a];
             y = order[b];
 
-            if ((u32) g_levelTransitionParams.time[x] < (u32) g_levelTransitionParams.time[y]) {
+            if (g_levelTransitionParams.time[x] < (u32) g_levelTransitionParams.time[y]) {
                 order[b] = x;
                 order[a] = y;
             }
@@ -1945,7 +1945,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
                             s32 half;
                             s32 slide;
 
-                            slide = (s32) (-40.0f * digit->roll);
+                            slide = (-40.0f * digit->roll);
                             quad.x0 = g_resultsRects[rowBase + player].x0 + dx;
                             quad.x1 = g_resultsRects[rowBase + player].x1 + dx;
                             for (half = 0; half < 2; half++) {

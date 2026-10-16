@@ -199,7 +199,7 @@ s32 GetIndexedElementIndex(IndexedElementArray *array, void *element) {
     u32 base = (u32) array->data;
     s32 index = ((u32) element - base) / stride;
 
-    if (index < 0 || (u32) index >= array->count) {
+    if (index < 0 || index >= array->count) {
         return -1;
     }
 

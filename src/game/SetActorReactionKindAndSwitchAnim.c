@@ -29,7 +29,7 @@ void SetActorReactionKindAndSwitchAnim(Actor *actor, u32 kind) {
     s32 channelIndex = -1;
     RenderSlotExtraData *extraData = actor->extraData;
 
-    extraData->pose = (u8) kind;
+    extraData->pose = kind;
     extraData->flags |= 0x800;
 
     switch (kind) {

@@ -314,11 +314,11 @@ void UpdateScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
 
             state->u.scroll.minV = 0x7FFF;
             state->u.scroll.minU = 0x7FFF;
-            shiftU = (s16) ((s32) stepU - (s16) baseU);
-            shiftV = (s16) ((s32) stepV - (s16) baseV);
+            shiftU = ((s32) stepU - (s16) baseU);
+            shiftV = ((s32) stepV - (s16) baseV);
             for (k = 0; k < count; k++) {
-                s16 u = (s16) (pair[0] + shiftU);
-                s16 v = (s16) (pair[1] + shiftV);
+                s16 u = (pair[0] + shiftU);
+                s16 v = (pair[1] + shiftV);
 
                 if (state->u.scroll.minU > u) {
                     state->u.scroll.minU = u;
@@ -419,16 +419,16 @@ void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
         f32 stepU = scale * (state->u.scroll.speedU * dt);
         f32 stepV = scale * (state->u.scroll.speedV * dt);
         ShapeTable *shapes = g_scene->shapeTable;
-        s16 baseU = (s16) (state->u.scroll.minU & 0xFFFFFC00);
-        s16 baseV = (s16) (state->u.scroll.minV & 0xFFFFFC00);
+        s16 baseU = (state->u.scroll.minU & 0xFFFFFC00);
+        s16 baseV = (state->u.scroll.minV & 0xFFFFFC00);
         s16 shiftU;
         s16 shiftV;
         Actor *child;
 
         state->u.scroll.minV = 0x7FFF;
         state->u.scroll.minU = 0x7FFF;
-        shiftU = (s16) ((s32) stepU - baseU);
-        shiftV = (s16) ((s32) stepV - baseV);
+        shiftU = ((s32) stepU - baseU);
+        shiftV = ((s32) stepV - baseV);
         /* Not computation: this empty test of dt is the statement shape that gives
          * MWCC retail's register allocation for this function. */
         if (dt && dt) {
@@ -446,8 +446,8 @@ void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
                     s32 k;
 
                     for (k = 0; k < count; k++) {
-                        s16 u = (s16) (pair[0] + shiftU);
-                        s16 v = (s16) (pair[1] + shiftV);
+                        s16 u = (pair[0] + shiftU);
+                        s16 v = (pair[1] + shiftV);
 
                         if (state->u.scroll.minU > u) {
                             state->u.scroll.minU = u;
@@ -498,15 +498,15 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
                 for (i = 0; i < shape->primitiveCount; i++) {
                     s16 *pair = (s16 *) ((u8 *) primitive->vertices + primitive->vertexCount * 0x14);
                     u16 count = primitive->uvCount;
-                    s16 shiftU = (s16) (scale * (rangeU * MTRandomFloat()));
+                    s16 shiftU = (scale * (rangeU * MTRandomFloat()));
                     f32 shiftVValue = rangeV * MTRandomFloat();
                     s32 k;
 
                     state->u.scroll.minV = 0x7FFF;
                     state->u.scroll.minU = 0x7FFF;
                     for (k = 0; k < count; k++) {
-                        s16 u = (s16) (pair[0] + shiftU);
-                        s16 v = (s16) (pair[1] + (s16) (scale * shiftVValue));
+                        s16 u = (pair[0] + shiftU);
+                        s16 v = (pair[1] + (s16) (scale * shiftVValue));
 
                         if (state->u.scroll.minU > u) {
                             state->u.scroll.minU = u;
@@ -820,7 +820,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
                 f32 fov;
 
                 if (tick < state->u.fov.endTick) {
-                    f32 t = (f32) (tick - state->u.fov.startTick) / (f32) (state->u.fov.endTick - state->u.fov.startTick);
+                    f32 t = (tick - state->u.fov.startTick) / (f32) (state->u.fov.endTick - state->u.fov.startTick);
 
                     fov = state->u.fov.from * (1.0f - t) + state->u.fov.to * t;
                 } else {
@@ -845,9 +845,9 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
                 s32 turns;
 
                 state->u.sway.phase = dt * state->u.sway.rate + state->u.sway.phase;
-                turns = (s32) (state->u.sway.phase / (2.0f * PI_F));
+                turns = (state->u.sway.phase / (2.0f * PI_F));
                 if (abs(turns) >= 1) {
-                    state->u.sway.phase = state->u.sway.phase - (2.0f * PI_F) * (f32) turns;
+                    state->u.sway.phase = state->u.sway.phase - (2.0f * PI_F) * turns;
                 }
                 state->u.sway.offset = state->u.sway.amplitude * SinPoly(state->u.sway.phase);
                 if (parent->subtype == 6) {
@@ -1003,8 +1003,8 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
                 f32 values[6];
                 Mtx44 mtx;
 
-                if (frame > (f32) state->u.curve.lastFrame) {
-                    frame = (f32) state->u.curve.lastFrame;
+                if (frame > state->u.curve.lastFrame) {
+                    frame = state->u.curve.lastFrame;
                 }
                 EvaluateCurveChannel(&state->u.curve, 6, values, frame);
                 RotZXYToMtx44(mtx, PI_F * values[4] / 180.0f, PI_F * values[3] / 180.0f, PI_F * values[5] / 180.0f);

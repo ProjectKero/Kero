@@ -218,10 +218,10 @@ void AddDinoBirdLastSegmentChoice(Actor *actor, s32 value) {
     u8 *extraData = actor->extraData;
     u8 idx;
 
-    extraData[0x25] = (u8) value;
+    extraData[0x25] = value;
     idx = extraData[0x27];
     extraData[0x27] = idx + 1;
-    extraData[0x28 + idx] = (u8) value;
+    extraData[0x28 + idx] = value;
 }
 
 /**
@@ -264,7 +264,7 @@ static inline f32 GetCarrierSplineParam(DinoBirdExtraData *ctx, CarrierSpline *s
     } else {
         t = (time - spline->knots[ctx->segment]) / (spline->knots[ctx->segment + 1] - spline->knots[ctx->segment]);
     }
-    t += (f32) ctx->segment;
+    t += ctx->segment;
     return t;
 }
 
@@ -288,7 +288,7 @@ static inline f32 GetCarrierSplineParamWrapped(DinoBirdExtraData *ctx, CarrierSp
     } else {
         t = (time - spline->knots[ctx->segment]) / (spline->knots[ctx->segment + 1] - spline->knots[ctx->segment]);
     }
-    t += (f32) ctx->segment;
+    t += ctx->segment;
     return t;
 }
 
@@ -565,7 +565,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
  * the loop length), the carrier is moved there, and its basis is turned to
  * face along the move once that is long enough. Returns 0.
  *
- * NonMatching: the (f32) int conversion constant lives in the unit's shared pool (@324), the spline parameter gets f26 where retail uses f22, and one fmadds has its multiplicands swapped.
+ * NonMatching: the int conversion constant lives in the unit's shared pool (@324), the spline parameter gets f26 where retail uses f22, and one fmadds has its multiplicands swapped.
  */
 s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     f32 t;
@@ -587,7 +587,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
         f32 speed = 2.0f;
 
         ctx->flags &= ~2;
-        sign = (f32) RandomSign();
+        sign = RandomSign();
         speed = 0.5f * MTRandomFloat() * sign + speed;
         StartWalkerLaunch(ctx->rider, &ctx->carrier->rot[2], speed, -1.0f);
         if (ctx->voice != SND_ID_ERROR) {
@@ -793,7 +793,7 @@ static inline f32 GetPathParam(CameraPathExtra *path, f32 t) {
     } else {
         u = (t - path->keyTimes[i - 1]) / (path->keyTimes[i] - path->keyTimes[i - 1]);
     }
-    u += (f32) i;
+    u += i;
     return u;
 }
 

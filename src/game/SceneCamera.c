@@ -32,7 +32,7 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f);
  */
 void SetSceneViewViewport(f32 fovY, SceneView *view, s32 width, s32 height, s32 scaledWidth, s32 scaledHeight) {
     view->fovY = fovY;
-    view->aspect = (f32) height / (f32) width;
+    view->aspect = height / (f32) width;
     view->viewportWidth = width;
     view->viewportHeight = height;
     view->scaledWidth = scaledWidth;

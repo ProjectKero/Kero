@@ -683,7 +683,7 @@ void DrawTextCenteredInBox(u32 colorInt, f32 x, f32 y, f32 depth, char *text, s3
     s32 count = LayoutTextLine(text, glyphs, &params, &width);
 
     if (count != 0) {
-        y += ((f32) boxHeight - params.cellHeight) / 2;
+        y += (boxHeight - params.cellHeight) / 2;
         x += (boxWidth - width) / 2;
         DrawGlyphQuadsForAtlas(atlas, &params, colorInt, glyphs, count, x, y, depth);
     }

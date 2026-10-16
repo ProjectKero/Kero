@@ -687,22 +687,22 @@ void UpdateWobbleSpring(Scene *arg0, Actor *arg1, BlizzardMonsterBody *arg2) {
     decay = speed * oldPhase1;
     player = g_levelData->player;
     angleMul = speed * arg2->unkC0;
-    arg2->unkBC = (f32) ((11.0f * speed) + oldPhase1);
-    arg2->unkC0 = (f32) ((15.5f * speed) + arg2->unkC0);
+    arg2->unkBC = ((11.0f * speed) + oldPhase1);
+    arg2->unkC0 = ((15.5f * speed) + arg2->unkC0);
     oldPhase2 = arg2->dist;
     if (oldPhase2 > decay) {
-        arg2->dist = (f32) (oldPhase2 - decay);
+        arg2->dist = (oldPhase2 - decay);
         countdown = arg2->dist;
         wobbleA = arg2->dirX;
         wobbleB = arg2->dirZ;
         SinCosPoly(&sinAngle, &cosAngle, speed * angleMul);
-        arg2->dirX = (f32) ((wobbleA * cosAngle) + (wobbleB * sinAngle));
-        arg2->dirZ = (f32) ((wobbleB * cosAngle) - (wobbleA * sinAngle));
-        player->pos.x = (f32) ((arg2->dirX * countdown) + arg1->pos.x);
-        player->pos.z = (f32) ((arg2->dirZ * countdown) + arg1->pos.z);
+        arg2->dirX = ((wobbleA * cosAngle) + (wobbleB * sinAngle));
+        arg2->dirZ = ((wobbleB * cosAngle) - (wobbleA * sinAngle));
+        player->pos.x = ((arg2->dirX * countdown) + arg1->pos.x);
+        player->pos.z = ((arg2->dirZ * countdown) + arg1->pos.z);
         {
             f32 angleScale = 14.0f * arg2->riseRate;
-            player->pos.y = (f32) ((arg2->invDist * (angleScale * countdown)) + arg1->pos.y);
+            player->pos.y = ((arg2->invDist * (angleScale * countdown)) + arg1->pos.y);
         }
         return;
     }
@@ -714,8 +714,8 @@ void UpdateWobbleSpring(Scene *arg0, Actor *arg1, BlizzardMonsterBody *arg2) {
     arg2->face.step = 0;
     arg2->funnelB.step = 0;
     arg2->funnelA.step = 0;
-    arg2->dirX = (f32) arg2->unk54;
-    arg2->dirZ = (f32) arg2->unk58;
+    arg2->dirX = arg2->unk54;
+    arg2->dirZ = arg2->unk58;
     StartKeroFiberAt(g_scene->vm, arg2->param, arg1, (void *) 2);
 }
 
@@ -747,7 +747,7 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
 
     if (body->unk04 == 0) {
         body->unk04 = CompareConfigStateWords(g_configStateIndex);
-        SetConfigStateWord(g_configStateIndex, (s32) body->unkC8);
+        SetConfigStateWord(g_configStateIndex, body->unkC8);
     }
     body->dist += 0.05f * (1.0f - body->dist);
     step = 2.0f * dt;
@@ -770,7 +770,7 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
     }
     if (body->unk04 != 0) {
         frac = body->unkC8;
-        frac -= (f32) (s32) frac;
+        frac -= (s32) frac;
         if (frac < 0.0f) {
             frac = -frac;
         }

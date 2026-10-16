@@ -384,7 +384,7 @@ s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
             s16 stride = sub->points;
             u8 counter = g_levelData->combo;
 
-            counter = (u8) ((counter + 1) * stride - 1);
+            counter = ((counter + 1) * stride - 1);
             g_levelData->combo = counter;
 
             if (g_levelData->combo >= 4) {
@@ -397,7 +397,7 @@ s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
 
             if (counter != 0) {
                 s16 stride = sub->points;
-                sub->points = (s16) (stride * (counter + 1));
+                sub->points = (stride * (counter + 1));
             }
 
             leftover = sub->points;
@@ -834,7 +834,7 @@ void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha) {
     } else if (alpha < 0.0f) {
         alpha = 0.0f;
     }
-    SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, (u8) (s32) (255.0f * alpha));
+    SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, (u8) (255.0f * alpha));
     SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
     SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 3);
     SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 2);

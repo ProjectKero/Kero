@@ -180,17 +180,17 @@ BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
         i = fade->keyIndex;
         from = fade->keys[i];
         to = fade->keys[i + 1];
-        mixed.rgba.a = from.a + (u8) (s32) (fade->blend * (f32) (to.a - from.a));
-        mixed.rgba.r = from.r + (u8) (s32) (fade->blend * (f32) (to.r - from.r));
-        mixed.rgba.g = from.g + (u8) (s32) (fade->blend * (f32) (to.g - from.g));
-        mixed.rgba.b = from.b + (u8) (s32) (fade->blend * (f32) (to.b - from.b));
-        list.defaultChanColor.rgba.a = from.a + (u8) (s32) (fade->blend * (f32) (to.a - from.a));
-        list.defaultChanColor.rgba.r = from.r + (u8) (s32) (fade->blend * (f32) (to.r - from.r));
+        mixed.rgba.a = from.a + (u8) (fade->blend * (to.a - from.a));
+        mixed.rgba.r = from.r + (u8) (fade->blend * (to.r - from.r));
+        mixed.rgba.g = from.g + (u8) (fade->blend * (to.g - from.g));
+        mixed.rgba.b = from.b + (u8) (fade->blend * (to.b - from.b));
+        list.defaultChanColor.rgba.a = from.a + (u8) (s32) (fade->blend * (to.a - from.a));
+        list.defaultChanColor.rgba.r = from.r + (u8) (s32) (fade->blend * (to.r - from.r));
         /* Holding to.g in `i` (free until the loop below) is what gives
          * retail's conversion order; found by the permuter. */
         i = to.g;
-        list.defaultChanColor.rgba.g = from.g + (u8) (s32) (fade->blend * (f32) (i - from.g));
-        list.defaultChanColor.rgba.b = from.b + (u8) (s32) (fade->blend * (f32) (to.b - from.b));
+        list.defaultChanColor.rgba.g = from.g + (u8) (s32) (fade->blend * (i - from.g));
+        list.defaultChanColor.rgba.b = from.b + (u8) (s32) (fade->blend * (to.b - from.b));
         GXSetChanMatColor(GX_COLOR0, mixed.rgba);
         SetChannelParams(0, 0x18, 0, *(u32 *) &mixed);
     }
@@ -263,7 +263,7 @@ static inline void LaunchFrogAtAim(Actor *frog, RenderSlotExtraData *anim, FrogL
 
     SubVecXZ(&xz, &mark->aimPoint, &mark->landing->pos);
     speed = CalcProjectileSpeed(ComputeXZDistance(&xz.x), -(PI_F / 4.0f), anim->scale);
-    sign = (f32) RandomSign();
+    sign = RandomSign();
     ResetWalkerForLaunch(frog, 0, Fmodf(MTRandomFloat(), 0.2f) * sign + speed, -(PI_F / 4.0f));
 }
 
@@ -372,7 +372,7 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
         f32 result;
 
         if (t > g_aimCurveTimings[2]) {
-            mark->flags = (u16) (mark->flags | 1);
+            mark->flags = (mark->flags | 1);
             mark->phase = 3U;
             RunCurveEvent(mark->curve, 2);
         } else {
@@ -447,7 +447,7 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
             LaunchFrogAtAim(frog, anim, mark);
             mark->target = NULL;
             RunCurveEvent(mark->curve, 4);
-            mark->flags = (u16) (mark->flags & 0xFFFE);
+            mark->flags = (mark->flags & 0xFFFE);
         }
 
         if (mark->timer > g_aimCurveTimings[6]) {

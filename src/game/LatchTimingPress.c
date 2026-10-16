@@ -43,7 +43,7 @@ void LatchTimingPress(s32 a, s32 b, LevelData *level) {
     if (idx < 0) {
         if (p->marked == 0) {
             p->marked = 1;
-            p->markTicks = (u32) ((level->playerStates[level->activePlayer].cpuAccuracy * 0x5A) / 100);
+            p->markTicks = ((level->playerStates[level->activePlayer].cpuAccuracy * 0x5A) / 100);
         }
     } else {
         pad = g_levelData->pads[idx];

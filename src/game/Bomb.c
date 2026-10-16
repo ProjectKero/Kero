@@ -182,7 +182,7 @@ void TickBomb(Scene *scene, Actor *actor) {
                 f32 swell = EvaluateEasingCurve(0, extra->timer, 4.0f);
                 f32 grow;
 
-                extra->tevColor = (u8) (255.0f * swell);
+                extra->tevColor = (255.0f * swell);
                 grow = 1.8f * swell;
                 actor->scale.x = extra->baseScale.x + grow;
                 actor->scale.y = 1.5f * swell + extra->baseScale.y;

@@ -415,7 +415,7 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
     BindSlotShapeTexture(7);
     SetColoredTexturedQuadState(1);
 
-    highlightByte = (u8) (s32) (255.0f * easedAngle);
+    highlightByte = (255.0f * easedAngle);
     highlightColor = ((u32) highlightByte << 24) | ((u32) highlightByte << 16) | 0xFFU;
     DrawColoredQuad(&g_bottleCapGalleryHighlightRects[ctx->previousSelected], 1, highlightColor);
 
@@ -495,7 +495,7 @@ static void BindSlotShapeTexture(s32 slotIdx) {
  *     DrawBottleCapGalleryPanel) to draw the screen's background/chrome (backdrop,
  *     selection highlight, name/tagline label, optional detail panel).
  *  2. If `ctx->0x1E` (a byte-range value) is nonzero, flashes the whole
- *     screen with a translucent olive tint (`0x28780A00 | (u8)ctx->0x1E`)
+ *     screen with a translucent olive tint (`0x28780A00 | ctx->0x1E`)
  *     - a transition/reveal flash.
  *  3. If `ctx->0x38 > -5.0f`, loops all 50 grid slots (`ctx+0x50`, stride
  *     0xA0): for every slot whose own +0x8 field lands within
@@ -512,7 +512,7 @@ static void BindSlotShapeTexture(s32 slotIdx) {
  *     confirmed; only their call shape here is.
  *  4. Restores render state, then if `ctx->0x20` (a byte-range value) is
  *     nonzero, draws a cursor/selection-pulse highlight (3 quads tinted
- *     `0xFFFFFF | (u8)ctx->0x20` as alpha) around the message-channel-
+ *     `0xFFFFFF | ctx->0x20` as alpha) around the message-channel-
  *     bound icon: the shapes of actors 9 and 10.
  *  5. If `0 <= ctx->0x3c < 480.0f` and `ctx->0x20 != 0`, loops the 50
  *     grid slots again and, for every slot whose own +0xC "growth"
@@ -648,10 +648,10 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
         slot = ctx->slots;
         for (i = 0; i < 0x32; i++, slot++) {
             if ((slot->y > -640.0f) && (slot->y < 640.0f)) {
-                DrawMultilineText((s32) (85.0f + slot->y), (s32) (426.0f + ctx->titleY - 80.0f), 0x12, 0x15, 2,
-                                  g_activeBottleCapTable[i].name, (u32) -1);
-                DrawMultilineText((s32) (85.0f + slot->y), (s32) (380.0f + ctx->titleY), 0x12, 0x15, 2,
-                                  g_activeBottleCapTable[i].desc, (u32) -1);
+                DrawMultilineText((85.0f + slot->y), (426.0f + ctx->titleY - 80.0f), 0x12, 0x15, 2,
+                                  g_activeBottleCapTable[i].name, -1);
+                DrawMultilineText((85.0f + slot->y), (380.0f + ctx->titleY), 0x12, 0x15, 2,
+                                  g_activeBottleCapTable[i].desc, -1);
             }
         }
     }

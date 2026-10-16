@@ -21,28 +21,28 @@ u64 CollectLeafNodesRecursive(OctreeNode *node, OctreeNode **listHead) {
     }
     mask = 0;
     if (node->children[0] != NULL) {
-        mask |= (u32) CollectLeafNodesRecursive(node->children[0], listHead);
+        mask |= CollectLeafNodesRecursive(node->children[0], listHead);
     }
     if (node->children[1] != NULL) {
-        mask |= (u32) CollectLeafNodesRecursive(node->children[1], listHead);
+        mask |= CollectLeafNodesRecursive(node->children[1], listHead);
     }
     if (node->children[2] != NULL) {
-        mask |= (u32) CollectLeafNodesRecursive(node->children[2], listHead);
+        mask |= CollectLeafNodesRecursive(node->children[2], listHead);
     }
     if (node->children[3] != NULL) {
-        mask |= (u32) CollectLeafNodesRecursive(node->children[3], listHead);
+        mask |= CollectLeafNodesRecursive(node->children[3], listHead);
     }
     if (node->children[4] != NULL) {
-        mask |= (u32) CollectLeafNodesRecursive(node->children[4], listHead);
+        mask |= CollectLeafNodesRecursive(node->children[4], listHead);
     }
     if (node->children[5] != NULL) {
-        mask |= (u32) CollectLeafNodesRecursive(node->children[5], listHead);
+        mask |= CollectLeafNodesRecursive(node->children[5], listHead);
     }
     if (node->children[6] != NULL) {
-        mask |= (u32) CollectLeafNodesRecursive(node->children[6], listHead);
+        mask |= CollectLeafNodesRecursive(node->children[6], listHead);
     }
     if (node->children[7] != NULL) {
-        mask |= (u32) CollectLeafNodesRecursive(node->children[7], listHead);
+        mask |= CollectLeafNodesRecursive(node->children[7], listHead);
     }
     return mask;
 }

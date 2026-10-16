@@ -198,12 +198,12 @@ s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt) {
 
     case 3:
         SetTextBannerAnim(level->banner, GetCoursePlanetIndex() + TEXT_BANNER_PLANET_TITLE, 0);
-        level->phaseStep = (u8) (level->phaseStep + 1);
+        level->phaseStep = (level->phaseStep + 1);
         break;
 
     case 4:
         if (IsTextBannerFinished(level->banner) != 0) {
-            level->phaseStep = (u8) (level->phaseStep + 1);
+            level->phaseStep = (level->phaseStep + 1);
         }
         break;
 

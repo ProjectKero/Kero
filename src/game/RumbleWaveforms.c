@@ -38,7 +38,7 @@ void RumbleWaveformRamp(VibrationWaveformChannel *arg0, f32 farg0) {
             arg0->value = 0.0f;
         }
     }
-    arg0->output = (u8) arg0->value;
+    arg0->output = arg0->value;
 }
 
  /* 0.0f */
@@ -76,14 +76,14 @@ void ComputeVibrationWaveformEntry1(VibrationWaveformChannel *arg0, f32 farg0) {
         newLevel = arg0->level - farg0;
         arg0->level = newLevel;
         if (newLevel <= 0.0f) {
-            arg0->direction = (u8) (arg0->direction == 0);
+            arg0->direction = (arg0->direction == 0);
             /* Variable-offset loads (arg0 + direction*4 + 8 / +0x1C) - not fixed
              * fields, so they stay raw. */
             arg0->level = ((f32 *) ((u8 *) arg0 + 8))[arg0->direction];
             arg0->rateUp = ((f32 *) ((u8 *) arg0 + 0x1C))[arg0->direction];
         }
     }
-    arg0->output = (u8) arg0->rateUp;
+    arg0->output = arg0->rateUp;
 }
 
  /* 0.0f */
@@ -130,7 +130,7 @@ void RumbleWaveformDecay(VibrationWaveformChannel *arg0, f32 farg0) {
         arg0->output = 0;
         return;
     }
-    arg0->output = (u8) value2;
+    arg0->output = value2;
 }
 
  /* 0.0f */
@@ -165,5 +165,5 @@ void ComputeVibrationWaveformEntry3(VibrationWaveformChannel *arg0, f32 farg0) {
         }
         result = 255.0f * (result * arg0->value);
     }
-    arg0->output = (u8) result;
+    arg0->output = result;
 }

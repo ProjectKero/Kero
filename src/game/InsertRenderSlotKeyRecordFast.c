@@ -37,9 +37,9 @@ ParsedBlobHeader *InsertRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const
         hash = RENDER_SLOT_KEY_HASH(key);
         // The bucket is computed before the type store; the later lookups
         // re-read node->bucketIndex, as retail does.
-        bucket = ((u32) hash >> 3) & 0xF;
+        bucket = (hash >> 3) & 0xF;
         node->type = 1;
-        node->bucketIndex = (u8) bucket;
+        node->bucketIndex = bucket;
         node->key = key;
 
         node->next = table->linkBuckets[node->bucketIndex];

@@ -118,7 +118,7 @@ Actor *InitBubbleGhost(Actor *actor, Actor *partner) {
     partnerExtra->mode = 2;
     partnerExtra->effectData = (u8 *) extra->effectB->extraData + 0x1C;
     partnerExtra->owner = actor;
-    extra->cooldown = (f32) (MTRandomSmall() % 5);
+    extra->cooldown = (MTRandomSmall() % 5);
     extra->partner->flags |= 0x40;
     actor->flags |= ACTOR_FLAG_HIDDEN;
     extra->flags |= 8;

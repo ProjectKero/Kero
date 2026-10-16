@@ -675,7 +675,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
                 if (newState >= 0 && newState != level->subState) {
                     level->prevSubState = level->subState;
-                    level->subState = (u8) newState;
+                    level->subState = newState;
                     level->phaseStep = 0;
                     level->phaseTime = 0.0f;
                 }
@@ -769,7 +769,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             DrawLevelEffectActors(level, g_scene);
 
             for (j = 0; j < level->playerCount; j++) {
-                if ((s32) level->activePlayer != j && level->playerStates[j].strokeCount != 0
+                if (level->activePlayer != j && level->playerStates[j].strokeCount != 0
                         && level->playerStates[j].finished == 0 && (level->playerStates[j].frog->flags & 0x40)) {
                     DrawPlayerMarkerBillboard(level, level->playerStates[j].frog, j);
                 }
@@ -886,7 +886,7 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
         catapult->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
         SetTargetIdAndFlag(catapult, 0);
         SetMovementPose(frog, 1);
-        if ((u8) rec->character == 0xA) {
+        if (rec->character == 0xA) {
             SetAnimChannelNodeFlag(rec->parts[0], 5, TRUE);
             SetAnimChannelNodeFlag(rec->parts[1], 5, FALSE);
         }
@@ -895,7 +895,7 @@ static inline void RefreshChampionAimReticle(LevelData *level) {
         catapult->flags |= ACTOR_FLAG_DISABLED | 0x40;
         SetMovementPose(frog, 1);
         SwitchAnimChannel(frog, 0);
-        if ((u8) rec->character == 0xA) {
+        if (rec->character == 0xA) {
             SetAnimChannelNodeFlag(rec->parts[0], 5, FALSE);
             SetAnimChannelNodeFlag(rec->parts[1], 5, TRUE);
         }
@@ -933,13 +933,13 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
     s32 primitiveIndex;
     ShapePrimitive *prim;
 
-    if ((u8) level->phaseStep == 0) {
+    if (level->phaseStep == 0) {
         void *tmp = level->snapshots;
         if (tmp != NULL) {
             Z_Free(tmp);
             level->snapshots = NULL;
         }
-        if ((u8) level->finishedCount == (u8) level->playerCount) {
+        if (level->finishedCount == level->playerCount) {
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             g_nextGameStateIndex = GAME_STATE_SCORECARD;
             return -1;
@@ -961,21 +961,21 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             }
             AimPlayerAtTarget(level, level->activePlayer);
             if (!(level->flags & 0x400000)) {
-                level->turnsTaken = (u8) (level->turnsTaken + 1);
+                level->turnsTaken = (level->turnsTaken + 1);
                 level->activePlayer = PickNextUnfinishedPlayer(level);
             }
             level->flags &= 0xED9FC11F;
-            if ((u8) level->field77A != 0) {
-                if ((u8) level->finishedCount == 0) {
+            if (level->field77A != 0) {
+                if (level->finishedCount == 0) {
                     level->finishBonus = 0x3E8U;
                 } else {
                     u16 t = level->finishBonus;
                     if (t > 0x3E8U) {
                         level->finishBonus = 0x384U;
                     } else {
-                        level->finishBonus = (u16) (t - 0x64);
+                        level->finishBonus = (t - 0x64);
                     }
-                    level->field803 = (u8) (level->field803 + 1);
+                    level->field803 = (level->field803 + 1);
                 }
             }
             slotRec = &level->playerStates[level->activePlayer];
@@ -989,15 +989,15 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                     UseStockedItem(item);
                 }
             }
-            if ((u8) slotRec->field7E != 0) {
+            if (slotRec->field7E != 0) {
                 level->flags |= 0x200000;
                 slotRec->field7E = 0U;
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                 StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken);
             }
-            if (((s8) (u8) slotRec->padSlotIndex == -1) && ((s32) slotRec->cpuAiScript != -1)) {
-                StartKeroFiberAt(g_scene->vm, slotRec->cpuAiScript, (void *) (s32) level->activePlayer, (void *) (s32) slotRec->character);
+            if (((s8) slotRec->padSlotIndex == -1) && ((s32) slotRec->cpuAiScript != -1)) {
+                StartKeroFiberAt(g_scene->vm, slotRec->cpuAiScript, (void *) level->activePlayer, (void *) slotRec->character);
             }
             if (((RenderSlotExtraData *) slotRec->frog->extraData)->modelKind == 0xC) {
                 slotRec->preset.color = 3;
@@ -1006,7 +1006,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             AimPlayerAtTarget(level, level->activePlayer);
         }
 
-        level->cpuPowerTarget = (f32) ((0.05f * MTRandomFloat()) + 0.93f);
+        level->cpuPowerTarget = ((0.05f * MTRandomFloat()) + 0.93f);
         activePlayer = level->activePlayer;
         for (playerIndex = 0, playerCursor = level->playerStates; playerIndex < level->playerCount; playerIndex++, playerCursor++) {
             if (playerIndex == activePlayer) {
@@ -1056,7 +1056,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                     slot5 = 7;
                 }
                 primitiveIndex = 0;
-                while (primitiveIndex < (s32) shape->primitiveCount) {
+                while (primitiveIndex < shape->primitiveCount) {
                     DrawItemList *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
                     primitiveIndex += 1;
                     slotTex->defaultChanColor.rgba.r = g_championSlotColors[slot5].r;
@@ -1067,8 +1067,8 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             }
 
             {
-                s32 flags = (s32) level->flags;
-                level->flags = (s32) (flags & 0xBFFFFFFC);
+                s32 flags = level->flags;
+                level->flags = (flags & 0xBFFFFFFC);
                 SetCharacterReaction(rec, 1);
             }
 
@@ -1082,7 +1082,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                     childB->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
                     SetTargetIdAndFlag(childB, 0);
                     SetMovementPose(childA, 1);
-                    if ((u8) rec2->character == 0xA) {
+                    if (rec2->character == 0xA) {
                         SetAnimChannelNodeFlag(rec2->parts[0], 5, TRUE);
                         SetAnimChannelNodeFlag(rec2->parts[1], 5, FALSE);
                     }
@@ -1091,7 +1091,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                     childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
                     SetMovementPose(childA, 1);
                     SwitchAnimChannel(childA, 0);
-                    if ((u8) rec2->character == 0xA) {
+                    if (rec2->character == 0xA) {
                         SetAnimChannelNodeFlag(rec2->parts[0], 5, FALSE);
                         SetAnimChannelNodeFlag(rec2->parts[1], 5, TRUE);
                     }
@@ -1117,19 +1117,19 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                         register f32 dist;
 
                         level->sweep.gravityScale = animLink->scale;
-                        level->sweep.angle = (f32) -0.7853982f;
+                        level->sweep.angle = -0.7853982f;
                         level->sweep.speed = CalcProjectileSpeed(20.0f * rec2->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
-                        level->sweep.speed = (f32) (level->sweep.speed * g_throwSpeedScales[rec2->preset.color]);
+                        level->sweep.speed = (level->sweep.speed * g_throwSpeedScales[rec2->preset.color]);
                         {
                             s32 mode = level->activeItem;
                             if ((mode == 0xC) || (mode == 4) || (level->flags & 0x200000)) {
                                 level->sweep.speed *= 1.3f;
                             }
                         }
-                        level->sweep.maxSpeed = (f32) level->sweep.speed;
+                        level->sweep.maxSpeed = level->sweep.speed;
                         level->aimCharge = (f32) 0.0f;
                         level->sweep.sideAccel = (f32) 0.0f;
-                        level->sweep.unk14 = (f32) rec2->preset.params[3];
+                        level->sweep.unk14 = rec2->preset.params[3];
 
                         SubVecXZ(&aimDelta, &level->aimFrom, &level->aimTarget);
                         dist = ComputeXZDistance(&aimDelta.x);
@@ -1146,20 +1146,20 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                             FreeIndexedElementArray(level->sweep.path);
                             level->sweep.path = NULL;
                         }
-                        level->aimPoint.x = (f32) level->aimTarget.x;
-                        level->aimPoint.y = (f32) (level->aimTarget.y - 1.0f);
-                        level->aimPoint.z = (f32) level->aimTarget.z;
+                        level->aimPoint.x = level->aimTarget.x;
+                        level->aimPoint.y = (level->aimTarget.y - 1.0f);
+                        level->aimPoint.z = level->aimTarget.z;
                         level->player = NULL;
                         level->field85F2 = 0;
                         StepSceneViewFrames(newActor, 0x3C);
-                        level->phaseStep = (u8) (level->phaseStep + 1);
+                        level->phaseStep = (level->phaseStep + 1);
                     }
                 }
             }
         }
     }
 
-    if ((pad == NULL) || ((u8) level->prevSubState != 1) || ((s32) pad->trg & 0x100)) {
+    if ((pad == NULL) || (level->prevSubState != 1) || (pad->trg & 0x100)) {
         return 1;
     }
     return 1;
@@ -1414,7 +1414,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
     PlayerState *rec = &level->playerStates[level->activePlayer];
     f32 tiltX, tiltY;
 
-    if ((u8) level->phaseStep == 0) {
+    if (level->phaseStep == 0) {
         Actor *channel = rec->frog;
 
         SetCharacterReaction(rec, 1);
@@ -1442,12 +1442,12 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         level->aimCharge = (f32) 0.0f;
         level->phaseTime = (f32) 0.0f;
-        level->phaseStep = (u8) (level->phaseStep + 1);
+        level->phaseStep = (level->phaseStep + 1);
     }
 
     if (pad == NULL) {
         u32 flags;
-        level->phaseTime = (f32) (level->phaseTime + dt);
+        level->phaseTime = (level->phaseTime + dt);
         flags = level->flags;
         if (!(flags & LEVEL_FLAG_CPU_AIMING) && (level->phaseTime > 3.0f)) {
             return 2;
@@ -1536,9 +1536,9 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         SlideShotHud(&level->shot, 0);
     }
 
-    if ((u8) marker->status == 3) {
+    if (marker->status == 3) {
         if (tiltY) {
-            marker->arcProgress = (f32) (marker->arcProgress + ((2.0f * (tiltY * dt)) / 74.0f));
+            marker->arcProgress = (marker->arcProgress + ((2.0f * (tiltY * dt)) / 74.0f));
             if (marker->arcProgress > 1.0f) {
                 marker->arcProgress = (f32) 1.0f;
             }
@@ -1600,14 +1600,14 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     {
-        s32 flags = (s32) level->flags;
+        s32 flags = level->flags;
         if (flags & 1) {
             if (level->aimDistance > 4.0f) {
-                level->flags = (s32) (flags & 0xFFFFFFFE);
+                level->flags = (flags & 0xFFFFFFFE);
                 RefreshChampionAimReticle(level);
             }
         } else if (level->aimDistance < 2.0f) {
-            level->flags = (s32) (flags | 1);
+            level->flags = (flags | 1);
             RefreshChampionAimReticle(level);
         }
     }
@@ -1671,7 +1671,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         level->shot.field10 = level->playerStates[level->activePlayer].preset.params[1];
 
         StartShotMeterCharge(&level->shot, &level->sweep);
-        level->phaseStep = (u8) (level->phaseStep + 1);
+        level->phaseStep = (level->phaseStep + 1);
     }
 
     if (pad == NULL) {
@@ -1742,7 +1742,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
     SceneView *view = g_scene->activeView;
     Actor *childB = rec->catapult;
 
-    if ((u8) level->phaseStep == 0) {
+    if (level->phaseStep == 0) {
         int soundEvent;
         s32 kind;
 
@@ -1770,7 +1770,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
             soundEvent = 0x12F;
         } else {
             f32 threshold = 0.98f;
-            if ((s32) level->activeItem == 8) {
+            if (level->activeItem == 8) {
                 threshold = 0.95f;
             }
 
@@ -1800,7 +1800,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
         PlaySfxAtPositionB(soundEvent, &child1->pos, 100.0f);
         level->flags &= 0xFFFFFFE3;
         level->field779 = 0;
-        level->phaseStep = (u8) (level->phaseStep + 1);
+        level->phaseStep = (level->phaseStep + 1);
     }
 
     UpdateTargetDistance(level, &frog->pos);
@@ -1814,8 +1814,8 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
         }
-        if (((u8) ((RenderSlotExtraData *) frog->extraData)->pose != 6) &&
-            (((level->field8608 = (f32) (level->field8608 + dt)), (level->field8608 > 3.0f)) ||
+        if ((((RenderSlotExtraData *) frog->extraData)->pose != 6) &&
+            (((level->field8608 = (level->field8608 + dt)), (level->field8608 > 3.0f)) ||
              (IsTextBannerFinished(level->banner) != 0))) {
             StopSparkleBurst();
             return 4;
@@ -1834,16 +1834,16 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     {
-        s32 flags = (s32) level->flags;
+        s32 flags = level->flags;
         if ((flags & 0x80000000) && ((s32) level->shot.mode == 0)) {
-            level->flags = (s32) (flags & 0x7FFFFFFF);
+            level->flags = (flags & 0x7FFFFFFF);
         }
     }
 
     {
-        s32 flags = (s32) level->flags;
+        s32 flags = level->flags;
         if (!(flags & LEVEL_FLAG_SCRIPT_CAMERA)) {
-            if ((flags & 0x02000000) && ((u8) ((RenderSlotExtraData *) frog->extraData)->pose != 0x1E)) {
+            if ((flags & 0x02000000) && (((RenderSlotExtraData *) frog->extraData)->pose != 0x1E)) {
                 f32 diff = level->field8614 - view->goalDistance;
 
                 if (fabsf(diff) > 0.05f) {
@@ -1873,7 +1873,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                             SetMovementPose(frog, 2);
                             PlaySfxAtPositionB(g_frogKindSfxIds[((RenderSlotExtraData *) frog->extraData)->modelKind], &childB->pos, 100.0f);
                             if (rec->padSlotIndex >= 0) {
-                                s32 flags2 = (s32) level->flags;
+                                s32 flags2 = level->flags;
                                 if (flags2 & 0x80) {
                                     InitRumbleChannelPattern(g_padRumbleChannels, rec->padSlotIndex, 7650.0f, 1939.0f, 255.0f, 0.0f);
                                 } else if (flags2 & 0x100) {
@@ -1891,7 +1891,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                     if (view->status != 1) {
                         StartSceneViewFollow(view, frog, 1);
                     } else {
-                        s32 flags3 = (s32) level->flags;
+                        s32 flags3 = level->flags;
                         if (flags3 & 0x20) {
                             if (level->field778 != 3) {
                                 level->field778 = 3U;
@@ -1900,7 +1900,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                             }
                         } else {
                             if (!(flags3 & 0x200)) {
-                                level->flags = (s32) (flags3 | 0x200);
+                                level->flags = (flags3 | 0x200);
                                 level->field8610 = (f32) 0.0f;
                             } else {
                                 if (level->field8610 < 1.0f) {
@@ -1913,13 +1913,13 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                             {
                                 f32 trailFade1 = view->goalDistance;
                                 if (trailFade1 > 1.75f) {
-                                    view->goalDistance = (f32) (trailFade1 - 0.1f);
+                                    view->goalDistance = (trailFade1 - 0.1f);
                                 }
                             }
                             {
                                 f32 trailFade2 = view->goalPitch;
                                 if (trailFade2 > -0.7853982f) {
-                                    view->goalPitch = (f32) (trailFade2 - 0.017453292f);
+                                    view->goalPitch = (trailFade2 - 0.017453292f);
                                 }
                             }
 
@@ -1968,21 +1968,21 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 case 20:
                 case 21:
                 case 25: {
-                    s32 flags4 = (s32) level->flags;
+                    s32 flags4 = level->flags;
                     if (!(flags4 & 4)) {
-                        level->flags = (s32) (flags4 | 4);
+                        level->flags = (flags4 | 4);
                         StartSceneViewFollow(view, frog, 1);
                     }
                     break;
                 }
 
                 case 13: {
-                    s32 flags5 = (s32) level->flags;
+                    s32 flags5 = level->flags;
                     if (!(flags5 & 0x10)) {
                         Vec pos;
                         s32 rank;
                         pos = frog->pos;
-                        level->flags = (s32) (flags5 | 0x10);
+                        level->flags = (flags5 | 0x10);
                         rank = PickRewindRank(frog, 0x14);
                         if (rank > 0) {
                             RewindActorSnapshot(frog, rank);
@@ -1996,9 +1996,9 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 case 15:
                 case 16:
                 case 17: {
-                    s32 flags6 = (s32) level->flags;
+                    s32 flags6 = level->flags;
                     if (!(flags6 & 8)) {
-                        level->flags = (s32) ((flags6 & 0xFFFFFFFB) | 8);
+                        level->flags = ((flags6 & 0xFFFFFFFB) | 8);
                         StartSceneViewRebound(view, frog);
                         /* NOT present in DispatchAttractModeAimReaction's own
                          * analogous case - a real, confirmed extra flag
@@ -2021,10 +2021,10 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         StartSceneViewFollow(view, frog, 1);
                     }
                     {
-                        s32 flags7 = (s32) level->flags;
+                        s32 flags7 = level->flags;
                         if (!(flags7 & 0x02000000)) {
-                            level->flags = (s32) (flags7 | 0x02000000);
-                            level->field8614 = (f32) view->goalDistance;
+                            level->flags = (flags7 | 0x02000000);
+                            level->field8614 = view->goalDistance;
                         }
                     }
                     if (view->goalDistance < 5.0f) {
@@ -2099,7 +2099,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
         mask = pad->trg;
     }
 
-    if (mask != 0 || (level->flags & 0x800) || (u8) (level->phaseStep = (u8) (level->phaseStep + 1)) > 0x5A) {
+    if (mask != 0 || (level->flags & 0x800) || (level->phaseStep = (level->phaseStep + 1)) > 0x5A) {
         s32 kind = rec->thrownCount;
 
         if (kind != 0) {
@@ -2121,7 +2121,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
         }
         level->activeItem = -1;
 
-        if ((u8) (rec->strokeCount = rec->strokeCount + 1) >= 8 && rec->finished == 0) {
+        if ((rec->strokeCount = rec->strokeCount + 1) >= 8 && rec->finished == 0) {
             return 0xB;
         }
 
@@ -2190,9 +2190,9 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             stick.y = 0.0f;
             stick.z = 0.0f;
         } else {
-            stick.x = (f32) pad->prevStickX / 74.0f;
+            stick.x = pad->prevStickX / 74.0f;
             stick.y = pitchDelta;
-            stick.z = (f32) pad->prevStickY / 74.0f;
+            stick.z = pad->prevStickY / 74.0f;
         }
         break;
     case 1:
@@ -2213,15 +2213,15 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             stick.y = 0.0f;
             stick.z = 0.0f;
         } else {
-            stick.x = (f32) pad->prevSubstickX / 74.0f;
+            stick.x = pad->prevSubstickX / 74.0f;
             stick.y = pitchDelta;
-            stick.z = (f32) pad->prevSubstickY / 74.0f;
+            stick.z = pad->prevSubstickY / 74.0f;
         }
         break;
     case 2:
-        stick.x = (f32) pad->prevStickX / 74.0f;
+        stick.x = pad->prevStickX / 74.0f;
         stick.y = pitchDelta;
-        stick.z = (f32) pad->prevStickY / 74.0f;
+        stick.z = pad->prevStickY / 74.0f;
         break;
     }
 
@@ -2678,13 +2678,13 @@ s32 UpdateChampionDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         {
             u16 *flags = &(level->popup)->flags;
-            *flags = (u16) (*flags & ~0x4005);
+            *flags = (*flags & ~0x4005);
         }
         InitPadTriggerPopupRecord(level->popup, PopupItemListCallback, 0x10, 0);
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
 
         (level->popup)->flags |= 5;
-        level->phaseStep = (u8) (level->phaseStep + 1);
+        level->phaseStep = (level->phaseStep + 1);
     }
 
     {
@@ -2780,7 +2780,7 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
             if (frogExtra->pose == 8) {
                 f32 tmp;
-                level->phaseStep = (u8) (level->phaseStep + 1);
+                level->phaseStep = (level->phaseStep + 1);
                 tmp = 0.0f;
                 level->field778 = 1;
                 level->field77C = tmp;
@@ -2899,7 +2899,7 @@ s32 UpdateChampionResultsTransitionPhase(LevelData *level, PadSlot *pad, f32 dt)
             idx = 0;
             break;
         default:
-            idx = (s32) (kind - 8) / 4;
+            idx = (kind - 8) / 4;
             break;
         }
 
@@ -3109,7 +3109,7 @@ void SetLevelSubState(s32 newState) {
     }
 
     level->prevSubState = level->subState;
-    level->subState = (u8) newState;
+    level->subState = newState;
     level->phaseStep = 0;
     level->phaseTime = 0.0f;
 }
@@ -3399,19 +3399,19 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f3
     ConcatMtx44(channelMtx.m, invCam.m, invView.m);
 
     scaleX = (2.0f * e) / rect->width;
-    centerX = (s32) ((rect->width / 2.0f) + rect->x);
-    centerY = (s32) ((rect->height / 2.0f) + rect->y);
+    centerX = ((rect->width / 2.0f) + rect->x);
+    centerY = ((rect->height / 2.0f) + rect->y);
     scaleY = (2.0f * e) / rect->height;
 
-    left = scaleX * (a - (f32) centerX);
-    top = scaleY * ((f32) centerY - b);
+    left = scaleX * (a - centerX);
+    top = scaleY * (centerY - b);
     points[0][0] = left;
     points[0][1] = top;
     points[0][2] = -1e-05f;
-    right = scaleX * (c - (f32) centerX);
+    right = scaleX * (c - centerX);
     points[1][0] = right;
     points[1][1] = top;
-    bottom = scaleY * ((f32) centerY - d);
+    bottom = scaleY * (centerY - d);
     points[1][2] = -1e-05f;
     points[2][0] = left;
     points[2][1] = bottom;
@@ -3694,7 +3694,7 @@ s32 RewindSnapshotRing(s32 a) {
             dist -= 0x40;
         }
 
-        g_levelData->snapshotTail = (u8) dist;
+        g_levelData->snapshotTail = dist;
 
         return 1;
     }
@@ -3753,13 +3753,13 @@ s32 GetStickWorldDirection(Vec *out) {
     pad = g_levelData->pads[padSlot];
     do {
         if (i == 0) {
-            stick.x = (f32) pad->prevStickX / 74.0f;
+            stick.x = pad->prevStickX / 74.0f;
             stick.y = 0.0f;
-            stick.z = (f32) pad->prevStickY / 74.0f;
+            stick.z = pad->prevStickY / 74.0f;
         } else {
-            stick.x = (f32) pad->prevSubstickX / 74.0f;
+            stick.x = pad->prevSubstickX / 74.0f;
             stick.y = 0.0f;
-            stick.z = (f32) pad->prevSubstickY / 74.0f;
+            stick.z = pad->prevSubstickY / 74.0f;
         }
         if (ComputeDistance3D(&stick.x) > zero) {
             f32 flat;
@@ -3859,7 +3859,7 @@ s32 UseStockedItem(s32 kind) {
     {
         Actor *channel = rec->frog;
         RenderSlotExtraData *target = channel->extraData;
-        if ((target->modelKind == 0xB) && (((u32) (kind - 1) <= 1U) || (kind == 3))) {
+        if ((target->modelKind == 0xB) && (((kind - 1) <= 1U) || (kind == 3))) {
             return 1;
         }
     }
@@ -4044,7 +4044,7 @@ void AddPlayerSlotCounterDelta(s32 index, s32 delta) {
     if (sum > 0xFFFF) {
         return;
     }
-    player->counts[index] = (s16) sum;
+    player->counts[index] = sum;
 }
 
 /**

@@ -15,7 +15,7 @@
  * (0=0x13b, 1=0x13a, 2=0x139, 3=0x138); any other value plays nothing.
  */
 void SetTimingCountdownStep(s32 a, s32 b) {
-    g_timingCountdown.remaining = (u8) b;
+    g_timingCountdown.remaining = b;
     if ((u8) b == 0) {
         g_timingCountdown.refTicks = g_timingCountdown.ticks;
     }

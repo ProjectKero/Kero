@@ -5,7 +5,7 @@
  * inline in its own state block (state + 0x8C) and builds it once on screen
  * entry. Same DO1..DO8 unrolled body and dynamic table generator as zlib. */
 
-#define DO1(buf) crc = table[((s32) crc ^ (*buf++)) & 0xFF] ^ (crc >> 8);
+#define DO1(buf) crc = table[(crc ^ (*buf++)) & 0xFF] ^ (crc >> 8);
 #define DO2(buf) DO1(buf); DO1(buf);
 #define DO4(buf) DO2(buf); DO2(buf);
 #define DO8(buf) DO4(buf); DO4(buf);
@@ -32,7 +32,7 @@ void MakeCrc32Table(u32 *table) {
     }
 
     for (n = 0; n < 256; n++) {
-        c = (u32) n;
+        c = n;
         for (k = 0; k < 8; k++) {
             c = c & 1 ? poly ^ (c >> 1) : c >> 1;
         }

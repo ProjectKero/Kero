@@ -450,9 +450,9 @@ void *BlendShapePrimitiveVertices(void *dst, ShapePrimitive *from, ShapePrimitiv
         vo->pos.x = va->pos.x + (vb->pos.x - va->pos.x) * t;
         vo->pos.y = va->pos.y + (vb->pos.y - va->pos.y) * t;
         vo->pos.z = va->pos.z + (vb->pos.z - va->pos.z) * t;
-        vo->normal.x = (s16) (va->normal.x + (vb->normal.x - va->normal.x) * t);
-        vo->normal.y = (s16) (va->normal.y + (vb->normal.y - va->normal.y) * t);
-        vo->normal.z = (s16) (va->normal.z + (vb->normal.z - va->normal.z) * t);
+        vo->normal.x = (va->normal.x + (vb->normal.x - va->normal.x) * t);
+        vo->normal.y = (va->normal.y + (vb->normal.y - va->normal.y) * t);
+        vo->normal.z = (va->normal.z + (vb->normal.z - va->normal.z) * t);
         if (hasColor) {
             ((ShapeColorVertex *) out)->color = ((ShapeColorVertex *) srcA)->color;
         }

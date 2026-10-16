@@ -142,7 +142,7 @@ void PoseAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration, Mtx44Ptr
         AnimKeyframe *key = FindAnimKeyframe(&bone->tracks[anim], time);
 
         if (key != NULL) {
-            f32 t = (f32) (time - key->time) / (f32) (key[1].time - key->time);
+            f32 t = (time - key->time) / (f32) (key[1].time - key->time);
             AlignedQuaternion to;
             AlignedQuaternion from;
 
@@ -202,7 +202,7 @@ void SampleAnimBoneTrack(AnimBone *bone, s32 anim, u32 time, Vec *pos, Quaternio
     AnimKeyframe *key = FindAnimKeyframe(&bone->tracks[anim], time);
 
     if (key != NULL) {
-        f32 t = (f32) (time - key->time) / (f32) (key[1].time - key->time);
+        f32 t = (time - key->time) / (f32) (key[1].time - key->time);
         AlignedQuaternion from;
         AlignedQuaternion to;
 
@@ -369,7 +369,7 @@ void EvaluateAnimChannel(AnimSkeleton *skeleton, s32 anim, u32 time) {
             AnimKeyframe *key = FindAnimKeyframe(&bone->tracks[anim], time);
 
             if (key != NULL) {
-                f32 t = (f32) (time - key->time) / (f32) (key[1].time - key->time);
+                f32 t = (time - key->time) / (f32) (key[1].time - key->time);
                 AlignedQuaternion to;
                 AlignedQuaternion from;
 

@@ -83,10 +83,10 @@ void DrawTiledScrollBackground(TexturedRect *uv, s32 depth, s32 span, s32 tileW,
         s32 y1 = y + tileH;
 
         for (x = x0 - 0x80; x < 0x280; x += tileW) {
-            rect.x0 = (s16) x;
-            rect.y0 = (s16) y;
-            rect.x1 = (s16) (x + tileW);
-            rect.y1 = (s16) (y1 & 0xFFFFFFFFu);
+            rect.x0 = x;
+            rect.y0 = y;
+            rect.x1 = (x + tileW);
+            rect.y1 = (y1 & 0xFFFFFFFFu);
             DrawQuad(&rect, depth);
         }
     }

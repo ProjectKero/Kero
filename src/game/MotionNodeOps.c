@@ -286,7 +286,7 @@ u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primiti
  * pooled float constants rather than a pre-multiplied `0.017453292f` - same
  * raw computation shape as the many SetActorSubStateAnglesAt0xNN.c siblings,
  * just without a pre-folded constant), clears the actor's own extra-data
- * +0x10 (u16) and +0x12 (u8) fields, and stores the radians result at +0x14.
+ * +0x10 and +0x12 fields, and stores the radians result at +0x14.
  */
 void SetYawSpinRate(Actor *actor, f32 degrees) {
     f32 radians = 3.1415927f * degrees / 180.0f;
@@ -476,7 +476,7 @@ BOOL FadeTargetDrawCallback(Actor *root, void *arg) {
     copy = &g_drawItemListCopy;
 
     if (copy->itemCount == 0) {
-        u8 alpha = (f32) copy->defaultChanColor.rgba.a * state->u.fade.remaining;
+        u8 alpha = copy->defaultChanColor.rgba.a * state->u.fade.remaining;
 
         copy->defaultChanColor.packed = (copy->defaultChanColor.rgba.r << 24) | ((copy->defaultChanColor.rgba.g & 0xFF) << 16)
             | (copy->defaultChanColor.rgba.b << 8) | alpha;

@@ -218,8 +218,8 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *arg0, s32 arg1) {
     s32 highlightedItem;
 
     Mtx44Identity(mtx.m);
-    mtx.m[3][0] = (f32) arg0->pos.x;
-    mtx.m[3][1] = (f32) arg0->pos.y;
+    mtx.m[3][0] = arg0->pos.x;
+    mtx.m[3][1] = arg0->pos.y;
     SetChannelMtx(0, mtx.m);
     BindTexture(arg1);
     ClearVtxDesc(0);
@@ -255,7 +255,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *arg0, s32 arg1) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         texts = g_helpPopupTexts5[GetLanguage()];
-        DrawTextGlyphs((f32) (g_helpPopupHelpTextXOffsets[GetLanguage()] + 0x64), 11.0f, 1.0f, 0x1E6173FF, texts[3], 0x12);
+        DrawTextGlyphs((g_helpPopupHelpTextXOffsets[GetLanguage()] + 0x64), 11.0f, 1.0f, 0x1E6173FF, texts[3], 0x12);
         textX = 0x4D;
         textY = 0x38;
         break;
@@ -291,7 +291,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawQuadOffsetXY(&g_helpPopupEntryKindRects[1], 1, 0x116, 0x2E);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs((f32) (g_helpPopupInfoTextXOffsets[GetLanguage()] + 0x80), 11.0f, 1.0f, 0x1E6173FF, g_helpPopupInfoTexts[GetLanguage()], 0x12);
+        DrawTextGlyphs((g_helpPopupInfoTextXOffsets[GetLanguage()] + 0x80), 11.0f, 1.0f, 0x1E6173FF, g_helpPopupInfoTexts[GetLanguage()], 0x12);
         textX = 0x1F;
         textY = 0x30;
         break;
@@ -305,7 +305,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *arg0, s32 arg1) {
 
     highlightedItem = -1;
     for (itemIndex = 0; itemIndex < arg0->itemCount; itemIndex++) {
-        DrawTextGlyphs((f32) textX, (f32) (textY + itemIndex * 0x18), 1.0f, (arg0->items[itemIndex].flags & PAD_TRIGGER_POPUP_ITEM_DISABLED) ? arg0->disabledColor : arg0->textColor, arg0->items[itemIndex].text, 0x12);
+        DrawTextGlyphs(textX, (textY + itemIndex * 0x18), 1.0f, (arg0->items[itemIndex].flags & PAD_TRIGGER_POPUP_ITEM_DISABLED) ? arg0->disabledColor : arg0->textColor, arg0->items[itemIndex].text, 0x12);
         if (arg0->items[itemIndex].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
             highlightedItem = itemIndex;
         }

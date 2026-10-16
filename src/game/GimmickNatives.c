@@ -326,7 +326,7 @@ void OpAppendTrailBufferEntry(KeroFiber *record, void *stack) {
     Actor *ptr = g_actorTable[argStack[-2] - 1];
 
     g_motionTrailBuffer.entryKinds[g_motionTrailBuffer.entryCount] = ptr->shapeIndex;
-    g_motionTrailBuffer.entryTimes[g_motionTrailBuffer.entryCount] = (1.0f / 30.0f) * (f32) argStack[-1];
+    g_motionTrailBuffer.entryTimes[g_motionTrailBuffer.entryCount] = (1.0f / 30.0f) * argStack[-1];
     g_motionTrailBuffer.entryCount++;
 }
 
@@ -367,7 +367,7 @@ void OpSetTrailBufferPairKindsAndMode(KeroFiber *record, void *stack) {
  */
 void OpAppendMotionTrailActor(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AppendMotionTrailActor(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
+    AppendMotionTrailActor(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * stack[-1]);
 }
 
 /**
@@ -391,7 +391,7 @@ void OpAppendMotionTrailHistoryEntries(KeroFiber *record, void *stack) {
         s32 prevIdx;
 
         g_motionTrailBuffer.ring[counter].color = color;
-        g_motionTrailBuffer.ring[counter].time = (1.0f / 30.0f) * (f32) argStack[-3];
+        g_motionTrailBuffer.ring[counter].time = (1.0f / 30.0f) * argStack[-3];
         prevIdx = (counter >= 1) ? counter - 1 : 0;
         g_motionTrailBuffer.ring[prevIdx].prevCounter = counter;
         g_motionTrailBuffer.ringCounter++;
@@ -401,7 +401,7 @@ void OpAppendMotionTrailHistoryEntries(KeroFiber *record, void *stack) {
         Actor *ptr = g_actorTable[argStack[-2] - 1];
 
         g_motionTrailBuffer.entryKinds2[g_motionTrailBuffer.entryCount2] = ptr->shapeIndex;
-        g_motionTrailBuffer.entryTimes2[g_motionTrailBuffer.entryCount2] = (1.0f / 30.0f) * (f32) argStack[-1];
+        g_motionTrailBuffer.entryTimes2[g_motionTrailBuffer.entryCount2] = (1.0f / 30.0f) * argStack[-1];
         g_motionTrailBuffer.entryCount2++;
     }
 }
@@ -882,7 +882,7 @@ void OpResetTimedEventPhaseLogs(KeroFiber *record, void *stack) {
  */
 void OpAppendTimedEventPhase3(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AppendTimedEventPhase3(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
+    AppendTimedEventPhase3(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * stack[-1]);
 }
 
 /**
@@ -897,7 +897,7 @@ void OpAppendTimedEventPhase3(KeroFiber *dest, void *stackRaw) {
  */
 void OpAppendTimedEventPhase0(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AppendTimedEventPhase0(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
+    AppendTimedEventPhase0(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * stack[-1]);
 }
 
 /**
@@ -912,7 +912,7 @@ void OpAppendTimedEventPhase0(KeroFiber *dest, void *stackRaw) {
  */
 void OpAppendTimedEventPhase1(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AppendTimedEventPhase1(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
+    AppendTimedEventPhase1(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * stack[-1]);
 }
 
 /**
@@ -927,7 +927,7 @@ void OpAppendTimedEventPhase1(KeroFiber *dest, void *stackRaw) {
  */
 void OpAppendTimedEventPhase2(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AppendTimedEventPhase2(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
+    AppendTimedEventPhase2(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * stack[-1]);
 }
 
 /**
@@ -1048,7 +1048,7 @@ void OpResetTimedEventLogSet(KeroFiber *record, void *stack) {
  */
 void OpAppendTimedEventLog0(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AppendTimedEventLog0(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
+    AppendTimedEventLog0(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * stack[-1]);
 }
 
 /**
@@ -1063,7 +1063,7 @@ void OpAppendTimedEventLog0(KeroFiber *dest, void *stackRaw) {
  */
 void OpAppendTimedEventLog1(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AppendTimedEventLog1(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
+    AppendTimedEventLog1(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * stack[-1]);
 }
 
 /**
@@ -1078,7 +1078,7 @@ void OpAppendTimedEventLog1(KeroFiber *dest, void *stackRaw) {
  */
 void OpAppendTimedEventLog2(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AppendTimedEventLog2(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
+    AppendTimedEventLog2(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * stack[-1]);
 }
 
 /**
@@ -1094,7 +1094,7 @@ void OpAppendTimedEventLog2(KeroFiber *dest, void *stackRaw) {
  */
 void OpAppendTimedEventLog3(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    AppendTimedEventLog3(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
+    AppendTimedEventLog3(g_actorTable[stack[-2] - 1], (1.0f / 30.0f) * stack[-1]);
 }
 
 /**
@@ -1546,7 +1546,7 @@ void OpAddBlackHoleIdleFramePair(KeroFiber *record, void *stack) {
 
     s32 *argStack = (s32 *) stack;
 
-    AddBlackHoleIdleFramePair(g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1], (1.0f / 30.0f) * (f32) argStack[-1]);
+    AddBlackHoleIdleFramePair(g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1], (1.0f / 30.0f) * argStack[-1]);
 }
 
 /**
@@ -1564,7 +1564,7 @@ void OpAppendPairedTimedEvent1(KeroFiber *record, void *stack) {
 
     s32 *argStack = (s32 *) stack;
 
-    AppendPairedTimedEvent1(g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1], (1.0f / 30.0f) * (f32) argStack[-1]);
+    AppendPairedTimedEvent1(g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1], (1.0f / 30.0f) * argStack[-1]);
 }
 
 /**
@@ -1796,7 +1796,7 @@ void OpSetActorPosFromExtraData(KeroFiber *dest, void *stackRaw) {
  */
 void OpGetMysterySpaceRadius(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) GetMysterySpaceRadius((Actor *) stack[-1]);
+    dest->result = GetMysterySpaceRadius((Actor *) stack[-1]);
 }
 
 /**
@@ -2106,7 +2106,7 @@ void OpStartSceneViewDuel(KeroFiber *record, void *stack) {
 void OpGetActorVecBXAsInt(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
-    dest->result = (s32) actor->extentMax.x;
+    dest->result = actor->extentMax.x;
 }
 
 /**
@@ -2411,7 +2411,7 @@ void OpSpawnQuadParticleTask(KeroFiber *record, void *stack) {
             task->alpha = tmpl->alpha;
             task->alphaSpread = tmpl->alphaSpread;
             task->alphaEnd = tmpl->alphaEnd;
-            task->vertexArray = (u16) tmpl->vertexArray;
+            task->vertexArray = tmpl->vertexArray;
             task->bounds = base;
 
             {
@@ -2517,7 +2517,7 @@ void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, void *stack) {
             task->alpha = tmpl->alpha;
             task->alphaSpread = tmpl->alphaSpread;
             task->alphaEnd = tmpl->alphaEnd;
-            task->vertexArray = (u16) tmpl->vertexArray;
+            task->vertexArray = tmpl->vertexArray;
             task->bounds = base;
 
             {
@@ -2810,7 +2810,7 @@ void OpInitEventBonusBubble(KeroFiber *record, void *stack) {
             ((BonusBubbleExtraData *) actor->extraData)->points = flags & 0x7FFF;
             ((BonusBubbleExtraData *) actor->extraData)->multiplier = 1;
         } else {
-            ((BonusBubbleExtraData *) actor->extraData)->points = (u16) flags;
+            ((BonusBubbleExtraData *) actor->extraData)->points = flags;
         }
     }
 }
@@ -4430,7 +4430,7 @@ void OpPreloadMusicTrack(KeroFiber *unused, void *ctx) {
 void OpSetPlayerPendingItem(KeroFiber *owner, void *stack) {
     s32 index = *(s32 *) ((u8 *) stack - 8);
     s32 value = *(s32 *) ((u8 *) stack - 4);
-    g_levelData->playerStates[index].pendingItem = (s8) value;
+    g_levelData->playerStates[index].pendingItem = value;
 }
 
 /**
@@ -4526,7 +4526,7 @@ void OpGivePlayerItem(KeroFiber *record, void *stack) {
                 if (GetItemPurchaseCount(state, itemId - 1) > 0x63 - count) {
                     state->itemCounts[itemId - 1] = 0x63 - count;
                 }
-                player->stockedItems[i] = (u8) itemId;
+                player->stockedItems[i] = itemId;
                 return;
             }
         }
@@ -4797,7 +4797,7 @@ void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
     s32 flag;
     u8 controllerType;
 
-    g_strokePlaySelected = (u8) ((s32 *) stack)[-1];
+    g_strokePlaySelected = ((s32 *) stack)[-1];
     g_levelTransitionParams.flags = 1;
     g_levelTransitionParams.playerCount = 2;
     memset(g_levelTransitionParams.players, 0, sizeof(g_levelTransitionParams.players));

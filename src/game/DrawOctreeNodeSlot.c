@@ -15,7 +15,7 @@
         for (_i = 0; _i < (fixed); _i++) {                      \
             *(u8 *) 0xCC008000 = (val);                          \
         }                                                      \
-        for (_i = 0; _i < (s32) (count); _i++) {                \
+        for (_i = 0; _i < (count); _i++) {                \
             *(u8 *) 0xCC008000 = (val);                          \
         }                                                      \
     } while (0)

@@ -26,7 +26,7 @@
  * helpers' shared phase scale; 1.0f (1.0f) is case 3's own
  * `1.0 - helper(...)` complement. */
 
-/* Still-unclaimed sibling helpers, real f32(f32) trig-shaped easing curves
+/* Still-unclaimed sibling helpers, real f32trig-shaped easing curves
  * living directly after SinCosPoly (0x801409B0/0x80140A30) - not
  * independently decompiled, out of scope for this landing. */
 #include "game/TrigPoly.h"

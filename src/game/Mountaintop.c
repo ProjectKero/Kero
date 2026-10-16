@@ -251,7 +251,7 @@ void TickMountaintop(Scene *scene, Actor *actor) {
 
             SplitFloatToFloat(&whole, next);
             if (whole > extra->timer) {
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 5, (s32) whole);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 5, whole);
             }
             extra->timer = next;
         }

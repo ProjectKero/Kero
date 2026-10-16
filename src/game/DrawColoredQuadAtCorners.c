@@ -25,10 +25,10 @@ void DrawColoredQuadAtCorners(TexturedRect *uvRect, s16 depth, u32 color, s32 x0
     blue = colorBytes[2];
     alpha = colorBytes[3];
 
-    r.x0 = (s16) x0;
-    r.x1 = (s16) x1;
-    r.y0 = (s16) y0;
-    r.y1 = (s16) y1;
+    r.x0 = x0;
+    r.x1 = x1;
+    r.y0 = y0;
+    r.y1 = y1;
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3s16(r.x0, r.y0, depth);

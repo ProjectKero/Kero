@@ -8,7 +8,7 @@
 #include "game/CardFileRecordScan.h"
 #include "game/CardWorkerThread.h"
 
-#define TRUNC(n, a) (((u32) (n)) & ~((a) - 1))
+#define TRUNC(n, a) (((n)) & ~((a) - 1))
 
 /**
  * @note Address: 0x800AF6EC

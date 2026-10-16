@@ -14,7 +14,7 @@
  * when `record` is past the last one.
  */
 s32 ReadSearchTableWord(LevelData *level, s32 record, s32 word) {
-    if (record < (s32) level->searchCount) {
+    if (record < level->searchCount) {
         return level->searchTable[word + record * level->searchStride + 1];
     }
     return -1;

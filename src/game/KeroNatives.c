@@ -146,7 +146,7 @@ extern u8 g_scriptCounter;
  */
 void OpSetUseEventTick(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    g_useEventTick = (u8) *(s32 *) (end - 4);
+    g_useEventTick = *(s32 *) (end - 4);
 }
 
 /* The script reads a float result as its bits; retail moves them through
@@ -290,7 +290,7 @@ void OpCheckSoundEngineKeyCache(KeroFiber *dest, void *stackRaw) {
 void OpRequestEndingTransition(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    g_endingVariant = (u8) argStack[-1];
+    g_endingVariant = argStack[-1];
     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
     g_nextGameStateIndex = GAME_STATE_ENDING;
 }
@@ -480,7 +480,7 @@ static inline void SetMappedButtonResult(KeroFiber *record, s32 buttons) {
  * (g_padStatus->trg).
  */
 void OpGetMappedPressedButtonValue(KeroFiber *record, void *stack) {
-    SetMappedButtonResult(record, (s32) g_padStatus->trg);
+    SetMappedButtonResult(record, g_padStatus->trg);
 }
 
 /**
@@ -492,7 +492,7 @@ void OpGetMappedPressedButtonValue(KeroFiber *record, void *stack) {
  * for each set bit i of g_padStatus->held, up to 12.
  */
 void OpGetMappedHeldButtonValue(KeroFiber *record, void *stack) {
-    SetMappedButtonResult(record, (s32) g_padStatus->held);
+    SetMappedButtonResult(record, g_padStatus->held);
 }
 
 /**
@@ -505,7 +505,7 @@ void OpGetMappedHeldButtonValue(KeroFiber *record, void *stack) {
  */
 void OpStartScript(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = StartKeroFiberAt(dest->vm, stack[-3], (void *) (s32) stack[-2], (void *) (s32) stack[-1]);
+    dest->result = StartKeroFiberAt(dest->vm, stack[-3], (void *) stack[-2], (void *) stack[-1]);
 }
 
 /**
@@ -779,9 +779,9 @@ void OpSetActorRenderSlot(KeroFiber *record, void *stack) {
     s32 base = argStack[-2];
 
     if (base != 0) {
-        u32 val = (u32) argStack[-1];
+        u32 val = argStack[-1];
 
-        ((PackedField1A *) ((u8 *) (void *) base + 0x1a))->high10 = (u16) val;
+        ((PackedField1A *) ((u8 *) (void *) base + 0x1a))->high10 = val;
 
         if (val <= 0x280) {
             SetActorInSlot(val, (Actor *) argStack[-2]);
@@ -1035,7 +1035,7 @@ void OpSetActorSubtype(KeroFiber *dest, void *stackRaw) {
 
     if (actor != NULL) {
         dest->result = actor->subtype;
-        actor->subtype = (u8) stack[-1];
+        actor->subtype = stack[-1];
     }
 }
 
@@ -1336,9 +1336,9 @@ void OpSetSnapMotionVertices(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     MotionNodeState *extraData = ((Actor *) stack[-4])->extraData;
 
-    extraData->u.snap.vertices[0] = (u16) stack[-3];
-    extraData->u.snap.vertices[1] = (u16) stack[-2];
-    extraData->u.snap.vertices[2] = (u16) stack[-1];
+    extraData->u.snap.vertices[0] = stack[-3];
+    extraData->u.snap.vertices[1] = stack[-2];
+    extraData->u.snap.vertices[2] = stack[-1];
 }
 
 /**
@@ -1789,13 +1789,13 @@ void OpInitBonusBubble(KeroFiber *record, void *stack) {
             if (argStack[-1] & 0x8000) {
                 BonusBubbleExtraData *p = actor->extraData;
 
-                p->points = (u16) (argStack[-1] & 0x7fff);
+                p->points = (argStack[-1] & 0x7fff);
                 p = actor->extraData;
                 p->multiplier = 1;
             } else {
                 BonusBubbleExtraData *p = actor->extraData;
 
-                p->points = (u16) argStack[-1];
+                p->points = argStack[-1];
             }
         }
     }
@@ -2408,7 +2408,7 @@ void OpFloatDiv(KeroFiber *dest, void *stackRaw) {
  * is where the int-to-float bias constant is pooled.
  */
 void OpIntToFloat(KeroFiber *ctx, void *stack) {
-    *(f32 *) &ctx->result = (f32) *(s32 *) ((u8 *) stack - 4);
+    *(f32 *) &ctx->result = *(s32 *) ((u8 *) stack - 4);
 }
 
 /**
@@ -2420,7 +2420,7 @@ void OpIntToFloat(KeroFiber *ctx, void *stack) {
  */
 void OpFloatToIntCast(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) *(f32 *) &stack[-1];
+    dest->result = *(f32 *) &stack[-1];
 }
 
 /**
@@ -2490,7 +2490,7 @@ void OpAllocTaskAndApplySpawnTemplateInline1(KeroFiber *record, void *stack) {
         task->colorEnd[1] = tmpl->colorEnd[1];
         task->colorEnd[2] = tmpl->colorEnd[2];
         task->colorEnd[3] = tmpl->colorEnd[3];
-        task->vertexArray = (s16) tmpl->vertexArray;
+        task->vertexArray = tmpl->vertexArray;
 
         task->bounds = (Actor *) owner;
     }
@@ -2548,9 +2548,9 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(KeroFiber *record, void *s
             UnpackColor4fK(task->colorEnd, &end.r, scale);
         }
 
-        task->vertexArray = (u16) tmpl->vertexArray;
+        task->vertexArray = tmpl->vertexArray;
         task->bounds = (Actor *) owner;
-        task->kind = (u16) listI[-1];
+        task->kind = listI[-1];
     }
 }
 
@@ -2979,7 +2979,7 @@ void OpSetLevelSubState4(KeroFiber *record, void *stack) {
  */
 void OpSetPhaseStep(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    g_levelData->phaseStep = (s8) *(s32 *) (end - 4);
+    g_levelData->phaseStep = *(s32 *) (end - 4);
 }
 
 /**
@@ -3021,7 +3021,7 @@ void OpSetFrogColor(KeroFiber *dest, void *stackRaw) {
             return;
         }
     }
-    player->nextColor = (u8) stack[-1];
+    player->nextColor = stack[-1];
 }
 
 /**
@@ -3137,7 +3137,7 @@ void OpAdvanceCourseSelectPhase(KeroFiber *record, void *stack) {
     if (newPhase != state->phase) {
         state->field0x150 = listI[-1];
         state->prevPhase = state->phase;
-        state->phase = (u8) newPhase;
+        state->phase = newPhase;
         state->phaseStep = 0;
     }
 }
@@ -3216,7 +3216,7 @@ void OpOrLevelTransitionFlags(KeroFiber *owner, void *stack) {
 void OpSetLevelTransitionOpponent(KeroFiber *record, void *stack) {
 
     g_levelTransitionParams.flags |= 0x4;
-    g_levelTransitionParams.players[1].id = (u8) ((s32 *) stack)[-1];
+    g_levelTransitionParams.players[1].id = ((s32 *) stack)[-1];
 }
 
 /**
@@ -3284,7 +3284,7 @@ void OpAppendLevelTransitionRank(KeroFiber *record, void *stack) {
         s32 count = g_levelTransitionParams.playerCount;
 
         if (count < 4) {
-            g_levelTransitionParams.playerCount = (u8) (count + 1);
+            g_levelTransitionParams.playerCount = (count + 1);
         } else {
             count = 3;
         }
@@ -3446,7 +3446,7 @@ void OpSetResultsPhase(KeroFiber *unused, void *ctx) {
  */
 void OpSetResultsPhaseStep(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    g_resultsScreenContext->phaseStep = (u8) *(s32 *) (end - 4);
+    g_resultsScreenContext->phaseStep = *(s32 *) (end - 4);
 }
 
 /**
@@ -3637,7 +3637,7 @@ void OpSetGimmickSeenBits(KeroFiber *record, void *stack) {
         s32 i = ((s32 *) stack)[-2];
         s32 val = slot->gimmickSeen[i] | ((s32 *) stack)[-1];
 
-        slot->gimmickSeen[i] = (u16) val;
+        slot->gimmickSeen[i] = val;
         record->result = (u16) val;
     } else {
         record->result = 0;
@@ -3721,7 +3721,7 @@ void OpSetShapePrimitiveTexture(KeroFiber *record, void *stack) {
             s32 texId = cur->textureId;
             void *base = g_renderState.texBindingCache;
             DrawItemList *slot = GetTextureCacheSlot(base, texId);
-            u16 val = (u16) (listI[-1] + root->firstTexIndex);
+            u16 val = (listI[-1] + root->firstTexIndex);
 
             slot->items->unk8 = val;
             return;
@@ -3741,8 +3741,8 @@ void OpSetShapePrimitiveTexture(KeroFiber *record, void *stack) {
  */
 void OpTrySpendResultsMoney(KeroFiber *record, void *stack) {
     s32 *listI = (s32 *) stack;
-    u32 total = (u32) g_currentSaveSlot->money + g_resultsScreenContext->moneyCounter;
-    u32 arg = (u32) listI[-1];
+    u32 total = g_currentSaveSlot->money + g_resultsScreenContext->moneyCounter;
+    u32 arg = listI[-1];
 
     if (total >= arg) {
         g_resultsScreenContext->moneyClamped = g_resultsScreenContext->moneyCounter - arg;
@@ -3815,7 +3815,7 @@ void OpSelectLevelTransitionCandidates(KeroFiber *record, void *stack) {
     order[3] = 3;
     for (i = 0; i < 4; i++) {
         for (j = i + 1; j < 4; j++) {
-            if ((u32) g_levelTransitionParams.players[order[i]].score < (u32) g_levelTransitionParams.players[order[j]].score) {
+            if (g_levelTransitionParams.players[order[i]].score < (u32) g_levelTransitionParams.players[order[j]].score) {
                 u8 tmp = order[i];
 
                 order[i] = order[j];
@@ -3851,7 +3851,7 @@ void OpSetShapePrimitiveFlags(KeroFiber *record, void *stack) {
     for (i = 0; i < n; i++) {
         if (i == ((s32 *) stack)[-2]) {
             s32 val = cur->flags | ((s32 *) stack)[-1];
-            cur->flags = (u16) val;
+            cur->flags = val;
             return;
         }
         cur = NextShapePrimitive(cur);
@@ -3884,7 +3884,7 @@ void OpSetModelPrimitiveFlags(KeroFiber *record, void *stack) {
         for (i = 0; i < n; i++) {
             if (i == ((s32 *) stack)[-2]) {
                 s32 val = cur->flags | ((s32 *) stack)[-1];
-                cur->flags = (u16) val;
+                cur->flags = val;
                 return;
             }
             cur = NextShapePrimitive(cur);
@@ -4080,7 +4080,7 @@ void OpQueryShot(KeroFiber *record, void *stack) {
                 sign = -1;
             }
         }
-        value = (f32) sign * ((180.0f * GetReflectionAngle(value)) / PI_F);
+        value = sign * ((180.0f * GetReflectionAngle(value)) / PI_F);
         record->result = *(s32 *) &value;
         return;
     }
@@ -4368,7 +4368,7 @@ void OpSetLandingViewHeight(KeroFiber *unused, void *endRaw) {
  * Returns g_gameStateIndex.
  */
 void SetResultToGameStateIndex(KeroFiber *dest, void *stack) {
-    dest->result = (s32) g_gameStateIndex;
+    dest->result = g_gameStateIndex;
 }
 
 /**
@@ -4379,7 +4379,7 @@ void SetResultToGameStateIndex(KeroFiber *dest, void *stack) {
  * Returns g_prevGameStateIndex.
  */
 void SetResultToPrevGameStateIndex(KeroFiber *dest, void *stack) {
-    dest->result = (s32) g_prevGameStateIndex;
+    dest->result = g_prevGameStateIndex;
 }
 
 /**

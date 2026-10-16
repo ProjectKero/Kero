@@ -38,7 +38,7 @@ s32 GetCardRecordCount(void) {
 s32 GetCardFreeSectorCount(void) {
     u32 divisor = g_cardWorkerState.sectorSize;
     if (divisor != 0) {
-        return (u32) g_cardWorkerState.freeBytes / divisor;
+        return g_cardWorkerState.freeBytes / divisor;
     }
     return 0;
 }

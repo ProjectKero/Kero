@@ -160,7 +160,7 @@ void InitFly(Actor *actor, s32 kind, s32 mirrored) {
             kind = 0;
         }
     }
-    extra->clock = (f32) (MTRandomSmall() & 3);
+    extra->clock = (MTRandomSmall() & 3);
     extra->kind = kind;
     extra->mirrored = mirrored;
     extra->state = 0;

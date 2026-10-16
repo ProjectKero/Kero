@@ -236,7 +236,7 @@ void TickMeteorCrater(Scene *scene, Actor *actor) {
                 MotionSweep *walkerMtx = walker->sweep;
                 Mtx44 rot;
 
-                RotYToMtx44(rot, 3.1415927f * (f32) extra->launchAngle / 180.0f);
+                RotYToMtx44(rot, 3.1415927f * extra->launchAngle / 180.0f);
                 RotatePoint(&walkerMtx->anchor, &g_unitAxes[2], rot);
                 ResetWalkerForLaunch(held, 0, extra->launchSpeed, -1.0471976f);
             }

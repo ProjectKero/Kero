@@ -87,13 +87,13 @@ s32 UpdateParticleEmitter(ParticleTask *task, f32 dt) {
     }
 
     task->liveCount = StepParticleTask(task, dt);
-    owed = (f32) task->emitRate * dt + task->emitAccum;
-    spawn = (s32) owed;
+    owed = task->emitRate * dt + task->emitAccum;
+    spawn = owed;
     if (task->bounds != NULL && !(task->flags & PARTICLE_TASK_FIXED_POS)) {
         task->pos = task->bounds->pos;
     }
     if (!(task->flags & PARTICLE_TASK_PAUSED)) {
-        task->emitAccum = owed - (f32) spawn;
+        task->emitAccum = owed - spawn;
         SubVec(&emitVel, &task->pos, &task->prevPos);
         ScaleVec(&emitVel, &emitVel, 1.0f / dt);
     } else {

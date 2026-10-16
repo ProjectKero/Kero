@@ -526,7 +526,7 @@ void TickSalamander(Scene *scene, Actor *actor) {
 
             SplitFloatToFloat(&whole, clock);
             if (whole > state->eventClock) {
-                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 6, (s32) whole);
+                StartKeroEvent(g_scene->vm, g_resolvedCourseHandle.hazardSoundSlot, (void *) 6, whole);
             }
             state->eventClock = clock;
         }
@@ -603,12 +603,12 @@ void AppendWaterSplashFrame(s32 splash, s32 frame, s32 duration, s32 color) {
     WaterSplashExtraData *extraData = ((Actor *) splash)->extraData;
 
     extraData->frames[extraData->count] = (Actor *) frame;
-    extraData->times[extraData->count] = (u8) duration;
+    extraData->times[extraData->count] = duration;
     ((s32 *) extraData->colors)[extraData->count] = color;
 
     if (extraData->count != 0) {
-        extraData->times[extraData->count] = (u8) (duration + extraData->times[extraData->count - 1]);
-        extraData->times[extraData->count + 1] = (u8) duration;
+        extraData->times[extraData->count] = (duration + extraData->times[extraData->count - 1]);
+        extraData->times[extraData->count + 1] = duration;
     }
 
     extraData->count += 1;
@@ -646,7 +646,7 @@ void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset) {
     ResetMotionPlayback(extra->sequence);
     scale = 0.033333335f;
     for (i = 0; i < extra->count; i++) {
-        AppendMotionFrame(extra->sequence, extra->frames[i]->shapeIndex, scale * (f32) extra->times[i + 1] - scale * (f32) extra->times[i],
+        AppendMotionFrame(extra->sequence, extra->frames[i]->shapeIndex, scale * extra->times[i + 1] - scale * extra->times[i],
                                 0);
     }
     SetMotionFramesRepeats(extra->sequence, 1);
@@ -667,7 +667,7 @@ void TickWaterSplash(Scene *scene, Actor *actor) {
     int i;
 
     extra->timer += scene->frameDt;
-    while (extra->timer >= 0.033333335f * (f32) extra->times[extra->index + 1]) {
+    while (extra->timer >= 0.033333335f * extra->times[extra->index + 1]) {
         if (++extra->index >= extra->count) {
             actor->flags |= ACTOR_FLAG_DISABLED | 0x40;
             return;
@@ -675,7 +675,7 @@ void TickWaterSplash(Scene *scene, Actor *actor) {
     }
     i = extra->index;
     {
-        f32 t = (extra->timer - 0.033333335f * (f32) extra->times[i]) / (0.033333335f * (f32) (extra->times[i + 1] - extra->times[i]));
+        f32 t = (extra->timer - 0.033333335f * extra->times[i]) / (0.033333335f * (extra->times[i + 1] - extra->times[i]));
 
         LerpColor(&extra->color, &extra->colors[i], &extra->colors[i + 1], t);
     }

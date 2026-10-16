@@ -373,7 +373,7 @@ Actor *SpawnUnused0FWithTextures(Actor *owner, s32 *handles) {
     extra->body.texture[0] = GetSceneTextureId(table[handles[0]]->shapeIndex);
     extra->body.texture[1] = GetSceneTextureId(table[handles[1]]->shapeIndex);
     extra->body.texture[2] = GetSceneTextureId(table[handles[2]]->shapeIndex);
-    extra->body.pick = (u8) (MTRandom() % 3);
+    extra->body.pick = (MTRandom() % 3);
     actor->shapeIndex = table[handles[0]]->shapeIndex;
     PlaySfxAtPositionB(0x163, &owner->pos, 70.0f);
     return actor;
@@ -445,7 +445,7 @@ void DrawUnused0FCurveStrip(Actor *node, void *item) {
         y = node->pos.y;
         stepV = body->gap / 64.0f;
         v = 0.0f;
-        color.a = (u8) (s32) (255.0f * body->fade);
+        color.a = (255.0f * body->fade);
         ClearVtxDesc(GX_VTXFMT0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);

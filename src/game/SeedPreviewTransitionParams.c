@@ -40,13 +40,13 @@ void SeedPreviewTransitionParams(s32 mode) {
         s32 i;
 
         g_levelTransitionParams.exitReason = 2;
-        g_levelTransitionParams.playerCount = (u8) mode;
-        g_levelTransitionParams.courseIndex = (u8) (MTRandom() % 21);
+        g_levelTransitionParams.playerCount = mode;
+        g_levelTransitionParams.courseIndex = (MTRandom() % 21);
 
         for (i = 0; i < mode; i++) {
-            g_levelTransitionParams.players[i].id = (u8) (MTRandom() % 11);
-            g_levelTransitionParams.players[i].unk1 = (u8) (MTRandom() & 3);
-            g_levelTransitionParams.players[i].score = (s32) (MTRandom() % 100000);
+            g_levelTransitionParams.players[i].id = (MTRandom() % 11);
+            g_levelTransitionParams.players[i].unk1 = (MTRandom() & 3);
+            g_levelTransitionParams.players[i].score = (MTRandom() % 100000);
         }
         break;
     }
@@ -54,7 +54,7 @@ void SeedPreviewTransitionParams(s32 mode) {
     case 6:
         g_levelTransitionParams.exitReason = (mode == 5) ? 4 : 5;
         g_levelTransitionParams.playerCount = 2;
-        g_levelTransitionParams.courseIndex = (u8) (MTRandom() % 21);
+        g_levelTransitionParams.courseIndex = (MTRandom() % 21);
         g_levelTransitionParams.players[0].holeResults[0] = 1;
         g_levelTransitionParams.players[1].holeResults[0] = -1;
         g_levelTransitionParams.players[0].holeResults[1] = 0;
@@ -63,8 +63,8 @@ void SeedPreviewTransitionParams(s32 mode) {
         g_levelTransitionParams.players[1].holeResults[2] = 1;
         g_levelTransitionParams.players[0].holeResults[3] = 1;
         g_levelTransitionParams.players[1].holeResults[3] = -1;
-        g_levelTransitionParams.players[0].id = (u8) (MTRandom() % 11);
-        g_levelTransitionParams.players[1].id = (u8) (MTRandom() % 11);
+        g_levelTransitionParams.players[0].id = (MTRandom() % 11);
+        g_levelTransitionParams.players[1].id = (MTRandom() % 11);
         break;
     default:
         break;

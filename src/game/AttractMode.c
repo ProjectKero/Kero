@@ -278,7 +278,7 @@ void SeedNewGameRandomOrder(void) {
     worldOffset = ((u32) seed % 5) * 8;
 
     time = OSGetTime();
-    discard = (s32) ((((u64) time >> 5) | ((u64) time << (64 - 5))) & 0x3F);
+    discard = (((time >> 5) | (time << (64 - 5))) & 0x3F);
     for (; discard != 0; discard--) {
         MTRandom();
     }
@@ -292,7 +292,7 @@ void SeedNewGameRandomOrder(void) {
             i--;
         } else {
             used[slot] = 1;
-            g_attractCourseOrder[i] = (u16) (worldOffset + slot);
+            g_attractCourseOrder[i] = (worldOffset + slot);
         }
     }
 }
@@ -475,7 +475,7 @@ void InitLevelStateAttractMode(void) {
     level->playMode = g_levelTransitionParams.exitReason;
 
     SetDvdReadMode(1);
-    LoadStateScene(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], TRUE, PickAttractModeKinds);
+    LoadStateScene(scene, &g_stateAssetTable[g_levelTransitionParams.courseIndex], TRUE, PickAttractModeKinds);
     InitCatalogDisplay(scene, &level->catalog, 0);
 
     level->startPos = g_resolvedCourseHandle.zones[level->startZone];
@@ -595,7 +595,7 @@ void InitLevelStateAttractMode(void) {
     g_screenFadeOverlay.flags |= 1;
     level->playerStates[0].score = 0;
 
-    switch ((s32) GetCoursePlanetIndex()) {
+    switch (GetCoursePlanetIndex()) {
     case 0:
         g_textClearColor = 0x1D8832FF;
         break;
@@ -813,7 +813,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
             if (newState >= 0 && newState != level->subState) {
                 level->prevSubState = level->subState;
-                level->subState = (u8) newState;
+                level->subState = newState;
                 level->phaseStep = 0;
                 level->phaseTime = 0.0f;
             }
@@ -1004,8 +1004,8 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             dx = 32.0f * g_attractShakeX;
             dy = 128.0f * g_attractShakeY;
             DrawQuadAtCorners(&g_attractShakeRect, 1,
-                (s32) (150.0f - dy), (s32) (370.0f - dx),
-                (s32) (150.0f + dy), (s32) (370.0f + dx));
+                (150.0f - dy), (370.0f - dx),
+                (150.0f + dy), (370.0f + dx));
         }
     }
 
@@ -1382,7 +1382,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     if (view->status == 3) {
         if (pad->prevSubstickX != 0 || pad->prevSubstickY != 0) {
             if (pad->prevSubstickY != 0) {
-                view->arcProgress += 2.0f * ((f32) pad->prevSubstickY * dt) / 74.0f;
+                view->arcProgress += 2.0f * (pad->prevSubstickY * dt) / 74.0f;
                 if (view->arcProgress > 1.0f) {
                     view->arcProgress = 1.0f;
                 }
@@ -1395,11 +1395,11 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     } else {
         /* Pan the camera along its up and right axes by the substick tilt. */
         if (pad->prevSubstickY != 0) {
-            ScaleAddVec(&view->camera.eye, &view->camera.up, (2.0f * (10.0f * ((f32) pad->prevSubstickY * dt))) / 74.0f,
+            ScaleAddVec(&view->camera.eye, &view->camera.up, (2.0f * (10.0f * (pad->prevSubstickY * dt))) / 74.0f,
                         &view->camera.eye);
         }
         if (pad->prevSubstickX != 0) {
-            ScaleAddVec(&view->camera.eye, &view->camera.right, (2.0f * (10.0f * ((f32) pad->prevSubstickX * dt))) / 74.0f,
+            ScaleAddVec(&view->camera.eye, &view->camera.right, (2.0f * (10.0f * (pad->prevSubstickX * dt))) / 74.0f,
                         &view->camera.eye);
         }
     }
@@ -1445,7 +1445,7 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         level->shot.field10 = level->playerStates[level->activePlayer].preset.params[1];
         StartShotMeterCharge(&level->shot, &level->sweep);
         level->cpuPowerTarget = (0.05f * MTRandomFloat()) + 0.93f;
-        level->phaseStep = (u8) (level->phaseStep + 1);
+        level->phaseStep = (level->phaseStep + 1);
     }
 
     if (pad == NULL) {
@@ -1824,9 +1824,9 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
         f32 stick[3];
         f32 mag;
 
-        stick[0] = (f32) pad->prevStickX / 74.0f;
+        stick[0] = pad->prevStickX / 74.0f;
         stick[1] = 0.0f;
-        stick[2] = (f32) pad->prevStickY / 74.0f;
+        stick[2] = pad->prevStickY / 74.0f;
         mag = ComputeDistance3D(stick);
 
         if (mag > 0.0f) {
@@ -2155,7 +2155,7 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
 
         (level->popup)->flags |= 5;
-        level->phaseStep = (u8) (level->phaseStep + 1);
+        level->phaseStep = (level->phaseStep + 1);
     }
 
     {

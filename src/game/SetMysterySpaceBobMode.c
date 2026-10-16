@@ -20,7 +20,7 @@
 void SetMysterySpaceBobMode(void *actor, s32 value) {
     MysterySpaceExtraData *extraData = ((Actor *) actor)->extraData;
 
-    extraData->mode = (u8) value;
+    extraData->mode = value;
     if (value != 1) {
         return;
     }

@@ -327,7 +327,7 @@ void InitSaveSlotSelectState(void) {
         StartCardWorkerThread(ctx->workerStack + sizeof(ctx->workerStack), sizeof(ctx->workerStack), 0x12);
         MakeCrc32Table(ctx->crcTable);
         ctx->newSaveFile = 1;
-        ctx->deleteMode = (u8) (g_gameStateIndex == GAME_STATE_SAVE_SLOT_DELETE);
+        ctx->deleteMode = (g_gameStateIndex == GAME_STATE_SAVE_SLOT_DELETE);
     }
 
     {
@@ -413,7 +413,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
     SaveSlotSelectState *item = g_saveSlotSelectState;
     f32 dt = 1.0f / 30.0f;
 
-    item->pulsePhase += (f32) elapsedFrames * dt;
+    item->pulsePhase += elapsedFrames * dt;
     if (item->pulsePhase > (12.0f * PI_F)) {
         item->pulsePhase -= (12.0f * PI_F);
     }
@@ -441,7 +441,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
         result = handlers[phase](item, g_padStatus, dt);
         if (result >= 0 && result != item->phase) {
             item->prevPhase = item->phase;
-            item->phase = (u8) result;
+            item->phase = result;
             item->subStep = 0;
             item->showHelpOverlay = 0;
         }
@@ -454,7 +454,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
             } else {
                 item->widget->flags |= 4;
             }
-            item->prevMessageKind = (u8) item->messageKind;
+            item->prevMessageKind = item->messageKind;
         }
 
         if (item->showHelpOverlay != 0) {
@@ -472,9 +472,9 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
             s32 roll = MTRandomSmall();
             s32 phaseRoll;
 
-            item->randTimerA = (u16) (roll % 240 + 0xB4);
+            item->randTimerA = (roll % 240 + 0xB4);
             phaseRoll = MTRandomSmall();
-            item->randPhaseA = (s8) (phaseRoll % 3);
+            item->randPhaseA = (phaseRoll % 3);
         } else {
             item->randTimerA -= 1;
         }
@@ -483,15 +483,15 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
             s32 roll = MTRandomSmall();
             s32 phaseRoll;
 
-            item->randTimerB = (u16) (roll % 240 + 0xB4);
+            item->randTimerB = (roll % 240 + 0xB4);
             phaseRoll = MTRandomSmall();
-            item->randPhaseB = (s8) (phaseRoll & 1);
+            item->randPhaseB = (phaseRoll & 1);
         } else {
             item->randTimerB -= 1;
         }
 
         UpdateActiveWidgetRecords(g_padStatus->trg, dt);
-        UpdateActivePadTriggerPopupRecords(dt, (s32) g_padStatus->trg);
+        UpdateActivePadTriggerPopupRecords(dt, g_padStatus->trg);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, dt);
@@ -852,7 +852,7 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
                 break;
             }
         }
-        if (i >= (s32) state->recordCount) {
+        if (i >= state->recordCount) {
             memset(&state->cardStat, 0, sizeof(CARDStat));
             strcpy(state->cardStat.fileName, "RibbitKing");
             state->cardStat.length = state->fileLength;
@@ -872,7 +872,7 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
             for (j = 0; j < 4; j++) {
                 if (g_saveDataBuffer.slots[j].kdMagic == 0x4B44) {
                     if (g_saveDataBuffer.usedSlotMask & (1 << j)) {
-                        state->savedSlotCount = (u8) (state->savedSlotCount + 1);
+                        state->savedSlotCount = (state->savedSlotCount + 1);
                     } else {
                         g_saveDataBuffer.slots[j].kdMagic = 0;
                     }
@@ -880,7 +880,7 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
             }
             state->newSaveFile = 0;
             if (GetCardFreeBlockCount() >= 1) {
-                if ((s32) GetCardFreeSectorCount() >= 2) {
+                if (GetCardFreeSectorCount() >= 2) {
                     state->messageKind = 0;
                     return 7;
                 }
@@ -896,7 +896,7 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
     case -10:
         state->newSaveFile = 1;
         if (GetCardFreeBlockCount() >= 2) {
-            if ((s32) GetCardFreeSectorCount() >= 4) {
+            if (GetCardFreeSectorCount() >= 4) {
                 state->messageKind = 0;
             } else {
                 state->messageKind = 7;
@@ -991,7 +991,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         } else if (result > 3) {
             result = 0;
         }
-        arg0->cursor = (u8) result;
+        arg0->cursor = result;
         PlayUISound(0x177);
     }
     probeResult = CARDProbeEx(0, &memSize, &sectorSize);
@@ -1015,7 +1015,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         cardState = 0;
         break;
     }
-    if ((cardState != 0) && ((s32) arg0->cardStatus != cardState)) {
+    if ((cardState != 0) && (arg0->cardStatus != cardState)) {
         return 0;
     }
     if (pad->held & 0x400) {
@@ -1136,7 +1136,7 @@ s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     if (state->subStep == 0) {
         ClearWidgetRecordText(state->widget);
         SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][9]);
-        state->widget->flags = (u16) (state->widget->flags & ~4);
+        state->widget->flags = (state->widget->flags & ~4);
         state->prevMessageKind = 0;
         state->messageKind = 0;
         state->flags &= ~7;
@@ -1197,7 +1197,7 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt
         SetWidgetRecordText(arg0->widget, g_saveMessageTexts[GetLanguage()][8]);
         widget3 = arg0->widget;
         widgetFlags = widget3->flags & ~4;
-        widget3->flags = (u16) widgetFlags;
+        widget3->flags = widgetFlags;
         arg0->prevMessageKind = 0;
         arg0->messageKind = 0;
         arg0->flags &= ~7;
@@ -1268,13 +1268,13 @@ s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) 
 
     result = -1;
     subStep2 = arg0->subStep;
-    switch ((s32) subStep2) {
+    switch (subStep2) {
     case 0:
         ClearWidgetRecordText(arg0->widget);
         SetWidgetRecordText(arg0->widget, g_saveMessageTexts[GetLanguage()][1]);
         widget2 = arg0->widget;
         widgetFlags = widget2->flags & ~4;
-        widget2->flags = (u16) widgetFlags;
+        widget2->flags = widgetFlags;
         arg0->prevMessageKind = 0;
         arg0->messageKind = 0;
         arg0->flags &= ~7;
@@ -1368,19 +1368,19 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
     s32 cardStatus;
 
     result = -1;
-    switch ((s32) state->subStep) {
+    switch (state->subStep) {
     case 0:
         for (i = 0; i < state->recordCount; i++) {
             if (strcmp(state->records[i].stat.fileName, "RibbitKing") == 0) {
                 break;
             }
         }
-        if (i >= (s32) state->recordCount) {
+        if (i >= state->recordCount) {
             return 0;
         }
         ClearWidgetRecordText(state->widget);
         SetWidgetRecordText(state->widget, g_saveMessageTexts[GetLanguage()][2]);
-        state->widget->flags = (u16) (state->widget->flags & ~4);
+        state->widget->flags = (state->widget->flags & ~4);
         state->prevMessageKind = 0;
         state->messageKind = 0;
         state->flags &= ~7;
@@ -1428,7 +1428,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
                 break;
             }
         }
-        if (i >= (s32) state->recordCount) {
+        if (i >= state->recordCount) {
             result = 0;
         } else {
             SubmitCardDeleteJob(0, state->records[i].fileNo);
@@ -1491,7 +1491,7 @@ s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
         SetWidgetRecordText(arg0->widget, g_saveMessageTexts[GetLanguage()][11]);
         widget = arg0->widget;
         widgetFlags = widget->flags & ~4;
-        widget->flags = (u16) widgetFlags;
+        widget->flags = widgetFlags;
         arg0->prevMessageKind = 0;
         arg0->messageKind = 0;
         arg0->flags &= ~0xE;
@@ -1894,7 +1894,7 @@ void InitSoundEngineState(void) {
  */
 void BindTextRenderState(void) {
     FontAtlasContext *ctx = g_activeFontAtlas;
-    s32 *slot = (s32 *) GetTextureCacheSlot(g_renderState.texBindingCache, (s32) ctx->textureId);
+    s32 *slot = (s32 *) GetTextureCacheSlot(g_renderState.texBindingCache, ctx->textureId);
 
     *slot = -1;
 
@@ -1902,7 +1902,7 @@ void BindTextRenderState(void) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGB, GX_RGB8, 0);
 
-    BindTexture((s32) ctx->textureId);
+    BindTexture(ctx->textureId);
 
     SetChannelParams(0, 9, 0, 1);
     SetChannelParams(2, 9, 0, 1);

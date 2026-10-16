@@ -87,11 +87,11 @@ static inline u32 ReloadMT(void) {
  */
 f32 Fmodf(f32 x, f32 y) {
     f32 q = x / y;
-    return y * (q - (f32) (s32) q);
+    return y * (q - (s32) q);
 }
 
 /* 99.67% - the only diff is the `4330...` int-to-float conversion-helper
- * magic constant MWCC auto-generates for `(f32)(s32)x` resolving to this
+ * magic constant MWCC auto-generates for `x` resolving to this
  * TU's own pooled label (@7) instead of retail's real global
  * (@170, .sdata2:0x802A0068). All 3 functions in this file share
  * the identical diff since they all do the same conversion.
@@ -105,7 +105,7 @@ f32 Fmodf(f32 x, f32 y) {
  * union-based `hi=0x43300000; lo=whole^0x80000000; result=u.d-bias`,
  * which DOES match retail's high-level approach - confirmed retail uses
  * the identical manual construction, not a plain cast, visible in its own
- * disasm) instead of relying on the plain `(f32)whole` cast's own
+ * disasm) instead of relying on the plain `whole` cast's own
  * implicit conversion. This got the STRUCTURE right (same instructions,
  * same operands) but regressed the match to 71-76% because MWCC's
  * fp_contract fusion of the double-subtract-then-narrow into a single
@@ -126,9 +126,9 @@ f32 Fmodf(f32 x, f32 y) {
  * residual as SplitFloatToInt above - see that function's own comment.
  */
 f32 SplitFloatToFloat(f32 *intPart, f32 x) {
-    s32 whole = (s32) x;
-    *intPart = (f32) whole;
-    return x - (f32) whole;
+    s32 whole = x;
+    *intPart = whole;
+    return x - whole;
 }
 
 /**
@@ -143,9 +143,9 @@ f32 SplitFloatToFloat(f32 *intPart, f32 x) {
  * `x`.
  */
 f32 SplitFloatToInt(s32 *intPart, f32 x) {
-    s32 whole = (s32) x;
+    s32 whole = x;
     *intPart = whole;
-    return x - (f32) whole;
+    return x - whole;
 }
 
 /**
@@ -224,14 +224,14 @@ f32 MTRandomFloat(void) {
     u32 y;
 
     if (--g_mtState.left < 0) {
-        return (f32) ReloadMT() * 2.3283064e-10f;
+        return ReloadMT() * 2.3283064e-10f;
     }
 
     y = *g_mtState.next++;
     y ^= (y >> 11);
     y ^= (y << 7) & 0x9D2C5680U;
     y ^= (y << 15) & 0xEFC60000U;
-    return (f32) (y ^ (y >> 18)) * 2.3283064e-10f;
+    return (y ^ (y >> 18)) * 2.3283064e-10f;
 }
 
 /**

@@ -33,8 +33,8 @@
 /* Texture coordinates of the digit atlas cell `c` columns along, in the
  * fixed-point units of FloatUvUvCorners (the cell is 4096 wide), written the
  * long way round as retail does. */
-#define DIGIT_CELL_U0(c) ((s16) ((s32) ((c) << 0x14) / 256))
-#define DIGIT_CELL_U1(c) ((s16) ((s32) ((((c) << 6) + 0x40) << 0xE) / 256))
+#define DIGIT_CELL_U0(c) ((((c) << 0x14) / 256))
+#define DIGIT_CELL_U1(c) ((((((c) << 6) + 0x40) << 0xE) / 256))
 #include "game/TextBanner.h"
 #include "game/Scene.h"
 #include "game/game.h"
@@ -1022,7 +1022,7 @@ u32 g_playerRingColors[8] = {
 
 /* Texture coordinate of texel column `px` of a 256-texel-wide atlas, in the
  * 14-bit fixed point of FloatUvUvCorners. */
-#define ATLAS_U(px) ((s16) ((s32) ((px) * 16384) / 256))
+#define ATLAS_U(px) ((((px) * 16384) / 256))
 
 /* One ring of DrawPlayerColorRings: `rect` (whose texture coordinates the
  * caller has set) grows with `phase` around (55, centreY) and fades out over
@@ -1031,7 +1031,7 @@ static inline void DrawColorRing(FloatUvRect *rect, u32 *packed, f32 phase, f32 
     if (phase < 0.75f) {
         ((u8 *) packed)[3] = 0xFF;
     } else {
-        ((u8 *) packed)[3] = (s32) (255.0f * (4.0f * (1.0f - phase)));
+        ((u8 *) packed)[3] = (255.0f * (4.0f * (1.0f - phase)));
     }
     rect->x0 = 55.0f - 48.0f * phase;
     rect->y0 = centreY - 48.0f * phase;
@@ -1078,8 +1078,8 @@ static inline void SetDigitUv(FloatUvUvCorners *uv, s32 d) {
 
         uv->v0 = 0x2924;
         uv->v1 = 0x3DB6;
-        uv->u0 = (s16) ((s32) (column << 0xE) / 256);
-        uv->u1 = (s16) ((s32) ((column + 0x40) << 0xE) / 256);
+        uv->u0 = ((column << 0xE) / 256);
+        uv->u1 = (((column + 0x40) << 0xE) / 256);
     }
 }
 
@@ -1152,7 +1152,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
     hx = 0.5f * (rect.x1 - rect.x0) * scale;
     cx = 0.5f * (rect.x0 + rect.x1);
     cy = 0.5f * (rect.y0 + rect.y1);
-    grey = (s32) (255.0f * scale);
+    grey = (255.0f * scale);
     rect.x0 = cx - hx;
     rect.x1 = cx + hx;
     rect.y0 = cy - hy;
@@ -1473,7 +1473,7 @@ void DrawChampionOverlay(LevelData *level) {
                 rect = g_hudRects[17];
                 ShiftRectU(&rect, ATLAS_U(number * 16));
                 DrawSlidingRect(&rect, 0, slide);
-                number = (s32) (10.0f * fraction);
+                number = (10.0f * fraction);
                 rect = g_hudRects[19];
                 ShiftRectU(&rect, ATLAS_U(number * 16));
                 DrawSlidingRect(&rect, 0, slide);
@@ -1510,7 +1510,7 @@ void DrawChampionOverlay(LevelData *level) {
             number %= 10;
         }
         DrawShiftedRect(&g_hudRects[9], ATLAS_U(number * 16));
-        number = (s32) (10.0f * fraction);
+        number = (10.0f * fraction);
         DrawShiftedRect(&g_hudRects[10], ATLAS_U(number * 16));
         DrawFloatUvRectQuad(&g_hudRects[15], 1.0f);
 
@@ -1770,7 +1770,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
     } else if (phase > 4.0f) {
         fade = 5.0f - phase;
     }
-    color = (u8) (s32) (255.0f * fade) | 0xFFFFFF00;
+    color = (u8) (255.0f * fade) | 0xFFFFFF00;
 
     BindTexture(ctx->textures[2].boundIndex);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
@@ -1883,7 +1883,7 @@ void DrawIndexedLevelBox(u32 a, s32 b) {
  * `GetLanguage()` call has no `clrlwi` before it - both narrower types
  * inserted spurious truncations. Called once per frame from
  * `UpdateLevelState` as `DrawFormattedLevelMessage(ctx[
- * 0x861B], (s8) ctx[0x861A])`. A no-op unless `b >= 0`. Formats a
+ * 0x861B], ctx[0x861A])`. A no-op unless `b >= 0`. Formats a
  * message string via `sprintf` using the current language's format
  * string (`g_levelMessageFormats[lang][0]`) and `g_playerNumberStrings[b]`, draws it,
  * then draws the current language's fixed line-1/line-2 text
@@ -1922,7 +1922,7 @@ void DrawFormattedLevelMessage(s32 a, s32 b) {
  * DrawFormattedLevelMessage, which pools its constants there, and inlines
  * it into DrawChampionOverlay; the linker strips the unused copy. */
 static void DrawChampionBlink(LevelData *level) {
-    s32 blink = (s32) (2.0f * g_scene->elapsedTime);
+    s32 blink = (2.0f * g_scene->elapsedTime);
 
     BindLevelTexture(level, 11);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
@@ -1950,7 +1950,7 @@ static void DrawChampionBlink(LevelData *level) {
 /**
  * @note Address: 0x8000D4C4
  * @note Size: 0x4C4
- * @note Match: 96.46% (fuzzy) 34 (objcmp) 34 (rawdiff)
+ * @note Match: 99.20% (fuzzy) 31 (objcmp) 31 (rawdiff)
  *
  * Draws three rings, a third of a cycle (`time` over three seconds) apart,
  * each growing and fading as DrawColorRing says, on the left of the screen at
@@ -1989,9 +1989,9 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
         a = (u8 *) &from;
         b = (u8 *) &to;
         out = (u8 *) &packed;
-        out[0] = (s32) ((1.0f - frac) * a[0] + frac * b[0]);
-        out[1] = (s32) ((1.0f - frac) * a[1] + frac * b[1]);
-        out[2] = (s32) ((1.0f - frac) * a[2] + frac * b[2]);
+        out[0] = ((1.0f - frac) * a[0] + frac * b[0]);
+        out[1] = ((1.0f - frac) * a[1] + frac * b[1]);
+        out[2] = ((1.0f - frac) * a[2] + frac * b[2]);
     }
     BindTexture(NO_TEXTURE);
     SetTexObjByIndex(0, GetTaskManagerSlotId(0));

@@ -77,20 +77,20 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
 
         switch (mode) {
         case 0:
-            entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeFrogRosterTable[i].name, 0x25, 0x36);
-            entry->textCellCount = (u8) LayoutGlyphCellsLfLines(entry->textCells, g_activeFrogRosterTable[i].bio, 0x25, 0x4b, 0x15);
+            entry->nameCellCount = LayoutGlyphCells(entry->nameCells, g_activeFrogRosterTable[i].name, 0x25, 0x36);
+            entry->textCellCount = LayoutGlyphCellsLfLines(entry->textCells, g_activeFrogRosterTable[i].bio, 0x25, 0x4b, 0x15);
             break;
         case 1:
-            entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeFrogRosterTable[i].name, 0x3e, 0x18a);
-            entry->textCellCount = (u8) LayoutGlyphCells(entry->textCells, g_activeFrogRosterTable[i].bio, 0x40, 0x19f);
+            entry->nameCellCount = LayoutGlyphCells(entry->nameCells, g_activeFrogRosterTable[i].name, 0x3e, 0x18a);
+            entry->textCellCount = LayoutGlyphCells(entry->textCells, g_activeFrogRosterTable[i].bio, 0x40, 0x19f);
             break;
         case 3:
-            entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeFrogRosterTable[i].name, -0x45, -0x11);
-            entry->textCellCount = (u8) LayoutGlyphCellsCrLines(entry->textCells, g_activeFrogRosterTable[i].bio, -0x45, 0xb, 0x18);
+            entry->nameCellCount = LayoutGlyphCells(entry->nameCells, g_activeFrogRosterTable[i].name, -0x45, -0x11);
+            entry->textCellCount = LayoutGlyphCellsCrLines(entry->textCells, g_activeFrogRosterTable[i].bio, -0x45, 0xb, 0x18);
             break;
         case 4:
             entry->nameCellCount = 0;
-            entry->textCellCount = (u8) LayoutGlyphCells(entry->textCells, g_activeFrogRosterTable[i].bio, 0x40, 0x17c);
+            entry->textCellCount = LayoutGlyphCells(entry->textCells, g_activeFrogRosterTable[i].bio, 0x40, 0x17c);
             break;
         default:
             entry->nameCellCount = 0;
@@ -117,24 +117,24 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
 
         switch (mode) {
         case 0:
-            entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeStockedItemTable[i].name, 0x25, 0x36);
-            entry->textCellCount = (u8) LayoutGlyphCellsLfLines(entry->textCells, g_activeStockedItemTable[i].desc, 0x25, 0x4b, 0x15);
+            entry->nameCellCount = LayoutGlyphCells(entry->nameCells, g_activeStockedItemTable[i].name, 0x25, 0x36);
+            entry->textCellCount = LayoutGlyphCellsLfLines(entry->textCells, g_activeStockedItemTable[i].desc, 0x25, 0x4b, 0x15);
             break;
         case 2:
-            entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeStockedItemTable[i].name, 0x36, 0x170);
-            entry->textCellCount = (u8) LayoutGlyphCellsLfLines(entry->textCells, g_activeStockedItemTable[i].desc, 0x36, 0x185, 0x15);
+            entry->nameCellCount = LayoutGlyphCells(entry->nameCells, g_activeStockedItemTable[i].name, 0x36, 0x170);
+            entry->textCellCount = LayoutGlyphCellsLfLines(entry->textCells, g_activeStockedItemTable[i].desc, 0x36, 0x185, 0x15);
             break;
         case 1:
-            entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeStockedItemTable[i].name, 0x3e, 0x18a);
-            entry->textCellCount = (u8) LayoutGlyphCells(entry->textCells, g_activeStockedItemTable[i].desc, 0x40, 0x19f);
+            entry->nameCellCount = LayoutGlyphCells(entry->nameCells, g_activeStockedItemTable[i].name, 0x3e, 0x18a);
+            entry->textCellCount = LayoutGlyphCells(entry->textCells, g_activeStockedItemTable[i].desc, 0x40, 0x19f);
             break;
         case 3:
-            entry->nameCellCount = (u8) LayoutGlyphCells(entry->nameCells, g_activeStockedItemTable[i].name, -0x45, -0x11);
-            entry->textCellCount = (u8) LayoutGlyphCellsCrLines(entry->textCells, g_activeStockedItemTable[i].desc, -0x45, 0xb, 0x18);
+            entry->nameCellCount = LayoutGlyphCells(entry->nameCells, g_activeStockedItemTable[i].name, -0x45, -0x11);
+            entry->textCellCount = LayoutGlyphCellsCrLines(entry->textCells, g_activeStockedItemTable[i].desc, -0x45, 0xb, 0x18);
             break;
         case 4:
             entry->nameCellCount = 0;
-            entry->textCellCount = (u8) LayoutGlyphCells(entry->textCells, g_activeStockedItemTable[i].desc, 0x40, 0x17c);
+            entry->textCellCount = LayoutGlyphCells(entry->textCells, g_activeStockedItemTable[i].desc, 0x40, 0x17c);
             break;
         default:
             entry->nameCellCount = 0;

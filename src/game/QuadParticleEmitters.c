@@ -140,9 +140,9 @@ s32 UpdateDelayedEmitter(void *arg0, f32 dt) {
     emitter->liveCount = spawn;
 
     spawn = emitter->count;
-    owed = (f32) emitter->emitRate * dt + emitter->emitAccum;
+    owed = emitter->emitRate * dt + emitter->emitAccum;
     if (!(emitter->flags & 4)) {
-        emitter->emitAccum = owed - (f32) spawn;
+        emitter->emitAccum = owed - spawn;
         SubVec(&emitVel, &emitter->pos, &emitter->prevPos);
         ScaleVec(&emitVel, &emitVel, 1.0f / dt);
     } else {
@@ -217,7 +217,7 @@ s32 SetParticleQuadBlendState(void *ctx) {
     } else {
         BindTexture(NO_TEXTURE);
 
-        if ((u32) (((ParticleTask *) ctx)->texture + 0x10000) == 0xFFFF) {
+        if ((((ParticleTask *) ctx)->texture + 0x10000) == 0xFFFF) {
             ResolveTaskManagerTexture(ctx, ((ParticleTask *) ctx)->textureName);
         }
 
@@ -535,13 +535,13 @@ s32 UpdateQuadParticleEmitter(void *arg0, f32 dt) {
     Vec emitVel;
 
     task->liveCount = StepQuadParticles(task, dt);
-    owed = (f32) task->emitRate * dt + task->emitAccum;
-    spawn = (s32) owed;
+    owed = task->emitRate * dt + task->emitAccum;
+    spawn = owed;
     if (task->bounds != NULL && !(task->flags & PARTICLE_TASK_FIXED_POS)) {
         task->pos = task->bounds->pos;
     }
     if (!(task->flags & PARTICLE_TASK_PAUSED)) {
-        task->emitAccum = owed - (f32) spawn;
+        task->emitAccum = owed - spawn;
         SubVec(&emitVel, &task->pos, &task->prevPos);
         ScaleVec(&emitVel, &emitVel, 1.0f / dt);
     } else {
@@ -768,13 +768,13 @@ s32 UpdateParticleBoxEmitter(void *arg0, f32 dt) {
     TaskParticle *p;
 
     task->liveCount = StepParticleTask(task, dt);
-    owed = (f32) task->emitRate * dt + task->emitAccum;
-    spawn = (s32) owed;
+    owed = task->emitRate * dt + task->emitAccum;
+    spawn = owed;
     if (task->bounds != NULL && !(task->flags & PARTICLE_TASK_FIXED_POS)) {
         task->pos = task->bounds->pos;
     }
     if (!(task->flags & PARTICLE_TASK_PAUSED)) {
-        task->emitAccum = owed - (f32) spawn;
+        task->emitAccum = owed - spawn;
     } else {
         task->emitAccum = owed;
         spawn = 0;

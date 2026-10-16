@@ -884,7 +884,7 @@ BOOL BuildOctreeCollisionNode(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 /**
  * @note Address: 0x800A8390
  * @note Size: 0xAD4
- * @note Match: 98.51% (fuzzy) 248 (objcmp) 248 (rawdiff)
+ * @note Match: 97.84% (fuzzy) 232 (objcmp) 232 (rawdiff)
  *
  * Tries to make `node` a render node over the given faces: its vertex pool
  * is the build vertices they use (in the root's vertexPool, remapped to
@@ -965,9 +965,9 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
                     u8 *face = PushIndexedElement(root->slotTriPool);
 
                     faceCount++;
-                    face[0] = (s8) root->vertexRemap[tri->vtxIndex[0]] - 1;
-                    face[1] = (u8) root->vertexRemap[tri->vtxIndex[1]] - 1;
-                    face[2] = (u8) root->vertexRemap[tri->vtxIndex[2]] - 1;
+                    face[0] = root->vertexRemap[tri->vtxIndex[0]] - 1;
+                    face[1] = root->vertexRemap[tri->vtxIndex[1]] - 1;
+                    face[2] = root->vertexRemap[tri->vtxIndex[2]] - 1;
                 }
             }
             node->slotTriCount[slot] = faceCount;
@@ -978,8 +978,8 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
                     u8 *face = PushIndexedElement(root->slotQuadPool);
 
                     faceCount++;
-                    face[0] = (u8) root->vertexRemap[quad->vtxIndex[0]] - 1;
-                    face[1] = (u8) root->vertexRemap[quad->vtxIndex[1]] - 1;
+                    face[0] = root->vertexRemap[quad->vtxIndex[0]] - 1;
+                    face[1] = root->vertexRemap[quad->vtxIndex[1]] - 1;
                     face[2] = (u8) root->vertexRemap[quad->vtxIndex[2]] - 1;
                     face[3] = (u8) root->vertexRemap[quad->vtxIndex[3]] - 1;
                 }

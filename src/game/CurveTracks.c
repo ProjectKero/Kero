@@ -62,10 +62,10 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
         } else {
             if (prev == next) {
                 t = 1.0f;
-            } else if ((u32) next->frame == (u32) prev->frame) {
+            } else if (next->frame == (u32) prev->frame) {
                 t = 1.0f;
             } else {
-                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
+                t = (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
             }
             from = prev;
             to = next;
@@ -105,10 +105,10 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
         } else {
             if (prev == next) {
                 t = 1.0f;
-            } else if ((u32) next->frame == (u32) prev->frame) {
+            } else if (next->frame == (u32) prev->frame) {
                 t = 1.0f;
             } else {
-                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
+                t = (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
             }
         }
         if (prev == NULL) {
@@ -146,10 +146,10 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
         } else {
             if (prev == next) {
                 t = 1.0f;
-            } else if ((u32) next->frame == (u32) prev->frame) {
+            } else if (next->frame == (u32) prev->frame) {
                 t = 1.0f;
             } else {
-                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
+                t = (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
             }
         }
         if (prev == NULL) {
@@ -211,10 +211,10 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
         } else {
             if (prev == next) {
                 t = 1.0f;
-            } else if ((u32) next->frame == (u32) prev->frame) {
+            } else if (next->frame == (u32) prev->frame) {
                 t = 1.0f;
             } else {
-                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
+                t = (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
             }
             fromKey = prev;
             toKey = next;
@@ -256,10 +256,10 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
         } else {
             if (prev == next) {
                 t = 1.0f;
-            } else if ((u32) next->frame == (u32) prev->frame) {
+            } else if (next->frame == (u32) prev->frame) {
                 t = 1.0f;
             } else {
-                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
+                t = (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
             }
         }
         if (prev == NULL) {
@@ -299,10 +299,10 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
         } else {
             if (prev == next) {
                 t = 1.0f;
-            } else if ((u32) next->frame == (u32) prev->frame) {
+            } else if (next->frame == (u32) prev->frame) {
                 t = 1.0f;
             } else {
-                t = (f32) (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
+                t = (u32) (frame - prev->frame) / (f32) (u32) (next->frame - prev->frame);
             }
         }
         if (prev == NULL) {
@@ -391,9 +391,9 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
     oneMinusContinuity = prevScale - key->continuity;
     if (prev != NULL && next != NULL) {
         f32 continuityAbs = fabsf(key->continuity);
-        f32 span = 0.5f * (f32) (next->frame - prev->frame);
-        f32 before = (f32) (key->frame - prev->frame) / span;
-        f32 after = (f32) (next->frame - key->frame) / span;
+        f32 span = 0.5f * (next->frame - prev->frame);
+        f32 before = (key->frame - prev->frame) / span;
+        f32 after = (next->frame - key->frame) / span;
 
         f32 beforeAdjust = -(continuityAbs * before - continuityAbs);
         f32 afterAdjust = -(continuityAbs * after - continuityAbs);

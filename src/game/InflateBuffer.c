@@ -36,14 +36,14 @@ s32 InflateBuffer(void *dst, s32 *sizeInOut, const void *src, s32 srcLen) {
     s32 stepResult;
 
     strm.next_in = (u8 *) src;
-    strm.avail_in = (u32) srcLen;
+    strm.avail_in = srcLen;
 
     if (strm.avail_in != srcLen) {
         return Z_BUF_ERROR;
     }
 
     strm.next_out = (u8 *) dst;
-    strm.avail_out = (u32) *sizeInOut;
+    strm.avail_out = *sizeInOut;
 
     if (strm.avail_out != *sizeInOut) {
         return Z_BUF_ERROR;

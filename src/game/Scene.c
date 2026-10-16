@@ -144,7 +144,7 @@ static void InitSceneView(SceneView *view);
  * = -1, +0xD/+0xE/+0xF = 0/0/1, +0x10/+0x11/+0x12 = 1/1/1, +0x40 = -1,
  * +0x44 = 0x30, +0x46 = 1, +0x47 = 0x85) plus a self-pointer at +0x48
  * and `count` itself at +0x54 - a per-slot descriptor/config block, not
- * a plain counted array. The `+8 == -1` (s16) field matches
+ * a plain counted array. The `+8 == -1` field matches
  * game/ResetActorMarkerQueue.c's own ResetActorMarkerQueue, which
  * resets that same object's +8 back to -1 and +0x50 to 0, and frees an
  * IndexedElementArray (GetIndexedElementPtr's struct family) held
@@ -412,8 +412,8 @@ static void InitSceneView(SceneView *view) {
     memset(view, 0, sizeof(*view));
 
     GetViewportRect(&rect);
-    SetSceneViewViewport(DEG_TO_RAD(50.0f), view, (s32) rect.width, (s32) rect.height, (s32) (rect.width / 2.0f),
-                         (s32) (rect.height / 2.0f));
+    SetSceneViewViewport(DEG_TO_RAD(50.0f), view, rect.width, rect.height, (rect.width / 2.0f),
+                         (rect.height / 2.0f));
     SetSceneViewDepthRange(0.01f, 1000.0f, view, 0, 0x00FFFFFF);
     ResetSceneViewCameraAxes(view);
     SetVecXYZ((f32 *) view, 0.0f, 0.0f, -5.0f);

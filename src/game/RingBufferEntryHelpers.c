@@ -60,7 +60,7 @@ void AppendSecondTimedPoint(s32 a, Vec *b, f32 c) {
 void SetMountaintopTier(s32 a, s32 b, f32 c, s32 d) {
     MountaintopExtraData *obj = ((Actor *) a)->extraData;
     g_mountaintopTierRadii[b] = c;
-    obj->tierValues[b] = (u8) (d + 1);
+    obj->tierValues[b] = (d + 1);
 }
 
 /**

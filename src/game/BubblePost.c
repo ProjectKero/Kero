@@ -39,7 +39,7 @@ void TickBubblePost(void *a, Actor *self) {
             StartKeroEvent(g_scene->vm, self->eventIndex, self, 0);
         }
 
-        g_bubblePosts.toggle = (u8) (g_bubblePosts.toggle + 1);
+        g_bubblePosts.toggle = (g_bubblePosts.toggle + 1);
         toggle = g_bubblePosts.toggle & 1;
         g_bubblePosts.toggle = toggle;
 

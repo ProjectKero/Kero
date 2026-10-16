@@ -20,7 +20,7 @@
    here, matching the established convention for this exact
    situation. Where a
    target already has a real, independently-decompiled signature elsewhere
-   in the project (e.g. UpdateFrontEndState(s32) in
+   in the project (e.g. UpdateFrontEndStatein
    game/FrontEnd.c), this file's own local placeholder
    declaration doesn't conflict with it - each .c file's declarations are
    scoped to itself, and only the address is taken here (stored through its
@@ -526,7 +526,7 @@ void RunBootSequence(void) {
     targetSeconds = 60.0f;
 
     while (!done) {
-        elapsedSeconds = (f32) (s32) (g_retraceCount - g_frameStartRetraceCount) / targetSeconds;
+        elapsedSeconds = (s32) (g_retraceCount - g_frameStartRetraceCount) / targetSeconds;
         g_frameStartRetraceCount = g_retraceCount;
 
         if (g_resetButtonPressed) {

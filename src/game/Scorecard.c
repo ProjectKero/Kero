@@ -260,10 +260,10 @@ void InitScorecardState(void) {
             g_levelTransitionParams.players[1].holeResults[slot->courseHole] = 1;
         }
 
-        ctx->holeIcons[0][0] = (u8) (g_levelTransitionParams.players[0].holeResults[0] + 1); ctx->holeIcons[1][0] = (u8) (g_levelTransitionParams.players[1].holeResults[0] + 1);
-        ctx->holeIcons[0][1] = (u8) (g_levelTransitionParams.players[0].holeResults[1] + 1); ctx->holeIcons[1][1] = (u8) (g_levelTransitionParams.players[1].holeResults[1] + 1);
-        ctx->holeIcons[0][2] = (u8) (g_levelTransitionParams.players[0].holeResults[2] + 1); ctx->holeIcons[1][2] = (u8) (g_levelTransitionParams.players[1].holeResults[2] + 1);
-        ctx->holeIcons[0][3] = (u8) (g_levelTransitionParams.players[0].holeResults[3] + 1); ctx->holeIcons[1][3] = (u8) (g_levelTransitionParams.players[1].holeResults[3] + 1);
+        ctx->holeIcons[0][0] = (g_levelTransitionParams.players[0].holeResults[0] + 1); ctx->holeIcons[1][0] = (g_levelTransitionParams.players[1].holeResults[0] + 1);
+        ctx->holeIcons[0][1] = (g_levelTransitionParams.players[0].holeResults[1] + 1); ctx->holeIcons[1][1] = (g_levelTransitionParams.players[1].holeResults[1] + 1);
+        ctx->holeIcons[0][2] = (g_levelTransitionParams.players[0].holeResults[2] + 1); ctx->holeIcons[1][2] = (g_levelTransitionParams.players[1].holeResults[2] + 1);
+        ctx->holeIcons[0][3] = (g_levelTransitionParams.players[0].holeResults[3] + 1); ctx->holeIcons[1][3] = (g_levelTransitionParams.players[1].holeResults[3] + 1);
     }
 
     ResetScene(scene);
@@ -302,7 +302,7 @@ void InitScorecardState(void) {
     SetSyncDvdRead();
     ctx->state = 1;
     ctx->delay = 0x14;
-    ctx->holeCount = (u8) (g_currentSaveSlot->courseHole + 1);
+    ctx->holeCount = (g_currentSaveSlot->courseHole + 1);
 
     if (ctx->viewMode != 0) {
         g_levelTransitionParams.players[0].score = g_levelTransitionParams.players[1].score = 0;
@@ -322,7 +322,7 @@ void InitScorecardState(void) {
         s32 rank = 0;
         s32 pos;
 
-        ctx->playerCount = (u8) playerCount;
+        ctx->playerCount = playerCount;
         ctx->digitTotal = 0;
 
         for (pos = 0; pos < playerCount; pos++) {
@@ -347,7 +347,7 @@ void InitScorecardState(void) {
             if (prevBest != bestVal) {
                 rank = pos;
             }
-            ctx->rank[pos] = (u8) rank;
+            ctx->rank[pos] = rank;
             prevBest = bestVal;
 
             if (bestVal > 99999) {
@@ -355,7 +355,7 @@ void InitScorecardState(void) {
             }
             digitCount = 0;
             while (bestVal != 0) {
-                ctx->digits[pos][digitCount] = (u8) (bestVal % 10);
+                ctx->digits[pos][digitCount] = (bestVal % 10);
                 bestVal /= 10;
                 digitCount += 1;
             }
@@ -363,8 +363,8 @@ void InitScorecardState(void) {
                 ctx->digits[pos][0] = 0;
                 digitCount++;
             }
-            ctx->digitCount[pos] = (u8) digitCount;
-            ctx->digitTotal = (u8) (ctx->digitTotal + digitCount);
+            ctx->digitCount[pos] = digitCount;
+            ctx->digitTotal = (ctx->digitTotal + digitCount);
         }
     }
 
@@ -519,7 +519,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
                     if (ctx->viewMode == 2) {
                         headY = 0x54;
                     }
-                    ctx->sprites[4].y.target = (f32) headY;
+                    ctx->sprites[4].y.target = headY;
                 } else {
                     switch (ctx->playerCount) {
                     case 4:
@@ -592,13 +592,13 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
                 row->size.rate = 0.2f;
                 switch (ctx->playerCount) {
                 case 4:
-                    row->y.current = row->y.target = (f32) (ctx->rowsShown * 0x54 + 0x85);
+                    row->y.current = row->y.target = (ctx->rowsShown * 0x54 + 0x85);
                     break;
                 case 3:
-                    row->y.current = row->y.target = (f32) (ctx->rowsShown * 0x58 + 0xAD);
+                    row->y.current = row->y.target = (ctx->rowsShown * 0x58 + 0xAD);
                     break;
                 default:
-                    row->y.current = row->y.target = (f32) (ctx->rowsShown * 0x58 + 0xD4);
+                    row->y.current = row->y.target = (ctx->rowsShown * 0x58 + 0xD4);
                     break;
                 }
                 PlayUISound(0x183);
@@ -649,7 +649,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
                 ctx->state = 0;
                 if (++g_currentSaveSlot->courseHole >= 4) {
                     if (g_levelTransitionParams.exitReason == 4) {
-                        if ((u32) g_levelTransitionParams.players[0].score != (u32) g_levelTransitionParams.players[1].score) {
+                        if (g_levelTransitionParams.players[0].score != (u32) g_levelTransitionParams.players[1].score) {
                             outcome = 1;
                         } else {
                             g_levelTransitionParams.exitReason = 5;
@@ -666,7 +666,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
                     } else if (reason == 7) {
                         outcome = 3;
                     } else if (reason == 5) {
-                        if ((u32) g_levelTransitionParams.players[0].score != (u32) g_levelTransitionParams.players[1].score) {
+                        if (g_levelTransitionParams.players[0].score != (u32) g_levelTransitionParams.players[1].score) {
                             outcome = 1;
                         }
                     } else if (reason == 4) {
@@ -744,10 +744,10 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);
-    DrawQuadAtCorners(&g_scorecardHeadToHeadPanelRect, 1, (s32) ctx->sprites[7].x.current,
-                      (s32) ((ctx->sprites[7].y.current + (-120.0f * ctx->sprites[7].size.current)) - 16.0f),
-                      (s32) (416.0f + ctx->sprites[7].x.current),
-                      (s32) ((ctx->sprites[7].y.current + (128.0f * ctx->sprites[7].size.current)) - 16.0f));
+    DrawQuadAtCorners(&g_scorecardHeadToHeadPanelRect, 1, ctx->sprites[7].x.current,
+                      ((ctx->sprites[7].y.current + (-120.0f * ctx->sprites[7].size.current)) - 16.0f),
+                      (416.0f + ctx->sprites[7].x.current),
+                      ((ctx->sprites[7].y.current + (128.0f * ctx->sprites[7].size.current)) - 16.0f));
 
     shape = g_scene->shapeTable->entries[g_actorTable[6]->shapeIndex].shape;
     EnableBlendingB();
@@ -755,39 +755,39 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     SetTexturedQuadState(1);
     holes = ctx->holeCount;
     if (ctx->viewMode == 2) {
-        DrawQuadAtCorners(&g_scorecardHeadToHeadRects[1], 1, (s32) (ctx->sprites[4].x.current - (164.0f * ctx->sprites[4].size.current)),
-                          (s32) ((ctx->sprites[4].y.current - (28.0f * ctx->sprites[4].size.current)) - 16.0f),
-                          (s32) (ctx->sprites[4].x.current + (164.0f * ctx->sprites[4].size.current)),
-                          (s32) ((ctx->sprites[4].y.current + (28.0f * ctx->sprites[4].size.current)) - 16.0f));
+        DrawQuadAtCorners(&g_scorecardHeadToHeadRects[1], 1, (ctx->sprites[4].x.current - (164.0f * ctx->sprites[4].size.current)),
+                          ((ctx->sprites[4].y.current - (28.0f * ctx->sprites[4].size.current)) - 16.0f),
+                          (ctx->sprites[4].x.current + (164.0f * ctx->sprites[4].size.current)),
+                          ((ctx->sprites[4].y.current + (28.0f * ctx->sprites[4].size.current)) - 16.0f));
     } else {
-        DrawQuadAtCorners(&g_scorecardHeadToHeadRects[0], 1, (s32) (ctx->sprites[4].x.current - (124.0f * ctx->sprites[4].size.current)),
-                          (s32) ((ctx->sprites[4].y.current - (32.0f * ctx->sprites[4].size.current)) - 16.0f),
-                          (s32) (ctx->sprites[4].x.current + (124.0f * ctx->sprites[4].size.current)),
-                          (s32) ((ctx->sprites[4].y.current + (32.0f * ctx->sprites[4].size.current)) - 16.0f));
+        DrawQuadAtCorners(&g_scorecardHeadToHeadRects[0], 1, (ctx->sprites[4].x.current - (124.0f * ctx->sprites[4].size.current)),
+                          ((ctx->sprites[4].y.current - (32.0f * ctx->sprites[4].size.current)) - 16.0f),
+                          (ctx->sprites[4].x.current + (124.0f * ctx->sprites[4].size.current)),
+                          ((ctx->sprites[4].y.current + (32.0f * ctx->sprites[4].size.current)) - 16.0f));
     }
-    DrawQuadAtCorners(&g_scorecardHeadToHeadRects[2], 1, (s32) (ctx->sprites[5].x.current - (40.0f * ctx->sprites[5].size.current)),
-                      (s32) ((ctx->sprites[5].y.current - (40.0f * ctx->sprites[5].size.current)) - 16.0f),
-                      (s32) (ctx->sprites[5].x.current + (40.0f * ctx->sprites[5].size.current)),
-                      (s32) ((ctx->sprites[5].y.current + (40.0f * ctx->sprites[5].size.current)) - 16.0f));
-    DrawQuadAtCorners(&g_scorecardHeadToHeadRects[2], 1, (s32) (ctx->sprites[6].x.current - (40.0f * ctx->sprites[6].size.current)),
-                      (s32) ((ctx->sprites[6].y.current - (40.0f * ctx->sprites[6].size.current)) - 16.0f),
-                      (s32) (ctx->sprites[6].x.current + (40.0f * ctx->sprites[6].size.current)),
-                      (s32) ((ctx->sprites[6].y.current + (40.0f * ctx->sprites[6].size.current)) - 16.0f));
-    DrawQuadAtCorners(&g_scorecardHeadToHeadRects[3], 1, (s32) ctx->sprites[7].x.current,
-                      (s32) ((ctx->sprites[7].y.current - (120.0f * ctx->sprites[7].size.current)) - 16.0f),
-                      (s32) (408.0f + ctx->sprites[7].x.current),
-                      (s32) ((ctx->sprites[7].y.current + (120.0f * ctx->sprites[7].size.current)) - 16.0f));
+    DrawQuadAtCorners(&g_scorecardHeadToHeadRects[2], 1, (ctx->sprites[5].x.current - (40.0f * ctx->sprites[5].size.current)),
+                      ((ctx->sprites[5].y.current - (40.0f * ctx->sprites[5].size.current)) - 16.0f),
+                      (ctx->sprites[5].x.current + (40.0f * ctx->sprites[5].size.current)),
+                      ((ctx->sprites[5].y.current + (40.0f * ctx->sprites[5].size.current)) - 16.0f));
+    DrawQuadAtCorners(&g_scorecardHeadToHeadRects[2], 1, (ctx->sprites[6].x.current - (40.0f * ctx->sprites[6].size.current)),
+                      ((ctx->sprites[6].y.current - (40.0f * ctx->sprites[6].size.current)) - 16.0f),
+                      (ctx->sprites[6].x.current + (40.0f * ctx->sprites[6].size.current)),
+                      ((ctx->sprites[6].y.current + (40.0f * ctx->sprites[6].size.current)) - 16.0f));
+    DrawQuadAtCorners(&g_scorecardHeadToHeadRects[3], 1, ctx->sprites[7].x.current,
+                      ((ctx->sprites[7].y.current - (120.0f * ctx->sprites[7].size.current)) - 16.0f),
+                      (408.0f + ctx->sprites[7].x.current),
+                      ((ctx->sprites[7].y.current + (120.0f * ctx->sprites[7].size.current)) - 16.0f));
 
     offset = 120.0f;
     for (i = 0; i < holes; i++) {
-        DrawQuadAtCorners(&g_scorecardHeadToHeadRects[4 + ctx->holeIcons[0][i]], 1, (s32) (ctx->sprites[7].x.current + offset),
-                          (s32) ((ctx->sprites[7].y.current + (-35.0f * ctx->sprites[7].size.current)) - 16.0f),
-                          (s32) (48.0f + (ctx->sprites[7].x.current + offset)),
-                          (s32) ((ctx->sprites[7].y.current + (13.0f * ctx->sprites[7].size.current)) - 16.0f));
-        DrawQuadAtCorners(&g_scorecardHeadToHeadRects[4 + ctx->holeIcons[1][i]], 1, (s32) (ctx->sprites[7].x.current + offset),
-                          (s32) ((ctx->sprites[7].y.current + (45.0f * ctx->sprites[7].size.current)) - 16.0f),
-                          (s32) (48.0f + (ctx->sprites[7].x.current + offset)),
-                          (s32) ((ctx->sprites[7].y.current + (93.0f * ctx->sprites[7].size.current)) - 16.0f));
+        DrawQuadAtCorners(&g_scorecardHeadToHeadRects[4 + ctx->holeIcons[0][i]], 1, (ctx->sprites[7].x.current + offset),
+                          ((ctx->sprites[7].y.current + (-35.0f * ctx->sprites[7].size.current)) - 16.0f),
+                          (48.0f + (ctx->sprites[7].x.current + offset)),
+                          ((ctx->sprites[7].y.current + (13.0f * ctx->sprites[7].size.current)) - 16.0f));
+        DrawQuadAtCorners(&g_scorecardHeadToHeadRects[4 + ctx->holeIcons[1][i]], 1, (ctx->sprites[7].x.current + offset),
+                          ((ctx->sprites[7].y.current + (45.0f * ctx->sprites[7].size.current)) - 16.0f),
+                          (48.0f + (ctx->sprites[7].x.current + offset)),
+                          ((ctx->sprites[7].y.current + (93.0f * ctx->sprites[7].size.current)) - 16.0f));
         offset += 70.0f;
     }
 
@@ -795,14 +795,14 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);
-    DrawQuadAtCorners(&g_scorecardPortraitRects[ctx->playerId[0]], 1, (s32) (19.0f + ctx->sprites[7].x.current),
-                      (s32) ((ctx->sprites[7].y.current + (-49.0f * ctx->sprites[7].size.current)) - 16.0f),
-                      (s32) (99.0f + ctx->sprites[7].x.current),
-                      (s32) ((ctx->sprites[7].y.current + (23.0f * ctx->sprites[7].size.current)) - 16.0f));
-    DrawQuadAtCorners(&g_scorecardPortraitRects[ctx->playerId[1]], 1, (s32) (19.0f + ctx->sprites[7].x.current),
-                      (s32) ((ctx->sprites[7].y.current + (31.0f * ctx->sprites[7].size.current)) - 16.0f),
-                      (s32) (99.0f + ctx->sprites[7].x.current),
-                      (s32) ((ctx->sprites[7].y.current + (103.0f * ctx->sprites[7].size.current)) - 16.0f));
+    DrawQuadAtCorners(&g_scorecardPortraitRects[ctx->playerId[0]], 1, (19.0f + ctx->sprites[7].x.current),
+                      ((ctx->sprites[7].y.current + (-49.0f * ctx->sprites[7].size.current)) - 16.0f),
+                      (99.0f + ctx->sprites[7].x.current),
+                      ((ctx->sprites[7].y.current + (23.0f * ctx->sprites[7].size.current)) - 16.0f));
+    DrawQuadAtCorners(&g_scorecardPortraitRects[ctx->playerId[1]], 1, (19.0f + ctx->sprites[7].x.current),
+                      ((ctx->sprites[7].y.current + (31.0f * ctx->sprites[7].size.current)) - 16.0f),
+                      (99.0f + ctx->sprites[7].x.current),
+                      ((ctx->sprites[7].y.current + (103.0f * ctx->sprites[7].size.current)) - 16.0f));
 }
 
 /**
@@ -843,10 +843,10 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
     SetTexturedQuadState(1);
     if (ctx->playerCount != 0) {
         for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
-            DrawQuadAtCorners(&g_scorecardRankingRowRect, 1, (s32) sprite->x.current,
-                              (s32) (sprite->y.current + (-40.0f * sprite->size.current)),
-                              (s32) (448.0f + sprite->x.current),
-                              (s32) (sprite->y.current + (56.0f * sprite->size.current)));
+            DrawQuadAtCorners(&g_scorecardRankingRowRect, 1, sprite->x.current,
+                              (sprite->y.current + (-40.0f * sprite->size.current)),
+                              (448.0f + sprite->x.current),
+                              (sprite->y.current + (56.0f * sprite->size.current)));
         }
     }
 
@@ -854,33 +854,33 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);
-    DrawQuadAtCorners(&g_scorecardRankingRects[1], 1, (s32) (ctx->sprites[4].x.current - (124.0f * ctx->sprites[4].size.current)),
-                      (s32) (ctx->sprites[4].y.current - (32.0f * ctx->sprites[4].size.current)),
-                      (s32) (ctx->sprites[4].x.current + (124.0f * ctx->sprites[4].size.current)),
-                      (s32) (ctx->sprites[4].y.current + (32.0f * ctx->sprites[4].size.current)));
-    DrawQuadAtCorners(&g_scorecardRankingRects[2], 1, (s32) (ctx->sprites[5].x.current - (40.0f * ctx->sprites[5].size.current)),
-                      (s32) (ctx->sprites[5].y.current - (40.0f * ctx->sprites[5].size.current)),
-                      (s32) (ctx->sprites[5].x.current + (40.0f * ctx->sprites[5].size.current)),
-                      (s32) (ctx->sprites[5].y.current + (40.0f * ctx->sprites[5].size.current)));
-    DrawQuadAtCorners(&g_scorecardRankingRects[2], 1, (s32) (ctx->sprites[6].x.current - (40.0f * ctx->sprites[6].size.current)),
-                      (s32) (ctx->sprites[6].y.current - (40.0f * ctx->sprites[6].size.current)),
-                      (s32) (ctx->sprites[6].x.current + (40.0f * ctx->sprites[6].size.current)),
-                      (s32) (ctx->sprites[6].y.current + (40.0f * ctx->sprites[6].size.current)));
+    DrawQuadAtCorners(&g_scorecardRankingRects[1], 1, (ctx->sprites[4].x.current - (124.0f * ctx->sprites[4].size.current)),
+                      (ctx->sprites[4].y.current - (32.0f * ctx->sprites[4].size.current)),
+                      (ctx->sprites[4].x.current + (124.0f * ctx->sprites[4].size.current)),
+                      (ctx->sprites[4].y.current + (32.0f * ctx->sprites[4].size.current)));
+    DrawQuadAtCorners(&g_scorecardRankingRects[2], 1, (ctx->sprites[5].x.current - (40.0f * ctx->sprites[5].size.current)),
+                      (ctx->sprites[5].y.current - (40.0f * ctx->sprites[5].size.current)),
+                      (ctx->sprites[5].x.current + (40.0f * ctx->sprites[5].size.current)),
+                      (ctx->sprites[5].y.current + (40.0f * ctx->sprites[5].size.current)));
+    DrawQuadAtCorners(&g_scorecardRankingRects[2], 1, (ctx->sprites[6].x.current - (40.0f * ctx->sprites[6].size.current)),
+                      (ctx->sprites[6].y.current - (40.0f * ctx->sprites[6].size.current)),
+                      (ctx->sprites[6].x.current + (40.0f * ctx->sprites[6].size.current)),
+                      (ctx->sprites[6].y.current + (40.0f * ctx->sprites[6].size.current)));
     for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
-        DrawQuadAtCorners(&g_scorecardRankingRects[3], 1, (s32) sprite->x.current,
-                          (s32) (sprite->y.current + (-40.0f * sprite->size.current)),
-                          (s32) (440.0f + sprite->x.current),
-                          (s32) (sprite->y.current + (40.0f * sprite->size.current)));
-        DrawQuadAtCorners(&g_scorecardRankingRects[4 + ctx->rank[i]], 1, (s32) (26.0f + sprite->x.current),
-                          (s32) (sprite->y.current + (-19.0f * sprite->size.current)),
-                          (s32) (40.0f + (26.0f + sprite->x.current)),
-                          (s32) (sprite->y.current + (29.0f * sprite->size.current)));
+        DrawQuadAtCorners(&g_scorecardRankingRects[3], 1, sprite->x.current,
+                          (sprite->y.current + (-40.0f * sprite->size.current)),
+                          (440.0f + sprite->x.current),
+                          (sprite->y.current + (40.0f * sprite->size.current)));
+        DrawQuadAtCorners(&g_scorecardRankingRects[4 + ctx->rank[i]], 1, (26.0f + sprite->x.current),
+                          (sprite->y.current + (-19.0f * sprite->size.current)),
+                          (40.0f + (26.0f + sprite->x.current)),
+                          (sprite->y.current + (29.0f * sprite->size.current)));
         for (j = 0; j < ctx->digitCount[i]; j++) {
             DrawQuadAtCorners(&g_scorecardRankingRects[8 + ctx->digits[i][j]], 1,
-                              (s32) ((269.0f + sprite->x.current) - (f32) (j * 0x26)),
-                              (s32) (sprite->y.current + (-22.0f * sprite->size.current)),
-                              (s32) (40.0f + ((269.0f + sprite->x.current) - (f32) (j * 0x26))),
-                              (s32) (sprite->y.current + (26.0f * sprite->size.current)));
+                              ((269.0f + sprite->x.current) - (j * 0x26)),
+                              (sprite->y.current + (-22.0f * sprite->size.current)),
+                              (40.0f + ((269.0f + sprite->x.current) - (j * 0x26))),
+                              (sprite->y.current + (26.0f * sprite->size.current)));
         }
     }
 
@@ -893,10 +893,10 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
 
         SetTexturedQuadState(1);
         for (k = 0, row = ctx->sprites; k < ctx->playerCount; k++, row++) {
-            DrawQuadAtCorners(&g_scorecardPortraitRects[ctx->playerId[k]], 1, (s32) (342.0f + row->x.current),
-                              (s32) (row->y.current + (-37.0f * row->size.current)),
-                              (s32) (422.0f + row->x.current),
-                              (s32) (row->y.current + (35.0f * row->size.current)));
+            DrawQuadAtCorners(&g_scorecardPortraitRects[ctx->playerId[k]], 1, (342.0f + row->x.current),
+                              (row->y.current + (-37.0f * row->size.current)),
+                              (422.0f + row->x.current),
+                              (row->y.current + (35.0f * row->size.current)));
         }
     }
 }
@@ -950,20 +950,20 @@ void UpdateScorecardState(s32 elapsedFrames) {
             DrawScorecardHeadToHead(ctx);
 
             if (ctx->viewMode == 2) {
-                if (ctx->holeCount < 4 && (u32) g_levelTransitionParams.players[0].score == (u32) g_levelTransitionParams.players[1].score) {
+                if (ctx->holeCount < 4 && g_levelTransitionParams.players[0].score == (u32) g_levelTransitionParams.players[1].score) {
                     SetTexturedBlendState();
                     SetColoredTexturedQuadState(1);
                     DrawColoredQuadAtCorners(&g_scorecardTieBannerRect, 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
                     SetFontAtlas(0);
-                    DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
+                    DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], -1);
                 }
             } else {
-                if (ctx->holeCount == 4 && (u32) g_levelTransitionParams.players[0].score == (u32) g_levelTransitionParams.players[1].score) {
+                if (ctx->holeCount == 4 && g_levelTransitionParams.players[0].score == (u32) g_levelTransitionParams.players[1].score) {
                     SetTexturedBlendState();
                     SetColoredTexturedQuadState(1);
                     DrawColoredQuadAtCorners(&g_scorecardTieBannerRect, 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
                     SetFontAtlas(0);
-                    DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
+                    DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], -1);
                 }
             }
         } else {

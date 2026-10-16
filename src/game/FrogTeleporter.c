@@ -237,7 +237,7 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
     angleExtra = RANDOM_SPREAD(state->angleSpread);
     ResetWalkerForLaunch(player, 0, state->launchSpeed + speedExtra, state->launchAngle + angleExtra);
     state->launched = 0;
-    switch ((s32) state->courseGroup) {
+    switch (state->courseGroup) {
     case 1:
         PlaySfxAtPositionB(0xFB, &self->pos, 20.0f);
         break;
@@ -372,7 +372,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
                 state->follower = marker;
                 state->mode = FROG_TELEPORTER_SPIRAL;
                 SwitchAnimChannel(player, 0x10);
-                switch ((s32) state->courseGroup) {
+                switch (state->courseGroup) {
                 case 1:
                     PlaySfxAtPositionB(0xFA, &actor->pos, 20.0f);
                     break;

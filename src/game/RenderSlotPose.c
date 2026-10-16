@@ -28,7 +28,7 @@
 
 /* Whether the current animation reaches its end this frame. */
 static inline BOOL AnimEndsThisFrame(RenderSlotExtraData *extra, f32 dt) {
-    return (u32) (extra->animTime + (s32) (1000.0f * (extra->animSpeed * dt))) > (u32) extra->animDuration;
+    return (extra->animTime + (s32) (1000.0f * (extra->animSpeed * dt))) > extra->animDuration;
 }
 
 /* The squared distance between `a` and `b` on the ground plane. */

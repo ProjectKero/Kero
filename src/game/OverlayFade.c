@@ -15,7 +15,7 @@ void FadeUpOverlay(OverlayFade *fade, f32 step) {
     if (fade->level > maxVal) {
         fade->level = maxVal;
     }
-    fade->alpha = (s8) (255.0f * fade->level);
+    fade->alpha = (255.0f * fade->level);
 }
 
 /**
@@ -32,5 +32,5 @@ void FadeDownOverlay(OverlayFade *fade, f32 step) {
     if (fade->level < minVal) {
         fade->level = minVal;
     }
-    fade->alpha = (s8) (255.0f * fade->level);
+    fade->alpha = (255.0f * fade->level);
 }

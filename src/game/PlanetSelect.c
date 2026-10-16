@@ -223,7 +223,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
     s32 newPhase;
     f32 dt = 1.0f / 30.0f;
 
-    state->highlightPulsePhase += (f32) elapsedFrames * dt;
+    state->highlightPulsePhase += elapsedFrames * dt;
     if (state->highlightPulsePhase > (12.0f * PI_F)) {
         state->highlightPulsePhase -= (12.0f * PI_F);
     }
@@ -259,7 +259,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
         newPhase = g_planetSelectPhaseHandlers[state->phase](state, input, heldOr, dt);
         if (newPhase >= 0 && newPhase != state->phase) {
             state->prevPhase = state->phase;
-            state->phase = (u8) newPhase;
+            state->phase = newPhase;
             state->unk2 = 0;
             state->unk154 = 0;
         }
@@ -290,7 +290,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
 
     DrawPlanetSelectPrompt(state);
 
-    BindTexture((s32) state->texCacheEntry178.boundIndex);
+    BindTexture(state->texCacheEntry178.boundIndex);
     ClearVtxDesc(0);
     SetVtxAttr(0, 9, 1, 1, 3, 0);
     SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
@@ -721,7 +721,7 @@ static void DrawPlanetSelectPrompt(PlanetSelectState *state) {
     f32 blend = (0.5f * SinPoly(8.0f * state->highlightPulsePhase)) + 0.5f;
     u32 tint;
 
-    BindTexture((s32) state->texCacheEntry16C.boundIndex);
+    BindTexture(state->texCacheEntry16C.boundIndex);
     ClearVtxDesc(0);
     SetVtxAttr(0, 9, 1, 1, 3, 0);
     SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
@@ -731,12 +731,12 @@ static void DrawPlanetSelectPrompt(PlanetSelectState *state) {
     SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 0);
     FlushChannelState();
 
-    tint = ((u32) (s32) (255.0f * blend) & 0xFF) | 0xFFFFFF00;
+    tint = ((s32) (255.0f * blend) & 0xFF) | 0xFFFFFF00;
     if (!(g_levelTransitionParams.flags & 1)) {
-        DrawColoredQuad(&g_planetSelectRects[0], 1, (u32) -1);
+        DrawColoredQuad(&g_planetSelectRects[0], 1, -1);
         DrawColoredQuad(&g_planetSelectRects[3], 1, tint);
     } else {
-        DrawColoredQuad(&g_planetSelectRects[1], 1, (u32) -1);
+        DrawColoredQuad(&g_planetSelectRects[1], 1, -1);
         DrawColoredQuad(&g_planetSelectRects[2], 1, tint);
     }
 }

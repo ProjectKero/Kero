@@ -697,7 +697,7 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
 
     entry->firstPrimitive.flags = 5;
     entry->firstPrimitive.unk2C = 1;
-    entry->firstPrimitive.textureId = (u16) texId;
+    entry->firstPrimitive.textureId = texId;
     entry->firstPrimitive.vertexCount = 0x21;
     entry->firstPrimitive.triangleCount = 0x20;
     entry->firstPrimitive.unk1E = 0x7a;
@@ -727,13 +727,13 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     vtx = &entry->firstPrimitive.vertices[1];
 
     for (ring = 0; ring < 4; ring++) {
-        f32 ringFactor = 0.25f * (f32) (ring + 1);
+        f32 ringFactor = 0.25f * (ring + 1);
         f32 radius = ringFactor * scale;
 
         for (i = 0; i < 8; i++) {
             f32 s, c;
 
-            SinCosPoly(&s, &c, (f32) i * 0.7853982f);
+            SinCosPoly(&s, &c, i * 0.7853982f);
 
             vtx->pos.x = c * radius;
             vtx->pos.y = 0.0f;
@@ -742,15 +742,15 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
             vtx->normal.y = 0x4000;
             vtx->normal.z = 0;
             vtx->normalW = 0;
-            vtx->u = (s16) (1024.0f * ((c * ringFactor) + 1.0f) / 2.0f);
-            vtx->v = (s16) (1024.0f * ((s * ringFactor) + 1.0f) / 2.0f);
+            vtx->u = (1024.0f * ((c * ringFactor) + 1.0f) / 2.0f);
+            vtx->v = (1024.0f * ((s * ringFactor) + 1.0f) / 2.0f);
             vtx++;
         }
     }
 
     for (i = 0; i < 8; i++) {
         fan->unk4 = 0;
-        fan->unk2 = (u16) (i + 1);
+        fan->unk2 = (i + 1);
         fan->unk0 = (i != 7) ? (i + 2) : 1;
         fan++;
     }
@@ -766,15 +766,15 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
 
             for (i = 0; i < 8; i++) {
                 if (i == 7) {
-                    quad->unk0 = (u16) first;
-                    quad->unk2 = (u16) next;
-                    quad->unk4 = (u16) (i + 1 + hi);
-                    quad->unk6 = (u16) (i + 1 + lo);
+                    quad->unk0 = first;
+                    quad->unk2 = next;
+                    quad->unk4 = (i + 1 + hi);
+                    quad->unk6 = (i + 1 + lo);
                 } else {
-                    quad->unk0 = (u16) (i + 2 + lo);
-                    quad->unk2 = (u16) (i + 2 + hi);
-                    quad->unk4 = (u16) (i + 1 + hi);
-                    quad->unk6 = (u16) (i + 1 + lo);
+                    quad->unk0 = (i + 2 + lo);
+                    quad->unk2 = (i + 2 + hi);
+                    quad->unk4 = (i + 1 + hi);
+                    quad->unk6 = (i + 1 + lo);
                 }
                 quad++;
             }

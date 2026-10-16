@@ -114,7 +114,7 @@ void SetNumberPopupMode(s32 a, s32 b, f32 c, f32 d) {
     Actor *ctx = (Actor *) a;
     FadeSequenceExtraData *extraData = ctx->extraData;
 
-    extraData->kind = (u8) b;
+    extraData->kind = b;
     extraData->timer = c;
     extraData->unk08 = d;
     extraData->state = 0;
@@ -203,7 +203,7 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
     if (signFlags & 3) {
         total++;
     }
-    cursor = 0.5f * (f32) (total - 2) * glyphWidth;
+    cursor = 0.5f * (total - 2) * glyphWidth;
     /* Negative and other numbers pick their digit glyphs separately; both
      * start at glyph 0 in this build, but retail still selects. */
     glyphBase = (signFlags & 1) ? 0 : 0;
@@ -219,7 +219,7 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
         cursor = PlaceNumberPopupGlyph(actor, popup, entry++, sizeKind, --total, glyphBase, cursor);
         digits--;
     }
-    cursor -= (f32) digits;
+    cursor -= digits;
     total -= digits;
     if (signFlags & 1) {
         PlaceNumberPopupGlyph(actor, popup, entry, sizeKind, --total, 11, cursor);
@@ -325,7 +325,7 @@ s32 TickNumberPopup(Scene *scene, Actor *actor) {
     FadeSequenceExtraData *sub = actor->extraData;
     f32 delta = scene->frameDt;
 
-    switch ((s8) sub->kind) {
+    switch (sub->kind) {
     case 1:
         TickNumberPopupPulse(scene, actor, sub, delta);
         break;
@@ -413,7 +413,7 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     color = colors[0];
     quadIn = in[0];
     quadOut = out[0];
-    GXBegin(GX_QUADS, GX_VTXFMT0, (u16) (count * 4));
+    GXBegin(GX_QUADS, GX_VTXFMT0, (count * 4));
     entry = popup->entries;
     for (i = 0; i < count; i++, entry++, quadIn += 12, quadOut += 12, color += 4) {
         TexturedRect *glyph = &g_numberPopupGlyphs[entry->glyph];
@@ -435,23 +435,23 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
         AddVec((Vec *) &quadIn[3], (Vec *) &quadIn[3], &node->pos);
         AddVec((Vec *) &quadIn[6], (Vec *) &quadIn[6], &node->pos);
         AddVec((Vec *) &quadIn[9], (Vec *) &quadIn[9], &node->pos);
-        color[0] = (s32) scaled.v[0];
-        color[1] = (s32) scaled.v[1];
-        color[2] = (s32) scaled.v[2];
-        color[3] = (s32) scaled.v[3];
+        color[0] = scaled.v[0];
+        color[1] = scaled.v[1];
+        color[2] = scaled.v[2];
+        color[3] = scaled.v[3];
         TransformPoints(mtx.m, quadOut, quadIn, 4);
         GXPosition3f32(quadOut[0], quadOut[1], quadOut[2]);
         GXColor4u8(color[0], color[1], color[2], color[3]);
-        GXTexCoord2f32(6.1035156e-05f * (f32) glyph->u0, 6.1035156e-05f * (f32) glyph->v0);
+        GXTexCoord2f32(6.1035156e-05f * glyph->u0, 6.1035156e-05f * glyph->v0);
         GXPosition3f32(quadOut[3], quadOut[4], quadOut[5]);
         GXColor4u8(color[0], color[1], color[2], color[3]);
-        GXTexCoord2f32(6.1035156e-05f * (f32) glyph->u1, 6.1035156e-05f * (f32) glyph->v0);
+        GXTexCoord2f32(6.1035156e-05f * glyph->u1, 6.1035156e-05f * glyph->v0);
         GXPosition3f32(quadOut[6], quadOut[7], quadOut[8]);
         GXColor4u8(color[0], color[1], color[2], color[3]);
-        GXTexCoord2f32(6.1035156e-05f * (f32) glyph->u1, 6.1035156e-05f * (f32) glyph->v1);
+        GXTexCoord2f32(6.1035156e-05f * glyph->u1, 6.1035156e-05f * glyph->v1);
         GXPosition3f32(quadOut[9], quadOut[10], quadOut[11]);
         GXColor4u8(color[0], color[1], color[2], color[3]);
-        GXTexCoord2f32(6.1035156e-05f * (f32) glyph->u0, 6.1035156e-05f * (f32) glyph->v1);
+        GXTexCoord2f32(6.1035156e-05f * glyph->u0, 6.1035156e-05f * glyph->v1);
     }
     SetDrawItemList(NULL);
     if (fog != 0) {

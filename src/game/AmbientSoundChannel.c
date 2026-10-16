@@ -57,7 +57,7 @@ void LoadSongBank(void) {
  * built against the old placeholder signature still link.
  */
 void SetAmbientSoundChannel(s32 unused, s32 channelPlusOne) {
-    g_ambientSoundChannelState[0].requestedChannelPlus1 = (s8) channelPlusOne;
+    g_ambientSoundChannelState[0].requestedChannelPlus1 = channelPlusOne;
 }
 
 /**

@@ -84,8 +84,8 @@ Actor *InitLaunchPad(Actor *actor, f32 value, s32 yaw, s32 pitch) {
     extra->pitch = pitch;
     storedPitch = extra->pitch;
     storedYaw = extra->yaw;
-    RotXToMtx44(pitchMtx, 3.1415927f * (f32) -storedPitch / 180.0f);
-    RotYToMtx44(yawMtx, 3.1415927f * (f32) storedYaw / 180.0f);
+    RotXToMtx44(pitchMtx, 3.1415927f * -storedPitch / 180.0f);
+    RotYToMtx44(yawMtx, 3.1415927f * storedYaw / 180.0f);
     ConcatMtx44(combined, pitchMtx, yawMtx);
     RotatePoint(&extra->aim, &g_unitAxes[2], combined);
     return actor;
@@ -198,8 +198,8 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
                     SeekAnimChannel(player, 4, 0x2D4);
                     pitchDeg = ctx->pitch;
                     yawDeg = ctx->yaw;
-                    RotXToMtx44(pitch.m, 3.1415927f * (f32) -pitchDeg / 180.0f);
-                    RotYToMtx44(yaw.m, 3.1415927f * (f32) yawDeg / 180.0f);
+                    RotXToMtx44(pitch.m, 3.1415927f * -pitchDeg / 180.0f);
+                    RotYToMtx44(yaw.m, 3.1415927f * yawDeg / 180.0f);
                     ConcatMtx44(turn.m, pitch.m, yaw.m);
                     RotatePoint(&ctx->aim, &g_unitAxes[2], turn.m);
                     BuildSideBasisFromDirection((DirectionBasis *) &player->rot[0], &ctx->aim);
@@ -277,8 +277,8 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
             }
             scale = scale * (frac / 2.0f) + 0.5f * scale;
             yawDeg = ctx->yaw;
-            RotXToMtx44(pitch.m, 3.1415927f * (f32) (s32) ((f32) -ctx->pitch * frac) / 180.0f);
-            RotYToMtx44(yaw.m, 3.1415927f * (f32) yawDeg / 180.0f);
+            RotXToMtx44(pitch.m, 3.1415927f * (s32) (-ctx->pitch * frac) / 180.0f);
+            RotYToMtx44(yaw.m, 3.1415927f * yawDeg / 180.0f);
             ConcatMtx44(turn.m, pitch.m, yaw.m);
             RotatePoint(&ctx->aim, &g_unitAxes[2], turn.m);
             BuildSideBasisFromDirection((DirectionBasis *) &held->rot[0], &ctx->aim);
@@ -294,7 +294,7 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
             length = factor * ComputeDistance3D(&fire.x);
             NormalizeVec3(&fire);
             StartWalkerLaunch(held, &fire, 1.5f * length, -(factor * dot));
-            ((RenderSlotExtraData *) held->extraData)->sweep->angle = 3.1415927f * (f32) -ctx->pitch / 180.0f;
+            ((RenderSlotExtraData *) held->extraData)->sweep->angle = 3.1415927f * -ctx->pitch / 180.0f;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 7);
             }
@@ -347,7 +347,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
     case 1:
         if (!(actor->flags & ACTOR_FLAG_HAS_EVENT) || (ctx->event->waitFlags & 0x80)) {
             ctx->timer += scene->frameDt;
-            if (ctx->timer >= 0.1f * (f32) ctx->partIndex && (f32) ctx->partIndex < ctx->timer / 0.1f) {
+            if (ctx->timer >= 0.1f * ctx->partIndex && ctx->partIndex < ctx->timer / 0.1f) {
                 if (ctx->partIndex == 0) {
                     PlaySfxAtPositionB(0x115, &ctx->parts[ctx->partIndex]->pos, 30.0f);
                 }

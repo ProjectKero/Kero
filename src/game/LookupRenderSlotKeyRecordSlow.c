@@ -18,7 +18,7 @@
  */
 AnimSkeleton *LookupRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, void **outData) {
     s32 hash = RENDER_SLOT_KEY_HASH(key);
-    RenderSlotKeyNode *node = table->recordBuckets[((u32) hash >> 3) & 0xF];
+    RenderSlotKeyNode *node = table->recordBuckets[(hash >> 3) & 0xF];
 
     for (; node != NULL; node = node->next) {
         if (node->key != NULL && strcmp(node->key, key) == 0) {

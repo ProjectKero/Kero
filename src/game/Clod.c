@@ -117,7 +117,7 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
     s32 taken = 0;
 
     if (player != NULL) {
-        if ((s32) g_levelData->flags & 0x820) {
+        if (g_levelData->flags & 0x820) {
             return 0;
         }
         if (((u8 *) player->extraData)[0x7A] == 6 && !(*(u32 *) player->extraData & 0x80)) {
