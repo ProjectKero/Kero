@@ -1296,7 +1296,7 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 99.91% (fuzzy) 34 (objcmp) 34 (rawdiff)
+ * @note Match: 99.92% (fuzzy) 33 (objcmp) 33 (rawdiff)
  *
  * GAME_STATE_VS_ARENA's update, run by UpdateVsArenaState for each frame to
  * catch up: VS Mode's per-hole setup, reached from the hole preview
@@ -1935,8 +1935,9 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                             if (state->stockedItemCounts[removedItem] == 0) {
                                 /* The item's stock icon reappears, flying from the picked
                                  * slot back to its place in the grid. */
-                                s32 stockX = playerIndex * 17 + removedItem + 0x15;
-                                s32 stockY = playerIndex * 17 + removedItem + 0x6D;
+                                s32 row = playerIndex * 17;
+                                s32 stockX = row + removedItem + 0x15;
+                                s32 stockY = row + removedItem + 0x6D;
 
                                 x0 = g_vsSlotPos[17 + state->pickedCursor[playerIndex]].x;
                                 state->widgets[stockX].target = x0;
