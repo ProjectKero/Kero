@@ -129,6 +129,17 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
 
 ## Statement and expression order
 
+- **A ternary whose arms are enum constants stays a branch.** MWCC folds
+  `x == 0 ? 1 : 2` into arithmetic (`cntlzw`/`extrwi`/`neg`), and
+  `v = 2; if (x == 0) v = 1;` branches but loads the call's other
+  arguments after the join. `pass == 0 ? GX_CULL_FRONT : GX_CULL_BACK`
+  branches with the option id loaded before it, as retail does
+  (DrawDoubleSpinShape 4 -> 0, DrawRingStrip 8 -> 4).
+- **An inlined asm helper has a fixed instruction order.** If retail's
+  copy of CrossVec (or any PsVec asm helper) loads its operands in
+  another order than ours, the call's arguments are swapped, which for a
+  cross product is a sign bug: StepBubbleTowerTurn was
+  `CrossVec(&dir, &up, ...)` where retail has `CrossVec(&up, &dir, ...)`.
 - **Commutative operand order** (`&`, `|`, `fmuls`) is usually canonicalized
   by MWCC, so swapping source operands often does nothing. It can matter
   when both sides cost the same: the front end evaluates the costlier child
