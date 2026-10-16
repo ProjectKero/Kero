@@ -112,6 +112,19 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
 
 ## Declarations and scope
 
+- **Named local or temporary decides a callee-saved register.** MWCC
+  numbers virtual registers arguments first, then named locals, then
+  compiler temporaries (including an inline helper's parameters and
+  locals). Simplify pushes nodes in number order and coloring pops the
+  stack, so temporaries are colored first; a value that lives across a
+  call takes the lowest callee-saved register already claimed that no
+  colored neighbor holds. Result: a named local ends up LOWER (r24 where
+  retail has r27) than the same value as a temporary. When retail's
+  register for a call-spanning value is higher than ours, write the value
+  inline (`Fn(g_table[GetLanguage()][3])` instead of a `texts` local) or
+  pass its address into a small static inline helper that does the work;
+  when retail's is lower, name it. Confirmed: DrawHelpPopup (both fixes),
+  AlignActorToTrackSegment's `prev` local (the other direction).
 - **Parameter type over cast-local.** To give a `void *` parameter its
   real struct type, retype the parameter (and its prototype) instead of
   adding `RealType *x = (RealType *)arg;` - the extra local can flip
