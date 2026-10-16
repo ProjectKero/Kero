@@ -49,15 +49,22 @@ To decide:
   change that moves any function's raw diff is not noise: stop and
   find out why.
 
-## Current candidates (2026-10-15)
+## Done (2026-10-16)
 
-- `Actor.param2` / `Actor.shapeIndex` (0x14): two names for one `u16`,
-  whose meaning varies by actor type.
-- `Actor.freeListNext` (`void *`) / `Actor.resultNext` (`Actor *`) at
-  0x1C: check whether the free list links actors. If it does, one
-  `Actor *` field covers both uses.
-- `Actor.rotMtx` / `rot[3]` / `basisRow0..2` at 0x44: three views of the
-  same nine floats. Check which ones codegen needs before collapsing.
+Collapsed with the DOL byte-identical: `Actor.param2` into `shapeIndex`,
+`freeListNext`/`resultNext` into `Actor.listNext`, the `basisRow0..2` view
+into `rot[N]`, FrontEndState's `cursorScale`/`rowScale` into `itemScale`,
+StepTracker's two layouts (and the `TimedEventLog3C` alias) into one,
+FloatUvRect's unused word/float views, and PlayerState's
+`field24`/`aimCap` view into typed CharacterStats fields.
+
+## Current candidates
+
+- `Actor.rotMtx` beside `rot[3]` stays: Mtx33 APIs take the matrix view,
+  and the alternative is a cast at every call.
+- MountaintopExtraData's `tierValue`/`countBSegments` and
+  `caughtPos`/`origin`: check whether the two names belong to different
+  actors (the owner and its path) before collapsing.
 - Casts back to a variable's own type, e.g. `((Actor *) hitNode)` in
   `src/game/ActorMovement.c`. Find them with `grep -rnE '\(\(Actor \*\)
   [a-z]\w*\)'` and check each variable's declared type.
