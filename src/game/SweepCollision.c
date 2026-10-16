@@ -2835,7 +2835,7 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *self, Vec *from, Vec *to, f32 rad
 /**
  * @note Address: 0x800B30A0
  * @note Size: 0x230
- * @note Match: 98.11% (fuzzy) 64 (objcmp) 64 (rawdiff)
+ * @note Match: 96.07% (fuzzy) 26 (objcmp) 26 (rawdiff)
  *
  * Tests the sweep from ctx->srcPoints[0] to [1] against one face of a
  * mesh: `face` is its u16 vertex count followed by indices into
@@ -2847,10 +2847,13 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *self, Vec *from, Vec *to, f32 rad
  *
  * NonMatching: register allocation, and retail walks the index list
  * through a copy of `idxArr`. Retail keeps it out of line in its one
- * caller, AccumulateSweepAgainstFaceRecordList.
+ * caller, AccumulateSweepAgainstFaceRecordList. Declaring the axis
+ * indices first took rawdiff from 64 to 26 while the fuzzy percentage fell
+ * from 98.11% to 96.07%.
  */
 #pragma dont_inline on
 s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal) {
+    s32 axis, axisA, axisB;
     s32 count = face[0];
     u16 *idxArr = face + 1;
     f32 *n = &normal->x;
@@ -2858,7 +2861,6 @@ s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *verti
     Vec hit;
     Vec delta;
     f32 dotA, dotB;
-    s32 axis, axisA, axisB;
 
     SubVec(&delta, &ctx->srcPoints[1], v0);
     dotB = DotVec(&delta, normal);

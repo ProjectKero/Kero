@@ -2151,7 +2151,7 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800907C0
  * @note Size: 0x8C0
- * @note Match: 98.33% (fuzzy) 63 (objcmp) 63 (rawdiff)
+ * @note Match: 98.45% (fuzzy) 53 (objcmp) 53 (rawdiff)
  *
  * Stroke play's per-frame aim input, called by SetupStrokePlayAimTurnState with the
  * player's pad (or a scripted pad record) and the scene view. The active
@@ -2172,16 +2172,23 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
  * scheduling around the stick reads does not.
  */
 void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
-    f32 pitchDelta = 0.0f;
-    f32 turnDelta = pitchDelta;
-    f32 powerDelta = turnDelta;
-    BOOL changed = FALSE;
-    LevelData *level = ctx_;
-    u32 held = pad->held;
-    s32 buttons = held & 0xFF0FFFFF;
+    f32 turnDelta;
+    f32 powerDelta;
+    f32 pitchDelta;
+    BOOL changed;
+    LevelData *level;
+    u32 held;
+    s32 buttons;
     Vec stick;
     f32 tilt;
 
+    pitchDelta = 0.0f;
+    turnDelta = pitchDelta;
+    powerDelta = turnDelta;
+    changed = FALSE;
+    level = ctx_;
+    held = pad->held;
+    buttons = held & 0xFF0FFFFF;
     view->unk2F1 &= ~2;
 
     switch (level->playerStates[ctx_->activePlayer].controlScheme) {

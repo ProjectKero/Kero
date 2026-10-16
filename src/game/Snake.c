@@ -764,7 +764,7 @@ s32 HitSnake(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8004A870
  * @note Size: 0x48C
- * @note Match: 99.75% (fuzzy) 16 (objcmp) 16 (rawdiff)
+ * @note Match: 99.81% (fuzzy) 12 (objcmp) 12 (rawdiff)
  *
  * Per-frame update of a grass burst: 64 blades thrown up from the ground as
  * the Snake pops out of it (the burst takes the Snake's extents, and each
@@ -787,9 +787,9 @@ s32 TickGrassBurst(Scene *scene, Actor *actor) {
     Vec point;
     f32 cosine;
     f32 sine;
-    f32 bend;
     f32 bendSteep;
     f32 slow;
+    f32 bend;
     f32 dt;
     BurstPiece *piece = burst->pieces;
     s32 i;
