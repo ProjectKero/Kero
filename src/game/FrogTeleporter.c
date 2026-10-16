@@ -794,10 +794,18 @@ static inline s32 SetColorQuadBlendState(ParticleTask *task) {
     return fogWasOn;
 }
 
+/* `rgba` (0 to 1 each) as an 8-bit colour. */
+static inline GXColor QuantizedColor(f32 *rgba) {
+    u8 color[4];
+
+    QuantizeColor4f(color, rgba);
+    return *(GXColor *) color;
+}
+
 /**
  * @note Address: 0x80050B00
  * @note Size: 0x45C
- * @note Match: 99.89% (fuzzy) 10 (objcmp) 10 (rawdiff)
+ * @note Match: 99.91% (fuzzy) 5 (objcmp) 5 (rawdiff)
  *
  * Draw callback of a ParticleTask whose particles are plain camera-facing quads
  * in their own color and no texture: `size` either side of the particle's
@@ -807,8 +815,11 @@ static inline s32 SetColorQuadBlendState(ParticleTask *task) {
  * fully clear. The camera matrix is moved to each particle, in the node's
  * space when `flags` has bit 0x20.
  *
- * NonMatching: the fog flag and the quantized colour take each other's stack
- * slots, and saved-register numbering.
+ * The colour is quantized in its own inline helper: its array then gets the
+ * stack slot below SetColorQuadBlendState's fog flag, as in retail.
+ *
+ * NonMatching: saved-register numbering only; retail keeps the fog flag in
+ * r31 and the vertex array address in r30, ours the other way round.
  */
 void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
@@ -819,7 +830,6 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
     f32 sinA;
     f32 cosA;
     s32 fogWasOn;
-    u8 color[4];
     s32 i;
     TaskParticle *p;
 
@@ -839,8 +849,7 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
         p = ((ParticleTask *) item)->particles;
         for (i = 0; i < ((ParticleTask *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
-                QuantizeColor4f(color, p->color);
-                packed = *(GXColor *) color;
+                packed = QuantizedColor(p->color);
                 if (p->roll) {
                     f32 a;
                     f32 b;
