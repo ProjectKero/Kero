@@ -109,8 +109,8 @@ s32 TickSpiderWebLaunch(void *a, Actor *b, SpiderwebExtraData *sub) {
         if (attached != NULL && scaled > 0.0f) {
             u8 *attachedExtra = (u8 *) attached->extraData;
             MotionSweep *ctx = ((RenderSlotExtraData *) attachedExtra)->sweep;
-            f32 angle;
             f32 speed1, speed2;
+            f32 angle;
 
             ctx->sideAccel = 0.0f;
             ctx->anchor = ((RenderSlotExtraData *) attachedExtra)->unkF8;
