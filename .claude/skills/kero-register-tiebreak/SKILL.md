@@ -203,6 +203,23 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
     follows the spelling.
   - Two squared lengths computed into locals: their order of computation
     picks which gets the lower float register.
+  - **XZ distance tests are written in place.** When retail loads a
+    coordinate, subtracts into the same float register and squares it
+    there (`lfs f3; fsubs f3,f3,f0; fmuls f3,f3,f3; fmadds f3,...,f3`),
+    spell it `dx = a->x; dz = a->z; dx -= b->x; dz -= b->z; dx *= dx;
+    dx += dz * dz;` instead of `dz * dz + dx * dx` over two differences.
+    Then fix `dx`/`dz` register order with declaration order. This matched
+    LaunchPadCatchPlayer, TickBubbleGhostPairState (GadgetPlayerRange.h)
+    and HitSpiderWeb, and is how the already-matched HitSwitch is written.
+- **A variable reused across switch cases may be two variables in
+  retail.** A function-scope local that one case uses as its own (e.g. a
+  player index set at the top of cases 6-9 and also used as a loop
+  counter elsewhere) can take a different register than retail. Give the
+  case its own block-scoped local. UpdateVsArenaSetupState went 73 -> 34.
+- **A distinct local per reload.** When one local is reloaded at several
+  sites and retail's last site uses another register, retail may have
+  had a separate variable there (BuildTrackKeys: `prev` declared next to
+  `cur` matched it).
 - **Stack slots follow declaration order, first declared highest.** Read
   retail's `addi rX, r1, off` for each local, sort by offset, and declare
   in that order (hoisting block-scoped Vecs/GroundProbes to the top when

@@ -93,7 +93,7 @@ static inline void RestoreSavedTransform(Actor *node) {
 /**
  * @note Address: 0x8007CD00
  * @note Size: 0x5A0
- * @note Match: 99.42% (fuzzy) 23 (objcmp) 23 (rawdiff)
+ * @note Match: 99.46% (fuzzy) 22 (objcmp) 22 (rawdiff)
  *
  * Tick of a Mystery Space (actor code 0x31, the red ? balloon; InitMysterySpace).
  * 0: armed and the level's player (a kind-6 carriable the level lets act)
@@ -134,10 +134,14 @@ void TickMysterySpace(Scene *scene, Actor *actor) {
                 probe.z = extra->home.z;
                 radiusSq = extra->radius * extra->radius;
                 if (SquareDistVec(&player->pos, &probe) <= 2.0f * radiusSq) {
-                    f32 dz = player->pos.z - actor->pos.z;
-                    f32 dx = player->pos.x - actor->pos.x;
+                    f32 dx = player->pos.x;
+                    f32 dz = player->pos.z;
 
-                    if (dz * dz + dx * dx <= radiusSq) {
+                    dx -= actor->pos.x;
+                    dz -= actor->pos.z;
+                    dx *= dx;
+                    dx += dz * dz;
+                    if (dx <= radiusSq) {
                         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                             extra->event = StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 0);
                         }
