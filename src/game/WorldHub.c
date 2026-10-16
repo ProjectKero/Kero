@@ -892,7 +892,7 @@ static inline void StepPosedModelIdle(WorldHubState *state, f32 dt) {
  * seconds. A starts the event of the model the player points at, and
  * ends both characters' idle poses.
  *
- * @note Match: 99.90% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  */
 s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
