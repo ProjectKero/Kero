@@ -643,15 +643,11 @@ void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset) {
 /**
  * @note Address: 0x8008C6C8
  * @note Size: 0x1C8
- * @note Match: 97.93% (fuzzy) 7 (objcmp) 7 (rawdiff)
+ * @note Match: 100%
  *
  * Tick of a water splash: steps to the next frame each time the timer passes
  * its end and hides the splash after the last; otherwise blends the frame's
  * colour toward the next one's and keeps the splash on its parent.
- *
- * NonMatching: register numbering and where the index is re-read, plus the
- * int-to-float bias constants (retail's shared @228/@230 vs
- * this compile's own copies).
  */
 void TickWaterSplash(Scene *scene, Actor *actor) {
     WaterSplashExtraData *extra = (WaterSplashExtraData *) actor->extraData;
@@ -660,15 +656,17 @@ void TickWaterSplash(Scene *scene, Actor *actor) {
 
     extra->timer += scene->frameDt;
     while (extra->timer >= 0.033333335f * (f32) extra->times[extra->index + 1]) {
-        extra->index++;
-        if (extra->index >= extra->count) {
+        if (++extra->index >= extra->count) {
             actor->flags |= ACTOR_FLAG_DISABLED | 0x40;
             return;
         }
     }
     i = extra->index;
-    LerpColor(&extra->color, &extra->colors[i], &extra->colors[i + 1],
-              (extra->timer - 0.033333335f * (f32) extra->times[i]) / (0.033333335f * (f32) (extra->times[i + 1] - extra->times[i])));
+    {
+        f32 t = (extra->timer - 0.033333335f * (f32) extra->times[i]) / (0.033333335f * (f32) (extra->times[i + 1] - extra->times[i]));
+
+        LerpColor(&extra->color, &extra->colors[i], &extra->colors[i + 1], t);
+    }
     if (extra->parent != NULL) {
         BuildNodeLocalToWorldMtx(mtx.m, extra->parent);
         TransformPoint(&actor->pos, &extra->offset, mtx.m);
