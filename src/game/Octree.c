@@ -92,17 +92,20 @@ OctreeRoot *AllocOctreeRoot(void) {
 /**
  * @note Address: 0x800AA6A8
  * @note Size: 0x124
- * @note Match: 99.45% (fuzzy) 6 (objcmp) 6 (rawdiff)
+ * @note Match: 96.42% (fuzzy) 2 (objcmp) 2 (rawdiff)
  *
  * Frees a mesh octree root (a type 7 scene node's extra data) with every
  * pool it owns, including the decals' vertex arrays. The root is cleared
  * back to AllocOctreeRoot's empty state before it is freed.
  *
- * NonMatching: register numbering only (the decal loop's counter and
- * cursor are swapped).
+ * NonMatching: retail's decal cursor starts at the root (`mr r30,r29`,
+ * reads at 0x3B8) where this one starts at the decals (`addi r30,r29,0x3A0`,
+ * reads at 0x18). Indexing `root->decals[i]` gives retail's cursor but
+ * swaps it with the counter's register (6 differences).
  */
 void FreeOctreeRoot(OctreeRoot *root) {
     s32 i;
+    OctreeDecal *decal;
 
     if (root != NULL) {
         if (root->nodePool != NULL) {
@@ -130,10 +133,12 @@ void FreeOctreeRoot(OctreeRoot *root) {
             FreeIndexedElementArray(root->facePool);
         }
 
+        decal = root->decals;
         for (i = 0; i < root->decalCount; i++) {
-            if (root->decals[i].vertices != NULL) {
-                FreeIndexedElementArray(root->decals[i].vertices);
+            if (decal->vertices != NULL) {
+                FreeIndexedElementArray(decal->vertices);
             }
+            decal++;
         }
 
         memset(root, 0, sizeof(OctreeRoot));
