@@ -158,7 +158,10 @@ TexturedRect g_shopGlowPanelRects[0x12] = {
  * this at every call site; as a macro its constants are pooled where it's
  * used, matching retail's pool order (a helper function pools them where
  * it is defined). */
-#define SHOP_HIGHLIGHT_GLOW_COLOR(raw)     (((u32) (u8) (s32) (255.0f * ((1.0f / 255.0f) * (f32) (raw)))) | 0xFFFFFF00)
+/* A highlight glow's colour: white with the glow's alpha byte. */
+static inline u32 ShopGlowColor(u8 raw) {
+    return ((u32) (u8) (s32) (255.0f * ((1.0f / 255.0f) * (f32) raw))) | 0xFFFFFF00;
+}
 
 typedef struct { u32 w[8]; } TextListHeader;
 
@@ -426,7 +429,7 @@ void DrawShopGridBadges(ShopState *ctx) {
 /**
  * @note Address: 0x80065680
  * @note Size: 0xC9C
- * @note Match: 99.53% (fuzzy) 63 (objcmp) 63 (rawdiff)
+ * @note Match: 99.57% (fuzzy) 58 (objcmp) 58 (rawdiff)
  *
  * Draws the shop's panels: a 10 x 6 grid of background tiles scrolled by
  * ctx->scroll (render slot 4's sheet), the first panel's bars and frames
@@ -490,10 +493,10 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
 
     SetTevPresetA(1);
 
-    DrawColoredQuadOffset(&g_shopGlowPanelRects[14], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[0]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&g_shopGlowPanelRects[15], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[1]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&g_shopGlowPanelRects[16], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[2]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&g_shopGlowPanelRects[17], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[3]), 0x2F, 0x96);
+    DrawColoredQuadOffset(&g_shopGlowPanelRects[14], 1, ShopGlowColor(ctx->glowAlpha[0]), 0x2F, 0x96);
+    DrawColoredQuadOffset(&g_shopGlowPanelRects[15], 1, ShopGlowColor(ctx->glowAlpha[1]), 0x2F, 0x96);
+    DrawColoredQuadOffset(&g_shopGlowPanelRects[16], 1, ShopGlowColor(ctx->glowAlpha[2]), 0x2F, 0x96);
+    DrawColoredQuadOffset(&g_shopGlowPanelRects[17], 1, ShopGlowColor(ctx->glowAlpha[3]), 0x2F, 0x96);
 
     /* The second panel. */
     shape = GetRenderSlotIcon(g_actorTable[4]);
@@ -516,21 +519,21 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
 
     SetTevPresetA(1);
 
-    DrawColoredQuadOffset(&g_shopRects[0x10], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[0]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&g_shopRects[0x11], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[1]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&g_shopRects[0x12], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[2]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&g_shopRects[0x13], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->glowAlpha[3]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&g_shopRects[6], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->fadeAlpha[1]), 0x12, 0xC6);
+    DrawColoredQuadOffset(&g_shopRects[0x10], 1, ShopGlowColor(ctx->glowAlpha[0]), 0x2F, 0x96);
+    DrawColoredQuadOffset(&g_shopRects[0x11], 1, ShopGlowColor(ctx->glowAlpha[1]), 0x2F, 0x96);
+    DrawColoredQuadOffset(&g_shopRects[0x12], 1, ShopGlowColor(ctx->glowAlpha[2]), 0x2F, 0x96);
+    DrawColoredQuadOffset(&g_shopRects[0x13], 1, ShopGlowColor(ctx->glowAlpha[3]), 0x2F, 0x96);
+    DrawColoredQuadOffset(&g_shopRects[6], 1, ShopGlowColor(ctx->fadeAlpha[1]), 0x12, 0xC6);
 
-    colorEA = SHOP_HIGHLIGHT_GLOW_COLOR(ctx->fadeAlpha[2]);
+    colorEA = ShopGlowColor(ctx->fadeAlpha[2]);
     DrawColoredQuadOffset(&g_shopRects[0xA], 1, colorEA, 0x12, 0x10F);
     DrawColoredQuadAtCorners(&g_shopRects[0xB], 1, colorEA, 0x52, 0x10F, 0x152, 0x157);
     DrawColoredQuadOffset(&g_shopRects[0xC], 1, colorEA, 0x152, 0x10F);
 
-    DrawColoredQuadOffset(&g_shopRects[0x14], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->fadeAlpha[3]), 0x14, 0x2D);
-    DrawColoredQuadOffset(&g_shopRects[0x15], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->fadeAlpha[4]), 0x14, 0x5D);
-    DrawColoredQuadOffset(&g_shopRects[2], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->fadeAlpha[5]), 0x14, 0x2D);
-    DrawColoredQuadOffset(&g_shopRects[4], 1, SHOP_HIGHLIGHT_GLOW_COLOR(ctx->fadeAlpha[6]), 0x14, 0x5D);
+    DrawColoredQuadOffset(&g_shopRects[0x14], 1, ShopGlowColor(ctx->fadeAlpha[3]), 0x14, 0x2D);
+    DrawColoredQuadOffset(&g_shopRects[0x15], 1, ShopGlowColor(ctx->fadeAlpha[4]), 0x14, 0x5D);
+    DrawColoredQuadOffset(&g_shopRects[2], 1, ShopGlowColor(ctx->fadeAlpha[5]), 0x14, 0x2D);
+    DrawColoredQuadOffset(&g_shopRects[4], 1, ShopGlowColor(ctx->fadeAlpha[6]), 0x14, 0x5D);
 
     SetTevPresetB(1);
 
