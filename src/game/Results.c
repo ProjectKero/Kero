@@ -405,7 +405,7 @@ void InitResultsState(void) {
 /**
  * @note Address: 0x800712F0
  * @note Size: 0x48C
- * @note Match: 99.74% (fuzzy) 10 (objcmp) 10 (rawdiff)
+ * @note Match: 99.88% (fuzzy) 5 (objcmp) 5 (rawdiff)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `exit` - real post-round REWARD/
  * UNLOCK bookkeeping (course-completion counters, sound-test/gallery
@@ -485,8 +485,8 @@ void InitResultsState(void) {
  * already-known outcome into persistent save-file rewards (currency,
  * achievement/unlock flags) - not determining that outcome.
  *
- * NonMatching: the cleared-course bit update gives the save slot, the byte
- * index and the loaded byte different volatile registers than retail's.
+ * NonMatching: in the cleared-course bit update retail holds the course
+ * number in r3 and the save slot in r0; ours the other way round.
  */
 void ExitResultsState(void) {
     s32 j;
@@ -547,11 +547,9 @@ void ExitResultsState(void) {
                 if (g_activeCourse->characterId != 1) {
                     u8 number = g_activeCourse->number;
                     s32 bit = BIT_ARRAY_MASK(number);
-                    SaveSlotData *slot = g_currentSaveSlot;
-                    u8 cleared = slot->clearedCourses[number >> 3];
 
-                    if (!(cleared & bit)) {
-                        slot->clearedCourses[number >> 3] = cleared | bit;
+                    if (!(g_currentSaveSlot->clearedCourses[number >> 3] & bit)) {
+                        g_currentSaveSlot->clearedCourses[number >> 3] |= bit;
                         g_currentSaveSlot->progress++;
                     }
                 }
