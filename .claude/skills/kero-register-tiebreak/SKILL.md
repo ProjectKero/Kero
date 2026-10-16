@@ -501,6 +501,24 @@ but a load that picks the other slot can be a real bug (Shop's swapped
 - **Factor a repeated `(T *)base + off` cast into a `static inline`
   helper** when 2+ locals swap registers wholesale; a real call boundary
   colors registers differently even when fully inlined.
+- **A loop or small block as an inline helper.** When a loop's counter
+  and cursors (or a zero shared between stores and a loop counter) get
+  the wrong registers, write the loop as a `static inline` helper with
+  its own counter and its own copy of the base pointer, re-read from
+  the actor where retail re-reads it. Wins: TickLaunchPad (50 -> 0,
+  `HideLaunchPadParts`; the local order inside the helper mattered),
+  LaunchPadAimAndFire (7 -> 4), InitSaveScreenState (11 -> 0).
+- **Copy a matching sibling's shape.** If another function (in any unit)
+  does the same work and already matches, write this one's block as
+  that sibling's body verbatim, as an inline: InitSaveScreenState matched
+  by inlining SaveSlotSelect's LoadSaveSlotSelectTextureAssets body.
+  Likewise a value-returning helper used elsewhere
+  (`static inline GXColor QuantizedColor(f32 *)` from Slimy) matched
+  DrawParticleBlades, where quantizing into a local and copying did not.
+- **Brute-force a short run of independent stores.** Three or four
+  adjacent global/field stores have at most 24 orders; compile them all
+  (`vts.py` with itertools.permutations). InitPlanetSelectState's fade
+  tail matched as `flags |= 1; phase = 0; needsReset = 1;`.
 - **Same-TU forwarder around an allocator call**
   (`static inline s32 *Alloc(s32 n) { return GameHeapAlloc(n); }`) can fix
   an r30/r31 tie across sibling functions. Match the wrapper's return type
