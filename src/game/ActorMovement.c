@@ -1929,10 +1929,10 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
                 SetMovementPose(arg0, 0x10);
                 return;
             case 3: {
-                f32 best;
-                OctreeRoot *actorNode;
-                Plane *found;
                 OctreeNode *list;
+                Plane *found;
+                OctreeRoot *actorNode;
+                f32 best;
 
                 if (GroundHeightAbove(&trajectoryPos, &best) && best < arg0->pos.y) {
                     goto event_10;

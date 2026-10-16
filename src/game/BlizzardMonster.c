@@ -900,9 +900,9 @@ s32 TickBlizzardMonster(Scene *scene, Actor *actor) {
         f32 fwdZ = camera->forward.z;
         Actor *face = body->face.copy;
         f32 distSq = fwdZ * fwdZ + fwdX * fwdX;
-        f32 inv;
-        f32 nz;
         f32 nx;
+        f32 nz;
+        f32 inv;
 
         if (!(distSq < 0.0001f)) {
             inv = FastInvSqrt(distSq);
