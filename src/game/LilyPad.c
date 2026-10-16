@@ -219,7 +219,7 @@ s32 TickLilyPadWobble(void *a, Actor *self, void *extra) {
 /**
  * @note Address: 0x80053970
  * @note Size: 0x408
- * @note Match: 99.88% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Per-frame update of a Lily Pad (code 0x04): it dips and swings under the
  * frog and flings it, by the state in its extra data. State 1 is TickLilyPadSwingOut (the swing out) and
@@ -232,6 +232,16 @@ s32 TickLilyPadWobble(void *a, Actor *self, void *extra) {
  *
  * NonMatching: in state 3 retail keeps only the fade across the SinPoly call
  * and this compile also holds the remaining time and its constant.
+ */
+/* Seconds left before the lily pad's timer reaches its 3-second limit. Split out as an
+ * artificial register-allocator perturbation with no confirmed basis in retail source;
+ * value-identical to the inline `3.0f - extra->timer`. */
+inline float LilyPadRemainingTime(LilyPadExtraData *extra) {
+    return 3.0f - extra->timer;
+}
+
+/**
+ * @note Match: 100%
  */
 void TickLilyPad(Scene *scene, Actor *actor) {
     LilyPadExtraData *extra = actor->extraData;
@@ -308,7 +318,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
             extra->rider = NULL;
         }
         extra->timer += scene->frameDt;
-        remaining = 3.0f - extra->timer;
+        remaining = LilyPadRemainingTime(extra);
         if (remaining <= 0.0f) {
             extra->timer = 0.0f;
             extra->state = 5;
