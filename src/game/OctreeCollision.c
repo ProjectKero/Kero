@@ -48,7 +48,7 @@ static inline void GetBarycentric(Vec *p, Vec *e1, Vec *e2, f32 *u, f32 *v) {
 /**
  * @note Address: 0x800C97C8
  * @note Size: 0xF8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Classifies `node`'s box against `planeCount` clip planes by outcode-
  * testing its 8 corners: 1 if every corner is inside every plane, -1 if
@@ -156,7 +156,7 @@ static inline BOOL IsInsidePolygon(Vec *normal, Vec *p, Vec **verts, s32 count) 
 /**
  * @note Address: 0x800CA1DC
  * @note Size: 0x70
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * AABB overlap test: `box` is a {min, max} pair. Inline, so
  * CollectGroundProbeLeavesInBox inlines it and MWCC emits the out-of-line
@@ -179,7 +179,7 @@ static inline f32 EdgeCrossXZ(Vec *pt, Vec *a, Vec *b) {
 /**
  * @note Address: 0x800CB8D8
  * @note Size: 0x98
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Finds the ground plane under `point` (FindNearestOctreeNode). On
  * success, stores its height at `point` in `*outDist`, caches the plane
@@ -205,7 +205,7 @@ s32 FindNearestNodeAndStoreResult(OctreeRoot *root, void *point, f32 *outDist) {
 /**
  * @note Address: 0x800CB860
  * @note Size: 0x78
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Finds the ground plane under `point` (FindNearestOctreeNode). On
  * success, copies it into the shared `g_octreeHitPlane` plane, caches its kind
@@ -232,7 +232,7 @@ Plane *FindNearestNodeAndCacheResult(OctreeRoot *root, void *point) {
 /**
  * @note Address: 0x800CB750
  * @note Size: 0x110
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Finds, among the leaves listed from `leaves`, the ground plane whose
  * height at `ptA` (FindLeafGroundHeight) is closest to `ptA->y`. On
@@ -275,7 +275,7 @@ s32 FindClosestGroundPlane(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, f32 *
 /**
  * @note Address: 0x800CB3FC
  * @note Size: 0x354
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Ground height under `point` within octree leaf `leaf`: finds the first
  * upward-facing triangle (then quad) of the leaf whose XZ projection
@@ -369,7 +369,7 @@ s32 FindLeafGroundHeight(OctreeNode *leaf, Vec *point, FoundNodeResult *out) {
 /**
  * @note Address: 0x800CAFAC
  * @note Size: 0x448
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Finds the leaf node below `node` (via FindLeafGroundHeight) whose result is
  * closest in height to `point`, testing only children whose XZ extent
@@ -402,7 +402,7 @@ s32 FindNearestOctreeNode(OctreeNode *node, Vec *point, FoundNodeResult *out) {
 /**
  * @note Address: 0x800CAEE0
  * @note Size: 0xCC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Returns 1 if the segment `ptA`->`ptB` hits a face in one of the leaves
  * listed from `leaves` (FindSegmentFaceHitInLeaf, first hit wins), caching that face's
@@ -551,7 +551,7 @@ OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec
 /**
  * @note Address: 0x800CA24C
  * @note Size: 0xC4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Returns the list of leaves below `root` overlapping the box spanned by
  * the two points `ptA` and `ptB`, in either order.
@@ -583,7 +583,7 @@ OctreeNode *CollectLeavesInBox(OctreeRoot *root, Vec *ptA, Vec *ptB) {
 /**
  * @note Address: 0x800C9F34
  * @note Size: 0x2A8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Pushes every leaf below `node` whose box overlaps `box` onto `*listHead`
  * (linked through `next`). MWCC inlines the recursion three levels deep.
@@ -670,7 +670,7 @@ OctreeFace *FindNearestFaceInLeaf(OctreeNode *leaf, Vec *point, f32 *outDist) {
 /**
  * @note Address: 0x800C98EC
  * @note Size: 0x104
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Finds the face nearest to `point` among the leaves listed from `leaves`
  * (FindNearestFaceInLeaf per leaf, smallest |distance| wins). Caches the winner's
@@ -709,7 +709,7 @@ Plane *FindNearestFaceInLeaves(OctreeRoot *root, OctreeNode *leaves, void *point
 /**
  * @note Address: 0x800C98C0
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Sets GQR6, then culls the octree. The asm block names r7 for the scratch
  * value, as retail does.
@@ -964,7 +964,7 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
 /**
  * @note Address: 0x800C7AFC
  * @note Size: 0x16F0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Appends the visible faces of every leaf below `node` whose box is not
  * fully outside the planes. MWCC inlines the recursion one level deep.
@@ -1005,7 +1005,7 @@ void CullOctreeMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Indexe
 /**
  * @note Address: 0x800C7A3C
  * @note Size: 0xC0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Moves a sphere of `radius` from `pos` by `move` through the octree below
  * `root`. If it ends up penetrating any faces, stores the summed push out
@@ -1144,7 +1144,7 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
 /**
  * @note Address: 0x800C711C
  * @note Size: 0x3AC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Returns the OR of PushSphereOutOfLeafFaces over every leaf below `node`
  * whose box overlaps the sphere at the query's end point. MWCC inlines the

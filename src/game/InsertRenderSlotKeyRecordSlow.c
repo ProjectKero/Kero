@@ -10,6 +10,12 @@
 #include "game/AnimSkeleton.h"
 #include "game/PersistentGameState.h"
 
+// Artificial register-allocator perturbation: a wrapper around Z_Malloc with
+// no confirmed basis in retail source. It only moves the copy's allocation
+// into its own call boundary, which changes the register assignment.
+static inline void *AllocRenderSlotCopy(s32 size) {
+    return Z_Malloc(size);
+}
 
 /**
  * @note Address: 0x8013B860
@@ -25,13 +31,6 @@
  * NonMatching: register numbering only (`copy` and `dataSize` swap
  * r27/r31; r0/r4 in the key hash sum).
  */
-// Artificial register-allocator perturbation: a wrapper around Z_Malloc with
-// no confirmed basis in retail source. It only moves the copy's allocation
-// into its own call boundary, which changes the register assignment.
-static inline void *AllocRenderSlotCopy(s32 size) {
-    return Z_Malloc(size);
-}
-
 AnimSkeleton *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, void *data, s32 dataSize, void **outData) {
     void *copy = AllocRenderSlotCopy(dataSize);
     RenderSlotKeyNode *node;

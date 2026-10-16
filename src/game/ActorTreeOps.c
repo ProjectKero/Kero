@@ -60,7 +60,7 @@ typedef struct {
 /**
  * @note Address: 0x800B1E40
  * @note Size: 0x218
- * @note Match: 98.51% (fuzzy) 23 (objcmp) 23 (rawdiff)
+ * @note Match: 100%
  *
  * Allocates a render-slot actor identified by `key`. Fast path:
  * LookupRenderSlotKeyRecordFast(mgr->0x60, key, &vecA, &vecB) looks up a live entry; if
@@ -96,6 +96,7 @@ typedef struct MsfFile {
 /**
  * @note Address: 0x800B2058
  * @note Size: 0x15C
+ * @note Match: 100%
  *
  * Recomputes the bounds of every node in the actor pool `pool` (the node
  * count at +8, the 0x80-byte nodes from +0x10, the shape table at +0).
@@ -103,10 +104,6 @@ typedef struct MsfFile {
  * shape kind 0 also becomes type 11 and drops flags 0x800100. A
  * branch (type 2) starts empty, then every root branch with a child
  * is merged up from its subtree (MergeAabbTreeRecursive).
- *
- * NonMatching: register numbering only (the node pointer and its flags
- * swap r5/r7).
- * @note Match: 100%
  */
 void RecomputePoolBounds(void *pool) {
     ActorPool *base = pool;
@@ -160,7 +157,7 @@ void RecomputePoolBounds(void *pool) {
 }
 
 /**
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 Actor *AllocActorFromKey(char **msfPath, char *key) {
     Scene *mgr = g_scene;
@@ -223,7 +220,7 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
 /**
  * @note Address: 0x800B1D88
  * @note Size: 0xB8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Initializes `ctx`'s own +0x14/+0x16 fields, registers it via
  * LinkPoolNode(g_scene->poolNodeListHead, ctx), then allocates a
@@ -334,7 +331,7 @@ void PoolNodeReleaseHook(Actor *actor) {
 /**
  * @note Address: 0x800B1B38
  * @note Size: 0x120
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Ground-snap step run as the last part of "finalize a freshly spawned
  * actor" (called by WorldHubStateInit, LevelStateAttractMode,
@@ -427,7 +424,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
 /**
  * @note Address: 0x800B19FC
  * @note Size: 0x13C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * The actor system's generic allocator (see ActorSpawnQueue for
  * the same g_scene "scene" global - this pulls from its
@@ -518,7 +515,7 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
  *
  * Moves each node's position by `offset`. Does not descend below nodes in
  * type 9.
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
     AddVecInPlace(&node->pos, offset);
@@ -536,7 +533,7 @@ void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
  *
  * Rotates each node's basis by `rot` and marks it rotated. Does not
  * descend below nodes in type 9.
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings) {
     RotateVectors(rot, &node->rot[0], &node->rot[0], 3);
@@ -552,7 +549,7 @@ void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings) {
 /**
  * @note Address: 0x800B0D84
  * @note Size: 0x310
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void SetCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
     node->flags |= flags;
@@ -571,7 +568,7 @@ void SetCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
 /**
  * @note Address: 0x800B0A70
  * @note Size: 0x314
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  */
 void ClearCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
     node->flags &= ~flags;
@@ -586,7 +583,7 @@ void ClearCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
 /**
  * @note Address: 0x800B0A2C
  * @note Size: 0x44
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Flags the chain of group nodes (type 2 or 9) above `actor` with
  * `mask`, nearest first. It stops at the first ancestor that is not a group
@@ -611,7 +608,7 @@ void FlagAncestorGroups(Actor *actor, u32 mask) {
 /**
  * @note Address: 0x800B09FC
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * If the parent of `actor` is a group node (type 2 or 9), flags it
  * with 0x01000000.
@@ -630,7 +627,7 @@ void FlagParentGroup(Actor *actor) {
 /**
  * @note Address: 0x800B08E8
  * @note Size: 0x114
- * @note Match: 100% (fuzzy)
+ * @note Match: 100%
  *
  * Row 2 is the horizontal part of whichever of the actor's second and third
  * basis rows points less up (so it is never nearly vertical), normalised;
