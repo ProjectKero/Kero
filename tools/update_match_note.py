@@ -63,7 +63,7 @@ def find_doc_comment_files(name):
     than a `{` (a real body) - resolves the common ambiguity where a
     dispatch-table file also declares the symbol without defining it."""
     out = subprocess.run(
-        ['grep', '-rlE', rf'^[A-Za-z_][A-Za-z0-9_ *]*\b{re.escape(name)}\s*\(', 'src'],
+        ['grep', '-rlE', '--exclude=.*', rf'^[A-Za-z_][A-Za-z0-9_ *]*\b{re.escape(name)}\s*\(', 'src'],
         capture_output=True, text=True)
     candidates = [line for line in out.stdout.splitlines() if line]
     if len(candidates) <= 1:

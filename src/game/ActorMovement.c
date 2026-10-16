@@ -1990,7 +1990,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 99.00% (fuzzy) 128 (objcmp) 128 (rawdiff)
+ * @note Match: 99.01% (fuzzy) 111 (objcmp) 111 (rawdiff)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as UpdateGroundLedgeProbeMovementState. Unlike that
@@ -2011,8 +2011,8 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
  */
 void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *obj = (u8 *) arg1;
-    Vec spos;
     Vec normal; /* FindGroundUnderActor's surface normal */
+    Vec spos;
 
     {
         s32 flags = (s32) arg1->flags;
@@ -4096,7 +4096,7 @@ void UpdateThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
 /**
  * @note Address: 0x80015C70
  * @note Size: 0x7F8
- * @note Match: 99.53% (fuzzy) 111 (objcmp) 111 (rawdiff)
+ * @note Match: 99.56% (fuzzy) 96 (objcmp) 96 (rawdiff)
  *
  * A movement state for an actor standing on a texture-scrolling surface (a
  * conveyor): the surface carries it. The node it stands on (`groundNode`, found
@@ -4120,9 +4120,9 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
     s32 count = 0;
     f32 cosine;
     Actor *holder;
-    Vec total;
     Vec velocity;
     Vec dir;
+    Vec total;
     Vec axis;
     AlignedMtx44 turn;
 
@@ -4382,7 +4382,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
 /**
  * @note Address: 0x80014928
  * @note Size: 0x8C0
- * @note Match: 99.06% (fuzzy) 70 (objcmp) 70 (rawdiff)
+ * @note Match: 99.10% (fuzzy) 47 (objcmp) 47 (rawdiff)
  *
  * The movement state of an actor sliding down a slope (movement kind 27), a
  * sibling of UpdateGroundLedgeProbeMovementState. Each frame it advances the
@@ -4399,8 +4399,8 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
  */
 void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 dt) {
     u8 *obj = (u8 *) arg1;
-    Vec pos;
     Vec delta;
+    Vec pos;
     f32 step;
     f32 damp;
     void *found;
