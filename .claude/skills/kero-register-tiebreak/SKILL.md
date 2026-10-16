@@ -184,6 +184,14 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   char *text, ...)` (closed DrawPadTriggerPopup).
 - **Flip a comparison's operand order**: `const != var` sometimes matches
   where `var != const` doesn't.
+- **One zero for a field and a loop counter.** When retail loads zero once
+  and uses that register both for a field store and as a loop's starting
+  counter (and ours has two `li rN, 0`), write the chained assignment
+  `obj->flags = i = 0;` and start the loop with `for (; i < n; ...)`.
+  Confirmed: game/ParticlePools.c StepTrailPool (31 -> 0). Not the same
+  case as a strength-reduced `i * K` that retail copies from `i`
+  (`mr rB, rA` after `li rA, 0`): chained forms did not fix that one
+  (UpdateVsArenaState, DrawResultsPromptPopup).
 - **Statement-pair order** (e.g. flag OR vs index store): swapping two
   independent adjacent statements flips which value gets r0 vs r3.
 - **Index literal form**: `(idx + 1) * 8` vs `idx * 8 + 8` changes whether
