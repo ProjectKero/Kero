@@ -1852,7 +1852,7 @@ void SetResultsWidgetText(s32 col, s32 row, char *text) {
 /**
  * @note Address: 0x8006F0D4
  * @note Size: 0x47C
- * @note Match: 94.24% (fuzzy) 93 (objcmp) 93 (rawdiff)
+ * @note Match: 94.44% (fuzzy) 85 (objcmp) 85 (rawdiff)
  *
  * Draws the results screen's own pieces, each by its phase and the context's
  * `flags` (bit 2: the banner; bit 8: the money counter and the award; bits 1
@@ -1873,6 +1873,8 @@ void SetResultsWidgetText(s32 col, s32 row, char *text) {
  * registers than retail's.
  */
 void DrawResultsScreen(ResultsScreenContext *ctx) {
+    s32 rowBase;
+    ScoreDigit *digit;
     s32 player;
     s32 i;
 
@@ -1912,7 +1914,6 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
         break;
     default:
         if (ctx->flags & 3) {
-            s32 rowBase;
 
             for (player = 0; player < g_levelTransitionParams.playerCount; player++) {
                 s32 column;
@@ -1932,7 +1933,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
                     break;
                 }
                 for (column = 0; column < 6; column++) {
-                    ScoreDigit *digit = &ctx->tally[player][column];
+                    digit = &ctx->tally[player][column];
 
                     if (digit->cur != 0xFF || digit->next != 0xFF) {
 
