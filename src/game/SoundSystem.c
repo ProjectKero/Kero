@@ -59,21 +59,21 @@ static inline u8 GetMusicStreamVolume(void) {
 /**
  * @note Address: 0x800CDEB8
  * @note Size: 0x238
- * @note Match: 90.08% (fuzzy) 84 (objcmp) 84 (rawdiff)
+ * @note Match: 100%
  *
  * Starts the sound system, called once at boot with (Z_Malloc,
  * Z_Free): initializes AR/ARQ/AI and MusyX, applies the console's
  * sound mode, silences then fades up both master volumes, and installs
  * the standard reverb and chorus as studio 0's aux effects. The sound
  * mode and volume setters above are inlined here, each rematerializing
- * g_songBankState's address.
- *
- * NonMatching: register numbering only: retail keeps g_songBankState's
- * address in r31 from the first instruction; ours starts it in r0 and moves
- * it to r28 (both save the same four registers).
+ * g_songBankState's address. The clear and the effect setup go through a
+ * `const` pointer to the bank, which MWCC keeps in a saved register instead
+ * of folding it back into the global's address.
  */
 void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
-    memset(&g_songBankState, 0, sizeof(g_songBankState));
+    SoundBankState *const bank = &g_songBankState;
+
+    memset(bank, 0, sizeof(SoundBankState));
     g_songBankState.busy = 1;
 
     g_songBankState.allocFn = alloc;
@@ -95,36 +95,34 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
     FadeSeMasterVolume(0, 0);
 
     g_songBankState.flagA = 0;
-    g_songBankState.reverb.tempDisableFX = FALSE;
-    g_songBankState.reverb.time = 3.0f;
-    g_songBankState.reverb.preDelay = 0.1f;
-    g_songBankState.reverb.damping = 0.5f;
-    g_songBankState.reverb.coloration = 0.5f;
-    g_songBankState.reverb.mix = 0.8f;
+    bank->reverb.tempDisableFX = FALSE;
+    bank->reverb.time = 3.0f;
+    bank->reverb.preDelay = 0.1f;
+    bank->reverb.damping = 0.5f;
+    bank->reverb.coloration = 0.5f;
+    bank->reverb.mix = 0.8f;
 
-    g_songBankState.chorus.baseDelay = 15;
-    g_songBankState.chorus.variation = 0;
-    g_songBankState.chorus.period = 500;
+    bank->chorus.baseDelay = 15;
+    bank->chorus.variation = 0;
+    bank->chorus.period = 500;
 
-    g_songBankState.listenerOwner = NULL;
-    g_songBankState.listenerFrontSurround = 80.0f;
-    g_songBankState.listenerBackSurround = 70.0f;
-    g_songBankState.listenerSoundSpeed = 3.0f;
-    g_songBankState.emitterComp = 0.5f;
+    bank->listenerOwner = NULL;
+    bank->listenerFrontSurround = 80.0f;
+    bank->listenerBackSurround = 70.0f;
+    bank->listenerSoundSpeed = 3.0f;
+    bank->emitterComp = 0.5f;
 
-    sndAuxCallbackPrepareReverbSTD(&g_songBankState.reverb);
-    sndAuxCallbackPrepareChorus(&g_songBankState.chorus);
-    // The two effect blocks are re-addressed from the bank here instead of reusing the
-    // pointers of the Prepare calls above; that is what keeps retail's four saved GPRs.
-    sndSetAuxProcessingCallbacks(0, sndAuxCallbackReverbSTD, (void *) ((u8 *) &g_songBankState + offsetof(SoundBankState, reverb)), 0xFF, 0,
-                                 sndAuxCallbackChorus, (void *) ((u8 *) &g_songBankState + offsetof(SoundBankState, chorus)), 0xFF, 0);
+    sndAuxCallbackPrepareReverbSTD(&bank->reverb);
+    sndAuxCallbackPrepareChorus(&bank->chorus);
+    sndSetAuxProcessingCallbacks(0, sndAuxCallbackReverbSTD, &bank->reverb, 0xFF, 0,
+                                 sndAuxCallbackChorus, &bank->chorus, 0xFF, 0);
 
     sndVolume(0x7F, 0x64, 0xFF);
     FadeBgmMasterVolume(0x7F, 0x1F4);
     FadeSeMasterVolume(0x7F, 0x1F4);
 
     g_songBankState.flagA = 0x7F;
-    g_songBankState.busy = 0;
+    bank->busy = 0;
 }
 
 /**

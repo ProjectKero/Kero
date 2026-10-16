@@ -425,6 +425,15 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   splitting them into g_gashaponPrizeRects took DrawGashaponPrizePopup from
   raw 82 to 6. A probe file with three small initialized arrays shows it.
 
+- **A `const` pointer to a global keeps its address in a saved register.**
+  `T *bank = &g_x;` is copy-propagated back into the global, so every access
+  rematerializes the address. `T *const bank = &g_x;` is not: MWCC computes
+  the address once into a callee-saved register and uses offsets from it.
+  When retail holds a global's address in r31 for some accesses while other
+  accesses to the same global rebuild it with `lis`, route the r31 ones
+  through a `const` pointer and leave the rest as plain `g_x.field`.
+  Confirmed: game/SoundSystem.c InitSoundBankState (raw 84 -> 0).
+
 ## Constants and pooled data
 
 **`.sdata2` pool order follows where functions are defined, including inlined
