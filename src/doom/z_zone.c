@@ -7,93 +7,6 @@
 #define ZONEID 0x3A94
 #define MINFRAGMENT 64
 
-/* Doom's Z_Malloc: a first-fit search from the start of the block list
- * that splits off any usable remainder. Fails without unlocking. */
-static inline u8 *ZMalloc(u32 size) {
-    s32 extra;
-    memblock_t *start;
-    memblock_t *rover;
-    memblock_t *newblock;
-    memblock_t *base;
-
-    size = (size + 0x1F) & ~0x1F;
-    OSLockMutex(&zoneMutex);
-    size += sizeof(memblock_t);
-
-    base = mainzone->blocklist.next;
-    rover = base;
-    start = &mainzone->blocklist;
-    do {
-        if (rover == start) {
-            return NULL;
-        }
-        if (rover->flag) {
-            base = rover = rover->next;
-        } else {
-            rover = rover->next;
-        }
-    } while (base->flag != 0 || base->size < size);
-
-    extra = base->size - size;
-    if (extra > MINFRAGMENT) {
-        newblock = (memblock_t *) ((u8 *) base + size);
-        newblock->size = extra;
-        newblock->flag = 0;
-        newblock->prev = base;
-        newblock->id = ZONEID;
-        newblock->next = base->next;
-        newblock->next->prev = newblock;
-        base->next = newblock;
-        base->size = size;
-    }
-
-    base->flag = 1;
-    base->id = ZONEID;
-    mainzone->rover = base->next;
-    OSUnlockMutex(&zoneMutex);
-    return (u8 *) base + sizeof(memblock_t);
-}
-
-/* Doom's Z_Free: returns the block to the zone, merging it with free
- * neighbours. */
-static inline void ZFree(void *ptr) {
-    memblock_t *block;
-    memblock_t *other;
-
-    block = (memblock_t *) ((u8 *) ptr - sizeof(memblock_t));
-
-    if (block->id != ZONEID) {
-        OSReport("Z_Free: freed a pointer (%08X) without ZONEID\n", (u32) block);
-        return;
-    }
-
-    OSLockMutex(&zoneMutex);
-    block->flag = 0;
-
-    other = block->prev;
-    if (other->flag == 0) {
-        other->size += block->size;
-        other->next = block->next;
-        other->next->prev = other;
-        if (block == mainzone->rover) {
-            mainzone->rover = other;
-        }
-        block = other;
-    }
-
-    other = block->next;
-    if (other->flag == 0) {
-        block->size += other->size;
-        block->next = other->next;
-        block->next->prev = block;
-        if (other == mainzone->rover) {
-            mainzone->rover = block;
-        }
-    }
-
-    OSUnlockMutex(&zoneMutex);
-}
-
 /**
  * @note Address: 0x80127D5C
  * @note Size: 0x2CC
@@ -101,14 +14,13 @@ static inline void ZFree(void *ptr) {
  * Resizes an allocation. A big enough shrink splits the tail off in place
  * (merging it with a free successor); a small shrink changes nothing;
  * growing allocates a new block, copies the old contents and frees the
- * old block (ZMalloc/ZFree inlined). If the heap is full it reports
- * "can't reallocate" and returns NULL, still holding the heap's lock.
+ * old block (Z_Malloc and Z_Free inlined). If the heap is full it
+ * reports "can't reallocate" and returns NULL, still holding the heap's
+ * lock. Z_Malloc gets the already-aligned size and aligns it again.
  *
- * The inlined ZMalloc gets the already-aligned size and aligns it again.
- *
- * NonMatching: register numbering only (the aligned size and ZMalloc's
- * block trade r29/r30, and ZMalloc's size and list head trade r4/r5).
- * @note Match: 98.88% (fuzzy) 35 (objcmp) 35 (rawdiff)
+ * NonMatching: register numbering, and retail builds Z_Malloc's result in
+ * r3 and copies it where this build computes it in place.
+ * @note Match: 97.21% (fuzzy) 54 (objcmp) 54 (rawdiff)
  */
 void *Z_Realloc(void *ptr, s32 newSize) {
     memblock_t *block = (memblock_t *) ((u8 *) ptr - sizeof(memblock_t));
@@ -121,10 +33,10 @@ void *Z_Realloc(void *ptr, s32 newSize) {
             return ptr;
         }
 
-        result = ZMalloc(newAligned);
+        result = Z_Malloc(newAligned);
         if (result != NULL) {
             memcpy(result, ptr, block->size);
-            ZFree(ptr);
+            Z_Free(ptr);
         } else {
             OSReport("Z_Realloc: can't reallocate %dbytes to %dbytes\n", block->size, newAligned);
         }
@@ -168,8 +80,8 @@ void *Z_Realloc(void *ptr, s32 newSize) {
  * @note Match: 100%
  *
  * Doom's Z_Malloc (the heap is Doom's zone allocator with its own zone id,
- * ZONEID): allocates `size` bytes rounded up to 32. Like ZMalloc, which
- * Z_Realloc inlines, it returns NULL without unlocking the heap when full.
+ * ZONEID): allocates `size` bytes rounded up to 32. When the heap is full
+ * it returns NULL without unlocking it. Z_Realloc inlines it.
  */
 void *Z_Malloc(u32 size) {
     s32 extra;
@@ -235,7 +147,41 @@ void *Z_Malloc(u32 size) {
  * case if the removed block used to be the free-list head.
  */
 void Z_Free(void *ptr) {
-    ZFree(ptr);
+    memblock_t *block;
+    memblock_t *other;
+
+    block = (memblock_t *) ((u8 *) ptr - sizeof(memblock_t));
+
+    if (block->id != ZONEID) {
+        OSReport("Z_Free: freed a pointer (%08X) without ZONEID\n", (u32) block);
+        return;
+    }
+
+    OSLockMutex(&zoneMutex);
+    block->flag = 0;
+
+    other = block->prev;
+    if (other->flag == 0) {
+        other->size += block->size;
+        other->next = block->next;
+        other->next->prev = other;
+        if (block == mainzone->rover) {
+            mainzone->rover = other;
+        }
+        block = other;
+    }
+
+    other = block->next;
+    if (other->flag == 0) {
+        block->size += other->size;
+        block->next = other->next;
+        block->next->prev = block;
+        if (other == mainzone->rover) {
+            mainzone->rover = block;
+        }
+    }
+
+    OSUnlockMutex(&zoneMutex);
 }
 
 
