@@ -467,9 +467,6 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
  * Cases 1, 2, 4, 5 and 6 index the destination and advance `src` itself,
  * as retail does (it keeps the source in its argument register and
  * recomputes the destination from the index after the unrolled part).
- *
- * NonMatching: register numbering of cur, i and prev in case 6's
- * accumulation loop.
  */
 void *BuildTrackKeys(s32 count, s32 kind, void *src) {
     switch (kind) {
