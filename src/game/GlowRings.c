@@ -49,7 +49,7 @@ RingEffectData g_glowRings = {
 /**
  * @note Address: 0x80069678
  * @note Size: 0x264
- * @note Match: 96.86% (fuzzy) 41 (objcmp) 41 (rawdiff)
+ * @note Match: 98.40% (fuzzy) 38 (objcmp) 38 (rawdiff)
  *
  * Draws a flat ring as a two-pass (both faces) triangle strip of 13 points,
  * with the same arguments as DrawFadingTube: the outer edge sits at the top
@@ -82,7 +82,7 @@ void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend
     row = g_ringUvRows[a];
     bottom[3] = top[3] = (s32) (255.0f * (1.0f - fade));
     for (pass = 0; pass < 2; pass++) {
-        cull = (pass == 0) ? 1 : 2;
+        cull = pass == 0 ? GX_CULL_FRONT : GX_CULL_BACK;
         SetRenderOption(RENDER_OPTION_CULL_MODE, cull);
         ClearVtxDesc(0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);

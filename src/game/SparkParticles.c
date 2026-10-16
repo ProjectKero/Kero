@@ -432,7 +432,7 @@ s32 TickSparkleFlash(void *a, f32 b) {
 /**
  * @note Address: 0x8004FC60
  * @note Size: 0x218
- * @note Match: 97.43% (fuzzy) 8 (objcmp) 8 (rawdiff)
+ * @note Match: 99.01% (fuzzy) 4 (objcmp) 4 (rawdiff)
  *
  * Draws a ring as a two-pass (both faces) triangle strip of 17 segments:
  * `a` picks the texture rectangle row of g_ringUvRows, `color` is the RGB
@@ -441,9 +441,8 @@ s32 TickSparkleFlash(void *a, f32 b) {
  * out. Each vertex is a position, a color and a texture coordinate pair;
  * the texture coordinate steps along the row's width.
  *
- * NonMatching: register allocation - retail keeps the four floats it is
- * given in f27-f29 and reloads 0.0f for the inner ring where this
- * compile hoists it into a callee-saved register (one register more).
+ * NonMatching: scheduling of the loop's hoisted values - retail loads the
+ * colour bytes before 0.0f, ours 0.0f first.
  */
 void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade) {
     s16 *row = g_ringUvRows[a];
@@ -459,10 +458,7 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
 
     rgba[3] = 255.0f * (1.0f - fade);
     for (pass = 0; pass < 2; pass++) {
-        cull = 2;
-        if (pass == 0) {
-            cull = 1;
-        }
+        cull = pass == 0 ? GX_CULL_FRONT : GX_CULL_BACK;
         SetRenderOption(RENDER_OPTION_CULL_MODE, cull);
         ClearVtxDesc(0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);

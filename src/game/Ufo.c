@@ -655,7 +655,7 @@ BOOL RefreshDrawItemListField0x18(Actor *a, void *item) {
 /**
  * @note Address: 0x800786C8
  * @note Size: 0x16C
- * @note Match: 97.66% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Draw callback of a node whose extra data holds two spin angles (+0x1C,
  * +0x20) and a draw counter (+0x25, cleared here). Sets the node's scale and
@@ -663,9 +663,6 @@ BOOL RefreshDrawItemListField0x18(Actor *a, void *item) {
  * first angle, then turned by the second and shrunk in X and Y. The first
  * pass culls back faces and writes depth; the second culls the other side and
  * leaves depth alone.
- *
- * NonMatching: scheduling only - retail loads the cull-mode option id (0x16)
- * before choosing the mode value.
  */
 void DrawDoubleSpinShape(Actor *node, void *item) {
     s32 pass;
@@ -680,10 +677,7 @@ void DrawDoubleSpinShape(Actor *node, void *item) {
     node->scale.y = 1.0f;
     node->scale.z = 1.5f;
     for (pass = 0; pass < 2; pass++) {
-        cull = 2;
-        if (pass == 0) {
-            cull = 1;
-        }
+        cull = pass == 0 ? GX_CULL_FRONT : GX_CULL_BACK;
         SetRenderOption(RENDER_OPTION_CULL_MODE, cull);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, pass != 0);
         RotYToMtx44(mtx.m, extra->spinA);
