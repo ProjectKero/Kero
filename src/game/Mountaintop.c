@@ -45,7 +45,7 @@ u16 g_actorCode29AttachPoints[3] = {0, 1, 2};
 /**
  * @note Address: 0x80073D8C
  * @note Size: 0x3B8
- * @note Match: 98.99% (fuzzy) 28 (objcmp) 28 (rawdiff)
+ * @note Match: 99.33% (fuzzy) 20 (objcmp) 20 (rawdiff)
  *
  * A state handler (returns 1 when the state is over) of a gadget that waits
  * for the level player. When the player is standing (pose 6), not in state
@@ -59,7 +59,8 @@ u16 g_actorCode29AttachPoints[3] = {0, 1, 2};
  * sound timer counts to 10.0f seconds and plays a sound on a coin
  * flip. Returns 0 until a catch.
  *
- * NonMatching: the float registers of the distance tests are numbered differently (retail keeps the first difference in f3 and the radius in f4).
+ * NonMatching: in the distance tests the z difference and the radius swap
+ * f2 and f4.
  */
 s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *ctx) {
     Actor *player = g_levelData->player;
@@ -70,10 +71,14 @@ s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *c
         RenderSlotExtraData *playerExtra = player->extraData;
 
         if (!(playerExtra->flags & 0x80) && playerExtra->pose == 6) {
-            f32 dx = ctx->home.x - player->pos.x;
-            f32 dz = ctx->home.z - player->pos.z;
+            f32 dx = ctx->home.x;
+            f32 dz = ctx->home.z;
 
-            if (dz * dz + dx * dx <= g_mountaintopTierRadii[0] * g_mountaintopTierRadii[0]) {
+            dx -= player->pos.x;
+            dz -= player->pos.z;
+            dx *= dx;
+            dx += dz * dz;
+            if (dx <= g_mountaintopTierRadii[0] * g_mountaintopTierRadii[0]) {
                 Actor *visual;
                 s32 i;
 
@@ -94,9 +99,13 @@ s32 UpdateMountaintopWaiting(Scene *scene, void *unused, MountaintopExtraData *c
                 ctx->owner->pos.y += 7.327f;
                 ctx->tier = 0;
                 for (i = 0; i < 3; i++) {
-                    dx = ctx->home.x - player->pos.x;
-                    dz = ctx->home.z - player->pos.z;
-                    if (!(dz * dz + dx * dx < g_mountaintopTierRadii[i] * g_mountaintopTierRadii[i])) {
+                    dx = ctx->home.x;
+                    dz = ctx->home.z;
+                    dx -= player->pos.x;
+                    dz -= player->pos.z;
+                    dx *= dx;
+                    dx += dz * dz;
+                    if (!(dx < g_mountaintopTierRadii[i] * g_mountaintopTierRadii[i])) {
                         break;
                     }
                     ctx->tier = i;
