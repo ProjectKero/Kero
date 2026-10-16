@@ -1,67 +1,63 @@
-From adffe781e3cde20ef40a70081f82da5604615ed3 Mon Sep 17 00:00:00 2001
+From 2a769ef4060a01d9878bed11cade723381643a54 Mon Sep 17 00:00:00 2001
 From: Project Kero <projectkero@protonmail.com>
-Date: Fri, 16 Oct 2026 00:01:43 +0000
-Subject: [PATCH] Kero-local patch: reject mutations that add a
- maybe-uninitialized local
+Date: Fri, 16 Oct 2026 00:31:25 +0000
+Subject: [PATCH] Kero-local patch: score a candidate that adds an
+ uninitialized read as a compile error
 
 ---
- src/randomizer.py |  31 ++++---
- src/uninit.py     | 217 ++++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 238 insertions(+), 10 deletions(-)
+ src/permuter.py |  17 ++++
+ src/uninit.py   | 218 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 235 insertions(+)
  create mode 100644 src/uninit.py
 
-diff --git a/src/randomizer.py b/src/randomizer.py
-index e88808d..385dbb5 100644
---- a/src/randomizer.py
-+++ b/src/randomizer.py
-@@ -21,6 +21,7 @@ from typing import (
- from perm_pycparser import c_ast as ca
+diff --git a/src/permuter.py b/src/permuter.py
+index 8528436..3820be6 100644
+--- a/src/permuter.py
++++ b/src/permuter.py
+@@ -16,6 +16,8 @@ from typing import (
+ )
  
- from . import ast_util
+ from .candidate import Candidate, CandidateResult
++from . import ast_util
 +from .uninit import maybe_uninitialized
- from .ast_util import Block, Indices, Statement, Expression, to_c_raw
- from .ast_types import (
-     SimpleType,
-@@ -2656,13 +2657,23 @@ class Randomizer:
-         ]
+ from .compiler import Compiler
+ from .error import CandidateConstructionFailure
+ from .perm.perm import EvalState
+@@ -172,6 +174,9 @@ class Permuter:
+             raise CandidateConstructionFailure(f"Unable to compile {self.source_file}")
+         base_result = base_cand.score(self.scorer, o_file)
+         assert base_result.hash is not None
++        self._uninit_base = maybe_uninitialized(
++            ast_util.extract_fn(base_cand.ast, self.fn_name)[0]
++        )
+         return base_result.score, base_result.hash, base_cand.get_source()
  
-     def randomize(self, ast: ca.FileAST, fn_name: str) -> None:
--        fn = ast_util.extract_fn(ast, fn_name)[0]
--        indices = ast_util.compute_node_indices(fn)
--        region = get_randomization_region(fn, indices, self.random)
--        while True:
--            method = random_weighted(self.random, self.methods)
--            try:
--                method(fn, ast, indices, region, self.random)
--                break
--            except RandomizationFailure:
--                pass
-+        # A mutation that adds a local which can be read before it is
-+        # assigned is never landable, so it is undone and another is drawn.
-+        before: Optional[Set[str]] = None
-+        for _attempt in range(100):
-+            snapshot = copy.deepcopy(ast.ext)
-+            fn = ast_util.extract_fn(ast, fn_name)[0]
-+            if before is None:
-+                before = maybe_uninitialized(fn)
-+            indices = ast_util.compute_node_indices(fn)
-+            region = get_randomization_region(fn, indices, self.random)
-+            while True:
-+                method = random_weighted(self.random, self.methods)
-+                try:
-+                    method(fn, ast, indices, region, self.random)
-+                    break
-+                except RandomizationFailure:
-+                    pass
-+            if maybe_uninitialized(fn) <= before:
-+                return
-+            ast.ext[:] = snapshot
+     def reseed_from_source(self, source: Optional[str]) -> None:
+@@ -250,6 +255,18 @@ class Permuter:
+             result = self._cur_cand.score(self.scorer, o_file)
+             profiler.add_stat(Profiler.StatType.score, timer.tick())
+ 
++            # A candidate good enough to be output is checked for a local
++            # read before it is assigned; one that adds such a read can never
++            # be landed, so it scores as a compile error. Only these rare
++            # candidates pay for the check.
++            if result.score <= self.base_score and not (
++                maybe_uninitialized(
++                    ast_util.extract_fn(self._cur_cand.ast, self.fn_name)[0]
++                )
++                <= self._uninit_base
++            ):
++                result.score = self.scorer.PENALTY_INF
++
+             if len(self._score_for_source) < 100000:  # prevent unbounded memory usage
+                 self._score_for_source[source_hash] = result.score
+ 
 diff --git a/src/uninit.py b/src/uninit.py
 new file mode 100644
-index 0000000..af37913
+index 0000000..4c74bb8
 --- /dev/null
 +++ b/src/uninit.py
-@@ -0,0 +1,217 @@
+@@ -0,0 +1,218 @@
 +"""Find locals that may be read before they are assigned.
 +
 +The randomizer uses this to throw away mutations that introduce such a
@@ -279,6 +275,7 @@ index 0000000..af37913
 +                state.add(p.name)
 +    checker.stmt(fn.body, state)
 +    return checker.flagged
++
 -- 
 2.43.0
 

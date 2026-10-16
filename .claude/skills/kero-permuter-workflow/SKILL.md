@@ -114,7 +114,7 @@ no include is needed.
 
 ## Uninitialized aliases are filtered
 
-Local patches 0004-0006 (`tools/patches/permuter/`, applied by
+Local patch 0004 (`tools/patches/permuter/`, applied by
 `tools/apply_permuter_patches.py`) add `src/uninit.py`, a
 definite-assignment check. When a candidate scores at or below the base,
 the worker checks it, and if it adds a local that can be read before it is
