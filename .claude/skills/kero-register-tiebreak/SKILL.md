@@ -162,6 +162,14 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   `static` function only when it has exactly one call site. Changing
   `static`/extern or the number of call sites can add or remove an
   out-of-line copy. Treat it as an experiment; confirm with `nm` sizes.
+- **A candidate that makes MWCC inline the function into a caller** (the
+  caller's length jumps, its `bl` to it disappears) keeps its gain under
+  `#pragma dont_inline on` ... `reset` around the function's DEFINITION
+  (wrapping the caller does nothing). Retail calls it out of line, so this
+  restores retail's call structure. Check the next level up too: a callee
+  kept out of line can make its caller small enough to be inlined in turn
+  (TestLocalSweepVsFacePlaneAndPolygon and TestSweepVsFaceMesh share one
+  region in game/SweepCollision.c for that reason).
 
 ## Statement and expression order
 
