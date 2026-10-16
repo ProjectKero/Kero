@@ -60,7 +60,7 @@
 #include "game/Ufo.h"
 #include "game/InitTarget.h"
 #include "game/SetCurrentActorContext.h"
-#include "game/ResetSpawnParamRecordCluster.h"
+#include "game/ResetTargetZoneSets.h"
 #include "game/BubbleGhost.h"
 #include "game/TimedEventLog.h"
 #include "game/AddFrozoBonusBubble.h"
@@ -611,10 +611,10 @@ void OpAddSalamanderBonusBubble(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x74
  * @note Match: 100%
  *
- * The same as OpThreeLookupsOneFloatClampNegative1, in another
+ * The same as OpLinkActorPair, in another
  * g_keroNatives slot.
  */
-void OpThreeLookupsOneFloatClampNegative2(KeroFiber *record, void *stack) {
+void OpLinkActorPair2(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *a = (argStack[-4] >= 0) ? ActorInSlot(argStack[-4]) : NULL;
     Actor *b = ActorInSlot(argStack[-3]);
@@ -631,7 +631,7 @@ void OpThreeLookupsOneFloatClampNegative2(KeroFiber *record, void *stack) {
  * is negative), the actors in slots stack[-3] and stack[-2], and the float
  * stack[-1].
  */
-void OpThreeLookupsOneFloatClampNegative1(KeroFiber *record, void *stack) {
+void OpLinkActorPair(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *a = (argStack[-4] >= 0) ? ActorInSlot(argStack[-4]) : NULL;
     Actor *b = ActorInSlot(argStack[-3]);
@@ -1389,10 +1389,10 @@ void OpAddTargetBox(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Calls ResetSpawnParamRecordCluster.
+ * Script op: empties the target zone sets (ResetTargetZoneSets).
  */
-void ForwardVoidCallToResetSpawnParamRecordCluster(KeroFiber *record, void *stack) {
-    ResetSpawnParamRecordCluster();
+void OpResetTargetZoneSets(KeroFiber *record, void *stack) {
+    ResetTargetZoneSets();
 }
 
 /**

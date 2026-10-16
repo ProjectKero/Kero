@@ -321,13 +321,10 @@ void UpdateYawSpinMotion(Actor *node, MotionNodeState *state, f32 dt) {
  * @note Size: 0x1C
  * @note Match: 100%
  *
- * Zeroes the actor's own extraData byte at +0x12, then ORs 0x20000000
- * into the actor's own flags word - the same flags word and bit
- * 0x20000000 that game/SpawnGlowRingNode.c clears
- * (`*(s32*)((u8*)obj+0x10) &= 0xDFFFFFBF`), confirming this is a real
- * actor-level flag bit, not per-extra-data.
+ * Stops `actor`'s motion-node fade (mode 0) and disables the actor
+ * (ACTOR_FLAG_DISABLED).
  */
-void SetActorFlag0x20000000AndClearExtraDataByte0x12(void *actor) {
+void StopFadeAndDisable(void *actor) {
     Actor *a = (Actor *) actor;
     MotionNodeState *extraData = a->extraData;
     extraData->u.fade.mode = 0;

@@ -109,7 +109,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetTaskSizeSpread, /* 0x15E */
     OpSetTaskSpeedSpread, /* 0x15F */
     OpSetTaskLifeSpread, /* 0x160 */
-    OpSetActorFieldsIfType2, /* 0x161 */
+    OpRefitParentBounds, /* 0x161 */
     OpAllocChildActorWithShapeRecordBuffer, /* 0x162 */
     OpReleaseActorPoolNode, /* 0x163 */
     OpAppendMotionFrame, /* 0x164 */
@@ -163,7 +163,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpAddDinoBirdLastSegmentChoice, /* 0x194 */
     OpStartSceneLightFade, /* 0x195 */
     OpRestoreSceneLightColor, /* 0x196 */
-    OpThreeLookupsOneFloatClampNegative2, /* 0x197 */
+    OpLinkActorPair2, /* 0x197 */
     OpInitSpinSwitchConfig, /* 0x198 */
     OpSetSnakeLaunch, /* 0x199 */
     OpSpawnSalamanderController, /* 0x19A */
@@ -202,7 +202,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpPlaceFollowViewEye, /* 0x1BB */
     OpSwitchAnimAndLoop, /* 0x1BC */
     OpSetRenderSlotPendingAnim, /* 0x1BD */
-    OpGetActorExtraDataField2, /* 0x1BE */
+    OpGetActorAnimIndex, /* 0x1BE */
     OpGetRenderSlotFlags, /* 0x1BF */
     OpFaceToward, /* 0x1C0 */
     OpSetActorSubtype, /* 0x1C1 */
@@ -237,7 +237,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpScatterTreeTextureOffsets, /* 0x1DE */
     OpInitScrollSurfaceMotion, /* 0x1DF */
     OpActorExtraDataPtrEvent, /* 0x1E0 */
-    OpThreeLookupsOneFloatClampNegative1, /* 0x1E1 */
+    OpLinkActorPair, /* 0x1E1 */
     OpClassifySlotHeight, /* 0x1E2 */
     OpInitElectricBall, /* 0x1E3 */
     OpLinkRenderSlot, /* 0x1E4 */
@@ -336,7 +336,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     RequestGashaponTransition, /* 0x241 */
     OpInitTarget, /* 0x242 */
     OpAddTargetRingRadius, /* 0x243 */
-    ForwardVoidCallToResetSpawnParamRecordCluster, /* 0x244 */
+    OpResetTargetZoneSets, /* 0x244 */
     OpLookupToSetCurrentActorContext, /* 0x245 */
     OpSetCurrentBonusBubblePoints, /* 0x246 */
     OpSlotGroundPosition, /* 0x247 */
@@ -461,8 +461,8 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpTrySpendResultsMoney, /* 0x2BE */
     OpAssignResultsPlaceBanners, /* 0x2BF */
     RequestBottleCapTransition, /* 0x2C0 */
-    OpOrChainElementFieldAlt, /* 0x2C1 */
-    OpOrChainElementField, /* 0x2C2 */
+    OpSetShapePrimitiveFlags, /* 0x2C1 */
+    OpSetModelPrimitiveFlags, /* 0x2C2 */
     OpFlagsToChain, /* 0x2C3 */
     OpPlaceActorAtOffset, /* 0x2C4 */
     OpCheckMusicEnabled, /* 0x2C5 */

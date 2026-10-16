@@ -810,7 +810,7 @@ void OpGetActorRenderSlot(KeroFiber *dest, void *stackRaw) {
  * If the parent of node stack[-1] is a branch (type 2), empties its bounds
  * and regrows them over its children (MergeAabbTreeRecursive).
  */
-void OpSetActorFieldsIfType2(KeroFiber *dest, void *stackRaw) {
+void OpRefitParentBounds(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *obj = ((Actor *) stack[-1])->parent;
 
@@ -935,7 +935,7 @@ void OpSetRenderSlotPendingAnim(KeroFiber *dest, void *stackRaw) {
  *
  * Returns render slot actor stack[-1]'s animIndex, or -1 if it has no extra data.
  */
-void OpGetActorExtraDataField2(KeroFiber *dest, void *stackRaw) {
+void OpGetActorAnimIndex(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
     RenderSlotExtraData *extraData = actor->extraData;
@@ -3838,7 +3838,7 @@ void OpSelectLevelTransitionCandidates(KeroFiber *record, void *stack) {
  * ORs stack[-1] into the flags of primitive stack[-2] of node stack[-3]'s
  * shape, looked up through g_renderState.texBindingCache.
  */
-void OpOrChainElementFieldAlt(KeroFiber *record, void *stack) {
+void OpSetShapePrimitiveFlags(KeroFiber *record, void *stack) {
     Actor *src = (Actor *) ((s32 *) stack)[-3];
     s32 idx2 = src->shapeIndex;
     u8 *base = g_renderState.texBindingCache;
@@ -3867,7 +3867,7 @@ void OpOrChainElementFieldAlt(KeroFiber *record, void *stack) {
  * model (extraData->link) of render slot actor stack[-4]. Does nothing for an
  * out-of-range shape or primitive.
  */
-void OpOrChainElementField(KeroFiber *record, void *stack) {
+void OpSetModelPrimitiveFlags(KeroFiber *record, void *stack) {
     Actor *a = (Actor *) ((s32 *) stack)[-4];
     s32 idx = ((s32 *) stack)[-3];
     RenderSlotExtraData *table = a->extraData;

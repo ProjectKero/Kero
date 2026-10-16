@@ -32,7 +32,7 @@ void UpdateFadeMotion(Actor *node, MotionNodeState *state, f32 dt);
 s32 StartFadeMotion(Actor *node, u8 mode, FadeDoneFn onDone);
 
 s32 ConfigureActorSubStateEffect(void *actor, void *ctx, s8 kind, f32 duration);
-void SetActorFlag0x20000000AndClearExtraDataByte0x12(void *actor);
+void StopFadeAndDisable(void *actor);
 void UpdateYawSpinMotion(Actor *node, MotionNodeState *state, f32 dt);
 void SetYawSpinRate(Actor *actor, f32 degrees);
 

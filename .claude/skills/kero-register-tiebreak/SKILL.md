@@ -195,7 +195,7 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   used for exactly 2 adjacent 4-byte fields (works either direction -
   struct-to-struct or raw-offset-cast-to-raw-offset-cast). Confirmed
   fixes: game/fn_8005B3BC.c (r5-vs-r6, 14/41->0),
-  game/ClearActorExtraDataFlag0x2At0x22.c's fn_8005B354 (r6-vs-r7,
+  game/DisableBombHold.c's fn_8005B354 (r6-vs-r7,
   14/34->0), game/InitActorExtraDataDefaults.c's
   MaybeInitActorExtraDataDefaults (asymmetric 2-then-1 scheduling gap,
   5/192 bytes->0). Try this FIRST whenever a diff shows the same 2

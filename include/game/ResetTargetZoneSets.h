@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void ResetSpawnParamRecordCluster(void);
+void ResetTargetZoneSets(void);
 
 #endif

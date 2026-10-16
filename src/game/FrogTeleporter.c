@@ -252,9 +252,9 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
         break;
     }
     marker = SpawnTeleportMarker(self, player, 3);
-    StartFollowLimitTimer(marker, 1.0f, SetChainedFieldFlag2, IsChainedFieldClear2);
+    StartFollowLimitTimer(marker, 1.0f, StopTeleportMarkerParticles, AreTeleportMarkerParticlesDone);
     if (state->follower != NULL) {
-        StartFollowLimitTimer(state->follower, 1.0f, SetChainedFieldFlag, IsChainedFieldClear);
+        StartFollowLimitTimer(state->follower, 1.0f, StopTeleporterFollowerParticles, AreTeleporterFollowerParticlesDone);
         state->follower = NULL;
     }
     state->timer = 2.0f;
@@ -307,7 +307,7 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
                     carrier->particleTasks[0] = AllocParticleTask(carrier, 2, 0x200, &marker->pos, marker);
                     carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                     carrier->flags |= ACTOR_FLAG_DYNAMIC;
-                    StartFollowLimitTimer(marker, 1.0f, SetChainedFieldFlag3, IsChainedFieldClear3);
+                    StartFollowLimitTimer(marker, 1.0f, StopTeleportEntryParticles, AreTeleportEntryParticlesDone);
                     switch (state->courseGroup) {
                     case 1:
                         PlaySfxAtPositionB(0x14E, &actor->pos, 20.0f);
@@ -544,14 +544,11 @@ void SetFrogTeleporterTextures(Actor *actor, Actor *owner, s32 *textureSlots) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Part of a small contiguous getter/setter cluster (see
- * SetChainedFieldFlag's siblings 2/3 and the paired
- * IsChainedFieldClear/2/3); walks ctx+8 then that+0x68 to reach a
- * sub-object and, if found, ORs bit 0x4 into its +0x18 u16 flags field.
- * Always returns 0. No direct bl callers found - likely
- * function-pointer-table referenced.
+ * StartFollowLimitTimer stop callback for the burst spawned when the frog
+ * enters the teleporter: pauses the particle task of its child (PARTICLE_TASK_PAUSED) so it spawns no more.
+ * Returns 0.
  */
-s32 SetChainedFieldFlag3(void *ctx) {
+s32 StopTeleportEntryParticles(void *ctx) {
     void *owner;
     void *sub;
 
@@ -561,7 +558,7 @@ s32 SetChainedFieldFlag3(void *ctx) {
     }
     sub = ((Actor *) owner)->particleTasks[0];
     if (sub != NULL) {
-        ((ParticleTask *) sub)->flags |= 4;
+        ((ParticleTask *) sub)->flags |= PARTICLE_TASK_PAUSED;
     }
     return 0;
 }
@@ -571,14 +568,11 @@ s32 SetChainedFieldFlag3(void *ctx) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Implements `return field(ctx->8->0x68, +0x38) == 0;` (compiled via a
- * cntlzw/srwi bool-from-zero idiom). Part of a small contiguous getter/setter
- * cluster (see IsChainedFieldClear's siblings 2/3 and the paired
- * SetChainedFieldFlag/2/3); walks ctx+8 then that+0x68 to reach a
- * sub-object, returning TRUE (and TRUE if either pointer is NULL) when its
- * +0x38 flag word is all-clear.
+ * StartFollowLimitTimer done callback for the burst spawned when the frog
+ * enters the teleporter: whether its child's particle task has no live particles left (TRUE when there is no
+ * child or task).
  */
-s32 IsChainedFieldClear3(void *ctx) {
+s32 AreTeleportEntryParticlesDone(void *ctx) {
     void *owner;
     void *sub;
 
@@ -598,14 +592,11 @@ s32 IsChainedFieldClear3(void *ctx) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Part of a small contiguous getter/setter cluster (see
- * SetChainedFieldFlag's siblings 2/3 and the paired
- * IsChainedFieldClear/2/3); walks ctx+8 then that+0x68 to reach a
- * sub-object and, if found, ORs bit 0x4 into its +0x18 u16 flags field.
- * Always returns 0. No direct bl callers found - likely
- * function-pointer-table referenced.
+ * StartFollowLimitTimer stop callback for a teleport marker: pauses the
+ * particle task of its child (PARTICLE_TASK_PAUSED) so it spawns no more.
+ * Returns 0.
  */
-s32 SetChainedFieldFlag2(void *ctx) {
+s32 StopTeleportMarkerParticles(void *ctx) {
     void *owner;
     void *sub;
 
@@ -615,7 +606,7 @@ s32 SetChainedFieldFlag2(void *ctx) {
     }
     sub = ((Actor *) owner)->particleTasks[0];
     if (sub != NULL) {
-        ((ParticleTask *) sub)->flags |= 4;
+        ((ParticleTask *) sub)->flags |= PARTICLE_TASK_PAUSED;
     }
     return 0;
 }
@@ -625,14 +616,11 @@ s32 SetChainedFieldFlag2(void *ctx) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Implements `return field(ctx->8->0x68, +0x38) == 0;` (compiled via a
- * cntlzw/srwi bool-from-zero idiom). Part of a small contiguous getter/setter
- * cluster (see IsChainedFieldClear's siblings 2/3 and the paired
- * SetChainedFieldFlag/2/3); walks ctx+8 then that+0x68 to reach a
- * sub-object, returning TRUE (and TRUE if either pointer is NULL) when its
- * +0x38 flag word is all-clear.
+ * StartFollowLimitTimer done callback for a teleport marker: whether its
+ * child's particle task has no live particles left (TRUE when there is no
+ * child or task).
  */
-s32 IsChainedFieldClear2(void *ctx) {
+s32 AreTeleportMarkerParticlesDone(void *ctx) {
     void *owner;
     void *sub;
 
@@ -652,14 +640,11 @@ s32 IsChainedFieldClear2(void *ctx) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Part of a small contiguous getter/setter cluster (see
- * SetChainedFieldFlag's siblings 2/3 and the paired
- * IsChainedFieldClear/2/3); walks ctx+8 then that+0x68 to reach a
- * sub-object and, if found, ORs bit 0x4 into its +0x18 u16 flags field.
- * Always returns 0. No direct bl callers found - likely
- * function-pointer-table referenced.
+ * StartFollowLimitTimer stop callback for the teleporter's follower: pauses the
+ * particle task of its child (PARTICLE_TASK_PAUSED) so it spawns no more.
+ * Returns 0.
  */
-s32 SetChainedFieldFlag(void *ctx) {
+s32 StopTeleporterFollowerParticles(void *ctx) {
     void *owner;
     void *sub;
 
@@ -669,7 +654,7 @@ s32 SetChainedFieldFlag(void *ctx) {
     }
     sub = ((Actor *) owner)->particleTasks[0];
     if (sub != NULL) {
-        ((ParticleTask *) sub)->flags |= 4;
+        ((ParticleTask *) sub)->flags |= PARTICLE_TASK_PAUSED;
     }
     return 0;
 }
@@ -679,14 +664,11 @@ s32 SetChainedFieldFlag(void *ctx) {
  * @note Size: 0x38
  * @note Match: 100%
  *
- * Implements `return field(ctx->8->0x68, +0x38) == 0;` (compiled via a
- * cntlzw/srwi bool-from-zero idiom). Part of a small contiguous getter/setter
- * cluster (see IsChainedFieldClear's siblings 2/3 and the paired
- * SetChainedFieldFlag/2/3); walks ctx+8 then that+0x68 to reach a
- * sub-object, returning TRUE (and TRUE if either pointer is NULL) when its
- * +0x38 flag word is all-clear.
+ * StartFollowLimitTimer done callback for the teleporter's follower: whether its
+ * child's particle task has no live particles left (TRUE when there is no
+ * child or task).
  */
-s32 IsChainedFieldClear(void *ctx) {
+s32 AreTeleporterFollowerParticlesDone(void *ctx) {
     void *owner;
     void *sub;
 

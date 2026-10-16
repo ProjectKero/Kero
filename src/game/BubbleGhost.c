@@ -109,9 +109,9 @@ Actor *InitBubbleGhost(Actor *actor, Actor *partner) {
     extra->minSpeed = 3.0f;
     extra->maxSpeed = 3.5f;
     extra->effectA = AllocActorWithBytes(actor, 0x1B, 2);
-    SetActorFlag0x20000000AndClearExtraDataByte0x12(extra->effectA);
+    StopFadeAndDisable(extra->effectA);
     extra->effectB = AllocActorWithBytes(extra->partner, 0x1B, 2);
-    SetActorFlag0x20000000AndClearExtraDataByte0x12(extra->effectB);
+    StopFadeAndDisable(extra->effectB);
     ConfigureActorSubStateEffect(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);
     ConfigureActorSubStateEffect(extra->effectB, extra->partner, 2, g_timedEventLogSet.vec.z);
     partnerExtra = (BubbleGhostPartnerExtraData *) partner->extraData;

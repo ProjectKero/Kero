@@ -801,7 +801,7 @@ config.libs = [
             Object(NonMatching, "game/GlowRings.c"),
             Object(NonMatching, "game/Target.c"),
             Object(Matching, "game/SetCurrentActorContext.c"),
-            Object(Matching, "game/ResetSpawnParamRecordCluster.c"),
+            Object(Matching, "game/ResetTargetZoneSets.c"),
             Object(Matching, "game/TargetZoneSets.c"),
             Object(NonMatching, "game/Gashapon.c"),
             Object(NonMatching, "game/Mountaintop.c"),

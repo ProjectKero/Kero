@@ -79,7 +79,7 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
     extra->hub = hub;
     extra->spare = spare;
     if (spare != NULL) {
-        ClearActorExtraDataFlag0x2At0x22(spare);
+        DisableBombHold(spare);
     }
     extra->ring[0] = ring0;
     extra->ring[1] = ring1;

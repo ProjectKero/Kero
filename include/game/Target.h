@@ -11,7 +11,7 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra);
 
 extern TargetRingSets g_targetRings;
 /* The boxes targets pick by their table index; AddTargetBox
- * fills them and ResetSpawnParamRecordCluster clears them. */
+ * fills them and ResetTargetZoneSets clears them. */
 extern TargetBoxes g_targetBoxes[1];
 
 #endif

@@ -109,7 +109,7 @@
 94 OpSetTaskSizeSpread
 95 OpSetTaskSpeedSpread
 96 OpSetTaskLifeSpread
-97 OpSetActorFieldsIfType2
+97 OpRefitParentBounds
 98 OpAllocChildActorWithShapeRecordBuffer
 99 OpReleaseActorPoolNode
 100 OpAppendMotionFrame
@@ -163,7 +163,7 @@
 148 OpAddDinoBirdLastSegmentChoice
 149 OpStartSceneLightFade
 150 OpRestoreSceneLightColor
-151 OpThreeLookupsOneFloatClampNegative2
+151 OpLinkActorPair2
 152 OpInitSpinSwitchConfig
 153 OpSetSnakeLaunch
 154 OpSpawnSalamanderController
@@ -202,7 +202,7 @@
 187 OpPlaceFollowViewEye
 188 OpSwitchAnimAndLoop
 189 OpSetRenderSlotPendingAnim
-190 OpGetActorExtraDataField2
+190 OpGetActorAnimIndex
 191 OpGetRenderSlotFlags
 192 OpFaceToward
 193 OpSetActorSubtype
@@ -237,7 +237,7 @@
 222 OpScatterTreeTextureOffsets
 223 OpInitScrollSurfaceMotion
 224 OpActorExtraDataPtrEvent
-225 OpThreeLookupsOneFloatClampNegative1
+225 OpLinkActorPair
 226 OpClassifySlotHeight
 227 OpInitElectricBall
 228 OpLinkRenderSlot
@@ -336,7 +336,7 @@
 321 RequestGashaponTransition
 322 OpInitTarget
 323 OpAddTargetRingRadius
-324 ForwardVoidCallToResetSpawnParamRecordCluster
+324 OpResetTargetZoneSets
 325 OpLookupToSetCurrentActorContext
 326 OpSetCurrentBonusBubblePoints
 327 OpSlotGroundPosition
@@ -461,8 +461,8 @@
 446 OpTrySpendResultsMoney
 447 OpAssignResultsPlaceBanners
 448 RequestBottleCapTransition
-449 OpOrChainElementFieldAlt
-450 OpOrChainElementField
+449 OpSetShapePrimitiveFlags
+450 OpSetModelPrimitiveFlags
 451 OpFlagsToChain
 452 OpPlaceActorAtOffset
 453 OpCheckMusicEnabled

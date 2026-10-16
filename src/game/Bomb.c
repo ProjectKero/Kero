@@ -31,8 +31,8 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *ex
  * @note Match: 100%
  *
  * Subtype-0x1D init. Allocates the extra-data substruct also used by
- * this file's own siblings (ClearActorExtraDataFlag0x2At0x22's
- * ClearActorExtraDataFlag0x2At0x22/RestoreActorScaleAndFlags - same +0x20/+0x22/
+ * this file's own siblings (DisableBombHold's
+ * DisableBombHold/RestoreActorScaleAndFlags - same +0x20/+0x22/
  * +0x24/+0x28/+0x30-0x38 fields, confirmed by that file's own reset
  * logic being this function's exact inverse): sets +0x40 to `b`, clears
  * the +0x28 linked-actor pointer, clears +0x20, resets the +0x24 timer
@@ -78,7 +78,7 @@ void InitBomb(s32 a, f32 b) {
  * non-NULL, clears the same 2 bits on ITS flags too. Finally clears
  * the substruct's own +0x21 byte. Was previously unclaimed, address-
  * contiguous right after this file's own
- * ClearActorExtraDataFlag0x2At0x22; sole real caller at
+ * DisableBombHold; sole real caller at
  * 0x80067d24, itself still fully unclaimed.
  */
 void RestoreActorScaleAndFlags(Actor *actor) {
@@ -108,10 +108,10 @@ void RestoreActorScaleAndFlags(Actor *actor) {
  * @note Size: 0x14
  * @note Match: 100%
  *
- * Clears bit 0x2 of a u16 field at the actor's own extra-data buffer
- * +0x22. No decompiled `bl` caller found yet.
+ * Stops the bomb from taking hold of the player: clears its "can take
+ * hold" flag (0x2). No caller found yet.
  */
-void ClearActorExtraDataFlag0x2At0x22(Actor *actor) {
+void DisableBombHold(Actor *actor) {
     BombExtraData *extra = actor->extraData;
     extra->flags &= 0xFFFFFFFD;
 }

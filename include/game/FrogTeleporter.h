@@ -10,17 +10,17 @@
 void DrawParticleColorQuads(struct SceneView *view, Actor *node, void *item);
 void AddPerpendicularXZ(void *a, void *b, void *out);
 void SetSplashParticleFade(void *arg0, void *arg1, f32 farg0);
-s32 IsChainedFieldClear(void *ctx);
+s32 AreTeleporterFollowerParticlesDone(void *ctx);
 
 /* The hook pairs StartFollowLimitTimer is given: the Set* function starts the
- * effect on the chained actors, the IsChainedFieldClear* function reports
+ * effect on the chained actors, the AreTeleporterFollowerParticlesDone* function reports
  * whether it has cleared. */
-s32 SetChainedFieldFlag(void *ctx);
+s32 StopTeleporterFollowerParticles(void *ctx);
 
-s32 IsChainedFieldClear2(void *ctx);
-s32 SetChainedFieldFlag2(void *ctx);
-s32 IsChainedFieldClear3(void *ctx);
-s32 SetChainedFieldFlag3(void *ctx);
+s32 AreTeleportMarkerParticlesDone(void *ctx);
+s32 StopTeleportMarkerParticles(void *ctx);
+s32 AreTeleportEntryParticlesDone(void *ctx);
+s32 StopTeleportEntryParticles(void *ctx);
 void SetFrogTeleporterTextures(Actor *actor, Actor *owner, s32 *textureSlots);
 void SetFrogTeleporterOrbitRadius(Actor *actor, f32 value);
 void SetFrogTeleporterLaunchSpread(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg);
