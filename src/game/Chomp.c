@@ -25,7 +25,6 @@
 #include "game/BlizzardMonster.h"
 #include "game/StepTracker.h"
 #include "game/Chomp.h"
-#include "game/TimedEventLog3C.h"
 #include "game/TimedEventPhaseLogs.h"
 #include "game/UnitAxes.h"
 #include "game/ActorCode.h"

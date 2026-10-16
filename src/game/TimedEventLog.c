@@ -2,13 +2,13 @@
 #include <stddef.h>
 #include <string.h>
 #include "game/TimedEventLog.h"
-#include "game/TimedEventLog3C.h"
+#include "game/StepTracker.h"
 #include "game/TimedEventLogSet.h"
 #include "game/ClearStepTracker.h"
 #include "game/ActorExtraDataGroup.h"
 
 TimedEventLogSet g_timedEventLogSet;
-TimedEventLog3C g_timedEventLog;
+StepTracker g_timedEventLog;
 
 /**
  * @note Address: 0x80060EFC

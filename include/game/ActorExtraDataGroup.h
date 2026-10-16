@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "game/StepTracker.h"
-#include "game/TimedEventLog3C.h"
 
 /* Puts a tracker that has been started back to its idle state. */
 void ResetStepTracker(StepTracker *tracker);
@@ -21,6 +20,6 @@ s32 GetTimedEventLogId(StepTracker *log, s32 index);
 s32 GetTrackerStep(StepTracker *tracker);
 
 s32 StepTimedTracker(StepTracker *tracker, f32 dt);
-void AppendTimedEventToLog(TimedEventLog3C *ctx, s32 b, s32 c, f32 a);
+void AppendTimedEventToLog(StepTracker *ctx, s32 b, s32 c, f32 a);
 
 #endif

@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/TimedEventPhaseLogs.h"
-#include "game/TimedEventLog3C.h"
+#include "game/StepTracker.h"
 
 void AppendTimedEventPhase2(Actor *actor, f32 time);
 void AppendTimedEventPhase1(Actor *actor, f32 time);
@@ -17,6 +17,6 @@ void AppendTimedEventPhaseLogEntry(f32 a, s32 b, s32 c);
 
 extern TimedEventPhaseLogs g_timedEventPhaseLogs;
 /* The log TickChomp tracks (game/DolphinRuntimeState.c). */
-extern TimedEventLog3C g_timedEventPhaseLog;
+extern StepTracker g_timedEventPhaseLog;
 
 #endif

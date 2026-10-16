@@ -2,12 +2,12 @@
 #include "game/TimedEventPhaseLog.h"
 #include "game/ActorExtraDataGroup.h"
 #include <string.h>
-#include "game/TimedEventLog3C.h"
+#include "game/StepTracker.h"
 #include "game/TimedEventPhaseLogs.h"
 #include "game/ClearStepTracker.h"
 
 TimedEventPhaseLogs g_timedEventPhaseLogs;
-TimedEventLog3C g_timedEventPhaseLog;
+StepTracker g_timedEventPhaseLog;
 
 /**
  * @note Address: 0x8005ADF4

@@ -12,18 +12,18 @@
  * @note Match: 100%
  *
  * Appends one entry to the timed-event log at `ctx` (see
- * game/TimedEventLog3C.h): `ctx->count` indexes 3 parallel arrays
- * (`thresholds`/`floats`/`longs`), written from `b`/`a`/`c` respectively,
+ * game/StepTracker.h): `ctx->count` indexes 3 parallel arrays
+ * (`thresholds`/`times`/`ids`), written from `b`/`a`/`c` respectively,
  * then increments.
  */
-void AppendTimedEventToLog(TimedEventLog3C *ctx, s32 b, s32 c, f32 a) {
+void AppendTimedEventToLog(StepTracker *ctx, s32 b, s32 c, f32 a) {
     s8 idx = ctx->count;
 
-    ctx->floats[idx] = a;
+    ctx->times[idx] = a;
     idx = ctx->count;
     ctx->thresholds[idx] = (u16) b;
     idx = ctx->count;
-    ctx->longs[idx] = c;
+    ctx->ids[idx] = c;
     ctx->count += 1;
 }
 
@@ -102,10 +102,10 @@ s32 GetTrackerStep(StepTracker *tracker) {
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Returns the id of entry `index` of a timed event log (its `longs`).
+ * Returns the id of entry `index` of a timed event log (its `ids`).
  */
 s32 GetTimedEventLogId(StepTracker *log, s32 index) {
-    return log->longs[index];
+    return log->ids[index];
 }
 
 /**

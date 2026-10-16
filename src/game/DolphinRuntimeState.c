@@ -23,7 +23,7 @@
 #include "game/MusicStreamState.h"
 #include "game/SoundBankState.h"
 #include "game/ResolvedCourseHandle.h"
-#include "game/TimedEventLog3C.h"
+#include "game/StepTracker.h"
 #include "game/ConfigState.h"
 #include "game/SweepQuery.h"
 #include "game/PickedActors.h"
