@@ -1685,7 +1685,7 @@ s32 HoldWorldHubPhase(WorldHubState *state, PadSlot *pad, f32 dt) {
  */
 s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
     if (state->field0x14F == 0) {
-        if ((s8) state->field0x14E == -1) {
+        if (state->field0x14E == -1) {
             WorldHubCourse *course = &g_generatedCourse;
             s32 i;
             s32 usedMask;
@@ -1709,7 +1709,7 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
             }
             g_activeCourse = course;
         } else {
-            g_activeCourse = &g_worldHubCourses[(s8) state->field0x14E];
+            g_activeCourse = &g_worldHubCourses[state->field0x14E];
         }
         {
             s8 movie = g_activeCourse->introMovie;

@@ -62,7 +62,7 @@ typedef struct {
                 * ExitVsArenaState; no confirmed reader found. */
     u8 pad0B;  /* +0xB - unconfirmed; no consuming file anywhere in the
                 * project accesses this offset. */
-    s32 score; /* +0xC (record-relative), absolute +0x10 for player 0 - THE
+    u32 score; /* +0xC (record-relative), absolute +0x10 for player 0 - THE
                * real multi-purpose "score/time" field: ExitLevelState
                * copies the live PlayerState.score here at
                * level-exit; ScorecardStateInit's own `init` BOTH

@@ -3815,7 +3815,7 @@ void OpSelectLevelTransitionCandidates(KeroFiber *record, void *stack) {
     order[3] = 3;
     for (i = 0; i < 4; i++) {
         for (j = i + 1; j < 4; j++) {
-            if (g_levelTransitionParams.players[order[i]].score < (u32) g_levelTransitionParams.players[order[j]].score) {
+            if (g_levelTransitionParams.players[order[i]].score < g_levelTransitionParams.players[order[j]].score) {
                 u8 tmp = order[i];
 
                 order[i] = order[j];

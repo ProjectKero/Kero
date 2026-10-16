@@ -649,7 +649,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
                 ctx->state = 0;
                 if (++g_currentSaveSlot->courseHole >= 4) {
                     if (g_levelTransitionParams.exitReason == 4) {
-                        if (g_levelTransitionParams.players[0].score != (u32) g_levelTransitionParams.players[1].score) {
+                        if (g_levelTransitionParams.players[0].score != g_levelTransitionParams.players[1].score) {
                             outcome = 1;
                         } else {
                             g_levelTransitionParams.exitReason = 5;
@@ -666,7 +666,7 @@ void TickScorecardState(ScorecardContext *ctx, s32 elapsedFrames) {
                     } else if (reason == 7) {
                         outcome = 3;
                     } else if (reason == 5) {
-                        if (g_levelTransitionParams.players[0].score != (u32) g_levelTransitionParams.players[1].score) {
+                        if (g_levelTransitionParams.players[0].score != g_levelTransitionParams.players[1].score) {
                             outcome = 1;
                         }
                     } else if (reason == 4) {
@@ -950,7 +950,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
             DrawScorecardHeadToHead(ctx);
 
             if (ctx->viewMode == 2) {
-                if (ctx->holeCount < 4 && g_levelTransitionParams.players[0].score == (u32) g_levelTransitionParams.players[1].score) {
+                if (ctx->holeCount < 4 && g_levelTransitionParams.players[0].score == g_levelTransitionParams.players[1].score) {
                     SetTexturedBlendState();
                     SetColoredTexturedQuadState(1);
                     DrawColoredQuadAtCorners(&g_scorecardTieBannerRect, 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
@@ -958,7 +958,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
                     DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], -1);
                 }
             } else {
-                if (ctx->holeCount == 4 && g_levelTransitionParams.players[0].score == (u32) g_levelTransitionParams.players[1].score) {
+                if (ctx->holeCount == 4 && g_levelTransitionParams.players[0].score == g_levelTransitionParams.players[1].score) {
                     SetTexturedBlendState();
                     SetColoredTexturedQuadState(1);
                     DrawColoredQuadAtCorners(&g_scorecardTieBannerRect, 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);

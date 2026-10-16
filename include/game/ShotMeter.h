@@ -25,7 +25,7 @@ typedef struct ShotMeter {
     f32 field10;        /* 0x10: the player preset's params[1] for the turn */
     f32 hudSlide;       /* 0x14: the shot HUD's slide-in, while flags bit 31 is set */
     f32 swapTime;       /* 0x18: 0 to 1 after a player change: grows the new player's icon, shrinks the last one's */
-    u8 rising;          /* 0x1C: the power is rising (it bounces between 0 and 1) */
+    s8 rising;          /* 0x1C: the power is rising (it bounces between 0 and 1) */
     u8 mode;            /* 0x1D: SHOT_METER_* */
     u8 player;          /* 0x1E: the active player last seen (0xFF for none) */
     u8 previousPlayer;  /* 0x1F: the one before (0xFF for none) */

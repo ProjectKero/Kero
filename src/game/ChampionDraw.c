@@ -1311,7 +1311,7 @@ void UpdateShotMeter(ShotMeter *meter, f32 dt) {
             rate *= 0.4f;
         }
 
-        if ((s8) meter->rising != 0) {
+        if (meter->rising != 0) {
             meter->power += rate;
             if (meter->power >= 1.0f) {
                 meter->power = 1.0f;

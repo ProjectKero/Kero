@@ -612,7 +612,7 @@ static inline void UpdateShopItemBlock(ShopState *ctx, ShopItem *item, SaveSlotD
         if (ctx->field002 != 0) {
             if (GetItemPurchaseCount(slot, item->kind) >= 0x63) {
                 item->blocked = 2;
-            } else if ((u32) g_currentSaveSlot->money < item->price) {
+            } else if (g_currentSaveSlot->money < item->price) {
                 item->blocked = 1;
             } else {
                 item->blocked = 0;
@@ -620,7 +620,7 @@ static inline void UpdateShopItemBlock(ShopState *ctx, ShopItem *item, SaveSlotD
         } else {
             if (GetItemPurchaseCount(slot, item->kind) >= 0x63) {
                 item->blocked = 2;
-            } else if ((u32) g_currentSaveSlot->money < item->price) {
+            } else if (g_currentSaveSlot->money < item->price) {
                 item->blocked = 1;
             } else {
                 item->blocked = 0;

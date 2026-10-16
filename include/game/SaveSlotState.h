@@ -74,7 +74,7 @@ typedef struct SaveSlotData {
     u8 pad6A[0x6E - 0x6A];
     u8 bottleCapNotice; /* +0x6E - show the world hub's "New BottleCap!" popup */
     u8 unlocksNotice;   /* +0x6F - show it for `pendingUnlocks`, then apply them */
-    s32 money; /* +0x70 - money/points total, seeded to 0x7D0 (2000) at
+    u32 money; /* +0x70 - money/points total, seeded to 0x7D0 (2000) at
                 * fresh-slot creation; see ShopMenuGrid's own
                 * comment. */
     u32 soloWorldMask : 8; /* +0x74 - a bit per course group finished without a rival;

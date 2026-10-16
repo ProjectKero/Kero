@@ -121,7 +121,7 @@ typedef struct WorldHubState {
     u8 pad148[0x14C - 0x148]; /* 0x148: unconfirmed */
     s8 cursorCourseIndex; /* 0x14C: which course within worldSlots[currentWorldIndex] the pad cursor currently highlights */
     u8 field0x14D;    /* 0x14D: the chosen course's WorldHubCourseSlot.characterId, copied on A-button confirm */
-    u8 field0x14E;    /* 0x14E: the chosen course's WorldHubCourseSlot.courseIndex, copied on A-button confirm */
+    s8 field0x14E;    /* 0x14E: the chosen course's WorldHubCourseSlot.courseIndex, copied on A-button confirm */
     u8 field0x14F;    /* 0x14F: cleared to 0 on A-button confirm */
     s32 field0x150; /* 0x150: nonzero -> Update's phase-7 draw step (DrawWorldHubCourseList) is SKIPPED */
     s32 helpOverlayWanted; /* 0x154: SAME offset/role as PlanetSelectState's own unk154 - nonzero while PAD_BUTTON_X is held (gates the help overlay), reset every substep-7 phase entry */

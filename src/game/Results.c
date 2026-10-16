@@ -1691,7 +1691,7 @@ s32 AwardRandomBonus(void) {
                     continue;
                 }
                 g_levelTransitionParams.players[winner].score += g_resultsBonusPoints[category];
-                if ((u32) g_levelTransitionParams.players[winner].score > MAX_SCORE) {
+                if (g_levelTransitionParams.players[winner].score > MAX_SCORE) {
                     g_levelTransitionParams.players[winner].score = MAX_SCORE;
                 }
                 g_levelTransitionParams.time[j] += g_resultsBonusPoints[category];
