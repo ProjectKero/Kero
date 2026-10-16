@@ -4487,8 +4487,9 @@ void OpAddItemToInventory(KeroFiber *record, void *stack) {
  * The add-one block is OpAddItemToInventory's body duplicated inline at
  * both spots, as in retail; calling it would emit a bl.
  *
- * NonMatching: retail keeps the item-count loop as a ctr loop and reads
- * the slots with register-indexed loads.
+ * NonMatching: register numbering only: retail keeps the save slot in r31
+ * and the stocked-item index in r29, ours the other way round. Declaration
+ * orders and a function-scope `state` do not swap them.
  */
 void OpGivePlayerItem(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
