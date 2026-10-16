@@ -188,10 +188,15 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   and uses that register both for a field store and as a loop's starting
   counter (and ours has two `li rN, 0`), write the chained assignment
   `obj->flags = i = 0;` and start the loop with `for (; i < n; ...)`.
-  Confirmed: game/ParticlePools.c StepTrailPool (31 -> 0). Not the same
-  case as a strength-reduced `i * K` that retail copies from `i`
-  (`mr rB, rA` after `li rA, 0`): chained forms did not fix that one
-  (UpdateVsArenaState, DrawResultsPromptPopup).
+  Confirmed: game/ParticlePools.c StepTrailPool (31 -> 0).
+- **A copied zero means an inlined helper.** When retail loads a zero and
+  copies it (`li rA, 0` then `mr rB, rA`) where ours loads two zeros, no
+  chained assignment reproduces it; inlining does. In every matched case
+  the copy sits in an inlined function (ClassifyBoxVsPlanes in
+  CullOctreeMeshFaces), and UpdateDelayedEmitter's copy appears as soon as
+  its loop becomes a call to UpdateEmitterParticles. Look for an existing
+  function with the same loop and call it. Open cases: UpdateVsArenaState,
+  DrawResultsPromptPopup, TickDinoBird, AwardRandomBonus, TickMountaintop.
 - **Statement-pair order** (e.g. flag OR vs index store): swapping two
   independent adjacent statements flips which value gets r0 vs r3.
 - **Index literal form**: `(idx + 1) * 8` vs `idx * 8 + 8` changes whether
