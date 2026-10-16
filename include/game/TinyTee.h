@@ -21,8 +21,8 @@ void ResumeTinyTee(Actor *actor);
 
 void PauseTinyTee(Actor *actor);
 
-Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, u16 shapeA, u16 shapeB, u16 shapeC,
-                       u16 shapeD, u16 shapeE, u16 shapeF, u16 shapeG);
+Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shapeA, s32 shapeB, s32 shapeC,
+                       s32 shapeD, s32 shapeE, s32 shapeF, s32 shapeG);
 
 extern Actor *g_actorCode07Sfx;
 

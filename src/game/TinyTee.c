@@ -80,7 +80,7 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body
 /**
  * @note Address: 0x80037AC4
  * @note Size: 0x290
- * @note Match: 94.57% (fuzzy) 89 (objcmp) 89 (rawdiff)
+ * @note Match: 93.23% (fuzzy) 89 (objcmp) 89 (rawdiff)
  *
  * Makes `actor` a code 7 actor: it is dropped on the ground, resized to
  * 1, flagged and given a child with a shape record buffer, linked into the
@@ -88,9 +88,16 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body
  * facing when it is first) and its child is given seven history entries
  * with the shape indices `shapeA` to `shapeG`. `event` is the event index it
  * starts at each phase and `childKind` a byte of the child's extra data.
+ * The shape indices are full words: retail loads the stacked ones with lwz.
+ *
+ * NonMatching: register numbering: retail gives `child` r31, `childExtra`
+ * r30, the arguments r19-r29 and `body` r18; ours `body` r31, `child` r29
+ * and the arguments r18-r28. No order of the four declarations changes it.
+ * With u16 shape indices (lhz) the fuzzy score is higher (94.57%) at the
+ * same 89 differences.
  */
-Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, u16 shapeA, u16 shapeB, u16 shapeC,
-                       u16 shapeD, u16 shapeE, u16 shapeF, u16 shapeG) {
+Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shapeA, s32 shapeB, s32 shapeC,
+                       s32 shapeD, s32 shapeE, s32 shapeF, s32 shapeG) {
     f32 groundY;
     TinyTeeBody *body;
     MotionNodeState *childExtra;
