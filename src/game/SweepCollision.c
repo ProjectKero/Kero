@@ -137,11 +137,13 @@ static inline s32 PointInsideFace(Vec *vertices, u16 *idxArr, s32 count, s32 axi
     cur.b = last[axisB];
     cur.a = last[axisA];
     for (i = 0; i < count; i++) {
-        f32 *vtx = &vertices[idxArr[i]].x;
-        f32 curB = vtx[axisB];
-        f32 curA = vtx[axisA];
+        f32 *vtx;
+        f32 curB, curA;
 
         prev = cur;
+        vtx = &vertices[idxArr[i]].x;
+        curB = vtx[axisB];
+        curA = vtx[axisA];
         cur.b = curB;
         cur.a = curA;
         if ((curB - prev.b) * (pointA - prev.a) - (curA - prev.a) * (pointB - prev.b) > kSegmentIntersectEpsilon) {
@@ -880,7 +882,7 @@ s32 TestPointVsActor(void *self, void *node, Vec *pos, f32 threshold) {
 /**
  * @note Address: 0x800B6A0C
  * @note Size: 0x388
- * @note Match: 99.21% (fuzzy) 28 (objcmp) 28 (rawdiff)
+ * @note Match: 99.41% (fuzzy) 21 (objcmp) 21 (rawdiff)
  *
  * Tests the segment in `rec` (transformedPoints, in `node`'s local space)
  * against a collision face mesh: `node`'s own shape, or `shape` when it is
@@ -1569,7 +1571,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
 /**
  * @note Address: 0x800B5268
  * @note Size: 0x40C
- * @note Match: 93.92% (fuzzy) 235 (objcmp) 235 (rawdiff)
+ * @note Match: 98.33% (fuzzy) 78 (objcmp) 78 (rawdiff)
  *
  * The per-actor collision-resolution driver: queries QueryCollisionTreeRange's
  * octree ONCE for every node overlapping `self`'s own AABB (`self`'s position
@@ -1645,16 +1647,12 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
  * latched to 1 (sticky across retries - once any pass commits a hit, the
  * final return is 1 even if a later retry pass finds nothing further).
  *
- * `self`/`node` are now real `Actor *` (see include/game/Actor.h),
- * and the local `sweep` record is now a real `SweepQueryContext` (see
- * include/game/SweepQueryContext.h - this file's own per-field derivation
- * above is what confirmed that struct) instead of a raw offset-cast byte
- * buffer - re-verified byte-for-byte unchanged (unchanged by that
- * conversion) after the conversion.
- * NonMatching: the face branch reads the shape's mesh fields after the
- * matrix calls, and the contact point, query position and result are
- * Vec copies, as retail's word copies are. The remaining gap is register
- * allocation and a few paired-single asm islands.
+ * NonMatching: register allocation only (78 raw diffs). The schedule
+ * matches, but retail gives the parameters, `head` and the list cursor
+ * r27-r31 and the face branch's locals r17-r25, where ours swaps the two
+ * groups. The `sweep` field addresses are loop invariants MWCC hoists
+ * itself; caching them in named pointer locals adds an instruction and
+ * scrambles the allocation (235 raw diffs).
  */
 s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
     f32 sentinel;
@@ -1663,18 +1661,9 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     f32 box[2][3];
     SweepQueryContext sweep;
     void *head;
-    u8 initScratch[0x40];
-    AlignedMtx44 mtx;
-    s32 result = 0;
-    /* retail materializes these 5 addresses (4 sub-fields of `sweep` plus
-     * the flag mask constant) exactly ONCE, before the retry loop even
-     * starts, and reuses them for the whole function rather than
-     * re-deriving `sweep + CONST` at every use. */
-    Vec *selfPosPtr;
-    f32 *posA;
-    f32 *posB;
-    f32 *contact;
-    u32 skipMask;
+    AlignedMtx44 initScratch;
+    Mtx44 mtx;
+    s32 result;
 
     box[0][0] = selfRec->pos.x + selfRec->extentMin.x - kCollisionQueryPad;
     box[0][1] = selfRec->pos.y + selfRec->extentMin.y - kCollisionQueryPad;
@@ -1691,31 +1680,25 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     /* dead/vestigial at this call site - retail passes a slice of the
      * shared `sweep` buffer itself (sweep+0x40) as this dead `out` output,
      * not a separately-allocated local - reproduced here the same way so the
-     * stack layout matches. `initScratch` stays a genuinely separate local -
-     * it doesn't alias sweep. See game/BuildNodeWorldAabbCorners.c's own doc
-     * comment for why both outputs are dead at this particular call site. */
-    BuildNodeWorldAabbCorners(sweep.unk40, self, initScratch);
+     * stack layout matches. `initScratch` is the function's one 16-byte
+     * aligned local (the realigning prologue); `mtx` at 0x38 is not. See
+     * game/BuildNodeWorldAabbCorners.c's own doc comment for why both
+     * outputs are dead at this particular call site. */
+    BuildNodeWorldAabbCorners(sweep.unk40, self, initScratch.m);
 
-    /* retail caches the sentinel in a saved FP register (f29) once here,
-     * before the retry loop even starts, and reuses that same cached copy
-     * for BOTH the per-retry reseed below and the final commit test at the
-     * bottom of the loop, rather than re-reading the global each time. */
+    /* Read once: f29 holds it for both the reseed and the commit test. */
     sentinel = kCollisionFltMax;
 
     sweep.self = self;
-    selfPosPtr = &sweep.srcPoints[0];
-    posA = (f32 *) &sweep.transformedPoints[0];
-    posB = (f32 *) &sweep.transformedPoints[1];
-    contact = (f32 *) &sweep.contactPoint;
-    skipMask = 0x400008;
-    *selfPosPtr = selfRec->pos;
+    sweep.srcPoints[0] = selfRec->pos;
+    result = 0;
 
     do {
     void *list = head;
 
+    sweep.srcPoints[1] = *otherRec;
     sweep.winnerNode = NULL;
     sweep.bestFraction = sentinel;
-    sweep.srcPoints[1] = *otherRec;
     /* retail computes this delta straight from `other`/`self->pos`
      * (the ORIGINAL pointers), not from the sweep+0x34.../0x28... cache
      * words just stored above - same value either way, just a different
@@ -1732,7 +1715,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
          * function sets on commit, so a node that won pass N is skipped on
          * pass N+1 rather than re-tested against the (now moved) `other`
          * position. */
-        if (flags & skipMask) {
+        if (flags & 0x400008) {
             continue;
         }
 
@@ -1742,18 +1725,19 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
             Vec *vertices;
             Vec *faceNormal;
             u16 *face;
-            s32 anyFaceHit = 0;
+            s32 anyFaceHit;
             s32 i;
 
-            BuildNodeWorldToLocalMtx(mtx.m, node);
+            BuildNodeWorldToLocalMtx(mtx, node);
             /* count=0xa here vs TestSweepVsFaceMesh's count=2 for the same call
              * shape - real meaning of a non-2 count for this callee is
              * unconfirmed. */
-            TransformPoints(mtx.m, posA, selfPosPtr, 0xa);
+            TransformPoints(mtx, sweep.transformedPoints, sweep.srcPoints, 0xa);
 
             vertices = shape->faceMesh.vertices;
             faceNormal = vertices + shape->faceMesh.vertexCount;
             face = (u16 *) (faceNormal + shape->faceMesh.normalCount);
+            anyFaceHit = 0;
 
             /* retail re-reads `faceMesh.faceCount` fresh from memory
              * every iteration of this loop condition rather than caching
@@ -1772,15 +1756,10 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
             }
 
             if (anyFaceHit) {
-                /* real source of this delta (sweep+0xa0) is the face loop's
-                 * own remaining-sweep output; best-effort - not
-                 * independently traced through TransformPoints's real
-                 * behavior. Accumulated into posB (sweep+0xc4) in place via
-                 * the same paired-single idiom used elsewhere in this file,
-                 * just ps_add instead of ps_sub. */
-                BuildNodeLocalToWorldMtx(mtx.m, node);
-                AddVecInPlace((Vec *) posB, &sweep.delta);
-                TransformPoint(contact, posB, mtx.m);
+                /* sweep.delta is the face tests' remaining-sweep output. */
+                BuildNodeLocalToWorldMtx(mtx, node);
+                AddVecInPlace(&sweep.transformedPoints[1], &sweep.delta);
+                TransformPoint(&sweep.contactPoint, &sweep.transformedPoints[1], mtx);
             }
 
             continue;
@@ -1843,39 +1822,19 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
 /**
  * @note Address: 0x800B504C
  * @note Size: 0x21C
- * @note Match: 96.44% (fuzzy) 17 (objcmp) 17 (rawdiff)
+ * @note Match: 100%
  *
- * Adjacent to the previously-unclaimed 33-function cluster. Queries
- * QueryCollisionTreeRange's octree AABB range search around `pos` (a `radius`-
- * sized box, with extra `kSteppableQueryPadY` padding on the Y axis only) against
- * `g_scene`'s own root node (`g_scene->poolNodeListHead`,
- * see include/game/Scene.h) with type
- * mask 0x104, then walks the returned singly-linked node list (each via
- * its own `+0x1C` field) looking for the node whose Y-axis "value"
- * (`node->0x30 + node->0x3c`) is closest to `pos`'s own Y (`arg1[1]`) -
- * same "same-sign: subtract abs, opposite-sign: add abs" idiom already
- * documented in ResolveCircleOverlapXZ. Only considers nodes with flag bit
- * 0x100 set; the 2-bit type field masked from that same flags word
- * (`flags & 3`) is always in [0, 4) by construction, so the `type >= 4`
- * branch retail keeps is dead code (kept here anyway to mirror the real
- * control-flow shape). On success, writes the winning node's Y-value to
- * `*outValue`, the node itself to `*outNode`, and returns 1; returns 0 if
- * QueryCollisionTreeRange found nothing or no candidate had the required flag.
+ * Finds the steppable node whose top is nearest `pos`'s height. Queries
+ * QueryCollisionTreeRange (type mask 0x104) from `g_scene`'s pool node list
+ * with a `radius` box around `pos`, padded by kSteppableQueryPadY on Y, and
+ * walks the hits whose flags have ACTOR_FLAG_STEPPABLE (0x100). Each node's
+ * top height is `node->pos.y + node->extentMax.y`; its distance to `pos[1]`
+ * is `| |pos[1]| - |top| |` when both have the same sign (tested on the raw
+ * float bits) and `| |pos[1]| + |top| |` otherwise. On success writes the
+ * nearest top to `*outValue`, the node to `*outNode` and returns 1, else 0.
  *
- * `node` is now a real `Actor *` (see include/game/Actor.h)
- * rather than a raw offset-cast pointer.
- *
- * `self` (r3) is a dead leading parameter: the function overwrites r3 with
- * `g_scene` before reading it. The caller (SettleYOnGround, @0x80010D48)
- * passes its own first argument straight through (`mr r3,r26; mr r4,r31(pos);
- * mr r5,...outValue; mr r6,...outNode`), so pos/outValue/outNode sit one
- * register right of where a 4-argument signature without it would put them.
- *
- * Each sign test reads the float's raw bit pattern as `s32`
- * (`*(s32 *) &x < 0`), which compiles to retail's integer `cmpwi`.
- *
- * NonMatching: retail stores the query box's minimum heights before its
- * maximum ones and numbers the floating-point temporaries differently.
+ * `self` is unused: the caller (SettleYOnGround) passes its own first
+ * argument through.
  */
 s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outNode, f32 radius) {
     f32 *pos = (f32 *) arg1;
@@ -1885,10 +1844,10 @@ s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outN
     f32 bestValue;
 
     box[0][0] = pos[0] - radius;
-    box[1][0] = pos[0] + radius;
     box[0][1] = (pos[1] - radius) - kSteppableQueryPadY;
-    box[1][1] = kSteppableQueryPadY + (pos[1] + radius);
     box[0][2] = pos[2] - radius;
+    box[1][0] = pos[0] + radius;
+    box[1][1] = kSteppableQueryPadY + (pos[1] + radius);
     box[1][2] = pos[2] + radius;
 
     list = QueryCollisionTreeRange(g_scene->poolNodeListHead, box[0], box[1], 0x104);
@@ -2530,7 +2489,7 @@ s32 TestVerticalProbeVsActor(Actor *node, Actor *self, Vec *pos, Vec *out, f32 t
 /**
  * @note Address: 0x800B3D4C
  * @note Size: 0x244
- * @note Match: 97.10% (fuzzy) 52 (objcmp) 52 (rawdiff)
+ * @note Match: 97.41% (fuzzy) 44 (objcmp) 44 (rawdiff)
  *
  * TestSweepVsFacePlaneAndPolygon for the segment in ctx->transformedPoints
  * (TestSweepVsFaceMesh's local-space sweep): the start is tested first,
@@ -2832,7 +2791,7 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *self, Vec *from, Vec *to, f32 rad
 /**
  * @note Address: 0x800B30A0
  * @note Size: 0x230
- * @note Match: 96.07% (fuzzy) 26 (objcmp) 26 (rawdiff)
+ * @note Match: 99.86% (fuzzy) 4 (objcmp) 4 (rawdiff)
  *
  * Tests the sweep from ctx->srcPoints[0] to [1] against one face of a
  * mesh: `face` is its u16 vertex count followed by indices into
@@ -2842,22 +2801,23 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *self, Vec *from, Vec *to, f32 rad
  * face (PointInsideFace). On a hit writes the push `normal * (threshold -
  * dotB)` to ctx->delta0 and returns 1.
  *
- * NonMatching: register allocation, and retail walks the index list
- * through a copy of `idxArr`. Retail keeps it out of line in its one
- * caller, AccumulateSweepAgainstFaceRecordList. Declaring the axis
- * indices first took rawdiff from 64 to 26 while the fuzzy percentage fell
- * from 98.11% to 96.07%.
+ * Retail keeps it out of line in its one caller,
+ * AccumulateSweepAgainstFaceRecordList.
+ *
+ * NonMatching: inside PointInsideFace, retail loads the projected point's
+ * two coordinates into f7/f9 the other way round (4 raw diffs). Swapping
+ * the pointA/pointB declarations or their uses, or the edge-test operand
+ * order, makes this and its sibling callers worse.
  */
 #pragma dont_inline on
 s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal) {
-    s32 axis, axisA, axisB;
-    s32 count = face[0];
-    u16 *idxArr = face + 1;
+    s32 count = *face++;
     f32 *n = &normal->x;
-    Vec *v0 = &vertices[idxArr[0]];
+    Vec *v0 = &vertices[face[0]];
     Vec hit;
     Vec delta;
     f32 dotA, dotB;
+    s32 axis, axisA, axisB;
 
     SubVec(&delta, &ctx->srcPoints[1], v0);
     dotB = DotVec(&delta, normal);
@@ -2883,7 +2843,7 @@ s32 TestSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *verti
         axisB = g_planeAxisPairs[axis * 2 + 1];
     }
 
-    if (PointInsideFace(vertices, idxArr, count, axisA, axisB, &hit)) {
+    if (PointInsideFace(vertices, face, count, axisA, axisB, &hit)) {
         ScaleVec(&ctx->delta0, normal, ctx->threshold - dotB);
         return 1;
     }
@@ -2999,7 +2959,7 @@ s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeade
 /**
  * @note Address: 0x800B2AEC
  * @note Size: 0x2CC
- * @note Match: 99.64% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 99.89% (fuzzy) 4 (objcmp) 4 (rawdiff)
  *
  * TestSweepVsFacePlaneAndPolygon for a mesh entry's face (the sweep in
  * ctx->transformedPoints) whose normal is not stored: it is computed from
