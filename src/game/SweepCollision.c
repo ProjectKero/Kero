@@ -2029,7 +2029,7 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
 /**
  * @note Address: 0x800B4A04
  * @note Size: 0x334
- * @note Match: 97.71% (fuzzy) 56 (objcmp) 56 (rawdiff)
+ * @note Match: 97.90% (fuzzy) 50 (objcmp) 50 (rawdiff)
  *
  * Per-candidate sweep-vs-capsule collision resolve, one of the 3 shape
  * tests ResolveActorSweepCollision's driver dispatches into (sibling of

@@ -2231,7 +2231,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 99.68% (fuzzy) 53 (objcmp) 53 (rawdiff)
+ * @note Match: 99.97% (fuzzy) 5 (objcmp) 5 (rawdiff)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -2285,6 +2285,9 @@ void UpdateGroundLedgeProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1,
     u8 *obj = (u8 *) arg1;
     u8 *self = (u8 *) arg0;
     f32 scale;
+    Vec boxMax;
+    Vec boxMin;
+    Vec proj;
     Vec spProbe; /* candidate probe position, projected ahead along obj's own direction */
     Plane *found; /* FindNearestNodeAndCacheResult's own result: the ground plane under the probe */
     f32 result = 0.0f;
@@ -2308,10 +2311,10 @@ void UpdateGroundLedgeProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1,
     case 0x200:
     case 0x800:
     case 0xA00:
-        scale = 0.2f * ((-(s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.8f;
+        scale = 0.2f * ((-(s8) (u8) arg1->markerSfx) / 128.0f) + 0.8f;
         break;
     default:
-        scale = 0.1f * ((-(s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
+        scale = 0.1f * ((-(s8) (u8) arg1->markerSfx) / 128.0f) + 0.9f;
         break;
     }
     ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, scale);
@@ -2351,7 +2354,6 @@ void UpdateGroundLedgeProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1,
             if ((arg0->pos.y - spProbe.y) > 0.5f) {
 ledge_search:
                 {
-                    Vec boxMin, boxMax;
                     void *actorNode = g_scene->octree;
 
                     AddVec(&boxMin, &arg0->pos, &arg0->extentMin);
@@ -2405,24 +2407,19 @@ ledge_search:
 
             if (DotVec(&arg0->rot[1], &g_unitAxes[1]) <= 0.8944272f) {
                 s32 sel = arg1->markerSfx & 0xFF00;
-                f32 fallAccel;
 
                 if (sel == 0x200 || sel == 0x800 || sel == 0xA00) {
-                    fallAccel = 0.8f * (-9.81f * arg1->scale);
+                    scale = 0.8f * (-9.81f * arg1->scale);
                 } else {
-                    fallAccel = -9.81f * arg1->scale;
+                    scale = -9.81f * arg1->scale;
                 }
 
-                spProbe.y = fallAccel;
+                spProbe.y = scale;
                 spProbe.x = 0.0f;
                 spProbe.z = 0.0f;
-                {
-                    /* Dead scratch - retail stores the projection
-                     * but this function never reads it back. */
-                    Vec proj;
-
-                    RejectVecScaleNz(&arg1->moveAccel, &proj, &spProbe, &arg0->rot[1]);
-                }
+                /* Dead scratch - retail stores the projection but this
+                 * function never reads it back. */
+                RejectVecScaleNz(&arg1->moveAccel, &proj, &spProbe, &arg0->rot[1]);
             }
 
             {
@@ -2431,8 +2428,8 @@ ledge_search:
                 SubVecXZ(&dir, &arg0->pos, &arg1->prevPos);
                 if (NormalizeVec3(&dir) > 1e-07f) {
                     if (DotVec(&dir, &arg0->rot[2]) < 0.0f && arg1->rootDelta.y < 0.0f) {
-                        arg1->unkF8.y = -dir.y;
                         arg1->unkF8.x = -dir.x;
+                        arg1->unkF8.y = -dir.y;
                         arg1->unkF8.z = -dir.z;
                     } else {
                         arg1->unkF8 = dir;
@@ -2457,8 +2454,8 @@ ledge_search:
             SetMovementPose(arg0, 0x1D);
             break;
         default: {
-            f32 velSq = DotVec(&arg1->moveAccel, &arg1->moveAccel);
             f32 dirSq = DotVec(&arg1->moveVelocity, &arg1->moveVelocity);
+            f32 velSq = DotVec(&arg1->moveAccel, &arg1->moveAccel);
 
             if ((velSq < 1e-07f && dirSq < 0.001f) || (s8) (u8) arg1->markerSfx == 0x7F) {
                 AbandonGroundMovement(arg0, arg1);
