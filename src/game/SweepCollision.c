@@ -2155,7 +2155,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
 /**
  * @note Address: 0x800B4620
  * @note Size: 0x3E4
- * @note Match: 99.26% (fuzzy) 28 (objcmp) 28 (rawdiff)
+ * @note Match: 99.64% (fuzzy) 12 (objcmp) 12 (rawdiff)
  *
  * Tests the sweep in `rec` (transformedPoints) against one face of a mesh
  * as a circle of radius `threshold`: the sweep's start must be in front of
@@ -2169,7 +2169,9 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
  * fraction and writes the push `normal * (threshold - dotB)` (y zeroed) to
  * rec->delta.
  *
- * NonMatching: register allocation.
+ * NonMatching: float registers in the edge loop (the vertex coordinates
+ * and the negated dB). Tried: every order of the four differences, the
+ * candidate coordinates swapped, and other spellings of the cross product.
  */
 s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *vertices, u16 *face, Vec *normal, f32 threshold) {
     s32 count = *face++;
@@ -2181,7 +2183,7 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *ver
     f32 dotA, dotB;
     f32 thresholdSq;
     s32 mask;
-    s32 axis, axisA, axisB;
+    s32 axisB, axisA, axis;
     s32 i;
     f32 t;
 
