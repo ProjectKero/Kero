@@ -3431,7 +3431,7 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f3
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, 7);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-    BindTextTexture(-1);
+    BindTextTexture(NO_TEXTURE);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
     SetChannelParams(0, 8, 1);

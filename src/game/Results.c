@@ -2026,7 +2026,7 @@ s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg) {
             }
         }
         SetFontAtlas(0);
-        BindTextTexture(-1);
+        BindTextTexture(NO_TEXTURE);
         DrawTextLineById(0x4C, 0x16C, record->items[0].text, (record->items[0].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
         DrawTextLineById(0x51, 0x194, record->items[1].text, (record->items[1].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
         return 1;

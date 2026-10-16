@@ -72,7 +72,7 @@ void DrawTimingCountdown(void) {
             LoadTextureCacheEntry(tex, 0, 0);
         }
         EnableBlendingB();
-        BindTextTexture(-1);
+        BindTextTexture(NO_TEXTURE);
         SetTexObj(0, GetTexCacheEntryPtr(g_renderState.texObjCache, tex->handle));
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0U);

@@ -23,6 +23,9 @@ void SetVtxAttr(s32 fmt, GXAttr attr, GXAttrType type, GXCompCnt compCnt, GXComp
 TexObjCacheEntry *SetTexObj(s32 slot, TexObjCacheEntry *texObj);
 TexObjCacheEntry *SetTexObjByIndex(s32 slot, s32 texCacheIndex);
 void SetDrawItemList(void *list);
+/* A texture id meaning "none": BindTextTexture(NO_TEXTURE) unbinds. */
+#define NO_TEXTURE (-1)
+
 void BindTextTexture(s32 texId);
 void ApplyDrawItemList(RenderState *rs, DrawItemList *list);
 s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s32 texSlot, DrawItemList *list);

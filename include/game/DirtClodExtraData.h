@@ -8,7 +8,7 @@
  * of dirt that puffs dust when the frog comes near and awards nothing. */
 typedef struct DirtClodExtraData {
     AnimBlendState anim;
-    s16 kind;               /* 0x1C: the texture of InitDirtClod's `dustSource`, or -1 (dust preset 6 instead of 8) */
+    s16 dustTexture;        /* 0x1C: the texture of InitDirtClod's `dustSource`, or NO_TEXTURE (dust preset 6 instead of 8) */
     u8 state;               /* 0x1E: 0 idle, 1 player away, 2 player near */
     u8 pad1F[5];
 } DirtClodExtraData;

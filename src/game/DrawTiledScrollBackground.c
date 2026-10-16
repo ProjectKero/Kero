@@ -26,7 +26,7 @@ void DrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
     u8 *top = (u8 *) &colorTop;
     u8 *bottom = (u8 *) &colorBottom;
 
-    BindTextTexture(-1);
+    BindTextTexture(NO_TEXTURE);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);

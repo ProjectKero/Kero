@@ -1993,7 +1993,7 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
         out[1] = (s32) ((1.0f - frac) * a[1] + frac * b[1]);
         out[2] = (s32) ((1.0f - frac) * a[2] + frac * b[2]);
     }
-    BindTextTexture(-1);
+    BindTextTexture(NO_TEXTURE);
     SetTexObjByIndex(0, GetTaskManagerSlotId(0));
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);

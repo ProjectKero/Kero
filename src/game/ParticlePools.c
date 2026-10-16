@@ -144,7 +144,7 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
         if (((NoisePool *) item)->texture == -1U) {
             ResolveTaskManagerTexture(item, ((NoisePool *) item)->textureName);
         }
-        BindTextTexture(-1);
+        BindTextTexture(NO_TEXTURE);
         SetTexObjByIndex(0, ((NoisePool *) item)->texture);
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
@@ -956,7 +956,7 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
         if (((WavePool *) item)->texture == -1U) {
             ResolveTaskManagerTexture(item, ((WavePool *) item)->textureName);
         }
-        BindTextTexture(-1);
+        BindTextTexture(NO_TEXTURE);
         SetTexObjByIndex(0, ((WavePool *) item)->texture);
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);

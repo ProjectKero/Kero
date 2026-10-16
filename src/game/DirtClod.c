@@ -42,7 +42,7 @@ static void PuffDirtClodDust(Actor *actor);
  * it is near, else 1. State 1 returns to 0 when the player is gone; when it
  * comes near the clod puffs dust: it spawns a sound-emitter actor at the origin of its
  * space (SpawnPositionedEmitter) with a particle actor carrying a task (AllocParticleTask, table
- * entry 6, or 8 when `kind` is not -1) whose callbacks StopDirtClodDust and
+ * entry 6, or 8 when the clod has a dust texture) whose callbacks StopDirtClodDust and
  * IsDirtClodDustDone are registered by StartFollowLimitTimer, plays sound 0x129 and
  * goes to 2. State 2 returns to 0 when the player is gone and to 1 when it
  * moves away. Returns 0.
@@ -181,7 +181,7 @@ static void PuffDirtClodDust(Actor *actor) {
     emitter->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     emitter->flags |= ACTOR_FLAG_DYNAMIC;
     carrier = AllocActor(ACTOR_TYPE_PARTICLE, (u32) emitter, -1);
-    if (self->kind == -1) {
+    if (self->dustTexture == NO_TEXTURE) {
         task = AllocParticleTask(carrier, 6, 6, &emitter->pos, emitter);
     } else {
         task = AllocParticleTask(carrier, 8, 6, &emitter->pos, emitter);
@@ -203,7 +203,7 @@ static inline s32 SetBillboardBlendState(ParticleTask *task, DirtClodExtraData *
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     }
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    BindTextTexture(owner->kind);
+    BindTextTexture(owner->dustTexture);
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);
     DisableTexCoordGen(0, 0, 4, 0x3C);

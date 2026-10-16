@@ -6,6 +6,7 @@
 
 #include "game/GetSceneTextureId.h"
 #include "game/InitDirtClod.h"
+#include "game/RenderPipeline.h"
 
 
 /**
@@ -27,8 +28,8 @@ void *InitDirtClod(void *ctx, void *dustSource) {
     if (dustSource != NULL) {
         result = GetSceneTextureId(((Actor *) dustSource)->shapeIndex);
     } else {
-        result = -1;
+        result = NO_TEXTURE;
     }
-    sub->kind = result;
+    sub->dustTexture = result;
     return ctx;
 }
