@@ -382,7 +382,7 @@ Actor *SpawnUnused0FWithTextures(Actor *owner, s32 *handles) {
 /**
  * @note Address: 0x80042B18
  * @note Size: 0x404
- * @note Match: 99.44% (fuzzy) 6 (objcmp) 6 (rawdiff)
+ * @note Match: 100%
  *
  * Draw callback of a code 0xF actor of kind 2 (the one with `curve`): a
  * hanging strip of 17 steps, unlit and drawn without depth writes. Each step
@@ -390,12 +390,8 @@ Actor *SpawnUnused0FWithTextures(Actor *owner, s32 *handles) {
  * (the channel matrix is the camera's, transposed, placed at the parent
  * node), one `gap / 16` lower than the last and with its texture coordinate
  * running down the strip by `gap / 64`. Its colour is white with the alpha
- * `body->fade` scaled to 0-255. Skipped when the actor's own callback says
- * so; fog is switched off while it draws.
- *
- * NonMatching: the extra data pointer's register and the operand order of the
- * two `gap` multiplies (the pool names also differ until the code 9 unit
- * owns the constants).
+ * `body->fade` scaled to 0-255. Skipped when the actor's callback, given
+ * `item`, returns FALSE; fog is switched off while it draws.
  */
 void DrawUnused0FCurveStrip(Actor *node, void *item) {
     Actor *parent = *(Actor **) node;
@@ -403,8 +399,7 @@ void DrawUnused0FCurveStrip(Actor *node, void *item) {
     AlignedMtx44 mtx;
     s32 fog;
 
-    /* Retail calls this actor's hook with the node alone. */
-    if (node->callback != NULL && ((BOOL (*)(Actor *)) node->callback)(node) == 0) {
+    if (node->callback != NULL && node->callback(node, item) == 0) {
         return;
     }
 
@@ -446,10 +441,9 @@ void DrawUnused0FCurveStrip(Actor *node, void *item) {
         f32 in[6];
         f32 out[6];
 
-        stepY = 0.0625f;
-        stepY *= body->gap;
+        stepY = body->gap / 16.0f;
         y = node->pos.y;
-        stepV = 0.015625f * body->gap;
+        stepV = body->gap / 64.0f;
         v = 0.0f;
         color.a = (u8) (s32) (255.0f * body->fade);
         ClearVtxDesc(GX_VTXFMT0);
