@@ -3166,7 +3166,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 99.45% (fuzzy) 160 (objcmp) 160 (rawdiff)
+ * @note Match: 99.46% (fuzzy) 158 (objcmp) 158 (rawdiff)
  *
  * Movement state of a walker swinging along a trajectory. Anim 15 is the
  * swing itself: it runs the swing-duration sub-state machine (unk46/unk47,
@@ -3369,47 +3369,43 @@ void UpdateSwingTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1, 
                 }
             }
         }
-        break;
-    }
+        {
+            Actor *hitNode = SweepProbeAt(arg0, arg1, &pos);
 
-    default:
-        break;
-    }
+            if (hitNode != NULL) {
+                if (!IsStoppedPose(arg1)) {
+                    u32 flags = hitNode->flags;
 
-    {
-        Actor *hitNode = SweepProbeAt(arg0, arg1, &pos);
+                    if (flags & ACTOR_FLAG_STEPPABLE) {
+                        Vec out;
 
-        if (hitNode != NULL) {
-            if (!IsStoppedPose(arg1)) {
-                u32 flags = hitNode->flags;
+                        if (TestVerticalProbeVsActor(hitNode, arg0, &pos, &out, 1.0f) != 0) {
+                            f32 span = hitNode->extentMax.y + hitNode->pos.y;
 
-                if (flags & ACTOR_FLAG_STEPPABLE) {
-                    Vec out;
-
-                    if (TestVerticalProbeVsActor(hitNode, arg0, &pos, &out, 1.0f) != 0) {
-                        f32 span = hitNode->extentMax.y + hitNode->pos.y;
-
-                        if (pos.y >= span - 0.25f && pos.y < 0.25f + span) {
-                            arg1->contact = hitNode;
-                            SeatOnGround(arg0, arg1);
-                            AbandonGroundMovement(arg0, arg1);
-                            return;
+                            if (pos.y >= span - 0.25f && pos.y < 0.25f + span) {
+                                arg1->contact = hitNode;
+                                SeatOnGround(arg0, arg1);
+                                AbandonGroundMovement(arg0, arg1);
+                                return;
+                            }
                         }
+                    } else if (ACTOR_IS_WALL(flags)) {
+                        arg1->supportNode = hitNode;
+                        SetMovementPose(arg0, 0x17);
+                        return;
                     }
-                } else if (ACTOR_IS_WALL(flags)) {
-                    arg1->supportNode = hitNode;
-                    SetMovementPose(arg0, 0x17);
-                    return;
+                }
+            } else {
+                AlignActorToMotion(arg0, arg1);
+
+                RefineActorGroundY(arg0, arg1, &pos, 0.0f);
+                if (arg0->pos.y < pos.y) {
+                    arg0->pos.y = pos.y;
                 }
             }
-        } else {
-            AlignActorToMotion(arg0, arg1);
-
-            RefineActorGroundY(arg0, arg1, &pos, 0.0f);
-            if (arg0->pos.y < pos.y) {
-                arg0->pos.y = pos.y;
-            }
         }
+        break;
+    }
     }
 }
 #pragma inline_max_size reset
