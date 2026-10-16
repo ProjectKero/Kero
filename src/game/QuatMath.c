@@ -110,21 +110,21 @@ void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
  * The quaternion of the 3x3 rotation `m` (e.g. an actor's basis rows),
  * padded to a 4x4 matrix and converted as Mtx44ToQuat does. Retail writes
  * the conversion out here instead of sharing Mtx44ToQuat's: it indexes the
- * local matrix directly, recomputing its stack address at each access.
+ * local matrix directly, recomputing its stack address at each access; the
+ * pivot's diagonal and off-diagonal reads index it as 16 floats.
  *
  * NonMatching: 120 raw diffs remain (FPR numbering in the diagonal-pivot
  * branch + 4-instruction length difference, target=648, base=644). In
  * that branch retail reloads kFloatOne and keeps m[2][2] in a register,
- * where this build keeps kFloatOne from the fill and reloads full.e[10].
+ * where this build keeps kFloatOne from the fill and reloads m[2][2].
  * Tried without gain: filling through an `f32 *` or an inline
- * Mtx33ToMtx44, `full.e[15]` in place of kFloatOne under the root, the
- * trace after the fill, and sharing Mtx44ToQuatInline (142).
+ * Mtx33ToMtx44, `full.m[3][3]` in place of kFloatOne under the root, the
+ * trace after the fill, sharing Mtx44ToQuatInline (142), 1.0f literals
+ * (137, 138), two-dimensional pivot indexing (142) and an `f32 *` to the
+ * matrix for the pivot reads (145).
  */
 void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
-    union {
-        Mtx44 m;
-        f32 e[16];
-    } full __attribute__((aligned(16)));
+    AlignedMtx44 full;
     f32 trace;
 
     trace = m[0][0] + m[1][1] + m[2][2];
@@ -150,9 +150,9 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
         f32 t = full.m[3][3] + trace;
         f32 s = kHalf * FastInvSqrt(t);
 
-        dst->x = s * (full.e[6] - full.e[9]);
-        dst->y = s * (full.e[8] - full.e[2]);
-        dst->z = s * (full.e[1] - full.e[4]);
+        dst->x = s * (full.m[1][2] - full.m[2][1]);
+        dst->y = s * (full.m[2][0] - full.m[0][2]);
+        dst->z = s * (full.m[0][1] - full.m[1][0]);
         dst->w = s * t;
     } else {
         f32 q[4];
@@ -160,20 +160,20 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
         s32 i, j, k;
 
         i = 0;
-        if (full.e[5] > full.e[0]) {
+        if (full.m[1][1] > full.m[0][0]) {
             i = 1;
         }
-        if (full.e[10] > full.e[i * 4 + i]) {
+        if (full.m[2][2] > ((f32 *) full.m)[i * 4 + i]) {
             i = 2;
         }
         j = kQuatNextAxis[i];
         k = kQuatNextAxis[j];
-        s = FastSqrt(kFloatOne + (full.e[i * 4 + i] - (full.e[j * 4 + j] + full.e[k * 4 + k])));
+        s = FastSqrt(kFloatOne + (((f32 *) full.m)[i * 4 + i] - (((f32 *) full.m)[j * 4 + j] + ((f32 *) full.m)[k * 4 + k])));
         q[i] = s * kHalf;
         s = (s != g_zeroFloat) ? kHalf / s : s;
-        q[3] = s * (full.e[j * 4 + k] - full.e[k * 4 + j]);
-        q[j] = s * (full.e[i * 4 + j] + full.e[j * 4 + i]);
-        q[k] = s * (full.e[i * 4 + k] + full.e[k * 4 + i]);
+        q[3] = s * (((f32 *) full.m)[j * 4 + k] - ((f32 *) full.m)[k * 4 + j]);
+        q[j] = s * (((f32 *) full.m)[i * 4 + j] + ((f32 *) full.m)[j * 4 + i]);
+        q[k] = s * (((f32 *) full.m)[i * 4 + k] + ((f32 *) full.m)[k * 4 + i]);
         dst->x = q[0];
         dst->y = q[1];
         dst->z = q[2];
