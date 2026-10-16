@@ -101,7 +101,7 @@ void SetClodField25(Actor *actor, s32 value) {
 /**
  * @note Address: 0x80062E58
  * @note Size: 0x2BC
- * @note Match: 99.09% (fuzzy) 17 (objcmp) 17 (rawdiff)
+ * @note Match: 99.14% (fuzzy) 16 (objcmp) 16 (rawdiff)
  *
  * State 0 of a Clod: waits for the level player to come to rest within a unit (on the ground plane) of either end
  * of the trigger while the player stands (state 6, not hurt). Within one unit
@@ -136,8 +136,8 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
                     StartKeroEvent(g_scene->vm, extra->trigger->eventIndex, extra->trigger, 2);
                 }
             } else {
-                dx = player->pos.x - extra->endA.x;
                 dz = player->pos.z - extra->endA.z;
+                dx = player->pos.x - extra->endA.x;
                 if (dz * dz + dx * dx < 1.0f) {
                     taken = 1;
                     extra->flags |= 1;
