@@ -180,7 +180,7 @@ static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub) {
  * `grabbed` is set the player is kept in pose 8. Returns 0.
  *
  * NonMatching: register numbering only.
- * @note Match: 99.73% (fuzzy) 18 (objcmp) 18 (rawdiff)
+ * @note Match: 99.77% (fuzzy) 16 (objcmp) 16 (rawdiff)
  */
 s32 TickSmushy(Scene *scene, Actor *actor) {
     SmushyExtraData *extra = actor->extraData;
@@ -192,10 +192,10 @@ s32 TickSmushy(Scene *scene, Actor *actor) {
             Actor *player = g_levelData->player;
 
             if (player != NULL && !(g_levelData->flags & 0x820)) {
-                RenderSlotExtraData *playerExtra = player->extraData;
-
-                if (playerExtra->pose == 6) {
+                if (((RenderSlotExtraData *) player->extraData)->pose == 6) {
                     if (IsLevelPlayerFlatNear(actor, 3.0f)) {
+                        RenderSlotExtraData *playerExtra = player->extraData;
+
                         playerExtra->pose = 8;
                         sub->phase = 1;
                         sub->grabbed = 1;
