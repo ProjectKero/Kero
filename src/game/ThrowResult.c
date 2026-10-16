@@ -967,7 +967,7 @@ void DrawSplitFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
 /**
  * @note Address: 0x8006C144
  * @note Size: 0x3AC
- * @note Match: 98.43% (fuzzy) 62 (objcmp) 62 (rawdiff)
+ * @note Match: 98.62% (fuzzy) 54 (objcmp) 54 (rawdiff)
  *
  * A byte-identical copy of DrawWindowFrame; the other table entry.
  */
@@ -976,11 +976,11 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
     s32 x;
     s32 x2;
     u32 y2;
-    s32 x3;
     s32 left;
     u32 right;
     s32 bottom;
     s32 top;
+    s32 x3;
     u32 lower;
     f32 edge;
 

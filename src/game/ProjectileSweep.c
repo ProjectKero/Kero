@@ -554,7 +554,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
 /**
  * @note Address: 0x80040A14
  * @note Size: 0x5D8
- * @note Match: 97.47% (fuzzy) 99 (objcmp) 99 (rawdiff)
+ * @note Match: 97.49% (fuzzy) 97 (objcmp) 97 (rawdiff)
  *
  * Whether `node` touches the part of the swept path that lies beside it. The
  * node's box corners are taken into the query's frame (the node's
@@ -580,8 +580,8 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
     s32 i;
     s32 first;
     s32 last;
-    Vec *walk;
     Vec *point;
+    Vec *walk;
     f32 z;
 
     BuildNodeLocalToWorldMtx(mtx.m, node);
