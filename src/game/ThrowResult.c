@@ -1010,7 +1010,7 @@ void DrawWindowFrameBackground(void *window, f32 *pos, f32 boardW, f32 boardH, f
     DrawQuadAtCorners(&g_windowFrameRects[8], 1, x, y, x2, y2);
     if ((s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) != 0) {
         SetColoredTexturedQuadState(1);
-        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
+        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
     }
 }
 
@@ -1066,7 +1066,7 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
     DrawQuadAtCorners(&g_windowFrameRects[8], 1, x, y, x2, y2);
     if ((s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) != 0) {
         SetColoredTexturedQuadState(1);
-        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
+        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
     }
 }
 
@@ -1108,7 +1108,7 @@ void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f
     if ((s32) (255.0f * ((ThrowResultScreen *) arg0)->fades[1].current) != 0) {
         SetColoredTexturedQuadState(1);
         DrawColoredQuadOffset(&g_offsetQuadRect, 1,
-            (u8) (255.0f * ((ThrowResultScreen *) arg0)->fades[1].current) | 0xFFFFFF00,
+            (u8) (s32) (255.0f * ((ThrowResultScreen *) arg0)->fades[1].current) | 0xFFFFFF00,
             dx, dy);
     }
 }
@@ -1172,7 +1172,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     SetColoredTexturedQuadState(1);
-    DrawColoredQuad(&g_throwMarkerBoardRect, 1, ((s32) (255.0f * (0.5f * ctx->fades[0].current)) & 0xFF) | 0x6400);
+    DrawColoredQuad(&g_throwMarkerBoardRect, 1, ((u32) (s32) (255.0f * (0.5f * ctx->fades[0].current)) & 0xFF) | 0x6400);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);

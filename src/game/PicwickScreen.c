@@ -548,7 +548,7 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
 
     {
         ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[5]);
-        color = (u8) (255.0f * state->tabPanels[2].level) | 0xFFFF0000 | 0xFF00;
+        color = (u8) (s32) (255.0f * state->tabPanels[2].level) | 0xFFFF0000 | 0xFF00;
         EnableBlendingB();
         BindTexture(shape->firstPrimitive.textureId);
         SetColoredTexturedQuadState(1);
@@ -603,7 +603,7 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
         int tick;
 
         for (tick = 0; tick < 0xF; tick++) {
-            DrawColoredQuad(&g_picwickFrameRects[0x49 + tick], 1, (u8) (255.0f * (state->tabPanels[2].level * state->optionTicks[tick].level)) | 0xFFFF0000 | 0xFF00);
+            DrawColoredQuad(&g_picwickFrameRects[0x49 + tick], 1, (u8) (s32) (255.0f * (state->tabPanels[2].level * state->optionTicks[tick].level)) | 0xFFFF0000 | 0xFF00);
         }
     }
 
@@ -642,7 +642,7 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
     {
         ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[5]);
 
-        backdropColor = (u8) (255.0f * state->tabPanels[0].level) | 0xFFFF0000 | 0xFF00;
+        backdropColor = (u8) (s32) (255.0f * state->tabPanels[0].level) | 0xFFFF0000 | 0xFF00;
 
         EnableBlendingB();
         BindTexture(shape->firstPrimitive.textureId);
@@ -716,7 +716,7 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
     {
         ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[5]);
 
-        color = (u8) (255.0f * state_->tabPanels[1].level) | 0xFFFF0000 | 0xFF00;
+        color = (u8) (s32) (255.0f * state_->tabPanels[1].level) | 0xFFFF0000 | 0xFF00;
         EnableBlendingB();
         BindTexture(shape->firstPrimitive.textureId);
         SetColoredTexturedQuadState(1);
@@ -909,13 +909,13 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
     BindTexture(shape->firstPrimitive.textureId);
     SetColoredTexturedQuadState(1);
     for (i = 0; i < 3; i++) {
-        u32 color = ((u8) (255.0f * state->tabIcons[i].level)) | 0xFFFF0000 | 0xFF00;
+        u32 color = ((u8) (s32) (255.0f * state->tabIcons[i].level)) | 0xFFFF0000 | 0xFF00;
 
         DrawColoredQuadOffset(&g_picwickTabRects[41], 1, color, 0x17 + i * 0xC4, 0x18);
     }
 
     if (state->cursorFade.alpha != 0) {
-        u32 color = ((u8) (255.0f * state->cursorFade.level)) | 0xFFFF0000 | 0xFF00;
+        u32 color = ((u8) (s32) (255.0f * state->cursorFade.level)) | 0xFFFF0000 | 0xFF00;
 
         DrawColoredQuadOffset(&g_picwickTabRects[10], 1, color,
             state->cursorX.current, state->cursorY.current);
@@ -930,7 +930,7 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
     BindTexture(shape->firstPrimitive.textureId);
     SetColoredTexturedQuadState(1);
     if (state->cursorFade.alpha < 0xFF) {
-        u32 color = ((u8) (255.0f * (1.0f - state->cursorFade.level))) | 0xFFFF0000 | 0xFF00;
+        u32 color = ((u8) (s32) (255.0f * (1.0f - state->cursorFade.level))) | 0xFFFF0000 | 0xFF00;
 
         DrawColoredQuadOffset(&g_picwickTabRects[44], 1, color,
             state->optionCursorX.current, state->optionCursorY.current);

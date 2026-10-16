@@ -731,7 +731,7 @@ static void DrawPlanetSelectPrompt(PlanetSelectState *state) {
     SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 0);
     FlushChannelState();
 
-    tint = ((s32) (255.0f * blend) & 0xFF) | 0xFFFFFF00;
+    tint = ((u32) (s32) (255.0f * blend) & 0xFF) | 0xFFFFFF00;
     if (!(g_levelTransitionParams.flags & 1)) {
         DrawColoredQuad(&g_planetSelectRects[0], 1, -1);
         DrawColoredQuad(&g_planetSelectRects[3], 1, tint);

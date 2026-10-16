@@ -13,6 +13,12 @@ left alone: dropping one can lean on an implicit pointer conversion.
 Files are worked in parallel (one worker per file); each writes its result
 back only when it finishes. Rebuild with ninja afterwards and run the usual
 checks (DOL hash, sync_match_percentages).
+
+An identical object only shows the meaning is unchanged where MWCC's
+behaviour is defined. Two kinds of cast are never tried, because removing
+them introduces undefined behaviour MWCC happens to compile the same way:
+a link of a cast chain (`(u8) (s32) f`), and an argument of a call to a
+function declared with `...`. Review the diff anyway before committing.
 """
 import argparse
 import hashlib
@@ -30,6 +36,50 @@ import elfutil  # noqa: E402
 
 NUMERIC = r'(?:const )?(?:unsigned |signed )?(?:s8|u8|s16|u16|s32|u32|s64|u64|f32|f64|int|char|short|long|BOOL)'
 CAST_RE = re.compile(r'\(' + NUMERIC + r'\) ?(?=[A-Za-z_(&*~!-])')
+
+
+CHAINED_RE = re.compile(r'\(' + NUMERIC + r'\) ?$')
+VARIADIC_RE = re.compile(r'\b([A-Za-z_][A-Za-z0-9_]*)\s*\([^;{]*\.\.\.\s*\)')
+
+
+def variadic_functions():
+    """Every function the headers and sources declare with `...`."""
+    names = set()
+    for d in ('include', 'src'):
+        for dirpath, _, files in os.walk(os.path.join(ROOT, d)):
+            for fn in files:
+                if fn.endswith(('.h', '.c')):
+                    text = open(os.path.join(dirpath, fn), errors='replace').read()
+                    names.update(m.group(1) for m in VARIADIC_RE.finditer(text))
+    return names
+
+
+def unsafe(text, m, variadic):
+    """A cast whose removal can change meaning even when MWCC's code does not:
+    one link of a cast chain (`(u8) (s32) f`: float to a narrow type is
+    undefined out of range, through s32 it wraps), or an argument of a
+    variadic call, where nothing converts it to the callee's expected type."""
+    if CHAINED_RE.search(text[max(0, m.start() - 24):m.start()]):
+        return True
+    if re.match(r'\(' + NUMERIC + r'\)', text[m.end():]):
+        return True
+    depth = 0
+    i = m.start() - 1
+    while i >= 0:
+        c = text[i]
+        if c == ')':
+            depth += 1
+        elif c == '(':
+            if depth == 0:
+                name = re.search(r'([A-Za-z_][A-Za-z0-9_]*)\s*$', text[:i])
+                if name and name.group(1) in variadic:
+                    return True
+            else:
+                depth -= 1
+        elif c in ';{}':
+            break
+        i -= 1
+    return False
 
 
 def compile_cmd(src):
@@ -77,6 +127,7 @@ def score(target, objpath, data):
 
 def sweep(job):
     src, dry = job
+    variadic = variadic_functions()
     args, rel = compile_cmd(src)
     target = os.path.join(ROOT, 'build/GKREB2/obj', rel[len('src/'):-2] + '.o')
     text = open(os.path.join(ROOT, rel)).read()
@@ -94,6 +145,9 @@ def sweep(job):
             m = CAST_RE.search(text, pos)
             if not m:
                 break
+            if unsafe(text, m, variadic):
+                pos = m.end()
+                continue
             cand = text[:m.start()] + text[m.end():]
             r = build(args, rel, cand, wd)
             accept = better = False

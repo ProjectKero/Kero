@@ -1219,7 +1219,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
                     }
                 }
                 *(u32 *) finalColor = *(u32 *) rgba;
-                finalColor[3] = (alphaScale * fadeFrac);
+                finalColor[3] = (u8) (s32) (alphaScale * fadeFrac);
 
                 if (i > 1) {
                     SubVec(&pos, cur - 1, cur);

@@ -160,7 +160,7 @@ TexturedRect g_shopGlowPanelRects[0x12] = {
  * it is defined). */
 /* A highlight glow's colour: white with the glow's alpha byte. */
 static inline u32 ShopGlowColor(u8 raw) {
-    return ((u8) (255.0f * ((1.0f / 255.0f) * raw))) | 0xFFFFFF00;
+    return ((u32) (u8) (s32) (255.0f * ((1.0f / 255.0f) * (f32) raw))) | 0xFFFFFF00;
 }
 
 typedef struct { u32 w[8]; } TextListHeader;

@@ -834,7 +834,7 @@ void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha) {
     } else if (alpha < 0.0f) {
         alpha = 0.0f;
     }
-    SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, (u8) (255.0f * alpha));
+    SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, (u8) (s32) (255.0f * alpha));
     SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
     SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 3);
     SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 2);

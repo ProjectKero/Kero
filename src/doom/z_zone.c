@@ -153,7 +153,7 @@ void Z_Free(void *ptr) {
     block = (memblock_t *) ((u8 *) ptr - sizeof(memblock_t));
 
     if (block->id != ZONEID) {
-        OSReport("Z_Free: freed a pointer (%08X) without ZONEID\n", block);
+        OSReport("Z_Free: freed a pointer (%08X) without ZONEID\n", (u32) block);
         return;
     }
 

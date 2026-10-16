@@ -1715,10 +1715,10 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
         for (i = 0; i < 2; i++) {
             u32 highlight;
 
-            DrawColoredQuad(&bgRects[i], 0x64, (u8) (255.0f * menuState->choiceScales[i]) | 0xFFFFFF00u);
-            DrawColoredQuad(&choiceRects[i], 0x64, (u8) (127.0f * menuState->choiceScales[i] + 128.0f) | 0xFFFFFF00u);
+            DrawColoredQuad(&bgRects[i], 0x64, (u8) (s32) (255.0f * menuState->choiceScales[i]) | 0xFFFFFF00u);
+            DrawColoredQuad(&choiceRects[i], 0x64, (u8) (s32) (127.0f * menuState->choiceScales[i] + 128.0f) | 0xFFFFFF00u);
 
-            highlight = (u8) (255.0f * menuState->highlightScale) | 0xFFFFFF00u;
+            highlight = (u8) (s32) (255.0f * menuState->highlightScale) | 0xFFFFFF00u;
             if (cursor == -1) {
                 DrawColoredQuad(&g_languageSelectCursorRects[i * 2 + 1], 1, 0xFFFFFFFFu);
             } else {

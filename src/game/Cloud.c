@@ -445,7 +445,7 @@ void DrawUnused0FCurveStrip(Actor *node, void *item) {
         y = node->pos.y;
         stepV = body->gap / 64.0f;
         v = 0.0f;
-        color.a = (255.0f * body->fade);
+        color.a = (u8) (s32) (255.0f * body->fade);
         ClearVtxDesc(GX_VTXFMT0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);

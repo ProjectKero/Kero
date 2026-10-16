@@ -658,7 +658,7 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
  */
 void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     OverlayFade *glow = &state->tabGlow[4 + playerIndex];
-    s32 panelColor = (u8) (255.0f * glow->level) | 0xFFFFFF00;
+    s32 panelColor = (u8) (s32) (255.0f * glow->level) | 0xFFFFFF00;
     u32 leftColor, rightColor;
     void *renderSlot;
     ShapeRecord *icon;
@@ -666,8 +666,8 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     f32 tabValue;
 
     tabValue = glow->level;
-    leftColor = (u8) (255.0f * (tabValue * (1.0f - state->doneMenuFade.level))) | 0xFFFFFF00;
-    rightColor = (u8) (255.0f * (tabValue * state->doneMenuFade.level)) | 0xFFFFFF00;
+    leftColor = (u8) (s32) (255.0f * (tabValue * (1.0f - state->doneMenuFade.level))) | 0xFFFFFF00;
+    rightColor = (u8) (s32) (255.0f * (tabValue * state->doneMenuFade.level)) | 0xFFFFFF00;
 
     renderSlot = g_actorTable[4];
     icon = GetRenderSlotIcon(renderSlot);
@@ -827,7 +827,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
             if (state->stockedItemCounts[state->stockedCursor[playerIndex]] != 0) {
                 DrawMultilineText(0x41, 0x17F, 0x12, 0x14, 0,
                                           g_activeStockedItemTable[state->stockedCursor[playerIndex]].desc,
-                                          (u8) (255.0f * (glow->level * (1.0f - state->doneMenuFade.level))) | 0x7D0000 | 0xFC00);
+                                          (u8) (s32) (255.0f * (glow->level * (1.0f - state->doneMenuFade.level))) | 0x7D0000 | 0xFC00);
             }
             break;
         }
@@ -836,7 +836,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
             DrawMultilineText(0x41, 0x17F, 0x12, 0x14, 0,
                                       g_activeStockedItemTable[pickedId].desc,
-                                      (u8) (255.0f * (glow->level * (1.0f - state->doneMenuFade.level))) | 0x7D0000 | 0xFC00);
+                                      (u8) (s32) (255.0f * (glow->level * (1.0f - state->doneMenuFade.level))) | 0x7D0000 | 0xFC00);
             break;
         }
         }
@@ -867,7 +867,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     u8 joined = state->joinedPlayerCount;
     s16 *slotX = g_vsPickSlotX[joined];
-    s32 color = (u8) (255.0f * state->tabGlow[3].level) | 0xFFFF0000 | 0xFF00;
+    s32 color = (u8) (s32) (255.0f * state->tabGlow[3].level) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
     s32 i;
     s32 count = joined + 1;
@@ -967,7 +967,7 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     u8 joined = state->joinedPlayerCount;
     s32 count = joined + 1;
     s16 *slotX = g_vsJoinSlotX[joined];
-    s32 color = (u8) (255.0f * state->tabGlow[2].level) | 0xFFFF0000 | 0xFF00;
+    s32 color = (u8) (s32) (255.0f * state->tabGlow[2].level) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
     s32 i;
     u8 cursor;
@@ -1054,7 +1054,7 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
  * NonMatching: register allocation.
  */
 void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
-    s32 color = (u8) (255.0f * state->tabGlow[1].level) | 0xFFFF0000 | 0xFF00;
+    s32 color = (u8) (s32) (255.0f * state->tabGlow[1].level) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
     s32 *rowY;
     s32 row;
@@ -1080,7 +1080,7 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     for (row = 0, y = 0x93; row < 4; row++, y += 0x50) {
         s32 bottom = y + 0x24;
         s32 top = y - 0x24;
-        u32 cellColor = (u8) (255.0f * (state->tabGlow[1].level * (2.0f * (state->widgets[row].current - 1.0f) + 0.5f))) | 0xFFFF0000 | 0xFF00;
+        u32 cellColor = (u8) (s32) (255.0f * (state->tabGlow[1].level * (2.0f * (state->widgets[row].current - 1.0f) + 0.5f))) | 0xFFFF0000 | 0xFF00;
         s32 x = 0x113;
 
         for (col = 0; col <= row; col++, x += 0x60) {
@@ -1131,7 +1131,7 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
  * locked, DrawVsArenaPromptBar draws what is over the frame.
  */
 void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
-    s32 color = (u8) (255.0f * state->tabGlow[0].level) | 0xFFFF0000 | 0xFF00;
+    s32 color = (u8) (s32) (255.0f * state->tabGlow[0].level) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
 
     icon = GetRenderSlotIcon(g_actorTable[4]);

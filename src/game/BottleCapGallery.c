@@ -415,7 +415,7 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
     BindSlotShapeTexture(7);
     SetColoredTexturedQuadState(1);
 
-    highlightByte = (255.0f * easedAngle);
+    highlightByte = (u8) (s32) (255.0f * easedAngle);
     highlightColor = ((u32) highlightByte << 24) | ((u32) highlightByte << 16) | 0xFFU;
     DrawColoredQuad(&g_bottleCapGalleryHighlightRects[ctx->previousSelected], 1, highlightColor);
 

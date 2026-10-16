@@ -180,10 +180,10 @@ BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
         i = fade->keyIndex;
         from = fade->keys[i];
         to = fade->keys[i + 1];
-        mixed.rgba.a = from.a + (u8) (fade->blend * (to.a - from.a));
-        mixed.rgba.r = from.r + (u8) (fade->blend * (to.r - from.r));
-        mixed.rgba.g = from.g + (u8) (fade->blend * (to.g - from.g));
-        mixed.rgba.b = from.b + (u8) (fade->blend * (to.b - from.b));
+        mixed.rgba.a = from.a + (u8) (s32) (fade->blend * (to.a - from.a));
+        mixed.rgba.r = from.r + (u8) (s32) (fade->blend * (to.r - from.r));
+        mixed.rgba.g = from.g + (u8) (s32) (fade->blend * (to.g - from.g));
+        mixed.rgba.b = from.b + (u8) (s32) (fade->blend * (to.b - from.b));
         list.defaultChanColor.rgba.a = from.a + (u8) (s32) (fade->blend * (to.a - from.a));
         list.defaultChanColor.rgba.r = from.r + (u8) (s32) (fade->blend * (to.r - from.r));
         /* Holding to.g in `i` (free until the loop below) is what gives

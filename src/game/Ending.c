@@ -402,7 +402,7 @@ void UpdateEndingState(s32 elapsedFrames) {
             size = (blob->variant != 0) ? g_endingSizes1[17] : g_endingSizes0[14];
             half = size[1] >> 1;
             DrawColoredQuadAtCorners(rect, 1,
-                                     (u8) (255.0f * blob->bannerAlpha) | 0xFFFFFF00, 0x40, 0xf0 - half, 0x240, half + 0xf0);
+                                     (u8) (s32) (255.0f * blob->bannerAlpha) | 0xFFFFFF00, 0x40, 0xf0 - half, 0x240, half + 0xf0);
         }
 
         if (!(blob->overlayAlpha < 0.003921569f)) {
@@ -413,7 +413,7 @@ void UpdateEndingState(s32 elapsedFrames) {
             BindTexture(shape->firstPrimitive.textureId);
             SetColoredTexturedQuadState(1);
             DrawColoredQuadAtCorners(&g_endingOverlayRect, 1,
-                                     (u8) (255.0f * blob->overlayAlpha) | 0xFFFFFF00, 0, 0, 0x280, 0x1e0);
+                                     (u8) (s32) (255.0f * blob->overlayAlpha) | 0xFFFFFF00, 0, 0, 0x280, 0x1e0);
         }
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {

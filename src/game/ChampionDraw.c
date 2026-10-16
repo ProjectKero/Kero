@@ -1770,7 +1770,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
     } else if (phase > 4.0f) {
         fade = 5.0f - phase;
     }
-    color = (u8) (255.0f * fade) | 0xFFFFFF00;
+    color = (u8) (s32) (255.0f * fade) | 0xFFFFFF00;
 
     BindTexture(ctx->textures[2].boundIndex);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
