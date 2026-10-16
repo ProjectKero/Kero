@@ -29,6 +29,42 @@ description: Use when a Kero decomp function is "logic correct, only register al
   gaps.
 - Verify every lever's effect with `rawdiff` (`kero-verification-discipline`).
 
+## How MWCC numbers and colours registers
+
+From reverse-engineering of the ARM Metrowerks compiler, which shares our
+compiler's optimizer (IRO) lineage. Treat the specifics as ARM findings;
+the declaration-order sweep's results on PowerPC fit them.
+
+- **Surviving locals get virtual-register numbers in declaration order.**
+  A local the optimizer propagates away (a single-use value inside one
+  block) never gets one, so its declaration position cannot matter. A
+  value defined in one block and read after a branch join survives. So:
+  reorder surviving declarations, and keep where the initialisers are
+  evaluated (declare plainly, assign at the old position); the
+  `--split` sweep variants do exactly that.
+- **The allocator is a graph colourer**: moves are coalesced by merging
+  the higher virtual number into the lower, nodes are simplified in
+  ascending virtual order and coloured in reverse. Which value gets which
+  register is decided by virtual numbering, so a change helps only if it
+  changes the numbers (declaration order, naming or un-naming a value,
+  splitting an expression).
+- **`x -= c` and `x = x - c` compile differently** (the compound form
+  survives longer); try the other spelling.
+- **`*p++` leaves a copy the coalescer can merge the cursor into**; split
+  it into `*p; p++` when a cursor takes the wrong register.
+- **Call arguments are built in reverse index order**; changing an
+  argument's cost does not reorder them. Move statements instead.
+- **Triage semantics before registers.** In that research most
+  "register" mismatches were real bugs (wrong argument order, field width,
+  signedness, a missing parameter). Here too: ChampionIntro's 2-float
+  buffer for a 6-float write, Shop's swapped start values.
+- **Check data and pool layout first.** A global or pool constant in the
+  wrong order looks like a scheduling difference (see the pool-order
+  lever under Constants).
+
+Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
+`docs/matching-playbook.md`), not in this repo.
+
 ## Diagnose before tuning
 
 - **Branch duplication.** A match surprisingly low for the logic's
@@ -93,8 +129,11 @@ description: Use when a Kero decomp function is "logic correct, only register al
 
 ## Statement and expression order
 
-- **Commutative operand order** (`&`, `|`, `fmuls`) is canonicalized by
-  MWCC; swapping source operands does nothing. Instead, compute one
+- **Commutative operand order** (`&`, `|`, `fmuls`) is usually canonicalized
+  by MWCC, so swapping source operands often does nothing. It can matter
+  when both sides cost the same: the front end evaluates the costlier child
+  first and breaks ties right-first (ARM-MWCC research, below), so try the
+  swap once on `+`/`*` with equal-cost sides. Otherwise compute one
   operand into its own named local in a separate statement BEFORE the full
   expression. Direction matters - try each operand.
 - **Inline a call's return as the next call's argument**
