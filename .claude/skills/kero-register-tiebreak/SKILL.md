@@ -158,6 +158,11 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   swap once on `+`/`*` with equal-cost sides. Otherwise compute one
   operand into its own named local in a separate statement BEFORE the full
   expression. Direction matters - try each operand.
+- **An argument register retail never touches is a live argument.** If
+  retail picks r5 for an early temporary where ours uses r4, look for a
+  later call that takes the incoming argument unchanged in the same slot
+  (`node->callback(node, item)`): passing it costs no instruction but keeps
+  r4 live up to the call. DrawUnused0FCurveStrip matched this way.
 - **Inline a call's return as the next call's argument**
   (`Fn2(a, Fn(...))`) instead of naming it, when the residual is an extra
   `mr` at that call.
