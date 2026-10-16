@@ -232,7 +232,7 @@ static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
 /**
  * @note Address: 0x8007177C
  * @note Size: 0x418
- * @note Match: 99.77% (fuzzy) 10 (objcmp) 10 (rawdiff)
+ * @note Match: 100%
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
  * 0x14D8-byte context blob (`g_resultsScreenContext`, see `ResultsStateUpdate`/
@@ -282,16 +282,14 @@ static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
  * score value it touches (`g_levelTransitionParams[0xA8+i]`,
  * `+4+i*0x24`) is read-only here, already computed by whatever wrote
  * `g_levelTransitionParams` before this state was entered.
- *
- * NonMatching: the course template loop's counter and pointer take each
- * other's saved registers.
  */
 void InitResultsState(void) {
-    Scene *scene = g_scene;
-    CourseTemplateEntry *tmpl;
+    Scene *scene;
     s32 layoutBase;
     s32 i;
+    CourseTemplateEntry *tmpl;
 
+    scene = g_scene;
     g_resultsScreenContext = Z_Malloc(sizeof(*g_resultsScreenContext));
     memset(g_resultsScreenContext, 0, sizeof(ResultsScreenContext));
     g_resultsScreenContext->phase = 0;
