@@ -228,6 +228,14 @@ s32 SetActorTexturedBlendState(void *ctx) {
     return tmp;
 }
 
+/* `rgba` (0..1 per channel) quantized to bytes through GQR2. */
+static inline GXColor QuantizedColor(f32 *rgba) {
+    GXColor quantized;
+
+    QuantizeColor4f((u8 *) &quantized, rgba);
+    return quantized;
+}
+
 /**
  * @note Address: 0x800AB738
  * @note Size: 0x4D8
@@ -254,7 +262,6 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
     f32 sinA;
     f32 cosA;
     s32 fogWasOn;
-    GXColor color;
     s32 fogRestore;
     s32 i;
     TaskParticle *p;
@@ -303,8 +310,7 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
         p = ((ParticleTask *) item)->particles;
         for (i = 0; i < ((ParticleTask *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
-                QuantizeColor4f((u8 *) &color, p->color);
-                packed = color;
+                packed = QuantizedColor(p->color);
                 if (p->roll) {
                     f32 a;
                     f32 b;
@@ -407,7 +413,7 @@ static inline s32 SetBladeBlendState(BladeTask *task) {
 /**
  * @note Address: 0x800AB21C
  * @note Size: 0x51C
- * @note Match: 99.98% (fuzzy) 6 (objcmp) 6 (rawdiff)
+ * @note Match: 100%
  *
  * Draw callback of a BladeTask: each live particle is a flat blade (a quad
  * `width` wide and `length` long) standing `radius` from the emitter on a ring
@@ -419,8 +425,6 @@ static inline s32 SetBladeBlendState(BladeTask *task) {
  * are off, the blend adds to what is there and Z is written when the task is
  * PARTICLE_TASK_Z_WRITE. The loop test's count is the one the next blade's
  * angle uses, as in retail.
- *
- * NonMatching: the fog flag's stack slot and saved-register numbering.
  */
 void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
     s32 fogWasOn;
@@ -450,14 +454,10 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
         p = ((BladeTask *) item)->particles;
         for (i = 0; i < (count = ((BladeTask *) item)->count); i++, p++) {
             if (p->age >= 0.0f) {
-                GXColor colorB;
-                GXColor colorA;
                 f32 half;
 
-                QuantizeColor4f((u8 *) &colorA, p->colorA);
-                packedA = colorA;
-                QuantizeColor4f((u8 *) &colorB, p->colorB);
-                packedB = colorB;
+                packedA = QuantizedColor(p->colorA);
+                packedB = QuantizedColor(p->colorB);
                 half = 0.5f * p->width;
                 in[0][0] = 0.0f;
                 in[0][1] = 0.0f;
