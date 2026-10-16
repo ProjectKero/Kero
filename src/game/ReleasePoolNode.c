@@ -50,7 +50,7 @@ void ReleasePoolNode(void *actorPool, void *node) {
             }
         }
         n->type = ACTOR_TYPE_NONE;
-        n->freeListNext = pool->freeList;
+        n->listNext = pool->freeList;
         pool->freeList = n;
     }
 }

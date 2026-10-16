@@ -441,7 +441,7 @@ BOOL IsActorCollisionEnabled(Actor *node) {
  * flags share a bit with `mask` (0 = any) and whose bounds overlap the box.
  * Branches (tree state 2) contribute their matching descendants, leaves
  * themselves (with ACTOR_FLAG_HIT_MARK cleared). Returns the result
- * list, linked through resultNext.
+ * list, linked through listNext.
  */
 Actor *QueryCollisionTreeRange(Actor *node, f32 *boxMin, f32 *boxMax, s32 mask) {
     Actor *result = NULL;
@@ -461,14 +461,14 @@ Actor *QueryCollisionTreeRange(Actor *node, f32 *boxMin, f32 *boxMax, s32 mask) 
                 if (sub != NULL) {
                     Actor *last = tail;
 
-                    while (last->resultNext != NULL) {
-                        last = last->resultNext;
+                    while (last->listNext != NULL) {
+                        last = last->listNext;
                     }
-                    last->resultNext = result;
+                    last->listNext = result;
                     result = head;
                 }
             } else {
-                node->resultNext = result;
+                node->listNext = result;
                 result = node;
                 node->flags &= ~ACTOR_FLAG_HIT_MARK;
             }
@@ -570,7 +570,7 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
     sweep.bestFraction = kCollisionFltMax;
     SubVec(&sweep.delta0, to, from);
 
-    for (; node != NULL; node = node->resultNext) {
+    for (; node != NULL; node = node->listNext) {
         if (node == self) {
             continue;
         }
@@ -654,7 +654,7 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
  * `actor`'s own cached position (`actor+0x38`, the same AABB-shaped
  * record layout as `Actor` itself - `extentMin`@0x20/`extentMax`@0x2c/
  * `pos`@0x38) to `*pos`, returning them spliced into a singly-linked
- * result list via each node's own `resultNext` field (same convention as
+ * result list via each node's own `listNext` field (same convention as
  * every other search in this cluster).
  *
  * Builds an axis-aligned query box from `actor`'s own `pos +/- extentMin/
@@ -662,7 +662,7 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
  * range-queries the world octree (`g_scene->poolNodeListHead`) via
  * the `QueryCollisionTreeRange` (mask `0x104`). Walks the
  * returned candidate chain (NOT the octree's own sibling `next` - the
- * `resultNext` field QueryCollisionTreeRange already spliced), skipping
+ * `listNext` field QueryCollisionTreeRange already spliced), skipping
  * `actor`'s own node (pointer-identity self-exclusion) and any node with
  * `ACTOR_FLAG_TABLE_ENTRY` set.
  *
@@ -692,7 +692,7 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
  *     transform needed for a sphere).
  *
  * On any hit, splices `node` onto the accumulating result list (via
- * `resultNext`) and continues to the next candidate (no early return -
+ * `listNext`) and continues to the next candidate (no early return -
  * every matching candidate in the queried box is collected).
  *
  * The pad is written out in each bound, and added before the position on
@@ -728,7 +728,7 @@ Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
     SubVec(&record.delta0, pos, &actor->pos);
 
     while (node != NULL) {
-        Actor *next = node->resultNext;
+        Actor *next = node->listNext;
         s32 hit = 0;
 
         if (node != actor) {
@@ -768,7 +768,7 @@ Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
                 }
             }
             if (hit) {
-                node->resultNext = result;
+                node->listNext = result;
                 result = node;
             }
         }
@@ -1025,7 +1025,7 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
  *
  * Fills `query->hits` with the nodes of the scene that touch the query's
  * oriented box (the extent `frameMin`..`frameMax` in the frame of `axes` at
- * `origin`), linked through resultNext, and returns whether there are any.
+ * `origin`), linked through listNext, and returns whether there are any.
  * The candidates are the nodes whose bounds overlap `boxMin`..`boxMax`; the
  * box is turned into its eight world-space corners (`frameCorners`) and each
  * candidate is tested by what it is: a face node or a node with face meshes
@@ -1106,9 +1106,9 @@ s32 CollectSweepQueryNodes(SweepQuery *query) {
                 }
             }
         }
-        node = node->resultNext;
+        node = node->listNext;
         if (hit != NULL) {
-            hit->resultNext = query->hits;
+            hit->listNext = query->hits;
             query->hits = hit;
         }
     }
@@ -1537,7 +1537,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
             }
 
             if (count >= 4) {
-                node->resultNext = out->hits;
+                node->listNext = out->hits;
                 out->hits = node;
             }
         }
@@ -1722,7 +1722,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
      * real source address. */
     SubVec(&sweep.delta0, otherRec, &selfRec->pos);
 
-    for (; list != NULL; list = ((Actor *) list)->resultNext) {
+    for (; list != NULL; list = ((Actor *) list)->listNext) {
         Actor *node = (Actor *) list;
         u32 flags = node->flags;
 
@@ -1899,7 +1899,7 @@ s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outN
     *outNode = NULL;
     best = kCollisionFltMax;
 
-    for (; list != NULL; list = (void *) ((Actor *) list)->resultNext) {
+    for (; list != NULL; list = (void *) ((Actor *) list)->listNext) {
         Actor *node = (Actor *) list;
         s32 flags = node->flags;
         s32 valid;

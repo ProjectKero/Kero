@@ -74,7 +74,7 @@
 /* Queues a type-5 node on the manager's deferred list. */
 static inline void DeferNode(Scene *mgr, Actor *node) {
     if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
-        node->resultNext = mgr->deferredNodes;
+        node->listNext = mgr->deferredNodes;
         mgr->deferredNodes = node;
     }
 }
@@ -807,7 +807,7 @@ void DrawTransformedSubtree(Scene *mgr, Actor *parent, AlignedMtx44 *parentMtx) 
  * @note Size: 0x184
  *
  * Draws the nodes DrawRenderTree deferred (the list starting at `node`,
- * linked through resultNext).
+ * linked through listNext).
  * @note Match: 100%
  */
 void DrawDeferredNodes(Scene *mgr, Actor *node) {
@@ -858,7 +858,7 @@ void DrawDeferredNodes(Scene *mgr, Actor *node) {
                 break;
             }
         }
-        node = node->resultNext;
+        node = node->listNext;
     } while (node != NULL);
 }
 

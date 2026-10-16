@@ -16,7 +16,7 @@
  * confirming extraData is a genuinely per-type-sized, not fixed-layout,
  * allocation, not a struct field this header can enumerate).
  * `poolBackLink`
- * (+0x0C) and `freeListNext` (+0x1C) are two DIFFERENT fields, not one
+ * (+0x0C) and `listNext` (+0x1C) are two DIFFERENT fields, not one
  * dual-purpose one - AllocActorSlot.c reads/writes them at disjoint
  * offsets, so a freed slot's list linkage never overlaps the allocated
  * back-link. IMPORTANT: converting a raw offset-cast call site to real
@@ -95,7 +95,7 @@ typedef struct Actor {
     struct Actor *parent;     /* 0x00 - owning node, NULL at the root (LoadPoolNodeTree); a child's position is offset by it (QueueCallbackNodeDraw) */
     struct Actor *next;       /* 0x04 - sibling/walk-next link: CollectAabbNodesAlongClippedSegment walks it, QueryCollisionTreeRange follows the octree sibling chain */
     struct Actor *child;      /* 0x08 - first-child link of a "branch" tree node (QueryCollisionTreeRange, type == 2) */
-    void *poolBackLink;       /* 0x0C - owning pool back-link, set to `pool` on alloc (AllocActorSlot.c) - NOT the free-list link, see freeListNext at +0x1C */
+    void *poolBackLink;       /* 0x0C - owning pool back-link, set to `pool` on alloc (AllocActorSlot.c) - NOT the free-list link, see listNext at +0x1C */
     u32 flags;                /* 0x10 - flag bits, see ACTOR_FLAG_*; low 2 bits identify shape-kind (0/1 = box/quad-footprint, 2 = sphere, 3 = capsule) */
     u16 shapeIndex;           /* 0x14 - the actor's scene shape-table index (g_scene->shapeTable,
                                * 8-byte entries): its model for render-slot actors, and the id
@@ -118,10 +118,11 @@ typedef struct Actor {
             u16 drawKind : 6;    /* selects the node's draw callbacks (DrawModelNodes, DrawDepthSortedDraws) */
         };
     };
-    union {
-        void *freeListNext;       /* 0x1C - while freed, links to the next free slot (pool's own +0xC head walks this chain); meaning while allocated unconfirmed */
-        struct Actor *resultNext; /* 0x1C - result-list splice link, DISTINCT from `next`: FindNearestSteppableNodeY/ResolveActorSweepCollision/CollectAabbNodesAlongClippedSegment/QueryCollisionTreeRange walk and write a query RESULT list through it while `next` stays the tree's own sibling link */
-    };
+    struct Actor *listNext;   /* 0x1C - a list link apart from the tree's `next`: while the slot is
+                               * free it chains the pool's free list (ActorPool.freeList); while
+                               * allocated, collision queries (FindNearestSteppableNodeY,
+                               * ResolveActorSweepCollision, CollectAabbNodesAlongClippedSegment,
+                               * QueryCollisionTreeRange) chain their result list through it */
     Vec extentMin;            /* 0x20 - local-space AABB min (TestVerticalProbeVsActor/ResolveSweepVsCapsuleNode/CollectAabbNodesAlongClippedSegment/TestPointVsActor; filled from the shape's own bounds by AllocActorFromKey's 3-word block store) */
     Vec extentMax;            /* 0x2C - local-space AABB max */
     Vec pos;                    /* 0x38 - world-space position Vec3 */

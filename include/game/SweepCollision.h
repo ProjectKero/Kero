@@ -71,7 +71,7 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
 s32 TestPointVsActor(void *self, void *node, Vec *pos, f32 threshold);
 
 /* Collects every actor within `threshold` of the segment from `actor`'s
- * position to `*pos`, spliced into a list through resultNext. */
+ * position to `*pos`, spliced into a list through listNext. */
 Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold);
 
 /* Whether a sweep from `from` to `to`, `radius` thick, touches any collision

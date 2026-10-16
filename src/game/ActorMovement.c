@@ -218,7 +218,7 @@ static inline Actor *FindSolidNodeAlongPathAhead(Actor *actor, RenderSlotExtraDa
         EnsureProbeOffset(actor, obj);
         AddVec(&probePoint, &obj->probeOffset, (Vec *) candidate);
 
-        for (node = track->touchedNodes; node != NULL; node = node->resultNext) {
+        for (node = track->touchedNodes; node != NULL; node = node->listNext) {
             if ((node->flags & ACTOR_FLAG_SOLID) &&
                 TestPointVsActor(actor, node, &probePoint, obj->modelScale) != 0) {
                 return node;
@@ -4621,7 +4621,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                         AddVecInPlace(&push, &velAccum);
                         posAccum = hitPos;
                     }
-                    face = face->resultNext;
+                    face = face->listNext;
                 }
             }
         }
@@ -5638,7 +5638,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
         query.frameMax.z = actor->extentMax.z + reach;
         BuildSweepQueryCorners(&query);
         TransformPoints(query.toWorld, query.frameCorners, query.frameCorners, 8);
-        for (node = query.hits; node != NULL; node = node->resultNext) {
+        for (node = query.hits; node != NULL; node = node->listNext) {
             switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
             case 0:
             case 1:
@@ -5842,7 +5842,7 @@ s32 FindGroundHeight(Actor *actor, RenderSlotExtraData *obj, void **hitOut) {
 
     node[0] = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
 
-    for (; node[0] != NULL; node[0] = node[0]->resultNext) {
+    for (; node[0] != NULL; node[0] = node[0]->listNext) {
         if (node[0]->flags & ACTOR_FLAG_STEPPABLE) {
             Vec out;
             if (TestVerticalProbeVsActor(node[0], actor, &probe.pos, &out, 1.0f) != 0) {
@@ -5949,7 +5949,7 @@ s32 FindGroundHeightWithOctree(Actor *actor, RenderSlotExtraData *obj, f32 *heig
         best = -FLT_MAX;
     }
     node[0] = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
-    for (; node[0] != NULL; node[0] = node[0]->resultNext) {
+    for (; node[0] != NULL; node[0] = node[0]->listNext) {
         if ((node[0]->flags & ACTOR_FLAG_STEPPABLE) &&
             TestVerticalProbeVsActor(node[0], actor, &probe.pos, &out, 1.0f) != 0 &&
             best < out.y && out.y < obj->prevPos.y) {
@@ -6011,7 +6011,7 @@ s32 FindGroundHeightFromActorPos(Actor *actor, RenderSlotExtraData *obj, f32 *he
         best = -FLT_MAX;
     }
     node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
-    for (; node != NULL; node = node->resultNext) {
+    for (; node != NULL; node = node->listNext) {
         if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
             TestVerticalProbeVsActor(node, actor, &probe.pos, &out, 1.0f) != 0 &&
             best < out.y && out.y < obj->prevPos.y) {
@@ -6073,7 +6073,7 @@ s32 FindGroundHeightForActor(Actor *actor, RenderSlotExtraData *obj, Vec *pos, A
         best = -FLT_MAX;
     }
     node = CollectActorsAlongSweep(actor, &probe.pos, obj->modelScale);
-    for (; node != NULL; node = node->resultNext) {
+    for (; node != NULL; node = node->listNext) {
         if ((node->flags & ACTOR_FLAG_STEPPABLE) &&
             TestVerticalProbeVsActor(node, actor, &probe.pos, &out, 1.0f) != 0 &&
             best < out.y && out.y < obj->prevPos.y) {

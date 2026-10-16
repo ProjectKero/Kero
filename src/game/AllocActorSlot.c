@@ -14,7 +14,7 @@
  * `AllocActor` calls (via g_scene+0x48) to get a fresh, zeroed `Actor`
  * (game/Actor.h, 0x80 bytes) slot. `pool` layout: +0x4 = capacity, +0x8 =
  * high-water mark (slots ever bump-allocated), +0xC = free-list head (freed
- * slots relink via their OWN `Actor.freeListNext` at +0x1C, a different field
+ * slots relink via their OWN `Actor.listNext` at +0x1C, a different field
  * from `Actor.poolBackLink` at +0xC below), slots start at `pool+0x10` with
  * stride 0x80. Tries the free list first; only bump-allocates a brand-new
  * slot (advancing the high-water mark) once the free list is empty, and only
@@ -30,7 +30,7 @@ Actor *AllocActorSlot(ActorPool *pool) {
 
     if (freed != NULL) {
         slot = freed;
-        pool->freeList = freed->freeListNext;
+        pool->freeList = freed->listNext;
     } else {
         s32 highWater = pool->highWater;
         if (highWater < pool->capacity) {

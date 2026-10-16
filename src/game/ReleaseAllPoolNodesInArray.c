@@ -68,7 +68,7 @@ void ReleaseAllPoolNodesInArray(void *ctx) {
                 }
             }
             node->type = ACTOR_TYPE_NONE;
-            node->freeListNext = pool->freeList;
+            node->listNext = pool->freeList;
             pool->freeList = node;
         }
     }

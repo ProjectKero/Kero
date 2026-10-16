@@ -57,7 +57,7 @@ static inline void CollectSweepContacts(MotionSweep *sweep, Actor *list, Vec *po
 
     if (CollectAabbNodesAlongClippedSegment(&g_sweepQuery, list, &points[0].x, &(points + count)[-1].x)) {
         BuildSweepQueryToLocal(&g_sweepQuery, 0.0f, 1.0f);
-        for (node = g_sweepQuery.hits; node != NULL; node = node->resultNext) {
+        for (node = g_sweepQuery.hits; node != NULL; node = node->listNext) {
             s32 added = CollectNodeSweepContacts(&g_sweepQuery, node, points, count, apexStep, &sweep->contacts[sweep->contactCount]);
 
             if (added > 0) {
@@ -750,14 +750,14 @@ s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
         node = g_sweepQuery.hits;
         while (node != NULL) {
             if (NodeTouchesSweepPath(&g_sweepQuery, node, start, count)) {
-                Actor *next = node->resultNext;
+                Actor *next = node->listNext;
 
-                node->resultNext = sweep->touchedNodes;
+                node->listNext = sweep->touchedNodes;
                 sweep->touchedNodes = node;
                 node->flags |= SWEEP_NODE_FLAG_CONTACT;
                 node = next;
             } else {
-                node = node->resultNext;
+                node = node->listNext;
             }
         }
         return 1;

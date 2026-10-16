@@ -290,7 +290,7 @@ typedef struct Scene {
     void *field0x2C[1];
     u8 pad30[0xC]; /* unconfirmed - covers the rest of field0x2C's real
                      * (unknown) length up to the next confirmed field */
-    Actor *deferredNodes; /* +0x3C: type-5 nodes DrawRenderTree defers, linked through resultNext */
+    Actor *deferredNodes; /* +0x3C: type-5 nodes DrawRenderTree defers, linked through listNext */
     SkyDome *skyDome; /* +0x40: game/SkyDome.c; created by InitScene */
     KeroVM *vm;                  /* +0x44: the scene's script machine, with 4 fibers (InitScene) */
     /* +0x48: the global actor pool array - 0x400 slots, 0x80-byte stride

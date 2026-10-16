@@ -12,7 +12,7 @@
  * bounds overlap the query box and the segment; the per-node contact code
  * then works in the query's own frame through `toLocal`, built on first use. */
 typedef struct SweepQuery {
-    Actor *hits; /* +0x00: the nodes found, linked through resultNext */
+    Actor *hits; /* +0x00: the nodes found, linked through listNext */
     u8 pad04[4];
     s32 hasToLocal;      /* +0x08: nonzero once `toLocal` is built */
     u8 pad0C[4];
