@@ -646,7 +646,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
 /**
  * @note Address: 0x8004869C
  * @note Size: 0x454
- * @note Match: 99.35% (fuzzy) 25 (objcmp) 25 (rawdiff)
+ * @note Match: 99.57% (fuzzy) 13 (objcmp) 13 (rawdiff)
  *
  * Tick callback of a Dino-Bird (actor code 0x0D, Bottle Cap #22), which carries an actor along a
  * looping spline; its extra data is the DinoBirdExtraData the state
@@ -663,7 +663,11 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
  * kept as `prevPos`.
  *
  * NonMatching: register numbering in the wrap loop (retail copies the wrapped flag's zero for the segment instead of loading a second one), a different callee-saved register split (retail keeps the tick in r29 and the owner in r28), the retail jump table and the shared-pool conversion constant.
- */
+  *
+ * The `ends[2]` pointer pair (the carrier's basis and the previous position) and the
+ * `countA + -2` spelling are artificial register-allocator perturbations with no
+ * confirmed basis in retail source; they are value-identical.
+*/
 void TickDinoBird(Scene *scene, Actor *actor) {
     DinoBirdExtraData *ctx = actor->extraData;
     f32 t;
@@ -673,7 +677,7 @@ void TickDinoBird(Scene *scene, Actor *actor) {
     Vec spline;
     Vec diff;
     Vec delta;
-    Vec *rot;
+    Vec *ends[2];
 
     AdvanceAnimTimerAndEvaluate(ctx->carrier, scene->frameDt);
     switch (ctx->state) {
@@ -699,7 +703,7 @@ void TickDinoBird(Scene *scene, Actor *actor) {
     case 6:
         wrapped = 0;
         ctx->time += (0, scene->frameDt);
-        t = GetCarrierSplineParamWrapped(ctx, &ctx->splineA, ctx->countA - 2, ctx->time, &wrapped);
+        t = GetCarrierSplineParamWrapped(ctx, &ctx->splineA, ctx->countA + -2, ctx->time, &wrapped);
         if (wrapped) {
             ctx->rider = NULL;
             ctx->time = 0.0f;
@@ -715,15 +719,16 @@ void TickDinoBird(Scene *scene, Actor *actor) {
             ctx->carrier->pos.x = spline.x;
             ctx->carrier->pos.y = spline.y;
             ctx->carrier->pos.z = spline.z;
-            rot = ctx->carrier->rot;
-            SubVec(&delta, &spline, &ctx->prevPos);
+            ends[1] = ctx->carrier->rot;
+            ends[0] = &ctx->prevPos;
+            SubVec(&delta, &spline, ends[0]);
             if (!(ComputeDistance3D(&delta.x) < 1e-07f)) {
-                SubVec(&rot[2], &spline, &ctx->prevPos);
-                NormalizeVec3(&rot[2]);
-                CrossVec(&g_unitAxes[1], &rot[2], &rot[0]);
-                NormalizeVec3(&rot[0]);
-                CrossVec(&rot[2], &rot[0], &rot[1]);
-                NormalizeVec3(&rot[1]);
+                SubVec(&ends[1][2], &spline, ends[0]);
+                NormalizeVec3(&ends[1][2]);
+                CrossVec(&g_unitAxes[1], &ends[1][2], &ends[1][0]);
+                NormalizeVec3(&ends[1][0]);
+                CrossVec(&ends[1][2], &ends[1][0], &ends[1][1]);
+                NormalizeVec3(&ends[1][1]);
             }
         }
         break;
