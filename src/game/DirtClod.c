@@ -36,7 +36,7 @@ static void PuffDirtClodDust(Actor *actor);
 /**
  * @note Address: 0x8008FA00
  * @note Size: 0x3F4
- * @note Match: 96.72% (fuzzy) 101 (objcmp) 101 (rawdiff)
+ * @note Match: 100%
  *
  * Tick of a Dirt Clod. State 0 waits for a level player and picks state 2 if
  * it is near, else 1. State 1 returns to 0 when the player is gone; when it
@@ -46,8 +46,6 @@ static void PuffDirtClodDust(Actor *actor);
  * IsDirtClodDustDone are registered by StartFollowLimitTimer, plays sound 0x129 and
  * goes to 2. State 2 returns to 0 when the player is gone and to 1 when it
  * moves away. Returns 0.
- *
- * NonMatching: register numbering only (retail keeps the extra data in r4 and the level player in r3; ours the other way round).
  */
 s32 TickDirtClod(Scene *scene, Actor *actor) {
     switch (((DirtClodExtraData *) actor->extraData)->state) {
@@ -177,16 +175,18 @@ static void PuffDirtClodDust(Actor *actor) {
     DirtClodExtraData *self = actor->extraData;
     Actor *emitter;
     Actor *carrier;
+    ParticleTask *task;
 
     emitter = SpawnPositionedEmitter(actor, 0.0f, 0.5f, 0.0f);
     emitter->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     emitter->flags |= ACTOR_FLAG_DYNAMIC;
     carrier = AllocActor(ACTOR_TYPE_PARTICLE, (u32) emitter, -1);
     if (self->kind == -1) {
-        carrier->particleTasks[0] = AllocParticleTask(carrier, 6, 6, &emitter->pos, emitter);
+        task = AllocParticleTask(carrier, 6, 6, &emitter->pos, emitter);
     } else {
-        carrier->particleTasks[0] = AllocParticleTask(carrier, 8, 6, &emitter->pos, emitter);
+        task = AllocParticleTask(carrier, 8, 6, &emitter->pos, emitter);
     }
+    carrier->particleTasks[0] = task;
     carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     carrier->flags |= ACTOR_FLAG_DYNAMIC;
     StartFollowLimitTimer(emitter, 1.0f, StopDirtClodDust, IsDirtClodDustDone);
@@ -222,7 +222,7 @@ static inline s32 SetBillboardBlendState(ParticleTask *task, DirtClodExtraData *
 /**
  * @note Address: 0x8008F4C8
  * @note Size: 0x460
- * @note Match: 99.57% (fuzzy) 24 (objcmp) 24 (rawdiff)
+ * @note Match: 99.93% (fuzzy) 4 (objcmp) 4 (rawdiff)
  *
  * Draw callback of a ParticleTask whose particles are drawn as plain white
  * quads that face the camera: `size` either side of the particle's position,
@@ -259,8 +259,9 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
         p = ((ParticleTask *) item)->particles;
         for (i = 0; i < ((ParticleTask *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
-                u32 packed = 0xFFFFFFFF;
-                u8 *color = (u8 *) &packed;
+                PackedColor color;
+
+                color.packed = 0xFFFFFFFF;
 
                 if (p->roll) {
                     f32 sinA;
@@ -309,16 +310,16 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
                 TransformPoints(cameraMtx.m, out, in, 4);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(out[0][0], out[0][1], out[0][2]);
-                GXColor4u8(color[0], color[1], color[2], color[3]);
+                GXColor4u8(color.rgba.r, color.rgba.g, color.rgba.b, color.rgba.a);
                 GXTexCoord2f32(0.0f, 0.0f);
                 GXPosition3f32(out[1][0], out[1][1], out[1][2]);
-                GXColor4u8(color[0], color[1], color[2], color[3]);
+                GXColor4u8(color.rgba.r, color.rgba.g, color.rgba.b, color.rgba.a);
                 GXTexCoord2f32(1.0f, 0.0f);
                 GXPosition3f32(out[2][0], out[2][1], out[2][2]);
-                GXColor4u8(color[0], color[1], color[2], color[3]);
+                GXColor4u8(color.rgba.r, color.rgba.g, color.rgba.b, color.rgba.a);
                 GXTexCoord2f32(1.0f, 1.0f);
                 GXPosition3f32(out[3][0], out[3][1], out[3][2]);
-                GXColor4u8(color[0], color[1], color[2], color[3]);
+                GXColor4u8(color.rgba.r, color.rgba.g, color.rgba.b, color.rgba.a);
                 GXTexCoord2f32(0.0f, 1.0f);
             }
         }
