@@ -125,7 +125,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
 /**
  * @note Address: 0x80075FB0
  * @note Size: 0x808
- * @note Match: 99.33% (fuzzy) 97 (objcmp) 97 (rawdiff)
+ * @note Match: 99.52% (fuzzy) 60 (objcmp) 60 (rawdiff)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
  * context blob (`g_scorecardContext`, the same global `ScorecardState`'s
@@ -212,6 +212,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
  * loop (retail keeps the best score in a volatile register).
  */
 void InitScorecardState(void) {
+    ScorecardSprite *s;
     void *scene = g_scene;
     ScorecardContext *ctx = (ScorecardContext *) Z_Malloc(sizeof(ScorecardContext));
     s32 planet;
@@ -367,34 +368,19 @@ void InitScorecardState(void) {
         }
     }
 
-    /* Each sprite's three approach widgets (x, y, size) start with their
-     * first three fields zero and the fourth 1, or 0.001 for the size. The
-     * zero is read once into `zeroFloat` and shared with the view setup
-     * below. */
+    /* Every sprite's x, y and size start at rest: zero now, as target and
+     * rate, with a threshold of 1 (0.001 for the size). MWCC unrolls the
+     * loop by three. The zero is read once into `zeroFloat` and shared with
+     * the view setup below. */
     zeroFloat = 0.0f;
-    for (i = 0; i < 3; i++) {
-        f32 *panel = (f32 *) &ctx->sprites[i * 3];
-
-        panel[0] = panel[1] = zeroFloat;
-        panel[4] = panel[5] = zeroFloat;
-        panel[8] = panel[9] = zeroFloat;
-        panel[3] = panel[7] = 1.0f;
-        panel[0xB] = 0.001f;
-        panel[2] = panel[6] = panel[0xA] = zeroFloat;
-
-        panel[0xC] = panel[0xD] = zeroFloat;
-        panel[0x10] = panel[0x11] = zeroFloat;
-        panel[0x14] = panel[0x15] = zeroFloat;
-        panel[0xF] = panel[0x13] = 1.0f;
-        panel[0x17] = 0.001f;
-        panel[0xE] = panel[0x12] = panel[0x16] = zeroFloat;
-
-        panel[0x18] = panel[0x19] = zeroFloat;
-        panel[0x1C] = panel[0x1D] = zeroFloat;
-        panel[0x20] = panel[0x21] = zeroFloat;
-        panel[0x1B] = panel[0x1F] = 1.0f;
-        panel[0x23] = 0.001f;
-        panel[0x1A] = panel[0x1E] = panel[0x22] = zeroFloat;
+    s = ctx->sprites;
+    for (i = 0; i < 9; i++, s++) {
+        s->x.current = s->x.target = zeroFloat;
+        s->y.current = s->y.target = zeroFloat;
+        s->size.current = s->size.target = zeroFloat;
+        s->x.threshold = s->y.threshold = 1.0f;
+        s->size.threshold = 0.001f;
+        s->x.rate = s->y.rate = s->size.rate = zeroFloat;
     }
 
     ctx->sprites[4].x.target = ctx->sprites[4].x.current = 320.0f;
