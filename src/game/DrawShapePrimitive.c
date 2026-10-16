@@ -17,7 +17,7 @@ ExtraDrawFn g_extraDrawFns[2] = {(ExtraDrawFn) DrawShapePrimitiveIndexed, (Extra
 /**
  * @note Address: 0x800AAFC0
  * @note Size: 0x258
- * @note Match: 97.97% (fuzzy) 19 (objcmp) 19 (rawdiff)
+ * @note Match: 98.40% (fuzzy) 9 (objcmp) 9 (rawdiff)
  *
  * Sends the primitive's `triangleCount` triangles: positions and normals
  * are indexed from `vertices` (0x14 bytes each) by one shared u16 per
@@ -32,6 +32,7 @@ ExtraDrawFn g_extraDrawFns[2] = {(ExtraDrawFn) DrawShapePrimitiveIndexed, (Extra
  */
 void DrawIndexedTriangles(Actor *node, void *item, void *vertices) {
     ShapePrimitive *prim = item;
+    u16 flags;
     u8 *data;
     u16 *indices;
     u16 *uvs;
@@ -42,12 +43,13 @@ void DrawIndexedTriangles(Actor *node, void *item, void *vertices) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
     DCFlushRange(vertices, prim->vertexCount * 0x14);
     data = (u8 *) prim->vertices + prim->vertexCount * 0x14;
-    if (prim->flags & SHAPE_PRIMITIVE_INDEXED_UVS) {
+    flags = prim->flags;
+    if (flags & SHAPE_PRIMITIVE_INDEXED_UVS) {
         u8 *afterUvs;
 
         uvs = (u16 *) data;
         afterUvs = data + prim->uvCount * 4;
-        if (prim->flags & SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER) {
+        if (flags & SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER) {
             indices = (u16 *) (afterUvs + prim->unk24);
         } else {
             indices = (u16 *) afterUvs;

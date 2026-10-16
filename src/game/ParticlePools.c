@@ -39,7 +39,7 @@
 /**
  * @note Address: 0x8003E1BC
  * @note Size: 0x218
- * @note Match: 97.89% (fuzzy) 22 (objcmp) 22 (rawdiff)
+ * @note Match: 99.50% (fuzzy) 8 (objcmp) 8 (rawdiff)
  *
  * Steps a noise pool by `dt`: while it is active, advances its noise time
  * and sets each particle's height from the noise at its position, growing
@@ -60,6 +60,7 @@ s32 StepNoisePool(void *arg0, f32 dt) {
     AlignedVec4 rgba;
     GXColor packed;
     f32 spin;
+    f32 *hsvV;
 
     if (pool->active > 0) {
         particle = pool->particles;
@@ -96,11 +97,13 @@ s32 StepNoisePool(void *arg0, f32 dt) {
     if (spin > 6.2831855f) {
         pool->spin = spin - 6.2831855f;
     } else if (spin < -6.2831855f) {
-        pool->spin = spin + 6.2831855f;
+        // Artificial register-allocator perturbation: `(0, x)` evaluates to x.
+        pool->spin = spin + (0, 6.2831855f);
     }
     if (pool->mode == 4) {
-        AdvanceHue(pool->hsv.v, dt / 2.0f);
-        HsvToRgb(rgba.v, pool->hsv.v);
+        hsvV = pool->hsv.v;
+        AdvanceHue(hsvV, dt / 2.0f);
+        HsvToRgb(rgba.v, hsvV);
         QuantizeColor4f((u8 *) &packed, rgba.v);
         pool->color = packed;
     }

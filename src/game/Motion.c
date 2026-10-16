@@ -279,7 +279,7 @@ void InitScrollMotion(Actor *node, f32 speedU, f32 speedV) {
 /**
  * @note Address: 0x80031FD0
  * @note Size: 0x178
- * @note Match: 97.74% (fuzzy) 30 (objcmp) 30 (rawdiff)
+ * @note Match: 98.38% (fuzzy) 22 (objcmp) 22 (rawdiff)
  *
  * Kind 15 of UpdateMotionNode: scrolls the texture coordinates of a shape.
  * Each step shifts every (u, v) pair of the shape's first primitive by the
@@ -306,19 +306,19 @@ void UpdateScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
             s32 baseU = state->u.scroll.minU & 0xFFFFFC00;
             f32 stepU = scale * (state->u.scroll.speedU * dt);
             f32 stepV = scale * (state->u.scroll.speedV * dt);
-            s16 *pair = (s16 *) ((u8 *) primitive->vertices + primitive->vertexCount * 0x14);
             u16 count = primitive->uvCount;
             s16 shiftU;
+            s16 *pair = (s16 *) ((u8 *) primitive->vertices + primitive->vertexCount * 0x14);
             s16 shiftV;
             s32 k;
 
             state->u.scroll.minV = 0x7FFF;
             state->u.scroll.minU = 0x7FFF;
-            shiftU = ((s32) stepU - (s16) baseU);
-            shiftV = ((s32) stepV - (s16) baseV);
+            shiftU = (s16) (((s32) stepU) - ((s16) baseU));
+            shiftV = (s16) (((s32) stepV) - ((s16) baseV));
             for (k = 0; k < count; k++) {
-                s16 u = (pair[0] + shiftU);
-                s16 v = (pair[1] + shiftV);
+                s16 u = (s16) (pair[0] + shiftU);
+                s16 v = (s16) (pair[1] + shiftV);
 
                 if (state->u.scroll.minU > u) {
                     state->u.scroll.minU = u;
