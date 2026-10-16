@@ -90,6 +90,13 @@ build/GKREB2/src/<unit>.o <Func> --full`.
   Plain C dead code is removed before coloring and gives no f31 save: code
   after `return`, `if (local flag = 0)`, `if (sizeof(..) == 0)`, float
   self-compares (114 or 118 vs 40).
+  Ruled out from the pass order (CodeGen.c: COptimizer, peephole forward,
+  Coloring_AllocateRegisters, prologue/epilogue, Peephole_OptimizeBlocks,
+  Scheduler): allocate_saved_fprs only runs with virtual registers off (a
+  setjmp call), not at -O4; eliminate_redundant_store (a store of a value
+  loaded from the same address, run after coloring) does not fire across a
+  call: `f32 v = scene->frameDt; Call(..); scene->frameDt = v;` gives
+  retail's f31 save but keeps `lfs f31`/`stfs f31` (312 of 304 bytes).
 
 - **Unfolded `addi rX, rY, 0` (DrawGlowRings in game/GlowRings,
   DrawFadingParticleItem in game/SparkParticles).** Retail forms each shape
