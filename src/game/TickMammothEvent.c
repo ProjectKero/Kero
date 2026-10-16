@@ -202,9 +202,9 @@ s32 TickMammothEvent(void *a, Actor *self) {
             Actor *target = g_levelData->player;
             RenderSlotExtraData *targetExtra = target->extraData;
             MotionSweep *ctx = targetExtra->sweep;
+            f32 distSq;
             f32 dz;
             f32 dx;
-            f32 distSq;
 
             sub->state = 9;
             dx = target->pos.x - owner->pos.x;
