@@ -407,7 +407,7 @@ static inline s32 SetBladeBlendState(BladeTask *task) {
 /**
  * @note Address: 0x800AB21C
  * @note Size: 0x51C
- * @note Match: 99.72% (fuzzy) 21 (objcmp) 21 (rawdiff)
+ * @note Match: 99.98% (fuzzy) 6 (objcmp) 6 (rawdiff)
  *
  * Draw callback of a BladeTask: each live particle is a flat blade (a quad
  * `width` wide and `length` long) standing `radius` from the emitter on a ring
@@ -423,6 +423,7 @@ static inline s32 SetBladeBlendState(BladeTask *task) {
  * NonMatching: the fog flag's stack slot and saved-register numbering.
  */
 void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
+    s32 fogWasOn;
     AlignedMtx44 cameraMtx;
     f32 in[4][3];
     f32 out[4][3];
@@ -431,10 +432,9 @@ void DrawParticleBlades(SceneView *view, Actor *node, void *item) {
     Vec offset;
     GXColor packedA;
     GXColor packedB;
-    s32 fogWasOn;
-    BladeParticle *p;
     s32 i;
     s32 count;
+    BladeParticle *p;
 
     if (((BladeTask *) item)->liveCount > 0) {
         SetRenderOption(RENDER_OPTION_CULL_MODE, 0);
