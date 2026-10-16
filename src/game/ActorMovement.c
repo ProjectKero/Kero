@@ -1986,7 +1986,7 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 99.01% (fuzzy) 111 (objcmp) 111 (rawdiff)
+ * @note Match: 99.02% (fuzzy) 110 (objcmp) 110 (rawdiff)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as UpdateGroundLedgeProbeMovementState. Unlike that
@@ -2034,30 +2034,31 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
                 Actor *hitNode = SweepProbeAt(arg0, arg1, &spos);
 
                 if (hitNode != NULL) {
-                    if (!IsStoppedPose(arg1)) {
-                        if (hitNode == arg1->supportNode || (hitNode->flags & 0x100)) {
-                            f32 combinedH = hitNode->extentMax.y + hitNode->pos.y;
+                    if (IsStoppedPose(arg1)) {
+                        return;
+                    }
+                    if (hitNode == arg1->supportNode || (hitNode->flags & 0x100)) {
+                        f32 combinedH = hitNode->extentMax.y + hitNode->pos.y;
 
-                            EnsureProbeOffset(arg0, arg1);
+                        EnsureProbeOffset(arg0, arg1);
 
-                            /* Y-band check: (obj->0x108 + node.y) must land
-                             * within 0.25f of `combinedH` - real
-                             * disasm confirms the pair-add's SECOND lane
-                             * (the Y component) is what's compared, not
-                             * the pair as a whole. */
-                            {
-                                Vec sum;
+                        /* Y-band check: (obj->0x108 + node.y) must land
+                         * within 0.25f of `combinedH` - real
+                         * disasm confirms the pair-add's SECOND lane
+                         * (the Y component) is what's compared, not
+                         * the pair as a whole. */
+                        {
+                            Vec sum;
 
-                                AddVec(&sum, &arg1->probeOffset, &spos);
-                                if (sum.y >= (combinedH - 0.25f) && sum.y < (combinedH + 0.25f)) {
-                                    arg1->contact = hitNode;
-                                }
+                            AddVec(&sum, &arg1->probeOffset, &spos);
+                            if (sum.y >= (combinedH - 0.25f) && sum.y < (combinedH + 0.25f)) {
+                                arg1->contact = hitNode;
                             }
-                        } else if (ACTOR_IS_WALL(hitNode->flags)) {
-                            arg1->supportNode = hitNode;
-                            SetMovementPose(arg0, 0x17);
-                            return;
                         }
+                    } else if (ACTOR_IS_WALL(hitNode->flags)) {
+                        arg1->supportNode = hitNode;
+                        SetMovementPose(arg0, 0x17);
+                        return;
                     }
                 }
             }
