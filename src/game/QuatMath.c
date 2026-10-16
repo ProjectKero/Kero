@@ -16,9 +16,7 @@
  * The 3x3 rotation of the unit quaternion `q`, as QuatToMtx44's upper
  * left block.
  *
- * NonMatching: register numbering only (`one` and `two` swap f7/f8, as
- * in QuatToMtx44).
- * @note Match: 99.81% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  */
 void QuatToMtx33(Mtx33 dst, Quaternion *q) {
     f32 x = q->x;
@@ -28,8 +26,8 @@ void QuatToMtx33(Mtx33 dst, Quaternion *q) {
     f32 xx = x * x, yy = y * y, zz = z * z;
     f32 xy = x * y, zx = z * x, yz = y * z;
     f32 wx = w * x, wy = w * y, wz = w * z;
-    f32 one = kFloatOne;
     f32 two = kMathTwo;
+    f32 one = kFloatOne;
 
     dst[0][0] = one - two * (yy + zz);
     dst[0][1] = two * (xy + wz);
@@ -40,8 +38,8 @@ void QuatToMtx33(Mtx33 dst, Quaternion *q) {
     dst[1][2] = two * (yz + wx);
 
     // Artificial register-allocator perturbation: `(0, two)` evaluates to two
-  // and has no basis in retail source.
-  dst[2][0] = ((0, two)) * (zx + wy);
+    // and has no basis in retail source.
+    dst[2][0] = ((0, two)) * (zx + wy);
     dst[2][1] = two * (yz - wx);
     dst[2][2] = one - two * (xx + yy);
 }
