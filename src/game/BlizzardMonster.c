@@ -803,7 +803,7 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
 /**
  * @note Address: 0x80058454
  * @note Size: 0x45C
- * @note Match: 97.38% (fuzzy) 76 (objcmp) 76 (rawdiff)
+ * @note Match: 97.44% (fuzzy) 75 (objcmp) 75 (rawdiff)
  *
  * Per-frame update of the Blizzard Monster (actor code 0x1C). Its state
  * byte picks what it is doing: 0 waits for the player (TickBlizzardMonsterIdle),

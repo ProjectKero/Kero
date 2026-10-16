@@ -23,7 +23,7 @@
 /**
  * @note Address: 0x80053310
  * @note Size: 0x314
- * @note Match: 98.07% (fuzzy) 43 (objcmp) 43 (rawdiff)
+ * @note Match: 98.38% (fuzzy) 31 (objcmp) 31 (rawdiff)
  *
  * TickSpiderWeb's own state-3 delegate for the "attached
  * projectile" record (`sub`): accumulates `sub->0x20` by `delta`

@@ -42,7 +42,7 @@ static inline BOOL IsNearCompareActor(MammothEventExtraData *sub, Actor *target)
 /**
  * @note Address: 0x8004DB6C
  * @note Size: 0x5F0
- * @note Match: 98.84% (fuzzy) 54 (objcmp) 54 (rawdiff)
+ * @note Match: 98.97% (fuzzy) 51 (objcmp) 51 (rawdiff)
  *
  * A real 2-argument `(a, self)` state machine, dispatched on `self`'s
  * own `extraData->0x1c` state byte (0-9). No-ops entirely if `extraData->0x1d`

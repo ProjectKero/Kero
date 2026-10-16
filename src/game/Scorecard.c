@@ -904,7 +904,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
 /**
  * @note Address: 0x800749B0
  * @note Size: 0x2C8
- * @note Match: 97.05% (fuzzy) 22 (objcmp) 22 (rawdiff)
+ * @note Match: 97.16% (fuzzy) 18 (objcmp) 18 (rawdiff)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `update`. Runs the screen's ticks
  * (TickScorecardState), then, unless frame updates are suspended, draws the

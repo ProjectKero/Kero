@@ -1715,7 +1715,7 @@ finish_hit_reaction:
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 97.68% (fuzzy) 312 (objcmp) 312 (rawdiff)
+ * @note Match: 97.74% (fuzzy) 301 (objcmp) 301 (rawdiff)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the trajectory-node walk with UpdateTrajectoryGroundNormalMovementState (same

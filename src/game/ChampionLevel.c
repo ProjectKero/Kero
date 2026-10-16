@@ -2135,7 +2135,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80009664
  * @note Size: 0x8C0
- * @note Match: 99.37% (fuzzy) 44 (objcmp) 44 (rawdiff)
+ * @note Match: 99.49% (fuzzy) 31 (objcmp) 31 (rawdiff)
  *
  * Champion mode's per-frame aim input, called by UpdateChampionAimPhase
  * with the player's pad and the scene view. The active

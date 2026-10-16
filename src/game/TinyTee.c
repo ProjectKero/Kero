@@ -80,7 +80,7 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body
 /**
  * @note Address: 0x80037AC4
  * @note Size: 0x290
- * @note Match: 95.06% (fuzzy) 39 (objcmp) 39 (rawdiff)
+ * @note Match: 95.52% (fuzzy) 24 (objcmp) 24 (rawdiff)
  *
  * Makes `actor` a code 7 actor: it is dropped on the ground, resized to
  * 1, flagged and given a child with a shape record buffer, linked into the
