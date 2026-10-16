@@ -744,15 +744,21 @@ void SetGqr6AndCullOctree(OctreeRoot *root, s32 planeCount, Plane *planes, Index
 /* Retail calls this out of line. */
 #pragma dont_inline on
 /**
- * @note Match: 95.94% (fuzzy) 32 (objcmp) 32 (rawdiff)
+ * @note Match: 96.29% (fuzzy) 28 (objcmp) 28 (rawdiff)
  */
 s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex *out) {
-    ClipVertex *cur = &in[count - 1];
-    f32 dist = DotVec(&cur->pos, &plane->normal);
-    f32 distPrev = dist;
-    BOOL insidePrev = plane->d + dist >= 0.0f;
-    s32 outCount = 0;
+    s32 outCount;
+    BOOL insidePrev;
+    ClipVertex *cur;
+    f32 dist;
+    f32 distPrev;
     s32 i;
+
+    cur = &in[count - 1];
+    dist = DotVec(&cur->pos, &plane->normal);
+    distPrev = dist;
+    insidePrev = plane->d + dist >= 0.0f;
+    outCount = 0;
 
     for (i = 0; i < count; i++, in++) {
         ClipVertex *prev = cur;
