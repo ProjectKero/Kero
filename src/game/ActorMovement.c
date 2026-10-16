@@ -2225,10 +2225,46 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
 
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
+/* Launches `arg0` off the nearest steep face within half a unit of it, as
+ * LaunchLedgeMarker does with no angle. Returns 1 once launched. */
+static inline s32 LaunchOffNearbyLedge(Actor *arg0, RenderSlotExtraData *arg1, void *actorNode, Vec *boxMin, Vec *boxMax) {
+    OctreeNode *boxList = CollectLeavesInBox(actorNode, boxMin, boxMax);
+    if (boxList != NULL) {
+        f32 ledgeDist;
+        Plane *ledge = FindNearestFaceInLeaves(actorNode, boxList, &arg0->pos, &ledgeDist);
+        /* Retail tests ledge against NULL twice: two beq on one compare. */
+        if (ledge != NULL)
+        if (ledge != NULL
+            && ledge->normal.y <= 0.70710677f
+            && ledgeDist < 0.5f) {
+            MotionSweep *marker;
+            f32 speed;
+
+            arg1->unkF8.x = ledge->normal.x;
+            arg1->unkF8.y = 0.0f;
+            arg1->unkF8.z = ledge->normal.z;
+            NormalizeVec3(&arg1->unkF8);
+
+            speed = 0.5f * MTRandomFloat() + 0.5f;
+            marker = arg1->sweep;
+            marker->angle = 0.0f;
+            marker->speed = CalcProjectileSpeed(speed, 0.0f, arg1->scale);
+            marker->anchor = arg1->unkF8;
+            marker->origin = arg0->pos;
+            marker->sideAccel = 0.0f;
+            if (TryCollectMotionSweep(marker)) {
+                SetMovementPose(arg0, 0xA);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 99.97% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -2275,8 +2311,6 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
  * after the drop test and is also entered directly when the found node is too
  * steep; the "no ground found" 0x8000 assignment is the else of the found
  * test. The retail int-to-float magic-constant conversions are plain C casts.
- * Remaining gap: retail keeps three saved GPRs (actor, record, node) and
- * reads the conversion bias from a shared pool symbol.
  */
 void UpdateGroundLedgeProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *obj = (u8 *) arg1;
@@ -2356,27 +2390,8 @@ ledge_search:
                     AddVec(&boxMin, &arg0->pos, &arg0->extentMin);
                     AddVec(&boxMax, &arg0->pos, &arg0->extentMax);
 
-                    {
-                        OctreeNode *boxList = CollectLeavesInBox(actorNode, &boxMin, &boxMax);
-                        if (boxList != NULL) {
-                            f32 ledgeDist;
-                            Plane *ledge = FindNearestFaceInLeaves(actorNode, boxList, &arg0->pos, &ledgeDist);
-                            /* Retail tests ledge against NULL twice: two beq on one
-                             * compare. The outer test is redundant but in the binary. */
-                            if (ledge != NULL)
-                            if (ledge != NULL
-                                && ledge->normal.y <= 0.70710677f
-                                && ledgeDist < 0.5f) {
-                                arg1->unkF8.x = ledge->normal.x;
-                                arg1->unkF8.y = 0.0f;
-                                arg1->unkF8.z = ledge->normal.z;
-                                NormalizeVec3(&arg1->unkF8);
-
-                                if (LaunchLedgeMarker(arg0, arg1, 0.0f, 0.5f, 0.5f)) {
-                                    return;
-                                }
-                            }
-                        }
+                    if (LaunchOffNearbyLedge(arg0, arg1, actorNode, &boxMin, &boxMax)) {
+                        return;
                     }
 
                     JitterHeading(arg1, 0.0f);
