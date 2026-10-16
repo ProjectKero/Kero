@@ -25,7 +25,7 @@ u8 g_actorCode26Picks[8] = {1, 2, 3};
 /**
  * @note Address: 0x800672D8
  * @note Size: 0x23C
- * @note Match: 95.90% (fuzzy) 127 (objcmp) 127 (rawdiff)
+ * @note Match: 100%
  *
  * Only caller is this file's own `TickFrozo`'s state-3 case (tail
  * call, `TickFrozoSwing(a, self, extra)`); `a`/`self` (the first 2 params)
@@ -37,10 +37,10 @@ u8 g_actorCode26Picks[8] = {1, 2, 3};
  * `ownerExtra = owner->extraData` and sets bit `0x4000` on its own
  * `+0x0` word unconditionally. If that word's own MSB (`0x80000000`) is
  * SET: computes the XZ delta from `owner` to `target` (as a real Vec3
- * via 2 paired-single subtracts, only x/z lanes meaningful) into
- * `ownerExtra->0x110`'s own `+0x24` sub-object, normalizes it
- * (`NormalizeVec3`), computes a launch speed
- * (`CalcProjectileSpeed(15.0f, -0.96f, ownerExtra->0x110->0x10)`), fires
+ * via 2 paired-single subtracts, only x/z lanes meaningful) into the
+ * anchor of the target's own sweep (its extra data's +0x110), normalizes
+ * it (`NormalizeVec3`), computes a launch speed from that sweep's gravity
+ * scale (`CalcProjectileSpeed(15.0f, -0.96f, sweep->0x10)`), fires
  * `ResetWalkerForLaunch(target, 0, speed, -0.96f)`, clears `extra->0x1c`,
  * forwards event 7 to the owner (flags bit `0x800000` gate), clears owner
  * flags bit `0x4`, advances to state 4, clears 2 bits
@@ -56,18 +56,20 @@ u8 g_actorCode26Picks[8] = {1, 2, 3};
  * `0xeb`; at `>=1000` (bit `0x1`) - forwards event 3, sets the bit; at
  * `>=2000` (bit `0x2`) - forwards event 4, sets the bit. Returns 1 when
  * it launched the target and 0 otherwise (the only caller ignores it).
- *
- * NonMatching: register numbering and the combo-target loop setup.
  */
 s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
-    FrozoExtraData *rec = extra;
-    Actor *target = rec->target;
-    RenderSlotExtraData *ownerExtra = rec->model->extraData;
+    Actor *target;
+    RenderSlotExtraData *ownerExtra;
+    FrozoExtraData *rec;
+
+    rec = extra;
+    target = rec->target;
+    ownerExtra = rec->model->extraData;
 
     ownerExtra->flags |= RENDER_SLOT_ANIM_HOLD;
 
     if (ownerExtra->flags & RENDER_SLOT_ANIM_DONE) {
-        MotionSweep *sweep = ownerExtra->sweep;
+        MotionSweep *sweep = ((RenderSlotExtraData *) target->extraData)->sweep;
         f32 speed;
 
         SubVecXZ(&sweep->anchor, &target->pos, &rec->model->pos);
@@ -87,10 +89,9 @@ s32 TickFrozoSwing(void *a, Actor *self, void *extra) {
 
     if (ownerExtra->animTime >= 3000 && !(rec->swingEvents & 0x4)) {
         s32 i;
-        Actor **p = rec->bonusBubbles;
 
-        for (i = 0; i < 10; i++, p++) {
-            Actor *child = *p;
+        for (i = 0; i < 10; i++) {
+            Actor *child = rec->bonusBubbles[i];
 
             if (child != NULL && !(child->flags & ACTOR_FLAG_DISABLED)) {
                 HitBonusBubble(child, rec->target, &child->pos);
