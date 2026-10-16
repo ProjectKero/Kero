@@ -211,6 +211,13 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
     Then fix `dx`/`dz` register order with declaration order. This matched
     LaunchPadCatchPlayer, TickBubbleGhostPairState (GadgetPlayerRange.h)
     and HitSpiderWeb, and is how the already-matched HitSwitch is written.
+- **One inline level, one `return 0`.** When retail's failure branches all
+  land on an inlined helper's own `li r0,0` (its "return 0" block) and ours
+  jump past it, the checks and the helper body were one inline function in
+  retail. Nesting an inline inside another gives each its own `return 0`
+  block. Copy the inner body into a single helper that ends in one
+  `return 0` (UpdateGroundLedgeProbeMovementState: leaf search plus
+  LaunchLedgeMarker's body, 5 -> 0).
 - **A variable reused across switch cases may be two variables in
   retail.** A function-scope local that one case uses as its own (e.g. a
   player index set at the top of cases 6-9 and also used as a loop
