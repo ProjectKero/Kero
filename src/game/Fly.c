@@ -328,7 +328,7 @@ void ReleaseFly(void *ctx) {
 /**
  * @note Address: 0x8004D2A0
  * @note Size: 0x218
- * @note Match: 98.32% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Draw callback of a fly: a camera-facing sprite at the fly's position. Binds
  * the texture of `item` and draws one textured quad through indexed vertices
@@ -336,9 +336,6 @@ void ReleaseFly(void *ctx) {
  * the wing-beat frame (FlyExtraData.frame, +0x24) of g_flyFrameUvs, its columns
  * swapped when the fly is mirrored (+0x22), moved down to the fly kind's row
  * (+0x20) by g_flyKindUvOffsets.
- *
- * NonMatching: scheduling only - retail looks up the frame offset before the
- * sprite row.
  */
 void DrawFlySprite(Actor *node, void *item) {
     FlyExtraData *extra = node->extraData;
@@ -346,7 +343,6 @@ void DrawFlySprite(Actor *node, void *item) {
     AlignedMtx44 mtx;
     ShapeVertex *vertices;
     u16 *face;
-    SpriteUvRow *row;
     s16 left;
     s16 right;
     s32 frame;
@@ -373,9 +369,8 @@ void DrawFlySprite(Actor *node, void *item) {
         left = g_flyFrameUvs[extra->frame].uv[2][0];
     }
     frame = g_flyKindUvOffsets[extra->kind].dv;
-    row = &g_flyFrameUvs[extra->frame];
-    top = frame + row->uv[0][1];
-    bottom = frame + row->uv[1][1];
+    top = frame + g_flyFrameUvs[extra->frame].uv[0][1];
+    bottom = frame + g_flyFrameUvs[extra->frame].uv[1][1];
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
