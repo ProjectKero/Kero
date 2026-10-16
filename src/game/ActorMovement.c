@@ -1312,7 +1312,7 @@ void UpdateLaunchTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 98.80% (fuzzy) 116 (objcmp) 116 (rawdiff)
+ * @note Match: 98.85% (fuzzy) 113 (objcmp) 113 (rawdiff)
  *
  * One of a cluster of near-identical per-actor "follow a trajectory of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -1380,12 +1380,10 @@ void UpdateBounceTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *arg1,
                  * steer along the stick. Without a stick direction (and always after
                  * the fifth) the bounce turns a random amount, then the trail marker
                  * is launched from the landing height. */
-                u8 counter = arg1->lavaBounces + 1;
+                u8 counter = ++arg1->lavaBounces;
                 Mtx44 rotMtx;
                 f32 angle;
                 MotionSweep *marker;
-
-                arg1->lavaBounces = counter;
 
                 if (counter > 4U) {
                     g_levelData->flags &= 0xFBFFFFFF;
