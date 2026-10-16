@@ -470,23 +470,23 @@ void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
 /**
  * @note Address: 0x80031980
  * @note Size: 0x1A4
- * @note Match: 99.52% (fuzzy) 10 (objcmp) 10 (rawdiff)
+ * @note Match: 100%
  *
  * Shifts the texture coordinates of every shape under the target of the
  * scroll motion held by `motionNode` (the same children UpdateTreeScrollMotion
  * scrolls) by a random amount: up to `rangeU` of a texture along u and up to
  * `rangeV` along v, drawn afresh for each primitive. The smallest new
  * coordinates are kept in the state, and the changed pairs flushed.
- *
- * NonMatching: register numbering only (and the shared .sdata2 pool).
  */
 void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
+    ShapeTable *shapes;
     MotionNodeState *state = (MotionNodeState *) motionNode->extraData;
     Actor *target = (Actor *) state->target;
 
     if (target != NULL) {
-        ShapeTable *shapes = g_scene->shapeTable;
         Actor *child = target->child;
+
+        shapes = g_scene->shapeTable;
 
         for (; child != NULL; child = child->next) {
             if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->type == ACTOR_TYPE_CODED) {
