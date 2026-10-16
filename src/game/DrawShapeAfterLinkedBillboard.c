@@ -36,7 +36,7 @@ void DrawShapeAfterLinkedBillboard(Actor *node, void *item, void *vertices) {
             ShapePrimitive *primitive = &g_scene->shapeTable->entries[model->shapeIndex].shape->firstPrimitive;
 
             SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
-            BindTextTexture(primitive->textureId);
+            BindTexture(primitive->textureId);
             DrawBillboardNodePrimitive(model, primitive);
             *(u16 *) (extra + 0x24) |= 1;
             SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);

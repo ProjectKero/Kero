@@ -203,7 +203,7 @@ static inline s32 SetBillboardBlendState(ParticleTask *task, DirtClodExtraData *
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     }
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    BindTextTexture(owner->dustTexture);
+    BindTexture(owner->dustTexture);
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);
     DisableTexCoordGen(0, 0, 4, 0x3C);

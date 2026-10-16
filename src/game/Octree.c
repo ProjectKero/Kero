@@ -1224,7 +1224,7 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
                     s32 newTexGenCount;
                     OctreeNode *leaf;
 
-                    BindTextTexture(root->slotTextureIds[slot]);
+                    BindTexture(root->slotTextureIds[slot]);
                     needFlush = TRUE;
                     hasColor = (g_renderState.drawItemList->unk1C >> 11) & 1;
                     if (hasColor) {

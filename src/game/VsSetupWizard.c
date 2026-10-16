@@ -2053,5 +2053,5 @@ static void BindSlotMessageTexture(s32 slotIndex) {
     u16 idx = slot->shapeIndex;
     ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
 
-    BindTextTexture(shape->firstPrimitive.textureId);
+    BindTexture(shape->firstPrimitive.textureId);
 }

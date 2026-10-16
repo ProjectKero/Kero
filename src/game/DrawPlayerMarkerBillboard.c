@@ -123,7 +123,7 @@ void DrawPlayerMarkerBillboard(LevelData *level, Actor *actor, s32 playerIndex) 
     mtx.m[3][2] = actor->pos.z;
     SetChannelMtx(0, mtx.m);
 
-    BindTextTexture(level->textures[5].boundIndex);
+    BindTexture(level->textures[5].boundIndex);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);

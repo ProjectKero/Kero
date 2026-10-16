@@ -418,7 +418,7 @@ void DrawUnused0FCurveStrip(Actor *node, void *item) {
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     }
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    BindTextTexture(body->texture[body->pick]);
+    BindTexture(body->texture[body->pick]);
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);
     DisableTexCoordGen(0, 0, 4, 0x3C);

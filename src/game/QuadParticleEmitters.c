@@ -196,9 +196,9 @@ s32 UpdateDelayedEmitter(void *arg0, f32 dt) {
  * 0x1B/0x13/0x14/0xE/0xF/0x19/0x18) shape - using the same real
  * SetChannelParams/SetSlotOption/SetRenderOption signatures - but
  * branches on ctx+0xA between 2 bodies instead of always taking the
- * "textured" one: if ctx+0xA is 0, binds the real text texture id at ctx+8
+ * "textured" one: if ctx+0xA is 0, binds the real texture id at ctx+8
  * and installs a single channel-param call; otherwise unbinds
- * (BindTextTexture(NO_TEXTURE)), does the same texture-id fixup +
+ * (BindTexture(NO_TEXTURE)), does the same texture-id fixup +
  * TEV/texcoordgen/8-slot-option setup as the actor version but with 2
  * channel-param calls (channels 0 and 2) instead of 1.
  */
@@ -212,10 +212,10 @@ s32 SetMessageBlendState(void *ctx) {
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
 
     if (((ParticleTask *) ctx)->vertexArray == 0) {
-        BindTextTexture(((ParticleTask *) ctx)->textureName);
+        BindTexture(((ParticleTask *) ctx)->textureName);
         SetChannelParams(2, 0xF, 0, 0, 0, 1);
     } else {
-        BindTextTexture(NO_TEXTURE);
+        BindTexture(NO_TEXTURE);
 
         if ((u32) (((ParticleTask *) ctx)->texture + 0x10000) == 0xFFFF) {
             ResolveTaskManagerTexture(ctx, ((ParticleTask *) ctx)->textureName);

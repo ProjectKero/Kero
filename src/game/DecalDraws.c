@@ -126,7 +126,7 @@ void DrawChampionTrailMarkerDecal(IndexedElementArray *trail, Vec *from, Vec *la
         SetChannelMtx(0, mtx);
         texCacheIndex = g_levelData->textures[12].boundIndex;
         *(s32 *) GetTextureCacheSlot(g_renderState.texBindingCache, texCacheIndex) = packed;
-        BindTextTexture(texCacheIndex);
+        BindTexture(texCacheIndex);
         SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
         SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
         ClearVtxDesc(7);
@@ -174,7 +174,7 @@ void DrawOctreeDecal(OctreeDecal *decal) {
     if (count != 0) {
         uvScale = 0.5f / decal->radius;
         words = (s32 *) faces->data;
-        BindTextTexture(decal->textureId);
+        BindTexture(decal->textureId);
         ClearVtxDesc(GX_VTXFMT7);
         SetVtxAttr(GX_VTXFMT7, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT7, GX_VA_NRM, GX_DIRECT, GX_NRM_XYZ, GX_S16, 0);

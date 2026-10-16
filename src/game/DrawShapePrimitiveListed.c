@@ -49,7 +49,7 @@ void DrawShapePrimitiveListed(Actor *node, void *item) {
     if (*(u8 *) ((u8 *) node->extraData + 0x28) != 0) {
         SetDrawItemList(node->extraData);
     } else {
-        BindTextTexture(prim->textureId);
+        BindTexture(prim->textureId);
     }
     hook = node->callback;
     if (hook == NULL || hook(node, item)) {

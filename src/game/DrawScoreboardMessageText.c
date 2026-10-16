@@ -209,7 +209,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     mtx.m[3][0] = (f32) arg0->pos.x;
     mtx.m[3][1] = (f32) arg0->pos.y;
     SetChannelMtx(0, mtx.m);
-    BindTextTexture(arg1);
+    BindTexture(arg1);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
@@ -308,7 +308,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         if (entry->handle == -1) {
             LoadTextureCacheEntry(entry, 1, 0x430);
         }
-        BindTextTexture(entry->boundIndex);
+        BindTexture(entry->boundIndex);
         FlushChannelState();
         if (arg0->style == 5) {
             DrawQuadOffsetXY(&g_scoreboardRowRects[0], 1, 0x29, highlightedItem * 0x18);

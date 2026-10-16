@@ -51,7 +51,7 @@ void DrawParticleLines(SceneView *view, Actor *node, void *item) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
         }
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-        BindTextTexture(NO_TEXTURE);
+        BindTexture(NO_TEXTURE);
         SetTexObjByIndex(0, -1);
         SetChannelParams(0, 8, 1);
         SetChannelParams(2, 8, 1);

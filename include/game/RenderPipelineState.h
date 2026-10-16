@@ -240,11 +240,11 @@ typedef struct RenderState {
      * argument - CONFIRMED via both real call sites. */
     u8 clearMode;
     /* "currently bound text-cache texture ID" cache, CONFIRMED via
-     * MessageTextureCache's own BindTextTexture (which owns this
+     * MessageTextureCache's own BindTexture (which owns this
      * field under the local name `cachedId`: compares texId against it up
      * front and returns early on a hit) cross-referenced against game/
      * DrawEngineFlush.c's SetDrawItemList, which invalidates the SAME offset
-     * to 0xFFFF (a u16 -1, matching BindTextTexture's own invalidation
+     * to 0xFFFF (a u16 -1, matching BindTexture's own invalidation
      * value exactly) whenever the active draw-item list pointer
      * (drawItemList, below) changes - i.e. one coherent field ("what
      * texture ID is currently bound"), not two unrelated ones. */
@@ -400,7 +400,7 @@ typedef struct RenderState {
      * helper) - CONFIRMED via standalone setter
      * SetTexBindingCacheBase (game/
      * SetTexBindingCacheBase) and read by game/
-     * MessageTextureCache.c's BindTextTexture, game/
+     * MessageTextureCache.c's BindTexture, game/
      * BindTextRenderState's BindTextRenderState, and game/
      * FlushMessageTextureCacheEntry.c's FlushTextureCacheEntry
      * - all 3 pass this same field to GetTextureCacheSlot as `base`.

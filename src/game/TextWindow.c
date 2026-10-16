@@ -7679,9 +7679,9 @@ void UpdateTextScrollTimer(TextWindowState *window, Movie *movie) {
  * which also becomes the active font atlas.
  */
 void InitTextRenderState(TextWindowState *window) {
-    BindTextTexture(NO_TEXTURE);
+    BindTexture(NO_TEXTURE);
     g_activeFontAtlas = window->atlas;
-    BindTextTexture(window->atlas->textureId);
+    BindTexture(window->atlas->textureId);
 
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);

@@ -1190,7 +1190,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
             LoadTextureCacheEntry(slot4, 1, 0x430);
         }
         EnableBlendingA();
-        BindTextTexture(slot4->boundIndex);
+        BindTexture(slot4->boundIndex);
     }
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);
@@ -1221,7 +1221,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
             LoadTextureCacheEntry(slot3, 1, 0x430);
         }
         EnableBlendingA();
-        BindTextTexture(slot3->boundIndex);
+        BindTexture(slot3->boundIndex);
     }
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);
@@ -1256,7 +1256,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
                 s32 x, y;
 
                 EnableBlendingA();
-                BindTextTexture(slot6->boundIndex);
+                BindTexture(slot6->boundIndex);
                 x = (s32) ctx->pairs[3][0].current + i * 0x43;
                 y = (s32) ctx->pairs[3][1].current;
                 SetTevPresetB(1);
@@ -1292,12 +1292,12 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
                     TextureCacheEntry *texSlot;
 
                     EnableBlendingA();
-                    BindTextTexture(level->textures[2].boundIndex);
+                    BindTexture(level->textures[2].boundIndex);
                     x = (s32) ctx->pairs[4][0].current + (i - 4) * 0x43;
                     y = (s32) ctx->pairs[4][1].current;
                     texSlot = &g_levelData->textures[code2 + 0xC];
                     EnableBlendingA();
-                    BindTextTexture(texSlot->boundIndex);
+                    BindTexture(texSlot->boundIndex);
                     SetTevPresetB(1);
                     DrawQuadAtCorners(&g_throwResultCornerRectA, 1, x - 0x31, y + 9, x + 7, y + 0x41);
                 }
@@ -1351,7 +1351,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
 
     entry = GetResourceSlot(3);
     EnableBlendingA();
-    BindTextTexture(entry->boundIndex);
+    BindTexture(entry->boundIndex);
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);
     SetTevOrder(0, 0xFF, 0xFF, 4);

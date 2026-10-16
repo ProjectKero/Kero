@@ -134,7 +134,7 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
         EnableBlendingB();
-        BindTextTexture(textureId);
+        BindTexture(textureId);
         left = pos.x;
         left -= 55.0f;
         top = y - 6.5f;
@@ -222,7 +222,7 @@ void DrawStrokePlayOverlayPanel(f32 alpha) {
     s32 textureId = GetStrokePlayHudTextureId();
 
     EnableBlendingB();
-    BindTextTexture(textureId);
+    BindTexture(textureId);
     SetTevPresetA(1);
     DrawColoredQuad(&g_strokePlayHudRects[5], 1, 0xFFFFFF00 | (u8) (255.0f * alpha));
 }
@@ -279,7 +279,7 @@ void DrawStrokePlayWidgetText(WidgetRecord *record, FontAtlasContext *atlas) {
     s32 row;
 
     cursor.color = record->color;
-    BindTextTexture(atlas->textureId);
+    BindTexture(atlas->textureId);
     SetChannelParams(0, 8, 1);
     SetChannelParams(2, 8, 1);
     SetTevOrderChannel(0, 4);
@@ -356,7 +356,7 @@ void DrawStrokePlayWidgetRecords(void) {
 
             if (!(mgr->records[i].flags & 0x800)) {
                 EnableBlendingB();
-                BindTextTexture(textureId);
+                BindTexture(textureId);
                 SetTevPresetB(1);
                 DrawQuad(&g_strokePlayHudRects[0], 1);
                 DrawQuad(&g_strokePlayHudRects[1], 1);

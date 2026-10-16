@@ -72,7 +72,7 @@ static inline s32 CountVisibleItems(PadTriggerPopupRecord *record) {
     return visibleCount;
 }
 
-/* `tex`'s text-texture binding, as BindTextTexture takes it. */
+/* `tex`'s text-texture binding, as BindTexture takes it. */
 static inline s32 GetTextureCacheBoundIndex(TextureCacheEntry *tex) {
     return tex->boundIndex;
 }
@@ -604,7 +604,7 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
     u8 *colorBytes = (u8 *) &colorInt;
     s32 i;
 
-    BindTextTexture(atlas->textureId);
+    BindTexture(atlas->textureId);
     SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
     SetChannelParams(0, 8, 1);
@@ -757,7 +757,7 @@ void DrawPadTriggerPopup(PadTriggerPopupRecord *record, s32 texture, f32 opennes
         }
         z = i * step + pos.z;
 
-        BindTextTexture(texture);
+        BindTexture(texture);
         DrawPadTriggerPopupFrame(&g_padTriggerPopupFrames[record->style], color, pos.x, y, z);
 
         SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, record->textColor);

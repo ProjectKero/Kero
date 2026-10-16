@@ -237,7 +237,7 @@ void DrawTypewriterText(TypewriterText *tw) {
     s32 i;
 
     if (tw->glyphCount != 0) {
-        BindTextTexture((s32) tw->font->textureId);
+        BindTexture((s32) tw->font->textureId);
         SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
         SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
         SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 1);

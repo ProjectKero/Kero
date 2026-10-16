@@ -67,7 +67,7 @@ void DrawLevelTickQuad(void) {
     }
 
     EnableBlendingB();
-    BindTextTexture(NO_TEXTURE);
+    BindTexture(NO_TEXTURE);
     SetTexObj(0, GetTexCacheEntryPtr(g_renderState.texObjCache, entry->handle));
 
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);

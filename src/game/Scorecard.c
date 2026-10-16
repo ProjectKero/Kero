@@ -742,7 +742,7 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
 
     shape = g_scene->shapeTable->entries[g_actorTable[5]->shapeIndex].shape;
     EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
+    BindTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
     DrawQuadAtCorners(&g_scorecardHeadToHeadPanelRect, 1, (s32) ctx->sprites[7].x.current,
                       (s32) ((ctx->sprites[7].y.current + (-120.0f * ctx->sprites[7].size.current)) - 16.0f),
@@ -751,7 +751,7 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
 
     shape = g_scene->shapeTable->entries[g_actorTable[6]->shapeIndex].shape;
     EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
+    BindTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
     holes = ctx->holeCount;
     if (ctx->viewMode == 2) {
@@ -793,7 +793,7 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
 
     shape = g_scene->shapeTable->entries[g_actorTable[4]->shapeIndex].shape;
     EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
+    BindTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
     DrawQuadAtCorners(&g_scorecardPortraitRects[ctx->playerId[0]], 1, (s32) (19.0f + ctx->sprites[7].x.current),
                       (s32) ((ctx->sprites[7].y.current + (-49.0f * ctx->sprites[7].size.current)) - 16.0f),
@@ -839,7 +839,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
 
     shape = GetActorShapeRecord(g_actorTable[5]);
     EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
+    BindTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
     if (ctx->playerCount != 0) {
         for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
@@ -852,7 +852,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
 
     shape = GetActorShapeRecord(g_actorTable[6]);
     EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
+    BindTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
     DrawQuadAtCorners(&g_scorecardRankingRects[1], 1, (s32) (ctx->sprites[4].x.current - (124.0f * ctx->sprites[4].size.current)),
                       (s32) (ctx->sprites[4].y.current - (32.0f * ctx->sprites[4].size.current)),
@@ -886,7 +886,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
 
     shape = GetActorShapeRecord(g_actorTable[4]);
     EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
+    BindTexture(shape->firstPrimitive.textureId);
     if (ctx->playerCount != 0) {
         s32 k;
         ScorecardSprite *row;
@@ -935,7 +935,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
             s32 row, col;
 
             EnableBlendingB();
-            BindTextTexture(shape->firstPrimitive.textureId);
+            BindTexture(shape->firstPrimitive.textureId);
             SetTevPresetB(1);
 
             for (row = 0; row < 9; row++) {
@@ -974,7 +974,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
             s32 row, col;
 
             EnableBlendingB();
-            BindTextTexture(shape->firstPrimitive.textureId);
+            BindTexture(shape->firstPrimitive.textureId);
             SetTevPresetB(1);
 
             for (row = 0; row < 9; row++) {

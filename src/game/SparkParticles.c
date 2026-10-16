@@ -283,7 +283,7 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
         }
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-        BindTextTexture(NO_TEXTURE);
+        BindTexture(NO_TEXTURE);
         if (((GlintTask *) item)->texture == -1U) {
             ResolveTaskManagerTexture(item, ((GlintTask *) item)->textureName);
         }

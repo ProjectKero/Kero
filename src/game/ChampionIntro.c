@@ -113,7 +113,7 @@ static inline void DrawBouncedBannerBox(ChampionIntroBanner *widget, f32 progres
         box.y0 = (weights[1] * (box.y0 - midY)) + midY;
         box.y1 = (weights[1] * (box.y1 - midY)) + midY;
     }
-    BindTextTexture(widget->textures[2].boundIndex);
+    BindTexture(widget->textures[2].boundIndex);
     FlushChannelState();
     DrawFloatUvRectQuad(&box, 1.0f);
 }
@@ -352,14 +352,14 @@ void DrawChampionCourseIntro(LevelData *level) {
         return;
     }
 
-    BindTextTexture(widget->textures[0].boundIndex);
+    BindTexture(widget->textures[0].boundIndex);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
     DrawQuad(&g_nameBannerBackRect, 1);
 
-    BindTextTexture(widget->textures[1].boundIndex);
+    BindTexture(widget->textures[1].boundIndex);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
@@ -412,7 +412,7 @@ void DrawChampionCourseIntro(LevelData *level) {
 void DrawChampionLoadingScreen(LevelData *level) {
     ChampionIntroBanner *banner = level->introBanner;
 
-    BindTextTexture(banner->textures[0].boundIndex);
+    BindTexture(banner->textures[0].boundIndex);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);

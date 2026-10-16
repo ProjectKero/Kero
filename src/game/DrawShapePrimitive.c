@@ -121,7 +121,7 @@ void DrawShapePrimitiveIndexed(Actor *node, void *item, void *vertices) {
         SetReflectionCenter(&center);
     }
     DCFlushRange(vertices, prim->vertexCount * 0x14);
-    BindTextTexture(prim->textureId);
+    BindTexture(prim->textureId);
     DrawIndexedTriangles(node, item, vertices);
 }
 
@@ -171,7 +171,7 @@ void DrawShapePrimitive(Actor *node, void *item) {
         MidpointVec(&center, &prim->min, &prim->max);
         SetReflectionCenter(&center);
     }
-    BindTextTexture(prim->textureId);
+    BindTexture(prim->textureId);
     hook = node->callback;
     if (hook == NULL || hook(node, item)) {
         hasColor = (prim->flags >> 1) & 1;
@@ -293,7 +293,7 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
     s32 uvSetCount;
     s32 i;
 
-    BindTextTexture(prim->textureId);
+    BindTexture(prim->textureId);
     /* Retail passes the vertices as a third argument, which no hook reads. */
     hook = (ShapePrimitiveVerticesDrawHook) node->callback;
     if (hook == NULL || hook(node, item, vertices)) {

@@ -278,7 +278,7 @@ u8 PickGashaponPrize(SaveSlotData *save) {
  * that slot's own texture-cache entry via `GetTextureCacheSlot` (base
  * = `g_renderState`'s own +0x1168 field, index = the texture id of the
  * render slot's shape's first primitive - the same lookup
- * DrawHolePreviewModeSelector's own `EnableBlendingB`/`BindTextTexture`
+ * DrawHolePreviewModeSelector's own `EnableBlendingB`/`BindTexture`
  * pair and this cluster's own UpdateGashaponState use) and writes a
  * computed fade-progress byte (`(s8)(255.0f * (1.0f -
  * cacheSlot->0x14))`, stored to both +3 and +0xF) plus an OR-mask on the
@@ -481,7 +481,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
 
     shape = g_scene->shapeTable->entries[g_actorTable[5]->shapeIndex].shape;
     EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
+    BindTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
     scale = state->popupScale;
     posY = state->popupY;
@@ -493,7 +493,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
 
     shape = g_scene->shapeTable->entries[g_actorTable[4]->shapeIndex].shape;
     EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
+    BindTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
     posY = state->popupY;
     posX = state->popupX;
@@ -503,7 +503,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
 
     shape = g_scene->shapeTable->entries[g_actorTable[7]->shapeIndex].shape;
     EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
+    BindTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
     posY = state->popupY;
     posX = state->popupX;
@@ -548,7 +548,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
 
     shape = g_scene->shapeTable->entries[g_actorTable[5]->shapeIndex].shape;
     EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
+    BindTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
     DrawQuadOffsetXY(&g_gashaponPanelRects[0], 1, 0x176, 0x1F);
     if (state->phase != 3) {
@@ -560,7 +560,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
 
     shape = g_scene->shapeTable->entries[g_actorTable[4]->shapeIndex].shape;
     EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
+    BindTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
     DrawQuadOffsetXY(&g_gashaponRects[0], 1, 0x176, 0x1F);
     if (state->phase != 3) {
@@ -864,7 +864,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
  * The draw itself: resets/binds text render state, paints a solid
  * fullscreen overlay quad, rebinds the active player's own render-slot
  * portrait texture (g_actorTable[4], the SAME slot/idiom game/
- * DrawHolePreviewModeSelector's own `EnableBlendingB`/`BindTextTexture`
+ * DrawHolePreviewModeSelector's own `EnableBlendingB`/`BindTexture`
  * pair uses) and a 10-row x 6-column scrolling tiled background (60
  * quads from a single source tile, g_gashaponRects[0x12], offset by a
  * running per-tile position derived from `state`'s own +0x38 float
@@ -920,7 +920,7 @@ void UpdateGashaponState(s32 arg) {
         }
 
         EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
+        BindTexture(shape->firstPrimitive.textureId);
         SetTevPresetB(1);
 
         {

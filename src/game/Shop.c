@@ -392,7 +392,7 @@ void DrawShopGridBadges(ShopState *ctx) {
         ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[4]);
 
         EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
+        BindTexture(shape->firstPrimitive.textureId);
     }
     SetTevPresetB(1);
 
@@ -461,7 +461,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
    * also stored in iconActor, which nothing else uses. */
   shape = GetRenderSlotIcon(iconActor = g_actorTable[4]);
   EnableBlendingB();
-  BindTextTexture(shape->firstPrimitive.textureId);
+  BindTexture(shape->firstPrimitive.textureId);
   rectIndex = 0;
   SetTevPresetB(1);
   for (row = 0; row < 10; row++)
@@ -479,7 +479,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
 
   shape = GetRenderSlotIcon(g_actorTable[5]);
   EnableBlendingB();
-  BindTextTexture(shape->firstPrimitive.textureId);
+  BindTexture(shape->firstPrimitive.textureId);
   SetTevPresetB(1);
   DrawQuadOffsetXY(&g_shopGlowPanelRects[0], 1, 0x12, 0x2B);
   DrawQuadAtCorners(&g_shopGlowPanelRects[1], 1, 0x32, 0x2B, 0xD2, 0x63);
@@ -510,7 +510,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
   DrawColoredQuadOffset(&g_shopGlowPanelRects[17], 1, ShopGlowColor(ctx->glowAlpha[3]), 0x2F, 0x96);
   shape = GetRenderSlotIcon(g_actorTable[4]);
   EnableBlendingB();
-  BindTextTexture(shape->firstPrimitive.textureId);
+  BindTexture(shape->firstPrimitive.textureId);
   SetTevPresetB(one);
   DrawQuadOffsetXY(&g_shopRects[1], one, 0x14, 0x2D);
   DrawQuadOffsetXY(&g_shopRects[3], one, 0x14, 0x5D);
@@ -1199,7 +1199,7 @@ void UpdateShopState(s32 arg) {
 
         shape = GetRenderSlotIcon(g_actorTable[4]);
         EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
+        BindTexture(shape->firstPrimitive.textureId);
 
         SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
         SetTevPresetB(1);

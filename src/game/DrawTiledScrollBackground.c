@@ -15,7 +15,7 @@
  * @note Match: 100%
  *
  * A general render-state-reset-and-draw primitive, not language-select
- * specific: unbinds the current text texture, resets a handful of render/
+ * specific: unbinds the current texture, resets a handful of render/
  * slot/channel/Tev options, then draws a full-screen (640x480) untextured
  * quad in immediate mode with a top-to-bottom color gradient - the top 2
  * vertices get `colorTop`, the bottom 2 get `colorBottom` (each a packed
@@ -26,7 +26,7 @@ void DrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
     u8 *top = (u8 *) &colorTop;
     u8 *bottom = (u8 *) &colorBottom;
 
-    BindTextTexture(NO_TEXTURE);
+    BindTexture(NO_TEXTURE);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);

@@ -2477,12 +2477,12 @@ s32 SaveScreenPhase14(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * from UpdateSaveScreenState (UpdateSaveScreenState) once per elapsed
  * tick as `DrawSaveScreenTextCrawl(state)` - see that file's own extern comment.
  *
- * Sets up the text render state (SetFontAtlas/BindTextTexture/
+ * Sets up the text render state (SetFontAtlas/BindTexture/
  * SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0,1)/ClearVtxDesc/
  * 2x SetVtxAttr/FlushChannelState - the same Tev-stage prep
  * shape BindTextRenderState's own BindTextRenderState uses, just
  * different literal Tev values), then draws a fixed sequence of quads from
- * the `g_saveCrawlRects` rect table. `BindTextTexture` here is bound from
+ * the `g_saveCrawlRects` rect table. `BindTexture` here is bound from
  * `g_saveSlotSelectState->textures[0].boundIndex` (re-fetched directly from
  * the global rather than through this function's own `state` argument -
  * confirmed via disasm, not a mistake).
@@ -2503,7 +2503,7 @@ void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {
     TexturedRect rect;
 
     SetFontAtlas(0);
-    BindTextTexture(g_saveSlotSelectState->textures[0].boundIndex);
+    BindTexture(g_saveSlotSelectState->textures[0].boundIndex);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);

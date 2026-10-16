@@ -303,7 +303,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
     BuildNodeWorldToLocalMtx(worldToLocal.m, node);
     TransformPoint(&eye, &eye, worldToLocal.m);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    BindTextTexture(prim->textureId);
+    BindTexture(prim->textureId);
     tint = g_renderState.drawItemList->unk18;
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
@@ -370,7 +370,7 @@ void DrawJitteredShapePrimitive(Actor *node, void *item) {
 
     SetGQR6(PSVEC_GQR6_FIXED14);
     time = ((ShapeJitterState *) node->extraData)->time;
-    BindTextTexture(prim->textureId);
+    BindTexture(prim->textureId);
     ClearVtxDesc(GX_VTXFMT0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);

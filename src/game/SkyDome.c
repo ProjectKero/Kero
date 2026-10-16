@@ -516,7 +516,7 @@ void DrawSkyDome(struct SceneView *view, SkyDome *dome) {
             mtx.m[3][1] = dome->pos.y;
             mtx.m[3][2] = dome->pos.z;
             SetChannelMtx(0, mtx.m);
-            BindTextTexture(dome->texCacheSlots[i]);
+            BindTexture(dome->texCacheSlots[i]);
             FlushChannelState();
 
             GXBegin(GX_QUADS, GX_VTXFMT0, dome->quadCount * 4);
@@ -542,7 +542,7 @@ void DrawSkyDome(struct SceneView *view, SkyDome *dome) {
         mtx.m[3][1] = dome->pos.y;
         mtx.m[3][2] = dome->pos.z;
         SetChannelMtx(0, mtx.m);
-        BindTextTexture(dome->texCacheSlots[4]);
+        BindTexture(dome->texCacheSlots[4]);
         FlushChannelState();
 
         GXSetArray(GX_VA_POS, &dome->vertices[0].pos, sizeof(SkyDomeVertex));

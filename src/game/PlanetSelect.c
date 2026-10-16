@@ -290,7 +290,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
 
     DrawPlanetSelectPrompt(state);
 
-    BindTextTexture((s32) state->texCacheEntry178.boundIndex);
+    BindTexture((s32) state->texCacheEntry178.boundIndex);
     ClearVtxDesc(0);
     SetVtxAttr(0, 9, 1, 1, 3, 0);
     SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
@@ -721,7 +721,7 @@ static void DrawPlanetSelectPrompt(PlanetSelectState *state) {
     f32 blend = (0.5f * SinPoly(8.0f * state->highlightPulsePhase)) + 0.5f;
     u32 tint;
 
-    BindTextTexture((s32) state->texCacheEntry16C.boundIndex);
+    BindTexture((s32) state->texCacheEntry16C.boundIndex);
     ClearVtxDesc(0);
     SetVtxAttr(0, 9, 1, 1, 3, 0);
     SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);

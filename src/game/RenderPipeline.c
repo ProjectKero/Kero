@@ -274,7 +274,7 @@ static inline void UpdateIndTexCoordScale(s32 indStage, s32 sScale, s32 tScale) 
     }
 }
 
-/* The slot setup for drawing with no text texture bound. */
+/* The slot setup for drawing with no texture bound. */
 static inline void SetUntexturedSlots(void) {
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
     SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
@@ -2286,7 +2286,7 @@ s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s3
  * @note Match: 99.97% (fuzzy) 5 (objcmp) 5 (rawdiff)
  *
  * Configures the lighting channels, TEV stages, texture maps and blend state
- * for a draw-item list; called from SetDrawItemList and BindTextTexture when
+ * for a draw-item list; called from SetDrawItemList and BindTexture when
  * the active list changes (rs is &g_renderState at every call site).
  * Lights pick GX_COLOR0/GX_COLOR1 channel masks; each item gets a TEV stage
  * (color/alpha presets from item->type/unk4 plus remaps), and items with a
@@ -2560,12 +2560,12 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
  * @note Size: 0x160
  * @note Match: 100%
  *
- * Binds text texture `texId` for drawing, unless it's already bound. A
+ * Binds texture `texId` for drawing, unless it's already bound. A
  * negative id unbinds it and restores the untextured slot setup;
  * otherwise the id's draw-item list is looked up in the texture binding
  * cache and, if present, set up with ApplyDrawItemList.
  */
-void BindTextTexture(s32 texId) {
+void BindTexture(s32 texId) {
     RenderState *rs = &g_renderState;
 
     if (rs->cachedTextureId == texId) {

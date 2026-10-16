@@ -224,7 +224,7 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
     slot = g_actorTable[4];
     shape = g_scene->shapeTable->entries[slot->shapeIndex].shape;
     EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
+    BindTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
 
     for (row = 0, dy = 0; row < 9; row++, dy += 0x40) {
@@ -565,7 +565,7 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
                 shape = g_scene->shapeTable->entries[slot->shapeIndex].shape;
 
                 EnableBlendingB();
-                BindTextTexture(shape->firstPrimitive.textureId);
+                BindTexture(shape->firstPrimitive.textureId);
                 SetTevPresetB(1);
 
                 DrawQuadOffsetXY(&g_holePreviewMapRects[0], 1, 0xC8, 0x96);

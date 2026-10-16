@@ -26,7 +26,7 @@ void DrawQuadBatchNode(Actor *node, void *item) {
     QuadBatchBlock *quad;
     s32 i;
 
-    BindTextTexture(((ShapePrimitive *) item)->textureId);
+    BindTexture(((ShapePrimitive *) item)->textureId);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_DIRECT, GX_NRM_XYZ, GX_F32, 0);

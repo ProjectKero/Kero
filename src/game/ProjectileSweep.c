@@ -1165,7 +1165,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             SetChannelMtx(0, mtx);
             SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0U);
             SetRenderOption(RENDER_OPTION_CULL_MODE, 0U);
-            BindTextTexture(NO_TEXTURE);
+            BindTexture(NO_TEXTURE);
             SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
             SetRenderOption(RENDER_OPTION_BLEND_TYPE, 1U);
             SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);

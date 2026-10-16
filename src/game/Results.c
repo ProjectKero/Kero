@@ -1801,7 +1801,7 @@ void FreeResultsWidget(void) {
  *
  * A results screen widget's tick (WidgetRecord::tickFn): in mode 3 (draw)
  * sets the record's 0x800 flag and draws the results screen's quad 5 with
- * the first cached text texture.
+ * the first cached texture.
  *
  * Phase 2 has an explicit empty case: retail's compare tree
  * (`beq case; bge end; b end`) has the leftover `bge` of a lower case
@@ -1815,7 +1815,7 @@ s32 TickResultsQuadWidget(void *self, s32 mode, u32 dtBits) {
         break;
     case 3:
         record->flags |= 0x800;
-        BindTextTexture(g_resultsScreenContext->texCache[0].boundIndex);
+        BindTexture(g_resultsScreenContext->texCache[0].boundIndex);
         SetRenderOption(0x18, 1);
         ClearVtxDesc(0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
@@ -1878,7 +1878,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
     s32 player;
     s32 i;
 
-    BindTextTexture(ctx->texCache[0].boundIndex);
+    BindTexture(ctx->texCache[0].boundIndex);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
     ClearVtxDesc(GX_VTXFMT0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
@@ -1987,7 +1987,7 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
         }
     }
     if (ctx->phase == 6 && (ctx->flags & 8)) {
-        BindTextTexture(ctx->texCache[1].boundIndex);
+        BindTexture(ctx->texCache[1].boundIndex);
         FlushChannelState();
         DrawQuad(&g_resultsAwardRect, 1);
     }
@@ -2012,7 +2012,7 @@ s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg) {
     case 3: {
         s32 i;
 
-        BindTextTexture(g_resultsScreenContext->texCache[0].boundIndex);
+        BindTexture(g_resultsScreenContext->texCache[0].boundIndex);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
         ClearVtxDesc(0);
         SetVtxAttr(0, 9, 1, 1, 3, 0);
@@ -2026,7 +2026,7 @@ s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg) {
             }
         }
         SetFontAtlas(0);
-        BindTextTexture(NO_TEXTURE);
+        BindTexture(NO_TEXTURE);
         DrawTextLineById(0x4C, 0x16C, record->items[0].text, (record->items[0].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
         DrawTextLineById(0x51, 0x194, record->items[1].text, (record->items[1].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
         return 1;

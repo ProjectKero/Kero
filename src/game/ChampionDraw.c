@@ -1043,7 +1043,7 @@ static inline void DrawColorRing(FloatUvRect *rect, u32 *packed, f32 phase, f32 
 /* Binds `texture` for the next UI quad: alpha blended, the texture's color
  * and alpha taken as they are. */
 static inline void BindBlendedUiTexture(s32 texture) {
-    BindTextTexture(texture);
+    BindTexture(texture);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
     SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
@@ -1092,7 +1092,7 @@ static inline u16 GetModelKind(Actor *actor) {
 /* Binds the level's HUD texture `index`. */
 static inline void BindLevelTexture(LevelData *level, s32 index) {
     TextureCacheEntry *entry = &level->textures[index];
-    BindTextTexture(entry->boundIndex);
+    BindTexture(entry->boundIndex);
 }
 
 /* Draws rects[index], or while the shot HUD slides in or out (`slide` below
@@ -1705,7 +1705,7 @@ void DrawTextBannerQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 c
     s32 i;
 
     EvaluateTextBannerCorners(((LevelData *) ctx)->banner, corners[0]);
-    BindTextTexture(texture);
+    BindTexture(texture);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
@@ -1772,7 +1772,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
     }
     color = (u8) (s32) (255.0f * fade) | 0xFFFFFF00;
 
-    BindTextTexture(ctx->textures[2].boundIndex);
+    BindTexture(ctx->textures[2].boundIndex);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
@@ -1853,7 +1853,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
  * up a fixed TEV/texture render state and draws the `a`'th
  * `g_levelBoxUvRects` rect via `DrawFloatUvRectQuad`.
  *
- * `BindTextTexture`'s argument is `GetResourceSlotBinding(8)`'s
+ * `BindTexture`'s argument is `GetResourceSlotBinding(8)`'s
  * OWN return value (real retail never sets up a fresh `r3` between the
  * 2 calls, letting the first call's return value fall straight through
  * as the second's argument) - not 2 independent calls, confirmed via
@@ -1864,7 +1864,7 @@ void DrawIndexedLevelBox(u32 a, s32 b) {
         LoadTextureCacheEntry(GetResourceSlot(8), 1, 0x430);
     }
 
-    BindTextTexture(GetResourceSlotBinding(8));
+    BindTexture(GetResourceSlotBinding(8));
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
@@ -1993,7 +1993,7 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
         out[1] = (s32) ((1.0f - frac) * a[1] + frac * b[1]);
         out[2] = (s32) ((1.0f - frac) * a[2] + frac * b[2]);
     }
-    BindTextTexture(NO_TEXTURE);
+    BindTexture(NO_TEXTURE);
     SetTexObjByIndex(0, GetTaskManagerSlotId(0));
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);

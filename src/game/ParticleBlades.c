@@ -185,7 +185,7 @@ void GetInverseViewRotation(void *arg0, void *arg1, Mtx44 mtx) {
  * per-object texture-id fixup this one doesn't have). `ctx+4` is a
  * texture-id-like field: if it's exactly -1 (unbound), calls
  * ResolveTaskManagerTexture(ctx, ctx's own +8 field) first, presumably to resolve/assign
- * a real texture ID before binding. Always then calls BindTextTexture(NO_TEXTURE)
+ * a real texture ID before binding. Always then calls BindTexture(NO_TEXTURE)
  * (unbinds any previously-bound message texture), SetTexObjByIndex(0, ctx+4)
  * (purpose not confirmed - takes the same texture-id field), 2
  * channel-param calls, a TEV/texcoordgen setup identical in shape to
@@ -209,7 +209,7 @@ s32 SetActorTexturedBlendState(void *ctx) {
         ResolveTaskManagerTexture(ctx, ((ParticleTask *) ctx)->textureName);
     }
 
-    BindTextTexture(NO_TEXTURE);
+    BindTexture(NO_TEXTURE);
     SetTexObjByIndex(0, ((ParticleTask *) ctx)->texture);
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);
@@ -274,7 +274,7 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
         if (((ParticleTask *) item)->texture == -1U) {
             ResolveTaskManagerTexture(item, ((ParticleTask *) item)->textureName);
         }
-        BindTextTexture(NO_TEXTURE);
+        BindTexture(NO_TEXTURE);
         SetTexObjByIndex(0, ((ParticleTask *) item)->texture);
         SetChannelParams(0, 0xF, 0, 0, 0, 1);
         SetChannelParams(2, 0xF, 0, 0, 0, 1);
@@ -384,7 +384,7 @@ static inline s32 SetBladeBlendState(BladeTask *task) {
     if (task->texture == -1U) {
         ResolveTaskManagerTexture(task, task->textureName);
     }
-    BindTextTexture(NO_TEXTURE);
+    BindTexture(NO_TEXTURE);
     SetTexObjByIndex(0, task->texture);
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);

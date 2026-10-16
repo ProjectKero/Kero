@@ -150,7 +150,7 @@ typedef struct BillboardMtx {
 } BillboardMtx;
 
 static inline void BeginBillboardNumber(s32 texture) {
-    BindTextTexture(texture);
+    BindTexture(texture);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
@@ -575,7 +575,7 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
     void *next;
 
     prim = item;
-    BindTextTexture(prim->textureId);
+    BindTexture(prim->textureId);
     SetChannelMtx(6, g_rotatingTexMtx);
     g_renderState.unk6EB |= 1;
     SetTexCoordGenValue(0, 0x1E);
@@ -819,7 +819,7 @@ void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha) {
     GlyphUVRect *rects[4];
     s32 i;
 
-    BindTextTexture(LEVEL_NUMBER_TEXTURE(0).boundIndex);
+    BindTexture(LEVEL_NUMBER_TEXTURE(0).boundIndex);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);

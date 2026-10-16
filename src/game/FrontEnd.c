@@ -269,14 +269,14 @@ static void DrawPulsingTitleBox(FrontEndState *item, FloatUvRect *boxSrc);
  * that shows it (title prompt, main menu, options, save-slot-select-await), not
  * exclusive to any one of them. */
 static inline void DrawFrontEndBackground(FrontEndState *item) {
-    BindTextTexture(item->entries[2].boundIndex);
+    BindTexture(item->entries[2].boundIndex);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
     DrawQuad(&g_frontEndBackgroundRect, 0x64);
 
-    BindTextTexture(item->entries[3].boundIndex);
+    BindTexture(item->entries[3].boundIndex);
     FlushChannelState();
     DrawQuad(&g_frontEndMenuRects[0], 0x64);
 }
@@ -347,9 +347,9 @@ static inline void DrawLoadingScreenBackground(FrontEndState *item) {
     }
 
     if (item->initialized < 5) {
-        BindTextTexture(item->entries[0].boundIndex);
+        BindTexture(item->entries[0].boundIndex);
     } else if (item->initialized < 10) {
-        BindTextTexture(item->entries[1].boundIndex);
+        BindTexture(item->entries[1].boundIndex);
     }
 
     ClearVtxDesc(0);
@@ -592,7 +592,7 @@ void ExitFrontEndState(void) {
  * title_en.cat/title_sp.cat, 362KB/368KB) into the same front-end `item` every
  * later phase reuses. SoundOptionsMenuDraw (phase 4's draw routine) reads
  * item+0x90's +8 sub-field (item+0x98) as a texture-cache index fed into
- * BindTextTexture for its own background, so at least one of these 5 cached
+ * BindTexture for its own background, so at least one of these 5 cached
  * images is reused by the Options menu too. The 5 slots are a shared
  * background texture set used across multiple front-end phase screens
  * (loading, main menu, Options...), loaded once here rather than per-phase.
@@ -1621,7 +1621,7 @@ void SetGameLanguage(s32 language) {
  */
 void DrawBootSplashBackground(TextureCacheEntry *cache) {
     DrawFullscreenGradientQuad(0xFF, 0xFF);
-    BindTextTexture(cache->boundIndex);
+    BindTexture(cache->boundIndex);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
@@ -1689,7 +1689,7 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
     TexturedRect *choiceRects;
 
     DrawFullscreenGradientQuad(0xFF, 0xFF);
-    BindTextTexture(cache->boundIndex);
+    BindTexture(cache->boundIndex);
 
     blobPtr = (u8 *) g_renderState.drawItemList;
     sub = (u8 *) ((DrawItemList *) blobPtr)->items;
@@ -1817,7 +1817,7 @@ void DrawSoundOptionsMenu(FrontEndState *menuState) {
     char *helpLine1;
 
     DrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
-    BindTextTexture(menuState->entries[4].boundIndex);
+    BindTexture(menuState->entries[4].boundIndex);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);

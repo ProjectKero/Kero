@@ -13,7 +13,7 @@
 typedef void (*ThrowMarkerDrawFn)(void *ctx, f32 *pos, f32 boardW, f32 boardH, f32 depth);
 
 /* DrawAttractModeThrowMarkerBoard draws every marker's background first,
- * then binds the text texture and draws the foregrounds. */
+ * then binds the texture and draws the foregrounds. */
 typedef struct ThrowMarkerEntry {
     ThrowMarkerDrawFn drawForeground;
     ThrowMarkerDrawFn drawBackground;

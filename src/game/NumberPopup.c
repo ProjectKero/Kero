@@ -386,7 +386,7 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
         s32 tex = (popup->signFlags & 1) + 3;
         TextureCacheEntry *texture = &g_levelData->textures[tex];
 
-        BindTextTexture(texture->boundIndex);
+        BindTexture(texture->boundIndex);
     }
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);

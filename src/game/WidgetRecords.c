@@ -264,7 +264,7 @@ static inline void DrawWidgetRecord(WidgetRecord *record, s32 texId) {
     }
 
     if (!(record->flags & 0x800)) {
-        BindTextTexture(texId);
+        BindTexture(texId);
         DrawWidgetBoxMesh(record);
     }
     g_widgetGlyphDrawFns[(record->flags >> 3) & 3](record, SetFontAtlas(record->fontId));
@@ -618,7 +618,7 @@ void SetWidgetRecordPosition(WidgetRecord *record, s16 x, s16 y) {
  * newObj+0x74 and later invoked as a draw callback. Disasm of TickResultsQuadWidget
  * traces a complete, real draw sequence that pins down what this object
  * actually is: it loads the persistent manager's own +0x88 field as a
- * texture id and calls `BindTextTexture(texId)` (game/
+ * texture id and calls `BindTexture(texId)` (game/
  * MessageTextureCache.c - the project's own real message/
  * glyph-texture binder), sets `SetRenderOption(RENDER_OPTION_..=0x18,
  * 1)`, resets tev stage 0 (`ClearVtxDesc(0)`), configures 2 tev
@@ -1055,7 +1055,7 @@ void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
     }
 
     cursor.color = color;
-    BindTextTexture(atlas->textureId);
+    BindTexture(atlas->textureId);
     SetChannelParams(0, 8, 1);
     SetChannelParams(2, 8, 1);
     SetTevOrderChannel(0, 4);

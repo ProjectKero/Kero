@@ -676,7 +676,7 @@ void DrawJpTitleState(JpTitleState *ctx) {
     s32 i;
 
     DrawFullscreenGradientQuad(0xA7D7FFFF, 0x12F2D2FF);
-    BindTextTexture(ctx->tex[ctx->phase == 5].boundIndex);
+    BindTexture(ctx->tex[ctx->phase == 5].boundIndex);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);

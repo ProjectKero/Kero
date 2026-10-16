@@ -53,7 +53,7 @@ Read this once; everything below depends on it.
 
 The compiler stops at the first error. Its output looks like this:
 
-    #     103: BindTextTexture(*(s32 *) (dstRect + 8));
+    #     103: BindTexture(*(s32 *) (dstRect + 8));
     #   Error:                                      ^
     #   illegal type
     #   Too many errors printed, aborting program

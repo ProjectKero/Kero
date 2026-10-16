@@ -143,7 +143,7 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     LerpScreenFadeOverlay((f32 *) &lerpedColor, (f32 *) &overlay->colorStart, (f32 *) &overlay->colorEnd, t);
     GetViewportRect(&viewportRect);
 
-    BindTextTexture(NO_TEXTURE);
+    BindTexture(NO_TEXTURE);
     (void) SetTexObjByIndex(0, -1);
 
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);

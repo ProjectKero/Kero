@@ -103,7 +103,7 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
     f32 value;
     f32 noise[2];
 
-    BindTextTexture(prim->textureId);
+    BindTexture(prim->textureId);
     Mtx44Identity(texMtx.m);
     value = anim->waveAmp[0];
     if (value) {

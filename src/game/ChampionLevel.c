@@ -2600,7 +2600,7 @@ s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
         dy = 0;
         textY = 0xD0;
         for (i = 0; i < record->itemCount; i++) {
-            BindTextTexture(GetResourceSlotBinding(8));
+            BindTexture(GetResourceSlotBinding(8));
             ClearVtxDesc(0);
             SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
             SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
@@ -3431,7 +3431,7 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f3
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, 7);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-    BindTextTexture(NO_TEXTURE);
+    BindTexture(NO_TEXTURE);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
     SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
     SetChannelParams(0, 8, 1);

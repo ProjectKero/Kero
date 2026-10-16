@@ -478,7 +478,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
     ShapeRecord *shape = g_scene->shapeTable->entries[(g_actorTable[slotIdx])->shapeIndex].shape;
 
     EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
+    BindTexture(shape->firstPrimitive.textureId);
 }
 
 /**
@@ -628,13 +628,13 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
 
         shape = g_scene->shapeTable->entries[g_actorTable[9]->shapeIndex].shape;
         EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
+        BindTexture(shape->firstPrimitive.textureId);
         SetTevPresetA(1);
         DrawColoredQuadOffset(&g_bottleCapGalleryInfoRect, 1, cursorColor, 0x1E0, 0x120);
 
         shape = g_scene->shapeTable->entries[g_actorTable[10]->shapeIndex].shape;
         EnableBlendingB();
-        BindTextTexture(shape->firstPrimitive.textureId);
+        BindTexture(shape->firstPrimitive.textureId);
         SetTevPresetA(1);
         DrawColoredQuadOffset(&g_bottleCapGalleryInfoCornerRects[0], 1, cursorColor, 0x20, 0x20);
         DrawColoredQuadOffset(&g_bottleCapGalleryInfoCornerRects[1], 1, cursorColor, 0x220, 0x20);

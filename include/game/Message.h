@@ -40,7 +40,7 @@ typedef struct DrawGlyphParams {
  * exactly). Fields confirmed via game/TextLayout.c's own disasm
  * (measureCellWidth/measureCellHeight/glyphTable/atlasCellWidth/unk2A/
  * atlasCellHeight) and game/Message.c's, BindTextRenderState's
- * (textureId, read by both as `(s32)atlas->textureId` for BindTextTexture).
+ * (textureId, read by both as `(s32)atlas->textureId` for BindTexture).
  * Previously modeled as 3 separate things: a colliding same-named but
  * unrelated `MessageBuffer` struct local to Message.c (only knew
  * textureId), and 2 files' worth of raw offset casts into the same global
@@ -56,7 +56,7 @@ typedef struct FontAtlasContext {
     u16 *sjisGlyphs;        /* +0x10: glyph numbers (+0x100, 0 = none) for Shift-JIS 0x8140-0x987F; see LookupGlyphCell */
     u16 *sjisExtGlyphs;     /* +0x14: the same for 0xE040-0xEAAF, numbered on from sjisGlyphs */
     s32 fontTexIndex;       /* +0x18: the font texture's AddTexObjCacheEntry index, -1 if the cache was full */
-    s32 textureId;          /* +0x1C: its text-texture binding (AppendTextureCacheEntryIndex); passed to BindTextTexture */
+    s32 textureId;          /* +0x1C: its text-texture binding (AppendTextureCacheEntryIndex); passed to BindTexture */
     TexImageDesc *image;    /* +0x20: the font texture, a TexImageDesc followed by its pixels */
     u16 textureWidth;        /* +0x24: ResetFontAtlas's own atlasCellWidth-ratio denominator (measureCellWidth<<14)/textureWidth, or a fixed 0x4000/textureWidth default */
     u16 textureHeight;       /* +0x26: same as textureWidth but for atlasCellHeight/unk2A */

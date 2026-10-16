@@ -191,7 +191,7 @@ static TexturedRect kConfirmPopupRowRects[6] = {
 static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s32 unused0, BOOL isSelected,
                             SaveSlotData *slot);
 
-/* The texture cache slot of `font`'s text texture. */
+/* The texture cache slot of `font`'s texture. */
 static inline DrawItemList *GetFontTextureSlot(FontAtlasContext *font) {
     return GetTextureCacheSlot(g_renderState.texBindingCache, font->textureId);
 }
@@ -1649,7 +1649,7 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
         tint = 0xFFFFFFFF;
     }
 
-    BindTextTexture(g_saveSlotSelectState->textures[0].boundIndex);
+    BindTexture(g_saveSlotSelectState->textures[0].boundIndex);
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
@@ -1687,7 +1687,7 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGB, GX_RGB8, 0);
-        BindTextTexture(font->textureId);
+        BindTexture(font->textureId);
         SetChannelParams(0, 9, 0, 1);
         SetChannelParams(2, 9, 0, 1);
 
@@ -1737,7 +1737,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     *(u32 *) gradBottom = 0x33A5CBFF;
     *(u32 *) gradTop = 0xA1D8E1FF;
 
-    BindTextTexture(NO_TEXTURE);
+    BindTexture(NO_TEXTURE);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
@@ -1764,7 +1764,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     GXColor4u8(gradBottom[0], gradBottom[1], gradBottom[2], gradBottom[3]);
     GXEnd();
 
-    BindTextTexture(state->textures[0].boundIndex);
+    BindTexture(state->textures[0].boundIndex);
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
@@ -1796,7 +1796,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     DrawSaveSlotBox(&kSaveSlotRects.boxes[3][0], &kSaveSlotRects.boxes[3][1], 1.9e+03f, 0, state->cursor == 3,
                     &g_saveDataBuffer.slots[3]);
 
-    BindTextTexture(state->textures[0].boundIndex);
+    BindTexture(state->textures[0].boundIndex);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
@@ -1885,7 +1885,7 @@ void InitSoundEngineState(void) {
  * DrawLanguageSelectMenu: looks up a cache slot via
  * GetTextureCacheSlot (given the render-state's +0x1168 field and the
  * active text context's texture ID) and invalidates it (-1), then configures
- * 3 Tev stages and re-binds the active text texture. The Tev values here
+ * 3 Tev stages and re-binds the active texture. The Tev values here
  * match game/Message.c's own text-setup block exactly -
  * DrawLanguageSelectMenu's own inline Tev setup (for its background
  * quads) legitimately differs, since it's a separate draw pass, not the same
@@ -1902,7 +1902,7 @@ void BindTextRenderState(void) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGB, GX_RGB8, 0);
 
-    BindTextTexture((s32) ctx->textureId);
+    BindTexture((s32) ctx->textureId);
 
     SetChannelParams(0, 9, 0, 1);
     SetChannelParams(2, 9, 0, 1);
@@ -2110,7 +2110,7 @@ s32 MemoryCardConfirmPopupCallback(PadTriggerPopupRecord *record, s32 op, s32 ar
         SetFontAtlas(0);
         for (i = 0; i < record->itemCount; i++) {
             rowY = y + i * 0x28;
-            BindTextTexture(GetResourceSlotBinding(8));
+            BindTexture(GetResourceSlotBinding(8));
             ClearVtxDesc(0);
             SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
             SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);

@@ -1042,7 +1042,7 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
     f32 depth = body->pull;
     centerX = body->pullX;
     centerZ = body->pullZ;
-    BindTextTexture(prim->textureId);
+    BindTexture(prim->textureId);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
@@ -1219,7 +1219,7 @@ s32 DrawPulledShapePrimitive(Actor *node, void *item) {
     f32 peak = body->pullHeight;
     s32 i;
 
-    BindTextTexture(prim->textureId);
+    BindTexture(prim->textureId);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
@@ -1386,7 +1386,7 @@ static inline s32 SetSlimyParticleBlendState(BurstPool *pool, SlimyExtraData *ow
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     }
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    BindTextTexture(owner->body.texture);
+    BindTexture(owner->body.texture);
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);
     DisableTexCoordGen(0, 0, 4, 0x3C);

@@ -104,7 +104,7 @@ void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
 
     count = LayoutText(textId, glyphs, &params);
     if (count > 0) {
-        BindTextTexture(g_activeFontAtlas->textureId);
+        BindTexture(g_activeFontAtlas->textureId);
         SetChannelParams(0, 8, 1);
         SetChannelParams(2, 8, 1);
         ClearVtxDesc(0);
@@ -136,7 +136,7 @@ void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt) {
 
     count = LayoutText(line, glyphs, &params);
     if (count > 0) {
-        BindTextTexture(g_activeFontAtlas->textureId);
+        BindTexture(g_activeFontAtlas->textureId);
         SetChannelParams(0, 8, 1);
         SetChannelParams(2, 8, 1);
         ClearVtxDesc(0);

@@ -682,7 +682,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
         switch (state->phase) {
         case 5:
             if (state->phaseStep == 2 && state->field0x224 != 0) {
-                BindTextTexture(state->texCache[5].boundIndex);
+                BindTexture(state->texCache[5].boundIndex);
                 ClearVtxDesc(0);
                 SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
                 SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
@@ -701,7 +701,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
             case 4:
             case 5:
             case 6:
-                BindTextTexture(state->texCache[4].boundIndex);
+                BindTexture(state->texCache[4].boundIndex);
                 FlushChannelState();
                 DrawQuad(&sGlyphRects[0], 1);
                 DrawDigitGlyphs(state);
@@ -1863,7 +1863,7 @@ void DrawWorldHubCourseList(WorldHubState *state) {
     }
 
     if (world->courseCount != 0) {
-        BindTextTexture(state->texCache[0].boundIndex);
+        BindTexture(state->texCache[0].boundIndex);
         ClearVtxDesc(0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
@@ -1896,7 +1896,7 @@ void DrawWorldHubCourseList(WorldHubState *state) {
     }
 
     LoadResourceSlot(9);
-    BindTextTexture(GetResourceSlotBinding(9));
+    BindTexture(GetResourceSlotBinding(9));
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);

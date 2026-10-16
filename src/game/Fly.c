@@ -358,7 +358,7 @@ void DrawFlySprite(Actor *node, void *item) {
     mtx.m[3][1] = node->pos.y;
     mtx.m[3][2] = node->pos.z;
     SetChannelMtx(0, mtx.m);
-    BindTextTexture(prim->textureId);
+    BindTexture(prim->textureId);
     vertices = prim->vertices;
     face = (u16 *) ((u8 *) vertices + prim->vertexCount * 0x18);
     if (extra->mirrored == 0) {

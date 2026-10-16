@@ -138,7 +138,7 @@ typedef struct FrontEndState {
                             * game/FrontEnd.c's own
                             * DrawLanguageSelectBackground (phase 8's draw
                             * case) - confirmed same shape (that function
-                            * reads its own +8 as a BindTextTexture index,
+                            * reads its own +8 as a BindTexture index,
                             * matching TextureCacheEntry.boundIndex
                             * exactly), but NOT populated by
                             * FrontEndEntry's own 5-entry loop below

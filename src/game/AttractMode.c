@@ -760,7 +760,7 @@ void ExitLevelStateAttractMode(void) {
  * ABSENT here - replaced by 2 different, Attract-Mode-only calls
  * (`DrawCameraTargetBillboard`/`DrawLevelSlotHighlights`, both real confirmed `(ctx, scene)`
  * shape) and a conditional quad draw (binds a texture via
- * `EnableBlendingB`/`BindTextTexture` off a render-slot handle read from
+ * `EnableBlendingB`/`BindTexture` off a render-slot handle read from
  * `g_actorTable[0x256]` - the SAME 640-entry render-slot-handle array
  * Champion's own code and ShopMenuGrid already use, just a
  * different fixed index than Champion's own `[7]` "camera target" slot -
@@ -998,7 +998,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             f32 dx, dy;
 
             EnableBlendingB();
-            BindTextTexture(prim->textureId);
+            BindTexture(prim->textureId);
             SetTevPresetB(1);
 
             dx = 32.0f * g_attractShakeX;

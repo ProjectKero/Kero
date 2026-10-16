@@ -35576,7 +35576,7 @@ void DrawTextBanner(TextBanner *banner, void *texture, FloatUvUvCorners *uvRects
 
     EvaluateCorners(banner, corners[0]);
 
-    BindTextTexture(((s32 *) texture)[2]);
+    BindTexture(((s32 *) texture)[2]);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);

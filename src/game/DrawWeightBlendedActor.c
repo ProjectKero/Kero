@@ -66,13 +66,13 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
     switch (slot->texMode) {
     case 1:
         if (slot->textureOverride != -1) {
-            BindTextTexture(slot->textureOverride);
+            BindTexture(slot->textureOverride);
         } else {
-            BindTextTexture(w->textureId);
+            BindTexture(w->textureId);
         }
         break;
     default:
-        BindTextTexture(w->textureId);
+        BindTexture(w->textureId);
         break;
     }
 

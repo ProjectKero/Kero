@@ -215,7 +215,7 @@ void DrawFadeState(FadeState *fadeState) {
     }
 
     GetViewportRect(&viewportRect);
-    BindTextTexture(fadeState->texEntry->boundIndex);
+    BindTexture(fadeState->texEntry->boundIndex);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
     ClearVtxDesc(0);

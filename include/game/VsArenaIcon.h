@@ -7,7 +7,7 @@
 #include "game/ShapeRecord.h"
 
 /* The shape record of a render slot's actor: the icon texture the VS arena
- * screens bind before each group of quads (BindTextTexture of its first
+ * screens bind before each group of quads (BindTexture of its first
  * primitive's textureId). */
 static inline ShapeRecord *GetRenderSlotIcon(void *renderSlot) {
     return g_scene->shapeTable->entries[((Actor *) renderSlot)->shapeIndex].shape;

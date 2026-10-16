@@ -146,7 +146,7 @@ typedef struct WorldHubState {
         void *handle; /* freed via Z_Free if non-NULL, then cleared - Exit's own per-slot teardown loop */
         u32 unk4;     /* companion word, real meaning unconfirmed - never independently read in Init/Update/Exit */
     } iconSlots[5];   /* 0x1FC: 5 heap-allocated per-planet-icon handles (stride 8), all freed by Exit's own loop */
-    s32 field0x224;   /* 0x224: nonzero gates one of Update's draw-phase branches (BindTextTexture/MTRandomSmall/DrawTiledScrollBackground block) */
+    s32 field0x224;   /* 0x224: nonzero gates one of Update's draw-phase branches (BindTexture/MTRandomSmall/DrawTiledScrollBackground block) */
     u8 paused;        /* 0x228: the pause menu is up; UpdateWorldHubPauseMenu runs instead of the phase handlers */
     u8 pauseMenuStep; /* 0x229: UpdateWorldHubPauseMenu's step: 0 plain pause, 1 open CONTINUE/QUIT, 2 poll it, 3 poll the quit Yes/No */
     u8 pad22A[0x230 - 0x22A]; /* 0x22A: unconfirmed */

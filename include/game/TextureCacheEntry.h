@@ -10,7 +10,7 @@
 typedef struct TextureCacheEntry {
     TexImageDesc *image; /* 0x0 */
     s32 handle;          /* 0x4 - its texObjCache index; -1 until LoadTextureCacheEntry loads it */
-    s32 boundIndex;      /* 0x8 - its text-texture binding, read by BindTextTexture */
+    s32 boundIndex;      /* 0x8 - its text-texture binding, read by BindTexture */
 } TextureCacheEntry; /* 0xC bytes total */
 
 #endif

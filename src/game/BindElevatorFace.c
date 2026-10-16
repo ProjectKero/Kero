@@ -17,9 +17,9 @@ BOOL BindElevatorFace(Actor *ctx, void *item) {
     ElevatorExtraData *slot = ctx->extraData;
 
     if (slot->state == 0) {
-        BindTextTexture(slot->texture0);
+        BindTexture(slot->texture0);
     } else {
-        BindTextTexture(slot->texture1);
+        BindTexture(slot->texture1);
     }
     return 1;
 }
