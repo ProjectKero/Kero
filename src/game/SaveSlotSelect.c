@@ -214,7 +214,7 @@ static inline void PlaceFloatUvRect(FloatUvRect *dst, FloatUvRect *src, f32 x, f
 /**
  * @note Address: 0x8009DA84
  * @note Size: 0x80
- * @note Match: 97.97% (fuzzy) 10 (objcmp) 10 (rawdiff)
+ * @note Match: 100%
  *
  * Loads the save-slot-select screen's own small DVD sub-asset group via
  * LoadDvdAssetEntry(&g_loadTexCatPath, &size) - a "LZ"-tagged blob whose own
@@ -230,26 +230,23 @@ static inline void PlaceFloatUvRect(FloatUvRect *dst, FloatUvRect *src, f32 x, f
  * passed `&g_loadTexCatPath` (a 4-byte .sdata symbol -
  * likely a DVD asset-table id/format-string slot, same role
  * LoadDvdAssetEntry's header documents for its `tableEntry` argument).
- *
- * NonMatching: register numbering only through the loop.
  */
 /* Retail calls this out of line. */
 #pragma dont_inline on
 void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
+    TextureCatalog *list;
     s32 i;
     s32 size;
-    TextureCatalog *list = LoadDvdAssetEntry(path, &size);
 
+    list = LoadDvdAssetEntry(path, &size);
     if (list != NULL) {
-        s32 *cursor = (s32 *) list;
         s32 count = list->count;
 
         for (i = 0; i < count; i++) {
-            s32 start = cursor[1];
-            s32 end = cursor[2];
+            s32 start = list->offsets[i];
+            s32 end = list->offsets[i + 1];
 
             FlushTextureCacheEntry(&ctx->textures[i], (u8 *) list + start, end - start, 0x530);
-            cursor += 1;
         }
     }
     ctx->dvdAssetList = list;
