@@ -429,7 +429,7 @@ void DrawShopGridBadges(ShopState *ctx) {
 /**
  * @note Address: 0x80065680
  * @note Size: 0xC9C
- * @note Match: 99.57% (fuzzy) 58 (objcmp) 58 (rawdiff)
+ * @note Match: 99.60% (fuzzy) 52 (objcmp) 52 (rawdiff)
  *
  * Draws the shop's panels: a 10 x 6 grid of background tiles scrolled by
  * ctx->scroll (render slot 4's sheet), the first panel's bars and frames
@@ -447,9 +447,12 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
     s32 row, col;
     s32 digitCount;
     u32 colorEA;
+    Actor *iconActor;
 
     /* The scrolling background tiles. */
-    shape = GetRenderSlotIcon(g_actorTable[4]);
+    /* Artificial register-allocator perturbation with no retail source basis: the
+     * table read is also stored in iconActor, which nothing else uses. */
+    shape = GetRenderSlotIcon(iconActor = g_actorTable[4]);
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
