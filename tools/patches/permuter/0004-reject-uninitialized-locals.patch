@@ -1,0 +1,284 @@
+From adffe781e3cde20ef40a70081f82da5604615ed3 Mon Sep 17 00:00:00 2001
+From: Project Kero <projectkero@protonmail.com>
+Date: Fri, 16 Oct 2026 00:01:43 +0000
+Subject: [PATCH] Kero-local patch: reject mutations that add a
+ maybe-uninitialized local
+
+---
+ src/randomizer.py |  31 ++++---
+ src/uninit.py     | 217 ++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 238 insertions(+), 10 deletions(-)
+ create mode 100644 src/uninit.py
+
+diff --git a/src/randomizer.py b/src/randomizer.py
+index e88808d..385dbb5 100644
+--- a/src/randomizer.py
++++ b/src/randomizer.py
+@@ -21,6 +21,7 @@ from typing import (
+ from perm_pycparser import c_ast as ca
+ 
+ from . import ast_util
++from .uninit import maybe_uninitialized
+ from .ast_util import Block, Indices, Statement, Expression, to_c_raw
+ from .ast_types import (
+     SimpleType,
+@@ -2656,13 +2657,23 @@ class Randomizer:
+         ]
+ 
+     def randomize(self, ast: ca.FileAST, fn_name: str) -> None:
+-        fn = ast_util.extract_fn(ast, fn_name)[0]
+-        indices = ast_util.compute_node_indices(fn)
+-        region = get_randomization_region(fn, indices, self.random)
+-        while True:
+-            method = random_weighted(self.random, self.methods)
+-            try:
+-                method(fn, ast, indices, region, self.random)
+-                break
+-            except RandomizationFailure:
+-                pass
++        # A mutation that adds a local which can be read before it is
++        # assigned is never landable, so it is undone and another is drawn.
++        before: Optional[Set[str]] = None
++        for _attempt in range(100):
++            snapshot = copy.deepcopy(ast.ext)
++            fn = ast_util.extract_fn(ast, fn_name)[0]
++            if before is None:
++                before = maybe_uninitialized(fn)
++            indices = ast_util.compute_node_indices(fn)
++            region = get_randomization_region(fn, indices, self.random)
++            while True:
++                method = random_weighted(self.random, self.methods)
++                try:
++                    method(fn, ast, indices, region, self.random)
++                    break
++                except RandomizationFailure:
++                    pass
++            if maybe_uninitialized(fn) <= before:
++                return
++            ast.ext[:] = snapshot
+diff --git a/src/uninit.py b/src/uninit.py
+new file mode 100644
+index 0000000..af37913
+--- /dev/null
++++ b/src/uninit.py
+@@ -0,0 +1,217 @@
++"""Find locals that may be read before they are assigned.
++
++The randomizer uses this to throw away mutations that introduce such a
++read: a `new_var` assigned on one path and read on another can never be
++landed, so a run should not spend time on it.
++
++The analysis is a simple forward definite-assignment pass over one
++function. It tracks scalar locals declared without an initializer; arrays,
++structs and anything whose address is taken count as assigned. Loop bodies
++are checked with the state at loop entry. It can report reads that are in
++fact safe, so the randomizer only rejects a mutation when it adds a name
++that the function before the mutation did not already report.
++"""
++
++from typing import Dict, List, Optional, Set
++
++from perm_pycparser import c_ast as ca
++
++State = Optional[Set[str]]  # None: unreachable
++
++
++def _meet(a: State, b: State) -> State:
++    if a is None:
++        return None if b is None else set(b)
++    if b is None:
++        return set(a)
++    return a & b
++
++
++def _is_scalar_decl(decl: ca.Decl) -> bool:
++    tp = decl.type
++    return isinstance(tp, (ca.TypeDecl, ca.PtrDecl)) and not (
++        isinstance(tp, ca.TypeDecl)
++        and isinstance(tp.type, (ca.Struct, ca.Union))
++    )
++
++
++class _Checker:
++    def __init__(self) -> None:
++        self.tracked: Set[str] = set()
++        self.flagged: Set[str] = set()
++        self.breaks: List[List[State]] = []
++        self.label_states: Dict[str, State] = {}
++
++    # Expressions. `definite` is False inside a branch of ?:, && or ||.
++    def expr(self, node: Optional[ca.Node], state: Set[str], definite: bool) -> None:
++        if node is None:
++            return
++        if isinstance(node, ca.ID):
++            if node.name in self.tracked and node.name not in state:
++                self.flagged.add(node.name)
++        elif isinstance(node, ca.Assignment):
++            self.expr(node.rvalue, state, definite)
++            lv = node.lvalue
++            if isinstance(lv, ca.ID):
++                if node.op != "=":
++                    self.expr(lv, state, definite)
++                if definite:
++                    state.add(lv.name)
++            else:
++                self.expr(lv, state, definite)
++        elif isinstance(node, ca.UnaryOp):
++            if node.op == "&" and isinstance(node.expr, ca.ID):
++                if definite:
++                    state.add(node.expr.name)
++            elif node.op == "sizeof":
++                return
++            else:
++                self.expr(node.expr, state, definite)
++        elif isinstance(node, ca.BinaryOp):
++            self.expr(node.left, state, definite)
++            if node.op in ("&&", "||"):
++                self.expr(node.right, set(state), False)
++            else:
++                self.expr(node.right, state, definite)
++        elif isinstance(node, ca.TernaryOp):
++            self.expr(node.cond, state, definite)
++            self.expr(node.iftrue, set(state), False)
++            self.expr(node.iffalse, set(state), False)
++        elif isinstance(node, ca.ExprList):
++            for e in node.exprs:
++                self.expr(e, state, definite)
++        else:
++            for _, child in node.children():
++                if isinstance(child, (ca.Typename, ca.Decl)):
++                    continue
++                self.expr(child, state, definite)
++
++    def cond(self, node: Optional[ca.Node], state: State) -> State:
++        if state is not None and node is not None:
++            self.expr(node, state, True)
++        return state
++
++    # Statements: return the state after `node`.
++    def stmt(self, node: Optional[ca.Node], state: State) -> State:
++        if node is None or state is None and not isinstance(
++            node, (ca.Label, ca.Case, ca.Default, ca.Compound)
++        ):
++            return state
++        if isinstance(node, ca.Compound):
++            for item in node.block_items or []:
++                state = self.stmt(item, state)
++            return state
++        if isinstance(node, ca.Decl):
++            assert state is not None
++            if node.init is not None:
++                self.expr(node.init, state, True)
++                state.add(node.name)
++            elif node.name and _is_scalar_decl(node):
++                self.tracked.add(node.name)
++                state.discard(node.name)
++            elif node.name:
++                state.add(node.name)
++            return state
++        if isinstance(node, ca.DeclList):
++            for d in node.decls:
++                state = self.stmt(d, state)
++            return state
++        if isinstance(node, ca.If):
++            state = self.cond(node.cond, state)
++            assert state is not None
++            a = self.stmt(node.iftrue, set(state))
++            b = self.stmt(node.iffalse, set(state)) if node.iffalse else state
++            return _meet(a, b)
++        if isinstance(node, (ca.While, ca.For)):
++            if isinstance(node, ca.For):
++                state = self.stmt(node.init, state) if isinstance(
++                    node.init, ca.DeclList
++                ) else self.cond(node.init, state)
++            state = self.cond(node.cond, state)
++            if state is None:
++                return None
++            self.breaks.append([])
++            after_body = self.stmt(node.stmt, set(state))
++            if isinstance(node, ca.For) and after_body is not None:
++                self.cond(node.next, after_body)
++            self.breaks.pop()
++            return state
++        if isinstance(node, ca.DoWhile):
++            self.breaks.append([])
++            after = self.stmt(node.stmt, state)
++            after = self.cond(node.cond, after)
++            for b in self.breaks.pop():
++                after = _meet(after, b)
++            return after
++        if isinstance(node, ca.Switch):
++            state = self.cond(node.cond, state)
++            if state is None:
++                return None
++            head = set(state)
++            self.breaks.append([])
++            has_default = [False]
++            cur: State = None
++            body = node.stmt
++            items = body.block_items if isinstance(body, ca.Compound) else [body]
++            for item in items or []:
++                cur = self._switch_item(item, cur, head, has_default)
++            after = cur
++            for b in self.breaks.pop():
++                after = _meet(after, b)
++            if not has_default[0]:
++                after = _meet(after, head)
++            return after
++        if isinstance(node, (ca.Case, ca.Default)):
++            return state
++        if isinstance(node, ca.Break):
++            if self.breaks:
++                self.breaks[-1].append(state)
++            return None
++        if isinstance(node, (ca.Continue,)):
++            return None
++        if isinstance(node, ca.Return):
++            self.cond(node.expr, state)
++            return None
++        if isinstance(node, ca.Goto):
++            prev = self.label_states.get(node.name, "unset")
++            self.label_states[node.name] = (
++                set(state) if prev == "unset" else _meet(prev, state)  # type: ignore
++            )
++            return None
++        if isinstance(node, ca.Label):
++            seen = self.label_states.get(node.name, "unset")
++            if seen != "unset":
++                state = _meet(state, seen)  # type: ignore
++            return self.stmt(node.stmt, state)
++        if isinstance(node, ca.EmptyStatement):
++            return state
++        if isinstance(node, ca.Pragma):
++            return state
++        assert state is not None
++        self.expr(node, state, True)
++        return state
++
++    def _switch_item(
++        self, item: ca.Node, cur: State, head: Set[str], has_default: List[bool]
++    ) -> State:
++        if isinstance(item, (ca.Case, ca.Default)):
++            if isinstance(item, ca.Default):
++                has_default[0] = True
++            cur = _meet(cur, head)
++            for sub in item.stmts or []:
++                cur = self._switch_item(sub, cur, head, has_default)
++            return cur
++        return self.stmt(item, cur)
++
++
++def maybe_uninitialized(fn: ca.FuncDef) -> Set[str]:
++    """Names of locals that may be read before being assigned in `fn`."""
++    checker = _Checker()
++    state: Set[str] = set()
++    params = fn.decl.type.args
++    if params is not None:
++        for p in params.params:
++            if isinstance(p, ca.Decl) and p.name:
++                state.add(p.name)
++    checker.stmt(fn.body, state)
++    return checker.flagged
+-- 
+2.43.0
+

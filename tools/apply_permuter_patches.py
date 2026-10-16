@@ -5,8 +5,10 @@ https://github.com/simonlindholm/decomp-permuter (gitignored - see
 .gitignore, never committed to this repo). We carry local patches on top
 of upstream main in tools/patches/permuter/: an opt-in
 population/evolutionary search mode, undefining MinGW cpp's built-in
-__declspec(x) -> __attribute__((x)) macro, which MWCC rejects, and keeping
-`static` function definitions (MWCC inlines them into the target).
+__declspec(x) -> __attribute__((x)) macro, which MWCC rejects, keeping
+`static` function definitions (MWCC inlines them into the target), and
+undoing any mutation that adds a local which can be read before it is
+assigned (never landable).
 No include-path patch is needed - tools/permuter_new.py generates base.c
 via tools/decompctx.py, which inlines every #include before permuter's
 own `cpp` ever sees the file.
