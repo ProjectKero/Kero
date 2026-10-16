@@ -102,6 +102,20 @@ build/GKREB2/src/<unit>.o <Func> --full`.
   local. UpdateModelActor has no float local at all; its candidate is the
   frame time (`scene->frameDt`) held across the switch's calls. Whatever
   the late-deleted use is, it fixes both.
+  What the compiler source says (/home/user/rayanht/mwcc/src/backend): the
+  saved set is `gUsedPhysicalFPR`, marked when Coloring_SelectColors claims
+  a callee-saved color (Coloring_ClaimFPRColor) for a value live across a
+  call, and never unmarked afterwards. After coloring,
+  peephole_optimize_block deletes (fn_004cc040) every instruction in a
+  block with no predecessors, and every instruction whose defs are all
+  dead. fold_constant_compare_branch turns `li rX,K` + `cmpwi rX,C` + `bt/bf`
+  in one block into an unconditional `b`, cutting the fall-through block's
+  only predecessor. So the use must sit in code that becomes unreachable only
+  at that machine level: the IR optimizer must not fold the branch first.
+  Plain C dead code is removed before coloring and gives no f31 save: code
+  after `return`, `if (local flag = 0)`, `if (sizeof(..) == 0)`, float
+  self-compares (114 or 118 vs 40).
+
 - **Unfolded `addi rX, rY, 0` (DrawGlowRings in game/GlowRings,
   DrawFadingParticleItem in game/SparkParticles).** Retail forms each shape
   pointer as base + 0 in a new register, then copies and adds 0x10 for the
