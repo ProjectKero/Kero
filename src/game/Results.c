@@ -1545,7 +1545,7 @@ s32 GetResultsValue(s32 arg) {
 /**
  * @note Address: 0x8006FA00
  * @note Size: 0x168
- * @note Match: 99.03% (fuzzy) 16 (objcmp) 16 (rawdiff)
+ * @note Match: 99.42% (fuzzy) 9 (objcmp) 9 (rawdiff)
  *
  * Finds the player with the best (largest) time among the level's players,
  * stores it in the results screen (`bestTimePlayer`) and returns it, or returns -1
@@ -1562,8 +1562,8 @@ s32 FindBestTimePlayer(void) {
     KeroVM *records;
     s32 best;
     s32 i;
-    s32 tied;
     s32 bestTime;
+    s32 tied;
     s32 count;
     s32 order[4];
     s32 a;
