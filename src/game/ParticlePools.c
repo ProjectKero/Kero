@@ -330,7 +330,7 @@ void BuildNoisePool(Actor *owner, s32 index, void *params) {
 /**
  * @note Address: 0x8003D300
  * @note Size: 0x4C4
- * @note Match: 98.64% (fuzzy) 191 (objcmp) 191 (rawdiff)
+ * @note Match: 99.07% (fuzzy) 167 (objcmp) 167 (rawdiff)
  *
  * The task callback of a RibbonPool. Every live ribbon ages by `dt` (a ribbon
  * past its lifetime is freed), grows by its length and width rates and has its
@@ -347,10 +347,10 @@ s32 UpdateRibbonPool(void *arg0, f32 dt) {
     RibbonPool *pool = (RibbonPool *) arg0;
     Actor *bounds = pool->bounds;
     RibbonParticle *particles = pool->particles;
-    RibbonParticle *p;
     s32 spawn;
-    s32 i;
     s32 live;
+    s32 i;
+    RibbonParticle *p;
     s32 j;
     f32 owed;
     f32 age;

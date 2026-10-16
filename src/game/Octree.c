@@ -1160,7 +1160,7 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
 /**
  * @note Address: 0x800A7970
  * @note Size: 0x388
- * @note Match: 97.72% (fuzzy) 77 (objcmp) 77 (rawdiff)
+ * @note Match: 99.31% (fuzzy) 26 (objcmp) 26 (rawdiff)
  *
  * Draws the static scene mesh under `root`: collects the render nodes in
  * view, then for each draw slot any of them uses binds the slot's texture,
@@ -1168,15 +1168,15 @@ BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBui
  * them, one texture coordinate set per texgen) and draws every collected
  * node's faces of that slot. Then draws the decals whose node is in view.
  *
- * NonMatching: register numbering only (retail gives the slot mask r30/r31
- * and `root`/`view` r28/r29).
+ * NonMatching: register numbering only: the `bit` constants and the texgen
+ * loop counter rotate among r18-r22.
  */
 void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
-    u64 slotMask;
     OctreeNode *leaves;
     s32 slot;
     s32 texGenCount;
     u64 bit;
+    u64 slotMask;
     s32 i;
 
     if (root->node.slotMask != 0) {

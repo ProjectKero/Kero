@@ -253,7 +253,7 @@ f32 CalcProjectileRange(f32 speed, f32 angle, f32 divisor) {
 /**
  * @note Address: 0x80041610
  * @note Size: 0x388
- * @note Match: 99.71% (fuzzy) 11 (objcmp) 11 (rawdiff)
+ * @note Match: 100%
  *
  * The arc starts at the sweep's origin with the heading tipped up by `angle`
  * (about the horizontal axis across it) at `speed`. Each step moves it by
@@ -264,8 +264,6 @@ f32 CalcProjectileRange(f32 speed, f32 angle, f32 divisor) {
  * once the apex has passed the march ends, otherwise it goes on from the
  * step's start. A step below the world's floor ends it with a negative
  * count.
- *
- * NonMatching: the hit count and its index swap r29 and r30.
  */
 s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
     Vec vel;
@@ -278,9 +276,9 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
     AlignedMtx44 mtx;
     OctreeRoot *world;
     OctreeNode *leaf;
-    s32 hits;
     s32 stored;
     s32 step;
+    s32 hits;
     f32 zero;
     f32 minFall;
     f32 height;
