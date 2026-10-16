@@ -236,10 +236,15 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
     return 0;
 }
 
+inline struct Actor *LevelItemIcon(LevelData *level)
+{
+  return level->itemIcon;
+}
+
 /**
  * @note Address: 0x8008D69C
  * @note Size: 0x218
- * @note Match: 99.74% (fuzzy) 6 (objcmp) 6 (rawdiff)
+ * @note Match: 100%
  *
  * State 6 of ACTOR_CODE_SALAMANDER, the creature putting the player down: keeps the
  * creature's state flag 0x40000000 set; once the creature sets 0x80000000,
@@ -250,60 +255,67 @@ static s32 StepSalamanderCarry(Scene *scene, Actor *actor, SalamanderExtraData *
  * level's two actors their flag (0x40 cleared), lets go of it, runs the
  * creature's event 9 and plays another sound. Returns 0.
  *
- * NonMatching: register numbering only (the level data pointer and the two
- * level actors).
+ * The `pair` array and the LevelItemIcon call (the level's item icon actor)
+ * are an artificial register-allocator perturbation with no confirmed basis in
+ * retail source; they reproduce the retail object byte for byte.
  */
-static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state) {
-    Actor *child = state->rider;
-    RenderSlotExtraData *ownerExtra = state->owner->extraData;
-    Actor *owner;
-    Actor *player;
-    Actor *partner;
-    MotionSweep *part;
-    LevelData *level;
-
+static s32 StepSalamanderThrow(Scene *scene, Actor *actor, SalamanderExtraData *state)
+{
+  Actor *child = state->rider;
+  RenderSlotExtraData *ownerExtra = state->owner->extraData;
+  Actor *owner;
+  Actor *pair[2]; /* [0] = level->itemIcon, [1] = level->player */
+  MotionSweep *part;
+  LevelData *level;
+  ownerExtra->flags |= 0x40000000;
+  if (ownerExtra->flags & 0x80000000)
+  {
+    state->timer = 0.0f;
+    state->state = 8;
+    return 1;
+  }
+  if ((ownerExtra->animTime >= 0x1D7) && (!(state->flags & 4)))
+  {
+    owner = state->owner;
+    if (owner->flags & 0x00800000)
+    {
+      StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 0xB);
+    }
+    state->flags |= 4;
+    PlaySfxAtPositionB(0x128, &state->owner->pos, 40.0f);
+  }
+  if ((ownerExtra->animTime >= 0x2FC) && (state->flags & 2))
+  {
+    owner = state->owner;
+    part = ((RenderSlotExtraData *) child->extraData)->sweep;
+    part->anchor = owner->rot[2];
+    child->rot[0] = state->owner->rot[0];
+    child->rot[1] = state->owner->rot[1];
+    child->rot[2] = state->owner->rot[2];
+    level = g_levelData;
+    pair[1] = level->player;
+    pair[0] = LevelItemIcon(level);
+    if (pair[1] != 0)
+    {
+      pair[1]->flags &= ~0x00000040;
+    }
+    if (level->activeItem != (-1))
+    {
+      pair[0]->flags &= ~0x00000040;
+    }
+    ResetWalkerForLaunch(child, 0, 3.0f, -0.43633232f);
+    state->rider = 0;
+    ((RenderSlotExtraData *) child->extraData)->sweep->angle = -1.0471976f;
+    state->flags &= ~2;
     ownerExtra->flags |= 0x40000000;
-    if (ownerExtra->flags & 0x80000000) {
-        state->timer = 0.0f;
-        state->state = 8;
-        return 1;
+    owner = state->owner;
+    if (owner->flags & 0x00800000)
+    {
+      StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 9);
     }
-    if (ownerExtra->animTime >= 0x1D7 && !(state->flags & 4)) {
-        owner = state->owner;
-        if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 0xB);
-        }
-        state->flags |= 4;
-        PlaySfxAtPositionB(0x128, &state->owner->pos, 40.0f);
-    }
-    if (ownerExtra->animTime >= 0x2FC && (state->flags & 2)) {
-        owner = state->owner;
-        part = ((RenderSlotExtraData *) child->extraData)->sweep;
-        part->anchor = owner->rot[2];
-        child->rot[0] = state->owner->rot[0];
-        child->rot[1] = state->owner->rot[1];
-        child->rot[2] = state->owner->rot[2];
-        level = g_levelData;
-        player = level->player;
-        partner = level->itemIcon;
-        if (player != NULL) {
-            player->flags &= ~ACTOR_FLAG_HIDDEN;
-        }
-        if (level->activeItem != -1) {
-            partner->flags &= ~ACTOR_FLAG_HIDDEN;
-        }
-        ResetWalkerForLaunch(child, 0, 3.0f, -0.43633232f);
-        state->rider = NULL;
-        ((RenderSlotExtraData *) child->extraData)->sweep->angle = -1.0471976f;
-        state->flags &= ~2;
-        ownerExtra->flags |= 0x40000000;
-        owner = state->owner;
-        if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartKeroEvent(g_scene->vm, owner->eventIndex, owner, 9);
-        }
-        PlaySfxAtPositionB(0x122, &state->owner->pos, 30.0f);
-    }
-    return 0;
+    PlaySfxAtPositionB(0x122, &state->owner->pos, 30.0f);
+  }
+  return 0;
 }
 
 /**
