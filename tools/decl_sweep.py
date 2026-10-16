@@ -3,8 +3,9 @@
 
 MWCC numbers registers partly by declaration order. For every function
 below 100% in report.json, each run of two or more uninitialized local
-declarations (`f32 a;` lines, or one `s32 a, b, c;` list) is reversed,
-and each adjacent pair of lines swapped, in turn; the change is kept when that function's raw diff against retail
+declarations (`f32 a;` lines, or one `s32 a, b, c;` list) is tried in
+every order when it has at most four entries, and otherwise reversed and
+with each adjacent pair swapped; the change is kept when that function's raw diff against retail
 improves and no other function in the unit gets worse. Kept changes build
 on each other.
 
@@ -92,6 +93,12 @@ def candidates(text, lo, hi):
                     start = offs[i + k]
                     end = offs[i + k + 1] + len(group[k + 1])
                     out.append((start, end, group[k + 1] + '\n' + group[k]))
+                # every order of a short run
+                if len(group) <= 4:
+                    import itertools
+                    for perm in itertools.permutations(group):
+                        if list(perm) != group:
+                            out.append((offs[i], offs[j - 1] + len(lines[j - 1]), '\n'.join(perm)))
                 # each run of same-type lines reversed
                 k = 0
                 while k < len(group):
@@ -107,9 +114,12 @@ def candidates(text, lo, hi):
             for k, l in enumerate(group):
                 mk = DECL.match(l)
                 names = [n.strip() for n in mk.group(3).split(',')]
-                if len(names) >= 2 and not any('*' in n for n in names[1:]):
+                if 2 <= len(names) <= 4 and not any('*' in n for n in names[1:]):
+                    import itertools
                     start = offs[i + k]
-                    out.append((start, start + len(l), mk.group(1) + mk.group(2) + ', '.join(reversed(names)) + ';'))
+                    for perm in itertools.permutations(names):
+                        if list(perm) != names:
+                            out.append((start, start + len(l), mk.group(1) + mk.group(2) + ', '.join(perm) + ';'))
             i = j
         else:
             i += 1
