@@ -152,7 +152,7 @@ ParticleItemDrawFn g_particleItemDrawFns[20] = {
 };
 
 NodeHandleDrawFn g_nodeHandleDrawFns[6] = {
-    DrawShapePrimitiveWithVertices, DrawAltShapePrimitive,
+    DrawShapePrimitiveWithVertices, SkipAltShapePrimitive,
     DrawShapeAfterLinkedBillboard, NULL,
     DrawShapePrimitiveWithVerticesBlended, NULL,
 };

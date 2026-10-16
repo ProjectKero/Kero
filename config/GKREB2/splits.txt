@@ -167,7 +167,7 @@ game/ResetLevelExitGlobals.c:
 	.text       start:0x80042700 end:0x80042A88
 	.sdata2     start:0x8029D320 end:0x8029D338
 
-game/AllocActorWithBytes.c:
+game/AllocMotionActor.c:
 	.text       start:0x80042A88 end:0x80042B18
 
 game/Cloud.c:
@@ -213,7 +213,7 @@ game/FrogLauncher.c:
 	.bss        start:0x802639C0 end:0x80263AF0
 	.sdata2     start:0x8029D500 end:0x8029D548
 
-game/SetActorExtraDataVec3Field0x54.c:
+game/SetFrogLauncherAimPoint.c:
 	.text       start:0x8004D254 end:0x8004D2A0
 
 game/Fly.c:
@@ -233,7 +233,7 @@ game/TickMammothEvent.c:
 game/MammothEventPause.c:
 	.text       start:0x8004E15C end:0x8004E184
 
-game/SpawnActorCopy.c:
+game/SpawnMammothEvent.c:
 	.text       start:0x8004E184 end:0x8004E2DC
 
 game/DecalDraws.c:
@@ -318,7 +318,7 @@ game/DrawShapePrimitiveListedFlagged.c:
 game/DrawShapePrimitiveListed.c:
 	.text       start:0x80059F58 end:0x8005A32C
 
-game/InvokeOptionalFieldCallback.c:
+game/UpdateCallbackMotion.c:
 	.text       start:0x8005A32C end:0x8005A364
 
 game/CopyTexBindingCacheEntry.c:
@@ -494,7 +494,7 @@ game/LayoutCatalogDisplay.c:
 	.rodata     start:0x8014A2B0 end:0x8014A2C0
 	.sdata2     start:0x8029DF90 end:0x8029DFB8
 
-game/StoreFontAtlasFieldGlobal.c:
+game/GetFontTextureBinding.c:
 	.text       start:0x8006E8FC end:0x8006E930
 
 game/LoadResultsDemoArchive.c:
@@ -2072,7 +2072,7 @@ game/LinkPoolNodeToChain.c:
 game/GetShapeTableFaceMeshes.c:
 	.text       start:0x8012A4F8 end:0x8012A508
 
-game/AppendTableEntry8.c:
+game/AppendShapeTableEntry.c:
 	.text       start:0x8012A508 end:0x8012A53C
 
 game/ResetShapeTable.c:
@@ -2342,7 +2342,7 @@ game/RumbleWaveforms.c:
 	.data       start:0x80261AE8 end:0x80261AF8
 	.sdata2     start:0x8029FF28 end:0x8029FF38
 
-game/SetIndirectWord.c:
+game/SetRumbleEnabled.c:
 	.text       start:0x8013FC14 end:0x8013FC1C
 
 game/StepPadRumbleChannels.c:

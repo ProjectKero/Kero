@@ -35,7 +35,7 @@ void StartChampionFade(void);
 
 s32 GetCoursePlanetIndex(void);
 
-void SetActivePlayerField7E(void);
+void GrantActivePlayerThrowBoost(void);
 
 struct Actor *SwapActivePlayerActor(s32 kind, struct Actor *newFrog);
 
@@ -80,7 +80,7 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f3
 /* `scene` is not read. */
 void DrawLevelSlotHighlights(struct LevelData *level, struct Scene *scene);
 
-void TurnSlot7ToRandomHeading(struct LevelData *level);
+void RandomizeWind(struct LevelData *level);
 
 Actor *SpawnAttachedGimmickModels(GimmickPartOwner *owner, s32 kind);
 

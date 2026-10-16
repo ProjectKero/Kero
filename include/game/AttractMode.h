@@ -48,7 +48,7 @@ extern LevelPhaseHandler g_attractModePhaseHandlers[10];
 
 s32 UpdateAttractModeTransitionPhase(LevelData *level, PadSlot *pad, f32 dt);
 
-s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt);
+s32 SkipAttractModeCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt);
 
 void PickAttractModeKinds(void);
 

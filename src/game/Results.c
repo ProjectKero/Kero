@@ -1402,7 +1402,7 @@ s32 UpdateResultsMoneyCountPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt
  * value" history slot), stores the new value's low byte into +0x0, and
  * resets +0x2 to 0 (a counter/timer, real purpose unconfirmed).
  */
-void ShiftAndStoreHistoryByte(s32 value) {
+void SetResultsPhase(s32 value) {
     ResultsScreenContext *ctx = g_resultsScreenContext;
 
     ctx->prevPhase = ctx->phase;

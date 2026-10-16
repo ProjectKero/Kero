@@ -2539,7 +2539,7 @@ s32 TestVerticalProbeVsActor(Actor *node, Actor *self, Vec *pos, Vec *out, f32 t
  *
  * NonMatching: register allocation.
  */
-s32 TestSweepVsFacePlaneAndPolygonAlt(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal) {
+s32 TestLocalSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *vertices, Vec *normal) {
     s32 count = *face++;
     f32 *n = &normal->x;
     Vec *v0 = &vertices[face[0]];
@@ -2580,7 +2580,7 @@ s32 TestSweepVsFacePlaneAndPolygonAlt(SweepQueryContext *ctx, u16 *face, Vec *ve
     return 0;
 }
 
-/* TestSweepVsFacePlaneAndPolygonAlt, now decompiled - note its own 2nd/4th params are
+/* TestLocalSweepVsFacePlaneAndPolygon, now decompiled - note its own 2nd/4th params are
  * the face index list and face normal respectively, i.e. `face`/`faceNormal`
  * play SWAPPED roles here versus AccumulateSweepAgainstFaceRecordList's call into TestSweepVsFacePlaneAndPolygon. */
 
@@ -2591,7 +2591,7 @@ s32 TestSweepVsFacePlaneAndPolygonAlt(SweepQueryContext *ctx, u16 *face, Vec *ve
  *
  * Sibling of AccumulateSweepAgainstFaceRecordList - same walk over
  * a collision face mesh's normals and length-prefixed face index lists,
- * but calls TestSweepVsFacePlaneAndPolygonAlt per face instead of
+ * but calls TestLocalSweepVsFacePlaneAndPolygon per face instead of
  * TestSweepVsFacePlaneAndPolygon, and returns as soon as any face matches (no
  * accumulation pass). If `shape` is NULL, uses `b`'s own shape (its
  * `+0x14` u16 indexes g_scene->shapeTable) - otherwise uses it
@@ -2644,7 +2644,7 @@ s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *b, ShapeRecord *shape) {
     while (i < shape->faceMesh.faceCount) {
         u16 len;
 
-        if (TestSweepVsFacePlaneAndPolygonAlt(ctx, face, vertices, faceNormal) != 0) {
+        if (TestLocalSweepVsFacePlaneAndPolygon(ctx, face, vertices, faceNormal) != 0) {
             return 1;
         }
 

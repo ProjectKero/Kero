@@ -1237,7 +1237,7 @@ s32 RunKeroVM(void *owner) {
             if (record->blockFlags & 0xC0) {
                 if (mgr->widgets[0] != NULL) {
                     WidgetRecord **pendingMessage = &mgr->widgets[0];
-                    ToggleRecordFlagAndTeardown(*pendingMessage);
+                    CloseWidgetRecord(*pendingMessage);
                     *pendingMessage = NULL;
                 }
                 anyFinished = TRUE;
@@ -1409,7 +1409,7 @@ void CloseEventMessageWidget(KeroVM *owner, s32 slot) {
     WidgetRecord *widget = owner->widgets[slot];
 
     if (widget != NULL) {
-        ToggleRecordFlagAndTeardown(widget);
+        CloseWidgetRecord(widget);
         owner->widgets[slot] = NULL;
     }
 }
@@ -1422,7 +1422,7 @@ void CloseEventMessageWidget(KeroVM *owner, s32 slot) {
  * Sets widget rect `index` of the KeroVM at `base` to {a, b, c, d}.
  * `unused7` is unread but kept: retail's caller passes it explicitly.
  */
-void WriteS16RecordFields(void *base, s32 index, s16 a, s16 b, s16 c, s16 d, s32 unused7) {
+void SetEventWidgetRect(void *base, s32 index, s16 a, s16 b, s16 c, s16 d, s32 unused7) {
     EventWidgetRect *record = &((KeroVM *) base)->widgetRects[index];
 
     record->x = a;

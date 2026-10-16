@@ -135,7 +135,7 @@ u8 g_useEventTick;
 /* stroke play's own copies of the aim constants */
 
 /* Not yet decompiled sibling function living in this same auto blob
- * (0x800907C0, between TryClaimFlaggedSlot and this file's own
+ * (0x800907C0, between SkipStrokePlayCourseIntro and this file's own
  * address range) - real 4-arg (ctx, actor, buf, dt) call shape confirmed
  * via both of this function's own call sites. */
 
@@ -165,7 +165,7 @@ LevelPhaseHandler g_strokePlayPhaseHandlers[10] = {
     UpdateStrokePlayDialogPhase,
     UpdateStrokePlayCameraPhase,
     AutoAdvanceStrokePlayThrowResult,
-    TryClaimFlaggedSlot,
+    SkipStrokePlayCourseIntro,
     UpdateStrokePlayTransitionPhase,
 };
 
@@ -380,9 +380,9 @@ s32 GetStrokePlayGrade(s32 kind) {
  * top comment for the shared baseline):
  *
  * 1) A UI-rect setup call with NO parallel anywhere else in the project:
- *    `WriteS16RecordFields(g_scene->0x44, 0, 0xDD, 0x2B, 0x13, 4)` - this is
- *    `WriteS16RecordFields`'s ONLY call site in the entire retail binary (confirmed
- *    via a whole-.text `bl WriteS16RecordFields` search). `WriteS16RecordFields` itself
+ *    `SetEventWidgetRect(g_scene->0x44, 0, 0xDD, 0x2B, 0x13, 4)` - this is
+ *    `SetEventWidgetRect`'s ONLY call site in the entire retail binary (confirmed
+ *    via a whole-.text `bl SetEventWidgetRect` search). `SetEventWidgetRect` itself
  *    (0x80134AC8, size 0x20) writes 4 s16 values into a stride-8 record at
  *    `base + index*8 + 0x4EC` - `g_scene->0x44` is the SAME
  *    per-scene sub-struct `StartKeroEvent`/`StartKeroFiberAt`'s own dispatch
@@ -423,7 +423,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * dispatch call shape (`StartKeroEvent(g_scene->0x44,
  * g_resolvedCourseHandle.hazardSoundSlot, NULL, level->turnsTaken)`, gated on that same u16 being
  * non-zero; 4 arguments at 0x80094A0C-0x80094A1C), the `ResetScene`/`AllocActor(ACTOR_TYPE_CODED,0,-1)`/
- * `TurnSlot7ToRandomHeading`/`InitThrowResultScreen`/`SetSceneViewFollowTarget`/`AllocTextBanner`/
+ * `RandomizeWind`/`InitThrowResultScreen`/`SetSceneViewFollowTarget`/`AllocTextBanner`/
  * `SetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
  * (`g_screenFadeOverlay`) setup. One real ORDERING difference from Attract Mode:
  * `ResetScene(g_scene)` runs AFTER the heap alloc/memset/
@@ -436,7 +436,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * anywhere in the disassembly).
  *
  * Spawn loop notes: `LoadStateScene`'s 4th argument is `PickStrokePlayKinds`.
- * `WriteS16RecordFields` takes 7 arguments (`li r9,0` precedes the call even
+ * `SetEventWidgetRect` takes 7 arguments (`li r9,0` precedes the call even
  * though the 0x20-byte callee never reads r9). The rotation matrix is a local
  * Mtx44 built by `RotYToMtx44(Mtx44 dst, f32 farg0)` from the per-course
  * carousel angle at `tmpl+0x14`; its 3x3 upper-left submatrix is copied into
@@ -453,7 +453,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  * callee-saved register (r28) for the WHOLE function (reused at
  * ResetScene/LoadStateScene/InitCatalogDisplay/SpawnSceneModel/
  * the 2 `->0xC` field reads), while re-reading the raw global fresh only at
- * the 2 `->0x44` field reads (WriteS16RecordFields/StartKeroEvent's args) - reproduced
+ * the 2 `->0x44` field reads (SetEventWidgetRect/StartKeroEvent's args) - reproduced
  * here via a local `scene` variable read at the same early point in
  * the function (before `Z_Malloc`), used at the same call sites,
  * leaving the 2 `->0x44` reads as raw `g_scene` reads. This closed
@@ -489,7 +489,7 @@ void InitLevelStateStrokePlay(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    WriteS16RecordFields((void *) g_scene->vm, 0, 0xDD, 0x2B, 0x13, 4, 0);
+    SetEventWidgetRect((void *) g_scene->vm, 0, 0xDD, 0x2B, 0x13, 4, 0);
 
     level->courseIndex = g_levelTransitionParams.courseIndex;
     level->playMode = g_levelTransitionParams.exitReason;
@@ -579,7 +579,7 @@ void InitLevelStateStrokePlay(void) {
     level->activeItem = -1;
     level->finishedCount = 0;
     level->activePlayer = 0;
-    TurnSlot7ToRandomHeading(level);
+    RandomizeWind(level);
 
     level->finishBonus = 0x5DC;
     InitThrowResultScreen(&level->throwResult);
@@ -750,7 +750,7 @@ void ExitLevelStateStrokePlay(void) {
  *    per-frame tick instead runs through
  *    `RunKeroVM(g_scene->vm)` (gated on
  *    `g_scene->vm != NULL`, the SAME per-scene
- *    sub-struct `StartKeroEvent`/`WriteS16RecordFields` reference elsewhere in this
+ *    sub-struct `StartKeroEvent`/`SetEventWidgetRect` reference elsewhere in this
  *    mode) - a real, confirmed alternate actor-tick path not present in
  *    Attract Mode's or Champion's own update at all. `g_strokePlayRampUp` gates
  *    which direction `g_strokePlayRamp` ramps (toward `1.0f`=1.0 via
@@ -2625,7 +2625,7 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
         s32 result;
 
         if (GetPadTriggerPopupResult(level->popup, &result) != 0) {
-            ToggleRecordFlagAndTeardown(level->messageWidget);
+            CloseWidgetRecord(level->messageWidget);
             level->messageWidget = NULL;
             ReleasePadTriggerPopupRecord(level->popup);
             level->popup = NULL;
@@ -2743,7 +2743,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * clears the byte at +0xE, and returns 0xA (claimed); otherwise returns -1
  * (already claimed).
  */
-s32 TryClaimFlaggedSlot(LevelData *ctx, PadSlot *pad, f32 dt) {
+s32 SkipStrokePlayCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt) {
 
     if (ctx->phaseStep == 0) {
         ctx->phaseStep = 1;

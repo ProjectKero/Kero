@@ -43,7 +43,7 @@ typedef s32 (*ActorTypeCallback)(Scene *scene, Actor *node);
 ActorTypeCallback g_actorTypeCallbacks[13] = {
     NULL,
     TreeStateCallbackNoop1,
-    TreeStateCallbackNoop2,
+    UpdateBranchActor,
     UpdateModelActor,
     TickActorTrailPools,
     StepActorTrailTasks,
@@ -224,7 +224,7 @@ s32 StepActorTrailTasks(Scene *scene, Actor *actor) {
  *
  * Checks whether `trigger` (arg1, a s16 id field at +0x18 must be >= 0 to
  * even run) overlaps a target object - the current level's boss/actor at
- * g_levelData+0x294, or a special one from GetGlobalStateField when
+ * g_levelData+0x294, or a special one from GetWorldHubPlayer when
  * g_gameStateIndex is GAME_STATE_WORLD_HUB (3) - via
  * TestPointInsideConvexFaceRegion(trigger, target). If it overlaps, and
  * the trigger isn't ACTOR_FLAG_TRIGGER_STANDING or the frog stands (pose 6),
@@ -237,7 +237,7 @@ s32 CheckObjectTrigger(Scene *scene, Actor *trigger) {
 
     if (trigger->eventIndex >= 0) {
         if (g_gameStateIndex == GAME_STATE_WORLD_HUB) {
-            target = GetGlobalStateField();
+            target = GetWorldHubPlayer();
         } else {
             target = g_levelData->player;
         }
@@ -275,7 +275,7 @@ s32 TreeStateCallbackNoop1(Scene *scene, Actor *actor) {
  * @note Size: 0x8
  * @note Match: 100%
  */
-s32 TreeStateCallbackNoop2(Scene *scene, Actor *actor) {
+s32 UpdateBranchActor(Scene *scene, Actor *actor) {
     return 0;
 }
 

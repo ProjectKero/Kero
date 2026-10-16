@@ -168,7 +168,7 @@ typedef enum GameStateIndex {
                                        * They are the same generic claim/aim/resolve per-target-kind state machine as
                                        * g_strokePlayPhaseHandlers (claim a lily-pad target, aim, resolve the throw's
                                        * score/combo, show a caption and SFX): slot 7 picks one of 14 caption+SFX
-                                       * pairs by outcome kind, slot 8 is TryClaimFlaggedSlot2, slot 9 waits for the
+                                       * pairs by outcome kind, slot 8 is SkipAttractModeCourseIntro, slot 9 waits for the
                                        * throw to land and remaps the next per-kind table (g_attractZoneEntries), slot 3
                                        * (DispatchAttractModeAimReaction) hosts a 31-entry jump table on the target's
                                        * animation-state byte.
@@ -181,7 +181,7 @@ typedef enum GameStateIndex {
                                        * g_pendingPlayMode (0 Champion, 1 Attract Mode, 2 Stroke Play), and a script
                                        * native sets it to (g_strokePlaySelected != 0) ? 2 : 0. `init`
                                        * (InitLevelStateStrokePlay) is a near copy of Attract Mode's, with five
-                                       * differences: WriteS16RecordFields (its only call site), an ambient-sound-channel
+                                       * differences: SetEventWidgetRect (its only call site), an ambient-sound-channel
                                        * 7..4 reset at init time, g_currentSaveSlot->0xC8 propagated into two
                                        * g_levelTransitionParams fields, no "already-shuffled round-data" special case,
                                        * and a SpawnGlowRingNode registration. `update` is the closest match to Champion's

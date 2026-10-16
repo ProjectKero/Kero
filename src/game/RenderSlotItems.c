@@ -46,7 +46,7 @@ void FlushActorItemsStatic(SceneView *view, Actor *node, Actor *child, ShapeReco
             TransformPoint(&centre, &centre, view->modelViewMtx.m);
             AddDepthSortedDraw(view->drawStream, child, prim, vertices, depth);
         } else if (prim->flags & SHAPE_PRIMITIVE_ALT_HANDLER) {
-            DrawAltShapePrimitive(child, prim, vertices);
+            SkipAltShapePrimitive(child, prim, vertices);
         } else {
             DrawShapePrimitiveWithVertices(child, prim, vertices);
         }
@@ -110,7 +110,7 @@ void FlushActorItems(SceneView *view, Actor *node, Actor *child, ShapeRecord *fr
                 TransformPoint(&centre, &centre, view->modelViewMtx.m);
                 AddDepthSortedDraw(view->drawStream, child, prim, vertices, depth);
             } else if (prim->flags & SHAPE_PRIMITIVE_ALT_HANDLER) {
-                DrawAltShapePrimitive(child, prim, vertices);
+                SkipAltShapePrimitive(child, prim, vertices);
             } else {
                 DrawShapePrimitiveWithVertices(child, prim, vertices);
             }

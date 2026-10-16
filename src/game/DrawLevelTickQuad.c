@@ -105,6 +105,6 @@ void DrawLevelTickQuad(void) {
         break;
     }
 
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_levelTickQuadRects[preset], 1, 0x208, 0xC8);
 }

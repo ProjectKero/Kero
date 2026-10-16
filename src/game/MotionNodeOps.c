@@ -10,7 +10,7 @@
 #include "game/InitDrawItemRecord.h"
 #include "game/TexBindingCacheAlloc.h"
 #include "game/MotionNodeState.h"
-#include "game/InvokeOptionalFieldCallback.h"
+#include "game/UpdateCallbackMotion.h"
 #include "game/Motion.h"
 #include "game/SpinMotion.h"
 #include "game/UpdateFollowMotion.h"
@@ -128,7 +128,7 @@ void SetActorModelFlags(Actor *ctx, s32 flags) {
  * Clears ctx->0x74's own +0x51 byte, +0x10 float (stored twice - a
  * genuine retail redundancy, not an artifact), and +0x54 s16.
  */
-void ResetActorSubStateAt0x10(Actor *ctx) {
+void ResetColorKeyframes(Actor *ctx) {
     EntryWalkTimer *sub = (EntryWalkTimer *) &((MotionNodeState *) ctx->extraData)->u;
 
     sub->entryCount = 0;
@@ -156,7 +156,7 @@ typedef struct ColorKeyframeNode {
  * @note Match: 100%
  *
  * Appends a color keyframe held for `duration` seconds to the actor's
- * keyframe sub-object (reset by ResetActorSubStateAt0x10): stores `color`,
+ * keyframe sub-object (reset by ResetColorKeyframes): stores `color`,
  * and extends the cumulative end-time table by `duration`. Called by
  * InitFrogLauncher once per motion-trail entry.
  */

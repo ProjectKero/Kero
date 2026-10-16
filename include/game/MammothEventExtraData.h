@@ -6,7 +6,7 @@
 
 struct Actor;
 
-/* Actor.extraData of the type set up by SpawnActorCopy (InitCtxSubtypeAndAllocExtraData
+/* Actor.extraData of the type set up by SpawnMammothEvent (InitCtxSubtypeAndAllocExtraData
  * code 0xA): a copy of another actor, ticked by TickMammothEvent. */
 typedef struct MammothEventExtraData {
     AnimBlendState anim;
@@ -18,8 +18,8 @@ typedef struct MammothEventExtraData {
     u8 pad21[3];
     f32 countdown;         /* 0x24: state 7's countdown, seconds */
     struct Actor *source;  /* 0x28: the actor it copies */
-    struct Actor *nearActor; /* 0x2C: SpawnActorCopy's `b`; the player must come within 6 units of it */
-    s32 eventIndex;        /* 0x30: SpawnActorCopy's `c`; the event the states start */
+    struct Actor *nearActor; /* 0x2C: SpawnMammothEvent's `b`; the player must come within 6 units of it */
+    s32 eventIndex;        /* 0x30: SpawnMammothEvent's `c`; the event the states start */
     f32 recoverTime;       /* 0x34: seconds state 9 has waited */
 } MammothEventExtraData; /* size 0x38 */
 

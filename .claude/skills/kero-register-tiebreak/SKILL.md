@@ -605,7 +605,7 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   callee's last parameters are never read and every caller passes values
   that only reproduce what retail happened to leave in r4-r6, drop them
   from the signature: the callers then stop building those arguments and
-  their own code matches (TurnSlot7ToRandomHeading: two level inits
+  their own code matches (RandomizeWind: two level inits
   137 -> 31 and 201 -> 114). Keep them when the function is called
   through a table with a fixed signature.
 - **A separate `return` where retail shares one.** When ours sets the

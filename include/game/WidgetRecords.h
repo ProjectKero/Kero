@@ -35,7 +35,7 @@ void SetWidgetRecordCellSize(WidgetRecord *record, s16 cellWidth, s16 cellHeight
 void SetWidgetRecordTick(WidgetRecord *record, s32 (*tickFn)(void *self, s32 mode, u32 dtBits), u32 flags,
                          s32 buffer);
 
-void ToggleRecordFlagAndTeardown(WidgetRecord *record);
+void CloseWidgetRecord(WidgetRecord *record);
 
 void FreeRecordHeapBuffers(WidgetRecord *record);
 

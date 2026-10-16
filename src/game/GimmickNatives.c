@@ -83,7 +83,7 @@
 #include "game/InitLilyPad.h"
 #include "game/DinoBird.h"
 #include "game/FrogLauncher.h"
-#include "game/SetActorExtraDataVec3Field0x54.h"
+#include "game/SetFrogLauncherAimPoint.h"
 #include "game/SpinSwitchConfig.h"
 #include "game/SpinSwitch.h"
 #include "game/InitSpiderweb.h"
@@ -98,7 +98,7 @@
 #include "game/Smushy.h"
 #include "game/MammothEventPause.h"
 #include "game/Cloud.h"
-#include "game/SpawnActorCopy.h"
+#include "game/SpawnMammothEvent.h"
 #include "game/SceneCamera.h"
 #include "game/SfxEmitters.h"
 #include "game/PlayUISound.h"
@@ -296,7 +296,7 @@ void OpInitFrogLauncher(KeroFiber *record, void *stack) {
     v.y = 0.0f;
     v.z = *(f32 *) &argStack[-1];
 
-    SetActorExtraDataVec3Field0x54(obj, (f32 *) &v);
+    SetFrogLauncherAimPoint(obj, (f32 *) &v);
 }
 
 /**
@@ -580,7 +580,7 @@ void OpSpawnSalamanderController(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x48
  * @note Match: 100%
  *
- * Calls SetSlotVec3Field on the stack[-4] actor with the point (stack[-2],
+ * Calls SetSalamanderPoint on the stack[-4] actor with the point (stack[-2],
  * 0, stack[-1]) and mode stack[-3].
  */
 void OpSlotGroundPosition(KeroFiber *dest, void *stackRaw) {
@@ -591,7 +591,7 @@ void OpSlotGroundPosition(KeroFiber *dest, void *stackRaw) {
     values[1] = 0.0f;
     values[2] = *(f32 *) &stack[-1];
 
-    SetSlotVec3Field((Actor *) stack[-4], values, stack[-3]);
+    SetSalamanderPoint((Actor *) stack[-4], values, stack[-3]);
 }
 
 /**
@@ -1528,7 +1528,7 @@ void OpSetBlackHoleLaunchSpeed(KeroFiber *record, void *stack) {
  *
  * Calls ResetTimedEventLog.
  */
-void ForwardVoidCallToResetTimedEventLog(KeroFiber *record, void *stack) {
+void OpResetTimedEventLog(KeroFiber *record, void *stack) {
     ResetTimedEventLog();
 }
 
@@ -3410,11 +3410,11 @@ void OpSpawnUnused0FWithTextures(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Spawns a copy of actor stack[-3] that remembers stack[-2] and stack[-1]
- * (SpawnActorCopy); the result is the copy.
+ * (SpawnMammothEvent); the result is the copy.
  */
 void OpSpawnActorCopy(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) SpawnActorCopy((Actor *) stack[-3], stack[-2], stack[-1]);
+    dest->result = (s32) SpawnMammothEvent((Actor *) stack[-3], stack[-2], stack[-1]);
 }
 
 /**

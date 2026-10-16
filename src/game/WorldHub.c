@@ -1595,7 +1595,7 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
     if (pad->trg & PAD_BUTTON_B) {
         PlayUISound(0x17B);
         if (state->cursorWidget != NULL) {
-            ToggleRecordFlagAndTeardown(state->cursorWidget);
+            CloseWidgetRecord(state->cursorWidget);
             state->cursorWidget = NULL;
         }
         return 6;
@@ -1603,7 +1603,7 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
     if (world->courseCount != 0) {
         if (pad->trg & PAD_BUTTON_A) {
             if (state->cursorWidget != NULL) {
-                ToggleRecordFlagAndTeardown(state->cursorWidget);
+                CloseWidgetRecord(state->cursorWidget);
                 state->cursorWidget = NULL;
             }
             PlayUISound(0x179);
@@ -2239,7 +2239,7 @@ void PlayWorldHubMovie(s32 movieIndex) {
  * which uses the result as a target object pointer when g_gameStateIndex is
  * GAME_STATE_WORLD_HUB (3).
  */
-void *GetGlobalStateField(void) {
+void *GetWorldHubPlayer(void) {
     if (g_selectScreenState.courseSelect != NULL) {
         return g_selectScreenState.courseSelect->models[0];
     }

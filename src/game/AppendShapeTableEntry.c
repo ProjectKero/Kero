@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/AppendTableEntry8.h"
+#include "game/AppendShapeTableEntry.h"
 
 /**
  * @note Address: 0x8012A508
@@ -8,7 +8,7 @@
  *
  * Appends `shape` to `table` and returns its index.
  */
-s32 AppendTableEntry8(ShapeTable *table, ShapeRecord *shape) {
+s32 AppendShapeTableEntry(ShapeTable *table, ShapeRecord *shape) {
     s32 index = table->count;
 
     table->entries[index].shape = shape;

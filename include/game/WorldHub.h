@@ -113,7 +113,7 @@ s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt);
 
 void PlayWorldHubMovie(s32 movieIndex);
 
-void *GetGlobalStateField(void);
+void *GetWorldHubPlayer(void);
 
 extern const f32 kWorldHubTickSeconds; /* 1/30: the dt every substep is ticked with */
 

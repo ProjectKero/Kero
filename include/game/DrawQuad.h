@@ -13,8 +13,8 @@ void DrawQuadAtPointsF(TexturedRect *uvRect, s32 x0, s32 y0, s32 x1, s32 y1, s32
 void DrawQuadAtPoints(TexturedRect *uvRect, s16 depth, s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2, s32 x3, s32 y3);
 void DrawQuadAtCorners(TexturedRect *uvRect, s16 depth, s32 x0, s32 y0, s32 x1, s32 y1);
 
-void SetTevPresetA(s32 flush);
-void SetTevPresetB(s32 flush);
+void SetColoredTexturedQuadState(s32 flush);
+void SetTexturedQuadState(s32 flush);
 void SetTexturedBlendState(void);
 void EnableBlendingA(void);
 void EnableBlendingB(void);

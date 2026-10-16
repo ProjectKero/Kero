@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void SetActorExtraDataVec3Field0x54(Actor *actor, f32 *vec);
+void SetFrogLauncherAimPoint(Actor *actor, f32 *vec);
 
 /* Queues `actor` with a `time` on g_motionTrailBuffer; TickFrogLauncher
  * drains the queue into the actor history. */

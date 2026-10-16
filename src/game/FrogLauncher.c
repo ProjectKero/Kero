@@ -14,7 +14,7 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/Vec3Math.h"
 #include "game/MotionNodeOps.h"
-#include "game/AllocActorWithBytes.h"
+#include "game/AllocMotionActor.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/Scene.h"
 #include "game/ActorAlloc.h"
@@ -104,10 +104,10 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     landing->rot[2] = curve->rot[2];
 
     trailExtra = aim->anim.shapeChild->extraData;
-    rainbow = AllocActorWithBytes(curve, 0x10, 0);
+    rainbow = AllocMotionActor(curve, 0x10, 0);
     aim->rainbow = rainbow;
     trailExtra->u.frames.decal = rainbow;
-    ResetActorSubStateAt0x10(rainbow);
+    ResetColorKeyframes(rainbow);
     for (i = 0; i < g_motionTrailBuffer.ringCounter; i++) {
         AppendColorKeyframe(rainbow, g_motionTrailBuffer.ring[i].color, g_motionTrailBuffer.ring[i].time);
     }
@@ -122,7 +122,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
         prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
     }
 
-    targetDecal = AllocActorWithBytes(curve, 0x11, 0);
+    targetDecal = AllocMotionActor(curve, 0x11, 0);
     ((MotionDecalData *) rainbow->extraData)->next = targetDecal;
     aim->targetDecal = targetDecal;
     AddTextureKeyframe(targetDecal);

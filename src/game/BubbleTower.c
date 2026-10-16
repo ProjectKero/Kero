@@ -4,7 +4,7 @@
 #include "game/BubbleTowerExtraData.h"
 #include "game/BombExtraData.h"
 #include "game/MotionNodeState.h"
-#include "game/InvokeOptionalFieldCallback.h"
+#include "game/UpdateCallbackMotion.h"
 #include "game/Motion.h"
 #include "game/MotionNodeOps.h"
 #include "game/SpinMotion.h"
@@ -36,7 +36,7 @@
 #include "game/ActorStateContext.h"
 #include "game/SfxEmitters.h"
 #include "game/BonusBubbleExtraData.h"
-#include "game/AllocActorWithBytes.h"
+#include "game/AllocMotionActor.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
 /* The orbit ring's tuning: [0] the angle it turns at, per second, [1] the
@@ -131,7 +131,7 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
     }
     extra->unkDA = 1;
     if (shapeSource != NULL) {
-        extra->shadow = AllocActorWithBytes(actor, 0x11, 2);
+        extra->shadow = AllocMotionActor(actor, 0x11, 2);
         AddTextureKeyframe(extra->shadow);
         AppendTextureKeyframe(extra->shadow, actor->shapeIndex, 3.0f, 1);
         AppendTextureKeyframe(extra->shadow, shapeSource->shapeIndex, 6.0f, 0);

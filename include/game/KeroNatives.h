@@ -73,7 +73,7 @@ void OpSetPhaseStep(KeroFiber *unused, void *endRaw);
 void OpSetLevelSubState4(KeroFiber *record, void *stack);
 void OpSetLevelSubState6(KeroFiber *record, void *stack);
 void OpAddToLevelTally(KeroFiber *dest, void *stackRaw);
-void ForwardVoidCallToRecordPlayerTurn(KeroFiber *record, void *stack);
+void OpRecordPlayerTurn(KeroFiber *record, void *stack);
 void OpGetExtraDataSecondWord(KeroFiber *dest, void *stackRaw);
 void OpAddStatePositionOffsetToTarget(KeroFiber *dest, void *stackRaw);
 void OpGetLevelDataValue(KeroFiber *dest, void *stackRaw);

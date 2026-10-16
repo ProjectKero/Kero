@@ -25,7 +25,7 @@
  * a fresh rawdiff. If it regresses, don't just give up and revert to
  * raw casts - dig into the actual instruction diff first
  * (`elfutil.py diff ... --full`) to find the real cause; it is
- * sometimes fixable. Confirmed real case: SetSlotVec3Field's
+ * sometimes fixable. Confirmed real case: SetSalamanderPoint's
  * SpawnSalamanderController regressed from TRUE 100% to 47 real diffs
  * when first converted via an added `Actor *parent = (Actor *) arg;`
  * local - the instruction diff showed retail keeping `parent` in r30/
@@ -106,12 +106,12 @@ typedef struct Actor {
     u8 subtype;               /* 0x17 - 0xFF sentinel default (AllocActorSlot), cleared/overwritten per-type by AllocActor/CourseSelectStateInit */
     s16 eventIndex;         /* 0x18 - actor-event script index, negative for none (ACTOR_FLAG_HAS_EVENT) */
     /* 0x1A: two bit views of the same word - per-byte (unk1B_lo cleared on a copy,
-     * SpawnActorCopy) or packed render-slot/draw-kind. */
+     * SpawnMammothEvent) or packed render-slot/draw-kind. */
     union {
         struct {
             u8 unk1A;
             u8 unk1B_hi : 2;
-            u8 unk1B_lo : 6;    /* 0x1B low six bits - cleared on a copy (SpawnActorCopy) */
+            u8 unk1B_lo : 6;    /* 0x1B low six bits - cleared on a copy (SpawnMammothEvent) */
         };
         struct {
             u16 renderSlot : 10; /* 0x1A - 1-based g_actorTable slot (LoadPoolNodeTree) */

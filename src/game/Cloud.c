@@ -24,7 +24,7 @@
 #include "game/PsVec.h"
 #include "game/FlickerTextureMotion.h"
 #include "game/MotionNodeState.h"
-#include "game/InvokeOptionalFieldCallback.h"
+#include "game/UpdateCallbackMotion.h"
 #include "game/Motion.h"
 #include "game/MotionNodeOps.h"
 #include "game/SpinMotion.h"

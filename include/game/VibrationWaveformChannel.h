@@ -25,7 +25,7 @@ typedef struct VibrationWaveformChannel {
 
 /* The pad rumble table (g_padRumbleChannels): one channel per pad. */
 typedef struct PadRumbleTable {
-    s32 enabled;                          /* +0x00: the vibration option (SetIndirectWord); motors only start while set */
+    s32 enabled;                          /* +0x00: the vibration option (SetRumbleEnabled); motors only start while set */
     VibrationWaveformChannel channels[4]; /* +0x04 */
 } PadRumbleTable;
 

@@ -151,7 +151,7 @@
 136 OpRequestGameStateTransition
 137 OpPauseCloud
 138 OpResumeCloud
-139 ForwardVoidCallToRecordPlayerTurn
+139 OpRecordPlayerTurn
 140 OpAllocTaskAndApplySpawnTemplate
 141 OpGetResolvedOffsetArrayElementPlusOne
 142 OpReleaseActorTree
@@ -348,7 +348,7 @@
 333 OpSetPlayerPendingItem
 334 OpAddItemToInventory
 335 OpInitBlackHolePair
-336 ForwardVoidCallToResetTimedEventLog
+336 OpResetTimedEventLog
 337 OpAddBlackHoleIdleFramePair
 338 OpAppendPairedTimedEvent1
 339 OpSetFrogTeleporterTextures

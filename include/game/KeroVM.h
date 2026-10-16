@@ -111,7 +111,7 @@ typedef struct KeroVM {
 
 KeroVM *AllocKeroVM(s32 count);
 void ResetKeroVM(KeroVM *vm);
-void WriteS16RecordFields(void *base, s32 index, s16 a, s16 b, s16 c, s16 d, s32 unused7);
+void SetEventWidgetRect(void *base, s32 index, s16 a, s16 b, s16 c, s16 d, s32 unused7);
 void CloseEventMessageWidget(KeroVM *owner, s32 slot);
 WidgetRecord *OpenEventMessageWidget(KeroVM *owner, s32 slot);
 void LoadKeroScripts(KeroVM *manager, u32 *scripts);

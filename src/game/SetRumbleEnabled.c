@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/SetIndirectWord.h"
+#include "game/SetRumbleEnabled.h"
 
 /**
  * @note Address: 0x8013FC14
@@ -12,6 +12,6 @@
  * elsewhere in the project but is evidently used as a pointer-valued
  * handle here) and a 1-bit sound-mode flag as `arg1`.
  */
-void SetIndirectWord(s32 *arg0, s32 arg1) {
+void SetRumbleEnabled(s32 *arg0, s32 arg1) {
     *arg0 = arg1;
 }

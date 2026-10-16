@@ -7,7 +7,7 @@
 #include "game/Actor.h"
 #include "game/SpinSwitchExtraData.h"
 #include "game/MotionNodeState.h"
-#include "game/InvokeOptionalFieldCallback.h"
+#include "game/UpdateCallbackMotion.h"
 #include "game/Motion.h"
 #include "game/MotionNodeOps.h"
 #include "game/SpinMotion.h"
@@ -31,7 +31,7 @@
 #include "game/TransformPoints.h"
 #include "game/Vec3Math.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/AllocActorWithBytes.h"
+#include "game/AllocMotionActor.h"
 
 SpinSwitchConfig g_spinSwitchConfig;
 
@@ -56,7 +56,7 @@ SpinSwitchConfig g_spinSwitchConfig;
  *    actor's own +0x78 callback slot - the `_2` (double-indirection)
  *    variant on `b`, the plain `_1` variant on `c` - then ORs 0x20 into
  *    each actor's own +0x10 flag word.
- *  - Allocates 2 new motion node via AllocActorWithBytes (one parented
+ *  - Allocates 2 new motion node via AllocMotionActor (one parented
  *    to `b`, one to `c`), runs each through AddTextureKeyframe, and configures
  *    each via 2 (for the `b`-child) or 3 (for the `c`-child)
  *    AppendTextureKeyframe(actor, kind, scale, 0) calls whose `kind`/`scale` args
@@ -101,14 +101,14 @@ Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
     b->flags |= 0x20;
     c->flags |= 0x20;
 
-    newActor1 = AllocActorWithBytes(b, 0x11, 0);
+    newActor1 = AllocMotionActor(b, 0x11, 0);
     AddTextureKeyframe(newActor1);
     AppendTextureKeyframe(newActor1, g_spinSwitchConfig.actors[0]->shapeIndex, g_spinSwitchConfig.scale, 0);
     AppendTextureKeyframe(newActor1, g_spinSwitchConfig.actors[1]->shapeIndex,
                 2.0f * g_spinSwitchConfig.scale, 0);
     extraData->markerB = newActor1;
 
-    c = AllocActorWithBytes(c, 0x11, 0);
+    c = AllocMotionActor(c, 0x11, 0);
     AddTextureKeyframe(c);
     AppendTextureKeyframe(c, g_spinSwitchConfig.actors[2]->shapeIndex, g_spinSwitchConfig.scale, 0);
     AppendTextureKeyframe(c, g_spinSwitchConfig.actors[3]->shapeIndex,
@@ -271,7 +271,7 @@ BOOL BindSpinSwitchKeyframeTextureViaLink(Actor *actor, void *item) {
  *
  * The draw hook LinkActorPair gives the Spin Switch base (code 0x16): binds texture
  * slot 0 to the current item texture (u.keys.out0) of the texture keyframe
- * child LinkActorPair hung on it (Actor.child, the AllocActorWithBytes
+ * child LinkActorPair hung on it (Actor.child, the AllocMotionActor
  * kind 0x11 actor). Always returns 1.
  */
 BOOL BindSpinSwitchKeyframeTexture(Actor *actor, void *item) {

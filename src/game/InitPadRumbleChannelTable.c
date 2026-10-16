@@ -17,7 +17,7 @@
  * array itself starts 5 bytes into the buffer (buffer+5, +0x29, +0x4D,
  * +0x71). Returns the buffer (later cached by GameBoot's own
  * caller into `g_padRumbleChannels`, the array-base global every
- * InitRumbleChannelPattern/DriveRumbleMotor/AdvanceRumbleWaveforms/SetIndirectWord/StepPadRumbleChannels call site
+ * InitRumbleChannelPattern/DriveRumbleMotor/AdvanceRumbleWaveforms/SetRumbleEnabled/StepPadRumbleChannels call site
  * project-wide already uses). Also zeroes a local 4-word command buffer
  * and calls PADControlAllMotors(command) to stop all 4 controllers'
  * rumble motors - real boot-time pad-rumble subsystem init.

@@ -8,7 +8,7 @@
 #include "game/Scene.h"
 
 void DrawDoubleSpinShape(Actor *node, void *item);
-BOOL RefreshDrawItemListField0x18(Actor *node, void *item);
+BOOL ApplyUfoBeamColor(Actor *node, void *item);
 void TickUfoBeam(Scene *scene, Actor *actor);
 void SetUfoFrontEffect(Actor *actor, s32 value);
 

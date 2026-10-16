@@ -2,7 +2,7 @@
 #include "game/MotionTrailBuffer.h"
 #include "game/Actor.h"
 #include "game/FrogLauncherExtraData.h"
-#include "game/SetActorExtraDataVec3Field0x54.h"
+#include "game/SetFrogLauncherAimPoint.h"
 #include "game/FrogLauncher.h"
 
 
@@ -19,7 +19,7 @@
  * KeroNatives_8002E934's
  * OpInitFrogLauncher.
  */
-void SetActorExtraDataVec3Field0x54(Actor *actor, f32 *vec) {
+void SetFrogLauncherAimPoint(Actor *actor, f32 *vec) {
     FrogLauncherExtraData *extraData = actor->extraData;
     extraData->aimPoint.x = vec[0];
     extraData->aimPoint.y = vec[1];
@@ -39,7 +39,7 @@ void SetActorExtraDataVec3Field0x54(Actor *actor, f32 *vec) {
  * widening the loop-local `count` to `s32` (despite the field itself
  * being u16) to avoid MWCC re-masking the shift-by-2 as an explicit
  * 16-bit-source rlwinm. Address-contiguous with
- * SetActorExtraDataVec3Field0x54 below, fused into this file.
+ * SetFrogLauncherAimPoint below, fused into this file.
  */
 void AppendMotionTrailActor(Actor *actor, f32 time) {
     s32 count = g_motionTrailBuffer.ptrCount;

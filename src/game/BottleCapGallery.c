@@ -405,15 +405,15 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
     easedAngle = 0.35f * SinPoly(ctx->spin) + 0.65f;
 
     BindSlotShapeTexture(4);
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuad(&g_bottleCapGalleryBackdropRects[0], 1);
 
     BindSlotShapeTexture(5);
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuad(&g_bottleCapGalleryShelfRects[0], 1);
 
     BindSlotShapeTexture(7);
-    SetTevPresetA(1);
+    SetColoredTexturedQuadState(1);
 
     highlightByte = (u8) (s32) (255.0f * easedAngle);
     highlightColor = ((u32) highlightByte << 24) | ((u32) highlightByte << 16) | 0xFFU;
@@ -422,7 +422,7 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
     BindSlotShapeTexture(5);
 
     if (ctx->unlockedCount != 0) {
-        SetTevPresetB(1);
+        SetTexturedQuadState(1);
         for (i = 0, slot = ctx->slots; i < 0x32; i++, slot++) {
             if (slot->unlocked != 0) {
                 DrawQuad(&g_bottleCapGalleryShelfRects[1 + i], 1);
@@ -440,7 +440,7 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
 
     if (ctx->hideUi != 0) {
         BindSlotShapeTexture(6);
-        SetTevPresetB(1);
+        SetTexturedQuadState(1);
         DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[0], 1, 0xC8, 0x96);
         DrawQuadAtCorners(&g_bottleCapGalleryDetailRects[1], 1, 0xC8, 0xCE, 0xE8, 0x106);
         DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[2], 1, 0xC8, 0x106);
@@ -542,7 +542,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
         SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5U);
         flashColor = 0x28780A00U | (u8) ctx->flashAlpha;
-        SetTevPresetA(1);
+        SetColoredTexturedQuadState(1);
         DrawColoredQuad(&g_bottleCapGalleryBackdropRects[1], 1, flashColor);
     }
 
@@ -629,13 +629,13 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
         shape = g_scene->shapeTable->entries[g_actorTable[9]->shapeIndex].shape;
         EnableBlendingB();
         BindTexture(shape->firstPrimitive.textureId);
-        SetTevPresetA(1);
+        SetColoredTexturedQuadState(1);
         DrawColoredQuadOffset(&g_bottleCapGalleryInfoRect, 1, cursorColor, 0x1E0, 0x120);
 
         shape = g_scene->shapeTable->entries[g_actorTable[10]->shapeIndex].shape;
         EnableBlendingB();
         BindTexture(shape->firstPrimitive.textureId);
-        SetTevPresetA(1);
+        SetColoredTexturedQuadState(1);
         DrawColoredQuadOffset(&g_bottleCapGalleryInfoCornerRects[0], 1, cursorColor, 0x20, 0x20);
         DrawColoredQuadOffset(&g_bottleCapGalleryInfoCornerRects[1], 1, cursorColor, 0x220, 0x20);
     }

@@ -59,7 +59,7 @@
 #include "game/RotatePoint.h"
 #include "game/TransformPoints.h"
 #include "game/ActorCode.h"
-#include "game/AllocActorWithBytes.h"
+#include "game/AllocMotionActor.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/TimedEventLog.h"
 
@@ -108,9 +108,9 @@ Actor *InitBubbleGhost(Actor *actor, Actor *partner) {
     extra->yawSpread = 0x168;
     extra->minSpeed = 3.0f;
     extra->maxSpeed = 3.5f;
-    extra->effectA = AllocActorWithBytes(actor, 0x1B, 2);
+    extra->effectA = AllocMotionActor(actor, 0x1B, 2);
     StopFadeAndDisable(extra->effectA);
-    extra->effectB = AllocActorWithBytes(extra->partner, 0x1B, 2);
+    extra->effectB = AllocMotionActor(extra->partner, 0x1B, 2);
     StopFadeAndDisable(extra->effectB);
     ConfigureActorSubStateEffect(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);
     ConfigureActorSubStateEffect(extra->effectB, extra->partner, 2, g_timedEventLogSet.vec.z);

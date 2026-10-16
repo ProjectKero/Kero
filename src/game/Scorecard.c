@@ -44,7 +44,7 @@
 
 ScorecardContext *g_scorecardContext;
 
-/* SetTevPresetA, no header export yet */
+/* SetColoredTexturedQuadState, no header export yet */
 /* one of this state's own not-yet-decompiled per-tab draw helpers */
 /* one of this state's own not-yet-decompiled per-tab draw helpers */
 
@@ -743,7 +743,7 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     shape = g_scene->shapeTable->entries[g_actorTable[5]->shapeIndex].shape;
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadAtCorners(&g_scorecardHeadToHeadPanelRect, 1, (s32) ctx->sprites[7].x.current,
                       (s32) ((ctx->sprites[7].y.current + (-120.0f * ctx->sprites[7].size.current)) - 16.0f),
                       (s32) (416.0f + ctx->sprites[7].x.current),
@@ -752,7 +752,7 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     shape = g_scene->shapeTable->entries[g_actorTable[6]->shapeIndex].shape;
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     holes = ctx->holeCount;
     if (ctx->viewMode == 2) {
         DrawQuadAtCorners(&g_scorecardHeadToHeadRects[1], 1, (s32) (ctx->sprites[4].x.current - (164.0f * ctx->sprites[4].size.current)),
@@ -794,7 +794,7 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     shape = g_scene->shapeTable->entries[g_actorTable[4]->shapeIndex].shape;
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadAtCorners(&g_scorecardPortraitRects[ctx->playerId[0]], 1, (s32) (19.0f + ctx->sprites[7].x.current),
                       (s32) ((ctx->sprites[7].y.current + (-49.0f * ctx->sprites[7].size.current)) - 16.0f),
                       (s32) (99.0f + ctx->sprites[7].x.current),
@@ -840,7 +840,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
     shape = GetActorShapeRecord(g_actorTable[5]);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     if (ctx->playerCount != 0) {
         for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
             DrawQuadAtCorners(&g_scorecardRankingRowRect, 1, (s32) sprite->x.current,
@@ -853,7 +853,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
     shape = GetActorShapeRecord(g_actorTable[6]);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadAtCorners(&g_scorecardRankingRects[1], 1, (s32) (ctx->sprites[4].x.current - (124.0f * ctx->sprites[4].size.current)),
                       (s32) (ctx->sprites[4].y.current - (32.0f * ctx->sprites[4].size.current)),
                       (s32) (ctx->sprites[4].x.current + (124.0f * ctx->sprites[4].size.current)),
@@ -891,7 +891,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
         s32 k;
         ScorecardSprite *row;
 
-        SetTevPresetB(1);
+        SetTexturedQuadState(1);
         for (k = 0, row = ctx->sprites; k < ctx->playerCount; k++, row++) {
             DrawQuadAtCorners(&g_scorecardPortraitRects[ctx->playerId[k]], 1, (s32) (342.0f + row->x.current),
                               (s32) (row->y.current + (-37.0f * row->size.current)),
@@ -936,7 +936,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
 
             EnableBlendingB();
             BindTexture(shape->firstPrimitive.textureId);
-            SetTevPresetB(1);
+            SetTexturedQuadState(1);
 
             for (row = 0; row < 9; row++) {
                 for (col = 0; col < 6; col++) {
@@ -952,7 +952,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
             if (ctx->viewMode == 2) {
                 if (ctx->holeCount < 4 && (u32) g_levelTransitionParams.players[0].score == (u32) g_levelTransitionParams.players[1].score) {
                     SetTexturedBlendState();
-                    SetTevPresetA(1);
+                    SetColoredTexturedQuadState(1);
                     DrawColoredQuadAtCorners(&g_scorecardTieBannerRect, 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
                     SetFontAtlas(0);
                     DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
@@ -960,7 +960,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
             } else {
                 if (ctx->holeCount == 4 && (u32) g_levelTransitionParams.players[0].score == (u32) g_levelTransitionParams.players[1].score) {
                     SetTexturedBlendState();
-                    SetTevPresetA(1);
+                    SetColoredTexturedQuadState(1);
                     DrawColoredQuadAtCorners(&g_scorecardTieBannerRect, 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
                     SetFontAtlas(0);
                     DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
@@ -975,7 +975,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
 
             EnableBlendingB();
             BindTexture(shape->firstPrimitive.textureId);
-            SetTevPresetB(1);
+            SetTexturedQuadState(1);
 
             for (row = 0; row < 9; row++) {
                 for (col = 0; col < 6; col++) {

@@ -8,7 +8,7 @@
  * regardless, but its sole real caller (game/RenderSlotItems.c)
  * genuinely sets up 3 real (non-garbage) arguments before calling it,
  * the widest available evidence for its true historical signature. */
-void DrawAltShapePrimitive(Actor *node, void *item, void *vertices);
+void SkipAltShapePrimitive(Actor *node, void *item, void *vertices);
 
 void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices);
 

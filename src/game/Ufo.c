@@ -102,7 +102,7 @@ Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
         third->pos.x = extra->pos.x;
         third->pos.y = extra->pos.y;
         third->pos.z = extra->pos.z;
-        third->callback = RefreshDrawItemListField0x18;
+        third->callback = ApplyUfoBeamColor;
         third->unk1B_lo = 0xE;
         InitCtxSubtypeAndAllocExtraData(third, ACTOR_CODE_UFO_BEAM);
         partExtra = (UfoBeamExtraData *) third->extraData;
@@ -635,7 +635,7 @@ void TickUfoBeam(Scene *scene, Actor *actor) {
  * current drawItemList's own +0x18 field, then calls SetDrawItemList(NULL)
  * followed by SetDrawItemList(drawItemList). Always returns 1.
  */
-BOOL RefreshDrawItemListField0x18(Actor *a, void *item) {
+BOOL ApplyUfoBeamColor(Actor *a, void *item) {
     UfoBeamExtraData *sub = a->extraData;
     DrawItemList *list = g_renderState.drawItemList;
     u8 kind = sub->unk25;

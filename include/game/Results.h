@@ -43,7 +43,7 @@ void AssignResultsPlaceBanners(s32 show);
 
 void SetResultsMessageText(const char *text);
 
-void ShiftAndStoreHistoryByte(s32 value);
+void SetResultsPhase(s32 value);
 
 s32 UpdateResultsMoneyCountPhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt);
 

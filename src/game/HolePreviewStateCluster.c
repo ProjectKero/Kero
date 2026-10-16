@@ -48,7 +48,7 @@
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
 
 /* The 32 movie file names ("movie/01_en.thp", ...), defined in
- * game/sweep_data/sweep_data_80167448.c. GetGlobalStateField's
+ * game/sweep_data/sweep_data_80167448.c. GetWorldHubPlayer's
  * PlayWorldHubMovie indexes it by a caller-supplied movie number; here the
  * index comes from state->pendingAction (0 for "no course cleared yet",
  * 0x12 for "tutorial not yet done"). The same index picks the subtitles. */
@@ -225,7 +225,7 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
     shape = g_scene->shapeTable->entries[slot->shapeIndex].shape;
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
 
     for (row = 0, dy = 0; row < 9; row++, dy += 0x40) {
         for (col = 0; col < 6; col++) {
@@ -566,7 +566,7 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
 
                 EnableBlendingB();
                 BindTexture(shape->firstPrimitive.textureId);
-                SetTevPresetB(1);
+                SetTexturedQuadState(1);
 
                 DrawQuadOffsetXY(&g_holePreviewMapRects[0], 1, 0xC8, 0x96);
                 DrawQuadAtCorners(&g_holePreviewMapRects[1], 1, 0xC8, 0xCE, 0xE8, 0x106);

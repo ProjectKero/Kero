@@ -125,7 +125,7 @@ static inline void DrawAnimBlendPrimitive(SceneView *view, Actor *node, ShapePri
             *mtxLoaded = TRUE;
         }
         if (prim->flags & SHAPE_PRIMITIVE_ALT_HANDLER) {
-            DrawAltShapePrimitive(node, prim, vertices);
+            SkipAltShapePrimitive(node, prim, vertices);
         } else {
             DrawShapePrimitiveWithVertices(node, prim, vertices);
         }

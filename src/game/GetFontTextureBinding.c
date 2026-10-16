@@ -5,7 +5,7 @@
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/TexBindingCacheAlloc.h"
-#include "game/StoreFontAtlasFieldGlobal.h"
+#include "game/GetFontTextureBinding.h"
 
 /**
  * @note Address: 0x8006E8FC
@@ -15,7 +15,7 @@
  * Points the font binding's item at font atlas 0's texture and returns
  * the binding.
  */
-DrawItemListDesc *StoreFontAtlasFieldGlobal(void) {
+DrawItemListDesc *GetFontTextureBinding(void) {
     FontAtlasContext *atlas = GetFontAtlas(0);
 
     g_fontBindingDesc.item.unk8 = atlas->fontTexIndex;

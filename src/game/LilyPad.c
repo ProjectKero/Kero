@@ -8,7 +8,7 @@
 #include "game/UnitAxes.h"
 #include "game/Vec3Math.h"
 #include "game/ActorMovement.h"
-#include "game/AllocActorWithBytes.h"
+#include "game/AllocMotionActor.h"
 #include "game/KeroVM.h"
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"

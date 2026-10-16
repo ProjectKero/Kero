@@ -482,7 +482,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     shape = g_scene->shapeTable->entries[g_actorTable[5]->shapeIndex].shape;
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     scale = state->popupScale;
     posY = state->popupY;
     posX = state->popupX;
@@ -494,7 +494,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     shape = g_scene->shapeTable->entries[g_actorTable[4]->shapeIndex].shape;
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     posY = state->popupY;
     posX = state->popupX;
     scale = state->popupScale;
@@ -504,7 +504,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     shape = g_scene->shapeTable->entries[g_actorTable[7]->shapeIndex].shape;
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     posY = state->popupY;
     posX = state->popupX;
     scale = state->popupScale;
@@ -549,7 +549,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
     shape = g_scene->shapeTable->entries[g_actorTable[5]->shapeIndex].shape;
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_gashaponPanelRects[0], 1, 0x176, 0x1F);
     if (state->phase != 3) {
         DrawQuadOffsetXY(&g_gashaponPanelRects[1], 1, 0x1B7, 0xEA);
@@ -561,7 +561,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
     shape = g_scene->shapeTable->entries[g_actorTable[4]->shapeIndex].shape;
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_gashaponRects[0], 1, 0x176, 0x1F);
     if (state->phase != 3) {
         DrawQuadOffsetXY(&g_gashaponRects[1], 1, 0x1B9, 0xEC);
@@ -570,10 +570,10 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
     DrawQuadOffsetXY(&g_gashaponRects[3], 1, 0x1B9, 0x13C);
     DrawQuadOffsetXY(&g_gashaponRects[4], 1, 0x197, 0x16E);
     if (state->phase == 3) {
-        SetTevPresetA(1);
+        SetColoredTexturedQuadState(1);
         DrawColoredQuadOffset(&g_gashaponRects[1], 1, 0xFFFFFF7F, 0x1B9, 0xEC);
     }
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
 
     coins = g_currentSaveSlot->money;
     if (coins > 1000000) {
@@ -921,7 +921,7 @@ void UpdateGashaponState(s32 arg) {
 
         EnableBlendingB();
         BindTexture(shape->firstPrimitive.textureId);
-        SetTevPresetB(1);
+        SetTexturedQuadState(1);
 
         {
             TexturedRect *rect = &g_gashaponRects[0x12];
@@ -969,7 +969,7 @@ void UpdateGashaponState(s32 arg) {
         case 3:
             SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
             SetTexturedBlendState();
-            SetTevPresetA(1);
+            SetColoredTexturedQuadState(1);
             DrawColoredQuad(&g_gashaponDimRect, 1, 0x7F);
             SetFontAtlas(0);
             DrawMultilineText(0xEB, 0x13D, 0x12, 0x18, 0,
@@ -982,7 +982,7 @@ void UpdateGashaponState(s32 arg) {
             DrawGashaponPrizePopup(state);
             SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
             SetTexturedBlendState();
-            SetTevPresetA(1);
+            SetColoredTexturedQuadState(1);
             DrawColoredQuad(&g_gashaponDimRect, 1, 0x7F);
             SetFontAtlas(0);
             DrawMultilineText(0x9E, 0x13D, 0x12, 0x18, 1,

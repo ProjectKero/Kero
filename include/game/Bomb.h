@@ -5,7 +5,7 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-BOOL SetActorExtraDataByteAsTevColor0(Actor *node, void *item);
+BOOL ApplyBombGlowColor(Actor *node, void *item);
 
 /* Starts `ctx`'s hit reaction, caused by `source`. */
 void StartHitReaction(Actor *ctx, Actor *source);

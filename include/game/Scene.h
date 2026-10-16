@@ -198,7 +198,7 @@ typedef void (*SceneViewUpdateFn)(SceneView *view, f32 dt);
 extern SceneViewUpdateFn g_sceneViewUpdaters[19];
 
 /* g_scene->shapeTable: a counted array (AllocCountedWordArray,
- * filled by AppendTableEntry8) of the shape records an actor's `shapeIndex`
+ * filled by AppendShapeTableEntry) of the shape records an actor's `shapeIndex`
  * or a Actor's `shapeIndex` selects. */
 typedef struct ShapeTableEntry {
     ShapeRecord *shape;

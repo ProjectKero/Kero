@@ -148,7 +148,7 @@ LevelPhaseHandler g_attractModePhaseHandlers[10] = {
     UpdateAttractModeDialogPhase,
     UpdateAttractModeCameraPhase,
     UpdateSuddenDeathThrowResult,
-    TryClaimFlaggedSlot2,
+    SkipAttractModeCourseIntro,
     UpdateAttractModeTransitionPhase,
 };
 
@@ -194,7 +194,7 @@ f32 g_attractShakeX = 1.0f;
  * This is the generic per-"kind" claim/aim/resolve mini state machine shared
  * with the `g_strokePlayPhaseHandlers`/`g_resultsCostumes` table family and
  * Champion mode's per-item dispatch; no hole-by-hole scoring happens here.
- * Slot 8 (`TryClaimFlaggedSlot2`) is the generic "claim this target" step.
+ * Slot 8 (`SkipAttractModeCourseIntro`) is the generic "claim this target" step.
  * Slot 7 (`UpdateSuddenDeathThrowResult`, the largest entry at 0x1494 bytes)
  * computes a per-throw outcome/proximity code (4-17, read from the active
  * player's throw-record array) and picks one of 4 shared SFX ids via 2
@@ -235,7 +235,7 @@ typedef enum AttractSubstate {
     ATTRACT_SUBSTATE_UNKNOWN_5 = 5,      /* UpdateAttractModeDialogPhase - allocates/positions 2 UI widgets from a per-language table; real role not confirmed */
     ATTRACT_SUBSTATE_UNKNOWN_6 = 6,      /* UpdateAttractModeCameraPhase - a render-slot/child-actor sub-state machine; real role not confirmed */
     ATTRACT_SUBSTATE_THROW_RESULT = 7,   /* UpdateSuddenDeathThrowResult - CONFIRMED: computes a per-throw outcome/proximity code and picks a caption/SFX, per this comment above */
-    ATTRACT_SUBSTATE_CLAIM = 8,          /* TryClaimFlaggedSlot2 - CONFIRMED: the generic "claim this target" step shared with the g_strokePlayPhaseHandlers/g_resultsCostumes table family */
+    ATTRACT_SUBSTATE_CLAIM = 8,          /* SkipAttractModeCourseIntro - CONFIRMED: the generic "claim this target" step shared with the g_strokePlayPhaseHandlers/g_resultsCostumes table family */
     ATTRACT_SUBSTATE_ADVANCE_KIND = 9    /* UpdateAttractModeTransitionPhase: waits for the throw to land, then picks the next per-"kind" table via the shared g_attractZoneEntries row/col remap */
 } AttractSubstate;
 
@@ -567,7 +567,7 @@ void InitLevelStateAttractMode(void) {
     level->activeItem = -1;
     level->finishedCount = 0;
     level->activePlayer = 0;
-    TurnSlot7ToRandomHeading(level);
+    RandomizeWind(level);
 
     level->finishBonus = 0x5DC;
     InitThrowResultScreen(&level->throwResult);
@@ -999,7 +999,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
             EnableBlendingB();
             BindTexture(prim->textureId);
-            SetTevPresetB(1);
+            SetTexturedQuadState(1);
 
             dx = 32.0f * g_attractShakeX;
             dy = 128.0f * g_attractShakeY;
@@ -2124,7 +2124,7 @@ void PickAttractModeKinds(void) {
  * "has this UI widget been dismissed, and how" pattern the
  * already-confirmed header documents). While still pending, returns -1
  * (stay). Once it resolves, tears down both widgets
- * (`ToggleRecordFlagAndTeardown`/`ReleasePadTriggerPopupRecord`, clearing `ctx->704`/`ctx->708`), clears
+ * (`CloseWidgetRecord`/`ReleasePadTriggerPopupRecord`, clearing `ctx->704`/`ctx->708`), clears
  * pad-slot repeat state (`ClearPadSlotFlags(1)`), and - only if the
  * dismiss result was exactly 1 - bails straight to `GAME_STATE_FRONT_END`
  * by setting the real global transition bits directly (matching
@@ -2162,7 +2162,7 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
         s32 result;
 
         if (GetPadTriggerPopupResult(level->popup, &result) != 0) {
-            ToggleRecordFlagAndTeardown(level->messageWidget);
+            CloseWidgetRecord(level->messageWidget);
             level->messageWidget = NULL;
             ReleasePadTriggerPopupRecord(level->popup);
             level->popup = NULL;
@@ -2277,11 +2277,11 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
  * @note Match: 100%
  *
  * Byte-for-byte identical shape (and struct-field offsets) to
- * TryClaimFlaggedSlot (0x800901D0, see TryClaimFlaggedSlot), just
+ * SkipStrokePlayCourseIntro (0x800901D0, see SkipStrokePlayCourseIntro), just
  * at a different address, so likely the same source pattern instantiated for
  * a different struct/table rather than a true "sibling" function.
  */
-s32 TryClaimFlaggedSlot2(LevelData *ctx, PadSlot *pad, f32 dt) {
+s32 SkipAttractModeCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt) {
 
     if (ctx->phaseStep == 0) {
         ctx->phaseStep = 1;

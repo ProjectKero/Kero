@@ -7,7 +7,7 @@
 #include <stddef.h>
 #include "game/BitArray.h"
 #include "game/MotionNodeState.h"
-#include "game/InvokeOptionalFieldCallback.h"
+#include "game/UpdateCallbackMotion.h"
 #include "game/Motion.h"
 #include "game/MotionNodeOps.h"
 #include "game/SpinMotion.h"
@@ -299,11 +299,11 @@ void OpRequestEndingTransition(KeroFiber *record, void *stack) {
  * @note Address: 0x8002A1DC
  * @note Size: 0x30
  *
- * Returns GetEndingStateByte() (g_endingState's second byte, 0 without one).
+ * Returns IsEndingFinished() (g_endingState's second byte, 0 without one).
  * @note Match: 100%
  */
 void OpIsEndingFinished(KeroFiber *dest, void *stack) {
-    dest->result = GetEndingStateByte();
+    dest->result = IsEndingFinished();
 }
 
 /**
@@ -2912,7 +2912,7 @@ void OpGetExtraDataSecondWord(KeroFiber *dest, void *stackRaw) {
  *
  * Records the active player's turn (RecordPlayerTurn).
  */
-void ForwardVoidCallToRecordPlayerTurn(KeroFiber *record, void *stack) {
+void OpRecordPlayerTurn(KeroFiber *record, void *stack) {
     RecordPlayerTurn();
 }
 
@@ -3429,11 +3429,11 @@ void OpGetResultsValue(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Passes stack[-1] to ShiftAndStoreHistoryByte, which moves the results
+ * Passes stack[-1] to SetResultsPhase, which moves the results
  * screen's current byte into its previous slot and stores the new one.
  */
 void OpSetResultsPhase(KeroFiber *unused, void *ctx) {
-    ShiftAndStoreHistoryByte(*(s32 *) ((u8 *) ctx - 4));
+    SetResultsPhase(*(s32 *) ((u8 *) ctx - 4));
 }
 
 /**

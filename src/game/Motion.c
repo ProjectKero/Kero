@@ -13,7 +13,7 @@
 #include "game/MathConstants.h"
 #include "game/NormalizeVec2InPlace.h"
 #include "game/MotionNodeState.h"
-#include "game/InvokeOptionalFieldCallback.h"
+#include "game/UpdateCallbackMotion.h"
 #include "game/Motion.h"
 #include "game/MotionNodeOps.h"
 #include "game/SpinMotion.h"
@@ -1079,7 +1079,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
         UpdateTreeScrollMotion(node, state, scene->frameDt);
         break;
     case MOTION_KIND_CALLBACK:
-        InvokeOptionalFieldCallback(node, state, scene->frameDt);
+        UpdateCallbackMotion(node, state, scene->frameDt);
         break;
     case MOTION_KIND_FADE:
         UpdateFadeMotion(node, state, scene->frameDt);

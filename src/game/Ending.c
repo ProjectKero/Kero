@@ -374,7 +374,7 @@ void UpdateEndingState(s32 elapsedFrames) {
 
             EnableBlendingB();
             BindTexture(shape->firstPrimitive.textureId);
-            SetTevPresetB(1);
+            SetTexturedQuadState(1);
 
             rect = (blob->variant != 0) ? g_endingRects1 : g_endingRects0;
             size = (blob->variant != 0) ? g_endingSizes1 : g_endingSizes0;
@@ -397,7 +397,7 @@ void UpdateEndingState(s32 elapsedFrames) {
 
             EnableBlendingB();
             BindTexture(shape->firstPrimitive.textureId);
-            SetTevPresetA(1);
+            SetColoredTexturedQuadState(1);
             rect = (blob->variant != 0) ? &g_endingRects1[17] : &g_endingRects0[14];
             size = (blob->variant != 0) ? g_endingSizes1[17] : g_endingSizes0[14];
             half = size[1] >> 1;
@@ -411,7 +411,7 @@ void UpdateEndingState(s32 elapsedFrames) {
 
             EnableBlendingB();
             BindTexture(shape->firstPrimitive.textureId);
-            SetTevPresetA(1);
+            SetColoredTexturedQuadState(1);
             DrawColoredQuadAtCorners(&g_endingOverlayRect, 1,
                                      (u8) (s32) (255.0f * blob->overlayAlpha) | 0xFFFFFF00, 0, 0, 0x280, 0x1e0);
         }

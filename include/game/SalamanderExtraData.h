@@ -24,7 +24,7 @@ typedef struct SalamanderExtraData {
     Vec home;               /* 0x5C: where the creature starts and returns to */
     Vec homeForward;        /* 0x68: its heading there */
     union {
-        Vec unk74;          /* 0x74: SetSlotVec3Field's mode 2 */
+        Vec unk74;          /* 0x74: SetSalamanderPoint's mode 2 */
         struct {
             u8 pad74[4];
             f32 groundY;    /* 0x78 */

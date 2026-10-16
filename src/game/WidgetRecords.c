@@ -544,7 +544,7 @@ void FreeRecordHeapBuffers(WidgetRecord *record) {
  * flags bit 0x1000, resets `phase` to 0 and `rate` to 2.0, and plays UI
  * sound 0x183.
  */
-void ToggleRecordFlagAndTeardown(WidgetRecord *record) {
+void CloseWidgetRecord(WidgetRecord *record) {
     u16 flags = record->flags;
 
     if (flags & 0x20) {

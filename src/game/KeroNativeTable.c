@@ -151,7 +151,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpRequestGameStateTransition, /* 0x188 */
     OpPauseCloud, /* 0x189 */
     OpResumeCloud, /* 0x18A */
-    ForwardVoidCallToRecordPlayerTurn, /* 0x18B */
+    OpRecordPlayerTurn, /* 0x18B */
     OpAllocTaskAndApplySpawnTemplate, /* 0x18C */
     OpGetResolvedOffsetArrayElementPlusOne, /* 0x18D */
     OpReleaseActorTree, /* 0x18E */
@@ -348,7 +348,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetPlayerPendingItem, /* 0x24D */
     OpAddItemToInventory, /* 0x24E */
     OpInitBlackHolePair, /* 0x24F */
-    ForwardVoidCallToResetTimedEventLog, /* 0x250 */
+    OpResetTimedEventLog, /* 0x250 */
     OpAddBlackHoleIdleFramePair, /* 0x251 */
     OpAppendPairedTimedEvent1, /* 0x252 */
     OpSetFrogTeleporterTextures, /* 0x253 */

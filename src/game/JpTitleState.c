@@ -28,7 +28,7 @@
 #include "game/SaveSlotState.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
-#include "game/SetIndirectWord.h"
+#include "game/SetRumbleEnabled.h"
 #include "game/SoundSystem.h"
 #include "game/SoundMode.h"
 #include "game/main.h"
@@ -194,7 +194,7 @@ void InitJpTitleState(void) {
     }
     blob->asset = asset;
 
-    SetIndirectWord(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
+    SetRumbleEnabled(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
 
     {
         AlignedColor4f colorStart;
@@ -227,7 +227,7 @@ void InitJpTitleState(void) {
  * @note Match: 100%
  *
  * GAME_STATE_JP_TITLE (12)'s real exit handler: if the state's own
- * +0x10 field is non-NULL, releases it via ToggleRecordFlagAndTeardown and clears it;
+ * +0x10 field is non-NULL, releases it via CloseWidgetRecord and clears it;
  * unconditionally calls FreeAllWidgetRecords()/ReleaseAllPadTriggerPopupRecords() (both 0-arg);
  * resets the scene; frees the state's own +0x34 field via
  * Z_Free if non-NULL (clearing it); frees the whole state blob
@@ -235,7 +235,7 @@ void InitJpTitleState(void) {
  */
 void ExitJpTitleState(void) {
     if (g_jpTitleState->widget != NULL) {
-        ToggleRecordFlagAndTeardown(g_jpTitleState->widget);
+        CloseWidgetRecord(g_jpTitleState->widget);
         g_jpTitleState->widget = NULL;
     }
     FreeAllWidgetRecords();
@@ -435,7 +435,7 @@ s32 UpdateJpTitleMenuPhase(void *ctx_, PadSlot *pad, f32 dt) {
 
     if (next != -1) {
         if (next != 1 && next != 4) {
-            ToggleRecordFlagAndTeardown(ctx->widget);
+            CloseWidgetRecord(ctx->widget);
             ctx->widget = NULL;
         }
         ClearPadSlotFlags(1);
@@ -622,7 +622,7 @@ s32 UpdateJpTitleOptionsPhase(void *ctx_, PadSlot *pad, f32 dt) {
 
     next = -1;
     if (pad->trg & 0x300) {
-        ToggleRecordFlagAndTeardown(ctx->widget);
+        CloseWidgetRecord(ctx->widget);
         ctx->widget = NULL;
         ClearPadSlotFlags(1);
         if (g_currentSaveSlot != NULL && !(pad->trg & 0x200)) {
@@ -646,7 +646,7 @@ s32 UpdateJpTitleOptionsPhase(void *ctx_, PadSlot *pad, f32 dt) {
             } else {
                 g_currentSaveSlot->flags &= ~4;
             }
-            SetIndirectWord(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
+            SetRumbleEnabled(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
         }
         sound = 0x179;
         next = 0;

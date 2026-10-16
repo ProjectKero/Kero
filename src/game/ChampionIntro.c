@@ -427,7 +427,7 @@ void DrawChampionLoadingScreen(LevelData *level) {
  *
  * Returns g_endingState's own +1 byte field if non-NULL, else 0.
  */
-s32 GetEndingStateByte(void) {
+s32 IsEndingFinished(void) {
     if (g_endingState != NULL) {
         return *((u8 *) g_endingState + 1);
     }

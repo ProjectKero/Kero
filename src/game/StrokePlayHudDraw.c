@@ -138,7 +138,7 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
         left = pos.x;
         left -= 55.0f;
         top = y - 6.5f;
-        SetTevPresetB(1);
+        SetTexturedQuadState(1);
         if (highlighted) {
             u32 topInt = (s32) top;
             s32 capX;
@@ -223,7 +223,7 @@ void DrawStrokePlayOverlayPanel(f32 alpha) {
 
     EnableBlendingB();
     BindTexture(textureId);
-    SetTevPresetA(1);
+    SetColoredTexturedQuadState(1);
     DrawColoredQuad(&g_strokePlayHudRects[5], 1, 0xFFFFFF00 | (u8) (255.0f * alpha));
 }
 
@@ -357,7 +357,7 @@ void DrawStrokePlayWidgetRecords(void) {
             if (!(mgr->records[i].flags & 0x800)) {
                 EnableBlendingB();
                 BindTexture(textureId);
-                SetTevPresetB(1);
+                SetTexturedQuadState(1);
                 DrawQuad(&g_strokePlayHudRects[0], 1);
                 DrawQuad(&g_strokePlayHudRects[1], 1);
                 DrawQuad(&g_strokePlayHudRects[2], 1);

@@ -14,7 +14,7 @@
  * (real confirmed total size 0x160, from that file's own doc comment -
  * see it for the full per-field derivation, not repeated here). Real
  * total size is now confirmed; fields beyond the ones below are still
- * unconfirmed - kept as `unkNN` padding. `TestSweepVsFacePlaneAndPolygonAlt`/
+ * unconfirmed - kept as `unkNN` padding. `TestLocalSweepVsFacePlaneAndPolygon`/
  * fn_800B3D4C's own hand-transcribed-asm sibling accesses the
  * same fields (`+0x4`/`+0xb8`/`+0xc0`/`+0xa0`) but bakes the offsets
  * directly into inline PPC asm text rather than C-level pointer

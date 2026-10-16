@@ -2,7 +2,7 @@
 #include "game/ActorTreeOps.h"
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/AllocActorWithBytes.h"
+#include "game/AllocMotionActor.h"
 #include "game/Actor.h"
 
 /**
@@ -25,7 +25,7 @@ s32 RandomSign(void) {
  * then - on success - writes `a`/`b` into its own +0x74 sub-struct's
  * bytes 4/5. Returns the actor pointer.
  */
-Actor *AllocActorWithBytes(Actor *parent, s8 a, s8 b) {
+Actor *AllocMotionActor(Actor *parent, s8 a, s8 b) {
     Actor *actor = AllocActor(ACTOR_TYPE_MOTION, (u32) parent, -1);
 
     if (actor != NULL) {

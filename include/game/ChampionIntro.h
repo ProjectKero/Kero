@@ -23,7 +23,7 @@ typedef struct ChampionIntroBanner {
 } ChampionIntroBanner;
 
 s32 UpdateChampionLoadingScreen(LevelData *level, PadSlot *pad, f32 dt);
-s32 GetEndingStateByte(void);
+s32 IsEndingFinished(void);
 void DrawChampionLoadingScreen(struct LevelData *level);
 void DrawChampionCourseIntro(struct LevelData *level);
 s32 UpdateChampionCourseIntro(LevelData *level, PadSlot *pad, f32 dt);

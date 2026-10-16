@@ -11,7 +11,7 @@
 
 s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt);
 
-s32 TryClaimFlaggedSlot(LevelData *ctx, PadSlot *pad, f32 dt);
+s32 SkipStrokePlayCourseIntro(LevelData *ctx, PadSlot *pad, f32 dt);
 
 s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt);
 

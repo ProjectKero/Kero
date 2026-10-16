@@ -146,7 +146,7 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
     { DrawWideFrameForeground, DrawWideFrame },
     { DrawSplitFrameForeground, DrawSplitFrame },
     { DrawOffsetQuadWithScroll, NULL },
-    { DrawWindowFrame, DrawWindowFrameCopy },
+    { DrawWindowFrame, DrawWindowFrameBackground },
     { DrawAlphaBlendedOffsetQuad, NULL },
 };
 
@@ -464,7 +464,7 @@ void CopyPlayerCustomization(ThrowResultScreen *screen) {
  * ease rates, moves the cursor to the selected item, and shows the "no
  * item" and thrown-count markers as they apply.
  */
-void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
+void OpenThrowResultItemList(ThrowResultScreen *sub) {
     s32 pos;
     ApproachValue *entry;
     s32 i;
@@ -549,7 +549,7 @@ void ResetThrowResultLayoutPhase1(ThrowResultScreen *sub) {
  * frog slots out with randomly jittered ease rates, moves the cursor to
  * the selected frog, and marks the frog in play.
  */
-void ResetThrowResultLayoutPhase2(ThrowResultScreen *sub) {
+void OpenThrowResultFrogList(ThrowResultScreen *sub) {
 
     sub->phase = 2;
     sub->layoutKind = 2;
@@ -636,7 +636,7 @@ void ResetThrowResultLayoutPhase2(ThrowResultScreen *sub) {
  * Starts the throw-result screen on the record `sub` (ctx+0x808 of the
  * attract/level state): clears its +0xB..+0xD bytes, has ResetThrowResultBoardLayout set up
  * its later phase, then either resets the layout through
- * ResetThrowResultLayoutPhase1 (when the active player's record has byte
+ * OpenThrowResultItemList (when the active player's record has byte
  * +0x14 set, or the level was left for reason 2, 4 or 5) or lays out the
  * caption board at its resting positions. Finally sets up the pad's repeat
  * state, marks the screen started and plays UI sound 0x187.
@@ -656,7 +656,7 @@ void StartThrowResultScreen(ThrowResultScreen *sub) {
     ResetThrowResultBoardLayout(sub);
     if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 ||
         (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
-        ResetThrowResultLayoutPhase1(sub);
+        OpenThrowResultItemList(sub);
     } else {
         sub->phase = 0;
         sub->pairs[0][0].target = 206.0f;
@@ -771,7 +771,7 @@ void TickChannelApproachValues(ThrowResultScreen *ctx, f32 dt) {
  * @note Match: 100%
  *
  * `a` is dead (retail's own body overwrites r3 before ever reading it).
- * Calls SetTevPresetB(1), then draws both rects of
+ * Calls SetTexturedQuadState(1), then draws both rects of
  * `g_stackedPanelRects` (a 2-element array) via DrawQuadOffsetXY, each with
  * the same truncated (round-toward-zero) offsets read from `b[0]`/
  * `b[4]` (except the 2nd call's dy offset has 0x30 added). One of g_throwMarkerDraws' entries.
@@ -780,7 +780,7 @@ void DrawStackedPanel(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     s32 dx = (s32) b[0];
     s32 dy = (s32) b[4];
 
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_stackedPanelRects[0], 1, dx, dy);
     DrawQuadOffsetXY(&g_stackedPanelRects[1], 1, dx, dy + 0x30);
 }
@@ -791,7 +791,7 @@ void DrawStackedPanel(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
  * @note Match: 100%
  *
  * `a` is dead (retail's own body overwrites r3 before ever reading it).
- * Calls SetTevPresetB(1), then draws `g_stackedPanelForegroundRect` via
+ * Calls SetTexturedQuadState(1), then draws `g_stackedPanelForegroundRect` via
  * DrawQuadOffsetXY(&g_stackedPanelForegroundRect, 1, (s32)b[0], (s32)b[4]) - the 2
  * float-to-int truncated (round-toward-zero) offsets read from `b`.
  * One of g_throwMarkerDraws' entries.
@@ -800,7 +800,7 @@ void DrawStackedPanelForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 dep
     s32 dx = (s32) b[0];
     s32 dy = (s32) b[4];
 
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_stackedPanelForegroundRect, 1, dx, dy);
 }
 
@@ -820,7 +820,7 @@ void DrawSmallFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     x = (s32) b[0] - 1;
     y = (s32) b[4] - 1;
 
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_smallFrameRects[0], 1, x, y);
     right = x + 0x80;
     DrawQuadAtCorners(&g_smallFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x37);
@@ -840,12 +840,12 @@ void DrawFrameWithIconWhenSet(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
     s32 y = (s32) b[4];
     s32 right;
 
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_iconFrameRects[0], 1, x, y);
     right = x + 0x78;
     DrawQuadAtCorners(&g_iconFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x2F);
     DrawQuadOffsetXY(&g_iconFrameRects[2], 1, right, y);
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_frameIconsWhenSet[((u8 *) a)[0xB] != 0], 1, x + 0x1C, y + 0xC);
 }
 
@@ -862,12 +862,12 @@ void DrawFrameWithIconUnlessOne(void *a, f32 *b, f32 boardW, f32 boardH, f32 dep
     s32 y = (s32) b[4];
     s32 right;
 
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_iconFrameRects[0], 1, x, y);
     right = x + 0x78;
     DrawQuadAtCorners(&g_iconFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x2F);
     DrawQuadOffsetXY(&g_iconFrameRects[2], 1, right, y);
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_frameIconsUnlessOne[((u8 *) a)[0xB] != 1], 1, x + 0x1C, y + 0xC);
 }
 
@@ -884,7 +884,7 @@ void DrawWideFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     s32 x = (s32) b[0];
     s32 y = (s32) b[4];
 
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_wideFrameRects[0], 1, x, y);
     bottom = y + 0x38;
     DrawQuadAtCorners(&g_wideFrameRects[1], 1, x, y + 0x20, x + 0x170, bottom);
@@ -897,7 +897,7 @@ void DrawWideFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
  * @note Match: 100%
  *
  * Byte-shape twin of DrawSplitFrameForeground:
- * `a` is dead. Calls SetTevPresetB(1), then draws
+ * `a` is dead. Calls SetTexturedQuadState(1), then draws
  * `g_wideFrameForegroundRects[0]` via DrawQuadAtCorners with corners offset from the
  * truncated (round-toward-zero) x/y read from `b[0]`/`b[4]`
  * (x+0x12,y+0xc,x+0x157,y+0x44), then draws `g_wideFrameForegroundRects[1]` via
@@ -907,7 +907,7 @@ void DrawWideFrameForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth)
     s32 x = (s32) b[0];
     s32 y = (s32) b[4];
 
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadAtCorners(&g_wideFrameForegroundRects[0], 1, x + 0x12, y + 0xc, x + 0x157, y + 0x44);
     DrawQuadOffsetXY(&g_wideFrameForegroundRects[1], 1, x, y);
 }
@@ -931,7 +931,7 @@ void DrawSplitFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     x = (s32) b[0];
     y = (s32) b[4];
 
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_splitFrameRects[0], 1, x, y);
     shelf = y + 0x20;
     /* mid and bottom are first assigned inside the call, which is where retail
@@ -949,7 +949,7 @@ void DrawSplitFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
  * @note Match: 100%
  *
  * `a` is dead (retail's own body overwrites r3 before ever reading
- * it). Calls SetTevPresetB(1), then draws `g_splitFrameForegroundRects[0]` via
+ * it). Calls SetTexturedQuadState(1), then draws `g_splitFrameForegroundRects[0]` via
  * DrawQuadAtCorners with corners offset from the truncated
  * (round-toward-zero) x/y read from `b[0]`/`b[4]` (x+0x12,y+0xc,
  * x+0xd0,y+0x44), then draws `g_splitFrameForegroundRects[1]` via DrawQuadOffsetXY
@@ -959,7 +959,7 @@ void DrawSplitFrameForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
     s32 x = (s32) b[0];
     s32 y = (s32) b[4];
 
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadAtCorners(&g_splitFrameForegroundRects[0], 1, x + 0x12, y + 0xc, x + 0xd0, y + 0x44);
     DrawQuadOffsetXY(&g_splitFrameForegroundRects[1], 1, x, y);
 }
@@ -972,7 +972,7 @@ void DrawSplitFrameForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
  * A byte-identical copy of DrawWindowFrame; the other table entry. Its
  * locals match DrawWindowFrame's (rawdiff 54 -> 34, fuzzy 98.62% -> 98.17%).
  */
-void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
+void DrawWindowFrameBackground(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
     s32 y;
     s32 x;
     s32 y2;
@@ -987,7 +987,7 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
 
     x = (s32) pos[0];
     y = (s32) pos[4];
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadAtCorners(&g_windowFrameRects[0], 1, x + 0xA, y + 0x31, (s32) (((f32) (x + 0xA) + 440.0f) - 21.0f),
                       (s32) (((f32) (y + 0x31) + 128.0f) - 58.0f));
     x2 = x + 0x40;
@@ -1009,7 +1009,7 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
     DrawQuadAtCorners(&g_windowFrameRects[7], 1, x, y2, x3, lower);
     DrawQuadAtCorners(&g_windowFrameRects[8], 1, x, y, x2, y2);
     if ((s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) != 0) {
-        SetTevPresetA(1);
+        SetColoredTexturedQuadState(1);
         DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
     }
 }
@@ -1043,7 +1043,7 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
 
     x = (s32) pos[0];
     y = (s32) pos[4];
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadAtCorners(&g_windowFrameRects[0], 1, x + 0xA, y + 0x31, (s32) (((f32) (x + 0xA) + 440.0f) - 21.0f),
                       (s32) (((f32) (y + 0x31) + 128.0f) - 58.0f));
     x2 = x + 0x40;
@@ -1065,7 +1065,7 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
     DrawQuadAtCorners(&g_windowFrameRects[7], 1, x, y2, x3, lower);
     DrawQuadAtCorners(&g_windowFrameRects[8], 1, x, y, x2, y2);
     if ((s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) != 0) {
-        SetTevPresetA(1);
+        SetColoredTexturedQuadState(1);
         DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
     }
 }
@@ -1075,7 +1075,7 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
  * @note Size: 0x7C
  * @note Match: 100%
  *
- * Calls SetTevPresetB(1), then draws `g_offsetQuadRect` via
+ * Calls SetTexturedQuadState(1), then draws `g_offsetQuadRect` via
  * DrawQuadOffsetXY(&g_offsetQuadRect, 1, (s32)(b[0]+a->0x8a8),
  * (s32)(b[4]+a->0x8b8)) - a version of DrawStackedPanelForeground that also adds a scroll/camera-style offset (`a`'s own
  * +0x8a8/+0x8b8 floats) to the base position (`b`) before truncating -
@@ -1087,7 +1087,7 @@ void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
     s32 dx = (s32) (b[0] + aB->pairs[4][0].current);
     s32 dy = (s32) (b[4] + aB->pairs[4][1].current);
 
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_offsetQuadRect, 1, dx, dy);
 }
 
@@ -1106,7 +1106,7 @@ void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f
     dx = (s32) (arg1[0] + ((ThrowResultScreen *) arg0)->pairs[3][0].current);
     dy = (s32) (arg1[4] + ((ThrowResultScreen *) arg0)->pairs[3][1].current);
     if ((s32) (255.0f * ((ThrowResultScreen *) arg0)->fades[1].current) != 0) {
-        SetTevPresetA(1);
+        SetColoredTexturedQuadState(1);
         DrawColoredQuadOffset(&g_offsetQuadRect, 1,
             (u8) (s32) (255.0f * ((ThrowResultScreen *) arg0)->fades[1].current) | 0xFFFFFF00,
             dx, dy);
@@ -1171,7 +1171,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    SetTevPresetA(1);
+    SetColoredTexturedQuadState(1);
     DrawColoredQuad(&g_throwMarkerBoardRect, 1, ((u32) (s32) (255.0f * (0.5f * ctx->fades[0].current)) & 0xFF) | 0x6400);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
@@ -1259,7 +1259,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
                 BindTexture(slot6->boundIndex);
                 x = (s32) ctx->pairs[3][0].current + i * 0x43;
                 y = (s32) ctx->pairs[3][1].current;
-                SetTevPresetB(1);
+                SetTexturedQuadState(1);
                 DrawQuadAtCorners(&g_throwMarkerIcons[code - 1], 1,
                     x + 0x17, y + 0x10, x + 0x47, y + 0x40);
             }
@@ -1298,7 +1298,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
                     texSlot = &g_levelData->textures[code2 + 0xC];
                     EnableBlendingA();
                     BindTexture(texSlot->boundIndex);
-                    SetTevPresetB(1);
+                    SetTexturedQuadState(1);
                     DrawQuadAtCorners(&g_throwResultCornerRectA, 1, x - 0x31, y + 9, x + 7, y + 0x41);
                 }
             }
@@ -1363,7 +1363,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     FlushChannelState();
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
 
     {
         f32 fc;
@@ -1518,9 +1518,9 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
         } else if (mask & PAD_BUTTON_A) {
             PlayUISound(0x178);
             if (board->field00B != 0) {
-                ResetThrowResultLayoutPhase2(board);
+                OpenThrowResultFrogList(board);
             } else {
-                ResetThrowResultLayoutPhase1(board);
+                OpenThrowResultItemList(board);
             }
         } else {
             if (mask & PAD_BUTTON_UP) {

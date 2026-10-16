@@ -95,7 +95,7 @@ void DrawTimingCountdown(void) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0U);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0U);
         quadCount = 5 - state->remaining;
-        SetTevPresetB(1);
+        SetTexturedQuadState(1);
 
         DrawQuadAtPoints(&g_timingCountdownRects[0], 1, 0x248, 0xC8, 0x248, 0x150, 0x208, 0xC8, 0x208, 0x150);
         if (quadCount > 1) {

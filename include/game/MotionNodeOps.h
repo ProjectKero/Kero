@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/MotionNodeState.h"
-#include "game/InvokeOptionalFieldCallback.h"
+#include "game/UpdateCallbackMotion.h"
 #include "game/Motion.h"
 #include "game/UpdateFollowMotion.h"
 #include <dolphin/mtx.h>
@@ -49,7 +49,7 @@ void StepTextureKeyframeMotion(Actor *node, MotionNodeState *state, f32 dt);
  * `duration` seconds after the previous ones. */
 void AppendColorKeyframe(Actor *node, u32 color, f32 duration);
 
-void ResetActorSubStateAt0x10(Actor *ctx);
+void ResetColorKeyframes(Actor *ctx);
 void SetActorModelFlags(Actor *ctx, s32 flag);
 void StepKeyframeTimerMotion(Actor *node, MotionNodeState *state, f32 dt);
 

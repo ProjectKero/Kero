@@ -6,7 +6,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "doom/z_zone.h"
-#include "game/AppendTableEntry8.h"
+#include "game/AppendShapeTableEntry.h"
 #include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
@@ -114,7 +114,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
 
         shape = (ShapeRecord *) (((u32) shapeBlob + (count + 1) * 4 + 0xF) & ~0xF);
         for (i = 0; i < count; i++) {
-            AppendTableEntry8(shapeTable, shape);
+            AppendShapeTableEntry(shapeTable, shape);
 
             if (shape->flags & SHAPE_RECORD_DISABLED) {
                 shape->faceMesh.next = NULL;

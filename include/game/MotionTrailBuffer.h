@@ -116,7 +116,7 @@
  *    requires the f32 array to be equally short, but nothing confirms it
  *    is longer either).
  *  - ptrCount (+0xE6): u16 counter for the `actorEntries`/`floatEntries`
- *    pair below (see game/SetActorExtraDataVec3Field0x54.c's
+ *    pair below (see game/SetFrogLauncherAimPoint.c's
  *    `AppendMotionTrailActor`, TRUE 100% matched - treated as ground truth for this
  *    pair's shape). No bounds check against the structural 9-entry
  *    capacity confirmed at either writer (`AppendMotionTrailActor`) or reader
@@ -135,7 +135,7 @@
  *    exactly at the struct's own end on both sides with zero slack.
  *  - floatEntries (+0x10C, 9 entries): f32, parallel to `actorEntries`,
  *    same `ptrCount` index - occupies the struct's exact tail (see
- *    game/SetActorExtraDataVec3Field0x54.c's own doc comment for the
+ *    game/SetFrogLauncherAimPoint.c's own doc comment for the
  *    original capacity-9 derivation).
  *
  * `AppendMotionFrame`'s real 4th-arg call-site type mismatch

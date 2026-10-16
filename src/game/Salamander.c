@@ -117,7 +117,7 @@ Actor *SpawnSalamanderController(Actor *parent) {
  * 0x8002EAF8), which calls this at 0x8002EB2C. Which slot means
  * "position" vs "scale"/"rotation" is unconfirmed.
  */
-void SetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
+void SetSalamanderPoint(Actor *ctx, void *values, s32 mode) {
     SalamanderExtraData *dst = ctx->extraData;
     f32 *src = (f32 *) values;
 

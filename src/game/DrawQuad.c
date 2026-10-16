@@ -341,10 +341,10 @@ void SetTexturedBlendState(void) {
  * @note Size: 0xA8
  * @note Match: 100%
  *
- * Same shape as SetTevPresetA above, but only 2 Tev stages and
+ * Same shape as SetColoredTexturedQuadState above, but only 2 Tev stages and
  * channel params (0, 0) instead of (1, 1).
  */
-void SetTevPresetB(s32 flush) {
+void SetTexturedQuadState(s32 flush) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
@@ -366,7 +366,7 @@ void SetTevPresetB(s32 flush) {
  * THPGXYuv2RgbSetup (thp/THPDraw.c) - a 3-stage Tev
  * config plus channel 0/2 params, only flushing if `flush` is nonzero.
  */
-void SetTevPresetA(s32 flush) {
+void SetColoredTexturedQuadState(s32 flush) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);

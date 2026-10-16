@@ -5,7 +5,7 @@
 #include "doom/z_zone.h"
 #include "game/Actor.h"
 #include "game/ActorStateContext.h"
-#include "game/AppendTableEntry8.h"
+#include "game/AppendShapeTableEntry.h"
 #include "game/ProjectileSweep.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/PickedActors.h"
@@ -642,7 +642,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  *    the FanIndexEntry/QuadIndexEntry writers below) but their role
  *    is almost certainly display-list connectivity for the ring fan,
  *  - flushes the whole record from cache (DCFlushRange) and appends it
- *    to `g_scene->shapeTable` via game/AppendTableEntry8.c,
+ *    to `g_scene->shapeTable` via game/AppendShapeTableEntry.c,
  *    returning ITS return value (the new shape's own index)
  *    as this function's own result - this is the value
  *    InitActorCollisionShapeAndLevelExitCallback caches into
@@ -782,7 +782,7 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     }
 
     DCFlushRange(raw, 0x45C);
-    return AppendTableEntry8(g_scene->shapeTable, raw);
+    return AppendShapeTableEntry(g_scene->shapeTable, raw);
 }
 
 /**

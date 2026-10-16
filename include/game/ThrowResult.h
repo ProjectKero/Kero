@@ -27,7 +27,7 @@ void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
 
 void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth);
 
-void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth);
+void DrawWindowFrameBackground(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth);
 
 void DrawSplitFrameForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
 
@@ -55,9 +55,9 @@ void TickChannelApproachValues(struct ThrowResultScreen *board, f32 dt);
 
 void StartThrowResultScreen(struct ThrowResultScreen *board);
 
-void ResetThrowResultLayoutPhase2(struct ThrowResultScreen *board);
+void OpenThrowResultFrogList(struct ThrowResultScreen *board);
 
-void ResetThrowResultLayoutPhase1(struct ThrowResultScreen *board);
+void OpenThrowResultItemList(struct ThrowResultScreen *board);
 
 /* `screen` is not read; every caller passes its level's throw result screen. */
 void CopyPlayerCustomization(struct ThrowResultScreen *screen);

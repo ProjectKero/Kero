@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *SpawnActorCopy(Actor *source, s32 b, s32 c);
+Actor *SpawnMammothEvent(Actor *source, s32 b, s32 c);
 
 #endif

@@ -466,7 +466,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
             }
 
             if (state->widget != NULL) {
-                ToggleRecordFlagAndTeardown(state->widget);
+                CloseWidgetRecord(state->widget);
                 state->widget = NULL;
             }
 

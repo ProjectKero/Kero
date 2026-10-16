@@ -158,7 +158,7 @@
 #include "game/GameStates_3.h"
 #include "game/FastSqrt.h"
 #include "game/SpawnGlowRingNode.h"
-#include "game/SetIndirectWord.h"
+#include "game/SetRumbleEnabled.h"
 #include "game/ConfigState.h"
 #include "game/ClearTimingCountdown.h"
 #include "game/DvdReadMode.h"
@@ -467,7 +467,7 @@ void FinishChampionLevelLoad(LevelData *level) {
         level->playerStates[0].score = 0;
     }
     level->flags |= 0x400000;
-    SetIndirectWord(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
+    SetRumbleEnabled(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
 }
 
 /**
@@ -3283,7 +3283,7 @@ Actor *SpawnAttachedGimmickModels(GimmickPartOwner *owner, s32 kind) {
  * callback. `level->windSpeed` becomes 0 when the level flags say so (bit 0 of
  * the transition flags, or `playMode` being 1), otherwise a random 0 to 2.5.
  */
-void TurnSlot7ToRandomHeading(LevelData *level) {
+void RandomizeWind(LevelData *level) {
     AlignedMtx44 turn;
     Actor *slot;
 
@@ -4311,7 +4311,7 @@ Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
  *
  * Sets the active player's field7E (LevelData +0x92) to 1.
  */
-void SetActivePlayerField7E(void) {
+void GrantActivePlayerThrowBoost(void) {
     PlayerState *rec = &g_levelData->playerStates[g_levelData->activePlayer];
     rec->field7E = 1;
 }

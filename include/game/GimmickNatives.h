@@ -238,7 +238,7 @@ void OpSetMeteorCraterLaunch(KeroFiber *dest, void *stackRaw);
 void OpInitMeteorCrater(KeroFiber *record, void *stack);
 void OpAppendPairedTimedEvent1(KeroFiber *record, void *stack);
 void OpAddBlackHoleIdleFramePair(KeroFiber *record, void *stack);
-void ForwardVoidCallToResetTimedEventLog(KeroFiber *record, void *stack);
+void OpResetTimedEventLog(KeroFiber *record, void *stack);
 void OpSetBlackHoleLaunchSpeed(KeroFiber *record, void *stack);
 void OpInitBlackHolePair(KeroFiber *record, void *stack);
 void OpReleaseUfoPlayer(KeroFiber *owner, void *stack);

@@ -133,7 +133,7 @@ typedef Vec CourseZoneRecord;
  *    byte aligned) followed immediately by `count` variable-length shape
  *    records (per-record real size = offsetTable[i+1]-offsetTable[i]);
  *    each record is appended into scene->shapeTable via the
- *    AppendTableEntry8, then either zeroed at its own
+ *    AppendShapeTableEntry, then either zeroed at its own
  *    +0x2A/+0x2C or (if a texBindingCache-derived bias is positive) has that
  *    bias added into each of its own variable-count +0x20 sub-array
  *    entries' +0xE u16 field - result cached at scene->field0x68.

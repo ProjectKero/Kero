@@ -37,7 +37,7 @@
 #include "game/DrawColoredQuadAtCorners.h"
 #include "game/SaveSlotState.h"
 #include "game/AssetTables.h"
-#include "game/StoreFontAtlasFieldGlobal.h"
+#include "game/GetFontTextureBinding.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/PsVec.h"
@@ -258,7 +258,7 @@ void InitShopState(void) {
     }
 
     {
-        DrawItemListDesc *fontGlobal = StoreFontAtlasFieldGlobal();
+        DrawItemListDesc *fontGlobal = GetFontTextureBinding();
 
         /* Both text lists copy the font binding's 0x20-byte header and
          * point at the item that follows it. */
@@ -394,7 +394,7 @@ void DrawShopGridBadges(ShopState *ctx) {
         EnableBlendingB();
         BindTexture(shape->firstPrimitive.textureId);
     }
-    SetTevPresetB(1);
+    SetTexturedQuadState(1);
 
     tab = ctx->cursorTab;
     DrawQuadOffsetXY(&g_shopRects[tab + 0x23], 1,
@@ -463,7 +463,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
   EnableBlendingB();
   BindTexture(shape->firstPrimitive.textureId);
   rectIndex = 0;
-  SetTevPresetB(1);
+  SetTexturedQuadState(1);
   for (row = 0; row < 10; row++)
   {
     for (col = 0; col < 6; col++)
@@ -480,7 +480,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
   shape = GetRenderSlotIcon(g_actorTable[5]);
   EnableBlendingB();
   BindTexture(shape->firstPrimitive.textureId);
-  SetTevPresetB(1);
+  SetTexturedQuadState(1);
   DrawQuadOffsetXY(&g_shopGlowPanelRects[0], 1, 0x12, 0x2B);
   DrawQuadAtCorners(&g_shopGlowPanelRects[1], 1, 0x32, 0x2B, 0xD2, 0x63);
   DrawQuadOffsetXY(&g_shopGlowPanelRects[2], 1, 0xD2, 0x2B);
@@ -503,7 +503,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
   DrawQuadOffsetXY(&g_shopGlowPanelRects[11], 1, 0x15E, 0x2B);
   DrawQuadOffsetXY(&g_shopGlowPanelRects[12], one, 0x7A, 0x94);
   DrawQuadOffsetXY(&g_shopGlowPanelRects[13], 1, 0x11, 0x97);
-  SetTevPresetA(one);
+  SetColoredTexturedQuadState(one);
   DrawColoredQuadOffset(&g_shopGlowPanelRects[14], one, ShopGlowColor(ctx->glowAlpha[zero]), 0x2F, 0x96);
   DrawColoredQuadOffset(&g_shopGlowPanelRects[15], one, ShopGlowColor(ctx->glowAlpha[one]), 0x2F, 0x96);
   DrawColoredQuadOffset(&g_shopGlowPanelRects[16], one, ShopGlowColor(ctx->glowAlpha[2]), 0x2F, 0x96);
@@ -511,7 +511,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
   shape = GetRenderSlotIcon(g_actorTable[4]);
   EnableBlendingB();
   BindTexture(shape->firstPrimitive.textureId);
-  SetTevPresetB(one);
+  SetTexturedQuadState(one);
   DrawQuadOffsetXY(&g_shopRects[1], one, 0x14, 0x2D);
   DrawQuadOffsetXY(&g_shopRects[3], one, 0x14, 0x5D);
   DrawQuadOffsetXY(&g_shopRects[0x16], 1, 0x12, 0x162);
@@ -524,7 +524,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
   DrawQuadOffsetXY(&g_shopRects[7], one, 0x12, 0x10F);
   DrawQuadAtCorners(&g_shopRects[8], one, 0x52, 0x10F, 0x152, 0x157);
   DrawQuadOffsetXY(&g_shopRects[9], one, 0x152, 0x10F);
-  SetTevPresetA(one);
+  SetColoredTexturedQuadState(one);
   DrawColoredQuadOffset(&g_shopRects[0x10], one, ShopGlowColor(ctx->glowAlpha[zero]), 0x2F, 0x96);
   DrawColoredQuadOffset(&g_shopRects[0x11], 1, ShopGlowColor(ctx->glowAlpha[one]), 0x2F, 0x96);
   DrawColoredQuadOffset(&g_shopRects[0x12], 1, ShopGlowColor((glowAlphas = ctx->glowAlpha)[2]), 0x2F, 0x96);
@@ -538,7 +538,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
   DrawColoredQuadOffset(&g_shopRects[0x15], one, ShopGlowColor((fadeAlphas = ctx->fadeAlpha)[4]), 0x14, 0x5D);
   DrawColoredQuadOffset(&g_shopRects[2], 1, ShopGlowColor(fadeAlphas[5]), 0x14, 0x2D);
   DrawColoredQuadOffset(&g_shopRects[4], one, ShopGlowColor(fadeAlphas[6]), 0x14, 0x5D);
-  SetTevPresetB(one);
+  SetTexturedQuadState(one);
   amount = ctx->money;
   if (amount > 1000000)
   {
@@ -1202,7 +1202,7 @@ void UpdateShopState(s32 arg) {
         BindTexture(shape->firstPrimitive.textureId);
 
         SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
-        SetTevPresetB(1);
+        SetTexturedQuadState(1);
 
         angleScale = (ctx->mode < 5) ? 9999.0f : 1.0f;
         SinCosPoly(&sinRaw, &cosRaw, ctx->spin);

@@ -1219,7 +1219,7 @@ void ExitSaveScreenState(void) {
 
 #pragma inline_depth(5)
 
-/* Real .data object, size 0x80 (32 pointers) - see GetGlobalStateField's
+/* Real .data object, size 0x80 (32 pointers) - see GetWorldHubPlayer's
  * own extern comment for the real definition (game/sweep_data/sweep_data_80167448.c's
  * `void *g_moviePaths[32] = {...}`), the movie file names. Index 22 is
  * the save screen's movie. */

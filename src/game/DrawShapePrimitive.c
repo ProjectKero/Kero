@@ -380,5 +380,5 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
  * bit 3 is set, instead of the sibling DrawShapePrimitiveWithVertices handler used
  * otherwise.
  */
-void DrawAltShapePrimitive(Actor *node, void *item, void *vertices) {
+void SkipAltShapePrimitive(Actor *node, void *item, void *vertices) {
 }

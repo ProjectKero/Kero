@@ -38,7 +38,7 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *ex
  * the +0x28 linked-actor pointer, clears +0x20, resets the +0x24 timer
  * to 0.0f, ORs bit 0x2 into the +0x22 flags halfword,
  * caches ctx's own current scale into +0x30/+0x34/+0x38, clears +0x3E,
- * installs SetActorExtraDataByteAsTevColor0 as ctx's own callback
+ * installs ApplyBombGlowColor as ctx's own callback
  * (+0x78), and ORs flag bit 0x20 into ctx's own flags word.
  *
  * Only confirmed caller: KeroNatives_8002C040 (forwards
@@ -60,7 +60,7 @@ void InitBomb(s32 a, f32 b) {
     extra->baseScale = ctx->scale;
     extra->unk3E = 0;
 
-    ctx->callback = SetActorExtraDataByteAsTevColor0;
+    ctx->callback = ApplyBombGlowColor;
     ctx->flags |= 0x20;
 }
 
@@ -294,7 +294,7 @@ static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *ex
  * see include/game/RenderPipelineState.h) from the actor's own
  * extra-data +0x21 byte. Always returns 1.
  */
-BOOL SetActorExtraDataByteAsTevColor0(Actor *actor, void *item) {
+BOOL ApplyBombGlowColor(Actor *actor, void *item) {
     BombExtraData *extra = ((Actor *) actor)->extraData;
     SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, extra->tevColor);
     return 1;

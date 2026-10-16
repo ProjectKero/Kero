@@ -70,7 +70,7 @@ static inline s32 TickPresetEmitter(ParticleTask *task, f32 dt, void (*preset)(v
  * words below) and a random heading scaled by 2.0f: +0x28 is
  * twice the cosine and +0x30 twice the sine of a random angle, +0x2C zero.
  */
-void InitRandomHeadingPresetB(void **owner, TaskParticle *record) {
+void InitSmushySmokePreset(void **owner, TaskParticle *record) {
     f32 cosine;
     f32 sine;
 
@@ -103,7 +103,7 @@ void InitRandomHeadingPresetB(void **owner, TaskParticle *record) {
  * Preset-init: id=0xd (+0xa, u16), +0x34=0x1e (s32), +0x48=5.0f,
  * +0x3c=2.0f, +0x40=-0.5571429f.
  */
-void ConfigureRandomHeadingEffectB(void *arg0) {
+void ConfigureSmushySmokeEffect(void *arg0) {
     ParticleTask *base = arg0;
 
     base->vertexArray = 0xd;
@@ -118,10 +118,10 @@ void ConfigureRandomHeadingEffectB(void *arg0) {
  * @note Size: 0x2B4
  * @note Match: 100%
  *
- * The tick of the effect task whose particles InitRandomHeadingPresetB sets up.
+ * The tick of the effect task whose particles InitSmushySmokePreset sets up.
  */
-s32 TickRandomHeadingPresetB(void *task, f32 dt) {
-    return TickPresetEmitter(task, dt, InitRandomHeadingPresetB);
+s32 TickSmushySmokePreset(void *task, f32 dt) {
+    return TickPresetEmitter(task, dt, InitSmushySmokePreset);
 }
 
 /**
@@ -545,7 +545,7 @@ s32 TickPlayerChasePreset(void *task, f32 dt) {
  * SetDirtClodDustColor with scale 1). A second copy of InitScatterPreset, which retail
  * has for another effect's preset table.
  */
-void InitScatterPresetCopy(void **owner, TaskParticle *record) {
+void InitDirtClodDustPreset(void **owner, TaskParticle *record) {
     f32 cosine;
     f32 sine;
     f32 scatter;
@@ -581,7 +581,7 @@ void InitScatterPresetCopy(void **owner, TaskParticle *record) {
  * Byte-identical duplicate of ConfigureScatterEffect128 - see
  * its own comment for the full field-shape writeup.
  */
-void ConfigureScatterEffect128Copy(void *a) {
+void ConfigureDirtClodDustEffect(void *a) {
     ParticleTask *base = a;
     f32 t2, t1, t0;
 
@@ -604,7 +604,7 @@ void ConfigureScatterEffect128Copy(void *a) {
  * Byte-identical duplicate of ConfigureScatterEffect32 - see
  * its own comment for the full field-shape writeup.
  */
-void ConfigureScatterEffect32Copy(void *a) {
+void ConfigureTexturedDirtClodDustEffect(void *a) {
     ParticleTask *base = a;
     f32 t2, t1, t0;
 
@@ -624,10 +624,10 @@ void ConfigureScatterEffect32Copy(void *a) {
  * @note Size: 0x2F8
  * @note Match: 100%
  *
- * The tick of the effect task whose particles InitScatterPresetCopy sets up.
+ * The tick of the effect task whose particles InitDirtClodDustPreset sets up.
  */
-s32 TickScatterPresetCopy(void *task, f32 dt) {
-    return TickPresetEmitter(task, dt, InitScatterPresetCopy);
+s32 TickDirtClodDustPreset(void *task, f32 dt) {
+    return TickPresetEmitter(task, dt, InitDirtClodDustPreset);
 }
 
 /**

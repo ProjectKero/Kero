@@ -4,7 +4,7 @@
 #include "game/MammothEventExtraData.h"
 #include "game/ActorTreeOps.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/SpawnActorCopy.h"
+#include "game/SpawnMammothEvent.h"
 
 /**
  * @note Address: 0x8004E184
@@ -17,7 +17,7 @@
  * flag bit 0x08000000. The copy's extra data (code 0xA) remembers `source`
  * and the two values `b` and `c`. Returns the copy.
  */
-Actor *SpawnActorCopy(Actor *source, s32 b, s32 c) {
+Actor *SpawnMammothEvent(Actor *source, s32 b, s32 c) {
     Actor *copy = AllocActor(ACTOR_TYPE_CODED, (u32) source, -1);
     MammothEventExtraData *extra;
 

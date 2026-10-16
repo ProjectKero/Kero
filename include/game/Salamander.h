@@ -15,7 +15,7 @@ void AppendWaterSplashFrame(s32 splash, s32 frame, s32 duration, s32 color);
 Actor *InitWaterSplash(Actor *node);
 void TickSalamander(Scene *scene, Actor *actor);
 void AddSalamanderBonusBubble(s32 a, s32 b);
-void SetSlotVec3Field(Actor *ctx, void *values, s32 mode);
+void SetSalamanderPoint(Actor *ctx, void *values, s32 mode);
 Actor *SpawnSalamanderController(Actor *parent);
 
 #endif

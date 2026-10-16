@@ -24,7 +24,7 @@
 #include "game/InvokeMarkerCallbackE.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ResolvedCourseHandle.h"
-#include "game/AllocActorWithBytes.h"
+#include "game/AllocMotionActor.h"
 #include "game/RotatePoint.h"
 #include "game/DinoBirdExtraData.h"
 #include "game/KeroVM.h"

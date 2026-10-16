@@ -15,7 +15,7 @@ typedef struct BombExtraData {
     AnimBlendState anim;
     struct Actor *target;   /* 0x1C: the player it has hold of */
     u8 state;               /* 0x20: see TickBomb */
-    u8 tevColor;            /* 0x21: how much the actor's TEV color 0 is lit (SetActorExtraDataByteAsTevColor0) */
+    u8 tevColor;            /* 0x21: how much the actor's TEV color 0 is lit (ApplyBombGlowColor) */
     u16 flags;              /* 0x22: bit 1 holding, bit 2 can take hold, 8, 0x10 and 0x20 the swell's events have run */
     f32 timer;              /* 0x24: seconds in the current state */
     struct Actor *linked;   /* 0x28: another actor that is shown and hidden with it, or NULL */
