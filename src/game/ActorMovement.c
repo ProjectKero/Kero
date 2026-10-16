@@ -2608,7 +2608,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 98.46% (fuzzy) 77 (objcmp) 77 (rawdiff)
+ * @note Match: 98.61% (fuzzy) 59 (objcmp) 59 (rawdiff)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/
@@ -3029,7 +3029,7 @@ steered:
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 98.86% (fuzzy) 22 (objcmp) 22 (rawdiff)
+ * @note Match: 100%
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -3060,7 +3060,7 @@ steered:
  *
  */
 void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    s32 noRotate;
+    s32 stepped;
     u8 *self = (u8 *) arg0;
 
     if (arg1->flags & 0x80000000U) {
@@ -3099,7 +3099,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
     }
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
-    noRotate = StepRootMotionOnGround(arg0, arg1, farg0) == 0;
+    stepped = StepRootMotionOnGround(arg0, arg1, farg0);
 
     {
         Vec delta;
@@ -3130,7 +3130,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
         case 1:
             if (arg1->animTime >= g_frogKindMovementParams[arg1->modelKind].unk0E) {
                 arg1->unk46 = stage + 1;
-                arg1->unk47 = ((MTRandomSmall() & 7) + arg1->unk47 + 4);
+                arg1->unk47 += (MTRandomSmall() & 7) + 4;
             }
             break;
         }
@@ -3159,7 +3159,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
         SpawnSpark(&mid.x);
     }
 
-    if (noRotate) {
+    if (stepped == 0) {
         TiltTowardUpright(arg0);
     }
 
