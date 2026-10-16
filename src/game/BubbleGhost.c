@@ -197,7 +197,7 @@ void SetBubbleGhostLaunch(void *a, s32 c, s32 d, f32 x, f32 y) {
 /**
  * @note Address: 0x80060908
  * @note Size: 0x25C
- * @note Match: 99.80% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Tick of a gadget paired with a partner (see InitBubbleGhost). Its timer
  * (extra data +0x20) counts up, and by its state byte (+0x26) it moves on
@@ -209,9 +209,6 @@ void SetBubbleGhostLaunch(void *a, s32 c, s32 d, f32 x, f32 y) {
  * the level allows it, flags 0x820 clear, with a kind-6 carriable), both
  * effects are configured and faded in, state 8 is entered and 1 returned.
  * Returns 0 otherwise.
- *
- * NonMatching: register numbering only (f1/f3 in the range test, as in
- * HitSwitch).
  */
 s32 TickBubbleGhostPairState(Scene *scene, Actor *actor, BubbleGhostExtraData *extra) {
     Actor *player;
@@ -424,7 +421,7 @@ s32 OnBubbleGhostPartnerEffectFaded(MotionFade *fade) {
 /**
  * @note Address: 0x8005FCD8
  * @note Size: 0x6D0
- * @note Match: 98.65% (fuzzy) 89 (objcmp) 89 (rawdiff)
+ * @note Match: 98.72% (fuzzy) 85 (objcmp) 85 (rawdiff)
  *
  * Tick of a Bubble Ghost (actor code 0x20, Bottle Cap #32), one of a pair (InitBubbleGhost): it turns to
  * face the camera on the ground plane, then runs its state (extra data +0x26).

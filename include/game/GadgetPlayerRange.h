@@ -23,9 +23,13 @@ static inline BOOL IsPlayerInGadgetRange(Actor *player, Actor *actor) {
             return FALSE;
         }
         if (playerExtra->kind == 6) {
-            dx = player->pos.x - actor->pos.x;
-            dz = player->pos.z - actor->pos.z;
-            if (dz * dz + dx * dx <= 4.0f) {
+            dx = player->pos.x;
+            dz = player->pos.z;
+            dx -= actor->pos.x;
+            dz -= actor->pos.z;
+            dx *= dx;
+            dx += dz * dz;
+            if (dx <= 4.0f) {
                 return TRUE;
             }
         }
