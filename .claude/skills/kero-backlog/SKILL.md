@@ -63,6 +63,19 @@ build/GKREB2/src/<unit>.o <Func> --full`.
   effect or worse: opt_common_subs, opt_propagation, opt_lifetimes and
   opt_dead_assignments off for the function; a matrix-filling inline helper;
   comparing against `m` instead of the copy.
+- **Loop setup laid out after the function's last block (five functions in
+  game/DinoBird: UpdateSceneViewPathFollow, TickDinoBird,
+  UpdateDinoBirdState, UpdateDinoBirdRideState, UpdateDinoBirdCatchState;
+  each 12 bytes short of retail).** The knot-search loop
+  `if (seg >= 0) { while (t > knots[seg(+1)]) { ...wrap... } }` gets its
+  loop-invariant setup (`count * 4 + 0xB8`, the wrap's zero) in a block
+  after the epilogue: retail branches `bge` to it, `b` past the loop
+  otherwise, and the block jumps back into the loop. Ours puts the setup
+  inline before the loop (`blt` past it). Unchanged by `for(;;)`, `do {}
+  while` under an `if`, an empty-then `if (seg < 0) {} else`, `while
+  (TRUE)` with a break, a goto loop, a cached `times` pointer, `++i` in the
+  test, reordered wrap statements, or `count`/`i` types (sizes stay 772 of
+  784). One source fix should close all five.
 - **Saved but never used f31 (UpdateModelActor in game/ActorTrails,
   UpdateSceneViewProjection in game/SceneCamera).** A scan of every retail
   object finds only these two functions that save f31 and never read it.
