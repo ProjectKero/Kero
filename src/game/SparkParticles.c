@@ -430,7 +430,7 @@ s32 TickSparkleFlash(void *a, f32 b) {
 /**
  * @note Address: 0x8004FC60
  * @note Size: 0x218
- * @note Match: 99.01% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Draws a ring as a two-pass (both faces) triangle strip of 17 segments:
  * `a` picks the texture rectangle row of g_ringUvRows, `color` is the RGB
@@ -438,9 +438,6 @@ s32 TickSparkleFlash(void *a, f32 b) {
  * (at heights `height` and 0) and `fade` (0 to 1) sets the alpha byte to fade
  * out. Each vertex is a position, a color and a texture coordinate pair;
  * the texture coordinate steps along the row's width.
- *
- * NonMatching: scheduling of the loop's hoisted values - retail loads the
- * colour bytes before 0.0f, ours 0.0f first.
  */
 void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade) {
     s16 *row = g_ringUvRows[a];
@@ -469,9 +466,12 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 0x22);
         for (segment = 0; segment <= 0x10; segment++) {
             SinCosPoly(&sine, &cosine, angle);
-            angle += 0.3926991f;
-            GXPosition3f32(outer * sine, height, outer * cosine);
+                        GXPosition3f32(outer * sine, height, outer * cosine);
             GXColor4u8(rgba[0], rgba[1], rgba[2], rgba[3]);
+            /* Artificial register-allocator perturbation: the angle step sits between the
+             * first vertex and its texcoord. sine and cosine are already taken, so the
+             * order is value-equivalent. */
+            angle += 0.3926991f;
             GXTexCoord2s16(u, row[1]);
             GXPosition3f32(inner * sine, 0.0f, inner * cosine);
             GXColor4u8(rgba[0], rgba[1], rgba[2], rgba[3]);
