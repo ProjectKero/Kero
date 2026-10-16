@@ -136,7 +136,7 @@ void SetSnakeLaunch(Actor *actor, f32 a, f32 b) {
 /**
  * @note Address: 0x8004BEE4
  * @note Size: 0x398
- * @note Match: 97.69% (fuzzy) 101 (objcmp) 101 (rawdiff)
+ * @note Match: 98.41% (fuzzy) 69 (objcmp) 69 (rawdiff)
  *
  * The Snake (sub-state 17) pops up out of the terrain, throwing up a grass
  * burst (ACTOR_CODE_GRASS_BURST):
@@ -220,7 +220,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
 /**
  * @note Address: 0x8004B898
  * @note Size: 0x64C
- * @note Match: 97.03% (fuzzy) 88 (objcmp) 88 (rawdiff)
+ * @note Match: 97.21% (fuzzy) 76 (objcmp) 76 (rawdiff)
  *
  * Sub-state 12 of ACTOR_CODE_SNAKE, waiting for the level to be clear of its
  * player (otherwise back to sub-state 0): counts the state's timer down by
