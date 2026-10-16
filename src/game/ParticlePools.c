@@ -221,7 +221,7 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003D7C4
  * @note Size: 0x488
- * @note Match: 99.23% (fuzzy) 3 (objcmp) 3 (rawdiff)
+ * @note Match: 99.31% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Builds the noise pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (StepNoisePool is the callback), links it to
@@ -1037,7 +1037,7 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003B7EC
  * @note Size: 0x49C
- * @note Match: 99.25% (fuzzy) 3 (objcmp) 3 (rawdiff)
+ * @note Match: 99.32% (fuzzy) 0 (objcmp) 2 (rawdiff)
  *
  * Builds the wave pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (StepWavePool is the callback), links it to

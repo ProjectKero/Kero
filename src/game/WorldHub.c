@@ -850,6 +850,32 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
 
 #pragma inline_depth(5)
 
+/* The posed hub model's idle cycle: it waits out its threshold, plays a
+ * random pose 6-9, and once that ends waits a new random 10-20 seconds. */
+static inline void StepPosedModelIdle(WorldHubState *state, f32 dt) {
+    RenderSlotExtraData *pose = state->posed.actor->extraData;
+
+    switch (state->posed.phase) {
+    case 0:
+        state->posed.timer += dt;
+        if (state->posed.timer >= state->posed.threshold) {
+            state->posed.phase = 2;
+            SetActorPose(state->posed.actor, (MTRandomSmall() & 3) + 6);
+        }
+        break;
+    case 1:
+        break;
+    case 2:
+        if (pose->pose == 0 && pose->pendingAnim == -1) {
+            state->posed.timer = 0.0f;
+            state->posed.threshold = (1e+01f * MTRandomFloat()) + 1e+01f;
+            state->posed.phase = 0;
+            pose->pendingAnim = 0;
+        }
+        break;
+    }
+}
+
 /**
  * @note Address: 0x800464E8
  * @note Size: 0x30C
@@ -866,13 +892,11 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
  * seconds. A starts the event of the model the player points at, and
  * ends both characters' idle poses.
  *
- * NonMatching: register numbering only (the posed timer's pose record).
  * @note Match: 99.90% (fuzzy) 4 (objcmp) 4 (rawdiff)
  */
 s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
     SceneView *view;
-    RenderSlotExtraData *pose;
 
     if (state->phaseStep == 0) {
         state->posed.timer = 0.0f;
@@ -904,26 +928,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
 
     UpdateCourseSelectPickerHighlight(state, &state->player, view, pad, dt);
 
-    pose = state->posed.actor->extraData;
-    switch (state->posed.phase) {
-    case 0:
-        state->posed.timer += dt;
-        if (state->posed.timer >= state->posed.threshold) {
-            state->posed.phase = 2;
-            SetActorPose(state->posed.actor, (MTRandomSmall() & 3) + 6);
-        }
-        break;
-    case 1:
-        break;
-    case 2:
-        if (pose->pose == 0 && pose->pendingAnim == -1) {
-            state->posed.timer = 0.0f;
-            state->posed.threshold = (1e+01f * MTRandomFloat()) + 1e+01f;
-            state->posed.phase = 0;
-            pose->pendingAnim = 0;
-        }
-        break;
-    }
+    StepPosedModelIdle(state, dt);
 
     if (pad->trg & PAD_BUTTON_A) {
         Actor *pointed = FindPointedModel((Actor *) state->player.actor);
@@ -2328,8 +2333,8 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  * unit's first constant): compiled first, then inlined into
  * UpdateCourseSelectIdle; the linker strips the unused copy. */
 static Actor *FindPointedModel(Actor *player) {
-    Actor *model;
     s32 i;
+    Actor *model;
 
     for (i = 0; i < g_selectScreenState.courseSelect->modelCount; i++) {
         Vec toModel;
