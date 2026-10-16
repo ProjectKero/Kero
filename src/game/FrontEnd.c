@@ -1074,10 +1074,10 @@ static inline void StepRowHighlights(FrontEndState *menuState, s32 count, f32 st
 
     for (i = 0; i < count; i++) {
         if (menuState->cursor == i) {
-            GrowHighlight(&menuState->rowScale[i], step);
+            GrowHighlight(&menuState->itemScale[i], step);
         }
         if (menuState->cursor != i) {
-            ShrinkHighlight(&menuState->rowScale[i], step);
+            ShrinkHighlight(&menuState->itemScale[i], step);
         }
     }
 }
@@ -1103,8 +1103,8 @@ s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSecon
     if (menuState->initialized == 0) {
         menuState->promptScale = 0.0f;
         menuState->xHeld = 0;
-        menuState->cursorScale[0] = 1.0f;
-        menuState->cursorScale[1] = menuState->cursorScale[2] = 0.0f;
+        menuState->itemScale[0] = 1.0f;
+        menuState->itemScale[1] = menuState->itemScale[2] = 0.0f;
         menuState->cursor = 0;
         menuState->initialized = 1;
     }
@@ -1321,8 +1321,8 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
 
     if (menuState->initialized == 0) {
         menuState->xHeld = 0;
-        menuState->rowScale[0] = 1.0f;
-        menuState->rowScale[1] = menuState->rowScale[2] = menuState->rowScale[3] = menuState->rowScale[4] = 0.0f;
+        menuState->itemScale[0] = 1.0f;
+        menuState->itemScale[1] = menuState->itemScale[2] = menuState->itemScale[3] = menuState->itemScale[4] = 0.0f;
         menuState->stereoMono = (u8) (g_gameSettings.soundModeOffset & 1);
         menuState->toggle28 = (u8) ((g_gameSettings.soundModeOffset >> 2) & 1);
         menuState->bgmVolume = g_gameSettings.bgmVolume;

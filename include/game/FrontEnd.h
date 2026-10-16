@@ -35,7 +35,7 @@ s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elaps
  * carved out of the same 10-entry hub "item" blob every other phase
  * handler reuses for its own private scratch - only the fields this
  * menu's fields are FrontEndState's (stereoMono..controllerTypeScale,
- * rowScale[5], and the shared scrollPhase the dispatcher advances). 5 selectable
+ * itemScale[5], and the shared scrollPhase the dispatcher advances). 5 selectable
  * rows (cursor 0-4) map 1:1 onto the retail Options screen the user
  * already screenshotted: Sound (Stereo/Mono), BGM volume, SE volume,
  * a 2-choice toggle (Vibration?), and Controller Type (A/B/C) - matching
@@ -71,7 +71,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
 /* The interactive main menu is phase 3 of g_frontEndPhaseHandlers; its
  * state is FrontEndState's: `initialized`, `cursor` (0 "Start a game",
  * 1 "Delete a saved game", 2 "Options", confirmed by the user's
- * screenshot), `promptScale`, `cursorScale[3]` and `xHeld` (hold X for the
+ * screenshot), `promptScale`, the first three `itemScale` and `xHeld` (hold X for the
  * Help overlay, the same convention the options menu uses). */
 /* Real main-menu update handler (phase 3 of g_frontEndPhaseHandlers,
  * .text:0x800245C4, size 0x1C4). Decompiled from scratch to settle the

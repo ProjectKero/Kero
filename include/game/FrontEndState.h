@@ -56,9 +56,8 @@
  *       shared bytes);
  *   (3) a per-item highlight-scale scratch array (0x10-0x23) reused with
  *       CONSISTENT meaning ("this row/item's highlight scale") but
- *       different live counts per phase (3 for FrontEndState.cursorScale,
- *       5 for FrontEndState.rowScale) - compatible reuse of a
- *       generically-sized array, not a real conflict;
+ *       different live counts per phase (3 in the main menu, 5 in the
+ *       options menu): FrontEndState.itemScale;
  *   (4) genuinely phase-PRIVATE regions (the options menu's 0x25-0x53
  *       fields, LanguageMenuState's own state at 0x4D8) that simply don't
  *       overlap any other phase's own claimed fields.
@@ -94,10 +93,8 @@ typedef struct FrontEndState {
     Movie *movie;         /* 0x08 - the video playing behind the menus, if any;
                             * drawn and released by UpdateFrontEndState */
     TextWindowState *textWindow; /* 0x0C - the movie's subtitles, drawn while it plays */
-    union {                /* 0x10-0x23 - each menu's per-item highlight scales */
-        f32 cursorScale[3]; /* the main menu's three items */
-        f32 rowScale[5];    /* the options menu's five rows */
-    };
+    f32 itemScale[5];     /* 0x10 - each item's highlight scale (the main menu
+                            * uses three, the options menu five) */
     u8 xHeld;             /* 0x24 - see game/FrontEndState.h/game/OptionsMenu.h;
                             * ALSO read/reset generically by the dispatcher
                             * itself (UpdateFrontEndState) to gate
