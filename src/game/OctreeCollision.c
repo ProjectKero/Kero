@@ -726,6 +726,47 @@ void SetGqr6AndCullOctree(OctreeRoot *root, s32 planeCount, Plane *planes, Index
     CullOctreeMeshFaces(&root->node, planeCount, planes, out);
 }
 
+/* out = a + (b - a) * t with t = num / den, for both the position and the
+ * GQR6-quantized s16 normal. One asm block for both halves gives retail's
+ * shared register colouring; the declaration order gives retail's numbering. */
+static inline void LerpClipVertex(register ClipVertex *dst, register ClipVertex *a, register ClipVertex *b, f32 num, f32 den) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 bz;
+    register f32 bxy;
+    register f32 t = num / den;
+    register f32 az;
+    register f32 axy;
+
+    asm {
+        psq_l     axy, 0(a), 0, 0
+        psq_l     bxy, 0(b), 0, 0
+        psq_l     az, 8(a), 1, 0
+        psq_l     bz, 8(b), 1, 0
+        ps_sub    bxy, bxy, axy
+        ps_sub    bz, bz, az
+        ps_madds0 bxy, bxy, t, axy
+        ps_madds0 bz, bz, t, az
+        psq_st    bxy, 0(dst), 0, 0
+        psq_st    bz, 8(dst), 1, 0
+        psq_l     axy, 12(a), 0, 6
+        psq_l     az, 16(a), 1, 6
+        psq_l     bxy, 12(b), 0, 6
+        psq_l     bz, 16(b), 1, 6
+        ps_sub    bxy, bxy, axy
+        ps_sub    bz, bz, az
+        ps_madds0 bxy, bxy, t, axy
+        ps_madds0 bz, bz, t, az
+        psq_st    bxy, 12(dst), 0, 6
+        psq_st    bz, 16(dst), 1, 6
+    }
+#else // clang-format on
+    f32 t = num / den;
+
+    LerpVec(&dst->pos, &a->pos, &b->pos, t);
+    LerpS16VecGQR6(&dst->normal.x, &a->normal.x, &b->normal.x, t);
+#endif
+}
+
 /**
  * @note Address: 0x800C9674
  * @note Size: 0x154
@@ -736,19 +777,21 @@ void SetGqr6AndCullOctree(OctreeRoot *root, s32 planeCount, Plane *planes, Index
  * through GQR6, which SetGqr6AndCullOctree sets up). Returns the vertex count
  * written to `out`.
  *
- * NonMatching: register numbering, and retail loads the 0.0 before
- * plane->d at entry (2 instructions). Retail colors both lerps' asm
- * registers identically (a.xy f3, a.z f5, b.xy f7, b.z f8, t f6); the
- * helpers' declaration order only moves the count between 32 and 41.
+ * NonMatching: at entry retail schedules the 0.0f load before plane->d
+ * (and so colours normal.xy f0, 0.0f f2); everything else matches. Tried
+ * without effect: comparison spellings, initial-dist forms, declaration
+ * orders, loop shapes, local types.
  */
 /* Retail calls this out of line. */
 #pragma dont_inline on
 /**
- * @note Match: 96.29% (fuzzy) 28 (objcmp) 28 (rawdiff)
+ * @note Match: 98.47% (fuzzy) 4 (objcmp) 4 (rawdiff)
  */
 s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex *out) {
     s32 outCount;
     BOOL insidePrev;
+    BOOL inside;
+    ClipVertex *prev;
     ClipVertex *cur;
     f32 dist;
     f32 distPrev;
@@ -761,9 +804,7 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
     outCount = 0;
 
     for (i = 0; i < count; i++, in++) {
-        ClipVertex *prev = cur;
-        BOOL inside;
-
+        prev = cur;
         cur = in;
         dist = DotVec(&cur->pos, &plane->normal);
         inside = plane->d + dist >= 0.0f;
@@ -773,10 +814,7 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
             outCount++;
         }
         if (insidePrev != inside) {
-            f32 t = (plane->d + distPrev) / (distPrev - dist);
-
-            LerpVec(&out->pos, &prev->pos, &in->pos, t);
-            LerpS16VecGQR6(&out->normal.x, &prev->normal.x, &in->normal.x, t);
+            LerpClipVertex(out, prev, in, plane->d + distPrev, distPrev - dist);
             out++;
             outCount++;
         }
