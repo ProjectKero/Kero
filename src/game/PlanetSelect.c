@@ -99,7 +99,7 @@ static inline void GrowPlanet(PlanetSelectState *state, s32 index) {
 /**
  * @note Address: 0x80084E30
  * @note Size: 0x224
- * @note Match: 99.60% (fuzzy) 8 (objcmp) 8 (rawdiff)
+ * @note Match: 100%
  *
  * See game/PlanetSelectState.h for the real Init/Update/Exit writeup
  * and the PlanetSelectState struct's own field-by-field evidence.
@@ -163,9 +163,9 @@ void InitPlanetSelectState(void) {
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &groupB.c, &groupA.c, 1.0f, 0.5f);
     }
 
-    g_frameTimeNeedsReset = 1;
     g_screenFadeOverlay.flags |= 1;
     g_fadeState.phase = 0;
+    g_frameTimeNeedsReset = 1;
 }
 
 /**
