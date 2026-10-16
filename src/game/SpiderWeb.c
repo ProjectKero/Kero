@@ -224,7 +224,7 @@ void TickSpiderWeb(void *a, Actor *b) {
 /**
  * @note Address: 0x80052F14
  * @note Size: 0x1C4
- * @note Match: 99.61% (fuzzy) 10 (objcmp) 10 (rawdiff)
+ * @note Match: 97.48% (fuzzy) 9 (objcmp) 9 (rawdiff)
  *
  * A frog lands on a scripted web (code 0x13): unless the level is locked or
  * the frog is flagged 0x80, it is held on the web's nearest spoke (pose 8),
@@ -239,7 +239,7 @@ s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
     u8 *extra;
     SpiderwebExtraData *targetExtra;
     s32 result;
-    f32 half, dx, dz, distSq, radiusSq;
+    f32 half, dx, dz;
 
     if (g_levelData->flags & 0x820) {
         return 2;
@@ -264,17 +264,11 @@ s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
             targetExtra->holder = mover;
             targetExtra->holderPos = mover->pos;
 
+            dx = target->pos.x - mover->pos.x;
+            dz = target->pos.z - mover->pos.z;
             half = 2.0f * (targetExtra->radius / 3.0f);
-            radiusSq = half * half;
-            dx = target->pos.x;
-            dx -= mover->pos.x;
-            dz = target->pos.z;
-            dz -= mover->pos.z;
-            dz *= dz;
-            dz += dx * dx;
-            distSq = dz;
 
-            if (distSq < radiusSq) {
+            if (dz * dz + dx * dx < half * half) {
                 targetExtra->sides |= 1;
                 if (target->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartKeroEvent(g_scene->vm, target->eventIndex, (void *) target, 1);
