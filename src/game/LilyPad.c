@@ -353,7 +353,7 @@ void TickLilyPad(Scene *scene, Actor *actor) {
 /**
  * @note Address: 0x80053664
  * @note Size: 0x30C
- * @note Match: 99.79% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 99.95% (fuzzy) 1 (objcmp) 1 (rawdiff)
  *
  * A frog lands on a Lily Pad (code 0x04); `moverPos` is unused.
  *
@@ -385,8 +385,10 @@ void TickLilyPad(Scene *scene, Actor *actor) {
  * base angle is +pi/2 when that vector's dot with `target`'s own +0x44 axis
  * is positive, -pi/2 otherwise.
  *
- * NonMatching: register allocation in the jitter's int-to-float conversion
- * (the 176.0 bias / pi / 180.0 constants rotate across f1/f2/f3 vs retail).
+ * NonMatching: the jitter's multiply takes its operands in the other order
+ * (`mullw r0, r28, r0` where retail has `r0, r0, r28`). With the modulo in
+ * its own local the multiply matches, but the int-to-float conversion's
+ * constants rotate across f1/f2/f3 instead.
  */
 s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
     RenderSlotExtraData *moverExtra = mover->extraData;
@@ -411,7 +413,6 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
             Vec axis;
             Vec heading;
             f32 baseAngle;
-            s32 mod5;
             s32 speed;
             f32 jitterDeg;
 
@@ -433,8 +434,7 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
             }
 
             speed = RandomSign();
-            mod5 = MTRandomSmall() % 5;
-            jitterDeg = (f32) (mod5 * speed);
+            jitterDeg = (f32) (speed * (MTRandomSmall() % 5));
             targetExtra->turn = baseAngle + jitterDeg * 3.1415927410125732f / 180.0f;
         }
 
