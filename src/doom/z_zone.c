@@ -18,16 +18,16 @@
  * reports "can't reallocate" and returns NULL, still holding the heap's
  * lock. Z_Malloc gets the already-aligned size and aligns it again.
  *
- * NonMatching: register numbering, and retail builds Z_Malloc's result in
- * r3 and copies it where this build computes it in place.
- * @note Match: 97.21% (fuzzy) 54 (objcmp) 54 (rawdiff)
+ * NonMatching: register numbering only (the aligned size and Z_Malloc's
+ * block trade r29/r30, and Z_Malloc's size and list head trade r4/r5).
+ * @note Match: 98.88% (fuzzy) 35 (objcmp) 35 (rawdiff)
  */
 void *Z_Realloc(void *ptr, s32 newSize) {
     memblock_t *block = (memblock_t *) ((u8 *) ptr - sizeof(memblock_t));
     u32 newAligned = (newSize + 0x1F) & ~0x1F;
 
     if (block->size < newAligned + 0x80) {
-        void *result;
+        u8 *result;
 
         if (newAligned < block->size) {
             return ptr;
