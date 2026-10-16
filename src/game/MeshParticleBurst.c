@@ -92,9 +92,7 @@ static inline MeshBurstParticle *NextMeshBurstParticle(MeshBurstGroup *group, Me
 }
 
 /**
- * Reads one entry of a primitive's index list through a call. An artificial
- * register-allocator perturbation with no retail source basis: the same load
- * as idx[i], scheduled differently.
+ * Reads one entry of a primitive's index list.
  */
 static inline u16 MeshBurstIndex(u16 *idx, int i) {
     return idx[i];

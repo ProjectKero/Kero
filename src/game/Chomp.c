@@ -269,8 +269,6 @@ void TickChomp(Scene *scene, Actor *actor) {
                 reach = CalcProjectileSpeed(1.2f * g_chompGrabRadius, -45.0f, part->gravityScale);
                 spread = extra->maxSpeed - reach;
                 random = MTRandomFloat();
-                /* Split from one expression: an artificial register-allocator
-                 * perturbation from the permuter, with no retail source basis. */
                 speed = Fmodf(random, spread);
                 speed = reach + speed;
                 jitter = MTRandomSmall() % extra->yawSpread;

@@ -486,8 +486,6 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     scale = state->popupScale;
     posY = state->popupY;
     posX = state->popupX;
-    /* Through the global rather than `rects`: an artificial perturbation that
-     * brings the register allocation and scheduling much closer to retail. */
     DrawQuadAtCorners(&g_gashaponPanelRects[5], 1, (-128.0f * scale + posX), (-124.0f * scale + posY),
                       (128.0f * scale + posX), (124.0f * scale + posY));
 

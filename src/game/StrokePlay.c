@@ -1334,8 +1334,6 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         } else {
             magX = magY = 0;
         }
-        /* Retail reloads g_scene here; reading the local instead is an
-         * artificial perturbation that gives retail's register numbering. */
         SteerActorWithStick(lv->playerStates[lv->activePlayer].parts[0], magX, magY, scene->activeView);
     }
     return -1;

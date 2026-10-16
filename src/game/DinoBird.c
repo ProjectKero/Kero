@@ -664,9 +664,9 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
  *
  * NonMatching: register numbering in the wrap loop (retail copies the wrapped flag's zero for the segment instead of loading a second one), a different callee-saved register split (retail keeps the tick in r29 and the owner in r28), the retail jump table and the shared-pool conversion constant.
  *
- * The `ends[2]` pointer pair (the carrier's basis and the previous position) and the
- * `countA + -2` spelling are artificial register-allocator perturbations with no
- * confirmed basis in retail source; they are value-identical.
+ * The `ends[2]` pointer pair (the carrier's basis and the previous position) is an
+ * artificial register-allocator perturbation with no confirmed basis in retail source;
+ * it is value-identical.
 */
 void TickDinoBird(Scene *scene, Actor *actor) {
     DinoBirdExtraData *ctx = actor->extraData;
