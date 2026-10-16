@@ -487,7 +487,7 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
 /**
  * @note Address: 0x8004FA60
  * @note Size: 0x200
- * @note Match: 96.05% (fuzzy) 13 (objcmp) 13 (rawdiff)
+ * @note Match: 96.41% (fuzzy) 4 (objcmp) 4 (rawdiff)
  *
  * The draw handler of a particle item that fades out over its last moments:
  * while the item's timer (+0x44) is positive, it takes the elapsed share of
@@ -497,27 +497,33 @@ void DrawRingStrip(s32 a, s32 color, f32 outer, f32 inner, f32 height, f32 fade)
  * count in +0x38 go on to DrawParticleChannelQuads. When it changed the
  * render state it puts fog, depth writes, blending and lighting back.
  *
- * NonMatching: fade and widthLo take each other's saved registers, and
- * retail forms the first curve's address as `addi rX, curves, 0` (see the
- * kero-backlog skill's unfolded-addi entry). The `innerSize` pointer cuts
- * the differing words from 111 to 13 (the table's address goes straight
- * into its saved register, as in retail) although the fuzzy score drops
- * from 96.91% to 96.05%. Retail also reads 0.2f and 0.8f
+ * NonMatching: retail forms the first curve's address as `addi rX, curves, 0`
+ * (see the kero-backlog skill's unfolded-addi entry) and schedules the
+ * table's address one slot later. The `innerSize` pointer cuts the differing
+ * words from 111 to 13 (the table's address goes straight into its saved
+ * register, as in retail); a typed struct of the five curves, or
+ * `curves + 0x0`, gives 111 again. Declaring the locals bare and assigning
+ * them in order fixes the fade/widthLo register swap (13 to 4). Retail also reads 0.2f and 0.8f
  * from the named globals kPointTwo and kPointEight; defining them here as
  * `const` lets MWCC fold them into pool literals.
  */
 void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
-    ParticleTask *itemBytes = item;
+    ParticleTask *itemBytes;
     AlignedMtx44 mtx;
-    u8 *curves = g_fadingParticleCurves;
-    PackedCurveKey *innerSize = (PackedCurveKey *) curves;
-    f32 fade;
+    u8 *curves;
+    PackedCurveKey *innerSize;
     f32 curve;
     f32 sizeA;
     f32 sizeB;
     f32 widthLo;
-    s32 drawn = 0;
+    f32 fade;
+    s32 drawn;
     s32 blend;
+
+    itemBytes = item;
+    curves = g_fadingParticleCurves;
+    innerSize = (PackedCurveKey *) curves;
+    drawn = 0;
 
     if (itemBytes->timer > 0.0f) {
         fade = 2.0f * (0.75f - itemBytes->timer);
