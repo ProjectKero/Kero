@@ -95,9 +95,9 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
         if (weightCount > 0 && (w->flags & 0x80)) {
             u8 *arrays = (u8 *) w->vertices;
             u8 *texCoords = arrays + w->vertexCount * 0x14;
-            u16 *vtx;
-            u16 triCount, quadCount;
             int i;
+            u16 quadCount, triCount;
+            u16 *vtx;
 
             GXSetArray(9, arrays, 0x14);
             GXSetArray(0xA, arrays + 0xC, 0x14);
