@@ -1016,7 +1016,7 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
 /**
  * @note Address: 0x8006BD98
  * @note Size: 0x3AC
- * @note Match: 98.43% (fuzzy) 62 (objcmp) 62 (rawdiff)
+ * @note Match: 98.62% (fuzzy) 54 (objcmp) 54 (rawdiff)
  *
  * Draws a window's frame at `pos` ((pos[0], pos[4]) is its top left): the nine
  * pieces of g_windowFrameRects (corners, edges and the fill) and, when the window's
@@ -1032,11 +1032,11 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
     s32 x;
     s32 x2;
     u32 y2;
-    s32 x3;
     s32 left;
     u32 right;
     s32 bottom;
     s32 top;
+    s32 x3;
     u32 lower;
     f32 edge;
 
