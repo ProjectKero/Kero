@@ -129,14 +129,6 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
 
 ## Statement and expression order
 
-- **Stores to one global that retail keeps in source order but ours
-  reorders.** MWCC's scheduler (`Scheduler.c` `build_sched_dependencies`)
-  orders a volatile access after every earlier volatile access, whatever
-  the object; plain stores to fields of one global through the shared base
-  register are independent of the `@sda21` store and float. Write the
-  stores that must stay put as `*(volatile T*)&g.field = v;` and sweep
-  which subset needs it (MainLoop: 5 -> 2 with two of four). Don't make
-  the global itself volatile: every other reader changes.
 - **Commutative operand order** (`&`, `|`, `fmuls`) is usually canonicalized
   by MWCC, so swapping source operands often does nothing. It can matter
   when both sides cost the same: the front end evaluates the costlier child
