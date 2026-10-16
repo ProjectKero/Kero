@@ -142,6 +142,14 @@ void SetLaunchPadRange(Actor *pad, f32 range) {
     PlaySfxAtPositionB(0x160, &pad->pos, 40.0f);
 }
 
+/* The squared ground-plane (XZ) distance between `a` and `b`. */
+static inline f32 DistSqXZ(Vec *a, Vec *b) {
+    f32 dx = a->x - b->x;
+    f32 dz = a->z - b->z;
+
+    return dz * dz + dx * dx;
+}
+
 /**
  * @note Address: 0x8008E708
  * @note Size: 0x2B8
@@ -154,22 +162,23 @@ void SetLaunchPadRange(Actor *pad, f32 range) {
  * yaw and pitch, the player is put just under the launch pad along it, and the
  * state becomes 1. Returns 1.
  *
- * NonMatching.
+ * NonMatching: FPR numbering in the distance test; retail subtracts and
+ * squares x in the register it loaded the launch pad's x into.
  * @note Match: 98.44% (fuzzy) 10 (objcmp) 10 (rawdiff)
  */
 static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     Actor *player = g_levelData->player;
 
     if (player != NULL) {
+        RenderSlotExtraData *extra;
+
         if (g_levelData->flags & 0x820) {
             return 1;
         }
-        if (player->pos.y < actor->pos.y && !(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
+        extra = player->extraData;
+        if (player->pos.y < actor->pos.y && !(extra->flags & 0x80)) {
             if (IsInAirbornePose(player)) {
-                f32 dx = actor->pos.x - player->pos.x;
-                f32 dz = actor->pos.z - player->pos.z;
-
-                if (dz * dz + dx * dx < ctx->radius * ctx->radius) {
+                if (DistSqXZ(&actor->pos, &player->pos) < ctx->radius * ctx->radius) {
                     PlainMtx44 yaw;
                     PlainMtx44 pitch;
                     PlainMtx44 turn;
