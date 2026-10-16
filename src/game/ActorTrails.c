@@ -82,16 +82,6 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
  * bytes, and the switch is not retail's global setting (it breaks 462
  * other functions).
  */
-#pragma opt_dead_assignments off` is the in-source
- * form of `-opt nodeadstore`, scoped to this function and reset right
- * after it; every other function in this unit is byte-identical with and
- * without it. Building the whole game with that switch was tested and
- * is wrong (462 functions regress), so retail did NOT use it globally;
- * what retail actually had here is unknowable. Every dead float spelling
- * tried compiles to the same bytes, so `stateTime` is a placeholder
- * name, not a recovered variable.
- * =====================================================================
- */
 #pragma opt_dead_assignments off /* see the comment above */
 s32 UpdateModelActor(Scene *scene, Actor *actor) {
     RenderSlotExtraData *extra = (RenderSlotExtraData *) actor->extraData;
