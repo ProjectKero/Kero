@@ -2231,7 +2231,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 99.59% (fuzzy) 62 (objcmp) 62 (rawdiff)
+ * @note Match: 99.68% (fuzzy) 53 (objcmp) 53 (rawdiff)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -2421,7 +2421,7 @@ ledge_search:
                      * but this function never reads it back. */
                     Vec proj;
 
-                    RejectVec(&arg1->moveAccel, &proj, &spProbe, &arg0->rot[1]);
+                    RejectVecScaleNz(&arg1->moveAccel, &proj, &spProbe, &arg0->rot[1]);
                 }
             }
 
@@ -4233,7 +4233,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x800151E8
  * @note Size: 0xA88
- * @note Match: 99.26% (fuzzy) 47 (objcmp) 47 (rawdiff)
+ * @note Match: 100%
  *
  * The slope slide of movement kinds 26 and 29, the same ground follow as
  * UpdateGroundSlideMovementState: advance and damp the velocity, find the
@@ -4249,10 +4249,11 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
  */
 void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 dt) {
     s32 surface;
-    Vec delta;
+    Vec proj;
     void *found;
     f32 step;
     Vec pos;
+    Vec delta;
     GroundPlane *plane;
     u8 kind;
     u8 *obj = (u8 *) arg1;
@@ -4263,7 +4264,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
     ScaleAddVec(&pos, &arg1->moveVelocity, step, &arg0->pos);
     step = step / arg1->scale;
     ScaleAddVec(&arg1->moveVelocity, &arg1->moveAccel, step, &arg1->moveVelocity);
-    step = 0.1f * ((-(s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
+    step = 0.1f * ((-(s8) (u8) arg1->markerSfx) / 128.0f) + 0.9f;
     ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, step);
 
     found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &pos);
@@ -4312,13 +4313,11 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
 
         if (DotVec(&arg0->rot[1], &g_unitAxes[1]) <= 0.8944272f) {
             /* Dead scratch - retail stores the projection but never reads it back. */
-            Vec proj;
-
             step = -9.81f * arg1->scale;
             pos.z = 0.0f;
             pos.x = 0.0f;
             pos.y = step;
-            RejectVec(&arg1->moveAccel, &proj, &pos, &arg0->rot[1]);
+            RejectVecScaleNz(&arg1->moveAccel, &proj, &pos, &arg0->rot[1]);
         }
 
         SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
@@ -4359,8 +4358,8 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
             }
         }
     } else {
-        f32 accelSq = DotVec(&arg1->moveAccel, &arg1->moveAccel);
         f32 speedSq = DotVec(&arg1->moveVelocity, &arg1->moveVelocity);
+        f32 accelSq = DotVec(&arg1->moveAccel, &arg1->moveAccel);
 
         if ((accelSq < 1e-07f && speedSq < 0.01f) || (s8) (u8) arg1->markerSfx == 0x7F) {
             AbandonGroundMovement(arg0, arg1);
@@ -4379,7 +4378,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
 /**
  * @note Address: 0x80014928
  * @note Size: 0x8C0
- * @note Match: 99.10% (fuzzy) 47 (objcmp) 47 (rawdiff)
+ * @note Match: 100%
  *
  * The movement state of an actor sliding down a slope (movement kind 27), a
  * sibling of UpdateGroundLedgeProbeMovementState. Each frame it advances the
@@ -4396,8 +4395,9 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
  */
 void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 dt) {
     u8 *obj = (u8 *) arg1;
-    Vec delta;
+    Vec proj;
     Vec pos;
+    Vec delta;
     f32 step;
     f32 damp;
     void *found;
@@ -4409,7 +4409,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
     step = damp;
     ScaleAddVec(&pos, &arg1->moveVelocity, step, &arg0->pos);
     ScaleAddVec(&arg1->moveVelocity, &arg1->moveAccel, step, &arg1->moveVelocity);
-    damp = 0.1f * ((-(s8) (u8) arg1->markerSfx) * 0.0078125f) + 0.9f;
+    damp = 0.1f * ((-(s8) (u8) arg1->markerSfx) / 128.0f) + 0.9f;
     ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, damp);
 
     found = (void *) FindNearestNodeAndCacheResult(g_scene->octree, &pos);
@@ -4459,12 +4459,8 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
         pos.z = 0.0f;
         pos.x = 0.0f;
         pos.y = -9.81f;
-        {
-            /* Dead scratch - retail stores the projection but never reads it back. */
-            Vec proj;
-
-            RejectVec(&arg1->moveAccel, &proj, &pos, &arg0->rot[1]);
-        }
+        /* Dead scratch - retail stores the projection but never reads it back. */
+        RejectVecScaleNz(&arg1->moveAccel, &proj, &pos, &arg0->rot[1]);
 
         SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
         if (NormalizeVec3(&delta) > 1e-07f) {
@@ -4488,8 +4484,8 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
             AbandonGroundMovement(arg0, arg1);
         }
     } else {
-        f32 accelSq = DotVec(&arg1->moveAccel, &arg1->moveAccel);
         f32 velSq = DotVec(&arg1->moveVelocity, &arg1->moveVelocity);
+        f32 accelSq = DotVec(&arg1->moveAccel, &arg1->moveAccel);
 
         if ((accelSq < 1e-07f && velSq < 0.001f) || (s8) (u8) arg1->markerSfx == 0x7F) {
             AbandonGroundMovement(arg0, arg1);

@@ -2121,7 +2121,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
         dir.y = kSegmentIntersectZero;
         mag = NormalizeVec3(&dir);
 
-        RejectVec(&perp, &offset, &delta2, &dir);
+        RejectVecScaleNz(&perp, &offset, &delta2, &dir);
         perpDist = ComputeDistance3D(&perp.x);
 
         radius = shape->radius + threshold;
