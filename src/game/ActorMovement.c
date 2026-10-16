@@ -2805,22 +2805,22 @@ steered:
                 switch (band3) {
                 case 1:
                     if ((pos.y - bandProbe.floorY) > 1e-07f) {
-                        pos.y += (bandProbe.floorY - pos.y) * 0.25f;
+                        pos.y += (bandProbe.floorY - pos.y) / 4.0f;
                     }
                     break;
                 case 2: {
                     f32 d = bandProbe.ceilY - pos.y;
                     if (d > 1e-07f) {
-                        pos.y += d * 0.25f;
+                        pos.y += d / 4.0f;
                     }
                     break;
                 }
                 case 3: {
                     f32 d = bandProbe.ceilY - pos.y;
                     if (d < 0.6f) {
-                        pos.y += d * 0.25f;
+                        pos.y += d / 4.0f;
                     } else {
-                        pos.y += (bandProbe.floorY - pos.y) * 0.25f;
+                        pos.y += (bandProbe.floorY - pos.y) / 4.0f;
                     }
                     break;
                 }
@@ -2856,7 +2856,7 @@ steered:
 
                     p2 = arg1->link->recordTable[0];
                     MidpointVec(&mid, &p2->min, &p2->max);
-                    mid.z = (mid.z + p2->max.z) * 0.5f;
+                    mid.z = (mid.z + p2->max.z) / 2.0f;
 
                     {
                         Mtx44 mtx;
@@ -3146,7 +3146,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 
         p2 = arg1->link->recordTable[0];
         MidpointVec(&mid, &p2->min, &p2->max);
-        mid.z = (mid.z + p2->max.z) * 0.5f;
+        mid.z = (mid.z + p2->max.z) / 2.0f;
 
         {
             Mtx44 mtx;
