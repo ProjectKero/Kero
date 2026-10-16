@@ -2199,7 +2199,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
 /**
  * @note Address: 0x800B4620
  * @note Size: 0x3E4
- * @note Match: 98.90% (fuzzy) 41 (objcmp) 41 (rawdiff)
+ * @note Match: 99.26% (fuzzy) 28 (objcmp) 28 (rawdiff)
  *
  * Tests the sweep in `rec` (transformedPoints) against one face of a mesh
  * as a circle of radius `threshold`: the sweep's start must be in front of
@@ -2224,8 +2224,8 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *ver
     f32 dots[2];
     f32 dotA, dotB;
     f32 thresholdSq;
-    s32 axis, axisA, axisB;
     s32 mask;
+    s32 axis, axisA, axisB;
     s32 i;
     f32 t;
 
