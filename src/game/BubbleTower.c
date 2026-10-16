@@ -231,15 +231,14 @@ void TurnBubbleTower(BubbleTowerExtraData *extra, f32 angle) {
  * advances by dt * g_bubbleTowerParams[0] * (1 - the easing curve of the timer) and
  * the held actor is carried round the centre with it. Once the timer reaches
  * g_bubbleTowerParams[4], if the ring holds an actor it keeps the pose of that
- * actor and of the hub, works out the spin axis (perpendicular to the way
- * from the centre to the level player and to the vertical, reversed), takes
+ * actor and of the hub, works out the spin axis (the vertical crossed with
+ * the way from the centre to the level player, then reversed), takes
  * the level player's pose in the held actor's place and ends the state
  * (to state 6 if flag 4 is set, otherwise to state 3 after running the
  * centre's event 2 and a sound). With nothing held it ends in state 1
  * instead once the level player has dropped below the hub.
- *
- * NonMatching: the cross product of the spin axis is scheduled differently.
- * @note Match: 97.57% (fuzzy) 9 (objcmp) 9 (rawdiff)
+
+ * @note Match: 100%
  */
 s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
     PlainMtx44 base;
@@ -277,7 +276,7 @@ s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra)
             }
             SubVecXZ(&dir, &player->pos, &extra->center->pos);
             NormalizeVec3(&dir);
-            CrossVec(&dir, &g_unitAxes[1], &extra->axis);
+            CrossVec(&g_unitAxes[1], &dir, &extra->axis);
             NormalizeVec3(&extra->axis);
             extra->axis.x = -extra->axis.x;
             extra->axis.y = -extra->axis.y;
