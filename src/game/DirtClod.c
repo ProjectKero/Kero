@@ -222,7 +222,7 @@ static inline s32 SetBillboardBlendState(ParticleTask *task, DirtClodExtraData *
 /**
  * @note Address: 0x8008F4C8
  * @note Size: 0x460
- * @note Match: 99.93% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Draw callback of a ParticleTask whose particles are drawn as plain white
  * quads that face the camera: `size` either side of the particle's position,
@@ -230,8 +230,6 @@ static inline s32 SetBillboardBlendState(ParticleTask *task, DirtClodExtraData *
  * each. The texture is the one in the extra data of the node's owner (two
  * pointers up). Fog and lighting are off and the blend is the usual source
  * alpha one while it draws; Z is written when the task is PARTICLE_TASK_Z_WRITE.
- *
- * NonMatching: saved-register numbering (owner, node and the fog flag).
  */
 void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
     s32 fogWasOn;
@@ -323,7 +321,7 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
                 GXTexCoord2f32(0.0f, 1.0f);
             }
         }
-        if (fogWasOn != 0) {
+        if (fogWasOn) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
         }
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
