@@ -439,15 +439,15 @@ void FinishChampionLevelLoad(LevelData *level) {
     slot = g_actorTable[7];
     if (slot != NULL) {
         slot->flags |= ACTOR_FLAG_DISABLED | 0x40;
-        slot->basisRow0.x = rotation[0][0];
-        slot->basisRow0.y = rotation[0][1];
-        slot->basisRow0.z = rotation[0][2];
-        slot->basisRow1.x = rotation[1][0];
-        slot->basisRow1.y = rotation[1][1];
-        slot->basisRow1.z = rotation[1][2];
-        slot->basisRow2.x = rotation[2][0];
-        slot->basisRow2.y = rotation[2][1];
-        slot->basisRow2.z = rotation[2][2];
+        slot->rot[0].x = rotation[0][0];
+        slot->rot[0].y = rotation[0][1];
+        slot->rot[0].z = rotation[0][2];
+        slot->rot[1].x = rotation[1][0];
+        slot->rot[1].y = rotation[1][1];
+        slot->rot[1].z = rotation[1][2];
+        slot->rot[2].x = rotation[2][0];
+        slot->rot[2].y = rotation[2][1];
+        slot->rot[2].z = rotation[2][2];
         FlagParentGroup(slot);
         slot->callback = (ActorDrawHook) InstallChannel6ScrollMtx;
     }

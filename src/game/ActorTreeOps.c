@@ -579,7 +579,7 @@ void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
  * @note Match: 100%
  */
 void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings) {
-    RotateVectors(rot, &node->basisRow0, &node->basisRow0, 3);
+    RotateVectors(rot, &node->rot[0], &node->rot[0], 3);
     node->flags |= ACTOR_FLAG_ROTATED;
     if (node->type != ACTOR_TYPE_COLLISION_STOP && node->child != NULL) {
         RotateCollisionTree(node->child, rot, TRUE);

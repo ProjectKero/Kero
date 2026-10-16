@@ -81,9 +81,9 @@ static inline void RestoreSavedTransform(Actor *node) {
     if (node != NULL) {
         CraneArmExtraData *state = (CraneArmExtraData *) node->extraData;
 
-        node->basisRow0 = state->savedBasis[0];
-        node->basisRow1 = state->savedBasis[1];
-        node->basisRow2 = state->savedBasis[2];
+        node->rot[0] = state->savedBasis[0];
+        node->rot[1] = state->savedBasis[1];
+        node->rot[2] = state->savedBasis[2];
         node->pos = state->savedPos;
         state->elapsed = 0.0f;
         state->mode = 0;
@@ -270,9 +270,9 @@ void InitCraneArm(Actor *node) {
 
     InitCtxSubtypeAndAllocExtraData(node, ACTOR_CODE_CRANE_ARM);
     state = (CraneArmExtraData *) node->extraData;
-    state->savedBasis[0] = node->basisRow0;
-    state->savedBasis[1] = node->basisRow1;
-    state->savedBasis[2] = node->basisRow2;
+    state->savedBasis[0] = node->rot[0];
+    state->savedBasis[1] = node->rot[1];
+    state->savedBasis[2] = node->rot[2];
     state->savedPos = node->pos;
     RestoreSavedTransform(node);
 }
@@ -336,7 +336,7 @@ void TickCraneArm(Scene *scene, Actor *node) {
             Mtx44 turn;
 
             AxisAngleToMtx44(turn, &state->savedBasis[0], -1.5707964f * EvaluateEasingCurve(0, state->elapsed, 2.0f));
-            RotateVectors(turn, &node->basisRow0, &state->savedBasis[0], 3);
+            RotateVectors(turn, &node->rot[0], &state->savedBasis[0], 3);
         }
         break;
     case 2:

@@ -704,9 +704,9 @@ void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt) {
             NormalizeVec3(&axis);
             AxisAngleToMtx44(tilt.m, &axis, g_worldHubPlanetTilts[i]);
             ConcatMtx44(rot.m, rot.m, tilt.m);
-            slot->basisRow0 = *(Vec *) rot.m[0];
-            slot->basisRow1 = *(Vec *) rot.m[1];
-            slot->basisRow2 = *(Vec *) rot.m[2];
+            slot->rot[0] = *(Vec *) rot.m[0];
+            slot->rot[1] = *(Vec *) rot.m[1];
+            slot->rot[2] = *(Vec *) rot.m[2];
         }
     }
 }

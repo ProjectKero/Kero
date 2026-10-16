@@ -66,17 +66,17 @@ typedef struct ScrollQuad {
 /* The rows of a matrix that maps to a node's frame, the way TransformPoint
  * reads them: its basis rows, then its position. */
 static inline void BuildNodeFrame(f32 m[16], Actor *node) {
-    m[0] = node->basisRow0.x;
-    m[1] = node->basisRow0.y;
-    m[2] = node->basisRow0.z;
+    m[0] = node->rot[0].x;
+    m[1] = node->rot[0].y;
+    m[2] = node->rot[0].z;
     m[3] = 0.0f;
-    m[4] = node->basisRow1.x;
-    m[5] = node->basisRow1.y;
-    m[6] = node->basisRow1.z;
+    m[4] = node->rot[1].x;
+    m[5] = node->rot[1].y;
+    m[6] = node->rot[1].z;
     m[7] = 0.0f;
-    m[8] = node->basisRow2.x;
-    m[9] = node->basisRow2.y;
-    m[10] = node->basisRow2.z;
+    m[8] = node->rot[2].x;
+    m[9] = node->rot[2].y;
+    m[10] = node->rot[2].z;
     m[11] = 0.0f;
     m[12] = node->pos.x;
     m[13] = node->pos.y;
@@ -790,15 +790,15 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
                     camera->forward.y = -mtx[2][2];
                     camera->forward.z = -mtx[1][2];
                 } else {
-                    target->basisRow0.x = mtx[0][0];
-                    target->basisRow0.y = mtx[2][0];
-                    target->basisRow0.z = mtx[1][0];
-                    target->basisRow1.x = mtx[0][1];
-                    target->basisRow1.y = mtx[2][1];
-                    target->basisRow1.z = mtx[1][1];
-                    target->basisRow2.x = -mtx[0][2];
-                    target->basisRow2.y = -mtx[2][2];
-                    target->basisRow2.z = -mtx[1][2];
+                    target->rot[0].x = mtx[0][0];
+                    target->rot[0].y = mtx[2][0];
+                    target->rot[0].z = mtx[1][0];
+                    target->rot[1].x = mtx[0][1];
+                    target->rot[1].y = mtx[2][1];
+                    target->rot[1].z = mtx[1][1];
+                    target->rot[2].x = -mtx[0][2];
+                    target->rot[2].y = -mtx[2][2];
+                    target->rot[2].z = -mtx[1][2];
                     target->flags |= ACTOR_FLAG_ROTATED;
                 }
             }
@@ -924,7 +924,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
             Actor *parent = node->parent;
 
             if (parent != NULL) {
-                TransformAndNormalizeVectors(mtx, &parent->basisRow0, &parent->basisRow0, 3);
+                TransformAndNormalizeVectors(mtx, &parent->rot[0], &parent->rot[0], 3);
                 parent->flags |= ACTOR_FLAG_ROTATED;
             }
         }
@@ -938,10 +938,10 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
             Vec corners[3];
 
             GetAttachPointPositions(parent, 3, state->u.snap.vertices, corners, 0);
-            ComputeTriangleNormal(&target->basisRow1, &corners[0], &corners[1], &corners[2]);
-            ComputeNormalizedDelta(&target->basisRow0, &corners[0], &corners[2]);
-            CrossVec(&target->basisRow0, &target->basisRow1, &target->basisRow2);
-            CrossVec(&target->basisRow1, &target->basisRow2, &target->basisRow0);
+            ComputeTriangleNormal(&target->rot[1], &corners[0], &corners[1], &corners[2]);
+            ComputeNormalizedDelta(&target->rot[0], &corners[0], &corners[2]);
+            CrossVec(&target->rot[0], &target->rot[1], &target->rot[2]);
+            CrossVec(&target->rot[1], &target->rot[2], &target->rot[0]);
             target->flags |= ACTOR_FLAG_ROTATED;
             target->pos.x = (1.0f / 3.0f) * (corners[2].x + (corners[0].x + corners[1].x));
             target->pos.y = (1.0f / 3.0f) * (corners[2].y + (corners[0].y + corners[1].y));
@@ -984,7 +984,7 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
                 }
             } else {
                 TransformPoint(&target->pos, &state->u.place.point, frame);
-                RotateVectors(frame, &target->basisRow0, &state->u.place.direction, 3);
+                RotateVectors(frame, &target->rot[0], &state->u.place.direction, 3);
                 target->flags |= ACTOR_FLAG_ROTATED;
             }
         }
@@ -1027,15 +1027,15 @@ s32 UpdateMotionNode(Scene *scene, Actor *node) {
                     target->pos.x = values[0];
                     target->pos.y = values[1];
                     target->pos.z = values[2];
-                    target->basisRow0.x = mtx[0][0];
-                    target->basisRow0.y = mtx[0][1];
-                    target->basisRow0.z = mtx[0][2];
-                    target->basisRow1.x = mtx[1][0];
-                    target->basisRow1.y = mtx[1][1];
-                    target->basisRow1.z = mtx[1][2];
-                    target->basisRow2.x = mtx[2][0];
-                    target->basisRow2.y = mtx[2][1];
-                    target->basisRow2.z = mtx[2][2];
+                    target->rot[0].x = mtx[0][0];
+                    target->rot[0].y = mtx[0][1];
+                    target->rot[0].z = mtx[0][2];
+                    target->rot[1].x = mtx[1][0];
+                    target->rot[1].y = mtx[1][1];
+                    target->rot[1].z = mtx[1][2];
+                    target->rot[2].x = mtx[2][0];
+                    target->rot[2].y = mtx[2][1];
+                    target->rot[2].z = mtx[2][2];
                     target->flags |= ACTOR_FLAG_ROTATED;
                 }
             }

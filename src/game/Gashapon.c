@@ -349,10 +349,10 @@ void InitGashaponState(void) {
         child->flags = mask;
         child->pos.x = -0.25f;
         child->pos.z = 0.31f;
-        child->basisRow0.x = cos10;
-        child->basisRow0.z = 0.17364818f;
-        child->basisRow2.x = -0.17364818f;
-        child->basisRow2.z = cos10;
+        child->rot[0].x = cos10;
+        child->rot[0].z = 0.17364818f;
+        child->rot[2].x = -0.17364818f;
+        child->rot[2].z = cos10;
         *animFlags |= 0xC0000000;
     }
 

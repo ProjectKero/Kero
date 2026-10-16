@@ -90,17 +90,17 @@ Actor *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count, PoolNo
         node->pos.x = rec->pos.x;
         node->pos.y = rec->pos.y;
         node->pos.z = rec->pos.z;
-        node->basisRow0.x = rec->basis[0].x;
-        node->basisRow0.y = rec->basis[0].y;
-        node->basisRow0.z = rec->basis[0].z;
-        node->basisRow1.x = rec->basis[1].x;
-        node->basisRow1.y = rec->basis[1].y;
-        node->basisRow1.z = rec->basis[1].z;
-        node->basisRow2.x = rec->basis[2].x;
-        node->basisRow2.y = rec->basis[2].y;
-        node->basisRow2.z = rec->basis[2].z;
-        if (0.9999999f > DotVec(&node->basisRow0, &g_unitAxes[0]) || 0.9999999f > DotVec(&node->basisRow1, &g_unitAxes[1]) ||
-            0.9999999f > DotVec(&node->basisRow2, &g_unitAxes[2])) {
+        node->rot[0].x = rec->basis[0].x;
+        node->rot[0].y = rec->basis[0].y;
+        node->rot[0].z = rec->basis[0].z;
+        node->rot[1].x = rec->basis[1].x;
+        node->rot[1].y = rec->basis[1].y;
+        node->rot[1].z = rec->basis[1].z;
+        node->rot[2].x = rec->basis[2].x;
+        node->rot[2].y = rec->basis[2].y;
+        node->rot[2].z = rec->basis[2].z;
+        if (0.9999999f > DotVec(&node->rot[0], &g_unitAxes[0]) || 0.9999999f > DotVec(&node->rot[1], &g_unitAxes[1]) ||
+            0.9999999f > DotVec(&node->rot[2], &g_unitAxes[2])) {
             node->flags |= ACTOR_FLAG_ROTATED;
         }
 

@@ -126,18 +126,13 @@ typedef struct Actor {
     Vec extentMin;            /* 0x20 - local-space AABB min (TestVerticalProbeVsActor/ResolveSweepVsCapsuleNode/CollectAabbNodesAlongClippedSegment/TestPointVsActor; filled from the shape's own bounds by AllocActorFromKey's 3-word block store) */
     Vec extentMax;            /* 0x2C - local-space AABB max */
     Vec pos;                    /* 0x38 - world-space position Vec3 */
-    /* Orientation rotation (ACTOR_FLAG_ROTATED): the same nine floats in three
-     * access views - a 3x3 matrix, indexed basis rows, or named basis rows.
-     * rot[2] is the facing direction walkers move along, rot[0] = rot[1] x rot[2];
-     * AllocActorSlot defaults it to identity. */
+    /* Orientation rotation (ACTOR_FLAG_ROTATED), as basis rows or as a 3x3
+     * matrix. rot[2] is the facing direction walkers move along,
+     * rot[0] = rot[1] x rot[2]; AllocActorSlot defaults it to identity.
+     * BuildNodeWorldToLocalMtx builds a world-to-local matrix as its transpose. */
     union {
-        Mtx33 rotMtx;           /* 0x44: the same nine floats as a 3x3 matrix (Mtx44ToMtx33, Mtx33ToMtx44Alt) */
+        Mtx33 rotMtx;           /* 0x44: the rows as a 3x3 matrix (Mtx44ToMtx33, Mtx33ToMtx44Alt) */
         Vec rot[3];             /* 0x44..0x64 - rotation basis rows */
-        struct {
-            Vec basisRow0;      /* 0x44 - orientation basis, row 0 (BuildNodeWorldToLocalMtx builds a world-to-local matrix as its TRANSPOSE, gated by ACTOR_FLAG_ROTATED) */
-            Vec basisRow1;      /* 0x50 */
-            Vec basisRow2;      /* 0x5C */
-        };
     };
     union {
         struct {

@@ -1658,7 +1658,7 @@ finish_hit_reaction:
                             } else if (dot < -0.9f) {
                                 arg0->rot[2] = arg0->rot[1];
                             }
-                            arg0->basisRow1 = g_unitAxes[1];
+                            arg0->rot[1] = g_unitAxes[1];
                             CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
                             NormalizeVec3(&arg0->rot[0]);
                             CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
@@ -1789,14 +1789,14 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
 
         dot = DotVec(&g_unitAxes[1], &arg0->rot[2]);
         if (dot > 0.9f) {
-            arg0->basisRow2.x = -arg0->basisRow1.x;
-            arg0->basisRow2.y = -arg0->basisRow1.y;
-            arg0->basisRow2.z = -arg0->basisRow1.z;
+            arg0->rot[2].x = -arg0->rot[1].x;
+            arg0->rot[2].y = -arg0->rot[1].y;
+            arg0->rot[2].z = -arg0->rot[1].z;
         } else if (dot < -0.9f) {
-            arg0->basisRow2 = arg0->basisRow1;
+            arg0->rot[2] = arg0->rot[1];
         }
 
-        arg0->basisRow1 = g_unitAxes[1];
+        arg0->rot[1] = g_unitAxes[1];
 
         CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
         NormalizeVec3(&arg0->rot[0]);
@@ -1887,13 +1887,13 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
                         if (probeResult != 0) {
                             f32 dot2 = DotVec(&g_unitAxes[1], &arg0->rot[2]);
                             if (dot2 > 0.9f) {
-                                arg0->basisRow2.x = -arg0->basisRow1.x;
-                                arg0->basisRow2.y = -arg0->basisRow1.y;
-                                arg0->basisRow2.z = -arg0->basisRow1.z;
+                                arg0->rot[2].x = -arg0->rot[1].x;
+                                arg0->rot[2].y = -arg0->rot[1].y;
+                                arg0->rot[2].z = -arg0->rot[1].z;
                             } else if (dot2 < -0.9f) {
-                                arg0->basisRow2 = arg0->basisRow1;
+                                arg0->rot[2] = arg0->rot[1];
                             }
-                            arg0->basisRow1 = g_unitAxes[1];
+                            arg0->rot[1] = g_unitAxes[1];
                             CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
                             NormalizeVec3(&arg0->rot[0]);
                             CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
@@ -1961,13 +1961,13 @@ void UpdateTrajectoryFallbackSearchMovementState(Actor *arg0, RenderSlotExtraDat
             case 1: {
                 f32 dot3 = DotVec(&g_unitAxes[1], &arg0->rot[2]);
                 if (dot3 > 0.9f) {
-                    arg0->basisRow2.x = -arg0->basisRow1.x;
-                    arg0->basisRow2.y = -arg0->basisRow1.y;
-                    arg0->basisRow2.z = -arg0->basisRow1.z;
+                    arg0->rot[2].x = -arg0->rot[1].x;
+                    arg0->rot[2].y = -arg0->rot[1].y;
+                    arg0->rot[2].z = -arg0->rot[1].z;
                 } else if (dot3 < -0.9f) {
-                    arg0->basisRow2 = arg0->basisRow1;
+                    arg0->rot[2] = arg0->rot[1];
                 }
-                arg0->basisRow1 = g_unitAxes[1];
+                arg0->rot[1] = g_unitAxes[1];
                 CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
                 NormalizeVec3(&arg0->rot[0]);
                 CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
@@ -2121,7 +2121,7 @@ void UpdateTrajectoryGroundNormalMovementState(Actor *arg0, RenderSlotExtraData 
                 CrossVec(&normal, &arg0->rot[1], &arg0->rot[0]);
                 NormalizeVec3(&arg0->rot[0]);
             }
-            arg0->basisRow1 = normal;
+            arg0->rot[1] = normal;
             CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
             NormalizeVec3(&arg0->rot[2]);
         } else {
@@ -2395,7 +2395,7 @@ ledge_search:
                 return;
             }
 
-            arg0->basisRow1 = *(Vec *) found;
+            arg0->rot[1] = *(Vec *) found;
 
             /* Re-derive the tangent frame from the new ground normal. */
             CrossVec((Vec *) found, &arg0->rot[2], &arg0->rot[0]);
@@ -2672,7 +2672,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
         NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8);
 
         CrossVec(&g_unitAxes[1], &arg0->rot[2], &arg0->rot[0]);
-        arg0->basisRow1 = g_unitAxes[1];
+        arg0->rot[1] = g_unitAxes[1];
 
         if (FindGroundReachFraction(arg0, arg1, &arg1->unk10, g_frogKindMovementParams[arg1->modelKind].unk00) != 0 ||
             FindSteppableNodeAhead(arg0, g_frogKindMovementParams[arg1->modelKind].unk00) != 0) {
@@ -2929,7 +2929,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         NormalizeVec3Into(&arg0->rot[2], &arg1->unkF8);
 
         CrossVec(&g_unitAxes[1], &arg0->rot[2], &arg0->rot[0]);
-        arg0->basisRow1 = g_unitAxes[1];
+        arg0->rot[1] = g_unitAxes[1];
     }
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
@@ -4292,8 +4292,8 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
                 arg0->pos = pos;
                 SubVecXZ(&pos, &arg0->pos, &arg1->prevPos);
                 if (NormalizeVec3(&pos) >= 1e-07f) {
-                    arg0->basisRow2 = pos;
-                    arg0->basisRow1 = g_unitAxes[1];
+                    arg0->rot[2] = pos;
+                    arg0->rot[1] = g_unitAxes[1];
                     CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
                     NormalizeVec3(&arg0->rot[0]);
                 }
@@ -4304,7 +4304,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
         }
 
         arg0->pos = pos;
-        arg0->basisRow1 = plane->normal;
+        arg0->rot[1] = plane->normal;
         CrossVec(&plane->normal, &arg0->rot[2], &arg0->rot[0]);
         NormalizeVec3(&arg0->rot[0]);
         CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
@@ -4438,8 +4438,8 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                 arg0->pos = pos;
                 SubVecXZ(&pos, &arg0->pos, &arg1->prevPos);
                 if (NormalizeVec3(&pos) >= 1e-07f) {
-                    arg0->basisRow2 = pos;
-                    arg0->basisRow1 = g_unitAxes[1];
+                    arg0->rot[2] = pos;
+                    arg0->rot[1] = g_unitAxes[1];
                     CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
                     NormalizeVec3(&arg0->rot[0]);
                 }
@@ -4450,7 +4450,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
         }
 
         arg0->pos = pos;
-        arg0->basisRow1 = plane->normal;
+        arg0->rot[1] = plane->normal;
         CrossVec(&plane->normal, &arg0->rot[2], &arg0->rot[0]);
         NormalizeVec3(&arg0->rot[0]);
         CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
@@ -4649,7 +4649,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                     f32 dot;
 
                     arg0->pos = posAccum;
-                    arg0->basisRow1 = hit->normal;
+                    arg0->rot[1] = hit->normal;
 
                     /* Re-derive the tangent frame from the new ground normal. */
                     CrossVec(&hit->normal, &arg0->rot[2], &arg0->rot[0]);
@@ -5085,13 +5085,13 @@ static void StandUpright(Actor *actor) {
     f32 dot = DotVec(&g_unitAxes[1], &actor->rot[2]);
 
     if (dot > 0.9f) {
-        actor->basisRow2.x = -actor->basisRow1.x;
-        actor->basisRow2.y = -actor->basisRow1.y;
-        actor->basisRow2.z = -actor->basisRow1.z;
+        actor->rot[2].x = -actor->rot[1].x;
+        actor->rot[2].y = -actor->rot[1].y;
+        actor->rot[2].z = -actor->rot[1].z;
     } else if (dot < -0.9f) {
-        actor->basisRow2 = actor->basisRow1;
+        actor->rot[2] = actor->rot[1];
     }
-    actor->basisRow1 = g_unitAxes[1];
+    actor->rot[1] = g_unitAxes[1];
     CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
     NormalizeVec3(&actor->rot[0]);
     CrossVec(&actor->rot[0], &actor->rot[1], &actor->rot[2]);

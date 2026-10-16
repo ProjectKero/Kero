@@ -212,7 +212,7 @@ void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
  *
  * Builds a `Actor`'s own world-to-local INVERSE-transform Mtx44:
  * the upper-left 3x3 is the TRANSPOSE of the node's own orientation basis
- * (`basisRow0`/`basisRow1`/`basisRow2` become columns instead of rows -
+ * (`rot[0]`/`rot[1]`/`rot[2]` become columns instead of rows -
  * the inverse of an orthonormal rotation matrix is its transpose), with
  * the 4th column zeroed.
  *
@@ -221,7 +221,7 @@ void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
  *   - if clear (identity orientation): row 3 = -pos directly (the trivial
  *     case - a plain axis-aligned node's own inverse translation is just
  *     its negated position).
- *   - if set: row 3[i] = -(pos . basisRow_i), the real "rotate pos into
+ *   - if set: row 3[i] = -(pos . rot[i]), the real "rotate pos into
  *     the node's own local frame first" translation term (DotVec).
  *
  * When `ACTOR_FLAG_SCALED` is also set, tail-calls
@@ -239,23 +239,23 @@ void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
  */
 void BuildNodeWorldToLocalMtx(Mtx44 out, Actor *n) {
 
-    out[0][0] = n->basisRow0.x;
-    out[0][1] = n->basisRow1.x;
-    out[0][2] = n->basisRow2.x;
+    out[0][0] = n->rot[0].x;
+    out[0][1] = n->rot[1].x;
+    out[0][2] = n->rot[2].x;
     out[0][3] = 0.0f;
-    out[1][0] = n->basisRow0.y;
-    out[1][1] = n->basisRow1.y;
-    out[1][2] = n->basisRow2.y;
+    out[1][0] = n->rot[0].y;
+    out[1][1] = n->rot[1].y;
+    out[1][2] = n->rot[2].y;
     out[1][3] = 0.0f;
-    out[2][0] = n->basisRow0.z;
-    out[2][1] = n->basisRow1.z;
-    out[2][2] = n->basisRow2.z;
+    out[2][0] = n->rot[0].z;
+    out[2][1] = n->rot[1].z;
+    out[2][2] = n->rot[2].z;
     out[2][3] = 0.0f;
 
     if (n->flags & ACTOR_FLAG_ROTATED) {
-        out[3][0] = -DotVec(&n->pos, &n->basisRow0);
-        out[3][1] = -DotVec(&n->pos, &n->basisRow1);
-        out[3][2] = -DotVec(&n->pos, &n->basisRow2);
+        out[3][0] = -DotVec(&n->pos, &n->rot[0]);
+        out[3][1] = -DotVec(&n->pos, &n->rot[1]);
+        out[3][2] = -DotVec(&n->pos, &n->rot[2]);
     } else {
         out[3][0] = -n->pos.x;
         out[3][1] = -n->pos.y;

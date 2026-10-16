@@ -380,15 +380,15 @@ void InitWorldHubState(void) {
         node->pos.z = 0.0f;
 
         RotYToMtx44(firstMtx.m, PI_F);
-        node->basisRow0.x = firstMtx.m[0][0];
-        node->basisRow0.y = firstMtx.m[0][1];
-        node->basisRow0.z = firstMtx.m[0][2];
-        node->basisRow1.x = firstMtx.m[1][0];
-        node->basisRow1.y = firstMtx.m[1][1];
-        node->basisRow1.z = firstMtx.m[1][2];
-        node->basisRow2.x = firstMtx.m[2][0];
-        node->basisRow2.y = firstMtx.m[2][1];
-        node->basisRow2.z = firstMtx.m[2][2];
+        node->rot[0].x = firstMtx.m[0][0];
+        node->rot[0].y = firstMtx.m[0][1];
+        node->rot[0].z = firstMtx.m[0][2];
+        node->rot[1].x = firstMtx.m[1][0];
+        node->rot[1].y = firstMtx.m[1][1];
+        node->rot[1].z = firstMtx.m[1][2];
+        node->rot[2].x = firstMtx.m[2][0];
+        node->rot[2].y = firstMtx.m[2][1];
+        node->rot[2].z = firstMtx.m[2][2];
 
         node->flags |= ACTOR_FLAG_ROTATED;
         node->subtype = 8;
@@ -425,15 +425,15 @@ void InitWorldHubState(void) {
             ((RenderSlotExtraData *) node->extraData)->height = node->extentMax.y - node->extentMin.y;
 
             RotYToMtx44(rotMtx.m, tmpl->yRotation);
-            node->basisRow0.x = rotMtx.m[0][0];
-            node->basisRow0.y = rotMtx.m[0][1];
-            node->basisRow0.z = rotMtx.m[0][2];
-            node->basisRow1.x = rotMtx.m[1][0];
-            node->basisRow1.y = rotMtx.m[1][1];
-            node->basisRow1.z = rotMtx.m[1][2];
-            node->basisRow2.x = rotMtx.m[2][0];
-            node->basisRow2.y = rotMtx.m[2][1];
-            node->basisRow2.z = rotMtx.m[2][2];
+            node->rot[0].x = rotMtx.m[0][0];
+            node->rot[0].y = rotMtx.m[0][1];
+            node->rot[0].z = rotMtx.m[0][2];
+            node->rot[1].x = rotMtx.m[1][0];
+            node->rot[1].y = rotMtx.m[1][1];
+            node->rot[1].z = rotMtx.m[1][2];
+            node->rot[2].x = rotMtx.m[2][0];
+            node->rot[2].y = rotMtx.m[2][1];
+            node->rot[2].z = rotMtx.m[2][2];
 
             node->pos.x = tmpl->x;
             node->pos.y = tmpl->y;
@@ -1388,7 +1388,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             axisAngle.angle = DEG_TO_RAD(50.0f);
             AxisAngleToQuat(&state->cameraTo, &axisAngle);
             view->status = 0;
-            Mtx33ToQuat(&state->planetFrom, *(Mtx33 *) &planet->basisRow0);
+            Mtx33ToQuat(&state->planetFrom, *(Mtx33 *) &planet->rot[0]);
             axisAngle.axis.x = 0.0f;
             axisAngle.axis.y = 1.0f;
             axisAngle.axis.z = 0.0f;
@@ -1416,7 +1416,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
                 state->worldSlots[state->currentWorldIndex].highlight += dt;
             }
             QuatSlerp(&quat, &state->planetFrom, &state->planetTo, GetHermiteWeight01(state->orientationBlend));
-            QuatToMtx33(*(Mtx33 *) &planet->basisRow0, &quat);
+            QuatToMtx33(*(Mtx33 *) &planet->rot[0], &quat);
             break;
 
         case 2:
@@ -1509,10 +1509,10 @@ void RotateWorldCarousel(s32 from, s32 to, f32 blend) {
         blend = 1.0f;
     }
     SinCosPoly(&sinAngle, &cosAngle, (toAngle - fromAngle) * GetHermiteWeight01(blend) + fromAngle);
-    planet->basisRow2.x = sinAngle;
-    planet->basisRow2.y = 0.0f;
-    planet->basisRow2.z = cosAngle;
-    CrossVec(&planet->basisRow1, &planet->basisRow2, &planet->basisRow0);
+    planet->rot[2].x = sinAngle;
+    planet->rot[2].y = 0.0f;
+    planet->rot[2].z = cosAngle;
+    CrossVec(&planet->rot[1], &planet->rot[2], &planet->rot[0]);
 }
 
 #pragma inline_depth reset
@@ -2001,9 +2001,9 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
             NormalizeVec3(&axis);
             AxisAngleToMtx44(tilt.m, &axis, g_worldHubPlanetTilts[i]);
             ConcatMtx44(rot.m, rot.m, tilt.m);
-            slot->basisRow0 = *(Vec *) rot.m[0];
-            slot->basisRow1 = *(Vec *) rot.m[1];
-            slot->basisRow2 = *(Vec *) rot.m[2];
+            slot->rot[0] = *(Vec *) rot.m[0];
+            slot->rot[1] = *(Vec *) rot.m[1];
+            slot->rot[2] = *(Vec *) rot.m[2];
         }
     }
 
@@ -2338,7 +2338,7 @@ static Actor *FindPointedModel(Actor *player) {
 
         if (model != NULL && model != player && !(model->flags & ACTOR_FLAG_DISABLED)) {
             SubVecXZ(&toModel, &model->pos, &player->pos);
-            if (NormalizeVec3(&toModel) <= 1.5f && DotVec(&toModel, &player->basisRow2) > 0.8660254f) {
+            if (NormalizeVec3(&toModel) <= 1.5f && DotVec(&toModel, &player->rot[2]) > 0.8660254f) {
                 return model;
             }
         }

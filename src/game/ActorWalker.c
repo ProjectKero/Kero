@@ -89,7 +89,7 @@ void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
         } else {
             heading = Atan2Poly(stick.x, stick.z);
         }
-        turn = heading - Atan2Poly(node->basisRow2.x, node->basisRow2.z);
+        turn = heading - Atan2Poly(node->rot[2].x, node->rot[2].z);
         if (turn > PI_F) {
             turn -= (2.0f * PI_F);
         } else if (turn < -PI_F) {
@@ -101,7 +101,7 @@ void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
             } else {
                 RotYToMtx44(mtx.m, turn * deflection);
             }
-            TransformAndNormalizeVectors(&mtx, &node->basisRow0, &node->basisRow0, 3);
+            TransformAndNormalizeVectors(&mtx, &node->rot[0], &node->rot[0], 3);
             node->flags |= ACTOR_FLAG_ROTATED;
         }
     } else {

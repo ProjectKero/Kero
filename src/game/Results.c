@@ -312,15 +312,15 @@ void InitResultsState(void) {
             AlignedMtx44 rotMtx;
 
             RotYToMtx44(rotMtx.m, tmpl->yRotation);
-            rec->basisRow0.x = rotMtx.m[0][0];
-            rec->basisRow0.y = rotMtx.m[0][1];
-            rec->basisRow0.z = rotMtx.m[0][2];
-            rec->basisRow1.x = rotMtx.m[1][0];
-            rec->basisRow1.y = rotMtx.m[1][1];
-            rec->basisRow1.z = rotMtx.m[1][2];
-            rec->basisRow2.x = rotMtx.m[2][0];
-            rec->basisRow2.y = rotMtx.m[2][1];
-            rec->basisRow2.z = rotMtx.m[2][2];
+            rec->rot[0].x = rotMtx.m[0][0];
+            rec->rot[0].y = rotMtx.m[0][1];
+            rec->rot[0].z = rotMtx.m[0][2];
+            rec->rot[1].x = rotMtx.m[1][0];
+            rec->rot[1].y = rotMtx.m[1][1];
+            rec->rot[1].z = rotMtx.m[1][2];
+            rec->rot[2].x = rotMtx.m[2][0];
+            rec->rot[2].y = rotMtx.m[2][1];
+            rec->rot[2].z = rotMtx.m[2][2];
             rec->pos.x = tmpl->x;
             rec->pos.y = tmpl->y;
             rec->pos.z = tmpl->z;
