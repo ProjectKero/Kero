@@ -606,7 +606,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x800854B0
  * @note Size: 0x4D0
- * @note Match: 96.46% (fuzzy) 85 (objcmp) 85 (rawdiff)
+ * @note Match: 96.99% (fuzzy) 49 (objcmp) 49 (rawdiff)
  *
  * Real
  * signature confirmed via both real argument registers (r3=texId, f1=
@@ -653,19 +653,27 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
  * NonMatching: register numbering.
  */
 s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
-    void *raw = Z_Malloc(0x45C);
-    ShapeRecord *entry = raw;
-    Vec *extentMin = &entry->min;
-    Vec *extentMax = &entry->max;
-    Vec *extentMinCopy = &entry->firstPrimitive.min;
-    Vec *extentMaxCopy = &entry->firstPrimitive.max;
-    Vec *zeroVec = &entry->firstPrimitive.vertices[0].pos;
+    s32 next;
+    QuadIndexEntry *quad;
+    ShapeRecord *entry;
+    Vec *extentMin;
+    Vec *extentMax;
+    Vec *extentMinCopy;
+    Vec *extentMaxCopy;
+    Vec *zeroVec;
     ShapeVertex *vtx;
     FanIndexEntry *fan;
-    QuadIndexEntry *quad;
     f32 diag;
     s32 ring, i;
+    void *raw;
 
+    raw = Z_Malloc(0x45C);
+    entry = raw;
+    extentMin = &entry->min;
+    extentMax = &entry->max;
+    extentMinCopy = &entry->firstPrimitive.min;
+    extentMaxCopy = &entry->firstPrimitive.max;
+    zeroVec = &entry->firstPrimitive.vertices[0].pos;
     memset(raw, 0xFF, 0x45C);
 
     /* After the 33 vertices: the triangle and quad counts, then their index streams. */
@@ -754,7 +762,7 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
             s32 lo = gap * 8;
             s32 hi = (gap + 1) * 8;
             s32 first = gap * 8 + 1;
-            s32 next = hi + 1;
+            next = hi + 1;
 
             for (i = 0; i < 8; i++) {
                 if (i == 7) {
