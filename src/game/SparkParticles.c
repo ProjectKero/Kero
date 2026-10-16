@@ -271,7 +271,6 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
     GXColor packed;
     f32 sinA;
     f32 cosA;
-    GXColor color;
     GXColor *c;
     s32 i;
     GlintParticle *p;
@@ -338,8 +337,7 @@ void DrawParticleGlintQuads(SceneView *view, Actor *node, void *item) {
                 SinCosPoly(&sinA, &cosA, p->angle);
                 b = p->size * (sinA - cosA);
                 a = p->size * (sinA + cosA);
-                QuantizeColor4f((u8 *) &color, p->color);
-                packed = color;
+                packed = QuantizedColor(p->color);
                 c = &packed;
                 GXSetArray(GX_VA_TEX0, g_ringUvRows[p->rowA], 4);
                 GXSetArray(GX_VA_TEX1, g_ringUvRows[p->rowB], 4);

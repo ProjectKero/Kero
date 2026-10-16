@@ -269,7 +269,6 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
     GXColor packed;
     f32 sinA;
     f32 cosA;
-    GXColor color;
     s32 fogWasOn;
     s32 i;
     TaskParticle *p;
@@ -293,8 +292,7 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
         p = ((ParticleTask *) item)->particles;
         for (i = 0; i < ((ParticleTask *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
-                QuantizeColor4f((u8 *) &color, p->color);
-                packed = color;
+                packed = QuantizedColor(p->color);
                 if (p->roll) {
                     f32 a;
                     f32 b;

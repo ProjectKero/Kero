@@ -474,8 +474,6 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
     Vec perp;
     GXColor tailPacked;
     GXColor headPacked;
-    GXColor tailColor;
-    GXColor headColor;
     GXColor *tailBytes;
     GXColor *headBytes;
     s32 fogWasOn;
@@ -504,10 +502,8 @@ void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
                 f32 half;
                 f32 wholeNeg;
 
-                QuantizeColor4f((u8 *) &tailColor, p->tailColor);
-                tailPacked = tailColor;
-                QuantizeColor4f((u8 *) &headColor, p->headColor);
-                headPacked = headColor;
+                tailPacked = QuantizedColor(p->tailColor);
+                headPacked = QuantizedColor(p->headColor);
                 tailBytes = &tailPacked;
                 headBytes = &headPacked;
                 ScaleVec((Vec *) corners[0], &p->velocity, p->t);
@@ -781,7 +777,6 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 worldMtx;
     f32 in[4][3];
     GXColor packed;
-    GXColor color;
     s32 fogWasOn;
     s32 i;
     TrailParticle *p;
@@ -801,8 +796,7 @@ void DrawTrailPool(SceneView *view, Actor *node, void *item) {
         p = ((TrailPool *) item)->particles;
         for (i = 0; i < ((TrailPool *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
-                QuantizeColor4f((u8 *) &color, p->color);
-                packed = color;
+                packed = QuantizedColor(p->color);
                 ScaleAddVec((Vec *) in, &p->velocity, p->t, &p->origin);
                 if (((TrailPool *) item)->flags & 0x20) {
                     TransformPoint(&cameraMtx.m[3][0], (Vec *) in, worldMtx.m);

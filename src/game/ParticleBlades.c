@@ -228,14 +228,6 @@ s32 SetActorTexturedBlendState(void *ctx) {
     return tmp;
 }
 
-/* `rgba` (0..1 per channel) quantized to bytes through GQR2. */
-static inline GXColor QuantizedColor(f32 *rgba) {
-    GXColor quantized;
-
-    QuantizeColor4f((u8 *) &quantized, rgba);
-    return quantized;
-}
-
 /**
  * @note Address: 0x800AB738
  * @note Size: 0x4D8

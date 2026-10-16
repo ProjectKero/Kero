@@ -794,14 +794,6 @@ static inline s32 SetColorQuadBlendState(ParticleTask *task) {
     return fogWasOn;
 }
 
-/* `rgba` (0 to 1 each) as an 8-bit colour. */
-static inline GXColor QuantizedColor(f32 *rgba) {
-    u8 color[4];
-
-    QuantizeColor4f(color, rgba);
-    return *(GXColor *) color;
-}
-
 /**
  * @note Address: 0x80050B00
  * @note Size: 0x45C

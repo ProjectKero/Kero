@@ -512,9 +512,10 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   does the same work and already matches, write this one's block as
   that sibling's body verbatim, as an inline: InitSaveScreenState matched
   by inlining SaveSlotSelect's LoadSaveSlotSelectTextureAssets body.
-  Likewise a value-returning helper used elsewhere
-  (`static inline GXColor QuantizedColor(f32 *)` from Slimy) matched
-  DrawParticleBlades, where quantizing into a local and copying did not.
+  Likewise a value-returning helper: `QuantizedColor(f32 *)` in
+  `include/game/PsVec.h` matched DrawParticleBlades, where quantizing
+  into a local and copying did not. Use it for every
+  `QuantizeColor4f` into a GXColor that is then copied.
 - **One store after the branches.** When retail calls in each branch
   but stores the result once after they join (one `stw` after the
   merge, a `b` over it from the first branch), write

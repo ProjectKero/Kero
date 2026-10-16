@@ -1375,14 +1375,6 @@ s32 DrawPulledShapePrimitiveFlagged(Actor *node, void *item) {
 
 }
 
-/* `color` (0..1 per channel) quantized to bytes through GQR2. */
-static inline GXColor QuantizedColor(f32 *color) {
-    GXColor quantized;
-
-    QuantizeColor4f((u8 *) &quantized, color);
-    return quantized;
-}
-
 /* The render state DrawParticleTexturedQuads draws with: no fog or
  * lighting, `owner`'s texture, blended over what is there. Returns whether
  * fog was on. */

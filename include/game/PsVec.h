@@ -865,6 +865,14 @@ PSVEC_INLINE void QuantizeColor4f(register u8 *dst, register f32 *color) {
 #endif
 }
 
+/* `rgba` (0..1 per channel) quantized to bytes through GQR2. */
+static inline GXColor QuantizedColor(f32 *rgba) {
+    GXColor quantized;
+
+    QuantizeColor4f((u8 *) &quantized, rgba);
+    return quantized;
+}
+
 /* QuantizeColor4f with the scale pair already loaded (PsLoadPair of
  * g_colorQuantizeScale255). */
 PSVEC_INLINE void QuantizeColor4fK(register u8 *dst, register f32 *color, register PsPair scale) {
