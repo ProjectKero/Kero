@@ -359,6 +359,18 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
 - **Counted loops (`mtctr`/`bdnz`) need a LITERAL trip count.** A
   variable bound never gets `mtctr`, even when hoisted - and hoisting can
   create an unwanted ctr loop elsewhere.
+- **Loop setup after the function's last block means an early-return
+  inline.** When retail computes a loop's invariants (e.g. `count * 4 +
+  0xB8`) in a block just before the epilogue that jumps back to the loop
+  test, with a dead `b test` left where the loop starts, the loop sat in a
+  `static inline` that returned early (`if (seg < 0) return t;`). The IR
+  optimizer (IroLoop.c `insert_loop_preheader`) appends the preheader at
+  the tail when the loop test's only outside predecessor is a conditional
+  branch; a plain `if (seg >= 0) { while ... }` leaves a `goto test` block
+  that becomes the preheader in place. Any `if`/`goto` spelling in the
+  caller is normalized back by `IRO_RemoveRedundantJumps`. Have the helper
+  read fields it modifies itself (a by-value parameter it changes adds an
+  `mr`). Fixed five DinoBird functions (910 raw diffs to 142).
 - **"Hand-unrolled" loops may be MWCC's auto-unroller.** Try a plain
   single `for` loop first; the unroll factor can be steered by inert
   perturbations (a permuter job).
