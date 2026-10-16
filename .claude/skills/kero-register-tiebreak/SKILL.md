@@ -190,6 +190,25 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
 
 ## Statement and expression order
 
+- **Spelling levers that matched ActorMovement functions (Oct 2026):**
+  - `x / 128.0f` and `x * 0.0078125f` compile to the same multiply but
+    with the operands in the other order (division puts the value first).
+    `tools`-style sweep: try every `* 2^-n` <-> `/ 2^n` one at a time.
+  - A flag stored as `f() == 0` (`cntlzw`/`srwi`) where retail keeps the
+    raw result in a saved register and tests it later: store the result
+    and compare against 0 at the use.
+  - `u8 c = p->n + 1; p->n = c;` where retail stores the unmasked sum and
+    compares the masked byte: `u8 c = ++p->n;`.
+  - `x->f = (r & 7) + x->f + 4` vs `x->f += (r & 7) + 4`: the add order
+    follows the spelling.
+  - Two squared lengths computed into locals: their order of computation
+    picks which gets the lower float register.
+- **Stack slots follow declaration order, first declared highest.** Read
+  retail's `addi rX, r1, off` for each local, sort by offset, and declare
+  in that order (hoisting block-scoped Vecs/GroundProbes to the top when
+  retail's layout needs it). Brute-force the permutations of up to 5
+  struct locals with a variant script; UpdateYBlendMovementState's five
+  GroundProbes went 59 -> 30 raw that way.
 - **A ternary whose arms are enum constants stays a branch.** MWCC folds
   `x == 0 ? 1 : 2` into arithmetic (`cntlzw`/`extrwi`/`neg`), and
   `v = 2; if (x == 0) v = 1;` branches but loads the call's other
