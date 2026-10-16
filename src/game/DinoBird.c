@@ -818,7 +818,7 @@ static inline f32 GetPathParam(CameraPathExtra *path, f32 t) {
 /**
  * @note Address: 0x8004838C
  * @note Size: 0x310
- * @note Match: 99.52% (fuzzy) 17 (objcmp) 17 (rawdiff)
+ * @note Match: 100%
  *
  * Camera mode 6 (entry 6 of the status table): the followed actor's +8 is
  * a path actor (see CameraPathExtra). While its segment is below its point
@@ -831,8 +831,6 @@ static inline f32 GetPathParam(CameraPathExtra *path, f32 t) {
  * the offset. A segment below zero skips the wrap and leaves the position
  * unset, so retail evaluates the spline at whatever the float register
  * held, the frame time.
- *
- * NonMatching: the path pointer and the segment swap r6 and r7.
  */
 void UpdateSceneViewPathFollow(SceneView *view, f32 dt) {
     Vec dir;
@@ -854,7 +852,7 @@ void UpdateSceneViewPathFollow(SceneView *view, f32 dt) {
     if (view->followTarget != NULL) {
         path = (CameraPathExtra *) view->followTarget->child->extraData;
         i = path->segment;
-        if (path->count > i) {
+        if (((CameraPathExtra *) view->followTarget->child->extraData)->count > i) {
             t = 1.0f + path->time;
             count = path->count;
             u = GetPathParam(path, t);
