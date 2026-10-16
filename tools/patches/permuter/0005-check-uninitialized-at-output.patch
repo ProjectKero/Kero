@@ -1,0 +1,146 @@
+From 929f1a300205e27db2f36c34670c5f2f6c0ea8be Mon Sep 17 00:00:00 2001
+From: Project Kero <projectkero@protonmail.com>
+Date: Fri, 16 Oct 2026 00:29:34 +0000
+Subject: [PATCH] Kero-local patch: check uninitialized reads only for
+ candidates about to be written
+
+---
+ src/main.py       | 27 ++++++++++++++++++++++++++-
+ src/randomizer.py | 31 ++++++++++---------------------
+ src/uninit.py     | 25 +++++++++++++++++++++++++
+ 3 files changed, 61 insertions(+), 22 deletions(-)
+
+diff --git a/src/main.py b/src/main.py
+index 08ecbe7..41a851b 100644
+--- a/src/main.py
++++ b/src/main.py
+@@ -37,6 +37,7 @@ from .helpers import (
+     trim_source,
+ )
+ 
++from .uninit import maybe_uninitialized_in_source
+ from .permuter import (
+     EvalError,
+     EvalResult,
+@@ -211,6 +212,23 @@ def _update_population(
+     del pop[cap:]
+ 
+ 
++def _adds_uninitialized_read(permuter: Permuter, result: EvalResult) -> bool:
++    """True if the candidate reads a local that may be unassigned and the base
++    doesn't. Checked only for candidates about to be written out, so it costs
++    nothing per iteration. Such a candidate can never be landed."""
++    source = getattr(result, "source", None)
++    if source is None:
++        return False
++    base = getattr(permuter, "_uninit_base", "unset")
++    if base == "unset":
++        base = maybe_uninitialized_in_source(permuter.base_source, permuter.fn_name)
++        permuter._uninit_base = base  # type: ignore
++    if base is None:
++        return False
++    found = maybe_uninitialized_in_source(source, permuter.fn_name)
++    return found is not None and not found <= base
++
++
+ def post_score(
+     context: EvalContext,
+     permuter: Permuter,
+@@ -265,7 +283,14 @@ def post_score(
+     if context.options.show_timings:
+         status_line += "  \t" + context.overall_profiler.get_str_stats()
+ 
+-    if permuter.should_output(result):
++    if permuter.should_output(result) and _adds_uninitialized_read(permuter, result):
++        context.printer.print(
++            "dropped a candidate that reads a local before assigning it",
++            permuter,
++            who,
++            keep_progress=True,
++        )
++    elif permuter.should_output(result):
+         former_best = permuter.best_score
+         permuter.record_result(result)
+         if score_value < former_best:
+diff --git a/src/randomizer.py b/src/randomizer.py
+index 385dbb5..e88808d 100644
+--- a/src/randomizer.py
++++ b/src/randomizer.py
+@@ -21,7 +21,6 @@ from typing import (
+ from perm_pycparser import c_ast as ca
+ 
+ from . import ast_util
+-from .uninit import maybe_uninitialized
+ from .ast_util import Block, Indices, Statement, Expression, to_c_raw
+ from .ast_types import (
+     SimpleType,
+@@ -2657,23 +2656,13 @@ class Randomizer:
+         ]
+ 
+     def randomize(self, ast: ca.FileAST, fn_name: str) -> None:
+-        # A mutation that adds a local which can be read before it is
+-        # assigned is never landable, so it is undone and another is drawn.
+-        before: Optional[Set[str]] = None
+-        for _attempt in range(100):
+-            snapshot = copy.deepcopy(ast.ext)
+-            fn = ast_util.extract_fn(ast, fn_name)[0]
+-            if before is None:
+-                before = maybe_uninitialized(fn)
+-            indices = ast_util.compute_node_indices(fn)
+-            region = get_randomization_region(fn, indices, self.random)
+-            while True:
+-                method = random_weighted(self.random, self.methods)
+-                try:
+-                    method(fn, ast, indices, region, self.random)
+-                    break
+-                except RandomizationFailure:
+-                    pass
+-            if maybe_uninitialized(fn) <= before:
+-                return
+-            ast.ext[:] = snapshot
++        fn = ast_util.extract_fn(ast, fn_name)[0]
++        indices = ast_util.compute_node_indices(fn)
++        region = get_randomization_region(fn, indices, self.random)
++        while True:
++            method = random_weighted(self.random, self.methods)
++            try:
++                method(fn, ast, indices, region, self.random)
++                break
++            except RandomizationFailure:
++                pass
+diff --git a/src/uninit.py b/src/uninit.py
+index af37913..c6fcd4c 100644
+--- a/src/uninit.py
++++ b/src/uninit.py
+@@ -215,3 +215,28 @@ def maybe_uninitialized(fn: ca.FuncDef) -> Set[str]:
+                 state.add(p.name)
+     checker.stmt(fn.body, state)
+     return checker.flagged
++
++
++_ASM_BLOCK = None
++
++
++def maybe_uninitialized_in_source(source: str, fn_name: str) -> Optional[Set[str]]:
++    """maybe_uninitialized for `fn_name` in C source text, or None when the
++    source can't be parsed. `asm` blocks (restored PERM_IGNORE content in
++    an output candidate) are blanked first, since the C parser can't read
++    them."""
++    import re
++
++    from . import ast_util
++
++    global _ASM_BLOCK
++    if _ASM_BLOCK is None:
++        _ASM_BLOCK = re.compile(r"\basm\s*\{[^{}]*\}")
++    text = re.sub(r"\basm\b([^;{}]*\))\s*\{[^{}]*\}", r"\1 {}", source)
++    text = _ASM_BLOCK.sub("{}", text)
++    try:
++        ast = ast_util.parse_c(text)
++        fn = ast_util.extract_fn(ast, fn_name)[0]
++    except BaseException:
++        return None
++    return maybe_uninitialized(fn)
+-- 
+2.43.0
+

@@ -114,13 +114,14 @@ no include is needed.
 
 ## Uninitialized aliases are filtered
 
-Local patch 0004 (`tools/patches/permuter/`, applied by
-`tools/apply_permuter_patches.py`) adds `src/uninit.py`, a
-definite-assignment check run after each mutation, and the randomizer undoes any mutation that adds a local which
-can be read before it is assigned (the `new_var` set in one branch and read
-in another). Only names the mutation adds are rejected, so a base with its
-own maybe-uninitialized pattern still runs. If such a candidate still
-appears, extend the check rather than filtering by hand.
+Local patches 0004-0005 (`tools/patches/permuter/`, applied by
+`tools/apply_permuter_patches.py`) add `src/uninit.py`, a
+definite-assignment check. It runs only when a candidate is about to be
+written as an `output-*` directory, never per iteration, and drops a
+candidate that adds a local which can be read before it is assigned (the
+`new_var` set in one branch and read in another). Names the base already
+reports don't count. If such a candidate still appears, extend the check
+rather than filtering by hand.
 
 ## Trusting and landing a result
 
