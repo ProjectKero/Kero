@@ -219,6 +219,17 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
     return 1;
 }
 
+/* Pops each unpopped part bubble whose bottom is at or below `held`. */
+static inline void PopLaunchPadPartsBelow(LaunchPadExtraData *ctx, Actor *held) {
+    s32 i;
+
+    for (i = 0; i < ctx->partCount; i++) {
+        if (ctx->parts[i]->pos.y + ctx->parts[i]->extentMin.y <= held->pos.y && IsBonusBubbleUnpopped(ctx->parts[i])) {
+            HitBonusBubble(ctx->parts[i], held, &held->pos);
+        }
+    }
+}
+
 /**
  * @note Address: 0x8008E380
  * @note Size: 0x388
@@ -235,8 +246,8 @@ static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *
  * with the held actor and has a zero counter byte hits it (HitBonusBubble).
  * Returns 0.
  *
- * NonMatching.
- * @note Match: 99.80% (fuzzy) 7 (objcmp) 7 (rawdiff)
+ * NonMatching: register numbering only (the parts cursor of the pop loop).
+ * @note Match: 99.89% (fuzzy) 4 (objcmp) 4 (rawdiff)
  */
 static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     PlainMtx44 yaw;
@@ -295,18 +306,24 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
     ScaleAddVec(&held->pos, &ctx->aim, scale * scene->frameDt, &held->pos);
     SubVec(&step, &held->pos, &actor->pos);
     ctx->dist = ComputeDistance3D(&step.x);
-    for (i = 0; i < ctx->partCount; i++) {
-        if (ctx->parts[i]->pos.y + ctx->parts[i]->extentMin.y <= held->pos.y && IsBonusBubbleUnpopped(ctx->parts[i])) {
-            HitBonusBubble(ctx->parts[i], held, &held->pos);
-        }
-    }
+    PopLaunchPadPartsBelow(ctx, held);
     return 0;
+}
+
+/* Hides each of the launch pad's parts (flags 0x20000040). */
+static inline void HideLaunchPadParts(Actor *actor) {
+    s32 i;
+    LaunchPadExtraData *self = actor->extraData;
+
+    for (i = 0; i < self->partCount; i++) {
+        self->parts[i]->flags |= 0x20000040;
+    }
 }
 
 /**
  * @note Address: 0x8008DF74
  * @note Size: 0x40C
- * @note Match: 99.40% (fuzzy) 50 (objcmp) 50 (rawdiff)
+ * @note Match: 100%
  *
  * Per-frame update of a Launch Pad (code 0x3B), which takes the frog and
  * fires it. The state byte picks the step. 0 waits for the player
@@ -319,8 +336,6 @@ static s32 LaunchPadAimAndFire(Scene *scene, Actor *actor, LaunchPadExtraData *c
  * 0.3f seconds, drops the player and goes to 6; 6 waits for the
  * player to be gone, runs event 8 and goes to 7; 7 resets the launch pad, sets the
  * parts flag 0x20000040 and goes back to 0.
- *
- * NonMatching.
  */
 void TickLaunchPad(Scene *scene, Actor *actor) {
     LaunchPadExtraData *ctx = actor->extraData;
@@ -404,10 +419,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
             ctx->state = 7;
         }
         break;
-    case 7: {
-        s32 i;
-        LaunchPadExtraData *self;
-
+    case 7:
         ctx->timer = 0.0f;
         ctx->event = NULL;
         ctx->flags &= 0xFFF8;
@@ -415,11 +427,7 @@ void TickLaunchPad(Scene *scene, Actor *actor) {
         ctx->partIndex = 0;
         ctx->timer = 0.0f;
         ctx->state = 0;
-        self = actor->extraData;
-        for (i = 0; i < self->partCount; i++) {
-            self->parts[i]->flags |= 0x20000040;
-        }
+        HideLaunchPadParts(actor);
         break;
-    }
     }
 }
