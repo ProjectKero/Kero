@@ -276,7 +276,7 @@ static inline BOOL HopOffGround(Actor *actor, RenderSlotExtraData *obj) {
         speed = 1.0f;
     }
     JitterHeading(obj, 0.0f);
-    return LaunchLedgeMarker(actor, (u8 *) obj, -1.0471976f, 2.0f * speed, 1.0f);
+    return LaunchLedgeMarker(actor, obj, -1.0471976f, 2.0f * speed, 1.0f);
 }
 
 /* Sweeps the probe box from the previous position to `pos` and lets the node
@@ -2373,7 +2373,7 @@ ledge_search:
                                 arg1->unkF8.z = ledge->normal.z;
                                 NormalizeVec3(&arg1->unkF8);
 
-                                if (LaunchLedgeMarker(arg0, obj, 0.0f, 0.5f, 0.5f)) {
+                                if (LaunchLedgeMarker(arg0, arg1, 0.0f, 0.5f, 0.5f)) {
                                     return;
                                 }
                             }
@@ -2382,7 +2382,7 @@ ledge_search:
 
                     JitterHeading(arg1, 0.0f);
 
-                    if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 0.5f, 0.5f)) {
+                    if (!LaunchLedgeMarker(arg0, arg1, -1.0471976f, 0.5f, 0.5f)) {
                         AbandonGroundMovement(arg0, arg1);
                     }
                     return;
@@ -4220,7 +4220,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
     }
     obj->groundNode = NULL;
     JitterHeading(obj, 0.0f);
-    if (!LaunchLedgeMarker(actor, (u8 *) obj, -1.0471976f, 1.0f, 2.0f)) {
+    if (!LaunchLedgeMarker(actor, obj, -1.0471976f, 1.0f, 2.0f)) {
         AbandonGroundMovement(actor, obj);
         if (obj->sfxEmitter != NULL) {
             ReleasePoolNode(actor->poolBackLink, obj->sfxEmitter);
@@ -4344,7 +4344,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
     surface = arg1->markerSfx & 0xFF00;
     if (kind == 0x1A && surface != 0x300) {
         JitterHeading(arg1, 0.0f);
-        if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 0.5f, 1.0f)) {
+        if (!LaunchLedgeMarker(arg0, arg1, -1.0471976f, 0.5f, 1.0f)) {
             AbandonGroundMovement(arg0, arg1);
         }
     } else if (kind == 0x1D && surface != 0x700) {
@@ -4357,7 +4357,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
                 speed = 1.0f;
             }
             JitterHeading(arg1, 0.0f);
-            if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 2.0f * speed, 1.0f)) {
+            if (!LaunchLedgeMarker(arg0, arg1, -1.0471976f, 2.0f * speed, 1.0f)) {
                 AbandonGroundMovement(arg0, arg1);
             }
         }
@@ -4487,7 +4487,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 
     if ((arg1->markerSfx & 0xFF00) != 0x500) {
         JitterHeading(arg1, 0.5235988f);
-        if (!LaunchLedgeMarker(arg0, obj, -1.0471976f, 0.5f, 1.0f)) {
+        if (!LaunchLedgeMarker(arg0, arg1, -1.0471976f, 0.5f, 1.0f)) {
             AbandonGroundMovement(arg0, arg1);
         }
     } else {
