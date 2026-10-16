@@ -847,7 +847,7 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
     u8 *data;
 
     if (state->subStep == 0) {
-        for (i = 0; i < (s32) state->recordCount; i++) {
+        for (i = 0; i < state->recordCount; i++) {
             if (strcmp(state->records[i].stat.fileName, "RibbitKing") == 0) {
                 break;
             }
@@ -1370,7 +1370,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
     result = -1;
     switch ((s32) state->subStep) {
     case 0:
-        for (i = 0; i < (s32) state->recordCount; i++) {
+        for (i = 0; i < state->recordCount; i++) {
             if (strcmp(state->records[i].stat.fileName, "RibbitKing") == 0) {
                 break;
             }
@@ -1423,7 +1423,7 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
         }
         break;
     case 2:
-        for (i = 0; i < (s32) state->recordCount; i++) {
+        for (i = 0; i < state->recordCount; i++) {
             if (strcmp(state->records[i].stat.fileName, "RibbitKing") == 0) {
                 break;
             }

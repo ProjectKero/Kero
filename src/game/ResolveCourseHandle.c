@@ -89,11 +89,11 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     }
 
     if (ch->indexFixupRecordCount != 0) {
-        u32 count = ch->indexFixupRecordCount;
+        s32 count = ch->indexFixupRecordCount;
         DrawItemListDesc *desc = (DrawItemListDesc *) ((u8 *) raw + ch->indexFixupRecordOffset);
         TexBindingCache *texBindingCache = scene->texBindingCache;
 
-        for (i = 0; i < (s32) count; i++) {
+        for (i = 0; i < count; i++) {
             DrawItemList *list = AppendTextureCacheEntry(texBindingCache, desc);
 
             RebaseDrawItemTextures(list, indexBias);
@@ -102,7 +102,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     }
 
     if (ch->shapeRecordCount != 0) {
-        u32 count = ch->shapeRecordCount;
+        s32 count = ch->shapeRecordCount;
         u32 size = ch->shapeRecordSize;
         u8 *shapeBlobRaw = (u8 *) raw + ch->shapeRecordOffset;
         ShapeTable *shapeTable = scene->shapeTable;
@@ -113,7 +113,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         memcpy(shapeBlob, shapeBlobRaw, size);
 
         shape = (ShapeRecord *) (((u32) shapeBlob + (count + 1) * 4 + 0xF) & ~0xF);
-        for (i = 0; i < (s32) count; i++) {
+        for (i = 0; i < count; i++) {
             AppendTableEntry8(shapeTable, shape);
 
             if (shape->flags & SHAPE_RECORD_DISABLED) {
@@ -123,7 +123,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
                 ShapePrimitive *prim = &shape->firstPrimitive;
                 s32 j;
 
-                for (j = 0; j < (s32) shape->primitiveCount; j++) {
+                for (j = 0; j < shape->primitiveCount; j++) {
                     prim->textureId = (u16) (prim->textureId + bindingIndexBias);
                     prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
                 }
@@ -134,7 +134,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     }
 
     if (ch->texCacheRecordCount != 0) {
-        u32 count = ch->texCacheRecordCount;
+        s32 count = ch->texCacheRecordCount;
         u32 size = ch->texCacheRecordSize;
         TexObjCache *texObjCache = scene->texObjCache;
         u8 *texCacheBlobRaw = (u8 *) raw + ch->texCacheRecordOffset;
@@ -144,7 +144,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         memcpy(texCacheBlob, texCacheBlobRaw, size);
         image = (TexImageDesc *) texCacheBlob;
 
-        for (i = 0; i < (s32) count; i++) {
+        for (i = 0; i < count; i++) {
             AddTexObjCacheEntry(texObjCache, image + 1, image);
             image = (TexImageDesc *) ((u8 *) image + (image->size + sizeof(TexImageDesc)));
         }

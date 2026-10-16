@@ -115,7 +115,7 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
 
             if ((s32) triCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triCount * 3);
-                for (i = 0; i < (s32) triCount; i++) {
+                for (i = 0; i < triCount; i++) {
                     WriteVtxAttrPair(&vtx[0], &vtx[1], weightCount);
                     WriteVtxAttrPair(&vtx[2], &vtx[3], weightCount);
                     WriteVtxAttrPair(&vtx[4], &vtx[5], weightCount);
@@ -126,7 +126,7 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
 
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-                for (i = 0; i < (s32) quadCount; i++) {
+                for (i = 0; i < quadCount; i++) {
                     WriteVtxAttrPair(&vtx[0], &vtx[1], weightCount);
                     WriteVtxAttrPair(&vtx[2], &vtx[3], weightCount);
                     WriteVtxAttrPair(&vtx[4], &vtx[5], weightCount);
@@ -158,7 +158,7 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
 
             if ((s32) triCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triCount * 3);
-                for (i = 0; i < (s32) triCount; i++) {
+                for (i = 0; i < triCount; i++) {
                     WriteVtxAttrPair(&vtx[0], &vtx[0], weightCount);
                     WriteVtxAttrPair(&vtx[1], &vtx[1], weightCount);
                     WriteVtxAttrPair(&vtx[2], &vtx[2], weightCount);
@@ -169,7 +169,7 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
 
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-                for (i = 0; i < (s32) quadCount; i++) {
+                for (i = 0; i < quadCount; i++) {
                     WriteVtxAttrPair(&vtx[0], &vtx[0], weightCount);
                     WriteVtxAttrPair(&vtx[1], &vtx[1], weightCount);
                     WriteVtxAttrPair(&vtx[2], &vtx[2], weightCount);

@@ -50,13 +50,13 @@ void DrawOctreeNodeSlot(OctreeNode *node, s32 slot, s32 texGenCount, BOOL hasCol
         tri = (u8 *) node->slotTris[slot];
         GXBegin(GX_TRIANGLES, GX_VTXFMT0, triCount * 3);
         if (hasColor) {
-            for (i = 0; i < (s32) triCount; i++, tri += 4) {
+            for (i = 0; i < triCount; i++, tri += 4) {
                 WRITE_VTX_BYTE(tri[0], 3, texGenCount);
                 WRITE_VTX_BYTE(tri[1], 3, texGenCount);
                 WRITE_VTX_BYTE(tri[2], 3, texGenCount);
             }
         } else {
-            for (i = 0; i < (s32) triCount; i++, tri += 4) {
+            for (i = 0; i < triCount; i++, tri += 4) {
                 WRITE_VTX_BYTE(tri[0], 2, texGenCount);
                 WRITE_VTX_BYTE(tri[1], 2, texGenCount);
                 WRITE_VTX_BYTE(tri[2], 2, texGenCount);
@@ -70,7 +70,7 @@ void DrawOctreeNodeSlot(OctreeNode *node, s32 slot, s32 texGenCount, BOOL hasCol
         quad = (u8 *) node->slotQuads[slot];
         GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
         if (hasColor) {
-            for (i = 0; i < (s32) quadCount; i++, quad += 4) {
+            for (i = 0; i < quadCount; i++, quad += 4) {
                 WRITE_VTX_BYTE(quad[0], 3, texGenCount);
                 WRITE_VTX_BYTE(quad[1], 3, texGenCount);
                 WRITE_VTX_BYTE(quad[2], 3, texGenCount);
@@ -78,7 +78,7 @@ void DrawOctreeNodeSlot(OctreeNode *node, s32 slot, s32 texGenCount, BOOL hasCol
             }
             GXEnd();
         } else {
-            for (i = 0; i < (s32) quadCount; i++, quad += 4) {
+            for (i = 0; i < quadCount; i++, quad += 4) {
                 WRITE_VTX_BYTE(quad[0], 2, texGenCount);
                 WRITE_VTX_BYTE(quad[1], 2, texGenCount);
                 WRITE_VTX_BYTE(quad[2], 2, texGenCount);

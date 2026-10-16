@@ -309,7 +309,7 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
             s32 i;
 
             ResetMotionPlayback(mark->trailA);
-            for (i = 0; i < (s32) g_motionTrailBuffer.ptrCount; i++) {
+            for (i = 0; i < g_motionTrailBuffer.ptrCount; i++) {
                 Actor *entry = g_motionTrailBuffer.actorEntries[i];
                 AppendMotionFrame(mark->trailA, entry->shapeIndex, g_motionTrailBuffer.floatEntries[i], 0);
             }
@@ -472,7 +472,7 @@ static void BuildAimTrails(FrogLauncherExtraData *mark) {
 
     ResetMotionPlayback(mark->trailA);
     ResetMotionPlayback(mark->trailB);
-    for (i = 0; i < (s32) g_motionTrailBuffer.entryCount; i++) {
+    for (i = 0; i < g_motionTrailBuffer.entryCount; i++) {
         AppendMotionFrame(mark->trailA, g_motionTrailBuffer.entryKinds[i], g_motionTrailBuffer.entryTimes[i], 0);
     }
     AppendMotionFrame(mark->trailB, g_motionTrailBuffer.pairKindA, 0.5f, 0);

@@ -182,7 +182,7 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
 static inline void DrawHelpPopupItemMarkers(PadTriggerPopupRecord *popup) {
     s32 i;
 
-    for (i = 0; i < (s32) popup->itemCount; i++) {
+    for (i = 0; i < popup->itemCount; i++) {
         if (g_currentSaveSlot->fuvObjectsShown & ((u64) 1 << popup->items[i].id)) {
             DrawQuadOffsetY(&g_helpPopupRowRects[3], 1, i * 0x18);
         } else {
@@ -227,7 +227,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *arg0, s32 arg1) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     DrawNineSliceFrame(&g_helpPopupFrames[arg0->style], 2, arg0->style < 3 ? 0 : -1);
 
-    for (entryRow = 0; entryRow < (s32) arg0->itemCount; entryRow++) {
+    for (entryRow = 0; entryRow < arg0->itemCount; entryRow++) {
         u8 entryKind = arg0->items[entryRow].icon;
         if ((s32) entryKind > 0) {
             DrawQuadOffsetXY(&g_helpPopupEntryKindRects[entryKind - 1], 1, 0x2E, entryRow * 0x18 + 0x33);
@@ -304,7 +304,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *arg0, s32 arg1) {
     }
 
     highlightedItem = -1;
-    for (itemIndex = 0; itemIndex < (s32) arg0->itemCount; itemIndex++) {
+    for (itemIndex = 0; itemIndex < arg0->itemCount; itemIndex++) {
         DrawTextGlyphs((f32) textX, (f32) (textY + itemIndex * 0x18), 1.0f, (arg0->items[itemIndex].flags & PAD_TRIGGER_POPUP_ITEM_DISABLED) ? arg0->disabledColor : arg0->textColor, arg0->items[itemIndex].text, 0x12);
         if (arg0->items[itemIndex].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
             highlightedItem = itemIndex;

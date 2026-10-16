@@ -1196,7 +1196,7 @@ s32 RunKeroVM(void *owner) {
     i = 0;
     mgr = (KeroVM *) owner;
     record = mgr->fibers;
-    for (; i < (s32) mgr->fiberCount; i++, record++) {
+    for (; i < mgr->fiberCount; i++, record++) {
         if (record->code == NULL) {
             continue;
         }
@@ -1248,7 +1248,7 @@ s32 RunKeroVM(void *owner) {
 
     if (anyFinished) {
         record = mgr->fibers;
-        for (i = 0; i < (s32) mgr->fiberCount; i++, record++) {
+        for (i = 0; i < mgr->fiberCount; i++, record++) {
             if (record->code != NULL && (record->blockFlags & 0xC0)) {
                 return activeCount;
             }

@@ -500,7 +500,7 @@ void ExitLevelState(void) {
     g_levelTransitionParams.time[1] = 0;
     g_levelTransitionParams.time[0] = 0;
 
-    for (j = 0; j < (s32) level->playerCount; j++) {
+    for (j = 0; j < level->playerCount; j++) {
         PlayerState *player = &level->playerStates[j];
         LevelTransitionPlayerRecord *out = &g_levelTransitionParams.players[j];
 
@@ -518,27 +518,27 @@ void ExitLevelState(void) {
     }
 
     if (g_levelTransitionParams.exitReason == 7) {
-        for (j = 0; j < (s32) level->playerCount; j++) {
+        for (j = 0; j < level->playerCount; j++) {
             PlayerState *player = &level->playerStates[j];
 
             g_levelTransitionParams.rank[j] = player->character;
             g_levelTransitionParams.time[j] = player->score;
         }
     } else {
-        for (count = 0; count < (s32) level->finishedCount; count++) {
+        for (count = 0; count < level->finishedCount; count++) {
             PlayerState *player = &level->playerStates[level->finishOrder[count]];
 
             g_levelTransitionParams.rank[count] = player->character;
             g_levelTransitionParams.time[count] = player->score;
         }
 
-        for (; count < (s32) level->playerCount; count++) {
+        for (; count < level->playerCount; count++) {
             /* Retail checks player 0 on every pass instead of advancing
              * through the players. */
             PlayerState *player0 = &level->playerStates[0];
             s32 k;
 
-            for (k = 0; k < (s32) level->playerCount; k++) {
+            for (k = 0; k < level->playerCount; k++) {
                 if (player0->finished == 0) {
                     g_levelTransitionParams.rank[count] = player0->character;
                     g_levelTransitionParams.time[count] = player0->score;
@@ -592,7 +592,7 @@ static inline void UpdateLevelPadTriggerPopups(LevelData *level) {
     s32 flags = 0;
     int j;
 
-    for (j = 0; j < (s32) level->playerCount; j++) {
+    for (j = 0; j < level->playerCount; j++) {
         int slot = level->playerStates[j].padSlotIndex;
         if (slot >= 0) {
             flags |= level->pads[slot]->trg;
@@ -768,7 +768,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             DrawChampionSceneFrame(g_scene);
             DrawLevelEffectActors(level, g_scene);
 
-            for (j = 0; j < (s32) level->playerCount; j++) {
+            for (j = 0; j < level->playerCount; j++) {
                 if ((s32) level->activePlayer != j && level->playerStates[j].strokeCount != 0
                         && level->playerStates[j].finished == 0 && (level->playerStates[j].frog->flags & 0x40)) {
                     DrawPlayerMarkerBillboard(level, level->playerStates[j].frog, j);

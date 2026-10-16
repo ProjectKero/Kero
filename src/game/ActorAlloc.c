@@ -125,7 +125,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
 
     {
         s32 i;
-        for (i = 0; i < (s32) count; i++) {
+        for (i = 0; i < count; i++) {
             sum += prim->vertexCount;
             orMask |= prim->flags & 2;
             prim = (ShapePrimitive *) ((u8 *) prim + prim->size);

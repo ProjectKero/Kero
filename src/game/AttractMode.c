@@ -482,7 +482,7 @@ void InitLevelStateAttractMode(void) {
     level->aimTarget = g_resolvedCourseHandle.zones[level->aimZone];
 
     level->playerCount = 0;
-    for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
+    for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
         SpawnLevelPlayer(level, i, &g_levelTransitionParams.players[i]);
         level->playerCount++;
     }
@@ -508,7 +508,7 @@ void InitLevelStateAttractMode(void) {
     /* One model per course entity, placed on the ground with its template's
      * rotation, flags, event and render slot, and kept in sceneActors. */
     tmpl = g_resolvedCourseHandle.templates;
-    for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++, tmpl++) {
+    for (i = 0; i < g_resolvedCourseHandle.courseCount; i++, tmpl++) {
         Actor *model = SpawnSceneModel(scene, &g_courseEntityModels[tmpl->kind - 1].msfPath, g_courseEntityModels[tmpl->kind - 1].name);
 
         if (model != NULL) {
@@ -552,7 +552,7 @@ void InitLevelStateAttractMode(void) {
     SetSyncDvdRead();
 
     /* Load each player's character voice bank unless it is already loaded. */
-    for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
+    for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
         s32 pick = g_attractCharacterPicks[g_levelTransitionParams.players[i].id];
         if (FindAmbientTrackChannel(g_sfxBanks[pick].id) == -1) {
             LoadAndPlayAmbientTrackFromDvd(i + 4, pick);
@@ -639,7 +639,7 @@ void ExitLevelStateAttractMode(void) {
     g_levelTransitionParams.time[1] = 0;
     g_levelTransitionParams.time[0] = 0;
 
-    for (j = 0; j < (s32) level->playerCount; j++) {
+    for (j = 0; j < level->playerCount; j++) {
         PlayerState *player = &level->playerStates[j];
 
         g_levelTransitionParams.players[j].score = player->score;
@@ -650,20 +650,20 @@ void ExitLevelStateAttractMode(void) {
         g_levelTransitionParams.players[j].shortC = player->counts[2];
     }
 
-    for (count = 0; count < (s32) level->finishedCount; count++) {
+    for (count = 0; count < level->finishedCount; count++) {
         PlayerState *player = &level->playerStates[level->finishOrder[count]];
 
         g_levelTransitionParams.rank[count] = player->character;
         g_levelTransitionParams.time[count] = player->score;
     }
 
-    for (; count < (s32) level->playerCount; count++) {
+    for (; count < level->playerCount; count++) {
         /* Retail checks player 0 on every pass instead of advancing
          * through the players. */
         PlayerState *player0 = &level->playerStates[0];
         s32 k;
 
-        for (k = 0; k < (s32) level->playerCount; k++) {
+        for (k = 0; k < level->playerCount; k++) {
             if (player0->finished == 0) {
                 g_levelTransitionParams.rank[count] = player0->character;
                 g_levelTransitionParams.time[count] = player0->score;

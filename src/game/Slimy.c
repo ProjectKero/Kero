@@ -1066,7 +1066,7 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
             idx += 2;
             if ((s32) triangleCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
-                for (i = 0; i < (s32) triangleCount; i++) {
+                for (i = 0; i < triangleCount; i++) {
                     WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
                     GXNormal1x16(idx[0]);
                     GXTexCoord1x16(idx[1]);
@@ -1082,7 +1082,7 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
             }
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-                for (i = 0; i < (s32) quadCount; i++) {
+                for (i = 0; i < quadCount; i++) {
                     WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
                     GXNormal1x16(idx[0]);
                     GXTexCoord1x16(idx[1]);
@@ -1107,7 +1107,7 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
 
             if ((s32) triangleCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
-                for (i = 0; i < (s32) triangleCount; i++) {
+                for (i = 0; i < triangleCount; i++) {
                     WriteDentedPosition(&verts[stream[0]].pos, centerX, centerZ, depth);
                     GXNormal1x16(stream[0]);
                     WriteDentedPosition(&verts[stream[1]].pos, centerX, centerZ, depth);
@@ -1120,7 +1120,7 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
             }
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-                for (i = 0; i < (s32) quadCount; i++) {
+                for (i = 0; i < quadCount; i++) {
                     WriteDentedPosition(&verts[stream[0]].pos, centerX, centerZ, depth);
                     GXNormal1x16(stream[0]);
                     WriteDentedPosition(&verts[stream[1]].pos, centerX, centerZ, depth);
@@ -1151,7 +1151,7 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
         idx += 2;
         if ((s32) triangleCount > 0) {
             GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
-            for (i = 0; i < (s32) triangleCount; i++) {
+            for (i = 0; i < triangleCount; i++) {
                 WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
                 GXNormal1x16(idx[0]);
                 GXTexCoord1x16(idx[0]);
@@ -1167,7 +1167,7 @@ s32 DrawDentedShapePrimitive(Actor *node, void *item) {
         }
         if ((s32) quadCount > 0) {
             GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-            for (i = 0; i < (s32) quadCount; i++) {
+            for (i = 0; i < quadCount; i++) {
                 WriteDentedPosition(&verts[idx[0]].pos, centerX, centerZ, depth);
                 GXNormal1x16(idx[0]);
                 GXTexCoord1x16(idx[0]);
@@ -1243,7 +1243,7 @@ s32 DrawPulledShapePrimitive(Actor *node, void *item) {
             idx += 2;
             if ((s32) triangleCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
-                for (i = 0; i < (s32) triangleCount; i++) {
+                for (i = 0; i < triangleCount; i++) {
                     WritePulledPosition(&verts[idx[0]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(idx[0]);
                     GXTexCoord1x16(idx[1]);
@@ -1259,7 +1259,7 @@ s32 DrawPulledShapePrimitive(Actor *node, void *item) {
             }
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-                for (i = 0; i < (s32) quadCount; i++) {
+                for (i = 0; i < quadCount; i++) {
                     WritePulledPosition(&verts[idx[0]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(idx[0]);
                     GXTexCoord1x16(idx[1]);
@@ -1284,7 +1284,7 @@ s32 DrawPulledShapePrimitive(Actor *node, void *item) {
 
             if ((s32) triangleCount > 0) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
-                for (i = 0; i < (s32) triangleCount; i++) {
+                for (i = 0; i < triangleCount; i++) {
                     WritePulledPosition(&verts[stream[0]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(stream[0]);
                     WritePulledPosition(&verts[stream[1]].pos, peak, amount, pullX, pullZ);
@@ -1297,7 +1297,7 @@ s32 DrawPulledShapePrimitive(Actor *node, void *item) {
             }
             if ((s32) quadCount > 0) {
                 GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-                for (i = 0; i < (s32) quadCount; i++) {
+                for (i = 0; i < quadCount; i++) {
                     WritePulledPosition(&verts[stream[0]].pos, peak, amount, pullX, pullZ);
                     GXNormal1x16(stream[0]);
                     WritePulledPosition(&verts[stream[1]].pos, peak, amount, pullX, pullZ);
@@ -1329,7 +1329,7 @@ s32 DrawPulledShapePrimitive(Actor *node, void *item) {
         idx += 2;
         if ((s32) triangleCount > 0) {
             GXBegin(GX_TRIANGLES, GX_VTXFMT0, triangleCount * 3);
-            for (i = 0; i < (s32) triangleCount; i++) {
+            for (i = 0; i < triangleCount; i++) {
                 WritePulledPosition(&verts[idx[0]].pos, peak, amount, pullX, pullZ);
                 GXNormal1x16(idx[0]);
                 GXTexCoord1x16(idx[0]);
@@ -1345,7 +1345,7 @@ s32 DrawPulledShapePrimitive(Actor *node, void *item) {
         }
         if ((s32) quadCount > 0) {
             GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
-            for (i = 0; i < (s32) quadCount; i++) {
+            for (i = 0; i < quadCount; i++) {
                 WritePulledPosition(&verts[idx[0]].pos, peak, amount, pullX, pullZ);
                 GXNormal1x16(idx[0]);
                 GXTexCoord1x16(idx[0]);

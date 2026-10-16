@@ -305,7 +305,7 @@ void InitResultsState(void) {
     LoadStateScene(scene, &g_stateAssetTable[g_pendingStageIndex], TRUE, NULL);
 
     tmpl = g_resolvedCourseHandle.templates;
-    for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++, tmpl++) {
+    for (i = 0; i < g_resolvedCourseHandle.courseCount; i++, tmpl++) {
         Actor *rec = SpawnCharacterActor(tmpl->kind);
 
         if (rec != NULL) {
@@ -334,7 +334,7 @@ void InitResultsState(void) {
     case 4: layoutBase = 5; break;
     }
 
-    for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
+    for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
         Actor *rec;
 
         if (g_levelTransitionParams.rank[i] < 0) {
@@ -349,7 +349,7 @@ void InitResultsState(void) {
         if (g_levelTransitionParams.exitReason == 4 || g_levelTransitionParams.exitReason == 5) {
             s32 j;
 
-            for (j = 0; j < (s32) g_levelTransitionParams.playerCount; j++) {
+            for (j = 0; j < g_levelTransitionParams.playerCount; j++) {
                 if (g_levelTransitionParams.rank[i] == g_levelTransitionParams.players[j].id) {
                     g_levelTransitionParams.time[i] = g_levelTransitionParams.players[j].score;
                 }
@@ -376,7 +376,7 @@ void InitResultsState(void) {
     }
     SetSyncDvdRead();
 
-    for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
+    for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
         s32 costume = g_resultsCostumes[g_levelTransitionParams.players[i].id];
 
         if (FindAmbientTrackChannel(g_sfxBanks[costume].id) == -1) {
