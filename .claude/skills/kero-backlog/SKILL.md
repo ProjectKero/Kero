@@ -97,6 +97,10 @@ build/GKREB2/src/<unit>.o <Func> --full`.
   loaded from the same address, run after coloring) does not fire across a
   call: `f32 v = scene->frameDt; Call(..); scene->frameDt = v;` gives
   retail's f31 save but keeps `lfs f31`/`stfs f31` (312 of 304 bytes).
+  Holding `scene->frameDt` in a local puts it in f31 but every case then
+  reads it with `fmr f1, f31`; retail reloads it from r29 in each case.
+  The post-coloring float rules only delete `fmr fX, fX` and a copy back
+  (`fmr fB, fA` after `fmr fA, fB`), neither of which survives a call.
 
 - **Unfolded `addi rX, rY, 0` (DrawGlowRings in game/GlowRings,
   DrawFadingParticleItem in game/SparkParticles).** Retail forms each shape
