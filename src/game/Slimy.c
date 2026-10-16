@@ -622,7 +622,6 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
     f32 cosAngle;
     f32 pullAmount;
     f32 pull4;
-    f32 randomOffset;
     f32 maxPull;
     f32 pull6;
     f32 launchDirZ2;
@@ -873,8 +872,7 @@ s32 TickSlimy(Scene *scene, Actor *actor) {
                 sweep2->anchor.x = (f32) ((launchDirX2 * cosAngle) - (launchDirZ2 * sinAngle));
                 sweep2->anchor.y = 0.0f;
                 sweep2->anchor.z = (f32) ((launchDirZ2 * cosAngle) + (launchDirX2 * sinAngle));
-                randomOffset = (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
-                savedUnk0C += (body->unk18 / 16384.0f) * randomOffset;
+                savedUnk0C += RANDOM_SPREAD(body->unk18);
                 savedUnk10 += RANDOM_SPREAD(body->unk1C);
             }
             ResetWalkerForLaunch(player, 0, savedUnk0C, savedUnk10);
