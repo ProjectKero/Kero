@@ -316,7 +316,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
 /**
  * @note Address: 0x80084370
  * @note Size: 0x620
- * @note Match: 99.46% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * g_planetSelectPhaseHandlers phase-handler table entry 0 - VS mode's
  * planet picker: a 5-entry (0-4, wraps both directions) cursor over the
@@ -391,9 +391,6 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
  * a second on-screen panel. Either the tab toggle OR a just-started move
  * plays UI sound 0x177 (ClearWidgetRecordText(state->widget) also runs on a
  * just-started move, real purpose unconfirmed).
- *
- * NonMatching: one table address is formed with the index offset added
- * after the base where retail adds the field offset first.
  */
 s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
     if (state->unk2 == 0) {
@@ -404,9 +401,6 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
             SetWidgetTextOrigin(state->widget, 8, 8);
             state->widget->color = 0xFFFFFFFF;
             SetWidgetRecordCellSize(state->widget, 0x12, 0x18);
-        }
-
-        {
             SetWidgetRecordText(state->widget, g_selectionDescriptions[GetLanguage()][state->selectedIndex]);
         }
 
@@ -498,7 +492,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
                         bit = 1 << draw;
                     } while (usedMask & bit);
                     usedMask |= bit;
-                    course->holes[i].stage = draw + (state->targetIndex * 4 + 8);
+                    course->holes[i].stage = draw + state->targetIndex * 4 + 8;
                     course->holes[i].mode = MTRandomSmall() % 6;
                 }
 
