@@ -23,8 +23,7 @@
 ParsedBlobHeader *InsertRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const char *key, void *data, s32 dataSize, void *outVecA, void *outVecB) {
     RenderSlotKeyNode *node;
     void *result;
-    s32 hash;
-    s32 bucket;
+    u8 bucket;
     u32 count;
 
     count = table->count;
@@ -34,10 +33,9 @@ ParsedBlobHeader *InsertRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const
     result = ParseResourceBlobAndComputeBounds(data, dataSize, &node->body.bounds.vecA, &node->body.bounds.vecB);
     node->data = result;
     if (node->data != NULL) {
-        hash = RENDER_SLOT_KEY_HASH(key);
         // The bucket is computed before the type store; the later lookups
         // re-read node->bucketIndex, as retail does.
-        bucket = (hash >> 3) & 0xF;
+        bucket = (RENDER_SLOT_KEY_HASH(key) >> 3) & 0xF;
         node->type = 1;
         node->bucketIndex = bucket;
         node->key = key;

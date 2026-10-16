@@ -606,7 +606,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
 
         ctx->flags &= ~2;
         sign = RandomSign();
-        speed = 0.5f * MTRandomFloat() * sign + speed;
+        speed += 0.5f * MTRandomFloat() * sign;
         StartWalkerLaunch(ctx->rider, &ctx->carrier->rot[2], speed, -1.0f);
         if (ctx->voice != SND_ID_ERROR) {
             KeyOffSfxVoice(ctx->voice);
