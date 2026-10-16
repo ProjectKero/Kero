@@ -552,7 +552,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
 /**
  * @note Address: 0x80048AF0
  * @note Size: 0x504
- * @note Match: 99.58% (fuzzy) 17 (objcmp) 17 (rawdiff)
+ * @note Match: 99.84% (fuzzy) 8 (objcmp) 8 (rawdiff)
  *
  * A state handler (returns 1 when the state is over) of a gadget that carries
  * an actor along a looping spline. It advances the spline time; when the
@@ -566,6 +566,10 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
  * face along the move once that is long enough. Returns 0.
  *
  * NonMatching: the int conversion constant lives in the unit's shared pool (@324), the spline parameter gets f26 where retail uses f22, and one fmadds has its multiplicands swapped.
+ *
+ * The `riderDrop` temp for the -0.04f drop is an artificial register-allocator
+ * perturbation with no confirmed basis in retail source; it is a value-identical
+ * replacement for the literal.
  */
 s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     f32 t;
@@ -600,6 +604,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
     }
     if (ctx->flags & 2) {
         Actor *rider = ctx->rider;
+        float riderDrop;
 
         GetAttachPointPositions(ctx->carrier, 3, g_actorCode0DAttachPoints, attach, 0);
         SubVec(&span, &attach[2], &attach[0]);
@@ -611,7 +616,8 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
         CrossVec(&rider->rot[1], &rider->rot[2], &rider->rot[0]);
         NormalizeVec3(&rider->rot[0]);
         ScaleAddVec(&rider->pos, &rider->rot[2], -0.05f, &rider->pos);
-        ScaleAddVec(&rider->pos, &rider->rot[1], -0.04f, &rider->pos);
+        riderDrop = -0.04f;
+        ScaleAddVec(&rider->pos, &rider->rot[1], riderDrop, &rider->pos);
     }
     t = GetCarrierSplineParam(ctx, &ctx->splineA, ctx->countA, ctx->time);
     EvaluateLoopingCatmullRomSpline(ctx->countA, ctx->splineA.points, &spline, t);
