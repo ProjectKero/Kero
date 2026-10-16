@@ -12,6 +12,38 @@
 #include "game/QuatSlerp.h"
 #include "game/QuatToMtx44.h"
 
+/* GetAnimKeyPos and GetAnimKeyRot written out as statements for
+ * SampleAnimBoneTree. As inline calls they are still calls at the second
+ * level MWCC inlines SampleAnimBoneTree into itself; retail has the loads
+ * inline there. */
+#ifdef __MWERKS__ // clang-format off
+#define LOAD_ANIM_KEY_POS(dst, key)                                     \
+    do {                                                                \
+        register Vec *dst_ = (dst);                                     \
+        register AnimKeyframe *key_ = (key);                            \
+        register f32 xy;                                                \
+        register f32 z;                                                 \
+        asm { psq_l xy, 0(key_), 0, ANIM_GQR_POS;                       \
+              psq_l z, 4(key_), 1, ANIM_GQR_POS;                        \
+              psq_st xy, 0(dst_), 0, 0;                                 \
+              psq_st z, 8(dst_), 1, 0 }                                 \
+    } while (0)
+#define LOAD_ANIM_KEY_ROT(dst, key)                                     \
+    do {                                                                \
+        register Quaternion *dst_ = (dst);                              \
+        register AnimKeyframe *key_ = (key);                            \
+        register f32 xy;                                                \
+        register f32 zw;                                                \
+        asm { psq_l xy, 8(key_), 0, ANIM_GQR_ROT;                       \
+              psq_l zw, 12(key_), 0, ANIM_GQR_ROT;                      \
+              psq_st xy, 0(dst_), 0, 0;                                 \
+              psq_st zw, 8(dst_), 0, 0 }                                \
+    } while (0)
+#else // clang-format on
+#define LOAD_ANIM_KEY_POS(dst, key) GetAnimKeyPos(dst, key)
+#define LOAD_ANIM_KEY_ROT(dst, key) GetAnimKeyRot(dst, key)
+#endif
+
 /* Allocates `count` zeroed bones with identity matrices (NULL if the heap is
  * full). */
 static inline AnimBone *AllocAnimBones(s32 count) {
@@ -57,7 +89,7 @@ static inline AnimBone *GetAnimBone(AnimBone *bones, s32 index) {
 /**
  * @note Address: 0x8012B138
  * @note Size: 0x470
- * @note Match: 88.80% (fuzzy) 151 (objcmp) 151 (rawdiff)
+ * @note Match: 90.77% (fuzzy) 149 (objcmp) 149 (rawdiff)
  *
  * Poses `bone` and every bone below it for animation `anim` at frame
  * `time`: from `time` = `duration` on, each bone holds its last keyframe
@@ -67,24 +99,17 @@ static inline AnimBone *GetAnimBone(AnimBone *bones, s32 index) {
  * itself two levels deep.
  *
  * NonMatching: at the second inlined level retail still inlines the
- * paired-single keyframe helpers (LerpAnimKeyPos, GetAnimKeyPos,
- * GetAnimKeyRot) while calling FindAnimKeyframe, SampleAnimBoneTrack and
- * the child accessors; this build calls all of them there. Statement count
- * is not the cause: the inliner runs at most four passes over a function
- * (rounds after the first take only inline functions of at most 10, 7 and
- * 3 statements), and even a one-statement GetAnimKeyRot stays a call at
- * that level, because its call only appears in the last pass. Writing the
- * three helpers as asm macros in this function puts the loads inline at
- * every level as in retail, but the same macros in SampleAnimBoneTrack stop
- * it being inlined here, and without them its inlined copy still calls the
- * helpers (raw 161). The `from` store and the
- * rotation registers differ as in EvaluateAnimChannel. No inline pragma
- * fixes it: inline_depth (3-255), always_inline and inline_max_total_size
- * change nothing, and inline_max_size only moves whole levels (548, 1104 or
- * 1588+ bytes; retail is 1136). Retail also folds `&from` straight into the
- * inlined psq_st (0x20(r1)), which an asm helper cannot do, since MWCC asm
- * needs its pointer operands in `register` parameters. So retail's
- * keyframe loads may not have been these helpers at all.
+ * paired-single keyframe loads while calling FindAnimKeyframe,
+ * SampleAnimBoneTrack and the child accessors. With GetAnimKeyPos and
+ * GetAnimKeyRot as inline calls this build calls them there; written as the
+ * LOAD_ANIM_KEY_* statements they are inline at every level, as in retail.
+ * What remains is SampleAnimBoneTrack's inlined copy, which still calls
+ * LerpAnimKeyPos and GetAnimKeyRot (the same statements in
+ * SampleAnimBoneTrack stop MWCC inlining it here), and the rotation
+ * registers and the `from` store, as in EvaluateAnimChannel. No inline
+ * pragma changes the levels: inline_depth (3-255), always_inline and
+ * inline_max_total_size change nothing, and inline_max_size only moves
+ * whole levels (548, 1104 or 1588+ bytes; retail is 1136).
  */
 void SampleAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration) {
     Vec pos;
@@ -94,8 +119,8 @@ void SampleAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration) {
     if (time >= duration) {
         AnimKeyframe *key = FindAnimKeyframe(&bone->tracks[anim], time);
 
-        GetAnimKeyPos(&pos, key);
-        GetAnimKeyRot(&rot, key);
+        LOAD_ANIM_KEY_POS(&pos, key);
+        LOAD_ANIM_KEY_ROT(&rot, key);
     } else {
         SampleAnimBoneTrack(bone, anim, time, &pos, &rot);
     }
