@@ -359,7 +359,7 @@ static inline void AddWeightedBonePoint(register Vec *dst, register Mtx44 m, reg
 /**
  * @note Address: 0x8012B7E4
  * @note Size: 0x2F0
- * @note Match: 96.37% (fuzzy) 90 (objcmp) 90 (rawdiff)
+ * @note Match: 96.53% (fuzzy) 86 (objcmp) 86 (rawdiff)
  *
  * Poses the render slot's skeleton at its current animation time and builds
  * the matrix that takes it from model space to the world: a correction that
@@ -380,16 +380,20 @@ static inline void AddWeightedBonePoint(register Vec *dst, register Mtx44 m, reg
  * can do.
  */
 s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOOL skipRootAdjust) {
-    RenderSlotExtraData *slot = actor->extraData;
-    ParsedBlobHeader *model = slot->link;
-    AnimSkeleton *skeleton = slot->skeleton;
+    RenderSlotExtraData *slot;
+    ParsedBlobHeader *model;
+    AnimSkeleton *skeleton;
     s32 anim;
     AlignedMtx44 bone;
     AlignedMtx44 world;
     AlignedMtx44 local;
     f32 zero;
-    s32 i;
     Vec *cur;
+    s32 i;
+
+    slot = actor->extraData;
+    model = slot->link;
+    skeleton = slot->skeleton;
 
     if (model->attachPoints == NULL) {
         return 0;
