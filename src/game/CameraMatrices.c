@@ -151,15 +151,23 @@ void *RotYXZToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
 }
 
 /**
+ * A plain product of two floats, used for the three coefficient products of
+ * RotZXYToMtx44. As a helper, MWCC schedules them in a different order. The
+ * helper is an artificial register-allocator perturbation with no confirmed
+ * basis in retail source.
+ */
+inline f32 MulRotProduct(f32 a, f32 b) {
+    return a * b;
+}
+
+/**
  * @note Address: 0x801421E8
  * @note Size: 0x148
- * @note Match: 99.63% (fuzzy) 6 (objcmp) 6 (rawdiff)
+ * @note Match: 100%
  *
  * Builds the rotation matrix that turns by `zAngle` about Z, then
  * `xAngle` about X, then `yAngle` about Y (row vectors: RotZ * RotX *
  * RotY), with a zero translation.
- *
- * NonMatching: register numbering only (float registers in the 9-cell fill).
  */
 void *RotZXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
     f32 c1;
@@ -181,9 +189,9 @@ void *RotZXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
     SinCosPoly(&s2, &c2, yAngle);
     SinCosPoly(&s3, &c3, zAngle);
 
-    s2s3 = s2 * s3;
-    c2c3 = c2 * c3;
-    s2c3 = s2 * c3;
+    s2s3 = MulRotProduct(s2, s3);
+    c2c3 = MulRotProduct(c2, c3);
+    s2c3 = MulRotProduct(s2, c3);
     c2s3 = c2 * s3;
     negC2s3 = -c2s3;
     zero = 0.0f;
