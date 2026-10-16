@@ -101,6 +101,14 @@ build/GKREB2/src/<unit>.o <Func> --full`.
   reads it with `fmr f1, f31`; retail reloads it from r29 in each case.
   The post-coloring float rules only delete `fmr fX, fX` and a copy back
   (`fmr fB, fA` after `fmr fA, fB`), neither of which survives a call.
+  After coloring nothing deletes a store (fn_004cc040 skips fIsWrite), so
+  the lost use was a register instruction. In BuildPerspectiveMtx44 these
+  uses of the sine were tried: a zero test that clears `cot`, `sin * 0 +
+  cot`, a dead assignment to `cot` or `depthScale`, an empty `if`, a store
+  to m[0][0]; each either keeps the use (480 bytes) or loses the f31 save
+  (456; retail 472). `#pragma debug_listing on` exists but the listing
+  routines (PCodeListing.c fn_004c4bd0 etc.) are empty in the shipped
+  compiler, so stage dumps are not available.
 
 - **Unfolded `addi rX, rY, 0` (DrawGlowRings in game/GlowRings,
   DrawFadingParticleItem in game/SparkParticles).** Retail forms each shape
