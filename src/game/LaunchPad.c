@@ -144,10 +144,14 @@ void SetLaunchPadRange(Actor *pad, f32 range) {
 
 /* The squared ground-plane (XZ) distance between `a` and `b`. */
 static inline f32 DistSqXZ(Vec *a, Vec *b) {
-    f32 dx = a->x - b->x;
-    f32 dz = a->z - b->z;
+    f32 dx = a->x;
+    f32 dz = a->z;
 
-    return dz * dz + dx * dx;
+    dx -= b->x;
+    dz -= b->z;
+    dx *= dx;
+    dx += dz * dz;
+    return dx;
 }
 
 /**
@@ -161,10 +165,7 @@ static inline f32 DistSqXZ(Vec *a, Vec *b) {
  * (SetMovementPose 8, anim 4 at time 0x2D4), the aim is built from the
  * yaw and pitch, the player is put just under the launch pad along it, and the
  * state becomes 1. Returns 1.
- *
- * NonMatching: FPR numbering in the distance test; retail subtracts and
- * squares x in the register it loaded the launch pad's x into.
- * @note Match: 99.83% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  */
 static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     Actor *player = g_levelData->player;
