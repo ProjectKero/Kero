@@ -415,6 +415,16 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   Read retail's `st*` offsets in order and write the assignments in that
   order. CreateActorRingShapeRecord 84.33 -> 91.64% from the reorder alone.
 
+- **Two-step global addresses mean a section base register.** When retail
+  reaches a global array as `addi rA, rBase, 0x60` then `addi rA, rA, 0x110`
+  (rBase loaded once from the first `.data` object), MWCC is addressing the
+  file's `.data` through its section start. It does that only when the
+  function addresses three or more distinct `.data` objects; with two it
+  loads each global with its own `lis`/`addi`. So look for an array that is
+  really two: game/Gashapon.c's last 20 rects are one picture per prize, and
+  splitting them into g_gashaponPrizeRects took DrawGashaponPrizePopup from
+  raw 82 to 6. A probe file with three small initialized arrays shows it.
+
 ## Constants and pooled data
 
 **`.sdata2` pool order follows where functions are defined, including inlined
