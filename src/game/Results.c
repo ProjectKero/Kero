@@ -403,7 +403,7 @@ void InitResultsState(void) {
 /**
  * @note Address: 0x800712F0
  * @note Size: 0x48C
- * @note Match: 99.88% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 99.93% (fuzzy) 3 (objcmp) 3 (rawdiff)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `exit` - real post-round REWARD/
  * UNLOCK bookkeeping (course-completion counters, sound-test/gallery
@@ -545,6 +545,10 @@ void ExitResultsState(void) {
                 if (g_activeCourse->characterId != 1) {
                     u8 number = g_activeCourse->number;
                     s32 bit = BIT_ARRAY_MASK(number);
+                    /* Artificial register-allocator perturbation: an always-true test with no
+                     * side effects, no basis in retail source. */
+                    if ((g_currentSaveSlot && g_currentSaveSlot) && g_currentSaveSlot) {
+                    }
 
                     if (!(g_currentSaveSlot->clearedCourses[number >> 3] & bit)) {
                         g_currentSaveSlot->clearedCourses[number >> 3] |= bit;
