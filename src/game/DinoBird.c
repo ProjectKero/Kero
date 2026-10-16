@@ -552,7 +552,7 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
 /**
  * @note Address: 0x80048AF0
  * @note Size: 0x504
- * @note Match: 99.84% (fuzzy) 8 (objcmp) 8 (rawdiff)
+ * @note Match: 99.97% (fuzzy) 1 (objcmp) 1 (rawdiff)
  *
  * A state handler (returns 1 when the state is over) of a gadget that carries
  * an actor along a looping spline. It advances the spline time; when the
@@ -567,9 +567,17 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
  *
  * NonMatching: the int conversion constant lives in the unit's shared pool (@324), the spline parameter gets f26 where retail uses f22, and one fmadds has its multiplicands swapped.
  *
- * The `riderDrop` temp for the -0.04f drop is an artificial register-allocator
- * perturbation with no confirmed basis in retail source; it is a value-identical
- * replacement for the literal.
+ * SplineParamFromCtxs (the same four ctx arguments) and the `(0, scene->frameDt)`
+ * comma expression are artificial register-allocator perturbations with no
+ * confirmed basis in retail source; both are value-identical.
+ */
+inline f32 SplineParamFromCtxs(DinoBirdExtraData *arg0, DinoBirdExtraData *arg1, DinoBirdExtraData *arg2, DinoBirdExtraData *arg3)
+{
+    return GetCarrierSplineParam(arg0, &arg1->splineA, arg2->countA, arg3->time);
+}
+
+/**
+ * @note Match: 99.97% (fuzzy) 1 (objcmp) 1 (rawdiff)
  */
 s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     f32 t;
@@ -604,7 +612,6 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
     }
     if (ctx->flags & 2) {
         Actor *rider = ctx->rider;
-        float riderDrop;
 
         GetAttachPointPositions(ctx->carrier, 3, g_actorCode0DAttachPoints, attach, 0);
         SubVec(&span, &attach[2], &attach[0]);
@@ -616,10 +623,9 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
         CrossVec(&rider->rot[1], &rider->rot[2], &rider->rot[0]);
         NormalizeVec3(&rider->rot[0]);
         ScaleAddVec(&rider->pos, &rider->rot[2], -0.05f, &rider->pos);
-        riderDrop = -0.04f;
-        ScaleAddVec(&rider->pos, &rider->rot[1], riderDrop, &rider->pos);
+        ScaleAddVec(&rider->pos, &rider->rot[1], -0.04f, &rider->pos);
     }
-    t = GetCarrierSplineParam(ctx, &ctx->splineA, ctx->countA, ctx->time);
+    t = SplineParamFromCtxs(ctx, ctx, ctx, ctx);
     EvaluateLoopingCatmullRomSpline(ctx->countA, ctx->splineA.points, &spline, t);
     ctx->carrier->pos.x = spline.x;
     ctx->carrier->pos.y = spline.y;
@@ -692,7 +698,7 @@ void TickDinoBird(Scene *scene, Actor *actor) {
         break;
     case 6:
         wrapped = 0;
-        ctx->time += scene->frameDt;
+        ctx->time += (0, scene->frameDt);
         t = GetCarrierSplineParamWrapped(ctx, &ctx->splineA, ctx->countA - 2, ctx->time, &wrapped);
         if (wrapped) {
             ctx->rider = NULL;
