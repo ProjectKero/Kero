@@ -7,6 +7,8 @@ candidates that would not build or would not be landable:
   * new-function: a function definition in the candidate that base.c does not
     define (the permuter's inline mutation emits these; their calls then fail
     with "function has no prototype").
+  * unreachable-after-return: a statement follows a return in the same block,
+    so a store the permuter moved past it never runs.
   * signature: the target's own definition line differs from base.c
     (return type, qualifiers or parameters changed).
 
@@ -69,6 +71,15 @@ def screen(work_dir, target):
             flags.append('new-function: ' + ', '.join(new))
         if INLINE_RE.search(text) and not INLINE_RE.search(base):
             flags.append('new-inline-definition')
+        # A statement after a return in the same block never runs: the
+        # permuter can move a store past the return and keep the score.
+        lines = text.splitlines()
+        for i, line in enumerate(lines):
+            if re.match(r'^\s*return\b[^;]*;\s*$', line):
+                nxt = next((l.strip() for l in lines[i + 1:] if l.strip()), '')
+                if nxt and nxt[0] not in '}' and not re.match(r'(case\b|default\b)', nxt):
+                    flags.append('unreachable-after-return: %r' % nxt)
+                    break
         cand_target = cand_defs.get(target)
         if base_target is not None and cand_target is not None and norm_sig(cand_target) != norm_sig(base_target):
             flags.append('signature: %r' % cand_target)
