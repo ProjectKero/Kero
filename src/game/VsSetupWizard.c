@@ -1578,7 +1578,7 @@ static f32 PoolCursorY(void) { return 170.0f; }
 /**
  * @note Address: 0x8007E94C
  * @note Size: 0xBF8
- * @note Match: 99.51% (fuzzy) 66 (objcmp) 66 (rawdiff)
+ * @note Match: 99.88% (fuzzy) 15 (objcmp) 15 (rawdiff)
  *
  * Draws the player-order page of the Vs setup wizard, slid by
  * panelX[2]: an optional frame (while fieldB1B is set), the title, then
@@ -1590,6 +1590,15 @@ static f32 PoolCursorY(void) { return 170.0f; }
  *
  * Residual: the panel position and the slot centre trade float registers
  * (f28/f29) throughout.
+ */
+/* Artificial register-allocator perturbation with no retail source basis: the
+ * centre is 178 plus the offset, as before. Rawdiff 66 -> 15. */
+static inline f32 VsTrackCenter(f32 offset) {
+    return 178.0f + offset;
+}
+
+/**
+ * @note Match: 99.88% (fuzzy) 15 (objcmp) 15 (rawdiff)
  */
 void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
     f32 progress = wizard->panelX[2].current;
@@ -1689,7 +1698,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             if (i != (s32) wizard->slotCursor) {
                 f32 spread = wizard->slotScale[i].current;
                 f32 dy = 40.0f * spread;
-                f32 center = 178.0f + (progress + (f32) (i * 0x60));
+                f32 center = VsTrackCenter(progress + (f32) (i * 0x60));
                 f32 dx = 48.0f * spread;
 
                 DrawQuadAtCorners(&g_vsSetupWizardRects[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (dx + center), (s32) (266.0f + dy));
@@ -1705,7 +1714,7 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             f32 dy = 40.0f * spread;
             f32 dx = 48.0f * spread;
             f32 selProgress = progress + (f32) (sel * 0x60);
-            f32 center = 178.0f + selProgress;
+            f32 center = VsTrackCenter(selProgress);
 
             DrawQuadAtCorners(&g_vsSetupWizardRects[0x25], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (dx + center), (s32) (266.0f + dy));
             spread = wizard->slotScale[sel].current;
