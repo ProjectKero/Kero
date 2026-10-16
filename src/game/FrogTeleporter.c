@@ -264,7 +264,7 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
 /**
  * @note Address: 0x800512D0
  * @note Size: 0x554
- * @note Match: 98.91% (fuzzy) 68 (objcmp) 68 (rawdiff)
+ * @note Match: 99.72% (fuzzy) 17 (objcmp) 17 (rawdiff)
  *
  * Per-frame update of a Frog Teleporter (ACTOR_CODE_FROG_TELEPORTER). Its
  * state (FrogTeleporterState.mode) runs: wait for the frog to land on it
@@ -278,16 +278,16 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
  *
  * The landing sound is a one-case switch, as retail's cmpwi/beq/b is.
  *
- * NonMatching: `state` and the player's extra data take each other's saved
- * registers, and float register numbering in the orbit setup.
+ * NonMatching: float register numbering in the orbit setup (f5 and f7
+ * swap).
  */
 s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
     FrogTeleporterExtraData *extra = actor->extraData;
-    FrogTeleporterState *state = &extra->state;
     Actor *player;
-    Actor *marker;
     Actor *carrier;
     RenderSlotExtraData *playerExtra;
+    Actor *marker;
+    FrogTeleporterState *state = &extra->state;
     f32 limit;
     f32 turn;
     f32 sine;
