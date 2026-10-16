@@ -648,7 +648,7 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
 /**
  * @note Address: 0x800B6FE0
  * @note Size: 0x348
- * @note Match: 99.95% (fuzzy) 2 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Collects every `Actor` within `threshold` of the segment from
  * `actor`'s own cached position (`actor+0x38`, the same AABB-shaped
@@ -695,26 +695,23 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
  * `resultNext`) and continues to the next candidate (no early return -
  * every matching candidate in the queried box is collected).
  *
- * NonMatching: retail loads kSweepTwo into f0 and the minimum extent into
- * f1 (ours the other way round).
+ * The pad is written out in each bound, and added before the position on
+ * the max side; a shared `pad` local or `+ pad` last moves kSweepTwo and the
+ * sums into other registers.
  */
 Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
-    f32 pad = kSweepTwo * threshold;
     f32 box[2][3];
     Actor *node;
     Actor *result;
     Mtx44 mtx;
     SweepQueryContext record;
 
-    box[0][0] = actor->pos.x + actor->extentMin.x - pad;
-    /* Self-assignment: an artificial register-allocator perturbation from the
-     * permuter, no retail source basis. threshold is not volatile, so it is a no-op. */
-    record.threshold = record.threshold;
-    box[0][1] = actor->pos.y + actor->extentMin.y - pad;
-    box[0][2] = actor->pos.z + actor->extentMin.z - pad;
-    box[1][0] = actor->pos.x + actor->extentMax.x + pad;
-    box[1][1] = actor->pos.y + actor->extentMax.y + pad;
-    box[1][2] = actor->pos.z + actor->extentMax.z + pad;
+    box[0][0] = actor->pos.x + actor->extentMin.x - kSweepTwo * threshold;
+    box[0][1] = actor->pos.y + actor->extentMin.y - kSweepTwo * threshold;
+    box[0][2] = actor->pos.z + actor->extentMin.z - kSweepTwo * threshold;
+    box[1][0] = kSweepTwo * threshold + (actor->pos.x + actor->extentMax.x);
+    box[1][1] = kSweepTwo * threshold + (actor->pos.y + actor->extentMax.y);
+    box[1][2] = kSweepTwo * threshold + (actor->pos.z + actor->extentMax.z);
 
     node = QueryCollisionTreeRange(g_scene->poolNodeListHead, box[0], box[1], 0x104);
     if (node == NULL) {
