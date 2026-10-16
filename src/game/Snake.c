@@ -149,17 +149,20 @@ void SetSnakeLaunch(Actor *actor, f32 a, f32 b) {
  * it, turned to face the player (flat), and the pad's event is started.
  */
 void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
-    Actor *target = state->target;
-    Actor *player = g_levelData->player;
-    RenderSlotExtraData *targetExtra = target->extraData;
+    s32 value;
+    Actor *player;
+    RenderSlotExtraData *targetExtra;
     Actor *burst;
     GrassBurstExtraData *burstExtra;
     BurstPiece *piece;
-    s32 value;
+    Actor *target;
     s32 i;
     f32 dx;
     f32 dz;
 
+    target = state->target;
+    player = g_levelData->player;
+    targetExtra = target->extraData;
     SwitchAnimChannel(target, 2);
     targetExtra->flags |= RENDER_SLOT_ANIM_HOLD;
     target->flags &= ~ACTOR_FLAG_HIDDEN;
@@ -233,12 +236,12 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
  * the burst's timer store is scheduled two loads earlier than retail's.
  */
 void TickPieceBurstWait(Scene *scene, Actor *actor, SnakeState *state) {
+    f32 targetX;
     Actor *target = state->target;
     RenderSlotExtraData *targetExtra = target->extraData;
     f32 dx;
     f32 dz;
     f32 lenSq;
-    f32 targetX;
     f32 targetZ;
 
     if (g_levelData->player != NULL || (g_levelData->flags & 0x800)) {
