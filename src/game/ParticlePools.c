@@ -1145,7 +1145,7 @@ void BuildWavePool(Actor *owner, s32 index, void *params) {
 /**
  * @note Address: 0x8003B620
  * @note Size: 0x1CC
- * @note Match: 98.96% (fuzzy) 31 (objcmp) 31 (rawdiff)
+ * @note Match: 100%
  *
  * Operates on the trail pool `owner`'s table holds at `index` (owner+0x68):
  * mode 0 runs BuildNoisePool, 2 BuildRibbonPool and 4 BuildWavePool on it with
@@ -1154,8 +1154,6 @@ void BuildWavePool(Actor *owner, s32 index, void *params) {
  * (with three packed colors unpacked to floats and the per-step value at
  * +0x6C worked out from +0x68/+0x70) and marks every particle unused. Other
  * modes do nothing.
- *
- * NonMatching: register numbering and instruction scheduling.
  */
 void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
     TrailPoolParams *p = (TrailPoolParams *) params;
@@ -1182,7 +1180,7 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
         if (pool != NULL) {
             ((TrailPool **) owner->particleTasks)[index] = pool;
             pool->bounds = (Actor *) owner;
-            pool->flags = 0;
+            pool->flags = i = 0;
             pool->emitRate = p->unk4;
             pool->life = p->unk8;
             pool->lifeSpread = p->unkC;
@@ -1203,7 +1201,7 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
             pool->vertexArray = p->unk38;
             pool->state = 6;
             particle = pool->particles;
-            for (i = 0; i < pool->count; i++, particle++) {
+            for (; i < pool->count; i++, particle++) {
                 particle->age = -1.0f;
             }
         }
