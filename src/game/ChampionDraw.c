@@ -1113,8 +1113,8 @@ static inline void DrawSlidingRect(FloatUvRect *rects, s32 index, f32 slide) {
 
 /* Moves `rect`'s texture coordinates `du` along its atlas row. */
 static inline void ShiftRectU(FloatUvRect *rect, s16 du) {
-    rect->uv.corners.u0 += du;
-    rect->uv.corners.u1 += du;
+    rect->uv.u0 += du;
+    rect->uv.u1 += du;
 }
 
 /* Draws `src` showing the atlas cell `du` along from its own (a digit). */
@@ -1442,7 +1442,7 @@ void DrawChampionOverlay(LevelData *level) {
             if (level->shot.power > 0.0f) {
                 rect = g_shotMeterRects[1];
                 rect.x1 = 464.0f * level->shot.power + rect.x0;
-                rect.uv.corners.u1 = 16384.0f * (464.0f * level->shot.power) / 512.0f + rect.uv.corners.u0;
+                rect.uv.u1 = 16384.0f * (464.0f * level->shot.power) / 512.0f + rect.uv.u0;
                 DrawSlidingRect(&rect, 0, slide);
             }
             {
@@ -1812,17 +1812,17 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
             u8 turn = rec->strokeIndex;
 
             if (turn < 4) {
-                rect.uv.corners.v0 = 0;
-                rect.uv.corners.v1 = 0x1492;
-                rect.uv.corners.u0 = DIGIT_CELL_U0(turn);
-                rect.uv.corners.u1 = DIGIT_CELL_U1(turn);
+                rect.uv.v0 = 0;
+                rect.uv.v1 = 0x1492;
+                rect.uv.u0 = DIGIT_CELL_U0(turn);
+                rect.uv.u1 = DIGIT_CELL_U1(turn);
             } else {
                 s32 column = turn - 4;
 
-                rect.uv.corners.v0 = 0x1492;
-                rect.uv.corners.v1 = 0x2924;
-                rect.uv.corners.u0 = DIGIT_CELL_U0(column);
-                rect.uv.corners.u1 = DIGIT_CELL_U1(column);
+                rect.uv.v0 = 0x1492;
+                rect.uv.v1 = 0x2924;
+                rect.uv.u0 = DIGIT_CELL_U0(column);
+                rect.uv.u1 = DIGIT_CELL_U1(column);
             }
         }
         DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
@@ -1835,7 +1835,7 @@ void DrawChampionTurnIntro(void *ctx_, void *rec_) {
     do {
         digitRect--;
         rect = *digitRect;
-        SetDigitUv(&rect.uv.corners, bonus % 10);
+        SetDigitUv(&rect.uv, bonus % 10);
         DrawColoredFloatUvRectQuad(&rect, color, 1.0f);
         bonus /= 10;
     } while (bonus > 0);
@@ -2017,10 +2017,10 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
         centreY = 418.0f;
     }
     phase = phaseTime / 3.0f;
-    rect.uv.corners.u0 = g_ringUvRows[1][0];
-    rect.uv.corners.v0 = g_ringUvRows[1][1];
-    rect.uv.corners.u1 = g_ringUvRows[2][2];
-    rect.uv.corners.v1 = g_ringUvRows[2][3];
+    rect.uv.u0 = g_ringUvRows[1][0];
+    rect.uv.v0 = g_ringUvRows[1][1];
+    rect.uv.u1 = g_ringUvRows[2][2];
+    rect.uv.v1 = g_ringUvRows[2][3];
     DrawColorRing(&rect, &packed, phase, centreY, depth);
     phaseTime += 1.0f;
     if (phaseTime >= 3.0f) {

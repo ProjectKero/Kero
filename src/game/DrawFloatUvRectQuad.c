@@ -18,13 +18,13 @@
 void DrawFloatUvRectQuad(FloatUvRect *rect, f32 depth) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(rect->x0, rect->y0, depth);
-    GXTexCoord2s16(rect->uv.corners.u0, rect->uv.corners.v0);
+    GXTexCoord2s16(rect->uv.u0, rect->uv.v0);
     GXPosition3f32(rect->x1, rect->y0, depth);
-    GXTexCoord2s16(rect->uv.corners.u1, rect->uv.corners.v0);
+    GXTexCoord2s16(rect->uv.u1, rect->uv.v0);
     GXPosition3f32(rect->x1, rect->y1, depth);
-    GXTexCoord2s16(rect->uv.corners.u1, rect->uv.corners.v1);
+    GXTexCoord2s16(rect->uv.u1, rect->uv.v1);
     GXPosition3f32(rect->x0, rect->y1, depth);
-    GXTexCoord2s16(rect->uv.corners.u0, rect->uv.corners.v1);
+    GXTexCoord2s16(rect->uv.u0, rect->uv.v1);
     GXEnd();
 }
 
@@ -45,16 +45,16 @@ void DrawColoredFloatUvRectQuad(FloatUvRect *rect, u32 color, f32 depth) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(rect->x0, rect->y0, depth);
     GXColor4u8(r, g, b, a);
-    GXTexCoord2s16(rect->uv.corners.u0, rect->uv.corners.v0);
+    GXTexCoord2s16(rect->uv.u0, rect->uv.v0);
     GXPosition3f32(rect->x1, rect->y0, depth);
     GXColor4u8(r, g, b, a);
-    GXTexCoord2s16(rect->uv.corners.u1, rect->uv.corners.v0);
+    GXTexCoord2s16(rect->uv.u1, rect->uv.v0);
     GXPosition3f32(rect->x1, rect->y1, depth);
     GXColor4u8(r, g, b, a);
-    GXTexCoord2s16(rect->uv.corners.u1, rect->uv.corners.v1);
+    GXTexCoord2s16(rect->uv.u1, rect->uv.v1);
     GXPosition3f32(rect->x0, rect->y1, depth);
     GXColor4u8(r, g, b, a);
-    GXTexCoord2s16(rect->uv.corners.u0, rect->uv.corners.v1);
+    GXTexCoord2s16(rect->uv.u0, rect->uv.v1);
     GXEnd();
 }
 
@@ -73,13 +73,13 @@ void DrawFloatUvRectQuadOffsetX(FloatUvRect *rect, f32 depth, f32 dx) {
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(r.x0, r.y0, depth);
-    GXTexCoord2s16(r.uv.corners.u0, r.uv.corners.v0);
+    GXTexCoord2s16(r.uv.u0, r.uv.v0);
     GXPosition3f32(r.x1, r.y0, depth);
-    GXTexCoord2s16(r.uv.corners.u1, r.uv.corners.v0);
+    GXTexCoord2s16(r.uv.u1, r.uv.v0);
     GXPosition3f32(r.x1, r.y1, depth);
-    GXTexCoord2s16(r.uv.corners.u1, r.uv.corners.v1);
+    GXTexCoord2s16(r.uv.u1, r.uv.v1);
     GXPosition3f32(r.x0, r.y1, depth);
-    GXTexCoord2s16(r.uv.corners.u0, r.uv.corners.v1);
+    GXTexCoord2s16(r.uv.u0, r.uv.v1);
     GXEnd();
 }
 
@@ -101,12 +101,12 @@ void DrawFloatUvRectQuadOffsetXY(FloatUvRect *rect, f32 depth, f32 dx, f32 dy) {
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(r.x0, r.y0, depth);
-    GXTexCoord2s16(r.uv.corners.u0, r.uv.corners.v0);
+    GXTexCoord2s16(r.uv.u0, r.uv.v0);
     GXPosition3f32(r.x1, r.y0, depth);
-    GXTexCoord2s16(r.uv.corners.u1, r.uv.corners.v0);
+    GXTexCoord2s16(r.uv.u1, r.uv.v0);
     GXPosition3f32(r.x1, r.y1, depth);
-    GXTexCoord2s16(r.uv.corners.u1, r.uv.corners.v1);
+    GXTexCoord2s16(r.uv.u1, r.uv.v1);
     GXPosition3f32(r.x0, r.y1, depth);
-    GXTexCoord2s16(r.uv.corners.u0, r.uv.corners.v1);
+    GXTexCoord2s16(r.uv.u0, r.uv.v1);
     GXEnd();
 }

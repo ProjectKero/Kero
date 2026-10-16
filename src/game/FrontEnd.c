@@ -84,7 +84,7 @@ TexturedRect g_frontEndMenuRects[10] = {
     {35, 419, 299, 451, 4096, 7680, 12544, 8704},
 };
 
-FloatUvRect g_frontEndTitleBox = {27.0f, 378.0f, 307.0f, 418.0f, {{0x1000, 0x2200, 0x3300, 0x2700}}};
+FloatUvRect g_frontEndTitleBox = {27.0f, 378.0f, 307.0f, 418.0f, {0x1000, 0x2200, 0x3300, 0x2700}};
 
 TexturedRect g_frontEndLoadingRectEarly = {192, 144, 448, 336, 0, 0, 16384, 16384};
 
