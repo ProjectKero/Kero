@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Remove numeric casts that do not change codegen (or that improve it).
+
+For each source file given, every numeric cast like `(s32) x` or `(u8)x` is
+removed in turn; the unit is recompiled with its real compile command, and
+the removal is kept when the object is byte-identical to before, or when no
+function's raw diff against retail gets worse and the total gets better.
+Kept removals become the new baseline for the next cast. Pointer casts are
+left alone: dropping one can lean on an implicit pointer conversion.
+
+    python tools/cast_sweep.py src/game/Foo.c [src/game/Bar.c ...] [-j 4] [--dry-run]
+
+Files are worked in parallel (one worker per file); each writes its result
+back only when it finishes. Rebuild with ninja afterwards and run the usual
+checks (DOL hash, sync_match_percentages).
+"""
+import argparse
+import hashlib
+import os
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+from multiprocessing import Pool
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import elfutil  # noqa: E402
+
+NUMERIC = r'(?:const )?(?:unsigned |signed )?(?:s8|u8|s16|u16|s32|u32|s64|u64|f32|f64|int|char|short|long|BOOL)'
+CAST_RE = re.compile(r'\(' + NUMERIC + r'\) ?(?=[A-Za-z_(&*~!-])')
+
+
+def compile_cmd(src):
+    """The unit's real compile command, minus dependency output."""
+    rel = os.path.relpath(src, ROOT)
+    obj = 'build/GKREB2/' + rel[:-2] + '.o'
+    out = subprocess.run(['ninja', '-t', 'commands', obj], cwd=ROOT, capture_output=True, text=True).stdout
+    line = out.strip().splitlines()[-1].split(' && ')[0]
+    args = shlex.split(line)
+    args = [a for a in args if a != '-MMD']
+    return args, rel
+
+
+def build(args, rel, text, workdir):
+    base = os.path.basename(rel)
+    srcpath = os.path.join(workdir, base)
+    with open(srcpath, 'w') as f:
+        f.write(text)
+    a = list(args)
+    a[a.index(rel)] = srcpath
+    a[a.index('-o') + 1] = workdir
+    r = subprocess.run(a, cwd=ROOT, capture_output=True, text=True)
+    objpath = os.path.join(workdir, base[:-2] + '.o')
+    if r.returncode != 0 or not os.path.exists(objpath):
+        return None
+    with open(objpath, 'rb') as f:
+        data = f.read()
+    os.remove(objpath)
+    return objpath, data
+
+
+def score(target, objpath, data):
+    with open(objpath, 'wb') as f:
+        f.write(data)
+    out = {}
+    for s in elfutil.list_symbols(objpath):
+        name = s[0]
+        try:
+            ok, diffs = elfutil.raw_bytes_match(target, objpath, name)
+        except Exception:
+            continue
+        out[name] = 0 if ok else len(diffs)
+    return out
+
+
+def sweep(job):
+    src, dry = job
+    args, rel = compile_cmd(src)
+    target = os.path.join(ROOT, 'build/GKREB2/obj', rel[len('src/'):-2] + '.o')
+    text = open(os.path.join(ROOT, rel)).read()
+    with tempfile.TemporaryDirectory() as wd:
+        b = build(args, rel, text, wd)
+        if b is None:
+            return rel, 0, 0, 'baseline does not compile'
+        objpath, data = b
+        have_target = os.path.exists(target)
+        base_md5 = hashlib.md5(data).hexdigest()
+        base_score = score(target, objpath, data) if have_target else {}
+        kept = improved = 0
+        pos = 0
+        while True:
+            m = CAST_RE.search(text, pos)
+            if not m:
+                break
+            cand = text[:m.start()] + text[m.end():]
+            r = build(args, rel, cand, wd)
+            accept = better = False
+            if r is not None:
+                cobj, cdata = r
+                if hashlib.md5(cdata).hexdigest() == base_md5:
+                    accept = True
+                elif have_target:
+                    cs = score(target, cobj, cdata)
+                    if cs.keys() == base_score.keys() and all(cs[k] <= base_score[k] for k in cs) \
+                            and sum(cs.values()) < sum(base_score.values()):
+                        accept = better = True
+                        base_score = cs
+                        base_md5 = hashlib.md5(cdata).hexdigest()
+            if accept:
+                text = cand
+                kept += 1
+                improved += better
+                pos = m.start()
+            else:
+                pos = m.end()
+        if not dry and kept:
+            with open(os.path.join(ROOT, rel), 'w') as f:
+                f.write(text)
+    return rel, kept, improved, ''
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('files', nargs='+')
+    ap.add_argument('-j', type=int, default=4)
+    ap.add_argument('--dry-run', action='store_true')
+    a = ap.parse_args()
+    jobs = [(os.path.abspath(f), a.dry_run) for f in a.files]
+    with Pool(a.j) as p:
+        for rel, kept, improved, err in p.imap_unordered(sweep, jobs):
+            print(f'{rel}: {kept} removed, {improved} improved {err}'.rstrip(), flush=True)
+
+
+if __name__ == '__main__':
+    main()

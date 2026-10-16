@@ -260,22 +260,22 @@ void BuildNoisePool(Actor *owner, s32 index, void *params) {
         pool->mode = p->mode;
         pool->color = p->colorA;
         pool->colorB = p->colorB;
-        rgbA.v[0] = (f32) pool->color.r / 255.0f;
-        rgbA.v[1] = (f32) pool->color.g / 255.0f;
-        rgbA.v[2] = (f32) pool->color.b / 255.0f;
-        rgbA.v[3] = (f32) pool->color.a / 255.0f;
-        rgbB.v[0] = (f32) pool->colorB.r / 255.0f;
-        rgbB.v[1] = (f32) pool->colorB.g / 255.0f;
-        rgbB.v[2] = (f32) pool->colorB.b / 255.0f;
-        rgbB.v[3] = (f32) pool->colorB.a / 255.0f;
+        rgbA.v[0] = pool->color.r / 255.0f;
+        rgbA.v[1] = pool->color.g / 255.0f;
+        rgbA.v[2] = pool->color.b / 255.0f;
+        rgbA.v[3] = pool->color.a / 255.0f;
+        rgbB.v[0] = pool->colorB.r / 255.0f;
+        rgbB.v[1] = pool->colorB.g / 255.0f;
+        rgbB.v[2] = pool->colorB.b / 255.0f;
+        rgbB.v[3] = pool->colorB.a / 255.0f;
         RgbToHsv(hsvA.v, rgbA.v);
         RgbToHsv(hsvB.v, rgbB.v);
         particle = pool->particles;
         angle = 0.0f;
         pool->hsv = hsvA;
         radius = p->radius;
-        hueStep = 1.0f / (f32) p->count;
-        angleStep = 6.2831855f / (f32) p->count;
+        hueStep = 1.0f / p->count;
+        angleStep = 6.2831855f / p->count;
         for (i = 0; i < (s32) p->count; i++, particle++) {
             SinCosPoly(&sinA, &cosA, angle);
             particle->pos.x = radius * cosA;
@@ -399,13 +399,13 @@ s32 UpdateRibbonPool(void *arg0, f32 dt) {
     }
     pool->liveCount = live;
 
-    owed = (f32) pool->emitRate * dt + pool->emitAccum;
-    spawn = (s32) owed;
+    owed = pool->emitRate * dt + pool->emitAccum;
+    spawn = owed;
     if (pool->bounds != NULL && !(pool->flags & 0x60)) {
         pool->pos = pool->bounds->pos;
     }
     if (!(pool->flags & 4)) {
-        pool->emitAccum = owed - (f32) spawn;
+        pool->emitAccum = owed - spawn;
     } else {
         pool->emitAccum = owed;
         spawn = 0;
@@ -709,13 +709,13 @@ s32 UpdateTrailPoolEmitter(void *arg0, f32 dt) {
     TrailParticle *p;
 
     pool->liveCount = StepParticlePool(pool, dt);
-    owed = (f32) pool->emitRate * dt + pool->emitAccum;
-    spawn = (s32) owed;
+    owed = pool->emitRate * dt + pool->emitAccum;
+    spawn = owed;
     if (pool->bounds != NULL && !(pool->flags & 0x60)) {
         pool->pos = pool->bounds->pos;
     }
     if (!(pool->flags & 4)) {
-        pool->emitAccum = owed - (f32) spawn;
+        pool->emitAccum = owed - spawn;
     } else {
         pool->emitAccum = owed;
         spawn = 0;
@@ -1075,22 +1075,22 @@ void BuildWavePool(Actor *owner, s32 index, void *params) {
         pool->mode = p->mode;
         pool->color = p->colorA;
         pool->colorB = p->colorB;
-        rgbA.v[0] = (f32) pool->color.r / 255.0f;
-        rgbA.v[1] = (f32) pool->color.g / 255.0f;
-        rgbA.v[2] = (f32) pool->color.b / 255.0f;
-        rgbA.v[3] = (f32) pool->color.a / 255.0f;
-        rgbB.v[0] = (f32) pool->colorB.r / 255.0f;
-        rgbB.v[1] = (f32) pool->colorB.g / 255.0f;
-        rgbB.v[2] = (f32) pool->colorB.b / 255.0f;
-        rgbB.v[3] = (f32) pool->colorB.a / 255.0f;
+        rgbA.v[0] = pool->color.r / 255.0f;
+        rgbA.v[1] = pool->color.g / 255.0f;
+        rgbA.v[2] = pool->color.b / 255.0f;
+        rgbA.v[3] = pool->color.a / 255.0f;
+        rgbB.v[0] = pool->colorB.r / 255.0f;
+        rgbB.v[1] = pool->colorB.g / 255.0f;
+        rgbB.v[2] = pool->colorB.b / 255.0f;
+        rgbB.v[3] = pool->colorB.a / 255.0f;
         RgbToHsv(hsvA.v, rgbA.v);
         RgbToHsv(hsvB.v, rgbB.v);
         particle = pool->particles;
         angle = 0.0f;
         pool->hsv = hsvA;
         radius = p->radius;
-        hueStep = 1.0f / (f32) p->count;
-        angleStep = 6.2831855f / (f32) p->count;
+        hueStep = 1.0f / p->count;
+        angleStep = 6.2831855f / p->count;
         for (i = 0; i < (s32) p->count; i++, particle++) {
             SinCosPoly(&sinA, &cosA, angle);
             particle->pos.x = radius * cosA;
