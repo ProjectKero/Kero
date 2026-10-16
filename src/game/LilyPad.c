@@ -233,9 +233,7 @@ s32 TickLilyPadWobble(void *a, Actor *self, void *extra) {
  * NonMatching: in state 3 retail keeps only the fade across the SinPoly call
  * and this compile also holds the remaining time and its constant.
  */
-/* Seconds left before the lily pad's timer reaches its 3-second limit. Split out as an
- * artificial register-allocator perturbation with no confirmed basis in retail source;
- * value-identical to the inline `3.0f - extra->timer`. */
+/* Seconds left before the lily pad's timer reaches its 3-second limit. */
 inline float LilyPadRemainingTime(LilyPadExtraData *extra) {
     return 3.0f - extra->timer;
 }

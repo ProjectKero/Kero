@@ -566,10 +566,6 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
  * face along the move once that is long enough. Returns 0.
  *
  * NonMatching: the int conversion constant lives in the unit's shared pool (@324), the spline parameter gets f26 where retail uses f22, and one fmadds has its multiplicands swapped.
- *
- * SplineParamFromCtxs (the same four ctx arguments) and the `(0, scene->frameDt)`
- * comma expression are artificial register-allocator perturbations with no
- * confirmed basis in retail source; both are value-identical.
  */
 inline f32 SplineParamFromCtxs(DinoBirdExtraData *arg0, DinoBirdExtraData *arg1, DinoBirdExtraData *arg2, DinoBirdExtraData *arg3)
 {
@@ -663,11 +659,7 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
  * kept as `prevPos`.
  *
  * NonMatching: register numbering in the wrap loop (retail copies the wrapped flag's zero for the segment instead of loading a second one), a different callee-saved register split (retail keeps the tick in r29 and the owner in r28), the retail jump table and the shared-pool conversion constant.
-  *
- * The `ends[2]` pointer pair (the carrier's basis and the previous position) and the
- * `countA + -2` spelling are artificial register-allocator perturbations with no
- * confirmed basis in retail source; they are value-identical.
-*/
+  */
 void TickDinoBird(Scene *scene, Actor *actor) {
     DinoBirdExtraData *ctx = actor->extraData;
     f32 t;

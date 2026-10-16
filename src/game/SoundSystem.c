@@ -406,10 +406,7 @@ void PreloadMusicFile(s32 value) {
  *
  * NonMatching: register numbering only (which register holds the cached
  * `g_musicStreamState` base and which `frames`). The step's delta uses
- * `targetVolume << 8` unmasked, unlike the two stores of the Q8 value. The
- * `& 0xFFFFFFFFFFFFFFFFu` on the zero-frame `current` store is an artificial
- * register-allocator perturbation (a no-op mask) with no confirmed basis in retail
- * source; it brings the object from 15 to 10 raw differences.
+ * `targetVolume << 8` unmasked, unlike the two stores of the Q8 value.
  */
 void SetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs) {
     MusicStreamState *base = &g_musicStreamState;
