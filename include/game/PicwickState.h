@@ -46,7 +46,7 @@ typedef struct PicwickScreen {
                     OverlayFade bgmLevel[4];       /* 0x064: the BGM volume (0-3) */
                     OverlayFade seLevel[4];        /* 0x084: the SE volume (0-3) */
                     OverlayFade vibration[2];      /* 0x0A4: by saveSlot->flags bit 2 */
-                    OverlayFade controllerType[3]; /* 0x0B4 */
+                    OverlayFade controllerLayout[3]; /* 0x0B4 */
                 };
             };
         };

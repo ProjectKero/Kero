@@ -534,7 +534,7 @@ void DrawPicwickSelectionWindow(PicwickScreen *state) {
  * rows with their end caps, the title and the bars; with the cursor row at 4
  * (state + 0x7E5) the controller diagram, its six button icons taken from
  * the controller layout table in front of the grid positions (six bytes per
- * controller type, the save slot's); each of the fifteen volume ticks fades
+ * controller layout, the save slot's); each of the fifteen volume ticks fades
  * with its own accumulator at state + 0x54; and, while the highlighted row
  * is one of the first four with the state byte at +0x7DF at 6, the row's
  * description.
@@ -585,17 +585,17 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
         for (i = 0x58; i < 0x5B; i++) {
             DrawColoredQuad(&g_picwickFrameRects[i], 1, color);
         }
-        icon = g_picwickControllerIcons[saveSlot->controllerType][0];
+        icon = g_picwickControllerIcons[saveSlot->controllerLayout][0];
         DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x40, 0x16F);
-        icon = g_picwickControllerIcons[saveSlot->controllerType][1];
+        icon = g_picwickControllerIcons[saveSlot->controllerLayout][1];
         DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x40, 0x185);
-        icon = g_picwickControllerIcons[saveSlot->controllerType][2];
+        icon = g_picwickControllerIcons[saveSlot->controllerLayout][2];
         DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0xFC, 0x16F);
-        icon = g_picwickControllerIcons[saveSlot->controllerType][3];
+        icon = g_picwickControllerIcons[saveSlot->controllerLayout][3];
         DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0xFC, 0x185);
-        icon = g_picwickControllerIcons[saveSlot->controllerType][4];
+        icon = g_picwickControllerIcons[saveSlot->controllerLayout][4];
         DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x1B8, 0x16F);
-        icon = g_picwickControllerIcons[saveSlot->controllerType][5];
+        icon = g_picwickControllerIcons[saveSlot->controllerLayout][5];
         DrawColoredQuadOffset(&g_picwickFrameRects[icon + 0x5B], 1, color, 0x1B8, 0x185);
     }
 
@@ -964,7 +964,7 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
  *  - 4/5: the FROGS tab's party and frog grid - A takes a frog out of or
  *    into the party (a frog joins only when grown past 2);
  *  - 6: the OPTIONS tab - sound mode, BGM and SE volume, the second
- *    toggle and the controller type, edited in the save slot directly.
+ *    toggle and the controller layout, edited in the save slot directly.
  * In every mode except idle, B leaves for the shop (when the shop opened
  * the screen) or the world hub, and holding X shows the selection window
  * and ignores the other buttons. Moving the cursor retargets cursorX and
@@ -1825,20 +1825,20 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     break;
                 case 4: /* Controller Type */
                     if (inputBits & PAD_BUTTON_LEFT) {
-                        u8 controllerType = saveSlot->controllerType;
-                        if (controllerType != 0) {
-                            controllerType -= 1;
-                            saveSlot->controllerType = controllerType;
+                        u8 controllerLayout = saveSlot->controllerLayout;
+                        if (controllerLayout != 0) {
+                            controllerLayout -= 1;
+                            saveSlot->controllerLayout = controllerLayout;
                             PlayUISound(0x184);
                         } else {
                             PlayUISound(0x17C);
                         }
                     }
                     if (inputBits & PAD_BUTTON_RIGHT) {
-                        u8 controllerType = saveSlot->controllerType;
-                        if (controllerType < 2) {
-                            controllerType += 1;
-                            saveSlot->controllerType = controllerType;
+                        u8 controllerLayout = saveSlot->controllerLayout;
+                        if (controllerLayout < 2) {
+                            controllerLayout += 1;
+                            saveSlot->controllerLayout = controllerLayout;
                             PlayUISound(0x184);
                             return;
                         }
@@ -1863,7 +1863,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
  * panel in and the others out, fades the cursor out on the OPTIONS tab,
  * fades the tab highlight under the tab cursor in (mode 1 only), fades in
  * the option indicators matching the save slot's sound mode, BGM and SE
- * volume, second toggle and controller type, runs the option row's flash
+ * volume, vibration toggle and controller layout, runs the option row's flash
  * (state 1 for 0.2 s, then state 2 until 0.4 s) and ticks the screen fade.
  */
 void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
@@ -1960,7 +1960,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
         }
 
         for (i = 0; i < 3; i++) {
-            if (saveSlot->controllerType == i) {
+            if (saveSlot->controllerLayout == i) {
                 FadeUpOverlay(&state->fades[PICWICK_FADE_CONTROLLER_TYPE + i], 0.23333335f);
             } else {
                 FadeDownOverlay(&state->fades[PICWICK_FADE_CONTROLLER_TYPE + i], (2.0f / 15.0f));

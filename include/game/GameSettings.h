@@ -10,7 +10,7 @@
  *    rumble on, mono when the console is set to mono. The save slot's
  *    flags word uses the same bits.
  *  - bgmVolume/seVolume: 0-3, seeded to 3; the Options rows 1 and 2.
- *  - controllerType: the button layout, A/B/C (0-2), seeded to 0; the
+ *  - controllerLayout: the button layout, A/B/C (0-2), seeded to 0; the
  *    Options row 4. Each layout has its own icon set.
  *  - language: the active language index (GetLanguage).
  *  - pad6: never read or written. */
@@ -21,7 +21,7 @@ typedef struct GameSettings {
     u16 optionFlags;      /* +0x0: OPTION_FLAG_* */
     u8 bgmVolume;         /* +0x2 - 0-3, default 3 (max) */
     u8 seVolume;          /* +0x3 - 0-3, default 3 (max) */
-    u8 controllerType;    /* +0x4 - 0=A/1=B/2=C, default 0 */
+    u8 controllerLayout;    /* +0x4 - 0=A/1=B/2=C, default 0 */
     u8 language;          /* +0x5 */
     u8 pad6[2];           /* +0x6-0x7 - possibly Vibration, unconfirmed */
 } GameSettings;

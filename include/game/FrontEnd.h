@@ -34,12 +34,12 @@ s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elaps
  * g_frontEndPhaseHandlers, see FrontEndPhases's own top comment),
  * carved out of the same 10-entry hub "item" blob every other phase
  * handler reuses for its own private scratch - only the fields this
- * menu's fields are FrontEndState's (stereoMono..controllerTypeScale,
+ * menu's fields are FrontEndState's (stereoMono..controllerLayoutScale,
  * itemScale[5], and the shared scrollPhase the dispatcher advances). 5 selectable
  * rows (cursor 0-4) map 1:1 onto the retail Options screen the user
  * already screenshotted: Sound (Stereo/Mono), BGM volume, SE volume,
- * a 2-choice toggle (Vibration?), and Controller Type (A/B/C) - matching
- * GameSettings' own bgmVolume/seVolume/controllerType fields exactly, plus
+ * the Vibration toggle, and Controller Type (A/B/C) - matching
+ * GameSettings' own bgmVolume/seVolume/controllerLayout fields exactly, plus
  * 2 single-bit fields packed into GameSettings.optionFlags (bit 0 =
  * the Stereo/Mono choice already documented there; bit 2, newly found
  * here, is a second on/off toggle GameSettings.h had only guessed might

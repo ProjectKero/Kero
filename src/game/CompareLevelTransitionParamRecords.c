@@ -33,7 +33,7 @@ void SetupChampionCourseHole(WorldHubCourse *course, s32 hole, s32 score) {
     params->players[0].unk1 = 0;
     params->players[0].unk9 = 0;
     params->players[0].padSlot = 0;
-    params->players[0].fieldA = g_currentSaveSlot->controllerType;
+    params->players[0].fieldA = g_currentSaveSlot->controllerLayout;
     rival = course->characterId;
     if (rival != 0) {
         params->playerCount = 2;

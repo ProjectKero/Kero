@@ -24,7 +24,7 @@ typedef struct PicwickLayout {
 extern PicwickLayout g_picwickLayout;
 
 /* The OPTIONS tab's six button icons (indices from g_picwickFrameRects[0x5B])
- * per controller type. */
+ * per controller layout. */
 extern u8 g_picwickControllerIcons[3][6];
 
 #endif

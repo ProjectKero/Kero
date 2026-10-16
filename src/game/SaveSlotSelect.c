@@ -368,7 +368,7 @@ void ExitSaveSlotSelectState(void) {
         g_gameSettings.optionFlags = g_currentSaveSlot->flags;
         g_gameSettings.bgmVolume = g_currentSaveSlot->bgmVolume;
         g_gameSettings.seVolume = g_currentSaveSlot->seVolume;
-        g_gameSettings.controllerType = g_currentSaveSlot->controllerType;
+        g_gameSettings.controllerLayout = g_currentSaveSlot->controllerLayout;
     }
 
     if (g_saveSlotSelectState->widget != NULL) {
@@ -1060,7 +1060,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
             g_currentSaveSlot->flags = g_gameSettings.optionFlags;
             g_currentSaveSlot->bgmVolume = g_gameSettings.bgmVolume;
             g_currentSaveSlot->seVolume = g_gameSettings.seVolume;
-            g_currentSaveSlot->controllerType = g_gameSettings.controllerType;
+            g_currentSaveSlot->controllerLayout = g_gameSettings.controllerLayout;
             g_currentSaveSlot->playSeconds = 0;
             arg0->unk6E = 1;
         } else {
@@ -1858,7 +1858,7 @@ s32 SaveSlotPhaseHold11(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * Boot-time save-slot init: clears g_saveDataBuffer, points
  * g_currentSaveSlot at the slot 0x18 bytes into it, and seeds its flags
  * from g_gameSettings.optionFlags (bit 0 set when OSGetSoundMode()
- * returns nonzero), then copies the BGM/SE volumes and controller type
+ * returns nonzero), then copies the BGM/SE volumes and controller layout
  * from g_gameSettings.
  */
 void InitSoundEngineState(void) {
@@ -1873,7 +1873,7 @@ void InitSoundEngineState(void) {
 
     g_currentSaveSlot->bgmVolume = g_gameSettings.bgmVolume;
     g_currentSaveSlot->seVolume = g_gameSettings.seVolume;
-    g_currentSaveSlot->controllerType = g_gameSettings.controllerType;
+    g_currentSaveSlot->controllerLayout = g_gameSettings.controllerLayout;
 }
 
 /**

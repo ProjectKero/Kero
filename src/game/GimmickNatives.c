@@ -4784,7 +4784,7 @@ void OpStartNewGameSetup(KeroFiber *dest, void *stack) {
  * up a two-player g_levelTransitionParams on course 0x1D (the tutorial)
  * with exit reason 7, the preset choosing mode0 and which player slot is
  * the computer opponent; g_pendingPlayMode is 2 for a nonzero preset, else
- * 0. Copies the save slot's controller type to both players, clears its
+ * 0. Copies the save slot's controller layout to both players, clears its
  * courseHole and requests GAME_STATE_NOW_LOADING.
  *
  * For a preset above 10 `flag` is left uninitialized, as in retail.
@@ -4795,7 +4795,7 @@ void OpStartNewGameSetup(KeroFiber *dest, void *stack) {
 void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
     extern u8 g_strokePlaySelected;
     s32 flag;
-    u8 controllerType;
+    u8 controllerLayout;
 
     g_strokePlaySelected = ((s32 *) stack)[-1];
     g_levelTransitionParams.flags = 1;
@@ -4887,9 +4887,9 @@ void OpStartChampionOrStrokePlayPreset(KeroFiber *record, void *stack) {
         g_levelTransitionParams.courseIndex = 0x1D; /* the tutorial course */
         g_levelTransitionParams.exitReason = 7;
 
-        controllerType = g_currentSaveSlot->controllerType;
-        g_levelTransitionParams.players[1].fieldA = controllerType;
-        g_levelTransitionParams.players[0].fieldA = controllerType;
+        controllerLayout = g_currentSaveSlot->controllerLayout;
+        g_levelTransitionParams.players[1].fieldA = controllerLayout;
+        g_levelTransitionParams.players[0].fieldA = controllerLayout;
         g_currentSaveSlot->courseHole = 0;
 
         g_nextGameStateIndex = GAME_STATE_NOW_LOADING;

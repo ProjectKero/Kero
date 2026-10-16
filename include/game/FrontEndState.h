@@ -108,7 +108,7 @@ typedef struct FrontEndState {
     u8 bgmVolume;         /* 0x26 - 0-3 */
     u8 seVolume;          /* 0x27 - 0-3 */
     u8 rumble;            /* 0x28 - the Vibration row: OPTION_FLAG_RUMBLE of GameSettings.optionFlags */
-    u8 controllerType;    /* 0x29 - 0-2 */
+    u8 controllerLayout;    /* 0x29 - 0-2 */
     u16 scrollPhase;      /* 0x2A - dispatcher-advanced generic scroll/animation
                             * counter: UpdateFrontEndState increments
                             * this every real tick UNCONDITIONALLY (regardless
@@ -131,7 +131,7 @@ typedef struct FrontEndState {
     u8 pad38[4];
     f32 rumbleScale[2]; /* 0x3C - highlight scale of row 3's two buttons */
     u8 pad44[4];
-    f32 controllerTypeScale[3]; /* 0x48 - highlight scale of each Controller Type button */
+    f32 controllerLayoutScale[3]; /* 0x48 - highlight scale of each Controller Type button */
     TextureCacheEntry languageBgEntry; /* 0x54-0x5F - a 6th
                             * TextureCacheEntry-shaped slot, passed as
                             * `renderCtx` to DrawLanguageSelectMenu by

@@ -403,7 +403,7 @@ s32 GetStrokePlayGrade(s32 kind) {
  *    comment) - StrokePlay's init runs it a SECOND time, immediately after
  *    copying the course/mode byte pair, before touching DVD state at all.
  *
- * 3) Propagates `g_currentSaveSlot`'s own +0xC8 controllerType field
+ * 3) Propagates `g_currentSaveSlot`'s own +0xC8 controllerLayout field
  *    (include/game/GameSettings.h/SaveSlotState.h) into TWO
  *    `g_levelTransitionParams` byte fields (`+0xE` and `+0x32`) right after
  *    the zone-descriptor copy - not present in Attract Mode's init at all.
@@ -506,9 +506,9 @@ void InitLevelStateStrokePlay(void) {
     level->aimTarget = g_resolvedCourseHandle.zones[level->aimZone];
 
     {
-        u8 controllerType = g_currentSaveSlot->controllerType;
-        g_levelTransitionParams.players[0].fieldA = controllerType;
-        g_levelTransitionParams.players[1].fieldA = controllerType;
+        u8 controllerLayout = g_currentSaveSlot->controllerLayout;
+        g_levelTransitionParams.players[0].fieldA = controllerLayout;
+        g_levelTransitionParams.players[1].fieldA = controllerLayout;
     }
 
     level->playerCount = 0;

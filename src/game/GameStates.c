@@ -304,7 +304,7 @@ void MainLoop(void) {
     optionFlags = (OSGetSoundMode() != 0) + 4;
     g_gameSettings.bgmVolume = g_gameSettings.seVolume = 3;
     g_gameSettings.optionFlags = optionFlags;
-    g_gameSettings.controllerType = 0;
+    g_gameSettings.controllerLayout = 0;
     ResetLanguageToDefault();
 
     InitSoundBankAndAmbientChannels();

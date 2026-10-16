@@ -122,7 +122,7 @@ typedef struct SaveSlotData {
     u64 fuvObjectsShown; /* +0xC0 - one bit per FUV object; see
                            * UpdateCourseSelectHintCategoryBrowser's
                            * ToggleFuvObject. */
-    u8 controllerType; /* +0xC8 - see include/game/GameSettings.h. */
+    u8 controllerLayout; /* +0xC8 - see include/game/GameSettings.h. */
     u8 pendingUnlocks[0x27]; /* +0xC9 - unlock ids (0 ends the list) the world hub
                               * applies after the unlocksNotice popup */
     u8 clipNotice;      /* +0xF0 - show the world hub's "Got a new clip!" popup */
@@ -173,7 +173,7 @@ typedef struct SaveDataBuffer {
  * current save-slot record" - a general player-profile/progress block,
  * NOT anything sound-specific. It genuinely DOES hold a handful of
  * sound-related fields (the +0x3E flags word, +0xB6/+0xB7/
- * +0xC8 bgmVolume/seVolume/controllerType - see game/GameSettings.h),
+ * +0xC8 bgmVolume/seVolume/controllerLayout - see game/GameSettings.h),
  * because those are Options-screen settings that get saved per save-file
  * alongside everything else here - but sound settings are only one of
  * many unrelated categories confirmed on this struct: a money/points
@@ -205,7 +205,7 @@ typedef struct SaveDataBuffer {
  *     OpGetSaveSlotValue, case 1): 3 bytes packed little-endian-style
  *     into one value.
  *   +0x3E (flags word), +0xB6/+0xB7/+0xC8 (see game/GameSettings.h's
- *     bgmVolume/seVolume/controllerType), +0x41 (LevelState),
+ *     bgmVolume/seVolume/controllerLayout), +0x41 (LevelState),
  *     +0x7C (GetSoundEngineField/game/ApplyUnlockMask.c: an
  *     OR-accumulated unlock-mask s32; bits 0x10/0x20 also fire
  *     SetUnlockFlag(8)/(7)).
