@@ -1,4 +1,4 @@
-From 2a769ef4060a01d9878bed11cade723381643a54 Mon Sep 17 00:00:00 2001
+From 4da5ca28e10fb6b28293504460136a850161a899 Mon Sep 17 00:00:00 2001
 From: Project Kero <projectkero@protonmail.com>
 Date: Fri, 16 Oct 2026 00:31:25 +0000
 Subject: [PATCH] Kero-local patch: score a candidate that adds an
@@ -6,8 +6,8 @@ Subject: [PATCH] Kero-local patch: score a candidate that adds an
 
 ---
  src/permuter.py |  17 ++++
- src/uninit.py   | 218 ++++++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 235 insertions(+)
+ src/uninit.py   | 217 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 234 insertions(+)
  create mode 100644 src/uninit.py
 
 diff --git a/src/permuter.py b/src/permuter.py
@@ -54,10 +54,10 @@ index 8528436..3820be6 100644
  
 diff --git a/src/uninit.py b/src/uninit.py
 new file mode 100644
-index 0000000..4c74bb8
+index 0000000..af37913
 --- /dev/null
 +++ b/src/uninit.py
-@@ -0,0 +1,218 @@
+@@ -0,0 +1,217 @@
 +"""Find locals that may be read before they are assigned.
 +
 +The randomizer uses this to throw away mutations that introduce such a
@@ -275,7 +275,6 @@ index 0000000..4c74bb8
 +                state.add(p.name)
 +    checker.stmt(fn.body, state)
 +    return checker.flagged
-+
 -- 
 2.43.0
 
