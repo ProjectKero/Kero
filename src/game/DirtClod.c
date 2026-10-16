@@ -222,7 +222,7 @@ static inline s32 SetBillboardBlendState(ParticleTask *task, DirtClodExtraData *
 /**
  * @note Address: 0x8008F4C8
  * @note Size: 0x460
- * @note Match: 99.20% (fuzzy) 42 (objcmp) 42 (rawdiff)
+ * @note Match: 99.27% (fuzzy) 39 (objcmp) 39 (rawdiff)
  *
  * Draw callback of a ParticleTask whose particles are drawn as plain white
  * quads that face the camera: `size` either side of the particle's position,
@@ -244,11 +244,8 @@ void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
     s32 i;
 
     if (((ParticleTask *) item)->liveCount > 0) {
-        DirtClodExtraData *ownerExtra;
-
         GetInverseViewRotation(item, node, cameraMtx.m);
-        ownerExtra = owner->extraData;
-        fogWasOn = SetBillboardBlendState(item, ownerExtra);
+        fogWasOn = SetBillboardBlendState(item, owner->extraData);
         if (((ParticleTask *) item)->flags & 0x20) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
