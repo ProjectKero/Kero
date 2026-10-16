@@ -40,7 +40,7 @@ s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elaps
  * already screenshotted: Sound (Stereo/Mono), BGM volume, SE volume,
  * a 2-choice toggle (Vibration?), and Controller Type (A/B/C) - matching
  * GameSettings' own bgmVolume/seVolume/controllerType fields exactly, plus
- * 2 single-bit fields packed into GameSettings.soundModeOffset (bit 0 =
+ * 2 single-bit fields packed into GameSettings.optionFlags (bit 0 =
  * the Stereo/Mono choice already documented there; bit 2, newly found
  * here, is a second on/off toggle GameSettings.h had only guessed might
  * live in its unconfirmed `pad6` bytes - it doesn't, it's this bit). */

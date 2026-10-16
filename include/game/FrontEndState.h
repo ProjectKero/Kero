@@ -104,10 +104,10 @@ typedef struct FrontEndState {
                             * "X held" byte with the same meaning everywhere,
                             * not a conflict. */
     /* 0x25-0x29: the options menu's copies of the GameSettings it edits */
-    u8 stereoMono;        /* 0x25 - GameSettings.soundModeOffset bit 0: 0/1 */
+    u8 stereoMono;        /* 0x25 - GameSettings.optionFlags bit 0: 0/1 */
     u8 bgmVolume;         /* 0x26 - 0-3 */
     u8 seVolume;          /* 0x27 - 0-3 */
-    u8 toggle28;          /* 0x28 - GameSettings.soundModeOffset bit 2: 0/1 */
+    u8 rumble;            /* 0x28 - the Vibration row: OPTION_FLAG_RUMBLE of GameSettings.optionFlags */
     u8 controllerType;    /* 0x29 - 0-2 */
     u16 scrollPhase;      /* 0x2A - dispatcher-advanced generic scroll/animation
                             * counter: UpdateFrontEndState increments
@@ -129,7 +129,7 @@ typedef struct FrontEndState {
     u8 pad2E[2];
     f32 stereoMonoScale[2]; /* 0x30 - highlight scale of each Stereo/Mono button */
     u8 pad38[4];
-    f32 toggle28Scale[2]; /* 0x3C - highlight scale of row 3's two buttons */
+    f32 rumbleScale[2]; /* 0x3C - highlight scale of row 3's two buttons */
     u8 pad44[4];
     f32 controllerTypeScale[3]; /* 0x48 - highlight scale of each Controller Type button */
     TextureCacheEntry languageBgEntry; /* 0x54-0x5F - a 6th

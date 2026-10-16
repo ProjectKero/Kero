@@ -52,10 +52,8 @@ typedef struct SaveSlotData {
     u8 progress; /* +0x3A - courses list on the world hub once this reaches
                   * their WorldHubCourse.requiredProgress */
     u8 clearedCourses[3]; /* +0x3B - bit per g_worldHubCourses entry */
-    u16 flags; /* +0x3E - bit 2 gates in-level sound-effect playback (see
-                * LevelStateUpdate and its StrokePlay/AttractMode
-                * siblings); seeded from GameSettings.soundModeOffset at
-                * fresh-slot creation (game/SaveSlotSelect.c). */
+    u16 flags; /* +0x3E - OPTION_FLAG_MONO and OPTION_FLAG_RUMBLE (GameSettings.h);
+                * seeded from GameSettings.optionFlags when a slot is created */
     u8 worldMask; /* +0x40 - worlds shown on the world hub even without an
                    * unlocked course */
     u8 courseHole; /* +0x41 - hole of the active course being played */

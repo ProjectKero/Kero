@@ -365,7 +365,7 @@ void ExitSaveSlotSelectState(void) {
         SetBgmVolume(g_currentSaveSlot->bgmVolume);
         SetSeVolume(g_currentSaveSlot->seVolume);
         SetAmbientSoundChannel(0, 3);
-        g_gameSettings.soundModeOffset = g_currentSaveSlot->flags;
+        g_gameSettings.optionFlags = g_currentSaveSlot->flags;
         g_gameSettings.bgmVolume = g_currentSaveSlot->bgmVolume;
         g_gameSettings.seVolume = g_currentSaveSlot->seVolume;
         g_gameSettings.controllerType = g_currentSaveSlot->controllerType;
@@ -1057,7 +1057,7 @@ s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
             g_currentSaveSlot->version = 0x104;
             g_currentSaveSlot->money = 0x7D0;
             g_currentSaveSlot->rivalsBeatenMask = 3;
-            g_currentSaveSlot->flags = g_gameSettings.soundModeOffset;
+            g_currentSaveSlot->flags = g_gameSettings.optionFlags;
             g_currentSaveSlot->bgmVolume = g_gameSettings.bgmVolume;
             g_currentSaveSlot->seVolume = g_gameSettings.seVolume;
             g_currentSaveSlot->controllerType = g_gameSettings.controllerType;
@@ -1857,7 +1857,7 @@ s32 SaveSlotPhaseHold11(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  *
  * Boot-time save-slot init: clears g_saveDataBuffer, points
  * g_currentSaveSlot at the slot 0x18 bytes into it, and seeds its flags
- * from g_gameSettings.soundModeOffset (bit 0 set when OSGetSoundMode()
+ * from g_gameSettings.optionFlags (bit 0 set when OSGetSoundMode()
  * returns nonzero), then copies the BGM/SE volumes and controller type
  * from g_gameSettings.
  */
@@ -1865,7 +1865,7 @@ void InitSoundEngineState(void) {
     memset(&g_saveDataBuffer, 0, sizeof(SaveDataBuffer));
     g_playTimeSaveSlot = 0;
     g_currentSaveSlot = &g_saveDataBuffer.slots[0];
-    g_currentSaveSlot->flags = g_gameSettings.soundModeOffset;
+    g_currentSaveSlot->flags = g_gameSettings.optionFlags;
 
     if (OSGetSoundMode() != 0) {
         g_currentSaveSlot->flags |= 1;

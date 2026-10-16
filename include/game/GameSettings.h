@@ -3,57 +3,22 @@
 
 #include <dolphin/types.h>
 
-/* Small persistent settings blob (g_gameSettings). Field layout confirmed via
- * every real reader/writer across the project:
- *  - soundModeOffset: MainLoop seeds it as `(OSGetSoundMode()!=0)+4`
- *    (so 4 or 5); InitSoundEngineState copies it verbatim into
- *    the active save slot's own +0x3E flags word (g_currentSaveSlot,
- *    see include/game/SaveSlotState.h), then separately ORs in
- *    bit 0 there if OSGetSoundMode() is non-default - real, not
- *    guessed (both fields independently confirmed via disasm). Typed
- *    `u16` (not `s16`) because InitSoundEngineState's own read uses a
- *    zero-extending `lhz`, not a sign-extending `lha`; MainLoop's own write side always goes through an
- *    explicit `*(s16*)&`/local-s16 cast already, so retyping the field
- *    itself doesn't change that store's codegen (stores don't
- *    sign/zero-extend). UPDATE: bit 0 of this SAME field IS now confirmed
- *    to be the real Options menu's own editable Sound toggle after all -
- *    OptionsMenu's `UpdateSoundOptionsMenu` (phase 4 of
- *    g_frontEndPhaseHandlers, see FrontEndPhases) reads/writes
- *    exactly `soundModeOffset & 1` as one of its 5 rows. A SECOND,
- *    previously-unknown single-bit toggle also lives in this field, at
- *    bit 2 - see pad6's own note below, its likely real home.
- *  - soundModeOffset bit 2: a 2nd on/off toggle the Options menu edits
- *    alongside bit 0 above (same call site, same field) - purpose not
- *    independently confirmed, but by elimination against the real
- *    Options screenshot (Sound/BGM/SE/Vibration/Controller Type, of
- *    which Sound/BGM/SE/Controller Type are all otherwise accounted for)
- *    this is very likely the "Vibration: On/Off" toggle - see pad6 below,
- *    which was the earlier (now superseded) guess for where
- *    that toggle lived.
- *  - bgmVolume/seVolume: MainLoop always seeds both to 3;
- *    InitSoundEngineState copies them into the active save
- *    slot's own +0xB6/+0xB7 fields respectively. Now independently confirmed
- *    (not just a screenshot-shape match) via OptionsMenu's own
- *    Options-menu rows 1/2, which read/write these exact fields 0-3 and
- *    push each change live via SetBgmVolume/SetSeVolume respectively.
- *  - controllerType: MainLoop seeds it to 0; copied into the active
- *    save slot's own +0xC8 field by InitSoundEngineState (which is
- *    a little odd for a "controller type" value living inside sound
- *    init - not fully reconciled). Now independently confirmed the same
- *    way as bgmVolume/seVolume above, via OptionsMenu's row 4
- *    (values 0-2, matching the screenshot's "Controller Type: A/B/C").
- *  - language: the active language index, used extensively
- *    (LanguageSelectMenu's cursor seed, GameBoot's own
- *    boot-time language menu, OptionsLanguageSetting's setter,
- *    FrontEndPhases resets it to 1, GetLanguage's
- *    GetLanguage is a trivial "return this field" accessor).
- *  - pad6: still never read or written anywhere in the project. Formerly
- *    hypothesized to hold the Options screen's "Vibration" toggle -
- *    superseded now that OptionsMenu has shown that toggle is
- *    actually packed into soundModeOffset's own bit 2 instead (see
- *    above); left as genuinely unconfirmed padding. */
+/* The Options settings (g_gameSettings), copied into the active save slot
+ * by InitSoundEngineState and back by the save code.
+ *  - optionFlags: OPTION_FLAG_MONO (the Sound row) and OPTION_FLAG_RUMBLE
+ *    (the Vibration row). MainLoop seeds it as `(OSGetSoundMode() != 0) + 4`:
+ *    rumble on, mono when the console is set to mono. The save slot's
+ *    flags word uses the same bits.
+ *  - bgmVolume/seVolume: 0-3, seeded to 3; the Options rows 1 and 2.
+ *  - controllerType: the button layout, A/B/C (0-2), seeded to 0; the
+ *    Options row 4. Each layout has its own icon set.
+ *  - language: the active language index (GetLanguage).
+ *  - pad6: never read or written. */
+#define OPTION_FLAG_MONO 0x1
+#define OPTION_FLAG_RUMBLE 0x4
+
 typedef struct GameSettings {
-    u16 soundModeOffset;  /* +0x0 */
+    u16 optionFlags;      /* +0x0: OPTION_FLAG_* */
     u8 bgmVolume;         /* +0x2 - 0-3, default 3 (max) */
     u8 seVolume;          /* +0x3 - 0-3, default 3 (max) */
     u8 controllerType;    /* +0x4 - 0=A/1=B/2=C, default 0 */

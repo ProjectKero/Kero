@@ -288,11 +288,11 @@ static const LanguageCodePair sLanguageCodes = {{1, 2}};
  * through a subtract loop, which MWCC compiles to a divwu trip count and an
  * 8x unrolled increment; there is no division in the source.
  *
- * NonMatching: retail stores g_gameSettings.soundModeOffset between the
+ * NonMatching: retail stores g_gameSettings.optionFlags between the
  * two volume bytes; no statement order or chained form reproduces it.
  */
 void MainLoop(void) {
-    s16 soundModeOffset;
+    s16 optionFlags;
     s32 elapsed;
     s32 accumTicks;
     PadSlot* padStatus;
@@ -301,9 +301,9 @@ void MainLoop(void) {
     g_resetButtonPressed = FALSE;
     g_resetHandled = FALSE;
 
-    soundModeOffset = (OSGetSoundMode() != 0) + 4;
+    optionFlags = (OSGetSoundMode() != 0) + 4;
     g_gameSettings.bgmVolume = g_gameSettings.seVolume = 3;
-    g_gameSettings.soundModeOffset = soundModeOffset;
+    g_gameSettings.optionFlags = optionFlags;
     g_gameSettings.controllerType = 0;
     ResetLanguageToDefault();
 

@@ -1306,7 +1306,7 @@ s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSe
  * The sound options menu: B restores the saved settings and leaves (back
  * to Hole Preview when it came from there), A saves the edited ones, up
  * and down move the row cursor, left and right edit the cursor's row
- * (stereo/mono, BGM and SE volume, row 3's toggle, controller type) with
+ * (stereo/mono, BGM and SE volume, vibration, controller type) with
  * live previews. Every frame the rows' and choices' highlights ease
  * toward their targets and the cursor blink advances.
  * @note Match: 100%
@@ -1323,15 +1323,15 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
         menuState->xHeld = 0;
         menuState->itemScale[0] = 1.0f;
         menuState->itemScale[1] = menuState->itemScale[2] = menuState->itemScale[3] = menuState->itemScale[4] = 0.0f;
-        menuState->stereoMono = (u8) (g_gameSettings.soundModeOffset & 1);
-        menuState->toggle28 = (u8) ((g_gameSettings.soundModeOffset >> 2) & 1);
+        menuState->stereoMono = (u8) (g_gameSettings.optionFlags & 1);
+        menuState->rumble = (u8) ((g_gameSettings.optionFlags >> 2) & 1);
         menuState->bgmVolume = g_gameSettings.bgmVolume;
         menuState->seVolume = g_gameSettings.seVolume;
         menuState->controllerType = g_gameSettings.controllerType;
 
         memset(&menuState->stereoMonoScale, 0, 0x24);
         menuState->stereoMonoScale[!menuState->stereoMono] = 1.0f;
-        menuState->toggle28Scale[!menuState->toggle28] = 1.0f;
+        menuState->rumbleScale[!menuState->rumble] = 1.0f;
         menuState->controllerTypeScale[menuState->controllerType] = 1.0f;
 
         menuState->cursor = 0;
@@ -1351,7 +1351,7 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
          * (discarding any in-progress row edits, which only ever touched
          * menuState's own copy), then leave - resuming Hole Preview
          * directly if that's genuinely where we came from. */
-        SetSoundMode((g_gameSettings.soundModeOffset & 1) ^ 1);
+        SetSoundMode((g_gameSettings.optionFlags & 1) ^ 1);
         SetBgmVolume(g_gameSettings.bgmVolume);
         SetSeVolume(g_gameSettings.seVolume);
         PlayUISound(0x17B);
@@ -1366,14 +1366,14 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
     if (pad->trg & PAD_BUTTON_A) {
         /* confirm: commit every edited row into the real settings blob. */
         if (menuState->stereoMono != 0) {
-            g_gameSettings.soundModeOffset |= 1;
+            g_gameSettings.optionFlags |= 1;
         } else {
-            g_gameSettings.soundModeOffset &= ~1;
+            g_gameSettings.optionFlags &= ~1;
         }
-        if (menuState->toggle28 != 0) {
-            g_gameSettings.soundModeOffset |= 4;
+        if (menuState->rumble != 0) {
+            g_gameSettings.optionFlags |= 4;
         } else {
-            g_gameSettings.soundModeOffset &= ~4;
+            g_gameSettings.optionFlags &= ~4;
         }
         g_gameSettings.bgmVolume = menuState->bgmVolume;
         g_gameSettings.seVolume = menuState->seVolume;
@@ -1449,13 +1449,13 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
                 break;
             case 3:
                 if (rowDelta < 0) {
-                    if (menuState->toggle28 != 1) {
+                    if (menuState->rumble != 1) {
                         playSound = 0x184;
-                        menuState->toggle28 = 1;
+                        menuState->rumble = 1;
                     }
-                } else if (menuState->toggle28 == 1) {
+                } else if (menuState->rumble == 1) {
                     playSound = 0x184;
-                    menuState->toggle28 = 0;
+                    menuState->rumble = 0;
                 }
                 break;
             case 4:
@@ -1482,8 +1482,8 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
 
     StepHighlight(&menuState->stereoMonoScale[0], menuState->stereoMono == 1, elapsedSeconds);
     StepHighlight(&menuState->stereoMonoScale[1], menuState->stereoMono == 0, elapsedSeconds);
-    StepHighlight(&menuState->toggle28Scale[0], menuState->toggle28 == 1, elapsedSeconds);
-    StepHighlight(&menuState->toggle28Scale[1], menuState->toggle28 == 0, elapsedSeconds);
+    StepHighlight(&menuState->rumbleScale[0], menuState->rumble == 1, elapsedSeconds);
+    StepHighlight(&menuState->rumbleScale[1], menuState->rumble == 0, elapsedSeconds);
     StepHighlight(&menuState->controllerTypeScale[0], menuState->controllerType == 0, elapsedSeconds);
     StepHighlight(&menuState->controllerTypeScale[1], menuState->controllerType == 1, elapsedSeconds);
     StepHighlight(&menuState->controllerTypeScale[2], menuState->controllerType == 2, elapsedSeconds);
@@ -1855,10 +1855,10 @@ void DrawSoundOptionsMenu(FrontEndState *menuState) {
         offset += 0x43;
     }
 
-    DrawQuadOffsetX(&g_soundOptionsRects[menuState->toggle28 != 0 ? 0x28 : 0x29], 0x708, 0);
-    DrawQuadOffsetX(&g_soundOptionsRects[menuState->toggle28 == 0 ? 0x28 : 0x29], 0x708, 0x80);
-    DrawQuad(&g_soundOptionsRects[menuState->toggle28 != 0 ? 0x15 : 0x16], 0x640);
-    DrawQuad(&g_soundOptionsRects[menuState->toggle28 == 0 ? 0x17 : 0x18], 0x640);
+    DrawQuadOffsetX(&g_soundOptionsRects[menuState->rumble != 0 ? 0x28 : 0x29], 0x708, 0);
+    DrawQuadOffsetX(&g_soundOptionsRects[menuState->rumble == 0 ? 0x28 : 0x29], 0x708, 0x80);
+    DrawQuad(&g_soundOptionsRects[menuState->rumble != 0 ? 0x15 : 0x16], 0x640);
+    DrawQuad(&g_soundOptionsRects[menuState->rumble == 0 ? 0x17 : 0x18], 0x640);
 
     DrawQuadOffsetX(&g_soundOptionsRects[menuState->controllerType == 0 ? 0x2A : 0x2B], 0x708, 0);
     DrawQuadOffsetX(&g_soundOptionsRects[menuState->controllerType == 1 ? 0x2A : 0x2B], 0x708, 0x56);
@@ -2070,7 +2070,7 @@ s32 FrontEndFirstBoot(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
  * a title/logo screen of any kind. Its 5 selectable rows read/write
  * `g_gameSettings.bgmVolume`/`seVolume`/`controllerType` directly (an exact
  * field-shape match, not a guess) plus 2 single-bit toggles packed into
- * `g_gameSettings.soundModeOffset` (bit 0 = Stereo/Mono, already
+ * `g_gameSettings.optionFlags` (bit 0 = Stereo/Mono, already
  * documented; bit 2, newly found here, is a 2nd on/off toggle -
  * game/GameSettings.h's own "possibly Vibration, in pad6" guess for that
  * toggle is now known WRONG about its storage location, though not about
