@@ -5,7 +5,7 @@
 #include "game/Scene.h"
 #include "game/ShopMenuGrid.h"
 #include "game/Shop.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
@@ -1177,7 +1177,7 @@ void UpdateShopState(s32 arg) {
         ShapeRecord *shape;
 
         ResetRenderState();
-        SetTextRenderState();
+        SetScreenRenderState();
         DrawFullscreenGradientQuad(0x5DA4FFFF, 0x5DA4FFFF);
         DrawShopGlowPanelsAndReadouts(ctx);
         DrawShopGridBadges(ctx);
@@ -1195,7 +1195,7 @@ void UpdateShopState(s32 arg) {
                                   0x5757FF);
         RestoreRenderState();
         DrawChampionSceneFrame(g_scene);
-        SetTextRenderState();
+        SetScreenRenderState();
 
         shape = GetRenderSlotIcon(g_actorTable[4]);
         EnableBlendingB();

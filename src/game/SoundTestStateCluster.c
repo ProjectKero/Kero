@@ -2,7 +2,7 @@
 #include "game/main.h"
 #include <stdio.h>
 #include "game/SoundTestStateCluster.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
@@ -432,7 +432,7 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
  * UpdateSoundTestSelection) unconditionally, then - unless
  * frame updates are globally suspended (g_frameUpdateSuspended) - draws
  * the menu chrome
- * (ResetRenderState/SetTextRenderState/
+ * (ResetRenderState/SetScreenRenderState/
  * DrawFullscreenGradientQuad with 2 packed ARGB constants) and, based
  * on soundTestState's own category byte (+0x18: 0=SFX tab, 1=VOX tab),
  * looks up a name string from one of 2 parallel tables (real
@@ -450,7 +450,7 @@ void UpdateSoundTestState(s32 elapsedFrames) {
 
     if (!g_frameUpdateSuspended) {
         ResetRenderState();
-        SetTextRenderState();
+        SetScreenRenderState();
         DrawFullscreenGradientQuad(0x32645AFF, 0x1E5046FF);
 
         switch (soundTestState->tab) {

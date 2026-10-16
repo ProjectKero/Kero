@@ -9,7 +9,7 @@
 #include "game/RenderPipeline.h"
 #include "game/DrawTiledScrollBackground.h"
 #include "game/DrawQuad.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/FadeState.h"
@@ -2207,7 +2207,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
  * struct" tail UpdateGashaponState's own tail uses (g_screenFadeOverlay/
  * g_fadeState's own dirty-byte-gated DrawScreenFadeOverlay/DrawFadeState calls),
  * though notably WITHOUT that function's own leading SetRenderOption(
- * Z_COMPARE_ENABLE)/SetTextRenderState() pair first - confirmed via
+ * Z_COMPARE_ENABLE)/SetScreenRenderState() pair first - confirmed via
  * disasm, not an oversight (this function's own tab-update calls above
  * end directly into the fade checks with no such calls between them).
  *
@@ -2228,7 +2228,7 @@ void UpdateVsArenaState(s32 catchUpFrames) {
         s32 dx, dy;
 
         ResetRenderState();
-        SetTextRenderState();
+        SetScreenRenderState();
         DrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
 
         shape = GetRenderSlotIcon(g_actorTable[5]);

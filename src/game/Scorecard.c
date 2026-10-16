@@ -2,7 +2,7 @@
 #include "game/Actor.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/DrawQuad.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/Scene.h"
 #include "game/ScorecardContext.h"
@@ -925,7 +925,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
 
     if (g_frameUpdateSuspended == 0) {
         ResetRenderState();
-        SetTextRenderState();
+        SetScreenRenderState();
         DrawFullscreenGradientQuad(ctx->gradientTop, ctx->gradientBottom);
 
         if (ctx->viewMode != 0) {

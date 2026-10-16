@@ -12,7 +12,7 @@
 #include "game/InitDrawItemRecord.h"
 #include "game/TexBindingCacheAlloc.h"
 #include "doom/z_zone.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/Mtx44Identity.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"

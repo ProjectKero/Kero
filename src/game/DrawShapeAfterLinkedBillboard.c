@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/AlignedMtx44.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/Actor.h"
 #include "game/DrawShapePrimitive.h"

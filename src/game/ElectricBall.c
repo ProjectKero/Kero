@@ -4,7 +4,7 @@
 #include "game/RenderPipeline.h"
 #include "game/ElectricBall.h"
 #include "game/JitteredWaves.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/PsVec.h"
 #include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"

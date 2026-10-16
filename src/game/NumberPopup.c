@@ -12,7 +12,7 @@
 #include "game/GameState.h"
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/Mtx44Identity.h"
 #include "game/NumberPopup.h"
 #include "game/PsVec.h"

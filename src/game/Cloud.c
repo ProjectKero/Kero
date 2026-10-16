@@ -6,7 +6,7 @@
 #include "game/Actor.h"
 #include "game/Cloud.h"
 #include "game/Mtx44Identity.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"

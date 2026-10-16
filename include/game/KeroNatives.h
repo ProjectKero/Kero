@@ -142,7 +142,7 @@ void OpCopySceneLookupFieldsToExtraData(KeroFiber *record, void *stack);
 void OpSetMotionPlaceRotation(KeroFiber *record, void *stack);
 void OpSetMotionDuration(KeroFiber *dest, void *stackRaw);
 void OpSetNodeSceneLight(KeroFiber *dest, void *stackRaw);
-void OpSetActorMessageTexCacheSlot(KeroFiber *owner, void *stack);
+void OpSetMotionNodeTextureSlot(KeroFiber *owner, void *stack);
 void OpConvertActorColorPairToHsv(KeroFiber *record, void *stack);
 void OpSetSlideMotionEnd(KeroFiber *dest, void *stackRaw);
 void OpSetSlideMotionStart(KeroFiber *dest, void *stackRaw);

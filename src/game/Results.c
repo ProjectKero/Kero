@@ -10,7 +10,7 @@
 #include "game/TextBanner.h"
 #include "game/LevelTransitionParams.h"
 #include "game/LocalizedText.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
 #include "game/ResultsScreenContext.h"
@@ -264,7 +264,7 @@ static inline void StopResultsSfxEmitter(ResultsScreenContext *ctx) {
  * character id into the place's `time`.
  *
  * Loads this state's own message/UI texture entry (`g_awardTexCatPath`) via
- * `LoadDvdAssetEntry`, splits it into 2 message-texture-cache slots
+ * `LoadDvdAssetEntry`, splits it into 2 texture-cache slots
  * (`ctx+0x80`/`ctx+0x8C`) via `FlushTextureCacheEntry`
  * (called here with the confirmed real 4-register shape - see that
  * function's own header comment), then for every player, remaps their
@@ -389,7 +389,7 @@ void InitResultsState(void) {
     g_resultsScreenContext->banners[2] = AllocTextBanner();
     g_resultsScreenContext->banners[3] = AllocTextBanner();
 
-    AttachMessageTextureCacheEntry(&g_fadeState, GetResourceSlot(5));
+    SetFadeWipeTexture(&g_fadeState, GetResourceSlot(5));
     InitFadeState(&g_fadeState, 1, 1.5f, 0.01f, 0.0f, 2.5f);
     SetFadeStateEasing(&g_fadeState, 1);
     g_fadeState.flags |= 1;
@@ -696,7 +696,7 @@ void ExitResultsState(void) {
  *
  * After the tick loop: resets/re-applies the shared text-window and
  * render-state machinery (`ResetRenderState`/`DrawChampionSceneFrame`/
- * `SetTextRenderState`), a further pair of per-context/per-sound-
+ * `SetScreenRenderState`), a further pair of per-context/per-sound-
  * source ticks (`DrawResultsScreen`/`DrawTypewriterText`), 2 more generic UI ticks
  * (`DrawActiveWidgetRecords`/`DrawActivePadTriggerPopupRecords`), and one-shot "finished" callbacks for the
  * 2 shared fade structs (`DrawScreenFadeOverlay`/`DrawFadeState`) before restoring render
@@ -773,7 +773,7 @@ void UpdateResultsState(s32 elapsedFrames) {
 
     ResetRenderState();
     DrawChampionSceneFrame(g_scene);
-    SetTextRenderState();
+    SetScreenRenderState();
     DrawResultsScreen(ctx);
     DrawTypewriterText(ctx->messageText);
     DrawActiveWidgetRecords();

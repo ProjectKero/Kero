@@ -179,7 +179,7 @@ done:
  * Writes the texture-cache handle of the task manager's texture slot
  * `slot` into `ctx`+4, loading the texture (unbound) first if needed; -1
  * if the manager isn't allocated or the slot is empty. Called by
- * SetActorTexturedBlendState and SetMessageBlendState before binding.
+ * SetActorTexturedBlendState and SetParticleQuadBlendState before binding.
  */
 void ResolveTaskManagerTexture(void *ctx, s32 slot) {
     TaskManager *manager = g_taskManager;

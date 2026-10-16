@@ -163,7 +163,7 @@ GameStateEntry g_gameStates[23] = {
 #include "game/game.h"
 #include "game/main.h"
 #include "game/DvdReadMode.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "doom/z_zone.h"
 #include "game/RenderPipelineState.h"
@@ -637,7 +637,7 @@ void RunBootSequence(void) {
 
         if (g_frameUpdateSuspended == 0) {
             ResetRenderState();
-            SetTextRenderState();
+            SetScreenRenderState();
             if (tableOffset == BOOT_STAGE_SPLASH) {
                 DrawBootSplashBackground(&splashTextureCache);
             } else {

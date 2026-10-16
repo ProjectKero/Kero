@@ -1059,7 +1059,7 @@ game/Movie.c:
 game/HelpPopupCallback.c:
 	.text       start:0x800BF0A8 end:0x800BF0FC
 
-game/DrawScoreboardMessageText.c:
+game/DrawHelpPopup.c:
 	.text       start:0x800BF0FC end:0x800BFC14
 	.data       start:0x80250130 end:0x80250268
 	.sdata2     start:0x8029EE88 end:0x8029EEB0
@@ -1260,7 +1260,7 @@ game/SetLanguageStringTables.c:
 	.text       start:0x800CE0F0 end:0x800CE25C
 	.sdata      start:0x8029BDF0 end:0x8029BDF4
 
-game/Message.c:
+game/Font.c:
 	.text       start:0x800CE25C end:0x800CE7A8
 	.sdata2     start:0x8029F3E0 end:0x8029F3F0
 

@@ -45,7 +45,7 @@
 #include "game/Mtx44Identity.h"
 #include <dolphin/gx.h>
 #include "game/MtxRowConcat.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/game.h"
 #include "game/TevSlotOption.h"
 #include "game/ChampionIntro.h"
@@ -757,10 +757,10 @@ void UpdateLevelState(s32 elapsedFrames) {
         ResetRenderState();
 
         if (level->subState == 8) {
-            SetTextRenderState();
+            SetScreenRenderState();
             DrawChampionCourseIntro(level);
         } else if (level->subState == 9) {
-            SetTextRenderState();
+            SetScreenRenderState();
             DrawChampionLoadingScreen(level);
         } else {
             s32 j;
@@ -834,7 +834,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
             DrawCameraTargetBillboard(level, g_scene);
 
-            SetTextRenderState();
+            SetScreenRenderState();
             DrawChampionOverlay(level);
             DrawLevelTickQuad();
             DrawTimingCountdown();

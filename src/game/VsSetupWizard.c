@@ -6,7 +6,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
 #include "game/RenderPipeline.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/VsSetupWizard.h"
 #include "game/FadeState.h"
 
@@ -197,7 +197,7 @@ TexturedRect g_vsSetupWizardRects[81] = {
 };
 
 
-static void BindSlotMessageTexture(s32 slotIndex);
+static void BindSlotShapeTexture(s32 slotIndex);
 
 /**
  * @note Address: 0x80081D48
@@ -1749,8 +1749,8 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
     int col, row;
 
     ResetRenderState();
-    SetTextRenderState();
-    BindSlotMessageTexture(4);
+    SetScreenRenderState();
+    BindSlotShapeTexture(4);
 
     /* Repeating 9x6 tiled background grid, phase-scrolled by +0xB18. */
     for (col = 0; col < 9; col++) {
@@ -2020,7 +2020,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
         }
     }
 
-    BindSlotMessageTexture(6);
+    BindSlotShapeTexture(6);
 
     /* Another loop retail keeps although its count is never used. */
     if (wizard->panelX[3].current < 640.0f && wizard->panelX[3].current > -640.0f) {
@@ -2048,7 +2048,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
  * primitive's) - `slotIndex` here is always a literal small constant (4 or
  * 6) into g_actorTable's 640-entry array, real per-index meaning
  * not confirmed. */
-static void BindSlotMessageTexture(s32 slotIndex) {
+static void BindSlotShapeTexture(s32 slotIndex) {
     Actor *slot = g_actorTable[slotIndex];
     u16 idx = slot->shapeIndex;
     ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;

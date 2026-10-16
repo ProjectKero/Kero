@@ -6,7 +6,7 @@
 #include "game/DrawQuad.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 
 /* PadTriggerPopupItem.flags */

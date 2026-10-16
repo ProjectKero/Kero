@@ -22,7 +22,7 @@
 #include "game/RenderPipeline.h"
 #include "game/DrawTiledScrollBackground.h"
 #include "game/DrawQuad.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/FadeState.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/DrawColoredQuadAtCorners.h"
@@ -860,7 +860,7 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
     ShapeRecord *shape;
 
     ResetRenderState();
-    SetTextRenderState();
+    SetScreenRenderState();
     DrawFullscreenGradientQuad((s32) 0xE8961DFF, (s32) 0xE8961DFF);
 
     DrawPicwickScreenBackdrop(state);

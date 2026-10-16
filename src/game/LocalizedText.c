@@ -44,7 +44,7 @@
 #include "game/Snake.h"
 #include "game/FrogLauncher.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 
 PlayerKindPreset g_playerKindPresets[15] = {
@@ -861,7 +861,7 @@ char *g_helpPopupTexts6It[3] = {
     "Indietro",
 };
 
-char *g_scoreboardStyleTexts[4] = {
+char *g_helpPopupStyleTexts[4] = {
     "\x82\xA8\x82\xE0\x82\xBF\x82\xE1" /* おもちゃ */,
     "\x83\x49\x83\x75\x83\x57\x83\x46" /* オブジェ */,
     "\x82\xA8\x82\xB5\x82\xE1\x82\xEA" /* おしゃれ */,
@@ -1266,7 +1266,7 @@ VsSetupStringTable g_vsSetupStringTableItalian = {
     "Scegli\012OK\012Indietro", 
 };
 
-char *g_scoreboardTitleTexts[6] = {
+char *g_helpPopupTitleTexts[6] = {
     "\x83\x81\x83\x6A\x83\x85\x81\x5B" /* メニュー */,
     "Menu",
     "Men\372 ",
@@ -1354,7 +1354,7 @@ char *g_yesNoIt[2] = { "   S\354 ", "  No" };
 
 char *g_wantChoiceJp[2] = { "\x82\xD9\x82\xB5\x82\xA2" /* ほしい */, "\x82\xA2\x82\xE7\x82\xC8\x82\xA2" /* いらない */ };
 
-char *g_scoreboardInfoTexts[6] = {
+char *g_helpPopupInfoTexts[6] = {
     "\x82\xA8\x82\xB5\x82\xE7\x82\xB9" /* おしらせ */,
     "Information",
     "Informaci\363n",

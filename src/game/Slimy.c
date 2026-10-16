@@ -6,7 +6,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
 #include "game/RenderPipeline.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/TrigPoly.h"

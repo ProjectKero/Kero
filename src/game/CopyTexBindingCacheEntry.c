@@ -12,7 +12,7 @@
  * @note Size: 0x4C
  * @note Match: 100%
  *
- * Copies one 0x24-byte message-texture-cache slot (via
+ * Copies one 0x24-byte texture-cache slot (via
  * GetTextureCacheSlot) out into caller-provided `dest`.
  */
 void CopyTexBindingCacheEntry(void *dest, s32 index) {

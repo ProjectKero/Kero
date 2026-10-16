@@ -361,7 +361,7 @@ void OpInitSecondGrowState(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
-    AttachMessageTextureCacheEntry(&g_fadeState, GetResourceSlot(5));
+    SetFadeWipeTexture(&g_fadeState, GetResourceSlot(5));
     InitFadeState(&g_fadeState, argStack[-1], 1.5f, 0.01f, 0.0f, 2.5f);
     SetFadeStateEasing(&g_fadeState, 1);
 
@@ -1495,7 +1495,7 @@ void OpConvertActorColorPairToHsv(KeroFiber *record, void *stack) {
  * Makes motion node stack[-2] drive texture cache slot stack[-1]
  * (GetTextureCacheSlot): sets it as the target and sets flag 0x200.
  */
-void OpSetActorMessageTexCacheSlot(KeroFiber *owner, void *stack) {
+void OpSetMotionNodeTextureSlot(KeroFiber *owner, void *stack) {
     Actor *actor = ((Actor **) stack)[-2];
     s32 index = ((s32 *) stack)[-1];
     MotionNodeState *extraData = actor->extraData;

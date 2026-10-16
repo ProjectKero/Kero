@@ -9,7 +9,7 @@
 #include "game/GetVecTrackLastFrame.h"
 #include "game/RenderPipeline.h"
 #include "game/FrontEnd.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
 #include "game/TextBanner.h"

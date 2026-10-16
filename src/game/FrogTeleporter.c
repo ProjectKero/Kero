@@ -7,7 +7,7 @@
 #include "game/ModelNodeDraw.h"
 #include "game/RenderPipeline.h"
 #include "game/FrogTeleporter.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/ParticleTask.h"
 #include "game/ParticleTasks.h"
 #include "game/PsVec.h"

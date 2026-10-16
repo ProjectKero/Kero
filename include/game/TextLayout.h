@@ -2,7 +2,7 @@
 #define GAME_TEXTLAYOUT_H
 
 #include <dolphin/types.h>
-#include "game/Message.h"
+#include "game/Font.h"
 
 /* The font atlas text is laid out and drawn with. */
 extern FontAtlasContext *g_activeFontAtlas;

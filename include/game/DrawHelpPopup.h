@@ -5,7 +5,7 @@
 #include "game/PadTriggerPopup.h"
 #include "game/HelpPopupCallback.h"
 
-s32 DrawScoreboardMessageText(PadTriggerPopupRecord *record, s32 texture);
+s32 DrawHelpPopup(PadTriggerPopupRecord *record, s32 texture);
 
 s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons);
 

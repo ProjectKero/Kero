@@ -5,7 +5,7 @@
 #include "game/PadTriggerPopup.h"
 #include "game/ChampionLevel.h"
 #include "game/DrawQuad.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/WidgetRecord.h"
 #include "game/WidgetRecords.h"

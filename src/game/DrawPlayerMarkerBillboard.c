@@ -11,7 +11,7 @@
 #include "game/main.h"
 #include "game/TevSlotOption.h"
 #include "game/RenderPipelineState.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/AlignedMtx44.h"
 #include "game/ParticleTasks.h"

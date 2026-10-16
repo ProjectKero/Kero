@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/DrawMultilineText.h"
 #include "game/TextLayout.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 
 /**

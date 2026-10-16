@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/game.h"
 #include "game/GameStates.h"
@@ -593,7 +593,7 @@ BOOL GetPadTriggerPopupResult(PadTriggerPopupRecord *record, s32 *result) {
  * @note Size: 0x208
  * @note Match: 100%
  *
- * The explicit-atlas sibling of game/Message.c's DrawGlyphQuads (called
+ * The explicit-atlas sibling of game/Font.c's DrawGlyphQuads (called
  * by DrawTextGlyphs and DrawTextCenteredInBox above): the
  * same per-glyph POS3f32 + COLOR4u8 + TEXCOORD2s16 quad loop, advancing
  * `x` by each glyph's `advance`, but it binds `atlas`'s texture and sets up
@@ -645,7 +645,7 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
  * @note Size: 0x90
  * @note Match: 100%
  *
- * A float-coordinate sibling of DrawTextLine (game/Message.c): lays
+ * A float-coordinate sibling of DrawTextLine (game/Font.c): lays
  * out `text` via LayoutText, then delegates the actual glyph emission
  * to DrawGlyphQuadsForAtlas below. `styleId` is unused; every caller
  * passes 0x12.

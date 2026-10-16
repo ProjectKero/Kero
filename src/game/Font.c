@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/TextureCacheFade.h"
 #include "game/TextLayout.h"

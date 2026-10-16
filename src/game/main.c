@@ -9,7 +9,7 @@
 #include "game/GameSystem.h"
 #include "game/GameSettings.h"
 #include "game/FrontEnd.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/DvdDriveStatusThread.h"
@@ -49,7 +49,7 @@ static inline void DrawDiscErrorScreen(s32 code) {
 
     SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, 0, 1.0f);
     ResetRenderState();
-    SetTextRenderState();
+    SetScreenRenderState();
     SetFontAtlas(0);
 
     for (i = 0; i < 5; i++) {
@@ -105,7 +105,7 @@ void ShowDiscErrorMessage(s32 code) {
 
     SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, 0, 1.0f);
     ResetRenderState();
-    SetTextRenderState();
+    SetScreenRenderState();
     SetFontAtlas(0);
 
     for (i = 0; i < 5; i++) {

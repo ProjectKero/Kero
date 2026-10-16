@@ -213,7 +213,7 @@ typedef struct RenderState {
      * confirmed via RenderEngine_init's own real call, which passes these 6
      * fields (in this exact order) directly as GXSetViewport's 6 params.
      * Also fed to BuildOrthoMtx44 as (top, top+height, left, left+width) for the
-     * first 4 - see SetTextRenderState. */
+     * first 4 - see SetScreenRenderState. */
     f32 viewportX;
     f32 viewportY;
     f32 viewportWidth;
@@ -402,7 +402,7 @@ typedef struct RenderState {
      * SetTexBindingCacheBase) and read by game/
      * MessageTextureCache.c's BindTexture, game/
      * BindTextRenderState's BindTextRenderState, and game/
-     * FlushMessageTextureCacheEntry.c's FlushTextureCacheEntry
+     * TextureCacheFade.c's FlushTextureCacheEntry
      * - all 3 pass this same field to GetTextureCacheSlot as `base`.
      * NOT the same array as the `texCacheBase` field below - distinct
      * stride (0x24 vs 0x40), distinct setter (+0x1168 vs +0x116C), and

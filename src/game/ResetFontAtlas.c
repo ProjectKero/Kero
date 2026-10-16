@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <string.h>
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/ResetFontAtlas.h"
 #include "game/RenderPipelineState.h"

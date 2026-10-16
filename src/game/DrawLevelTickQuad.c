@@ -2,7 +2,7 @@
 #include "game/GameState.h"
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawQuad.h"
 #include "game/TexObjCache.h"

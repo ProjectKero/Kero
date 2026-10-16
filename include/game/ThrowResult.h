@@ -29,11 +29,11 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth);
 
 void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth);
 
-void DrawSplitFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
+void DrawSplitFrameForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
 
 void DrawSplitFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
 
-void DrawWideFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
+void DrawWideFrameForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
 
 void DrawWideFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
 
@@ -43,7 +43,7 @@ void DrawFrameWithIconWhenSet(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
 
 void DrawSmallFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
 
-void DrawStackedPanelText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
+void DrawStackedPanelForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
 
 void DrawStackedPanel(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth);
 
@@ -76,7 +76,7 @@ void ResetThrowResultBoardLayout(struct ThrowResultScreen *board);
  * frame's origin. */
 extern TexturedRect g_stackedPanelRects[2];
 
-extern TexturedRect g_stackedPanelTextRect;
+extern TexturedRect g_stackedPanelForegroundRect;
 
 extern TexturedRect g_smallFrameRects[3];
 
@@ -88,10 +88,10 @@ extern TexturedRect g_frameIconsUnlessOne[2];
 
 extern TexturedRect g_wideFrameRects[3];
 
-extern TexturedRect g_wideFrameTextRects[2];
+extern TexturedRect g_wideFrameForegroundRects[2];
 
 extern TexturedRect g_splitFrameRects[6];
 
-extern TexturedRect g_splitFrameTextRects[10];
+extern TexturedRect g_splitFrameForegroundRects[10];
 
 #endif

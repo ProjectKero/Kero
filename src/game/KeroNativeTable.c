@@ -58,7 +58,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetSlideMotionStart, /* 0x12B */
     OpSetSlideMotionEnd, /* 0x12C */
     OpConvertActorColorPairToHsv, /* 0x12D */
-    OpSetActorMessageTexCacheSlot, /* 0x12E */
+    OpSetMotionNodeTextureSlot, /* 0x12E */
     OpSetNodeSceneLight, /* 0x12F */
     OpSetMotionDuration, /* 0x130 */
     OpSetMotionPlaceRotation, /* 0x131 */

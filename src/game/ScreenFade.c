@@ -8,7 +8,7 @@
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/game.h"
 #include "game/main.h"
 #include "game/TevSlotOption.h"

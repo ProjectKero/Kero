@@ -5,7 +5,7 @@
 #include "game/DecalDraws.h"
 #include "game/RenderPipeline.h"
 #include "game/IndexedElementArray.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/OctreeCollision.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/PsVec.h"

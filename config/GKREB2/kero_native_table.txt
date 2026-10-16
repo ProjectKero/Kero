@@ -58,7 +58,7 @@
 43 OpSetSlideMotionStart
 44 OpSetSlideMotionEnd
 45 OpConvertActorColorPairToHsv
-46 OpSetActorMessageTexCacheSlot
+46 OpSetMotionNodeTextureSlot
 47 OpSetNodeSceneLight
 48 OpSetMotionDuration
 49 OpSetMotionPlaceRotation

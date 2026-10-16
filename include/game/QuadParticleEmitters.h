@@ -24,7 +24,7 @@ s32 StepQuadParticles(struct QuadParticleTask *task, f32 dt);
 
 void DrawParticleTaskQuads(struct SceneView *view, Actor *node, void *item);
 
-s32 SetMessageBlendState(void *ctx);
+s32 SetParticleQuadBlendState(void *ctx);
 
 /* The emitter callback of the delayed emitters the event handlers build
  * (steps the particles and starts new ones once `delay` has run out). */

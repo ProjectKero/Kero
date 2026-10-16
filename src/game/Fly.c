@@ -5,7 +5,7 @@
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
 #include "game/RenderPipeline.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/ShapeRecord.h"
 #include "game/TransposeMtx44InPlace.h"
 #include "game/Fly.h"

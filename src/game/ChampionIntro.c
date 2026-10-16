@@ -5,7 +5,7 @@
 #include "game/NowLoadingState.h"
 #include "game/TextureCatalog.h"
 #include "game/ChampionIntro.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawQuad.h"
 #include "game/SaveSlotSelect.h"

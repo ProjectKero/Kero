@@ -6,7 +6,7 @@
 #include "game/SaveSlotSelectState.h"
 #include "game/SaveSlotSelect.h"
 #include "game/GameSettings.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
@@ -84,7 +84,7 @@ extern void *g_saveFileComments[6]; /* real .data object, size 0x18 = 6 pointers
 typedef s32 (*SaveScreenStateHandler)(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 
 /* The signature is the 4-register shape (entry/srcPtr/size/flags) - see
- * FlushMessageTextureCacheEntry's own comment and
+ * FlushTextureCacheEntry's own comment and
  * FrontEndEntry's identical local shadow. */
 
 
@@ -1272,7 +1272,7 @@ void ExitSaveScreenState(void) {
  *
  * After the loop, if `g_frameUpdateSuspended` is 0: runs the shared
  * text-window/render-state reset (ResetRenderState/
- * SetTextRenderState), draws the movie's current frame via
+ * SetScreenRenderState), draws the movie's current frame via
  * DrawMovieFrame(state->movie) if set, calls DrawSaveScreenTextCrawl(state), conditionally
  * ticks `DrawTypewriterText(state->typewriter)` when `state->phase==0`, then runs the
  * exact same "flush render queue" tail every sibling hub-state update
@@ -1350,7 +1350,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
 
     if (g_frameUpdateSuspended == 0) {
         ResetRenderState();
-        SetTextRenderState();
+        SetScreenRenderState();
 
         if (state->movie != NULL) {
             DrawMovieFrame(state->movie);

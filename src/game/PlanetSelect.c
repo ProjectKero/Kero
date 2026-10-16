@@ -36,7 +36,7 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/WidgetRecords.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ChampionLevel.h"
@@ -286,7 +286,7 @@ void UpdatePlanetSelectState(s32 elapsedFrames) {
 
     ResetRenderState();
     DrawPlanetSelectScene(state, scene, dt);
-    SetTextRenderState();
+    SetScreenRenderState();
 
     DrawPlanetSelectPrompt(state);
 
@@ -559,7 +559,7 @@ s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 d
 
 /* Real per-call-site 4-arg shape of FlushTextureCacheEntry, as
  * used by InitPlanetSelectState below - differs from
- * include/game/FlushMessageTextureCacheEntry.h's own established 3-arg
+ * include/game/TextureCacheFade.h's own established 3-arg
  * (entry, value, flags) signature used by every OTHER known caller; ground-
  * truth disasm here confirms a real 4th argument (a byte COUNT computed as
  * `nextOffset - offset`, inserted between `value` and `flags`) that the

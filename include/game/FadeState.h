@@ -39,7 +39,7 @@ extern FadeState g_fadeState;
 
 void DrawFadeState(FadeState *fadeState);
 void UpdateFadeState(FadeState *fadeState, f32 dt);
-void AttachMessageTextureCacheEntry(FadeState *fadeState, TextureCacheEntry *entry);
+void SetFadeWipeTexture(FadeState *fadeState, TextureCacheEntry *entry);
 void SetFadeStateEasing(FadeState *fadeState, s8 easing);
 void InitFadeState(FadeState *fadeState, s32 phase, f32 duration, f32 level, f32 scaleStart, f32 scaleEnd);
 

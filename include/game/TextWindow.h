@@ -2,7 +2,7 @@
 #define GAME_TEXTWINDOW_H
 
 #include <dolphin/types.h>
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/Movie.h"
 
@@ -17,8 +17,8 @@ typedef struct TextScrollEntry {
 } TextScrollEntry;
 
 /* A two-line subtitle window driven by a TextScrollEntry script
- * (CreateTextWindow allocates it; UpdateTextScrollTimer lays out the
- * current entry; InitTextRenderState draws it). */
+ * (CreateTextWindow allocates it; UpdateTextWindowScript lays out the
+ * current entry; DrawTextWindow draws it). */
 typedef struct TextWindowState {
     FontAtlasContext *atlas;       /* 0x000 - set by SetTextWindowBuffer */
     s32 elapsedTicks;              /* 0x004 - copied from the video player's tick counter each update */
@@ -55,7 +55,7 @@ typedef struct SubtitleScriptTable {
 
 extern SubtitleScriptTable g_subtitleScripts;
 void InitTextStringData(void);
-void InitTextRenderState(TextWindowState *window);
-void UpdateTextScrollTimer(TextWindowState *window, Movie *movie);
+void DrawTextWindow(TextWindowState *window);
+void UpdateTextWindowScript(TextWindowState *window, Movie *movie);
 
 #endif

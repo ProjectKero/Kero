@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/PsVec.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"

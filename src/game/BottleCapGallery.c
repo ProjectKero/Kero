@@ -34,7 +34,7 @@
 #else
 #define ASM
 #endif
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/Actor.h"
 #include "game/SaveSlotState.h"
@@ -234,7 +234,7 @@ TexturedRect g_bottleCapGalleryDetailRects[0x12] = {
 static f32 RsqrtNewtonRaphson3(register f32 x);
 
 
-static void BindMessageChannelTexture(s32 slotIdx);
+static void BindSlotShapeTexture(s32 slotIdx);
 
 /* Pooled .sdata2 float constants. */
 
@@ -404,22 +404,22 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
 
     easedAngle = 0.35f * SinPoly(ctx->spin) + 0.65f;
 
-    BindMessageChannelTexture(4);
+    BindSlotShapeTexture(4);
     SetTevPresetB(1);
     DrawQuad(&g_bottleCapGalleryBackdropRects[0], 1);
 
-    BindMessageChannelTexture(5);
+    BindSlotShapeTexture(5);
     SetTevPresetB(1);
     DrawQuad(&g_bottleCapGalleryShelfRects[0], 1);
 
-    BindMessageChannelTexture(7);
+    BindSlotShapeTexture(7);
     SetTevPresetA(1);
 
     highlightByte = (u8) (s32) (255.0f * easedAngle);
     highlightColor = ((u32) highlightByte << 24) | ((u32) highlightByte << 16) | 0xFFU;
     DrawColoredQuad(&g_bottleCapGalleryHighlightRects[ctx->previousSelected], 1, highlightColor);
 
-    BindMessageChannelTexture(5);
+    BindSlotShapeTexture(5);
 
     if (ctx->unlockedCount != 0) {
         SetTevPresetB(1);
@@ -439,7 +439,7 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
                       0x362F2DFFU);
 
     if (ctx->hideUi != 0) {
-        BindMessageChannelTexture(6);
+        BindSlotShapeTexture(6);
         SetTevPresetB(1);
         DrawQuadOffsetXY(&g_bottleCapGalleryDetailRects[0], 1, 0xC8, 0x96);
         DrawQuadAtCorners(&g_bottleCapGalleryDetailRects[1], 1, 0xC8, 0xCE, 0xE8, 0x106);
@@ -474,7 +474,7 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
  * times in the real function with only the slot index changing) - not
  * expected to be codegen-neutral with retail's inlined copies.
  */
-static void BindMessageChannelTexture(s32 slotIdx) {
+static void BindSlotShapeTexture(s32 slotIdx) {
     ShapeRecord *shape = g_scene->shapeTable->entries[(g_actorTable[slotIdx])->shapeIndex].shape;
 
     EnableBlendingB();
@@ -532,7 +532,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
     s32 i;
 
     ResetRenderState();
-    SetTextRenderState();
+    SetScreenRenderState();
     DrawBottleCapGalleryPanel(ctx);
 
     if (ctx->flashAlpha != 0) {
@@ -620,7 +620,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
         DrawDepthSortedDrawList(scene->activeView, scene->drawStream);
     }
 
-    SetTextRenderState();
+    SetScreenRenderState();
 
     if (ctx->infoAlpha != 0) {
         u32 cursorColor = 0xFFFFFF00U | (u8) ctx->infoAlpha;

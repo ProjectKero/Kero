@@ -23,7 +23,7 @@
 
 struct LevelData;
 #include "game/TexObjCache.h"
-#include "game/Message.h"
+#include "game/Font.h"
 
 void NoStateHandler(void);
 

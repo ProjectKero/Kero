@@ -711,7 +711,7 @@ config.libs = [
             Object(Matching, "game/GameSystem.c"),
             Object(Matching, "game/IndexedElementArray.c"),
             Object(Matching, "game/GameInit.c"),
-            Object(Matching, "game/Message.c"),
+            Object(Matching, "game/Font.c"),
             Object(Matching, "game/TextWindow.c"),
             Object(Matching, "game/KeroVM.c"),
             Object(Matching, "game/StockedItemTableJapanese.c"),
@@ -854,7 +854,7 @@ config.libs = [
             Object(Matching, "game/CopySceneViewCamera.c"),
             Object(Matching, "game/Movie.c"),
             Object(Matching, "game/HelpPopupCallback.c"),
-            Object(NonMatching, "game/DrawScoreboardMessageText.c"),  # fn_800BF0FC: first-time decompile (zero M2C_ERROR spots, no paired-single content). Message/scoreboard text-and-quad draw helper, dispatches on a "screen kind" selector to pick per-kind caption text/glyph tables and draw each player-name entry via DrawTextGlyphs, plus a highlight-quad row gated by a save-slot bitmask. NonMatching first pass, not chased to byte parity - see file's own comment.
+            Object(NonMatching, "game/DrawHelpPopup.c"),  # fn_800BF0FC: first-time decompile (zero M2C_ERROR spots, no paired-single content). Message/scoreboard text-and-quad draw helper, dispatches on a "screen kind" selector to pick per-kind caption text/glyph tables and draw each player-name entry via DrawTextGlyphs, plus a highlight-quad row gated by a save-slot bitmask. NonMatching first pass, not chased to byte parity - see file's own comment.
             Object(NonMatching, "game/SetupHelpPopupWidget.c"),  # SetupHelpPopupWidget: hint-list loop registers
             Object(Matching, "game/DrawNineSliceFrame.c"),
             Object(NonMatching, "game/VsArena.c"),

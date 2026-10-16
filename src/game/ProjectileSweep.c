@@ -7,7 +7,7 @@
 #include "game/ProjectileSweep.h"
 #include "game/Mtx44Identity.h"
 #include "game/RenderPipeline.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/game.h"
 #include "game/GameStates.h"
 #include "game/main.h"

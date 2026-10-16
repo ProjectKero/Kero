@@ -7,7 +7,7 @@
 #include "game/CameraMatrices.h"
 #include "game/RenderPipeline.h"
 #include "game/ParticleBlades.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
 #include "game/ParticleTexCoords.h"

@@ -15,7 +15,7 @@
 #include "game/game.h"
 #include "game/main.h"
 #include "game/DrawMultilineText.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ChampionLevel.h"
 #include "game/PsVec.h"

@@ -15,7 +15,7 @@
 #include "game/ResourceSlotTable.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawQuad.h"
 #include "game/TextLayout.h"
@@ -502,7 +502,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
     }
 
     ResetRenderState();
-    SetTextRenderState();
+    SetScreenRenderState();
     DrawSaveSlotSelectScreen(item);
     DrawActiveWidgetRecords();
     DrawActivePadTriggerPopupRecords();
@@ -1886,7 +1886,7 @@ void InitSoundEngineState(void) {
  * GetTextureCacheSlot (given the render-state's +0x1168 field and the
  * active text context's texture ID) and invalidates it (-1), then configures
  * 3 Tev stages and re-binds the active texture. The Tev values here
- * match game/Message.c's own text-setup block exactly -
+ * match game/Font.c's own text-setup block exactly -
  * DrawLanguageSelectMenu's own inline Tev setup (for its background
  * quads) legitimately differs, since it's a separate draw pass, not the same
  * setup with a bug (see that file's own comment on

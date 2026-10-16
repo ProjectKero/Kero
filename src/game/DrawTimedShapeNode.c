@@ -11,7 +11,7 @@
 #include "game/HsvConversion.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "doom/z_zone.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
 #include "perlin/noise.h"

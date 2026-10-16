@@ -11,7 +11,7 @@
 #include "game/RenderPipeline.h"
 #include "game/DrawTiledScrollBackground.h"
 #include "game/DrawQuad.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/Movie.h"
 #include "game/TextWindow.h"
 #include "game/ScreenFadeOverlay.h"
@@ -429,7 +429,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  *     window (CreateTextWindow) into state->textWindow, wiring its
  *     scroll buffer if created. Advances to phase 2 regardless of
  *     whether create/open succeeded (no retry on failure).
- *   phase 2: ticks UpdateMovieState/UpdateTextScrollTimer on the movie
+ *   phase 2: ticks UpdateMovieState/UpdateTextWindowScript on the movie
  *     and its subtitles, then waits for the movie to stop reporting
  *     MOVIE_PLAYING before tearing everything down: closes and
  *     destroys the movie, frees the text window if one was created, clears both
@@ -482,7 +482,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
     case 2:
         UpdateMovieState(state->movie, dt);
         if (state->textWindow != NULL) {
-            UpdateTextScrollTimer(state->textWindow, state->movie);
+            UpdateTextWindowScript(state->textWindow, state->movie);
         }
 
         if (GetMovieState(state->movie) != MOVIE_PLAYING) {
@@ -552,7 +552,7 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
 
         if (g_frameUpdateSuspended == 0) {
             ResetRenderState();
-            SetTextRenderState();
+            SetScreenRenderState();
             DrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
             DrawHolePreviewModeSelector(state);
 
@@ -610,12 +610,12 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
         }
 
         ResetRenderState();
-        SetTextRenderState();
+        SetScreenRenderState();
         if (state->movie != NULL) {
             DrawMovieFrame(state->movie);
         }
         if (state->textWindow != NULL) {
-            InitTextRenderState(state->textWindow);
+            DrawTextWindow(state->textWindow);
         }
         RestoreRenderState();
         FinishFrameCopy();

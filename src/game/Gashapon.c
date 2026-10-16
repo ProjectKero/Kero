@@ -7,7 +7,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
 #include "game/RenderPipeline.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/DrawTiledScrollBackground.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
@@ -889,7 +889,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
  *
  * `EnableBlendingB` takes no arguments and `DrawQuadOffsetXY` is the 4-arg
  * (rect, depth, dx, dy) shape. Retail issues
- * ResetRenderState/SetTextRenderState/DrawFullscreenGradientQuad/
+ * ResetRenderState/SetScreenRenderState/DrawFullscreenGradientQuad/
  * SetRenderOption before computing the texture handle, and duplicates the
  * `DrawGashaponPanelAndCoins(state)` call into case 5 and case 3 separately
  * rather than sharing a `case 5: case 3:` fallthrough. The render-slot lookup
@@ -909,7 +909,7 @@ void UpdateGashaponState(s32 arg) {
         u8 resultCode;
 
         ResetRenderState();
-        SetTextRenderState();
+        SetScreenRenderState();
         DrawFullscreenGradientQuad(0x95EA33FF, 0x6BE927FF);
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
 
@@ -962,7 +962,7 @@ void UpdateGashaponState(s32 arg) {
 
         RestoreRenderState();
         DrawChampionSceneFrame(g_scene);
-        SetTextRenderState();
+        SetScreenRenderState();
 
         resultCode = state->phase;
         switch (resultCode) {
@@ -991,7 +991,7 @@ void UpdateGashaponState(s32 arg) {
         }
 
         SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1U);
-        SetTextRenderState();
+        SetScreenRenderState();
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             DrawScreenFadeOverlay(&g_screenFadeOverlay);
         }

@@ -1,5 +1,5 @@
-#ifndef _GAME_MESSAGE
-#define _GAME_MESSAGE
+#ifndef _GAME_FONT
+#define _GAME_FONT
 
 #include <dolphin/types.h>
 #include "game/TexObjCache.h"
@@ -35,14 +35,14 @@ typedef struct DrawGlyphParams {
 } DrawGlyphParams;
 
 /* Real font-atlas/text-context descriptor - the real type behind
- * g_activeFontAtlas/g_fontAtlas0/g_fontAtlas1 (game/Message.c). Confirmed
+ * g_activeFontAtlas/g_fontAtlas0/g_fontAtlas1 (game/Font.c). Confirmed
  * size 0x30 (matches both real g_fontAtlas0/g_fontAtlas1 storage globals
  * exactly). Fields confirmed via game/TextLayout.c's own disasm
  * (measureCellWidth/measureCellHeight/glyphTable/atlasCellWidth/unk2A/
- * atlasCellHeight) and game/Message.c's, BindTextRenderState's
+ * atlasCellHeight) and game/Font.c's, BindTextRenderState's
  * (textureId, read by both as `(s32)atlas->textureId` for BindTexture).
  * Previously modeled as 3 separate things: a colliding same-named but
- * unrelated `MessageBuffer` struct local to Message.c (only knew
+ * unrelated `MessageBuffer` struct local to Font.c (only knew
  * textureId), and 2 files' worth of raw offset casts into the same global
  * under 2 different pointer types (`u8*`/`void*`) - consolidated here. */
 typedef struct FontAtlasContext {
@@ -75,7 +75,7 @@ extern GlyphTableEntry g_fontGlyphTable1[0xC0];
  * confirmed reader so far, unk4/unk8/unkC are byte offsets (from the start
  * of this same struct) that carve the rest of the decompressed buffer into
  * sub-ranges - confirmed by 2 independent real readers of 2 different
- * decompressed buffers: game/Message.c's FlushTextRingSegment1/2 (which
+ * decompressed buffers: game/Font.c's FlushTextRingSegment1/2 (which
  * read unk4/unk8 and unk8/unkC as a 2-slot ring) and game/
  * game/TextWindow.c's real initializer (which reads unk4/unk8 and
  * unk8/unkC to carve the g_fontAtlas0/g_fontAtlas1 glyph pixel data out of
@@ -137,8 +137,8 @@ void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt);
 void DrawTextLineById(s32 x, s32 y, void *textId, s32 colorInt);
 
 /* Real per-glyph-quad GX emission shared by DrawTextLine/DrawTextLineById
- * AND game/TextWindow.c's own InitTextRenderState -
- * CONFIRMED cross-TU (not just an internal Message.c helper) via that
+ * AND game/TextWindow.c's own DrawTextWindow -
+ * CONFIRMED cross-TU (not just an internal Font.c helper) via that
  * file's own retail code, a genuine `static`-should-have-been-global bug
  * fixed alongside it. */
 void DrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32 colorInt, f32 fx, f32 fy, f32 fc);

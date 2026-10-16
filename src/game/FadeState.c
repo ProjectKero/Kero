@@ -7,7 +7,7 @@
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/Mtx44Identity.h"
 #include "game/AlignedMtx44.h"
 #include "game/FastSqrt.h"
@@ -58,9 +58,9 @@ void SetFadeStateEasing(FadeState *fadeState, s8 easing) {
  * @note Size: 0x8C
  * @note Match: 100%
  *
- * Sets the wipe texture and marks its message-texture-cache slot in use.
+ * Sets the wipe texture and marks its texture-cache slot in use.
  */
-void AttachMessageTextureCacheEntry(FadeState *fadeState, TextureCacheEntry *entry) {
+void SetFadeWipeTexture(FadeState *fadeState, TextureCacheEntry *entry) {
     RenderState *rs;
     DrawItemList *slot;
 

@@ -9,7 +9,7 @@
 #include "game/DecalDraws.h"
 #include "game/DrawOctreeNodeSlot.h"
 #include "game/IndexedElementArray.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/PlaneOutcode.h"
 #include "game/SceneCamera.h"
 #include "game/PsVec.h"

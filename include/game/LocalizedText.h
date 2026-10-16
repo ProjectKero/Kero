@@ -57,10 +57,10 @@ extern void *g_characterNameTable[6];
 extern char *g_levelMessageFormats[6][3];
 
 /* The scoreboard caption in each language. */
-extern char *g_scoreboardTitleTexts[6];
+extern char *g_helpPopupTitleTexts[6];
 
 /* The scoreboard's "Information" caption in each language. */
-extern char *g_scoreboardInfoTexts[6];
+extern char *g_helpPopupInfoTexts[6];
 
 /* The sound options' two help lines per row (stereo/mono, BGM, SE,
  * rumble), per language; NULL where there is no second line. */
@@ -123,7 +123,7 @@ extern char *g_helpPopupLines0[6];
 
 extern char *g_helpPopupLines1[6];
 
-extern char *g_scoreboardStyleTexts[4];
+extern char *g_helpPopupStyleTexts[4];
 
 extern char *g_hintItems00[10];
 

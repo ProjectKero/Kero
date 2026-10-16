@@ -28,7 +28,7 @@
 #include "game/TrigPoly.h"
 #include "game/ParticleTexCoords.h"
 #include "game/GlintTask.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/TevSlotOption.h"
 #include "game/MTRandom.h"
 #include "game/SparkPool.h"

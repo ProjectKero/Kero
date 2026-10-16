@@ -6,7 +6,7 @@
 #include "game/DrawTiledScrollBackground.h"
 #include "game/DrawQuad.h"
 #include "game/JpTitleState.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
 #include <string.h>
@@ -326,7 +326,7 @@ void UpdateJpTitleState(s32 elapsedFrames) {
 
     if (!g_frameUpdateSuspended) {
         ResetRenderState();
-        SetTextRenderState();
+        SetScreenRenderState();
 
         if (blob->phase == 2 || blob->phase == 3) {
             if (blob->movie != NULL) {

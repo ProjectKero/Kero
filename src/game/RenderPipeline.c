@@ -32,7 +32,7 @@
 #include <dolphin/os.h>
 #include "doom/z_zone.h"
 #include "game/MathConstants.h"
-#include "game/Message.h"
+#include "game/Font.h"
 
 Mtx44 g_texIdentityMtx = {
     {1.0f, 0.0f, 0.0f, 0.0f},
@@ -692,7 +692,7 @@ void FinishFrameCopy(void) {
  * orthographic projection matrix for the message box's viewport), called
  * right before DrawTextLine in main.c. Issues no GX draw calls itself.
  */
-void SetTextRenderState(void) {
+void SetScreenRenderState(void) {
     AlignedMtx44 box;
 
     SetChannelMtx(0, g_texIdentityMtx);

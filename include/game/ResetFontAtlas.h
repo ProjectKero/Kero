@@ -2,7 +2,7 @@
 #define _GAME_RESETFONTATLAS
 
 #include <dolphin/types.h>
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 
 /* The font atlases: ResetFontAtlas loads and binds the texture and

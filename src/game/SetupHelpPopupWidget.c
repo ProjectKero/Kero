@@ -4,7 +4,7 @@
 #include "game/PadTriggerPopup.h"
 #include "game/ChampionLevel.h"
 #include "game/HelpPopupCallback.h"
-#include "game/DrawScoreboardMessageText.h"
+#include "game/DrawHelpPopup.h"
 
 #include "game/FrontEnd.h"
 #include "game/SaveSlotState.h"
@@ -120,7 +120,7 @@ shared_b:
         break;
     case 9: {
         node->style = 5;
-        table = g_scoreboardStyleTexts;
+        table = g_helpPopupStyleTexts;
         boxX = 0x9C;
         boxY = 0x98;
         lineCount = 4;

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/GetGlyphTableEntry.h"
 

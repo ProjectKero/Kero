@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/gx/GXStruct.h>
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 
 #define TYPEWRITER_ACTIVE   1 /* has text to reveal */

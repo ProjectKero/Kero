@@ -8,7 +8,7 @@
 #include "game/ModelNodeDraw.h"
 #include "game/RenderPipeline.h"
 #include "game/QuadParticleEmitters.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/QuadParticleTask.h"
 #include "game/ParticleTask.h"
 #include "game/ParticleTasks.h"
@@ -202,7 +202,7 @@ s32 UpdateDelayedEmitter(void *arg0, f32 dt) {
  * TEV/texcoordgen/8-slot-option setup as the actor version but with 2
  * channel-param calls (channels 0 and 2) instead of 1.
  */
-s32 SetMessageBlendState(void *ctx) {
+s32 SetParticleQuadBlendState(void *ctx) {
     s32 tmp;
 
     GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &tmp);
@@ -258,7 +258,7 @@ s32 SetMessageBlendState(void *ctx) {
  * its `roll` angle when that is not 0), with texture coordinates from the
  * table the task's `vertexArray` row picks (the first table when it is 0).
  * The camera matrix is moved to each particle, in the node's space when
- * `flags` has bit 0x20. Fog is put back afterwards if SetMessageBlendState
+ * `flags` has bit 0x20. Fog is put back afterwards if SetParticleQuadBlendState
  * had switched it off.
  */
 void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
@@ -275,7 +275,7 @@ void DrawParticleTaskQuads(SceneView *view, Actor *node, void *item) {
 
     if (((ParticleTask *) item)->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
-        fogWasOn = SetMessageBlendState(item);
+        fogWasOn = SetParticleQuadBlendState(item);
         if (((ParticleTask *) item)->flags & 0x20) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
@@ -630,7 +630,7 @@ s32 UpdateQuadParticleEmitter(void *arg0, f32 dt) {
  * four entries of the table `frame` selects. The camera matrix is moved to
  * each particle (to the task's own position when `drawFlags` has bit 2), in
  * the node's space when `flags` has bit 0x20. Fog is put back afterwards
- * if SetMessageBlendState had switched it off.
+ * if SetParticleQuadBlendState had switched it off.
  *
  * `item` is typed (retail's prologue saves one register fewer than with a
  * `void *` cast at each use), so the draw-function table casts it.
@@ -650,7 +650,7 @@ void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *item) {
 
     if (item->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
-        fogWasOn = SetMessageBlendState(item);
+        fogWasOn = SetParticleQuadBlendState(item);
         if (item->flags & 0x20) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }

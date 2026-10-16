@@ -43,7 +43,7 @@ typedef ApproachValue VsArenaWidget;
  * so far - most of the tail is still raw padding. Field names are generic
  * unkXX offsets where semantics aren't confirmed, following the
  * established convention for partially-understood state blobs (see game/
- * Message.h's FontAtlasContext). */
+ * Font.h's FontAtlasContext). */
 typedef struct VsArenaSetupState {
     PadSlot *pads[4];     /* 0x00: this frame's 4 cached local PadSlot pointers, refreshed every call */
     s32 unk10;            /* 0x10: cleared once per catch-up-frame iteration, real purpose unconfirmed */

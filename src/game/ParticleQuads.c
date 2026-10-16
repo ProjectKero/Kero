@@ -8,7 +8,7 @@
 #include "game/Vec3Math.h"
 #include "game/RenderPipeline.h"
 #include "game/ParticleQuads.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/Mtx44Identity.h"
 #include "game/ParticleTask.h"
 #include "game/ParticleTasks.h"

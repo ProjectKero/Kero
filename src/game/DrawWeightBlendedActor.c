@@ -2,7 +2,7 @@
 #include "game/DrawWeightBlendedActor.h"
 #include <dolphin/gx.h>
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"

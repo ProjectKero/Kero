@@ -39,7 +39,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/fabsf.h"
 #include "game/DrawQuad.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/ResourceSlotTable.h"
 #include "game/FrontEnd.h"
 #include "game/TextWindow.h"
@@ -520,7 +520,7 @@ void InitWorldHubState(void) {
     SetBgmVolume(g_currentSaveSlot->bgmVolume);
     SetSeVolume(g_currentSaveSlot->seVolume);
 
-    AttachMessageTextureCacheEntry(&g_fadeState, GetResourceSlot(5));
+    SetFadeWipeTexture(&g_fadeState, GetResourceSlot(5));
     InitFadeState(&g_fadeState, 1, 1.5f, 0.01f, 0.0f, 2.5f);
     SetFadeStateEasing(&g_fadeState, 1);
     g_frameTimeNeedsReset = 1;
@@ -667,15 +667,15 @@ void UpdateWorldHubState(s32 elapsedFrames) {
                 DrawReflectedSceneFrame(scene, plane);
                 DrawChampionSceneFrame(scene);
             }
-            SetTextRenderState();
+            SetScreenRenderState();
         } else {
-            SetTextRenderState();
+            SetScreenRenderState();
             SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
             if (state->movie != NULL) {
                 DrawMovieFrame(state->movie);
             }
             if (state->textWindow != NULL) {
-                InitTextRenderState(state->textWindow);
+                DrawTextWindow(state->textWindow);
             }
         }
 
@@ -1081,7 +1081,7 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  *
  * - 0: opens a 4-line "category" hint widget via
  *   `SetupHelpPopupWidget(9, 0, GetResourceSlot(9))` (kind 9: see
- *   game/SetupHelpPopupWidget.c's own kind switch - box (0x9C,0x98), `g_scoreboardStyleTexts`
+ *   game/SetupHelpPopupWidget.c's own kind switch - box (0x9C,0x98), `g_helpPopupStyleTexts`
  *   table, plus its own per-category "already seen" bit tests) into
  *   `state->activePopupWidget`; advances its own sub-state to 1.
  * - 1: polls that widget. Once a category line is chosen: if the result
@@ -2160,7 +2160,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
 s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt) {
     UpdateMovieState(state->movie, dt);
     if (state->textWindow != NULL) {
-        UpdateTextScrollTimer(state->textWindow, state->movie);
+        UpdateTextWindowScript(state->textWindow, state->movie);
     }
     if (((g_padStatus->trg & PAD_BUTTON_START) && (g_currentSaveSlot->moviesSeen & (1 << state->movieIndex))) ||
         GetMovieState(state->movie) != MOVIE_PLAYING) {

@@ -4,7 +4,7 @@
 #include "game/GameSettings.h"
 #include "game/GameSystem.h"
 #include "game/FrontEnd.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
@@ -573,9 +573,9 @@ void ExitFrontEndState(void) {
  * archive into 5 sub-images by reading 6 consecutive u32 offsets packed at
  * the start of the buffer (buf[1..6], i.e. a tiny embedded "sub-resource
  * directory" - each image is `buf + offset[i]`..`buf + offset[i+1]`) and
- * registers each one into the shared message-texture-cache system via 5 calls
+ * registers each one into the shared texture-cache system via 5 calls
  * to `FlushTextureCacheEntry`
- * (FlushMessageTextureCacheEntry), targeting `item->entries[0..4]`
+ * (FlushTextureCacheEntry), targeting `item->entries[0..4]`
  * (item+0x60/0x6c/0x78/0x84/0x90 - see game/FrontEndState.h for the full confirmed
  * struct, including this array's own real 0xC-byte stride and its individual
  * consumers: entries[0]/[1] feed game/FrontEnd.c's own
@@ -743,7 +743,7 @@ void UpdateFrontEndState(s32 tickCount) {
     }
 
     ResetRenderState();
-    SetTextRenderState();
+    SetScreenRenderState();
 
     phase = item->phase;
     switch (phase) {
@@ -783,7 +783,7 @@ void UpdateFrontEndState(s32 tickCount) {
     if (item->movie != NULL) {
         DrawMovieFrame(item->movie);
         if (item->textWindow != NULL) {
-            InitTextRenderState(item->textWindow);
+            DrawTextWindow(item->textWindow);
         }
     }
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
@@ -804,7 +804,7 @@ void UpdateFrontEndState(s32 tickCount) {
 }
 
 /* FlushTextureCacheEntry's signature is the 3-arg
- * (void *entry, s32 value, s32 flags) form (FlushMessageTextureCacheEntry)
+ * (void *entry, s32 value, s32 flags) form (FlushTextureCacheEntry)
  * - this file's own calls pass 4 distinct pieces (entry, srcPtr, size,
  * flags) instead, a 3rd inconsistent calling convention on top of the
  * 2 already documented as an unresolved oddity in that function's own
@@ -816,9 +816,9 @@ void UpdateFrontEndState(s32 tickCount) {
  * r3(entry)/r4(srcPtr)/r5(size)/r6(flags) are ALL populated at every one
  * of this function's 5 call sites, with no gaps - a 3rd, independent data
  * point beyond the 2 already-documented-as-inconsistent caller shapes in
- * FlushMessageTextureCacheEntry's own comment (that file's
+ * FlushTextureCacheEntry's own comment (that file's
  * canonical 3-arg `(entry, value, flags)` declaration matches neither this
- * shape nor its own 2 real Message.c callers, which use yet another
+ * shape nor its own 2 real Font.c callers, which use yet another
  * r4/r5-only shape skipping r3 entirely - a genuinely unresolved,
  * already-flagged ABI puzzle, not solved here). Declared function-local
  * (shadowing the canonical 3-arg extern) purely to reproduce THIS

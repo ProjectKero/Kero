@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/main.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
@@ -363,7 +363,7 @@ void UpdateEndingState(s32 elapsedFrames) {
 
     if (!g_frameUpdateSuspended) {
         ResetRenderState();
-        SetTextRenderState();
+        SetScreenRenderState();
 
         {
             Actor *entry = g_actorTable[4];

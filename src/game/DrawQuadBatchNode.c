@@ -2,7 +2,7 @@
 #include <dolphin/gx.h>
 #include "game/Actor.h"
 #include "game/RenderPipeline.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/QuadBatchExtraData.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"

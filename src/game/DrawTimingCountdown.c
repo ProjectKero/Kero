@@ -12,7 +12,7 @@
 #include "game/main.h"
 #include "game/TevSlotOption.h"
 #include "game/RenderPipelineState.h"
-#include "game/Message.h"
+#include "game/Font.h"
 
 TimingCountdown g_timingCountdown;
 

@@ -6,7 +6,7 @@
 #include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/TexObjCache.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderEngine.h"
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
@@ -60,7 +60,7 @@ BOOL GetRenderOption(RenderOptionCode code, s32 *value);
 s32 SetRenderOption(RenderOptionCode code, u32 value);
 void SwapFrameBuffer(void);
 void RestoreRenderState(void);
-void SetTextRenderState(void);
+void SetScreenRenderState(void);
 void FinishFrameCopy(void);
 s32 ResetRenderState(void);
 void SetCopyClearParams(u32 clearMode, s32 color, f32 depth);

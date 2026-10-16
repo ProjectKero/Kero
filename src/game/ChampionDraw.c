@@ -8,7 +8,7 @@
 #include "game/FloatSplitUtil.h"
 #include "game/HsvConversion.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
 #include "game/SetTaskManagerSlot.h"

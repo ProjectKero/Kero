@@ -15,7 +15,7 @@
  * as GetTexCacheEntryPtr's own 0x40-byte-stride/+8-offset helper, but a
  * different array (0x24-byte stride, +0x14 field offset) - the message
  * texture cache indexed via `&g_renderState+0x1168` (see MessageTextureCache/
- * BindTextRenderState/FlushMessageTextureCacheEntry.c, all of which
+ * BindTextRenderState/TextureCacheFade.c, all of which
  * previously called this as an opaque extern).
  */
 DrawItemList *GetTextureCacheSlot(TexBindingCache *cache, s32 index) {

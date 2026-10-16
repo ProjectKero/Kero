@@ -23,7 +23,7 @@
 #include "game/CameraMatrices.h"
 #include "game/RenderPipeline.h"
 #include "game/MathConstants.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/TevSlotOption.h"
 #include "game/MtxRowConcat.h"
 #include "game/ParticleTexCoords.h"

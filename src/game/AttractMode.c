@@ -79,7 +79,7 @@
 #include "game/RenderEngine.h"
 #include "game/DrawQuad.h"
 #include "game/ActorSlots.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/ShotMeter.h"
 #include "game/ChampionDraw.h"
 #include "game/BillboardNumberActor.h"
@@ -977,7 +977,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     }
 
     DrawCameraTargetBillboard(ctx, g_scene);
-    SetTextRenderState();
+    SetScreenRenderState();
     DrawChampionOverlay(ctx);
     DrawLevelTickQuad();
     DrawTimingCountdown();

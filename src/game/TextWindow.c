@@ -2,7 +2,7 @@
 #include "game/TextWindow.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/ResetFontAtlas.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/TextData.h"
 #include <dolphin/gx.h>
@@ -22,7 +22,7 @@ RingBuffer *g_fontAtlasData;
 extern u8 g_textStringBlob[];
 
 /* Real storage: game/DolphinRuntimeState.c (not exposed via a header - same
- * local-extern convention game/Message.c itself already uses for these). */
+ * local-extern convention game/Font.c itself already uses for these). */
 extern FontAtlasContext g_fontAtlas1;
 extern FontAtlasContext g_fontAtlas0;
 
@@ -7624,7 +7624,7 @@ SubtitleScriptTable g_subtitleScripts = {
  * next entry; in between, the entry's lines are laid out once, each
  * centered in its line width.
  */
-void UpdateTextScrollTimer(TextWindowState *window, Movie *movie) {
+void UpdateTextWindowScript(TextWindowState *window, Movie *movie) {
     s32 lineWidth;
     TextScrollEntry *entry = window->script;
     s32 width1;
@@ -7678,7 +7678,7 @@ void UpdateTextScrollTimer(TextWindowState *window, Movie *movie) {
  * Draws `window`'s laid-out subtitle lines at depth 10 with its font,
  * which also becomes the active font atlas.
  */
-void InitTextRenderState(TextWindowState *window) {
+void DrawTextWindow(TextWindowState *window) {
     BindTexture(NO_TEXTURE);
     g_activeFontAtlas = window->atlas;
     BindTexture(window->atlas->textureId);
@@ -7718,7 +7718,7 @@ void InitTextRenderState(TextWindowState *window) {
  *   - g_textStringBlob, size 34988 (g_textStringBlobSize) - decompresses into
  *     g_fontAtlas0's and g_fontAtlas1's real glyph pixel data.
  *   - g_textStringIndexBlob, size 9656 (g_textStringIndexBlobSize) - decompresses into
- *     whatever game/Message.c's FlushTextRingSegment1/2 stream out via
+ *     whatever game/Font.c's FlushTextRingSegment1/2 stream out via
  *     g_textStringData (a separate RingBuffer* consumer this function
  *     fills in).
  *
@@ -7733,7 +7733,7 @@ void InitTextRenderState(TextWindowState *window) {
  * The decompressed buffer itself starts with a small RingBuffer-shaped
  * directory header (word0 unread here, unk4/unk8/unkC are byte
  * offsets from the header's own start carving out 2 sub-ranges) - the
- * same header shape game/Message.c's FlushTextRingSegment1/2 read out
+ * same header shape game/Font.c's FlushTextRingSegment1/2 read out
  * of g_textStringData's buffer.
  */
 void InitTextStringData(void) {

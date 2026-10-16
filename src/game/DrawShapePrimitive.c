@@ -3,7 +3,7 @@
 #include <dolphin/os.h>
 #include "game/RenderPipeline.h"
 #include "game/DrawShapePrimitive.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/PsVec.h"
 #include "game/ShapeRecord.h"
 #include "game/Actor.h"

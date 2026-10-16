@@ -980,7 +980,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     }
 
     DrawCameraTargetBillboard(ctx, g_scene);
-    SetTextRenderState();
+    SetScreenRenderState();
     DrawChampionOverlay(ctx);
     DrawLevelTickQuad();
     DrawTimingCountdown();
@@ -990,7 +990,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     if (level->subState == 7) {
         DrawAttractModeThrowMarkerBoard(&level->throwResult);
-        SetTextRenderState();
+        SetScreenRenderState();
     }
 
     DrawActiveWidgetRecords();

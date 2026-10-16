@@ -6,7 +6,7 @@
 #include "game/GameState.h"
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
-#include "game/Message.h"
+#include "game/Font.h"
 #include "game/RenderPipelineState.h"
 #include "game/AlignedMtx44.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
