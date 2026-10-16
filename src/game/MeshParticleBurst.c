@@ -103,7 +103,7 @@ static inline u16 MeshBurstIndex(u16 *idx, int i) {
 /**
  * @note Address: 0x80039F0C
  * @note Size: 0x16F0
- * @note Match: 98.86% (fuzzy) 257 (objcmp) 257 (rawdiff)
+ * @note Match: 98.92% (fuzzy) 244 (objcmp) 244 (rawdiff)
  *
  * Shatters `source`'s shape: allocates a coded actor copying its extents,
  * position and basis, with a MeshBurstExtraData holding one
@@ -255,7 +255,8 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
             ShapeVertex *verts = prim->vertices;
             u16 *idx = (u16 *) (verts + prim->vertexCount);
             u16 triangleCount = idx[0];
-            u16 quadCount = MeshBurstIndex(idx, 1);
+            /* Artificial register-allocator perturbation with no retail source basis. */
+            unsigned int quadCount = MeshBurstIndex(idx, 1);
 
             idx += 2;
 
