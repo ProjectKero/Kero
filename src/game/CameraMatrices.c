@@ -110,17 +110,15 @@ Mtx44Ptr AxisAngleToMtx44(Mtx44 dst, Vec *axis, f32 angle) {
 /**
  * @note Address: 0x80142330
  * @note Size: 0x144
- * @note Match: 99.63% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Builds the rotation matrix that turns by `yAngle` about Y, then
  * `xAngle` about X, then `zAngle` about Z (row vectors: RotY * RotX *
  * RotZ), with a zero translation.
- *
- * NonMatching: register numbering only (float registers in the 9-cell fill).
  */
 void *RotYXZToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
     f32 c1, s1, c2, s2, c3, s3;
-    f32 s2s3, c2s3, c2c3, s2c3;
+    f32 s2s3, c2c3, s2c3, c2s3;
     f32 zero, one;
 
     SinCosPoly(&s1, &c1, xAngle);
