@@ -796,19 +796,19 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
  * saved register; it is not otherwise needed.
  *
  * NonMatching: register numbering only.
- * @note Match: 98.78% (fuzzy) 61 (objcmp) 61 (rawdiff)
+ * @note Match: 99.07% (fuzzy) 47 (objcmp) 47 (rawdiff)
  */
 void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, IndexedElementArray *out) {
     ClipVertex bufB[16];
     ClipVertex bufA[16];
     ClipVertex *cur, *next, *tmp;
     OctreeVertex *v0, *v1, *v2, *v3;
+    s32 i, n, p;
+    s32 count;
     OctreeVertex *vertices;
     OctreeFace *face;
     Plane *plane;
     MeshFaceRecord *rec;
-    s32 count;
-    s32 i, n, p;
 
     count = node->triCount;
     if (count > 0) {
