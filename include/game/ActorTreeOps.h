@@ -18,7 +18,7 @@ void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings);
 void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings);
 Actor *AllocActor(s32 type, u32 initData, s32 param2);
 BOOL SnapActorToGroundHeight(void *entity);
-void PoolNodeReleaseHook(u8 *node);
+void PoolNodeReleaseHook(Actor *actor);
 
 /* Makes `actor` a render slot (type 4) showing the model `link`. */
 void InitActorFromTemplate(Actor *actor, ParsedBlobHeader *link);

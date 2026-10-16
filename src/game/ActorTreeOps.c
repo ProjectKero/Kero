@@ -262,60 +262,20 @@ void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
  * @note Size: 0x130
  * @note Match: 96.05% (fuzzy) 19 (objcmp) 19 (rawdiff)
  *
- * The shared pool-node release hook: registered via
- * InitScene's `SetPoolNodeReleaseHook((PoolNodeReleaseFunc) PoolNodeReleaseHook)`,
- * and invoked as `g_poolNodeReleaseHook(n)` from
- * game/ReleasePoolNode.c's own `ReleasePoolNode` right before it
- * frees `n`'s own generic +0x74 extra-data buffer - confirming the real
- * signature takes the released node itself (NOT `void(void)`, the stale
- * placeholder this file's header previously declared). Switches on the
- * node's own +0x16 "actor type" byte (the SAME byte
- * ReleaseActorPoolNode and game/ReleasePoolNode.c's own
- * ReleasePoolNode already inspect) to run per-actor-kind teardown of
- * whatever sub-resources that kind owns, before the generic +0x74 free:
- *  - type 3 or 0xC: if flag bit 0x04000000 of +0x10 is set, frees (and
- *    clears) +0x74's own +0xC sub-buffer.
- *  - type 4: if the slot's model has a second skeleton's data, frees it
- *    and tears that skeleton down via FreeAnimSkeleton, then always
- *    calls FreeActorVertexBuffer(node) (clears +0x74's own +0xD0
- *    and frees its +0xDC if set).
- *  - type 5 or 6: 4 consecutive Task* slots at +0x68/+0x6C/+0x70/+0x74
- *    are each freed via FreeTaskFromPool and cleared if non-NULL (the
- *    SAME task-pool release FreeTaskFromPool's own comment already
- *    names this exact call site as its "sole bl caller").
- *  - type 7 (the course mesh): frees +0x74 via FreeOctreeRoot (the
- *    OctreeRoot's own teardown helper) and clears +0x74.
- *  - type 8: if +0x74's own +4 byte is 0x12 or 0x13, frees (but does
- *    NOT clear) +0x74's own +0x1C sub-buffer.
- *  - type 9/10/11: no-op (a real jump-table entry pointing at the plain
- *    epilogue, not merged into the out-of-range default path).
- *  - type 0xD: forwards to RemoveActorSoundEmitter(node) (already-landed;
- *    forwards again to the still-undecompiled RemoveSfxEmitter).
- *  - anything else (a bounds check on `(type - 3) > 10` unsigned, before
- *    the jump table is even indexed): no-op.
- * `node` is a real `Actor*` (game/Actor.h); type-4's own +0xD0 sub-buffer
- * is the confirmed `RenderSlotExtraData.link` field (game/
- * RenderSlotExtraData.h).
+ * The scene pool's release hook (InitScene registers it): frees what a
+ * released actor owns, by type. Anim-blend actors free their motion vertex
+ * buffer, render slots their model's second skeleton and the vertex buffer,
+ * the course mesh its octree, sound emitters their emitter, particles their
+ * four tasks, and motion nodes of the frames or sequence kind their vertex
+ * buffer (left dangling, as retail does).
  *
- * NonMatching (19 real diffs, raw_bytes_match, down from 21 once the
- * jump table's own relocation name resolved - see above): every case
- * body's own instructions, operand order, and call sequence already
- * match byte-for-byte - the whole remaining residual is:
- * A genuine r29/r30 register tie-break: retail keeps `node` itself in
- *    r30 and the type-5/6 loop counter in r29; this compile picks the
- *    opposite assignment, which by itself accounts for every other
- *    diffed instruction (identical bytes, only the register field
- *    differs). Tried: hoisting the loop counter to function scope,
- *    `int` vs `s32`, reordering the `for` update clause, a separate
- *    pointer local vs. mutating `node` in place, and an array-indexed
- *    rewrite of the type-5/6 loop - none changed the allocation.
- *    decomp-permuter (single-function base.c, ~18,000 iterations,
- *    20 threads, genetic mode): no byte-exact candidate found; the one
- *    "better-scoring" candidate it produced used `p` before assigning
- *    it (real UB, not a legitimate fix) - rejected.
+ * NonMatching: register order only. Retail keeps `actor` in r30 and the
+ * particle loop counter in r29; ours swaps them. Tried: the counter at
+ * function scope, `int`, the update clause reordered, a separate pointer, an
+ * indexed `particleTasks[i]` loop (bigger code), and the permuter (~18,000
+ * iterations).
  */
-void PoolNodeReleaseHook(u8 *node) {
-    Actor *actor = (Actor *) node;
+void PoolNodeReleaseHook(Actor *actor) {
 
     switch (actor->type) {
     case ACTOR_TYPE_CODED:
@@ -335,7 +295,7 @@ void PoolNodeReleaseHook(u8 *node) {
             Z_Free(model->skeletonData[1]);
             FreeAnimSkeleton(&model->skeletons[1]);
         }
-        FreeActorVertexBuffer((Actor *) node);
+        FreeActorVertexBuffer(actor);
         break;
     }
     case ACTOR_TYPE_COURSE_MESH:
@@ -349,10 +309,10 @@ void PoolNodeReleaseHook(u8 *node) {
     case ACTOR_TYPE_PARTICLE_POOL: {
         s32 i;
 
-        for (i = 0; i < 4; i++, node += 4) {
-            if (((Actor *) node)->particleTasks[0] != NULL) {
-                FreeTaskFromPool(((Actor *) node)->particleTasks[0]);
-                ((Actor *) node)->particleTasks[0] = NULL;
+        for (i = 0; i < 4; i++, actor = (Actor *) ((u8 *) actor + 4)) {
+            if (actor->particleTasks[0] != NULL) {
+                FreeTaskFromPool(actor->particleTasks[0]);
+                actor->particleTasks[0] = NULL;
             }
         }
         break;
