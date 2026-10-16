@@ -110,7 +110,7 @@ Mtx44Ptr AxisAngleToMtx44(Mtx44 dst, Vec *axis, f32 angle) {
 /**
  * @note Address: 0x80142330
  * @note Size: 0x144
- * @note Match: 98.89% (fuzzy) 11 (objcmp) 11 (rawdiff)
+ * @note Match: 99.63% (fuzzy) 4 (objcmp) 4 (rawdiff)
  *
  * Builds the rotation matrix that turns by `yAngle` about Y, then
  * `xAngle` about X, then `zAngle` about Z (row vectors: RotY * RotX *
@@ -128,9 +128,9 @@ void *RotYXZToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
     SinCosPoly(&s3, &c3, zAngle);
 
     s2s3 = s2 * s3;
-    c2s3 = c2 * s3;
-    s2c3 = s2 * c3;
     c2c3 = c2 * c3;
+    s2c3 = s2 * c3;
+    c2s3 = c2 * s3;
     zero = 0.0f;
     one = 1.0f;
 
@@ -153,7 +153,7 @@ void *RotYXZToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
 /**
  * @note Address: 0x801421E8
  * @note Size: 0x148
- * @note Match: 99.09% (fuzzy) 11 (objcmp) 11 (rawdiff)
+ * @note Match: 99.63% (fuzzy) 6 (objcmp) 6 (rawdiff)
  *
  * Builds the rotation matrix that turns by `zAngle` about Z, then
  * `xAngle` about X, then `yAngle` about Y (row vectors: RotZ * RotX *
@@ -182,9 +182,9 @@ void *RotZXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
     SinCosPoly(&s3, &c3, zAngle);
 
     s2s3 = s2 * s3;
-    c2s3 = c2 * s3;
-    s2c3 = s2 * c3;
     c2c3 = c2 * c3;
+    s2c3 = s2 * c3;
+    c2s3 = c2 * s3;
     negC2s3 = -c2s3;
     zero = 0.0f;
     negS2c3 = -s2c3;
