@@ -163,6 +163,11 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   later call that takes the incoming argument unchanged in the same slot
   (`node->callback(node, item)`): passing it costs no instruction but keeps
   r4 live up to the call. DrawLightningBolt matched this way.
+- **Call a value-returning helper inside the expression, not through a
+  temporary.** `speed += 0.5f * MTRandomFloat() * RandomSign();` matched
+  UpdateDinoBirdState where `sign = RandomSign();` and every operand order
+  left an fmadds with swapped multiplicands; MWCC still calls RandomSign
+  first. The same change took TickFrogLauncher from 27 to 24.
 - **Inline a call's return as the next call's argument**
   (`Fn2(a, Fn(...))`) instead of naming it, when the residual is an extra
   `mr` at that call.
