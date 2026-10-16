@@ -101,7 +101,8 @@ OctreeRoot *AllocOctreeRoot(void) {
  * NonMatching: retail's decal cursor starts at the root (`mr r30,r29`,
  * reads at 0x3B8) where this one starts at the decals (`addi r30,r29,0x3A0`,
  * reads at 0x18). Indexing `root->decals[i]` gives retail's cursor but
- * swaps it with the counter's register (6 differences).
+ * swaps it with the counter's register (6 differences, though 99.45%
+ * fuzzy against this form's 96.42%).
  */
 void FreeOctreeRoot(OctreeRoot *root) {
     s32 i;
