@@ -11,7 +11,9 @@
  * size 0x18, the last known field ends at +0x14). */
 typedef struct ConfigState {
     u8 active;     /* +0x0 */
-    u8 pad1[3];    /* +0x1 - unconfirmed */
+    u8 pad1;       /* +0x1 - unconfirmed */
+    s8 lastCStickX; /* +0x2 - the C-stick position last frame, for the */
+    s8 lastCStickY; /* +0x3   movement AccumulateLevelTickAndCStickDelta adds to threshold */
     s32 threshold; /* +0x4 */
     s32 baseline;  /* +0x8 */
     u32 flags;     /* +0xC - bits 3-4 (mask 0x18) are a 2-bit preset code, see DrawLevelTickQuad.c */

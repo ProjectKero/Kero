@@ -31,7 +31,7 @@
 typedef struct ShapeVertex {
     Vec pos;    /* 0x00 */
     S16Vec normal; /* 0x0C: 14 fraction bits */
-    u16 pad12;
+    u16 normalW;   /* 0x12: the normal's unused fourth component; builders zero it */
     s16 u;      /* 0x14: texture coordinates, 1024 = 1.0 */
     s16 v;      /* 0x16 */
 } ShapeVertex; /* size 0x18 */
@@ -41,7 +41,7 @@ typedef struct ShapeVertex {
 typedef struct ShapeSkinVertex {
     Vec pos;       /* 0x00 */
     S16Vec normal; /* 0x0C: 14 fraction bits */
-    u16 pad12;
+    u16 normalW;   /* 0x12: the normal's unused fourth component */
 } ShapeSkinVertex; /* size 0x14 */
 
 /* One vertex of a primitive with SHAPE_PRIMITIVE_HAS_COLOR. */

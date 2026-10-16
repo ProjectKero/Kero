@@ -61,8 +61,8 @@ void AccumulateLevelTickAndCStickDelta(s32 a, s32 b, LevelData *level) {
     }
 
     if (cfg->active != 0) {
-        s32 dx = (s8) pad->prevSubstickX - (s8) cfg->pad1[1];
-        s32 dy = (s8) pad->prevSubstickY - (s8) cfg->pad1[2];
+        s32 dx = (s8) pad->prevSubstickX - cfg->lastCStickX;
+        s32 dy = (s8) pad->prevSubstickY - cfg->lastCStickY;
         if (dx < 0) {
             dx = -dx;
         }
@@ -72,6 +72,6 @@ void AccumulateLevelTickAndCStickDelta(s32 a, s32 b, LevelData *level) {
         cfg->threshold += dx + dy;
     }
 
-    cfg->pad1[1] = pad->prevSubstickX;
-    cfg->pad1[2] = pad->prevSubstickY;
+    cfg->lastCStickX = pad->prevSubstickX;
+    cfg->lastCStickY = pad->prevSubstickY;
 }

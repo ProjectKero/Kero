@@ -158,3 +158,20 @@ word banners), TypewriterText, the text layout and glyph drawing in
 game/Font.c and game/TextLayout.c, the movie subtitle TextWindow, the
 VM's ShowMessage ops and widget text, level/results/save-screen messages,
 and g_sysMessageStringTable (the disc-error dialog strings).
+
+## Signals of a wrong or placeholder name (audited 2026-10-16)
+
+Each of these marked a name or type that early guesses got wrong; check
+for them when touching code, and fix what you find:
+- A function named for its mechanics: a field offset (`...Field0x24`,
+  `...At0x10`), a bit (`...Flag0x2...`), "Forward/Thunk/Call/Lookup",
+  "Cluster", or a `Copy`/`B`/`2`/`Alt` suffix. Name it by its job or its
+  user (the DirtClod dust presets, StopTeleportMarkerParticles). A numeric
+  suffix stays only for true copies with no distinguishing use
+  (DrawNothing2, OpAddAlt, the timed-event log indices).
+- A `padNN` or `unkNN` field that code reads or writes is a real field:
+  name it (ConfigState.lastCStickX/Y, ShapeVertex.normalW).
+- A cast in a loop bound (`i < (s32) count`): either the counter should be
+  unsigned or the count is really signed. Drop the cast when it changes
+  nothing; where it changes codegen, fix the type (ResolveCourseHandle's
+  counts are s32).

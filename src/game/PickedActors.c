@@ -722,7 +722,7 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
     entry->firstPrimitive.vertices[0].normal.x = 0;
     entry->firstPrimitive.vertices[0].normal.y = 0x4000;
     entry->firstPrimitive.vertices[0].normal.z = 0;
-    entry->firstPrimitive.vertices[0].pad12 = 0;
+    entry->firstPrimitive.vertices[0].normalW = 0;
 
     vtx = &entry->firstPrimitive.vertices[1];
 
@@ -741,7 +741,7 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
             vtx->normal.x = 0;
             vtx->normal.y = 0x4000;
             vtx->normal.z = 0;
-            vtx->pad12 = 0;
+            vtx->normalW = 0;
             vtx->u = (s16) (1024.0f * ((c * ringFactor) + 1.0f) / 2.0f);
             vtx->v = (s16) (1024.0f * ((s * ringFactor) + 1.0f) / 2.0f);
             vtx++;
