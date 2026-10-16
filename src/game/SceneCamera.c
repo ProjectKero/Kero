@@ -56,22 +56,26 @@ void SetSceneViewDepthRange(f32 nearZ, f32 farZ, SceneView *view, u32 zMin, u32 
 /**
  * @note Address: 0x8012D2B4
  * @note Size: 0x1D8
- * @note Match: 98.31% (fuzzy) 40 (objcmp) 40 (rawdiff)
+ * @note Match: 100%
  *
  * Rebuilds `view`'s projection: the six camera-space frustum planes (the
  * top/bottom pair from half of fovY, the left/right pair from the matching
  * horizontal half-angle, then near and far), the perspective matrix, and
  * the fog range, which is the view's near/far distances.
  *
- * NonMatching: one `fmr f31, f1` (this build copies the unused sine into
- * its saved register; retail doesn't) and the 1.0f constant's register.
+ * Retail saves f31 and never uses it: BuildPerspectiveMtx44 (inlined here)
+ * computes a sine whose only use is a dead assignment, which survives the
+ * tree optimizer only with dead-store elimination off. See UpdateModelActor
+ * in ActorTrails.c for the mechanism.
  */
+#pragma opt_dead_assignments off /* see the comment above */
 void UpdateSceneViewProjection(SceneView *view) {
     f32 s;
     f32 c;
-    f32 zero = 0.0f;
+    f32 zero;
 
     SinCosPoly(&s, &c, view->fovY / 2.0f);
+    zero = 0.0f;
     view->cameraPlanes[1].normal.x = zero;
     view->cameraPlanes[1].normal.y = -c;
     view->cameraPlanes[1].normal.z = s;
@@ -104,6 +108,7 @@ void UpdateSceneViewProjection(SceneView *view) {
     SetRenderOption(RENDER_OPTION_FOG_NEAR_Z, *(u32 *) &view->nearZ);
     SetRenderOption(RENDER_OPTION_FOG_FAR_Z, *(u32 *) &view->farZ);
 }
+#pragma opt_dead_assignments reset
 
 /**
  * @note Address: 0x8012D284
@@ -311,15 +316,10 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f) {
     f32 cot;
     f32 depthScale;
 
-    /* Retail keeps SinPoly's result in a saved register it never reads:
-     * the value was live across the next calls when registers were
-     * assigned, and its only use was then deleted. Storing it into m[1][1],
-     * which `cot` overwrites below, reproduces that; what the original did
-     * with the sine is not known. */
     sinHalfFov = SinPoly(fovY / 2.0f);
     memset(m, 0, sizeof(Mtx44));
-    m[1][1] = sinHalfFov;
     cot = 1.0f / TanPoly(fovY / 2.0f);
+    sinHalfFov = sinHalfFov * cot; /* dead on purpose, see UpdateSceneViewProjection */
     depthScale = n / (n - f);
     m[0][0] = aspect * cot;
     m[1][1] = cot;
