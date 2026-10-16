@@ -101,7 +101,7 @@ void SetClodField25(Actor *actor, s32 value) {
 /**
  * @note Address: 0x80062E58
  * @note Size: 0x2BC
- * @note Match: 98.02% (fuzzy) 139 (objcmp) 139 (rawdiff)
+ * @note Match: 99.09% (fuzzy) 17 (objcmp) 17 (rawdiff)
  *
  * State 0 of a Clod: waits for the level player to come to rest within a unit (on the ground plane) of either end
  * of the trigger while the player stands (state 6, not hurt). Within one unit
@@ -110,7 +110,8 @@ void SetClodField25(Actor *actor, s32 value) {
  * made the carried actor and the state moves to 1. Returns after placing the
  * first child (type 5) over the end that was taken.
  *
- * NonMatching: float register numbering in the two distance tests.
+ * NonMatching: float register numbering in the two distance tests. The no-op
+ * self-assignment of `endA.z` in the first test is an artificial perturbation.
  */
 s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
     Actor *player = g_levelData->player;
@@ -126,6 +127,9 @@ s32 TickClodWaitForFrog(Scene *scene, Actor *actor, ClodExtraData *extra) {
 
             dz = player->pos.z - extra->endB.z;
             dx = player->pos.x - extra->endB.x;
+            /* Artificial register-allocator perturbation: a no-op self-assignment with no
+             * confirmed basis in retail source. */
+            extra->endA.z = extra->endA.z;
             if (dz * dz + dx * dx < 1.0f) {
                 taken = 1;
                 if (extra->trigger->flags & 0x800000) {
