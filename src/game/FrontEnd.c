@@ -1067,6 +1067,21 @@ s32 UpdateTitleScreenState(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds
     return -1;
 }
 
+/* Grows the highlight of the cursor row in `scales[0..count)` and shrinks
+ * the others. */
+static inline void StepRowHighlights(FrontEndState *menuState, s32 count, f32 step) {
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        if (menuState->cursor == i) {
+            GrowHighlight(&menuState->rowScale[i], step);
+        }
+        if (menuState->cursor != i) {
+            ShrinkHighlight(&menuState->rowScale[i], step);
+        }
+    }
+}
+
 /**
  * @note Address: 0x800245C4
  * @note Size: 0x1C4
@@ -1075,15 +1090,11 @@ s32 UpdateTitleScreenState(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds
  * highlighted item (the first two load a save slot, the third opens the
  * options), up and down move the cursor, and each item's highlight eases
  * toward the cursor. See game/FrontEndState.h for how it is reached.
- *
- * NonMatching: register numbering only (the highlight loop's index and
- * item pointer swap r3/r4).
- * @note Match: 99.25% (fuzzy) 13 (objcmp) 13 (rawdiff)
+ * @note Match: 100%
  */
 s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSeconds) {
 
     s32 cursorDelta;
-    s32 newCursor;
     f32 step;
     s32 i;
 
@@ -1137,23 +1148,16 @@ s32 UpdateMainMenuState(FrontEndState *menuState, PadSlot *pad, f32 elapsedSecon
     }
 
     if (cursorDelta != 0) {
-        newCursor = menuState->cursor + cursorDelta;
-        if (newCursor >= 0 && newCursor < 3) {
-            menuState->cursor = (u8) newCursor;
+        cursorDelta += menuState->cursor;
+        if (cursorDelta >= 0 && cursorDelta < 3) {
+            menuState->cursor = (u8) cursorDelta;
             PlayUISound(0x177);
         }
     }
 
     step = elapsedSeconds * 2.0f;
 
-    for (i = 0; i < 3; i++) {
-        if (menuState->cursor == i) {
-            GrowHighlight(&menuState->cursorScale[i], step);
-        }
-        if (menuState->cursor != i) {
-            ShrinkHighlight(&menuState->cursorScale[i], step);
-        }
-    }
+    StepRowHighlights(menuState, 3, step);
 
     return -1;
 }
@@ -1305,10 +1309,7 @@ s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSe
  * (stereo/mono, BGM and SE volume, row 3's toggle, controller type) with
  * live previews. Every frame the rows' and choices' highlights ease
  * toward their targets and the cursor blink advances.
- *
- * NonMatching: register numbering only (the highlight loop's index and
- * row pointer swap r3/r4).
- * @note Match: 99.88% (fuzzy) 10 (objcmp) 10 (rawdiff)
+ * @note Match: 100%
  */
 s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSeconds) {
 
@@ -1477,14 +1478,7 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
 
     elapsedSeconds *= 2.0f;
 
-    for (i = 0; i < 5; i++) {
-        if (menuState->cursor == i) {
-            GrowHighlight(&menuState->rowScale[i], elapsedSeconds);
-        }
-        if (menuState->cursor != i) {
-            ShrinkHighlight(&menuState->rowScale[i], elapsedSeconds);
-        }
-    }
+    StepRowHighlights(menuState, 5, elapsedSeconds);
 
     StepHighlight(&menuState->stereoMonoScale[0], menuState->stereoMono == 1, elapsedSeconds);
     StepHighlight(&menuState->stereoMonoScale[1], menuState->stereoMono == 0, elapsedSeconds);

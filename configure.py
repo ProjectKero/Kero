@@ -748,7 +748,7 @@ config.libs = [
             Object(NonMatching, "game/SceneViewCameras.c"),
             Object(NonMatching, "game/SaveSlotSelect.c"),
             Object(Matching, "game/NowLoadingState.c"),
-            Object(NonMatching, "game/FrontEnd.c"),
+            Object(Matching, "game/FrontEnd.c"),
             Object(NonMatching, "game/Slimy.c"),
             Object(NonMatching, "game/TinyTee.c"),
             Object(Matching, "game/DrawParticleLines.c"),
