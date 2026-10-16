@@ -2428,18 +2428,16 @@ void OpSpawnQuadParticleTask(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002C990
  * @note Size: 0xB8
- * @note Match: 97.87% (fuzzy) 17 (objcmp) 17 (rawdiff)
+ * @note Match: 100%
  *
  * ORs stack[-1] into the drawFlags of the stack[-3] actor's quad particle
  * task stack[-2] (-1: all four); does nothing for a NULL actor.
- *
- * NonMatching: register allocation only. The second pair is reached by
- * advancing `pair` by 8, as retail addresses it.
  */
 void OpSetTaskDrawFlags(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *base = (Actor *) stack[-3];
     s32 index;
+    s32 i;
     QuadParticleTask *target;
 
     if (base == NULL) {
@@ -2449,26 +2447,11 @@ void OpSetTaskDrawFlags(KeroFiber *dest, void *stackRaw) {
     index = stack[-2];
 
     if (index == -1) {
-        void **pair = (void **) base->particleTasks;
-
-        target = pair[0];
-        if (target != NULL) {
-            target->drawFlags |= stack[-1];
-        }
-        target = pair[1];
-        if (target != NULL) {
-            target->drawFlags |= stack[-1];
-        }
-
-        pair = (void **) ((u8 *) pair + 8);
-
-        target = pair[0];
-        if (target != NULL) {
-            target->drawFlags |= stack[-1];
-        }
-        target = pair[1];
-        if (target != NULL) {
-            target->drawFlags |= stack[-1];
+        for (i = 0; i < 4; i++) {
+            target = (QuadParticleTask *) base->particleTasks[i];
+            if (target != NULL) {
+                target->drawFlags |= stack[-1];
+            }
         }
     } else {
         target = (QuadParticleTask *) base->particleTasks[index];
