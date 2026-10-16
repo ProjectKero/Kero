@@ -45,8 +45,38 @@ def _patch_subject(patch_path: Path) -> str:
 
 
 def _already_applied(repo_dir: Path, subject: str) -> bool:
-    result = _git(repo_dir, "log", "--all", "--oneline", "--grep", subject, "-F", check=True)
-    return bool(result.stdout.strip())
+    result = _git(repo_dir, "log", "--format=%s", check=True)
+    return subject in result.stdout.splitlines()
+
+
+def _revert_superseded(repo_dir: Path, patches_dir: Path) -> int:
+    """Revert commits of patches that a later patch replaced. Each line of
+    patches_dir/superseded.txt is the subject of such a patch. A matching
+    commit on the current branch is reverted once (git records the revert
+    as `Revert "<subject>"`, which is how a rerun knows it's done)."""
+    listing = patches_dir / "superseded.txt"
+    if not listing.is_file():
+        return 0
+    for subject in listing.read_text(encoding="utf-8").splitlines():
+        subject = subject.strip()
+        if not subject or subject.startswith("#"):
+            continue
+        found = _git(repo_dir, "log", "--format=%H %s", check=True).stdout.splitlines()
+        shas = [line.split(" ", 1)[0] for line in found if line.split(" ", 1)[1:] == [subject]]
+        reverted = any(
+            line.split(" ", 1)[1:] == [f'Revert "{subject}"'] for line in found
+        )
+        if not shas or reverted:
+            continue
+        print(f"reverting superseded patch: {subject}")
+        result = _git(repo_dir, "revert", "--no-edit", shas[0], check=False)
+        if result.returncode != 0:
+            print(result.stdout)
+            print(result.stderr)
+            _git(repo_dir, "revert", "--abort", check=False)
+            print(f"error: could not revert {subject} - see output above")
+            return 1
+    return 0
 
 
 def apply_patches(repo_dir: Path, patches_dir: Path, clone_hint: str) -> int:
@@ -65,6 +95,9 @@ def apply_patches(repo_dir: Path, patches_dir: Path, clone_hint: str) -> int:
     if not patches:
         print(f"no patches found in {patches_dir}")
         return 0
+
+    if _revert_superseded(repo_dir, patches_dir) != 0:
+        return 1
 
     applied = 0
     skipped = 0
