@@ -429,7 +429,7 @@ void DrawShopGridBadges(ShopState *ctx) {
 /**
  * @note Address: 0x80065680
  * @note Size: 0xC9C
- * @note Match: 99.72% (fuzzy) 37 (objcmp) 37 (rawdiff)
+ * @note Match: 99.75% (fuzzy) 32 (objcmp) 32 (rawdiff)
  *
  * Draws the shop's panels: a 10 x 6 grid of background tiles scrolled by
  * ctx->scroll (render slot 4's sheet), the first panel's bars and frames
@@ -451,6 +451,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
    * constant values (1 and 0) used as arguments and indices. */
   int one;
   u8 *glowAlphas;
+  u8 *fadeAlphas;
   s32 digitCount;
   u32 colorEA;
   s32 rectIndex;
@@ -528,12 +529,12 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
   DrawColoredQuadOffset(&g_shopRects[0x11], 1, ShopGlowColor(ctx->glowAlpha[one]), 0x2F, 0x96);
   DrawColoredQuadOffset(&g_shopRects[0x12], 1, ShopGlowColor((glowAlphas = ctx->glowAlpha)[2]), 0x2F, 0x96);
   DrawColoredQuadOffset(&g_shopRects[0x13], one, ShopGlowColor(glowAlphas[3]), 0x2F, 0x96);
-  DrawColoredQuadOffset(&g_shopRects[6], one, ShopGlowColor(ctx->fadeAlpha[1]), 0x12, 0xC6);
+  DrawColoredQuadOffset(&g_shopRects[6], one, ShopGlowColor((fadeAlphas = ctx->fadeAlpha)[1]), 0x12, 0xC6);
   colorEA = ShopGlowColor(ctx->fadeAlpha[2]);
   DrawColoredQuadOffset(&g_shopRects[0xA], 1, colorEA, 0x12, 0x10F);
   DrawColoredQuadAtCorners(&g_shopRects[0xB], 1, colorEA, 0x52, 0x10F, 0x152, 0x157);
   DrawColoredQuadOffset(&g_shopRects[0xC], 1, colorEA, 0x152, 0x10F);
-  DrawColoredQuadOffset(&g_shopRects[0x14], 1, ShopGlowColor(ctx->fadeAlpha[3]), 0x14, 0x2D);
+  DrawColoredQuadOffset(&g_shopRects[0x14], 1, ShopGlowColor(fadeAlphas[3]), 0x14, 0x2D);
   DrawColoredQuadOffset(&g_shopRects[0x15], one, ShopGlowColor(ctx->fadeAlpha[4]), 0x14, 0x5D);
   DrawColoredQuadOffset(&g_shopRects[2], 1, ShopGlowColor(ctx->fadeAlpha[5]), 0x14, 0x2D);
   DrawColoredQuadOffset(&g_shopRects[4], one, ShopGlowColor(ctx->fadeAlpha[6]), 0x14, 0x5D);
