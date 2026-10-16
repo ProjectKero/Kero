@@ -67,6 +67,31 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
 
 ## Diagnose before tuning
 
+- **A callee-saved register that retail saves but never touches** (a
+  `stfd f31`/`stw rN` in the prologue, restored in the epilogue, with no
+  use in the body) is not a register-allocation tie-break and no ordering
+  lever reaches it. Seen twice (UpdateModelActor, UpdateSceneViewProjection;
+  a scan of every retail object found no third). How MWCC makes it: a value
+  defined before a call whose only use is a dead assignment in a later
+  block. The tree optimizer (IRO) normally deletes the dead assignment, so
+  it survives only with dead-store elimination off (`#pragma
+  opt_dead_assignments off`, `-opt nodeadstore`) or an inline-asm
+  load/store/nop in the function, which disables IRO for the whole
+  function. Then the pcode dead-code pass deletes the assignment in its
+  block, but the def's block was already walked with liveness that still
+  counted it, so the def stays; the interference graph is built from that
+  same stale liveness, so the def spans the call and claims f31; the
+  post-allocation peephole finally deletes the now-dead def. The save
+  survives because the saved-register span is never recomputed. To
+  reproduce: scope `#pragma opt_dead_assignments off`/`reset` around the
+  function, read a float before the call (in a call-free block, not the
+  entry block: a dead load there reorders the entry block) and compute a
+  dead value from it after the call. The dead use must be arithmetic; a
+  plain copy coalesces away and nothing claims the register. Which value
+  retail used is unknowable: every spelling gives the same bytes. A dead
+  read of a value the live code also loads gets merged with those loads
+  instead.
+
 - **Branch duplication.** A match surprisingly low for the logic's
   simplicity often means retail duplicated a block per case/direction
   (own literals, own `GXBegin`, own `mtctr`) where the port shares one

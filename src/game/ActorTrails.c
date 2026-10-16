@@ -59,7 +59,7 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
 /**
  * @note Address: 0x80022B8C
  * @note Size: 0x130
- * @note Match: 86.64% (fuzzy) 71 (objcmp) 71 (rawdiff)
+ * @note Match: 100%
  *
  * The per-frame callback of render-slot nodes (type 4, entry 3 of the
  * table TickCollisionTreeSiblings dispatches through): the node's pose byte (subtype)
@@ -70,13 +70,20 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
  * and any outside 0-15 do nothing. Returns 0 (retail's li r3, 0 before the
  * epilogue), like the other type callbacks.
  *
- * NonMatching: retail also saves f31 (unused in the body) and stores the
- * callee-saved GPRs in another order; no source form found that
- * reserves it. Its jump table is this unit's own .data.
+ * Retail saves f31 and never uses it: a float that was live across the
+ * AdvanceAnimTimerAndEvaluate call when registers were assigned, whose
+ * only use was then deleted. MWCC's tree optimizer removes such a dead
+ * assignment unless dead-store elimination is off, so this function is
+ * compiled with it off and keeps a dead one: `stateTime`, read in poses
+ * 6/7 and recomputed after the advance. Any dead float spelling here
+ * compiles to the same bytes; what retail's was is unknowable.
+ * Its jump table is this unit's own .data.
  */
+#pragma opt_dead_assignments off
 s32 UpdateModelActor(Scene *scene, Actor *actor) {
     RenderSlotExtraData *extra = (RenderSlotExtraData *) actor->extraData;
     BOOL advanceTimer = FALSE;
+    f32 stateTime;
 
     switch (actor->subtype) {
     case 1:
@@ -99,6 +106,7 @@ s32 UpdateModelActor(Scene *scene, Actor *actor) {
     case 6:
     case 7:
         advanceTimer = TRUE;
+        stateTime = extra->stateTime;
         break;
     case 8:
         UpdateHubPosedCharacter(actor, extra, scene->frameDt);
@@ -118,9 +126,11 @@ s32 UpdateModelActor(Scene *scene, Actor *actor) {
     }
     if (advanceTimer) {
         AdvanceAnimTimerAndEvaluate(actor, scene->frameDt);
+        stateTime = extra->stateTime - stateTime;
     }
     return 0;
 }
+#pragma opt_dead_assignments reset
 
 /**
  * @note Address: 0x8002299C
