@@ -1296,7 +1296,7 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 99.83% (fuzzy) 73 (objcmp) 73 (rawdiff)
+ * @note Match: 99.91% (fuzzy) 34 (objcmp) 34 (rawdiff)
  *
  * GAME_STATE_VS_ARENA's update, run by UpdateVsArenaState for each frame to
  * catch up: VS Mode's per-hole setup, reached from the hole preview
@@ -1312,8 +1312,7 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
  * GAME_STATE_PLANET_SELECT. Widget targets set here animate the cursors and
  * the item icons flying between the grid and the picked row.
  * @note Match: 99.83% (fuzzy)
- * Residual: 73 raw diffs (register cascade); permuter best 300/410 is a
- * phantom of its inlined-include env (inert in the real build, 73=73).
+ * Residual: volatile-register choices in the item pick and remove paths.
  */
 void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     s32 catchUpIndex;
@@ -1322,7 +1321,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     u32 playerHeld[5];
     u32 anyHeld;
     u32 anyInput;
-    s32 playerIndex;
+    s32 padIndex;
     s32 readyCount;
     PadSlot *pad;
     u32 randBit;
@@ -1343,77 +1342,77 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
         state->pads[3] = UpdatePadSystem(3);
         state->unk10 = 0;
         anyHeld = anyInput = 0;
-        for (playerIndex = 0; playerIndex < 5; playerIndex++) {
-            playerInput[playerIndex] = 0;
-            playerHeld[playerIndex] = 0;
-            pad = GetConnectedPadSlot(state, playerIndex);
+        for (padIndex = 0; padIndex < 5; padIndex++) {
+            playerInput[padIndex] = 0;
+            playerHeld[padIndex] = 0;
+            pad = GetConnectedPadSlot(state, padIndex);
             if (pad != NULL) {
-                playerHeld[playerIndex] = pad->held;
-                playerInput[playerIndex] = pad->trg;
+                playerHeld[padIndex] = pad->held;
+                playerInput[padIndex] = pad->trg;
                 anyHeld |= pad->held;
                 anyInput |= pad->trg;
                 if (pad->prevStickX < -0x1E) {
-                    if (state->stickXAccum[playerIndex] == 0) {
-                        u32 newInput = playerInput[playerIndex] | 1;
-                        playerInput[playerIndex] = newInput;
+                    if (state->stickXAccum[padIndex] == 0) {
+                        u32 newInput = playerInput[padIndex] | 1;
+                        playerInput[padIndex] = newInput;
                         anyInput |= newInput;
                     }
-                    state->stickXAccum[playerIndex] += pad->prevStickX + 0x1E;
+                    state->stickXAccum[padIndex] += pad->prevStickX + 0x1E;
                 } else if (pad->prevStickX > 0x1E) {
-                    if (state->stickXAccum[playerIndex] == 0) {
-                        u32 newInput = playerInput[playerIndex] | 2;
-                        playerInput[playerIndex] = newInput;
+                    if (state->stickXAccum[padIndex] == 0) {
+                        u32 newInput = playerInput[padIndex] | 2;
+                        playerInput[padIndex] = newInput;
                         anyInput |= newInput;
                     }
-                    state->stickXAccum[playerIndex] += pad->prevStickX - 0x1E;
+                    state->stickXAccum[padIndex] += pad->prevStickX - 0x1E;
                 } else {
-                    state->stickXAccum[playerIndex] = 0;
+                    state->stickXAccum[padIndex] = 0;
                 }
                 if (pad->prevStickY < -0x1E) {
-                    if (state->stickYAccum[playerIndex] == 0) {
-                        u32 newInput = playerInput[playerIndex] | 4;
-                        playerInput[playerIndex] = newInput;
+                    if (state->stickYAccum[padIndex] == 0) {
+                        u32 newInput = playerInput[padIndex] | 4;
+                        playerInput[padIndex] = newInput;
                         anyInput |= newInput;
                     }
-                    state->stickYAccum[playerIndex] += pad->prevStickY + 0x1E;
+                    state->stickYAccum[padIndex] += pad->prevStickY + 0x1E;
                 } else if (pad->prevStickY > 0x1E) {
-                    if (state->stickYAccum[playerIndex] == 0) {
-                        u32 newInput = playerInput[playerIndex] | 8;
-                        playerInput[playerIndex] = newInput;
+                    if (state->stickYAccum[padIndex] == 0) {
+                        u32 newInput = playerInput[padIndex] | 8;
+                        playerInput[padIndex] = newInput;
                         anyInput |= newInput;
                     }
-                    state->stickYAccum[playerIndex] += pad->prevStickY - 0x1E;
+                    state->stickYAccum[padIndex] += pad->prevStickY - 0x1E;
                 } else {
-                    state->stickYAccum[playerIndex] = 0;
+                    state->stickYAccum[padIndex] = 0;
                 }
-                if (state->stickXAccum[playerIndex] < -0x1F4) {
+                if (state->stickXAccum[padIndex] < -0x1F4) {
                     u32 newInput;
 
-                    state->stickXAccum[playerIndex] += 0xC8;
-                    newInput = playerInput[playerIndex] | 1;
-                    playerInput[playerIndex] = newInput;
+                    state->stickXAccum[padIndex] += 0xC8;
+                    newInput = playerInput[padIndex] | 1;
+                    playerInput[padIndex] = newInput;
                     anyInput |= newInput;
-                } else if (state->stickXAccum[playerIndex] > 0x1F4) {
+                } else if (state->stickXAccum[padIndex] > 0x1F4) {
                     u32 newInput;
 
-                    state->stickXAccum[playerIndex] -= 0xC8;
-                    newInput = playerInput[playerIndex] | 2;
-                    playerInput[playerIndex] = newInput;
+                    state->stickXAccum[padIndex] -= 0xC8;
+                    newInput = playerInput[padIndex] | 2;
+                    playerInput[padIndex] = newInput;
                     anyInput |= newInput;
                 }
-                if (state->stickYAccum[playerIndex] < -0x1F4) {
+                if (state->stickYAccum[padIndex] < -0x1F4) {
                     u32 newInput;
 
-                    state->stickYAccum[playerIndex] += 0xC8;
-                    newInput = playerInput[playerIndex] | 4;
-                    playerInput[playerIndex] = newInput;
+                    state->stickYAccum[padIndex] += 0xC8;
+                    newInput = playerInput[padIndex] | 4;
+                    playerInput[padIndex] = newInput;
                     anyInput |= newInput;
-                } else if (state->stickYAccum[playerIndex] > 0x1F4) {
+                } else if (state->stickYAccum[padIndex] > 0x1F4) {
                     u32 newInput;
 
-                    state->stickYAccum[playerIndex] -= 0xC8;
-                    newInput = playerInput[playerIndex] | 8;
-                    playerInput[playerIndex] = newInput;
+                    state->stickYAccum[padIndex] -= 0xC8;
+                    newInput = playerInput[padIndex] | 8;
+                    playerInput[padIndex] = newInput;
                     anyInput |= newInput;
                 }
             }
@@ -1502,12 +1501,12 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
             }
             break;
         case 1:
-            for (playerIndex = readyCount = 0; playerIndex < 5; playerIndex++) {
+            for (padIndex = readyCount = 0; padIndex < 5; padIndex++) {
                 if (readyCount >= 4) {
                     break;
                 }
-                if (GetConnectedPadSlot(state, playerIndex) != NULL) {
-                    state->playerPadSlot[readyCount] = playerIndex;
+                if (GetConnectedPadSlot(state, padIndex) != NULL) {
+                    state->playerPadSlot[readyCount] = padIndex;
                     readyCount += 1;
                 }
             }
@@ -1793,8 +1792,9 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
         case 6:
         case 7:
         case 8:
-        case 9:
-            playerIndex = state->unk55 - 6;
+        case 9: {
+            s32 playerIndex = state->unk55 - 6;
+
             anyHeld = playerHeld[state->playerPadSlot[playerIndex]];
             anyInput = playerInput[state->playerPadSlot[playerIndex]];
             state->menuInputLocked = ((anyHeld >> 0xA) & 1);
@@ -2089,6 +2089,7 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
                 }
             }
             break;
+        }
         case 10:
             state->unk55 = 0xFF;
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
