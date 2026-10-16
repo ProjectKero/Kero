@@ -53,7 +53,7 @@ u8 g_flyFrameCycle[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0 };
 /**
  * @note Address: 0x8004CF58
  * @note Size: 0x2FC
- * @note Match: 97.55% (fuzzy) 78 (objcmp) 78 (rawdiff)
+ * @note Match: 98.58% (fuzzy) 43 (objcmp) 43 (rawdiff)
  *
  * Sets up the aiming curve on `curve`: makes it an ACTOR_CODE_FROG_LAUNCHER
  * actor, gives it and `landing` their history carriers, puts `landing` a
@@ -64,10 +64,10 @@ u8 g_flyFrameCycle[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0 };
  * decals are started and the curve is returned.
  */
 Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
-    FrogLauncherExtraData *aim;
+    u16 texture;
     Actor *carrierA;
     Actor *carrierB;
-    Actor *rainbow;
+    FrogLauncherExtraData *aim;
     Actor *targetDecal;
     ShapeRecord *shape;
     s32 j;
@@ -76,7 +76,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     Vec offset;
     AlignedMtx44 basis;
     s32 i;
-    u16 texture;
+    Actor *rainbow;
 
     InitCtxSubtypeAndAllocExtraData(curve, ACTOR_CODE_FROG_LAUNCHER);
     aim = curve->extraData;
