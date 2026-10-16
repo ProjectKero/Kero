@@ -75,7 +75,13 @@ build/GKREB2/src/<unit>.o <Func> --full`.
   while` under an `if`, an empty-then `if (seg < 0) {} else`, `while
   (TRUE)` with a break, a goto loop, a cached `times` pointer, `++i` in the
   test, reordered wrap statements, or `count`/`i` types (sizes stay 772 of
-  784). One source fix should close all five.
+  784). In retail the while loop's entry jump (`b test`) stays its own block
+  and the setup is a new block after the epilogue that jumps to it; ours
+  merges the setup into the entry block. An `s32`/`int` `count` gives
+  retail's exact setup instructions (`slwi`, not the u8 `rlwinm`) but the
+  same inline placement; reading `path->count` directly and moving the
+  search into an inline helper (`GetLoopingPathParam`, 776 bytes) don't
+  move it either. One source fix should close all five.
 - **Saved but never used f31 (UpdateModelActor in game/ActorTrails,
   UpdateSceneViewProjection in game/SceneCamera).** A scan of every retail
   object finds only these two functions that save f31 and never read it.
