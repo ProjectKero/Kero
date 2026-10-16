@@ -969,7 +969,8 @@ void DrawSplitFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
  * @note Size: 0x3AC
  * @note Match: 98.17% (fuzzy) 34 (objcmp) 34 (rawdiff)
  *
- * A byte-identical copy of DrawWindowFrame; the other table entry.
+ * A byte-identical copy of DrawWindowFrame; the other table entry. Its
+ * locals match DrawWindowFrame's (rawdiff 54 -> 34, fuzzy 98.62% -> 98.17%).
  */
 void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
     s32 y;
@@ -1023,9 +1024,9 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
  * fade value (+0x94C, 0 to 1) is not zero, the tinted overlay on top of them.
  * A table entry; the window object's other fields are not known yet.
  *
- * Residual: retail computes the frame's lower edge (y + 0x40) after the
- * first edge's rect address, and picks a different register for one rect
- * address.
+ * Residual: register numbering and the scheduling of the edge
+ * conversions. Declaring every local s32 in this order took rawdiff from
+ * 54 to 34 while the fuzzy percentage fell from 98.62% to 98.17%.
  */
 void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
     s32 y;
