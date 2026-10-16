@@ -4233,7 +4233,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
 /**
  * @note Address: 0x800151E8
  * @note Size: 0xA88
- * @note Match: 98.96% (fuzzy) 49 (objcmp) 49 (rawdiff)
+ * @note Match: 99.26% (fuzzy) 47 (objcmp) 47 (rawdiff)
  *
  * The slope slide of movement kinds 26 and 29, the same ground follow as
  * UpdateGroundSlideMovementState: advance and damp the velocity, find the
@@ -4506,7 +4506,7 @@ void UpdateGroundSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 99.71% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Sibling of UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -4710,12 +4710,12 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
             }
         } else {
             f32 velSq = DotVec(&arg1->moveVelocity, &arg1->moveVelocity);
-            f32 ax = arg1->moveAccel.x;
             f32 az = arg1->walkRequest;
+            f32 ax = arg1->moveAccel.x;
 
-            az *= az;
-            az += ax * ax;
-            if ((az < 1e-07f && velSq < 0.01f) ||
+            ax *= ax;
+            ax += az * az;
+            if ((ax < 1e-07f && velSq < 0.01f) ||
                 ((s8) (u8) arg1->markerSfx == 0x7F)) {
                 AbandonGroundMovement(arg0, arg1);
             }

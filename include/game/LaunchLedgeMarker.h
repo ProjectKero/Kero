@@ -16,11 +16,11 @@
  * event fired. */
 static inline s32 LaunchLedgeMarker(Actor *actor, RenderSlotExtraData *obj, f32 range, f32 spread, f32 base) {
     MotionSweep *marker;
-    f32 angle = MTRandomFloat();
+    f32 speed = spread * MTRandomFloat() + base;
 
     marker = obj->sweep;
     marker->angle = range;
-    marker->speed = CalcProjectileSpeed((spread * angle) + base, range, obj->scale);
+    marker->speed = CalcProjectileSpeed(speed, range, obj->scale);
     marker->anchor = obj->unkF8;
     marker->origin = actor->pos;
     marker->sideAccel = 0.0f;
