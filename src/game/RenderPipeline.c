@@ -2140,7 +2140,7 @@ void SetChannelParams(s32 chan, u32 fieldMask, ...) {
         }
     }
     if (fieldMask & 4) {
-        u32 val = va_arg(args, s32);
+        u32 val = va_arg(args, u32);
         if (val != *(u32 *) &record->ambColor) {
             *(u32 *) &record->ambColor = val;
             changed |= chanBit;
@@ -2154,7 +2154,7 @@ void SetChannelParams(s32 chan, u32 fieldMask, ...) {
         }
     }
     if (fieldMask & 0x10) {
-        u32 val = va_arg(args, s32);
+        u32 val = va_arg(args, u32);
         if (val != *(u32 *) &record->matColor) {
             *(u32 *) &record->matColor = val;
             changed |= chanBit;
