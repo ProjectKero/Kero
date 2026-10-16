@@ -378,7 +378,7 @@ s32 StartNewGameSetup(void) {
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
- * @note Match: 99.52% (fuzzy) 31 (objcmp) 31 (rawdiff)
+ * @note Match: 99.74% (fuzzy) 16 (objcmp) 16 (rawdiff)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
  * LevelState's InitLevelState: allocates and zeroes the SAME
@@ -445,8 +445,8 @@ s32 StartNewGameSetup(void) {
 void InitLevelStateAttractMode(void) {
     AttractCourse *entry;
     LevelData *level;
-    CourseTemplateEntry *tmpl;
     Scene *scene;
+    CourseTemplateEntry *tmpl;
     s32 i;
 
     /* Cache g_scene into a local, matching retail's own register

@@ -378,7 +378,7 @@ void ExitBottleCapState(void) {
 /**
  * @note Address: 0x8008BEFC
  * @note Size: 0x47C
- * @note Match: 99.49% (fuzzy) 26 (objcmp) 26 (rawdiff)
+ * @note Match: 99.62% (fuzzy) 19 (objcmp) 19 (rawdiff)
  *
  * Draws the Bottle Cap gallery's background and chrome, once per frame from
  * UpdateBottleCapGallery:
@@ -395,12 +395,12 @@ void ExitBottleCapState(void) {
  */
 void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
     f32 easedAngle;
-    s32 focusedId;
     u32 highlightColor;
     u8 highlightByte;
     s32 i;
     BottleCapSlot *slot;
     SaveSlotData *save;
+    s32 focusedId;
 
     easedAngle = 0.35f * SinPoly(ctx->spin) + 0.65f;
 
