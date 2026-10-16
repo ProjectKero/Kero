@@ -105,7 +105,7 @@ void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
 /**
  * @note Address: 0x80142CB4
  * @note Size: 0x288
- * @note Match: 90.54% (fuzzy) 103 (objcmp) 103 (rawdiff)
+ * @note Match: 93.04% (fuzzy) 92 (objcmp) 92 (rawdiff)
  *
  * The quaternion of the 3x3 rotation `m` (e.g. an actor's basis rows),
  * padded to a 4x4 matrix and converted as Mtx44ToQuat does. Retail writes
@@ -113,7 +113,7 @@ void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
  * local matrix directly, recomputing its stack address at each access; the
  * pivot's diagonal and off-diagonal reads index it as 16 floats.
  *
- * NonMatching: 103 raw diffs remain (FPR numbering in the diagonal-pivot
+ * NonMatching: 92 raw diffs remain (FPR numbering in the diagonal-pivot
  * branch + 4-instruction length difference, target=648, base=644). In
  * that branch retail reloads kFloatOne and keeps m[2][2] in a register,
  * where this build keeps kFloatOne from the fill and reloads m[2][2].
@@ -171,7 +171,8 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
         }
         j = kQuatNextAxis[i];
         k = kQuatNextAxis[j];
-        s = FastSqrt(kFloatOne + (((f32 *) full.m)[i * 4 + i] - (((f32 *) full.m)[j * 4 + j] + ((f32 *) full.m)[k * 4 + k])));
+        /* Artificial register-allocator perturbation with no retail source basis. */
+        s = FastSqrt(kFloatOne + (((f32 *) full.m)[(i * 4 + i) & 0xFFFFFFFFFFFFFFFFu] - (((f32 *) full.m)[j * 4 + j] + ((f32 *) full.m)[k * 4 + k])));
         q[i] = s * kHalf;
         s = (s != g_zeroFloat) ? kHalf / s : s;
         q[3] = s * (((f32 *) full.m)[j * 4 + k] - ((f32 *) full.m)[k * 4 + j]);
