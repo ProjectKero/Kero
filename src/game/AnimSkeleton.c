@@ -89,7 +89,7 @@ static inline AnimBone *GetAnimBone(AnimBone *bones, s32 index) {
 /**
  * @note Address: 0x8012B138
  * @note Size: 0x470
- * @note Match: 90.77% (fuzzy) 149 (objcmp) 149 (rawdiff)
+ * @note Match: 92.28% (fuzzy) 151 (objcmp) 151 (rawdiff)
  *
  * Poses `bone` and every bone below it for animation `anim` at frame
  * `time`: from `time` = `duration` on, each bone holds its last keyframe
@@ -103,10 +103,11 @@ static inline AnimBone *GetAnimBone(AnimBone *bones, s32 index) {
  * SampleAnimBoneTrack and the child accessors. With GetAnimKeyPos and
  * GetAnimKeyRot as inline calls this build calls them there; written as the
  * LOAD_ANIM_KEY_* statements they are inline at every level, as in retail.
- * What remains is SampleAnimBoneTrack's inlined copy, which still calls
- * LerpAnimKeyPos and GetAnimKeyRot (the same statements in
- * SampleAnimBoneTrack stop MWCC inlining it here), and the rotation
- * registers and the `from` store, as in EvaluateAnimChannel. No inline
+ * SampleAnimBoneTrack loads its rotations the same way, so its inlined copy
+ * here does too (fuzzy 90.77% -> 92.28%, though raw goes 149 -> 151). What
+ * remains is that copy's LerpAnimKeyPos call (written as a statement it stops
+ * MWCC inlining SampleAnimBoneTrack here), and the rotation registers and
+ * the `from` store, as in EvaluateAnimChannel. No inline
  * pragma changes the levels: inline_depth (3-255), always_inline and
  * inline_max_total_size change nothing, and inline_max_size only moves
  * whole levels (548, 1104 or 1588+ bytes; retail is 1136).
@@ -232,8 +233,8 @@ void SampleAnimBoneTrack(AnimBone *bone, s32 anim, u32 time, Vec *pos, Quaternio
         AlignedQuaternion to;
 
         LerpAnimKeyPos(pos, key, &key[1], t);
-        GetAnimKeyRot(&from, key);
-        GetAnimKeyRot(&to, &key[1]);
+        LOAD_ANIM_KEY_ROT(&from, key);
+        LOAD_ANIM_KEY_ROT(&to, &key[1]);
         QuatSlerp(rot, &from, &to, t);
     } else {
         pos->x = 0.0f;
