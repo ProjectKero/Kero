@@ -118,6 +118,17 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   `pivot`).
 - **Rescope a local to its tightest live-range block** (inside the `if` or
   loop that uses it) instead of function-top.
+- **The opposite works too: hoist a block-scoped local to function scope**
+  (bare declaration at the top, the assignment left in place). Hoists stack:
+  re-run after each one that helps. Matched ScatterTreeTextureOffsets and,
+  with a second hoist, UpdateTexturedSurfaceRollMovementState.
+- **Split initializers off the top declarations** (`T *a; U *b;` then
+  `a = ...; b = ...;` in the original order) and permute the bare
+  declarations: a different axis from reordering `T *a = ...;` lines.
+  Matched TickFrozoSwing and LoadSaveSlotSelectTextureAssets (a returned
+  pointer declared before the loop counter).
+- **Copy a matched sibling's spelling** of the same statement before
+  inventing one (`preset->unk25 + (MTRandomSmall() & 1) - 1`).
 - **Exact typedef matters.** `s32` vs `int` can pick a different saved
   register. Not guaranteed to help.
 - **Trust a reference decomp's parameter types** (width, signedness) over
