@@ -430,7 +430,7 @@ void ComputeQuatSplineTangents(QuatSplineKey *prev, QuatSplineKey *key, QuatSpli
 /**
  * @note Address: 0x80138024
  * @note Size: 0xB0C
- * @note Match: 99.87% (fuzzy) 17 (objcmp) 17 (rawdiff)
+ * @note Match: 100%
  *
  * A struct-repacking allocator: given a source array `arg2` of `arg0`
  * elements, allocates (via Z_Malloc) and fills a NEW array whose
@@ -597,6 +597,7 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
             if (count >= 2) {
                 f32 angle = dst[0].angle;
                 s32 i;
+                QuatSplineKey *prev;
                 QuatSplineKey *cur;
                 AxisAngle axisAngle;
 
@@ -613,8 +614,9 @@ void *BuildTrackKeys(s32 count, s32 kind, void *src) {
                 cur = &dst[1];
                 for (i = 1; i < count; i++) {
                     f32 curAngle = cur->angle;
-                    QuatSplineKey *prev = &dst[i - 1];
                     AxisAngle curAxisAngle;
+
+                    prev = &dst[i - 1];
 
                     if (curAngle < 0.0f) {
                         cur->angle = -curAngle;
