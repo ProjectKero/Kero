@@ -269,6 +269,12 @@ static inline f32 GetCarrierSplineParam(DinoBirdExtraData *ctx, CarrierSpline *s
 }
 
 /* GetCarrierSplineParam that also sets *wrapped when the segment wraps. */
+/* The looping spline evaluator (CatmullRomSpline.c) reads the last two control points
+ * across the wrap, so a rider on the open path stops two segments short of countA. */
+static inline s32 CarrierOpenSegmentCount(s32 count) {
+    return count - 2;
+}
+
 static inline f32 GetCarrierSplineParamWrapped(DinoBirdExtraData *ctx, CarrierSpline *spline, s32 count, f32 time, s32 *wrapped) {
     f32 t;
 
@@ -703,7 +709,7 @@ void TickDinoBird(Scene *scene, Actor *actor) {
     case 6:
         wrapped = 0;
         ctx->time += (0, scene->frameDt);
-        t = GetCarrierSplineParamWrapped(ctx, &ctx->splineA, -2 + ctx->countA, ctx->time, &wrapped);
+        t = GetCarrierSplineParamWrapped(ctx, &ctx->splineA, CarrierOpenSegmentCount(ctx->countA), ctx->time, &wrapped);
         if (wrapped) {
             ctx->rider = NULL;
             ctx->time = 0.0f;
