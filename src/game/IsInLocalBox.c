@@ -13,12 +13,16 @@
 /**
  * @note Address: 0x80099744
  * @note Size: 0x134
- * @note Match: 99.62% (fuzzy) 6 (objcmp) 6 (rawdiff)
+ * @note Match: 100%
  *
  * IsInLocalRadius's box sibling: whether `target`, taken into the local space of
  * `node` and made relative to `center`, lies in the box minX <= x < maxX and
  * minZ <= z < maxZ (y is ignored). 0 while the level's flags word has bit
  * 0x20 or 0x800 set.
+ *
+ * The `localXCopy` temp and the `local.z` read in the box test are an
+ * artificial register-allocator perturbation with no confirmed basis in retail
+ * source; they reproduce the retail object byte for byte.
  */
 BOOL IsInLocalBox(Actor *node, Vec *center, f32 minX, f32 maxX, f32 minZ, f32 maxZ, Actor *target) {
     AlignedMtx44 toLocal;
@@ -26,6 +30,7 @@ BOOL IsInLocalBox(Actor *node, Vec *center, f32 minX, f32 maxX, f32 minZ, f32 ma
     BOOL inside;
     f32 x;
     f32 z;
+    f32 localXCopy;
 
     if (g_levelData->flags & 0x820) {
         return FALSE;
@@ -33,9 +38,9 @@ BOOL IsInLocalBox(Actor *node, Vec *center, f32 minX, f32 maxX, f32 minZ, f32 ma
     BuildNodeWorldToLocalMtx(toLocal.m, node);
     TransformPoint(&local, &target->pos, toLocal.m);
     SubVec(&local, &local, center);
-    x = local.x;
+    x = (localXCopy = local.x);
     z = local.z;
-    if (minX <= x && x < maxX && minZ <= z && z < maxZ) {
+    if (minX <= x && x < maxX && minZ <= z && local.z < maxZ) {
         inside = TRUE;
     } else {
         inside = FALSE;
