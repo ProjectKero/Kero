@@ -105,7 +105,7 @@ void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
 /**
  * @note Address: 0x80142CB4
  * @note Size: 0x288
- * @note Match: 89.07% (fuzzy) 120 (objcmp) 120 (rawdiff)
+ * @note Match: 89.81% (fuzzy) 115 (objcmp) 115 (rawdiff)
  *
  * The quaternion of the 3x3 rotation `m` (e.g. an actor's basis rows),
  * padded to a 4x4 matrix and converted as Mtx44ToQuat does. Retail writes
@@ -113,13 +113,13 @@ void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
  * local matrix directly, recomputing its stack address at each access; the
  * pivot's diagonal and off-diagonal reads index it as 16 floats.
  *
- * NonMatching: 120 raw diffs remain (FPR numbering in the diagonal-pivot
+ * NonMatching: 115 raw diffs remain (FPR numbering in the diagonal-pivot
  * branch + 4-instruction length difference, target=648, base=644). In
  * that branch retail reloads kFloatOne and keeps m[2][2] in a register,
  * where this build keeps kFloatOne from the fill and reloads m[2][2].
  * Tried without gain: filling through an `f32 *` or an inline
- * Mtx33ToMtx44, `full.m[3][3]` in place of kFloatOne under the root, the
- * trace after the fill, sharing Mtx44ToQuatInline (142), 1.0f literals
+ * Mtx33ToMtx44, `full.m[3][3]` in place of kFloatOne under the root, sharing
+ * Mtx44ToQuatInline (142), 1.0f literals
  * (137, 138), two-dimensional pivot indexing (142) and an `f32 *` to the
  * matrix for the pivot reads (145).
  */
@@ -144,6 +144,8 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
     full.m[3][0] = g_zeroFloat;
     full.m[3][1] = g_zeroFloat;
     full.m[3][2] = g_zeroFloat;
+    /* Artificial register-allocator perturbation with no retail source basis. */
+    trace = m[0][0] + m[1][1] + m[2][2];
     full.m[3][3] = kFloatOne;
 
     if (trace > g_zeroFloat) {
