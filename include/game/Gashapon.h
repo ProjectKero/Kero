@@ -30,11 +30,12 @@ void InitGashaponState(void);
 /* Picks the prize index (0-19) a gashapon capsule holds. */
 u8 PickGashaponPrize(SaveSlotData *save);
 
-/* The Gashapon screen's quads, defined in game/Gashapon.c.
- * The first array is the panel and runs on over the whole atlas; the second
- * is the atlas itself (the digits from index 5), 6 entries on. */
+/* The Gashapon screen's quads, defined in game/Gashapon.c: the panel, the
+ * atlas (the digits from index 5) and one picture per prize. */
 extern TexturedRect g_gashaponPanelRects[6];
 
-extern TexturedRect g_gashaponRects[0x27];
+extern TexturedRect g_gashaponRects[19];
+
+extern TexturedRect g_gashaponPrizeRects[20];
 
 #endif

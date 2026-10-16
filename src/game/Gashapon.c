@@ -69,7 +69,7 @@ TexturedRect g_gashaponPanelRects[6] = {
     { 0, 0, 256, 248, 0, 0, 8192, 7936 },
 };
 
-TexturedRect g_gashaponRects[39] = {
+TexturedRect g_gashaponRects[19] = {
     { 0, 0, 240, 176, 7936, 0, 15616, 5632 },
     { 0, 0, 152, 32, 7936, 5632, 12800, 6656 },
     { 0, 0, 112, 32, 12800, 5632, 16384, 6656 },
@@ -89,6 +89,9 @@ TexturedRect g_gashaponRects[39] = {
     { 0, 0, 16, 24, 11776, 7680, 12288, 8448 },
     { 0, 0, 248, 240, 0, 0, 7936, 7680 },
     { 0, 0, 128, 64, 12032, 7936, 16128, 9984 },
+};
+
+TexturedRect g_gashaponPrizeRects[20] = {
     { 0, 0, 48, 48, 0, 0, 1536, 6144 },
     { 0, 0, 48, 48, 1536, 0, 3072, 6144 },
     { 0, 0, 48, 48, 3072, 0, 4608, 6144 },
@@ -117,12 +120,6 @@ TexturedRect g_gashaponDimRect = { 152, 294, 488, 366, 0, 0, 10752, 9216 };
  * of the machine extra data). */
 #define GASHAPON_ANIM_DONE(state) (*(u32 *) (state)->machine->extraData & 0x80000000)
 
-/* The two rect arrays are adjacent; DrawGashaponPrizePopup addresses both
- * through one base pointer, as retail does. */
-typedef struct GashaponRectSet {
-    TexturedRect panel[6];
-    TexturedRect atlas[0x27];
-} GashaponRectSet;
 
 /* The common prizes, rolled again until one that can be given comes up:
  * the two key items (18 and 19) only while not already owned and not
@@ -455,24 +452,21 @@ void ExitGashaponState(void) {
 /**
  * @note Address: 0x80072974
  * @note Size: 0x39C
- * @note Match: 91.78% (fuzzy) 82 (objcmp) 82 (rawdiff)
+ * @note Match: 99.83% (fuzzy) 6 (objcmp) 6 (rawdiff)
  *
  * Draws the Gashapon prize popup scaled by the state float at +0x24 and
  * centred on (+0x18, +0x1C): a backdrop quad, a panel quad and the prize
- * picture (the atlas entry for the prize in byte +0x12), then, through a
+ * picture (g_gashaponPrizeRects entry for the prize in byte +0x12), then, through a
  * channel matrix carrying the same scale and position, the prize name and
  * its description. The channel matrix goes back to a unit scale at the end.
  *
- * NonMatching: retail forms each quad's rect address in two steps from one
- * base register (+0x0 then +0x50, +0x60 then +0x110); this compile folds the
- * second and third into one addi and loads the first from the global. Some
- * float loads are scheduled differently. Separate or static arrays, a merged
- * struct global, inline index helpers and every spelling of the address tried
- * fold the same way.
+ * Its three rect arrays are separate globals: a function that addresses
+ * three or more .data objects makes MWCC reach them all through one base
+ * register (the section start), which is retail's +0x0 then +0x50 form.
+ *
+ * NonMatching: the first block's g_actorTable and g_scene loads swap r4/r5.
  */
 void DrawGashaponPrizePopup(GashaponState *state) {
-    GashaponRectSet *rects = (GashaponRectSet *) g_gashaponPanelRects;
-    TexturedRect *atlas = rects->atlas;
     AlignedMtx44 mtx;
     ShapeRecord *shape;
     f32 scale;
@@ -496,7 +490,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     posY = state->popupY;
     posX = state->popupX;
     scale = state->popupScale;
-    DrawQuadAtCorners(&rects->atlas[0x11], 1, (-124.0f * scale + (s32) posX), (-120.0f * scale + (s32) posY),
+    DrawQuadAtCorners(&g_gashaponRects[0x11], 1, (-124.0f * scale + (s32) posX), (-120.0f * scale + (s32) posY),
                       (124.0f * scale + posX), (120.0f * scale + posY));
 
     shape = g_scene->shapeTable->entries[g_actorTable[7]->shapeIndex].shape;
@@ -506,13 +500,12 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     posY = state->popupY;
     posX = state->popupX;
     scale = state->popupScale;
-    DrawQuadAtCorners(&atlas[0x13] + state->prize, 1, (-24.0f * scale + (s32) posX),
+    DrawQuadAtCorners(&g_gashaponPrizeRects[state->prize], 1, (-24.0f * scale + (s32) posX),
                       (-74.0f * scale + (s32) posY), (24.0f * scale + posX),
                       (-26.0f * scale + posY));
 
     Mtx44Identity(mtx.m);
-    mtx.m[0][0] = state->popupScale;
-    mtx.m[1][1] = mtx.m[0][0];
+    mtx.m[0][0] = mtx.m[1][1] = state->popupScale;
     mtx.m[3][0] = state->popupX;
     mtx.m[3][1] = state->popupY;
     SetChannelMtx(0, mtx.m);
