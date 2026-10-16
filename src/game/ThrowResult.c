@@ -967,21 +967,21 @@ void DrawSplitFrameText(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
 /**
  * @note Address: 0x8006C144
  * @note Size: 0x3AC
- * @note Match: 98.62% (fuzzy) 54 (objcmp) 54 (rawdiff)
+ * @note Match: 98.17% (fuzzy) 34 (objcmp) 34 (rawdiff)
  *
  * A byte-identical copy of DrawWindowFrame; the other table entry.
  */
 void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
     s32 y;
     s32 x;
-    s32 x2;
-    u32 y2;
+    s32 y2;
+    s32 right;
     s32 left;
-    u32 right;
+    s32 lower;
     s32 bottom;
     s32 top;
     s32 x3;
-    u32 lower;
+    s32 x2;
     f32 edge;
 
     x = (s32) pos[0];
@@ -1016,7 +1016,7 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
 /**
  * @note Address: 0x8006BD98
  * @note Size: 0x3AC
- * @note Match: 98.62% (fuzzy) 54 (objcmp) 54 (rawdiff)
+ * @note Match: 98.17% (fuzzy) 34 (objcmp) 34 (rawdiff)
  *
  * Draws a window's frame at `pos` ((pos[0], pos[4]) is its top left): the nine
  * pieces of g_windowFrameRects (corners, edges and the fill) and, when the window's
@@ -1030,14 +1030,14 @@ void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 dep
 void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
     s32 y;
     s32 x;
-    s32 x2;
-    u32 y2;
+    s32 y2;
+    s32 right;
     s32 left;
-    u32 right;
+    s32 lower;
     s32 bottom;
     s32 top;
     s32 x3;
-    u32 lower;
+    s32 x2;
     f32 edge;
 
     x = (s32) pos[0];
