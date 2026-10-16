@@ -2825,19 +2825,22 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos) {
                 f32 quotient = (9.81f * level->sweep.gravityScale) / gate;
 
                 level->sweep.speed = dist * FastSqrt(quotient);
-                if (!(level->flags & 1)) {
-                    if (level->sweep.speed > level->sweep.maxSpeed) {
-                        level->sweep.speed = level->sweep.maxSpeed;
-                    } else if (level->sweep.angle < -1.4835298f) {
-                        u16 hitSteps[16];
+                if (level->flags & 1) {
+                    break;
+                }
+                if (level->sweep.speed > level->sweep.maxSpeed) {
+                    level->sweep.speed = level->sweep.maxSpeed;
+                    break;
+                }
+                if (level->sweep.angle < -1.4835298f) {
+                    u16 hitSteps[16];
 
-                        if (level->sweep.path == NULL) {
-                            level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
-                        }
-                        if (FindProjectileGroundHits(&level->sweep, teePos, hitSteps) > 0 && hitSteps[0] < level->sweep.apexStep) {
-                            done = 0;
-                            level->sweep.angle -= 0.17453294f;
-                        }
+                    if (level->sweep.path == NULL) {
+                        level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
+                    }
+                    if (FindProjectileGroundHits(&level->sweep, teePos, hitSteps) > 0 && hitSteps[0] < level->sweep.apexStep) {
+                        done = 0;
+                        level->sweep.angle -= 0.17453294f;
                     }
                 }
             }
