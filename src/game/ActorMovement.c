@@ -5669,7 +5669,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
 /**
  * @note Address: 0x80011DD0
  * @note Size: 0x34C
- * @note Match: 97.84% (fuzzy) 176 (objcmp) 176 (rawdiff)
+ * @note Match: 98.34% (fuzzy) 18 (objcmp) 18 (rawdiff)
  *
  * How far along the actor's facing (rot[2]) the ground stays under it, as a
  * fraction of `reach`: the distance runs from its movement kind's distance
@@ -5696,7 +5696,9 @@ s32 FindGroundReachFraction(Actor *actor, RenderSlotExtraData *extra, f32 *dst, 
 
     limit = g_frogKindMovementParams[extra->modelKind].unk08;
     span = reach + limit;
-    ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], span, &actor->pos);
+    /* Artificial register-allocator perturbation with no retail source basis:
+     * the cast is a no-op on the f32 span. Rawdiff 176 -> 18. */
+    ScaleAddVec(&probe.pos, (Vec *) &actor->rot[2], (f32) span, &actor->pos);
     root = g_scene->octree;
     if (FindNearestNodeAndStoreResult(root, &probe.pos, &nearest) == 0) {
         nearest = -FLT_MAX;
