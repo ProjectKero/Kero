@@ -2156,9 +2156,9 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * scheduling around the stick reads does not.
  */
 void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
-    f32 turnDelta;
-    f32 powerDelta;
     f32 pitchDelta;
+    f32 powerDelta;
+    f32 turnDelta;
     BOOL changed = FALSE;
     LevelData *level = ctx_;
     u32 held;
@@ -2228,9 +2228,9 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
     tilt = ComputeDistance3D(&stick.x);
     if (tilt > 0.0f) {
         MotionSweep *shot = &ctx_->sweep;
-        f32 rate;
-        f32 power;
         f32 maxPower;
+        f32 power;
+        f32 rate;
 
         if (ctx_->aimCharge < 1.0f) {
             ctx_->aimCharge = 2.0f * (0.25f * tilt * dt) + ctx_->aimCharge;
