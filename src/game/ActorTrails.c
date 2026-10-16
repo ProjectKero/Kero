@@ -70,20 +70,50 @@ ActorTypeCallback g_actorTypeCallbacks[13] = {
  * and any outside 0-15 do nothing. Returns 0 (retail's li r3, 0 before the
  * epilogue), like the other type callbacks.
  *
- * Retail saves f31 and never uses it: a float that was live across the
- * AdvanceAnimTimerAndEvaluate call when registers were assigned, whose
- * only use was then deleted. MWCC's tree optimizer removes such a dead
- * assignment unless dead-store elimination is off, so this function is
- * compiled with it off and keeps a dead one: `stateTime`, read in poses
- * 6/7 and recomputed after the advance. Any dead float spelling here
- * compiles to the same bytes; what retail's was is unknowable.
  * Its jump table is this unit's own .data.
+ *
+ * ===================== NOT GAME LOGIC: READ THIS =====================
+ * Everything about `stateTime` below, and the two #pragma lines around
+ * the function, is a fabricated fix for one compiler artefact. It does
+ * nothing at runtime and must not be read as behaviour.
+ *
+ * The artefact: retail saves f31 in the prologue (stfd/psq_st at
+ * 0x20/0x28) and restores it in the epilogue, but no instruction in the
+ * body ever touches f31. Without that save the frame is 0x20 instead of
+ * 0x30 and MWCC also orders the prologue differently (`li r31, 0` moves
+ * ahead of the parameter copies), so the function cannot match without
+ * reproducing it.
+ *
+ * How MWCC produces an unused save (read from the compiler's own source,
+ * rayanht/mwcc): a float is defined before a call and its only use is a
+ * dead assignment in a later block. The pcode dead-code pass deletes
+ * that assignment, but it walks blocks in order with liveness computed
+ * beforehand, so the earlier definition survives; the interference graph
+ * is built from the same stale liveness, so the value "spans the call"
+ * and claims callee-saved f31; the post-allocation peephole then deletes
+ * the definition too. The saved-register span is never recomputed, so
+ * the save stays. The same artefact exists in exactly one other retail
+ * function (UpdateSceneViewProjection); a scan of every retail object
+ * found no third.
+ *
+ * Why the pragma: the tree optimizer normally removes a dead assignment
+ * long before any of that, which is why no plain-C spelling reproduces
+ * the save (about 80 shapes tried). It only survives with dead-store
+ * elimination off. `#pragma opt_dead_assignments off` is the in-source
+ * form of `-opt nodeadstore`, scoped to this function and reset right
+ * after it; every other function in this unit is byte-identical with and
+ * without it. Building the whole game with that switch was tested and
+ * is wrong (462 functions regress), so retail did NOT use it globally;
+ * what retail actually had here is unknowable. Every dead float spelling
+ * tried compiles to the same bytes, so `stateTime` is a placeholder
+ * name, not a recovered variable.
+ * =====================================================================
  */
-#pragma opt_dead_assignments off
+#pragma opt_dead_assignments off /* FAKE FIX: keeps the dead `stateTime` below alive, see the comment above */
 s32 UpdateModelActor(Scene *scene, Actor *actor) {
     RenderSlotExtraData *extra = (RenderSlotExtraData *) actor->extraData;
     BOOL advanceTimer = FALSE;
-    f32 stateTime;
+    f32 stateTime; /* FAKE FIX: never read by anything that survives; exists only to make MWCC save f31 */
 
     switch (actor->subtype) {
     case 1:
@@ -106,7 +136,7 @@ s32 UpdateModelActor(Scene *scene, Actor *actor) {
     case 6:
     case 7:
         advanceTimer = TRUE;
-        stateTime = extra->stateTime;
+        stateTime = extra->stateTime; /* FAKE FIX: the load MWCC deletes after assigning it f31 */
         break;
     case 8:
         UpdateHubPosedCharacter(actor, extra, scene->frameDt);
@@ -126,11 +156,11 @@ s32 UpdateModelActor(Scene *scene, Actor *actor) {
     }
     if (advanceTimer) {
         AdvanceAnimTimerAndEvaluate(actor, scene->frameDt);
-        stateTime = extra->stateTime - stateTime;
+        stateTime = extra->stateTime - stateTime; /* FAKE FIX: dead on purpose; deleted by the compiler, emits nothing */
     }
     return 0;
 }
-#pragma opt_dead_assignments reset
+#pragma opt_dead_assignments reset /* FAKE FIX ends: dead-store elimination back on for the rest of the unit */
 
 /**
  * @note Address: 0x8002299C
