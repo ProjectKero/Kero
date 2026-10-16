@@ -259,12 +259,10 @@ static inline void AimLandingAtFrog(FrogLauncherExtraData *mark, Actor *frog) {
 static inline void LaunchFrogAtAim(Actor *frog, RenderSlotExtraData *anim, FrogLauncherExtraData *mark) {
     Vec xz;
     f32 speed;
-    f32 sign;
 
     SubVecXZ(&xz, &mark->aimPoint, &mark->landing->pos);
     speed = CalcProjectileSpeed(ComputeXZDistance(&xz.x), -(PI_F / 4.0f), anim->scale);
-    sign = RandomSign();
-    ResetWalkerForLaunch(frog, 0, Fmodf(MTRandomFloat(), 0.2f) * sign + speed, -(PI_F / 4.0f));
+    ResetWalkerForLaunch(frog, 0, Fmodf(MTRandomFloat(), 0.2f) * RandomSign() + speed, -(PI_F / 4.0f));
 }
 
 /* Runs `curve`'s event script, if it has one, with `kind`. */
@@ -279,7 +277,7 @@ static void BuildAimTrails(FrogLauncherExtraData *mark);
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 99.73% (fuzzy) 27 (objcmp) 27 (rawdiff)
+ * @note Match: 99.77% (fuzzy) 24 (objcmp) 24 (rawdiff)
  *
  * Tick of a Frog Launcher (actor code 5, Bottle Cap #23; city3 places 9): its
  * aiming curve (a rainbow spline that ends in a target decal where the frog
