@@ -907,7 +907,7 @@ static void FitShotToTarget(LevelData *level, f32 dist, u8 *teePos);
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 97.77% (fuzzy) 307 (objcmp) 307 (rawdiff)
+ * @note Match: 98.27% (fuzzy) 210 (objcmp) 210 (rawdiff)
  *
  * Champion state 0, the start of a turn. On its first frame (phaseStep 0)
  * it frees the snapshot ring and, once every player has finished, moves on
@@ -1140,7 +1140,11 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
                             level->flags &= 0xFFFFFFFE;
                         }
 
-                        FitShotToTarget(level, dist, (u8 *) &level->sweep.landing);
+                        {
+                            u8 *teePos = (u8 *) &level->sweep.landing;
+
+                            FitShotToTarget(level, dist, teePos);
+                        }
 
                         if (level->sweep.path != NULL) {
                             FreeIndexedElementArray(level->sweep.path);
