@@ -200,7 +200,7 @@ static Actor *SpawnTeleportMarker(Actor *actor, Actor *player, s32 kind);
 /**
  * @note Address: 0x80051824
  * @note Size: 0x368
- * @note Match: 98.90% (fuzzy) 113 (objcmp) 113 (rawdiff)
+ * @note Match: 100%
  *
  * The launch step of the teleporter: puts the frog on the teleporter (a little above it) and
  * flings it toward the target. The throw direction is the flat direction to
@@ -220,13 +220,13 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
     f32 cosine;
     f32 sine;
     f32 speedExtra;
-    f32 angleRandom;
+    f32 angleExtra;
 
     player->pos = self->pos;
     player->pos.y += 0.5f;
-    dz = state->targetZ - player->pos.z;
     dx = state->targetX - player->pos.x;
-    inv = FastInvSqrt(dz * dz + dx * dx);
+    dz = state->targetZ - player->pos.z;
+    inv = FastInvSqrt(dx * dx + dz * dz);
     dx *= inv;
     dz *= inv;
     SinCosPoly(&sine, &cosine, RANDOM_SPREAD(state->aimSpread));
@@ -234,8 +234,8 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
     part->anchor.y = 0.0f;
     part->anchor.z = dz * cosine + dx * sine;
     speedExtra = RANDOM_SPREAD(state->speedSpread);
-    angleRandom = (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
-    ResetWalkerForLaunch(player, 0, state->launchSpeed + speedExtra, state->launchAngle + state->angleSpread / 16384.0f * angleRandom);
+    angleExtra = RANDOM_SPREAD(state->angleSpread);
+    ResetWalkerForLaunch(player, 0, state->launchSpeed + speedExtra, state->launchAngle + angleExtra);
     state->launched = 0;
     switch ((s32) state->courseGroup) {
     case 1:
