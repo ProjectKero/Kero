@@ -1924,7 +1924,7 @@ void BindTextRenderState(void) {
  *
  * The floats come first, as for DrawText: retail's callers evaluate them
  * before the other arguments (the registers are the same in either order).
- * @note Match: 97.20% (fuzzy) 53 (objcmp) 53 (rawdiff)
+ * @note Match: 97.09% (fuzzy) 50 (objcmp) 50 (rawdiff)
  */
 void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *text, s32 colorArg) {
     union {
@@ -1932,7 +1932,7 @@ void DrawTextScaledAbout(f32 scale, f32 x, f32 y, f32 unused, f32 *pivot, char *
         u8 b[4];
     } color;
     struct {
-        f32 x0, y0, x1, y1;
+        f32 x1, y1, x0, y0;
     } quad;
     DrawGlyphParams params;
     GlyphMetric glyphs[256];

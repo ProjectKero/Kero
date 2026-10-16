@@ -125,7 +125,7 @@ TexturedRect g_scorecardTieBannerRect = { 0, 0, 200, 200, 0, 0, 6400, 12800 };
 /**
  * @note Address: 0x80075FB0
  * @note Size: 0x808
- * @note Match: 99.52% (fuzzy) 60 (objcmp) 60 (rawdiff)
+ * @note Match: 99.59% (fuzzy) 54 (objcmp) 54 (rawdiff)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
  * context blob (`g_scorecardContext`, the same global `ScorecardState`'s
@@ -326,9 +326,9 @@ void InitScorecardState(void) {
         ctx->digitTotal = 0;
 
         for (pos = 0; pos < playerCount; pos++) {
+            s32 p;
             s32 bestIdx;
             u32 bestVal;
-            s32 p;
             u32 digitCount;
 
             for (p = bestIdx = bestVal = 0; p < playerCount; p++) {
