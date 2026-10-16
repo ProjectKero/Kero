@@ -515,6 +515,10 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   Likewise a value-returning helper used elsewhere
   (`static inline GXColor QuantizedColor(f32 *)` from Slimy) matched
   DrawParticleBlades, where quantizing into a local and copying did not.
+- **One store after the branches.** When retail calls in each branch
+  but stores the result once after they join (one `stw` after the
+  merge, a `b` over it from the first branch), write
+  `if (c) t = F(a); else t = F(b); x->f = t;`. TickDirtClod 101 -> 0.
 - **Brute-force a short run of independent stores.** Three or four
   adjacent global/field stores have at most 24 orders; compile them all
   (`vts.py` with itertools.permutations). InitPlanetSelectState's fade

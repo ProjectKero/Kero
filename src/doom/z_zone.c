@@ -9,7 +9,7 @@
 
 /* Doom's Z_Malloc: a first-fit search from the start of the block list
  * that splits off any usable remainder. Fails without unlocking. */
-static inline void *ZMalloc(u32 size) {
+static inline u8 *ZMalloc(u32 size) {
     s32 extra;
     memblock_t *start;
     memblock_t *rover;
@@ -106,10 +106,9 @@ static inline void ZFree(void *ptr) {
  *
  * The inlined ZMalloc gets the already-aligned size and aligns it again.
  *
- * NonMatching: the block pointer and ZMalloc's result trade registers
- * (r30/r31), and retail builds the result in r3 and copies it where this
- * build computes it in place (3 instructions).
- * @note Match: 97.21% (fuzzy) 54 (objcmp) 54 (rawdiff)
+ * NonMatching: register numbering only (the aligned size and ZMalloc's
+ * block trade r29/r30, and ZMalloc's size and list head trade r4/r5).
+ * @note Match: 98.88% (fuzzy) 35 (objcmp) 35 (rawdiff)
  */
 void *Z_Realloc(void *ptr, s32 newSize) {
     memblock_t *block = (memblock_t *) ((u8 *) ptr - sizeof(memblock_t));
