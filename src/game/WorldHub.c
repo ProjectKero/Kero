@@ -1911,7 +1911,7 @@ void DrawWorldHubCourseList(WorldHubState *state) {
 /**
  * @note Address: 0x8004443C
  * @note Size: 0x410
- * @note Match: 99.25% (fuzzy) 36 (objcmp) 36 (rawdiff)
+ * @note Match: 99.60% (fuzzy) 18 (objcmp) 18 (rawdiff)
  *
  * Draws the world hub's 3D scene through scene view 1, lit by scene light
  * 3 instead of light 0: the displayed planet (and the one the carousel is
@@ -1939,8 +1939,11 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
 
     current = state->currentWorldIndex;
     GrowPlanet(state, current);
-    if (current != state->targetWorldIndex) {
-        GrowPlanet(state, state->targetWorldIndex);
+    /* Artificial register-allocator perturbation with no retail source basis: the loop
+     * counter i holds the target index until the loop below resets it. Rawdiff 36 -> 18. */
+    i = state->targetWorldIndex;
+    if (current != i) {
+        GrowPlanet(state, i);
     }
 
     SetChannelMtx(2, view->projMtx);
