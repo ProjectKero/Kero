@@ -81,7 +81,13 @@ build/GKREB2/src/<unit>.o <Func> --full`.
   retail's exact setup instructions (`slwi`, not the u8 `rlwinm`) but the
   same inline placement; reading `path->count` directly and moving the
   search into an inline helper (`GetLoopingPathParam`, 776 bytes) don't
-  move it either. One source fix should close all five.
+  move it either. Retail's own entry jump is dead code (UpdateSceneViewPathFollow
+  +0x70: nothing branches there; the setup block jumps straight to the
+  loop test). So retail threaded the `if`'s branch through the empty entry
+  block before the setup was hoisted, and the hoist then needed a new block
+  on a conditional edge. Ours hoisted into the still-live entry block. Look
+  for a source shape that makes the entry block empty and threadable before
+  loop optimization runs. One source fix should close all five.
 - **Saved but never used f31 (UpdateModelActor in game/ActorTrails,
   UpdateSceneViewProjection in game/SceneCamera).** A scan of every retail
   object finds only these two functions that save f31 and never read it.
