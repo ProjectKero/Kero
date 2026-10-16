@@ -222,7 +222,7 @@ static inline s32 SetBillboardBlendState(ParticleTask *task, DirtClodExtraData *
 /**
  * @note Address: 0x8008F4C8
  * @note Size: 0x460
- * @note Match: 99.27% (fuzzy) 39 (objcmp) 39 (rawdiff)
+ * @note Match: 99.57% (fuzzy) 24 (objcmp) 24 (rawdiff)
  *
  * Draw callback of a ParticleTask whose particles are drawn as plain white
  * quads that face the camera: `size` either side of the particle's position,
@@ -234,14 +234,16 @@ static inline s32 SetBillboardBlendState(ParticleTask *task, DirtClodExtraData *
  * NonMatching: saved-register numbering (owner, node and the fog flag).
  */
 void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
+    s32 fogWasOn;
     AlignedMtx44 cameraMtx;
     AlignedMtx44 worldMtx;
     f32 in[4][3];
     f32 out[4][3];
-    s32 fogWasOn;
-    TaskParticle *p;
-    Actor *owner = **(Actor ***) node;
+    Actor *owner;
     s32 i;
+    TaskParticle *p;
+
+    owner = **(Actor ***) node;
 
     if (((ParticleTask *) item)->liveCount > 0) {
         GetInverseViewRotation(item, node, cameraMtx.m);
