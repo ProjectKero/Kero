@@ -890,7 +890,7 @@ config.libs = [
             Object(Matching, "game/NormalizeQuat.c"),
             Object(Matching, "game/QuatSlerp.c"),
             Object(NonMatching, "game/QuatMath.c"),
-            Object(NonMatching, "game/QuatToMtx44.c"),  # register numbering only
+            Object(Matching, "game/QuatToMtx44.c"),
             Object(NonMatching, "game/CatmullRomSpline.c"),
         ],
     },
