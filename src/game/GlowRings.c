@@ -19,32 +19,37 @@
 
 
 /* The four glow rings' shapes and animation curves. */
-RingEffectData g_glowRings = {
-    {
-        { 2.4f, 0.95f, 0.0f, 0.27f },
-        { 2.0f, 3.18f, 0.0f, 0.92f },
-        { 3.98f, 0.2f, -1.7f, 2.96f },
-        { 1.803f, 0.045f, 0.5f, 0.675f },
-    },
-    {
-        {
-            { { 0.0f, 5, 3, 0.0f, 0.0f, 0.0f }, { 1.0f, 15, 0, 0.0f, 0.0f, 0.0f } },
-            { { 1.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 5, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 10, 0, 0.0f, 0.0f, 0.0f }, { 1.0f, 15, 0, 0.0f, 0.0f, 0.0f } },
-        },
-        {
-            { { 0.0f, 10, 3, 0.0f, 0.0f, 0.0f }, { 1.0f, 25, 0, 0.0f, 0.0f, 0.0f } },
-            { { 1.0f, 5, 0, 0.0f, 0.0f, 0.0f }, { 0.0f, 10, 0, 0.0f, 0.0f, 0.0f }, { 0.0f, 15, 3, 0.0f, 0.0f, 0.0f }, { 1.0f, 20, 0, 0.0f, 0.0f, 0.0f } },
-        },
-        {
-            { { 0.0f, 15, 3, 0.0f, 0.0f, 0.0f }, { 1.0f, 30, 0, 0.0f, 0.0f, 0.0f } },
-            { { 1.0f, 10, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 15, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 20, 3, 0.0f, 0.0f, 0.0f }, { 1.0f, 25, 0, 0.0f, 0.0f, 0.0f } },
-        },
-        {
-            { { 0.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 1.0f, 15, 0, 0.0f, 0.0f, 0.0f } },
-            { { 1.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 5, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 10, 0, 0.0f, 0.0f, 0.0f }, { 1.0f, 15, 0, 0.0f, 0.0f, 0.0f } },
-        },
-    },
+/* DrawGlowRings' data. Each shape is {top height, outer radius, bottom
+ * height, inner radius}: rings 0-2 blend between the two ring shapes and
+ * ring 3 between the two tube shapes. Each ring's `Blend` curve (0 to 1 over
+ * its life) mixes the shapes and its `Fade` curve (1 = invisible) sets its
+ * alpha. */
+f32 g_glowRingShapes[2][4] = {
+    { 2.4f, 0.95f, 0.0f, 0.27f },
+    { 2.0f, 3.18f, 0.0f, 0.92f },
 };
+
+f32 g_glowTubeShapes[2][4] = {
+    { 3.98f, 0.2f, -1.7f, 2.96f },
+    { 1.803f, 0.045f, 0.5f, 0.675f },
+};
+
+PackedCurveKey g_glowRing0Blend[2] = { { 0.0f, 5, 3, 0.0f, 0.0f, 0.0f }, { 1.0f, 15, 0, 0.0f, 0.0f, 0.0f } };
+
+PackedCurveKey g_glowRing0Fade[4] = { { 1.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 5, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 10, 0, 0.0f, 0.0f, 0.0f }, { 1.0f, 15, 0, 0.0f, 0.0f, 0.0f } };
+
+PackedCurveKey g_glowRing1Blend[2] = { { 0.0f, 10, 3, 0.0f, 0.0f, 0.0f }, { 1.0f, 25, 0, 0.0f, 0.0f, 0.0f } };
+
+PackedCurveKey g_glowRing1Fade[4] = { { 1.0f, 5, 0, 0.0f, 0.0f, 0.0f }, { 0.0f, 10, 0, 0.0f, 0.0f, 0.0f }, { 0.0f, 15, 3, 0.0f, 0.0f, 0.0f }, { 1.0f, 20, 0, 0.0f, 0.0f, 0.0f } };
+
+PackedCurveKey g_glowRing2Blend[2] = { { 0.0f, 15, 3, 0.0f, 0.0f, 0.0f }, { 1.0f, 30, 0, 0.0f, 0.0f, 0.0f } };
+
+PackedCurveKey g_glowRing2Fade[4] = { { 1.0f, 10, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 15, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 20, 3, 0.0f, 0.0f, 0.0f }, { 1.0f, 25, 0, 0.0f, 0.0f, 0.0f } };
+
+PackedCurveKey g_glowRing3Blend[2] = { { 0.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 1.0f, 15, 0, 0.0f, 0.0f, 0.0f } };
+
+PackedCurveKey g_glowRing3Fade[4] = { { 1.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 5, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 10, 0, 0.0f, 0.0f, 0.0f }, { 1.0f, 15, 0, 0.0f, 0.0f, 0.0f } };
+
 
 /**
  * @note Address: 0x80069678
@@ -188,21 +193,16 @@ void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend
 /**
  * @note Address: 0x800690F0
  * @note Size: 0x250
- * @note Match: 90.39% (fuzzy) 52 (objcmp) 52 (rawdiff)
+ * @note Match: 100%
  *
  * Draws a particle item's four glow rings while its timer (+0x44) is above
  * zero: the timer sets how far each ring's animation has run, and each ring
  * is drawn only while its fade curve is still below 1. The rings sit at the
  * item's position (+0x88), three of them flat (DrawFadingRing) and the last
- * a four-sided tube (DrawFadingTube).
- *
- * NonMatching: retail forms each shape pair from the data pointer it keeps
- * for the curves (`addi r4,r30,0; mr r5,r4; addi r5,r5,0x10`), where this
- * compile rematerializes g_glowRings' address for each call. Taking the
- * shapes from `data` instead costs 59 more differences.
+ * a four-sided tube (DrawFadingTube). It reads ten separate .data arrays,
+ * so MWCC reaches them all through one section base register.
  */
 void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
-    RingEffectData *data = &g_glowRings;
     AlignedMtx44 mtx;
     f32 age;
     f32 fade;
@@ -217,25 +217,25 @@ void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
         mtx.m[3][2] = ((ParticleTask *) rawItem)->pos.z;
         SetChannelMtx(0, mtx.m);
         fog = SetActorTexturedBlendState(rawItem);
-        fade = EvaluatePackedCurve(data->rings[0].fade, 4, age);
+        fade = EvaluatePackedCurve(g_glowRing0Fade, 4, age);
         if (fade < 1.0f) {
-            blend = EvaluatePackedCurve(data->rings[0].blend, 2, age);
-            DrawFadingRing(0xF, g_glowRings.shapes[0], g_glowRings.shapes[1], 0x62D3FA00, 0xAEB40000, blend, fade);
+            blend = EvaluatePackedCurve(g_glowRing0Blend, 2, age);
+            DrawFadingRing(0xF, g_glowRingShapes[0], g_glowRingShapes[1], 0x62D3FA00, 0xAEB40000, blend, fade);
         }
-        fade = EvaluatePackedCurve(data->rings[1].fade, 4, age);
+        fade = EvaluatePackedCurve(g_glowRing1Fade, 4, age);
         if (fade < 1.0f) {
-            blend = EvaluatePackedCurve(data->rings[1].blend, 2, age);
-            DrawFadingRing(0xF, g_glowRings.shapes[0], g_glowRings.shapes[1], 0xB091FF00, 0x1EFF2F00, blend, fade);
+            blend = EvaluatePackedCurve(g_glowRing1Blend, 2, age);
+            DrawFadingRing(0xF, g_glowRingShapes[0], g_glowRingShapes[1], 0xB091FF00, 0x1EFF2F00, blend, fade);
         }
-        fade = EvaluatePackedCurve(data->rings[2].fade, 4, age);
+        fade = EvaluatePackedCurve(g_glowRing2Fade, 4, age);
         if (fade < 1.0f) {
-            blend = EvaluatePackedCurve(data->rings[2].blend, 2, age);
-            DrawFadingRing(0xF, g_glowRings.shapes[0], g_glowRings.shapes[1], 0xFF91A300, 0x1EB1FF00, blend, fade);
+            blend = EvaluatePackedCurve(g_glowRing2Blend, 2, age);
+            DrawFadingRing(0xF, g_glowRingShapes[0], g_glowRingShapes[1], 0xFF91A300, 0x1EB1FF00, blend, fade);
         }
-        fade = EvaluatePackedCurve(data->rings[3].fade, 4, age);
+        fade = EvaluatePackedCurve(g_glowRing3Fade, 4, age);
         if (fade < 1.0f) {
-            blend = EvaluatePackedCurve(data->rings[3].blend, 2, age);
-            DrawFadingTube(0x22, g_glowRings.shapes[2], g_glowRings.shapes[3], 0x62D3FA00, 0xAEB40000, blend, fade);
+            blend = EvaluatePackedCurve(g_glowRing3Blend, 2, age);
+            DrawFadingTube(0x22, g_glowTubeShapes[0], g_glowTubeShapes[1], 0x62D3FA00, 0xAEB40000, blend, fade);
         }
         if (fog != 0) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
