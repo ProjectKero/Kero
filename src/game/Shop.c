@@ -447,9 +447,8 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
     s32 row, col;
     s32 digitCount;
     u32 colorEA;
-    /* Artificial register-allocator perturbation with no retail source basis: both indices are always 0. */
-    s32 rectIndex;
-    s32 alphaIndex;
+    /* Artificial register-allocator perturbation with no retail source basis: this local is always 0. */
+    s32 zero;
     Actor *iconActor;
 
     /* The scrolling background tiles. */
@@ -458,7 +457,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
     shape = GetRenderSlotIcon(iconActor = g_actorTable[4]);
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
-    rectIndex = 0;
+    zero = 0;
     SetTevPresetB(1);
 
     for (row = 0; row < 10; row++) {
@@ -467,7 +466,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
             f32 colPos = 128.0f * (f32) col + colOffset;
             s32 dx = (s32) (colPos - 128.0f);
             s32 dy = (s32) (64.0f * (f32) row - colOffset);
-            DrawQuadOffsetXY(&g_shopRects[rectIndex], 1, dx, dy);
+            DrawQuadOffsetXY(&g_shopRects[zero], 1, dx, dy);
         }
     }
 
@@ -487,7 +486,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
     DrawQuadAtCorners(&g_shopGlowPanelRects[4], 1, 0x30, 0xC4, 0x160, 0x114);
     DrawQuadOffsetXY(&g_shopGlowPanelRects[5], 1, 0x160, 0xC4);
     DrawQuadOffsetXY(&g_shopGlowPanelRects[3], 1, 0x10, 0x10D);
-    alphaIndex = 0;
+    zero = 0;
     DrawQuadAtCorners(&g_shopGlowPanelRects[4], 1, 0x30, 0x10D, 0x160, 0x15D);
     DrawQuadOffsetXY(&g_shopGlowPanelRects[5], 1, 0x160, 0x10D);
     DrawQuadOffsetXY(&g_shopGlowPanelRects[6], 1, 0x10, 0x160);
@@ -501,7 +500,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
 
     SetTevPresetA(1);
 
-    DrawColoredQuadOffset(&g_shopGlowPanelRects[14], 1, ShopGlowColor(ctx->glowAlpha[alphaIndex]), 0x2F, 0x96);
+    DrawColoredQuadOffset(&g_shopGlowPanelRects[14], 1, ShopGlowColor(ctx->glowAlpha[zero]), 0x2F, 0x96);
     DrawColoredQuadOffset(&g_shopGlowPanelRects[15], 1, ShopGlowColor(ctx->glowAlpha[1]), 0x2F, 0x96);
     DrawColoredQuadOffset(&g_shopGlowPanelRects[16], 1, ShopGlowColor(ctx->glowAlpha[2]), 0x2F, 0x96);
     DrawColoredQuadOffset(&g_shopGlowPanelRects[17], 1, ShopGlowColor(ctx->glowAlpha[3]), 0x2F, 0x96);
@@ -527,7 +526,7 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
 
     SetTevPresetA(1);
 
-    DrawColoredQuadOffset(&g_shopRects[0x10], 1, ShopGlowColor(ctx->glowAlpha[alphaIndex]), 0x2F, 0x96);
+    DrawColoredQuadOffset(&g_shopRects[0x10], 1, ShopGlowColor(ctx->glowAlpha[zero]), 0x2F, 0x96);
     DrawColoredQuadOffset(&g_shopRects[0x11], 1, ShopGlowColor(ctx->glowAlpha[1]), 0x2F, 0x96);
     DrawColoredQuadOffset(&g_shopRects[0x12], 1, ShopGlowColor(ctx->glowAlpha[2]), 0x2F, 0x96);
     DrawColoredQuadOffset(&g_shopRects[0x13], 1, ShopGlowColor(ctx->glowAlpha[3]), 0x2F, 0x96);
@@ -565,14 +564,14 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
     }
 
     xPos = 0x149;
-    for (i = alphaIndex; i < digitCount; i++) {
+    for (i = zero; i < digitCount; i++) {
         DrawQuadOffsetXY(&g_shopRects[(amount % 10) + 0x19], 1, xPos, 0x57);
         amount /= 10;
         xPos -= 0xC;
     }
 
     /* The count of each of the three things for sale, 0 to 99. */
-    for (i = alphaIndex, xPos = 0x79; i < 3; i++) {
+    for (i = zero, xPos = 0x79; i < 3; i++) {
         u8 raw = save->itemCounts[i];
         s32 tens = raw / 10;
         s32 ones = raw % 10;
