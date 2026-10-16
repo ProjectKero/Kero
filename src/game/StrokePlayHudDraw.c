@@ -143,27 +143,27 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
             u32 topInt = (s32) top;
             s32 capX;
 
-            DrawQuadOffsetXY(&g_strokePlayHudRects[6], 1, (s32) left, topInt);
-            capX = (s32) (376.0f + left);
+            DrawQuadOffsetXY(&g_strokePlayHudRects[6], 1, left, topInt);
+            capX = (376.0f + left);
             DrawQuadOffsetXY(&g_strokePlayHudRects[7], 1, capX, topInt);
-            DrawQuadAtCorners(&g_strokePlayHudRects[8], 1, (s32) (64.0f + left), topInt, capX,
-                              (s32) (48.0f + top));
+            DrawQuadAtCorners(&g_strokePlayHudRects[8], 1, (64.0f + left), topInt, capX,
+                              (48.0f + top));
         } else {
-            s32 topInt = (s32) top;
+            s32 topInt = top;
             s32 capX;
 
-            DrawQuadOffsetXY(&g_strokePlayHudRects[9], 1, (s32) left, topInt);
-            capX = (s32) (376.0f + left);
+            DrawQuadOffsetXY(&g_strokePlayHudRects[9], 1, left, topInt);
+            capX = (376.0f + left);
             DrawQuadOffsetXY(&g_strokePlayHudRects[10], 1, capX, topInt);
-            DrawQuadAtCorners(&g_strokePlayHudRects[11], 1, (s32) (64.0f + left), topInt, capX,
-                              (s32) (48.0f + top));
+            DrawQuadAtCorners(&g_strokePlayHudRects[11], 1, (64.0f + left), topInt, capX,
+                              (48.0f + top));
         }
         ClearVtxDesc(0);
         SetVtxAttr(0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         SetVtxAttr(0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetFontAtlas(0);
-        DrawMultilineText((s32) pos.x, (s32) y + 6, 0x12, 0x18, 1, record->items[i].text,
+        DrawMultilineText(pos.x, (s32) y + 6, 0x12, 0x18, 1, record->items[i].text,
                           (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
     }
 }
@@ -238,7 +238,7 @@ void DrawStrokePlayOverlayPanel(f32 alpha) {
  */
 static void DrawStrokePlayGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u, s16 v) {
     u8 *colorBytes = (u8 *) &cursor->color;
-    s16 duU = (s16) (cursor->advance * (f32) atlas->atlasCellWidth);
+    s16 duU = (cursor->advance * atlas->atlasCellWidth);
     f32 z = 1.0f;
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
@@ -249,15 +249,15 @@ static void DrawStrokePlayGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cu
 
     GXPosition3f32(cursor->x + cursor->advance, cursor->y, z);
     GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
-    GXTexCoord2s16((s16) (u + duU), v);
+    GXTexCoord2s16((u + duU), v);
 
     GXPosition3f32(cursor->x + cursor->advance, cursor->y + cursor->rowStep, z);
     GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
-    GXTexCoord2s16((s16) (u + duU), (s16) (v + atlas->unk2A));
+    GXTexCoord2s16((u + duU), (v + atlas->unk2A));
 
     GXPosition3f32(cursor->x, cursor->y + cursor->rowStep, z);
     GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
-    GXTexCoord2s16(u, (s16) (v + atlas->unk2A));
+    GXTexCoord2s16(u, (v + atlas->unk2A));
     GXEnd();
 }
 

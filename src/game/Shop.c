@@ -160,7 +160,7 @@ TexturedRect g_shopGlowPanelRects[0x12] = {
  * it is defined). */
 /* A highlight glow's colour: white with the glow's alpha byte. */
 static inline u32 ShopGlowColor(u8 raw) {
-    return ((u32) (u8) (s32) (255.0f * ((1.0f / 255.0f) * (f32) raw))) | 0xFFFFFF00;
+    return ((u8) (255.0f * ((1.0f / 255.0f) * raw))) | 0xFFFFFF00;
 }
 
 typedef struct { u32 w[8]; } TextListHeader;
@@ -250,7 +250,7 @@ void InitShopState(void) {
         u8 alpha;
 
         texCacheEntry->transparency = 0.1f;
-        alpha = (u8) (255.0f * (1.0f - texCacheEntry->transparency));
+        alpha = (255.0f * (1.0f - texCacheEntry->transparency));
         texCacheEntry->defaultChanColor.rgba.a = alpha;
         texCacheEntry->color0C.rgba.a = alpha;
         texCacheEntry->unk1C |= 0x10;
@@ -398,29 +398,29 @@ void DrawShopGridBadges(ShopState *ctx) {
 
     tab = ctx->cursorTab;
     DrawQuadOffsetXY(&g_shopRects[tab + 0x23], 1,
-                      (s32) ctx->cursorX,
-                      (s32) ctx->cursorY);
+                      ctx->cursorX,
+                      ctx->cursorY);
 
     for (i = 0; i < 3; i++) {
         if (save->itemCounts[i] != 0) {
-            f32 yBaseline = (f32) (0x4C + i * 0x61);
+            f32 yBaseline = (0x4C + i * 0x61);
             f32 itemX = ctx->counterOffsetX[i];
             f32 itemY = ctx->counterOffsetY[i];
             DrawQuadOffsetXY(&g_shopRects[i + 0x23], 1,
-                              (s32) (itemX + yBaseline),
-                              (s32) (284.0f + itemY));
+                              (itemX + yBaseline),
+                              (284.0f + itemY));
         }
     }
 
     for (i = 0; i < 5; i++) {
         u8 badge = save->stockedItems[i];
         if (badge != 0) {
-            f32 yBaseline = (f32) (0x42 + i * 0x3D);
+            f32 yBaseline = (0x42 + i * 0x3D);
             f32 itemX = ctx->stockOffsetX[i];
             f32 itemY = ctx->stockOffsetY[i];
             DrawQuadOffsetXY(&g_shopRects[badge + 0x22], 1,
-                              (s32) (itemX + yBaseline),
-                              (s32) (212.0f + itemY));
+                              (itemX + yBaseline),
+                              (212.0f + itemY));
         }
     }
 }
@@ -469,9 +469,9 @@ void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
     for (col = 0; col < 6; col++)
     {
       f32 colOffset = 128.0f * ctx->scroll;
-      f32 colPos = (128.0f * ((f32) col)) + colOffset;
-      s32 dx = (s32) (colPos - 128.0f);
-      s32 dy = (s32) ((64.0f * ((f32) row)) - colOffset);
+      f32 colPos = (128.0f * (col)) + colOffset;
+      s32 dx = (colPos - 128.0f);
+      s32 dy = ((64.0f * (row)) - colOffset);
       DrawQuadOffsetXY(&g_shopRects[rectIndex], 1, dx, dy);
     }
 
@@ -789,8 +789,8 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
             if (arg0->field30C > 0.0f) {
                 arg0->field30C -= (1.0f / 30.0f);
             } else {
-                u32 price = (u32) g_currentSaveSlot->money;
-                if ((u32) arg0->money > price) {
+                u32 price = g_currentSaveSlot->money;
+                if (arg0->money > price) {
                     PlayUISound(0x42);
                     arg0->money -= 100;
                     arg0->field30C = (1.0f / 15.0f);
@@ -921,13 +921,13 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                     u8 tab = arg0->items[arg0->tab].kind;
                     if (save->itemCounts[tab] != 0) {
                         arg0->cursorTab = tab;
-                        arg0->cursorX = (f32) (tab * 0x61 + 0x4C);
+                        arg0->cursorX = (tab * 0x61 + 0x4C);
                         arg0->cursorY = 284.0f;
                     }
                     save->itemCounts[tab]++;
-                    arg0->popupGoalX = (f32) (tab * 0x61 + 0x5A);
+                    arg0->popupGoalX = (tab * 0x61 + 0x5A);
                     arg0->popupGoalY = 308.0f;
-                    arg0->counterOffsetX[tab] = (f32) (0x1E0 - (tab * 0x61 + 0x4C));
+                    arg0->counterOffsetX[tab] = (0x1E0 - (tab * 0x61 + 0x4C));
                     arg0->counterOffsetY[tab] = 116.0f;
                 } else {
                     s32 tab = -1;
@@ -944,9 +944,9 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                     }
                     arg0->stockSlot = tab;
                     save->stockedItems[tab] = arg0->items[arg0->tab].kind + 1;
-                    arg0->popupGoalX = (f32) (tab * 0x3D + 0x5A);
+                    arg0->popupGoalX = (tab * 0x3D + 0x5A);
                     arg0->popupGoalY = 234.0f;
-                    arg0->stockOffsetX[tab] = (f32) (0x1E0 - (tab * 0x3D + 0x42));
+                    arg0->stockOffsetX[tab] = (0x1E0 - (tab * 0x3D + 0x42));
                     arg0->stockOffsetY[tab] = 188.0f;
                 }
                 if (g_currentSaveSlot->purchaseCount < 0x32) {
@@ -989,13 +989,13 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                     if (arg0->glowLevel[i] > 1.0f) {
                         arg0->glowLevel[i] = 1.0f;
                     }
-                    arg0->glowAlpha[i] = (s8) (255.0f * arg0->glowLevel[i]);
+                    arg0->glowAlpha[i] = (255.0f * arg0->glowLevel[i]);
                 } else {
                     arg0->glowLevel[i] -= 0.23333335f;
                     if (arg0->glowLevel[i] < 0.0f) {
                         arg0->glowLevel[i] = 0.0f;
                     }
-                    arg0->glowAlpha[i] = (s8) (255.0f * arg0->glowLevel[i]);
+                    arg0->glowAlpha[i] = (255.0f * arg0->glowLevel[i]);
                 }
             }
 
@@ -1004,13 +1004,13 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                 if (arg0->fadeLevel[0] > 1.0f) {
                     arg0->fadeLevel[0] = 1.0f;
                 }
-                arg0->fadeAlpha[0] = (s8) (255.0f * arg0->fadeLevel[0]);
+                arg0->fadeAlpha[0] = (255.0f * arg0->fadeLevel[0]);
             } else {
                 arg0->fadeLevel[0] -= (1.0f / 6.0f);
                 if (arg0->fadeLevel[0] < 0.0f) {
                     arg0->fadeLevel[0] = 0.0f;
                 }
-                arg0->fadeAlpha[0] = (s8) (255.0f * arg0->fadeLevel[0]);
+                arg0->fadeAlpha[0] = (255.0f * arg0->fadeLevel[0]);
             }
         }
 
@@ -1020,96 +1020,96 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
             if (arg0->field002 != 0) {
                 arg0->fadeLevel[1] -= 0.10000001f;
                 if (arg0->fadeLevel[1] < 0.0f) arg0->fadeLevel[1] = 0.0f;
-                arg0->fadeAlpha[1] = (s8) (255.0f * arg0->fadeLevel[1]);
+                arg0->fadeAlpha[1] = (255.0f * arg0->fadeLevel[1]);
                 arg0->fadeLevel[2] += (1.0f / 6.0f);
                 if (arg0->fadeLevel[2] > 1.0f) arg0->fadeLevel[2] = 1.0f;
-                arg0->fadeAlpha[2] = (s8) (255.0f * arg0->fadeLevel[2]);
+                arg0->fadeAlpha[2] = (255.0f * arg0->fadeLevel[2]);
                 arg0->fadeLevel[5] -= 0.10000001f;
                 if (arg0->fadeLevel[5] < 0.0f) arg0->fadeLevel[5] = 0.0f;
-                arg0->fadeAlpha[5] = (s8) (255.0f * arg0->fadeLevel[5]);
+                arg0->fadeAlpha[5] = (255.0f * arg0->fadeLevel[5]);
                 arg0->fadeLevel[6] += (1.0f / 6.0f);
                 if (arg0->fadeLevel[6] > 1.0f) arg0->fadeLevel[6] = 1.0f;
-                arg0->fadeAlpha[6] = (s8) (255.0f * arg0->fadeLevel[6]);
+                arg0->fadeAlpha[6] = (255.0f * arg0->fadeLevel[6]);
             } else {
                 arg0->fadeLevel[1] += (1.0f / 6.0f);
                 if (arg0->fadeLevel[1] > 1.0f) arg0->fadeLevel[1] = 1.0f;
-                arg0->fadeAlpha[1] = (s8) (255.0f * arg0->fadeLevel[1]);
+                arg0->fadeAlpha[1] = (255.0f * arg0->fadeLevel[1]);
                 arg0->fadeLevel[2] -= 0.10000001f;
                 if (arg0->fadeLevel[2] < 0.0f) arg0->fadeLevel[2] = 0.0f;
-                arg0->fadeAlpha[2] = (s8) (255.0f * arg0->fadeLevel[2]);
+                arg0->fadeAlpha[2] = (255.0f * arg0->fadeLevel[2]);
                 arg0->fadeLevel[5] += (1.0f / 6.0f);
                 if (arg0->fadeLevel[5] > 1.0f) arg0->fadeLevel[5] = 1.0f;
-                arg0->fadeAlpha[5] = (s8) (255.0f * arg0->fadeLevel[5]);
+                arg0->fadeAlpha[5] = (255.0f * arg0->fadeLevel[5]);
                 arg0->fadeLevel[6] -= 0.10000001f;
                 if (arg0->fadeLevel[6] < 0.0f) arg0->fadeLevel[6] = 0.0f;
-                arg0->fadeAlpha[6] = (s8) (255.0f * arg0->fadeLevel[6]);
+                arg0->fadeAlpha[6] = (255.0f * arg0->fadeLevel[6]);
             }
             arg0->fadeLevel[3] -= 0.10000001f;
             if (arg0->fadeLevel[3] < 0.0f) arg0->fadeLevel[3] = 0.0f;
-            arg0->fadeAlpha[3] = (s8) (255.0f * arg0->fadeLevel[3]);
+            arg0->fadeAlpha[3] = (255.0f * arg0->fadeLevel[3]);
             arg0->fadeLevel[4] -= 0.10000001f;
             if (arg0->fadeLevel[4] < 0.0f) arg0->fadeLevel[4] = 0.0f;
-            arg0->fadeAlpha[4] = (s8) (255.0f * arg0->fadeLevel[4]);
+            arg0->fadeAlpha[4] = (255.0f * arg0->fadeLevel[4]);
             break;
         case 1:
             arg0->fadeLevel[1] -= 0.10000001f;
             if (arg0->fadeLevel[1] < 0.0f) arg0->fadeLevel[1] = 0.0f;
-            arg0->fadeAlpha[1] = (s8) (255.0f * arg0->fadeLevel[1]);
+            arg0->fadeAlpha[1] = (255.0f * arg0->fadeLevel[1]);
             arg0->fadeLevel[2] += (1.0f / 6.0f);
             if (arg0->fadeLevel[2] > 1.0f) arg0->fadeLevel[2] = 1.0f;
-            arg0->fadeAlpha[2] = (s8) (255.0f * arg0->fadeLevel[2]);
+            arg0->fadeAlpha[2] = (255.0f * arg0->fadeLevel[2]);
             arg0->fadeLevel[3] += 0.23333335f;
             if (arg0->fadeLevel[3] > 1.0f) arg0->fadeLevel[3] = 1.0f;
-            arg0->fadeAlpha[3] = (s8) (255.0f * arg0->fadeLevel[3]);
+            arg0->fadeAlpha[3] = (255.0f * arg0->fadeLevel[3]);
             arg0->fadeLevel[4] -= 0.23333335f;
             if (arg0->fadeLevel[4] < 0.0f) arg0->fadeLevel[4] = 0.0f;
-            arg0->fadeAlpha[4] = (s8) (255.0f * arg0->fadeLevel[4]);
+            arg0->fadeAlpha[4] = (255.0f * arg0->fadeLevel[4]);
             arg0->fadeLevel[5] -= 0.10000001f;
             if (arg0->fadeLevel[5] < 0.0f) arg0->fadeLevel[5] = 0.0f;
-            arg0->fadeAlpha[5] = (s8) (255.0f * arg0->fadeLevel[5]);
+            arg0->fadeAlpha[5] = (255.0f * arg0->fadeLevel[5]);
             arg0->fadeLevel[6] += (1.0f / 6.0f);
             if (arg0->fadeLevel[6] > 1.0f) arg0->fadeLevel[6] = 1.0f;
-            arg0->fadeAlpha[6] = (s8) (255.0f * arg0->fadeLevel[6]);
+            arg0->fadeAlpha[6] = (255.0f * arg0->fadeLevel[6]);
             break;
         case 2:
             arg0->fadeLevel[1] += (1.0f / 6.0f);
             if (arg0->fadeLevel[1] > 1.0f) arg0->fadeLevel[1] = 1.0f;
-            arg0->fadeAlpha[1] = (s8) (255.0f * arg0->fadeLevel[1]);
+            arg0->fadeAlpha[1] = (255.0f * arg0->fadeLevel[1]);
             arg0->fadeLevel[2] -= 0.10000001f;
             if (arg0->fadeLevel[2] < 0.0f) arg0->fadeLevel[2] = 0.0f;
-            arg0->fadeAlpha[2] = (s8) (255.0f * arg0->fadeLevel[2]);
+            arg0->fadeAlpha[2] = (255.0f * arg0->fadeLevel[2]);
             arg0->fadeLevel[3] -= 0.23333335f;
             if (arg0->fadeLevel[3] < 0.0f) arg0->fadeLevel[3] = 0.0f;
-            arg0->fadeAlpha[3] = (s8) (255.0f * arg0->fadeLevel[3]);
+            arg0->fadeAlpha[3] = (255.0f * arg0->fadeLevel[3]);
             arg0->fadeLevel[4] += 0.23333335f;
             if (arg0->fadeLevel[4] > 1.0f) arg0->fadeLevel[4] = 1.0f;
-            arg0->fadeAlpha[4] = (s8) (255.0f * arg0->fadeLevel[4]);
+            arg0->fadeAlpha[4] = (255.0f * arg0->fadeLevel[4]);
             arg0->fadeLevel[5] += (1.0f / 6.0f);
             if (arg0->fadeLevel[5] > 1.0f) arg0->fadeLevel[5] = 1.0f;
-            arg0->fadeAlpha[5] = (s8) (255.0f * arg0->fadeLevel[5]);
+            arg0->fadeAlpha[5] = (255.0f * arg0->fadeLevel[5]);
             arg0->fadeLevel[6] -= 0.10000001f;
             if (arg0->fadeLevel[6] < 0.0f) arg0->fadeLevel[6] = 0.0f;
-            arg0->fadeAlpha[6] = (s8) (255.0f * arg0->fadeLevel[6]);
+            arg0->fadeAlpha[6] = (255.0f * arg0->fadeLevel[6]);
             break;
         case 3:
             arg0->fadeLevel[1] -= 0.10000001f;
             if (arg0->fadeLevel[1] < 0.0f) arg0->fadeLevel[1] = 0.0f;
-            arg0->fadeAlpha[1] = (s8) (255.0f * arg0->fadeLevel[1]);
+            arg0->fadeAlpha[1] = (255.0f * arg0->fadeLevel[1]);
             arg0->fadeLevel[2] -= 0.10000001f;
             if (arg0->fadeLevel[2] < 0.0f) arg0->fadeLevel[2] = 0.0f;
-            arg0->fadeAlpha[2] = (s8) (255.0f * arg0->fadeLevel[2]);
+            arg0->fadeAlpha[2] = (255.0f * arg0->fadeLevel[2]);
             arg0->fadeLevel[3] += 0.23333335f;
             if (arg0->fadeLevel[3] > 1.0f) arg0->fadeLevel[3] = 1.0f;
-            arg0->fadeAlpha[3] = (s8) (255.0f * arg0->fadeLevel[3]);
+            arg0->fadeAlpha[3] = (255.0f * arg0->fadeLevel[3]);
             arg0->fadeLevel[4] += 0.23333335f;
             if (arg0->fadeLevel[4] > 1.0f) arg0->fadeLevel[4] = 1.0f;
-            arg0->fadeAlpha[4] = (s8) (255.0f * arg0->fadeLevel[4]);
+            arg0->fadeAlpha[4] = (255.0f * arg0->fadeLevel[4]);
             arg0->fadeLevel[5] -= (1.0f / 15.0f);
             if (arg0->fadeLevel[5] < 0.0f) arg0->fadeLevel[5] = 0.0f;
-            arg0->fadeAlpha[5] = (s8) (255.0f * arg0->fadeLevel[5]);
+            arg0->fadeAlpha[5] = (255.0f * arg0->fadeLevel[5]);
             arg0->fadeLevel[6] -= (1.0f / 15.0f);
             if (arg0->fadeLevel[6] < 0.0f) arg0->fadeLevel[6] = 0.0f;
-            arg0->fadeAlpha[6] = (s8) (255.0f * arg0->fadeLevel[6]);
+            arg0->fadeAlpha[6] = (255.0f * arg0->fadeLevel[6]);
             break;
         }
 
@@ -1217,10 +1217,10 @@ void UpdateShopState(s32 arg) {
             void *entry = &g_shopRects[ctx->shownKind + 0x23]; /* see this file's own comment on g_shopRects */
 
             DrawQuadAtPointsF(entry,
-                        (s32) (sumB - sinRaw), (s32) (tiltPlus - cosRaw),
-                        (s32) (sumA - sinRaw), (s32) (tiltMinus - cosRaw),
-                        (s32) (sumB + sinRaw), (s32) (cosRaw + tiltPlus),
-                        (s32) (sumA + sinRaw), (s32) (cosRaw + tiltMinus),
+                        (sumB - sinRaw), (tiltPlus - cosRaw),
+                        (sumA - sinRaw), (tiltMinus - cosRaw),
+                        (sumB + sinRaw), (cosRaw + tiltPlus),
+                        (sumA + sinRaw), (cosRaw + tiltMinus),
                         angleScale);
         }
 

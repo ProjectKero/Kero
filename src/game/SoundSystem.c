@@ -149,7 +149,7 @@ void InitMusicStreamState(void) {
  * @note Match: 100%
  */
 void ApplySoundMode(s32 arg0) {
-    g_songBankState.soundMode = (u8) arg0;
+    g_songBankState.soundMode = arg0;
     OSSetSoundMode(arg0 ^ 1);
     sndOutputMode(!arg0);
 }
@@ -367,8 +367,8 @@ void RequestMusicStreamStart(void *filename, s32 flags) {
     MusicStreamState *state = &g_musicStreamState;
 
     state->filename = filename;
-    state->rateFlagLow = (u8) (flags & 1);
-    state->rateSelect = (u8) (flags & 2);
+    state->rateFlagLow = (flags & 1);
+    state->rateSelect = (flags & 2);
     state->requestFlag = 1;
     state->target = 0x7F00;
     state->current = 0x7F00;
@@ -413,19 +413,19 @@ void PreloadMusicFile(s32 value) {
  */
 void SetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs) {
     MusicStreamState *base = &g_musicStreamState;
-    u32 frames = (u32) (durationMs * 30) / 1000u;
+    u32 frames = (durationMs * 30) / 1000u;
 
     if (frames == 0) {
-        base->current = (u16) ((((u8) targetVolume) & 0xFFFFFFFFFFFFFFFFu) << 8);
+        base->current = ((((u8) targetVolume) & 0xFFFFFFFFFFFFFFFFu) << 8);
         base->step = 0;
     } else {
         u32 framesMinus1 = frames - 1;
-        s32 delta = (targetVolume << 8) - (s32) base->current;
+        s32 delta = (targetVolume << 8) - base->current;
         s32 absDelta = (delta < 0) ? -delta : delta;
 
-        base->step = (u16) (((u32) absDelta + framesMinus1) / frames);
+        base->step = ((absDelta + framesMinus1) / frames);
     }
-    base->target = (u16) (((u8) targetVolume) << 8);
+    base->target = ((targetVolume) << 8);
 }
 
 /**
@@ -613,7 +613,7 @@ void RemoveSfxEmitter(SND_EMITTER *emitter) {
 void UpdateSoundEmitter(void *arg0, f32 *vecA, f32 *vecB, u32 arg3) {
     f32 localA[3];
     f32 localB[3];
-    u8 clean = (u8) arg3;
+    u8 clean = arg3;
 
     localA[0] = vecA[0];
     localA[1] = -vecA[1];

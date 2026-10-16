@@ -95,7 +95,7 @@ Actor *SpawnUnused0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
                     step = 0.4f;
                 }
             }
-            step = step * (6.103888e-05f * (f32) n);
+            step = step * (6.103888e-05f * n);
             walk += step;
             body->curve[i] = walk;
             body->curveRate[i] = 0.0f;

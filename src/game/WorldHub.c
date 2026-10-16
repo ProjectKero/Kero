@@ -598,7 +598,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
     Scene *scene = g_scene;
     f32 frameDt = 1.0f / 30.0f;
 
-    state->pulsePhase += (f32) elapsedFrames * frameDt;
+    state->pulsePhase += elapsedFrames * frameDt;
     if (state->pulsePhase > (12.0f * PI_F)) {
         state->pulsePhase -= (12.0f * PI_F);
     }
@@ -634,13 +634,13 @@ void UpdateWorldHubState(s32 elapsedFrames) {
                 }
 
                 TickChampionSceneFrame(scene, frameDt);
-                UpdateActiveWidgetRecords((s32) state->pads[0]->trg, frameDt);
+                UpdateActiveWidgetRecords(state->pads[0]->trg, frameDt);
             }
         } else {
             UpdateWorldHubPauseMenu(state, state->pads[0], frameDt);
         }
 
-        UpdateActivePadTriggerPopupRecords(frameDt, (s32) state->pads[0]->trg);
+        UpdateActivePadTriggerPopupRecords(frameDt, state->pads[0]->trg);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, frameDt);
@@ -655,7 +655,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
 
         if (state->phase != 9 && state->phase != 8 && state->phase != 10) {
             if (state->phase == 7) {
-                DrawWorldHubScene(state, scene, (f32) elapsedFrames * frameDt);
+                DrawWorldHubScene(state, scene, elapsedFrames * frameDt);
             } else {
                 f32 plane[4];
 
@@ -2032,7 +2032,7 @@ static inline SceneView *ActivateSceneViewSlot1(Scene *scene) {
  * for every world that has one (or is in the save slot's own world mask).
  *
  * NonMatching: register numbering only (the scene view and the planet
- * loop's counters), plus the (f32) cast's int-to-float bias constant,
+ * loop's counters), plus the cast's int-to-float bias constant,
  * which retail takes from the TU's pool (@912).
  */
 void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
@@ -2086,7 +2086,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
 
     for (i = 0; i < WORLD_HUB_WORLD_COUNT; i++) {
         if ((slot = g_actorTable[WORLD_HUB_PLANET_SLOT + i]) != NULL) {
-            SinCosPoly(&sinAngle, &cosAngle, (PI_F * (f32) (i * 72)) / 1.8e+02f);
+            SinCosPoly(&sinAngle, &cosAngle, (PI_F * (i * 72)) / 1.8e+02f);
             slot->pos.x = 15.0f * sinAngle;
             slot->pos.z = 15.0f * cosAngle;
             slot->pos.y = 0.0f;
@@ -2275,7 +2275,7 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         }
         SetPadTriggerPopupPos(state->activePopupWidget, 0xE0, 0xC4, 1);
         SetPadTriggerPopupSlidePos(state->activePopupWidget, 0xE0, 0xC4, 1);
-        state->activePopupWidget->flags = (u16) (state->activePopupWidget->flags & ~0x4005);
+        state->activePopupWidget->flags = (state->activePopupWidget->flags & ~0x4005);
         InitPadTriggerPopupRecord(state->activePopupWidget, PopupItemListCallback, 0x10, 0);
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
         state->activePopupWidget->flags |= 5;
@@ -2292,7 +2292,7 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
                 }
                 SetPadTriggerPopupPos(state->activePopupWidget, 0xE0, 0xC4, 1);
                 SetPadTriggerPopupSlidePos(state->activePopupWidget, 0xE0, 0xC4, 1);
-                state->activePopupWidget->flags = (u16) (state->activePopupWidget->flags & ~0x4005);
+                state->activePopupWidget->flags = (state->activePopupWidget->flags & ~0x4005);
                 InitPadTriggerPopupRecord(state->activePopupWidget, PopupItemListCallback, 0x10, 0);
                 state->activePopupWidget->flags |= 5;
                 state->pauseMenuStep++;
@@ -2378,5 +2378,5 @@ static f32 PoolHubFirst(s32 n) {
     if (n == 1) {
         return 1.0f;
     }
-    return (f32) n;
+    return n;
 }

@@ -49,7 +49,7 @@
 
 /* Sets the alpha of a colour, writing the whole packed colour back. */
 static inline void SetGlowAlpha(GXColor *color, s32 alpha) {
-    *(u32 *) color = ((u8) color->r << 24) | ((u8) color->g << 16) | ((u8) color->b << 8) | (u8) alpha;
+    *(u32 *) color = (color->r << 24) | ((u8) color->g << 16) | (color->b << 8) | (u8) alpha;
 }
 
 /* Starts event `index` of the actor's script, if it has one. */
@@ -384,7 +384,7 @@ void TickUfo(Scene *scene, Actor *actor) {
                 {
                     Mtx44 rot;
 
-                    RotYToMtx44(rot, 3.1415927f * (f32) extra->launchYaw / 180.0f);
+                    RotYToMtx44(rot, 3.1415927f * extra->launchYaw / 180.0f);
                     RotatePoint(&walkerMtx->anchor, &g_unitAxes[2], rot);
                 }
                 ResetWalkerForLaunch(held, 0, extra->launchSpeed, -0.7853982f);
@@ -563,7 +563,7 @@ void TickUfoBeam(Scene *scene, Actor *actor) {
     actor->scale.y = 1.0f;
     actor->scale.z = 1.5f;
     extra->unk25 = 0;
-    switch ((s32) extra->state) {
+    switch (extra->state) {
     case 0:
         extra->timer += scene->frameDt;
         if (extra->timer > 0.5f) {
@@ -575,8 +575,8 @@ void TickUfoBeam(Scene *scene, Actor *actor) {
         } else {
             f32 fraction = extra->timer / 0.5f;
 
-            SetGlowAlpha(&extra->colorA, (s32) ((f32) extra->maxAlpha * fraction));
-            SetGlowAlpha(&extra->colorB, (s32) ((f32) extra->maxAlpha * fraction));
+            SetGlowAlpha(&extra->colorA, (extra->maxAlpha * fraction));
+            SetGlowAlpha(&extra->colorB, (extra->maxAlpha * fraction));
             actor->scale.y = fraction;
         }
         break;
@@ -593,8 +593,8 @@ void TickUfoBeam(Scene *scene, Actor *actor) {
         } else {
             f32 fraction = 1.0f - extra->timer / 0.5f;
 
-            SetGlowAlpha(&extra->colorA, (s32) ((f32) extra->maxAlpha * fraction));
-            SetGlowAlpha(&extra->colorB, (s32) ((f32) extra->maxAlpha * fraction));
+            SetGlowAlpha(&extra->colorA, (extra->maxAlpha * fraction));
+            SetGlowAlpha(&extra->colorB, (extra->maxAlpha * fraction));
         }
         break;
     case 3:

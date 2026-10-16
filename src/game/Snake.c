@@ -372,7 +372,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                     }
                 }
                 st->state = 0xCU;
-            } else if (!(g_levelData->flags & 0x820) && ((u8) st->field03 != 0)) {
+            } else if (!(g_levelData->flags & 0x820) && (st->field03 != 0)) {
                 st->state = 1U;
             }
             break;
@@ -386,13 +386,13 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 st->state = 0U;
             } else {
                 RenderSlotExtraData *anim = actor->extraData;
-                if ((u8) anim->pose == 6) {
+                if (anim->pose == 6) {
                     anim->pose = 8U;
                     st->state = 0x11U;
                     st->field05 = 1U;
-                    rec->pos.x = (f32) st->home.x;
-                    rec->pos.y = (f32) st->home.y;
-                    rec->pos.z = (f32) st->home.z;
+                    rec->pos.x = st->home.x;
+                    rec->pos.y = st->home.y;
+                    rec->pos.z = st->home.z;
                     FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &rec->pos.y);
                     StartKeroFiberAt(g_scene->vm, st->eventIndex, arg1, (void *) 1);
                 }
@@ -425,10 +425,10 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
 
             rec = st->target;
 
-            rec->pos.x = (f32) ((rec->rot[2].x * dt) + rec->pos.x);
+            rec->pos.x = ((rec->rot[2].x * dt) + rec->pos.x);
             {
                 f32 vz = rec->rot[2].z;
-                rec->pos.z = (f32) ((vz * dt) + rec->pos.z);
+                rec->pos.z = ((vz * dt) + rec->pos.z);
                 {
                     f32 adjusted;
                     if (FindNearestNodeAndStoreResult(g_scene->octree, &rec->pos, &adjusted) != 0) {
@@ -475,7 +475,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 actor->rot[1].x = (f32) 0.0f;
                 actor->rot[1].y = (f32) 1.0f;
                 actor->rot[1].z = (f32) 0.0f;
-                actor->rot[2].x = (f32) -dz;
+                actor->rot[2].x = -dz;
                 actor->rot[2].y = (f32) 0.0f;
                 actor->rot[2].z = dx;
                 SwitchAnimChannel(actor, 0x10);
@@ -516,18 +516,18 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
             actor->pos = pos;
             obj = rec->extraData;
-            if ((u8) st->field02 == 0) {
+            if (st->field02 == 0) {
                 s32 tblIdx = obj->animTime;
                 u8 slot = st->counter;
                 s32 wordIdx = slot * 2;
-                SetConfigStateWord(g_configStateIndex, wordIdx + ((u32) tblIdx >= 750U));
+                SetConfigStateWord(g_configStateIndex, wordIdx + (tblIdx >= 750U));
             }
             if (obj->flags & RENDER_SLOT_ANIM_DONE) {
-                if ((u8) st->field02 == 0) {
-                    st->field02 = (u8) CompareConfigStateWords(g_configStateIndex);
+                if (st->field02 == 0) {
+                    st->field02 = CompareConfigStateWords(g_configStateIndex);
                 }
-                st->counter = (u8) (st->counter + 1);
-                if (((u8) st->field02 != 0) || ((u8) st->counter >= 5U)) {
+                st->counter = (st->counter + 1);
+                if ((st->field02 != 0) || (st->counter >= 5U)) {
                     if (st->sfxEmitter != NULL) {
                         ReleasePoolNode(g_scene->actorPool, st->sfxEmitter);
                         st->sfxEmitter = NULL;
@@ -620,8 +620,8 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
                 HideTargetAtHome(rec, st);
             } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
-                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
-                st->timer = (f32) ((20.0f * MTRandomFloat()) + 15.0f);
+                rec->flags = (rec->flags | ACTOR_FLAG_HIDDEN);
+                st->timer = ((20.0f * MTRandomFloat()) + 15.0f);
                 st->state = 0xCU;
             }
             break;
@@ -677,8 +677,8 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
                 HideTargetAtHome(rec, st);
             } else if (obj->flags & RENDER_SLOT_ANIM_DONE) {
-                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
-                st->timer = (f32) ((20.0f * MTRandomFloat()) + 15.0f);
+                rec->flags = (rec->flags | ACTOR_FLAG_HIDDEN);
+                st->timer = ((20.0f * MTRandomFloat()) + 15.0f);
                 st->state = 0xCU;
             }
             break;
@@ -688,7 +688,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
 
     AdvanceAnimTimerAndEvaluate(st->target, arg0->frameDt);
     st->field03 = 0U;
-    if ((u8) st->field05 != 0) {
+    if (st->field05 != 0) {
         ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 8;
     }
     return 0;

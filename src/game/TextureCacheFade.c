@@ -19,7 +19,7 @@
  * g_renderState.texBindingCache as WorldHubStateInit) and, if the slot exists
  * and has items, stores `alpha` into its `transparency`, writes `r`/`g` into
  * the first item's wrapS/wrapT bytes, converts `alpha` to a byte via the same
- * `(s8)(255.0f*(1.0f-alpha))` shape as FlushTextureCacheEntry, and
+ * `(255.0f*(1.0f-alpha))` shape as FlushTextureCacheEntry, and
  * stores that byte as the alpha of defaultChanColor and color0C plus sets
  * unk04 to -1. Always returns 1.
  *
@@ -43,7 +43,7 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
         slot->items->wrapS = r;
         slot->items->wrapT = g;
         delta = 1.0f - slot->transparency;
-        byteVal = (s8) (255.0f * delta);
+        byteVal = (255.0f * delta);
         slot->defaultChanColor.rgba.a = byteVal;
         slot->color0C.rgba.a = byteVal;
         slot->unk04 = -1;
@@ -69,7 +69,7 @@ s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused,
  * kind). If the slot (a DrawItemList) exists
  * and has items: resets `transparency` to 0.0f, clears the first item's
  * wrapS/wrapT, computes an alpha byte via
- * `(s8)(255.0f * (1.0f - transparency))` and stores it as the alpha of
+ * `(255.0f * (1.0f - transparency))` and stores it as the alpha of
  * both defaultChanColor and color0C, and sets unk04 = -1 (an "active"
  * sentinel, matching the fade-lerp shape seen in
  * game/SpawnGlowRingNode.c's own countdown - looks like this starts a
@@ -108,7 +108,7 @@ void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
         slot->transparency = 0.0f;
         slot->items->wrapS = 0;
         slot->items->wrapT = 0;
-        alpha = (s8) (255.0f * (1.0f - slot->transparency));
+        alpha = (255.0f * (1.0f - slot->transparency));
         slot->defaultChanColor.rgba.a = alpha;
         slot->color0C.rgba.a = alpha;
         slot->unk04 = -1;

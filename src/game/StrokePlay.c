@@ -499,7 +499,7 @@ void InitLevelStateStrokePlay(void) {
     }
 
     SetDvdReadMode(1);
-    LoadStateScene(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], TRUE, PickStrokePlayKinds);
+    LoadStateScene(scene, &g_stateAssetTable[g_levelTransitionParams.courseIndex], TRUE, PickStrokePlayKinds);
     InitCatalogDisplay(scene, &level->catalog, 0);
 
     level->startPos = g_resolvedCourseHandle.zones[level->startZone];
@@ -819,7 +819,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                     level->pads[activeSlot]->held = 0;
                     newState = g_strokePlayPhaseHandlers[level->subState](ctx, level->pads[activeSlot], 0.033333335f);
 
-                    /* The (s8) changes no value (the slot comes from an s8
+                    /* The changes no value (the slot comes from an s8
                      * field); it stops MWCC reusing the pads[activeSlot] offset
                      * from before the call, which retail recomputes. */
                     level->pads[(s8) activeSlot]->held = savedHeld;
@@ -830,7 +830,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
                 if (newState >= 0 && newState != level->subState) {
                     level->prevSubState = level->subState;
-                    level->subState = (u8) newState;
+                    level->subState = newState;
                     level->phaseStep = 0;
                     level->phaseTime = 0.0f;
                 }
@@ -1404,7 +1404,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         level->aimCharge = 0.0f;
         level->phaseTime = 0.0f;
         level->phaseStep += 1;
-        switch ((s32) g_strokePlayThrowKind) {
+        switch (g_strokePlayThrowKind) {
         case 9:
         case 2:
             g_strokePlayThrowKind = 0;
@@ -1643,7 +1643,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             if (view->status == 3) {
                 if (dy != 0) {
-                    view->arcProgress += 2.0f * ((f32) dy * dt) / 74.0f;
+                    view->arcProgress += 2.0f * (dy * dt) / 74.0f;
                     if (view->arcProgress > 1.0f) {
                         view->arcProgress = 1.0f;
                     }
@@ -1662,11 +1662,11 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
                 /* Pan the camera along its up and right axes by the stick delta. */
                 if (dy != 0) {
-                    ScaleAddVec(&vec, &view->camera.up, (2.0f * (10.0f * ((f32) dy * dt))) / 74.0f, &vec);
+                    ScaleAddVec(&vec, &view->camera.up, (2.0f * (10.0f * (dy * dt))) / 74.0f, &vec);
                     anyTilt = TRUE;
                 }
                 if (dx != 0) {
-                    ScaleAddVec(&vec, &view->camera.right, (2.0f * (10.0f * ((f32) dx * dt))) / 74.0f, &vec);
+                    ScaleAddVec(&vec, &view->camera.right, (2.0f * (10.0f * (dx * dt))) / 74.0f, &vec);
                     anyTilt = TRUE;
                 }
                 if (anyTilt) {
@@ -1730,7 +1730,7 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         level->shot.field10 = level->playerStates[level->activePlayer].preset.params[1];
         StartShotMeterCharge(&level->shot, &level->sweep);
         level->cpuPowerTarget = (0.05f * MTRandomFloat()) + 0.93f;
-        level->phaseStep = (u8) (level->phaseStep + 1);
+        level->phaseStep = (level->phaseStep + 1);
     }
 
     if (g_strokePlayThrowKind != 6) {
@@ -2105,7 +2105,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
     PlayerState *rec = &ctx_->playerStates[ctx_->activePlayer]; /* the +0x14 sub-record, as in AdvanceChampionTurn */
 
-    if ((pad != NULL && pad->trg != 0) || (ctx_->flags & 0x800) || (u8) (ctx_->phaseStep = (u8) (ctx_->phaseStep + 1)) > 0x5A) {
+    if ((pad != NULL && pad->trg != 0) || (ctx_->flags & 0x800) || (ctx_->phaseStep = (ctx_->phaseStep + 1)) > 0x5A) {
         s32 count = rec->thrownCount;
 
         if (count != 0) {
@@ -2125,7 +2125,7 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
         ctx_->activeItem = -1;
 
         {
-            if ((u8) (rec->strokeCount = rec->strokeCount + 1) >= 8 && rec->finished == 0) {
+            if ((rec->strokeCount = rec->strokeCount + 1) >= 8 && rec->finished == 0) {
                 LevelData *level = g_levelData;
 
                 level->finishOrder[level->finishedCount] = level->activePlayer;
@@ -2212,9 +2212,9 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
             stick.y = 0.0f;
             stick.z = 0.0f;
         } else {
-            stick.x = (f32) pad->prevStickX / 74.0f;
+            stick.x = pad->prevStickX / 74.0f;
             stick.y = pitchDelta;
-            stick.z = (f32) pad->prevStickY / 74.0f;
+            stick.z = pad->prevStickY / 74.0f;
         }
         break;
     case 1:
@@ -2235,15 +2235,15 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
             stick.y = 0.0f;
             stick.z = 0.0f;
         } else {
-            stick.x = (f32) pad->prevSubstickX / 74.0f;
+            stick.x = pad->prevSubstickX / 74.0f;
             stick.y = pitchDelta;
-            stick.z = (f32) pad->prevSubstickY / 74.0f;
+            stick.z = pad->prevSubstickY / 74.0f;
         }
         break;
     case 2:
-        stick.x = (f32) pad->prevStickX / 74.0f;
+        stick.x = pad->prevStickX / 74.0f;
         stick.y = pitchDelta;
-        stick.z = (f32) pad->prevStickY / 74.0f;
+        stick.z = pad->prevStickY / 74.0f;
         break;
     }
 
@@ -2618,7 +2618,7 @@ s32 UpdateStrokePlayDialogPhase(LevelData *level, PadSlot *pad, f32 dt) {
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
 
         (level->popup)->flags |= 5;
-        level->phaseStep = (u8) (level->phaseStep + 1);
+        level->phaseStep = (level->phaseStep + 1);
     }
 
     {

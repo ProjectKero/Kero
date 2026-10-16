@@ -291,7 +291,7 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
         state->pads[3] = UpdatePadSystem(3);
 
         pad0 = state->pads[0];
-        flags = (s32) pad0->trg;
+        flags = pad0->trg;
         held = pad0->held;
 
         stickX = pad0->prevStickX;

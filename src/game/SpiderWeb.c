@@ -255,7 +255,7 @@ s32 HitSpiderWeb(Actor *target, Actor *mover, Vec *moverPos) {
             SetMovementPose(mover, 8);
 
             targetExtra = target->extraData;
-            targetExtra->spoke = (u16) result;
+            targetExtra->spoke = result;
             targetExtra->mass = ((RenderSlotExtraData *) mover->extraData)->scale;
             targetExtra->depth = -0.5f;
             target->shapeIndex = g_ringTargetShapeIndex;

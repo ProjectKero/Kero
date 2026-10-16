@@ -7642,13 +7642,13 @@ void UpdateTextWindowScript(TextWindowState *window, Movie *movie) {
         return;
     }
 
-    if ((f32) window->elapsedTicks < (f32) entry->startTick) {
+    if (window->elapsedTicks < (f32) entry->startTick) {
         window->line2GlyphCount = 0;
         window->line1GlyphCount = 0;
         return;
     }
 
-    if ((f32) window->elapsedTicks < (f32) entry->endTick) {
+    if (window->elapsedTicks < (f32) entry->endTick) {
         if (window->line1GlyphCount == 0 && window->line2GlyphCount == 0) {
             g_activeFontAtlas = window->atlas;
 

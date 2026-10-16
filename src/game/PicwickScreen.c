@@ -378,35 +378,35 @@ void InitPicwickState(void) {
     }
 
     /* The tab cursor starts on the ITEMS tab, the options cursor at (94, 185). */
-    state->cursorX.current = state->cursorX.target = (f32) (g_picwickLayout.tabs[1].x + 0x1A);
-    state->cursorY.current = state->cursorY.target = (f32) (g_picwickLayout.tabs[1].y + 0x10);
+    state->cursorX.current = state->cursorX.target = (g_picwickLayout.tabs[1].x + 0x1A);
+    state->cursorY.current = state->cursorY.target = (g_picwickLayout.tabs[1].y + 0x10);
     state->optionCursorX.current = state->optionCursorX.target = 94.0f;
     state->optionCursorY.current = state->optionCursorY.target = 185.0f;
 
     /* Every item icon starts at its place, at full size. */
     for (i = 0; i < 18; i++) {
-        state->itemX[i].current = state->itemX[i].target = (f32) g_picwickLayout.items[i].x;
-        state->itemY[i].current = state->itemY[i].target = (f32) g_picwickLayout.items[i].y;
+        state->itemX[i].current = state->itemX[i].target = g_picwickLayout.items[i].x;
+        state->itemY[i].current = state->itemY[i].target = g_picwickLayout.items[i].y;
         state->itemScale[i].current = state->itemScale[i].target = 1.0f;
     }
 
     /* The five stock slots, placed without a size. */
     for (i = 0; i < 5; i++) {
-        state->stockX[i].current = state->stockX[i].target = (f32) g_picwickLayout.stock[i].x;
-        state->stockY[i].current = state->stockY[i].target = (f32) g_picwickLayout.stock[i].y;
+        state->stockX[i].current = state->stockX[i].target = g_picwickLayout.stock[i].x;
+        state->stockY[i].current = state->stockY[i].target = g_picwickLayout.stock[i].y;
     }
 
     /* The frogs, the same way as the items. */
     for (i = 0; i < 13; i++) {
-        state->frogX[i].current = state->frogX[i].target = (f32) g_picwickLayout.frogs[i].x;
-        state->frogY[i].current = state->frogY[i].target = (f32) g_picwickLayout.frogs[i].y;
+        state->frogX[i].current = state->frogX[i].target = g_picwickLayout.frogs[i].x;
+        state->frogY[i].current = state->frogY[i].target = g_picwickLayout.frogs[i].y;
         state->frogScale[i].current = state->frogScale[i].target = 1.0f;
     }
 
     /* The three party slots, placed without a size. */
     for (i = 0; i < 3; i++) {
-        state->partyX[i].current = state->partyX[i].target = (f32) g_picwickLayout.party[i].x;
-        state->partyY[i].current = state->partyY[i].target = (f32) g_picwickLayout.party[i].y;
+        state->partyX[i].current = state->partyX[i].target = g_picwickLayout.party[i].x;
+        state->partyY[i].current = state->partyY[i].target = g_picwickLayout.party[i].y;
     }
 
     FadeUpOverlay(&state->tabPanels[1], 1.0f);
@@ -464,7 +464,7 @@ void ExitPicwickState(void) {
 
     ResetScene(g_scene);
 
-    SetRumbleEnabled(&g_padRumbleChannels->enabled, ((u16) g_currentSaveSlot->flags >> 2U) & 1);
+    SetRumbleEnabled(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2U) & 1);
 
     Z_Free(g_picwickState);
 
@@ -548,7 +548,7 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
 
     {
         ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[5]);
-        color = (u8) (s32) (255.0f * state->tabPanels[2].level) | 0xFFFF0000 | 0xFF00;
+        color = (u8) (255.0f * state->tabPanels[2].level) | 0xFFFF0000 | 0xFF00;
         EnableBlendingB();
         BindTexture(shape->firstPrimitive.textureId);
         SetColoredTexturedQuadState(1);
@@ -603,7 +603,7 @@ void DrawPicwickOptionsTab(PicwickScreen *state) {
         int tick;
 
         for (tick = 0; tick < 0xF; tick++) {
-            DrawColoredQuad(&g_picwickFrameRects[0x49 + tick], 1, (u8) (s32) (255.0f * (state->tabPanels[2].level * state->optionTicks[tick].level)) | 0xFFFF0000 | 0xFF00);
+            DrawColoredQuad(&g_picwickFrameRects[0x49 + tick], 1, (u8) (255.0f * (state->tabPanels[2].level * state->optionTicks[tick].level)) | 0xFFFF0000 | 0xFF00);
         }
     }
 
@@ -642,7 +642,7 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
     {
         ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[5]);
 
-        backdropColor = (u8) (s32) (255.0f * state->tabPanels[0].level) | 0xFFFF0000 | 0xFF00;
+        backdropColor = (u8) (255.0f * state->tabPanels[0].level) | 0xFFFF0000 | 0xFF00;
 
         EnableBlendingB();
         BindTexture(shape->firstPrimitive.textureId);
@@ -663,10 +663,10 @@ void DrawPicwickFrogsTab(PicwickScreen *state) {
         u8 count = saveSlot->frogGrowth[i];
 
         if (count != 0) {
-            s32 cx = (s32) (28.0f + state->frogX[i].current);
-            s32 cy = (s32) (24.0f + state->frogY[i].current);
-            s32 hw = (s32) (28.0f * state->frogScale[i].current);
-            s32 hh = (s32) (24.0f * state->frogScale[i].current);
+            s32 cx = (28.0f + state->frogX[i].current);
+            s32 cy = (24.0f + state->frogY[i].current);
+            s32 hw = (28.0f * state->frogScale[i].current);
+            s32 hh = (24.0f * state->frogScale[i].current);
             s32 rectIdx = i + 3 + (count - 1) * 0xF;
 
             DrawColoredQuadAtCorners(&g_picwickFrameRects[rectIdx], 1, backdropColor,
@@ -716,7 +716,7 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
     {
         ShapeRecord *shape = GetRenderSlotIcon(g_actorTable[5]);
 
-        color = (u8) (s32) (255.0f * state_->tabPanels[1].level) | 0xFFFF0000 | 0xFF00;
+        color = (u8) (255.0f * state_->tabPanels[1].level) | 0xFFFF0000 | 0xFF00;
         EnableBlendingB();
         BindTexture(shape->firstPrimitive.textureId);
         SetColoredTexturedQuadState(1);
@@ -730,9 +730,9 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
         if (count != 0 && i != state_->itemCursor) {
             u32 tens = count / 10;
             u32 ones = count % 10;
-            s32 cx = (s32) (24.0f + state_->itemX[i].current);
-            s32 cy = (s32) (24.0f + state_->itemY[i].current);
-            s32 half = (s32) (24.0f * state_->itemScale[i].current);
+            s32 cx = (24.0f + state_->itemX[i].current);
+            s32 cy = (24.0f + state_->itemY[i].current);
+            s32 half = (24.0f * state_->itemScale[i].current);
 
             DrawColoredQuadAtCorners(&g_picwickTabRects[i + 0xB], 1, color, cx - half, cy - half, cx + half, cy + half);
             if (i < 0x11) {
@@ -754,9 +754,9 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
         if (count != 0) {
             u32 tens = count / 10;
             u32 ones = count % 10;
-            s32 cx = (s32) (24.0f + state_->itemX[i].current);
-            s32 cy = (s32) (24.0f + state_->itemY[i].current);
-            s32 half = (s32) (24.0f * state_->itemScale[i].current);
+            s32 cx = (24.0f + state_->itemX[i].current);
+            s32 cy = (24.0f + state_->itemY[i].current);
+            s32 half = (24.0f * state_->itemScale[i].current);
 
             DrawColoredQuadAtCorners(&g_picwickTabRects[i + 0xB], 1, color, cx - half, cy - half, cx + half, cy + half);
             if (i < 0x11) {
@@ -772,7 +772,7 @@ void DrawPicwickItemsTab(PicwickScreen *state_) {
         u8 marker = state[0x7E8 + i]; /* stockMarkers[i]; the typed form changes the addressing */
 
         if (marker != 0 && (state_->stockX[i].current != state_->stockX[i].target || state_->stockY[i].current != state_->stockY[i].target)) {
-            DrawColoredQuadOffset(&g_picwickTabRects[marker + 0xA], 1, color, (s32) state_->stockX[i].current, (s32) state_->stockY[i].current);
+            DrawColoredQuadOffset(&g_picwickTabRects[marker + 0xA], 1, color, state_->stockX[i].current, state_->stockY[i].current);
         }
     }
 
@@ -886,7 +886,7 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
         if (count != 0) {
 
             DrawQuadOffsetXY(&g_picwickTabRects[count + 0xA], 1,
-                (s32) state->stockX[i].current, (s32) state->stockY[i].current);
+                state->stockX[i].current, state->stockY[i].current);
         }
     }
 
@@ -900,7 +900,7 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
         if (count != 0) {
 
             DrawQuadOffsetXY(&g_picwickFrameRects[count + 0x20], 1,
-                (s32) state->partyX[i].current, (s32) state->partyY[i].current);
+                state->partyX[i].current, state->partyY[i].current);
         }
     }
 
@@ -909,16 +909,16 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
     BindTexture(shape->firstPrimitive.textureId);
     SetColoredTexturedQuadState(1);
     for (i = 0; i < 3; i++) {
-        u32 color = ((u8) (s32) (255.0f * state->tabIcons[i].level)) | 0xFFFF0000 | 0xFF00;
+        u32 color = ((u8) (255.0f * state->tabIcons[i].level)) | 0xFFFF0000 | 0xFF00;
 
         DrawColoredQuadOffset(&g_picwickTabRects[41], 1, color, 0x17 + i * 0xC4, 0x18);
     }
 
     if (state->cursorFade.alpha != 0) {
-        u32 color = ((u8) (s32) (255.0f * state->cursorFade.level)) | 0xFFFF0000 | 0xFF00;
+        u32 color = ((u8) (255.0f * state->cursorFade.level)) | 0xFFFF0000 | 0xFF00;
 
         DrawColoredQuadOffset(&g_picwickTabRects[10], 1, color,
-            (s32) state->cursorX.current, (s32) state->cursorY.current);
+            state->cursorX.current, state->cursorY.current);
     }
 
     if (state->selectionWindow != 0) {
@@ -930,10 +930,10 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
     BindTexture(shape->firstPrimitive.textureId);
     SetColoredTexturedQuadState(1);
     if (state->cursorFade.alpha < 0xFF) {
-        u32 color = ((u8) (s32) (255.0f * (1.0f - state->cursorFade.level))) | 0xFFFF0000 | 0xFF00;
+        u32 color = ((u8) (255.0f * (1.0f - state->cursorFade.level))) | 0xFFFF0000 | 0xFF00;
 
         DrawColoredQuadOffset(&g_picwickTabRects[44], 1, color,
-            (s32) state->optionCursorX.current, (s32) state->optionCursorY.current);
+            state->optionCursorX.current, state->optionCursorY.current);
     }
 
     if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
@@ -1033,7 +1033,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         break;
 
     case 1: /* tab bar: LEFT/RIGHT highlight a tab, A commits it, DOWN enters it */
-        state->selectionWindow = (u8) ((held >> 0xA) & 1);
+        state->selectionWindow = ((held >> 0xA) & 1);
         if (state->selectionWindow == 0) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
@@ -1059,11 +1059,11 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     f32 rate = 0.4f;
                     f32 resetX = 1.2f;
                     f32 resetY = 0.3f;
-                    state->partyCursor = (u8) (state->partyCount - 1);
+                    state->partyCursor = (state->partyCount - 1);
                     state->mode = 4;
-                    state->cursorX.target = (f32) (g_picwickLayout.party[state->partyCursor].x + 0x1A);
+                    state->cursorX.target = (g_picwickLayout.party[state->partyCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (g_picwickLayout.party[state->partyCursor].y + 0x10);
+                    state->cursorY.target = (g_picwickLayout.party[state->partyCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     state->frogScale[state->frogCursor].target = resetX;
                     state->frogScale[state->frogCursor].rate = resetY;
@@ -1072,18 +1072,18 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 case 1: /* ITEMS */
                     if (state->stockCount != 0) {
                         f32 rate = 0.4f;
-                        state->stockCursor = (u8) (state->stockCount - 1);
+                        state->stockCursor = (state->stockCount - 1);
                         state->mode = 2;
-                        state->cursorX.target = (f32) (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
+                        state->cursorX.target = (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
                         state->cursorX.rate = rate;
-                        state->cursorY.target = (f32) (g_picwickLayout.stock[state->stockCursor].y + 0x10);
+                        state->cursorY.target = (g_picwickLayout.stock[state->stockCursor].y + 0x10);
                         state->cursorY.rate = rate;
                     } else {
                         f32 rate = 0.4f;
                         state->mode = 3;
-                        state->cursorX.target = (f32) (g_picwickLayout.items[state->itemCursor].x + 0x1A);
+                        state->cursorX.target = (g_picwickLayout.items[state->itemCursor].x + 0x1A);
                         state->cursorX.rate = rate;
-                        state->cursorY.target = (f32) (g_picwickLayout.items[state->itemCursor].y + 0x10);
+                        state->cursorY.target = (g_picwickLayout.items[state->itemCursor].y + 0x10);
                         state->cursorY.rate = rate;
                         state->itemScale[state->itemCursor].target = 1.2f;
                         state->itemScale[state->itemCursor].rate = 0.3f;
@@ -1100,9 +1100,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 if (state->tabCursor != 0) {
                     f32 rate = 0.4f;
                     state->tabCursor--;
-                    state->cursorX.target = (f32) (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
+                    state->cursorX.target = (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
+                    state->cursorY.target = (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x177);
                 } else {
@@ -1113,9 +1113,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 if (state->tabCursor < 2) {
                     f32 rate = 0.4f;
                     state->tabCursor++;
-                    state->cursorX.target = (f32) (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
+                    state->cursorX.target = (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
+                    state->cursorY.target = (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x177);
                     return;
@@ -1127,7 +1127,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         break;
 
     case 2: /* ITEMS: the stock */
-        state->selectionWindow = (u8) ((held >> 0xA) & 1);
+        state->selectionWindow = ((held >> 0xA) & 1);
         if (state->selectionWindow == 0) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
@@ -1145,9 +1145,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 f32 rate = 0.4f;
                 state->mode = 1;
                 state->tabCursor = 1;
-                state->cursorX.target = (f32) (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
+                state->cursorX.target = (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
                 state->cursorX.rate = rate;
-                state->cursorY.target = (f32) (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
+                state->cursorY.target = (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
                 state->cursorY.rate = rate;
                 PlayUISound(0x184);
                 return;
@@ -1155,9 +1155,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_DOWN) {
                 f32 rate = 0.4f;
                 state->mode = 3;
-                state->cursorX.target = (f32) (g_picwickLayout.items[state->itemCursor].x + 0x1A);
+                state->cursorX.target = (g_picwickLayout.items[state->itemCursor].x + 0x1A);
                 state->cursorX.rate = rate;
-                state->cursorY.target = (f32) (g_picwickLayout.items[state->itemCursor].y + 0x10);
+                state->cursorY.target = (g_picwickLayout.items[state->itemCursor].y + 0x10);
                 state->cursorY.rate = rate;
                 state->itemScale[state->itemCursor].target = 1.2f;
                 state->itemScale[state->itemCursor].rate = 0.3f;
@@ -1180,31 +1180,31 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     f32 rate = 0.4f;
 
                     saveSlot->stockedItems[cursor] = saveSlot->stockedItems[cursor + 1];
-                    state->stockX[cursor].current = state->stockX[cursor].target = (f32) g_picwickLayout.stock[cursor + 1].x;
-                    state->stockY[cursor].current = state->stockY[cursor].target = (f32) g_picwickLayout.stock[cursor + 1].y;
-                    state->stockX[cursor].target = (f32) g_picwickLayout.stock[cursor].x;
+                    state->stockX[cursor].current = state->stockX[cursor].target = g_picwickLayout.stock[cursor + 1].x;
+                    state->stockY[cursor].current = state->stockY[cursor].target = g_picwickLayout.stock[cursor + 1].y;
+                    state->stockX[cursor].target = g_picwickLayout.stock[cursor].x;
                     state->stockX[cursor].rate = rate;
-                    state->stockY[cursor].target = (f32) g_picwickLayout.stock[cursor].y;
+                    state->stockY[cursor].target = g_picwickLayout.stock[cursor].y;
                     state->stockY[cursor].rate = rate;
                 }
 
                 if (saveSlot->itemCounts[pickedIdx] != 0) {
                     f32 rate = 0.4f;
-                    state->stockMarkers[cursor] = (s8) (pickedIdx + 1);
-                    state->stockX[cursor].current = state->stockX[cursor].target = (f32) g_picwickLayout.stock[cursor].x;
-                    state->stockY[cursor].current = state->stockY[cursor].target = (f32) g_picwickLayout.stock[cursor].y;
-                    state->stockX[cursor].target = (f32) g_picwickLayout.items[pickedIdx].x;
+                    state->stockMarkers[cursor] = (pickedIdx + 1);
+                    state->stockX[cursor].current = state->stockX[cursor].target = g_picwickLayout.stock[cursor].x;
+                    state->stockY[cursor].current = state->stockY[cursor].target = g_picwickLayout.stock[cursor].y;
+                    state->stockX[cursor].target = g_picwickLayout.items[pickedIdx].x;
                     state->stockX[cursor].rate = rate;
-                    state->stockY[cursor].target = (f32) g_picwickLayout.items[pickedIdx].y;
+                    state->stockY[cursor].target = g_picwickLayout.items[pickedIdx].y;
                     state->stockY[cursor].rate = rate;
                 } else {
                     f32 rate = 0.4f;
                     state->stockMarkers[cursor] = 0;
-                    state->itemX[pickedIdx].current = state->itemX[pickedIdx].target = (f32) g_picwickLayout.stock[cursor].x;
-                    state->itemY[pickedIdx].current = state->itemY[pickedIdx].target = (f32) g_picwickLayout.stock[cursor].y;
-                    state->itemX[pickedIdx].target = (f32) g_picwickLayout.items[pickedIdx].x;
+                    state->itemX[pickedIdx].current = state->itemX[pickedIdx].target = g_picwickLayout.stock[cursor].x;
+                    state->itemY[pickedIdx].current = state->itemY[pickedIdx].target = g_picwickLayout.stock[cursor].y;
+                    state->itemX[pickedIdx].target = g_picwickLayout.items[pickedIdx].x;
                     state->itemX[pickedIdx].rate = rate;
-                    state->itemY[pickedIdx].target = (f32) g_picwickLayout.items[pickedIdx].y;
+                    state->itemY[pickedIdx].target = g_picwickLayout.items[pickedIdx].y;
                     state->itemY[pickedIdx].rate = rate;
                 }
 
@@ -1217,9 +1217,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 if (state->stockCount == 0) {
                     f32 rate = 0.4f;
                     state->mode = 3;
-                    state->cursorX.target = (f32) (g_picwickLayout.items[state->itemCursor].x + 0x1A);
+                    state->cursorX.target = (g_picwickLayout.items[state->itemCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (g_picwickLayout.items[state->itemCursor].y + 0x10);
+                    state->cursorY.target = (g_picwickLayout.items[state->itemCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     state->itemScale[state->itemCursor].target = 1.2f;
                     state->itemScale[state->itemCursor].rate = 0.3f;
@@ -1227,9 +1227,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 } else if (state->stockCursor >= state->stockCount) {
                     f32 rate = 0.4f;
                     state->stockCursor--;
-                    state->cursorX.target = (f32) (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
+                    state->cursorX.target = (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (g_picwickLayout.stock[state->stockCursor].y + 0x10);
+                    state->cursorY.target = (g_picwickLayout.stock[state->stockCursor].y + 0x10);
                     state->cursorY.rate = rate;
                 }
                 PlayUISound(0x178);
@@ -1239,9 +1239,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 if (state->stockCursor != 0) {
                     f32 rate = 0.4f;
                     state->stockCursor--;
-                    state->cursorX.target = (f32) (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
+                    state->cursorX.target = (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (g_picwickLayout.stock[state->stockCursor].y + 0x10);
+                    state->cursorY.target = (g_picwickLayout.stock[state->stockCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1249,12 +1249,12 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 }
             }
             if (inputBits & PAD_BUTTON_RIGHT) {
-                if ((s32) state->stockCursor < (s32) (state->stockCount - 1)) {
+                if (state->stockCursor < (state->stockCount - 1)) {
                     f32 rate = 0.4f;
                     state->stockCursor++;
-                    state->cursorX.target = (f32) (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
+                    state->cursorX.target = (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (g_picwickLayout.stock[state->stockCursor].y + 0x10);
+                    state->cursorY.target = (g_picwickLayout.stock[state->stockCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                     return;
@@ -1266,7 +1266,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         break;
 
     case 3: /* ITEMS: the item grid */
-        state->selectionWindow = (u8) ((held >> 0xA) & 1);
+        state->selectionWindow = ((held >> 0xA) & 1);
         if (state->selectionWindow == 0) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
@@ -1293,18 +1293,18 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 {
                     f32 rate = 0.4f;
                     if (state->stockCount != 0) {
-                        state->stockCursor = (u8) (state->stockCount - 1);
+                        state->stockCursor = (state->stockCount - 1);
                         state->mode = 2;
-                        state->cursorX.target = (f32) (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
+                        state->cursorX.target = (g_picwickLayout.stock[state->stockCursor].x + 0x1A);
                         state->cursorX.rate = rate;
-                        state->cursorY.target = (f32) (g_picwickLayout.stock[state->stockCursor].y + 0x10);
+                        state->cursorY.target = (g_picwickLayout.stock[state->stockCursor].y + 0x10);
                         state->cursorY.rate = rate;
                     } else {
                         state->mode = 1;
                         state->tabCursor = 1;
-                        state->cursorX.target = (f32) (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
+                        state->cursorX.target = (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
                         state->cursorX.rate = rate;
-                        state->cursorY.target = (f32) (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
+                        state->cursorY.target = (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
                         state->cursorY.rate = rate;
                     }
                 }
@@ -1322,11 +1322,11 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     f32 rate = 0.4f;
                     saveSlot->stockedItems[state->stockCount] = state->itemCursor + 1;
                     saveSlot->itemCounts[state->itemCursor]--;
-                    state->stockX[state->stockCount].current = state->stockX[state->stockCount].target = (f32) g_picwickLayout.items[state->itemCursor].x;
-                    state->stockY[state->stockCount].current = state->stockY[state->stockCount].target = (f32) g_picwickLayout.items[state->itemCursor].y;
-                    state->stockX[state->stockCount].target = (f32) g_picwickLayout.stock[state->stockCount].x;
+                    state->stockX[state->stockCount].current = state->stockX[state->stockCount].target = g_picwickLayout.items[state->itemCursor].x;
+                    state->stockY[state->stockCount].current = state->stockY[state->stockCount].target = g_picwickLayout.items[state->itemCursor].y;
+                    state->stockX[state->stockCount].target = g_picwickLayout.stock[state->stockCount].x;
                     state->stockX[state->stockCount].rate = rate;
-                    state->stockY[state->stockCount].target = (f32) g_picwickLayout.stock[state->stockCount].y;
+                    state->stockY[state->stockCount].target = g_picwickLayout.stock[state->stockCount].y;
                     state->stockY[state->stockCount].rate = rate;
                     state->stockCount++;
                     PlayUISound(0x178);
@@ -1345,9 +1345,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->itemCursor = (state->itemCursor < 0x11) ? state->itemCursor - 5 : 0xE;
                     state->itemScale[state->itemCursor].target = 1.2f;
                     state->itemScale[state->itemCursor].rate = 0.3f;
-                    state->cursorX.target = (f32) (g_picwickLayout.items[state->itemCursor].x + 0x1A);
+                    state->cursorX.target = (g_picwickLayout.items[state->itemCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (g_picwickLayout.items[state->itemCursor].y + 0x10);
+                    state->cursorY.target = (g_picwickLayout.items[state->itemCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1368,9 +1368,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     }
                     state->itemScale[state->itemCursor].target = 1.2f;
                     state->itemScale[state->itemCursor].rate = 0.3f;
-                    state->cursorX.target = (f32) (g_picwickLayout.items[state->itemCursor].x + 0x1A);
+                    state->cursorX.target = (g_picwickLayout.items[state->itemCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (g_picwickLayout.items[state->itemCursor].y + 0x10);
+                    state->cursorY.target = (g_picwickLayout.items[state->itemCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1385,9 +1385,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->itemCursor--;
                     state->itemScale[state->itemCursor].target = 1.2f;
                     state->itemScale[state->itemCursor].rate = 0.3f;
-                    state->cursorX.target = (f32) (g_picwickLayout.items[state->itemCursor].x + 0x1A);
+                    state->cursorX.target = (g_picwickLayout.items[state->itemCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (g_picwickLayout.items[state->itemCursor].y + 0x10);
+                    state->cursorY.target = (g_picwickLayout.items[state->itemCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1402,9 +1402,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->itemCursor++;
                     state->itemScale[state->itemCursor].target = 1.2f;
                     state->itemScale[state->itemCursor].rate = 0.3f;
-                    state->cursorX.target = (f32) (g_picwickLayout.items[state->itemCursor].x + 0x1A);
+                    state->cursorX.target = (g_picwickLayout.items[state->itemCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (g_picwickLayout.items[state->itemCursor].y + 0x10);
+                    state->cursorY.target = (g_picwickLayout.items[state->itemCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                     return;
@@ -1416,7 +1416,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         break;
 
     case 4: /* FROGS: the party */
-        state->selectionWindow = (u8) ((held >> 0xA) & 1);
+        state->selectionWindow = ((held >> 0xA) & 1);
         if (state->selectionWindow == 0) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
@@ -1444,31 +1444,31 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         f32 rate = 0.4f;
 
                         saveSlot->partyFrogs[i] = saveSlot->partyFrogs[i + 1];
-                        state->partyX[i].current = state->partyX[i].target = (f32) g_picwickLayout.party[i + 1].x;
-                        state->partyY[i].current = state->partyY[i].target = (f32) g_picwickLayout.party[i + 1].y;
-                        state->partyX[i].target = (f32) g_picwickLayout.party[i].x;
+                        state->partyX[i].current = state->partyX[i].target = g_picwickLayout.party[i + 1].x;
+                        state->partyY[i].current = state->partyY[i].target = g_picwickLayout.party[i + 1].y;
+                        state->partyX[i].target = g_picwickLayout.party[i].x;
                         state->partyX[i].rate = rate;
-                        state->partyY[i].target = (f32) g_picwickLayout.party[i].y;
+                        state->partyY[i].target = g_picwickLayout.party[i].y;
                         state->partyY[i].rate = rate;
                     }
 
                     {
                         f32 rate = 0.4f;
 
-                        state->frogX[last].current = state->frogX[last].target = (f32) g_picwickLayout.party[state->partyCursor].x;
-                        state->frogY[last].current = state->frogY[last].target = (f32) g_picwickLayout.party[state->partyCursor].y;
-                        state->frogX[last].target = (f32) g_picwickLayout.frogs[last].x;
+                        state->frogX[last].current = state->frogX[last].target = g_picwickLayout.party[state->partyCursor].x;
+                        state->frogY[last].current = state->frogY[last].target = g_picwickLayout.party[state->partyCursor].y;
+                        state->frogX[last].target = g_picwickLayout.frogs[last].x;
                         state->frogX[last].rate = rate;
-                        state->frogY[last].target = (f32) g_picwickLayout.frogs[last].y;
+                        state->frogY[last].target = g_picwickLayout.frogs[last].y;
                         state->frogY[last].rate = rate;
                         saveSlot->partyFrogs[i] = 0;
                         PlayUISound(0x178);
 
                         if (state->partyCursor >= state->partyCount) {
                             state->partyCursor--;
-                            state->cursorX.target = (f32) (g_picwickLayout.party[state->partyCursor].x + 0x1A);
+                            state->cursorX.target = (g_picwickLayout.party[state->partyCursor].x + 0x1A);
                             state->cursorX.rate = rate;
-                            state->cursorY.target = (f32) (g_picwickLayout.party[state->partyCursor].y + 0x10);
+                            state->cursorY.target = (g_picwickLayout.party[state->partyCursor].y + 0x10);
                             state->cursorY.rate = rate;
                             PlayUISound(0x184);
                         }
@@ -1485,9 +1485,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 f32 rate = 0.4f;
                 state->mode = 1;
                 state->tabCursor = 0;
-                state->cursorX.target = (f32) (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
+                state->cursorX.target = (g_picwickLayout.tabs[state->tabCursor].x + 0x1A);
                 state->cursorX.rate = rate;
-                state->cursorY.target = (f32) (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
+                state->cursorY.target = (g_picwickLayout.tabs[state->tabCursor].y + 0x10);
                 state->cursorY.rate = rate;
                 PlayUISound(0x184);
                 return;
@@ -1495,9 +1495,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
             if (inputBits & PAD_BUTTON_DOWN) {
                 f32 rate = 0.4f;
                 state->mode = 5;
-                state->cursorX.target = (f32) (g_picwickLayout.items[state->frogCursor].x + 0x1A);
+                state->cursorX.target = (g_picwickLayout.items[state->frogCursor].x + 0x1A);
                 state->cursorX.rate = rate;
-                state->cursorY.target = (f32) (g_picwickLayout.items[state->frogCursor].y + 0x10);
+                state->cursorY.target = (g_picwickLayout.items[state->frogCursor].y + 0x10);
                 state->cursorY.rate = rate;
                 state->frogScale[state->frogCursor].target = 1.2f;
                 state->frogScale[state->frogCursor].rate = 0.3f;
@@ -1508,9 +1508,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 if (state->partyCursor != 0) {
                     f32 rate = 0.4f;
                     state->partyCursor--;
-                    state->cursorX.target = (f32) (g_picwickLayout.party[state->partyCursor].x + 0x1A);
+                    state->cursorX.target = (g_picwickLayout.party[state->partyCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (g_picwickLayout.party[state->partyCursor].y + 0x10);
+                    state->cursorY.target = (g_picwickLayout.party[state->partyCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1518,12 +1518,12 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 }
             }
             if (inputBits & PAD_BUTTON_RIGHT) {
-                if ((s32) state->partyCursor < (s32) (state->partyCount - 1)) {
+                if (state->partyCursor < (state->partyCount - 1)) {
                     f32 rate = 0.4f;
                     state->partyCursor++;
-                    state->cursorX.target = (f32) (g_picwickLayout.party[state->partyCursor].x + 0x1A);
+                    state->cursorX.target = (g_picwickLayout.party[state->partyCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (g_picwickLayout.party[state->partyCursor].y + 0x10);
+                    state->cursorY.target = (g_picwickLayout.party[state->partyCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                     return;
@@ -1535,7 +1535,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         break;
 
     case 5: /* FROGS: the frog grid */
-        state->selectionWindow = (u8) ((held >> 0xA) & 1);
+        state->selectionWindow = ((held >> 0xA) & 1);
         if (state->selectionWindow == 0) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
@@ -1560,11 +1560,11 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                 }
                 {
                     f32 rate = 0.4f;
-                    state->partyCursor = (u8) (state->partyCount - 1);
+                    state->partyCursor = (state->partyCount - 1);
                     state->mode = 4;
-                    state->cursorX.target = (f32) (g_picwickLayout.party[state->partyCursor].x + 0x1A);
+                    state->cursorX.target = (g_picwickLayout.party[state->partyCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (g_picwickLayout.party[state->partyCursor].y + 0x10);
+                    state->cursorY.target = (g_picwickLayout.party[state->partyCursor].y + 0x10);
                     state->cursorY.rate = rate;
                 }
                 PlayUISound(0x184);
@@ -1576,11 +1576,11 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
 
                     saveSlot->partyFrogs[state->partyCount] = state->frogCursor + 1;
                     saveSlot->frogGrowth[state->frogCursor] = 0;
-                    state->partyX[state->partyCount].current = state->partyX[state->partyCount].target = (f32) g_picwickLayout.items[state->frogCursor].x;
-                    state->partyY[state->partyCount].current = state->partyY[state->partyCount].target = (f32) g_picwickLayout.items[state->frogCursor].y;
-                    state->partyX[state->partyCount].target = (f32) g_picwickLayout.party[state->partyCount].x;
+                    state->partyX[state->partyCount].current = state->partyX[state->partyCount].target = g_picwickLayout.items[state->frogCursor].x;
+                    state->partyY[state->partyCount].current = state->partyY[state->partyCount].target = g_picwickLayout.items[state->frogCursor].y;
+                    state->partyX[state->partyCount].target = g_picwickLayout.party[state->partyCount].x;
                     state->partyX[state->partyCount].rate = rate;
-                    state->partyY[state->partyCount].target = (f32) g_picwickLayout.party[state->partyCount].y;
+                    state->partyY[state->partyCount].target = g_picwickLayout.party[state->partyCount].y;
                     state->partyY[state->partyCount].rate = rate;
                     state->partyCount++;
                     PlayUISound(0x178);
@@ -1598,9 +1598,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->frogCursor -= 5;
                     state->frogScale[state->frogCursor].target = 1.2f;
                     state->frogScale[state->frogCursor].rate = 0.3f;
-                    state->cursorX.target = (f32) (g_picwickLayout.frogs[state->frogCursor].x + 0x1A);
+                    state->cursorX.target = (g_picwickLayout.frogs[state->frogCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (g_picwickLayout.frogs[state->frogCursor].y + 0x10);
+                    state->cursorY.target = (g_picwickLayout.frogs[state->frogCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1615,9 +1615,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->frogCursor += 5;
                     state->frogScale[state->frogCursor].target = 1.2f;
                     state->frogScale[state->frogCursor].rate = 0.3f;
-                    state->cursorX.target = (f32) (g_picwickLayout.frogs[state->frogCursor].x + 0x1A);
+                    state->cursorX.target = (g_picwickLayout.frogs[state->frogCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (g_picwickLayout.frogs[state->frogCursor].y + 0x10);
+                    state->cursorY.target = (g_picwickLayout.frogs[state->frogCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1632,9 +1632,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->frogCursor--;
                     state->frogScale[state->frogCursor].target = 1.2f;
                     state->frogScale[state->frogCursor].rate = 0.3f;
-                    state->cursorX.target = (f32) (g_picwickLayout.frogs[state->frogCursor].x + 0x1A);
+                    state->cursorX.target = (g_picwickLayout.frogs[state->frogCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (g_picwickLayout.frogs[state->frogCursor].y + 0x10);
+                    state->cursorY.target = (g_picwickLayout.frogs[state->frogCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                 } else {
@@ -1649,9 +1649,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     state->frogCursor++;
                     state->frogScale[state->frogCursor].target = 1.2f;
                     state->frogScale[state->frogCursor].rate = 0.3f;
-                    state->cursorX.target = (f32) (g_picwickLayout.frogs[state->frogCursor].x + 0x1A);
+                    state->cursorX.target = (g_picwickLayout.frogs[state->frogCursor].x + 0x1A);
                     state->cursorX.rate = rate;
-                    state->cursorY.target = (f32) (g_picwickLayout.frogs[state->frogCursor].y + 0x10);
+                    state->cursorY.target = (g_picwickLayout.frogs[state->frogCursor].y + 0x10);
                     state->cursorY.rate = rate;
                     PlayUISound(0x184);
                     return;
@@ -1663,7 +1663,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
         break;
 
     case 6: /* OPTIONS: the same rows as UpdateSoundOptionsMenu */
-        state->selectionWindow = (u8) ((held >> 0xA) & 1);
+        state->selectionWindow = ((held >> 0xA) & 1);
         if (state->selectionWindow == 0) {
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x188);
@@ -1692,7 +1692,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         PlayUISound(0x184);
                         state->optionCursorX.target = 92.0f;
                         state->optionCursorX.rate = rate;
-                        state->optionCursorY.target = (f32) ((state->optionRow << 5) + 0xB9);
+                        state->optionCursorY.target = ((state->optionRow << 5) + 0xB9);
                         state->optionCursorY.rate = rate;
                         state->flashState = 1;
                         state->flashTime = 0.0f;
@@ -1707,7 +1707,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         PlayUISound(0x184);
                         state->optionCursorX.target = 92.0f;
                         state->optionCursorX.rate = rate;
-                        state->optionCursorY.target = (f32) ((state->optionRow << 5) + 0xB9);
+                        state->optionCursorY.target = ((state->optionRow << 5) + 0xB9);
                         state->optionCursorY.rate = rate;
                         state->flashState = 1;
                         state->flashTime = 0.0f;
@@ -1723,7 +1723,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     if (inputBits & PAD_BUTTON_LEFT) {
                         u16 flags = saveSlot->flags;
                         if (!(flags & 1)) {
-                            saveSlot->flags = (u16) (flags | 1);
+                            saveSlot->flags = (flags | 1);
                             SetSoundMode(0);
                             PlayUISound(0x184);
                         } else {
@@ -1733,7 +1733,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     if (inputBits & PAD_BUTTON_RIGHT) {
                         u16 flags = saveSlot->flags;
                         if (flags & 1) {
-                            saveSlot->flags = (u16) (flags & ~1);
+                            saveSlot->flags = (flags & ~1);
                             SetSoundMode(1);
                             PlayUISound(0x184);
                             return;
@@ -1749,9 +1749,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                             volume -= 1;
                             saveSlot->bgmVolume = volume;
                             if (saveSlot->bgmVolume != 0) {
-                                saveSlot->flags = (u16) (saveSlot->flags | 2);
+                                saveSlot->flags = (saveSlot->flags | 2);
                             } else {
-                                saveSlot->flags = (u16) (saveSlot->flags & ~2);
+                                saveSlot->flags = (saveSlot->flags & ~2);
                             }
                             SetBgmVolume(saveSlot->bgmVolume);
                             PlayUISound(0x184);
@@ -1765,9 +1765,9 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                             volume += 1;
                             saveSlot->bgmVolume = volume;
                             if (saveSlot->bgmVolume != 0) {
-                                saveSlot->flags = (u16) (saveSlot->flags | 2);
+                                saveSlot->flags = (saveSlot->flags | 2);
                             } else {
-                                saveSlot->flags = (u16) (saveSlot->flags & ~2);
+                                saveSlot->flags = (saveSlot->flags & ~2);
                             }
                             SetBgmVolume(saveSlot->bgmVolume);
                             PlayUISound(0x184);
@@ -1806,7 +1806,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     if (inputBits & PAD_BUTTON_LEFT) {
                         u16 flags = saveSlot->flags;
                         if (!(flags & 4)) {
-                            saveSlot->flags = (u16) (flags | 4);
+                            saveSlot->flags = (flags | 4);
                             PlayUISound(0x184);
                         } else {
                             PlayUISound(0x17C);
@@ -1815,7 +1815,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                     if (inputBits & PAD_BUTTON_RIGHT) {
                         u16 flags = saveSlot->flags;
                         if (flags & 4) {
-                            saveSlot->flags = (u16) (flags & ~4);
+                            saveSlot->flags = (flags & ~4);
                             PlayUISound(0x184);
                             return;
                         }
@@ -1939,12 +1939,12 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
         }
 
         for (i = 0; i < 4; i++) {
-            if ((s32) saveSlot->bgmVolume == i) {
+            if (saveSlot->bgmVolume == i) {
                 FadeUpOverlay(&state->fades[PICWICK_FADE_BGM_LEVEL + i], 0.23333335f);
             } else {
                 FadeDownOverlay(&state->fades[PICWICK_FADE_BGM_LEVEL + i], (2.0f / 15.0f));
             }
-            if ((s32) saveSlot->seVolume == i) {
+            if (saveSlot->seVolume == i) {
                 FadeUpOverlay(&state->fades[PICWICK_FADE_SE_LEVEL + i], 0.23333335f);
             } else {
                 FadeDownOverlay(&state->fades[PICWICK_FADE_SE_LEVEL + i], (2.0f / 15.0f));
@@ -1960,7 +1960,7 @@ void UpdatePicwickScreenFrame(PicwickScreen *state, s32 frames) {
         }
 
         for (i = 0; i < 3; i++) {
-            if ((s32) saveSlot->controllerType == i) {
+            if (saveSlot->controllerType == i) {
                 FadeUpOverlay(&state->fades[PICWICK_FADE_CONTROLLER_TYPE + i], 0.23333335f);
             } else {
                 FadeDownOverlay(&state->fades[PICWICK_FADE_CONTROLLER_TYPE + i], (2.0f / 15.0f));

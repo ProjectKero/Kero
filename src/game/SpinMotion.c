@@ -36,7 +36,7 @@ Actor *AttachMatrixSpinMotion(Actor *owner, s32 kind) {
 
     extra->kind = MOTION_KIND_MATRIX_SPIN;
     owned = &extra->u;
-    extra->u.spinner.running = (u8) kind;
+    extra->u.spinner.running = kind;
     extra->u.spinner.timer = 0.0f;
     ((Actor *) owner)->drawKind = 4;
     owner->flags |= 0x80000000;
@@ -88,7 +88,7 @@ void UpdateMatrixSpinMotion(Actor *node, MotionNodeState *state, f32 dt) {
     Mtx44 turn;
 
     state->u.spinner.timer += dt;
-    switch ((s32) state->u.spinner.running) {
+    switch (state->u.spinner.running) {
     case 1:
         RotZToMtx44(turn, -0.2f);
         ConcatMtx44(combined, state->u.spinner.spin, turn);
@@ -107,7 +107,7 @@ void UpdateMatrixSpinMotion(Actor *node, MotionNodeState *state, f32 dt) {
             if (timer >= (1.0f / 15.0f)) {
                 state->u.spinner.timer = timer - (1.0f / 15.0f);
                 state->u.spinner.index = (state->u.spinner.index + 1) & 3;
-                state->u.spinner.frame = frames[(s8) state->u.spinner.index];
+                state->u.spinner.frame = frames[state->u.spinner.index];
             }
         }
         break;

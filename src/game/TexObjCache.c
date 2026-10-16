@@ -160,6 +160,6 @@ void LoadTextureCacheEntry(TextureCacheEntry *tex, s32 bind, s32 bindFlags) {
         desc.itemCount = 1;
         desc.item.unk8 = tex->handle;
 
-        tex->boundIndex = (s32) AppendTextureCacheEntryIndex(g_renderState.texBindingCache, &desc);
+        tex->boundIndex = AppendTextureCacheEntryIndex(g_renderState.texBindingCache, &desc);
     }
 }

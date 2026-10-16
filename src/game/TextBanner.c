@@ -35521,7 +35521,7 @@ void EvaluateTextBannerCorners(TextBanner *banner, f32 *out) {
 s32 IsTextBannerFinished(TextBanner *banner) {
     if (banner != NULL) {
         s32 count = banner->count;
-        s32 threshold = (s32) (30.0f * banner->elapsed);
+        s32 threshold = (30.0f * banner->elapsed);
         s32 i;
 
         for (i = 0; i < count; i++) {

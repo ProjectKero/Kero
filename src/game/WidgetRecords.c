@@ -140,9 +140,9 @@ static inline void InsertText(WidgetRecord *record, char *str) {
  * `skipWaits`, 2 clears the glyph grid and 3 skips two bytes. Returns
  * TRUE to keep revealing this step, FALSE to end it. */
 static inline BOOL RunTextCommand(WidgetRecord *record, u32 skipWaits) {
-    switch ((s8) record->text[record->textPos++]) {
+    switch (record->text[record->textPos++]) {
     case 0:
-        record->typewriterDelay = (s8) record->text[record->textPos++];
+        record->typewriterDelay = record->text[record->textPos++];
         break;
     case 1:
         if (skipWaits != 0) {
@@ -167,7 +167,7 @@ static inline BOOL RunTextCommand(WidgetRecord *record, u32 skipWaits) {
 /* A %-code after '%': substitutes the next format argument. Returns FALSE
  * for an unknown code. */
 static inline BOOL InsertFormatArg(WidgetRecord *record) {
-    switch ((s8) record->text[record->textPos++]) {
+    switch (record->text[record->textPos++]) {
     case 'd':
         sprintf(record->formatBuf, "%d", record->formatArgs++->i);
         InsertText(record, record->formatBuf);
@@ -960,7 +960,7 @@ void DrawWidgetBoxMesh(WidgetRecord *record) {
  *
  * Emits one glyph quad of DrawWidgetGlyphGrid's grid (twice per cell
  * with the shadow). `duU`, the glyph's texture-space
- * width, is `(s16) (cursor->advance * atlasCellWidth)`; one GX_QUADS quad
+ * width, is `(cursor->advance * atlasCellWidth)`; one GX_QUADS quad
  * is then streamed TL/TR/BR/BL with POS3f32 + COLOR4u8 + TEXCOORD2s16 per
  * vertex, re-reading `cursor->color`'s bytes at every GXColor4u8:
  *   - TL: pos=(x,         y,         z), uv=(u,       v)
@@ -972,7 +972,7 @@ void DrawWidgetBoxMesh(WidgetRecord *record) {
  */
 void DrawWidgetGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u, s16 v) {
     u8 *colorBytes = (u8 *) &cursor->color;
-    s16 duU = (s16) (cursor->advance * (f32) atlas->atlasCellWidth);
+    s16 duU = (cursor->advance * atlas->atlasCellWidth);
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
 
@@ -982,15 +982,15 @@ void DrawWidgetGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u
 
     GXPosition3f32(cursor->x + cursor->advance, cursor->y, cursor->z);
     GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
-    GXTexCoord2s16((s16) (u + duU), v);
+    GXTexCoord2s16((u + duU), v);
 
     GXPosition3f32(cursor->x + cursor->advance, cursor->y + cursor->rowStep, cursor->z);
     GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
-    GXTexCoord2s16((s16) (u + duU), (s16) (v + atlas->unk2A));
+    GXTexCoord2s16((u + duU), (v + atlas->unk2A));
 
     GXPosition3f32(cursor->x, cursor->y + cursor->rowStep, cursor->z);
     GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
-    GXTexCoord2s16(u, (s16) (v + atlas->unk2A));
+    GXTexCoord2s16(u, (v + atlas->unk2A));
     GXEnd();
 }
 

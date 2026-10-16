@@ -36,7 +36,7 @@ s32 TouchMammothEventChild(void *target, void *mover, void *moverPos) {
     if (node == NULL) {
         return 0;
     }
-    switch ((s8) node->subtype) {
+    switch (node->subtype) {
     case 0xA:
         return MarkMammothEventTouched(node);
     }

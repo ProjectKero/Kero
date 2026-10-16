@@ -168,7 +168,7 @@ static inline s32 GetItemActionKind(u8 slot) {
         kind = 0;
     } else if (lastUsed < 0) {
         kind = 1;
-    } else if (lastUsed == (s32) slot) {
+    } else if (lastUsed == slot) {
         kind = 2;
     } else {
         kind = 3;
@@ -184,7 +184,7 @@ static inline PlayerState *GetActivePlayerState(void) {
 /**
  * @note Address: 0x8006D70C
  * @note Size: 0x4F4
- * @note Match: 99.37% (fuzzy) 209 (objcmp) 209 (rawdiff)
+ * @note Match: 98.86% (fuzzy) 104 (objcmp) 104 (rawdiff)
  *
  * Sets the throw-result board `sub` (ctx+0x808) to its resting layout: the
  * screen positions, scales and fades of its widgets in pairs of a current
@@ -203,9 +203,9 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
     s32 i;
     f32 x;
 
-    if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 || (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
+    if (g_levelData->playerStates[g_levelData->activePlayer].strokeIndex != 0 || (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
         sub->layoutKind = 1;
-        x = 211.0f + (f32) (sub->field00C * 0x43);
+        x = 211.0f + (sub->field00C * 0x43);
         sub->slots[8][0].target = x;
         sub->slots[8][0].current = x;
         sub->slots[8][1].target = 281.0f;
@@ -232,7 +232,7 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
         sub->layoutKind = 0;
         sub->slots[8][0].target = 371.0f;
         sub->slots[8][0].current = 371.0f;
-        x = 271.0f + (f32) (sub->field00B * 0x35);
+        x = 271.0f + (sub->field00B * 0x35);
         sub->slots[8][1].target = x;
         sub->slots[8][1].current = x;
         sub->pairs[0][0].target = 206.0f;
@@ -303,7 +303,7 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
     sub->fades[0].rate = 0.3f;
     slot = sub->slots[0];
     for (i = 0; i < 5; i++, slot += 5) {
-        x = (f32) (0x14 + i * 0x96);
+        x = (0x14 + i * 0x96);
         slot[0].target = x;
         slot[0].current = x;
         slot[1].target = 460.0f;
@@ -322,7 +322,7 @@ void ResetThrowResultBoardLayout(ThrowResultScreen *sub) {
         slot[3].threshold = 0.001f;
     }
     for (; i < 8; i++, slot += 5) {
-        x = (f32) ((i - 5) * 0x118 + 0x28);
+        x = ((i - 5) * 0x118 + 0x28);
         slot[0].target = x;
         slot[0].current = x;
         slot[1].target = 400.0f;
@@ -498,20 +498,20 @@ void OpenThrowResultItemList(ThrowResultScreen *sub) {
 
     entry = sub->slots[0];
     for (i = 0, pos = 0xB4; i < 5; i++) {
-        f32 posF = (f32) pos;
+        f32 posF = pos;
         entry[0].target = posF;
         entry[0].current = posF;
         entry[1].current = 20.0f;
         entry[1].target = 247.0f;
         entry[2].target = 1.0f;
-        entry[1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
-        entry[2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
+        entry[1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
+        entry[2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
         entry[4].target = 255.0f;
         pos += 0x43;
         entry += 5;
     }
 
-    sub->slots[8][0].target = 211.0f + (f32) (sub->field00C * 0x43);
+    sub->slots[8][0].target = 211.0f + (sub->field00C * 0x43);
     sub->slots[8][1].target = 281.0f;
     sub->slots[8][4].target = 255.0f;
 
@@ -528,7 +528,7 @@ void OpenThrowResultItemList(ThrowResultScreen *sub) {
         s32 thrownCount = level->playerStates[level->activePlayer].thrownCount;
 
         if (thrownCount != 0) {
-            f32 v = (f32) (((thrownCount - 1) * 0x43) + 9);
+            f32 v = (((thrownCount - 1) * 0x43) + 9);
             sub->fades[1].target = 1.0f;
             sub->fades[1].rate = 0.4f;
             sub->pairs[7][0].current = sub->pairs[7][0].target = v;
@@ -583,8 +583,8 @@ void OpenThrowResultFrogList(ThrowResultScreen *sub) {
     sub->slots[5][1].target = 247.0f;
     sub->slots[5][2].target = 1.0f;
 
-    sub->slots[5][1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
-    sub->slots[5][2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
+    sub->slots[5][1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
+    sub->slots[5][2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
 
     sub->slots[5][4].target = 255.0f;
     sub->slots[6][0].target = 318.0f;
@@ -593,8 +593,8 @@ void OpenThrowResultFrogList(ThrowResultScreen *sub) {
     sub->slots[6][1].target = 247.0f;
     sub->slots[6][2].target = 1.0f;
 
-    sub->slots[6][1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
-    sub->slots[6][2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
+    sub->slots[6][1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
+    sub->slots[6][2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
 
     sub->slots[6][4].target = 255.0f;
     sub->slots[7][0].target = 385.0f;
@@ -603,11 +603,11 @@ void OpenThrowResultFrogList(ThrowResultScreen *sub) {
     sub->slots[7][1].target = 247.0f;
     sub->slots[7][2].target = 1.0f;
 
-    sub->slots[7][1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
-    sub->slots[7][2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.2f;
+    sub->slots[7][1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
+    sub->slots[7][2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.2f;
 
     sub->slots[7][4].target = 255.0f;
-    sub->slots[8][0].target = 282.0f + (f32) (sub->field00D * 0x43);
+    sub->slots[8][0].target = 282.0f + (sub->field00D * 0x43);
     sub->slots[8][1].target = 281.0f;
 
     {
@@ -622,7 +622,7 @@ void OpenThrowResultFrogList(ThrowResultScreen *sub) {
 
     {
         LevelData *level = g_levelData;
-        f32 v = (f32) ((level->playerStates[level->activePlayer].frogInPlay * 0x43) + 9);
+        f32 v = ((level->playerStates[level->activePlayer].frogInPlay * 0x43) + 9);
         sub->pairs[5][0].target = v;
         sub->pairs[5][0].current = v;
     }
@@ -672,7 +672,7 @@ void StartThrowResultScreen(ThrowResultScreen *sub) {
         sub->pairs[2][1].rate = 0.2f;
         sub->pairs[2][0].rate = 0.2f;
         sub->slots[8][0].target = 371.0f;
-        sub->slots[8][1].target = 271.0f + (f32) (sub->field00B * 0x35);
+        sub->slots[8][1].target = 271.0f + (sub->field00B * 0x35);
         sub->slots[8][4].target = 255.0f;
     }
     ConfigurePadRepeatState(1, 0xF, 8, 4);
@@ -757,7 +757,7 @@ void TickChannelApproachValues(ThrowResultScreen *ctx, f32 dt) {
 
             for (; i < 3; i++) {
                 TickApproachIntegratorWidget(entry);
-                ctx->fadeAlpha[i] = (s8) (scale * entry->current);
+                ctx->fadeAlpha[i] = (scale * entry->current);
                 entry++;
             }
             dt -= blockStep;
@@ -777,8 +777,8 @@ void TickChannelApproachValues(ThrowResultScreen *ctx, f32 dt) {
  * `b[4]` (except the 2nd call's dy offset has 0x30 added). One of g_throwMarkerDraws' entries.
  */
 void DrawStackedPanel(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 dx = (s32) b[0];
-    s32 dy = (s32) b[4];
+    s32 dx = b[0];
+    s32 dy = b[4];
 
     SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_stackedPanelRects[0], 1, dx, dy);
@@ -792,13 +792,13 @@ void DrawStackedPanel(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
  *
  * `a` is dead (retail's own body overwrites r3 before ever reading it).
  * Calls SetTexturedQuadState(1), then draws `g_stackedPanelForegroundRect` via
- * DrawQuadOffsetXY(&g_stackedPanelForegroundRect, 1, (s32)b[0], (s32)b[4]) - the 2
+ * DrawQuadOffsetXY(&g_stackedPanelForegroundRect, 1, b[0], b[4]) - the 2
  * float-to-int truncated (round-toward-zero) offsets read from `b`.
  * One of g_throwMarkerDraws' entries.
  */
 void DrawStackedPanelForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 dx = (s32) b[0];
-    s32 dy = (s32) b[4];
+    s32 dx = b[0];
+    s32 dy = b[4];
 
     SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_stackedPanelForegroundRect, 1, dx, dy);
@@ -836,8 +836,8 @@ void DrawSmallFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
  * picture when the byte at a[0xB] is 0 and the second otherwise.
  */
 void DrawFrameWithIconWhenSet(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 x = (s32) b[0];
-    s32 y = (s32) b[4];
+    s32 x = b[0];
+    s32 y = b[4];
     s32 right;
 
     SetTexturedQuadState(1);
@@ -858,8 +858,8 @@ void DrawFrameWithIconWhenSet(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
  * icon is the second picture unless the byte at a[0xB] is 1.
  */
 void DrawFrameWithIconUnlessOne(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 x = (s32) b[0];
-    s32 y = (s32) b[4];
+    s32 x = b[0];
+    s32 y = b[4];
     s32 right;
 
     SetTexturedQuadState(1);
@@ -881,8 +881,8 @@ void DrawFrameWithIconUnlessOne(void *a, f32 *b, f32 boardW, f32 boardH, f32 dep
  */
 void DrawWideFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     s32 bottom;
-    s32 x = (s32) b[0];
-    s32 y = (s32) b[4];
+    s32 x = b[0];
+    s32 y = b[4];
 
     SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_wideFrameRects[0], 1, x, y);
@@ -904,8 +904,8 @@ void DrawWideFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
  * DrawQuadOffsetXY using the same x/y unmodified. One of g_throwMarkerDraws' entries.
  */
 void DrawWideFrameForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 x = (s32) b[0];
-    s32 y = (s32) b[4];
+    s32 x = b[0];
+    s32 y = b[4];
 
     SetTexturedQuadState(1);
     DrawQuadAtCorners(&g_wideFrameForegroundRects[0], 1, x + 0x12, y + 0xc, x + 0x157, y + 0x44);
@@ -928,8 +928,8 @@ void DrawSplitFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     s32 x;
     s32 y;
 
-    x = (s32) b[0];
-    y = (s32) b[4];
+    x = b[0];
+    y = b[4];
 
     SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_splitFrameRects[0], 1, x, y);
@@ -956,8 +956,8 @@ void DrawSplitFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
  * using the same x/y unmodified. One of g_throwMarkerDraws' entries.
  */
 void DrawSplitFrameForeground(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
-    s32 x = (s32) b[0];
-    s32 y = (s32) b[4];
+    s32 x = b[0];
+    s32 y = b[4];
 
     SetTexturedQuadState(1);
     DrawQuadAtCorners(&g_splitFrameForegroundRects[0], 1, x + 0x12, y + 0xc, x + 0xd0, y + 0x44);
@@ -985,32 +985,32 @@ void DrawWindowFrameBackground(void *window, f32 *pos, f32 boardW, f32 boardH, f
     s32 x2;
     f32 edge;
 
-    x = (s32) pos[0];
-    y = (s32) pos[4];
+    x = pos[0];
+    y = pos[4];
     SetTexturedQuadState(1);
-    DrawQuadAtCorners(&g_windowFrameRects[0], 1, x + 0xA, y + 0x31, (s32) (((f32) (x + 0xA) + 440.0f) - 21.0f),
-                      (s32) (((f32) (y + 0x31) + 128.0f) - 58.0f));
+    DrawQuadAtCorners(&g_windowFrameRects[0], 1, x + 0xA, y + 0x31, (((x + 0xA) + 440.0f) - 21.0f),
+                      (((y + 0x31) + 128.0f) - 58.0f));
     x2 = x + 0x40;
     y2 = y + 0x40;
-    DrawQuadAtCorners(&g_windowFrameRects[1], 1, x2, y, (s32) ((((f32) x2 + 440.0f) - 64.0f) - 32.0f), y2);
-    edge = ((f32) x + 440.0f) - 32.0f;
-    left = (s32) edge;
-    right = (s32) (32.0f + edge);
+    DrawQuadAtCorners(&g_windowFrameRects[1], 1, x2, y, (((x2 + 440.0f) - 64.0f) - 32.0f), y2);
+    edge = (x + 440.0f) - 32.0f;
+    left = edge;
+    right = (32.0f + edge);
     DrawQuadAtCorners(&g_windowFrameRects[2], 1, left, y, right, y2);
-    lower = (s32) ((((f32) (y + 0x40) + 128.0f) - 64.0f) - 32.0f);
+    lower = ((((y + 0x40) + 128.0f) - 64.0f) - 32.0f);
     DrawQuadAtCorners(&g_windowFrameRects[3], 1, left, y2, right, lower);
-    edge = ((f32) y + 128.0f) - 32.0f;
-    top = (s32) edge;
-    bottom = (s32) (32.0f + edge);
+    edge = (y + 128.0f) - 32.0f;
+    top = edge;
+    bottom = (32.0f + edge);
     DrawQuadAtCorners(&g_windowFrameRects[4], 1, left, top, right, bottom);
     x3 = x + 0x20;
-    DrawQuadAtCorners(&g_windowFrameRects[5], 1, x3, top, (s32) ((((f32) x3 + 440.0f) - 32.0f) - 32.0f), bottom);
+    DrawQuadAtCorners(&g_windowFrameRects[5], 1, x3, top, (((x3 + 440.0f) - 32.0f) - 32.0f), bottom);
     DrawQuadAtCorners(&g_windowFrameRects[6], 1, x, top, x3, bottom);
     DrawQuadAtCorners(&g_windowFrameRects[7], 1, x, y2, x3, lower);
     DrawQuadAtCorners(&g_windowFrameRects[8], 1, x, y, x2, y2);
     if ((s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) != 0) {
         SetColoredTexturedQuadState(1);
-        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
+        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
     }
 }
 
@@ -1041,32 +1041,32 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
     s32 x2;
     f32 edge;
 
-    x = (s32) pos[0];
-    y = (s32) pos[4];
+    x = pos[0];
+    y = pos[4];
     SetTexturedQuadState(1);
-    DrawQuadAtCorners(&g_windowFrameRects[0], 1, x + 0xA, y + 0x31, (s32) (((f32) (x + 0xA) + 440.0f) - 21.0f),
-                      (s32) (((f32) (y + 0x31) + 128.0f) - 58.0f));
+    DrawQuadAtCorners(&g_windowFrameRects[0], 1, x + 0xA, y + 0x31, (((x + 0xA) + 440.0f) - 21.0f),
+                      (((y + 0x31) + 128.0f) - 58.0f));
     x2 = x + 0x40;
     y2 = y + 0x40;
-    DrawQuadAtCorners(&g_windowFrameRects[1], 1, x2, y, (s32) ((((f32) x2 + 440.0f) - 64.0f) - 32.0f), y2);
-    edge = ((f32) x + 440.0f) - 32.0f;
-    left = (s32) edge;
-    right = (s32) (32.0f + edge);
+    DrawQuadAtCorners(&g_windowFrameRects[1], 1, x2, y, (((x2 + 440.0f) - 64.0f) - 32.0f), y2);
+    edge = (x + 440.0f) - 32.0f;
+    left = edge;
+    right = (32.0f + edge);
     DrawQuadAtCorners(&g_windowFrameRects[2], 1, left, y, right, y2);
-    lower = (s32) ((((f32) (y + 0x40) + 128.0f) - 64.0f) - 32.0f);
+    lower = ((((y + 0x40) + 128.0f) - 64.0f) - 32.0f);
     DrawQuadAtCorners(&g_windowFrameRects[3], 1, left, y2, right, lower);
-    edge = ((f32) y + 128.0f) - 32.0f;
-    top = (s32) edge;
-    bottom = (s32) (32.0f + edge);
+    edge = (y + 128.0f) - 32.0f;
+    top = edge;
+    bottom = (32.0f + edge);
     DrawQuadAtCorners(&g_windowFrameRects[4], 1, left, top, right, bottom);
     x3 = x + 0x20;
-    DrawQuadAtCorners(&g_windowFrameRects[5], 1, x3, top, (s32) ((((f32) x3 + 440.0f) - 32.0f) - 32.0f), bottom);
+    DrawQuadAtCorners(&g_windowFrameRects[5], 1, x3, top, (((x3 + 440.0f) - 32.0f) - 32.0f), bottom);
     DrawQuadAtCorners(&g_windowFrameRects[6], 1, x, top, x3, bottom);
     DrawQuadAtCorners(&g_windowFrameRects[7], 1, x, y2, x3, lower);
     DrawQuadAtCorners(&g_windowFrameRects[8], 1, x, y, x2, y2);
     if ((s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) != 0) {
         SetColoredTexturedQuadState(1);
-        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (s32) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
+        DrawColoredQuadOffset(&g_windowFrameRects[9], 1, (u8) (255.0f * ((ThrowResultScreen *) window)->fades[2].current) | 0xFFFFFF00, x + 0x1D, y + 0xD);
     }
 }
 
@@ -1076,16 +1076,16 @@ void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) 
  * @note Match: 100%
  *
  * Calls SetTexturedQuadState(1), then draws `g_offsetQuadRect` via
- * DrawQuadOffsetXY(&g_offsetQuadRect, 1, (s32)(b[0]+a->0x8a8),
- * (s32)(b[4]+a->0x8b8)) - a version of DrawStackedPanelForeground that also adds a scroll/camera-style offset (`a`'s own
+ * DrawQuadOffsetXY(&g_offsetQuadRect, 1, (b[0]+a->0x8a8),
+ * (b[4]+a->0x8b8)) - a version of DrawStackedPanelForeground that also adds a scroll/camera-style offset (`a`'s own
  * +0x8a8/+0x8b8 floats) to the base position (`b`) before truncating -
  * similar offset family to this file's own DrawAlphaBlendedOffsetQuad
  * (+0x888/+0x898). One of g_throwMarkerDraws' entries.
  */
 void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     ThrowResultScreen *aB = a;
-    s32 dx = (s32) (b[0] + aB->pairs[4][0].current);
-    s32 dy = (s32) (b[4] + aB->pairs[4][1].current);
+    s32 dx = (b[0] + aB->pairs[4][0].current);
+    s32 dy = (b[4] + aB->pairs[4][1].current);
 
     SetTexturedQuadState(1);
     DrawQuadOffsetXY(&g_offsetQuadRect, 1, dx, dy);
@@ -1103,12 +1103,12 @@ void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth
 void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f32 depth) {
     s32 dx, dy;
 
-    dx = (s32) (arg1[0] + ((ThrowResultScreen *) arg0)->pairs[3][0].current);
-    dy = (s32) (arg1[4] + ((ThrowResultScreen *) arg0)->pairs[3][1].current);
+    dx = (arg1[0] + ((ThrowResultScreen *) arg0)->pairs[3][0].current);
+    dy = (arg1[4] + ((ThrowResultScreen *) arg0)->pairs[3][1].current);
     if ((s32) (255.0f * ((ThrowResultScreen *) arg0)->fades[1].current) != 0) {
         SetColoredTexturedQuadState(1);
         DrawColoredQuadOffset(&g_offsetQuadRect, 1,
-            (u8) (s32) (255.0f * ((ThrowResultScreen *) arg0)->fades[1].current) | 0xFFFFFF00,
+            (u8) (255.0f * ((ThrowResultScreen *) arg0)->fades[1].current) | 0xFFFFFF00,
             dx, dy);
     }
 }
@@ -1140,8 +1140,8 @@ void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f
  */
 void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
     SceneView *actor = g_scene->activeView;
-    f32 boardW = (f32) actor->viewportWidth;
-    f32 boardH = (f32) actor->viewportHeight;
+    f32 boardW = actor->viewportWidth;
+    f32 boardH = actor->viewportHeight;
     PlayerState *player;
     TextureCacheEntry *entry;
     s32 i;
@@ -1172,7 +1172,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     SetColoredTexturedQuadState(1);
-    DrawColoredQuad(&g_throwMarkerBoardRect, 1, ((u32) (s32) (255.0f * (0.5f * ctx->fades[0].current)) & 0xFF) | 0x6400);
+    DrawColoredQuad(&g_throwMarkerBoardRect, 1, ((s32) (255.0f * (0.5f * ctx->fades[0].current)) & 0xFF) | 0x6400);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
@@ -1258,7 +1258,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
                 EnableBlendingA();
                 BindTexture(slot6->boundIndex);
                 x = (s32) ctx->pairs[3][0].current + i * 0x43;
-                y = (s32) ctx->pairs[3][1].current;
+                y = ctx->pairs[3][1].current;
                 SetTexturedQuadState(1);
                 DrawQuadAtCorners(&g_throwMarkerIcons[code - 1], 1,
                     x + 0x17, y + 0x10, x + 0x47, y + 0x40);
@@ -1294,7 +1294,7 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
                     EnableBlendingA();
                     BindTexture(level->textures[2].boundIndex);
                     x = (s32) ctx->pairs[4][0].current + (i - 4) * 0x43;
-                    y = (s32) ctx->pairs[4][1].current;
+                    y = ctx->pairs[4][1].current;
                     texSlot = &g_levelData->textures[code2 + 0xC];
                     EnableBlendingA();
                     BindTexture(texSlot->boundIndex);
@@ -1373,8 +1373,8 @@ void DrawAttractModeThrowMarkerBoard(ThrowResultScreen *ctx) {
         fy = ctx->slots[8][0].current - 15.0f;
 
         DrawQuadAtCorners(&g_throwResultCornerRectB, 1,
-            (s32) -((7.0f * fc) - fy), (s32) -((6.0f * fc) - fx),
-            (s32) ((41.0f * fc) + fy), (s32) ((50.0f * fc) + fx));
+            -((7.0f * fc) - fy), -((6.0f * fc) - fx),
+            ((41.0f * fc) + fy), ((50.0f * fc) + fx));
     }
 }
 
@@ -1484,8 +1484,8 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 for (i = 0; i < 5; i++) {
                     e[1].target = 460.0f;
                     e[2].target = 0.0f;
-                    e[1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
-                    e[2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
+                    e[1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.1f;
+                    e[2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.1f;
                     e[4].target = 0.0f;
                     e += 5;
                 }
@@ -1527,7 +1527,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 if (board->field00B != 0) {
                     PlayUISound(0x184);
                     board->field00B = 0;
-                    board->slots[8][1].target = 271.0f + (f32) (board->field00B * 0x35);
+                    board->slots[8][1].target = 271.0f + (board->field00B * 0x35);
                 } else {
                     PlayUISound(0x17C);
                 }
@@ -1536,7 +1536,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 if (board->field00B == 0) {
                     PlayUISound(0x184);
                     board->field00B = 1;
-                    board->slots[8][1].target = 271.0f + (f32) (board->field00B * 0x35);
+                    board->slots[8][1].target = 271.0f + (board->field00B * 0x35);
                 } else {
                     PlayUISound(0x17C);
                 }
@@ -1571,8 +1571,8 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                     for (i = 0; i < 5; i++) {
                         e[1].target = 460.0f;
                         e[2].target = 0.0f;
-                        e[1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
-                        e[2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
+                        e[1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.1f;
+                        e[2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.1f;
                         e[4].target = 0.0f;
                         e += 5;
                     }
@@ -1622,7 +1622,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 board->pairs[2][1].rate = 0.2f;
                 board->pairs[2][0].rate = 0.2f;
                 board->slots[8][0].target = 371.0f;
-                board->slots[8][1].target = 271.0f + (f32) (board->field00B * 0x35);
+                board->slots[8][1].target = 271.0f + (board->field00B * 0x35);
                 board->slots[8][4].target = 255.0f;
                 board->pairs[3][0].target = -400.0f;
                 board->pairs[3][1].target = 207.0f;
@@ -1635,8 +1635,8 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 for (; i < 5; i++) {
                     e[1].target = 460.0f;
                     e[2].target = 0.0f;
-                    e[1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
-                    e[2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
+                    e[1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.1f;
+                    e[2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.1f;
                     e[4].target = 0.0f;
                     e += 5;
                 }
@@ -1650,14 +1650,14 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 UseStockedItem(player->stockedItems[board->field00C]);
                 if (player->thrownCount > board->field00C) {
                     player->thrownCount -= 1;
-                    board->pairs[7][0].target = (f32) (((player->thrownCount - 1) * 0x43) + 9);
+                    board->pairs[7][0].target = (((player->thrownCount - 1) * 0x43) + 9);
                     board->pairs[7][0].rate = 0.4f;
                 }
 
                 for (i = board->field00C; i < 4; i++) {
                     player->stockedItems[i] = player->stockedItems[i + 1];
-                    board->slots[i][0].target = (f32) ((i * 0x43) + 0xB4);
-                    board->slots[i][0].current = (f32) (((i + 1) * 0x43) + 0xB4);
+                    board->slots[i][0].target = ((i * 0x43) + 0xB4);
+                    board->slots[i][0].current = (((i + 1) * 0x43) + 0xB4);
                     board->slots[i][0].rate = 0.4f;
                 }
 
@@ -1677,7 +1677,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                         board->fades[2].target = 0.0f;
                         board->fades[2].rate = 0.3f;
                     }
-                    board->slots[8][0].target = 211.0f + (f32) (board->field00C * 0x43);
+                    board->slots[8][0].target = 211.0f + (board->field00C * 0x43);
                 }
                 break;
             }
@@ -1686,7 +1686,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 
                 UseStockedItem(player->stockedItems[board->field00C]);
                 player->thrownCount = board->field00C + 1;
-                pos = (f32) ((board->field00C * 0x43) + 9);
+                pos = ((board->field00C * 0x43) + 9);
                 board->pairs[7][0].target = pos;
                 board->pairs[7][0].current = pos;
                 board->fades[1].target = 1.0f;
@@ -1720,7 +1720,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 UseStockedItem(0);
                 UseStockedItem(player->stockedItems[board->field00C]);
                 player->thrownCount = board->field00C + 1;
-                board->pairs[7][0].target = (f32) ((board->field00C * 0x43) + 9);
+                board->pairs[7][0].target = ((board->field00C * 0x43) + 9);
                 board->pairs[7][0].rate = 0.4f;
 
                 switch (player->stockedItems[board->field00C]) {
@@ -1750,7 +1750,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                     board->slots[board->field00C][2].rate = 0.3f;
                     board->field00C -= 1;
                     board->slots[board->field00C][2].rate = 0.3f;
-                    board->slots[8][0].target = 211.0f + (f32) (board->field00C * 0x43);
+                    board->slots[8][0].target = 211.0f + (board->field00C * 0x43);
 
                     if (GetItemActionKind(board->field00C) == 4) {
                         board->fades[2].target = 1.0f;
@@ -1771,7 +1771,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                     board->slots[board->field00C][2].rate = 0.3f;
                     board->field00C += 1;
                     board->slots[board->field00C][2].rate = 0.3f;
-                    board->slots[8][0].target = 211.0f + (f32) (board->field00C * 0x43);
+                    board->slots[8][0].target = 211.0f + (board->field00C * 0x43);
 
                     if (GetItemActionKind(board->field00C) == 4) {
                         board->fades[2].target = 1.0f;
@@ -1804,7 +1804,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             board->pairs[2][1].rate = 0.2f;
             board->pairs[2][0].rate = 0.2f;
             board->slots[8][0].target = 371.0f;
-            board->slots[8][1].target = 271.0f + (f32) (board->field00B * 0x35);
+            board->slots[8][1].target = 271.0f + (board->field00B * 0x35);
             board->slots[8][4].target = 255.0f;
             board->pairs[4][0].target = -300.0f;
             board->pairs[4][1].target = 207.0f;
@@ -1817,25 +1817,25 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             board->slots[5][1].target = 400.0f;
             board->slots[5][2].target = 0.0f;
 
-            board->slots[5][1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
-            board->slots[5][2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
+            board->slots[5][1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.1f;
+            board->slots[5][2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.1f;
             board->slots[5][4].target = 0.0f;
             board->slots[6][1].target = 400.0f;
             board->slots[6][2].target = 0.0f;
-            board->slots[6][1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
-            board->slots[6][2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
+            board->slots[6][1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.1f;
+            board->slots[6][2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.1f;
             board->slots[6][4].target = 0.0f;
             board->slots[7][1].target = 400.0f;
             board->slots[7][2].target = 0.0f;
-            board->slots[7][1].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
-            board->slots[7][2].rate = (9.155553e-06f * (f32) (MTRandom() & 0x7FFF)) + 0.1f;
+            board->slots[7][1].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.1f;
+            board->slots[7][2].rate = (9.155553e-06f * (MTRandom() & 0x7FFF)) + 0.1f;
             board->slots[7][4].target = 0.0f;
         } else if (mask & PAD_BUTTON_A) {
             if (board->field00D != player->frogInPlay) {
                 PlayUISound(0x178);
                 player->frogInPlay = board->field00D;
                 SwapActivePlayerActor(player->frogIds[board->field00D] - 1, player->frogs[board->field00D]);
-                board->pairs[5][0].target = (f32) ((board->field00D * 0x43) + 9);
+                board->pairs[5][0].target = ((board->field00D * 0x43) + 9);
                 board->pairs[5][0].rate = 0.4f;
                 if (board->field00D == GetActivePlayerState()->frogInPlay) {
                     board->fades[2].target = 1.0f;
@@ -1855,7 +1855,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                     board->slots[board->field00D + 5][2].rate = 0.3f;
                     board->field00D -= 1;
                     board->slots[board->field00D + 5][2].rate = 0.3f;
-                    board->slots[8][0].target = 282.0f + (f32) (board->field00D * 0x43);
+                    board->slots[8][0].target = 282.0f + (board->field00D * 0x43);
                     if (board->field00D == GetActivePlayerState()->frogInPlay) {
                         board->fades[2].target = 1.0f;
                         board->fades[2].rate = 0.4f;
@@ -1875,7 +1875,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                     board->slots[board->field00D + 5][2].rate = 0.3f;
                     board->field00D += 1;
                     board->slots[board->field00D + 5][2].rate = 0.3f;
-                    board->slots[8][0].target = 282.0f + (f32) (board->field00D * 0x43);
+                    board->slots[8][0].target = 282.0f + (board->field00D * 0x43);
                     if (board->field00D == GetActivePlayerState()->frogInPlay) {
                         board->fades[2].target = 1.0f;
                         board->fades[2].rate = 0.4f;

@@ -128,9 +128,9 @@ static inline void SetTexCoordGenNoPostMtx(s32 slot, s32 func, s32 src, s32 mtx)
     TexCoordGenRecord *rec = &rs->texGens[slot];
 
     if (rec->compCode != func || rec->shapeCode != src || rec->value != mtx || rec->mode != 0xFF) {
-        rec->compCode = (u8) func;
-        rec->shapeCode = (u8) src;
-        rec->value = (u8) mtx;
+        rec->compCode = func;
+        rec->shapeCode = src;
+        rec->value = mtx;
         rec->mode = 0xFF;
         rs->texGenDirtyMask |= 1 << slot;
     }
@@ -143,10 +143,10 @@ static inline void SetTexCoordGenPostMtx(s32 slot, s32 func, s32 src, s32 mtx, s
     TexCoordGenRecord *rec = &rs->texGens[slot];
 
     if (rec->compCode != func || rec->shapeCode != src || rec->value != mtx || (rec->mode & 0x7F) != postMtx || ((rec->mode >> 7) & 1) != normalize) {
-        rec->compCode = (u8) func;
-        rec->shapeCode = (u8) src;
-        rec->value = (u8) mtx;
-        rec->mode = (u8) (postMtx | (normalize << 7));
+        rec->compCode = func;
+        rec->shapeCode = src;
+        rec->value = mtx;
+        rec->mode = (postMtx | (normalize << 7));
         rs->texGenDirtyMask |= 1 << slot;
     }
 }
@@ -156,7 +156,7 @@ static inline void UpdateTexCoordGenCount(s32 count) {
     RenderState *rs = &g_renderState;
 
     if (rs->numTexGens != count) {
-        rs->numTexGens = (u8) count;
+        rs->numTexGens = count;
         rs->pendingRenderFlags |= RENDER_DIRTY_TEX_COORD_GEN;
     }
 }
@@ -167,9 +167,9 @@ static inline void UpdateTevOrder(s32 stage, s32 texCoord, s32 texMap, s32 chann
     TevStageRecord *rec = &rs->tevStages[stage];
 
     if (rec->texCoord != texCoord || rec->texMap != texMap || rec->channel != channel) {
-        rec->texCoord = (u8) texCoord;
-        rec->texMap = (u8) texMap;
-        rec->channel = (u8) channel;
+        rec->texCoord = texCoord;
+        rec->texMap = texMap;
+        rec->channel = channel;
         rs->tevStageDirtyMask |= 1 << stage;
         rec->dirty |= 0x10;
     }
@@ -197,14 +197,14 @@ static inline void UpdateTevIndirect(s32 stage, s32 indStage, s32 format, s32 bi
         ind->tWrap != wrapT || ind->doAddPrev != addPrev || ind->isIndLOD != utcLod || ind->alphaSel != alphaSel) {
         rs->tevStages[stage].indMaskA |= bit;
         rs->tevStages[stage].indMaskB |= bit;
-        ind->format = (u8) format;
-        ind->bias = (u8) bias;
-        ind->mtxId = (u8) mtx;
-        ind->sWrap = (u8) wrapS;
-        ind->tWrap = (u8) wrapT;
-        ind->doAddPrev = (u8) addPrev;
-        ind->isIndLOD = (u8) utcLod;
-        ind->alphaSel = (u8) alphaSel;
+        ind->format = format;
+        ind->bias = bias;
+        ind->mtxId = mtx;
+        ind->sWrap = wrapS;
+        ind->tWrap = wrapT;
+        ind->doAddPrev = addPrev;
+        ind->isIndLOD = utcLod;
+        ind->alphaSel = alphaSel;
     }
     rs->indStageMask |= bit;
 }
@@ -237,7 +237,7 @@ static inline void UpdateIndTexMtx(s32 mtxId, f32 m00, f32 m01, f32 m02, f32 m10
         return;
     }
     if (rec->scaleExp != scaleExp) {
-        rec->scaleExp = (s8) scaleExp;
+        rec->scaleExp = scaleExp;
         g_renderState.indMtxDirtyMask |= bit;
     }
     if (rec->mtx[0][0] != m00 || rec->mtx[0][1] != m01 || rec->mtx[0][2] != m02 || rec->mtx[1][0] != m10 ||
@@ -258,8 +258,8 @@ static inline void UpdateIndTexOrder(s32 indStage, s32 texCoord, s32 texMap) {
 
     if (rec->texCoord != texCoord || rec->texMap != texMap) {
         g_renderState.pendingRenderFlags |= RENDER_DIRTY_IND_TEX_ORDER0 << indStage;
-        rec->texCoord = (u8) texCoord;
-        rec->texMap = (u8) texMap;
+        rec->texCoord = texCoord;
+        rec->texMap = texMap;
     }
 }
 
@@ -269,8 +269,8 @@ static inline void UpdateIndTexCoordScale(s32 indStage, s32 sScale, s32 tScale) 
 
     if (rec->sScale != sScale || rec->tScale != tScale) {
         g_renderState.pendingRenderFlags |= RENDER_DIRTY_IND_TEX_ORDER0 << indStage;
-        rec->sScale = (u8) sScale;
-        rec->tScale = (u8) tScale;
+        rec->sScale = sScale;
+        rec->tScale = tScale;
     }
 }
 
@@ -440,8 +440,8 @@ void RenderEngine_init(void) {
 
     rect.x = 0.0f;
     rect.y = 0.0f;
-    rect.width = (f32) rs->renderMode.fbWidth;
-    rect.height = (f32) rs->renderMode.efbHeight;
+    rect.width = rs->renderMode.fbWidth;
+    rect.height = rs->renderMode.efbHeight;
     rect.nearZ = 0.0f;
     rect.farZ = 1.0f;
     SetViewportRect(&rect, GX_TRUE);
@@ -455,7 +455,7 @@ void RenderEngine_init(void) {
     GXSetCopyFilter(rs->renderMode.aa, rs->renderMode.sample_pattern, GX_TRUE, rs->renderMode.vfilter);
 
     if (g_renderState.wideScreen) {
-        rect.height = (f32) rs->renderMode.xfbHeight;
+        rect.height = rs->renderMode.xfbHeight;
         SetViewportRect(&rect, GX_TRUE);
         GXSetDispCopyYScale(1.0f);
     }
@@ -538,10 +538,10 @@ void GetViewportRect(ViewportRect *dst) {
  * truncated to u32.
  */
 void SetCopyClearParams(u32 clearMode, s32 color, f32 depth) {
-    u32 scaled = (u32) (16777215.0f * depth);
-    if (g_renderState.clearMode != clearMode || g_renderState.clearColor != (u32) color || g_renderState.clearZValue != scaled) {
-        g_renderState.clearMode = (u8) (clearMode | CLEAR_PARAM_DIRTY);
-        g_renderState.clearColor = (u32) color;
+    u32 scaled = (16777215.0f * depth);
+    if (g_renderState.clearMode != clearMode || g_renderState.clearColor != color || g_renderState.clearZValue != scaled) {
+        g_renderState.clearMode = (clearMode | CLEAR_PARAM_DIRTY);
+        g_renderState.clearColor = color;
         g_renderState.clearZValue = scaled;
     }
 }
@@ -739,12 +739,12 @@ void SwapFrameBuffer(void) {
     {
         void **xfbList;
         s32 next = g_renderState.xfbIndex + 1;
-        if (next >= (s32) g_renderState.xfbCount) {
+        if (next >= g_renderState.xfbCount) {
             next = 0;
         }
         xfbList = g_renderState.xfbList;
         g_renderState.curXfb = xfbList[next];
-        g_renderState.xfbIndex = (u8) next;
+        g_renderState.xfbIndex = next;
     }
 }
 
@@ -772,61 +772,61 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
     switch (code) {
     case RENDER_OPTION_Z_COMPARE_ENABLE:
         if (rs->zCompareEnable != value) {
-            rs->zCompareEnable = (u8) value;
+            rs->zCompareEnable = value;
             rs->pendingRenderFlags |= RENDER_DIRTY_Z_MODE;
         }
         break;
     case RENDER_OPTION_Z_UPDATE_ENABLE:
         if (rs->zUpdateEnable != value) {
-            rs->zUpdateEnable = (u8) value;
+            rs->zUpdateEnable = value;
             rs->pendingRenderFlags |= RENDER_DIRTY_Z_MODE;
         }
         break;
     case RENDER_OPTION_Z_COMPARE_FUNC:
         if (rs->zCompareFunc != value) {
-            rs->zCompareFunc = (u8) value;
+            rs->zCompareFunc = value;
             rs->pendingRenderFlags |= RENDER_DIRTY_Z_MODE;
         }
         break;
     case RENDER_OPTION_ALPHA_COMPARE_ENABLE:
         if (rs->alphaCompareEnable != value) {
-            rs->alphaCompareEnable = (u8) value;
+            rs->alphaCompareEnable = value;
             rs->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
         }
         break;
     case RENDER_OPTION_ALPHA_COMPARE_REF0:
         if (rs->alphaCompareRef0 != value) {
-            rs->alphaCompareRef0 = (u8) value;
+            rs->alphaCompareRef0 = value;
             rs->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
         }
         break;
     case RENDER_OPTION_ALPHA_COMPARE_REF1:
         if (rs->alphaCompareRef1 != value) {
-            rs->alphaCompareRef1 = (u8) value;
+            rs->alphaCompareRef1 = value;
             rs->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
         }
         break;
     case RENDER_OPTION_ALPHA_COMPARE_COMP0:
         if (rs->alphaCompareComp0 != value) {
-            rs->alphaCompareComp0 = (u8) value;
+            rs->alphaCompareComp0 = value;
             rs->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
         }
         break;
     case RENDER_OPTION_ALPHA_COMPARE_COMP1:
         if (rs->alphaCompareComp1 != value) {
-            rs->alphaCompareComp1 = (u8) value;
+            rs->alphaCompareComp1 = value;
             rs->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
         }
         break;
     case RENDER_OPTION_ALPHA_COMPARE_OP:
         if (rs->alphaCompareOp != value) {
-            rs->alphaCompareOp = (u8) value;
+            rs->alphaCompareOp = value;
             rs->pendingRenderFlags |= RENDER_DIRTY_ALPHA_COMPARE;
         }
         break;
     case RENDER_OPTION_Z_COMP_LOC:
         if (rs->zCompLoc != value) {
-            rs->zCompLoc = (u8) value;
+            rs->zCompLoc = value;
             rs->pendingRenderFlags |= RENDER_DIRTY_Z_COMP_LOC;
         }
         break;
@@ -835,7 +835,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
     case RENDER_OPTION_CULL_MODE:
         /* A flipped winding swaps which GXCullMode literal means front vs back. */
         if (rs->windingFlipped == 1) {
-            switch ((s32) value) {
+            switch (value) {
             case GX_CULL_FRONT:
                 value = GX_CULL_BACK;
                 break;
@@ -845,13 +845,13 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
             }
         }
         if (rs->cullModeValue != value) {
-            rs->cullModeValue = (u8) value;
+            rs->cullModeValue = value;
             rs->pendingRenderFlags |= RENDER_DIRTY_CULL_MODE;
         }
         break;
     case RENDER_OPTION_BLEND_ENABLE:
         if (rs->blendEnable != value) {
-            rs->blendEnable = (u8) value;
+            rs->blendEnable = value;
             rs->pendingRenderFlags |= RENDER_DIRTY_BLEND_MODE;
         }
         break;
@@ -859,44 +859,44 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
         if (rs->blendType != value) {
             if ((u8) value == 2) {
                 rs->blendType = 2;
-                rs->blendLogicOp = (u8) (value >> 8);
+                rs->blendLogicOp = (value >> 8);
             } else {
-                rs->blendType = (u8) value;
+                rs->blendType = value;
             }
             rs->pendingRenderFlags |= RENDER_DIRTY_BLEND_MODE;
         }
         break;
     case RENDER_OPTION_BLEND_SRC_FACTOR:
         if (rs->blendSrcFactor != value) {
-            rs->blendSrcFactor = (u8) value;
+            rs->blendSrcFactor = value;
             rs->pendingRenderFlags |= RENDER_DIRTY_BLEND_MODE;
         }
         break;
     case RENDER_OPTION_BLEND_DST_FACTOR:
         if (rs->blendDstFactor != value) {
-            rs->blendDstFactor = (u8) value;
+            rs->blendDstFactor = value;
             rs->pendingRenderFlags |= RENDER_DIRTY_BLEND_MODE;
         }
         break;
     case RENDER_OPTION_LIGHTING_ENABLED:
         if (rs->lightingEnabled != value) {
-            rs->lightingEnabled = (u8) value;
+            rs->lightingEnabled = value;
             rs->lightMaskDirty = rs->lightRequestMask;
         }
         break;
     case RENDER_OPTION_DITHER_ENABLE:
         if (rs->ditherEnable != value) {
-            GXSetDither((u8) value);
-            rs->ditherEnable = (u8) value;
+            GXSetDither(value);
+            rs->ditherEnable = value;
         }
         break;
     case RENDER_OPTION_0x1D:
-        rs->unk6B7 = (s8) value;
+        rs->unk6B7 = value;
         break;
     case RENDER_OPTION_FOG_ENABLE_ALIAS:
     case RENDER_OPTION_FOG_ENABLE:
         if (rs->fogEnable != value) {
-            rs->fogEnable = (u8) value;
+            rs->fogEnable = value;
             rs->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
@@ -909,7 +909,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
     case RENDER_OPTION_FOG_TYPE_ALIAS:
     case RENDER_OPTION_FOG_TYPE:
         if (rs->fogType != value) {
-            rs->fogType = (u8) value;
+            rs->fogType = value;
             rs->pendingRenderFlags |= RENDER_DIRTY_FOG;
         }
         break;
@@ -939,7 +939,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
         break;
     case RENDER_OPTION_DEPTH_BIAS:
         if (rs->depthBiasRaw != value) {
-            rs->depthBiasRaw = (u8) value;
+            rs->depthBiasRaw = value;
             rs->chanMtx[3][2][2] = rs->unk1C4 + (u8) value;
             rs->dirtyChannelMask |= 4;
         }
@@ -951,7 +951,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
         break;
     case RENDER_OPTION_CLIP_MODE:
         if (rs->clipModeValue != value) {
-            rs->clipModeValue = (u8) value;
+            rs->clipModeValue = value;
             rs->pendingRenderFlags |= RENDER_DIRTY_CLIP_MODE;
         }
         break;
@@ -976,7 +976,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
             if (colorAlphaChanged & 8) {
                 GXSetAlphaUpdate((value >> 3) & 1);
             }
-            rs->colorAlphaUpdate = (u8) value;
+            rs->colorAlphaUpdate = value;
         }
         break;
     case RENDER_OPTION_TEV_COLOR0_ALIAS:
@@ -1008,8 +1008,8 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
 
     case RENDER_OPTION_SCISSOR_OFFSET:
         if (rs->scissorOffsetX != (s16) value || rs->scissorOffsetY != (s16) ((s32) value >> 0x10)) {
-            rs->scissorOffsetX = (s16) value;
-            rs->scissorOffsetY = (s16) ((s32) value >> 0x10);
+            rs->scissorOffsetX = value;
+            rs->scissorOffsetY = ((s32) value >> 0x10);
             rs->pendingRenderFlags |= RENDER_DIRTY_SCISSOR_OFFSET;
         }
         break;
@@ -1175,10 +1175,10 @@ void SetWindingFlipped(s32 flipped) {
         switch (flipped) {
         case 0:
             SetRenderOption(RENDER_OPTION_CULL_MODE, g_renderState.cullModeValue);
-            g_renderState.windingFlipped = (u8) flipped;
+            g_renderState.windingFlipped = flipped;
             break;
         case 1:
-            g_renderState.windingFlipped = (u8) flipped;
+            g_renderState.windingFlipped = flipped;
             SetRenderOption(RENDER_OPTION_CULL_MODE, g_renderState.cullModeValue);
             break;
         }
@@ -1199,10 +1199,10 @@ void SetTevSwapModeTable(s32 index, s32 red, s32 green, s32 blue, s32 alpha) {
     TevSwapModeRecord *p = &g_renderState.tevSwapTables[index];
 
     if (p->red != red || p->green != green || p->blue != blue || p->alpha != alpha) {
-        p->red = (u8) red;
-        p->green = (u8) green;
-        p->blue = (u8) blue;
-        p->alpha = (u8) alpha;
+        p->red = red;
+        p->green = green;
+        p->blue = blue;
+        p->alpha = alpha;
         g_renderState.pendingRenderFlags |= RENDER_DIRTY_TEV_SWAP0 << index;
     }
 }
@@ -1405,7 +1405,7 @@ void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
  *
  * Case bodies are in jump-table order (1,2,3,4,5,6,0x1A,0x1B,0x1C,0xB,
  * 0x1D,0x1E). `param` is u32; case 0xB masks it with 0xFFFF. The alpha
- * cases compare `(s32) entry[k]`. The remap loops start with
+ * cases compare `entry[k]`. The remap loops start with
  * `for (i = rascMask = 0; ...)`, which gives a counted ctr loop.
  *
  * The alpha cases get their remap value from the RemapAlphaSel inline.
@@ -1648,11 +1648,11 @@ void SetTevColorOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg
 
     if (rec->terminator != 0 || rec->colorOp != op || rec->colorBias != bias || rec->colorScale != scale || rec->colorClamp != clamp || rec->colorOutReg != outReg) {
         rec->terminator = 0;
-        rec->colorOp = (u8) op;
-        rec->colorBias = (u8) bias;
-        rec->colorScale = (u8) scale;
-        rec->colorClamp = (u8) clamp;
-        rec->colorOutReg = (u8) outReg;
+        rec->colorOp = op;
+        rec->colorBias = bias;
+        rec->colorScale = scale;
+        rec->colorClamp = clamp;
+        rec->colorOutReg = outReg;
         rs->tevStageDirtyMask |= 1 << stage;
         rec->dirty |= 1;
     }
@@ -1673,10 +1673,10 @@ void SetTevColorIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
     TevStageRecord *rec = &rs->tevStages[stage];
 
     if (rec->colorInA != a || rec->colorInB != b || rec->colorInC != c || rec->colorInD != d) {
-        rec->colorInA = (u8) a;
-        rec->colorInB = (u8) b;
-        rec->colorInC = (u8) c;
-        rec->colorInD = (u8) d;
+        rec->colorInA = a;
+        rec->colorInB = b;
+        rec->colorInC = c;
+        rec->colorInD = d;
         rs->tevStageDirtyMask |= 1 << stage;
         rec->dirty |= 2;
     }
@@ -1700,11 +1700,11 @@ void SetTevAlphaOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg
 
     if (rec->alphaPreset != 0 || rec->alphaOp != op || rec->alphaBias != bias || rec->alphaScale != scale || rec->alphaClamp != clamp || rec->alphaOutReg != outReg) {
         rec->alphaPreset = 0;
-        rec->alphaOp = (u8) op;
-        rec->alphaBias = (u8) bias;
-        rec->alphaScale = (u8) scale;
-        rec->alphaClamp = (u8) clamp;
-        rec->alphaOutReg = (u8) outReg;
+        rec->alphaOp = op;
+        rec->alphaBias = bias;
+        rec->alphaScale = scale;
+        rec->alphaClamp = clamp;
+        rec->alphaOutReg = outReg;
         rs->tevStageDirtyMask |= 1 << stage;
         rec->dirty |= 4;
     }
@@ -1725,10 +1725,10 @@ void SetTevAlphaIn(s32 stage, s32 a, s32 b, s32 c, s32 d) {
     TevStageRecord *rec = &rs->tevStages[stage];
 
     if (rec->alphaInA != a || rec->alphaInB != b || rec->alphaInC != c || rec->alphaInD != d) {
-        rec->alphaInA = (u8) a;
-        rec->alphaInB = (u8) b;
-        rec->alphaInC = (u8) c;
-        rec->alphaInD = (u8) d;
+        rec->alphaInA = a;
+        rec->alphaInB = b;
+        rec->alphaInC = c;
+        rec->alphaInD = d;
         rs->tevStageDirtyMask |= 1 << stage;
         rec->dirty |= 8;
     }
@@ -1766,7 +1766,7 @@ void SetTevOrderChannel(s32 stage, s32 channel) {
     TevStageRecord *rec = &rs->tevStages[stage];
 
     if (rec->channel != channel) {
-        rec->channel = (u8) channel;
+        rec->channel = channel;
         rs->tevStageDirtyMask |= 1 << stage;
         rec->dirty |= 0x10;
     }
@@ -1787,8 +1787,8 @@ void SetTevSwapMode(s32 stage, s32 rasSwap, s32 texSwap) {
     TevStageRecord *rec = &rs->tevStages[stage];
 
     if (rec->rasSwap != rasSwap || rec->texSwap != texSwap) {
-        rec->rasSwap = (u8) rasSwap;
-        rec->texSwap = (u8) texSwap;
+        rec->rasSwap = rasSwap;
+        rec->texSwap = texSwap;
         rs->tevStageDirtyMask |= 1 << stage;
         rec->dirty |= 0x80;
     }
@@ -1821,7 +1821,7 @@ void SetTexCoordGenValue(s32 slot, s32 value) {
     TexCoordGenRecord *rec = &rs->texGens[slot];
 
     if (rec->value != value) {
-        rec->value = (u8) value;
+        rec->value = value;
         rs->texGenDirtyMask |= 1 << slot;
     }
 }
@@ -2126,49 +2126,49 @@ void SetChannelParams(s32 chan, u32 fieldMask, ...) {
     va_start(args, fieldMask);
 
     if (fieldMask & 1) {
-        u8 val = (u8) va_arg(args, s32);
+        u8 val = va_arg(args, s32);
         if (val != record->enable) {
             record->enable = val;
             changed |= chanBit;
         }
     }
     if (fieldMask & 2) {
-        u8 val = (u8) va_arg(args, s32);
+        u8 val = va_arg(args, s32);
         if (val != record->ambSrc) {
             record->ambSrc = val;
             changed |= chanBit;
         }
     }
     if (fieldMask & 4) {
-        u32 val = (u32) va_arg(args, s32);
+        u32 val = va_arg(args, s32);
         if (val != *(u32 *) &record->ambColor) {
             *(u32 *) &record->ambColor = val;
             changed |= chanBit;
         }
     }
     if (fieldMask & 8) {
-        u8 val = (u8) va_arg(args, s32);
+        u8 val = va_arg(args, s32);
         if (val != record->matSrc) {
             record->matSrc = val;
             changed |= chanBit;
         }
     }
     if (fieldMask & 0x10) {
-        u32 val = (u32) va_arg(args, s32);
+        u32 val = va_arg(args, s32);
         if (val != *(u32 *) &record->matColor) {
             *(u32 *) &record->matColor = val;
             changed |= chanBit;
         }
     }
     if (fieldMask & 0x20) {
-        u8 val = (u8) va_arg(args, s32);
+        u8 val = va_arg(args, s32);
         if (val != record->diffFn) {
             record->diffFn = val;
             changed |= chanBit;
         }
     }
     if (fieldMask & 0x40) {
-        u8 val = (u8) va_arg(args, s32);
+        u8 val = va_arg(args, s32);
         if (val != record->attnFn) {
             record->attnFn = val;
             changed |= chanBit;
@@ -2573,13 +2573,13 @@ void BindTexture(s32 texId) {
     }
 
     if (texId < 0) {
-        rs->cachedTextureId = (u16) -1;
+        rs->cachedTextureId = -1;
         rs->drawItemList = NULL;
         SetUntexturedSlots();
     } else {
         void *slot;
 
-        rs->cachedTextureId = (u16) texId;
+        rs->cachedTextureId = texId;
         slot = GetTextureCacheSlot(rs->texBindingCache, texId);
         rs->drawItemList = slot;
         if (slot != NULL) {
@@ -3141,8 +3141,8 @@ void FlushChannelState(void) {
         rs->tevStageDirtyMask = 0;
         rs->texObjDirtyMask = 0;
         if (stageCount != rs->numTevStages) {
-            rs->numTevStages = (u8) stageCount;
-            GXSetNumTevStages((u8) stageCount);
+            rs->numTevStages = stageCount;
+            GXSetNumTevStages(stageCount);
         }
 
         /* GXSetChanCtrl targets GX_COLOR0(0) for records 0/1 and GX_ALPHA0(2)
@@ -3194,7 +3194,7 @@ void FlushChannelState(void) {
                 }
             }
         }
-        GXSetNumChans((u8) (((chanTypeMask >> 1U) & 1) + (chanTypeMask & 1)));
+        GXSetNumChans((((chanTypeMask >> 1U) & 1) + (chanTypeMask & 1)));
     }
 
     if (rs->vtxDescDirtyMask != 0) {

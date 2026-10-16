@@ -88,7 +88,7 @@ void BuildShapePathExtraData(Actor *actor) {
         for (j = 1; j < list[0]; j++) {
             AddVecInPlace(&stretch->center, &points[list[1 + j]]);
         }
-        ScaleVec(&stretch->center, &stretch->center, 1.0f / (f32) list[0]);
+        ScaleVec(&stretch->center, &stretch->center, 1.0f / list[0]);
         stretch++;
         list += list[0] + 1;
     }

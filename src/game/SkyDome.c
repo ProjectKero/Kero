@@ -322,7 +322,7 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
         asm { mtspr GQR6, gqr }
     }
 
-    segStep = (PI_F / 2.0f) / (f32) dome->segments;
+    segStep = (PI_F / 2.0f) / dome->segments;
     {
         f32 c, s;
         Vec p;
@@ -403,7 +403,7 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
         f32 segAngle;
 
         segAngle = 0.0f;
-        SinCosPoly(&s, &c, dome->topAngle + (f32) ring * ((PI_F / 2.0f) - dome->topAngle) / (f32) dome->rings);
+        SinCosPoly(&s, &c, dome->topAngle + ring * ((PI_F / 2.0f) - dome->topAngle) / dome->rings);
         if (ring < dome->rings + 1) {
             ringY = dome->radius * c + dome->centerY;
             ringRadius = dome->radius * s;
@@ -411,7 +411,7 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
             ringY = dome->skirtY;
             ringRadius = dome->radius;
         }
-        t = (f32) ring / (f32) (dome->rings + 1);
+        t = ring / (f32) (dome->rings + 1);
         if (dome->quarterBoundsMin.y > ringY) {
             dome->quarterBoundsMin.y = ringY;
         }
@@ -511,7 +511,7 @@ void DrawSkyDome(struct SceneView *view, SkyDome *dome) {
         if (dome->texCacheSlots[i] >= 0) {
             u16 *quad;
 
-            RotYToMtx44(mtx.m, PI_F * (f32) i / 2.0f);
+            RotYToMtx44(mtx.m, PI_F * i / 2.0f);
             mtx.m[3][0] = dome->pos.x;
             mtx.m[3][1] = dome->pos.y;
             mtx.m[3][2] = dome->pos.z;
