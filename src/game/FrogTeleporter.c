@@ -805,7 +805,7 @@ static inline GXColor QuantizedColor(f32 *rgba) {
 /**
  * @note Address: 0x80050B00
  * @note Size: 0x45C
- * @note Match: 99.91% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Draw callback of a ParticleTask whose particles are plain camera-facing quads
  * in their own color and no texture: `size` either side of the particle's
@@ -817,9 +817,6 @@ static inline GXColor QuantizedColor(f32 *rgba) {
  *
  * The colour is quantized in its own inline helper: its array then gets the
  * stack slot below SetColorQuadBlendState's fog flag, as in retail.
- *
- * NonMatching: saved-register numbering only; retail keeps the fog flag in
- * r31 and the vertex array address in r30, ours the other way round.
  */
 void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
@@ -904,7 +901,7 @@ void DrawParticleColorQuads(SceneView *view, Actor *node, void *item) {
                 GXWGFifo.u32 = *(u32 *) &packed;
             }
         }
-        if (fogWasOn != 0) {
+        if (fogWasOn) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
         }
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
