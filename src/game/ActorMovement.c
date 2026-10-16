@@ -1522,7 +1522,7 @@ void UpdateLockedThrowTrajectoryMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 99.35% (fuzzy) 105 (objcmp) 105 (rawdiff)
+ * @note Match: 99.36% (fuzzy) 103 (objcmp) 103 (rawdiff)
  *
  * Movement state of a frog jumping to a fly (pose 0x1F, set by StartJumpToFly
  * once the fly has held the frog for a second; supportNode is the fly). Runs
@@ -1678,11 +1678,8 @@ finish_hit_reaction:
             }
             break;
         }
-        /* Before frame 0xE9 the jump animation plays on like any other: fall
-         * through and advance it. */
-        /* fallthrough */
-
-    default:
+        /* Before frame 0xE9 the jump animation advances. Other indexes do
+         * nothing here. */
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
         if (arg1->animTime >= 0xD8U) {
             s32 atEnd;
