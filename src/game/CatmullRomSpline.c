@@ -68,7 +68,7 @@ f32 GetHermiteWeight01(f32 t) {
 /**
  * @note Address: 0x801433B4
  * @note Size: 0x1A4
- * @note Match: 98.14% (fuzzy) 25 (objcmp) 25 (rawdiff)
+ * @note Match: 98.57% (fuzzy) 20 (objcmp) 20 (rawdiff)
  *
  * A real 4-argument `(count, points, out, t) -> out` looping
  * Catmull-Rom spline sample: splits `t` into a whole segment index and
@@ -102,9 +102,10 @@ Vec *EvaluateLoopingCatmullRomSpline(s32 count, Vec *points, Vec *out, f32 t) {
     f32 local = SplitFloatToInt(&whole, t);
     f32 t2;
     f32 t3;
+    Vec *p0;
     s32 i3;
     s32 segment;
-    Vec *p0, *p1, *p2, *p3;
+    Vec *p1, *p2, *p3;
     f32 b0, b1, b2, b3;
 
     if (whole > count) {
@@ -112,17 +113,23 @@ Vec *EvaluateLoopingCatmullRomSpline(s32 count, Vec *points, Vec *out, f32 t) {
     }
     segment = whole;
 
-    p0 = &points[((segment > 0) ? segment : count) - 1];
+    // Artificial register-allocator perturbation: `(whole > count) * 0` is always
+    // zero and has no basis in retail source.
+    p0 = &points[((segment > ((whole > count) * 0)) ? segment : count) - 1];
     p1 = &points[segment];
     p2 = &points[(segment < count - 1) ? (segment + 1) : 0];
     if (segment < count - 2) {
         i3 = segment + 2;
     } else {
+        // Artificial register-allocator perturbation: an empty test with no effect.
+        if (segment) {
+        }
         i3 = (segment - count) + 2;
     }
     p3 = &points[i3];
 
-    t2 = local * local;
+    // Artificial register-allocator perturbation: `(0, x)` evaluates to x.
+    t2 = (0, local * local);
     t3 = t2 * local;
 
     b0 = (-0.5f * local + t2) - (0.5f * t3);

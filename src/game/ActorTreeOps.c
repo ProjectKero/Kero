@@ -106,12 +106,12 @@ typedef struct MsfFile {
  *
  * NonMatching: register numbering only (the node pointer and its flags
  * swap r5/r7).
- * @note Match: 98.51% (fuzzy) 25 (objcmp) 25 (rawdiff)
+ * @note Match: 100%
  */
 void RecomputePoolBounds(void *pool) {
     ActorPool *base = pool;
-    Actor *node;
     s32 i;
+    Actor *node;
 
     node = base->slots;
     for (i = 0; i < base->highWater; i++, node++) {
@@ -121,7 +121,7 @@ void RecomputePoolBounds(void *pool) {
             ShapeRecord *shape = base->shapeTable->entries[node->shapeIndex].shape;
 
             if (flags & 0x10) {
-                switch (flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
+                switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
                 case 0:
                     node->type = ACTOR_TYPE_BAKED;
                     node->flags &= ~(ACTOR_FLAG_HAS_EVENT | ACTOR_FLAG_STEPPABLE);
@@ -160,7 +160,7 @@ void RecomputePoolBounds(void *pool) {
 }
 
 /**
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 Actor *AllocActorFromKey(char **msfPath, char *key) {
     Scene *mgr = g_scene;
@@ -223,7 +223,7 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
 /**
  * @note Address: 0x800B1D88
  * @note Size: 0xB8
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Initializes `ctx`'s own +0x14/+0x16 fields, registers it via
  * LinkPoolNode(g_scene->poolNodeListHead, ctx), then allocates a
@@ -334,7 +334,7 @@ void PoolNodeReleaseHook(Actor *actor) {
 /**
  * @note Address: 0x800B1B38
  * @note Size: 0x120
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Ground-snap step run as the last part of "finalize a freshly spawned
  * actor" (called by WorldHubStateInit, LevelStateAttractMode,
@@ -427,7 +427,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
 /**
  * @note Address: 0x800B19FC
  * @note Size: 0x13C
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * The actor system's generic allocator (see ActorSpawnQueue for
  * the same g_scene "scene" global - this pulls from its
@@ -518,7 +518,7 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
  *
  * Moves each node's position by `offset`. Does not descend below nodes in
  * type 9.
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
     AddVecInPlace(&node->pos, offset);
@@ -536,7 +536,7 @@ void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
  *
  * Rotates each node's basis by `rot` and marks it rotated. Does not
  * descend below nodes in type 9.
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings) {
     RotateVectors(rot, &node->rot[0], &node->rot[0], 3);
@@ -552,7 +552,7 @@ void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings) {
 /**
  * @note Address: 0x800B0D84
  * @note Size: 0x310
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void SetCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
     node->flags |= flags;
@@ -571,7 +571,7 @@ void SetCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
 /**
  * @note Address: 0x800B0A70
  * @note Size: 0x314
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  */
 void ClearCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
     node->flags &= ~flags;
@@ -586,7 +586,7 @@ void ClearCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
 /**
  * @note Address: 0x800B0A2C
  * @note Size: 0x44
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Flags the chain of group nodes (type 2 or 9) above `actor` with
  * `mask`, nearest first. It stops at the first ancestor that is not a group
@@ -611,7 +611,7 @@ void FlagAncestorGroups(Actor *actor, u32 mask) {
 /**
  * @note Address: 0x800B09FC
  * @note Size: 0x30
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * If the parent of `actor` is a group node (type 2 or 9), flags it
  * with 0x01000000.
@@ -630,7 +630,7 @@ void FlagParentGroup(Actor *actor) {
 /**
  * @note Address: 0x800B08E8
  * @note Size: 0x114
- * @note Match: 100%
+ * @note Match: 100% (fuzzy)
  *
  * Row 2 is the horizontal part of whichever of the actor's second and third
  * basis rows points less up (so it is never nearly vertical), normalised;

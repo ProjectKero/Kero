@@ -860,7 +860,7 @@ config.libs = [
             Object(NonMatching, "game/VsArena.c"),
             Object(Matching, "game/SoundTestStateCluster.c"),
             Object(Matching, "game/ProjectActorDecal.c"),  # fn_800C6F68 (0x800C6F68, size 0x1B4): landed from the previously-unclaimed gap before game/OctreeCollision.c - but, unlike that unit (the mesh octree's clip and ray queries), this one is its own thing: appends a new marker-decal slot to a fixed 0x40-capacity array, lazily allocating a vertex-record list via fn_8012F588 (real 3-arg signature, already confirmed via game/FlushActorMarkerQueue.c's identical call), computing 5 corner-delta values via a real paired-single dot-product asm island (hand-transcribed, not hand-derived as scalar C, to avoid silently miscomputing), then handing them to fn_800C98C0 (real 4-arg signature already confirmed via game/fn_8004E574.c/game/DrawActorMarkerGeometry.c's own landed calls - m2c guessed a bogus 14-argument call here from live-but-unused registers, a real instance of the over-guessing bug class this project's playbook warns about). Only commits the new slot if fn_800C98C0 produced any vertex-record words. NonMatching - control flow/fields/callees confirmed correct via disasm.
-            Object(NonMatching, "game/OctreeCollision.c"),  # ClipPolygonAgainstPlane (GQR6 normal lerp) and register allocation
+            Object(NonMatching, "game/OctreeCollision.c"),  # register allocation
             Object(Matching, "game/SfxVoiceControls.c"),
             Object(Matching, "game/AmbientSoundChannel.c"),
             Object(Matching, "game/AmbientSoundChannel_2.c"),
