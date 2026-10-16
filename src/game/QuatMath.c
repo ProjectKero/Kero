@@ -9,51 +9,6 @@
 #include "game/Mtx44Identity.h"
 #include "game/BlizzardMonster.h"
 
-/* The quaternion of the rotation in `m` (row-vector convention, as
- * QuatToMtx44 builds), after Shoemake: from the trace when it is
- * positive, otherwise from the largest diagonal element. Retail indexes
- * the second case through the flat element array. */
-static inline void Mtx44ToQuatInline(Quaternion *dst, Mtx44 m) {
-    f32 trace = m[0][0] + m[1][1] + m[2][2];
-
-    if (trace > g_zeroFloat) {
-        f32 t = m[3][3] + trace;
-        f32 s = kHalf * FastInvSqrt(t);
-
-        dst->x = s * (m[1][2] - m[2][1]);
-        dst->y = s * (m[2][0] - m[0][2]);
-        dst->z = s * (m[0][1] - m[1][0]);
-        dst->w = s * t;
-    } else {
-        f32 *e = m[0];
-        f32 q[4];
-        f32 s;
-        s32 i, j, k;
-
-        i = 0;
-        if (e[5] > e[0]) {
-            i = 1;
-        }
-        if (e[10] > e[i * 4 + i]) {
-            i = 2;
-        }
-        j = kQuatNextAxis[i];
-        k = kQuatNextAxis[j];
-        s = FastSqrt(kFloatOne + (e[i * 4 + i] - (e[j * 4 + j] + e[k * 4 + k])));
-        q[i] = s * kHalf;
-        if (s != g_zeroFloat) {
-            s = kHalf / s;
-        }
-        q[3] = s * (e[j * 4 + k] - e[k * 4 + j]);
-        q[j] = s * (e[i * 4 + j] + e[j * 4 + i]);
-        q[k] = s * (e[i * 4 + k] + e[k * 4 + i]);
-        dst->x = q[0];
-        dst->y = q[1];
-        dst->z = q[2];
-        dst->w = q[3];
-    }
-}
-
 /**
  * @note Address: 0x80143168
  * @note Size: 0xD4
@@ -93,88 +48,115 @@ void QuatToMtx33(Mtx33 dst, Quaternion *q) {
  * @note Address: 0x80142F3C
  * @note Size: 0x22C
  *
- * The quaternion of the rotation in `m`.
- *
- * NonMatching: register numbering only.
- * @note Match: 96.55% (fuzzy) 62 (objcmp) 62 (rawdiff)
+ * The quaternion of the rotation in `m` (row-vector convention, as
+ * QuatToMtx44 builds), after Shoemake: from the trace when it is
+ * positive, otherwise from the largest diagonal element. Retail indexes
+ * the second case through the flat element array.
+ * @note Match: 100%
  */
 void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
-    Mtx44ToQuatInline(dst, m);
+    f32 s, q[4];
+    s32 i, j, k;
+    f32 *e = m[0];
+
+    if (m[0][0] + m[1][1] + m[2][2] > g_zeroFloat) {
+        f32 t = m[0][0] + m[1][1] + m[2][2] + m[3][3];
+
+        s = kHalf * FastInvSqrt(t);
+        dst->x = s * (m[1][2] - m[2][1]);
+        dst->y = s * (m[2][0] - m[0][2]);
+        dst->z = s * (m[0][1] - m[1][0]);
+        dst->w = s * t;
+    } else {
+        i = 0;
+        if (e[5] > e[0]) {
+            i = 1;
+        }
+        if (e[10] > e[i * 4 + i]) {
+            i = 2;
+        }
+        j = kQuatNextAxis[i];
+        k = kQuatNextAxis[j];
+        s = FastSqrt(kFloatOne + (e[i * 4 + i] - (e[j * 4 + j] + e[k * 4 + k])));
+        q[i] = s * kHalf;
+        if (s != g_zeroFloat) {
+            s = kHalf / s;
+        }
+        q[3] = s * (e[j * 4 + k] - e[k * 4 + j]);
+        q[j] = s * (e[i * 4 + j] + e[j * 4 + i]);
+        q[k] = s * (e[i * 4 + k] + e[k * 4 + i]);
+        dst->x = q[0];
+        dst->y = q[1];
+        dst->z = q[2];
+        dst->w = q[3];
+    }
 }
 
 /**
  * @note Address: 0x80142CB4
  * @note Size: 0x288
- * @note Match: 93.04% (fuzzy) 92 (objcmp) 92 (rawdiff)
+ * @note Match: 95.12% (fuzzy) 40 (objcmp) 40 (rawdiff)
  *
  * The quaternion of the 3x3 rotation `m` (e.g. an actor's basis rows),
- * padded to a 4x4 matrix and converted as Mtx44ToQuat does. Retail writes
- * the conversion out here instead of sharing Mtx44ToQuat's: it indexes the
- * local matrix directly, recomputing its stack address at each access; the
- * pivot's diagonal and off-diagonal reads index it as 16 floats.
+ * padded to a 4x4 matrix and converted as Mtx44ToQuat does. Retail fills
+ * the padded matrix through an `f32 *` (so kFloatOne, a writable global,
+ * is reloaded in the pivot branch), picks the pivot from the source
+ * diagonal and indexes the padded matrix as 16 floats, recomputing its
+ * stack address at each access.
  *
- * NonMatching: 92 raw diffs remain (FPR numbering in the diagonal-pivot
- * branch + 4-instruction length difference, target=648, base=644). In
- * that branch retail reloads kFloatOne and keeps m[2][2] in a register,
- * where this build keeps kFloatOne from the fill and reloads m[2][2].
- * Tried without gain: filling through an `f32 *` or an inline
- * Mtx33ToMtx44, `full.m[3][3]` in place of kFloatOne under the root, sharing
- * Mtx44ToQuatInline (142), 1.0f literals
- * (137, 138), two-dimensional pivot indexing (142) and an `f32 *` to the
- * matrix for the pivot reads (145).
+ * NonMatching: 40 raw diffs remain, all GPR numbering and scheduling of
+ * the pivot branch's index arithmetic (retail keeps i * 4 in r31 and
+ * computes &e[i * 5] before loading k). Every FPR and instruction count
+ * matches. Tried without gain: declaration orders and block scopes, int
+ * indices, other index spellings, two-dimensional or `d[]` pivot reads,
+ * the ternary for `kHalf / s`, sharing Mtx44ToQuat's body as an inline.
  */
 void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
     AlignedMtx44 full;
-    f32 trace;
+    f32 s, q[4];
+    s32 i, j, k;
+    f32 *d = (f32 *)full.m;
 
-    trace = m[0][0] + m[1][1] + m[2][2];
+    d[0] = m[0][0];
+    d[1] = m[0][1];
+    d[2] = m[0][2];
+    d[3] = g_zeroFloat;
+    d[4] = m[1][0];
+    d[5] = m[1][1];
+    d[6] = m[1][2];
+    d[7] = g_zeroFloat;
+    d[8] = m[2][0];
+    d[9] = m[2][1];
+    d[10] = m[2][2];
+    d[11] = g_zeroFloat;
+    d[12] = g_zeroFloat;
+    d[13] = g_zeroFloat;
+    d[14] = g_zeroFloat;
+    d[15] = kFloatOne;
 
-    full.m[0][1] = m[0][1];
-    full.m[0][2] = m[0][2];
-    full.m[0][3] = g_zeroFloat;
-    full.m[1][0] = m[1][0];
-    full.m[1][1] = m[1][1];
-    /* Artificial register-allocator perturbation with no retail source basis. */
-    full.m[0][0] = m[0][0];
-    full.m[1][2] = m[1][2];
-    full.m[1][3] = g_zeroFloat;
-    full.m[2][0] = m[2][0];
-    full.m[2][1] = m[2][1];
-    full.m[2][2] = m[2][2];
-    full.m[2][3] = g_zeroFloat;
-    full.m[3][0] = g_zeroFloat;
-    full.m[3][1] = g_zeroFloat;
-    full.m[3][2] = g_zeroFloat;
-    /* Artificial register-allocator perturbation with no retail source basis. */
-    trace = m[0][0] + m[1][1] + m[2][2];
-    full.m[3][3] = kFloatOne;
+    if (m[0][0] + m[1][1] + m[2][2] > g_zeroFloat) {
+        f32 t = m[0][0] + m[1][1] + m[2][2] + full.m[3][3];
 
-    if (trace > g_zeroFloat) {
-        f32 t = full.m[3][3] + trace;
-        f32 s = kHalf * FastInvSqrt(t);
-
+        s = kHalf * FastInvSqrt(t);
         dst->x = s * (full.m[1][2] - full.m[2][1]);
         dst->y = s * (full.m[2][0] - full.m[0][2]);
         dst->z = s * (full.m[0][1] - full.m[1][0]);
         dst->w = s * t;
     } else {
-        f32 q[4];
-        f32 s;
-        s32 i, j, k;
-
         i = 0;
-        if (full.m[1][1] > full.m[0][0]) {
+        if (m[1][1] > m[0][0]) {
             i = 1;
         }
-        if (full.m[2][2] > ((f32 *) full.m)[i * 4 + i]) {
+        if (m[2][2] > ((f32 *) full.m)[i * 4 + i]) {
             i = 2;
         }
         j = kQuatNextAxis[i];
         k = kQuatNextAxis[j];
-        /* Artificial register-allocator perturbation with no retail source basis. */
-        s = FastSqrt(kFloatOne + (((f32 *) full.m)[(i * 4 + i) & 0xFFFFFFFFFFFFFFFFu] - (((f32 *) full.m)[j * 4 + j] + ((f32 *) full.m)[k * 4 + k])));
+        s = FastSqrt(kFloatOne + (((f32 *) full.m)[i * 4 + i] - (((f32 *) full.m)[j * 4 + j] + ((f32 *) full.m)[k * 4 + k])));
         q[i] = s * kHalf;
-        s = (s != g_zeroFloat) ? kHalf / s : s;
+        if (s != g_zeroFloat) {
+            s = kHalf / s;
+        }
         q[3] = s * (((f32 *) full.m)[j * 4 + k] - ((f32 *) full.m)[k * 4 + j]);
         q[j] = s * (((f32 *) full.m)[i * 4 + j] + ((f32 *) full.m)[j * 4 + i]);
         q[k] = s * (((f32 *) full.m)[i * 4 + k] + ((f32 *) full.m)[k * 4 + i]);
