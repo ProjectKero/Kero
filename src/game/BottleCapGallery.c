@@ -704,7 +704,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
 /**
  * @note Address: 0x8008B248
  * @note Size: 0x7E8
- * @note Match: 99.27% (fuzzy) 86 (objcmp) 86 (rawdiff)
+ * @note Match: 99.33% (fuzzy) 58 (objcmp) 58 (rawdiff)
  *
  * The gallery's input for one frame, from `pad`'s newly pressed buttons plus
  * a press made by tilting the left stick past 0x1E and holding it (the
@@ -911,8 +911,8 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
         }
         if (pad->prevSubstickX != 0) {
             BottleCapSlot *slot = &gallery->slots[gallery->selected];
-            f32 sinA;
             f32 cosA;
+            f32 sinA;
             f32 a;
             f32 b;
             s32 row;
@@ -927,8 +927,8 @@ void HandleBottleCapGalleryInput(BottleCapGallery *gallery, PadSlot *pad) {
         }
         if (pad->prevSubstickY != 0) {
             BottleCapSlot *slot = &gallery->slots[gallery->selected];
-            f32 sinA;
             f32 cosA;
+            f32 sinA;
             f32 a;
             f32 b;
             s32 row;
