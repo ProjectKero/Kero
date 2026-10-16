@@ -158,7 +158,7 @@ NodeHandleDrawFn g_nodeHandleDrawFns[6] = {
 };
 
 /**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  */
 void GetInverseViewRotation(void *arg0, void *arg1, Mtx44 mtx) {
     f32 val;
