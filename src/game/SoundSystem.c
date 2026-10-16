@@ -89,7 +89,7 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
     sndInit(0x3C, 0x28, 0x14, 1, 0, 0xC00000);
 
     g_songBankState.soundMode = OSGetSoundMode() ^ 1;
-    SetSoundModeByte(g_songBankState.soundMode);
+    ApplySoundMode(g_songBankState.soundMode);
 
     FadeBgmMasterVolume(0, 0);
     FadeSeMasterVolume(0, 0);
@@ -148,7 +148,7 @@ void InitMusicStreamState(void) {
  * OS (whose polarity is inverted) and MusyX's output mode.
  * @note Match: 100%
  */
-void SetSoundModeByte(s32 arg0) {
+void ApplySoundMode(s32 arg0) {
     g_songBankState.soundMode = (u8) arg0;
     OSSetSoundMode(arg0 ^ 1);
     sndOutputMode(!arg0);
@@ -161,7 +161,7 @@ void SetSoundModeByte(s32 arg0) {
  * Returns the applied sound mode (0 stereo, 1 mono).
  * @note Match: 100%
  */
-s32 GetSoundModeByte(void) {
+s32 GetAppliedSoundMode(void) {
     return g_songBankState.soundMode;
 }
 
@@ -400,7 +400,7 @@ void PreloadMusicFile(s32 value) {
  * magnitude needed to reach the target over that many frames
  * (`ceil(abs(targetVolume - current) / frames)`). Either way, +0x10
  * "target" is set to `targetVolume` unconditionally. Real caller
- * confirmed: game/ForwardToSetMusicStreamVolumeRamp.c's ForwardToSetMusicStreamVolumeRamp (the
+ * confirmed: game/FadeMusicStreamVolume.c's FadeMusicStreamVolume (the
  * target of OpSetMusicStreamVolumeRamp, an actor-event opcode) forwards its
  * own 2 argSlot values here unchanged; both are read.
  *
@@ -596,7 +596,7 @@ s32 GetTopSoundGroup(void) {
 /**
  * @note Match: 100%
  */
-void ForwardToSndRemoveEmitter(SND_EMITTER *emitter) {
+void RemoveSfxEmitter(SND_EMITTER *emitter) {
     sndRemoveEmitter(emitter);
 }
 
@@ -629,7 +629,7 @@ void UpdateSoundEmitter(void *arg0, f32 *vecA, f32 *vecB, u32 arg3) {
 /**
  * @note Match: 100%
  */
-BOOL ForwardToGetMarkerStateBit(SND_EMITTER *em) {
+BOOL IsSfxEmitterActive(SND_EMITTER *em) {
     return sndCheckEmitter(em);
 }
 
@@ -641,7 +641,7 @@ BOOL ForwardToGetMarkerStateBit(SND_EMITTER *em) {
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0x7 and an 8-bit masked 2nd argument.
  */
-bool ForwardToSndFXVolume(SND_VOICEID vid, s32 volume) {
+bool SetSfxVoiceVolume(SND_VOICEID vid, s32 volume) {
     return sndFXVolume(vid, volume);
 }
 
@@ -653,7 +653,7 @@ bool ForwardToSndFXVolume(SND_VOICEID vid, s32 volume) {
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0xA and an 8-bit masked 2nd argument.
  */
-bool ForwardToSndFXPanning(SND_VOICEID vid, s32 panning) {
+bool SetSfxVoicePanning(SND_VOICEID vid, s32 panning) {
     return sndFXPanning(vid, panning);
 }
 
@@ -665,7 +665,7 @@ bool ForwardToSndFXPanning(SND_VOICEID vid, s32 panning) {
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0x83 and an 8-bit masked 2nd argument.
  */
-bool ForwardToSndFXSurroundPanning(SND_VOICEID vid, s32 surroundPanning) {
+bool SetSfxVoiceSurroundPanning(SND_VOICEID vid, s32 surroundPanning) {
     return sndFXSurroundPanning(vid, surroundPanning);
 }
 
@@ -677,7 +677,7 @@ bool ForwardToSndFXSurroundPanning(SND_VOICEID vid, s32 surroundPanning) {
  * Forwards to sndFXCtrl14 with a hardcoded category id of
  * 0x80 and a 16-bit masked 2nd argument.
  */
-bool ForwardToSndFXPitchBend(SND_VOICEID vid, s32 pitchBend) {
+bool SetSfxVoicePitchBend(SND_VOICEID vid, s32 pitchBend) {
     return sndFXPitchBend(vid, pitchBend);
 }
 
@@ -689,7 +689,7 @@ bool ForwardToSndFXPitchBend(SND_VOICEID vid, s32 pitchBend) {
  * Forwards to sndFXCtrl14 with a hardcoded category id of
  * 0x1 and a 16-bit masked 2nd argument.
  */
-bool ForwardToSndFXModulation(SND_VOICEID vid, s32 modulation) {
+bool SetSfxVoiceModulation(SND_VOICEID vid, s32 modulation) {
     return sndFXModulation(vid, modulation);
 }
 
@@ -701,7 +701,7 @@ bool ForwardToSndFXModulation(SND_VOICEID vid, s32 modulation) {
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0x5B.
  */
-bool ForwardToSndFXReverb(SND_VOICEID vid, s32 reverb) {
+bool SetSfxVoiceReverb(SND_VOICEID vid, s32 reverb) {
     return sndFXReverb(vid, reverb);
 }
 
@@ -713,7 +713,7 @@ bool ForwardToSndFXReverb(SND_VOICEID vid, s32 reverb) {
  * Forwards to sndFXCtrl with a hardcoded category id of
  * 0x5D.
  */
-bool ForwardToSndFXChorus(SND_VOICEID vid, s32 chorus) {
+bool SetSfxVoiceChorus(SND_VOICEID vid, s32 chorus) {
     return sndFXChorus(vid, chorus);
 }
 
@@ -725,8 +725,8 @@ bool ForwardToSndFXChorus(SND_VOICEID vid, s32 chorus) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Retail-contiguous with ForwardToSndFXKeyOff's
- * ForwardToSndFXKeyOff (ends exactly where this starts) -
+ * Retail-contiguous with StopSfxVoice's
+ * StopSfxVoice (ends exactly where this starts) -
  * same level-exit sound-cleanup thunk cluster. Masks its args and
  * forwards to `sndFXStartEx`
  * (sndFXStartEx, now landed) with a
@@ -735,12 +735,12 @@ bool ForwardToSndFXChorus(SND_VOICEID vid, s32 chorus) {
  * switching to the shared header regresses this call site to 7 real
  * diffs (a real `clrlwi`-style narrowing this call site's own register
  * widths don't need), same convention as
- * game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.c's own
+ * game/PlaySfxAtVolume.c's own
  * documented reasoning for the sibling
- * ForwardToSndFXStartEx call there. Sole confirmed
- * caller: ForwardSwappedToInvokeSoundFnWithCriticalSection below.
+ * StartSfxVoice call there. Sole confirmed
+ * caller: PlaySfxPannedAtVolume below.
  */
-s32 ForwardToSndFXStartEx(s32 arg0, s32 arg1, s32 arg2) {
+s32 StartSfxVoice(s32 arg0, s32 arg1, s32 arg2) {
     return sndFXStartEx(arg0, arg1, arg2, 0);
 }
 
@@ -751,7 +751,7 @@ s32 ForwardToSndFXStartEx(s32 arg0, s32 arg1, s32 arg2) {
  *
  * Forwards to MusyX sndFXKeyOff.
  */
-BOOL ForwardToSndFXKeyOff(SND_VOICEID vid) {
+BOOL StopSfxVoice(SND_VOICEID vid) {
     return sndFXKeyOff(vid);
 }
 

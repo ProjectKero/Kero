@@ -13,7 +13,7 @@
 #include "game/ScreenFade.h"
 #include "game/ChampionLevel.h"
 #include "game/FrontEnd.h"
-#include "game/ForwardToGetSoundModeByte.h"
+#include "game/GetSoundMode.h"
 #include "game/Color4f.h"
 #include "game/ShapeSkinning.h"
 #include <dolphin/mtx.h>
@@ -548,7 +548,7 @@ void ExitLevelState(void) {
         }
     }
 
-    ForwardToCancelMusicStream();
+    StopMusicStream();
     FreeTextBanner(level->banner);
     CopyPlayerCustomization(&level->throwResult);
 

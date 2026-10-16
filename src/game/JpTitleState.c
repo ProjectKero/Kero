@@ -16,7 +16,7 @@
 #include "game/Color4f.h"
 #include "game/ChampionLevel.h"
 #include "game/GameSystem.h"
-#include "game/ForwardToGetSoundModeByte.h"
+#include "game/GetSoundMode.h"
 #include "game/GameState.h"
 #include "game/NowLoadingState.h"
 #include "game/InitPadRumbleChannelTable.h"
@@ -30,7 +30,7 @@
 #include "game/ScreenFade.h"
 #include "game/SetIndirectWord.h"
 #include "game/SoundSystem.h"
-#include "game/StereoMonoModeThunk.h"
+#include "game/SoundMode.h"
 #include "game/main.h"
 #include "game/FadeState.h"
 #include "game/PadTriggerPopup.h"
@@ -133,7 +133,7 @@ TexturedRect g_jpTitleOptionsRects[0x17] = {
  * slot's flags (toggles 1 and 2). */
 static inline void LoadJpTitleOptions(JpTitleState *ctx) {
     if (g_currentSaveSlot != NULL) {
-        ctx->option[0] = ForwardToGetSoundModeByte() == 0;
+        ctx->option[0] = GetSoundMode() == 0;
         ctx->option[1] = (g_currentSaveSlot->flags >> 1) & 1;
         ctx->option[2] = (g_currentSaveSlot->flags >> 2) & 1;
     } else {
@@ -628,10 +628,10 @@ s32 UpdateJpTitleOptionsPhase(void *ctx_, PadSlot *pad, f32 dt) {
         if (g_currentSaveSlot != NULL && !(pad->trg & 0x200)) {
             if (ctx->option[0] != 0) {
                 g_currentSaveSlot->flags |= 1;
-                ForwardOneArgToSetSoundModeByte(0);
+                SetSoundMode(0);
             } else {
                 g_currentSaveSlot->flags &= ~1;
-                ForwardOneArgToSetSoundModeByte(1);
+                SetSoundMode(1);
             }
             if (ctx->option[1] != 0) {
                 if (!(g_currentSaveSlot->flags & 2)) {

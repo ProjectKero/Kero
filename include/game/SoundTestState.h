@@ -16,7 +16,7 @@ typedef struct SoundTestState {
     u16 sfxIndex;      /* 0x1A: index into the 8-byte-stride SFX name table */
     u16 voxIndex;      /* 0x1C: index into the 77-entry VOX name table, wraps mod 77 */
     u8 pad1E[2];       /* 0x1E */
-    u32 sfxHandle;     /* 0x20: PlaySfx return, closed via AlsoForwardToSndFXKeyOff */
+    u32 sfxHandle;     /* 0x20: PlaySfx return, closed via StopSfx */
 } SoundTestState;      /* 0x24 */
 
 /* The sound-test menu's context while game state 6 is active; NULL otherwise. */

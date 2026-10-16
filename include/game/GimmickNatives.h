@@ -44,7 +44,7 @@ void OpSetPlayerPendingItem(KeroFiber *owner, void *stack);
 void OpPreloadMusicTrack(KeroFiber *unused, void *ctx);
 void OpSetMusicStreamVolumeRamp(KeroFiber *dest, void *stackRaw);
 
-void AlsoForwardToCancelMusicStream(KeroFiber *record, void *stack);
+void OpStopMusicStream(KeroFiber *record, void *stack);
 
 void OpPlayStreamTrack(KeroFiber *record, void *stack);
 
@@ -61,7 +61,7 @@ void RequestSoundTestTransition(KeroFiber *record, void *stack);
 void OpResetConfigThreshold(KeroFiber *unused, void *ctx);
 void OpSetConfigStateWord(KeroFiber *dest, void *stackRaw);
 void OpGetConfigStateWord(KeroFiber *dest, void *stackRaw);
-void OpResetConfigStateByte(KeroFiber *unused, void *ctx);
+void OpDeactivateConfigState(KeroFiber *unused, void *ctx);
 void OpGetConfigThreshold(KeroFiber *dest, void *stackRaw);
 void OpResetConfigState(KeroFiber *dest, void *stackRaw);
 
@@ -162,7 +162,7 @@ void OpAimTinyTeeLaunch(KeroFiber *unused, void *endRaw);
 void OpResumeTinyTee(KeroFiber *unused, void *ctx);
 void OpPauseTinyTee(KeroFiber *unused, void *ctx);
 void OpInitTinyTee(KeroFiber *record, void *stack);
-void OpSetTaskField0C(KeroFiber *dest, void *stackRaw);
+void OpSetTaskKind(KeroFiber *dest, void *stackRaw);
 void OpReleasePoolNodeFromScene(KeroFiber *unused, void *ctx);
 void OpAllocMotionFrames(KeroFiber *dest, void *stackRaw);
 void OpSetMotionFramesRepeats(KeroFiber *dest, void *stackRaw);
@@ -185,7 +185,7 @@ void OpStartSceneLightFade(KeroFiber *record, void *stack);
 void OpProjectActorDecal(KeroFiber *dest, void *stackRaw);
 void OpAllocTaskWithRateBlockAndSpawnTemplate(KeroFiber *record, void *stack);
 void OpSetTaskCone(KeroFiber *dest, void *stackRaw);
-void OpAllocTaskAndApplyExtendedSpawnFields1(KeroFiber *record, void *stack);
+void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, void *stack);
 void OpSetTaskDrawFlags(KeroFiber *dest, void *stackRaw);
 void OpSpawnQuadParticleTask(KeroFiber *record, void *stack);
 void OpAllocTaskAndApplySpawnTemplate(KeroFiber *record, void *stack);
@@ -247,7 +247,7 @@ void OpSetUfoLaunch(KeroFiber *dest, void *stackRaw);
 void OpInitUfo(KeroFiber *record, void *stack);
 void OpSetTargetTable(KeroFiber *dest, void *stackRaw);
 void OpSetCurrentBonusBubblePoints(KeroFiber *record, void *stack);
-void OpLookupToSetCurrentActorContext(KeroFiber *record, void *stack);
+void OpSetCurrentBonusBubble(KeroFiber *record, void *stack);
 void OpResetTargetZoneSets(KeroFiber *record, void *stack);
 void OpAddTargetBox(KeroFiber *dest, void *stackRaw);
 void OpAddTargetRingRadius(KeroFiber *record, void *stack);

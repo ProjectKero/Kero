@@ -9,8 +9,8 @@
  * @note Match: 100%
  *
  * Plays sound effect `sfxId` at full volume, centered, and returns its
- * voice (ForwardToSndFXStartEx).
+ * voice (StartSfxVoice).
  */
 s32 PlaySfx(s32 sfxId) {
-    return ForwardToSndFXStartEx(sfxId, 0x7f, 0x40);
+    return StartSfxVoice(sfxId, 0x7f, 0x40);
 }

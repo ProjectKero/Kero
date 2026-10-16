@@ -2582,7 +2582,7 @@ void SetSaveScreenMessageText(const char *text) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Confirmed caller is OpSetActorResultFromGameStateThunk
+ * Confirmed caller is OpIsScreenMessageFinished
  * (SetActorResultFromGameStateThunk), invoked for
  * GAME_STATE_SAVE_SCREEN. Returns whether the Save screen's typewriter
  * box (`g_saveSlotSelectState->typewriter`) has finished its text.

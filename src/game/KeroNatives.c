@@ -144,7 +144,7 @@ extern u8 g_scriptCounter;
  * request block field like OpAddBlizzardMonsterLaunch' own trailing-field
  * pattern) into g_useEventTick, truncated to a byte.
  */
-void OpStoreEventStateByte(KeroFiber *unused, void *endRaw) {
+void OpSetUseEventTick(KeroFiber *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     g_useEventTick = (u8) *(s32 *) (end - 4);
 }
@@ -302,7 +302,7 @@ void OpRequestEndingTransition(KeroFiber *record, void *stack) {
  * Returns GetEndingStateByte() (g_endingState's second byte, 0 without one).
  * @note Match: 100%
  */
-void OpGetEndingStateByte(KeroFiber *dest, void *stack) {
+void OpIsEndingFinished(KeroFiber *dest, void *stack) {
     dest->result = GetEndingStateByte();
 }
 
@@ -511,7 +511,7 @@ void OpStartScript(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Match: 100%
  */
-void OpCheckOwnerArrayElementFieldZero(KeroFiber *dest, void *stackRaw) {
+void OpIsScriptDone(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     OwnerArrayElement *elements = (OwnerArrayElement *) dest->vm;
     dest->result = (elements[stack[-1] + 1].field0x104 == 0) ? 1 : 0;
@@ -774,7 +774,7 @@ void OpReleaseActor(KeroFiber *dest, void *stackRaw) {
  * Sets actor stack[-2]'s render slot to stack[-1] and, for slots up to 640,
  * registers it in g_actorTable[stack[-1] - 1]. Does nothing for a NULL actor.
  */
-void OpSetActorFieldBitsAndRegisterActor(KeroFiber *record, void *stack) {
+void OpSetActorRenderSlot(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     s32 base = argStack[-2];
 
@@ -1226,7 +1226,7 @@ void OpRelinkActorPoolNode(KeroFiber *owner, void *stack) {
  * stored as `current`) to stack[-3..-1] over stack[-4] seconds. Does nothing
  * without a parent.
  */
-void OpInitActorExtraDataPositionFields(KeroFiber *dest, void *stackRaw) {
+void OpStartSlideMotionFromParent(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-5];
     Actor *parent = actor->parent;
@@ -1256,7 +1256,7 @@ void OpInitActorExtraDataPositionFields(KeroFiber *dest, void *stackRaw) {
  * that rotation turned stack[-1] degrees about unit axis stack[-2], over
  * stack[-3] seconds. Does nothing without a parent.
  */
-void OpRotateAndSetActorExtraDataOrientationFields(KeroFiber *record, void *stack) {
+void OpStartTurnMotionByAxisAngle(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *base = (Actor *) argStack[-4];
     Actor *hdr = base->parent;
@@ -1295,7 +1295,7 @@ void OpRotateAndSetActorExtraDataOrientationFields(KeroFiber *record, void *stac
  * (also stored as `last`) to the rotation about the axis stack[-4..-2], over
  * stack[-5] seconds. Does nothing without a parent.
  */
-void OpSetActorExtraDataOrientationVectorFields(KeroFiber *record, void *stack) {
+void OpStartTurnMotionToAxis(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *base = (Actor *) argStack[-6];
     Actor *hdr = base->parent;
@@ -1348,7 +1348,7 @@ void OpSetSnapMotionVertices(KeroFiber *dest, void *stackRaw) {
  *
  * Returns the first word of actor stack[-1]'s extraData (no NULL check).
  */
-void OpGetExtraDataFirstWord(KeroFiber *dest, void *stackRaw) {
+void OpGetMotionTarget(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
     void *extraData = actor->extraData;
@@ -1575,7 +1575,7 @@ void OpSetMotionPlaceRotation(KeroFiber *record, void *stack) {
  * Sets motion node stack[-3]'s shapes.first and shapes.second to the shapes of
  * nodes stack[-2] and stack[-1].
  */
-void OpCopySceneLookupFieldsToExtraData(KeroFiber *record, void *stack) {
+void OpSetMotionShapes(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     ShapeTable *table = g_scene->shapeTable;
     u16 idx1 = ((Actor *) argStack[-2])->shapeIndex;
@@ -1721,7 +1721,7 @@ void OpInitScrollSurfaceMotion(KeroFiber *dest, void *stackRaw) {
  *
  * Sets actor stack[-1]'s extraData to stack[-2] and sets its flag 0x80000000.
  */
-void OpActorExtraDataPtrEvent(KeroFiber *dest, void *stackRaw) {
+void OpSetActorBorrowedExtraData(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *actor = (Actor *) stack[-1];
 
@@ -1734,9 +1734,9 @@ void OpActorExtraDataPtrEvent(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x80
  * @note Match: 100%
  *
- * As OpQueueActorSpawnA, for spawn queue B.
+ * As OpQueueEarlyTimedShapeNode, for spawn queue B.
  */
-void OpQueueActorSpawnB(KeroFiber *dest, void *stackRaw) {
+void OpQueueLateTimedShapeNode(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *node = (Actor *) stack[-2];
 
@@ -1757,7 +1757,7 @@ void OpQueueActorSpawnB(KeroFiber *dest, void *stackRaw) {
  * its spawn ranges from the script resource stack[-1], past its first word
  * (AllocSpawnRangesFromTemplate). Does nothing for a NULL node.
  */
-void OpQueueActorSpawnA(KeroFiber *dest, void *stackRaw) {
+void OpQueueEarlyTimedShapeNode(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Actor *node = (Actor *) stack[-2];
 
@@ -3213,7 +3213,7 @@ void OpOrLevelTransitionFlags(KeroFiber *owner, void *stack) {
  *
  * Sets flag 0x4 of g_levelTransitionParams and stores stack[-1] as players[1].id.
  */
-void OpSetLevelTransitionByte(KeroFiber *record, void *stack) {
+void OpSetLevelTransitionOpponent(KeroFiber *record, void *stack) {
 
     g_levelTransitionParams.flags |= 0x4;
     g_levelTransitionParams.players[1].id = (u8) ((s32 *) stack)[-1];
@@ -3266,7 +3266,7 @@ void OpSpawnCharacterActor(KeroFiber *dest, void *stackRaw) {
  * to 0 and returns -1.
  * @note Match: 100%
  */
-void OpRecordLevelTransitionValueSlot(KeroFiber *record, void *stack) {
+void OpAppendLevelTransitionRank(KeroFiber *record, void *stack) {
     s32 *listI = (s32 *) stack;
 
     record->result = -1;
@@ -3302,7 +3302,7 @@ void OpRecordLevelTransitionValueSlot(KeroFiber *record, void *stack) {
  * Plays stream track stack[-2] (if positive) and shows the message string
  * stack[-1] (0 for none) on the results or save screen.
  */
-void OpValueAndShowMessage(KeroFiber *record, void *stack) {
+void OpPlayStreamTrackAndShowMessage(KeroFiber *record, void *stack) {
     s32 *listI = (s32 *) stack;
 
     if (listI[-2] > 0) {
@@ -3336,7 +3336,7 @@ void OpValueAndShowMessage(KeroFiber *record, void *stack) {
  * As OpPlayUISoundAndShowLocalizedMessage, but stack[-6] is a stream track
  * (PlayStreamTrack).
  */
-void OpValueAndShowLocalizedMessage(KeroFiber *record, void *stack) {
+void OpPlayStreamTrackAndShowLocalizedMessage(KeroFiber *record, void *stack) {
     s32 *listI = (s32 *) stack;
     s32 language = GetLanguage();
 
@@ -3432,7 +3432,7 @@ void OpGetResultsValue(KeroFiber *dest, void *stackRaw) {
  * Passes stack[-1] to ShiftAndStoreHistoryByte, which moves the results
  * screen's current byte into its previous slot and stores the new one.
  */
-void OpShiftAndStoreHistoryByte(KeroFiber *unused, void *ctx) {
+void OpSetResultsPhase(KeroFiber *unused, void *ctx) {
     ShiftAndStoreHistoryByte(*(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -3458,7 +3458,7 @@ void OpSetResultsPhaseStep(KeroFiber *unused, void *endRaw) {
  * finished typing out, whichever screen is current; in any other game state the
  * result is left alone.
  */
-void OpSetActorResultFromGameStateThunk(KeroFiber *dest, void *stackRaw) {
+void OpIsScreenMessageFinished(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     if (g_gameStateIndex == GAME_STATE_RESULTS) {
         dest->result = IsResultsMessageFinished();
@@ -3952,7 +3952,7 @@ void OpGetRivalWins(KeroFiber *dest, void *stackRaw) {
  * clearedCourses bytes packed low to high, 2 worldMask, 3 courseHole, 4 money.
  * Returns 0 without a save slot or for any other index.
  */
-void OpReadSoundEngineField(KeroFiber *record, void *stack) {
+void OpGetSaveSlotValue(KeroFiber *record, void *stack) {
     SaveSlotData *slot = g_currentSaveSlot;
     u8 *snd = (u8 *) slot;
 
@@ -4042,7 +4042,7 @@ void OpAimAtAimTarget(KeroFiber *record, void *stack) {
  * (19/20, LEVEL_FLAG_CPU_AIMING) and to set their aim point, power target and
  * timing accuracy (24-26, 30, 32).
  */
-void OpDispatchLevelDataField(KeroFiber *record, void *stack) {
+void OpQueryShot(KeroFiber *record, void *stack) {
     u32 code = ((u32 *) stack)[-2];
     LevelData *level = g_levelData;
     MotionSweep *sweep = &level->sweep;

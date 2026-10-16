@@ -1547,7 +1547,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
 }
 
 /* This cluster's real paired-single delta idiom (same family as
- * OpDispatchLevelDataField's own ComputeVec4Delta): the x/y pair uses a real
+ * OpQueryShot's own ComputeVec4Delta): the x/y pair uses a real
  * W=0 paired psq_l/psq_st (both lanes are real, live data), while the z lane
  * uses W=1 (a single-element load/store, leaving the lane after z untouched
  * rather than reading/writing real memory there). Deliberately NOT factored

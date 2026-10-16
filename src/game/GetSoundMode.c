@@ -1,13 +1,13 @@
 #include <dolphin/types.h>
 #include "game/SoundSystem.h"
-#include "game/ForwardToGetSoundModeByte.h"
+#include "game/GetSoundMode.h"
 
 /**
  * @note Address: 0x800CD024
  * @note Size: 0x4
  * @note Match: 100%
  *
- * Retail-contiguous sibling of ForwardToGetSoundModeByte above: a real
+ * Retail-contiguous sibling of GetSoundMode above: a real
  * no-op stub (a bare `blr`). Its own body can't prove whether it takes
  * an argument - a function that ignores its argument compiles
  * identically either way - but its confirmed caller
@@ -24,7 +24,7 @@ void OnLevelMessageClosed(s32 arg0) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Real u8 passthrough forwarder to the confirmed GetSoundModeByte
+ * Real u8 passthrough forwarder to the confirmed GetAppliedSoundMode
  * (SoundModeByte) - this function's own disasm can't distinguish
  * "returns the real value" from "genuinely void, MWCC just didn't bother
  * clobbering r3" (both compile identically), but real retail code wouldn't
@@ -32,6 +32,6 @@ void OnLevelMessageClosed(s32 arg0) {
  * the result - a caller that actually reads it just hasn't been decompiled
  * yet.
  */
-s32 ForwardToGetSoundModeByte(void) {
-    return GetSoundModeByte();
+s32 GetSoundMode(void) {
+    return GetAppliedSoundMode();
 }

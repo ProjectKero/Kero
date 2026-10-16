@@ -172,7 +172,7 @@ void OpCall(KeroFiber *dest);
 void OpJumpRelative(KeroFiber *dest);
 void OpJumpRelativeIfNonZero(KeroFiber *dest);
 void OpJumpRelativeIfZero(KeroFiber *dest);
-void OpJumpRelative2(KeroFiber *dest);
+void OpJumpRelativeFromOpcode(KeroFiber *dest);
 void OpNotEqual(KeroFiber *dest);
 void OpEqual(KeroFiber *dest);
 void OpLessOrEqual(KeroFiber *dest);

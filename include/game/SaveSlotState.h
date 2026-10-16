@@ -204,7 +204,7 @@ typedef struct SaveDataBuffer {
  *     counts how many of these exceed 2 and fires UnlockBottleCap(0x2D) at
  *     12).
  *   +0x3B/+0x3C/+0x3D (KeroNatives_80026630's
- *     OpReadSoundEngineField, case 1): 3 bytes packed little-endian-style
+ *     OpGetSaveSlotValue, case 1): 3 bytes packed little-endian-style
  *     into one value.
  *   +0x3E (flags word), +0xB6/+0xB7/+0xC8 (see game/GameSettings.h's
  *     bgmVolume/seVolume/controllerType), +0x41 (LevelState),

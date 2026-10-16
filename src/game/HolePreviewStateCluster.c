@@ -27,7 +27,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/FrontEnd.h"
 #include "game/KeroVM.h"
-#include "game/HeapFreeThunk.h"
+#include "game/DestroyTextWindow.h"
 #include "game/SetTextWindowBuffer.h"
 #include "game/CreateTextWindow.h"
 #include "game/GimmickNatives.h"
@@ -53,7 +53,7 @@
  * index comes from state->pendingAction (0 for "no course cleared yet",
  * 0x12 for "tutorial not yet done"). The same index picks the subtitles. */
 
-#include "game/StereoMonoModeThunk.h"
+#include "game/SoundMode.h"
 #include "game/DolphinRuntimeState.h"
 
 HolePreviewState *g_holePreviewState;
@@ -117,7 +117,7 @@ TexturedRect g_holePreviewMapRects[18] = {
  * {0,0,0,1}->{0,0,0,0} pattern as the newly-landed
  * SoundTestState's own InitSoundTestState), then re-syncs
  * live audio to the current save slot's own saved settings
- * (ForwardOneArgToSetSoundModeByte/SetBgmVolume/SetSeVolume from
+ * (SetSoundMode/SetBgmVolume/SetSeVolume from
  * g_currentSaveSlot's real SaveSlotData fields, matching game/
  * OptionsMenu.c's own "back button" resync) and resets the ambient
  * sound channel.
@@ -150,7 +150,7 @@ void InitHolePreviewState(void) {
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
 
-    ForwardOneArgToSetSoundModeByte((g_currentSaveSlot->flags & 1) ^ 1);
+    SetSoundMode((g_currentSaveSlot->flags & 1) ^ 1);
     SetBgmVolume(g_currentSaveSlot->bgmVolume);
     SetSeVolume(g_currentSaveSlot->seVolume);
 
@@ -489,7 +489,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
             CloseMovie(state->movie);
             DestroyMovie(state->movie);
             if (state->textWindow != NULL) {
-                HeapFreeThunk(state->textWindow);
+                DestroyTextWindow(state->textWindow);
                 state->textWindow = NULL;
             }
             state->movie = NULL;

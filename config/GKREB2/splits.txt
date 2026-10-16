@@ -1108,7 +1108,7 @@ game/OctreeCollision.c:
 	.sdata      start:0x8029BDE0 end:0x8029BDE8
 	.sdata2     start:0x8029F120 end:0x8029F140
 
-game/ForwardTwoValuesHandlerCluster_800CB970.c:
+game/SfxVoiceControls.c:
 	.text       start:0x800CB970 end:0x800CBA54
 
 game/AmbientSoundChannel.c:
@@ -1116,7 +1116,7 @@ game/AmbientSoundChannel.c:
 	.bss        start:0x80269950 end:0x80269990
 	.sbss       start:0x8029C1B0 end:0x8029C1B8
 
-game/ForwardToSetMusicStreamVolumeRamp.c:
+game/FadeMusicStreamVolume.c:
 	.text       start:0x800CBC24 end:0x800CBC44
 
 game/UpdateAmbientSoundChannelAndMusicStream.c:
@@ -1141,13 +1141,13 @@ game/InvokeMarkerCallbackD.c:
 game/InvokeMarkerCallbackE.c:
 	.text       start:0x800CC594 end:0x800CC5BC
 
-game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.c:
+game/PlaySfxAtVolume.c:
 	.text       start:0x800CC5BC end:0x800CC5E0
 
 game/PlayUISound.c:
 	.text       start:0x800CC5E0 end:0x800CC608
 
-game/StereoMonoModeThunk.c:
+game/SoundMode.c:
 	.text       start:0x800CC608 end:0x800CC628
 
 game/SetSeVolume.c:
@@ -1169,13 +1169,13 @@ game/LoadAndPlayAmbientTrackFromDvd.c:
 game/StopAmbientTrack.c:
 	.text       start:0x800CC804 end:0x800CCF74
 
-game/InitMusicStreamStateThunk.c:
+game/InitMusicStream.c:
 	.text       start:0x800CCF74 end:0x800CCF94
 
 game/InitSoundBankAndAmbientChannels.c:
 	.text       start:0x800CCF94 end:0x800CD004
 
-game/ForwardToGetSoundModeByte.c:
+game/GetSoundMode.c:
 	.text       start:0x800CD004 end:0x800CD028
 
 game/SoundSystem.c:
@@ -1274,7 +1274,7 @@ game/TextWindow.c:
 game/SetTextWindowBuffer.c:
 	.text       start:0x800CEBF4 end:0x800CEC28
 
-game/HeapFreeThunk.c:
+game/DestroyTextWindow.c:
 	.text       start:0x800CEC28 end:0x800CEC48
 
 game/CreateTextWindow.c:

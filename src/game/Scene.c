@@ -250,7 +250,7 @@ void ResetScene(void *scene) {
     if (scene != NULL) {
         Scene *base = (Scene *) scene;
 
-        RemoveSoundListenerThunk();
+        RemoveSceneSoundListener();
 
         if (base->spawnQueueAHead != NULL) {
             FreeCodedActorExtraDataResources(base->spawnQueueAHead);
@@ -889,12 +889,12 @@ void *SpawnSceneModel(void *unused, char **msfPath, char *name) {
  *
  * Resets Scene widget slot `index` (the 0x3A0-byte widgets[] array
  * at +0x70): sets the widget's +0x2F2 u16 to 0xFFFF, calls
- * RemoveSoundListenerThunk (removes the active song-bank sound listener), then
+ * RemoveSceneSoundListener (removes the active song-bank sound listener), then
  * points `activeView` (+0xC) at that widget and returns it.
  */
 SceneView *ActivateSceneView(Scene *scene, s32 index) {
     scene->views[index].field0x2F2 = 0xFFFF;
-    RemoveSoundListenerThunk();
+    RemoveSceneSoundListener();
     return scene->activeView = &scene->views[index];
 }
 
@@ -913,7 +913,7 @@ SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera)
     if (copyCamera != 0) {
         CopySceneViewCamera(&scene->views[index], scene->activeView);
     } else {
-        RemoveSoundListenerThunk();
+        RemoveSceneSoundListener();
     }
     return scene->activeView = &scene->views[index];
 }

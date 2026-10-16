@@ -204,7 +204,7 @@ void InitSoundTestState(void) {
  *
  * Exit handler for game state 6 (sound test debug menu, confirmed via
  * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings): silences ambient
- * sound channel 0, calls ForwardToCancelMusicStream (already landed, game/
+ * sound channel 0, calls StopMusicStream (already landed, game/
  * LevelExitDebugFlagAndSoundThunks.c), clears pad-slot 1's flags, resets
  * the scene, then frees and clears this state's own context
  * (g_soundTestState, allocated by InitSoundTestState below).
@@ -212,7 +212,7 @@ void InitSoundTestState(void) {
 void ExitSoundTestState(void) {
     SetAmbientSoundChannel(0, 0);
 
-    ForwardToCancelMusicStream();
+    StopMusicStream();
 
     ClearPadSlotFlags(1U);
 
@@ -254,11 +254,11 @@ void ExitSoundTestState(void) {
  *    of the 4 scroll-overflow bits instead just RESETS the SFX index
  *    (+0x1A) to 0 - a real asymmetry with the VOX tab below, not a bug.
  *  - VOX tab: `PAD_BUTTON_A` plays the selected VOX line (`PlayStreamTrack`) or
- *    stops playback if the index is 0 (`ForwardToCancelMusicStream`), `PAD_TRIGGER_R`
+ *    stops playback if the index is 0 (`StopMusicStream`), `PAD_TRIGGER_R`
  *    switches back to the SFX tab; the 4 scroll-overflow bits step the VOX
  *    index (+0x1C) by -1/+1/-10/+10 with wraparound over 77 entries.
  *  - Either tab: `PAD_BUTTON_B` closes any open sound handle
- *    (`AlsoForwardToSndFXKeyOff`) and requests a transition back to
+ *    (`StopSfx`) and requests a transition back to
  *    `GAME_STATE_WORLD_HUB`.
  *  - Outside of a `PAD_BUTTON_B` exit, releasing `PAD_BUTTON_A` also closes
  *    any open sound handle (checked against pad 0's real `held`, not the
@@ -342,7 +342,7 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
 
         if (flags & PAD_BUTTON_B) {
             if (state->sfxHandle != 0) {
-                AlsoForwardToSndFXKeyOff(state->sfxHandle);
+                StopSfx(state->sfxHandle);
                 state->sfxHandle = 0;
             }
             state->tab = 0xFF;
@@ -350,7 +350,7 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
             g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
         } else {
             if (!(held & PAD_BUTTON_A) && state->sfxHandle != 0) {
-                AlsoForwardToSndFXKeyOff(state->sfxHandle);
+                StopSfx(state->sfxHandle);
                 state->sfxHandle = 0;
             }
 
@@ -388,7 +388,7 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
                     if (index != 0) {
                         PlayStreamTrack(index - 1);
                     } else {
-                        ForwardToCancelMusicStream();
+                        StopMusicStream();
                     }
                 } else if (flags & PAD_TRIGGER_R) {
                     state->tab = 0;

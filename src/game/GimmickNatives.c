@@ -105,9 +105,9 @@
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 
 #include "game/InvokeMarkerCallbackD.h"
-#include "game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.h"
+#include "game/PlaySfxAtVolume.h"
 
-#include "game/ForwardTwoValuesHandlerCluster_800CB970.h"
+#include "game/SfxVoiceControls.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 
 
@@ -125,7 +125,7 @@
 #include "game/GetTimingPressError.h"
 #include "game/ApplyCustomizationEntry.h"
 #include "game/MusicTracks.h"
-#include "game/ForwardToSetMusicStreamVolumeRamp.h"
+#include "game/FadeMusicStreamVolume.h"
 #include "game/GetItemPurchaseCount.h"
 #include "game/SaveSlotState.h"
 #include "game/SeedPreviewTransitionParams.h"
@@ -1403,7 +1403,7 @@ void OpResetTargetZoneSets(KeroFiber *record, void *stack) {
  * Makes the actor in slot stack[-1] the current actor
  * (SetCurrentActorContext).
  */
-void OpLookupToSetCurrentActorContext(KeroFiber *record, void *stack) {
+void OpSetCurrentBonusBubble(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     SetCurrentActorContext(g_actorTable[argStack[-1] - 1]);
@@ -2477,7 +2477,7 @@ void OpSetTaskDrawFlags(KeroFiber *dest, void *stackRaw) {
  * PI_F/180 loads. `k2` is declared in the outer block to match retail's
  * float registers.
  */
-void OpAllocTaskAndApplyExtendedSpawnFields1(KeroFiber *record, void *stack) {
+void OpSpawnAnimatedQuadParticleTask(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *base = (Actor *) argStack[-5];
     s32 index = argStack[-4];
@@ -2944,7 +2944,7 @@ void OpReleasePoolNodeFromScene(KeroFiber *unused, void *ctx) {
  * Sets the kind of the stack[-3] owner's task stack[-2] (-1: all four) to
  * stack[-1].
  */
-void OpSetTaskField0C(KeroFiber *dest, void *stackRaw) {
+void OpSetTaskKind(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     TaskOwner *owner = (TaskOwner *) stack[-3];
     s32 index = stack[-2];
@@ -3709,10 +3709,10 @@ void OpAttachMatrixSpinMotion(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Removes the sound listener (RemoveSoundListenerThunk).
+ * Removes the sound listener (RemoveSceneSoundListener).
  */
 void OpRemoveSoundListener(KeroFiber *record, void *stack) {
-    RemoveSoundListenerThunk();
+    RemoveSceneSoundListener();
 }
 
 /**
@@ -3747,7 +3747,7 @@ void OpPlayUISound(KeroFiber *unused, void *ctx) {
  */
 void OpStartSfx(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(stack[-2], stack[-1]);
+    PlaySfxAtVolume(stack[-2], stack[-1]);
 }
 
 /**
@@ -3769,11 +3769,11 @@ void OpPlaySfxPanned(KeroFiber *dest, void *stackRaw) {
  * @note Match: 100%
  *
  * Starts sound effect stack[-3] at volume stack[-1] and pan stack[-2]
- * (ForwardToSndFXStartEx with the last two swapped).
+ * (StartSfxVoice with the last two swapped).
  */
 void OpSwappedToInvokeSoundFnWithCriticalSection(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ForwardSwappedToInvokeSoundFnWithCriticalSection(stack[-3], stack[-2], stack[-1]);
+    PlaySfxPannedAtVolume(stack[-3], stack[-2], stack[-1]);
 }
 
 /**
@@ -3785,7 +3785,7 @@ void OpSwappedToInvokeSoundFnWithCriticalSection(KeroFiber *dest, void *stackRaw
  */
 void OpSetSfxVolume(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ForwardTwoArgsToSndFXVolume(stack[-2], stack[-1]);
+    SetSfxVolume(stack[-2], stack[-1]);
 }
 
 /**
@@ -3797,7 +3797,7 @@ void OpSetSfxVolume(KeroFiber *dest, void *stackRaw) {
  */
 void OpSetSfxPanning(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ForwardTwoArgsToSndFXPanning(stack[-2], stack[-1]);
+    SetSfxPanning(stack[-2], stack[-1]);
 }
 
 /**
@@ -3809,7 +3809,7 @@ void OpSetSfxPanning(KeroFiber *dest, void *stackRaw) {
  */
 void OpSetSfxSurroundPanning(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ForwardTwoArgsToSndFXSurroundPanning(stack[-2], stack[-1]);
+    SetSfxSurroundPanning(stack[-2], stack[-1]);
 }
 
 /**
@@ -3821,7 +3821,7 @@ void OpSetSfxSurroundPanning(KeroFiber *dest, void *stackRaw) {
  */
 void OpSetSfxPitchBend(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ForwardTwoArgsToSndFXPitchBend(stack[-2], stack[-1]);
+    SetSfxPitchBend(stack[-2], stack[-1]);
 }
 
 /**
@@ -3833,7 +3833,7 @@ void OpSetSfxPitchBend(KeroFiber *dest, void *stackRaw) {
  */
 void OpSetSfxModulation(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ForwardTwoArgsToSndFXModulation(stack[-2], stack[-1]);
+    SetSfxModulation(stack[-2], stack[-1]);
 }
 
 /**
@@ -3845,7 +3845,7 @@ void OpSetSfxModulation(KeroFiber *dest, void *stackRaw) {
  */
 void OpSetSfxReverb(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ForwardTwoArgsToSndFXReverb(stack[-2], stack[-1]);
+    SetSfxReverb(stack[-2], stack[-1]);
 }
 
 /**
@@ -3857,7 +3857,7 @@ void OpSetSfxReverb(KeroFiber *dest, void *stackRaw) {
  */
 void OpSetSfxChorus(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ForwardTwoArgsToSndFXChorus(stack[-2], stack[-1]);
+    SetSfxChorus(stack[-2], stack[-1]);
 }
 
 /**
@@ -4209,7 +4209,7 @@ void OpGetConfigThreshold(KeroFiber *dest, void *stackRaw) {
  * Clears g_configState.active (ResetConfigStateByte); stack[-1] is passed
  * but unused.
  */
-void OpResetConfigStateByte(KeroFiber *unused, void *ctx) {
+void OpDeactivateConfigState(KeroFiber *unused, void *ctx) {
     ResetConfigStateByte(*(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -4368,11 +4368,11 @@ void OpPlayStreamTrack(KeroFiber *record, void *stack) {
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Transparent void(void) forwarder to the ForwardToCancelMusicStream
+ * Transparent void(void) forwarder to the StopMusicStream
  * (game/LevelExitDebugFlagAndSoundThunks.c), which itself forwards to
  * CancelMusicStream - same "ForwardVoidCallTo<Target>" convention
  * used throughout the code for this shape (see e.g.
- * ForwardToSndFXKeyOff). No direct `bl` caller exists
+ * StopSfxVoice). No direct `bl` caller exists
  * anywhere in .text; confirmed reached only through a data-held function
  * pointer at .data:0x80167180 (part of a large run of void(void)-shaped
  * .text addresses spanning roughly 0x80166C58-0x80167448, itself
@@ -4388,8 +4388,8 @@ void OpPlayStreamTrack(KeroFiber *record, void *stack) {
  * particular table has not been reverse engineered, only the fact that
  * it lives in this data region.
  */
-void AlsoForwardToCancelMusicStream(KeroFiber *record, void *stack) {
-    ForwardToCancelMusicStream();
+void OpStopMusicStream(KeroFiber *record, void *stack) {
+    StopMusicStream();
 }
 
 /**
@@ -4402,7 +4402,7 @@ void AlsoForwardToCancelMusicStream(KeroFiber *record, void *stack) {
  */
 void OpSetMusicStreamVolumeRamp(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ForwardToSetMusicStreamVolumeRamp(stack[-2], stack[-1]);
+    FadeMusicStreamVolume(stack[-2], stack[-1]);
 }
 
 /**

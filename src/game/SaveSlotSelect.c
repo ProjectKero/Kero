@@ -69,7 +69,7 @@
 #include "game/SetSeVolume.h"
 #include "game/CardWorkerThread.h"
 #include "game/Movie.h"
-#include "game/StereoMonoModeThunk.h"
+#include "game/SoundMode.h"
 #include "game/MathConstants.h"
 
 SaveDataBuffer g_saveDataBuffer;
@@ -361,7 +361,7 @@ void ExitSaveSlotSelectState(void) {
     if (g_nextGameStateIndex == 0) {
         SetAmbientSoundChannel(0, 0);
     } else if (g_currentSaveSlot->bgmVolume != 0) {
-        ForwardOneArgToSetSoundModeByte((g_currentSaveSlot->flags & 1) ^ 1);
+        SetSoundMode((g_currentSaveSlot->flags & 1) ^ 1);
         SetBgmVolume(g_currentSaveSlot->bgmVolume);
         SetSeVolume(g_currentSaveSlot->seVolume);
         SetAmbientSoundChannel(0, 3);

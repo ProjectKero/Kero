@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "doom/z_zone.h"
-#include "game/HeapFreeThunk.h"
+#include "game/DestroyTextWindow.h"
 
 /**
  * @note Address: 0x800CEC28
@@ -16,6 +16,6 @@
  * caller not yet found (likely referenced by address via a function-pointer
  * table, no direct `bl` site in the whole DOL).
  */
-void HeapFreeThunk(void *ptr) {
+void DestroyTextWindow(void *ptr) {
     Z_Free(ptr);
 }

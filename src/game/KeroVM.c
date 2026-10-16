@@ -30,7 +30,7 @@ KeroOp g_keroOps[56] = {
     OpLessOrEqual,                                      /* 16 */
     OpEqual,                                            /* 17 */
     OpNotEqual,                                         /* 18 */
-    OpJumpRelative2,                                    /* 19 */
+    OpJumpRelativeFromOpcode,                                    /* 19 */
     OpJumpRelativeIfZero,                               /* 20 */
     OpJumpRelativeIfNonZero,                            /* 21 */
     OpJumpRelative,                                     /* 22 */
@@ -357,7 +357,7 @@ void OpNotEqual(KeroFiber *dest) {
  * Jumps by the inline offset, counted from the instruction itself (one
  * earlier than OpJumpRelative).
  */
-void OpJumpRelative2(KeroFiber *dest) {
+void OpJumpRelativeFromOpcode(KeroFiber *dest) {
     s32 idx = dest->pc;
     s32 offset = dest->code[idx + 1];
 

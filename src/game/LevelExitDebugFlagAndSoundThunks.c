@@ -7,12 +7,12 @@
  * @note Size: 0x2C
  * @note Match: 100%
  *
- * Retail-contiguous sibling of AlsoForwardToSndFXKeyOff above: forwards to
- * ForwardToSndFXStartEx (LevelExitSoundCategoryThunks) with its last
+ * Retail-contiguous sibling of StopSfx above: forwards to
+ * StartSfxVoice (LevelExitSoundCategoryThunks) with its last
  * two arguments swapped.
  */
-s32 ForwardSwappedToInvokeSoundFnWithCriticalSection(s32 arg0, s32 argA, s32 argB) {
-    return ForwardToSndFXStartEx(arg0, argB, argA);
+s32 PlaySfxPannedAtVolume(s32 arg0, s32 argA, s32 argB) {
+    return StartSfxVoice(arg0, argB, argA);
 }
 
 /**
@@ -20,12 +20,12 @@ s32 ForwardSwappedToInvokeSoundFnWithCriticalSection(s32 arg0, s32 argA, s32 arg
  * @note Size: 0x20
  * @note Match: 100%
  *
- * Retail-contiguous sibling of ForwardToCancelMusicStream above: transparent
- * void(void) forwarder to ForwardToSndFXKeyOff
- * (ForwardToSndFXKeyOff).
+ * Retail-contiguous sibling of StopMusicStream above: transparent
+ * void(void) forwarder to StopSfxVoice
+ * (StopSfxVoice).
  */
-BOOL AlsoForwardToSndFXKeyOff(SND_VOICEID vid) {
-    return ForwardToSndFXKeyOff(vid);
+BOOL StopSfx(SND_VOICEID vid) {
+    return StopSfxVoice(vid);
 }
 
 /**
@@ -37,6 +37,6 @@ BOOL AlsoForwardToSndFXKeyOff(SND_VOICEID vid) {
  * Callers are ExitLevelState (LevelStateExit) and
  * SoundTestState.
  */
-void ForwardToCancelMusicStream(void) {
+void StopMusicStream(void) {
     CancelMusicStream();
 }

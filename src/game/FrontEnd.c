@@ -31,7 +31,7 @@
 #include "game/PlayUISound.h"
 #include "game/SetBgmVolume.h"
 #include "game/SetSeVolume.h"
-#include "game/StereoMonoModeThunk.h"
+#include "game/SoundMode.h"
 #include "game/FrontEndState.h"
 #include "game/ResourceSlotTable.h"
 #include "game/WidgetRecords.h"
@@ -1351,7 +1351,7 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
          * (discarding any in-progress row edits, which only ever touched
          * menuState's own copy), then leave - resuming Hole Preview
          * directly if that's genuinely where we came from. */
-        ForwardOneArgToSetSoundModeByte((g_gameSettings.soundModeOffset & 1) ^ 1);
+        SetSoundMode((g_gameSettings.soundModeOffset & 1) ^ 1);
         SetBgmVolume(g_gameSettings.bgmVolume);
         SetSeVolume(g_gameSettings.seVolume);
         PlayUISound(0x17B);
@@ -1412,12 +1412,12 @@ s32 UpdateSoundOptionsMenu(FrontEndState *menuState, PadSlot *pad, f32 elapsedSe
                 if (rowDelta < 0) {
                     if (menuState->stereoMono == 0) {
                         menuState->stereoMono = 1;
-                        ForwardOneArgToSetSoundModeByte(0);
+                        SetSoundMode(0);
                         playSound = 0x184;
                     }
                 } else if (menuState->stereoMono == 1) {
                     menuState->stereoMono = 0;
-                    ForwardOneArgToSetSoundModeByte(1);
+                    SetSoundMode(1);
                     playSound = 0x184;
                 }
                 break;
@@ -1553,15 +1553,15 @@ s32 FrontEndAwaitSaveSlotSelectLoad(FrontEndState *item, PadSlot *pad, f32 elaps
 /* PlayUISound's real 1-arg signature (a sound-id-keyed UI SFX trigger) is
  * already confirmed elsewhere in the project (OpPlayUISound).
  * SetSeVolume/SetBgmVolume (per-value SE/BGM volume setters, matching this
- * function's own bgmVolume/seVolume row handlers) and ForwardOneArgToSetSoundModeByte (a
+ * function's own bgmVolume/seVolume row handlers) and SetSoundMode (a
  * stereo/mono mode setter) are not yet independently landed - declared
  * locally here with the exact 1-arg shape retail's own disasm shows at
- * every call site in this function. ForwardOneArgToSetSoundModeByte itself is already
- * confirmed (game/StereoMonoModeThunk.c, byte-exact) to take NO real
+ * every call site in this function. SetSoundMode itself is already
+ * confirmed (game/SoundMode.c, byte-exact) to take NO real
  * argument - its callers' own r3 setup is dead, the same K&R-dead-argument
  * shape as GameBoot.c's FlushTextRingSegment1/2 calls (see that file's own
  * comment) - reproduced here as a real 1-arg call to match retail's bytes
- * (ForwardOneArgToSetSoundModeByte itself is now landed, game/StereoMonoModeThunk.c)
+ * (SetSoundMode itself is now landed, game/SoundMode.c)
  * at this call site instead of the header's real void(void) signature. */
 
 /**

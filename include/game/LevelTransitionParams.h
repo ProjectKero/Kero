@@ -149,7 +149,7 @@ typedef struct {
  *    ScorecardStateInit/game/InitResultsState (character slot layout)
  *    and OpSelectLevelTransitionCandidates as a copy-out bound; doubles as
  *    a small ring-buffer cursor (0-4) for
- *    OpRecordLevelTransitionValueSlot/OpSelectLevelTransitionCandidates
+ *    OpAppendLevelTransitionRank/OpSelectLevelTransitionCandidates
  *    (KeroNatives_80026F00/_80026630.c) during
  *    pre-level candidate selection - same byte, disjoint lifecycle phases.
  *  - field3: written from a candidate source's own +0x10 field by
@@ -171,7 +171,7 @@ typedef struct {
  *    flag toggled by PlanetSelectState's own D-pad up/down
  *    handling; bit 0x4 is OR'd in by
  *    KeroNatives_80026F00's own
- *    OpSetLevelTransitionByte; ForwardLevelTransitionFlagBits ORs an
+ *    OpSetLevelTransitionOpponent; ForwardLevelTransitionFlagBits ORs an
  *    arbitrary actor-event-supplied mask in. Set to a plain `1` (not OR'd)
  *    by OpStartChampionOrStrokePlayPreset/NewGameSetup.c; cleared by
  *    WorldHubStateInit.
@@ -185,7 +185,7 @@ typedef struct {
  *    rank"), written by ExitLevelState/ExitLevelStateAttractMode/
  *    LevelStateExitStrokePlay.c (from the live PlayerState.character
  *    field) and by KeroNatives_80026F00's own
- *    OpRecordLevelTransitionValueSlot, KeroNatives_80026630's
+ *    OpAppendLevelTransitionRank, KeroNatives_80026630's
  *    own OpSelectLevelTransitionCandidates (pre-level candidate selection -
  *    same bytes, disjoint lifecycle phase from the post-level "rank" use);
  *    read by game/InitResultsState (which spawns it as a character id) and

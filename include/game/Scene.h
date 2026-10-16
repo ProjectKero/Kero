@@ -262,13 +262,13 @@ typedef struct Scene {
     struct OctreeRoot *octree;
     /* +0x20: singly-linked spawn-queue list head ("B") - nodes pushed via
      * `node->4 = head; head = node` after UnlinkPoolNode (see
-     * KeroNatives_80028B24's OpQueueActorSpawnB).
+     * KeroNatives_80028B24's OpQueueLateTimedShapeNode).
      * DISTINCT from spawnQueueAHead below (same push shape, different
      * offset/queue). Released (FreeCodedActorExtraDataResources) and zeroed by
      * ResetScene. */
     void *spawnQueueBHead;
     /* +0x24: singly-linked spawn-queue list head ("A") - see
-     * OpQueueActorSpawnA in the same file as spawnQueueBHead above.
+     * OpQueueEarlyTimedShapeNode in the same file as spawnQueueBHead above.
      * Released (FreeCodedActorExtraDataResources) and zeroed by ResetScene. */
     void *spawnQueueAHead;
     /* +0x28: the current player's actor while the player-state update runs

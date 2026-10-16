@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SoundSystem.h"
-#include "game/ForwardToSetMusicStreamVolumeRamp.h"
+#include "game/FadeMusicStreamVolume.h"
 
 
 /**
@@ -12,6 +12,6 @@
  * forwards both incoming argSlot values unchanged into
  * SetMusicStreamVolumeRamp (targetVolume, durationMs).
  */
-void ForwardToSetMusicStreamVolumeRamp(s32 a, s32 b) {
+void FadeMusicStreamVolume(s32 a, s32 b) {
     SetMusicStreamVolumeRamp(a, b);
 }

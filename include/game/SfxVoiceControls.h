@@ -1,5 +1,5 @@
-#ifndef _GAME_FORWARDTWOVALUESHANDLERCLUSTER_800CB970
-#define _GAME_FORWARDTWOVALUESHANDLERCLUSTER_800CB970
+#ifndef _GAME_SFXVOICECONTROLS
+#define _GAME_SFXVOICECONTROLS
 
 #include <dolphin/types.h>
 #include <musyx/musyx.h>
@@ -14,13 +14,13 @@
  * nothing to "forward"), so this is the honest canonical shape, not just the
  * 0-arg tail-call shape retail disasm ALSO shows for these specific
  * functions' own bodies in isolation. */
-void ForwardTwoArgsToSndFXChorus(SND_VOICEID vid, s32 value);
-void ForwardTwoArgsToSndFXReverb(SND_VOICEID vid, s32 value);
-void ForwardTwoArgsToSndFXModulation(SND_VOICEID vid, s32 value);
-void ForwardTwoArgsToSndFXPitchBend(SND_VOICEID vid, s32 value);
-void ForwardTwoArgsToSndFXSurroundPanning(SND_VOICEID vid, s32 value);
-void ForwardTwoArgsToSndFXPanning(SND_VOICEID vid, s32 value);
-void ForwardTwoArgsToSndFXVolume(SND_VOICEID vid, s32 value);
+void SetSfxChorus(SND_VOICEID vid, s32 value);
+void SetSfxReverb(SND_VOICEID vid, s32 value);
+void SetSfxModulation(SND_VOICEID vid, s32 value);
+void SetSfxPitchBend(SND_VOICEID vid, s32 value);
+void SetSfxSurroundPanning(SND_VOICEID vid, s32 value);
+void SetSfxPanning(SND_VOICEID vid, s32 value);
+void SetSfxVolume(SND_VOICEID vid, s32 value);
 
 /* ConfigureSpawnedSfxActor: real canonical signature is 2-arg (void*, f32) - the
  * function is a total no-op regardless, but its widest real caller

@@ -290,7 +290,7 @@ void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
  *  - type 9/10/11: no-op (a real jump-table entry pointing at the plain
  *    epilogue, not merged into the out-of-range default path).
  *  - type 0xD: forwards to RemoveActorSoundEmitter(node) (already-landed;
- *    forwards again to the still-undecompiled ForwardToSndRemoveEmitter).
+ *    forwards again to the still-undecompiled RemoveSfxEmitter).
  *  - anything else (a bounds check on `(type - 3) > 10` unsigned, before
  *    the jump table is even indexed): no-op.
  * `node` is a real `Actor*` (game/Actor.h); type-4's own +0xD0 sub-buffer

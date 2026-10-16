@@ -1717,7 +1717,7 @@ s32 AwardRandomBonus(void) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Confirmed caller is OpSetActorResultFromGameStateThunk
+ * Confirmed caller is OpIsScreenMessageFinished
  * (SetActorResultFromGameStateThunk), invoked for
  * GAME_STATE_RESULTS. Tail-forwards IsTypewriterTextFinished's return value,
  * passing the field at `g_resultsScreenContext+0x13CC` - genuinely a pointer

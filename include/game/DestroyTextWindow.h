@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void HeapFreeThunk(void *ptr);
+void DestroyTextWindow(void *ptr);
 
 #endif

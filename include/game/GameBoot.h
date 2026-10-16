@@ -59,7 +59,7 @@ typedef enum BootStage {
     BOOT_STAGE_AMBIENT_TRACK_A = 4,  /* PlayAmbientTrack(0, 0x14) */
     BOOT_STAGE_AMBIENT_TRACK_B = 5,  /* PlayAmbientTrack(1, 0) */
     BOOT_STAGE_SONG_BANK_LOAD = 6,   /* LoadSongBank() */
-    BOOT_STAGE_MUSIC_STREAM_INIT = 7, /* InitMusicStreamStateThunk -> InitMusicStreamState() - zeroes g_musicStreamState and kicks its dispatch case to 1 */
+    BOOT_STAGE_MUSIC_STREAM_INIT = 7, /* InitMusicStream -> InitMusicStreamState() - zeroes g_musicStreamState and kicks its dispatch case to 1 */
     BOOT_STAGE_PAD_RUMBLE_INIT = 8,  /* InitPadRumbleChannelTable() - allocates+seeds the 4-entry pad-rumble channel table (g_padRumbleChannels), stops all controller motors */
     BOOT_STAGE_FINAL_LOAD_FADE = 9,  /* StartBootFinalLoadFade() - starts the timer BOOT_STAGE_FINAL_LOAD polls below */
     BOOT_STAGE_FINAL_LOAD = 10       /* polls the fade-out timer BOOT_STAGE_FINAL_LOAD_FADE started (AdvanceScreenFadeOverlay); completion ends the boot sequence - see StartBootFinalLoadFade for why this isn't a "progress bar" */

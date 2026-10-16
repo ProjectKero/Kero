@@ -6,14 +6,14 @@
  * @note Match: 100%
  */
 void KeyOffSfxVoice(SND_VOICEID vid) {
-    ForwardToSndFXKeyOff(vid);
+    StopSfxVoice(vid);
 }
 
 /**
  * @note Match: 100%
  */
 void RemoveActorSoundEmitter(Actor *actor) {
-    ForwardToSndRemoveEmitter((SND_EMITTER *) ((u8 *) actor->extraData + 4));
+    RemoveSfxEmitter((SND_EMITTER *) ((u8 *) actor->extraData + 4));
 }
 
 /**
@@ -36,7 +36,7 @@ void UpdateSceneSoundListener(Scene *scene) {
  * mechanism (see include/game/KeroVM.h) as second-hop targets -
  * i.e. these are what a first-hop table-entry forwarder calls, not
  * necessarily direct table entries themselves:
- *  - RemoveSoundListenerThunk is called by ForwardVoidCallToThunk800CBD38's
+ *  - RemoveSceneSoundListener is called by ForwardVoidCallToThunk800CBD38's
  *    OpRemoveSoundListener, itself "sandwiched between OpKeyOffSfxVoice
  *    and OpAttachMatrixSpinMotion in retail's own layout" (that file's
  *    own comment).
@@ -50,9 +50,9 @@ void UpdateSceneSoundListener(Scene *scene) {
  * contiguously between the confirmed ones in retail's own address layout
  * with no gap, so is kept together in this file rather than split
  * further. All 4 forward onward to still-undecompiled functions
- * (RemoveSoundListener, UpdateSoundListener, ForwardToSndRemoveEmitter, ForwardToSndFXKeyOff) - none of
+ * (RemoveSoundListener, UpdateSoundListener, RemoveSfxEmitter, StopSfxVoice) - none of
  * those give back any additional field/name context yet.
  */
-void RemoveSoundListenerThunk(void) {
+void RemoveSceneSoundListener(void) {
     RemoveSoundListener();
 }

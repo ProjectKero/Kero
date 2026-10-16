@@ -173,7 +173,7 @@ GameStateEntry g_gameStates[23] = {
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/AmbientSoundChannel_2.h"
-#include "game/InitMusicStreamStateThunk.h"
+#include "game/InitMusicStream.h"
 #include "game/UpdateCardBootLoad.h"
 #include "game/ResourceSlotTable.h"
 #include "game/StopCardWorkerThread.h"
@@ -615,7 +615,7 @@ void RunBootSequence(void) {
                 tableOffset++;
                 break;
             case BOOT_STAGE_MUSIC_STREAM_INIT:
-                InitMusicStreamStateThunk();
+                InitMusicStream();
                 tableOffset++;
                 break;
             case BOOT_STAGE_PAD_RUMBLE_INIT:

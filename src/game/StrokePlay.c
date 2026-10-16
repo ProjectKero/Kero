@@ -77,7 +77,7 @@
 #include "game/TrigPoly.h"
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
-#include "game/ForwardToGetSoundModeByte.h"
+#include "game/GetSoundMode.h"
 #include "game/ActorSlots.h"
 #include <dolphin/pad.h>
 #include "game/SaveSlotState.h"
@@ -676,7 +676,7 @@ void ExitLevelStateStrokePlay(void) {
     g_levelTransitionParams.players[1].score = 0;
     g_levelTransitionParams.players[0].score = 0;
 
-    ForwardToCancelMusicStream();
+    StopMusicStream();
     FreeTextBanner(level->banner);
     CopyPlayerCustomization(&level->throwResult);
 

@@ -672,7 +672,7 @@ void ExitLevelStateAttractMode(void) {
         }
     }
 
-    ForwardToCancelMusicStream();
+    StopMusicStream();
     FreeTextBanner(level->banner);
     CopyPlayerCustomization(&level->throwResult);
 

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ForwardTwoValuesHandlerCluster_800CB970.h"
+#include "game/SfxVoiceControls.h"
 #include "game/SoundSystem.h"
 
 /**
@@ -23,10 +23,10 @@ void ConfigureSpawnedSfxActor(void *a, f32 b) {
  * @note Match: 100%
  *
  * Target of ForwardTwoValues7's OpSetSfxVolume: same
- * shape, target ForwardToSndFXVolume.
+ * shape, target SetSfxVoiceVolume.
  */
-void ForwardTwoArgsToSndFXVolume(SND_VOICEID vid, s32 value) {
-    ForwardToSndFXVolume(vid, value);
+void SetSfxVolume(SND_VOICEID vid, s32 value) {
+    SetSfxVoiceVolume(vid, value);
 }
 
 /**
@@ -35,10 +35,10 @@ void ForwardTwoArgsToSndFXVolume(SND_VOICEID vid, s32 value) {
  * @note Match: 100%
  *
  * Target of ForwardTwoValues8's OpSetSfxPanning: same
- * shape, target ForwardToSndFXPanning.
+ * shape, target SetSfxVoicePanning.
  */
-void ForwardTwoArgsToSndFXPanning(SND_VOICEID vid, s32 value) {
-    ForwardToSndFXPanning(vid, value);
+void SetSfxPanning(SND_VOICEID vid, s32 value) {
+    SetSfxVoicePanning(vid, value);
 }
 
 /**
@@ -47,10 +47,10 @@ void ForwardTwoArgsToSndFXPanning(SND_VOICEID vid, s32 value) {
  * @note Match: 100%
  *
  * Target of ForwardTwoValues9's OpSetSfxSurroundPanning: same
- * shape, target ForwardToSndFXSurroundPanning.
+ * shape, target SetSfxVoiceSurroundPanning.
  */
-void ForwardTwoArgsToSndFXSurroundPanning(SND_VOICEID vid, s32 value) {
-    ForwardToSndFXSurroundPanning(vid, value);
+void SetSfxSurroundPanning(SND_VOICEID vid, s32 value) {
+    SetSfxVoiceSurroundPanning(vid, value);
 }
 
 /**
@@ -59,10 +59,10 @@ void ForwardTwoArgsToSndFXSurroundPanning(SND_VOICEID vid, s32 value) {
  * @note Match: 100%
  *
  * Target of ForwardTwoValues10's OpSetSfxPitchBend: same
- * shape, target ForwardToSndFXPitchBend.
+ * shape, target SetSfxVoicePitchBend.
  */
-void ForwardTwoArgsToSndFXPitchBend(SND_VOICEID vid, s32 value) {
-    ForwardToSndFXPitchBend(vid, value);
+void SetSfxPitchBend(SND_VOICEID vid, s32 value) {
+    SetSfxVoicePitchBend(vid, value);
 }
 
 /**
@@ -71,10 +71,10 @@ void ForwardTwoArgsToSndFXPitchBend(SND_VOICEID vid, s32 value) {
  * @note Match: 100%
  *
  * Target of ForwardTwoValues11's OpSetSfxModulation: same
- * shape, target ForwardToSndFXModulation.
+ * shape, target SetSfxVoiceModulation.
  */
-void ForwardTwoArgsToSndFXModulation(SND_VOICEID vid, s32 value) {
-    ForwardToSndFXModulation(vid, value);
+void SetSfxModulation(SND_VOICEID vid, s32 value) {
+    SetSfxVoiceModulation(vid, value);
 }
 
 /**
@@ -83,11 +83,11 @@ void ForwardTwoArgsToSndFXModulation(SND_VOICEID vid, s32 value) {
  * @note Match: 100%
  *
  * Target of ForwardTwoValues12's OpSetSfxReverb: same
- * forward-both-args shape as ForwardTwoArgsToSndFXChorus above, target
- * ForwardToSndFXReverb.
+ * forward-both-args shape as SetSfxChorus above, target
+ * SetSfxVoiceReverb.
  */
-void ForwardTwoArgsToSndFXReverb(SND_VOICEID vid, s32 value) {
-    ForwardToSndFXReverb(vid, value);
+void SetSfxReverb(SND_VOICEID vid, s32 value) {
+    SetSfxVoiceReverb(vid, value);
 }
 
 /* Each thunk below genuinely forwards its own 2 real arguments straight
@@ -102,8 +102,8 @@ void ForwardTwoArgsToSndFXReverb(SND_VOICEID vid, s32 value) {
  *
  * Target of ForwardTwoValues13's OpSetSfxChorus: forwards
  * both incoming argSlot values straight through to
- * ForwardToSndFXChorus's own real 2-arg signature.
+ * SetSfxVoiceChorus's own real 2-arg signature.
  */
-void ForwardTwoArgsToSndFXChorus(SND_VOICEID vid, s32 value) {
-    ForwardToSndFXChorus(vid, value);
+void SetSfxChorus(SND_VOICEID vid, s32 value) {
+    SetSfxVoiceChorus(vid, value);
 }

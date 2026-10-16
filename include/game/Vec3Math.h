@@ -28,7 +28,7 @@ f32 ComputeXZInverseDistance(f32 *delta);
 /* sqrt(delta[0]^2 + delta[2]^2) - horizontal/XZ-plane distance, y ignored.
  * See ComputeDistanceHelpers's own doc comment. Real 1-arg signature
  * confirmed via retail disasm (r4 is never read) - 2 separate earlier-pass
- * callers (ResolveSweepVsCapsuleNode, OpDispatchLevelDataField) had each
+ * callers (ResolveSweepVsCapsuleNode, OpQueryShot) had each
  * guessed a different, wrong extra-arg shape for this same address before
  * this file's own body was independently landed. */
 f32 ComputeXZDistance(f32 *delta);

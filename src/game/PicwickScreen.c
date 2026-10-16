@@ -56,12 +56,12 @@
  * indexed by a per-tab list cursor - same access shape as
  * InitPicwickState's own "table-driven overrides" section. */
 
-/* ForwardOneArgToSetSoundModeByte's signature is void(void) (game/StereoMonoModeThunk.c,
+/* SetSoundMode's signature is void(void) (game/SoundMode.c,
  * byte-exact) - every real caller's own r3 setup is dead, confirmed at this
  * function's own 2 call sites (li r3,0/1 then bl, matching
  * OptionsMenu's own identical documented case). Declared locally
  * with the dead 1-arg shape to match retail's real bytes at the call site. */
-#include "game/StereoMonoModeThunk.h"
+#include "game/SoundMode.h"
 
 
 /* Shared 640-entry render-slot-handle array - see LevelStateUpdate's
@@ -1724,7 +1724,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         u16 flags = saveSlot->flags;
                         if (!(flags & 1)) {
                             saveSlot->flags = (u16) (flags | 1);
-                            ForwardOneArgToSetSoundModeByte(0);
+                            SetSoundMode(0);
                             PlayUISound(0x184);
                         } else {
                             PlayUISound(0x17C);
@@ -1734,7 +1734,7 @@ void UpdatePicwickMenuGrid(PicwickScreen *state, PadSlot *pad) {
                         u16 flags = saveSlot->flags;
                         if (flags & 1) {
                             saveSlot->flags = (u16) (flags & ~1);
-                            ForwardOneArgToSetSoundModeByte(1);
+                            SetSoundMode(1);
                             PlayUISound(0x184);
                             return;
                         }

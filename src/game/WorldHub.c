@@ -55,7 +55,7 @@
 #include "game/GameState.h"
 #include "game/NowLoadingState.h"
 #include "game/Movie.h"
-#include "game/HeapFreeThunk.h"
+#include "game/DestroyTextWindow.h"
 #include "thp/THPPlayer.h"
 #include "game/CreateTextWindow.h"
 #include "game/SetTextWindowBuffer.h"
@@ -67,7 +67,7 @@
 #include "game/WidgetRecords.h"
 #include "game/WidgetRecord.h"
 #include "game/QuatSlerp.h"
-#include "game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.h"
+#include "game/PlaySfxAtVolume.h"
 #include "game/QuatMath.h"
 #include "game/NormalizeQuat.h"
 #include "game/QuatToMtx44.h"
@@ -106,7 +106,7 @@
 #define WORLD_HUB_PLANET_SLOT 5
 #define WORLD_HUB_WORLD_COUNT 5
 #include "game/TextLinePair.h"
-#include "game/ForwardToGetSoundModeByte.h"
+#include "game/GetSoundMode.h"
 
 
 SelectScreenState g_selectScreenState;
@@ -1410,7 +1410,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
                 state->worldSlots[state->currentWorldIndex].highlight = 1.0f;
                 state->pulsePhase = 0.0f;
                 state->field0x224 = (MTRandomSmall() & 7) + 2;
-                ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(0x4F, 0x32);
+                PlaySfxAtVolume(0x4F, 0x32);
                 state->phaseStep += 1;
             } else {
                 state->worldSlots[state->currentWorldIndex].highlight += dt;
@@ -2167,7 +2167,7 @@ s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt) {
         CloseMovie(state->movie);
         DestroyMovie(state->movie);
         if (state->textWindow != NULL) {
-            HeapFreeThunk(state->textWindow);
+            DestroyTextWindow(state->textWindow);
             state->textWindow = NULL;
         }
         g_currentSaveSlot->moviesSeen |= 1 << state->movieIndex;

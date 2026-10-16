@@ -43,7 +43,7 @@ void TickPositionedSoundEmitter(Scene *scene, Actor *actor) {
     extra->lastPos.y = pos.y;
     extra->lastPos.z = pos.z;
     ScaleVec(&extra->velocity, &extra->velocity, 1.0f / scene->frameDt);
-    if (ForwardToGetMarkerStateBit(&extra->emitter)) {
+    if (IsSfxEmitterActive(&extra->emitter)) {
         UpdateSoundEmitter(&extra->emitter, &pos.x, &extra->velocity.x, extra->volume);
     }
     zero = 0.0f;

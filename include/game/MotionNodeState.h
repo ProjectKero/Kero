@@ -295,7 +295,7 @@ typedef struct MotionNodeState {
             f32 first[4];    /* 0x10 */
             f32 second[4];   /* 0x20 */
         } colors;
-        struct {             /* set by OpCopySceneLookupFieldsToExtraData from two nodes' shapes */
+        struct {             /* set by OpSetMotionShapes from two nodes' shapes */
             ShapeRecord *first;  /* 0x10 */
             ShapeRecord *second; /* 0x14 */
         } shapes;

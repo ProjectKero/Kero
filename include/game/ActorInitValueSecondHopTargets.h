@@ -6,7 +6,7 @@
 #include "musyx/musyx.h"
 #include "game/Scene.h"
 
-void RemoveSoundListenerThunk(void);
+void RemoveSceneSoundListener(void);
 void RemoveActorSoundEmitter(Actor *actor);
 void KeyOffSfxVoice(SND_VOICEID vid);
 void UpdateSceneSoundListener(Scene *scene);

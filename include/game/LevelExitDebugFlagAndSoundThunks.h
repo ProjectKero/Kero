@@ -4,8 +4,8 @@
 #include <dolphin/types.h>
 #include "musyx/musyx.h"
 
-void ForwardToCancelMusicStream(void);
-BOOL AlsoForwardToSndFXKeyOff(SND_VOICEID vid);
-s32 ForwardSwappedToInvokeSoundFnWithCriticalSection(s32 arg0, s32 argA, s32 argB);
+void StopMusicStream(void);
+BOOL StopSfx(SND_VOICEID vid);
+s32 PlaySfxPannedAtVolume(s32 arg0, s32 argA, s32 argB);
 
 #endif
