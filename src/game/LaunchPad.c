@@ -164,7 +164,7 @@ static inline f32 DistSqXZ(Vec *a, Vec *b) {
  *
  * NonMatching: FPR numbering in the distance test; retail subtracts and
  * squares x in the register it loaded the launch pad's x into.
- * @note Match: 98.44% (fuzzy) 10 (objcmp) 10 (rawdiff)
+ * @note Match: 99.83% (fuzzy) 5 (objcmp) 5 (rawdiff)
  */
 static s32 LaunchPadCatchPlayer(Scene *scene, Actor *actor, LaunchPadExtraData *ctx) {
     Actor *player = g_levelData->player;
