@@ -706,7 +706,7 @@ void ExitLevelStateAttractMode(void) {
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 99.98% (fuzzy) 2 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * LevelStateUpdate's UpdateLevelState (same `g_levelData`
@@ -777,21 +777,6 @@ void ExitLevelStateAttractMode(void) {
  * half-extents), works out to screen X~22-278 and Y~338-402 at 640x480 -
  * the left side of the screen near the bottom. The bound texture's own
  * pixel content is DVD asset data and has not been read.
- *
- * `0.1f`/`0.3f`/`1.0f` are hoisted into local variables
- * (`accumStep`/`shakeScale`/`kOne`) read once at function entry: retail
- * disasm of retail's own prologue shows all 3 pre-loaded into callee-saved
- * float registers (f28/f29/f30) before the per-elapsed-frame loop even starts
- * - reading the bare globals lets MWCC decide for itself whether to keep them
- * resident, which it wasn't doing. The 3 constants now appear correctly
- * hoisted into callee-saved float registers on both sides, just under
- * different physical register numbers (f31/f30/f29 here vs f28/f29/f30 in
- * retail) - a remaining register-tiebreak, not a missing hoist. Retail's
- * prologue still saves one more float register than this compile does (real
- * size 1636 vs this compile's 1604 bytes) - a genuine, still-open, small
- * register-count gap.
- *
- * NonMatching: the slot shape pointer takes r27 where retail reuses r29.
  */
 void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     s32 i;
@@ -1004,26 +989,16 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     {
         /* The pulsing "DEMO" watermark - see this function's own top
          * comment for the position/pulse-formula match. `slotRec` is
-         * accessed through raw offset casts.
-         *
-         * NOTE the `entry` computation below takes the ADDRESS of
-         * g_scene's own shapeTable FIELD (`&...->shapeTable`, i.e.
-         * g_scene+0x4C itself), NOT that field's stored pointer
-         * VALUE - unlike every other g_scene->shapeTable consumer
-         * in the codebase (which all dereference it first). Preserved
-         * exactly as originally written (same real address either way
-         * this struct-field conversion produces) rather than "fixed" to
-         * the dereferenced form, since it's unconfirmed whether this is a
-         * genuine retail quirk or a latent pre-existing bug - flagged
-         * honestly for a future pass rather than silently changed. */
+         * accessed through raw offset casts. */
         Actor *slotRec = g_actorTable[0x958 / 4];
 
         if (slotRec != NULL) {
             ShapeRecord *shape = g_scene->shapeTable->entries[((Actor *) slotRec)->param2].shape;
+            ShapePrimitive *prim = &shape->firstPrimitive;
             f32 dx, dy;
 
             EnableBlendingB();
-            BindTextTexture(shape->firstPrimitive.textureId);
+            BindTextTexture(prim->textureId);
             SetTevPresetB(1);
 
             dx = 32.0f * g_attractShakeX;
