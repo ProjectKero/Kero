@@ -2608,7 +2608,7 @@ s32 StepRootMotionOnGround(Actor *actor, RenderSlotExtraData *obj, f32 dt) {
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 98.61% (fuzzy) 59 (objcmp) 59 (rawdiff)
+ * @note Match: 100%
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateBounceTrajectoryMovementState/UpdateLaunchTrajectoryMovementState/
@@ -2649,6 +2649,11 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
      * no real 3rd register was confirmed live at these specific call
      * sites. */
     u8 *obj = (u8 *) arg1;
+    GroundProbe hitProbe;
+    GroundProbe probe;
+    GroundProbe bandProbe;
+    GroundProbe landingProbe;
+    GroundProbe midProbe;
 
     if (arg1->flags & 0x80000000U) {
         arg1->flags = (arg1->flags & ~0x4210) | 0x20;
@@ -2691,15 +2696,12 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
 
         pos.y -= arg1->rootPos.z;
         if (fabsf(arg1->rootDelta.y) > 1e-07f) {
-            f32 scale = arg1->rootDelta.y * arg1->unk10;
-
-            ScaleAddVec(&pos, &arg0->rot[2], scale, &pos);
+            ScaleAddVec(&pos, &arg0->rot[2], arg1->rootDelta.y * arg1->unk10, &pos);
         }
 
         {
             f32 bound;
             f32 stepB;
-            GroundProbe probe;
             bound = FloorBoundAt(&probe, &pos);
 
             stepB = arg1->rootDelta.z;
@@ -2715,7 +2717,6 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
 
                     if (zone != 0xA) {
                         s32 band2;
-                        GroundProbe hitProbe;
 
                         hitProbe.pos = arg0->pos;
                         band2 = FindFirstGroundHit(&hitProbe);
@@ -2728,14 +2729,12 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                              * is launched from the landing height.
                              * The spawn then returns, skipping the collision tail below for
                              * this frame. */
-                            u8 counter = arg1->lavaBounces + 1;
+                            u8 counter = ++arg1->lavaBounces;
                             Mtx44 rotMtx;
-                            GroundProbe landingProbe;
                             f32 bound;
                             f32 angle;
                             MotionSweep *marker;
 
-                            arg1->lavaBounces = counter;
 
                             if (counter > 4U) {
                                 g_levelData->flags &= 0xFBFFFFFF;
@@ -2769,8 +2768,8 @@ steered:
                             marker->angle = -1.0471976f;
                             marker->speed = CalcProjectileSpeed(2.0f + angle, -1.0471976f, arg1->scale);
                             marker->anchor = arg1->unkF8;
+                            marker->origin = arg0->pos;
                             marker->sideAccel = 0.0f;
-                            marker->origin = pos;
 
                             {
                                 if (TryCollectMotionSweep(marker)) {
@@ -2798,7 +2797,6 @@ steered:
              * 2nd band-boundary classification before committing it */
             if (arg1->animTime >= 0x31FU) {
                 s32 band3;
-                GroundProbe bandProbe;
 
                 bandProbe.pos = pos;
                 band3 = FindFirstGroundHit(&bandProbe);
@@ -2831,7 +2829,7 @@ steered:
             arg0->pos = pos;
 
             {
-                s32 noRotate = StepRootMotionOnGround(arg0, arg1, farg0) == 0;
+                s32 stepped = StepRootMotionOnGround(arg0, arg1, farg0);
                 Vec delta;
 
                 SubVecXZ(&delta, &arg0->pos, &arg1->prevPos);
@@ -2850,7 +2848,6 @@ steered:
                     ShapeRecord *p2;
                     Vec mid;
                     f32 bound2;
-                    GroundProbe midProbe;
 
                     arg1->unk47 -= 1;
 
@@ -2869,7 +2866,7 @@ steered:
                     SpawnSpark(&mid.x);
                 }
 
-                if (noRotate) {
+                if (stepped == 0) {
                     TiltTowardUpright(arg0);
                 }
             }
