@@ -552,7 +552,7 @@ void DrawBonusBubble(Actor *node, void *item) {
 /**
  * @note Address: 0x80061DAC
  * @note Size: 0x25C
- * @note Match: 99.04% (fuzzy) 26 (objcmp) 26 (rawdiff)
+ * @note Match: 99.17% (fuzzy) 24 (objcmp) 24 (rawdiff)
  *
  * Draws the shape primitive `item` of `node` with separate texture
  * coordinate arrays and no vertex colors (the layout of DrawShapePrimitive's
@@ -564,16 +564,17 @@ void DrawBonusBubble(Actor *node, void *item) {
  * NonMatching: register numbering only.
  */
 void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
-    ShapePrimitive *prim = item;
-    u8 *vertices;
+    ShapePrimitive *prim;
     u8 *uv;
     u16 *stream;
     s32 uvSetCount;
     s32 i;
+    u8 *vertices;
     s32 triangleCount;
     s32 quadCount;
     void *next;
 
+    prim = item;
     BindTextTexture(prim->textureId);
     SetChannelMtx(6, g_rotatingTexMtx);
     g_renderState.unk6EB |= 1;
