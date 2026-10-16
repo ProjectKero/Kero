@@ -932,7 +932,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
             Actor *countHolder = g_actorTable[6];
             u16 count = countHolder->shapeIndex;
             ShapeRecord *shape = g_scene->shapeTable->entries[count].shape;
-            s32 row, col;
+            s32 col, row;
 
             EnableBlendingB();
             BindTexture(shape->firstPrimitive.textureId);
