@@ -188,7 +188,7 @@ void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend
 /**
  * @note Address: 0x800690F0
  * @note Size: 0x250
- * @note Match: 85.11% (fuzzy) 111 (objcmp) 111 (rawdiff)
+ * @note Match: 90.39% (fuzzy) 52 (objcmp) 52 (rawdiff)
  *
  * Draws a particle item's four glow rings while its timer (+0x44) is above
  * zero: the timer sets how far each ring's animation has run, and each ring
@@ -196,9 +196,10 @@ void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend
  * item's position (+0x88), three of them flat (DrawFadingRing) and the last
  * a four-sided tube (DrawFadingTube).
  *
- * NonMatching: register numbering, and retail passes each ring's shape as a
- * pointer plus a copy of it (`mr r5,r4; addi r5,r5,0x10`) where this
- * compile computes both from the data pointer.
+ * NonMatching: retail forms each shape pair from the data pointer it keeps
+ * for the curves (`addi r4,r30,0; mr r5,r4; addi r5,r5,0x10`), where this
+ * compile rematerializes g_glowRings' address for each call. Taking the
+ * shapes from `data` instead costs 59 more differences.
  */
 void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
     RingEffectData *data = &g_glowRings;
@@ -219,22 +220,22 @@ void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
         fade = EvaluatePackedCurve(data->rings[0].fade, 4, age);
         if (fade < 1.0f) {
             blend = EvaluatePackedCurve(data->rings[0].blend, 2, age);
-            DrawFadingRing(0xF, data->shapes[0], data->shapes[0] + 4, 0x62D3FA00, 0xAEB40000, blend, fade);
+            DrawFadingRing(0xF, g_glowRings.shapes[0], g_glowRings.shapes[1], 0x62D3FA00, 0xAEB40000, blend, fade);
         }
         fade = EvaluatePackedCurve(data->rings[1].fade, 4, age);
         if (fade < 1.0f) {
             blend = EvaluatePackedCurve(data->rings[1].blend, 2, age);
-            DrawFadingRing(0xF, data->shapes[0], data->shapes[0] + 4, 0xB091FF00, 0x1EFF2F00, blend, fade);
+            DrawFadingRing(0xF, g_glowRings.shapes[0], g_glowRings.shapes[1], 0xB091FF00, 0x1EFF2F00, blend, fade);
         }
         fade = EvaluatePackedCurve(data->rings[2].fade, 4, age);
         if (fade < 1.0f) {
             blend = EvaluatePackedCurve(data->rings[2].blend, 2, age);
-            DrawFadingRing(0xF, data->shapes[0], data->shapes[0] + 4, 0xFF91A300, 0x1EB1FF00, blend, fade);
+            DrawFadingRing(0xF, g_glowRings.shapes[0], g_glowRings.shapes[1], 0xFF91A300, 0x1EB1FF00, blend, fade);
         }
         fade = EvaluatePackedCurve(data->rings[3].fade, 4, age);
         if (fade < 1.0f) {
             blend = EvaluatePackedCurve(data->rings[3].blend, 2, age);
-            DrawFadingTube(0x22, data->shapes[2], data->shapes[2] + 4, 0x62D3FA00, 0xAEB40000, blend, fade);
+            DrawFadingTube(0x22, g_glowRings.shapes[2], g_glowRings.shapes[3], 0x62D3FA00, 0xAEB40000, blend, fade);
         }
         if (fog != 0) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
