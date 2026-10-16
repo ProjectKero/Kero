@@ -57,7 +57,9 @@ static inline void AlignActorToTrackSegment(Actor *actor, RenderSlotExtraData *o
     if (cursor == 0) {
         SubVec(&span.to, &nodes[1], &nodes[0]);
     } else {
-        SubVec(&span.to, &nodes[cursor], &nodes[cursor - 1]);
+        Vec *prev = &nodes[cursor - 1];
+
+        SubVec(&span.to, &nodes[cursor], prev);
     }
     TurnActorAttachPointsToward(actor, &span.dir, &span, rotMtx);
 }

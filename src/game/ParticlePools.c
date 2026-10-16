@@ -302,9 +302,12 @@ void BuildNoisePool(Actor *owner, s32 index, void *params) {
             case 2: {
                 GXColor packed;
 
+                PsPair scale;
+
                 HsvToRgb(rgbB.v, hsvB.v);
+                scale = PsLoadPair(g_colorQuantizeScale255);
                 particle->colorA = pool->color;
-                QuantizeColor4f((u8 *) &packed, rgbB.v);
+                QuantizeColor4fK((u8 *) &packed, rgbB.v, scale);
                 particle->colorB = packed;
                 break;
             }
@@ -1117,9 +1120,12 @@ void BuildWavePool(Actor *owner, s32 index, void *params) {
             case 2: {
                 GXColor packed;
 
+                PsPair scale;
+
                 HsvToRgb(rgbB.v, hsvB.v);
+                scale = PsLoadPair(g_colorQuantizeScale255);
                 particle->colorA = pool->color;
-                QuantizeColor4f((u8 *) &packed, rgbB.v);
+                QuantizeColor4fK((u8 *) &packed, rgbB.v, scale);
                 particle->colorB = packed;
                 break;
             }
