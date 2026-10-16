@@ -1326,10 +1326,23 @@ void OnLevelPadRead(PadSlot *pad) {
 void OnLevelPadTick(PadSlot *pad) {
 }
 
+/* Control scheme 2: the L and R triggers stand in for A and B. */
+static inline u32 RemapAimButtons(LevelData *level, u32 mask) {
+    if (level->playerStates[level->activePlayer].controlScheme == 2) {
+        if (mask & 0x40) {
+            mask |= 0x100;
+        }
+        if (mask & 0x20) {
+            mask |= 0x200;
+        }
+    }
+    return mask;
+}
+
 /**
  * @note Address: 0x8000AC44
  * @note Size: 0xA34
- * @note Match: 99.89% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 100%
  *
  * `g_championStateHandlers`'s own state 1 - Champion mode's real "AIM" phase:
  * the state that resets the throw-power meter and lets the active
@@ -1469,15 +1482,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     {
-        u32 mask = pad->trg;
-        if (level->playerStates[level->activePlayer].controlScheme == 2) {
-            if (mask & 0x40) {
-                mask |= 0x100;
-            }
-            if (mask & 0x20) {
-                mask |= 0x200;
-            }
-        }
+        u32 mask = RemapAimButtons(level, pad->trg);
 
         if (mask & 0x200) {
             if (marker != &((Scene *) scene)->views[1]) {
