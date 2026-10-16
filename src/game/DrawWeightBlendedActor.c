@@ -140,7 +140,7 @@ void DrawWeightBlendedActor(Actor *node, void *item) {
             int stride = weightCount * 4 + 0x14;
             int off;
             u16 *vtx;
-            u16 triCount, quadCount;
+            u16 quadCount, triCount;
             int i;
 
             GXSetArray(9, arrays, stride);
