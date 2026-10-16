@@ -147,3 +147,14 @@ build/GKREB2/src/<unit>.o <Func> --full`.
   loops in an inline helper that returns early are worse (structural 8 vs
   6), so the goto stays. Open: retail re-reads the mover position on each
   pass and keeps a dead counter stepping by 2.
+
+## "Text"/"Message" names (audited 2026-10-16)
+
+The project's first find was an error-message dialog, so early names put
+"text"/"message" on generic code (BindTexture, SetScreenRenderState,
+game/Font.c, DrawHelpPopup and others were renamed). Be suspicious of any
+new Text/Message name. The ones left are real: TextBanner (letter-by-letter
+word banners), TypewriterText, the text layout and glyph drawing in
+game/Font.c and game/TextLayout.c, the movie subtitle TextWindow, the
+VM's ShowMessage ops and widget text, level/results/save-screen messages,
+and g_sysMessageStringTable (the disc-error dialog strings).
