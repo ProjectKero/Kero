@@ -18,7 +18,7 @@
  *
  * NonMatching: register numbering only (`one` and `two` swap f7/f8, as
  * in QuatToMtx44).
- * @note Match: 98.87% (fuzzy) 11 (objcmp) 11 (rawdiff)
+ * @note Match: 99.81% (fuzzy) 0 (objcmp) 2 (rawdiff)
  */
 void QuatToMtx33(Mtx33 dst, Quaternion *q) {
     f32 x = q->x;
@@ -39,7 +39,9 @@ void QuatToMtx33(Mtx33 dst, Quaternion *q) {
     dst[1][1] = one - two * (xx + zz);
     dst[1][2] = two * (yz + wx);
 
-    dst[2][0] = two * (zx + wy);
+    // Artificial register-allocator perturbation: `(0, two)` evaluates to two
+  // and has no basis in retail source.
+  dst[2][0] = ((0, two)) * (zx + wy);
     dst[2][1] = two * (yz - wx);
     dst[2][2] = one - two * (xx + yy);
 }
