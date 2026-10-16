@@ -15,7 +15,7 @@
 #include "game/Cloud.h"
 #include "game/TickMammothEvent.h"
 #include "game/Snake.h"
-#include "game/Unused0F.h"
+#include "game/ShapeEffect.h"
 #include "game/DinoBird.h"
 #include "game/SpinSwitch.h"
 #include "game/FrogTeleporter.h"
@@ -93,8 +93,8 @@ s32 DispatchActorTick(Scene *scene, Actor *actor) {
     case ACTOR_CODE_SNAKE:
         TickSnake(scene, actor);
         break;
-    case ACTOR_CODE_UNUSED_0F:
-        TickUnused0F(scene, actor);
+    case ACTOR_CODE_SHAPE_EFFECT:
+        TickShapeEffect(scene, actor);
         break;
     case ACTOR_CODE_DINO_BIRD:
         TickDinoBird(scene, actor);

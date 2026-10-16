@@ -83,7 +83,7 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor, ChompExtr
 
         if (result != 1 && result >= 1 && result < 4) {
             extra->flags &= ~2;
-            ResetTrackerConfig(&g_timedEventPhaseLog);
+            StopTrackerStickWiggle(&g_timedEventPhaseLog);
         }
     }
     return FALSE;

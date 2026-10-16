@@ -366,7 +366,7 @@ s32 UpdateBubbleGhostSpin(Scene *scene, Actor *actor, BubbleGhostExtraData *extr
 
         if (result != 1 && result >= 1 && result < 4) {
             extra->flags &= ~2;
-            ResetTrackerConfig(&g_timedEventLog);
+            StopTrackerStickWiggle(&g_timedEventLog);
         }
     }
     return 0;

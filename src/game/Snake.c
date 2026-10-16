@@ -20,7 +20,7 @@
 #include "game/ShapeSkinning.h"
 #include "game/KeroNatives.h"
 #include "game/SfxEmitters.h"
-#include "game/ConfigState.h"
+#include "game/StickWiggle.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ActorMovement.h"
 
@@ -341,7 +341,7 @@ static inline void HideTargetAtHome(Actor *rec, SnakeState *st) {
  * appears. States 3, 4 and 9 measure the XZ distance or direction between
  * the player and the target (or the launch aim) with FastSqrt and
  * FastInvSqrt. State 6 records, for each round, whether the bite
- * animation's time reached 750 (SetConfigStateWord(round * 2 + reached)).
+ * animation's time reached 750 (SetStickWiggleStage(round * 2 + reached)).
  * States 12 and 17 are TickPieceBurstWait and SpawnPieceBurst.
  *
  * Always finishes by advancing the target's animation by the frame's
@@ -481,7 +481,7 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
                 SwitchAnimChannel(actor, 0x10);
                 PlaySfxAtPositionB(0x170, &rec->pos, 20.0f);
                 st->sfxEmitter = NULL;
-                st->field02 = 0U;
+                st->escaped = 0U;
                 st->state = 5U;
                 StartKeroFiberAt(g_scene->vm, st->eventIndex, arg1, (void *) 4);
             }
@@ -516,18 +516,18 @@ s32 TickSnake(Scene *arg0, Actor *arg1) {
             GetAttachPointPositions(rec, 1, &idx, &pos, 0);
             actor->pos = pos;
             obj = rec->extraData;
-            if (st->field02 == 0) {
+            if (st->escaped == 0) {
                 s32 tblIdx = obj->animTime;
                 u8 slot = st->counter;
                 s32 wordIdx = slot * 2;
-                SetConfigStateWord(g_configStateIndex, wordIdx + (tblIdx >= 750U));
+                SetStickWiggleStage(g_stickWigglePadSlot, wordIdx + (tblIdx >= 750U));
             }
             if (obj->flags & RENDER_SLOT_ANIM_DONE) {
-                if (st->field02 == 0) {
-                    st->field02 = CompareConfigStateWords(g_configStateIndex);
+                if (st->escaped == 0) {
+                    st->escaped = IsStickWiggleGoalReached(g_stickWigglePadSlot);
                 }
                 st->counter = (st->counter + 1);
-                if ((st->field02 != 0) || (st->counter >= 5U)) {
+                if ((st->escaped != 0) || (st->counter >= 5U)) {
                     if (st->sfxEmitter != NULL) {
                         ReleasePoolNode(g_scene->actorPool, st->sfxEmitter);
                         st->sfxEmitter = NULL;

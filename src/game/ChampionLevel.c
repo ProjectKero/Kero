@@ -128,8 +128,8 @@
 #include "game/ShotMeter.h"
 #include "game/DecalDraws.h"
 #include "game/BillboardNumberActor.h"
-#include "game/DrawLevelTickQuad.h"
-#include "game/AccumulateLevelTickAndCStickDelta.h"
+#include "game/DrawStickWigglePrompt.h"
+#include "game/AccumulateStickWiggle.h"
 #include "game/DrawTimingCountdown.h"
 #include "game/LatchTimingPress.h"
 #include "game/LevelEffectActors.h"
@@ -159,7 +159,7 @@
 #include "game/FastSqrt.h"
 #include "game/SpawnGlowRingNode.h"
 #include "game/SetRumbleEnabled.h"
-#include "game/ConfigState.h"
+#include "game/StickWiggle.h"
 #include "game/ClearTimingCountdown.h"
 #include "game/DvdReadMode.h"
 #include "game/WorkerThread.h"
@@ -454,7 +454,7 @@ void FinishChampionLevelLoad(LevelData *level) {
 
     level->finishBonus = 0x5DC;
     InitThrowResultScreen(&level->throwResult);
-    ClearConfigStateHead();
+    ClearStickWiggle();
     ClearTimingCountdown();
     scene->activeView->status = 1;
     SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f, 1.0f, 0.0f);
@@ -654,7 +654,7 @@ void UpdateLevelState(s32 elapsedFrames) {
         level->pads[1] = UpdatePadSystem(1);
 
         if (level->messageShown == 0) {
-            AccumulateLevelTickAndCStickDelta(0, 1, level);
+            AccumulateStickWiggle(0, 1, level);
             LatchTimingPress(0, 1, level);
         }
 
@@ -699,7 +699,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                     }
 
                     TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
-                    TickChannelApproachValues(&level->throwResult, (1.0f / 30.0f));
+                    TickThrowResultApproachValues(&level->throwResult, (1.0f / 30.0f));
                     TickLevelEffectActorTrails(level, g_scene);
 
                     {
@@ -836,7 +836,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
             SetScreenRenderState();
             DrawChampionOverlay(level);
-            DrawLevelTickQuad();
+            DrawStickWigglePrompt();
             DrawTimingCountdown();
 
             if (level->subState == 7) {
@@ -3470,7 +3470,7 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f3
  * from g_levelData+0x860C, and installs it as channel 6's matrix via
  * SetChannelMtx. Sets bit 0x1 of g_renderState's own +0x6EB byte (part of the
  * shared message/UI GX-state blob, field not otherwise documented). Sets
- * texcoord-gen slot 0 to value 0x1E via SetTexCoordGenValue. Always returns
+ * texcoord-gen slot 0 to value 0x1E via SetTexCoordGenMtx. Always returns
  * 1.
  */
 BOOL InstallChannel6ScrollMtx(Actor *node, void *item) {
@@ -3481,7 +3481,7 @@ BOOL InstallChannel6ScrollMtx(Actor *node, void *item) {
     SetChannelMtx(6, mtx.m);
 
     g_renderState.unk6EB |= 1;
-    SetTexCoordGenValue(0, 0x1E);
+    SetTexCoordGenMtx(0, 0x1E);
 
     return 1;
 }

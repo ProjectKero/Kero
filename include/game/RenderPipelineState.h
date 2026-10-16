@@ -77,7 +77,7 @@ typedef struct VtxDescRecord {
 typedef struct TexCoordGenRecord {
     u8 compCode;  /* GXTexGenType */
     u8 shapeCode; /* GXTexGenSrc */
-    u8 value;     /* GXSetTexCoordGen2's mtx param */
+    u8 texGenMtx; /* GXSetTexCoordGen2's mtx param */
     u8 mode;      /* 0xFF = disabled default; else normalize (bit 7) / postMtx (low 7 bits) */
 } TexCoordGenRecord;
 

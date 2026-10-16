@@ -9,13 +9,7 @@
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Trivial getter for g_cardWorkerState's own `recordCount` field (+0x64)
- * - the number of valid entries in the 0x5B40-stride save-record array
- * pointed to by `records` (+0x60), maintained by the DELETE job (see
- * game/CardWorkerJobs.c's SubmitCardDeleteJob). One of a small
- * cluster of pure getters (no argument used) into this same struct (see
- * this file's siblings GetConfigField0x30.c/GetCardJobSize.c). No
- * direct bl callers found - likely function-pointer-table referenced.
+ * Returns how many save records the directory cache holds.
  */
 s32 GetCardRecordCount(void) {
     return g_cardWorkerState.recordCount;
@@ -26,16 +20,10 @@ s32 GetCardRecordCount(void) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Retail-contiguous with GetCardFreeBlockCount above and
- * GetCardRecordCount below - same g_cardWorkerState struct, same
- * "no argument used" pure-getter shape. Divides `freeBytes` (+0x34) by
- * `sectorSize` (+0x3c) - both transient CARDFreeBlocks()/
- * CARDGetSectorSize() out-params cached by a MOUNT job (see
- * game/CardWorkerThread.c) - giving a free-space count in sector units,
- * returning 0 instead of dividing by zero. No direct bl callers found -
- * likely function-pointer-table referenced, same as its siblings.
+ * The free space on the card in blocks: the free bytes over the sector
+ * size cached by the last mount, or 0 before a mount.
  */
-s32 GetCardFreeSectorCount(void) {
+s32 GetCardFreeBlockCount(void) {
     u32 divisor = g_cardWorkerState.sectorSize;
     if (divisor != 0) {
         return g_cardWorkerState.freeBytes / divisor;
@@ -48,14 +36,9 @@ s32 GetCardFreeSectorCount(void) {
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Trivial getter for g_cardWorkerState's own `freeBlockCount` field
- * (+0x38) - the transient CARDFreeBlocks() block-count out-param cached
- * by a MOUNT/FORMAT/DELETE job (see game/CardWorkerThread.c's own
- * CardWorkerThreadMain). One of a small cluster of pure getters (no
- * argument used) into this same struct (see this file's siblings
- * GetConfigField0x30.c/GetCardJobSize.c). No direct bl callers found
- * - likely function-pointer-table referenced.
+ * How many more files the card's directory has room for, as the last
+ * CARDFreeBlocks call left it.
  */
-s32 GetCardFreeBlockCount(void) {
-    return g_cardWorkerState.freeBlockCount;
+s32 GetCardFreeFileCount(void) {
+    return g_cardWorkerState.freeFileCount;
 }

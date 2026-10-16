@@ -6,7 +6,7 @@
 
 struct ShapeTable;
 
-/* The scene's actor pool (Scene.actorPool, AllocCounted128ByteArray(0x400)):
+/* The scene's actor pool (Scene.actorPool, AllocActorPool(0x400)):
  * a header, then `capacity` 0x80-byte actor slots. AllocActorSlot takes a
  * freed slot first, else the next never-used one. */
 typedef struct ActorPool {

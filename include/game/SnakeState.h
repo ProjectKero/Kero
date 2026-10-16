@@ -10,7 +10,7 @@
 typedef struct SnakeState {
     u8 state;         /* 0x00: the sub-state TickSnake runs */
     u8 field01;       /* 0x01: TickSnake does nothing while it is set */
-    u8 field02;       /* 0x02: the CompareConfigStateWords result sub-state 5 waits on */
+    u8 escaped;       /* 0x02: the player wiggled free (sub-state 5 waits on it) */
     u8 field03;       /* 0x03: set by the player's approach, cleared every tick */
     u8 counter;       /* 0x04 */
     u8 field05;       /* 0x05: the player is held, to be launched */

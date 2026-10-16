@@ -26,7 +26,7 @@
 #include "game/ActorAlloc.h"
 #include "game/ActorWalker.h"
 
-#include "game/GetActorExtraDataIntField0x24.h"
+#include "game/GetSnakeTarget.h"
 #include "game/SquareTarget.h"
 #include "game/QuadParticleEmitters.h"
 #include "game/SetCornerShotSpread.h"
@@ -114,12 +114,12 @@
 #include "game/Snake.h"
 #include "game/FrogTeleporter.h"
 #include "game/ReleasePoolNodeTree.h"
-#include "game/Unused0F.h"
+#include "game/ShapeEffect.h"
 #include "game/NumberPopup.h"
 #include "game/SpinMotion.h"
 #include "game/PicwickState.h"
 #include "game/PicwickScreen.h"
-#include "game/ConfigState.h"
+#include "game/StickWiggle.h"
 #include "game/SetTimingCountdownStep.h"
 #include "game/StartTimingCountdown.h"
 #include "game/GetTimingPressError.h"
@@ -1017,12 +1017,12 @@ void OpSetClodLinkedActor(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Calls SetActorExtraDataByteField0x25 on the stack[-2] actor with
+ * Calls SetClodField25 on the stack[-2] actor with
  * stack[-1].
  */
-void OpSetActorExtraDataByteField0x25(KeroFiber *dest, void *stackRaw) {
+void OpSetClodField25(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetActorExtraDataByteField0x25((Actor *) stack[-2], stack[-1]);
+    SetClodField25((Actor *) stack[-2], stack[-1]);
 }
 
 /**
@@ -1243,7 +1243,7 @@ void OpAddFrozoBonusBubble(KeroFiber *dest, void *stackRaw) {
  *
  * Sets the stack[-1] bonus bubble's mode to 1.
  */
-void OpSetExtraDataFlagBits0x1F(KeroFiber *owner, void *stack) {
+void OpResetBonusBubbleMode(KeroFiber *owner, void *stack) {
     Actor *actor = ((Actor **) stack)[-1];
     BonusBubbleExtraData *extraData = actor->extraData;
 
@@ -1965,14 +1965,14 @@ void OpSetTaskParticleSpin(KeroFiber *record, void *stack) {
  * @note Match: 100%
  *
  * Sets the hook of the stack[-2] actor's particle task stack[-1] to
- * InterpolateEasedValue, without a NULL check.
+ * EaseParticleSize, without a NULL check.
  */
-void OpInstallEasedValueInterpolator(KeroFiber *dest, void *stackRaw) {
+void OpInstallParticleSizeEase(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ParticleTask **channels = ((Actor *) stack[-2])->particleTasks;
     ParticleTask *target = channels[stack[-1]];
 
-    *(void **) &target->hook = (void *) InterpolateEasedValue;
+    *(void **) &target->hook = (void *) EaseParticleSize;
 }
 
 /**
@@ -2136,11 +2136,11 @@ void OpSetSceneViewLookAt(KeroFiber *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Returns GetActorExtraDataIntField0x24 for the stack[-1] actor.
+ * Returns GetSnakeTarget for the stack[-1] actor.
  */
-void OpGetActorExtraDataIntField0x24(KeroFiber *dest, void *stackRaw) {
+void OpGetSnakeTarget(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = GetActorExtraDataIntField0x24((Actor *) stack[-1]);
+    dest->result = GetSnakeTarget((Actor *) stack[-1]);
 }
 
 /**
@@ -3395,13 +3395,13 @@ void OpSpawnScaledActorCopy(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x54
  * @note Match: 100%
  *
- * Spawns a code 0x0F actor for stack[-2] textured from the render slots in
+ * Spawns a lightning bolt under cloud stack[-2], textured from the render slots in
  * resource stack[-1], past its 4-byte header
- * (SpawnUnused0FWithTextures); the result is the actor.
+ * (SpawnCloudLightning); the result is the actor.
  */
-void OpSpawnUnused0FWithTextures(KeroFiber *dest, void *stackRaw) {
+void OpSpawnCloudLightning(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) SpawnUnused0FWithTextures((Actor *) stack[-2], (s32 *) ((u8 *) GetKeroResource(dest->vm, stack[-1]) + 4));
+    dest->result = (s32) SpawnCloudLightning((Actor *) stack[-2], (s32 *) ((u8 *) GetKeroResource(dest->vm, stack[-1]) + 4));
 }
 
 /**
@@ -3527,13 +3527,13 @@ void OpSetSnakeLaunch(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x44
  * @note Match: 100%
  *
- * Spawns a code 0xF actor of kind stack[-4] at actor stack[-3], shaped
- * like stack[-2], with scale stack[-1] (SpawnUnused0F); the result is
+ * Spawns a shape effect of kind stack[-4] at actor stack[-3], shaped
+ * like stack[-2], with scale stack[-1] (SpawnShapeEffect); the result is
  * the actor.
  */
-void OpSpawnUnused0F(KeroFiber *dest, void *stackRaw) {
+void OpSpawnShapeEffect(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) SpawnUnused0F(stack[-4], (Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) SpawnShapeEffect(stack[-4], (Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -4179,13 +4179,13 @@ void RequestShopTransition(KeroFiber *record, void *stack) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Activates g_configState with baseline stack[-1], scaling the threshold
+ * Activates g_stickWiggle with baseline stack[-1], scaling the threshold
  * by the active player's CPU accuracy when no pad drives it
- * (ResetConfigState); stack[-2] is unused.
+ * (StartStickWiggle); stack[-2] is unused.
  */
-void OpResetConfigState(KeroFiber *dest, void *stackRaw) {
+void OpStartStickWiggle(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ResetConfigState(stack[-2], stack[-1]);
+    StartStickWiggle(stack[-2], stack[-1]);
 }
 
 /**
@@ -4193,12 +4193,12 @@ void OpResetConfigState(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Returns g_configState.threshold (GetConfigThreshold); stack[-1] is
+ * Returns g_stickWiggle.wiggleAmount (GetStickWiggleAmount); stack[-1] is
  * passed but unused.
  */
-void OpGetConfigThreshold(KeroFiber *dest, void *stackRaw) {
+void OpGetStickWiggleAmount(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = GetConfigThreshold(stack[-1]);
+    dest->result = GetStickWiggleAmount(stack[-1]);
 }
 
 /**
@@ -4206,11 +4206,11 @@ void OpGetConfigThreshold(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Clears g_configState.active (ResetConfigStateByte); stack[-1] is passed
+ * Clears g_stickWiggle.active (StopStickWiggle); stack[-1] is passed
  * but unused.
  */
-void OpDeactivateConfigState(KeroFiber *unused, void *ctx) {
-    ResetConfigStateByte(*(s32 *) ((u8 *) ctx - 4));
+void OpStopStickWiggle(KeroFiber *unused, void *ctx) {
+    StopStickWiggle(*(s32 *) ((u8 *) ctx - 4));
 }
 
 /**
@@ -4218,12 +4218,12 @@ void OpDeactivateConfigState(KeroFiber *unused, void *ctx) {
  * @note Size: 0x34
  * @note Match: 100%
  *
- * Returns g_configState.word10 (GetConfigStateWord); stack[-1] is passed
+ * Returns g_stickWiggle.wiggleStage (GetStickWiggleStage); stack[-1] is passed
  * but unused.
  */
-void OpGetConfigStateWord(KeroFiber *dest, void *stackRaw) {
+void OpGetStickWiggleStage(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = GetConfigStateWord(stack[-1]);
+    dest->result = GetStickWiggleStage(stack[-1]);
 }
 
 /**
@@ -4231,12 +4231,12 @@ void OpGetConfigStateWord(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Sets g_configState.word10 to stack[-1] (SetConfigStateWord); stack[-2]
+ * Sets g_stickWiggle.wiggleStage to stack[-1] (SetStickWiggleStage); stack[-2]
  * is unused.
  */
-void OpSetConfigStateWord(KeroFiber *dest, void *stackRaw) {
+void OpSetStickWiggleStage(KeroFiber *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetConfigStateWord(stack[-2], stack[-1]);
+    SetStickWiggleStage(stack[-2], stack[-1]);
 }
 
 /**
@@ -4244,11 +4244,11 @@ void OpSetConfigStateWord(KeroFiber *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100%
  *
- * Restores g_configState.threshold from its baseline while active
- * (ResetConfigThreshold); stack[-1] is passed but unused.
+ * Restores g_stickWiggle.wiggleAmount from its baseline while active
+ * (CompleteStickWiggle); stack[-1] is passed but unused.
  */
-void OpResetConfigThreshold(KeroFiber *unused, void *ctx) {
-    ResetConfigThreshold(*(s32 *) ((u8 *) ctx - 4));
+void OpCompleteStickWiggle(KeroFiber *unused, void *ctx) {
+    CompleteStickWiggle(*(s32 *) ((u8 *) ctx - 4));
 }
 
 /**

@@ -79,7 +79,7 @@ s32 ScanCardFileRecords(int channel, CardFileRecord *records) {
             }
             result = CARDFastDelete(channel, fileNo);
             if (result < 0 ||
-                (result = CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeBlockCount)) < 0) {
+                (result = CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeFileCount)) < 0) {
                 return result;
             }
             continue;
@@ -241,7 +241,7 @@ s32 WriteCardFileByName(int channel, CARDStat *fileStat, void *data) {
     }
 
     if (g_cardWorkerState.records == NULL) {
-        return CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeBlockCount);
+        return CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeFileCount);
     }
 
     OSLockMutex(&g_cardWorkerState.recordMutex);
@@ -298,5 +298,5 @@ s32 WriteCardFileByName(int channel, CARDStat *fileStat, void *data) {
     memcpy(&record->stat, fileStat, sizeof(CARDStat));
     record->fileNo = fileNo;
     OSUnlockMutex(&g_cardWorkerState.recordMutex);
-    return CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeBlockCount);
+    return CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeFileCount);
 }

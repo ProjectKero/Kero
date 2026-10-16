@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void DrawLevelTickQuad(void);
+void DrawStickWigglePrompt(void);
 
 #endif

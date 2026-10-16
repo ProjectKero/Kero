@@ -16,7 +16,7 @@ static inline s32 MountCard(s32 channel, void *workArea) {
     OSLockMutex(&g_cardWorkerState.recordMutex);
     g_cardWorkerState.recordCount = 0;
     OSUnlockMutex(&g_cardWorkerState.recordMutex);
-    g_cardWorkerState.freeBlockCount = 0;
+    g_cardWorkerState.freeFileCount = 0;
     g_cardWorkerState.freeBytes = 0;
     g_cardWorkerState.jobSize = CARD_WORKAREA_SIZE;
     result = CARDMount(channel, workArea, NULL);
@@ -39,7 +39,7 @@ static inline s32 MountCard(s32 channel, void *workArea) {
         }
     }
     if (result == CARD_RESULT_READY) {
-        result = CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeBlockCount);
+        result = CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeFileCount);
     }
     return result;
 }
@@ -60,7 +60,7 @@ static inline s32 FormatCard(s32 channel) {
     g_cardWorkerState.jobSize = CARD_WORKAREA_SIZE;
     result = CARDFormat(channel);
     if (result == CARD_RESULT_READY) {
-        result = CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeBlockCount);
+        result = CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeFileCount);
     }
     return result;
 }
@@ -87,7 +87,7 @@ static inline s32 DeleteCardFile(s32 channel, s32 fileNo) {
             }
         }
     }
-    return CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeBlockCount);
+    return CARDFreeBlocks(channel, &g_cardWorkerState.freeBytes, &g_cardWorkerState.freeFileCount);
 }
 
 static inline s32 ReadCardFileById(s32 channel, s32 fileNo, void *buffer) {

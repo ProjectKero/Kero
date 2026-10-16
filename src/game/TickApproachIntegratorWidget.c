@@ -11,7 +11,7 @@
  * either direction, nudges current toward target by rate and returns
  * TRUE; otherwise snaps current to target and returns FALSE. This
  * signature was already confirmed and used by
- * TickChannelApproachValues; this is the previously-
+ * TickThrowResultApproachValues; this is the previously-
  * unclaimed definition itself.
  */
 s32 TickApproachIntegratorWidget(ApproachValue *approach) {

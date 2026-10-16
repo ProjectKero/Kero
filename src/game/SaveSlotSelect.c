@@ -796,7 +796,7 @@ s32 SaveSlotPhaseMountCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
  */
 s32 SaveSlotPhaseScanCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 getCardWorkerResult;
-    s32 getConfigField0x64;
+    s32 recordCount;
 
     if (arg0->subStep == 0) {
         SubmitCardScanRecordsJob(0, arg0->records);
@@ -809,13 +809,13 @@ s32 SaveSlotPhaseScanCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     default:
         return 0;
     case 0:
-        getConfigField0x64 = GetCardRecordCount();
-        if (getConfigField0x64 > 0) {
-            arg0->recordCount = getConfigField0x64;
+        recordCount = GetCardRecordCount();
+        if (recordCount > 0) {
+            arg0->recordCount = recordCount;
             return 6;
         }
-        if (GetCardFreeBlockCount() >= 2) {
-            if (GetCardFreeSectorCount() >= 4) {
+        if (GetCardFreeFileCount() >= 2) {
+            if (GetCardFreeBlockCount() >= 4) {
                 arg0->messageKind = 0;
                 return 7;
             }
@@ -879,8 +879,8 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
                 }
             }
             state->newSaveFile = 0;
-            if (GetCardFreeBlockCount() >= 1) {
-                if (GetCardFreeSectorCount() >= 2) {
+            if (GetCardFreeFileCount() >= 1) {
+                if (GetCardFreeBlockCount() >= 2) {
                     state->messageKind = 0;
                     return 7;
                 }
@@ -895,8 +895,8 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
     case -4:
     case -10:
         state->newSaveFile = 1;
-        if (GetCardFreeBlockCount() >= 2) {
-            if (GetCardFreeSectorCount() >= 4) {
+        if (GetCardFreeFileCount() >= 2) {
+            if (GetCardFreeBlockCount() >= 4) {
                 state->messageKind = 0;
             } else {
                 state->messageKind = 7;
@@ -1405,8 +1405,8 @@ s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32
                 pages = (length + 0x1FFF) >> 13;
                 pagesLeft = 4 - pages;
                 state->savedSlotCount = 0;
-                if (GetCardFreeBlockCount() >= 1) {
-                    if (GetCardFreeSectorCount() >= pagesLeft) {
+                if (GetCardFreeFileCount() >= 1) {
+                    if (GetCardFreeBlockCount() >= pagesLeft) {
                         state->messageKind = 0;
                     } else {
                         state->messageKind = 7;

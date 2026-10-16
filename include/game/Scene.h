@@ -197,7 +197,7 @@ typedef void (*SceneViewUpdateFn)(SceneView *view, f32 dt);
 
 extern SceneViewUpdateFn g_sceneViewUpdaters[19];
 
-/* g_scene->shapeTable: a counted array (AllocCountedWordArray,
+/* g_scene->shapeTable: a counted array (AllocShapeTable,
  * filled by AppendShapeTableEntry) of the shape records an actor's `shapeIndex`
  * or a Actor's `shapeIndex` selects. */
 typedef struct ShapeTableEntry {
@@ -294,12 +294,12 @@ typedef struct Scene {
     SkyDome *skyDome; /* +0x40: game/SkyDome.c; created by InitScene */
     KeroVM *vm;                  /* +0x44: the scene's script machine, with 4 fibers (InitScene) */
     /* +0x48: the global actor pool array - 0x400 slots, 0x80-byte stride
-     * (AllocCounted128ByteArray(0x400) in InitScene,
+     * (AllocActorPool(0x400) in InitScene,
      * released via ReleaseAllPoolNodesInArray in
      * ResetScene). ActorTree/
      * game/AllocActorSlot.c pull slots from this exact array. */
     ActorPool *actorPool;
-    /* +0x4C: allocated via AllocCountedWordArray(0x200) in
+    /* +0x4C: allocated via AllocShapeTable(0x200) in
      * InitScene, released via ResetShapeTable in
      * ResetScene. */
     ShapeTable *shapeTable;
@@ -311,7 +311,7 @@ typedef struct Scene {
     /* +0x58 */
     SceneLightTable *lights;
     struct DepthSortedDrawList *drawStream; /* +0x5C: the depth-sorted draw list each view draws from */
-    /* +0x60: the render-slot-by-key lookup table - AllocCounted48ByteArray(0x80)
+    /* +0x60: the render-slot-by-key lookup table - AllocRenderSlotKeyTable(0x80)
      * in InitScene, released via ResetRenderSlotLookupTable in
      * ResetScene. Looked up via LookupRenderSlotKeyRecordFast/
      * LookupRenderSlotKeyRecordSlow/InsertRenderSlotKeyRecordFast/InsertRenderSlotKeyRecordSlow in AllocActorFromKey. */

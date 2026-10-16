@@ -83,8 +83,8 @@
 #include "game/ShotMeter.h"
 #include "game/ChampionDraw.h"
 #include "game/BillboardNumberActor.h"
-#include "game/DrawLevelTickQuad.h"
-#include "game/AccumulateLevelTickAndCStickDelta.h"
+#include "game/DrawStickWigglePrompt.h"
+#include "game/AccumulateStickWiggle.h"
 #include "game/DrawTimingCountdown.h"
 #include "game/LatchTimingPress.h"
 #include "game/LevelEffectActors.h"
@@ -105,7 +105,7 @@
 #include "game/ResourceSlotTable.h"
 #include "game/WorkerThread.h"
 #include "game/SpawnGlowRingNode.h"
-#include "game/ConfigState.h"
+#include "game/StickWiggle.h"
 #include "game/ClearTimingCountdown.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/Color4f.h"
@@ -575,7 +575,7 @@ void InitLevelStateAttractMode(void) {
     SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f,
         1.0f, 0.0f);
     level->landingViewHeight = 25.0f;
-    ClearConfigStateHead();
+    ClearStickWiggle();
     ClearTimingCountdown();
     level->banner = AllocTextBanner();
 
@@ -715,7 +715,7 @@ void ExitLevelStateAttractMode(void) {
  * confirmed ways:
  *
  * 1) No "message pending" branch at all (no `g_levelData+0x8618` check
- *    anywhere in this function) - `AccumulateLevelTickAndCStickDelta`/`LatchTimingPress` run
+ *    anywhere in this function) - `AccumulateStickWiggle`/`LatchTimingPress` run
  *    unconditionally every elapsed frame, and the per-state dispatch
  *    always uses the "full" path Champion mode only takes when no
  *    message is pending.
@@ -795,7 +795,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             level->pads[0] = g_padStatus;
         }
         level->pads[1] = UpdatePadSystem(1);
-        AccumulateLevelTickAndCStickDelta(0, 1, ctx);
+        AccumulateStickWiggle(0, 1, ctx);
         LatchTimingPress(0, 1, ctx);
         level->pads[2] = UpdatePadSystem(2);
         level->pads[3] = UpdatePadSystem(3);
@@ -837,7 +837,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         }
 
         TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
-        TickChannelApproachValues(&level->throwResult, (1.0f / 30.0f));
+        TickThrowResultApproachValues(&level->throwResult, (1.0f / 30.0f));
 
         {
             /* Retail: BOTH calls read pad slot 0's own `trg` field
@@ -979,7 +979,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     DrawCameraTargetBillboard(ctx, g_scene);
     SetScreenRenderState();
     DrawChampionOverlay(ctx);
-    DrawLevelTickQuad();
+    DrawStickWigglePrompt();
     DrawTimingCountdown();
 
     if (level->subState == ATTRACT_SUBSTATE_THROW_RESULT) {

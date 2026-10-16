@@ -34,7 +34,7 @@ typedef struct BlizzardMonsterBody {
     u8 paused;              /* 0x01: nonzero freezes the state machine */
     u8 unk02;
     u8 mode;                /* 0x03: which animation the parts play, 0-3; 3 ends by itself and drops back to 0 */
-    u8 unk04;
+    u8 escaped;             /* 0x04: the player wiggled free of the swirl */
     u8 pose;                /* 0x05: which of its four sizes the first funnel layer last showed (0-3) */
     u8 prevPose;            /* 0x06: the one before */
     u8 launchCount;         /* 0x07: rows of `launch` in use */

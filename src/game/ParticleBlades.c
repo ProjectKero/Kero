@@ -118,7 +118,7 @@ NodeItemDrawFn g_nodeItemDrawFns[32] = {
     DrawJitteredShapePrimitive, NULL,
     DrawShimmerShapePrimitive, NULL,
     DrawShapePrimitiveListed, DrawShapePrimitiveListedFlagged,
-    DrawUnused0FCurveStrip, DrawUnused0FCurveStrip,
+    DrawLightningBolt, DrawLightningBolt,
     DrawBonusBubble, NULL,
     DrawBillboardNodePrimitive, NULL,
     NULL, NULL,

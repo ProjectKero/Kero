@@ -9,7 +9,7 @@
 
 #include "game/FrogTeleporter.h"
 #include "game/BlizzardMonsterExtraData.h"
-#include "game/ConfigState.h"
+#include "game/StickWiggle.h"
 #include "game/FastSqrt.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
@@ -625,7 +625,7 @@ void TickBlizzardMonsterIdle(Scene *scene, Actor *actor, BlizzardMonsterBody *bo
                 body->riseRate = (player->pos.y - actor->pos.y) / 14.0f;
                 body->unkBC = 1.0f;
                 body->unkC0 = 1.0f;
-                body->unk04 = 0;
+                body->escaped = 0;
                 if (body->launchCount != 0) {
                     s32 row = MTRandom() % body->launchCount;
 
@@ -745,9 +745,9 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
     f32 oldDirX;
     f32 oldDirZ;
 
-    if (body->unk04 == 0) {
-        body->unk04 = CompareConfigStateWords(g_configStateIndex);
-        SetConfigStateWord(g_configStateIndex, body->unkC8);
+    if (body->escaped == 0) {
+        body->escaped = IsStickWiggleGoalReached(g_stickWigglePadSlot);
+        SetStickWiggleStage(g_stickWigglePadSlot, body->unkC8);
     }
     body->dist += 0.05f * (1.0f - body->dist);
     step = 2.0f * dt;
@@ -768,7 +768,7 @@ void TickBlizzardMonsterSwirl(Scene *scene, Actor *actor, BlizzardMonsterBody *b
         player->pos.x = body->dirX * scale + actor->pos.x;
         player->pos.z = body->dirZ * scale + actor->pos.z;
     }
-    if (body->unk04 != 0) {
+    if (body->escaped != 0) {
         frac = body->unkC8;
         frac -= (s32) frac;
         if (frac < 0.0f) {

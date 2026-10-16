@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ConfigState.h"
+#include "game/StickWiggle.h"
 #include "game/WidgetRecord.h"
 #include "game/WidgetRecords.h"
 #include <dolphin/os.h>

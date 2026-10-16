@@ -285,7 +285,7 @@ void DrawTypewriterText(TypewriterText *tw) {
  *
  * Accumulates `dt` times the cosine-eased rate pi/3 * cos(pi/2 * t) into
  * `channel[26]`, where t = channel[0] / channel[1]: the derivative of
- * InterpolateEasedValue's sine ease. Always returns 1. Installed
+ * EaseParticleSize's sine ease. Always returns 1. Installed
  * into a task's callback slot by OpSetTaskParticleSpin.
  */
 s32 SpinParticleEaseOut(void *owner, f32 *channel, f32 dt) {
@@ -298,12 +298,12 @@ s32 SpinParticleEaseOut(void *owner, f32 *channel, f32 dt) {
  * @note Size: 0x74
  * @note Match: 100%
  *
- * A ParticleTask hook (installed by OpInstallEasedValueInterpolator):
+ * A ParticleTask hook (installed by OpInstallParticleSizeEase):
  * t = SinPoly(pi/2 * particle lifetime / age) - retail divides in that
  * order - then sets the particle's size to the task's size + (sizeEnd -
  * size) * t. Always returns 1.
  */
-s32 InterpolateEasedValue(void *ctx, f32 *out) {
+s32 EaseParticleSize(void *ctx, f32 *out) {
     f32 start = ((ParticleTask *) ctx)->size;
     f32 eased = SinPoly((PI_F / 2.0f) * (((TaskParticle *) out)->lifetime / ((TaskParticle *) out)->age));
     f32 end = ((ParticleTask *) ctx)->sizeEnd;

@@ -285,7 +285,7 @@ typedef struct PlayerState {
     u8 frogInPlay;           /* 0x7C: which of frogs[] is in play (SwapActivePlayerActor) */
     s8 padSlotIndex;         /* 0x7D: index into LevelData's pad slots, -1 for none */
     u8 field7E;              /* 0x7E */
-    u8 cpuAccuracy;          /* 0x7F: a CPU player's timing accuracy in percent (ResetConfigState,
+    u8 cpuAccuracy;          /* 0x7F: a CPU player's timing accuracy in percent (StartStickWiggle,
                               * LatchTimingPress); 100 at spawn, set by the AI scripts */
     s8 pendingItem;          /* 0x80: an item a script grants (> 0); used at the start of the next turn */
     u8 pad81[3];

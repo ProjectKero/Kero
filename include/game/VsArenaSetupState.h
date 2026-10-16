@@ -8,7 +8,7 @@
 
 /* One entry of the ~197-slot generic animated-value array that starts at
  * VsArenaSetupState+0x11C. This is the SAME struct TickApproachIntegratorWidget already has
- * a confirmed signature for (see TickChannelApproachValues:
+ * a confirmed signature for (see TickThrowResultApproachValues:
  * `s32 TickApproachIntegratorWidget(f32 *approach)`, a 4-float current/target/rate/threshold
  * approach-integrator) - independently re-confirmed here via 2 more pieces
  * of evidence: (1) the function's own per-frame "tick everything" loop

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 *AllocCounted48ByteArray(s32 count);
+s32 *AllocRenderSlotKeyTable(s32 count);
 
 #endif

@@ -42,7 +42,7 @@ void SetTexBindingCacheBase(void *base);
  * field layout and dirty-bit mechanism each one drives. */
 void SetTexCoordGenCount(s32 count);
 
-void SetTexCoordGenValue(s32 slot, s32 value);
+void SetTexCoordGenMtx(s32 slot, s32 mtx);
 void DisableTexCoordGen(s32 slot, s32 compCode, s32 shapeCode, s32 value);
 void SetTevSwapMode(s32 stage, s32 rasSwap, s32 texSwap);
 void SetTevOrderChannel(s32 stage, s32 channel);

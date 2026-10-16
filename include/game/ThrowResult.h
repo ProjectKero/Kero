@@ -51,7 +51,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt);
 
 void DrawAttractModeThrowMarkerBoard(struct ThrowResultScreen *board);
 
-void TickChannelApproachValues(struct ThrowResultScreen *board, f32 dt);
+void TickThrowResultApproachValues(struct ThrowResultScreen *board, f32 dt);
 
 void StartThrowResultScreen(struct ThrowResultScreen *board);
 

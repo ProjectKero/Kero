@@ -13,14 +13,14 @@
  * @note Size: 0xDC
  * @note Match: 100%
  *
- * Teardown/reset counterpart of game/AllocCounted48ByteArray.c's own
- * `AllocCounted48ByteArray(count)` - that allocator builds a single
+ * Teardown/reset counterpart of game/AllocRenderSlotKeyTable.c's own
+ * `AllocRenderSlotKeyTable(count)` - that allocator builds a single
  * `count*0x30+0x88`-byte buffer: an 0x88-byte header (`count` at +0,
  * one other field at +4, two 16-entry bucket-head arrays at +8..+0x47
  * and +0x48..+0x87) followed by `count` 0x30-byte records at +0x88.
  * Sole confirmed caller: ResetScene, on
  * `g_scene->renderSlotLookupTable` (allocated via
- * `AllocCounted48ByteArray(0x80)` in InitScene) -
+ * `AllocRenderSlotKeyTable(0x80)` in InitScene) -
  * the same 16-bucket hash tables game/LookupRenderSlotKeyRecordFast.c/
  * game/LookupRenderSlotKeyRecordSlow.c/game/InsertRenderSlotKeyRecordFast.c/
  * game/InsertRenderSlotKeyRecordSlow.c walk (+8 array = the "fast" table,

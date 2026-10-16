@@ -7,9 +7,9 @@
 /* The waveform step of each channel kind (VibrationWaveformFlags.kind - 1). */
 void (*g_rumbleWaveformSteps[4])(VibrationWaveformChannel *channel, f32 dt) = {
     RumbleWaveformRamp,
-    ComputeVibrationWaveformEntry1,
+    RumbleWaveformPulse,
     RumbleWaveformDecay,
-    ComputeVibrationWaveformEntry3,
+    RumbleWaveformSine,
 };
 
 /**
@@ -62,7 +62,7 @@ void RumbleWaveformRamp(VibrationWaveformChannel *arg0, f32 farg0) {
  * addressing-mode difference on the toggle-indexed re-seed reads (a
  * struct-subscript rewrite of that access regressed further, reverted).
  */
-void ComputeVibrationWaveformEntry1(VibrationWaveformChannel *arg0, f32 farg0) {
+void RumbleWaveformPulse(VibrationWaveformChannel *arg0, f32 farg0) {
     f32 newValue;
     f32 newLevel;
 
@@ -149,7 +149,7 @@ void RumbleWaveformDecay(VibrationWaveformChannel *arg0, f32 farg0) {
  * via a fixed 255.0f scale to produce the final quantized output byte
  * (+0x3). A finished waveform outputs 0.
  */
-void ComputeVibrationWaveformEntry3(VibrationWaveformChannel *arg0, f32 farg0) {
+void RumbleWaveformSine(VibrationWaveformChannel *arg0, f32 farg0) {
     f32 result = 0.0f;
 
     arg0->level += arg0->rateUp * farg0;

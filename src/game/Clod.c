@@ -75,7 +75,7 @@ Actor *InitClod(Actor *source, Vec *from, Vec *to, Vec *toEnd) {
  * @note Size: 0xC
  * @note Match: 100%
  *
- * Sibling of SetActorExtraDataByteField0x25 above
+ * Sibling of SetClodField25 above
  * (retail-contiguous, immediately following it): same
  * actor-extra-data-setter shape, storing a s32 at +0xA4 instead.
  */
@@ -90,10 +90,10 @@ void SetClodLinkedActor(Actor *actor, s32 value, f32 unused) {
  * @note Match: 100%
  *
  * Stores a byte into the actor's own extra-data buffer at +0x25.
- * Confirmed caller is OpSetActorExtraDataByteField0x25 (ForwardTwoValues25),
+ * Confirmed caller is OpSetClodField25 (ForwardTwoValues25),
  * reached only through g_keroNatives.
  */
-void SetActorExtraDataByteField0x25(Actor *actor, s32 value) {
+void SetClodField25(Actor *actor, s32 value) {
     ClodExtraData *extra = actor->extraData;
     extra->field25 = value;
 }

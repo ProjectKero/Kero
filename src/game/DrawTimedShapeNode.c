@@ -123,7 +123,7 @@ void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
     }
     for (i = 0, texGenMask = anim->texGenMask; texGenMask != 0; texGenMask >>= 1, i++) {
         SetChannelMtx(i + 6, texMtx.m);
-        SetTexCoordGenValue(i, i + 0x1E);
+        SetTexCoordGenMtx(i, i + 0x1E);
     }
     g_renderState.unk6EB |= anim->texGenMask;
 

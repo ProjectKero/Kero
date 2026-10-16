@@ -200,10 +200,10 @@ void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
             p->pos = *point++;
             p->random = MTRandomFloat();
             p->unk8 = pool->unk68;
-            p->values[0] = IntegrateClampedValue(pool->rangeStart[0], pool->rangeEnd[0], 0.0f, 1.0f);
-            p->values[1] = IntegrateClampedValue(pool->rangeStart[1], pool->rangeEnd[1], 0.0f, 1.0f);
-            p->values[2] = IntegrateClampedValue(pool->rangeStart[2], pool->rangeEnd[2], 0.0f, 1.0f);
-            p->values[3] = IntegrateClampedValue(pool->rangeStart[3], pool->rangeEnd[3], 0.0f, 1.0f);
+            p->values[0] = RandomSpreadClamped(pool->rangeStart[0], pool->rangeEnd[0], 0.0f, 1.0f);
+            p->values[1] = RandomSpreadClamped(pool->rangeStart[1], pool->rangeEnd[1], 0.0f, 1.0f);
+            p->values[2] = RandomSpreadClamped(pool->rangeStart[2], pool->rangeEnd[2], 0.0f, 1.0f);
+            p->values[3] = RandomSpreadClamped(pool->rangeStart[3], pool->rangeEnd[3], 0.0f, 1.0f);
             p->unk6C = 0;
             p++;
         }

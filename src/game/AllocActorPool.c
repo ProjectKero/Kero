@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "doom/z_zone.h"
-#include "game/AllocCounted128ByteArray.h"
+#include "game/AllocActorPool.h"
 #include "game/ActorPool.h"
 #include "game/SetActorPoolShapeTable.h"
 
@@ -21,7 +21,7 @@ static inline void *AllocFromGameHeap(s32 size) {
 /**
  * @note Match: 100%
  */
-void *AllocCounted128ByteArray(s32 count) {
+void *AllocActorPool(s32 count) {
     s32 size = (count << 7) + 0x10;
     void *buf = AllocFromGameHeap(size);
 

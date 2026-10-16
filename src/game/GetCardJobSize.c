@@ -9,15 +9,7 @@
  * @note Size: 0x10
  * @note Match: 100%
  *
- * Trivial getter for g_cardWorkerState's own `jobSize` field (+0x44) -
- * one of a small cluster of pure getters (no argument used) into this
- * same struct (see this file's siblings GetConfigField0x30.c/
- * CardWorkerStateGetters.c). Real struct/field layout confirmed by
- * game/CardWorkerThread.c/game/CardWorkerJobs.c/
- * game/StopCardWorkerThread.c - see include/game/CardWorkerState.h's
- * own doc comment for `jobSize`'s exact (still not fully pinned down)
- * meaning. No direct bl callers found - likely function-pointer-table
- * referenced.
+ * Returns the size of the pending card job (see CardWorkerState.jobSize).
  */
 s32 GetCardJobSize(void) {
     return g_cardWorkerState.jobSize;

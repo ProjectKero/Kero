@@ -11,17 +11,13 @@
 #include "game/TevSlotOption.h"
 #include "game/TextureCacheEntry.h"
 #include "game/RenderPipelineState.h"
-#include "game/ConfigState.h"
-#include "game/DrawLevelTickQuad.h"
+#include "game/StickWiggle.h"
+#include "game/DrawStickWigglePrompt.h"
 #include "game/DolphinRuntimeState.h"
 
 
-/* TexturedRect[3]: disasm at 0x80066D00-0x80066D20 confirms this table is
- * indexed by `slwi r5, r29, 4` (index*0x10) added to the table base, then
- * passed to DrawQuadOffsetXY - a dynamically-indexed sibling of this file's
- * many other TexturedRect atlas tables.
- */
-TexturedRect g_levelTickQuadRects[3] = {
+/* The three frames of the wiggle prompt's animation. */
+TexturedRect g_stickWigglePromptRects[3] = {
     { 0, 0, 64, 64, 0, 0, 8192, 8192 },
     { 0, 0, 64, 64, 8192, 0, 16384, 8192 },
     { 0, 0, 64, 64, 0, 8192, 8192, 16384 },
@@ -32,33 +28,24 @@ TexturedRect g_levelTickQuadRects[3] = {
  * @note Size: 0x244
  * @note Match: 100%
  *
- * Called once per frame from `UpdateLevelState` with no arguments. A
- * no-op unless `g_levelData` is set and `g_configState.active` is
- * nonzero. Ensures `g_levelData+0x500`'s own `+4` texture handle is
- * initialized via `LoadTextureCacheEntry` if still `-1`, binds it via
- * `SetTexObj`/`GetTexCacheEntryPtr` (reading the shared texture-cache
- * base pointer out of `g_renderState`'s own `+0x116C` field), sets up a
- * fixed alpha-blended, unlit, non-Z-tested TEV/blend render state, then
- * draws one of 3 pre-built `TexturedRect`s (`g_levelTickQuadRects`) selected by
- * `g_configState.flags`'s own bits 3-4 (a 2-bit `preset` code remapped
- * 0->1, 1->0, 2->1, 3->2) via `DrawQuadOffsetXY`. `entry =
- * g_levelData + 0x500` is computed BEFORE the `g_levelData == NULL`
- * early-return check (a harmless instruction-scheduling artifact, not
- * a logic difference) - do not move it after the check.
+ * Draws the C-stick wiggle prompt while the meter is active: the level's
+ * texture 10, loaded on first use, as one of three frames picked by bits 3-4
+ * of the meter's tick count (frames 1, 0, 1, 2). `entry` is computed before
+ * the g_levelData NULL check, as retail does.
  */
-void DrawLevelTickQuad(void) {
+void DrawStickWigglePrompt(void) {
     TextureCacheEntry *entry;
     s32 preset;
-    ConfigState *cfg;
+    StickWiggle *wiggle;
 
     entry = &g_levelData->textures[10];
 
     if (g_levelData == NULL) {
         return;
     }
-    cfg = &g_configState;
+    wiggle = &g_stickWiggle;
 
-    if (cfg->active == 0) {
+    if (wiggle->active == 0) {
         return;
     }
 
@@ -90,7 +77,7 @@ void DrawLevelTickQuad(void) {
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
 
-    switch ((cfg->flags >> 3) & 3) {
+    switch ((wiggle->wiggleTicks >> 3) & 3) {
     case 0:
         preset = 1;
         break;
@@ -106,5 +93,5 @@ void DrawLevelTickQuad(void) {
     }
 
     SetTexturedQuadState(1);
-    DrawQuadOffsetXY(&g_levelTickQuadRects[preset], 1, 0x208, 0xC8);
+    DrawQuadOffsetXY(&g_stickWigglePromptRects[preset], 1, 0x208, 0xC8);
 }

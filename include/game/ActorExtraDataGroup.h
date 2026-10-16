@@ -10,8 +10,8 @@ void ResetStepTracker(StepTracker *tracker);
 /* Starts a tracker on the active player's pad slot (see the definition). */
 void StartStepTracker(StepTracker *tracker, s32 arg);
 
-/* Resets the config word the tracker mirrors its step in. */
-void ResetTrackerConfig(StepTracker *tracker);
+/* Stops the stick wiggle meter the tracker drives. */
+void StopTrackerStickWiggle(StepTracker *tracker);
 
 /* The actor id of entry `index` of a timed event log. */
 s32 GetTimedEventLogId(StepTracker *log, s32 index);

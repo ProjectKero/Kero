@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 *AllocCountedWordArray(s32 count);
+s32 *AllocShapeTable(s32 count);
 
 #endif

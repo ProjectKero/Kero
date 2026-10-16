@@ -191,12 +191,12 @@ game/DinoBird.c:
 	.sdata      start:0x8029BC88 end:0x8029BC90
 	.sdata2     start:0x8029D428 end:0x8029D470
 
-game/Unused0F.c:
+game/ShapeEffect.c:
 	.text       start:0x8004A284 end:0x8004A698
 	.data       start:0x80168800 end:0x80168840
 	.sdata2     start:0x8029D470 end:0x8029D4A8
 
-game/GetActorExtraDataIntField0x24.c:
+game/GetSnakeTarget.c:
 	.text       start:0x8004A698 end:0x8004A6A4
 
 game/DrawQuadBatchNode.c:
@@ -398,14 +398,14 @@ game/Shop.c:
 	.sbss       start:0x8029C0D0 end:0x8029C0D8
 	.sdata2     start:0x8029DCD0 end:0x8029DDD8
 
-game/DrawLevelTickQuad.c:
+game/DrawStickWigglePrompt.c:
 	.text       start:0x80066AFC end:0x80066D40
 	.data       start:0x8016BBF0 end:0x8016BC20
 
-game/AccumulateLevelTickAndCStickDelta.c:
+game/AccumulateStickWiggle.c:
 	.text       start:0x80066D40 end:0x80066E18
 
-game/ConfigState.c:
+game/StickWiggle.c:
 	.text       start:0x80066E18 end:0x80066F40
 	.bss        start:0x80263D90 end:0x80263DA8
 	.sdata      start:0x8029BD28 end:0x8029BD30
@@ -2078,7 +2078,7 @@ game/AppendShapeTableEntry.c:
 game/ResetShapeTable.c:
 	.text       start:0x8012A53C end:0x8012A5C4
 
-game/AllocCountedWordArray.c:
+game/AllocShapeTable.c:
 	.text       start:0x8012A5C4 end:0x8012A628
 
 game/AnimSkeleton.c:
@@ -2127,7 +2127,7 @@ game/AllocActorSlot.c:
 game/ReleaseAllPoolNodesInArray.c:
 	.text       start:0x8012CC30 end:0x8012CCFC
 
-game/AllocCounted128ByteArray.c:
+game/AllocActorPool.c:
 	.text       start:0x8012CCFC end:0x8012CD60
 
 game/SceneCamera.c:
@@ -2277,7 +2277,7 @@ game/InsertRenderSlotKeyRecordFast.c:
 game/ResetRenderSlotLookupTable.c:
 	.text       start:0x8013BA7C end:0x8013BB58
 
-game/AllocCounted48ByteArray.c:
+game/AllocRenderSlotKeyTable.c:
 	.text       start:0x8013BB58 end:0x8013BBBC
 
 zlib/inftrees.c:

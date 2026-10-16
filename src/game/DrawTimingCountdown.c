@@ -36,7 +36,7 @@ TexturedRect g_timingCountdownRects[0x3] = {
  *
  * Called once per frame from LevelStateUpdate.c/LevelStateUpdateStrokePlay.c/
  * LevelStateUpdateAttractMode.c's own shared draw-path tail, right after
- * DrawLevelTickQuad and before the pending-message-formatting block
+ * DrawStickWigglePrompt and before the pending-message-formatting block
  * (DrawFormattedLevelMessage/DrawIndexedLevelBox). Entirely gated on `g_timingCountdown.enabled` (reset to 0
  * by StopTimingCountdown, game/GetTimingPressError.c) - draws nothing while
  * that flag is clear.

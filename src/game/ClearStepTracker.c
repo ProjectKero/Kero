@@ -11,6 +11,6 @@
  */
 void ClearStepTracker(StepTracker *tracker) {
     memset(tracker, 0, 4);
-    tracker->config = -1;
+    tracker->wigglePadSlot = -1;
     tracker->step = -1;
 }

@@ -4,7 +4,7 @@
 #include "game/AllocExtraBuffer.h"
 #include "game/MeshBurstGroupsSize.h"
 #include "game/BillboardNumberActor.h"
-#include "game/Unused0FExtraData.h"
+#include "game/ShapeEffectExtraData.h"
 #include "game/SpinSwitchExtraData.h"
 #include "game/BubblePostExtraData.h"
 #include "game/ElevatorExtraData.h"
@@ -114,8 +114,8 @@ void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     case ACTOR_CODE_DINO_BIRD:
         size = sizeof(DinoBirdExtraData);
         break;
-    case ACTOR_CODE_UNUSED_0F:
-        size = sizeof(Unused0FExtraData);
+    case ACTOR_CODE_SHAPE_EFFECT:
+        size = sizeof(ShapeEffectExtraData);
         break;
     case ACTOR_CODE_SPIN_SWITCH:
         size = sizeof(SpinSwitchExtraData);

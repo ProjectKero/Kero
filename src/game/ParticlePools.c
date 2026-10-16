@@ -424,21 +424,21 @@ s32 UpdateRibbonPool(void *arg0, f32 dt) {
             continue;
         }
         p->age = 0.0f;
-        p->lifetime = IntegrateClampedValue(pool->life, pool->lifeSpread, 0.01f, 30.0f);
+        p->lifetime = RandomSpreadClamped(pool->life, pool->lifeSpread, 0.01f, 30.0f);
         invLife = 1.0f / p->lifetime;
-        p->tailColor[0] = IntegrateClampedValue(pool->color[0][0], pool->color[2][0], 0.0f, 1.0f);
-        p->tailColor[1] = IntegrateClampedValue(pool->color[0][1], pool->color[2][1], 0.0f, 1.0f);
-        p->tailColor[2] = IntegrateClampedValue(pool->color[0][2], pool->color[2][2], 0.0f, 1.0f);
-        p->tailColor[3] = IntegrateClampedValue(pool->color[0][3], pool->color[2][3], 0.0f, 1.0f);
+        p->tailColor[0] = RandomSpreadClamped(pool->color[0][0], pool->color[2][0], 0.0f, 1.0f);
+        p->tailColor[1] = RandomSpreadClamped(pool->color[0][1], pool->color[2][1], 0.0f, 1.0f);
+        p->tailColor[2] = RandomSpreadClamped(pool->color[0][2], pool->color[2][2], 0.0f, 1.0f);
+        p->tailColor[3] = RandomSpreadClamped(pool->color[0][3], pool->color[2][3], 0.0f, 1.0f);
         SubScaleFloat4(p->tailColorStep, pool->color[4], p->tailColor, invLife);
-        p->headColor[0] = IntegrateClampedValue(pool->color[1][0], pool->color[3][0], 0.0f, 1.0f);
-        p->headColor[1] = IntegrateClampedValue(pool->color[1][1], pool->color[3][1], 0.0f, 1.0f);
-        p->headColor[2] = IntegrateClampedValue(pool->color[1][2], pool->color[3][2], 0.0f, 1.0f);
-        p->headColor[3] = IntegrateClampedValue(pool->color[1][3], pool->color[3][3], 0.0f, 1.0f);
+        p->headColor[0] = RandomSpreadClamped(pool->color[1][0], pool->color[3][0], 0.0f, 1.0f);
+        p->headColor[1] = RandomSpreadClamped(pool->color[1][1], pool->color[3][1], 0.0f, 1.0f);
+        p->headColor[2] = RandomSpreadClamped(pool->color[1][2], pool->color[3][2], 0.0f, 1.0f);
+        p->headColor[3] = RandomSpreadClamped(pool->color[1][3], pool->color[3][3], 0.0f, 1.0f);
         SubScaleFloat4(p->headColorStep, pool->color[5], p->headColor, invLife);
-        p->width = IntegrateClampedValue(pool->width, pool->widthSpread, 0.001f, 10.0f);
+        p->width = RandomSpreadClamped(pool->width, pool->widthSpread, 0.001f, 10.0f);
         p->widthRate = invLife * (pool->widthEnd - p->width);
-        p->length = IntegrateClampedValue(pool->length, pool->lengthSpread, 0.0f, 100.0f);
+        p->length = RandomSpreadClamped(pool->length, pool->lengthSpread, 0.0f, 100.0f);
         p->lengthRate = invLife * (pool->lengthEnd - p->length);
         azimuth = 2.0f * (3.1415927f * MTRandomFloat());
         SinCosPoly(&elevationSin, &elevationCos, 3.1415927f * MTRandomFloat());
@@ -447,7 +447,7 @@ s32 UpdateRibbonPool(void *arg0, f32 dt) {
         p->velocity.y = elevationCos;
         p->velocity.z = 0.0f;
         p->origin = pool->pos;
-        p->t = IntegrateClampedValue(pool->t, pool->tSpread, 0.0f, 100.0f);
+        p->t = RandomSpreadClamped(pool->t, pool->tSpread, 0.0f, 100.0f);
         spawn--;
         pool->liveCount++;
     }
@@ -735,16 +735,16 @@ s32 UpdateTrailPoolEmitter(void *arg0, f32 dt) {
             continue;
         }
         p->age = 0.0f;
-        p->lifetime = IntegrateClampedValue(pool->life, pool->lifeSpread, 0.01f, 30.0f);
+        p->lifetime = RandomSpreadClamped(pool->life, pool->lifeSpread, 0.01f, 30.0f);
         invLife = 1.0f / p->lifetime;
-        p->color[0] = IntegrateClampedValue(pool->colorStart[0], pool->colorSpread[0], 0.0f, 1.0f);
-        p->color[1] = IntegrateClampedValue(pool->colorStart[1], pool->colorSpread[1], 0.0f, 1.0f);
-        p->color[2] = IntegrateClampedValue(pool->colorStart[2], pool->colorSpread[2], 0.0f, 1.0f);
-        p->color[3] = IntegrateClampedValue(pool->colorStart[3], pool->colorSpread[3], 0.0f, 1.0f);
+        p->color[0] = RandomSpreadClamped(pool->colorStart[0], pool->colorSpread[0], 0.0f, 1.0f);
+        p->color[1] = RandomSpreadClamped(pool->colorStart[1], pool->colorSpread[1], 0.0f, 1.0f);
+        p->color[2] = RandomSpreadClamped(pool->colorStart[2], pool->colorSpread[2], 0.0f, 1.0f);
+        p->color[3] = RandomSpreadClamped(pool->colorStart[3], pool->colorSpread[3], 0.0f, 1.0f);
         SubScaleFloat4(p->colorStep, pool->colorEnd, p->color, invLife);
-        p->size = IntegrateClampedValue(pool->size, pool->sizeSpread, 0.001f, 10.0f);
+        p->size = RandomSpreadClamped(pool->size, pool->sizeSpread, 0.001f, 10.0f);
         p->sizeRate = invLife * (pool->sizeEnd - p->size);
-        p->t = IntegrateClampedValue(pool->tStart, pool->tSpread, 0.0f, 100.0f);
+        p->t = RandomSpreadClamped(pool->tStart, pool->tSpread, 0.0f, 100.0f);
         azimuth = 2.0f * (3.1415927f * MTRandomFloat());
         elevation = (3.1415927f * (pool->coneAngle * MTRandomFloat())) / 180.0f;
         SinCosPoly(&elevationSin, &elevationCos, elevation);
@@ -752,7 +752,7 @@ s32 UpdateTrailPoolEmitter(void *arg0, f32 dt) {
         p->velocity.x = elevationSin * azimuthSin;
         p->velocity.y = elevationCos;
         p->velocity.z = elevationSin * azimuthCos;
-        p->tRate = IntegrateClampedValue(pool->tRate, pool->tRateSpread, -250.0f, 250.0f);
+        p->tRate = RandomSpreadClamped(pool->tRate, pool->tRateSpread, -250.0f, 250.0f);
         spawn--;
         p->origin = pool->pos;
         pool->liveCount++;

@@ -21,14 +21,14 @@ typedef struct TimingCountdown {
  * pure getter of global state (g_timingCountdown). Declared with a real s32
  * parameter anyway, not void(void): its sole real caller (OpGetTimingPressError, which always
  * forwards its argSlot) sets a real r3 argument up before the `bl` - same "dead-but-real parameter" pattern as
- * ResetConfigStateByte/StopTimingCountdown in the same file. */
+ * StopStickWiggle/StopTimingCountdown in the same file. */
 s32 GetTimingPressError(s32 arg);
 
 /* Real body (src/game/GetTimingPressError.c) never reads its argument, but the
  * real caller (OpStopTimingCountdown, which forwards its
  * argSlot regardless of the target) sets a real r3 argument up before the
  * `bl` - same "dead-but-real parameter" pattern as
- * ResetConfigStateByte (SetConfigStateWord) just next door. */
+ * StopStickWiggle (SetStickWiggleStage) just next door. */
 void StopTimingCountdown(s32 value);
 
 #endif

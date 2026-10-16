@@ -1794,8 +1794,8 @@ s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
             state->recordCount = cfg64;
             return 7;
         }
-        if (GetCardFreeBlockCount() >= 2) {
-            if (GetCardFreeSectorCount() >= 4) {
+        if (GetCardFreeFileCount() >= 2) {
+            if (GetCardFreeBlockCount() >= 4) {
                 return 8;
             }
             state->messageKind = 7;
@@ -1841,7 +1841,7 @@ s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * runs a checksum check (`Crc32(state->crcTable, 0, saveData + 4, 0x414)`
  * against the checksum word stored at the start of the read file's
  * `cardFile.saveData`) gated behind
- * `GetCardFreeBlockCount()`/`GetCardFreeSectorCount()`
+ * `GetCardFreeFileCount()`/`GetCardFreeBlockCount()`
  * threshold checks, then cross-checks the read save data's +4 word and +8
  * u64 against `g_saveDataBuffer`'s same header fields (return 0xE on
  * mismatch, 8 on match). If `state->fileLength` does NOT match
@@ -1881,11 +1881,11 @@ s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f3
             u8 *saveData = state->cardFile.saveData;
 
             if (((SaveDataBuffer *) saveData)->crc == Crc32(state->crcTable, 0, saveData + 4, 0x414)) {
-                if (GetCardFreeBlockCount() < 1) {
+                if (GetCardFreeFileCount() < 1) {
                     state->messageKind = 6;
                     return 0xC;
                 }
-                if (GetCardFreeSectorCount() < 2) {
+                if (GetCardFreeBlockCount() < 2) {
                     state->messageKind = 7;
                     return 0xC;
                 }

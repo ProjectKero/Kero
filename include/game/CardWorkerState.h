@@ -20,13 +20,8 @@
  * is special-cased as "stop the thread" rather than a CARD call - see
  * StopCardWorkerThread.
  *
- * `result`, `jobSize`, `freeBytes`, `freeBlockCount` and `sectorSize` are
- * the same 5 fields the existing GetConfigField0x30,
- * game/GetCardJobSize.c and game/CardWorkerStateGetters.c getters
- * already read by raw offset into this struct. Those getters are left
- * unrenamed for now - dozens of existing call sites depend on their
- * current names across the save-screen state-handler cluster - but
- * their doc comments now point back here.
+ * `result`, `jobSize`, `freeBytes`, `freeFileCount` and `sectorSize` each
+ * have a getter (GetCardWorkerResult, GetCardJobSize, CardWorkerStateGetters.c).
  *
  * `records`/`recordCount` are the directory cache: rebuilt by job 4
  * (ScanCardFileRecords), updated by job 8 (WriteCardFileByName), compacted
@@ -40,7 +35,7 @@ typedef struct CardWorkerState {
     s32 arg2;                /* +0x2c: opcode-specific (a data buffer pointer, a CARDMount workArea, or 0) */
     s32 result;               /* +0x30: cached result of the last COMPLETED job (a raw CARD_RESULT_* code) */
     s32 freeBytes;             /* +0x34: transient CARDFreeBlocks() byte-count out-param, reused across jobs */
-    s32 freeBlockCount;         /* +0x38: transient CARDFreeBlocks() block-count out-param */
+    s32 freeFileCount;         /* +0x38: transient CARDFreeBlocks() free-file-entry out-param */
     u32 sectorSize;               /* +0x3c: transient CARDGetSectorSize() out-param (MOUNT job only) */
     u32 xferred;                   /* +0x40: cached CARDControl.xferred byte-transfer counter (see
                                      * game/GetCardXferred.c's GetCardXferred) for progress UI */

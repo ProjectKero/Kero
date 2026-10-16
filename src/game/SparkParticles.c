@@ -238,9 +238,9 @@ BOOL SpawnSpark(f32 *v) {
             p->age = 0.0f;
             p->pos = *(Vec *) v;
             p->unk10 = 2.0f * (3.1415927f * MTRandomFloat());
-            p->lifetime = IntegrateClampedValue(pool->range0Start, pool->range0End, 0.01f, 30.0f);
+            p->lifetime = RandomSpreadClamped(pool->range0Start, pool->range0End, 0.01f, 30.0f);
             rate = 1.0f / p->lifetime;
-            p->size = IntegrateClampedValue(pool->range1Start, pool->range1End, 0.001f, 10.0f);
+            p->size = RandomSpreadClamped(pool->range1Start, pool->range1End, 0.001f, 10.0f);
             p->growth = rate * (pool->unk48 - p->size);
             p->start = pool->start;
             SubScaleFloat4(p->velocity.v, pool->end.v, p->start.v, rate);

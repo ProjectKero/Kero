@@ -170,7 +170,7 @@ for them when touching code, and fix what you find:
   suffix stays only for true copies with no distinguishing use
   (DrawNothing2, OpAddAlt, the timed-event log indices).
 - A `padNN` or `unkNN` field that code reads or writes is a real field:
-  name it (ConfigState.lastCStickX/Y, ShapeVertex.normalW).
+  name it (StickWiggle.lastCStickX/Y, ShapeVertex.normalW).
 - A cast in a loop bound (`i < (s32) count`): either the counter should be
   unsigned or the count is really signed. Drop the cast when it changes
   nothing; where it changes codegen, fix the type (ResolveCourseHandle's

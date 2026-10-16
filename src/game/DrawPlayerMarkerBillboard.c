@@ -52,15 +52,15 @@ FloatUvRect g_playerMarkerUvRects[5] = {
 /* The particle effect presets, by AllocParticleTask kind. */
 ParticleTaskKind g_particleTaskKinds[10] = {
     { ConfigureSmushySmokeEffect, TickSmushySmokePreset, 0 },
-    { ConfigureRandomHeadingEffect, TickRandomHeadingPreset, 0 },
+    { ConfigureSmushyFlashEffect, TickSmushyFlashPreset, 0 },
     { ConfigureInwardHalfScatterEffect, TickInwardHalfScatterPreset, 0 },
     { ConfigureOutwardScatterEffect, TickOutwardScatterPreset, 0 },
     { ConfigureInwardScatterEffect, TickInwardScatterPreset, 0 },
     { ConfigurePlayerChaseEffect, TickPlayerChasePreset, 0 },
     { ConfigureDirtClodDustEffect, TickDirtClodDustPreset, 0 },
-    { ConfigureScatterEffect128, TickScatterPreset, 0 },
+    { ConfigureUnusedDirtClodDustEffect, TickUnusedDirtClodDustPreset, 0 },
     { ConfigureTexturedDirtClodDustEffect, TickDirtClodDustPreset, 0 },
-    { ConfigureScatterEffect32, TickScatterPreset, 0 },
+    { ConfigureUnusedTexturedDirtClodDustEffect, TickUnusedDirtClodDustPreset, 0 },
 };
 
 /**

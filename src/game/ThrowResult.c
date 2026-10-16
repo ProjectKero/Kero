@@ -708,7 +708,7 @@ void StartThrowResultScreen(ThrowResultScreen *sub) {
  * pair - both are load-bearing register-allocation constraints, not
  * style choices.
  */
-void TickChannelApproachValues(ThrowResultScreen *ctx, f32 dt) {
+void TickThrowResultApproachValues(ThrowResultScreen *ctx, f32 dt) {
     u8 *base = (u8 *) ctx;
     f32 threshold;
     f32 step;

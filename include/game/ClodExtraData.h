@@ -17,7 +17,7 @@ typedef struct ClodExtraData {
     struct Actor *carried;  /* 0x1C */
     f32 unk20;              /* 0x20 */
     u8 state;               /* 0x24: 0-7; 5 when built */
-    u8 field25;             /* 0x25: SetActorExtraDataByteField0x25 */
+    u8 field25;             /* 0x25: SetClodField25 */
     u16 flags;              /* 0x26: 1 the second end was taken, 4 set once let go */
     Vec endA;               /* 0x28: where the trigger can be taken (flag 1 clear is the other end) */
     Vec endB;               /* 0x34 */

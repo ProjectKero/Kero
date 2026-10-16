@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/GetActorExtraDataIntField0x24.h"
+#include "game/GetSnakeTarget.h"
 
 /**
  * @note Address: 0x8004A698
@@ -10,7 +10,7 @@
  * Reads a s32 from the actor's own extra-data buffer at +0x24. Reached
  * only through g_keroNatives via KeroNatives_8002C040.
  */
-s32 GetActorExtraDataIntField0x24(Actor *actor) {
+s32 GetSnakeTarget(Actor *actor) {
     void *extraData = actor->extraData;
     return *(s32 *) ((u8 *) extraData + 0x24);
 }

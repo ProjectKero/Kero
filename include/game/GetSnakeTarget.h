@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-s32 GetActorExtraDataIntField0x24(Actor *actor);
+s32 GetSnakeTarget(Actor *actor);
 
 #endif

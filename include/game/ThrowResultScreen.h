@@ -8,7 +8,7 @@
 /* The throw-result board at LevelData+0x808 (InitThrowResultScreen,
  * StartThrowResultScreen, DrawAttractModeThrowMarkerBoard): the seven
  * action prompts laid out as glyph cells and the tweens its widgets ease
- * along (TickChannelApproachValues ticks them all). */
+ * along (TickThrowResultApproachValues ticks them all). */
 typedef struct ThrowResultScreen {
     s32 field000;              /* 0x000: cleared by InitThrowResultScreen */
     s32 field004;              /* 0x004 */

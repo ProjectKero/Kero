@@ -135,7 +135,7 @@ s32 TickSmushySmokePreset(void *task, f32 dt) {
  *
  * `owner` is not read; the record is the second argument.
  */
-void InitRandomHeadingPreset(void **owner, TaskParticle *record) {
+void InitSmushyFlashPreset(void **owner, TaskParticle *record) {
     f32 cosine;
     f32 sine;
 
@@ -168,7 +168,7 @@ void InitRandomHeadingPreset(void **owner, TaskParticle *record) {
  * Preset-init: id=0xd (+0xa, u16), +0x34=0x3c (s32), +0x48=5.0f,
  * +0x3c=1.0f, +0x40=-0.28285715f.
  */
-void ConfigureRandomHeadingEffect(void *arg0) {
+void ConfigureSmushyFlashEffect(void *arg0) {
     ParticleTask *base = arg0;
 
     base->vertexArray = 0xd;
@@ -183,10 +183,10 @@ void ConfigureRandomHeadingEffect(void *arg0) {
  * @note Size: 0x2AC
  * @note Match: 100%
  *
- * The tick of the effect task whose particles InitRandomHeadingPreset sets up.
+ * The tick of the effect task whose particles InitSmushyFlashPreset sets up.
  */
-s32 TickRandomHeadingPreset(void *task, f32 dt) {
-    return TickPresetEmitter(task, dt, InitRandomHeadingPreset);
+s32 TickSmushyFlashPreset(void *task, f32 dt) {
+    return TickPresetEmitter(task, dt, InitSmushyFlashPreset);
 }
 
 /**
@@ -270,7 +270,7 @@ s32 TickInwardHalfScatterPreset(void *task, f32 dt) {
  * @note Size: 0x158
  * @note Match: 100%
  *
- * Sibling of InitScatterPreset: fills an effect preset record with fixed
+ * Sibling of InitUnusedDirtClodDustPreset: fills an effect preset record with fixed
  * values (+0x4 to +0xC), a random spin (+0x60 to +0x6C) and a random
  * scatter that moves the position fields +0x1C and +0x24 (and drops +0x20 by
  * 5) and sets the velocity +0x28, +0x30 to the direction scaled by 0.4. The
@@ -312,7 +312,7 @@ void InitOutwardScatterPreset(void **owner, TaskParticle *record) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Preset-init, same shape as ConfigureScatterEffect32: id=0xd (+0xc),
+ * Preset-init, same shape as ConfigureUnusedTexturedDirtClodDustEffect: id=0xd (+0xc),
  * +0x48=512.0f. The 3 float temps `t2, t1, t0` must
  * stay declared in that reverse order to reproduce retail's real
  * register assignment - do not reorder them.
@@ -394,7 +394,7 @@ void InitInwardScatterPreset(void **owner, TaskParticle *record) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Preset-init, same shape as ConfigureScatterEffect32: id=0xd (+0xc),
+ * Preset-init, same shape as ConfigureUnusedTexturedDirtClodDustEffect: id=0xd (+0xc),
  * +0x34=0x12c, +0x48=0.0f (reusing the same shared zero
  * constant as +0x40). The 3 float temps `t2, t1, t0` must stay
  * declared in that reverse order to reproduce retail's real register
@@ -498,7 +498,7 @@ void InitPlayerChasePreset(void **owner, TaskParticle *record) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Preset-init, same shape as ConfigureScatterEffect32: id=0xe (+0xc),
+ * Preset-init, same shape as ConfigureUnusedTexturedDirtClodDustEffect: id=0xe (+0xc),
  * +0x34=0x82, +0x48=0.0f (reusing the same shared zero
  * constant as +0x40). The 3 float temps `t2, t1, t0` must stay
  * declared in that reverse order to reproduce retail's real register
@@ -542,7 +542,7 @@ s32 TickPlayerChasePreset(void *task, f32 dt) {
  * and distance moves the position fields +0x1C and +0x24, and the same
  * direction scaled by 0.8 becomes the velocity +0x28, +0x30. The owner's
  * effect then adds the record (AddPerpendicularXZ3C with the position and velocity,
- * SetDirtClodDustColor with scale 1). A second copy of InitScatterPreset, which retail
+ * SetDirtClodDustColor with scale 1). A second copy of InitUnusedDirtClodDustPreset, which retail
  * has for another effect's preset table.
  */
 void InitDirtClodDustPreset(void **owner, TaskParticle *record) {
@@ -578,7 +578,7 @@ void InitDirtClodDustPreset(void **owner, TaskParticle *record) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Byte-identical duplicate of ConfigureScatterEffect128 - see
+ * Byte-identical duplicate of ConfigureUnusedDirtClodDustEffect - see
  * its own comment for the full field-shape writeup.
  */
 void ConfigureDirtClodDustEffect(void *a) {
@@ -601,7 +601,7 @@ void ConfigureDirtClodDustEffect(void *a) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Byte-identical duplicate of ConfigureScatterEffect32 - see
+ * Byte-identical duplicate of ConfigureUnusedTexturedDirtClodDustEffect - see
  * its own comment for the full field-shape writeup.
  */
 void ConfigureTexturedDirtClodDustEffect(void *a) {
@@ -642,7 +642,7 @@ s32 TickDirtClodDustPreset(void *task, f32 dt) {
  * effect then adds the record (AddPerpendicularXZ3C with the position and velocity,
  * SetDirtClodDustColor with scale 1).
  */
-void InitScatterPreset(void **owner, TaskParticle *record) {
+void InitUnusedDirtClodDustPreset(void **owner, TaskParticle *record) {
     f32 cosine;
     f32 sine;
     f32 scatter;
@@ -675,10 +675,10 @@ void InitScatterPreset(void **owner, TaskParticle *record) {
  * @note Size: 0x30
  * @note Match: 100%
  *
- * Preset-init, same shape as ConfigureScatterEffect32 above: id=0xd (+0xc),
+ * Preset-init, same shape as ConfigureUnusedTexturedDirtClodDustEffect above: id=0xd (+0xc),
  * +0x48=128.0f.
  */
-void ConfigureScatterEffect128(void *a) {
+void ConfigureUnusedDirtClodDustEffect(void *a) {
     ParticleTask *base = a;
     f32 t2, t1, t0;
 
@@ -704,7 +704,7 @@ void ConfigureScatterEffect128(void *a) {
  * temps `t2, t1, t0` must stay declared in that reverse order to reproduce
  * retail's real f2/f1/f0 register assignment - do not reorder them.
  */
-void ConfigureScatterEffect32(void *a) {
+void ConfigureUnusedTexturedDirtClodDustEffect(void *a) {
     ParticleTask *base = a;
     f32 t2, t1, t0;
 
@@ -724,8 +724,8 @@ void ConfigureScatterEffect32(void *a) {
  * @note Size: 0x2F8
  * @note Match: 100%
  *
- * The tick of the effect task whose particles InitScatterPreset sets up.
+ * The tick of the effect task whose particles InitUnusedDirtClodDustPreset sets up.
  */
-s32 TickScatterPreset(void *task, f32 dt) {
-    return TickPresetEmitter(task, dt, InitScatterPreset);
+s32 TickUnusedDirtClodDustPreset(void *task, f32 dt) {
+    return TickPresetEmitter(task, dt, InitUnusedDirtClodDustPreset);
 }

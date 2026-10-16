@@ -158,23 +158,23 @@ s32 UpdateDelayedEmitter(void *arg0, f32 dt) {
             continue;
         }
         p->age = 0.0f;
-        p->lifetime = IntegrateClampedValue(emitter->life, emitter->lifeSpread, 0.01f, 10.0f);
+        p->lifetime = RandomSpreadClamped(emitter->life, emitter->lifeSpread, 0.01f, 10.0f);
         invLife = 1.0f / p->lifetime;
-        p->channel[1].value = IntegrateClampedValue(0.0f, emitter->channel1Spread, 0.0f, 50.0f);
+        p->channel[1].value = RandomSpreadClamped(0.0f, emitter->channel1Spread, 0.0f, 50.0f);
         p->channel[1].rate = emitter->channel1Rate * invLife;
-        p->channel[0].value = IntegrateClampedValue(emitter->channel0Start, emitter->channel0Spread, 0.0f, 50.0f);
+        p->channel[0].value = RandomSpreadClamped(emitter->channel0Start, emitter->channel0Spread, 0.0f, 50.0f);
         p->channel[0].rate = emitter->channel0Start * invLife;
-        p->colorA[0] = IntegrateClampedValue(emitter->colorAStart[0], emitter->colorASpread[0], 0.0f, 1.0f);
-        p->colorA[1] = IntegrateClampedValue(emitter->colorAStart[1], emitter->colorASpread[1], 0.0f, 1.0f);
-        p->colorA[2] = IntegrateClampedValue(emitter->colorAStart[2], emitter->colorASpread[2], 0.0f, 1.0f);
-        p->colorA[3] = IntegrateClampedValue(emitter->colorAStart[3], emitter->colorASpread[3], 0.0f, 1.0f);
-        p->colorB[0] = IntegrateClampedValue(emitter->colorBStart[0], emitter->colorBSpread[0], 0.0f, 1.0f);
-        p->colorB[1] = IntegrateClampedValue(emitter->colorBStart[1], emitter->colorBSpread[1], 0.0f, 1.0f);
-        p->colorB[2] = IntegrateClampedValue(emitter->colorBStart[2], emitter->colorBSpread[2], 0.0f, 1.0f);
-        p->colorB[3] = IntegrateClampedValue(emitter->colorBStart[3], emitter->colorBSpread[3], 0.0f, 1.0f);
+        p->colorA[0] = RandomSpreadClamped(emitter->colorAStart[0], emitter->colorASpread[0], 0.0f, 1.0f);
+        p->colorA[1] = RandomSpreadClamped(emitter->colorAStart[1], emitter->colorASpread[1], 0.0f, 1.0f);
+        p->colorA[2] = RandomSpreadClamped(emitter->colorAStart[2], emitter->colorASpread[2], 0.0f, 1.0f);
+        p->colorA[3] = RandomSpreadClamped(emitter->colorAStart[3], emitter->colorASpread[3], 0.0f, 1.0f);
+        p->colorB[0] = RandomSpreadClamped(emitter->colorBStart[0], emitter->colorBSpread[0], 0.0f, 1.0f);
+        p->colorB[1] = RandomSpreadClamped(emitter->colorBStart[1], emitter->colorBSpread[1], 0.0f, 1.0f);
+        p->colorB[2] = RandomSpreadClamped(emitter->colorBStart[2], emitter->colorBSpread[2], 0.0f, 1.0f);
+        p->colorB[3] = RandomSpreadClamped(emitter->colorBStart[3], emitter->colorBSpread[3], 0.0f, 1.0f);
         SubScaleFloat4(p->colorAStep, emitter->colorAEnd, p->colorA, invLife);
         SubScaleFloat4(p->colorBStep, emitter->colorBEnd, p->colorB, invLife);
-        p->channel[3].value = IntegrateClampedValue(emitter->channel3Start, emitter->channel3Spread, 0.0f, 1.5707964f);
+        p->channel[3].value = RandomSpreadClamped(emitter->channel3Start, emitter->channel3Spread, 0.0f, 1.5707964f);
         spawn--;
         p->channel[3].rate = invLife * (emitter->channel3End - emitter->channel3Start);
         p->channel[2].value = emitter->channel2Start;
@@ -563,15 +563,15 @@ s32 UpdateQuadParticleEmitter(void *arg0, f32 dt) {
             continue;
         }
         p->age = 0.0f;
-        p->lifetime = IntegrateClampedValue(task->life, task->lifeSpread, 0.01f, 10.0f);
+        p->lifetime = RandomSpreadClamped(task->life, task->lifeSpread, 0.01f, 10.0f);
         invLife = 1.0f / p->lifetime;
-        p->alpha = IntegrateClampedValue(task->alpha, task->alphaSpread, 0.0f, 1.0f);
+        p->alpha = RandomSpreadClamped(task->alpha, task->alphaSpread, 0.0f, 1.0f);
         p->alphaRate = invLife * (task->alphaEnd - p->alpha);
-        p->size = IntegrateClampedValue(task->size, task->sizeSpread, 0.001f, 10.0f);
+        p->size = RandomSpreadClamped(task->size, task->sizeSpread, 0.001f, 10.0f);
         p->sizeRate = invLife * (task->sizeEnd - p->size);
-        p->gravityScale = 9.8f * IntegrateClampedValue(task->gravity, task->gravitySpread, -5.0f, 5.0f);
+        p->gravityScale = 9.8f * RandomSpreadClamped(task->gravity, task->gravitySpread, -5.0f, 5.0f);
         p->gravityRate = invLife * (9.8f * task->gravityEnd - p->gravityScale);
-        p->angle = IntegrateClampedValue(task->roll, task->rollSpread, -3.1415927f, 3.1415927f);
+        p->angle = RandomSpreadClamped(task->roll, task->rollSpread, -3.1415927f, 3.1415927f);
         p->angleRate = task->rollSpread / 2.0f + task->rollSpread * MTRandomFloat();
 
         ScaleAddVec(&p->pos, &emitVel, dt * MTRandomFloat(), &task->prevPos);
@@ -606,7 +606,7 @@ s32 UpdateQuadParticleEmitter(void *arg0, f32 dt) {
             RotatePoint(&p->velocity, &p->velocity, task->transform);
         }
 
-        p->speed = IntegrateClampedValue(task->speed, task->speedSpread, 0.0f, 250.0f);
+        p->speed = RandomSpreadClamped(task->speed, task->speedSpread, 0.0f, 250.0f);
         spawn--;
         p->speedRate = invLife * (task->speedEnd - p->speed);
         p->tick = 0;
@@ -794,18 +794,18 @@ s32 UpdateParticleBoxEmitter(void *arg0, f32 dt) {
             continue;
         }
         p->age = 0.0f;
-        p->lifetime = IntegrateClampedValue(task->life, task->lifeSpread, 0.01f, 10.0f);
+        p->lifetime = RandomSpreadClamped(task->life, task->lifeSpread, 0.01f, 10.0f);
         scale = 1.0f / p->lifetime;
-        p->color[0] = IntegrateClampedValue(task->colorStart[0], task->colorSpread[0], 0.0f, 1.0f);
-        p->color[1] = IntegrateClampedValue(task->colorStart[1], task->colorSpread[1], 0.0f, 1.0f);
-        p->color[2] = IntegrateClampedValue(task->colorStart[2], task->colorSpread[2], 0.0f, 1.0f);
-        p->color[3] = IntegrateClampedValue(task->colorStart[3], task->colorSpread[3], 0.0f, 1.0f);
+        p->color[0] = RandomSpreadClamped(task->colorStart[0], task->colorSpread[0], 0.0f, 1.0f);
+        p->color[1] = RandomSpreadClamped(task->colorStart[1], task->colorSpread[1], 0.0f, 1.0f);
+        p->color[2] = RandomSpreadClamped(task->colorStart[2], task->colorSpread[2], 0.0f, 1.0f);
+        p->color[3] = RandomSpreadClamped(task->colorStart[3], task->colorSpread[3], 0.0f, 1.0f);
         SubScaleFloat4(p->colorStep, task->colorEnd, p->color, scale);
-        p->size = IntegrateClampedValue(task->size, task->sizeSpread, 0.001f, 10.0f);
+        p->size = RandomSpreadClamped(task->size, task->sizeSpread, 0.001f, 10.0f);
         p->sizeRate = scale * (task->sizeEnd - p->size);
-        p->gravityScale = 9.8f * IntegrateClampedValue(task->gravity, task->gravitySpread, -5.0f, 5.0f);
+        p->gravityScale = 9.8f * RandomSpreadClamped(task->gravity, task->gravitySpread, -5.0f, 5.0f);
         p->gravityRate = scale * (9.8f * task->gravityEnd - p->gravityScale);
-        p->roll = IntegrateClampedValue(task->roll, task->rollSpread, -3.1415927f, 3.1415927f);
+        p->roll = RandomSpreadClamped(task->roll, task->rollSpread, -3.1415927f, 3.1415927f);
         p->rollRate = task->rollSpread / 2.0f + task->rollSpread * MTRandomFloat();
 
         {
@@ -847,7 +847,7 @@ s32 UpdateParticleBoxEmitter(void *arg0, f32 dt) {
             RotatePoint(&p->velocity, &p->velocity, task->transform);
         }
 
-        scale = IntegrateClampedValue(task->speed, task->speedSpread, 0.0f, 250.0f);
+        scale = RandomSpreadClamped(task->speed, task->speedSpread, 0.0f, 250.0f);
         ScaleVec(&p->velocity, &p->velocity, scale);
         spawn--;
         task->liveCount++;

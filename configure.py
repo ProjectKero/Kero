@@ -791,9 +791,9 @@ config.libs = [
             Object(Matching, "game/LayoutGlyphCells.c"),
             Object(Matching, "game/Mtx44Mtx33Convert.c"),
             Object(NonMatching, "game/Shop.c"),  # one retail TU: the shop screens share one .sdata2 pool
-            Object(Matching, "game/DrawLevelTickQuad.c"),
-            Object(Matching, "game/AccumulateLevelTickAndCStickDelta.c"),
-            Object(Matching, "game/ConfigState.c"),
+            Object(Matching, "game/DrawStickWigglePrompt.c"),
+            Object(Matching, "game/AccumulateStickWiggle.c"),
+            Object(Matching, "game/StickWiggle.c"),
             Object(NonMatching, "game/TickFrozo.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x5D4, 2 functions). fn_80066F40: per-frame state machine for the actor kind game/fn_80074248.c spawns; fn_800672D8: its state-3 launch/cooldown delegate. See file's own doc comments.
             Object(Matching, "game/AddFrozoBonusBubble.c"),
             Object(Matching, "game/HitTowerBonusBubble.c"),
@@ -957,8 +957,8 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(NonMatching, "game/DinoBird.c"),
-            Object(Matching, "game/Unused0F.c"),
-            Object(Matching, "game/GetActorExtraDataIntField0x24.c"),
+            Object(Matching, "game/ShapeEffect.c"),
+            Object(Matching, "game/GetSnakeTarget.c"),
             Object(Matching, "game/DrawQuadBatchNode.c"),
             Object(Matching, "game/SetFrogLauncherAimPoint.c"),
             Object(NonMatching, "game/SpiderWeb.c"),
@@ -1115,7 +1115,7 @@ config.libs = [
             Object(Matching, "game/GetShapeTableFaceMeshes.c"),
             Object(Matching, "game/AppendShapeTableEntry.c"),
             Object(Matching, "game/ResetShapeTable.c"),
-            Object(Matching, "game/AllocCountedWordArray.c"),
+            Object(Matching, "game/AllocShapeTable.c"),
             Object(NonMatching, "game/AnimSkeleton.c"),  # keyframe sampling registers; inline depth in SampleAnimBoneTree
             Object(Matching, "game/BlendVertexSkinningWeights.c"),
             Object(NonMatching, "game/ShapeSkinning.c"),
@@ -1135,7 +1135,7 @@ config.libs = [
             Object(Matching, "game/SetPoolNodeReleaseHook.c"),
             Object(Matching, "game/AllocActorSlot.c"),
             Object(Matching, "game/ReleaseAllPoolNodesInArray.c"),
-            Object(Matching, "game/AllocCounted128ByteArray.c"),
+            Object(Matching, "game/AllocActorPool.c"),
             Object(NonMatching, "game/SceneCamera.c"),
             Object(Matching, "game/InitDrawItemRecord.c"),
             Object(Matching, "game/AppendTextureCacheEntryIndex.c"),
@@ -1158,7 +1158,7 @@ config.libs = [
             Object(Matching, "game/CurveChannel.c"),
             Object(Matching, "game/JitteredWaves.c"),
             Object(NonMatching, "game/SkyDome.c"),  # GenerateDomeConeMesh: register numbering only
-            Object(Matching, "game/AllocCounted48ByteArray.c"),
+            Object(Matching, "game/AllocRenderSlotKeyTable.c"),
             Object(Matching, "game/InflateBuffer.c", extra_cflags=["-sdata2 8"]),
             Object(Matching, "zlib/zcfree.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),
             Object(Matching, "zlib/zcalloc.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),

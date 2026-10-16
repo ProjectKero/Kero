@@ -37,7 +37,7 @@ Vec g_particleGravity[2] = { { 0.0f, -9.8f, 0.0f }, { 0.0f, 0.0f, 0.0f } };
  * MTRandomFloat()`, then clamps the result to [min, max]. Everything that
  * gives a spawned object a random size, lifetime or color uses it.
  */
-f32 IntegrateClampedValue(f32 value, f32 rate, f32 min, f32 max) {
+f32 RandomSpreadClamped(f32 value, f32 rate, f32 min, f32 max) {
     f32 result = value;
 
     if (0.0f != rate) {
@@ -62,7 +62,7 @@ f32 IntegrateClampedValue(f32 value, f32 rate, f32 min, f32 max) {
  * this frame is worked out from emitRate and the unspent fraction in
  * emitAccum. Unless PARTICLE_TASK_PAUSED, that many free slots are started:
  * each takes a lifetime, a color, a size, a gravity scale and a roll
- * drawn from the task's ranges (IntegrateClampedValue), the rates that
+ * drawn from the task's ranges (RandomSpreadClamped), the rates that
  * carry them to their end values over the lifetime, a position at a random
  * point of the way the emitter moved since last time (jittered by `radius`),
  * and a velocity picked inside the spawn cone and scaled by a drawn speed.
@@ -115,18 +115,18 @@ s32 UpdateParticleEmitter(ParticleTask *task, f32 dt) {
             continue;
         }
         p->age = 0.0f;
-        p->lifetime = IntegrateClampedValue(task->life, task->lifeSpread, 0.01f, 10.0f);
+        p->lifetime = RandomSpreadClamped(task->life, task->lifeSpread, 0.01f, 10.0f);
         invLife = 1.0f / p->lifetime;
-        p->color[0] = IntegrateClampedValue(task->colorStart[0], task->colorSpread[0], 0.0f, 1.0f);
-        p->color[1] = IntegrateClampedValue(task->colorStart[1], task->colorSpread[1], 0.0f, 1.0f);
-        p->color[2] = IntegrateClampedValue(task->colorStart[2], task->colorSpread[2], 0.0f, 1.0f);
-        p->color[3] = IntegrateClampedValue(task->colorStart[3], task->colorSpread[3], 0.0f, 1.0f);
+        p->color[0] = RandomSpreadClamped(task->colorStart[0], task->colorSpread[0], 0.0f, 1.0f);
+        p->color[1] = RandomSpreadClamped(task->colorStart[1], task->colorSpread[1], 0.0f, 1.0f);
+        p->color[2] = RandomSpreadClamped(task->colorStart[2], task->colorSpread[2], 0.0f, 1.0f);
+        p->color[3] = RandomSpreadClamped(task->colorStart[3], task->colorSpread[3], 0.0f, 1.0f);
         SubScaleFloat4(p->colorStep, task->colorEnd, p->color, invLife);
-        p->size = IntegrateClampedValue(task->size, task->sizeSpread, 0.001f, 10.0f);
+        p->size = RandomSpreadClamped(task->size, task->sizeSpread, 0.001f, 10.0f);
         p->sizeRate = invLife * (task->sizeEnd - p->size);
-        p->gravityScale = 9.8f * IntegrateClampedValue(task->gravity, task->gravitySpread, -5.0f, 5.0f);
+        p->gravityScale = 9.8f * RandomSpreadClamped(task->gravity, task->gravitySpread, -5.0f, 5.0f);
         p->gravityRate = invLife * (9.8f * task->gravityEnd - p->gravityScale);
-        p->roll = IntegrateClampedValue(task->roll, task->rollSpread, -PI_F, PI_F);
+        p->roll = RandomSpreadClamped(task->roll, task->rollSpread, -PI_F, PI_F);
         p->rollRate = task->rollSpread / 2.0f + task->rollSpread * MTRandomFloat();
 
         ScaleAddVec(&p->pos, &emitVel, dt * MTRandomFloat(), &task->prevPos);
@@ -161,7 +161,7 @@ s32 UpdateParticleEmitter(ParticleTask *task, f32 dt) {
             RotatePoint(&p->velocity, &p->velocity, task->transform);
         }
 
-        ScaleVec(&p->velocity, &p->velocity, IntegrateClampedValue(task->speed, task->speedSpread, 0.0f, 250.0f));
+        ScaleVec(&p->velocity, &p->velocity, RandomSpreadClamped(task->speed, task->speedSpread, 0.0f, 250.0f));
         spawn--;
         task->liveCount++;
     }

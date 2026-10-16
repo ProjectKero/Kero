@@ -15,7 +15,7 @@
  * @note Match: 100%
  *
  * Called as `LatchTimingPress(0, 1, level)` right after
- * `AccumulateLevelTickAndCStickDelta(0, 1, level)` by the three per-frame
+ * `AccumulateStickWiggle(0, 1, level)` by the three per-frame
  * level updates; `a` is unused.
  *
  * Does nothing without a level or while `g_timingCountdown` is disabled.

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
-#include "game/Unused0FExtraData.h"
+#include "game/ShapeEffectExtraData.h"
 #include "game/AlignedMtx44.h"
 #include "game/Actor.h"
 #include "game/Cloud.h"
@@ -19,7 +19,7 @@
 #include "game/SfxEmitters.h"
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/Unused0F.h"
+#include "game/ShapeEffect.h"
 #include "game/ActorTreeOps.h"
 #include "game/PsVec.h"
 #include "game/FlickerTextureMotion.h"
@@ -357,19 +357,19 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds) {
  * @note Size: 0xE4
  * @note Match: 100%
  *
- * Makes the actor SpawnUnused0F(2, ...) builds for `owner` and reads three
+ * Makes the actor SpawnShapeEffect(2, ...) builds for `owner` and reads three
  * render-slot handles from `handles` (their shape indices, +0x14) into its
  * extra data as texture ids (+0x30, +0x32, +0x34), plus a random 0 to 2 at
  * +0x38; the actor takes the first handle's shape index as its own +0x14.
  * Plays sound 0x163 at the owner's position and returns the actor.
  */
-Actor *SpawnUnused0FWithTextures(Actor *owner, s32 *handles) {
+Actor *SpawnCloudLightning(Actor *owner, s32 *handles) {
     Actor **table;
-    Actor *actor = SpawnUnused0F(2, owner, owner, 1.0f);
-    Unused0FExtraData *extra;
+    Actor *actor = SpawnShapeEffect(2, owner, owner, 1.0f);
+    ShapeEffectExtraData *extra;
 
     table = g_actorTable - 1;
-    extra = (Unused0FExtraData *) actor->extraData;
+    extra = (ShapeEffectExtraData *) actor->extraData;
     extra->body.texture[0] = GetSceneTextureId(table[handles[0]]->shapeIndex);
     extra->body.texture[1] = GetSceneTextureId(table[handles[1]]->shapeIndex);
     extra->body.texture[2] = GetSceneTextureId(table[handles[2]]->shapeIndex);
@@ -384,7 +384,7 @@ Actor *SpawnUnused0FWithTextures(Actor *owner, s32 *handles) {
  * @note Size: 0x404
  * @note Match: 100%
  *
- * Draw callback of a code 0xF actor of kind 2 (the one with `curve`): a
+ * Draw callback of the lightning bolt (a shape effect of kind 2): a
  * hanging strip of 17 steps, unlit and drawn without depth writes. Each step
  * is two vertices half a unit either side of `curve[i]`, facing the camera
  * (the channel matrix is the camera's, transposed, placed at the parent
@@ -393,9 +393,9 @@ Actor *SpawnUnused0FWithTextures(Actor *owner, s32 *handles) {
  * `body->fade` scaled to 0-255. Skipped when the actor's callback, given
  * `item`, returns FALSE; fog is switched off while it draws.
  */
-void DrawUnused0FCurveStrip(Actor *node, void *item) {
+void DrawLightningBolt(Actor *node, void *item) {
     Actor *parent = *(Actor **) node;
-    Unused0FBody *body = &((Unused0FExtraData *) node->extraData)->body;
+    ShapeEffectBody *body = &((ShapeEffectExtraData *) node->extraData)->body;
     AlignedMtx44 mtx;
     s32 fog;
 
@@ -479,7 +479,7 @@ void DrawUnused0FCurveStrip(Actor *node, void *item) {
             in[3] = 0.5f + body->curve[0];
             in[4] = 0.0f;
             in[5] = body->curveRate[0];
-            body = (Unused0FBody *) ((u8 *) body + 4);
+            body = (ShapeEffectBody *) ((u8 *) body + 4);
         }
     }
     if (fog != 0) {

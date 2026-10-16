@@ -49,9 +49,9 @@
 #include "game/LookupRenderSlotKeyRecordSlow.h"
 #include "game/ResetRenderSlotLookupTable.h"
 #include "game/ReleaseAllPoolNodesInArray.h"
-#include "game/AllocCounted128ByteArray.h"
-#include "game/AllocCounted48ByteArray.h"
-#include "game/AllocCountedWordArray.h"
+#include "game/AllocActorPool.h"
+#include "game/AllocRenderSlotKeyTable.h"
+#include "game/AllocShapeTable.h"
 #include "game/AllocDepthSortedDrawList.h"
 #include "game/TaskManager.h"
 #include "game/SetPoolNodeListHead.h"
@@ -120,12 +120,12 @@ static void InitSceneView(SceneView *view);
 
 /* The signature confirmed via this function's own call site: `*poolPtr =
  * wordArrayPtr` - links the 0x400-slot/0x80-byte-stride actor pool
- * (allocated as AllocCounted128ByteArray(0x400) a few lines below,
+ * (allocated as AllocActorPool(0x400) a few lines below,
  * the same object ActorTree pulls slots from and
  * game/ReleaseAllPoolNodesInArray.c bulk-releases) to a companion 0x200-
  * entry word array by storing the word array's own pointer into the
  * pool's own +0 field - previously undocumented (that field's role was
- * unconfirmed in game/AllocCounted128ByteArray.c's own comment). Already
+ * unconfirmed in game/AllocActorPool.c's own comment). Already
  * independently landed byte-exact, see SetActorPoolShapeTable (game/SetActorPoolShapeTable.c). */
 
 /* Allocates a `count*0xC4+0x14`-byte object: a 0x14-byte header (count at
@@ -175,13 +175,13 @@ static void InitSceneView(SceneView *view);
  *
  *   field   alloc (here)                      release (ResetScene)
  *   +0x44   AllocKeroVM(4)         ResetKeroVM
- *   +0x48   AllocCounted128ByteArray(0x400)   ReleaseAllPoolNodesInArray
- *   +0x4C   AllocCountedWordArray(0x200)      ResetShapeTable
+ *   +0x48   AllocActorPool(0x400)   ReleaseAllPoolNodesInArray
+ *   +0x4C   AllocShapeTable(0x200)      ResetShapeTable
  *   +0x50   AllocTexBindingCache(0x200)       ClearTexBindingCache
  *   +0x54   AllocTexObjCache(0x200)           ClearTexObjCache
  *   +0x58   AllocSceneLightTable(0x40)        RemoveAllSceneLights
  *   +0x5C   AllocDepthSortedDrawList()               (none found)
- *   +0x60   AllocCounted48ByteArray(0x80)     ResetRenderSlotLookupTable
+ *   +0x60   AllocRenderSlotKeyTable(0x80)     ResetRenderSlotLookupTable
  *   +0x64   AllocActorMarkerQueue(0x40)       ResetActorMarkerQueue
  *
  * It also allocates the task manager, links the actor pool to the shape
@@ -195,14 +195,14 @@ Scene *InitScene(void) {
     if (am != NULL) {
         memset(am, 0, sizeof(*am));
 
-        am->actorPool = AllocCounted128ByteArray(0x400);
-        am->shapeTable = (void *) AllocCountedWordArray(0x200);
+        am->actorPool = AllocActorPool(0x400);
+        am->shapeTable = (void *) AllocShapeTable(0x200);
         am->texBindingCache = AllocTexBindingCache(0x200);
         am->lights = AllocSceneLightTable(0x40);
         am->texObjCache = AllocTexObjCache(0x200);
         am->drawStream = AllocDepthSortedDrawList();
         am->vm = AllocKeroVM(4);
-        am->renderSlotLookupTable = (void *) AllocCounted48ByteArray(0x80);
+        am->renderSlotLookupTable = (void *) AllocRenderSlotKeyTable(0x80);
         am->markerQueue = AllocActorMarkerQueue(0x40);
         AllocTaskManager(0x50);
 

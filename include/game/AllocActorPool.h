@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void *AllocCounted128ByteArray(s32 count);
+void *AllocActorPool(s32 count);
 
 #endif

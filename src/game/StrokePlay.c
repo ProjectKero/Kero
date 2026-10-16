@@ -91,9 +91,9 @@
 #include "game/BillboardNumberActor.h"
 #include "game/DecalDraws.h"
 #include "game/ChampionDraw.h"
-#include "game/DrawLevelTickQuad.h"
+#include "game/DrawStickWigglePrompt.h"
 #include "game/DrawTimingCountdown.h"
-#include "game/AccumulateLevelTickAndCStickDelta.h"
+#include "game/AccumulateStickWiggle.h"
 #include "game/LatchTimingPress.h"
 #include "game/StrokePlayHud.h"
 #include "game/StrokePlayHudDraw.h"
@@ -110,7 +110,7 @@
 #include "game/ResourceSlotTable.h"
 #include "game/WorkerThread.h"
 #include "game/SpawnGlowRingNode.h"
-#include "game/ConfigState.h"
+#include "game/StickWiggle.h"
 #include "game/ClearTimingCountdown.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/Color4f.h"
@@ -587,7 +587,7 @@ void InitLevelStateStrokePlay(void) {
     SetSceneViewFollowTarget(scene->activeView, level->playerStates[0].parts[0], 0.0f,
         1.0f, 0.0f);
     level->landingViewHeight = 25.0f;
-    ClearConfigStateHead();
+    ClearStickWiggle();
     ClearTimingCountdown();
     level->banner = AllocTextBanner();
 
@@ -757,7 +757,7 @@ void ExitLevelStateStrokePlay(void) {
  *    `0.1f`, or toward 0 via `0.05f`).
  *
  * The live-gameplay tick (per-level timer at `ctx+0x384`, "state 6"
- * countdown at `ctx+0x778`/`ctx+0x8604`, `TickChannelApproachValues`,
+ * countdown at `ctx+0x778`/`ctx+0x8604`, `TickThrowResultApproachValues`,
  * `UpdateActiveWidgetRecords`/`UpdateActivePadTriggerPopupRecords` fed pad slot 0's own `trg` directly - NOT an
  * OR across every active player like Champion's own equivalent block -,
  * and the shadow-quantization `SplitFloatToInt` call) is otherwise
@@ -770,7 +770,7 @@ void ExitLevelStateStrokePlay(void) {
  * draw, exactly bracketing `DrawActiveWidgetRecords`/the `g_strokePlayRamp`-gated
  * `DrawStrokePlayOverlayPanel` call - NOT present in Champion's own update at this exact
  * position, a real StrokePlay-specific bracket), `DrawCameraTargetBillboard`,
- * `DrawChampionOverlay`, `DrawLevelTickQuad`, `DrawTimingCountdown`, and the same
+ * `DrawChampionOverlay`, `DrawStickWigglePrompt`, `DrawTimingCountdown`, and the same
  * `DrawFormattedLevelMessage`/`DrawIndexedLevelBox` pending-message formatting tail gated on
  * `ctx[0x8618]`.
  */
@@ -787,7 +787,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         }
         level->pads[0] = g_padStatus;
         level->pads[1] = UpdatePadSystem(1);
-        AccumulateLevelTickAndCStickDelta(0, 1, ctx);
+        AccumulateStickWiggle(0, 1, ctx);
         LatchTimingPress(0, 1, ctx);
         OnLevelPadRead(level->pads[0]);
         OnLevelPadRead(level->pads[1]);
@@ -864,7 +864,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 RunKeroVM(g_scene->vm);
             }
 
-            TickChannelApproachValues(&level->throwResult, 0.033333335f);
+            TickThrowResultApproachValues(&level->throwResult, 0.033333335f);
             {
                 UpdateActiveWidgetRecords((level->pads[0])->trg, 0.033333335f);
                 UpdateActivePadTriggerPopupRecords(0.033333335f, (level->pads[0])->trg);
@@ -982,7 +982,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     DrawCameraTargetBillboard(ctx, g_scene);
     SetScreenRenderState();
     DrawChampionOverlay(ctx);
-    DrawLevelTickQuad();
+    DrawStickWigglePrompt();
     DrawTimingCountdown();
 
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, FALSE);

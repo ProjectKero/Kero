@@ -2,7 +2,7 @@
 #include "game/GameState.h"
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
-#include "game/ConfigState.h"
+#include "game/StickWiggle.h"
 #include "game/StepTracker.h"
 #include "game/ActorExtraDataGroup.h"
 
@@ -33,21 +33,21 @@ void AppendTimedEventToLog(StepTracker *ctx, s32 b, s32 c, f32 a) {
  * @note Match: 100%
  *
  * Starts a tracker: leaves a run that was in progress behind (step -1 reset
- * as ResetStepTracker does), begins at step 0, running, tracking the config
- * word of the active player's pad slot, and passes `arg` and the last
- * step's threshold on to ResetConfigState.
+ * as ResetStepTracker does), begins at step 0, running, on the active
+ * player's pad slot, and starts the stick wiggle meter with the last step's
+ * goal (`arg` is passed along unread).
  */
 void StartStepTracker(StepTracker *tracker, s32 arg) {
     if (tracker->step != -1) {
-        tracker->config = -1;
+        tracker->wigglePadSlot = -1;
         tracker->timer = 0.0f;
         tracker->step = 0;
         tracker->state = 4;
     }
     tracker->step = 0;
     tracker->state = 1;
-    tracker->config = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
-    ResetConfigState(arg, tracker->thresholds[tracker->count - 1]);
+    tracker->wigglePadSlot = g_levelData->playerStates[g_levelData->activePlayer].padSlotIndex;
+    StartStickWiggle(arg, tracker->thresholds[tracker->count - 1]);
 }
 
 /**
@@ -56,10 +56,10 @@ void StartStepTracker(StepTracker *tracker, s32 arg) {
  * @note Match: 100%
  *
  * Advances a running tracker (state 1) by `dt`: each step whose end time the
- * timer has passed is left behind (the config word for the tracker is set
- * to the new step), and running out of steps ends the run (state 3, the
- * step stays on the last one). Otherwise the run ends with state 2 once the
- * config value has reached the current step's threshold. Returns the state.
+ * timer has passed is left behind (the meter's stage is set to the new
+ * step), and running out of steps ends the run (state 3, the step stays on
+ * the last one). Otherwise the run ends with state 2 once the wiggle amount
+ * has reached the current step's goal. Returns the state.
  */
 s32 StepTimedTracker(StepTracker *tracker, f32 dt) {
     switch (tracker->state) {
@@ -67,14 +67,14 @@ s32 StepTimedTracker(StepTracker *tracker, f32 dt) {
         tracker->timer += dt;
         while (tracker->timer > tracker->times[tracker->step]) {
             tracker->step++;
-            SetConfigStateWord(tracker->config, tracker->step);
+            SetStickWiggleStage(tracker->wigglePadSlot, tracker->step);
             if (tracker->step >= tracker->count) {
                 tracker->state = 3;
                 tracker->step--;
                 return tracker->state;
             }
         }
-        if (GetConfigThreshold(tracker->config) >= tracker->thresholds[tracker->step]) {
+        if (GetStickWiggleAmount(tracker->wigglePadSlot) >= tracker->thresholds[tracker->step]) {
             tracker->state = 2;
             return tracker->state;
         }
@@ -113,17 +113,10 @@ s32 GetTimedEventLogId(StepTracker *log, s32 index) {
  * @note Size: 0x28
  * @note Match: 100%
  *
- * Confirmed against the real object. Reads a config-state struct's byte field
- * at +0x1 (the same field StepTimedTracker treats as a "current tier" index) and
- * forwards it to ResetConfigStateByte, which (see SetConfigStateWord)
- * ignores its argument entirely - so this call is just a plain reset, with
- * the struct's own tier byte passed along unused. Declaring the param as s8*
- * (not u8* with an explicit cast) matches retail's register allocation (a
- * plain lbz+extsb reusing r3), where the u8* form forced an extra r0 scratch
- * register.
+ * Stops the stick wiggle meter, passing the tracker's pad slot (unread).
  */
-void ResetTrackerConfig(StepTracker *tracker) {
-    ResetConfigStateByte(tracker->config);
+void StopTrackerStickWiggle(StepTracker *tracker) {
+    StopStickWiggle(tracker->wigglePadSlot);
 }
 
 /**
@@ -136,7 +129,7 @@ void ResetTrackerConfig(StepTracker *tracker) {
  */
 void ResetStepTracker(StepTracker *tracker) {
     if (tracker->step != -1) {
-        tracker->config = -1;
+        tracker->wigglePadSlot = -1;
         tracker->timer = 0.0f;
         tracker->step = 0;
         tracker->state = 4;

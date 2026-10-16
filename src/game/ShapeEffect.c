@@ -6,8 +6,8 @@
 #include "game/ReleasePoolNode.h"
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
-#include "game/Unused0F.h"
-#include "game/Unused0FExtraData.h"
+#include "game/ShapeEffect.h"
+#include "game/ShapeEffectExtraData.h"
 #include "game/ActorTreeOps.h"
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
@@ -15,7 +15,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
-u32 g_actorCode0FRotation[16] = {
+u32 g_shapeEffectSpinMtx[16] = {
     0x3f74d068, 0xbe95b1c8, 0x00000000, 0x00000000, 0x3e936b90, 0x3f71183b,
     0xbe31d0c8, 0x00000000, 0x3d4ff434, 0x3e2a0be5, 0x3f7c1c61, 0x00000000,
     0x00000000, 0x00000000, 0x00000000, 0x3f800000,
@@ -26,17 +26,17 @@ u32 g_actorCode0FRotation[16] = {
  * @note Size: 0x2CC
  * @note Match: 100%
  *
- * Makes a code 0xF actor of kind `kind` (child of `pos`): it takes the
+ * Makes a shape effect of kind `kind` (child of `pos`): it takes the
  * position of `pos` and the other fields, flags 0x18000000 and shape of
  * `source`, and `scale` for its scale. Kind 0 flags it 0x10000000 and drops
  * its scale to zero, kind 1 flags it 0x08000000, and kind 2 puts it
  * at the ground below it (found in the level octree), remembers how far it
  * stood above that and fills `curve` with a random walk.
  */
-Actor *SpawnUnused0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
+Actor *SpawnShapeEffect(s32 kind, Actor *pos, Actor *source, f32 scale) {
     Actor *actor = AllocActor(ACTOR_TYPE_CODED, (u32) pos, -1);
-    Unused0FExtraData *extra;
-    Unused0FBody *body;
+    ShapeEffectExtraData *extra;
+    ShapeEffectBody *body;
 
     actor->extentMin = source->extentMin;
     actor->extentMax = source->extentMax;
@@ -50,8 +50,8 @@ Actor *SpawnUnused0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
     actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     actor->flags |= (source->flags & (ACTOR_FLAG_SCALED | ACTOR_FLAG_ROTATED)) | 0x100000;
     actor->shapeIndex = source->shapeIndex;
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_UNUSED_0F);
-    extra = (Unused0FExtraData *) actor->extraData;
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SHAPE_EFFECT);
+    extra = (ShapeEffectExtraData *) actor->extraData;
     extra->body.kind = kind;
     body = &extra->body;
     extra->body.scale = scale;
@@ -115,11 +115,11 @@ Actor *SpawnUnused0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
  * counts its timer (extraData+0x24) down and releases it at 0. Otherwise by
  * its mode byte (+0x1C): 0 eases the actor's scale (+0x68, copied to +0x6C
  * and +0x70) toward extraData+0x28; 1 turns its three basis rows through
- * the matrix g_actorCode0FRotation; 2 sets extraData+0x20 to the timer over 0.2.
+ * the matrix g_shapeEffectSpinMtx; 2 sets extraData+0x20 to the timer over 0.2.
  * Always returns 0.
  */
-s32 TickUnused0F(Scene *scene, Actor *actor) {
-    Unused0FExtraData *extra = actor->extraData;
+s32 TickShapeEffect(Scene *scene, Actor *actor) {
+    ShapeEffectExtraData *extra = actor->extraData;
     f32 timer;
     Vec turned;
 
@@ -137,11 +137,11 @@ s32 TickUnused0F(Scene *scene, Actor *actor) {
             break;
         }
         case 1:
-            RotatePoint(&turned, &actor->rot[0], g_actorCode0FRotation);
+            RotatePoint(&turned, &actor->rot[0], g_shapeEffectSpinMtx);
             actor->rot[0] = turned;
-            RotatePoint(&turned, &actor->rot[1], g_actorCode0FRotation);
+            RotatePoint(&turned, &actor->rot[1], g_shapeEffectSpinMtx);
             actor->rot[1] = turned;
-            RotatePoint(&turned, &actor->rot[2], g_actorCode0FRotation);
+            RotatePoint(&turned, &actor->rot[2], g_shapeEffectSpinMtx);
             actor->rot[2] = turned;
             break;
         case 2:

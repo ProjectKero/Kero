@@ -127,10 +127,10 @@ static inline void SetTexCoordGenNoPostMtx(s32 slot, s32 func, s32 src, s32 mtx)
     RenderState *rs = &g_renderState;
     TexCoordGenRecord *rec = &rs->texGens[slot];
 
-    if (rec->compCode != func || rec->shapeCode != src || rec->value != mtx || rec->mode != 0xFF) {
+    if (rec->compCode != func || rec->shapeCode != src || rec->texGenMtx != mtx || rec->mode != 0xFF) {
         rec->compCode = func;
         rec->shapeCode = src;
-        rec->value = mtx;
+        rec->texGenMtx = mtx;
         rec->mode = 0xFF;
         rs->texGenDirtyMask |= 1 << slot;
     }
@@ -142,10 +142,10 @@ static inline void SetTexCoordGenPostMtx(s32 slot, s32 func, s32 src, s32 mtx, s
     RenderState *rs = &g_renderState;
     TexCoordGenRecord *rec = &rs->texGens[slot];
 
-    if (rec->compCode != func || rec->shapeCode != src || rec->value != mtx || (rec->mode & 0x7F) != postMtx || ((rec->mode >> 7) & 1) != normalize) {
+    if (rec->compCode != func || rec->shapeCode != src || rec->texGenMtx != mtx || (rec->mode & 0x7F) != postMtx || ((rec->mode >> 7) & 1) != normalize) {
         rec->compCode = func;
         rec->shapeCode = src;
-        rec->value = mtx;
+        rec->texGenMtx = mtx;
         rec->mode = (postMtx | (normalize << 7));
         rs->texGenDirtyMask |= 1 << slot;
     }
@@ -1813,15 +1813,15 @@ void DisableTexCoordGen(s32 slot, s32 compCode, s32 shapeCode, s32 value) {
  * @note Size: 0x3C
  * @note Match: 100%
  *
- * Sets one TexCoordGenRecord's `value` field, dirtying texGenDirtyMask bit
- * `1<<slot` only when the value actually changes.
+ * Sets texgen `slot`'s matrix, dirtying its texGenDirtyMask bit only when
+ * the matrix changes.
  */
-void SetTexCoordGenValue(s32 slot, s32 value) {
+void SetTexCoordGenMtx(s32 slot, s32 mtx) {
     RenderState *rs = &g_renderState;
     TexCoordGenRecord *rec = &rs->texGens[slot];
 
-    if (rec->value != value) {
-        rec->value = value;
+    if (rec->texGenMtx != mtx) {
+        rec->texGenMtx = mtx;
         rs->texGenDirtyMask |= 1 << slot;
     }
 }
@@ -2953,9 +2953,9 @@ void FlushChannelState(void) {
 
             for (gen = 0; gen < rs->numTexGens; gen++, p++) {
                 if (p->mode == 0xFF) {
-                    GXSetTexCoordGen2(gen, p->compCode, p->shapeCode, p->value, GX_FALSE, 0x7D);
+                    GXSetTexCoordGen2(gen, p->compCode, p->shapeCode, p->texGenMtx, GX_FALSE, 0x7D);
                 } else {
-                    GXSetTexCoordGen2(gen, p->compCode, p->shapeCode, p->value, (p->mode >> 7U) & 1, p->mode & 0x7F);
+                    GXSetTexCoordGen2(gen, p->compCode, p->shapeCode, p->texGenMtx, (p->mode >> 7U) & 1, p->mode & 0x7F);
                 }
             }
             rs->texGenDirtyMask = 0;
@@ -3015,9 +3015,9 @@ void FlushChannelState(void) {
                 bit = 1 << gen;
                 if (texGenMask & bit) {
                     if (p->mode == 0xFF) {
-                        GXSetTexCoordGen2(gen, p->compCode, p->shapeCode, p->value, GX_FALSE, 0x7D);
+                        GXSetTexCoordGen2(gen, p->compCode, p->shapeCode, p->texGenMtx, GX_FALSE, 0x7D);
                     } else {
-                        GXSetTexCoordGen2(gen, p->compCode, p->shapeCode, p->value, (p->mode >> 7U) & 1, p->mode & 0x7F);
+                        GXSetTexCoordGen2(gen, p->compCode, p->shapeCode, p->texGenMtx, (p->mode >> 7U) & 1, p->mode & 0x7F);
                     }
                     texGenMask &= ~bit;
                 }

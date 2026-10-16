@@ -126,7 +126,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSpawnActorCopy, /* 0x16F */
     OpEmpty368, /* 0x170 */
     OpInitSnake, /* 0x171 */
-    OpSpawnUnused0F, /* 0x172 */
+    OpSpawnShapeEffect, /* 0x172 */
     OpInitDinoBird, /* 0x173 */
     OpAppendDinoBirdPathPoint, /* 0x174 */
     OpEmpty373, /* 0x175 */
@@ -249,7 +249,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpPauseBlizzardMonster, /* 0x1EA */
     OpResumeBlizzardMonster, /* 0x1EB */
     OpSpawnScaledActorCopy, /* 0x1EC */
-    OpSpawnUnused0FWithTextures, /* 0x1ED */
+    OpSpawnCloudLightning, /* 0x1ED */
     OpInitEventBonusBubble, /* 0x1EE */
     OpReleaseUfoPlayer, /* 0x1EF */
     OpSetScriptCamera, /* 0x1F0 */
@@ -294,14 +294,14 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSpawnFrozo, /* 0x217 */
     OpAddFrozoBonusBubble, /* 0x218 */
     OpGetFlyKind, /* 0x219 */
-    OpResetConfigState, /* 0x21A */
-    OpGetConfigThreshold, /* 0x21B */
-    OpDeactivateConfigState, /* 0x21C */
-    OpGetConfigStateWord, /* 0x21D */
-    OpSetConfigStateWord, /* 0x21E */
+    OpStartStickWiggle, /* 0x21A */
+    OpGetStickWiggleAmount, /* 0x21B */
+    OpStopStickWiggle, /* 0x21C */
+    OpGetStickWiggleStage, /* 0x21D */
+    OpSetStickWiggleStage, /* 0x21E */
     RequestSoundTestTransition, /* 0x21F */
     OpSetBubbleGhostPointTier, /* 0x220 */
-    OpSetExtraDataFlagBits0x1F, /* 0x221 */
+    OpResetBonusBubbleMode, /* 0x221 */
     OpAppendTimedEventPhaseLogEntry, /* 0x222 */
     OpAppendTimedEventPhase1, /* 0x223 */
     OpAppendTimedEventPhase2, /* 0x224 */
@@ -367,7 +367,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSpawnGimmickModels, /* 0x260 */
     OpInitMysterySpace, /* 0x261 */
     OpSetMysterySpacePrize, /* 0x262 */
-    OpSetActorExtraDataByteField0x25, /* 0x263 */
+    OpSetClodField25, /* 0x263 */
     OpSetActorPosFromExtraData, /* 0x264 */
     OpInitCraneArm, /* 0x265 */
     OpResetCraneArm, /* 0x266 */
@@ -418,14 +418,14 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpSetBonusBubbleOneShot, /* 0x293 */
     OpResetBonusBubble, /* 0x294 */
     OpSetFrogTeleporterLaunchSpread, /* 0x295 */
-    OpInstallEasedValueInterpolator, /* 0x296 */
+    OpInstallParticleSizeEase, /* 0x296 */
     OpQueueEarlyTimedShapeNode, /* 0x297 */
     OpSetTargetTable, /* 0x298 */
     OpStartCameraBlendBetweenEyes, /* 0x299 */
     OpStartSceneViewDuel, /* 0x29A */
     OpGetActorVecBXAsInt, /* 0x29B */
     OpSetSceneViewLookAt, /* 0x29C */
-    OpGetActorExtraDataIntField0x24, /* 0x29D */
+    OpGetSnakeTarget, /* 0x29D */
     OpPlayStreamTrackAndShowMessage, /* 0x29E */
     OpGetResultsValue, /* 0x29F */
     OpSetResultsPhase, /* 0x2A0 */
@@ -478,7 +478,7 @@ KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {
     OpGetStrokePlayThrowKind, /* 0x2CF */
     OpGetStrokePlayGrade, /* 0x2D0 */
     OpSetUseEventTick, /* 0x2D1 */
-    OpResetConfigThreshold, /* 0x2D2 */
+    OpCompleteStickWiggle, /* 0x2D2 */
     OpResetScriptCounter, /* 0x2D3 */
     OpIncrementScriptCounter, /* 0x2D4 */
     OpGetScriptCounter, /* 0x2D5 */

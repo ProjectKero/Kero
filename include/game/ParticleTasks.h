@@ -21,7 +21,7 @@ s32 StepParticleTask(struct ParticleTask *task, f32 dt);
 
 void ResolveTaskManagerTexture(void *ctx, s32 slot);
 
-f32 IntegrateClampedValue(f32 value, f32 rate, f32 min, f32 max);
+f32 RandomSpreadClamped(f32 value, f32 rate, f32 min, f32 max);
 
 /* Runs a ParticleTask as an emitter: steps its particles and starts the new
  * ones it owes this frame. Returns 0 if the task's own tick ended it, 1

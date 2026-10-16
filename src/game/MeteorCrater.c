@@ -506,7 +506,7 @@ BOOL PreDrawExplosion(Actor *node, void *item) {
 
     SetChannelMtx(6, extra->mtx);
     g_renderState.unk6EB |= 1;
-    SetTexCoordGenValue(0, 0x1E);
+    SetTexCoordGenMtx(0, 0x1E);
     slot = GetTextureCacheSlot(g_renderState.texBindingCache, extra->texture);
     memcpy(&g_scratchDrawItemList, slot, sizeof(DrawItemList));
     {

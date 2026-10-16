@@ -431,7 +431,7 @@ s32 HitBonusBubble(Actor *target, Actor *mover, Vec *moverPos) {
  * currently holds), marks bit 0 of the shared render-state global's
  * own `unk6EB` per-slot pending-copy bitmask (include/game/
  * RenderPipelineState.h's own documented field), and calls
- * SetTexCoordGenValue(0, 0x1e). Always returns 1. Was previously
+ * SetTexCoordGenMtx(0, 0x1e). Always returns 1. Was previously
  * unclaimed; no real caller found via static analysis. New dedicated
  * file - NOT address-contiguous with UpdateRotatingTexMatrix despite being
  * nearby: a real, still-unclaimed function (HitBonusBubble, size 0x110)
@@ -442,7 +442,7 @@ BOOL ApplySharedTexMtxTexGen(Actor *node, void *item) {
 
     g_renderState.unk6EB |= 1;
 
-    SetTexCoordGenValue(0, 0x1e);
+    SetTexCoordGenMtx(0, 0x1e);
 
     return 1;
 }
@@ -578,7 +578,7 @@ void DrawShapePrimitiveSeparateUvs(Actor *node, void *item) {
     BindTexture(prim->textureId);
     SetChannelMtx(6, g_rotatingTexMtx);
     g_renderState.unk6EB |= 1;
-    SetTexCoordGenValue(0, 0x1E);
+    SetTexCoordGenMtx(0, 0x1E);
     vertices = (u8 *) prim->vertices;
     uvSetCount = prim->uvSetCount;
     uv = vertices + prim->vertexCount * 0x14;

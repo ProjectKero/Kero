@@ -24,7 +24,7 @@
 #include "game/SoundBankState.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/StepTracker.h"
-#include "game/ConfigState.h"
+#include "game/StickWiggle.h"
 #include "game/SweepQuery.h"
 #include "game/PickedActors.h"
 #include "game/Actor.h"
