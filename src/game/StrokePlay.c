@@ -1190,8 +1190,8 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
 
         {
-            s32 j;
             ShapeRecord *shape;
+            s32 j;
             ShapePrimitive *prim;
             PlayerState *rec = &lv->playerStates[lv->activePlayer];
             Actor *anim;
@@ -2170,11 +2170,11 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
  * scheduling around the stick reads does not.
  */
 void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
-    f32 maxPower;
-    f32 curve;
-    f32 turnDelta;
-    f32 powerDelta;
     f32 pitchDelta;
+    f32 powerDelta;
+    f32 turnDelta;
+    f32 curve;
+    f32 maxPower;
     BOOL changed;
     LevelData *level;
     u32 held;
