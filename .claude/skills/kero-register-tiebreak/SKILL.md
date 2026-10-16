@@ -499,6 +499,12 @@ but a load that picks the other slot can be a real bug (Shop's swapped
   (typically a matrix). Use the aligned struct types (`AlignedMtx44` in
   `include/game/AlignedMtx44.h`, `AlignedVec4`), never a per-local
   `__attribute__((aligned(16)))`.
+- **Name asm registers; never hard-code `fN`.** An inlined asm helper
+  that writes `psq_l f3, 0(a)` keeps the caller's scratch floats out of
+  f0-f3 for the whole function, shifting them to f4+. Declaring
+  `register f32 axy, az, ...` and naming them in the asm lets MWCC colour
+  them; then sweep their declaration order (and the caller's float locals'
+  order). ResolveCircleOverlapXZ went 17 -> 0 this way.
 - **Quantized `psq_l`/`psq_st`** (non-zero GQR) transcribe like any
   `ps_*` asm block: `psq_l fD, off(rA), W, 7` with a numeric GQR index,
   after `mtspr GQRn` from a register holding retail's exact value
