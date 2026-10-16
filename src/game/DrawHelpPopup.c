@@ -177,10 +177,24 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
     return 1;
 }
 
+/* Draws each item's marker: whether its id is set in the save slot's
+ * fuvObjectsShown mask. */
+static inline void DrawHelpPopupItemMarkers(PadTriggerPopupRecord *popup) {
+    s32 i;
+
+    for (i = 0; i < (s32) popup->itemCount; i++) {
+        if (g_currentSaveSlot->fuvObjectsShown & ((u64) 1 << popup->items[i].id)) {
+            DrawQuadOffsetY(&g_helpPopupRowRects[3], 1, i * 0x18);
+        } else {
+            DrawQuadOffsetY(&g_helpPopupRowRects[4], 1, i * 0x18);
+        }
+    }
+}
+
 /**
  * @note Address: 0x800BF0FC
  * @note Size: 0x850
- * @note Match: 98.62% (fuzzy) 86 (objcmp) 86 (rawdiff)
+ * @note Match: 99.95% (fuzzy) 5 (objcmp) 5 (rawdiff)
  *
  * The help popup's draw function (its callback's op 3, `arg1` being the
  * popup's texture). Draws the frame for `arg0->style` and each item's
@@ -191,8 +205,8 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
  * shows whether that item's id is set in the save slot's
  * fuvObjectsShown mask. Returns 1 (drawn).
  *
- * NonMatching: register numbering, and the caption calls' argument
- * scheduling around the GetLanguage calls.
+ * NonMatching: register numbering only (the caption table pointer and the
+ * course-select texture entry get r27 in retail, r25/r24 here).
  */
 s32 DrawHelpPopup(PadTriggerPopupRecord *arg0, s32 arg1) {
     AlignedMtx44 mtx;
@@ -201,8 +215,6 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *arg0, s32 arg1) {
     s32 itemIndex;
     s32 textX;
     s32 entryRow;
-    s32 barIndex;
-    s8 style2;
     s32 highlightedItem;
 
     Mtx44Identity(mtx.m);
@@ -302,8 +314,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *arg0, s32 arg1) {
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    style2 = arg0->style;
-    if ((style2 >= 3U) && (style2 < 0xAU)) {
+    if ((arg0->style >= 3U) && (arg0->style < 0xAU)) {
         TextureCacheEntry *entry = &g_selectScreenState.courseSelect->texCache[3];
         if (entry->handle == -1) {
             LoadTextureCacheEntry(entry, 1, 0x430);
@@ -316,13 +327,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *arg0, s32 arg1) {
             DrawQuadOffsetY(&g_helpPopupRowRects[0], 1, highlightedItem * 0x18);
         }
         if (arg0->style >= 6U) {
-            for (barIndex = 0; barIndex < (s32) arg0->itemCount; barIndex++) {
-                if (g_currentSaveSlot->fuvObjectsShown & ((u64) 1 << arg0->items[barIndex].id)) {
-                    DrawQuadOffsetY(&g_helpPopupRowRects[3], 1, barIndex * 0x18);
-                } else {
-                    DrawQuadOffsetY(&g_helpPopupRowRects[4], 1, barIndex * 0x18);
-                }
-            }
+            DrawHelpPopupItemMarkers(arg0);
         }
     }
 
