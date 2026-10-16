@@ -237,7 +237,6 @@ void TurnBubbleTower(BubbleTowerExtraData *extra, f32 angle) {
  * (to state 6 if flag 4 is set, otherwise to state 3 after running the
  * centre's event 2 and a sound). With nothing held it ends in state 1
  * instead once the level player has dropped below the hub.
-
  * @note Match: 100%
  */
 s32 StepBubbleTowerTurn(Scene *scene, Actor *actor, BubbleTowerExtraData *extra) {
