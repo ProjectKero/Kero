@@ -177,7 +177,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, SnakeState *state) {
     burst->drawKind = 12;
     burst->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     burst->flags |= ACTOR_FLAG_DYNAMIC;
-    burst->param2 = g_actorTable[296]->param2;
+    burst->shapeIndex = g_actorTable[296]->shapeIndex;
     InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_GRASS_BURST);
     burstExtra = burst->extraData;
     burstExtra->burst.value = value;
@@ -714,7 +714,7 @@ static void SpawnGrassBurst(Actor *target, s32 value) {
     burst->drawKind = 12;
     burst->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     burst->flags |= ACTOR_FLAG_DYNAMIC;
-    burst->param2 = g_actorTable[296]->param2;
+    burst->shapeIndex = g_actorTable[296]->shapeIndex;
     InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_GRASS_BURST);
     burstExtra = burst->extraData;
     burstExtra->burst.value = value;

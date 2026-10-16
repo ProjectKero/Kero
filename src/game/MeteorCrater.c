@@ -312,7 +312,7 @@ Actor *InitExplosion(Actor *parent, Actor *actor, ExplosionTemplate *tmpl, Vec *
     extra->words[0] = tmpl->words[3];
     extra->unk1C = 0.0f;
     extra->unk24 = 0;
-    extra->texture = g_scene->shapeTable->entries[actor->param2].shape->firstPrimitive.textureId;
+    extra->texture = g_scene->shapeTable->entries[actor->shapeIndex].shape->firstPrimitive.textureId;
     GetTextureCacheSlot(g_renderState.texBindingCache, extra->texture);
     extra->linked = NULL;
     extra->unkCC = 0.0f;

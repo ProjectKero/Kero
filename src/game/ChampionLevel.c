@@ -1049,7 +1049,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
             slot5 = level->field803;
             if (g_actorTable[6] != NULL) {
                 Actor *entry = g_actorTable[6];
-                ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
+                ShapeRecord *shape = g_scene->shapeTable->entries[entry->shapeIndex].shape;
 
                 prim = &shape->firstPrimitive;
                 if (slot5 > 7) {
@@ -3982,7 +3982,7 @@ s32 UseStockedItem(s32 kind) {
             level->activeItem = kind;
             {
                 Actor *slot = g_actorTable[kind + 0x12A];
-                *(u16 *) ((u8 *) (level->itemIcon) + 0x14) = slot->param2;
+                *(u16 *) ((u8 *) (level->itemIcon) + 0x14) = slot->shapeIndex;
             }
             level->itemIcon->flags &= 0xDFFFFFBF;
             {

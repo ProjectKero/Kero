@@ -269,7 +269,7 @@ void InitVsSetupState(void) {
 
     if (g_actorTable[0] != NULL) {
         Actor *slot = g_actorTable[0];
-        int iconId = slot->param2;
+        int iconId = slot->shapeIndex;
         ShapeRecord *shape = scene->shapeTable->entries[iconId].shape;
         int texIndex = shape->firstPrimitive.textureId;
         DrawItemList *msgSlot = GetTextureCacheSlot(g_renderState.texBindingCache, texIndex);
@@ -2050,7 +2050,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
  * not confirmed. */
 static void BindSlotMessageTexture(s32 slotIndex) {
     Actor *slot = g_actorTable[slotIndex];
-    u16 idx = slot->param2;
+    u16 idx = slot->shapeIndex;
     ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
 
     BindTextTexture(shape->firstPrimitive.textureId);

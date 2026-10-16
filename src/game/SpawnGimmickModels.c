@@ -87,7 +87,7 @@ void InitMysterySpace(Actor *ctx, Actor *link, f32 c) {
  *
  * Spawns 17 coded actor, one per slot at g_actorTable[0x12B + i]
  * (0x4AC / 4 == 0x12B), reading each slot's own sub-object's +0x14 u16 as
- * AllocActor's param2. Stores the new actor pointers into the shared
+ * AllocActor's shapeIndex. Stores the new actor pointers into the shared
  * g_gimmickModelActors table (see game/SetMysterySpacePrize.c), gives each a
  * (9,9,9) scale, and OR's in flags 0x30000040.
  *
@@ -98,7 +98,7 @@ void SpawnGimmickModels(void) {
 
     for (i = 0; i < 17; i++) {
         Actor *model = g_actorTable[0x12B + i];
-        Actor *actor = AllocActor(ACTOR_TYPE_CODED, 0, model->param2);
+        Actor *actor = AllocActor(ACTOR_TYPE_CODED, 0, model->shapeIndex);
 
         g_gimmickModelActors[i] = actor;
         g_gimmickModelActors[i]->scale.x = 9.0f;

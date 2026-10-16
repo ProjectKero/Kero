@@ -367,7 +367,7 @@ void UpdateEndingState(s32 elapsedFrames) {
 
         {
             Actor *entry = g_actorTable[4];
-            ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
+            ShapeRecord *shape = g_scene->shapeTable->entries[entry->shapeIndex].shape;
             TexturedRect *rect;
             u16 (*size)[2];
             s32 count;
@@ -390,7 +390,7 @@ void UpdateEndingState(s32 elapsedFrames) {
 
         if (!(blob->bannerAlpha < 0.003921569f)) {
             Actor *entry = g_actorTable[4];
-            ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
+            ShapeRecord *shape = g_scene->shapeTable->entries[entry->shapeIndex].shape;
             TexturedRect *rect;
             u16 *size;
             s32 half;
@@ -407,7 +407,7 @@ void UpdateEndingState(s32 elapsedFrames) {
 
         if (!(blob->overlayAlpha < 0.003921569f)) {
             Actor *entry = g_actorTable[5];
-            ShapeRecord *shape = g_scene->shapeTable->entries[entry->param2].shape;
+            ShapeRecord *shape = g_scene->shapeTable->entries[entry->shapeIndex].shape;
 
             EnableBlendingB();
             BindTextTexture(shape->firstPrimitive.textureId);

@@ -740,7 +740,7 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     s32 i;
     u8 holes;
 
-    shape = g_scene->shapeTable->entries[g_actorTable[5]->param2].shape;
+    shape = g_scene->shapeTable->entries[g_actorTable[5]->shapeIndex].shape;
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
@@ -749,7 +749,7 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
                       (s32) (416.0f + ctx->sprites[7].x.current),
                       (s32) ((ctx->sprites[7].y.current + (128.0f * ctx->sprites[7].size.current)) - 16.0f));
 
-    shape = g_scene->shapeTable->entries[g_actorTable[6]->param2].shape;
+    shape = g_scene->shapeTable->entries[g_actorTable[6]->shapeIndex].shape;
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
@@ -791,7 +791,7 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
         offset += 70.0f;
     }
 
-    shape = g_scene->shapeTable->entries[g_actorTable[4]->param2].shape;
+    shape = g_scene->shapeTable->entries[g_actorTable[4]->shapeIndex].shape;
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
@@ -825,7 +825,7 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
  */
 /* The shape record shown by `actor`. */
 static inline ShapeRecord *GetActorShapeRecord(Actor *actor) {
-    return g_scene->shapeTable->entries[actor->param2].shape;
+    return g_scene->shapeTable->entries[actor->shapeIndex].shape;
 }
 
 /**
@@ -930,7 +930,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
 
         if (ctx->viewMode != 0) {
             Actor *countHolder = g_actorTable[6];
-            u16 count = countHolder->param2;
+            u16 count = countHolder->shapeIndex;
             ShapeRecord *shape = g_scene->shapeTable->entries[count].shape;
             s32 row, col;
 
@@ -968,7 +968,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
             }
         } else {
             Actor *countHolder = g_actorTable[6];
-            u16 count = countHolder->param2;
+            u16 count = countHolder->shapeIndex;
             ShapeRecord *shape = g_scene->shapeTable->entries[count].shape;
             u8 packed;
             s32 row, col;

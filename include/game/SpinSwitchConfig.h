@@ -11,7 +11,7 @@ typedef struct SpinSwitchConfig {
     f32 unk10;        /* 0x10 */
     f32 unk14;        /* 0x14 */
     f32 unk18;        /* 0x18 */
-    Actor *actors[5]; /* 0x1C: each actor's param2 is a marker kind for LinkActorPair */
+    Actor *actors[5]; /* 0x1C: each actor's shapeIndex is a marker kind for LinkActorPair */
     f32 unk30;        /* 0x30 */
     f32 scale;        /* 0x34: base scale LinkActorPair passes to AppendTextureKeyframe */
 } SpinSwitchConfig;

@@ -52,7 +52,7 @@ static inline BOOL IsPlayerInGrabPose(Actor *player) {
  * @note Match: 100%
  *
  * Builds the path extra data of `actor` from its shape (the shape table
- * entry its param2 picks): one stretch per point list of the shape, each
+ * entry its shapeIndex picks): one stretch per point list of the shape, each
  * stretch's centre being the mean of the points its list indexes. Then, for
  * each stretch but the last, works out the distance to the next centre and
  * the point halfway between them. The shape is read as a ShapeFaceMesh: its
@@ -69,7 +69,7 @@ void BuildShapePathExtraData(Actor *actor) {
     s32 i;
     s32 j;
 
-    shape = g_scene->shapeTable->entries[actor->param2].shape;
+    shape = g_scene->shapeTable->entries[actor->shapeIndex].shape;
     size = shape->faceMesh.faceCount * sizeof(PathStretch) + 0x5C;
     extra = (PathExtraData *) AllocExtraBuffer(actor, size, 0);
     if (extra == NULL) {

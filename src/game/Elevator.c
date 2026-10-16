@@ -81,7 +81,7 @@ Actor *InitElevator(Actor *actor, s32 launchAngle, f32 launchSpeed, f32 speed) {
         extra->launchAngle = launchAngle;
     }
     AppendElevatorWaypoint(actor, &actor->pos);
-    shape = g_scene->shapeTable->entries[actor->param2].shape;
+    shape = g_scene->shapeTable->entries[actor->shapeIndex].shape;
     first = &shape->firstPrimitive;
     extra->texture0 = first->textureId;
     extra->texture1 = NextShapePrimitive(first)->textureId;

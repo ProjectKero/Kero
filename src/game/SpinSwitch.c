@@ -60,7 +60,7 @@ SpinSwitchConfig g_spinSwitchConfig;
  *    to `b`, one to `c`), runs each through AddTextureKeyframe, and configures
  *    each via 2 (for the `b`-child) or 3 (for the `c`-child)
  *    AppendTextureKeyframe(actor, kind, scale, 0) calls whose `kind`/`scale` args
- *    come from g_spinSwitchConfig (each actor's param2, with the shared
+ *    come from g_spinSwitchConfig (each actor's shapeIndex, with the shared
  *    scale - unscaled for the first of each pair, times 2.0/3.0 for
  *    the rest). The 2 new actor
  *    pointers are stored into `extraData`+0x90/+0x94, then each is
@@ -103,17 +103,17 @@ Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
 
     newActor1 = AllocActorWithBytes(b, 0x11, 0);
     AddTextureKeyframe(newActor1);
-    AppendTextureKeyframe(newActor1, g_spinSwitchConfig.actors[0]->param2, g_spinSwitchConfig.scale, 0);
-    AppendTextureKeyframe(newActor1, g_spinSwitchConfig.actors[1]->param2,
+    AppendTextureKeyframe(newActor1, g_spinSwitchConfig.actors[0]->shapeIndex, g_spinSwitchConfig.scale, 0);
+    AppendTextureKeyframe(newActor1, g_spinSwitchConfig.actors[1]->shapeIndex,
                 2.0f * g_spinSwitchConfig.scale, 0);
     extraData->markerB = newActor1;
 
     c = AllocActorWithBytes(c, 0x11, 0);
     AddTextureKeyframe(c);
-    AppendTextureKeyframe(c, g_spinSwitchConfig.actors[2]->param2, g_spinSwitchConfig.scale, 0);
-    AppendTextureKeyframe(c, g_spinSwitchConfig.actors[3]->param2,
+    AppendTextureKeyframe(c, g_spinSwitchConfig.actors[2]->shapeIndex, g_spinSwitchConfig.scale, 0);
+    AppendTextureKeyframe(c, g_spinSwitchConfig.actors[3]->shapeIndex,
                 2.0f * g_spinSwitchConfig.scale, 0);
-    AppendTextureKeyframe(c, g_spinSwitchConfig.actors[4]->param2,
+    AppendTextureKeyframe(c, g_spinSwitchConfig.actors[4]->shapeIndex,
                 3.0f * g_spinSwitchConfig.scale, 0);
     extraData->markerC = c;
 

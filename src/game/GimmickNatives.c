@@ -317,7 +317,7 @@ void OpResetTrailBufferAndComputeScale(KeroFiber *record, void *stack) {
  * @note Size: 0x80
  * @note Match: 100%
  *
- * Appends an entry to g_motionTrailBuffer: the param2 of the actor in slot
+ * Appends an entry to g_motionTrailBuffer: the shapeIndex of the actor in slot
  * stack[-2] as its kind and stack[-1] frames in seconds (1/30 s) as its
  * time.
  */
@@ -325,7 +325,7 @@ void OpAppendTrailBufferEntry(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Actor *ptr = g_actorTable[argStack[-2] - 1];
 
-    g_motionTrailBuffer.entryKinds[g_motionTrailBuffer.entryCount] = ptr->param2;
+    g_motionTrailBuffer.entryKinds[g_motionTrailBuffer.entryCount] = ptr->shapeIndex;
     g_motionTrailBuffer.entryTimes[g_motionTrailBuffer.entryCount] = (1.0f / 30.0f) * (f32) argStack[-1];
     g_motionTrailBuffer.entryCount++;
 }
@@ -335,18 +335,18 @@ void OpAppendTrailBufferEntry(KeroFiber *record, void *stack) {
  * @note Size: 0x4C
  * @note Match: 100%
  *
- * Sets g_motionTrailBuffer's pairKindA and pairKindADup to the param2 of
+ * Sets g_motionTrailBuffer's pairKindA and pairKindADup to the shapeIndex of
  * the actor in slot stack[-2], pairKindB to that of the actor in slot
  * stack[-1], and mode to 3.
  */
 void OpSetTrailBufferPairKindsAndMode(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u16 kindA = g_actorTable[argStack[-2] - 1]->param2;
+    u16 kindA = g_actorTable[argStack[-2] - 1]->shapeIndex;
 
     g_motionTrailBuffer.pairKindA = kindA;
 
     {
-        u16 kindB = g_actorTable[argStack[-1] - 1]->param2;
+        u16 kindB = g_actorTable[argStack[-1] - 1]->shapeIndex;
 
         g_motionTrailBuffer.pairKindB = kindB;
     }
@@ -379,7 +379,7 @@ void OpAppendMotionTrailActor(KeroFiber *dest, void *stackRaw) {
  * (stack[-6], stack[-5], stack[-4], 0xFF) and stack[-3] frames in seconds
  * to ring[ringCounter], stores ringCounter in the previous entry's
  * prevCounter, and increments ringCounter without wrapping. If stack[-1] >=
- * 0, appends the param2 of the actor in slot stack[-2] and stack[-1] frames
+ * 0, appends the shapeIndex of the actor in slot stack[-2] and stack[-1] frames
  * in seconds to entryKinds2/entryTimes2.
  */
 void OpAppendMotionTrailHistoryEntries(KeroFiber *record, void *stack) {
@@ -400,7 +400,7 @@ void OpAppendMotionTrailHistoryEntries(KeroFiber *record, void *stack) {
     if (argStack[-1] >= 0) {
         Actor *ptr = g_actorTable[argStack[-2] - 1];
 
-        g_motionTrailBuffer.entryKinds2[g_motionTrailBuffer.entryCount2] = ptr->param2;
+        g_motionTrailBuffer.entryKinds2[g_motionTrailBuffer.entryCount2] = ptr->shapeIndex;
         g_motionTrailBuffer.entryTimes2[g_motionTrailBuffer.entryCount2] = (1.0f / 30.0f) * (f32) argStack[-1];
         g_motionTrailBuffer.entryCount2++;
     }
@@ -3382,7 +3382,7 @@ void OpResumeCloud(KeroFiber *unused, void *ctx) {
  * @note Match: 100%
  *
  * Spawns an enlarged, flickering copy of actor stack[-3] with stack[-2]'s
- * param2 and textures from the render slots in resource stack[-1], past
+ * shapeIndex and textures from the render slots in resource stack[-1], past
  * its 4-byte header (SpawnScaledActorCopy); the result is the copy.
  */
 void OpSpawnScaledActorCopy(KeroFiber *dest, void *stackRaw) {

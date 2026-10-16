@@ -486,7 +486,7 @@ void ExitPicwickState(void) {
  */
 void DrawPicwickSelectionWindow(PicwickScreen *state) {
     Actor *slot = g_actorTable[6];
-    ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
+    ShapeRecord *shape = g_scene->shapeTable->entries[slot->shapeIndex].shape;
 
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);

@@ -108,7 +108,7 @@ Actor *InitUfo(Actor *model, Actor *dome, Actor *saucer, Actor *beamActor) {
         partExtra = (UfoBeamExtraData *) third->extraData;
         partExtra->owner = extra;
         partExtra->colorWords[0] = partExtra->colorWords[1] = partExtra->colorWords[2] =
-            GetTextureCacheSlot(g_renderState.texBindingCache, g_scene->shapeTable->entries[third->param2].shape->firstPrimitive.textureId)->unk18;
+            GetTextureCacheSlot(g_renderState.texBindingCache, g_scene->shapeTable->entries[third->shapeIndex].shape->firstPrimitive.textureId)->unk18;
         partExtra->state = 3;
     }
     return dome;

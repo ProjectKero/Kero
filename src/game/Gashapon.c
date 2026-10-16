@@ -361,7 +361,7 @@ void InitGashaponState(void) {
 
     if (g_actorTable[0] != 0) {
         Actor *slotRec = g_actorTable[0];
-        u16 idx = slotRec->param2;
+        u16 idx = slotRec->shapeIndex;
         void *base = g_renderState.texBindingCache;
         ShapeRecord *shape = scene->shapeTable->entries[idx].shape;
         u16 texId = shape->firstPrimitive.textureId;
@@ -479,7 +479,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     f32 posY;
     f32 posX;
 
-    shape = g_scene->shapeTable->entries[g_actorTable[5]->param2].shape;
+    shape = g_scene->shapeTable->entries[g_actorTable[5]->shapeIndex].shape;
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
@@ -491,7 +491,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     DrawQuadAtCorners(&g_gashaponPanelRects[5], 1, (s32) (-128.0f * scale + posX), (s32) (-124.0f * scale + posY),
                       (s32) (128.0f * scale + posX), (s32) (124.0f * scale + posY));
 
-    shape = g_scene->shapeTable->entries[g_actorTable[4]->param2].shape;
+    shape = g_scene->shapeTable->entries[g_actorTable[4]->shapeIndex].shape;
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
@@ -501,7 +501,7 @@ void DrawGashaponPrizePopup(GashaponState *state) {
     DrawQuadAtCorners(&rects->atlas[0x11], 1, (s32) (-124.0f * scale + (f32) (s32) posX), (s32) (-120.0f * scale + (f32) (s32) posY),
                       (s32) (124.0f * scale + posX), (s32) (120.0f * scale + posY));
 
-    shape = g_scene->shapeTable->entries[g_actorTable[7]->param2].shape;
+    shape = g_scene->shapeTable->entries[g_actorTable[7]->shapeIndex].shape;
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
@@ -546,7 +546,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
     s32 x;
     s32 digits;
 
-    shape = g_scene->shapeTable->entries[g_actorTable[5]->param2].shape;
+    shape = g_scene->shapeTable->entries[g_actorTable[5]->shapeIndex].shape;
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
@@ -558,7 +558,7 @@ void DrawGashaponPanelAndCoins(GashaponState *state) {
     DrawQuadOffsetXY(&g_gashaponPanelRects[3], 1, 0x1B7, 0x13A);
     DrawQuadOffsetXY(&g_gashaponPanelRects[4], 1, 0x198, 0x16E);
 
-    shape = g_scene->shapeTable->entries[g_actorTable[4]->param2].shape;
+    shape = g_scene->shapeTable->entries[g_actorTable[4]->shapeIndex].shape;
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
@@ -699,9 +699,9 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 u32 pick;
 
                 capsule->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
-                capsuleShape = g_scene->shapeTable->entries[capsule->param2].shape;
+                capsuleShape = g_scene->shapeTable->entries[capsule->shapeIndex].shape;
                 pick = MTRandom();
-                capsuleShape->firstPrimitive.textureId = g_scene->shapeTable->entries[g_actorTable[20 + pick % 6]->param2].shape->firstPrimitive.textureId;
+                capsuleShape->firstPrimitive.textureId = g_scene->shapeTable->entries[g_actorTable[20 + pick % 6]->shapeIndex].shape->firstPrimitive.textureId;
                 state->capsuleShown = 1;
                 state->popupX = 220.0f;
                 state->popupY = 330.0f;
@@ -916,7 +916,7 @@ void UpdateGashaponState(s32 arg) {
         {
             Actor *slot = g_actorTable[4];
 
-            shape = g_scene->shapeTable->entries[slot->param2].shape;
+            shape = g_scene->shapeTable->entries[slot->shapeIndex].shape;
         }
 
         EnableBlendingB();

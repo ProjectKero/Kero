@@ -993,7 +993,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         Actor *slotRec = g_actorTable[0x958 / 4];
 
         if (slotRec != NULL) {
-            ShapeRecord *shape = g_scene->shapeTable->entries[((Actor *) slotRec)->param2].shape;
+            ShapeRecord *shape = g_scene->shapeTable->entries[((Actor *) slotRec)->shapeIndex].shape;
             ShapePrimitive *prim = &shape->firstPrimitive;
             f32 dx, dy;
 

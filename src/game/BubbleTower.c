@@ -133,8 +133,8 @@ void InitBubbleTower(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare,
     if (shapeSource != NULL) {
         extra->shadow = AllocActorWithBytes(actor, 0x11, 2);
         AddTextureKeyframe(extra->shadow);
-        AppendTextureKeyframe(extra->shadow, actor->param2, 3.0f, 1);
-        AppendTextureKeyframe(extra->shadow, shapeSource->param2, 6.0f, 0);
+        AppendTextureKeyframe(extra->shadow, actor->shapeIndex, 3.0f, 1);
+        AppendTextureKeyframe(extra->shadow, shapeSource->shapeIndex, 6.0f, 0);
         ((MotionNodeState *) extra->shadow->extraData)->u.keys.flags = 1;
     }
     extra->emitter = SpawnSfxEmitterActor(0x112, extra->center, 20.0f);

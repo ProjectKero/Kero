@@ -88,7 +88,7 @@ s32 TickSpiderWebLaunch(void *a, Actor *b, SpiderwebExtraData *sub) {
         sqrtRatio = FastSqrt(ratio);
         cosVal = CosPoly(sub->mass * sqrtRatio);
         scaled = sub->amplitude * cosVal * remaining;
-        tableEntry = g_scene->shapeTable->entries[b->param2].shape;
+        tableEntry = g_scene->shapeTable->entries[b->shapeIndex].shape;
 
         SetSpiderwebSpokeDepth(sub, tableEntry, sub->spoke, scaled);
 
@@ -185,7 +185,7 @@ void TickSpiderWeb(void *a, Actor *b) {
 
         sub->timer += ((Scene *) a)->frameDt;
         cosVal = CosPoly(sub->timer / 0.8f);
-        tableEntry = g_scene->shapeTable->entries[b->param2].shape;
+        tableEntry = g_scene->shapeTable->entries[b->shapeIndex].shape;
 
         SetSpiderwebSpokeDepth(sub, tableEntry, sub->spoke, sub->depth * cosVal);
         blended = GetShapeVertexHeight(b, sub->spoke);

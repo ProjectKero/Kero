@@ -180,7 +180,7 @@ s32 SetBurstPoolOwnerExtents(BurstPool *pool) {
  */
 void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
     BurstPool *pool = ((BurstPool **) ((Actor *) table)->particleTasks)[index];
-    ShapeRecord *shape = g_scene->shapeTable->entries[actor->param2].shape;
+    ShapeRecord *shape = g_scene->shapeTable->entries[actor->shapeIndex].shape;
     Vec *point;
     BurstParticle *p;
     int i;

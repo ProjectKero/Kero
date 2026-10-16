@@ -37,7 +37,7 @@ static inline void StartBlizzardMonsterPart(Actor *owner, BlizzardMonsterBody *b
     Actor *copy = AllocActor(ACTOR_TYPE_CODED, (u32) owner, -1);
     MotionNodeState *childExtra;
 
-    copy->param2 = owner->param2;
+    copy->shapeIndex = owner->shapeIndex;
     copy->extentMin = owner->extentMin;
     copy->extentMax = owner->extentMax;
     copy->pos = owner->pos;
@@ -52,7 +52,7 @@ static inline void StartBlizzardMonsterPart(Actor *owner, BlizzardMonsterBody *b
     part->child = AllocChildActorWithShapeRecordBuffer(part->copy);
     part->child->flags |= 0x100000;
     childExtra = (MotionNodeState *) part->child->extraData;
-    part->copy->param2 = shape;
+    part->copy->shapeIndex = shape;
     part->body = body;
     part->shape = shape;
     part->step = 0;
@@ -507,7 +507,7 @@ Actor *InitBlizzardMonster(Actor *owner, BlizzardMonsterSlots *slots, s32 param)
     body->launchCount = 0;
     for (i = 0; (s32) i < 19; i++) {
         shapeActor = g_actorTable[slots->shapes[i] - 1];
-        body->shapes[i] = shapeActor->param2;
+        body->shapes[i] = shapeActor->shapeIndex;
     }
     StartBlizzardMonsterPart(owner, body, &body->funnelA, body->shapes[14], TickBlizzardMonsterFunnelA);
     body->funnelA.copy->extentMin = shapeActor->extentMin;

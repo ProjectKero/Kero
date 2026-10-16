@@ -21,7 +21,7 @@ s32 RandomSign(void) {
  * @note Size: 0x60
  * @note Match: 100%
  *
- * Allocates an actor of type 8 with the given parent and param2=-1,
+ * Allocates an actor of type 8 with the given parent and shapeIndex=-1,
  * then - on success - writes `a`/`b` into its own +0x74 sub-struct's
  * bytes 4/5. Returns the actor pointer.
  */

@@ -397,8 +397,8 @@ void TickBlackHole(Scene *scene, Actor *actor) {
         logs = &g_pairedTimedEventLogs;
         log = &logs->log0;
         for (i = 0; i < logs->counts[0]; i++) {
-            AppendMotionFrame(ctx->logA, log->idsA[0]->param2, log->times[0], 0);
-            AppendMotionFrame(ctx->logB, log->idsB[0]->param2, log->times[0], 0);
+            AppendMotionFrame(ctx->logA, log->idsA[0]->shapeIndex, log->times[0], 0);
+            AppendMotionFrame(ctx->logB, log->idsB[0]->shapeIndex, log->times[0], 0);
             log = (PairedTimedEventLog *) ((u8 *) log + 4);
         }
         SetMotionFramesRepeats(ctx->logA, -1);

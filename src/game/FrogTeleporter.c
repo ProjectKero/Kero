@@ -529,7 +529,7 @@ void SetFrogTeleporterTextures(Actor *actor, Actor *owner, s32 *textureSlots) {
 
     for (; i < 4; i++, slot++) {
         Actor *target = ActorInSlot(*slot);
-        state->textures[i] = GetSceneTextureId(target->param2);
+        state->textures[i] = GetSceneTextureId(target->shapeIndex);
     }
 
     state->owner = owner;

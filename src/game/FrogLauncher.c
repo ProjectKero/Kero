@@ -111,7 +111,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     for (i = 0; i < g_motionTrailBuffer.ringCounter; i++) {
         AppendColorKeyframe(rainbow, g_motionTrailBuffer.ring[i].color, g_motionTrailBuffer.ring[i].time);
     }
-    shape = g_scene->shapeTable->entries[curve->param2].shape;
+    shape = g_scene->shapeTable->entries[curve->shapeIndex].shape;
     prim = &shape->firstPrimitive;
     for (i = 0; i < shape->primitiveCount; i++) {
         GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
@@ -129,7 +129,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
     for (j = 0; j < g_motionTrailBuffer.entryCount2; j++) {
         g_motionTrailBuffer.trackedKinds[j] = AppendTextureKeyframe(targetDecal, g_motionTrailBuffer.entryKinds2[j], g_motionTrailBuffer.entryTimes2[j], 4);
     }
-    shape = g_scene->shapeTable->entries[curve->param2].shape;
+    shape = g_scene->shapeTable->entries[curve->shapeIndex].shape;
     prim = &shape->firstPrimitive;
     for (i = 0; i < shape->primitiveCount; i++) {
         GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
@@ -311,7 +311,7 @@ void TickFrogLauncher(Scene *arg0, Actor *arg1) {
             ResetMotionPlayback(mark->trailA);
             for (i = 0; i < (s32) g_motionTrailBuffer.ptrCount; i++) {
                 Actor *entry = g_motionTrailBuffer.actorEntries[i];
-                AppendMotionFrame(mark->trailA, entry->param2, g_motionTrailBuffer.floatEntries[i], 0);
+                AppendMotionFrame(mark->trailA, entry->shapeIndex, g_motionTrailBuffer.floatEntries[i], 0);
             }
             SetMotionFramesRepeats(mark->trailA, -1);
             mark->phase = 8U;

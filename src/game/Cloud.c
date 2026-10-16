@@ -321,7 +321,7 @@ void StepFlickerTexture(void *owner, FlickerTextureMotion *rec, f32 dt) {
  *
  * Makes a coded actor that copies `source`'s vectors, scaled by
  * 1.9499999f, flagged (0x10100000, plus bit 0x08000000 of `b`'s flags) and
- * with `b`'s param2. Gives it an effect (AttachActorEffect with StepFlickerTexture as the
+ * with `b`'s shapeIndex. Gives it an effect (AttachActorEffect with StepFlickerTexture as the
  * callback) and fills that effect's eight texture ids from the render slots
  * `slotIds` lists. Returns the actor.
  */
@@ -342,12 +342,12 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds) {
     copy->unk1B_lo = 7;
     copy->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     copy->flags |= (b->flags & ACTOR_FLAG_ROTATED) | 0x10100000;
-    copy->param2 = b->param2;
+    copy->shapeIndex = b->shapeIndex;
     effect = AttachActorEffect(copy, StepFlickerTexture);
     ids = (s16 *) ((FlickerTextureMotion *) &((MotionNodeState *) effect->extraData)->u)->anim.textureIds;
     ((FlickerAnim *) ids)->brightness = 0.0f;
     for (i = 0; i < 8; i++) {
-        ids[i] = GetSceneTextureId((g_actorTable[slotIds[i] - 1])->param2);
+        ids[i] = GetSceneTextureId((g_actorTable[slotIds[i] - 1])->shapeIndex);
     }
     return copy;
 }
@@ -370,11 +370,11 @@ Actor *SpawnUnused0FWithTextures(Actor *owner, s32 *handles) {
 
     table = g_actorTable - 1;
     extra = (Unused0FExtraData *) actor->extraData;
-    extra->body.texture[0] = GetSceneTextureId(table[handles[0]]->param2);
-    extra->body.texture[1] = GetSceneTextureId(table[handles[1]]->param2);
-    extra->body.texture[2] = GetSceneTextureId(table[handles[2]]->param2);
+    extra->body.texture[0] = GetSceneTextureId(table[handles[0]]->shapeIndex);
+    extra->body.texture[1] = GetSceneTextureId(table[handles[1]]->shapeIndex);
+    extra->body.texture[2] = GetSceneTextureId(table[handles[2]]->shapeIndex);
     extra->body.pick = (u8) (MTRandom() % 3);
-    actor->param2 = table[handles[0]]->param2;
+    actor->shapeIndex = table[handles[0]]->shapeIndex;
     PlaySfxAtPositionB(0x163, &owner->pos, 70.0f);
     return actor;
 }

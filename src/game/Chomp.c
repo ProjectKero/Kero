@@ -51,7 +51,7 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor, ChompExtr
             extra->timer = 0.0f;
             ResetMotionPlayback(extra->child);
             for (i = 0; i < g_timedEventPhaseLogs.counts[1]; i++) {
-                AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->param2, g_timedEventPhaseLogs.times1[i],
+                AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->shapeIndex, g_timedEventPhaseLogs.times1[i],
                                         0);
             }
             SetMotionFramesRepeats(extra->child, 1);
@@ -60,7 +60,7 @@ static inline BOOL UpdateChompTrackedPhase(Scene *scene, Actor *actor, ChompExtr
 
             ResetMotionPlayback(extra->child);
             for (i = 0; i < g_timedEventPhaseLogs.counts[2]; i++) {
-                AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids2[i]->param2, g_timedEventPhaseLogs.times2[i],
+                AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids2[i]->shapeIndex, g_timedEventPhaseLogs.times2[i],
                                         0);
             }
             SetMotionFramesRepeats(extra->child, 1);
@@ -196,7 +196,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                     }
                     ResetMotionPlayback(extra->child);
                     for (i = 0; i < g_timedEventPhaseLogs.counts[0]; i++) {
-                        AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids0[i]->param2, g_timedEventPhaseLogs.times0[i],
+                        AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids0[i]->shapeIndex, g_timedEventPhaseLogs.times0[i],
                                                 0);
                     }
                     SetMotionFramesRepeats(extra->child, 1);
@@ -217,7 +217,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 extra->state = 2;
                 ResetMotionPlayback(extra->child);
                 for (i = 0; i < g_timedEventPhaseLogs.counts[1]; i++) {
-                    AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->param2, g_timedEventPhaseLogs.times1[i],
+                    AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids1[i]->shapeIndex, g_timedEventPhaseLogs.times1[i],
                                             0);
                 }
                 SetMotionFramesRepeats(extra->child, 1);
@@ -246,7 +246,7 @@ void TickChomp(Scene *scene, Actor *actor) {
                 extra->startY = actor->pos.y;
                 ResetMotionPlayback(extra->child);
                 for (i = 0; i < g_timedEventPhaseLogs.count3; i++) {
-                    AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->param2, g_timedEventPhaseLogs.times3[i],
+                    AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->shapeIndex, g_timedEventPhaseLogs.times3[i],
                                             0);
                 }
                 SetMotionFramesRepeats(extra->child, -1);
@@ -305,7 +305,7 @@ void TickChomp(Scene *scene, Actor *actor) {
 
             ResetMotionPlayback(extra->child);
             for (i = 0; i < g_timedEventPhaseLogs.count3; i++) {
-                AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->param2, g_timedEventPhaseLogs.times3[i],
+                AppendMotionFrame(extra->child, g_timedEventPhaseLogs.ids3[i]->shapeIndex, g_timedEventPhaseLogs.times3[i],
                                         0);
             }
             SetMotionFramesRepeats(extra->child, -1);

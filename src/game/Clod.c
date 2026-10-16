@@ -333,7 +333,7 @@ void TickClod(Scene *scene, Actor *actor) {
         break;
     case 6:
         trigger = extra->trigger;
-        if (!(trigger->flags & ACTOR_FLAG_HAS_EVENT) || (((Actor *) extra->event)->param2 & 0x80)) {
+        if (!(trigger->flags & ACTOR_FLAG_HAS_EVENT) || (((Actor *) extra->event)->shapeIndex & 0x80)) {
             if (trigger->flags & ACTOR_FLAG_HAS_EVENT) {
                 extra->event = StartKeroEvent(g_scene->vm, trigger->eventIndex, trigger, 0xC);
             }

@@ -634,7 +634,7 @@ void StartWaterSplash(Actor *actor, Actor *parent, Vec *offset) {
     ResetMotionPlayback(extra->sequence);
     scale = 0.033333335f;
     for (i = 0; i < extra->count; i++) {
-        AppendMotionFrame(extra->sequence, extra->frames[i]->param2, scale * (f32) extra->times[i + 1] - scale * (f32) extra->times[i],
+        AppendMotionFrame(extra->sequence, extra->frames[i]->shapeIndex, scale * (f32) extra->times[i + 1] - scale * (f32) extra->times[i],
                                 0);
     }
     SetMotionFramesRepeats(extra->sequence, 1);

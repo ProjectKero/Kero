@@ -74,7 +74,7 @@ typedef struct {
  * key, blob+blob[2], blob[3]-blob[2], link+0x50) for the same
  * +0x10..+0x2c overwrite, freeing the blob afterward either way.
  * Allocates the actor via AllocActorSlot(mgr->0x48), fills its own
- * vecAX/Y/Z/vecBX/Y/Z from vecA/vecB, sets param2=0/type=4, and links
+ * vecAX/Y/Z/vecBX/Y/Z from vecA/vecB, sets shapeIndex=0/type=4, and links
  * it into the manager's pool via LinkPoolNode(mgr->0x10, actor).
  * Finally sets up its extra-data buffer (AllocExtraBuffer(actor,
  * 0x180, 0) - the real RenderSlotExtraData struct, game/
@@ -197,7 +197,7 @@ Actor *AllocActorFromKey(char **msfPath, char *key) {
     actor = AllocActorSlot(mgr->actorPool);
     *(RawWords3 *) &actor->extentMin.x = vecA;
     *(RawWords3 *) &actor->extentMax.x = vecB;
-    actor->param2 = 0;
+    actor->shapeIndex = 0;
     actor->type = ACTOR_TYPE_RENDER_SLOT;
 
     LinkPoolNode(g_scene->poolNodeListHead, actor);
@@ -477,7 +477,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
  * dynamic value from GetSfxEmitterExtraDataSize() (always 0x84 in this build) for type
  * 13, or an outright NULL return for types 7/9/11/12 (valid range, but
  * explicitly rejected). After allocating the base actor and setting its
- * type (+0x16) and `param2` (+0x14 - the generic per-type index; most callers
+ * type (+0x16) and `shapeIndex` (+0x14 - the generic per-type index; most callers
  * pass -1, SpawnGimmickModels passes the template's own value, OpAllocActor a
  * VM word), always ORs flag bit 0x40 into
  * +0x10 and calls LinkPoolNode(initData, actor) - this is the same
@@ -520,7 +520,7 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
     actor = AllocActorSlot(g_scene->actorPool);
     if (actor != NULL) {
         actor->type = (u8) type;
-        actor->param2 = (u16) param2;
+        actor->shapeIndex = (u16) param2;
 
         if (extraSize != 0) {
             void *extra = AllocExtraBuffer(actor, extraSize, 0);

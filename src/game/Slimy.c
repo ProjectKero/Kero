@@ -263,7 +263,7 @@ Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 param) {
     copy->scale = owner->scale;
     copy->flags |= ACTOR_FLAG_HIDDEN;
     copy->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED);
-    copy->param2 = owner->param2;
+    copy->shapeIndex = owner->shapeIndex;
     child = AllocChildActorWithShapeRecordBuffer(copy);
     InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_SLIMY);
     extra = (SlimyExtraData *) owner->extraData;
@@ -272,14 +272,14 @@ Actor *InitSlimy(Actor *owner, SlimySlots *slots, s32 param) {
     body->child = child;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 7; j++) {
-            body->frames[i][j] = g_actorTable[slots->frames[i][j] - 1]->param2;
+            body->frames[i][j] = g_actorTable[slots->frames[i][j] - 1]->shapeIndex;
         }
     }
-    body->texture = GetSceneTextureId(ActorInSlot(slots->texture)->param2);
+    body->texture = GetSceneTextureId(ActorInSlot(slots->texture)->shapeIndex);
     body->state = 0;
     body->param = param;
     owner->unk1B_lo = 2;
-    owner->param2 = body->frames[0][0];
+    owner->shapeIndex = body->frames[0][0];
     body->pull = 0.0f;
     body->unk03 = 0;
     body->unk0C = 1.5f;
@@ -343,7 +343,7 @@ void OnSlimySecondPoseReached(MotionFrames *seq, void *a) {
     other->flags |= 0x40;
 
     sub->body.state = 7;
-    aB->param2 = sub->body.frames[0][2];
+    aB->shapeIndex = sub->body.frames[0][2];
 }
 
 /**
@@ -571,7 +571,7 @@ void TickSlimyTryPull(Scene *scene, Actor *actor, SlimyBody *body) {
             body->unk54 = dx * inv;
             body->unk58 = dz * inv;
             heldExtra = player->extraData;
-            actor->param2 = body->frames[0][2];
+            actor->shapeIndex = body->frames[0][2];
             heldExtra->pose = 8;
             body->unk02 = 1;
             body->state = 0xC;

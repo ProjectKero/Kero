@@ -12,7 +12,7 @@
  * @note Match: 100%
  *
  * Makes a coded actor that copies `source`'s vectors (position, basis
- * rows, scale and the two unnamed ones), its param2, and flags it as a copy
+ * rows, scale and the two unnamed ones), its shapeIndex, and flags it as a copy
  * (bit 0x40, low six bits of byte 0x1B cleared). `source` gets
  * flag bit 0x08000000. The copy's extra data (code 0xA) remembers `source`
  * and the two values `b` and `c`. Returns the copy.
@@ -30,7 +30,7 @@ Actor *SpawnActorCopy(Actor *source, s32 b, s32 c) {
     copy->scale = source->scale;
     copy->flags |= ACTOR_FLAG_HIDDEN;
     copy->unk1B_lo = 0;
-    copy->param2 = source->param2;
+    copy->shapeIndex = source->shapeIndex;
     source->flags |= ACTOR_FLAG_ROTATED;
     InitCtxSubtypeAndAllocExtraData(copy, ACTOR_CODE_MAMMOTH_EVENT);
     extra = (MammothEventExtraData *) copy->extraData;

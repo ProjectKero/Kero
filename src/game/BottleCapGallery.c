@@ -475,7 +475,7 @@ void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
  * expected to be codegen-neutral with retail's inlined copies.
  */
 static void BindMessageChannelTexture(s32 slotIdx) {
-    ShapeRecord *shape = g_scene->shapeTable->entries[(g_actorTable[slotIdx])->param2].shape;
+    ShapeRecord *shape = g_scene->shapeTable->entries[(g_actorTable[slotIdx])->shapeIndex].shape;
 
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
@@ -626,13 +626,13 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
         u32 cursorColor = 0xFFFFFF00U | (u8) ctx->infoAlpha;
         ShapeRecord *shape;
 
-        shape = g_scene->shapeTable->entries[g_actorTable[9]->param2].shape;
+        shape = g_scene->shapeTable->entries[g_actorTable[9]->shapeIndex].shape;
         EnableBlendingB();
         BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetA(1);
         DrawColoredQuadOffset(&g_bottleCapGalleryInfoRect, 1, cursorColor, 0x1E0, 0x120);
 
-        shape = g_scene->shapeTable->entries[g_actorTable[10]->param2].shape;
+        shape = g_scene->shapeTable->entries[g_actorTable[10]->shapeIndex].shape;
         EnableBlendingB();
         BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetA(1);

@@ -13,7 +13,7 @@ static inline void ReplayTimedEventLog(BubbleGhostExtraData *extra, Actor **ids,
 
     ResetMotionPlayback(extra->child);
     for (i = 0; i < *count; i++) {
-        AppendMotionFrame(extra->child, ids[i]->param2, values[i], 0);
+        AppendMotionFrame(extra->child, ids[i]->shapeIndex, values[i], 0);
     }
 }
 

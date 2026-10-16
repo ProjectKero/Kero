@@ -222,7 +222,7 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
     int row;
 
     slot = g_actorTable[4];
-    shape = g_scene->shapeTable->entries[slot->param2].shape;
+    shape = g_scene->shapeTable->entries[slot->shapeIndex].shape;
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
@@ -562,7 +562,7 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
                  * LevelStateUpdateAttractMode also use. */
                 Actor *slot = g_actorTable[7];
 
-                shape = g_scene->shapeTable->entries[slot->param2].shape;
+                shape = g_scene->shapeTable->entries[slot->shapeIndex].shape;
 
                 EnableBlendingB();
                 BindTextTexture(shape->firstPrimitive.textureId);

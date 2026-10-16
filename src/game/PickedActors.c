@@ -370,7 +370,7 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
     remaining = remaining / 6.0f;
     amplitude = web->amplitude * CosPoly(web->timer * FastSqrt(20.0f / web->mass));
     amplitude *= remaining;
-    SetSpiderwebSpokeDepth(web, g_scene->shapeTable->entries[actor->param2].shape, web->spoke, amplitude);
+    SetSpiderwebSpokeDepth(web, g_scene->shapeTable->entries[actor->shapeIndex].shape, web->spoke, amplitude);
     if (holder != NULL) {
         holder->pos.y = actor->scale.y * GetShapeVertexHeight(actor, web->spoke) + actor->pos.y;
     } else if (!(actor->flags & ACTOR_FLAG_SOLID)) {
@@ -449,7 +449,7 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
                 StartKeroEvent(g_scene->vm, actor->eventIndex, actor, 2);
             }
         } else {
-            SetSpiderwebSpokeDepth(web, g_scene->shapeTable->entries[actor->param2].shape, web->spoke,
+            SetSpiderwebSpokeDepth(web, g_scene->shapeTable->entries[actor->shapeIndex].shape, web->spoke,
                                    web->depth * CosPoly(web->timer / 0.8f));
             holder->pos.y = actor->scale.y * GetShapeVertexHeight(actor, web->spoke) + actor->pos.y;
         }
@@ -461,7 +461,7 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
     case SPIDERWEB_DONE:
         actor->flags |= ACTOR_FLAG_SOLID;
         web->state = SPIDERWEB_IDLE;
-        actor->param2 = g_ringShapeIndex;
+        actor->shapeIndex = g_ringShapeIndex;
         if (g_currentSpiderweb == actor) {
             g_currentSpiderweb = NULL;
         }
@@ -548,10 +548,10 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
             if (previous != web) {
                 previous->state = SPIDERWEB_DONE;
             }
-            g_currentSpiderweb->param2 = g_ringShapeIndex;
+            g_currentSpiderweb->shapeIndex = g_ringShapeIndex;
         }
         g_currentSpiderweb = target;
-        target->param2 = g_ringTargetShapeIndex;
+        target->shapeIndex = g_ringTargetShapeIndex;
         target->flags &= ~ACTOR_FLAG_SOLID;
         return 1;
     }
@@ -563,14 +563,14 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
  * @note Size: 0x154
  * @note Match: 100%
  *
- * Finds the point of the actor's shape (the shape table entry its param2
+ * Finds the point of the actor's shape (the shape table entry its shapeIndex
  * picks) nearest to `pos`, comparing on the ground plane after scaling
  * the points by the actor's extraData scale. Gives up with -1 when `pos`
  * is farther than that scale from the actor. Returns the point's index,
  * or -1 when none is close enough. The last 8 vertices are not searched.
  */
 s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
-    ShapeRecord *shape = g_scene->shapeTable->entries[actor->param2].shape;
+    ShapeRecord *shape = g_scene->shapeTable->entries[actor->shapeIndex].shape;
     s32 best = -1;
     ShapeVertex *points = shape->firstPrimitive.vertices;
     ShapeVertex *vertex;
@@ -902,7 +902,7 @@ void SetSpiderwebSpokeDepth(SpiderwebExtraData *web, ShapeRecord *shape, s32 spo
  * shape.
  */
 f32 GetShapeVertexHeight(Actor *actor, s32 index) {
-    ShapeRecord *shape = g_scene->shapeTable->entries[actor->param2].shape;
+    ShapeRecord *shape = g_scene->shapeTable->entries[actor->shapeIndex].shape;
 
     return shape->firstPrimitive.vertices[index].pos.y;
 }

@@ -49,7 +49,7 @@ void (*g_strokePlayPopupDrawFns[2])(PadTriggerPopupRecord *record, s32 textureId
 };
 
 static inline s32 GetStrokePlayHudTextureId(void) {
-    ShapeRecord *shape = g_scene->shapeTable->entries[(g_actorTable[0x126])->param2].shape;
+    ShapeRecord *shape = g_scene->shapeTable->entries[(g_actorTable[0x126])->shapeIndex].shape;
 
     return shape->firstPrimitive.textureId;
 }

@@ -10,7 +10,7 @@
  * screens bind before each group of quads (BindTextTexture of its first
  * primitive's textureId). */
 static inline ShapeRecord *GetRenderSlotIcon(void *renderSlot) {
-    return g_scene->shapeTable->entries[((Actor *) renderSlot)->param2].shape;
+    return g_scene->shapeTable->entries[((Actor *) renderSlot)->shapeIndex].shape;
 }
 
 #endif

@@ -97,10 +97,11 @@ typedef struct Actor {
     struct Actor *child;      /* 0x08 - first-child link of a "branch" tree node (QueryCollisionTreeRange, type == 2) */
     void *poolBackLink;       /* 0x0C - owning pool back-link, set to `pool` on alloc (AllocActorSlot.c) - NOT the free-list link, see freeListNext at +0x1C */
     u32 flags;                /* 0x10 - flag bits, see ACTOR_FLAG_*; low 2 bits identify shape-kind (0/1 = box/quad-footprint, 2 = sphere, 3 = capsule) */
-    union {
-        u16 param2;           /* 0x14 - generic per-type index: a shape-table index for render-slot actors (TestVerticalProbeVsActor/ResolveSweepVsCapsuleNode/TestPointVsActor), a texture id for GetSceneTextureId/AppendTextureKeyframe users (Cloud/FrogTeleporter/SpinSwitch), a motion id for AppendMotionFrame users (Chomp/BlackHole), or -1 from AllocActor callers */
-        u16 shapeIndex;       /* 0x14 - the shape-table-index view of param2 (g_scene->0x4c's 8-byte-stride shape table) */
-    };
+    u16 shapeIndex;           /* 0x14 - the actor's scene shape-table index (g_scene->shapeTable,
+                               * 8-byte entries): its model for render-slot actors, and the id
+                               * GetSceneTextureId, AppendTextureKeyframe and AppendMotionFrame
+                               * take. Marker actors keep a marker kind here instead (LinkActorPair,
+                               * g_motionTrailBuffer). -1 from AllocActor callers */
     u8 type;                /* 0x16 - actor node kind, see ActorType (0 = freed slot) */
     u8 subtype;               /* 0x17 - 0xFF sentinel default (AllocActorSlot), cleared/overwritten per-type by AllocActor/CourseSelectStateInit */
     s16 eventIndex;         /* 0x18 - actor-event script index, negative for none (ACTOR_FLAG_HAS_EVENT) */
