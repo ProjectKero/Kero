@@ -1899,7 +1899,7 @@ void ApplyAttractAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt
             delta += 0.2f * dt;
         }
         if (0.0f != delta) {
-            f32 cap = ctx_->playerStates[ctx_->activePlayer].aimCap;
+            f32 cap = ctx_->playerStates[ctx_->activePlayer].stats.aimCap;
             s32 activeItemId;
             f32 cur;
             f32 next;
@@ -2415,5 +2415,5 @@ static s32 FlyAttractIntroCurve(LevelData *level, SceneView *view) {
 
 /* The speed of a throw at the sweep's angle with the player's power. */
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec) {
-    return CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+    return CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
 }

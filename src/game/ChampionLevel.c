@@ -1118,7 +1118,7 @@ s32 SetupLevelStateTurn(LevelData *level, PadSlot *pad, f32 dt) {
 
                         level->sweep.gravityScale = animLink->scale;
                         level->sweep.angle = (f32) -0.7853982f;
-                        level->sweep.speed = CalcProjectileSpeed(20.0f * rec2->field24, level->sweep.angle, level->sweep.gravityScale);
+                        level->sweep.speed = CalcProjectileSpeed(20.0f * rec2->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
                         level->sweep.speed = (f32) (level->sweep.speed * g_throwSpeedScales[rec2->preset.color]);
                         {
                             s32 mode = level->activeItem;
@@ -2315,7 +2315,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             delta += 0.2f * dt;
         }
         if (0.0f != delta) {
-            f32 limit = level->playerStates[ctx_->activePlayer].aimCap;
+            f32 limit = level->playerStates[ctx_->activePlayer].stats.aimCap;
             s32 activeItem;
             f32 curve;
             f32 newCurve;
@@ -3828,7 +3828,7 @@ s32 UseStockedItem(s32 kind) {
                 break;
             case 12:
             case 4:
-                level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+                level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
                 level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
                 /* Re-read `level->activeItem` fresh here rather than reusing
                  * `pending` - r0 (which holds `pending` across the switch
@@ -3881,7 +3881,7 @@ s32 UseStockedItem(s32 kind) {
             if (rec->preset.color != 0) {
                 rec->preset.color -= 1;
             }
-            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
             level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
             if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
                 level->sweep.speed *= 1.3f;
@@ -3906,7 +3906,7 @@ s32 UseStockedItem(s32 kind) {
                     }
                 }
             }
-            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
             level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
             if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
                 level->sweep.speed *= 1.3f;
@@ -3922,7 +3922,7 @@ s32 UseStockedItem(s32 kind) {
     case 3:
         if (rec->preset.color >= 4U) {
             rec->preset.color = 3;
-            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+            level->sweep.speed = CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
             level->sweep.speed *= g_throwSpeedScales[rec->preset.color];
             if ((level->activeItem == 0xC) || (level->activeItem == 4) || (level->flags & 0x200000)) {
                 level->sweep.speed *= 1.3f;

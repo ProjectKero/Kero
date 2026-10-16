@@ -2336,7 +2336,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
             delta += 0.2f * dt;
         }
         if (0.0f != delta) {
-            f32 limit = level->playerStates[ctx_->activePlayer].aimCap;
+            f32 limit = level->playerStates[ctx_->activePlayer].stats.aimCap;
             s32 activeItem;
             f32 newCurve;
 
@@ -2896,7 +2896,7 @@ static s32 FlyStrokePlayIntroCurve(LevelData *level, SceneView *view) {
 #pragma inline_max_total_size(100000)
 /* The speed of a throw at the sweep's angle with the player's power. */
 static f32 BaseShotSpeed(LevelData *level, PlayerState *rec) {
-    return CalcProjectileSpeed(20.0f * rec->field24, level->sweep.angle, level->sweep.gravityScale);
+    return CalcProjectileSpeed(20.0f * rec->stats.throwSpeed, level->sweep.angle, level->sweep.gravityScale);
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset

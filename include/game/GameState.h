@@ -272,13 +272,7 @@ typedef struct PlayerState {
     struct Actor *frog;      /* 0x10 */
     struct Actor *catapult;  /* 0x14 */
     struct Actor *frogs[3];  /* 0x18: [0] the frog, [1]/[2] the companion frogs */
-    union {
-        CharacterStats stats; /* 0x24: the character's g_characterStats row */
-        struct {
-            f32 field24;     /* 0x24 */
-            f32 aimCap;      /* 0x28: the aim angle clamp (ApplyAttractAimInput) */
-        };
-    };
+    CharacterStats stats;    /* 0x24: the character's g_characterStats row */
     PlayerKindPreset preset; /* 0x40 */
     s32 score;               /* 0x68: score or time, copied to g_levelTransitionParams on exit */
     f32 targetDistance;      /* 0x6C */
