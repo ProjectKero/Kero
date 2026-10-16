@@ -2498,7 +2498,7 @@ s32 TestVerticalProbeVsActor(Actor *node, Actor *self, Vec *pos, Vec *out, f32 t
 /**
  * @note Address: 0x800B3D4C
  * @note Size: 0x244
- * @note Match: 97.41% (fuzzy) 44 (objcmp) 44 (rawdiff)
+ * @note Match: 99.86% (fuzzy) 4 (objcmp) 4 (rawdiff)
  *
  * TestSweepVsFacePlaneAndPolygon for the segment in ctx->transformedPoints
  * (TestSweepVsFaceMesh's local-space sweep): the start is tested first,
@@ -2513,13 +2513,12 @@ s32 TestLocalSweepVsFacePlaneAndPolygon(SweepQueryContext *ctx, u16 *face, Vec *
     Vec *v0 = &vertices[face[0]];
     Vec hit;
     Vec delta;
-    f32 dotA, dotB, threshold;
+    f32 dotA, dotB;
     s32 axis, axisA, axisB;
 
-    threshold = ctx->threshold;
     SubVec(&delta, &ctx->transformedPoints[0], v0);
     dotA = DotVec(&delta, normal);
-    if (dotA < -threshold) {
+    if (dotA < -ctx->threshold) {
         return 0;
     }
 
