@@ -429,7 +429,7 @@ void DrawShopGridBadges(ShopState *ctx) {
 /**
  * @note Address: 0x80065680
  * @note Size: 0xC9C
- * @note Match: 99.64% (fuzzy) 47 (objcmp) 47 (rawdiff)
+ * @note Match: 99.68% (fuzzy) 42 (objcmp) 42 (rawdiff)
  *
  * Draws the shop's panels: a 10 x 6 grid of background tiles scrolled by
  * ctx->scroll (render slot 4's sheet), the first panel's bars and frames
@@ -438,151 +438,164 @@ void DrawShopGridBadges(ShopState *ctx) {
  * (at most 999999, right-aligned) and the two-digit count of each of the
  * three things for sale.
  */
-void DrawShopGlowPanelsAndReadouts(ShopState *ctx) {
-    SaveSlotData *save = g_currentSaveSlot;
-    ShapeRecord *shape;
-    s32 i;
-    s32 amount;
-    s32 xPos;
-    s32 row, col;
-    s32 digitCount;
-    u32 colorEA;
-    /* Artificial register-allocator perturbation with no retail source basis: this local is always 0. */
-    s32 zero;
-    Actor *iconActor;
-
-    /* The scrolling background tiles. */
-    /* Artificial register-allocator perturbation with no retail source basis: the
-     * table read is also stored in iconActor, which nothing else uses. */
-    shape = GetRenderSlotIcon(iconActor = g_actorTable[4]);
-    EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
-    zero = 0;
-    SetTevPresetB(1);
-
-    for (row = 0; row < 10; row++) {
-        for (col = 0; col < 6; col++) {
-            f32 colOffset = 128.0f * ctx->scroll;
-            f32 colPos = 128.0f * (f32) col + colOffset;
-            s32 dx = (s32) (colPos - 128.0f);
-            s32 dy = (s32) (64.0f * (f32) row - colOffset);
-            DrawQuadOffsetXY(&g_shopRects[zero], 1, dx, dy);
-        }
+void DrawShopGlowPanelsAndReadouts(ShopState *ctx)
+{
+  SaveSlotData *save = g_currentSaveSlot;
+  ShapeRecord *shape;
+  s32 i;
+  s32 amount;
+  s32 xPos;
+  s32 row;
+  s32 col;
+  /* Artificial register-allocator perturbation with no retail source basis: these locals hold
+   * constant values (1 and 0) used as arguments and indices. */
+  int one;
+  s32 digitCount;
+  u32 colorEA;
+  s32 rectIndex;
+  s32 zero;
+  Actor *iconActor;
+  /* Artificial register-allocator perturbation with no retail source basis: the table read is
+   * also stored in iconActor, which nothing else uses. */
+  shape = GetRenderSlotIcon(iconActor = g_actorTable[4]);
+  EnableBlendingB();
+  BindTextTexture(shape->firstPrimitive.textureId);
+  rectIndex = 0;
+  SetTevPresetB(1);
+  for (row = 0; row < 10; row++)
+  {
+    for (col = 0; col < 6; col++)
+    {
+      f32 colOffset = 128.0f * ctx->scroll;
+      f32 colPos = (128.0f * ((f32) col)) + colOffset;
+      s32 dx = (s32) (colPos - 128.0f);
+      s32 dy = (s32) ((64.0f * ((f32) row)) - colOffset);
+      DrawQuadOffsetXY(&g_shopRects[rectIndex], 1, dx, dy);
     }
 
-    /* The first panel. */
-    shape = GetRenderSlotIcon(g_actorTable[5]);
-    EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
+  }
 
-    DrawQuadOffsetXY(&g_shopGlowPanelRects[0], 1, 0x12, 0x2B);
-    DrawQuadAtCorners(&g_shopGlowPanelRects[1], 1, 0x32, 0x2B, 0xD2, 0x63);
-    DrawQuadOffsetXY(&g_shopGlowPanelRects[2], 1, 0xD2, 0x2B);
-    DrawQuadOffsetXY(&g_shopGlowPanelRects[0], 1, 0x12, 0x5B);
-    DrawQuadAtCorners(&g_shopGlowPanelRects[1], 1, 0x32, 0x5B, 0xD2, 0x93);
-    DrawQuadOffsetXY(&g_shopGlowPanelRects[2], 1, 0xD2, 0x5B);
-    DrawQuadOffsetXY(&g_shopGlowPanelRects[3], 1, 0x10, 0xC4);
-    DrawQuadAtCorners(&g_shopGlowPanelRects[4], 1, 0x30, 0xC4, 0x160, 0x114);
-    DrawQuadOffsetXY(&g_shopGlowPanelRects[5], 1, 0x160, 0xC4);
-    DrawQuadOffsetXY(&g_shopGlowPanelRects[3], 1, 0x10, 0x10D);
-    zero = 0;
-    DrawQuadAtCorners(&g_shopGlowPanelRects[4], 1, 0x30, 0x10D, 0x160, 0x15D);
-    DrawQuadOffsetXY(&g_shopGlowPanelRects[5], 1, 0x160, 0x10D);
-    DrawQuadOffsetXY(&g_shopGlowPanelRects[6], 1, 0x10, 0x160);
-    DrawQuadAtCorners(&g_shopGlowPanelRects[7], 1, 0x30, 0x160, 0x160, 0x1C0);
-    DrawQuadOffsetXY(&g_shopGlowPanelRects[8], 1, 0x160, 0x160);
-    DrawQuadOffsetXY(&g_shopGlowPanelRects[9], 1, 0xF6, 0x2B);
-    DrawQuadAtCorners(&g_shopGlowPanelRects[10], 1, 0x116, 0x2B, 0x15E, 0x83);
-    DrawQuadOffsetXY(&g_shopGlowPanelRects[11], 1, 0x15E, 0x2B);
-    DrawQuadOffsetXY(&g_shopGlowPanelRects[12], 1, 0x7A, 0x94);
-    DrawQuadOffsetXY(&g_shopGlowPanelRects[13], 1, 0x11, 0x97);
+  shape = GetRenderSlotIcon(g_actorTable[5]);
+  EnableBlendingB();
+  BindTextTexture(shape->firstPrimitive.textureId);
+  SetTevPresetB(1);
+  DrawQuadOffsetXY(&g_shopGlowPanelRects[0], 1, 0x12, 0x2B);
+  DrawQuadAtCorners(&g_shopGlowPanelRects[1], 1, 0x32, 0x2B, 0xD2, 0x63);
+  DrawQuadOffsetXY(&g_shopGlowPanelRects[2], 1, 0xD2, 0x2B);
+  DrawQuadOffsetXY(&g_shopGlowPanelRects[0], 1, 0x12, 0x5B);
+  DrawQuadAtCorners(&g_shopGlowPanelRects[1], 1, 0x32, 0x5B, 0xD2, 0x93);
+  DrawQuadOffsetXY(&g_shopGlowPanelRects[2], 1, 0xD2, 0x5B);
+  one = 1;
+  DrawQuadOffsetXY(&g_shopGlowPanelRects[3], one, 0x10, 0xC4);
+  DrawQuadAtCorners(&g_shopGlowPanelRects[4], 1, 0x30, 0xC4, 0x160, 0x114);
+  DrawQuadOffsetXY(&g_shopGlowPanelRects[5], one, 0x160, 0xC4);
+  DrawQuadOffsetXY(&g_shopGlowPanelRects[3], one, 0x10, 0x10D);
+  zero = 0;
+  DrawQuadAtCorners(&g_shopGlowPanelRects[4], one, 0x30, 0x10D, 0x160, 0x15D);
+  DrawQuadOffsetXY(&g_shopGlowPanelRects[5], 1, 0x160, 0x10D);
+  DrawQuadOffsetXY(&g_shopGlowPanelRects[6], 1, 0x10, 0x160);
+  DrawQuadAtCorners(&g_shopGlowPanelRects[7], one, 0x30, 0x160, 0x160, 0x1C0);
+  DrawQuadOffsetXY(&g_shopGlowPanelRects[8], one, 0x160, 0x160);
+  DrawQuadOffsetXY(&g_shopGlowPanelRects[9], 1, 0xF6, 0x2B);
+  DrawQuadAtCorners(&g_shopGlowPanelRects[10], one, 0x116, 0x2B, 0x15E, 0x83);
+  DrawQuadOffsetXY(&g_shopGlowPanelRects[11], 1, 0x15E, 0x2B);
+  DrawQuadOffsetXY(&g_shopGlowPanelRects[12], one, 0x7A, 0x94);
+  DrawQuadOffsetXY(&g_shopGlowPanelRects[13], 1, 0x11, 0x97);
+  SetTevPresetA(one);
+  DrawColoredQuadOffset(&g_shopGlowPanelRects[14], one, ShopGlowColor(ctx->glowAlpha[zero]), 0x2F, 0x96);
+  DrawColoredQuadOffset(&g_shopGlowPanelRects[15], one, ShopGlowColor(ctx->glowAlpha[one]), 0x2F, 0x96);
+  DrawColoredQuadOffset(&g_shopGlowPanelRects[16], one, ShopGlowColor(ctx->glowAlpha[2]), 0x2F, 0x96);
+  DrawColoredQuadOffset(&g_shopGlowPanelRects[17], 1, ShopGlowColor(ctx->glowAlpha[3]), 0x2F, 0x96);
+  shape = GetRenderSlotIcon(g_actorTable[4]);
+  EnableBlendingB();
+  BindTextTexture(shape->firstPrimitive.textureId);
+  SetTevPresetB(one);
+  DrawQuadOffsetXY(&g_shopRects[1], one, 0x14, 0x2D);
+  DrawQuadOffsetXY(&g_shopRects[3], one, 0x14, 0x5D);
+  DrawQuadOffsetXY(&g_shopRects[0x16], 1, 0x12, 0x162);
+  DrawQuadAtCorners(&g_shopRects[0x17], 1, 0x32, 0x162, 0x15A, 0x1BA);
+  DrawQuadOffsetXY(&g_shopRects[0x18], one, 0x15A, 0x162);
+  DrawQuadOffsetXY(&g_shopRects[0xD], one, 0x7C, 0x96);
+  DrawQuadOffsetXY(&g_shopRects[0xE], one, 0x13, 0x99);
+  DrawQuadOffsetXY(&g_shopRects[0xF], 1, 0xF8, 0x2D);
+  DrawQuadOffsetXY(&g_shopRects[5], one, 0x12, 0xC6);
+  DrawQuadOffsetXY(&g_shopRects[7], one, 0x12, 0x10F);
+  DrawQuadAtCorners(&g_shopRects[8], one, 0x52, 0x10F, 0x152, 0x157);
+  DrawQuadOffsetXY(&g_shopRects[9], one, 0x152, 0x10F);
+  SetTevPresetA(one);
+  DrawColoredQuadOffset(&g_shopRects[0x10], one, ShopGlowColor(ctx->glowAlpha[zero]), 0x2F, 0x96);
+  DrawColoredQuadOffset(&g_shopRects[0x11], 1, ShopGlowColor(ctx->glowAlpha[one]), 0x2F, 0x96);
+  DrawColoredQuadOffset(&g_shopRects[0x12], 1, ShopGlowColor(ctx->glowAlpha[2]), 0x2F, 0x96);
+  DrawColoredQuadOffset(&g_shopRects[0x13], one, ShopGlowColor(ctx->glowAlpha[3]), 0x2F, 0x96);
+  DrawColoredQuadOffset(&g_shopRects[6], one, ShopGlowColor(ctx->fadeAlpha[1]), 0x12, 0xC6);
+  colorEA = ShopGlowColor(ctx->fadeAlpha[2]);
+  DrawColoredQuadOffset(&g_shopRects[0xA], 1, colorEA, 0x12, 0x10F);
+  DrawColoredQuadAtCorners(&g_shopRects[0xB], 1, colorEA, 0x52, 0x10F, 0x152, 0x157);
+  DrawColoredQuadOffset(&g_shopRects[0xC], 1, colorEA, 0x152, 0x10F);
+  DrawColoredQuadOffset(&g_shopRects[0x14], 1, ShopGlowColor(ctx->fadeAlpha[3]), 0x14, 0x2D);
+  DrawColoredQuadOffset(&g_shopRects[0x15], one, ShopGlowColor(ctx->fadeAlpha[4]), 0x14, 0x5D);
+  DrawColoredQuadOffset(&g_shopRects[2], 1, ShopGlowColor(ctx->fadeAlpha[5]), 0x14, 0x2D);
+  DrawColoredQuadOffset(&g_shopRects[4], one, ShopGlowColor(ctx->fadeAlpha[6]), 0x14, 0x5D);
+  SetTevPresetB(one);
+  amount = ctx->money;
+  if (amount > 1000000)
+  {
+    amount = 999999;
+  }
+  if (amount < 10)
+  {
+    digitCount = one;
+  }
+  else
+    if (amount < 100)
+  {
+    digitCount = 2;
+  }
+  else
+    if (amount < 1000)
+  {
+    digitCount = 3;
+  }
+  else
+    if (amount < 10000)
+  {
+    digitCount = 4;
+  }
+  else
+    if (amount < 100000)
+  {
+    digitCount = 5;
+  }
+  else
+  {
+    digitCount = 6;
+  }
+  xPos = 0x149;
+  for (i = zero; i < digitCount; i++)
+  {
+    DrawQuadOffsetXY(&g_shopRects[(amount % 10) + 0x19], one, xPos, 0x57);
+    amount /= 10;
+    xPos -= 0xC;
+  }
 
-    SetTevPresetA(1);
-
-    DrawColoredQuadOffset(&g_shopGlowPanelRects[14], 1, ShopGlowColor(ctx->glowAlpha[zero]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&g_shopGlowPanelRects[15], 1, ShopGlowColor(ctx->glowAlpha[1]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&g_shopGlowPanelRects[16], 1, ShopGlowColor(ctx->glowAlpha[2]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&g_shopGlowPanelRects[17], 1, ShopGlowColor(ctx->glowAlpha[3]), 0x2F, 0x96);
-
-    /* The second panel. */
-    shape = GetRenderSlotIcon(g_actorTable[4]);
-    EnableBlendingB();
-    BindTextTexture(shape->firstPrimitive.textureId);
-    SetTevPresetB(1);
-
-    DrawQuadOffsetXY(&g_shopRects[1], 1, 0x14, 0x2D);
-    DrawQuadOffsetXY(&g_shopRects[3], 1, 0x14, 0x5D);
-    DrawQuadOffsetXY(&g_shopRects[0x16], 1, 0x12, 0x162);
-    DrawQuadAtCorners(&g_shopRects[0x17], 1, 0x32, 0x162, 0x15A, 0x1BA);
-    DrawQuadOffsetXY(&g_shopRects[0x18], 1, 0x15A, 0x162);
-    DrawQuadOffsetXY(&g_shopRects[0xD], 1, 0x7C, 0x96);
-    DrawQuadOffsetXY(&g_shopRects[0xE], 1, 0x13, 0x99);
-    DrawQuadOffsetXY(&g_shopRects[0xF], 1, 0xF8, 0x2D);
-    DrawQuadOffsetXY(&g_shopRects[5], 1, 0x12, 0xC6);
-    DrawQuadOffsetXY(&g_shopRects[7], 1, 0x12, 0x10F);
-    DrawQuadAtCorners(&g_shopRects[8], 1, 0x52, 0x10F, 0x152, 0x157);
-    DrawQuadOffsetXY(&g_shopRects[9], 1, 0x152, 0x10F);
-
-    SetTevPresetA(1);
-
-    DrawColoredQuadOffset(&g_shopRects[0x10], 1, ShopGlowColor(ctx->glowAlpha[zero]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&g_shopRects[0x11], 1, ShopGlowColor(ctx->glowAlpha[1]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&g_shopRects[0x12], 1, ShopGlowColor(ctx->glowAlpha[2]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&g_shopRects[0x13], 1, ShopGlowColor(ctx->glowAlpha[3]), 0x2F, 0x96);
-    DrawColoredQuadOffset(&g_shopRects[6], 1, ShopGlowColor(ctx->fadeAlpha[1]), 0x12, 0xC6);
-
-    colorEA = ShopGlowColor(ctx->fadeAlpha[2]);
-    DrawColoredQuadOffset(&g_shopRects[0xA], 1, colorEA, 0x12, 0x10F);
-    DrawColoredQuadAtCorners(&g_shopRects[0xB], 1, colorEA, 0x52, 0x10F, 0x152, 0x157);
-    DrawColoredQuadOffset(&g_shopRects[0xC], 1, colorEA, 0x152, 0x10F);
-
-    DrawColoredQuadOffset(&g_shopRects[0x14], 1, ShopGlowColor(ctx->fadeAlpha[3]), 0x14, 0x2D);
-    DrawColoredQuadOffset(&g_shopRects[0x15], 1, ShopGlowColor(ctx->fadeAlpha[4]), 0x14, 0x5D);
-    DrawColoredQuadOffset(&g_shopRects[2], 1, ShopGlowColor(ctx->fadeAlpha[5]), 0x14, 0x2D);
-    DrawColoredQuadOffset(&g_shopRects[4], 1, ShopGlowColor(ctx->fadeAlpha[6]), 0x14, 0x5D);
-
-    SetTevPresetB(1);
-
-    /* The money, at most 999999, drawn right to left as digit icons. */
-    amount = ctx->money;
-    if (amount > 1000000) {
-        amount = 999999;
+  for (i = zero, xPos = 0x79; i < 3; i++)
+  {
+    u8 raw = save->itemCounts[i];
+    s32 tens = raw / 10;
+    s32 ones = raw % 10;
+    if (tens != 0)
+    {
+      DrawQuadOffsetXY(&g_shopRects[tens + 0x19], one, xPos, 0x12B);
+      DrawQuadOffsetXY(&g_shopRects[ones + 0x19], one, xPos + 0xC, 0x12B);
     }
-    if (amount < 10) {
-        digitCount = 1;
-    } else if (amount < 100) {
-        digitCount = 2;
-    } else if (amount < 1000) {
-        digitCount = 3;
-    } else if (amount < 10000) {
-        digitCount = 4;
-    } else if (amount < 100000) {
-        digitCount = 5;
-    } else {
-        digitCount = 6;
+    else
+      if (ones != 0)
+    {
+      DrawQuadOffsetXY(&g_shopRects[ones + 0x19], one, xPos + 0xC, 0x12B);
     }
+    xPos += 0x61;
+  }
 
-    xPos = 0x149;
-    for (i = zero; i < digitCount; i++) {
-        DrawQuadOffsetXY(&g_shopRects[(amount % 10) + 0x19], 1, xPos, 0x57);
-        amount /= 10;
-        xPos -= 0xC;
-    }
-
-    /* The count of each of the three things for sale, 0 to 99. */
-    for (i = zero, xPos = 0x79; i < 3; i++) {
-        u8 raw = save->itemCounts[i];
-        s32 tens = raw / 10;
-        s32 ones = raw % 10;
-        if (tens != 0) {
-            DrawQuadOffsetXY(&g_shopRects[tens + 0x19], 1, xPos, 0x12B);
-            DrawQuadOffsetXY(&g_shopRects[ones + 0x19], 1, xPos + 0xC, 0x12B);
-        } else if (ones != 0) {
-            DrawQuadOffsetXY(&g_shopRects[ones + 0x19], 1, xPos + 0xC, 0x12B);
-        }
-        xPos += 0x61;
-    }
 }
 
 /* Whether an item can be bought: 3 when field 3 says so, 2 when it is held
