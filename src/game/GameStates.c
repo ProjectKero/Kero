@@ -244,7 +244,7 @@ static const LanguageCodePair sLanguageCodes = {{1, 2}};
 /**
  * @note Address: 0x80005DFC
  * @note Size: 0x43C
- * @note Match: 99.26% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 98.82% (fuzzy) 2 (objcmp) 2 (rawdiff)
  *
  * Real per-frame game loop, called once from main() after GameInit(). Drives
  * the top-level game-state machine (g_gameStates, see GameState.h): each
@@ -288,8 +288,13 @@ static const LanguageCodePair sLanguageCodes = {{1, 2}};
  * through a subtract loop, which MWCC compiles to a divwu trip count and an
  * 8x unrolled increment; there is no division in the source.
  *
- * NonMatching: retail stores g_gameSettings.soundModeOffset between the
- * two volume bytes; no statement order or chained form reproduces it.
+ * The volatile stores to soundModeOffset and controllerType are not from
+ * retail source: they make MWCC's scheduler keep the four settings stores
+ * in retail's order (bgm, sound mode, se, controller), which plain stores
+ * do not. Fuzzy match drops with them while the raw diff falls from 5 to 2.
+ *
+ * NonMatching: retail emits the bgmVolume store after li r0,0 and the
+ * sound-mode addi; ours emits it right after the srwi.
  */
 void MainLoop(void) {
     s16 soundModeOffset;
@@ -302,9 +307,10 @@ void MainLoop(void) {
     g_resetHandled = FALSE;
 
     soundModeOffset = (OSGetSoundMode() != 0) + 4;
-    g_gameSettings.bgmVolume = g_gameSettings.seVolume = 3;
-    g_gameSettings.soundModeOffset = soundModeOffset;
-    g_gameSettings.controllerType = 0;
+    g_gameSettings.bgmVolume = 3;
+    *(volatile u16*)&g_gameSettings.soundModeOffset = soundModeOffset;
+    g_gameSettings.seVolume = 3;
+    *(volatile u8*)&g_gameSettings.controllerType = 0;
     ResetLanguageToDefault();
 
     InitSoundBankAndAmbientChannels();
