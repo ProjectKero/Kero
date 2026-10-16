@@ -63,6 +63,20 @@ build/GKREB2/src/<unit>.o <Func> --full`.
   effect or worse: opt_common_subs, opt_propagation, opt_lifetimes and
   opt_dead_assignments off for the function; a matrix-filling inline helper;
   comparing against `m` instead of the copy.
+- **Saved but never used f31 (UpdateModelActor in game/ActorTrails,
+  UpdateSceneViewProjection in game/SceneCamera).** A scan of every retail
+  object finds only these two functions that save f31 and never read it.
+  In UpdateSceneViewProjection the value is visible: the inlined
+  BuildPerspectiveMtx44's SinPoly result was live across memset/TanPoly
+  when registers were assigned, so it got f31, and both its copy (`fmr
+  f31, f1`) and its only use were deleted afterwards. Something removes a
+  use after register allocation. These keep the copy and the use: a store
+  later overwritten (even immediately adjacent to the overwriting store),
+  `x / cot` into that store. These remove the value before allocation, so
+  f31 is not saved at all: a dead re-assignment, an empty `if`, an unread
+  local. UpdateModelActor has no float local at all; its candidate is the
+  frame time (`scene->frameDt`) held across the switch's calls. Whatever
+  the late-deleted use is, it fixes both.
 - **Unfolded `addi rX, rY, 0` (DrawGlowRings in game/GlowRings,
   DrawFadingParticleItem in game/SparkParticles).** Retail forms each shape
   pointer as base + 0 in a new register, then copies and adds 0x10 for the
