@@ -1547,7 +1547,7 @@ s32 GetResultsValue(s32 arg) {
 /**
  * @note Address: 0x8006FA00
  * @note Size: 0x168
- * @note Match: 98.37% (fuzzy) 26 (objcmp) 26 (rawdiff)
+ * @note Match: 99.03% (fuzzy) 16 (objcmp) 16 (rawdiff)
  *
  * Finds the player with the best (largest) time among the level's players,
  * stores it in the results screen (`bestTimePlayer`) and returns it, or returns -1
@@ -1559,6 +1559,8 @@ s32 GetResultsValue(s32 arg) {
  * in r30/r31 and the best-time scan's count/flag in r0/r9 the other way round.
  */
 s32 FindBestTimePlayer(void) {
+    s32 t;
+    s32 y;
     KeroVM *records;
     s32 best;
     s32 i;
@@ -1575,7 +1577,7 @@ s32 FindBestTimePlayer(void) {
     records = g_scene->vm;
     count = g_levelTransitionParams.playerCount;
     for (i = 0; i < count; i++) {
-        s32 t = g_levelTransitionParams.time[i];
+        t = g_levelTransitionParams.time[i];
 
         if (bestTime < t) {
             bestTime = t;
@@ -1596,7 +1598,7 @@ s32 FindBestTimePlayer(void) {
     for (; a < g_levelTransitionParams.playerCount; a++) {
         for (b = a + 1; b < g_levelTransitionParams.playerCount; b++) {
             s32 x = order[a];
-            s32 y = order[b];
+            y = order[b];
 
             if ((u32) g_levelTransitionParams.time[x] < (u32) g_levelTransitionParams.time[y]) {
                 order[b] = x;
