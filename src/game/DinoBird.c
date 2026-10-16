@@ -555,10 +555,17 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
     return 0;
 }
 
+/* GetCarrierSplineParam with every argument read from its own ctx copy, for
+ * UpdateDinoBirdState's register allocation (see there). */
+inline f32 SplineParamFromCtxs(DinoBirdExtraData *arg0, DinoBirdExtraData *arg1, DinoBirdExtraData *arg2, DinoBirdExtraData *arg3)
+{
+    return GetCarrierSplineParam(arg0, &arg1->splineA, arg2->countA, arg3->time);
+}
+
 /**
  * @note Address: 0x80048AF0
  * @note Size: 0x504
- * @note Match: 99.97% (fuzzy) 1 (objcmp) 1 (rawdiff)
+ * @note Match: 100%
  *
  * A state handler (returns 1 when the state is over) of a gadget that carries
  * an actor along a looping spline. It advances the spline time; when the
@@ -571,19 +578,9 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
  * the loop length), the carrier is moved there, and its basis is turned to
  * face along the move once that is long enough. Returns 0.
  *
- * NonMatching: the int conversion constant lives in the unit's shared pool (@324), the spline parameter gets f26 where retail uses f22, and one fmadds has its multiplicands swapped.
- *
- * SplineParamFromCtxs (the same four ctx arguments) and the `(0, scene->frameDt)`
- * comma expression are artificial register-allocator perturbations with no
- * confirmed basis in retail source; both are value-identical.
- */
-inline f32 SplineParamFromCtxs(DinoBirdExtraData *arg0, DinoBirdExtraData *arg1, DinoBirdExtraData *arg2, DinoBirdExtraData *arg3)
-{
-    return GetCarrierSplineParam(arg0, &arg1->splineA, arg2->countA, arg3->time);
-}
-
-/**
- * @note Match: 99.97% (fuzzy) 1 (objcmp) 1 (rawdiff)
+ * The spline parameter goes through SplineParamFromCtxs, an artificial
+ * register-allocator perturbation with no confirmed basis in retail source
+ * (value-identical; calling GetCarrierSplineParam directly costs 16 words).
  */
 s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     f32 t;
@@ -601,12 +598,10 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
         return 1;
     }
     if (owner->timer > 0x28A && (ctx->flags & 2)) {
-        f32 sign;
         f32 speed = 2.0f;
 
         ctx->flags &= ~2;
-        sign = RandomSign();
-        speed += 0.5f * MTRandomFloat() * sign;
+        speed += 0.5f * MTRandomFloat() * RandomSign();
         StartWalkerLaunch(ctx->rider, &ctx->carrier->rot[2], speed, -1.0f);
         if (ctx->voice != SND_ID_ERROR) {
             KeyOffSfxVoice(ctx->voice);
