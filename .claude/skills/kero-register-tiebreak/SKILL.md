@@ -90,7 +90,11 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   plain copy coalesces away and nothing claims the register. Which value
   retail used is unknowable: every spelling gives the same bytes. A dead
   read of a value the live code also loads gets merged with those loads
-  instead.
+  instead. Both are matched now. When the dead float is in an inlined
+  static helper (UpdateSceneViewProjection's BuildPerspectiveMtx44), the
+  pragma must wrap the caller the helper is inlined into: wrapping only the
+  helper's definition does not give the f31 save and made the diff worse
+  (40 to 114 raw).
 
 - **Branch duplication.** A match surprisingly low for the logic's
   simplicity often means retail duplicated a block per case/direction
