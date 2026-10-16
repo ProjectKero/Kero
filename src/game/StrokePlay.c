@@ -347,7 +347,7 @@ s32 GetStrokePlayGrade(s32 kind) {
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
- * @note Match: 96.98% (fuzzy) 114 (objcmp) 114 (rawdiff)
+ * @note Match: 97.31% (fuzzy) 103 (objcmp) 103 (rawdiff)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
  * sibling of LevelStateAttractMode's own InitLevelStateAttractMode
@@ -470,9 +470,9 @@ s32 GetStrokePlayGrade(s32 kind) {
  */
 void InitLevelStateStrokePlay(void) {
     LevelData *level;
-    CourseTemplateEntry *tmpl;
     s32 channel;
     Scene *scene;
+    CourseTemplateEntry *tmpl;
     s32 i;
 
     g_strokePlayThrowKind = 0;
