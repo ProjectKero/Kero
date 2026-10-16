@@ -1592,8 +1592,6 @@ s32 FindBestTimePlayer(void) {
         return -1;
     }
     g_resultsScreenContext->bestTimePlayer = best;
-    // Artificial register-allocator perturbation: the zero index goes through a
-    // temp with no basis in retail source.
     firstPlace = (a = 0);
     order[1] = 1;
     order[0] = firstPlace;
