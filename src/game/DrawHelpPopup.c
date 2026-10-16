@@ -191,10 +191,18 @@ static inline void DrawHelpPopupItemMarkers(PadTriggerPopupRecord *popup) {
     }
 }
 
+/* Binds `entry`'s texture, loading it first if it is not loaded yet. */
+static inline void BindLoadedTexture(TextureCacheEntry *entry) {
+    if (entry->handle == -1) {
+        LoadTextureCacheEntry(entry, 1, 0x430);
+    }
+    BindTexture(entry->boundIndex);
+}
+
 /**
  * @note Address: 0x800BF0FC
  * @note Size: 0x850
- * @note Match: 99.95% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * The help popup's draw function (its callback's op 3, `arg1` being the
  * popup's texture). Draws the frame for `arg0->style` and each item's
@@ -204,13 +212,9 @@ static inline void DrawHelpPopupItemMarkers(PadTriggerPopupRecord *popup) {
  * bar behind the highlighted item, and styles 6-9 a marker per item that
  * shows whether that item's id is set in the save slot's
  * fuvObjectsShown mask. Returns 1 (drawn).
- *
- * NonMatching: register numbering only (the caption table pointer and the
- * course-select texture entry get r27 in retail, r25/r24 here).
  */
 s32 DrawHelpPopup(PadTriggerPopupRecord *arg0, s32 arg1) {
     AlignedMtx44 mtx;
-    char **texts;
     s32 textY;
     s32 itemIndex;
     s32 textX;
@@ -254,8 +258,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawNineSliceTitleOrnaments(3, 0xB, 0x1A, 4, 0x10D, 0xB, 0xF0, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        texts = g_helpPopupTexts5[GetLanguage()];
-        DrawTextGlyphs((g_helpPopupHelpTextXOffsets[GetLanguage()] + 0x64), 11.0f, 1.0f, 0x1E6173FF, texts[3], 0x12);
+        DrawTextGlyphs((g_helpPopupHelpTextXOffsets[GetLanguage()] + 0x64), 11.0f, 1.0f, 0x1E6173FF, g_helpPopupTexts5[GetLanguage()][3], 0x12);
         textX = 0x4D;
         textY = 0x38;
         break;
@@ -315,11 +318,7 @@ s32 DrawHelpPopup(PadTriggerPopupRecord *arg0, s32 arg1) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     if ((arg0->style >= 3U) && (arg0->style < 0xAU)) {
-        TextureCacheEntry *entry = &g_selectScreenState.courseSelect->texCache[3];
-        if (entry->handle == -1) {
-            LoadTextureCacheEntry(entry, 1, 0x430);
-        }
-        BindTexture(entry->boundIndex);
+        BindLoadedTexture(&g_selectScreenState.courseSelect->texCache[3]);
         FlushChannelState();
         if (arg0->style == 5) {
             DrawQuadOffsetXY(&g_helpPopupRowRects[0], 1, 0x29, highlightedItem * 0x18);
