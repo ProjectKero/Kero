@@ -558,15 +558,13 @@ void OpBuildCenteredResolvedArrayDisplayObject(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x80029BA0
  * @note Size: 0x1CC
- * @note Match: 97.51% (fuzzy) 56 (objcmp) 56 (rawdiff)
+ * @note Match: 100%
  *
  * Shows a formatted message in the event message widget. stack[0] is the
- * argument count n: the format string is the script resource stack[-n], and
- * stack[1-n..0] are copied into g_eventMessageArgs as its values. The fiber
- * waits for the message box (waitFlags 0x10) and holds it (blockFlags 0xC0).
- *
- * NonMatching: the unrolled copy loop's trip-count check is off by one
- * against retail's.
+ * argument count n, the format included: the format string is the script
+ * resource stack[-n], and its n - 1 values stack[1-n..-1] are copied into
+ * g_eventMessageArgs. The fiber waits for the message box (waitFlags 0x10)
+ * and holds it (blockFlags 0xC0).
  */
 void OpShowFormattedEventMessage(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -576,7 +574,7 @@ void OpShowFormattedEventMessage(KeroFiber *record, void *stack) {
     if (n >= 1) {
         WidgetRecord *obj;
 
-        for (i = 1; i <= n; i++) {
+        for (i = 1; i < n; i++) {
             g_eventMessageArgs[i - 1].i = argStack[i - n];
         }
 
