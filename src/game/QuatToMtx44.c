@@ -66,7 +66,10 @@ Quaternion *AxisAngleToQuat(register Quaternion *dst, register AxisAngle *axisAn
  * 1, 2 and 0 come from the shared .sdata math constants.
  *
  * NonMatching: register numbering only (`one` and `two` swap f8/f9).
- * @note Match: 99.00% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * The `twoPtr` alias of `two` and the `if (1)` block are artificial
+ * register-allocator perturbations with no confirmed basis in retail source.
+ * They only shift register allocation and are value-identical.
+ * @note Match: 99.85% (fuzzy) 0 (objcmp) 2 (rawdiff)
  */
 void QuatToMtx44(Mtx44 dst, Quaternion *quat) {
     f32 x = quat->x;
@@ -78,14 +81,17 @@ void QuatToMtx44(Mtx44 dst, Quaternion *quat) {
     f32 wx = w * x, wy = w * y, wz = w * z;
     f32 one = kFloatOne;
     f32 two = kMathTwo;
+    f32 *twoPtr;
     f32 zero = g_zeroFloat;
 
     dst[0][0] = one - two * (yy + zz);
     dst[0][1] = two * (xy + wz);
-    dst[0][2] = two * (zx - wy);
-
-    dst[1][0] = two * (xy - wz);
-    dst[1][1] = one - two * (xx + zz);
+    twoPtr = &two;
+    if (1) {
+        dst[0][2] = *twoPtr * (zx - wy);
+        dst[1][0] = two * (xy - wz);
+        dst[1][1] = one - two * (xx + zz);
+    }
     dst[1][2] = two * (yz + wx);
 
     dst[2][0] = two * (zx + wy);
