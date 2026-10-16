@@ -98,10 +98,10 @@ static inline void SwellActorCode7(Scene *scene, Actor *actor, TinyTeeBody *body
  */
 Actor *InitTinyTee(Actor *actor, Actor *link, s32 event, s32 childKind, s32 shapeA, s32 shapeB, s32 shapeC,
                        s32 shapeD, s32 shapeE, s32 shapeF, s32 shapeG) {
-    f32 groundY;
-    TinyTeeBody *body;
-    MotionNodeState *childExtra;
     Actor *child;
+    MotionNodeState *childExtra;
+    TinyTeeBody *body;
+    f32 groundY;
 
     FindNearestNodeAndStoreResult(g_scene->octree, &actor->pos, &groundY);
     actor->pos.y = groundY;
