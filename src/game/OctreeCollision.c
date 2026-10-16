@@ -737,12 +737,14 @@ void SetGqr6AndCullOctree(OctreeRoot *root, s32 planeCount, Plane *planes, Index
  * written to `out`.
  *
  * NonMatching: register numbering, and retail loads the 0.0 before
- * plane->d at entry (2 instructions).
+ * plane->d at entry (2 instructions). Retail colors both lerps' asm
+ * registers identically (a.xy f3, a.z f5, b.xy f7, b.z f8, t f6); the
+ * helpers' declaration order only moves the count between 32 and 41.
  */
 /* Retail calls this out of line. */
 #pragma dont_inline on
 /**
- * @note Match: 95.24% (fuzzy) 37 (objcmp) 37 (rawdiff)
+ * @note Match: 95.94% (fuzzy) 32 (objcmp) 32 (rawdiff)
  */
 s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex *out) {
     ClipVertex *cur = &in[count - 1];

@@ -1002,10 +1002,10 @@ PSVEC_INLINE void S16VecToVec(register Vec *dst, register S16Vec *src) {
 /* dst = a + (b - a) * t */
 PSVEC_INLINE void LerpVec(register Vec *dst, register Vec *a, register Vec *b, register f32 t) {
 #ifdef __MWERKS__ // clang-format off
-    register f32 axy;
-    register f32 az;
     register f32 bxy;
     register f32 bz;
+    register f32 az;
+    register f32 axy;
 
     asm {
         psq_l     axy, 0(a), 0, 0
@@ -1030,10 +1030,10 @@ PSVEC_INLINE void LerpVec(register Vec *dst, register Vec *a, register Vec *b, r
  * PSVEC_GQR6_FIXED14 sets it), loaded and stored */
 PSVEC_INLINE void LerpS16VecGQR6(register s16 *dst, register s16 *a, register s16 *b, register f32 t) {
 #ifdef __MWERKS__ // clang-format off
-    register f32 axy;
-    register f32 az;
     register f32 bxy;
     register f32 bz;
+    register f32 az;
+    register f32 axy;
 
     asm {
         psq_l     axy, 0(a), 0, 6
