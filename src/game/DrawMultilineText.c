@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x800A5F68
  * @note Size: 0x140
- * @note Match: 96.06% (fuzzy) 47 (objcmp) 47 (rawdiff)
+ * @note Match: 100%
  *
  * Draws `text` starting at (`x`, `y` - 4), one DrawTextLine call per
  * segment between line-break characters. Each `\n` (when `breakFlags`
@@ -17,13 +17,13 @@
  * nul-terminated in place while they're measured and drawn, then the
  * break character is put back.
  */
-void DrawMultilineTextWithIndent(s32 x, s32 y, s32 size, s32 lineHeight, s32 breakFlags, const char *text, u32 color, s32 lineStartX) {
+void DrawMultilineTextWithIndent(s32 x, s32 y, s32 size, s32 lineHeight, s32 breakFlags, const char *text, s32 color, s32 lineStartX) {
     s32 drawX = x;
+    char *p;
     char *line = (char *) text;
-    char *p = (char *) text;
 
     y -= 4;
-    for (; *p != 0; p++) {
+    for (p = (char *) text; *p != 0; p++) {
         switch (*p) {
         case '\n':
             *p = 0;
@@ -64,6 +64,6 @@ void DrawMultilineTextWithIndent(s32 x, s32 y, s32 size, s32 lineHeight, s32 bre
  * Draws `text` at (`x`, `y`), starting every following line back at `x`.
  * See DrawMultilineTextWithIndent for the line-break rules.
  */
-void DrawMultilineText(s32 x, s32 y, s32 size, s32 lineHeight, s32 breakFlags, const char *text, u32 color) {
+void DrawMultilineText(s32 x, s32 y, s32 size, s32 lineHeight, s32 breakFlags, const char *text, s32 color) {
     DrawMultilineTextWithIndent(x, y, size, lineHeight, breakFlags, text, color, x);
 }

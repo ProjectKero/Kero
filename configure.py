@@ -1035,7 +1035,7 @@ config.libs = [
             Object(Matching, "game/SquareTarget.c"),
             Object(Matching, "game/DrawTiledScrollBackground.c"),
             Object(Matching, "game/EvaluatePackedCurve.c"),
-            Object(NonMatching, "game/DrawMultilineText.c"),
+            Object(Matching, "game/DrawMultilineText.c"),
             Object(Matching, "game/SceneLight.c"),
             Object(Matching, "game/DrawOctreeNodeSlot.c"),
             Object(Matching, "game/CollectLeafNodesRecursive.c"),
