@@ -48,7 +48,6 @@
 #include <dolphin/os.h>
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/AnimBlendState.h"
-#include "game/ActorSlots.h"
 
 /* One quad of a model's face stream: four corners, each a vertex index and a
  * texture coordinate row index. */
@@ -87,35 +86,29 @@ static inline void BuildNodeFrame(f32 m[16], Actor *node) {
 #pragma always_inline on
 #pragma inline_max_size(2000)
 #pragma inline_max_total_size(20000)
-/* The row of texture coordinates `uv` as a float (1024 = 1.0). */
-static inline f32 UvU(s16 *uv) {
-    return PsLoadS16GQR6(&uv[0], 10);
-}
-#pragma always_inline reset
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma always_inline on
-#pragma inline_max_size(2000)
-#pragma inline_max_total_size(20000)
-static inline f32 UvV(s16 *uv) {
-    return PsLoadS16GQR6(&uv[1], 10);
-}
-#pragma always_inline reset
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
-
-#pragma always_inline on
-#pragma inline_max_size(2000)
-#pragma inline_max_total_size(20000)
-/* How position changes with the texture coordinate along the edge from
- * (from, tFrom) to (to, tTo): the position difference over the coordinate
- * difference, or nothing for an edge whose coordinate does not change.
- * SetEdgeRate stores it in `rate`; AddEdgeRate adds it, working in `tmp`. */
-static inline void SetEdgeRate(Vec *rate, Vec *from, f32 tFrom, Vec *to, f32 tTo) {
-    f32 dt = tTo - tFrom;
-
-    if (__fabsf(dt) > 1e-05f) {
+/* How position changes with texture coordinate `comp` (0 for u, 1 for v;
+ * 1024 = 1.0) along the edge from (from, uvFrom) to (to, uvTo): the
+ * position difference over the coordinate difference, or nothing for an
+ * edge whose coordinate does not change. SetEdgeRate stores it in `rate`;
+ * AddEdgeRate adds it, working in `tmp`.
+ * Asm: the coordinate difference and its magnitude (ps_abs) in one block. */
+static inline void SetEdgeRate(Vec *rate, Vec *from, s16 *uvFrom, Vec *to, s16 *uvTo, s32 comp) {
+    register s16 *pTo = &uvTo[comp];
+    register s16 *pFrom = &uvFrom[comp];
+    register f32 dt;
+    register f32 mag;
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        psq_l    dt, 0(pTo), 1, 6
+        psq_l    mag, 0(pFrom), 1, 6
+        fsubs    dt, dt, mag
+        ps_abs   mag, dt
+    }
+#else // clang-format on
+    dt = (f32) (*pTo - *pFrom) * (1.0f / 1024.0f);
+    mag = __builtin_fabsf(dt);
+#endif
+    if (mag > 1e-05f) {
         SubScaleVec(rate, to, from, 1.0f / dt);
     } else {
         rate->x = rate->y = rate->z = 0.0f;
@@ -128,10 +121,23 @@ static inline void SetEdgeRate(Vec *rate, Vec *from, f32 tFrom, Vec *to, f32 tTo
 #pragma always_inline on
 #pragma inline_max_size(2000)
 #pragma inline_max_total_size(20000)
-static inline void AddEdgeRate(Vec *rate, Vec *tmp, Vec *from, f32 tFrom, Vec *to, f32 tTo) {
-    f32 dt = tTo - tFrom;
-
-    if (__fabsf(dt) > 1e-05f) {
+static inline void AddEdgeRate(Vec *rate, Vec *tmp, Vec *from, s16 *uvFrom, Vec *to, s16 *uvTo, s32 comp) {
+    register s16 *pTo = &uvTo[comp];
+    register s16 *pFrom = &uvFrom[comp];
+    register f32 dt;
+    register f32 mag;
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        psq_l    dt, 0(pTo), 1, 6
+        psq_l    mag, 0(pFrom), 1, 6
+        fsubs    dt, dt, mag
+        ps_abs   mag, dt
+    }
+#else // clang-format on
+    dt = (f32) (*pTo - *pFrom) * (1.0f / 1024.0f);
+    mag = __builtin_fabsf(dt);
+#endif
+    if (mag > 1e-05f) {
         SubScaleVec(tmp, to, from, 1.0f / dt);
         AddVecInPlace(rate, tmp);
     }
@@ -140,21 +146,13 @@ static inline void AddEdgeRate(Vec *rate, Vec *tmp, Vec *from, f32 tFrom, Vec *t
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
 
-#pragma always_inline on
-#pragma inline_max_size(2000)
-#pragma inline_max_total_size(20000)
 /* The u and v tangents of the surface at the quad corner (p, uv), from its
- * edges to its two neighbours on the quad, (pa, uva) and (pb, uvb). */
-static inline void CornerTangents(Vec *uTan, Vec *vTan, Vec *tmp, Vec *p, s16 *uv, Vec *pa, s16 *uva, Vec *pb,
-                                  s16 *uvb) {
-    SetEdgeRate(uTan, p, UvU(uv), pa, UvU(uva));
-    AddEdgeRate(uTan, tmp, p, UvU(uv), pb, UvU(uvb));
-    SetEdgeRate(vTan, p, UvV(uv), pb, UvV(uvb));
-    AddEdgeRate(vTan, tmp, p, UvV(uv), pa, UvV(uva));
-}
-#pragma always_inline reset
-#pragma inline_max_size reset
-#pragma inline_max_total_size reset
+ * edges to its two neighbors on the quad, (pa, uva) and (pb, uvb). */
+#define CornerTangents(uTan, vTan, tmp, p, uv, pa, uva, pb, uvb) \
+    SetEdgeRate(uTan, p, uv, pa, uva, 0); \
+    AddEdgeRate(uTan, tmp, p, uv, pb, uvb, 0); \
+    SetEdgeRate(vTan, p, uv, pb, uvb, 1); \
+    AddEdgeRate(vTan, tmp, p, uv, pa, uva, 1)
 
 /**
  * @note Address: 0x8003254C
@@ -531,7 +529,7 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
 /**
  * @note Address: 0x80030A40
  * @note Size: 0xF40
- * @note Match: 93.42% (fuzzy) 514 (objcmp) 514 (rawdiff)
+ * @note Match: 96.75% (fuzzy) 415 (objcmp) 415 (rawdiff)
  *
  * How fast a texture-scrolling surface carries a point: `link` is the scroll
  * surface motion (kind 24) of a node whose model has a scrolling texture, `quadIndex`
@@ -540,35 +538,27 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
  * split into the triangles (0, 1, 3) and (2, 3, 1) and the one `pos` is over
  * (its x and z) picked. At each of that triangle's corners the way position
  * changes with the texture coordinate u and with v is worked out from the
- * corner's edges to its two neighbours on the quad (not the triangle's other
+ * corner's edges to its two neighbors on the quad (not the triangle's other
  * corners), and weighted by the barycentric coordinates of `pos` these give
  * the surface's tangent for u and for v at `pos`; `out` is the u one times
  * `link->u.scrollSurface.scrollU` plus the v one times `link->u.scrollSurface.scrollV`. In the first
  * triangle, when corners 1 and 2 share a texture coordinate, corner 1 takes
  * the edge from 2 to 3 in place of its edge to 2.
  *
- * NonMatching: retail's edge tests use ps_abs; the __fabsf intrinsic emits fabs
- * instead. The project's asm fabsf (fabsf.h) does give ps_abs, but MWCC never
- * lets a register variable read by an asm block share a register with
- * another such variable, so every edge's dt takes its own register, the
- * function runs out of floating-point registers and spills (79.97% with it).
- * The rest is register numbering, which follows the declaration order of the
- * scalars above. No MWCC version from 1.0 to 3.0a5.2 emits ps_abs for
- * __fabsf or a C absolute value. An asm abs pins each inlined instance's
- * input to its own callee-saved register (f16, f17, ...), however it is
- * written: in place, with a separate result, directly in the edge helpers,
- * or on the expression without a dt local. Retail feeds every ps_abs from a
- * volatile register. Respelling the slot lookup (signed or unsigned, direct
- * table index) or the quad pointer does not change the code.
+ * NonMatching: register numbering only; the instruction stream matches
+ * retail. Retail colors the two scroll scales f4/f5 early, this build
+ * colors them last, and the corner coordinates, edge vectors and weights
+ * shift with them.
  */
 s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 quadIndex, Vec *out) {
-    Actor *model = ActorInSlot(node->renderSlot + link->u.scrollSurface.slotOffset);
+    Actor *model = g_actorTable[node->renderSlot - 1 + link->u.scrollSurface.slotOffset];
     ShapeRecord *shape;
     ShapePrimitive *prim;
     u8 *vertices;
     s16 (*uvs)[2];
     u16 *stream;
-    ScrollQuad *quads;
+    s32 triangleCount;
+    s32 quadCount;
     ScrollQuad *quad;
     Vec *p0;
     Vec *p1;
@@ -596,17 +586,22 @@ s32 GetScrollSurfaceVelocity(Actor *node, MotionNodeState *link, Vec *pos, s32 q
     s16 *uv0;
     f32 w0;
     f32 inv;
+    f32 scrollU;
+    f32 scrollV;
 
     if (model != NULL) {
         shape = g_scene->shapeTable->entries[model->shapeIndex].shape;
         prim = &shape->firstPrimitive;
-        SetGQR6(PSVEC_GQR_S16(10));
         vertices = (u8 *) prim->vertices;
         uvs = (s16(*)[2]) (vertices + prim->vertexCount * 0x14);
+        SetGQR6(PSVEC_GQR_S16(10));
         stream = (u16 *) ((u8 *) uvs + prim->uvCount * 4);
-        quads = (ScrollQuad *) ((u8 *) (stream + 2) + stream[0] * 0x18);
-        if (quadIndex < stream[1]) {
-            quad = &quads[quadIndex];
+        triangleCount = stream[0];
+        quadCount = stream[1];
+        stream += 2;
+        stream += triangleCount * 12;
+        if (quadIndex < quadCount) {
+            quad = (ScrollQuad *) stream + quadIndex;
             p0 = (Vec *) (vertices + quad->vertex0 * 0x14);
             p1 = (Vec *) (vertices + quad->vertex1 * 0x14);
             p2 = (Vec *) (vertices + quad->vertex2 * 0x14);
@@ -661,10 +656,10 @@ firstTriangle:
             if (uv1[0] == uv2[0] && uv1[1] == uv2[1]) {
                 /* p1 and p2 share a texture coordinate: take p1's edge along
                  * the seam from p2 to p3 instead. */
-                SetEdgeRate(&uTan1, p2, UvU(uv2), p3, UvU(uv3));
-                AddEdgeRate(&uTan1, &tmp, p1, UvU(uv1), p0, UvU(uv0));
-                SetEdgeRate(&vTan1, p1, UvV(uv1), p0, UvV(uv0));
-                AddEdgeRate(&vTan1, &tmp, p2, UvV(uv2), p3, UvV(uv3));
+                SetEdgeRate(&uTan1, p2, uv2, p3, uv3, 0);
+                AddEdgeRate(&uTan1, &tmp, p1, uv1, p0, uv0, 0);
+                SetEdgeRate(&vTan1, p1, uv1, p0, uv0, 1);
+                AddEdgeRate(&vTan1, &tmp, p2, uv2, p3, uv3, 1);
             } else {
                 CornerTangents(&uTan1, &vTan1, &tmp, p1, uv1, p2, uv2, p0, uv0);
             }
@@ -677,8 +672,10 @@ combine:
             ScaleAddVec(out, &uTan1, w1, out);
             ScaleAddVec(out, &uTan2, w2, out);
             ScaleAddVec(&tmp, &vTan2, w2, &tmp);
-            ScaleVec(out, out, link->u.scrollSurface.scrollU);
-            ScaleAddVec(out, &tmp, link->u.scrollSurface.scrollV, out);
+            scrollU = link->u.scrollSurface.scrollU;
+            scrollV = link->u.scrollSurface.scrollV;
+            ScaleVec(out, out, scrollU);
+            ScaleAddVec(out, &tmp, scrollV, out);
             return 1;
         }
     }
