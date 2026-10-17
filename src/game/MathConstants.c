@@ -13,7 +13,7 @@ __declspec(section ".sdata") const f32 kFloatPi = PI_F;
 __declspec(section ".sdata") const f32 kHalfPi = PI_F / 2.0f;
 __declspec(section ".sdata") f32 kFloatEpsilon = 1e-7f;
 __declspec(section ".sdata") const f32 kRsqrtNRCoeffs[2] = {3.0f, 0.5f};
-__declspec(section ".sdata") f32 g_colorQuantizeScale255[2] = {255.0f, 255.0f};
+__declspec(section ".sdata") const f32 g_colorQuantizeScale255[2] = {255.0f, 255.0f};
 __declspec(section ".sdata") f32 g_colorByteScale[2] = {1.0f / 255.0f, 1.0f / 255.0f};
 __declspec(section ".sdata") f32 g_emptyBoundsSeed[4] = {-3.4028235e38f, -3.4028235e38f, 3.4028235e38f, 3.4028235e38f};
 

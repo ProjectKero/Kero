@@ -218,7 +218,7 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003D7C4
  * @note Size: 0x488
- * @note Match: 99.31% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Builds the noise pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (StepNoisePool is the callback), links it to
@@ -228,12 +228,6 @@ void DrawNoisePool(SceneView *view, Actor *node, void *item) {
  * versions of them: the hue of the first (mode 1), the second (mode 2) or
  * both (mode 3) steps a count-th of the way round the color wheel from one
  * particle to the next.
- *
- * NonMatching: in mode 2 retail loads pool->color before materializing the
- * quantize scale's address; ours does it the other way round. Copying
- * colorA before PsLoadPair, through a local, or with plain QuantizeColor4f
- * (which loads the scale between the two color halves, unlike retail) does
- * not reproduce it, nor does one asm block with the scale load first.
  */
 void BuildNoisePool(Actor *owner, s32 index, void *params) {
     NoisePoolParams *p = (NoisePoolParams *) params;
@@ -1040,7 +1034,7 @@ void DrawWavePool(SceneView *view, Actor *node, void *item) {
 /**
  * @note Address: 0x8003B7EC
  * @note Size: 0x49C
- * @note Match: 99.32% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100%
  *
  * Builds the wave pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (StepWavePool is the callback), links it to

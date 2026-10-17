@@ -879,7 +879,7 @@ PSVEC_INLINE void QuantizeColor4f(register u8 *dst, register f32 *color) {
     register f32 rg;
     register f32 ba;
     register f32 scale;
-    register f32 *pScale = g_colorQuantizeScale255;
+    register const f32 *pScale = g_colorQuantizeScale255;
 
     asm {
         psq_l  rg, 0(color), 0, 0
@@ -1166,7 +1166,7 @@ PSVEC_INLINE void SetGQR7(register u32 value) {
 }
 
 /* {src[0], src[1]} */
-PSVEC_INLINE PsPair PsLoadPair(register f32 *src) {
+PSVEC_INLINE PsPair PsLoadPair(register const f32 *src) {
 #ifdef __MWERKS__ // clang-format off
     register PsPair v;
 

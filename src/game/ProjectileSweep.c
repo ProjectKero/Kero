@@ -1217,7 +1217,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, count * 2);
 
             {
-                register f32 *scalep = g_colorQuantizeScale255;
+                register const f32 *scalep = g_colorQuantizeScale255;
 
                 asm {
                     psq_l quantScale, 0(scalep), 0, 0

@@ -1872,16 +1872,11 @@ void OpSetSceneLightEnabled(KeroFiber *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002881C
  * @note Size: 0x238
- * @note Match: 98.59% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Adds a scene light built from the script's light resource `stack[-1]`: its
  * type, three RGB colors (made u8 with alpha 0), then the type's own
  * parameters. Returns the light (NULL if none).
- *
- * NonMatching: retail loads the quantize scale one instruction earlier
- * (right after the type store, before the color loads). Moving the
- * PsLoadPair, declaring `scale` first, initializing it at its declaration
- * and storing `in4.v[3]` first did not reproduce it.
  */
 void OpAddSceneLight(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
