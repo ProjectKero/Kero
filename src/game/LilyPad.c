@@ -103,7 +103,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
 /**
  * @note Address: 0x80053D78
  * @note Size: 0x268
- * @note Match: 99.38% (fuzzy) 11 (objcmp) 11 (rawdiff)
+ * @note Match: 99.42% (fuzzy) 10 (objcmp) 10 (rawdiff)
  *
  * One of game/DispatchActorHit.c's own subtype hit-handler family's per-frame
  * state delegates - only caller is this cluster's own state machine
@@ -182,9 +182,7 @@ s32 TickLilyPadWobble(void *a, Actor *self, void *extra) {
         f32 s1 = SinPoly(t2);
         f32 s2 = SinPoly(3.1415927f * s1 / 2.0f + 1.5707964f);
         f32 progress = rec->timer / threshold;
-        f32 rotAngle = rec->swingAngle
-                       * (2.0f * (s2 - 0.5f))
-                       * (1.0f - progress);
+        f32 rotAngle = rec->swingAngle * ((2.0f * (s2 - 0.5f)) * (1.0f - progress));
 
         AxisAngleToMtx44(axisMtx.m, &rec->axis, rotAngle);
         RotateVectors(axisMtx.m, self->rot, rec->riderStartRot, 3);
