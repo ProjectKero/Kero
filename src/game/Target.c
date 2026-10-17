@@ -35,6 +35,7 @@ TargetBoxes g_targetBoxes[1];
  */
 s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
     s32 found;
+    s32 i;
     Actor *player = g_levelData->player;
 
     if (player != NULL) {
@@ -47,8 +48,6 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
         if (((u8 *) player->extraData)[0x7A] == 6) {
             found = -1;
             if (extra->table >= 0) {
-                s32 i;
-
                 for (i = 0; i < g_targetRings.sets[extra->table].count; i++) {
                     f32 dz = actor->pos.z;
                     f32 dx = actor->pos.x;
@@ -63,8 +62,6 @@ s32 TickTargetIdle(Scene *scene, Actor *actor, TargetExtraData *extra) {
                     found = i;
                 }
             } else {
-                s32 i;
-
                 for (i = 0; i < g_targetBoxes[extra->table].count; i++) {
                     f32 hx = g_targetBoxes[extra->table].halfX[i] / 2.0f;
                     f32 hz = g_targetBoxes[extra->table].halfZ[i] / 2.0f;
