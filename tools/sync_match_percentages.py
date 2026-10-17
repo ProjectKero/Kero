@@ -135,7 +135,13 @@ def measure_unit(src_path):
         # objcmp ignores a function whose only differences are relocation
         # names (a pooled constant the unit doesn't own yet); rawdiff counts them.
         code = [d for d in diffs if not d[1].startswith("relocation differs")]
-        equivalent = bool(diffs) and asm_equiv.verdict(obj_o, src_o, name) in ("EQUIVALENT", "IDENTICAL")
+        verdict = asm_equiv.verdict(obj_o, src_o, name) if diffs else "IDENTICAL"
+        if not code and verdict == "IDENTICAL":
+            # only relocation names differ, and asm_equiv proves each pair
+            # names the same target (e.g. two labels at one address): 100%
+            result[name] = (0, 0, False)
+            continue
+        equivalent = bool(diffs) and verdict in ("EQUIVALENT", "IDENTICAL")
         result[name] = (len(diffs) if code else 0, len(diffs), equivalent)
     return result
 

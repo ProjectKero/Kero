@@ -180,7 +180,9 @@ hand-write it: `tools/sync_match_percentages.py --apply` (whole project)
 and `tools/update_match_note.py <Func>` (one function) write it from the
 objects. The written forms:
 
-- `@note Match: 100%` - byte-identical, relocations included.
+- `@note Match: 100%` - byte-identical. Also written when the only
+  remaining rawdiff hits are relocation names and `tools/asm_equiv.py`
+  proves each pair names the same target (two labels at one address).
 - `@note Match: N% (fuzzy) X (objcmp) Y (rawdiff)` - still differs.
 - `@note Match: N% (fuzzy) X (objcmp) Y (rawdiff) equivalent` - still
   differs, but `tools/asm_equiv.py` proves it behaves like retail: the same

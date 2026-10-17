@@ -53,7 +53,11 @@ def format_note(pct, path, name):
         return f'{pct:.2f}% (fuzzy)'
     _identical, diffs = elfutil.raw_bytes_match(obj_o, src_o, name)
     code = [d for d in diffs if not d[1].startswith('relocation differs')]
-    equivalent = bool(diffs) and sync.asm_equiv.verdict(obj_o, src_o, name) in ('EQUIVALENT', 'IDENTICAL')
+    verdict = sync.asm_equiv.verdict(obj_o, src_o, name) if diffs else 'IDENTICAL'
+    if not code and verdict == 'IDENTICAL':
+        # only relocation names differ, proven to name the same targets
+        return sync.format_match(pct, 0, 0)
+    equivalent = bool(diffs) and verdict in ('EQUIVALENT', 'IDENTICAL')
     return sync.format_match(pct, len(diffs) if code else 0, len(diffs), equivalent)
 
 
