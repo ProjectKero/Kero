@@ -1,18 +1,15 @@
-#include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/SfxEmitterExtraData.h"
-
 #include "game/SoundSystem.h"
 #include "game/ActorTreeOps.h"
 #include "game/PsVec.h"
 #include "game/SfxEmitters.h"
-
-#include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/Scene.h"
+#include "musyx/musyx.h"
 
 /**
  * @note Address: 0x800CC2D4

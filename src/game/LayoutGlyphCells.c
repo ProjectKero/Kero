@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+
 #include "game/LayoutGlyphCells.h"
 #include "game/Font.h"
-#include "game/RenderPipeline.h"
 #include "game/LookupGlyphCell.h"
 
 /* Glyph atlas cells are stored in 0-16384 fixed point; a cell's u and v are

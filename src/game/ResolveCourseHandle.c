@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
-#include "game/RebaseDrawItemTextures.h"
 #include <string.h>
+
+#include "game/RebaseDrawItemTextures.h"
 #include "game/ResolveCourseHandle.h"
 #include "game/Scene.h"
 #include "game/ResolvedCourseHandle.h"
@@ -9,15 +10,13 @@
 #include "game/AppendShapeTableEntry.h"
 #include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
-#include "game/InitDrawItemRecord.h"
-#include "game/RenderPipeline.h"
-#include "game/TexBindingCacheAlloc.h"
 #include "game/TexObjCache.h"
 #include "game/LoadPoolNodeTree.h"
 #include "game/KeroVM.h"
 #include "game/StopAmbientTrack.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/ShapeRecord.h"
 
 /* the shared 640-entry render-slot-handle array, see LevelStateUpdate's own extern comment */
 

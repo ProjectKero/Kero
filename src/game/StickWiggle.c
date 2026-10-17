@@ -1,10 +1,8 @@
 #include <dolphin/types.h>
 #include <string.h>
+
 #include "game/StickWiggle.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 
 StickWiggle g_stickWiggle;
 

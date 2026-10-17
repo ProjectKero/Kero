@@ -1,41 +1,33 @@
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/ParticleTask.h"
 #include "game/ParticleTasks.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/SparkParticles.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include <dolphin/mtx.h>
 #include "game/PsVec.h"
 #include "game/NormalizeVec2InPlace.h"
-
 #include "game/AlignedMtx44.h"
 #include "game/Actor.h"
 #include "game/CurveKey.h"
-#include "game/CurveChannel.h"
-#include "game/CurveTracks.h"
 #include "game/EvaluatePackedCurve.h"
-#include "game/GetVecTrackLastFrame.h"
 #include "game/Mtx44Identity.h"
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
 #include "game/Scene.h"
 #include "game/ParticleBlades.h"
-#include <dolphin/gx.h>
 #include "game/TrigPoly.h"
-#include "game/ParticleTexCoords.h"
 #include "game/GlintTask.h"
-#include "game/Font.h"
-#include "game/TevSlotOption.h"
-#include "game/MTRandom.h"
 #include "game/SparkPool.h"
 #include "game/Vec3Math.h"
 #include "game/ActorTreeOps.h"
-#include "game/DepthSortedDrawList.h"
 #include "game/SparkleNodePools.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXStruct.h"
+#include "dolphin/gx/GXVert.h"
 
 /* Accessor search done: real callers found (disasm) - SetActorTexturedBlendState,
  * Mtx44Identity, SetChannelMtx, DrawRingStrip, EvaluatePackedCurve - the same real-

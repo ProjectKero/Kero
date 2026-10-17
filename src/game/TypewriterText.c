@@ -1,18 +1,18 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
 #include <string.h>
+
 #include "game/TypewriterText.h"
 #include "game/ParticleTask.h"
-#include "game/ParticleTasks.h"
 #include "game/TrigPoly.h"
 #include "game/GetGlyphTableEntry.h"
 #include "game/RenderPipeline.h"
 #include "doom/z_zone.h"
-#include "game/game.h"
-#include "game/GameStates.h"
-#include "game/main.h"
 #include "game/TevSlotOption.h"
 #include "game/MathConstants.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
+#include "game/Font.h"
 
 /**
  * Appends one glyph per elapsed `charInterval`, stopping at the text's

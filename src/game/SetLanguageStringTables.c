@@ -1,8 +1,6 @@
 #include <dolphin/types.h>
+
 #include "game/LanguageStringTables.h"
-#include "game/LocalizedText.h"
-#include "game/LanguageMenu.h"
-#include "game/FrontEnd.h"
 #include "game/SetLanguageStringTables.h"
 
 VsSetupStringTable *g_activeVsSetupStringTable = &g_vsSetupStringTableJapanese;

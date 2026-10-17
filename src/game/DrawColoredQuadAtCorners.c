@@ -1,6 +1,10 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
+
 #include "game/DrawColoredQuadAtCorners.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
+#include "game/DrawQuad.h"
 
 /**
  * @note Address: 0x800A4CAC

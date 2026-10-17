@@ -1,11 +1,13 @@
 #include <dolphin/types.h>
-#include <dolphin/os.h>
 #include <dolphin/card.h>
 #include <string.h>
+
 #include "game/CardWorkerState.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/CardWorkerThread.h"
 #include "game/CardFileRecordScan.h"
+#include "dolphin/os/OSCache.h"
+#include "dolphin/os/OSMutex.h"
+#include "dolphin/os/OSThread.h"
 
 OSThread g_cardWorkerThread;
 CardWorkerState g_cardWorkerState;

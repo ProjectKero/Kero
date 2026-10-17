@@ -1,6 +1,6 @@
-#include <dolphin/types.h>
 #include "game/SfxVoiceControls.h"
 #include "game/SoundSystem.h"
+#include "musyx/musyx.h"
 
 /**
  * @note Address: 0x800CBA50

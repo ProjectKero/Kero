@@ -1,17 +1,15 @@
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
+#include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/CarryExtraData.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/Scene.h"
 #include "game/ActorMovement.h"
 #include "game/KeroVM.h"
 #include "game/Switch.h"
-#include <dolphin/mtx.h>
 #include "game/SwitchExtraData.h"
 #include "game/SwitchList.h"
 #include "game/PsVec.h"

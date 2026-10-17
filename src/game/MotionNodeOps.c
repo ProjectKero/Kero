@@ -1,29 +1,21 @@
 #include <dolphin/types.h>
 #include <string.h>
+#include <dolphin/mtx.h>
+
 #include "game/Actor.h"
-#include "game/ActorTreeOps.h"
 #include "game/GimmickNatives.h"
 #include "game/MotionNodeOps.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
-#include "game/TexBindingCacheAlloc.h"
 #include "game/MotionNodeState.h"
-#include "game/UpdateCallbackMotion.h"
 #include "game/Motion.h"
-#include "game/SpinMotion.h"
-#include "game/UpdateFollowMotion.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
-#include <dolphin/mtx.h>
 #include "game/CameraMatrices.h"
 #include "game/TransformPoints.h"
 #include "game/AlignedMtx44.h"
 #include "game/Scene.h"
-#include "game/DolphinRuntimeState.h"
+#include "game/ShapeRecord.h"
 
 
 typedef struct EntryWalkTimer {

@@ -1,9 +1,8 @@
 #include <dolphin/types.h>
+
 #include "game/CurveKey.h"
 #include "game/CurveChannel.h"
-#include "game/CurveTracks.h"
 #include "game/EvaluatePackedCurve.h"
-#include "game/GetVecTrackLastFrame.h"
 
 /**
  * @note Address: 0x800A4B30

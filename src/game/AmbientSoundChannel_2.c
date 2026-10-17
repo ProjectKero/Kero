@@ -1,13 +1,14 @@
-#include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/AssetTables.h"
 #include "doom/z_zone.h"
-#include "game/AmbientSoundChannelState.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/SoundSystem.h"
 #include "game/OpenAndReadDvdAudioStream.h"
 #include "game/StopAmbientTrack.h"
 #include "game/AmbientSoundChannel_2.h"
 #include "game/AmbientSoundChannel.h"
+#include "musyx/musyx.h"
 
 /* g_ambientSoundChannelState is a real 8-entry array (see
  * include/game/AmbientSoundChannelState.h) - game/AmbientSoundChannel.c's

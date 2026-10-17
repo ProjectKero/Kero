@@ -1,8 +1,10 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/MysterySpaceExtraData.h"
-#include "game/MysterySpace.h"
 #include "game/GetMysterySpaceRadius.h"
+#include "dolphin/mtx.h"
 
 /**
  * @note Address: 0x8007D2F4

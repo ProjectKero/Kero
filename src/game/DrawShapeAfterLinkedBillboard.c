@@ -1,15 +1,13 @@
 #include <dolphin/types.h>
+
 #include "game/AlignedMtx44.h"
-#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/Actor.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
 #include "game/DrawShapeAfterLinkedBillboard.h"
-#include "game/BillboardNumber.h"
 #include "game/BillboardNumberActor.h"
 
 /**

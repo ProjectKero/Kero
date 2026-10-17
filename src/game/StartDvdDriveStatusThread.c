@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
-#include <dolphin/os.h>
+
 #include "game/DvdDriveStatusThread.h"
 #include "game/main.h"
 #include "game/StartDvdDriveStatusThread.h"
-#include "game/DolphinRuntimeState.h"
+#include "dolphin/os/OSThread.h"
 
 /**
  * @note Address: 0x800AE6E0

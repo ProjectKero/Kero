@@ -1,6 +1,11 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/SetAnimChannelNodeFlag.h"
 #include "game/RenderSlotExtraData.h"
+#include "game/Actor.h"
+#include "game/ParseResourceBlobAndComputeBounds.h"
+#include "game/ShapeRecord.h"
 
 /**
  * @note Address: 0x8012C390

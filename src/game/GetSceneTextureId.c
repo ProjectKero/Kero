@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
+
 #include "game/GetSceneTextureId.h"
 #include "game/Scene.h"
+#include "game/ShapeRecord.h"
 
 
 /**

@@ -1,25 +1,24 @@
 #include <dolphin/types.h>
+#include <string.h>
+#include <dolphin/mtx.h>
+#include <float.h>
+
 #include "game/Scene.h"
 #include "game/GetSkyDomePosition.h"
-#include <string.h>
 #include "game/Actor.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/ActorTreeOps.h"
 #include "game/ShapeSkinning.h"
-#include <dolphin/mtx.h>
 #include "game/BuildAndFlushActorChildren.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/ClassifyAabbCorners.h"
 #include "game/MtxRowConcat.h"
 #include "game/RenderPipeline.h"
 #include "game/QueueCallbackNodeDraw.h"
 #include "game/BillboardNumberActor.h"
-#include "game/AnimBlendState.h"
 #include "game/Octree.h"
 #include "game/ClearDepthSortedDrawList.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/SceneViewCameras.h"
 #include "game/DrawTimedShapeNode.h"
@@ -34,8 +33,6 @@
 #include "game/ActorTrails.h"
 #include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
-#include <dolphin/gx.h>
-#include <dolphin/gx.h>
 #include "game/ResolveCourseHandle.h"
 #include "doom/z_zone.h"
 #include "game/RenderEngine.h"
@@ -43,21 +40,14 @@
 #include "game/ResourceSlotTable.h"
 #include "game/ResetShapeTable.h"
 #include "game/ParticleTasks.h"
-#include "game/RenderSlotKeyTable.h"
-#include "game/InsertRenderSlotKeyRecordFast.h"
-#include "game/InsertRenderSlotKeyRecordSlow.h"
-#include "game/LookupRenderSlotKeyRecordFast.h"
-#include "game/LookupRenderSlotKeyRecordSlow.h"
 #include "game/ResetRenderSlotLookupTable.h"
 #include "game/ReleaseAllPoolNodesInArray.h"
 #include "game/AllocActorPool.h"
 #include "game/AllocRenderSlotKeyTable.h"
 #include "game/AllocShapeTable.h"
 #include "game/AllocDepthSortedDrawList.h"
-#include "game/TaskManager.h"
 #include "game/SetPoolNodeListHead.h"
 #include "game/SetPoolNodeReleaseHook.h"
-#include "game/ActorPool.h"
 #include "game/SetActorPoolShapeTable.h"
 #include "game/ActorMarkerQueue.h"
 #include "game/AllocActorMarkerQueue.h"
@@ -65,12 +55,15 @@
 #include "game/QueueActorMarkerNode.h"
 #include "game/ResetActorMarkerQueue.h"
 #include "game/CopySceneViewCamera.h"
-#include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
-#include "game/InitDrawItemRecord.h"
 #include "game/TexBindingCacheAlloc.h"
 #include "game/MathConstants.h"
-#include <float.h>
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXTexture.h"
+#include "game/AlignedMtx44.h"
+#include "game/OctreeNode.h"
+#include "game/SceneLight.h"
+#include "game/TexObjCache.h"
+#include "musyx/musyx.h"
 
 /* Queues a type-5 node on the manager's deferred list. */
 static inline void DeferNode(Scene *mgr, Actor *node) {

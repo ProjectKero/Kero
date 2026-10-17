@@ -1,11 +1,14 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/ProjectActorDecal.h"
 #include "game/IndexedElementArray.h"
 #include "game/OctreeCollision.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/OctreeNode.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
+#include "game/PlaneOutcode.h"
+#include "game/ShapeRecord.h"
 
 #if defined(__MWERKS__)
 #define ASM asm

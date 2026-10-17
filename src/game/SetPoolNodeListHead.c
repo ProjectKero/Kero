@@ -1,7 +1,6 @@
-#include <dolphin/types.h>
 #include "game/PoolNodeList.h"
-#include "game/ReleasePoolNode.h"
 #include "game/SetPoolNodeListHead.h"
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x8012A4AC

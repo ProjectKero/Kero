@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
+
 #include "game/DrawMultilineText.h"
 #include "game/TextLayout.h"
 #include "game/Font.h"
-#include "game/RenderPipeline.h"
 
 /**
  * @note Address: 0x800A5F68

@@ -1,11 +1,12 @@
 #include <dolphin/types.h>
+
 #include "game/ActorCode.h"
 #include "game/InitMountaintop.h"
 #include "game/Actor.h"
 #include "game/MountaintopExtraData.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/ActorTreeOps.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "dolphin/mtx.h"
 
 /**
  * @note Address: 0x80074248

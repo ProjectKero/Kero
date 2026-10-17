@@ -1,7 +1,6 @@
 #ifndef GAME_BUILDSIDEBASISFROMDIRECTION_H
 #define GAME_BUILDSIDEBASISFROMDIRECTION_H
 
-#include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
 /* Three unit vectors that form a basis around a direction. */

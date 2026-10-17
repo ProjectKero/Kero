@@ -1,7 +1,8 @@
 #include <dolphin/types.h>
+
 #include "game/HelpPopupCallback.h"
 #include "game/DrawHelpPopup.h"
-#include "game/LocalizedText.h"
+#include "game/PadTriggerPopup.h"
 
 /**
  * @note Address: 0x800BF0A8

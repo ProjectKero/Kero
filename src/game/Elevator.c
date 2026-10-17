@@ -1,25 +1,21 @@
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/ElevatorExtraData.h"
-#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/BindElevatorFace.h"
-#include <dolphin/mtx.h>
 #include "game/Vec3Math.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/Elevator.h"
 #include "game/PsVec.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/Scene.h"
 #include "game/ActorMovement.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/KeroVM.h"
 #include "game/UnitAxes.h"
 #include "game/ActorInitValueSecondHopTargets.h"
-#include "game/ActorStateContext.h"
 #include "game/CameraMatrices.h"
 #include "game/SfxEmitters.h"
 #include "game/InvokeMarkerCallbackE.h"
@@ -28,10 +24,11 @@
 #include "game/RotatePoint.h"
 #include "game/TransformPoints.h"
 #include "game/ActorCode.h"
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/ShapeRecord.h"
+#include "game/MotionSweep.h"
+#include "musyx/musyx.h"
 
 /* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
 static inline s32 IsInAirbornePose(Actor *actor) {

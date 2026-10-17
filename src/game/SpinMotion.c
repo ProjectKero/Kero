@@ -1,12 +1,10 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/CameraMatrices.h"
 #include "game/MotionNodeState.h"
-#include "game/UpdateCallbackMotion.h"
-#include "game/Motion.h"
-#include "game/MotionNodeOps.h"
 #include "game/SpinMotion.h"
-#include "game/UpdateFollowMotion.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
 #include "game/Actor.h"

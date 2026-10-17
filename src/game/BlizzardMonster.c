@@ -1,33 +1,27 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/ActorCode.h"
-#include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
 #include "game/Actor.h"
 #include "game/ParticleTask.h"
-#include "game/ParticleTasks.h"
 #include "game/MathConstants.h"
-
-#include "game/FrogTeleporter.h"
 #include "game/BlizzardMonsterExtraData.h"
 #include "game/StickWiggle.h"
 #include "game/FastSqrt.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/MTRandom.h"
-#include "game/RandomAndFloatSplitUtils.h"
-#include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/Scene.h"
 #include "game/TrigPoly.h"
 #include "game/SfxEmitters.h"
 #include "game/ActorMovement.h"
-#include "game/SceneCamera.h"
 #include "game/KeroVM.h"
 #include "game/MotionNodeState.h"
 #include "game/ActorTreeOps.h"
 #include "game/ActorAlloc.h"
 #include "game/DolphinRuntimeState.h"
+#include "dolphin/mtx.h"
 
 /* One frame at 30 fps: motion hold times are whole frames times this. */
 #define SECONDS_PER_FRAME (1.0f / 30.0f)

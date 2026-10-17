@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
+
 #include "game/NextTableSearchHit.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 
 /**
  * @note Address: 0x800988C4

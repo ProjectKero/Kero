@@ -1,14 +1,14 @@
-#include "game/BitArray.h"
 #include <dolphin/types.h>
+#include <string.h>
+
+#include "game/BitArray.h"
 #include "game/KeroVM.h"
 #include "game/WidgetRecords.h"
 #include "game/WidgetRecord.h"
 #include "doom/z_zone.h"
 #include "game/PadTriggerPopup.h"
-#include "game/ChampionLevel.h"
-#include <string.h>
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
+#include "game/KeroCodes.h"
 
 KeroOp g_keroOps[56] = {
     (KeroOp) OpNop,                                     /* 0 */

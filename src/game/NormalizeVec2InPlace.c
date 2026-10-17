@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+
 #include "game/NormalizeVec2InPlace.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
+#include "game/MathConstants.h"
 
 /* Below this length a vector is too small to normalize. */
 const f32 kNormalizeVec2Epsilon = 1e-7f;

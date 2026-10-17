@@ -1,6 +1,10 @@
 /* Black holes: a linked pair of gadgets that swallow the frog at one end
  * and release it at the other, with the hooks the course scripts call. */
 #include <dolphin/types.h>
+#include <stddef.h>
+#include <string.h>
+#include <dolphin/mtx.h>
+
 #include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/ActorAlloc.h"
@@ -8,12 +12,8 @@
 #include "game/BlackHole.h"
 #include "game/BlackHoleExtraData.h"
 #include "game/MotionNodeState.h"
-#include <stddef.h>
-#include <string.h>
 #include "game/PairedTimedEventLogs.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/Scene.h"
 #include "game/ShapeSkinning.h"
 #include "game/Vec3Math.h"
@@ -21,18 +21,15 @@
 #include "game/SfxEmitters.h"
 #include "game/KeroVM.h"
 #include "game/PsVec.h"
-#include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
 #include "game/PlainMtx44.h"
 #include "game/CameraMatrices.h"
-#include "game/ActorStateContext.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/TransformPoints.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
+#include "game/MotionSweep.h"
+#include "game/RenderSlotExtraData.h"
 
 PairedTimedEventLogs g_pairedTimedEventLogs;
 

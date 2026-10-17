@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
+#include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/ParticleTasks.h"
 #include "game/PsVec.h"
 #include "game/TrailPool.h"
@@ -9,32 +10,29 @@
 #include "game/WavePool.h"
 #include "game/RibbonPool.h"
 #include "game/NoisePool.h"
-#include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/AlignedVec4.h"
 #include "game/FloatSplitUtil.h"
 #include "game/HsvConversion.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/TrigPoly.h"
-#include <dolphin/gx.h>
 #include "game/AlignedMtx44.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/CameraMatrices.h"
 #include "game/RenderPipeline.h"
 #include "game/MathConstants.h"
-#include "game/Font.h"
-#include "game/TevSlotOption.h"
 #include "game/MtxRowConcat.h"
-#include "game/ParticleTexCoords.h"
 #include "game/ParticleBlades.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/Scene.h"
 #include "game/fabsf.h"
 #include "perlin/noise.h"
 #include "game/TransformPoints.h"
 #include "game/Vec3Math.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXStruct.h"
+#include "dolphin/gx/GXVert.h"
 
 /**
  * @note Address: 0x8003E1BC

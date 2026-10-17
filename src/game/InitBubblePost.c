@@ -1,9 +1,11 @@
-#include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/BubblePostExtraData.h"
 #include "game/ActorCode.h"
 #include "game/InitBubblePost.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/BubblePost.h"
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x800869F8

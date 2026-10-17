@@ -19,9 +19,6 @@ s32 MTRandomSmall(void);
  * `rand()`/`srand()` (checked against the reference decomps' actual
  * MSL_C/MSL_Common/rand.c, a trivial LCG). See MTRandom for the
  * full implementation and citation. */
-/* Real 32-bit output (was fn_80141454, ~97 call sites project-wide). */
-u32 MTRandom(void);
-
 /* Real explicit seed-setter - called exactly once, from
  * MainLoop, with a hardcoded literal seed. Not time-randomized by
  * itself; see SeedNewGameRandomOrder (NewGameSetup) for the

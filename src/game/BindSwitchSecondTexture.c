@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
+
 #include "game/Actor.h"
 #include "game/BindSwitchSecondTexture.h"
-#include "game/SwitchList.h"
-#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/Switch.h"
 

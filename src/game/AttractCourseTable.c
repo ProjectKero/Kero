@@ -1,4 +1,3 @@
-#include <dolphin/types.h>
 #include "game/AttractMode.h"
 
 /* The courses attract mode demonstrates, picked through g_attractCourseOrder. */

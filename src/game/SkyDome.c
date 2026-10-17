@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
-#include <dolphin/os.h>
 #include <stddef.h>
 #include <string.h>
+#include <float.h>
+
 #include "game/SkyDome.h"
 #include "game/AlignedMtx44.h"
 #include "game/CameraMatrices.h"
@@ -10,15 +10,17 @@
 #include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
-#include "game/TexBindingCacheAlloc.h"
 #include "doom/z_zone.h"
-#include "game/Font.h"
 #include "game/Mtx44Identity.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/TrigPoly.h"
 #include "game/MathConstants.h"
-#include <float.h>
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
+#include "dolphin/mtx.h"
+#include "dolphin/os/OSCache.h"
+#include "game/Scene.h"
 
 /* Stores `value` into `*out` as an s16 with 10 fraction bits, through the
  * GQR6 format GenerateDomeConeMesh programs (OSFastCast.h's technique).

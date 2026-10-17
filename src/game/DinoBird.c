@@ -1,6 +1,6 @@
-#include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
+#include <dolphin/mtx.h>
+#include <stdlib.h>
+
 #include "game/Actor.h"
 #include "game/CameraPathExtra.h"
 #include "game/CatmullRomSpline.h"
@@ -11,15 +11,11 @@
 #include "game/UnitAxes.h"
 #include "game/DinoBird.h"
 #include "game/Vec3Math.h"
-#include <dolphin/mtx.h>
-#include <stdlib.h>
 #include "game/ShapeSkinning.h"
 #include "game/BillboardNumberActor.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/ActorStateContext.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/InvokeMarkerCallbackE.h"
 #include "game/RandomAndFloatSplitUtils.h"
@@ -32,11 +28,11 @@
 #include "game/fabsf.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/RenderSlotExtraData.h"
-#include "game/MTRandom.h"
-
 #include "game/ActorCode.h"
 #include "game/ActorTreeOps.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/BuildSideBasisFromDirection.h"
+#include "musyx/musyx.h"
 
 u16 g_actorCode0DAttachPoints[3] = {0, 1, 2};
 

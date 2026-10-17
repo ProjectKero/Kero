@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
+
 #include "game/CatmullRomSpline.h"
-#include "game/FloatSplitUtil.h"
-#include "game/HsvConversion.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/PsVec.h"
+#include "dolphin/mtx.h"
 
 /**
  * @note Address: 0x80143570

@@ -1,19 +1,18 @@
 #include <dolphin/types.h>
-#include "game/RebaseDrawItemTextures.h"
 #include <dolphin/mtx.h>
 #include <string.h>
+#include <float.h>
+
+#include "game/RebaseDrawItemTextures.h"
 #include "doom/z_zone.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/RebaseShapeTextureIds.h"
 #include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
-#include "game/InitDrawItemRecord.h"
-#include "game/RenderPipeline.h"
-#include "game/TexBindingCacheAlloc.h"
 #include "game/TexObjCache.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
-#include <float.h>
+#include "game/AttachPoint.h"
+#include "game/ShapeRecord.h"
 
 
 /**

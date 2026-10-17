@@ -1,13 +1,12 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/MotionNodeState.h"
-#include "game/UpdateCallbackMotion.h"
-#include "game/Motion.h"
-#include "game/MotionNodeOps.h"
-#include "game/SpinMotion.h"
 #include "game/UpdateFollowMotion.h"
 #include "game/PsVec.h"
 #include "game/ReleasePoolNodeTree.h"
 #include "game/Scene.h"
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x800876C4

@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
+#include <dolphin/pad.h>
+#include <string.h>
+
 #include "game/PicwickState.h"
 #include "game/PicwickScreen.h"
-#include <dolphin/pad.h>
 #include "game/GameSystem.h"
 #include "game/PollPads.h"
 #include "game/SaveSlotState.h"
@@ -14,12 +14,10 @@
 #include "game/PicwickScreenData.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/PlayUISound.h"
 #include "game/SetBgmVolume.h"
 #include "game/SetSeVolume.h"
 #include "game/Scene.h"
-#include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawTiledScrollBackground.h"
 #include "game/DrawQuad.h"
@@ -29,23 +27,21 @@
 #include "game/DrawColoredQuadAtCorners.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
-#include "game/LocalizedText.h"
 #include "game/AssetTables.h"
-#include "game/InitPadRumbleChannelTable.h"
 #include "game/SetRumbleEnabled.h"
 #include "game/DvdReadMode.h"
-#include <string.h>
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/game.h"
 #include "game/main.h"
 #include "game/SceneCamera.h"
 #include "game/SceneViewCameras.h"
-#include "game/ChampionLevel.h"
 #include "game/Color4f.h"
 #include "game/VsArenaIcon.h"
 #include "game/SoundMode.h"
 #include "game/TextLayout.h"
+#include "game/Actor.h"
+#include "game/ShapeRecord.h"
+#include "musyx/musyx.h"
 
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 /* Set by ShopMenuGrid when leaving the Shop into Picwick via PAD_BUTTON_X;

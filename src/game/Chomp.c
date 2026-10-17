@@ -1,14 +1,14 @@
 #include <dolphin/types.h>
 #include <string.h>
+#include <dolphin/mtx.h>
+
 #include "game/MotionNodeState.h"
 #include "game/AttachActorEffect.h"
 #include "game/ActorTreeOps.h"
-#include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ChompExtraData.h"
 #include "game/KeroVM.h"
 #include "game/ActorExtraDataGroup.h"
-#include "game/ActorStateContext.h"
 #include "game/PlainMtx44.h"
 #include "game/ActorAlloc.h"
 #include "game/CameraMatrices.h"
@@ -17,23 +17,17 @@
 #include "game/ActorMovement.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
-#include "game/MTRandom.h"
-#include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
-#include "game/StepTracker.h"
 #include "game/Chomp.h"
-#include "game/TimedEventPhaseLogs.h"
 #include "game/UnitAxes.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/TimedEventPhaseLog.h"
+#include "game/MotionSweep.h"
+#include "game/RenderSlotExtraData.h"
 
 /* The launcher gadget's grab radius, scaled by its actor at init. */
 f32 g_chompGrabRadius = 2.0f;

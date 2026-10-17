@@ -1,13 +1,12 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+
 #include "game/AlignedMtx44.h"
 #include "game/AlignedQuaternion.h"
 #include "game/FastSqrt.h"
 #include "game/QuatMath.h"
-#include "game/NormalizeQuat.h"
-#include "game/SharedConstants.h"
 #include "game/Mtx44Identity.h"
-#include "game/BlizzardMonster.h"
+#include "game/MathConstants.h"
 
 /**
  * @note Address: 0x80143168

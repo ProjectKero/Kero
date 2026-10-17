@@ -1,10 +1,11 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/GetVecTrackLastFrame.h"
 #include "game/CurveKey.h"
-#include "game/CurveChannel.h"
 #include "game/CurveTracks.h"
-#include "game/EvaluatePackedCurve.h"
 #include "doom/z_zone.h"
+#include "game/QuatSplineKey.h"
 
 /**
  * @note Address: 0x80137FA0

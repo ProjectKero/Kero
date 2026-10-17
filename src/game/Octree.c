@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include <string.h>
 #include <float.h>
+#include <stddef.h>
+
 #include "game/Octree.h"
 #include "game/ClassifyAabbCorners.h"
 #include "game/CollectLeafNodesRecursive.h"
@@ -10,16 +10,18 @@
 #include "game/DecalDraws.h"
 #include "game/DrawOctreeNodeSlot.h"
 #include "game/IndexedElementArray.h"
-#include "game/Font.h"
-#include "game/PlaneOutcode.h"
 #include "game/SceneCamera.h"
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/Vec3Math.h"
 #include "doom/z_zone.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/mtx.h"
+#include "game/Actor.h"
+#include "game/DrawItemList.h"
+#include "game/OctreeNode.h"
 
 /* Classifies the 8 box corners against the view's 6 planes: 1 if all are
  * inside, -1 if all are outside one plane, else 0. */

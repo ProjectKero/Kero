@@ -1,17 +1,16 @@
 #include <dolphin/types.h>
+
 #include "game/ActorCode.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/Actor.h"
 #include "game/MeshBurstExtraData.h"
-#include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/MeshParticleBurst.h"
 #include "game/ActorTreeOps.h"
-#include "game/MTRandom.h"
-#include "game/RandomAndFloatSplitUtils.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Scene.h"
+#include "dolphin/mtx.h"
+#include "game/ShapeRecord.h"
+#include "game/MTRandom.h"
 
 /* `speed` moved toward 0 by `amount`, keeping its sign, and stopping at 0. */
 static inline f32 ApproachZero(f32 speed, f32 amount) {

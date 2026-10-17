@@ -1,24 +1,19 @@
-#include <dolphin/types.h>
+#include <stddef.h>
+
 #include "doom/z_zone.h"
 #include "game/Actor.h"
 #include "game/AllocActorSlot.h"
 #include "game/AnimSkeleton.h"
-#include "game/PersistentGameState.h"
 #include "game/AssetTables.h"
 #include "game/GetStreamBufferLimit.h"
 #include "game/InflateBuffer.h"
 #include "game/ActorTreeOps.h"
 #include "game/LevelTransitionParams.h"
-#include "game/LocalizedText.h"
 #include "game/LoadResultsDemoArchive.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/RenderSlotExtraData.h"
-#include "game/RenderSlotKeyTable.h"
 #include "game/InsertRenderSlotKeyRecordFast.h"
 #include "game/InsertRenderSlotKeyRecordSlow.h"
-#include "game/LookupRenderSlotKeyRecordFast.h"
-#include "game/LookupRenderSlotKeyRecordSlow.h"
-#include "game/ResetRenderSlotLookupTable.h"
 #include "game/ResultsScreenContext.h"
 #include "game/Results.h"
 #include "game/Scene.h"
@@ -26,7 +21,7 @@
 #include "game/StreamBuffer.h"
 #include "game/CloseStreamBufferSlot.h"
 #include "game/OpenDvdAudioStream.h"
-#include "game/SeekStreamBufferSlot.h"
+#include "musyx/musyx.h"
 
 
 /* Eight raw words copied as one unit, as RawWords3 is. */

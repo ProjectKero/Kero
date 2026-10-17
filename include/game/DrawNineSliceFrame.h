@@ -2,7 +2,6 @@
 #define GAME_DRAWNINESLICEFRAME_H
 
 #include <dolphin/types.h>
-#include "game/DrawQuad.h"
 
 /* A screen-space rectangle in pixels. */
 typedef struct ScreenRect {

@@ -1,7 +1,7 @@
-#include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/PoolNodeList.h"
-#include "game/ReleasePoolNode.h"
 
 Actor **g_actorPool;
 

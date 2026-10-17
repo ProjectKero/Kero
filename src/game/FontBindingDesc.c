@@ -1,11 +1,6 @@
 /* The font atlas binding descriptor (LayoutCatalogDisplay,
  * GetFontTextureBinding). */
-#include <dolphin/types.h>
 #include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
-#include "game/InitDrawItemRecord.h"
-#include "game/RenderPipeline.h"
-#include "game/TexBindingCacheAlloc.h"
 
 DrawItemListDesc g_fontBindingDesc = {
     {0xFFFFFFFF},

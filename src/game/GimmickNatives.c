@@ -1,20 +1,19 @@
 /* Script natives for the course gimmicks: setup and tuning hooks the
  * course scripts call for each gimmick and creature. */
-#include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include <string.h>
+
 #include "game/KeroVM.h"
 #include "game/MotionNodeOps.h"
 #include "game/Fly.h"
-
 #include "game/PickedActors.h"
 #include "game/GimmickNatives.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/ActorTreeOps.h"
 #include "game/ActorCode.h"
 #include "game/FrontEnd.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
-#include <dolphin/mtx.h>
 #include "game/TinyTee.h"
 #include "game/ParticleTasks.h"
 #include "game/ParticleTemplate.h"
@@ -25,7 +24,6 @@
 #include "game/MtxRowConcat.h"
 #include "game/ActorAlloc.h"
 #include "game/ActorWalker.h"
-
 #include "game/GetSnakeTarget.h"
 #include "game/SquareTarget.h"
 #include "game/QuadParticleEmitters.h"
@@ -42,10 +40,7 @@
 #include "game/Scene.h"
 #include "game/SceneViewCameras.h"
 #include "game/AlignedMtx44.h"
-#include "game/SharedConstants.h"
 #include "game/BlizzardMonster.h"
-
-
 #include "game/ProjectActorDecal.h"
 #include "game/InitBubblePost.h"
 #include "game/MeteorCrater.h"
@@ -79,18 +74,15 @@
 #include "game/ParticleTask.h"
 #include "game/BonusBubbleExtraData.h"
 #include "game/ActorSlots.h"
-#include <string.h>
 #include "game/InitLilyPad.h"
 #include "game/DinoBird.h"
 #include "game/FrogLauncher.h"
 #include "game/SetFrogLauncherAimPoint.h"
-#include "game/SpinSwitchConfig.h"
 #include "game/SpinSwitch.h"
 #include "game/InitSpiderweb.h"
 #include "game/RingBufferEntryHelpers.h"
 #include "game/InitMountaintop.h"
 #include "game/TrigPoly.h"
-#include "game/MotionTrailBuffer.h"
 #include "game/MathConstants.h"
 #include "game/Slimy.h"
 #include "game/CountActorChainLength.h"
@@ -103,21 +95,16 @@
 #include "game/SfxEmitters.h"
 #include "game/PlayUISound.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
-
 #include "game/InvokeMarkerCallbackD.h"
 #include "game/PlaySfxAtVolume.h"
-
 #include "game/SfxVoiceControls.h"
 #include "game/ActorInitValueSecondHopTargets.h"
-
-
 #include "game/Snake.h"
 #include "game/FrogTeleporter.h"
 #include "game/ReleasePoolNodeTree.h"
 #include "game/ShapeEffect.h"
 #include "game/NumberPopup.h"
 #include "game/SpinMotion.h"
-#include "game/PicwickState.h"
 #include "game/PicwickScreen.h"
 #include "game/StickWiggle.h"
 #include "game/SetTimingCountdownStep.h"
@@ -134,6 +121,15 @@
 #include "game/AttractMode.h"
 #include "game/StrokePlay.h"
 #include "game/InitDirtClod.h"
+#include "game/Actor.h"
+#include "game/BlizzardMonsterExtraData.h"
+#include "game/ExplosionExtraData.h"
+#include "game/LevelTransitionParams.h"
+#include "game/PsVec.h"
+#include "game/SceneLight.h"
+#include "game/ShapeRecord.h"
+#include "game/SlimyExtraData.h"
+#include "musyx/musyx.h"
 
 
 /* Padding after the switch table; kept here so the next split starts 8-byte aligned. */

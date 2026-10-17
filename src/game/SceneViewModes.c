@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
+#include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
 #include "game/CameraMatrices.h"
@@ -12,7 +13,6 @@
 #include "game/SceneViewModes.h"
 #include "game/Vec3Math.h"
 #include "game/fabsf.h"
-#include <dolphin/mtx.h>
 #include "game/TrigPoly.h"
 #include "game/Scene.h"
 #include "game/SceneViewCameras.h"

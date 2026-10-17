@@ -1,19 +1,22 @@
 #include <dolphin/types.h>
-#include "game/GameStates.h"
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
-#include <dolphin/vi.h>
+#include <stddef.h>
+
+#include "game/GameStates.h"
 #include "game/game.h"
 #include "game/main.h"
 #include "game/GameInit.h"
 #include "game/GameSystem.h"
-#include "game/GameSettings.h"
 #include "game/FrontEnd.h"
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/DvdDriveStatusThread.h"
-#include "game/DolphinRuntimeState.h"
+#include "dolphin/os/OSReset.h"
+#include "dolphin/os/OSResetSW.h"
+#include "dolphin/os/OSThread.h"
+#include "dolphin/vi/vifuncs.h"
 
 DvdDriveStatusThreadState g_dvdDriveStatusThreadState;
 

@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/RenderSlotExtraData.h"
 #include "game/FrozoExtraData.h"
 #include "game/MotionSweep.h"
@@ -6,18 +8,16 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/KeroVM.h"
 #include "game/BillboardNumberActor.h"
 #include "game/Vec3Math.h"
 #include "game/ProjectileSweep.h"
 #include "game/ActorMovement.h"
 #include "game/ShapeSkinning.h"
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/PlayUISound.h"
 #include "game/MathConstants.h"
+#include "game/PsVec.h"
 
 /* The candidate states, picked by MTRandomSmall() % 3. */
 u8 g_actorCode26Picks[8] = {1, 2, 3};

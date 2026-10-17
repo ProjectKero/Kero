@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/mtx.h>
+
 #include "game/MtxRowConcat.h"
 
 #if defined(__MWERKS__)

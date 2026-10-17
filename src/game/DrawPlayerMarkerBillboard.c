@@ -1,22 +1,20 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/DrawPlayerMarkerBillboard.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/Actor.h"
 #include "game/TransposeMtx44InPlace.h"
 #include "game/RenderPipeline.h"
-#include "game/game.h"
-#include "game/main.h"
 #include "game/TevSlotOption.h"
 #include "game/RenderPipelineState.h"
-#include "game/Font.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/AlignedMtx44.h"
 #include "game/ParticleTasks.h"
 #include "game/ParticleEffectPresets.h"
 #include "game/ParticleTask.h"
+#include "dolphin/gx/GXEnum.h"
 
 /* Same 0x18 record shape as FloatUvRect: 4 f32 screen-space corners +
  * 8 trailing bytes that DrawFloatUvRectQuad reads as s16 UV halfwords

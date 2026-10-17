@@ -1,25 +1,15 @@
 #include <dolphin/types.h>
-#include <dolphin/mtx.h>
-#include <dolphin/os.h>
 #include <dolphin/os/OSFastCast.h>
 #include <stdio.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
+
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
 #include "game/CameraMatrices.h"
 #include "game/ChampionLevel.h"
-#include "game/GameSystem.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/DvdReadMode.h"
-#include "game/CatalogDisplay.h"
-#include "game/LayoutCatalogDisplay.h"
 #include "game/ReleaseObjectPoolNodes.h"
 #include "game/LevelTransitionParams.h"
-#include "game/LocalizedText.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/ChampionDraw.h"
 #include "game/Scene.h"
@@ -30,6 +20,7 @@
 #include "game/ActorTreeOps.h"
 #include "game/StopAmbientTrack.h"
 #include "game/ActorSlots.h"
+#include "musyx/musyx.h"
 
 /**
  * @note Address: 0x800A0CBC

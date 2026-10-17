@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+
 #include "game/SetCornerShotCorner.h"
 #include "game/CornerShot.h"
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 
 /**

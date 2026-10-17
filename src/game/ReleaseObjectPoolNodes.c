@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/Scene.h"
 #include "game/CatalogDisplay.h"
 #include "game/LayoutCatalogDisplay.h"

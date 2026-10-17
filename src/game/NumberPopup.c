@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
 #include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/AlignedMtx44.h"
 #include "game/AlignedVec4.h"
 #include "game/ActorTreeOps.h"
@@ -10,23 +11,21 @@
 #include "game/DrawQuad.h"
 #include "game/FadeSequenceExtraData.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
-#include "game/Font.h"
 #include "game/Mtx44Identity.h"
 #include "game/NumberPopup.h"
 #include "game/PsVec.h"
-#include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/RenderPipelineState.h"
 #include "game/ScaleMtx44Rows3.h"
 #include "game/Scene.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/TevSlotOption.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/TransformPoints.h"
 #include "game/TransposeMtx44InPlace.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
+#include "game/TextureCacheEntry.h"
 
 /* A digit glyph's width and half height, in world units. */
 f32 g_numberPopupGlyphWidth[2] = {0.44f, 0.5f};

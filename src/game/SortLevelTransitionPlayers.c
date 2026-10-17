@@ -1,13 +1,11 @@
-#include <dolphin/types.h>
 #include <stdlib.h>
-#include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
+
 #include "game/CompareLevelTransitionParamRecords.h"
-#include "game/PlanetSelectState.h"
-#include "game/PlanetSelect.h"
 #include "game/SaveSlotState.h"
 #include "game/SortLevelTransitionPlayers.h"
+#include "game/LevelTransitionParams.h"
+#include "game/LocalizedText.h"
+#include "game/WorldHubCourse.h"
 
 
 /**

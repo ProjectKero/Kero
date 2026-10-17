@@ -1,5 +1,5 @@
-#include <dolphin/types.h>
 #include "game/DrawEmptyParticleItem.h"
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x800AB218

@@ -1,6 +1,5 @@
 /* The French frog roster: each frog's name and bio. */
 
-#include <dolphin/types.h>
 #include "game/LanguageStringTables.h"
 
 FrogRosterEntry g_frogRosterTableFrench[15] = {

@@ -1,26 +1,20 @@
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include <dolphin/mtx.h>
+#include <string.h>
+
 #include "game/Actor.h"
 #include "game/ExplosionExtraData.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/RenderPipeline.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
 #include "game/ScaleMtx44Rows3.h"
 #include "game/TransposeMtx44InPlace.h"
 #include "game/MeteorCrater.h"
-#include <string.h>
 #include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
-#include "game/TexBindingCacheAlloc.h"
 #include "game/RenderSlotExtraData.h"
-#include "game/FloatSplitUtil.h"
-#include "game/HsvConversion.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/Mtx44Identity.h"
 #include "game/PsVec.h"
@@ -28,7 +22,6 @@
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AlignedMtx44.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/TransformPoints.h"
 #include "game/MeteorCraterExtraData.h"
@@ -38,12 +31,12 @@
 #include "game/Vec3Math.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/ActorMovement.h"
 #include "game/RotatePoint.h"
 #include "game/KeroVM.h"
 #include "game/UnitAxes.h"
+#include "dolphin/gx/GXStruct.h"
 
 DrawItemList g_scratchDrawItemList;
 

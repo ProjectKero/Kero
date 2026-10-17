@@ -1,7 +1,8 @@
-#include <dolphin/types.h>
 #include <string.h>
+
 #include "doom/z_zone.h"
 #include "game/AllocDepthSortedDrawList.h"
+#include "game/DepthSortedDrawList.h"
 
 /**
  * @note Address: 0x8012E504

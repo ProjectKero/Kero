@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
+#include <string.h>
+
 #include "game/main.h"
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
-#include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/DrawQuad.h"
@@ -12,19 +12,17 @@
 #include "game/Scene.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/Ending.h"
-#include "game/ChampionIntro.h"
 #include "game/EndingState.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
-#include <string.h>
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/SceneViewCameras.h"
-#include "game/game.h"
 #include "game/SceneCamera.h"
 #include "game/Color4f.h"
+#include "game/Actor.h"
+#include "game/ShapeRecord.h"
+#include "musyx/musyx.h"
 
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 u8 g_endingVariant;

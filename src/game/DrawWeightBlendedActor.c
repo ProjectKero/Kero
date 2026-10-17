@@ -1,13 +1,14 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/DrawWeightBlendedActor.h"
-#include <dolphin/gx.h>
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/ShapeRecord.h"
 #include "game/WeightBlendedDrawData.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "game/Actor.h"
 
 
 /* Writes one u16 vertex attribute index to the GX FIFO twice, then a

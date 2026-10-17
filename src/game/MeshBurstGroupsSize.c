@@ -1,8 +1,10 @@
 #include <dolphin/types.h>
+
 #include "game/Scene.h"
 #include "game/MeshBurstGroupsSize.h"
 #include "game/MeshBurstExtraData.h"
 #include "game/Actor.h"
+#include "game/ShapeRecord.h"
 
 
 /**

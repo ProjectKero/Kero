@@ -1,11 +1,11 @@
-#include <dolphin/types.h>
 #include <string.h>
-#include "game/AmbientSoundChannelState.h"
+
 #include "doom/z_zone.h"
 #include "game/SoundSystem.h"
 #include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/GetSoundMode.h"
+#include "musyx/musyx.h"
 
 /**
  * @note Address: 0x800CD024

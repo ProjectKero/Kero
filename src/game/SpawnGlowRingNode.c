@@ -1,9 +1,11 @@
-#include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/SpawnGlowRingNode.h"
 #include "game/ActorTreeOps.h"
 #include "game/ParticleTasks.h"
 #include "game/ParticleTask.h"
 #include "game/GlowRings.h"
+#include "game/Actor.h"
 
 
 /**

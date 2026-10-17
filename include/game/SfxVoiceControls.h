@@ -1,7 +1,6 @@
 #ifndef _GAME_SFXVOICECONTROLS
 #define _GAME_SFXVOICECONTROLS
 
-#include <dolphin/types.h>
 #include <musyx/musyx.h>
 
 /* The signature is 2-arg, not 0 ("ZeroArg" in the name is a stale

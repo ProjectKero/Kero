@@ -1,14 +1,9 @@
 #include <dolphin/types.h>
 #include <dolphin/pad.h>
 #include <string.h>
+
 #include "game/GameSystem.h"
-#include "game/game.h"
-#include "game/GameStates.h"
-#include "game/main.h"
 #include "game/StreamBuffer.h"
-#include "game/CloseStreamBufferSlot.h"
-#include "game/OpenDvdAudioStream.h"
-#include "game/SeekStreamBufferSlot.h"
 
 
 typedef struct { u32 a, b; } RawButtonPair;

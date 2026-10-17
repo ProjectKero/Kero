@@ -1,6 +1,8 @@
-#include "game/PicwickState.h"
-#include "game/PicwickScreen.h"
 #include <dolphin/types.h>
+#include <dolphin/pad.h>
+#include <string.h>
+
+#include "game/PicwickScreen.h"
 #include "game/main.h"
 #include "game/Scene.h"
 #include "game/ShopMenuGrid.h"
@@ -8,7 +10,6 @@
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/DrawTiledScrollBackground.h"
 #include "game/DrawQuad.h"
 #include "game/TrigPoly.h"
@@ -17,11 +18,9 @@
 #include "game/FadeState.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
-#include "game/LocalizedText.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/Actor.h"
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
 #include "game/PollPads.h"
 #include "game/AmbientSoundChannel.h"
@@ -30,7 +29,6 @@
 #include "game/Mtx44Mtx33Convert.h"
 #include "game/CameraMatrices.h"
 #include "game/KeroNatives.h"
-#include <dolphin/pad.h>
 #include "game/PlayUISound.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
@@ -40,21 +38,21 @@
 #include "game/AssetTables.h"
 #include "game/GetFontTextureBinding.h"
 #include "game/DvdReadMode.h"
-#include <string.h>
 #include "game/PsVec.h"
 #include "game/VsArenaIcon.h"
 #include "doom/z_zone.h"
-#include "game/CatalogDisplay.h"
-#include "game/LayoutCatalogDisplay.h"
 #include "game/ReleaseObjectPoolNodes.h"
 #include "game/ShopState.h"
 #include "game/InitDrawItemRecord.h"
-#include "game/game.h"
 #include "game/SceneCamera.h"
 #include "game/SceneViewCameras.h"
-#include "game/ChampionLevel.h"
 #include "game/Color4f.h"
 #include "game/MathConstants.h"
+#include "dolphin/mtx.h"
+#include "game/DrawItemList.h"
+#include "game/RenderSlotExtraData.h"
+#include "game/ShapeRecord.h"
+#include "musyx/musyx.h"
 
 ShopState *g_shopState;
 

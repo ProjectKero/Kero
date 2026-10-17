@@ -1,6 +1,6 @@
-#include <dolphin/types.h>
 #include "game/SoundSystem.h"
 #include "game/FadeMusicStreamVolume.h"
+#include "musyx/musyx.h"
 
 
 /**

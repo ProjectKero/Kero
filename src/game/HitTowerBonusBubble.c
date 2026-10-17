@@ -1,7 +1,9 @@
 #include <dolphin/types.h>
+
 #include "game/Actor.h"
 #include "game/BillboardNumberActor.h"
 #include "game/HitTowerBonusBubble.h"
+#include "dolphin/mtx.h"
 
 
 /**

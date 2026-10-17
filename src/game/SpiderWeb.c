@@ -1,13 +1,11 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/RenderSlotExtraData.h"
 #include "game/MotionSweep.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/SpiderWeb.h"
 #include "game/Actor.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/Scene.h"
 #include "game/ActorMovement.h"
 #include "game/KeroVM.h"
@@ -19,6 +17,7 @@
 #include "game/FastSqrt.h"
 #include "game/Vec3Math.h"
 #include "game/ProjectileSweep.h"
+#include "dolphin/mtx.h"
 
 /**
  * @note Address: 0x80053310

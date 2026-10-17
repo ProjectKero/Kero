@@ -1,28 +1,30 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/Scene.h"
-#include <dolphin/gx.h>
 #include "game/Vec3Math.h"
 #include "game/RenderPipeline.h"
 #include "game/Mtx44Identity.h"
 #include "game/OctreeCollision.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/OctreeNode.h"
 #include "game/AlignedMtx44.h"
 #include "game/fabsf.h"
 #include "game/PsVec.h"
 #include "game/ActorMarkerQueue.h"
-#include "game/AllocActorMarkerQueue.h"
-#include "game/ClearActorMarkerQueue.h"
-#include "game/QueueActorMarkerNode.h"
-#include "game/ResetActorMarkerQueue.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/IndexedElementArray.h"
 #include "game/ResourceSlotTable.h"
 #include "game/macros.h"
 #include "game/MarkerVertex.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/mtx.h"
+#include "game/Actor.h"
+#include "game/DrawItemList.h"
+#include "game/PlaneOutcode.h"
+#include "game/ShapeRecord.h"
 
 /**
  * @note Address: 0x800ADFC4

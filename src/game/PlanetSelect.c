@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+
 #include "game/TextureCatalog.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
@@ -18,46 +19,45 @@
 #include "game/RenderPipeline.h"
 #include "game/SceneCamera.h"
 #include "game/SceneLight.h"
-#include "game/SceneViewCameras.h"
 #include "game/UnitAxes.h"
 #include "game/DrawDepthSortedDrawList.h"
+#include "dolphin/pad.h"
+#include "game/Color4f.h"
+#include "game/LevelTransitionParams.h"
+#include "game/WorldHub.h"
+#include "game/WorldHubCourse.h"
+#include "musyx/musyx.h"
 
 #define PLANET_SELECT_FIRST_ACTOR 5
 #define PLANET_SELECT_PLANET_COUNT 5
+#include <string.h>
+
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
-#include <string.h>
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
 #include "game/PollPads.h"
 #include "game/SelectScreenState.h"
 #include "game/PlayUISound.h"
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/Font.h"
 #include "game/WidgetRecords.h"
 #include "game/PadTriggerPopup.h"
-#include "game/ChampionLevel.h"
 #include "game/SetupHelpPopupWidget.h"
 #include "game/LocalizedText.h"
 #include "game/FadeState.h"
 #include "game/TrigPoly.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/DrawQuad.h"
-#include "game/game.h"
-#include "game/main.h"
 #include "game/TevSlotOption.h"
 #include "game/WidgetRecord.h"
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/FrontEnd.h"
 #include "game/SaveSlotState.h"
-#include "game/LanguageStringTables.h"
 #include "game/TextureCacheFade.h"
-#include "game/DolphinRuntimeState.h"
 
 static const Color4f kGroupBColor = {0.0f, 0.0f, 0.0f, 1.0f};
 static const Color4f kGroupAColor = {0.0f, 0.0f, 0.0f, 0.0f};

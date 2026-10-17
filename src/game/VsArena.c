@@ -1,11 +1,12 @@
 #include <dolphin/types.h>
+#include <string.h>
+#include <dolphin/pad.h>
+
 #include "game/main.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
 #include "game/VsArena.h"
 #include "game/VsArenaSetupState.h"
-#include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawTiledScrollBackground.h"
 #include "game/DrawQuad.h"
@@ -13,38 +14,28 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/FadeState.h"
-#include <string.h>
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
 #include "game/PlayUISound.h"
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/OverlayFade.h"
 #include "game/TickApproachIntegratorWidget.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
-
 #include "game/DolphinRuntimeState.h"
-#include <dolphin/pad.h>
 #include "game/DrawColoredQuadAtCorners.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
-#include "game/LocalizedText.h"
 #include "game/VsArenaIcon.h"
-
 #include "game/VsArenaTables.h"
 #include "game/VsArenaSlotGrid.h"
 #include "doom/z_zone.h"
-
 #include "game/LevelTransitionParams.h"
 #include "game/SaveSlotState.h"
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
-#include "game/game.h"
-#include "game/ChampionLevel.h"
 #include "game/Color4f.h"
 #include "game/ScrollingBackdrop.h"
+#include "game/ShapeRecord.h"
+#include "musyx/musyx.h"
 
 VsArenaSetupState *g_vsArenaSetupState;
 

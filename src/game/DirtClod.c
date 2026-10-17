@@ -1,35 +1,30 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
 #include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/RenderPipeline.h"
 #include "game/DirtClod.h"
-#include "game/Font.h"
 #include "game/ParticleTask.h"
-#include "game/ParticleTasks.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/Scene.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/TrigPoly.h"
 #include "game/TransformPoints.h"
 #include "game/ParticleBlades.h"
-
-
 #include "game/DirtClodExtraData.h"
 #include "game/ActorTreeOps.h"
 #include "game/LevelPlayerProximity.h"
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/StartFollowLimitTimer.h"
 #include "game/SfxEmitters.h"
 #include "game/SpawnPositionedEmitter.h"
 #include "game/DrawPlayerMarkerBillboard.h"
-#include "game/DepthSortedDrawList.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
+#include "game/DrawItemList.h"
 
 static void PuffDirtClodDust(Actor *actor);
 

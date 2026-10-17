@@ -1,4 +1,3 @@
-#include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/CornerShot.h"
 #include "game/SetCornerShotBase.h"

@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/ActorCode.h"
 #include "game/PsVec.h"
 #include "game/AddFrozoBonusBubble.h"

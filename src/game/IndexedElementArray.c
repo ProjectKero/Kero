@@ -1,8 +1,9 @@
 #include <dolphin/types.h>
 #include <string.h>
+
 #include "doom/z_zone.h"
-#include <dolphin/os.h>
 #include "game/IndexedElementArray.h"
+#include "dolphin/os/OSCache.h"
 
 /* Replaces `data` with room for exactly `initialCapacity` elements. */
 inline BOOL ResetIndexedElementCapacity(IndexedElementArray *array) {

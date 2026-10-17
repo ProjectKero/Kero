@@ -1,7 +1,8 @@
 #include <dolphin/types.h>
+
 #include "game/Font.h"
-#include "game/RenderPipeline.h"
 #include "game/SetTextWindowBuffer.h"
+#include "game/TextWindow.h"
 
 /**
  * @note Address: 0x800CEBF4

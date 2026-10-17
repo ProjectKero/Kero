@@ -1,21 +1,23 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/GlowRings.h"
 #include "game/ParticleTask.h"
-#include "game/ParticleTasks.h"
-#include <dolphin/gx.h>
 #include "game/AlignedMtx44.h"
 #include "game/RenderPipeline.h"
 #include "game/Mtx44Identity.h"
 #include "game/RenderPipelineState.h"
-#include "game/RingEffectData.h"
 #include "game/ParticleBlades.h"
 #include "game/TrigPoly.h"
-#include "game/ParticleTexCoords.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
+#include "dolphin/mtx.h"
+#include "game/Actor.h"
+#include "game/CurveKey.h"
+#include "game/EvaluatePackedCurve.h"
+#include "game/Scene.h"
 
 
 /* The four glow rings' shapes and animation curves. */

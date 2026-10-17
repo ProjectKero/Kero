@@ -1,24 +1,18 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
+#include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/RenderPipeline.h"
 #include "game/ElectricBall.h"
 #include "game/JitteredWaves.h"
-#include "game/Font.h"
 #include "game/PsVec.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/ShapeJitterState.h"
 #include "game/ShapeRecord.h"
-#include <dolphin/mtx.h>
 #include "game/CameraMatrices.h"
 #include "game/Vec3Math.h"
 #include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
-#include "game/InitDrawItemRecord.h"
-#include "game/TexBindingCacheAlloc.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/ShapeShimmerState.h"
 #include "game/TransformPoints.h"
 #include "game/ModelNodeDraw.h"
@@ -28,10 +22,13 @@
 #include "game/TrigPoly.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/RenderSlot.h"
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
+#include "game/Scene.h"
 
 f32 g_uvJitterScratch[2];
 

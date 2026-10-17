@@ -1,10 +1,11 @@
-#include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/ActorPool.h"
-#include "game/SetActorPoolShapeTable.h"
 #include "doom/z_zone.h"
 #include "game/SetPoolNodeReleaseHook.h"
+#include "game/Actor.h"
 
 
 /**

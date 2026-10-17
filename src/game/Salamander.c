@@ -1,11 +1,10 @@
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/WaterSplashExtraData.h"
 #include "game/AlignedMtx44.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/PsVec.h"
 #include "game/TransformPoints.h"
@@ -14,21 +13,15 @@
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/SalamanderExtraData.h"
-#include "game/ActorStateContext.h"
 #include "game/BillboardNumberActor.h"
 #include "game/Vec3Math.h"
 #include "game/GroundHeightProbes.h"
 #include "game/ActorMovement.h"
-#include "game/FloatSplitUtil.h"
-#include "game/HsvConversion.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/ShapeSkinning.h"
 #include "game/GroundProbe.h"
 #include "game/SfxEmitters.h"
-#include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ResolvedCourseHandle.h"
@@ -36,6 +29,8 @@
 #include "game/KeroVM.h"
 #include "game/SteerHeading.h"
 #include "game/ActorTreeOps.h"
+#include "game/MotionSweep.h"
+#include "game/fabsf.h"
 
 /* The attach points a held rider is carried between. */
 u16 kRiderAttachPoints[2] = {0, 1};

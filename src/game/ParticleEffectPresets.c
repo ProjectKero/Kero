@@ -1,18 +1,17 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ParticleTask.h"
 #include "game/ParticleTasks.h"
 #include "game/PsVec.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/TrigPoly.h"
 #include "game/DirtClod.h"
 #include "game/FrogTeleporter.h"
 #include "game/ParticleEffectPresets.h"
+#include "dolphin/mtx.h"
 
 /* The tick every preset emitter shares: it steps the live particles, works
  * out how many start this frame from emitRate and the unspent fraction in

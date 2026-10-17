@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/DepthSortedDrawList.h"
 
 /**

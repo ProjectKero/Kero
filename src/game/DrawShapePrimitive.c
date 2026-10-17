@@ -1,14 +1,18 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
-#include <dolphin/os.h>
+#include <stddef.h>
+
 #include "game/RenderPipeline.h"
 #include "game/DrawShapePrimitive.h"
-#include "game/Font.h"
 #include "game/PsVec.h"
 #include "game/ShapeRecord.h"
 #include "game/Actor.h"
 #include "game/DrawPrimitiveStreams.h"
 #include "game/DepthSortedDrawList.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
+#include "dolphin/mtx.h"
+#include "dolphin/os/OSCache.h"
 
 ExtraDrawFn g_extraDrawFns[2] = {(ExtraDrawFn) DrawShapePrimitiveIndexed, (ExtraDrawFn) DrawShapePrimitiveIndexed};
 

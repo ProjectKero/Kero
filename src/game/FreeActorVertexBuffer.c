@@ -1,7 +1,9 @@
-#include <dolphin/types.h>
+#include <stddef.h>
+
 #include "doom/z_zone.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/FreeActorVertexBuffer.h"
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x8012C3E0

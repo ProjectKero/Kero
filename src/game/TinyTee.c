@@ -1,7 +1,9 @@
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
+#include <stddef.h>
+
 #include "game/Actor.h"
+#include "dolphin/mtx.h"
+#include "game/MathConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -13,13 +15,10 @@
 #include "game/TinyTeeExtraData.h"
 #include "game/FastSqrt.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/MotionSweep.h"
-#include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/ShapeSkinning.h"
 #include "game/ActorMovement.h"
@@ -31,7 +30,6 @@
 #include "game/ActorAlloc.h"
 #include "game/ActorTreeOps.h"
 #include "game/OctreeCollision.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */

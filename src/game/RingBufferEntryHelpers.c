@@ -1,9 +1,10 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+
 #include "game/RingBufferEntryHelpers.h"
 #include "game/MountaintopExtraData.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/Mountaintop.h"
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x800741E8

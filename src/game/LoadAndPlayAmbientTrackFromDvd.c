@@ -1,11 +1,12 @@
-#include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/AssetTables.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
-#include "game/AmbientSoundChannelState.h"
 #include "game/StopAmbientTrack.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/SoundSystem.h"
 #include "game/AmbientSoundChannel.h"
+#include "musyx/musyx.h"
 
 
 /**

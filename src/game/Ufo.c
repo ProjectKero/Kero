@@ -1,13 +1,13 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/CameraMatrices.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/RenderPipeline.h"
 #include "game/TransformPoints.h"
 #include "game/UnitAxes.h"
@@ -16,22 +16,17 @@
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/UfoExtraData.h"
 #include "game/CarryExtraData.h"
 #include "game/PlayUISound.h"
-#include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/ActorMovement.h"
 #include "game/KeroVM.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/JitteredWaves.h"
 #include "game/MtxRowConcat.h"
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ShapeSkinning.h"
 #include "game/RenderSlotExtraData.h"
@@ -40,12 +35,12 @@
 #include "game/RotatePoint.h"
 #include "game/ActorCode.h"
 #include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
-#include "game/TexBindingCacheAlloc.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/ShapeRecord.h"
 #include "game/ActorTreeOps.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXStruct.h"
 
 /* Sets the alpha of a colour, writing the whole packed colour back. */
 static inline void SetGlowAlpha(GXColor *color, s32 alpha) {

@@ -1,11 +1,10 @@
 #include <dolphin/types.h>
 #include <string.h>
+
 #include "doom/z_zone.h"
 #include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
-#include "game/InitDrawItemRecord.h"
-#include "game/RenderPipeline.h"
 #include "game/TexBindingCacheAlloc.h"
+#include "game/TextureCacheEntry.h"
 
 static inline TexBindingCache *HeapAllocTexBindingCache(s32 size) {
     return Z_Malloc(size);

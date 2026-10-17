@@ -1,22 +1,14 @@
+#include <stdio.h>
+
 #include "game/TextureCatalog.h"
 #include "game/LocalizedText.h"
-#include <dolphin/types.h>
-#include <dolphin/gx.h>
 #include "game/RenderPipeline.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/ChampionDraw.h"
-#include "game/FloatSplitUtil.h"
-#include "game/HsvConversion.h"
 #include "game/RandomAndFloatSplitUtils.h"
-#include "game/Font.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/SetTaskManagerSlot.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
-#include "game/ParticleTexCoords.h"
 #include "game/ParticleBlades.h"
-#include <stdio.h>
 #include "game/FrontEnd.h"
 #include "game/SaveSlotSelect.h"
 #include "game/TextureCacheEntry.h"
@@ -24,10 +16,14 @@
 #include "game/ResourceSlotTable.h"
 #include "game/GameStates_3.h"
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/Actor.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/TevSlotOption.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
+#include "game/MotionSweep.h"
+#include "musyx/musyx.h"
 
 
 /* Texture coordinates of the digit atlas cell `c` columns along, in the
@@ -35,56 +31,21 @@
  * long way round as retail does. */
 #define DIGIT_CELL_U0(c) ((((c) << 0x14) / 256))
 #define DIGIT_CELL_U1(c) ((((((c) << 6) + 0x40) << 0xE) / 256))
+#include <string.h>
+
 #include "game/TextBanner.h"
 #include "game/Scene.h"
-#include "game/game.h"
-#include "game/main.h"
 #include "game/TrigPoly.h"
 #include "game/SaveSlotState.h"
 #include "game/MathConstants.h"
 #include "game/JitteredWaves.h"
 #include "game/ShotMeter.h"
-#include <dolphin/types.h>
 #include "game/PlayUISound.h"
 #include "doom/z_zone.h"
-#include <string.h>
 #include "game/AssetTables.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/TextureCacheFade.h"
 #include "game/ChampionLevel.h"
-#include "game/DispatchActorMovementState.h"
-#include "game/ActorMovement.h"
-#include "game/StrokePlay.h"
-#include "game/BottleCapGallery.h"
-#include "game/Ending.h"
-#include "game/HolePreviewStateCluster.h"
-#include "game/AttractMode.h"
-#include "game/PicwickScreen.h"
-#include "game/Results.h"
-#include "game/Scorecard.h"
-#include "game/Shop.h"
-#include "game/SoundTestStateCluster.h"
-#include "game/VsArena.h"
-#include "game/VsSetupWizardState.h"
-#include "game/VsSetupWizard.h"
-#include "game/PlanetSelectState.h"
-#include "game/PlanetSelect.h"
-#include "game/WorldHubState.h"
-#include "game/WorldHub.h"
-#include "game/HolePreviewState.h"
-#include "game/Gashapon.h"
-#include "game/SaveScreen.h"
-#include "game/JpTitleState.h"
-#include "game/VsSetupState.h"
-#include "game/GameBoot.h"
-#include "game/ThrowResult.h"
-#include "game/ActorTrails.h"
-#include "game/Motion.h"
-#include "game/DispatchActorHit.h"
-#include "game/NumberPopup.h"
-#include "game/SfxEmitters.h"
-#include "game/SetActorReactionKindAndSwitchAnim.h"
-#include "game/ChampionIntro.h"
 
 /* Texture entry k of the level context (0xC bytes each from +0x488). */
 #define LEVEL_TEX(k) (&level->textures[k])

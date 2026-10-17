@@ -1,7 +1,7 @@
-#include <dolphin/types.h>
 #include "game/CopySceneViewCamera.h"
 #include "game/SceneCamera.h"
 #include "game/UnitAxes.h"
+#include "game/Scene.h"
 
 /**
  * @note Address: 0x800BEB8C

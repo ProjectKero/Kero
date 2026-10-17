@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include <dolphin/mtx.h>
+#include <float.h>
+#include <stddef.h>
+
 #include "game/OctreeCollision.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/OctreeNode.h"
 #include "game/PlaneOutcode.h"
 #include "game/SceneCamera.h"
@@ -11,7 +11,6 @@
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
 #include "game/fabsf.h"
-#include <float.h>
 
 Plane g_octreeHitPlane;
 

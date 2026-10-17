@@ -1,10 +1,9 @@
 #include <dolphin/types.h>
 #include <string.h>
+
 #include "game/CopyTexBindingCacheEntry.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
-#include "game/RenderPipeline.h"
 
 
 /**

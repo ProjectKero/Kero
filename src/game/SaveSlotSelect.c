@@ -3,17 +3,18 @@
  * slot picker's phase handlers and its init/update/exit) with its own .data
  * and .sdata2. Unlike the world hub it is generated in source order. */
 #include <dolphin/types.h>
+#include <dolphin/os.h>
+#include <string.h>
+#include <stdio.h>
+#include <dolphin/card.h>
+
 #include "game/TextureCatalog.h"
 #include "game/SaveSlotSelect.h"
 #include "game/SaveSlotSelectPhases.h"
-#include <dolphin/gx.h>
 #include "game/MemoryCardConfirmPopup.h"
 #include "game/PadTriggerPopup.h"
-#include "game/ChampionLevel.h"
 #include "game/GameSettings.h"
-#include "game/TextLinePair.h"
 #include "game/ResourceSlotTable.h"
-#include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
@@ -23,12 +24,8 @@
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
-#include <dolphin/os.h>
-#include <string.h>
 #include "game/SaveSlotState.h"
-#include <stdio.h>
 #include "game/SaveSlotSelectState.h"
-#include "game/game.h"
 #include "game/main.h"
 #include "game/TevSlotOption.h"
 #include "game/DrawFloatUvRectQuad.h"
@@ -36,20 +33,15 @@
 #include "game/GetCardWorkerResult.h"
 #include "game/SaveScreen.h"
 #include "game/CardWorkerJobs.h"
-#include <dolphin/card.h>
-#include "game/LanguageStringTables.h"
 #include "game/FrontEnd.h"
 #include "game/CardWorkerStateGetters.h"
 #include "game/WidgetRecord.h"
 #include "game/WidgetRecords.h"
-#include "game/LoadLevelThread.h"
 #include "game/ProbeCardStatus.h"
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/GetCardJobSize.h"
 #include "zlib/crc32.h"
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
@@ -71,6 +63,13 @@
 #include "game/Movie.h"
 #include "game/SoundMode.h"
 #include "game/MathConstants.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
+#include "dolphin/pad.h"
+#include "game/DrawItemList.h"
+#include "musyx/musyx.h"
+#include "game/MTRandom.h"
 
 SaveDataBuffer g_saveDataBuffer;
 

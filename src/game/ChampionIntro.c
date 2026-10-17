@@ -1,8 +1,8 @@
-#include <dolphin/types.h>
+#include <string.h>
+
 #include "game/LocalizedText.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/TextureCatalog.h"
 #include "game/ChampionIntro.h"
 #include "game/Font.h"
@@ -14,19 +14,17 @@
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/CurveKey.h"
 #include "game/CurveChannel.h"
-#include "game/CurveTracks.h"
-#include "game/EvaluatePackedCurve.h"
-#include "game/GetVecTrackLastFrame.h"
 #include "game/TextBanner.h"
-#include "game/GameStates_3.h"
 #include "game/ChampionDraw.h"
-#include <string.h>
 #include "doom/z_zone.h"
 #include "game/WorkerThread.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/Ending.h"
-
 #include "game/TextureCacheFade.h"
+#include "dolphin/gx/GXEnum.h"
+#include "game/GameSystem.h"
+#include "game/LevelTransitionParams.h"
+#include "musyx/musyx.h"
 
 TexturedRect g_nameBannerBackRect = { 0, 165, 640, 405, 0, 0, 10240, 16384 };
 

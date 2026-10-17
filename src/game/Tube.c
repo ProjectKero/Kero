@@ -2,32 +2,29 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <string.h>
+
 #include "game/Actor.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/Vec3Math.h"
 #include "game/CatmullRomSpline.h"
 #include "game/ActorMovement.h"
-#include "game/FloatSplitUtil.h"
-#include "game/HsvConversion.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/InvokeMarkerCallbackE.h"
 #include "game/PathExtraData.h"
 #include "game/PsVec.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ResolvedCourseHandle.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/KeroVM.h"
 #include "game/Tube.h"
 #include "game/UnitAxes.h"
 #include "game/fabsf.h"
-#include <string.h>
 #include "game/AllocExtraBuffer.h"
 #include "game/Scene.h"
+#include "game/ShapeRecord.h"
+#include "musyx/musyx.h"
 
 /* Whether the player is in one of the walking poses (9 to 0x1D) a path can be grabbed from. */
 static inline BOOL IsPlayerInGrabPose(Actor *player) {

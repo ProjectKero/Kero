@@ -1,12 +1,11 @@
 #include <dolphin/types.h>
-#include <dolphin/os.h>
 #include <string.h>
+
 #include "doom/z_zone.h"
 #include "game/LoadLevelThread.h"
 #include "game/WorkerThread.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
+#include "dolphin/os/OSThread.h"
 
 /**
  * @note Address: 0x800A0C2C

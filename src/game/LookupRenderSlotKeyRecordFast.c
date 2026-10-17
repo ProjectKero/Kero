@@ -1,12 +1,9 @@
 #include <dolphin/types.h>
-#include "game/RenderSlotKeyTable.h"
-#include "game/InsertRenderSlotKeyRecordFast.h"
-#include "game/InsertRenderSlotKeyRecordSlow.h"
-#include "game/LookupRenderSlotKeyRecordFast.h"
-#include "game/LookupRenderSlotKeyRecordSlow.h"
-#include "game/ResetRenderSlotLookupTable.h"
-#include "game/ParseResourceBlobAndComputeBounds.h"
 #include <string.h>
+
+#include "game/RenderSlotKeyTable.h"
+#include "game/LookupRenderSlotKeyRecordFast.h"
+#include "game/ParseResourceBlobAndComputeBounds.h"
 
 /**
  * @note Address: 0x8013B4D0

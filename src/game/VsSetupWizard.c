@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+
 #include "game/ApproachValue.h"
 #include "game/VsSetupWizardState.h"
 #include "game/Scene.h"
@@ -9,6 +10,11 @@
 #include "game/Font.h"
 #include "game/VsSetupWizard.h"
 #include "game/FadeState.h"
+#include "game/Actor.h"
+#include "game/DrawItemList.h"
+#include "game/ShapeRecord.h"
+#include "musyx/musyx.h"
+#include "game/MTRandom.h"
 
 
 /* Real 640-entry render-slot-handle array, see LevelStateUpdateAttractMode's
@@ -17,6 +23,10 @@
  * pointer to some actor/slot record, cast to s32 like every other user of
  * this array in the project. */
 
+#include <string.h>
+#include <dolphin/pad.h>
+#include <dolphin/mtx.h>
+
 /* Shared screen-fade overlay/fade-state pair drawn at the tail of many state
  * draw functions (ResultsStateUpdate/game/ScorecardStateUpdate.c/
  * LevelStateUpdate all share this exact idiom - see those files'
@@ -24,33 +34,19 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/DolphinRuntimeState.h"
-#include <string.h>
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
 #include "game/PlayUISound.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
-
 #include "game/LevelTransitionParams.h"
-#include "game/LocalizedText.h"
-#include <dolphin/pad.h>
-#include "game/MTRandom.h"
-#include "game/RandomAndFloatSplitUtils.h"
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
-#include "game/CatalogDisplay.h"
-#include "game/LayoutCatalogDisplay.h"
 #include "game/ReleaseObjectPoolNodes.h"
 #include "doom/z_zone.h"
-#include <dolphin/mtx.h>
 #include "game/SaveSlotState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/CameraMatrices.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/SceneViewCameras.h"
-#include "game/game.h"
-#include "game/main.h"
 #include "game/LayoutGlyphCells.h"
 #include "game/AlignedMtx44.h"
 #include "game/Color4f.h"

@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
+
 #include "game/TickApproachIntegratorWidget.h"
+#include "game/ApproachValue.h"
 
 /**
  * @note Address: 0x800699A8

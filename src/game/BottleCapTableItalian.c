@@ -1,6 +1,5 @@
 /* The Italian Bottle Cap table: each cap's name, tagline and description. */
 
-#include <dolphin/types.h>
 #include "game/LanguageStringTables.h"
 
 BottleCapEntry g_bottleCapTableItalian[50] = {

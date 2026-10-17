@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
-#include "game/CardWorkerState.h"
-#include "game/DolphinRuntimeState.h"
+
 #include "game/CardWorkerStateGetters.h"
 #include "game/CardWorkerThread.h"
 

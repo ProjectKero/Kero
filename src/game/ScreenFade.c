@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
+
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "game/Color4f.h"
@@ -7,11 +7,11 @@
 #include "game/RenderEngine.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
-#include "game/Font.h"
-#include "game/game.h"
-#include "game/main.h"
 #include "game/TevSlotOption.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXStruct.h"
+#include "dolphin/gx/GXVert.h"
 
 /* Real pooled easing-curve constants for the switch below - confirmed via
  * direct DOL float read at their real _SDA2_BASE_-relative addresses

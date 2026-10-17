@@ -1,9 +1,10 @@
 #include <dolphin/types.h>
+
 #include "game/PsVec.h"
-#include "game/SharedConstants.h"
 #include "game/Mtx44Identity.h"
-#include "game/BlizzardMonster.h"
 #include "game/Vec3Math.h"
+#include "dolphin/mtx.h"
+#include "game/MathConstants.h"
 
 #ifdef __MWERKS__
 #define ASM asm
@@ -11,8 +12,6 @@
 #include <math.h>
 #endif
 
-
-#include "game/ActorGroundFrame.h"
 
 /**
  * @note Address: 0x80140FF4

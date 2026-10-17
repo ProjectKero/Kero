@@ -1,11 +1,10 @@
-#include "game/Actor.h"
 #include <dolphin/types.h>
-#include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include <dolphin/mtx.h>
+#include <string.h>
+
+#include "game/Actor.h"
+#include "game/GameState.h"
 #include "game/SfxEmitters.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/TransformPoints.h"
 #include "game/ActorMovement.h"
@@ -20,16 +19,11 @@
 #include "game/ActorAlloc.h"
 #include "game/MotionTrailBuffer.h"
 #include "game/FrogLauncherExtraData.h"
-
 #include "game/FrogLauncher.h"
 #include "game/MathConstants.h"
-#include <dolphin/gx.h>
-#include <string.h>
 #include "game/RenderPipeline.h"
 #include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
-#include "game/TexBindingCacheAlloc.h"
 #include "game/RenderPipelineState.h"
 #include "game/ShapeRecord.h"
 #include "game/TrailDecalFade.h"
@@ -39,8 +33,11 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/PsVec.h"
 #include "game/RotatePoint.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXLighting.h"
+#include "dolphin/gx/GXStruct.h"
+#include "game/MotionSweep.h"
+#include "game/RenderSlotExtraData.h"
 
 MotionTrailBuffer g_motionTrailBuffer;
 

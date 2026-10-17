@@ -1,12 +1,13 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawShapePrimitiveListed.h"
-#include "game/DrawShapePrimitive.h"
-#include "game/Font.h"
 #include "game/ShapeRecord.h"
 #include "game/DrawPrimitiveStreams.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
 
 /* Retail recomputes every repeated subexpression (GX_VA_TEX0 + i, the
  * stream-table index) at each use: this code was built without CSE. */

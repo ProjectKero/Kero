@@ -1,6 +1,5 @@
 /* The Italian stocked item table: each item's name and description. */
 
-#include <dolphin/types.h>
 #include "game/LanguageStringTables.h"
 
 StockedItemEntry g_stockedItemTableItalian[20] = {

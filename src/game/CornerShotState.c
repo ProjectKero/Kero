@@ -1,7 +1,6 @@
 /* The corner-shot camera's shared state (SetCornerShotBase,
  * SetCornerShotCorner, UpdateSceneViewCornerShot). */
 #include "game/CornerShot.h"
-#include <dolphin/types.h>
 
 
 CornerShot g_cornerShot = {

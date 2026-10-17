@@ -1,4 +1,3 @@
-#include <dolphin/types.h>
 #include "game/SetPoolNodeReleaseHook.h"
 
 PoolNodeReleaseFunc g_poolNodeReleaseHook;

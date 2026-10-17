@@ -1,11 +1,9 @@
 #include <dolphin/types.h>
 #include <string.h>
+
 #include "doom/z_zone.h"
 #include "game/CurveKey.h"
 #include "game/CurveChannel.h"
-#include "game/CurveTracks.h"
-#include "game/EvaluatePackedCurve.h"
-#include "game/GetVecTrackLastFrame.h"
 #include "game/CatmullRomSpline.h"
 
 /**

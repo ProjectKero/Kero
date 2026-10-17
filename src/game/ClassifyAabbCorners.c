@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+
 #include "game/TransformPoints.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/AlignedMtx44.h"
 #include "game/ClassifyAabbCorners.h"
@@ -9,6 +9,7 @@
 #include "game/PlaneOutcode.h"
 #include "game/SceneCamera.h"
 #include "game/AccumulateCornerExtents.h"
+#include "game/Actor.h"
 
 #pragma inline_depth(5)
 /**

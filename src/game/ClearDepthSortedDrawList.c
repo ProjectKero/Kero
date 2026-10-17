@@ -1,6 +1,7 @@
-#include <dolphin/types.h>
 #include <string.h>
+
 #include "game/ClearDepthSortedDrawList.h"
+#include "game/DepthSortedDrawList.h"
 
 /**
  * @note Address: 0x8012E4DC

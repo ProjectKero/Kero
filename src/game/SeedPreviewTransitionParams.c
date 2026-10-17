@@ -1,9 +1,8 @@
 #include <dolphin/types.h>
+
 #include "game/LevelTransitionParams.h"
-#include "game/LocalizedText.h"
-#include "game/MTRandom.h"
-#include "game/RandomAndFloatSplitUtils.h"
 #include "game/SeedPreviewTransitionParams.h"
+#include "game/MTRandom.h"
 
 /**
  * @note Address: 0x800767B8

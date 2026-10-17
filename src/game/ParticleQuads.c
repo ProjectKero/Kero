@@ -1,33 +1,31 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
 #include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/Vec3Math.h"
 #include "game/RenderPipeline.h"
 #include "game/ParticleQuads.h"
-#include "game/Font.h"
 #include "game/Mtx44Identity.h"
 #include "game/ParticleTask.h"
 #include "game/ParticleTasks.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/Scene.h"
 #include "game/ParticleBlades.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/PsVec.h"
 #include "game/TrigPoly.h"
 #include "game/TransformPoints.h"
 #include "game/TransposeMtx44InPlace.h"
-#include "game/ParticleTexCoords.h"
 #include "game/BurstPool.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ShapeRecord.h"
 #include "game/CameraMatrices.h"
 #include "game/RotatePoint.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
 
 /* The texture cell of each flipbook frame. */
 u8 g_flipbookTexCoordIndex[8] = {12, 22, 23, 23};

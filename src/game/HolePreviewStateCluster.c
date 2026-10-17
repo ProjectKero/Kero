@@ -1,13 +1,13 @@
 #include <dolphin/types.h>
+#include <string.h>
+#include <dolphin/pad.h>
+
 #include "game/main.h"
 #include "game/AssetTables.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/DvdReadMode.h"
 #include "game/HolePreviewState.h"
 #include "game/HolePreviewStateCluster.h"
-#include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawTiledScrollBackground.h"
 #include "game/DrawQuad.h"
@@ -19,32 +19,27 @@
 #include "game/FadeState.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
-#include "game/LocalizedText.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
-
-#include <string.h>
 #include "game/AmbientSoundChannel.h"
 #include "game/FrontEnd.h"
-#include "game/KeroVM.h"
 #include "game/DestroyTextWindow.h"
 #include "game/SetTextWindowBuffer.h"
 #include "game/CreateTextWindow.h"
 #include "game/GimmickNatives.h"
-#include <dolphin/pad.h>
 #include "game/GameSystem.h"
 #include "game/PollPads.h"
 #include "game/PlayUISound.h"
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/OverlayFade.h"
 #include "game/SaveSlotState.h"
 #include "doom/z_zone.h"
 #include "game/SetBgmVolume.h"
 #include "game/SetSeVolume.h"
-#include "game/game.h"
 #include "game/LevelTransitionParams.h"
 #include "game/Color4f.h"
+#include "game/ShapeRecord.h"
+#include "musyx/musyx.h"
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
 

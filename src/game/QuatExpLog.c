@@ -1,12 +1,11 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+
 #include "game/TrigPoly.h"
 #include "game/FastSqrt.h"
 #include "game/MathConstants.h"
 #include "game/QuatExpLog.h"
-#include "game/SharedConstants.h"
 #include "game/Mtx44Identity.h"
-#include "game/BlizzardMonster.h"
 
 /**
  * @note Address: 0x80142860

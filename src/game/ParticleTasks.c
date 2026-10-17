@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <string.h>
+
 #include "doom/z_zone.h"
 #include "game/Mtx44Identity.h"
 #include "game/TexBindingCacheAlloc.h"
@@ -9,10 +10,9 @@
 #include "game/MathConstants.h"
 #include "game/ParticleTask.h"
 #include "game/PsVec.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/Vec3Math.h"
 #include "perlin/noise.h"
+#include "game/Actor.h"
 
 #pragma explicit_zero_data on
 

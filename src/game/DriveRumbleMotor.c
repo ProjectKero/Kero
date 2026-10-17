@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
-#include "game/VibrationWaveformChannel.h"
 #include <dolphin/pad.h>
+#include <stddef.h>
+
+#include "game/VibrationWaveformChannel.h"
 #include "game/DriveRumbleMotor.h"
 
 /**

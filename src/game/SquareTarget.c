@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/SquareTargetExtraData.h"
 #include "game/BonusBubbleExtraData.h"
@@ -7,14 +9,10 @@
 #include "game/ModelNodeDraw.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/BillboardNumberActor.h"
 #include "game/Scene.h"
 #include "game/ActorMovement.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/KeroVM.h"
 #include "game/SquareTarget.h"
 #include "game/ActorCode.h"

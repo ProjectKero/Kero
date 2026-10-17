@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
+
 #include "game/WeightedRollTable.h"
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 
 WeightedRollTables g_weightedRollTables;

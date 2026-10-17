@@ -1,8 +1,10 @@
 #include <dolphin/types.h>
 #include <string.h>
+
 #include "doom/z_zone.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/AllocShapeVertexBuffer.h"
+#include "game/ShapeRecord.h"
 
 /**
  * @note Address: 0x8012C428

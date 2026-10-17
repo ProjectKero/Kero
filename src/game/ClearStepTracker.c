@@ -1,6 +1,7 @@
-#include <dolphin/types.h>
 #include <string.h>
+
 #include "game/ClearStepTracker.h"
+#include "game/StepTracker.h"
 
 /**
  * @note Address: 0x8006DE64

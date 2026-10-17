@@ -1,7 +1,7 @@
-#include <dolphin/types.h>
 #include "game/MusicTracks.h"
 #include "game/SoundSystem.h"
 #include "game/AssetTables.h"
+#include "musyx/musyx.h"
 
 /**
  * @note Address: 0x800CC4C8

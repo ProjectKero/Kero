@@ -1,13 +1,14 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
+
 #include "game/Actor.h"
 #include "game/RenderPipeline.h"
-#include "game/Font.h"
 #include "game/QuadBatchExtraData.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/ShapeRecord.h"
 #include "game/DrawQuadBatchNode.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
 
 /**
  * @note Address: 0x8004A6A4

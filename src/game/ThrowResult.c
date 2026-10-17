@@ -1,14 +1,12 @@
 #include <dolphin/types.h>
-#include "game/ApplyCustomizationEntry.h"
 #include <dolphin/pad.h>
+#include <stddef.h>
+
+#include "game/ApplyCustomizationEntry.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
 #include "game/ThrowResult.h"
 #include "game/PlayUISound.h"
-#include "game/MTRandom.h"
-#include "game/RandomAndFloatSplitUtils.h"
 #include "game/ChampionLevel.h"
 #include "game/Scene.h"
 #include "game/RenderPipelineState.h"
@@ -20,14 +18,15 @@
 #include "game/TexObjCache.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
-#include "game/LocalizedText.h"
 #include "game/TevSlotOption.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/TickApproachIntegratorWidget.h"
 #include "game/LevelTransitionParams.h"
 #include "game/SaveSlotState.h"
 #include "game/LayoutGlyphCells.h"
+#include "dolphin/gx/GXEnum.h"
+#include "game/ApproachValue.h"
+#include "game/ThrowResultScreen.h"
+#include "game/MTRandom.h"
 
 
 /* The signature confirmed via disasm: a 4-float "approach" integrator

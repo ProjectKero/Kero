@@ -1,23 +1,17 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
 #include <dolphin/mtx.h>
-#include <dolphin/os.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
 #include "game/MysterySpace.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
-#include "game/InitDrawItemRecord.h"
-#include "game/TexBindingCacheAlloc.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/MysterySpaceExtraData.h"
 #include "game/Mtx44Identity.h"
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/TransformPoints.h"
 #include "game/TransposeMtx44InPlace.h"
 #include "game/UnitAxes.h"
@@ -31,12 +25,15 @@
 #include "game/KeroVM.h"
 #include "game/CarryExtraData.h"
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/PlainMtx44.h"
 #include "game/Scene.h"
 #include "game/ActorMovement.h"
 #include "game/LevelEffectActors.h"
 #include "perlin/noise.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
+#include "dolphin/os/OSCache.h"
 
 /* One corner of the string's ribbon as it is staged before being sent. */
 typedef struct BalloonStringVertex {

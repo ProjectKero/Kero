@@ -1,9 +1,10 @@
-#include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
-#include "game/SwitchList.h"
 #include "game/Scene.h"
 #include "game/ResetSwitchList.h"
 #include "game/Switch.h"
+#include "game/ShapeRecord.h"
 
 /**
  * @note Address: 0x80088098

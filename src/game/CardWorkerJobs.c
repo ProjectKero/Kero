@@ -1,12 +1,10 @@
 #include <dolphin/types.h>
-#include <dolphin/os.h>
 #include <dolphin/card.h>
-#include "game/CardWorkerState.h"
-#include "game/DolphinRuntimeState.h"
+
 #include "game/CardWorkerJobs.h"
-#include "game/CardFileRecordScan.h"
 #include "game/GetCardXferred.h"
 #include "game/CardWorkerThread.h"
+#include "dolphin/os/OSMutex.h"
 
 /**
  * @note Address: 0x800AF118

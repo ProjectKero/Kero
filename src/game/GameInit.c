@@ -1,14 +1,16 @@
 #include <dolphin/os.h>
 #include <dolphin/os/OSFastCast.h>
 #include <dolphin/dvd.h>
-#include <dolphin/vi.h>
 #include <dolphin/card.h>
-#include <dolphin/gx.h>
+
 #include "game/GameSystem.h"
 #include "game/GameInit.h"
 #include "doom/z_zone.h"
-#include "game/RenderEngine.h"
 #include "game/RenderPipeline.h"
+#include "dolphin/gx/GXFrameBuffer.h"
+#include "dolphin/gx/GXStruct.h"
+#include "dolphin/types.h"
+#include "dolphin/vi/vifuncs.h"
 
 
 /* CARDInit: Dolphin SDK function (dolphin/card/CARDBios.c); the call

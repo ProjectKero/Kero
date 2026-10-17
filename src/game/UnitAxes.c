@@ -1,5 +1,5 @@
-#include <dolphin/types.h>
-#include "game/UnitAxes.h"
+
+#include "dolphin/mtx.h"
 
 Vec g_unitAxes[3] = {
     { 1.0f, 0.0f, 0.0f },

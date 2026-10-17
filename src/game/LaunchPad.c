@@ -1,17 +1,16 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/LaunchPadExtraData.h"
 #include "game/BonusBubbleExtraData.h"
-#include "game/ActorStateContext.h"
 #include "game/CameraMatrices.h"
 #include "game/BuildSideBasisFromDirection.h"
 #include "game/BillboardNumberActor.h"
 #include "game/Vec3Math.h"
 #include "game/ActorMovement.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/MtxRowConcat.h"
 #include "game/PlainMtx44.h"
@@ -20,14 +19,12 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/KeroVM.h"
 #include "game/LaunchPad.h"
 #include "game/UnitAxes.h"
-
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/MotionSweep.h"
 
 f32 g_launchPadPitchScale = 15.0f;
 f32 g_launchPadAimEaseRange = 2.5f;

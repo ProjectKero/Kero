@@ -1,8 +1,8 @@
-#include <dolphin/types.h>
 #include "game/AmbientSoundChannel.h"
 #include "game/AmbientSoundChannelState.h"
 #include "game/SoundSystem.h"
 #include "game/UpdateAmbientSoundChannelAndMusicStream.h"
+#include "musyx/musyx.h"
 
 
 /**

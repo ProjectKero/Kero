@@ -1,14 +1,13 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/LoadPoolNodeTree.h"
 #include "game/AllocActorSlot.h"
 #include "game/Actor.h"
-#include "game/DolphinRuntimeState.h"
 #include "doom/z_zone.h"
 #include "game/PsVec.h"
 #include "game/ServiceLargeStreamBuffer.h"
 #include "game/StreamBuffer.h"
-#include "game/CloseStreamBufferSlot.h"
-#include "game/OpenDvdAudioStream.h"
 #include "game/SeekStreamBufferSlot.h"
 #include "game/UnitAxes.h"
 #include "game/ActorSlots.h"

@@ -1,11 +1,12 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
-#include "game/RenderPipeline.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/TextureCacheFade.h"
+#include "game/DrawItemList.h"
 
 /**
  * @note Address: 0x800B99C4

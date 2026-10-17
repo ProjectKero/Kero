@@ -1,17 +1,17 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
-#include <dolphin/os.h>
 #include <string.h>
+
 #include "game/TexObjCache.h"
 #include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
-#include "game/RenderPipeline.h"
-#include "game/TexBindingCacheAlloc.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/TextureCacheEntry.h"
 #include "doom/z_zone.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGet.h"
+#include "dolphin/gx/GXTexture.h"
+#include "dolphin/os/OSCache.h"
 
 /* The LOD state GXGetTexObjLODAll reports for a texture object. */
 typedef struct TexLodParams {

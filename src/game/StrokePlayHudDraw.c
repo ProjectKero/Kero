@@ -1,26 +1,25 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
-#include "game/StrokePlayHud.h"
+#include <stddef.h>
+
 #include "game/StrokePlayHudDraw.h"
-#include "game/Actor.h"
 #include "game/WidgetRecords.h"
 #include "game/WidgetRecord.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawQuad.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/Scene.h"
 #include "game/TevSlotOption.h"
-#include "game/game.h"
-#include "game/main.h"
 #include "game/DrawMultilineText.h"
 #include "game/Font.h"
 #include "game/PadTriggerPopup.h"
-#include "game/ChampionLevel.h"
 #include "game/PsVec.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
+#include "dolphin/mtx.h"
+#include "game/GlyphQuadCursor.h"
+#include "game/ShapeRecord.h"
 
 static void DrawStrokePlayGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u, s16 v);
 

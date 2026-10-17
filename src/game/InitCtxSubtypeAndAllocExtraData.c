@@ -1,4 +1,5 @@
-#include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/AllocExtraBuffer.h"
@@ -27,7 +28,6 @@
 #include "game/ElectricBallExtraData.h"
 #include "game/ExplosionExtraData.h"
 #include "game/FlyExtraData.h"
-#include "game/FrogLauncher.h"
 #include "game/FrogLauncherExtraData.h"
 #include "game/FrogTeleporterState.h"
 #include "game/FrozoExtraData.h"
@@ -36,9 +36,7 @@
 #include "game/LilyPadExtraData.h"
 #include "game/MeteorCraterExtraData.h"
 #include "game/MountaintopExtraData.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/MysterySpaceExtraData.h"
-#include "game/MysterySpace.h"
 #include "game/SalamanderExtraData.h"
 #include "game/SlimyExtraData.h"
 #include "game/SmushyExtraData.h"
@@ -47,9 +45,10 @@
 #include "game/SwitchExtraData.h"
 #include "game/TargetExtraData.h"
 #include "game/TinyTeeExtraData.h"
-#include "game/TinyTee.h"
 #include "game/UfoBeamExtraData.h"
 #include "game/UfoExtraData.h"
+#include "game/Actor.h"
+#include "musyx/musyx.h"
 
 /**
  * @note Address: 0x8003E6B8

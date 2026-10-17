@@ -1,31 +1,28 @@
-#include <dolphin/types.h>
-#include "game/main.h"
 #include <stdio.h>
+#include <dolphin/pad.h>
+#include <string.h>
+
+#include "game/main.h"
 #include "game/SoundTestStateCluster.h"
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
-#include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/DrawTiledScrollBackground.h"
 #include "game/DrawMultilineText.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
-
 #include "game/FadeState.h"
 #include "game/SoundTestState.h"
-#include <dolphin/pad.h>
 #include "game/GameSystem.h"
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/MusicTracks.h"
 #include "game/Scene.h"
-#include <string.h>
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/SceneViewCameras.h"
 #include "game/Color4f.h"
+#include "musyx/musyx.h"
 
 
 /* real SFX name-table entry array, 8-byte stride {u16 field0, u16 field1,

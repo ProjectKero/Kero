@@ -1,17 +1,18 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/TextWindow.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/ResetFontAtlas.h"
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/TextData.h"
-#include <dolphin/gx.h>
 #include "game/TextLayout.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
-#include "game/game.h"
-#include "game/main.h"
 #include "game/TevSlotOption.h"
+#include "dolphin/gx/GXEnum.h"
+#include "game/Movie.h"
+#include "game/TexObjCache.h"
 
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 RingBuffer *g_textStringData;

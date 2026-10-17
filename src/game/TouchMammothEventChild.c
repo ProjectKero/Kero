@@ -1,8 +1,9 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/TouchMammothEventChild.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
-#include "game/Fly.h"
 
 /**
  * @note Address: 0x8003E3D4

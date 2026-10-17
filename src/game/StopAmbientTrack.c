@@ -1,8 +1,7 @@
-#include <dolphin/types.h>
-#include "game/AmbientSoundChannelState.h"
 #include "game/StopAmbientTrack.h"
 #include "game/SoundSystem.h"
 #include "game/AmbientSoundChannel.h"
+#include "musyx/musyx.h"
 
 #pragma inline_depth(5)
 /**

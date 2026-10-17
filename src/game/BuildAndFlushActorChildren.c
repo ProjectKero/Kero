@@ -1,7 +1,9 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <float.h>
+#include <stddef.h>
+
 #include "game/BuildAndFlushActorChildren.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/MtxRowConcat.h"
 #include "game/ClassifyAabbCorners.h"
@@ -9,13 +11,11 @@
 #include "game/TransformPoints.h"
 #include "game/RenderSlotItems.h"
 #include "game/AlignedMtx44.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
 #include "game/PsVec.h"
 #include "game/AnimBlendState.h"
-#include <float.h>
+#include "game/ShapeRecord.h"
 
 /* The extraData of a blended render-slot node: three child nodes, each
  * drawing a blend between two shapes. */

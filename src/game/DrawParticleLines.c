@@ -1,22 +1,19 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
-#include <dolphin/mtx.h>
+
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/RenderPipeline.h"
-#include "game/Font.h"
 #include "game/ParticleTask.h"
-#include "game/ParticleTasks.h"
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/Scene.h"
-#include "game/TevSlotOption.h"
 #include "game/TransposeMtx44InPlace.h"
 #include "game/Mtx44Identity.h"
 #include "game/DrawParticleLines.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
 
 
 /**

@@ -1,6 +1,9 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
+
 #include "game/DrawPrimitiveStreams.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
 
 PrimitiveDrawFn g_triangleDrawFns[36] = {
     (PrimitiveDrawFn) DrawUnrolledDoubledTriStream,

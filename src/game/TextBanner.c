@@ -1,18 +1,17 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
 #include <string.h>
+
 #include "doom/z_zone.h"
 #include "game/CurveKey.h"
 #include "game/CurveChannel.h"
-#include "game/CurveTracks.h"
-#include "game/EvaluatePackedCurve.h"
-#include "game/GetVecTrackLastFrame.h"
 #include "game/RenderPipeline.h"
 #include "game/FrontEnd.h"
-#include "game/Font.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/TextBanner.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
+#include "game/DrawFloatUvRectQuad.h"
 
 /* The curves of every banner animation: each glyph is a set of five
  * channels (position, then four corners) over its own key arrays. */

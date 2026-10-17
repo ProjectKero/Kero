@@ -1,5 +1,8 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/CollectLeafNodesRecursive.h"
+#include "game/OctreeNode.h"
 
 /**
  * @note Address: 0x800A6F08

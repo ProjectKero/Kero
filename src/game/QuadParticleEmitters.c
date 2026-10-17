@@ -1,19 +1,17 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include <dolphin/gx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/Vec3Math.h"
 #include "game/AlignedMtx44.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/RenderPipeline.h"
 #include "game/QuadParticleEmitters.h"
-#include "game/Font.h"
 #include "game/QuadParticleTask.h"
 #include "game/ParticleTask.h"
 #include "game/ParticleTasks.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/Scene.h"
 #include "game/TrigPoly.h"
 #include "game/TransformPoints.h"
@@ -23,14 +21,13 @@
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/PsVec.h"
 #include "game/RotatePoint.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/fabsf.h"
-#include "game/ParticleTexCoords.h"
-#include "game/game.h"
-#include "game/main.h"
 #include "game/TevSlotOption.h"
 #include "game/ParticleEmitter.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXStruct.h"
+#include "dolphin/gx/GXVert.h"
 
 /* Gravity on the particles. */
 Vec g_quadParticleGravity = { 0.0f, -9.8f, 0.0f };

@@ -1,13 +1,12 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
+#include <stddef.h>
+
 #include "game/FadeState.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/RenderEngine.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
-#include "game/Font.h"
 #include "game/Mtx44Identity.h"
 #include "game/AlignedMtx44.h"
 #include "game/FastSqrt.h"
@@ -15,8 +14,11 @@
 #include "game/MtxRowConcat.h"
 #include "game/CameraMatrices.h"
 #include "game/InitDrawItemRecord.h"
-
 #include "game/MathConstants.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
+#include "game/DrawItemList.h"
 
 /**
  * @note Address: 0x8013F718

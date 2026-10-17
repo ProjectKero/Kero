@@ -1,5 +1,8 @@
 #include "game/DrawNineSliceFrame.h"
+
 #include "game/RenderPipeline.h"
+#include "dolphin/types.h"
+#include "game/DrawQuad.h"
 
 /* A texture sub-rectangle in texels. */
 typedef struct TexelRect {

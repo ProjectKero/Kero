@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/LinkPoolNodeToChain.h"
-#include "game/Scene.h"
+#include "game/ShapeRecord.h"
 
 /**
  * @note Address: 0x8012A4B4

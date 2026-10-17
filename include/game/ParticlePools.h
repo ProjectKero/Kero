@@ -10,6 +10,8 @@
 #include <dolphin/mtx.h>
 #include "game/StepTrailPool.h"
 
+struct SceneView;
+
 /* Modes: 0 BuildNoisePool, 2 BuildRibbonPool, 4 BuildWavePool, 3 builds the trail pool
  * table[index] of `owner` from `params` (a TrailPoolParams); others do nothing. */
 void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params);

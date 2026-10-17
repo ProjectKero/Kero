@@ -1,8 +1,8 @@
-#include "game/BitArray.h"
 #include <dolphin/types.h>
+
+#include "game/BitArray.h"
 #include "game/TextureCatalog.h"
 #include "game/AlignedMtx44.h"
-#include <dolphin/gx.h>
 #include "game/RenderPipeline.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/DrawQuad.h"
@@ -15,24 +15,23 @@
 #include "game/GameStates.h"
 #include "game/ResultsScreenContext.h"
 #include "game/SaveSlotState.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/WidgetRecord.h"
 #include "game/WidgetRecords.h"
 #include "game/TypewriterText.h"
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
+#include "dolphin/gx/GXEnum.h"
+#include "game/Character.h"
+#include "game/WorldHubCourse.h"
+#include "musyx/musyx.h"
 
 #define MAX_SCORE 999999
+#include <string.h>
+
 #include "game/KeroVM.h"
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/Scene.h"
-#include <dolphin/types.h>
-#include <string.h>
 #include "game/FadeState.h"
 #include "game/PadTriggerPopup.h"
-#include "game/ChampionLevel.h"
 #include "game/PlayUISound.h"
 #include "game/ResultsPhases.h"
 #include "game/SfxEmitters.h"
@@ -40,19 +39,14 @@
 #include "game/FrontEnd.h"
 #include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
-#include <dolphin/types.h>
 #include "game/AssetTables.h"
 #include "game/SetAnimChannelNodeFlag.h"
 #include "game/ActorTreeOps.h"
 #include "game/DolphinRuntimeState.h"
-
-
 #include "game/DvdReadMode.h"
 #include "game/GameSystem.h"
 #include "game/PollPads.h"
 #include "game/SetupHelpPopupWidget.h"
-#include "game/PlanetSelectState.h"
-#include "game/PlanetSelect.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
 #include "doom/z_zone.h"
@@ -63,8 +57,6 @@
 #include "game/SceneCamera.h"
 #include "game/ResourceSlotTable.h"
 #include "game/LoadDvdAssetEntry.h"
-#include "game/game.h"
-#include "game/main.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/Actor.h"
 #include "game/RenderSlotExtraData.h"

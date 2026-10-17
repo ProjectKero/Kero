@@ -1,19 +1,17 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/TickMammothEvent.h"
 #include "game/Actor.h"
 #include "game/MammothEventExtraData.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/Scene.h"
 #include "game/KeroVM.h"
 #include "game/ShapeSkinning.h"
 #include "game/SfxEmitters.h"
 #include "game/ActorMovement.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/FastSqrt.h"
 
 

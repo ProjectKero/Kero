@@ -1,7 +1,9 @@
 #include <dolphin/types.h>
 #include <string.h>
+
 #include "doom/z_zone.h"
 #include "game/CreateTextWindow.h"
+#include "game/TextWindow.h"
 
 /**
  * @note Address: 0x800CEC48

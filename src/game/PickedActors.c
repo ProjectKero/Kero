@@ -1,10 +1,9 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include <dolphin/os.h>
 #include <string.h>
+
 #include "doom/z_zone.h"
 #include "game/Actor.h"
-#include "game/ActorStateContext.h"
 #include "game/AppendShapeTableEntry.h"
 #include "game/ProjectileSweep.h"
 #include "game/DolphinRuntimeState.h"
@@ -14,21 +13,19 @@
 #include "game/FastSqrt.h"
 #include "game/ActorMovement.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/PsVec.h"
 #include "game/ShapeSkinning.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/SaveSlotState.h"
 #include "game/Scene.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/ShapeRecord.h"
 #include "game/SpiderwebExtraData.h"
 #include "game/KeroVM.h"
 #include "game/KeroNatives.h"
 #include "game/fabsf.h"
+#include "dolphin/os/OSCache.h"
+#include "game/MotionSweep.h"
 
 
 #if defined(__MWERKS__)
@@ -36,7 +33,6 @@
 #else
 #define ASM
 #endif
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ActorTreeOps.h"
 #include "game/ActorCode.h"

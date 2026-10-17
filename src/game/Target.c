@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/RenderSlotExtraData.h"
 #include "game/Actor.h"
 #include "game/BonusBubbleExtraData.h"
@@ -7,13 +9,12 @@
 #include "game/ResetLevelExitGlobals.h"
 #include "game/ActorMovement.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/Scene.h"
 #include "game/SetCurrentActorContext.h"
 #include "game/KeroVM.h"
 #include "game/Target.h"
+#include "dolphin/mtx.h"
 
 TargetRingSets g_targetRings;
 TargetBoxes g_targetBoxes[1];

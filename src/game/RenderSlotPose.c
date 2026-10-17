@@ -1,11 +1,10 @@
 #include <dolphin/types.h>
+
 #include "game/Actor.h"
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ShapeSkinning.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/RenderSlotPose.h"
-#include "game/WorldHub.h"
 #include "game/fabsf.h"
 #include "game/PsVec.h"
 #include "game/GroundProbe.h"
@@ -15,9 +14,12 @@
 #include "game/SfxEmitters.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
-#include "game/RenderPipeline.h"
 #include "game/SweepCollision.h"
+#include "dolphin/mtx.h"
+#include "game/DrawItemList.h"
+#include "game/ParseResourceBlobAndComputeBounds.h"
+#include "game/ShapeRecord.h"
+#include "game/WorldHubState.h"
 
 /*
  * Posed render slots: a hub character's current pose picks its animation.

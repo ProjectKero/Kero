@@ -1,10 +1,9 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
 #include "game/AccumulateStickWiggle.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/StickWiggle.h"
 
 

@@ -1,6 +1,9 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
+
 #include "game/DrawOctreeNodeSlot.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "game/OctreeNode.h"
 
 /* Retail recomputes each unrolled index loop's trip count inside the
  * face loop instead of hoisting it. */

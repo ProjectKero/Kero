@@ -1,7 +1,8 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/GetActiveWidgetRecordMask.h"
 #include "game/WidgetRecords.h"
-#include "game/WidgetRecord.h"
 
 /**
  * @note Address: 0x80098A5C

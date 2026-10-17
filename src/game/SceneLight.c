@@ -1,11 +1,13 @@
 #include <dolphin/types.h>
 #include <stddef.h>
 #include <string.h>
+
 #include "game/SceneLight.h"
 #include "doom/z_zone.h"
 #include "game/Scene.h"
 #include "game/RenderPipeline.h"
 #include "game/PsVec.h"
+#include "game/RenderPipelineState.h"
 
 static void EndFinishedFade(SceneLight *light, f32 t);
 

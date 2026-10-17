@@ -1,13 +1,9 @@
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
+#include <stddef.h>
+
 #include "game/PsVec.h"
-#include <dolphin/gx.h>
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/RenderPipeline.h"
-#include "game/Font.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/TrigPoly.h"
 #include "game/TransformPoints.h"
@@ -15,6 +11,12 @@
 #include "game/Slimy.h"
 #include "game/BurstPool.h"
 #include "game/AlignedMtx44.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXStruct.h"
+#include "dolphin/gx/GXVert.h"
+#include "dolphin/mtx.h"
+#include "game/ShapeRecord.h"
 
 
 #if defined(__MWERKS__)
@@ -32,11 +34,9 @@
 #endif
 #include "game/ActorAlloc.h"
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/Scene.h"
 #include "game/SfxEmitters.h"
 #include "game/MTRandom.h"
-#include "game/RandomAndFloatSplitUtils.h"
 #include "game/SlimyExtraData.h"
 #include "game/ShapeSkinning.h"
 #include "game/MotionNodeState.h"
@@ -44,7 +44,6 @@
 #include "game/MotionSweep.h"
 #include "game/FastSqrt.h"
 #include "game/ActorMovement.h"
-
 #include "game/OctreeCollision.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/KeroVM.h"

@@ -2,7 +2,7 @@
 #define GAME_NOPCLUSTER_800B9C20_H
 
 #include "game/WidgetRecord.h"
-#include "game/WidgetRecords.h"
+#include "game/Font.h"
 
 void DrawWidgetGlyphsMode3(WidgetRecord *record, FontAtlasContext *atlas);
 void DrawWidgetGlyphsMode2(WidgetRecord *record, FontAtlasContext *atlas);

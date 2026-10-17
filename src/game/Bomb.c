@@ -1,27 +1,24 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/Scene.h"
-#include "game/game.h"
-#include "game/GameStates.h"
-#include "game/main.h"
 #include "game/Bomb.h"
 #include "game/ActorMovement.h"
 #include "game/KeroVM.h"
 #include "game/Actor.h"
 #include "game/BombExtraData.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
-#include "game/ActorStateContext.h"
 #include "game/CarryExtraData.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/PsVec.h"
 #include "game/Vec3Math.h"
-
-
 #include "game/ActorCode.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/MotionSweep.h"
+#include "game/RenderPipeline.h"
+#include "game/RenderPipelineState.h"
+#include "game/RenderSlotExtraData.h"
 
 static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, BombExtraData *extra);
 

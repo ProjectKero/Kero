@@ -1,17 +1,14 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <string.h>
+
 #include "game/SceneCamera.h"
 #include "game/PlaneOutcode.h"
-#include "game/PSMathAsm.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/TrigPoly.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/RenderPipeline.h"
 
 #if defined(__MWERKS__)

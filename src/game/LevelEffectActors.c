@@ -1,16 +1,15 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/ParticleTask.h"
-#include "game/ParticleTasks.h"
 #include "game/LevelEffectActors.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/Scene.h"
-#include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/ActorTrails.h"
 #include "game/AllocActorSlot.h"
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x8008A7D0

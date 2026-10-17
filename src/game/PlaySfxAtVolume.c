@@ -1,5 +1,3 @@
-#include <dolphin/types.h>
-
 /**
  * @note Address: 0x800CC5BC
  * @note Size: 0x24
@@ -17,6 +15,7 @@
  */
 #include "game/SoundSystem.h"
 #include "game/PlaySfxAtVolume.h"
+#include "musyx/musyx.h"
 
 void PlaySfxAtVolume(s32 a, s32 b) {
     StartSfxVoice(a, b, 0x40);

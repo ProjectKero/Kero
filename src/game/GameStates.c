@@ -27,8 +27,7 @@
    own typed slot pointer), never called. */
 
 #include <dolphin/types.h>
-#include "game/DispatchActorMovementState.h"
-#include "game/ActorMovement.h"
+
 #include "game/GameState.h"
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
@@ -44,13 +43,9 @@
 #include "game/Shop.h"
 #include "game/SoundTestStateCluster.h"
 #include "game/VsArena.h"
-#include "game/VsSetupWizardState.h"
 #include "game/VsSetupWizard.h"
-#include "game/PlanetSelectState.h"
 #include "game/PlanetSelect.h"
-#include "game/WorldHubState.h"
 #include "game/WorldHub.h"
-#include "game/HolePreviewState.h"
 #include "game/FrontEnd.h"
 #include "game/Gashapon.h"
 #include "game/SaveScreen.h"
@@ -58,14 +53,12 @@
 #include "game/JpTitleState.h"
 #include "game/VsSetupState.h"
 #include "game/GameBoot.h"
-#include "game/ThrowResult.h"
-#include "game/ActorTrails.h"
-#include "game/Motion.h"
-#include "game/DispatchActorHit.h"
-#include "game/NumberPopup.h"
-#include "game/SfxEmitters.h"
-#include "game/SetActorReactionKindAndSwitchAnim.h"
-#include "game/ChampionIntro.h"
+#include "dolphin/os/OSReset.h"
+#include "dolphin/os/OSResetSW.h"
+#include "dolphin/vi/vifuncs.h"
+#include "game/LevelTransitionParams.h"
+#include "game/VibrationWaveformChannel.h"
+#include "musyx/musyx.h"
 
 #pragma force_active on
 
@@ -158,17 +151,15 @@ GameStateEntry g_gameStates[23] = {
 
 
 #include <dolphin/os.h>
-#include <dolphin/vi.h>
 #include <string.h>
-#include "game/game.h"
+#include <dolphin/pad.h>
+
 #include "game/main.h"
 #include "game/DvdReadMode.h"
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "doom/z_zone.h"
 #include "game/RenderPipelineState.h"
-#include "game/LanguageMenu.h"
-#include "game/SetLanguageStringTables.h"
 #include "game/GameSystem.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
@@ -180,16 +171,11 @@ GameStateEntry g_gameStates[23] = {
 #include "game/CardWorkerJobs.h"
 #include "game/WidgetRecords.h"
 #include "game/PadTriggerPopup.h"
-#include "game/SongBank.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/SoundSystem.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
-#include <dolphin/pad.h>
 #include "game/GameSettings.h"
 #include "game/WorldHubCourse.h"
-#include "game/CompareLevelTransitionParamRecords.h"
 #include "game/SaveSlotState.h"
 #include "game/TextWindow.h"
 #include "game/SeedRandomState.h"
@@ -197,7 +183,6 @@ GameStateEntry g_gameStates[23] = {
 #include "game/StartDvdDriveStatusThread.h"
 #include "game/UpdateAmbientSoundChannelAndMusicStream.h"
 #include "game/InitSoundBankAndAmbientChannels.h"
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 
 /* Real localized-asset-filename language-suffix table (found via this

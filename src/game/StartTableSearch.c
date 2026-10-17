@@ -1,12 +1,11 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+
 #include "game/Vec3Math.h"
 #include "game/TrigPoly.h"
 #include "game/PsVec.h"
 #include "game/StartTableSearch.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 
 /**
  * @note Address: 0x800988F8

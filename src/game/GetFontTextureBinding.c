@@ -1,10 +1,5 @@
-#include <dolphin/types.h>
 #include "game/Font.h"
-#include "game/RenderPipeline.h"
 #include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
-#include "game/InitDrawItemRecord.h"
-#include "game/TexBindingCacheAlloc.h"
 #include "game/GetFontTextureBinding.h"
 
 /**

@@ -1,13 +1,13 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/SetupHelpPopupWidget.h"
 #include "game/LocalizedText.h"
 #include "game/PadTriggerPopup.h"
-#include "game/ChampionLevel.h"
 #include "game/HelpPopupCallback.h"
-#include "game/DrawHelpPopup.h"
-
 #include "game/FrontEnd.h"
 #include "game/SaveSlotState.h"
+#include "game/TextureCacheEntry.h"
 
 /* Adds a popup item for each of the `count` hints from `first` on that the
  * current save slot has seen, texts from `table`; the first one added is

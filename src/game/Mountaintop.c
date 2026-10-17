@@ -1,21 +1,15 @@
-#include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/MountaintopExtraData.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/KeroVM.h"
 #include "game/ActorInitValueSecondHopTargets.h"
-#include "game/AlignToTrackSegment.h"
 #include "game/BillboardNumberActor.h"
 #include "game/Vec3Math.h"
-#include "game/DispatchActorMovementState.h"
 #include "game/ActorMovement.h"
-#include "game/FloatSplitUtil.h"
-#include "game/HsvConversion.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/InvokeMarkerCallbackE.h"
 #include "game/PsVec.h"
@@ -23,8 +17,6 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/Scene.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/Mountaintop.h"
 #include "game/BuildSideBasisFromDirection.h"
 #include "game/CatmullRomSpline.h"
@@ -33,8 +25,8 @@
 #include "game/fabsf.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/DinoBird.h"
-#include "game/MTRandom.h"
 #include "game/UnitAxes.h"
+#include "musyx/musyx.h"
 
 // FIXME: I think we have misidentified this actor. The behaviors seem off. We need to re-investigate this. 
 

@@ -1,4 +1,3 @@
-#include <dolphin/types.h>
 #include "doom/z_zone.h"
 #include "game/DestroyTextWindow.h"
 

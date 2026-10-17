@@ -4,11 +4,10 @@
  * with the code that selects it (KERO_NATIVE_BASE + index); the entries
  * follow the retail table's relocations (.data:0x80166C58). */
 
-#include <dolphin/types.h>
 #include "game/KeroVM.h"
 #include "game/KeroNatives.h"
 #include "game/GimmickNatives.h"
-#include "game/StrokePlay.h"
+#include "game/KeroCodes.h"
 
 
 KeroNative g_keroNatives[KERO_NATIVE_COUNT] = {

@@ -1,8 +1,9 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/CountActorChainLength.h"
 #include "game/Actor.h"
 #include "game/TinyTeeExtraData.h"
-#include "game/TinyTee.h"
 
 /**
  * @note Address: 0x80037138

@@ -1,5 +1,3 @@
-#include <dolphin/types.h>
-#include <dolphin/mtx.h>
 #include "game/ScaleMtx44Rows3.h"
 
 #if defined(__MWERKS__)

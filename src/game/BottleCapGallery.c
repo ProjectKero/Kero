@@ -1,13 +1,11 @@
-#include "game/BitArray.h"
 #include <dolphin/types.h>
+
+#include "game/BitArray.h"
 #include "game/AlignedMtx44.h"
 #include "game/BottleCapGallery.h"
 #include "game/Color4f.h"
-#include "game/ChampionLevel.h"
 #include "game/FadeState.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
 #include "game/PollPads.h"
 #include "game/Mtx44Identity.h"
@@ -15,8 +13,6 @@
 #include "game/Scene.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/TrigPoly.h"
 #include "game/RenderPipelineState.h"
 #include "game/RenderPipeline.h"
@@ -24,27 +20,30 @@
 #include "game/Mtx44Mtx33Convert.h"
 #include "game/MtxRowConcat.h"
 #include "game/SceneViewCameras.h"
-#include "game/AnimBlendState.h"
 #include "game/ModelNodeDraw.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
-#include "game/LocalizedText.h"
+#include "dolphin/mtx.h"
+#include "dolphin/pad.h"
+#include "game/MathConstants.h"
+#include "game/ShapeRecord.h"
+#include "musyx/musyx.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
 #else
 #define ASM
 #endif
+#include <string.h>
+
 #include "game/Font.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/Actor.h"
 #include "game/SaveSlotState.h"
-#include "game/FrontEndState.h"
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
-#include <string.h>
 #include "game/SceneCamera.h"
 
 /* The Bottle Cap gallery screen's own private 0x7C0-byte TexturedRect

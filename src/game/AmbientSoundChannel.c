@@ -1,10 +1,12 @@
-#include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/AmbientSoundChannel.h"
 #include "game/AmbientSoundChannelState.h"
 #include "game/SoundSystem.h"
 #include "game/AssetTables.h"
 #include "game/SongBank.h"
 #include "game/LoadDvdAssetEntry.h"
+#include "musyx/musyx.h"
 
 AmbientSoundChannelState g_ambientSoundChannelState[8];
 

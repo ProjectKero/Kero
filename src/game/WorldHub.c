@@ -1,11 +1,15 @@
 /* The world hub (GAME_STATE_WORLD_HUB, state 3): one translation unit from
  * 0x80043D4C to 0x8004769C with its own .data and .sdata2. Retail generates
  * it deferred, so the functions below run from the highest address down. */
-#include "game/BitArray.h"
 #include <dolphin/types.h>
+#include <string.h>
+#include <dolphin/pad.h>
+#include <stdlib.h>
+#include <dolphin/mtx.h>
+
+#include "game/BitArray.h"
 #include "game/TextureCatalog.h"
 #include "game/LocalizedText.h"
-#include <string.h>
 #include "game/WorldHubState.h"
 #include "game/WorldHub.h"
 #include "game/SelectScreenState.h"
@@ -16,9 +20,7 @@
 #include "game/GameStates.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawItemList.h"
-#include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
-#include "game/TexBindingCacheAlloc.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/SceneCamera.h"
 #include "game/SceneViewCameras.h"
@@ -30,7 +32,6 @@
 #include "game/CatmullRomSpline.h"
 #include "game/ClearDepthSortedDrawList.h"
 #include "game/DrawDepthSortedDrawList.h"
-#include "game/GimmickNatives.h"
 #include "game/CameraMatrices.h"
 #include "game/Vec3Math.h"
 #include "game/MtxRowConcat.h"
@@ -48,12 +49,10 @@
 #include "game/ChampionLevel.h"
 #include "game/PlayUISound.h"
 #include "game/macros.h"
-#include "game/MTRandom.h"
 #include "game/WorldHubCourse.h"
 #include "game/CompareLevelTransitionParamRecords.h"
 #include "game/LevelTransitionParams.h"
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/Movie.h"
 #include "game/DestroyTextWindow.h"
 #include "thp/THPPlayer.h"
@@ -61,29 +60,22 @@
 #include "game/SetTextWindowBuffer.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/RenderSlotPose.h"
-#include <dolphin/pad.h>
 #include "game/GameSystem.h"
 #include "game/PollPads.h"
-#include "game/LanguageStringTables.h"
 #include "game/WidgetRecords.h"
 #include "game/WidgetRecord.h"
 #include "game/QuatSlerp.h"
 #include "game/PlaySfxAtVolume.h"
 #include "game/QuatMath.h"
-#include "game/NormalizeQuat.h"
 #include "game/QuatToMtx44.h"
 #include "game/NormalizeVec2InPlace.h"
 #include "game/AlignedQuaternion.h"
-#include "game/AlignedVec4.h"
 #include "game/FadeState.h"
 #include "game/ActorWalker.h"
 #include "game/KeroVM.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/ActorSlots.h"
-#include "game/PlanetSelectState.h"
-#include "game/PlanetSelect.h"
 #include "game/RenderSlotExtraData.h"
-#include <stdlib.h>
 #include "game/main.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
@@ -93,15 +85,16 @@
 #include "doom/z_zone.h"
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
-#include <dolphin/mtx.h>
 #include "game/SetTaskManagerSlot.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/SetAnimChannelNodeFlag.h"
 #include "game/SetBgmVolume.h"
 #include "game/SetSeVolume.h"
-#include "game/game.h"
 #include "game/TextureCacheFade.h"
 #include "game/MathConstants.h"
+#include "dolphin/gx/GXEnum.h"
+#include "game/ShapeRecord.h"
+#include "musyx/musyx.h"
 
 
 #define WORLD_HUB_PLANET_SLOT 5

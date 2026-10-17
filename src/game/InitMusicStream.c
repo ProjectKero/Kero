@@ -1,4 +1,3 @@
-#include <dolphin/types.h>
 #include "game/SoundSystem.h"
 #include "game/InitMusicStream.h"
 

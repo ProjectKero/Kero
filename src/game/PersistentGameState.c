@@ -1,17 +1,11 @@
 #include <dolphin/types.h>
-#include <dolphin/os.h>
 #include <dolphin/mtx.h>
-#include "game/AnimSkeleton.h"
-#include "game/PersistentGameState.h"
+
 #include "game/GameSystem.h"
-#include "doom/z_zone.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
-#include "game/RenderPipeline.h"
 #include "game/StreamBuffer.h"
-#include "game/CloseStreamBufferSlot.h"
-#include "game/OpenDvdAudioStream.h"
-#include "game/SeekStreamBufferSlot.h"
+#include "dolphin/os/OSMutex.h"
+#include "dolphin/os/OSThread.h"
 
 /* Game .bss 0x80297590-0x8029BC30, defined in reverse address order
  * (MWCC emits .bss in reverse declaration order). */

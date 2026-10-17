@@ -3,10 +3,12 @@
 #include <dolphin/card.h>
 #include <dolphin/dvd.h>
 #include <string.h>
-#include "game/CardWorkerState.h"
-#include "game/DolphinRuntimeState.h"
+
 #include "game/CardFileRecordScan.h"
 #include "game/CardWorkerThread.h"
+#include "dolphin/os/OSCache.h"
+#include "dolphin/os/OSMutex.h"
+#include "dolphin/os/OSSerial.h"
 
 #define TRUNC(n, a) (((n)) & ~((a) - 1))
 

@@ -1,14 +1,12 @@
 #include <dolphin/types.h>
+
 #include "game/AlignedMtx44.h"
-#include "game/SetupHelpPopupWidget.h"
 #include "game/LocalizedText.h"
 #include "game/SelectScreenState.h"
-#include <dolphin/mtx.h>
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawQuad.h"
 #include "game/PadTriggerPopup.h"
-#include "game/ChampionLevel.h"
 #include "game/FrontEnd.h"
 #include "game/Mtx44Identity.h"
 #include "game/TextureCacheEntry.h"
@@ -16,9 +14,9 @@
 #include "game/DrawNineSliceFrame.h"
 #include "game/DrawHelpPopup.h"
 #include "game/PlayUISound.h"
-#include "game/HelpPopupCallback.h"
 #include "game/SaveSlotState.h"
 #include "game/MathConstants.h"
+#include "dolphin/gx/GXEnum.h"
 
 
 /* The scoreboard message frame per style (DrawNineSliceFrame). */

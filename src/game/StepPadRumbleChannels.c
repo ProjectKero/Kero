@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/pad.h>
+#include <stddef.h>
+
 #include "game/StepPadRumbleChannels.h"
 
 /* Retail's real codegen for this byte's 2 writes below uses `rlwimi`

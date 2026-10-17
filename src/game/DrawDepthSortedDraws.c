@@ -1,14 +1,13 @@
 #include <dolphin/types.h>
-#include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/DrawDepthSortedDraws.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/RenderPipeline.h"
 #include "game/Scene.h"
 

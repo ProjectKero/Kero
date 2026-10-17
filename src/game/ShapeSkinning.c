@@ -1,21 +1,19 @@
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/AlignedMtx44.h"
 #include "game/AnimSkeleton.h"
 #include "game/PersistentGameState.h"
 #include "game/AttachPoint.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/Actor.h"
 #include "game/ShapeSkinning.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
 #include "game/RenderSlotExtraData.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/ShapeRecord.h"
-#include <dolphin/mtx.h>
 #include "game/ParseResourceBlobAndComputeBounds.h"
-
 #include "game/MathConstants.h"
 #include "game/CameraMatrices.h"
 #include "game/PsVec.h"

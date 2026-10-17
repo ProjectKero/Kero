@@ -1,13 +1,12 @@
 #include <dolphin/types.h>
+#include <dolphin/pad.h>
+#include <dolphin/mtx.h>
+
 #include "game/CharacterStats.h"
 #include "game/LocalizedText.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
-#include <dolphin/pad.h>
 #include "game/main.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"
@@ -16,7 +15,6 @@
 #include "game/GetSoundMode.h"
 #include "game/Color4f.h"
 #include "game/ShapeSkinning.h"
-#include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/Vec3Math.h"
 #include "game/AimTurnHelpers.h"
@@ -25,35 +23,27 @@
 #include "game/ProjectileSweep.h"
 #include "game/ActorMovement.h"
 #include "game/PoolNodeList.h"
-#include "game/ReleasePoolNode.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/AlignedMtx44.h"
 #include "game/RotatePoint.h"
 #include "game/ActorSnapshot.h"
 #include "game/AnimSkeleton.h"
-#include "game/PersistentGameState.h"
 #include "game/QuatMath.h"
-#include "game/NormalizeQuat.h"
 #include "game/QuatToMtx44.h"
 #include "game/CameraMatrices.h"
-#include "game/AnimBlendState.h"
 #include "game/ModelNodeDraw.h"
 #include "game/RenderEngine.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
 #include "game/TransformPoints.h"
 #include "game/Mtx44Identity.h"
-#include <dolphin/gx.h>
 #include "game/MtxRowConcat.h"
 #include "game/Font.h"
-#include "game/game.h"
 #include "game/TevSlotOption.h"
 #include "game/ChampionIntro.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ThrowResult.h"
 #include "game/TransposeMtx44InPlace.h"
-
-
 #include "game/DrawPlayerMarkerBillboard.h"
 #include "game/ActorTreeOps.h"
 #include "game/LevelTransitionParams.h"
@@ -62,49 +52,46 @@
 #include "game/GimmickPartOwner.h"
 #include "game/SaveSlotState.h"
 #include "game/SetAnimChannelNodeFlag.h"
-#include "game/LoadLevelThread.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXStruct.h"
+#include "dolphin/gx/GXVert.h"
+#include "game/DrawItemList.h"
+#include "game/RenderSlotExtraData.h"
+#include "game/ShapeRecord.h"
+#include "musyx/musyx.h"
 
 
 /* Flags every spawned model gets (the catapult lacks 0x20000000). */
 #define SPAWNED_MODEL_FLAGS (0x28020000 | 0x40)
 
+#include <string.h>
+
 #include "game/PlayUISound.h"
 #include "game/TextBanner.h"
 #include "game/CurveKey.h"
 #include "game/CurveChannel.h"
-#include "game/CurveTracks.h"
-#include "game/EvaluatePackedCurve.h"
-#include "game/GetVecTrackLastFrame.h"
 #include "game/KeroVM.h"
 #include "game/SceneViewCameras.h"
-
 #include "game/SetUnlockFlag.h"
 #include "game/TextLinePair.h"
 #include "game/DrawQuad.h"
 #include "game/ResourceSlotTable.h"
-#include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/SetActorRotFromMtxColumns.h"
 #include "game/UnitAxes.h"
-#include "game/MTRandom.h"
 #include "game/MathConstants.h"
 #include "game/MotionSweep.h"
 #include "game/fabsf.h"
-#include "game/InitPadRumbleChannelTable.h"
-#include <math.h>
 #include "game/SfxEmitters.h"
 #include "doom/z_zone.h"
 #include "game/ActorWalker.h"
 #include "game/ResolvedCourseHandle.h"
-#include "game/SetActorReactionKindAndSwitchAnim.h"
-
-
 #include "game/SparkParticles.h"
 #include "game/TrigPoly.h"
 #include "game/InitRumbleChannelPattern.h"
 #include "game/GetReflectionAngle.h"
 #include "game/IndexedElementArray.h"
-#include <string.h>
 #include "game/GetSkyDomePosition.h"
 
 /* StartSceneViewOverhead's real 4-arg (marker, refPos, dirVec, height) shape was
@@ -119,13 +106,7 @@
 
 #include "game/PickNextUnfinishedPlayer.h"
 #include "game/InitDrawItemRecord.h"
-#include "game/SceneCamera.h"
-#include "game/Ending.h"
-#include "game/FloatSplitUtil.h"
-#include "game/HsvConversion.h"
-
 #include "game/ChampionDraw.h"
-#include "game/ShotMeter.h"
 #include "game/DecalDraws.h"
 #include "game/BillboardNumberActor.h"
 #include "game/DrawStickWigglePrompt.h"
@@ -136,26 +117,11 @@
 #include "game/WidgetRecords.h"
 #include "game/DriveRumbleMotor.h"
 #include "game/AdvanceRumbleWaveforms.h"
-#include "game/CatalogDisplay.h"
-#include "game/LayoutCatalogDisplay.h"
 #include "game/ReleaseObjectPoolNodes.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/StepPadRumbleChannels.h"
 #include "game/StopAmbientTrack.h"
-
-
-/* Real 2-arg call shape confirmed via all 3 of this function's own call
- * sites (a field value + a constant 1 flag) - no other project-wide
- * caller exists yet to cross-check. */
-/* Real 4th-GPR-arg call shape - the 2nd arg register genuinely holds a
- * dead/reused value at this call site (g_resolvedCourseHandle's own
- * hazardSoundSlot field, left over from the preceding `StartKeroEvent` block
- * above), not a
- * freshly-computed real parameter; passed as 0 here (known non-byte-
- * exact residual). See UpdateWobbleSpring for this same
- * callee's other established 4-arg call shape. */
-#include "game/GameStates_3.h"
 #include "game/FastSqrt.h"
 #include "game/SpawnGlowRingNode.h"
 #include "game/SetRumbleEnabled.h"

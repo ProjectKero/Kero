@@ -1,28 +1,24 @@
 #include "game/ActorTrails.h"
+
 #include <dolphin/types.h>
 #include <float.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
+#include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/MergeAabbTreeRecursive.h"
 #include "game/WorldHub.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/SweepCollision.h"
 #include "game/KeroVM.h"
-
-
 #include "game/Motion.h"
 #include "game/DispatchActorHit.h"
 #include "game/NumberPopup.h"
 #include "game/SfxEmitters.h"
 #include "game/ParticleTasks.h"
-#include <dolphin/mtx.h>
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/ParticleTask.h"
-#include "game/DispatchActorMovementState.h"
 #include "game/ActorMovement.h"
 #include "game/ShapeSkinning.h"
 #include "game/RenderSlotExtraData.h"

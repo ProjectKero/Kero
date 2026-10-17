@@ -1,10 +1,14 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
+#include <stddef.h>
+
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/TextureCacheFade.h"
 #include "game/TextLayout.h"
 #include "game/ResetFontAtlas.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
 
 
 extern FontAtlasContext g_fontAtlas1; /* real storage in game/DolphinRuntimeState.c */

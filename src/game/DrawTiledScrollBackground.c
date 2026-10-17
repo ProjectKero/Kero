@@ -1,13 +1,13 @@
 #include <dolphin/types.h>
+
 #include "game/DrawQuad.h"
-#include <dolphin/gx.h>
-#include "game/game.h"
-#include "game/GameStates.h"
-#include "game/main.h"
 #include "game/TevSlotOption.h"
 #include "game/RenderPipeline.h"
-#include "game/Font.h"
 #include "game/DrawTiledScrollBackground.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
+#include "game/RenderPipelineState.h"
 
 /**
  * @note Address: 0x80099D54

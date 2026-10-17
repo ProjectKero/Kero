@@ -1,12 +1,13 @@
 #include <dolphin/types.h>
-#include "game/CameraMatrices.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include <dolphin/mtx.h>
+
+#include "game/CameraMatrices.h"
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
 #include "game/Mtx44Identity.h"
 #include "game/TrigPoly.h"
+#include "game/AlignedMtx44.h"
+#include "game/BuildSideBasisFromDirection.h"
 
 /**
  * @note Address: 0x8014257C

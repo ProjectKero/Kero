@@ -1,4 +1,3 @@
-#include <dolphin/types.h>
 #include "game/ActorPool.h"
 #include "game/SetActorPoolShapeTable.h"
 

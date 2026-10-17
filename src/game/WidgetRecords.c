@@ -1,20 +1,16 @@
 #include <dolphin/types.h>
+#include <string.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <dolphin/mtx.h>
+
 #include "game/PsVec.h"
 #include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
-#include "game/game.h"
-#include "game/main.h"
 #include "game/WidgetRecords.h"
 #include "game/GlyphQuadCursor.h"
 #include "game/Vec3Math.h"
-#include <dolphin/gx.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
-#include <string.h>
-#include <stddef.h>
-#include <stdio.h>
 #include "game/PlayUISound.h"
 #include "game/KeroVM.h"
 #include "game/Scene.h"
@@ -22,19 +18,18 @@
 #include "doom/z_zone.h"
 #include "game/WidgetRecord.h"
 #include "game/TexBindingCacheAlloc.h"
-#include <dolphin/mtx.h>
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
-#include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/AlignedMtx44.h"
-#include "game/StrokePlayHud.h"
 #include "game/StrokePlayHudDraw.h"
 #include "game/TevSlotOption.h"
 #include "game/ResourceSlotTable.h"
 #include "game/NopCluster_800B9C20.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
 
 WidgetRecordManager *g_widgetRecordManager;
 

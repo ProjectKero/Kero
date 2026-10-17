@@ -1,25 +1,21 @@
 #include <dolphin/types.h>
+#include <dolphin/pad.h>
+#include <string.h>
+
 #include "game/GetTimingPressError.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/DrawTimingCountdown.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TexObjCache.h"
 #include "game/DrawQuad.h"
 #include "game/RenderPipeline.h"
-#include "game/game.h"
-#include "game/main.h"
 #include "game/TevSlotOption.h"
 #include "game/RenderPipelineState.h"
-#include "game/Font.h"
 #include "game/GameSystem.h"
-#include <dolphin/pad.h>
 #include "game/LatchTimingPress.h"
 #include "game/SetTimingCountdownStep.h"
 #include "game/PlayUISound.h"
 #include "game/StartTimingCountdown.h"
-#include <string.h>
 #include "game/ClearTimingCountdown.h"
 
 TimingCountdown g_timingCountdown;

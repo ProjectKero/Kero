@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <stddef.h>
 #include <string.h>
+
 #include "game/AlignedMtx44.h"
 #include "game/AnimSkeleton.h"
 #include "game/PersistentGameState.h"
@@ -11,6 +12,8 @@
 #include "game/PsVec.h"
 #include "game/QuatSlerp.h"
 #include "game/QuatToMtx44.h"
+#include "dolphin/mtx.h"
+#include "game/AlignedQuaternion.h"
 
 /* GetAnimKeyPos and GetAnimKeyRot written out as statements for
  * SampleAnimBoneTree. As inline calls they are still calls at the second

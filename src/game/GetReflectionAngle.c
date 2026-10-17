@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
+
 #include "game/TrigPoly.h"
 #include "game/GetReflectionAngle.h"
+#include "game/MathConstants.h"
 
 
 /**

@@ -1,7 +1,8 @@
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/ActorCode.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/Actor.h"
 #include "game/ClodExtraData.h"
 #include "game/PsVec.h"
@@ -11,12 +12,8 @@
 #include "game/fabsf.h"
 #include "game/Clod.h"
 #include "game/KeroVM.h"
-#include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/ActorTreeOps.h"
 #include "game/GimmickNatives.h"
@@ -25,6 +22,7 @@
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Vec3Math.h"
 #include "game/ResetLevelExitGlobals.h"
+#include "game/RenderSlotExtraData.h"
 
 /**
  * @note Address: 0x8006312C

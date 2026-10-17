@@ -1,28 +1,24 @@
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
-#include <dolphin/gx.h>
+#include <dolphin/mtx.h>
+
 #include "game/DecalDraws.h"
 #include "game/RenderPipeline.h"
 #include "game/IndexedElementArray.h"
-#include "game/Font.h"
 #include "game/OctreeCollision.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/PsVec.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/Scene.h"
-#include <dolphin/mtx.h>
 #include "game/Mtx44Identity.h"
-#include "game/game.h"
-#include "game/main.h"
 #include "game/TevSlotOption.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
 #include "game/Vec3Math.h"
-#include "game/AlignedVec4.h"
 #include "game/MarkerVertex.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
+#include "game/OctreeNode.h"
+#include "game/PlaneOutcode.h"
 
 /* Sends one decal vertex: its position, its normal, and a texture
  * coordinate projected straight down onto the decal's square. */

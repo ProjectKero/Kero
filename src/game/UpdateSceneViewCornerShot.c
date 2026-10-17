@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/CornerShot.h"
 #include "game/PsVec.h"
@@ -7,6 +9,8 @@
 #include "game/UnitAxes.h"
 #include "game/UpdateSceneViewCornerShot.h"
 #include "game/Vec3Math.h"
+#include "dolphin/mtx.h"
+#include "game/Scene.h"
 
 /**
  * @note Address: 0x80082ECC

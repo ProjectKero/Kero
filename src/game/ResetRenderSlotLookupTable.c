@@ -1,12 +1,10 @@
 #include <dolphin/types.h>
 #include <string.h>
+
 #include "doom/z_zone.h"
 #include "game/RenderSlotKeyTable.h"
-#include "game/InsertRenderSlotKeyRecordFast.h"
-#include "game/InsertRenderSlotKeyRecordSlow.h"
-#include "game/LookupRenderSlotKeyRecordFast.h"
-#include "game/LookupRenderSlotKeyRecordSlow.h"
 #include "game/ResetRenderSlotLookupTable.h"
+#include "game/AnimSkeleton.h"
 
 /**
  * @note Address: 0x8013BA7C

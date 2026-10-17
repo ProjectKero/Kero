@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+
 #include "game/ClassifyAabbCorners.h"
 #include "game/RenderPipeline.h"
 #include "game/TransformPoints.h"
@@ -9,6 +10,10 @@
 #include "game/RenderSlotItems.h"
 #include "game/GrowBounds.h"
 #include "game/PsVec.h"
+#include "game/Actor.h"
+#include "game/AnimBlendState.h"
+#include "game/Scene.h"
+#include "game/ShapeRecord.h"
 
 /**
  * @note Address: 0x80058118

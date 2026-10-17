@@ -1,14 +1,10 @@
 #include <dolphin/types.h>
-#include "game/RenderSlotKeyTable.h"
-#include "game/InsertRenderSlotKeyRecordFast.h"
-#include "game/InsertRenderSlotKeyRecordSlow.h"
-#include "game/LookupRenderSlotKeyRecordFast.h"
-#include "game/LookupRenderSlotKeyRecordSlow.h"
-#include "game/ResetRenderSlotLookupTable.h"
 #include <string.h>
+
+#include "game/RenderSlotKeyTable.h"
+#include "game/InsertRenderSlotKeyRecordSlow.h"
 #include "doom/z_zone.h"
 #include "game/AnimSkeleton.h"
-#include "game/PersistentGameState.h"
 
 // Artificial register-allocator perturbation: a wrapper around Z_Malloc with
 // no confirmed basis in retail source. It only moves the copy's allocation

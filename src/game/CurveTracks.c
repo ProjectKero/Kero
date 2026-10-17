@@ -1,26 +1,21 @@
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
+#include <dolphin/mtx.h>
+#include <string.h>
+
 #include "doom/z_zone.h"
 #include "game/CurveKey.h"
-#include "game/CurveChannel.h"
 #include "game/CurveTracks.h"
-#include "game/EvaluatePackedCurve.h"
-#include "game/GetVecTrackLastFrame.h"
 #include "game/QuatSplineKey.h"
 #include "game/QuatMath.h"
 #include "game/NormalizeQuat.h"
 #include "game/Vec3Math.h"
 #include "game/QuatToMtx44.h"
-#include <dolphin/mtx.h>
 #include "game/AlignedQuaternion.h"
 #include "game/PsVec.h"
 #include "game/QuatExpLog.h"
 #include "game/QuatInvert.h"
 #include "game/fabsf.h"
 #include "game/QuatSlerp.h"
-#include <string.h>
-#include "game/CatmullRomSpline.h"
 #include "game/NormalizeVec2InPlace.h"
 
 /* Finds the keys either side of `frame` (the first and last hold outside

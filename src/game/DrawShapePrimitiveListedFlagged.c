@@ -1,5 +1,5 @@
-#include <dolphin/types.h>
 #include "game/DrawShapePrimitiveListedFlagged.h"
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x80059F54

@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
+
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/SoundSystem.h"
+#include "musyx/musyx.h"
 
 /**
  * @note Address: 0x800CC540

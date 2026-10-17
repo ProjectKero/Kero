@@ -1,9 +1,8 @@
 #include <dolphin/types.h>
+
 #include "game/SetMysterySpacePrize.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/Actor.h"
 #include "game/MysterySpaceExtraData.h"
-#include "game/MysterySpace.h"
 #include "game/SpawnGimmickModels.h"
 
 /**

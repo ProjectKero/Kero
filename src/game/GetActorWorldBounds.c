@@ -1,5 +1,8 @@
 #include <dolphin/types.h>
+
 #include "game/GetActorWorldBounds.h"
+#include "dolphin/mtx.h"
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x800B7C14

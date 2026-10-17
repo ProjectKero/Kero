@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+
 #include "game/RumbleWaveforms.h"
-#include "game/VibrationWaveformFlags.h"
 #include "game/TrigPoly.h"
 #include "game/VibrationWaveformChannel.h"
 

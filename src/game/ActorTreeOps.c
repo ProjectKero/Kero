@@ -1,14 +1,9 @@
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/MotionNodeState.h"
-#include "game/UpdateCallbackMotion.h"
-#include "game/Motion.h"
-#include "game/MotionNodeOps.h"
-#include "game/SpinMotion.h"
-#include "game/UpdateFollowMotion.h"
 #include "game/ActorTreeOps.h"
 #include "game/PsVec.h"
 #include "game/UnitAxes.h"
@@ -16,23 +11,18 @@
 #include "game/fabsf.h"
 #include "game/AllocExtraBuffer.h"
 #include "game/PoolNodeList.h"
-#include "game/ReleasePoolNode.h"
 #include "game/AllocActorSlot.h"
 #include "game/GetSfxEmitterExtraDataSize.h"
 #include "game/Scene.h"
-
-#include "game/GimmickNatives.h"
 #include "game/TransformPoints.h"
 #include "game/GroundHeightProbes.h"
 #include "game/OctreeCollision.h"
-#include "game/DolphinRuntimeState.h"
 #include "doom/z_zone.h"
 #include "game/Octree.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/FreeActorVertexBuffer.h"
 #include "game/AnimSkeleton.h"
-#include "game/PersistentGameState.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/AllocShapeVertexBuffer.h"
 #include "game/ShapeSkinning.h"
@@ -42,11 +32,12 @@
 #include "game/InsertRenderSlotKeyRecordSlow.h"
 #include "game/LookupRenderSlotKeyRecordFast.h"
 #include "game/LookupRenderSlotKeyRecordSlow.h"
-#include "game/ResetRenderSlotLookupTable.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/MergeAabbTreeRecursive.h"
 #include "game/ActorPool.h"
-#include "game/SetActorPoolShapeTable.h"
+#include "game/GroundProbe.h"
+#include "game/ShapeRecord.h"
+#include "musyx/musyx.h"
 
    /* still undecompiled; real 2-arg signature confirmed in LevelState/FrontEndEntry.c */
   

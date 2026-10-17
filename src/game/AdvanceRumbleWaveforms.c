@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
+
 #include "game/AdvanceRumbleWaveforms.h"
 #include "game/RumbleWaveforms.h"
+#include "game/VibrationWaveformChannel.h"
 
 /**
  * @note Address: 0x8013F894

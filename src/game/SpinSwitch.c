@@ -1,4 +1,7 @@
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/RenderSlotExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/ActorCode.h"
@@ -7,24 +10,16 @@
 #include "game/Actor.h"
 #include "game/SpinSwitchExtraData.h"
 #include "game/MotionNodeState.h"
-#include "game/UpdateCallbackMotion.h"
-#include "game/Motion.h"
 #include "game/MotionNodeOps.h"
-#include "game/SpinMotion.h"
-#include "game/UpdateFollowMotion.h"
 #include "game/ActorMovement.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/KeroVM.h"
 #include "game/CarryExtraData.h"
 #include "game/RenderPipeline.h"
-#include <dolphin/mtx.h>
 #include "game/CameraMatrices.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/RotatePoint.h"

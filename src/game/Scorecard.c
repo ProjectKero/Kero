@@ -1,4 +1,7 @@
 #include <dolphin/types.h>
+#include <stdlib.h>
+#include <string.h>
+
 #include "game/Actor.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/DrawQuad.h"
@@ -7,15 +10,12 @@
 #include "game/Scene.h"
 #include "game/ScorecardContext.h"
 #include "game/Scorecard.h"
-#include <stdlib.h>
 #include "game/FadeState.h"
 #include "game/GameState.h"
 #include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
 #include "game/PollPads.h"
 #include "game/LevelTransitionParams.h"
-#include "game/LocalizedText.h"
 #include "game/PlayUISound.h"
 #include "game/SaveSlotState.h"
 #include "game/ScreenFadeOverlay.h"
@@ -23,25 +23,21 @@
 #include "game/SortLevelTransitionPlayers.h"
 #include "game/TickApproachIntegratorWidget.h"
 #include "game/WorldHubCourse.h"
-#include "game/CompareLevelTransitionParamRecords.h"
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/Planet.h"
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
-#include <string.h>
-#include "game/game.h"
 #include "game/main.h"
 #include "game/SceneViewCameras.h"
-#include "game/ChampionLevel.h"
 #include "game/Color4f.h"
-#include "game/macros.h"
 #include "game/DrawTiledScrollBackground.h"
 #include "game/DrawColoredQuadAtCorners.h"
 #include "game/DrawMultilineText.h"
-#include "game/RenderPipelineState.h"
 #include "game/LanguageStringTables.h"
 #include "game/ScrollingBackdrop.h"
+#include "game/ShapeRecord.h"
+#include "musyx/musyx.h"
 
 
 ScorecardContext *g_scorecardContext;

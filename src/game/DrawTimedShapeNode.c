@@ -1,26 +1,27 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
-#include <dolphin/os.h>
+#include <stddef.h>
+
 #include "game/AlignedMtx44.h"
 #include "game/ClassifyAabbCorners.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawTimedShapeNode.h"
-#include "game/FloatSplitUtil.h"
-#include "game/HsvConversion.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "doom/z_zone.h"
-#include "game/Font.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
 #include "perlin/noise.h"
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/ShapeRecord.h"
 #include "game/DrawPrimitiveStreams.h"
 #include "game/TrigPoly.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/mtx.h"
+#include "dolphin/os/OSCache.h"
+#include "game/Actor.h"
+#include "game/Scene.h"
 
 /**
  * @note Address: 0x80063760

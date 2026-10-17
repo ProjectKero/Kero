@@ -3,6 +3,9 @@
 
 #include <dolphin/types.h>
 
+/* A 32-bit Mersenne Twister output. */
+u32 MTRandom(void);
+
 /* A uniform random value in [-range, range): 15 random bits centred on
  * zero, scaled. A macro, not an inline function: an inline call changes
  * the scheduling at every retail site. */

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/MotionTrailBuffer.h"
+
 #include "game/Actor.h"
 #include "game/FrogLauncherExtraData.h"
 #include "game/SetFrogLauncherAimPoint.h"

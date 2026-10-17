@@ -6,46 +6,19 @@
  * Japanese text is Shift-JIS, written as \x escapes with the text in a
  * comment. */
 
+#include <stddef.h>
+
 #include "game/ModelAnimMarkerTimes.h"
-#include <dolphin/types.h>
 #include "game/CharacterStats.h"
 #include "game/LocalizedText.h"
-#include "game/SongBank.h"
-#include "game/AmbientSoundChannel.h"
-#include "game/SoundSystem.h"
 #include "game/WorldHubCourse.h"
-#include "game/CompareLevelTransitionParamRecords.h"
-#include "game/DrawQuad.h"
-#include "game/Motion.h"
-#include "game/DispatchActorHit.h"
-#include "game/Smushy.h"
-#include "game/DinoBird.h"
-#include "game/TickMammothEvent.h"
-#include "game/KeroNatives.h"
-#include "game/GimmickNatives.h"
-#include "game/RenderSlotPose.h"
-#include "game/WorldHub.h"
 #include "game/LanguageStringTables.h"
-#include "game/AssetTables.h"
 #include "game/ComboScoreTable.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/MovementKindParams.h"
-#include "game/ChampionLevel.h"
-#include "game/LevelTransitionParams.h"
 #include "game/TextLinePair.h"
-#include "game/SetupHelpPopupWidget.h"
-#include "game/ChampionDraw.h"
-#include "game/DrawFloatUvRectQuad.h"
-#include "game/SaveSlotSelectState.h"
-#include "game/SaveSlotSelect.h"
-#include "game/Slimy.h"
-#include "game/Snake.h"
-#include "game/FrogLauncher.h"
-#include "game/InitCtxSubtypeAndAllocExtraData.h"
 #include "game/Font.h"
-#include "game/RenderPipeline.h"
+#include "musyx/musyx.h"
 
 PlayerKindPreset g_playerKindPresets[15] = {
     {{0.2f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 3, 0, 0},

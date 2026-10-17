@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
+
 #include "game/RebaseShapeTextureIds.h"
+#include "game/ShapeRecord.h"
 
 /**
  * @note Address: 0x8012C4F0

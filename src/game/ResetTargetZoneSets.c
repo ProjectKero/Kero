@@ -1,6 +1,5 @@
-#include <dolphin/types.h>
-#include "game/TargetExtraData.h"
 #include <string.h>
+
 #include "game/ResetTargetZoneSets.h"
 #include "game/Target.h"
 

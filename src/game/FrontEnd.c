@@ -1,4 +1,7 @@
 #include <dolphin/types.h>
+#include <string.h>
+#include <dolphin/pad.h>
+
 #include "game/main.h"
 #include "game/TextureCatalog.h"
 #include "game/GameSettings.h"
@@ -11,23 +14,17 @@
 #include "game/DrawTiledScrollBackground.h"
 #include "game/DrawQuad.h"
 #include "game/PadTriggerPopup.h"
-#include "game/ChampionLevel.h"
 #include "game/FrontEndLayout.h"
 #include "game/LocalizedText.h"
-#include "game/game.h"
 #include "game/LanguageMenu.h"
 #include "game/SetLanguageStringTables.h"
 #include "game/TextureCacheEntry.h"
-#include "game/TexObjCache.h"
 #include "game/SaveSlotSelect.h"
 #include "game/PsVec.h"
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/FrontEndPhase.h"
 #include "game/ScreenFade.h"
 #include "game/ScreenFadeOverlay.h"
-#include <string.h>
-#include <dolphin/pad.h>
 #include "game/PlayUISound.h"
 #include "game/SetBgmVolume.h"
 #include "game/SetSeVolume.h"
@@ -52,6 +49,9 @@
 #include "game/Scene.h"
 #include "game/LevelTransitionParams.h"
 #include "game/MathConstants.h"
+#include "dolphin/gx/GXEnum.h"
+#include "game/DrawItemList.h"
+#include "musyx/musyx.h"
 
 
 FrontEndState *g_frontEndState;

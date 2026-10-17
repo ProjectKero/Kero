@@ -1,24 +1,19 @@
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
-#include <dolphin/gx.h>
+#include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
 #include "game/RenderPipeline.h"
-#include "game/Font.h"
 #include "game/ShapeRecord.h"
 #include "game/TransposeMtx44InPlace.h"
 #include "game/Fly.h"
 #include "game/Scene.h"
-#include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
-#include <dolphin/mtx.h>
 #include "game/FlyExtraData.h"
 #include "game/FrogLauncher.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/PsVec.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ActorMovement.h"
@@ -28,10 +23,11 @@
 #include "game/Vec3Math.h"
 #include "perlin/noise.h"
 #include "game/ActorCode.h"
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/ResetLevelExitGlobalsGroupB.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
 
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 s32 g_flyKind1Count;

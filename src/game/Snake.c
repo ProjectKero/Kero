@@ -1,20 +1,17 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/GrassBurstExtraData.h"
 #include "game/AlignedMtx44.h"
 #include "game/MtxRowConcat.h"
-#include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/TrigPoly.h"
 #include "game/Snake.h"
 #include "game/TransformPoints.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/Actor.h"
 #include "game/ShapeSkinning.h"
@@ -23,7 +20,6 @@
 #include "game/StickWiggle.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/ActorMovement.h"
-
 #include "game/OctreeCollision.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/KeroVM.h"

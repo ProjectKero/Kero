@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
+
 #include "game/DrawPadTriggerPopupNone.h"
+#include "game/PadTriggerPopup.h"
 
 /**
  * @note Address: 0x800BB8B4

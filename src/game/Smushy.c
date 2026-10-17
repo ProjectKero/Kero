@@ -1,27 +1,20 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/ParticleTask.h"
-#include "game/ParticleTasks.h"
 #include "game/Actor.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/ActorTreeOps.h"
 #include "game/StartFollowLimitTimer.h"
 #include "game/Smushy.h"
 #include "game/SpawnPositionedEmitter.h"
 #include "game/DrawPlayerMarkerBillboard.h"
-#include <dolphin/mtx.h>
 #include "game/SmushyExtraData.h"
-#include "game/ActorStateContext.h"
 #include "game/FastSqrt.h"
 #include "game/ActorAlloc.h"
-#include "game/BillboardNumberActor.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/LevelPlayerProximity.h"
 #include "game/MTRandom.h"
-#include "game/RandomAndFloatSplitUtils.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ActorMovement.h"
 #include "game/Scene.h"
@@ -31,7 +24,7 @@
 #include "game/ActorCode.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-#include "game/DepthSortedDrawList.h"
+#include "game/MotionSweep.h"
 
 static void ThrowFrogFromSmushy(Scene *scene, Actor *actor, SmushyState *sub);
 

@@ -1,11 +1,8 @@
-#include <dolphin/types.h>
-#include "game/LoadLevelThread.h"
-#include "game/main.h"
+#include <stddef.h>
+
 #include "game/CatalogDisplay.h"
 #include "game/LayoutCatalogDisplay.h"
-#include "game/ReleaseObjectPoolNodes.h"
 #include "game/LanguageStringTables.h"
-#include "game/LocalizedText.h"
 #include "game/Scene.h"
 #include "game/SceneViewCameras.h"
 #include "game/CameraMatrices.h"
@@ -13,17 +10,17 @@
 #include "game/Mtx44Mtx33Convert.h"
 #include "game/LayoutGlyphCells.h"
 #include "game/Font.h"
-#include "game/RenderPipeline.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
-#include "game/InitDrawItemRecord.h"
-#include "game/TexBindingCacheAlloc.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/AssetTables.h"
 #include "game/MathConstants.h"
 #include "game/AlignedMtx44.h"
+#include "dolphin/mtx.h"
+#include "game/Actor.h"
+#include "game/SceneLight.h"
+#include "musyx/musyx.h"
 
 /* The call boundary is load-bearing: indexing g_actorTable directly in
  * LayoutCatalogDisplay costs 12 raw diffs. Retail may or may not have had

@@ -1,10 +1,15 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/ResourceSlotTable.h"
 #include "game/TextureCatalog.h"
 #include "game/AssetTables.h"
 #include "doom/z_zone.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/TexBindingCacheAlloc.h"
+#include "game/TexObjCache.h"
+#include "game/TextureCacheEntry.h"
+#include "musyx/musyx.h"
 
 /* This unit's .sbss, defined last-first: MWCC emits uninitialized small data in reverse order. */
 s32 g_resourceSlotCount;

@@ -1,8 +1,8 @@
-#include <dolphin/types.h>
 #include "game/BuildSideBasisFromDirection.h"
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
 #include "game/UnitAxes.h"
+#include "dolphin/mtx.h"
 
 /**
  * @note Address: 0x8008DE7C

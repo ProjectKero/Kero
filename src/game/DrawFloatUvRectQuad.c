@@ -1,6 +1,9 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
+
 #include "game/DrawFloatUvRectQuad.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXVert.h"
 
 /**
  * @note Address: 0x800A5E64

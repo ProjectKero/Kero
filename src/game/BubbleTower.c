@@ -1,27 +1,21 @@
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/BubbleTowerExtraData.h"
 #include "game/BombExtraData.h"
 #include "game/MotionNodeState.h"
-#include "game/UpdateCallbackMotion.h"
-#include "game/Motion.h"
 #include "game/MotionNodeOps.h"
-#include "game/SpinMotion.h"
-#include "game/UpdateFollowMotion.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/Vec3Math.h"
 #include "game/PsVec.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/Scene.h"
 #include "game/ActorMovement.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/KeroVM.h"
 #include "game/UnitAxes.h"
-#include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
 #include "game/CameraMatrices.h"
 #include "game/ResetLevelExitGlobals.h"
@@ -33,11 +27,11 @@
 #include "game/Bomb.h"
 #include "game/TransformPoints.h"
 #include "game/BillboardNumberActor.h"
-#include "game/ActorStateContext.h"
 #include "game/SfxEmitters.h"
 #include "game/BonusBubbleExtraData.h"
 #include "game/AllocMotionActor.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
+#include "game/MotionSweep.h"
 
 /* The orbit ring's tuning: [0] the angle it turns at, per second, [1] the
  * spin angle StepBubbleTowerSpin reaches, [4] how long StepBubbleTowerTurn

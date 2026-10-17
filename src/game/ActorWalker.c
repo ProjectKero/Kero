@@ -1,18 +1,15 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/PsVec.h"
 #include "game/ShapeSkinning.h"
 #include "game/RenderSlotExtraData.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/fabsf.h"
 #include "game/ActorWalker.h"
-
 #include "game/ActorMovement.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/SfxEmitters.h"
 #include "game/ModelAnimMarkerTimes.h"
 #include "game/Vec3Math.h"
@@ -22,7 +19,6 @@
 #include "game/SweepCollision.h"
 #include "game/GroundProbe.h"
 #include "game/OctreeCollision.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/GroundHeightProbes.h"
 #include "game/AlignedMtx44.h"
 #include "game/TrigPoly.h"

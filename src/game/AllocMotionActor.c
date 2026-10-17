@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/ActorTreeOps.h"
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/AllocMotionActor.h"
 #include "game/Actor.h"

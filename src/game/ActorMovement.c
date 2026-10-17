@@ -1,23 +1,20 @@
 #include <dolphin/types.h>
 #include <float.h>
+#include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/SnapToAttachPoints.h"
 #include "game/ActorMovement.h"
 #include "game/InitDrawItemRecord.h"
 #include "game/RenderPipelineState.h"
 #include "game/GameStates.h"
-#include "game/RenderPipeline.h"
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/ChampionLevel.h"
 #include "game/ActorSnapshot.h"
 #include "game/IndexedElementArray.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
-#include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/GroundProbe.h"
 #include "game/OctreeCollision.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/Scene.h"
 #include "game/SweepCollision.h"
 #include "game/GroundHeightProbes.h"
@@ -27,16 +24,12 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/ClassifyAabbCorners.h"
 #include "game/AlignedMtx44.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/EnsureProbeOffset.h"
 #include "game/SweepQuery.h"
 #include "game/TransformPoints.h"
 #include "game/RotatePoint.h"
-
 #include "game/SfxEmitters.h"
-#include "game/PSMathAsm.h"
-
 #include "game/SparkParticles.h"
 #include "game/UnitAxes.h"
 #include "game/AdvanceTrackCursor.h"
@@ -47,46 +40,39 @@
 #include "game/Vec3Math.h"
 #include "game/KeroVM.h"
 #include "game/ProjectileSweep.h"
-#include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/ResolvedCourseHandle.h"
-
-#include "game/DispatchActorMovementState.h"
-
 #include "game/TouchMammothEventChild.h"
-#include "game/FloatSplitUtil.h"
-#include "game/HsvConversion.h"
 #include "game/DispatchActorHit.h"
 #include "game/GetReflectionAngle.h"
 #include "game/TryCollectMotionSweep.h"
 #include "game/SceneViewCameras.h"
-
 #include "game/GetActorWorldBounds.h"
 #include "game/GroundPlane.h"
 #include "game/LaunchLedgeMarker.h"
 #include "game/Motion.h"
-#include "game/MTRandom.h"
 #include "game/MotionSweep.h"
 #include "game/AlignToTrackSegment.h"
-#include "game/InitPadRumbleChannelTable.h"
 #include "game/ActorGroundFrame.h"
 #include "game/SceneCamera.h"
 #include "game/InitRumbleChannelPattern.h"
-#include "game/GroundProbeAsm.h"
 #include "game/GroundHeightAbove.h"
 #include "game/FloorBoundAt.h"
-
 #include "game/NormalizeVec2InPlace.h"
 #include "game/KeroNatives.h"
 #include "game/Fly.h"
-
 #include "game/SaveSlotState.h"
-
-#include "game/ActorStateContext.h"
 #include "game/TrigPoly.h"
 #include "game/FastSqrt.h"
-
-#include "game/SoundSystem.h"
+#include "game/DrawItemList.h"
+#include "game/MathConstants.h"
+#include "game/MotionNodeState.h"
+#include "game/OctreeNode.h"
+#include "game/ParseResourceBlobAndComputeBounds.h"
+#include "game/PlaneOutcode.h"
+#include "game/ShapeRecord.h"
+#include "game/ShotMeter.h"
+#include "musyx/musyx.h"
 
 Vec *g_groundHitPosition;
 

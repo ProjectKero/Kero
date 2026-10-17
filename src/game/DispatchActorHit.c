@@ -1,4 +1,3 @@
-#include <dolphin/types.h>
 #include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/DispatchActorHit.h"
@@ -43,6 +42,7 @@
 #include "game/DirtClod.h"
 #include "game/SquareTarget.h"
 #include "game/HitTowerBonusBubble.h"
+#include "musyx/musyx.h"
 
 /**
  * @note Address: 0x8003E518

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include <dolphin/card.h>
+
 #include "game/GetCardXferred.h"
 #include "../dolphin/card/__card.h"
 

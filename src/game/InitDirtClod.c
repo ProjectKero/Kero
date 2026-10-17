@@ -1,9 +1,10 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/DirtClodExtraData.h"
 #include "game/InitCtxSubtypeAndAllocExtraData.h"
-
 #include "game/GetSceneTextureId.h"
 #include "game/InitDirtClod.h"
 #include "game/RenderPipeline.h"

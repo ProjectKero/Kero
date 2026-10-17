@@ -1,7 +1,9 @@
 #include <dolphin/types.h>
+#include <string.h>
+#include <dolphin/pad.h>
+#include <stddef.h>
+
 #include "game/TextureCatalog.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/TextLinePair.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/SaveSlotSelect.h"
@@ -13,19 +15,12 @@
 #include "game/DrawQuad.h"
 #include "game/SaveScreen.h"
 #include "game/GameState.h"
-#include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
-#include "game/ProbeCardStatus.h"
 #include "game/PadTriggerPopup.h"
-#include "game/ChampionLevel.h"
-#include "game/MemoryCardConfirmPopup.h"
 #include "game/CardWorkerJobs.h"
 #include "game/GetCardWorkerResult.h"
-#include <string.h>
 #include "game/SaveSlotState.h"
 #include "zlib/crc32.h"
-
-
 #include "game/FrontEnd.h"
 #include "game/main.h"
 #include "game/CardWorkerStateGetters.h"
@@ -36,27 +31,25 @@
 #include "game/StopCardWorkerThread.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/Color4f.h"
-
-
-#include <dolphin/pad.h>
 #include "game/KeroNatives.h"
-#include "game/LanguageStringTables.h"
 #include "game/LocalizedText.h"
 #include "game/FadeState.h"
 #include "game/WidgetRecords.h"
 #include "game/Movie.h"
 #include "game/TypewriterText.h"
 #include "game/WidgetRecord.h"
-
 #include "game/MathConstants.h"
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/AssetTables.h"
 #include "game/DvdReadMode.h"
 #include "game/LoadDvdAssetEntry.h"
-#include "game/game.h"
 #include "game/CardWorkerThread.h"
 #include "game/TextureCacheFade.h"
+#include "dolphin/card.h"
+#include "dolphin/gx/GXEnum.h"
+#include "game/KeroVM.h"
+#include "musyx/musyx.h"
 
 /* Shared sda2 float-constant-pool entries (confirmed via direct DOL byte read: 1.0f/564.0f/349.0f/1.5f/
  * 384.0f respectively) - WaitAndFadeSaveScreenTransition's own extern comment already references 2 nearby siblings

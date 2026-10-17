@@ -1,7 +1,9 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/BoxPlane.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
+#include "game/ParseResourceBlobAndComputeBounds.h"
+#include "game/SkinnedMeshEntry.h"
 
 /* The sweep and collision tests' float constants. */
 static const f32 kCollisionNegFltMax = -3.4028235e38f;
@@ -24,6 +26,7 @@ static const f32 kCollisionQueryPad = 1.5f;
 #define ASM
 #endif
 #include <dolphin/mtx.h>
+
 #include "game/TransformPoints.h"
 #include "game/SweepCollision.h"
 #include "game/BlendVertexSkinningWeights.h"
@@ -32,12 +35,10 @@ static const f32 kCollisionQueryPad = 1.5f;
 #include "game/SweepQueryContext.h"
 #include "game/AlignedMtx44.h"
 #include "game/Vec3Math.h"
-#include "game/PSMathAsm.h"
 #include "game/fabsf.h"
 #include "game/PsVec.h"
 #include "game/Actor.h"
 #include "game/Scene.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/FastSqrt.h"
 #include "game/GetShapeTableFaceMeshes.h"
 #include "game/RenderSlotExtraData.h"
@@ -46,7 +47,6 @@ static const f32 kCollisionQueryPad = 1.5f;
 #include "game/PlaneOutcode.h"
 #include "game/SceneCamera.h"
 #include "game/UnitAxes.h"
-#include <math.h>
 #include "game/BuildNodeWorldAabbCorners.h"
 #include "game/ClassifyAabbCorners.h"
 #include "game/AccumulateCornerExtents.h"

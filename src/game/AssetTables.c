@@ -1,8 +1,11 @@
 /* The game's asset tables: the files each game state, course, model,
  * sound bank, music track, movie and demo loads. */
 
-#include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/AssetTables.h"
+#include "game/SongBank.h"
+#include "musyx/musyx.h"
 
 char *g_stateAssetTable[52] = {
     "ship.db",

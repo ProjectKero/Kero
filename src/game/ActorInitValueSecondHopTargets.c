@@ -1,6 +1,8 @@
-#include <dolphin/types.h>
 #include "game/SoundSystem.h"
 #include "game/ActorInitValueSecondHopTargets.h"
+#include "game/Actor.h"
+#include "game/Scene.h"
+#include "musyx/musyx.h"
 
 /**
  * @note Match: 100%

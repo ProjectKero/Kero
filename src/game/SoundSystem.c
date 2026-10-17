@@ -1,21 +1,17 @@
 #include <dolphin/types.h>
-#include "game/SoundSystem.h"
-#include "musyx/musyx.h"
-#include "game/SoundBankState.h"
 #include <dolphin/mtx.h>
-
 #include <musyx/musyx.h>
-
-#include <dolphin/types.h>
-#include "doom/z_zone.h"
-#include "game/SongBank.h"
-#include "game/AmbientSoundChannel.h"
 #include <string.h>
-#include "game/MusicStreamState.h"
 #include <dolphin/dvd.h>
 #include <dolphin/ai.h>
 #include <dolphin/os.h>
 #include <dolphin/ar.h>
+
+#include "game/SoundSystem.h"
+#include "game/SoundBankState.h"
+#include "doom/z_zone.h"
+#include "game/SongBank.h"
+#include "game/MusicStreamState.h"
 #include "dolphin/ai/InitAudioDmaQueue.h"
 
 SoundBankState g_songBankState;

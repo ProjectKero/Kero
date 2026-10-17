@@ -1,19 +1,15 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
-#include "game/Font.h"
 #include "game/RenderPipeline.h"
 #include "game/DrawQuad.h"
 #include "game/TexObjCache.h"
-#include "game/game.h"
-#include "game/main.h"
 #include "game/TevSlotOption.h"
 #include "game/TextureCacheEntry.h"
 #include "game/RenderPipelineState.h"
 #include "game/StickWiggle.h"
 #include "game/DrawStickWigglePrompt.h"
-#include "game/DolphinRuntimeState.h"
 
 
 /* The three frames of the wiggle prompt's animation. */

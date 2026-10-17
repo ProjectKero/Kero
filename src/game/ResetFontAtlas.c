@@ -1,15 +1,13 @@
 #include <dolphin/types.h>
 #include <string.h>
+
 #include "game/Font.h"
-#include "game/RenderPipeline.h"
 #include "game/ResetFontAtlas.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/TexObjCache.h"
 #include "game/DrawItemList.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitDrawItemRecord.h"
-#include "game/TexBindingCacheAlloc.h"
 
 /**
  * @note Address: 0x80137D8C

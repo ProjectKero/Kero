@@ -1,13 +1,13 @@
 #include <dolphin/types.h>
+
 #include "game/TransformPoints.h"
+#include "game/MathConstants.h" // IWYU pragma: keep
 
 #if defined(__MWERKS__)
 #define ASM asm
 #else
 #define ASM
 #endif
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 
 /**
  * @note Address: 0x801404E0

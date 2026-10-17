@@ -1,25 +1,18 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/MotionNodeState.h"
-#include "game/UpdateCallbackMotion.h"
-#include "game/Motion.h"
-#include "game/MotionNodeOps.h"
-#include "game/SpinMotion.h"
-#include "game/UpdateFollowMotion.h"
 #include "game/ActorAlloc.h"
 #include "game/ShapeRecord.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
-
 #include "game/MathConstants.h"
 #include "game/Scene.h"
-#include "game/PoolNodeList.h"
 #include "game/ReleasePoolNode.h"
 #include "game/ActorTreeOps.h"
 #include "game/Actor.h"
 #include "game/AnimBlendState.h"
 #include "doom/z_zone.h"
-#include "game/PsVec.h"
 #include "game/macros.h"
+#include "dolphin/mtx.h"
 
 /* Sizes the actor's blend vertex buffer from its shape's primitives. */
 static inline void AllocShapeVertexBuffer(Actor *arg) {

@@ -1,14 +1,15 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/InitBubblePost.h"
 #include "game/BubblePost.h"
 #include "game/Actor.h"
 #include "game/BubblePostExtraData.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
-#include "game/GameStates.h"
-#include "game/NowLoadingState.h"
 #include "game/KeroVM.h"
 #include "game/SfxEmitters.h"
+#include "dolphin/mtx.h"
 
 BubblePostList g_bubblePosts;
 

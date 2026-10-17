@@ -1,28 +1,26 @@
 #include <dolphin/types.h>
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
+#include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/SceneViewCameras.h"
 #include "game/CameraMatrices.h"
 #include "game/QuatMath.h"
-#include "game/NormalizeQuat.h"
 #include "game/UnitAxes.h"
 #include "game/Actor.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
-#include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
 #include "game/Vec3Math.h"
-#include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/OctreeCollision.h"
-#include "game/DolphinRuntimeState.h"
 #include "game/RotatePoint.h"
 #include "game/SceneCamera.h"
 #include "game/ActorMovement.h"
 #include "game/ActorTreeOps.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/fabsf.h"
+#include "game/BuildSideBasisFromDirection.h"
+#include "musyx/musyx.h"
 
 #if defined(__MWERKS__)
 #define ASM asm

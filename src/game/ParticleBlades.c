@@ -1,33 +1,26 @@
 #include <dolphin/types.h>
-#include <dolphin/gx.h>
 #include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
 #include "game/BladeTask.h"
 #include "game/CameraMatrices.h"
 #include "game/RenderPipeline.h"
 #include "game/ParticleBlades.h"
-#include "game/Font.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
-#include "game/ParticleTexCoords.h"
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/ParticleTasks.h"
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
 #include "game/TevSlotOption.h"
-#include "game/SharedConstants.h"
-#include "game/BlizzardMonster.h"
 #include "game/TransformPoints.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
 #include "game/TransposeMtx44InPlace.h"
 #include "game/ParticleTask.h"
 #include "game/TrigPoly.h"
-#include "game/game.h"
-#include "game/main.h"
 #include "game/Cloud.h"
 #include "game/BillboardNumberActor.h"
 #include "game/DepthSortedDrawList.h"
@@ -53,6 +46,10 @@
 #include "game/Slimy.h"
 #include "game/SparkParticles.h"
 #include "game/Ufo.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXStruct.h"
+#include "dolphin/gx/GXVert.h"
 
 s16 g_ringUvRows[38][4] = {
     {0x0000, 0x0000, 0x0000, 0x1000},

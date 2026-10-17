@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+
 #include "game/LoadDvdAssetEntry.h"
 #include "doom/z_zone.h"
 #include "game/OpenAndReadDvdAudioStream.h"

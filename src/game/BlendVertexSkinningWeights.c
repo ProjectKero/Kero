@@ -1,15 +1,11 @@
-#include <dolphin/types.h>
-#include "game/AnimSkeleton.h"
-#include "game/PersistentGameState.h"
-#include <dolphin/mtx.h>
-#include "game/BlendVertexSkinningWeights.h"
-#include "game/SkinnedMeshEntry.h"
-
-#include "game/MathConstants.h"
+#include "game/BlendVertexSkinningWeights.h" // IWYU pragma: keep
+#include "game/SkinnedMeshEntry.h" // IWYU pragma: keep
+#include "game/PersistentGameState.h" // IWYU pragma: keep
 
 /**
  * @note Address: 0x8012B604
  * @note Size: 0x1E0
+ * @note Match: 100%
  *
  * Skins `self`'s points into `positions` and writes their bounding box to
  * `outBounds` (min xyz, then max xyz). Past `self`'s `vertexCount` local

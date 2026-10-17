@@ -1,9 +1,10 @@
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include <stddef.h>
+
 #include "game/ParticleTask.h"
-#include "game/ParticleTasks.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ModelNodeDraw.h"
-#include <dolphin/mtx.h>
 #include "game/Vec3Math.h"
 #include "game/NormalizeVec2InPlace.h"
 #include "game/PsVec.h"
@@ -18,7 +19,6 @@
 #include "game/DrawShapePrimitive.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/RenderPipelineState.h"
-#include "game/GameStates.h"
 #include "game/RenderPipeline.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/Scene.h"

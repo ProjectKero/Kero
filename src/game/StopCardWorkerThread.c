@@ -1,10 +1,9 @@
 #include <dolphin/types.h>
-#include <dolphin/os.h>
-#include "game/CardWorkerState.h"
-#include "game/DolphinRuntimeState.h"
+
 #include "game/GetCardXferred.h"
 #include "game/StopCardWorkerThread.h"
 #include "game/CardWorkerThread.h"
+#include "dolphin/os/OSMutex.h"
 
 
 /**

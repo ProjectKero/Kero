@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
-#include "game/FloatSplitUtil.h"
-#include "game/HsvConversion.h"
+
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/JitteredWaves.h"
 
