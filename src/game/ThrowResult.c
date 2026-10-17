@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ApplyCustomizationEntry.h"
 #include <dolphin/pad.h>
 #include "game/GameState.h"
 #include "game/GameStates.h"
@@ -1892,4 +1893,16 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
         break;
     }
     return -1;
+}
+
+/**
+ * @note Address: 0x80069BDC
+ * @note Size: 0x4
+ * @note Match: 100%
+ *
+ * Empty in this build. OpApplyCustomizationEntry passes it the player
+ * customization block (LevelData + 0x808), a resolved script entry and the
+ * level; the arguments are set up but never read.
+ */
+void ApplyCustomizationEntry(s32 a, void *b, s32 c) {
 }

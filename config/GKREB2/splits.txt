@@ -327,11 +327,8 @@ game/CopyTexBindingCacheEntry.c:
 game/GetSceneTextureId.c:
 	.text       start:0x8005A3B0 end:0x8005A3CC
 
-game/AttachActorEffect.c:
-	.text       start:0x8005A3CC end:0x8005A46C
-
 game/Chomp.c:
-	.text       start:0x8005A46C end:0x8005ACE4
+	.text       start:0x8005A3CC end:0x8005ACE4
 	.sdata      start:0x8029BD18 end:0x8029BD20
 	.sdata2     start:0x8029DB10 end:0x8029DB58
 
@@ -448,11 +445,8 @@ game/Mtx44Mtx33Convert.c:
 	.text       start:0x80069B20 end:0x80069BDC
 	.sdata2     start:0x8029DE80 end:0x8029DE88
 
-game/ApplyCustomizationEntry.c:
-	.text       start:0x80069BDC end:0x80069BE0
-
 game/ThrowResult.c:
-	.text       start:0x80069BE0 end:0x8006DC00
+	.text       start:0x80069BDC end:0x8006DC00
 	.data       start:0x8016BE78 end:0x8016C348
 	.sdata2     start:0x8029DE88 end:0x8029DF88
 
