@@ -789,7 +789,7 @@ static inline void DrawPicwickPartyBadges(PicwickScreen *state, SaveSlotData *sa
 /**
  * @note Address: 0x8005DD34
  * @note Size: 0x3A8
- * @note Match: 99.56% (fuzzy) 21 (objcmp) 21 (rawdiff)
+ * @note Match: 99.44% (fuzzy) 23 (objcmp) 23 (rawdiff) equivalent
  *
  * Draws the Picwick screen: a flat background, the backdrop, each tab
  * panel while it is faded in (FROGS, ITEMS, OPTIONS), the stocked item
@@ -798,15 +798,17 @@ static inline void DrawPicwickPartyBadges(PicwickScreen *state, SaveSlotData *sa
  * window while X is held, the options cursor while the cursor is faded
  * out, and the screen fades.
  *
- * NonMatching: saved-register numbering. The badge loops are inline helpers
- * (that gives their cursors retail's registers); the sheet shapes still take
- * r27 where retail has r28/r30, and the tab-highlight loop's x and state
- * cursor swap. Declaration orders, block-scoped shapes and a bind helper
- * did not change it.
+ * The badge loops are inline helpers (that gives their cursors retail's
+ * registers) and the tab highlights step their x in the loop header, which
+ * gives retail's increment order.
+ *
+ * NonMatching: saved-register numbering only (the sheet shapes take r27
+ * where retail has r28/r30).
  */
 void DrawPicwickScreenFrame(PicwickScreen *state) {
     SaveSlotData *saveSlot;
     int i;
+    s32 x;
     ShapeRecord *shape;
 
     ResetRenderState();
@@ -842,10 +844,10 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetColoredTexturedQuadState(1);
-    for (i = 0; i < 3; i++) {
+    for (i = 0, x = 0x17; i < 3; i++, x += 0xC4) {
         u32 color = ((u8) (s32) (255.0f * state->tabIcons[i].level)) | 0xFFFF0000 | 0xFF00;
 
-        DrawColoredQuadOffset(&g_picwickTabRects[41], 1, color, 0x17 + i * 0xC4, 0x18);
+        DrawColoredQuadOffset(&g_picwickTabRects[41], 1, color, x, 0x18);
     }
 
     if (state->cursorFade.alpha != 0) {
