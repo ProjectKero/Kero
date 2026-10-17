@@ -78,7 +78,7 @@ typedef struct SaveSlotSelectState {
     u32 foundFileLength;    /* +0x78 - length of the save file found on the card */
     s32 cardMemSize[2];     /* +0x7C - CARDProbeEx memSize, per channel */
     s32 cardSectorSize[2];  /* +0x84 - CARDProbeEx sectorSize, per channel */
-    u32 crcTable[256];      /* +0x8C - CRC-32 table built by MakeCrc32Table */
+    u32 crcTable[256];      /* +0x8C - CRC-32 table built by make_crc_table */
     u8 pad48C[0x4A0 - 0x48C];
     CARDStat cardStat;      /* +0x4A0 - the save file's card status */
     u8 pad50C[0x520 - 0x50C];

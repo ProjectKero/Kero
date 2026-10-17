@@ -23,7 +23,7 @@
 #include "game/GetCardWorkerResult.h"
 #include <string.h>
 #include "game/SaveSlotState.h"
-#include "game/Crc32.h"
+#include "zlib/crc32.h"
 
 
 #include "game/FrontEnd.h"
@@ -1093,7 +1093,7 @@ static inline void LoadSaveScreenTextureAssets(char **path, SaveSlotSelectState 
  *
  * Sets `state->fileLength` to `0x4000`, starts the card worker thread on
  * `state->workerStack`, builds the save code's CRC-32 table in
- * `state->crcTable` with `MakeCrc32Table`, sets `state->newSaveFile`, and
+ * `state->crcTable` with `make_crc_table`, sets `state->newSaveFile`, and
  * allocates the save screen's movie (`state->movie`) via `CreateMovie`. If that
  * succeeds, sizes it full screen, then opens movie 22 from g_moviePaths
  * (from memory, looping) and plays it. Finally clears `scene->unk44->unk14` (the
@@ -1144,7 +1144,7 @@ void InitSaveScreenState(void) {
 
         state->fileLength = 0x4000;
         StartCardWorkerThread(state->workerStack + sizeof(state->workerStack), sizeof(state->workerStack), 0x12);
-        MakeCrc32Table(state->crcTable);
+        make_crc_table(state->crcTable);
         state->newSaveFile = 1;
 
         state->movie = CreateMovie();
@@ -1838,7 +1838,7 @@ s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * shape every sibling handler in this cluster uses - EXCEPT case 0, which
  * here does real extra work instead of just falling through: compares
  * `state->fileLength` against `GetCardJobSize()`, and if they match,
- * runs a checksum check (`Crc32(state->crcTable, 0, saveData + 4, 0x414)`
+ * runs a checksum check (`crc32(state->crcTable, 0, saveData + 4, 0x414)`
  * against the checksum word stored at the start of the read file's
  * `cardFile.saveData`) gated behind
  * `GetCardFreeFileCount()`/`GetCardFreeBlockCount()`
@@ -1880,7 +1880,7 @@ s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f3
         if (state->fileLength == GetCardJobSize()) {
             u8 *saveData = state->cardFile.saveData;
 
-            if (((SaveDataBuffer *) saveData)->crc == Crc32(state->crcTable, 0, saveData + 4, 0x414)) {
+            if (((SaveDataBuffer *) saveData)->crc == crc32(state->crcTable, 0, saveData + 4, 0x414)) {
                 if (GetCardFreeFileCount() < 1) {
                     state->messageKind = 6;
                     return 0xC;
@@ -2036,7 +2036,7 @@ void PrepareSaveCardFile(SaveSlotSelectState *state) {
     CARDSetIconAnim(&state->cardStat, CARD_STAT_ANIM_LOOP);
 
     g_saveDataBuffer.language = g_gameSettings.language;
-    g_saveDataBuffer.crc = Crc32(state->crcTable, 0, (u8 *) &g_saveDataBuffer.saveId, sizeof(SaveDataBuffer) - 4);
+    g_saveDataBuffer.crc = crc32(state->crcTable, 0, (u8 *) &g_saveDataBuffer.saveId, sizeof(SaveDataBuffer) - 4);
 
     memset(&state->cardFile, 0, state->fileLength);
     memcpy(state->cardFile.comment, g_saveFileComments[GetLanguage()], 0x40);

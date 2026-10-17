@@ -47,7 +47,7 @@
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"
 #include "game/GetCardJobSize.h"
-#include "game/Crc32.h"
+#include "zlib/crc32.h"
 #include "game/GameState.h"
 #include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
@@ -325,7 +325,7 @@ void InitSaveSlotSelectState(void) {
 
         ctx->fileLength = 0x4000;
         StartCardWorkerThread(ctx->workerStack + sizeof(ctx->workerStack), sizeof(ctx->workerStack), 0x12);
-        MakeCrc32Table(ctx->crcTable);
+        make_crc_table(ctx->crcTable);
         ctx->newSaveFile = 1;
         ctx->deleteMode = (g_gameStateIndex == GAME_STATE_SAVE_SLOT_DELETE);
     }
@@ -866,7 +866,7 @@ s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) 
     case 0:
         state->foundFileLength = GetCardJobSize();
         if ((state->foundFileLength == state->fileLength)
-            && (Crc32(state->crcTable, 0, (data = state->cardFile.saveData) + 4, 0x414) == *(u32 *) data)) {
+            && (crc32(state->crcTable, 0, (data = state->cardFile.saveData) + 4, 0x414) == *(u32 *) data)) {
             memcpy(&g_saveDataBuffer, data, sizeof(SaveDataBuffer));
             state->savedSlotCount = 0;
             for (j = 0; j < 4; j++) {

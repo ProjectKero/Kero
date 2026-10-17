@@ -868,7 +868,7 @@ game/LoadLevelThread.c:
 game/LoadDvdAssetEntry.c:
 	.text       start:0x800A1044 end:0x800A1200
 
-game/Crc32.c:
+zlib/crc32.c:
 	.text       start:0x800A1200 end:0x800A145C
 	.rodata     start:0x8014C990 end:0x8014C9A0
 
