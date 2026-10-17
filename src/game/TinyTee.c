@@ -197,7 +197,7 @@ void ResumeTinyTee(Actor *actor) {
 /**
  * @note Address: 0x80037710
  * @note Size: 0x38C
- * @note Match: 97.53% (fuzzy) 130 (objcmp) 130 (rawdiff)
+ * @note Match: 99.30% (fuzzy) 27 (objcmp) 27 (rawdiff) equivalent
  *
  * State 1 of a code 7 actor: the player is held (its state 7) and eased
  * towards the actor (or, while the actor's child is in its state 3, towards
@@ -205,11 +205,14 @@ void ResumeTinyTee(Actor *actor) {
  * hands it on (state 4, the next actor goes to its state 1). With no next
  * actor the player is eased in until it is within a tenth of a unit and the
  * actor goes to state 2.
+ *
+ * NonMatching: register numbering only.
  */
 void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
     Actor *player = g_levelData->player;
-    Actor *next = body->next;
+    u8 *childExtra = body->child->extraData;
     f32 dt = scene->frameDt;
+    Actor *next = body->next;
 
     ((u8 *) player->extraData)[0x7A] = 7;
     SwellActorCode7(scene, actor, body, IsNearActorCode7(g_levelData->player, actor, 0.09f));
@@ -224,7 +227,7 @@ void TickTinyTeeHolding(Scene *scene, Actor *actor, TinyTeeBody *body) {
             if (g_actorCode07Sfx == NULL) {
                 g_actorCode07Sfx = SpawnSfxEmitterActor(0x124, player, 20.0f);
             }
-        } else if (((u8 *) body->child->extraData)[0x24] != 3) {
+        } else if (childExtra[0x24] != 3) {
             player->pos.x += dt * (6.0f * (actor->pos.x - player->pos.x));
             player->pos.z += dt * (6.0f * (actor->pos.z - player->pos.z));
             player->pos.y += dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y));
