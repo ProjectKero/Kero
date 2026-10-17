@@ -2168,10 +2168,31 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
     }
 }
 
+/* Binds the icon's texture, then tiles the backdrop 9 rows by 6 columns,
+ * scrolled by the low bits of `*scroll`. */
+static inline void DrawScrollingBackdrop(TexturedRect *rect, u8 *scroll, Actor *iconSlot) {
+    s32 col;
+    s32 row;
+    ShapeRecord *shape;
+
+    shape = g_scene->shapeTable->entries[iconSlot->shapeIndex].shape;
+    EnableBlendingB();
+    BindTexture(shape->firstPrimitive.textureId);
+    SetTexturedQuadState(1);
+
+    for (row = 0; row < 9; row++) {
+        for (col = 0; col < 6; col++) {
+            u8 b = *scroll;
+
+            DrawQuadOffsetXY(rect, 1, (b & 0x7F) + (col - 1) * 128, row * 0x40 - (b & 0x3F));
+        }
+    }
+}
+
 /**
  * @note Address: 0x800C07FC
  * @note Size: 0x1D0
- * @note Match: 95.26% (fuzzy) 8 (objcmp) 8 (rawdiff)
+ * @note Match: 100%
  *
  * GAME_STATE_VS_ARENA (20)'s real `update` handler - see game/
  * GameStates.c's own dispatch-table entry. Forwards (state,
@@ -2209,10 +2230,6 @@ void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames) {
  * Z_COMPARE_ENABLE)/SetScreenRenderState() pair first - confirmed via
  * disasm, not an oversight (this function's own tab-update calls above
  * end directly into the fade checks with no such calls between them).
- *
- * NonMatching: registers in the background tile loop - retail keeps
- * `shape` in r30, `row` in r29 and the row*64 accumulator in r27 (seeded by
- * copying `row`); ours puts `shape` in r29 and swaps the other two.
  */
 void UpdateVsArenaState(s32 catchUpFrames) {
     VsArenaSetupState *state = g_vsArenaSetupState;
@@ -2220,34 +2237,11 @@ void UpdateVsArenaState(s32 catchUpFrames) {
     UpdateVsArenaSetupState(state, catchUpFrames);
 
     if (g_frameUpdateSuspended == 0) {
-        ShapeRecord *shape;
-        s32 col;
-        s32 row;
-        u8 b;
-        s32 dx, dy;
-
         ResetRenderState();
         SetScreenRenderState();
         DrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
 
-        shape = GetRenderSlotIcon(g_actorTable[5]);
-
-        EnableBlendingB();
-        BindTexture(shape->firstPrimitive.textureId);
-        SetTexturedQuadState(1);
-
-        row = 0;
-        do {
-            col = 0;
-            do {
-                b = state->bgScrollCounter;
-                dx = (b & 0x7F) + (col - 1) * 128;
-                dy = row * 0x40 - (b & 0x3F);
-                DrawQuadOffsetXY(&g_vsArenaRects[VS_RECT_BACKGROUND], 1, dx, dy);
-                col += 1;
-            } while (col < 6);
-            row += 1;
-        } while (row < 9);
+        DrawScrollingBackdrop(&g_vsArenaRects[VS_RECT_BACKGROUND], &state->bgScrollCounter, g_actorTable[5]);
 
         if (state->tabGlow[0].alpha != 0) {
             DrawVsArenaRulesetSelect(state);
