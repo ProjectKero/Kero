@@ -103,7 +103,7 @@ s32 TickLilyPadSwingOut(Scene *scene, Actor *actor, LilyPadExtraData *extra) {
 /**
  * @note Address: 0x80053D78
  * @note Size: 0x268
- * @note Match: 99.38% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 99.38% (fuzzy) 11 (objcmp) 11 (rawdiff)
  *
  * One of game/DispatchActorHit.c's own subtype hit-handler family's per-frame
  * state delegates - only caller is this cluster's own state machine
@@ -207,7 +207,7 @@ s32 TickLilyPadWobble(void *a, Actor *self, void *extra) {
             ConcatMtx44(negTranslate.m, combined.m, posTranslate.m);
 
             TransformPoint(&linked->pos.x, &rec->riderOffset, negTranslate.m);
-            RotateVectors(negTranslate.m, linked->rot, rec->riderRot, 3);
+            RotateVectors(axisMtx.m, linked->rot, rec->riderRot, 3);
             linked->flags |= ACTOR_FLAG_ROTATED;
         }
     }
