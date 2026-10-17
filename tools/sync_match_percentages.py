@@ -191,6 +191,8 @@ def parse_claim(claimed_str):
 # its function, or a second Match line in one comment). These never get
 # measured, so they are reported every run.
 UNBOUND = []
+# Complete libraries whose K&R definitions the claim pattern can't parse.
+QUIET_DIRS = ('src/zlib/', 'src/MSL/')
 
 
 def scan_file(path, measured_cache, fuzzy_map, threshold):
@@ -365,7 +367,8 @@ def main():
         all_additions.extend(find_missing_match(path, measured_cache, fuzzy_map))
 
     for where in UNBOUND:
-        print(f'WARNING: {where}: @note Match is not directly above a function definition')
+        if not where.replace(os.sep, '/').startswith(QUIET_DIRS):
+            print(f'WARNING: {where}: @note Match is not directly above a function definition')
 
     if not all_edits and not all_additions:
         print(f'No stale or missing @note Match claims found '
