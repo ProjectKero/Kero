@@ -61,7 +61,10 @@ PackedCurveKey g_glowRing3Fade[4] = { { 1.0f, 0, 0, 0.0f, 0.0f, 0.0f }, { 0.5f, 
  * height and the inner edge at the bottom, and the texture coordinates
  * alternate between the row and the next row's.
  *
- * NonMatching: register numbering only.
+ * NonMatching: register numbering only. Retail gives the top color bytes
+ * r29-r31 and the bottom bytes r20-r22; ours give the top bytes the low
+ * registers. 120 declaration orders, the byte reads without pointer
+ * locals, and moving the alpha, row and `col` statements did not fix it.
  */
 void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade) {
     u8 *top = (u8 *) &colorA;

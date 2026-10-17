@@ -242,7 +242,9 @@ void ResetVsWizardItemScales(VsSetupWizard *wizard, s32 playerIndex) {
  * The rotation matrix built early is never read.
  *
  * Residual: the scheduler places the icon loop's setup a few stores
- * earlier than retail.
+ * earlier than retail. Moving `icon = w->icons` to other statements,
+ * indexing `w->icons[i]`, other gx/gy spellings and splitting the chained
+ * 1.0f assignment did not move it.
  */
 void InitVsSetupState(void) {
     Vec zero = {0.0f, 0.0f, 0.0f}; /* unused; its constant still leads this file's .rodata */
@@ -1574,10 +1576,15 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
  */
 static f32 PoolCursorY(void) { return 170.0f; }
 
+/* The item track's slot centre for a row `offset` along it. */
+static inline f32 VsTrackCenter(f32 offset) {
+    return 178.0f + offset;
+}
+
 /**
  * @note Address: 0x8007E94C
  * @note Size: 0xBF8
- * @note Match: 99.88% (fuzzy) 15 (objcmp) 15 (rawdiff)
+ * @note Match: 100%
  *
  * Draws the player-order page of the Vs setup wizard, slid by
  * panelX[2]: an optional frame (while fieldB1B is set), the title, then
@@ -1587,15 +1594,8 @@ static f32 PoolCursorY(void) { return 170.0f; }
  * the two cursor arrows. The three cases (two, three, four players) differ
  * only in where the row starts.
  *
- * Residual: the panel position and the slot centre trade float registers
- * (f28/f29) throughout.
- */
-static inline f32 VsTrackCenter(f32 offset) {
-    return 178.0f + offset;
-}
-
-/**
- * @note Match: 99.88% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
+ * Each selected-slot block computes `dy`, the centre, then `dx`, in the
+ * loop's order; that gives retail's float registers.
  */
 void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
     f32 progress = wizard->panelX[2].current;
@@ -1643,9 +1643,9 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             int sel = wizard->slotCursor;
             f32 spread = wizard->slotScale[sel].current;
             f32 dy = 40.0f * spread;
-            f32 dx = 48.0f * spread;
             f32 selProgress = progress + (sel * 0x60);
             f32 center = 274.0f + selProgress;
+            f32 dx = 48.0f * spread;
 
             DrawQuadAtCorners(&g_vsSetupWizardRects[0x25], 1, (center - dx), (266.0f - dy), (dx + center), (266.0f + dy));
             spread = wizard->slotScale[sel].current;
@@ -1676,9 +1676,9 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             int sel = wizard->slotCursor;
             f32 spread = wizard->slotScale[sel].current;
             f32 dy = 40.0f * spread;
-            f32 dx = 48.0f * spread;
             f32 selProgress = progress + (sel * 0x60);
             f32 center = 226.0f + selProgress;
+            f32 dx = 48.0f * spread;
 
             DrawQuadAtCorners(&g_vsSetupWizardRects[0x25], 1, (center - dx), (266.0f - dy), (dx + center), (266.0f + dy));
             spread = wizard->slotScale[sel].current;
@@ -1709,9 +1709,9 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
             int sel = wizard->slotCursor;
             f32 spread = wizard->slotScale[sel].current;
             f32 dy = 40.0f * spread;
-            f32 dx = 48.0f * spread;
             f32 selProgress = progress + (sel * 0x60);
             f32 center = VsTrackCenter(selProgress);
+            f32 dx = 48.0f * spread;
 
             DrawQuadAtCorners(&g_vsSetupWizardRects[0x25], 1, (center - dx), (266.0f - dy), (dx + center), (266.0f + dy));
             spread = wizard->slotScale[sel].current;
@@ -1821,15 +1821,17 @@ static inline void DrawVsSetupWizardItemIcons(VsSetupWizard *wizard, f32 base) {
     }
 }
 
-/* The ruleset page's four option toggles, each scaled by its ApproachValue. */
+/* The ruleset page's four option toggles, each scaled by its ApproachValue.
+ * The row y comes first: that orders the loop's strength-reduced pointers as
+ * retail does. */
 static inline void DrawVsSetupWizardOptionToggles(VsSetupWizard *wizard, f32 base) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
+        int y = 0x94 + i * 0x50;
         f32 scale = wizard->optionScale[i].current;
         int dy = (24.0f * scale);
         int dx = (20.0f * scale);
-        int y = 0x94 + i * 0x50;
 
         DrawQuadAtCorners(&g_vsSetupWizardRects[0x16 + i], 1, ((83.0f + base) - dx), y - dy,
                            ((83.0f + base) + dx), dy + y);
@@ -1839,7 +1841,7 @@ static inline void DrawVsSetupWizardOptionToggles(VsSetupWizard *wizard, f32 bas
 /**
  * @note Address: 0x8007D718
  * @note Size: 0x1234
- * @note Match: 99.98% (fuzzy) 7 (objcmp) 7 (rawdiff)
+ * @note Match: 100%
  *
  * Draws the Vs setup wizard. Each panel is drawn only while its slide-in
  * position (`panelX[]`, `playerPanelX[]`) is on screen, within
@@ -1848,9 +1850,6 @@ static inline void DrawVsSetupWizardOptionToggles(VsSetupWizard *wizard, f32 bas
  * the player-order page, and one item-pick panel per player (written out
  * four times; retail does not loop over them). Ends with the screen fade
  * overlays.
- *
- * Residual: the option-toggle loop's two strength-reduced temporaries
- * (walked ApproachValue pointer and row y) swap r21/r22.
  */
 void DrawVsSetupWizard(VsSetupWizard *wizard) {
 

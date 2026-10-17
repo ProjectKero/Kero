@@ -724,7 +724,7 @@ void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, 
 /**
  * @note Address: 0x800A8E64
  * @note Size: 0x658
- * @note Match: 97.43% (fuzzy) 160 (objcmp) 160 (rawdiff)
+ * @note Match: 97.72% (fuzzy) 148 (objcmp) 148 (rawdiff) equivalent
  *
  * Builds the collision level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads whose vertices are in `vertices`. A node
@@ -1002,7 +1002,7 @@ BOOL BuildOctreeRenderNode(OctreeRoot *root, OctreeNode *node, s32 triCount, Oct
 /**
  * @note Address: 0x800A7CF8
  * @note Size: 0x698
- * @note Match: 97.89% (fuzzy) 152 (objcmp) 152 (rawdiff)
+ * @note Match: 98.15% (fuzzy) 136 (objcmp) 136 (rawdiff) equivalent
  *
  * Builds the render level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads. A node (other than the root) with fewer

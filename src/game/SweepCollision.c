@@ -786,6 +786,7 @@ Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
 /**
  * @note Address: 0x800B6D94
  * @note Size: 0x24C
+ * @note Match: 100%
  *
  * Tests whether the point `pos`, padded by `threshold`, touches `node`.
  * Fills the shared segment record (self, threshold, the segment from
@@ -803,7 +804,6 @@ Actor *CollectActorsAlongSweep(Actor *actor, Vec *pos, f32 threshold) {
  *   - 2 (sphere): `|node->pos - pos|^2 < (radius * node->scale.x +
  *     threshold)^2`, with `radius` the node's shape's.
  *   - 3 (capsule): `TestSegmentVsCapsuleNode((SweepQueryContext *) record, node)`.
- * @note Match: 100%
  */
 s32 TestPointVsActor(void *self, void *node, Vec *pos, f32 threshold) {
     Actor *n = (Actor *) node;
@@ -885,7 +885,7 @@ s32 TestPointVsActor(void *self, void *node, Vec *pos, f32 threshold) {
 /**
  * @note Address: 0x800B6A0C
  * @note Size: 0x388
- * @note Match: 99.50% (fuzzy) 19 (objcmp) 19 (rawdiff)
+ * @note Match: 99.71% (fuzzy) 13 (objcmp) 13 (rawdiff) equivalent
  *
  * Tests the segment in `rec` (transformedPoints, in `node`'s local space)
  * against a collision face mesh: `node`'s own shape, or `shape` when it is
@@ -893,7 +893,7 @@ s32 TestPointVsActor(void *self, void *node, Vec *pos, f32 threshold) {
  * (SegmentHitsFace); a hit makes `node` the record's winner. Returns
  * whether any face was hit.
  *
- * Equivalent: only float register numbers differ. Initializing `hit` in the
+ * NonMatching: float register numbering only. Initializing `hit` in the
  * loop header after `i` is what gives retail's integer registers.
  */
 s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shape) {
@@ -936,7 +936,7 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, Actor *node, ShapeRecord *shap
 /**
  * @note Address: 0x800B66E0
  * @note Size: 0x32C
- * @note Match: 96.91% (fuzzy) 47 (objcmp) 47 (rawdiff)
+ * @note Match: 97.56% (fuzzy) 33 (objcmp) 33 (rawdiff)
  *
  * Tests a segment (`record`'s own cached `self`/`other` positions,
  * `posA`/`posB` - see ResolveActorSweepCollision's own doc
@@ -2436,7 +2436,7 @@ static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b
 /**
  * @note Address: 0x800B3F90
  * @note Size: 0x558
- * @note Match: 97.16% (fuzzy) 24 (objcmp) 24 (rawdiff)
+ * @note Match: 97.25% (fuzzy) 20 (objcmp) 20 (rawdiff)
  *
  * Tests a vertical probe at `pos` against `node` by its shape (the low two
  * flag bits): the probe is a segment from `pos.y + threshold` down to

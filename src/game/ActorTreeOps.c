@@ -269,8 +269,10 @@ void InitActorFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
  * NonMatching: register order only. Retail keeps `actor` in r30 and the
  * particle loop counter in r29; ours swaps them. Tried: the counter at
  * function scope, `int`, the update clause reordered, a separate pointer, an
- * indexed `particleTasks[i]` loop (bigger code), and the permuter (~18,000
- * iterations).
+ * indexed `particleTasks[i]` loop (bigger code), the permuter (~18,000
+ * iterations), every order of the five locals at function scope, inline
+ * helpers for the particle loop or the skeleton free, while/body-increment
+ * loop forms, a task temporary, and `u8`/`s16` counters.
  */
 void PoolNodeReleaseHook(Actor *actor) {
 
@@ -512,10 +514,10 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
 /**
  * @note Address: 0x800B1588
  * @note Size: 0x450
+ * @note Match: 100%
  *
  * Moves each node's position by `offset`. Does not descend below nodes in
  * type 9.
- * @note Match: 100%
  */
 void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
     AddVecInPlace(&node->pos, offset);
@@ -530,10 +532,10 @@ void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
 /**
  * @note Address: 0x800B1094
  * @note Size: 0x4F4
+ * @note Match: 100%
  *
  * Rotates each node's basis by `rot` and marks it rotated. Does not
  * descend below nodes in type 9.
- * @note Match: 100%
  */
 void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings) {
     RotateVectors(rot, &node->rot[0], &node->rot[0], 3);

@@ -842,10 +842,36 @@ void DrawPicwickScreenBackdrop(PicwickScreen *state) {
 /* Each texture sheet is found by resolving a render slot to its shape's texture id (the same inline
  * lookup DrawPicwickFrogsTab uses); retail inlines it at all four sites here, no shared callee. */
 
+/* The stocked item badges at the stock icons. */
+static inline void DrawPicwickStockBadges(PicwickScreen *state, SaveSlotData *saveSlot) {
+    int i;
+
+    for (i = 0; i < 5; i++) {
+        u8 count = saveSlot->stockedItems[i];
+
+        if (count != 0) {
+            DrawQuadOffsetXY(&g_picwickTabRects[count + 0xA], 1, state->stockX[i].current, state->stockY[i].current);
+        }
+    }
+}
+
+/* The party frog badges at the party icons. */
+static inline void DrawPicwickPartyBadges(PicwickScreen *state, SaveSlotData *saveSlot) {
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        u8 count = saveSlot->partyFrogs[i];
+
+        if (count != 0) {
+            DrawQuadOffsetXY(&g_picwickFrameRects[count + 0x20], 1, state->partyX[i].current, state->partyY[i].current);
+        }
+    }
+}
+
 /**
  * @note Address: 0x8005DD34
  * @note Size: 0x3A8
- * @note Match: 99.05% (fuzzy) 36 (objcmp) 36 (rawdiff)
+ * @note Match: 99.56% (fuzzy) 21 (objcmp) 21 (rawdiff)
  *
  * Draws the Picwick screen: a flat background, the backdrop, each tab
  * panel while it is faded in (FROGS, ITEMS, OPTIONS), the stocked item
@@ -853,6 +879,12 @@ void DrawPicwickScreenBackdrop(PicwickScreen *state) {
  * three tab highlights, the cursor while it is faded in, the selection
  * window while X is held, the options cursor while the cursor is faded
  * out, and the screen fades.
+ *
+ * NonMatching: saved-register numbering. The badge loops are inline helpers
+ * (that gives their cursors retail's registers); the sheet shapes still take
+ * r27 where retail has r28/r30, and the tab-highlight loop's x and state
+ * cursor swap. Declaration orders, block-scoped shapes and a bind helper
+ * did not change it.
  */
 void DrawPicwickScreenFrame(PicwickScreen *state) {
     SaveSlotData *saveSlot;
@@ -880,29 +912,13 @@ void DrawPicwickScreenFrame(PicwickScreen *state) {
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);
-    for (i = 0; i < 5; i++) {
-        u8 count = saveSlot->stockedItems[i];
-
-        if (count != 0) {
-
-            DrawQuadOffsetXY(&g_picwickTabRects[count + 0xA], 1,
-                state->stockX[i].current, state->stockY[i].current);
-        }
-    }
+    DrawPicwickStockBadges(state, saveSlot);
 
     shape = GetRenderSlotIcon(g_actorTable[4]);
     EnableBlendingB();
     BindTexture(shape->firstPrimitive.textureId);
     SetTexturedQuadState(1);
-    for (i = 0; i < 3; i++) {
-        u8 count = saveSlot->partyFrogs[i];
-
-        if (count != 0) {
-
-            DrawQuadOffsetXY(&g_picwickFrameRects[count + 0x20], 1,
-                state->partyX[i].current, state->partyY[i].current);
-        }
-    }
+    DrawPicwickPartyBadges(state, saveSlot);
 
     shape = GetRenderSlotIcon(g_actorTable[5]);
     EnableBlendingB();

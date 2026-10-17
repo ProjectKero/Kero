@@ -3629,7 +3629,7 @@ void UpdateTrajectoryLandingSearchMovementState(Actor *arg0, RenderSlotExtraData
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
- * @note Match: 99.40% (fuzzy) 6 (objcmp) 6 (rawdiff)
+ * @note Match: 99.67% (fuzzy) 15 (objcmp) 15 (rawdiff) equivalent
  *
  * Swing-trajectory cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"
@@ -5672,7 +5672,7 @@ s32 FindSteppableNodeAhead(Actor *actor, f32 reach) {
 /**
  * @note Address: 0x80011DD0
  * @note Size: 0x34C
- * @note Match: 98.58% (fuzzy) 9 (objcmp) 9 (rawdiff)
+ * @note Match: 98.65% (fuzzy) 6 (objcmp) 6 (rawdiff)
  *
  * How far along the actor's facing (rot[2]) the ground stays under it, as a
  * fraction of `reach`: the distance runs from its movement kind's distance

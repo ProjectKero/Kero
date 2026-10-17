@@ -31,14 +31,17 @@ static inline BOOL AnimEndsThisFrame(RenderSlotExtraData *extra, f32 dt) {
     return (extra->animTime + (s32) (1000.0f * (extra->animSpeed * dt))) > extra->animDuration;
 }
 
-/* The squared distance between `a` and `b` on the ground plane. */
+/* The squared distance between `a` and `b` on the ground plane, computed
+ * in place in `dx` (retail keeps every value in its load register). */
 static inline f32 DistSqXZ(Vec *a, Vec *b) {
-    f32 dx;
-    f32 dz;
+    f32 dx = a->x;
+    f32 dz = a->z;
 
-    dx = a->x - b->x;
-    dz = a->z - b->z;
-    return dz * dz + dx * dx;
+    dx -= b->x;
+    dz -= b->z;
+    dx *= dx;
+    dx += dz * dz;
+    return dx;
 }
 
 /* Moves a walking hub character along its facing direction by this
@@ -265,7 +268,7 @@ void UpdateHubPosedCharacter(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 /**
  * @note Address: 0x80047A30
  * @note Size: 0x378
- * @note Match: 99.55% (fuzzy) 16 (objcmp) 16 (rawdiff)
+ * @note Match: 100%
  *
  * Walks after the course select's first model (WorldHubState.models[0]):
  * idle (animation 0) until it is 1.5 away, then starts walking
@@ -273,9 +276,6 @@ void UpdateHubPosedCharacter(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  * (animation 3) once within 1.0. The walk plays footstep sounds 0x4A and
  * 0x4B, flags 0x1000 and 0x2000 marking which step was played. The
  * character always turns to face the model.
- *
- * NonMatching: register numbering only (the distance temporaries, and
- * the step and its absolute value swap f28/f29).
  */
 void FollowCourseSelectModel(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     Vec toLeader;

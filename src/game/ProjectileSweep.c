@@ -674,7 +674,7 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
 /**
  * @note Address: 0x80040644
  * @note Size: 0x3D0
- * @note Match: 97.75% (fuzzy) 26 (objcmp) 26 (rawdiff)
+ * @note Match: 98.02% (fuzzy) 14 (objcmp) 14 (rawdiff)
  *
  * Builds g_sweepQuery for the part of `path` from `first`: its frame has the
  * horizontal direction from the first point to the last as axes[2], up as
@@ -791,7 +791,7 @@ static inline f32 SquareMagVec(register Vec *v) {
 /**
  * @note Address: 0x800403BC
  * @note Size: 0x288
- * @note Match: 96.66% (fuzzy) 18 (objcmp) 18 (rawdiff)
+ * @note Match: 100%
  *
  * Intersects the segment with the polygon's plane: it must head into the
  * front (a segment that is parallel, or leaves the front, misses) and reach

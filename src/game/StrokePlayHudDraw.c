@@ -57,7 +57,7 @@ static inline s32 GetStrokePlayHudTextureId(void) {
 /**
  * @note Address: 0x80099170
  * @note Size: 0x5D4
- * @note Match: 99.75% (fuzzy) 18 (objcmp) 18 (rawdiff)
+ * @note Match: 99.88% (fuzzy) 9 (objcmp) 9 (rawdiff) equivalent
  *
  * The draw function of Stroke Play popup kind 0 (g_strokePlayPopupDrawFns):
  * like DrawPadTriggerPopup it lays the visible items out as rows `lineHeight`
@@ -68,13 +68,19 @@ static inline s32 GetStrokePlayHudTextureId(void) {
  * blue-grey, or a pale one for the highlighted item. The popup's viewport size
  * arguments are not read.
  *
- * NonMatching: float register numbering; the row's left and top edges and
- * the step take each other's saved registers.
+ * The float locals are declared at function scope in this order and both
+ * branches convert `top` the same way; that gives retail's float registers.
+ * Register-equivalent to retail: only the int scratch for `i`'s conversion
+ * (r3 vs r0) and the second branch's topInt/capX registers differ.
  */
 void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openness, f32 viewportWidth,
                          f32 viewportHeight) {
     Vec pos;
+    f32 left;
+    f32 top;
     f32 step;
+    f32 slide;
+    f32 y;
     s32 shown;
     s32 i;
 
@@ -96,10 +102,6 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
         }
     }
     for (; i >= 0; i--) {
-        f32 slide;
-        f32 top;
-        f32 left;
-        f32 y;
         s32 highlighted;
 
         if (openness >= 1.0f) {
@@ -149,7 +151,7 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
             DrawQuadAtCorners(&g_strokePlayHudRects[8], 1, (64.0f + left), topInt, capX,
                               (48.0f + top));
         } else {
-            s32 topInt = top;
+            u32 topInt = (s32) top;
             s32 capX;
 
             DrawQuadOffsetXY(&g_strokePlayHudRects[9], 1, left, topInt);

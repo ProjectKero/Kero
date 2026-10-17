@@ -23,7 +23,7 @@
 /**
  * @note Address: 0x80053310
  * @note Size: 0x314
- * @note Match: 98.38% (fuzzy) 31 (objcmp) 31 (rawdiff)
+ * @note Match: 100%
  *
  * TickSpiderWeb's own state-3 delegate for the "attached
  * projectile" record (`sub`): accumulates `sub->0x20` by `delta`
@@ -34,10 +34,10 @@
  * record's own phase to 4 (TickSpiderWeb's own "finished" state), and
  * returns 1.
  *
- * Otherwise (still mid-window): computes a launch-arc value from
- * `sqrt(20.0 / sub->0x3c)` (FastSqrt, same NR idiom as everywhere
- * else in this cluster) run through `CosPoly`, scales it by
- * `sub->0x30` and the remaining half-window, and forwards it to the
+ * Otherwise (still mid-window): computes a spring oscillation
+ * `cos(sub->timer * sqrt(20.0 / sub->mass))` (FastSqrt, same NR idiom as
+ * everywhere else in this cluster), scales it by `sub->amplitude` and the
+ * remaining half-window, and forwards it to the
  * same `SetSpiderwebSpokeDepth` ring press game/
  * TickSpiderWeb's own state 2 uses. If the record has an attached
  * actor, blends its own position via `GetShapeVertexHeight` (same as state 2);
@@ -57,7 +57,8 @@
  * depending on `sub->0x2c`'s own near/far flags (gated on `b->0x10` bit
  * 0x800000) before clearing those flags.
  *
- * NonMatching: float register allocation around the sqrt/CosPoly part.
+ * `scaled` is built in place (`*=`) and `angle` is declared before the
+ * speeds: both pick retail's float registers.
  */
 s32 TickSpiderWebLaunch(void *a, Actor *b, SpiderwebExtraData *sub) {
     f32 remaining;
@@ -76,7 +77,6 @@ s32 TickSpiderWebLaunch(void *a, Actor *b, SpiderwebExtraData *sub) {
     }
 
     {
-        f32 ratio;
         f32 sqrtRatio;
         f32 cosVal;
         f32 scaled;
@@ -84,10 +84,10 @@ s32 TickSpiderWebLaunch(void *a, Actor *b, SpiderwebExtraData *sub) {
         Actor *attached;
 
         remaining /= 2.0f;
-        ratio = 20.0f / sub->mass;
-        sqrtRatio = FastSqrt(ratio);
-        cosVal = CosPoly(sub->mass * sqrtRatio);
-        scaled = sub->amplitude * cosVal * remaining;
+        sqrtRatio = FastSqrt(20.0f / sub->mass);
+        cosVal = CosPoly(sub->timer * sqrtRatio);
+        scaled = sub->amplitude * cosVal;
+        scaled *= remaining;
         tableEntry = g_scene->shapeTable->entries[b->shapeIndex].shape;
 
         SetSpiderwebSpokeDepth(sub, tableEntry, sub->spoke, scaled);
@@ -109,8 +109,8 @@ s32 TickSpiderWebLaunch(void *a, Actor *b, SpiderwebExtraData *sub) {
         if (attached != NULL && scaled > 0.0f) {
             u8 *attachedExtra = (u8 *) attached->extraData;
             MotionSweep *ctx = ((RenderSlotExtraData *) attachedExtra)->sweep;
-            f32 speed1, speed2;
             f32 angle;
+            f32 speed1, speed2;
 
             ctx->sideAccel = 0.0f;
             ctx->anchor = ((RenderSlotExtraData *) attachedExtra)->unkF8;

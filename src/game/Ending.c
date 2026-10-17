@@ -339,10 +339,26 @@ void AdvanceEnding(EndingState *state, s32 frames) {
     }
 }
 
+/* Enables blending B and binds `shape`'s first texture. */
+static inline void BindBlendedTexture(ShapeRecord *shape) {
+    EnableBlendingB();
+    BindTexture(shape->firstPrimitive.textureId);
+}
+
+/* Draws the `count` name banners, centred at X 320 at their `itemY`. */
+static inline void DrawEndingBanners(EndingState *blob, TexturedRect *rect, u16 (*size)[2], s32 count) {
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        DrawQuadAtCorners(&rect[i], 1, 0x140 - (size[i][0] >> 1), blob->itemY[i], (size[i][0] >> 1) + 0x140,
+                          (blob->itemY[i] + size[i][1]));
+    }
+}
+
 /**
  * @note Address: 0x8009F950
  * @note Size: 0x2BC
- * @note Match: 99.40% (fuzzy) 17 (objcmp) 17 (rawdiff)
+ * @note Match: 99.89% (fuzzy) 4 (objcmp) 4 (rawdiff) equivalent
  *
  * Update handler for game state 18 (ending). Forwards the elapsed frames to
  * AdvanceEnding, then, unless frame updates are suspended, resets the render
@@ -353,11 +369,12 @@ void AdvanceEnding(EndingState *state, s32 frames) {
  * screen quad), then the shared screen fade overlay and fade state, and
  * restores the render state.
  *
- * NonMatching: saved-register numbering in the banner loop.
+ * The banner loop and the texture binds are inline helpers: as temporaries
+ * their values take retail's saved registers. Register-equivalent to retail;
+ * only the overlay shapes' saved register differs (r26 vs r29).
  */
 void UpdateEndingState(s32 elapsedFrames) {
     EndingState *blob = (EndingState *) g_endingState;
-    s32 i;
 
     AdvanceEnding(g_endingState, elapsedFrames);
 
@@ -367,36 +384,27 @@ void UpdateEndingState(s32 elapsedFrames) {
 
         {
             Actor *entry = g_actorTable[4];
-            ShapeRecord *shape = g_scene->shapeTable->entries[entry->shapeIndex].shape;
             TexturedRect *rect;
             u16 (*size)[2];
             s32 count;
 
-            EnableBlendingB();
-            BindTexture(shape->firstPrimitive.textureId);
+            BindBlendedTexture(g_scene->shapeTable->entries[entry->shapeIndex].shape);
             SetTexturedQuadState(1);
 
             rect = (blob->variant != 0) ? g_endingRects1 : g_endingRects0;
             size = (blob->variant != 0) ? g_endingSizes1 : g_endingSizes0;
             count = (blob->variant != 0) ? 0x11 : 0xe;
 
-            for (i = 0; i < count; i++) {
-                f32 y = blob->itemY[i];
-
-                DrawQuadAtCorners(&rect[i], 1, 0x140 - (size[i][0] >> 1), y, (size[i][0] >> 1) + 0x140,
-                                  (y + size[i][1]));
-            }
+            DrawEndingBanners(blob, rect, size, count);
         }
 
         if (!(blob->bannerAlpha < 0.003921569f)) {
             Actor *entry = g_actorTable[4];
-            ShapeRecord *shape = g_scene->shapeTable->entries[entry->shapeIndex].shape;
             TexturedRect *rect;
             u16 *size;
             s32 half;
 
-            EnableBlendingB();
-            BindTexture(shape->firstPrimitive.textureId);
+            BindBlendedTexture(g_scene->shapeTable->entries[entry->shapeIndex].shape);
             SetColoredTexturedQuadState(1);
             rect = (blob->variant != 0) ? &g_endingRects1[17] : &g_endingRects0[14];
             size = (blob->variant != 0) ? g_endingSizes1[17] : g_endingSizes0[14];
@@ -407,10 +415,8 @@ void UpdateEndingState(s32 elapsedFrames) {
 
         if (!(blob->overlayAlpha < 0.003921569f)) {
             Actor *entry = g_actorTable[5];
-            ShapeRecord *shape = g_scene->shapeTable->entries[entry->shapeIndex].shape;
 
-            EnableBlendingB();
-            BindTexture(shape->firstPrimitive.textureId);
+            BindBlendedTexture(g_scene->shapeTable->entries[entry->shapeIndex].shape);
             SetColoredTexturedQuadState(1);
             DrawColoredQuadAtCorners(&g_endingOverlayRect, 1,
                                      (u8) (s32) (255.0f * blob->overlayAlpha) | 0xFFFFFF00, 0, 0, 0x280, 0x1e0);

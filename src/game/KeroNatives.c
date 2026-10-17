@@ -1878,7 +1878,10 @@ void OpSetSceneLightEnabled(KeroFiber *dest, void *stackRaw) {
  * type, three RGB colors (made u8 with alpha 0), then the type's own
  * parameters. Returns the light (NULL if none).
  *
- * NonMatching: retail loads the quantize scale one instruction earlier.
+ * NonMatching: retail loads the quantize scale one instruction earlier
+ * (right after the type store, before the color loads). Moving the
+ * PsLoadPair, declaring `scale` first, initializing it at its declaration
+ * and storing `in4.v[3]` first did not reproduce it.
  */
 void OpAddSceneLight(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -3788,7 +3791,10 @@ void OpAssignResultsPlaceBanners(KeroFiber *unused, void *ctx) {
  * integer fields (offsets 0x14..0x2C off it) and reads the two floats with
  * their own index registers (`lfsx`); here `cur` starts at the players and
  * the floats fold into the plain `src` walk. The unsigned index on the
- * floatA copy lowers the raw diff count while fuzzy dips slightly.
+ * floatA copy lowers the raw diff count while fuzzy dips slightly. Every mix
+ * of `cur->`, `src->players[i]`, `[(u32) i]` and `cur[i]` reads for the int
+ * and float fields, other index casts, and an f32-array view of the floats
+ * fold both floats into one walk instead of retail's two offsets.
  */
 void OpSelectLevelTransitionCandidates(KeroFiber *record, void *stack) {
     s32 *listI = (s32 *) stack;
