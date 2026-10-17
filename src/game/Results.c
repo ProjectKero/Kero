@@ -821,7 +821,7 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80070E44
  * @note Size: 0x1DC
- * @note Match: 99.82% (fuzzy) 6 (objcmp) 6 (rawdiff)
+ * @note Match: 100%
  *
  * Spawns the model actors for `character` into the next slot of the
  * results context's `characterParts`.
@@ -848,21 +848,15 @@ s32 UpdateResultsLeavePhase(ResultsScreenContext *ctx, PadSlot *pad, f32 dt) {
  *
  * Finally increments `characterCount` and returns the character's first
  * (primary) model actor.
- *
- * NonMatching: register allocation only. Retail keeps the parts pointer
- * in r30 and the part offset in r29 (swapped here).
  */
 void *SpawnCharacterActor(Character character) {
-    s8 *partPtr;
     void *scene = g_scene;
     void *rec;
     s32 j;
     s32 partId;
 
-    partPtr = g_characterModelParts[character];
-
-    for (j = 0; j < 3; j++, partPtr++) {
-        partId = *partPtr;
+    for (j = 0; j < 3; j++) {
+        partId = g_characterModelParts[character][j];
 
         if (partId < 0) {
             break;
