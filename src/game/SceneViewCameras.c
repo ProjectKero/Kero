@@ -636,7 +636,7 @@ void StartSceneViewOverhead(SceneView *view, Vec *pos, Vec *heading, f32 height)
 /**
  * @note Address: 0x800BD73C
  * @note Size: 0x1F4
- * @note Match: 99.03% (fuzzy) 20 (objcmp) 20 (rawdiff)
+ * @note Match: 99.30% (fuzzy) 14 (objcmp) 14 (rawdiff)
  *
  * Puts `view` on the chase of the arc in `sweep` (the shot record at
  * ctx+0x300): camera status 3. Unless `keepEye` is set it first moves the
@@ -653,6 +653,7 @@ void StartArcChaseCamera(SceneView *view, MotionSweep *sweep, s32 keepEye) {
     f32 apexTime;
     f32 launchDrop;
     f32 climb;
+    f32 halfGravity;
     f32 rise;
     f32 launchSpeed;
     Vec v;
@@ -677,9 +678,10 @@ void StartArcChaseCamera(SceneView *view, MotionSweep *sweep, s32 keepEye) {
     climb = apexTime * climb + launchDrop;
     rise = apexTime * climb + sweep->origin.y;
     rise = rise + kFloatOne - view->unk350.y;
+    halfGravity = 9.81f * kHalf;
     view->arcDir = sweep->anchor;
     view->arcApexTime = apexTime;
-    view->arcRise = 9.81f * kHalf * apexTime + rise / apexTime;
+    view->arcRise = halfGravity * apexTime + rise / apexTime;
 
     launchSpeed = sweep->speed * CosPoly(sweep->angle);
     ScaleAddVec(&v, &sweep->anchor, launchSpeed, &sweep->origin);
