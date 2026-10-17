@@ -1023,7 +1023,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 99.24% (fuzzy) 77 (objcmp) 77 (rawdiff)
+ * @note Match: 99.21% (fuzzy) 77 (objcmp) 77 (rawdiff) equivalent
  *
  * `g_attractModePhaseHandlers[0]`, attract mode's turn setup and the twin of stroke play's
  * SetupStrokePlayTurnState (SetupStrokePlayTurnState). It has no
@@ -1034,8 +1034,10 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
  * seeding the camera dispatch loop (StepSceneViewFrames) and has no
  * game-state change when everyone has finished.
  *
- * NonMatching: register numbering, plus one redundant `extsb` retail does
- * when it tests the step byte twice.
+ * The player-flag loop steps `cur` in the loop header after `i`, as retail
+ * does.
+ *
+ * NonMatching: register numbering only.
  */
 s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
@@ -1105,7 +1107,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             lv->playerStates[lv->activePlayer].nextColor = 3;
             active = lv->activePlayer;
-            for (i = 0; i < lv->playerCount; i++) {
+            for (i = 0; i < lv->playerCount; i++, cur++) {
                 if (i == active) {
                     cur->parts[0]->flags &= ~(0x20000000 | 0x40);
                     if (cur->parts[1] != NULL) {
@@ -1126,7 +1128,6 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     cur->frog->flags |= 0x20000000 | 0x40;
                 }
                 cur->catapult->flags |= 0x20000000 | 0x40;
-                cur++;
             }
         }
 

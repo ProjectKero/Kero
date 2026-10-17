@@ -1066,7 +1066,7 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80092EF0
  * @note Size: 0xD98
- * @note Match: 98.89% (fuzzy) 174 (objcmp) 174 (rawdiff)
+ * @note Match: 97.98% (fuzzy) 336 (objcmp) 336 (rawdiff) equivalent
  *
  * `g_strokePlayPhaseHandlers[0]`, stroke play's turn setup, twin of attract mode's
  * SetupBallisticPowerTurnState. Does nothing while no throw is pending
@@ -1080,9 +1080,10 @@ s32 AutoAdvanceStrokePlayThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
  * Afterwards, while the active player's pad is live, the pad stick steers
  * the frog.
  *
- * NonMatching: register numbering, in the turn-reset player loop and the
- * texture/shot setup block. Retail keeps the scene in r31 although it only
- * reads it once; the local at the SteerActorWithStick call reproduces that.
+ * The steering call re-reads g_scene for its view, and the player-flag
+ * loop steps `cur` in the loop header after `i`, both as retail does.
+ *
+ * NonMatching: register numbering only.
  */
 s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
@@ -1164,7 +1165,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             lv->playerStates[lv->activePlayer].nextColor = 3;
             active = lv->activePlayer;
-            for (i = 0; i < lv->playerCount; i++) {
+            for (i = 0; i < lv->playerCount; i++, cur++) {
                 if (i == active) {
                     cur->parts[0]->flags &= ~(0x20000000 | 0x40);
                     if (cur->parts[1] != NULL) {
@@ -1185,7 +1186,6 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     cur->frog->flags |= 0x20000000 | 0x40;
                 }
                 cur->catapult->flags |= 0x20000000 | 0x40;
-                cur++;
             }
         }
 
@@ -1334,7 +1334,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         } else {
             magX = magY = 0;
         }
-        SteerActorWithStick(lv->playerStates[lv->activePlayer].parts[0], magX, magY, scene->activeView);
+        SteerActorWithStick(lv->playerStates[lv->activePlayer].parts[0], magX, magY, g_scene->activeView);
     }
     return -1;
 }
