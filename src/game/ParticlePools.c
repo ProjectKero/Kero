@@ -39,7 +39,7 @@
 /**
  * @note Address: 0x8003E1BC
  * @note Size: 0x218
- * @note Match: 99.50% (fuzzy) 8 (objcmp) 8 (rawdiff)
+ * @note Match: 100%
  *
  * Steps a noise pool by `dt`: while it is active, advances its noise time
  * and sets each particle's height from the noise at its position, growing
@@ -47,8 +47,6 @@
  * Then advances the spin, wrapping it between two limits, and in mode 4
  * cycles the hue (its value wraps at 1.0f) and stores the color
  * packed into the pool. Returns 0.
- *
- * NonMatching: register numbering and the order of a few float loads.
  */
 s32 StepNoisePool(void *arg0, f32 dt) {
     NoisePool *pool = (NoisePool *) arg0;
@@ -56,7 +54,6 @@ s32 StepNoisePool(void *arg0, f32 dt) {
     Actor *owner = pool->owner;
     s32 i;
     Vec world;
-    f32 top;
     AlignedVec4 rgba;
     GXColor packed;
     f32 spin;
@@ -66,7 +63,7 @@ s32 StepNoisePool(void *arg0, f32 dt) {
         particle = pool->particles;
         i = 0;
         pool->time += dt;
-        for (; i < pool->count; i++, particle++) {
+        for (; i < pool->count; particle++, i++) {
             particle->height = pool->scale * noise3(particle->pos.x, pool->time, particle->pos.z) + pool->base;
             if (owner != NULL) {
                 AddVec(&world, &owner->pos, &particle->pos);
@@ -82,9 +79,8 @@ s32 StepNoisePool(void *arg0, f32 dt) {
                 if (owner->extentMax.x < world.x) {
                     owner->extentMax.x = world.x;
                 }
-                top = world.y + particle->height;
-                if (owner->extentMax.y < top) {
-                    owner->extentMax.y = top;
+                if (owner->extentMax.y < world.y + particle->height) {
+                    owner->extentMax.y = world.y + particle->height;
                 }
                 if (owner->extentMax.z < world.z) {
                     owner->extentMax.z = world.z;
@@ -97,8 +93,7 @@ s32 StepNoisePool(void *arg0, f32 dt) {
     if (spin > 6.2831855f) {
         pool->spin = spin - 6.2831855f;
     } else if (spin < -6.2831855f) {
-        // Artificial register-allocator perturbation: `(0, x)` evaluates to x.
-        pool->spin = spin + (0, 6.2831855f);
+        pool->spin += 6.2831855f;
     }
     if (pool->mode == 4) {
         hsvV = pool->hsv.v;
