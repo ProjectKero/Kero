@@ -388,8 +388,6 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
                 }
                 StartKeroFiberAt(g_scene->vm, state->eventIndex, actor, (void *) 1);
             } else {
-                // Artificial register-allocator perturbation: z is declared here and
-                // loaded after x, which is not in retail source.
                 f32 z;
                 f32 x = state->dirX;
                 z = state->dirZ;
