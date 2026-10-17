@@ -693,6 +693,13 @@ def load_function(path, func):
             return frozenset(alts)
         k = _reloc_key(r, path)
         alts = {(("sym", k[0], k[2]), k[1])}
+        if ss == shndx:
+            # a label elsewhere in this unit's own text: every real name
+            # defined at that address is the same address (e.g. an end
+            # label that is also the next entry's start)
+            for nm2, v2, sz2, info2, s2, sec2 in allsyms:
+                if s2 == ss and v2 == sv and nm2 and not re.match(r"^(@\d+|\.\.\..*|lbl_[0-9A-Fa-f]+)$", nm2):
+                    alts.add((("name", re.sub(r"\$\d+$", "", nm2), ad), ty))
         if not anon:
             # also matches the same name defined in the other object
             alts.add((("name", re.sub(r"\$\d+$", "", n), ad), ty))

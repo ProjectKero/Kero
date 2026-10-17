@@ -424,7 +424,7 @@ char * __OSExceptionNames[17] = {
 #endif
 
 /**
- * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff)
+ * @note Match: 100.00% (fuzzy) 0 (objcmp) 2 (rawdiff) equivalent
  */
 static void OSExceptionInit(void) {
     __OSException exception;
