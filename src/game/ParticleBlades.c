@@ -228,10 +228,42 @@ s32 SetActorTexturedBlendState(void *ctx) {
     return tmp;
 }
 
+/* The quad blend state: fog off, lighting off, the task's texture, additive
+ * blending, alpha test and Z update from the task's flag 0x2000. Returns
+ * whether fog was on. */
+static inline s32 SetChannelQuadBlendState(ParticleTask *task) {
+    s32 fogWasOn;
+
+    GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
+    if (fogWasOn != 0) {
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
+    }
+    SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
+    if (task->texture == -1U) {
+        ResolveTaskManagerTexture(task, task->textureName);
+    }
+    BindTexture(NO_TEXTURE);
+    SetTexObjByIndex(0, task->texture);
+    SetChannelParams(0, 0xF, 0, 0, 0, 1);
+    SetChannelParams(2, 0xF, 0, 0, 0, 1);
+    DisableTexCoordGen(0, 0, 4, 0x3C);
+    SetTevOrder(0, 0, 0, 4);
+    SetTexCoordGenCount(1);
+    SetSlotOption(0, 4, 5);
+    SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
+    SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
+    SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (task->flags >> 0xD) & 1);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
+    SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
+    return fogWasOn;
+}
+
 /**
  * @note Address: 0x800AB738
  * @note Size: 0x4D8
- * @note Match: 99.92% (fuzzy) 5 (objcmp) 5 (rawdiff)
+ * @note Match: 100%
  *
  * Draw callback of a ParticleTask whose particles are textured camera-facing
  * quads in their own color, `size` either side of the particle's position,
@@ -241,9 +273,6 @@ s32 SetActorTexturedBlendState(void *ctx) {
  * is found first if it has not been. Fog and lighting are off while it draws,
  * the blend adds to what is there, Z is written when the task is
  * PARTICLE_TASK_Z_WRITE and the alpha test keeps what is not fully clear.
- *
- * NonMatching: retail keeps the fog flag in r31 and the camera matrix pointer in
- * r30 (this swaps them).
  */
 void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
@@ -254,7 +283,6 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
     f32 sinA;
     f32 cosA;
     s32 fogWasOn;
-    s32 fogRestore;
     s32 i;
     TaskParticle *p;
 
@@ -266,30 +294,7 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
         cameraMtx.m[3][1] = 0.0f;
         cameraMtx.m[3][2] = 0.0f;
         TransposeMtx44InPlace(cameraMtx.m);
-        GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
-        if (fogWasOn != 0) {
-            SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
-        }
-        SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-        if (((ParticleTask *) item)->texture == -1U) {
-            ResolveTaskManagerTexture(item, ((ParticleTask *) item)->textureName);
-        }
-        BindTexture(NO_TEXTURE);
-        SetTexObjByIndex(0, ((ParticleTask *) item)->texture);
-        SetChannelParams(0, 0xF, 0, 0, 0, 1);
-        SetChannelParams(2, 0xF, 0, 0, 0, 1);
-        DisableTexCoordGen(0, 0, 4, 0x3C);
-        SetTevOrder(0, 0, 0, 4);
-        SetTexCoordGenCount(1);
-        SetSlotOption(0, 4, 5);
-        SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
-        SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (((ParticleTask *) item)->flags >> 0xD) & 1);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
-        SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-        fogRestore = fogWasOn;
+        fogWasOn = SetChannelQuadBlendState(item);
         if (((ParticleTask *) item)->flags & PARTICLE_TASK_LOCAL_SPACE) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
@@ -361,7 +366,7 @@ void DrawParticleChannelQuads(SceneView *view, Actor *node, void *item) {
                 GXWGFifo.u8 = 1;
             }
         }
-        if (fogRestore != 0) {
+        if (fogWasOn) {
             SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1);
         }
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
