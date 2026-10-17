@@ -673,7 +673,7 @@ config.libs = [
         "objects": [
             Object(Matching, "game/main.c"),
             Object(NonMatching, "game/GameStates.c"),
-            Object(NonMatching, "game/ActorTrails.c"),
+            Object(Matching, "game/ActorTrails.c"),
             Object(Matching, "game/KeroNativeTable.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/AssetTables.c"),
             Object(Matching, "game/LocalizedText.c"),
@@ -822,7 +822,7 @@ config.libs = [
             Object(NonMatching, "game/LaunchPad.c"),
             Object(Matching, "game/BindElevatorFace.c"),
             Object(Matching, "game/Elevator.c"),
-            Object(NonMatching, "game/DirtClod.c"),
+            Object(Matching, "game/DirtClod.c"),
             Object(Matching, "game/InitDirtClod.c"),
             Object(NonMatching, "game/StrokePlay.c"),
             Object(NonMatching, "game/AttractMode.c", extra_cflags=["-sdata 12", "-sdata2 12"]),
@@ -1030,7 +1030,7 @@ config.libs = [
             Object(Matching, "game/Switch.c"),
             Object(Matching, "game/ResetSwitchList.c"),
             Object(Matching, "game/DrawPlayerMarkerBillboard.c"),
-            Object(NonMatching, "game/IsInLocalBox.c"),
+            Object(Matching, "game/IsInLocalBox.c"),
             Object(Matching, "game/IsInLocalRadius.c"),
             Object(Matching, "game/SquareTarget.c"),
             Object(Matching, "game/DrawTiledScrollBackground.c"),
@@ -1049,7 +1049,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/DrawEmptyParticleItem.c"),
-            Object(NonMatching, "game/ParticleBlades.c"),
+            Object(Matching, "game/ParticleBlades.c"),
             Object(Matching, "game/GetSkyDomePosition.c"),
             Object(Matching, "game/Scene.c"),  # one retail TU: the scene functions share one .sdata2 pool
             Object(NonMatching, "game/ActorMarkerQueue.c"),
