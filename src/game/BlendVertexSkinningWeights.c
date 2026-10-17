@@ -25,6 +25,7 @@
  * stores convert through GQR 6, which only psq_l/psq_st can do; it also
  * writes a GQR (GQR6), which C cannot reach.
  */
+#ifdef __MWERKS__ // clang-format off
 asm void BlendVertexSkinningWeights(register SkinnedMeshEntry *self, register f32 *outBounds, register Vec *positions) {
     // clang-format off
     nofralloc
@@ -156,3 +157,4 @@ L_8012B7C4:
     blr
     // clang-format on
 }
+#endif // clang-format on

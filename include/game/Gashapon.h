@@ -5,6 +5,8 @@
 #include "game/SaveSlotState.h"
 #include "game/DrawQuad.h"
 
+struct GashaponState;
+
 /* Real 1-arg signature - `arg` is MainLoop's own per-frame `elapsed`
  * value (MainLoop: `g_gameStates[i].update` is invoked as
  * `(void(*)(s32, void*))update(elapsed, &g_gameStates[i])` in the 30Hz

@@ -6,6 +6,8 @@
 #include <dolphin/mtx.h>
 #include "game/Scene.h"
 
+struct FlickerTextureMotion;
+
 void DrawLightningBolt(Actor *node, void *item);
 Actor *SpawnCloudLightning(Actor *owner, s32 *handles);
 Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds);

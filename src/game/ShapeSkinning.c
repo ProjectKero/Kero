@@ -216,12 +216,14 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
     {
         register f32 *seed = g_emptyBoundsSeed;
 
+#ifdef __MWERKS__ // clang-format off
         asm {
             psq_l maxXY, 0(seed), 0, 0
             psq_l minXY, 8(seed), 0, 0
             ps_mr maxZ, maxXY
             ps_mr minZ, minXY
         }
+#endif // clang-format on
     }
     dst = start;
     for (i = 0; i < prim->vertexCount; dst++, src++, i++) {
@@ -232,12 +234,14 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
         register f32 nrmXY;
         register f32 nrmZ;
 
+#ifdef __MWERKS__ // clang-format off
         asm {
             ps_sub posXY, posXY, posXY
             ps_sub posZ, posZ, posZ
             ps_sub nrmXY, nrmXY, nrmXY
             ps_sub nrmZ, nrmZ, nrmZ
         }
+#endif // clang-format on
         for (j = 0; j < count; j++) {
             register f32 *m = g_boneMatrices[stream[0]][0];
             register f32 v;
@@ -251,6 +255,7 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
             register f32 m20;
             register f32 m22;
 
+#ifdef __MWERKS__ // clang-format off
             asm {
                 psq_l     nXY, 0(m), 0, 0
                 psq_l     nZ, 8(m), 0, 0
@@ -282,12 +287,14 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
                 ps_madds0 nrmXY, nXY, v, nrmXY
                 ps_madds0 nrmZ, nZ, v, nrmZ
             }
+#endif // clang-format on
             stream += 2;
         }
         {
             register f32 t0;
             register f32 t1;
 
+#ifdef __MWERKS__ // clang-format off
             asm {
                 psq_st posXY, 0(dst), 0, 0
                 psq_st posZ, 8(dst), 1, 0
@@ -302,17 +309,20 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
                 ps_sel maxXY, t0, maxXY, posXY
                 ps_sel maxZ, t1, maxZ, posZ
             }
+#endif // clang-format on
         }
     }
     {
         register Vec *out = bounds;
 
+#ifdef __MWERKS__ // clang-format off
         asm {
             psq_st minXY, 0(out), 0, 0
             psq_st minZ, 8(out), 1, 0
             psq_st maxXY, 0xc(out), 0, 0
             psq_st maxZ, 0x14(out), 1, 0
         }
+#endif // clang-format on
     }
     return start;
 }
@@ -329,6 +339,7 @@ static inline void AddWeightedBonePoint(register Vec *dst, register Mtx44 m, reg
     register f32 oXY;
     register f32 oZ;
 
+#ifdef __MWERKS__ // clang-format off
     asm {
         psq_l     v, 0(src), 0, 0
         psq_l     rowA, 0(m), 0, 0
@@ -354,6 +365,7 @@ static inline void AddWeightedBonePoint(register Vec *dst, register Mtx44 m, reg
         psq_st    oXY, 0(dst), 0, 0
         psq_st    oZ, 8(dst), 1, 0
     }
+#endif // clang-format on
 }
 
 /**

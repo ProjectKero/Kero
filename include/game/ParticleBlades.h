@@ -5,6 +5,8 @@
 #include "game/Actor.h"
 #include <dolphin/mtx.h>
 
+struct SceneView;
+
 void DrawParticleBlades(struct SceneView *view, Actor *node, void *item);
 
 void DrawParticleChannelQuads(struct SceneView *view, Actor *node, void *item);

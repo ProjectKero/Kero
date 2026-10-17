@@ -26,7 +26,9 @@
  * paired-single intrinsics and never emits them from C). Its loads and
  * stores convert through GQR 6, which only psq_l/psq_st can do. */
 static inline void StoreTexCoord(register f32 value, register s16 *out) {
+#ifdef __MWERKS__ // clang-format off
     asm { psq_st value, 0(out), 1, 6 }
+#endif // clang-format on
 }
 
 static inline void SetSkyDomeVertex(SkyDomeVertex *vtx, Vec *pos, f32 s, f32 t) {
@@ -319,7 +321,9 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
     {
         register u32 gqr = 0x0A070A07;
 
+#ifdef __MWERKS__ // clang-format off
         asm { mtspr GQR6, gqr }
+#endif // clang-format on
     }
 
     segStep = (PI_F / 2.0f) / dome->segments;

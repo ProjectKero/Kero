@@ -1219,9 +1219,11 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             {
                 register const f32 *scalep = g_colorQuantizeScale255;
 
+#ifdef __MWERKS__ // clang-format off
                 asm {
                     psq_l quantScale, 0(scalep), 0, 0
                 }
+#endif // clang-format on
             }
 
             for (i = count; i > 0; i--, cur--) {
@@ -1232,6 +1234,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
                     register f32 rg;
                     register u8 *dst = rgba;
 
+#ifdef __MWERKS__ // clang-format off
                     asm {
                         psq_l rg, 0(src), 0, 0
                         psq_l ba, 8(src), 0, 0
@@ -1240,6 +1243,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
                         psq_st rg, 0(dst), 0, 2
                         psq_st ba, 2(dst), 0, 2
                     }
+#endif // clang-format on
                 }
                 *(u32 *) finalColor = *(u32 *) rgba;
                 finalColor[3] = (u8) (s32) (alphaScale * fadeFrac);

@@ -68,10 +68,13 @@ f32 SinPoly(register f32 a) {
     f32 slot;
     register f32 *pSlot = &slot;
 
+#ifdef __MWERKS__ // clang-format off
     asm {
         fmr        ps3, a
     }
+#endif // clang-format on
     table = g_sinCosRangeReduction;
+#ifdef __MWERKS__ // clang-format off
     asm {
         psq_l      ps0, 0x0(table), 0, 0
         ps_abs     a, ps3
@@ -93,7 +96,9 @@ f32 SinPoly(register f32 a) {
         ps_mul     ps0, ps0, ps0
         xor        quadrant, quadrant, table
     }
+#endif // clang-format on
     table = g_sinPolyCoeffs;
+#ifdef __MWERKS__ // clang-format off
     asm {
         ps_merge00 a, a, ps2
         psq_l      ps2, 0x0(table), 0, 0
@@ -111,6 +116,7 @@ f32 SinPoly(register f32 a) {
         ps_neg     a, a
     done:
     }
+#endif // clang-format on
     return a;
 }
 
@@ -133,6 +139,7 @@ f32 CosPoly(register f32 a) {
     register f32 *pSlot = &slot;
 
     table = g_sinCosRangeReduction;
+#ifdef __MWERKS__ // clang-format off
     asm {
         ps_abs     a, a
         psq_l      ps0, 0x0(table), 0, 0
@@ -147,7 +154,9 @@ f32 CosPoly(register f32 a) {
     reduced:
         add        quadrant, quadrant, table
     }
+#endif // clang-format on
     table = g_cosPolyCoeffs;
+#ifdef __MWERKS__ // clang-format off
     asm {
         fmuls      ps0, ps2, ps2
         psq_l      ps4, 0x10(table), 0, 0
@@ -167,6 +176,7 @@ f32 CosPoly(register f32 a) {
         ps_neg     a, a
     done:
     }
+#endif // clang-format on
     return a;
 }
 
@@ -190,6 +200,7 @@ void SinCosPoly(register f32 *outSin, register f32 *outCos, register f32 angle) 
     f32 slot;
     register const f32 *pSlot = &slot;
 
+#ifdef __MWERKS__ // clang-format off
     asm {
         fmr        ps4, angle
         psq_l      ps0, 0(table), 0, 0
@@ -205,7 +216,9 @@ void SinCosPoly(register f32 *outSin, register f32 *outCos, register f32 angle) 
         fsubs      ps3, ps0, ps3
     reduced:
     }
+#endif // clang-format on
     table = g_sinCosPolyTable[0];
+#ifdef __MWERKS__ // clang-format off
     asm {
         lwz        signBits, 0(pSlot)
         psq_l      ps2, 0(table), 0, 0
@@ -238,6 +251,7 @@ void SinCosPoly(register f32 *outSin, register f32 *outCos, register f32 angle) 
         ps_merge10 ps1, ps1, ps1
         psq_st     ps1, 0(outCos), 1, 0
     }
+#endif // clang-format on
 }
 
 /**
@@ -261,10 +275,13 @@ f32 TanPoly(register f32 a) {
     f32 slot;
     register f32 *pSlot = &slot;
 
+#ifdef __MWERKS__ // clang-format off
     asm {
         fmr        ps3, a
     }
+#endif // clang-format on
     table = kTanRangeReduction;
+#ifdef __MWERKS__ // clang-format off
     asm {
         psq_l      ps0, 0x0(table), 0, 0
         ps_abs     ps2, ps3
@@ -285,7 +302,9 @@ f32 TanPoly(register f32 a) {
         addi       slice, quadrant, 1
         xor        quadrant, quadrant, table
     }
+#endif // clang-format on
     table = g_tanPolyCoeffs;
+#ifdef __MWERKS__ // clang-format off
     asm {
         andi.      slice, slice, 3
         psq_l      ps4, 0x0(table), 0, 0
@@ -313,6 +332,7 @@ f32 TanPoly(register f32 a) {
         ps_neg     a, a
     done:
     }
+#endif // clang-format on
     return a;
 }
 
@@ -334,6 +354,7 @@ f32 ArcTanPoly(register f32 x) {
     f32 slot;
     register f32 *pSlot = &slot;
 
+#ifdef __MWERKS__ // clang-format off
     asm {
         fmr        ps3, x
         lfs        x, kFloatOne(r0)
@@ -349,7 +370,9 @@ f32 ArcTanPoly(register f32 x) {
     reduced:
         fmuls      ps0, ps3, ps3
     }
+#endif // clang-format on
     table = g_arcTanPolyCoeffs;
+#ifdef __MWERKS__ // clang-format off
     asm {
         psq_l      ps4, 0x0(table), 0, 0
         psq_l      ps5, 0x8(table), 0, 0
@@ -381,6 +404,7 @@ f32 ArcTanPoly(register f32 x) {
         ps_neg     x, x
     done:
     }
+#endif // clang-format on
     return x;
 }
 
@@ -453,6 +477,7 @@ f32 ArcSinPoly(register f32 x) {
     f32 slot;
     register f32 *pSlot = &slot;
 
+#ifdef __MWERKS__ // clang-format off
     asm {
         fmr        ps9, x
         lfs        ps0, kArcSinDomainEdge(r0)
@@ -471,7 +496,9 @@ f32 ArcSinPoly(register f32 x) {
         b          done
     poly_path:
     }
+#endif // clang-format on
     table = g_arcSinPolyCoeffs;
+#ifdef __MWERKS__ // clang-format off
     asm {
         fmuls      ps3, ps2, ps2
         psq_l      ps4, 0x20(table), 1, 0
@@ -484,7 +511,9 @@ f32 ArcSinPoly(register f32 x) {
         ps_mul     ps6, ps6, ps3
         ps_rsqrte  ps5, ps4
     }
+#endif // clang-format on
     table = kRsqrtNRCoeffs;
+#ifdef __MWERKS__ // clang-format off
     asm {
         ps_mul     ps7, ps7, ps3
         psq_l      ps2, 0(table), 0, 0
@@ -508,5 +537,6 @@ f32 ArcSinPoly(register f32 x) {
         ps_neg     x, x
     done:
     }
+#endif // clang-format on
     return x;
 }

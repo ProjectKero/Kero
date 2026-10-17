@@ -379,21 +379,25 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
 
     bounds = task->bounds;
     if (bounds != NULL) {
+#ifdef __MWERKS__ // clang-format off
         asm {
             psq_l minXY, 0x20(bounds), 0, 0
             psq_l minZ, 0x28(bounds), 1, 0
             psq_l maxXY, 0x2c(bounds), 0, 0
             psq_l maxZ, 0x34(bounds), 1, 0
         }
+#endif // clang-format on
     } else {
         register f32 *seed = g_emptyBoundsSeed;
 
+#ifdef __MWERKS__ // clang-format off
         asm {
             psq_l maxXY, 0(seed), 0, 0
             psq_l minXY, 8(seed), 0, 0
             ps_mr maxZ, maxXY
             ps_mr minZ, minXY
         }
+#endif // clang-format on
     }
 
     p = task->particles;
@@ -464,6 +468,7 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
             register f32 diffZ;
 
             live++;
+#ifdef __MWERKS__ // clang-format off
             asm {
                 psq_l     posXY, 0(pos), 0, 0
                 psq_l     posZ, 8(pos), 1, 0
@@ -480,6 +485,7 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
                 ps_sel    maxXY, diffXY, maxXY, loXY
                 ps_sel    maxZ, diffZ, maxZ, loZ
             }
+#endif // clang-format on
         }
     }
 
@@ -487,12 +493,14 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
         register Actor *out = task->bounds;
 
         if (out != NULL) {
+#ifdef __MWERKS__ // clang-format off
             asm {
                 psq_st minXY, 0x20(out), 0, 0
                 psq_st minZ, 0x28(out), 1, 0
                 psq_st maxXY, 0x2c(out), 0, 0
                 psq_st maxZ, 0x34(out), 1, 0
             }
+#endif // clang-format on
         }
     }
     return live;

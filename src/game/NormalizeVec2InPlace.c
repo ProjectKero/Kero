@@ -6,12 +6,6 @@
 /* Below this length a vector is too small to normalize. */
 const f32 kNormalizeVec2Epsilon = 1e-7f;
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
-
 /**
  * @note Address: 0x80140B1C
  * @note Size: 0x30
@@ -32,6 +26,7 @@ void LerpVec3(void *dest, void *a, void *b, f32 t) {
     register f32 rt = t;
     register f32 p0, p1, pa, pb;
 
+#ifdef __MWERKS__ // clang-format off
     asm {
         psq_l p0, 0(ra), 0, 0
         psq_l pa, 0(rb), 0, 0
@@ -44,6 +39,7 @@ void LerpVec3(void *dest, void *a, void *b, f32 t) {
         psq_st pa, 0(d), 0, 0
         psq_st pb, 8(d), 1, 0
     }
+#endif // clang-format on
 }
 
 /**
@@ -71,7 +67,8 @@ void NormalizeVec2InPlace(register f32 *v) {
     register const f32 *pThresh = &kNormalizeVec2Epsilon;
     register const f32 *pOne = &kFloatOne;
 
-    ASM {
+#ifdef __MWERKS__ // clang-format off
+    asm {
         psq_l     ps1, 0(v), 0, 0
         psq_l     ps2, 0(pNRCoef), 0, 0
         ps_mul    ps1, ps1, ps1
@@ -92,4 +89,5 @@ void NormalizeVec2InPlace(register f32 *v) {
         ps_muls0  ps0, ps0, ps5
         psq_st    ps0, 0(v), 0, 0
     }
+#endif // clang-format on
 }

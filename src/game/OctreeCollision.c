@@ -724,11 +724,13 @@ Plane *FindNearestFaceInLeaves(OctreeRoot *root, OctreeNode *leaves, void *point
  * reach.
  */
 void SetGqr6AndCullOctree(OctreeRoot *root, s32 planeCount, Plane *planes, IndexedElementArray *out) {
+#ifdef __MWERKS__ // clang-format off
     asm {
         lis r7, 0x0e07
         addi r0, r7, 0x0e07
         mtspr GQR6, r0
     }
+#endif // clang-format on
     CullOctreeMeshFaces(&root->node, planeCount, planes, out);
 }
 
