@@ -21,6 +21,7 @@
 #include "game/GameState.h"
 #include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
+#include "game/PollPads.h"
 #include "game/GashaponState.h"
 #include "game/CameraMatrices.h"
 #include "game/MTRandom.h"

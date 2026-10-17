@@ -33,6 +33,7 @@
 #include "game/GimmickNatives.h"
 #include <dolphin/pad.h>
 #include "game/GameSystem.h"
+#include "game/PollPads.h"
 #include "game/PlayUISound.h"
 #include "game/MTRandom.h"
 #include "game/RandomAndFloatSplitUtils.h"

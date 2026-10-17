@@ -30,6 +30,7 @@
 #include "game/GameState.h"
 #include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
+#include "game/PollPads.h"
 #include "game/SelectScreenState.h"
 #include "game/PlayUISound.h"
 #include "game/MTRandom.h"

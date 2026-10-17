@@ -13,6 +13,7 @@
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
+#include "game/PollPads.h"
 #include "game/LevelTransitionParams.h"
 #include "game/LocalizedText.h"
 #include "game/PlayUISound.h"

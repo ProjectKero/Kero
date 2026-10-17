@@ -78,6 +78,7 @@
 
 #include "game/DvdReadMode.h"
 #include "game/GameSystem.h"
+#include "game/PollPads.h"
 #include "game/SetupHelpPopupWidget.h"
 #include "game/PlanetSelectState.h"
 #include "game/PlanetSelect.h"

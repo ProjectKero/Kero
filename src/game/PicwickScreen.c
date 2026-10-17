@@ -5,6 +5,7 @@
 #include "game/PicwickScreen.h"
 #include <dolphin/pad.h>
 #include "game/GameSystem.h"
+#include "game/PollPads.h"
 #include "game/SaveSlotState.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/ScreenFade.h"

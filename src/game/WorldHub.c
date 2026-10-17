@@ -63,6 +63,7 @@
 #include "game/RenderSlotPose.h"
 #include <dolphin/pad.h>
 #include "game/GameSystem.h"
+#include "game/PollPads.h"
 #include "game/LanguageStringTables.h"
 #include "game/WidgetRecords.h"
 #include "game/WidgetRecord.h"

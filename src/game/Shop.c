@@ -23,6 +23,7 @@
 #include "game/GameState.h"
 #include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
+#include "game/PollPads.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/GetItemPurchaseCount.h"
 #include "game/ShapeSkinning.h"

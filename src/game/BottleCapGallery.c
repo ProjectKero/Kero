@@ -9,6 +9,7 @@
 #include "game/GameStates.h"
 #include "game/NowLoadingState.h"
 #include "game/GameSystem.h"
+#include "game/PollPads.h"
 #include "game/Mtx44Identity.h"
 #include "game/PlayUISound.h"
 #include "game/Scene.h"
