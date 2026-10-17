@@ -643,10 +643,49 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
     return 0;
 }
 
+/* State 6: moves the carrier back along the spline, letting the rider go at the start. */
+static inline void TickDinoBirdReturn(Scene *scene, DinoBirdExtraData *ctx, Vec *spline) {
+    f32 t;
+    s32 wrapped;
+    Vec delta;
+    Vec *ends[2];
+
+    wrapped = 0;
+    ctx->time += (0, scene->frameDt);
+    t = GetCarrierSplineParamWrapped(ctx, &ctx->splineA, CarrierOpenSegmentCount(ctx->countA), ctx->time, &wrapped);
+    if (wrapped) {
+        ctx->rider = NULL;
+        ctx->time = 0.0f;
+        ctx->segment = 0;
+        SwitchAnimChannel(ctx->carrier, 0);
+        ctx->state = 0;
+        if (ctx->carrier->flags & 0x800000) {
+            StartKeroEvent(g_scene->vm, ctx->carrier->eventIndex, ctx->carrier, 0xA);
+        }
+        ctx->eventTimer = 0.0f;
+    } else {
+        EvaluateLoopingCatmullRomSpline(ctx->countA, ctx->splineA.points, spline, t);
+        ctx->carrier->pos.x = spline->x;
+        ctx->carrier->pos.y = spline->y;
+        ctx->carrier->pos.z = spline->z;
+        ends[1] = ctx->carrier->rot;
+        ends[0] = &ctx->prevPos;
+        SubVec(&delta, spline, ends[0]);
+        if (!(ComputeDistance3D(&delta.x) < 1e-07f)) {
+            SubVec(&ends[1][2], spline, ends[0]);
+            NormalizeVec3(&ends[1][2]);
+            CrossVec(&g_unitAxes[1], &ends[1][2], &ends[1][0]);
+            NormalizeVec3(&ends[1][0]);
+            CrossVec(&ends[1][2], &ends[1][0], &ends[1][1]);
+            NormalizeVec3(&ends[1][1]);
+        }
+    }
+}
+
 /**
  * @note Address: 0x8004869C
  * @note Size: 0x454
- * @note Match: 99.57% (fuzzy) 13 (objcmp) 13 (rawdiff)
+ * @note Match: 100%
  *
  * Tick callback of a Dino-Bird (actor code 0x0D, Bottle Cap #22), which carries an actor along a
  * looping spline; its extra data is the DinoBirdExtraData the state
@@ -662,20 +701,14 @@ s32 UpdateDinoBirdState(Scene *scene, void *unused, DinoBirdExtraData *ctx, Owne
  * plus its own scaled radius hits it (HitBonusBubble). The carrier's position is
  * kept as `prevPos`.
  *
- * NonMatching: register numbering in the wrap loop (retail copies the wrapped flag's zero for the segment instead of loading a second one), a different callee-saved register split (retail keeps the tick in r29 and the owner in r28), the retail jump table and the shared-pool conversion constant.
- *
  * The `ends[2]` pointer pair holds the carrier's basis and the previous position.
 */
 void TickDinoBird(Scene *scene, Actor *actor) {
     DinoBirdExtraData *ctx = actor->extraData;
-    f32 t;
-    s32 wrapped;
     s32 i;
     OwnerStateExtraData *owner = ctx->carrier->extraData;
     Vec spline;
     Vec diff;
-    Vec delta;
-    Vec *ends[2];
 
     AdvanceAnimTimerAndEvaluate(ctx->carrier, scene->frameDt);
     switch (ctx->state) {
@@ -699,36 +732,7 @@ void TickDinoBird(Scene *scene, Actor *actor) {
         UpdateDinoBirdState(scene, actor, ctx, owner);
         break;
     case 6:
-        wrapped = 0;
-        ctx->time += (0, scene->frameDt);
-        t = GetCarrierSplineParamWrapped(ctx, &ctx->splineA, CarrierOpenSegmentCount(ctx->countA), ctx->time, &wrapped);
-        if (wrapped) {
-            ctx->rider = NULL;
-            ctx->time = 0.0f;
-            ctx->segment = 0;
-            SwitchAnimChannel(ctx->carrier, 0);
-            ctx->state = 0;
-            if (ctx->carrier->flags & 0x800000) {
-                StartKeroEvent(g_scene->vm, ctx->carrier->eventIndex, ctx->carrier, 0xA);
-            }
-            ctx->eventTimer = 0.0f;
-        } else {
-            EvaluateLoopingCatmullRomSpline(ctx->countA, ctx->splineA.points, &spline, t);
-            ctx->carrier->pos.x = spline.x;
-            ctx->carrier->pos.y = spline.y;
-            ctx->carrier->pos.z = spline.z;
-            ends[1] = ctx->carrier->rot;
-            ends[0] = &ctx->prevPos;
-            SubVec(&delta, &spline, ends[0]);
-            if (!(ComputeDistance3D(&delta.x) < 1e-07f)) {
-                SubVec(&ends[1][2], &spline, ends[0]);
-                NormalizeVec3(&ends[1][2]);
-                CrossVec(&g_unitAxes[1], &ends[1][2], &ends[1][0]);
-                NormalizeVec3(&ends[1][0]);
-                CrossVec(&ends[1][2], &ends[1][0], &ends[1][1]);
-                NormalizeVec3(&ends[1][1]);
-            }
-        }
+        TickDinoBirdReturn(scene, ctx, &spline);
         break;
     }
     if (ctx->rider != NULL) {
