@@ -298,6 +298,17 @@ Source: the ARM MWCC research kit (`docs/compiler-internals.md`,
   DrawResultsPromptPopup, TickDinoBird, AwardRandomBonus, TickMountaintop.
 - **Statement-pair order** (e.g. flag OR vs index store): swapping two
   independent adjacent statements flips which value gets r0 vs r3.
+- **Compound assignment is two levers at once.** `x += k` on a local
+  with one prior definition makes the optimizer drop the local and keep
+  temporaries, which changes both the scheduler's dependence graph (the
+  store order) and the allocator's numbering (which value gets r3). A
+  plain `x = x + k` keeps the local. To get retail's order AND registers,
+  give the local two definitions and compound-assign the second from a
+  separate local: `stereo = f() != 0; flags = 4; flags += stereo;`
+  (MainLoop in game/GameStates.c, 8 register-only diffs -> IDENTICAL).
+  Probe the two halves separately: a wrong store order with retail's
+  registers wants the compound form; retail's order with rotated
+  registers wants the local kept.
 - **Index literal form**: `(idx + 1) * 8` vs `idx * 8 + 8` changes whether
   the `addi` folds into the D-form load/store offset.
 - **Don't cache a pointer/struct field in a local.** Retail usually

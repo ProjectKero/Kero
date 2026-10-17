@@ -244,7 +244,7 @@ static const LanguageCodePair sLanguageCodes = {{1, 2}};
 /**
  * @note Address: 0x80005DFC
  * @note Size: 0x43C
- * @note Match: 99.80% (fuzzy) 8 (objcmp) 8 (rawdiff) equivalent
+ * @note Match: 100%
  *
  * Real per-frame game loop, called once from main() after GameInit(). Drives
  * the top-level game-state machine (g_gameStates, see GameState.h): each
@@ -288,21 +288,20 @@ static const LanguageCodePair sLanguageCodes = {{1, 2}};
  * through a subtract loop, which MWCC compiles to a divwu trip count and an
  * 8x unrolled increment; there is no division in the source.
  *
- * NonMatching: retail's settings-store order (bgm, optionFlags, se,
- * controllerLayout, with `li r0, 0` scheduled into the `srwi` cycle) is
- * reproduced only when optionFlags is a u16 local assigned the sound-mode
- * bool and then compound-assigned `+= 4`; every other spelling (chained
- * stores, `(x != 0) + 4`, s16/s32/u8 locals, a sound-mode local, pointer
- * stores) schedules the first byte store there instead or adds a
- * `clrlwi`. What remains is a pure register rotation: retail colors the
- * flags r5, the settings base r3 and the volume constant r4, while we get
- * r3/r4/r5. Declaration order, a separate sound-mode local, and routing
- * the block (or just the flags) through a one-call-site static helper
- * all keep the same rotation. tools/asm_equiv.py proves the two
- * equivalent.
+ * The settings block is sensitive to how optionFlags is built. Retail's
+ * store order (bgm, optionFlags, se, controllerLayout, with `li r0, 0`
+ * scheduled into the `srwi` cycle) needs a compound assignment on the
+ * flags local, and retail's registers need that local to survive the
+ * optimizer, which a compound assignment on a single-definition local
+ * does not: `optionFlags = 4; optionFlags += stereo;` with the sound-mode
+ * bool in its own u16 local gives both. `(x != 0) + 4`, `x = x + 4`, a
+ * chained volume store, s16/s32/u8 locals, a BOOL stereo local, and
+ * routing the block through a static helper all reorder the stores or
+ * rotate r3/r4/r5.
  */
 void MainLoop(void) {
     u16 optionFlags;
+    u16 stereo;
     s32 elapsed;
     s32 accumTicks;
     PadSlot* padStatus;
@@ -311,8 +310,9 @@ void MainLoop(void) {
     g_resetButtonPressed = FALSE;
     g_resetHandled = FALSE;
 
-    optionFlags = OSGetSoundMode() != 0;
-    optionFlags += 4;
+    stereo = OSGetSoundMode() != 0;
+    optionFlags = 4;
+    optionFlags += stereo;
     g_gameSettings.bgmVolume = 3;
     g_gameSettings.optionFlags = optionFlags;
     g_gameSettings.seVolume = 3;

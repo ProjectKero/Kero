@@ -672,7 +672,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/main.c"),
-            Object(NonMatching, "game/GameStates.c"),
+            Object(Matching, "game/GameStates.c"),
             Object(Matching, "game/ActorTrails.c"),
             Object(Matching, "game/KeroNativeTable.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/AssetTables.c"),
