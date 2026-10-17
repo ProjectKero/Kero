@@ -1989,10 +1989,26 @@ void DrawResultsScreen(ResultsScreenContext *ctx) {
     }
 }
 
+/* One backdrop row per popup item, the highlighted item's from the lit
+ * rectangle. */
+static inline void DrawResultsPromptRows(PadTriggerPopupRecord *record) {
+    s32 i;
+
+    for (i = 0; i < record->itemCount; i++) {
+        s32 y = i * 0x28;
+
+        if (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
+            DrawQuadOffsetY(&g_resultsRects[3], 3, y);
+        } else {
+            DrawQuadOffsetY(&g_resultsRects[4], 3, y);
+        }
+    }
+}
+
 /**
  * @note Address: 0x8006EF64
  * @note Size: 0x170
- * @note Match: 94.22% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 100%
  *
  * The owner hook of the results screen's prompt popup (see
  * UpdateResultsPopupPhase), which takes over the popup's drawing (op 3): one
@@ -2005,28 +2021,19 @@ s32 DrawResultsPromptPopup(PadTriggerPopupRecord *record, s32 op, s32 arg) {
     switch (op) {
     case 2:
         return 0;
-    case 3: {
-        s32 i;
-
+    case 3:
         BindTexture(g_resultsScreenContext->texCache[0].boundIndex);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
         ClearVtxDesc(0);
         SetVtxAttr(0, 9, 1, 1, 3, 0);
         SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
         FlushChannelState();
-        for (i = 0; i < record->itemCount; i++) {
-            if (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
-                DrawQuadOffsetY(&g_resultsRects[3], 3, i * 0x28);
-            } else {
-                DrawQuadOffsetY(&g_resultsRects[4], 3, i * 0x28);
-            }
-        }
+        DrawResultsPromptRows(record);
         SetFontAtlas(0);
         BindTexture(NO_TEXTURE);
         DrawTextLineById(0x4C, 0x16C, record->items[0].text, (record->items[0].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
         DrawTextLineById(0x51, 0x194, record->items[1].text, (record->items[1].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
         return 1;
-    }
     default:
         return 0;
     }
