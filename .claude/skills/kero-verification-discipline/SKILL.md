@@ -20,6 +20,14 @@ exists only for `rawdiff` comparison. Consequences:
   the same either way.
 - Never use "DOL is OK" as a safety check when editing NonMatching source.
   Use `rawdiff` before and after every change.
+- `ninja build/GKREB2/ok` doesn't even **rebuild** NonMatching objects, so
+  after a change that touches many files (includes, headers, a mechanical
+  rewrite), `build/GKREB2/src/` still holds the old objects. Comparing them
+  proves nothing: it is how an include cleanup that broke two units got
+  reported as "every object byte-identical". Delete the objects, rebuild
+  every one explicitly with `ninja -k 0` (zero `FAILED` lines), and compare
+  each function against objects built fresh from the old commit in a
+  separate worktree.
 
 
 ## The commands (paste these verbatim into any dispatch prompt)
