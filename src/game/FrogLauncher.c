@@ -148,7 +148,7 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
 /**
  * @note Address: 0x8004CC7C
  * @note Size: 0x2DC
- * @note Match: 99.73% (fuzzy) 8 (objcmp) 8 (rawdiff)
+ * @note Match: 100%
  *
  * A pre-draw hook of a trail decal node's primitives. The decal's fade state
  * is reached through three links of extra data. For the primitive whose
@@ -160,12 +160,11 @@ Actor *InitFrogLauncher(Actor *curve, Actor *landing) {
  *
  * The packed color is read through its address, which keeps the draw list's
  * copy of the blend from reusing the first one's conversions, as in retail.
- *
- * NonMatching: the first conversions' scratch registers.
  */
 BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
     ShapePrimitive *prim = item;
     TrailDecalFade *fade = &((TrailDecalExtraData *) ((TrailDecalOwnerExtraData *) ((TrailDecalHolderExtraData *) node->extraData)->holder->extraData)->decal->extraData)->fade;
+    u8 *toG;
     s32 i;
 
     if (prim->textureId == fade->kind) {
@@ -182,13 +181,14 @@ BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
         to = fade->keys[i + 1];
         mixed.rgba.a = from.a + (u8) (s32) (fade->blend * (to.a - from.a));
         mixed.rgba.r = from.r + (u8) (s32) (fade->blend * (to.r - from.r));
-        mixed.rgba.g = from.g + (u8) (s32) (fade->blend * (to.g - from.g));
+        /* Reading the end key's green channel through a pointer gives the
+         * conversion order that matches retail; no confirmed retail-source basis. */
+        toG = &to.g;
+        mixed.rgba.g = from.g + (u8) (s32) (fade->blend * (*toG - from.g));
         mixed.rgba.b = from.b + (u8) (s32) (fade->blend * (to.b - from.b));
         list.defaultChanColor.rgba.a = from.a + (u8) (s32) (fade->blend * (to.a - from.a));
         list.defaultChanColor.rgba.r = from.r + (u8) (s32) (fade->blend * (to.r - from.r));
-        /* Holding to.g in `i` (free until the loop below) is what gives
-         * retail's conversion order; found by the permuter. */
-        i = to.g;
+        i = *toG;
         list.defaultChanColor.rgba.g = from.g + (u8) (s32) (fade->blend * (i - from.g));
         list.defaultChanColor.rgba.b = from.b + (u8) (s32) (fade->blend * (to.b - from.b));
         GXSetChanMatColor(GX_COLOR0, mixed.rgba);
