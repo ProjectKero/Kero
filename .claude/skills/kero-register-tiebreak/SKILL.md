@@ -619,6 +619,24 @@ but a load that picks the other slot can be a real bug (Shop's swapped
 
 ## Structural
 
+- **A fresh local fed to an inline asm input gets its own register.** The
+  value read by an asm block's `register` parameter (or any asm-read
+  object) is kept apart from every other such value: with N inlined
+  instances the inputs take N distinct registers, spill, and nothing can
+  share them (GetScrollSurfaceVelocity: 28 `fabsf` instances went to
+  79%). A single function-scope variable written by every instance is one
+  web instead, reserved for the whole function (one register lost, an
+  extra spill). Retail's reuse of one register across instances means the
+  asm input was never a C value: move the computation that produces it
+  into the asm block, so every FPR operand is asm-defined (a `psq_l`,
+  `fsubs`, `ps_abs` block per edge matched retail's register pattern in
+  all 28 places). Asm-defined values read by C are ordinary webs.
+- **Slot index as `slot - 1 + offset`.** `g_actorTable[(a + b) - 1]` folds
+  the -1 into the load (`lwz -4(r)`); `g_actorTable[a - 1 + b]` gives
+  retail's `add; subi; slwi; lwzx` (LoadPickedActors, Motion.c).
+- **A walking stream pointer.** `p += 2; p += n * 12;` keeps retail's
+  in-place `addi r30, r30, 4` where `(p + 2) + n * 0x18` gets
+  reassociated into `add; addi`.
 - **16-byte-aligned local for a realigning prologue.** If the prologue is
   `clrlwi`/`subfic`/`stwux`, the function has a 16-byte-aligned local
   (typically a matrix). Use the aligned struct types (`AlignedMtx44` in
