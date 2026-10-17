@@ -23,7 +23,7 @@ tracks real progress the same way a human would verify it - a NEW
 the whole process tree (coordinator + its multiprocessing workers, which
 surviving-orphan incidents have shown do NOT die on their own when just the
 coordinator is killed) if no such directory has appeared within
-`--stall-timeout` seconds (default 900 = 15 minutes) of the run starting or
+`--stall-timeout` seconds (default 1800 = 30 minutes) of the run starting or
 of the last one appearing, whichever is later.
 
 This wrapper is now the ONLY sanctioned way to start a permuter run in this
@@ -169,7 +169,7 @@ def _env_with_cpp_on_path():
     cpath = os.path.abspath(os.path.join(os.getcwd(), "include"))
     env["CPATH"] = cpath + os.pathsep + env.get("CPATH", "").strip(os.pathsep)
     return env
-DEFAULT_STALL_TIMEOUT = 900
+DEFAULT_STALL_TIMEOUT = 1800
 POLL_INTERVAL = 10
 
 
