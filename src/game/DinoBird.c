@@ -485,7 +485,7 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
 /**
  * @note Address: 0x80048FF4
  * @note Size: 0x4B0
- * @note Match: 98.40% (fuzzy) 52 (objcmp) 52 (rawdiff)
+ * @note Match: 99.27% (fuzzy) 31 (objcmp) 31 (rawdiff)
  *
  * The other state handler of the Dino-Bird: while it has a rider and
  * the course has a hazard event slot, it counts 2.0f seconds at a time
@@ -496,7 +496,12 @@ s32 UpdateDinoBirdWaitState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
  * there and turned along the move, and the rider (flag 2) is put on the
  * carrier's attach points. Returns 0.
  *
- * NonMatching: the spline parameter gets f31 where retail uses f22, which renumbers the facing math's float registers; the shared-pool conversion constant (as UpdateDinoBirdState); and the carrier's facing is addressed through a pointer in retail.
+ * The facing pointer is formed inside the turn block, after the distance
+ * test, as retail does.
+ *
+ * NonMatching: the spline parameter gets f31 where retail uses f22, which
+ * renumbers the facing math's float registers, and the shared-pool
+ * conversion constant (as UpdateDinoBirdState).
  */
 s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, OwnerStateExtraData *owner) {
     Actor *rider = ctx->rider;
@@ -529,8 +534,8 @@ s32 UpdateDinoBirdRideState(Scene *scene, void *unused, DinoBirdExtraData *ctx, 
     carrier->pos.y = spline.y;
     carrier->pos.z = spline.z;
     SubVec(&delta, &spline, &ctx->prevPos);
-    facing = &carrier->rot[2];
     if (!(ComputeDistance3D(&delta.x) < 1e-07f)) {
+        facing = &carrier->rot[2];
         SubVec(facing, &spline, &ctx->prevPos);
         NormalizeVec3(facing);
         CrossVec(&g_unitAxes[1], facing, &carrier->rot[0]);
