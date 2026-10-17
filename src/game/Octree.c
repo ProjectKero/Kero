@@ -39,10 +39,12 @@ OctantBounds g_octantBounds[8] = {
 };
 
 static inline s32 ClassifyCornersInFrustum(SceneView *view, Vec *corners) {
-    s32 anyOutside = 0;
-    s32 allOutside = 0x3F;
     s32 i;
+    s32 anyOutside;
+    s32 allOutside;
 
+    anyOutside = 0;
+    allOutside = 0x3F;
     for (i = 0; i < 8; i++) {
         s32 code = ComputePointPlaneOutcode(&corners[i].x, 6, view->planes);
 
@@ -1266,14 +1268,12 @@ void DrawCourseMesh(OctreeRoot *root, SceneView *view) {
 /**
  * @note Address: 0x800A76FC
  * @note Size: 0x274
- * @note Match: 99.59% (fuzzy) 9 (objcmp) 9 (rawdiff)
+ * @note Match: 100%
  *
  * Tests `node`'s box against the view's six planes. Fully inside: collects
  * every leaf below it. Partly inside: a leaf is collected directly, a branch
  * recurses into its children. Outside: nothing. Returns the OR of the
  * collected leaves' masks.
- *
- * NonMatching: register numbering only.
  */
 u64 CollectOctreeLeavesInFrustum(SceneView *view, OctreeNode *node, OctreeNode **listHead) {
     Vec corners[8];
