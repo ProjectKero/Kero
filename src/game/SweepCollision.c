@@ -2155,7 +2155,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
 /**
  * @note Address: 0x800B4620
  * @note Size: 0x3E4
- * @note Match: 99.64% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 99.76% (fuzzy) 9 (objcmp) 9 (rawdiff)
  *
  * Tests the sweep in `rec` (transformedPoints) against one face of a mesh
  * as a circle of radius `threshold`: the sweep's start must be in front of
@@ -2170,8 +2170,9 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
  * rec->delta.
  *
  * NonMatching: float registers in the edge loop (the vertex coordinates
- * and the negated dB). Tried: every order of the four differences, the
- * candidate coordinates swapped, and other spellings of the cross product.
+ * and the negated dB). The cross product is recomputed inline at each use
+ * (no `cross` local), which gives 9 raw diffs. Tried: every order of the four
+ * differences and the candidate coordinates swapped.
  */
 s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *vertices, u16 *face, Vec *normal, f32 threshold) {
     s32 count = *face++;
@@ -2241,21 +2242,20 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(SweepQueryContext *rec, Vec *ver
                     f32 dA = posA_ - last[axisA];
                     f32 edgeB = cur[axisB] - last[axisB];
                     f32 edgeA = cur[axisA] - last[axisA];
-                    f32 cross = -dB * edgeA + dA * edgeB;
 
                     last = cur;
-                    if (cross > kSegmentIntersectZero) {
+                    if (-dB * edgeA + dA * edgeB > kSegmentIntersectZero) {
                         /* Outside this edge: survive only within `threshold` of it,
                          * and only for an edge running mostly along world Y. */
                         if (axis != 1) {
                             if (axisB == 1) {
                                 if (fabsf(edgeB) > fabsf(edgeA)
-                                    && cross * cross < thresholdSq * (edgeB * edgeB + edgeA * edgeA)) {
+                                    && (-dB * edgeA + dA * edgeB) * (-dB * edgeA + dA * edgeB) < thresholdSq * (edgeB * edgeB + edgeA * edgeA)) {
                                     continue;
                                 }
                             } else if (axisA == 1) {
                                 if (fabsf(edgeA) > fabsf(edgeB)
-                                    && cross * cross < thresholdSq * (edgeB * edgeB + edgeA * edgeA)) {
+                                    && (-dB * edgeA + dA * edgeB) * (-dB * edgeA + dA * edgeB) < thresholdSq * (edgeB * edgeB + edgeA * edgeA)) {
                                     continue;
                                 }
                             }
