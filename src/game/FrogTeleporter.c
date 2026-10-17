@@ -264,7 +264,7 @@ void LaunchFromFrogTeleporter(Scene *scene, Actor *actor, FrogTeleporterState *s
 /**
  * @note Address: 0x800512D0
  * @note Size: 0x554
- * @note Match: 99.72% (fuzzy) 17 (objcmp) 17 (rawdiff)
+ * @note Match: 99.75% (fuzzy) 15 (objcmp) 15 (rawdiff)
  *
  * Per-frame update of a Frog Teleporter (ACTOR_CODE_FROG_TELEPORTER). Its
  * state (FrogTeleporterState.mode) runs: wait for the frog to land on it
@@ -388,8 +388,11 @@ s32 TickFrogTeleporter(Scene *scene, Actor *actor) {
                 }
                 StartKeroFiberAt(g_scene->vm, state->eventIndex, actor, (void *) 1);
             } else {
-                f32 z = state->dirZ;
+                // Artificial register-allocator perturbation: z is declared here and
+                // loaded after x, which is not in retail source.
+                f32 z;
                 f32 x = state->dirX;
+                z = state->dirZ;
 
                 SinCosPoly(&sine, &cosine, turn);
                 state->dirX = x * cosine + z * sine;
