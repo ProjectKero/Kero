@@ -901,10 +901,31 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
     }
 }
 
+/* Binds the icon's texture, then tiles the backdrop 9 rows by 6 columns,
+ * scrolled by the low bits of `*scroll`. */
+static inline void DrawScrollingBackdrop(TexturedRect *rect, u8 *scroll, Actor *iconSlot) {
+    s32 col;
+    s32 row;
+    ShapeRecord *shape;
+
+    shape = g_scene->shapeTable->entries[iconSlot->shapeIndex].shape;
+    EnableBlendingB();
+    BindTexture(shape->firstPrimitive.textureId);
+    SetTexturedQuadState(1);
+
+    for (row = 0; row < 9; row++) {
+        for (col = 0; col < 6; col++) {
+            u8 b = *scroll;
+
+            DrawQuadOffsetXY(rect, 1, (b & 0x7F) + (col - 1) * 128, row * 0x40 - (b & 0x3F));
+        }
+    }
+}
+
 /**
  * @note Address: 0x800749B0
  * @note Size: 0x2C8
- * @note Match: 97.28% (fuzzy) 15 (objcmp) 15 (rawdiff)
+ * @note Match: 99.63% (fuzzy) 2 (objcmp) 2 (rawdiff)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `update`. Runs the screen's ticks
  * (TickScorecardState), then, unless frame updates are suspended, draws the
@@ -915,8 +936,7 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
  * the other modes once all four are). The grid and the banner are written
  * out once per view mode.
  *
- * NonMatching: the grid loops' counters take different saved registers than
- * retail's, which also copies the row counter into the row offset.
+ * NonMatching: the ranking view's icon pointer takes r28 (retail r29).
  */
 void UpdateScorecardState(s32 elapsedFrames) {
     ScorecardContext *ctx = g_scorecardContext;
@@ -929,23 +949,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
         DrawFullscreenGradientQuad(ctx->gradientTop, ctx->gradientBottom);
 
         if (ctx->viewMode != 0) {
-            Actor *countHolder = g_actorTable[6];
-            u16 count = countHolder->shapeIndex;
-            ShapeRecord *shape = g_scene->shapeTable->entries[count].shape;
-            s32 col, row;
-
-            EnableBlendingB();
-            BindTexture(shape->firstPrimitive.textureId);
-            SetTexturedQuadState(1);
-
-            for (row = 0; row < 9; row++) {
-                for (col = 0; col < 6; col++) {
-                    s32 dx = (ctx->scroll & 0x7F) + ((col - 1) << 7);
-                    s32 dy = row * 0x40 - (ctx->scroll & 0x3F);
-
-                    DrawQuadOffsetXY(&g_scorecardHeadToHeadBackdropRect, 1, dx, dy);
-                }
-            }
+            DrawScrollingBackdrop(&g_scorecardHeadToHeadBackdropRect, &ctx->scroll, g_actorTable[6]);
 
             DrawScorecardHeadToHead(ctx);
 
@@ -967,24 +971,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
                 }
             }
         } else {
-            Actor *countHolder = g_actorTable[6];
-            u16 count = countHolder->shapeIndex;
-            ShapeRecord *shape = g_scene->shapeTable->entries[count].shape;
-            u8 packed;
-            s32 col, row;
-
-            EnableBlendingB();
-            BindTexture(shape->firstPrimitive.textureId);
-            SetTexturedQuadState(1);
-
-            for (row = 0; row < 9; row++) {
-                for (col = 0; col < 6; col++) {
-                    s32 dx = (ctx->scroll & 0x7F) + ((col - 1) << 7);
-                    s32 dy = row * 0x40 - (ctx->scroll & 0x3F);
-
-                    DrawQuadOffsetXY(&g_scorecardRankingBackdropRect, 1, dx, dy);
-                }
-            }
+            DrawScrollingBackdrop(&g_scorecardRankingBackdropRect, &ctx->scroll, g_actorTable[6]);
 
             DrawScorecardRanking(ctx);
         }
