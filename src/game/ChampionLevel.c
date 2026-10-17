@@ -2145,7 +2145,7 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80009664
  * @note Size: 0x8C0
- * @note Match: 99.49% (fuzzy) 31 (objcmp) 31 (rawdiff)
+ * @note Match: 100%
  *
  * Champion mode's per-frame aim input, called by UpdateChampionAimPhase
  * with the player's pad and the scene view. The active
@@ -2162,13 +2162,17 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
  * The same code as Champion mode's ApplyChampionAimInput with stroke play's own
  * constants.
  *
- * NonMatching: the control flow and every call follow retail; the
- * scheduling around the stick reads does not.
+ * The camera distance is one function-scope `dist` declared first and the
+ * deltas are declared power, turn, pitch: that numbering gives retail's
+ * float registers. The pitch and curve checks work on `delta` in place.
  */
 void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
-    f32 pitchDelta;
+    f32 dist;
     f32 powerDelta;
     f32 turnDelta;
+    f32 pitchDelta;
+    f32 curve;
+    f32 maxPower;
     BOOL changed = FALSE;
     LevelData *level = ctx_;
     u32 held;
@@ -2238,9 +2242,8 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
     tilt = ComputeDistance3D(&stick.x);
     if (tilt > 0.0f) {
         MotionSweep *shot = &ctx_->sweep;
-        f32 maxPower;
-        f32 power;
         f32 rate;
+        f32 power;
 
         if (ctx_->aimCharge < 1.0f) {
             ctx_->aimCharge = 2.0f * (0.25f * tilt * dt) + ctx_->aimCharge;
@@ -2249,9 +2252,8 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             }
         }
         rate = ctx_->aimCharge * dt;
-        power = shot->speed;
         maxPower = shot->maxSpeed;
-        powerDelta = 2.0f * (0.5f * (rate * stick.z)) + power;
+        powerDelta = 2.0f * (0.5f * (rate * stick.z)) + (power = shot->speed);
         if (powerDelta >= maxPower) {
             if (power <= maxPower) {
                 shot->speed = maxPower;
@@ -2284,11 +2286,9 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             delta += 2.0f * (0.06981317f * dt);
         }
         if (0.0f != delta) {
-            f32 pitch;
-
             pitchDelta = delta;
-            pitch = delta + ctx_->sweep.angle;
-            if (pitch < -1.4835298f || pitch > -0.17453294f) {
+            delta += ctx_->sweep.angle;
+            if (delta < -1.4835298f || delta > -0.17453294f) {
                 pitchDelta = 0.0f;
             }
             if (fabsf(pitchDelta) > kFloatEpsilon) {
@@ -2327,7 +2327,6 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
         if (0.0f != delta) {
             f32 limit = level->playerStates[ctx_->activePlayer].stats.aimCap;
             s32 activeItem;
-            f32 curve;
             f32 newCurve;
 
             if (g_levelData->flags & 0x08000000) {
@@ -2345,7 +2344,7 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
             } else if (newCurve < -limit) {
                 newCurve = -limit;
             }
-            if (curve != newCurve) {
+            if (newCurve != curve) {
                 ctx_->sweep.sideAccel = newCurve;
                 changed = TRUE;
             }
@@ -2407,7 +2406,6 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
                 case 3: {
                     f32 height = view->unk350.y;
                     Vec away;
-                    f32 dist;
 
                     view->unk350.y = actor->pos.y;
                     SubVec(&away, &view->unk350, &actor->pos);
@@ -2418,7 +2416,6 @@ void ApplyChampionAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 d
                 }
                 case 1: {
                     Vec away;
-                    f32 dist;
 
                     SubVec(&away, &view->camera.eye, &actor->pos);
                     dist = -ComputeDistance3D(&away.x);
@@ -2581,7 +2578,7 @@ void AimPlayerAtTarget(LevelData *level, s32 playerIndex) {
 /**
  * @note Address: 0x80008E08
  * @note Size: 0x1A4
- * @note Match: 99.15% (fuzzy) 17 (objcmp) 17 (rawdiff)
+ * @note Match: 99.43% (fuzzy) 11 (objcmp) 11 (rawdiff) equivalent
  *
  * The callback of the popup kind used by the Champion dialog and the world
  * hub pause menu (InitPadTriggerPopupRecord with kind 0x10). Op 2 (update)
@@ -2591,12 +2588,13 @@ void AimPlayerAtTarget(LevelData *level, s32 playerIndex) {
  * 40 units apart, and the item's text in a different color for the
  * highlighted one. Returns 1 for any op but 2.
  *
+ * The text Y is derived from the index (`0xD0 + i * 0x28`), which retail
+ * strength-reduces after the item pointer; `dy` is its own counter.
  * NonMatching: register numbering only (retail keeps the popup in r30 and
- * the loop counter in r31).
+ * `dy` in r29).
  */
 s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
-    // itemLoop[0] is the text Y; itemLoop[1] is the item index.
-    s32 itemLoop[2];
+    s32 i;
     s32 dy;
 
     if (op == 2) {
@@ -2607,15 +2605,13 @@ s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
             LoadTextureCacheEntry(GetResourceSlot(8), 1, 0x430);
         }
         SetFontAtlas(0);
-        dy = 0;
-        itemLoop[0] = 0xD0;
-        for (itemLoop[1] = 0; itemLoop[1] < record->itemCount; itemLoop[1]++) {
+        for (i = 0, dy = 0; i < record->itemCount; i++) {
             BindTexture(GetResourceSlotBinding(8));
             ClearVtxDesc(0);
             SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
             SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
             FlushChannelState();
-            if (record->items[itemLoop[1]].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
+            if (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
                 DrawQuadOffsetY(&g_itemListPopupRects[0], 1, dy);
                 DrawQuadOffsetY(&g_itemListPopupRects[1], 1, dy);
                 DrawQuadOffsetY(&g_itemListPopupRects[2], 1, dy);
@@ -2624,8 +2620,7 @@ s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
                 DrawQuadOffsetY(&g_itemListPopupRects[4], 1, dy);
                 DrawQuadOffsetY(&g_itemListPopupRects[5], 1, dy);
             }
-            DrawTextLineById(0xFE, itemLoop[0], record->items[itemLoop[1]].text, (record->items[itemLoop[1]].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
-            itemLoop[0] += 0x28;
+            DrawTextLineById(0xFE, 0xD0 + i * 0x28, record->items[i].text, (record->items[i].flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) ? 0x78FF : 0x49FF);
             dy += 0x28;
         }
     }
@@ -4191,10 +4186,52 @@ void IncrementStickyErrorCounter(void) {
     *(u32 *) (level + 4) = *(u32 *) (level + 4) | 0x20;
 }
 
+/* PointAimAt's turn of the active player toward `dir`: the same steps as
+ * AimLevelPlayerAlongDirection, kept inline as retail's register order shows. */
+static inline void AimActivePlayerAlong(LevelData *level, Vec *dir) {
+    SceneView *view = g_scene->activeView;
+    PlayerState *player = &level->playerStates[level->activePlayer];
+    Actor *actor = player->frog;
+    Vec deltaEye;
+    Vec deltaGoal;
+    f32 distance;
+    f32 savedY;
+
+    actor->rot[2] = *dir;
+    CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
+    NormalizeVec3(&actor->rot[0]);
+    CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
+    NormalizeVec3(&actor->rot[1]);
+    if (!(level->flags & 1)) {
+        PlaceAimTurnChildActors(player, actor, player->catapult);
+    } else {
+        PlaceAimTurnChildActors(player, actor, NULL);
+    }
+    switch (view->status) {
+    case 3:
+        savedY = view->unk350.y;
+        view->unk350.y = actor->pos.y;
+        SubVec(&deltaGoal, &view->unk350, &actor->pos);
+        distance = -ComputeDistance3D(&deltaGoal.x);
+        ScaleAddVec(&view->unk350, &actor->rot[2], distance, &actor->pos);
+        view->unk350.y = savedY;
+        break;
+    case 2:
+        break;
+    case 1:
+        SubVec(&deltaEye, &view->camera.eye, &actor->pos);
+        distance = -ComputeDistance3D(&deltaEye.x);
+        ScaleAddVec(&view->eyeGoal, &actor->rot[2], distance, &actor->pos);
+        view->eyeGoal.y = view->camera.eye.y;
+        view->unk2F1 |= 2;
+        break;
+    }
+}
+
 /**
  * @note Address: 0x800065CC
  * @note Size: 0x284
- * @note Match: 97.81% (fuzzy) 58 (objcmp) 58 (rawdiff)
+ * @note Match: 99.25% (fuzzy) 17 (objcmp) 17 (rawdiff)
  *
  * Points the active player's aim at `target`: the point is kept as
  * `aimPoint` and the flat unit direction to it from `aimFrom` as `aimDir`,
@@ -4206,51 +4243,17 @@ void IncrementStickyErrorCounter(void) {
  * 2; in status 3 the arc-chase eye point is kept on that line likewise, with
  * its height left alone. Other statuses are left as they are.
  *
- * NonMatching: register numbering only. Every saved GPR/FPR comes out in the
- * reverse order of retail's (levelData r28, view r29, rec r30, frog r31).
+ * The turn is an inline helper: written in place, every saved register came
+ * out in the reverse of retail's order.
+ * NonMatching: the cross products' and the camera distance's saved float
+ * registers are rotated (retail keeps the distance in f27).
  */
 void PointAimAt(Vec *target) {
     LevelData *lv = g_levelData;
-    PlayerState *rec;
-    SceneView *view;
-    Actor *frog;
 
     lv->aimPoint = *target;
     ComputeNormalizedXZDelta(&lv->aimDir, &lv->aimFrom, &lv->aimPoint);
-    view = g_scene->activeView;
-    rec = &lv->playerStates[lv->activePlayer];
-    frog = rec->frog;
-    frog->rot[2] = lv->aimDir;
-    CrossVec(&frog->rot[1], &frog->rot[2], &frog->rot[0]);
-    NormalizeVec3(&frog->rot[0]);
-    CrossVec(&frog->rot[2], &frog->rot[0], &frog->rot[1]);
-    NormalizeVec3(&frog->rot[1]);
-    if (!(lv->flags & 1)) {
-        PlaceAimTurnChildActors(rec, frog, rec->catapult);
-    } else {
-        PlaceAimTurnChildActors(rec, frog, NULL);
-    }
-    switch (view->status) {
-    case 3: {
-        f32 keep = view->unk350.y;
-        Vec delta;
-
-        view->unk350.y = frog->pos.y;
-        SubVec(&delta, &view->unk350, &frog->pos);
-        ScaleAddVec(&view->unk350, &frog->rot[2], -ComputeDistance3D(&delta.x), &frog->pos);
-        view->unk350.y = keep;
-        break;
-    }
-    case 1: {
-        Vec delta;
-
-        SubVec(&delta, &view->camera.eye, &frog->pos);
-        ScaleAddVec(&view->eyeGoal, &frog->rot[2], -ComputeDistance3D(&delta.x), &frog->pos);
-        view->eyeGoal.y = view->camera.eye.y;
-        view->unk2F1 |= 2;
-        break;
-    }
-    }
+    AimActivePlayerAlong(lv, &lv->aimDir);
 }
 
 /**

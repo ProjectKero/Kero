@@ -2149,7 +2149,7 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800907C0
  * @note Size: 0x8C0
- * @note Match: 98.67% (fuzzy) 31 (objcmp) 31 (rawdiff)
+ * @note Match: 100%
  *
  * Stroke play's per-frame aim input, called by SetupStrokePlayAimTurnState with the
  * player's pad (or a scripted pad record) and the scene view. The active
@@ -2166,30 +2166,28 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
  * The same code as Champion mode's ApplyChampionAimInput with stroke play's own
  * constants.
  *
- * NonMatching: the control flow and every call follow retail; the
- * scheduling around the stick reads does not.
+ * The camera distance is one function-scope `dist` declared first and the
+ * deltas are declared power, turn, pitch: that numbering gives retail's
+ * float registers. The pitch and curve checks work on `delta` in place.
  */
 void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
-    f32 pitchDelta;
+    f32 dist;
     f32 powerDelta;
     f32 turnDelta;
+    f32 pitchDelta;
     f32 curve;
     f32 maxPower;
-    BOOL changed;
-    LevelData *level;
+    BOOL changed = FALSE;
+    LevelData *level = ctx_;
     u32 held;
     s32 buttons;
     Vec stick;
     f32 tilt;
 
-    pitchDelta = 0.0f;
-    turnDelta = pitchDelta;
-    powerDelta = turnDelta;
-    changed = FALSE;
-    level = ctx_;
+    powerDelta = turnDelta = pitchDelta = 0.0f;
+    view->unk2F1 &= ~2;
     held = pad->held;
     buttons = held & 0xFF0FFFFF;
-    view->unk2F1 &= ~2;
 
     switch (level->playerStates[ctx_->activePlayer].controlScheme) {
     case 0:
@@ -2258,9 +2256,8 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
             }
         }
         rate = ctx_->aimCharge * dt;
-        power = shot->speed;
         maxPower = shot->maxSpeed;
-        powerDelta = 2.0f * (0.5f * (rate * stick.z)) + power;
+        powerDelta = 2.0f * (0.5f * (rate * stick.z)) + (power = shot->speed);
         if (powerDelta >= maxPower) {
             if (power <= maxPower) {
                 shot->speed = maxPower;
@@ -2293,11 +2290,9 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
             delta += 2.0f * (0.06981317f * dt);
         }
         if (0.0f != delta) {
-            f32 pitch;
-
             pitchDelta = delta;
-            pitch = delta + ctx_->sweep.angle;
-            if (pitch < -1.4835298f || pitch > -0.17453294f) {
+            delta += ctx_->sweep.angle;
+            if (delta < -1.4835298f || delta > -0.17453294f) {
                 pitchDelta = 0.0f;
             }
             if (fabsf(pitchDelta) > kFloatEpsilon) {
@@ -2353,7 +2348,7 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
             } else if (newCurve < -limit) {
                 newCurve = -limit;
             }
-            if (curve != newCurve) {
+            if (newCurve != curve) {
                 ctx_->sweep.sideAccel = newCurve;
                 changed = TRUE;
             }
@@ -2415,7 +2410,6 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
                 case 3: {
                     f32 height = view->unk350.y;
                     Vec away;
-                    f32 dist;
 
                     view->unk350.y = actor->pos.y;
                     SubVec(&away, &view->unk350, &actor->pos);
@@ -2426,7 +2420,6 @@ void ApplyStrokePlayAimInput(LevelData *ctx_, SceneView *view, PadSlot *pad, f32
                 }
                 case 1: {
                     Vec away;
-                    f32 dist;
 
                     SubVec(&away, &view->camera.eye, &actor->pos);
                     dist = -ComputeDistance3D(&away.x);

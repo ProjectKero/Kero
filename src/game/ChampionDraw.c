@@ -1950,7 +1950,7 @@ static void DrawChampionBlink(LevelData *level) {
 /**
  * @note Address: 0x8000D4C4
  * @note Size: 0x4C4
- * @note Match: 99.20% (fuzzy) 31 (objcmp) 31 (rawdiff)
+ * @note Match: 100%
  *
  * Draws three rings, a third of a cycle (`time` over three seconds) apart,
  * each growing and fading as DrawColorRing says, on the left of the screen at
@@ -1959,8 +1959,9 @@ static void DrawChampionBlink(LevelData *level) {
  * between the table's entries 1-7 as `time` runs through them (seven in
  * seven seconds).
  *
- * NonMatching: the colour blend is scheduled differently. The three rings
- * share one rect whose texture coordinates are set once, as in retail.
+ * The blend is written `frac * b + (1 - frac) * a`: that operand order
+ * gives retail's multiply-add. The three rings share one rect whose
+ * texture coordinates are set once, as in retail.
  */
 void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
     u32 packed = g_playerRingColors[slot];
@@ -1989,9 +1990,9 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
         a = (u8 *) &from;
         b = (u8 *) &to;
         out = (u8 *) &packed;
-        out[0] = ((1.0f - frac) * a[0] + frac * b[0]);
-        out[1] = ((1.0f - frac) * a[1] + frac * b[1]);
-        out[2] = ((1.0f - frac) * a[2] + frac * b[2]);
+        out[0] = (frac * b[0] + (1.0f - frac) * a[0]);
+        out[1] = (frac * b[1] + (1.0f - frac) * a[1]);
+        out[2] = (frac * b[2] + (1.0f - frac) * a[2]);
     }
     BindTexture(NO_TEXTURE);
     SetTexObjByIndex(0, GetTaskManagerSlotId(0));

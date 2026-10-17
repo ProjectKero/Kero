@@ -636,7 +636,7 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
 /**
  * @note Address: 0x800C3E7C
  * @note Size: 0xA94
- * @note Match: 98.56% (fuzzy) 97 (objcmp) 97 (rawdiff)
+ * @note Match: 99.60% (fuzzy) 26 (objcmp) 26 (rawdiff)
  *
  * Draws the GET READY item shop for one player (UpdateVsArenaSetupState's
  * states 6-9), faded by that player's tab glow (tabGlow[4 + playerIndex]).
@@ -653,6 +653,10 @@ void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) 
  * prompt has fully faded in, the description of the item under the cursor
  * (a stocked item while browsing, a picked one while reviewing); and while
  * the menu is locked, DrawVsArenaPromptBar over it all.
+ *
+ * NonMatching: register numbering in the stocked-item and Done-row loops.
+ * Indexing g_vsDoneMenuIcons[i] directly (not a cursor local) took it from
+ * 97 to 26 raw differences.
  */
 void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     OverlayFade *glow = &state->tabGlow[4 + playerIndex];
@@ -745,7 +749,6 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
     if (state->doneMenuFade.alpha != 0) {
         s32 y = 0xB0;
-        u8 *columnIds = g_vsDoneMenuIcons[0];
 
         renderSlot = g_actorTable[5];
         icon = GetRenderSlotIcon(renderSlot);
@@ -766,16 +769,14 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
             DrawColoredQuadOffset(&g_vsArenaRects[VS_RECT_DONE_ROW + 3], 1, rightColor, 0x1D4, y);
             DrawColoredQuadOffset(&g_vsArenaRects[i + VS_RECT_DONE_OPTIONS], 1, rightColor, 0x27, y + 0x17);
             topY = y + 0x11;
-            DrawColoredQuadOffset(&g_vsArenaRects[columnIds[0] + VS_RECT_DONE_ICONS], 1, rightColor, 0x54, topY);
+            DrawColoredQuadOffset(&g_vsArenaRects[g_vsDoneMenuIcons[i][0] + VS_RECT_DONE_ICONS], 1, rightColor, 0x54, topY);
             bottomY = y + 0x27;
-            DrawColoredQuadOffset(&g_vsArenaRects[columnIds[1] + VS_RECT_DONE_ICONS], 1, rightColor, 0x54, bottomY);
-            DrawColoredQuadOffset(&g_vsArenaRects[columnIds[2] + VS_RECT_DONE_ICONS], 1, rightColor, 0x108, topY);
-            DrawColoredQuadOffset(&g_vsArenaRects[columnIds[3] + VS_RECT_DONE_ICONS], 1, rightColor, 0x108, bottomY);
-            DrawColoredQuadOffset(&g_vsArenaRects[columnIds[4] + VS_RECT_DONE_ICONS], 1, rightColor, 0x1BC, topY);
-            DrawColoredQuadOffset(&g_vsArenaRects[columnIds[5] + VS_RECT_DONE_ICONS], 1, rightColor, 0x1BC, bottomY);
+            DrawColoredQuadOffset(&g_vsArenaRects[g_vsDoneMenuIcons[i][1] + VS_RECT_DONE_ICONS], 1, rightColor, 0x54, bottomY);
+            DrawColoredQuadOffset(&g_vsArenaRects[g_vsDoneMenuIcons[i][2] + VS_RECT_DONE_ICONS], 1, rightColor, 0x108, topY);
+            DrawColoredQuadOffset(&g_vsArenaRects[g_vsDoneMenuIcons[i][3] + VS_RECT_DONE_ICONS], 1, rightColor, 0x108, bottomY);
+            DrawColoredQuadOffset(&g_vsArenaRects[g_vsDoneMenuIcons[i][4] + VS_RECT_DONE_ICONS], 1, rightColor, 0x1BC, topY);
+            DrawColoredQuadOffset(&g_vsArenaRects[g_vsDoneMenuIcons[i][5] + VS_RECT_DONE_ICONS], 1, rightColor, 0x1BC, bottomY);
 
-
-            columnIds += 6;
             y += 0x50;
         }
     }
