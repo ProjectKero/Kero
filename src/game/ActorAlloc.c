@@ -21,10 +21,38 @@
 #include "game/PsVec.h"
 #include "game/macros.h"
 
+/* Sizes the actor's blend vertex buffer from its shape's primitives. */
+static inline void AllocShapeVertexBuffer(Actor *arg) {
+    s32 i;
+    s32 sum = 0;
+    s32 orMask = 0;
+    ShapeRecord *shape;
+    ShapePrimitive *prim;
+    u16 count;
+
+    shape = g_scene->shapeTable->entries[arg->shapeIndex].shape;
+    count = shape->primitiveCount;
+    prim = &shape->firstPrimitive;
+    for (i = 0; i < count; i++) {
+        sum += prim->vertexCount;
+        orMask |= prim->flags & 2;
+        prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
+    }
+
+    if (sum > 0) {
+        s32 elemSize = (orMask & 2) ? 0x18 : 0x14;
+        void *buf = Z_Malloc(sum * elemSize);
+        ((MotionFrames *) arg->extraData)->vertexBuffer = buf;
+        if (buf != NULL) {
+            ((MotionFrames *) arg->extraData)->vertexStride = elemSize;
+        }
+    }
+}
+
 /**
  * @note Address: 0x8002F628
  * @note Size: 0x2B0
- * @note Match: 96.47% (fuzzy) 144 (objcmp) 144 (rawdiff)
+ * @note Match: 98.95% (fuzzy) 12 (objcmp) 12 (rawdiff)
  *
  * Allocates a motion node under `ctx` (a frame-sequence node, MOTION_KIND_FRAMES) that
  * animates `ctx`'s shape. For a type 0xC (ACTOR_TYPE_ANIM_BLEND) actor, `ctx`'s extra data starts with an
@@ -54,25 +82,18 @@
  * `kind` is an s32 because retail compares it with a signed cmpwi; the
  * fuzzy score is lower than with a u8 local, but no instruction is.
  *
- * NonMatching: retail's loop counter shares the zero register of the NULL
- * stores, which renumbers every register after it. The shape index read
- * after the shapeChild store, the shared sum/orMask zero and the reread of
- * `arg->extraData` at the end follow retail's instructions even though
- * they raise the differing-word count.
+ * NonMatching: the common section's zero registers: retail loads the
+ * vertex sum's zero on its own and copies it into the flag mask, ours
+ * copies both from the NULL stores' zero.
  */
 Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
     Actor *actor = AllocActor(ACTOR_TYPE_MOTION, (u32) arg, -1);
     s32 kind = arg->type;
     MotionNodeState *newExtra = (MotionNodeState *) actor->extraData;
-    ShapeRecord *shape;
-    ShapePrimitive *prim;
-    u16 count;
-    s32 sum;
-    s32 orMask;
 
     if (kind == 0xC) {
-        AnimBlendState *ctxExtra = arg->extraData;
         u16 idx;
+        AnimBlendState *ctxExtra = arg->extraData;
 
         ctxExtra->shapeChild = actor;
         idx = arg->shapeIndex;
@@ -87,7 +108,6 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
         arg->flags |= 0x84000000;
     }
 
-    orMask = sum = 0;
     newExtra->kind = MOTION_KIND_FRAMES;
     newExtra->u.frames.onFrame = NULL;
     newExtra->u.frames.onFrameArg = NULL;
@@ -119,27 +139,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
         }
     }
 
-    shape = g_scene->shapeTable->entries[arg->shapeIndex].shape;
-    count = shape->primitiveCount;
-    prim = &shape->firstPrimitive;
-
-    {
-        s32 i;
-        for (i = 0; i < count; i++) {
-            sum += prim->vertexCount;
-            orMask |= prim->flags & 2;
-            prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
-        }
-    }
-
-    if (sum > 0) {
-        s32 elemSize = (orMask & 2) ? 0x18 : 0x14;
-        void *buf = Z_Malloc(sum * elemSize);
-        ((MotionFrames *) arg->extraData)->vertexBuffer = buf;
-        if (buf != NULL) {
-            ((MotionFrames *) arg->extraData)->vertexStride = elemSize;
-        }
-    }
+    AllocShapeVertexBuffer(arg);
 
     return actor;
 }
