@@ -24,8 +24,8 @@
 /* Sizes the actor's blend vertex buffer from its shape's primitives. */
 static inline void AllocShapeVertexBuffer(Actor *arg) {
     s32 i;
-    s32 sum = 0;
-    s32 orMask = 0;
+    s32 sum;
+    s32 orMask;
     ShapeRecord *shape;
     ShapePrimitive *prim;
     u16 count;
@@ -33,7 +33,7 @@ static inline void AllocShapeVertexBuffer(Actor *arg) {
     shape = g_scene->shapeTable->entries[arg->shapeIndex].shape;
     count = shape->primitiveCount;
     prim = &shape->firstPrimitive;
-    for (i = 0; i < count; i++) {
+    for (i = 0, sum = 0, orMask = 0; i < count; i++) {
         sum += prim->vertexCount;
         orMask |= prim->flags & 2;
         prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
@@ -52,7 +52,7 @@ static inline void AllocShapeVertexBuffer(Actor *arg) {
 /**
  * @note Address: 0x8002F628
  * @note Size: 0x2B0
- * @note Match: 98.95% (fuzzy) 12 (objcmp) 12 (rawdiff)
+ * @note Match: 99.59% (fuzzy) 3 (objcmp) 3 (rawdiff)
  *
  * Allocates a motion node under `ctx` (a frame-sequence node, MOTION_KIND_FRAMES) that
  * animates `ctx`'s shape. For a type 0xC (ACTOR_TYPE_ANIM_BLEND) actor, `ctx`'s extra data starts with an
@@ -82,9 +82,8 @@ static inline void AllocShapeVertexBuffer(Actor *arg) {
  * `kind` is an s32 because retail compares it with a signed cmpwi; the
  * fuzzy score is lower than with a u8 local, but no instruction is.
  *
- * NonMatching: the common section's zero registers: retail loads the
- * vertex sum's zero on its own and copies it into the flag mask, ours
- * copies both from the NULL stores' zero.
+ * NonMatching: retail loads the vertex sum's zero on its own; ours copies
+ * it from the NULL stores' zero (3 words).
  */
 Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
     Actor *actor = AllocActor(ACTOR_TYPE_MOTION, (u32) arg, -1);
