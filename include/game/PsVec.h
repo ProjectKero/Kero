@@ -1150,6 +1150,7 @@ PSVEC_INLINE void VecToS16VecGQR6(register S16Vec *dst, register Vec *src) {
 #define PSVEC_GQR7_FIXED10 PSVEC_GQR_S16(10)
 
 PSVEC_INLINE void SetGQR6(register u32 value) {
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         mtspr GQR6, value
@@ -1158,6 +1159,7 @@ PSVEC_INLINE void SetGQR6(register u32 value) {
 }
 
 PSVEC_INLINE void SetGQR7(register u32 value) {
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         mtspr GQR7, value

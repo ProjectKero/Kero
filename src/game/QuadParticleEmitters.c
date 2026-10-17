@@ -376,6 +376,7 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
 
     bounds = task->bounds;
     if (bounds != NULL) {
+        /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
         asm {
             psq_l minXY, 0x20(bounds), 0, 0
@@ -387,6 +388,7 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
     } else {
         register f32 *seed = g_emptyBoundsSeed;
 
+        /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
         asm {
             psq_l maxXY, 0(seed), 0, 0
@@ -465,6 +467,7 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
             register f32 diffZ;
 
             live++;
+            /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
             asm {
                 psq_l     posXY, 0(pos), 0, 0
@@ -490,6 +493,7 @@ s32 StepQuadParticles(QuadParticleTask *task, f32 dt) {
         register Actor *out = task->bounds;
 
         if (out != NULL) {
+            /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
             asm {
                 psq_st minXY, 0x20(out), 0, 0

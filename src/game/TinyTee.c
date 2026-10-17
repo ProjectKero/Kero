@@ -427,6 +427,7 @@ void AimTinyTeeLaunch(register void *ctx, register f32 targetX, register f32 tar
     register f32 degToRad = 0.017453292f;
     register void *sub;
 
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         lfs        ps_5, 0x40(ctx)

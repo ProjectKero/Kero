@@ -1352,6 +1352,7 @@ s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *d
 
     {
         ps_0 = kSegmentIntersectEpsilon;
+        /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
         ASM {
             psq_l    ps_4, 0(delta), 0, 0
@@ -1373,6 +1374,7 @@ s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *d
 
     {
         ps_1 = kSegmentIntersectZero;
+        /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
         ASM {
             fcmpo    cr0, ps_4, ps_1
@@ -1398,6 +1400,7 @@ s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *d
 
     {
         ps_0 = kSegmentIntersectOne;
+        /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
         ASM {
             fcmpo    cr0, ps_7, ps_0

@@ -24,6 +24,7 @@
 void TransposeMtx44InPlace(register Mtx44 mtx) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9;
 
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l      ps_0, 0(mtx), 0, 0

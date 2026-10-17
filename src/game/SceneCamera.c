@@ -277,6 +277,7 @@ s32 ComputePointPlaneOutcode(f32 *point, s32 planeCount, Plane *planes) {
     Plane *pl = planes;
     register f32 ps_1, ps_2;
     register f32 *pp = point;
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l    ps_1, 0(pp), 0, 0
@@ -289,6 +290,7 @@ s32 ComputePointPlaneOutcode(f32 *point, s32 planeCount, Plane *planes) {
         {
             register f32 ps_0, ps_3, ps_4;
             register Plane *ppl = pl;
+            /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
             ASM {
                 psq_l    ps_3, 0(ppl), 0, 0

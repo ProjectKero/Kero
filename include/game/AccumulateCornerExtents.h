@@ -21,6 +21,7 @@ PSVEC_INLINE void AccumulateCornerExtents(register f32 *pCorners, register f32 *
     register s32 loopCount = 2;
     register f32 ps_7, ps_6, ps_5, ps_4, ps_3, ps_2, ps_1, ps_0;
 
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l     ps_0, 0(pMin), 0, 0

@@ -21,6 +21,7 @@
  * stores convert through GQR 6, which only psq_l/psq_st can do; it also
  * writes a GQR (GQR6), which C cannot reach.
  */
+/* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
 asm void BlendVertexSkinningWeights(register SkinnedMeshEntry *self, register f32 *outBounds, register Vec *positions) {
     // clang-format off

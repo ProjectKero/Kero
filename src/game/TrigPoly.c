@@ -68,12 +68,14 @@ f32 SinPoly(register f32 a) {
     f32 slot;
     register f32 *pSlot = &slot;
 
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         fmr        ps3, a
     }
 #endif // clang-format on
     table = g_sinCosRangeReduction;
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         psq_l      ps0, 0x0(table), 0, 0
@@ -98,6 +100,7 @@ f32 SinPoly(register f32 a) {
     }
 #endif // clang-format on
     table = g_sinPolyCoeffs;
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         ps_merge00 a, a, ps2
@@ -139,6 +142,7 @@ f32 CosPoly(register f32 a) {
     register f32 *pSlot = &slot;
 
     table = g_sinCosRangeReduction;
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         ps_abs     a, a
@@ -156,6 +160,7 @@ f32 CosPoly(register f32 a) {
     }
 #endif // clang-format on
     table = g_cosPolyCoeffs;
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         fmuls      ps0, ps2, ps2
@@ -200,6 +205,7 @@ void SinCosPoly(register f32 *outSin, register f32 *outCos, register f32 angle) 
     f32 slot;
     register const f32 *pSlot = &slot;
 
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         fmr        ps4, angle
@@ -218,6 +224,7 @@ void SinCosPoly(register f32 *outSin, register f32 *outCos, register f32 angle) 
     }
 #endif // clang-format on
     table = g_sinCosPolyTable[0];
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         lwz        signBits, 0(pSlot)
@@ -275,12 +282,14 @@ f32 TanPoly(register f32 a) {
     f32 slot;
     register f32 *pSlot = &slot;
 
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         fmr        ps3, a
     }
 #endif // clang-format on
     table = kTanRangeReduction;
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         psq_l      ps0, 0x0(table), 0, 0
@@ -304,6 +313,7 @@ f32 TanPoly(register f32 a) {
     }
 #endif // clang-format on
     table = g_tanPolyCoeffs;
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         andi.      slice, slice, 3
@@ -354,6 +364,7 @@ f32 ArcTanPoly(register f32 x) {
     f32 slot;
     register f32 *pSlot = &slot;
 
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         fmr        ps3, x
@@ -372,6 +383,7 @@ f32 ArcTanPoly(register f32 x) {
     }
 #endif // clang-format on
     table = g_arcTanPolyCoeffs;
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         psq_l      ps4, 0x0(table), 0, 0
@@ -477,6 +489,7 @@ f32 ArcSinPoly(register f32 x) {
     f32 slot;
     register f32 *pSlot = &slot;
 
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         fmr        ps9, x
@@ -498,6 +511,7 @@ f32 ArcSinPoly(register f32 x) {
     }
 #endif // clang-format on
     table = g_arcSinPolyCoeffs;
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         fmuls      ps3, ps2, ps2
@@ -513,6 +527,7 @@ f32 ArcSinPoly(register f32 x) {
     }
 #endif // clang-format on
     table = kRsqrtNRCoeffs;
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         ps_mul     ps7, ps7, ps3

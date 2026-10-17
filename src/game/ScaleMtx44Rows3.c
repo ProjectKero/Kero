@@ -25,6 +25,7 @@
  * paired-single intrinsics and never emits them from C).
  */
 void ScaleMtx44ByAxisVec(register void *outMtx, register void *scale) {
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l   f0, 0(scale), 0, 0
@@ -76,6 +77,7 @@ void ScaleMtx44ByAxisVec(register void *outMtx, register void *scale) {
  * paired-single intrinsics and never emits them from C).
  */
 void ScaleMtx44Rows3(register void *outMtx, register void *scale) {
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l   f0, 0(scale), 0, 0

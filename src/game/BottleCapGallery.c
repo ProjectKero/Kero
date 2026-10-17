@@ -680,6 +680,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
     register f32 y0, y1, coef;
     register const f32 *pNRCoef = kRsqrtNRCoeffs;
 
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         ps_rsqrte y0, x

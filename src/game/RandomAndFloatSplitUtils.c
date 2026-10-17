@@ -251,6 +251,7 @@ f32 MTRandomFloat(void) {
  * paired-single intrinsics and never emits them from C).
  */
 void ScaleVec4(register f32 *dest, register f32 *src, register f32 scale) {
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l  f0, 0(src), 0, 0

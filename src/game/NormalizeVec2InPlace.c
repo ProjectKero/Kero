@@ -26,6 +26,7 @@ void LerpVec3(void *dest, void *a, void *b, f32 t) {
     register f32 rt = t;
     register f32 p0, p1, pa, pb;
 
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         psq_l p0, 0(ra), 0, 0
@@ -67,6 +68,7 @@ void NormalizeVec2InPlace(register f32 *v) {
     register const f32 *pThresh = &kNormalizeVec2Epsilon;
     register const f32 *pOne = &kFloatOne;
 
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         psq_l     ps1, 0(v), 0, 0

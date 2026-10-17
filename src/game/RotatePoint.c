@@ -31,6 +31,7 @@
 void RotatePoint(register void *dst, register void *src, register void *mtx) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5;
 
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l     ps_0, 0(src), 0, 0

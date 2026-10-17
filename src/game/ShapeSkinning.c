@@ -214,6 +214,7 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
     {
         register f32 *seed = g_emptyBoundsSeed;
 
+        /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
         asm {
             psq_l maxXY, 0(seed), 0, 0
@@ -232,6 +233,7 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
         register f32 nrmXY;
         register f32 nrmZ;
 
+        /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
         asm {
             ps_sub posXY, posXY, posXY
@@ -253,6 +255,7 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
             register f32 m20;
             register f32 m22;
 
+            /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
             asm {
                 psq_l     nXY, 0(m), 0, 0
@@ -292,6 +295,7 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
             register f32 t0;
             register f32 t1;
 
+            /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
             asm {
                 psq_st posXY, 0(dst), 0, 0
@@ -313,6 +317,7 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
     {
         register Vec *out = bounds;
 
+        /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
         asm {
             psq_st minXY, 0(out), 0, 0
@@ -337,6 +342,7 @@ static inline void AddWeightedBonePoint(register Vec *dst, register Mtx44 m, reg
     register f32 oXY;
     register f32 oZ;
 
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     asm {
         psq_l     v, 0(src), 0, 0

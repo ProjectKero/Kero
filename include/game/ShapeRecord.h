@@ -116,6 +116,7 @@ typedef struct ShapeRecord {
  * Asm: it writes a GQR (GQR6), a special-purpose register that C cannot
  * reach. */
 static inline void SetShapeNormalGQR(void) {
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     register u32 gqr = 0x0E070E07;
 

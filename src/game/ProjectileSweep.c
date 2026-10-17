@@ -1217,6 +1217,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
             {
                 register const f32 *scalep = g_colorQuantizeScale255;
 
+                /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
                 asm {
                     psq_l quantScale, 0(scalep), 0, 0
@@ -1232,6 +1233,7 @@ void DrawChampionAimRibbon(MotionSweep *sweep, s32 flag) {
                     register f32 rg;
                     register u8 *dst = rgba;
 
+                    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
                     asm {
                         psq_l rg, 0(src), 0, 0

@@ -32,6 +32,7 @@
 void TransformPoint(register void *dst, register void *pt, register void *mtx) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5;
 
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l     ps_0, 0(pt), 0, 0
@@ -79,6 +80,7 @@ void TransformPoint(register void *dst, register void *pt, register void *mtx) {
 void RotateVectors(register void *mtx, register void *dst, register void *src, register s32 count) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9;
 
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l     ps_0, 0(mtx), 0, 0
@@ -132,6 +134,7 @@ void RotateVectors(register void *mtx, register void *dst, register void *src, r
 void TransformAndNormalizeVectors(register void *mtx, register void *dst, register void *src, register s32 count) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11, ps_12, ps_13, ps_c;
 
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         mtctr     count
@@ -204,6 +207,7 @@ void TransformAndNormalizeVectors(register void *mtx, register void *dst, regist
 void TransformPoints(register void *mtx, register void *dst, register void *src, register s32 count) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11;
 
+    /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l     ps_0, 0(mtx), 0, 0

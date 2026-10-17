@@ -1027,6 +1027,7 @@ void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
             register void *pIn = &packedColor;
             register f32 *pOut = rgba;
             register f32 *pConst;
+            /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
             ASM {
                 psq_l  rg, 0(pIn), 0, 2

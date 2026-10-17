@@ -79,6 +79,7 @@ void BuildNodeWorldAabbCorners(register void *out, register void *node, register
     {
         register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5;
 
+        /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
         ASM {
             psq_l    ps_2, 0x20(node), 0, 0
@@ -89,6 +90,7 @@ void BuildNodeWorldAabbCorners(register void *out, register void *node, register
 #endif // clang-format on
 
         if (n->flags & ACTOR_FLAG_SCALED) {
+            /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
             ASM {
                 psq_l    ps_0, 0x68(node), 0, 0
@@ -101,6 +103,7 @@ void BuildNodeWorldAabbCorners(register void *out, register void *node, register
 #endif // clang-format on
         }
 
+        /* FIXME: asm with no C equivalent for non-MWCC builds. */
 #ifdef __MWERKS__ // clang-format off
         ASM {
             psq_l      ps_0, 0x38(node), 0, 0
