@@ -342,7 +342,7 @@ void AdvanceEnding(EndingState *state, s32 frames) {
 /**
  * @note Address: 0x8009F950
  * @note Size: 0x2BC
- * @note Match: 99.29% (fuzzy) 21 (objcmp) 21 (rawdiff) equivalent
+ * @note Match: 99.40% (fuzzy) 17 (objcmp) 17 (rawdiff)
  *
  * Update handler for game state 18 (ending). Forwards the elapsed frames to
  * AdvanceEnding, then, unless frame updates are suspended, resets the render
@@ -381,10 +381,10 @@ void UpdateEndingState(s32 elapsedFrames) {
             count = (blob->variant != 0) ? 0x11 : 0xe;
 
             for (i = 0; i < count; i++) {
-                s32 half = size[i][0] >> 1;
                 f32 y = blob->itemY[i];
 
-                DrawQuadAtCorners(&rect[i], 1, 0x140 - half, y, half + 0x140, (y + size[i][1]));
+                DrawQuadAtCorners(&rect[i], 1, 0x140 - (size[i][0] >> 1), y, (size[i][0] >> 1) + 0x140,
+                                  (y + size[i][1]));
             }
         }
 
