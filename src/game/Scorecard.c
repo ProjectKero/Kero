@@ -40,6 +40,7 @@
 #include "game/DrawMultilineText.h"
 #include "game/RenderPipelineState.h"
 #include "game/LanguageStringTables.h"
+#include "game/ScrollingBackdrop.h"
 
 
 ScorecardContext *g_scorecardContext;
@@ -897,27 +898,6 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
                               (row->y.current + (-37.0f * row->size.current)),
                               (422.0f + row->x.current),
                               (row->y.current + (35.0f * row->size.current)));
-        }
-    }
-}
-
-/* Binds the icon's texture, then tiles the backdrop 9 rows by 6 columns,
- * scrolled by the low bits of `*scroll`. */
-static inline void DrawScrollingBackdrop(TexturedRect *rect, u8 *scroll, Actor *iconSlot) {
-    s32 col;
-    s32 row;
-    ShapeRecord *shape;
-
-    shape = g_scene->shapeTable->entries[iconSlot->shapeIndex].shape;
-    EnableBlendingB();
-    BindTexture(shape->firstPrimitive.textureId);
-    SetTexturedQuadState(1);
-
-    for (row = 0; row < 9; row++) {
-        for (col = 0; col < 6; col++) {
-            u8 b = *scroll;
-
-            DrawQuadOffsetXY(rect, 1, (b & 0x7F) + (col - 1) * 128, row * 0x40 - (b & 0x3F));
         }
     }
 }
