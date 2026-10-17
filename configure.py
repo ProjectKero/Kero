@@ -806,7 +806,6 @@ config.libs = [
             Object(NonMatching, "game/Ufo.c"),
             Object(NonMatching, "game/PickedActors.c"),
             Object(Matching, "game/BubblePost.c"),
-            Object(Matching, "game/InitBubblePost.c"),
             Object(Matching, "game/ParticleEffectPresets.c"),
             Object(Matching, "game/LevelEffectActors.c"),
             Object(Matching, "game/TypewriterText.c"),

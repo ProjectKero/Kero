@@ -659,12 +659,9 @@ game/PickedActors.c:
 	.sdata2     start:0x8029E578 end:0x8029E5D8
 
 game/BubblePost.c:
-	.text       start:0x800867B0 end:0x8008699C
+	.text       start:0x800867B0 end:0x80086A24
 	.bss        start:0x802641C0 end:0x802641D8
 	.sdata2     start:0x8029E5D8 end:0x8029E5E8
-
-game/InitBubblePost.c:
-	.text       start:0x8008699C end:0x80086A24
 
 game/Tube.c:
 	.text       start:0x80086A24 end:0x800876C4
