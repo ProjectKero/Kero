@@ -387,7 +387,7 @@ void PreloadMusicFile(s32 value) {
 /**
  * @note Address: 0x800CD9C0
  * @note Size: 0x68
- * @note Match: 96.35% (fuzzy) 10 (objcmp) 10 (rawdiff)
+ * @note Match: 96.92% (fuzzy) 8 (objcmp) 8 (rawdiff)
  *
  * Address-contiguous with RequestMusicStreamStart (0x800CDA2C) - sets a new music-stream volume-ramp target. Converts
  * `durationMs` to a frame count at 30 fps (`durationMs * 30 / 1000`);
@@ -407,7 +407,9 @@ void PreloadMusicFile(s32 value) {
  * `targetVolume << 8` unmasked, unlike the two stores of the Q8 value. The
  * `& 0xFFFFFFFFFFFFFFFFu` on the zero-frame `current` store is an artificial
  * register-allocator perturbation (a no-op mask) with no confirmed basis in retail
- * source; it brings the object from 15 to 10 raw differences.
+ * source; it brings the object from 15 to 10 raw differences. The
+ * `(0, frames - 1)` wrapper of `framesMinus1` is a second such perturbation
+ * (10 to 8).
  */
 void SetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs) {
     MusicStreamState *base = &g_musicStreamState;
@@ -417,7 +419,9 @@ void SetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs) {
         base->current = ((((u8) targetVolume) & 0xFFFFFFFFFFFFFFFFu) << 8);
         base->step = 0;
     } else {
-        u32 framesMinus1 = frames - 1;
+        /* Artificial register-allocator perturbation: `(0, ...)` evaluates to
+         * frames - 1 and has no basis in retail source. */
+        u32 framesMinus1 = (0, frames - 1);
         s32 delta = (targetVolume << 8) - base->current;
         s32 absDelta = (delta < 0) ? -delta : delta;
 
