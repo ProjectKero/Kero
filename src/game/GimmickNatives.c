@@ -4094,16 +4094,15 @@ void OpSpawnActorExtended1(KeroFiber *record, void *stack) {
 /**
  * @note Address: 0x8002AE94
  * @note Size: 0xCC
- * @note Match: 99.41% (fuzzy) 4 (objcmp) 4 (rawdiff)
+ * @note Match: 100%
  *
  * Sets g_scene->activeView to actor stack[-4]'s position plus its
  * horizontal vector (rot[2].z, rot[2].x) rotated by stack[-3] degrees and
  * scaled by stack[-2], raised by stack[-1].
  *
- * rotZ is reused as scratch and z is summed as `rotZ + z` to follow
+ * rotZ is reused as scratch for the sine term, and the rotated offsets
+ * accumulate the position in place (`rotX += pos.x`), which gives
  * retail's register order.
- *
- * NonMatching: f1/f3/f5 register numbering across the rotZ/x/rotX chain.
  */
 void OpSetScenePositionFromRotatedOffset(KeroFiber *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -4113,24 +4112,21 @@ void OpSetScenePositionFromRotatedOffset(KeroFiber *record, void *stack) {
     f32 dx = base->rot[2].z;
     f32 dz = base->rot[2].x;
     f32 cosVal, sinVal;
-    f32 rotZ, rotX, radius, x, y, z;
+    f32 rotZ, rotX, radius, y;
 
     SinCosPoly(&sinVal, &cosVal, angle);
 
     radius = *(f32 *) &argStack[-2];
-    x = base->pos.x;
-    rotZ = base->pos.z;
-    z = rotZ;
     rotZ = dz * sinVal;
     rotX = dx * cosVal - rotZ;
     rotZ = dz * cosVal + dx * sinVal;
     y = base->pos.y + *(f32 *) &argStack[-1];
     rotX *= radius;
     rotZ *= radius;
-    x += rotX;
-    z = rotZ + z;
+    rotX += base->pos.x;
+    rotZ += base->pos.z;
 
-    SetVecXYZ(dest, x, y, z);
+    SetVecXYZ(dest, rotX, y, rotZ);
 }
 
 /**
