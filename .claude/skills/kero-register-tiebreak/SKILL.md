@@ -811,3 +811,16 @@ but a load that picks the other slot can be a real bug (Shop's swapped
 - **"Everything relocates correctly but 2-20 words differ"** after several
   real restructurings is a genuine plateau class. Document it as the
   residual rather than iterating indefinitely.
+
+## Inlined bodies (deferred inlining)
+
+- With `-inline auto,deferred` an inlined body is expanded after the
+  caller's codegen, so its locals get the highest virtual indices: they
+  are colored before every caller local (reverse declaration order within
+  the body), and value numbering tracks their `li rX,0`. Retail's
+  `li rA,0; mr rB,rA` copied zeros therefore mark an inlined body: move
+  that loop or block into a `static inline` helper. A value retail colors
+  late was a caller local or an IR temp. A helper's return value assigned
+  to a caller local becomes an IR temp (colored last): write the
+  expression directly or keep it as the helper's last local. See
+  handoffs/register-only-residuals.md for the current register-only list.
