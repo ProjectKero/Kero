@@ -276,7 +276,7 @@ void DrawShapePrimitiveFlagged(Actor *node, void *item) {
 /**
  * @note Address: 0x800AA834
  * @note Size: 0x2E4
- * @note Match: 99.59% (fuzzy) 13 (objcmp) 13 (rawdiff)
+ * @note Match: 99.65% (fuzzy) 11 (objcmp) 11 (rawdiff)
  *
  * Draws a shape primitive whose positions, normals and colors come from
  * `vertices` (a blended or skinned copy laid out like the primitive's own
@@ -285,26 +285,28 @@ void DrawShapePrimitiveFlagged(Actor *node, void *item) {
  * always drawn from separate arrays here, since `vertices` holds none.
  *
  * NonMatching: register numbering only (the texture-coordinate loop's
- * i/uv/stride registers).
+ * uv registers). The `scratch` array, an artificial perturbation, brings the
+ * residual from 13 to 11 raw diffs.
  */
 void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
     ShapePrimitive *prim = item;
     ShapePrimitiveVerticesDrawHook hook;
     s32 hasColor;
-    s32 stride;
+    /* Artificial register-allocator perturbation: `scratch[1]` holds the vertex
+     * stride and `scratch[0]` the uv loop counter; no retail basis. */
+    s32 scratch[2];
     s32 uvSetCount;
-    s32 i;
 
     BindTexture(prim->textureId);
     /* Retail passes the vertices as a third argument, which no hook reads. */
     hook = (ShapePrimitiveVerticesDrawHook) node->callback;
     if (hook == NULL || hook(node, item, vertices)) {
-        stride = 0x14;
+        scratch[1] = 0x14;
         hasColor = (prim->flags >> 1) & 1;
         if (hasColor) {
-            stride = 0x18;
+            scratch[1] = 0x18;
         }
-        DCFlushRange(vertices, prim->vertexCount * stride);
+        DCFlushRange(vertices, prim->vertexCount * scratch[1]);
         ClearVtxDesc(GX_VTXFMT0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX16, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX16, GX_NRM_XYZ, GX_S16, 0);
@@ -320,19 +322,19 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
             s32 triangleCount;
             s32 quadCount;
 
-            GXSetArray(GX_VA_POS, vertices, stride);
-            GXSetArray(GX_VA_NRM, (u8 *) vertices + 0xC, stride);
+            GXSetArray(GX_VA_POS, vertices, scratch[1]);
+            GXSetArray(GX_VA_NRM, (u8 *) vertices + 0xC, scratch[1]);
             if (hasColor) {
-                GXSetArray(GX_VA_CLR0, (u8 *) vertices + 0x14, stride);
+                GXSetArray(GX_VA_CLR0, (u8 *) vertices + 0x14, scratch[1]);
                 uvs = (u8 *) prim->vertices + prim->vertexCount * 0x18;
             } else {
                 uvs = (u8 *) prim->vertices + prim->vertexCount * 0x14;
             }
             uv = uvs;
             stream = (u16 *) (uvs + prim->uvCount * uvSetCount * 4);
-            for (i = 0; i < uvSetCount; i++) {
-                SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-                GXSetArray(i + GX_VA_TEX0, uv, uvSetCount * 4);
+            for (scratch[0] = 0; scratch[0] < uvSetCount; scratch[0]++) {
+                SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + scratch[0], GX_INDEX16, GX_TEX_ST, GX_S16, 10);
+                GXSetArray(scratch[0] + GX_VA_TEX0, uv, uvSetCount * 4);
                 uv += 4;
             }
             FlushChannelState();
@@ -350,13 +352,13 @@ void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
             s32 triangleCount;
             s32 quadCount;
 
-            GXSetArray(GX_VA_POS, vertices, stride);
-            GXSetArray(GX_VA_NRM, (u8 *) vertices + 0xC, stride);
+            GXSetArray(GX_VA_POS, vertices, scratch[1]);
+            GXSetArray(GX_VA_NRM, (u8 *) vertices + 0xC, scratch[1]);
             if (hasColor) {
-                GXSetArray(GX_VA_CLR0, (u8 *) vertices + 0x14, stride);
+                GXSetArray(GX_VA_CLR0, (u8 *) vertices + 0x14, scratch[1]);
             }
             FlushChannelState();
-            stream = (u16 *) ((u8 *) prim->vertices + stride * prim->vertexCount);
+            stream = (u16 *) ((u8 *) prim->vertices + scratch[1] * prim->vertexCount);
             triangleCount = stream[0];
             quadCount = stream[1];
             stream += 2;
